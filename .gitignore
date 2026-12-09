@@ -14,8 +14,6 @@ google-services.json
 GoogleService-Info.plist
 *service-account*.json
 *.db
-*.fig
-!design/figma/*.fig
 .claude/settings.local.json
 
 # System files
