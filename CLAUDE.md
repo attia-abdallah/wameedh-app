@@ -4,14 +4,14 @@ You are working with abdallah on **Wameedh**, the app of the Wameedh Scientific 
 
 **Where we are (9 Dec 2026):** the design is signed off. **No code yet**: the build decisions come first, with abdallah ("not yet not yet we will need to make decisions"). See `docs/decisions/before-building.md`.
 
-- `design/`: the signed-off Figma design. `design/README.md` has the file link, how it is organised, and how to export it; `design/screens/` holds the exported screens; `design/stand-in-photos/` holds the generated pictures used only in the mockups.
+- `design/`: the signed-off Figma design. `design/README.md` has the file link, how it is organised, and how to export it; `design/figma/Wameedh app.fig` is the whole file (29 MB, saved 9 Dec; open it in Figma with Import); `design/screens/` holds the exported screens; `design/stand-in-photos/` holds the generated pictures used only in the mockups.
 
 - `docs/your-vision.md`: what the app does. Every feature, every decision, the open questions (section 20), abdallah's original draft and the external review word for word.
 - `identity/wameedh-identity-guide.md` (+ `identity-sheet.html`, `tokens/`, `logo/`, `texture/`, `wordmark/`): the approved visual identity. It wins on logo, colour, type, shape, trace, warmth, imagery, voice and motion.
 - `docs/design-rules.md`: how the app's screens look and behave (states, right to left, phone vs PC, accessibility, motion, copy, enforcement), applying the identity. Appendices hold the unslop skill and the anti-slop research word for word.
 - `docs/design-rules-source/`: abdallah's concentric border radius rule and the unslop skill (credit Damir Sokolovsky, CC BY 4.0).
 - `docs/design-history/`: what was tried (v1 to v4, unslop pass, anti-slop pass) and why it changed, with screenshots.
-- `local/` (abdallah's PC only, git-ignored, never pushed; see `local/README.md`): the Figma file as `.fig` (`local/figma/`, 29 MB, saved 9 Dec), Ayoub's logistics app `material_managment/` (code, data, an SSH key: its stock is migrated into Supabase when building, R149, then the key is deleted), and the current workshops app v1.3 source and screenshots (**read-only**; its real home is the private repo `attia-abdallah/wameedh-workshops-app`; its DESIGN.md, `.agents/rules/` and `tokens.dart` are older than the identity, which wins).
+- `local/` (abdallah's PC only, git-ignored, never pushed; see `local/README.md`): Ayoub's logistics app `material_managment/` (code, data, an SSH key: its stock is migrated into Supabase when building, R149, then the key is deleted), and the current workshops app v1.3 source and screenshots (**read-only**; its real home is the private repo `attia-abdallah/wameedh-workshops-app`; its DESIGN.md, `.agents/rules/` and `tokens.dart` are older than the identity, which wins).
 - `docs/logistics/`: notes on Ayoub's logistics app and its inventory export.
 - `docs/decisions/2026-12-07-design-review-p0-p1.md`: every design decision R1 onward, with dates and abdallah's words. `docs/screen-map.md`, `docs/states-audit.md`, `docs/error-codes.md`, `docs/not-yet-tackled.txt` complete the plan.
 
