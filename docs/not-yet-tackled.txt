@@ -40,7 +40,7 @@ Written 8 Dec 2026, after Phase 7. Sections 1 and 3 answered the same day (R88 t
 - Fixed 8 Dec: P7.13 has an Add a title button (flexible editors, R78).
 - Avatars use initials everywhere; the app will show profile photos (R70) where people added one.
 
-- material_managment/ holds what looks like an SSH key pair (files starting LFA483wq3K). Secrets don't belong in this folder; abdallah moves or deletes them. Until then the folder is git-ignored (9 Dec) and never pushed.
+- local/material_managment/ holds an SSH key pair (files starting LFA483wq3K). It stays until the logistics data is migrated into Supabase (R149), then abdallah deletes it. local/ is git-ignored and never pushed (9 Dec).
 
 ============================================================
 6. BEFORE ANY CODE (from docs/decisions/before-building.md)

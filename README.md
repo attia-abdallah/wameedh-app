@@ -18,7 +18,7 @@ The app of the Wameedh Scientific Club (وميض) at IGEE, University of Boumerd
 | `docs/logistics/` | Notes on the old logistics app and its inventory export |
 | `identity/` | The visual identity: guide, sheet, tokens, logo, wordmark, copper texture |
 | `design/` | The signed-off Figma design: link, exported screens, how the file is organised |
-| `reference/` | Screenshots of the current workshops app (v1.3) |
+| `local/` | Not in the repo (git-ignored): kept on abdallah's PC only, see `CLAUDE.md` |
 | `tools/` | `export-figma.ps1`, which exports the design into `design/screens/` |
 
 Rules for anyone working here (people or AI): `CLAUDE.md`. Antigravity reads `AGENTS.md`, which points to the same rules.

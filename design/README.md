@@ -4,7 +4,7 @@ Signed off by abdallah on 9 Dec 2026. Figma is the source; this folder holds wha
 
 - **Figma file:** https://www.figma.com/design/3uarixcxdouE5SGY4vUOf7 (abdallah's Education team; file key `3uarixcxdouE5SGY4vUOf7`).
 - **`screens/`:** every screen exported as an image, one folder per Figma page, plus `screens/index.csv` (page, screen, device, theme, language, state, file, Figma link). Made with `tools/export-figma.ps1`.
-- **`figma/`:** a local copy of the whole Figma file (`.fig`), if it is small enough for the repo. Figma: main menu > File > Save local copy.
+- **The whole file as `.fig`:** about 1 GB, so it is kept on abdallah's PC in `local/figma/` (git-ignored), not in the repo. Figma: main menu > File > Save local copy.
 - **`stand-in-photos/`:** generated pictures used only in the mockups (`make_photos.py`). Never shipped: the app shows only real photos from the club Drive.
 
 ## How the file is organised

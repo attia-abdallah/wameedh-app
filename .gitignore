@@ -1,8 +1,7 @@
-# Kept on abdallah's PC only, never pushed
-material_managment/
-reference/workshops-app-v1.3/
+# On abdallah's PC only, never pushed: the old apps, the Figma file, anything with secrets
+local/
 
-# Secrets, in case one ever lands here
+# Secrets, in case one ever lands elsewhere
 .env
 .env.*
 *.pem
@@ -15,6 +14,7 @@ google-services.json
 GoogleService-Info.plist
 *service-account*.json
 *.db
+*.fig
 .claude/settings.local.json
 
 # System files

@@ -1,6 +1,6 @@
 # Ayoub's logistics app: what it is today
 
-Read on 6 Dec 2026 from abdallah's PC (`C:\Users\Abdallah\Desktop\wameedh\material_managment`). The code itself is not in this pack. Its database login is **not** included here on purpose, and must never be copied into the Wameedh app.
+Read on 6 Dec 2026 from abdallah's PC (now `local/material_managment/`, never pushed; migrated into Supabase when building starts, R149). The code itself is not in this pack. Its database login is **not** included here on purpose, and must never be copied into the Wameedh app.
 
 ## Stack
 - Flutter app, v1.2.0, released for Android, Windows and Linux through GitHub Actions.

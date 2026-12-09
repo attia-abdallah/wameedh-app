@@ -42,7 +42,7 @@ How to use this file: when abdallah picks, write the pick and the date in the "C
 | Arabic font in the designs | IBM Plex Sans Arabic (the identity) vs the Noto Sans Arabic stand-in used in Figma today | IBM Plex Sans Arabic; switch the `font/text` Arabic value once Figma can see it | **Noto Sans Arabic stays in Figma** (9 Dec, abdallah): the app ships IBM Plex Sans Arabic as its default, and the admin can change fonts in the app (P0.44) |
 | Two-factor for board accounts (P0.16) | yes or no (vision 7.8) | | **No** (8 Dec, R88) |
 | Telegram bot and Discord server (vision 18) | existing accounts or new ones | | **New ones** (8 Dec, R95) |
-| Ayoub's repo and agreement (vision 3) | | | **Not needed**: no import from his app, his team adds its stock by file (9 Dec, R111). Ayoub's review of P9 is folded into abdallah's sign-off (9 Dec): abdallah signs off every phase themselves. |
+| Ayoub's repo and agreement (vision 3) | | | ~~Not needed: no import (R111)~~ **Changed 9 Dec (R149):** his data is migrated once into Supabase when building starts; his app is in `local/material_managment/`. Ayoub's review of P9 is folded into abdallah's sign-off (9 Dec): abdallah signs off every phase themselves. |
 | Final Google Drive account for uploads (vision 14) | placeholder Gmail or a club account | | **A new club Gmail** (8 Dec, R99); storage bought as needed, limits set by the admin (R130) |
 
 ## Design sign-off

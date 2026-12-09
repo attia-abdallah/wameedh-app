@@ -11,8 +11,8 @@ You are working with abdallah on **Wameedh**, the app of the Wameedh Scientific 
 - `docs/design-rules.md`: how the app's screens look and behave (states, right to left, phone vs PC, accessibility, motion, copy, enforcement), applying the identity. Appendices hold the unslop skill and the anti-slop research word for word.
 - `docs/design-rules-source/`: abdallah's concentric border radius rule and the unslop skill (credit Damir Sokolovsky, CC BY 4.0).
 - `docs/design-history/`: what was tried (v1 to v4, unslop pass, anti-slop pass) and why it changed, with screenshots.
-- `reference/workshops-app-screenshots/`: screenshots of the live workshops app v1.3 (some still show Chinese, now dropped). Its source is in its own private repo `attia-abdallah/wameedh-workshops-app`; a copy sits in `reference/workshops-app-v1.3/` on abdallah's PC only (git-ignored, it holds Firebase config). **Read-only.** Its DESIGN.md, `.agents/rules/` and `lib/theme/tokens.dart` are older than the identity; the identity and `docs/design-rules.md` win.
-- `docs/logistics/`: notes on Ayoub's logistics app and its inventory export. Nothing is imported from it (R111). His repo sits in `material_managment/` on abdallah's PC only (git-ignored, never pushed).
+- `local/` (abdallah's PC only, git-ignored, never pushed; see `local/README.md`): the Figma file as `.fig` (about 1 GB), Ayoub's logistics app `material_managment/` (code, data, an SSH key: its stock is migrated into Supabase when building, R149, then the key is deleted), and the current workshops app v1.3 source and screenshots (**read-only**; its real home is the private repo `attia-abdallah/wameedh-workshops-app`; its DESIGN.md, `.agents/rules/` and `tokens.dart` are older than the identity, which wins).
+- `docs/logistics/`: notes on Ayoub's logistics app and its inventory export.
 - `docs/decisions/2026-12-07-design-review-p0-p1.md`: every design decision R1 onward, with dates and abdallah's words. `docs/screen-map.md`, `docs/states-audit.md`, `docs/error-codes.md`, `docs/not-yet-tackled.txt` complete the plan.
 
 ## How we work (decided, don't change)
@@ -47,6 +47,6 @@ The design lives in Figma (file key `3uarixcxdouE5SGY4vUOf7`, abdallah's Educati
 
 ## Working in this folder
 - This repo holds the plan and the design now and the code later. App code goes in when abdallah says building starts; agree its folder layout with abdallah then.
-- Never edit files under `reference/`. Write new plans, screen maps and decision notes under `docs/` (for example `docs/decisions/` and `docs/screen-map.md`), and keep `docs/your-vision.md` up to date when abdallah decides something, with the date.
+- Never edit files under `local/` (the old apps are references; the Figma copy comes from Figma). Never move anything from `local/` into the repo without checking it for secrets. Write new plans, screen maps and decision notes under `docs/` (for example `docs/decisions/` and `docs/screen-map.md`), and keep `docs/your-vision.md` up to date when abdallah decides something, with the date.
 - No secrets in this folder, ever. If a step needs a password or key, tell abdallah exactly where to paste it.
 - Talk to abdallah plainly, show things visually (Figma links, screenshots), and give options with a recommendation instead of long explanations.
