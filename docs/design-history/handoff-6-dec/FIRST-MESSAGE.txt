@@ -1,0 +1,9 @@
+We're starting the design of the full Wameedh app in Figma. Building comes only after I sign off on the design.
+
+1. Read CLAUDE.md and everything in docs/ and identity/ (open identity/identity-sheet.html and identity/wordmark-drafts/wordmark-drafts.html too), and look at reference/ for the current app. Then tell me in a few lines what you understood, and list anything that contradicts itself or is still undecided (start from section 20 of docs/your-vision.md).
+2. Check you can edit in Figma with my account through the Figma MCP. If you can't, tell me exactly what to click.
+3. Propose the Figma file structure and the full screen map: every screen and flow for each kind of person (visitor, member, board with powers, app admin, sponsor, other club, alumni), phone and PC, grouped by the phases in section 19 of the vision. Save it as docs/screen-map.md and show it to me before drawing screens.
+4. Once I approve the map, build the design system page in Figma from the identity tokens (Night and Frostlight variables, IBM Plex type scale in Latin and Arabic, spacing, radius with the concentric rule, the trace and vias, copper flat and brushed, the two icon weights, the club icons, buttons, fields, rows, sheets, tab bar and PC sidebar, every state). Check it against the identity checklist and design-rules section 25 before showing me.
+5. Then design Phase 0 (accounts and the first-opening terms line, titles and powers, the admin people screen, the phone and PC shells), then move phase by phase. For key screens (home, workshop page, achievements, member card, sponsor page) give me 3 to 5 really different directions to pick from, not one safe average.
+
+Every screen: Night and Frostlight, English and Arabic, phone and PC, with its loading, empty, error, long text, offline and blocked states. Real club content, no placeholders. If something isn't decided, ask me with your recommendation instead of guessing.

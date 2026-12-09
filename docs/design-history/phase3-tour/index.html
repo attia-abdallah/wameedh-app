@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Phase 3, learning space</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a0d13;--ink:#e8ecf2;--copy:#aab3c2;--line:#232a36;--copper:#b98b74;--blue:#b9d4ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 10px;font-weight:600;text-wrap:balance}
+h2{font-size:26px;line-height:1.15;margin:0 0 6px;font-weight:600}
+.sub{color:var(--copy);margin:0 0 24px;max-width:62ch}
+.story{display:flex;gap:28px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 0 16px}
+.step{flex:none;width:min(270px,78vw);scroll-snap-align:start}
+.step img{width:100%;display:block;border-radius:22px;border:1px solid var(--line)}
+.n{font:500 15px "IBM Plex Mono",monospace;color:var(--copper);display:flex;align-items:center;gap:10px;margin:14px 0 4px}
+.n::after{content:"";flex:1;height:2px;background:var(--copper);opacity:.6}
+.step:last-child .n::after{display:none}
+.step p{margin:0;color:var(--copy);font-size:16px}
+.step b{color:var(--ink);font-weight:500}
+.wide img{width:100%;border-radius:18px;border:1px solid var(--line);display:block}
+.wide p{color:var(--copy);font-size:16px;margin:12px 0 0;max-width:70ch}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+a{color:var(--blue)}
+</style></head><body>
+<div class="band"><h1>Phase 3, the learning space</h1>
+<p class="sub">Revised after your notes: less text, fewer boxes, no GitHub row, no mono font except real code, and one hand-in per task. The copper line goes through the sessions with their tasks under each.</p></div>
+<div class="band"><h2>Amina, a participant</h2><div class="story" id="s1"></div></div><hr>
+<div class="band"><h2>Lina, an instructor</h2><div class="story" id="s2"></div></div><hr>
+<div class="band"><h2>Nour, a mentor</h2><div class="story" id="s3"></div></div><hr>
+<div class="band"><h2>Checked against the anti-slop rules</h2><ul style="color:var(--copy);padding-left:22px;margin:0;max-width:70ch">
+<li>Copper only on the trace and its dots. No other colour except one error, which has an icon and a code.</li>
+<li>IBM Plex Mono nowhere in Phase 3: no code block, and no mono dates.</li>
+<li>Boxes only where you tap something. The comment and the hand-in note are plain text now.</li>
+<li>No trailing full stops on short lines, no badges, no chips, no emoji, no uppercase labels, no middle dots.</li>
+<li>Every screen has its states: full, loading, offline, no tasks, closed, reopened and error, plus Arabic and the light theme.</li>
+</ul></div><hr>
+<div class="band wide"><h2>On PC</h2><img src="img/pc.png" alt="Learning space on PC"><p>The trace on the left, the open session on the right.</p>
+<img src="img/pc-handins.png" alt="Hand-ins on PC" style="margin-top:24px"><p>Checking hand-ins: the list on the left, the person's work on the right, then Done, or Reopen so that one person can hand in again.</p>
+<p><a href="https://www.figma.com/design/3uarixcxdouE5SGY4vUOf7">Open Figma</a>, page P3. Every screen also has its Arabic and light-theme copies.</p></div>
+<script>
+{
+const S={
+s1:[['due.png','A task is due','It sits on top. The small GitHub logo up right shows only if the workshop has a repo.'],['session.png','A session','Its task, a line of text, then attachments with a download icon. A GitHub repo is just one more attachment.'],['handin.png','Your work','Like Google Classroom: add files, then Hand in. You can hand in once.'],['handed.png','Handed in','Locked. No changing it.'],['done.png','Done','The instructor’s comment sits under your work, no extra box.'],['error.png','File too big','Says what to do instead, with the error code.'],['back.png','Reopened for you','Only if an organiser reopens it for you.'],['ar.png','In Arabic','Right to left.']],
+s2:[['editor.png','Writing a task','For everyone, a group, a team or specific people. Instructions and attachments (files or a GitHub link).'],['closedearly.png','Closed early','Who closed it, then Reopen hand-ins.'],['reopen-sheet.png','Reopen for whom','Everyone, or choose people. Those who haven’t handed in are ticked first.'],['reopen.png','Or from the list','Tick people in Hand-ins, then Reopen for 3 or Email.']],
+s3:[['mentor.png','My team','The team’s job, files, tasks and people. The pencil edits the job.'],['teamjob.png','The team’s job','When each team does something different, the mentor writes it: title, text, files or a GitHub link.'],['teamhandins.png','Team hand-ins','The mentor checks their team’s work: Done or Reopen.'],['teampage.png','What the team sees','Their job, the task that’s due, and the mentor’s files.']]};
+const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+for (const [id,list] of Object.entries(S)) document.getElementById(id).innerHTML=list.map(([f,t,d],i)=>`<div class="step"><img src="img/${f}" alt="${esc(t)}" loading="lazy"><div class="n">${i+1}</div><p><b>${esc(t)}.</b> ${esc(d)}</p></div>`).join('');
+}
+</script></body></html>

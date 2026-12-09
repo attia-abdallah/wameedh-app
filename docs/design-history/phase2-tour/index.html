@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 2 tour</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* VOICE: plain, short, one sentence per screen
+   IDEA: the day of a workshop, told in three short stories
+   PICTURE: the real Figma screens, big
+   COLOUR and TYPE: Wameedh Night, IBM Plex, copper only on the step line
+   LAYOUT: three sideways stories, then the PC view */
+:root{color-scheme:dark;--bg:#0a0d13;--panel:#121722;--ink:#e8ecf2;--copy:#aab3c2;--muted:#717b8c;--line:#232a36;--copper:#b98b74;--blue:#b9d4ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 10px;font-weight:600;text-wrap:balance}
+h2{font-size:26px;line-height:1.15;margin:0 0 6px;font-weight:600}
+.sub{color:var(--copy);margin:0 0 24px;max-width:62ch}
+.story{display:flex;gap:28px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 0 16px}
+.step{flex:none;width:min(270px,78vw);scroll-snap-align:start}
+.step img{width:100%;display:block;border-radius:22px;border:1px solid var(--line)}
+.n{font:500 15px "IBM Plex Mono",monospace;color:var(--copper);display:flex;align-items:center;gap:10px;margin:14px 0 4px}
+.n::after{content:"";flex:1;height:2px;background:var(--copper);opacity:.6}
+.step:last-child .n::after{display:none}
+.step p{margin:0;color:var(--copy);font-size:16px}
+.step b{color:var(--ink);font-weight:500}
+.wide img{width:100%;border-radius:18px;border:1px solid var(--line);display:block}
+.wide p{color:var(--copy);font-size:16px;margin:12px 0 0;max-width:70ch}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+a{color:var(--blue)}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Phase 2, the day of a workshop</h1>
+<p class="sub">Three short stories. Scroll each one sideways. All 17 screens, with every state, are on page P2 in Figma.</p>
+</div>
+<div class="band"><h2>Your notes, done</h2><p class="sub">From your review. Arabic and light copies are made too.</p><div class="story" id="s0"></div></div>
+<div class="band wide"><img src="img/table.png" alt="Applications table"><p><b style="color:var(--ink);font-weight:500">Applications as a table.</b> Every answer is a column. Filter on answers (Programmed before is Never, Level is L1 or L2), sort by any column, tick people, then Email, Decline, Waiting list or Accept. “One by one” is still there.</p></div>
+<hr>
+<div class="band"><h2>Before: picking who gets in</h2><p class="sub">Mahdi, an organiser, goes through 61 applications for 24 seats.</p><div class="story" id="s1"></div></div>
+<hr>
+<div class="band"><h2>The day before: who’s coming</h2><p class="sub">Amina gets a reminder. Mahdi sees who can’t come and gives the seat to the waiting list.</p><div class="story" id="s2"></div></div>
+<hr>
+<div class="band"><h2>At the door</h2><p class="sub">Lina scans member QRs and keeps attendance.</p><div class="story" id="s3"></div></div>
+<hr>
+<div class="band wide"><h2>On PC</h2><img src="img/pc.png" alt="Applications on PC"><p>The list on the left, the person on the right. Lina only sees the sections she has powers for, so no People, Media or Logistics in her sidebar.</p>
+<p><a href="https://www.figma.com/design/3uarixcxdouE5SGY4vUOf7">Open Figma</a>, page P2.</p></div>
+<script>
+{
+const S={
+s0:[['decline.png','Decline, no reason','A note for the log. A message for him only if you switch it on.'],
+['email.png','Email people','One person, ticked people, or a filter. Each gets their own email from the club Gmail.'],
+['teams.png','Instructors and teams','Instructors teach a group. Teams inside a group are optional, each with a mentor.'],
+['types.png','15 question types','Everything Google Forms has, file upload saved to Drive. Paragraphs can flag answers that look machine-written.']],
+s1:[['manage.png','The workshop’s tools','Only the tools your powers open. An instructor sees 3 rows, not 9 with locks.'],
+['flagged.png','A flagged applicant','A small icon and the reason. No red badge. He keeps his place in line.'],
+['bulk.png','Accept several at once','It warns when you go over the seats, but lets you, since organisers sometimes take extra.']],
+s2:[['reminder.png','Reminder','From the notification: I’ll be there, or I can’t come. Saying no frees the seat.'],
+['coming.png','Who’s coming','Free a seat, then let the next person in from the waiting list.'],
+['inbox.png','Inbox','Decisions, room changes and messages. Unread is bold with a dot.']],
+s3:[['scan-ok.png','Scan','Reads the member QR. Works without internet and sends later.'],
+['scan-no.png','Not accepted','Says why, and lets you decide: let her in anyway.'],
+['attendance.png','Attendance','Present with the time, absent, or justified with the reason. Exports to PDF or CSV.']]};
+const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+for (const [id,list] of Object.entries(S)) document.getElementById(id).innerHTML=list.map(([f,t,d],i)=>`<div class="step"><img src="img/${f}" alt="${esc(t)}" loading="lazy"><div class="n">${i+1}</div><p><b>${esc(t)}.</b> ${esc(d)}</p></div>`).join('');
+}
+</script>
+</body>
+</html>

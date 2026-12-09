@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 1 tour</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* VOICE: plain, friendly walk-through for abdallah, no jargon
+   IDEA: a story you scroll, like flipping through the phone
+   PICTURE: the real Figma screens, big
+   COLOUR and TYPE: Wameedh Night, IBM Plex, mineral blue once, copper only on the path line
+   LAYOUT: two short stories (joining a workshop, making one), then one pick, then "same screen, other looks" */
+:root{color-scheme:dark;--bg:#0a0d13;--panel:#121722;--ink:#e8ecf2;--copy:#aab3c2;--muted:#717b8c;--line:#232a36;--copper:#b98b74;--blue:#b9d4ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 12px;font-weight:600;text-wrap:balance}
+h2{font-size:28px;line-height:1.15;margin:0 0 6px;font-weight:600}
+.lead{color:var(--copy);max-width:60ch;margin:0}
+.sub{color:var(--muted);margin:0 0 28px;max-width:60ch}
+.story{display:flex;gap:28px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 0 20px;position:relative}
+.step{flex:none;width:min(280px,78vw);scroll-snap-align:start}
+.step img{width:100%;display:block;border-radius:22px;border:1px solid var(--line)}
+.n{font:500 15px "IBM Plex Mono",monospace;color:var(--copper);display:flex;align-items:center;gap:10px;margin:14px 0 4px}
+.n::after{content:"";flex:1;height:2px;background:var(--copper);opacity:.6}
+.step:last-child .n::after{display:none}
+.step p{margin:0;color:var(--copy);font-size:16px}
+.step b{color:var(--ink);font-weight:500}
+.nav{display:flex;gap:8px;margin-top:4px}
+button{font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,280px));gap:28px}
+.pick img{width:100%;border-radius:22px;border:1px solid var(--line);display:block}
+.pick h3{margin:14px 0 4px;font-size:19px;font-weight:500}
+.pick p{margin:0;color:var(--copy);font-size:16px}
+.rec{color:var(--blue)}
+.looks{display:grid;grid-template-columns:minmax(0,280px) minmax(0,280px) minmax(0,1fr);gap:28px;align-items:start}
+.looks img{width:100%;border-radius:18px;border:1px solid var(--line);display:block}
+.looks p{color:var(--copy);font-size:16px;margin:10px 0 0}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+.todo{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 24px;max-width:760px}
+.todo ol{margin:8px 0 0;padding-left:22px;color:var(--copy)}
+.todo li{margin:6px 0}
+a{color:var(--blue)}
+@media(max-width:900px){.looks{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.looks .wide{grid-column:1/-1}}
+@media(max-width:600px){.pick{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.looks{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Phase 1, the workshops, as pictures</h1>
+<p class="lead">Two short stories. Scroll each one sideways. These are the real screens from Figma.</p>
+</div>
+
+<div class="band">
+<h2>Story 1: Amina joins a workshop</h2>
+<p class="sub">A member finds Embedded Systems, applies, gets accepted and shows up.</p>
+<div class="story" id="s1"></div>
+<div class="nav"><button data-s="s1" data-d="-1">Previous</button><button data-s="s1" data-d="1">Next</button></div>
+</div>
+<hr>
+<div class="band">
+<h2>Story 2: Lina makes a workshop</h2>
+<p class="sub">A mentor creates the workshop, fills it in part by part, and publishes it.</p>
+<div class="story" id="s2"></div>
+<div class="nav"><button data-s="s2" data-d="-1">Previous</button><button data-s="s2" data-d="1">Next</button></div>
+</div>
+<hr>
+<div class="band">
+<h2>One thing for you to pick: the time picker</h2>
+<p class="sub">When a mentor sets a session's date and time. Both are kept in Figma.</p>
+<div class="pick">
+<div><img src="img/09-picker-a.png" alt="Calendar sheet with start and end time boxes"><h3>A, calendar</h3><p>Pick the day, then tap Start or End to type the time.</p></div>
+<div><img src="img/10-picker-b.png" alt="Clock dial with the start time shown faint"><h3>B, clock</h3><p>Turn the hand for the end time. The start stays faint so you see the length.</p></div>
+</div>
+<p class="sub" style="margin-top:20px"><span class="rec">My pick: A</span>, plus B's idea of showing the start time faintly.</p>
+</div>
+<hr>
+<div class="band">
+<h2>Every screen comes in more than one look</h2>
+<p class="sub">Each screen also exists in Arabic, in the light theme, and on PC.</p>
+<div class="looks">
+<div><img src="img/12-arabic.png" alt="Home screen in Arabic"><p>Arabic: the whole screen flips right to left.</p></div>
+<div><img src="img/13-frostlight.png" alt="Workshop page in the light theme"><p>Frostlight: the light theme.</p></div>
+<div class="wide"><img src="img/14-pc.png" alt="Home on PC with a sidebar"><p>PC (Windows and Linux): a sidebar instead of bottom tabs, and more on screen at once.</p></div>
+</div>
+</div>
+<hr>
+<div class="band">
+<div class="todo">
+<h2>Two things only you can do</h2>
+<ol>
+<li><b>Move the Figma file:</b> open it, click its name at the top, then Move to project, then pick Wameedh app.</li>
+<li><b>Arabic font:</b> install the Figma font installer (figma.com/downloads), reload Figma, and tell me. I'll switch it.</li>
+</ol>
+<p class="sub" style="margin:14px 0 0">All screens with every state: <a href="https://www.figma.com/design/3uarixcxdouE5SGY4vUOf7">open in Figma</a>, page P1.</p>
+</div>
+</div>
+
+<script>
+{
+const s1=[
+['01-home.png','Home','The app opens on your next class (with its QR) and the workshops you can still join.'],
+['02-workshop.png','Workshop page','Everything about one workshop. The copper line is its three sessions. Apply is at the bottom.'],
+['03-blocked.png','When you can’t apply','Apply turns grey and one line says why. There are 13 versions like this one.'],
+['04-apply.png','Apply','Answer the workshop’s questions. Your name and student ID come from your profile.'],
+['05-status.png','Waiting for an answer','Shows where your application is: applied, reviewed, accepted.'],
+['06-ticket.png','Ticket','Show this at the door. It works without internet.']];
+const s2=[
+['07-manage.png','Manage','Only people with powers see this tab: today’s sessions and what needs doing.'],
+['08-editor.png','The workshop’s parts','A checklist. A tick means done. A cross means another team (like media for the picture) got a to-do.'],
+['11-published.png','Published','Done. It shows how many people can see it, and the link to share.']];
+const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const draw=(id,list)=>{document.getElementById(id).innerHTML=list.map(([f,t,d],i)=>`<div class="step"><img src="img/${f}" alt="${esc(t)}" loading="lazy"><div class="n">${i+1}</div><p><b>${esc(t)}.</b> ${esc(d)}</p></div>`).join('')};
+draw('s1',s1);draw('s2',s2);
+document.querySelectorAll('button[data-s]').forEach(b=>b.addEventListener('click',()=>{const el=document.getElementById(b.dataset.s);el.scrollBy({left:Number(b.dataset.d)*308,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}));
+document.querySelectorAll('.story').forEach(el=>{el.tabIndex=0;el.addEventListener('keydown',e=>{if(e.key==='ArrowRight')el.scrollBy({left:308});if(e.key==='ArrowLeft')el.scrollBy({left:-308})})});
+}
+</script>
+</body>
+</html>

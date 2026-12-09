@@ -1,0 +1,104 @@
+{
+  "color": {
+    "page": {
+      "$type": "color",
+      "$value": "#EEF2F8",
+      "$description": "Background"
+    },
+    "surface": {
+      "$type": "color",
+      "$value": "#FBFCFE",
+      "$description": "Cards, sheets, panels"
+    },
+    "raised": {
+      "$type": "color",
+      "$value": "#E3E9F2",
+      "$description": "Active rows, inputs"
+    },
+    "ink": {
+      "$type": "color",
+      "$value": "#0B1422",
+      "$description": "Headings, key text, the mark"
+    },
+    "copy": {
+      "$type": "color",
+      "$value": "#3E4C5E",
+      "$description": "Body text"
+    },
+    "muted": {
+      "$type": "color",
+      "$value": "#566578",
+      "$description": "Captions and meta"
+    },
+    "accent": {
+      "$type": "color",
+      "$value": "#1D4ED8",
+      "$description": "Light: one action or one key fact"
+    },
+    "onAccent": {
+      "$type": "color",
+      "$value": "#FFFFFF",
+      "$description": "Text on accent"
+    },
+    "accentTint": {
+      "$type": "color",
+      "$value": "#E2ECFD",
+      "$description": "Solid accent background"
+    },
+    "copper": {
+      "$type": "color",
+      "$value": "#85533F",
+      "$description": "Thin trace lines only, flat, never status or decoration"
+    },
+    "copperDeep": {
+      "$type": "color",
+      "$value": "#6E412E",
+      "$description": "Brushed copper texture, darkest streak"
+    },
+    "copperMetal": {
+      "$type": "color",
+      "$value": "#85533F",
+      "$description": "Brushed copper texture, base (only inside a trace 32 px or wider)"
+    },
+    "copperLit": {
+      "$type": "color",
+      "$value": "#9C6650",
+      "$description": "Brushed copper texture, lightest streak"
+    },
+    "stroke": {
+      "$type": "color",
+      "$value": "#0B142226",
+      "$description": "Input and divider lines"
+    },
+    "hairline": {
+      "$type": "color",
+      "$value": "#0B142214",
+      "$description": "Quiet edges"
+    },
+    "glass": {
+      "$type": "color",
+      "$value": "#FBFCFEC7",
+      "$description": "Floating controls only, max 2 blurs on screen"
+    },
+    "success": {
+      "$type": "color",
+      "$value": "#296A3B",
+      "$description": "Real exception only, with icon and word"
+    },
+    "successTint": {
+      "$type": "color",
+      "$value": "#DFF6E2",
+      "$description": "Solid tint behind success"
+    },
+    "error": {
+      "$type": "color",
+      "$value": "#A83630",
+      "$description": "Real exception only, with icon and word"
+    },
+    "errorTint": {
+      "$type": "color",
+      "$value": "#FFE8E6",
+      "$description": "Solid tint behind error"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+# Wameedh: instructions for Claude Code
+
+You are working with abdallah on **Wameedh**, the app of the Wameedh Scientific Club (وميض) at IGEE (ex INELEC), University of Boumerdès, Algeria. This folder is the repo `github.com/attia-abdallah/wameedh-app` (private). It holds everything decided so far. Read it before doing anything, and treat it as the source of truth. `README.md` maps the folders.
+
+**Where we are (9 Dec 2026):** the design is signed off. **No code yet**: the build decisions come first, with abdallah ("not yet not yet we will need to make decisions"). See `docs/decisions/before-building.md`.
+
+- `design/`: the signed-off Figma design. `design/README.md` has the file link, how it is organised, and how to export it; `design/screens/` holds the exported screens; `design/stand-in-photos/` holds the generated pictures used only in the mockups.
+
+- `docs/your-vision.md`: what the app does. Every feature, every decision, the open questions (section 20), abdallah's original draft and the external review word for word.
+- `identity/wameedh-identity-guide.md` (+ `identity-sheet.html`, `tokens/`, `logo/`, `texture/`, `wordmark/`): the approved visual identity. It wins on logo, colour, type, shape, trace, warmth, imagery, voice and motion.
+- `docs/design-rules.md`: how the app's screens look and behave (states, right to left, phone vs PC, accessibility, motion, copy, enforcement), applying the identity. Appendices hold the unslop skill and the anti-slop research word for word.
+- `docs/design-rules-source/`: abdallah's concentric border radius rule and the unslop skill (credit Damir Sokolovsky, CC BY 4.0).
+- `docs/design-history/`: what was tried (v1 to v4, unslop pass, anti-slop pass) and why it changed, with screenshots.
+- `reference/workshops-app-screenshots/`: screenshots of the live workshops app v1.3 (some still show Chinese, now dropped). Its source is in its own private repo `attia-abdallah/wameedh-workshops-app`; a copy sits in `reference/workshops-app-v1.3/` on abdallah's PC only (git-ignored, it holds Firebase config). **Read-only.** Its DESIGN.md, `.agents/rules/` and `lib/theme/tokens.dart` are older than the identity; the identity and `docs/design-rules.md` win.
+- `docs/logistics/`: notes on Ayoub's logistics app and its inventory export. Nothing is imported from it (R111). His repo sits in `material_managment/` on abdallah's PC only (git-ignored, never pushed).
+- `docs/decisions/2026-12-07-design-review-p0-p1.md`: every design decision R1 onward, with dates and abdallah's words. `docs/screen-map.md`, `docs/states-audit.md`, `docs/error-codes.md`, `docs/not-yet-tackled.txt` complete the plan.
+
+## How we work (decided, don't change)
+1. **Order: planning → refinement → design in Figma → build decisions → build.** The design was signed off 9 Dec; nothing is built until abdallah says the build decisions are made. Don't start code because something "seems ready".
+2. **Quality over token savings.** Never cut corners to save tokens. Only save by avoiding waste (reading the same thing twice, duplicate work).
+3. **One thing at a time.** New ideas mid-work go on a list for the next phase. Write down each decision with its reason.
+4. **Nothing that can't be undone without abdallah's yes:** production database, releases, messages to members, anything paid.
+5. **abdallah pays for nothing.** Free tiers and free services only (no Google Play fee, no App Store fee for now).
+6. **Never handle or paste secrets** (passwords, keys, service files). abdallah does those steps themselves; give them the fewest clicks.
+7. **Don't fall to the statistical average.** Every colour, font, shape, label and animation needs a one-sentence reason specific to Wameedh. Before showing a key screen, make 3 to 5 genuinely different directions, drop the most conventional one, and let abdallah choose. Run the logo test: if the screen could belong to another product, push harder.
+8. **Check your own work against the rules before showing it** (design-rules.md section 25 checklist, identity checklist). abdallah spots AI slop fast: chips everywhere, pills, orange or emerald status colours, glows, gradients, emoji, uppercase labels, middle dots, fake status badges ("Verified", "Works offline", "LIVE"), placeholders, three equal cards in a row.
+
+## Locked decisions
+- Languages: **English, French, Arabic** (right to left). No Chinese.
+- **Rust** for **Android, Windows and Linux** (decided 7 Dec, `docs/decisions/2026-12-07-rust-android-windows.md`; replaces Flutter). **Tauri 2 + Leptos** (decided 7 Dec): the Rust interface compiled to WebAssembly is also the web version at app.wameedh.tech, which is how iPhone users use the app. A native iOS app is out of scope, maybe in the future. Open choices to settle before code: `docs/decisions/before-building.md`. Phone and PC are designed differently (bottom tabs vs sidebar, split view, Ctrl+K, real window frame).
+- **Supabase** free plan only; anything paid goes to a free service: Gmail SMTP for email (done), Firebase Cloud Messaging for push (done), Google Drive for every upload (a new club Gmail, R99, still to be created by abdallah; uploads act as that account or go to a Shared Drive, since a service account has no storage of its own), Telegram bot and Discord for messaging.
+- **Website** wameedh.tech: **Astro** on Vercel's free plan, same database, shows the public part of the app.
+- Themes **Night** (default) and **Frostlight**. IBM Plex everywhere. Mineral blue "light" once per screen. Copper is a muted rose-brown metal, never orange, used **only for the PCB trace and its vias** (decided 7 Dec): flat, or brushed texture (`identity/texture/`) inside a trace 32 px or wider. No copper borders or frames, not on certificates, badges or the member card. No ease-in curves. Status neutral by default.
+- **The app admin can change fonts, profile questions and audience rules from the app** without new code; view and edit are separate powers everywhere (decided 7 Dec, `docs/decisions/2026-12-07-review-answers.md`).
+- **No consent prompts** anywhere, except one "I agree to the terms and conditions" at first opening (link to a 404 page for now). Privacy is a contact email. Admins can change the visibility of anything.
+- **Only the app admin grants powers**, and can delegate that right. Titles pre-tick default powers; powers are club-wide or per event.
+- Official name: **Wameedh** (English and French), **وميض** (Arabic). The wordmark is chosen: a classic serif WAMEEDH with a matching Naskh وميض, as outlined files in `identity/wordmark/` (horizontal, bilingual and Arabic lockups). Always use those files; the serif is never a text font, everything else stays in IBM Plex.
+- Western digits in every language. Every list exports to PDF and CSV. Empty fields render nothing (no placeholders, no stock images).
+
+## People
+- **abdallah**: owns scope, approves each phase, tests on a Samsung S24+. Writes casually and fast; read for intent. Likes being shown things visually and judging between options.
+- **A friend** maintains the app with Antigravity (AGENTS.md, .agents/rules/, DESIGN.md must stay clear enough for it).
+- **Ayoub**: logistics team, owner of the logistics app.
+
+## Figma
+The design lives in Figma (file key `3uarixcxdouE5SGY4vUOf7`, abdallah's Education team), built on the identity tokens as variables (`identity/tokens/figma/`). Every screen exists in Night and Frostlight, English and Arabic, and French (Night only: Frostlight only changes colours), phone and PC, with all its states (full, loading, empty, error, long text, offline, blocked). Changes found while building go back into Figma first, then `design/screens/` is exported again.
+
+## Working in this folder
+- This repo holds the plan and the design now and the code later. App code goes in when abdallah says building starts; agree its folder layout with abdallah then.
+- Never edit files under `reference/`. Write new plans, screen maps and decision notes under `docs/` (for example `docs/decisions/` and `docs/screen-map.md`), and keep `docs/your-vision.md` up to date when abdallah decides something, with the date.
+- No secrets in this folder, ever. If a step needs a password or key, tell abdallah exactly where to paste it.
+- Talk to abdallah plainly, show things visually (Figma links, screenshots), and give options with a recommendation instead of long explanations.

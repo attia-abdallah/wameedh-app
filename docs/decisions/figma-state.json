@@ -1,0 +1,410 @@
+{
+  "runId": "wameedh-ds-2026-12-07",
+  "fileKey": "3uarixcxdouE5SGY4vUOf7",
+  "sessionId": "ca1ba0af-333f-46a5-8d4d-3878a017a9dd",
+  "collections": {
+    "color": "VariableCollectionId:7:2",
+    "space": "VariableCollectionId:7:24",
+    "radius": "VariableCollectionId:7:38",
+    "stroke": "VariableCollectionId:7:46",
+    "script": "VariableCollectionId:7:49"
+  },
+  "modes": {
+    "night": "7:0",
+    "day": "7:1",
+    "lat": "7:5",
+    "ar": "7:6"
+  },
+  "vars": "color/* 7:3..7:23 (page,surface,raised,ink,copy,muted,accent,onAccent,accentTint,copper,copperDeep,copperMetal,copperLit,stroke,hairline,glass,success,successTint,error,errorTint,plate); space 7:25..7:37; radius tag..stack 7:39..7:45; stroke detail 7:47 contour 7:48; font/text 7:50 font/mono 7:51; type/<role>/size,line 7:52..7:65",
+  "completed": [
+    "foundations/variables",
+    "foundations/textstyles+pages",
+    "identity page night+frost",
+    "components: button, icon button, status tag, utility icons",
+    "fields",
+    "components all",
+    "rtl variants",
+    "cover+checklist"
+  ],
+  "tracking": {
+    "display": "VariableID:7:66",
+    "largeTitle": "VariableID:7:67"
+  },
+  "textStyles": {
+    "display": "S:e868ab23dd4a4ea9e1a99e89739326fb11dd35ab,",
+    "large title": "S:9c660bb91cf9d1f9d1e7c5068599bd7ab18a8680,",
+    "title": "S:71acdc38f0cf1289985ce8f97a0bd74beab3d131,",
+    "headline": "S:dfffe8ca43fbb338ca704977ce4442ab205ccb94,",
+    "body": "S:2060b51d491cd3467de667c7a5c8857b2d8e04bb,",
+    "body strong": "S:4aab9534587c341d2bf97784148137c65cc0909e,",
+    "label": "S:3b9c127117ebadb54f1d8b6ff2c362a8f30908eb,",
+    "label regular": "S:83f72be6e94cdf03e134330fac5839ae1960237f,",
+    "caption": "S:b617855f614c796d33b91ccb5eb9f2ac84d5f43e,",
+    "code": "S:f31cc1892536b7e703b6df988694fdf97b9cbd27,",
+    "code large": "S:8d4df0b2091e1bd7279d3c2d4a230b7c31e76e0a,"
+  },
+  "pages": {
+    "Cover": "0:1",
+    "0 Identity": "7:79",
+    "1 Components": "7:80",
+    "2 Patterns": "7:81",
+    "3 Flow map": "7:82",
+    "4 Directions": "7:83",
+    "P0 Foundations": "7:84",
+    "P1": "7:85",
+    "P2": "7:86",
+    "P3": "7:87",
+    "P4": "7:88",
+    "P5": "7:89",
+    "P6": "7:90",
+    "P7": "7:91",
+    "P8": "7:92",
+    "Archive": "7:93",
+    "P9 Logistics": "76:202",
+    "P6 Club and projects": "7:90"
+  },
+  "identity": {
+    "night": "8:3",
+    "frost": "10:123",
+    "logo": {
+      "mark": "7:121",
+      "small": "7:122",
+      "horizontal": "7:123",
+      "arabic": "7:124",
+      "bilingual": "7:125"
+    },
+    "texture": {
+      "night": "d2c45d60631b43bcc1af0f822f03eb906db2118d",
+      "day": "4077a65db52ace0cba58987d005076d775cf1bb0"
+    },
+    "icons": {
+      "workshop": "10:33",
+      "project": "10:44",
+      "certificate": "10:53",
+      "member": "10:62",
+      "achievement": "10:71",
+      "lab": "10:80",
+      "component": "10:89",
+      "search": "10:98",
+      "back": "10:106",
+      "share": "10:114"
+    }
+  },
+  "components": {
+    "Button": "11:54",
+    "Icon button": "11:79",
+    "Status tag": "11:95",
+    "utilityIconsFrame": "12:16",
+    "Text field": "13:53",
+    "Code field": "13:105",
+    "Search field": "13:118",
+    "Select": "13:138",
+    "Checkbox": "14:47",
+    "Switch": "14:56",
+    "Mention field": "14:91",
+    "List row": "14:117",
+    "Section header": "20:577",
+    "Top bar": "14:134",
+    "Tab bar": "15:144",
+    "Sheet": "15:145",
+    "PC sidebar": "15:293",
+    "Command palette": "16:155",
+    "Window frame": "16:221",
+    "Skeleton": "17:182",
+    "State block": "17:226",
+    "QR plate": "17:227",
+    "Question row": "20:563",
+    "Audience rule": "20:545"
+  },
+  "utilityIcons": {
+    "alert": "12:21",
+    "check": "12:24",
+    "close": "12:27",
+    "plus": "12:30",
+    "chevron": "12:33",
+    "chevron down": "12:36",
+    "more": "12:41",
+    "calendar": "12:45",
+    "room": "12:49",
+    "clock": "12:53",
+    "lock": "12:57",
+    "offline": "12:62",
+    "qr": "12:68",
+    "inbox": "12:72",
+    "club": "12:78",
+    "manage": "12:83",
+    "me": "12:87",
+    "upload": "12:91",
+    "export": "12:95",
+    "eye": "12:99",
+    "edit": "12:103",
+    "at": "12:107",
+    "menu": "12:110",
+    "sidebar": "12:114"
+  },
+  "nextY": 2488,
+  "cover": "21:2",
+  "next": "Await abdallah approval of design system, then Phase 0 screens (page 7:84)",
+  "phase0": {
+    "page": "7:84",
+    "status": "drawn 7 Dec 2026, for review",
+    "frames": 196,
+    "sections": {
+      "P0.01": "26:202",
+      "P0.02": "26:311",
+      "P0.03": "26:461",
+      "P0.04": "27:704",
+      "P0.05": "27:1263",
+      "P0.06": "27:1747",
+      "P0.07": "27:2173",
+      "P0.10": "29:2093",
+      "P0.11": "29:2321",
+      "P0.12": "29:2644",
+      "P0.13": "30:2577",
+      "P0.14": "30:2924",
+      "P0.15": "30:3067",
+      "P0.17": "32:3991",
+      "P0.19": "32:4561",
+      "P0.20": "32:4618",
+      "P0.21": "32:4702",
+      "P0.22": "32:4747",
+      "P0.30": "33:3515",
+      "P0.31": "33:4089",
+      "P0.32": "33:4315",
+      "P0.33": "33:4556",
+      "P0.34": "34:4292",
+      "P0.35": "34:4501",
+      "P0.36": "34:4626",
+      "P0.37": "34:4756",
+      "P0.38": "34:4919",
+      "P0.39": "34:5067",
+      "P0.40": "35:4969",
+      "P0.41": "35:5192",
+      "P0.42": "35:5409",
+      "P0.43": "35:5523",
+      "P0.44": "35:5714"
+    },
+    "not_drawn": {
+      "P0.16": "two-factor, only if question 7.8 is yes"
+    },
+    "P0.18_working": "73:26281"
+  },
+  "directions": {
+    "page": "7:83",
+    "P0.18 member card": "31:202",
+    "P1.01 home": "45:1298",
+    "P1.03 workshop page": "46:1734",
+    "status": "waiting for abdallah to choose"
+  },
+  "kit": {
+    "status_bar": "25:444",
+    "title_bar": "25:480",
+    "ar_dictionary_text_node": "36:202",
+    "ar_generator_text_node": "44:202 (run with AsyncFunction; sets skipInvisibleInstanceChildren=false)",
+    "screen_kit": "52:202"
+  },
+  "phase1": {
+    "page": "7:85",
+    "sections": {
+      "P1.01": "53:202",
+      "P1.02": "53:1994",
+      "P1.03": "55:1795",
+      "P1.04": "56:2182",
+      "P1.05": "56:2499",
+      "P1.06": "56:2655",
+      "P1.07": "56:2739",
+      "P1.10": "57:3213",
+      "P1.11": "57:3322",
+      "P1.12": "57:3435",
+      "P1.13": "58:3593",
+      "P1.14": "57:3723",
+      "P1.15": "58:3641",
+      "P1.16": "58:3755",
+      "P1.17": "58:3914",
+      "P1.18": "58:3953",
+      "P1.19": "59:3761",
+      "P1.20": "59:3960",
+      "P1.21": "59:4182",
+      "P1.22": "59:4225",
+      "P1.23": "59:4297",
+      "P1.24": "59:4443"
+    },
+    "frames": 129,
+    "status": "drawn 7 Dec, for review"
+  },
+  "review_7dec": {
+    "decisions": "docs/decisions/2026-12-07-design-review-p0-p1.md",
+    "superseded_in_archive": [
+      "P0.31 Person (old)",
+      "P0.44 Fonts (old)",
+      "P1.01 home A working version"
+    ]
+  },
+  "phase2": {
+    "page": "7:86",
+    "sections": {
+      "P2.01": "78:202",
+      "P2.02": "78:319",
+      "P2.03": "78:735",
+      "P2.04": "78:834",
+      "P2.05": "79:588",
+      "P2.06": "79:769",
+      "P2.07": "79:994",
+      "P2.08": "79:1064",
+      "P2.09": "80:830",
+      "P2.10": "80:881",
+      "P2.11": "80:921",
+      "P2.12": "80:984",
+      "P2.13": "80:1034",
+      "P2.14": "80:1171",
+      "P2.15": "80:1432",
+      "P2.16": "80:1492",
+      "P2.17": "80:1539",
+      "P2.18": "new 7 Dec"
+    },
+    "status": "drawn 7 Dec, review R24-R30 applied"
+  },
+  "phase3": {
+    "page": "7:87",
+    "directions_section": "88:1762 on page 4 Directions",
+    "sections": [
+      "P3.01 Learning space",
+      "P3.07 Session",
+      "P3.02 Task and hand-in",
+      "P3.04 Tasks (organiser)",
+      "P3.05 Hand-ins",
+      "P3.03 Team task and mentor goals",
+      "P3.06 My team (mentor)"
+    ],
+    "status": "drawn 7 Dec, AR and Frostlight copies made"
+  },
+  "phase4": {
+    "page": "7:88",
+    "template_component": "105:247",
+    "template_component_ar": "Certificate/standard ar",
+    "sections": [
+      "P4.06 Certificate template",
+      "P4.01 Certificate design",
+      "P4.02 Certificates to confirm",
+      "P4.03 Fit a name",
+      "P4.09 Edit one certificate",
+      "P4.08 What the check page shows",
+      "P4.04 Team certificates",
+      "P4.05 Certificate reveal",
+      "P4.06 My certificates",
+      "P4.07 Verify page (web)"
+    ],
+    "status": "redrawn 7 Dec after review, R41-R44, AR and Frostlight copies made"
+  },
+  "states_pass": {
+    "date": "2026-12-08",
+    "scope": "P0-P4",
+    "frames": {
+      "P0": 920,
+      "P1": 532,
+      "P2": 424,
+      "P3": 236,
+      "P4": 398
+    },
+    "checklist": "docs/states-audit.md",
+    "kit_nodes": {
+      "states_kit": "131:202",
+      "generator_states": "131:203",
+      "generator_full": "44:202",
+      "ar_dictionary": "36:202"
+    },
+    "note": "run2 copies every non-full night/en state to frostlight/en, night/ar, frostlight/ar"
+  },
+  "phase5": {
+    "page": "7:89",
+    "p5_kit": "157:202",
+    "stand_in_photos": "section on P5 page, Photo/<name> rectangles; files in design/stand-in-photos/photos/",
+    "directions": "page 4 Directions: P5.01 Media library, P5.03 Review mode (PC)",
+    "status": "drawn 8 Dec, AR and Frostlight copies made"
+  },
+  "phase6": {
+    "page": "7:90",
+    "p6_kit": "186:34157",
+    "directions": "page 4 Directions: P6.03 Achievements (phone), P6.12 Sponsors (web)",
+    "status": "drawn 8 Dec with recommended A for both picks; rebuilt for R64 to R69 (Projects tab, project space P6.19, members' projects P6.20 and P6.21, guide redo P6.17); AR and Frostlight copies regenerated",
+    "formatted_text_helper": "rtf in p6_kit 186:34157",
+    "new_icons": {
+      "link": "238:78746",
+      "video": "238:78750",
+      "star": "238:78754",
+      "send": "238:78758",
+      "bell": "234:209",
+      "projects": "234:205"
+    },
+    "bell_helper": "234:301830",
+    "p0_additions": "P0.45 Public profile, P0.46 Send a notification (sections on P0); P0.49 Give a star inside P0.31"
+  },
+  "phase7": {
+    "status": "drawn 8 Dec 2026, for review",
+    "page": "7:91",
+    "sections": {
+      "P7.01": "278:31185",
+      "P7.02": "288:33977",
+      "P7.03": "279:31968",
+      "P7.04": "291:37190",
+      "P7.05": "291:37191",
+      "P7.06": "291:41491",
+      "P7.07": "292:41338",
+      "P7.08": "292:41339",
+      "P7.09": "293:40327",
+      "P7.10": "294:41822",
+      "P7.11": "294:41823",
+      "P7.12": "289:35348",
+      "P7.13": "290:35565"
+    },
+    "frames": 660,
+    "kit": "Code/P7 kit text node on Components (7:80): conversations, ticket, new form, external relations, papers, week grid",
+    "directions": "P7.01 section 274:35130 on page 4 Directions (A, C, E chosen, F)",
+    "p7_04_contacts": "9 Dec R117, R118: P7.04 renamed Contacts (groups, Organisations, a group, a club, groups dialog), P7.06 Groups field; sponsor letters go to Sponsoring (P6.13, P7.03, P7.12). AR: Groups is المجموعات in these screens (dictionary has الأفواج for student groups)."
+  },
+  "phase8": {
+    "status": "drawn 8 Dec 2026, all four versions; P8.07 interview mode later",
+    "page": "7:92",
+    "sections": {
+      "P8.02": "300:31185",
+      "P8.03": "300:31186",
+      "P8.04": "301:121545",
+      "P8.06": "302:33220",
+      "P8.08": "302:33221",
+      "P8.01": "307:45377",
+      "P8.05": "305:44960",
+      "P8.09": "330:48865",
+      "P8.10": "375:60513",
+      "P8.11": "376:65654"
+    },
+    "recap_directions": "P8.05 on page 4 Directions",
+    "p0_31_attendance_tab": "added to every P0.31 frame",
+    "changed_9_dec": "P8.05 redrawn in motion A (R125), stars count (R126), pictures and videos with See all (R127); P8.06 uses templates; P8.10 and P8.11 new; motion picks page https://claude.ai/artifact/B3bMtbdKDz232TjgYYVLJK"
+  },
+  "fixes_8_dec": [
+    "P1.12 PC actions pinned as a footer inside the window",
+    "Amina is L3, group 2 everywhere (P7 schedules changed)",
+    "P7.13 Add a title button in every version"
+  ],
+  "p0_47_past_years": "330:142602",
+  "phase9": {
+    "page": "76:202",
+    "kit": "334:449 (Code/P9 kit on Components); loader must return {PHO,IT,CC,CODE,thumb,invTable,lhead,lpage,filters,inspector,WHO}",
+    "sections": [
+      "P9.01 Inventory",
+      "P9.02 Item",
+      "P9.03 New or edit item",
+      "P9.04 Lend",
+      "P9.05 Take back",
+      "P9.06 Loans",
+      "P9.07 Borrower",
+      "P9.08 Categories",
+      "P9.09 My loans",
+      "P9.10 Add from a file",
+      "P9.11 Public components"
+    ],
+    "versions": "night/frostlight x en/ar, AR translated 9 Dec",
+    "photos": "stand-ins until Ayoub's are imported",
+    "changed_9_dec": "R111 to R116: no import (old P9.10 moved to Archive page 7:93 as \"Dropped 9 Dec (R111)\"), Add from a file, item codes (kit CC, CODE), Lent filter, More menu. AR: in logistics the category Power is التغذية (dictionary says الصلاحية for powers), set by hand; F-415 and F-400 for file errors."
+  }
+}

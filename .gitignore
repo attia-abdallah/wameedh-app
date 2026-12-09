@@ -1,0 +1,23 @@
+# Kept on abdallah's PC only, never pushed
+material_managment/
+reference/workshops-app-v1.3/
+
+# Secrets, in case one ever lands here
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+key.properties
+google-services.json
+GoogleService-Info.plist
+*service-account*.json
+*.db
+.claude/settings.local.json
+
+# System files
+Thumbs.db
+desktop.ini
+.DS_Store

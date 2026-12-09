@@ -1,0 +1,54 @@
+WAMEEDH: THINGS NOT TACKLED YET THAT WE SHOULD
+Written 8 Dec 2026, after Phase 7. Sections 1 and 3 answered the same day (R88 to R100, in docs/decisions/2026-12-07-design-review-p0-p1.md) and drawn. Update it as items close (write the date and where it was settled).
+
+============================================================
+1. QUESTIONS ONLY ABDALLAH CAN ANSWER
+============================================================
+- Answered 8 Dec: no two-factor (R88); feedback before the certificate with Skip (R89); event certificates only after the organisers confirm (R90); Media person search is a power, admin only by default (R91); outside posts need approval (R92); email as a fallback the admin chooses (R93); badges suggested then confirmed, or set to show without approval (R94); Telegram bot and Discord server to be made new (R95); new club Gmail for Drive (R99); achievements stays on A.
+- Still open: create the new club Gmail account for Drive uploads (R99), and later the Telegram bot and Discord server (R95). abdallah does these; I'll give the steps when building starts.
+
+============================================================
+2. INFORMATION I NEED FROM ABDALLAH
+============================================================
+- The club's real phone number for the sponsor page (0550 12 34 56 is a placeholder).
+- The real levels and groups at IGEE (L1 to M2, group names), for the timetables.
+- The real list of default titles and who holds them now, for the first import.
+- Real photos from Drive to replace the generated stand-ins in the designs before showing them outside the team.
+
+============================================================
+3. CHOICES I MADE THAT NEED A YES
+============================================================
+- Settled 8 Dec: 25 MB ticket files and Club tickets for the board by default (R96); Follow it is your choice when opening a ticket (R97); the week starts on Saturday (R98).
+- Picked 9 Dec (R107) and drawn.
+
+============================================================
+4. NOT DESIGNED YET
+============================================================
+- Phase 8 People: drawn 8 Dec, all of it (recap A with C and D, R86; badges and stars, R87). Interview mode stays for later.
+- Phase 9 Logistics: drawn 9 Dec in all four versions (A with photos, Loans its own tab, R109, R110), changed the same day: no import from the old app, Add from a file instead, item codes, Lent filter (R111 to R116). Ayoub to look at it once abdallah is happy, including whether CSV or Excel suits his team. Category codes are made by the admin in the app (R131).
+- Queued 9 Dec (R135), in this order: Alumni screen in the error-page style (done 9 Dec); member directory (done 9 Dec, P6.22); news (done 9 Dec, P6.23); meetings (done 9 Dec, P7.14); handover (done 9 Dec, P0.48; money dropped, no elections); pictures, lists, tables and links in formatted text and a Picture or GIF type in the form builder (done 9 Dec). Club calendar (P6.24, A) and team page (P6.25, a mix) done 9 Dec (R137): the last new parts. Vision checked 9 Dec: Link GitHub (P2.20), Telegram groups (P2.21), inactivity outcome, same student ID, close an account drawn (R138); End of mandate archived. The design covers the whole vision; left for later on purpose: money, elections, interview mode, full alumni, component borrowing, sponsorship tiers, tracks, lab booking, polls, Chronicles, the website. After the app: the website, starting from the friend's current site (landing, smoke effect that follows the cursor).
+- Also queued 9 Dec: member directory and news and announcements (R133); interview mode skipped (R132); results held and sent together, drawn (R134).
+- Later, wanted but not planned for now: recruitment questions (two favourite departments), alumni beyond "coming soon" (6.6), component borrowing for members (13.3), sponsorship tiers and a partner portal (11.2), learning tracks and the other ideas from the 25 Nov and 1 Dec plans (11.6).
+- Ideas for later in the decision log: workshops and learning paths as GitHub repos.
+
+============================================================
+5. KNOWN SMALL FIXES IN FIGMA
+============================================================
+- Fixed 8 Dec: P1.12 PC Preview and Publish now sit in a footer pinned inside the window.
+- Arabic uses Noto Sans Arabic in Figma, accepted 9 Dec: the app ships IBM Plex Sans Arabic by default and the admin can change fonts (P0.44).
+- Fixed 8 Dec: Amina is L3, group 2 everywhere.
+- Fixed 8 Dec: P7.13 has an Add a title button (flexible editors, R78).
+- Avatars use initials everywhere; the app will show profile photos (R70) where people added one.
+
+- material_managment/ holds what looks like an SSH key pair (files starting LFA483wq3K). Secrets don't belong in this folder; abdallah moves or deletes them. Until then the folder is git-ignored (9 Dec) and never pushed.
+
+============================================================
+6. BEFORE ANY CODE (from docs/decisions/before-building.md)
+============================================================
+- [Done 9 Dec] abdallah signed off the whole design (P0 to P9). Building waits for the build decisions ("not yet not yet we will need to make decisions").
+- Open stack choices listed in docs/decisions/before-building.md.
+- [Done 9 Dec] The repo: github.com/attia-abdallah/wameedh-app (plan and design now, code later).
+- Ayoub's Neon database password is in his builds today. The new app never reads that database (R111); once his team has moved its stock over by file, the password should be reset.
+- Keys and passwords are abdallah's steps only (Supabase, Gmail SMTP, Firebase, Drive, Telegram, Discord, GitHub organisation app).
+
+- [Done 9 Dec] (R127): Media frames (P5) still showed pictures only. Draw the video states: a video tile with its length, playing in the picture view and in review, upload progress for a big video (Drive), and a video that could not be read.

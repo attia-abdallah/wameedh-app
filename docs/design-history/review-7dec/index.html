@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your notes, done</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* VOICE: short and plain, one line per change, for abdallah
+   IDEA: a checklist of his notes, each ticked off with the screen that answers it
+   PICTURE: the real Figma screens
+   COLOUR and TYPE: Wameedh Night, IBM Plex, mineral blue for the two open picks
+   LAYOUT: two picks first, then a grid of done notes */
+:root{color-scheme:dark;--bg:#0a0d13;--panel:#121722;--ink:#e8ecf2;--copy:#aab3c2;--muted:#717b8c;--line:#232a36;--blue:#b9d4ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 10px;font-weight:600;text-wrap:balance}
+h2{font-size:26px;line-height:1.15;margin:0 0 6px;font-weight:600}
+.sub{color:var(--copy);margin:0 0 24px;max-width:62ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:32px 28px}
+.grid.wide{grid-template-columns:repeat(auto-fill,minmax(420px,1fr))}
+figure{margin:0}
+figure img{width:100%;display:block;border-radius:20px;border:1px solid var(--line)}
+.note{font-size:15px;color:var(--muted);margin:14px 0 2px}
+figcaption b{display:block;font-weight:500;color:var(--ink);font-size:17px}
+figcaption span{color:var(--copy);font-size:16px}
+.pick{border:1px solid var(--blue);border-radius:24px;padding:24px}
+.pick h2{color:var(--blue)}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+ul{color:var(--copy);padding-left:22px;margin:0}
+li{margin:6px 0}
+a{color:var(--blue)}
+@media(max-width:600px){.grid,.grid.wide{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 14px}.grid.wide{grid-template-columns:minmax(0,1fr)}figcaption span{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Your notes, done</h1>
+<p class="sub">Each picture is the screen after the change. Only two things wait for you.</p>
+</div>
+
+<div class="band">
+<div class="pick">
+<h2>Pick 1: workshop page with no picture</h2>
+<p class="sub">Nothing replaces the picture, the page simply has none. Both borrow from B.</p>
+<div class="grid">
+<figure><img src="img/nopic1.png" alt="No picture, version 1"><figcaption><b>Version 1</b><span>Big title, then the sessions line. Apply in the bottom bar.</span></figcaption></figure>
+<figure><img src="img/nopic2.png" alt="No picture, version 2"><figcaption><b>Version 2</b><span>Like B: the whole page is one line, from Apply to the certificate.</span></figcaption></figure>
+</div>
+<p class="sub" style="margin:20px 0 0">Pick 2 is still the time picker (A calendar or B clock) from the last tour.</p>
+</div>
+</div>
+
+<div class="band">
+<h2>Done</h2>
+<p class="sub">Your note in grey, the result below it.</p>
+<div class="grid" id="done"></div>
+</div>
+<hr>
+<div class="band">
+<h2>On PC</h2>
+<div class="grid wide" id="pc"></div>
+</div>
+<hr>
+<div class="band">
+<h2>Also changed, no picture needed</h2>
+<ul>
+<li>Log in offline just says “You’re offline”.</li>
+<li>Sign-up email hint is example@mail.com.</li>
+<li>Forgot password shows the full email the code went to.</li>
+<li>Delete account: removes your profile, keeps your certificates.</li>
+<li>Required questions in Apply have a *.</li>
+<li>Sections you have no power for are gone (a member never sees Logistics), and Manage no longer lists tools you can’t use.</li>
+<li>Projects stay inside Club, as you said.</li>
+<li>Every change also has its Arabic and light-theme copies.</li>
+</ul>
+<p class="sub" style="margin-top:16px">Everything is written down in docs/decisions/2026-12-07-design-review-p0-p1.md. Error code meanings: docs/error-codes.md. <a href="https://www.figma.com/design/3uarixcxdouE5SGY4vUOf7">Open Figma</a></p>
+</div>
+
+<script>
+{
+const done=[
+['card.png','Member card A, bigger QR','The QR now fills the card so a phone can scan it from another phone.'],
+['ticket.png','One QR per person','The ticket shows your member QR (W-0142), same as the card.'],
+['home.png','Home is B, with dots','A dot under a day means something is on. No tapping each day.'],
+['home-ar.png','Same, in Arabic','The week runs right to left.'],
+['error.png','404 is the normal error page','No talk about terms. It shows a code you can look up on GitHub.'],
+['profile.png','Profile, no lecturing','One line at the top. * means required. Student ID example is the bac number.'],
+['paused.png','Suspended, by a person','The president’s message, the club email, and one button: Understood. It shows once.'],
+['settings.png','Discord and GitHub','Next to Telegram, with their logos. All optional.']];
+const pc=[
+['person.png','Person page with tabs','Person, Titles, Powers, Log. Profile answers, fields only admins fill (like Gender, with Add a field) and internal notes.'],
+['person-log.png','Log with your notes','Each event can get a note that only the app admin sees.'],
+['fonts.png','A font for each kind of text','Club name, titles, headings, body, buttons, labels, numbers. Latin and Arabic separately.'],
+['pc-qr.png','QR on PC','Me, then Show my QR opens it full screen, in case someone checks in from a PC.']];
+const esc=t=>t.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const card=([f,t,d])=>`<figure><img src="img/${f}" alt="${esc(t)}" loading="lazy"><figcaption><b>${esc(t)}</b><span>${esc(d)}</span></figcaption></figure>`;
+document.getElementById('done').innerHTML=done.map(card).join('');
+document.getElementById('pc').innerHTML=pc.map(card).join('');
+}
+</script>
+</body>
+</html>
