@@ -25,4 +25,4 @@ Rules for anyone working here (people or AI): `CLAUDE.md`. Antigravity reads `AG
 
 ## Stack (decided)
 
-Rust with Tauri 2 and Leptos for Android, Windows, Linux and the web (app.wameedh.tech); Supabase free plan; Google Drive for uploads; Gmail SMTP; Firebase Cloud Messaging; Telegram and Discord. Public site wameedh.tech in Astro on Vercel. Free services only.
+Rust with Tauri 2 and Leptos for Android, Windows, Linux and the web (app.wameedh.tech); Supabase free plan; Google Drive with its API for uploads; Gmail SMTP; Firebase Cloud Messaging; Telegram and Discord. Public site wameedh.tech in Astro on Vercel. Free services only.
