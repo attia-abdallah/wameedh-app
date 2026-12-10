@@ -47,10 +47,11 @@ How to use this file: when abdallah picks, write the pick and the date in the "C
 
 ## Design sign-off
 
-**9 Dec 2026, abdallah: "i think we are done with the design finally."** The Figma design (P0 to P9, phone and PC, Night and Frostlight, English, Arabic, French) is signed off, and every choice above is settled. **Building does not start yet** (abdallah, 9 Dec: "not yet not yet we will need to make decisions"): the build decisions come first (repo, and whatever else abdallah raises). Once building starts, each screen is built from its chosen direction and its frames; changes found while building go back into Figma first.
+**9 Dec 2026, abdallah: "i think we are done with the design finally."** The Figma design (P0 to P9, phone and PC, Night and Frostlight, English, Arabic, French) is signed off, and every choice above is settled. **Build decisions made 10 and 11 Dec; building started 11 Dec:** see [2026-12-10-build-decisions.md](2026-12-10-build-decisions.md). Once building starts, each screen is built from its chosen direction and its frames; changes found while building go back into Figma first.
 
 ## Settled (for reference)
 
+- Build decisions (repo, Supabase project, server on Vercel, offline, distribution, CI, Drive, how every screen is built): [2026-12-10-build-decisions.md](2026-12-10-build-decisions.md) (10 and 11 Dec).
 - Stack: Rust with Tauri 2 + Leptos, for Android, Windows, Linux and the web; native iOS is future work (7 Dec, [2026-12-07-rust-android-windows.md](2026-12-07-rust-android-windows.md)).
 - Design review answers: [2026-12-07-review-answers.md](2026-12-07-review-answers.md).
 

@@ -2,7 +2,7 @@
 
 The app of the Wameedh Scientific Club (وميض) at IGEE, University of Boumerdès: workshops, learning space, certificates, media, club pages, operations, people and logistics, for Android, Windows, Linux and the web, in English, Arabic and French.
 
-**Status, 9 Dec 2026:** planning and design are done and signed off. No code yet: the build decisions come next. The code will live in this repo once building starts.
+**Status, 11 Dec 2026:** planning and design are signed off (9 Dec), the build decisions are made (10 and 11 Dec, `docs/decisions/2026-12-10-build-decisions.md`), and building has started.
 
 ## Where things are
 

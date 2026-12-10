@@ -1,8 +1,10 @@
 # Wameedh: instructions for Claude Code
 
-You are working with abdallah on **Wameedh**, the app of the Wameedh Scientific Club (وميض) at IGEE (ex INELEC), University of Boumerdès, Algeria. This folder is the repo `github.com/attia-abdallah/wameedh-app` (private). It holds everything decided so far. Read it before doing anything, and treat it as the source of truth. `README.md` maps the folders.
+You are working with abdallah on **Wameedh**, the app of the Wameedh Scientific Club (وميض) at IGEE (ex INELEC), University of Boumerdès, Algeria. This folder is the repo `github.com/attia-abdallah/wameedh-app` (to be made public after a secrets scan; it moves into the GitHub org `wameeedh` later, when abdallah says so). It holds everything decided so far. Read it before doing anything, and treat it as the source of truth. `README.md` maps the folders.
 
-**Where we are (9 Dec 2026):** the design is signed off. **No code yet**: the build decisions come first, with abdallah ("not yet not yet we will need to make decisions"). See `docs/decisions/before-building.md`.
+**Where we are (11 Dec 2026):** the design is signed off (9 Dec) and the build decisions are made (10 and 11 Dec): **building has started**. The plan, the stack details and the order of work are in `docs/decisions/2026-12-10-build-decisions.md`. The app is published only when the whole app is done.
+
+**The rule above all others when building (abdallah, 11 Dec):** build the Figma design **exactly**, screen by screen, state by state, everything. Before a screen, understand the feature from `docs/your-vision.md` and its decisions, and build with that understanding; apply the identity guide, design rules, screen map, states audit and error codes too. Compare every built state with its Figma frame side by side and track it in `docs/build-ledger.md`. If something must change, it changes in Figma first, with abdallah's yes.
 
 - `design/`: the signed-off Figma design. `design/README.md` has the file link, how it is organised, and how to export it; `design/figma/Wameedh app.fig` is the whole file (29 MB, saved 9 Dec; open it in Figma with Import); `design/screens/` holds the exported screens; `design/stand-in-photos/` holds the generated pictures used only in the mockups.
 
@@ -16,7 +18,7 @@ You are working with abdallah on **Wameedh**, the app of the Wameedh Scientific 
 - `docs/decisions/2026-12-07-design-review-p0-p1.md`: every design decision R1 onward, with dates and abdallah's words. `docs/screen-map.md`, `docs/states-audit.md`, `docs/error-codes.md`, `docs/not-yet-tackled.txt` complete the plan.
 
 ## How we work (decided, don't change)
-1. **Order: planning → refinement → design in Figma → build decisions → build.** The design was signed off 9 Dec; nothing is built until abdallah says the build decisions are made. Don't start code because something "seems ready".
+1. **Order: planning → refinement → design in Figma → build decisions → build.** Design signed off 9 Dec, build decisions made 10 and 11 Dec; we are building, phase by phase (0 to 9), each phase signed off by abdallah on a pre-release build.
 2. **Quality over token savings.** Never cut corners to save tokens. Only save by avoiding waste (reading the same thing twice, duplicate work).
 3. **One thing at a time.** New ideas mid-work go on a list for the next phase. Write down each decision with its reason.
 4. **Nothing that can't be undone without abdallah's yes:** production database, releases, messages to members, anything paid.
@@ -28,7 +30,7 @@ You are working with abdallah on **Wameedh**, the app of the Wameedh Scientific 
 ## Locked decisions
 - Languages: **English, French, Arabic** (right to left). No Chinese.
 - **Rust** for **Android, Windows and Linux** (decided 7 Dec, `docs/decisions/2026-12-07-rust-android-windows.md`; replaces Flutter). **Tauri 2 + Leptos** (decided 7 Dec): the Rust interface compiled to WebAssembly is also the web version at app.wameedh.tech, which is how iPhone users use the app. A native iOS app is out of scope, maybe in the future. Open choices to settle before code: `docs/decisions/before-building.md`. Phone and PC are designed differently (bottom tabs vs sidebar, split view, Ctrl+K, real window frame).
-- **Supabase** free plan only; anything paid goes to a free service: Gmail SMTP for email (done), Firebase Cloud Messaging for push (done), Google Drive for every upload (a new club Gmail, R99, still to be created by abdallah; uploads act as that account or go to a Shared Drive, since a service account has no storage of its own), Telegram bot and Discord for messaging.
+- **Supabase** free plan only, one project `wameedh` (the old `wameedh-workshops` was deleted 11 Dec); anything paid goes to a free service: Gmail SMTP for email (done), Firebase Cloud Messaging for push (done), Google Drive for every upload (wameedhapp@gmail.com, created 11 Dec; uploads act as that account with the `drive.file` scope, since a service account has no storage of its own), Rust server functions on Vercel's free plan, builds on GitHub Actions, Telegram bot and Discord for messaging.
 - **Website** wameedh.tech: **Astro** on Vercel's free plan, same database, shows the public part of the app.
 - Themes **Night** (default) and **Frostlight**. IBM Plex everywhere. Mineral blue "light" once per screen. Copper is a muted rose-brown metal, never orange, used **only for the PCB trace and its vias** (decided 7 Dec): flat, or brushed texture (`identity/texture/`) inside a trace 32 px or wider. No copper borders or frames, not on certificates, badges or the member card. No ease-in curves. Status neutral by default.
 - **The app admin can change fonts, profile questions and audience rules from the app** without new code; view and edit are separate powers everywhere (decided 7 Dec, `docs/decisions/2026-12-07-review-answers.md`).
@@ -46,7 +48,7 @@ You are working with abdallah on **Wameedh**, the app of the Wameedh Scientific 
 The design lives in Figma (file key `3uarixcxdouE5SGY4vUOf7`, abdallah's Education team), built on the identity tokens as variables (`identity/tokens/figma/`). Every screen exists in Night and Frostlight, English and Arabic, and French (Night only: Frostlight only changes colours), phone and PC, with all its states (full, loading, empty, error, long text, offline, blocked). Changes found while building go back into Figma first, then `design/screens/` is exported again.
 
 ## Working in this folder
-- This repo holds the plan and the design now and the code later. App code goes in when abdallah says building starts; agree its folder layout with abdallah then.
+- This repo holds the plan, the design and the code. Code layout (decided 11 Dec): `crates/core`, `crates/supa`, `crates/ui` (Leptos), `src-tauri/`, `server/` (Vercel Rust functions), `supabase/` (migrations and pgTAP tests), `.github/workflows/`. Details in `docs/decisions/2026-12-10-build-decisions.md`.
 - Never edit files under `local/` (the old apps are references; the Figma copy comes from Figma). Never move anything from `local/` into the repo without checking it for secrets. Write new plans, screen maps and decision notes under `docs/` (for example `docs/decisions/` and `docs/screen-map.md`), and keep `docs/your-vision.md` up to date when abdallah decides something, with the date.
 - No secrets in this folder, ever. If a step needs a password or key, tell abdallah exactly where to paste it.
 - Talk to abdallah plainly, show things visually (Figma links, screenshots), and give options with a recommendation instead of long explanations.
