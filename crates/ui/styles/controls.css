@@ -153,16 +153,17 @@
   box-shadow: inset 0 0 0 1px var(--stroke);
   transition: background-color var(--t-micro);
 }
-/* As in Figma, the switch is not mirrored in Arabic: on is at the right in every
-   language (open question for abdallah, docs/build-ledger.md). */
+/* Mirrors in Arabic (abdallah, 11 Dec; Figma Direction=RTL): off rests at the start,
+   on moves toward the end. */
 .switch-knob {
-  position: absolute; inset-block-start: 3px; left: 5px;
+  position: absolute; inset-block-start: 3px; inset-inline-start: 5px;
   inline-size: 22px; block-size: 22px; border-radius: 50%;
   background: var(--muted);
   transition: transform var(--t-micro), background-color var(--t-micro);
 }
 .switch[aria-checked="true"] { background: var(--accent); box-shadow: none; }
 .switch[aria-checked="true"] .switch-knob { background: var(--on-accent); transform: translateX(15px); }
+[dir="rtl"] .switch[aria-checked="true"] .switch-knob { transform: translateX(-15px); }
 .switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .switch:disabled { opacity: .4; }
 

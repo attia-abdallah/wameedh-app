@@ -41,9 +41,11 @@ Built in `crates/ui/src/controls/`, styled in `crates/ui/styles/controls.css`, s
 | Status bar (25:444), Title bar (25:480), Window frame (16:221) | | not built | The phone status bar and the window caption buttons belong to Android, Windows and GNOME themselves; the app draws inside them |
 
 Questions for abdallah, found while building (nothing changed until Figma changes):
-1. **Switch in Arabic.** Figma keeps the switch unmirrored in Arabic (on is at the right), while design-rules 17 says the whole layout mirrors and Android puts on at the left in Arabic. Built as Figma for now.
-2. **P0.02 Arabic and French frames list the languages as "العربية, Français, العربية" (or "Français, Français, العربية").** The first row lost "English" when the frames were translated. Built with English, Français, العربية in every language; worth fixing in Figma (26:607, 26:657, 26:707, 26:756, 137:28675, 137:28719, 470:111995, 470:112041, 470:112085).
-3. **P0.03 in Arabic (74:20202, 74:20225, 74:20251, 74:20280).** The error line says "Error W-404" in English, while every other Arabic frame writes "الخطأ D-500"; built as "الخطأ W-404". The cold joint's pad and via are mirrored but its line is not, so the pad sits off the trace; built as a whole mirror. Both worth fixing in Figma.
+1. ~~Switch in Arabic.~~ **Answered 11 Dec:** "arabic is not simply the english version with different text, it should mirror things". The Switch component gained Direction=LTR/RTL; 1,364 switches in 478 Arabic frames set to RTL; the code mirrors it.
+2. ~~P0.02 Arabic and French language lists.~~ **Fixed in Figma 11 Dec** (abdallah's yes): the first language reads English and the selection sits on the current language, in all 9 frames.
+3. ~~P0.03 in Arabic.~~ **Fixed in Figma 11 Dec:** "الخطأ W-404" with the Arabic word in the Arabic face, and the cold joint is a whole mirror (74:20202, 74:20225, 74:20251, 74:20280).
+
+From 11 Dec every comparison also checks direction in Arabic: element order, control states, directional drawings and icons start from the right. The logo files are never flipped; only where they sit moves.
 
 ## Phase 0. Foundations (Figma page `P0 Foundations`, 7:84)
 
