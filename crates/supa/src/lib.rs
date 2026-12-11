@@ -6,6 +6,7 @@
 //! near this crate: it lives only in the Vercel server functions.
 
 pub mod auth;
+pub mod profile;
 
 use postgrest::Postgrest;
 

@@ -76,7 +76,8 @@
 /* Text field (13:53) and select (13:138) */
 .field { display: flex; flex-direction: column; gap: var(--space-8); }
 .field-disabled { opacity: .4; }
-.field-label { color: var(--ink); }
+.field-label { display: flex; align-items: center; gap: var(--space-4); color: var(--ink); }
+.field-label .icon { flex: none; color: var(--muted); }
 .field-box {
   position: relative;
   display: flex; align-items: center; gap: var(--space-8);
@@ -98,6 +99,24 @@
 }
 .field-locked .field-value { flex: 1; min-inline-size: 0; color: var(--copy); }
 .field-note { margin: 0; color: var(--muted); }
+/* Long answer (P0.13 30:2633): Surface, not Raised, 96 high, 12/16 in. */
+.field-area { align-items: flex-start; min-block-size: 96px; background: var(--surface); }
+.field-area textarea { resize: none; field-sizing: content; min-block-size: 72px; font: inherit; }
+.field-area.field-locked .field-value { white-space: pre-wrap; }
+/* Choice (P0.13 30:2617): equal options 8 apart, 12/16 in; chosen = Raised + 1.5 Ink. */
+.choice { display: flex; gap: var(--space-8); }
+.choice-option {
+  flex: 1; min-inline-size: 0;
+  padding: var(--space-12) var(--space-16);
+  border: 0; border-radius: var(--radius-control);
+  background: transparent; color: var(--copy);
+  box-shadow: inset 0 0 0 1px var(--stroke);
+  cursor: pointer;
+}
+.choice-option.choice-chosen { color: var(--ink); background: var(--raised); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.choice-option:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.choice-option:disabled { cursor: default; }
+[aria-invalid="true"] > .choice-option { box-shadow: inset 0 0 0 2px var(--error); }
 .field-note-error { color: var(--error); }
 
 .field-select { padding: 0; }

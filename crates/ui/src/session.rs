@@ -28,7 +28,8 @@ impl Account {
         self.load_profile();
     }
 
-    fn load_profile(&self) {
+    /// Reads the profile again (after P0.13 saves a username, Me shows it).
+    pub fn load_profile(&self) {
         let (session, profile) = (self.session, self.profile);
         let Some(s) = session.get_untracked() else {
             return;

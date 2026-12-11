@@ -1,0 +1,157 @@
+[
+ {
+  "id": "q1",
+  "key": "photo",
+  "kind": "photo",
+  "label": {
+   "en": "Photo",
+   "fr": "Photo",
+   "ar": "الصورة"
+  },
+  "hint": null,
+  "options": null,
+  "pattern": null,
+  "required": false,
+  "locks": false
+ },
+ {
+  "id": "q2",
+  "key": "username",
+  "kind": "username",
+  "label": {
+   "en": "Username",
+   "fr": "Nom d’utilisateur",
+   "ar": "اسم المستخدم"
+  },
+  "hint": null,
+  "options": null,
+  "pattern": null,
+  "required": true,
+  "locks": false
+ },
+ {
+  "id": "q3",
+  "key": "phone",
+  "kind": "phone",
+  "label": {
+   "en": "Phone",
+   "fr": "Téléphone",
+   "ar": "الهاتف"
+  },
+  "hint": null,
+  "options": null,
+  "pattern": null,
+  "required": true,
+  "locks": false
+ },
+ {
+  "id": "q4",
+  "key": "student_id",
+  "kind": "short_text",
+  "label": {
+   "en": "Student ID",
+   "fr": "Matricule",
+   "ar": "رقم الطالب"
+  },
+  "hint": {
+   "en": "Bac year and bac number, like 202431211504",
+   "fr": "Année et numéro du bac, par exemple 202431211504",
+   "ar": "سنة البكالوريا ورقمها، مثل 202431211504"
+  },
+  "options": null,
+  "pattern": "^(19|20)[0-9]{2}[0-9]{8}$",
+  "required": true,
+  "locks": true
+ },
+ {
+  "id": "q5",
+  "key": "igee_student",
+  "kind": "yes_no",
+  "label": {
+   "en": "Are you an IGEE student?",
+   "fr": "Es-tu étudiant à l’IGEE ?",
+   "ar": "هل أنت طالب في IGEE؟"
+  },
+  "hint": null,
+  "options": null,
+  "pattern": null,
+  "required": true,
+  "locks": true
+ },
+ {
+  "id": "q6",
+  "key": "level",
+  "kind": "dropdown",
+  "label": {
+   "en": "Level",
+   "fr": "Niveau",
+   "ar": "المستوى"
+  },
+  "hint": null,
+  "options": [
+   {
+    "value": "L1",
+    "en": "L1",
+    "fr": "L1",
+    "ar": "L1"
+   },
+   {
+    "value": "L2",
+    "en": "L2",
+    "fr": "L2",
+    "ar": "L2"
+   },
+   {
+    "value": "L3",
+    "en": "L3",
+    "fr": "L3",
+    "ar": "L3"
+   },
+   {
+    "value": "M1",
+    "en": "M1",
+    "fr": "M1",
+    "ar": "M1"
+   },
+   {
+    "value": "M2",
+    "en": "M2",
+    "fr": "M2",
+    "ar": "M2"
+   }
+  ],
+  "pattern": null,
+  "required": true,
+  "locks": false
+ },
+ {
+  "id": "q7",
+  "key": "heard_from",
+  "kind": "short_text",
+  "label": {
+   "en": "Where did you hear about the app?",
+   "fr": "Où as-tu entendu parler de l’app ?",
+   "ar": "أين سمعت عن التطبيق؟"
+  },
+  "hint": null,
+  "options": null,
+  "pattern": null,
+  "required": true,
+  "locks": true
+ },
+ {
+  "id": "q8",
+  "key": "knew_wameedh",
+  "kind": "long_text",
+  "label": {
+   "en": "What did you know about Wameedh before?",
+   "fr": "Que savais-tu de Wameedh avant ?",
+   "ar": "ماذا كنت تعرف عن وميض من قبل؟"
+  },
+  "hint": null,
+  "options": null,
+  "pattern": null,
+  "required": true,
+  "locks": true
+ }
+]

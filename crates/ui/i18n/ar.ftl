@@ -109,3 +109,36 @@ verify-send-new = أرسل رمزًا جديدًا
 verify-send-in = إعادة الإرسال بعد { $time }
 verify-change = غيّر البريد
 verify-button = تحقّق
+
+## P0.13 أكمل ملفك (Figma 30:2578)
+profile-later = لاحقًا
+profile-cancel = إلغاء
+profile-title = أكمل ملفك
+profile-sub = الإجابات التي عليها قفل لا يمكن تغييرها بعد الحفظ.
+profile-apply-title = بعض الإجابات قبل أن تترشح
+profile-apply-sub = ورشة { $workshop } تحتاج هذه. الإجابات التي عليها قفل لا يمكن تغييرها بعد الحفظ.
+profile-progress = { $done } من { $total } مُجابة
+profile-photo = الصورة
+profile-photo-add = أضف صورة
+profile-photo-change = غيّر
+profile-username-hint = يجدك الآخرون بـ { $name }
+profile-taken = مأخوذ. جرّب { $a } أو { $b }
+profile-taken-one = مأخوذ. جرّب { $a }
+profile-taken-phone = حساب آخر يستعمل هذا الرقم.
+profile-username-format = من 3 إلى 30 حرفًا أو رقمًا أو نقطة أو شرطة سفلية.
+profile-phone-format = اكتبه هكذا 0550 41 27 93.
+profile-yes = نعم
+profile-no = لا
+profile-needs-look = { $n ->
+    [one] إجابة واحدة تحتاج مراجعة قبل الحفظ.
+    [two] إجابتان تحتاجان مراجعة قبل الحفظ.
+    [few] { $n } إجابات تحتاج مراجعة قبل الحفظ.
+   *[other] { $n } إجابة تحتاج مراجعة قبل الحفظ.
+}
+profile-not-saved = لم تُحفظ إجاباتك. ما زالت هنا. حاول مجددًا. الخطأ D-500
+profile-offline = أنت دون اتصال. تبقى إجاباتك هنا وتُحفظ عند عودتك
+profile-photo-big = حجم { $name } هو { $size } MB. الحد 5 MB. الخطأ F-413
+profile-photo-type = لا يمكن استعمال { $name }. JPG أو PNG فقط. الخطأ F-415
+profile-mistake = أخطأت؟ راسلنا على wameedh.sc@gmail.com
+profile-save = حفظ
+profile-apply-save = احفظ وتابع الترشح

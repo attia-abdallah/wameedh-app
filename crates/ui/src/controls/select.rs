@@ -19,13 +19,19 @@ pub fn Select(
     /// The chosen option's value; empty when nothing is chosen.
     value: RwSignal<String>,
     #[prop(optional, into)] error: Signal<Option<String>>,
+    /// The answer will lock once saved: a small lock after the label.
+    #[prop(optional)]
+    locks: bool,
 ) -> impl IntoView {
     let id = next_id("select");
     let note_id = format!("{id}-note");
     let has_error = move || error.with(Option::is_some);
     view! {
         <div class="field">
-            <label class="field-label t-label" for=id.clone()>{label}</label>
+            <label class="field-label t-label" for=id.clone()>
+                {label}
+                {locks.then(|| view! { <IconView icon=Icon::Lock size=16 /> })}
+            </label>
             <div class="field-box field-select" class:field-error=has_error>
                 <select
                     id=id

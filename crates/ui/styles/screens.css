@@ -265,3 +265,48 @@
     box-shadow: inset 0 0 0 1px var(--hairline);
   }
 }
+
+/* P0.13 Complete your profile. Phone (30:2578): a 48 bar with Later at the end, the
+   body 8/24/16 in with 16 between blocks, scrolling; Save in a footer 12/24/4 in with
+   a hairline on top. PC (30:2857): one 720 column 48 from the top, 20 between blocks,
+   short answers two to a row 16 apart, Later and Save side by side 12 apart, the
+   mistake line under them. */
+.profile { flex: 1; min-block-size: 0; display: flex; flex-direction: column; background: var(--page); }
+.profile-nav { flex: none; display: flex; align-items: center; justify-content: flex-end; block-size: 48px; padding-inline: var(--space-4) var(--space-16); }
+.profile-later { color: var(--copy); text-decoration: underline; text-underline-position: from-font; }
+.profile-body {
+  flex: 1; min-block-size: 0; overflow-y: auto;
+  display: flex; flex-direction: column; gap: var(--space-16);
+  padding: var(--space-8) var(--space-24) 0;
+}
+.profile-title, .profile-sub, .profile-mistake { margin: 0; }
+.profile-title { color: var(--ink); }
+.profile-sub, .profile-mistake { color: var(--copy); }
+.profile-progress { display: flex; flex-direction: column; gap: var(--space-8); color: var(--muted); }
+.profile-bar { block-size: 3px; border-radius: 2px; background: var(--hairline); overflow: hidden; }
+.profile-bar > div { block-size: 100%; border-radius: 2px; background: var(--ink); transition: inline-size var(--t-ui); }
+.profile-fields { display: flex; flex-direction: column; gap: var(--space-16); }
+.profile-photo { display: flex; align-items: center; gap: var(--space-16); }
+.profile-photo-circle {
+  flex: none; display: grid; place-items: center; inline-size: 64px; block-size: 64px;
+  border-radius: 50%; overflow: hidden; background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--stroke); color: var(--muted);
+}
+.profile-photo-circle img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.profile-photo-text { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); color: var(--copy); }
+.profile-footer {
+  position: sticky; inset-block-end: 0; margin-inline: calc(-1 * var(--space-24)); margin-block-start: auto;
+  display: flex; flex-direction: column; padding: var(--space-12) var(--space-24) var(--space-4);
+  background: var(--page); box-shadow: inset 0 1px 0 var(--hairline);
+}
+.profile-later-pc, .profile-mistake-pc { display: none; }
+@media (prefers-reduced-motion: reduce) { .profile-bar > div { transition: none; } }
+@media (min-width: 840px) {
+  .profile-nav, .profile-mistake-phone { display: none; }
+  .profile-body { align-items: center; gap: var(--space-20); padding: var(--space-48) var(--space-24) var(--space-24); }
+  .profile-body > * { inline-size: 720px; max-inline-size: 100%; }
+  .profile-fields { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: row dense; gap: var(--space-20) var(--space-16); }
+  .profile-q-wide { grid-column: 1 / -1; }
+  .profile-footer { position: static; margin: 0; flex-direction: row; gap: var(--space-12); padding: 0; box-shadow: none; }
+  .profile-later-pc, .profile-mistake-pc { display: block; }
+}

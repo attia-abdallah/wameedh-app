@@ -289,6 +289,143 @@ pub fn App() -> impl IntoView {
         }
         .into_any();
     }
+    // address: #profile-{full,partly,taken,apply,end,saving,notsaved,offline,photo,uploading,big,type,live}[-ar|-fr][-day][-phone] | P0.13 Complete your profile | Figma's sample answers for each state; `end` opens scrolled to the end; `live` reads and saves the signed-in account | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#profile-").map(str::to_string))
+    {
+        use crate::screens::complete_profile::{
+            self as profile, CompleteProfile, Field, Photo, Purpose, SaveState,
+        };
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        let photo = RwSignal::new(match state.as_str() {
+            "photo" => Photo::Picked(profile::SAMPLE_PHOTO.to_string()),
+            "uploading" => Photo::Uploading,
+            "big" => Photo::TooBig("me.heic".into(), 14),
+            "type" => Photo::WrongType("me.gif".into()),
+            _ => Photo::None,
+        });
+        let saving = RwSignal::new(match state.as_str() {
+            "saving" => SaveState::Busy,
+            "notsaved" => SaveState::NotSaved,
+            _ => SaveState::Idle,
+        });
+        let purpose = if state == "apply" {
+            Purpose::Apply("Embedded Systems".into())
+        } else {
+            Purpose::Profile
+        };
+        let live = state == "live";
+        let offline: Signal<bool> = if live {
+            crate::screens::log_in::offline_signal()
+        } else {
+            Signal::stored(state == "offline")
+        };
+        let fields = RwSignal::new(None::<Vec<Field>>);
+        if live {
+            leptos::task::spawn_local(async move {
+                let session = account.session.get_untracked();
+                if let (Some(supa), Some(s)) = (crate::session::supa(), session) {
+                    fields.set(profile::load(&supa, &s).await);
+                }
+            });
+        } else {
+            let knew = matches!(state.as_str(), "partly" | "taken" | "apply");
+            let sample = |key: &str| -> &'static str {
+                match key {
+                    "username" if state == "taken" => "amina",
+                    "username" => "amina.bk",
+                    "phone" => "0550 41 27 93",
+                    "student_id" if state == "taken" => "2324",
+                    "igee_student" => "true",
+                    "level" => "L3",
+                    "knew_wameedh" if knew => profile::SAMPLE_KNEW,
+                    _ => "",
+                }
+            };
+            let list: Vec<Field> = profile::sample_questions()
+                .into_iter()
+                .map(|q| {
+                    let v = sample(&q.key);
+                    Field::new(q, v, false)
+                })
+                .collect();
+            if state == "taken" {
+                let lang = ui.lang.get_untracked();
+                let sent = serde_json::json!({ "username": "amina" });
+                let _ = profile::collect(lang, &list);
+                profile::apply_saved(
+                    lang,
+                    &list,
+                    &sent,
+                    &wameedh_supa::profile::Saved::Taken {
+                        key: "username".into(),
+                        suggestions: vec!["amina.bk".into(), "amina2324".into()],
+                    },
+                );
+            }
+            fields.set(Some(list));
+        }
+        let save = Callback::new(move |_| {
+            let Some(list) = fields.get_untracked() else {
+                return;
+            };
+            let lang = ui.lang.get_untracked();
+            let answers = profile::collect(lang, &list);
+            saving.set(SaveState::Busy);
+            if live {
+                leptos::task::spawn_local(async move {
+                    let session = account.session.get_untracked();
+                    let result = match (crate::session::supa(), session) {
+                        (Some(supa), Some(s)) => supa.save_profile(&s, &answers).await.ok(),
+                        _ => None,
+                    };
+                    web_sys::console::log_1(&format!("{result:?}").into());
+                    match result {
+                        Some(saved) => {
+                            saving.set(SaveState::Idle);
+                            profile::apply_saved(lang, &list, &answers, &saved);
+                        }
+                        None => saving.set(SaveState::NotSaved),
+                    }
+                });
+            }
+        });
+        if state == "end" {
+            request_animation_frame(|| {
+                if let Some(b) = document().query_selector(".profile-body").ok().flatten() {
+                    b.set_scroll_top(100_000);
+                }
+            });
+        }
+        let nothing = Callback::new(|_| ());
+        return view! {
+            <main id="app">{move || fields.get().map(|list| view! {
+                <CompleteProfile fields=list photo=photo state=saving purpose=purpose.clone()
+                    offline=offline on_save=save on_later=nothing />
+            })}</main>
+        }
+        .into_any();
+    }
     // address: #me-{visitor,account}[-ar|-fr][-day][-phone] | P0.17 Me | The visitor's Me, or Me signed in with Figma's sample profile; Log in and Create an account open from it | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -553,6 +690,8 @@ enum Route {
     CreateAccount,
     /// P0.12, with the email the code went to.
     Verify(String),
+    /// P0.13, right after the email is verified.
+    Profile,
 }
 
 #[component]
@@ -562,6 +701,9 @@ fn AppShell(
     #[prop(optional)]
     start_on_me: bool,
 ) -> impl IntoView {
+    use crate::screens::complete_profile::{
+        self as profile, CompleteProfile, Field, Photo, Purpose, SaveState,
+    };
     use crate::screens::create_account::{self, CreateAccount, SignupOutcome, SignupState};
     use crate::screens::log_in::{self, LogIn, LoginOutcome, LoginState, offline_signal};
     use crate::screens::me::Me;
@@ -586,6 +728,53 @@ fn AppShell(
         }
     });
     let nothing = Callback::new(|_| ());
+
+    // Complete your profile (P0.13): the questions and answers are read when it opens;
+    // if they can't be read the account is still usable, so the app opens instead.
+    let fields = RwSignal::new(None::<Vec<Field>>);
+    let photo = RwSignal::new(Photo::None);
+    let saving = RwSignal::new(SaveState::Idle);
+    let open_profile = move || {
+        fields.set(None);
+        photo.set(Photo::None);
+        saving.set(SaveState::Idle);
+        route.set(Route::Profile);
+        leptos::task::spawn_local(async move {
+            let loaded = match (crate::session::supa(), account.session.get_untracked()) {
+                (Some(supa), Some(s)) => profile::load(&supa, &s).await,
+                _ => None,
+            };
+            match loaded {
+                Some(f) => fields.set(Some(f)),
+                None => route.set(Route::Tabs),
+            }
+        });
+    };
+    let save_profile = Callback::new(move |_| {
+        let Some(list) = fields.get_untracked() else {
+            return;
+        };
+        let lang = ui.lang.get_untracked();
+        let answers = profile::collect(lang, &list);
+        saving.set(SaveState::Busy);
+        leptos::task::spawn_local(async move {
+            let result = match (crate::session::supa(), account.session.get_untracked()) {
+                (Some(supa), Some(s)) => supa.save_profile(&s, &answers).await.ok(),
+                _ => None,
+            };
+            match result {
+                Some(wameedh_supa::profile::Saved::Locked) => open_profile(),
+                Some(saved) => {
+                    saving.set(SaveState::Idle);
+                    account.load_profile();
+                    if profile::apply_saved(lang, &list, &answers, &saved) {
+                        route.set(Route::Tabs);
+                    }
+                }
+                None => saving.set(SaveState::NotSaved),
+            }
+        });
+    });
 
     // Verify your email (P0.12)
     let code = RwSignal::new(String::new());
@@ -666,12 +855,12 @@ fn AppShell(
         let email = verify_email_now();
         leptos::task::spawn_local(async move {
             match verify_email::attempt(email, c, sent_at.get_untracked()).await {
-                // Signed in; the profile questions (P0.13) come next in the plan.
+                // Signed in; the profile questions come next (P0.13).
                 VerifyOutcome::Verified(session) => {
                     account.sign_in(*session);
                     new_password.set(String::new());
                     verify.set(VerifyState::Idle);
-                    route.set(Route::Tabs);
+                    open_profile();
                 }
                 VerifyOutcome::Stay(state) => verify.set(state),
                 other => {
@@ -721,6 +910,12 @@ fn AppShell(
                 <VerifyEmail email=email code=code state=verify resent=resent resend_at=resend_at
                     offline=offline on_verify=submit_code on_resend=resend_code
                     on_change_email=to_create on_back=to_create />
+            }.into_any(),
+            Route::Profile => view! {
+                {move || fields.get().map(|list| view! {
+                    <CompleteProfile fields=list photo=photo state=saving purpose=Purpose::Profile
+                        offline=offline on_save=save_profile on_later=to_tabs />
+                })}
             }.into_any(),
             Route::Tabs => view! {
                 <Show when=move || pc.get() fallback=move || view! {

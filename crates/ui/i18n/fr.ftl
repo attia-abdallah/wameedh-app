@@ -108,3 +108,34 @@ verify-send-new = Envoyer un nouveau code
 verify-send-in = Renvoyer dans { $time }
 verify-change = Changer d’e-mail
 verify-button = Vérifier
+
+## P0.13 Complète ton profil (Figma 30:2578)
+profile-later = Plus tard
+profile-cancel = Annuler
+profile-title = Complète ton profil
+profile-sub = Les réponses avec un cadenas ne peuvent plus être modifiées une fois enregistrées.
+profile-apply-title = Quelques réponses avant de candidater
+profile-apply-sub = { $workshop } en a besoin. Les réponses avec un cadenas ne peuvent plus être modifiées une fois enregistrées.
+profile-progress = { $done } réponses sur { $total }
+profile-photo = Photo
+profile-photo-add = Ajouter une photo
+profile-photo-change = Changer
+profile-username-hint = Les autres te trouvent avec { $name }
+profile-taken = Déjà pris. Essaie { $a } ou { $b }
+profile-taken-one = Déjà pris. Essaie { $a }
+profile-taken-phone = Un autre compte utilise ce numéro.
+profile-username-format = 3 à 30 lettres, chiffres, points ou tirets bas.
+profile-phone-format = Écris-le comme 0550 41 27 93.
+profile-yes = Oui
+profile-no = Non
+profile-needs-look = { $n ->
+    [one] 1 réponse est à revoir avant d’enregistrer.
+   *[other] { $n } réponses sont à revoir avant d’enregistrer.
+}
+profile-not-saved = Tes réponses n’ont pas été enregistrées. Elles sont toujours là. Réessaie. Erreur D-500
+profile-offline = Tu es hors ligne. Tes réponses restent ici et s’enregistrent à ton retour
+profile-photo-big = { $name } fait { $size } Mo. La limite est de 5 Mo. Erreur F-413
+profile-photo-type = { $name } ne peut pas être utilisé. JPG ou PNG seulement. Erreur F-415
+profile-mistake = Une erreur ? Écris à wameedh.sc@gmail.com
+profile-save = Enregistrer
+profile-apply-save = Enregistrer et continuer la candidature

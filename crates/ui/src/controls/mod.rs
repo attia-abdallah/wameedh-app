@@ -4,6 +4,7 @@
 
 mod button;
 mod checkbox;
+mod choice;
 mod code_field;
 mod icon_button;
 mod list_row;
@@ -26,6 +27,7 @@ mod trace;
 
 pub use button::{Button, ButtonKind};
 pub use checkbox::Checkbox;
+pub use choice::{ChoiceGroup, ChoiceOption};
 pub use code_field::{CODE_LENGTH, CodeField};
 pub use icon_button::IconButton;
 pub use list_row::{ListCard, ListRow, RowEnd};
@@ -42,6 +44,6 @@ pub use state_block::StateBlock;
 pub use status_tag::{StatusTag, Tone};
 pub use switch::Switch;
 pub use tab_bar::{Tab, TabBar};
-pub use text_field::TextField;
+pub use text_field::{TextArea, TextField};
 pub use top_bar::TopBar;
 pub use trace::ColdJoint;

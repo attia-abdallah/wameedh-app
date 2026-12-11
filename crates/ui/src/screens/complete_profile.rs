@@ -1,0 +1,674 @@
+//! P0.13 Complete your profile (Figma 30:2578 phone, 30:2857 PC; partly done 30:2645,
+//! username taken 30:2711, needed to apply 30:2791, scrolled to the end 30:3101, saving
+//! 132:56513, not saved 132:56573, offline 132:56637, photo added 241:112146, photo
+//! uploading 241:112219, photo too big 241:112296, photo wrong type 241:112378; each in
+//! Frostlight, Arabic and French, and on PC). Vision 4 and 7.6, decisions of 11 Dec in
+//! docs/decisions/2026-12-11-profile-and-settings.md.
+//!
+//! The questions are the admin's (`public.profile_questions`), drawn in their order:
+//! photo, username, phone, then the rest by kind. Answers that lock show a small lock
+//! after their label; once saved they turn read-only. Later keeps the account usable:
+//! a workshop that needs an answer asks for it at Apply, with this same screen titled
+//! "A few answers before you apply".
+//!
+//! Saving sends every answer that passes its format here; the database checks again,
+//! says when a username or phone is taken (with two free usernames), and refuses a
+//! change to a locked answer. The photo is picked, checked (5 MB, JPG or PNG) and shown
+//! now; it is stored on Drive once the Drive function exists (abdallah, 11 Dec).
+
+use leptos::prelude::*;
+use serde_json::{Map, Value, json};
+use wasm_bindgen::JsCast;
+
+use crate::app::Ui;
+use crate::controls::{
+    Button, ButtonKind, ChoiceGroup, ChoiceOption, Select, SelectOption, TextArea, TextField,
+};
+use crate::i18n::t;
+use crate::icons::{Icon, IconView};
+use fluent_bundle::FluentArgs;
+use wameedh_core::Lang;
+use wameedh_supa::profile::{Question, QuestionKind, Saved};
+
+/// Figma's sample answer to "What did you know about Wameedh before?".
+pub const SAMPLE_KNEW: &str =
+    "Saw the Roboko 2026 robot at the open day and a friend did the KiCad workshop.";
+
+/// A stand-in picture for the debug "photo added" state (Figma uses a generated portrait).
+pub const SAMPLE_PHOTO: &str = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%236b5a4a'/><circle cx='32' cy='26' r='11' fill='%23d9b99b'/><rect x='14' y='42' width='36' height='30' rx='14' fill='%232c4a6e'/></svg>";
+
+/// The largest photo (P5.14 sets the real limits later; F-413).
+pub const PHOTO_LIMIT: f64 = 5.0 * 1024.0 * 1024.0;
+
+/// One question on the screen, with its answer as typed.
+#[derive(Clone)]
+pub struct Field {
+    pub q: Question,
+    /// Text as typed; for yes/no `true` or `false`; for a dropdown the option's value.
+    pub value: RwSignal<String>,
+    /// Saved and locked: shown read-only.
+    pub locked: RwSignal<bool>,
+    pub error: RwSignal<Option<String>>,
+}
+
+impl Field {
+    pub fn new(q: Question, value: &str, locked: bool) -> Self {
+        Self {
+            q,
+            value: RwSignal::new(value.to_string()),
+            locked: RwSignal::new(locked),
+            error: RwSignal::new(None),
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Default)]
+pub enum Photo {
+    #[default]
+    None,
+    /// Picked: a local address of the picture, shown in the circle.
+    Picked(String),
+    Uploading,
+    /// Name and size in MB (F-413).
+    TooBig(String, u32),
+    /// Name (F-415).
+    WrongType(String),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum SaveState {
+    #[default]
+    Idle,
+    Busy,
+    /// D-500: the answers stay, the message says so.
+    NotSaved,
+}
+
+/// What the screen is for: the profile after sign-up (P0.13), or the answers a workshop
+/// needs before applying (Apply, P1).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Purpose {
+    Profile,
+    Apply(String),
+}
+
+fn has_answer(f: &Field) -> bool {
+    f.value.with(|v| !v.trim().is_empty())
+}
+
+#[component]
+pub fn CompleteProfile(
+    fields: Vec<Field>,
+    photo: RwSignal<Photo>,
+    state: RwSignal<SaveState>,
+    purpose: Purpose,
+    #[prop(into)] offline: Signal<bool>,
+    on_save: Callback<()>,
+    /// Later, or Cancel when applying.
+    on_later: Callback<()>,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |id: &'static str| Signal::derive(move || t(ui.lang.get(), id, None));
+    let apply = match &purpose {
+        Purpose::Apply(w) => Some(w.clone()),
+        Purpose::Profile => None,
+    };
+    let total = fields.len();
+    let counted = fields.clone();
+    let answered = Signal::derive(move || {
+        counted
+            .iter()
+            .filter(|f| {
+                if f.q.kind == QuestionKind::Photo {
+                    matches!(photo.get(), Photo::Picked(_))
+                } else {
+                    has_answer(f)
+                }
+            })
+            .count()
+    });
+    let progress = move || {
+        let mut a = FluentArgs::new();
+        a.set("done", answered.get());
+        a.set("total", total);
+        t(ui.lang.get(), "profile-progress", Some(&a))
+    };
+    let fill = move || {
+        format!(
+            "inline-size: {}%",
+            if total == 0 {
+                0.0
+            } else {
+                answered.get() as f64 * 100.0 / total as f64
+            }
+        )
+    };
+    let errors = fields.clone();
+    let need_look = Signal::derive(move || {
+        errors
+            .iter()
+            .filter(|f| f.error.with(Option::is_some))
+            .count()
+    });
+    let busy = Signal::derive(move || state.get() == SaveState::Busy);
+
+    let title = if apply.is_some() {
+        tr("profile-apply-title")
+    } else {
+        tr("profile-title")
+    };
+    let sub = {
+        let apply = apply.clone();
+        Signal::derive(move || match &apply {
+            Some(w) => {
+                let mut a = FluentArgs::new();
+                a.set("workshop", w.clone());
+                t(ui.lang.get(), "profile-apply-sub", Some(&a))
+            }
+            None => t(ui.lang.get(), "profile-sub", None),
+        })
+    };
+    let later = if apply.is_some() {
+        tr("profile-cancel")
+    } else {
+        tr("profile-later")
+    };
+    let save_label = if apply.is_some() {
+        tr("profile-apply-save")
+    } else {
+        tr("profile-save")
+    };
+
+    // The message above the progress: not saved, offline, or the photo's.
+    let top_message = move || -> Option<(bool, String)> {
+        let lang = ui.lang.get();
+        if state.get() == SaveState::NotSaved {
+            return Some((true, t(lang, "profile-not-saved", None)));
+        }
+        match photo.get() {
+            Photo::TooBig(name, size) => {
+                let mut a = FluentArgs::new();
+                a.set("name", name);
+                a.set("size", size);
+                return Some((true, t(lang, "profile-photo-big", Some(&a))));
+            }
+            Photo::WrongType(name) => {
+                let mut a = FluentArgs::new();
+                a.set("name", name);
+                return Some((true, t(lang, "profile-photo-type", Some(&a))));
+            }
+            _ => {}
+        }
+        offline
+            .get()
+            .then(|| (false, t(lang, "profile-offline", None)))
+    };
+
+    let rows = fields
+        .into_iter()
+        .map(|f| question_view(f, photo, ui.lang))
+        .collect_view();
+
+    let save = move || {
+        if !busy.get_untracked() && !offline.get_untracked() {
+            on_save.run(());
+        }
+    };
+
+    view! {
+        <div class="profile">
+            <nav class="profile-nav">
+                <a href="#" class="profile-later t-label"
+                    on:click=move |ev| { ev.prevent_default(); on_later.run(()) }>{later}</a>
+            </nav>
+            <form class="profile-body" novalidate on:submit=move |ev| { ev.prevent_default(); save() }>
+                <h1 class="profile-title t-large-title">{title}</h1>
+                <p class="profile-sub t-body">{sub}</p>
+                {move || top_message().map(|(error, text)| view! {
+                    <p class="form-message t-label-regular" class:form-message-error=error
+                        role=if error { "alert" } else { "status" }>
+                        <IconView icon=if error { Icon::Alert } else { Icon::Offline } size=18 />
+                        <span>{text}</span>
+                    </p>
+                })}
+                <div class="profile-progress">
+                    <span class="t-caption">{progress}</span>
+                    <div class="profile-bar"><div style=fill></div></div>
+                </div>
+                <Show when=move || { need_look.get() > 0 }>
+                    <p class="form-message form-message-error t-label-regular" role="alert">
+                        <IconView icon=Icon::Alert size=18 />
+                        <span>{move || {
+                            let mut a = FluentArgs::new();
+                            a.set("n", need_look.get());
+                            t(ui.lang.get(), "profile-needs-look", Some(&a))
+                        }}</span>
+                    </p>
+                </Show>
+                <div class="profile-fields">{rows}</div>
+                <p class="profile-mistake t-body profile-mistake-phone">{tr("profile-mistake")}</p>
+                <div class="profile-footer">
+                    <span class="profile-later-pc">
+                        <Button label=later kind=ButtonKind::Quiet on_click=on_later />
+                    </span>
+                    <Button label=save_label busy=busy disabled=offline submit=true />
+                </div>
+                <p class="profile-mistake t-body profile-mistake-pc">{tr("profile-mistake")}</p>
+            </form>
+        </div>
+    }
+}
+
+/// One question, drawn by its kind.
+fn question_view(f: Field, photo: RwSignal<Photo>, lang: RwSignal<Lang>) -> AnyView {
+    let q = f.q.clone();
+    let required = q.required;
+    let label = {
+        let words = q.label.clone();
+        Signal::derive(move || {
+            let l = words.get(lang.get().tag()).to_string();
+            if required { format!("{l} *") } else { l }
+        })
+    };
+    let hint = q
+        .hint
+        .clone()
+        .map(|h| Signal::derive(move || h.get(lang.get().tag()).to_string()));
+    let error: Signal<Option<String>> = f.error.into();
+    let value = f.value;
+    let locks = q.locks;
+    // Typing again clears the answer's error.
+    Effect::new(move |prev: Option<String>| {
+        let now = value.get();
+        if prev.is_some_and(|p| p != now) {
+            f.error.set(None);
+        }
+        now
+    });
+    let wide = matches!(
+        q.kind,
+        QuestionKind::Photo | QuestionKind::LongText | QuestionKind::YesNo | QuestionKind::Choice
+    );
+    let class = if wide {
+        "profile-q profile-q-wide"
+    } else {
+        "profile-q"
+    };
+    let locked = f.locked;
+    let inner = match q.kind {
+        QuestionKind::Photo => photo_row(label, photo, lang).into_any(),
+        QuestionKind::YesNo | QuestionKind::Choice => {
+            let opts = q.options.clone();
+            let kind = q.kind;
+            let options = Signal::derive(move || {
+                let l = lang.get();
+                if kind == QuestionKind::YesNo {
+                    vec![
+                        ChoiceOption {
+                            value: "true".into(),
+                            label: t(l, "profile-yes", None),
+                        },
+                        ChoiceOption {
+                            value: "false".into(),
+                            label: t(l, "profile-no", None),
+                        },
+                    ]
+                } else {
+                    opts.iter()
+                        .flatten()
+                        .map(|o| ChoiceOption {
+                            value: o.value.clone(),
+                            label: o.words.get(l.tag()).to_string(),
+                        })
+                        .collect()
+                }
+            });
+            (move || {
+                view! {
+                    <ChoiceGroup label=label options=options value=value error=error
+                        locked=locked.get() locks=locks />
+                }
+            })
+            .into_any()
+        }
+        QuestionKind::Dropdown => {
+            let opts = q.options.clone().unwrap_or_default();
+            let shown = opts.clone();
+            let options = Signal::derive(move || {
+                let l = lang.get();
+                opts.iter()
+                    .map(|o| SelectOption {
+                        value: o.value.clone(),
+                        label: o.words.get(l.tag()).to_string(),
+                    })
+                    .collect::<Vec<_>>()
+            });
+            let shown_value = Signal::derive(move || {
+                let v = value.get();
+                shown
+                    .iter()
+                    .find(|o| o.value == v)
+                    .map(|o| o.words.get(lang.get().tag()).to_string())
+                    .unwrap_or(v)
+            });
+            (move || if locked.get() {
+                view! { <TextField label=label value=RwSignal::new(shown_value.get()) locked=Signal::stored(String::new()) locks=locks /> }.into_any()
+            } else {
+                view! { <Select label=label options=options value=value error=error locks=locks /> }.into_any()
+            })
+            .into_any()
+        }
+        QuestionKind::LongText => (move || {
+            view! {
+                <TextArea label=label value=value error=error locked=locked.get() locks=locks
+                    helper=hint.unwrap_or_else(|| Signal::stored(String::new())) />
+            }
+        })
+        .into_any(),
+        QuestionKind::MultiChoice | QuestionKind::File => {
+            // Not among the profile's kinds in Figma; they come with the form builder.
+            ().into_any()
+        }
+        kind => {
+            let helper = if kind == QuestionKind::Username {
+                Some(Signal::derive(move || {
+                    let name = value.get().trim().trim_start_matches('@').to_string();
+                    if name.is_empty() {
+                        return String::new();
+                    }
+                    let mut a = FluentArgs::new();
+                    // The @ goes inside the isolated name, so Arabic keeps it in front.
+                    a.set("name", format!("@{name}"));
+                    t(lang.get(), "profile-username-hint", Some(&a))
+                }))
+            } else {
+                hint
+            };
+            (move || {
+                let helper = helper.unwrap_or_else(|| Signal::stored(String::new()));
+                if locked.get() {
+                    return view! { <TextField label=label value=value locked=Signal::stored(String::new()) locks=locks /> }.into_any();
+                }
+                match kind {
+                    QuestionKind::Phone => view! {
+                        <TextField label=label value=value helper=helper error=error locks=locks
+                            kind="tel" inputmode="tel" autocomplete="tel" />
+                    }.into_any(),
+                    QuestionKind::Email => view! {
+                        <TextField label=label value=value helper=helper error=error locks=locks
+                            kind="email" inputmode="email" autocomplete="email" />
+                    }.into_any(),
+                    QuestionKind::Number => view! {
+                        <TextField label=label value=value helper=helper error=error locks=locks inputmode="numeric" />
+                    }.into_any(),
+                    QuestionKind::Date => view! {
+                        <TextField label=label value=value helper=helper error=error locks=locks kind="date" />
+                    }.into_any(),
+                    QuestionKind::Username => view! {
+                        <TextField label=label value=value helper=helper error=error locks=locks autocomplete="username" />
+                    }.into_any(),
+                    _ => view! {
+                        <TextField label=label value=value helper=helper error=error locks=locks />
+                    }.into_any(),
+                }
+            })
+            .into_any()
+        }
+    };
+    view! { <div class=class>{inner}</div> }.into_any()
+}
+
+/// The photo: a 64 circle (the picture, or the Me icon on Surface), its label, and
+/// "Add a photo" or "Change" (Figma 241:112056).
+fn photo_row(label: Signal<String>, photo: RwSignal<Photo>, lang: RwSignal<Lang>) -> impl IntoView {
+    let input = NodeRef::<leptos::html::Input>::new();
+    let picked = move || match photo.get() {
+        Photo::Picked(url) => Some(url),
+        _ => None,
+    };
+    let button = Signal::derive(move || {
+        t(
+            lang.get(),
+            if picked().is_some() {
+                "profile-photo-change"
+            } else {
+                "profile-photo-add"
+            },
+            None,
+        )
+    });
+    let uploading = Signal::derive(move || photo.get() == Photo::Uploading);
+    let on_pick = move |_| {
+        let Some(el) = input.get_untracked() else {
+            return;
+        };
+        let Some(file) = el.files().and_then(|l| l.get(0)) else {
+            return;
+        };
+        el.set_value("");
+        let name = file.name();
+        let ok_type = matches!(file.type_().as_str(), "image/jpeg" | "image/png");
+        if !ok_type {
+            photo.set(Photo::WrongType(name));
+        } else if file.size() > PHOTO_LIMIT {
+            photo.set(Photo::TooBig(
+                name,
+                (file.size() / (1024.0 * 1024.0)).round() as u32,
+            ));
+        } else if let Ok(url) = web_sys::Url::create_object_url_with_blob(file.unchecked_ref()) {
+            if let Photo::Picked(old) = photo.get_untracked() {
+                let _ = web_sys::Url::revoke_object_url(&old);
+            }
+            photo.set(Photo::Picked(url));
+        }
+    };
+    view! {
+        <div class="profile-photo">
+            <span class="profile-photo-circle">
+                {move || match picked() {
+                    Some(url) => view! { <img src=url alt="" /> }.into_any(),
+                    None => view! { <IconView icon=Icon::Me size=24 /> }.into_any(),
+                }}
+            </span>
+            <div class="profile-photo-text">
+                <span class="t-label">{label}</span>
+                <input type="file" accept="image/jpeg,image/png" hidden node_ref=input on:change=on_pick />
+                <Button label=button kind=ButtonKind::Secondary busy=uploading
+                    on_click=Callback::new(move |_| { if let Some(el) = input.get_untracked() { el.click() } }) />
+            </div>
+        </div>
+    }
+}
+
+/// Checks the formats here, marks the answers that need a look, and returns the
+/// answers to send (keyed by question key), or none when there is nothing valid.
+pub fn collect(lang: Lang, fields: &[Field]) -> Value {
+    let mut out = Map::new();
+    for f in fields {
+        if f.locked.get_untracked() || matches!(f.q.kind, QuestionKind::Photo | QuestionKind::File)
+        {
+            continue;
+        }
+        let raw = f.value.get_untracked();
+        let text = raw.trim().to_string();
+        let bad = match f.q.kind {
+            QuestionKind::Username => {
+                let u = text.trim_start_matches('@');
+                (!u.is_empty() && !valid_username(u))
+                    .then(|| t(lang, "profile-username-format", None))
+            }
+            _ => f.q.pattern.as_deref().and_then(|p| {
+                let re = js_sys::RegExp::new(p, "");
+                (!text.is_empty() && !re.test(&text)).then(|| {
+                    f.q.hint
+                        .as_ref()
+                        .map(|h| h.get(lang.tag()).to_string())
+                        .unwrap_or_else(|| t(lang, "profile-phone-format", None))
+                })
+            }),
+        };
+        f.error.set(bad.clone());
+        if bad.is_some() {
+            continue;
+        }
+        let v = match f.q.kind {
+            QuestionKind::YesNo if text.is_empty() => Value::Null,
+            QuestionKind::YesNo => json!(text == "true"),
+            QuestionKind::Number => text.parse::<f64>().map(|n| json!(n)).unwrap_or(json!(text)),
+            QuestionKind::LongText => json!(raw.trim_end()),
+            _ => json!(text),
+        };
+        out.insert(f.q.key.clone(), v);
+    }
+    Value::Object(out)
+}
+
+fn valid_username(u: &str) -> bool {
+    (3..=30).contains(&u.chars().count())
+        && u.chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '_')
+}
+
+/// Puts the database's answer on the screen. True when everything sent was saved.
+pub fn apply_saved(lang: Lang, fields: &[Field], sent: &Value, saved: &Saved) -> bool {
+    match saved {
+        Saved::Ok => {
+            // Saved answers that lock are now read-only.
+            for f in fields {
+                if f.q.locks && sent.get(&f.q.key).is_some_and(|v| !v.is_null()) && has_answer(f) {
+                    f.locked.set(true);
+                }
+            }
+            fields
+                .iter()
+                .all(|f| f.error.with_untracked(Option::is_none))
+        }
+        Saved::Taken { key, suggestions } => {
+            let msg = match (key.as_str(), suggestions.as_slice()) {
+                ("phone", _) | (_, []) => t(lang, "profile-taken-phone", None),
+                (_, [a]) => {
+                    let mut x = FluentArgs::new();
+                    x.set("a", a.clone());
+                    t(lang, "profile-taken-one", Some(&x))
+                }
+                (_, [a, b, ..]) => {
+                    let mut x = FluentArgs::new();
+                    x.set("a", a.clone());
+                    x.set("b", b.clone());
+                    t(lang, "profile-taken", Some(&x))
+                }
+            };
+            mark(fields, key, msg);
+            false
+        }
+        Saved::Invalid { key } => {
+            let msg = fields
+                .iter()
+                .find(|f| &f.q.key == key)
+                .and_then(|f| f.q.hint.as_ref().map(|h| h.get(lang.tag()).to_string()))
+                .unwrap_or_else(|| {
+                    t(
+                        lang,
+                        if key == "username" {
+                            "profile-username-format"
+                        } else {
+                            "profile-phone-format"
+                        },
+                        None,
+                    )
+                });
+            mark(fields, key, msg);
+            false
+        }
+        // Another device saved a locked answer meanwhile: the screen reloads it.
+        Saved::Locked => false,
+    }
+}
+
+fn mark(fields: &[Field], key: &str, msg: String) {
+    if let Some(f) = fields.iter().find(|f| f.q.key == key) {
+        f.error.set(Some(msg));
+    }
+}
+
+/// The questions and the person's answers, ready for the screen.
+pub async fn load(
+    supa: &wameedh_supa::Supa,
+    session: &wameedh_supa::auth::Session,
+) -> Option<Vec<Field>> {
+    let questions = supa.profile_questions(session).await.ok()?;
+    let answers = supa.my_answers(session).await.ok()?;
+    let row = supa.my_profile_row(session).await.ok()?;
+    Some(
+        questions
+            .into_iter()
+            .map(|q| {
+                let a = answers.iter().find(|a| a.question == q.id);
+                let value = match q.kind {
+                    QuestionKind::Username => row.username.clone().unwrap_or_default(),
+                    QuestionKind::Phone => row
+                        .phone
+                        .clone()
+                        .map(|p| local_phone(&p))
+                        .unwrap_or_default(),
+                    _ => a
+                        .map(|a| match &a.value {
+                            Value::String(s) => s.clone(),
+                            Value::Null => String::new(),
+                            other => other.to_string(),
+                        })
+                        .unwrap_or_default(),
+                };
+                let locked = q.locks && a.is_some_and(|a| !a.unlocked);
+                Field::new(q, &value, locked)
+            })
+            .collect(),
+    )
+}
+
+/// +213550412793 → 0550 41 27 93, the way Algerians write it (Figma).
+pub fn local_phone(p: &str) -> String {
+    match p.strip_prefix("+213") {
+        Some(rest) if rest.len() == 9 => {
+            format!(
+                "0{} {} {} {}",
+                &rest[0..3],
+                &rest[3..5],
+                &rest[5..7],
+                &rest[7..9]
+            )
+        }
+        _ => p.to_string(),
+    }
+}
+
+/// The default questions as seeded (for the debug addresses and the gallery).
+pub fn sample_questions() -> Vec<Question> {
+    serde_json::from_str(include_str!("sample_profile_questions.json"))
+        .expect("sample questions parse")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn phones_read_the_local_way() {
+        assert_eq!(local_phone("+213550412793"), "0550 41 27 93");
+        assert_eq!(local_phone("+33612345678"), "+33612345678");
+    }
+
+    #[test]
+    fn usernames_follow_the_database_rule() {
+        assert!(valid_username("amina.bk"));
+        assert!(!valid_username("am"));
+        assert!(!valid_username("amina bk"));
+    }
+
+    #[test]
+    fn the_sample_questions_are_the_eight_defaults() {
+        let q = sample_questions();
+        assert_eq!(q.len(), 8);
+        assert_eq!(q.iter().filter(|q| q.locks).count(), 4);
+    }
+}

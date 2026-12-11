@@ -1,0 +1,255 @@
+//! Profile questions and answers (P0.13, P0.19; migration `profile_questions`).
+//!
+//! The questions are rows the app admin edits (P0.40); this crate reads them, reads the
+//! signed-in person's answers, and saves through `public.save_profile`, which checks
+//! formats, uniqueness and locks in the database.
+
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+use crate::Supa;
+use crate::auth::{AuthError, Session};
+use wameedh_core::ErrorCode;
+
+/// Words in the three languages; English is always there.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
+pub struct Words {
+    pub en: String,
+    #[serde(default)]
+    pub fr: Option<String>,
+    #[serde(default)]
+    pub ar: Option<String>,
+}
+
+impl Words {
+    /// The words for a language tag (`en`, `fr`, `ar`), English when missing.
+    pub fn get(&self, lang: &str) -> &str {
+        match lang {
+            "fr" => self.fr.as_deref(),
+            "ar" => self.ar.as_deref(),
+            _ => None,
+        }
+        .filter(|s| !s.is_empty())
+        .unwrap_or(&self.en)
+    }
+}
+
+/// One option of a choice or dropdown question.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct Choice {
+    pub value: String,
+    #[serde(flatten)]
+    pub words: Words,
+}
+
+/// The form-builder field types (vision 7.6).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum QuestionKind {
+    Photo,
+    Username,
+    Phone,
+    ShortText,
+    LongText,
+    Number,
+    Email,
+    Choice,
+    MultiChoice,
+    Dropdown,
+    YesNo,
+    Date,
+    File,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct Question {
+    pub id: String,
+    pub key: String,
+    pub kind: QuestionKind,
+    pub label: Words,
+    #[serde(default)]
+    pub hint: Option<Words>,
+    #[serde(default)]
+    pub options: Option<Vec<Choice>>,
+    #[serde(default)]
+    pub pattern: Option<String>,
+    pub required: bool,
+    pub locks: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct Answer {
+    pub question: String,
+    pub value: Value,
+    pub unlocked: bool,
+}
+
+/// The profile row's part of the answers.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Default)]
+pub struct ProfileRow {
+    pub username: Option<String>,
+    pub phone: Option<String>,
+}
+
+/// What `save_profile` answered.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(tag = "status", rename_all = "snake_case")]
+pub enum Saved {
+    Ok,
+    /// The username (with two free ones) or the phone belongs to another account.
+    Taken {
+        key: String,
+        #[serde(default)]
+        suggestions: Vec<String>,
+    },
+    /// An answer is not in its format (username, phone, student ID).
+    Invalid {
+        key: String,
+    },
+    /// A locked answer was changed; nothing was saved.
+    Locked,
+}
+
+impl Supa {
+    async fn get_rows<T: serde::de::DeserializeOwned>(
+        &self,
+        session: &Session,
+        table: &str,
+        select: &str,
+        filter: Option<(&str, &str)>,
+        order: Option<&str>,
+    ) -> Result<T, AuthError> {
+        let mut q = self
+            .rest(Some(&session.access_token))
+            .from(table)
+            .select(select);
+        if let Some((col, val)) = filter {
+            q = q.eq(col, val);
+        }
+        if let Some(o) = order {
+            q = q.order(o);
+        }
+        let res = q
+            .execute()
+            .await
+            .map_err(|_| AuthError::Coded(ErrorCode::D503))?;
+        if !res.status().is_success() {
+            return Err(AuthError::Coded(ErrorCode::D500));
+        }
+        let body = res
+            .text()
+            .await
+            .map_err(|_| AuthError::Coded(ErrorCode::D503))?;
+        serde_json::from_str(&body).map_err(|_| AuthError::Coded(ErrorCode::D500))
+    }
+
+    /// The active profile questions, in the admin's order.
+    pub async fn profile_questions(&self, session: &Session) -> Result<Vec<Question>, AuthError> {
+        self.get_rows(
+            session,
+            "profile_questions",
+            "id,key,kind,label,hint,options,pattern,required,locks",
+            None,
+            Some("position.asc"),
+        )
+        .await
+    }
+
+    /// The signed-in person's answers (row-level security: only their own).
+    pub async fn my_answers(&self, session: &Session) -> Result<Vec<Answer>, AuthError> {
+        self.get_rows(
+            session,
+            "profile_answers",
+            "question,value,unlocked",
+            None,
+            None,
+        )
+        .await
+    }
+
+    /// The username and phone, kept on the profile row.
+    pub async fn my_profile_row(&self, session: &Session) -> Result<ProfileRow, AuthError> {
+        let rows: Vec<ProfileRow> = self
+            .get_rows(
+                session,
+                "profiles",
+                "username,phone",
+                Some(("id", &session.user.id)),
+                None,
+            )
+            .await?;
+        Ok(rows.into_iter().next().unwrap_or_default())
+    }
+
+    /// Saves the answers given, keyed by question key.
+    pub async fn save_profile(
+        &self,
+        session: &Session,
+        answers: &Value,
+    ) -> Result<Saved, AuthError> {
+        let res = self
+            .http
+            .post(format!("{}/rest/v1/rpc/save_profile", self.config.url))
+            .header("apikey", &self.config.anon_key)
+            .bearer_auth(&session.access_token)
+            .json(&serde_json::json!({ "answers": answers }))
+            .send()
+            .await
+            .map_err(|_| AuthError::Coded(ErrorCode::D503))?;
+        if !res.status().is_success() {
+            return Err(AuthError::Coded(ErrorCode::D500));
+        }
+        res.json()
+            .await
+            .map_err(|_| AuthError::Coded(ErrorCode::D500))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reads_a_question_row() {
+        let q: Question = serde_json::from_str(
+            r#"{"id":"x","key":"level","kind":"dropdown","label":{"en":"Level","fr":"Niveau","ar":"المستوى"},
+                "hint":null,"options":[{"value":"L1","en":"L1","fr":"L1","ar":"L1"}],"pattern":null,
+                "required":true,"locks":false}"#,
+        )
+        .unwrap();
+        assert_eq!(q.kind, QuestionKind::Dropdown);
+        assert_eq!(q.label.get("fr"), "Niveau");
+        assert_eq!(q.options.unwrap()[0].value, "L1");
+    }
+
+    #[test]
+    fn missing_words_fall_back_to_english() {
+        let w = Words {
+            en: "Photo".into(),
+            fr: None,
+            ar: Some(String::new()),
+        };
+        assert_eq!(w.get("fr"), "Photo");
+        assert_eq!(w.get("ar"), "Photo");
+    }
+
+    #[test]
+    fn reads_every_answer_of_save_profile() {
+        let s = |j: &str| serde_json::from_str::<Saved>(j).unwrap();
+        assert_eq!(s(r#"{"status":"ok"}"#), Saved::Ok);
+        assert_eq!(
+            s(r#"{"status":"taken","key":"username","suggestions":["amina.bk","amina2324"]}"#),
+            Saved::Taken {
+                key: "username".into(),
+                suggestions: vec!["amina.bk".into(), "amina2324".into()]
+            }
+        );
+        assert_eq!(
+            s(r#"{"status":"invalid","key":"student_id"}"#),
+            Saved::Invalid {
+                key: "student_id".into()
+            }
+        );
+        assert_eq!(s(r#"{"status":"locked"}"#), Saved::Locked);
+    }
+}

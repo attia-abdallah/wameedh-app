@@ -109,3 +109,34 @@ verify-send-new = Send a new code
 verify-send-in = Send again in { $time }
 verify-change = Change email
 verify-button = Verify
+
+## P0.13 Complete your profile (Figma 30:2578)
+profile-later = Later
+profile-cancel = Cancel
+profile-title = Complete your profile
+profile-sub = Answers with a lock can’t be changed once saved.
+profile-apply-title = A few answers before you apply
+profile-apply-sub = { $workshop } needs these. Answers with a lock can’t be changed once saved.
+profile-progress = { $done } of { $total } answered
+profile-photo = Photo
+profile-photo-add = Add a photo
+profile-photo-change = Change
+profile-username-hint = Others find you with { $name }
+profile-taken = Taken. Try { $a } or { $b }
+profile-taken-one = Taken. Try { $a }
+profile-taken-phone = Another account uses this number.
+profile-username-format = 3 to 30 letters, digits, dots or underscores.
+profile-phone-format = Type it like 0550 41 27 93.
+profile-yes = Yes
+profile-no = No
+profile-needs-look = { $n ->
+    [one] 1 answer needs a look before saving.
+   *[other] { $n } answers need a look before saving.
+}
+profile-not-saved = Your answers didn’t save. They’re still here. Try again. Error D-500
+profile-offline = You’re offline. Your answers stay here and save when you’re back
+profile-photo-big = { $name } is { $size } MB. The limit is 5 MB. Error F-413
+profile-photo-type = { $name } can’t be used. JPG or PNG only. Error F-415
+profile-mistake = Made a mistake? Email wameedh.sc@gmail.com
+profile-save = Save
+profile-apply-save = Save and continue to apply

@@ -112,18 +112,18 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.12 Verify your email | resent | phone, pc | 131:18538 / 131:18836 | yes | 11 Dec (`#verify-resent`): the success-tint message; focusing the boxes selects the old digits so the new code replaces them |
 | P0.12 Verify your email | offline | phone, pc | 131:18583 / 131:18888 | yes | 11 Dec (`#verify-offline`): the neutral offline message, Verify waits |
 | P0.12 Verify your email | error, too many tries | phone, pc | 131:18631 / 131:18943 | yes | 11 Dec (`#verify-many`): Supabase's limit (A-429), the lock message, Verify waits until a new code |
-| P0.13 Complete your profile | full | phone, pc | 30:2578 / 30:2857 | | |
-| P0.13 Complete your profile | partly done | phone | 30:2645 | | |
-| P0.13 Complete your profile | error, username taken | phone, pc | 30:2711 / 132:56702 | | |
-| P0.13 Complete your profile | needed to apply | phone | 30:2791 | | |
-| P0.13 Complete your profile | full, scrolled to the end | phone | 30:3101 | | |
-| P0.13 Complete your profile | saving | phone, pc | 132:56513 / 132:56768 | | |
-| P0.13 Complete your profile | error, not saved | phone, pc | 132:56573 / 132:56836 | | |
-| P0.13 Complete your profile | offline | phone, pc | 132:56637 / 132:56908 | | |
-| P0.13 Complete your profile | photo added | phone | 241:112146 | | |
-| P0.13 Complete your profile | photo uploading | phone | 241:112219 | | |
-| P0.13 Complete your profile | photo too big | phone | 241:112296 | | |
-| P0.13 Complete your profile | photo wrong type | phone | 241:112378 | | |
+| P0.13 Complete your profile | full | phone, pc | 30:2578 / 30:2857 | yes | 11 Dec (`#profile-full`, `-phone`): side by side in en, ar, fr, Frostlight. Questions come from `profile_questions` (admin-editable), so the eighth default, "Where did you hear about the app?", shows as a short answer though no frame draws it. The count is real: Figma's sample says 3 of 8 with 4 answers shown (partly done says 5 with one more). Lock after the label of the answers that lock (Figma first, 11 Dec). Opens after P0.12; Later goes to the app |
+| P0.13 Complete your profile | partly done | phone | 30:2645 | yes | 11 Dec (`#profile-partly`): saving with answers missing is allowed; required answers are asked again at Apply |
+| P0.13 Complete your profile | error, username taken | phone, pc | 30:2711 / 132:56702 | yes | 11 Dec (`#profile-taken`): the database's two free usernames; formats are checked here first, so the taken username and the student ID show together under "2 answers need a look" (Arabic dual form) |
+| P0.13 Complete your profile | needed to apply | phone | 30:2791 | yes | 11 Dec (`#profile-apply`): built as a purpose of the screen; Apply (phase 1) opens it |
+| P0.13 Complete your profile | full, scrolled to the end | phone | 30:3101 | yes | 11 Dec (`#profile-end`): Save stays in the footer while the body scrolls |
+| P0.13 Complete your profile | saving | phone, pc | 132:56513 / 132:56768 | yes | 11 Dec (`#profile-saving`) |
+| P0.13 Complete your profile | error, not saved | phone, pc | 132:56573 / 132:56836 | yes | 11 Dec (`#profile-notsaved`): the answers stay |
+| P0.13 Complete your profile | offline | phone, pc | 132:56637 / 132:56908 | yes | 11 Dec (`#profile-offline`): Save waits |
+| P0.13 Complete your profile | photo added | phone | 241:112146 | yes | 11 Dec (`#profile-photo`, a drawn stand-in for the portrait): the picture is checked and shown; it is stored once the Drive function exists |
+| P0.13 Complete your profile | photo uploading | phone | 241:112219 | yes | 11 Dec (`#profile-uploading`): used once Drive uploads exist |
+| P0.13 Complete your profile | photo too big | phone | 241:112296 | yes | 11 Dec (`#profile-big`): over 5 MB, F-413 |
+| P0.13 Complete your profile | photo wrong type | phone | 241:112378 | yes | 11 Dec (`#profile-type`): JPG or PNG only, F-415 |
 | P0.14 Forgot password | 1 identifier | phone, pc | 30:2927 / 132:57240 | | |
 | P0.14 Forgot password | 1 sending | phone, pc | 132:56981 / 132:57285 | | |
 | P0.14 Forgot password | error, no account | phone, pc | 30:3032 / 132:57332 | | |
