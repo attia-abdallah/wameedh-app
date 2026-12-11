@@ -45,6 +45,8 @@ Questions for abdallah, found while building (nothing changed until Figma change
 2. ~~P0.02 Arabic and French language lists.~~ **Fixed in Figma 11 Dec** (abdallah's yes): the first language reads English and the selection sits on the current language, in all 9 frames.
 3. ~~P0.03 in Arabic.~~ **Fixed in Figma 11 Dec:** "الخطأ W-404" with the Arabic word in the Arabic face, and the cold joint is a whole mirror (74:20202, 74:20225, 74:20251, 74:20280).
 
+4. **The launch flash (P0.01).** abdallah, 11 Dec: it feels too long and too strong, a light "in a round shape only". Five versions to choose from in the "Launch flash options" artifact; the pick goes into the identity guide, `gen_tokens.py` and Figma 26:203 and 26:223 first, then the code, then the P0.01 rows are ticked again.
+
 From 11 Dec every comparison also checks direction in Arabic: element order, control states, directional drawings and icons start from the right. The logo files are never flipped; only where they sit moves.
 
 ## Phase 0. Foundations (Figma page `P0 Foundations`, 7:84)
