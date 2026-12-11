@@ -289,7 +289,7 @@ pub fn App() -> impl IntoView {
         }
         .into_any();
     }
-    // address: #profile-{full,partly,taken,apply,end,saving,notsaved,offline,photo,uploading,big,type,live}[-ar|-fr][-day][-phone] | P0.13 Complete your profile | Figma's sample answers for each state; `end` opens scrolled to the end; `live` reads and saves the signed-in account | lang day phone
+    // address: #profile-{full,partly,taken,phonetaken,phoneformat,apply,end,saving,notsaved,offline,photo,uploading,big,type,live}[-ar|-fr][-day][-phone] | P0.13 Complete your profile | Figma's sample answers for each state; `end` opens scrolled to the end; `live` reads and saves the signed-in account | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
         .location()
@@ -354,6 +354,7 @@ pub fn App() -> impl IntoView {
                 match key {
                     "username" if state == "taken" => "amina",
                     "username" => "amina.bk",
+                    "phone" if state == "phoneformat" => "0550 41 27",
                     "phone" => "0550 41 27 93",
                     "student_id" if state == "taken" => "2324",
                     "igee_student" => "true",
@@ -382,6 +383,20 @@ pub fn App() -> impl IntoView {
                         suggestions: vec!["amina.bk".into(), "amina2324".into()],
                     },
                 );
+            }
+            let phone_error = match state.as_str() {
+                "phonetaken" => Some(wameedh_supa::profile::Saved::Taken {
+                    key: "phone".into(),
+                    suggestions: vec![],
+                }),
+                "phoneformat" => Some(wameedh_supa::profile::Saved::Invalid {
+                    key: "phone".into(),
+                }),
+                _ => None,
+            };
+            if let Some(saved) = phone_error {
+                let lang = ui.lang.get_untracked();
+                profile::apply_saved(lang, &list, &serde_json::json!({}), &saved);
             }
             fields.set(Some(list));
         }
