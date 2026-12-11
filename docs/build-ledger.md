@@ -35,7 +35,8 @@ Built in `crates/ui/src/controls/`, styled in `crates/ui/styles/controls.css`, s
 | State block | 17:226 | yes | 11 Dec: empty, error, offline, blocked (no power is the blocked layout with its own words) |
 | Skeleton | 17:182 | yes | 11 Dec, row and card |
 | Sheet | 15:145 | yes | 11 Dec, en and ar, Night and Frostlight, with the scrim used on P1.04 (page at 60%). Opening, closing and swipe in code, not yet checked by hand |
-| Mention field, PC sidebar, Command palette, QR plate, Audience rule, Question row, Section header | 14:91, 15:293, 16:155, 17:227, 20:545, 20:563, 20:577 | no | |
+| PC sidebar | 15:293 | yes | 11 Dec, expanded and collapsed, en and ar, Night and Frostlight. The Arabic lockup's size is checked against the Arabic PC frames when the shell screen is built |
+| Mention field, Command palette, QR plate, Audience rule, Question row, Section header | 14:91, 16:155, 17:227, 20:545, 20:563, 20:577 | no | |
 | Status bar (25:444), Title bar (25:480), Window frame (16:221) | | not built | The phone status bar and the window caption buttons belong to Android, Windows and GNOME themselves; the app draws inside them |
 
 Questions for abdallah, found while building (nothing changed until Figma changes):

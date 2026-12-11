@@ -197,6 +197,36 @@ pub fn Gallery() -> impl IntoView {
                     <ListRow title=pick("Delete my account", "حذف حسابي") destructive=true end=RowEnd::Nothing />
                 </ListCard>
             </div>
+            <h2 class="t-headline">"PC sidebar"</h2>
+            <div class="g-row g-top g-side">
+                {[true, false].map(|open| {
+                    let nav = |id, icon, en, ar_text| NavItem { id, icon, label: pick(en, ar_text) };
+                    view! {
+                        <Sidebar
+                            expanded=Signal::stored(open)
+                            main=vec![
+                                nav("workshops", Icon::Workshop, "Workshops", "الورشات"),
+                                nav("projects", Icon::Projects, "Projects", "المشاريع"),
+                                nav("club", Icon::Club, "Club", "النادي"),
+                                nav("inbox", Icon::Inbox, "Inbox", "الوارد"),
+                                nav("me", Icon::Me, "Me", "أنا"),
+                            ]
+                            manage=vec![
+                                nav("people", Icon::Me, "People", "الأشخاص"),
+                                nav("prep", Icon::Workshop, "In preparation", "قيد التحضير"),
+                                nav("checkin", Icon::Qr, "Check-in", "تسجيل الحضور"),
+                                nav("media", Icon::Media, "Media", "الوسائط"),
+                                nav("logistics", Icon::Component, "Logistics", "اللوجستيك"),
+                            ]
+                            manage_label=pick("Manage", "الإدارة")
+                            settings=nav("settings", Icon::Manage, "Settings", "الإعدادات")
+                            selected=RwSignal::new("workshops")
+                            jump_label=pick("Search or jump to", "ابحث أو انتقل إلى")
+                            on_jump=Callback::new(|_| ())
+                        />
+                    }
+                }).collect_view()}
+            </div>
             <h2 class="t-headline">"Sheet"</h2>
             <div class="g-row">
                 <Button kind=ButtonKind::Secondary label=s("Open the sheet") on_click=Callback::new(move |_| sheet.set(true)) />
