@@ -95,3 +95,17 @@ me-certificates = Certificates
 me-none-yet = None yet
 me-account = Account
 me-edit-profile = Edit profile
+
+# P0.12 Verify your email
+verify-title = Check your email
+verify-sub = We sent a 6-digit code to { $email }.
+verify-code = 6-digit code
+verify-hint = It works for 10 minutes. Check spam if it isn’t there.
+verify-wrong = That code doesn’t match. Check the latest email.
+verify-expired = This code expired after 10 minutes. Send a new one.
+verify-many = Too many wrong codes. Send a new code to try again. Error A-429
+verify-resent = A new code is on its way to your email. The old one no longer works
+verify-send-new = Send a new code
+verify-send-in = Send again in { $time }
+verify-change = Change email
+verify-button = Verify

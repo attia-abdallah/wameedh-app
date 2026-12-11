@@ -61,7 +61,13 @@ pub fn CodeField(
                     aria-describedby=note_id.clone()
                     prop:value=move || value.get()
                     on:input=move |ev| value.set(normalise_code(&event_target_value(&ev)))
-                    on:focus=move |_| focused.set(true)
+                    // A new code replaces the old digits: focusing selects them all.
+                    on:focus=move |ev| {
+                        focused.set(true);
+                        if let Some(input) = ev.target().and_then(|t| wasm_bindgen::JsCast::dyn_into::<web_sys::HtmlInputElement>(t).ok()) {
+                            input.select();
+                        }
+                    }
                     on:blur=move |_| focused.set(false)
                 />
             </div>

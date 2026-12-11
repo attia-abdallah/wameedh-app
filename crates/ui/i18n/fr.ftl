@@ -94,3 +94,17 @@ me-certificates = Certificats
 me-none-yet = Aucun pour l’instant
 me-account = Compte
 me-edit-profile = Modifier le profil
+
+# P0.12 Verify your email
+verify-title = Regarde tes e-mails
+verify-sub = Nous avons envoyé un code à 6 chiffres à { $email }.
+verify-code = Code à 6 chiffres
+verify-hint = Il est valable 10 minutes. Regarde dans les spams s’il n’y est pas.
+verify-wrong = Ce code ne correspond pas. Regarde le dernier e-mail.
+verify-expired = Ce code a expiré après 10 minutes. Demande-en un nouveau.
+verify-many = Trop de codes erronés. Demande un nouveau code pour réessayer. Erreur A-429
+verify-resent = Un nouveau code arrive dans ta boîte. L’ancien ne marche plus
+verify-send-new = Envoyer un nouveau code
+verify-send-in = Renvoyer dans { $time }
+verify-change = Changer d’e-mail
+verify-button = Vérifier

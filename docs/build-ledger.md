@@ -104,14 +104,14 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.11 Create an account | long text | phone | 29:2510 | yes | 11 Dec (`#signup-long`): the long email stays on one line and is cut at the field's padding (it scrolls when typing), keeping the email keyboard and autofill; abdallah's yes, Figma changed first (the 5 long-text email fields detached to show the clip). Figma also: the name field had lost its hint in those frames, restored |
 | P0.11 Create an account | sending | phone, pc | 131:18197 / 131:18396 | yes | 11 Dec (`#signup-sending`): the button's spinner, label kept |
 | P0.11 Create an account | offline | phone, pc | 131:18240 / 131:18444 | yes | 11 Dec (`#signup-offline`): the same neutral message as P0.10 under the subtitle, the button waits |
-| P0.12 Verify your email | full | phone, pc | 29:2645 / 29:2816 | | |
-| P0.12 Verify your email | just sent | phone | 29:2690 | | |
-| P0.12 Verify your email | error, wrong code | phone, pc | 29:2728 / 131:18678 | | |
-| P0.12 Verify your email | expired | phone, pc | 29:2772 / 131:18732 | | |
-| P0.12 Verify your email | verifying | phone, pc | 131:18497 / 131:18786 | | |
-| P0.12 Verify your email | resent | phone, pc | 131:18538 / 131:18836 | | |
-| P0.12 Verify your email | offline | phone, pc | 131:18583 / 131:18888 | | |
-| P0.12 Verify your email | error, too many tries | phone, pc | 131:18631 / 131:18943 | | |
+| P0.12 Verify your email | full | phone, pc | 29:2645 / 29:2816 | yes | 11 Dec (`#verify-full`, `-phone`): phone and PC side by side within 2 px, en, ar, fr, Frostlight. The sixth digit verifies by itself; paste and autofill fill all six. Reached after Create an account, and after a log in whose email was never verified (a fresh code is sent). Verified: signed in, back to Me until P0.13 is built. Back and Change email return to Create an account with what was typed. Figma first (abdallah 11 Dec): PC hint now the phone text |
+| P0.12 Verify your email | just sent | phone | 29:2690 | yes | 11 Dec (`#verify-sent`): the countdown to a new code (60 s, Supabase's limit) in place of the link |
+| P0.12 Verify your email | error, wrong code | phone, pc | 29:2728 / 131:18678 | yes | 11 Dec (`#verify-wrong`): the boxes in error and the message under them; typing clears it. Figma first (abdallah 11 Dec): the PC red box above the code replaced by the error under the boxes, as on phone; same in P0.14 |
+| P0.12 Verify your email | expired | phone, pc | 29:2772 / 131:18732 | yes | 11 Dec (`#verify-expired`): Supabase answers wrong and expired alike, so past 10 minutes since the code was sent it is expired; Verify waits for a new code. PC button disabled in Figma to match |
+| P0.12 Verify your email | verifying | phone, pc | 131:18497 / 131:18786 | yes | 11 Dec (`#verify-verifying`): the button's spinner |
+| P0.12 Verify your email | resent | phone, pc | 131:18538 / 131:18836 | yes | 11 Dec (`#verify-resent`): the success-tint message; focusing the boxes selects the old digits so the new code replaces them |
+| P0.12 Verify your email | offline | phone, pc | 131:18583 / 131:18888 | yes | 11 Dec (`#verify-offline`): the neutral offline message, Verify waits |
+| P0.12 Verify your email | error, too many tries | phone, pc | 131:18631 / 131:18943 | yes | 11 Dec (`#verify-many`): Supabase's limit (A-429), the lock message, Verify waits until a new code |
 | P0.13 Complete your profile | full | phone, pc | 30:2578 / 30:2857 | | |
 | P0.13 Complete your profile | partly done | phone | 30:2645 | | |
 | P0.13 Complete your profile | error, username taken | phone, pc | 30:2711 / 132:56702 | | |

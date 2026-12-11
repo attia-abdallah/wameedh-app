@@ -26,7 +26,7 @@ mod trace;
 
 pub use button::{Button, ButtonKind};
 pub use checkbox::Checkbox;
-pub use code_field::CodeField;
+pub use code_field::{CODE_LENGTH, CodeField};
 pub use icon_button::IconButton;
 pub use list_row::{ListCard, ListRow, RowEnd};
 pub use logo::{Lockup, SmallMark};

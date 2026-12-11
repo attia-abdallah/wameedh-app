@@ -8,3 +8,4 @@ pub mod log_in;
 pub mod me;
 pub mod not_found;
 pub mod shell;
+pub mod verify_email;

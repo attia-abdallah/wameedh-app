@@ -95,3 +95,17 @@ me-certificates = الشهادات
 me-none-yet = لا شيء بعد
 me-account = الحساب
 me-edit-profile = تعديل الملف
+
+# P0.12 Verify your email
+verify-title = تفقّد بريدك
+verify-sub = أرسلنا رمزًا من 6 أرقام إلى { $email }.
+verify-code = رمز من 6 أرقام
+verify-hint = صالح لمدة 10 دقائق. تفقّد الرسائل غير المرغوب فيها إن لم تجده.
+verify-wrong = الرمز غير مطابق. راجع آخر رسالة.
+verify-expired = انتهت صلاحية الرمز بعد 10 دقائق. أرسل رمزًا جديدًا.
+verify-many = رموز خاطئة كثيرة. أرسل رمزًا جديدًا لتحاول مجددًا. الخطأ A-429
+verify-resent = رمز جديد في طريقه إلى بريدك. الرمز القديم لم يعد يعمل
+verify-send-new = أرسل رمزًا جديدًا
+verify-send-in = إعادة الإرسال بعد { $time }
+verify-change = غيّر البريد
+verify-button = تحقّق

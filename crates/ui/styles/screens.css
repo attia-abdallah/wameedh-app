@@ -224,6 +224,8 @@
   background: var(--raised); color: var(--copy);
 }
 .form-message .icon { flex: none; margin-block-start: 1px; }
+.form-message-success { background: var(--success-tint); color: var(--ink); }
+.form-message-success .icon { color: var(--success); }
 .form-message-error { background: var(--error-tint); color: var(--ink); }
 .form-message-error .icon { color: var(--error); }
 
@@ -244,6 +246,13 @@
 .auth-fill { flex: 1; }
 .auth-panel > .btn { align-self: stretch; }
 .auth-note { margin: 0; color: var(--muted); }
+/* P0.12 links under the code: 16 apart, underlined; the countdown muted, "Send a new
+   code" in Ink, "Change email" in Copy (29:2690, 131:18538). */
+.auth-actions { display: flex; flex-wrap: wrap; gap: var(--space-16); }
+.auth-actions a, .auth-wait { text-decoration: underline; text-underline-position: from-font; }
+.auth-link-strong { color: var(--ink); }
+.auth-link { color: var(--copy); }
+.auth-wait { color: var(--muted); }
 .auth-create { color: var(--copy); }
 .auth-create a { color: var(--ink); text-decoration: underline; text-underline-position: from-font; }
 @media (min-width: 840px) {

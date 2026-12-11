@@ -337,6 +337,56 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><AppShell account=account start_on_me=true /></main> }
             .into_any();
     }
+    // address: #verify-{full,sent,wrong,expired,verifying,resent,offline,many}[-ar|-fr][-day][-phone] | P0.12 Verify your email | Figma's sample answers; `sent` counts down from 0:42 | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#verify-").map(str::to_string))
+    {
+        use crate::screens::verify_email::{VerifyEmail, VerifyState};
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        let code = RwSignal::new(if state == "sent" {
+            String::new()
+        } else {
+            "482193".to_string()
+        });
+        let verify = RwSignal::new(match state.as_str() {
+            "full" | "verifying" => VerifyState::Busy,
+            "wrong" => VerifyState::Wrong,
+            "expired" => VerifyState::Expired,
+            "many" => VerifyState::TooMany,
+            _ => VerifyState::Idle,
+        });
+        let resent = RwSignal::new(state == "resent");
+        let wait = if state == "sent" { 42_000.0 } else { 0.0 };
+        let resend_at = Signal::stored(js_sys::Date::now() + wait);
+        let offline = Signal::stored(state == "offline");
+        let nothing = Callback::new(|_| ());
+        return view! {
+            <main id="app"><VerifyEmail email="example@gmail.com".to_string() code=code state=verify resent=resent
+                resend_at=resend_at offline=offline on_verify=Callback::new(|_| ()) on_resend=nothing
+                on_change_email=nothing on_back=nothing /></main>
+        }
+        .into_any();
+    }
     // address: #login-live | P0.10 Log in | The real form against the Supabase project baked into the build (D-503 without one); the answer is logged to the console | lang day phone
     #[cfg(debug_assertions)]
     if window().location().hash().ok().as_deref() == Some("#login-live") {
@@ -501,6 +551,8 @@ enum Route {
     Tabs,
     LogIn,
     CreateAccount,
+    /// P0.12, with the email the code went to.
+    Verify(String),
 }
 
 #[component]
@@ -513,6 +565,7 @@ fn AppShell(
     use crate::screens::create_account::{self, CreateAccount, SignupOutcome, SignupState};
     use crate::screens::log_in::{self, LogIn, LoginOutcome, LoginState, offline_signal};
     use crate::screens::me::Me;
+    use crate::screens::verify_email::{self, VerifyEmail, VerifyOutcome, VerifyState};
 
     let ui = expect_context::<Ui>();
     let pc = use_pc();
@@ -534,6 +587,23 @@ fn AppShell(
     });
     let nothing = Callback::new(|_| ());
 
+    // Verify your email (P0.12)
+    let code = RwSignal::new(String::new());
+    let verify = RwSignal::new(VerifyState::Idle);
+    let resent = RwSignal::new(false);
+    let sent_at = RwSignal::new(0.0f64);
+    let resend_at = RwSignal::new(0.0f64);
+    // A code was just sent to `email`: open P0.12 fresh.
+    let open_verify = move |email: String| {
+        let now = js_sys::Date::now();
+        code.set(String::new());
+        verify.set(VerifyState::Idle);
+        resent.set(false);
+        sent_at.set(now);
+        resend_at.set(now + verify_email::RESEND_WAIT_MS);
+        route.set(Route::Verify(email));
+    };
+
     // Log in (P0.10)
     let ident = RwSignal::new(String::new());
     let password = RwSignal::new(String::new());
@@ -549,7 +619,13 @@ fn AppShell(
                     route.set(Route::Tabs);
                 }
                 LoginOutcome::Stay(state) => login.set(state),
-                // P0.12 (unverified) and the closed-account page (P0.22) come next.
+                // The right password on an email never verified: a fresh code, P0.12.
+                LoginOutcome::Verify(email) => {
+                    verify_email::resend(email.clone()).await;
+                    login.set(LoginState::Idle);
+                    open_verify(email);
+                }
+                // The closed-account page (P0.22) and the error page come with their screens.
                 other => {
                     web_sys::console::warn_1(&format!("{other:?}").into());
                     login.set(LoginState::Idle);
@@ -569,6 +645,10 @@ fn AppShell(
         leptos::task::spawn_local(async move {
             match create_account::attempt(n, e, p, lang).await {
                 SignupOutcome::Stay(state) => signup.set(state),
+                SignupOutcome::Verify(email) => {
+                    signup.set(SignupState::Idle);
+                    open_verify(email);
+                }
                 other => {
                     web_sys::console::warn_1(&format!("{other:?}").into());
                     signup.set(SignupState::Idle);
@@ -577,6 +657,42 @@ fn AppShell(
         });
     });
 
+    let verify_email_now = move || match route.get_untracked() {
+        Route::Verify(e) => e,
+        _ => String::new(),
+    };
+    let submit_code = Callback::new(move |c: String| {
+        verify.set(VerifyState::Busy);
+        let email = verify_email_now();
+        leptos::task::spawn_local(async move {
+            match verify_email::attempt(email, c, sent_at.get_untracked()).await {
+                // Signed in; the profile questions (P0.13) come next in the plan.
+                VerifyOutcome::Verified(session) => {
+                    account.sign_in(*session);
+                    new_password.set(String::new());
+                    verify.set(VerifyState::Idle);
+                    route.set(Route::Tabs);
+                }
+                VerifyOutcome::Stay(state) => verify.set(state),
+                other => {
+                    web_sys::console::warn_1(&format!("{other:?}").into());
+                    verify.set(VerifyState::Idle);
+                }
+            }
+        });
+    });
+    let resend_code = Callback::new(move |_| {
+        let email = verify_email_now();
+        leptos::task::spawn_local(async move {
+            if verify_email::resend(email).await {
+                let now = js_sys::Date::now();
+                sent_at.set(now);
+                resend_at.set(now + verify_email::RESEND_WAIT_MS);
+                resent.set(true);
+                verify.set(VerifyState::Idle);
+            }
+        });
+    });
     let to_tabs = Callback::new(move |_| route.set(Route::Tabs));
     let to_log_in = Callback::new(move |_| route.set(Route::LogIn));
     let to_create = Callback::new(move |_| route.set(Route::CreateAccount));
@@ -600,6 +716,11 @@ fn AppShell(
             Route::CreateAccount => view! {
                 <CreateAccount name=name email=email password=new_password state=signup offline=offline
                     on_submit=submit_signup on_back=to_tabs on_log_in=to_log_in />
+            }.into_any(),
+            Route::Verify(email) => view! {
+                <VerifyEmail email=email code=code state=verify resent=resent resend_at=resend_at
+                    offline=offline on_verify=submit_code on_resend=resend_code
+                    on_change_email=to_create on_back=to_create />
             }.into_any(),
             Route::Tabs => view! {
                 <Show when=move || pc.get() fallback=move || view! {
