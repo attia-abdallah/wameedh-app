@@ -12,6 +12,23 @@ pub fn run() {
     #[cfg(mobile)]
     let builder = builder.plugin(tauri_plugin_barcode_scanner::init());
 
+    // tools/run-desktop.ps1 (the desktop icon) sets WAMEEDH_FRESH: each opening
+    // forgets the language, theme, terms and sign-in, as on a first install. The
+    // script runs before the page's own code, once per opening (reloads keep state).
+    #[cfg(debug_assertions)]
+    let builder = if std::env::var_os("WAMEEDH_FRESH").is_some() {
+        builder.plugin(
+            tauri::plugin::Builder::<tauri::Wry>::new("fresh-start")
+                .js_init_script(
+                    "if (!sessionStorage.getItem('wameedh-fresh')) { localStorage.clear(); sessionStorage.setItem('wameedh-fresh', '1'); }"
+                        .to_string(),
+                )
+                .build(),
+        )
+    } else {
+        builder
+    };
+
     builder
         .run(tauri::generate_context!())
         .expect("the Wameedh window could not open");
