@@ -2,6 +2,8 @@
 
 mod app;
 mod i18n;
+#[allow(dead_code, reason = "icons are used as screens are built")]
+mod icons;
 mod prefs;
 
 fn main() {

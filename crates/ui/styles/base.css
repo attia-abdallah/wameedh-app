@@ -34,3 +34,7 @@ a { color: inherit; }
 
 /* Until P0.01 is built from Figma: the plain mark, centred, as the flash ends. */
 .root-mark { margin: auto; inline-size: var(--space-96); block-size: auto; }
+
+/* Icons (src/icons.rs): drawn in the text colour. Direction icons mirror in Arabic. */
+.icon { flex: none; }
+[dir="rtl"] .icon-flip { transform: scaleX(-1); }
