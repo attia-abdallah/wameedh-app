@@ -21,6 +21,7 @@ mod switch;
 mod tab_bar;
 mod text_field;
 mod top_bar;
+mod trace;
 
 pub use button::{Button, ButtonKind};
 pub use checkbox::Checkbox;
@@ -41,3 +42,4 @@ pub use switch::Switch;
 pub use tab_bar::{Tab, TabBar};
 pub use text_field::TextField;
 pub use top_bar::TopBar;
+pub use trace::ColdJoint;

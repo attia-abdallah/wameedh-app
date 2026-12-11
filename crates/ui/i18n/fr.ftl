@@ -9,3 +9,10 @@ first-language = Langue
 first-agree = J’accepte les{" "}
 first-terms = conditions générales
 first-continue = Continuer
+
+## P0.03 404
+not-found-title = Cette page a une soudure froide
+not-found-body = Cette page n’existe pas.
+## Shared
+error-word = Erreur
+go-back = Revenir

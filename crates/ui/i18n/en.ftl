@@ -9,3 +9,11 @@ first-language = Language
 first-agree = I agree to the{" "}
 first-terms = terms and conditions
 first-continue = Continue
+
+## P0.03 404
+not-found-title = This page has a cold solder joint
+not-found-body = This page doesn’t exist.
+## Shared
+# Before an error code: "Error W-404".
+error-word = Error
+go-back = Go back

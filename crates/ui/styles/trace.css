@@ -1,0 +1,7 @@
+/* The PCB trace (src/controls/trace.rs): the only file where copper may appear. */
+.cold-joint { display: block; inline-size: 300px; block-size: 120px; }
+.cold-joint .trace-line { fill: none; stroke: var(--copper); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cold-joint .trace-pad { fill: var(--copper); }
+.cold-joint .trace-open { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
+/* In Arabic the trace runs from the right, as in Figma (74:20202). */
+[dir="rtl"] .cold-joint { transform: scaleX(-1); }

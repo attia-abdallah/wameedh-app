@@ -91,3 +91,17 @@
   .first-fill { display: none; }
   .first-terms { margin-block: var(--space-32) var(--space-16); }
 }
+
+/* P0.03 404 (26:462, 26:488): one centred column, 300 wide, 16 apart. */
+.not-found {
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: var(--space-16);
+  padding: var(--space-16) var(--space-24);
+  background: var(--page);
+  text-align: center;
+}
+.not-found > h1, .not-found > p { inline-size: 300px; max-inline-size: 100%; margin: 0; }
+.not-found > h1 { color: var(--ink); }
+.not-found > .t-body { color: var(--copy); }
+.not-found-code { font-family: "IBM Plex Mono", var(--font-arabic); font-weight: 500; font-size: 15px; line-height: 24px; color: var(--copy); }
