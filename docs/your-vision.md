@@ -348,6 +348,7 @@ The verification page may show **full name and student ID (matricule)** to tell 
 - **Export [Decided 8 Dec]:** CSV or PDF, pick the columns (file name and album, rating and hidden, people, comments and description, photographer and date), and optionally the pictures themselves as a ZIP. Drive's own "download as ZIP" stays the usual way for big albums.
 - **Photographer credit [Decided 8 Dec]:** chosen at upload from the media team, or **Other** with an optional name, for when an admin uploads pictures and nobody knows who took them. With no name, the picture shows no credit.
 - ~~People can ask to be removed (goes to Media)~~: replaced 8 Dec by the admin flag above.
+- **Folders [New 11 Dec, abdallah; to design in Figma before phase 5]:** besides media published with an event, a small entry in Media opens **Folders**: folders the media team makes and uploads into (the files go to the club Drive), looking like folders and following the identity. A folder has **its own description**, separate from each picture's or video's description, and **its own people**: people can be tagged on the folder itself, and the folder's list also shows, automatically, everyone tagged in the pictures inside it. Open questions for when it is drawn: can folders hold folders; can a folder be linked to an event later; who can make, see and edit folders (a power, as for the rest of Media); do folder pictures get review (A to F, hide) like event pictures.
 
 ---
 
