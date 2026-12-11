@@ -253,6 +253,17 @@ impl<'a> Auth<'a> {
         Ok(res.json().await?)
     }
 
+    /// P0.14: after a new password, every other device is logged out.
+    pub async fn sign_out_others(&self, session: &Session) -> Result<(), AuthError> {
+        self.post(
+            "logout?scope=others",
+            Some(&session.access_token),
+            json!({}),
+        )
+        .await?;
+        Ok(())
+    }
+
     pub async fn sign_out(&self, session: &Session) -> Result<(), AuthError> {
         self.post("logout", Some(&session.access_token), json!({}))
             .await?;

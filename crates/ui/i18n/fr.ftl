@@ -140,3 +140,16 @@ profile-photo-failed = { $name } n’a pas été envoyée. Réessaie. Erreur { $
 profile-mistake = Une erreur ? Écris à wameedh.sc@gmail.com
 profile-save = Enregistrer
 profile-apply-save = Enregistrer et continuer la candidature
+
+## P0.14 Mot de passe oublié
+reset-title = Réinitialiser ton mot de passe
+reset-sub = Ton nom d’utilisateur, ton e-mail ou ton téléphone. Nous envoyons un code à l’e-mail du compte.
+reset-unknown = Aucun compte n’utilise cet identifiant. Vérifie l’orthographe, ou crée un compte.
+reset-offline = Tu es hors ligne. Connecte-toi à Internet pour réinitialiser ton mot de passe
+reset-send = Envoyer le code
+reset-hint = Il est valable 10 minutes.
+reset-continue = Continuer
+reset-new-title = Nouveau mot de passe
+reset-new-sub = Au moins 8 caractères. Les autres appareils sont déconnectés.
+reset-new-label = Nouveau mot de passe
+reset-save = Enregistrer et se connecter

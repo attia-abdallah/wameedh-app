@@ -540,6 +540,98 @@ pub fn App() -> impl IntoView {
         }
         .into_any();
     }
+    // address: #forgot-{ident,sending,unknown,offline,code,wrong,expired,many,new,short,saving}[-ar|-fr][-day][-phone] | P0.14 Forgot password | Figma's samples; `code` and `many` count down from 0:42 | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#forgot-").map(str::to_string))
+    {
+        use crate::screens::forgot_password::{ForgotPassword, ResetState, ResetStep};
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("ident").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        let st = state.as_str();
+        let step = RwSignal::new(match st {
+            "code" | "wrong" | "expired" | "many" => ResetStep::Code {
+                account: String::new(),
+                email: "am…bk@gmail.com".into(),
+            },
+            "new" | "short" | "saving" => {
+                ResetStep::NewPassword(Box::new(wameedh_supa::auth::Session {
+                    access_token: String::new(),
+                    refresh_token: String::new(),
+                    expires_at: None,
+                    user: wameedh_supa::auth::User {
+                        id: String::new(),
+                        email: None,
+                    },
+                }))
+            }
+            _ => ResetStep::Identifier,
+        });
+        let reset = RwSignal::new(match st {
+            "sending" | "saving" => ResetState::Busy,
+            "unknown" => ResetState::Unknown,
+            "wrong" => ResetState::Wrong,
+            "expired" => ResetState::Expired,
+            "many" => ResetState::TooMany,
+            "short" => ResetState::Short,
+            _ => ResetState::Idle,
+        });
+        let ident = RwSignal::new(
+            if st == "unknown" {
+                "amina.bkk"
+            } else {
+                "amina.bk"
+            }
+            .to_string(),
+        );
+        let code = RwSignal::new(
+            match st {
+                "wrong" | "expired" => "482193",
+                _ => "482",
+            }
+            .to_string(),
+        );
+        let password = RwSignal::new(
+            if st == "short" {
+                "abcde"
+            } else {
+                "abcdefghijkl"
+            }
+            .to_string(),
+        );
+        let wait = if matches!(st, "code" | "wrong" | "many") {
+            42_000.0
+        } else {
+            0.0
+        };
+        let resend_at = Signal::stored(js_sys::Date::now() + wait);
+        let offline = Signal::stored(st == "offline");
+        let nothing = Callback::new(|_| ());
+        return view! {
+            <main id="app"><ForgotPassword step=step state=reset ident=ident code=code password=password
+                resend_at=resend_at offline=offline on_send=nothing on_check=Callback::new(|_| ())
+                on_save=nothing on_back=nothing /></main>
+        }
+        .into_any();
+    }
     // address: #login-live | P0.10 Log in | The real form against the Supabase project baked into the build (D-503 without one); the answer is logged to the console | lang day phone
     #[cfg(debug_assertions)]
     if window().location().hash().ok().as_deref() == Some("#login-live") {
@@ -708,6 +800,8 @@ enum Route {
     Verify(String),
     /// P0.13, right after the email is verified.
     Profile,
+    /// P0.14, from "Forgot password?" on Log in.
+    Forgot,
 }
 
 #[component]
@@ -721,6 +815,7 @@ fn AppShell(
         self as profile, CompleteProfile, Field, Photo, Purpose, SaveState,
     };
     use crate::screens::create_account::{self, CreateAccount, SignupOutcome, SignupState};
+    use crate::screens::forgot_password::{self as forgot, ForgotPassword, ResetState, ResetStep};
     use crate::screens::log_in::{self, LogIn, LoginOutcome, LoginState, offline_signal};
     use crate::screens::me::Me;
     use crate::screens::verify_email::{self, VerifyEmail, VerifyOutcome, VerifyState};
@@ -846,6 +941,88 @@ fn AppShell(
         });
     });
 
+    // Forgot password (P0.14): starts with what was typed on Log in.
+    let reset_step = RwSignal::new(ResetStep::Identifier);
+    let reset = RwSignal::new(ResetState::Idle);
+    let reset_code = RwSignal::new(String::new());
+    let reset_password = RwSignal::new(String::new());
+    let reset_wait = RwSignal::new(0.0f64);
+    let open_forgot = Callback::new(move |_| {
+        reset_step.set(ResetStep::Identifier);
+        reset.set(ResetState::Idle);
+        reset_code.set(String::new());
+        reset_password.set(String::new());
+        route.set(Route::Forgot);
+    });
+    let send_reset = Callback::new(move |_| {
+        reset.set(ResetState::Busy);
+        let typed = ident.get_untracked();
+        leptos::task::spawn_local(async move {
+            match forgot::send(typed).await {
+                Ok(Some((account, email))) => {
+                    reset_code.set(String::new());
+                    reset_wait.set(js_sys::Date::now() + verify_email::RESEND_WAIT_MS);
+                    reset.set(ResetState::Idle);
+                    reset_step.set(ResetStep::Code { account, email });
+                }
+                Ok(None) => reset.set(ResetState::Unknown),
+                Err(code) => {
+                    web_sys::console::warn_1(&code.as_str().into());
+                    reset.set(ResetState::Idle);
+                }
+            }
+        });
+    });
+    let check_reset = Callback::new(move |c: String| {
+        let ResetStep::Code { account, .. } = reset_step.get_untracked() else {
+            return;
+        };
+        reset.set(ResetState::Busy);
+        leptos::task::spawn_local(async move {
+            match forgot::check(account, c).await {
+                Ok(Ok(session)) => {
+                    reset.set(ResetState::Idle);
+                    reset_step.set(ResetStep::NewPassword(session));
+                }
+                Ok(Err(state)) => reset.set(state),
+                Err(code) => {
+                    web_sys::console::warn_1(&code.as_str().into());
+                    reset.set(ResetState::Idle);
+                }
+            }
+        });
+    });
+    let save_reset = Callback::new(move |_| {
+        let ResetStep::NewPassword(session) = reset_step.get_untracked() else {
+            return;
+        };
+        reset.set(ResetState::Busy);
+        let new = reset_password.get_untracked();
+        leptos::task::spawn_local(async move {
+            match forgot::save(*session, new).await {
+                Ok(session) => {
+                    account.sign_in(session);
+                    reset_password.set(String::new());
+                    password.set(String::new());
+                    login.set(LoginState::Idle);
+                    reset.set(ResetState::Idle);
+                    route.set(Route::Tabs);
+                }
+                Err(code) => {
+                    web_sys::console::warn_1(&code.as_str().into());
+                    reset.set(ResetState::Idle);
+                }
+            }
+        });
+    });
+    let reset_back = Callback::new(move |_| match reset_step.get_untracked() {
+        ResetStep::Identifier => route.set(Route::LogIn),
+        _ => {
+            reset.set(ResetState::Idle);
+            reset_step.set(ResetStep::Identifier);
+        }
+    });
+
     // Create an account (P0.11)
     let name = RwSignal::new(String::new());
     let email = RwSignal::new(String::new());
@@ -923,7 +1100,12 @@ fn AppShell(
         {move || match route.get() {
             Route::LogIn => view! {
                 <LogIn ident=ident password=password state=login offline=offline
-                    on_submit=submit_login on_back=to_tabs on_forgot=nothing on_create=to_create />
+                    on_submit=submit_login on_back=to_tabs on_forgot=open_forgot on_create=to_create />
+            }.into_any(),
+            Route::Forgot => view! {
+                <ForgotPassword step=reset_step state=reset ident=ident code=reset_code
+                    password=reset_password resend_at=reset_wait offline=offline
+                    on_send=send_reset on_check=check_reset on_save=save_reset on_back=reset_back />
             }.into_any(),
             Route::CreateAccount => view! {
                 <CreateAccount name=name email=email password=new_password state=signup offline=offline

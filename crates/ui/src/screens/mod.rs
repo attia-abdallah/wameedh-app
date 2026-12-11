@@ -4,6 +4,7 @@
 pub mod complete_profile;
 pub mod create_account;
 pub mod first_opening;
+pub mod forgot_password;
 pub mod launch;
 pub mod log_in;
 pub mod me;

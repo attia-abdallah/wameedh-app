@@ -39,6 +39,14 @@ path = "api/drive/complete.rs"
 name = "photo"
 path = "api/photo.rs"
 
+[[bin]]
+name = "recover-start"
+path = "api/recover/start.rs"
+
+[[bin]]
+name = "recover-verify"
+path = "api/recover/verify.rs"
+
 [profile.release]
 codegen-units = 1
 lto = "fat"

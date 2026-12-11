@@ -9,6 +9,7 @@
 
 pub mod drive;
 pub mod photo;
+pub mod recover;
 
 use http_body_util::BodyExt;
 use serde::Deserialize;
@@ -38,7 +39,7 @@ pub const TOO_BIG: Fail = Fail::new(413, "F-413");
 pub const WRONG_TYPE: Fail = Fail::new(415, "F-415");
 pub const DRIVE_FULL: Fail = Fail::new(507, "F-502");
 
-fn env(name: &str) -> Result<String, Fail> {
+pub(crate) fn env(name: &str) -> Result<String, Fail> {
     std::env::var(name)
         .ok()
         .filter(|v| !v.is_empty())

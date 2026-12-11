@@ -34,7 +34,7 @@ pub enum VerifyState {
 }
 
 /// The milliseconds clock, ticking each second while the screen is open.
-fn use_now() -> Signal<f64> {
+pub(crate) fn use_now() -> Signal<f64> {
     let now = RwSignal::new(js_sys::Date::now());
     if let Ok(handle) = set_interval_with_handle(
         move || now.set(js_sys::Date::now()),

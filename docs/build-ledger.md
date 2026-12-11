@@ -127,17 +127,17 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.13 Complete your profile | photo too big | phone | 241:112296 | yes | 11 Dec (`#profile-big`): over 5 MB, F-413 |
 | P0.13 Complete your profile | photo wrong type | phone | 241:112378 | yes | 11 Dec (`#profile-type`): JPG or PNG only, F-415 |
 | P0.13 Complete your profile | photo didn’t upload | phone | 613:719 (Frostlight 613:809, ar 613:899 / 613:989, fr 613:1079) | yes | 11 Dec, drawn and built (`#profile-failed`): the Drive upload stopped (F-500) or Drive refused it (F-502). The photo now uploads as soon as it is picked and shows once Drive has it |
-| P0.14 Forgot password | 1 identifier | phone, pc | 30:2927 / 132:57240 | | |
-| P0.14 Forgot password | 1 sending | phone, pc | 132:56981 / 132:57285 | | |
-| P0.14 Forgot password | error, no account | phone, pc | 30:3032 / 132:57332 | | |
-| P0.14 Forgot password | offline | phone, pc | 132:57011 / 132:57385 | | |
-| P0.14 Forgot password | 2 code | phone, pc | 30:2959 / 132:57437 | | |
-| P0.14 Forgot password | 2 error, wrong code | phone, pc | 132:57046 / 132:57485 | | |
-| P0.14 Forgot password | 2 expired | phone, pc | 132:57089 / 132:57539 | | |
-| P0.14 Forgot password | 2 too many tries | phone | 132:57132 | | |
-| P0.14 Forgot password | 3 new password | phone, pc | 30:3000 / 132:57593 | | |
-| P0.14 Forgot password | 3 error, short password | phone, pc | 132:57174 / 132:57685 | | |
-| P0.14 Forgot password | 3 saving | phone, pc | 132:57210 / 132:57638 | | |
+| P0.14 Forgot password | 1 identifier | phone, pc | 30:2927 / 132:57240 | yes | 11 Dec (`#forgot-ident`): starts with what was typed on Log in |
+| P0.14 Forgot password | 1 sending | phone, pc | 132:56981 / 132:57285 | yes | 11 Dec (`#forgot-sending`): the button spins |
+| P0.14 Forgot password | error, no account | phone, pc | 30:3032 / 132:57332 | yes | 11 Dec (`#forgot-unknown`): only the field in error; typing clears it |
+| P0.14 Forgot password | offline | phone, pc | 132:57011 / 132:57385 | yes | 11 Dec (`#forgot-offline`): the message, the button waits |
+| P0.14 Forgot password | 2 code | phone, pc | 30:2959 / 132:57437 | yes | 11 Dec (`#forgot-code`): the email partly hidden (am…bk@gmail.com) unless it was typed; countdown to a new code; the sixth digit checks by itself. Figma first: PC lost P0.12's "Change email" and "Sent to…" helper, as on phone |
+| P0.14 Forgot password | 2 error, wrong code | phone, pc | 132:57046 / 132:57485 | yes | 11 Dec (`#forgot-wrong`): checked by the server, which counts wrong codes |
+| P0.14 Forgot password | 2 expired | phone, pc | 132:57089 / 132:57539 | yes | 11 Dec (`#forgot-expired`): past 10 minutes, told by the server from the time sent |
+| P0.14 Forgot password | 2 too many tries | phone | 132:57132 | yes | 11 Dec (`#forgot-many`): the fifth wrong code stops it (A-429) until a new one |
+| P0.14 Forgot password | 3 new password | phone, pc | 30:3000 / 132:57593 | yes | 11 Dec (`#forgot-new`): saving logs this device in and other devices out |
+| P0.14 Forgot password | 3 error, short password | phone, pc | 132:57174 / 132:57685 | yes | 11 Dec (`#forgot-short`): under 8 characters, checked before sending |
+| P0.14 Forgot password | 3 saving | phone, pc | 132:57210 / 132:57638 | yes | 11 Dec (`#forgot-saving`) |
 | P0.15 Sign-in-needed sheet | full | phone, pc | 30:3068 / 453:278048 | | |
 | P0.17 Me | full | phone, pc | 32:3992 / 32:4414 | | |
 | P0.17 Me | visitor | phone, pc | 32:4095 / 591:3150 | yes | 11 Dec, built ahead of order so Log in is reachable in the app (`#me-visitor`): Log in and Create an account open the real P0.10 and P0.11. Figma first: the PC visitor frames were missing, drawn in 5 variants from the PC Me and the phone visitor (Manage hidden, member card column removed); French "About Wameedh" translated. Settings and About open nothing until P0.20 and their screen |

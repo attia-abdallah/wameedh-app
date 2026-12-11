@@ -141,3 +141,16 @@ profile-photo-failed = { $name } didn’t upload. Try again. Error { $code }
 profile-mistake = Made a mistake? Email wameedh.sc@gmail.com
 profile-save = Save
 profile-apply-save = Save and continue to apply
+
+## P0.14 Forgot password
+reset-title = Reset your password
+reset-sub = Your username, email or phone. We send a code to the email on the account.
+reset-unknown = No account uses this. Check the spelling, or create one.
+reset-offline = You’re offline. Connect to the internet to reset your password
+reset-send = Send code
+reset-hint = It works for 10 minutes.
+reset-continue = Continue
+reset-new-title = New password
+reset-new-sub = At least 8 characters. Other devices get logged out.
+reset-new-label = New password
+reset-save = Save and log in

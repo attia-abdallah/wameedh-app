@@ -143,3 +143,16 @@ profile-photo-failed = لم تُرفع { $name }. حاول مجددًا. الخ�
 profile-mistake = أخطأت؟ راسلنا على wameedh.sc@gmail.com
 profile-save = حفظ
 profile-apply-save = احفظ وتابع الترشح
+
+## P0.14 نسيت كلمة المرور
+reset-title = أعد تعيين كلمة المرور
+reset-sub = اسم المستخدم أو البريد أو الهاتف. نرسل رمزًا إلى بريد الحساب.
+reset-unknown = لا يوجد حساب بهذا. تحقق من الكتابة، أو أنشئ حسابًا.
+reset-offline = أنت دون اتصال. اتصل بالإنترنت لإعادة تعيين كلمة المرور
+reset-send = أرسل الرمز
+reset-hint = صالح لمدة 10 دقائق.
+reset-continue = متابعة
+reset-new-title = كلمة مرور جديدة
+reset-new-sub = 8 أحرف على الأقل. تُسجَّل الأجهزة الأخرى خروجًا.
+reset-new-label = كلمة مرور جديدة
+reset-save = احفظ وسجّل الدخول
