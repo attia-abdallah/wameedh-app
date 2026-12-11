@@ -8,7 +8,7 @@
 use leptos::prelude::*;
 
 use crate::app::Ui;
-use crate::controls::{IconButton, Tab, TabBar, TopBar};
+use crate::controls::{IconButton, NavItem, Sidebar, Tab, TabBar, TopBar};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 
@@ -128,4 +128,140 @@ pub fn PhoneShell(
             }}
         </div>
     }
+}
+
+/// A tool under Manage on PC; only those the person has powers for are passed.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Tool {
+    People,
+    InPreparation,
+    CheckIn,
+    Media,
+    Logistics,
+}
+
+impl Tool {
+    pub const ALL: [Tool; 5] = [
+        Tool::People,
+        Tool::InPreparation,
+        Tool::CheckIn,
+        Tool::Media,
+        Tool::Logistics,
+    ];
+    fn parts(self) -> (&'static str, Icon, &'static str) {
+        match self {
+            Tool::People => ("people", Icon::Me, "tool-people"),
+            Tool::InPreparation => ("prep", Icon::Workshop, "tool-prep"),
+            Tool::CheckIn => ("checkin", Icon::Qr, "tool-checkin"),
+            Tool::Media => ("media", Icon::Media, "tool-media"),
+            Tool::Logistics => ("logistics", Icon::Component, "tool-logistics"),
+        }
+    }
+}
+
+/// P0.05 PC shell (Figma 27:1264 full, 27:1451 empty inspector, 27:1587 collapsed,
+/// 135:28544 loading, 135:28744 offline). The window frame is the system's own
+/// (Tauri keeps its decorations), so the app starts under it: the sidebar (R64:
+/// Workshops, Projects, Club, Inbox, Me, then Manage), and the section beside it,
+/// usually a list pane with the inspector of the picked item.
+#[component]
+pub fn PcShell(
+    #[prop(into)] expanded: Signal<bool>,
+    /// Manage tools the person has powers for; none hides Manage.
+    tools: Vec<Tool>,
+    selected: RwSignal<&'static str>,
+    on_jump: Callback<()>,
+    children: Children,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |id: &'static str| Signal::derive(move || t(ui.lang.get(), id, None));
+    let nav = |id, icon, key| NavItem {
+        id,
+        icon,
+        label: tr(key),
+    };
+    let main = vec![
+        nav("workshops", Icon::Workshop, "tab-workshops"),
+        nav("projects", Icon::Projects, "tab-projects"),
+        nav("club", Icon::Club, "tab-club"),
+        nav("inbox", Icon::Inbox, "inbox"),
+        nav("me", Icon::Me, "tab-me"),
+    ];
+    let manage = tools
+        .into_iter()
+        .map(|tool| {
+            let (id, icon, key) = tool.parts();
+            nav(id, icon, key)
+        })
+        .collect();
+    view! {
+        <div class="pc-shell">
+            <Sidebar expanded=expanded main=main manage=manage manage_label=tr("tab-manage")
+                settings=nav("settings", Icon::Manage, "settings") selected=selected
+                jump_label=tr("jump") on_jump=on_jump />
+            <div class="pc-main">{children()}</div>
+        </div>
+    }
+}
+
+/// The list side of a PC section: the section's large title, the offline message
+/// when there is no connection, then the list (440 wide, hairline at its end).
+#[component]
+pub fn ListPane(
+    #[prop(into)] title: Signal<String>,
+    #[prop(optional, into)] offline: Signal<bool>,
+    children: Children,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    view! {
+        <section class="list-pane">
+            <h1 class="t-large-title">{title}</h1>
+            <Show when=move || offline.get()>
+                <p class="offline-message t-label-regular" role="status">
+                    <IconView icon=Icon::Offline size=18 />
+                    <span>{move || t(ui.lang.get(), "offline-pc", None)}</span>
+                </p>
+            </Show>
+            {children()}
+        </section>
+    }
+}
+
+/// The detail beside the list on PC.
+#[component]
+pub fn Inspector(children: Children) -> impl IntoView {
+    view! { <section class="inspector">{children()}</section> }
+}
+
+/// The inspector before anything is picked: the section's icon and one line.
+#[component]
+pub fn InspectorEmpty(icon: Icon, #[prop(into)] text: Signal<String>) -> impl IntoView {
+    view! {
+        <div class="inspector-empty">
+            <IconView icon=icon size=32 />
+            <p class="t-body">{text}</p>
+        </div>
+    }
+}
+
+/// Phone or PC: from 840 wide the app is laid out for PC (sidebar, split view), as
+/// the launch and first opening already switch at 840. Two layouts, never one
+/// stretched.
+pub fn use_pc() -> Signal<bool> {
+    let wide = || {
+        window()
+            .inner_width()
+            .ok()
+            .and_then(|w| w.as_f64())
+            .is_some_and(|w| w >= 840.0)
+    };
+    let pc = RwSignal::new(wide());
+    let handle = window_event_listener(leptos::ev::resize, move |_| {
+        let now = wide();
+        if pc.get_untracked() != now {
+            pc.set(now);
+        }
+    });
+    on_cleanup(move || handle.remove());
+    pc.into()
 }

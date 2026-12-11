@@ -55,3 +55,9 @@ body[data-frame="phone"] #app { min-block-size: 788px; block-size: 788px; }
 body[data-frame="phone"] #app:has(.shell) { block-size: auto; }
 /* `#shell-scrolled` needs room to scroll the large title (48, or 52 in Arabic) away. */
 .shell-scroll-room .shell { min-block-size: calc(100dvh + 52px); }
+/* Debug: the P1.03 stand-in inside `#pcshell-...` (Figma's sample inspector). */
+.g-inspector-title, .g-inspector-body { margin: 0; }
+.g-inspector-title { color: var(--ink); }
+.g-inspector-body { max-inline-size: 640px; color: var(--copy); }
+.g-facts { display: flex; flex-direction: column; gap: var(--space-8); }
+.g-fact { display: flex; align-items: center; gap: var(--space-8); margin: 0; color: var(--copy); }

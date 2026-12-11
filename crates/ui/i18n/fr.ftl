@@ -29,3 +29,16 @@ offline-line = Hors ligne. Tes tickets s’ouvrent quand même.
 ## Section headers
 this-week = Cette semaine
 see-all = Tout voir
+
+## P0.05 PC shell
+jump = Rechercher
+settings = Paramètres
+tool-people = Personnes
+tool-prep = En préparation
+tool-checkin = Pointage
+tool-media = Médias
+tool-logistics = Logistique
+offline-pc = Tu es hors ligne. Tes tickets et les ateliers déjà ouverts restent visibles
+pick-workshop = Choisis un atelier pour l’afficher ici
+search-workshops = Rechercher un atelier
+clear-search = Effacer

@@ -128,3 +128,27 @@
 .inbox-bell:active::after { opacity: .12; }
 @media (hover: hover) { .inbox-bell:hover::after { opacity: .06; } }
 .inbox-bell:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* P0.05 PC shell (27:1264): the sidebar, then the section. The window frame is the
+   system's own, above all this. */
+.pc-shell { flex: 1; display: flex; min-block-size: 100dvh; background: var(--page); }
+.pc-main { flex: 1; min-inline-size: 0; display: flex; }
+/* List pane: 440 wide, 24 in, 12 between blocks, a hairline at its end. */
+.list-pane {
+  flex: none; inline-size: 440px; display: flex; flex-direction: column; gap: var(--space-12);
+  padding: var(--space-24); border-inline-end: 1px solid var(--hairline);
+}
+.list-pane > h1 { margin: 0; color: var(--ink); }
+.offline-message {
+  display: flex; align-items: flex-start; gap: var(--space-8); margin: 0;
+  padding: var(--space-12); border-radius: var(--radius-control);
+  background: var(--raised); color: var(--copy);
+}
+/* Inspector: the rest of the width, 32 by 40 in, 16 between blocks. */
+.inspector {
+  flex: 1; min-inline-size: 0; display: flex; flex-direction: column; align-items: flex-start;
+  gap: var(--space-16); padding: var(--space-32) var(--space-40);
+}
+.inspector > .sk-row { align-self: stretch; }
+.inspector-empty { margin: auto; display: flex; flex-direction: column; align-items: center; gap: var(--space-16); color: var(--muted); }
+.inspector-empty p { margin: 0; }

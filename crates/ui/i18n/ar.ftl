@@ -30,3 +30,16 @@ offline-line = دون اتصال. تذاكرك ما زالت تفتح.
 ## Section headers
 this-week = هذا الأسبوع
 see-all = عرض الكل
+
+## P0.05 PC shell
+jump = ابحث أو انتقل إلى
+settings = الإعدادات
+tool-people = الأشخاص
+tool-prep = قيد التحضير
+tool-checkin = تسجيل الحضور
+tool-media = الإعلام
+tool-logistics = اللوجستيك
+offline-pc = أنت دون اتصال. تذاكرك والورشات التي فتحتها ما زالت تظهر
+pick-workshop = اختر ورشة لتظهر هنا
+search-workshops = ابحث في الورشات
+clear-search = مسح

@@ -26,6 +26,9 @@ pub fn ListRow(
     #[prop(into)] title: Signal<String>,
     #[prop(optional, into)] caption: Option<Signal<String>>,
     #[prop(optional)] destructive: bool,
+    /// The row whose detail shows beside the list on PC (raised, as in Figma 27:1264).
+    #[prop(optional, into)]
+    selected: Signal<bool>,
     end: RowEnd,
     #[prop(optional)] on_click: Option<Callback<()>>,
 ) -> impl IntoView {
@@ -55,6 +58,8 @@ pub fn ListRow(
             };
             view! {
                 <button type="button" class="row row-button"
+                    class:row-selected=move || selected.get()
+                    aria-current=move || selected.get().then_some("true")
                     on:click=move |_| if let Some(cb) = on_click { cb.run(()) }>
                     {text}
                     {end}

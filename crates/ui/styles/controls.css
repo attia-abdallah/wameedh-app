@@ -191,7 +191,7 @@
   text-align: start;
   -webkit-tap-highlight-color: transparent;
 }
-.row-button:active { background: var(--raised); }
+.row-button:active, .row-selected { background: var(--raised); }
 .row-button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .row-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; }
 .row-title { color: var(--ink); }

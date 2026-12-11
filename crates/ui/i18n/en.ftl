@@ -30,3 +30,16 @@ offline-line = Offline. Your tickets still open.
 ## Section headers
 this-week = This week
 see-all = See all
+
+## P0.05 PC shell
+jump = Search or jump to
+settings = Settings
+tool-people = People
+tool-prep = In preparation
+tool-checkin = Check-in
+tool-media = Media
+tool-logistics = Logistics
+offline-pc = You’re offline. Your tickets and the workshops you opened still show
+pick-workshop = Pick a workshop to see it here
+search-workshops = Search workshops
+clear-search = Clear

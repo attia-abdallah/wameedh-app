@@ -1,6 +1,7 @@
 //! The app root: language, direction and theme on `<html>`, then the screens.
 //! Screens are built one by one from the Figma frames (docs/build-ledger.md). After
-//! the launch flash and first opening, the root shows the phone shell (P0.04).
+//! the launch flash and first opening, the root shows the phone shell (P0.04), or the
+//! PC shell (P0.05) from 840 wide.
 
 use leptos::prelude::*;
 use wameedh_core::Lang;
@@ -9,7 +10,7 @@ use crate::prefs::{self, Theme};
 use crate::screens::first_opening::FirstOpening;
 use crate::screens::launch::Launch;
 use crate::screens::not_found::NotFound;
-use crate::screens::shell::{PhoneShell, TabId, Who};
+use crate::screens::shell::{PcShell, PhoneShell, TabId, Who, use_pc};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Stage {
@@ -115,6 +116,29 @@ pub fn App() -> impl IntoView {
         }
         .into_any();
     }
+    // address: #pcshell-{full,empty,collapsed,loading,offline} | P0.05 PC shell | The sidebar and a list with its inspector, with Figma's sample rows | lang day
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#pcshell-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::gallery::PcShellPreview state=state /></main> }
+            .into_any();
+    }
     // address: #notfound | P0.03 404 | The cold solder joint page | lang day phone
     // `#notfound-ar-day` (debug builds) opens P0.03; `-phone` lays it out 393 wide.
     #[cfg(debug_assertions)]
@@ -186,12 +210,22 @@ pub fn App() -> impl IntoView {
                     <Launch on_done=Callback::new(move |_| stage.set(after_launch())) />
                 }.into_any(),
                 // The shell (P0.04); each tab's own screen comes with its phase.
-                Stage::App => view! {
-                    <PhoneShell who=Signal::stored(Who::Visitor) selected=RwSignal::new(TabId::Workshops)
-                        inbox=0u32 offline=false on_inbox=Callback::new(|_| ()) on_search=Callback::new(|_| ())>
-                        <span></span>
-                    </PhoneShell>
-                }.into_any(),
+                Stage::App => {
+                    let pc = use_pc();
+                    view! {
+                        <Show when=move || pc.get() fallback=|| view! {
+                            <PhoneShell who=Signal::stored(Who::Visitor) selected=RwSignal::new(TabId::Workshops)
+                                inbox=0u32 offline=false on_inbox=Callback::new(|_| ()) on_search=Callback::new(|_| ())>
+                                <span></span>
+                            </PhoneShell>
+                        }>
+                            <PcShell expanded=true tools=Vec::new() selected=RwSignal::new("workshops")
+                                on_jump=Callback::new(|_| ())>
+                                <span></span>
+                            </PcShell>
+                        </Show>
+                    }.into_any()
+                }
             }}
         </main>
     }

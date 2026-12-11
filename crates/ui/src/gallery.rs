@@ -381,3 +381,114 @@ pub fn ShellPreview(state: String) -> impl IntoView {
         </PhoneShell>
     }
 }
+
+/// P0.05 states with Figma's sample content:
+/// `#pcshell-<full|empty|collapsed|loading|offline>[-ar|-fr][-day]`. The inspector's
+/// content is a stand-in for P1.03, which comes with phase 1.
+#[component]
+pub fn PcShellPreview(state: String) -> impl IntoView {
+    use crate::controls::{Button, ListCard, ListRow, RowEnd, SearchField, SkeletonRow};
+    use crate::icons::IconView;
+    use crate::screens::shell::{Inspector, InspectorEmpty, ListPane, PcShell, Tool};
+    let ui = expect_context::<Ui>();
+    let lang = ui.lang.get_untracked();
+    let p = move |en: &str, fr: &str, ar: &str| -> Signal<String> {
+        s(match lang {
+            wameedh_core::Lang::Fr => fr,
+            wameedh_core::Lang::Ar => ar,
+            _ => en,
+        })
+    };
+    let tr =
+        move |id: &'static str| Signal::derive(move || crate::i18n::t(ui.lang.get(), id, None));
+    let rows: [(&str, &str, &str, &str, &str, &str); 4] = [
+        (
+            "Embedded Systems",
+            "Tue 8 Dec, 14:00, A103",
+            "Systèmes embarqués",
+            "Mar. 8 déc., 14:00, A103",
+            "الأنظمة المدمجة",
+            "الثلاثاء 8 ديسمبر، 14:00، A103",
+        ),
+        (
+            "PCB design in KiCad",
+            "Thu 10 Dec, 14:00, Lab B12",
+            "Conception de PCB sous KiCad",
+            "Jeu. 10 déc., 14:00, labo B12",
+            "تصميم الدارات المطبوعة في KiCad",
+            "الخميس 10 ديسمبر، 14:00، المخبر B12",
+        ),
+        (
+            "Arduino first steps",
+            "Sun 13 Dec, 10:00, A103",
+            "Premiers pas avec Arduino",
+            "Dim. 13 déc., 10:00, A103",
+            "خطواتك الأولى مع Arduino",
+            "الأحد 13 ديسمبر، 10:00، A103",
+        ),
+        (
+            "Python for engineers",
+            "Mon 14 Dec, 14:00, A103",
+            "Python pour ingénieurs",
+            "Lun. 14 déc., 14:00, A103",
+            "Python للمهندسين",
+            "الاثنين 14 ديسمبر، 14:00، A103",
+        ),
+    ];
+    let loading = state == "loading";
+    let empty = state == "empty";
+    let search = RwSignal::new(String::new());
+    let list = if loading {
+        (0..7)
+            .map(|_| view! { <SkeletonRow /> })
+            .collect_view()
+            .into_any()
+    } else {
+        let items = rows
+            .iter()
+            .enumerate()
+            .map(|(i, r)| {
+                view! {
+                    <ListRow title=p(r.0, r.2, r.4) caption=p(r.1, r.3, r.5) end=RowEnd::Chevron
+                        selected=Signal::stored(i == 0 && !empty) />
+                }
+            })
+            .collect_view();
+        view! { <ListCard>{items}</ListCard> }.into_any()
+    };
+    let inspector = if loading {
+        (0..4)
+            .map(|_| view! { <SkeletonRow /> })
+            .collect_view()
+            .into_any()
+    } else if empty {
+        view! { <InspectorEmpty icon=Icon::Workshop text=tr("pick-workshop") /> }.into_any()
+    } else {
+        let fact = |icon, text: Signal<String>| {
+            view! {
+                <p class="g-fact t-body"><IconView icon=icon size=20 />{text}</p>
+            }
+        };
+        view! {
+            <h2 class="g-inspector-title t-large-title">{p("Embedded Systems", "Systèmes embarqués", "الأنظمة المدمجة")}</h2>
+            <p class="g-inspector-body t-body">{p("Program an STM32 from blinking an LED to reading sensors over I2C.", "Programmer un STM32, du clignotement d’une LED à la lecture de capteurs en I2C.", "برمج STM32 من إضاءة مصباح LED إلى قراءة المستشعرات عبر I2C.")}</p>
+            <div class="g-facts">
+                {fact(Icon::Calendar, p("Tue 8, Thu 10 and Sun 13 Dec, 14:00 to 16:00", "Mar. 8, jeu. 10 et dim. 13 déc., 14:00 à 16:00", "الثلاثاء 8 والخميس 10 والأحد 13 ديسمبر، من 14:00 إلى 16:00"))}
+                {fact(Icon::Room, s("A103"))}
+                {fact(Icon::Me, p("Mentors: Ayoub Bensalem, Lina Kaci", "Mentors : Ayoub Bensalem, Lina Kaci", "المؤطرون: أيوب بن سالم، لينا قاسي"))}
+            </div>
+            <Button label=p("Apply", "Candidater", "قدّم") />
+        }
+        .into_any()
+    };
+    view! {
+        <PcShell expanded=state != "collapsed" tools=Tool::ALL.to_vec() selected=RwSignal::new("workshops")
+            on_jump=Callback::new(|_| ())>
+            <ListPane title=tr("tab-workshops") offline=state == "offline">
+                <SearchField hint=tr("search-workshops") value=search clear_label=tr("clear-search") />
+                {list}
+            </ListPane>
+            <Inspector>{inspector}</Inspector>
+        </PcShell>
+    }
+}
