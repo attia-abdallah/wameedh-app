@@ -1092,7 +1092,7 @@ Most RTL slop is not decoration. It is a left to right screen with the words swa
 - Latin words, numbers, code, emails and links inside an Arabic sentence go in `<bdi>` or get `unicode-bidi: isolate`, so `Al-Fatiha` or `v2.1` does not drag the punctuation around it to the wrong side.
 - Signed numbers and changes, like `+12%` or `-3`, go in `<bdi dir="ltr">`. Otherwise the sign jumps to the far side and reads `12%+`.
 - Content the user typed, like names, titles and search queries, goes in `<bdi>`, which picks its direction from its own first strong letter. Put `dir="auto"` on an inline element, not on a table cell or a block, or the whole cell flips its alignment and runs into the next column.
-- Inputs for email, URLs, phone numbers and codes stay `dir="ltr"` with `text-align: end`, so they read left to right but sit on the right edge with the other fields.
+- Inputs for email, URLs, phone numbers and codes stay `dir="ltr"`, so they read left to right. They sit on the left in English and French, and on the right in Arabic, where the other fields' text sits (P0.11 frames, 11 Dec).
 
 ## Numbers
 

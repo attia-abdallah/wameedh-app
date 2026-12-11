@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(22);
+select plan(23);
 
 -- Two accounts: Amina (verified, with a username and a phone) and Yacine (not verified).
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
@@ -55,6 +55,10 @@ select is(public.check_login('yacine@example.com', 'his-password') ->> 'status',
 set local role anon;
 select throws_ok('select * from public.profiles', '42501', null, 'a visitor cannot read profiles');
 select throws_ok('select * from app.login_failures', '42501', null, 'the failure count is not reachable through the API');
+reset role;
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000000001", "role": "authenticated"}';
+select is((select array_agg(full_name) from public.profiles), array['Amina Belkacem'], 'a signed-in person sees only their own profile');
 reset role;
 
 select * from finish();

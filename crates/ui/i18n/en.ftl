@@ -70,3 +70,18 @@ login-wrong-field = Wrong password, { $n } of { $max } tries
 login-unknown = No account uses this. Check it, or create an account
 login-locked = Too many wrong passwords. Wait 15 minutes, or reset your password. Error A-429
 login-offline = You’re offline
+
+# P0.11 Create an account
+signup-title = Create an account
+signup-sub = Three things now. The rest comes after, only what the club needs.
+signup-name = Full name
+signup-name-hint = As on your student card, so certificates are right
+signup-email = Email
+signup-email-hint = We send a code here
+signup-password = Password
+signup-password-hint = At least 8 characters
+signup-taken = An account already uses this email. Log in instead, or reset the password.
+signup-offline = You’re offline. Connect to the internet to continue
+signup-note = An account keeps your tickets and certificates. It doesn’t make you a member and doesn’t commit you to anything.
+signup-button = Create account
+signup-have-one = Already have one?

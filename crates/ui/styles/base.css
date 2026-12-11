@@ -17,7 +17,8 @@ body {
 /* Right to left: layouts use logical properties only (design-rules 17). Latin words,
    numbers and codes inside Arabic keep their own direction. */
 bdi, .ltr-isolate { unicode-bidi: isolate; }
-input[type="email"], input[type="tel"], input[type="url"], .code { direction: ltr; text-align: end; }
+input[type="email"], input[type="tel"], input[type="url"], .code { direction: ltr; text-align: left; }
+[dir="rtl"] :is(input[type="email"], input[type="tel"], input[type="url"], .code) { text-align: right; }
 
 .mono { font-family: var(--font-mono); }
 

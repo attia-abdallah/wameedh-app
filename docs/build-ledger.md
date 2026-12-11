@@ -91,19 +91,19 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.07 Web shell | full | web | 27:2222 | yes | 11 Dec (`#web-full`): nothing picked, the list alone (question 10: the same state opens the desktop app; picking brings the inspector, P0.05). Matches Figma side by side. Figma fixed first: the search field was missing (P0.05's list has it). The browser bar is the browser's own |
 | P0.07 Web shell | loading | web | 573:757 | yes | Added 11 Dec: title, field, 7 skeleton rows 640 wide (`#web-loading`); before the app's code arrives the launch frame shows (no blank page). Also 573:1278, 573:1556, 573:1746, 573:2182 |
 | P0.07 Web shell | offline | web | 135:29262 | yes | 11 Dec (`#web-offline`): the line across the whole width with the web wording (the web says what was loaded; the app keeps P0.05's wording), then the field and rows. Matches Figma |
-| P0.10 Log in | full | phone, pc | 29:2094 / 29:2275 | yes | 11 Dec (`#login-full`, `-phone`): phone and PC side by side within 2 px, en, ar, fr, Frostlight. Back returns to where an account was asked (browsing needs no account, vision 4). Enter submits. Talking to Supabase (the rate-limited lookup of a username or phone, then the password grant) comes with the accounts back end, built with P0.11 to P0.15 |
+| P0.10 Log in | full | phone, pc | 29:2094 / 29:2275 | yes | 11 Dec (`#login-full`, `-phone`): phone and PC side by side within 2 px, en, ar, fr, Frostlight. Back returns to where an account was asked (browsing needs no account, vision 4). Enter submits. Talking to Supabase: `public.check_login` finds the account from a username, email or phone, counts wrong passwords (5 lock it 15 minutes) and gives the email only for the right password, then the password grant (`#login-live`; pgTAP `01_accounts`) |
 | P0.10 Log in | error | phone, pc | 29:2135 / 131:17935 | yes | 11 Dec (`#login-error`): the message in the error tint, the password field in error with the count of 5; matches in en and ar |
 | P0.10 Log in | loading | phone, pc | 29:2186 / 131:17994 | yes | 11 Dec (`#login-loading`): the button's spinner, label kept |
 | P0.10 Log in | offline | phone, pc | 29:2228 / 131:18041 | yes | 11 Dec (`#login-offline`): neutral message, the button waits; what was typed stays |
 | P0.10 Log in | error, unknown account | phone, pc | 131:17847 / 131:18093 | yes | 11 Dec (`#login-unknown`): only the first field in error, no message |
 | P0.10 Log in | error, too many tries | phone, pc | 131:17892 / 131:18146 | yes | 11 Dec (`#login-many`): neutral message with the lock and A-429, the button waits. Figma note 29:2320 said 60 seconds; fixed to 15 minutes to match the frame and error-codes.md |
-| P0.11 Create an account | full | phone, pc | 29:2322 / 29:2597 | | |
-| P0.11 Create an account | empty | phone | 29:2367 | | |
-| P0.11 Create an account | error, email taken | phone, pc | 29:2412 / 131:18288 | | |
-| P0.11 Create an account | error, short password | phone, pc | 29:2461 / 131:18342 | | |
-| P0.11 Create an account | long text | phone | 29:2510 | | |
-| P0.11 Create an account | sending | phone, pc | 131:18197 / 131:18396 | | |
-| P0.11 Create an account | offline | phone, pc | 131:18240 / 131:18444 | | |
+| P0.11 Create an account | full | phone, pc | 29:2322 / 29:2597 | yes | 11 Dec (`#signup-full`, `-phone`): phone and PC side by side within 2 px, en, ar, fr, Frostlight. Same layout as Log in. Figma first: the PC panels had lost "Already have one? Log in" (added to 25 frames), Arabic email label unified to البريد الإلكتروني. Supabase sign-up with the name in the metadata; the trigger makes the profile (`#signup-live`) |
+| P0.11 Create an account | empty | phone | 29:2367 | yes | 11 Dec (`#signup-empty`): the hints show, the button waits until the three fields are filled |
+| P0.11 Create an account | error, email taken | phone, pc | 29:2412 / 131:18288 | yes | 11 Dec (`#signup-taken`): the email field in error with its message; typing in it again clears it. Supabase answers a taken email with a user without identities, read as taken |
+| P0.11 Create an account | error, short password | phone, pc | 29:2461 / 131:18342 | yes | 11 Dec (`#signup-short`): caught before sending; the hint turns into the error; 8 characters clear it. Supabase also set to 8 (config.toml) |
+| P0.11 Create an account | long text | phone | 29:2510 | partly | 11 Dec (`#signup-long`): everything matches but the long email. Figma wraps it onto two lines inside the field; an email field is one line that scrolls (a wrapping box would lose the email keyboard and autofill). Asked abdallah. Figma first: the name field had lost its hint in the 5 long-text frames, restored |
+| P0.11 Create an account | sending | phone, pc | 131:18197 / 131:18396 | yes | 11 Dec (`#signup-sending`): the button's spinner, label kept |
+| P0.11 Create an account | offline | phone, pc | 131:18240 / 131:18444 | yes | 11 Dec (`#signup-offline`): the same neutral message as P0.10 under the subtitle, the button waits |
 | P0.12 Verify your email | full | phone, pc | 29:2645 / 29:2816 | | |
 | P0.12 Verify your email | just sent | phone | 29:2690 | | |
 | P0.12 Verify your email | error, wrong code | phone, pc | 29:2728 / 131:18678 | | |

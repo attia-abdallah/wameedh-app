@@ -69,3 +69,18 @@ login-wrong-field = Mot de passe erroné, essai { $n } sur { $max }
 login-unknown = Aucun compte n’utilise cet identifiant. Vérifie-le, ou crée un compte
 login-locked = Trop de mots de passe erronés. Attends 15 minutes, ou réinitialise ton mot de passe. Erreur A-429
 login-offline = Tu es hors ligne
+
+# P0.11 Create an account
+signup-title = Créer un compte
+signup-sub = Trois choses maintenant. Le reste vient après, seulement ce dont le club a besoin.
+signup-name = Nom complet
+signup-name-hint = Comme sur ta carte d’étudiant, pour que les certificats soient justes
+signup-email = E-mail
+signup-email-hint = Nous y envoyons un code
+signup-password = Mot de passe
+signup-password-hint = Au moins 8 caractères
+signup-taken = Un compte utilise déjà cet e-mail. Connecte-toi plutôt, ou réinitialise le mot de passe.
+signup-offline = Tu es hors ligne. Connecte-toi à Internet pour continuer
+signup-note = Un compte garde tes tickets et tes certificats. Il ne fait pas de toi un membre et ne t’engage à rien.
+signup-button = Créer le compte
+signup-have-one = Déjà un compte ?

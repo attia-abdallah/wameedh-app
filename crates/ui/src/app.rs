@@ -211,6 +211,83 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::gallery::PcShellPreview state=format!("alone-{state}") /></main> }
             .into_any();
     }
+    // address: #signup-{full,empty,taken,short,long,sending,offline,live} | P0.11 Create an account | Figma's sample answers; `live` sends to the Supabase project baked into the build and logs the answer | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#signup-").map(str::to_string))
+    {
+        use crate::screens::create_account::{CreateAccount, SignupOutcome, SignupState, attempt};
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        let sample = !matches!(state.as_str(), "empty" | "live");
+        let arabic = ui.lang.get_untracked() == Lang::Ar;
+        let name = RwSignal::new(if !sample {
+            String::new()
+        } else if arabic {
+            "أمينة بلقاسم".into()
+        } else {
+            "Amina Belkacem".into()
+        });
+        let email = RwSignal::new(match state.as_str() {
+            "long" => "amina.belkacem.electronique.l3.groupe2@univ-boumerdes.dz".to_string(),
+            _ if sample => "example@gmail.com".to_string(),
+            _ => String::new(),
+        });
+        let password = RwSignal::new(match state.as_str() {
+            "short" => "0123".to_string(),
+            _ if sample => "012345678901".to_string(),
+            _ => String::new(),
+        });
+        let signup = RwSignal::new(match state.as_str() {
+            "taken" => SignupState::Taken,
+            "short" => SignupState::Short,
+            "sending" => SignupState::Busy,
+            _ => SignupState::Idle,
+        });
+        let live = state == "live";
+        let submit = Callback::new(move |(n, e, p): (String, String, String)| {
+            signup.set(SignupState::Busy);
+            if live {
+                leptos::task::spawn_local(async move {
+                    let outcome = attempt(n, e, p).await;
+                    web_sys::console::log_1(&format!("{outcome:?}").into());
+                    signup.set(match outcome {
+                        SignupOutcome::Stay(s) => s,
+                        _ => SignupState::Idle,
+                    });
+                });
+            }
+        });
+        let offline: Signal<bool> = if live {
+            crate::screens::log_in::offline_signal()
+        } else {
+            Signal::stored(state == "offline")
+        };
+        let nothing = Callback::new(|_| ());
+        return view! {
+            <main id="app"><CreateAccount name=name email=email password=password state=signup offline=offline
+                on_submit=submit on_back=nothing on_log_in=nothing /></main>
+        }
+        .into_any();
+    }
     // address: #login-live | P0.10 Log in | The real form against the Supabase project baked into the build (D-503 without one); the answer is logged to the console | lang day phone
     #[cfg(debug_assertions)]
     if window().location().hash().ok().as_deref() == Some("#login-live") {

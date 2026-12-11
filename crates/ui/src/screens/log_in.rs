@@ -54,14 +54,14 @@ pub fn LogIn(
     let tr = move |id: &'static str| Signal::derive(move || t(ui.lang.get(), id, None));
 
     let ident_error = Signal::derive(move || {
-        (state.get() == LoginState::Unknown).then(|| t(ui.lang.get(), "login-unknown", None))
+        (state.get() == LoginState::Unknown).then(|| t(ui.lang.get(), "auth-unknown", None))
     });
     let password_error = Signal::derive(move || match state.get() {
         LoginState::Wrong { tries } => {
             let mut a = fluent_bundle::FluentArgs::new();
             a.set("n", tries);
             a.set("max", MAX_TRIES);
-            Some(t(ui.lang.get(), "login-wrong-field", Some(&a)))
+            Some(t(ui.lang.get(), "auth-wrong-field", Some(&a)))
         }
         _ => None,
     });
@@ -69,11 +69,11 @@ pub fn LogIn(
     // be true until the connection is back.
     let message = move || {
         if offline.get() {
-            return Some((Icon::Offline, "login-offline", false));
+            return Some((Icon::Offline, "auth-offline", false));
         }
         match state.get() {
-            LoginState::Wrong { .. } => Some((Icon::Alert, "login-wrong", true)),
-            LoginState::Locked => Some((Icon::Lock, "login-locked", false)),
+            LoginState::Wrong { .. } => Some((Icon::Alert, "auth-wrong", true)),
+            LoginState::Locked => Some((Icon::Lock, "auth-locked", false)),
             _ => None,
         }
     };
@@ -88,33 +88,33 @@ pub fn LogIn(
     };
 
     view! {
-        <div class="login">
-            <nav class="login-nav">
+        <div class="auth">
+            <nav class="auth-nav">
                 <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
             </nav>
-            <form class="login-panel" novalidate
+            <form class="auth-panel" novalidate
                 on:submit=move |ev| { ev.prevent_default(); submit() }>
-                <span class="login-mark"><SmallMark /></span>
-                <h1 class="login-title t-large-title">{tr("login-title")}</h1>
-                <p class="login-sub t-body">{tr("login-sub")}</p>
+                <span class="auth-mark"><SmallMark /></span>
+                <h1 class="auth-title t-large-title">{tr("login-title")}</h1>
+                <p class="auth-sub t-body">{tr("login-sub")}</p>
                 {move || message().map(|(icon, id, error)| view! {
                     <p class="form-message t-label-regular" class:form-message-error=error role="status">
                         <IconView icon=icon size=18 />
                         <span>{tr(id)}</span>
                     </p>
                 })}
-                <TextField label=tr("login-ident") value=ident error=ident_error
+                <TextField label=tr("auth-ident") value=ident error=ident_error
                     autocomplete="username" />
-                <TextField label=tr("login-password") value=password error=password_error
+                <TextField label=tr("auth-password") value=password error=password_error
                     kind="password" autocomplete="current-password" />
-                <a href="#" class="login-forgot t-label"
-                    on:click=move |ev| { ev.prevent_default(); on_forgot.run(()) }>{tr("login-forgot")}</a>
-                <div class="login-fill"></div>
-                <Button label=tr("login-title") busy=busy disabled=waiting submit=true />
-                <p class="login-create t-label-regular">
-                    {tr("login-no-account")}" "
+                <a href="#" class="auth-forgot t-label"
+                    on:click=move |ev| { ev.prevent_default(); on_forgot.run(()) }>{tr("auth-forgot")}</a>
+                <div class="auth-fill"></div>
+                <Button label=tr("auth-title") busy=busy disabled=waiting submit=true />
+                <p class="auth-create t-label-regular">
+                    {tr("auth-no-account")}" "
                     <a href="#" class="t-label"
-                        on:click=move |ev| { ev.prevent_default(); on_create.run(()) }>{tr("login-create")}</a>
+                        on:click=move |ev| { ev.prevent_default(); on_create.run(()) }>{tr("auth-create")}</a>
                 </p>
             </form>
         </div>

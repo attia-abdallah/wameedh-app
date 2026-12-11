@@ -39,6 +39,24 @@ pub enum AuthError {
     Network(#[from] reqwest::Error),
 }
 
+/// What Supabase said to a sign-up.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SignUp {
+    /// The account was made and a code went to the email (P0.12).
+    CodeSent,
+    /// An account already uses this email.
+    Taken,
+}
+
+fn sign_up_answer(body: &serde_json::Value) -> SignUp {
+    // The user is the body itself, or under "user" when a session comes with it.
+    let user = body.get("user").unwrap_or(body);
+    match user.get("identities").and_then(|i| i.as_array()) {
+        Some(ids) if ids.is_empty() => SignUp::Taken,
+        _ => SignUp::CodeSent,
+    }
+}
+
 /// The end of a log in attempt.
 #[derive(Debug, Clone, PartialEq)]
 pub enum LoginResult {
@@ -153,19 +171,24 @@ impl<'a> Auth<'a> {
     }
 
     /// P0.11 Create an account: full name, email, password. Supabase emails a code.
+    /// With email confirmations on, Supabase answers an email that already has an
+    /// account with a user that has no identities, instead of an error (so strangers
+    /// can't test addresses); that answer is `Taken`.
     pub async fn sign_up(
         &self,
         full_name: &str,
         email: &str,
         password: &str,
-    ) -> Result<(), AuthError> {
-        self.post(
-            "signup",
-            None,
-            json!({ "email": email, "password": password, "data": { "full_name": full_name } }),
-        )
-        .await?;
-        Ok(())
+    ) -> Result<SignUp, AuthError> {
+        let res = self
+            .post(
+                "signup",
+                None,
+                json!({ "email": email, "password": password, "data": { "full_name": full_name } }),
+            )
+            .await?;
+        let body: serde_json::Value = res.json().await?;
+        Ok(sign_up_answer(&body))
     }
 
     /// P0.12 and P0.14: check the emailed code. A right code opens a session.
@@ -266,6 +289,20 @@ async fn check(res: reqwest::Response) -> Result<reqwest::Response, AuthError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn tells_a_taken_email_from_a_new_account() {
+        let read = |s: &str| sign_up_answer(&serde_json::from_str(s).unwrap());
+        assert_eq!(read(r#"{"id":"x","identities":[]}"#), SignUp::Taken);
+        assert_eq!(
+            read(r#"{"id":"x","identities":[{"id":"y"}]}"#),
+            SignUp::CodeSent
+        );
+        assert_eq!(
+            read(r#"{"user":{"id":"x","identities":[{"id":"y"}]}}"#),
+            SignUp::CodeSent
+        );
+    }
 
     #[test]
     fn reads_every_answer_of_check_login() {

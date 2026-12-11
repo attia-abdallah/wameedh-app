@@ -39,6 +39,9 @@ create policy "own profile: read" on public.profiles
 create policy "own profile: edit" on public.profiles
   for update to authenticated using (id = (select auth.uid())) with check (id = (select auth.uid()));
 
+-- Supabase grants every new table to anon and authenticated by default; take that
+-- back and give only what the policies above are for.
+revoke all on public.profiles from anon, authenticated;
 grant select, update (full_name, username, phone) on public.profiles to authenticated;
 
 create or replace function app.create_profile()
