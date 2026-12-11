@@ -211,6 +211,31 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::gallery::PcShellPreview state=format!("alone-{state}") /></main> }
             .into_any();
     }
+    // address: #login-live | P0.10 Log in | The real form against the Supabase project baked into the build (D-503 without one); the answer is logged to the console | lang day phone
+    #[cfg(debug_assertions)]
+    if window().location().hash().ok().as_deref() == Some("#login-live") {
+        use crate::screens::log_in::{LogIn, LoginOutcome, LoginState, attempt, offline_signal};
+        let ident = RwSignal::new(String::new());
+        let password = RwSignal::new(String::new());
+        let login = RwSignal::new(LoginState::Idle);
+        let submit = Callback::new(move |(i, p): (String, String)| {
+            login.set(LoginState::Busy);
+            leptos::task::spawn_local(async move {
+                let outcome = attempt(i, p).await;
+                web_sys::console::log_1(&format!("{outcome:?}").into());
+                login.set(match outcome {
+                    LoginOutcome::Stay(s) => s,
+                    _ => LoginState::Idle,
+                });
+            });
+        });
+        let nothing = Callback::new(|_| ());
+        return view! {
+            <main id="app"><LogIn ident=ident password=password state=login offline=offline_signal()
+                on_submit=submit on_back=nothing on_forgot=nothing on_create=nothing /></main>
+        }
+        .into_any();
+    }
     // address: #login-{full,error,loading,offline,unknown,many} | P0.10 Log in | Figma's sample answers; the form works (Enter, Back, links do nothing here) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()

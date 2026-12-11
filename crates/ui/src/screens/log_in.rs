@@ -120,3 +120,53 @@ pub fn LogIn(
         </div>
     }
 }
+
+/// Where a finished attempt leads.
+#[derive(Debug, Clone, PartialEq)]
+pub enum LoginOutcome {
+    /// Signed in: the app keeps the session and goes back where the account was asked.
+    SignedIn(Box<wameedh_supa::auth::Session>),
+    /// The password was right but the email is not verified yet: P0.12, with this email.
+    Verify(String),
+    /// The standard error page (R4) with this code: A-410 closed account, D-503 and
+    /// D-500 when Supabase can't answer.
+    Error(wameedh_core::ErrorCode),
+    /// Stay on this screen in this state.
+    Stay(LoginState),
+}
+
+/// One log in attempt against Supabase (P0.10): the database finds the account and
+/// counts wrong passwords (`public.check_login`), then Supabase Auth opens the session.
+pub async fn attempt(identifier: String, password: String) -> LoginOutcome {
+    use wameedh_core::ErrorCode;
+    use wameedh_supa::auth::{AuthError, LoginCheck, LoginResult};
+    let Some(config) = wameedh_supa::SupaConfig::from_build_env() else {
+        return LoginOutcome::Error(ErrorCode::D503);
+    };
+    let supa = wameedh_supa::Supa::new(config);
+    match supa.auth().log_in(identifier.trim(), &password).await {
+        Ok(LoginResult::Session(s)) => LoginOutcome::SignedIn(s),
+        Ok(LoginResult::Refused(check)) => match check {
+            LoginCheck::Wrong { tries, .. } => LoginOutcome::Stay(LoginState::Wrong { tries }),
+            LoginCheck::Unknown => LoginOutcome::Stay(LoginState::Unknown),
+            LoginCheck::Locked => LoginOutcome::Stay(LoginState::Locked),
+            LoginCheck::Unverified { email } => LoginOutcome::Verify(email),
+            LoginCheck::Closed => LoginOutcome::Error(ErrorCode::A410),
+            // `log_in` turns a right password into a session.
+            LoginCheck::Ok { .. } => LoginOutcome::Error(ErrorCode::D500),
+        },
+        Err(AuthError::Coded(ErrorCode::A429)) => LoginOutcome::Stay(LoginState::Locked),
+        Err(AuthError::Coded(code)) => LoginOutcome::Error(code),
+        // Supabase Auth refused right after the database accepted: treat as wrong.
+        Err(AuthError::Rejected) => LoginOutcome::Stay(LoginState::Wrong { tries: 1 }),
+        Err(AuthError::Network(_)) => LoginOutcome::Error(ErrorCode::D503),
+    }
+}
+
+/// Whether the device has a connection, kept up to date by the browser's events.
+pub fn offline_signal() -> Signal<bool> {
+    let offline = RwSignal::new(!window().navigator().on_line());
+    let _ = window_event_listener(leptos::ev::online, move |_| offline.set(false));
+    let _ = window_event_listener(leptos::ev::offline, move |_| offline.set(true));
+    offline.into()
+}

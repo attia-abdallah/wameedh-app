@@ -39,6 +39,32 @@ pub enum AuthError {
     Network(#[from] reqwest::Error),
 }
 
+/// The end of a log in attempt.
+#[derive(Debug, Clone, PartialEq)]
+pub enum LoginResult {
+    Session(Box<Session>),
+    /// Anything but a right password on a verified, open account.
+    Refused(LoginCheck),
+}
+
+/// What `public.check_login` found (supabase/migrations/..._accounts.sql).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(tag = "status", rename_all = "lowercase")]
+pub enum LoginCheck {
+    /// The password is right; sign in with this email.
+    Ok { email: String },
+    /// The password is right but the email was never verified: P0.12.
+    Unverified { email: String },
+    /// Wrong password, `tries` of `max`.
+    Wrong { tries: u8, max: u8 },
+    /// No account uses this username, email or phone.
+    Unknown,
+    /// Five wrong passwords: wait 15 minutes (A-429).
+    Locked,
+    /// An admin closed the account (A-410, R138).
+    Closed,
+}
+
 /// Which emailed code is being checked.
 #[derive(Debug, Clone, Copy)]
 pub enum CodeKind {
@@ -80,7 +106,37 @@ impl<'a> Auth<'a> {
         check(res).await
     }
 
-    /// P0.10 Log in.
+    /// P0.10 first step: finds the account from a username, an email or a phone, checks
+    /// the password and counts wrong ones in the database.
+    pub async fn check_login(
+        &self,
+        identifier: &str,
+        password: &str,
+    ) -> Result<LoginCheck, AuthError> {
+        let res = self
+            .http
+            .post(format!("{}/rest/v1/rpc/check_login", self.config.url))
+            .header("apikey", &self.config.anon_key)
+            .bearer_auth(&self.config.anon_key)
+            .json(&json!({ "identifier": identifier, "password": password }))
+            .send()
+            .await?;
+        let res = check(res).await?;
+        Ok(res.json().await?)
+    }
+
+    /// P0.10 Log in: `check_login`, then Supabase Auth's password grant with the email
+    /// it returned.
+    pub async fn log_in(&self, identifier: &str, password: &str) -> Result<LoginResult, AuthError> {
+        match self.check_login(identifier, password).await? {
+            LoginCheck::Ok { email } => Ok(LoginResult::Session(Box::new(
+                self.sign_in_with_password(&email, password).await?,
+            ))),
+            other => Ok(LoginResult::Refused(other)),
+        }
+    }
+
+    /// Supabase Auth's password grant (used by `log_in`).
     pub async fn sign_in_with_password(
         &self,
         email: &str,
@@ -205,4 +261,33 @@ async fn check(res: reqwest::Response) -> Result<reqwest::Response, AuthError> {
         502..=504 | 540 => AuthError::Coded(ErrorCode::D503),
         _ => AuthError::Coded(ErrorCode::D500),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reads_every_answer_of_check_login() {
+        let read = |s: &str| serde_json::from_str::<LoginCheck>(s).unwrap();
+        assert_eq!(
+            read(r#"{"status":"ok","email":"a@b.c"}"#),
+            LoginCheck::Ok {
+                email: "a@b.c".into()
+            }
+        );
+        assert_eq!(
+            read(r#"{"status":"unverified","email":"a@b.c"}"#),
+            LoginCheck::Unverified {
+                email: "a@b.c".into()
+            }
+        );
+        assert_eq!(
+            read(r#"{"status":"wrong","tries":2,"max":5}"#),
+            LoginCheck::Wrong { tries: 2, max: 5 }
+        );
+        assert_eq!(read(r#"{"status":"unknown"}"#), LoginCheck::Unknown);
+        assert_eq!(read(r#"{"status":"locked"}"#), LoginCheck::Locked);
+        assert_eq!(read(r#"{"status":"closed"}"#), LoginCheck::Closed);
+    }
 }

@@ -15,6 +15,7 @@ rust-version = "1.90"
 
 [workspace.dependencies]
 wameedh-core = { path = "crates/core" }
+wameedh-supa = { path = "crates/supa" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
