@@ -1,27 +1,28 @@
 /* Screens (src/screens). Measurements from their Figma frames. */
 
-/* P0.01 Launch: the mark centred on the page, 81.6 by 124.2 on the phone
-   (89.8 by 136.6 on PC), in a 240 stage with the 220 halo behind it. */
+/* P0.01 Launch: the mark centred on the page, 81.6 by 124.2 on the phone (89.8 by
+   136.6 on PC). Two copies of the master mark, dim and lit, with the spark on the via
+   of the centre trace (34% down the mark), 18 wide, blurred as in Figma (26:223).
+   Physical left on purpose: the logo never mirrors, so the via stays put in Arabic. */
 .launch {
   flex: 1;
   display: grid; place-items: center;
   padding: var(--space-16) var(--space-24);
   background: var(--page);
 }
-.launch-stage { position: relative; display: grid; place-items: center; inline-size: 240px; block-size: 240px; }
-.launch-mark {
-  inline-size: 81.6px; block-size: 124.2px;
-  color: var(--ink);
+.launch-mark { position: relative; inline-size: 81.6px; block-size: 124.2px; }
+.launch-mark > .mark-base, .launch-mark > .mark-lit {
+  position: absolute; inset: 0;
   background: currentColor;
   -webkit-mask: url("logo/mark/wameedh-mark-white.svg") center / contain no-repeat;
   mask: url("logo/mark/wameedh-mark-white.svg") center / contain no-repeat;
 }
-.launch .halo {
-  position: absolute; inset: 10px;
+.launch-mark > .spark {
+  position: absolute; inset-block-start: 34%; left: 50%;
+  inline-size: 18px; block-size: 18px; margin: -9px 0 0 -9px;
   border-radius: 50%;
   background: var(--accent);
-  filter: blur(24px);
-  opacity: 0;
+  filter: blur(5px);
 }
 @media (min-width: 840px) {
   .launch-mark { inline-size: 89.8px; block-size: 136.6px; }

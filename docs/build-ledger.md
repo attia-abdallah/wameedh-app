@@ -45,7 +45,7 @@ Questions for abdallah, found while building (nothing changed until Figma change
 2. ~~P0.02 Arabic and French language lists.~~ **Fixed in Figma 11 Dec** (abdallah's yes): the first language reads English and the selection sits on the current language, in all 9 frames.
 3. ~~P0.03 in Arabic.~~ **Fixed in Figma 11 Dec:** "الخطأ W-404" with the Arabic word in the Arabic face, and the cold joint is a whole mirror (74:20202, 74:20225, 74:20251, 74:20280).
 
-4. **The launch flash (P0.01).** abdallah, 11 Dec: it feels too long and too strong, a light "in a round shape only". Five versions to choose from in the "Launch flash options" artifact; the pick goes into the identity guide, `gen_tokens.py` and Figma 26:203 and 26:223 first, then the code, then the P0.01 rows are ticked again.
+4. ~~The launch flash (P0.01).~~ **Decided 11 Dec:** abdallah found it too long and too strong ("a light in a round shape only"), played five versions and picked "From the filament": 600 ms, a spark on the centre trace's via and the light spreading out through the glass. Changed in the identity guide, design rules, identity sheet, `gen_tokens.py` and the Figma frames (the five 360 ms frames are now 150 ms), then in the code.
 
 From 11 Dec every comparison also checks direction in Arabic: element order, control states, directional drawings and icons start from the right. The logo files are never flipped; only where they sit moves.
 
@@ -53,10 +53,10 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 
 | Screen | State | Devices | Figma (phone / pc) | Built | Matched |
 |---|---|---|---|---|---|
-| P0.01 Launch | 0 ms | phone | 26:203 | yes | 11 Dec, held at 0 ms (`#launch-0`): mark at Muted |
-| P0.01 Launch | 360 ms | phone | 26:223 | yes | 11 Dec, `#launch-360`: halo brightness profile within 2 of 255 of the Figma frame at every 10 px |
-| P0.01 Launch | full | phone, pc | 26:244 / 26:285 | yes | 11 Dec, phone; PC mark size 89.8 by 136.6 from 840 px wide (breakpoint to confirm with P0.07) |
-| P0.01 Launch | reduce motion | phone | 26:264 | yes | From the identity tokens: Ink at once, no halo |
+| P0.01 Launch | 0 ms | phone | 26:203 | yes | 11 Dec, held at 0 ms (`#launch-0`): mark at Muted, as the filament flash starts |
+| P0.01 Launch | 150 ms (was 360 ms) | phone | 26:223 | yes | 11 Dec, the filament flash abdallah picked: `#launch-150` matches the redrawn frame row by row (glass lit, base still dim, spark on the via) |
+| P0.01 Launch | full | phone, pc | 26:244 / 26:285 | yes | 11 Dec: ends as the plain mark at 600 ms; PC mark size 89.8 by 136.6 from 840 px wide (breakpoint to confirm with P0.07) |
+| P0.01 Launch | reduce motion | phone | 26:264 | yes | From the identity tokens: Ink at once, no spark |
 | P0.02 First opening | full | phone, pc | 26:312 / 26:412 | yes | 11 Dec: phone en/fr/ar and Frostlight (26:580) side by side, rows within 1 px; PC panel 520 wide in the window's middle, segments as Figma. Hover added on PC (design-rules 265) |
 | P0.02 First opening | not ticked | phone | 26:363 | yes | 11 Dec: the state it opens in; Continue at 40% until ticked |
 | P0.03 404 | full | phone, pc | 26:462 / 26:488 | yes | 11 Dec: phone en, ar, Frostlight (74:20188) and PC side by side. Copper only through `controls/trace.rs`. Opens from the P0.02 terms link; Go back keeps the tick |

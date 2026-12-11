@@ -112,7 +112,7 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><NotFound on_back=Callback::new(|_| ()) /></main> }
             .into_any();
     }
-    // `#launch-360` (debug builds) holds the launch flash at 360 ms, to compare with
+    // `#launch-150` (debug builds) holds the launch flash at 150 ms, to compare with
     // the Figma frame of that moment.
     #[cfg(debug_assertions)]
     if let Some(ms) = window().location().hash().ok().and_then(|h| {
