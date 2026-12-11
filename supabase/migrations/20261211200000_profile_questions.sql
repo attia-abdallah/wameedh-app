@@ -100,10 +100,33 @@ create trigger profile_answers_lock before update on public.profile_answers
 
 -- Saving -----------------------------------------------------------------------------
 
+-- Row-level security shows each person only their own profile, so whether a username or
+-- phone is someone else's is asked here, as the owner, and only yes or no comes back.
+create or replace function app.taken_by_other(what text, val text, me uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.profiles p
+    where p.id <> me
+      and case what
+            when 'username' then lower(p.username) = lower(val)
+            when 'phone' then p.phone = val
+          end
+  );
+$$;
+comment on function app.taken_by_other(text, text, uuid) is 'Whether another account uses this username or phone (yes or no only).';
+revoke all on function app.taken_by_other(text, text, uuid) from public;
+grant execute on function app.taken_by_other(text, text, uuid) to authenticated;
+
 create or replace function app.username_suggestions(wanted text, full_name text)
 returns text[]
 language plpgsql
 stable
+security definer
 set search_path = ''
 as $$
 declare
@@ -136,6 +159,8 @@ begin
 end;
 $$;
 comment on function app.username_suggestions(text, text) is 'Two free usernames near the one wanted, for the P0.13 "taken" message.';
+revoke all on function app.username_suggestions(text, text) from public;
+grant execute on function app.username_suggestions(text, text) to authenticated;
 
 create or replace function public.save_profile(answers jsonb)
 returns jsonb
@@ -168,9 +193,7 @@ begin
       if wanted is not null and wanted !~ '^[A-Za-z0-9._]{3,30}$' then
         return jsonb_build_object('status', 'invalid', 'key', q.key);
       end if;
-      if wanted is not null and exists (
-        select 1 from public.profiles where lower(username) = lower(wanted) and id <> me
-      ) then
+      if wanted is not null and app.taken_by_other('username', wanted, me) then
         select full_name into my_name from public.profiles where id = me;
         return jsonb_build_object('status', 'taken', 'key', q.key,
           'suggestions', to_jsonb(app.username_suggestions(wanted, my_name)));
@@ -181,7 +204,7 @@ begin
       if new_phone is not null and new_phone !~ '^\+[0-9]{8,15}$' then
         return jsonb_build_object('status', 'invalid', 'key', q.key);
       end if;
-      if new_phone is not null and exists (select 1 from public.profiles p where p.phone = new_phone and p.id <> me) then
+      if new_phone is not null and app.taken_by_other('phone', new_phone, me) then
         return jsonb_build_object('status', 'taken', 'key', q.key, 'suggestions', '[]'::jsonb);
       end if;
       update public.profiles p set phone = new_phone where p.id = me;
@@ -211,6 +234,12 @@ begin
 exception
   when sqlstate 'P0423' then
     return jsonb_build_object('status', 'locked');
+  when unique_violation then
+    -- Someone took it between the check and the save.
+    return jsonb_build_object('status', 'taken',
+      'key', case when sqlerrm like '%phone%' then 'phone' else 'username' end,
+      'suggestions', case when sqlerrm like '%phone%' then '[]'::jsonb
+        else to_jsonb(app.username_suggestions(wanted, my_name)) end);
 end;
 $$;
 comment on function public.save_profile(jsonb) is
