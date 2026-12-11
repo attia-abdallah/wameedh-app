@@ -306,7 +306,7 @@
 
 /* Logo */
 .small-mark { flex: none; color: var(--ink); }
-.lockup { block-size: 35.2px; inline-size: auto; }
+.lockup { flex: none; block-size: 35.2px; inline-size: auto; }
 
 /* PC sidebar (15:293) */
 .sidebar {

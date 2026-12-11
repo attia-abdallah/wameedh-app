@@ -17,5 +17,9 @@ mod screens;
 
 fn main() {
     console_error_panic_hook::set_once();
+    // The static launch frame from index.html, shown while this code downloaded.
+    if let Some(boot) = leptos::prelude::document().get_element_by_id("boot") {
+        boot.remove();
+    }
     leptos::mount::mount_to_body(app::App);
 }

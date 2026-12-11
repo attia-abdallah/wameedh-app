@@ -51,5 +51,17 @@ pub fn Lockup(#[prop(optional)] bilingual: bool) -> impl IntoView {
             "Wameedh"
         }
     };
-    view! { <img class="lockup" class:lockup-bilingual=bilingual src=src alt=alt /> }
+    // The size is known before the file arrives (from each lockup's viewBox at 35.2 high),
+    // so the row never jumps when it loads.
+    let width = move || {
+        if bilingual {
+            "229.666"
+        } else if ui.lang.get() == Lang::Ar {
+            "91.593"
+        } else {
+            "196.526"
+        }
+    };
+    let height = if bilingual { "55.754" } else { "35.2" };
+    view! { <img class="lockup" class:lockup-bilingual=bilingual src=src alt=alt width=width height=height /> }
 }

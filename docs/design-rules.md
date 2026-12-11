@@ -515,6 +515,7 @@ Look at the screen (render it), audit against the signs, decide how much to chan
 - [ ] Chips: at most one, only for an exception; cards only where they open something
 - [ ] Glass only on floating controls, at most 2 blurs, solid fallback
 - [ ] All states designed: full, loading, empty, error, long text, offline, blocked, partial, reflow
+- [ ] Nothing jumps while loading (layout shift, added 11 Dec, abdallah): skeletons take the size of what replaces them, every picture and logo has its size before it arrives, fonts are preloaded, and the web shows the launch frame before the app's code has downloaded
 - [ ] Arabic mirrored, start/end everywhere, directional icons flipped, line heights and sizes right
 - [ ] Phone and PC layouts each native (tab bar vs sidebar, dialogs in OS order, real window frame)
 - [ ] Motion: ease-out (ease-in-out only for moving in place), never ease-in, under 300 ms, 0 ms for frequent actions, transform and opacity only, Reduce Motion honoured

@@ -30,7 +30,7 @@ button { cursor: default; }
 a { color: inherit; }
 
 /* Whole-app root: fills the window; screens decide phone or PC layout. */
-#app { min-block-size: 100dvh; display: flex; flex-direction: column; }
+#app, #boot { min-block-size: 100dvh; display: flex; flex-direction: column; }
 
 
 /* Icons (src/icons.rs): drawn in the text colour. Direction icons mirror in Arabic. */

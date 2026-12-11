@@ -17,6 +17,25 @@
     <link data-trunk rel="css" href="styles/screens.css" />
     <link data-trunk rel="css" href="styles/trace.css" />
     <link data-trunk rel="rust" data-wasm-opt="z" />
+    <!-- The fonts arrive with the first paint, so text never reflows when they land. -->
+    <link rel="preload" href="fonts/IBMPlexSans-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/IBMPlexSans-Medium.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Theme and language before the first paint (no flash of the wrong colours). -->
+    <script>
+      try {
+        var r = document.documentElement, l = localStorage;
+        if (l.getItem("wameedh.theme") === "day") r.setAttribute("data-theme", "day");
+        else r.setAttribute("data-theme", "night");
+        if (l.getItem("wameedh.lang") === "ar") { r.setAttribute("lang", "ar"); r.setAttribute("dir", "rtl"); }
+      } catch (e) {}
+    </script>
   </head>
-  <body></body>
+  <body>
+    <!-- While the app's code downloads (seconds on a slow phone line, on the web), the
+         launch screen's first frame (P0.01 at 0 ms) shows instead of a blank page. The
+         app removes it when it starts and plays the flash from that same frame. -->
+    <main id="boot" class="boot" aria-label="Wameedh">
+      <div class="launch flash"><div class="launch-mark" aria-hidden="true"><span class="mark-base"></span></div></div>
+    </main>
+  </body>
 </html>
