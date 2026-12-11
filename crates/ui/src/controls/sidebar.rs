@@ -10,7 +10,7 @@
 
 use leptos::prelude::*;
 
-use super::logo::{Lockup, SmallMark};
+use super::logo::Lockup;
 use crate::icons::{Icon, IconView};
 
 #[derive(Clone)]
@@ -41,18 +41,18 @@ pub fn Sidebar(
     #[prop(optional)]
     force_hover: bool,
 ) -> impl IntoView {
+    let folded = move || !expanded.get();
+    // Hidden parts leave the tab order and the accessibility tree once they have faded.
     let item = move |it: NavItem| {
         let id = it.id;
         let label = it.label;
         view! {
             <button type="button" class="nav-item" aria-current=move || (selected.get() == id).then_some("page")
-                title=move || (!expanded.get()).then(|| label.get())
+                title=move || folded().then(|| label.get())
                 aria-label=move || label.get()
                 on:click=move |_| selected.set(id)>
                 <IconView icon=it.icon size=20 />
-                <Show when=move || expanded.get()>
-                    <span class="t-label">{label}</span>
-                </Show>
+                <span class="nav-label t-label" aria-hidden="true">{label}</span>
             </button>
         }
     };
@@ -61,74 +61,66 @@ pub fn Sidebar(
     let manage_view = manage.into_iter().map(item).collect_view();
 
     let tip = move || format!("{} (Ctrl B)", toggle_label.get());
-    let toggle = move || {
-        on_toggle.map(|cb| {
-            view! {
-                <button type="button" class="sidebar-toggle" aria-label=move || toggle_label.get() title=tip
-                    aria-expanded="true" on:click=move |_| cb.run(())>
-                    <IconView icon=Icon::Sidebar size=20 />
-                </button>
-            }
-        })
-    };
-    let folded = move || {
-        match on_toggle {
-        Some(cb) => view! {
-            <button type="button" class="sidebar-open" aria-label=move || toggle_label.get() title=tip
+    let toggle = on_toggle.map(|cb| {
+        view! {
+            <button type="button" class="sidebar-toggle open-only" aria-label=move || toggle_label.get() title=tip
+                aria-expanded="true" on:click=move |_| cb.run(())>
+                <IconView icon=Icon::Sidebar size=20 />
+            </button>
+        }
+    });
+    let open_button = on_toggle.map(|cb| {
+        view! {
+            <button type="button" class="sidebar-open folded-only" aria-label=move || toggle_label.get() title=tip
                 aria-expanded="false" on:click=move |_| cb.run(())>
                 <IconView icon=Icon::Sidebar size=20 />
             </button>
         }
-        .into_any(),
-        None => ().into_any(),
-    }
-    };
+    });
 
+    // One object in both states (abdallah, 11 Dec): the sidebar is always laid out 264
+    // wide, and folding clips it to 56 (clip-path, so only paint moves). The icon
+    // column, the bulb and every row keep their place; labels, the wordmark and the
+    // jump field fade, and in the same slots the folded parts fade in.
     view! {
-        <nav class="sidebar" class:sidebar-collapsed=move || !expanded.get() class:sidebar-hover=force_hover
-            on:click=move |ev| {
-                use wasm_bindgen::JsCast;
-                let on_button = ev
-                    .target()
-                    .and_then(|t| t.dyn_into::<web_sys::Element>().ok())
-                    .is_some_and(|el| el.closest("button").ok().flatten().is_some());
-                if !expanded.get_untracked() && !on_button && let Some(cb) = on_toggle {
-                    cb.run(());
-                }
-            }>
-            <div class="sidebar-brand">
-                <Show when=move || expanded.get() fallback=|| view! { <SmallMark /> }>
-                    <Lockup />
-                    {toggle()}
-                </Show>
-            </div>
-            <Show when=move || expanded.get() fallback=move || view! {
-                {folded()}
-                <div class="sidebar-gap-4"></div>
-                <hr class="sidebar-rule" />
-                <div class="sidebar-gap-4"></div>
-            }>
-                <button type="button" class="jump" on:click=move |_| on_jump.run(())>
-                    <IconView icon=Icon::Search size=18 />
-                    <span class="jump-text t-label-regular">{jump_label}</span>
-                    <kbd class="jump-keys t-caption">"Ctrl K"</kbd>
-                </button>
-                <div class="sidebar-gap-8"></div>
-            </Show>
-            {main_view}
-            {has_manage.then(|| view! {
-                <Show when=move || expanded.get() fallback=|| view! {
-                    <div class="sidebar-gap-4"></div>
-                    <hr class="sidebar-rule" />
-                    <div class="sidebar-gap-4"></div>
+        <div class="sidebar-slot" class:sidebar-folded=folded class:sidebar-hover=force_hover>
+            <nav class="sidebar"
+                on:click=move |ev| {
+                    use wasm_bindgen::JsCast;
+                    let on_button = ev
+                        .target()
+                        .and_then(|t| t.dyn_into::<web_sys::Element>().ok())
+                        .is_some_and(|el| el.closest("button").ok().flatten().is_some());
+                    if !expanded.get_untracked() && !on_button && let Some(cb) = on_toggle {
+                        cb.run(());
+                    }
                 }>
+                <div class="sidebar-brand">
+                    <span class="brand-lockup open-only"><Lockup /></span>
+                    <span class="brand-mark folded-only" aria-hidden="true"></span>
+                    {toggle}
+                </div>
+                <div class="sidebar-jump-slot">
+                    <button type="button" class="jump open-only" on:click=move |_| on_jump.run(())>
+                        <IconView icon=Icon::Search size=18 />
+                        <span class="jump-text t-label-regular">{jump_label}</span>
+                        <kbd class="jump-keys t-caption">"Ctrl K"</kbd>
+                    </button>
+                    {open_button}
+                </div>
+                <div class="sidebar-gap-8"><hr class="sidebar-rule folded-only" /></div>
+                {main_view}
+                {has_manage.then(|| view! {
                     <div class="sidebar-gap-16"></div>
-                    <p class="sidebar-heading t-caption">{manage_label}</p>
-                </Show>
-                {manage_view}
-            })}
-            <div class="sidebar-fill"></div>
-            {item(settings)}
-        </nav>
+                    <div class="sidebar-heading-slot">
+                        <p class="sidebar-heading t-caption open-only">{manage_label}</p>
+                        <hr class="sidebar-rule folded-only" />
+                    </div>
+                    {manage_view}
+                })}
+                <div class="sidebar-fill"></div>
+                {item(settings)}
+            </nav>
+        </div>
     }
 }

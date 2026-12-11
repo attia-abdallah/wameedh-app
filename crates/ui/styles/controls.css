@@ -308,29 +308,74 @@
 .small-mark { flex: none; color: var(--ink); }
 .lockup { flex: none; block-size: 35.2px; inline-size: auto; }
 
-/* PC sidebar (15:293) */
+/* PC sidebar (15:293). One object in both states (abdallah, 11 Dec): the nav is always
+   laid out 264 wide; folded, its slot is 56 and the nav is clipped to it. Only
+   clip-path, transform, opacity and colour move (design rules: never width). The icon
+   column sits at 28 from the edge in both states (padding 10, rows padded 8), so no
+   icon moves. Open eases in with --t-ui; folding is a closing, --t-close. */
+.sidebar-slot {
+  --fold: 208px; /* 264 - 56 */
+  --t-fold: var(--t-ui);
+  position: relative; z-index: 1;
+  flex: none; display: flex;
+  inline-size: 264px;
+}
+.sidebar-slot.sidebar-folded { inline-size: 56px; --t-fold: var(--t-close); }
 .sidebar {
+  position: relative;
   flex: none;
   display: flex; flex-direction: column; align-items: stretch; gap: var(--space-4);
   inline-size: 264px; min-block-size: 100dvh;
-  padding: var(--space-16) var(--space-12);
+  padding: var(--space-16) 10px;
   background: var(--surface);
-  box-shadow: inset -1px 0 0 var(--hairline);
+  clip-path: inset(0 0 0 0);
+  transition: clip-path var(--t-fold);
 }
-[dir="rtl"] .sidebar { box-shadow: inset 1px 0 0 var(--hairline); }
-.sidebar-collapsed { inline-size: 56px; padding: 14px 0 var(--space-16); align-items: center; cursor: pointer; }
-.sidebar-brand { display: flex; align-items: center; padding-block-end: var(--space-12); padding-inline-start: var(--space-8); }
-.sidebar-brand:has(.sidebar-toggle) { justify-content: space-between; }
-.sidebar-collapsed .sidebar-brand { inline-size: 36px; block-size: 36px; padding: 0; justify-content: center; }
-/* The toggle (option B with E, 11 Dec): ends the logo row when open; folded, it
-   sits under the bulb, always visible, muted so it doesn't compete with the tools. */
+.sidebar-folded .sidebar { clip-path: inset(0 var(--fold) 0 0); cursor: pointer; }
+[dir="rtl"] .sidebar-folded .sidebar { clip-path: inset(0 0 0 var(--fold)); }
+/* The edge line follows the clip. */
+.sidebar::after {
+  content: ""; position: absolute; inset-block: 0; inset-inline-start: 263px;
+  inline-size: 1px; background: var(--hairline);
+  transition: transform var(--t-fold);
+}
+.sidebar-folded .sidebar::after { transform: translateX(calc(-1 * var(--fold))); }
+[dir="rtl"] .sidebar-folded .sidebar::after { transform: translateX(var(--fold)); }
+
+/* What only one state shows fades in the same slot as its counterpart. */
+.open-only, .folded-only, .nav-label {
+  transition: opacity var(--t-fold), visibility 0s linear 0s;
+}
+.folded-only { opacity: 0; visibility: hidden; transition-delay: 0s, var(--t-fold); }
+.sidebar-folded .folded-only { opacity: 1; visibility: visible; transition-delay: 0s, 0s; }
+.sidebar-folded .open-only, .sidebar-folded .nav-label { opacity: 0; visibility: hidden; transition-delay: 0s, var(--t-fold); }
+
+/* Logo: the lockup's bulb is the master mark 23 wide; folded, the same mark stands in
+   the same place (centre 28) and only the wordmark fades. */
+.sidebar-brand {
+  position: relative;
+  display: flex; align-items: center; justify-content: space-between;
+  block-size: 35.2px; padding-block-end: var(--space-12); box-sizing: content-box;
+  padding-inline-start: 6px;
+}
+.brand-lockup { display: flex; }
+[dir="rtl"] .brand-mark { inset-inline-start: 7px; }
+.brand-mark {
+  position: absolute; inset-block-start: 0; inset-inline-start: 6px;
+  inline-size: 23.2px; block-size: 35.2px;
+  background: var(--ink);
+  -webkit-mask: url("logo/mark/wameedh-mark-white.svg") center / contain no-repeat;
+  mask: url("logo/mark/wameedh-mark-white.svg") center / contain no-repeat;
+}
 .sidebar-toggle, .sidebar-open {
   display: grid; place-items: center; padding: 0; border: 0;
   background: transparent; border-radius: var(--radius-chip);
   color: var(--muted);
 }
 .sidebar-toggle { inline-size: 32px; block-size: 32px; }
-.sidebar-open { inline-size: 36px; block-size: 36px; }
+/* Folded, the open button takes the jump field's slot, under the bulb. */
+.sidebar-jump-slot { position: relative; display: flex; flex-direction: column; }
+.sidebar-open { position: absolute; inset-block-start: 2px; inset-inline-start: 0; inline-size: 36px; block-size: 36px; }
 .sidebar-hover .sidebar-open { background: var(--raised); color: var(--copy); }
 @media (hover: hover) {
   .sidebar-toggle:hover { color: var(--ink); }
@@ -345,7 +390,7 @@
   border: 0; border-radius: var(--radius-control);
   background: var(--raised); color: var(--muted);
   box-shadow: inset 0 0 0 1px var(--stroke);
-  text-align: start;
+  text-align: start; white-space: nowrap;
 }
 .jump-text { flex: 1; min-inline-size: 0; }
 .jump-keys {
@@ -355,22 +400,38 @@
   font-family: inherit; color: var(--muted);
 }
 .jump:focus-visible, .nav-item:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.sidebar-gap-8 { block-size: var(--space-8); }
+.sidebar-gap-8 { position: relative; block-size: var(--space-8); }
 .sidebar-gap-16 { block-size: var(--space-16); }
 .sidebar-fill { flex: 1; }
+.sidebar-heading-slot { position: relative; block-size: 16px; display: flex; align-items: center; }
 .sidebar-heading { margin: 0; color: var(--muted); }
-.sidebar-gap-4 { block-size: var(--space-4); }
-.sidebar-rule { align-self: stretch; margin: 0; border: 0; block-size: 1px; background: var(--hairline); }
-.nav-item {
-  display: flex; align-items: center; gap: var(--space-12);
-  block-size: 36px; padding: 0 var(--space-12);
-  border: 0; border-radius: var(--radius-control);
-  background: transparent; color: var(--copy);
-  text-align: start;
+/* Folded hairlines run across the whole rail, out to its edges. */
+.sidebar-rule {
+  position: absolute; inset-block-start: 50%; inset-inline: -10px;
+  margin: 0; border: 0; block-size: 1px; background: var(--hairline);
 }
-.sidebar-collapsed .nav-item { justify-content: center; inline-size: 36px; padding: 0; border-radius: var(--radius-chip); }
-.nav-item[aria-current="page"] { background: var(--raised); color: var(--ink); }
+/* Rows: the highlight is clipped to a 36 square around the icon when folded. */
+.nav-item {
+  position: relative; isolation: isolate;
+  display: flex; align-items: center; gap: var(--space-12);
+  block-size: 36px; padding: 0 var(--space-8);
+  border: 0; background: transparent; color: var(--copy);
+  text-align: start; white-space: nowrap;
+}
+.nav-item::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  border-radius: var(--radius-control);
+  clip-path: inset(0 0 0 0 round var(--radius-control));
+  transition: clip-path var(--t-fold), background-color var(--t-micro);
+}
+.sidebar-folded .nav-item::before { clip-path: inset(0 calc(100% - 36px) 0 0 round var(--radius-chip)); }
+[dir="rtl"] .sidebar-folded .nav-item::before { clip-path: inset(0 0 0 calc(100% - 36px) round var(--radius-chip)); }
+.nav-item[aria-current="page"] { color: var(--ink); }
+.nav-item[aria-current="page"]::before { background: var(--raised); }
 @media (hover: hover) { .nav-item:not([aria-current]):hover { color: var(--ink); } }
+@media (prefers-reduced-motion: reduce) {
+  .sidebar, .sidebar::after, .nav-item::before, .open-only, .folded-only, .nav-label { transition: none; }
+}
 
 /* Command palette (16:155, screen P0.06). Opens in 0 ms: no animation. */
 .palette {

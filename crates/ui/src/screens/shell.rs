@@ -268,13 +268,49 @@ pub fn PcShell(
             query.set(String::new());
         }
     });
+    // The section slides with the sidebar's edge instead of jumping (only transform
+    // moves): it takes its new place at once, starts where it was, and glides there.
+    let main_ref = NodeRef::<leptos::html::Div>::new();
+    Effect::new(move |was: Option<bool>| {
+        let open = expanded.get();
+        if let (Some(was), Some(el)) = (was, main_ref.get_untracked())
+            && was != open
+        {
+            let rtl = ui.lang.get_untracked().dir() == wameedh_core::Dir::Rtl;
+            let mut shift = if open { -208 } else { 208 };
+            if rtl {
+                shift = -shift;
+            }
+            let reduce = web_sys::window()
+                .and_then(|w| {
+                    w.match_media("(prefers-reduced-motion: reduce)")
+                        .ok()
+                        .flatten()
+                })
+                .is_some_and(|m| m.matches());
+            if !reduce {
+                let style = web_sys::HtmlElement::style(&el);
+                let _ = style.set_property("transition", "none");
+                let _ = style.set_property("transform", &format!("translateX({shift}px)"));
+                let _ = el.offset_width();
+                let curve = if open {
+                    "var(--t-ui)"
+                } else {
+                    "var(--t-close)"
+                };
+                let _ = style.set_property("transition", &format!("transform {curve}"));
+                let _ = style.set_property("transform", "none");
+            }
+        }
+        open
+    });
     view! {
         <div class="pc-shell">
             <Sidebar expanded=expanded.into() main=main manage=manage manage_label=tr("tab-manage")
                 settings=nav("settings", Icon::Manage, "settings") selected=selected
                 jump_label=tr("jump") on_jump=on_jump on_toggle=toggle toggle_label=toggle_label
                 force_hover=force_hover />
-            <div class="pc-main">{children()}</div>
+            <div class="pc-main" node_ref=main_ref>{children()}</div>
             <CommandPalette open=palette query=query groups=groups label=tr("jump")
                 placeholder=tr("palette-placeholder") no_results=no_results />
         </div>
