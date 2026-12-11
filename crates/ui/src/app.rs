@@ -7,6 +7,7 @@ use wameedh_core::Lang;
 
 use crate::i18n::t;
 use crate::prefs::{self, Theme};
+use crate::screens::launch::Launch;
 
 /// What every screen can read: the language and the theme in use.
 #[derive(Clone, Copy)]
@@ -48,10 +49,27 @@ pub fn App() -> impl IntoView {
     {
         return view! { <main id="app"><crate::gallery::Gallery /></main> }.into_any();
     }
+    // `#launch-360` (debug builds) holds the launch flash at 360 ms, to compare with
+    // the Figma frame of that moment.
+    #[cfg(debug_assertions)]
+    if let Some(ms) = window().location().hash().ok().and_then(|h| {
+        h.strip_prefix("#launch-")
+            .and_then(|m| m.parse::<u32>().ok())
+    }) {
+        let held = format!("--held: -{ms}ms");
+        return view! { <main id="app" class="held" style=held><Launch on_done=Callback::new(|_| ()) /></main> }.into_any();
+    }
 
+    // P0.01 first, then the screens after it as they are built.
+    let launched = RwSignal::new(false);
     view! {
         <main id="app">
-            <img class="root-mark" src=mark alt=move || t(ui.lang.get(), "app-name", None) />
+            <Show
+                when=move || launched.get()
+                fallback=move || view! { <Launch on_done=Callback::new(move |_| launched.set(true)) /> }
+            >
+                <img class="root-mark" src=mark alt=move || t(ui.lang.get(), "app-name", None) />
+            </Show>
         </main>
     }
     .into_any()

@@ -47,10 +47,10 @@ Questions for abdallah, found while building (nothing changed until Figma change
 
 | Screen | State | Devices | Figma (phone / pc) | Built | Matched |
 |---|---|---|---|---|---|
-| P0.01 Launch | 0 ms | phone | 26:203 | | |
-| P0.01 Launch | 360 ms | phone | 26:223 | | |
-| P0.01 Launch | full | phone, pc | 26:244 / 26:285 | | |
-| P0.01 Launch | reduce motion | phone | 26:264 | | |
+| P0.01 Launch | 0 ms | phone | 26:203 | yes | 11 Dec, held at 0 ms (`#launch-0`): mark at Muted |
+| P0.01 Launch | 360 ms | phone | 26:223 | yes | 11 Dec, `#launch-360`: halo brightness profile within 2 of 255 of the Figma frame at every 10 px |
+| P0.01 Launch | full | phone, pc | 26:244 / 26:285 | yes | 11 Dec, phone; PC mark size 89.8 by 136.6 from 840 px wide (breakpoint to confirm with P0.07) |
+| P0.01 Launch | reduce motion | phone | 26:264 | yes | From the identity tokens: Ink at once, no halo |
 | P0.02 First opening | full | phone, pc | 26:312 / 26:412 | | |
 | P0.02 First opening | not ticked | phone | 26:363 | | |
 | P0.03 404 | full | phone, pc | 26:462 / 26:488 | | |

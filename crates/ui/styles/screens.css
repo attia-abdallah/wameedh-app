@@ -1,0 +1,28 @@
+/* Screens (src/screens). Measurements from their Figma frames. */
+
+/* P0.01 Launch: the mark centred on the page, 81.6 by 124.2 on the phone
+   (89.8 by 136.6 on PC), in a 240 stage with the 220 halo behind it. */
+.launch {
+  flex: 1;
+  display: grid; place-items: center;
+  padding: var(--space-16) var(--space-24);
+  background: var(--page);
+}
+.launch-stage { position: relative; display: grid; place-items: center; inline-size: 240px; block-size: 240px; }
+.launch-mark {
+  inline-size: 81.6px; block-size: 124.2px;
+  color: var(--ink);
+  background: currentColor;
+  -webkit-mask: url("logo/mark/wameedh-mark-white.svg") center / contain no-repeat;
+  mask: url("logo/mark/wameedh-mark-white.svg") center / contain no-repeat;
+}
+.launch .halo {
+  position: absolute; inset: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  filter: blur(24px);
+  opacity: 0;
+}
+@media (min-width: 840px) {
+  .launch-mark { inline-size: 89.8px; block-size: 136.6px; }
+}
