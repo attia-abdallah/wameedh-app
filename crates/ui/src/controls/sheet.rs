@@ -1,0 +1,92 @@
+//! Sheet (Figma 15:145): top radius 28, grabber, solid surface, padding 12/24/36,
+//! over a scrim of the page colour at 60% (as on P1.04). It opens in 360 ms ease-out
+//! and closes in 120 ms ease-out; swiping down from the sheet follows the finger and
+//! closes it past a quarter of its height. Esc and the scrim close it too. Buttons
+//! inside take the concentric radius 14 (`.sheet .btn`).
+//!
+//! Built on `<dialog>`, so focus stays inside while it is open and returns after.
+
+use leptos::html;
+use leptos::prelude::*;
+
+const CLOSE_MS: u64 = 120;
+
+#[component]
+pub fn Sheet(
+    open: RwSignal<bool>,
+    #[prop(into)] title: Signal<String>,
+    #[prop(optional, into)] body: Option<Signal<String>>,
+    /// Buttons, stacked full width with 12 between them.
+    #[prop(optional)]
+    actions: Option<Children>,
+    #[prop(optional)] children: Option<Children>,
+) -> impl IntoView {
+    let dialog = NodeRef::<html::Dialog>::new();
+    let closing = RwSignal::new(false);
+    let drag = RwSignal::new(None::<(f64, f64)>); // (start y, current offset)
+
+    Effect::new(move |_| {
+        let Some(d) = dialog.get() else { return };
+        if open.get() {
+            if !d.open() {
+                closing.set(false);
+                let _ = d.show_modal();
+                let _ = d.focus();
+            }
+        } else if d.open() {
+            closing.set(true);
+            set_timeout(
+                move || {
+                    if let Some(d) = dialog.get_untracked() {
+                        d.close();
+                    }
+                    closing.set(false);
+                },
+                std::time::Duration::from_millis(CLOSE_MS),
+            );
+        }
+    });
+
+    let offset = move || {
+        drag.get()
+            .map(|(_, dy)| format!("translateY({}px)", dy.max(0.0)))
+    };
+
+    view! {
+        <dialog
+            class="sheet"
+            tabindex="-1"
+            class:sheet-closing=move || closing.get()
+            class:sheet-dragging=move || drag.with(Option::is_some)
+            node_ref=dialog
+            aria-labelledby="sheet-title"
+            style:transform=offset
+            on:cancel=move |ev: leptos::ev::Event| { ev.prevent_default(); open.set(false); }
+            // A click on the dialog itself (not its content) is a click on the scrim.
+            on:click=move |ev| {
+                if let Some(d) = dialog.get_untracked()
+                    && ev.target().is_some_and(|t| t == ****d)
+                {
+                    open.set(false)
+                }
+            }
+            on:pointerdown=move |ev| drag.set(Some((ev.client_y() as f64, 0.0)))
+            on:pointermove=move |ev| drag.update(|d| if let Some((y0, dy)) = d { *dy = ev.client_y() as f64 - *y0 })
+            on:pointerup=move |_| {
+                let moved = drag.get_untracked().map_or(0.0, |(_, dy)| dy);
+                let height = dialog.get_untracked().map_or(1.0, |d| d.offset_height() as f64);
+                drag.set(None);
+                if moved > height / 4.0 { open.set(false) }
+            }
+            on:pointercancel=move |_| drag.set(None)
+        >
+            <div class="sheet-grabber" aria-hidden="true"></div>
+            <div class="sheet-content">
+                <h2 id="sheet-title" class="t-title">{title}</h2>
+                {body.map(|b| view! { <p class="t-body">{b}</p> })}
+                {children.map(|c| c())}
+            </div>
+            {actions.map(|a| view! { <div class="sheet-actions">{a()}</div> })}
+        </dialog>
+    }
+}

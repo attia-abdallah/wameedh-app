@@ -264,3 +264,38 @@
 .sk-picture { block-size: 176px; border-radius: var(--radius-control); }
 .sk-title { inline-size: 220px; block-size: 18px; }
 .sk-line { inline-size: 160px; block-size: 12px; }
+
+/* Sheet (15:145) */
+.sheet {
+  position: fixed; inset: auto 0 0; margin: 0;
+  inline-size: 100%; max-inline-size: 100%; max-block-size: 90dvh;
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-16);
+  padding: var(--space-12) var(--space-24) calc(36px + env(safe-area-inset-bottom));
+  border: 0; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  background: var(--surface); color: var(--ink);
+  box-shadow: inset 0 1px 0 var(--hairline);
+  overflow: auto; touch-action: pan-x;
+}
+.sheet:not([open]) { display: none; }
+/* Focus starts on the sheet itself (screen readers read its title), not on a button. */
+.sheet:focus { outline: none; }
+.sheet[open] { animation: wameedh-sheet-in var(--t-reveal) both; }
+.sheet::backdrop { background: color-mix(in srgb, var(--page) 60%, transparent); animation: wameedh-fade-in var(--t-reveal) both; }
+.sheet-closing[open] { animation: wameedh-sheet-out var(--t-close) both; }
+.sheet-closing::backdrop { animation: wameedh-fade-out var(--t-close) both; }
+.sheet-dragging[open] { animation: none; }
+@keyframes wameedh-sheet-in { from { transform: translateY(100%); } }
+@keyframes wameedh-sheet-out { to { transform: translateY(100%); } }
+@keyframes wameedh-fade-in { from { opacity: 0; } }
+@keyframes wameedh-fade-out { to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .sheet[open], .sheet-closing[open] { animation-name: wameedh-fade-in; animation-duration: 150ms; }
+  .sheet-closing[open] { animation-name: wameedh-fade-out; }
+}
+.sheet-grabber { flex: none; inline-size: 36px; block-size: 4px; border-radius: var(--radius-stack); background: var(--stroke); }
+.sheet-content { align-self: stretch; display: flex; flex-direction: column; gap: var(--space-8); }
+.sheet-content h2 { margin: 0; color: var(--ink); }
+.sheet-content p { margin: 0; color: var(--copy); }
+.sheet-actions { align-self: stretch; display: flex; flex-direction: column; gap: var(--space-12); }
+/* Figma gives buttons in a sheet radius 14 (its concentric note). */
+.sheet .btn { border-radius: 14px; }

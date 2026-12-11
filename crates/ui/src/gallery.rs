@@ -19,10 +19,12 @@ pub fn Gallery() -> impl IntoView {
     let ui = expect_context::<Ui>();
     // `#gallery-ar-day` and the like pick the language and theme, for screenshots.
     let hash = window().location().hash().unwrap_or_default();
+    let sheet = RwSignal::new(false);
     for part in hash.split('-').skip(1) {
         match part {
             "day" => ui.theme.set(Theme::Frostlight),
             "night" => ui.theme.set(Theme::Night),
+            "sheet" => request_animation_frame(move || sheet.set(true)),
             tag => {
                 if let Some(l) = Lang::from_tag(tag) {
                     ui.lang.set(l)
@@ -195,6 +197,16 @@ pub fn Gallery() -> impl IntoView {
                     <ListRow title=pick("Delete my account", "حذف حسابي") destructive=true end=RowEnd::Nothing />
                 </ListCard>
             </div>
+            <h2 class="t-headline">"Sheet"</h2>
+            <div class="g-row">
+                <Button kind=ButtonKind::Secondary label=s("Open the sheet") on_click=Callback::new(move |_| sheet.set(true)) />
+            </div>
+            <Sheet open=sheet title=s("Log in to apply")
+                body=s("An account keeps your tickets and certificates. It doesn’t make you a member and doesn’t commit you to anything.")
+                actions=Box::new(move || view! {
+                    <Button label=s("Log in") />
+                    <Button kind=ButtonKind::Secondary label=s("Create an account") on_click=Callback::new(move |_| sheet.set(false)) />
+                }.into_any()) />
             <h2 class="t-headline">"State block"</h2>
             <div class="g-row g-top">
                 <div class="g-345"><StateBlock icon=Icon::Workshop title=s("No workshops this week") body=s("The next ones open on Sunday. You’ll get a note in Inbox when they do.")
