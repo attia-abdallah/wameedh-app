@@ -46,6 +46,7 @@ Questions for abdallah, found while building (nothing changed until Figma change
 3. ~~P0.03 in Arabic.~~ **Fixed in Figma 11 Dec:** "الخطأ W-404" with the Arabic word in the Arabic face, and the cold joint is a whole mirror (74:20202, 74:20225, 74:20251, 74:20280).
 
 4. ~~The launch flash (P0.01).~~ **Decided 11 Dec:** abdallah found it too long and too strong ("a light in a round shape only"), played five versions and picked "From the filament": 600 ms, a spark on the centre trace's via and the light spreading out through the glass. Changed in the identity guide, design rules, identity sheet, `gen_tokens.py` and the Figma frames (the five 360 ms frames are now 150 ms), then in the code.
+5. **Home indicator height (open, small).** Figma's tab bar keeps 34 below the tabs for the home indicator; every other phone frame keeps 24 (P0.02, P0.03). On the phone, Android gives one inset for both, so the built tab bar sits 10 px lower than its frames. Recommendation: make the tab bar's "Home indicator area" 24 in Figma, so every frame agrees. Until then the `-phone` debug frame adds the 10 px to compare.
 
 From 11 Dec every comparison also checks direction in Arabic: element order, control states, directional drawings and icons start from the right. The logo files are never flipped; only where they sit moves. A script compares each English phone frame with its Arabic twin and flags elements whose start, end or centre is not mirrored; its flags are a lead, and every flagged screen is looked at before it is built. Found on P0 (11 Dec), to fix in Figma when each screen comes up:
 - P0.44 Fonts, Arabic (457:13108 and its states): the rows are squeezed and words wrap letter by letter; the layout needs rebuilding right to left.
@@ -62,12 +63,12 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.02 First opening | full | phone, pc | 26:312 / 26:412 | yes | 11 Dec: phone en/fr/ar and Frostlight (26:580) side by side, rows within 1 px; PC panel 520 wide in the window's middle, segments as Figma. Hover added on PC (design-rules 265) |
 | P0.02 First opening | not ticked | phone | 26:363 | yes | 11 Dec: the state it opens in; Continue at 40% until ticked |
 | P0.03 404 | full | phone, pc | 26:462 / 26:488 | yes | 11 Dec: phone en, ar, Frostlight (74:20188) and PC side by side. Copper only through `controls/trace.rs`. Opens from the P0.02 terms link; Go back keeps the tick |
-| P0.04 Phone shell | full | phone | 27:705 | | |
-| P0.04 Phone shell | visitor | phone | 27:816 | | |
-| P0.04 Phone shell | account, 4 tabs | phone | 27:905 | | |
-| P0.04 Phone shell | scrolled | phone | 27:990 | | |
-| P0.04 Phone shell | loading | phone | 27:1084 | | |
-| P0.04 Phone shell | offline | phone | 27:1164 | | |
+| P0.04 Phone shell | full | phone | 27:705 | yes | 11 Dec: en, fr, ar and Frostlight side by side (`#shell-full-phone`), rows within 1 px. Figma fixed first (30 frames): the title sat 32 in, the Top bar's padding doubled; now 16 like every tab screen, bell 4 from search. List cards now carry Figma's hairline border |
+| P0.04 Phone shell | visitor | phone | 27:816 | yes | 11 Dec: 4 tabs, Manage only with a power. The app opens here after P0.02 until accounts exist (phase 0 sign-in) |
+| P0.04 Phone shell | account, 4 tabs | phone | 27:905 | yes | 11 Dec: same tabs as a visitor (`Who::Account`) |
+| P0.04 Phone shell | scrolled | phone | 27:990 | yes | 11 Dec: en and ar; glass once the large title passes under the bar, hairline just below the 52 bar on glass as Figma's stroke. Figma fixed first: the glass bar now spans the width. Content sits 1 px higher than the frame, because the real scroll stops where the title has fully passed |
+| P0.04 Phone shell | loading | phone | 27:1084 | yes | 11 Dec: skeleton rows match to the pixel |
+| P0.04 Phone shell | offline | phone | 27:1164 | yes | 11 Dec: the offline line above the bar, raised, 18 px icon |
 | P0.05 PC shell | full | pc | 27:1264 | | |
 | P0.05 PC shell | empty inspector | pc | 27:1451 | | |
 | P0.05 PC shell | collapsed, GNOME | pc | 27:1587 | | |

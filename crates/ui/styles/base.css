@@ -32,8 +32,6 @@ a { color: inherit; }
 /* Whole-app root: fills the window; screens decide phone or PC layout. */
 #app { min-block-size: 100dvh; display: flex; flex-direction: column; }
 
-/* Until P0.01 is built from Figma: the plain mark, centred, as the flash ends. */
-.root-mark { margin: auto; inline-size: var(--space-96); block-size: auto; }
 
 /* Icons (src/icons.rs): drawn in the text colour. Direction icons mirror in Arabic. */
 .icon { flex: none; }
@@ -53,3 +51,10 @@ a { color: inherit; }
    frame in Figma, inside its status bar and home indicator), for screenshots. */
 body[data-frame="phone"] { inline-size: 393px; }
 body[data-frame="phone"] #app { min-block-size: 788px; block-size: 788px; }
+/* Figma's tab bar keeps 34 for the home indicator where other phone frames keep 24
+   (ledger, P0.04 question); the real space comes from Android's inset. */
+body[data-frame="phone"] .tab-bar { padding-block-end: 10px; }
+/* The shell scrolls the window: the frame is the window itself (788 high). */
+body[data-frame="phone"] #app:has(.shell) { block-size: auto; }
+/* `#shell-scrolled` needs room to scroll the large title (48, or 52 in Arabic) away. */
+.shell-scroll-room .shell { min-block-size: calc(100dvh + 52px); }

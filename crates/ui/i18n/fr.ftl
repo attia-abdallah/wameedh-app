@@ -16,3 +16,16 @@ not-found-body = Cette page n’existe pas.
 ## Shared
 error-word = Erreur
 go-back = Revenir
+
+## P0.04 Phone shell
+tab-workshops = Ateliers
+tab-projects = Projets
+tab-club = Club
+tab-manage = Gérer
+tab-me = Moi
+inbox = Boîte de réception
+search = Rechercher
+offline-line = Hors ligne. Tes tickets s’ouvrent quand même.
+## Section headers
+this-week = Cette semaine
+see-all = Tout voir

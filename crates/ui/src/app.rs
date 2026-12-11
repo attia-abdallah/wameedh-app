@@ -1,15 +1,15 @@
 //! The app root: language, direction and theme on `<html>`, then the screens.
-//! Screens are built one by one from the Figma frames (docs/build-ledger.md); until
-//! P0.01 is built, the root shows the plain mark the launch flash ends on.
+//! Screens are built one by one from the Figma frames (docs/build-ledger.md). After
+//! the launch flash and first opening, the root shows the phone shell (P0.04).
 
 use leptos::prelude::*;
 use wameedh_core::Lang;
 
-use crate::i18n::t;
 use crate::prefs::{self, Theme};
 use crate::screens::first_opening::FirstOpening;
 use crate::screens::launch::Launch;
 use crate::screens::not_found::NotFound;
+use crate::screens::shell::{PhoneShell, TabId, Who};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Stage {
@@ -47,11 +47,6 @@ pub fn App() -> impl IntoView {
         }
     });
 
-    let mark = move || match ui.theme.get() {
-        Theme::Night => "logo/mark/wameedh-mark-ondark.svg",
-        Theme::Frostlight => "logo/mark/wameedh-mark-onlight.svg",
-    };
-
     #[cfg(debug_assertions)]
     if window()
         .location()
@@ -85,6 +80,37 @@ pub fn App() -> impl IntoView {
             }
         }
         return view! { <main id="app"><FirstOpening on_done=Callback::new(|_| ()) on_terms=Callback::new(|_| ()) /></main> }.into_any();
+    }
+    // `#shell-offline-ar-day-phone` (debug builds) opens a P0.04 state with Figma's samples.
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#shell-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        let room = state == "scrolled";
+        return view! {
+            <main id="app" class:shell-scroll-room=room><crate::gallery::ShellPreview state=state /></main>
+        }
+        .into_any();
     }
     // `#notfound-ar-day` (debug builds) opens P0.03; `-phone` lays it out 393 wide.
     #[cfg(debug_assertions)]
@@ -124,7 +150,7 @@ pub fn App() -> impl IntoView {
     }
 
     // P0.01 first; P0.02 until the terms are agreed on this device; then the app
-    // (the shell, P0.04 and P0.05, comes next; until then the plain mark).
+    // (the phone shell, P0.04; the PC shell, P0.05, comes next).
     let stage = RwSignal::new(Stage::Launch);
     // Changes only when entering or leaving P0.02 (with its terms page), or the app.
     let part = Memo::new(move |_| match stage.get() {
@@ -154,7 +180,13 @@ pub fn App() -> impl IntoView {
                 Stage::Launch => view! {
                     <Launch on_done=Callback::new(move |_| stage.set(after_launch())) />
                 }.into_any(),
-                Stage::App => view! { <img class="root-mark" src=mark alt=move || t(ui.lang.get(), "app-name", None) /> }.into_any(),
+                // The shell (P0.04); each tab's own screen comes with its phase.
+                Stage::App => view! {
+                    <PhoneShell who=Signal::stored(Who::Visitor) selected=RwSignal::new(TabId::Workshops)
+                        inbox=0u32 offline=false on_inbox=Callback::new(|_| ()) on_search=Callback::new(|_| ())>
+                        <span></span>
+                    </PhoneShell>
+                }.into_any(),
             }}
         </main>
     }

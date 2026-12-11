@@ -17,3 +17,16 @@ not-found-body = هذه الصفحة غير موجودة.
 # As in "الخطأ D-500" across the Figma file.
 error-word = الخطأ
 go-back = رجوع
+
+## P0.04 Phone shell
+tab-workshops = الورشات
+tab-projects = المشاريع
+tab-club = النادي
+tab-manage = الإدارة
+tab-me = أنا
+inbox = الوارد
+search = بحث
+offline-line = دون اتصال. تذاكرك ما زالت تفتح.
+## Section headers
+this-week = هذا الأسبوع
+see-all = عرض الكل

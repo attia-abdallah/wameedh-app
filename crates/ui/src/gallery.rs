@@ -4,6 +4,7 @@
 
 use leptos::prelude::*;
 use wameedh_core::Lang;
+use wasm_bindgen::JsCast;
 
 use crate::app::Ui;
 use crate::controls::*;
@@ -284,5 +285,99 @@ pub fn Gallery() -> impl IntoView {
             </div>
         </div>
         <TabBar tabs=tabs selected=tab />
+    }
+}
+
+/// P0.04 states with Figma's sample content, for side-by-side checks:
+/// `#shell-<full|visitor|account|scrolled|loading|offline>[-ar|-fr][-day][-phone]`.
+#[component]
+pub fn ShellPreview(state: String) -> impl IntoView {
+    use crate::controls::{ListCard, ListRow, RowEnd, SectionHeader, SkeletonRow};
+    use crate::screens::shell::{PhoneShell, TabId, Who};
+    let ui = expect_context::<Ui>();
+    let who = match state.as_str() {
+        "visitor" => Who::Visitor,
+        "account" => Who::Account,
+        _ => Who::PowerHolder,
+    };
+    let rows: [(&str, &str, &str, &str, &str, &str); 4] = [
+        (
+            "Embedded Systems",
+            "Tue 8 Dec, 14:00, A103",
+            "Systèmes embarqués",
+            "Mar. 8 déc., 14:00, A103",
+            "الأنظمة المدمجة",
+            "الثلاثاء 8 ديسمبر، 14:00، A103",
+        ),
+        (
+            "PCB design in KiCad",
+            "Thu 10 Dec, 14:00, Lab B12",
+            "Conception de PCB sous KiCad",
+            "Jeu. 10 déc., 14:00, labo B12",
+            "تصميم الدارات المطبوعة في KiCad",
+            "الخميس 10 ديسمبر، 14:00، المخبر B12",
+        ),
+        (
+            "Arduino first steps",
+            "Sun 13 Dec, 10:00, A103",
+            "Premiers pas avec Arduino",
+            "Dim. 13 déc., 10:00, A103",
+            "خطواتك الأولى مع Arduino",
+            "الأحد 13 ديسمبر، 10:00، A103",
+        ),
+        (
+            "Python for engineers",
+            "Mon 14 Dec, 14:00, A103",
+            "Python pour ingénieurs",
+            "Lun. 14 déc., 14:00, A103",
+            "Python للمهندسين",
+            "الاثنين 14 ديسمبر، 14:00، A103",
+        ),
+    ];
+    let lang = ui.lang.get_untracked();
+    let pickl = move |en: &str, fr: &str, ar: &str| -> Signal<String> {
+        s(match lang {
+            wameedh_core::Lang::Fr => fr,
+            wameedh_core::Lang::Ar => ar,
+            _ => en,
+        })
+    };
+    let loading = state == "loading";
+    let content = if loading {
+        view! { <div>{(0..4).map(|_| view! { <SkeletonRow /> }).collect_view()}</div> }.into_any()
+    } else {
+        let list = rows
+            .iter()
+            .map(|r| view! { <ListRow title=pickl(r.0, r.2, r.4) caption=pickl(r.1, r.3, r.5) end=RowEnd::Chevron /> })
+            .collect_view();
+        view! {
+            <SectionHeader title=Signal::derive(move || crate::i18n::t(ui.lang.get(), "this-week", None))
+                action=Signal::derive(move || crate::i18n::t(ui.lang.get(), "see-all", None)) />
+            <ListCard>{list}</ListCard>
+        }
+        .into_any()
+    };
+    if state == "scrolled" {
+        // Scroll just far enough for the large title to pass under the bar, as in 27:990
+        // (48 in English and French, 52 in Arabic).
+        set_timeout(
+            || {
+                let h = document()
+                    .query_selector(".top-bar-large")
+                    .ok()
+                    .flatten()
+                    .and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok())
+                    .map_or(48, |e| e.offset_height());
+                window().scroll_to_with_x_and_y(0.0, f64::from(h));
+                let _ = window().dispatch_event(&web_sys::Event::new("scroll").unwrap());
+            },
+            std::time::Duration::from_millis(50),
+        );
+    }
+    view! {
+        <PhoneShell who=Signal::stored(who) selected=RwSignal::new(TabId::Workshops) inbox=3u32
+            offline=state == "offline" on_inbox=Callback::new(|_| ()) on_search=Callback::new(|_| ())>
+            {content}
+        </PhoneShell>
     }
 }

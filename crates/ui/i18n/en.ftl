@@ -17,3 +17,16 @@ not-found-body = This page doesn’t exist.
 # Before an error code: "Error W-404".
 error-word = Error
 go-back = Go back
+
+## P0.04 Phone shell
+tab-workshops = Workshops
+tab-projects = Projects
+tab-club = Club
+tab-manage = Manage
+tab-me = Me
+inbox = Inbox
+search = Search
+offline-line = Offline. Your tickets still open.
+## Section headers
+this-week = This week
+see-all = See all

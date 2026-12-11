@@ -106,3 +106,25 @@
 .not-found > h1 { color: var(--ink); }
 .not-found > .t-body { color: var(--copy); }
 .not-found-code { font-family: "IBM Plex Mono", var(--font-arabic); font-weight: 500; font-size: 15px; line-height: 24px; color: var(--copy); }
+
+/* P0.04 Phone shell (27:705). The page scrolls under a sticky top bar and tab bar; the
+   content is one column 16 from the edges, 12 between blocks. */
+.shell { flex: 1; display: flex; flex-direction: column; min-block-size: 100%; background: var(--page); }
+.shell-content { flex: 1; display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-12) var(--space-16) var(--space-16); }
+.offline-line {
+  display: flex; align-items: center; gap: var(--space-8);
+  margin: 0 var(--space-16) var(--space-12); padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-control); background: var(--raised); color: var(--copy);
+}
+.offline-line .icon { flex: none; }
+/* The inbox is the bell with its count in mono, 4 from search (Figma "Inbox bell"). */
+.inbox-bell {
+  position: relative; display: inline-flex; align-items: center; gap: 2px;
+  block-size: 48px; padding: 0 2px; border: 0; border-radius: var(--radius-control);
+  background: transparent; color: var(--ink); cursor: pointer;
+}
+.inbox-count { font: 500 13px/1 var(--font-mono); }
+.inbox-bell::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--ink); opacity: 0; pointer-events: none; }
+.inbox-bell:active::after { opacity: .12; }
+@media (hover: hover) { .inbox-bell:hover::after { opacity: .06; } }
+.inbox-bell:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
