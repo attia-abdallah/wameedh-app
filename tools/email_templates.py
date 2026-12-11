@@ -182,10 +182,17 @@ def template(kind):
     return head + document("\n".join(parts))
 
 
+def ascii_only(html):
+    """Every letter outside ASCII as an HTML entity, so the template survives
+    any copy and paste (Windows PowerShell reads files as ANSI and broke the
+    Arabic and the accents on 11 Dec) and every email app shows the same letters."""
+    return "".join(c if ord(c) < 128 else f"&#x{ord(c):X};" for c in html)
+
+
 def main():
     out = ROOT / "supabase" / "templates"
     for kind, name in [("signup", "confirmation.html"), ("recovery", "recovery.html")]:
-        (out / name).write_text(template(kind), encoding="utf-8", newline="\n")
+        (out / name).write_text(ascii_only(template(kind)), encoding="ascii", newline="\n")
     if "--preview" in sys.argv:
         d = Path(sys.argv[sys.argv.index("--preview") + 1])
         d.mkdir(parents=True, exist_ok=True)
