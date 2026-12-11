@@ -7,3 +7,9 @@ dist = "dist"
 [serve]
 port = 1420
 open = false
+
+# After every debug build, list the debug addresses at /addresses.html (tools/addresses.py).
+[[hooks]]
+stage = "post_build"
+command = "python"
+command_arguments = ["../../tools/addresses.py"]

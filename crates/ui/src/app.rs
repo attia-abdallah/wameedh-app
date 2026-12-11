@@ -47,6 +47,7 @@ pub fn App() -> impl IntoView {
         }
     });
 
+    // address: #gallery | Controls | Every shared control from the Figma Components page, side by side | lang day
     #[cfg(debug_assertions)]
     if window()
         .location()
@@ -55,6 +56,7 @@ pub fn App() -> impl IntoView {
     {
         return view! { <main id="app"><crate::gallery::Gallery /></main> }.into_any();
     }
+    // address: #first | P0.02 First opening | Language, the terms tick and Continue, as on the very first start | lang day phone
     // `#first` (debug builds) opens P0.02 straight away; `#first-ar-day` and the like
     // pick the language and theme, and `-phone` the 393 wide frame.
     #[cfg(debug_assertions)]
@@ -81,6 +83,7 @@ pub fn App() -> impl IntoView {
         }
         return view! { <main id="app"><FirstOpening on_done=Callback::new(|_| ()) on_terms=Callback::new(|_| ()) /></main> }.into_any();
     }
+    // address: #shell-{full,visitor,account,scrolled,loading,offline} | P0.04 Phone shell | The frame every tab sits in, with Figma's sample rows | lang day phone
     // `#shell-offline-ar-day-phone` (debug builds) opens a P0.04 state with Figma's samples.
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -112,6 +115,7 @@ pub fn App() -> impl IntoView {
         }
         .into_any();
     }
+    // address: #notfound | P0.03 404 | The cold solder joint page | lang day phone
     // `#notfound-ar-day` (debug builds) opens P0.03; `-phone` lays it out 393 wide.
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -138,6 +142,7 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><NotFound on_back=Callback::new(|_| ()) /></main> }
             .into_any();
     }
+    // address: #launch-{0,150,300,600} | P0.01 Launch | The launch flash frozen at that moment, in ms (any number works) |
     // `#launch-150` (debug builds) holds the launch flash at 150 ms, to compare with
     // the Figma frame of that moment.
     #[cfg(debug_assertions)]
