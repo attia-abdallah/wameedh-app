@@ -153,3 +153,6 @@ reset-new-title = Nouveau mot de passe
 reset-new-sub = Au moins 8 caractères. Les autres appareils sont déconnectés.
 reset-new-label = Nouveau mot de passe
 reset-save = Enregistrer et se connecter
+
+## P0.15 Sign-in-needed sheet: one title per action that needs an account
+signin-apply = Se connecter pour candidater

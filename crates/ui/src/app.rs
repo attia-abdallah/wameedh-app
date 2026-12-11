@@ -632,6 +632,38 @@ pub fn App() -> impl IntoView {
         }
         .into_any();
     }
+    // address: #signin[-ar|-fr][-day][-phone] | P0.15 Sign-in-needed sheet | Open over an empty page (the screen behind comes with P1) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#signin").map(str::to_string))
+    {
+        use crate::screens::sign_in_sheet::{NeedsAccount, SignInSheet};
+        for part in rest.split('-') {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        let open = RwSignal::new(false);
+        request_animation_frame(move || open.set(true));
+        let nothing = Callback::new(|_| ());
+        return view! {
+            <main id="app"><SignInSheet open=open action=NeedsAccount::Apply on_log_in=nothing on_create=nothing /></main>
+        }
+        .into_any();
+    }
     // address: #login-live | P0.10 Log in | The real form against the Supabase project baked into the build (D-503 without one); the answer is logged to the console | lang day phone
     #[cfg(debug_assertions)]
     if window().location().hash().ok().as_deref() == Some("#login-live") {

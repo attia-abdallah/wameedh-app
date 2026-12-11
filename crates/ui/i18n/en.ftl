@@ -154,3 +154,6 @@ reset-new-title = New password
 reset-new-sub = At least 8 characters. Other devices get logged out.
 reset-new-label = New password
 reset-save = Save and log in
+
+## P0.15 Sign-in-needed sheet: one title per action that needs an account
+signin-apply = Log in to apply

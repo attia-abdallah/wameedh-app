@@ -322,6 +322,20 @@
 .sheet-actions { align-self: stretch; display: flex; flex-direction: column; gap: var(--space-12); }
 /* Figma gives buttons in a sheet radius 14 (its concentric note). */
 .sheet .btn { border-radius: 14px; }
+/* On PC a sheet is a 520 panel in the middle of the window (P0.15 453:278048): radius 28
+   all round, a hairline inside, 12/24/24 in plus the hairline, no grabber, fading in
+   and out. The body keeps the phone's 345 measure. */
+@media (min-width: 840px) {
+  .sheet {
+    inset: 0; margin: auto; inline-size: 520px; block-size: fit-content;
+    padding: 13px 25px 25px; border-radius: var(--radius-sheet);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+  }
+  .sheet-grabber { display: none; }
+  .sheet[open] { animation-name: wameedh-fade-in; }
+  .sheet-closing[open] { animation-name: wameedh-fade-out; }
+  .sheet-content p { max-inline-size: 345px; }
+}
 
 /* Logo */
 .small-mark { flex: none; color: var(--ink); }

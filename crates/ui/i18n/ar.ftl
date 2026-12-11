@@ -156,3 +156,6 @@ reset-new-title = كلمة مرور جديدة
 reset-new-sub = 8 أحرف على الأقل. تُسجَّل الأجهزة الأخرى خروجًا.
 reset-new-label = كلمة مرور جديدة
 reset-save = احفظ وسجّل الدخول
+
+## P0.15 Sign-in-needed sheet: one title per action that needs an account
+signin-apply = سجّل الدخول للتقديم

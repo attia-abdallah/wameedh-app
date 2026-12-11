@@ -138,7 +138,7 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.14 Forgot password | 3 new password | phone, pc | 30:3000 / 132:57593 | yes | 11 Dec (`#forgot-new`): saving logs this device in and other devices out |
 | P0.14 Forgot password | 3 error, short password | phone, pc | 132:57174 / 132:57685 | yes | 11 Dec (`#forgot-short`): under 8 characters, checked before sending |
 | P0.14 Forgot password | 3 saving | phone, pc | 132:57210 / 132:57638 | yes | 11 Dec (`#forgot-saving`) |
-| P0.15 Sign-in-needed sheet | full | phone, pc | 30:3068 / 453:278048 | | |
+| P0.15 Sign-in-needed sheet | full | phone, pc | 30:3068 / 453:278048 | yes | 11 Dec (`#signin`): the Sheet control, and on PC the same sheet as a 520 panel in the middle (no grabber, body at the phone's 345 measure). The title names the action; Apply opens it in P1, which also brings the screen behind it and the return to it after logging in |
 | P0.17 Me | full | phone, pc | 32:3992 / 32:4414 | | |
 | P0.17 Me | visitor | phone, pc | 32:4095 / 591:3150 | yes | 11 Dec, built ahead of order so Log in is reachable in the app (`#me-visitor`): Log in and Create an account open the real P0.10 and P0.11. Figma first: the PC visitor frames were missing, drawn in 5 variants from the PC Me and the phone visitor (Manage hidden, member card column removed); French "About Wameedh" translated. Settings and About open nothing until P0.20 and their screen |
 | P0.17 Me | account, not a member | phone | 32:4155 | partly | 11 Dec (`#me-account`): name from the profile, @username when set, the four rows. Level and group join with P0.13; the rows open their screens with P0.19, P0.20 and P4.06 |
