@@ -51,9 +51,6 @@ a { color: inherit; }
    frame in Figma, inside its status bar and home indicator), for screenshots. */
 body[data-frame="phone"] { inline-size: 393px; }
 body[data-frame="phone"] #app { min-block-size: 788px; block-size: 788px; }
-/* Figma's tab bar keeps 34 for the home indicator where other phone frames keep 24
-   (ledger, P0.04 question); the real space comes from Android's inset. */
-body[data-frame="phone"] .tab-bar { padding-block-end: 10px; }
 /* The shell scrolls the window: the frame is the window itself (788 high). */
 body[data-frame="phone"] #app:has(.shell) { block-size: auto; }
 /* `#shell-scrolled` needs room to scroll the large title (48, or 52 in Arabic) away. */
