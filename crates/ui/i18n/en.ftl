@@ -85,3 +85,13 @@ signup-offline = You’re offline. Connect to the internet to continue
 signup-note = An account keeps your tickets and certificates. It doesn’t make you a member and doesn’t commit you to anything.
 signup-button = Create account
 signup-have-one = Already have one?
+
+# P0.17 Me (visitor and account, not a member)
+me-visitor-lead = Log in to see your tickets, certificates and member card.
+me-about = About Wameedh
+me-yours = Yours
+me-tickets = My tickets
+me-certificates = Certificates
+me-none-yet = None yet
+me-account = Account
+me-edit-profile = Edit profile

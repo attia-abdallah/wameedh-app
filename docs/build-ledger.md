@@ -91,7 +91,7 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.07 Web shell | full | web | 27:2222 | yes | 11 Dec (`#web-full`): nothing picked, the list alone (question 10: the same state opens the desktop app; picking brings the inspector, P0.05). Matches Figma side by side. Figma fixed first: the search field was missing (P0.05's list has it). The browser bar is the browser's own |
 | P0.07 Web shell | loading | web | 573:757 | yes | Added 11 Dec: title, field, 7 skeleton rows 640 wide (`#web-loading`); before the app's code arrives the launch frame shows (no blank page). Also 573:1278, 573:1556, 573:1746, 573:2182 |
 | P0.07 Web shell | offline | web | 135:29262 | yes | 11 Dec (`#web-offline`): the line across the whole width with the web wording (the web says what was loaded; the app keeps P0.05's wording), then the field and rows. Matches Figma |
-| P0.10 Log in | full | phone, pc | 29:2094 / 29:2275 | yes | 11 Dec (`#login-full`, `-phone`): phone and PC side by side within 2 px, en, ar, fr, Frostlight. Back returns to where an account was asked (browsing needs no account, vision 4). Enter submits. Talking to Supabase: `public.check_login` finds the account from a username, email or phone, counts wrong passwords (5 lock it 15 minutes) and gives the email only for the right password, then the password grant (`#login-live`; pgTAP `01_accounts`) |
+| P0.10 Log in | full | phone, pc | 29:2094 / 29:2275 | yes | In the app from Me (11 Dec): a right password keeps the session on the device and returns to Me signed in; an unverified email waits for P0.12, a closed account for P0.22. 11 Dec (`#login-full`, `-phone`): phone and PC side by side within 2 px, en, ar, fr, Frostlight. Back returns to where an account was asked (browsing needs no account, vision 4). Enter submits. Talking to Supabase: `public.check_login` finds the account from a username, email or phone, counts wrong passwords (5 lock it 15 minutes) and gives the email only for the right password, then the password grant (`#login-live`; pgTAP `01_accounts`) |
 | P0.10 Log in | error | phone, pc | 29:2135 / 131:17935 | yes | 11 Dec (`#login-error`): the message in the error tint, the password field in error with the count of 5; matches in en and ar |
 | P0.10 Log in | loading | phone, pc | 29:2186 / 131:17994 | yes | 11 Dec (`#login-loading`): the button's spinner, label kept |
 | P0.10 Log in | offline | phone, pc | 29:2228 / 131:18041 | yes | 11 Dec (`#login-offline`): neutral message, the button waits; what was typed stays |
@@ -137,8 +137,8 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.14 Forgot password | 3 saving | phone, pc | 132:57210 / 132:57638 | | |
 | P0.15 Sign-in-needed sheet | full | phone, pc | 30:3068 / 453:278048 | | |
 | P0.17 Me | full | phone, pc | 32:3992 / 32:4414 | | |
-| P0.17 Me | visitor | phone | 32:4095 | | |
-| P0.17 Me | account, not a member | phone | 32:4155 | | |
+| P0.17 Me | visitor | phone, pc | 32:4095 / 591:3150 | yes | 11 Dec, built ahead of order so Log in is reachable in the app (`#me-visitor`): Log in and Create an account open the real P0.10 and P0.11. Figma first: the PC visitor frames were missing, drawn in 5 variants from the PC Me and the phone visitor (Manage hidden, member card column removed); French "About Wameedh" translated. Settings and About open nothing until P0.20 and their screen |
+| P0.17 Me | account, not a member | phone | 32:4155 | partly | 11 Dec (`#me-account`): name from the profile, @username when set, the four rows. Level and group join with P0.13; the rows open their screens with P0.19, P0.20 and P4.06 |
 | P0.17 Me | partial, profile not complete | phone | 32:4245 | | |
 | P0.17 Me | loading | phone | 32:4339 | | |
 | P0.17 Me | offline | phone, pc | 131:16220 / 131:16537 | | |

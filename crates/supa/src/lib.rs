@@ -30,6 +30,13 @@ impl SupaConfig {
     }
 }
 
+/// What Me shows about the signed-in person (P0.17); the rest comes with P0.13.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize)]
+pub struct Profile {
+    pub full_name: String,
+    pub username: Option<String>,
+}
+
 /// One client per app run: the data client and the auth client share the config.
 #[derive(Debug, Clone)]
 pub struct Supa {
@@ -56,6 +63,28 @@ impl Supa {
         Postgrest::new(format!("{}/rest/v1", self.config.url))
             .insert_header("apikey", &self.config.anon_key)
             .insert_header("Authorization", format!("Bearer {bearer}"))
+    }
+
+    /// The signed-in person's own profile (row-level security lets them read only it).
+    pub async fn my_profile(&self, session: &auth::Session) -> Result<Profile, auth::AuthError> {
+        let res = self
+            .rest(Some(&session.access_token))
+            .from("profiles")
+            .select("full_name,username")
+            .eq("id", &session.user.id)
+            .single()
+            .execute()
+            .await
+            .map_err(|_| auth::AuthError::Coded(wameedh_core::ErrorCode::D503))?;
+        let failed = auth::AuthError::Coded(wameedh_core::ErrorCode::D500);
+        if !res.status().is_success() {
+            return Err(failed);
+        }
+        let body = res
+            .text()
+            .await
+            .map_err(|_| auth::AuthError::Coded(wameedh_core::ErrorCode::D503))?;
+        serde_json::from_str(&body).map_err(|_| failed)
     }
 
     pub fn auth(&self) -> auth::Auth<'_> {

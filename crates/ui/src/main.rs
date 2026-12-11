@@ -14,6 +14,7 @@ mod i18n;
 mod icons;
 mod prefs;
 mod screens;
+mod session;
 
 fn main() {
     console_error_panic_hook::set_once();

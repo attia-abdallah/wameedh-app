@@ -35,6 +35,7 @@ pub fn App() -> impl IntoView {
         theme: RwSignal::new(prefs::stored_theme()),
     };
     provide_context(ui);
+    let account = crate::session::provide_account();
 
     // Keep <html lang dir data-theme> in step with the choices (design-rules 17:
     // dir and lang on the root, never a mirror transform).
@@ -267,7 +268,7 @@ pub fn App() -> impl IntoView {
             signup.set(SignupState::Busy);
             if live {
                 leptos::task::spawn_local(async move {
-                    let outcome = attempt(n, e, p).await;
+                    let outcome = attempt(n, e, p, ui.lang.get_untracked()).await;
                     web_sys::console::log_1(&format!("{outcome:?}").into());
                     signup.set(match outcome {
                         SignupOutcome::Stay(s) => s,
@@ -287,6 +288,54 @@ pub fn App() -> impl IntoView {
                 on_submit=submit on_back=nothing on_log_in=nothing /></main>
         }
         .into_any();
+    }
+    // address: #me-{visitor,account}[-ar|-fr][-day][-phone] | P0.17 Me | The visitor's Me, or Me signed in with Figma's sample profile; Log in and Create an account open from it | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#me-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("visitor").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        if state == "account" {
+            let arabic = ui.lang.get_untracked() == Lang::Ar;
+            account.session.set(Some(wameedh_supa::auth::Session {
+                access_token: String::new(),
+                refresh_token: String::new(),
+                expires_at: None,
+                user: wameedh_supa::auth::User {
+                    id: String::new(),
+                    email: None,
+                },
+            }));
+            account.profile.set(Some(wameedh_supa::Profile {
+                full_name: if arabic {
+                    "أمينة بلقاسم".into()
+                } else {
+                    "Amina Belkacem".into()
+                },
+                username: Some("amina.bk".into()),
+            }));
+        }
+        return view! { <main id="app"><AppShell account=account start_on_me=true /></main> }
+            .into_any();
     }
     // address: #login-live | P0.10 Log in | The real form against the Supabase project baked into the build (D-503 without one); the answer is logged to the console | lang day phone
     #[cfg(debug_assertions)]
@@ -436,35 +485,134 @@ pub fn App() -> impl IntoView {
                 Stage::Launch => view! {
                     <Launch on_done=Callback::new(move |_| stage.set(after_launch())) />
                 }.into_any(),
-                // The shell (P0.04); each tab's own screen comes with its phase.
-                Stage::App => {
-                    let pc = use_pc();
-                    let sidebar = use_sidebar();
-                    view! {
-                        <Show when=move || pc.get() fallback=|| view! {
-                            {
-                                let tab = RwSignal::new(TabId::Workshops);
-                                // In iOS Safari, Me starts with the Add to Home Screen card (P0.07);
-                                // the rest of Me comes with P0.17.
-                                let card = crate::screens::shell::needs_home_screen();
-                                view! {
-                                    <PhoneShell who=Signal::stored(Who::Visitor) selected=tab
-                                        inbox=0u32 offline=false on_inbox=Callback::new(|_| ()) on_search=Callback::new(|_| ())>
-                                        <Show when=move || card && tab.get() == TabId::Me>
-                                            <crate::screens::shell::HomeScreenCard />
-                                        </Show>
-                                    </PhoneShell>
-                                }
-                            }
-                        }>
-                            <PcShell expanded=sidebar tools=Vec::new() selected=RwSignal::new("workshops") >
-                                <span></span>
-                            </PcShell>
-                        </Show>
-                    }.into_any()
-                }
+                // The shell (P0.04, P0.05); each tab's own screen comes with its phase.
+                // Log in and Create an account open over it from Me (sign in lives in
+                // Me) and come back there.
+                Stage::App => view! { <AppShell account=account /> }.into_any(),
             }}
         </main>
     }
     .into_any()
+}
+
+/// Where the app is, inside the shell or on a full-screen step of signing in.
+#[derive(Clone, PartialEq, Debug)]
+enum Route {
+    Tabs,
+    LogIn,
+    CreateAccount,
+}
+
+#[component]
+fn AppShell(
+    account: crate::session::Account,
+    /// Debug addresses open straight on Me.
+    #[prop(optional)]
+    start_on_me: bool,
+) -> impl IntoView {
+    use crate::screens::create_account::{self, CreateAccount, SignupOutcome, SignupState};
+    use crate::screens::log_in::{self, LogIn, LoginOutcome, LoginState, offline_signal};
+    use crate::screens::me::Me;
+
+    let ui = expect_context::<Ui>();
+    let pc = use_pc();
+    let sidebar = use_sidebar();
+    let route = RwSignal::new(Route::Tabs);
+    let offline = offline_signal();
+    let tab = RwSignal::new(if start_on_me {
+        TabId::Me
+    } else {
+        TabId::Workshops
+    });
+    let pc_section = RwSignal::new(if start_on_me { "me" } else { "workshops" });
+    let who = Signal::derive(move || {
+        if account.signed_in() {
+            Who::Account
+        } else {
+            Who::Visitor
+        }
+    });
+    let nothing = Callback::new(|_| ());
+
+    // Log in (P0.10)
+    let ident = RwSignal::new(String::new());
+    let password = RwSignal::new(String::new());
+    let login = RwSignal::new(LoginState::Idle);
+    let submit_login = Callback::new(move |(i, p): (String, String)| {
+        login.set(LoginState::Busy);
+        leptos::task::spawn_local(async move {
+            match log_in::attempt(i, p).await {
+                LoginOutcome::SignedIn(session) => {
+                    account.sign_in(*session);
+                    password.set(String::new());
+                    login.set(LoginState::Idle);
+                    route.set(Route::Tabs);
+                }
+                LoginOutcome::Stay(state) => login.set(state),
+                // P0.12 (unverified) and the closed-account page (P0.22) come next.
+                other => {
+                    web_sys::console::warn_1(&format!("{other:?}").into());
+                    login.set(LoginState::Idle);
+                }
+            }
+        });
+    });
+
+    // Create an account (P0.11)
+    let name = RwSignal::new(String::new());
+    let email = RwSignal::new(String::new());
+    let new_password = RwSignal::new(String::new());
+    let signup = RwSignal::new(SignupState::Idle);
+    let submit_signup = Callback::new(move |(n, e, p): (String, String, String)| {
+        signup.set(SignupState::Busy);
+        let lang = ui.lang.get_untracked();
+        leptos::task::spawn_local(async move {
+            match create_account::attempt(n, e, p, lang).await {
+                SignupOutcome::Stay(state) => signup.set(state),
+                other => {
+                    web_sys::console::warn_1(&format!("{other:?}").into());
+                    signup.set(SignupState::Idle);
+                }
+            }
+        });
+    });
+
+    let to_tabs = Callback::new(move |_| route.set(Route::Tabs));
+    let to_log_in = Callback::new(move |_| route.set(Route::LogIn));
+    let to_create = Callback::new(move |_| route.set(Route::CreateAccount));
+
+    let me = move |phone: bool| {
+        // In iOS Safari, Me starts with the Add to Home Screen card (P0.07).
+        let card = phone && crate::screens::shell::needs_home_screen();
+        view! {
+            <Me phone=phone inbox=0u32 on_inbox=nothing on_log_in=to_log_in on_create=to_create>
+                {card.then(|| view! { <crate::screens::shell::HomeScreenCard /> })}
+            </Me>
+        }
+    };
+
+    view! {
+        {move || match route.get() {
+            Route::LogIn => view! {
+                <LogIn ident=ident password=password state=login offline=offline
+                    on_submit=submit_login on_back=to_tabs on_forgot=nothing on_create=to_create />
+            }.into_any(),
+            Route::CreateAccount => view! {
+                <CreateAccount name=name email=email password=new_password state=signup offline=offline
+                    on_submit=submit_signup on_back=to_tabs on_log_in=to_log_in />
+            }.into_any(),
+            Route::Tabs => view! {
+                <Show when=move || pc.get() fallback=move || view! {
+                    <PhoneShell who=who selected=tab bare=Signal::derive(move || tab.get() == TabId::Me)
+                        inbox=0u32 offline=false on_inbox=nothing on_search=nothing>
+                        <Show when=move || tab.get() == TabId::Me>{me(true)}</Show>
+                    </PhoneShell>
+                }>
+                    <PcShell expanded=sidebar tools=Vec::new() selected=pc_section>
+                        <Show when=move || pc_section.get() == "me">{me(false)}</Show>
+                    </PcShell>
+                </Show>
+            }.into_any(),
+        }}
+    }
 }

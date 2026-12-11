@@ -5,5 +5,6 @@ pub mod create_account;
 pub mod first_opening;
 pub mod launch;
 pub mod log_in;
+pub mod me;
 pub mod not_found;
 pub mod shell;

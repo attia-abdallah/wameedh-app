@@ -74,8 +74,8 @@ pub fn PhoneShell(
     on_inbox: Callback<()>,
     on_search: Callback<()>,
     /// The tab draws its own title (Me, as on P0.07 27:2174): no top bar.
-    #[prop(optional)]
-    bare: bool,
+    #[prop(optional, into)]
+    bare: Signal<bool>,
     children: Children,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
@@ -100,28 +100,16 @@ pub fn PhoneShell(
         }
     });
 
-    let bell_label = Signal::derive(move || {
-        let n = inbox.get();
-        let word = t(ui.lang.get(), "inbox", None);
-        if n == 0 { word } else { format!("{word}, {n}") }
-    });
-
     view! {
-        <div class="shell" class:shell-bare=bare>
+        <div class="shell" class:shell-bare=move || bare.get()>
             <Show when=move || offline.get()>
                 <p class="offline-line t-label-regular" role="status">
                     <IconView icon=Icon::Offline size=18 />
                     {tr("offline-line")}
                 </p>
             </Show>
-            {(!bare).then(|| view! { <TopBar title=title actions=Box::new(move || view! {
-                <button type="button" class="inbox-bell" aria-label=bell_label title=bell_label
-                    on:click=move |_| on_inbox.run(())>
-                    <IconView icon=Icon::Bell />
-                    <Show when=move || { inbox.get() > 0 }>
-                        <span class="inbox-count" aria-hidden="true">{move || inbox.get().to_string()}</span>
-                    </Show>
-                </button>
+            {move || (!bare.get()).then(|| view! { <TopBar title=title actions=Box::new(move || view! {
+                <InboxBell count=inbox on_click=on_inbox />
                 <IconButton icon=Icon::Search label=tr("search") on_click=on_search />
             }.into_any()) /> })}
             <div class="shell-content">{children()}</div>
@@ -133,6 +121,27 @@ pub fn PhoneShell(
                 view! { <TabBar tabs=tabs selected=index /> }
             }}
         </div>
+    }
+}
+
+/// The inbox bell of the phone's top bar (and of Me's own title row): the count of new
+/// items beside it, nothing when there are none.
+#[component]
+pub fn InboxBell(#[prop(into)] count: Signal<u32>, on_click: Callback<()>) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let label = Signal::derive(move || {
+        let n = count.get();
+        let word = t(ui.lang.get(), "inbox", None);
+        if n == 0 { word } else { format!("{word}, {n}") }
+    });
+    view! {
+        <button type="button" class="inbox-bell" aria-label=label title=label
+            on:click=move |_| on_click.run(())>
+            <IconView icon=Icon::Bell />
+            <Show when=move || { count.get() > 0 }>
+                <span class="inbox-count" aria-hidden="true">{move || count.get().to_string()}</span>
+            </Show>
+        </button>
     }
 }
 

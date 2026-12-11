@@ -139,14 +139,23 @@ pub enum SignupOutcome {
 }
 
 /// Creates the account in Supabase Auth; the database trigger makes its profile.
-pub async fn attempt(name: String, email: String, password: String) -> SignupOutcome {
+pub async fn attempt(
+    name: String,
+    email: String,
+    password: String,
+    lang: wameedh_core::Lang,
+) -> SignupOutcome {
     use wameedh_core::ErrorCode;
     use wameedh_supa::auth::{AuthError, SignUp};
     let Some(config) = wameedh_supa::SupaConfig::from_build_env() else {
         return SignupOutcome::Error(ErrorCode::D503);
     };
     let supa = wameedh_supa::Supa::new(config);
-    match supa.auth().sign_up(&name, &email, &password).await {
+    match supa
+        .auth()
+        .sign_up(&name, &email, &password, lang.tag())
+        .await
+    {
         Ok(SignUp::CodeSent) => SignupOutcome::Verify(email),
         Ok(SignUp::Taken) => SignupOutcome::Stay(SignupState::Taken),
         // The only refusal the checks here let through is a password Supabase finds

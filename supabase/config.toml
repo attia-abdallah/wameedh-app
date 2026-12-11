@@ -22,6 +22,18 @@ minimum_password_length = 8
 enable_signup = true
 enable_confirmations = true
 otp_length = 6
+# P0.12 and P0.14 say the code works for 10 minutes.
+otp_expiry = 600
+
+# The code emails, in the person's language (the live project has the same text,
+# pasted in the dashboard). Sent from wameedhapp@gmail.com (decided 11 Dec).
+[auth.email.template.confirmation]
+subject = "Wameedh code"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Wameedh code"
+content_path = "./supabase/templates/recovery.html"
 
 # Not needed for the tests: they keep CI fast.
 [studio]

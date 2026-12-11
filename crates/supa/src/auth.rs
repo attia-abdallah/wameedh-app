@@ -179,12 +179,14 @@ impl<'a> Auth<'a> {
         full_name: &str,
         email: &str,
         password: &str,
+        lang: &str,
     ) -> Result<SignUp, AuthError> {
         let res = self
             .post(
                 "signup",
                 None,
-                json!({ "email": email, "password": password, "data": { "full_name": full_name } }),
+                // The language picks the code emails' language (supabase/templates).
+                json!({ "email": email, "password": password, "data": { "full_name": full_name, "lang": lang } }),
             )
             .await?;
         let body: serde_json::Value = res.json().await?;

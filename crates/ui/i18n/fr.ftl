@@ -84,3 +84,13 @@ signup-offline = Tu es hors ligne. Connecte-toi à Internet pour continuer
 signup-note = Un compte garde tes tickets et tes certificats. Il ne fait pas de toi un membre et ne t’engage à rien.
 signup-button = Créer le compte
 signup-have-one = Déjà un compte ?
+
+# P0.17 Me (visitor and account, not a member)
+me-visitor-lead = Connecte-toi pour voir tes tickets, tes certificats et ta carte de membre.
+me-about = À propos de Wameedh
+me-yours = À toi
+me-tickets = Mes tickets
+me-certificates = Certificats
+me-none-yet = Aucun pour l’instant
+me-account = Compte
+me-edit-profile = Modifier le profil

@@ -201,6 +201,20 @@
 /* A tab that draws its own title (Me on P0.07): the title starts the body. */
 .shell-bare .shell-content { padding-block-start: 0; }
 .me-title { margin: 0; color: var(--ink); }
+/* P0.17 Me (32:4095, 32:4155): phone 8 from the status bar, 16 in, 12 between blocks;
+   PC a 520 column, 40 by 48 in, 16 between blocks (32:4414). */
+.me { display: flex; flex-direction: column; gap: var(--space-12); padding-block-start: var(--space-8); }
+.me-head { display: flex; align-items: center; gap: var(--space-8); block-size: 40px; }
+.me-head .me-title { flex: 1; min-inline-size: 0; }
+.me-head .inbox-bell { block-size: 40px; padding: var(--space-8); }
+.me-lead, .me-name, .me-handle { margin: 0; }
+.me-lead, .me-handle { color: var(--copy); }
+.me-name { color: var(--ink); }
+.me-identity { display: flex; flex-direction: column; gap: var(--space-4); }
+.me-identity:empty { display: none; }
+.me-group { display: contents; }
+.me > .btn { align-self: stretch; }
+.me-pc { inline-size: 520px; max-inline-size: 100%; gap: var(--space-16); padding: var(--space-40) var(--space-48); box-sizing: content-box; }
 
 /* A message above a form (P0.10 Message): neutral on raised (offline, A-429), or the
    error tint with the alert icon in the error colour and the text in Ink. */

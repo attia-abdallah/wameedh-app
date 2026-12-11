@@ -85,3 +85,13 @@ signup-offline = أنت دون اتصال. اتصل بالإنترنت للمت�
 signup-note = يحفظ الحساب تذاكرك وشهاداتك. لا يجعلك عضوًا ولا يُلزمك بشيء.
 signup-button = إنشاء الحساب
 signup-have-one = لديك حساب؟
+
+# P0.17 Me (visitor and account, not a member)
+me-visitor-lead = سجّل الدخول لترى تذاكرك وشهاداتك وبطاقة العضوية.
+me-about = عن وميض
+me-yours = لك
+me-tickets = تذاكري
+me-certificates = الشهادات
+me-none-yet = لا شيء بعد
+me-account = الحساب
+me-edit-profile = تعديل الملف

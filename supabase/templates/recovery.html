@@ -1,0 +1,24 @@
+<!-- Wameedh code email. Supabase fills {{ .Token }}; the language is the one the
+     person used when signing up (user metadata "lang"), English when unknown. -->
+{{ $l := or .Data.lang "en" }}
+<div style="font-family: 'IBM Plex Sans', Arial, sans-serif; font-size: 16px; line-height: 24px; color: #1b1f27; max-width: 480px;">
+{{ if eq $l "ar" }}
+<div dir="rtl" lang="ar" style="font-family: 'IBM Plex Sans Arabic', Arial, sans-serif;">
+<p style="margin: 0;">رمزك لإعادة تعيين كلمة مرور وميض:</p>
+<p style="font-family: 'IBM Plex Mono', monospace; font-size: 32px; line-height: 40px; letter-spacing: 4px; margin: 16px 0;">{{ .Token }}</p>
+<p style="margin: 0; color: #4a5263;">صالح لمدة 10 دقائق. إن لم تطلبه، تجاهل هذه الرسالة؛ كلمة مرورك لا تتغيّر.</p>
+</div>
+{{ else if eq $l "fr" }}
+<div lang="fr">
+<p style="margin: 0;">Ton code pour réinitialiser ton mot de passe Wameedh :</p>
+<p style="font-family: 'IBM Plex Mono', monospace; font-size: 32px; line-height: 40px; letter-spacing: 4px; margin: 16px 0;">{{ .Token }}</p>
+<p style="margin: 0; color: #4a5263;">Il est valable 10 minutes. Si tu ne l’as pas demandé, ignore cet e-mail : ton mot de passe ne change pas.</p>
+</div>
+{{ else }}
+<div lang="en">
+<p style="margin: 0;">Your code to reset your Wameedh password:</p>
+<p style="font-family: 'IBM Plex Mono', monospace; font-size: 32px; line-height: 40px; letter-spacing: 4px; margin: 16px 0;">{{ .Token }}</p>
+<p style="margin: 0; color: #4a5263;">It works for 10 minutes. If you didn’t ask for it, you can ignore this email; your password stays the same.</p>
+</div>
+{{ end }}
+</div>
