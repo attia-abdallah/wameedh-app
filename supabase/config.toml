@@ -25,9 +25,6 @@ otp_length = 6
 [studio]
 enabled = false
 
-[inbucket]
-enabled = false
-
 [storage]
 enabled = false
 

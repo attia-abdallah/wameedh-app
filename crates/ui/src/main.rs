@@ -1,7 +1,7 @@
 //! Entry point of the Wameedh interface (web, and inside Tauri).
 
 mod app;
-#[allow(dead_code, reason = "controls are used as screens are built")]
+#[allow(dead_code, unused_imports, reason = "controls are used as screens are built")]
 mod controls;
 #[cfg(debug_assertions)]
 mod gallery;

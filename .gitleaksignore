@@ -1,0 +1,4 @@
+# Known false positives, checked by hand (11 Dec 2026). Each is the Figma file key,
+# the public address of the design file (also in CLAUDE.md); it grants no access.
+b8c87b68096db700214fca3c93eac8532823bda0:docs/decisions/figma-state.json:generic-api-key:3
+b8c87b68096db700214fca3c93eac8532823bda0:tools/export-figma.ps1:generic-api-key:24

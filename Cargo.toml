@@ -34,7 +34,8 @@ codegen-units = 1
 lto = true
 opt-level = "z"   # small WASM: the web app and the phone download it
 panic = "abort"
-strip = true
+# No `strip`: it removes the section wasm-opt reads to know which WASM features
+# are in use, and the release build fails. Release builds carry no debug info anyway.
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
