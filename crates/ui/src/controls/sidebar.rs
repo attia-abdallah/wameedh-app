@@ -1,12 +1,12 @@
-//! PC sidebar (Figma 15:293): 264 wide, or 72 when collapsed (icons with tooltips).
+//! PC sidebar (Figma 15:293): 264 wide, or 56 when collapsed (icons with tooltips).
 //! The logo, the jump field that opens the command palette (Ctrl K), the main places,
 //! then Manage with only the tools the person has powers for, and Settings at the
 //! bottom. The caller passes only what the person may see.
 //!
-//! Folding (abdallah, 11 Dec, option F): open, a sidebar toggle ends the logo row;
-//! folded, there is no extra row: hovering anywhere on the sidebar (or focusing the
-//! bulb) turns the bulb into the toggle, and clicking it opens the sidebar. Clicking
-//! anywhere on the folded sidebar that isn't one of its buttons opens it too.
+//! Folding (abdallah, 11 Dec, option B with E): open, a sidebar toggle ends the logo
+//! row; folded, the bulb stays at the top and the open button sits under it, always
+//! visible. Clicking anywhere on the folded sidebar that isn't one of its buttons
+//! opens it too. Rows are 36 tall (design rules: 32 to 36).
 
 use leptos::prelude::*;
 
@@ -76,12 +76,11 @@ pub fn Sidebar(
         Some(cb) => view! {
             <button type="button" class="sidebar-open" aria-label=move || toggle_label.get() title=tip
                 aria-expanded="false" on:click=move |_| cb.run(())>
-                <span class="open-mark"><SmallMark /></span>
-                <span class="open-icon"><IconView icon=Icon::Sidebar size=24 /></span>
+                <IconView icon=Icon::Sidebar size=20 />
             </button>
         }
         .into_any(),
-        None => view! { <SmallMark /> }.into_any(),
+        None => ().into_any(),
     }
     };
 
@@ -98,23 +97,32 @@ pub fn Sidebar(
                 }
             }>
             <div class="sidebar-brand">
-                <Show when=move || expanded.get() fallback=folded>
+                <Show when=move || expanded.get() fallback=|| view! { <SmallMark /> }>
                     <Lockup />
                     {toggle()}
                 </Show>
             </div>
-            <Show when=move || expanded.get()>
+            <Show when=move || expanded.get() fallback=move || view! {
+                {folded()}
+                <div class="sidebar-gap-4"></div>
+                <hr class="sidebar-rule" />
+                <div class="sidebar-gap-4"></div>
+            }>
                 <button type="button" class="jump" on:click=move |_| on_jump.run(())>
                     <IconView icon=Icon::Search size=18 />
                     <span class="jump-text t-label-regular">{jump_label}</span>
                     <kbd class="jump-keys t-caption">"Ctrl K"</kbd>
                 </button>
+                <div class="sidebar-gap-8"></div>
             </Show>
-            <div class="sidebar-gap-8"></div>
             {main_view}
             {has_manage.then(|| view! {
-                <div class="sidebar-gap-16"></div>
-                <Show when=move || expanded.get() fallback=|| view! { <hr class="sidebar-rule" /> }>
+                <Show when=move || expanded.get() fallback=|| view! {
+                    <div class="sidebar-gap-4"></div>
+                    <hr class="sidebar-rule" />
+                    <div class="sidebar-gap-4"></div>
+                }>
+                    <div class="sidebar-gap-16"></div>
                     <p class="sidebar-heading t-caption">{manage_label}</p>
                 </Show>
                 {manage_view}
