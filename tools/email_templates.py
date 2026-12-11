@@ -4,6 +4,12 @@ Design chosen by abdallah on 11 Dec 2026: the Night look of the app, the
 bilingual lockup (WAMEEDH over وميض), and the copper trace through the steps,
 the code on the step it belongs to, in mineral blue (the one light).
 
+Every size comes from the identity guide: the type scale (section 4, Arabic one
+step larger), the 4 pt spacing grid and the radius scale (section 5), the trace
+(section 6: line 2, via 12 with a 2 ring, filled for the start and for "here",
+open for next), and the logo at its minimum (capitals at least 20 px tall) with
+its clear space (section 2).
+
 Emails are built with tables and inline styles only, because Gmail and Outlook
 drop positioning, classes and web fonts. Run: python tools/email_templates.py
 Optional: --preview <dir> also writes one HTML file per email and language,
@@ -15,10 +21,22 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LOGO = "https://raw.githubusercontent.com/attia-abdallah/wameedh-app/main/supabase/templates/wameedh-email-logo.png"
+# The lockup is 1600 x 388; WAMEEDH's capitals are 173 of those 388 px tall.
+# At 224 px wide they are 24 px tall, above the 20 px minimum. The file is 2x.
+LOGO_W, LOGO_H = 224, 54
 
 # Night tokens (identity/tokens/tokens.json).
 PAGE, SURFACE, RAISED = "#080C12", "#121A26", "#1A2434"
 INK, COPY, MUTED, LIGHT, COPPER = "#E5ECF5", "#A7B5C7", "#7F8DA0", "#B7D4FA", "#BF8C6E"
+HAIRLINE = "#1E2632"  # the hairline token (#E5ECF5 at 9%) over Surface, flattened for email
+
+# Type scale (size, line height): Latin, then Arabic one step larger.
+SCALE = {
+    "title": {"latin": (24, 32), "ar": (25, 34)},
+    "body": {"latin": (16, 24), "ar": (17, 29)},
+    "label": {"latin": (14, 20), "ar": (15, 22)},
+    "caption": {"latin": (12, 16), "ar": (13, 20)},
+}
 
 TEXT = {
     "en": {
@@ -26,6 +44,7 @@ TEXT = {
         "signup": ("Finish creating your account", ["Account created", "Email code", "Your profile"]),
         "recovery": ("Reset your password", ["Account found", "Email code", "New password"]),
         "lead": "Enter this code in the app. It works for 10 minutes.",
+        "preheader": "{code} is your Wameedh code. It works for 10 minutes.",
         "ignore_signup": "If you didn’t ask for it, you can ignore this email.",
         "ignore_recovery": "If you didn’t ask for it, you can ignore this email; your password stays the same.",
         "foot": "Wameedh Scientific Club, IGEE, University of Boumerdès",
@@ -35,6 +54,7 @@ TEXT = {
         "signup": ("Termine la création de ton compte", ["Compte créé", "Code e-mail", "Ton profil"]),
         "recovery": ("Réinitialise ton mot de passe", ["Compte trouvé", "Code e-mail", "Nouveau mot de passe"]),
         "lead": "Saisis ce code dans l’app. Il est valable 10 minutes.",
+        "preheader": "{code} est ton code Wameedh. Il est valable 10 minutes.",
         "ignore_signup": "Si tu ne l’as pas demandé, ignore cet e-mail.",
         "ignore_recovery": "Si tu ne l’as pas demandé, ignore cet e-mail : ton mot de passe ne change pas.",
         "foot": "Club scientifique Wameedh, IGEE, Université de Boumerdès",
@@ -44,6 +64,7 @@ TEXT = {
         "signup": ("أكمل إنشاء حسابك", ["تم إنشاء الحساب", "رمز البريد", "ملفك"]),
         "recovery": ("أعد تعيين كلمة المرور", ["تم العثور على الحساب", "رمز البريد", "كلمة مرور جديدة"]),
         "lead": "أدخل هذا الرمز في التطبيق. صالح لمدة 10 دقائق.",
+        "preheader": "رمز وميض الخاص بك: {code}. صالح لمدة 10 دقائق.",
         "ignore_signup": "إن لم تطلبه، تجاهل هذه الرسالة.",
         "ignore_recovery": "إن لم تطلبه، تجاهل هذه الرسالة؛ كلمة مرورك لا تتغيّر.",
         "foot": "نادي وميض العلمي، IGEE، جامعة بومرداس",
@@ -57,50 +78,61 @@ def font(lang):
     return "'IBM Plex Sans',Arial,sans-serif"
 
 
+def type_(role, lang):
+    size, line = SCALE[role]["ar" if lang == "ar" else "latin"]
+    return f"font-size:{size}px;line-height:{line}px"
+
+
+NIL = "font-size:0;line-height:0"
+
+
 def bar(height):
     """A piece of the trace: 2 px wide, centred in the 12 px column."""
-    if not height:
-        return ""
-    return (f'<div style="width:2px;height:{height}px;background:{COPPER};margin:0 auto;'
-            f'font-size:0;line-height:0">&nbsp;</div>')
+    return f'<div style="width:2px;height:{height}px;background:{COPPER};margin:0 auto;{NIL}">&nbsp;</div>'
+
+
+def space(height):
+    return f'<div style="height:{height}px;{NIL}">&nbsp;</div>'
 
 
 def via(filled):
-    """A via: 12 px across with a 2 px ring; the first step's is filled."""
+    """A via: 12 px across with a 2 px ring; filled for the start and for "here"."""
     fill = COPPER if filled else SURFACE
     return (f'<div style="width:8px;height:8px;border:2px solid {COPPER};border-radius:6px;'
-            f'background:{fill};margin:0 auto;font-size:0;line-height:0">&nbsp;</div>')
+            f'background:{fill};margin:0 auto;{NIL}">&nbsp;</div>')
 
 
 def step(i, label, body, last, lang):
     """One step: a head row (via and label), then, unless it is the last, a row
     whose middle column is the copper line down to the next via. The line is a
     2 px table column with a background, the one way every email app draws it."""
-    current = i == 1
-    weight, colour = ("500", INK) if current else ("400", MUTED)
+    colour = INK if i == 1 else MUTED
     side = "right" if TEXT[lang]["dir"] == "rtl" else "left"
-    gap = f"padding-{side}:14px"
-    top = bar(5) if i else '<div style="height:5px;font-size:0;line-height:0">&nbsp;</div>'
+    gap = f"padding-{side}:16px"
+    line = SCALE["label"]["ar" if lang == "ar" else "latin"][1]
+    above = (line - 12) // 2
+    below = line - 12 - above
     head = (f'<tr><td colspan="3" width="12" valign="top" style="width:12px;padding:0">'
-            f'{top}{via(i == 0)}{bar(5) if not last else ""}</td>'
-            f'<td valign="top" style="padding:0;{gap};font-size:15px;line-height:22px;'
-            f'font-weight:{weight};color:{colour}">{label}</td></tr>')
+            f'{bar(above) if i else space(above)}{via(i < 2)}{bar(below) if not last else ""}</td>'
+            f'<td valign="top" style="padding:0;{gap};{type_("label", lang)};font-weight:500;'
+            f'color:{colour}">{label}</td></tr>')
     if last:
         return head
-    pad = "2px 0 20px" if body else "0 0 16px"
+    pad = "4px 0 24px" if body else "0 0 16px"
     return head + (
-        f'<tr><td width="5" style="width:5px;padding:0;font-size:0;line-height:0">&nbsp;</td>'
-        f'<td width="2" bgcolor="{COPPER}" style="width:2px;padding:0;background:{COPPER};font-size:0;line-height:0">&nbsp;</td>'
-        f'<td width="5" style="width:5px;padding:0;font-size:0;line-height:0">&nbsp;</td>'
+        f'<tr><td width="5" style="width:5px;padding:0;{NIL}">&nbsp;</td>'
+        f'<td width="2" bgcolor="{COPPER}" style="width:2px;padding:0;background:{COPPER};{NIL}">&nbsp;</td>'
+        f'<td width="5" style="width:5px;padding:0;{NIL}">&nbsp;</td>'
         f'<td style="padding:{pad};{gap}">{body}</td></tr>')
 
 
 def code_box(code):
     # The digits alone in their box, so a long press selects exactly the code.
+    # Plex Mono is the identity's font for codes people copy; 32/40 is the Large title step.
     return (f'<table role="presentation" cellpadding="0" cellspacing="0" border="0" dir="ltr"><tr>'
-            f'<td bgcolor="{RAISED}" style="background:{RAISED};border-radius:12px;padding:10px 18px;'
+            f'<td bgcolor="{RAISED}" style="background:{RAISED};border-radius:12px;padding:12px 20px;'
             f"font-family:'IBM Plex Mono',Menlo,Consolas,'Courier New',monospace;font-weight:500;"
-            f'font-size:28px;line-height:36px;letter-spacing:8px;color:{LIGHT};'
+            f'font-size:32px;line-height:40px;letter-spacing:8px;color:{LIGHT};'
             f'-webkit-user-select:all;user-select:all">{code}</td></tr></table>')
 
 
@@ -108,27 +140,33 @@ def body(kind, lang, code):
     t = TEXT[lang]
     title, steps = t[kind]
     ff = font(lang)
-    lead = f'<div style="font-size:15px;line-height:22px;color:{COPY};margin:0 0 12px">{t["lead"]}</div>'
+    lead = f'<div style="{type_("body", lang)};color:{COPY};margin:0 0 16px">{t["lead"]}</div>'
     rows = "".join(
         step(i, s, lead + code_box(code) if i == 1 else "", i == 2, lang) for i, s in enumerate(steps)
     )
-    return f'''<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{PAGE}" style="background:{PAGE}">
-<tr><td align="center" style="padding:32px 16px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="{t["dir"]}" lang="{lang}" style="max-width:480px;font-family:{ff}">
-<tr><td style="padding:0 4px 20px"><img src="{LOGO}" width="148" height="36" alt="Wameedh وميض" style="display:block;border:0;width:148px;height:auto"></td></tr>
-<tr><td bgcolor="{SURFACE}" style="background:{SURFACE};border-radius:16px;padding:24px">
-<div style="font-size:20px;line-height:28px;font-weight:500;color:{INK};margin:0 0 18px">{title}</div>
+    pre = t["preheader"].replace("{code}", code)
+    return f'''<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:{PAGE}">{pre}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{PAGE}" style="background:{PAGE}">
+<tr><td align="center" style="padding:40px 16px 48px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="{t["dir"]}" lang="{lang}" style="max-width:560px;font-family:{ff}">
+<tr><td style="padding:0 8px 32px"><img src="{LOGO}" width="{LOGO_W}" height="{LOGO_H}" alt="Wameedh وميض" style="display:block;border:0;width:{LOGO_W}px;height:auto"></td></tr>
+<tr><td bgcolor="{SURFACE}" style="background:{SURFACE};border-radius:16px;padding:32px 24px">
+<div style="{type_("title", lang)};font-weight:500;color:{INK};margin:0 0 24px">{title}</div>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">{rows}</table>
-<div style="font-size:13px;line-height:20px;color:{MUTED};margin:20px 0 0">{t["ignore_" + kind]}</div>
+<div style="height:1px;background:{HAIRLINE};margin:32px 0 16px;{NIL}">&nbsp;</div>
+<div style="{type_("label", lang)};color:{MUTED}">{t["ignore_" + kind]}</div>
 </td></tr>
-<tr><td style="padding:18px 4px 0;font-size:12px;line-height:18px;color:{MUTED}">{t["foot"]}</td></tr>
+<tr><td style="padding:24px 8px 0;{type_("caption", lang)};color:{MUTED}">{t["foot"]}</td></tr>
 </table></td></tr></table>'''
 
 
 def document(inner):
     return f'''<!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark"></head>
+<meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark">
+<title>Wameedh</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans+Arabic:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500&amp;display=swap" rel="stylesheet">
+</head>
 <body style="margin:0;padding:0;background:{PAGE}">
 {inner}
 </body></html>
@@ -140,7 +178,7 @@ def template(kind):
     parts = ["{{ $l := or .Data.lang \"en\" }}", "{{ if eq $l \"ar\" }}", body(kind, "ar", "{{ .Token }}"),
              "{{ else if eq $l \"fr\" }}", body(kind, "fr", "{{ .Token }}"), "{{ else }}",
              body(kind, "en", "{{ .Token }}"), "{{ end }}"]
-    head = ("<!-- Generated by tools/email_templates.py: edit that file, not this one. -->\n")
+    head = "<!-- Generated by tools/email_templates.py: edit that file, not this one. -->\n"
     return head + document("\n".join(parts))
 
 
