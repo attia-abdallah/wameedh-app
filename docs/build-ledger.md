@@ -42,6 +42,7 @@ Built in `crates/ui/src/controls/`, styled in `crates/ui/styles/controls.css`, s
 
 Questions for abdallah, found while building (nothing changed until Figma changes):
 1. **Switch in Arabic.** Figma keeps the switch unmirrored in Arabic (on is at the right), while design-rules 17 says the whole layout mirrors and Android puts on at the left in Arabic. Built as Figma for now.
+2. **P0.02 Arabic and French frames list the languages as "العربية, Français, العربية" (or "Français, Français, العربية").** The first row lost "English" when the frames were translated. Built with English, Français, العربية in every language; worth fixing in Figma (26:607, 26:657, 26:707, 26:756, 137:28675, 137:28719, 470:111995, 470:112041, 470:112085).
 
 ## Phase 0. Foundations (Figma page `P0 Foundations`, 7:84)
 
@@ -51,8 +52,8 @@ Questions for abdallah, found while building (nothing changed until Figma change
 | P0.01 Launch | 360 ms | phone | 26:223 | yes | 11 Dec, `#launch-360`: halo brightness profile within 2 of 255 of the Figma frame at every 10 px |
 | P0.01 Launch | full | phone, pc | 26:244 / 26:285 | yes | 11 Dec, phone; PC mark size 89.8 by 136.6 from 840 px wide (breakpoint to confirm with P0.07) |
 | P0.01 Launch | reduce motion | phone | 26:264 | yes | From the identity tokens: Ink at once, no halo |
-| P0.02 First opening | full | phone, pc | 26:312 / 26:412 | | |
-| P0.02 First opening | not ticked | phone | 26:363 | | |
+| P0.02 First opening | full | phone, pc | 26:312 / 26:412 | yes | 11 Dec: phone en/fr/ar and Frostlight (26:580) side by side, rows within 1 px; PC panel 520 wide in the window's middle, segments as Figma. Hover added on PC (design-rules 265) |
+| P0.02 First opening | not ticked | phone | 26:363 | yes | 11 Dec: the state it opens in; Continue at 40% until ticked |
 | P0.03 404 | full | phone, pc | 26:462 / 26:488 | | |
 | P0.04 Phone shell | full | phone | 27:705 | | |
 | P0.04 Phone shell | visitor | phone | 27:816 | | |

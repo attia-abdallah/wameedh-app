@@ -1,4 +1,5 @@
 //! Screens, one module per screen of docs/screen-map.md, built from their Figma frames
 //! (docs/build-ledger.md lists every frame and its state).
 
+pub mod first_opening;
 pub mod launch;

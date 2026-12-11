@@ -7,7 +7,15 @@ use wameedh_core::Lang;
 
 use crate::i18n::t;
 use crate::prefs::{self, Theme};
+use crate::screens::first_opening::FirstOpening;
 use crate::screens::launch::Launch;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Stage {
+    Launch,
+    FirstOpening,
+    App,
+}
 
 /// What every screen can read: the language and the theme in use.
 #[derive(Clone, Copy)]
@@ -49,6 +57,32 @@ pub fn App() -> impl IntoView {
     {
         return view! { <main id="app"><crate::gallery::Gallery /></main> }.into_any();
     }
+    // `#first` (debug builds) opens P0.02 straight away; `#first-ar-day` and the like
+    // pick the language and theme, and `-phone` the 393 wide frame.
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#first").map(str::to_string))
+    {
+        for part in rest.split('-').skip(1) {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><FirstOpening on_done=Callback::new(|_| ()) on_terms=Callback::new(|_| ()) /></main> }.into_any();
+    }
     // `#launch-360` (debug builds) holds the launch flash at 360 ms, to compare with
     // the Figma frame of that moment.
     #[cfg(debug_assertions)]
@@ -60,16 +94,25 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app" class="held" style=held><Launch on_done=Callback::new(|_| ()) /></main> }.into_any();
     }
 
-    // P0.01 first, then the screens after it as they are built.
-    let launched = RwSignal::new(false);
+    // P0.01 first; P0.02 until the terms are agreed on this device; then the app
+    // (the shell, P0.04 and P0.05, comes next; until then the plain mark).
+    let stage = RwSignal::new(Stage::Launch);
+    let after_launch = move || {
+        if prefs::agreed() {
+            Stage::App
+        } else {
+            Stage::FirstOpening
+        }
+    };
     view! {
         <main id="app">
-            <Show
-                when=move || launched.get()
-                fallback=move || view! { <Launch on_done=Callback::new(move |_| launched.set(true)) /> }
-            >
-                <img class="root-mark" src=mark alt=move || t(ui.lang.get(), "app-name", None) />
-            </Show>
+            {move || match stage.get() {
+                Stage::Launch => view! { <Launch on_done=Callback::new(move |_| stage.set(after_launch())) /> }.into_any(),
+                Stage::FirstOpening => view! {
+                    <FirstOpening on_done=Callback::new(move |_| stage.set(Stage::App)) on_terms=Callback::new(|_| ()) />
+                }.into_any(),
+                Stage::App => view! { <img class="root-mark" src=mark alt=move || t(ui.lang.get(), "app-name", None) /> }.into_any(),
+            }}
         </main>
     }
     .into_any()

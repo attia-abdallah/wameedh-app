@@ -5,6 +5,7 @@ use wameedh_core::Lang;
 
 const LANG_KEY: &str = "wameedh.lang";
 const THEME_KEY: &str = "wameedh.theme";
+const AGREED_KEY: &str = "wameedh.agreed";
 
 /// Night is the default; Frostlight is the day theme (`data-theme="day"` in the tokens).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -36,7 +37,6 @@ pub fn stored_lang() -> Option<Lang> {
         .and_then(Lang::from_tag)
 }
 
-#[expect(dead_code, reason = "used by P0.02 First opening and P0.20 Settings")]
 pub fn store_lang(lang: Lang) {
     if let Some(s) = storage() {
         let _ = s.set_item(LANG_KEY, lang.tag());
@@ -67,4 +67,17 @@ pub fn device_lang() -> Lang {
         .as_deref()
         .and_then(Lang::from_tag)
         .unwrap_or_default()
+}
+
+/// Whether the terms were agreed on this device (P0.02, the only prompt in the app).
+pub fn agreed() -> bool {
+    storage()
+        .and_then(|s| s.get_item(AGREED_KEY).ok().flatten())
+        .is_some()
+}
+
+pub fn store_agreed() {
+    if let Some(s) = storage() {
+        let _ = s.set_item(AGREED_KEY, "1");
+    }
 }

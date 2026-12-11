@@ -25,12 +25,15 @@ pub fn SmallMark(#[prop(optional, into)] label: Option<String>) -> impl IntoView
     }
 }
 
-/// The horizontal lockup: mark and WAMEEDH, or mark and وميض in Arabic.
+/// The horizontal lockup (mark and WAMEEDH, or mark and وميض in Arabic), or with
+/// `bilingual` the mark with WAMEEDH over وميض.
 #[component]
-pub fn Lockup() -> impl IntoView {
+pub fn Lockup(#[prop(optional)] bilingual: bool) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let src = move || {
-        let kind = if ui.lang.get() == Lang::Ar {
+        let kind = if bilingual {
+            "bilingual"
+        } else if ui.lang.get() == Lang::Ar {
             "arabic"
         } else {
             "horizontal"
@@ -48,5 +51,5 @@ pub fn Lockup() -> impl IntoView {
             "Wameedh"
         }
     };
-    view! { <img class="lockup" src=src alt=alt /> }
+    view! { <img class="lockup" class:lockup-bilingual=bilingual src=src alt=alt /> }
 }

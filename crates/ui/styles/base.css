@@ -49,3 +49,7 @@ a { color: inherit; }
 .g-side .sidebar { min-block-size: 900px; }
 /* Debug: `#launch-360` holds the launch animations at that moment. */
 .held .flash .mark, .held .flash .halo { animation-delay: var(--held); animation-play-state: paused; }
+/* Debug: `-phone` in the address lays the app out 393 wide and 788 high (the S24+
+   frame in Figma, inside its status bar and home indicator), for screenshots. */
+body[data-frame="phone"] { inline-size: 393px; }
+body[data-frame="phone"] #app { min-block-size: 788px; block-size: 788px; }
