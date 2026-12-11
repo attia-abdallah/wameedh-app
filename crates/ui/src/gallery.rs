@@ -493,3 +493,129 @@ pub fn PcShellPreview(state: String) -> impl IntoView {
         </PcShell>
     }
 }
+
+/// P0.06 states with Figma's sample results over the PC shell:
+/// `#palette-<full|recent|none|searching|offline>[-ar|-fr][-day]`. The results are
+/// Figma's; the real ones come from the search of each phase.
+#[component]
+pub fn PalettePreview(state: String) -> impl IntoView {
+    use crate::screens::shell::{PcShell, Tool};
+    use fluent_bundle::FluentArgs;
+    let ui = expect_context::<Ui>();
+    let lang = ui.lang.get_untracked();
+    let p = move |en: &str, fr: &str, ar: &str| -> String {
+        match lang {
+            Lang::Fr => fr,
+            Lang::Ar => ar,
+            _ => en,
+        }
+        .to_string()
+    };
+    let tr = move |id: &str| crate::i18n::t(lang, id, None);
+    let item = |icon, title: String, meta: Option<String>| PaletteItem {
+        icon,
+        title,
+        meta,
+        run: Callback::new(|_| ()),
+    };
+    let recent = state == "recent";
+    let query = RwSignal::new(match state.as_str() {
+        "recent" => String::new(),
+        "none" => "kikad".to_string(),
+        _ => "kicad".to_string(),
+    });
+    let first = if recent {
+        PaletteGroup {
+            heading: tr("palette-recent"),
+            items: vec![
+                item(
+                    Icon::Workshop,
+                    p("Embedded Systems", "Systèmes embarqués", "الأنظمة المدمجة"),
+                    Some(p("Tue 8 Dec", "Mar. 8 déc.", "الثلاثاء 8 ديسمبر")),
+                ),
+                item(
+                    Icon::Me,
+                    p("Ayoub Bensalem", "Ayoub Bensalem", "أيوب بن سالم"),
+                    Some(tr("tool-people")),
+                ),
+            ],
+        }
+    } else {
+        PaletteGroup {
+            heading: tr("tab-workshops"),
+            items: vec![
+                item(
+                    Icon::Workshop,
+                    p(
+                        "PCB design in KiCad",
+                        "Conception de PCB sous KiCad",
+                        "تصميم الدارات المطبوعة في KiCad",
+                    ),
+                    Some(p(
+                        "Published, 18 of 24 seats",
+                        "Publié, 18 places sur 24",
+                        "منشورة، 18 من 24 مقعدًا",
+                    )),
+                ),
+                item(
+                    Icon::Workshop,
+                    p(
+                        "PCB design in KiCad 2025",
+                        "Conception de PCB sous KiCad 2025",
+                        "تصميم الدارات المطبوعة في KiCad 2025",
+                    ),
+                    Some(p("Past", "Passés", "السابقة")),
+                ),
+            ],
+        }
+    };
+    let export = if recent {
+        p(
+            "Export applicants to CSV",
+            "Exporter les candidats en CSV",
+            "تصدير المترشحين إلى CSV",
+        )
+    } else {
+        p(
+            "Export KiCad applicants to CSV",
+            "Exporter les candidats KiCad en CSV",
+            "تصدير مترشحي KiCad إلى CSV",
+        )
+    };
+    let actions = PaletteGroup {
+        heading: tr("palette-actions"),
+        items: vec![
+            item(
+                Icon::Plus,
+                p("New workshop", "Nouvel atelier", "ورشة جديدة"),
+                Some("Ctrl N".into()),
+            ),
+            item(Icon::Export, export, None),
+        ],
+    };
+    let groups = vec![first, actions];
+    let no_results = (state == "none").then(|| {
+        let mut a = FluentArgs::new();
+        a.set("query", "kikad");
+        let line = crate::i18n::t(lang, "palette-none", Some(&a));
+        let mut b = FluentArgs::new();
+        b.set("suggestion", "KiCad");
+        let hint = format!(
+            "{} {}",
+            tr("palette-none-hint"),
+            crate::i18n::t(lang, "palette-did-you-mean", Some(&b))
+        );
+        (line, hint)
+    });
+    view! {
+        <PcShell expanded=RwSignal::new(true) tools=Tool::ALL.to_vec() selected=RwSignal::new("workshops")
+            on_jump=Callback::new(|_| ())>
+            <span></span>
+        </PcShell>
+        <CommandPalette open=RwSignal::new(true) query=query groups=Signal::stored(groups)
+            label=tr("jump") placeholder=tr("palette-placeholder")
+            loading=state == "searching"
+            offline=(state == "offline").then(|| tr("palette-offline"))
+            no_results=no_results />
+    }
+}

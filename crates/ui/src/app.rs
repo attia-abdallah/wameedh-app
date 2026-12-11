@@ -116,6 +116,29 @@ pub fn App() -> impl IntoView {
         }
         .into_any();
     }
+    // address: #palette-{full,recent,none,searching,offline} | P0.06 Command palette | Ctrl K over the PC shell, with Figma's sample results | lang day
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#palette-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::gallery::PalettePreview state=state /></main> }
+            .into_any();
+    }
     // address: #pcshell-{full,empty,collapsed,hover,loading,offline} | P0.05 PC shell | The sidebar and a list with its inspector, with Figma's sample rows; hover is the folded sidebar hovered (bulb turned toggle) | lang day
     #[cfg(debug_assertions)]
     if let Some(rest) = window()

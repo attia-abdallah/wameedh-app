@@ -2,10 +2,15 @@
 //! wide, 108 below the top of the window, over the page scrim at 60%. Keyboard first:
 //! arrows move, Enter runs, Esc closes. It opens in 0 ms. The caller builds the
 //! results from the query and lists only what the person's powers allow.
+//!
+//! States (P0.06): recent (empty field, its placeholder, recent items and actions),
+//! no results (a line and a hint inside the panel), searching (skeleton rows) and
+//! offline (a message under the field, then what is saved on this device).
 
 use leptos::html;
 use leptos::prelude::*;
 
+use super::SkeletonRow;
 use crate::icons::{Icon, IconView};
 
 #[derive(Clone)]
@@ -31,6 +36,18 @@ pub fn CommandPalette(
     /// The field's accessible name.
     #[prop(into)]
     label: Signal<String>,
+    /// Shown in the empty field.
+    #[prop(optional, into)]
+    placeholder: Signal<String>,
+    /// Results are on their way: skeleton rows replace them.
+    #[prop(optional, into)]
+    loading: Signal<bool>,
+    /// The offline message, shown under the field when there is no connection.
+    #[prop(optional, into)]
+    offline: Signal<Option<String>>,
+    /// The line and the hint shown when the query matches nothing.
+    #[prop(optional, into)]
+    no_results: Signal<Option<(String, String)>>,
 ) -> impl IntoView {
     let dialog = NodeRef::<html::Dialog>::new();
     let input = NodeRef::<html::Input>::new();
@@ -129,11 +146,29 @@ pub fn CommandPalette(
                     <IconView icon=Icon::Search />
                     <input class="field-input t-body" node_ref=input type="text" role="combobox" aria-expanded="true"
                         aria-label=move || label.get()
+                        placeholder=move || placeholder.get()
                         prop:value=move || query.get()
                         on:input=move |ev| query.set(event_target_value(&ev))
                         on:keydown=on_key />
                 </div>
-                {list}
+                {move || offline.get().map(|m| view! {
+                    <p class="palette-offline t-label-regular" role="status">
+                        <IconView icon=Icon::Offline size=18 />
+                        <span>{m}</span>
+                    </p>
+                })}
+                {move || if loading.get() {
+                    (0..4).map(|_| view! { <SkeletonRow /> }).collect_view().into_any()
+                } else if let Some((line, hint)) = no_results.get() {
+                    view! {
+                        <div class="palette-none" role="status">
+                            <p class="t-body">{line}</p>
+                            <p class="t-caption">{hint}</p>
+                        </div>
+                    }.into_any()
+                } else {
+                    list().into_any()
+                }}
             </div>
         </dialog>
     }

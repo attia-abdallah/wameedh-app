@@ -77,11 +77,11 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.05 PC shell | collapsed, hover, GNOME | pc | 557:141692 | yes | Added 11 Dec (question 6): hovering the folded sidebar (or focusing the bulb) turns the bulb into the toggle (`#pcshell-hover`); open, the toggle ends the logo row, centre at 236, 33.6 as Figma. Ctrl B does the same; the choice is kept on the device. The icon mirrors in Arabic (fixed in Figma first). Also 557:141920 frostlight en, 557:142111 night ar, 557:142339 frostlight ar, 557:142530 night fr |
 | P0.05 PC shell | loading | pc | 135:28544 | yes | 11 Dec: 7 skeleton rows in the list, 4 in the inspector |
 | P0.05 PC shell | offline | pc | 135:28744 | yes | 11 Dec: the message sits in the list pane, under the title, with Figma's longer PC wording |
-| P0.06 Command palette | full | pc | 27:1748 | | |
-| P0.06 Command palette | recent | pc | 27:1897 | | |
-| P0.06 Command palette | no results | pc | 27:2033 | | |
-| P0.06 Command palette | searching | pc | 135:28906 | | |
-| P0.06 Command palette | offline | pc | 135:29089 | | |
+| P0.06 Command palette | full | pc | 27:1748 | yes | 11 Dec: en, fr, ar and Frostlight (`#palette-full`) side by side within 1 px over the PC shell, scrim at 60%. Figma fixed first: the Arabic palette frames were not mirrored (search icon and row icons on the left, the status running into the title); now mirrored like the offline frame, in every Arabic state. The panel's 1 px border now sits outside its content, as in Figma |
+| P0.06 Command palette | recent | pc | 27:1897 | yes | 11 Dec: empty field with its placeholder, Recent then Actions (`#palette-recent`), en, fr, ar, Frostlight Arabic |
+| P0.06 Command palette | no results | pc | 27:2033 | yes | 11 Dec: the line and its hint inside the panel, padding 20 (`#palette-none`); the hint ends with the suggestion when there is one |
+| P0.06 Command palette | searching | pc | 135:28906 | yes | 11 Dec: 4 skeleton rows under the field (`#palette-searching`) |
+| P0.06 Command palette | offline | pc | 135:29089 | yes | 11 Dec: the message under the field, then what is saved on this PC (`#palette-offline`) |
 | P0.07 Web shell | iPhone Safari, Me | phone | 27:2174 | | |
 | P0.07 Web shell | full | web | 27:2222 | | |
 | P0.07 Web shell | offline | web | 135:29262 | | |
