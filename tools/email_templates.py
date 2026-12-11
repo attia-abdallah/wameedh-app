@@ -77,17 +77,17 @@ def step(i, label, body, last, lang):
     whose middle column is the copper line down to the next via. The line is a
     2 px table column with a background, the one way every email app draws it."""
     current = i == 1
-    weight, colour = ("600", INK) if current else ("400", MUTED)
+    weight, colour = ("500", INK) if current else ("400", MUTED)
     side = "right" if TEXT[lang]["dir"] == "rtl" else "left"
     gap = f"padding-{side}:14px"
-    top = bar(4) if i else '<div style="height:4px;font-size:0;line-height:0">&nbsp;</div>'
+    top = bar(5) if i else '<div style="height:5px;font-size:0;line-height:0">&nbsp;</div>'
     head = (f'<tr><td colspan="3" width="12" valign="top" style="width:12px;padding:0">'
-            f'{top}{via(i == 0)}{bar(4) if not last else ""}</td>'
-            f'<td valign="top" style="padding:0;{gap};font-size:14px;line-height:20px;'
+            f'{top}{via(i == 0)}{bar(5) if not last else ""}</td>'
+            f'<td valign="top" style="padding:0;{gap};font-size:15px;line-height:22px;'
             f'font-weight:{weight};color:{colour}">{label}</td></tr>')
     if last:
         return head
-    pad = "6px 0 22px" if body else "0 0 18px"
+    pad = "2px 0 20px" if body else "0 0 16px"
     return head + (
         f'<tr><td width="5" style="width:5px;padding:0;font-size:0;line-height:0">&nbsp;</td>'
         f'<td width="2" bgcolor="{COPPER}" style="width:2px;padding:0;background:{COPPER};font-size:0;line-height:0">&nbsp;</td>'
@@ -98,9 +98,9 @@ def step(i, label, body, last, lang):
 def code_box(code):
     # The digits alone in their box, so a long press selects exactly the code.
     return (f'<table role="presentation" cellpadding="0" cellspacing="0" border="0" dir="ltr"><tr>'
-            f'<td bgcolor="{RAISED}" style="background:{RAISED};border-radius:12px;padding:14px 20px;'
+            f'<td bgcolor="{RAISED}" style="background:{RAISED};border-radius:12px;padding:10px 18px;'
             f"font-family:'IBM Plex Mono',Menlo,Consolas,'Courier New',monospace;font-weight:500;"
-            f'font-size:34px;line-height:40px;letter-spacing:6px;color:{LIGHT};'
+            f'font-size:28px;line-height:36px;letter-spacing:8px;color:{LIGHT};'
             f'-webkit-user-select:all;user-select:all">{code}</td></tr></table>')
 
 
@@ -108,18 +108,18 @@ def body(kind, lang, code):
     t = TEXT[lang]
     title, steps = t[kind]
     ff = font(lang)
-    lead = f'<div style="font-size:16px;line-height:24px;color:{COPY};margin:0 0 14px">{t["lead"]}</div>'
+    lead = f'<div style="font-size:15px;line-height:22px;color:{COPY};margin:0 0 12px">{t["lead"]}</div>'
     rows = "".join(
         step(i, s, lead + code_box(code) if i == 1 else "", i == 2, lang) for i, s in enumerate(steps)
     )
     return f'''<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="{PAGE}" style="background:{PAGE}">
 <tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" dir="{t["dir"]}" lang="{lang}" style="max-width:480px;font-family:{ff}">
-<tr><td style="padding:0 4px 24px"><img src="{LOGO}" width="200" height="49" alt="Wameedh وميض" style="display:block;border:0;width:200px;height:auto"></td></tr>
-<tr><td bgcolor="{SURFACE}" style="background:{SURFACE};border-radius:16px;padding:24px 22px">
-<div style="font-size:24px;line-height:32px;font-weight:500;color:{INK};margin:0 0 20px">{title}</div>
+<tr><td style="padding:0 4px 20px"><img src="{LOGO}" width="148" height="36" alt="Wameedh وميض" style="display:block;border:0;width:148px;height:auto"></td></tr>
+<tr><td bgcolor="{SURFACE}" style="background:{SURFACE};border-radius:16px;padding:24px">
+<div style="font-size:20px;line-height:28px;font-weight:500;color:{INK};margin:0 0 18px">{title}</div>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">{rows}</table>
-<div style="font-size:14px;line-height:20px;color:{MUTED};margin:22px 0 0">{t["ignore_" + kind]}</div>
+<div style="font-size:13px;line-height:20px;color:{MUTED};margin:20px 0 0">{t["ignore_" + kind]}</div>
 </td></tr>
 <tr><td style="padding:18px 4px 0;font-size:12px;line-height:18px;color:{MUTED}">{t["foot"]}</td></tr>
 </table></td></tr></table>'''
