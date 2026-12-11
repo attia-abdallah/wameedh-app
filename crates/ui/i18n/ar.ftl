@@ -32,6 +32,7 @@ this-week = هذا الأسبوع
 see-all = عرض الكل
 
 ## P0.05 PC shell
+home = الرئيسية
 jump = ابحث أو انتقل إلى
 settings = الإعدادات
 tool-people = الأشخاص

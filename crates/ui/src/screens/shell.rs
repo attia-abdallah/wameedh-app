@@ -308,7 +308,8 @@ pub fn PcShell(
         <div class="pc-shell">
             <Sidebar expanded=expanded.into() main=main manage=manage manage_label=tr("tab-manage")
                 settings=nav("settings", Icon::Manage, "settings") selected=selected
-                jump_label=tr("jump") on_jump=on_jump on_toggle=toggle toggle_label=toggle_label
+                jump_label=tr("jump") on_jump=on_jump
+                on_home=Callback::new(move |_| selected.set("workshops")) home_label=tr("home") on_toggle=toggle toggle_label=toggle_label
                 force_hover=force_hover />
             <div class="pc-main" node_ref=main_ref>{children()}</div>
             <CommandPalette open=palette query=query groups=groups label=tr("jump")

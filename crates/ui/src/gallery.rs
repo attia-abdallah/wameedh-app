@@ -228,6 +228,7 @@ pub fn Gallery() -> impl IntoView {
                             selected=RwSignal::new("workshops")
                             jump_label=pick("Search or jump to", "ابحث أو انتقل إلى")
                             on_jump=Callback::new(|_| ())
+                            on_home=Callback::new(|_| ()) home_label=pick("Home", "الرئيسية")
                         />
                     }
                 }).collect_view()}

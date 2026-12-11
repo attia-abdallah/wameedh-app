@@ -131,7 +131,8 @@
 
 /* P0.05 PC shell (27:1264): the sidebar, then the section. The window frame is the
    system's own, above all this. */
-.pc-shell { flex: 1; display: flex; min-block-size: 100dvh; background: var(--page); }
+.pc-shell { flex: 1; display: flex; min-block-size: 100dvh; background: var(--page); overflow-x: clip; }
+/* The section slides with the sidebar edge (transform), so it must never make a scrollbar. */
 .pc-main { flex: 1; min-inline-size: 0; display: flex; }
 /* List pane: 440 wide, 24 in, 12 between blocks, a hairline at its end. */
 .list-pane {

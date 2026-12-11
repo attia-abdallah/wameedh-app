@@ -6,7 +6,7 @@
 //! Folding (abdallah, 11 Dec, option B with E): open, a sidebar toggle ends the logo
 //! row; folded, the bulb stays at the top and the open button sits under it, always
 //! visible. Clicking anywhere on the folded sidebar that isn't one of its buttons
-//! opens it too. Rows are 36 tall (design rules: 32 to 36).
+//! opens it too. The logo is a button: it goes home (Workshops) and never opens it. Rows are 36 tall (design rules: 32 to 36).
 
 use leptos::prelude::*;
 
@@ -31,6 +31,9 @@ pub fn Sidebar(
     selected: RwSignal<&'static str>,
     #[prop(into)] jump_label: Signal<String>,
     on_jump: Callback<()>,
+    /// The logo goes home (the first tab); folded, it does not open the sidebar.
+    on_home: Callback<()>,
+    #[prop(into)] home_label: Signal<String>,
     /// Folds or opens the sidebar; none shows no toggle.
     #[prop(optional)]
     on_toggle: Option<Callback<()>>,
@@ -96,8 +99,11 @@ pub fn Sidebar(
                     }
                 }>
                 <div class="sidebar-brand">
-                    <span class="brand-lockup open-only"><Lockup /></span>
-                    <span class="brand-mark folded-only" aria-hidden="true"></span>
+                    <button type="button" class="brand-home" aria-label=move || home_label.get()
+                        title=move || home_label.get() on:click=move |_| on_home.run(())>
+                        <span class="brand-lockup open-only" aria-hidden="true"><Lockup /></span>
+                        <span class="brand-mark folded-only" aria-hidden="true"></span>
+                    </button>
                     {toggle}
                 </div>
                 <div class="sidebar-jump-slot">

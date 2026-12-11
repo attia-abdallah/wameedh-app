@@ -358,6 +358,11 @@
   block-size: 35.2px; padding-block-end: var(--space-12); box-sizing: content-box;
   padding-inline-start: 6px;
 }
+.brand-home {
+  display: flex; padding: 0; border: 0; background: transparent; color: inherit;
+  border-radius: var(--radius-chip); cursor: pointer;
+}
+.brand-home:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .brand-lockup { display: flex; }
 [dir="rtl"] .brand-mark { inset-inline-start: 7px; }
 .brand-mark {
