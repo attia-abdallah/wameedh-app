@@ -99,6 +99,11 @@
       "$type": "color",
       "$value": "#381E1D",
       "$description": "Solid tint behind error"
+    },
+    "plate": {
+      "$type": "color",
+      "$value": "#FFFFFF",
+      "$description": "White plate behind a QR code, both themes"
     }
   }
 }

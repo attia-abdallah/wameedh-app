@@ -1,0 +1,252 @@
+# Build ledger
+
+Every Figma frame is built and checked against Figma. This file is how none gets forgotten (abdallah, 11 Dec 2026: "screen by screen state by state everything everything").
+
+**How to read it.**
+- Each row is one state of one screen.
+- Every state exists in five variants in Figma: Night English, Night Arabic, Night French, Frostlight English and Frostlight Arabic. French is Night only, because Frostlight only changes colours.
+- **Devices** says whether the state is drawn for phone, PC (or web), or both. A state drawn for one device only is still built for the other from the same rules: the phone layout under 840 px, the PC layout above (screen map 1).
+- **Figma** gives the node ids of the Night English frames. Open one with `https://www.figma.com/design/3uarixcxdouE5SGY4vUOf7?node-id=<id with - for :>`.
+- **Built** is ticked when the state is in the code.
+- **Matched** is ticked when screenshots of all five variants were put next to their Figma frames and every difference was fixed.
+
+A phase is done only when every row has both ticks and abdallah has signed off the phase's pre-release build.
+
+Rows for each phase are filled from the Figma file just before that phase starts (listed 11 Dec for P0: 1,805 frames).
+
+## Phase 0. Foundations (Figma page `P0 Foundations`, 7:84)
+
+| Screen | State | Devices | Figma (phone / pc) | Built | Matched |
+|---|---|---|---|---|---|
+| P0.01 Launch | 0 ms | phone | 26:203 | | |
+| P0.01 Launch | 360 ms | phone | 26:223 | | |
+| P0.01 Launch | full | phone, pc | 26:244 / 26:285 | | |
+| P0.01 Launch | reduce motion | phone | 26:264 | | |
+| P0.02 First opening | full | phone, pc | 26:312 / 26:412 | | |
+| P0.02 First opening | not ticked | phone | 26:363 | | |
+| P0.03 404 | full | phone, pc | 26:462 / 26:488 | | |
+| P0.04 Phone shell | full | phone | 27:705 | | |
+| P0.04 Phone shell | visitor | phone | 27:816 | | |
+| P0.04 Phone shell | account, 4 tabs | phone | 27:905 | | |
+| P0.04 Phone shell | scrolled | phone | 27:990 | | |
+| P0.04 Phone shell | loading | phone | 27:1084 | | |
+| P0.04 Phone shell | offline | phone | 27:1164 | | |
+| P0.05 PC shell | full | pc | 27:1264 | | |
+| P0.05 PC shell | empty inspector | pc | 27:1451 | | |
+| P0.05 PC shell | collapsed, GNOME | pc | 27:1587 | | |
+| P0.05 PC shell | loading | pc | 135:28544 | | |
+| P0.05 PC shell | offline | pc | 135:28744 | | |
+| P0.06 Command palette | full | pc | 27:1748 | | |
+| P0.06 Command palette | recent | pc | 27:1897 | | |
+| P0.06 Command palette | no results | pc | 27:2033 | | |
+| P0.06 Command palette | searching | pc | 135:28906 | | |
+| P0.06 Command palette | offline | pc | 135:29089 | | |
+| P0.07 Web shell | iPhone Safari, Me | phone | 27:2174 | | |
+| P0.07 Web shell | full | web | 27:2222 | | |
+| P0.07 Web shell | offline | web | 135:29262 | | |
+| P0.10 Log in | full | phone, pc | 29:2094 / 29:2275 | | |
+| P0.10 Log in | error | phone, pc | 29:2135 / 131:17935 | | |
+| P0.10 Log in | loading | phone, pc | 29:2186 / 131:17994 | | |
+| P0.10 Log in | offline | phone, pc | 29:2228 / 131:18041 | | |
+| P0.10 Log in | error, unknown account | phone, pc | 131:17847 / 131:18093 | | |
+| P0.10 Log in | error, too many tries | phone, pc | 131:17892 / 131:18146 | | |
+| P0.11 Create an account | full | phone, pc | 29:2322 / 29:2597 | | |
+| P0.11 Create an account | empty | phone | 29:2367 | | |
+| P0.11 Create an account | error, email taken | phone, pc | 29:2412 / 131:18288 | | |
+| P0.11 Create an account | error, short password | phone, pc | 29:2461 / 131:18342 | | |
+| P0.11 Create an account | long text | phone | 29:2510 | | |
+| P0.11 Create an account | sending | phone, pc | 131:18197 / 131:18396 | | |
+| P0.11 Create an account | offline | phone, pc | 131:18240 / 131:18444 | | |
+| P0.12 Verify your email | full | phone, pc | 29:2645 / 29:2816 | | |
+| P0.12 Verify your email | just sent | phone | 29:2690 | | |
+| P0.12 Verify your email | error, wrong code | phone, pc | 29:2728 / 131:18678 | | |
+| P0.12 Verify your email | expired | phone, pc | 29:2772 / 131:18732 | | |
+| P0.12 Verify your email | verifying | phone, pc | 131:18497 / 131:18786 | | |
+| P0.12 Verify your email | resent | phone, pc | 131:18538 / 131:18836 | | |
+| P0.12 Verify your email | offline | phone, pc | 131:18583 / 131:18888 | | |
+| P0.12 Verify your email | error, too many tries | phone, pc | 131:18631 / 131:18943 | | |
+| P0.13 Complete your profile | full | phone, pc | 30:2578 / 30:2857 | | |
+| P0.13 Complete your profile | partly done | phone | 30:2645 | | |
+| P0.13 Complete your profile | error, username taken | phone, pc | 30:2711 / 132:56702 | | |
+| P0.13 Complete your profile | needed to apply | phone | 30:2791 | | |
+| P0.13 Complete your profile | full, scrolled to the end | phone | 30:3101 | | |
+| P0.13 Complete your profile | saving | phone, pc | 132:56513 / 132:56768 | | |
+| P0.13 Complete your profile | error, not saved | phone, pc | 132:56573 / 132:56836 | | |
+| P0.13 Complete your profile | offline | phone, pc | 132:56637 / 132:56908 | | |
+| P0.13 Complete your profile | photo added | phone | 241:112146 | | |
+| P0.13 Complete your profile | photo uploading | phone | 241:112219 | | |
+| P0.13 Complete your profile | photo too big | phone | 241:112296 | | |
+| P0.13 Complete your profile | photo wrong type | phone | 241:112378 | | |
+| P0.14 Forgot password | 1 identifier | phone, pc | 30:2927 / 132:57240 | | |
+| P0.14 Forgot password | 1 sending | phone, pc | 132:56981 / 132:57285 | | |
+| P0.14 Forgot password | error, no account | phone, pc | 30:3032 / 132:57332 | | |
+| P0.14 Forgot password | offline | phone, pc | 132:57011 / 132:57385 | | |
+| P0.14 Forgot password | 2 code | phone, pc | 30:2959 / 132:57437 | | |
+| P0.14 Forgot password | 2 error, wrong code | phone, pc | 132:57046 / 132:57485 | | |
+| P0.14 Forgot password | 2 expired | phone, pc | 132:57089 / 132:57539 | | |
+| P0.14 Forgot password | 2 too many tries | phone | 132:57132 | | |
+| P0.14 Forgot password | 3 new password | phone, pc | 30:3000 / 132:57593 | | |
+| P0.14 Forgot password | 3 error, short password | phone, pc | 132:57174 / 132:57685 | | |
+| P0.14 Forgot password | 3 saving | phone, pc | 132:57210 / 132:57638 | | |
+| P0.15 Sign-in-needed sheet | full | phone, pc | 30:3068 / 453:278048 | | |
+| P0.17 Me | full | phone, pc | 32:3992 / 32:4414 | | |
+| P0.17 Me | visitor | phone | 32:4095 | | |
+| P0.17 Me | account, not a member | phone | 32:4155 | | |
+| P0.17 Me | partial, profile not complete | phone | 32:4245 | | |
+| P0.17 Me | loading | phone | 32:4339 | | |
+| P0.17 Me | offline | phone, pc | 131:16220 / 131:16537 | | |
+| P0.17 Me | error | phone, pc | 131:16325 / 131:16697 | | |
+| P0.17 Me | long text | phone | 131:16438 | | |
+| P0.18 Member card | full | phone | 73:26282 | | |
+| P0.18 Member card | QR full screen | pc | 73:26573 | | |
+| P0.18 Member card | loading | phone | 131:16859 | | |
+| P0.18 Member card | offline | phone | 131:17154 | | |
+| P0.18 Member card | long text | phone | 131:17451 | | |
+| P0.19 Edit profile | full | phone, pc | 32:4562 / 453:48218 | | |
+| P0.19 Edit profile | saving | phone, pc | 131:15655 / 453:48754 | | |
+| P0.19 Edit profile | saved | phone, pc | 131:15706 / 453:49290 | | |
+| P0.19 Edit profile | error | phone, pc | 131:15759 / 453:49828 | | |
+| P0.19 Edit profile | offline | phone, pc | 131:15814 / 453:50368 | | |
+| P0.19 Edit profile | long text | phone, pc | 131:15869 / 453:50908 | | |
+| P0.19 Edit profile | contact | phone, pc | 241:112852 / 453:51442 | | |
+| P0.19 Edit profile | add Instagram | phone, pc | 241:112946 / 453:51934 | | |
+| P0.19 Edit profile | not a LinkedIn link | phone, pc | 241:113062 / 453:52459 | | |
+| P0.19 Edit profile | GitHub linked | phone, pc | 241:113175 / 453:52980 | | |
+| P0.19 Edit profile | GitHub refused | phone, pc | 241:113276 / 453:53477 | | |
+| P0.20 Settings | full | phone, pc | 32:4619 / 135:29685 | | |
+| P0.20 Settings | signing out | phone | 131:15920 | | |
+| P0.20 Settings | offline | phone | 131:15967 | | |
+| P0.21 Delete account | full | phone, pc | 32:4703 / 135:29886 | | |
+| P0.21 Delete account | confirm | phone, pc | 131:16068 / 135:30087 | | |
+| P0.21 Delete account | deleting | phone | 131:16097 | | |
+| P0.21 Delete account | error | phone | 131:16136 | | |
+| P0.21 Delete account | deleted | phone | 131:16179 | | |
+| P0.22 Session ended or suspended | suspended | phone, pc | 32:4748 / 135:29387 | | |
+| P0.22 Session ended or suspended | session ended | phone, pc | 32:4773 / 135:29438 | | |
+| P0.22 Session ended or suspended | account closed | phone, pc | 416:63765 / 416:63788 | | |
+| P0.30 People | full | phone, pc | 33:3758 / 33:3516 | | |
+| P0.30 People | empty, no match | phone | 33:3869 | | |
+| P0.30 People | opened from a link, no power | phone | 33:3946 | | |
+| P0.30 People | loading | phone, pc | 33:4009 / 132:57778 | | |
+| P0.30 People | error | phone, pc | 132:58840 / 132:58078 | | |
+| P0.30 People | offline | phone, pc | 132:58957 / 132:58336 | | |
+| P0.30 People | long text | phone, pc | 132:59070 / 132:58592 | | |
+| P0.30 People | same student ID | phone, pc | 415:93220 / 415:92930 | | |
+| P0.31 Person | full | phone, pc | 132:59783 / 73:13663 | | |
+| P0.31 Person | titles tab | pc | 73:13841 | | |
+| P0.31 Person | powers tab | pc | 73:13970 | | |
+| P0.31 Person | log tab | pc | 73:14156 | | |
+| P0.31 Person | points and stars tab | pc | 242:112581 | | |
+| P0.31 Person | loading | pc | 132:59177 | | |
+| P0.31 Person | error | pc | 132:59405 | | |
+| P0.31 Person | long text | pc | 132:59599 | | |
+| P0.31 Person | posts, 1 reason | phone, pc | 174:80678 / 174:79936 | | |
+| P0.31 Person | posts, 2 on | phone, pc | 174:80783 / 174:80140 | | |
+| P0.31 Person | posts, error | pc | 174:80332 | | |
+| P0.31 Person | posts, log entry | pc | 174:80528 | | |
+| P0.31 Person | send a notification | pc | 242:112870 | | |
+| P0.31 Person | notification sent | pc | 242:113261 | | |
+| P0.31 Person | give a star (P0.49) | pc | 242:112985 | | |
+| P0.31 Person | star given (P0.49) | pc | 242:113063 | | |
+| P0.31 Person | take a star back (P0.49) | pc | 242:113496 | | |
+| P0.31b Person (admin view) | close the account | phone, pc | 415:94326 / 415:93345 | | |
+| P0.31b Person (admin view) | closing | pc | 415:93593 | | |
+| P0.31b Person (admin view) | closed | pc | 415:93835 | | |
+| P0.31b Person (admin view) | not closed | pc | 415:94078 | | |
+| P0.32 Give a title | 1 person | phone, pc | 455:1366 / 134:19832 | | |
+| P0.32 Give a title | 2 titles | phone, pc | 455:1549 / 134:20090 | | |
+| P0.32 Give a title | 3 powers | phone, pc | 455:1046 / 33:4316 | | |
+| P0.32 Give a title | 4 where | phone, pc | 455:1762 / 134:20372 | | |
+| P0.32 Give a title | 4 where, one event | phone, pc | 455:1950 / 134:20633 | | |
+| P0.32 Give a title | 5 review | phone, pc | 455:2148 / 134:20900 | | |
+| P0.32 Give a title | 5 giving | phone, pc | 455:2364 / 134:21179 | | |
+| P0.32 Give a title | 5 error | phone, pc | 455:2582 / 134:21460 | | |
+| P0.32 Give a title | done | phone, pc | 455:2807 / 134:21745 | | |
+| P0.33 Powers list | full | phone, pc | 455:8968 / 33:4557 | | |
+| P0.33 Powers list | loading | phone, pc | 455:9860 / 132:59850 | | |
+| P0.33 Powers list | error | phone, pc | 455:10063 / 132:60056 | | |
+| P0.34 Titles | full | phone, pc | 455:11340 / 34:4293 | | |
+| P0.34 Titles | new title | phone, pc | 455:11428 / 134:22028 | | |
+| P0.34 Titles | error, no name | phone, pc | 455:11540 / 134:22250 | | |
+| P0.34 Titles | saving | phone, pc | 455:11828 / 134:22471 | | |
+| P0.34 Titles | saved | phone, pc | 455:12110 / 134:22686 | | |
+| P0.34 Titles | error, not saved | phone, pc | 455:12395 / 134:22903 | | |
+| P0.34 Titles | delete | phone, pc | 455:12684 / 134:23122 | | |
+| P0.35 Right to grant powers | full | phone, pc | 455:18639 / 34:4502 | | |
+| P0.35 Right to grant powers | add someone | phone, pc | 455:19331 / 134:23191 | | |
+| P0.35 Right to grant powers | take back | phone, pc | 455:19524 / 134:23235 | | |
+| P0.35 Right to grant powers | error | phone, pc | 455:19708 / 134:23274 | | |
+| P0.36 Suspend or ban | full | phone, pc | 455:21567 / 34:4627 | | |
+| P0.36 Suspend or ban | ban | phone, pc | 455:22311 / 134:23410 | | |
+| P0.36 Suspend or ban | suspending | phone, pc | 455:22486 / 134:23549 | | |
+| P0.36 Suspend or ban | done | phone, pc | 456:364 / 134:23685 | | |
+| P0.36 Suspend or ban | error | phone, pc | 455:22826 / 134:23825 | | |
+| P0.38 Past boards | full | phone, pc | 135:23980 / 34:4920 | | |
+| P0.38 Past boards | empty | pc | 135:23479 | | |
+| P0.38 Past boards | loading | pc | 135:23642 | | |
+| P0.38 Past boards | error | pc | 135:23818 | | |
+| P0.39 Audit log | full | phone, pc | 135:24654 / 34:5068 | | |
+| P0.39 Audit log | loading | pc | 135:24035 | | |
+| P0.39 Audit log | empty filter | pc | 135:24269 | | |
+| P0.39 Audit log | error | pc | 135:24462 | | |
+| P0.39 Audit log | entry | phone | 135:24705 | | |
+| P0.40 Profile questions | full | phone, pc | 457:197 / 35:4970 | | |
+| P0.40 Profile questions | empty | phone, pc | 457:592 / 135:24749 | | |
+| P0.40 Profile questions | moving | phone, pc | 457:777 / 135:24981 | | |
+| P0.40 Profile questions | delete | phone, pc | 457:1125 / 135:25203 | | |
+| P0.40 Profile questions | error | phone, pc | 457:1483 / 135:25237 | | |
+| P0.40b Filled by admins | filled by admins | phone, pc | 457:1839 / 174:80919 | | |
+| P0.41 Profile question editor | full | phone, pc | 456:8712 / 35:5193 | | |
+| P0.41 Profile question editor | error, no question | phone, pc | 456:9826 / 135:25464 | | |
+| P0.41 Profile question editor | saving | phone, pc | 456:10112 / 135:25710 | | |
+| P0.41 Profile question editor | saved | phone, pc | 456:10392 / 135:25934 | | |
+| P0.41 Profile question editor | error, not saved | phone, pc | 456:10675 / 135:26160 | | |
+| P0.41 Profile question editor | admin field | phone, pc | 456:14370 / 174:81172 | | |
+| P0.41 Profile question editor | admin field, shown and locked | phone, pc | 456:14656 / 174:81402 | | |
+| P0.42 Unlock an answer | full | phone, pc | 456:16658 / 35:5410 | | |
+| P0.42 Unlock an answer | unlocking | phone, pc | 456:17322 / 134:23965 | | |
+| P0.42 Unlock an answer | done | phone, pc | 456:17490 / 134:24086 | | |
+| P0.42 Unlock an answer | error | phone, pc | 456:17641 / 134:24209 | | |
+| P0.43 Audience rule editor | full | phone, pc | 457:7710 / 35:5524 | | |
+| P0.43 Audience rule editor | nobody matches | phone, pc | 457:8858 / 135:26388 | | |
+| P0.43 Audience rule editor | unfinished rule | phone, pc | 457:9143 / 135:26579 | | |
+| P0.43 Audience rule editor | error | phone, pc | 457:9437 / 135:26776 | | |
+| P0.44 Fonts | full | phone, pc | 457:12431 / 73:14296 | | |
+| P0.44 Fonts | pick a font | phone, pc | 457:22061 / 421:93982 | | |
+| P0.44 Fonts | uploading | phone, pc | 457:13785 / 135:26973 | | |
+| P0.44 Fonts | wrong format | phone, pc | 457:14132 / 135:27203 | | |
+| P0.44 Fonts | uploaded | phone, pc | 457:14479 / 135:27433 | | |
+| P0.44 Fonts | applying | phone, pc | 457:14822 / 135:27661 | | |
+| P0.44 Fonts | applied | phone, pc | 457:15162 / 135:27887 | | |
+| P0.44 Fonts | all texts set | phone, pc | 457:22422 / 421:94236 | | |
+| P0.44 Fonts | reset | phone, pc | 457:15505 / 135:28115 | | |
+| P0.45 Public profile | full | phone, pc | 243:113232 / 243:113852 | | |
+| P0.45 Public profile | board member | phone | 243:113313 | | |
+| P0.45 Public profile | little filled | phone | 243:113380 | | |
+| P0.45 Public profile | with admin powers | phone | 243:113411 | | |
+| P0.45 Public profile | loading | phone | 243:113492 | | |
+| P0.45 Public profile | not found | phone | 243:113592 | | |
+| P0.45 Public profile | error | phone | 243:113682 | | |
+| P0.45 Public profile | long text | phone | 243:113772 | | |
+| P0.46 Send a notification | to a selection | phone, pc | 243:114342 / 243:114666 | | |
+| P0.46 Send a notification | no title | phone | 243:114397 | | |
+| P0.46 Send a notification | sending | phone | 243:114461 | | |
+| P0.46 Send a notification | sent | phone | 243:114519 | | |
+| P0.46 Send a notification | not sent | phone | 243:114578 | | |
+| P0.46 Notification | received, warning | phone | 243:114639 | | |
+| P0.47 Past years | full | phone, pc | 330:145699 / 330:142603 | | |
+| P0.47 Past years | add someone | pc | 330:143116 | | |
+| P0.47 Past years | titles for the year | pc | 330:143653 | | |
+| P0.47 Past years | saved | pc | 330:144205 | | |
+| P0.47 Past years | a year with nothing | pc | 330:144722 | | |
+| P0.47 Past years | not saved | pc | 330:145180 | | |
+| P0.48 Handover | 4 of 5 chosen | phone, pc | 408:177283 / 408:177774 | | |
+| P0.48 Handover | choose who | phone | 408:177330 | | |
+| P0.48 Handover | 5 of 5 chosen | phone | 408:177397 | | |
+| P0.48 Handover | confirm | phone | 408:177455 | | |
+| P0.48 Handover | set for 1 Jul | phone | 408:177520 | | |
+| P0.48 Handover | done | phone | 408:177583 | | |
+| P0.48 Handover | person left the club | phone | 408:177646 | | |
+| P0.48 Handover | not saved | phone | 408:177710 | | |
+
+Shared parts used by these screens (page `1 Components`, 7:80, and `2 Patterns`, 7:81) are built first as Leptos components, each with every state and both directions, and matched against their Figma components.

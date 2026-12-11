@@ -21,6 +21,7 @@
   --success-tint: #172C1C;
   --error: #E99390;
   --error-tint: #381E1D;
+  --plate: #FFFFFF;
   --radius-tag: 6px;
   --radius-chip: 8px;
   --radius-control: 12px;
@@ -75,6 +76,7 @@
   --success-tint: #DFF6E2;
   --error: #A83630;
   --error-tint: #FFE8E6;
+  --plate: #FFFFFF;
 }
 
 body { margin: 0; background: var(--page); color: var(--ink); font: 400 16px/24px var(--font-latin); -webkit-font-smoothing: antialiased; }
@@ -82,7 +84,7 @@ body { margin: 0; background: var(--page); color: var(--ink); font: 400 16px/24p
 p { color: var(--copy); }
 
 /* Type scale: sentence case, no tracked capitals, weights 400 to 600 */
-.t-display { font-size: 48px; line-height: 52px; font-weight: 500; letter-spacing: -0.01em; }
+.t-display { font-size: 48px; line-height: 52px; font-weight: 500; letter-spacing: -0.02em; }
 :lang(ar) .t-display, .t-display:lang(ar) { font-size: 50px; line-height: 64px; letter-spacing: 0; }
 .t-large-title { font-size: 32px; line-height: 40px; font-weight: 500; letter-spacing: -0.01em; }
 :lang(ar) .t-large-title, .t-large-title:lang(ar) { font-size: 33px; line-height: 44px; letter-spacing: 0; }
@@ -92,10 +94,17 @@ p { color: var(--copy); }
 :lang(ar) .t-headline, .t-headline:lang(ar) { font-size: 19px; line-height: 26px; letter-spacing: 0; }
 .t-body { font-size: 16px; line-height: 24px; font-weight: 400; letter-spacing: 0; }
 :lang(ar) .t-body, .t-body:lang(ar) { font-size: 17px; line-height: 29px; letter-spacing: 0; }
-.t-label { font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: 0; }
+.t-label { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0; }
 :lang(ar) .t-label, .t-label:lang(ar) { font-size: 15px; line-height: 22px; letter-spacing: 0; }
 .t-caption { font-size: 12px; line-height: 16px; font-weight: 400; letter-spacing: 0; }
 :lang(ar) .t-caption, .t-caption:lang(ar) { font-size: 13px; line-height: 20px; letter-spacing: 0; }
+.t-body-strong { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: 0; }
+:lang(ar) .t-body-strong, .t-body-strong:lang(ar) { font-size: 17px; line-height: 29px; letter-spacing: 0; }
+.t-label-regular { font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: 0; }
+:lang(ar) .t-label-regular, .t-label-regular:lang(ar) { font-size: 15px; line-height: 22px; letter-spacing: 0; }
+/* Codes people copy or compare: tickets, certificate ids, member numbers (design-rules 5.1). */
+.t-code { font-family: var(--font-mono); font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: 0; }
+.t-code-large { font-family: var(--font-mono); font-size: 24px; line-height: 32px; font-weight: 500; letter-spacing: 0; }
 
 /* Crops from the mark proportion */
 .crop-portrait { aspect-ratio: 2 / 3; object-fit: cover; }
