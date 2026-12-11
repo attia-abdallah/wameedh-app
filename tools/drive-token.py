@@ -14,7 +14,6 @@ GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. Nothing is written to disk.
 Only the Python standard library is used.
 """
 
-import getpass
 import http.server
 import json
 import secrets
@@ -35,7 +34,9 @@ def free_port() -> int:
 
 def main() -> None:
     client_id = input("OAuth client ID: ").strip()
-    client_secret = getpass.getpass("OAuth client secret (hidden as you type): ").strip()
+    # Shown as typed: Windows terminals won't paste into a hidden prompt. It stays in
+    # this window only; close the window when done.
+    client_secret = input("OAuth client secret: ").strip()
     port = free_port()
     redirect = f"http://127.0.0.1:{port}"
     state = secrets.token_urlsafe(16)
