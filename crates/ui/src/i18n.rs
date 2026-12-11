@@ -77,4 +77,38 @@ mod tests {
             build(l);
         }
     }
+
+    /// Every key the code asks for by name exists (a rename once left Log in
+    /// showing raw keys).
+    #[test]
+    fn every_key_used_exists() {
+        let known = ids(EN);
+        let mut missing = Vec::new();
+        let mut stack = vec![std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("src")];
+        while let Some(dir) = stack.pop() {
+            for entry in std::fs::read_dir(&dir).expect("reads src") {
+                let path = entry.expect("entry").path();
+                if path.is_dir() {
+                    stack.push(path);
+                    continue;
+                }
+                let text = std::fs::read_to_string(&path).unwrap_or_default();
+                for opener in [
+                    "tr(\"",
+                    "t(ui.lang.get(), \"",
+                    "t(ui.lang.get_untracked(), \"",
+                    "t(lang, \"",
+                ] {
+                    for (at, _) in text.match_indices(opener) {
+                        let rest = &text[at + opener.len()..];
+                        let key = &rest[..rest.find('"').unwrap_or(0)];
+                        if !key.is_empty() && !known.contains(key) {
+                            missing.push(format!("{}: {key}", path.display()));
+                        }
+                    }
+                }
+            }
+        }
+        assert!(missing.is_empty(), "keys not in en.ftl: {missing:#?}");
+    }
 }
