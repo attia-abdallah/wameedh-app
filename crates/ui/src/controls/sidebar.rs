@@ -5,7 +5,8 @@
 //!
 //! Folding (abdallah, 11 Dec, option F): open, a sidebar toggle ends the logo row;
 //! folded, there is no extra row: hovering anywhere on the sidebar (or focusing the
-//! bulb) turns the bulb into the toggle, and clicking it opens the sidebar.
+//! bulb) turns the bulb into the toggle, and clicking it opens the sidebar. Clicking
+//! anywhere on the folded sidebar that isn't one of its buttons opens it too.
 
 use leptos::prelude::*;
 
@@ -85,7 +86,17 @@ pub fn Sidebar(
     };
 
     view! {
-        <nav class="sidebar" class:sidebar-collapsed=move || !expanded.get() class:sidebar-hover=force_hover>
+        <nav class="sidebar" class:sidebar-collapsed=move || !expanded.get() class:sidebar-hover=force_hover
+            on:click=move |ev| {
+                use wasm_bindgen::JsCast;
+                let on_button = ev
+                    .target()
+                    .and_then(|t| t.dyn_into::<web_sys::Element>().ok())
+                    .is_some_and(|el| el.closest("button").ok().flatten().is_some());
+                if !expanded.get_untracked() && !on_button && let Some(cb) = on_toggle {
+                    cb.run(());
+                }
+            }>
             <div class="sidebar-brand">
                 <Show when=move || expanded.get() fallback=folded>
                     <Lockup />

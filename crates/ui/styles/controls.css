@@ -318,7 +318,7 @@
   box-shadow: inset -1px 0 0 var(--hairline);
 }
 [dir="rtl"] .sidebar { box-shadow: inset 1px 0 0 var(--hairline); }
-.sidebar-collapsed { inline-size: 72px; }
+.sidebar-collapsed { inline-size: 72px; cursor: pointer; }
 .sidebar-brand { display: flex; align-items: center; padding-block-end: var(--space-12); padding-inline-start: var(--space-8); }
 .sidebar-brand:has(.sidebar-toggle) { justify-content: space-between; }
 .sidebar-collapsed .sidebar-brand { padding-inline-start: 0; justify-content: center; }
