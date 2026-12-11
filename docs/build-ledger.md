@@ -86,9 +86,11 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.06 Command palette | no results | pc | 27:2033 | yes | 11 Dec: the line and its hint inside the panel, padding 20 (`#palette-none`); the hint ends with the suggestion when there is one |
 | P0.06 Command palette | searching | pc | 135:28906 | yes | 11 Dec: 4 skeleton rows under the field (`#palette-searching`) |
 | P0.06 Command palette | offline | pc | 135:29089 | yes | 11 Dec: the message under the field, then what is saved on this PC (`#palette-offline`) |
-| P0.07 Web shell | iPhone Safari, Me | phone | 27:2174 | | |
-| P0.07 Web shell | full | web | 27:2222 | | |
-| P0.07 Web shell | offline | web | 135:29262 | | |
+| P0.07 Web shell | iPhone Safari, Me | phone | 27:2174 | yes | 11 Dec (`#iphone-full`): en and ar side by side, rows within 2 px. Figma fixed first: the tab bar (Me selected) above Safari's bar (question 11), the stray date under Settings removed, the card text fills the card (it was pinned at 313). Me draws its own title, no top bar. The card shows only in iOS Safari before Wameedh is on the Home Screen (`needs_home_screen`); not yet seen on a real iPhone. Arabic in Figma is Noto Sans Arabic (Plex Arabic is missing there), so lines wrap a little differently |
+| P0.07 Web shell | iPhone Safari, Me, loading | phone | 573:893 | yes | Added 11 Dec (abdallah: loading was missing): the card stays (it is local), the rows are 3 skeleton rows (`#iphone-loading`). Also 573:1414, 573:1606, 573:1796, 573:2318. Skeleton lines start from the right in Arabic, fixed in every Arabic loading frame of the file |
+| P0.07 Web shell | full | web | 27:2222 | yes | 11 Dec (`#web-full`): nothing picked, the list alone (question 10: the same state opens the desktop app; picking brings the inspector, P0.05). Matches Figma side by side. Figma fixed first: the search field was missing (P0.05's list has it). The browser bar is the browser's own |
+| P0.07 Web shell | loading | web | 573:757 | yes | Added 11 Dec: title, field, 7 skeleton rows 640 wide (`#web-loading`); before the app's code arrives the launch frame shows (no blank page). Also 573:1278, 573:1556, 573:1746, 573:2182 |
+| P0.07 Web shell | offline | web | 135:29262 | yes | 11 Dec (`#web-offline`): the line across the whole width with the web wording (the web says what was loaded; the app keeps P0.05's wording), then the field and rows. Matches Figma |
 | P0.10 Log in | full | phone, pc | 29:2094 / 29:2275 | | |
 | P0.10 Log in | error | phone, pc | 29:2135 / 131:17935 | | |
 | P0.10 Log in | loading | phone, pc | 29:2186 / 131:17994 | | |

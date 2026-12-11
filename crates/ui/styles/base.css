@@ -53,6 +53,9 @@ body[data-frame="phone"] { inline-size: 393px; }
 body[data-frame="phone"] #app { min-block-size: 788px; block-size: 788px; }
 /* The shell scrolls the window: the frame is the window itself (788 high). */
 body[data-frame="phone"] #app:has(.shell) { block-size: auto; }
+/* iPhone Safari (P0.07): 852 less the status bar (40) and Safari's own bar (76). */
+body[data-frame="iphone"] { inline-size: 393px; }
+body[data-frame="iphone"] #app { min-block-size: 736px; block-size: 736px; }
 /* `#shell-scrolled` needs room to scroll the large title (48, or 52 in Arabic) away. */
 .shell-scroll-room .shell { min-block-size: calc(100dvh + 52px); }
 /* Debug: the P1.03 stand-in inside `#pcshell-...` (Figma's sample inspector). */

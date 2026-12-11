@@ -73,6 +73,9 @@ pub fn PhoneShell(
     #[prop(into)] offline: Signal<bool>,
     on_inbox: Callback<()>,
     on_search: Callback<()>,
+    /// The tab draws its own title (Me, as on P0.07 27:2174): no top bar.
+    #[prop(optional)]
+    bare: bool,
     children: Children,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
@@ -104,14 +107,14 @@ pub fn PhoneShell(
     });
 
     view! {
-        <div class="shell">
+        <div class="shell" class:shell-bare=bare>
             <Show when=move || offline.get()>
                 <p class="offline-line t-label-regular" role="status">
                     <IconView icon=Icon::Offline size=18 />
                     {tr("offline-line")}
                 </p>
             </Show>
-            <TopBar title=title actions=Box::new(move || view! {
+            {(!bare).then(|| view! { <TopBar title=title actions=Box::new(move || view! {
                 <button type="button" class="inbox-bell" aria-label=bell_label title=bell_label
                     on:click=move |_| on_inbox.run(())>
                     <IconView icon=Icon::Bell />
@@ -120,7 +123,7 @@ pub fn PhoneShell(
                     </Show>
                 </button>
                 <IconButton icon=Icon::Search label=tr("search") on_click=on_search />
-            }.into_any()) />
+            }.into_any()) /> })}
             <div class="shell-content">{children()}</div>
             {move || {
                 let tabs = TabId::all(who.get())
@@ -331,19 +334,64 @@ pub fn use_sidebar() -> RwSignal<bool> {
 pub fn ListPane(
     #[prop(into)] title: Signal<String>,
     #[prop(optional, into)] offline: Signal<bool>,
+    /// Nothing picked yet (P0.07, decided 11 Dec): the list alone, 32 by 40 in, its
+    /// field and rows 640 wide; picking an item brings the inspector beside it.
+    #[prop(optional, into)]
+    alone: Signal<bool>,
     children: Children,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
+    // The web keeps what it loaded, not "your tickets", so it says so (P0.07).
+    let offline_key = if is_web() {
+        "offline-web"
+    } else {
+        "offline-pc"
+    };
     view! {
-        <section class="list-pane">
+        <section class="list-pane" class:list-alone=move || alone.get()>
             <h1 class="t-large-title">{title}</h1>
             <Show when=move || offline.get()>
                 <p class="offline-message t-label-regular" role="status">
                     <IconView icon=Icon::Offline size=18 />
-                    <span>{move || t(ui.lang.get(), "offline-pc", None)}</span>
+                    <span>{move || t(ui.lang.get(), offline_key, None)}</span>
                 </p>
             </Show>
             {children()}
+        </section>
+    }
+}
+
+/// In a browser (app.wameedh.tech), not inside the Tauri app. The debug page can
+/// force it with `?web` in the address.
+pub fn is_web() -> bool {
+    let w = window();
+    let tauri = js_sys::Reflect::has(&w, &"__TAURI_INTERNALS__".into()).unwrap_or(false);
+    let forced = w.location().search().is_ok_and(|q| q.contains("web"));
+    forced || !tauri
+}
+
+/// iOS Safari before Wameedh is on the Home Screen: the only way to get push there
+/// is to add it, so Me starts with a card that says how (P0.07).
+pub fn needs_home_screen() -> bool {
+    let w = window();
+    let ua = w.navigator().user_agent().unwrap_or_default();
+    let ios = ua.contains("iPhone") || ua.contains("iPad");
+    let standalone = js_sys::Reflect::get(&w.navigator(), &"standalone".into())
+        .ok()
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
+    ios && !standalone && is_web()
+}
+
+/// The Add to Home Screen card (P0.07, 27:2190): first in Me, only in Safari.
+#[component]
+pub fn HomeScreenCard() -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    view! {
+        <section class="home-card">
+            <h2 class="home-card-title t-body-strong"><IconView icon=Icon::Share size=20 />
+                {move || t(ui.lang.get(), "homescreen-title", None)}</h2>
+            <p class="t-body">{move || t(ui.lang.get(), "homescreen-body", None)}</p>
         </section>
     }
 }

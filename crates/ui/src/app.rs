@@ -162,6 +162,55 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::gallery::PcShellPreview state=state /></main> }
             .into_any();
     }
+    // address: #iphone-{full,loading} | P0.07 Web shell | The web on iPhone in Safari: Me with the Add to Home Screen card, the tab bar above Safari's bar | lang day
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#iphone-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        if let Some(b) = document().body() {
+            let _ = b.set_attribute("data-frame", "iphone");
+        }
+        return view! { <main id="app"><crate::gallery::IphonePreview state=state /></main> }
+            .into_any();
+    }
+    // address: #web-{full,loading,offline} | P0.07 Web shell | Nothing picked yet: the list alone in a wide browser (the same state opens the desktop app) | lang day
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#web-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::gallery::PcShellPreview state=format!("alone-{state}") /></main> }
+            .into_any();
+    }
     // address: #notfound | P0.03 404 | The cold solder joint page | lang day phone
     // `#notfound-ar-day` (debug builds) opens P0.03; `-phone` lays it out 393 wide.
     #[cfg(debug_assertions)]
@@ -238,10 +287,20 @@ pub fn App() -> impl IntoView {
                     let sidebar = use_sidebar();
                     view! {
                         <Show when=move || pc.get() fallback=|| view! {
-                            <PhoneShell who=Signal::stored(Who::Visitor) selected=RwSignal::new(TabId::Workshops)
-                                inbox=0u32 offline=false on_inbox=Callback::new(|_| ()) on_search=Callback::new(|_| ())>
-                                <span></span>
-                            </PhoneShell>
+                            {
+                                let tab = RwSignal::new(TabId::Workshops);
+                                // In iOS Safari, Me starts with the Add to Home Screen card (P0.07);
+                                // the rest of Me comes with P0.17.
+                                let card = crate::screens::shell::needs_home_screen();
+                                view! {
+                                    <PhoneShell who=Signal::stored(Who::Visitor) selected=tab
+                                        inbox=0u32 offline=false on_inbox=Callback::new(|_| ()) on_search=Callback::new(|_| ())>
+                                        <Show when=move || card && tab.get() == TabId::Me>
+                                            <crate::screens::shell::HomeScreenCard />
+                                        </Show>
+                                    </PhoneShell>
+                                }
+                            }
                         }>
                             <PcShell expanded=sidebar tools=Vec::new() selected=RwSignal::new("workshops") >
                                 <span></span>

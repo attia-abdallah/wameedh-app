@@ -153,3 +153,25 @@
 .inspector > .sk-row { align-self: stretch; }
 .inspector-empty { margin: auto; display: flex; flex-direction: column; align-items: center; gap: var(--space-16); color: var(--muted); }
 .inspector-empty p { margin: 0; }
+
+/* P0.07 nothing picked (27:2222): the list alone, 32 by 40 in, 16 between blocks; the
+   field and the rows 640 wide, the offline line across the whole width. */
+.list-pane.list-alone {
+  flex: 1; inline-size: auto; gap: var(--space-16);
+  padding: var(--space-32) var(--space-40); border-inline-end: 0;
+}
+.list-alone > :not(h1, .offline-message) { inline-size: 640px; max-inline-size: 100%; }
+.list-col { display: flex; flex-direction: column; gap: var(--space-12); }
+
+/* P0.07 Add to Home Screen card (27:2190): first in Me, only in iOS Safari. */
+.home-card {
+  display: flex; flex-direction: column; gap: var(--space-8);
+  padding: var(--space-16); border-radius: var(--radius-card);
+  background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.home-card-title { display: flex; align-items: center; gap: var(--space-8); margin: 0; color: var(--ink); }
+.home-card p { margin: 0; color: var(--copy); }
+
+/* A tab that draws its own title (Me on P0.07): the title starts the body. */
+.shell-bare .shell-content { padding-block-start: 0; }
+.me-title { margin: 0; color: var(--ink); }

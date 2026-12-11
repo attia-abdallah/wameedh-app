@@ -388,6 +388,9 @@ pub fn ShellPreview(state: String) -> impl IntoView {
 /// content is a stand-in for P1.03, which comes with phase 1.
 #[component]
 pub fn PcShellPreview(state: String) -> impl IntoView {
+    // `alone-<state>` is P0.07: nothing picked, the list alone, no inspector.
+    let alone = state.starts_with("alone-");
+    let state = state.trim_start_matches("alone-").to_string();
     use crate::controls::{Button, ListCard, ListRow, RowEnd, SearchField, SkeletonRow};
     use crate::icons::IconView;
     use crate::screens::shell::{Inspector, InspectorEmpty, ListPane, PcShell, Tool};
@@ -440,10 +443,12 @@ pub fn PcShellPreview(state: String) -> impl IntoView {
     let empty = state == "empty";
     let search = RwSignal::new(String::new());
     let list = if loading {
-        (0..7)
-            .map(|_| view! { <SkeletonRow /> })
-            .collect_view()
-            .into_any()
+        let rows = (0..7).map(|_| view! { <SkeletonRow /> }).collect_view();
+        if alone {
+            view! { <div class="list-col">{rows}</div> }.into_any()
+        } else {
+            rows.into_any()
+        }
     } else {
         let items = rows
             .iter()
@@ -451,7 +456,7 @@ pub fn PcShellPreview(state: String) -> impl IntoView {
             .map(|(i, r)| {
                 view! {
                     <ListRow title=p(r.0, r.2, r.4) caption=p(r.1, r.3, r.5) end=RowEnd::Chevron
-                        selected=Signal::stored(i == 0 && !empty) />
+                        selected=Signal::stored(i == 0 && !empty && !alone) />
                 }
             })
             .collect_view();
@@ -485,11 +490,11 @@ pub fn PcShellPreview(state: String) -> impl IntoView {
     view! {
         <PcShell expanded=RwSignal::new(state != "collapsed" && state != "hover") force_hover=state == "hover"
             tools=Tool::ALL.to_vec() selected=RwSignal::new("workshops") >
-            <ListPane title=tr("tab-workshops") offline=state == "offline">
+            <ListPane title=tr("tab-workshops") offline=state == "offline" alone=alone>
                 <SearchField hint=tr("search-workshops") value=search clear_label=tr("clear-search") />
                 {list}
             </ListPane>
-            <Inspector>{inspector}</Inspector>
+            {(!alone).then(|| view! { <Inspector>{inspector}</Inspector> })}
         </PcShell>
     }
 }
@@ -616,5 +621,45 @@ pub fn PalettePreview(state: String) -> impl IntoView {
             loading=state == "searching"
             offline=(state == "offline").then(|| tr("palette-offline"))
             no_results=no_results />
+    }
+}
+
+/// P0.07 on iPhone, in Safari before Wameedh is on the Home Screen: Me with the Add to
+/// Home Screen card, then Figma's sample rows, the tab bar above Safari's own bar:
+/// `#iphone-<full|loading>[-ar|-fr][-day]`. The Me rows are stand-ins for P0.17.
+#[component]
+pub fn IphonePreview(state: String) -> impl IntoView {
+    use crate::controls::{ListCard, ListRow, RowEnd, SkeletonRow};
+    use crate::screens::shell::{HomeScreenCard, PhoneShell, TabId, Who};
+    let ui = expect_context::<Ui>();
+    let lang = ui.lang.get_untracked();
+    let p = move |en: &str, fr: &str, ar: &str| -> Signal<String> {
+        s(match lang {
+            wameedh_core::Lang::Fr => fr,
+            wameedh_core::Lang::Ar => ar,
+            _ => en,
+        })
+    };
+    let rows = if state == "loading" {
+        view! { <div class="list-col">{(0..3).map(|_| view! { <SkeletonRow /> }).collect_view()}</div> }
+            .into_any()
+    } else {
+        view! {
+            <ListCard>
+                <ListRow title=p("My tickets", "Mes tickets", "تذاكري") caption=p("2 upcoming", "2 à venir", "2 قادمة") end=RowEnd::Chevron />
+                <ListRow title=p("Certificates", "Certificats", "الشهادات") caption=p("1", "1", "1") end=RowEnd::Chevron />
+                <ListRow title=p("Settings", "Paramètres", "الإعدادات") end=RowEnd::Chevron />
+            </ListCard>
+        }
+        .into_any()
+    };
+    let title = Signal::derive(move || crate::i18n::t(ui.lang.get(), "tab-me", None));
+    view! {
+        <PhoneShell who=Signal::stored(Who::Account) selected=RwSignal::new(TabId::Me) inbox=0u32
+            offline=false on_inbox=Callback::new(|_| ()) on_search=Callback::new(|_| ()) bare=true>
+            <h1 class="me-title t-large-title">{title}</h1>
+            <HomeScreenCard />
+            {rows}
+        </PhoneShell>
     }
 }
