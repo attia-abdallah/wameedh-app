@@ -1,0 +1,25 @@
+# Wameedh server functions, run by Vercel's Rust runtime (decided 10 Dec 2026).
+# Vercel builds this folder: each file in api/ is one function and needs its own
+# [[bin]] entry. Secrets (Supabase service key, Google, Firebase, Gmail) live only in
+# the Vercel project's environment, pasted there by abdallah.
+[package]
+name = "wameedh-server"
+version = "0.0.1"
+edition = "2024"
+license = "UNLICENSED"
+publish = false
+
+[dependencies]
+tokio = { version = "1", features = ["macros"] }
+vercel_runtime = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[[bin]]
+name = "health"
+path = "api/health.rs"
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+opt-level = 3

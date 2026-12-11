@@ -1,0 +1,20 @@
+[package]
+name = "wameedh-supa"
+description = "Talks to the Wameedh Supabase project: data (postgrest-rs), sign-in (Supabase Auth REST), and later realtime and the offline queue."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+wameedh-core.workspace = true
+postgrest.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+
+[lints]
+workspace = true

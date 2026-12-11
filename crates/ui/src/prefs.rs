@@ -1,0 +1,70 @@
+//! What the person chose on this device: language and theme. Kept in local storage so
+//! the first paint is already in the right language and colours.
+
+use wameedh_core::Lang;
+
+const LANG_KEY: &str = "wameedh.lang";
+const THEME_KEY: &str = "wameedh.theme";
+
+/// Night is the default; Frostlight is the day theme (`data-theme="day"` in the tokens).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Theme {
+    #[default]
+    Night,
+    Frostlight,
+}
+
+impl Theme {
+    pub fn attr(self) -> &'static str {
+        match self {
+            Theme::Night => "night",
+            Theme::Frostlight => "day",
+        }
+    }
+}
+
+fn storage() -> Option<web_sys::Storage> {
+    web_sys::window()?.local_storage().ok()?
+}
+
+/// The stored language, or `None` on first opening (P0.02 then asks).
+pub fn stored_lang() -> Option<Lang> {
+    storage()?
+        .get_item(LANG_KEY)
+        .ok()?
+        .as_deref()
+        .and_then(Lang::from_tag)
+}
+
+#[expect(dead_code, reason = "used by P0.02 First opening and P0.20 Settings")]
+pub fn store_lang(lang: Lang) {
+    if let Some(s) = storage() {
+        let _ = s.set_item(LANG_KEY, lang.tag());
+    }
+}
+
+pub fn stored_theme() -> Theme {
+    match storage()
+        .and_then(|s| s.get_item(THEME_KEY).ok().flatten())
+        .as_deref()
+    {
+        Some("day") => Theme::Frostlight,
+        _ => Theme::Night,
+    }
+}
+
+#[expect(dead_code, reason = "used by P0.20 Settings")]
+pub fn store_theme(theme: Theme) {
+    if let Some(s) = storage() {
+        let _ = s.set_item(THEME_KEY, theme.attr());
+    }
+}
+
+/// The browser's or phone's language, used before the person picks one.
+pub fn device_lang() -> Lang {
+    web_sys::window()
+        .and_then(|w| w.navigator().language())
+        .as_deref()
+        .and_then(Lang::from_tag)
+        .unwrap_or_default()
+}

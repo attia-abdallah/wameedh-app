@@ -1,0 +1,64 @@
+//! The app's only door to Supabase (decided 10 Dec 2026: `postgrest-rs`, and Supabase
+//! Auth and Realtime through their own APIs, wrapped here).
+//!
+//! The project URL and the anon key are public by design (row-level security in the
+//! database decides what each person may read or write). The service key never comes
+//! near this crate: it lives only in the Vercel server functions.
+
+pub mod auth;
+
+use postgrest::Postgrest;
+
+/// Where the Supabase project lives. Filled at build time from the environment
+/// (`WAMEEDH_SUPABASE_URL`, `WAMEEDH_SUPABASE_ANON_KEY`), never typed into the code.
+#[derive(Debug, Clone)]
+pub struct SupaConfig {
+    pub url: String,
+    pub anon_key: String,
+}
+
+impl SupaConfig {
+    /// Reads the values baked in at build time. `None` when they were not set (for
+    /// example a local build without a `.env`): the app then shows D-503 instead of
+    /// calling a wrong address.
+    pub fn from_build_env() -> Option<Self> {
+        let url = option_env!("WAMEEDH_SUPABASE_URL")?
+            .trim_end_matches('/')
+            .to_string();
+        let anon_key = option_env!("WAMEEDH_SUPABASE_ANON_KEY")?.to_string();
+        (!url.is_empty() && !anon_key.is_empty()).then_some(Self { url, anon_key })
+    }
+}
+
+/// One client per app run: the data client and the auth client share the config.
+#[derive(Debug, Clone)]
+pub struct Supa {
+    config: SupaConfig,
+    http: reqwest::Client,
+}
+
+impl Supa {
+    pub fn new(config: SupaConfig) -> Self {
+        Self {
+            config,
+            http: reqwest::Client::new(),
+        }
+    }
+
+    pub fn config(&self) -> &SupaConfig {
+        &self.config
+    }
+
+    /// Data access as the signed-in person (`access_token`) or as a visitor (`None`).
+    /// Every query runs through row-level security.
+    pub fn rest(&self, access_token: Option<&str>) -> Postgrest {
+        let bearer = access_token.unwrap_or(&self.config.anon_key);
+        Postgrest::new(format!("{}/rest/v1", self.config.url))
+            .insert_header("apikey", &self.config.anon_key)
+            .insert_header("Authorization", format!("Bearer {bearer}"))
+    }
+
+    pub fn auth(&self) -> auth::Auth<'_> {
+        auth::Auth::new(&self.config, &self.http)
+    }
+}

@@ -1,0 +1,27 @@
+[package]
+name = "wameedh-ui"
+description = "The Wameedh interface in Leptos (client-side), compiled to WebAssembly: the web app at app.wameedh.tech and the inside of the Tauri app on Android, Windows and Linux."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+wameedh-core.workspace = true
+leptos.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+wasm-bindgen.workspace = true
+wasm-bindgen-futures.workspace = true
+js-sys.workspace = true
+web-sys = { workspace = true, features = ["Window", "Document", "Element", "HtmlElement", "Storage", "Navigator", "MediaQueryList"] }
+fluent-bundle.workspace = true
+unic-langid.workspace = true
+console_error_panic_hook = "0.1"
+
+[dev-dependencies]
+fluent-syntax = "0.12"
+
+[lints]
+workspace = true

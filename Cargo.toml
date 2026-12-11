@@ -1,0 +1,43 @@
+# Wameedh: one Rust workspace for the app.
+# The Vercel server functions in server/ are a separate package (Vercel builds them
+# from that folder), so they are excluded here and keep their own Cargo.lock.
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/supa", "crates/ui", "src-tauri"]
+exclude = ["server"]
+
+[workspace.package]
+version = "0.0.1"
+edition = "2024"
+license = "UNLICENSED"
+repository = "https://github.com/attia-abdallah/wameedh-app"
+rust-version = "1.90"
+
+[workspace.dependencies]
+wameedh-core = { path = "crates/core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+uuid = { version = "1", features = ["v7", "serde", "js"] }
+leptos = { version = "0.8", features = ["csr"] }
+postgrest = "1"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+web-sys = "0.3"
+js-sys = "0.3"
+fluent-bundle = "0.16"
+unic-langid = { version = "0.9", features = ["macros"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "z"   # small WASM: the web app and the phone download it
+panic = "abort"
+strip = true
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }

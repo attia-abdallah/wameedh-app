@@ -1,0 +1,36 @@
+/* Base rules every screen inherits. Colours, sizes and motion come only from the
+   tokens (identity/tokens/wameedh-tokens.css); tools/check-design-rules.py fails the
+   build on raw colours, ease-in curves or uppercase text here or in any screen. */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+html, body { min-height: 100%; }
+
+body {
+  /* Western digits and tabular figures everywhere (design-rules 5.3 and 13). */
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* Right to left: layouts use logical properties only (design-rules 17). Latin words,
+   numbers and codes inside Arabic keep their own direction. */
+bdi, .ltr-isolate { unicode-bidi: isolate; }
+input[type="email"], input[type="tel"], input[type="url"], .code { direction: ltr; text-align: end; }
+
+.mono { font-family: var(--font-mono); }
+
+img, svg { display: block; max-inline-size: 100%; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+/* Default cursor on non-link UI (design-rules 18.2). */
+button { cursor: default; }
+a { color: inherit; }
+
+/* Whole-app root: fills the window; screens decide phone or PC layout. */
+#app { min-block-size: 100dvh; display: flex; flex-direction: column; }
+
+/* Until P0.01 is built from Figma: the plain mark, centred, as the flash ends. */
+.root-mark { margin: auto; inline-size: var(--space-96); block-size: auto; }

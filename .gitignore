@@ -20,3 +20,11 @@ GoogleService-Info.plist
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Build output (built on GitHub Actions)
+target/
+crates/ui/dist/
+server/target/
+server/public/
+src-tauri/gen/
+.vercel/

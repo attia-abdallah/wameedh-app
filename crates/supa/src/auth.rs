@@ -1,0 +1,208 @@
+//! Supabase Auth over its REST API. Sign-in is a password (vision 4, R88: no
+//! two-factor); sign-up and Forgot password use an emailed code, sent through the
+//! club's Gmail SMTP set in Supabase.
+//!
+//! Logging in with a username or phone number is resolved to the email by a
+//! rate-limited database function (phase 0) before `sign_in_with_password`.
+
+use serde::{Deserialize, Serialize};
+use serde_json::json;
+use wameedh_core::ErrorCode;
+
+use crate::SupaConfig;
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Session {
+    pub access_token: String,
+    pub refresh_token: String,
+    /// Seconds since 1970 when `access_token` stops working.
+    pub expires_at: Option<i64>,
+    pub user: User,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct User {
+    pub id: String,
+    pub email: Option<String>,
+}
+
+#[derive(Debug, thiserror::Error)]
+pub enum AuthError {
+    /// Wrong email or password, or a wrong or expired code. The screen says which
+    /// from the context; the server does not tell us more on purpose.
+    #[error("credentials or code not accepted")]
+    Rejected,
+    /// Supabase answered with one of the app's coded errors (A-429, D-503, ...).
+    #[error("{0}")]
+    Coded(ErrorCode),
+    #[error("network: {0}")]
+    Network(#[from] reqwest::Error),
+}
+
+/// Which emailed code is being checked.
+#[derive(Debug, Clone, Copy)]
+pub enum CodeKind {
+    /// P0.12 Verify your email.
+    Signup,
+    /// P0.14 Forgot password.
+    Recovery,
+}
+
+pub struct Auth<'a> {
+    config: &'a SupaConfig,
+    http: &'a reqwest::Client,
+}
+
+impl<'a> Auth<'a> {
+    pub(crate) fn new(config: &'a SupaConfig, http: &'a reqwest::Client) -> Self {
+        Self { config, http }
+    }
+
+    fn url(&self, path: &str) -> String {
+        format!("{}/auth/v1/{path}", self.config.url)
+    }
+
+    async fn post(
+        &self,
+        path: &str,
+        bearer: Option<&str>,
+        body: serde_json::Value,
+    ) -> Result<reqwest::Response, AuthError> {
+        let mut req = self
+            .http
+            .post(self.url(path))
+            .header("apikey", &self.config.anon_key)
+            .json(&body);
+        if let Some(token) = bearer {
+            req = req.bearer_auth(token);
+        }
+        let res = req.send().await?;
+        check(res).await
+    }
+
+    /// P0.10 Log in.
+    pub async fn sign_in_with_password(
+        &self,
+        email: &str,
+        password: &str,
+    ) -> Result<Session, AuthError> {
+        let res = self
+            .post(
+                "token?grant_type=password",
+                None,
+                json!({ "email": email, "password": password }),
+            )
+            .await?;
+        Ok(res.json().await?)
+    }
+
+    /// P0.11 Create an account: full name, email, password. Supabase emails a code.
+    pub async fn sign_up(
+        &self,
+        full_name: &str,
+        email: &str,
+        password: &str,
+    ) -> Result<(), AuthError> {
+        self.post(
+            "signup",
+            None,
+            json!({ "email": email, "password": password, "data": { "full_name": full_name } }),
+        )
+        .await?;
+        Ok(())
+    }
+
+    /// P0.12 and P0.14: check the emailed code. A right code opens a session.
+    pub async fn verify_code(
+        &self,
+        email: &str,
+        code: &str,
+        kind: CodeKind,
+    ) -> Result<Session, AuthError> {
+        let kind = match kind {
+            CodeKind::Signup => "signup",
+            CodeKind::Recovery => "recovery",
+        };
+        let res = self
+            .post(
+                "verify",
+                None,
+                json!({ "type": kind, "email": email, "token": code }),
+            )
+            .await?;
+        Ok(res.json().await?)
+    }
+
+    /// P0.12 Resend.
+    pub async fn resend_signup_code(&self, email: &str) -> Result<(), AuthError> {
+        self.post("resend", None, json!({ "type": "signup", "email": email }))
+            .await?;
+        Ok(())
+    }
+
+    /// P0.14 Forgot password: emails a recovery code.
+    pub async fn send_recovery_code(&self, email: &str) -> Result<(), AuthError> {
+        self.post("recover", None, json!({ "email": email }))
+            .await?;
+        Ok(())
+    }
+
+    /// P0.14 last step: set the new password with the session the code opened.
+    pub async fn set_password(&self, session: &Session, password: &str) -> Result<(), AuthError> {
+        let res = self
+            .http
+            .put(self.url("user"))
+            .header("apikey", &self.config.anon_key)
+            .bearer_auth(&session.access_token)
+            .json(&json!({ "password": password }))
+            .send()
+            .await?;
+        check(res).await?;
+        Ok(())
+    }
+
+    pub async fn refresh(&self, refresh_token: &str) -> Result<Session, AuthError> {
+        let res = self
+            .post(
+                "token?grant_type=refresh_token",
+                None,
+                json!({ "refresh_token": refresh_token }),
+            )
+            .await?;
+        Ok(res.json().await?)
+    }
+
+    pub async fn sign_out(&self, session: &Session) -> Result<(), AuthError> {
+        self.post("logout", Some(&session.access_token), json!({}))
+            .await?;
+        Ok(())
+    }
+}
+
+/// Turns Supabase Auth's answers into the app's errors.
+async fn check(res: reqwest::Response) -> Result<reqwest::Response, AuthError> {
+    let status = res.status().as_u16();
+    if res.status().is_success() {
+        return Ok(res);
+    }
+    Err(match status {
+        400 | 401 | 403 | 422 => {
+            // Supabase uses 400 and 422 for wrong credentials and wrong codes. A
+            // "user_banned" answer means an admin closed the account (A-410, R138).
+            let body: serde_json::Value = res.json().await.unwrap_or_default();
+            let code = body
+                .get("error_code")
+                .or_else(|| body.get("code"))
+                .and_then(|v| v.as_str())
+                .unwrap_or_default();
+            if code == "user_banned" {
+                AuthError::Coded(ErrorCode::A410)
+            } else {
+                AuthError::Rejected
+            }
+        }
+        429 => AuthError::Coded(ErrorCode::A429),
+        502..=504 | 540 => AuthError::Coded(ErrorCode::D503),
+        _ => AuthError::Coded(ErrorCode::D500),
+    })
+}

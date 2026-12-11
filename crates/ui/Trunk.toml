@@ -1,0 +1,9 @@
+# Trunk builds the interface to WebAssembly. The output in dist/ is both the web app
+# (deployed to Vercel with the server functions) and what Tauri loads on every platform.
+[build]
+target = "index.html"
+dist = "dist"
+
+[serve]
+port = 1420
+open = false

@@ -1,0 +1,38 @@
+# Supabase CLI settings for the database tests that run on GitHub Actions
+# (`supabase start`, then `supabase test db`). Nothing here reaches the live project
+# `wameedh`; migrations go live only when abdallah says yes (CLAUDE.md, rule 4).
+# Keys the CLI doesn't find here take its defaults.
+project_id = "wameedh"
+
+[db]
+major_version = 17
+
+[api]
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+
+[auth]
+site_url = "http://localhost:1420"
+# Sign-up confirms the email with a code (P0.12); sign-in is email and password (R88).
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+otp_length = 6
+
+# Not needed for the tests: they keep CI fast.
+[studio]
+enabled = false
+
+[inbucket]
+enabled = false
+
+[storage]
+enabled = false
+
+[edge_runtime]
+enabled = false
+
+[analytics]
+enabled = false
