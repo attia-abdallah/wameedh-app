@@ -6,7 +6,7 @@
 # Secrets (pasted by abdallah in GitHub, Settings, Secrets and variables, Actions):
 #   WAMEEDH_SUPABASE_URL, WAMEEDH_SUPABASE_ANON_KEY   public by design, baked into the app
 #   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
-#   VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID
+#   VERCEL_TOKEN (the team and project ids are written in the web job)
 name: Release
 
 on:
@@ -128,6 +128,9 @@ jobs:
           tool: trunk
       - name: Build the interface
         working-directory: crates/ui
+        env:
+          WAMEEDH_SUPABASE_URL: ${{ secrets.WAMEEDH_SUPABASE_URL }}
+          WAMEEDH_SUPABASE_ANON_KEY: ${{ secrets.WAMEEDH_SUPABASE_ANON_KEY }}
         run: trunk build --release
       - name: Put it where Vercel serves static files
         run: rm -rf server/public && cp -r crates/ui/dist server/public
@@ -135,6 +138,7 @@ jobs:
         working-directory: server
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          # Not secrets: the ids of the team "Wameedh" and the project "wameedh-app".
+          VERCEL_ORG_ID: team_a6evHitH5IfyT31FV7cp4rNZ
+          VERCEL_PROJECT_ID: prj_Prwr2Qij6Z4PCAIUVFPfA5skPTtf
         run: npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"

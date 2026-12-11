@@ -137,6 +137,7 @@ profile-not-saved = Your answers didn’t save. They’re still here. Try again.
 profile-offline = You’re offline. Your answers stay here and save when you’re back
 profile-photo-big = { $name } is { $size } MB. The limit is 5 MB. Error F-413
 profile-photo-type = { $name } can’t be used. JPG or PNG only. Error F-415
+profile-photo-failed = { $name } didn’t upload. Try again. Error { $code }
 profile-mistake = Made a mistake? Email wameedh.sc@gmail.com
 profile-save = Save
 profile-apply-save = Save and continue to apply

@@ -126,6 +126,7 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.13 Complete your profile | photo uploading | phone | 241:112219 | yes | 11 Dec (`#profile-uploading`): used once Drive uploads exist |
 | P0.13 Complete your profile | photo too big | phone | 241:112296 | yes | 11 Dec (`#profile-big`): over 5 MB, F-413 |
 | P0.13 Complete your profile | photo wrong type | phone | 241:112378 | yes | 11 Dec (`#profile-type`): JPG or PNG only, F-415 |
+| P0.13 Complete your profile | photo didn’t upload | phone | 613:719 (Frostlight 613:809, ar 613:899 / 613:989, fr 613:1079) | yes | 11 Dec, drawn and built (`#profile-failed`): the Drive upload stopped (F-500) or Drive refused it (F-502). The photo now uploads as soon as it is picked and shows once Drive has it |
 | P0.14 Forgot password | 1 identifier | phone, pc | 30:2927 / 132:57240 | | |
 | P0.14 Forgot password | 1 sending | phone, pc | 132:56981 / 132:57285 | | |
 | P0.14 Forgot password | error, no account | phone, pc | 30:3032 / 132:57332 | | |

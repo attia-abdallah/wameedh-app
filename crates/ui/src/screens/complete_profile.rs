@@ -13,12 +13,12 @@
 //!
 //! Saving sends every answer that passes its format here; the database checks again,
 //! says when a username or phone is taken (with two free usernames), and refuses a
-//! change to a locked answer. The photo is picked, checked (5 MB, JPG or PNG) and shown
-//! now; it is stored on Drive once the Drive function exists (abdallah, 11 Dec).
+//! change to a locked answer. The photo is checked here (5 MB, JPG or PNG), then sent
+//! to the club Drive as soon as it is picked (Figma "uploading": the button turns busy,
+//! the circle stays empty) and shown once Drive has it; the server checks it again.
 
 use leptos::prelude::*;
 use serde_json::{Map, Value, json};
-use wasm_bindgen::JsCast;
 
 use crate::app::Ui;
 use crate::controls::{
@@ -73,6 +73,8 @@ pub enum Photo {
     TooBig(String, u32),
     /// Name (F-415).
     WrongType(String),
+    /// Name and code: the upload stopped (F-500) or Drive refused it (F-502).
+    Failed(String, String),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -106,6 +108,10 @@ pub fn CompleteProfile(
     on_save: Callback<()>,
     /// Later, or Cancel when applying.
     on_later: Callback<()>,
+    /// Sends a picked photo to Drive; without it (the debug screens) the photo is only
+    /// shown.
+    #[prop(optional)]
+    on_photo: Option<Callback<web_sys::File>>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |id: &'static str| Signal::derive(move || t(ui.lang.get(), id, None));
@@ -197,6 +203,12 @@ pub fn CompleteProfile(
                 a.set("name", name);
                 return Some((true, t(lang, "profile-photo-type", Some(&a))));
             }
+            Photo::Failed(name, code) => {
+                let mut a = FluentArgs::new();
+                a.set("name", name);
+                a.set("code", code);
+                return Some((true, t(lang, "profile-photo-failed", Some(&a))));
+            }
             _ => {}
         }
         offline
@@ -206,7 +218,7 @@ pub fn CompleteProfile(
 
     let rows = fields
         .into_iter()
-        .map(|f| question_view(f, photo, ui.lang))
+        .map(|f| question_view(f, photo, on_photo, ui.lang))
         .collect_view();
 
     let save = move || {
@@ -260,7 +272,12 @@ pub fn CompleteProfile(
 }
 
 /// One question, drawn by its kind.
-fn question_view(f: Field, photo: RwSignal<Photo>, lang: RwSignal<Lang>) -> AnyView {
+fn question_view(
+    f: Field,
+    photo: RwSignal<Photo>,
+    on_photo: Option<Callback<web_sys::File>>,
+    lang: RwSignal<Lang>,
+) -> AnyView {
     let q = f.q.clone();
     let required = q.required;
     let label = {
@@ -296,7 +313,7 @@ fn question_view(f: Field, photo: RwSignal<Photo>, lang: RwSignal<Lang>) -> AnyV
     };
     let locked = f.locked;
     let inner = match q.kind {
-        QuestionKind::Photo => photo_row(label, photo, lang).into_any(),
+        QuestionKind::Photo => photo_row(label, photo, on_photo, lang).into_any(),
         QuestionKind::YesNo | QuestionKind::Choice => {
             let opts = q.options.clone();
             let kind = q.kind;
@@ -420,7 +437,12 @@ fn question_view(f: Field, photo: RwSignal<Photo>, lang: RwSignal<Lang>) -> AnyV
 
 /// The photo: a 64 circle (the picture, or the Me icon on Surface), its label, and
 /// "Add a photo" or "Change" (Figma 241:112056).
-fn photo_row(label: Signal<String>, photo: RwSignal<Photo>, lang: RwSignal<Lang>) -> impl IntoView {
+fn photo_row(
+    label: Signal<String>,
+    photo: RwSignal<Photo>,
+    on_photo: Option<Callback<web_sys::File>>,
+    lang: RwSignal<Lang>,
+) -> impl IntoView {
     let input = NodeRef::<leptos::html::Input>::new();
     let picked = move || match photo.get() {
         Photo::Picked(url) => Some(url),
@@ -455,11 +477,11 @@ fn photo_row(label: Signal<String>, photo: RwSignal<Photo>, lang: RwSignal<Lang>
                 name,
                 (file.size() / (1024.0 * 1024.0)).round() as u32,
             ));
-        } else if let Ok(url) = web_sys::Url::create_object_url_with_blob(file.unchecked_ref()) {
-            if let Photo::Picked(old) = photo.get_untracked() {
-                let _ = web_sys::Url::revoke_object_url(&old);
-            }
-            photo.set(Photo::Picked(url));
+        } else if let Some(send) = on_photo {
+            photo.set(Photo::Uploading);
+            send.run(file);
+        } else {
+            show_picked(photo, &file);
         }
     };
     view! {
@@ -478,6 +500,53 @@ fn photo_row(label: Signal<String>, photo: RwSignal<Photo>, lang: RwSignal<Lang>
             </div>
         </div>
     }
+}
+
+/// Shows a picture from the device in the circle, letting go of the previous one.
+pub fn show_picked(photo: RwSignal<Photo>, blob: &web_sys::Blob) {
+    if let Ok(url) = web_sys::Url::create_object_url_with_blob(blob) {
+        if let Photo::Picked(old) = photo.get_untracked() {
+            let _ = web_sys::Url::revoke_object_url(&old);
+        }
+        photo.set(Photo::Picked(url));
+    }
+}
+
+/// Shows a picture held in memory (the saved photo, read through the server).
+pub fn show_bytes(photo: RwSignal<Photo>, bytes: &[u8], mime: &str) {
+    let parts = js_sys::Array::of1(&js_sys::Uint8Array::from(bytes));
+    let opts = web_sys::BlobPropertyBag::new();
+    opts.set_type(mime);
+    if let Ok(blob) = web_sys::Blob::new_with_u8_array_sequence_and_options(&parts, &opts) {
+        show_picked(photo, &blob);
+    }
+}
+
+/// Sends a picked photo to the club Drive and shows it once Drive has it (P0.13).
+pub fn upload_photo(
+    supa: wameedh_supa::Supa,
+    session: wameedh_supa::auth::Session,
+    photo: RwSignal<Photo>,
+    file: web_sys::File,
+) {
+    leptos::task::spawn_local(async move {
+        let name = file.name();
+        let mime = file.type_();
+        let bytes = match wasm_bindgen_futures::JsFuture::from(file.array_buffer()).await {
+            Ok(buf) => js_sys::Uint8Array::new(&buf).to_vec(),
+            Err(_) => {
+                photo.set(Photo::Failed(name, "F-500".into()));
+                return;
+            }
+        };
+        match supa
+            .upload_profile_photo(&session, &name, &mime, bytes)
+            .await
+        {
+            Ok(()) => show_picked(photo, &file),
+            Err(code) => photo.set(Photo::Failed(name, code.as_str().into())),
+        }
+    });
 }
 
 /// Checks the formats here, marks the answers that need a look, and returns the
@@ -595,10 +664,19 @@ fn mark(fields: &[Field], key: &str, msg: String) {
 pub async fn load(
     supa: &wameedh_supa::Supa,
     session: &wameedh_supa::auth::Session,
+    photo: RwSignal<Photo>,
 ) -> Option<Vec<Field>> {
     let questions = supa.profile_questions(session).await.ok()?;
     let answers = supa.my_answers(session).await.ok()?;
     let row = supa.my_profile_row(session).await.ok()?;
+    if row.photo.is_some() {
+        let (supa, session) = (supa.clone(), session.clone());
+        leptos::task::spawn_local(async move {
+            if let Ok(Some(bytes)) = supa.photo(&session, &session.user.id).await {
+                show_bytes(photo, &bytes, "image/jpeg");
+            }
+        });
+    }
     Some(
         questions
             .into_iter()

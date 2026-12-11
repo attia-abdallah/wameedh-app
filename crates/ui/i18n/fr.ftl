@@ -136,6 +136,7 @@ profile-not-saved = Tes réponses n’ont pas été enregistrées. Elles sont to
 profile-offline = Tu es hors ligne. Tes réponses restent ici et s’enregistrent à ton retour
 profile-photo-big = { $name } fait { $size } Mo. La limite est de 5 Mo. Erreur F-413
 profile-photo-type = { $name } ne peut pas être utilisé. JPG ou PNG seulement. Erreur F-415
+profile-photo-failed = { $name } n’a pas été envoyée. Réessaie. Erreur { $code }
 profile-mistake = Une erreur ? Écris à wameedh.sc@gmail.com
 profile-save = Enregistrer
 profile-apply-save = Enregistrer et continuer la candidature

@@ -289,7 +289,7 @@ pub fn App() -> impl IntoView {
         }
         .into_any();
     }
-    // address: #profile-{full,partly,taken,phonetaken,phoneformat,apply,end,saving,notsaved,offline,photo,uploading,big,type,live}[-ar|-fr][-day][-phone] | P0.13 Complete your profile | Figma's sample answers for each state; `end` opens scrolled to the end; `live` reads and saves the signed-in account | lang day phone
+    // address: #profile-{full,partly,taken,phonetaken,phoneformat,apply,end,saving,notsaved,offline,photo,uploading,big,type,failed,live}[-ar|-fr][-day][-phone] | P0.13 Complete your profile | Figma's sample answers for each state; `end` opens scrolled to the end; `live` reads and saves the signed-in account | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
         .location()
@@ -322,6 +322,7 @@ pub fn App() -> impl IntoView {
             "uploading" => Photo::Uploading,
             "big" => Photo::TooBig("me.heic".into(), 14),
             "type" => Photo::WrongType("me.gif".into()),
+            "failed" => Photo::Failed("me.jpg".into(), "F-500".into()),
             _ => Photo::None,
         });
         let saving = RwSignal::new(match state.as_str() {
@@ -345,7 +346,7 @@ pub fn App() -> impl IntoView {
             leptos::task::spawn_local(async move {
                 let session = account.session.get_untracked();
                 if let (Some(supa), Some(s)) = (crate::session::supa(), session) {
-                    fields.set(profile::load(&supa, &s).await);
+                    fields.set(profile::load(&supa, &s, photo).await);
                 }
             });
         } else {
@@ -756,7 +757,7 @@ fn AppShell(
         route.set(Route::Profile);
         leptos::task::spawn_local(async move {
             let loaded = match (crate::session::supa(), account.session.get_untracked()) {
-                (Some(supa), Some(s)) => profile::load(&supa, &s).await,
+                (Some(supa), Some(s)) => profile::load(&supa, &s, photo).await,
                 _ => None,
             };
             match loaded {
@@ -789,6 +790,13 @@ fn AppShell(
                 None => saving.set(SaveState::NotSaved),
             }
         });
+    });
+
+    let send_photo = Callback::new(move |file: web_sys::File| {
+        match (crate::session::supa(), account.session.get_untracked()) {
+            (Some(supa), Some(s)) => profile::upload_photo(supa, s, photo, file),
+            _ => photo.set(Photo::Failed(file.name(), "A-401".into())),
+        }
     });
 
     // Verify your email (P0.12)
@@ -929,7 +937,7 @@ fn AppShell(
             Route::Profile => view! {
                 {move || fields.get().map(|list| view! {
                     <CompleteProfile fields=list photo=photo state=saving purpose=Purpose::Profile
-                        offline=offline on_save=save_profile on_later=to_tabs />
+                        offline=offline on_save=save_profile on_later=to_tabs on_photo=send_photo />
                 })}
             }.into_any(),
             Route::Tabs => view! {

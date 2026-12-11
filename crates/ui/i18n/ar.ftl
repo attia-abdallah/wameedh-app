@@ -139,6 +139,7 @@ profile-not-saved = لم تُحفظ إجاباتك. ما زالت هنا. حاو
 profile-offline = أنت دون اتصال. تبقى إجاباتك هنا وتُحفظ عند عودتك
 profile-photo-big = حجم { $name } هو { $size } MB. الحد 5 MB. الخطأ F-413
 profile-photo-type = لا يمكن استعمال { $name }. JPG أو PNG فقط. الخطأ F-415
+profile-photo-failed = لم تُرفع { $name }. حاول مجددًا. الخطأ { $code }
 profile-mistake = أخطأت؟ راسلنا على wameedh.sc@gmail.com
 profile-save = حفظ
 profile-apply-save = احفظ وتابع الترشح

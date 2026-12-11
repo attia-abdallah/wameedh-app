@@ -89,6 +89,9 @@ pub struct Answer {
 pub struct ProfileRow {
     pub username: Option<String>,
     pub phone: Option<String>,
+    /// Set when the person has a photo (shown through `/api/photo`).
+    #[serde(default)]
+    pub photo: Option<String>,
 }
 
 /// What `save_profile` answered.
@@ -173,7 +176,7 @@ impl Supa {
             .get_rows(
                 session,
                 "profiles",
-                "username,phone",
+                "username,phone,photo",
                 Some(("id", &session.user.id)),
                 None,
             )
