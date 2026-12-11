@@ -109,7 +109,32 @@ pub fn Gallery() -> impl IntoView {
     );
     let (w0, w1) = (RwSignal::new(false), RwSignal::new(true));
 
+    let tab = RwSignal::new(0usize);
+    let tabs = vec![
+        Tab {
+            icon: Icon::Workshop,
+            label: pick("Workshops", "الورشات"),
+        },
+        Tab {
+            icon: Icon::Projects,
+            label: pick("Projects", "المشاريع"),
+        },
+        Tab {
+            icon: Icon::Club,
+            label: pick("Club", "النادي"),
+        },
+        Tab {
+            icon: Icon::Manage,
+            label: pick("Manage", "الإدارة"),
+        },
+        Tab {
+            icon: Icon::Me,
+            label: pick("Me", "أنا"),
+        },
+    ];
+
     view! {
+        <TopBar title=pick("Workshops", "الورشات") actions=Box::new(move || view! { <IconButton icon=Icon::Search label=s("Search") /> }.into_any()) />
         <div class="gallery">
             <div class="g-row">
                 <Button kind=ButtonKind::Quiet label=s("Night / Frostlight") on_click=Callback::new(move |_| ui.theme.update(|t| *t = if *t == Theme::Night { Theme::Frostlight } else { Theme::Night }))/>
@@ -170,6 +195,21 @@ pub fn Gallery() -> impl IntoView {
                     <ListRow title=pick("Delete my account", "حذف حسابي") destructive=true end=RowEnd::Nothing />
                 </ListCard>
             </div>
+            <h2 class="t-headline">"State block"</h2>
+            <div class="g-row g-top">
+                <div class="g-345"><StateBlock icon=Icon::Workshop title=s("No workshops this week") body=s("The next ones open on Sunday. You’ll get a note in Inbox when they do.")
+                    action=Box::new(|| view! { <Button kind=ButtonKind::Secondary label=s("See past workshops") /> }.into_any()) /></div>
+                <div class="g-345"><StateBlock icon=Icon::Alert title=s("The workshops didn’t load") body=s("The server answered with an error (503). Try again in a moment; if it keeps happening, write to the club.")
+                    action=Box::new(|| view! { <Button kind=ButtonKind::Secondary label=s("Try again") /> }.into_any()) /></div>
+                <div class="g-345"><StateBlock icon=Icon::Offline title=s("You’re offline") body=s("Your tickets and saved workshops still open. New ones show when you’re back online.") /></div>
+                <div class="g-345"><StateBlock icon=Icon::Lock title=s("For IGEE students") body=s("This workshop is open to IGEE students. If you are one, add your student ID to your profile.")
+                    action=Box::new(|| view! { <Button label=s("Complete your profile") /> }.into_any()) /></div>
+            </div>
+            <h2 class="t-headline">"Skeleton"</h2>
+            <div class="g-row g-top">
+                <div class="g-345"><SkeletonRow /></div>
+                <div class="g-345"><SkeletonCard /></div>
+            </div>
             <h2 class="t-headline">"Checkbox and switch"</h2>
             <div class="g-row">
                 <Checkbox checked=c0 label=s("View") />
@@ -180,5 +220,6 @@ pub fn Gallery() -> impl IntoView {
                 <Switch on=w1 label=s("Switch") disabled=true />
             </div>
         </div>
+        <TabBar tabs=tabs selected=tab />
     }
 }

@@ -30,7 +30,11 @@ Built in `crates/ui/src/controls/`, styled in `crates/ui/styles/controls.css`, s
 | Checkbox | 14:47 | yes | 11 Dec |
 | Switch | 14:56 | yes | 11 Dec |
 | List row | 14:117 | yes | 11 Dec |
-| Mention field, Top bar, Tab bar, Sheet, PC sidebar, Command palette, Skeleton, State block, QR plate, Audience rule, Question row, Section header | 14:91 and on | no | |
+| Top bar | 14:134 | yes | 11 Dec, large; scrolled state in code (glass and hairline), not yet checked live |
+| Tab bar | 15:144 | yes | 11 Dec. The Figma variant named 3 shows 4 tabs (Projects was added later); which tabs each person sees is set by the shell screen from the vision |
+| State block | 17:226 | yes | 11 Dec: empty, error, offline, blocked (no power is the blocked layout with its own words) |
+| Skeleton | 17:182 | yes | 11 Dec, row and card |
+| Mention field, Sheet, PC sidebar, Command palette, QR plate, Audience rule, Question row, Section header | 14:91, 15:145, 15:293, 16:155, 17:227, 20:545, 20:563, 20:577 | no | |
 | Status bar (25:444), Title bar (25:480), Window frame (16:221) | | not built | The phone status bar and the window caption buttons belong to Android, Windows and GNOME themselves; the app draws inside them |
 
 Questions for abdallah, found while building (nothing changed until Figma changes):
