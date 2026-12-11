@@ -1,0 +1,312 @@
+//! Google Drive as wameedhapp@gmail.com, with the `drive.file` scope only: the app sees
+//! and changes only the files it created itself (decided 10 Dec).
+//!
+//! Folders follow docs/decisions/2026-12-12-drive-layout.md. Uploads go from the phone
+//! straight to Drive through a one-time resumable link made here, so big files never
+//! pass through Vercel (4.5 MB body limit); the link is made with the app's origin so
+//! the browser may use it.
+
+use serde::Deserialize;
+use serde_json::{Value, json};
+
+use crate::{DRIVE_FULL, Fail, SERVER, UNREACHABLE};
+
+const API: &str = "https://www.googleapis.com/drive/v3";
+const UPLOAD: &str = "https://www.googleapis.com/upload/drive/v3";
+const FOLDER: &str = "application/vnd.google-apps.folder";
+
+pub struct Drive {
+    token: String,
+    client: reqwest::Client,
+}
+
+/// A file as Drive describes it.
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DriveFile {
+    pub id: String,
+    pub name: String,
+    pub mime_type: String,
+    #[serde(default)]
+    pub size: Option<String>,
+    #[serde(default)]
+    pub app_properties: Option<std::collections::HashMap<String, String>>,
+}
+
+impl DriveFile {
+    pub fn size(&self) -> u64 {
+        self.size
+            .as_deref()
+            .and_then(|s| s.parse().ok())
+            .unwrap_or(0)
+    }
+    pub fn prop(&self, key: &str) -> Option<&str> {
+        self.app_properties.as_ref()?.get(key).map(String::as_str)
+    }
+}
+
+fn env(name: &str) -> Result<String, Fail> {
+    std::env::var(name)
+        .ok()
+        .filter(|v| !v.is_empty())
+        .ok_or(SERVER)
+}
+
+/// Google's answer when the Drive is full, or anything else it refused.
+async fn check(res: reqwest::Response) -> Result<reqwest::Response, Fail> {
+    if res.status().is_success() {
+        return Ok(res);
+    }
+    let body = res.text().await.unwrap_or_default();
+    if body.contains("storageQuotaExceeded") || body.contains("quotaExceeded") {
+        Err(DRIVE_FULL)
+    } else {
+        eprintln!("drive: {body}");
+        Err(Fail::new(502, "F-502"))
+    }
+}
+
+impl Drive {
+    /// A fresh access token from the refresh token (they last an hour; a function lives
+    /// shorter than that, so none is kept).
+    pub async fn connect(client: &reqwest::Client) -> Result<Self, Fail> {
+        #[derive(Deserialize)]
+        struct Token {
+            access_token: String,
+        }
+        let res = client
+            .post("https://oauth2.googleapis.com/token")
+            .form(&[
+                ("client_id", env("GOOGLE_CLIENT_ID")?),
+                ("client_secret", env("GOOGLE_CLIENT_SECRET")?),
+                ("refresh_token", env("GOOGLE_DRIVE_REFRESH_TOKEN")?),
+                ("grant_type", "refresh_token".to_string()),
+            ])
+            .send()
+            .await
+            .map_err(|_| UNREACHABLE)?;
+        if !res.status().is_success() {
+            eprintln!("drive token: {}", res.text().await.unwrap_or_default());
+            return Err(Fail::new(502, "F-502"));
+        }
+        let t: Token = res.json().await.map_err(|_| SERVER)?;
+        Ok(Self {
+            token: t.access_token,
+            client: client.clone(),
+        })
+    }
+
+    /// The folder at this path from the top of the app's Drive, made when missing.
+    pub async fn folder(&self, path: &[&str]) -> Result<String, Fail> {
+        let mut parent = "root".to_string();
+        for name in path {
+            let q = format!(
+                "name = '{}' and mimeType = '{FOLDER}' and '{parent}' in parents and trashed = false",
+                name.replace('\'', "\\'")
+            );
+            let found: Value = check(
+                self.client
+                    .get(format!("{API}/files"))
+                    .bearer_auth(&self.token)
+                    .query(&[
+                        ("q", q.as_str()),
+                        ("fields", "files(id)"),
+                        ("pageSize", "1"),
+                    ])
+                    .send()
+                    .await
+                    .map_err(|_| UNREACHABLE)?,
+            )
+            .await?
+            .json()
+            .await
+            .map_err(|_| SERVER)?;
+            parent = match found["files"][0]["id"].as_str() {
+                Some(id) => id.to_string(),
+                None => {
+                    let made: Value = check(
+                        self.client
+                            .post(format!("{API}/files"))
+                            .bearer_auth(&self.token)
+                            .query(&[("fields", "id")])
+                            .json(&json!({ "name": name, "mimeType": FOLDER, "parents": [parent] }))
+                            .send()
+                            .await
+                            .map_err(|_| UNREACHABLE)?,
+                    )
+                    .await?
+                    .json()
+                    .await
+                    .map_err(|_| SERVER)?;
+                    made["id"].as_str().ok_or(SERVER)?.to_string()
+                }
+            };
+        }
+        Ok(parent)
+    }
+
+    /// A one-time resumable upload link for one file. `origin` is the app's, so the
+    /// browser may send the file to Drive from there.
+    pub async fn upload_link(
+        &self,
+        name: &str,
+        mime: &str,
+        size: u64,
+        parent: &str,
+        props: Value,
+        origin: Option<&str>,
+    ) -> Result<String, Fail> {
+        let mut b = self
+            .client
+            .post(format!("{UPLOAD}/files"))
+            .bearer_auth(&self.token)
+            .query(&[("uploadType", "resumable")])
+            .header("X-Upload-Content-Type", mime)
+            .header("X-Upload-Content-Length", size.to_string())
+            .json(&json!({ "name": name, "parents": [parent], "appProperties": props }));
+        if let Some(o) = origin {
+            b = b.header("Origin", o);
+        }
+        let res = check(b.send().await.map_err(|_| UNREACHABLE)?).await?;
+        res.headers()
+            .get("location")
+            .and_then(|v| v.to_str().ok())
+            .map(str::to_string)
+            .ok_or(SERVER)
+    }
+
+    pub async fn describe(&self, id: &str) -> Result<DriveFile, Fail> {
+        let res = self
+            .client
+            .get(format!("{API}/files/{}", urlencode(id)))
+            .bearer_auth(&self.token)
+            .query(&[("fields", "id,name,mimeType,size,appProperties")])
+            .send()
+            .await
+            .map_err(|_| UNREACHABLE)?;
+        if res.status().as_u16() == 404 {
+            return Err(crate::NOT_ALLOWED);
+        }
+        check(res).await?.json().await.map_err(|_| SERVER)
+    }
+
+    pub async fn download(&self, id: &str) -> Result<Vec<u8>, Fail> {
+        let res = self
+            .client
+            .get(format!("{API}/files/{}", urlencode(id)))
+            .bearer_auth(&self.token)
+            .query(&[("alt", "media")])
+            .send()
+            .await
+            .map_err(|_| UNREACHABLE)?;
+        Ok(check(res)
+            .await?
+            .bytes()
+            .await
+            .map_err(|_| UNREACHABLE)?
+            .to_vec())
+    }
+
+    /// A small file uploaded in one request (the 256 px copies).
+    pub async fn upload_small(
+        &self,
+        name: &str,
+        mime: &str,
+        parent: &str,
+        props: Value,
+        bytes: Vec<u8>,
+    ) -> Result<String, Fail> {
+        let boundary = "wameedh-part-7f3a9c";
+        let meta = json!({ "name": name, "parents": [parent], "appProperties": props }).to_string();
+        let mut body = Vec::with_capacity(bytes.len() + meta.len() + 256);
+        body.extend_from_slice(
+            format!("--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{meta}\r\n--{boundary}\r\nContent-Type: {mime}\r\n\r\n")
+                .as_bytes(),
+        );
+        body.extend_from_slice(&bytes);
+        body.extend_from_slice(format!("\r\n--{boundary}--\r\n").as_bytes());
+        let res = self
+            .client
+            .post(format!("{UPLOAD}/files"))
+            .bearer_auth(&self.token)
+            .query(&[("uploadType", "multipart"), ("fields", "id")])
+            .header(
+                "Content-Type",
+                format!("multipart/related; boundary={boundary}"),
+            )
+            .body(body)
+            .send()
+            .await
+            .map_err(|_| UNREACHABLE)?;
+        let v: Value = check(res).await?.json().await.map_err(|_| SERVER)?;
+        Ok(v["id"].as_str().ok_or(SERVER)?.to_string())
+    }
+
+    /// Moves a file to the Drive's trash (recoverable for 30 days).
+    pub async fn trash(&self, id: &str) {
+        let _ = self
+            .client
+            .patch(format!("{API}/files/{}", urlencode(id)))
+            .bearer_auth(&self.token)
+            .json(&json!({ "trashed": true }))
+            .send()
+            .await;
+    }
+}
+
+fn urlencode(s: &str) -> String {
+    s.chars()
+        .filter(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_')
+        .collect()
+}
+
+/// The 256 px square copy of a picture, turned upright from its camera orientation,
+/// as a JPEG.
+pub fn square_jpeg(bytes: &[u8], side: u32) -> Result<Vec<u8>, Fail> {
+    use image::{DynamicImage, ImageDecoder, ImageReader};
+    let mut decoder = ImageReader::new(std::io::Cursor::new(bytes))
+        .with_guessed_format()
+        .map_err(|_| crate::WRONG_TYPE)?
+        .into_decoder()
+        .map_err(|_| crate::WRONG_TYPE)?;
+    let orientation = decoder
+        .orientation()
+        .unwrap_or(image::metadata::Orientation::NoTransforms);
+    let mut img = DynamicImage::from_decoder(decoder).map_err(|_| crate::WRONG_TYPE)?;
+    img.apply_orientation(orientation);
+    let small = img
+        .resize_to_fill(side, side, image::imageops::FilterType::Lanczos3)
+        .to_rgb8();
+    let mut out = Vec::new();
+    image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, 85)
+        .encode_image(&small)
+        .map_err(|_| SERVER)?;
+    Ok(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn makes_a_square_jpeg() {
+        let img = image::RgbImage::from_pixel(400, 300, image::Rgb([120, 90, 60]));
+        let mut png = Vec::new();
+        image::DynamicImage::ImageRgb8(img)
+            .write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png)
+            .unwrap();
+        let out = square_jpeg(&png, 256).unwrap();
+        let back = image::load_from_memory(&out).unwrap();
+        assert_eq!((back.width(), back.height()), (256, 256));
+    }
+
+    #[test]
+    fn not_a_picture_is_refused() {
+        assert!(square_jpeg(b"not a picture", 256).is_err());
+    }
+
+    #[test]
+    fn ids_keep_only_safe_characters() {
+        assert_eq!(urlencode("1aB-_x/../?"), "1aB-_x");
+    }
+}
