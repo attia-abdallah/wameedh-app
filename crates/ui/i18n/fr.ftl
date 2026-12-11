@@ -55,3 +55,17 @@ palette-offline = Tu es hors ligne. Seuls les pages et ateliers enregistrés sur
 palette-none = Rien ne correspond à « { $query } »
 palette-none-hint = Essaie un nom d’atelier, une personne ou une salle.
 palette-did-you-mean = Tu voulais dire { $suggestion } ?
+
+# P0.10 Log in
+login-title = Se connecter
+login-sub = Utilise ton nom d’utilisateur, ton e-mail ou ton numéro de téléphone.
+login-ident = Nom d’utilisateur, e-mail ou téléphone
+login-password = Mot de passe
+login-forgot = Mot de passe oublié ?
+login-no-account = Pas encore de compte ?
+login-create = En créer un
+login-wrong = Ce mot de passe ne correspond pas à ce compte. Réessaie, ou réinitialise-le plus bas.
+login-wrong-field = Mot de passe erroné, essai { $n } sur { $max }
+login-unknown = Aucun compte n’utilise cet identifiant. Vérifie-le, ou crée un compte
+login-locked = Trop de mots de passe erronés. Attends 15 minutes, ou réinitialise ton mot de passe. Erreur A-429
+login-offline = Tu es hors ligne

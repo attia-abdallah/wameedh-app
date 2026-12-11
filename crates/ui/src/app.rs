@@ -211,6 +211,59 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::gallery::PcShellPreview state=format!("alone-{state}") /></main> }
             .into_any();
     }
+    // address: #login-{full,error,loading,offline,unknown,many} | P0.10 Log in | Figma's sample answers; the form works (Enter, Back, links do nothing here) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#login-").map(str::to_string))
+    {
+        use crate::screens::log_in::{LogIn, LoginState};
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        let offline = state == "offline";
+        let filled = !offline;
+        let ident = RwSignal::new(if filled {
+            "abdallah".to_string()
+        } else {
+            String::new()
+        });
+        let password = RwSignal::new(if filled {
+            "0123456789".to_string()
+        } else {
+            String::new()
+        });
+        let login = RwSignal::new(match state.as_str() {
+            "error" => LoginState::Wrong { tries: 1 },
+            "loading" => LoginState::Busy,
+            "unknown" => LoginState::Unknown,
+            "many" => LoginState::Locked,
+            _ => LoginState::Idle,
+        });
+        let nothing = Callback::new(|_| ());
+        return view! {
+            <main id="app"><LogIn ident=ident password=password state=login offline=offline
+                on_submit=Callback::new(move |_| login.set(LoginState::Busy))
+                on_back=nothing on_forgot=nothing on_create=nothing /></main>
+        }
+        .into_any();
+    }
     // address: #notfound | P0.03 404 | The cold solder joint page | lang day phone
     // `#notfound-ar-day` (debug builds) opens P0.03; `-phone` lays it out 393 wide.
     #[cfg(debug_assertions)]

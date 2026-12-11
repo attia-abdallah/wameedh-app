@@ -175,3 +175,43 @@
 /* A tab that draws its own title (Me on P0.07): the title starts the body. */
 .shell-bare .shell-content { padding-block-start: 0; }
 .me-title { margin: 0; color: var(--ink); }
+
+/* A message above a form (P0.10 Message): neutral on raised (offline, A-429), or the
+   error tint with the alert icon in the error colour and the text in Ink. */
+.form-message {
+  display: flex; align-items: flex-start; gap: var(--space-8); margin: 0;
+  padding: var(--space-12); border-radius: var(--radius-control);
+  background: var(--raised); color: var(--copy);
+}
+.form-message .icon { flex: none; margin-block-start: 1px; }
+.form-message-error { background: var(--error-tint); color: var(--ink); }
+.form-message-error .icon { color: var(--error); }
+
+/* P0.10 Log in. Phone (29:2094): Back in a 48 bar, then one column 8/24/16 in, 16
+   between blocks, the button and the sign-up line at the bottom. PC (29:2275): a 480
+   panel in the middle of the window, 40 in, the small mark on top, no Back. */
+.login { flex: 1; display: flex; flex-direction: column; background: var(--page); }
+.login-nav { display: flex; align-items: center; block-size: 48px; padding-inline-start: var(--space-4); }
+.login-panel {
+  flex: 1; display: flex; flex-direction: column; gap: var(--space-16);
+  padding: var(--space-8) var(--space-24) var(--space-16);
+}
+.login-mark { display: none; }
+.login-title, .login-sub, .login-create { margin: 0; }
+.login-title { color: var(--ink); }
+.login-sub { color: var(--copy); }
+.login-forgot { align-self: flex-start; color: var(--copy); text-decoration: underline; text-underline-position: from-font; }
+.login-fill { flex: 1; }
+.login-panel > .btn { align-self: stretch; }
+.login-create { color: var(--copy); }
+.login-create a { color: var(--ink); text-decoration: underline; text-underline-position: from-font; }
+@media (min-width: 840px) {
+  .login { align-items: center; justify-content: center; }
+  .login-nav, .login-fill { display: none; }
+  .login-mark { display: flex; }
+  .login-panel {
+    flex: none; inline-size: 480px; padding: var(--space-40);
+    border-radius: var(--radius-hero); background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--hairline);
+  }
+}

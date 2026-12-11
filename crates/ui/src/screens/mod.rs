@@ -3,5 +3,6 @@
 
 pub mod first_opening;
 pub mod launch;
+pub mod log_in;
 pub mod not_found;
 pub mod shell;

@@ -56,3 +56,17 @@ palette-offline = You’re offline. Only pages and workshops saved on this PC sh
 palette-none = Nothing matches “{ $query }”
 palette-none-hint = Try a workshop name, a person or a room.
 palette-did-you-mean = Did you mean { $suggestion }?
+
+# P0.10 Log in
+login-title = Log in
+login-sub = Use your username, email or phone number.
+login-ident = Username, email or phone
+login-password = Password
+login-forgot = Forgot password?
+login-no-account = No account yet?
+login-create = Create one
+login-wrong = That password doesn’t match this account. Try again, or reset it below.
+login-wrong-field = Wrong password, { $n } of { $max } tries
+login-unknown = No account uses this. Check it, or create an account
+login-locked = Too many wrong passwords. Wait 15 minutes, or reset your password. Error A-429
+login-offline = You’re offline

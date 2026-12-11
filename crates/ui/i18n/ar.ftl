@@ -56,3 +56,17 @@ palette-offline = أنت دون اتصال. تظهر فقط الصفحات وا�
 palette-none = لا شيء يطابق “{ $query }”
 palette-none-hint = جرّب اسم ورشة أو شخص أو قاعة.
 palette-did-you-mean = هل تقصد { $suggestion }؟
+
+# P0.10 Log in
+login-title = تسجيل الدخول
+login-sub = استعمل اسم المستخدم أو البريد الإلكتروني أو رقم الهاتف.
+login-ident = اسم المستخدم أو البريد أو الهاتف
+login-password = كلمة المرور
+login-forgot = نسيت كلمة المرور؟
+login-no-account = ليس لديك حساب؟
+login-create = أنشئ حسابًا
+login-wrong = كلمة المرور لا تطابق هذا الحساب. حاول مجددًا، أو أعد تعيينها أدناه.
+login-wrong-field = كلمة مرور خاطئة، المحاولة { $n } من { $max }
+login-unknown = لا يوجد حساب بهذا. تحقق منه، أو أنشئ حسابًا
+login-locked = كلمات مرور خاطئة كثيرة. انتظر 15 دقيقة، أو أعد تعيين كلمة المرور. الخطأ A-429
+login-offline = أنت غير متصل
