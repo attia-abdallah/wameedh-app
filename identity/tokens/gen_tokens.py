@@ -24,7 +24,7 @@ weights=[400,500,600]
 scale={'display':[48,52,50,64],'largeTitle':[32,40,33,44],'title':[24,32,25,34],'headline':[18,24,19,26],
        'body':[16,24,17,29],'label':[14,20,15,22],'caption':[12,16,13,20]}  # latin size,lh, arabic size,lh
 motion={'micro':[150,'cubic-bezier(.2,.8,.2,1)'],'ui':[180,'cubic-bezier(.2,.8,.2,1)'],'reveal':[360,'cubic-bezier(.2,.7,.2,1)'],
-        'close':[120,'cubic-bezier(.2,.8,.2,1)'],'flash':[600,'cubic-bezier(.2,.7,.2,1)']}
+        'close':[120,'cubic-bezier(.2,.8,.2,1)'],'flash':[1000,'cubic-bezier(.2,.7,.2,1)']}
 crop={'portrait':'2/3','landscape':'3/2','avatar':'1/1 circle'}
 
 # ---- tokens.json (W3C design tokens format) ----
@@ -74,12 +74,13 @@ L+= ['/* Codes people copy or compare: tickets, certificate ids, member numbers 
      '.t-code { font-family: var(--font-mono); font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: 0; }',
      '.t-code-large { font-family: var(--font-mono); font-size: 24px; line-height: 32px; font-weight: 500; letter-spacing: 0; }']
 L+= ['','/* Crops from the mark proportion */','.crop-portrait { aspect-ratio: 2 / 3; object-fit: cover; }','.crop-landscape { aspect-ratio: 3 / 2; object-fit: cover; }','',
-     '/* The flash, from the filament (abdallah, 11 Dec): once, 600 ms. The mark sits at Muted; at 90 ms a',
-     '   spark lights the via on the centre trace and the lit mark spreads out from it through the glass,',
-     '   ending as the plain mark. .mark-base and .mark-lit are two copies of the master mark, stacked. */',
-     '@keyframes wameedh-flash-light { 0%, 15% { clip-path: circle(0% at 50% 34%); } 100% { clip-path: circle(100% at 50% 34%); } }',
-     '@keyframes wameedh-flash-spark { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }',
-     '.flash .mark-base { color: var(--muted); }',
+     '/* The flash, from the filament (abdallah, 11 Dec, made deeper the same day): once, 1000 ms. The mark',
+     '   starts almost dark (Raised); 80 to 240 ms the spark swells on the via of the centre trace; 240 to',
+     '   880 ms the lit mark spreads out from it through the glass while the spark fades. .mark-base and',
+     '   .mark-lit are two copies of the master mark, stacked. */',
+     '@keyframes wameedh-flash-light { 0%, 24% { clip-path: circle(0% at 50% 34%); } 88%, 100% { clip-path: circle(100% at 50% 34%); } }',
+     '@keyframes wameedh-flash-spark { 0%, 8% { opacity: 0; transform: scale(.3); } 24% { opacity: 1; transform: scale(1.25); } 40% { opacity: 1; transform: scale(1); } 92%, 100% { opacity: 0; transform: scale(1); } }',
+     '.flash .mark-base { color: var(--raised); }',
      '.flash .mark-lit { color: var(--ink); animation: wameedh-flash-light var(--t-flash) both; }',
      '.flash .spark { opacity: 0; animation: wameedh-flash-spark var(--t-flash) both; }',
      '@media (prefers-reduced-motion: reduce) {','  .flash .mark-lit { animation: none; clip-path: none; }','  .flash .spark { animation: none; opacity: 0; }','}','',

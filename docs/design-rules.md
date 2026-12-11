@@ -345,11 +345,11 @@ On iOS, use continuous corners (squircle, `RoundedSuperellipseBorder`) instead o
 | ui | 180 ms | Fades, chips, inline changes, menus |
 | reveal | 360 ms | Sheets, the workshop card opening into its page |
 | close | 120 ms, `cubic-bezier(.2,.8,.2,1)` | Dismissing anything (was ease-in until 7 Dec) |
-| flash | 600 ms | The logo flash only |
+| flash | 1000 ms | The logo flash only |
 
 - Curve: `cubic-bezier(.2,.8,.2,1)` (or `(.2,.7,.2,1)`), one per platform.
 - Springs only where a finger drives the motion (sheets, swipe back), with no overshoot, interruptible and reversible mid-way.
-- **The flash:** the one time the bulb lights up. Only at app launch, a video end card or an achievement or certificate reveal. 600 ms, once, from the filament (abdallah, 11 Dec): the mark sits at Muted; at 90 ms a small mineral blue spark lights the via on the centre trace, and the light spreads out from there through the glass until the whole mark is Ink, while the spark fades. No round halo. It ends as the plain mark. Reduce Motion: the mark shows at its final colour at once (Ink), no spark. Delivered as Lottie or Rive with a static last frame. Never a static glow, never on loading loops.
+- **The flash:** the one time the bulb lights up. Only at app launch, a video end card or an achievement or certificate reveal. 1000 ms, once, from the filament (abdallah, 11 Dec, made deeper the same day): the mark starts at Raised; the spark swells on the via (80 to 240 ms); the light spreads through the glass to Ink (240 to 880 ms) while the spark fades. No round halo. At app launch only, the bulb then rises and settles to 0.75 while the bilingual name arrives under it (stacked lockup, about 1.5 s; a tap skips it; once per cold start). Reduce Motion: the end state at once (Ink, and the stacked lockup at launch), no spark. Delivered as Lottie or Rive with a static last frame. Never a static glow, never on loading loops.
 
 ### 14.2 Rules
 - **Weight-matched:** ordinary UI under 300 ms. Press 100 to 160 ms at scale 0.97. Menus and popovers enter from scale 0.93 or more (never from 0), from their trigger (transform origin at the trigger). Drawers 200 to 500 ms. Tooltips after the first one appear instantly.

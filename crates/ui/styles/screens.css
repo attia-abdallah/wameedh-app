@@ -10,6 +10,7 @@
   padding: var(--space-16) var(--space-24);
   background: var(--page);
 }
+.launch-stage { --k: 1; position: relative; }
 .launch-mark { position: relative; inline-size: 81.6px; block-size: 124.2px; }
 .launch-mark > .mark-base, .launch-mark > .mark-lit {
   position: absolute; inset: 0;
@@ -24,7 +25,32 @@
   background: var(--accent);
   filter: blur(5px);
 }
+/* R150: after the light, the bulb rises and settles to 0.75 (from 940 ms, 480 ms) and
+   the name of the bilingual lockup arrives under it (from 1120 ms, 400 ms), ending on
+   the stacked lockup of 26:244. Offsets measured on the phone frame, times --k on PC.
+   The name is the lockup file with its mark part clipped away (22% of its width). */
+.launch-mark { animation: launch-rise 480ms cubic-bezier(.2,.7,.2,1) 940ms both; }
+.launch-name {
+  position: absolute; left: 50%; top: 50%;
+  inline-size: calc(268.1px * var(--k)); block-size: calc(65.08px * var(--k));
+  margin: calc(-32.54px * var(--k)) 0 0 calc(-134.05px * var(--k));
+  background: var(--ink);
+  -webkit-mask: url("wordmark/lockup-bilingual-white.svg") center / contain no-repeat;
+  mask: url("wordmark/lockup-bilingual-white.svg") center / contain no-repeat;
+  clip-path: inset(0 0 0 22%);
+  transform: translate(calc(-29.5px * var(--k)), calc(57.1px * var(--k)));
+  animation: launch-name 400ms cubic-bezier(.2,.7,.2,1) 1120ms both;
+}
+@keyframes launch-rise { to { transform: translateY(calc(-43.1px * var(--k))) scale(.75); } }
+@keyframes launch-name {
+  from { opacity: 0; transform: translate(calc(-29.5px * var(--k)), calc(57.1px * var(--k) + 10px)); }
+}
+#boot .launch-mark { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .launch-mark, .launch-name { animation-duration: 0s; animation-delay: 0s; }
+}
 @media (min-width: 840px) {
+  .launch-stage { --k: 1.1005; }
   .launch-mark { inline-size: 89.8px; block-size: 136.6px; }
 }
 

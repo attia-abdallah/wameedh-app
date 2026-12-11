@@ -62,10 +62,10 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 
 | Screen | State | Devices | Figma (phone / pc) | Built | Matched |
 |---|---|---|---|---|---|
-| P0.01 Launch | 0 ms | phone | 26:203 | yes | 11 Dec, held at 0 ms (`#launch-0`): mark at Muted, as the filament flash starts |
-| P0.01 Launch | 150 ms (was 360 ms) | phone | 26:223 | yes | 11 Dec, the filament flash abdallah picked: `#launch-150` matches the redrawn frame row by row (glass lit, base still dim, spark on the via) |
-| P0.01 Launch | full | phone, pc | 26:244 / 26:285 | yes | 11 Dec: ends as the plain mark at 600 ms; PC mark size 89.8 by 136.6 from 840 px wide (breakpoint to confirm with P0.07) |
-| P0.01 Launch | reduce motion | phone | 26:264 | yes | From the identity tokens: Ink at once, no spark |
+| P0.01 Launch | 0 ms | phone | 26:203 | yes | 11 Dec, redone with R150 (`#launch-0`): the mark almost dark at Raised; the same frame shows while the app loads (`index.html`), so the wait is the start of the opening. Figma first: the five 0 ms frames moved from Muted to Raised |
+| P0.01 Launch | 400 ms (was 150 ms) | phone | 26:223 | yes | 11 Dec, R150 (`#launch-400`): the spark full on the via, the light at 72% of its spread on the reveal curve; Figma redrawn first (the lit circle and the moment's name) |
+| P0.01 Launch | full | phone, pc | 26:244 / 26:285 | yes | 11 Dec, R150 (`#launch-3000`): the bulb risen and at 0.75, the bilingual name under it as drawn; within 2 px of Figma on phone (205 by 177) and PC. About 1.5 s, a tap skips it. Figma first: the stacked end state on every full and PC frame |
+| P0.01 Launch | reduce motion | phone | 26:264 | yes | The stacked end state at once, no spark, 0.7 s before moving on; Figma reduce motion frames redrawn to the end state |
 | P0.02 First opening | full | phone, pc | 26:312 / 26:412 | yes | 11 Dec: phone en/fr/ar and Frostlight (26:580) side by side, rows within 1 px; PC panel 520 wide in the window's middle, segments as Figma. Hover added on PC (design-rules 265) |
 | P0.02 First opening | not ticked | phone | 26:363 | yes | 11 Dec: the state it opens in; Continue at 40% until ticked |
 | P0.03 404 | full | phone, pc | 26:462 / 26:488 | yes | 11 Dec: phone en, ar, Frostlight (74:20188) and PC side by side. Copper only through `controls/trace.rs`. Opens from the P0.02 terms link; Go back keeps the tick |

@@ -86,7 +86,7 @@ Key screens with 3 to 5 directions are marked ★.
 **First opening and shells**
 | Id | Screen | Mode | Who | Notes |
 |---|---|---|---|---|
-| P0.01 | Launch with the flash | D | All | 900 ms flash, Reduce Motion version. PC: inside the real window |
+| P0.01 | Launch with the flash | D | All | The flash (1 s), then the bulb rises and the name arrives under it, about 1.5 s; a tap skips it; once per cold start (11 Dec). Reduce Motion version. PC: inside the real window |
 | P0.02 | First opening: language and the terms line | D | All | One screen: English / Français / العربية, "I agree to the terms and conditions" (link opens 404), continue. No other prompt |
 | P0.03 | 404 "cold solder joint" | D | All | Where the terms link goes for now |
 | P0.04 | Phone shell | O | All | Tab bar: Workshops, Projects, Club, Me for visitors and accounts (4), plus Manage for power holders (5), Inbox as the bell (R64, note updated 9 Dec); top bar plain and scrolled-under (glass) |

@@ -53,7 +53,7 @@
   --t-ui: 180ms cubic-bezier(.2,.8,.2,1);
   --t-reveal: 360ms cubic-bezier(.2,.7,.2,1);
   --t-close: 120ms cubic-bezier(.2,.8,.2,1);
-  --t-flash: 600ms cubic-bezier(.2,.7,.2,1);
+  --t-flash: 1000ms cubic-bezier(.2,.7,.2,1);
 }
 
 .day, [data-theme="day"] {
@@ -114,12 +114,13 @@ p { color: var(--copy); }
 .crop-portrait { aspect-ratio: 2 / 3; object-fit: cover; }
 .crop-landscape { aspect-ratio: 3 / 2; object-fit: cover; }
 
-/* The flash, from the filament (abdallah, 11 Dec): once, 600 ms. The mark sits at Muted; at 90 ms a
-   spark lights the via on the centre trace and the lit mark spreads out from it through the glass,
-   ending as the plain mark. .mark-base and .mark-lit are two copies of the master mark, stacked. */
-@keyframes wameedh-flash-light { 0%, 15% { clip-path: circle(0% at 50% 34%); } 100% { clip-path: circle(100% at 50% 34%); } }
-@keyframes wameedh-flash-spark { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
-.flash .mark-base { color: var(--muted); }
+/* The flash, from the filament (abdallah, 11 Dec, made deeper the same day): once, 1000 ms. The mark
+   starts almost dark (Raised); 80 to 240 ms the spark swells on the via of the centre trace; 240 to
+   880 ms the lit mark spreads out from it through the glass while the spark fades. .mark-base and
+   .mark-lit are two copies of the master mark, stacked. */
+@keyframes wameedh-flash-light { 0%, 24% { clip-path: circle(0% at 50% 34%); } 88%, 100% { clip-path: circle(100% at 50% 34%); } }
+@keyframes wameedh-flash-spark { 0%, 8% { opacity: 0; transform: scale(.3); } 24% { opacity: 1; transform: scale(1.25); } 40% { opacity: 1; transform: scale(1); } 92%, 100% { opacity: 0; transform: scale(1); } }
+.flash .mark-base { color: var(--raised); }
 .flash .mark-lit { color: var(--ink); animation: wameedh-flash-light var(--t-flash) both; }
 .flash .spark { opacity: 0; animation: wameedh-flash-spark var(--t-flash) both; }
 @media (prefers-reduced-motion: reduce) {
