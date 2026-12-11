@@ -243,8 +243,7 @@ pub fn App() -> impl IntoView {
                                 <span></span>
                             </PhoneShell>
                         }>
-                            <PcShell expanded=sidebar tools=Vec::new() selected=RwSignal::new("workshops")
-                                on_jump=Callback::new(|_| ())>
+                            <PcShell expanded=sidebar tools=Vec::new() selected=RwSignal::new("workshops") >
                                 <span></span>
                             </PcShell>
                         </Show>

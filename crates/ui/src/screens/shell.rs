@@ -8,7 +8,10 @@
 use leptos::prelude::*;
 
 use crate::app::Ui;
-use crate::controls::{IconButton, NavItem, Sidebar, Tab, TabBar, TopBar};
+use crate::controls::{
+    CommandPalette, IconButton, NavItem, PaletteGroup, PaletteItem, Sidebar, Tab, TabBar, TopBar,
+    use_ctrl_k,
+};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 
@@ -174,10 +177,14 @@ pub fn PcShell(
     /// Manage tools the person has powers for; none hides Manage.
     tools: Vec<Tool>,
     selected: RwSignal<&'static str>,
-    on_jump: Callback<()>,
     children: Children,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
+    // Ctrl K, or the jump field, opens the command palette (P0.06).
+    let palette = RwSignal::new(false);
+    let query = RwSignal::new(String::new());
+    use_ctrl_k(palette);
+    let on_jump = Callback::new(move |_| palette.set(true));
     let tr = move |id: &'static str| Signal::derive(move || t(ui.lang.get(), id, None));
     let nav = |id, icon, key| NavItem {
         id,
@@ -215,6 +222,52 @@ pub fn PcShell(
         };
         t(ui.lang.get(), id, None)
     });
+    // Each phase adds its results; for now the palette knows the sidebar command.
+    let groups = Signal::derive(move || {
+        let lang = ui.lang.get();
+        let q = query.get().trim().to_lowercase();
+        let actions: Vec<PaletteItem> = [(
+            Icon::Sidebar,
+            toggle_label.get(),
+            Some("Ctrl B".to_string()),
+            toggle,
+        )]
+        .into_iter()
+        .filter(|(_, title, _, _)| q.is_empty() || title.to_lowercase().contains(&q))
+        .map(|(icon, title, meta, run)| PaletteItem {
+            icon,
+            title,
+            meta,
+            run,
+        })
+        .collect();
+        if actions.is_empty() {
+            return Vec::new();
+        }
+        vec![PaletteGroup {
+            heading: t(lang, "palette-actions", None),
+            items: actions,
+        }]
+    });
+    let no_results = Signal::derive(move || {
+        let q = query.get();
+        if q.trim().is_empty() || !groups.with(Vec::is_empty) {
+            return None;
+        }
+        let lang = ui.lang.get();
+        let mut args = fluent_bundle::FluentArgs::new();
+        args.set("query", q.trim().to_string());
+        Some((
+            t(lang, "palette-none", Some(&args)),
+            t(lang, "palette-none-hint", None),
+        ))
+    });
+    // A new opening starts from an empty field.
+    Effect::new(move |_| {
+        if !palette.get() {
+            query.set(String::new());
+        }
+    });
     view! {
         <div class="pc-shell">
             <Sidebar expanded=expanded.into() main=main manage=manage manage_label=tr("tab-manage")
@@ -222,6 +275,8 @@ pub fn PcShell(
                 jump_label=tr("jump") on_jump=on_jump on_toggle=toggle toggle_label=toggle_label
                 force_hover=force_hover />
             <div class="pc-main">{children()}</div>
+            <CommandPalette open=palette query=query groups=groups label=tr("jump")
+                placeholder=tr("palette-placeholder") no_results=no_results />
         </div>
     }
 }

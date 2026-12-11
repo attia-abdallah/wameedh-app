@@ -483,8 +483,7 @@ pub fn PcShellPreview(state: String) -> impl IntoView {
     };
     view! {
         <PcShell expanded=RwSignal::new(state != "collapsed" && state != "hover") force_hover=state == "hover"
-            tools=Tool::ALL.to_vec() selected=RwSignal::new("workshops")
-            on_jump=Callback::new(|_| ())>
+            tools=Tool::ALL.to_vec() selected=RwSignal::new("workshops") >
             <ListPane title=tr("tab-workshops") offline=state == "offline">
                 <SearchField hint=tr("search-workshops") value=search clear_label=tr("clear-search") />
                 {list}
@@ -608,8 +607,7 @@ pub fn PalettePreview(state: String) -> impl IntoView {
         (line, hint)
     });
     view! {
-        <PcShell expanded=RwSignal::new(true) tools=Tool::ALL.to_vec() selected=RwSignal::new("workshops")
-            on_jump=Callback::new(|_| ())>
+        <PcShell expanded=RwSignal::new(true) tools=Tool::ALL.to_vec() selected=RwSignal::new("workshops") >
             <span></span>
         </PcShell>
         <CommandPalette open=RwSignal::new(true) query=query groups=Signal::stored(groups)
