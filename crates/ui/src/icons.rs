@@ -58,6 +58,19 @@ pub enum Icon {
     FullScreen,
     Bullets,
     Table,
+    // Page `0 Identity` (club icons drawn for Wameedh, and common actions).
+    Workshop,
+    Project,
+    /// The club's certificate mark (10:53); `Certificate` is the one from `1 Components`.
+    ClubCertificate,
+    Media,
+    Member,
+    Achievement,
+    Lab,
+    Component,
+    Search,
+    Back,
+    Share,
 }
 
 /// Contour stroke (2 px) and detail stroke (1.5 px), as in Figma.
@@ -66,7 +79,7 @@ const C: &str = r#"stroke-width="2""#;
 impl Icon {
     /// Whether the icon points along the reading direction and so flips in Arabic.
     pub fn is_directional(self) -> bool {
-        matches!(self, Icon::Chevron | Icon::Send)
+        matches!(self, Icon::Chevron | Icon::Send | Icon::Back)
     }
 
     /// The icon's SVG children (paths), in a 24 x 24 view box.
@@ -199,6 +212,39 @@ impl Icon {
             ),
             Icon::Table => format!(
                 r#"<path {C} transform="translate(4 5)" d="M0 5H16M0 10H16M6 0V14M0 0H16V14H0V0Z"/>"#
+            ),
+            Icon::Workshop => format!(
+                r#"<path {C} transform="translate(3.5 5.5)" d="M2 0H15A2 2 0 0 1 17 2V11A2 2 0 0 1 15 13H2A2 2 0 0 1 0 11V2A2 2 0 0 1 2 0Z"/><path {d} d="M7 14.5H11L14 11.5H17"/><circle {dot} cx="7" cy="14.5" r="1.2"/><circle {d} cx="17" cy="11.5" r="1.1"/>"#
+            ),
+            Icon::Project => format!(
+                r#"<path {C} d="M8 6H16A2 2 0 0 1 18 8V16A2 2 0 0 1 16 18H8A2 2 0 0 1 6 16V8A2 2 0 0 1 8 6Z"/><path {d} transform="translate(2.5 2.5)" d="M7 0V3.5M12 0V3.5M7 15.5V19M12 15.5V19M0 7H3.5M0 12H3.5M15.5 7H19M15.5 12H19"/>"#
+            ),
+            Icon::ClubCertificate => format!(
+                r#"<path {C} transform="translate(5 3.5)" d="M0 0H14V11L7 17L0 11V0Z"/><path {d} d="M9 9H15M9 12.5H13"/>"#
+            ),
+            Icon::Media => format!(
+                r#"<path {C} transform="translate(3 4)" d="M3 0H15C17 0 18 1 18 3V13C18 15 17 16 15 16H3C1 16 0 15 0 13V3C0 1 1 0 3 0Z"/><path {d} transform="translate(4 9)" d="M0 5.5L5 0L9 4L11.5 1.5L16 6"/><circle {dot} cx="16.5" cy="8.5" r="1.5"/>"#
+            ),
+            Icon::Member => format!(
+                r#"<circle {C} cx="12" cy="8" r="3.5"/><path {C} d="M5 20.5A7 7 0 0 1 19 20.5"/>"#
+            ),
+            Icon::Achievement => format!(
+                r#"<circle {C} cx="12" cy="14.5" r="5.5"/><path {d} transform="translate(6 3.5)" d="M2.5 6.7L0 0H4L6 4.5L8 0H12L9.5 6.7"/>"#
+            ),
+            Icon::Lab => format!(
+                r#"<path {C} transform="translate(5 3.5)" d="M5 0V6L0 16H14L9 6V0"/><path {d} transform="translate(7.5 3.5)" d="M1 0H8M0 11.5H9"/>"#
+            ),
+            Icon::Component => format!(
+                r#"<path {C} d="M8.5 8.5H15.5A2 2 0 0 1 17.5 10.5V13.5A2 2 0 0 1 15.5 15.5H8.5A2 2 0 0 1 6.5 13.5V10.5A2 2 0 0 1 8.5 8.5Z"/><path {d} transform="translate(2.5 8.5)" d="M0 3.5H4M15 3.5H19M7.5 0V7M11 0V7"/>"#
+            ),
+            Icon::Search => format!(
+                r#"<circle {C} cx="10.5" cy="10.5" r="6"/><path {C} d="M15 15L20.5 20.5"/>"#
+            ),
+            Icon::Back => {
+                format!(r#"<path {C} transform="translate(4.5 6)" d="M15 6H0M0 6L6 0M0 6L6 12"/>"#)
+            }
+            Icon::Share => format!(
+                r#"<path {C} transform="translate(7.5 3.5)" d="M4.5 0V11M4.5 0L0 4.5M4.5 0L9 4.5"/><path {d} transform="translate(5 12.5)" d="M0 0V6.5A1.5 1.5 0 0 0 1.5 8H12.5A1.5 1.5 0 0 0 14 6.5V0"/>"#
             ),
         }
     }

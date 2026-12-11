@@ -6,16 +6,16 @@ modes={
  'night':{'page':'#080C12','surface':'#121A26','raised':'#1A2434','ink':'#E5ECF5','copy':'#A7B5C7','muted':'#7F8DA0',
           'accent':'#B7D4FA','onAccent':'#0B1422','accentTint':'#192A3F','copper':'#BF8C6E','copperDeep':'#94604A','copperMetal':'#B07A5C','copperLit':'#C99880',
           'stroke':'#E5ECF536','hairline':'#E5ECF517','glass':'#121A26B8',
-          'success':'#8BD19A','successTint':'#172C1C','error':'#E99390','errorTint':'#381E1D','plate':'#FFFFFF'},
+          'success':'#8BD19A','successTint':'#172C1C','error':'#E99390','errorTint':'#381E1D','plate':'#FFFFFF','photoPlate':'#080C12B8','onPhoto':'#E5ECF5'},
  'day':  {'page':'#EEF2F8','surface':'#FBFCFE','raised':'#E3E9F2','ink':'#0B1422','copy':'#3E4C5E','muted':'#566578',
           'accent':'#1D4ED8','onAccent':'#FFFFFF','accentTint':'#E2ECFD','copper':'#85533F','copperDeep':'#6E412E','copperMetal':'#85533F','copperLit':'#9C6650',
           'stroke':'#0B142226','hairline':'#0B142214','glass':'#FBFCFEC7',
-          'success':'#296A3B','successTint':'#DFF6E2','error':'#A83630','errorTint':'#FFE8E6','plate':'#FFFFFF'}}
+          'success':'#296A3B','successTint':'#DFF6E2','error':'#A83630','errorTint':'#FFE8E6','plate':'#FFFFFF','photoPlate':'#080C12B8','onPhoto':'#E5ECF5'}}
 desc={'page':'Background','surface':'Cards, sheets, panels','raised':'Active rows, inputs','ink':'Headings, key text, the mark',
  'copy':'Body text','muted':'Captions and meta','accent':'Light: one action or one key fact','onAccent':'Text on accent',
  'accentTint':'Solid accent background','copper':'Thin trace lines only, flat, never status or decoration','copperDeep':'Brushed copper texture, darkest streak','copperMetal':'Brushed copper texture, base (only inside a trace 32 px or wider)','copperLit':'Brushed copper texture, lightest streak','stroke':'Input and divider lines',
  'hairline':'Quiet edges','glass':'Floating controls only, max 2 blurs on screen','success':'Real exception only, with icon and word',
- 'successTint':'Solid tint behind success','error':'Real exception only, with icon and word','errorTint':'Solid tint behind error','plate':'White plate behind a QR code, both themes'}
+ 'successTint':'Solid tint behind success','error':'Real exception only, with icon and word','errorTint':'Solid tint behind error','plate':'White plate behind a QR code, both themes','photoPlate':'Solid dark plate under an icon button over a photo, both themes (never a blur)','onPhoto':'Icon on the photo plate, both themes'}
 radius={'tag':6,'chip':8,'control':12,'card':16,'hero':24,'sheet':28,'stack':999}
 space=[4,8,12,16,20,24,32,40,48,64,80,96,128]
 stroke={'detail':1.5,'contour':2}

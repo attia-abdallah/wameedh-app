@@ -1,0 +1,184 @@
+//! Debug builds only: every shared control in its states, laid out like the Figma
+//! components page, to compare side by side (open the app with `#gallery`).
+//! The sample text is Figma's own sample text, not app copy.
+
+use leptos::prelude::*;
+use wameedh_core::Lang;
+
+use crate::app::Ui;
+use crate::controls::*;
+use crate::icons::Icon;
+use crate::prefs::Theme;
+
+fn s(v: &str) -> Signal<String> {
+    Signal::stored(v.to_string())
+}
+
+#[component]
+pub fn Gallery() -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    // `#gallery-ar-day` and the like pick the language and theme, for screenshots.
+    let hash = window().location().hash().unwrap_or_default();
+    for part in hash.split('-').skip(1) {
+        match part {
+            "day" => ui.theme.set(Theme::Frostlight),
+            "night" => ui.theme.set(Theme::Night),
+            tag => {
+                if let Some(l) = Lang::from_tag(tag) {
+                    ui.lang.set(l)
+                }
+            }
+        }
+    }
+    let ar = move || ui.lang.get() == Lang::Ar;
+    let pick = move |en: &'static str, ar_text: &'static str| {
+        Signal::derive(move || if ar() { ar_text } else { en }.to_string())
+    };
+
+    let kinds = [
+        ButtonKind::Primary,
+        ButtonKind::Secondary,
+        ButtonKind::Quiet,
+        ButtonKind::Destructive,
+    ];
+    let buttons = kinds
+        .into_iter()
+        .map(|k| {
+            view! {
+                <div class="g-row">
+                    <Button kind=k label=s("Apply") />
+                    <Button kind=k label=s("Apply") disabled=true />
+                    <Button kind=k label=s("Apply") busy=true />
+                </div>
+            }
+        })
+        .collect_view();
+
+    let empty = RwSignal::new(String::new());
+    let typing = RwSignal::new("23233".to_string());
+    let filled = RwSignal::new("232331412806".to_string());
+    let locked = RwSignal::new(String::new());
+    Effect::new(move |_| {
+        locked.set(
+            if ar() {
+                "أراني صديق روبوت تتبّع الخط من Roboko."
+            } else {
+                "A friend showed me the line follower from Roboko."
+            }
+            .into(),
+        )
+    });
+    let id_label = pick("Student ID", "رقم الطالب");
+    let id_help = pick(
+        "Printed on your student card, 12 digits",
+        "مطبوع على بطاقة الطالب، 12 رقمًا",
+    );
+    let id_error = Signal::derive(move || {
+        Some(
+            if ar() {
+                "رقم الطالب من 12 رقمًا. تحقّق من بطاقتك."
+            } else {
+                "A student ID has 12 digits. Check your student card."
+            }
+            .to_string(),
+        )
+    });
+
+    let code_empty = RwSignal::new(String::new());
+    let code_part = RwSignal::new("482".to_string());
+    let code_full = RwSignal::new("482193".to_string());
+    let code_bad = RwSignal::new("482193".to_string());
+    let code_help = s("Sent to your student email. It works for 10 minutes.");
+
+    let levels = Signal::stored(
+        ["L1", "L2", "L3", "M1", "M2"]
+            .map(|l| SelectOption {
+                value: l.into(),
+                label: l.into(),
+            })
+            .to_vec(),
+    );
+    let level = RwSignal::new("L2".to_string());
+    let no_level = RwSignal::new(String::new());
+
+    let kicad = RwSignal::new("kicad".to_string());
+    let (c0, c1, c2) = (
+        RwSignal::new(false),
+        RwSignal::new(true),
+        RwSignal::new(true),
+    );
+    let (w0, w1) = (RwSignal::new(false), RwSignal::new(true));
+
+    view! {
+        <div class="gallery">
+            <div class="g-row">
+                <Button kind=ButtonKind::Quiet label=s("Night / Frostlight") on_click=Callback::new(move |_| ui.theme.update(|t| *t = if *t == Theme::Night { Theme::Frostlight } else { Theme::Night }))/>
+                <Button kind=ButtonKind::Quiet label=s("EN / FR / AR") on_click=Callback::new(move |_| ui.lang.update(|l| *l = match l { Lang::En => Lang::Fr, Lang::Fr => Lang::Ar, Lang::Ar => Lang::En }))/>
+            </div>
+            <h2 class="t-headline">"Button"</h2>
+            {buttons}
+            <h2 class="t-headline">"Icon button"</h2>
+            <div class="g-row">
+                <IconButton icon=Icon::Back label=s("Back") />
+                <IconButton icon=Icon::Back label=s("Back") disabled=true />
+                <IconButton icon=Icon::Back label=s("Back") on_photo=true />
+                <IconButton icon=Icon::Back label=s("Back") on_photo=true disabled=true />
+            </div>
+            <h2 class="t-headline">"Status tag"</h2>
+            <div class="g-row">
+                <StatusTag text=pick("3 seats left", "بقيت 3 مقاعد") />
+                <StatusTag tone=Tone::Error text=pick("Room changed to A103", "تغيّرت القاعة إلى A103") />
+                <StatusTag tone=Tone::Success text=pick("Accepted", "مقبول") />
+            </div>
+            <h2 class="t-headline">"Text field"</h2>
+            <div class="g-grid">
+                <TextField label=id_label value=empty helper=id_help inputmode="numeric" />
+                <TextField label=id_label value=typing helper=id_help inputmode="numeric" />
+                <TextField label=id_label value=filled helper=id_help inputmode="numeric" />
+                <TextField label=id_label value=typing error=id_error inputmode="numeric" />
+                <TextField label=id_label value=filled disabled=true />
+                <TextField
+                    label=pick("What did you know about Wameedh?", "ماذا كنت تعرف عن وميض؟")
+                    value=locked
+                    locked=pick("Locked after you answered. Ask an admin to change it.", "مقفل بعد إجابتك. اطلب من المسؤول تغييره.")
+                />
+            </div>
+            <h2 class="t-headline">"Code field"</h2>
+            <div class="g-row g-top">
+                <CodeField label=s("Code") value=code_empty helper=code_help />
+                <CodeField label=s("Code") value=code_part helper=code_help />
+                <CodeField label=s("Code") value=code_full helper=code_help />
+                <CodeField label=s("Code") value=code_bad helper=code_help error=Signal::stored(Some("That code has expired. We sent a new one to your student email".to_string())) />
+            </div>
+            <h2 class="t-headline">"Select"</h2>
+            <div class="g-grid">
+                <Select label=pick("Level", "المستوى") options=levels value=level />
+                <Select label=pick("Level", "المستوى") options=levels value=no_level
+                    error=Signal::derive(move || Some(if ar() { "اختر مستواك للتقديم على هذه الورشة" } else { "Pick your level to apply to this workshop" }.to_string())) />
+            </div>
+            <h2 class="t-headline">"Search field"</h2>
+            <div class="g-grid">
+                <SearchField hint=pick("Search workshops", "ابحث في الورشات") value=empty clear_label=s("Clear") />
+                <SearchField hint=pick("Search workshops", "ابحث في الورشات") value=kicad clear_label=s("Clear") />
+            </div>
+            <h2 class="t-headline">"List row"</h2>
+            <div class="g-grid">
+                <ListCard>
+                    <ListRow title=pick("Embedded Systems", "الأنظمة المدمجة") caption=pick("Tue 8 Dec, 14:00, A103", "الثلاثاء 8 ديسمبر، 14:00، A103") end=RowEnd::Chevron />
+                    <ListRow title=pick("Language", "اللغة") end=RowEnd::Value(s("العربية")) />
+                    <ListRow title=pick("Workshop reminders", "تذكيرات الورشات") caption=pick("A day before and an hour before", "قبل يوم وقبل ساعة") end=RowEnd::Switch(w1) />
+                    <ListRow title=pick("Delete my account", "حذف حسابي") destructive=true end=RowEnd::Nothing />
+                </ListCard>
+            </div>
+            <h2 class="t-headline">"Checkbox and switch"</h2>
+            <div class="g-row">
+                <Checkbox checked=c0 label=s("View") />
+                <Checkbox checked=c1 label=s("Edit") />
+                <Checkbox checked=c2 label=s("Edit") disabled=true />
+                <Switch on=w0 label=s("Switch") />
+                <Switch on=w1 label=s("Switch") />
+                <Switch on=w1 label=s("Switch") disabled=true />
+            </div>
+        </div>
+    }
+}

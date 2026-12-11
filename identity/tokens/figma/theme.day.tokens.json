@@ -104,6 +104,16 @@
       "$type": "color",
       "$value": "#FFFFFF",
       "$description": "White plate behind a QR code, both themes"
+    },
+    "photoPlate": {
+      "$type": "color",
+      "$value": "#080C12B8",
+      "$description": "Solid dark plate under an icon button over a photo, both themes (never a blur)"
+    },
+    "onPhoto": {
+      "$type": "color",
+      "$value": "#E5ECF5",
+      "$description": "Icon on the photo plate, both themes"
     }
   }
 }

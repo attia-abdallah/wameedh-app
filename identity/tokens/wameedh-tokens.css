@@ -22,6 +22,8 @@
   --error: #E99390;
   --error-tint: #381E1D;
   --plate: #FFFFFF;
+  --photo-plate: #080C12B8;
+  --on-photo: #E5ECF5;
   --radius-tag: 6px;
   --radius-chip: 8px;
   --radius-control: 12px;
@@ -77,6 +79,8 @@
   --error: #A83630;
   --error-tint: #FFE8E6;
   --plate: #FFFFFF;
+  --photo-plate: #080C12B8;
+  --on-photo: #E5ECF5;
 }
 
 body { margin: 0; background: var(--page); color: var(--ink); font: 400 16px/24px var(--font-latin); -webkit-font-smoothing: antialiased; }

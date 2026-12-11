@@ -14,6 +14,28 @@ A phase is done only when every row has both ticks and abdallah has signed off t
 
 Rows for each phase are filled from the Figma file just before that phase starts (listed 11 Dec for P0: 1,805 frames).
 
+## Shared controls (Figma page `1 Components`, 7:80)
+
+Built in `crates/ui/src/controls/`, styled in `crates/ui/styles/controls.css`, shown in every state in a debug build at `http://localhost:1420/#gallery` (add `-ar`, `-fr`, `-day` to the address for the other languages and Frostlight).
+
+| Component | Figma | Built | Matched |
+|---|---|---|---|
+| Button | 11:54 | yes | 11 Dec: Night and Frostlight, en and ar, default, disabled, loading. Hover, pressed and focus are in code, not yet checked live |
+| Icon button | 11:79 | yes | 11 Dec, same |
+| Status tag | 11:95 | yes | 11 Dec |
+| Text field | 13:53 | yes | 11 Dec, all six states |
+| Code field | 13:105 | yes | 11 Dec, all four states |
+| Search field | 13:118 | yes | 11 Dec |
+| Select | 13:138 | yes | 11 Dec |
+| Checkbox | 14:47 | yes | 11 Dec |
+| Switch | 14:56 | yes | 11 Dec |
+| List row | 14:117 | yes | 11 Dec |
+| Mention field, Top bar, Tab bar, Sheet, PC sidebar, Command palette, Skeleton, State block, QR plate, Audience rule, Question row, Section header | 14:91 and on | no | |
+| Status bar (25:444), Title bar (25:480), Window frame (16:221) | | not built | The phone status bar and the window caption buttons belong to Android, Windows and GNOME themselves; the app draws inside them |
+
+Questions for abdallah, found while building (nothing changed until Figma changes):
+1. **Switch in Arabic.** Figma keeps the switch unmirrored in Arabic (on is at the right), while design-rules 17 says the whole layout mirrors and Android puts on at the left in Arabic. Built as Figma for now.
+
 ## Phase 0. Foundations (Figma page `P0 Foundations`, 7:84)
 
 | Screen | State | Devices | Figma (phone / pc) | Built | Matched |

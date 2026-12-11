@@ -40,9 +40,19 @@ pub fn App() -> impl IntoView {
         Theme::Frostlight => "logo/mark/wameedh-mark-onlight.svg",
     };
 
+    #[cfg(debug_assertions)]
+    if window()
+        .location()
+        .hash()
+        .is_ok_and(|h| h.starts_with("#gallery"))
+    {
+        return view! { <main id="app"><crate::gallery::Gallery /></main> }.into_any();
+    }
+
     view! {
         <main id="app">
             <img class="root-mark" src=mark alt=move || t(ui.lang.get(), "app-name", None) />
         </main>
     }
+    .into_any()
 }

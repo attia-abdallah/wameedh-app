@@ -1,0 +1,198 @@
+/* Shared controls (src/controls), measured from the Figma components on page
+   `1 Components`. Strokes are inset shadows, like Figma's inside strokes, so a
+   focus or error ring never moves the content. Colours only from tokens. */
+
+/* Button (11:54) */
+.btn {
+  --layer: var(--ink);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  block-size: 48px;
+  padding-inline: var(--space-20);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px; line-height: 20px; font-weight: 500;
+  white-space: nowrap;
+  transition: transform var(--t-micro);
+  -webkit-tap-highlight-color: transparent;
+}
+:lang(ar) .btn { font-size: 15px; line-height: 22px; }
+.btn-primary { --layer: var(--on-accent); background: var(--accent); color: var(--on-accent); }
+.btn-secondary { background: var(--raised); box-shadow: inset 0 0 0 1px var(--stroke); }
+.btn-destructive { background: var(--error-tint); color: var(--error); }
+.btn::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: var(--layer); opacity: 0; pointer-events: none;
+}
+@media (hover: hover) {
+  .btn:not(:disabled):not([aria-busy]):hover::after { opacity: .06; }
+  .btn-primary:not(:disabled):not([aria-busy]):hover::after { opacity: .12; }
+}
+.btn:not(:disabled):not([aria-busy]):active { transform: scale(.97); }
+.btn:not(:disabled):not([aria-busy]):active::after { opacity: .12; }
+.btn-primary:not(:disabled):not([aria-busy]):active::after { opacity: .22; }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.btn-primary:focus-visible { outline-color: var(--ink); }
+.btn:disabled { opacity: .4; }
+.btn-face { display: inline-flex; align-items: center; gap: var(--space-8); }
+
+.spinner { flex: none; animation: wameedh-spin 1s linear infinite; }
+@keyframes wameedh-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+/* Icon button (11:79) */
+.icon-btn {
+  position: relative;
+  display: inline-grid; place-items: center;
+  inline-size: 48px; block-size: 48px;
+  padding: 0; border: 0;
+  border-radius: var(--radius-control);
+  background: transparent; color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+.icon-btn-photo { background: var(--photo-plate); color: var(--on-photo); }
+.icon-btn::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: var(--ink); opacity: 0; pointer-events: none;
+}
+.icon-btn:not(:disabled):active::after { opacity: .12; }
+.icon-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.icon-btn:disabled { opacity: .4; }
+
+/* Status tag (11:95) */
+.tag { display: inline-flex; align-items: center; gap: var(--space-8); color: var(--copy); }
+.tag-error, .tag-success {
+  padding-block: var(--space-4);
+  padding-inline: var(--space-8) var(--space-12);
+  border-radius: var(--radius-tag);
+}
+.tag-error { background: var(--error-tint); color: var(--error); }
+.tag-success { background: var(--success-tint); color: var(--success); }
+
+/* Text field (13:53) and select (13:138) */
+.field { display: flex; flex-direction: column; gap: var(--space-8); }
+.field-disabled { opacity: .4; }
+.field-label { color: var(--ink); }
+.field-box {
+  position: relative;
+  display: flex; align-items: center; gap: var(--space-8);
+  min-block-size: 48px;
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-control);
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--stroke);
+}
+.field-box:focus-within { box-shadow: inset 0 0 0 2px var(--accent); }
+.field-box.field-error { box-shadow: inset 0 0 0 2px var(--error); }
+.field-box .icon { color: var(--muted); }
+.field-error .icon { color: var(--error); }
+.field-input {
+  flex: 1; min-inline-size: 0;
+  padding: 0; border: 0; outline: none;
+  background: transparent; color: var(--ink);
+  caret-color: var(--accent);
+}
+.field-locked .field-value { flex: 1; min-inline-size: 0; color: var(--copy); }
+.field-note { margin: 0; color: var(--muted); }
+.field-note-error { color: var(--error); }
+
+.field-select { padding: 0; }
+.field-select select {
+  appearance: none;
+  block-size: 100%; min-block-size: 48px;
+  padding-block: var(--space-12);
+  padding-inline: var(--space-16) calc(var(--space-16) + 20px + var(--space-8));
+}
+.field-select .icon { position: absolute; inset-inline-end: var(--space-16); pointer-events: none; }
+
+/* Code field (13:105) */
+.code-field { display: flex; flex-direction: column; gap: var(--space-8); inline-size: max-content; }
+.code-digits { position: relative; display: flex; gap: var(--space-8); }
+.code-digit {
+  display: grid; place-items: center;
+  inline-size: 48px; block-size: 56px;
+  border-radius: var(--radius-control);
+  background: var(--raised); color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--stroke);
+}
+.code-digit-active { box-shadow: inset 0 0 0 2px var(--accent); }
+.code-digit-error { box-shadow: inset 0 0 0 2px var(--error); }
+.code-input {
+  position: absolute; inset: 0;
+  inline-size: 100%; padding: 0; border: 0; outline: none;
+  opacity: 0; font-size: 16px;
+}
+.code-field .field-note { max-inline-size: calc(6 * 48px + 5 * var(--space-8)); }
+
+/* Checkbox (14:47) */
+.check { position: relative; display: inline-grid; place-items: center; inline-size: 48px; block-size: 48px; }
+.check-disabled { opacity: .4; }
+.check-input { position: absolute; inset: 0; margin: 0; opacity: 0; }
+.check-box {
+  display: grid; place-items: center;
+  inline-size: 22px; block-size: 22px;
+  border-radius: var(--radius-tag);
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1.5px var(--stroke);
+  color: var(--on-accent);
+}
+.check-input:checked + .check-box { background: var(--accent); box-shadow: none; }
+.check-input:focus-visible + .check-box { box-shadow: inset 0 0 0 2px var(--accent); }
+.check-input:checked:focus-visible + .check-box { box-shadow: inset 0 0 0 2px var(--ink); }
+
+/* Switch (14:56) */
+.switch {
+  position: relative; flex: none;
+  inline-size: 46px; block-size: 28px;
+  padding: 0; border: 0;
+  border-radius: 999px;
+  background: var(--raised);
+  box-shadow: inset 0 0 0 1px var(--stroke);
+  transition: background-color var(--t-micro);
+}
+/* As in Figma, the switch is not mirrored in Arabic: on is at the right in every
+   language (open question for abdallah, docs/build-ledger.md). */
+.switch-knob {
+  position: absolute; inset-block-start: 3px; left: 5px;
+  inline-size: 22px; block-size: 22px; border-radius: 50%;
+  background: var(--muted);
+  transition: transform var(--t-micro), background-color var(--t-micro);
+}
+.switch[aria-checked="true"] { background: var(--accent); box-shadow: none; }
+.switch[aria-checked="true"] .switch-knob { background: var(--on-accent); transform: translateX(15px); }
+.switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.switch:disabled { opacity: .4; }
+
+/* Search field (13:118) */
+.search { gap: var(--space-12); padding-block: 0; block-size: 48px; }
+.search .field-input::placeholder { color: var(--muted); opacity: 1; }
+.search .field-input::-webkit-search-cancel-button { appearance: none; }
+.search-clear {
+  display: grid; place-items: center;
+  margin: calc(-1 * var(--space-12)); padding: var(--space-12);
+  border: 0; background: transparent; color: var(--muted);
+}
+.search-clear:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--radius-control); }
+
+/* List row (14:117) in its card */
+.list-card { background: var(--surface); border-radius: var(--radius-card); overflow: hidden; }
+.list-card > .row + .row { box-shadow: inset 0 1px 0 var(--hairline); }
+.row {
+  display: flex; align-items: center; gap: var(--space-12);
+  inline-size: 100%; min-block-size: 56px;
+  padding: var(--space-12) var(--space-16);
+  border: 0; background: transparent; color: var(--ink);
+  text-align: start;
+  -webkit-tap-highlight-color: transparent;
+}
+.row-button:active { background: var(--raised); }
+.row-button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.row-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; }
+.row-title { color: var(--ink); }
+.row-destructive { color: var(--error); }
+.row-caption { color: var(--muted); }
+.row-value { flex: none; color: var(--copy); }
+.row > .icon { color: var(--muted); }
