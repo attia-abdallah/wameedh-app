@@ -348,3 +348,32 @@
 .sidebar-collapsed .nav-item { justify-content: center; }
 .nav-item[aria-current="page"] { background: var(--raised); color: var(--ink); }
 @media (hover: hover) { .nav-item:not([aria-current]):hover { color: var(--ink); } }
+
+/* Command palette (16:155, screen P0.06). Opens in 0 ms: no animation. */
+.palette {
+  inline-size: 640px; max-inline-size: calc(100% - 2 * var(--space-24));
+  margin: 108px auto auto; padding: 0;
+  border: 0; border-radius: var(--radius-hero);
+  background: var(--surface); color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--stroke);
+  overflow: hidden;
+}
+.palette::backdrop { background: color-mix(in srgb, var(--page) 60%, transparent); }
+.palette-input {
+  display: flex; align-items: center; gap: var(--space-12);
+  block-size: 56px; padding: 0 var(--space-20);
+  box-shadow: inset 0 -1px 0 var(--hairline);
+}
+.palette-input > .icon { color: var(--muted); }
+.palette-group { padding: var(--space-8); }
+.palette-group ul { margin: 0; padding: 0; list-style: none; }
+.palette-heading { margin: 0; padding-block: var(--space-4); padding-inline-start: var(--space-12); color: var(--muted); }
+.palette-row {
+  display: flex; align-items: center; gap: var(--space-12);
+  block-size: 44px; padding: 0 var(--space-12);
+  border-radius: calc(var(--radius-hero) - var(--space-8));
+  color: var(--copy);
+}
+.palette-row[aria-selected="true"] { background: var(--raised); }
+.palette-title { flex: 1; min-inline-size: 0; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.palette-meta { flex: none; color: var(--muted); }

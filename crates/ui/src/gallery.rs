@@ -20,11 +20,15 @@ pub fn Gallery() -> impl IntoView {
     // `#gallery-ar-day` and the like pick the language and theme, for screenshots.
     let hash = window().location().hash().unwrap_or_default();
     let sheet = RwSignal::new(false);
+    let palette = RwSignal::new(false);
+    let palette_query = RwSignal::new("kicad".to_string());
+    use_ctrl_k(palette);
     for part in hash.split('-').skip(1) {
         match part {
             "day" => ui.theme.set(Theme::Frostlight),
             "night" => ui.theme.set(Theme::Night),
             "sheet" => request_animation_frame(move || sheet.set(true)),
+            "palette" => request_animation_frame(move || palette.set(true)),
             tag => {
                 if let Some(l) = Lang::from_tag(tag) {
                     ui.lang.set(l)
@@ -227,6 +231,23 @@ pub fn Gallery() -> impl IntoView {
                     }
                 }).collect_view()}
             </div>
+            <h2 class="t-headline">"Command palette (Ctrl K)"</h2>
+            <CommandPalette open=palette query=palette_query label=s("Search or jump to")
+                groups=Signal::derive(move || {
+                    let q = palette_query.get().to_lowercase();
+                    let item = |icon, title: &str, meta: Option<&str>| PaletteItem { icon, title: title.into(), meta: meta.map(Into::into), run: Callback::new(|_| ()) };
+                    let workshops: Vec<_> = [
+                        item(Icon::Workshop, "PCB design in KiCad", Some("Published, 18 of 24 seats")),
+                        item(Icon::Workshop, "PCB design in KiCad 2025", Some("Past")),
+                    ].into_iter().filter(|i| i.title.to_lowercase().contains(&q)).collect();
+                    let mut groups = vec![];
+                    if !workshops.is_empty() { groups.push(PaletteGroup { heading: "Workshops".into(), items: workshops }); }
+                    groups.push(PaletteGroup { heading: "Actions".into(), items: vec![
+                        item(Icon::Plus, "New workshop", Some("Ctrl N")),
+                        item(Icon::Export, "Export KiCad applicants to CSV", None),
+                    ] });
+                    groups
+                }) />
             <h2 class="t-headline">"Sheet"</h2>
             <div class="g-row">
                 <Button kind=ButtonKind::Secondary label=s("Open the sheet") on_click=Callback::new(move |_| sheet.set(true)) />
