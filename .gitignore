@@ -30,3 +30,4 @@ server/target/
 server/public/
 src-tauri/gen/
 .vercel/
+__pycache__/
