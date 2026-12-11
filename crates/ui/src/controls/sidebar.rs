@@ -2,6 +2,10 @@
 //! The logo, the jump field that opens the command palette (Ctrl K), the main places,
 //! then Manage with only the tools the person has powers for, and Settings at the
 //! bottom. The caller passes only what the person may see.
+//!
+//! Folding (abdallah, 11 Dec, option F): open, a sidebar toggle ends the logo row;
+//! folded, there is no extra row: hovering anywhere on the sidebar (or focusing the
+//! bulb) turns the bulb into the toggle, and clicking it opens the sidebar.
 
 use leptos::prelude::*;
 
@@ -26,6 +30,15 @@ pub fn Sidebar(
     selected: RwSignal<&'static str>,
     #[prop(into)] jump_label: Signal<String>,
     on_jump: Callback<()>,
+    /// Folds or opens the sidebar; none shows no toggle.
+    #[prop(optional)]
+    on_toggle: Option<Callback<()>>,
+    /// "Collapse the sidebar" when open, "Open the sidebar" when folded.
+    #[prop(optional, into)]
+    toggle_label: Signal<String>,
+    /// Shows the folded sidebar as if hovered (the debug page's `hover` state).
+    #[prop(optional)]
+    force_hover: bool,
 ) -> impl IntoView {
     let item = move |it: NavItem| {
         let id = it.id;
@@ -46,11 +59,37 @@ pub fn Sidebar(
     let main_view = main.into_iter().map(item).collect_view();
     let manage_view = manage.into_iter().map(item).collect_view();
 
+    let tip = move || format!("{} (Ctrl B)", toggle_label.get());
+    let toggle = move || {
+        on_toggle.map(|cb| {
+            view! {
+                <button type="button" class="sidebar-toggle" aria-label=move || toggle_label.get() title=tip
+                    aria-expanded="true" on:click=move |_| cb.run(())>
+                    <IconView icon=Icon::Sidebar size=20 />
+                </button>
+            }
+        })
+    };
+    let folded = move || {
+        match on_toggle {
+        Some(cb) => view! {
+            <button type="button" class="sidebar-open" aria-label=move || toggle_label.get() title=tip
+                aria-expanded="false" on:click=move |_| cb.run(())>
+                <span class="open-mark"><SmallMark /></span>
+                <span class="open-icon"><IconView icon=Icon::Sidebar size=24 /></span>
+            </button>
+        }
+        .into_any(),
+        None => view! { <SmallMark /> }.into_any(),
+    }
+    };
+
     view! {
-        <nav class="sidebar" class:sidebar-collapsed=move || !expanded.get()>
+        <nav class="sidebar" class:sidebar-collapsed=move || !expanded.get() class:sidebar-hover=force_hover>
             <div class="sidebar-brand">
-                <Show when=move || expanded.get() fallback=|| view! { <SmallMark /> }>
+                <Show when=move || expanded.get() fallback=folded>
                     <Lockup />
+                    {toggle()}
                 </Show>
             </div>
             <Show when=move || expanded.get()>

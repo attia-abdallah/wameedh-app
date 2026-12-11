@@ -383,7 +383,7 @@ pub fn ShellPreview(state: String) -> impl IntoView {
 }
 
 /// P0.05 states with Figma's sample content:
-/// `#pcshell-<full|empty|collapsed|loading|offline>[-ar|-fr][-day]`. The inspector's
+/// `#pcshell-<full|empty|collapsed|hover|loading|offline>[-ar|-fr][-day]`. The inspector's
 /// content is a stand-in for P1.03, which comes with phase 1.
 #[component]
 pub fn PcShellPreview(state: String) -> impl IntoView {
@@ -482,7 +482,8 @@ pub fn PcShellPreview(state: String) -> impl IntoView {
         .into_any()
     };
     view! {
-        <PcShell expanded=state != "collapsed" tools=Tool::ALL.to_vec() selected=RwSignal::new("workshops")
+        <PcShell expanded=RwSignal::new(state != "collapsed" && state != "hover") force_hover=state == "hover"
+            tools=Tool::ALL.to_vec() selected=RwSignal::new("workshops")
             on_jump=Callback::new(|_| ())>
             <ListPane title=tr("tab-workshops") offline=state == "offline">
                 <SearchField hint=tr("search-workshops") value=search clear_label=tr("clear-search") />

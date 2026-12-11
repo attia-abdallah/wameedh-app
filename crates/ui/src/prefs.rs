@@ -81,3 +81,19 @@ pub fn store_agreed() {
         let _ = s.set_item(AGREED_KEY, "1");
     }
 }
+
+const SIDEBAR_KEY: &str = "wameedh.sidebar";
+
+/// Whether the PC sidebar is open on this device; open unless folded before.
+pub fn sidebar_open() -> bool {
+    storage()
+        .and_then(|s| s.get_item(SIDEBAR_KEY).ok().flatten())
+        .as_deref()
+        != Some("folded")
+}
+
+pub fn store_sidebar_open(open: bool) {
+    if let Some(s) = storage() {
+        let _ = s.set_item(SIDEBAR_KEY, if open { "open" } else { "folded" });
+    }
+}

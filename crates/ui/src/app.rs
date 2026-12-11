@@ -10,7 +10,7 @@ use crate::prefs::{self, Theme};
 use crate::screens::first_opening::FirstOpening;
 use crate::screens::launch::Launch;
 use crate::screens::not_found::NotFound;
-use crate::screens::shell::{PcShell, PhoneShell, TabId, Who, use_pc};
+use crate::screens::shell::{PcShell, PhoneShell, TabId, Who, use_pc, use_sidebar};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Stage {
@@ -116,7 +116,7 @@ pub fn App() -> impl IntoView {
         }
         .into_any();
     }
-    // address: #pcshell-{full,empty,collapsed,loading,offline} | P0.05 PC shell | The sidebar and a list with its inspector, with Figma's sample rows | lang day
+    // address: #pcshell-{full,empty,collapsed,hover,loading,offline} | P0.05 PC shell | The sidebar and a list with its inspector, with Figma's sample rows; hover is the folded sidebar hovered (bulb turned toggle) | lang day
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
         .location()
@@ -212,6 +212,7 @@ pub fn App() -> impl IntoView {
                 // The shell (P0.04); each tab's own screen comes with its phase.
                 Stage::App => {
                     let pc = use_pc();
+                    let sidebar = use_sidebar();
                     view! {
                         <Show when=move || pc.get() fallback=|| view! {
                             <PhoneShell who=Signal::stored(Who::Visitor) selected=RwSignal::new(TabId::Workshops)
@@ -219,7 +220,7 @@ pub fn App() -> impl IntoView {
                                 <span></span>
                             </PhoneShell>
                         }>
-                            <PcShell expanded=true tools=Vec::new() selected=RwSignal::new("workshops")
+                            <PcShell expanded=sidebar tools=Vec::new() selected=RwSignal::new("workshops")
                                 on_jump=Callback::new(|_| ())>
                                 <span></span>
                             </PcShell>

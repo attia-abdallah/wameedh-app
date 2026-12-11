@@ -42,3 +42,5 @@ offline-pc = Tu es hors ligne. Tes tickets et les ateliers déjà ouverts resten
 pick-workshop = Choisis un atelier pour l’afficher ici
 search-workshops = Rechercher un atelier
 clear-search = Effacer
+sidebar-collapse = Réduire la barre latérale
+sidebar-open = Ouvrir la barre latérale

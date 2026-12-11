@@ -43,3 +43,5 @@ offline-pc = أنت دون اتصال. تذاكرك والورشات التي ف
 pick-workshop = اختر ورشة لتظهر هنا
 search-workshops = ابحث في الورشات
 clear-search = مسح
+sidebar-collapse = طي الشريط الجانبي
+sidebar-open = فتح الشريط الجانبي

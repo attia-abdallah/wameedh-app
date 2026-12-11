@@ -43,3 +43,5 @@ offline-pc = You’re offline. Your tickets and the workshops you opened still s
 pick-workshop = Pick a workshop to see it here
 search-workshops = Search workshops
 clear-search = Clear
+sidebar-collapse = Collapse the sidebar
+sidebar-open = Open the sidebar

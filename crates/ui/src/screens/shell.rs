@@ -160,13 +160,17 @@ impl Tool {
 }
 
 /// P0.05 PC shell (Figma 27:1264 full, 27:1451 empty inspector, 27:1587 collapsed,
-/// 135:28544 loading, 135:28744 offline). The window frame is the system's own
+/// 557:141692 collapsed and hovered, 135:28544 loading, 135:28744 offline). The window frame is the system's own
 /// (Tauri keeps its decorations), so the app starts under it: the sidebar (R64:
 /// Workshops, Projects, Club, Inbox, Me, then Manage), and the section beside it,
 /// usually a list pane with the inspector of the picked item.
 #[component]
 pub fn PcShell(
-    #[prop(into)] expanded: Signal<bool>,
+    /// Open or folded; the toggle, Ctrl B and (with P0.06) Ctrl K change it.
+    expanded: RwSignal<bool>,
+    /// Shows the folded sidebar as hovered (debug page only).
+    #[prop(optional)]
+    force_hover: bool,
     /// Manage tools the person has powers for; none hides Manage.
     tools: Vec<Tool>,
     selected: RwSignal<&'static str>,
@@ -194,14 +198,39 @@ pub fn PcShell(
             nav(id, icon, key)
         })
         .collect();
+    let toggle = Callback::new(move |_| expanded.update(|open| *open = !*open));
+    // Ctrl B folds and opens the sidebar, as in most desktop apps.
+    let keys = window_event_listener(leptos::ev::keydown, move |e| {
+        if e.ctrl_key() && !e.alt_key() && !e.shift_key() && e.key().eq_ignore_ascii_case("b") {
+            e.prevent_default();
+            toggle.run(());
+        }
+    });
+    on_cleanup(move || keys.remove());
+    let toggle_label = Signal::derive(move || {
+        let id = if expanded.get() {
+            "sidebar-collapse"
+        } else {
+            "sidebar-open"
+        };
+        t(ui.lang.get(), id, None)
+    });
     view! {
         <div class="pc-shell">
-            <Sidebar expanded=expanded main=main manage=manage manage_label=tr("tab-manage")
+            <Sidebar expanded=expanded.into() main=main manage=manage manage_label=tr("tab-manage")
                 settings=nav("settings", Icon::Manage, "settings") selected=selected
-                jump_label=tr("jump") on_jump=on_jump />
+                jump_label=tr("jump") on_jump=on_jump on_toggle=toggle toggle_label=toggle_label
+                force_hover=force_hover />
             <div class="pc-main">{children()}</div>
         </div>
     }
+}
+
+/// The sidebar's open or folded state, remembered on this device.
+pub fn use_sidebar() -> RwSignal<bool> {
+    let open = RwSignal::new(crate::prefs::sidebar_open());
+    Effect::new(move |_| crate::prefs::store_sidebar_open(open.get()));
+    open
 }
 
 /// The list side of a PC section: the section's large title, the offline message
