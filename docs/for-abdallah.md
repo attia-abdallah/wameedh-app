@@ -4,8 +4,7 @@ Everything that waits for you, and every decision taken while you were away. Eac
 
 ## Steps only you can do
 
-1. **Make your account the app admin.** Until then the admin side (People and the rest) stays hidden from you in the app. Tell me your username and I run one statement, or paste it yourself in Supabase → SQL editor:
-   `insert into public.title_holders (person, title) select p.id, t.id from public.profiles p, public.titles t where p.username = 'YOUR_USERNAME' and t.builtin = 'app_admin';`
+1. ~~Make an account the app admin~~: done 12 Dec, the club account wameedhapp@gmail.com is the app admin (migration `app_admin`).
 2. **Email copy after deleting an account (P0.21).**
    - In Google Account (wameedhapp@gmail.com) → Security → 2-Step Verification → App passwords, make one.
    - In Vercel → the project → Settings → Environment Variables, add `SMTP_USER` = wameedhapp@gmail.com and `SMTP_PASSWORD` = that app password.
@@ -35,7 +34,7 @@ Everything that waits for you, and every decision taken while you were away. Eac
 - **Powers model** (`docs/decisions/2026-12-12-powers-model.md`):
   - The catalogue is the 9 powers Figma draws.
   - The right to grant powers is "Titles and powers, edit", which only the app admin gives.
-  - No account becomes app admin in the public repo (step 1 above).
+  - The app admin is the club account wameedhapp@gmail.com (abdallah, 12 Dec).
 - **Settings:**
   - The version row shows the build's real version (0.0.1 now), not Figma's sample 2.0.0.
   - Notification switches are kept on the device until push exists (phase 2).
