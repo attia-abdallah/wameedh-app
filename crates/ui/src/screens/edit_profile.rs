@@ -495,6 +495,12 @@ pub fn EditProfile(
                             let text = view! {
                                 <span class="t-body contact-title">{title}</span>
                                 {move || caption.get().map(|v| view! { <span class="t-caption contact-value" dir="ltr">{v}</span> })}
+                                // Who sees it, said next to the switch that decides it (12 Dec).
+                                {move || caption.with(Option::is_some).then(|| view! {
+                                    <span class="t-caption contact-value">
+                                        {move || t(ui.lang.get(), if c.public.get() { "edit-on-profile" } else { "edit-admins-only" }, None)}
+                                    </span>
+                                })}
                             };
                             if typed && caption.with(Option::is_some) {
                                 view! {
@@ -554,7 +560,6 @@ pub fn EditProfile(
                     <section class="contact" aria-label=move || t(ui.lang.get(), "edit-contact", None)>
                         <div class="contact-head t-label">
                             <span>{tr("edit-contact")}</span>
-                            <span>{tr("edit-public")}</span>
                         </div>
                         <div class="contact-rows">{rows}</div>
                     </section>
