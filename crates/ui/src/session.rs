@@ -4,11 +4,14 @@
 
 use leptos::prelude::*;
 use wameedh_supa::auth::Session;
+use wameedh_supa::people::MyPowers;
 use wameedh_supa::{Profile, Supa, SupaConfig};
 
 const SESSION_KEY: &str = "wameedh.session";
 /// What Me last showed, kept so Me opens offline (with the account's id).
 const ME_KEY: &str = "wameedh.me";
+/// The powers last read, so Manage shows offline (with the account's id).
+const POWERS_KEY: &str = "wameedh.powers";
 
 /// Shared through the context: `None` is a visitor.
 #[derive(Clone, Copy)]
@@ -21,6 +24,9 @@ pub struct Account {
     pub standing: RwSignal<Option<crate::screens::standing::Standing>>,
     /// P0.20 Log out, for the 6 seconds its Undo shows: what Undo brings back.
     pub logging_out: RwSignal<Option<(Session, Option<Profile>)>>,
+    /// Club-wide powers, read with the profile: they decide which Manage tools,
+    /// options and widgets show (the database checks again on every action).
+    pub powers: RwSignal<MyPowers>,
 }
 
 /// How long "You're logged out. Undo" stays (decision 12 Dec).
@@ -36,6 +42,7 @@ impl Account {
     pub fn sign_in(&self, session: Session) {
         store(Some(&session));
         self.profile.set(remembered_me(&session.user.id));
+        self.powers.set(remembered_powers(&session.user.id));
         self.session.set(Some(session));
         self.load_profile();
     }
@@ -45,9 +52,11 @@ impl Account {
         store(None);
         if let Some(s) = storage() {
             let _ = s.remove_item(ME_KEY);
+            let _ = s.remove_item(POWERS_KEY);
         }
         self.session.set(None);
         self.profile.set(None);
+        self.powers.set(MyPowers::default());
         self.profile_error.set(None);
     }
 
@@ -97,15 +106,18 @@ impl Account {
         }
         self.profile.set(profile);
         self.session.set(Some(s));
+        // forget() dropped the saved powers: read them again.
+        self.load_profile();
     }
 
     /// Reads the profile again (after P0.13 saves a username, Me shows it).
     pub fn load_profile(&self) {
-        let (session, profile, error, standing) = (
+        let (session, profile, error, standing, powers) = (
             self.session,
             self.profile,
             self.profile_error,
             self.standing,
+            self.powers,
         );
         let Some(s) = session.get_untracked() else {
             return;
@@ -120,6 +132,10 @@ impl Account {
                 Ok(p) => {
                     remember_me(&s.user.id, &p);
                     profile.set(Some(p));
+                    if let Ok(mine) = supa.my_powers(&s).await {
+                        remember(POWERS_KEY, &s.user.id, &mine);
+                        powers.set(mine);
+                    }
                     // R12: a suspension not yet read shows once, over everything.
                     if let Ok(Some(x)) = supa.my_suspension(&s).await {
                         standing.set(Some(crate::screens::standing::Standing::Suspended(x)));
@@ -154,6 +170,22 @@ fn remember_me(user: &str, p: &Profile) {
     }
 }
 
+fn remember(key: &str, user: &str, value: &impl serde::Serialize) {
+    if let (Some(s), Ok(json)) = (storage(), serde_json::to_string(&(user, value))) {
+        let _ = s.set_item(key, &json);
+    }
+}
+
+/// The powers this device last read for this account; none when it never did.
+fn remembered_powers(user: &str) -> MyPowers {
+    storage()
+        .and_then(|s| s.get_item(POWERS_KEY).ok().flatten())
+        .and_then(|json| serde_json::from_str::<(String, MyPowers)>(&json).ok())
+        .filter(|(who, _)| who == user)
+        .map(|(_, p)| p)
+        .unwrap_or_default()
+}
+
 /// What Me last showed for this account, if this device remembers it.
 fn remembered_me(user: &str) -> Option<Profile> {
     let json = storage()?.get_item(ME_KEY).ok()??;
@@ -185,6 +217,12 @@ pub fn provide_account() -> Account {
         profile_error: RwSignal::new(None),
         standing: RwSignal::new(None),
         logging_out: RwSignal::new(None),
+        powers: RwSignal::new(
+            stored
+                .as_ref()
+                .map(|s| remembered_powers(&s.user.id))
+                .unwrap_or_default(),
+        ),
     };
     provide_context(account);
     if let Some(s) = stored {

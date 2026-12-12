@@ -163,6 +163,21 @@ impl Tool {
         Tool::Media,
         Tool::Logistics,
     ];
+    /// The tools these powers open, in the sidebar's order: People with the people
+    /// or titles power, In preparation with workshops, Check-in with attendance,
+    /// Media with pictures, Logistics with inventory. The app admin gets all five.
+    pub fn for_powers(p: &wameedh_supa::people::MyPowers) -> Vec<Tool> {
+        Tool::ALL
+            .into_iter()
+            .filter(|t| match t {
+                Tool::People => p.people(),
+                Tool::InPreparation => p.sees("workshops"),
+                Tool::CheckIn => p.sees("attendance"),
+                Tool::Media => p.sees("pictures"),
+                Tool::Logistics => p.sees("inventory"),
+            })
+            .collect()
+    }
     fn parts(self) -> (&'static str, Icon, &'static str) {
         match self {
             Tool::People => ("people", Icon::Me, "tool-people"),
@@ -187,7 +202,8 @@ pub fn PcShell(
     #[prop(optional)]
     force_hover: bool,
     /// Manage tools the person has powers for; none hides Manage.
-    tools: Vec<Tool>,
+    #[prop(into)]
+    tools: Signal<Vec<Tool>>,
     selected: RwSignal<&'static str>,
     children: Children,
 ) -> impl IntoView {
@@ -198,7 +214,7 @@ pub fn PcShell(
     use_ctrl_k(palette);
     let on_jump = Callback::new(move |_| palette.set(true));
     let tr = move |id: &'static str| Signal::derive(move || t(ui.lang.get(), id, None));
-    let nav = |id, icon, key| NavItem {
+    let nav = move |id, icon, key| NavItem {
         id,
         icon,
         label: tr(key),
@@ -210,13 +226,16 @@ pub fn PcShell(
         nav("inbox", Icon::Inbox, "inbox"),
         nav("me", Icon::Me, "tab-me"),
     ];
-    let manage = tools
-        .into_iter()
-        .map(|tool| {
-            let (id, icon, key) = tool.parts();
-            nav(id, icon, key)
-        })
-        .collect();
+    let manage = Signal::derive(move || {
+        tools
+            .get()
+            .into_iter()
+            .map(|tool| {
+                let (id, icon, key) = tool.parts();
+                nav(id, icon, key)
+            })
+            .collect::<Vec<_>>()
+    });
     let toggle = Callback::new(move |_| expanded.update(|open| *open = !*open));
     // Ctrl B folds and opens the sidebar, as in most desktop apps.
     let keys = window_event_listener(leptos::ev::keydown, move |e| {

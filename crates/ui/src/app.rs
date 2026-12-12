@@ -1244,8 +1244,11 @@ fn AppShell(
         TabId::Workshops
     });
     let pc_section = RwSignal::new(if start_on_me { "me" } else { "workshops" });
+    // The phone's Manage tab shows for anyone holding a power (the app admin holds all).
     let who = Signal::derive(move || {
-        if account.signed_in() {
+        if account.signed_in() && account.powers.with(|p| p.any()) {
+            Who::PowerHolder
+        } else if account.signed_in() {
             Who::Account
         } else {
             Who::Visitor
@@ -1691,6 +1694,9 @@ fn AppShell(
     // P0.20 Log out: out at once, Undo for 6 seconds; Settings stays where it is.
     let sign_out = Callback::new(move |_| account.log_out_with_undo());
     let undo_log_out = Callback::new(move |_| account.undo_log_out());
+    // Manage on PC: only the tools these powers open; the app admin sees all five.
+    let manage_tools =
+        Signal::derive(move || crate::screens::shell::Tool::for_powers(&account.powers.get()));
     // P0.21 Delete account: the server deletes the sign-in; this device then forgets it
     // and keeps showing "Your account is deleted" until Close the app.
     let delete_state = RwSignal::new(DeleteState::Full);
@@ -1863,18 +1869,18 @@ fn AppShell(
                 });
                 view! {
                     <Show when=move || pc.get() fallback=move || view! { <div class="edit-phone">{screen}</div> }>
-                        <PcShell expanded=sidebar tools=Vec::new() selected=pc_section>{screen}</PcShell>
+                        <PcShell expanded=sidebar tools=manage_tools selected=pc_section>{screen}</PcShell>
                     </Show>
                 }.into_any()
             }
             Route::Settings => view! {
                 <Show when=move || pc.get() fallback=move || view! { <div class="settings-phone">{settings()}</div> }>
-                    <PcShell expanded=sidebar tools=Vec::new() selected=pc_section>{settings()}</PcShell>
+                    <PcShell expanded=sidebar tools=manage_tools selected=pc_section>{settings()}</PcShell>
                 </Show>
             }.into_any(),
             Route::DeleteAccount => view! {
                 <Show when=move || pc.get() fallback=move || view! { <div class="delete-phone">{delete_screen()}</div> }>
-                    <PcShell expanded=sidebar tools=Vec::new() selected=pc_section>{delete_screen()}</PcShell>
+                    <PcShell expanded=sidebar tools=manage_tools selected=pc_section>{delete_screen()}</PcShell>
                 </Show>
             }.into_any(),
             Route::Terms => view! {
@@ -1889,7 +1895,7 @@ fn AppShell(
                         <Show when=move || tab.get() == TabId::Me>{me(true)}</Show>
                     </PhoneShell>
                 }>
-                    <PcShell expanded=sidebar tools=Vec::new() selected=pc_section>
+                    <PcShell expanded=sidebar tools=manage_tools selected=pc_section>
                         <Show when=move || pc_section.get() == "me">{me(false)}</Show>
                         <Show when=move || pc_section.get() == "settings">{settings()}</Show>
                     </PcShell>

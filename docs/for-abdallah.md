@@ -58,6 +58,8 @@ Everything that waits for you, and every decision taken while you were away. Eac
   - "Wed 9 Dec 2026" (Figma said Tue, but 9 Dec is a Wednesday).
 - **Figma's raw black scrim** behind the P0.21 dialog is replaced by the token backdrop every sheet uses (the design rules ban raw colours).
 
+- **The app admin sees everything (your words, 12 Dec):** the app now reads your powers after your profile and keeps them on the device. The PC sidebar shows each Manage tool you hold a power for: People (people or titles), In preparation (workshops), Check-in (attendance), Media (pictures), Logistics (inventory). The phone's Manage tab shows for anyone holding a power. The app admin holds all 9 powers, view and edit (checked in the database), so wameedhapp@gmail.com sees all five tools. The tools open empty pages until each one is built (People is next).
+
 ## Waiting on later phases
 
 - People's "Inactive" filter needs attendance (phase 1).

@@ -24,8 +24,10 @@ pub struct NavItem {
 pub fn Sidebar(
     expanded: Signal<bool>,
     main: Vec<NavItem>,
-    /// Tools under Manage; empty hides the heading too.
-    manage: Vec<NavItem>,
+    /// Tools under Manage; empty hides the heading too. It follows the powers, which
+    /// arrive after the profile.
+    #[prop(into)]
+    manage: Signal<Vec<NavItem>>,
     #[prop(into)] manage_label: Signal<String>,
     settings: NavItem,
     selected: RwSignal<&'static str>,
@@ -59,9 +61,7 @@ pub fn Sidebar(
             </button>
         }
     };
-    let has_manage = !manage.is_empty();
     let main_view = main.into_iter().map(item).collect_view();
-    let manage_view = manage.into_iter().map(item).collect_view();
 
     let tip = move || format!("{} (Ctrl B)", toggle_label.get());
     let toggle = on_toggle.map(|cb| {
@@ -116,14 +116,17 @@ pub fn Sidebar(
                 </div>
                 <div class="sidebar-gap-8"><hr class="sidebar-rule folded-only" /></div>
                 {main_view}
-                {has_manage.then(|| view! {
-                    <div class="sidebar-gap-16"></div>
-                    <div class="sidebar-heading-slot">
-                        <p class="sidebar-heading t-caption open-only">{manage_label}</p>
-                        <hr class="sidebar-rule folded-only" />
-                    </div>
-                    {manage_view}
-                })}
+                {move || {
+                    let tools = manage.get();
+                    (!tools.is_empty()).then(|| view! {
+                        <div class="sidebar-gap-16"></div>
+                        <div class="sidebar-heading-slot">
+                            <p class="sidebar-heading t-caption open-only">{manage_label}</p>
+                            <hr class="sidebar-rule folded-only" />
+                        </div>
+                        {tools.into_iter().map(item).collect_view()}
+                    })
+                }}
                 <div class="sidebar-fill"></div>
                 {item(settings)}
             </nav>

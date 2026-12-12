@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use wameedh_core::ErrorCode;
 
@@ -12,14 +12,14 @@ use crate::Supa;
 use crate::auth::Session;
 
 /// The view and edit parts of one power.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize)]
 pub struct Parts {
     pub view: bool,
     pub edit: bool,
 }
 
 /// The signed-in person's club-wide powers.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
 pub struct MyPowers {
     pub app_admin: bool,
     #[serde(default)]
@@ -27,8 +27,21 @@ pub struct MyPowers {
 }
 
 impl MyPowers {
+    /// The app admin holds every power, view and edit (abdallah, 12 Dec: the club
+    /// account sees everything and does everything).
     pub fn get(&self, key: &str) -> Parts {
+        if self.app_admin {
+            return Parts {
+                view: true,
+                edit: true,
+            };
+        }
         self.powers.get(key).copied().unwrap_or_default()
+    }
+    /// Holds the view or the edit part of this power.
+    pub fn sees(&self, key: &str) -> bool {
+        let p = self.get(key);
+        p.view || p.edit
     }
     /// Holds at least one part of one power: Manage appears.
     pub fn any(&self) -> bool {
@@ -37,8 +50,7 @@ impl MyPowers {
     /// May open People: sees people, or gives titles and powers (same rule as the
     /// database).
     pub fn people(&self) -> bool {
-        let (p, t) = (self.get("people"), self.get("titles"));
-        p.view || t.view || t.edit
+        self.sees("people") || self.sees("titles")
     }
 }
 
