@@ -149,42 +149,69 @@ pub fn InboxBell(#[prop(into)] count: Signal<u32>, on_click: Callback<()>) -> im
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Tool {
     People,
-    InPreparation,
+    /// Workshops in preparation, running and past, with their feedback (abdallah,
+    /// 12 Dec: one tool, "Workshop management"; was "In preparation").
+    WorkshopManagement,
     CheckIn,
     Media,
+    Certificates,
     Logistics,
+    Tickets,
+    Contacts,
+    OfficialPapers,
+    Timetables,
+    AuditLog,
 }
 
 impl Tool {
-    pub const ALL: [Tool; 5] = [
+    /// The sidebar's order (Figma P0.05, 12 Dec).
+    pub const ALL: [Tool; 11] = [
         Tool::People,
-        Tool::InPreparation,
+        Tool::WorkshopManagement,
         Tool::CheckIn,
         Tool::Media,
+        Tool::Certificates,
         Tool::Logistics,
+        Tool::Tickets,
+        Tool::Contacts,
+        Tool::OfficialPapers,
+        Tool::Timetables,
+        Tool::AuditLog,
     ];
-    /// The tools these powers open, in the sidebar's order: People with the people
-    /// or titles power, In preparation with workshops, Check-in with attendance,
-    /// Media with pictures, Logistics with inventory. The app admin gets all five.
+    /// The tools these powers open, in the sidebar's order. The app admin gets all.
     pub fn for_powers(p: &wameedh_supa::people::MyPowers) -> Vec<Tool> {
         Tool::ALL
             .into_iter()
             .filter(|t| match t {
-                Tool::People => p.people(),
-                Tool::InPreparation => p.sees("workshops"),
+                Tool::People => p.people() || p.sees("change_email"),
+                Tool::WorkshopManagement => p.sees("workshops"),
                 Tool::CheckIn => p.sees("attendance"),
                 Tool::Media => p.sees("pictures"),
+                Tool::Certificates => {
+                    p.sees("certificates") || p.sees("certificate_designs") || p.sees("feedback")
+                }
                 Tool::Logistics => p.sees("inventory"),
+                Tool::Tickets => p.sees("tickets"),
+                Tool::Contacts => p.sees("contacts"),
+                Tool::OfficialPapers => p.sees("archive"),
+                Tool::Timetables => p.sees("schedules"),
+                Tool::AuditLog => p.sees("audit_log"),
             })
             .collect()
     }
     fn parts(self) -> (&'static str, Icon, &'static str) {
         match self {
             Tool::People => ("people", Icon::Me, "tool-people"),
-            Tool::InPreparation => ("prep", Icon::Workshop, "tool-prep"),
+            Tool::WorkshopManagement => ("workshop-management", Icon::Workshop, "tool-workshops"),
             Tool::CheckIn => ("checkin", Icon::Qr, "tool-checkin"),
             Tool::Media => ("media", Icon::Media, "tool-media"),
+            Tool::Certificates => ("certificates", Icon::Certificate, "tool-certificates"),
             Tool::Logistics => ("logistics", Icon::Component, "tool-logistics"),
+            Tool::Tickets => ("tickets", Icon::Letter, "tool-tickets"),
+            Tool::Contacts => ("contacts", Icon::At, "tool-contacts"),
+            Tool::OfficialPapers => ("papers", Icon::Cards, "tool-papers"),
+            Tool::Timetables => ("timetables", Icon::Calendar, "tool-timetables"),
+            Tool::AuditLog => ("audit", Icon::List, "tool-audit"),
         }
     }
 }

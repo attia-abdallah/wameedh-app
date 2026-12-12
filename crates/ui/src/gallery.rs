@@ -218,7 +218,7 @@ pub fn Gallery() -> impl IntoView {
                             ]
                             manage=vec![
                                 nav("people", Icon::Me, "People", "الأشخاص"),
-                                nav("prep", Icon::Workshop, "In preparation", "قيد التحضير"),
+                                nav("workshop-management", Icon::Workshop, "Workshop management", "إدارة الورشات"),
                                 nav("checkin", Icon::Qr, "Check-in", "تسجيل الحضور"),
                                 nav("media", Icon::Media, "Media", "الوسائط"),
                                 nav("logistics", Icon::Component, "Logistics", "اللوجستيك"),

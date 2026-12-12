@@ -60,6 +60,20 @@ Everything that waits for you, and every decision taken while you were away. Eac
 
 - **The app admin sees everything (your words, 12 Dec):** the app now reads your powers after your profile and keeps them on the device. The PC sidebar shows each Manage tool you hold a power for: People (people or titles), In preparation (workshops), Check-in (attendance), Media (pictures), Logistics (inventory). The phone's Manage tab shows for anyone holding a power. The app admin holds all 9 powers, view and edit (checked in the database), so wameedhapp@gmail.com sees all five tools. The tools open empty pages until each one is built (People is next).
 
+- **Manage sidebar (your pick, 12 Dec): "Workshop management" plus "Certificates".**
+  - "In preparation" is now "Workshop management" (fr "Gestion des ateliers", ar "إدارة الورشات") in every Figma frame and in the app: in preparation, running and past workshops with their feedback.
+  - Certificates stays its own tool, because certificates also come from events and are made by hand.
+  - Added after Logistics, with the words their pages already use: Tickets, Contacts, Official papers, Timetables, Audit log. Icons from the set: certificate, letter, at, cards, calendar, list.
+  - Figma P0.05 (the PC shell) shows all 11 tools, as the app admin sees them; the other frames keep the rows they had.
+  - The new tools open empty pages until their phase builds them.
+- **13 powers added (your rule, 12 Dec), 22 in all**, each with view and edit, and a group for P0.33's headings (Workshops, People, Media, Club, Operations):
+  - Workshops: certificates (per event), feedback (per event).
+  - People: change email (your ask), badges and stars, timetables.
+  - Media: certificate designs.
+  - Club: projects, opportunities, About and sponsor pages.
+  - Operations: tickets, contacts, official papers, audit log.
+  - The app admin holds them all automatically. They get their names and rows in P0.33 (Figma first) when Titles and powers is built.
+
 ## Waiting on later phases
 
 - People's "Inactive" filter needs attendance (phase 1).
