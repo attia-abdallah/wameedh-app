@@ -17,3 +17,7 @@ The data model under P0.30 People to P0.39 Audit log, built from vision section 
 ## 12 Dec, later: the catalogue drives the lists
 
 abdallah: every power that exists in the database shows up in the app by itself (P0.33's power list, a title's defaults, a person's extra powers), named from its key and grouped by `grp`. 13 powers were added (migration `more_powers`, 22 in all). Dividing powers into finer sections and details, in Figma and in the app, is left for much later.
+
+## 12 Dec, later still: powers name themselves
+
+Migration `power_names`: `public.power_groups` (Workshops, People, Media, Club, Operations, each named in en, fr, ar) and, on every power, `name` and `description` in en, fr and ar (a power without its three names is refused). Names follow Figma P0.32 and P0.33. The description isn't drawn in Figma, so the app doesn't show it until Figma does. Club page posts sit under Media, as P0.32 draws them. The app reads it all with `Supa::power_catalogue`. Splitting a power later is a migration that copies every grant to the new parts. Powers come from features (migrations), never from a button in the app: a power nothing checks would do nothing.

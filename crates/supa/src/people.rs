@@ -54,6 +54,74 @@ impl MyPowers {
     }
 }
 
+/// A word in the app's three languages, as the catalogue stores it.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
+pub struct Names {
+    pub en: String,
+    pub fr: String,
+    pub ar: String,
+}
+
+impl Names {
+    /// The word for this language tag (en, fr, ar); English for any other.
+    pub fn pick(&self, lang: &str) -> &str {
+        match lang {
+            "fr" => &self.fr,
+            "ar" => &self.ar,
+            _ => &self.en,
+        }
+    }
+}
+
+/// A heading powers are listed under (P0.32, P0.33).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct PowerGroup {
+    pub key: String,
+    pub sort: i32,
+    pub name: Names,
+}
+
+/// One power of the catalogue (abdallah, 12 Dec: every power list reads this, so a
+/// new power shows up with its words and no new code).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct PowerInfo {
+    pub key: String,
+    pub sort: i32,
+    /// Can also be given for one workshop or event.
+    pub per_event: bool,
+    pub grp: String,
+    pub name: Names,
+    /// Not drawn in Figma yet: the app keeps it for when it is.
+    #[serde(default)]
+    pub description: Option<Names>,
+}
+
+/// The whole catalogue, groups and powers each in their order.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Catalogue {
+    pub groups: Vec<PowerGroup>,
+    pub powers: Vec<PowerInfo>,
+}
+
+impl Catalogue {
+    /// Each group with its powers, groups without powers left out.
+    pub fn grouped(&self) -> Vec<(&PowerGroup, Vec<&PowerInfo>)> {
+        self.groups
+            .iter()
+            .map(|g| {
+                (
+                    g,
+                    self.powers
+                        .iter()
+                        .filter(|p| p.grp == g.key)
+                        .collect::<Vec<_>>(),
+                )
+            })
+            .filter(|(_, ps)| !ps.is_empty())
+            .collect()
+    }
+}
+
 /// A title someone holds: built-in ones carry a key the app translates.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct TitleName {
@@ -119,6 +187,42 @@ impl Supa {
         }
     }
 
+    async fn select<T: serde::de::DeserializeOwned>(
+        &self,
+        session: &Session,
+        path: &str,
+    ) -> Result<T, ErrorCode> {
+        let res = self
+            .http
+            .get(format!("{}/rest/v1/{path}", self.config.url))
+            .header("apikey", &self.config.anon_key)
+            .bearer_auth(&session.access_token)
+            .send()
+            .await
+            .map_err(|_| ErrorCode::D503)?;
+        match res.status().as_u16() {
+            200..=299 => res.json().await.map_err(|_| ErrorCode::D500),
+            401 => Err(ErrorCode::A401),
+            502..=504 => Err(ErrorCode::D503),
+            _ => Err(ErrorCode::D500),
+        }
+    }
+
+    /// The power catalogue with its names (P0.32, P0.33 and every power picker).
+    pub async fn power_catalogue(&self, session: &Session) -> Result<Catalogue, ErrorCode> {
+        Ok(Catalogue {
+            groups: self
+                .select(session, "power_groups?select=key,sort,name&order=sort")
+                .await?,
+            powers: self
+                .select(
+                    session,
+                    "powers?select=key,sort,per_event,grp,name,description&order=sort",
+                )
+                .await?,
+        })
+    }
+
     pub async fn my_powers(&self, session: &Session) -> Result<MyPowers, ErrorCode> {
         let v = self.rpc(session, "my_powers", json!({})).await?;
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
@@ -134,6 +238,26 @@ impl Supa {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_catalogue_groups_and_names_itself() {
+        let c = Catalogue {
+            groups: serde_json::from_value(json!([
+                { "key": "workshops", "sort": 10, "name": { "en": "Workshops", "fr": "Ateliers", "ar": "الورشات" } },
+                { "key": "club", "sort": 40, "name": { "en": "Club", "fr": "Club", "ar": "النادي" } }
+            ]))
+            .unwrap(),
+            powers: serde_json::from_value(json!([
+                { "key": "certificates", "sort": 15, "per_event": true, "grp": "workshops",
+                  "name": { "en": "Certificates", "fr": "Certificats", "ar": "الشهادات" }, "description": null }
+            ]))
+            .unwrap(),
+        };
+        let g = c.grouped();
+        assert_eq!(g.len(), 1, "a group without powers is left out");
+        assert_eq!(g[0].1[0].name.pick("fr"), "Certificats");
+        assert_eq!(g[0].1[0].name.pick("xx"), "Certificates");
+    }
 
     #[test]
     fn reads_my_powers() {

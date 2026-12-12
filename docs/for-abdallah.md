@@ -70,10 +70,11 @@ Everything that waits for you, and every decision taken while you were away. Eac
   - Workshops: certificates (per event), feedback (per event).
   - People: change email (your ask), badges and stars, timetables.
   - Media: certificate designs.
-  - Club: projects, opportunities, About and sponsor pages.
+  - Club: projects, opportunities, About and sponsor pages. (Club page posts sit under Media, as Figma P0.32 draws them.)
   - Operations: tickets, contacts, official papers, audit log.
   - The app admin holds them all automatically.
   - **Your call, 12 Dec:** P0.33 (and every power list) reads the catalogue from the database, so a new power shows up in the app by itself, with no new screen work. Splitting powers into finer sections and details, in Figma and the app, comes much later.
+  - Done after our talk: each power and each group carries its name in English, French and Arabic, plus a one-line description (kept, not shown until Figma draws it). A new power needs no app change at all; splitting one later copies everyone's grants so no one loses access.
 
 ## Waiting on later phases
 
