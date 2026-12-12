@@ -274,7 +274,8 @@
   text-align: center;
 }
 .state-block > .icon { color: var(--muted); }
-.state-block h2 { margin: 0; color: var(--ink); }
+/* The headline may use the padding too (Figma lets it hug past it, 131:16325). */
+.state-block h2 { margin: 0 calc(-1 * var(--space-24)); color: var(--ink); }
 .state-block p { margin: 0; color: var(--copy); max-inline-size: 297px; }
 .state-block-action { margin-block-start: var(--space-4); }
 

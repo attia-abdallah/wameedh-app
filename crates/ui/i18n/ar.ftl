@@ -95,6 +95,19 @@ me-certificates = الشهادات
 me-none-yet = لا شيء بعد
 me-account = الحساب
 me-edit-profile = تعديل الملف
+me-level-group = { $level }، الفوج { $group }
+me-group = الفوج { $group }
+me-left = { $n ->
+    [one] بقي سؤال واحد في ملفك.
+    [two] بقي سؤالان في ملفك.
+    [few] بقيت { $n } أسئلة في ملفك.
+   *[other] بقي { $n } سؤالًا في ملفك.
+} بعض الورشات تحتاجها للترشح.
+me-finish = أكمل
+me-offline = أنت دون اتصال. بطاقة العضوية والتذاكر ما زالت تفتح
+me-error-title = لم تُحمَّل تذاكرك وشهاداتك
+me-error-body = ردّ الخادم بخطأ. حاول بعد لحظة. الخطأ { $code }
+me-retry = حاول مجددًا
 
 # P0.12 Verify your email
 verify-title = تفقّد بريدك

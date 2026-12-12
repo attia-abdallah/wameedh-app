@@ -141,12 +141,12 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.15 Sign-in-needed sheet | full | phone, pc | 30:3068 / 453:278048 | yes | 11 Dec (`#signin`): the Sheet control, and on PC the same sheet as a 520 panel in the middle (no grabber, body at the phone's 345 measure). The title names the action; Apply opens it in P1, which also brings the screen behind it and the return to it after logging in |
 | P0.17 Me | full | phone, pc | 32:3992 / 32:4414 | | |
 | P0.17 Me | visitor | phone, pc | 32:4095 / 591:3150 | yes | 11 Dec, built ahead of order so Log in is reachable in the app (`#me-visitor`): Log in and Create an account open the real P0.10 and P0.11. Figma first: the PC visitor frames were missing, drawn in 5 variants from the PC Me and the phone visitor (Manage hidden, member card column removed); French "About Wameedh" translated. Settings and About open nothing until P0.20 and their screen |
-| P0.17 Me | account, not a member | phone | 32:4155 | partly | 11 Dec (`#me-account`): name from the profile, @username when set, the four rows. Level and group join with P0.13; the rows open their screens with P0.19, P0.20 and P4.06 |
-| P0.17 Me | partial, profile not complete | phone | 32:4245 | | |
-| P0.17 Me | loading | phone | 32:4339 | | |
-| P0.17 Me | offline | phone, pc | 131:16220 / 131:16537 | | |
-| P0.17 Me | error | phone, pc | 131:16325 / 131:16697 | | |
-| P0.17 Me | long text | phone | 131:16438 | | |
+| P0.17 Me | account, not a member | phone | 32:4155 | yes | 11 Dec (`#me-account`): name, then "@username. L3, group 2" with each part only when answered (no group question by default, so usually "@amina.bk. L3"). The rows open their screens with P0.19, P0.20 and P4.06 | 11 Dec (`#me-account`): name from the profile, @username when set, the four rows. Level and group join with P0.13; the rows open their screens with P0.19, P0.20 and P4.06 |
+| P0.17 Me | partial, profile not complete | phone | 32:4245 | yes | 12 Dec (`#me-partial`): the card while questions are left, counted as P0.13 counts them; Finish opens P0.13. Figma first: the Arabic Finish was untranslated (أكمل) |
+| P0.17 Me | loading | phone | 32:4339 | yes | 12 Dec (`#me-loading`): five skeleton rows, only the first time (afterwards Me opens on what the device remembers) |
+| P0.17 Me | offline | phone, pc | 131:16220 / 131:16537 | partly | 12 Dec (`#me-offline`): the note on top over what the device last showed. The member card and ticket rows join with their phases |
+| P0.17 Me | error | phone, pc | 131:16325 / 131:16697 | partly | 12 Dec (`#me-error`): name kept, the state block with the code and Try again. The headline may use the block's padding, as Figma lets it. Member card joins with its phase |
+| P0.17 Me | long text | phone | 131:16438 | yes | 12 Dec (`#me-long`): the name wraps |
 | P0.18 Member card | full | phone | 73:26282 | | |
 | P0.18 Member card | QR full screen | pc | 73:26573 | | |
 | P0.18 Member card | loading | phone | 131:16859 | | |

@@ -442,7 +442,7 @@ pub fn App() -> impl IntoView {
         }
         .into_any();
     }
-    // address: #me-{visitor,account}[-ar|-fr][-day][-phone] | P0.17 Me | The visitor's Me, or Me signed in with Figma's sample profile; Log in and Create an account open from it | lang day phone
+    // address: #me-{visitor,account,partial,loading,offline,error,long}[-ar|-fr][-day][-phone] | P0.17 Me | The visitor's Me, or Me signed in with Figma's sample profile in each state; Log in and Create an account open from it | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
         .location()
@@ -467,7 +467,7 @@ pub fn App() -> impl IntoView {
                 }
             }
         }
-        if state == "account" {
+        if state != "visitor" {
             let arabic = ui.lang.get_untracked() == Lang::Ar;
             account.session.set(Some(wameedh_supa::auth::Session {
                 access_token: String::new(),
@@ -478,16 +478,26 @@ pub fn App() -> impl IntoView {
                     email: None,
                 },
             }));
-            account.profile.set(Some(wameedh_supa::Profile {
-                full_name: if arabic {
-                    "أمينة بلقاسم".into()
-                } else {
-                    "Amina Belkacem".into()
+            let profile = wameedh_supa::Profile {
+                full_name: match (state.as_str(), arabic) {
+                    ("long", _) => "Mohamed El Amine Abderrahmane Benabdelmoumene".into(),
+                    (_, true) => "أمينة بلقاسم".into(),
+                    _ => "Amina Belkacem".into(),
                 },
                 username: Some("amina.bk".into()),
-            }));
+                level: Some("L3".into()),
+                group: Some("2".into()),
+                left: if state == "partial" { 3 } else { 0 },
+            };
+            account.profile.set((state != "loading").then_some(profile));
+            if state == "error" {
+                account
+                    .profile_error
+                    .set(Some(wameedh_core::ErrorCode::D503));
+            }
         }
-        return view! { <main id="app"><AppShell account=account start_on_me=true /></main> }
+        let offline_sample = state == "offline";
+        return view! { <main id="app"><AppShell account=account start_on_me=true offline_sample=offline_sample /></main> }
             .into_any();
     }
     // address: #verify-{full,sent,wrong,expired,verifying,resent,offline,many}[-ar|-fr][-day][-phone] | P0.12 Verify your email | Figma's sample answers; `sent` counts down from 0:42 | lang day phone
@@ -842,6 +852,9 @@ fn AppShell(
     /// Debug addresses open straight on Me.
     #[prop(optional)]
     start_on_me: bool,
+    /// Debug addresses show the offline state.
+    #[prop(optional)]
+    offline_sample: bool,
 ) -> impl IntoView {
     use crate::screens::complete_profile::{
         self as profile, CompleteProfile, Field, Photo, Purpose, SaveState,
@@ -856,7 +869,11 @@ fn AppShell(
     let pc = use_pc();
     let sidebar = use_sidebar();
     let route = RwSignal::new(Route::Tabs);
-    let offline = offline_signal();
+    let offline = if offline_sample {
+        Signal::stored(true)
+    } else {
+        offline_signal()
+    };
     let tab = RwSignal::new(if start_on_me {
         TabId::Me
     } else {
@@ -1122,7 +1139,8 @@ fn AppShell(
         // In iOS Safari, Me starts with the Add to Home Screen card (P0.07).
         let card = phone && crate::screens::shell::needs_home_screen();
         view! {
-            <Me phone=phone inbox=0u32 on_inbox=nothing on_log_in=to_log_in on_create=to_create>
+            <Me phone=phone inbox=0u32 on_inbox=nothing on_log_in=to_log_in on_create=to_create
+                on_finish=Callback::new(move |_| open_profile()) offline=offline>
                 {card.then(|| view! { <crate::screens::shell::HomeScreenCard /> })}
             </Me>
         }

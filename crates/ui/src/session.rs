@@ -7,12 +7,16 @@ use wameedh_supa::auth::Session;
 use wameedh_supa::{Profile, Supa, SupaConfig};
 
 const SESSION_KEY: &str = "wameedh.session";
+/// What Me last showed, kept so Me opens offline (with the account's id).
+const ME_KEY: &str = "wameedh.me";
 
 /// Shared through the context: `None` is a visitor.
 #[derive(Clone, Copy)]
 pub struct Account {
     pub session: RwSignal<Option<Session>>,
     pub profile: RwSignal<Option<Profile>>,
+    /// Me's data didn't load (D-503, D-500): Me shows its error with Try again.
+    pub profile_error: RwSignal<Option<wameedh_core::ErrorCode>>,
 }
 
 impl Account {
@@ -24,21 +28,30 @@ impl Account {
     /// reads the profile that goes with it.
     pub fn sign_in(&self, session: Session) {
         store(Some(&session));
+        self.profile.set(remembered_me(&session.user.id));
         self.session.set(Some(session));
         self.load_profile();
     }
 
     /// Reads the profile again (after P0.13 saves a username, Me shows it).
     pub fn load_profile(&self) {
-        let (session, profile) = (self.session, self.profile);
+        let (session, profile, error) = (self.session, self.profile, self.profile_error);
         let Some(s) = session.get_untracked() else {
             return;
         };
+        error.set(None);
         leptos::task::spawn_local(async move {
-            if let Some(supa) = supa()
-                && let Ok(p) = supa.my_profile(&s).await
-            {
-                profile.set(Some(p));
+            let Some(supa) = supa() else {
+                error.set(Some(wameedh_core::ErrorCode::D503));
+                return;
+            };
+            match supa.me(&s).await {
+                Ok(p) => {
+                    remember_me(&s.user.id, &p);
+                    profile.set(Some(p));
+                }
+                Err(wameedh_supa::auth::AuthError::Coded(code)) => error.set(Some(code)),
+                Err(_) => error.set(Some(wameedh_core::ErrorCode::D503)),
             }
         });
     }
@@ -50,6 +63,19 @@ pub fn supa() -> Option<Supa> {
 
 fn storage() -> Option<web_sys::Storage> {
     web_sys::window()?.local_storage().ok()?
+}
+
+fn remember_me(user: &str, p: &Profile) {
+    if let (Some(s), Ok(json)) = (storage(), serde_json::to_string(&(user, p))) {
+        let _ = s.set_item(ME_KEY, &json);
+    }
+}
+
+/// What Me last showed for this account, if this device remembers it.
+fn remembered_me(user: &str) -> Option<Profile> {
+    let json = storage()?.get_item(ME_KEY).ok()??;
+    let (who, p): (String, Profile) = serde_json::from_str(&json).ok()?;
+    (who == user).then_some(p)
 }
 
 fn store(session: Option<&Session>) {
@@ -72,7 +98,8 @@ pub fn provide_account() -> Account {
         .and_then(|json| serde_json::from_str(&json).ok());
     let account = Account {
         session: RwSignal::new(stored.clone()),
-        profile: RwSignal::new(None),
+        profile: RwSignal::new(stored.as_ref().and_then(|s| remembered_me(&s.user.id))),
+        profile_error: RwSignal::new(None),
     };
     provide_context(account);
     if let Some(s) = stored {

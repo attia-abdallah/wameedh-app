@@ -185,6 +185,38 @@ impl Supa {
     }
 
     /// Saves the answers given, keyed by question key.
+    /// Everything Me shows (P0.17): the name, the username, the level and group answers,
+    /// and how many questions are left, counted as P0.13 counts them.
+    pub async fn me(&self, session: &Session) -> Result<crate::Profile, AuthError> {
+        let mut me = self.my_profile(session).await?;
+        let questions = self.profile_questions(session).await?;
+        let answers = self.my_answers(session).await?;
+        let row = self.my_profile_row(session).await?;
+        let text = |key: &str| -> Option<String> {
+            let q = questions.iter().find(|q| q.key == key)?;
+            let a = answers.iter().find(|a| a.question == q.id)?;
+            match &a.value {
+                serde_json::Value::String(s) if !s.trim().is_empty() => Some(s.clone()),
+                serde_json::Value::Number(n) => Some(n.to_string()),
+                _ => None,
+            }
+        };
+        me.level = text("level");
+        me.group = text("group");
+        me.left = questions
+            .iter()
+            .filter(|q| match q.kind {
+                QuestionKind::Username => row.username.is_none(),
+                QuestionKind::Phone => row.phone.is_none(),
+                QuestionKind::Photo => row.photo.is_none(),
+                _ => !answers.iter().any(|a| {
+                    a.question == q.id && !a.value.is_null() && a.value != serde_json::json!("")
+                }),
+            })
+            .count() as u32;
+        Ok(me)
+    }
+
     pub async fn save_profile(
         &self,
         session: &Session,

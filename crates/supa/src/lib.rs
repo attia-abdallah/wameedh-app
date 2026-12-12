@@ -33,11 +33,19 @@ impl SupaConfig {
     }
 }
 
-/// What Me shows about the signed-in person (P0.17); the rest comes with P0.13.
-#[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize)]
+/// What Me shows about the signed-in person (P0.17). `my_profile` reads the name and
+/// username; `me` adds the level, the group and how many profile questions are left.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize, serde::Serialize)]
 pub struct Profile {
     pub full_name: String,
     pub username: Option<String>,
+    #[serde(default)]
+    pub level: Option<String>,
+    #[serde(default)]
+    pub group: Option<String>,
+    /// Profile questions not answered yet (Me's "profile not complete" card).
+    #[serde(default)]
+    pub left: u32,
 }
 
 /// One client per app run: the data client and the auth client share the config.

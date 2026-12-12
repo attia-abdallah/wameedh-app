@@ -95,6 +95,17 @@ me-certificates = Certificates
 me-none-yet = None yet
 me-account = Account
 me-edit-profile = Edit profile
+me-level-group = { $level }, group { $group }
+me-group = Group { $group }
+me-left = { $n ->
+    [one] Your profile has 1 question left.
+   *[other] Your profile has { $n } questions left.
+} Some workshops need them to apply.
+me-finish = Finish
+me-offline = You’re offline. Your member card and tickets still open
+me-error-title = Your tickets and certificates didn’t load
+me-error-body = The server answered with an error. Try again in a moment. Error { $code }
+me-retry = Try again
 
 # P0.12 Verify your email
 verify-title = Check your email

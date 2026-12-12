@@ -214,6 +214,13 @@
 .me-identity:empty { display: none; }
 .me-group { display: contents; }
 .me > .btn { align-self: stretch; }
+/* The "profile not complete" card (32:4245): Raised, radius 16, 12/16 in, the line in
+   Copy beside a quiet Finish, 8 apart. */
+.me-left { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-12) var(--space-16); border-radius: var(--radius-card); background: var(--raised); }
+.me-left p { flex: 1; margin: 0; color: var(--copy); }
+.me-left .btn { flex: none; }
+/* Loading (32:4339): five skeleton rows. */
+.me-loading { display: flex; flex-direction: column; }
 .me-pc { inline-size: 520px; max-inline-size: 100%; gap: var(--space-16); padding: var(--space-40) var(--space-48); box-sizing: content-box; }
 
 /* A message above a form (P0.10 Message): neutral on raised (offline, A-429), or the
