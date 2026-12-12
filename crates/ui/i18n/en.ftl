@@ -246,3 +246,19 @@ delete-done-title = Your account is deleted
 delete-done-body = A copy of this goes to your email. You can create a new account at any time.
 delete-done-body-no-email = You can create a new account at any time.
 delete-close = Close the app
+
+## P0.22 Session ended or suspended
+standing-suspended-title = Applying is paused for you
+standing-since-until = Since { $since }, until { $until }.
+standing-since = Since { $since }.
+standing-from = From { $name }, { $title }: “{ $message }”
+standing-from-untitled = From { $name }: “{ $message }”
+standing-questions = Questions: wameedh.sc@gmail.com
+standing-understood = Understood
+standing-ended-title = You were logged out
+standing-ended-body = Your password changed on another device. Log in again to continue.
+standing-log-in = Log in
+standing-closed-title = This account is closed
+standing-closed-who = { $who }, closed { $on }.
+standing-closed-other = Another account has your student ID: sign in with that one instead.
+standing-closed-button = Sign in with another account

@@ -171,9 +171,9 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.21 Delete account | deleting | phone | 131:16097 | yes | 12 Dec (`#delete-deleting`): /api/account/delete checks the typed text again, moves the person's Drive files to the trash, deletes the sign-in (everything else follows by cascade) |
 | P0.21 Delete account | error | phone | 131:16136 | yes | 12 Dec (`#delete-error`): D-500, or D-503 without a connection |
 | P0.21 Delete account | deleted | phone | 131:16179 | partly | 12 Dec (`#delete-deleted`): the device forgets the session at once. "A copy of this goes to your email" shows only when the server sent it: Gmail needs SMTP_USER and SMTP_PASSWORD in Vercel (abdallah); until then the line is left out. Close the app ends the app; on the web it returns to Me as a visitor |
-| P0.22 Session ended or suspended | suspended | phone, pc | 32:4748 / 135:29387 | | |
-| P0.22 Session ended or suspended | session ended | phone, pc | 32:4773 / 135:29438 | | |
-| P0.22 Session ended or suspended | account closed | phone, pc | 416:63765 / 416:63788 | | |
+| P0.22 Session ended or suspended | suspended | phone, pc | 32:4748 / 135:29387 | yes | 12 Dec (`#standing-suspended`, `-open`; en, ar, fr, Frostlight, PC): shows over everything when Me finds a suspension not yet read (`my_suspension()`, never the log reason); Understood marks it read and it never shows again (R12). Dates in Algeria time, Algerian month names in Arabic. The admin side that writes it is P0.36 |
+| P0.22 Session ended or suspended | session ended | phone, pc | 32:4773 / 135:29438 | yes | 12 Dec (`#standing-ended`): shown when this device's session is refused on opening (a new password elsewhere, P0.14); without a connection the session is kept instead of being dropped. Log in opens P0.10 |
+| P0.22 Session ended or suspended | account closed | phone, pc | 416:63765 / 416:63788 | yes | 12 Dec (`#standing-closed`, `-bare`): Log in with the right password on a closed account shows which account and since when, and the student ID line only when P0.31b linked the other account (`closed_other`); a refused session on a closed account shows it too. Figma's sample said "Tue 9 Dec 2026", a Wednesday: fixed to Wed in P0.22 and P0.31b first |
 | P0.30 People | full | phone, pc | 33:3758 / 33:3516 | | |
 | P0.30 People | empty, no match | phone | 33:3869 | | |
 | P0.30 People | opened from a link, no power | phone | 33:3946 | | |

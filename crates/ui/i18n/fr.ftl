@@ -245,3 +245,19 @@ delete-done-title = Ton compte est supprimé
 delete-done-body = Une copie part à ton e-mail. Tu peux créer un nouveau compte à tout moment.
 delete-done-body-no-email = Tu peux créer un nouveau compte à tout moment.
 delete-close = Fermer l’app
+
+## P0.22 Session ended or suspended
+standing-suspended-title = Tes candidatures sont suspendues
+standing-since-until = Depuis le { $since }, jusqu’au { $until }.
+standing-since = Depuis le { $since }.
+standing-from = De { $name }, { $title } : « { $message } »
+standing-from-untitled = De { $name } : « { $message } »
+standing-questions = Questions : wameedh.sc@gmail.com
+standing-understood = Compris
+standing-ended-title = Tu as été déconnecté
+standing-ended-body = Ton mot de passe a changé sur un autre appareil. Reconnecte-toi pour continuer.
+standing-log-in = Se connecter
+standing-closed-title = Ce compte est fermé
+standing-closed-who = { $who }, fermé le { $on }.
+standing-closed-other = Un autre compte a ton matricule : connecte-toi plutôt avec celui-là.
+standing-closed-button = Se connecter avec un autre compte

@@ -302,6 +302,42 @@ impl Supa {
             .map_err(|_| AuthError::Coded(ErrorCode::D500))
     }
 
+    /// P0.22: the person's suspension not yet read (R12), without the log reason.
+    pub async fn my_suspension(&self, session: &Session) -> Result<Option<Suspension>, AuthError> {
+        let res = self
+            .http
+            .post(format!("{}/rest/v1/rpc/my_suspension", self.config.url))
+            .header("apikey", &self.config.anon_key)
+            .bearer_auth(&session.access_token)
+            .json(&serde_json::json!({}))
+            .send()
+            .await
+            .map_err(|_| AuthError::Coded(ErrorCode::D503))?;
+        if !res.status().is_success() {
+            return Err(AuthError::Coded(ErrorCode::D500));
+        }
+        res.json()
+            .await
+            .map_err(|_| AuthError::Coded(ErrorCode::D500))
+    }
+
+    /// P0.22 "Understood": it never shows again.
+    pub async fn suspension_seen(&self, session: &Session, id: &str) -> Result<(), AuthError> {
+        let res = self
+            .http
+            .post(format!("{}/rest/v1/rpc/suspension_seen", self.config.url))
+            .header("apikey", &self.config.anon_key)
+            .bearer_auth(&session.access_token)
+            .json(&serde_json::json!({ "suspension": id }))
+            .send()
+            .await
+            .map_err(|_| AuthError::Coded(ErrorCode::D503))?;
+        if !res.status().is_success() {
+            return Err(AuthError::Coded(ErrorCode::D500));
+        }
+        Ok(())
+    }
+
     pub async fn save_profile(
         &self,
         session: &Session,
@@ -323,6 +359,20 @@ impl Supa {
             .await
             .map_err(|_| AuthError::Coded(ErrorCode::D500))
     }
+}
+
+/// What `public.my_suspension` returns (supabase/migrations/..._standing.sql).
+#[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize)]
+pub struct Suspension {
+    pub id: String,
+    /// `2026-12-03`, a day in Algeria.
+    pub since: String,
+    #[serde(default)]
+    pub until: Option<String>,
+    pub message: String,
+    pub from_name: String,
+    #[serde(default)]
+    pub from_title: Option<String>,
 }
 
 #[cfg(test)]

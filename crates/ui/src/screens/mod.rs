@@ -14,4 +14,5 @@ pub mod not_found;
 pub mod settings;
 pub mod shell;
 pub mod sign_in_sheet;
+pub mod standing;
 pub mod verify_email;

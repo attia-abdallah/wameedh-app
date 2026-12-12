@@ -3,6 +3,7 @@
 //!
 //! Nothing here touches the network or the screen.
 
+pub mod date;
 pub mod error;
 pub mod id;
 pub mod lang;

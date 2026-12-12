@@ -1,0 +1,123 @@
+//! Dates as the app writes them (Figma P0.22: "3 Dec 2026", "Wed 9 Dec 2026"), in
+//! each language, with Western digits everywhere. Arabic uses the month names said in
+//! Algeria (جانفي, فيفري, ...), as in the design. Days arrive already in Algeria time
+//! (the database turns `timestamptz` into a day there).
+
+use crate::Lang;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Day {
+    pub year: i32,
+    pub month: u8,
+    pub day: u8,
+}
+
+const EN_MONTHS: [&str; 12] = [
+    "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+const FR_MONTHS: [&str; 12] = [
+    "janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.",
+    "déc.",
+];
+const AR_MONTHS: [&str; 12] = [
+    "جانفي",
+    "فيفري",
+    "مارس",
+    "أفريل",
+    "ماي",
+    "جوان",
+    "جويلية",
+    "أوت",
+    "سبتمبر",
+    "أكتوبر",
+    "نوفمبر",
+    "ديسمبر",
+];
+// Monday first.
+const EN_DAYS: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const FR_DAYS: [&str; 7] = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."];
+const AR_DAYS: [&str; 7] = [
+    "الاثنين",
+    "الثلاثاء",
+    "الأربعاء",
+    "الخميس",
+    "الجمعة",
+    "السبت",
+    "الأحد",
+];
+
+impl Day {
+    /// `2026-12-09`, or the start of a longer ISO text (`2026-12-09T10:00:00Z`).
+    pub fn parse(s: &str) -> Option<Self> {
+        let s = s.get(..10)?;
+        let mut it = s.split('-');
+        let year = it.next()?.parse().ok()?;
+        let month: u8 = it.next()?.parse().ok()?;
+        let day: u8 = it.next()?.parse().ok()?;
+        ((1..=12).contains(&month) && (1..=31).contains(&day)).then_some(Self { year, month, day })
+    }
+
+    /// 0 = Monday … 6 = Sunday (Sakamoto's method).
+    pub fn weekday(self) -> usize {
+        const T: [i32; 12] = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4];
+        let mut y = self.year;
+        if self.month < 3 {
+            y -= 1;
+        }
+        let sunday_first =
+            (y + y / 4 - y / 100 + y / 400 + T[self.month as usize - 1] + self.day as i32) % 7;
+        ((sunday_first + 6) % 7) as usize
+    }
+
+    /// "3 Dec 2026", "3 déc. 2026", "3 ديسمبر 2026".
+    pub fn format(self, lang: Lang) -> String {
+        let m = self.month as usize - 1;
+        let month = match lang {
+            Lang::En => EN_MONTHS[m],
+            Lang::Fr => FR_MONTHS[m],
+            Lang::Ar => AR_MONTHS[m],
+        };
+        format!("{} {month} {}", self.day, self.year)
+    }
+
+    /// "Wed 9 Dec 2026", "mer. 9 déc. 2026", "الأربعاء 9 ديسمبر 2026".
+    pub fn format_with_weekday(self, lang: Lang) -> String {
+        let w = self.weekday();
+        let day = match lang {
+            Lang::En => EN_DAYS[w],
+            Lang::Fr => FR_DAYS[w],
+            Lang::Ar => AR_DAYS[w],
+        };
+        format!("{day} {}", self.format(lang))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn writes_the_figma_dates() {
+        let d = Day::parse("2026-12-09").unwrap();
+        assert_eq!(d.format_with_weekday(Lang::En), "Wed 9 Dec 2026");
+        assert_eq!(d.format_with_weekday(Lang::Fr), "mer. 9 déc. 2026");
+        assert_eq!(d.format_with_weekday(Lang::Ar), "الأربعاء 9 ديسمبر 2026");
+        let j = Day::parse("2027-01-03T08:00:00Z").unwrap();
+        assert_eq!(j.format(Lang::En), "3 Jan 2027");
+        assert_eq!(j.format(Lang::Fr), "3 janv. 2027");
+        assert_eq!(j.format(Lang::Ar), "3 جانفي 2027");
+    }
+
+    #[test]
+    fn knows_the_weekday() {
+        assert_eq!(Day::parse("2026-12-12").unwrap().weekday(), 5); // Saturday
+        assert_eq!(Day::parse("2024-02-29").unwrap().weekday(), 3); // Thursday
+        assert_eq!(Day::parse("2000-01-01").unwrap().weekday(), 5); // Saturday
+    }
+
+    #[test]
+    fn refuses_what_is_not_a_date() {
+        assert_eq!(Day::parse("2026-13-01"), None);
+        assert_eq!(Day::parse("soon"), None);
+    }
+}

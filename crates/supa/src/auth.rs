@@ -79,8 +79,19 @@ pub enum LoginCheck {
     Unknown,
     /// Five wrong passwords: wait 15 minutes (A-429).
     Locked,
-    /// An admin closed the account (A-410, R138).
-    Closed,
+    /// An admin closed the account (A-410, R138). With the right password P0.22 also
+    /// learns which account (username, else email), the day it was closed in Algeria,
+    /// and whether another account holds the same student ID.
+    Closed {
+        #[serde(default)]
+        username: Option<String>,
+        #[serde(default)]
+        email: Option<String>,
+        #[serde(default)]
+        closed_on: Option<String>,
+        #[serde(default)]
+        other: bool,
+    },
 }
 
 /// Which emailed code is being checked.
@@ -395,6 +406,25 @@ mod tests {
         );
         assert_eq!(read(r#"{"status":"unknown"}"#), LoginCheck::Unknown);
         assert_eq!(read(r#"{"status":"locked"}"#), LoginCheck::Locked);
-        assert_eq!(read(r#"{"status":"closed"}"#), LoginCheck::Closed);
+        assert_eq!(
+            read(r#"{"status":"closed"}"#),
+            LoginCheck::Closed {
+                username: None,
+                email: None,
+                closed_on: None,
+                other: false
+            }
+        );
+        assert_eq!(
+            read(
+                r#"{"status":"closed","username":"rayan2005","email":"r@b.c","closed_on":"2026-12-09","other":true}"#
+            ),
+            LoginCheck::Closed {
+                username: Some("rayan2005".into()),
+                email: Some("r@b.c".into()),
+                closed_on: Some("2026-12-09".into()),
+                other: true
+            }
+        );
     }
 }

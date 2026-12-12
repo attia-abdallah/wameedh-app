@@ -250,3 +250,19 @@ delete-done-title = حُذف حسابك
 delete-done-body = تصلك نسخة من هذا على بريدك. يمكنك إنشاء حساب جديد في أي وقت.
 delete-done-body-no-email = يمكنك إنشاء حساب جديد في أي وقت.
 delete-close = أغلق التطبيق
+
+## P0.22 Session ended or suspended
+standing-suspended-title = التسجيل متوقف لك
+standing-since-until = منذ { $since }، حتى { $until }.
+standing-since = منذ { $since }.
+standing-from = من { $name }، { $title }: “{ $message }”
+standing-from-untitled = من { $name }: “{ $message }”
+standing-questions = أسئلة: wameedh.sc@gmail.com
+standing-understood = فهمت
+standing-ended-title = تم تسجيل خروجك
+standing-ended-body = تغيرت كلمة مرورك على جهاز آخر. سجّل الدخول مجددًا للمتابعة.
+standing-log-in = تسجيل الدخول
+standing-closed-title = هذا الحساب مغلق
+standing-closed-who = { $who }، أُغلق { $on }.
+standing-closed-other = حساب آخر يحمل رقم طالبك: ادخل به بدلًا من هذا.
+standing-closed-button = ادخل بحساب آخر

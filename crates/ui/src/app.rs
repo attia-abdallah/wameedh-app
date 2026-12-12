@@ -12,6 +12,7 @@ use crate::screens::first_opening::FirstOpening;
 use crate::screens::launch::Launch;
 use crate::screens::not_found::NotFound;
 use crate::screens::shell::{PcShell, PhoneShell, TabId, Who, is_web, use_pc, use_sidebar};
+use crate::screens::standing::{Standing, StandingScreen};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Stage {
@@ -589,6 +590,76 @@ pub fn App() -> impl IntoView {
                     <PcShell expanded=sidebar tools=Vec::new() selected=section>{screen}</PcShell>
                 </Show>
             </main>
+        }
+        .into_any();
+    }
+    // address: #standing-{suspended,ended,closed,bare,open}[-ar|-fr][-day][-phone] | P0.22 Session ended or suspended | Figma's samples; bare is a closed account known only as closed, open is a suspension with no end | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#standing-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("suspended").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        let lang = ui.lang.get_untracked();
+        let (name, title, message) = match lang {
+            Lang::Ar => (
+                "ياسين والي",
+                "الرئيس",
+                "غبت عن ثلاث ورشات متتالية بعد قبولك. يمكنك الترشح مجددًا في جانفي.",
+            ),
+            Lang::Fr => (
+                "Yacine Ouali",
+                "président",
+                "Tu as manqué trois ateliers de suite après avoir été accepté. Tu pourras candidater à nouveau en janvier.",
+            ),
+            Lang::En => (
+                "Yacine Ouali",
+                "president",
+                "You missed three workshops in a row after being accepted. You can apply again in January.",
+            ),
+        };
+        let standing = match state.as_str() {
+            "ended" => Standing::SessionEnded,
+            "closed" => Standing::Closed {
+                who: Some("@rayan2005".into()),
+                closed_on: Some("2026-12-09".into()),
+                other: true,
+            },
+            "bare" => Standing::Closed {
+                who: None,
+                closed_on: None,
+                other: false,
+            },
+            _ => Standing::Suspended(wameedh_supa::profile::Suspension {
+                id: String::new(),
+                since: "2026-12-03".into(),
+                until: (state != "open").then(|| "2027-01-03".into()),
+                message: message.into(),
+                from_name: name.into(),
+                from_title: Some(title.into()),
+            }),
+        };
+        let pc = use_pc();
+        return view! {
+            <main id="app"><StandingScreen standing=standing pc=pc on_done=Callback::new(|_| ()) /></main>
         }
         .into_any();
     }
@@ -1450,7 +1521,12 @@ fn AppShell(
                     login.set(LoginState::Idle);
                     open_verify(email);
                 }
-                // The closed-account page (P0.22) and the error page come with their screens.
+                LoginOutcome::Closed(standing) => {
+                    password.set(String::new());
+                    login.set(LoginState::Idle);
+                    account.standing.set(Some(standing));
+                }
+                // The error page comes with its screen.
                 other => {
                     web_sys::console::warn_1(&format!("{other:?}").into());
                     login.set(LoginState::Idle);
@@ -1721,8 +1797,32 @@ fn AppShell(
         }
     };
 
+    // P0.22 over everything: Understood marks the suspension read (R12); Log in and
+    // Sign in with another account open Log in.
+    let standing_done = Callback::new(move |_| {
+        let Some(st) = account.standing.get_untracked() else {
+            return;
+        };
+        account.standing.set(None);
+        match st {
+            Standing::Suspended(x) => {
+                if let (Some(supa), Some(s)) =
+                    (crate::session::supa(), account.session.get_untracked())
+                {
+                    leptos::task::spawn_local(async move {
+                        let _ = supa.suspension_seen(&s, &x.id).await;
+                    });
+                }
+            }
+            _ => route.set(Route::LogIn),
+        }
+    });
+
     view! {
-        {move || match route.get() {
+        {move || account.standing.get().map(|st| view! {
+            <StandingScreen standing=st pc=pc on_done=standing_done />
+        })}
+        {move || account.standing.with(Option::is_none).then(|| match route.get() {
             Route::LogIn => view! {
                 <LogIn ident=ident password=password state=login offline=offline
                     on_submit=submit_login on_back=to_tabs on_forgot=open_forgot on_create=to_create />
@@ -1786,7 +1886,7 @@ fn AppShell(
                     </PcShell>
                 </Show>
             }.into_any(),
-        }}
+        })}
     }
 }
 

@@ -17,6 +17,8 @@ pub struct Account {
     pub profile: RwSignal<Option<Profile>>,
     /// Me's data didn't load (D-503, D-500): Me shows its error with Try again.
     pub profile_error: RwSignal<Option<wameedh_core::ErrorCode>>,
+    /// P0.22: suspended, session ended or account closed, shown over everything.
+    pub standing: RwSignal<Option<crate::screens::standing::Standing>>,
 }
 
 impl Account {
@@ -33,10 +35,8 @@ impl Account {
         self.load_profile();
     }
 
-    /// P0.20 Sign out: forgets the session and what Me showed on this device, then
-    /// tells Supabase (best effort: offline, the device is signed out anyway).
-    pub fn sign_out(&self) {
-        let session = self.session.get_untracked();
+    /// Forgets the session and Me's saved copy on this device only.
+    pub fn forget(&self) {
         store(None);
         if let Some(s) = storage() {
             let _ = s.remove_item(ME_KEY);
@@ -44,6 +44,13 @@ impl Account {
         self.session.set(None);
         self.profile.set(None);
         self.profile_error.set(None);
+    }
+
+    /// P0.20 Sign out: forgets the session and what Me showed on this device, then
+    /// tells Supabase (best effort: offline, the device is signed out anyway).
+    pub fn sign_out(&self) {
+        let session = self.session.get_untracked();
+        self.forget();
         if let (Some(supa), Some(s)) = (supa(), session) {
             leptos::task::spawn_local(async move {
                 let _ = supa.auth().sign_out(&s).await;
@@ -53,7 +60,12 @@ impl Account {
 
     /// Reads the profile again (after P0.13 saves a username, Me shows it).
     pub fn load_profile(&self) {
-        let (session, profile, error) = (self.session, self.profile, self.profile_error);
+        let (session, profile, error, standing) = (
+            self.session,
+            self.profile,
+            self.profile_error,
+            self.standing,
+        );
         let Some(s) = session.get_untracked() else {
             return;
         };
@@ -67,6 +79,10 @@ impl Account {
                 Ok(p) => {
                     remember_me(&s.user.id, &p);
                     profile.set(Some(p));
+                    // R12: a suspension not yet read shows once, over everything.
+                    if let Ok(Some(x)) = supa.my_suspension(&s).await {
+                        standing.set(Some(crate::screens::standing::Standing::Suspended(x)));
+                    }
                 }
                 Err(wameedh_supa::auth::AuthError::Coded(code)) => error.set(Some(code)),
                 Err(_) => error.set(Some(wameedh_core::ErrorCode::D503)),
@@ -118,22 +134,42 @@ pub fn provide_account() -> Account {
         session: RwSignal::new(stored.clone()),
         profile: RwSignal::new(stored.as_ref().and_then(|s| remembered_me(&s.user.id))),
         profile_error: RwSignal::new(None),
+        standing: RwSignal::new(None),
     };
     provide_context(account);
     if let Some(s) = stored {
         let now = (js_sys::Date::now() / 1000.0) as i64;
         if s.expires_at.is_some_and(|t| t - now < 60) {
             leptos::task::spawn_local(async move {
-                let fresh = match supa() {
-                    Some(supa) => supa.auth().refresh(&s.refresh_token).await.ok(),
-                    None => None,
-                };
-                match fresh {
-                    Some(fresh) => account.sign_in(fresh),
-                    None => {
-                        store(None);
-                        account.session.set(None);
+                use crate::screens::standing::Standing;
+                use wameedh_supa::auth::AuthError;
+                let Some(supa) = supa() else { return };
+                match supa.auth().refresh(&s.refresh_token).await {
+                    Ok(fresh) => account.sign_in(fresh),
+                    // Refused: a new password elsewhere logged this device out (P0.14),
+                    // or an admin closed the account (A-410): P0.22 says which.
+                    Err(
+                        e @ (AuthError::Rejected | AuthError::Coded(wameedh_core::ErrorCode::A410)),
+                    ) => {
+                        let who = account
+                            .profile
+                            .get_untracked()
+                            .and_then(|p| p.username)
+                            .map(|u| format!("@{u}"))
+                            .or_else(|| s.user.email.clone());
+                        account.forget();
+                        account.standing.set(Some(match e {
+                            AuthError::Rejected => Standing::SessionEnded,
+                            _ => Standing::Closed {
+                                who,
+                                closed_on: None,
+                                other: false,
+                            },
+                        }));
                     }
+                    // No connection or Supabase down: keep the session and what this
+                    // device remembers; it refreshes on the next opening.
+                    Err(_) => {}
                 }
             });
         } else {

@@ -133,6 +133,8 @@ pub enum LoginOutcome {
     Error(wameedh_core::ErrorCode),
     /// Stay on this screen in this state.
     Stay(LoginState),
+    /// An admin closed the account (A-410, R138): P0.22 with what sign-in learned.
+    Closed(crate::screens::standing::Standing),
 }
 
 /// One log in attempt against Supabase (P0.10): the database finds the account and
@@ -151,7 +153,16 @@ pub async fn attempt(identifier: String, password: String) -> LoginOutcome {
             LoginCheck::Unknown => LoginOutcome::Stay(LoginState::Unknown),
             LoginCheck::Locked => LoginOutcome::Stay(LoginState::Locked),
             LoginCheck::Unverified { email } => LoginOutcome::Verify(email),
-            LoginCheck::Closed => LoginOutcome::Error(ErrorCode::A410),
+            LoginCheck::Closed {
+                username,
+                email,
+                closed_on,
+                other,
+            } => LoginOutcome::Closed(crate::screens::standing::Standing::Closed {
+                who: username.map(|u| format!("@{u}")).or(email),
+                closed_on,
+                other,
+            }),
             // `log_in` turns a right password into a session.
             LoginCheck::Ok { .. } => LoginOutcome::Error(ErrorCode::D500),
         },
