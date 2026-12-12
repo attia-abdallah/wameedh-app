@@ -132,6 +132,13 @@
 .not-found > h1 { color: var(--ink); }
 .not-found > .t-body { color: var(--copy); }
 .not-found-code { font-family: "IBM Plex Mono", var(--font-arabic); font-weight: 500; font-size: 15px; line-height: 24px; color: var(--copy); }
+/* The back arrow stays on PC too: the 404 has no sidebar (26:488). */
+.auth-nav.not-found-nav { display: flex; flex: none; background: var(--page); }
+/* PC (26:488): the headline hugs its one line, the lines under it 440. */
+@media (min-width: 840px) {
+  .not-found > h1 { inline-size: auto; max-inline-size: 440px; }
+  .not-found > p { inline-size: 440px; }
+}
 
 /* P0.04 Phone shell (27:705). The page scrolls under a sticky top bar and tab bar; the
    content is one column 16 from the edges, 12 between blocks. */

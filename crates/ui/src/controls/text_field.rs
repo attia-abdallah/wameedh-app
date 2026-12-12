@@ -28,7 +28,8 @@ pub fn TextField(
     /// empty: P0.13 shows only the lock, R7).
     #[prop(optional, into)]
     locked: Option<Signal<String>>,
-    /// The answer will lock once saved: a small lock after the label (P0.13, 11 Dec).
+    /// The answer will lock once saved: a small open lock after the label (P0.13; open,
+    /// not closed, so it reads as still fillable: abdallah 12 Dec, Figma 628:6601).
     #[prop(optional)]
     locks: bool,
     #[prop(optional, into)] disabled: Signal<bool>,
@@ -85,7 +86,7 @@ pub fn TextField(
         <div class="field" class:field-disabled=move || disabled.get()>
             <label class="field-label t-label" for=id>
                 {label}
-                {locks.then(|| view! { <IconView icon=Icon::Lock size=16 /> })}
+                {(locks && locked.is_none()).then(|| view! { <IconView icon=Icon::LockOpen size=16 /> })}
             </label>
             {control}
             <Show when=move || note().is_some()>
@@ -147,7 +148,7 @@ pub fn TextArea(
         <div class="field">
             <label class="field-label t-label" for=id>
                 {label}
-                {locks.then(|| view! { <IconView icon=Icon::Lock size=16 /> })}
+                {(locks && !locked).then(|| view! { <IconView icon=Icon::LockOpen size=16 /> })}
             </label>
             {control}
             <Show when=move || note().is_some()>

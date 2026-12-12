@@ -21,6 +21,8 @@ pub enum Icon {
     Room,
     Clock,
     Lock,
+    /// Before saving: this answer is still open; it locks once saved (Figma 628:6601).
+    LockOpen,
     Offline,
     Qr,
     Inbox,
@@ -109,6 +111,9 @@ impl Icon {
             ),
             Icon::Lock => format!(
                 r#"<path {C} d="M7 10.5H17A2 2 0 0 1 19 12.5V18.5A2 2 0 0 1 17 20.5H7A2 2 0 0 1 5 18.5V12.5A2 2 0 0 1 7 10.5Z"/><path {d} d="M8.5 10.5V7.5A3.5 3.5 0 0 1 15.5 7.5V10.5"/>"#
+            ),
+            Icon::LockOpen => format!(
+                r#"<path {C} d="M7 10.5H17A2 2 0 0 1 19 12.5V18.5A2 2 0 0 1 17 20.5H7A2 2 0 0 1 5 18.5V12.5A2 2 0 0 1 7 10.5Z"/><path {d} d="M11 7.5V4.5A3.5 3.5 0 0 1 18 4.5V7.5"/>"#
             ),
             Icon::Offline => format!(
                 r#"<path {C} d="M4 4L20 20"/><path {d} d="M8.5 5.6C10.6271 4.48 13.0997 4.2081 15.4194 4.839C17.739 5.47 19.7333 6.9569 21 9M3 9C3.7069 8.3122 4.5166 7.7386 5.4 7.3M6.5 12.5C7.1117 11.7952 7.9084 11.2756 8.8 11M14.5 11.3C15.6052 11.357 16.6604 11.779 17.5 12.5"/><circle {dot} cx="12" cy="17.5" r="1.2"/>"#

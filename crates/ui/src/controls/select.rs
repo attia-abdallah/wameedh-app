@@ -30,7 +30,7 @@ pub fn Select(
         <div class="field">
             <label class="field-label t-label" for=id.clone()>
                 {label}
-                {locks.then(|| view! { <IconView icon=Icon::Lock size=16 /> })}
+                {locks.then(|| view! { <IconView icon=Icon::LockOpen size=16 /> })}
             </label>
             <div class="field-box field-select" class:field-error=has_error>
                 <select

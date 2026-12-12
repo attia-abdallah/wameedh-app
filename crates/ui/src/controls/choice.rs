@@ -33,7 +33,10 @@ pub fn ChoiceGroup(
         <div class="field">
             <span id=label_id.clone() class="field-label t-label">
                 {label}
-                {(locks || locked).then(|| view! { <IconView icon=Icon::Lock size=16 /> })}
+                {locked
+                    .then_some(Icon::Lock)
+                    .or(locks.then_some(Icon::LockOpen))
+                    .map(|i| view! { <IconView icon=i size=16 /> })}
             </span>
             <div class="choice" role="radiogroup" aria-labelledby=label_id
                 aria-invalid=move || has_error().then_some("true")>
