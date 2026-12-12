@@ -9,10 +9,9 @@ Everything that waits for you, and every decision taken while you were away. Eac
    - Google Account of wameedhapp@gmail.com → Security → turn on 2-Step Verification (needed for app passwords) → App passwords → make one named "Supabase".
    - Supabase → Authentication → Emails → SMTP Settings: Username `wameedhapp@gmail.com`, Password = that 16-letter app password (no spaces), host `smtp.gmail.com`, port `465`. Save.
    - The same app password can go in Vercel for step 3.
-3. **Email copy after deleting an account (P0.21).**
-   - In Google Account (wameedhapp@gmail.com) → Security → 2-Step Verification → App passwords, make one.
-   - In Vercel → the project → Settings → Environment Variables, add `SMTP_USER` = wameedhapp@gmail.com and `SMTP_PASSWORD` = that app password.
-   - Until then the deleted screen leaves out "A copy of this goes to your email".
+3. **Gmail in Vercel: needed to delete an account (P0.21).** Since 12 Dec deleting asks for a code sent by email, so without this nobody can delete their account (they see "We couldn't send the code… Error N-500").
+   - In Vercel → the project → Settings → Environment Variables, add `SMTP_USER` = wameedhapp@gmail.com and `SMTP_PASSWORD` = the app password from step 2 (the same one works).
+   - Redeploy once after saving. The copy after deleting ("A copy of this goes to your email") starts working too.
 4. **GitHub linking (P0.19).**
    - GitHub → Settings → Developer settings → OAuth Apps → New. Callback URL: `https://vnpvsfdzkzgkonntennu.supabase.co/auth/v1/callback`.
    - Paste its client ID and secret in Supabase → Authentication → Providers → GitHub.
@@ -44,6 +43,14 @@ Everything that waits for you, and every decision taken while you were away. Eac
   - The PC Log out sheet says "on this computer".
   - PC confirms use the 480 dialog from P0.21.
 - **Delete account:** "Close the app" quits the desktop and Android app. On the web it returns to Me.
+- **Delete account with a code (your pick, 12 Dec), the details I chose:**
+  - Step 1 button says "Email me a code"; "Keep my account" sits beside it (quiet, first), and beside "Delete for good" on the code step. Both leave the screen.
+  - The confirm sheet is gone: the code step is the second check, a sheet on top would be a third.
+  - Removed and Kept are plain lines now (the boxes looked like fields you could type in).
+  - The code works 10 minutes and 5 tries, like sign-up's; a new code once a minute. Codes are stored hashed and only the server can read or make them.
+  - Expired or too many wrong codes: the back arrow returns to the typing step to ask for a new code (phone). On PC "Keep my account" and coming back does the same.
+  - The email: heading in the error red "You asked to delete your Wameedh account", what goes and what stays, the code in large digits, then "If this wasn't you, change your password now and don't give this code to anyone."
+  - The screen shows the address masked ("am…k@gmail.com") so the person knows which inbox to open.
 - **Session:** without a connection, the app now keeps the session instead of signing out.
 - **Figma slips fixed first** (standing yes):
   - the Delete account row under Log out (the note said it, no frame drew it);

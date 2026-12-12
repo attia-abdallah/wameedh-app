@@ -664,7 +664,7 @@ pub fn App() -> impl IntoView {
         }
         .into_any();
     }
-    // address: #delete-{full,typed,confirm,deleting,error,deleted,email}[-ar|-fr][-day][-phone] | P0.21 Delete account | Figma's sample (username amina.bk); typed has it typed, email is an account without a username | lang day phone
+    // address: #delete-{full,typed,sending,notsent,code,wrong,expired,many,deleting,error,deleted,email}[-ar|-fr][-day][-phone] | P0.21 Delete account | Figma's sample (username amina.bk); typed has it typed, code and after have the code entered, email is an account without a username | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
         .location()
@@ -694,21 +694,29 @@ pub fn App() -> impl IntoView {
         let section = RwSignal::new("settings");
         let nothing = Callback::new(|_| ());
         let delete_state = RwSignal::new(match state.as_str() {
+            "sending" => DeleteState::Sending,
+            "notsent" => DeleteState::NotSent(wameedh_core::ErrorCode::N500),
+            "code" => DeleteState::Code,
+            "wrong" => DeleteState::Wrong,
+            "expired" => DeleteState::Expired,
+            "many" => DeleteState::TooMany,
             "deleting" => DeleteState::Deleting,
             "error" => DeleteState::Error(wameedh_core::ErrorCode::D500),
             "deleted" => DeleteState::Deleted(true),
             _ => DeleteState::Full,
         });
-        let confirming = RwSignal::new(false);
-        if state == "confirm" {
-            set_timeout(
-                move || confirming.set(true),
-                std::time::Duration::from_millis(50),
-            );
-        }
         let email = state == "email";
-        let typed = RwSignal::new(if state == "typed" {
-            "amina.bk".to_string()
+        let typed = RwSignal::new(
+            if matches!(state.as_str(), "typed" | "sending" | "notsent")
+                || delete_state.get_untracked().on_code_step()
+            {
+                "amina.bk".to_string()
+            } else {
+                String::new()
+            },
+        );
+        let code = RwSignal::new(if delete_state.get_untracked().on_code_step() {
+            "482193".to_string()
         } else {
             String::new()
         });
@@ -719,9 +727,9 @@ pub fn App() -> impl IntoView {
         });
         let screen = move || {
             view! {
-                <DeleteAccount state=delete_state confirming=confirming expected=expected
-                    has_username=Signal::stored(!email) typed=typed on_back=nothing
-                    on_delete=Callback::new(move |_| ()) on_close=nothing />
+                <DeleteAccount state=delete_state sent_to=Signal::stored("am…k@gmail.com".to_string()) expected=expected
+                    has_username=Signal::stored(!email) typed=typed code=code on_back=nothing
+                    on_send=Callback::new(move |_| ()) on_delete=Callback::new(move |_| ()) on_close=nothing />
             }
         };
         return view! {
@@ -1686,7 +1694,7 @@ fn AppShell(
     // P0.21 Delete account: the server deletes the sign-in; this device then forgets it
     // and keeps showing "Your account is deleted" until Close the app.
     let delete_state = RwSignal::new(DeleteState::Full);
-    let delete_confirming = RwSignal::new(false);
+    let delete_sent_to = RwSignal::new(String::new());
     let delete_expected = Signal::derive(move || {
         account
             .profile
@@ -1703,7 +1711,29 @@ fn AppShell(
             .and_then(|p| p.username)
             .is_some_and(|u| !u.is_empty())
     });
-    let delete_now = Callback::new(move |typed: String| {
+    let delete_send = Callback::new(move |typed: String| {
+        use wameedh_supa::account::DeleteRefused;
+        let (Some(supa), Some(session)) = (crate::session::supa(), account.session.get_untracked())
+        else {
+            delete_state.set(DeleteState::NotSent(wameedh_core::ErrorCode::A401));
+            return;
+        };
+        let lang = ui.lang.get_untracked().tag();
+        leptos::task::spawn_local(async move {
+            delete_state.set(match supa.send_delete_code(&session, &typed, lang).await {
+                Ok(to) => {
+                    delete_sent_to.set(to);
+                    DeleteState::Code
+                }
+                // A code went out less than a minute ago: it still works.
+                Err(DeleteRefused::TooMany) => DeleteState::Code,
+                Err(DeleteRefused::Failed(code)) => DeleteState::NotSent(code),
+                Err(_) => DeleteState::NotSent(wameedh_core::ErrorCode::D500),
+            });
+        });
+    });
+    let delete_now = Callback::new(move |(typed, code): (String, String)| {
+        use wameedh_supa::account::DeleteRefused;
         let (Some(supa), Some(session)) = (crate::session::supa(), account.session.get_untracked())
         else {
             delete_state.set(DeleteState::Error(wameedh_core::ErrorCode::A401));
@@ -1711,12 +1741,15 @@ fn AppShell(
         };
         let lang = ui.lang.get_untracked().tag();
         leptos::task::spawn_local(async move {
-            match supa.delete_account(&session, &typed, lang).await {
+            match supa.delete_account(&session, &typed, &code, lang).await {
                 Ok(emailed) => {
                     delete_state.set(DeleteState::Deleted(emailed));
                     account.sign_out();
                 }
-                Err(code) => delete_state.set(DeleteState::Error(code)),
+                Err(DeleteRefused::Wrong) => delete_state.set(DeleteState::Wrong),
+                Err(DeleteRefused::Expired) => delete_state.set(DeleteState::Expired),
+                Err(DeleteRefused::TooMany) => delete_state.set(DeleteState::TooMany),
+                Err(DeleteRefused::Failed(code)) => delete_state.set(DeleteState::Error(code)),
             }
         });
     });
@@ -1732,13 +1765,13 @@ fn AppShell(
     });
     let delete_screen = move || {
         view! {
-            <DeleteAccount state=delete_state confirming=delete_confirming expected=delete_expected
+            <DeleteAccount state=delete_state sent_to=delete_sent_to expected=delete_expected
                 has_username=has_username
                 on_back=Callback::new(move |_| {
                     delete_state.set(DeleteState::Full);
                     route.set(if pc.get_untracked() { Route::Tabs } else { Route::Settings })
                 })
-                on_delete=delete_now on_close=close_app />
+                on_send=delete_send on_delete=delete_now on_close=close_app />
         }
     };
     let settings = move || {

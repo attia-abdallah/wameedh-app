@@ -52,6 +52,10 @@ path = "api/recover/verify.rs"
 name = "account-delete"
 path = "api/account/delete.rs"
 
+[[bin]]
+name = "account-delete-code"
+path = "api/account/delete-code.rs"
+
 [profile.release]
 codegen-units = 1
 lto = "fat"

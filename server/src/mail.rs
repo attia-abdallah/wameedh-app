@@ -2,7 +2,7 @@
 //! address and its app password live only in Vercel's environment as `SMTP_USER` and
 //! `SMTP_PASSWORD`, pasted there by abdallah; without them nothing is sent.
 
-use lettre::message::{Mailbox, header::ContentType};
+use lettre::message::{Mailbox, MultiPart, header::ContentType};
 use lettre::transport::smtp::authentication::Credentials;
 use lettre::{AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor};
 
@@ -27,10 +27,53 @@ pub fn deleted_text(lang: &str) -> (&'static str, &'static str) {
 /// Sends the P0.21 copy; false when Gmail isn't set up or the send failed.
 pub async fn send_deleted(to: &str, lang: &str) -> bool {
     let (subject, body) = deleted_text(lang);
-    send(to, subject, body).await
+    send(to, subject, body, None).await
 }
 
-async fn send(to: &str, subject: &str, body: &str) -> bool {
+/// The P0.21 code email (abdallah, 12 Dec): its heading in the error colour says the
+/// account is about to be deleted, then what goes and what stays, the code, and what
+/// to do if it wasn't them. (subject, heading, body before the code, body after it).
+pub fn delete_code_text(lang: &str) -> [&'static str; 4] {
+    match lang {
+        "ar" => [
+            "رمز حذف حسابك في وميض",
+            "طلبتَ حذف حسابك في وميض",
+            "إذا أدخلت هذا الرمز، يُحذف ملفك وترشحاتك وتسليماتك نهائيًا. تبقى الشهادات المؤكدة صالحة في صفحة التحقق. الرمز:",
+            "يعمل لمدة 10 دقائق. إذا لم تكن أنت، غيّر كلمة المرور الآن ولا تعطِ هذا الرمز لأحد.",
+        ],
+        "fr" => [
+            "Code pour supprimer ton compte Wameedh",
+            "Tu as demandé à supprimer ton compte Wameedh",
+            "Si tu saisis ce code, ton profil, tes candidatures et tes rendus sont supprimés pour de bon. Les certificats confirmés restent valables sur la page de vérification. Le code :",
+            "Il marche 10 minutes. Si ce n’était pas toi, change ton mot de passe maintenant et ne donne ce code à personne.",
+        ],
+        _ => [
+            "Code to delete your Wameedh account",
+            "You asked to delete your Wameedh account",
+            "If you enter this code, your profile, applications and hand-ins are deleted for good. Confirmed certificates keep working on the verify page. The code:",
+            "It works for 10 minutes. If this wasn’t you, change your password now and don’t give this code to anyone.",
+        ],
+    }
+}
+
+/// Sends the P0.21 code; false when Gmail isn't set up or the send failed.
+pub async fn send_delete_code(to: &str, lang: &str, code: &str) -> bool {
+    let [subject, heading, before, after] = delete_code_text(lang);
+    let text = format!("{heading}\n\n{before}\n\n{code}\n\n{after}\n\nwameedh.sc@gmail.com");
+    let dir = if lang == "ar" { "rtl" } else { "ltr" };
+    // Frostlight (day) error, ink and muted: emails open on light backgrounds.
+    let html = format!(
+        "<div dir=\"{dir}\" style=\"font-family:'IBM Plex Sans',Arial,sans-serif;color:#0B1422;max-width:520px\">\
+         <h1 style=\"color:#A83630;font-size:22px;font-weight:600;margin:0 0 16px\">{heading}</h1>\
+         <p style=\"font-size:16px;line-height:24px;margin:0 0 16px\">{before}</p>\
+         <p dir=\"ltr\" style=\"font-family:'IBM Plex Mono',monospace;font-size:28px;letter-spacing:6px;margin:0 0 16px\">{code}</p>\
+         <p style=\"font-size:16px;line-height:24px;margin:0 0 16px\">{after}</p>\
+         <p style=\"font-size:14px;color:#566578;margin:0\">wameedh.sc@gmail.com</p></div>"
+    );
+    send(to, subject, &text, Some(&html)).await
+}
+
+async fn send(to: &str, subject: &str, body: &str, html: Option<&str>) -> bool {
     let (Ok(user), Ok(pass)) = (std::env::var("SMTP_USER"), std::env::var("SMTP_PASSWORD")) else {
         return false;
     };
@@ -40,13 +83,17 @@ async fn send(to: &str, subject: &str, body: &str) -> bool {
     ) else {
         return false;
     };
-    let Ok(message) = Message::builder()
-        .from(from)
-        .to(to)
-        .subject(subject)
-        .header(ContentType::TEXT_PLAIN)
-        .body(body.to_string())
-    else {
+    let builder = Message::builder().from(from).to(to).subject(subject);
+    let built = match html {
+        Some(h) => builder.multipart(MultiPart::alternative_plain_html(
+            body.to_string(),
+            h.to_string(),
+        )),
+        None => builder
+            .header(ContentType::TEXT_PLAIN)
+            .body(body.to_string()),
+    };
+    let Ok(message) = built else {
         return false;
     };
     let Ok(transport) = AsyncSmtpTransport::<Tokio1Executor>::relay("smtp.gmail.com") else {

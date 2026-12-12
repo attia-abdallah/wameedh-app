@@ -416,13 +416,13 @@
 .delete-body { flex: 1; min-block-size: 0; overflow-y: auto; display: flex; flex-direction: column; }
 .delete-column { flex: 1; display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-8) var(--space-16) var(--space-16); }
 .delete-title, .delete-lead { margin: 0; color: var(--ink); }
-/* Surface, radius 16, a hairline, 12/16 in; the line in Copy. */
-.delete-list {
-  margin: 0; padding: var(--space-12) var(--space-16); color: var(--copy);
-  background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius-card);
-}
+/* Plain lines in Copy (12 Dec: the boxes read as fields). */
+.delete-list { margin: 0; color: var(--copy); }
 .delete-foot { margin-block-start: auto; display: flex; flex-direction: column; gap: var(--space-12); }
-.delete-foot > .btn { inline-size: 100%; }
+/* "Keep my account" first and hugging, the destructive button filling the rest on
+   phone; both hug on PC (Figma: Actions row, gap 8). */
+.delete-actions { display: flex; gap: var(--space-8); }
+.delete-actions > .btn:last-child { flex: 1; }
 .delete-done { margin: 0; color: var(--copy); }
 .delete-close { display: flex; }
 @media (min-width: 840px) {
@@ -430,6 +430,7 @@
   .delete-body { padding: var(--space-40) var(--space-48) 0; }
   .delete-column { flex: none; inline-size: 720px; max-inline-size: 100%; box-sizing: border-box; gap: var(--space-16); padding: 0 0 var(--space-40); }
   .delete-foot { margin-block-start: 0; gap: var(--space-16); }
+  .delete-actions > .btn:last-child { flex: none; }
 }
 
 /* P0.22 Session ended or suspended (32:4748 phone, 135:29387 PC). Phone: the lock, the

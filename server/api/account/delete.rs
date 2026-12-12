@@ -1,4 +1,4 @@
-//! POST /api/account/delete: P0.21 Delete account (body: `{ "confirm", "lang" }`).
+//! POST /api/account/delete: P0.21 Delete account (body: `{ "confirm", "code", "lang" }`).
 //! Signed in only; server/src/account.rs checks the typed username again.
 
 use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
