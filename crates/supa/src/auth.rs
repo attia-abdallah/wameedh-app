@@ -90,6 +90,8 @@ pub enum CodeKind {
     Signup,
     /// P0.14 Forgot password.
     Recovery,
+    /// P0.19: the code sent to a new email address.
+    EmailChange,
 }
 
 pub struct Auth<'a> {
@@ -203,6 +205,7 @@ impl<'a> Auth<'a> {
         let kind = match kind {
             CodeKind::Signup => "signup",
             CodeKind::Recovery => "recovery",
+            CodeKind::EmailChange => "email_change",
         };
         let res = self
             .post(
@@ -218,6 +221,32 @@ impl<'a> Auth<'a> {
     pub async fn resend_signup_code(&self, email: &str) -> Result<(), AuthError> {
         self.post("resend", None, json!({ "type": "signup", "email": email }))
             .await?;
+        Ok(())
+    }
+
+    /// P0.19: asks for the account's email to change; Supabase sends a code to the new
+    /// address, and the change happens once that code is checked (`EmailChange`).
+    pub async fn change_email(&self, session: &Session, email: &str) -> Result<(), AuthError> {
+        let res = self
+            .http
+            .put(self.url("user"))
+            .header("apikey", &self.config.anon_key)
+            .bearer_auth(&session.access_token)
+            .json(&json!({ "email": email }))
+            .send()
+            .await?;
+        check(res).await?;
+        Ok(())
+    }
+
+    /// Resend for an email change.
+    pub async fn resend_email_change_code(&self, email: &str) -> Result<(), AuthError> {
+        self.post(
+            "resend",
+            None,
+            json!({ "type": "email_change", "email": email }),
+        )
+        .await?;
         Ok(())
     }
 
@@ -254,6 +283,34 @@ impl<'a> Auth<'a> {
     }
 
     /// P0.14: after a new password, every other device is logged out.
+    /// GitHub linking (P0.19): the GitHub page to open; GitHub sends the person back to
+    /// `redirect_to` (Supabase identity linking, which must be on in the project).
+    pub async fn link_identity_url(
+        &self,
+        session: &Session,
+        provider: &str,
+        redirect_to: &str,
+    ) -> Result<String, AuthError> {
+        #[derive(serde::Deserialize)]
+        struct Link {
+            url: String,
+        }
+        let res = self
+            .http
+            .get(self.url("user/identities/authorize"))
+            .query(&[
+                ("provider", provider),
+                ("redirect_to", redirect_to),
+                ("skip_http_redirect", "true"),
+            ])
+            .header("apikey", &self.config.anon_key)
+            .bearer_auth(&session.access_token)
+            .send()
+            .await?;
+        let res = check(res).await?;
+        Ok(res.json::<Link>().await?.url)
+    }
+
     pub async fn sign_out_others(&self, session: &Session) -> Result<(), AuthError> {
         self.post(
             "logout?scope=others",

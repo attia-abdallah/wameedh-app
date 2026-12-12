@@ -442,6 +442,155 @@ pub fn App() -> impl IntoView {
         }
         .into_any();
     }
+    // address: #edit-{full,saving,saved,error,offline,long,contact,instagram,linkedin,github,refused}[-ar|-fr][-day][-phone] | P0.19 Edit profile | Figma's sample profile in each state; contact, instagram, linkedin, github and refused open scrolled to Contact | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#edit-").map(str::to_string))
+    {
+        use crate::screens::complete_profile::{self as profile, Field, Photo};
+        use crate::screens::edit_profile::{
+            ContactField, EditForm, EditProfile, EditState, Linked,
+        };
+        use crate::screens::shell::{PcShell, use_pc, use_sidebar};
+        use wameedh_supa::profile::Contact;
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        let arabic = ui.lang.get_untracked() == Lang::Ar;
+        let knew = match ui.lang.get_untracked() {
+            Lang::Ar => "رأيت روبوت Roboko 2026 في يوم الأبواب المفتوحة.",
+            Lang::Fr => "J’ai vu le robot de Roboko 2026 aux portes ouvertes.",
+            _ => "Saw the Roboko 2026 robot at the open day.",
+        };
+        // Figma draws one locked answer after Contact; the app shows every question.
+        let fields: Vec<Field> = profile::sample_questions()
+            .into_iter()
+            .filter(|q| matches!(q.key.as_str(), "username" | "phone" | "knew_wameedh"))
+            .map(|q| {
+                let (value, locked) = match q.key.as_str() {
+                    "username" => ("amina.bk", false),
+                    "phone" => ("0550 41 27 93", false),
+                    _ => (knew, true),
+                };
+                Field::new(q, value, locked)
+            })
+            .collect();
+        let linked_github = matches!(state.as_str(), "github");
+        let mut rows = vec![
+            Contact {
+                kind: "phone".into(),
+                value: None,
+                public: false,
+            },
+            Contact {
+                kind: "email".into(),
+                value: None,
+                public: false,
+            },
+            Contact {
+                kind: "linkedin".into(),
+                value: Some("linkedin.com/in/amina-belkacem".into()),
+                public: true,
+            },
+            Contact {
+                kind: "telegram".into(),
+                value: Some("amina_bk".into()),
+                public: false,
+            },
+        ];
+        if linked_github {
+            rows.push(Contact {
+                kind: "github".into(),
+                value: Some("aminabk".into()),
+                public: true,
+            });
+        }
+        let name = match (state.as_str(), arabic) {
+            ("long", _) => "Mohamed El Amine Abderrahmane Benabdelmoumene",
+            (_, true) => "أمينة بلقاسم",
+            _ => "Amina Belkacem",
+        };
+        let form = EditForm::new(name, "amina.bk@gmail.com", fields, ContactField::all(&rows));
+        form.email.set("example@gmail.com".into());
+        form.mark_saved();
+        let photo = RwSignal::new(Photo::Picked(profile::SAMPLE_PHOTO.to_string()));
+        let edit_state = RwSignal::new(match state.as_str() {
+            "saving" => EditState::Busy,
+            "saved" => EditState::Saved,
+            "error" => EditState::NotSaved,
+            _ => EditState::Idle,
+        });
+        let linked = RwSignal::new(match state.as_str() {
+            "github" => Linked::Github(Some(if arabic {
+                "البيت البلاستيكي الذكي".into()
+            } else {
+                "Smart greenhouse".into()
+            })),
+            "refused" => Linked::Refused("G-502".into()),
+            _ => Linked::None,
+        });
+        let offline = Signal::stored(state == "offline");
+        let sheet = match state.as_str() {
+            "instagram" => Some(("instagram", "@amina.makes")),
+            "linkedin" => Some(("linkedin", "amina belkacem")),
+            _ => None,
+        };
+        // On PC the window scrolls (the shell is as tall as its page); Figma's PC sheet
+        // frames show the top of the page.
+        let phone_frame = document()
+            .body()
+            .is_some_and(|b| b.get_attribute("data-frame").as_deref() == Some("phone"));
+        if matches!(state.as_str(), "contact" | "github" | "refused")
+            || (phone_frame && sheet.is_some())
+        {
+            set_timeout(
+                || {
+                    if let Some(el) = document().query_selector(".contact").ok().flatten() {
+                        el.scroll_into_view();
+                    }
+                },
+                std::time::Duration::from_millis(100),
+            );
+        }
+        let pc = use_pc();
+        let sidebar = use_sidebar();
+        let section = RwSignal::new("me");
+        let nothing = Callback::new(|_| ());
+        let form = StoredValue::new(form);
+        let screen = move || {
+            let form = form.get_value();
+            view! {
+                <EditProfile form=form photo=photo state=edit_state linked=linked offline=offline
+                    on_save=Callback::new(move |_| edit_state.set(EditState::Saved)) on_back=nothing
+                    on_link_github=nothing sample_sheet=sheet.unwrap_or(("", "")) />
+            }
+        };
+        return view! {
+            <main id="app">
+                <Show when=move || pc.get() fallback=move || view! { <div class="edit-phone">{screen}</div> }>
+                    <PcShell expanded=sidebar tools=Vec::new() selected=section>{screen}</PcShell>
+                </Show>
+            </main>
+        }
+        .into_any();
+    }
     // address: #me-{visitor,account,partial,loading,offline,error,long}[-ar|-fr][-day][-phone] | P0.17 Me | The visitor's Me, or Me signed in with Figma's sample profile in each state; Log in and Create an account open from it | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -844,7 +993,13 @@ enum Route {
     Profile,
     /// P0.14, from "Forgot password?" on Log in.
     Forgot,
+    /// P0.19, from Me.
+    EditProfile,
 }
+
+/// Set while the person is on GitHub's page, so the app knows the address it comes
+/// back to holds GitHub's answer.
+const LINKING_KEY: &str = "wameedh.linking";
 
 #[component]
 fn AppShell(
@@ -860,6 +1015,7 @@ fn AppShell(
         self as profile, CompleteProfile, Field, Photo, Purpose, SaveState,
     };
     use crate::screens::create_account::{self, CreateAccount, SignupOutcome, SignupState};
+    use crate::screens::edit_profile::{ContactField, EditForm, EditProfile, EditState, Linked};
     use crate::screens::forgot_password::{self as forgot, ForgotPassword, ResetState, ResetStep};
     use crate::screens::log_in::{self, LogIn, LoginOutcome, LoginState, offline_signal};
     use crate::screens::me::Me;
@@ -943,6 +1099,129 @@ fn AppShell(
         }
     });
 
+    // Edit profile (P0.19). Opens once the answers and contacts are read; if they can't
+    // be, Me stays.
+    let edit_form = RwSignal::new(None::<EditForm>);
+    let edit_state = RwSignal::new(EditState::Idle);
+    let linked = RwSignal::new(Linked::None);
+    // The P0.12 code screen is checking a new email from Edit profile.
+    let email_change = RwSignal::new(false);
+    let open_edit = move || {
+        edit_form.set(None);
+        photo.set(Photo::None);
+        edit_state.set(EditState::Idle);
+        route.set(Route::EditProfile);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                route.set(Route::Tabs);
+                return;
+            };
+            let loaded = profile::load(&supa, &s, photo).await;
+            let contacts = supa.my_contacts(&s).await;
+            let name = match account.profile.get_untracked() {
+                Some(p) => Some(p.full_name),
+                None => supa.my_profile(&s).await.ok().map(|p| p.full_name),
+            };
+            match (loaded, contacts, name) {
+                (Some(fields), Ok(rows), Some(name)) => {
+                    let email = s.user.email.clone().unwrap_or_default();
+                    edit_form.set(Some(EditForm::new(
+                        &name,
+                        &email,
+                        fields,
+                        ContactField::all(&rows),
+                    )));
+                }
+                _ => route.set(Route::Tabs),
+            }
+        });
+    };
+    let to_me = Callback::new(move |_| {
+        tab.set(TabId::Me);
+        pc_section.set("me");
+        route.set(Route::Tabs);
+    });
+    let edit_from_me = Callback::new(move |_| {
+        linked.set(Linked::None);
+        open_edit();
+    });
+    // Leaving Me on PC (the sidebar) leaves Edit profile too.
+    Effect::new(move |_| {
+        if pc_section.get() != "me" && route.get_untracked() == Route::EditProfile {
+            route.set(Route::Tabs);
+        }
+    });
+
+    // GitHub: GitHub's page, then back here (Supabase identity linking).
+    let link_github = Callback::new(move |_| {
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                return;
+            };
+            let loc = window().location();
+            let back = format!(
+                "{}{}",
+                loc.origin().unwrap_or_default(),
+                loc.pathname().unwrap_or_default()
+            );
+            match supa.auth().link_identity_url(&s, "github", &back).await {
+                Ok(url) => {
+                    if let Ok(Some(st)) = window().local_storage() {
+                        let _ = st.set_item(LINKING_KEY, "github");
+                    }
+                    let _ = loc.assign(&url);
+                }
+                Err(_) => linked.set(Linked::Refused("G-502".into())),
+            }
+        });
+    });
+    // Back from GitHub: what it answered is in the address; it is cleared at once.
+    if let Ok(Some(st)) = window().local_storage()
+        && st.get_item(LINKING_KEY).ok().flatten().is_some()
+    {
+        let _ = st.remove_item(LINKING_KEY);
+        let loc = window().location();
+        let answer = format!(
+            "{}{}",
+            loc.search().unwrap_or_default(),
+            loc.hash().unwrap_or_default()
+        );
+        if let Ok(h) = window().history() {
+            let _ = h.replace_state_with_url(
+                &wasm_bindgen::JsValue::NULL,
+                "",
+                Some(&loc.pathname().unwrap_or_default()),
+            );
+        }
+        tab.set(TabId::Me);
+        pc_section.set("me");
+        if answer.contains("error") {
+            linked.set(Linked::Refused(
+                if answer.contains("identity_already_exists") {
+                    "G-409"
+                } else {
+                    "G-502"
+                }
+                .into(),
+            ));
+            open_edit();
+        } else {
+            leptos::task::spawn_local(async move {
+                let synced = match (crate::session::supa(), account.session.get_untracked()) {
+                    (Some(supa), Some(s)) => supa.sync_github(&s).await.ok().flatten(),
+                    _ => None,
+                };
+                linked.set(match synced {
+                    Some(_) => Linked::Github(None),
+                    None => Linked::Refused("G-502".into()),
+                });
+                open_edit();
+            });
+        }
+    }
+
     // Verify your email (P0.12)
     let code = RwSignal::new(String::new());
     let verify = RwSignal::new(VerifyState::Idle);
@@ -959,6 +1238,65 @@ fn AppShell(
         resend_at.set(now + verify_email::RESEND_WAIT_MS);
         route.set(Route::Verify(email));
     };
+
+    let save_edit = Callback::new(move |_| {
+        let Some(form) = edit_form.get_untracked() else {
+            return;
+        };
+        let lang = ui.lang.get_untracked();
+        let mut answers = profile::collect(lang, &form.fields);
+        if let Some(map) = answers.as_object_mut() {
+            map.insert(
+                "full_name".into(),
+                serde_json::json!(form.name.get_untracked().trim()),
+            );
+        }
+        let new_email = form.email.get_untracked().trim().to_string();
+        let email_changed = new_email != form.saved_email.get_untracked();
+        edit_state.set(EditState::Busy);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                edit_state.set(EditState::NotSaved);
+                return;
+            };
+            match supa.save_profile(&s, &answers).await {
+                // Another device saved a locked answer meanwhile: read everything again.
+                Ok(wameedh_supa::profile::Saved::Locked) => {
+                    open_edit();
+                    return;
+                }
+                Ok(saved) => {
+                    if !profile::apply_saved(lang, &form.fields, &answers, &saved) {
+                        edit_state.set(EditState::Idle);
+                        return;
+                    }
+                }
+                Err(_) => {
+                    edit_state.set(EditState::NotSaved);
+                    return;
+                }
+            }
+            let (rows, removed) = form.contact_rows();
+            if supa.save_contacts(&s, &rows, &removed).await.is_err() {
+                edit_state.set(EditState::NotSaved);
+                return;
+            }
+            account.load_profile();
+            if email_changed {
+                if supa.auth().change_email(&s, &new_email).await.is_err() {
+                    edit_state.set(EditState::NotSaved);
+                    return;
+                }
+                edit_state.set(EditState::Idle);
+                email_change.set(true);
+                open_verify(new_email);
+                return;
+            }
+            form.mark_saved();
+            edit_state.set(EditState::Saved);
+        });
+    });
 
     // Log in (P0.10)
     let ident = RwSignal::new(String::new());
@@ -977,7 +1315,7 @@ fn AppShell(
                 LoginOutcome::Stay(state) => login.set(state),
                 // The right password on an email never verified: a fresh code, P0.12.
                 LoginOutcome::Verify(email) => {
-                    verify_email::resend(email.clone()).await;
+                    verify_email::resend(email.clone(), false).await;
                     login.set(LoginState::Idle);
                     open_verify(email);
                 }
@@ -1103,7 +1441,20 @@ fn AppShell(
         verify.set(VerifyState::Busy);
         let email = verify_email_now();
         leptos::task::spawn_local(async move {
-            match verify_email::attempt(email, c, sent_at.get_untracked()).await {
+            let change = email_change.get_untracked();
+            match verify_email::attempt(email.clone(), c, sent_at.get_untracked(), change).await {
+                // A new email from Edit profile: back there, saved.
+                VerifyOutcome::Verified(session) if change => {
+                    account.sign_in(*session);
+                    verify.set(VerifyState::Idle);
+                    email_change.set(false);
+                    if let Some(form) = edit_form.get_untracked() {
+                        form.saved_email.set(email);
+                        form.mark_saved();
+                    }
+                    edit_state.set(EditState::Saved);
+                    route.set(Route::EditProfile);
+                }
                 // Signed in; the profile questions come next (P0.13).
                 VerifyOutcome::Verified(session) => {
                     account.sign_in(*session);
@@ -1122,7 +1473,7 @@ fn AppShell(
     let resend_code = Callback::new(move |_| {
         let email = verify_email_now();
         leptos::task::spawn_local(async move {
-            if verify_email::resend(email).await {
+            if verify_email::resend(email, email_change.get_untracked()).await {
                 let now = js_sys::Date::now();
                 sent_at.set(now);
                 resend_at.set(now + verify_email::RESEND_WAIT_MS);
@@ -1132,6 +1483,16 @@ fn AppShell(
         });
     });
     let to_tabs = Callback::new(move |_| route.set(Route::Tabs));
+    // From the code screen: sign-up goes back to Create an account, an email change to
+    // Edit profile.
+    let back_from_code = Callback::new(move |_| {
+        if email_change.get_untracked() {
+            email_change.set(false);
+            route.set(Route::EditProfile);
+        } else {
+            route.set(Route::CreateAccount);
+        }
+    });
     let to_log_in = Callback::new(move |_| route.set(Route::LogIn));
     let to_create = Callback::new(move |_| route.set(Route::CreateAccount));
 
@@ -1140,7 +1501,7 @@ fn AppShell(
         let card = phone && crate::screens::shell::needs_home_screen();
         view! {
             <Me phone=phone inbox=0u32 on_inbox=nothing on_log_in=to_log_in on_create=to_create
-                on_finish=Callback::new(move |_| open_profile()) offline=offline>
+                on_finish=Callback::new(move |_| open_profile()) on_edit=edit_from_me offline=offline>
                 {card.then(|| view! { <crate::screens::shell::HomeScreenCard /> })}
             </Me>
         }
@@ -1164,7 +1525,7 @@ fn AppShell(
             Route::Verify(email) => view! {
                 <VerifyEmail email=email code=code state=verify resent=resent resend_at=resend_at
                     offline=offline on_verify=submit_code on_resend=resend_code
-                    on_change_email=to_create on_back=to_create />
+                    on_change_email=back_from_code on_back=back_from_code />
             }.into_any(),
             Route::Profile => view! {
                 {move || fields.get().map(|list| view! {
@@ -1172,6 +1533,17 @@ fn AppShell(
                         offline=offline on_save=save_profile on_later=to_tabs on_photo=send_photo />
                 })}
             }.into_any(),
+            Route::EditProfile => {
+                let screen = move || edit_form.get().map(|form| view! {
+                    <EditProfile form=form photo=photo state=edit_state linked=linked offline=offline
+                        on_save=save_edit on_back=to_me on_link_github=link_github on_photo=send_photo />
+                });
+                view! {
+                    <Show when=move || pc.get() fallback=move || view! { <div class="edit-phone">{screen}</div> }>
+                        <PcShell expanded=sidebar tools=Vec::new() selected=pc_section>{screen}</PcShell>
+                    </Show>
+                }.into_any()
+            }
             Route::Tabs => view! {
                 <Show when=move || pc.get() fallback=move || view! {
                     <PhoneShell who=who selected=tab bare=Signal::derive(move || tab.get() == TabId::Me)

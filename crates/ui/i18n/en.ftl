@@ -168,3 +168,35 @@ reset-save = Save and log in
 
 ## P0.15 Sign-in-needed sheet: one title per action that needs an account
 signin-apply = Log in to apply
+
+# P0.19 Edit profile
+edit-title = Edit profile
+edit-name = Full name
+edit-email = Email
+edit-email-hint = Changing it sends a code to the new email
+edit-phone-hint = Seen by: admins with the people power
+edit-contact = Contact
+edit-public = Public
+contact-phone = Phone
+contact-email = Email
+contact-linkedin = LinkedIn
+contact-instagram = Instagram
+contact-telegram = Telegram
+contact-github = GitHub
+edit-add = Add
+edit-link = Link
+edit-locked = Locked. Ask an admin to change this.
+edit-save = Save
+edit-saved = Saved
+edit-not-saved = Your changes didn’t save. Nothing was lost on this screen. Try again. Error D-500
+edit-offline = You’re offline. Your changes stay here and save when you’re back
+edit-github-linked = GitHub linked.
+edit-github-linked-repo = GitHub linked. You’re in the { $repo } repository
+edit-github-refused = GitHub didn’t link your account. Try again. Error { $code }
+edit-add-title = Add { $what }
+edit-change-title = Change { $what }
+edit-instagram-label = Instagram link or username
+edit-linkedin-label = LinkedIn link
+edit-linkedin-bad = Paste the link to your profile, like linkedin.com/in/your-name
+edit-instagram-bad = Type your username, like @your.name
+edit-cancel = Cancel

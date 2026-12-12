@@ -94,6 +94,17 @@ pub struct ProfileRow {
     pub photo: Option<String>,
 }
 
+/// One contact method (P0.19, R70): `phone`, `email`, `linkedin`, `instagram`, `telegram`
+/// or `github`. Phone and email carry no value (the account's own are shown); Telegram and
+/// GitHub are linked, never typed.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct Contact {
+    pub kind: String,
+    #[serde(default)]
+    pub value: Option<String>,
+    pub public: bool,
+}
+
 /// What `save_profile` answered.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(tag = "status", rename_all = "snake_case")]
@@ -217,6 +228,80 @@ impl Supa {
         Ok(me)
     }
 
+    /// The signed-in person's contact methods (others' public ones are left out).
+    pub async fn my_contacts(&self, session: &Session) -> Result<Vec<Contact>, AuthError> {
+        self.get_rows(
+            session,
+            "contacts",
+            "kind,value,public",
+            Some(("person", &session.user.id)),
+            None,
+        )
+        .await
+    }
+
+    /// Writes the contact rows given (added or changed) and removes the kinds listed.
+    pub async fn save_contacts(
+        &self,
+        session: &Session,
+        rows: &[Contact],
+        removed: &[String],
+    ) -> Result<(), AuthError> {
+        let base = format!("{}/rest/v1/contacts", self.config.url);
+        if !rows.is_empty() {
+            let res = self
+                .http
+                .post(format!("{base}?on_conflict=person,kind"))
+                .header("apikey", &self.config.anon_key)
+                .header("Prefer", "resolution=merge-duplicates,return=minimal")
+                .bearer_auth(&session.access_token)
+                .json(rows)
+                .send()
+                .await
+                .map_err(|_| AuthError::Coded(ErrorCode::D503))?;
+            if !res.status().is_success() {
+                return Err(AuthError::Coded(ErrorCode::D500));
+            }
+        }
+        if !removed.is_empty() {
+            let res = self
+                .http
+                .delete(format!(
+                    "{base}?person=eq.{}&kind=in.({})",
+                    session.user.id,
+                    removed.join(",")
+                ))
+                .header("apikey", &self.config.anon_key)
+                .bearer_auth(&session.access_token)
+                .send()
+                .await
+                .map_err(|_| AuthError::Coded(ErrorCode::D503))?;
+            if !res.status().is_success() {
+                return Err(AuthError::Coded(ErrorCode::D500));
+            }
+        }
+        Ok(())
+    }
+
+    /// After GitHub is linked: copies the GitHub username into contacts and returns it.
+    pub async fn sync_github(&self, session: &Session) -> Result<Option<String>, AuthError> {
+        let res = self
+            .http
+            .post(format!("{}/rest/v1/rpc/sync_github", self.config.url))
+            .header("apikey", &self.config.anon_key)
+            .bearer_auth(&session.access_token)
+            .json(&serde_json::json!({}))
+            .send()
+            .await
+            .map_err(|_| AuthError::Coded(ErrorCode::D503))?;
+        if !res.status().is_success() {
+            return Err(AuthError::Coded(ErrorCode::D500));
+        }
+        res.json()
+            .await
+            .map_err(|_| AuthError::Coded(ErrorCode::D500))
+    }
+
     pub async fn save_profile(
         &self,
         session: &Session,
@@ -286,5 +371,15 @@ mod tests {
             }
         );
         assert_eq!(s(r#"{"status":"locked"}"#), Saved::Locked);
+    }
+
+    #[test]
+    fn contacts_read_with_and_without_a_value() {
+        let c: Vec<Contact> = serde_json::from_str(
+            r#"[{"kind":"phone","value":null,"public":false},{"kind":"linkedin","value":"linkedin.com/in/amina","public":true}]"#,
+        )
+        .unwrap();
+        assert_eq!(c[0].value, None);
+        assert!(c[1].public);
     }
 }

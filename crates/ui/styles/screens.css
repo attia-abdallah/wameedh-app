@@ -324,3 +324,33 @@
   .profile-footer { position: static; margin: 0; flex-direction: row; gap: var(--space-12); padding: 0; box-shadow: none; }
   .profile-later-pc, .profile-mistake-pc { display: block; }
 }
+
+/* P0.19 Edit profile (32:4562 phone, 453:48218 PC). Phone: a full screen with the back
+   arrow, one column 16 from the edges, 12 between blocks, Save at the end of the page.
+   PC: inside the shell, a 720 column 40/48 in, 16 between blocks. */
+.edit-phone { flex: 1; min-block-size: 0; display: flex; flex-direction: column; }
+.edit { flex: 1; min-block-size: 0; display: flex; flex-direction: column; background: var(--page); }
+.edit-body { flex: 1; min-block-size: 0; overflow-y: auto; }
+.edit-column { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-8) var(--space-16) var(--space-16); }
+.edit-title { margin: 0; color: var(--ink); }
+/* Figma: a 1 px spacer before Save, so it sits 25 below the last field. */
+.edit-save { display: flex; flex-direction: column; margin-block-start: 13px; }
+/* Contact (R70): "Contact" and "Public" over a Surface card, radius 12, 16 in; rows 12
+   top and bottom, hairlines between them; the value in Copy, 12/16. */
+.contact { display: flex; flex-direction: column; gap: var(--space-8); }
+.contact-head { display: flex; justify-content: space-between; gap: var(--space-8); color: var(--copy); }
+.contact-rows { padding-inline: var(--space-16); border-radius: var(--radius-control); background: var(--surface); }
+.contact-row { display: flex; align-items: center; gap: var(--space-12); padding-block: var(--space-12); }
+.contact-row + .contact-row { border-block-start: 1px solid var(--hairline); }
+.contact-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: start; }
+.contact-text-button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; border-radius: var(--radius-tag); }
+.contact-text-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.contact-title { color: var(--ink); }
+.contact-value { color: var(--copy); overflow-wrap: anywhere; }
+.contact-row > .btn { flex: none; }
+.sheet-switch { border-radius: var(--radius-card); }
+@media (min-width: 840px) {
+  .edit-nav { display: none; }
+  .edit-body { padding: var(--space-40) var(--space-48) 0; }
+  .edit-column { inline-size: 720px; max-inline-size: 100%; box-sizing: border-box; gap: var(--space-16); padding: var(--space-40) var(--space-48); }
+}

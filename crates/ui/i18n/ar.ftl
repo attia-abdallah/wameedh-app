@@ -172,3 +172,35 @@ reset-save = احفظ وسجّل الدخول
 
 ## P0.15 Sign-in-needed sheet: one title per action that needs an account
 signin-apply = سجّل الدخول للتقديم
+
+# P0.19 تعديل الملف
+edit-title = تعديل الملف
+edit-name = الاسم الكامل
+edit-email = البريد
+edit-email-hint = تغييره يرسل رمزًا إلى البريد الجديد
+edit-phone-hint = يراه: المشرفون ذوو صلاحية الأشخاص
+edit-contact = التواصل
+edit-public = عام
+contact-phone = الهاتف
+contact-email = البريد
+contact-linkedin = LinkedIn
+contact-instagram = إنستغرام
+contact-telegram = تيليغرام
+contact-github = GitHub
+edit-add = أضف
+edit-link = اربط
+edit-locked = مقفل. اطلب من مشرف تغييره.
+edit-save = حفظ
+edit-saved = حُفظ
+edit-not-saved = لم تُحفظ تعديلاتك. لم يضع شيء من هذه الشاشة. حاول مجددًا. الخطأ D-500
+edit-offline = أنت دون اتصال. تبقى تعديلاتك هنا وتُحفظ عند عودتك
+edit-github-linked = رُبط GitHub.
+edit-github-linked-repo = رُبط GitHub. أنت الآن في مستودع { $repo }
+edit-github-refused = لم يربط GitHub حسابك. حاول مجددًا. الخطأ { $code }
+edit-add-title = أضف { $what }
+edit-change-title = غيّر { $what }
+edit-instagram-label = رابط Instagram أو اسم المستخدم
+edit-linkedin-label = رابط LinkedIn
+edit-linkedin-bad = الصق رابط ملفك، مثل linkedin.com/in/your-name
+edit-instagram-bad = اكتب اسم المستخدم، مثل ‎@your.name
+edit-cancel = إلغاء

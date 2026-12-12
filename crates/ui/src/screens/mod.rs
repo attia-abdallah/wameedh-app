@@ -3,6 +3,7 @@
 
 pub mod complete_profile;
 pub mod create_account;
+pub mod edit_profile;
 pub mod first_opening;
 pub mod forgot_password;
 pub mod launch;

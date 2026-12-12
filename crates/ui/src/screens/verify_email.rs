@@ -167,7 +167,8 @@ pub enum VerifyOutcome {
 }
 
 /// Checks a sign-up code; `sent_at` tells a wrong code from an expired one.
-pub async fn attempt(email: String, code: String, sent_at: f64) -> VerifyOutcome {
+/// `change`: the code went to a new address from Edit profile (P0.19), not sign-up.
+pub async fn attempt(email: String, code: String, sent_at: f64, change: bool) -> VerifyOutcome {
     use wameedh_core::ErrorCode;
     use wameedh_supa::auth::{AuthError, CodeKind};
     let Some(supa) = crate::session::supa() else {
@@ -175,7 +176,15 @@ pub async fn attempt(email: String, code: String, sent_at: f64) -> VerifyOutcome
     };
     match supa
         .auth()
-        .verify_code(&email, &code, CodeKind::Signup)
+        .verify_code(
+            &email,
+            &code,
+            if change {
+                CodeKind::EmailChange
+            } else {
+                CodeKind::Signup
+            },
+        )
         .await
     {
         Ok(session) => VerifyOutcome::Verified(Box::new(session)),
@@ -189,9 +198,10 @@ pub async fn attempt(email: String, code: String, sent_at: f64) -> VerifyOutcome
     }
 }
 
-/// Asks Supabase for a new sign-up code.
-pub async fn resend(email: String) -> bool {
+/// Asks Supabase for a new sign-up code (or email-change code, `change`).
+pub async fn resend(email: String, change: bool) -> bool {
     match crate::session::supa() {
+        Some(supa) if change => supa.auth().resend_email_change_code(&email).await.is_ok(),
         Some(supa) => supa.auth().resend_signup_code(&email).await.is_ok(),
         None => false,
     }

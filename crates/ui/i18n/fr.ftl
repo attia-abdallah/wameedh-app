@@ -167,3 +167,35 @@ reset-save = Enregistrer et se connecter
 
 ## P0.15 Sign-in-needed sheet: one title per action that needs an account
 signin-apply = Se connecter pour candidater
+
+# P0.19 Modifier le profil
+edit-title = Modifier le profil
+edit-name = Nom complet
+edit-email = E-mail
+edit-email-hint = Le changer envoie un code au nouvel e-mail
+edit-phone-hint = Visible par : les admins avec le pouvoir personnes
+edit-contact = Contact
+edit-public = Public
+contact-phone = Téléphone
+contact-email = E-mail
+contact-linkedin = LinkedIn
+contact-instagram = Instagram
+contact-telegram = Telegram
+contact-github = GitHub
+edit-add = Ajouter
+edit-link = Lier
+edit-locked = Verrouillé. Demande à un admin de le changer.
+edit-save = Enregistrer
+edit-saved = Enregistré
+edit-not-saved = Tes modifications n’ont pas été enregistrées. Rien n’est perdu sur cet écran. Réessaie. Erreur D-500
+edit-offline = Tu es hors ligne. Tes modifications restent ici et s’enregistrent à ton retour
+edit-github-linked = GitHub lié.
+edit-github-linked-repo = GitHub lié. Tu es dans le dépôt { $repo }
+edit-github-refused = GitHub n’a pas lié ton compte. Réessaie. Erreur { $code }
+edit-add-title = Ajouter { $what }
+edit-change-title = Changer { $what }
+edit-instagram-label = Lien ou nom d’utilisateur Instagram
+edit-linkedin-label = Lien LinkedIn
+edit-linkedin-bad = Colle le lien de ton profil, par exemple linkedin.com/in/ton-nom
+edit-instagram-bad = Tape ton nom d’utilisateur, par exemple @ton.nom
+edit-cancel = Annuler

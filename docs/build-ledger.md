@@ -152,17 +152,17 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.18 Member card | loading | phone | 131:16859 | | |
 | P0.18 Member card | offline | phone | 131:17154 | | |
 | P0.18 Member card | long text | phone | 131:17451 | | |
-| P0.19 Edit profile | full | phone, pc | 32:4562 / 453:48218 | | |
-| P0.19 Edit profile | saving | phone, pc | 131:15655 / 453:48754 | | |
-| P0.19 Edit profile | saved | phone, pc | 131:15706 / 453:49290 | | |
-| P0.19 Edit profile | error | phone, pc | 131:15759 / 453:49828 | | |
-| P0.19 Edit profile | offline | phone, pc | 131:15814 / 453:50368 | | |
-| P0.19 Edit profile | long text | phone, pc | 131:15869 / 453:50908 | | |
-| P0.19 Edit profile | contact | phone, pc | 241:112852 / 453:51442 | | |
-| P0.19 Edit profile | add Instagram | phone, pc | 241:112946 / 453:51934 | | |
-| P0.19 Edit profile | not a LinkedIn link | phone, pc | 241:113062 / 453:52459 | | |
-| P0.19 Edit profile | GitHub linked | phone, pc | 241:113175 / 453:52980 | | |
-| P0.19 Edit profile | GitHub refused | phone, pc | 241:113276 / 453:53477 | | |
+| P0.19 Edit profile | full | phone, pc | 32:4562 / 453:48218 | yes | 12 Dec (`#edit-full`, `-phone`): en, ar, fr, Frostlight, PC side by side. Opens from Me. Figma draws one locked answer after Contact; the app shows every profile question there (screen map: "the profile questions"), locked ones with "Locked. Ask an admin to change this." Save is off until something changes. Changing the email opens the P0.12 code screen for the new address (no own frames: asked abdallah) |
+| P0.19 Edit profile | saving | phone, pc | 131:15655 / 453:48754 | yes | 12 Dec (`#edit-saving`) |
+| P0.19 Edit profile | saved | phone, pc | 131:15706 / 453:49290 | yes | 12 Dec (`#edit-saved`): goes once something changes again |
+| P0.19 Edit profile | error | phone, pc | 131:15759 / 453:49828 | yes | 12 Dec (`#edit-error`) |
+| P0.19 Edit profile | offline | phone, pc | 131:15814 / 453:50368 | partly | 12 Dec (`#edit-offline`): the message; Save waits for the connection as on P0.13. Opening Edit profile offline needs the answers cached (offline pass) |
+| P0.19 Edit profile | long text | phone, pc | 131:15869 / 453:50908 | yes | 12 Dec (`#edit-long`) |
+| P0.19 Edit profile | contact | phone, pc | 241:112852 / 453:51442 | yes | 12 Dec (`#edit-contact`): contacts table (migration contacts, R70: off by default). Telegram shows only once linked (bot, phase 2) |
+| P0.19 Edit profile | add Instagram | phone, pc | 241:112946 / 453:51934 | yes | 12 Dec (`#edit-instagram`): a link or a username, kept as the username. Figma first: French title was untranslated (Ajouter Instagram) |
+| P0.19 Edit profile | not a LinkedIn link | phone, pc | 241:113062 / 453:52459 | yes | 12 Dec (`#edit-linkedin`): tapping a filled row opens Change |
+| P0.19 Edit profile | GitHub linked | phone, pc | 241:113175 / 453:52980 | partly | 12 Dec (`#edit-github`): Supabase identity linking, then sync_github copies the username. "You’re in the … repository" comes with projects (phase 3); until then "GitHub linked." Needs abdallah to switch on GitHub sign-in in Supabase. Figma first: Arabic Link button was "الرابط" (now "اربط") |
+| P0.19 Edit profile | GitHub refused | phone, pc | 241:113276 / 453:53477 | yes | 12 Dec (`#edit-refused`): G-502; a GitHub account already on another Wameedh account says the same with G-409 |
 | P0.20 Settings | full | phone, pc | 32:4619 / 135:29685 | | |
 | P0.20 Settings | signing out | phone | 131:15920 | | |
 | P0.20 Settings | offline | phone | 131:15967 | | |

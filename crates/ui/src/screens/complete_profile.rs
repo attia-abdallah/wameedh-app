@@ -218,7 +218,16 @@ pub fn CompleteProfile(
 
     let rows = fields
         .into_iter()
-        .map(|f| question_view(f, photo, on_photo, ui.lang))
+        .map(|f| {
+            question_view(
+                f,
+                photo,
+                on_photo,
+                ui.lang,
+                true,
+                Signal::stored(String::new()),
+            )
+        })
         .collect_view();
 
     let save = move || {
@@ -271,15 +280,19 @@ pub fn CompleteProfile(
     }
 }
 
-/// One question, drawn by its kind.
-fn question_view(
+/// One question, drawn by its kind. P0.13 marks required ones with a star and shows a
+/// saved locked answer with only its lock; Edit profile (P0.19) shows no stars and puts
+/// `locked_note` under a locked answer.
+pub(crate) fn question_view(
     f: Field,
     photo: RwSignal<Photo>,
     on_photo: Option<Callback<web_sys::File>>,
     lang: RwSignal<Lang>,
+    stars: bool,
+    locked_note: Signal<String>,
 ) -> AnyView {
     let q = f.q.clone();
-    let required = q.required;
+    let required = q.required && stars;
     let label = {
         let words = q.label.clone();
         Signal::derive(move || {
@@ -369,7 +382,7 @@ fn question_view(
                     .unwrap_or(v)
             });
             (move || if locked.get() {
-                view! { <TextField label=label value=RwSignal::new(shown_value.get()) locked=Signal::stored(String::new()) locks=locks /> }.into_any()
+                view! { <TextField label=label value=RwSignal::new(shown_value.get()) locked=locked_note locks=locks /> }.into_any()
             } else {
                 view! { <Select label=label options=options value=value error=error locks=locks /> }.into_any()
             })
@@ -378,7 +391,7 @@ fn question_view(
         QuestionKind::LongText => (move || {
             view! {
                 <TextArea label=label value=value error=error locked=locked.get() locks=locks
-                    helper=hint.unwrap_or_else(|| Signal::stored(String::new())) />
+                    helper=if locked.get() { locked_note } else { hint.unwrap_or_else(|| Signal::stored(String::new())) } />
             }
         })
         .into_any(),
@@ -404,7 +417,7 @@ fn question_view(
             (move || {
                 let helper = helper.unwrap_or_else(|| Signal::stored(String::new()));
                 if locked.get() {
-                    return view! { <TextField label=label value=value locked=Signal::stored(String::new()) locks=locks /> }.into_any();
+                    return view! { <TextField label=label value=value locked=locked_note locks=locks /> }.into_any();
                 }
                 match kind {
                     QuestionKind::Phone => view! {
@@ -437,7 +450,7 @@ fn question_view(
 
 /// The photo: a 64 circle (the picture, or the Me icon on Surface), its label, and
 /// "Add a photo" or "Change" (Figma 241:112056).
-fn photo_row(
+pub(crate) fn photo_row(
     label: Signal<String>,
     photo: RwSignal<Photo>,
     on_photo: Option<Callback<web_sys::File>>,

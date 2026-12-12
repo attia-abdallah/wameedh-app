@@ -28,6 +28,8 @@ pub fn Me(
     on_create: Callback<()>,
     /// Finish on the "profile not complete" card: opens P0.13.
     on_finish: Callback<()>,
+    /// The Edit profile row: opens P0.19.
+    on_edit: Callback<()>,
     #[prop(into)] offline: Signal<bool>,
     /// Extra blocks first in Me (the Add to Home Screen card in iPhone Safari).
     #[prop(optional)]
@@ -127,7 +129,7 @@ pub fn Me(
                 <div class="me-group">
                     <SectionHeader title=tr("me-account") />
                     <ListCard>
-                        <ListRow title=tr("me-edit-profile") end=RowEnd::Chevron on_click=nothing />
+                        <ListRow title=tr("me-edit-profile") end=RowEnd::Chevron on_click=on_edit />
                         <ListRow title=tr("settings") end=RowEnd::Chevron on_click=nothing />
                     </ListCard>
                 </div>

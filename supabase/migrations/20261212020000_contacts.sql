@@ -65,7 +65,8 @@ create policy "own contacts: remove" on public.contacts
 
 revoke all on public.contacts from anon, authenticated;
 grant select, delete on public.contacts to authenticated;
-grant insert (kind, value, public), update (value, public) on public.contacts to authenticated;
+-- An upsert names every column it sends, kind included; RLS and the checks still apply.
+grant insert (kind, value, public), update (kind, value, public) on public.contacts to authenticated;
 
 -- GitHub: after linking, the app calls this to copy the GitHub username.
 create or replace function public.sync_github()

@@ -323,6 +323,13 @@
 .sheet-actions { align-self: stretch; display: flex; flex-direction: column; gap: var(--space-12); }
 /* Figma gives buttons in a sheet radius 14 (its concentric note). */
 .sheet .btn { border-radius: 14px; }
+/* A small form in a sheet (P0.19 241:112946, PC 453:51934): Raised, 12/20/32 in, 16
+   between the title, the field and the switch, the buttons side by side at the end with
+   Figma's radius 12. */
+.sheet-form { background: var(--raised); padding-inline: var(--space-20); padding-block-end: calc(var(--space-32) + env(safe-area-inset-bottom)); }
+.sheet-form .sheet-content { gap: var(--space-16); }
+.sheet-form .sheet-actions { flex-direction: row; justify-content: flex-end; gap: var(--space-8); }
+.sheet-form .btn { border-radius: var(--radius-control); }
 /* On PC a sheet is a 520 panel in the middle of the window (P0.15 453:278048): radius 28
    all round, a hairline inside, 12/24/24 in plus the hairline, no grabber, fading in
    and out. The body keeps the phone's 345 measure. */
@@ -336,6 +343,7 @@
   .sheet[open] { animation-name: wameedh-fade-in; }
   .sheet-closing[open] { animation-name: wameedh-fade-out; }
   .sheet-content p { max-inline-size: 345px; }
+  .sheet-form { padding: var(--space-12) var(--space-20) var(--space-32); }
 }
 
 /* Logo */

@@ -20,6 +20,10 @@ pub fn Sheet(
     #[prop(optional)]
     actions: Option<Children>,
     #[prop(optional)] children: Option<Children>,
+    /// A small form (P0.19 Add Instagram, 241:112946): Raised, 12/20/32 in, 16 between
+    /// the parts, Cancel and the action side by side at the end.
+    #[prop(optional)]
+    form: bool,
 ) -> impl IntoView {
     let dialog = NodeRef::<html::Dialog>::new();
     let closing = RwSignal::new(false);
@@ -55,6 +59,7 @@ pub fn Sheet(
     view! {
         <dialog
             class="sheet"
+            class:sheet-form=form
             tabindex="-1"
             class:sheet-closing=move || closing.get()
             class:sheet-dragging=move || drag.with(Option::is_some)
