@@ -12,7 +12,7 @@
 -- * save_profile also saves the full name now (Edit profile).
 
 create table public.contacts (
-  person uuid not null default (select auth.uid()) references public.profiles (id) on delete cascade,
+  person uuid not null default auth.uid() references public.profiles (id) on delete cascade,
   kind text not null check (kind in ('phone', 'email', 'linkedin', 'instagram', 'telegram', 'github')),
   value text check (
     value is null or case kind
