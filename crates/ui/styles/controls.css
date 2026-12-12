@@ -329,6 +329,7 @@
 .sheet-form { background: var(--raised); padding-inline: var(--space-20); padding-block-end: calc(var(--space-32) + env(safe-area-inset-bottom)); }
 .sheet-form .sheet-content { gap: var(--space-16); }
 .sheet-form .sheet-actions { flex-direction: row; justify-content: flex-end; gap: var(--space-8); }
+.sheet-actions-start .sheet-actions { justify-content: flex-start; }
 .sheet-form .btn { border-radius: var(--radius-control); }
 /* On PC a sheet is a 520 panel in the middle of the window (P0.15 453:278048): radius 28
    all round, a hairline inside, 12/24/24 in plus the hairline, no grabber, fading in
@@ -358,7 +359,10 @@
 .sidebar-slot {
   --fold: 208px; /* 264 - 56 */
   --t-fold: var(--t-ui);
-  position: relative; z-index: 1;
+  /* The sidebar stays in place while a long page scrolls (as in Figma 27:1264), so
+     Settings at its foot is always there. */
+  position: sticky; inset-block-start: 0; z-index: 1;
+  align-self: flex-start; block-size: 100dvh;
   flex: none; display: flex;
   inline-size: 264px;
 }

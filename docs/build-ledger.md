@@ -163,9 +163,9 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.19 Edit profile | not a LinkedIn link | phone, pc | 241:113062 / 453:52459 | yes | 12 Dec (`#edit-linkedin`): tapping a filled row opens Change |
 | P0.19 Edit profile | GitHub linked | phone, pc | 241:113175 / 453:52980 | partly | 12 Dec (`#edit-github`): Supabase identity linking, then sync_github copies the username. "You’re in the … repository" comes with projects (phase 3); until then "GitHub linked." Needs abdallah to switch on GitHub sign-in in Supabase. Figma first: Arabic Link button was "الرابط" (now "اربط") |
 | P0.19 Edit profile | GitHub refused | phone, pc | 241:113276 / 453:53477 | yes | 12 Dec (`#edit-refused`): G-502; a GitHub account already on another Wameedh account says the same with G-409 |
-| P0.20 Settings | full | phone, pc | 32:4619 / 135:29685 | | |
-| P0.20 Settings | signing out | phone | 131:15920 | | |
-| P0.20 Settings | offline | phone | 131:15967 | | |
+| P0.20 Settings | full | phone, pc | 32:4619 / 135:29685 | yes | 12 Dec (`#settings-full`, `-phone`, `-visitor`): en, ar, fr, Frostlight, PC side by side. Language and theme apply at once and are remembered on the device; each theme tile is drawn in its own theme. Phone opens from Me, PC from the sidebar (the sidebar now stays in place while a page scrolls, so Settings is always at its foot). Partly: notification choices are kept on the device until push (phase 2); Telegram and Discord rows link in phase 2 (P2.20 to P2.22); GitHub starts the P0.19 linking; Terms opens the 404 page; the version is the build's real one (Figma shows 2.0.0). A visitor sees Display and About without Log out |
+| P0.20 Settings | signing out | phone | 131:15920 | yes | 12 Dec (`#settings-signing`): Log out asks in the sheet; Sign out forgets the session and Me's saved copy, tells Supabase, and returns to Me as a visitor. PC says "on this computer" (Figma draws the phone only) |
+| P0.20 Settings | offline | phone | 131:15967 | yes | 12 Dec (`#settings-offline`) |
 | P0.21 Delete account | full | phone, pc | 32:4703 / 135:29886 | | |
 | P0.21 Delete account | confirm | phone, pc | 131:16068 / 135:30087 | | |
 | P0.21 Delete account | deleting | phone | 131:16097 | | |

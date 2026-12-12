@@ -53,7 +53,6 @@ pub fn stored_theme() -> Theme {
     }
 }
 
-#[expect(dead_code, reason = "used by P0.20 Settings")]
 pub fn store_theme(theme: Theme) {
     if let Some(s) = storage() {
         let _ = s.set_item(THEME_KEY, theme.attr());
@@ -95,5 +94,22 @@ pub fn sidebar_open() -> bool {
 pub fn store_sidebar_open(open: bool) {
     if let Some(s) = storage() {
         let _ = s.set_item(SIDEBAR_KEY, if open { "open" } else { "folded" });
+    }
+}
+
+/// P0.20 notification choices, kept on this device until push arrives (phase 2), when
+/// they move to the account. All on by default, as in Figma.
+pub fn notify(kind: &str) -> bool {
+    storage()
+        .and_then(|s| s.get_item(&format!("wameedh.notify.{kind}")).ok().flatten())
+        .is_none_or(|v| v != "off")
+}
+
+pub fn store_notify(kind: &str, on: bool) {
+    if let Some(s) = storage() {
+        let _ = s.set_item(
+            &format!("wameedh.notify.{kind}"),
+            if on { "on" } else { "off" },
+        );
     }
 }

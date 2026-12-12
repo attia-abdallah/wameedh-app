@@ -24,6 +24,9 @@ pub fn Sheet(
     /// the parts, Cancel and the action side by side at the end.
     #[prop(optional)]
     form: bool,
+    /// The buttons start the row instead of ending it (P0.20 Log out, 131:15920).
+    #[prop(optional)]
+    actions_start: bool,
 ) -> impl IntoView {
     let dialog = NodeRef::<html::Dialog>::new();
     let closing = RwSignal::new(false);
@@ -60,6 +63,7 @@ pub fn Sheet(
         <dialog
             class="sheet"
             class:sheet-form=form
+            class:sheet-actions-start=actions_start
             tabindex="-1"
             class:sheet-closing=move || closing.get()
             class:sheet-dragging=move || drag.with(Option::is_some)

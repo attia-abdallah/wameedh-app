@@ -55,6 +55,8 @@ L+= [f'  --stroke-{k}: {v}px;' for k,v in stroke.items()]
 L+= [f'  --font-latin: "IBM Plex Sans", system-ui, sans-serif;','  --font-arabic: "IBM Plex Sans Arabic", "IBM Plex Sans", sans-serif;','  --font-mono: "IBM Plex Mono", ui-monospace, monospace;']
 L+= [f'  --t-{kebab(k)}: {ms}ms {e};' for k,(ms,e) in motion.items()]
 L+= ['}','','.day, [data-theme="day"] {','  color-scheme: light;']+[f'  --{kebab(k)}: {v};' for k,v in modes['day'].items()]+['}','']
+# A Night block inside the day theme (P0.20's Night tile previews Night while Frostlight is on).
+L+= ['[data-theme="night"] {','  color-scheme: dark;']+[f'  --{kebab(k)}: {v};' for k,v in modes['night'].items()]+['}','']
 L+= ['body { margin: 0; background: var(--page); color: var(--ink); font: 400 16px/24px var(--font-latin); -webkit-font-smoothing: antialiased; }',
      ':lang(ar) { font-family: var(--font-arabic); letter-spacing: 0; }',
      'p { color: var(--copy); }','',

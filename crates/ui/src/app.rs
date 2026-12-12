@@ -591,6 +591,61 @@ pub fn App() -> impl IntoView {
         }
         .into_any();
     }
+    // address: #settings-{full,signing,offline,visitor}[-ar|-fr][-day][-phone] | P0.20 Settings | Signed in as Figma's sample (visitor: without Notifications and Log out); signing opens the Log out sheet | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#settings-").map(str::to_string))
+    {
+        use crate::screens::settings::Settings;
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        let pc = use_pc();
+        let sidebar = use_sidebar();
+        let section = RwSignal::new("settings");
+        let nothing = Callback::new(|_| ());
+        let signing_out = RwSignal::new(false);
+        if state == "signing" {
+            set_timeout(
+                move || signing_out.set(true),
+                std::time::Duration::from_millis(50),
+            );
+        }
+        let signed_in = Signal::stored(state != "visitor");
+        let offline = Signal::stored(state == "offline");
+        let screen = move || {
+            view! {
+                <Settings signed_in=signed_in offline=offline signing_out=signing_out pc=pc
+                    on_back=nothing on_terms=nothing on_github=nothing
+                    on_sign_out=Callback::new(move |_| signing_out.set(false)) />
+            }
+        };
+        return view! {
+            <main id="app">
+                <Show when=move || pc.get() fallback=move || view! { <div class="settings-phone">{screen}</div> }>
+                    <PcShell expanded=sidebar tools=Vec::new() selected=section>{screen}</PcShell>
+                </Show>
+            </main>
+        }
+        .into_any();
+    }
     // address: #me-{visitor,account,partial,loading,offline,error,long}[-ar|-fr][-day][-phone] | P0.17 Me | The visitor's Me, or Me signed in with Figma's sample profile in each state; Log in and Create an account open from it | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -995,6 +1050,10 @@ enum Route {
     Forgot,
     /// P0.19, from Me.
     EditProfile,
+    /// P0.20 on phone, from Me (PC shows it from the sidebar).
+    Settings,
+    /// P0.03, from Settings, Terms and conditions (a 404 page for now).
+    Terms,
 }
 
 /// Set while the person is on GitHub's page, so the app knows the address it comes
@@ -1483,6 +1542,30 @@ fn AppShell(
         });
     });
     let to_tabs = Callback::new(move |_| route.set(Route::Tabs));
+    // P0.20 Settings: phone opens it full screen from Me; PC from the sidebar.
+    let signing_out = RwSignal::new(false);
+    let open_settings = Callback::new(move |_| {
+        if pc.get_untracked() {
+            pc_section.set("settings");
+        } else {
+            route.set(Route::Settings);
+        }
+    });
+    let sign_out = Callback::new(move |_| {
+        signing_out.set(false);
+        account.sign_out();
+        tab.set(TabId::Me);
+        pc_section.set("me");
+        route.set(Route::Tabs);
+    });
+    let settings = move || {
+        use crate::screens::settings::Settings;
+        view! {
+            <Settings signed_in=Signal::derive(move || account.signed_in()) offline=offline signing_out=signing_out
+                pc=pc on_back=to_me on_terms=Callback::new(move |_| route.set(Route::Terms))
+                on_github=link_github on_sign_out=sign_out />
+        }
+    };
     // From the code screen: sign-up goes back to Create an account, an email change to
     // Edit profile.
     let back_from_code = Callback::new(move |_| {
@@ -1501,7 +1584,7 @@ fn AppShell(
         let card = phone && crate::screens::shell::needs_home_screen();
         view! {
             <Me phone=phone inbox=0u32 on_inbox=nothing on_log_in=to_log_in on_create=to_create
-                on_finish=Callback::new(move |_| open_profile()) on_edit=edit_from_me offline=offline>
+                on_finish=Callback::new(move |_| open_profile()) on_edit=edit_from_me on_settings=open_settings offline=offline>
                 {card.then(|| view! { <crate::screens::shell::HomeScreenCard /> })}
             </Me>
         }
@@ -1544,6 +1627,16 @@ fn AppShell(
                     </Show>
                 }.into_any()
             }
+            Route::Settings => view! {
+                <Show when=move || pc.get() fallback=move || view! { <div class="settings-phone">{settings()}</div> }>
+                    <PcShell expanded=sidebar tools=Vec::new() selected=pc_section>{settings()}</PcShell>
+                </Show>
+            }.into_any(),
+            Route::Terms => view! {
+                <NotFound on_back=Callback::new(move |_| {
+                    route.set(if pc.get_untracked() { Route::Tabs } else { Route::Settings })
+                }) />
+            }.into_any(),
             Route::Tabs => view! {
                 <Show when=move || pc.get() fallback=move || view! {
                     <PhoneShell who=who selected=tab bare=Signal::derive(move || tab.get() == TabId::Me)
@@ -1553,6 +1646,7 @@ fn AppShell(
                 }>
                     <PcShell expanded=sidebar tools=Vec::new() selected=pc_section>
                         <Show when=move || pc_section.get() == "me">{me(false)}</Show>
+                        <Show when=move || pc_section.get() == "settings">{settings()}</Show>
                     </PcShell>
                 </Show>
             }.into_any(),

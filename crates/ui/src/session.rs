@@ -33,6 +33,24 @@ impl Account {
         self.load_profile();
     }
 
+    /// P0.20 Sign out: forgets the session and what Me showed on this device, then
+    /// tells Supabase (best effort: offline, the device is signed out anyway).
+    pub fn sign_out(&self) {
+        let session = self.session.get_untracked();
+        store(None);
+        if let Some(s) = storage() {
+            let _ = s.remove_item(ME_KEY);
+        }
+        self.session.set(None);
+        self.profile.set(None);
+        self.profile_error.set(None);
+        if let (Some(supa), Some(s)) = (supa(), session) {
+            leptos::task::spawn_local(async move {
+                let _ = supa.auth().sign_out(&s).await;
+            });
+        }
+    }
+
     /// Reads the profile again (after P0.13 saves a username, Me shows it).
     pub fn load_profile(&self) {
         let (session, profile, error) = (self.session, self.profile, self.profile_error);

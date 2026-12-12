@@ -30,6 +30,8 @@ pub fn Me(
     on_finish: Callback<()>,
     /// The Edit profile row: opens P0.19.
     on_edit: Callback<()>,
+    /// The Settings row: opens P0.20.
+    on_settings: Callback<()>,
     #[prop(into)] offline: Signal<bool>,
     /// Extra blocks first in Me (the Add to Home Screen card in iPhone Safari).
     #[prop(optional)]
@@ -47,7 +49,7 @@ pub fn Me(
             <Button label=tr("login-title") on_click=on_log_in />
             <Button label=tr("signup-title") kind=ButtonKind::Secondary on_click=on_create />
             <ListCard>
-                <ListRow title=tr("settings") end=RowEnd::Chevron on_click=nothing />
+                <ListRow title=tr("settings") end=RowEnd::Chevron on_click=on_settings />
                 <ListRow title=tr("me-about") end=RowEnd::Chevron on_click=nothing />
             </ListCard>
         }
@@ -130,7 +132,7 @@ pub fn Me(
                     <SectionHeader title=tr("me-account") />
                     <ListCard>
                         <ListRow title=tr("me-edit-profile") end=RowEnd::Chevron on_click=on_edit />
-                        <ListRow title=tr("settings") end=RowEnd::Chevron on_click=nothing />
+                        <ListRow title=tr("settings") end=RowEnd::Chevron on_click=on_settings />
                     </ListCard>
                 </div>
             }

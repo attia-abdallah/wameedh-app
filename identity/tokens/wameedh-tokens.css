@@ -83,6 +83,33 @@
   --on-photo: #E5ECF5;
 }
 
+[data-theme="night"] {
+  color-scheme: dark;
+  --page: #080C12;
+  --surface: #121A26;
+  --raised: #1A2434;
+  --ink: #E5ECF5;
+  --copy: #A7B5C7;
+  --muted: #7F8DA0;
+  --accent: #B7D4FA;
+  --on-accent: #0B1422;
+  --accent-tint: #192A3F;
+  --copper: #BF8C6E;
+  --copper-deep: #94604A;
+  --copper-metal: #B07A5C;
+  --copper-lit: #C99880;
+  --stroke: #E5ECF536;
+  --hairline: #E5ECF517;
+  --glass: #121A26B8;
+  --success: #8BD19A;
+  --success-tint: #172C1C;
+  --error: #E99390;
+  --error-tint: #381E1D;
+  --plate: #FFFFFF;
+  --photo-plate: #080C12B8;
+  --on-photo: #E5ECF5;
+}
+
 body { margin: 0; background: var(--page); color: var(--ink); font: 400 16px/24px var(--font-latin); -webkit-font-smoothing: antialiased; }
 :lang(ar) { font-family: var(--font-arabic); letter-spacing: 0; }
 p { color: var(--copy); }
