@@ -5,17 +5,21 @@ Everything that waits for you, and every decision taken while you were away. Eac
 ## Steps only you can do
 
 1. ~~Make an account the app admin~~: done 12 Dec, the club account wameedhapp@gmail.com is the app admin (migration `app_admin`).
-2. **Email copy after deleting an account (P0.21).**
+2. **Urgent: sign-up emails don't send (found 12 Dec).** Gmail refuses Supabase's login: "534 Application-specific password required". Nobody can create an account or reset a password until this is fixed.
+   - Google Account of wameedhapp@gmail.com → Security → turn on 2-Step Verification (needed for app passwords) → App passwords → make one named "Supabase".
+   - Supabase → Authentication → Emails → SMTP Settings: Username `wameedhapp@gmail.com`, Password = that 16-letter app password (no spaces), host `smtp.gmail.com`, port `465`. Save.
+   - The same app password can go in Vercel for step 3.
+3. **Email copy after deleting an account (P0.21).**
    - In Google Account (wameedhapp@gmail.com) → Security → 2-Step Verification → App passwords, make one.
    - In Vercel → the project → Settings → Environment Variables, add `SMTP_USER` = wameedhapp@gmail.com and `SMTP_PASSWORD` = that app password.
    - Until then the deleted screen leaves out "A copy of this goes to your email".
-3. **GitHub linking (P0.19).**
+4. **GitHub linking (P0.19).**
    - GitHub → Settings → Developer settings → OAuth Apps → New. Callback URL: `https://vnpvsfdzkzgkonntennu.supabase.co/auth/v1/callback`.
    - Paste its client ID and secret in Supabase → Authentication → Providers → GitHub.
    - Turn on Authentication → Settings → "Allow manual linking".
    - Add `https://app.wameedh.tech` to Authentication → URL Configuration → Redirect URLs.
-4. **Supabase email template "Change email address"** must show `{{ .Token }}`, the 6-digit code the P0.12 screen asks for.
-5. **Leaked-password protection** (a Supabase advisor warning) is a paid Supabase feature, so it stays off. Nothing to do; noted so the warning doesn't worry you.
+5. **Supabase email template "Change email address"** must show `{{ .Token }}`, the 6-digit code the P0.12 screen asks for.
+6. **Leaked-password protection** (a Supabase advisor warning) is a paid Supabase feature, so it stays off. Nothing to do; noted so the warning doesn't worry you.
 
 ## Questions for you
 
