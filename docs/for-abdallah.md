@@ -72,7 +72,8 @@ Everything that waits for you, and every decision taken while you were away. Eac
   - Media: certificate designs.
   - Club: projects, opportunities, About and sponsor pages.
   - Operations: tickets, contacts, official papers, audit log.
-  - The app admin holds them all automatically. They get their names and rows in P0.33 (Figma first) when Titles and powers is built.
+  - The app admin holds them all automatically.
+  - **Your call, 12 Dec:** P0.33 (and every power list) reads the catalogue from the database, so a new power shows up in the app by itself, with no new screen work. Splitting powers into finer sections and details, in Figma and the app, comes much later.
 
 ## Waiting on later phases
 

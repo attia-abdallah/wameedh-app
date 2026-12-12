@@ -12,3 +12,8 @@ The data model under P0.30 People to P0.39 Audit log, built from vision section 
 | **View and edit stay separate** everywhere: `has_power(power, edit)` checks the edit part or the view part, and edit does not imply view. | Decided 7 Dec. |
 | **Events have no table yet**, so `event` is a plain uuid for now. It gets its foreign key when Workshops (phase 1) creates the table. | One thing at a time. |
 | **The audit log** (`app.audit_log`) is written by triggers in the same transaction: titles, title powers, title holders, person powers, suspensions and account closing. Nobody can change or delete an entry; who reads it comes with P0.39. | Vision 17.4. |
+
+
+## 12 Dec, later: the catalogue drives the lists
+
+abdallah: every power that exists in the database shows up in the app by itself (P0.33's power list, a title's defaults, a person's extra powers), named from its key and grouped by `grp`. 13 powers were added (migration `more_powers`, 22 in all). Dividing powers into finer sections and details, in Figma and in the app, is left for much later.
