@@ -56,6 +56,8 @@ pub fn Settings(
     on_terms: Callback<()>,
     on_github: Callback<()>,
     on_sign_out: Callback<()>,
+    /// The last row: P0.21 Delete account.
+    on_delete: Callback<()>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |id: &'static str| Signal::derive(move || t(ui.lang.get(), id, None));
@@ -184,11 +186,13 @@ pub fn Settings(
                         <Show when=move || signed_in.get()>
                             <ListRow title=tr("settings-log-out") destructive=true end=RowEnd::Nothing
                                 on_click=Callback::new(move |_| signing_out.set(true)) />
+                            <ListRow title=tr("settings-delete") destructive=true end=RowEnd::Nothing
+                                on_click=on_delete />
                         </Show>
                     </ListCard>
                 </div>
             </div>
-            <Sheet open=signing_out title=sheet_title body=tr("settings-signout-body") form=true actions_start=true
+            <Sheet open=signing_out title=sheet_title body=tr("settings-signout-body") form=true actions_start=true confirm_dialog=true
                 actions=Box::new(move || view! {
                     <Button label=tr("settings-cancel") kind=ButtonKind::Quiet
                         on_click=Callback::new(move |_| signing_out.set(false)) />

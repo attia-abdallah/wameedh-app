@@ -225,3 +225,24 @@ settings-signout-title-pc = Sign out of Wameedh on this computer?
 settings-signout-body = Your tickets and certificates stay in your account. Log in again to see them here.
 settings-cancel = Cancel
 settings-signout = Sign out
+settings-delete = Delete account
+
+## P0.21 Delete account
+delete-title = Delete your account
+delete-cant-undo = This can’t be undone.
+delete-removed = Removed
+delete-removed-profile = Your profile and its answers
+delete-kept = Kept
+delete-kept-certificates = Your certificates, still valid on the verify page
+delete-confirm-username = Type your username to confirm
+delete-confirm-email = Type your email to confirm
+delete-button = Delete account
+delete-sheet-title = Delete your account for good?
+delete-sheet-body = Your profile, applications and hand-ins are removed now. Confirmed certificates keep working on the verify page. This can’t be undone.
+delete-keep = Keep my account
+delete-for-good = Delete for good
+delete-error = Your account wasn’t deleted. Nothing changed. Try again, or email wameedh.sc@gmail.com. Error { $code }
+delete-done-title = Your account is deleted
+delete-done-body = A copy of this goes to your email. You can create a new account at any time.
+delete-done-body-no-email = You can create a new account at any time.
+delete-close = Close the app

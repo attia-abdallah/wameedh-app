@@ -3,6 +3,12 @@
 //! notifications and the QR scanner on phones. Deep links and self-updates on
 //! Windows and Linux are added when their keys and link domain exist.
 
+/// P0.21 "Close the app" after the account is deleted: ends the app on every platform.
+#[tauri::command]
+fn quit(app: tauri::AppHandle) {
+    app.exit(0);
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default()
@@ -30,6 +36,7 @@ pub fn run() {
     };
 
     builder
+        .invoke_handler(tauri::generate_handler![quit])
         .run(tauri::generate_context!())
         .expect("the Wameedh window could not open");
 }

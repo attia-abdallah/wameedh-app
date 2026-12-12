@@ -5,6 +5,7 @@
 //! database decides what each person may read or write). The service key never comes
 //! near this crate: it lives only in the Vercel server functions.
 
+pub mod account;
 pub mod auth;
 pub mod drive;
 pub mod profile;

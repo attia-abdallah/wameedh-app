@@ -224,3 +224,24 @@ settings-signout-title-pc = Se déconnecter de Wameedh sur cet ordinateur ?
 settings-signout-body = Tes tickets et certificats restent dans ton compte. Reconnecte-toi pour les revoir ici.
 settings-cancel = Annuler
 settings-signout = Se déconnecter
+settings-delete = Supprimer le compte
+
+## P0.21 Delete account
+delete-title = Supprimer ton compte
+delete-cant-undo = C’est irréversible.
+delete-removed = Supprimé
+delete-removed-profile = Ton profil et ses réponses
+delete-kept = Conservé
+delete-kept-certificates = Tes certificats, toujours valables sur la page de vérification
+delete-confirm-username = Tape ton nom d’utilisateur pour confirmer
+delete-confirm-email = Tape ton e-mail pour confirmer
+delete-button = Supprimer le compte
+delete-sheet-title = Supprimer ton compte définitivement ?
+delete-sheet-body = Ton profil, tes candidatures et tes rendus sont supprimés maintenant. Les certificats confirmés restent valables sur la page de vérification. C’est irréversible.
+delete-keep = Garder mon compte
+delete-for-good = Supprimer définitivement
+delete-error = Ton compte n’a pas été supprimé. Rien n’a changé. Réessaie, ou écris à wameedh.sc@gmail.com. Erreur { $code }
+delete-done-title = Ton compte est supprimé
+delete-done-body = Une copie part à ton e-mail. Tu peux créer un nouveau compte à tout moment.
+delete-done-body-no-email = Tu peux créer un nouveau compte à tout moment.
+delete-close = Fermer l’app

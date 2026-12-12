@@ -345,6 +345,13 @@
   .sheet-closing[open] { animation-name: wameedh-fade-out; }
   .sheet-content p { max-inline-size: 345px; }
   .sheet-form { padding: var(--space-12) var(--space-20) var(--space-32); }
+  /* A confirm (P0.21 135:30087): Raised, radius 16, 24 in, 480 wide, 168 below the
+     top of the window; the backdrop stays the token one of every sheet. */
+  .sheet-dialog {
+    inline-size: 480px; margin-block-start: 168px; padding: var(--space-24);
+    border-radius: var(--radius-card); background: var(--raised);
+  }
+  .sheet-dialog .sheet-content p { max-inline-size: none; }
 }
 
 /* Logo */

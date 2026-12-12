@@ -7,10 +7,11 @@ use leptos::prelude::*;
 use wameedh_core::Lang;
 
 use crate::prefs::{self, Theme};
+use crate::screens::delete_account::{DeleteAccount, DeleteState};
 use crate::screens::first_opening::FirstOpening;
 use crate::screens::launch::Launch;
 use crate::screens::not_found::NotFound;
-use crate::screens::shell::{PcShell, PhoneShell, TabId, Who, use_pc, use_sidebar};
+use crate::screens::shell::{PcShell, PhoneShell, TabId, Who, is_web, use_pc, use_sidebar};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Stage {
@@ -591,6 +592,75 @@ pub fn App() -> impl IntoView {
         }
         .into_any();
     }
+    // address: #delete-{full,typed,confirm,deleting,error,deleted,email}[-ar|-fr][-day][-phone] | P0.21 Delete account | Figma's sample (username amina.bk); typed has it typed, email is an account without a username | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#delete-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        let pc = use_pc();
+        let sidebar = use_sidebar();
+        let section = RwSignal::new("settings");
+        let nothing = Callback::new(|_| ());
+        let delete_state = RwSignal::new(match state.as_str() {
+            "deleting" => DeleteState::Deleting,
+            "error" => DeleteState::Error(wameedh_core::ErrorCode::D500),
+            "deleted" => DeleteState::Deleted(true),
+            _ => DeleteState::Full,
+        });
+        let confirming = RwSignal::new(false);
+        if state == "confirm" {
+            set_timeout(
+                move || confirming.set(true),
+                std::time::Duration::from_millis(50),
+            );
+        }
+        let email = state == "email";
+        let typed = RwSignal::new(if state == "typed" {
+            "amina.bk".to_string()
+        } else {
+            String::new()
+        });
+        let expected = Signal::stored(if email {
+            "amina.bk@gmail.com".to_string()
+        } else {
+            "amina.bk".to_string()
+        });
+        let screen = move || {
+            view! {
+                <DeleteAccount state=delete_state confirming=confirming expected=expected
+                    has_username=Signal::stored(!email) typed=typed on_back=nothing
+                    on_delete=Callback::new(move |_| ()) on_close=nothing />
+            }
+        };
+        return view! {
+            <main id="app">
+                <Show when=move || pc.get() fallback=move || view! { <div class="delete-phone">{screen}</div> }>
+                    <PcShell expanded=sidebar tools=Vec::new() selected=section>{screen}</PcShell>
+                </Show>
+            </main>
+        }
+        .into_any();
+    }
     // address: #settings-{full,signing,offline,visitor}[-ar|-fr][-day][-phone] | P0.20 Settings | Signed in as Figma's sample (visitor: without Notifications and Log out); signing opens the Log out sheet | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -634,7 +704,7 @@ pub fn App() -> impl IntoView {
             view! {
                 <Settings signed_in=signed_in offline=offline signing_out=signing_out pc=pc
                     on_back=nothing on_terms=nothing on_github=nothing
-                    on_sign_out=Callback::new(move |_| signing_out.set(false)) />
+                    on_sign_out=Callback::new(move |_| signing_out.set(false)) on_delete=nothing />
             }
         };
         return view! {
@@ -1054,6 +1124,8 @@ enum Route {
     Settings,
     /// P0.03, from Settings, Terms and conditions (a 404 page for now).
     Terms,
+    /// P0.21, from the last row of Settings.
+    DeleteAccount,
 }
 
 /// Set while the person is on GitHub's page, so the app knows the address it comes
@@ -1558,12 +1630,71 @@ fn AppShell(
         pc_section.set("me");
         route.set(Route::Tabs);
     });
+    // P0.21 Delete account: the server deletes the sign-in; this device then forgets it
+    // and keeps showing "Your account is deleted" until Close the app.
+    let delete_state = RwSignal::new(DeleteState::Full);
+    let delete_confirming = RwSignal::new(false);
+    let delete_expected = Signal::derive(move || {
+        account
+            .profile
+            .get()
+            .and_then(|p| p.username)
+            .filter(|u| !u.is_empty())
+            .or_else(|| account.session.get().and_then(|s| s.user.email))
+            .unwrap_or_default()
+    });
+    let has_username = Signal::derive(move || {
+        account
+            .profile
+            .get()
+            .and_then(|p| p.username)
+            .is_some_and(|u| !u.is_empty())
+    });
+    let delete_now = Callback::new(move |typed: String| {
+        let (Some(supa), Some(session)) = (crate::session::supa(), account.session.get_untracked())
+        else {
+            delete_state.set(DeleteState::Error(wameedh_core::ErrorCode::A401));
+            return;
+        };
+        let lang = ui.lang.get_untracked().tag();
+        leptos::task::spawn_local(async move {
+            match supa.delete_account(&session, &typed, lang).await {
+                Ok(emailed) => {
+                    delete_state.set(DeleteState::Deleted(emailed));
+                    account.sign_out();
+                }
+                Err(code) => delete_state.set(DeleteState::Error(code)),
+            }
+        });
+    });
+    let close_app = Callback::new(move |_| {
+        if is_web() {
+            delete_state.set(DeleteState::Full);
+            tab.set(TabId::Me);
+            pc_section.set("me");
+            route.set(Route::Tabs);
+        } else {
+            quit_app();
+        }
+    });
+    let delete_screen = move || {
+        view! {
+            <DeleteAccount state=delete_state confirming=delete_confirming expected=delete_expected
+                has_username=has_username
+                on_back=Callback::new(move |_| {
+                    delete_state.set(DeleteState::Full);
+                    route.set(if pc.get_untracked() { Route::Tabs } else { Route::Settings })
+                })
+                on_delete=delete_now on_close=close_app />
+        }
+    };
     let settings = move || {
         use crate::screens::settings::Settings;
         view! {
             <Settings signed_in=Signal::derive(move || account.signed_in()) offline=offline signing_out=signing_out
                 pc=pc on_back=to_me on_terms=Callback::new(move |_| route.set(Route::Terms))
-                on_github=link_github on_sign_out=sign_out />
+                on_github=link_github on_sign_out=sign_out
+                on_delete=Callback::new(move |_| route.set(Route::DeleteAccount)) />
         }
     };
     // From the code screen: sign-up goes back to Create an account, an email change to
@@ -1632,6 +1763,11 @@ fn AppShell(
                     <PcShell expanded=sidebar tools=Vec::new() selected=pc_section>{settings()}</PcShell>
                 </Show>
             }.into_any(),
+            Route::DeleteAccount => view! {
+                <Show when=move || pc.get() fallback=move || view! { <div class="delete-phone">{delete_screen()}</div> }>
+                    <PcShell expanded=sidebar tools=Vec::new() selected=pc_section>{delete_screen()}</PcShell>
+                </Show>
+            }.into_any(),
             Route::Terms => view! {
                 <NotFound on_back=Callback::new(move |_| {
                     route.set(if pc.get_untracked() { Route::Tabs } else { Route::Settings })
@@ -1651,5 +1787,16 @@ fn AppShell(
                 </Show>
             }.into_any(),
         }}
+    }
+}
+
+/// Ends the Tauri app (the `quit` command in src-tauri), for P0.21 Close the app.
+fn quit_app() {
+    let w = window();
+    if let Ok(internals) = js_sys::Reflect::get(&w, &"__TAURI_INTERNALS__".into())
+        && let Ok(invoke) = js_sys::Reflect::get(&internals, &"invoke".into())
+        && let Ok(invoke) = wasm_bindgen::JsCast::dyn_into::<js_sys::Function>(invoke)
+    {
+        let _ = invoke.call1(&internals, &"quit".into());
     }
 }

@@ -27,6 +27,9 @@ pub fn Sheet(
     /// The buttons start the row instead of ending it (P0.20 Log out, 131:15920).
     #[prop(optional)]
     actions_start: bool,
+    /// On PC a confirm is a 480 dialog, not the 520 panel (P0.21 135:30087).
+    #[prop(optional)]
+    confirm_dialog: bool,
 ) -> impl IntoView {
     let dialog = NodeRef::<html::Dialog>::new();
     let closing = RwSignal::new(false);
@@ -64,6 +67,7 @@ pub fn Sheet(
             class="sheet"
             class:sheet-form=form
             class:sheet-actions-start=actions_start
+            class:sheet-dialog=confirm_dialog
             tabindex="-1"
             class:sheet-closing=move || closing.get()
             class:sheet-dragging=move || drag.with(Option::is_some)

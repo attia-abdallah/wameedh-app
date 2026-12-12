@@ -166,11 +166,11 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.20 Settings | full | phone, pc | 32:4619 / 135:29685 | yes | 12 Dec (`#settings-full`, `-phone`, `-visitor`): en, ar, fr, Frostlight, PC side by side. Language and theme apply at once and are remembered on the device; each theme tile is drawn in its own theme. Phone opens from Me, PC from the sidebar (the sidebar now stays in place while a page scrolls, so Settings is always at its foot). Partly: notification choices are kept on the device until push (phase 2); Telegram and Discord rows link in phase 2 (P2.20 to P2.22); GitHub starts the P0.19 linking; Terms opens the 404 page; the version is the build's real one (Figma shows 2.0.0). A visitor sees Display and About without Log out |
 | P0.20 Settings | signing out | phone | 131:15920 | yes | 12 Dec (`#settings-signing`): Log out asks in the sheet; Sign out forgets the session and Me's saved copy, tells Supabase, and returns to Me as a visitor. PC says "on this computer" (Figma draws the phone only) |
 | P0.20 Settings | offline | phone | 131:15967 | yes | 12 Dec (`#settings-offline`) |
-| P0.21 Delete account | full | phone, pc | 32:4703 / 135:29886 | | |
-| P0.21 Delete account | confirm | phone, pc | 131:16068 / 135:30087 | | |
-| P0.21 Delete account | deleting | phone | 131:16097 | | |
-| P0.21 Delete account | error | phone | 131:16136 | | |
-| P0.21 Delete account | deleted | phone | 131:16179 | | |
+| P0.21 Delete account | full | phone, pc | 32:4703 / 135:29886 | yes | 12 Dec (`#delete-full`, `-typed`, `-email`; en, ar, fr, Frostlight, PC): from the last row of Settings (Delete account under Log out, added to every Settings frame first: the note said it, no frame drew it). The button unlocks when the username is typed, in any case; an account without a username types its email ("Type your email to confirm", agent pick 12 Dec, in the Figma note) |
+| P0.21 Delete account | confirm | phone, pc | 131:16068 / 135:30087 | yes | 12 Dec (`#delete-confirm`): phone sheet; PC the 480 dialog (also used for the PC Log out). The English sheet now says "verify page" like the list (fixed in Figma first). The backdrop is the token one of every sheet, not Figma's raw black |
+| P0.21 Delete account | deleting | phone | 131:16097 | yes | 12 Dec (`#delete-deleting`): /api/account/delete checks the typed text again, moves the person's Drive files to the trash, deletes the sign-in (everything else follows by cascade) |
+| P0.21 Delete account | error | phone | 131:16136 | yes | 12 Dec (`#delete-error`): D-500, or D-503 without a connection |
+| P0.21 Delete account | deleted | phone | 131:16179 | partly | 12 Dec (`#delete-deleted`): the device forgets the session at once. "A copy of this goes to your email" shows only when the server sent it: Gmail needs SMTP_USER and SMTP_PASSWORD in Vercel (abdallah); until then the line is left out. Close the app ends the app; on the web it returns to Me as a visitor |
 | P0.22 Session ended or suspended | suspended | phone, pc | 32:4748 / 135:29387 | | |
 | P0.22 Session ended or suspended | session ended | phone, pc | 32:4773 / 135:29438 | | |
 | P0.22 Session ended or suspended | account closed | phone, pc | 416:63765 / 416:63788 | | |

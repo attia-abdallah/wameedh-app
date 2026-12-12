@@ -407,3 +407,27 @@
   .settings-column { inline-size: 720px; max-inline-size: 100%; box-sizing: border-box; gap: var(--space-16); padding: 0 0 var(--space-40); }
   .theme-preview { block-size: 160px; }
 }
+
+/* P0.21 Delete account (32:4703 phone, 135:29886 PC). Phone: the back arrow, a column
+   8/16/16 in, 12 between blocks, the field and the button at the foot. PC: the 720
+   column of the shell, 16 between blocks, the field right after the lists. */
+.delete-phone { flex: 1; min-block-size: 0; display: flex; flex-direction: column; }
+.delete { flex: 1; min-block-size: 0; display: flex; flex-direction: column; background: var(--page); }
+.delete-body { flex: 1; min-block-size: 0; overflow-y: auto; display: flex; flex-direction: column; }
+.delete-column { flex: 1; display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-8) var(--space-16) var(--space-16); }
+.delete-title, .delete-lead { margin: 0; color: var(--ink); }
+/* Surface, radius 16, a hairline, 12/16 in; the line in Copy. */
+.delete-list {
+  margin: 0; padding: var(--space-12) var(--space-16); color: var(--copy);
+  background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius-card);
+}
+.delete-foot { margin-block-start: auto; display: flex; flex-direction: column; gap: var(--space-12); }
+.delete-foot > .btn { inline-size: 100%; }
+.delete-done { margin: 0; color: var(--copy); }
+.delete-close { display: flex; }
+@media (min-width: 840px) {
+  .delete-nav { display: none; }
+  .delete-body { padding: var(--space-40) var(--space-48) 0; }
+  .delete-column { flex: none; inline-size: 720px; max-inline-size: 100%; box-sizing: border-box; gap: var(--space-16); padding: 0 0 var(--space-40); }
+  .delete-foot { margin-block-start: 0; gap: var(--space-16); }
+}

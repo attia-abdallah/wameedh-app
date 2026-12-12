@@ -229,3 +229,24 @@ settings-signout-title-pc = تسجيل الخروج من وميض على هذا 
 settings-signout-body = تبقى تذاكرك وشهاداتك في حسابك. سجّل الدخول مجددًا لتراها هنا.
 settings-cancel = إلغاء
 settings-signout = تسجيل الخروج
+settings-delete = حذف الحساب
+
+## P0.21 Delete account
+delete-title = احذف حسابك
+delete-cant-undo = لا يمكن التراجع عن هذا.
+delete-removed = يُحذف
+delete-removed-profile = ملفك الشخصي وإجاباته
+delete-kept = يبقى
+delete-kept-certificates = شهاداتك، تبقى صالحة في صفحة التحقق
+delete-confirm-username = اكتب اسم المستخدم للتأكيد
+delete-confirm-email = اكتب بريدك الإلكتروني للتأكيد
+delete-button = حذف الحساب
+delete-sheet-title = حذف حسابك نهائيًا؟
+delete-sheet-body = يُحذف ملفك وترشحاتك وتسليماتك الآن. تبقى الشهادات المؤكدة صالحة في صفحة التحقق. لا يمكن التراجع عن هذا.
+delete-keep = أبقِ حسابي
+delete-for-good = احذف نهائيًا
+delete-error = لم يُحذف حسابك. لم يتغير شيء. حاول مجددًا، أو راسل ⁨wameedh.sc@gmail.com⁩. الخطأ { $code }
+delete-done-title = حُذف حسابك
+delete-done-body = تصلك نسخة من هذا على بريدك. يمكنك إنشاء حساب جديد في أي وقت.
+delete-done-body-no-email = يمكنك إنشاء حساب جديد في أي وقت.
+delete-close = أغلق التطبيق

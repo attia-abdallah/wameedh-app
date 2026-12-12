@@ -32,7 +32,7 @@ async fn code_of(res: reqwest::Response) -> ErrorCode {
 }
 
 impl Supa {
-    async fn call(
+    pub(crate) async fn call(
         &self,
         session: &Session,
         path: &str,

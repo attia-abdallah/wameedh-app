@@ -7,7 +7,9 @@
 //! SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_KEY, GOOGLE_CLIENT_ID,
 //! GOOGLE_CLIENT_SECRET, GOOGLE_DRIVE_REFRESH_TOKEN. None is ever sent to the app.
 
+pub mod account;
 pub mod drive;
+pub mod mail;
 pub mod photo;
 pub mod recover;
 
@@ -204,6 +206,19 @@ impl Service {
             .header("apikey", &self.key);
         // The new secret keys (sb_secret_...) go in `apikey` only; a legacy service_role
         // JWT also goes in Authorization.
+        if self.key.starts_with("sb_secret_") {
+            b
+        } else {
+            b.bearer_auth(&self.key)
+        }
+    }
+
+    /// Supabase Auth's admin API (`/auth/v1/admin/...`) with the service key.
+    pub fn admin(&self, method: reqwest::Method, path: &str) -> reqwest::RequestBuilder {
+        let b = self
+            .client
+            .request(method, format!("{}/auth/v1/admin/{path}", self.url))
+            .header("apikey", &self.key);
         if self.key.starts_with("sb_secret_") {
             b
         } else {
