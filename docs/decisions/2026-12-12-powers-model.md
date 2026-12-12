@@ -1,6 +1,6 @@
 # Titles and powers in the database (12 Dec 2026)
 
-The data model under P0.30 People to P0.39 Audit log, built from vision section 5, R73, R76, and the signed-off Figma (P0.32 Give a title, P0.33 Powers list, P0.34 Titles, P0.35 Right to grant powers). I wrote it while abdallah was away; every choice follows from those sources. The one that needed a call is marked **(call)**, and abdallah can overrule either.
+The data model under P0.30 People to P0.39 Audit log, built from vision section 5, R73, R76, and the signed-off Figma (P0.32 Give a title, P0.33 Powers list, P0.34 Titles, P0.35 Right to grant powers). I wrote it while abdallah was away; every choice follows from those sources. The one that needed a call is marked **(call)**, and abdallah can overrule it.
 
 | Decision | Reason |
 |---|---|

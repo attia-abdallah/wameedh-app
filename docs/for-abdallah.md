@@ -34,7 +34,6 @@ Everything that waits for you, and every decision taken while you were away. Eac
 - **Powers model** (`docs/decisions/2026-12-12-powers-model.md`):
   - The catalogue is the 9 powers Figma draws.
   - The right to grant powers is "Titles and powers, edit", which only the app admin gives.
-  - The app admin is the club account wameedhapp@gmail.com (abdallah, 12 Dec).
 - **Settings:**
   - The version row shows the build's real version (0.0.1 now), not Figma's sample 2.0.0.
   - Notification switches are kept on the device until push exists (phase 2).
