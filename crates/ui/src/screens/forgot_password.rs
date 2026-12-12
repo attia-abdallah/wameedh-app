@@ -14,7 +14,7 @@
 use leptos::prelude::*;
 
 use crate::app::Ui;
-use crate::controls::{Button, CodeField, IconButton, SmallMark, TextField};
+use crate::controls::{Button, CodeField, IconButton, ServerError, SmallMark, TextField};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::verify_email::use_now;
@@ -45,6 +45,8 @@ pub enum ResetState {
     TooMany,
     /// The new password is under 8 characters.
     Short,
+    /// The server failed (D-500, D-503) or the code email didn't go out (N-500).
+    Failed(wameedh_core::ErrorCode),
 }
 
 pub const MIN_PASSWORD: usize = 8;
@@ -94,6 +96,7 @@ pub fn ForgotPassword(
                 <span class="auth-mark"><SmallMark /></span>
                 <h1 class="auth-title t-large-title">{tr("reset-title")}</h1>
                 <p class="auth-sub t-body">{tr("reset-sub")}</p>
+                <ServerError code=Signal::derive(move || match state.get() { ResetState::Failed(c) => Some(c), _ => None }) not_sent="reset-not-sent" />
                 <Show when=move || offline.get()>
                     <p class="form-message t-label-regular" role="status">
                         <IconView icon=Icon::Offline size=18 />
@@ -159,6 +162,7 @@ pub fn ForgotPassword(
                 <span class="auth-mark"><SmallMark /></span>
                 <h1 class="auth-title t-large-title">{tr("verify-title")}</h1>
                 <p class="auth-sub t-body">{sub}</p>
+                <ServerError code=Signal::derive(move || match state.get() { ResetState::Failed(c) => Some(c), _ => None }) not_sent="reset-not-sent" />
                 {move || {
                     let (icon, id) = if offline.get() {
                         (Icon::Offline, "signup-offline")
@@ -216,6 +220,7 @@ pub fn ForgotPassword(
                 <span class="auth-mark"><SmallMark /></span>
                 <h1 class="auth-title t-large-title">{tr("reset-new-title")}</h1>
                 <p class="auth-sub t-body">{tr("reset-new-sub")}</p>
+                <ServerError code=Signal::derive(move || match state.get() { ResetState::Failed(c) => Some(c), _ => None }) not_sent="reset-not-sent" />
                 <TextField label=tr("reset-new-label") value=password error=error
                     kind="password" autocomplete="new-password" />
                 <div class="auth-fill"></div>

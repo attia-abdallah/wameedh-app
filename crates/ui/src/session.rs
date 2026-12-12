@@ -19,7 +19,12 @@ pub struct Account {
     pub profile_error: RwSignal<Option<wameedh_core::ErrorCode>>,
     /// P0.22: suspended, session ended or account closed, shown over everything.
     pub standing: RwSignal<Option<crate::screens::standing::Standing>>,
+    /// P0.20 Log out, for the 6 seconds its Undo shows: what Undo brings back.
+    pub logging_out: RwSignal<Option<(Session, Option<Profile>)>>,
 }
+
+/// How long "You're logged out. Undo" stays (decision 12 Dec).
+pub const UNDO_FOR: std::time::Duration = std::time::Duration::from_secs(6);
 
 impl Account {
     pub fn signed_in(&self) -> bool {
@@ -51,11 +56,47 @@ impl Account {
     pub fn sign_out(&self) {
         let session = self.session.get_untracked();
         self.forget();
-        if let (Some(supa), Some(s)) = (supa(), session) {
-            leptos::task::spawn_local(async move {
-                let _ = supa.auth().sign_out(&s).await;
-            });
+        if let Some(s) = session {
+            tell_signed_out(s);
         }
+    }
+
+    /// P0.20 Log out with Undo (decision 12 Dec): the device is signed out at once,
+    /// and Supabase hears of it only when the 6 seconds of Undo are over.
+    pub fn log_out_with_undo(&self) {
+        let Some(s) = self.session.get_untracked() else {
+            return;
+        };
+        let profile = self.profile.get_untracked();
+        self.forget();
+        self.logging_out.set(Some((s.clone(), profile)));
+        let pending = self.logging_out;
+        set_timeout(
+            move || {
+                let still = pending
+                    .get_untracked()
+                    .is_some_and(|(p, _)| p.access_token == s.access_token);
+                if still {
+                    pending.set(None);
+                    tell_signed_out(s);
+                }
+            },
+            UNDO_FOR,
+        );
+    }
+
+    /// Undo on "You're logged out": the session and Me come back as they were.
+    pub fn undo_log_out(&self) {
+        let Some((s, profile)) = self.logging_out.get_untracked() else {
+            return;
+        };
+        self.logging_out.set(None);
+        store(Some(&s));
+        if let Some(p) = &profile {
+            remember_me(&s.user.id, p);
+        }
+        self.profile.set(profile);
+        self.session.set(Some(s));
     }
 
     /// Reads the profile again (after P0.13 saves a username, Me shows it).
@@ -93,6 +134,14 @@ impl Account {
 
 pub fn supa() -> Option<Supa> {
     SupaConfig::from_build_env().map(Supa::new)
+}
+
+fn tell_signed_out(s: Session) {
+    if let Some(supa) = supa() {
+        leptos::task::spawn_local(async move {
+            let _ = supa.auth().sign_out(&s).await;
+        });
+    }
 }
 
 fn storage() -> Option<web_sys::Storage> {
@@ -135,6 +184,7 @@ pub fn provide_account() -> Account {
         profile: RwSignal::new(stored.as_ref().and_then(|s| remembered_me(&s.user.id))),
         profile_error: RwSignal::new(None),
         standing: RwSignal::new(None),
+        logging_out: RwSignal::new(None),
     };
     provide_context(account);
     if let Some(s) = stored {

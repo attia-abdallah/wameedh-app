@@ -222,11 +222,8 @@ settings-app = About the app
 settings-version = Version { $v }
 settings-log-out = Log out
 settings-offline = You’re offline. Theme and language change now; the rest saves when you’re back
-settings-signout-title = Sign out of Wameedh on this phone?
-settings-signout-title-pc = Sign out of Wameedh on this computer?
-settings-signout-body = Your tickets and certificates stay in your account. Log in again to see them here.
-settings-cancel = Cancel
-settings-signout = Sign out
+settings-logged-out = You’re logged out.
+settings-undo = Undo
 settings-delete = Delete account
 
 ## P0.21 Delete account
@@ -264,3 +261,8 @@ standing-closed-title = This account is closed
 standing-closed-who = { $who }, closed { $on }.
 standing-closed-other = Another account has your student ID: sign in with that one instead.
 standing-closed-button = Sign in with another account
+
+# The server failed above a form (P0.10 to P0.14, 12 Dec).
+server-error = The server answered with an error. Try again in a moment. Error { $code }
+signup-not-sent = We couldn’t send the code to your email, so the account wasn’t created. Try again in a moment. Error N-500
+reset-not-sent = We couldn’t send the code to your email. Try again in a moment. Error N-500

@@ -16,7 +16,7 @@
 use leptos::prelude::*;
 
 use crate::app::Ui;
-use crate::controls::{Button, IconButton, SmallMark, TextField};
+use crate::controls::{Button, IconButton, ServerError, SmallMark, TextField};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 
@@ -36,6 +36,8 @@ pub enum LoginState {
     Unknown,
     /// A-429: too many wrong passwords.
     Locked,
+    /// The server failed (D-500, D-503) or the code email didn't go out (N-500).
+    Failed(wameedh_core::ErrorCode),
 }
 
 #[component]
@@ -97,6 +99,7 @@ pub fn LogIn(
                 <span class="auth-mark"><SmallMark /></span>
                 <h1 class="auth-title t-large-title">{tr("login-title")}</h1>
                 <p class="auth-sub t-body">{tr("login-sub")}</p>
+                <ServerError code=Signal::derive(move || match state.get() { LoginState::Failed(c) => Some(c), _ => None }) not_sent="server-error" />
                 {move || message().map(|(icon, id, error)| view! {
                     <p class="form-message t-label-regular" class:form-message-error=error role="status">
                         <IconView icon=icon size=18 />

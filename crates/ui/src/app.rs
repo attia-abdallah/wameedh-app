@@ -263,6 +263,7 @@ pub fn App() -> impl IntoView {
             "taken" => SignupState::Taken,
             "short" => SignupState::Short,
             "sending" => SignupState::Busy,
+            "notsent" => SignupState::Failed(wameedh_core::ErrorCode::N500),
             _ => SignupState::Idle,
         });
         let live = state == "live";
@@ -762,20 +763,14 @@ pub fn App() -> impl IntoView {
         let sidebar = use_sidebar();
         let section = RwSignal::new("settings");
         let nothing = Callback::new(|_| ());
-        let signing_out = RwSignal::new(false);
-        if state == "signing" {
-            set_timeout(
-                move || signing_out.set(true),
-                std::time::Duration::from_millis(50),
-            );
-        }
-        let signed_in = Signal::stored(state != "visitor");
+        let logged_out = Signal::stored(state == "signing" || state == "undo");
+        let signed_in = Signal::stored(!matches!(state.as_str(), "visitor" | "signing" | "undo"));
         let offline = Signal::stored(state == "offline");
         let screen = move || {
             view! {
-                <Settings signed_in=signed_in offline=offline signing_out=signing_out pc=pc
+                <Settings signed_in=signed_in offline=offline logged_out=logged_out on_undo=nothing
                     on_back=nothing on_terms=nothing on_github=nothing
-                    on_sign_out=Callback::new(move |_| signing_out.set(false)) on_delete=nothing />
+                    on_sign_out=nothing on_delete=nothing />
             }
         };
         return view! {
@@ -881,6 +876,7 @@ pub fn App() -> impl IntoView {
             "wrong" => VerifyState::Wrong,
             "expired" => VerifyState::Expired,
             "many" => VerifyState::TooMany,
+            "server" => VerifyState::Failed(wameedh_core::ErrorCode::D500),
             _ => VerifyState::Idle,
         });
         let resent = RwSignal::new(state == "resent");
@@ -947,6 +943,7 @@ pub fn App() -> impl IntoView {
             "expired" => ResetState::Expired,
             "many" => ResetState::TooMany,
             "short" => ResetState::Short,
+            "notsent" => ResetState::Failed(wameedh_core::ErrorCode::N500),
             _ => ResetState::Idle,
         });
         let ident = RwSignal::new(
@@ -1087,6 +1084,7 @@ pub fn App() -> impl IntoView {
             "loading" => LoginState::Busy,
             "unknown" => LoginState::Unknown,
             "many" => LoginState::Locked,
+            "server" => LoginState::Failed(wameedh_core::ErrorCode::D500),
             _ => LoginState::Idle,
         });
         let nothing = Callback::new(|_| ());
@@ -1526,11 +1524,7 @@ fn AppShell(
                     login.set(LoginState::Idle);
                     account.standing.set(Some(standing));
                 }
-                // The error page comes with its screen.
-                other => {
-                    web_sys::console::warn_1(&format!("{other:?}").into());
-                    login.set(LoginState::Idle);
-                }
+                LoginOutcome::Error(code) => login.set(LoginState::Failed(code)),
             }
         });
     });
@@ -1560,10 +1554,7 @@ fn AppShell(
                     reset_step.set(ResetStep::Code { account, email });
                 }
                 Ok(None) => reset.set(ResetState::Unknown),
-                Err(code) => {
-                    web_sys::console::warn_1(&code.as_str().into());
-                    reset.set(ResetState::Idle);
-                }
+                Err(code) => reset.set(ResetState::Failed(code)),
             }
         });
     });
@@ -1579,10 +1570,7 @@ fn AppShell(
                     reset_step.set(ResetStep::NewPassword(session));
                 }
                 Ok(Err(state)) => reset.set(state),
-                Err(code) => {
-                    web_sys::console::warn_1(&code.as_str().into());
-                    reset.set(ResetState::Idle);
-                }
+                Err(code) => reset.set(ResetState::Failed(code)),
             }
         });
     });
@@ -1602,10 +1590,7 @@ fn AppShell(
                     reset.set(ResetState::Idle);
                     route.set(Route::Tabs);
                 }
-                Err(code) => {
-                    web_sys::console::warn_1(&code.as_str().into());
-                    reset.set(ResetState::Idle);
-                }
+                Err(code) => reset.set(ResetState::Failed(code)),
             }
         });
     });
@@ -1632,10 +1617,7 @@ fn AppShell(
                     signup.set(SignupState::Idle);
                     open_verify(email);
                 }
-                other => {
-                    web_sys::console::warn_1(&format!("{other:?}").into());
-                    signup.set(SignupState::Idle);
-                }
+                SignupOutcome::Error(code) => signup.set(SignupState::Failed(code)),
             }
         });
     });
@@ -1670,10 +1652,10 @@ fn AppShell(
                     open_profile();
                 }
                 VerifyOutcome::Stay(state) => verify.set(state),
-                other => {
-                    web_sys::console::warn_1(&format!("{other:?}").into());
-                    verify.set(VerifyState::Idle);
-                }
+                other => verify.set(VerifyState::Failed(match other {
+                    VerifyOutcome::Error(code) => code,
+                    _ => wameedh_core::ErrorCode::D500,
+                })),
             }
         });
     });
@@ -1691,7 +1673,6 @@ fn AppShell(
     });
     let to_tabs = Callback::new(move |_| route.set(Route::Tabs));
     // P0.20 Settings: phone opens it full screen from Me; PC from the sidebar.
-    let signing_out = RwSignal::new(false);
     let open_settings = Callback::new(move |_| {
         if pc.get_untracked() {
             pc_section.set("settings");
@@ -1699,13 +1680,9 @@ fn AppShell(
             route.set(Route::Settings);
         }
     });
-    let sign_out = Callback::new(move |_| {
-        signing_out.set(false);
-        account.sign_out();
-        tab.set(TabId::Me);
-        pc_section.set("me");
-        route.set(Route::Tabs);
-    });
+    // P0.20 Log out: out at once, Undo for 6 seconds; Settings stays where it is.
+    let sign_out = Callback::new(move |_| account.log_out_with_undo());
+    let undo_log_out = Callback::new(move |_| account.undo_log_out());
     // P0.21 Delete account: the server deletes the sign-in; this device then forgets it
     // and keeps showing "Your account is deleted" until Close the app.
     let delete_state = RwSignal::new(DeleteState::Full);
@@ -1767,8 +1744,7 @@ fn AppShell(
     let settings = move || {
         use crate::screens::settings::Settings;
         view! {
-            <Settings signed_in=Signal::derive(move || account.signed_in()) offline=offline signing_out=signing_out
-                pc=pc on_back=to_me on_terms=Callback::new(move |_| route.set(Route::Terms))
+            <Settings signed_in=Signal::derive(move || account.signed_in()) offline=offline logged_out=Signal::derive(move || account.logging_out.with(Option::is_some)) on_undo=undo_log_out on_back=to_me on_terms=Callback::new(move |_| route.set(Route::Terms))
                 on_github=link_github on_sign_out=sign_out
                 on_delete=Callback::new(move |_| route.set(Route::DeleteAccount)) />
         }

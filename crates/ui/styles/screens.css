@@ -454,3 +454,7 @@
   .standing-key { color: var(--ink); }
   .standing-action { align-self: flex-start; margin-block-start: 0; }
 }
+
+/* An action inside a message ("Undo", P8.02 and P0.20): the message's own words, in Ink. */
+.message-action { padding: 0; border: 0; background: none; font: inherit; color: var(--ink); cursor: pointer; }
+.message-action:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }

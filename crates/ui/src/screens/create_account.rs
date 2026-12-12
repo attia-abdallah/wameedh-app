@@ -11,7 +11,7 @@
 use leptos::prelude::*;
 
 use crate::app::Ui;
-use crate::controls::{Button, IconButton, SmallMark, TextField};
+use crate::controls::{Button, IconButton, ServerError, SmallMark, TextField};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 
@@ -27,6 +27,8 @@ pub enum SignupState {
     Taken,
     /// The password is under 8 characters.
     Short,
+    /// The server failed (D-500, D-503) or the code email didn't go out (N-500).
+    Failed(wameedh_core::ErrorCode),
 }
 
 #[component]
@@ -103,6 +105,7 @@ pub fn CreateAccount(
                 <span class="auth-mark"><SmallMark /></span>
                 <h1 class="auth-title t-large-title">{tr("signup-title")}</h1>
                 <p class="auth-sub t-body">{tr("signup-sub")}</p>
+                <ServerError code=Signal::derive(move || match state.get() { SignupState::Failed(c) => Some(c), _ => None }) not_sent="signup-not-sent" />
                 <Show when=move || offline.get()>
                     <p class="form-message t-label-regular" role="status">
                         <IconView icon=Icon::Offline size=18 />

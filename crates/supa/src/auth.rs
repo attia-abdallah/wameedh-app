@@ -363,13 +363,42 @@ async fn check(res: reqwest::Response) -> Result<reqwest::Response, AuthError> {
         }
         429 => AuthError::Coded(ErrorCode::A429),
         502..=504 | 540 => AuthError::Coded(ErrorCode::D503),
-        _ => AuthError::Coded(ErrorCode::D500),
+        _ => {
+            let body: serde_json::Value = res.json().await.unwrap_or_default();
+            AuthError::Coded(server_error(&body))
+        }
     })
+}
+
+/// A 500 from Supabase Auth: N-500 when the code email couldn't be sent ("Error
+/// sending confirmation email", Gmail refusing the SMTP login), D-500 otherwise.
+fn server_error(body: &serde_json::Value) -> ErrorCode {
+    let text = ["msg", "message", "error_description", "error"]
+        .iter()
+        .filter_map(|k| body.get(*k).and_then(|v| v.as_str()))
+        .collect::<Vec<_>>()
+        .join(" ")
+        .to_lowercase();
+    if text.contains("sending") && text.contains("email") {
+        ErrorCode::N500
+    } else {
+        ErrorCode::D500
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_mail_failure_is_n500() {
+        let body = serde_json::json!({"code": 500, "error_code": "unexpected_failure", "msg": "Error sending confirmation email"});
+        assert_eq!(server_error(&body), ErrorCode::N500);
+        assert_eq!(
+            server_error(&serde_json::json!({"msg": "Database error"})),
+            ErrorCode::D500
+        );
+    }
 
     #[test]
     fn tells_a_taken_email_from_a_new_account() {

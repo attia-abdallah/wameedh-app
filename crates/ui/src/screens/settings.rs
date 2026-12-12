@@ -1,19 +1,18 @@
-//! P0.20 Settings (Figma 32:4619 phone, 135:29685 PC; signing out 131:15920, offline
+//! P0.20 Settings (Figma 32:4619 phone, 135:29685 PC; logged out, undo 131:15920 / 676:117438; offline
 //! 131:15967). Display: the three languages, each written in itself, and two theme
 //! tiles that preview the real colours; one tap applies and is remembered (decision
 //! 11 Dec, direction B). Notifications by type, then the linked accounts (R10:
 //! Telegram, Discord, GitHub with their logos, all optional). About: the privacy
-//! contact, the terms (a 404 page for now), the version, and Log out, which asks
-//! first in a sheet. A visitor sees Display and About without Log out. Offline,
+//! contact, the terms (a 404 page for now), the version, and Log out, which logs out
+//! at once and offers Undo for 6 seconds (decision 12 Dec, rule 318: undo, not "are
+//! you sure"; Figma "logged out, undo"). A visitor sees Display and About without Log out. Offline,
 //! theme and language still change at once; the note says the rest waits.
 
 use leptos::prelude::*;
 use wameedh_core::Lang;
 
 use crate::app::Ui;
-use crate::controls::{
-    Button, ButtonKind, IconButton, ListCard, ListRow, RowEnd, SectionHeader, Sheet,
-};
+use crate::controls::{IconButton, ListCard, ListRow, RowEnd, SectionHeader};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::prefs::{self, Theme};
@@ -47,11 +46,10 @@ fn brand_logo(kind: &'static str) -> impl IntoView {
 pub fn Settings(
     #[prop(into)] signed_in: Signal<bool>,
     #[prop(into)] offline: Signal<bool>,
-    /// The Log out sheet (P0.20 signing out).
-    signing_out: RwSignal<bool>,
-    /// Phone: the full screen with the back arrow. PC: inside the shell.
+    /// Just logged out: "You're logged out. Undo" shows.
     #[prop(into)]
-    pc: Signal<bool>,
+    logged_out: Signal<bool>,
+    on_undo: Callback<()>,
     on_back: Callback<()>,
     on_terms: Callback<()>,
     on_github: Callback<()>,
@@ -134,15 +132,6 @@ pub fn Settings(
                 </div>
             }
         };
-    let sheet_title = Signal::derive(move || {
-        let id = if pc.get() {
-            "settings-signout-title-pc"
-        } else {
-            "settings-signout-title"
-        };
-        t(ui.lang.get(), id, None)
-    });
-
     view! {
         <div class="settings">
             <nav class="auth-nav settings-nav">
@@ -151,6 +140,17 @@ pub fn Settings(
             <div class="settings-body">
                 <div class="settings-column">
                     <h1 class="settings-title t-large-title">{tr("settings")}</h1>
+                    <Show when=move || logged_out.get()>
+                        <p class="form-message form-message-success t-label-regular" role="status">
+                            <IconView icon=Icon::Check size=18 />
+                            <span>
+                                {tr("settings-logged-out")}" "
+                                <button type="button" class="message-action" on:click=move |_| on_undo.run(())>
+                                    {tr("settings-undo")}
+                                </button>
+                            </span>
+                        </p>
+                    </Show>
                     <Show when=move || offline.get()>
                         <p class="form-message t-label-regular" role="status">
                             <IconView icon=Icon::Offline size=18 />
@@ -185,19 +185,13 @@ pub fn Settings(
                         <ListRow title=tr("settings-app") end=RowEnd::Value(version) on_click=nothing />
                         <Show when=move || signed_in.get()>
                             <ListRow title=tr("settings-log-out") destructive=true end=RowEnd::Nothing
-                                on_click=Callback::new(move |_| signing_out.set(true)) />
+                                on_click=on_sign_out />
                             <ListRow title=tr("settings-delete") destructive=true end=RowEnd::Nothing
                                 on_click=on_delete />
                         </Show>
                     </ListCard>
                 </div>
             </div>
-            <Sheet open=signing_out title=sheet_title body=tr("settings-signout-body") form=true actions_start=true confirm_dialog=true
-                actions=Box::new(move || view! {
-                    <Button label=tr("settings-cancel") kind=ButtonKind::Quiet
-                        on_click=Callback::new(move |_| signing_out.set(false)) />
-                    <Button label=tr("settings-signout") on_click=on_sign_out />
-                }.into_any()) />
         </div>
     }
 }

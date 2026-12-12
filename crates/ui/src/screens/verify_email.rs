@@ -12,7 +12,7 @@
 use leptos::prelude::*;
 
 use crate::app::Ui;
-use crate::controls::{Button, CodeField, IconButton, SmallMark};
+use crate::controls::{Button, CodeField, IconButton, ServerError, SmallMark};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 
@@ -31,6 +31,8 @@ pub enum VerifyState {
     Expired,
     /// Supabase's limit on tries (A-429): a new code starts again.
     TooMany,
+    /// The server failed (D-500, D-503) or the code email didn't go out (N-500).
+    Failed(wameedh_core::ErrorCode),
 }
 
 /// The milliseconds clock, ticking each second while the screen is open.
@@ -133,6 +135,7 @@ pub fn VerifyEmail(
                 <span class="auth-mark"><SmallMark /></span>
                 <h1 class="auth-title t-large-title">{tr("verify-title")}</h1>
                 <p class="auth-sub t-body">{sub}</p>
+                <ServerError code=Signal::derive(move || match state.get() { VerifyState::Failed(c) => Some(c), _ => None }) not_sent="reset-not-sent" />
                 {move || message().map(|(icon, id, extra)| view! {
                     <p class=format!("form-message t-label-regular {extra}") role="status">
                         <IconView icon=icon size=18 />

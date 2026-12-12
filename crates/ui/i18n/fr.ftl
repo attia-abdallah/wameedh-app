@@ -221,11 +221,8 @@ settings-app = À propos de l’app
 settings-version = Version { $v }
 settings-log-out = Se déconnecter
 settings-offline = Tu es hors ligne. Le thème et la langue changent tout de suite ; le reste s’enregistre à ton retour
-settings-signout-title = Se déconnecter de Wameedh sur ce téléphone ?
-settings-signout-title-pc = Se déconnecter de Wameedh sur cet ordinateur ?
-settings-signout-body = Tes tickets et certificats restent dans ton compte. Reconnecte-toi pour les revoir ici.
-settings-cancel = Annuler
-settings-signout = Se déconnecter
+settings-logged-out = Tu es déconnecté.
+settings-undo = Annuler
 settings-delete = Supprimer le compte
 
 ## P0.21 Delete account
@@ -263,3 +260,8 @@ standing-closed-title = Ce compte est fermé
 standing-closed-who = { $who }, fermé le { $on }.
 standing-closed-other = Un autre compte a ton matricule : connecte-toi plutôt avec celui-là.
 standing-closed-button = Se connecter avec un autre compte
+
+# The server failed above a form (P0.10 to P0.14, 12 Dec).
+server-error = Le serveur a répondu par une erreur. Réessaie dans un instant. Erreur { $code }
+signup-not-sent = Le code n’a pas pu être envoyé à ton e-mail, donc le compte n’a pas été créé. Réessaie dans un instant. Erreur N-500
+reset-not-sent = Le code n’a pas pu être envoyé à ton e-mail. Réessaie dans un instant. Erreur N-500

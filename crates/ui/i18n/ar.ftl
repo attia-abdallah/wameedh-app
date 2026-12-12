@@ -226,11 +226,8 @@ settings-app = حول التطبيق
 settings-version = الإصدار { $v }
 settings-log-out = تسجيل الخروج
 settings-offline = أنت دون اتصال. يتغير المظهر واللغة الآن، والباقي يُحفظ عند عودتك
-settings-signout-title = تسجيل الخروج من وميض على هذا الهاتف؟
-settings-signout-title-pc = تسجيل الخروج من وميض على هذا الحاسوب؟
-settings-signout-body = تبقى تذاكرك وشهاداتك في حسابك. سجّل الدخول مجددًا لتراها هنا.
-settings-cancel = إلغاء
-settings-signout = تسجيل الخروج
+settings-logged-out = تم تسجيل خروجك.
+settings-undo = تراجع
 settings-delete = حذف الحساب
 
 ## P0.21 Delete account
@@ -268,3 +265,8 @@ standing-closed-title = هذا الحساب مغلق
 standing-closed-who = { $who }، أُغلق { $on }.
 standing-closed-other = حساب آخر يحمل رقم طالبك: ادخل به بدلًا من هذا.
 standing-closed-button = ادخل بحساب آخر
+
+# The server failed above a form (P0.10 to P0.14, 12 Dec).
+server-error = ردّ الخادم بخطأ. حاول بعد لحظة. الخطأ { $code }
+signup-not-sent = تعذّر إرسال الرمز إلى بريدك، فلم يُنشأ الحساب. حاول بعد لحظة. الخطأ N-500
+reset-not-sent = تعذّر إرسال الرمز إلى بريدك. حاول بعد لحظة. الخطأ N-500
