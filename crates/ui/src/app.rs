@@ -873,6 +873,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><AppShell account=account start_on_me=true offline_sample=offline_sample /></main> }
             .into_any();
     }
+    // address: #grant-{full,add,take,error}[-ar|-fr][-day][-phone] | P0.35 Right to grant powers | Figma's abdallah and Mahdi Haddad (34:4502) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#grant-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::grant_right::GrantRightPreview state=state /></main> }
+            .into_any();
+    }
     // address: #titles-{full,new,noname,saving,saved,failed,delete}[-ar|-fr][-day][-phone] | P0.34 Titles | Figma's six titles, Media team open (34:4293) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -1713,8 +1741,70 @@ fn AppShell(
             }
         });
     });
+    // P0.35 Right to grant powers: Ctrl K, inside People, for the app admin.
+    use crate::screens::grant_right::{GrantRight, GrantState};
+    let grant_open = RwSignal::new(false);
+    let grant_state = RwSignal::new(GrantState::Loading);
+    let grant_failed = RwSignal::new(None::<String>);
+    let load_grant = move || {
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                grant_state.set(GrantState::Error("D-503".into()));
+                return;
+            };
+            match supa.grant_right_list(&s).await {
+                Ok(list) => grant_state.set(GrantState::Ready(list)),
+                Err(code) => grant_state.set(GrantState::Error(code.as_str().into())),
+            }
+        });
+    };
+    let change_grant = move |add: bool, id: String| {
+        grant_failed.set(None);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                grant_failed.set(Some("D-503".into()));
+                return;
+            };
+            let done = if add {
+                supa.give_grant_right(&s, &id).await
+            } else {
+                supa.take_grant_right(&s, &id).await
+            };
+            match done {
+                Ok(()) => load_grant(),
+                Err(code) => grant_failed.set(Some(code.as_str().into())),
+            }
+        });
+    };
+    let grant_people = Signal::derive(move || match people_state.get() {
+        PeopleState::Ready(list) => Some(list),
+        _ => None,
+    });
     let palette_pages = Signal::derive(move || {
         let mut pages = Vec::new();
+        if account.powers.with(|p| p.app_admin) {
+            pages.push(crate::controls::PaletteItem {
+                icon: crate::icons::Icon::People,
+                title: crate::i18n::t(ui.lang.get(), "grant-title", None),
+                meta: None,
+                run: Callback::new(move |_| {
+                    giving.set(None);
+                    person_open.set(None);
+                    powers_open.set(false);
+                    titles_open.set(false);
+                    pc_section.set("people");
+                    grant_failed.set(None);
+                    grant_state.set(GrantState::Loading);
+                    grant_open.set(true);
+                    if !people_loaded.get_untracked() {
+                        load_people();
+                    }
+                    load_grant();
+                }),
+            });
+        }
         if account.powers.with(|p| p.app_admin) {
             pages.push(crate::controls::PaletteItem {
                 icon: crate::icons::Icon::People,
@@ -1724,6 +1814,7 @@ fn AppShell(
                     giving.set(None);
                     person_open.set(None);
                     powers_open.set(false);
+                    grant_open.set(false);
                     pc_section.set("people");
                     title_save.set(TitleSaveState::Idle);
                     titles_state.set(TitlesState::Loading);
@@ -1743,6 +1834,7 @@ fn AppShell(
                 giving.set(None);
                 person_open.set(None);
                 titles_open.set(false);
+                grant_open.set(false);
                 pc_section.set("people");
                 powers_open.set(true);
                 load_powers();
@@ -1755,6 +1847,7 @@ fn AppShell(
         tab.track();
         powers_open.set(false);
         titles_open.set(false);
+        grant_open.set(false);
     });
     let person_screen = move |phone: bool| {
         view! {
@@ -2462,6 +2555,12 @@ fn AppShell(
                 }>
                     <PcShell expanded=sidebar tools=manage_tools selected=pc_section pages=palette_pages>
                         <Show when=move || pc_section.get() == "me">{me(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && grant_open.get()>
+                            <GrantRight state=grant_state people=grant_people failed=grant_failed phone=false
+                                on_add=Callback::new(move |id| change_grant(true, id))
+                                on_take_back=Callback::new(move |id| change_grant(false, id))
+                                on_retry=Callback::new(move |_| { grant_state.set(GrantState::Loading); load_grant() }) />
+                        </Show>
                         <Show when=move || pc_section.get() == "people" && titles_open.get()>
                             <Titles state=titles_state catalogue=catalogue open=title_open save=title_save phone=false
                                 on_save=save_title on_delete=delete_title
@@ -2472,9 +2571,9 @@ fn AppShell(
                                 on_retry=Callback::new(move |_| load_powers()) />
                         </Show>
                         <Show when=move || pc_section.get() == "settings">{settings()}</Show>
-                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && giving.get().is_none() && person_open.get().is_none()>{people_screen(false)}</Show>
-                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && giving.get().is_none() && person_open.get().is_some()>{person_screen(false)}</Show>
-                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && giving.get().is_some()>{move || give_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_none() && person_open.get().is_none()>{people_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_none() && person_open.get().is_some()>{person_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_some()>{move || give_screen(false)}</Show>
                     </PcShell>
                 </Show>
             }.into_any(),

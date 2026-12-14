@@ -96,6 +96,20 @@ pub struct PowerInfo {
     pub description: Option<Names>,
 }
 
+/// One row of P0.35 Right to grant powers.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Delegate {
+    pub id: String,
+    pub full_name: String,
+    #[serde(default)]
+    pub app_admin: bool,
+    /// The day the right was given (YYYY-MM-DD); none for the app admin.
+    #[serde(default)]
+    pub since: Option<String>,
+    #[serde(default)]
+    pub gender: Option<String>,
+}
+
 /// One title of P0.34 Titles.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TitleInfo {
@@ -394,6 +408,26 @@ impl Supa {
     }
 
     /// P0.30. A-403 without the power to open People.
+    /// P0.35: the app admin, then everyone given the right to grant.
+    pub async fn grant_right_list(&self, session: &Session) -> Result<Vec<Delegate>, ErrorCode> {
+        let v = self.rpc(session, "grant_right_list", json!({})).await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P0.35: let someone give titles and powers.
+    pub async fn give_grant_right(&self, session: &Session, person: &str) -> Result<(), ErrorCode> {
+        self.rpc(session, "give_grant_right", json!({ "person": person }))
+            .await?;
+        Ok(())
+    }
+
+    /// P0.35: take the right back; what they gave stays.
+    pub async fn take_grant_right(&self, session: &Session, person: &str) -> Result<(), ErrorCode> {
+        self.rpc(session, "take_grant_right", json!({ "person": person }))
+            .await?;
+        Ok(())
+    }
+
     /// P0.34: every title but App admin, with its holders and powers.
     pub async fn titles_overview(&self, session: &Session) -> Result<Vec<TitleInfo>, ErrorCode> {
         let v = self.rpc(session, "titles_overview", json!({})).await?;

@@ -231,10 +231,10 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.34 Titles | saved | phone, pc | 455:12110 / 134:22686 | yes | 14 Dec: `#titles-saved`. Figma's words, counted ("1 person ... keeps"); "Saved." when nobody holds it. |
 | P0.34 Titles | error, not saved | phone, pc | 455:12395 / 134:22903 | yes | 14 Dec: `#titles-failed`. The banner with the code; the changes stay. |
 | P0.34 Titles | delete | phone, pc | 455:12684 / 134:23122 | yes | 14 Dec: `#titles-delete`. The 480 confirm; holders counted ("Nobody has it" when none). President and Member have no Delete: the app relies on them. |
-| P0.35 Right to grant powers | full | phone, pc | 455:18639 / 34:4502 | | |
-| P0.35 Right to grant powers | add someone | phone, pc | 455:19331 / 134:23191 | | |
-| P0.35 Right to grant powers | take back | phone, pc | 455:19524 / 134:23235 | | |
-| P0.35 Right to grant powers | error | phone, pc | 455:19708 / 134:23274 | | |
+| P0.35 Right to grant powers | full | phone, pc | 455:18639 / 34:4502 | yes | 14 Dec: `#grant-full`, `-phone`, `-ar`. The app admin first ("Always"), then everyone given the right, since when. PC opens it from Ctrl K for the app admin; Figma draws no other way in. Phone columns fixed so names don't break mid-word (Figma's phone frame squeezes them: slip). |
+| P0.35 Right to grant powers | add someone | phone, pc | 455:19331 / 134:23191 | yes | 14 Dec: `#grant-add`. The 480 dialog; Who matches name or username among people who can't yet; the button names who will be added and stays off until someone matches. |
+| P0.35 Right to grant powers | take back | phone, pc | 455:19524 / 134:23235 | yes | 14 Dec: `#grant-take`, `-ar`. Says he, she or they from Gender; what they gave stays. |
+| P0.35 Right to grant powers | error | phone, pc | 455:19708 / 134:23274 | yes | 14 Dec: `#grant-error`. The banner above the table. |
 | P0.36 Suspend or ban | full | phone, pc | 455:21567 / 34:4627 | | |
 | P0.36 Suspend or ban | ban | phone, pc | 455:22311 / 134:23410 | | |
 | P0.36 Suspend or ban | suspending | phone, pc | 455:22486 / 134:23549 | | |

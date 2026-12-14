@@ -503,3 +503,25 @@ titles-delete-body = { $n ->
 titles-delete-body-none = Nobody has it. The log keeps that it existed.
 titles-delete-confirm = Delete the title
 titles-error = Titles didn’t load
+
+## P0.35 Right to grant powers
+grant-title = Who can give titles and powers
+grant-lead = Only you, the app admin, can by default. People you add here can give any title and power they hold themselves, never more.
+grant-col-person = Person
+grant-col-since = Since
+grant-app-admin = { $name } (app admin)
+grant-always = Always
+grant-take = Take back
+grant-add = Add someone
+grant-add-title = Let someone give titles and powers
+grant-add-body = They can give any title and power they hold themselves, never more.
+grant-who-helper = Search by name or username
+grant-add-who = Add { $name }
+grant-take-title = Take back from { $name }?
+grant-take-body = Titles and powers { $gender ->
+    [female] she already gave stay. She can’t
+    [male] he already gave stay. He can’t
+   *[other] already given stay. They can’t
+} give new ones.
+grant-failed = That didn’t save. Nothing changed. Try again. Error { $code }
+grant-error = This list didn’t load

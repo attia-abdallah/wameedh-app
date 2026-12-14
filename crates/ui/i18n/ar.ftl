@@ -518,3 +518,24 @@ titles-delete-body = { $n ->
 titles-delete-body-none = لا أحد يحمله. يحتفظ السجل بأنه كان موجودًا.
 titles-delete-confirm = حذف اللقب
 titles-error = لم تُحمَّل الألقاب
+
+## P0.35 Right to grant powers
+grant-title = من يمكنه منح الألقاب والصلاحيات
+grant-lead = افتراضيًا أنت وحدك، مدير التطبيق، من يمكنه ذلك. من تضيفهم هنا يمنحون أي لقب أو صلاحية يملكونها هم، لا أكثر.
+grant-col-person = الشخص
+grant-col-since = منذ
+grant-app-admin = { $name } (مدير التطبيق)
+grant-always = دائمًا
+grant-take = سحب
+grant-add = إضافة شخص
+grant-add-title = السماح لشخص بمنح الألقاب والصلاحيات
+grant-add-body = يمنح أي لقب أو صلاحية يملكها هو، لا أكثر.
+grant-who-helper = ابحث بالاسم أو اسم المستخدم
+grant-add-who = إضافة { $name }
+grant-take-title = السحب من { $name }؟
+grant-take-body = تبقى الألقاب والصلاحيات التي { $gender ->
+    [female] منحتها. لا يمكنها
+   *[other] منحها. لا يمكنه
+} منح جديدة.
+grant-failed = لم يُحفظ ذلك. لم يتغير شيء. حاول مجددًا. الخطأ { $code }
+grant-error = لم تُحمَّل هذه القائمة

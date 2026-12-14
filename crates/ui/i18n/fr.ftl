@@ -500,3 +500,25 @@ titles-delete-body = { $n ->
 titles-delete-body-none = Personne ne l’a. Le journal garde qu’il a existé.
 titles-delete-confirm = Supprimer le titre
 titles-error = Les titres ne se sont pas chargés
+
+## P0.35 Right to grant powers
+grant-title = Qui peut donner des titres et des pouvoirs
+grant-lead = Par défaut, toi seul, l’administrateur de l’app, le peux. Les personnes ajoutées ici peuvent donner tout titre et pouvoir qu’elles ont elles-mêmes, jamais plus.
+grant-col-person = Personne
+grant-col-since = Depuis
+grant-app-admin = { $name } (administrateur de l’app)
+grant-always = Toujours
+grant-take = Retirer
+grant-add = Ajouter quelqu’un
+grant-add-title = Permettre à quelqu’un de donner titres et pouvoirs
+grant-add-body = Cette personne peut donner tout titre et pouvoir qu’elle a, jamais plus.
+grant-who-helper = Cherche par nom ou nom d’utilisateur
+grant-add-who = Ajouter { $name }
+grant-take-title = Retirer à { $name } ?
+grant-take-body = Les titres et pouvoirs { $gender ->
+    [female] qu’elle a déjà donnés restent. Elle ne peut plus
+    [male] qu’il a déjà donnés restent. Il ne peut plus
+   *[other] déjà donnés restent. Plus moyen
+} en donner de nouveaux.
+grant-failed = Ça n’a pas été enregistré. Rien n’a changé. Réessaie. Erreur { $code }
+grant-error = Cette liste ne s’est pas chargée
