@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(10);
+select plan(11);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
 select ('00000000-0000-7000-8000-0000000002' || n)::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated',
@@ -30,14 +30,18 @@ select throws_ok($$select public.suspend_person('00000000-0000-7000-8000-0000000
 select lives_ok($$select public.suspend_person('00000000-0000-7000-8000-000000000202', current_date + 30,
   'Repeated no-shows at workshops she applied to.')$$, 'the admin suspends Amina');
 select is((public.standing_of('00000000-0000-7000-8000-000000000202') ->> 'until')::date, current_date + 30, 'until the date');
+reset role;
 select is((select banned_until from auth.users where id = '00000000-0000-7000-8000-000000000202'), null,
   'a suspension doesn''t stop signing in');
+set local role authenticated;
 select lives_ok($$select public.suspend_person('00000000-0000-7000-8000-000000000202', null, 'Banned.')$$, 'then bans her');
-select ok((select banned_until > now() from auth.users where id = '00000000-0000-7000-8000-000000000202'), 'a ban stops signing in');
-select lives_ok($$select public.end_suspension('00000000-0000-7000-8000-000000000202')$$, 'and ends it');
-select ok(public.standing_of('00000000-0000-7000-8000-000000000202') = '{"may": true}'::jsonb
-  and (select banned_until is null from auth.users where id = '00000000-0000-7000-8000-000000000202'), 'she is back');
 reset role;
+select ok((select banned_until > now() from auth.users where id = '00000000-0000-7000-8000-000000000202'), 'a ban stops signing in');
+set local role authenticated;
+select lives_ok($$select public.end_suspension('00000000-0000-7000-8000-000000000202')$$, 'and ends it');
+select is(public.standing_of('00000000-0000-7000-8000-000000000202'), '{"may": true}'::jsonb, 'nothing is running');
+reset role;
+select ok((select banned_until is null from auth.users where id = '00000000-0000-7000-8000-000000000202'), 'she can sign in again');
 
 select * from finish();
 rollback;
