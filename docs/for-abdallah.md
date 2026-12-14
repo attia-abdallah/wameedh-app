@@ -133,7 +133,11 @@ Everything that waits for you, and every decision taken while you were away. Eac
     - **The data is live:** applied to the database after CI passed.
     - **The screens aren't on app.wameedh.tech yet:** they wait for your yes to deploy.
 
-- **Waiting on your yes: deploy to app.wameedh.tech.** Give a title, Powers list, Titles, Who can give titles and powers, Suspend or ban, Close the account, Past boards and the Audit log are built and their data is live, but the website still runs the last version you approved. Say "deploy" when you want to try them there.
+- **Deployed 14 Dec night (you asked to see everything in the app before reviewing):** app.wameedh.tech now has every screen built so far. How to open each one, signed in as the app admin:
+  - **People** (sidebar, Manage): the list; open someone for their page (Suspend or ban, Close the account, Give a title are on it).
+  - **Ctrl K** (or the search field at the top of the sidebar) then type: "Who can give titles and powers", "Titles", "Powers", "Audit log", "Past boards".
+  - On a phone, these Ctrl K pages have no way in yet (Figma draws none); use a PC or the web on a computer.
+  - Past boards is empty until a mandate ends (the Handover, P0.48), or until adding boards by hand is built (For later).
 - **Calls I made on my own for Suspend or ban (P0.36, 14 Dec), overrule any:**
   - **Who:** only the president and you see Suspend, on someone's page on PC. Nobody can suspend themselves or you.
   - **The phone can't open it yet:** Figma draws no Suspend button on the phone's person page. The dialog and the "suspended" banner work on the phone once there is a way in.
@@ -199,10 +203,10 @@ Everything that waits for you, and every decision taken while you were away. Eac
     - The five filters from Figma; Attendance overrides, Certificates and Write-offs find nothing until their phases.
     - Checked against Figma side by side, in English and Arabic, on PC and phone.
     - Every call I made is in the Audit log list above (who reads it, Ctrl K, 500 newest, no date filter, no filters on the phone, what isn't logged yet, your private note R17 not drawn).
-  - **Still waiting on your yes:** deploying all of this to app.wameedh.tech.
+  - **Deployed** (see "Deployed 14 Dec night").
   - Next in the plan: P0.40 Profile questions.
 - **My last message on 14 Dec night, word for word in short (to check later):**
-  - Past boards and Audit log are built and their data is in the database; the screens aren't on app.wameedh.tech until you say "deploy".
+  - Past boards and Audit log are built and their data is in the database; (now deployed, see "Deployed 14 Dec night").
   - "For later": the Alumni map (where former members are now, from Boumerdès, tap a place to see everyone) and adding past boards by hand as app admin. Both drawn in Figma first.
   - Past boards: CI caught that someone signed out could call it (they got nothing back); blocked, CI passed, applied.
   - Audit log: PC table (when, who, what) with the entry beside it; phone list, each entry its own page; sentences in your language with built-in titles translated; Figma's five filters (three find nothing until their phases); matched to Figma in English and Arabic, PC and phone; CI passed, applied, local checks passed.
