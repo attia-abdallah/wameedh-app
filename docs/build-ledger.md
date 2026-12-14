@@ -240,10 +240,10 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.36 Suspend or ban | suspending | phone, pc | 455:22486 / 134:23549 | yes | 14 Dec: the button spins (`busy`), the same Button state as everywhere |
 | P0.36 Suspend or ban | done | phone, pc | 456:364 / 134:23685 | yes | 14 Dec (`#suspend-done`, `-phone`): the banner under the header, then End the suspension now (End the ban now after a ban). Sessions end at once in the database; a ban also stops signing in |
 | P0.36 Suspend or ban | error | phone, pc | 455:22826 / 134:23825 | yes | 14 Dec (`#suspend-error`): the banner at the top of the sheet, D-500, nothing changed |
-| P0.38 Past boards | full | phone, pc | 135:23980 / 34:4920 | | |
-| P0.38 Past boards | empty | pc | 135:23479 | | |
-| P0.38 Past boards | loading | pc | 135:23642 | | |
-| P0.38 Past boards | error | pc | 135:23818 | | |
+| P0.38 Past boards | full | phone, pc | 135:23980 / 34:4920 | yes | 14 Dec (`#boards-full`, `-phone`, `-ar`): each ended mandate newest first, its board in board order (the title's place, President first), as saved by the Handover (P0.48, `past_mandates`, only titles shown on the board, R76). Year as an 18 headline over a list card. Figma's rows open the public profile (P0.45), not built yet: until then the rows carry no chevron and don't open. Club isn't built, so it opens from Ctrl K "Past boards" for everyone (phone: no way in yet) |
+| P0.38 Past boards | empty | pc | 135:23479 | yes | 14 Dec (`#boards-empty`): "The first one appears when you end the 2026–2027 mandate.", the mandate from today (September to August) |
+| P0.38 Past boards | loading | pc | 135:23642 | yes | 14 Dec (`#boards-loading`): skeleton rows under the title |
+| P0.38 Past boards | error | pc | 135:23818 | yes | 14 Dec (`#boards-error`): Past boards didn't load, the error code, Try again |
 | P0.39 Audit log | full | phone, pc | 135:24654 / 34:5068 | | |
 | P0.39 Audit log | loading | pc | 135:24035 | | |
 | P0.39 Audit log | empty filter | pc | 135:24269 | | |

@@ -601,3 +601,9 @@ close-done = تم
 close-try-again = حاول مجددًا
 close-failed = لم يُغلق: لم يستجب خادم النادي. لم يتغير شيء؛ حاول مجددًا. الخطأ { $code }
 person-close-account = إغلاق الحساب
+
+## P0.38 Past boards
+boards-title = المكاتب السابقة
+boards-empty = لا مكاتب سابقة بعد
+boards-empty-body = يظهر أولها عندما تنهي عهدة { $years }.
+boards-error = لم تُحمَّل المكاتب السابقة

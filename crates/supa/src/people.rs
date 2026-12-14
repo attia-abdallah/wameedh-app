@@ -96,6 +96,23 @@ pub struct PowerInfo {
     pub description: Option<Names>,
 }
 
+/// P0.38: one past mandate's board, in board order.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PastBoard {
+    pub start_year: i32,
+    #[serde(default)]
+    pub people: Vec<BoardMember>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct BoardMember {
+    /// Their account, while it exists.
+    #[serde(default)]
+    pub person: Option<String>,
+    pub full_name: String,
+    pub title: String,
+}
+
 /// P0.31b: what Close the account says.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Closing {
@@ -468,6 +485,12 @@ impl Supa {
         let v = self
             .rpc(session, "standing_of", json!({ "target": person }))
             .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P0.38: every past board, newest first.
+    pub async fn past_boards(&self, session: &Session) -> Result<Vec<PastBoard>, ErrorCode> {
+        let v = self.rpc(session, "past_boards", json!({})).await?;
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
     }
 

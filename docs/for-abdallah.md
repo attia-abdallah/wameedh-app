@@ -133,7 +133,7 @@ Everything that waits for you, and every decision taken while you were away. Eac
     - **The data is live:** applied to the database after CI passed.
     - **The screens aren't on app.wameedh.tech yet:** they wait for your yes to deploy.
 
-- **Waiting on your yes: deploy to app.wameedh.tech.** Give a title, Powers list, Titles, Who can give titles and powers, Suspend or ban and Close the account are built and their data is live, but the website still runs the last version you approved. Say "deploy" when you want to try them there.
+- **Waiting on your yes: deploy to app.wameedh.tech.** Give a title, Powers list, Titles, Who can give titles and powers, Suspend or ban, Close the account and Past boards are built and their data is live, but the website still runs the last version you approved. Say "deploy" when you want to try them there.
 - **Calls I made on my own for Suspend or ban (P0.36, 14 Dec), overrule any:**
   - **Who:** only the president and you see Suspend, on someone's page on PC. Nobody can suspend themselves or you.
   - **The phone can't open it yet:** Figma draws no Suspend button on the phone's person page. The dialog and the "suspended" banner work on the phone once there is a way in.
@@ -166,6 +166,11 @@ Everything that waits for you, and every decision taken while you were away. Eac
     - Reopening later: a closed account keeps the button on its page; it opens the "closed" dialog with Open it again.
   - **Calls I made on my own (details in the two lists above):** the five "Until" dates; no way in on the phone yet (Figma draws none); logging out reaches their phone within the hour; "applications are withdrawn" starts working with workshops (phase 1); equal-half choice buttons in the Ban frame; dates keep their year.
   - Next in the plan: P0.38 Past boards.
+- **Calls I made on my own for Past boards (P0.38, 14 Dec), overrule any:**
+  - **Where it opens:** Figma draws it inside Club, which isn't built yet, so for now it opens from Ctrl K "Past boards", for everyone signed in. The phone has no way in yet.
+  - **Rows don't open yet:** in Figma a name opens the person's public profile (P0.45), not built yet; until then the rows have no chevron.
+  - **It stays empty until the first Handover** (P0.48) saves a board; only titles "Shown on the board" go in. Nobody can edit a saved board.
+  - **Not public yet:** only people signed in see it; the website's public part comes with the website.
 ## Waiting on later phases
 
 - **Change someone's join date ("Member since"): it is in the design after all.** P0.31's "Filled by admins" has "Joined the club"; Member since follows it (the account's month while it is empty). The database keeps it now; changing it from the page comes with the field editor (P0.40b).
@@ -173,6 +178,7 @@ Everything that waits for you, and every decision taken while you were away. Eac
 - **For later (you, 14 Dec): a stricter student ID check for people signing up themselves.** It starts with two 2-digit years side by side, the second the same as the first or one more: 2424, 2324, 2526 and 2626 pass, 2529 doesn't (it is not the year 2024). Your call before I build it: is "the same year twice" (2424) right, as you wrote, and is the rest still 8 digits (12 in all)?
 - **For later (you, 14 Dec): the app admin changes anyone's information** (name, username, phone, profile answers, locked ones included), from the person's page (P0.31). Every change goes in the log. Drawn in Figma first.
 - **For later (you, 14 Dec): a back arrow on every page opened inside Manage.** On the phone, People opened from Manage has no way back to the Manage list; every page reached this way (People, a person, Give a title, Titles, Powers...) gets the back arrow, drawn the way the design already does it (the same arrow and place as the other phone pages, Arabic mirrored). Checked page by page, drawn in Figma first where a frame lacks it.
+- **For later (you, 14 Dec): filter People by "Doesn't want to appear in posts".** A filter in People (P0.30, next to Level, Titles and the others) that lists only the people who turned on "Doesn't want to appear in posts" (Filled by admins), so the media team can check a picture before posting it. Drawn in Figma first (P0.30 filters, phone and PC).
 - **For later (you, 14 Dec): delete someone else's account.** Not designed; for now the app admin closes an account instead (P0.31b: can't sign in, history stays, can be opened again). Drawn in Figma first when you want it.
 
 - People's "Inactive" filter needs attendance (phase 1).

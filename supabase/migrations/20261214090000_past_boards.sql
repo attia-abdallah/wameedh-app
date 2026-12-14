@@ -40,5 +40,5 @@ as $$
       from public.past_mandates m group by m.start_year) y), '[]'::jsonb) end;
 $$;
 comment on function public.past_boards() is 'P0.38: every past board, newest first, each in board order.';
-revoke all on function public.past_boards() from public;
+revoke all on function public.past_boards() from public, anon;
 grant execute on function public.past_boards() to authenticated;

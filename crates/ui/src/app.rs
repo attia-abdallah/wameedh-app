@@ -873,6 +873,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><AppShell account=account start_on_me=true offline_sample=offline_sample /></main> }
             .into_any();
     }
+    // address: #boards-{full,empty,loading,error}[-ar|-fr][-day][-phone] | P0.38 Past boards | Figma's two boards (34:4920) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#boards-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::past_boards::PastBoardsPreview state=state /></main> }
+            .into_any();
+    }
     // address: #close-{full,closing,closed,error}[-ar|-fr][-day][-phone] | P0.31b Close the account | Figma's Rayan Boudiaf (415:93345) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -1721,6 +1749,29 @@ fn AppShell(
             }.into_any(),
         }
     };
+    // P0.38 Past boards: Ctrl K "Past boards", inside Club, for everyone (Club isn't built yet).
+    use crate::screens::past_boards::{BoardsState, PastBoards};
+    let boards_open = RwSignal::new(false);
+    let boards_state = RwSignal::new(BoardsState::Loading);
+    let load_boards = move || {
+        boards_state.set(BoardsState::Loading);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                boards_state.set(BoardsState::Error("D-503".into()));
+                return;
+            };
+            match supa.past_boards(&s).await {
+                Ok(b) => boards_state.set(BoardsState::Ready(b)),
+                Err(code) => boards_state.set(BoardsState::Error(code.as_str().into())),
+            }
+        });
+    };
+    Effect::new(move |_| {
+        if pc_section.get() != "club" {
+            boards_open.set(false);
+        }
+    });
     // P0.33 Powers list: Ctrl K "Powers", inside People, for whoever sees Titles and powers.
     use crate::screens::powers_list::{PowersList, PowersState};
     let powers_open = RwSignal::new(false);
@@ -1853,7 +1904,16 @@ fn AppShell(
         _ => None,
     });
     let palette_pages = Signal::derive(move || {
-        let mut pages = Vec::new();
+        let mut pages = vec![crate::controls::PaletteItem {
+            icon: crate::icons::Icon::Club,
+            title: crate::i18n::t(ui.lang.get(), "boards-title", None),
+            meta: None,
+            run: Callback::new(move |_| {
+                pc_section.set("club");
+                boards_open.set(true);
+                load_boards();
+            }),
+        }];
         if account.powers.with(|p| p.app_admin) {
             pages.push(crate::controls::PaletteItem {
                 icon: crate::icons::Icon::People,
@@ -2773,6 +2833,11 @@ fn AppShell(
                         <Show when=move || pc_section.get() == "people" && powers_open.get()>
                             <PowersList state=powers_state catalogue=catalogue phone=false
                                 on_retry=Callback::new(move |_| load_powers()) />
+                        </Show>
+                        <Show when=move || pc_section.get() == "club" && boards_open.get()>
+                            <PastBoards state=boards_state phone=false
+                                today={ let d = js_sys::Date::new_0(); (d.get_full_year() as i32, d.get_month() + 1) }
+                                on_retry=Callback::new(move |_| load_boards()) />
                         </Show>
                         <Show when=move || pc_section.get() == "settings">{settings()}</Show>
                         <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_none() && person_open.get().is_none()>{people_screen(false)}</Show>

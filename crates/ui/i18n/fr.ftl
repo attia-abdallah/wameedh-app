@@ -591,3 +591,9 @@ close-done = Terminé
 close-try-again = Réessayer
 close-failed = Pas fermé : le serveur du club n’a pas répondu. Rien n’a changé ; réessaie. Erreur { $code }
 person-close-account = Fermer le compte
+
+## P0.38 Past boards
+boards-title = Anciens bureaux
+boards-empty = Pas encore d’ancien bureau
+boards-empty-body = Le premier apparaît quand tu termines le mandat { $years }.
+boards-error = Les anciens bureaux ne se sont pas chargés

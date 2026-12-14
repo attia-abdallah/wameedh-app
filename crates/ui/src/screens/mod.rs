@@ -15,6 +15,7 @@ pub mod log_in;
 pub mod manage;
 pub mod me;
 pub mod not_found;
+pub mod past_boards;
 pub mod people;
 pub mod person;
 pub mod powers_list;

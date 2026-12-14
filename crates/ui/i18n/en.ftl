@@ -594,3 +594,9 @@ close-done = Done
 close-try-again = Try again
 close-failed = Not closed: the club’s server didn’t answer. Nothing changed; try again. Error { $code }
 person-close-account = Close the account
+
+## P0.38 Past boards
+boards-title = Past boards
+boards-empty = No past boards yet
+boards-empty-body = The first one appears when you end the { $years } mandate.
+boards-error = Past boards didn’t load
