@@ -212,15 +212,15 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.31b Person (admin view) | closed | pc | 415:93835 | | |
 | P0.31b Person (admin view) | not closed | pc | 415:94078 | | |
 | P1.10 Manage (built ahead of order) | full | phone | 57:3214 | yes | 14 Dec (abdallah: on the phone web, Manage showed nothing): `#manage-full`. Your tools only, the tools the powers open, in the sidebar's order and names, each with its line. Figma first: P1.10's Tools list had only Workshops and Check-in; it now lists all eleven with their lines in every full and "nothing for you" frame (en, fr, ar, Night and Frostlight), "Workshops" renamed Workshop management (12 Dec). People opens the phone People list; the other tools open with their screens. Coming up and In preparation for you come with workshops (phase 1); loading, nothing for you, error and offline then too |
-| P0.32 Give a title | 1 person | phone, pc | 455:1366 / 134:19832 | | |
-| P0.32 Give a title | 2 titles | phone, pc | 455:1549 / 134:20090 | | |
-| P0.32 Give a title | 3 powers | phone, pc | 455:1046 / 33:4316 | | |
-| P0.32 Give a title | 4 where | phone, pc | 455:1762 / 134:20372 | | |
-| P0.32 Give a title | 4 where, one event | phone, pc | 455:1950 / 134:20633 | | |
-| P0.32 Give a title | 5 review | phone, pc | 455:2148 / 134:20900 | | |
-| P0.32 Give a title | 5 giving | phone, pc | 455:2364 / 134:21179 | | |
-| P0.32 Give a title | 5 error | phone, pc | 455:2582 / 134:21460 | | |
-| P0.32 Give a title | done | phone, pc | 455:2807 / 134:21745 | | |
+| P0.32 Give a title | 1 person | phone, pc | 455:1366 / 134:19832 | yes | 14 Dec: `#give-person`. Who searches name and username (email and student ID too when the list holds them); each result is a card with the line and the first title. |
+| P0.32 Give a title | 2 titles | phone, pc | 455:1549 / 134:20090 | yes | 14 Dec: `#give-titles`. Titles already held and titles not mine to give (President, all powers) are left out; built-in titles carry their line. "New title" waits for P0.34. |
+| P0.32 Give a title | 3 powers | phone, pc | 455:1046 / 33:4316 | yes | 14 Dec: `#give-powers`. Catalogue groups, the titles' own powers ticked and fixed, extras tickable; edit without view allowed. |
+| P0.32 Give a title | 4 where | phone, pc | 455:1762 / 134:20372 | yes | 14 Dec: `#give-where`. The whole club; Until: end of this mandate (September to August) or no end. |
+| P0.32 Give a title | 4 where, one event | phone, pc | 455:1950 / 134:20633 | no | Waits for workshops (phase 1): the choice shows once events exist. |
+| P0.32 Give a title | 5 review | phone, pc | 455:2148 / 134:20900 | yes | 14 Dec: `#give-review`. Person, Title, Where; Powers, the title's first; the Inbox note line. |
+| P0.32 Give a title | 5 giving | phone, pc | 455:2364 / 134:21179 | yes | 14 Dec: `#give-giving`. The button busy, steps locked. |
+| P0.32 Give a title | 5 error | phone, pc | 455:2582 / 134:21460 | yes | 14 Dec: `#give-error`. The banner with the code, the button reads Try again; nothing changes (one transaction). |
+| P0.32 Give a title | done | phone, pc | 455:2807 / 134:21745 | yes | 14 Dec: `#give-done`. Heading and banner (gendered), Give another title and Open her profile; the list and card reload. |
 | P0.33 Powers list | full | phone, pc | 455:8968 / 33:4557 | | |
 | P0.33 Powers list | loading | phone, pc | 455:9860 / 132:59850 | | |
 | P0.33 Powers list | error | phone, pc | 455:10063 / 132:60056 | | |

@@ -68,6 +68,9 @@ pub fn mandate_years(year: i32, month: u32) -> String {
     format!("{start}\u{2013}{}", start + 1)
 }
 
+/// Between the parts of a person's line.
+const SEP: &str = ". ";
+
 fn first_name(full: &str) -> String {
     full.split_whitespace()
         .next()
@@ -220,7 +223,7 @@ pub fn GiveTitle(
                 let id2 = p.id.clone();
                 let mut line = person_line(lang, &p, false);
                 // Figma: "@amina.bk. L3, group 2. Media team": the first title instead of the date.
-                if let Some(pos) = line.rfind(". ") {
+                if let Some(pos) = line.rfind(SEP) {
                     line.truncate(pos);
                 }
                 if let Some(tl) = p
@@ -228,7 +231,7 @@ pub fn GiveTitle(
                     .iter()
                     .find(|t| t.builtin.as_deref() != Some("member"))
                 {
-                    line.push_str(". ");
+                    line.push_str(SEP);
                     line.push_str(&title_name(lang, tl.builtin.as_deref(), &tl.name));
                 }
                 view! {
@@ -435,8 +438,18 @@ pub fn GiveTitle(
             t(lang, "give-where-club-mandate", Some(&a))
         };
         let cat = catalogue.get();
-        let powers = given
-            .get()
+        let mut in_order: Vec<(String, (bool, bool))> = given.get().into_iter().collect();
+        let sort_of = |k: &str| {
+            cat.powers
+                .iter()
+                .find(|x| x.key == k)
+                .map(|x| x.sort)
+                .unwrap_or(i32::MAX)
+        };
+        // The title's own powers first, as Figma lists them, then the extras.
+        let base = defaults_now.get();
+        in_order.sort_by_key(|(k, _)| (!base.contains_key(k), sort_of(k)));
+        let powers = in_order
             .into_iter()
             .map(|(k, (v, e))| {
                 let name = cat
@@ -684,7 +697,7 @@ pub fn GiveTitlePreview(state: String) -> impl IntoView {
         _ => (5, GiveState::Idle),
     };
     let start = (step > 1).then(|| "p2".to_string());
-    let ticked = (step > 2).then(|| vec!["t1".to_string()]);
+    let ticked = (step > 1).then(|| vec!["t1".to_string()]);
     let people = StoredValue::new(people);
     let titles = StoredValue::new(titles);
     let catalogue = StoredValue::new(catalogue);

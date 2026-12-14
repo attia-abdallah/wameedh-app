@@ -574,3 +574,49 @@
 .manage-tool-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; }
 .manage-tool-name { color: var(--ink); }
 .manage-tool-line { color: var(--copy); }
+
+/* P0.32 Give a title (134:19832): 28/32 in, the content 760 wide; the heading, the step
+   bar (numbers Muted, labels Copy, the current one Ink and underlined), the step, then
+   the actions in a row (PC) or a bar at the bottom (phone 455:1366). */
+.give { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-16); padding: 28px var(--space-32) var(--space-40); max-inline-size: 824px; box-sizing: border-box; }
+.give-heading { margin: 0; color: var(--ink); }
+.give-steps { display: flex; flex-wrap: wrap; gap: 20px; margin-block-end: var(--space-8); }
+.give-step { display: inline-flex; gap: var(--space-8); padding: 0 0 2px; border: 0; background: none; font-family: inherit; color: var(--copy); box-shadow: inset 0 -2px 0 transparent; cursor: pointer; }
+.give-step:disabled { cursor: default; }
+.give-step-n { color: var(--muted); }
+.give-step-on, .give-step-on .give-step-n { color: var(--ink); }
+.give-step-on { box-shadow: inset 0 -2px 0 var(--ink); }
+.give-step:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-tag); }
+.give-body { display: flex; flex-direction: column; gap: var(--space-16); }
+.give-lead { margin: 0; color: var(--copy); }
+.give-people { display: flex; flex-direction: column; gap: var(--space-8); }
+.give-person { display: flex; flex-direction: column; gap: 2px; padding: var(--space-16); border: 1px solid var(--hairline); border-radius: var(--radius-control); background: var(--surface); font-family: inherit; text-align: start; color: var(--ink); cursor: pointer; }
+.give-person-on { background: var(--raised); box-shadow: inset 0 0 0 1px var(--ink); }
+.give-person:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.give-person-line { color: var(--copy); }
+.give-card { display: flex; flex-direction: column; border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
+.give-title-row { display: flex; align-items: center; gap: var(--space-8); min-block-size: 72px; padding: 0 var(--space-16) 0 var(--space-12); }
+.give-title-row + .give-title-row { border-block-start: 1px solid var(--hairline); }
+.give-title-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; color: var(--ink); }
+.give-title-line { color: var(--copy); }
+.give-group { display: flex; flex-direction: column; gap: var(--space-16); margin-block-start: var(--space-16); }
+.give-group-name { margin: 0; color: var(--ink); font-weight: 400; }
+.give-powers { border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
+.give-power { display: grid; grid-template-columns: minmax(0, 1fr) 72px 72px 40px; align-items: center; padding-inline-start: var(--space-16); min-block-size: 72px; color: var(--ink); }
+.give-power + .give-power { border-block-start: 1px solid var(--hairline); }
+.give-power > span:nth-child(2), .give-power > span:nth-child(3) { justify-self: center; }
+.give-power-head { min-block-size: 40px; color: var(--muted); }
+.give-where { display: flex; gap: var(--space-8); }
+.give-where .choice-option { flex: none; }
+.give-review-powers { margin: var(--space-8) 0 0; color: var(--ink); }
+.give-actions { display: flex; align-items: center; gap: var(--space-8); }
+/* Phone: Back, the heading, the steps (numbers, the current one named), the bar. */
+.give-phone { max-inline-size: none; padding: 0 var(--space-16); gap: var(--space-12); overflow-y: auto; flex: 1; }
+.give-phone .give-steps { gap: var(--space-16); }
+.give-phone .give-body { padding-block-end: 104px; }
+.give-phone .give-power { grid-template-columns: minmax(0, 1fr) 60px 60px 24px; }
+.give-phone .give-actions { position: fixed; inset-inline: 0; inset-block-end: 0; padding: var(--space-12) var(--space-20, 20px) calc(var(--space-12) + env(safe-area-inset-bottom)); background: var(--page); border-block-start: 1px solid var(--hairline); }
+.give-phone .give-actions > .btn { flex: 1 1 0; min-inline-size: 0; white-space: normal; }
+/* A title's own powers: ticked and fixed, drawn like any tick (Figma 33:4316). */
+.give-power .check-disabled { opacity: 1; cursor: default; }
+.give-nav { padding-inline: 0; }
