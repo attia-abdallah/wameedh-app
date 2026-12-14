@@ -9,9 +9,15 @@ Everything that waits for you, and every decision taken while you were away. Eac
    - Google Account of wameedhapp@gmail.com → Security → turn on 2-Step Verification (needed for app passwords) → App passwords → make one named "Supabase".
    - Supabase → Authentication → Emails → SMTP Settings: Username `wameedhapp@gmail.com`, Password = that 16-letter app password (no spaces), host `smtp.gmail.com`, port `465`. Save.
    - The same app password can go in Vercel for step 3.
-3. **Gmail in Vercel: needed to delete an account (P0.21).** Since 12 Dec deleting asks for a code sent by email, so without this nobody can delete their account (they see "We couldn't send the code… Error N-500").
-   - In Vercel → the project → Settings → Environment Variables, add `SMTP_USER` = wameedhapp@gmail.com and `SMTP_PASSWORD` = the app password from step 2 (the same one works).
-   - Redeploy once after saving. The copy after deleting ("A copy of this goes to your email") starts working too.
+3. **Urgent (found 14 Dec): the server was never put online, so Forgot password, Delete account and photo uploads all fail with D-503.** app.wameedh.tech has no DNS record, the Vercel project has never received the server code (last deploy 11 Dec), and it lacks its keys. I did the parts with no secrets: attached app.wameedh.tech to the Vercel project, and added the public Supabase URL and publishable key to Vercel. Your part:
+   - **DNS** (where wameedh.tech is registered, the .tech registrar's DNS panel; the nameservers are dns.host): add two records.
+     - TXT, host `_vercel`, value `vc-domain-verify=app.wameedh.tech,e43b52b444ed42ccd86d`
+     - CNAME, host `app`, value `68dd22715dc1fe7c.vercel-dns-017.com`
+   - **Vercel** → project wameedh-app → Settings → Environment Variables, add as Sensitive, for Production and Preview:
+     - `SUPABASE_SERVICE_KEY`: Supabase → Project Settings → API Keys → the secret key (sb_secret_…).
+     - `SMTP_USER` = wameedhapp@gmail.com and `SMTP_PASSWORD` = the Gmail app password from step 2 (deleting an account needs it for its code).
+   - **Vercel** → Account Settings → Tokens → Create (scope: the Wameedh team). Then **GitHub** → wameedh-app → Settings → Secrets and variables → Actions → New secret `VERCEL_TOKEN` with it.
+   - Then tell me, and I deploy (Actions → Release → Run workflow with "Deploy the web app" ticked).
 4. **GitHub linking (P0.19).**
    - GitHub → Settings → Developer settings → OAuth Apps → New. Callback URL: `https://vnpvsfdzkzgkonntennu.supabase.co/auth/v1/callback`.
    - Paste its client ID and secret in Supabase → Authentication → Providers → GitHub.
@@ -75,6 +81,10 @@ Everything that waits for you, and every decision taken while you were away. Eac
   - The app admin holds them all automatically.
   - **Your call, 12 Dec:** P0.33 (and every power list) reads the catalogue from the database, so a new power shows up in the app by itself, with no new screen work. Splitting powers into finer sections and details, in Figma and the app, comes much later.
   - Done after our talk: each power and each group carries its name in English, French and Arabic, plus a one-line description (kept, not shown until Figma draws it). A new power needs no app change at all; splitting one later copies everyone's grants so no one loses access.
+
+- **Back on PC sign-in screens (you, 14 Dec):** Log in, Create account, Verify and Forgot password now show the phone's Back arrow at the window's top-start on PC (Figma first, 152 frames); the card is unchanged.
+- **Skeletons stay still (14 Dec):** our motion rules forbid loops on things that aren't live ("The scanner's live camera is the only thing allowed to move continuously"), so no shimmer. Say so if you want the rule changed.
+- **Power descriptions are drawn (you, 14 Dec):** P0.33 shows each power's one-line description under its name in all languages, the same words as the database.
 
 ## Waiting on later phases
 

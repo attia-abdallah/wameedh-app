@@ -245,7 +245,8 @@
 
 /* P0.10 Log in and P0.11 Create an account (one layout). Phone (29:2094, 29:2322): Back in a 48 bar, then one column 8/24/16 in, 16
    between blocks, the button and the sign-up line at the bottom. PC (29:2275): a 480
-   panel in the middle of the window, 40 in, the small mark on top, no Back. */
+   panel in the middle of the window, 40 in, the small mark on top; Back at the window's
+   top-start, 16 in (abdallah 14 Dec: a way out of Forgot password and the others). */
 .auth { flex: 1; display: flex; flex-direction: column; background: var(--page); }
 .auth-nav { display: flex; align-items: center; block-size: 48px; padding-inline-start: var(--space-4); }
 .auth-panel {
@@ -270,8 +271,9 @@
 .auth-create { color: var(--copy); }
 .auth-create a { color: var(--ink); text-decoration: underline; text-underline-position: from-font; }
 @media (min-width: 840px) {
-  .auth { align-items: center; justify-content: center; }
+  .auth { position: relative; align-items: center; justify-content: center; }
   .auth-nav, .auth-fill { display: none; }
+  .auth > .auth-nav { display: flex; position: absolute; inset-block-start: var(--space-16); inset-inline-start: var(--space-16); block-size: auto; padding: 0; }
   .auth-mark { display: flex; }
   .auth-panel {
     flex: none; inline-size: 480px; padding: var(--space-40);

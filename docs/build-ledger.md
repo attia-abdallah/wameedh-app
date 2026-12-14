@@ -307,3 +307,6 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.48 Handover | not saved | phone | 408:177710 | | |
 
 Shared parts used by these screens (page `1 Components`, 7:80, and `2 Patterns`, 7:81) are built first as Leptos components, each with every state and both directions, and matched against their Figma components.
+
+
+12 to 14 Dec, sign-in screens on PC: Back at the window's top-start (16 in) on P0.10, P0.11, P0.12 and P0.14 (abdallah 14 Dec, Figma first), checked side by side with 132:57240 in English and Arabic (`#forgot-ident`, `-ar`).
