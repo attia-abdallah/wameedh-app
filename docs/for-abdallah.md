@@ -190,6 +190,17 @@ Everything that waits for you, and every decision taken while you were away. Eac
   - **Every entry is written as a sentence** in your language from what was logged ("Gave Amina Belkacem Media team"); the entry shows By, For, When, Reason, Old value and New value.
   - **Not logged yet:** unlocking an answer (comes with P0.42), check-ins, certificates and write-offs (their phases). Figma's example rows show those.
   - **Your private note on an entry (R17)** isn't drawn in Figma, so it isn't built.
+- **Where we are, 14 Dec night (what I did since your last check, kept here for later):**
+  - **Saved to "For later"** as you asked: the Alumni section with a map (where former members are now, in Algeria or abroad, from Boumerdès; tap a place to see everyone there), and adding past boards by hand as app admin, not only through the Handover. Both drawn in Figma first.
+  - **Past boards (P0.38):** built and its data live. The first CI run caught that someone signed out could call it (they got nothing back); I closed that, CI passed, then I applied it to the database.
+  - **Audit log (P0.39):** built and its data live (CI passed, applied to the database).
+    - On PC: a table (When, Who, What) with the picked entry beside it (By, For, When, Reason, Old value, New value). On a phone: a list; an entry opens its own page.
+    - Every entry is a sentence in your language ("Gave Amina Belkacem Media team", "Suspended Nour Hamidi until 3 Jan 2027"). Built-in titles are translated.
+    - The five filters from Figma; Attendance overrides, Certificates and Write-offs find nothing until their phases.
+    - Checked against Figma side by side, in English and Arabic, on PC and phone.
+    - Every call I made is in the Audit log list above (who reads it, Ctrl K, 500 newest, no date filter, no filters on the phone, what isn't logged yet, your private note R17 not drawn).
+  - **Still waiting on your yes:** deploying all of this to app.wameedh.tech.
+  - Next in the plan: P0.40 Profile questions.
 ## Waiting on later phases
 
 - **Change someone's join date ("Member since"): it is in the design after all.** P0.31's "Filled by admins" has "Joined the club"; Member since follows it (the account's month while it is empty). The database keeps it now; changing it from the page comes with the field editor (P0.40b).
