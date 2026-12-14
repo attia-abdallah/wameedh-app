@@ -576,3 +576,21 @@ suspend-banned-chats = { $first } is banned. { $gender ->
 } logged out and removed from Telegram and Discord
 suspend-end = End the suspension now
 suspend-end-ban = End the ban now
+
+## P0.31b Close the account
+close-title = Close { $who }?
+close-closed-title = { $who } is closed
+close-body = { $first } can’t sign in to this account anymore. Its history stays. You can open it again later.
+close-body-other = { $first } can’t sign in to this account anymore. Its history stays and isn’t moved; { $other } isn’t touched. You can open it again later.
+close-reason = Reason, for the log
+close-do = Close the account
+close-closing = Signing { $first } out of this account everywhere.
+close-closed-by = Closed { $on } by { $by }.
+close-closed-on = Closed { $on }.
+close-closed-reason = Reason: { $reason }
+close-in-log = It’s in the log.
+close-reopen = Open it again
+close-done = Done
+close-try-again = Try again
+close-failed = Not closed: the club’s server didn’t answer. Nothing changed; try again. Error { $code }
+person-close-account = Close the account

@@ -686,3 +686,12 @@
 .suspend-reason .field-area textarea { min-block-size: 0; }
 .person-phone .suspend-notice { max-inline-size: none; }
 .person-phone .suspend-notice .btn { inline-size: 100%; }
+
+/* P0.31b Close the account (415:93345): the 480 confirm with a field; the error banner
+   across it; on a phone the buttons stack full width, the action first (415:94326). */
+.close-account { display: flex; flex-direction: column; gap: var(--space-16); }
+.sheet-content .close-account p { max-inline-size: none; }
+.close-actions { flex: 1; display: flex; justify-content: flex-end; gap: var(--space-8); }
+@media (max-width: 839px) {
+  .close-actions { flex-direction: column-reverse; align-items: stretch; gap: var(--space-12); }
+}

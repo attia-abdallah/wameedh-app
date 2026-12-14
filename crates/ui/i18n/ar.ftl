@@ -583,3 +583,21 @@ suspend-banned-chats = { $first } محظور. { $gender ->
 } وأُزيل من تيليغرام وديسكورد
 suspend-end = إنهاء التعليق الآن
 suspend-end-ban = إنهاء الحظر الآن
+
+## P0.31b Close the account
+close-title = إغلاق { $who }؟
+close-closed-title = { $who } مُغلق
+close-body = لن يتمكن { $first } من الدخول إلى هذا الحساب بعد الآن. يبقى سجله. يمكنك فتحه مجددًا لاحقًا.
+close-body-other = لن يتمكن { $first } من الدخول إلى هذا الحساب بعد الآن. يبقى سجله ولا يُنقل؛ ولا يُمسّ { $other }. يمكنك فتحه مجددًا لاحقًا.
+close-reason = السبب، للسجل
+close-do = إغلاق الحساب
+close-closing = جارٍ إخراج { $first } من هذا الحساب في كل مكان.
+close-closed-by = أُغلق { $on } من طرف { $by }.
+close-closed-on = أُغلق { $on }.
+close-closed-reason = السبب: { $reason }
+close-in-log = هذا مسجَّل في السجل.
+close-reopen = فتحه مجددًا
+close-done = تم
+close-try-again = حاول مجددًا
+close-failed = لم يُغلق: لم يستجب خادم النادي. لم يتغير شيء؛ حاول مجددًا. الخطأ { $code }
+person-close-account = إغلاق الحساب

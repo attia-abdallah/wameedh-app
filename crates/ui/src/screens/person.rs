@@ -252,6 +252,10 @@ pub fn Person(
     on_retry: Callback<()>,
     #[prop(optional)] on_star: Option<Callback<()>>,
     #[prop(optional)] on_notify: Option<Callback<()>>,
+    /// Close the account (P0.31b), the app admin's only.
+    #[prop(optional)]
+    on_close_account: Option<Callback<()>>,
+    #[prop(optional, into)] closes: Signal<bool>,
     #[prop(optional)] on_suspend: Option<Callback<()>>,
     /// Suspend shows only to the president or the app admin, while not suspended (P0.36).
     #[prop(optional, into)]
@@ -294,6 +298,7 @@ pub fn Person(
                 <div class="person-actions">
                     {on_star.map(|cb| view! { <Button label=tr("person-give-star") kind=ButtonKind::Quiet on_click=Callback::new(move |_| cb.run(())) /> })}
                     {on_notify.map(|cb| view! { <Button label=tr("person-notify") kind=ButtonKind::Quiet on_click=Callback::new(move |_| cb.run(())) /> })}
+                    {on_close_account.map(|cb| view! { <Show when=move || closes.get()><Button label=tr("person-close-account") kind=ButtonKind::Quiet on_click=Callback::new(move |_| cb.run(())) /></Show> })}
                     {on_suspend.map(|cb| view! { <Show when=move || suspends.get()><Button label=tr("person-suspend") kind=ButtonKind::Secondary on_click=Callback::new(move |_| cb.run(())) /></Show> })}
                 </div>
             }
@@ -750,7 +755,7 @@ pub fn PersonPreview(state: String) -> impl IntoView {
             <Person state=pstate.get_value() card=Some(CardState::Ready(card.get_value()))
                 catalogue=catalogue.get_value() tab=tab known=known photo=no_photo phone=phone
                 on_back=nothing on_retry=nothing on_star=nothing on_notify=nothing
-                on_suspend=nothing suspends=true on_give_title=nothing gives_titles=true on_give_powers=nothing
+                on_close_account=nothing closes=true on_suspend=nothing suspends=true on_give_title=nothing gives_titles=true on_give_powers=nothing
                 on_add_field=nothing on_add_note=nothing />
         }
     };

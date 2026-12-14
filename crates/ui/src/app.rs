@@ -873,6 +873,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><AppShell account=account start_on_me=true offline_sample=offline_sample /></main> }
             .into_any();
     }
+    // address: #close-{full,closing,closed,error}[-ar|-fr][-day][-phone] | P0.31b Close the account | Figma's Rayan Boudiaf (415:93345) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#close-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::close_account::CloseAccountPreview state=state /></main> }
+            .into_any();
+    }
     // address: #suspend-{full,ban,suspending,error,done}[-ar|-fr][-day][-phone] | P0.36 Suspend or ban | Figma's Amina Belkacem (34:4627) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -1553,6 +1581,10 @@ fn AppShell(
     let suspend_open = RwSignal::new(false);
     let suspend_state = RwSignal::new(crate::screens::suspend::SuspendState::Idle);
     let suspend_ending = RwSignal::new(false);
+    // P0.31b: may I close the open person's account, and what closing it says.
+    let person_closing = RwSignal::new(wameedh_supa::people::Closing::default());
+    let close_open = RwSignal::new(false);
+    let close_state = RwSignal::new(crate::screens::close_account::CloseState::Confirm);
     let person_tab = RwSignal::new(PersonTab::Person);
     // Choosing a section or a tab again closes the person and the tool.
     Effect::new(move |_| {
@@ -1581,8 +1613,10 @@ fn AppShell(
             person_standing.set(Default::default());
             let got = supa.person_page(&s, &id).await;
             let standing = supa.standing_of(&s, &id).await.unwrap_or_default();
+            let closing = supa.account_closing(&s, &id).await.unwrap_or_default();
             if person_open.get_untracked().as_deref() == Some(id.as_str()) {
                 person_standing.set(standing);
+                person_closing.set(closing);
                 person_state.set(match got {
                     Ok(p) => PageState::Ready(Box::new(p)),
                     Err(code) => PageState::Error(code.as_str().into()),
@@ -1938,6 +1972,50 @@ fn AppShell(
             suspend_ending.set(false);
         });
     });
+    let person_username = Signal::derive(move || match person_state.get() {
+        PageState::Ready(p) => p.username.clone(),
+        _ => None,
+    });
+    let close_now = Callback::new(move |reason: String| {
+        use crate::screens::close_account::CloseState;
+        let Some(id) = person_open.get_untracked() else {
+            return;
+        };
+        close_state.set(CloseState::Closing);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                close_state.set(CloseState::Failed("D-503".into()));
+                return;
+            };
+            match supa.close_account(&s, &id, &reason).await {
+                Ok(()) => {
+                    let c = supa.account_closing(&s, &id).await.unwrap_or_default();
+                    close_state.set(CloseState::Closed {
+                        on: c.closed_on.clone().unwrap_or_default(),
+                        by: c.closed_by.clone(),
+                        reason: c.reason.clone(),
+                    });
+                    person_closing.set(c);
+                    load_person(id);
+                }
+                Err(code) => close_state.set(CloseState::Failed(code.as_str().into())),
+            }
+        });
+    });
+    let reopen_now = Callback::new(move |_| {
+        let Some(id) = person_open.get_untracked() else {
+            return;
+        };
+        leptos::task::spawn_local(async move {
+            if let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+                && supa.reopen_account(&s, &id).await.is_ok()
+            {
+                close_open.set(false);
+                load_person(id);
+            }
+        });
+    });
     let person_screen = move |phone: bool| {
         let d = js_sys::Date::new_0();
         let today = (d.get_full_year() as i32, d.get_month() + 1, d.get_date());
@@ -1951,11 +2029,27 @@ fn AppShell(
             })
             });
         view! {
+            <crate::screens::close_account::CloseAccountSheet open=close_open name=person_name
+                username=person_username other=Signal::derive(move || person_closing.get().other)
+                state=close_state on_close=close_now on_reopen=reopen_now />
             <crate::screens::suspend::SuspendSheet open=suspend_open name=person_name gender=person_gender
                 today=today state=suspend_state on_send=suspend_now />
             <PersonPage state=person_state card=people_card catalogue=catalogue tab=person_tab
                 known=person_known photo=Signal::stored(None::<String>) phone=phone
                 gives_titles=gives_titles notice=notice
+                closes=Signal::derive(move || {
+                    person_closing.get().may && matches!(person_state.get(), PageState::Ready(_))
+                })
+                on_close_account=Callback::new(move |_| {
+                    use crate::screens::close_account::CloseState;
+                    let c = person_closing.get_untracked();
+                    // A closed account opens on what happened, with Open it again.
+                    close_state.set(match c.closed_on {
+                        Some(on) => CloseState::Closed { on, by: c.closed_by, reason: c.reason },
+                        None => CloseState::Confirm,
+                    });
+                    close_open.set(true);
+                })
                 suspends=Signal::derive(move || { let st = person_standing.get(); st.may && !st.active() })
                 on_suspend=Callback::new(move |_| {
                     let st = person_standing.get_untracked();

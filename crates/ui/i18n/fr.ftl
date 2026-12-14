@@ -573,3 +573,21 @@ suspend-banned-chats = { $first } est banni·e. { $gender ->
 } et retirée de Telegram et Discord
 suspend-end = Lever la suspension maintenant
 suspend-end-ban = Lever le bannissement maintenant
+
+## P0.31b Close the account
+close-title = Fermer { $who } ?
+close-closed-title = { $who } est fermé
+close-body = { $first } ne peut plus se connecter à ce compte. Son historique reste. Tu peux le rouvrir plus tard.
+close-body-other = { $first } ne peut plus se connecter à ce compte. Son historique reste et n’est pas déplacé ; { $other } n’est pas touché. Tu peux le rouvrir plus tard.
+close-reason = Raison, pour le journal
+close-do = Fermer le compte
+close-closing = Déconnexion de { $first } de ce compte partout.
+close-closed-by = Fermé le { $on } par { $by }.
+close-closed-on = Fermé le { $on }.
+close-closed-reason = Raison : { $reason }
+close-in-log = C’est dans le journal.
+close-reopen = Le rouvrir
+close-done = Terminé
+close-try-again = Réessayer
+close-failed = Pas fermé : le serveur du club n’a pas répondu. Rien n’a changé ; réessaie. Erreur { $code }
+person-close-account = Fermer le compte

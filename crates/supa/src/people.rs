@@ -96,6 +96,21 @@ pub struct PowerInfo {
     pub description: Option<Names>,
 }
 
+/// P0.31b: what Close the account says.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Closing {
+    #[serde(default)]
+    pub may: bool,
+    #[serde(default)]
+    pub other: Option<String>,
+    #[serde(default)]
+    pub closed_on: Option<String>,
+    #[serde(default)]
+    pub closed_by: Option<String>,
+    #[serde(default)]
+    pub reason: Option<String>,
+}
+
 /// P0.36: a running suspension (with its end) or a ban.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Standing {
@@ -454,6 +469,42 @@ impl Supa {
             .rpc(session, "standing_of", json!({ "target": person }))
             .await?;
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P0.31b: may I close this account, the other one with the same student ID, and
+    /// when, by whom and why it was closed.
+    pub async fn account_closing(
+        &self,
+        session: &Session,
+        person: &str,
+    ) -> Result<Closing, ErrorCode> {
+        let v = self
+            .rpc(session, "account_closing", json!({ "target": person }))
+            .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P0.31b: close the account, with a reason for the log.
+    pub async fn close_account(
+        &self,
+        session: &Session,
+        person: &str,
+        reason: &str,
+    ) -> Result<(), ErrorCode> {
+        self.rpc(
+            session,
+            "close_account",
+            json!({ "target": person, "reason": reason }),
+        )
+        .await?;
+        Ok(())
+    }
+
+    /// P0.31b "Open it again".
+    pub async fn reopen_account(&self, session: &Session, person: &str) -> Result<(), ErrorCode> {
+        self.rpc(session, "reopen_account", json!({ "target": person }))
+            .await?;
+        Ok(())
     }
 
     /// P0.35: the app admin, then everyone given the right to grant.
