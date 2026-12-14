@@ -270,6 +270,12 @@ pub fn Person(
     /// Under the header: suspended or banned (P0.36), with the way to end it.
     #[prop(optional, into)]
     notice: Option<ViewFn>,
+    /// Unlock one answer (P0.42): a locked answer's row opens it, with the answer's key.
+    #[prop(optional)]
+    on_unlock: Option<Callback<String>>,
+    /// Whoever may unlock (the people power, edit).
+    #[prop(optional, into)]
+    unlocks: Signal<bool>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
@@ -343,14 +349,38 @@ pub fn Person(
     let person_tab = move |p: PersonPage| {
         let lang = ui.lang.get();
         let locked = t(lang, "person-locked-unlock", None);
+        // Which rows are locked answers that can be unlocked, by their label.
+        let lockable: Vec<(String, String)> = if on_unlock.is_some() && unlocks.get() {
+            p.answers
+                .iter()
+                .filter(|a| a.locks && !a.unlocked)
+                .map(|a| (a.label.get(lang.tag()).to_string(), a.key.clone()))
+                .collect()
+        } else {
+            Vec::new()
+        };
         let answers = answer_rows(lang, &p)
             .into_iter()
             .map(|(label, value)| {
+                let click = lockable
+                    .iter()
+                    .find(|(l, _)| *l == label)
+                    .zip(on_unlock)
+                    .map(|((_, k), cb)| {
+                        let k = k.clone();
+                        Callback::new(move |_| cb.run(k.clone()))
+                    });
                 // Phone (132:59783): a locked long answer is a caption with a chevron.
                 if phone && value == locked {
-                    view! { <ListRow title=label caption=Signal::stored(value) end=RowEnd::Chevron /> }.into_any()
+                    match click {
+                        Some(c) => view! { <ListRow title=label caption=Signal::stored(value) end=RowEnd::Chevron on_click=c /> }.into_any(),
+                        None => view! { <ListRow title=label caption=Signal::stored(value) end=RowEnd::Chevron /> }.into_any(),
+                    }
                 } else {
-                    view! { <ListRow title=label end=RowEnd::Value(Signal::stored(value)) /> }.into_any()
+                    match click {
+                        Some(c) => view! { <ListRow title=label end=RowEnd::Value(Signal::stored(value)) on_click=c /> }.into_any(),
+                        None => view! { <ListRow title=label end=RowEnd::Value(Signal::stored(value)) /> }.into_any(),
+                    }
                 }
             })
             .collect_view();

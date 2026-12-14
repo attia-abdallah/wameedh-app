@@ -237,6 +237,12 @@ Everything that waits for you, and every decision taken while you were away. Eac
   - **Profile questions (P0.40, P0.40b)** and **the question editor (P0.41)** are built, checked against Figma (English, Arabic, PC, phone) and their data is in the database. Open them with Ctrl K "Profile questions". The calls I made are in the two lists above.
   - **Not deployed yet:** app.wameedh.tech has everything up to the Audit log. Say "deploy" when you want these too, or I deploy with the next batch you ask to see.
   - Next in the plan: P0.42 Unlock an answer.
+- **Calls I made on my own for Unlock an answer (P0.42, 14 Dec night), overrule any:**
+  - **Who unlocks:** whoever has the people power (edit), as the plan says. The app admin has it.
+  - **Where:** on a person's page, tapping a locked answer opens it (only for whoever may unlock; for others the row does nothing). On the phone it is the locked long answer row with the chevron, as Figma draws; on PC every locked answer row is tappable.
+  - **The reason is required** (Unlock waits for it), and the Audit log shows "Unlocked Amina Belkacem's answer to “…”" with the reason.
+  - **"When she saves"** follows the person's gender (she, he, or they when it isn't set), like the other lines about a person.
+  - The dialog on PC is 520 wide, as Figma draws it (the other confirms are 480).
 ## Waiting on later phases
 
 - **Change someone's join date ("Member since"): it is in the design after all.** P0.31's "Filled by admins" has "Joined the club"; Member since follows it (the account's month while it is empty). The database keeps it now; changing it from the page comes with the field editor (P0.40b).

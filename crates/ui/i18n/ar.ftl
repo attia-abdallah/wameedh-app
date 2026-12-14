@@ -781,3 +781,17 @@ qe-failed = لم يُحفظ السؤال. تغييراتك ما زالت هنا.
 qe-failed-field = لم يُحفظ الحقل. تغييراتك ما زالت هنا. حاول مجددًا. الخطأ { $code }
 qe-types = أنواع الإجابة
 qe-types-note = هي نفسها في منشئ استمارات المشاركة.
+
+## P0.42 Unlock an answer
+unlock-title = فتح إجابة واحدة
+unlock-body = «{ $question }» يمكن لـ{ $name } تغييرها مرة واحدة، ثم تُقفل من جديد.
+unlock-reason = السبب، يُحفظ في سجل التدقيق
+unlock-do = فتح
+unlock-doing = جارٍ الفتح
+unlock-failed = ما زالت الإجابة مقفلة. حاول مجددًا. الخطأ { $code }
+unlock-done = فُتحت. يمكن لـ{ $name } تغيير هذه الإجابة مرة واحدة؛ وتُقفل من جديد عندما { $gender ->
+    [female] تحفظها
+   *[other] يحفظها
+}
+audit-what-answer_unlocked = فتح إجابة { $person } عن «{ $question }»
+audit-kind-answer_unlocked = إجابة مفتوحة

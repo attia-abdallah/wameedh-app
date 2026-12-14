@@ -798,3 +798,14 @@
 .qe-phone .qe-form > * { max-inline-size: none; }
 .qe-bar { display: flex; gap: var(--space-12); }
 .qe-bar > * { flex: 1; inline-size: auto; }
+
+/* P0.42 Unlock an answer (35:5410): the dialog's body, then the reason. */
+.unlock { display: flex; flex-direction: column; gap: var(--space-16); align-self: stretch; }
+.unlock-body { margin: 0; color: var(--copy); max-inline-size: none; }
+.sheet-content .unlock .form-message { max-inline-size: none; }
+/* On PC the dialog is 520 wide, 32 in plus the hairline (35:5510). */
+@media (min-width: 840px) {
+  .sheet-dialog:has(.unlock) { inline-size: 520px; padding: 33px; }
+}
+/* The line after unlocking: 720 wide under the name (134:24086). */
+.unlock-done { max-inline-size: 720px; }

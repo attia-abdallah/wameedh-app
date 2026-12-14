@@ -175,6 +175,13 @@ pub fn what(lang: Lang, cat: &Catalogue, e: &AuditEntry) -> String {
             .map(|y| format!("{y}\u{2013}{}", y + 1))
             .unwrap_or_default(),
     );
+    a.set(
+        "question",
+        e.question
+            .as_ref()
+            .map(|w| w.get(lang.tag()).to_string())
+            .unwrap_or_default(),
+    );
     let removed = e.view.is_none() && e.edit.is_none();
     let key = match e.kind.as_str() {
         "title_given" => "audit-what-title_given",
@@ -194,6 +201,7 @@ pub fn what(lang: Lang, cat: &Catalogue, e: &AuditEntry) -> String {
         "account_closed" => "audit-what-account_closed",
         "account_reopened" => "audit-what-account_reopened",
         "board_saved" => "audit-what-board_saved",
+        "answer_unlocked" => "audit-what-answer_unlocked",
         _ => "audit-what-other",
     };
     let mut text = t(lang, key, Some(&a));
@@ -223,6 +231,7 @@ fn kind_name(lang: Lang, kind: &str) -> String {
         "account_closed" => "audit-kind-account_closed",
         "account_reopened" => "audit-kind-account_reopened",
         "board_saved" => "audit-kind-board_saved",
+        "answer_unlocked" => "audit-kind-answer_unlocked",
         _ => "audit-kind-other",
     };
     t(lang, key, None)

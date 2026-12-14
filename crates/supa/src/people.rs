@@ -129,6 +129,9 @@ pub struct AuditEntry {
     pub reason: Option<String>,
     #[serde(default)]
     pub year: Option<i32>,
+    /// An unlocked answer's question (P0.42), in the three languages.
+    #[serde(default)]
+    pub question: Option<crate::profile::Words>,
 }
 
 /// P0.38: one past mandate's board, in board order.
@@ -548,6 +551,23 @@ impl Supa {
             session,
             "reorder_profile",
             json!({ "list": list, "keys": keys }),
+        )
+        .await?;
+        Ok(())
+    }
+
+    /// P0.42: lets one locked answer be changed once, with a reason for the log.
+    pub async fn unlock_answer(
+        &self,
+        session: &Session,
+        person: &str,
+        key: &str,
+        reason: &str,
+    ) -> Result<(), ErrorCode> {
+        self.rpc(
+            session,
+            "unlock_answer",
+            json!({ "target": person, "question_key": key, "reason": reason }),
         )
         .await?;
         Ok(())

@@ -1013,6 +1013,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::close_account::CloseAccountPreview state=state /></main> }
             .into_any();
     }
+    // address: #unlock-{full,unlocking,error,done}[-ar|-fr][-day][-phone] | P0.42 Unlock an answer | Figma's Amina Belkacem (35:5410) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#unlock-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::unlock::UnlockPreview state=state /></main> }
+            .into_any();
+    }
     // address: #suspend-{full,ban,suspending,error,done}[-ar|-fr][-day][-phone] | P0.36 Suspend or ban | Figma's Amina Belkacem (34:4627) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -1691,6 +1719,11 @@ fn AppShell(
     // P0.36: may I suspend the open person, and are they suspended or banned.
     let person_standing = RwSignal::new(wameedh_supa::people::Standing::default());
     let suspend_open = RwSignal::new(false);
+    // P0.42 Unlock an answer: which answer, the dialog, and the line after unlocking.
+    let unlock_key = RwSignal::new(None::<String>);
+    let unlock_open = RwSignal::new(false);
+    let unlock_state = RwSignal::new(crate::screens::unlock::UnlockState::Idle);
+    let unlock_done = RwSignal::new(false);
     let suspend_state = RwSignal::new(crate::screens::suspend::SuspendState::Idle);
     let suspend_ending = RwSignal::new(false);
     // P0.31b: may I close the open person's account, and what closing it says.
@@ -1738,6 +1771,7 @@ fn AppShell(
     };
     let open_person = Callback::new(move |id: String| {
         person_tab.set(PersonTab::Person);
+        unlock_done.set(false);
         people_picked.set(Some(id.clone()));
         person_open.set(Some(id.clone()));
         load_person(id);
@@ -2350,25 +2384,75 @@ fn AppShell(
             }
         });
     });
+    let unlocks = Signal::derive(move || account.powers.with(|p| p.get("people").edit));
+    let unlock_question = Signal::derive(move || {
+        let lang = ui.lang.get();
+        match (person_state.get(), unlock_key.get()) {
+            (PageState::Ready(p), Some(k)) => p
+                .answers
+                .iter()
+                .find(|a| a.key == k)
+                .map(|a| a.label.get(lang.tag()).to_string())
+                .unwrap_or_default(),
+            _ => String::new(),
+        }
+    });
+    let unlock_first =
+        Signal::derive(move || crate::screens::unlock::first_name(&person_name.get()));
+    let unlock_now = Callback::new(move |reason: String| {
+        use crate::screens::unlock::UnlockState;
+        let (Some(id), Some(key)) = (person_open.get_untracked(), unlock_key.get_untracked())
+        else {
+            return;
+        };
+        unlock_state.set(UnlockState::Unlocking);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                unlock_state.set(UnlockState::Failed("D-503".into()));
+                return;
+            };
+            match supa.unlock_answer(&s, &id, &key, &reason).await {
+                Ok(()) => {
+                    unlock_open.set(false);
+                    unlock_done.set(true);
+                    load_person(id);
+                }
+                Err(code) => unlock_state.set(UnlockState::Failed(code.as_str().into())),
+            }
+        });
+    });
     let person_screen = move |phone: bool| {
         let d = js_sys::Date::new_0();
         let today = (d.get_full_year() as i32, d.get_month() + 1, d.get_date());
-        let notice =
-            ViewFn::from(move || {
-                let st = person_standing.get();
-                (st.may && st.active()).then(|| view! {
+        let notice = ViewFn::from(move || {
+            let st = person_standing.get();
+            view! {
+                {unlock_done.get().then(|| view! {
+                    <crate::screens::unlock::UnlockedNotice first=unlock_first gender=person_gender />
+                })}
+                {(st.may && st.active()).then(|| view! {
                 <crate::screens::suspend::StandingNotice name=person_name gender=person_gender
                     until=Signal::derive(move || person_standing.get().until)
                     ending=suspend_ending on_end=end_suspension />
-            })
-            });
+                })}
+            }
+        });
         view! {
             <crate::screens::close_account::CloseAccountSheet open=close_open name=person_name
                 username=person_username other=Signal::derive(move || person_closing.get().other)
                 state=close_state on_close=close_now on_reopen=reopen_now />
             <crate::screens::suspend::SuspendSheet open=suspend_open name=person_name gender=person_gender
                 today=today state=suspend_state on_send=suspend_now />
+            <crate::screens::unlock::UnlockSheet open=unlock_open question=unlock_question
+                first=unlock_first state=unlock_state on_unlock=unlock_now />
             <PersonPage state=person_state card=people_card catalogue=catalogue tab=person_tab
+                unlocks=unlocks
+                on_unlock=Callback::new(move |k: String| {
+                    unlock_key.set(Some(k));
+                    unlock_done.set(false);
+                    unlock_open.set(true);
+                })
                 known=person_known photo=Signal::stored(None::<String>) phone=phone
                 gives_titles=gives_titles notice=notice
                 closes=Signal::derive(move || {

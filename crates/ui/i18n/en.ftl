@@ -774,3 +774,18 @@ qe-failed = The question didn’t save. Your changes are still here. Try again. 
 qe-failed-field = The field didn’t save. Your changes are still here. Try again. Error { $code }
 qe-types = Answer types
 qe-types-note = The same ones as the application form builder.
+
+## P0.42 Unlock an answer
+unlock-title = Unlock one answer
+unlock-body = “{ $question }” { $name } can change it once, then it locks again.
+unlock-reason = Reason, kept in the audit log
+unlock-do = Unlock
+unlock-doing = Unlocking
+unlock-failed = The answer is still locked. Try again. Error { $code }
+unlock-done = Unlocked. { $name } can change this answer once; it locks again when { $gender ->
+    [female] she saves
+    [male] he saves
+   *[other] they save
+}
+audit-what-answer_unlocked = Unlocked { $person }’s answer to “{ $question }”
+audit-kind-answer_unlocked = Answer unlocked

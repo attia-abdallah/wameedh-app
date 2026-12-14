@@ -771,3 +771,18 @@ qe-failed = La question n’a pas été enregistrée. Tes changements sont toujo
 qe-failed-field = Le champ n’a pas été enregistré. Tes changements sont toujours là. Réessaie. Erreur { $code }
 qe-types = Types de réponse
 qe-types-note = Les mêmes que dans le créateur de formulaires de candidature.
+
+## P0.42 Unlock an answer
+unlock-title = Déverrouiller une réponse
+unlock-body = « { $question } » { $name } peut la changer une fois, puis elle se verrouille à nouveau.
+unlock-reason = Raison, gardée dans le journal d’audit
+unlock-do = Déverrouiller
+unlock-doing = Déverrouillage
+unlock-failed = La réponse est toujours verrouillée. Réessaie. Erreur { $code }
+unlock-done = Déverrouillée. { $name } peut changer cette réponse une fois ; elle se verrouille à nouveau dès { $gender ->
+    [female] qu’elle enregistre
+    [male] qu’il enregistre
+   *[other] l’enregistrement
+}
+audit-what-answer_unlocked = A déverrouillé la réponse de { $person } à « { $question } »
+audit-kind-answer_unlocked = Réponse déverrouillée
