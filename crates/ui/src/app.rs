@@ -901,7 +901,7 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::audit::AuditPreview state=state /></main> }
             .into_any();
     }
-    // address: #pq-{full,loading,empty,moving,delete,error,error-load,admins,preview}[-ar|-fr][-day][-phone] | P0.40 Profile questions | Figma's questions (35:4970) | lang day phone
+    // address: #pq-{full,loading,empty,moving,delete,error,unloaded,admins,preview}[-ar|-fr][-day][-phone] | P0.40 Profile questions | Figma's questions (35:4970) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
         .location()
@@ -927,6 +927,34 @@ pub fn App() -> impl IntoView {
             }
         }
         return view! { <main id="app"><crate::screens::profile_questions::ProfileQuestionsPreview state=state /></main> }
+            .into_any();
+    }
+    // address: #qe-{full,new,error,saving,saved,failed,field,hidden}[-ar|-fr][-day][-phone] | P0.41 Question editor | Figma's question (35:5193) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#qe-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::question_editor::QuestionEditorPreview state=state /></main> }
             .into_any();
     }
     // address: #boards-{full,empty,loading,error}[-ar|-fr][-day][-phone] | P0.38 Past boards | Figma's two boards (34:4920) | lang day phone
@@ -1887,11 +1915,75 @@ fn AppShell(
             }
         });
     });
+    // P0.41 Question editor: from Add question, Edit or a row; Save reloads the list and
+    // keeps the editor on what was saved.
+    use crate::screens::question_editor::{Editing, EditorState, QuestionEditor};
+    let pq_editing = RwSignal::new(None::<Editing>);
+    let qe_state = RwSignal::new(EditorState::Idle);
+    let editing_of = move |list: &str, key: &str, l: &wameedh_supa::people::ProfileLists| {
+        if list == crate::screens::profile_questions::ADMINS {
+            l.fields
+                .iter()
+                .find(|f| f.key == key)
+                .cloned()
+                .map(|f| Editing::Field(Some(f)))
+        } else {
+            l.questions
+                .iter()
+                .find(|q| q.key == key)
+                .cloned()
+                .map(|q| Editing::Question(Some(q)))
+        }
+    };
+    let pq_add = Callback::new(move |_| {
+        qe_state.set(EditorState::Idle);
+        pq_editing.set(Some(
+            if pq_list.get_untracked() == crate::screens::profile_questions::ADMINS {
+                Editing::Field(None)
+            } else {
+                Editing::Question(None)
+            },
+        ));
+    });
+    let pq_edit = Callback::new(move |key: String| {
+        let ListsState::Ready(l) = pq_state.get_untracked() else {
+            return;
+        };
+        qe_state.set(EditorState::Idle);
+        pq_editing.set(editing_of(pq_list.get_untracked(), &key, &l));
+    });
+    let qe_save = Callback::new(move |(list, item): (String, serde_json::Value)| {
+        qe_state.set(EditorState::Saving);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                qe_state.set(EditorState::Failed("D-503".into()));
+                return;
+            };
+            match supa.save_profile_item(&s, &list, item).await {
+                Ok(key) => {
+                    if let Ok(l) = supa.profile_lists(&s).await {
+                        if let Some(e) = editing_of(&list, &key, &l) {
+                            pq_editing.set(Some(e));
+                        }
+                        pq_state.set(ListsState::Ready(l));
+                    }
+                    qe_state.set(EditorState::Saved);
+                }
+                Err(code) => qe_state.set(EditorState::Failed(code.as_str().into())),
+            }
+        });
+    });
+    let qe_remove = Callback::new(move |(list, key): (String, String)| {
+        pq_editing.set(None);
+        pq_delete.run((list, key));
+    });
     // Leaving Settings closes it.
     Effect::new(move |prev: Option<&'static str>| {
         let now = pc_section.get();
         if prev.is_some_and(|p| p != now) {
             pq_open.set(false);
+            pq_editing.set(None);
         }
         now
     });
@@ -2110,6 +2202,7 @@ fn AppShell(
                     pc_section.set("settings");
                     pq_failed.set(None);
                     pq_list.set(MEMBERS);
+                    pq_editing.set(None);
                     pq_open.set(true);
                     load_pq();
                 }),
@@ -3024,11 +3117,16 @@ fn AppShell(
                                 today={ let d = js_sys::Date::new_0(); (d.get_full_year() as i32, d.get_month() + 1) }
                                 on_retry=Callback::new(move |_| load_boards()) />
                         </Show>
-                        <Show when=move || pc_section.get() == "settings" && pq_open.get()>
+                        <Show when=move || pc_section.get() == "settings" && pq_open.get() && pq_editing.with(Option::is_none)>
                             <ProfileQuestions state=pq_state list=pq_list phone=false failed=pq_failed
-                                on_reorder=pq_reorder on_delete=pq_delete
+                                on_reorder=pq_reorder on_delete=pq_delete on_add=pq_add on_edit=pq_edit
                                 on_retry=Callback::new(move |_| load_pq()) />
                         </Show>
+                        {move || (pc_section.get() == "settings" && pq_open.get()).then(|| pq_editing.get()).flatten().map(|e| view! {
+                            <QuestionEditor editing=e state=qe_state phone=false
+                                on_save=qe_save on_remove=qe_remove
+                                on_back=Callback::new(move |_| pq_editing.set(None)) />
+                        })}
                         <Show when=move || pc_section.get() == "settings" && !pq_open.get()>{settings()}</Show>
                         <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && !audit_open.get() && giving.get().is_none() && person_open.get().is_none()>{people_screen(false)}</Show>
                         <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && !audit_open.get() && giving.get().is_none() && person_open.get().is_some()>{person_screen(false)}</Show>

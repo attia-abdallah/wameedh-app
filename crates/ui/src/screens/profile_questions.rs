@@ -278,6 +278,9 @@ pub fn ProfileQuestions(
     /// Add question / Add a field: the question editor (P0.41).
     #[prop(optional)]
     on_add: Option<Callback<()>>,
+    /// Edit one (its key): the question editor (P0.41).
+    #[prop(optional)]
+    on_edit: Option<Callback<String>>,
     #[prop(optional)] on_back: Option<Callback<()>>,
     /// The debug page opens the delete dialog or the phone preview at once.
     #[prop(optional, into)]
@@ -416,10 +419,15 @@ pub fn ProfileQuestions(
                                 "up" => move_row(i, i - 1),
                                 "down" => move_row(i, i + 2),
                                 "delete" => deleting.set(Some(key.clone())),
+                                "edit" => {
+                                    if let Some(cb) = on_edit {
+                                        cb.run(key.clone());
+                                    }
+                                }
                                 _ => {}
                             }
                         });
-                        let mut options = Vec::new();
+                        let mut options = vec![("edit".to_string(), t(lang, "pq-edit", None))];
                         if i > 0 {
                             options.push(("up".to_string(), t(lang, "pq-move-up", None)));
                         }
@@ -473,10 +481,13 @@ pub fn ProfileQuestions(
                                 }
                                 on:dragend=move |_| { dragging.set(None); landing.set(None); }>
                                 <span class="pq-handle" aria-hidden="true"><IconView icon=Icon::Menu size=20 /></span>
-                                <span class="pq-text">
+                                <button type="button" class="pq-text" on:click={
+                                    let k = row.key.clone();
+                                    move |_| if let Some(cb) = on_edit { cb.run(k.clone()) }
+                                }>
                                     <span class="t-body pq-label">{row.label.clone()}</span>
                                     <span class="t-caption pq-caption">{row.caption.clone()}</span>
-                                </span>
+                                </button>
                                 {row.lock.then(|| view! { <span class="pq-lock" aria-hidden="true"><IconView icon=Icon::Lock size=20 /></span> })}
                                 <span class="menu-anchor pq-more">
                                     <IconButton icon=Icon::More label=more on_click=Callback::new(move |_| menu_open.update(|o| *o = !*o)) />
@@ -651,14 +662,14 @@ pub fn sample() -> ProfileLists {
     .unwrap()
 }
 
-/// The debug page `#pq-<full|loading|empty|moving|delete|error|admins|preview>`.
+/// The debug page `#pq-<full|loading|empty|moving|delete|error|unloaded|admins|preview>`.
 #[cfg(debug_assertions)]
 #[component]
 pub fn ProfileQuestionsPreview(state: String) -> impl IntoView {
     use crate::screens::shell::{PcShell, Tool, use_pc};
     let lists = match state.as_str() {
         "loading" => ListsState::Loading,
-        "error-load" => ListsState::Error("D-503".into()),
+        "unloaded" => ListsState::Error("D-503".into()),
         "empty" => ListsState::Ready(ProfileLists::default()),
         _ => ListsState::Ready(sample()),
     };

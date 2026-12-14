@@ -553,6 +553,24 @@ impl Supa {
         Ok(())
     }
 
+    /// P0.41: adds or edits a profile question (`list` = questions) or an admin field
+    /// (`fields`); gives back its key. `item` carries `key` (none for a new one), `label`
+    /// and the rules.
+    pub async fn save_profile_item(
+        &self,
+        session: &Session,
+        list: &str,
+        item: serde_json::Value,
+    ) -> Result<String, ErrorCode> {
+        let name = if list == "fields" {
+            "save_admin_field"
+        } else {
+            "save_profile_question"
+        };
+        let v = self.rpc(session, name, json!({ "item": item })).await?;
+        v.as_str().map(str::to_string).ok_or(ErrorCode::D500)
+    }
+
     /// P0.40: deletes a profile question or an admin field, with its answers.
     pub async fn delete_profile_item(
         &self,
@@ -802,6 +820,9 @@ pub struct ListedQuestion {
     pub fills_applications: bool,
     #[serde(default)]
     pub follows: Option<String>,
+    /// Asked only when each listed question has the listed answer.
+    #[serde(default)]
+    pub shown_when: Option<serde_json::Map<String, serde_json::Value>>,
     /// How many people answered it.
     pub answered: u32,
 }
@@ -817,7 +838,20 @@ pub struct ListedField {
     pub options: Vec<crate::profile::Choice>,
     pub person_sees: bool,
     pub person_changes: bool,
+    /// P0.41: changing it asks for a reason, kept in the log.
+    #[serde(default)]
+    pub asks_reason: bool,
+    /// P0.41: the media team sees it where the person is tagged.
+    #[serde(default)]
+    pub tag_note: bool,
+    /// P0.41: `people` or `people_media`.
+    #[serde(default = "people_only")]
+    pub changed_by: String,
     pub answered: u32,
+}
+
+fn people_only() -> String {
+    "people".into()
 }
 
 /// P0.40: both lists.

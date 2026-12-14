@@ -1,0 +1,521 @@
+//! P0.41 Profile question editor (PC 35:5193, phone 456:8712) and the admin field editor
+//! (174:81172, 174:81402): the app admin adds or edits one question asked of members, or
+//! one field admins fill in. Its words in three languages (only English is required,
+//! R78), its answer type, and its rules said as switches with what each does under it.
+//! Save shows Saving, then a banner: saved (135:25934) or not saved, with the changes
+//! kept (135:26160); an empty English question says so under the field (135:25464).
+//! PC lists the answer types beside it; picking one sets the type.
+
+use fluent_bundle::FluentArgs;
+use leptos::prelude::*;
+use serde_json::{Value, json};
+use wameedh_core::Lang;
+use wameedh_supa::people::{ListedField, ListedQuestion};
+use wameedh_supa::profile::QuestionKind;
+
+use crate::app::Ui;
+use crate::controls::{
+    Button, ButtonKind, IconButton, Select, SelectOption, Sheet, Switch, TextField,
+};
+use crate::i18n::t;
+use crate::icons::{Icon, IconView};
+use crate::screens::profile_questions::ADMINS;
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum EditorState {
+    Idle,
+    Saving,
+    Saved,
+    Failed(String),
+}
+
+/// What is being edited: a question, a field, or a new one of either.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Editing {
+    Question(Option<ListedQuestion>),
+    Field(Option<ListedField>),
+}
+
+/// The answer types a new question can have, in Figma's order (the form builder's, P1.20).
+/// Photo, username and phone are one of each and live on the profile row.
+const QUESTION_KINDS: [(&str, &str); 9] = [
+    ("short_text", "pq-kind-short"),
+    ("long_text", "pq-kind-long"),
+    ("number", "pq-kind-number"),
+    ("email", "pq-kind-email"),
+    ("choice", "pq-kind-choice"),
+    ("multi_choice", "pq-kind-multi"),
+    ("yes_no", "pq-kind-yes-no"),
+    ("date", "pq-kind-date"),
+    ("file", "pq-kind-file"),
+];
+
+/// What a person's page can show for a field (P0.31).
+const FIELD_KINDS: [(&str, &str); 4] = [
+    ("short_text", "pq-kind-short"),
+    ("choice", "pq-kind-choice"),
+    ("month", "pq-kind-date"),
+    ("switch", "pq-kind-yes-no"),
+];
+
+fn kind_value(k: QuestionKind) -> &'static str {
+    match k {
+        QuestionKind::Photo => "photo",
+        QuestionKind::Username => "username",
+        QuestionKind::Phone => "phone",
+        QuestionKind::ShortText => "short_text",
+        QuestionKind::LongText => "long_text",
+        QuestionKind::Number => "number",
+        QuestionKind::Email => "email",
+        QuestionKind::Choice => "choice",
+        QuestionKind::MultiChoice => "multi_choice",
+        QuestionKind::Dropdown => "dropdown",
+        QuestionKind::YesNo => "yes_no",
+        QuestionKind::Date => "date",
+        QuestionKind::File => "file",
+    }
+}
+
+/// One rule: its name, what it does under it, its switch.
+fn rule(
+    label: Signal<String>,
+    caption: Option<Signal<String>>,
+    on: RwSignal<bool>,
+    disabled: Signal<bool>,
+) -> impl IntoView {
+    view! {
+        <div class="qe-rule" class:qe-rule-off=move || disabled.get()>
+            <span class="qe-rule-text">
+                <span class="t-body qe-rule-label">{label}</span>
+                {caption.map(|c| view! { <span class="t-caption qe-rule-caption">{c}</span> })}
+            </span>
+            <Switch on=on label=label disabled=disabled />
+        </div>
+    }
+}
+
+#[component]
+pub fn QuestionEditor(
+    editing: Editing,
+    state: RwSignal<EditorState>,
+    phone: bool,
+    /// (list, item): the item as `save_profile_question` or `save_admin_field` take it.
+    on_save: Callback<(String, Value)>,
+    /// (list, key): Remove question, after its dialog.
+    on_remove: Callback<(String, String)>,
+    on_back: Callback<()>,
+    /// The debug page shows the empty-English error at once.
+    #[prop(optional)]
+    start_error: bool,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let is_field = matches!(editing, Editing::Field(_));
+    let list = if is_field { ADMINS } else { "questions" };
+
+    // The words and rules as typed, from the item or empty for a new one.
+    let (key, words, kind, answered, fixed) = match &editing {
+        Editing::Question(q) => (
+            q.as_ref().map(|q| q.key.clone()),
+            q.as_ref().map(|q| q.label.clone()),
+            q.as_ref().map_or("short_text", |q| kind_value(q.kind)),
+            q.as_ref().map_or(0, |q| q.answered),
+            q.as_ref().is_some_and(|q| {
+                matches!(
+                    q.kind,
+                    QuestionKind::Photo | QuestionKind::Username | QuestionKind::Phone
+                )
+            }),
+        ),
+        Editing::Field(f) => (
+            f.as_ref().map(|f| f.key.clone()),
+            f.as_ref().map(|f| f.label.clone()),
+            match f.as_ref().map(|f| f.kind.as_str()) {
+                Some("choice") => "choice",
+                Some("month") => "month",
+                Some("switch") => "switch",
+                _ => "short_text",
+            },
+            f.as_ref().map_or(0, |f| f.answered),
+            false,
+        ),
+    };
+    let key = StoredValue::new(key);
+    let word = {
+        let words = words.clone();
+        move |lang: &str| {
+            words
+                .as_ref()
+                .and_then(|w| match lang {
+                    "fr" => w.fr.clone(),
+                    "ar" => w.ar.clone(),
+                    _ => Some(w.en.clone()),
+                })
+                .unwrap_or_default()
+        }
+    };
+    let en = RwSignal::new(word("en"));
+    let fr = RwSignal::new(word("fr"));
+    let ar = RwSignal::new(word("ar"));
+    let kind = RwSignal::new(kind.to_string());
+    let (q, f) = match &editing {
+        Editing::Question(q) => (q.clone(), None),
+        Editing::Field(f) => (None, f.clone()),
+    };
+    let required = RwSignal::new(q.as_ref().is_some_and(|q| q.required));
+    let locks = RwSignal::new(q.as_ref().is_some_and(|q| q.locks));
+    let fills = RwSignal::new(q.as_ref().is_some_and(|q| q.fills_applications));
+    let seen_by = RwSignal::new(
+        q.as_ref()
+            .map_or("admins".to_string(), |q| q.seen_by.clone()),
+    );
+    let asks_reason = RwSignal::new(f.as_ref().is_some_and(|f| f.asks_reason));
+    let sees = RwSignal::new(f.as_ref().is_some_and(|f| f.person_sees));
+    let changes = RwSignal::new(f.as_ref().is_some_and(|f| f.person_changes));
+    let tag_note = RwSignal::new(f.as_ref().is_some_and(|f| f.tag_note));
+    let changed_by = RwSignal::new(
+        f.as_ref()
+            .map_or("people".to_string(), |f| f.changed_by.clone()),
+    );
+    // The person can't change what they don't see.
+    Effect::new(move |_| {
+        if !sees.get() && changes.get_untracked() {
+            changes.set(false);
+        }
+    });
+
+    let en_error = RwSignal::new(None::<String>);
+    if start_error {
+        en.set(String::new());
+        en_error.set(Some(t(
+            ui.lang.get_untracked(),
+            if is_field {
+                "qe-en-field"
+            } else {
+                "qe-en-question"
+            },
+            None,
+        )));
+    }
+    Effect::new(move |_| {
+        if !en.get().trim().is_empty() {
+            en_error.set(None);
+        }
+    });
+
+    // The title: the question in the screen's language as typed, then English, then the
+    // saved English (while it is being retyped), then "New question".
+    let saved_en = word("en");
+    let title = Signal::derive(move || {
+        let lang = ui.lang.get();
+        let typed = match lang {
+            Lang::Fr => fr.get(),
+            Lang::Ar => ar.get(),
+            _ => en.get(),
+        };
+        for w in [typed, en.get(), saved_en.clone()] {
+            if !w.trim().is_empty() {
+                return w;
+            }
+        }
+        t(
+            lang,
+            if is_field {
+                "qe-new-field"
+            } else {
+                "qe-new-question"
+            },
+            None,
+        )
+    });
+
+    let save = Callback::new(move |_| {
+        if state.get_untracked() == EditorState::Saving {
+            return;
+        }
+        if en.get_untracked().trim().is_empty() {
+            en_error.set(Some(t(
+                ui.lang.get_untracked(),
+                if is_field {
+                    "qe-en-field"
+                } else {
+                    "qe-en-question"
+                },
+                None,
+            )));
+            return;
+        }
+        let label =
+            json!({ "en": en.get_untracked(), "fr": fr.get_untracked(), "ar": ar.get_untracked() });
+        let mut item = if is_field {
+            json!({
+                "label": label, "kind": kind.get_untracked(),
+                "person_sees": sees.get_untracked(), "person_changes": changes.get_untracked(),
+                "asks_reason": asks_reason.get_untracked(), "tag_note": tag_note.get_untracked(),
+                "changed_by": changed_by.get_untracked(),
+            })
+        } else {
+            json!({
+                "label": label, "kind": kind.get_untracked(),
+                "required": required.get_untracked(), "locks": locks.get_untracked(),
+                "fills_applications": fills.get_untracked(), "seen_by": seen_by.get_untracked(),
+            })
+        };
+        if let Some(k) = key.get_value() {
+            item["key"] = json!(k);
+        }
+        on_save.run((list.to_string(), item));
+    });
+
+    let kinds: &'static [(&'static str, &'static str)] = if is_field {
+        &FIELD_KINDS
+    } else {
+        &QUESTION_KINDS
+    };
+    let kind_options = Signal::derive(move || {
+        let lang = ui.lang.get();
+        let mut v: Vec<SelectOption> = kinds
+            .iter()
+            .map(|(value, label)| SelectOption {
+                value: (*value).into(),
+                label: t(lang, label, None),
+            })
+            .collect();
+        // Level is a dropdown: it shows as One choice and stays a dropdown.
+        let now = kind.get_untracked();
+        if !v.iter().any(|o| o.value == now) {
+            let label = match now.as_str() {
+                "photo" => "pq-kind-photo",
+                "phone" => "pq-kind-phone",
+                "dropdown" => "pq-kind-choice",
+                _ => "pq-kind-short",
+            };
+            v.insert(
+                0,
+                SelectOption {
+                    value: now,
+                    label: t(lang, label, None),
+                },
+            );
+        }
+        v
+    });
+    let seen_options = Signal::derive(move || {
+        let lang = ui.lang.get();
+        vec![
+            SelectOption {
+                value: "everyone".into(),
+                label: t(lang, "qe-seen-everyone", None),
+            },
+            SelectOption {
+                value: "admins".into(),
+                label: t(lang, "qe-seen-admins", None),
+            },
+        ]
+    });
+    let changer_options = Signal::derive(move || {
+        let lang = ui.lang.get();
+        vec![
+            SelectOption {
+                value: "people".into(),
+                label: t(lang, "qe-changed-people", None),
+            },
+            SelectOption {
+                value: "people_media".into(),
+                label: t(lang, "qe-changed-media", None),
+            },
+        ]
+    });
+
+    let banner = move || {
+        match state.get() {
+        EditorState::Saved => Some(view! {
+            <p class="form-message form-message-success t-label-regular" role="status">
+                <IconView icon=Icon::Check size=18 />
+                <span>{t(ui.lang.get(), if is_field { "qe-saved-field" } else { "qe-saved" }, None)}</span>
+            </p>
+        }
+        .into_any()),
+        EditorState::Failed(code) => {
+            let mut a = FluentArgs::new();
+            a.set("code", code);
+            Some(view! {
+                <p class="form-message form-message-error t-label-regular" role="alert">
+                    <IconView icon=Icon::Alert size=18 />
+                    <span>{t(ui.lang.get(), if is_field { "qe-failed-field" } else { "qe-failed" }, Some(&a))}</span>
+                </p>
+            }
+            .into_any())
+        }
+        _ => None,
+    }
+    };
+
+    let name = move |k: &'static str, f: &'static str| if is_field { f } else { k };
+    let rules = if is_field {
+        view! {
+            {rule(tr("qe-asks-reason"), Some(tr("qe-asks-reason-caption")), asks_reason, Signal::stored(false))}
+            {rule(tr("qe-sees"), Some(tr("qe-sees-caption")), sees, Signal::stored(false))}
+            {rule(tr("qe-changes"), None, changes, Signal::derive(move || !sees.get()))}
+            {rule(tr("qe-tag-note"), Some(tr("qe-tag-note-caption")), tag_note, Signal::stored(false))}
+            <Select label=tr("qe-changed-by") options=changer_options value=changed_by />
+        }
+        .into_any()
+    } else {
+        view! {
+            {rule(tr("qe-required"), None, required, Signal::stored(false))}
+            {rule(tr("qe-locks"), Some(tr("qe-locks-caption")), locks, Signal::stored(false))}
+            {rule(tr("qe-fills"), Some(tr("qe-fills-caption")), fills, Signal::stored(false))}
+            <Select label=tr("qe-seen-by") options=seen_options value=seen_by />
+        }
+        .into_any()
+    };
+
+    // Remove: username and phone stay (people log in with them); a new one has nothing
+    // to remove.
+    let removable = key.get_value().is_some()
+        && !matches!(&editing, Editing::Question(Some(q)) if matches!(q.kind, QuestionKind::Username | QuestionKind::Phone));
+    let remove_open = RwSignal::new(false);
+    let remove_title = Signal::derive(move || {
+        let mut a = FluentArgs::new();
+        let lang = ui.lang.get();
+        let w = words
+            .as_ref()
+            .map(|w| w.get(lang.tag()).to_string())
+            .unwrap_or_default();
+        a.set("name", w);
+        t(lang, "pq-delete-title", Some(&a))
+    });
+    let remove_body = Signal::derive(move || {
+        let mut a = FluentArgs::new();
+        a.set("count", answered);
+        t(
+            ui.lang.get(),
+            if answered == 0 {
+                "pq-delete-none"
+            } else {
+                "pq-delete-body"
+            },
+            Some(&a),
+        )
+    });
+    let remove_now = Callback::new(move |_| {
+        remove_open.set(false);
+        if let Some(k) = key.get_value() {
+            on_remove.run((list.to_string(), k));
+        }
+    });
+
+    let actions = move || {
+        view! {
+            <Button label=tr("qe-save") busy=Signal::derive(move || state.get() == EditorState::Saving)
+                busy_label=tr("qe-saving") on_click=save />
+            {removable.then(|| view! {
+                <Button label=tr(name("qe-remove", "qe-remove-field")) kind=ButtonKind::Quiet
+                    on_click=Callback::new(move |_| remove_open.set(true)) />
+            })}
+        }
+    };
+
+    let form = view! {
+        <div class="qe-form">
+            <nav class="qe-nav"><IconButton icon=Icon::Back label=tr("go-back") on_click=on_back /></nav>
+            <h1 class="t-large-title qe-title" dir="auto">{title}</h1>
+            {banner}
+            <div class="qe-ltr"><TextField label=tr(name("qe-en", "qe-field-en")) value=en error=en_error /></div>
+            <div class="qe-ltr"><TextField label=tr(name("qe-fr", "qe-field-fr")) value=fr /></div>
+            <div class="qe-ar"><TextField label=tr(name("qe-ar", "qe-field-ar")) value=ar /></div>
+            <Select label=tr("qe-type") options=kind_options value=kind locks=fixed />
+            <h2 class="t-headline qe-rules">{tr("qe-rules")}</h2>
+            {rules}
+            {(!phone).then(|| view! { <div class="qe-actions">{actions}</div> })}
+        </div>
+    };
+
+    let types = (!phone).then(|| {
+        let rows = kinds
+            .iter()
+            .map(|(value, label)| {
+                let value = *value;
+                view! {
+                    <button type="button" class="row row-button qe-type-row" disabled=fixed
+                        aria-pressed=move || if kind.get() == value { "true" } else { "false" }
+                        on:click=move |_| kind.set(value.to_string())>
+                        <span class="row-text"><span class="row-title t-body">{tr(label)}</span></span>
+                        <IconView icon=Icon::Chevron size=20 />
+                    </button>
+                }
+            })
+            .collect_view();
+        view! {
+            <aside class="qe-types">
+                <h2 class="t-headline qe-types-title">{tr("qe-types")}</h2>
+                <p class="t-caption qe-types-note">{tr("qe-types-note")}</p>
+                <div class="list-card">{rows}</div>
+            </aside>
+        }
+    });
+
+    view! {
+        <div class="qe" class:qe-phone=phone>
+            {form}
+            {types}
+            {phone.then(|| view! { <div class="pq-bar qe-bar">{actions}</div> })}
+            <Sheet open=remove_open title=remove_title body=remove_body form=true confirm_dialog=true actions_start=true
+                actions=Box::new(move || view! {
+                    <Button label=tr("give-cancel") kind=ButtonKind::Quiet on_click=Callback::new(move |_| remove_open.set(false)) />
+                    <Button label=tr(name("pq-delete-question", "pq-delete-field")) kind=ButtonKind::Destructive on_click=remove_now />
+                }.into_any()) />
+        </div>
+    }
+}
+
+/// The debug page `#qe-<full|new|error|saving|saved|failed|field|hidden>`.
+#[cfg(debug_assertions)]
+#[component]
+pub fn QuestionEditorPreview(state: String) -> impl IntoView {
+    use crate::screens::shell::{PcShell, Tool, use_pc};
+    let lists = crate::screens::profile_questions::sample();
+    let knew = lists
+        .questions
+        .iter()
+        .find(|q| q.key == "knew_wameedh")
+        .cloned();
+    let mut posts = lists.fields.iter().find(|f| f.key == "no_posts").cloned();
+    if let Some(p) = posts.as_mut() {
+        p.asks_reason = true;
+        p.tag_note = true;
+        p.changed_by = "people_media".into();
+        p.person_sees = state != "hidden";
+    }
+    let editing = match state.as_str() {
+        "new" => Editing::Question(None),
+        "field" | "hidden" => Editing::Field(posts),
+        _ => Editing::Question(knew),
+    };
+    let st = RwSignal::new(match state.as_str() {
+        "saving" => EditorState::Saving,
+        "saved" => EditorState::Saved,
+        "failed" => EditorState::Failed("D-500".into()),
+        _ => EditorState::Idle,
+    });
+    let start_error = state == "error";
+    let editing = StoredValue::new(editing);
+    let screen = move |phone: bool| {
+        view! {
+            <QuestionEditor editing=editing.get_value() state=st phone=phone start_error=start_error
+                on_save=Callback::new(move |_| st.set(EditorState::Saved))
+                on_remove=Callback::new(|_| {}) on_back=Callback::new(|_| {}) />
+        }
+    };
+    let pc = use_pc();
+    view! {
+        <Show when=move || pc.get() fallback=move || view! { <div class="edit-phone">{screen(true)}</div> }>
+            <PcShell expanded=RwSignal::new(true)
+                tools=Signal::stored(vec![Tool::People, Tool::WorkshopManagement, Tool::CheckIn, Tool::Media, Tool::Logistics])
+                selected=RwSignal::new("settings")>
+                {screen(false)}
+            </PcShell>
+        </Show>
+    }
+}

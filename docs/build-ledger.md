@@ -253,15 +253,15 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.40 Profile questions | empty | phone, pc | 457:592 / 135:24749 | yes | 14 Dec (`#pq-empty`): No profile questions, with Add question |
 | P0.40 Profile questions | moving | phone, pc | 457:777 / 135:24981 | yes | 14 Dec: dragging a row draws the ink line where it lands, the row fades; drop saves the order at once (`#pq-moving` shows the list; the line needs a real drag) |
 | P0.40 Profile questions | delete | phone, pc | 457:1125 / 135:25203 | yes | 14 Dec (`#pq-delete`): Delete “Where did you hear about the app?”, how many answered, Cancel and Delete the question; "Nobody answered it yet." when none did |
-| P0.40 Profile questions | error | phone, pc | 457:1483 / 135:25237 | yes | 14 Dec (`#pq-error`): the order didn't save, the list goes back, the banner with the code; `#pq-error-load` when the list didn't load |
+| P0.40 Profile questions | error | phone, pc | 457:1483 / 135:25237 | yes | 14 Dec (`#pq-error`): the order didn't save, the list goes back, the banner with the code; `#pq-unloaded` when the list didn't load |
 | P0.40b Filled by admins | filled by admins | phone, pc | 457:1839 / 174:80919 | yes | 14 Dec (`#pq-admins`): Gender, Member card, Joined the club, Doesn't want to appear in posts, each saying if the person sees it and if it's locked; Add a field; beside it, the fields as they sit on a person's page |
-| P0.41 Profile question editor | full | phone, pc | 456:8712 / 35:5193 | | |
-| P0.41 Profile question editor | error, no question | phone, pc | 456:9826 / 135:25464 | | |
-| P0.41 Profile question editor | saving | phone, pc | 456:10112 / 135:25710 | | |
-| P0.41 Profile question editor | saved | phone, pc | 456:10392 / 135:25934 | | |
-| P0.41 Profile question editor | error, not saved | phone, pc | 456:10675 / 135:26160 | | |
-| P0.41 Profile question editor | admin field | phone, pc | 456:14370 / 174:81172 | | |
-| P0.41 Profile question editor | admin field, shown and locked | phone, pc | 456:14656 / 174:81402 | | |
+| P0.41 Profile question editor | full | phone, pc | 456:8712 / 35:5193 | yes | 14 Dec (`#qe-full`, `-phone`, `-ar`): the question in three languages (only English required), the answer type (a select, and on PC the list of types beside it, picking one sets it), Rules: Required, Locks once answered, Fills application forms, Who sees the answer; Save and Remove question (phone: in the bottom bar). Opens from Add question, a row, or More then Edit on Profile questions; the back arrow returns to the list. `#qe-new` is a new question |
+| P0.41 Profile question editor | error, no question | phone, pc | 456:9826 / 135:25464 | yes | 14 Dec (`#qe-error`): Save with no English says "Write the question in English at least" under the field; the title keeps the saved name |
+| P0.41 Profile question editor | saving | phone, pc | 456:10112 / 135:25710 | yes | 14 Dec (`#qe-saving`): Save shows Saving and keeps its width |
+| P0.41 Profile question editor | saved | phone, pc | 456:10392 / 135:25934 | yes | 14 Dec (`#qe-saved`): "Saved. People see it the next time they open their profile"; the list behind is reloaded and the editor stays on what was saved |
+| P0.41 Profile question editor | error, not saved | phone, pc | 456:10675 / 135:26160 | yes | 14 Dec (`#qe-failed`): "The question didn't save. Your changes are still here. Try again." with the code |
+| P0.41 Profile question editor | admin field | phone, pc | 456:14370 / 174:81172 | yes | 14 Dec (`#qe-hidden`): a field (Field (English)...), Ask for a reason, The person sees it (off), The person can change it (greyed while the person doesn't see it), Note on tagged pictures, Who can change it |
+| P0.41 Profile question editor | admin field, shown and locked | phone, pc | 456:14656 / 174:81402 | yes | 14 Dec (`#qe-field`): The person sees it on, can't change it |
 | P0.42 Unlock an answer | full | phone, pc | 456:16658 / 35:5410 | | |
 | P0.42 Unlock an answer | unlocking | phone, pc | 456:17322 / 134:23965 | | |
 | P0.42 Unlock an answer | done | phone, pc | 456:17490 / 134:24086 | | |

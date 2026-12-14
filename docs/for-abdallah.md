@@ -222,7 +222,17 @@ Everything that waits for you, and every decision taken while you were away. Eac
   - **More** holds Move up, Move down and Delete (Figma: "Drag to reorder, or More then Move to"). Edit comes with the question editor (P0.41), next.
   - **Who sees each answer:** two choices, everyone or admins (Figma's rows say both "admins see it" and "admins with the people power see it"; I use "admins see it"). Defaults: everyone sees photo, username, level and group; student ID, level and group fill applications.
   - **The PC preview** is the real Complete your profile form, which can be tried; the admin fields' preview shows the field names only, since there is no person to show values for (Figma shows sample values).
-  - **Add question / Add a field** open the editor, built next (P0.41); until then they do nothing.
+  - **Add question / Add a field** open the editor (P0.41, built right after).
+- **Calls I made on my own for the question editor (P0.41, 14 Dec night), overrule any:**
+  - **The back arrow on PC too:** Figma draws none on the PC editor, but without it there is no way back to the list (you asked for back arrows everywhere).
+  - **Opens from** Add question, tapping a row, or More then Edit.
+  - **Choice options aren't edited here:** Figma draws no options editor, so a choice question keeps its options as they are (Level keeps L1 to M2 and Other). A new One choice question has no options until that editor is drawn. **This also means the Group lists for each level still can't be filled in from the app**; drawing an options editor in Figma is the next step for that. Your call.
+  - **New questions can't be Photo, Username or Phone** (one of each, they live on the profile); those three keep their type, and Username and Phone have no Remove. So Phone isn't in the answer types list.
+  - **A field's answer types** are the four a person's page shows: Short text, One choice, Date, Yes or no (Figma lists all ten).
+  - **"(P0.42)" and "(P1.20)" are left out of the words**: in Figma they read "Only an admin can unlock it (P0.42)" and "The same ones as the application form builder (P1.20)". Screen codes mean nothing to members.
+  - **A new question gets a key from its English words** (Favourite department → favourite_department) and goes last.
+  - **Who changes a field and Ask for a reason are saved** but not acted on yet: the person's page asks for the reason and lets the media team change it when those parts are built (P0.31 field editing, P5.11).
+  - **Saved for a field** says "Saved. Admins see it on each person's page".
 ## Waiting on later phases
 
 - **Change someone's join date ("Member since"): it is in the design after all.** P0.31's "Filled by admins" has "Joined the club"; Member since follows it (the account's month while it is empty). The database keeps it now; changing it from the page comes with the field editor (P0.40b).
