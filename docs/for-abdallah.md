@@ -18,6 +18,7 @@ Everything that waits for you, and every decision taken while you were away. Eac
      - `SMTP_USER` = wameedhapp@gmail.com and `SMTP_PASSWORD` = the Gmail app password from step 2 (deleting an account needs it for its code).
    - **Vercel** → Account Settings → Tokens → Create (scope: the Wameedh team). Then **GitHub** → wameedh-app → Settings → Secrets and variables → Actions → New secret `VERCEL_TOKEN` with it.
    - Then tell me, and I deploy (Actions → Release → Run workflow with "Deploy the web app" ticked).
+   - 14 Dec: the two public GitHub secrets are in (WAMEEDH_SUPABASE_URL, WAMEEDH_SUPABASE_ANON_KEY). The Supabase dashboard shows "n is not a function" on every page for you, so the Supabase parts (the secret key for Vercel, and step 2's SMTP) wait until it opens again; try another browser or a private window later. Direct links: SMTP https://supabase.com/dashboard/project/vnpvsfdzkzgkonntennu/auth/smtp , keys https://supabase.com/dashboard/project/vnpvsfdzkzgkonntennu/settings/api-keys
 4. **GitHub linking (P0.19).**
    - GitHub → Settings → Developer settings → OAuth Apps → New. Callback URL: `https://vnpvsfdzkzgkonntennu.supabase.co/auth/v1/callback`.
    - Paste its client ID and secret in Supabase → Authentication → Providers → GitHub.
