@@ -529,6 +529,46 @@ impl Supa {
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
     }
 
+    /// P0.40: the profile questions and the admin fields, in order (the app admin).
+    pub async fn profile_lists(&self, session: &Session) -> Result<ProfileLists, ErrorCode> {
+        let v = self
+            .rpc(session, "profile_questions_admin", json!({}))
+            .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P0.40: puts a whole list (`questions` or `fields`) in a new order.
+    pub async fn reorder_profile(
+        &self,
+        session: &Session,
+        list: &str,
+        keys: &[String],
+    ) -> Result<(), ErrorCode> {
+        self.rpc(
+            session,
+            "reorder_profile",
+            json!({ "list": list, "keys": keys }),
+        )
+        .await?;
+        Ok(())
+    }
+
+    /// P0.40: deletes a profile question or an admin field, with its answers.
+    pub async fn delete_profile_item(
+        &self,
+        session: &Session,
+        list: &str,
+        key: &str,
+    ) -> Result<(), ErrorCode> {
+        self.rpc(
+            session,
+            "delete_profile_item",
+            json!({ "list": list, "item": key }),
+        )
+        .await?;
+        Ok(())
+    }
+
     /// P0.38: every past board, newest first.
     pub async fn past_boards(&self, session: &Session) -> Result<Vec<PastBoard>, ErrorCode> {
         let v = self.rpc(session, "past_boards", json!({})).await?;
@@ -741,6 +781,50 @@ pub struct PageAnswer {
     pub locks: bool,
     #[serde(default)]
     pub unlocked: bool,
+}
+
+/// P0.40: a profile question as the app admin sees it in the list.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct ListedQuestion {
+    pub key: String,
+    pub kind: crate::profile::QuestionKind,
+    pub label: crate::profile::Words,
+    #[serde(default)]
+    pub hint: Option<crate::profile::Words>,
+    #[serde(default)]
+    pub options: Option<Vec<crate::profile::Choice>>,
+    #[serde(default)]
+    pub pattern: Option<String>,
+    pub required: bool,
+    pub locks: bool,
+    /// `everyone` or `admins`.
+    pub seen_by: String,
+    pub fills_applications: bool,
+    #[serde(default)]
+    pub follows: Option<String>,
+    /// How many people answered it.
+    pub answered: u32,
+}
+
+/// P0.40b: a field admins fill in, as the app admin sees it in the list.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct ListedField {
+    pub key: String,
+    /// short_text, choice, month or switch.
+    pub kind: String,
+    pub label: crate::profile::Words,
+    #[serde(default)]
+    pub options: Vec<crate::profile::Choice>,
+    pub person_sees: bool,
+    pub person_changes: bool,
+    pub answered: u32,
+}
+
+/// P0.40: both lists.
+#[derive(Debug, Clone, PartialEq, Deserialize, Default)]
+pub struct ProfileLists {
+    pub questions: Vec<ListedQuestion>,
+    pub fields: Vec<ListedField>,
 }
 
 /// A field admins fill in (R58), with its answer for this person if any.

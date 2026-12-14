@@ -730,3 +730,41 @@
 .audit-phone .audit-filters { display: none; }
 .boards-phone .audit-value { margin-block-start: var(--space-16); }
 .boards-phone .audit-value h3 { color: var(--ink); }
+
+/* P0.40 Profile questions (35:4970, phone 457:197): the list column 28/32 in, the preview
+   in a 393 column on Surface beside it. Segments are bordered 12/16 options; rows are
+   Surface cards, hairline, control radius, 12 in (8 at the end), 8 apart. Dragging
+   (135:24981) draws a 2 px ink line where the row lands. */
+.pq { flex: 1; min-inline-size: 0; display: flex; align-items: stretch; }
+.pq-list { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-16); padding: 28px var(--space-32) var(--space-40); box-sizing: border-box; }
+.pq-header { display: flex; align-items: center; gap: var(--space-8); }
+.pq-title { flex: 1; min-inline-size: 0; margin: 0; color: var(--ink); }
+.pq-segments { display: flex; gap: var(--space-8); flex-wrap: wrap; }
+.pq-segment { padding: var(--space-12) var(--space-16); border: 1px solid var(--stroke); border-radius: var(--radius-control); background: none; color: var(--copy); font-family: inherit; cursor: pointer; }
+.pq-segment[aria-selected="true"] { background: var(--raised); color: var(--ink); }
+.pq-segment:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pq-lead { margin: 0; color: var(--copy); }
+.pq-rows { display: flex; flex-direction: column; gap: var(--space-8); }
+.pq-row { position: relative; display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) var(--space-8) var(--space-12) var(--space-12); background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius-control); }
+.pq-row-dragging { opacity: 0.5; }
+.pq-land-before::before, .pq-land-after::after { content: ""; position: absolute; inset-inline: 0; block-size: 2px; background: var(--ink); border-radius: 1px; }
+.pq-land-before::before { inset-block-start: -6px; }
+.pq-land-after::after { inset-block-end: -6px; }
+.pq-handle { display: flex; color: var(--copy); cursor: grab; }
+.pq-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: break-word; }
+.pq-label { color: var(--ink); }
+.pq-caption { color: var(--muted); }
+.pq-lock { display: flex; color: var(--copy); }
+.pq-more .icon-button { inline-size: 32px; block-size: 32px; }
+.pq-preview { flex: none; inline-size: 393px; box-sizing: border-box; padding: 28px var(--space-32) var(--space-40); background: var(--surface); display: flex; flex-direction: column; gap: var(--space-16); }
+.pq-preview-note { margin: 0; color: var(--muted); }
+.pq-preview-title { margin: 0; color: var(--ink); }
+.pq-preview-form { display: flex; flex-direction: column; gap: var(--space-16); }
+.pq-preview-row { display: flex; align-items: center; min-block-size: 48px; padding: 0 var(--space-12); color: var(--ink); }
+.pq-preview-row + .pq-preview-row { border-block-start: 1px solid var(--hairline); }
+.pq-phone { flex-direction: column; min-block-size: 100dvh; }
+.pq-phone .pq-list { padding: 0 var(--space-16) 112px; max-inline-size: none; }
+.pq-phone .pq-preview { inline-size: auto; background: none; padding: 0 var(--space-16) var(--space-40); }
+.pq-phone .pq-title { font-size: 32px; }
+.pq-bar { position: fixed; inset-inline: 0; inset-block-end: 0; padding: var(--space-12) var(--space-20) var(--space-24); background: var(--page); border-block-start: 1px solid var(--hairline); }
+.pq-bar > * { inline-size: 100%; }

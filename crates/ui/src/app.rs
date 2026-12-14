@@ -901,6 +901,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::audit::AuditPreview state=state /></main> }
             .into_any();
     }
+    // address: #pq-{full,loading,empty,moving,delete,error,error-load,admins,preview}[-ar|-fr][-day][-phone] | P0.40 Profile questions | Figma's questions (35:4970) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#pq-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::profile_questions::ProfileQuestionsPreview state=state /></main> }
+            .into_any();
+    }
     // address: #boards-{full,empty,loading,error}[-ar|-fr][-day][-phone] | P0.38 Past boards | Figma's two boards (34:4920) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -1800,6 +1828,73 @@ fn AppShell(
             boards_open.set(false);
         }
     });
+    // P0.40 Profile questions: Ctrl K "Profile questions", under Settings (Figma lights
+    // Settings in the sidebar), for the app admin. Reorders show at once and go back if
+    // they don't save; a delete goes once the database says so.
+    use crate::screens::profile_questions::{
+        ListsState, MEMBERS, ProfileQuestions, reordered, without,
+    };
+    let pq_open = RwSignal::new(false);
+    let pq_state = RwSignal::new(ListsState::Loading);
+    let pq_list = RwSignal::new(MEMBERS);
+    let pq_failed = RwSignal::new(None::<(String, String)>);
+    let load_pq = move || {
+        pq_state.set(ListsState::Loading);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                pq_state.set(ListsState::Error("D-503".into()));
+                return;
+            };
+            match supa.profile_lists(&s).await {
+                Ok(l) => pq_state.set(ListsState::Ready(l)),
+                Err(code) => pq_state.set(ListsState::Error(code.as_str().into())),
+            }
+        });
+    };
+    let pq_reorder = Callback::new(move |(list, keys): (String, Vec<String>)| {
+        let ListsState::Ready(before) = pq_state.get_untracked() else {
+            return;
+        };
+        pq_state.set(ListsState::Ready(reordered(&before, &list, &keys)));
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                pq_state.set(ListsState::Ready(before));
+                pq_failed.set(Some(("order".into(), "D-503".into())));
+                return;
+            };
+            if let Err(code) = supa.reorder_profile(&s, &list, &keys).await {
+                pq_state.set(ListsState::Ready(before));
+                pq_failed.set(Some(("order".into(), code.as_str().into())));
+            }
+        });
+    });
+    let pq_delete = Callback::new(move |(list, key): (String, String)| {
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                pq_failed.set(Some(("delete".into(), "D-503".into())));
+                return;
+            };
+            match supa.delete_profile_item(&s, &list, &key).await {
+                Ok(()) => pq_state.update(|st| {
+                    if let ListsState::Ready(l) = st {
+                        *l = without(l, &list, &key);
+                    }
+                }),
+                Err(code) => pq_failed.set(Some(("delete".into(), code.as_str().into()))),
+            }
+        });
+    });
+    // Leaving Settings closes it.
+    Effect::new(move |prev: Option<&'static str>| {
+        let now = pc_section.get();
+        if prev.is_some_and(|p| p != now) {
+            pq_open.set(false);
+        }
+        now
+    });
     // P0.39 Audit log: Ctrl K "Audit log", inside People, for the audit_log power.
     use crate::screens::audit::{AuditLog, AuditState};
     let audit_open = RwSignal::new(false);
@@ -2003,6 +2098,20 @@ fn AppShell(
                     titles_state.set(TitlesState::Loading);
                     titles_open.set(true);
                     load_titles();
+                }),
+            });
+        }
+        if account.powers.with(|p| p.app_admin) {
+            pages.push(crate::controls::PaletteItem {
+                icon: crate::icons::Icon::Manage,
+                title: crate::i18n::t(ui.lang.get(), "pq-title", None),
+                meta: None,
+                run: Callback::new(move |_| {
+                    pc_section.set("settings");
+                    pq_failed.set(None);
+                    pq_list.set(MEMBERS);
+                    pq_open.set(true);
+                    load_pq();
                 }),
             });
         }
@@ -2915,7 +3024,12 @@ fn AppShell(
                                 today={ let d = js_sys::Date::new_0(); (d.get_full_year() as i32, d.get_month() + 1) }
                                 on_retry=Callback::new(move |_| load_boards()) />
                         </Show>
-                        <Show when=move || pc_section.get() == "settings">{settings()}</Show>
+                        <Show when=move || pc_section.get() == "settings" && pq_open.get()>
+                            <ProfileQuestions state=pq_state list=pq_list phone=false failed=pq_failed
+                                on_reorder=pq_reorder on_delete=pq_delete
+                                on_retry=Callback::new(move |_| load_pq()) />
+                        </Show>
+                        <Show when=move || pc_section.get() == "settings" && !pq_open.get()>{settings()}</Show>
                         <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && !audit_open.get() && giving.get().is_none() && person_open.get().is_none()>{people_screen(false)}</Show>
                         <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && !audit_open.get() && giving.get().is_none() && person_open.get().is_some()>{person_screen(false)}</Show>
                         <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && !audit_open.get() && giving.get().is_some()>{move || give_screen(false)}</Show>

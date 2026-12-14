@@ -212,6 +212,17 @@ Everything that waits for you, and every decision taken while you were away. Eac
   - Audit log: PC table (when, who, what) with the entry beside it; phone list, each entry its own page; sentences in your language with built-in titles translated; Figma's five filters (three find nothing until their phases); matched to Figma in English and Arabic, PC and phone; CI passed, applied, local checks passed.
   - Calls to check: only the Audit log power and you read it; Ctrl K on PC, no way in on the phone; newest 500; "Nothing like this happened yet." instead of Figma's date sentence (no date filter); no filters on the phone list; your private note (R17) not built because Figma doesn't draw it.
   - Started P0.40 Profile questions.
+- **Calls I made on my own for Profile questions (P0.40 and P0.40b, 14 Dec night), overrule any:**
+  - **Who:** only the app admin reads and changes them (vision 6.1: "The app admin edits the profile questions").
+  - **Where it opens:** Ctrl K "Profile questions", under Settings (Figma lights Settings in the sidebar). No way in on the phone yet (Figma draws none).
+  - **The lock:** Figma draws a lock on every row; I show it only where the answer locks (a field: where the person can't change it), so it means something.
+  - **The selected tab** (Asked of members / Filled by admins) gets the Raised fill; Figma draws both alike.
+  - **Username and phone can't be deleted:** people log in with them. More has no Delete for them.
+  - **Deleting a question** takes its answers off profiles; they stay in the audit log, as Figma's dialog says. If nobody answered: "Nobody answered it yet."
+  - **More** holds Move up, Move down and Delete (Figma: "Drag to reorder, or More then Move to"). Edit comes with the question editor (P0.41), next.
+  - **Who sees each answer:** two choices, everyone or admins (Figma's rows say both "admins see it" and "admins with the people power see it"; I use "admins see it"). Defaults: everyone sees photo, username, level and group; student ID, level and group fill applications.
+  - **The PC preview** is the real Complete your profile form, which can be tried; the admin fields' preview shows the field names only, since there is no person to show values for (Figma shows sample values).
+  - **Add question / Add a field** open the editor, built next (P0.41); until then they do nothing.
 ## Waiting on later phases
 
 - **Change someone's join date ("Member since"): it is in the design after all.** P0.31's "Filled by admins" has "Joined the club"; Member since follows it (the account's month while it is empty). The database keeps it now; changing it from the page comes with the field editor (P0.40b).

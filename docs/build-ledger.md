@@ -249,12 +249,12 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.39 Audit log | empty filter | pc | 135:24269 | yes | 14 Dec (`#audit-empty` when nothing is logged; picking filters that match nothing gives "No entries match these filters" with Clear the filters). Figma's body names a date range ("between 1 and 7 December"), but the design has no date filter, so the body says "Nothing like this happened yet." |
 | P0.39 Audit log | error | pc | 135:24462 | yes | 14 Dec (`#audit-error`): The audit log didn't load, the code, Try again |
 | P0.39 Audit log | entry | phone | 135:24705 | yes | 14 Dec (`#audit-entry-phone`): the kind as the title, By, For, When and Reason rows, then Old value and New value (each left out when there is none). PC shows the same beside the list |
-| P0.40 Profile questions | full | phone, pc | 457:197 / 35:4970 | | |
-| P0.40 Profile questions | empty | phone, pc | 457:592 / 135:24749 | | |
-| P0.40 Profile questions | moving | phone, pc | 457:777 / 135:24981 | | |
-| P0.40 Profile questions | delete | phone, pc | 457:1125 / 135:25203 | | |
-| P0.40 Profile questions | error | phone, pc | 457:1483 / 135:25237 | | |
-| P0.40b Filled by admins | filled by admins | phone, pc | 457:1839 / 174:80919 | | |
+| P0.40 Profile questions | full | phone, pc | 457:197 / 35:4970 | yes | 14 Dec (`#pq-full`, `-phone`, `-ar`): the real questions in order, each with its settings in words (kind, digits, required, unique, locks once answered, who sees it, fills applications), a lock only on answers that lock, More (Move up, Move down, Delete; never Delete for username and phone). PC: Complete your profile as people see it beside, which can be tried; phone: Preview opens it (`#pq-preview-phone`), Add question in the bottom bar. Opens from Ctrl K "Profile questions" (app admin), under Settings |
+| P0.40 Profile questions | empty | phone, pc | 457:592 / 135:24749 | yes | 14 Dec (`#pq-empty`): No profile questions, with Add question |
+| P0.40 Profile questions | moving | phone, pc | 457:777 / 135:24981 | yes | 14 Dec: dragging a row draws the ink line where it lands, the row fades; drop saves the order at once (`#pq-moving` shows the list; the line needs a real drag) |
+| P0.40 Profile questions | delete | phone, pc | 457:1125 / 135:25203 | yes | 14 Dec (`#pq-delete`): Delete “Where did you hear about the app?”, how many answered, Cancel and Delete the question; "Nobody answered it yet." when none did |
+| P0.40 Profile questions | error | phone, pc | 457:1483 / 135:25237 | yes | 14 Dec (`#pq-error`): the order didn't save, the list goes back, the banner with the code; `#pq-error-load` when the list didn't load |
+| P0.40b Filled by admins | filled by admins | phone, pc | 457:1839 / 174:80919 | yes | 14 Dec (`#pq-admins`): Gender, Member card, Joined the club, Doesn't want to appear in posts, each saying if the person sees it and if it's locked; Add a field; beside it, the fields as they sit on a person's page |
 | P0.41 Profile question editor | full | phone, pc | 456:8712 / 35:5193 | | |
 | P0.41 Profile question editor | error, no question | phone, pc | 456:9826 / 135:25464 | | |
 | P0.41 Profile question editor | saving | phone, pc | 456:10112 / 135:25710 | | |

@@ -20,6 +20,7 @@ pub mod past_boards;
 pub mod people;
 pub mod person;
 pub mod powers_list;
+pub mod profile_questions;
 pub mod settings;
 pub mod shell;
 pub mod sign_in_sheet;

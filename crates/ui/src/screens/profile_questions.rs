@@ -1,0 +1,714 @@
+//! P0.40 Profile questions (PC 35:4970, phone 457:197) and P0.40b Filled by admins (PC
+//! 174:80919, phone 457:1839): the app admin's two lists. "Asked of members" are the
+//! questions of Complete your profile (P0.13), asked right after an account opens, in
+//! order; "Filled by admins" are the fields admins fill in on a person's page (P0.31).
+//!
+//! Each row: a drag handle, the label, its settings said in words (no chips), a lock when
+//! the answer locks (a field: when the person can't change it), and More (Move up, Move
+//! down, Delete). Rows are dragged to reorder (moving: 135:24981, a line where it lands);
+//! a reorder that doesn't save puts the list back with a banner (135:25237). Deleting
+//! asks first, with how many people answered (135:25203). PC shows the list as people see
+//! it beside (Complete your profile, or the person's page part); a phone opens it from
+//! Preview. Changes apply at once: the questions are rows, not code (decided 7 Dec).
+
+use leptos::prelude::*;
+use wameedh_core::Lang;
+use wameedh_supa::people::{ListedField, ListedQuestion, ProfileLists};
+use wameedh_supa::profile::{Question, QuestionKind};
+
+use crate::app::Ui;
+use crate::controls::{Button, ButtonKind, ChoiceMenu, IconButton, Sheet, SkeletonRow, StateBlock};
+use crate::i18n::t;
+use crate::icons::{Icon, IconView};
+use crate::screens::complete_profile::{Field, Photo, link, question_view};
+use fluent_bundle::FluentArgs;
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum ListsState {
+    Loading,
+    Ready(ProfileLists),
+    Error(String),
+}
+
+/// Which list: the questions asked of members, or the fields filled by admins.
+pub const MEMBERS: &str = "questions";
+pub const ADMINS: &str = "fields";
+
+/// One row, whichever list it is in.
+#[derive(Clone, Debug, PartialEq)]
+struct Row {
+    key: String,
+    label: String,
+    caption: String,
+    lock: bool,
+    answered: u32,
+    /// Username and phone can't be deleted: people log in with them.
+    keeps: bool,
+}
+
+fn kind_name(lang: Lang, k: QuestionKind) -> String {
+    let key = match k {
+        QuestionKind::Photo => "pq-kind-photo",
+        QuestionKind::Username | QuestionKind::ShortText => "pq-kind-short",
+        QuestionKind::Phone => "pq-kind-phone",
+        QuestionKind::LongText => "pq-kind-long",
+        QuestionKind::Number => "pq-kind-number",
+        QuestionKind::Email => "pq-kind-email",
+        QuestionKind::Choice | QuestionKind::Dropdown => "pq-kind-choice",
+        QuestionKind::MultiChoice => "pq-kind-multi",
+        QuestionKind::YesNo => "pq-kind-yes-no",
+        QuestionKind::Date => "pq-kind-date",
+        QuestionKind::File => "pq-kind-file",
+    };
+    t(lang, key, None)
+}
+
+/// "Short text, required, unique, everyone sees it": the settings in words, in Figma's
+/// order (kind, length, required, unique, locks, who sees it, fills applications).
+fn question_caption(lang: Lang, q: &ListedQuestion) -> String {
+    let mut parts = vec![kind_name(lang, q.kind)];
+    if let Some(n) = q.pattern.as_deref().and_then(digits) {
+        let mut a = FluentArgs::new();
+        a.set("n", n);
+        parts.push(t(lang, "pq-digits", Some(&a)));
+    }
+    parts.push(t(
+        lang,
+        if q.required {
+            "pq-required"
+        } else {
+            "pq-optional"
+        },
+        None,
+    ));
+    if q.kind == QuestionKind::Username {
+        parts.push(t(lang, "pq-unique", None));
+    }
+    if q.locks {
+        parts.push(t(lang, "pq-locks", None));
+    }
+    parts.push(t(
+        lang,
+        if q.seen_by == "everyone" {
+            "pq-seen-everyone"
+        } else {
+            "pq-seen-admins"
+        },
+        None,
+    ));
+    if q.fills_applications {
+        parts.push(t(lang, "pq-fills", None));
+    }
+    join(lang, parts)
+}
+
+/// "One choice, hidden from the person" / "Date, shown to the person, locked".
+fn field_caption(lang: Lang, f: &ListedField) -> String {
+    let kind = match f.kind.as_str() {
+        "choice" => "pq-kind-choice",
+        "month" => "pq-kind-date",
+        "switch" => "pq-kind-yes-no",
+        _ => "pq-kind-short",
+    };
+    let mut parts = vec![t(lang, kind, None)];
+    if f.person_sees {
+        parts.push(t(lang, "pq-field-shown", None));
+        if !f.person_changes {
+            parts.push(t(lang, "pq-field-locked", None));
+        }
+    } else {
+        parts.push(t(lang, "pq-field-hidden", None));
+    }
+    join(lang, parts)
+}
+
+/// Parts joined with the language's comma; only the first keeps its capital.
+fn join(lang: Lang, parts: Vec<String>) -> String {
+    let sep = if lang == Lang::Ar { "، " } else { ", " };
+    parts
+        .into_iter()
+        .enumerate()
+        .map(|(i, p)| {
+            if i == 0 || lang == Lang::Ar {
+                p
+            } else {
+                let mut c = p.chars();
+                match c.next() {
+                    Some(f) => f.to_lowercase().chain(c).collect(),
+                    None => p,
+                }
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(sep)
+}
+
+/// `^[0-9]{12}$` says 12 digits.
+fn digits(pattern: &str) -> Option<u32> {
+    pattern
+        .strip_prefix("^[0-9]{")?
+        .strip_suffix("}$")?
+        .parse()
+        .ok()
+}
+
+fn rows(lang: Lang, lists: &ProfileLists, list: &str) -> Vec<Row> {
+    if list == MEMBERS {
+        lists
+            .questions
+            .iter()
+            .map(|q| Row {
+                key: q.key.clone(),
+                label: q.label.get(lang.tag()).to_string(),
+                caption: question_caption(lang, q),
+                lock: q.locks,
+                answered: q.answered,
+                keeps: matches!(q.kind, QuestionKind::Username | QuestionKind::Phone),
+            })
+            .collect()
+    } else {
+        lists
+            .fields
+            .iter()
+            .map(|f| Row {
+                key: f.key.clone(),
+                label: f.label.get(lang.tag()).to_string(),
+                caption: field_caption(lang, f),
+                lock: !f.person_changes,
+                answered: f.answered,
+                keeps: false,
+            })
+            .collect()
+    }
+}
+
+/// Puts `keys` of `list` in that order (the screen moves first, the database follows).
+pub fn reordered(lists: &ProfileLists, list: &str, keys: &[String]) -> ProfileLists {
+    let mut out = lists.clone();
+    let pos = |k: &str| keys.iter().position(|x| x == k).unwrap_or(usize::MAX);
+    if list == MEMBERS {
+        out.questions.sort_by_key(|q| pos(&q.key));
+    } else {
+        out.fields.sort_by_key(|f| pos(&f.key));
+    }
+    out
+}
+
+/// Takes `key` out of `list`.
+pub fn without(lists: &ProfileLists, list: &str, key: &str) -> ProfileLists {
+    let mut out = lists.clone();
+    if list == MEMBERS {
+        out.questions.retain(|q| q.key != key);
+    } else {
+        out.fields.retain(|f| f.key != key);
+    }
+    out
+}
+
+fn as_question(q: &ListedQuestion) -> Question {
+    Question {
+        id: q.key.clone(),
+        key: q.key.clone(),
+        kind: q.kind,
+        label: q.label.clone(),
+        hint: q.hint.clone(),
+        options: q.options.clone(),
+        pattern: q.pattern.clone(),
+        required: q.required,
+        locks: q.locks,
+        follows: q.follows.clone(),
+        shown_when: None,
+    }
+}
+
+/// The list as people see it: Complete your profile (P0.13) with these questions, which
+/// can be tried; or the admins' part of a person's page with each field's name.
+fn as_people_see_it(lists: ProfileLists, list: &'static str, lang: Lang) -> AnyView {
+    let ui = expect_context::<Ui>();
+    if list == ADMINS {
+        let rows = lists
+            .fields
+            .iter()
+            .map(|f| {
+                view! {
+                    <div class="pq-preview-row"><span class="t-body">{f.label.get(lang.tag()).to_string()}</span></div>
+                }
+            })
+            .collect_view();
+        return view! {
+            <p class="t-label pq-preview-note">{t(lang, "pq-preview-page", None)}</p>
+            <h2 class="t-headline pq-preview-title">{t(lang, "person-admin-fields", None)}</h2>
+            <div class="list-card pq-preview-card">{rows}</div>
+        }
+        .into_any();
+    }
+    let fields = link(
+        lists
+            .questions
+            .iter()
+            .map(|q| Field::new(as_question(q), "", false))
+            .collect(),
+    );
+    let photo = RwSignal::new(Photo::default());
+    let items = fields
+        .into_iter()
+        .map(|f| question_view(f, photo, None, ui.lang, true, Signal::stored(String::new())))
+        .collect_view();
+    view! {
+        <p class="t-label pq-preview-note">{t(lang, "pq-preview-note", None)}</p>
+        <h2 class="t-title pq-preview-title">{t(lang, "profile-title", None)}</h2>
+        <div class="pq-preview-form">{items}</div>
+    }
+    .into_any()
+}
+
+#[component]
+pub fn ProfileQuestions(
+    #[prop(into)] state: Signal<ListsState>,
+    /// Which list shows: [`MEMBERS`] or [`ADMINS`].
+    list: RwSignal<&'static str>,
+    phone: bool,
+    /// A reorder or a delete that didn't save: its error code.
+    failed: RwSignal<Option<(String, String)>>,
+    /// (list, keys in their new order).
+    on_reorder: Callback<(String, Vec<String>)>,
+    /// (list, key).
+    on_delete: Callback<(String, String)>,
+    on_retry: Callback<()>,
+    /// Add question / Add a field: the question editor (P0.41).
+    #[prop(optional)]
+    on_add: Option<Callback<()>>,
+    #[prop(optional)] on_back: Option<Callback<()>>,
+    /// The debug page opens the delete dialog or the phone preview at once.
+    #[prop(optional, into)]
+    start_delete: Option<String>,
+    #[prop(optional)] start_preview: bool,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let preview_open = RwSignal::new(start_preview);
+    let deleting = RwSignal::new(start_delete);
+    let delete_open = RwSignal::new(false);
+    // The dialog opens when a row is picked for deleting, and closing it forgets the row.
+    // Each side writes only on a real change, so the two never wake each other forever.
+    Effect::new(move |_| {
+        let want = deleting.get().is_some();
+        if delete_open.get_untracked() != want {
+            delete_open.set(want);
+        }
+    });
+    Effect::new(move |_| {
+        if !delete_open.get() && deleting.with_untracked(Option::is_some) {
+            deleting.set(None);
+        }
+    });
+    // The row being dragged and the gap it would land in (0 is before the first row).
+    let dragging = RwSignal::new(None::<usize>);
+    let landing = RwSignal::new(None::<usize>);
+    let add = move |_| {
+        if let Some(cb) = on_add {
+            cb.run(());
+        }
+    };
+
+    let current = move || match state.get() {
+        ListsState::Ready(l) => Some(rows(ui.lang.get(), &l, list.get())),
+        _ => None,
+    };
+    let send_order = move |keys: Vec<String>| {
+        failed.set(None);
+        on_reorder.run((list.get_untracked().to_string(), keys));
+    };
+    let move_row = move |from: usize, to: usize| {
+        let Some(mut r) = current() else { return };
+        if from >= r.len() || to > r.len() || to == from || to == from + 1 {
+            return;
+        }
+        let row = r.remove(from);
+        let at = if to > from { to - 1 } else { to };
+        r.insert(at, row);
+        send_order(r.into_iter().map(|x| x.key).collect());
+    };
+
+    let header = move || {
+        let add_label = Signal::derive(move || {
+            t(
+                ui.lang.get(),
+                if list.get() == ADMINS {
+                    "pq-add-field"
+                } else {
+                    "pq-add"
+                },
+                None,
+            )
+        });
+        view! {
+            <div class="pq-header">
+                <h1 class="t-large-title pq-title">{tr("pq-title")}</h1>
+                <Button label=tr("pq-preview") kind=ButtonKind::Secondary
+                    on_click=Callback::new(move |_| preview_open.update(|o| *o = !*o)) />
+                {(!phone).then(|| view! { <Button label=add_label on_click=Callback::new(add) /> })}
+            </div>
+            <div class="pq-segments" role="tablist">
+                {[(MEMBERS, "pq-members"), (ADMINS, "pq-admins")].into_iter().map(|(v, k)| view! {
+                    <button type="button" role="tab" class="pq-segment t-label"
+                        aria-selected=move || if list.get() == v { "true" } else { "false" }
+                        on:click=move |_| { failed.set(None); list.set(v) }>{tr(k)}</button>
+                }).collect_view()}
+            </div>
+            <p class="t-body pq-lead">{move || t(ui.lang.get(),
+                if list.get() == ADMINS { "pq-admins-lead" } else { "pq-members-lead" }, None)}</p>
+        }
+    };
+
+    let body = move || {
+        let lang = ui.lang.get();
+        let list_now = list.get();
+        match state.get() {
+            ListsState::Loading => view! {
+                <div class="powers-skeleton">{(0..6).map(|_| view! { <SkeletonRow /> }).collect_view()}</div>
+            }
+            .into_any(),
+            ListsState::Error(code) => {
+                let mut a = FluentArgs::new();
+                a.set("code", code);
+                view! {
+                    <StateBlock icon=Icon::Alert title=t(lang, "pq-error", None)
+                        body=t(lang, "server-error", Some(&a))
+                        action=Box::new(move || view! {
+                            <Button label=tr("me-retry") kind=ButtonKind::Secondary on_click=on_retry />
+                        }.into_any()) />
+                }
+                .into_any()
+            }
+            ListsState::Ready(lists) => {
+                let r = rows(lang, &lists, list_now);
+                if r.is_empty() {
+                    let (title, text) = if list_now == ADMINS {
+                        ("pq-admins-empty", "pq-admins-empty-body")
+                    } else {
+                        ("pq-empty", "pq-empty-body")
+                    };
+                    let label = if list_now == ADMINS { "pq-add-field" } else { "pq-add" };
+                    return view! {
+                        <StateBlock icon=Icon::Workshop title=t(lang, title, None) body=t(lang, text, None)
+                            action=Box::new(move || view! {
+                                <Button label=tr(label) kind=ButtonKind::Secondary on_click=Callback::new(add) />
+                            }.into_any()) />
+                    }
+                    .into_any();
+                }
+                let count = r.len();
+                let items = r
+                    .into_iter()
+                    .enumerate()
+                    .map(|(i, row)| {
+                        let menu_open = RwSignal::new(false);
+                        let action = RwSignal::new(String::new());
+                        let key = row.key.clone();
+                        Effect::new(move |_| {
+                            let a = action.get();
+                            if a.is_empty() {
+                                return;
+                            }
+                            action.set(String::new());
+                            match a.as_str() {
+                                "up" => move_row(i, i - 1),
+                                "down" => move_row(i, i + 2),
+                                "delete" => deleting.set(Some(key.clone())),
+                                _ => {}
+                            }
+                        });
+                        let mut options = Vec::new();
+                        if i > 0 {
+                            options.push(("up".to_string(), t(lang, "pq-move-up", None)));
+                        }
+                        if i + 1 < count {
+                            options.push(("down".to_string(), t(lang, "pq-move-down", None)));
+                        }
+                        if !row.keeps {
+                            options.push(("delete".to_string(), t(lang, "pq-delete", None)));
+                        }
+                        let label = row.label.clone();
+                        let more = Signal::derive(move || {
+                            let mut a = FluentArgs::new();
+                            a.set("name", label.clone());
+                            t(ui.lang.get(), "pq-more", Some(&a))
+                        });
+                        let menu_title = Signal::stored(row.label.clone());
+                        view! {
+                            <div class="pq-row" draggable="true"
+                                class:pq-row-dragging=move || dragging.get() == Some(i)
+                                class:pq-land-before=move || landing.get() == Some(i) && dragging.get().is_some_and(|d| d != i && d + 1 != i)
+                                class:pq-land-after=move || i + 1 == count && landing.get() == Some(count) && dragging.get().is_some_and(|d| d + 1 != count)
+                                on:dragstart=move |ev: leptos::ev::DragEvent| {
+                                    if let Some(dt) = ev.data_transfer() {
+                                        dt.set_effect_allowed("move");
+                                        let _ = dt.set_data("text/plain", &i.to_string());
+                                    }
+                                    dragging.set(Some(i));
+                                }
+                                on:dragover=move |ev: leptos::ev::DragEvent| {
+                                    if dragging.get_untracked().is_none() { return; }
+                                    ev.prevent_default();
+                                    let lower = {
+                                        use wasm_bindgen::JsCast;
+                                        ev.current_target()
+                                            .and_then(|t| t.dyn_into::<web_sys::Element>().ok())
+                                            .map(|el| {
+                                                let b = el.get_bounding_client_rect();
+                                                f64::from(ev.client_y()) > b.top() + b.height() / 2.0
+                                            })
+                                            .unwrap_or(false)
+                                    };
+                                    landing.set(Some(if lower { i + 1 } else { i }));
+                                }
+                                on:drop=move |ev: leptos::ev::DragEvent| {
+                                    ev.prevent_default();
+                                    if let (Some(from), Some(to)) = (dragging.get_untracked(), landing.get_untracked()) {
+                                        move_row(from, to);
+                                    }
+                                    dragging.set(None);
+                                    landing.set(None);
+                                }
+                                on:dragend=move |_| { dragging.set(None); landing.set(None); }>
+                                <span class="pq-handle" aria-hidden="true"><IconView icon=Icon::Menu size=20 /></span>
+                                <span class="pq-text">
+                                    <span class="t-body pq-label">{row.label.clone()}</span>
+                                    <span class="t-caption pq-caption">{row.caption.clone()}</span>
+                                </span>
+                                {row.lock.then(|| view! { <span class="pq-lock" aria-hidden="true"><IconView icon=Icon::Lock size=20 /></span> })}
+                                <span class="menu-anchor pq-more">
+                                    <IconButton icon=Icon::More label=more on_click=Callback::new(move |_| menu_open.update(|o| *o = !*o)) />
+                                    <ChoiceMenu title=menu_title options=Signal::stored(options) value=action open=menu_open phone=Signal::stored(phone) />
+                                </span>
+                            </div>
+                        }
+                    })
+                    .collect_view();
+                view! {
+                    <div class="pq-rows" on:dragleave=move |_| {}>{items}</div>
+                }
+                .into_any()
+            }
+        }
+    };
+
+    let banner = move || {
+        failed.get().map(|(what, code)| {
+            let mut a = FluentArgs::new();
+            a.set("code", code);
+            view! {
+                <p class="form-message form-message-error t-label-regular" role="alert">
+                    <IconView icon=Icon::Alert size=20 />
+                    <span>{t(ui.lang.get(), if what == "delete" { "pq-delete-failed" } else { "pq-order-failed" }, Some(&a))}</span>
+                </p>
+            }
+        })
+    };
+
+    let preview = move || match state.get() {
+        ListsState::Ready(l) => Some(as_people_see_it(l, list.get(), ui.lang.get())),
+        _ => None,
+    };
+
+    // The delete dialog: "Delete “Where did you hear about the app?”".
+    let gone = Signal::derive(move || {
+        let k = deleting.get()?;
+        let ListsState::Ready(l) = state.get() else {
+            return None;
+        };
+        rows(ui.lang.get(), &l, list.get())
+            .into_iter()
+            .find(|r| r.key == k)
+    });
+    let delete_title = Signal::derive(move || {
+        let mut a = FluentArgs::new();
+        a.set("name", gone.get().map(|r| r.label).unwrap_or_default());
+        t(ui.lang.get(), "pq-delete-title", Some(&a))
+    });
+    let delete_body = Signal::derive(move || {
+        let n = gone.get().map(|r| r.answered).unwrap_or(0);
+        let mut a = FluentArgs::new();
+        a.set("count", n);
+        t(
+            ui.lang.get(),
+            if n == 0 {
+                "pq-delete-none"
+            } else {
+                "pq-delete-body"
+            },
+            Some(&a),
+        )
+    });
+    let delete_label = Signal::derive(move || {
+        t(
+            ui.lang.get(),
+            if list.get() == ADMINS {
+                "pq-delete-field"
+            } else {
+                "pq-delete-question"
+            },
+            None,
+        )
+    });
+    let delete_now = Callback::new(move |_| {
+        if let Some(k) = deleting.get_untracked() {
+            failed.set(None);
+            on_delete.run((list.get_untracked().to_string(), k));
+        }
+        delete_open.set(false);
+    });
+
+    if phone {
+        return view! {
+            <div class="pq pq-phone">
+                <Show when=move || preview_open.get() fallback=move || view! {
+                    <div class="pq-list">
+                        {on_back.map(|cb| view! {
+                            <nav class="auth-nav give-nav"><IconButton icon=Icon::Back label=tr("go-back") on_click=cb /></nav>
+                        })}
+                        {header}
+                        {banner}
+                        {body}
+                    </div>
+                    <div class="pq-bar">
+                        <Button label=Signal::derive(move || t(ui.lang.get(), if list.get() == ADMINS { "pq-add-field" } else { "pq-add" }, None))
+                            on_click=Callback::new(add) />
+                    </div>
+                }>
+                    <div class="pq-list pq-preview">
+                        <nav class="auth-nav give-nav">
+                            <IconButton icon=Icon::Back label=tr("go-back") on_click=Callback::new(move |_| preview_open.set(false)) />
+                        </nav>
+                        {preview}
+                    </div>
+                </Show>
+                <Sheet open=delete_open title=delete_title body=delete_body form=true confirm_dialog=true actions_start=true
+                    actions=Box::new(move || view! {
+                        <Button label=tr("give-cancel") kind=ButtonKind::Quiet on_click=Callback::new(move |_| delete_open.set(false)) />
+                        <Button label=delete_label kind=ButtonKind::Destructive on_click=delete_now />
+                    }.into_any()) />
+            </div>
+        }
+        .into_any();
+    }
+
+    view! {
+        <div class="pq">
+            <div class="pq-list">
+                {header}
+                {banner}
+                {body}
+            </div>
+            <Show when=move || !preview_open.get()>
+                <aside class="pq-preview">{preview}</aside>
+            </Show>
+            <Sheet open=delete_open title=delete_title body=delete_body form=true confirm_dialog=true actions_start=true
+                actions=Box::new(move || view! {
+                    <Button label=tr("give-cancel") kind=ButtonKind::Quiet on_click=Callback::new(move |_| delete_open.set(false)) />
+                    <Button label=delete_label kind=ButtonKind::Destructive on_click=delete_now />
+                }.into_any()) />
+        </div>
+    }
+    .into_any()
+}
+
+/// Figma's lists, for the debug pages.
+#[cfg(debug_assertions)]
+pub fn sample() -> ProfileLists {
+    serde_json::from_value(serde_json::json!({
+        "questions": [
+            { "key": "username", "kind": "username", "label": { "en": "Username", "fr": "Nom d’utilisateur", "ar": "اسم المستخدم" },
+              "required": true, "locks": false, "seen_by": "everyone", "fills_applications": false, "answered": 412 },
+            { "key": "phone", "kind": "phone", "label": { "en": "Phone", "fr": "Téléphone", "ar": "الهاتف" },
+              "required": true, "locks": false, "seen_by": "admins", "fills_applications": false, "answered": 409 },
+            { "key": "student_id", "kind": "short_text", "label": { "en": "Student ID", "fr": "Matricule", "ar": "رقم التسجيل" },
+              "hint": { "en": "12 digits, printed on your student card", "fr": "12 chiffres, imprimés sur ta carte d’étudiant", "ar": "12 رقمًا، مطبوعة على بطاقتك الطلابية" },
+              "pattern": "^[0-9]{12}$", "required": false, "locks": true, "seen_by": "admins", "fills_applications": true, "answered": 380 },
+            { "key": "igee_student", "kind": "yes_no", "label": { "en": "Are you an IGEE student?", "fr": "Es-tu étudiant à l’IGEE ?", "ar": "هل أنت طالب في IGEE؟" },
+              "required": true, "locks": true, "seen_by": "admins", "fills_applications": false, "answered": 405 },
+            { "key": "level", "kind": "dropdown", "label": { "en": "Level", "fr": "Niveau", "ar": "المستوى" },
+              "options": [{ "value": "L1", "en": "L1" }, { "value": "L2", "en": "L2" }, { "value": "L3", "en": "L3" }],
+              "required": true, "locks": false, "seen_by": "everyone", "fills_applications": true, "answered": 401 },
+            { "key": "heard_from", "kind": "choice", "label": { "en": "Where did you hear about the app?", "fr": "Où as-tu entendu parler de l’app ?", "ar": "أين سمعت عن التطبيق؟" },
+              "options": [{ "value": "friend", "en": "A friend" }, { "value": "instagram", "en": "Instagram" }],
+              "required": false, "locks": true, "seen_by": "admins", "fills_applications": false, "answered": 214 },
+            { "key": "knew_wameedh", "kind": "long_text", "label": { "en": "What did you know about Wameedh?", "fr": "Que savais-tu de Wameedh ?", "ar": "ماذا كنت تعرف عن وميض؟" },
+              "required": true, "locks": true, "seen_by": "admins", "fills_applications": false, "answered": 398 }
+        ],
+        "fields": [
+            { "key": "gender", "kind": "choice", "label": { "en": "Gender", "fr": "Genre", "ar": "الجنس" },
+              "person_sees": false, "person_changes": false, "answered": 120 },
+            { "key": "member_card", "kind": "short_text", "label": { "en": "Member card", "fr": "Carte de membre", "ar": "بطاقة العضو" },
+              "person_sees": true, "person_changes": false, "answered": 412 },
+            { "key": "joined", "kind": "month", "label": { "en": "Joined the club", "fr": "A rejoint le club", "ar": "انضم إلى النادي" },
+              "person_sees": true, "person_changes": false, "answered": 40 },
+            { "key": "no_posts", "kind": "switch", "label": { "en": "Doesn’t want to appear in posts", "fr": "Ne veut pas apparaître dans les publications", "ar": "لا يريد الظهور في المنشورات" },
+              "person_sees": false, "person_changes": false, "answered": 3 }
+        ]
+    }))
+    .unwrap()
+}
+
+/// The debug page `#pq-<full|loading|empty|moving|delete|error|admins|preview>`.
+#[cfg(debug_assertions)]
+#[component]
+pub fn ProfileQuestionsPreview(state: String) -> impl IntoView {
+    use crate::screens::shell::{PcShell, Tool, use_pc};
+    let lists = match state.as_str() {
+        "loading" => ListsState::Loading,
+        "error-load" => ListsState::Error("D-503".into()),
+        "empty" => ListsState::Ready(ProfileLists::default()),
+        _ => ListsState::Ready(sample()),
+    };
+    let st = RwSignal::new(lists);
+    let list = RwSignal::new(if state == "admins" { ADMINS } else { MEMBERS });
+    let failed =
+        RwSignal::new((state == "error").then(|| ("order".to_string(), "D-500".to_string())));
+    let on_reorder = Callback::new(move |(l, keys): (String, Vec<String>)| {
+        st.update(|s| {
+            if let ListsState::Ready(x) = s {
+                *x = reordered(x, &l, &keys);
+            }
+        })
+    });
+    let on_delete = Callback::new(move |(l, k): (String, String)| {
+        st.update(|s| {
+            if let ListsState::Ready(x) = s {
+                *x = without(x, &l, &k);
+            }
+        })
+    });
+    let start_delete = (state == "delete").then(|| "heard_from".to_string());
+    let start_preview = state == "preview";
+    let screen = move |phone: bool| {
+        let start_delete = start_delete.clone();
+        let mut v = view! {
+            <ProfileQuestions state=st list=list phone=phone failed=failed
+                on_reorder=on_reorder on_delete=on_delete on_retry=Callback::new(|_| {})
+                on_back=Callback::new(|_| {}) start_preview=start_preview />
+        }
+        .into_any();
+        if let Some(k) = start_delete {
+            v = view! {
+                <ProfileQuestions state=st list=list phone=phone failed=failed
+                    on_reorder=on_reorder on_delete=on_delete on_retry=Callback::new(|_| {})
+                    on_back=Callback::new(|_| {}) start_delete=k start_preview=start_preview />
+            }
+            .into_any();
+        }
+        v
+    };
+    let pc = use_pc();
+    let screen = StoredValue::new(screen);
+    view! {
+        <Show when=move || pc.get() fallback=move || view! { <div class="edit-phone">{screen.get_value()(true)}</div> }>
+            <PcShell expanded=RwSignal::new(true)
+                tools=Signal::stored(vec![Tool::People, Tool::WorkshopManagement, Tool::CheckIn, Tool::Media, Tool::Logistics])
+                selected=RwSignal::new("settings")>
+                {screen.get_value()(false)}
+            </PcShell>
+        </Show>
+    }
+}
