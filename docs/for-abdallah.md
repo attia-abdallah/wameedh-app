@@ -152,6 +152,20 @@ Everything that waits for you, and every decision taken while you were away. Eac
   - **A closed account keeps "Close the account" on its page**; it opens "@rayan2005 is closed" with Open it again, since Figma draws no other way to reopen one.
   - **The phone can't open it yet:** Figma draws no Close button on the phone's person page.
   - **The date keeps its year** ("Wed 9 Dec 2026") like every date in the app; Figma's sample has "Wed 9 Dec".
+- **Where we are, 14 Dec evening (my message to you, kept here for later):**
+  - Two more screens are built from the plan, Suspend or ban and Close the account, both matching Figma. Their database part is live; the screens wait for your yes to deploy (see "Waiting on your yes" above).
+  - **Suspend or ban (P0.36):**
+    - Who sees it: only you and the president, from someone's page on PC. Nobody can suspend themselves or you.
+    - What it does: suspends until a date, or bans. It ends every session the person has; a ban also stops them signing in.
+    - After it's done: the page says so, with a button to end it now.
+    - Telegram and Discord: the "removed" line shows only for someone who linked them. Nobody can link them before phase 2, so today it never shows.
+  - **Close the account (P0.31b):**
+    - Who sees it: only you.
+    - The dialog names the other account with the same student ID, if there is one, and asks for an optional reason for the log.
+    - The states: closing, closed (with Open it again) and the error, on PC and phone.
+    - Reopening later: a closed account keeps the button on its page; it opens the "closed" dialog with Open it again.
+  - **Calls I made on my own (details in the two lists above):** the five "Until" dates; no way in on the phone yet (Figma draws none); logging out reaches their phone within the hour; "applications are withdrawn" starts working with workshops (phase 1); equal-half choice buttons in the Ban frame; dates keep their year.
+  - Next in the plan: P0.38 Past boards.
 ## Waiting on later phases
 
 - **Change someone's join date ("Member since"): it is in the design after all.** P0.31's "Filled by admins" has "Joined the club"; Member since follows it (the account's month while it is empty). The database keeps it now; changing it from the page comes with the field editor (P0.40b).
