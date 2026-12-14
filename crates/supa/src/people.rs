@@ -228,6 +228,15 @@ impl Supa {
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
     }
 
+    /// P0.30 inspector: one person's titles and powers. A-403 without the power to open
+    /// People.
+    pub async fn person_card(&self, session: &Session, person: &str) -> Result<Card, ErrorCode> {
+        let v = self
+            .rpc(session, "person_card", json!({ "target": person }))
+            .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
     /// P0.30. A-403 without the power to open People.
     pub async fn people_list(&self, session: &Session) -> Result<Vec<Person>, ErrorCode> {
         let v = self.rpc(session, "people_list", json!({})).await?;
@@ -235,9 +244,51 @@ impl Supa {
     }
 }
 
+/// A title someone holds (P0.30 inspector).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct HeldTitle {
+    pub name: String,
+    #[serde(default)]
+    pub builtin: Option<String>,
+    /// `YYYY-MM-DD`, Algeria time.
+    pub since: String,
+    /// Set when held for one workshop or event only.
+    #[serde(default)]
+    pub event: Option<String>,
+}
+
+/// A power someone holds, from a title or given to them alone.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct HeldPower {
+    pub key: String,
+    #[serde(default)]
+    pub event: Option<String>,
+    pub view: bool,
+    pub edit: bool,
+}
+
+/// What the P0.30 inspector shows about one person.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Default)]
+pub struct Card {
+    pub titles: Vec<HeldTitle>,
+    pub powers: Vec<HeldPower>,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_card_reads() {
+        let c: Card = serde_json::from_value(json!({
+            "titles": [{ "name": "Media team", "builtin": "media_team", "since": "2026-10-01" }],
+            "powers": [{ "key": "workshops", "view": true, "edit": false },
+                       { "key": "workshops", "event": "e1", "view": true, "edit": true }]
+        }))
+        .unwrap();
+        assert_eq!(c.titles[0].event, None);
+        assert_eq!(c.powers[1].event.as_deref(), Some("e1"));
+    }
 
     #[test]
     fn the_catalogue_groups_and_names_itself() {
