@@ -224,7 +224,9 @@ language sql
 stable
 security definer
 set search_path = ''
-as $$ select app.holds(viewer, 'people', false, null) $$;
+as $$
+  select app.holds(viewer, 'people', false, null)
+$$;
 revoke all on function public.sees_people(uuid) from public, anon, authenticated;
 grant execute on function public.sees_people(uuid) to service_role;
 
