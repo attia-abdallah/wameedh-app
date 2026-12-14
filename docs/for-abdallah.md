@@ -171,6 +171,15 @@ Everything that waits for you, and every decision taken while you were away. Eac
   - **Rows don't open yet:** in Figma a name opens the person's public profile (P0.45), not built yet; until then the rows have no chevron.
   - **It stays empty until the first Handover** (P0.48) saves a board; only titles "Shown on the board" go in. Nobody can edit a saved board.
   - **Not public yet:** only people signed in see it; the website's public part comes with the website.
+- **Where we are, 14 Dec late (my message to you, kept here for later):**
+  - Added to "For later": filter People by "Doesn't want to appear in posts", so the media team can check a picture before posting it (drawn in Figma first).
+  - **Past boards (P0.38) is built** in all four states (full, empty, loading, error), on phone and PC, in all three languages.
+  - My calls on it (details in the Past boards list above):
+    - No Club tab yet, so it opens from Ctrl+K for everyone signed in; the phone has no way in yet.
+    - Names don't open yet: each name should open the person's public profile (P0.45), not built yet.
+    - Empty for now: it fills only after the first Handover saves a board.
+  - Its first CI run failed one test: someone not signed in could call the Past boards function and got an empty answer. I blocked that and pushed again; the table goes into the database once CI passes.
+  - Next in the plan: P0.39 Audit log.
 ## Waiting on later phases
 
 - **Change someone's join date ("Member since"): it is in the design after all.** P0.31's "Filled by admins" has "Joined the club"; Member since follows it (the account's month while it is empty). The database keeps it now; changing it from the page comes with the field editor (P0.40b).
@@ -179,6 +188,7 @@ Everything that waits for you, and every decision taken while you were away. Eac
 - **For later (you, 14 Dec): the app admin changes anyone's information** (name, username, phone, profile answers, locked ones included), from the person's page (P0.31). Every change goes in the log. Drawn in Figma first.
 - **For later (you, 14 Dec): a back arrow on every page opened inside Manage.** On the phone, People opened from Manage has no way back to the Manage list; every page reached this way (People, a person, Give a title, Titles, Powers...) gets the back arrow, drawn the way the design already does it (the same arrow and place as the other phone pages, Arabic mirrored). Checked page by page, drawn in Figma first where a frame lacks it.
 - **For later (you, 14 Dec): filter People by "Doesn't want to appear in posts".** A filter in People (P0.30, next to Level, Titles and the others) that lists only the people who turned on "Doesn't want to appear in posts" (Filled by admins), so the media team can check a picture before posting it. Drawn in Figma first (P0.30 filters, phone and PC).
+- **For later (you, 14 Dec): an Alumni section with a map.** Former members, on a map: where each one is now, in Algeria or abroad, starting from Boumerdès (the university). Tap a place to see everyone there. Needs: where they are now (a profile question or an admin field), who counts as an alumnus, who sees it, and the map drawn in Figma first (phone and PC, Night and Frostlight, Arabic mirrored).
 - **For later (you, 14 Dec): delete someone else's account.** Not designed; for now the app admin closes an account instead (P0.31b: can't sign in, history stays, can be opened again). Drawn in Figma first when you want it.
 
 - People's "Inactive" filter needs attendance (phase 1).
