@@ -277,3 +277,82 @@ standing-closed-button = ادخل بحساب آخر
 server-error = ردّ الخادم بخطأ. حاول بعد لحظة. الخطأ { $code }
 signup-not-sent = تعذّر إرسال الرمز إلى بريدك، فلم يُنشأ الحساب. حاول بعد لحظة. الخطأ N-500
 reset-not-sent = تعذّر إرسال الرمز إلى بريدك. حاول بعد لحظة. الخطأ N-500
+
+# P0.30 الأشخاص
+people-search = الاسم أو اسم المستخدم
+search-clear = مسح
+people-export = تصدير
+people-give-title = منح لقب
+people-filter-title = اللقب
+people-filter-level = المستوى
+people-filter-group = الفوج
+people-filter-inactive = غير نشط
+people-filter-same = رقم الطالب نفسه
+people-inactive-only = غير النشطين فقط
+people-inactive-hide = النشطون فقط
+people-same-only = الحسابات التي تتشارك رقمًا فقط
+people-col-name = الاسم
+people-col-username = اسم المستخدم
+people-col-title = اللقب
+people-col-level = المستوى
+people-col-since = منذ
+people-col-email = البريد
+people-col-phone = الهاتف
+people-col-student-id = رقم الطالب
+people-count = { $shown } من { $total } شخصًا.
+people-count-limited = { $shown } من { $total } شخصًا. البحث بالبريد أو الهاتف أو رقم الطالب يتطلب صلاحية الأشخاص (عرض).
+people-level-group = { $level }، الفوج { $group }
+people-member-since = عضو منذ { $since }
+people-account-since = حساب منذ { $since }
+people-same-caption = رقم الطالب نفسه، { $id }. { $n ->
+    [two] حسابان
+    [few] { $n } حسابات
+   *[other] { $n } حسابًا
+}
+people-same-caption-short = رقم الطالب نفسه. { $n ->
+    [two] حسابان
+    [few] { $n } حسابات
+   *[other] { $n } حسابًا
+}
+people-same-message = حساب آخر له رقم الطالب نفسه: { $who }، منذ { $since }.
+people-same-message-member = حساب آخر له رقم الطالب نفسه: { $who }، عضو منذ { $since }.
+people-open = فتح
+people-open-other = افتح { $who }
+people-close-account = أغلق هذا الحساب
+people-nothing = لا مناصب ولا طلبات ولا تذاكر.
+people-titles = الألقاب
+people-powers = الصلاحيات
+people-title-since = منذ { $since }، على مستوى النادي
+people-title-since-event = منذ { $since }، ورشة واحدة فقط
+people-power-view = عرض
+people-power-edit = تعديل
+people-power-view-edit = عرض وتعديل
+people-power-club = { $what }، على مستوى النادي
+people-power-event = { $what }، ورشة واحدة فقط
+people-no-match = لا أحد يطابق “{ $q }”
+people-no-match-body = جرّب اسمًا أو اسم مستخدم أو رقم طالب.
+people-no-match-body-limited = جرّب اسمًا أو اسم مستخدم.
+people-error = لم يُحمَّل الأشخاص
+people-blocked = قسم الأشخاص ليس من صلاحياتك
+people-blocked-body = اطلب ذلك من مسؤول التطبيق إن احتجت إليه. خطأ A-403
+people-offline = أنت دون اتصال. هذه القائمة من { $time } اليوم. تنتظر التعديلات عودتك
+
+title-app-admin = مسؤول التطبيق
+title-president = الرئيس
+title-vice-president = نائب الرئيس
+title-secretary = الأمين العام
+title-head-of-projects = مسؤول المشاريع
+title-project-head = رئيس مشروع
+title-head-of-media = مسؤول الإعلام
+title-media-team = فريق الإعلام
+title-head-of-logistics = مسؤول اللوجستيك
+title-logistics = اللوجستيك
+title-external-relations = العلاقات الخارجية
+title-sponsoring = الرعاية
+title-events = قسم الفعاليات
+title-learning = قسم التعلّم
+title-board-member = عضو المكتب
+title-mentor = مؤطر
+title-teacher = أستاذ
+title-chairman = رئيس المجلس
+title-member = عضو

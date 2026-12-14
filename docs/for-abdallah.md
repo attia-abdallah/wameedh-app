@@ -89,6 +89,7 @@ Everything that waits for you, and every decision taken while you were away. Eac
 
 - **Level and Group (you, 12 and 14 Dec):** Level now offers Other. A Group question comes after "Are you an IGEE student?", shown only to IGEE students, with the groups of the level they picked; Other or "No" hides it, and a group that no longer fits is removed when they save. Figma P0.13 first (Group in all 110 frames, new "not from IGEE" state).
 - **Your call: the groups of each level.** No list exists yet, so Group stays hidden until there is one. Send me the groups per level (for example L1: G1 to G6), or add them yourself once the question editor (P0.41) is built; I draw its "groups for each level" part when I build P0.41.
+- **People (P0.30) built:** PC Manage, People shows everyone with search, filters, export to CSV and the picked person's titles and powers. Power names come from the catalogue ("Pictures and tags"), where Figma's sample says "Media". Open and Give a title wait for P0.31 and P0.34.
 - **Student ID (you, 14 Dec):** any 12 digits now, so second-bac IDs starting 2424 or 2423 are accepted.
 
 ## Waiting on later phases

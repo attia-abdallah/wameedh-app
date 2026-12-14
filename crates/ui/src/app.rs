@@ -850,6 +850,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><AppShell account=account start_on_me=true offline_sample=offline_sample /></main> }
             .into_any();
     }
+    // address: #people-{full,empty,nopower,loading,error,offline,long,same}[-ar|-fr][-day][-phone] | P0.30 People | Figma's sample people, Amina picked (same: the two Rayan accounts, the new one picked) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#people-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::people::PeoplePreview state=state /></main> }
+            .into_any();
+    }
     // address: #verify-{full,sent,wrong,expired,verifying,resent,offline,many}[-ar|-fr][-day][-phone] | P0.12 Verify your email | Figma's sample answers; `sent` counts down from 0:42 | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -1257,6 +1285,79 @@ fn AppShell(
         }
     });
     let nothing = Callback::new(|_| ());
+
+    // P0.30 People (PC, from Manage): the list when it opens, the picked person's card.
+    use crate::screens::people::{CardState, People, PeopleState};
+    let people_state = RwSignal::new(PeopleState::Loading);
+    let people_loaded = RwSignal::new(false);
+    let people_card = RwSignal::new(None::<CardState>);
+    let people_picked = RwSignal::new(None::<String>);
+    let people_at = RwSignal::new(String::new());
+    let catalogue = RwSignal::new(wameedh_supa::people::Catalogue::default());
+    let load_people = move || {
+        people_state.set(PeopleState::Loading);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                people_state.set(PeopleState::Error("D-503".into()));
+                return;
+            };
+            if catalogue.with_untracked(|c| c.powers.is_empty())
+                && let Ok(c) = supa.power_catalogue(&s).await
+            {
+                catalogue.set(c);
+            }
+            match supa.people_list(&s).await {
+                Ok(list) => {
+                    let d = js_sys::Date::new_0();
+                    people_at.set(format!("{:02}:{:02}", d.get_hours(), d.get_minutes()));
+                    if people_picked.get_untracked().is_none() {
+                        people_picked.set(list.first().map(|p| p.id.clone()));
+                    }
+                    people_state.set(PeopleState::Ready(list));
+                    people_loaded.set(true);
+                }
+                Err(wameedh_core::ErrorCode::A403) => people_state.set(PeopleState::Blocked),
+                Err(code) => people_state.set(PeopleState::Error(code.as_str().into())),
+            }
+        });
+    };
+    Effect::new(move |_| {
+        if pc_section.get() == "people" && !people_loaded.get_untracked() {
+            load_people();
+        }
+    });
+    Effect::new(move |_| {
+        let Some(id) = people_picked.get() else {
+            people_card.set(None);
+            return;
+        };
+        people_card.set(Some(CardState::Loading));
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                return;
+            };
+            let got = supa.person_card(&s, &id).await;
+            if people_picked.get_untracked().as_deref() == Some(id.as_str()) {
+                people_card.set(Some(match got {
+                    Ok(c) => CardState::Ready(c),
+                    Err(_) => CardState::Failed,
+                }));
+            }
+        });
+    });
+    let people_screen = move || {
+        view! {
+            <People state=people_state catalogue=catalogue picked=people_picked card=people_card
+                contacts=Signal::derive(move || account.powers.with(|p| p.get("people").view))
+                gives_titles=Signal::derive(move || account.powers.with(|p| p.get("titles").edit))
+                offline=offline fetched_at=people_at phone=false
+                on_retry=Callback::new(move |_| load_people())
+                on_open=Callback::new(|_: String| ())
+                on_give_title=Callback::new(|_: Option<String>| ()) />
+        }
+    };
 
     // Complete your profile (P0.13): the questions and answers are read when it opens;
     // if they can't be read the account is still usable, so the app opens instead.
@@ -1900,6 +2001,7 @@ fn AppShell(
                     <PcShell expanded=sidebar tools=manage_tools selected=pc_section>
                         <Show when=move || pc_section.get() == "me">{me(false)}</Show>
                         <Show when=move || pc_section.get() == "settings">{settings()}</Show>
+                        <Show when=move || pc_section.get() == "people">{people_screen}</Show>
                     </PcShell>
                 </Show>
             }.into_any(),

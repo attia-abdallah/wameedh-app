@@ -90,7 +90,47 @@ impl Day {
         };
         format!("{day} {}", self.format(lang))
     }
+
+    /// "October 2025", "octobre 2025", "أكتوبر 2025" (P0.30 "Member since").
+    pub fn month_year(self, lang: Lang) -> String {
+        let m = self.month as usize - 1;
+        let month = match lang {
+            Lang::En => EN_LONG_MONTHS[m],
+            Lang::Fr => FR_LONG_MONTHS[m],
+            Lang::Ar => AR_MONTHS[m],
+        };
+        format!("{month} {}", self.year)
+    }
 }
+
+const EN_LONG_MONTHS: [&str; 12] = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+];
+const FR_LONG_MONTHS: [&str; 12] = [
+    "janvier",
+    "février",
+    "mars",
+    "avril",
+    "mai",
+    "juin",
+    "juillet",
+    "août",
+    "septembre",
+    "octobre",
+    "novembre",
+    "décembre",
+];
 
 #[cfg(test)]
 mod tests {
@@ -106,6 +146,14 @@ mod tests {
         assert_eq!(j.format(Lang::En), "3 Jan 2027");
         assert_eq!(j.format(Lang::Fr), "3 janv. 2027");
         assert_eq!(j.format(Lang::Ar), "3 جانفي 2027");
+    }
+
+    #[test]
+    fn writes_month_and_year() {
+        let d = Day::parse("2025-10-01").unwrap();
+        assert_eq!(d.month_year(Lang::En), "October 2025");
+        assert_eq!(d.month_year(Lang::Fr), "octobre 2025");
+        assert_eq!(d.month_year(Lang::Ar), "أكتوبر 2025");
     }
 
     #[test]

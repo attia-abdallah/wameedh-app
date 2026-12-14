@@ -11,6 +11,7 @@ pub mod launch;
 pub mod log_in;
 pub mod me;
 pub mod not_found;
+pub mod people;
 pub mod settings;
 pub mod shell;
 pub mod sign_in_sheet;

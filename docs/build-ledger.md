@@ -181,14 +181,14 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.22 Session ended or suspended | suspended | phone, pc | 32:4748 / 135:29387 | yes | 12 Dec (`#standing-suspended`, `-open`; en, ar, fr, Frostlight, PC): shows over everything when Me finds a suspension not yet read (`my_suspension()`, never the log reason); Understood marks it read and it never shows again (R12). Dates in Algeria time, Algerian month names in Arabic. The admin side that writes it is P0.36 |
 | P0.22 Session ended or suspended | session ended | phone, pc | 32:4773 / 135:29438 | yes | 12 Dec (`#standing-ended`): shown when this device's session is refused on opening (a new password elsewhere, P0.14); without a connection the session is kept instead of being dropped. Log in opens P0.10 |
 | P0.22 Session ended or suspended | account closed | phone, pc | 416:63765 / 416:63788 | yes | 12 Dec (`#standing-closed`, `-bare`): Log in with the right password on a closed account shows which account and since when, and the student ID line only when P0.31b linked the other account (`closed_other`); a refused session on a closed account shows it too. Figma's sample said "Tue 9 Dec 2026", a Wednesday: fixed to Wed in P0.22 and P0.31b first |
-| P0.30 People | full | phone, pc | 33:3758 / 33:3516 | | |
-| P0.30 People | empty, no match | phone | 33:3869 | | |
-| P0.30 People | opened from a link, no power | phone | 33:3946 | | |
-| P0.30 People | loading | phone, pc | 33:4009 / 132:57778 | | |
-| P0.30 People | error | phone, pc | 132:58840 / 132:58078 | | |
-| P0.30 People | offline | phone, pc | 132:58957 / 132:58336 | | |
-| P0.30 People | long text | phone, pc | 132:59070 / 132:58592 | | |
-| P0.30 People | same student ID | phone, pc | 415:93220 / 415:92930 | | |
+| P0.30 People | full | phone, pc | 33:3758 / 33:3516 | yes | 14 Dec (`#people-full`, `-phone`, `-ar`): side by side, phone and PC. PC from Manage loads `people_list` and, for the picked person, `person_card` (titles, powers held). Filters take their choices from the list itself. Power names are the catalogue's ("Pictures and tags"), not Figma's sample ("Media"). Open (P0.31) and Give a title (P0.34) wait for those screens; phone Manage routing waits for the Manage tab |
+| P0.30 People | empty, no match | phone | 33:3869 | yes | 14 Dec (`#people-empty-phone`) |
+| P0.30 People | opened from a link, no power | phone | 33:3946 | yes | 14 Dec (`#people-nopower`): Figma slip fixed first (the frames said Check-in), now "People isn’t yours", A-403 |
+| P0.30 People | loading | phone, pc | 33:4009 / 132:57778 | yes | 14 Dec (`#people-loading`): filters stay, skeleton rows and inspector, still (no shimmer, motion rules) |
+| P0.30 People | error | phone, pc | 132:58840 / 132:58078 | yes | 14 Dec (`#people-error`): filters stay, Try again reloads |
+| P0.30 People | offline | phone, pc | 132:58957 / 132:58336 | yes | 14 Dec (`#people-offline`): the time of the last load; Give a title, Open off |
+| P0.30 People | long text | phone, pc | 132:59070 / 132:58592 | yes | 14 Dec (`#people-long`): one line in the table with an ellipsis, the inspector wraps |
+| P0.30 People | same student ID | phone, pc | 415:93220 / 415:92930 | yes | 14 Dec (`#people-same`, `-phone`, `-ar`): the pair sits together with the 3 Copy bar and the caption; the newer account is picked with Open the other and Close this account. The filter shows on PC only, as drawn |
 | P0.31 Person | full | phone, pc | 132:59783 / 73:13663 | | |
 | P0.31 Person | titles tab | pc | 73:13841 | | |
 | P0.31 Person | powers tab | pc | 73:13970 | | |
@@ -312,3 +312,5 @@ Shared parts used by these screens (page `1 Components`, 7:80, and `2 Patterns`,
 12 to 14 Dec, sign-in screens on PC: Back at the window's top-start (16 in) on P0.10, P0.11, P0.12 and P0.14 (abdallah 14 Dec, Figma first), checked side by side with 132:57240 in English and Arabic (`#forgot-ident`, `-ar`).
 
 14 Dec, P0.13 Group: Group after IGEE (all frames) and the new state "not from IGEE" (693:229158 to 693:229627), built (`#profile-full`, `#profile-notigee`, `-ar`), checked side by side. Known difference, older than this: the counter counts the IGEE answer, so the app shows one more answered than Figma (5 of 9 vs 4 of 9).
+
+14 Dec, P0.30 People built, all eight states, phone and PC, en, ar, fr, checked side by side. Figma slip fixed first: the "no power" frames (33:3946 and its copies) said Check-in.
