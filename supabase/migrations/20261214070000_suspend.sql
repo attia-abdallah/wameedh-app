@@ -108,7 +108,8 @@ comment on function public.end_suspension(uuid) is 'P0.36: end a suspension or a
 revoke all on function public.end_suspension(uuid) from public;
 grant execute on function public.end_suspension(uuid) to authenticated;
 
--- What the person's page says: suspended until when, or banned; null when neither.
+-- What the person's page says: whether I may suspend them, and whether they are
+-- suspended (until when) or banned. Only who may suspend learns the second part.
 create function public.standing_of(target uuid)
 returns jsonb
 language sql
@@ -116,13 +117,14 @@ stable
 security definer
 set search_path = ''
 as $$
-  select case when app.may_suspend(target) then (
+  select case when not app.may_suspend(target) then jsonb_build_object('may', false)
+  else jsonb_build_object('may', true) || coalesce((
     select jsonb_strip_nulls(jsonb_build_object('until', s.until, 'banned', s.banned))
     from public.suspensions s
     where s.person = target and s.ended_at is null
       and (s.until is null or s.until >= (now() at time zone 'Africa/Algiers')::date)
-    order by s.created_at desc limit 1) end;
+    order by s.created_at desc limit 1), '{}'::jsonb) end;
 $$;
-comment on function public.standing_of(uuid) is 'P0.36: whether this person is suspended (until when) or banned, for who may suspend.';
+comment on function public.standing_of(uuid) is 'P0.36: may I suspend this person, and are they suspended (until when) or banned.';
 revoke all on function public.standing_of(uuid) from public;
 grant execute on function public.standing_of(uuid) to authenticated;

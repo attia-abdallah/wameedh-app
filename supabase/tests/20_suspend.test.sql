@@ -35,7 +35,7 @@ select is((select banned_until from auth.users where id = '00000000-0000-7000-80
 select lives_ok($$select public.suspend_person('00000000-0000-7000-8000-000000000202', null, 'Banned.')$$, 'then bans her');
 select ok((select banned_until > now() from auth.users where id = '00000000-0000-7000-8000-000000000202'), 'a ban stops signing in');
 select lives_ok($$select public.end_suspension('00000000-0000-7000-8000-000000000202')$$, 'and ends it');
-select ok(public.standing_of('00000000-0000-7000-8000-000000000202') is null
+select ok(public.standing_of('00000000-0000-7000-8000-000000000202') = '{"may": true}'::jsonb
   and (select banned_until is null from auth.users where id = '00000000-0000-7000-8000-000000000202'), 'she is back');
 reset role;
 

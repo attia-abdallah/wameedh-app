@@ -96,6 +96,18 @@ pub struct PowerInfo {
     pub description: Option<Names>,
 }
 
+/// P0.36: a running suspension (with its end) or a ban.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Standing {
+    /// I may suspend them (the president or the app admin, never on themselves).
+    #[serde(default)]
+    pub may: bool,
+    #[serde(default)]
+    pub until: Option<String>,
+    #[serde(default)]
+    pub banned: bool,
+}
+
 /// One row of P0.35 Right to grant powers.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Delegate {
@@ -408,6 +420,42 @@ impl Supa {
     }
 
     /// P0.30. A-403 without the power to open People.
+    /// P0.36: suspend until a date (YYYY-MM-DD), or ban (`until` None).
+    pub async fn suspend_person(
+        &self,
+        session: &Session,
+        person: &str,
+        until: Option<&str>,
+        reason: &str,
+    ) -> Result<(), ErrorCode> {
+        self.rpc(
+            session,
+            "suspend_person",
+            json!({ "target": person, "until": until, "reason": reason }),
+        )
+        .await?;
+        Ok(())
+    }
+
+    /// P0.36: end a suspension or a ban now.
+    pub async fn end_suspension(&self, session: &Session, person: &str) -> Result<(), ErrorCode> {
+        self.rpc(session, "end_suspension", json!({ "target": person }))
+            .await?;
+        Ok(())
+    }
+
+    /// P0.36: may I suspend them, and are they suspended (until when) or banned.
+    pub async fn standing_of(
+        &self,
+        session: &Session,
+        person: &str,
+    ) -> Result<Standing, ErrorCode> {
+        let v = self
+            .rpc(session, "standing_of", json!({ "target": person }))
+            .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
     /// P0.35: the app admin, then everyone given the right to grant.
     pub async fn grant_right_list(&self, session: &Session) -> Result<Vec<Delegate>, ErrorCode> {
         let v = self.rpc(session, "grant_right_list", json!({})).await?;
@@ -638,6 +686,13 @@ pub struct PersonPage {
     pub notes: Vec<Note>,
     #[serde(default)]
     pub contacts: Vec<PageContact>,
+}
+
+impl Standing {
+    /// Suspended or banned right now.
+    pub fn active(&self) -> bool {
+        self.banned || self.until.is_some()
+    }
 }
 
 impl PersonPage {
