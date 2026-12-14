@@ -410,3 +410,61 @@ tool-papers-line = قيد الانتظار، مقبولة، مرفوضة
 tool-timetables-line = جداول الأفواج والسنة
 tool-audit-line = كل تغيير، من ومتى
 manage-your-tools = أدواتك
+
+## P0.32 Give a title
+give-title = منح لقب
+give-title-to = منح { $name } لقبًا
+give-title-the = منح { $name } لقب { $title }
+give-title-many = منح { $name } { $n } ألقاب
+give-title-done-one = لدى { $first } لقب { $title }
+give-title-done-many = لدى { $first } { $n } ألقاب جديدة
+give-steps = الخطوات
+give-step-person = الشخص
+give-step-titles = الألقاب
+give-step-powers = الصلاحيات
+give-step-where = أين
+give-step-review = مراجعة
+give-who = من
+give-who-helper = ابحث بالاسم أو اسم المستخدم. البريد والهاتف ورقم الطالب تتطلب صلاحية الأشخاص
+give-titles-lead = لدى { $first }: { $titles }. اختر الألقاب لإضافتها.
+give-titles-lead-none = اختر الألقاب لإضافتها.
+title-line-media-team = الصور والوسوم وتصاميم الشهادات
+title-line-mentor = يقود فريقًا داخل ورشة
+title-line-teacher = يدرّس فوجًا
+title-line-head-of-logistics = الجرد والإعارة
+give-powers-lead = يأتي { $title } مع الصلاحيات المختارة. ما تختاره زيادة يكون لـ{ $first } وحده.
+give-powers-lead-many = تأتي هذه الألقاب مع الصلاحيات المختارة. ما تختاره زيادة يكون لـ{ $first } وحده.
+give-powers-lead-none = اختر الصلاحيات لمنحها لـ{ $first }.
+give-view-of = عرض: { $power }
+give-edit-of = تعديل: { $power }
+give-where-lead = أين تُطبَّق هذه الصلاحيات.
+give-where-club = النادي كله
+give-until = حتى
+give-until-mandate = نهاية عهدة { $years }
+give-until-always = بلا نهاية
+give-where-club-mandate = النادي كله، حتى نهاية عهدة { $years }
+give-where-club-always = النادي كله، بلا نهاية
+give-view-edit = عرض وتعديل
+give-row-person = الشخص
+give-row-title = اللقب
+give-row-titles = الألقاب
+give-row-where = أين
+give-note = تصل { $first } ملاحظة في الوارد. إذا سُحب اللقب، تذهب معه صلاحياته.
+give-note-powers = تصل { $first } ملاحظة في الوارد.
+give-failed = { $n ->
+    [0] لم تُمنح الصلاحيات
+    [one] لم يُمنح اللقب
+   *[other] لم تُمنح الألقاب
+}. لم يتغير شيء لـ{ $first }. حاول مجددًا. الخطأ { $code }
+give-done-banner = مُنح الآن. { $gender ->
+    [female] وصلتها
+   *[other] وصلته
+} ملاحظة في الوارد
+give-open-profile = فتح ملف { $first }
+give-another = منح لقب آخر
+give-cancel = إلغاء
+give-back = رجوع
+give-next = التالي
+give-the-title = منح اللقب
+give-the-titles = منح الألقاب
+give-the-powers = منح الصلاحيات

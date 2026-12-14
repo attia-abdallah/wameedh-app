@@ -873,6 +873,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><AppShell account=account start_on_me=true offline_sample=offline_sample /></main> }
             .into_any();
     }
+    // address: #give-{person,titles,powers,where,review,giving,error,done}[-ar|-fr][-day][-phone] | P0.32 Give a title | Figma's Amina Belkacem and Media team (134:19832 to 134:21745) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#give-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::give_title::GiveTitlePreview state=state /></main> }
+            .into_any();
+    }
     // address: #manage-{full}[-ar|-fr][-day][-phone] | P1.10 Manage (phone) | the app admin's eleven tools (57:3214) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -1466,10 +1494,85 @@ fn AppShell(
             _ => Default::default(),
         })
     });
+    // P0.32 Give a title: from People (with or without a person) and the Person page.
+    use crate::screens::give_title::{GiveRequest, GiveState, GiveTitle};
+    let giving = RwSignal::new(None::<Option<String>>);
+    let give_state = RwSignal::new(GiveState::Idle);
+    let givable = RwSignal::new(None::<Vec<wameedh_supa::people::GivableTitle>>);
+    let gives_titles = Signal::derive(move || account.powers.with(|p| p.get("titles").edit));
+    let open_give = Callback::new(move |who: Option<String>| {
+        give_state.set(GiveState::Idle);
+        givable.set(None);
+        giving.set(Some(who));
+        if !people_loaded.get_untracked() {
+            load_people();
+        }
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                return;
+            };
+            if let Ok(list) = supa.titles_to_give(&s).await {
+                givable.set(Some(list));
+            }
+        });
+    });
+    Effect::new(move |_| {
+        pc_section.track();
+        tab.track();
+        giving.set(None);
+    });
+    let give_now = Callback::new(move |r: GiveRequest| {
+        give_state.set(GiveState::Giving);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                give_state.set(GiveState::Failed("D-503".into()));
+                return;
+            };
+            match supa
+                .give_titles(&s, &r.person, &r.titles, &r.extras, None, r.lasts)
+                .await
+            {
+                Ok(()) => {
+                    give_state.set(GiveState::Done);
+                    // The list and the card show the new titles.
+                    load_people();
+                    people_picked.set(Some(r.person.clone()));
+                }
+                Err(code) => give_state.set(GiveState::Failed(code.as_str().into())),
+            }
+        });
+    });
+    let give_screen = move |phone: bool| {
+        let start = giving.get_untracked().flatten();
+        let people_now = Signal::derive(move || match people_state.get() {
+            PeopleState::Ready(list) => Some(list),
+            _ => None,
+        });
+        let d = js_sys::Date::new_0();
+        let today = (d.get_full_year() as i32, d.get_month() + 1);
+        match start {
+            Some(id) => view! {
+                <GiveTitle people=people_now titles=givable catalogue=catalogue start_person=id today=today
+                    state=give_state phone=phone on_give=give_now
+                    on_cancel=Callback::new(move |_| giving.set(None))
+                    on_open_profile=Callback::new(move |id: String| { giving.set(None); open_person.run(id) }) />
+            }.into_any(),
+            None => view! {
+                <GiveTitle people=people_now titles=givable catalogue=catalogue today=today
+                    state=give_state phone=phone on_give=give_now
+                    on_cancel=Callback::new(move |_| giving.set(None))
+                    on_open_profile=Callback::new(move |id: String| { giving.set(None); open_person.run(id) }) />
+            }.into_any(),
+        }
+    };
     let person_screen = move |phone: bool| {
         view! {
             <PersonPage state=person_state card=people_card catalogue=catalogue tab=person_tab
                 known=person_known photo=Signal::stored(None::<String>) phone=phone
+                gives_titles=gives_titles
+                on_give_title=Callback::new(move |_| open_give.run(person_open.get_untracked()))
                 on_back=Callback::new(move |_| person_open.set(None))
                 on_retry=Callback::new(move |_| {
                     if let Some(id) = person_open.get_untracked() {
@@ -1506,7 +1609,7 @@ fn AppShell(
                 offline=offline fetched_at=people_at phone=phone
                 on_retry=Callback::new(move |_| load_people())
                 on_open=open_person
-                on_give_title=Callback::new(|_: Option<String>| ()) />
+                on_give_title=open_give />
         }
     };
 
@@ -2144,6 +2247,8 @@ fn AppShell(
             }.into_any(),
             Route::Tabs => view! {
                 <Show when=move || pc.get() fallback=move || view! {
+                    <Show when=move || giving.get().is_none()
+                        fallback=move || view! { <div class="edit-phone">{move || give_screen(true)}</div> }>
                     <Show when=move || person_open.get().is_none()
                         fallback=move || view! { <div class="edit-phone">{person_screen(true)}</div> }>
                         <PhoneShell who=who selected=tab
@@ -2164,12 +2269,14 @@ fn AppShell(
                             </Show>
                         </PhoneShell>
                     </Show>
+                    </Show>
                 }>
                     <PcShell expanded=sidebar tools=manage_tools selected=pc_section>
                         <Show when=move || pc_section.get() == "me">{me(false)}</Show>
                         <Show when=move || pc_section.get() == "settings">{settings()}</Show>
-                        <Show when=move || pc_section.get() == "people" && person_open.get().is_none()>{people_screen(false)}</Show>
-                        <Show when=move || pc_section.get() == "people" && person_open.get().is_some()>{person_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && giving.get().is_none() && person_open.get().is_none()>{people_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && giving.get().is_none() && person_open.get().is_some()>{person_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && giving.get().is_some()>{move || give_screen(false)}</Show>
                     </PcShell>
                 </Show>
             }.into_any(),

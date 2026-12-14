@@ -397,3 +397,62 @@ tool-papers-line = En attente, acceptés, refusés
 tool-timetables-line = Emplois du temps des groupes et l’année
 tool-audit-line = Chaque changement, qui et quand
 manage-your-tools = Vos outils
+
+## P0.32 Give a title
+give-title = Donner un titre
+give-title-to = Donner un titre à { $name }
+give-title-the = Donner à { $name } le titre { $title }
+give-title-many = Donner { $n } titres à { $name }
+give-title-done-one = { $first } a le titre { $title }
+give-title-done-many = { $first } a { $n } nouveaux titres
+give-steps = Étapes
+give-step-person = Personne
+give-step-titles = Titres
+give-step-powers = Pouvoirs
+give-step-where = Où
+give-step-review = Vérifier
+give-who = Qui
+give-who-helper = Cherche par nom ou nom d’utilisateur. L’email, le téléphone et le matricule demandent le pouvoir Personnes
+give-titles-lead = { $first } a : { $titles }. Coche les titres à ajouter.
+give-titles-lead-none = Coche les titres à ajouter.
+title-line-media-team = Photos, tags, modèles de certificats
+title-line-mentor = Encadre une équipe dans un atelier
+title-line-teacher = Enseigne à un groupe
+title-line-head-of-logistics = Inventaire et prêts
+give-powers-lead = { $title } vient avec les pouvoirs cochés. Ce que tu coches en plus est pour { $first } seul.
+give-powers-lead-many = Ces titres viennent avec les pouvoirs cochés. Ce que tu coches en plus est pour { $first } seul.
+give-powers-lead-none = Coche les pouvoirs à donner à { $first }.
+give-view-of = Voir : { $power }
+give-edit-of = Modifier : { $power }
+give-where-lead = Où ces pouvoirs s’appliquent.
+give-where-club = Tout le club
+give-until = Jusqu’à
+give-until-mandate = Fin du mandat { $years }
+give-until-always = Sans fin
+give-where-club-mandate = Tout le club, jusqu’à la fin du mandat { $years }
+give-where-club-always = Tout le club, sans fin
+give-view-edit = Voir et modifier
+give-row-person = Personne
+give-row-title = Titre
+give-row-titles = Titres
+give-row-where = Où
+give-note = { $first } reçoit une note dans la boîte de réception. Si le titre est retiré, ses pouvoirs partent avec.
+give-note-powers = { $first } reçoit une note dans la boîte de réception.
+give-failed = { $n ->
+    [0] Les pouvoirs n’ont pas été donnés
+    [one] Le titre n’a pas été donné
+   *[other] Les titres n’ont pas été donnés
+}. Rien n’a changé pour { $first }. Réessaie. Erreur { $code }
+give-done-banner = Donné à l’instant. { $gender ->
+    [female] Elle a
+    [male] Il a
+   *[other] { $first } a
+} reçu une note dans la boîte de réception
+give-open-profile = Ouvrir le profil de { $first }
+give-another = Donner un autre titre
+give-cancel = Annuler
+give-back = Retour
+give-next = Suivant
+give-the-title = Donner le titre
+give-the-titles = Donner les titres
+give-the-powers = Donner les pouvoirs

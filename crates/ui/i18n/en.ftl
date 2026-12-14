@@ -400,3 +400,62 @@ tool-papers-line = Waiting, accepted, refused
 tool-timetables-line = Groups’ timetables and the year
 tool-audit-line = Every change, who and when
 manage-your-tools = Your tools
+
+## P0.32 Give a title
+give-title = Give a title
+give-title-to = Give { $name } a title
+give-title-the = Give { $name } the { $title } title
+give-title-many = Give { $name } { $n } titles
+give-title-done-one = { $first } has the { $title } title
+give-title-done-many = { $first } has { $n } new titles
+give-steps = Steps
+give-step-person = Person
+give-step-titles = Titles
+give-step-powers = Powers
+give-step-where = Where
+give-step-review = Review
+give-who = Who
+give-who-helper = Search by name or username. Email, phone and student ID need the people power
+give-titles-lead = { $first } has: { $titles }. Tick the titles to add.
+give-titles-lead-none = Tick the titles to add.
+title-line-media-team = Pictures, tags, certificate designs
+title-line-mentor = Leads a team inside a workshop
+title-line-teacher = Teaches a group
+title-line-head-of-logistics = Inventory and lending
+give-powers-lead = { $title } comes with the ticked powers. Anything else you tick is extra, for { $first } only.
+give-powers-lead-many = These titles come with the ticked powers. Anything else you tick is extra, for { $first } only.
+give-powers-lead-none = Tick the powers to give { $first }.
+give-view-of = View: { $power }
+give-edit-of = Edit: { $power }
+give-where-lead = Where these powers apply.
+give-where-club = The whole club
+give-until = Until
+give-until-mandate = End of the { $years } mandate
+give-until-always = No end
+give-where-club-mandate = The whole club, until the end of the { $years } mandate
+give-where-club-always = The whole club, with no end
+give-view-edit = View and edit
+give-row-person = Person
+give-row-title = Title
+give-row-titles = Titles
+give-row-where = Where
+give-note = { $first } gets a note in Inbox. If the title is taken away, the powers it came with go too.
+give-note-powers = { $first } gets a note in Inbox.
+give-failed = { $n ->
+    [0] The powers weren’t given
+    [one] The title wasn’t given
+   *[other] The titles weren’t given
+}. Nothing changed for { $first }. Try again. Error { $code }
+give-done-banner = Given just now. { $gender ->
+    [female] She
+    [male] He
+   *[other] They
+} got a note in Inbox
+give-open-profile = Open { $first }’s profile
+give-another = Give another title
+give-cancel = Cancel
+give-back = Back
+give-next = Next
+give-the-title = Give the title
+give-the-titles = Give the titles
+give-the-powers = Give the powers

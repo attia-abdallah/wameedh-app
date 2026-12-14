@@ -254,6 +254,9 @@ pub fn Person(
     #[prop(optional)] on_notify: Option<Callback<()>>,
     #[prop(optional)] on_suspend: Option<Callback<()>>,
     #[prop(optional)] on_give_title: Option<Callback<()>>,
+    /// Give a title shows only to whoever may give titles (the titles power, edit).
+    #[prop(optional, into)]
+    gives_titles: Signal<bool>,
     #[prop(optional)] on_give_powers: Option<Callback<()>>,
     #[prop(optional)] on_add_field: Option<Callback<()>>,
     #[prop(optional)] on_add_note: Option<Callback<()>>,
@@ -453,7 +456,7 @@ pub fn Person(
         let empty = c.titles.is_empty();
         view! {
             <section class="person-column">
-                {match on_give_title {
+                {match on_give_title.filter(|_| gives_titles.get()) {
                     Some(cb) => view! { <SectionHeader title=tr("people-titles") action=tr("people-give-title") on_action=cb /> }.into_any(),
                     None => view! { <SectionHeader title=tr("people-titles") /> }.into_any(),
                 }}
@@ -740,7 +743,7 @@ pub fn PersonPreview(state: String) -> impl IntoView {
             <Person state=pstate.get_value() card=Some(CardState::Ready(card.get_value()))
                 catalogue=catalogue.get_value() tab=tab known=known photo=no_photo phone=phone
                 on_back=nothing on_retry=nothing on_star=nothing on_notify=nothing
-                on_suspend=nothing on_give_title=nothing on_give_powers=nothing
+                on_suspend=nothing on_give_title=nothing gives_titles=true on_give_powers=nothing
                 on_add_field=nothing on_add_note=nothing />
         }
     };

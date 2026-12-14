@@ -157,6 +157,43 @@ pub struct Person {
     /// R138: the other accounts with this student ID.
     #[serde(default)]
     pub same_student_id: Vec<String>,
+    /// `female` or `male`, only with the people power (P0.32's "She got a note").
+    #[serde(default)]
+    pub gender: Option<String>,
+}
+
+/// A title as P0.32 offers it: the powers it comes with, and whether I may give it.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct GivableTitle {
+    pub id: String,
+    #[serde(default)]
+    pub builtin: Option<String>,
+    pub name: String,
+    #[serde(default)]
+    pub per_workshop: bool,
+    #[serde(default)]
+    pub all_powers: bool,
+    pub allowed: bool,
+    #[serde(default)]
+    pub powers: Vec<GivenPower>,
+}
+
+/// A power with its view and edit ticks (a title's defaults, or an extra one).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct GivenPower {
+    pub key: String,
+    pub view: bool,
+    pub edit: bool,
+}
+
+/// How long a title lasts (P0.32 step 4, Until).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Lasts {
+    /// Until the end of the mandate: the Handover (P0.48) takes it away.
+    #[default]
+    Mandate,
+    /// Across mandates, like Member.
+    Always,
 }
 
 impl Supa {
@@ -171,6 +208,8 @@ impl Supa {
             .await
             .map_err(|_| ErrorCode::D503)?;
         match res.status().as_u16() {
+            // A function that returns nothing answers 204 with no body.
+            204 => Ok(Value::Null),
             200..=299 => res.json().await.map_err(|_| ErrorCode::D500),
             401 => Err(ErrorCode::A401),
             403 => Err(ErrorCode::A403),
@@ -282,6 +321,36 @@ impl Supa {
             json!({ "person": person, "body": body }),
         )
         .await
+    }
+
+    /// P0.32 step 2. A-403 without the titles power (edit).
+    pub async fn titles_to_give(&self, session: &Session) -> Result<Vec<GivableTitle>, ErrorCode> {
+        let v = self.rpc(session, "titles_to_give", json!({})).await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P0.32 step 5: the titles and the extra powers, at once; the person gets a note in
+    /// Inbox. `event` is for one workshop or event (phase 1).
+    pub async fn give_titles(
+        &self,
+        session: &Session,
+        person: &str,
+        titles: &[String],
+        extras: &[GivenPower],
+        event: Option<&str>,
+        lasts: Lasts,
+    ) -> Result<(), ErrorCode> {
+        let lasts = match lasts {
+            Lasts::Mandate => "mandate",
+            Lasts::Always => "always",
+        };
+        self.rpc(
+            session,
+            "give_titles",
+            json!({ "target": person, "titles": titles, "extras": extras, "event": event, "lasts": lasts }),
+        )
+        .await
+        .map(|_| ())
     }
 
     /// P0.30. A-403 without the power to open People.
