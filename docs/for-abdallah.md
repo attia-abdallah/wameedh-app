@@ -97,7 +97,8 @@ Everything that waits for you, and every decision taken while you were away. Eac
 
 ## Waiting on later phases
 
-- **For later (you, 14 Dec): change someone's join date ("Member since").** Not designed anywhere; the date comes from the account. Tell me if you want it on P0.31 and I draw it first. What People already plans (P0.31, built next): titles (Member is a title, so "membership" is giving or removing titles), powers, history, suspend or ban (P0.36), and close an account (P0.31b, can be opened again). Deleting someone else's account isn't designed: closing replaces it, so history stays.
+- **For later (you, 14 Dec): change someone's join date ("Member since").** Not designed; the date comes from the account. Drawn in Figma first when you want it.
+- **For later (you, 14 Dec): delete someone else's account.** Not designed; for now the app admin closes an account instead (P0.31b: can't sign in, history stays, can be opened again). Drawn in Figma first when you want it.
 
 - People's "Inactive" filter needs attendance (phase 1).
 - PDF export needs the PDF server function (Typst spike); CSV comes first.
