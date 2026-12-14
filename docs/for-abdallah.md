@@ -96,6 +96,45 @@ Everything that waits for you, and every decision taken while you were away. Eac
 - **Student ID (you, 14 Dec):** any 12 digits now, so second-bac IDs starting 2424 or 2423 are accepted.
 
 - **Person page and the phone's Manage (14 Dec):** People's Open (a row on a phone) opens the person: profile answers, Filled by admins (Gender, Member card W-0142, Joined the club, Doesn't want to appear in posts), internal notes and contacts, plus the Titles and Powers tabs. Every account got a member card number, in the order accounts were made. On a phone, Manage now lists your tools (all eleven for the app admin); People opens from there. The other tools, Give a star, Send a notification, Suspend, Add a field and Add a note show up as their screens get built.
+- **Calls I made on my own, 14 Dec afternoon (P0.32 to P0.35), go through them and overrule any:**
+  - **Give a title (P0.32):**
+    - **Several titles at once:** you can tick more than one title in one go. The page title then reads "Give Amina 2 titles".
+    - **Titles left out of step 2:** the ones the person already holds, and the ones you aren't allowed to give. Only you give President and the other all-powers titles.
+    - **"New title" is hidden in step 2.** It belongs to the Titles editor.
+    - **"Until" has two choices:**
+      - "End of the 2026–2027 mandate": a mandate runs September to August, and the Handover takes the title away.
+      - "No end".
+    - **"One workshop or event" is not there yet:** it appears once workshops exist (phase 1).
+    - **Only you give the right to grant:** someone you delegated can't give anyone "Titles and powers, edit".
+    - **Giving is all or nothing:** everything is given in one go, or nothing changes. The person gets a note in Inbox.
+    - **"She got a note" follows Gender:** she, he, or neutral words when Gender is empty.
+  - **Powers list (P0.33):**
+    - **The phone can't open it yet.** On PC it opens from Ctrl+K ("Powers"), because Figma draws no way in. Who sees it: anyone holding the Titles and powers power.
+    - **You and President are left out of every row:** you hold every power, so listing you everywhere would hide who was given what. The same goes for closed accounts.
+    - **The list is flat, in catalogue order**, as Figma draws it, not split by group as the screen map says.
+    - **Figma's "2 guests waiting" waits for Media.**
+  - **Titles (P0.34):**
+    - **The phone can't open it yet.** On PC it opens from Ctrl+K ("Titles"), for you only. Titles were already yours alone in the database.
+    - **The App admin title is never listed.** It is the club account's.
+    - **App admin, President and Member can't be deleted:** the app relies on them.
+    - **Every power is shown in catalogue order.** A title with every power shows all of them ticked and locked.
+    - **Renaming a built-in title** (Media team, for example) shows the new name in all three languages. While the name is unchanged, it stays translated.
+    - **"Delete title" on a new title** just closes the editor.
+    - **The "Saved" banner uses Figma's words:** "6 people with this title keep the powers they already have". **Check this one:** the app applies a title's power changes to everyone holding it, straight away, so the sentence may need rewording in Figma.
+    - **Deleting a title** removes it from everyone who holds it, and the powers it gave go with it. Powers given one by one stay.
+    - **The delete dialog for a title nobody holds** reads "Nobody has it."
+  - **Who can give titles and powers (P0.35):**
+    - **The phone can't open it yet.** On PC it opens from Ctrl+K, for you only.
+    - **The right is "Titles and powers, view and edit".** Adding someone gives it; taking it back removes it. What they already gave stays.
+    - **"Who" finds people by name or username.** People who already have the right are skipped. The button names who will be added.
+    - **"Take back" says he, she or they** from the person's Gender.
+    - **Figma's phone frame squeezes names mid-word** ("abdal lah"). I widened the columns instead (a slip fix).
+  - **For all four:**
+    - **The data is live:** applied to the database after CI passed.
+    - **The screens aren't on app.wameedh.tech yet:** they wait for your yes to deploy.
+  - **Next, Suspend or ban (P0.36):**
+    - **"Removed from Telegram and Discord":** that line shows only for someone who has linked them, and nobody can link them until phase 2.
+    - **"Logged out on every device":** I plan to do it in the database. They are signed out within the hour, and a ban stops them signing back in.
 
 ## Waiting on later phases
 
