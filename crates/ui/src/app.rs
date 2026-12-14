@@ -873,6 +873,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><AppShell account=account start_on_me=true offline_sample=offline_sample /></main> }
             .into_any();
     }
+    // address: #suspend-{full,ban,suspending,error,done}[-ar|-fr][-day][-phone] | P0.36 Suspend or ban | Figma's Amina Belkacem (34:4627) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#suspend-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::suspend::SuspendPreview state=state /></main> }
+            .into_any();
+    }
     // address: #grant-{full,add,take,error}[-ar|-fr][-day][-phone] | P0.35 Right to grant powers | Figma's abdallah and Mahdi Haddad (34:4502) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -1520,6 +1548,11 @@ fn AppShell(
     use crate::screens::person::{PageState, Person as PersonPage, PersonTab};
     let person_open = RwSignal::new(None::<String>);
     let person_state = RwSignal::new(PageState::Loading);
+    // P0.36: may I suspend the open person, and are they suspended or banned.
+    let person_standing = RwSignal::new(wameedh_supa::people::Standing::default());
+    let suspend_open = RwSignal::new(false);
+    let suspend_state = RwSignal::new(crate::screens::suspend::SuspendState::Idle);
+    let suspend_ending = RwSignal::new(false);
     let person_tab = RwSignal::new(PersonTab::Person);
     // Choosing a section or a tab again closes the person and the tool.
     Effect::new(move |_| {
@@ -1545,8 +1578,11 @@ fn AppShell(
                 person_state.set(PageState::Error("D-503".into()));
                 return;
             };
+            person_standing.set(Default::default());
             let got = supa.person_page(&s, &id).await;
+            let standing = supa.standing_of(&s, &id).await.unwrap_or_default();
             if person_open.get_untracked().as_deref() == Some(id.as_str()) {
+                person_standing.set(standing);
                 person_state.set(match got {
                     Ok(p) => PageState::Ready(Box::new(p)),
                     Err(code) => PageState::Error(code.as_str().into()),
@@ -1849,11 +1885,85 @@ fn AppShell(
         titles_open.set(false);
         grant_open.set(false);
     });
+    let person_name = Signal::derive(move || match person_state.get() {
+        PageState::Ready(p) => p.full_name.clone(),
+        _ => person_known.get().0,
+    });
+    let person_gender = Signal::derive(move || match person_state.get() {
+        PageState::Ready(p) => p.admin_value("gender"),
+        _ => None,
+    });
+    let suspend_now = Callback::new(move |req: crate::screens::suspend::SuspendRequest| {
+        use crate::screens::suspend::SuspendState;
+        let Some(id) = person_open.get_untracked() else {
+            return;
+        };
+        suspend_state.set(SuspendState::Sending);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                suspend_state.set(SuspendState::Failed("D-503".into()));
+                return;
+            };
+            match supa
+                .suspend_person(&s, &id, req.until.as_deref(), &req.reason)
+                .await
+            {
+                Ok(()) => {
+                    person_standing.update(|st| {
+                        st.banned = req.until.is_none();
+                        st.until = req.until.clone();
+                    });
+                    suspend_state.set(SuspendState::Idle);
+                    suspend_open.set(false);
+                }
+                Err(code) => suspend_state.set(SuspendState::Failed(code.as_str().into())),
+            }
+        });
+    });
+    let end_suspension = Callback::new(move |_| {
+        let Some(id) = person_open.get_untracked() else {
+            return;
+        };
+        suspend_ending.set(true);
+        leptos::task::spawn_local(async move {
+            if let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+                && supa.end_suspension(&s, &id).await.is_ok()
+            {
+                person_standing.update(|st| {
+                    st.banned = false;
+                    st.until = None;
+                });
+            }
+            suspend_ending.set(false);
+        });
+    });
     let person_screen = move |phone: bool| {
+        let d = js_sys::Date::new_0();
+        let today = (d.get_full_year() as i32, d.get_month() + 1, d.get_date());
+        let notice =
+            ViewFn::from(move || {
+                let st = person_standing.get();
+                (st.may && st.active()).then(|| view! {
+                <crate::screens::suspend::StandingNotice name=person_name gender=person_gender
+                    until=Signal::derive(move || person_standing.get().until)
+                    ending=suspend_ending on_end=end_suspension />
+            })
+            });
         view! {
+            <crate::screens::suspend::SuspendSheet open=suspend_open name=person_name gender=person_gender
+                today=today state=suspend_state on_send=suspend_now />
             <PersonPage state=person_state card=people_card catalogue=catalogue tab=person_tab
                 known=person_known photo=Signal::stored(None::<String>) phone=phone
-                gives_titles=gives_titles
+                gives_titles=gives_titles notice=notice
+                suspends=Signal::derive(move || { let st = person_standing.get(); st.may && !st.active() })
+                on_suspend=Callback::new(move |_| {
+                    let st = person_standing.get_untracked();
+                    if st.may && !st.active() {
+                        suspend_state.set(crate::screens::suspend::SuspendState::Idle);
+                        suspend_open.set(true);
+                    }
+                })
                 on_give_title=Callback::new(move |_| open_give.run(person_open.get_untracked()))
                 on_back=Callback::new(move |_| person_open.set(None))
                 on_retry=Callback::new(move |_| {

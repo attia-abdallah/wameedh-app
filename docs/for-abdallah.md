@@ -132,9 +132,18 @@ Everything that waits for you, and every decision taken while you were away. Eac
   - **For all four:**
     - **The data is live:** applied to the database after CI passed.
     - **The screens aren't on app.wameedh.tech yet:** they wait for your yes to deploy.
-  - **Next, Suspend or ban (P0.36):**
-    - **"Removed from Telegram and Discord":** that line shows only for someone who has linked them, and nobody can link them until phase 2.
-    - **"Logged out on every device":** I plan to do it in the database. They are signed out within the hour, and a ban stops them signing back in.
+
+- **Waiting on your yes: deploy to app.wameedh.tech.** Give a title, Powers list, Titles, Who can give titles and powers and Suspend or ban are built and their data is live, but the website still runs the last version you approved. Say "deploy" when you want to try them there.
+- **Calls I made on my own for Suspend or ban (P0.36, 14 Dec), overrule any:**
+  - **Who:** only the president and you see Suspend, on someone's page on PC. Nobody can suspend themselves or you.
+  - **The phone can't open it yet:** Figma draws no Suspend button on the phone's person page. The dialog and the "suspended" banner work on the phone once there is a way in.
+  - **"Until" offers five dates:** 1 week, 2 weeks, 1 month (picked first), 3 months and 6 months from today, shown as dates ("3 Jan 2027"). Figma doesn't say which dates are offered.
+  - **The reason is the message the person reads** on P0.22 ("Applying is paused for you"), from you or the president, and it stays in the log.
+  - **Logged out on every device:** done in the database at once; the app on their phone notices at its next refresh (within the hour). A suspended person can sign in again and sees the P0.22 message; a banned person can't sign in at all.
+  - **"Removed from Telegram and Discord" is shown only for someone who linked them.** Nobody can link them until phase 2, so today that line never shows. Same in the done banner.
+  - **"Her applications are withdrawn"** is said, but there are no applications until workshops (phase 1); it starts working then.
+  - **A new suspension replaces the running one**, and End the suspension now ends it at once (End the ban now after a ban). A closed account stays closed.
+  - **Figma's Ban frame** sizes the two choices to their text; I kept them as equal halves like the Suspend frame (slip fix).
 
 ## Waiting on later phases
 

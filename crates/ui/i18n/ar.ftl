@@ -539,3 +539,47 @@ grant-take-body = تبقى الألقاب والصلاحيات التي { $gende
 } منح جديدة.
 grant-failed = لم يُحفظ ذلك. لم يتغير شيء. حاول مجددًا. الخطأ { $code }
 grant-error = لم تُحمَّل هذه القائمة
+
+## P0.36 Suspend or ban
+suspend-title = تعليق { $name }
+suspend-ban-title = حظر { $name }
+suspend-kind = تعليق أو حظر
+suspend-until-date = تعليق حتى تاريخ
+suspend-ban = حظر
+suspend-do = تعليق
+suspend-until = حتى
+suspend-reason = السبب، { $gender ->
+    [female] يظهر لها
+   *[other] يظهر له
+}
+suspend-reason-needed = اكتب السبب
+suspend-happens = ما يحدث
+suspend-happens-logout = { $gender ->
+    [female] تُسجَّل خروجها
+   *[other] يُسجَّل خروجه
+} من كل الأجهزة
+suspend-happens-chats = يُزال من مجموعة تيليغرام وخادم ديسكورد
+suspend-happens-applications = { $gender ->
+    [female] تُسحب طلباتها
+   *[other] تُسحب طلباته
+}، وتبقى الشهادات والسجل
+suspend-failed = لم يتم التعليق. لم يتغير شيء. حاول مجددًا. الخطأ { $code }
+suspend-ban-failed = لم يتم الحظر. لم يتغير شيء. حاول مجددًا. الخطأ { $code }
+suspend-done = { $first } معلَّق حتى { $until }. { $gender ->
+    [female] سُجِّل خروجها
+   *[other] سُجِّل خروجه
+}
+suspend-done-chats = { $first } معلَّق حتى { $until }. { $gender ->
+    [female] سُجِّل خروجها
+   *[other] سُجِّل خروجه
+} وأُزيل من تيليغرام وديسكورد
+suspend-banned = { $first } محظور. { $gender ->
+    [female] سُجِّل خروجها ولا يمكنها الدخول
+   *[other] سُجِّل خروجه ولا يمكنه الدخول
+}
+suspend-banned-chats = { $first } محظور. { $gender ->
+    [female] سُجِّل خروجها
+   *[other] سُجِّل خروجه
+} وأُزيل من تيليغرام وديسكورد
+suspend-end = إنهاء التعليق الآن
+suspend-end-ban = إنهاء الحظر الآن

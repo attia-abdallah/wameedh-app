@@ -522,3 +522,54 @@ grant-take-body = Les titres et pouvoirs { $gender ->
 } en donner de nouveaux.
 grant-failed = Ça n’a pas été enregistré. Rien n’a changé. Réessaie. Erreur { $code }
 grant-error = Cette liste ne s’est pas chargée
+
+## P0.36 Suspend or ban
+suspend-title = Suspendre { $name }
+suspend-ban-title = Bannir { $name }
+suspend-kind = Suspendre ou bannir
+suspend-until-date = Suspendre jusqu’à une date
+suspend-ban = Bannir
+suspend-do = Suspendre
+suspend-until = Jusqu’au
+suspend-reason = Raison, montrée { $gender ->
+    [female] à elle
+    [male] à lui
+   *[other] à la personne
+}
+suspend-reason-needed = Écris la raison
+suspend-happens = Ce qui se passe
+suspend-happens-logout = { $gender ->
+    [female] Elle est déconnectée
+    [male] Il est déconnecté
+   *[other] La personne est déconnectée
+} sur tous ses appareils
+suspend-happens-chats = Retiré du groupe Telegram et du serveur Discord
+suspend-happens-applications = { $gender ->
+    [female] Ses
+    [male] Ses
+   *[other] Ses
+} candidatures sont retirées ; certificats et historique restent
+suspend-failed = La suspension n’est pas passée. Rien n’a changé. Réessaie. Erreur { $code }
+suspend-ban-failed = Le bannissement n’est pas passé. Rien n’a changé. Réessaie. Erreur { $code }
+suspend-done = { $first } est suspendu·e jusqu’au { $until }. { $gender ->
+    [female] Elle a été déconnectée
+    [male] Il a été déconnecté
+   *[other] La personne a été déconnectée
+}
+suspend-done-chats = { $first } est suspendu·e jusqu’au { $until }. { $gender ->
+    [female] Elle a été déconnectée
+    [male] Il a été déconnecté
+   *[other] La personne a été déconnectée
+} et retirée de Telegram et Discord
+suspend-banned = { $first } est banni·e. { $gender ->
+    [female] Elle a été déconnectée et ne peut plus se connecter
+    [male] Il a été déconnecté et ne peut plus se connecter
+   *[other] La personne a été déconnectée et ne peut plus se connecter
+}
+suspend-banned-chats = { $first } est banni·e. { $gender ->
+    [female] Elle a été déconnectée
+    [male] Il a été déconnecté
+   *[other] La personne a été déconnectée
+} et retirée de Telegram et Discord
+suspend-end = Lever la suspension maintenant
+suspend-end-ban = Lever le bannissement maintenant

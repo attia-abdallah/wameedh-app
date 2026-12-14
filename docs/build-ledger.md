@@ -235,11 +235,11 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.35 Right to grant powers | add someone | phone, pc | 455:19331 / 134:23191 | yes | 14 Dec: `#grant-add`. The 480 dialog; Who matches name or username among people who can't yet; the button names who will be added and stays off until someone matches. |
 | P0.35 Right to grant powers | take back | phone, pc | 455:19524 / 134:23235 | yes | 14 Dec: `#grant-take`, `-ar`. Says he, she or they from Gender; what they gave stays. |
 | P0.35 Right to grant powers | error | phone, pc | 455:19708 / 134:23274 | yes | 14 Dec: `#grant-error`. The banner above the table. |
-| P0.36 Suspend or ban | full | phone, pc | 455:21567 / 34:4627 | | |
-| P0.36 Suspend or ban | ban | phone, pc | 455:22311 / 134:23410 | | |
-| P0.36 Suspend or ban | suspending | phone, pc | 455:22486 / 134:23549 | | |
-| P0.36 Suspend or ban | done | phone, pc | 456:364 / 134:23685 | | |
-| P0.36 Suspend or ban | error | phone, pc | 455:22826 / 134:23825 | | |
+| P0.36 Suspend or ban | full | phone, pc | 455:21567 / 34:4627 | yes | 14 Dec (`#suspend-full`, `-phone`, `-ar`): from the person's page (PC header, Suspend; only the president and the app admin see it, never on themselves or the app admin). Until offers 1 week, 2 weeks, 1 month (chosen), 3 and 6 months as dates. The reason is a field that grows (two lines on a phone, as Figma). "Removed from Telegram and Discord" shows only for someone who linked them (phase 2); the debug page shows it. Phone: Figma draws no Suspend button on the phone's person page, so the phone can't open it yet |
+| P0.36 Suspend or ban | ban | phone, pc | 455:22311 / 134:23410 | yes | 14 Dec (`#suspend-ban`): Until goes away, title and button say Ban. Figma's ban frame sizes the two choices to their text; built as equal halves like the suspend frame (slip fix) |
+| P0.36 Suspend or ban | suspending | phone, pc | 455:22486 / 134:23549 | yes | 14 Dec: the button spins (`busy`), the same Button state as everywhere |
+| P0.36 Suspend or ban | done | phone, pc | 456:364 / 134:23685 | yes | 14 Dec (`#suspend-done`, `-phone`): the banner under the header, then End the suspension now (End the ban now after a ban). Sessions end at once in the database; a ban also stops signing in |
+| P0.36 Suspend or ban | error | phone, pc | 455:22826 / 134:23825 | yes | 14 Dec (`#suspend-error`): the banner at the top of the sheet, D-500, nothing changed |
 | P0.38 Past boards | full | phone, pc | 135:23980 / 34:4920 | | |
 | P0.38 Past boards | empty | pc | 135:23479 | | |
 | P0.38 Past boards | loading | pc | 135:23642 | | |

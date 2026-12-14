@@ -525,3 +525,54 @@ grant-take-body = Titles and powers { $gender ->
 } give new ones.
 grant-failed = That didn’t save. Nothing changed. Try again. Error { $code }
 grant-error = This list didn’t load
+
+## P0.36 Suspend or ban
+suspend-title = Suspend { $name }
+suspend-ban-title = Ban { $name }
+suspend-kind = Suspend or ban
+suspend-until-date = Suspend until a date
+suspend-ban = Ban
+suspend-do = Suspend
+suspend-until = Until
+suspend-reason = Reason, shown to { $gender ->
+    [female] her
+    [male] him
+   *[other] them
+}
+suspend-reason-needed = Write the reason
+suspend-happens = What happens
+suspend-happens-logout = { $gender ->
+    [female] She is
+    [male] He is
+   *[other] They are
+} logged out on every device
+suspend-happens-chats = Removed from the Telegram group and the Discord server
+suspend-happens-applications = { $gender ->
+    [female] Her
+    [male] His
+   *[other] Their
+} applications are withdrawn; certificates and history stay
+suspend-failed = The suspension didn’t go through. Nothing changed. Try again. Error { $code }
+suspend-ban-failed = The ban didn’t go through. Nothing changed. Try again. Error { $code }
+suspend-done = { $first } is suspended until { $until }. { $gender ->
+    [female] She was
+    [male] He was
+   *[other] They were
+} logged out
+suspend-done-chats = { $first } is suspended until { $until }. { $gender ->
+    [female] She was
+    [male] He was
+   *[other] They were
+} logged out and removed from Telegram and Discord
+suspend-banned = { $first } is banned. { $gender ->
+    [female] She was
+    [male] He was
+   *[other] They were
+} logged out and can’t sign in
+suspend-banned-chats = { $first } is banned. { $gender ->
+    [female] She was
+    [male] He was
+   *[other] They were
+} logged out and removed from Telegram and Discord
+suspend-end = End the suspension now
+suspend-end-ban = End the ban now

@@ -253,6 +253,9 @@ pub fn Person(
     #[prop(optional)] on_star: Option<Callback<()>>,
     #[prop(optional)] on_notify: Option<Callback<()>>,
     #[prop(optional)] on_suspend: Option<Callback<()>>,
+    /// Suspend shows only to the president or the app admin, while not suspended (P0.36).
+    #[prop(optional, into)]
+    suspends: Signal<bool>,
     #[prop(optional)] on_give_title: Option<Callback<()>>,
     /// Give a title shows only to whoever may give titles (the titles power, edit).
     #[prop(optional, into)]
@@ -260,6 +263,9 @@ pub fn Person(
     #[prop(optional)] on_give_powers: Option<Callback<()>>,
     #[prop(optional)] on_add_field: Option<Callback<()>>,
     #[prop(optional)] on_add_note: Option<Callback<()>>,
+    /// Under the header: suspended or banned (P0.36), with the way to end it.
+    #[prop(optional, into)]
+    notice: Option<ViewFn>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
@@ -288,7 +294,7 @@ pub fn Person(
                 <div class="person-actions">
                     {on_star.map(|cb| view! { <Button label=tr("person-give-star") kind=ButtonKind::Quiet on_click=Callback::new(move |_| cb.run(())) /> })}
                     {on_notify.map(|cb| view! { <Button label=tr("person-notify") kind=ButtonKind::Quiet on_click=Callback::new(move |_| cb.run(())) /> })}
-                    {on_suspend.map(|cb| view! { <Button label=tr("person-suspend") kind=ButtonKind::Secondary on_click=Callback::new(move |_| cb.run(())) /> })}
+                    {on_suspend.map(|cb| view! { <Show when=move || suspends.get()><Button label=tr("person-suspend") kind=ButtonKind::Secondary on_click=Callback::new(move |_| cb.run(())) /></Show> })}
                 </div>
             }
         });
@@ -582,6 +588,7 @@ pub fn Person(
                 </nav>
             })}
             {header}
+            {notice.map(|n| n.run())}
             {tabs}
             <div class="person-body">{body}</div>
         </div>
@@ -743,7 +750,7 @@ pub fn PersonPreview(state: String) -> impl IntoView {
             <Person state=pstate.get_value() card=Some(CardState::Ready(card.get_value()))
                 catalogue=catalogue.get_value() tab=tab known=known photo=no_photo phone=phone
                 on_back=nothing on_retry=nothing on_star=nothing on_notify=nothing
-                on_suspend=nothing on_give_title=nothing gives_titles=true on_give_powers=nothing
+                on_suspend=nothing suspends=true on_give_title=nothing gives_titles=true on_give_powers=nothing
                 on_add_field=nothing on_add_note=nothing />
         }
     };

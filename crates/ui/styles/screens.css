@@ -670,3 +670,19 @@
 .grant-since { color: var(--copy); }
 .grant-phone { max-inline-size: none; padding: 0 var(--space-16) var(--space-24); }
 .grant-phone .grant-row { grid-template-columns: minmax(0, 1fr) 92px 104px; column-gap: var(--space-8); }
+
+/* P0.36 Suspend or ban (34:4627): the form sheet; the two choices share the row; What
+   happens is a plain list in Copy. Done (134:23685): the banner, then End the suspension. */
+.suspend-kind .choice { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); }
+.suspend-kind .field-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.suspend-happens { display: flex; flex-direction: column; gap: var(--space-8); }
+.suspend-happens p { margin: 0; color: var(--ink); }
+.suspend-happens ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-8); color: var(--copy); }
+.suspend-notice { display: flex; flex-direction: column; gap: var(--space-16); max-inline-size: 720px; }
+.sheet-content .suspend-banner, .sheet-content .suspend-happens p { align-self: stretch; max-inline-size: none; }
+/* The reason is one line high on PC (48, Raised like every field) and grows with the
+   text, two lines on a phone (455:21567). */
+.suspend-reason .field-area { min-block-size: 48px; align-items: center; background: var(--raised); }
+.suspend-reason .field-area textarea { min-block-size: 0; }
+.person-phone .suspend-notice { max-inline-size: none; }
+.person-phone .suspend-notice .btn { inline-size: 100%; }
