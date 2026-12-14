@@ -98,6 +98,8 @@ Everything that waits for you, and every decision taken while you were away. Eac
 ## Waiting on later phases
 
 - **For later (you, 14 Dec): change someone's join date ("Member since").** Not designed; the date comes from the account. Drawn in Figma first when you want it.
+- **For later (you, 14 Dec): the app admin opens an account for someone.** Made by an admin, the answers skip the format checks: a few students have 3 letters in their student ID, so there it isn't only digits. Drawn in Figma first.
+- **For later (you, 14 Dec): a stricter student ID check for people signing up themselves.** It starts with two 2-digit years side by side, the second the same as the first or one more: 2424, 2324, 2526 and 2626 pass, 2529 doesn't (it is not the year 2024). Your call before I build it: is "the same year twice" (2424) right, as you wrote, and is the rest still 8 digits (12 in all)?
 - **For later (you, 14 Dec): delete someone else's account.** Not designed; for now the app admin closes an account instead (P0.31b: can't sign in, history stays, can be opened again). Drawn in Figma first when you want it.
 
 - People's "Inactive" filter needs attendance (phase 1).
