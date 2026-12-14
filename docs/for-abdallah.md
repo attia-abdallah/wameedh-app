@@ -201,6 +201,13 @@ Everything that waits for you, and every decision taken while you were away. Eac
     - Every call I made is in the Audit log list above (who reads it, Ctrl K, 500 newest, no date filter, no filters on the phone, what isn't logged yet, your private note R17 not drawn).
   - **Still waiting on your yes:** deploying all of this to app.wameedh.tech.
   - Next in the plan: P0.40 Profile questions.
+- **My last message on 14 Dec night, word for word in short (to check later):**
+  - Past boards and Audit log are built and their data is in the database; the screens aren't on app.wameedh.tech until you say "deploy".
+  - "For later": the Alumni map (where former members are now, from Boumerdès, tap a place to see everyone) and adding past boards by hand as app admin. Both drawn in Figma first.
+  - Past boards: CI caught that someone signed out could call it (they got nothing back); blocked, CI passed, applied.
+  - Audit log: PC table (when, who, what) with the entry beside it; phone list, each entry its own page; sentences in your language with built-in titles translated; Figma's five filters (three find nothing until their phases); matched to Figma in English and Arabic, PC and phone; CI passed, applied, local checks passed.
+  - Calls to check: only the Audit log power and you read it; Ctrl K on PC, no way in on the phone; newest 500; "Nothing like this happened yet." instead of Figma's date sentence (no date filter); no filters on the phone list; your private note (R17) not built because Figma doesn't draw it.
+  - Started P0.40 Profile questions.
 ## Waiting on later phases
 
 - **Change someone's join date ("Member since"): it is in the design after all.** P0.31's "Filled by admins" has "Joined the club"; Member since follows it (the account's month while it is empty). The database keeps it now; changing it from the page comes with the field editor (P0.40b).
