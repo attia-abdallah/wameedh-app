@@ -467,3 +467,39 @@ powers-can-edit = Can edit
 powers-can-view = Can view
 powers-per-event = Per event
 powers-error = Powers didn’t load
+
+## P0.34 Titles
+titles-title = Titles
+titles-new = New title
+titles-line-all = { $n ->
+    [one] 1 person
+   *[other] { $n } people
+}, all powers
+titles-line-people = { $n ->
+    [one] 1 person
+   *[other] { $n } people
+}
+titles-line-workshop = { $n ->
+    [one] 1 person
+   *[other] { $n } people
+}, per workshop
+titles-name = Name
+titles-name-needed = Give the title a name
+titles-on-board = Shown on the board
+titles-powers-lead = Powers that come with this title. Everyone holding it has them; they go when the title is taken away.
+titles-save = Save
+titles-delete = Delete title
+titles-saved = Saved. { $n ->
+    [one] 1 person with this title keeps
+   *[other] { $n } people with this title keep
+} the powers they already have
+titles-saved-none = Saved.
+titles-failed = The title didn’t save. Your changes are still here. Try again. Error { $code }
+titles-delete-title = Delete the { $title } title?
+titles-delete-body = { $n ->
+    [one] 1 person has it
+   *[other] { $n } people have it
+}. They lose the title; the powers it gave them go too, unless they were given one by one. The log keeps who had it.
+titles-delete-body-none = Nobody has it. The log keeps that it existed.
+titles-delete-confirm = Delete the title
+titles-error = Titles didn’t load

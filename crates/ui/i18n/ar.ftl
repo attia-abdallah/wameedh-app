@@ -476,3 +476,45 @@ powers-can-edit = يمكنه التعديل
 powers-can-view = يمكنه العرض
 powers-per-event = لكل فعالية
 powers-error = لم تُحمَّل الصلاحيات
+
+## P0.34 Titles
+titles-title = الألقاب
+titles-new = لقب جديد
+titles-line-all = { $n ->
+    [one] شخص واحد
+    [two] شخصان
+    [few] { $n } أشخاص
+   *[other] { $n } شخصًا
+}، كل الصلاحيات
+titles-line-people = { $n ->
+    [one] شخص واحد
+    [two] شخصان
+    [few] { $n } أشخاص
+   *[other] { $n } شخصًا
+}
+titles-line-workshop = { $n ->
+    [one] شخص واحد
+    [two] شخصان
+    [few] { $n } أشخاص
+   *[other] { $n } شخصًا
+}، لكل ورشة
+titles-name = الاسم
+titles-name-needed = أعطِ اللقب اسمًا
+titles-on-board = يظهر في المكتب
+titles-powers-lead = الصلاحيات التي تأتي مع هذا اللقب. يملكها كل من يحمله، وتذهب حين يُسحب اللقب.
+titles-save = حفظ
+titles-delete = حذف اللقب
+titles-saved = حُفظ. { $n ->
+    [one] يحتفظ حامل هذا اللقب
+   *[other] يحتفظ حاملو هذا اللقب ({ $n })
+} بالصلاحيات التي لديهم
+titles-saved-none = حُفظ.
+titles-failed = لم يُحفظ اللقب. تعديلاتك ما زالت هنا. حاول مجددًا. الخطأ { $code }
+titles-delete-title = حذف لقب { $title }؟
+titles-delete-body = { $n ->
+    [one] يحمله شخص واحد
+   *[other] يحمله { $n } شخصًا
+}. سيفقدون اللقب، وتذهب الصلاحيات التي منحها لهم، إلا ما مُنح لهم واحدة واحدة. يحتفظ السجل بمن حمله.
+titles-delete-body-none = لا أحد يحمله. يحتفظ السجل بأنه كان موجودًا.
+titles-delete-confirm = حذف اللقب
+titles-error = لم تُحمَّل الألقاب

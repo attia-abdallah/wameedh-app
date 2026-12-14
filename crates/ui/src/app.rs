@@ -873,6 +873,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><AppShell account=account start_on_me=true offline_sample=offline_sample /></main> }
             .into_any();
     }
+    // address: #titles-{full,new,noname,saving,saved,failed,delete}[-ar|-fr][-day][-phone] | P0.34 Titles | Figma's six titles, Media team open (34:4293) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#titles-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::titles::TitlesPreview state=state /></main> }
+            .into_any();
+    }
     // address: #powers-{full,loading,error}[-ar|-fr][-day][-phone] | P0.33 Powers list | Figma's rows (33:4557) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -1618,27 +1646,115 @@ fn AppShell(
             }
         });
     };
+    // P0.34 Titles: Ctrl K "Titles", inside People, for the app admin.
+    use crate::screens::titles::{SaveState as TitleSaveState, TitleSave, Titles, TitlesState};
+    let titles_open = RwSignal::new(false);
+    let titles_state = RwSignal::new(TitlesState::Loading);
+    let title_open = RwSignal::new(None::<String>);
+    let title_save = RwSignal::new(TitleSaveState::Idle);
+    let load_titles = move || {
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                titles_state.set(TitlesState::Error("D-503".into()));
+                return;
+            };
+            if catalogue.with_untracked(|c| c.powers.is_empty())
+                && let Ok(c) = supa.power_catalogue(&s).await
+            {
+                catalogue.set(c);
+            }
+            match supa.titles_overview(&s).await {
+                Ok(list) => {
+                    if title_open.get_untracked().is_none() {
+                        title_open.set(list.first().map(|ti| ti.id.clone()));
+                    }
+                    titles_state.set(TitlesState::Ready(list));
+                }
+                Err(code) => titles_state.set(TitlesState::Error(code.as_str().into())),
+            }
+        });
+    };
+    let save_title = Callback::new(move |r: TitleSave| {
+        title_save.set(TitleSaveState::Saving);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                title_save.set(TitleSaveState::Failed("D-503".into()));
+                return;
+            };
+            match supa
+                .save_title(&s, r.id.as_deref(), &r.name, r.on_board, &r.powers)
+                .await
+            {
+                Ok((id, n)) => {
+                    title_open.set(Some(id));
+                    load_titles();
+                    title_save.set(TitleSaveState::Saved(n));
+                }
+                Err(code) => title_save.set(TitleSaveState::Failed(code.as_str().into())),
+            }
+        });
+    });
+    let delete_title = Callback::new(move |id: String| {
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                title_save.set(TitleSaveState::Failed("D-503".into()));
+                return;
+            };
+            match supa.delete_title(&s, &id).await {
+                Ok(()) => {
+                    title_open.set(None);
+                    title_save.set(TitleSaveState::Idle);
+                    load_titles();
+                }
+                Err(code) => title_save.set(TitleSaveState::Failed(code.as_str().into())),
+            }
+        });
+    });
     let palette_pages = Signal::derive(move || {
-        if !account.powers.with(|p| p.sees("titles")) {
-            return Vec::new();
+        let mut pages = Vec::new();
+        if account.powers.with(|p| p.app_admin) {
+            pages.push(crate::controls::PaletteItem {
+                icon: crate::icons::Icon::People,
+                title: crate::i18n::t(ui.lang.get(), "titles-title", None),
+                meta: None,
+                run: Callback::new(move |_| {
+                    giving.set(None);
+                    person_open.set(None);
+                    powers_open.set(false);
+                    pc_section.set("people");
+                    title_save.set(TitleSaveState::Idle);
+                    titles_state.set(TitlesState::Loading);
+                    titles_open.set(true);
+                    load_titles();
+                }),
+            });
         }
-        vec![crate::controls::PaletteItem {
+        if !account.powers.with(|p| p.sees("titles")) {
+            return pages;
+        }
+        pages.push(crate::controls::PaletteItem {
             icon: crate::icons::Icon::People,
             title: crate::i18n::t(ui.lang.get(), "powers-title", None),
             meta: None,
             run: Callback::new(move |_| {
                 giving.set(None);
                 person_open.set(None);
+                titles_open.set(false);
                 pc_section.set("people");
                 powers_open.set(true);
                 load_powers();
             }),
-        }]
+        });
+        pages
     });
     Effect::new(move |_| {
         pc_section.track();
         tab.track();
         powers_open.set(false);
+        titles_open.set(false);
     });
     let person_screen = move |phone: bool| {
         view! {
@@ -2346,14 +2462,19 @@ fn AppShell(
                 }>
                     <PcShell expanded=sidebar tools=manage_tools selected=pc_section pages=palette_pages>
                         <Show when=move || pc_section.get() == "me">{me(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && titles_open.get()>
+                            <Titles state=titles_state catalogue=catalogue open=title_open save=title_save phone=false
+                                on_save=save_title on_delete=delete_title
+                                on_retry=Callback::new(move |_| { titles_state.set(TitlesState::Loading); load_titles() }) />
+                        </Show>
                         <Show when=move || pc_section.get() == "people" && powers_open.get()>
                             <PowersList state=powers_state catalogue=catalogue phone=false
                                 on_retry=Callback::new(move |_| load_powers()) />
                         </Show>
                         <Show when=move || pc_section.get() == "settings">{settings()}</Show>
-                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && giving.get().is_none() && person_open.get().is_none()>{people_screen(false)}</Show>
-                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && giving.get().is_none() && person_open.get().is_some()>{person_screen(false)}</Show>
-                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && giving.get().is_some()>{move || give_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && giving.get().is_none() && person_open.get().is_none()>{people_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && giving.get().is_none() && person_open.get().is_some()>{person_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && giving.get().is_some()>{move || give_screen(false)}</Show>
                     </PcShell>
                 </Show>
             }.into_any(),

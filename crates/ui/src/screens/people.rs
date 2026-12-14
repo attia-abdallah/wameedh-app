@@ -42,10 +42,15 @@ pub enum CardState {
 
 /// A builtin title in the person's language; a custom one as the admin wrote it.
 pub fn title_name(lang: Lang, builtin: Option<&str>, name: &str) -> String {
-    builtin
-        .map(|b| t(lang, &format!("title-{}", b.replace('_', "-")), None))
-        .filter(|s| !s.starts_with("title-"))
-        .unwrap_or_else(|| name.to_string())
+    let Some(key) = builtin.map(|b| format!("title-{}", b.replace('_', "-"))) else {
+        return name.to_string();
+    };
+    // Renamed by the app admin (P0.34): the new name, in every language.
+    let english = t(Lang::En, &key, None);
+    if english == key || !english.eq_ignore_ascii_case(name.trim()) {
+        return name.to_string();
+    }
+    t(lang, &key, None)
 }
 
 fn first_title(lang: Lang, p: &Person) -> Option<String> {

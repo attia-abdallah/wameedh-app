@@ -464,3 +464,39 @@ powers-can-edit = Peut modifier
 powers-can-view = Peut voir
 powers-per-event = Par événement
 powers-error = Les pouvoirs ne se sont pas chargés
+
+## P0.34 Titles
+titles-title = Titres
+titles-new = Nouveau titre
+titles-line-all = { $n ->
+    [one] 1 personne
+   *[other] { $n } personnes
+}, tous les pouvoirs
+titles-line-people = { $n ->
+    [one] 1 personne
+   *[other] { $n } personnes
+}
+titles-line-workshop = { $n ->
+    [one] 1 personne
+   *[other] { $n } personnes
+}, par atelier
+titles-name = Nom
+titles-name-needed = Donne un nom au titre
+titles-on-board = Affiché dans le bureau
+titles-powers-lead = Les pouvoirs qui viennent avec ce titre. Tous ceux qui l’ont les ont ; ils partent quand le titre est retiré.
+titles-save = Enregistrer
+titles-delete = Supprimer le titre
+titles-saved = Enregistré. { $n ->
+    [one] La personne qui a ce titre garde
+   *[other] Les { $n } personnes qui ont ce titre gardent
+} les pouvoirs qu’elles ont déjà
+titles-saved-none = Enregistré.
+titles-failed = Le titre n’a pas été enregistré. Tes modifications sont toujours là. Réessaie. Erreur { $code }
+titles-delete-title = Supprimer le titre { $title } ?
+titles-delete-body = { $n ->
+    [one] 1 personne l’a
+   *[other] { $n } personnes l’ont
+}. Elles perdent le titre ; les pouvoirs qu’il leur donnait partent aussi, sauf ceux donnés un par un. Le journal garde qui l’avait.
+titles-delete-body-none = Personne ne l’a. Le journal garde qu’il a existé.
+titles-delete-confirm = Supprimer le titre
+titles-error = Les titres ne se sont pas chargés

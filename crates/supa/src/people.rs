@@ -96,6 +96,31 @@ pub struct PowerInfo {
     pub description: Option<Names>,
 }
 
+/// One title of P0.34 Titles.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct TitleInfo {
+    pub id: String,
+    #[serde(default)]
+    pub builtin: Option<String>,
+    pub name: String,
+    #[serde(default)]
+    pub on_board: bool,
+    #[serde(default)]
+    pub all_powers: bool,
+    #[serde(default)]
+    pub per_workshop: bool,
+    /// President and Member: the app relies on them, they can't be deleted.
+    #[serde(default)]
+    pub protected: bool,
+    #[serde(default)]
+    pub holders: u32,
+    /// The one holder's name, when exactly one person holds it.
+    #[serde(default)]
+    pub holder: Option<String>,
+    #[serde(default)]
+    pub powers: Vec<GivenPower>,
+}
+
 /// One row of P0.33 Powers list.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PowerHolders {
@@ -369,6 +394,40 @@ impl Supa {
     }
 
     /// P0.30. A-403 without the power to open People.
+    /// P0.34: every title but App admin, with its holders and powers.
+    pub async fn titles_overview(&self, session: &Session) -> Result<Vec<TitleInfo>, ErrorCode> {
+        let v = self.rpc(session, "titles_overview", json!({})).await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P0.34: create (`id` None) or change a title with its powers; returns its id and
+    /// how many hold it.
+    pub async fn save_title(
+        &self,
+        session: &Session,
+        id: Option<&str>,
+        name: &str,
+        on_board: bool,
+        powers: &[GivenPower],
+    ) -> Result<(String, u32), ErrorCode> {
+        let v = self
+            .rpc(
+                session,
+                "save_title",
+                json!({ "id": id, "name": name, "on_board": on_board, "powers": powers }),
+            )
+            .await?;
+        let id = v["id"].as_str().ok_or(ErrorCode::D500)?.to_string();
+        Ok((id, v["holders"].as_u64().unwrap_or(0) as u32))
+    }
+
+    /// P0.34: delete a title; its holders lose it and the powers it gave.
+    pub async fn delete_title(&self, session: &Session, id: &str) -> Result<(), ErrorCode> {
+        self.rpc(session, "delete_title", json!({ "id": id }))
+            .await?;
+        Ok(())
+    }
+
     /// P0.33: per power, who edits it club-wide, how many view it, who holds it for one event.
     pub async fn powers_list(&self, session: &Session) -> Result<Vec<PowerHolders>, ErrorCode> {
         let v = self.rpc(session, "powers_list", json!({})).await?;

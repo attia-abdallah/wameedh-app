@@ -638,3 +638,22 @@
 .powers-skeleton { display: flex; flex-direction: column; gap: var(--space-8); }
 .powers-phone { padding: 0 var(--space-16) var(--space-24); }
 .powers-phone .powers-row { grid-template-columns: minmax(0, 1fr) 70px 70px 80px; column-gap: var(--space-8); }
+
+/* P0.34 Titles (34:4293): the list (375 wide) beside the editor, split by a hairline;
+   the editor reuses P0.32's power table. Phone (455:11340): the list, or the editor. */
+.titles { flex: 1; min-inline-size: 0; display: flex; align-items: stretch; }
+.titles-list { inline-size: 375px; flex: none; display: flex; flex-direction: column; gap: var(--space-16); padding: 28px var(--space-32) var(--space-40); box-sizing: content-box; }
+.titles-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); }
+.titles-head h1 { margin: 0; color: var(--ink); }
+.titles-side { flex: 1; min-inline-size: 0; border-inline-start: 1px solid var(--hairline); }
+.titles-editor { display: flex; flex-direction: column; gap: var(--space-16); padding: 28px var(--space-32) var(--space-40); max-inline-size: 704px; box-sizing: border-box; }
+.titles-editor-title { margin: 0; color: var(--ink); }
+.titles-lead { margin: 0; color: var(--copy); }
+.titles-powers .give-power { grid-template-columns: minmax(0, 1fr) 72px 72px 40px; }
+.titles-phone { flex-direction: column; }
+.titles-phone .titles-list { inline-size: auto; padding: 0 var(--space-16) var(--space-24); }
+.titles-phone .titles-head { justify-content: flex-start; }
+.titles-editor-phone { padding: 0 var(--space-16) 104px; max-inline-size: none; }
+.titles-editor-phone .give-power { grid-template-columns: minmax(0, 1fr) 72px 72px 24px; }
+.titles-editor-phone .titles-actions { position: fixed; inset-inline: 0; inset-block-end: 0; padding: var(--space-12) var(--space-20, 20px) calc(var(--space-12) + env(safe-area-inset-bottom)); background: var(--page); border-block-start: 1px solid var(--hairline); }
+.titles-editor-phone .titles-actions > .btn { flex: 1 1 0; min-inline-size: 0; }

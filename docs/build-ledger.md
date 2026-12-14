@@ -224,13 +224,13 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.33 Powers list | full | phone, pc | 455:8968 / 33:4557 | yes | 14 Dec: `#powers-full`, `-phone`, `-ar`. Every power in the catalogue's order with its description, Can edit (names), Can view (count), Per event (names). The app admin and titles with every power are left out of the rows (they hold everything). PC opens it from Ctrl K, "Powers", for whoever sees Titles and powers; Figma draws no other way in, and none on the phone yet. Figma's "2 guests waiting" comes with Media. |
 | P0.33 Powers list | loading | phone, pc | 455:9860 / 132:59850 | yes | 14 Dec: `#powers-loading`. Eight skeleton rows under the lead. |
 | P0.33 Powers list | error | phone, pc | 455:10063 / 132:60056 | yes | 14 Dec: `#powers-error`. "Powers didn’t load", the server line with its code, Try again. |
-| P0.34 Titles | full | phone, pc | 455:11340 / 34:4293 | | |
-| P0.34 Titles | new title | phone, pc | 455:11428 / 134:22028 | | |
-| P0.34 Titles | error, no name | phone, pc | 455:11540 / 134:22250 | | |
-| P0.34 Titles | saving | phone, pc | 455:11828 / 134:22471 | | |
-| P0.34 Titles | saved | phone, pc | 455:12110 / 134:22686 | | |
-| P0.34 Titles | error, not saved | phone, pc | 455:12395 / 134:22903 | | |
-| P0.34 Titles | delete | phone, pc | 455:12684 / 134:23122 | | |
+| P0.34 Titles | full | phone, pc | 455:11340 / 34:4293 | yes | 14 Dec: `#titles-full`, `-phone`. The list (App admin left out: the club account's, never edited), each line says who holds it; the editor beside it (PC) or over it (phone), the first title open on PC. Every power in the catalogue's order; a title with every power shows them all ticked and fixed. PC opens it from Ctrl K, "Titles", for the app admin (titles are the app admin's); Figma draws no other way in. A renamed built-in title shows its new name in every language. |
+| P0.34 Titles | new title | phone, pc | 455:11428 / 134:22028 | yes | 14 Dec: `#titles-new`, `-phone`. Empty name, nothing ticked; Delete title closes the editor. |
+| P0.34 Titles | error, no name | phone, pc | 455:11540 / 134:22250 | yes | 14 Dec: `#titles-noname`. Save with an empty name: "Give the title a name" under the field; nothing is sent. |
+| P0.34 Titles | saving | phone, pc | 455:11828 / 134:22471 | yes | 14 Dec: `#titles-saving`. Save busy. |
+| P0.34 Titles | saved | phone, pc | 455:12110 / 134:22686 | yes | 14 Dec: `#titles-saved`. Figma's words, counted ("1 person ... keeps"); "Saved." when nobody holds it. |
+| P0.34 Titles | error, not saved | phone, pc | 455:12395 / 134:22903 | yes | 14 Dec: `#titles-failed`. The banner with the code; the changes stay. |
+| P0.34 Titles | delete | phone, pc | 455:12684 / 134:23122 | yes | 14 Dec: `#titles-delete`. The 480 confirm; holders counted ("Nobody has it" when none). President and Member have no Delete: the app relies on them. |
 | P0.35 Right to grant powers | full | phone, pc | 455:18639 / 34:4502 | | |
 | P0.35 Right to grant powers | add someone | phone, pc | 455:19331 / 134:23191 | | |
 | P0.35 Right to grant powers | take back | phone, pc | 455:19524 / 134:23235 | | |
