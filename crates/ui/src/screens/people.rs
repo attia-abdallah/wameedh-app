@@ -64,7 +64,7 @@ fn handle(p: &Person) -> String {
 
 /// "@amina.bk. L3, group 2. Member since October 2025"; with a same-ID pair, the exact
 /// day the account was made, to tell the two apart.
-fn person_line(lang: Lang, p: &Person, exact: bool) -> String {
+pub fn person_line(lang: Lang, p: &Person, exact: bool) -> String {
     let mut parts = Vec::new();
     if p.username.is_some() {
         parts.push(handle(p));

@@ -357,3 +357,56 @@ title-mentor = مؤطر
 title-teacher = أستاذ
 title-chairman = رئيس المجلس
 title-member = عضو
+
+## P0.31 Person
+person-tab-person = الشخص
+person-tab-titles = الألقاب
+person-tab-powers = الصلاحيات
+person-tab-points = النقاط والنجوم
+person-tab-attendance = الحضور
+person-tab-log = السجل
+person-give-star = منح نجمة
+person-notify = إرسال إشعار
+person-suspend = تعليق
+person-answers = إجابات الملف الشخصي
+person-admin-fields = يملؤها المشرفون
+person-add-field = إضافة حقل
+person-notes = ملاحظات داخلية
+person-add-note = إضافة ملاحظة
+person-note-by = { $who }، { $day }
+person-contact = التواصل
+person-public = علني
+person-q-username = اسم المستخدم
+person-q-phone = الهاتف
+person-q-student-id = رقم الطالب
+person-q-igee-student = طالب في IGEE
+person-q-level-group = المستوى والفوج
+person-q-heard-from = عرف التطبيق من
+person-q-knew-wameedh = { $gender ->
+    [female] ما كانت تعرفه عن وميض
+   *[other] ما كان يعرفه عن وميض
+}
+person-locked-unlock = مقفلة. فتح
+person-no-titles = لا ألقاب.
+person-card-failed = لم تُحمَّل الألقاب والصلاحيات. الخطأ D-500
+person-where-club = على مستوى النادي
+person-where-event = ورشة واحدة
+person-give-powers = منح صلاحيات
+person-col-power = الصلاحية
+person-col-where = أين
+person-error = لم يُحمَّل الملف الشخصي لـ{ $name }
+person-error-body = ردّ الخادم بخطأ. حاول بعد لحظة. الخطأ { $code }
+
+## P1.10 Manage (phone)
+tool-people-line = الحسابات والألقاب والصلاحيات
+tool-workshops-line = إنشاء وتعديل ونشر
+tool-checkin-line = مسح التذاكر
+tool-media-line = الصور والفيديوهات
+tool-certificates-line = التأكيد والتصاميم والآراء
+tool-logistics-line = المخزون والإعارات
+tool-tickets-line = تذاكر النادي المفتوحة
+tool-contacts-line = الشركات والنوادي والمؤسسات
+tool-papers-line = قيد الانتظار، مقبولة، مرفوضة
+tool-timetables-line = جداول الأفواج والسنة
+tool-audit-line = كل تغيير، من ومتى
+manage-your-tools = أدواتك

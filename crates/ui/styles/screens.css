@@ -512,3 +512,65 @@
 /* 415:93220: the 3 Copy bar runs down the whole pair, the rows sit 3 further in. */
 .people-phone .people-pair { box-shadow: none; padding-inline-start: 3px; background: var(--copy); }
 .people-phone .people-pair .people-pair-caption { box-shadow: none; }
+
+/* P0.31 Person (73:13663): 28/40 in; the header (photo 56, name, line, actions at the
+   end), tabs 20 below under a hairline (28 apart, body strong, Muted, the chosen Ink
+   with a 2 Ink line), then two columns 532 wide, 32 apart, 20 below the tabs. */
+.person { flex: 1; min-inline-size: 0; inline-size: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; padding: 28px var(--space-40) var(--space-40); }
+.person-head { display: flex; align-items: center; gap: var(--space-12); }
+.person-photo { flex: none; display: grid; place-items: center; inline-size: 56px; block-size: 56px; border-radius: 50%; overflow: hidden; background: var(--raised); color: var(--muted); }
+.person-photo img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.person-name { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.person-name h1, .person-line { margin: 0; }
+.person-line { color: var(--copy); }
+.person-actions { flex: none; display: flex; align-items: center; gap: var(--space-12); }
+.person-tabs { display: flex; gap: 28px; border-block-end: 1px solid var(--hairline); }
+.person-tab { padding: var(--space-4) 0 var(--space-12); border: 0; background: none; font-family: inherit; color: var(--muted); cursor: pointer; box-shadow: inset 0 -2px 0 transparent; }
+.person-tab-on { color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink); }
+.person-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-tag); }
+.person-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-32); align-items: start; }
+.person-column { display: flex; flex-direction: column; gap: var(--space-16); }
+.person-notes { display: flex; flex-direction: column; border-radius: var(--radius-control); background: var(--surface); border: 1px solid var(--hairline); }
+.person-note { padding: var(--space-16); }
+.person-note + .person-note { border-block-start: 1px solid var(--hairline); }
+.person-note p { margin: 0; }
+.person-note-by { margin-block-start: var(--space-4) !important; color: var(--muted); }
+.person-contact { display: flex; flex-direction: column; gap: var(--space-8); }
+.person-contact h2 { margin: 0; color: var(--ink); }
+.contact-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; }
+.contact-value { color: var(--copy); overflow-wrap: anywhere; }
+.person-empty { margin: 0; color: var(--copy); }
+/* Powers tab (73:13970): Power, View, Edit, Where. */
+.person-powers { max-inline-size: 532px; border-radius: var(--radius-control); background: var(--surface); border: 1px solid var(--hairline); }
+.person-power { display: grid; grid-template-columns: minmax(0, 1fr) 60px 60px 165px; align-items: center; gap: 0; padding: 0 var(--space-16); min-block-size: 48px; }
+.person-power + .person-power { border-block-start: 1px solid var(--hairline); }
+.person-power-head { color: var(--copy); min-block-size: 44px; }
+.person-power > span[role=cell]:nth-child(2), .person-power > span[role=cell]:nth-child(3) { justify-self: center; }
+.person-where { color: var(--copy); }
+.person-tick { display: inline-grid; place-items: center; inline-size: 20px; block-size: 20px; border-radius: var(--radius-tag); box-shadow: inset 0 0 0 1px var(--stroke); color: var(--page); }
+.person-tick-on { background: var(--accent); box-shadow: none; }
+/* Phone (132:59783): Back, the name 8 below, the tabs as choices. */
+.person-phone { gap: var(--space-16); padding: 0 var(--space-16) var(--space-32); overflow-y: auto; }
+.person-phone .person-head { padding-block-start: var(--space-8); }
+.person-tabs-phone { gap: var(--space-8); border: 0; }
+.person-tabs-phone .person-tab { min-block-size: 46px; padding: 0 var(--space-16); border-radius: var(--radius-control); color: var(--ink); box-shadow: inset 0 0 0 1px var(--stroke); }
+.person-tabs-phone .person-tab-on { background: var(--raised); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.person-phone .person-columns { grid-template-columns: minmax(0, 1fr); gap: var(--space-24); }
+.person-nav { padding-inline: 0; }
+.person-head-skeleton { display: flex; flex-direction: column; gap: var(--space-8); }
+.person-head-skeleton span { display: block; block-size: 14px; border-radius: var(--radius-tag); background: var(--raised); }
+.person-head-skeleton span:first-child { inline-size: 180px; }
+.person-head-skeleton span:last-child { inline-size: 120px; block-size: 10px; }
+@media (max-width: 1100px) { .person-columns { grid-template-columns: minmax(0, 1fr); } }
+
+/* P1.10 Manage, phone (57:3214): Your tools, one card; each tool 78 tall, its name
+   (body strong, Ink) over its line (label, Copy), a chevron at the end. */
+.manage { display: flex; flex-direction: column; padding-block-end: var(--space-24); }
+.manage-tools { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius-card); overflow: hidden; }
+.manage-tool { display: flex; align-items: center; gap: var(--space-12); min-block-size: 78px; padding: var(--space-16); border: 0; background: none; font-family: inherit; text-align: start; color: var(--muted); cursor: pointer; }
+.manage-tool + .manage-tool { border-block-start: 1px solid var(--hairline); }
+.manage-tool:active { background: var(--raised); }
+.manage-tool:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.manage-tool-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; }
+.manage-tool-name { color: var(--ink); }
+.manage-tool-line { color: var(--copy); }

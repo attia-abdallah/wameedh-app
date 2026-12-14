@@ -213,7 +213,8 @@
 .row-title { color: var(--ink); }
 .row-destructive { color: var(--error); }
 .row-caption { color: var(--muted); }
-.row-value { flex: none; color: var(--copy); }
+/* A long value wraps under its own end instead of squeezing the title. */
+.row-value { flex: 0 1 auto; min-inline-size: 0; max-inline-size: 60%; text-align: end; overflow-wrap: anywhere; color: var(--copy); }
 .row > .icon { color: var(--muted); }
 
 /* Top bar (14:134). The bar is sticky; the large title scrolls with the page. */

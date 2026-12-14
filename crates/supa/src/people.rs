@@ -187,6 +187,26 @@ impl Supa {
         }
     }
 
+    async fn insert(&self, session: &Session, table: &str, row: Value) -> Result<(), ErrorCode> {
+        let res = self
+            .http
+            .post(format!("{}/rest/v1/{table}", self.config.url))
+            .header("apikey", &self.config.anon_key)
+            .header("Prefer", "return=minimal")
+            .bearer_auth(&session.access_token)
+            .json(&row)
+            .send()
+            .await
+            .map_err(|_| ErrorCode::D503)?;
+        match res.status().as_u16() {
+            200..=299 => Ok(()),
+            401 => Err(ErrorCode::A401),
+            403 => Err(ErrorCode::A403),
+            502..=504 => Err(ErrorCode::D503),
+            _ => Err(ErrorCode::D500),
+        }
+    }
+
     async fn select<T: serde::de::DeserializeOwned>(
         &self,
         session: &Session,
@@ -235,6 +255,33 @@ impl Supa {
             .rpc(session, "person_card", json!({ "target": person }))
             .await?;
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P0.31 Person tab: one person's page. A-403 without the people power (view).
+    pub async fn person_page(
+        &self,
+        session: &Session,
+        person: &str,
+    ) -> Result<PersonPage, ErrorCode> {
+        let v = self
+            .rpc(session, "person_page", json!({ "target": person }))
+            .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P0.31: adds an internal note (the people power, edit).
+    pub async fn add_note(
+        &self,
+        session: &Session,
+        person: &str,
+        body: &str,
+    ) -> Result<(), ErrorCode> {
+        self.insert(
+            session,
+            "person_notes",
+            json!({ "person": person, "body": body }),
+        )
+        .await
     }
 
     /// P0.30. A-403 without the power to open People.
@@ -330,5 +377,121 @@ mod tests {
         .unwrap();
         assert_eq!(p.titles[0].builtin.as_deref(), Some("media_team"));
         assert!(p.email.is_none() && p.same_student_id.is_empty());
+    }
+}
+
+/// One profile answer on a person's page (P0.31).
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct PageAnswer {
+    pub key: String,
+    pub kind: crate::profile::QuestionKind,
+    pub label: crate::profile::Words,
+    #[serde(default)]
+    pub options: Vec<crate::profile::Choice>,
+    #[serde(default)]
+    pub follows: Option<String>,
+    pub value: serde_json::Value,
+    #[serde(default)]
+    pub locks: bool,
+    #[serde(default)]
+    pub unlocked: bool,
+}
+
+/// A field admins fill in (R58), with its answer for this person if any.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct AdminField {
+    pub key: String,
+    /// short_text, choice, month or switch.
+    pub kind: String,
+    pub label: crate::profile::Words,
+    #[serde(default)]
+    pub options: Vec<crate::profile::Choice>,
+    #[serde(default)]
+    pub value: Option<serde_json::Value>,
+}
+
+/// An internal note (R14).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct Note {
+    pub id: String,
+    pub body: String,
+    #[serde(default)]
+    pub author: Option<String>,
+    /// `YYYY-MM-DD`, Algeria time.
+    pub at: String,
+}
+
+/// One contact method on a person's page.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct PageContact {
+    pub kind: String,
+    #[serde(default)]
+    pub value: Option<String>,
+    #[serde(default)]
+    pub public: bool,
+}
+
+/// P0.31, the Person tab.
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct PersonPage {
+    pub id: String,
+    pub full_name: String,
+    #[serde(default)]
+    pub username: Option<String>,
+    #[serde(default)]
+    pub phone: Option<String>,
+    #[serde(default)]
+    pub email: Option<String>,
+    #[serde(default)]
+    pub photo: bool,
+    pub account_since: String,
+    #[serde(default)]
+    pub closed: bool,
+    #[serde(default)]
+    pub answers: Vec<PageAnswer>,
+    #[serde(default)]
+    pub admin: Vec<AdminField>,
+    #[serde(default)]
+    pub notes: Vec<Note>,
+    #[serde(default)]
+    pub contacts: Vec<PageContact>,
+}
+
+impl PersonPage {
+    /// What an admin filled in for one field, as text (a switch is "true" or "false").
+    pub fn admin_value(&self, key: &str) -> Option<String> {
+        self.admin
+            .iter()
+            .find(|f| f.key == key)
+            .and_then(|f| f.value.as_ref())
+            .map(|v| match v {
+                serde_json::Value::String(s) => s.clone(),
+                other => other.to_string(),
+            })
+    }
+}
+
+#[cfg(test)]
+mod page_tests {
+    use super::*;
+
+    #[test]
+    fn a_page_reads() {
+        let p: PersonPage = serde_json::from_value(json!({
+            "id": "p", "full_name": "Amina Belkacem", "username": "amina.bk",
+            "account_since": "2025-10-04", "photo": true,
+            "answers": [{ "key": "level", "kind": "dropdown", "label": { "en": "Level" },
+                          "options": [{ "value": "L3", "en": "L3" }], "value": "L3" }],
+            "admin": [{ "key": "member_card", "kind": "short_text", "label": { "en": "Member card" }, "value": "W-0142" },
+                      { "key": "no_posts", "kind": "switch", "label": { "en": "No posts" }, "value": false },
+                      { "key": "joined", "kind": "month", "label": { "en": "Joined" } }],
+            "notes": [{ "id": "n", "body": "Reliable.", "author": "Yacine Ouali", "at": "2026-11-14" }],
+            "contacts": [{ "kind": "linkedin", "value": "linkedin.com/in/amina", "public": true }]
+        }))
+        .unwrap();
+        assert_eq!(p.admin_value("member_card").as_deref(), Some("W-0142"));
+        assert_eq!(p.admin_value("no_posts").as_deref(), Some("false"));
+        assert_eq!(p.admin_value("joined"), None);
+        assert_eq!(p.notes[0].author.as_deref(), Some("Yacine Ouali"));
     }
 }

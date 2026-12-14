@@ -190,14 +190,14 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.30 People | long text | phone, pc | 132:59070 / 132:58592 | yes | 14 Dec (`#people-long`): one line in the table with an ellipsis, the inspector wraps |
 | P0.30 People | filter open | phone, pc | 699:55750 / 699:54581 | yes | 14 Dec (`#people-full-open`, `-ar`, `-phone`): drawn first (abdallah: no browser list). `ChoiceMenu`, shared with every Select (`#profile-full-open`) |
 | P0.30 People | same student ID | phone, pc | 415:93220 / 415:92930 | yes | 14 Dec (`#people-same`, `-phone`, `-ar`): the pair sits together with the 3 Copy bar and the caption; the newer account is picked with Open the other and Close this account. The filter shows on PC only, as drawn |
-| P0.31 Person | full | phone, pc | 132:59783 / 73:13663 | | |
-| P0.31 Person | titles tab | pc | 73:13841 | | |
-| P0.31 Person | powers tab | pc | 73:13970 | | |
+| P0.31 Person | full | phone, pc | 132:59783 / 73:13663 | yes | 14 Dec (`#person-full`, `-phone`, `-ar`): side by side, phone and PC. Opens from People (Open on PC, a row on a phone; the phone page has no tab bar, as in Figma). Reads `person_page` (profile answers, Filled by admins, internal notes, contacts) and the same `person_card` as People. Labels shortened as Figma has them ("IGEE student", "What she knew about Wameedh" by the Gender field); a locked long answer shows "Locked. Unlock" (a caption with a chevron on a phone). Give a star, Send a notification, Suspend, Add a field and Add a note show only once their screens are built (P0.49, P0.33, P0.36, P0.40b, notes editor): the debug page shows them. Phone tabs are a row of choices at 14 (label), PC tabs underlined. Points and stars, Attendance and Log open with their phases |
+| P0.31 Person | titles tab | pc | 73:13841 | yes | 14 Dec (`#person-titles`): one row per title, "Since 1 Oct 2026, club-wide". Give a title waits for P0.34 |
+| P0.31 Person | powers tab | pc | 73:13970 | yes | 14 Dec (`#person-powers`): Power, View, Edit, Where, in the left column (532). Every power of the catalogue is listed, ticked where held. Where says "One workshop" until workshops exist (phase 1), then the workshop's name as Figma shows ("Embedded Systems"). The note column beside it in Figma is a design note, not built |
 | P0.31 Person | log tab | pc | 73:14156 | | |
 | P0.31 Person | points and stars tab | pc | 242:112581 | | |
-| P0.31 Person | loading | pc | 132:59177 | | |
-| P0.31 Person | error | pc | 132:59405 | | |
-| P0.31 Person | long text | pc | 132:59599 | | |
+| P0.31 Person | loading | pc | 132:59177 | yes | 14 Dec (`#person-loading`): the header's name as two skeleton lines, the tabs, skeleton rows in both columns |
+| P0.31 Person | error | pc | 132:59405 | yes | 14 Dec (`#person-error`): the name and line People already had stay in the header; "Amina’s profile didn’t load", Error D-503, Try again |
+| P0.31 Person | long text | pc | 132:59599 | yes | 14 Dec (`#person-long`): the long name wraps beside the photo, a long note wraps in its card. A long answer value now wraps at its end (rows everywhere: a value takes at most 60% and never squeezes its title) |
 | P0.31 Person | posts, 1 reason | phone, pc | 174:80678 / 174:79936 | | |
 | P0.31 Person | posts, 2 on | phone, pc | 174:80783 / 174:80140 | | |
 | P0.31 Person | posts, error | pc | 174:80332 | | |
@@ -211,6 +211,7 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.31b Person (admin view) | closing | pc | 415:93593 | | |
 | P0.31b Person (admin view) | closed | pc | 415:93835 | | |
 | P0.31b Person (admin view) | not closed | pc | 415:94078 | | |
+| P1.10 Manage (built ahead of order) | full | phone | 57:3214 | yes | 14 Dec (abdallah: on the phone web, Manage showed nothing): `#manage-full`. Your tools only, the tools the powers open, in the sidebar's order and names, each with its line. Figma first: P1.10's Tools list had only Workshops and Check-in; it now lists all eleven with their lines in every full and "nothing for you" frame (en, fr, ar, Night and Frostlight), "Workshops" renamed Workshop management (12 Dec). People opens the phone People list; the other tools open with their screens. Coming up and In preparation for you come with workshops (phase 1); loading, nothing for you, error and offline then too |
 | P0.32 Give a title | 1 person | phone, pc | 455:1366 / 134:19832 | | |
 | P0.32 Give a title | 2 titles | phone, pc | 455:1549 / 134:20090 | | |
 | P0.32 Give a title | 3 powers | phone, pc | 455:1046 / 33:4316 | | |

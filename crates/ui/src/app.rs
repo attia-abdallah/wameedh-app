@@ -873,6 +873,62 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><AppShell account=account start_on_me=true offline_sample=offline_sample /></main> }
             .into_any();
     }
+    // address: #manage-{full}[-ar|-fr][-day][-phone] | P1.10 Manage (phone) | the app admin's eleven tools (57:3214) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#manage-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::manage::ManagePreview state=state /></main> }
+            .into_any();
+    }
+    // address: #person-{full,titles,powers,loading,error,long}[-ar|-fr][-day][-phone] | P0.31 Person | Figma's Amina Belkacem (73:13663) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#person-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::person::PersonPreview state=state /></main> }
+            .into_any();
+    }
     // address: #people-{full,empty,nopower,loading,error,offline,long,same}[-ar|-fr][-day][-phone] | P0.30 People | Figma's sample people, Amina picked (same: the two Rayan accounts, the new one picked) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -1345,11 +1401,83 @@ fn AppShell(
             }
         });
     };
+    // The phone's Manage tab (P1.10) opens a tool in place: People for now.
+    use crate::screens::shell::Tool;
+    let phone_tool = RwSignal::new(None::<Tool>);
+    // P0.31 Person, opened from People (Open on PC, a row on a phone).
+    use crate::screens::person::{PageState, Person as PersonPage, PersonTab};
+    let person_open = RwSignal::new(None::<String>);
+    let person_state = RwSignal::new(PageState::Loading);
+    let person_tab = RwSignal::new(PersonTab::Person);
+    // Choosing a section or a tab again closes the person and the tool.
     Effect::new(move |_| {
-        if pc_section.get() == "people" && !people_loaded.get_untracked() {
+        pc_section.track();
+        person_open.set(None);
+    });
+    Effect::new(move |_| {
+        tab.track();
+        person_open.set(None);
+        phone_tool.set(None);
+    });
+    Effect::new(move |_| {
+        let wanted = pc_section.get() == "people" || phone_tool.get() == Some(Tool::People);
+        if wanted && !people_loaded.get_untracked() {
             load_people();
         }
     });
+    let load_person = move |id: String| {
+        person_state.set(PageState::Loading);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                person_state.set(PageState::Error("D-503".into()));
+                return;
+            };
+            let got = supa.person_page(&s, &id).await;
+            if person_open.get_untracked().as_deref() == Some(id.as_str()) {
+                person_state.set(match got {
+                    Ok(p) => PageState::Ready(Box::new(p)),
+                    Err(code) => PageState::Error(code.as_str().into()),
+                });
+            }
+        });
+    };
+    let open_person = Callback::new(move |id: String| {
+        person_tab.set(PersonTab::Person);
+        people_picked.set(Some(id.clone()));
+        person_open.set(Some(id.clone()));
+        load_person(id);
+    });
+    // Name and line as People shows them, while the page loads or if it fails.
+    let person_known = Signal::derive(move || {
+        let lang = ui.lang.get();
+        let id = person_open.get().unwrap_or_default();
+        people_state.with(|s| match s {
+            PeopleState::Ready(list) => list
+                .iter()
+                .find(|p| p.id == id)
+                .map(|p| {
+                    (
+                        p.full_name.clone(),
+                        crate::screens::people::person_line(lang, p, false),
+                    )
+                })
+                .unwrap_or_default(),
+            _ => Default::default(),
+        })
+    });
+    let person_screen = move |phone: bool| {
+        view! {
+            <PersonPage state=person_state card=people_card catalogue=catalogue tab=person_tab
+                known=person_known photo=Signal::stored(None::<String>) phone=phone
+                on_back=Callback::new(move |_| person_open.set(None))
+                on_retry=Callback::new(move |_| {
+                    if let Some(id) = person_open.get_untracked() {
+                        load_person(id);
+                    }
+                }) />
+        }
+    };
     Effect::new(move |_| {
         let Some(id) = people_picked.get() else {
             people_card.set(None);
@@ -1370,14 +1498,14 @@ fn AppShell(
             }
         });
     });
-    let people_screen = move || {
+    let people_screen = move |phone: bool| {
         view! {
             <People state=people_state catalogue=catalogue picked=people_picked card=people_card
                 contacts=Signal::derive(move || account.powers.with(|p| p.get("people").view))
                 gives_titles=Signal::derive(move || account.powers.with(|p| p.get("titles").edit))
-                offline=offline fetched_at=people_at phone=false
+                offline=offline fetched_at=people_at phone=phone
                 on_retry=Callback::new(move |_| load_people())
-                on_open=Callback::new(|_: String| ())
+                on_open=open_person
                 on_give_title=Callback::new(|_: Option<String>| ()) />
         }
     };
@@ -2016,15 +2144,32 @@ fn AppShell(
             }.into_any(),
             Route::Tabs => view! {
                 <Show when=move || pc.get() fallback=move || view! {
-                    <PhoneShell who=who selected=tab bare=Signal::derive(move || tab.get() == TabId::Me)
-                        inbox=0u32 offline=false on_inbox=nothing on_search=nothing>
-                        <Show when=move || tab.get() == TabId::Me>{me(true)}</Show>
-                    </PhoneShell>
+                    <Show when=move || person_open.get().is_none()
+                        fallback=move || view! { <div class="edit-phone">{person_screen(true)}</div> }>
+                        <PhoneShell who=who selected=tab
+                            bare=Signal::derive(move || tab.get() == TabId::Me || phone_tool.get().is_some())
+                            inbox=0u32 offline=false on_inbox=nothing on_search=nothing>
+                            <Show when=move || tab.get() == TabId::Me>{me(true)}</Show>
+                            <Show when=move || tab.get() == TabId::Manage && phone_tool.get().is_none()>
+                                <crate::screens::manage::Manage tools=manage_tools
+                                    on_tool=Callback::new(move |t: Tool| {
+                                        // Only People is built; the other tools open with their phases.
+                                        if t == Tool::People {
+                                            phone_tool.set(Some(t));
+                                        }
+                                    }) />
+                            </Show>
+                            <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::People)>
+                                {people_screen(true)}
+                            </Show>
+                        </PhoneShell>
+                    </Show>
                 }>
                     <PcShell expanded=sidebar tools=manage_tools selected=pc_section>
                         <Show when=move || pc_section.get() == "me">{me(false)}</Show>
                         <Show when=move || pc_section.get() == "settings">{settings()}</Show>
-                        <Show when=move || pc_section.get() == "people">{people_screen}</Show>
+                        <Show when=move || pc_section.get() == "people" && person_open.get().is_none()>{people_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && person_open.get().is_some()>{person_screen(false)}</Show>
                     </PcShell>
                 </Show>
             }.into_any(),

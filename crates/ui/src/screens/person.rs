@@ -1,0 +1,762 @@
+//! P0.31 Person (admin view): one person's page, opened from People (Open).
+//!
+//! PC (73:13663): the photo, name and one line ("@amina.bk. L3, group 2. Member since
+//! October 2025. W-0142"), the actions at the end, then tabs under a hairline: Person,
+//! Titles, Powers, Points and stars, Attendance, Log. Phone (132:59783): Back, the name
+//! and line, the tabs as a row of choices (Person, Titles, Powers, Log).
+//!
+//! The Person tab: Profile answers (the person's own, short labels as Figma has them),
+//! Filled by admins (R58), Internal notes (R14), Contact with Public. Titles and Powers
+//! read the same card as People's inspector. Actions show only when their screen is
+//! built (nothing that goes nowhere).
+
+use fluent_bundle::FluentArgs;
+use leptos::prelude::*;
+use wameedh_core::Lang;
+use wameedh_core::date::Day;
+use wameedh_supa::people::{Card, Catalogue, PersonPage};
+use wameedh_supa::profile::QuestionKind;
+
+use crate::app::Ui;
+use crate::controls::{
+    Button, ButtonKind, IconButton, ListCard, ListRow, RowEnd, SectionHeader, SkeletonRow,
+    StateBlock,
+};
+use crate::i18n::t;
+use crate::icons::{Icon, IconView};
+use crate::screens::complete_profile::local_phone;
+use crate::screens::people::{CardState, title_name};
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum PageState {
+    Loading,
+    Error(String),
+    Ready(Box<PersonPage>),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PersonTab {
+    Person,
+    Titles,
+    Powers,
+    Points,
+    Attendance,
+    Log,
+}
+
+impl PersonTab {
+    fn key(self) -> &'static str {
+        match self {
+            Self::Person => "person-tab-person",
+            Self::Titles => "person-tab-titles",
+            Self::Powers => "person-tab-powers",
+            Self::Points => "person-tab-points",
+            Self::Attendance => "person-tab-attendance",
+            Self::Log => "person-tab-log",
+        }
+    }
+    /// PC shows all six; a phone shows four (132:59783).
+    fn shown(phone: bool) -> &'static [PersonTab] {
+        if phone {
+            &[Self::Person, Self::Titles, Self::Powers, Self::Log]
+        } else {
+            &[
+                Self::Person,
+                Self::Titles,
+                Self::Powers,
+                Self::Points,
+                Self::Attendance,
+                Self::Log,
+            ]
+        }
+    }
+}
+
+/// The header line: "@amina.bk. L3, group 2. Member since October 2025. W-0142".
+pub fn page_line(lang: Lang, p: &PersonPage) -> String {
+    let mut parts = Vec::new();
+    if let Some(u) = &p.username {
+        parts.push(format!("\u{2066}@{u}\u{2069}"));
+    }
+    let answer = |k: &str| {
+        p.answers
+            .iter()
+            .find(|a| a.key == k)
+            .and_then(|a| a.value.as_str().map(str::to_string))
+    };
+    match (answer("level"), answer("group")) {
+        (Some(l), Some(g)) => {
+            let mut a = FluentArgs::new();
+            a.set("level", l);
+            a.set("group", g);
+            parts.push(t(lang, "people-level-group", Some(&a)));
+        }
+        (Some(l), None) => parts.push(l),
+        _ => {}
+    }
+    let since = p
+        .admin_value("joined")
+        .and_then(|m| Day::parse(&format!("{m}-01")))
+        .or_else(|| Day::parse(&p.account_since));
+    if let Some(d) = since {
+        let mut a = FluentArgs::new();
+        a.set("since", d.month_year(lang));
+        parts.push(t(lang, "people-member-since", Some(&a)));
+    }
+    if let Some(card) = p.admin_value("member_card") {
+        parts.push(card);
+    }
+    parts.join(". ")
+}
+
+/// A label Figma shortens for the built-in questions ("IGEE student"); any other
+/// question keeps the label the app admin wrote.
+fn answer_label(lang: Lang, key: &str, written: &str, gender: Option<&str>) -> String {
+    let id = format!("person-q-{}", key.replace('_', "-"));
+    let mut a = FluentArgs::new();
+    a.set("gender", gender.unwrap_or("other").to_string());
+    let s = t(lang, &id, Some(&a));
+    if s == id { written.to_string() } else { s }
+}
+
+/// The profile answers as rows: (label, value). Level and group share one row.
+pub fn answer_rows(lang: Lang, p: &PersonPage) -> Vec<(String, String)> {
+    let tag = lang.tag();
+    let gender = p.admin_value("gender");
+    let mut rows = Vec::new();
+    if let Some(u) = &p.username {
+        rows.push((t(lang, "person-q-username", None), u.clone()));
+    }
+    if let Some(ph) = &p.phone {
+        rows.push((t(lang, "person-q-phone", None), local_phone(ph)));
+    }
+    let group = p
+        .answers
+        .iter()
+        .find(|a| a.key == "group")
+        .and_then(|a| a.value.as_str().map(str::to_string));
+    for a in &p.answers {
+        if a.key == "group" && a.follows.as_deref() == Some("level") {
+            continue;
+        }
+        let pick = |v: &str| {
+            a.options
+                .iter()
+                .find(|o| o.value == v)
+                .map(|o| o.words.get(tag).to_string())
+                .unwrap_or_else(|| v.to_string())
+        };
+        let value = match a.kind {
+            QuestionKind::YesNo => match a.value.as_bool() {
+                Some(true) => t(lang, "profile-yes", None),
+                Some(false) => t(lang, "profile-no", None),
+                None => continue,
+            },
+            QuestionKind::Choice | QuestionKind::Dropdown => match a.value.as_str() {
+                Some(v) => pick(v),
+                None => continue,
+            },
+            QuestionKind::MultiChoice => a
+                .value
+                .as_array()
+                .map(|vs| {
+                    vs.iter()
+                        .filter_map(|v| v.as_str())
+                        .map(pick)
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                })
+                .unwrap_or_default(),
+            QuestionKind::Date => a
+                .value
+                .as_str()
+                .and_then(Day::parse)
+                .map(|d| d.format(lang))
+                .unwrap_or_default(),
+            // A long answer doesn't fit a row: a locked one offers its unlock (P0.42).
+            QuestionKind::LongText if a.locks && !a.unlocked => {
+                t(lang, "person-locked-unlock", None)
+            }
+            QuestionKind::File | QuestionKind::Photo => continue,
+            _ => match &a.value {
+                serde_json::Value::String(s) => s.clone(),
+                serde_json::Value::Number(n) => n.to_string(),
+                _ => continue,
+            },
+        };
+        if value.is_empty() {
+            continue;
+        }
+        if a.key == "level"
+            && let Some(g) = &group
+        {
+            let mut args = FluentArgs::new();
+            args.set("level", value);
+            args.set("group", g.clone());
+            rows.push((
+                t(lang, "person-q-level-group", None),
+                t(lang, "people-level-group", Some(&args)),
+            ));
+            continue;
+        }
+        rows.push((
+            answer_label(lang, &a.key, a.label.get(tag), gender.as_deref()),
+            value,
+        ));
+    }
+    rows
+}
+
+/// Filled by admins: (key, label, value); a switch's value is "true" or "false".
+fn admin_rows(lang: Lang, p: &PersonPage) -> Vec<(String, String, String)> {
+    let tag = lang.tag();
+    p.admin
+        .iter()
+        .map(|f| {
+            let raw = p.admin_value(&f.key).unwrap_or_default();
+            let value = match f.kind.as_str() {
+                "choice" => f
+                    .options
+                    .iter()
+                    .find(|o| o.value == raw)
+                    .map(|o| o.words.get(tag).to_string())
+                    .unwrap_or_default(),
+                "month" => Day::parse(&format!("{raw}-01"))
+                    .map(|d| d.month_year(lang))
+                    .unwrap_or_default(),
+                _ => raw,
+            };
+            (f.key.clone(), f.label.get(tag).to_string(), value)
+        })
+        .collect()
+}
+
+fn contact_label(lang: Lang, kind: &str) -> String {
+    t(lang, &format!("contact-{kind}"), None)
+}
+
+#[component]
+pub fn Person(
+    #[prop(into)] state: Signal<PageState>,
+    #[prop(into)] card: Signal<Option<CardState>>,
+    #[prop(into)] catalogue: Signal<Catalogue>,
+    tab: RwSignal<PersonTab>,
+    /// Their name and line as People already shows them, kept while the page loads or fails.
+    #[prop(into)]
+    known: Signal<(String, String)>,
+    /// The person's photo, ready to show (an object URL), when they have one.
+    #[prop(into)]
+    photo: Signal<Option<String>>,
+    phone: bool,
+    on_back: Callback<()>,
+    on_retry: Callback<()>,
+    #[prop(optional)] on_star: Option<Callback<()>>,
+    #[prop(optional)] on_notify: Option<Callback<()>>,
+    #[prop(optional)] on_suspend: Option<Callback<()>>,
+    #[prop(optional)] on_give_title: Option<Callback<()>>,
+    #[prop(optional)] on_give_powers: Option<Callback<()>>,
+    #[prop(optional)] on_add_field: Option<Callback<()>>,
+    #[prop(optional)] on_add_note: Option<Callback<()>>,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let page = Memo::new(move |_| match state.get() {
+        PageState::Ready(p) => Some(*p),
+        _ => None,
+    });
+
+    let header = move || {
+        let lang = ui.lang.get();
+        let loading = matches!(state.get(), PageState::Loading);
+        let (name, line) = page
+            .get()
+            .map(|p| (p.full_name.clone(), page_line(lang, &p)))
+            .unwrap_or_else(|| known.get());
+        let initial = view! {
+            <div class="person-photo">
+                {move || match photo.get() {
+                    Some(src) => view! { <img src=src alt="" /> }.into_any(),
+                    None => view! { <IconView icon=Icon::Me size=24 /> }.into_any(),
+                }}
+            </div>
+        };
+        let actions = (!phone).then(|| {
+            view! {
+                <div class="person-actions">
+                    {on_star.map(|cb| view! { <Button label=tr("person-give-star") kind=ButtonKind::Quiet on_click=Callback::new(move |_| cb.run(())) /> })}
+                    {on_notify.map(|cb| view! { <Button label=tr("person-notify") kind=ButtonKind::Quiet on_click=Callback::new(move |_| cb.run(())) /> })}
+                    {on_suspend.map(|cb| view! { <Button label=tr("person-suspend") kind=ButtonKind::Secondary on_click=Callback::new(move |_| cb.run(())) /> })}
+                </div>
+            }
+        });
+        view! {
+            <header class="person-head">
+                {(!phone).then_some(initial)}
+                {if loading {
+                    view! { <div class="person-name person-head-skeleton" aria-busy="true"><span></span><span></span></div> }.into_any()
+                } else {
+                    view! {
+                        <div class="person-name">
+                            <h1 class="t-large-title">{name}</h1>
+                            <p class="person-line t-body">{line}</p>
+                        </div>
+                    }.into_any()
+                }}
+                {actions}
+            </header>
+        }
+    };
+
+    let tabs = move || {
+        let lang = ui.lang.get();
+        let items = PersonTab::shown(phone)
+            .iter()
+            .map(|&k| {
+                view! {
+                    <button type="button" role="tab"
+                        class=if phone { "person-tab t-label" } else { "person-tab t-body-strong" }
+                        class:person-tab-on=move || tab.get() == k
+                        aria-selected=move || if tab.get() == k { "true" } else { "false" }
+                        on:click=move |_| tab.set(k)>
+                        {t(lang, k.key(), None)}
+                    </button>
+                }
+            })
+            .collect_view();
+        view! { <nav class="person-tabs" class:person-tabs-phone=phone role="tablist">{items}</nav> }
+    };
+
+    let person_tab = move |p: PersonPage| {
+        let lang = ui.lang.get();
+        let locked = t(lang, "person-locked-unlock", None);
+        let answers = answer_rows(lang, &p)
+            .into_iter()
+            .map(|(label, value)| {
+                // Phone (132:59783): a locked long answer is a caption with a chevron.
+                if phone && value == locked {
+                    view! { <ListRow title=label caption=Signal::stored(value) end=RowEnd::Chevron /> }.into_any()
+                } else {
+                    view! { <ListRow title=label end=RowEnd::Value(Signal::stored(value)) /> }.into_any()
+                }
+            })
+            .collect_view();
+        let admin = admin_rows(lang, &p)
+            .into_iter()
+            .map(|(key, label, value)| {
+                if key == "no_posts" {
+                    let on = RwSignal::new(value == "true");
+                    view! { <ListRow title=label end=RowEnd::Switch(on) /> }.into_any()
+                } else {
+                    view! { <ListRow title=label end=RowEnd::Value(Signal::stored(value)) /> }
+                        .into_any()
+                }
+            })
+            .collect_view();
+        let notes = (!p.notes.is_empty()).then(|| {
+            let rows = p
+                .notes
+                .iter()
+                .map(|n| {
+                    let mut a = FluentArgs::new();
+                    a.set("who", n.author.clone().unwrap_or_default());
+                    a.set("day", Day::parse(&n.at).map(|d| d.format(lang)).unwrap_or_default());
+                    view! {
+                        <div class="person-note">
+                            <p class="t-body">{n.body.clone()}</p>
+                            <p class="person-note-by t-caption">{t(lang, "person-note-by", Some(&a))}</p>
+                        </div>
+                    }
+                })
+                .collect_view();
+            view! { <div class="person-notes">{rows}</div> }
+        });
+        let contacts = p
+            .contacts
+            .iter()
+            .filter_map(|c| {
+                let value = match c.kind.as_str() {
+                    "phone" => p.phone.as_deref().map(local_phone),
+                    "email" => p.email.clone(),
+                    "telegram" => c.value.as_ref().map(|v| format!("\u{2066}@{v}\u{2069}")),
+                    _ => c.value.clone(),
+                }?;
+                let on = RwSignal::new(c.public);
+                Some(view! {
+                    <div class="contact-row">
+                        <div class="contact-text">
+                            <span class="t-body">{contact_label(lang, &c.kind)}</span>
+                            <span class="contact-value t-caption">{value}</span>
+                        </div>
+                        <crate::controls::Switch on=on label=Signal::stored(contact_label(lang, &c.kind)) />
+                    </div>
+                })
+            })
+            .collect::<Vec<_>>();
+        let contact = (!contacts.is_empty()).then(|| {
+            view! {
+                <section class="person-contact">
+                    <div class="contact-head">
+                        <h2 class="t-headline">{t(lang, "person-contact", None)}</h2>
+                        <span class="t-label">{t(lang, "person-public", None)}</span>
+                    </div>
+                    <div class="contact-rows">{contacts}</div>
+                </section>
+            }
+        });
+        view! {
+            <div class="person-columns">
+                <section class="person-column">
+                    <SectionHeader title=tr("person-answers") />
+                    <ListCard>{answers}</ListCard>
+                </section>
+                <section class="person-column">
+                    {match on_add_field {
+                        Some(cb) => view! { <SectionHeader title=tr("person-admin-fields") action=tr("person-add-field") on_action=cb /> }.into_any(),
+                        None => view! { <SectionHeader title=tr("person-admin-fields") /> }.into_any(),
+                    }}
+                    <ListCard>{admin}</ListCard>
+                    {(!p.notes.is_empty() || on_add_note.is_some()).then(|| match on_add_note {
+                        Some(cb) => view! { <SectionHeader title=tr("person-notes") action=tr("person-add-note") on_action=cb /> }.into_any(),
+                        None => view! { <SectionHeader title=tr("person-notes") /> }.into_any(),
+                    })}
+                    {notes}
+                    {contact}
+                </section>
+            </div>
+        }
+    };
+
+    let titles_tab = move |c: Card| {
+        let lang = ui.lang.get();
+        let rows = c
+            .titles
+            .iter()
+            .map(|h| {
+                let mut a = FluentArgs::new();
+                a.set(
+                    "since",
+                    Day::parse(&h.since)
+                        .map(|d| d.format(lang))
+                        .unwrap_or_default(),
+                );
+                let key = if h.event.is_some() {
+                    "people-title-since-event"
+                } else {
+                    "people-title-since"
+                };
+                view! {
+                    <ListRow title=title_name(lang, h.builtin.as_deref(), &h.name)
+                        end=RowEnd::Value(Signal::stored(t(lang, key, Some(&a)))) />
+                }
+            })
+            .collect_view();
+        let empty = c.titles.is_empty();
+        view! {
+            <section class="person-column">
+                {match on_give_title {
+                    Some(cb) => view! { <SectionHeader title=tr("people-titles") action=tr("people-give-title") on_action=cb /> }.into_any(),
+                    None => view! { <SectionHeader title=tr("people-titles") /> }.into_any(),
+                }}
+                {if empty {
+                    view! { <p class="person-empty t-body">{t(lang, "person-no-titles", None)}</p> }.into_any()
+                } else {
+                    view! { <ListCard>{rows}</ListCard> }.into_any()
+                }}
+            </section>
+        }
+    };
+
+    let powers_tab = move |c: Card| {
+        let lang = ui.lang.get();
+        let cat = catalogue.get();
+        let rows = cat
+            .powers
+            .iter()
+            .map(|pw| {
+                let held: Vec<_> = c.powers.iter().filter(|h| h.key == pw.key).collect();
+                let club = held.iter().find(|h| h.event.is_none());
+                let any = club.or(held.first());
+                let (view_on, edit_on) = any.map(|h| (h.view, h.edit)).unwrap_or((false, false));
+                let place = match (club, held.first()) {
+                    (Some(_), _) => t(lang, "person-where-club", None),
+                    (None, Some(_)) => t(lang, "person-where-event", None),
+                    _ => String::new(),
+                };
+                let tick = |on: bool, label: String| {
+                    view! {
+                        <span class="person-tick" class:person-tick-on=on role="img" aria-label=label>
+                            {on.then(|| view! { <IconView icon=Icon::Check size=16 /> })}
+                        </span>
+                    }
+                };
+                let name = pw.name.pick(lang.tag()).to_string();
+                view! {
+                    <div class="person-power" role="row">
+                        <span class="t-body" role="cell">{name}</span>
+                        <span role="cell">{tick(view_on, t(lang, "people-power-view", None))}</span>
+                        <span role="cell">{tick(edit_on, t(lang, "people-power-edit", None))}</span>
+                        <span class="person-where t-caption" role="cell">{place}</span>
+                    </div>
+                }
+            })
+            .collect_view();
+        view! {
+            <section class="person-column">
+                {match on_give_powers {
+                    Some(cb) => view! { <SectionHeader title=tr("people-powers") action=tr("person-give-powers") on_action=cb /> }.into_any(),
+                    None => view! { <SectionHeader title=tr("people-powers") /> }.into_any(),
+                }}
+                <div class="person-powers" role="table">
+                    <div class="person-power person-power-head t-caption" role="row">
+                        <span role="columnheader">{t(lang, "person-col-power", None)}</span>
+                        <span role="columnheader">{t(lang, "people-power-view", None)}</span>
+                        <span role="columnheader">{t(lang, "people-power-edit", None)}</span>
+                        <span role="columnheader">{t(lang, "person-col-where", None)}</span>
+                    </div>
+                    {rows}
+                </div>
+            </section>
+        }
+    };
+
+    let body = move || {
+        match state.get() {
+        PageState::Loading => view! {
+            <div class="person-columns">
+                <section class="person-column">{(0..6).map(|_| view! { <SkeletonRow /> }).collect_view()}</section>
+                <section class="person-column">{(0..4).map(|_| view! { <SkeletonRow /> }).collect_view()}</section>
+            </div>
+        }
+        .into_any(),
+        PageState::Error(code) => {
+            let mut a = FluentArgs::new();
+            a.set("code", code);
+            let lang = ui.lang.get();
+            let body = t(lang, "person-error-body", Some(&a));
+            let first = known.get().0.split_whitespace().next().unwrap_or_default().to_string();
+            let mut n = FluentArgs::new();
+            n.set("name", first);
+            let title = t(lang, "person-error", Some(&n));
+            view! {
+                <StateBlock icon=Icon::Alert title=Signal::stored(title) body=Signal::stored(body)
+                    action=Box::new(move || view! {
+                        <Button label=tr("me-retry") kind=ButtonKind::Secondary
+                            on_click=Callback::new(move |_| on_retry.run(())) />
+                    }.into_any()) />
+            }
+            .into_any()
+        }
+        PageState::Ready(p) => match tab.get() {
+            PersonTab::Person => person_tab(*p).into_any(),
+            PersonTab::Titles | PersonTab::Powers => match card.get() {
+                Some(CardState::Ready(c)) => {
+                    if tab.get() == PersonTab::Titles {
+                        titles_tab(c).into_any()
+                    } else {
+                        powers_tab(c).into_any()
+                    }
+                }
+                Some(CardState::Failed) => view! {
+                    <p class="person-empty t-body">{t(ui.lang.get(), "person-card-failed", None)}</p>
+                }
+                .into_any(),
+                _ => view! {
+                    <section class="person-column">{(0..3).map(|_| view! { <SkeletonRow /> }).collect_view()}</section>
+                }
+                .into_any(),
+            },
+            // Points and stars, Attendance and Log come with their phases.
+            _ => ().into_any(),
+        },
+    }
+    };
+
+    view! {
+        <div class="person" class:person-phone=phone>
+            {phone.then(|| view! {
+                <nav class="auth-nav person-nav">
+                    <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
+                </nav>
+            })}
+            {header}
+            {tabs}
+            <div class="person-body">{body}</div>
+        </div>
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn page() -> PersonPage {
+        serde_json::from_value(serde_json::json!({
+            "id": "p", "full_name": "Amina Belkacem", "username": "amina.bk", "phone": "+213550412793",
+            "account_since": "2026-12-01",
+            "answers": [
+                { "key": "student_id", "kind": "short_text", "label": { "en": "Student ID" }, "value": "202431211504", "locks": true },
+                { "key": "igee_student", "kind": "yes_no", "label": { "en": "Are you an IGEE student?" }, "value": true, "locks": true },
+                { "key": "level", "kind": "dropdown", "label": { "en": "Level" }, "options": [{ "value": "L3", "en": "L3" }], "value": "L3" },
+                { "key": "group", "kind": "dropdown", "label": { "en": "Group" }, "follows": "level", "value": "2" },
+                { "key": "knew_wameedh", "kind": "long_text", "label": { "en": "What did you know?" }, "value": "A lot", "locks": true }
+            ],
+            "admin": [
+                { "key": "gender", "kind": "choice", "label": { "en": "Gender" }, "options": [{ "value": "female", "en": "Female" }], "value": "female" },
+                { "key": "member_card", "kind": "short_text", "label": { "en": "Member card" }, "value": "W-0142" },
+                { "key": "joined", "kind": "month", "label": { "en": "Joined the club" }, "value": "2025-10" }
+            ]
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn the_line_uses_joined_and_the_card() {
+        assert_eq!(
+            page_line(Lang::En, &page()),
+            "\u{2066}@amina.bk\u{2069}. L3, group 2. Member since October 2025. W-0142"
+                .replace("L3, group 2", "\u{2068}L3\u{2069}, group \u{2068}2\u{2069}")
+                .replace("October 2025", "\u{2068}October 2025\u{2069}")
+        );
+    }
+
+    #[test]
+    fn answers_merge_level_and_group_and_shorten_labels() {
+        let rows = answer_rows(Lang::En, &page());
+        let labels: Vec<&str> = rows.iter().map(|(l, _)| l.as_str()).collect();
+        assert_eq!(
+            labels,
+            [
+                "Username",
+                "Phone",
+                "Student ID",
+                "IGEE student",
+                "Level and group",
+                "What she knew about Wameedh"
+            ]
+        );
+        assert_eq!(rows[1].1, "0550 41 27 93");
+        assert_eq!(rows[5].1, "Locked. Unlock");
+    }
+}
+
+/// The debug page `#person-<state>`: Figma's Amina Belkacem (73:13663) in each state:
+/// full, titles, powers, loading, error, long.
+#[cfg(debug_assertions)]
+#[component]
+pub fn PersonPreview(state: String) -> impl IntoView {
+    use crate::screens::shell::{PcShell, Tool, use_pc};
+    let ui = expect_context::<Ui>();
+    let ar = ui.lang.get_untracked() == Lang::Ar;
+    let long = state == "long";
+    let name = if long {
+        "Mohamed El Amine Abderrahmane Benabdelmoumene"
+    } else if ar {
+        "أمينة بلقاسم"
+    } else {
+        "Amina Belkacem"
+    };
+    let page: PersonPage = serde_json::from_value(serde_json::json!({
+        "id": "p2", "full_name": name, "username": "amina.bk", "phone": "+213550412793",
+        "email": "amina.bk@gmail.com", "account_since": "2025-10-04",
+        "answers": [
+            { "key": "student_id", "kind": "short_text", "label": { "en": "Student ID" }, "value": "202431211504", "locks": true },
+            { "key": "igee_student", "kind": "yes_no", "label": { "en": "Are you an IGEE student?" }, "value": true, "locks": true },
+            { "key": "level", "kind": "dropdown", "label": { "en": "Level" }, "options": [{ "value": "L3", "en": "L3" }], "value": "L3" },
+            { "key": "group", "kind": "dropdown", "label": { "en": "Group" }, "follows": "level", "value": "2" },
+            { "key": "heard_from", "kind": "short_text", "label": { "en": "Where did you hear about the app?" },
+              "value": if ar { "صديقة" } else { "A friend" }, "locks": true },
+            { "key": "knew_wameedh", "kind": "long_text", "label": { "en": "What did you know about Wameedh before?" }, "value": "…", "locks": true }
+        ],
+        "admin": [
+            { "key": "gender", "kind": "choice", "label": { "en": "Gender", "fr": "Genre", "ar": "الجنس" },
+              "options": [{ "value": "female", "en": "Female", "fr": "Femme", "ar": "أنثى" }], "value": "female" },
+            { "key": "member_card", "kind": "short_text", "label": { "en": "Member card", "fr": "Carte de membre", "ar": "بطاقة العضو" }, "value": "W-0142" },
+            { "key": "joined", "kind": "month", "label": { "en": "Joined the club", "fr": "A rejoint le club", "ar": "انضم إلى النادي" }, "value": "2025-10" },
+            { "key": "no_posts", "kind": "switch", "label": { "en": "Doesn’t want to appear in posts", "fr": "Ne veut pas apparaître dans les publications", "ar": "لا يريد الظهور في المنشورات" }, "value": false }
+        ],
+        "notes": [
+            { "id": "n1", "body": if ar { "موثوقة جدًا في طاولة الإعلام يوم الأبواب المفتوحة. اطلبوها لروبوكو 2027." } else if long { "Very reliable at the media table during the open day, stayed until the end to pack the cameras and the tripods, and trained two new members on the lights. Ask her for Roboko 2027, and for the photo wall at the next exposition." } else { "Very reliable at the media table during the open day. Ask her for Roboko 2027." },
+              "author": if ar { "ياسين والي" } else { "Yacine Ouali" }, "at": "2026-11-14" },
+            { "id": "n2", "body": if ar { "تريد الانتقال إلى فريق المشاريع في السداسي القادم." } else { "Wants to move to the projects team next semester." },
+              "author": "abdallah", "at": "2026-12-02" }
+        ],
+        "contacts": [
+            { "kind": "phone", "public": false }, { "kind": "email", "public": false },
+            { "kind": "linkedin", "value": "linkedin.com/in/amina-belkacem", "public": true },
+            { "kind": "telegram", "value": "amina_bk", "public": false }
+        ]
+    }))
+    .unwrap();
+    let card: Card = serde_json::from_value(serde_json::json!({
+        "titles": [{ "name": "Media team", "builtin": "media_team", "since": "2026-10-01" }],
+        "powers": [
+            { "key": "media_upload", "view": true, "edit": true },
+            { "key": "workshops", "event": "e1", "view": true, "edit": false },
+            { "key": "check_in", "event": "e1", "view": true, "edit": true }
+        ]
+    }))
+    .unwrap();
+    let catalogue: Catalogue = serde_json::from_value(serde_json::json!({
+        "groups": [],
+        "powers": [
+            { "key": "media_upload", "sort": 1, "per_event": true, "grp": "media",
+              "name": { "en": "Upload workshop media", "fr": "Publier les médias des ateliers", "ar": "رفع وسائط الورشات" } },
+            { "key": "workshops", "sort": 2, "per_event": true, "grp": "workshops",
+              "name": { "en": "Workshops", "fr": "Ateliers", "ar": "الورشات" } },
+            { "key": "people", "sort": 3, "per_event": false, "grp": "people",
+              "name": { "en": "People", "fr": "Personnes", "ar": "الأشخاص" } },
+            { "key": "check_in", "sort": 4, "per_event": true, "grp": "workshops",
+              "name": { "en": "Check-in", "fr": "Pointage", "ar": "تسجيل الحضور" } },
+            { "key": "project_tickets", "sort": 5, "per_event": false, "grp": "projects",
+              "name": { "en": "Answer project tickets", "fr": "Répondre aux tickets des projets", "ar": "الرد على تذاكر المشاريع" } }
+        ]
+    }))
+    .unwrap();
+    let pstate = match state.as_str() {
+        "loading" => PageState::Loading,
+        "error" => PageState::Error("D-503".into()),
+        _ => PageState::Ready(Box::new(page)),
+    };
+    let tab = RwSignal::new(match state.as_str() {
+        "titles" => PersonTab::Titles,
+        "powers" => PersonTab::Powers,
+        _ => PersonTab::Person,
+    });
+    let nothing = Callback::new(|_| ());
+    let pstate = StoredValue::new(pstate);
+    let card = StoredValue::new(card);
+    let catalogue = StoredValue::new(catalogue);
+    let no_photo = Signal::stored(None::<String>);
+    let known = Signal::stored((
+        name.to_string(),
+        if ar {
+            "\u{2066}@amina.bk\u{2069}. L3، الفوج 2. عضو منذ أكتوبر 2025. W-0142".to_string()
+        } else {
+            "\u{2066}@amina.bk\u{2069}. L3, group 2. Member since October 2025. W-0142".to_string()
+        },
+    ));
+    let screen = move |phone: bool| {
+        view! {
+            <Person state=pstate.get_value() card=Some(CardState::Ready(card.get_value()))
+                catalogue=catalogue.get_value() tab=tab known=known photo=no_photo phone=phone
+                on_back=nothing on_retry=nothing on_star=nothing on_notify=nothing
+                on_suspend=nothing on_give_title=nothing on_give_powers=nothing
+                on_add_field=nothing on_add_note=nothing />
+        }
+    };
+    let pc = use_pc();
+    let tools = Signal::stored(vec![
+        Tool::People,
+        Tool::WorkshopManagement,
+        Tool::CheckIn,
+        Tool::Media,
+        Tool::Logistics,
+    ]);
+    view! {
+        <Show when=move || pc.get() fallback=move || view! { <div class="edit-phone">{screen(true)}</div> }>
+            <PcShell expanded=RwSignal::new(true) tools=tools selected=RwSignal::new("people")>
+                {screen(false)}
+            </PcShell>
+        </Show>
+    }
+}

@@ -95,9 +95,11 @@ Everything that waits for you, and every decision taken while you were away. Eac
 - **People (P0.30) built:** PC Manage, People shows everyone with search, filters, export to CSV and the picked person's titles and powers. Power names come from the catalogue ("Pictures and tags"), where Figma's sample says "Media". Open and Give a title wait for P0.31 and P0.34.
 - **Student ID (you, 14 Dec):** any 12 digits now, so second-bac IDs starting 2424 or 2423 are accepted.
 
+- **Person page and the phone's Manage (14 Dec):** People's Open (a row on a phone) opens the person: profile answers, Filled by admins (Gender, Member card W-0142, Joined the club, Doesn't want to appear in posts), internal notes and contacts, plus the Titles and Powers tabs. Every account got a member card number, in the order accounts were made. On a phone, Manage now lists your tools (all eleven for the app admin); People opens from there. The other tools, Give a star, Send a notification, Suspend, Add a field and Add a note show up as their screens get built.
+
 ## Waiting on later phases
 
-- **For later (you, 14 Dec): change someone's join date ("Member since").** Not designed; the date comes from the account. Drawn in Figma first when you want it.
+- **Change someone's join date ("Member since"): it is in the design after all.** P0.31's "Filled by admins" has "Joined the club"; Member since follows it (the account's month while it is empty). The database keeps it now; changing it from the page comes with the field editor (P0.40b).
 - **For later (you, 14 Dec): the app admin opens an account for someone.** Made by an admin, the answers skip the format checks: a few students have 3 letters in their student ID, so there it isn't only digits. Drawn in Figma first.
 - **For later (you, 14 Dec): a stricter student ID check for people signing up themselves.** It starts with two 2-digit years side by side, the second the same as the first or one more: 2424, 2324, 2526 and 2626 pass, 2529 doesn't (it is not the year 2024). Your call before I build it: is "the same year twice" (2424) right, as you wrote, and is the rest still 8 digits (12 in all)?
 - **For later (you, 14 Dec): the app admin changes anyone's information** (name, username, phone, profile answers, locked ones included), from the person's page (P0.31). Every change goes in the log. Drawn in Figma first.

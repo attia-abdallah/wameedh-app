@@ -344,3 +344,56 @@ title-mentor = Mentor
 title-teacher = Enseignant
 title-chairman = Président du conseil
 title-member = Membre
+
+## P0.31 Person
+person-tab-person = Personne
+person-tab-titles = Titres
+person-tab-powers = Pouvoirs
+person-tab-points = Points et étoiles
+person-tab-attendance = Présence
+person-tab-log = Journal
+person-give-star = Donner une étoile
+person-notify = Envoyer une notification
+person-suspend = Suspendre
+person-answers = Réponses du profil
+person-admin-fields = Rempli par les admins
+person-add-field = Ajouter un champ
+person-notes = Notes internes
+person-add-note = Ajouter une note
+person-note-by = { $who }, { $day }
+person-contact = Contact
+person-public = Public
+person-q-username = Nom d’utilisateur
+person-q-phone = Téléphone
+person-q-student-id = Matricule
+person-q-igee-student = À l’IGEE
+person-q-level-group = Niveau et groupe
+person-q-heard-from = A connu l’app par
+person-q-knew-wameedh = { $gender ->
+    [female] Ce qu’elle savait de Wameedh
+   *[other] Ce qu’il savait de Wameedh
+}
+person-locked-unlock = Verrouillée. Déverrouiller
+person-no-titles = Aucun titre.
+person-card-failed = Les titres et pouvoirs n’ont pas chargé. Erreur D-500
+person-where-club = Tout le club
+person-where-event = Un atelier
+person-give-powers = Donner des pouvoirs
+person-col-power = Pouvoir
+person-col-where = Où
+person-error = Le profil de { $name } n’a pas chargé
+person-error-body = Le serveur a répondu par une erreur. Réessaie dans un instant. Erreur { $code }
+
+## P1.10 Manage (phone)
+tool-people-line = Comptes, titres et pouvoirs
+tool-workshops-line = Créer, modifier, publier
+tool-checkin-line = Scanner les tickets
+tool-media-line = Photos et vidéos
+tool-certificates-line = Confirmer, modèles, avis
+tool-logistics-line = Stock et prêts
+tool-tickets-line = Les tickets ouverts du club
+tool-contacts-line = Entreprises, clubs, institutions
+tool-papers-line = En attente, acceptés, refusés
+tool-timetables-line = Emplois du temps des groupes et l’année
+tool-audit-line = Chaque changement, qui et quand
+manage-your-tools = Vos outils

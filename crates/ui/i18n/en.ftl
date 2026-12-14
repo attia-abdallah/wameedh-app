@@ -346,3 +346,57 @@ title-mentor = Mentor
 title-teacher = Teacher
 title-chairman = Chairman
 title-member = Member
+
+## P0.31 Person
+person-tab-person = Person
+person-tab-titles = Titles
+person-tab-powers = Powers
+person-tab-points = Points and stars
+person-tab-attendance = Attendance
+person-tab-log = Log
+person-give-star = Give a star
+person-notify = Send a notification
+person-suspend = Suspend
+person-answers = Profile answers
+person-admin-fields = Filled by admins
+person-add-field = Add a field
+person-notes = Internal notes
+person-add-note = Add a note
+person-note-by = { $who }, { $day }
+person-contact = Contact
+person-public = Public
+person-q-username = Username
+person-q-phone = Phone
+person-q-student-id = Student ID
+person-q-igee-student = IGEE student
+person-q-level-group = Level and group
+person-q-heard-from = Heard about the app from
+person-q-knew-wameedh = { $gender ->
+    [female] What she knew about Wameedh
+    [male] What he knew about Wameedh
+   *[other] What they knew about Wameedh
+}
+person-locked-unlock = Locked. Unlock
+person-no-titles = No titles.
+person-card-failed = Titles and powers didn’t load. Error D-500
+person-where-club = Club-wide
+person-where-event = One workshop
+person-give-powers = Give powers
+person-col-power = Power
+person-col-where = Where
+person-error = { $name }’s profile didn’t load
+person-error-body = The server answered with an error. Try again in a moment. Error { $code }
+
+## P1.10 Manage (phone)
+tool-people-line = Accounts, titles and powers
+tool-workshops-line = Create, edit, publish
+tool-checkin-line = Scan tickets
+tool-media-line = Pictures and videos
+tool-certificates-line = Confirm, designs, feedback
+tool-logistics-line = Stock and loans
+tool-tickets-line = The club’s open tickets
+tool-contacts-line = Companies, clubs, institutions
+tool-papers-line = Waiting, accepted, refused
+tool-timetables-line = Groups’ timetables and the year
+tool-audit-line = Every change, who and when
+manage-your-tools = Your tools

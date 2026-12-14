@@ -199,6 +199,26 @@ impl Tool {
             })
             .collect()
     }
+    /// The tool's name ("tool-people").
+    pub fn label_id(self) -> &'static str {
+        self.parts().2
+    }
+    /// The line under its name on the phone's Manage (P1.10): "tool-people-line".
+    pub fn line_id(self) -> &'static str {
+        match self {
+            Tool::People => "tool-people-line",
+            Tool::WorkshopManagement => "tool-workshops-line",
+            Tool::CheckIn => "tool-checkin-line",
+            Tool::Media => "tool-media-line",
+            Tool::Certificates => "tool-certificates-line",
+            Tool::Logistics => "tool-logistics-line",
+            Tool::Tickets => "tool-tickets-line",
+            Tool::Contacts => "tool-contacts-line",
+            Tool::OfficialPapers => "tool-papers-line",
+            Tool::Timetables => "tool-timetables-line",
+            Tool::AuditLog => "tool-audit-line",
+        }
+    }
     fn parts(self) -> (&'static str, Icon, &'static str) {
         match self {
             Tool::People => ("people", Icon::Me, "tool-people"),
