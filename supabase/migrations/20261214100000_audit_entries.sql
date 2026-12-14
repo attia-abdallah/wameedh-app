@@ -29,6 +29,9 @@ begin
         'title', case when l.subject in ('title_holders', 'title_powers') then
                    (select t.name from public.titles t where t.id = (coalesce(l.new, l.old) ->> 'title')::uuid)
                  when l.subject = 'titles' then coalesce(l.new, l.old) ->> 'name' end,
+        'builtin', case when l.subject in ('title_holders', 'title_powers') then
+                   (select t.builtin from public.titles t where t.id = (coalesce(l.new, l.old) ->> 'title')::uuid)
+                 when l.subject = 'titles' then coalesce(l.new, l.old) ->> 'builtin' end,
         'old_title', case when l.subject = 'titles' and l.action = 'update'
                        and l.old ->> 'name' is distinct from l.new ->> 'name' then l.old ->> 'name' end,
         'power', coalesce(l.new, l.old) ->> 'power',
