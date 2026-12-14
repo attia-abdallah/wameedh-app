@@ -131,9 +131,20 @@ pub async fn show(
     viewer: &str,
     person: &str,
 ) -> Result<Vec<u8>, Fail> {
-    // Until the People powers exist (phase 0), a person sees only their own photo.
-    if viewer != person || !is_uuid(person) {
+    // A person sees their own photo; the people power (view) sees anyone's (P0.30, P0.31).
+    if !is_uuid(person) || !is_uuid(viewer) {
         return Err(NOT_ALLOWED);
+    }
+    if viewer != person {
+        let sees = db
+            .json(
+                db.request(reqwest::Method::POST, "rpc/sees_people")
+                    .json(&json!({ "viewer": viewer })),
+            )
+            .await?;
+        if sees != Value::Bool(true) {
+            return Err(NOT_ALLOWED);
+        }
     }
     let v = db
         .json(db.request(
