@@ -11,7 +11,7 @@ values
   ('00000000-0000-7000-8000-000000000012', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
    'yacine@example.com', '', now(), '{"full_name": "Yacine Haddad"}');
 
-select is((select count(*) from public.profile_questions)::int, 8, 'the eight default questions are there');
+select is((select count(*) from public.profile_questions)::int, 9, 'the nine default questions are there');
 select is((select array_agg(key order by position) from public.profile_questions where locks),
   array['student_id', 'igee_student', 'heard_from', 'knew_wameedh'], 'only the facts that never change lock (11 Dec)');
 
@@ -25,7 +25,7 @@ reset role;
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000000011", "role": "authenticated"}';
 
-select is((select count(*) from public.profile_questions)::int, 8, 'a signed-in person reads the questions');
+select is((select count(*) from public.profile_questions)::int, 9, 'a signed-in person reads the questions');
 
 select is(public.save_profile('{"username": "Amina"}') ->> 'status', 'taken', 'a username taken in any case says so');
 select is(jsonb_array_length(public.save_profile('{"username": "amina"}') -> 'suggestions'), 2, 'with two free usernames');

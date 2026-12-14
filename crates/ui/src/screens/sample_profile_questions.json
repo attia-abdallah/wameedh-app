@@ -1,157 +1,323 @@
 [
- {
-  "id": "q1",
-  "key": "photo",
-  "kind": "photo",
-  "label": {
-   "en": "Photo",
-   "fr": "Photo",
-   "ar": "الصورة"
+  {
+    "id": "q1",
+    "key": "photo",
+    "kind": "photo",
+    "label": {
+      "en": "Photo",
+      "fr": "Photo",
+      "ar": "الصورة"
+    },
+    "hint": null,
+    "options": null,
+    "pattern": null,
+    "required": false,
+    "locks": false
   },
-  "hint": null,
-  "options": null,
-  "pattern": null,
-  "required": false,
-  "locks": false
- },
- {
-  "id": "q2",
-  "key": "username",
-  "kind": "username",
-  "label": {
-   "en": "Username",
-   "fr": "Nom d’utilisateur",
-   "ar": "اسم المستخدم"
+  {
+    "id": "q2",
+    "key": "username",
+    "kind": "username",
+    "label": {
+      "en": "Username",
+      "fr": "Nom d’utilisateur",
+      "ar": "اسم المستخدم"
+    },
+    "hint": null,
+    "options": null,
+    "pattern": null,
+    "required": true,
+    "locks": false
   },
-  "hint": null,
-  "options": null,
-  "pattern": null,
-  "required": true,
-  "locks": false
- },
- {
-  "id": "q3",
-  "key": "phone",
-  "kind": "phone",
-  "label": {
-   "en": "Phone",
-   "fr": "Téléphone",
-   "ar": "الهاتف"
+  {
+    "id": "q3",
+    "key": "phone",
+    "kind": "phone",
+    "label": {
+      "en": "Phone",
+      "fr": "Téléphone",
+      "ar": "الهاتف"
+    },
+    "hint": null,
+    "options": null,
+    "pattern": null,
+    "required": true,
+    "locks": false
   },
-  "hint": null,
-  "options": null,
-  "pattern": null,
-  "required": true,
-  "locks": false
- },
- {
-  "id": "q4",
-  "key": "student_id",
-  "kind": "short_text",
-  "label": {
-   "en": "Student ID",
-   "fr": "Matricule",
-   "ar": "رقم الطالب"
+  {
+    "id": "q4",
+    "key": "student_id",
+    "kind": "short_text",
+    "label": {
+      "en": "Student ID",
+      "fr": "Matricule",
+      "ar": "رقم الطالب"
+    },
+    "hint": {
+      "en": "Bac year and bac number, like 202431211504",
+      "fr": "Année et numéro du bac, par exemple 202431211504",
+      "ar": "سنة البكالوريا ورقمها، مثل 202431211504"
+    },
+    "options": null,
+    "pattern": "^[0-9]{12}$",
+    "required": true,
+    "locks": true
   },
-  "hint": {
-   "en": "Bac year and bac number, like 202431211504",
-   "fr": "Année et numéro du bac, par exemple 202431211504",
-   "ar": "سنة البكالوريا ورقمها، مثل 202431211504"
+  {
+    "id": "q5",
+    "key": "igee_student",
+    "kind": "yes_no",
+    "label": {
+      "en": "Are you an IGEE student?",
+      "fr": "Es-tu étudiant à l’IGEE ?",
+      "ar": "هل أنت طالب في IGEE؟"
+    },
+    "hint": null,
+    "options": null,
+    "pattern": null,
+    "required": true,
+    "locks": true
   },
-  "options": null,
-  "pattern": "^(19|20)[0-9]{2}[0-9]{8}$",
-  "required": true,
-  "locks": true
- },
- {
-  "id": "q5",
-  "key": "igee_student",
-  "kind": "yes_no",
-  "label": {
-   "en": "Are you an IGEE student?",
-   "fr": "Es-tu étudiant à l’IGEE ?",
-   "ar": "هل أنت طالب في IGEE؟"
+  {
+    "id": "q6",
+    "key": "level",
+    "kind": "dropdown",
+    "label": {
+      "en": "Level",
+      "fr": "Niveau",
+      "ar": "المستوى"
+    },
+    "hint": null,
+    "options": [
+      {
+        "value": "L1",
+        "en": "L1",
+        "fr": "L1",
+        "ar": "L1"
+      },
+      {
+        "value": "L2",
+        "en": "L2",
+        "fr": "L2",
+        "ar": "L2"
+      },
+      {
+        "value": "L3",
+        "en": "L3",
+        "fr": "L3",
+        "ar": "L3"
+      },
+      {
+        "value": "M1",
+        "en": "M1",
+        "fr": "M1",
+        "ar": "M1"
+      },
+      {
+        "value": "M2",
+        "en": "M2",
+        "fr": "M2",
+        "ar": "M2"
+      },
+      {
+        "value": "Other",
+        "en": "Other",
+        "fr": "Autre",
+        "ar": "أخرى"
+      }
+    ],
+    "pattern": null,
+    "required": true,
+    "locks": false
   },
-  "hint": null,
-  "options": null,
-  "pattern": null,
-  "required": true,
-  "locks": true
- },
- {
-  "id": "q6",
-  "key": "level",
-  "kind": "dropdown",
-  "label": {
-   "en": "Level",
-   "fr": "Niveau",
-   "ar": "المستوى"
+  {
+    "id": "q9",
+    "key": "group",
+    "kind": "dropdown",
+    "label": {
+      "en": "Group",
+      "fr": "Groupe",
+      "ar": "الفوج"
+    },
+    "hint": null,
+    "options": [
+      {
+        "value": "G1",
+        "for": "L1",
+        "en": "G1",
+        "fr": "G1",
+        "ar": "G1"
+      },
+      {
+        "value": "G2",
+        "for": "L1",
+        "en": "G2",
+        "fr": "G2",
+        "ar": "G2"
+      },
+      {
+        "value": "G3",
+        "for": "L1",
+        "en": "G3",
+        "fr": "G3",
+        "ar": "G3"
+      },
+      {
+        "value": "G4",
+        "for": "L1",
+        "en": "G4",
+        "fr": "G4",
+        "ar": "G4"
+      },
+      {
+        "value": "G1",
+        "for": "L2",
+        "en": "G1",
+        "fr": "G1",
+        "ar": "G1"
+      },
+      {
+        "value": "G2",
+        "for": "L2",
+        "en": "G2",
+        "fr": "G2",
+        "ar": "G2"
+      },
+      {
+        "value": "G3",
+        "for": "L2",
+        "en": "G3",
+        "fr": "G3",
+        "ar": "G3"
+      },
+      {
+        "value": "G4",
+        "for": "L2",
+        "en": "G4",
+        "fr": "G4",
+        "ar": "G4"
+      },
+      {
+        "value": "G1",
+        "for": "L3",
+        "en": "G1",
+        "fr": "G1",
+        "ar": "G1"
+      },
+      {
+        "value": "G2",
+        "for": "L3",
+        "en": "G2",
+        "fr": "G2",
+        "ar": "G2"
+      },
+      {
+        "value": "G3",
+        "for": "L3",
+        "en": "G3",
+        "fr": "G3",
+        "ar": "G3"
+      },
+      {
+        "value": "G4",
+        "for": "L3",
+        "en": "G4",
+        "fr": "G4",
+        "ar": "G4"
+      },
+      {
+        "value": "G1",
+        "for": "M1",
+        "en": "G1",
+        "fr": "G1",
+        "ar": "G1"
+      },
+      {
+        "value": "G2",
+        "for": "M1",
+        "en": "G2",
+        "fr": "G2",
+        "ar": "G2"
+      },
+      {
+        "value": "G3",
+        "for": "M1",
+        "en": "G3",
+        "fr": "G3",
+        "ar": "G3"
+      },
+      {
+        "value": "G4",
+        "for": "M1",
+        "en": "G4",
+        "fr": "G4",
+        "ar": "G4"
+      },
+      {
+        "value": "G1",
+        "for": "M2",
+        "en": "G1",
+        "fr": "G1",
+        "ar": "G1"
+      },
+      {
+        "value": "G2",
+        "for": "M2",
+        "en": "G2",
+        "fr": "G2",
+        "ar": "G2"
+      },
+      {
+        "value": "G3",
+        "for": "M2",
+        "en": "G3",
+        "fr": "G3",
+        "ar": "G3"
+      },
+      {
+        "value": "G4",
+        "for": "M2",
+        "en": "G4",
+        "fr": "G4",
+        "ar": "G4"
+      }
+    ],
+    "pattern": null,
+    "required": true,
+    "locks": false,
+    "follows": "level",
+    "shown_when": {
+      "igee_student": true
+    }
   },
-  "hint": null,
-  "options": [
-   {
-    "value": "L1",
-    "en": "L1",
-    "fr": "L1",
-    "ar": "L1"
-   },
-   {
-    "value": "L2",
-    "en": "L2",
-    "fr": "L2",
-    "ar": "L2"
-   },
-   {
-    "value": "L3",
-    "en": "L3",
-    "fr": "L3",
-    "ar": "L3"
-   },
-   {
-    "value": "M1",
-    "en": "M1",
-    "fr": "M1",
-    "ar": "M1"
-   },
-   {
-    "value": "M2",
-    "en": "M2",
-    "fr": "M2",
-    "ar": "M2"
-   }
-  ],
-  "pattern": null,
-  "required": true,
-  "locks": false
- },
- {
-  "id": "q7",
-  "key": "heard_from",
-  "kind": "short_text",
-  "label": {
-   "en": "Where did you hear about the app?",
-   "fr": "Où as-tu entendu parler de l’app ?",
-   "ar": "أين سمعت عن التطبيق؟"
+  {
+    "id": "q7",
+    "key": "heard_from",
+    "kind": "short_text",
+    "label": {
+      "en": "Where did you hear about the app?",
+      "fr": "Où as-tu entendu parler de l’app ?",
+      "ar": "أين سمعت عن التطبيق؟"
+    },
+    "hint": null,
+    "options": null,
+    "pattern": null,
+    "required": true,
+    "locks": true
   },
-  "hint": null,
-  "options": null,
-  "pattern": null,
-  "required": true,
-  "locks": true
- },
- {
-  "id": "q8",
-  "key": "knew_wameedh",
-  "kind": "long_text",
-  "label": {
-   "en": "What did you know about Wameedh before?",
-   "fr": "Que savais-tu de Wameedh avant ?",
-   "ar": "ماذا كنت تعرف عن وميض من قبل؟"
-  },
-  "hint": null,
-  "options": null,
-  "pattern": null,
-  "required": true,
-  "locks": true
- }
+  {
+    "id": "q8",
+    "key": "knew_wameedh",
+    "kind": "long_text",
+    "label": {
+      "en": "What did you know about Wameedh before?",
+      "fr": "Que savais-tu de Wameedh avant ?",
+      "ar": "ماذا كنت تعرف عن وميض من قبل؟"
+    },
+    "hint": null,
+    "options": null,
+    "pattern": null,
+    "required": true,
+    "locks": true
+  }
 ]

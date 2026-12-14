@@ -310,3 +310,5 @@ Shared parts used by these screens (page `1 Components`, 7:80, and `2 Patterns`,
 
 
 12 to 14 Dec, sign-in screens on PC: Back at the window's top-start (16 in) on P0.10, P0.11, P0.12 and P0.14 (abdallah 14 Dec, Figma first), checked side by side with 132:57240 in English and Arabic (`#forgot-ident`, `-ar`).
+
+14 Dec, P0.13 Group: Group after IGEE (all frames) and the new state "not from IGEE" (693:229158 to 693:229627), built (`#profile-full`, `#profile-notigee`, `-ar`), checked side by side. Known difference, older than this: the counter counts the IGEE answer, so the app shows one more answered than Figma (5 of 9 vs 4 of 9).

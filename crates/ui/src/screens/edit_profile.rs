@@ -18,7 +18,7 @@ use crate::app::Ui;
 use crate::controls::{Button, ButtonKind, IconButton, Sheet, Switch, TextField};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
-use crate::screens::complete_profile::{Field, Photo, local_phone, photo_row, question_view};
+use crate::screens::complete_profile::{Field, Photo, link, local_phone, photo_row, question_view};
 use fluent_bundle::FluentArgs;
 
 /// The contact methods, in Figma's order.
@@ -442,16 +442,14 @@ pub fn EditProfile(
         }
     });
     let locked_note = tr("edit-locked");
-    let questions = form
-        .fields
-        .iter()
+    let questions = link(form.fields.clone())
+        .into_iter()
         .filter(|f| {
             !matches!(
                 f.q.kind,
                 QuestionKind::Photo | QuestionKind::Username | QuestionKind::Phone
             )
         })
-        .cloned()
         .map(|f| question_view(f, photo, on_photo, ui.lang, false, locked_note))
         .collect_view();
 

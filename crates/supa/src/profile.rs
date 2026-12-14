@@ -38,6 +38,10 @@ impl Words {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 pub struct Choice {
     pub value: String,
+    /// For a question that follows another: the answer this option belongs to (a group's
+    /// level).
+    #[serde(default, rename = "for", skip_serializing_if = "Option::is_none")]
+    pub for_answer: Option<String>,
     #[serde(flatten)]
     pub words: Words,
 }
@@ -75,6 +79,12 @@ pub struct Question {
     pub pattern: Option<String>,
     pub required: bool,
     pub locks: bool,
+    /// The question whose answer picks this one's options (Group follows Level).
+    #[serde(default)]
+    pub follows: Option<String>,
+    /// Asked only when each listed question has the listed answer (Group: IGEE students).
+    #[serde(default)]
+    pub shown_when: Option<serde_json::Map<String, Value>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -162,7 +172,7 @@ impl Supa {
         self.get_rows(
             session,
             "profile_questions",
-            "id,key,kind,label,hint,options,pattern,required,locks",
+            "id,key,kind,label,hint,options,pattern,required,locks,follows,shown_when",
             None,
             Some("position.asc"),
         )

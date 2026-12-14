@@ -49,6 +49,11 @@ pub struct Field {
     /// Saved and locked: shown read-only.
     pub locked: RwSignal<bool>,
     pub error: RwSignal<Option<String>>,
+    /// Whether the question is asked now (Group: only IGEE students whose level has
+    /// groups). Kept up to date by [`link`]; shared by every copy of the field.
+    pub shown: RwSignal<bool>,
+    /// The answer that picks this question's options (Group follows Level).
+    pub parent: Option<RwSignal<String>>,
 }
 
 impl Field {
@@ -58,8 +63,71 @@ impl Field {
             value: RwSignal::new(value.to_string()),
             locked: RwSignal::new(locked),
             error: RwSignal::new(None),
+            shown: RwSignal::new(true),
+            parent: None,
         }
     }
+}
+
+/// The answer as it is kept on the screen, for comparing with `shown_when`.
+fn as_typed(v: &Value) -> String {
+    match v {
+        Value::String(s) => s.clone(),
+        other => other.to_string(),
+    }
+}
+
+/// Ties the questions that depend on others (vision 6.1, abdallah 12 and 14 Dec): a
+/// question with `shown_when` is asked only when those answers match, and one that
+/// `follows` another offers only the options for that answer, and is hidden when there
+/// are none (Level Other). Changing the followed answer clears this one.
+pub fn link(fields: Vec<Field>) -> Vec<Field> {
+    let by_key: Vec<(String, RwSignal<String>)> =
+        fields.iter().map(|f| (f.q.key.clone(), f.value)).collect();
+    let find = move |k: &str| by_key.iter().find(|(key, _)| key == k).map(|(_, v)| *v);
+    fields
+        .into_iter()
+        .map(|mut f| {
+            let conditions: Vec<(RwSignal<String>, String)> =
+                f.q.shown_when
+                    .iter()
+                    .flatten()
+                    .filter_map(|(k, v)| find(k).map(|s| (s, as_typed(v))))
+                    .collect();
+            let parent = f.q.follows.as_deref().and_then(&find);
+            if conditions.is_empty() && parent.is_none() && f.q.follows.is_none() {
+                return f;
+            }
+            let options = f.q.options.clone().unwrap_or_default();
+            let follows = f.q.follows.is_some();
+            let compute = move || {
+                conditions.iter().all(|(s, want)| s.with(|v| v == want))
+                    && (!follows
+                        || parent.is_some_and(|p| {
+                            p.with(|pv| {
+                                options
+                                    .iter()
+                                    .any(|o| o.for_answer.as_deref() == Some(pv.as_str()))
+                            })
+                        }))
+            };
+            let shown = f.shown;
+            shown.set(untrack(&compute));
+            Effect::new(move |_| shown.set(compute()));
+            if let Some(p) = parent {
+                let value = f.value;
+                Effect::new(move |prev: Option<String>| {
+                    let now = p.get();
+                    if prev.is_some_and(|was| was != now) {
+                        value.set(String::new());
+                    }
+                    now
+                });
+            }
+            f.parent = parent;
+            f
+        })
+        .collect()
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Default)]
@@ -119,11 +187,14 @@ pub fn CompleteProfile(
         Purpose::Apply(w) => Some(w.clone()),
         Purpose::Profile => None,
     };
-    let total = fields.len();
+    let fields = link(fields);
+    let all = fields.clone();
+    let total = Signal::derive(move || all.iter().filter(|f| f.shown.get()).count());
     let counted = fields.clone();
     let answered = Signal::derive(move || {
         counted
             .iter()
+            .filter(|f| f.shown.get())
             .filter(|f| {
                 if f.q.kind == QuestionKind::Photo {
                     matches!(photo.get(), Photo::Picked(_))
@@ -136,16 +207,15 @@ pub fn CompleteProfile(
     let progress = move || {
         let mut a = FluentArgs::new();
         a.set("done", answered.get());
-        a.set("total", total);
+        a.set("total", total.get());
         t(ui.lang.get(), "profile-progress", Some(&a))
     };
     let fill = move || {
         format!(
             "inline-size: {}%",
-            if total == 0 {
-                0.0
-            } else {
-                answered.get() as f64 * 100.0 / total as f64
+            match total.get() {
+                0 => 0.0,
+                n => answered.get() as f64 * 100.0 / n as f64,
             }
         )
     };
@@ -325,6 +395,8 @@ pub(crate) fn question_view(
         "profile-q"
     };
     let locked = f.locked;
+    let shown = f.shown;
+    let parent = f.parent;
     let inner = match q.kind {
         QuestionKind::Photo => photo_row(label, photo, on_photo, lang).into_any(),
         QuestionKind::YesNo | QuestionKind::Choice => {
@@ -366,7 +438,9 @@ pub(crate) fn question_view(
             let shown = opts.clone();
             let options = Signal::derive(move || {
                 let l = lang.get();
+                let pick = parent.map(|p| p.get());
                 opts.iter()
+                    .filter(|o| pick.is_none() || o.for_answer == pick)
                     .map(|o| SelectOption {
                         value: o.value.clone(),
                         label: o.words.get(l.tag()).to_string(),
@@ -445,7 +519,10 @@ pub(crate) fn question_view(
             .into_any()
         }
     };
-    view! { <div class=class>{inner}</div> }.into_any()
+    view! {
+        <div class=class style:display=move || if shown.get() { "" } else { "none" }>{inner}</div>
+    }
+    .into_any()
 }
 
 /// The photo: a 64 circle (the picture, or the Me icon on Surface), its label, and
@@ -569,6 +646,12 @@ pub fn collect(lang: Lang, fields: &[Field]) -> Value {
     for f in fields {
         if f.locked.get_untracked() || matches!(f.q.kind, QuestionKind::Photo | QuestionKind::File)
         {
+            continue;
+        }
+        if !f.shown.get_untracked() {
+            // Not asked now (Group for someone not at IGEE): any old answer goes.
+            out.insert(f.q.key.clone(), Value::Null);
+            f.error.set(None);
             continue;
         }
         let raw = f.value.get_untracked();
@@ -757,9 +840,15 @@ mod tests {
     }
 
     #[test]
-    fn the_sample_questions_are_the_eight_defaults() {
+    fn the_sample_questions_are_the_nine_defaults() {
         let q = sample_questions();
-        assert_eq!(q.len(), 8);
+        assert_eq!(q.len(), 9);
         assert_eq!(q.iter().filter(|q| q.locks).count(), 4);
+        let group = q.iter().find(|q| q.key == "group").unwrap();
+        assert_eq!(group.follows.as_deref(), Some("level"));
+        assert_eq!(
+            group.options.as_ref().unwrap()[0].for_answer.as_deref(),
+            Some("L1")
+        );
     }
 }
