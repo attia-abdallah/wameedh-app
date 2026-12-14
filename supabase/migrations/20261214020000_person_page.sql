@@ -93,16 +93,19 @@ set search_path = ''
 as $$
 declare
   f public.admin_fields;
+  fits boolean;
 begin
   select * into f from public.admin_fields where id = new.field;
-  if not case f.kind
+  -- PL/pgSQL reads an IF condition only up to its first THEN, so the CASE is worked out first.
+  fits := case f.kind
       when 'switch' then jsonb_typeof(new.value) = 'boolean'
       when 'month' then jsonb_typeof(new.value) = 'string' and (new.value #>> '{}') ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'
       when 'choice' then exists (select 1 from jsonb_array_elements(f.options) o where o ->> 'value' = new.value #>> '{}')
       else jsonb_typeof(new.value) = 'string'
         and length(new.value #>> '{}') between 1 and 200
         and (f.pattern is null or (new.value #>> '{}') ~ f.pattern)
-    end then
+    end;
+  if not coalesce(fits, false) then
     raise exception 'This answer doesn''t fit the field.' using errcode = '22023', hint = f.key;
   end if;
   return new;
