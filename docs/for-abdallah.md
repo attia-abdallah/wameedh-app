@@ -233,6 +233,10 @@ Everything that waits for you, and every decision taken while you were away. Eac
   - **A new question gets a key from its English words** (Favourite department → favourite_department) and goes last.
   - **Who changes a field and Ask for a reason are saved** but not acted on yet: the person's page asks for the reason and lets the media team change it when those parts are built (P0.31 field editing, P5.11).
   - **Saved for a field** says "Saved. Admins see it on each person's page".
+- **Where we are, 14 Dec late night:**
+  - **Profile questions (P0.40, P0.40b)** and **the question editor (P0.41)** are built, checked against Figma (English, Arabic, PC, phone) and their data is in the database. Open them with Ctrl K "Profile questions". The calls I made are in the two lists above.
+  - **Not deployed yet:** app.wameedh.tech has everything up to the Audit log. Say "deploy" when you want these too, or I deploy with the next batch you ask to see.
+  - Next in the plan: P0.42 Unlock an answer.
 ## Waiting on later phases
 
 - **Change someone's join date ("Member since"): it is in the design after all.** P0.31's "Filled by admins" has "Joined the club"; Member since follows it (the account's month while it is empty). The database keeps it now; changing it from the page comes with the field editor (P0.40b).
