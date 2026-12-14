@@ -119,14 +119,11 @@
 [aria-invalid="true"] > .choice-option { box-shadow: inset 0 0 0 2px var(--error); }
 .field-note-error { color: var(--error); }
 
-.field-select { padding: 0; }
-.field-select select {
-  appearance: none;
-  block-size: 100%; min-block-size: 48px;
-  padding-block: var(--space-12);
-  padding-inline: var(--space-16) calc(var(--space-16) + 20px + var(--space-8));
-}
-.field-select .icon { position: absolute; inset-inline-end: var(--space-16); pointer-events: none; }
+/* The Select is a button that opens the choice menu; the chevron ends it. */
+.field-select { inline-size: 100%; border: 0; font-family: inherit; text-align: start; cursor: pointer; }
+.field-select .field-input { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.field-select:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
+.field-select[aria-expanded="true"] { box-shadow: inset 0 0 0 2px var(--accent); }
 
 /* Code field (13:105) */
 .code-field { display: flex; flex-direction: column; gap: var(--space-8); inline-size: max-content; }
@@ -539,3 +536,31 @@
 }
 @media (hover: hover) { .section-action:hover { color: var(--ink); } }
 .section-action:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* Choice menu (P0.30 699:54581): under its control, 8 below, starting at its start
+   edge; Raised, hairline, radius 12, 4 in; rows 40, radius 8 (12 - 4). On a phone the
+   rows sit in the Sheet, 48 tall, flush (699:55750). */
+.menu-anchor { position: relative; display: inline-flex; }
+.menu-anchor-wide { display: flex; flex-direction: column; }
+.menu-away { position: fixed; inset: 0; z-index: 40; }
+.menu {
+  position: absolute; inset-block-start: calc(100% + var(--space-8)); inset-inline-start: 0; z-index: 41;
+  display: flex; flex-direction: column; inline-size: 220px; max-block-size: 328px; overflow-y: auto;
+  padding: var(--space-4); background: var(--raised); border: 1px solid var(--hairline); border-radius: var(--radius-control);
+  animation: wameedh-menu-in var(--t-ui) both;
+}
+.menu-wide { inline-size: 100%; }
+@keyframes wameedh-menu-in { from { opacity: 0; transform: translateY(-4px); } }
+.menu-row {
+  display: flex; align-items: center; gap: var(--space-8); flex: none; block-size: 40px; padding: 0 var(--space-12);
+  border: 0; border-radius: var(--radius-chip); background: none; color: var(--ink); font-family: inherit; text-align: start; cursor: pointer;
+}
+.menu-row > span { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-row .icon { flex: none; visibility: hidden; }
+.menu-row[aria-selected="true"] .icon { visibility: visible; }
+.menu-row:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.menu-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.menu-sheet { display: flex; flex-direction: column; }
+.menu-row-tall { block-size: 48px; padding: 0; border-radius: 0; }
+.menu-row-tall:hover { background: none; }
+@media (prefers-reduced-motion: reduce) { .menu { animation-name: wameedh-fade-in; } }

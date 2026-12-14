@@ -275,6 +275,7 @@ reset-not-sent = Le code n’a pas pu être envoyé à ton e-mail. Réessaie dan
 
 # P0.30 Personnes
 people-search = Nom ou nom d’utilisateur
+choice-all = Tout
 search-clear = Effacer
 people-export = Exporter
 people-give-title = Donner un titre

@@ -39,6 +39,29 @@ pub fn App() -> impl IntoView {
     provide_context(ui);
     let account = crate::session::provide_account();
 
+    // Debug pages: "-open" in the address opens the first filter or Select, to compare
+    // the choice menu with P0.30 "filter open" (the routes ignore the word).
+    #[cfg(debug_assertions)]
+    if window()
+        .location()
+        .hash()
+        .is_ok_and(|h| h.contains("-open"))
+    {
+        set_timeout(
+            || {
+                if let Some(el) = document()
+                    .query_selector(".people-filter, .field-select")
+                    .ok()
+                    .flatten()
+                    .and_then(|e| wasm_bindgen::JsCast::dyn_into::<web_sys::HtmlElement>(e).ok())
+                {
+                    el.click();
+                }
+            },
+            std::time::Duration::from_millis(400),
+        );
+    }
+
     // Keep <html lang dir data-theme> in step with the choices (design-rules 17:
     // dir and lang on the root, never a mirror transform).
     Effect::new(move |_| {

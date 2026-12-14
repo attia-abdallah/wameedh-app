@@ -276,6 +276,7 @@ reset-not-sent = We couldn’t send the code to your email. Try again in a momen
 
 # P0.30 People
 people-search = Name or username
+choice-all = All
 search-clear = Clear
 people-export = Export
 people-give-title = Give a title

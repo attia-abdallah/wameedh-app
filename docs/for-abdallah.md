@@ -91,10 +91,13 @@ Everything that waits for you, and every decision taken while you were away. Eac
 
 - **Level and Group (you, 12 and 14 Dec):** Level now offers Other. A Group question comes after "Are you an IGEE student?", shown only to IGEE students, with the groups of the level they picked; Other or "No" hides it, and a group that no longer fits is removed when they save. Figma P0.13 first (Group in all 110 frames, new "not from IGEE" state).
 - **Your call: the groups of each level.** No list exists yet, so Group stays hidden until there is one. Send me the groups per level (for example L1: G1 to G6), or add them yourself once the question editor (P0.41) is built; I draw its "groups for each level" part when I build P0.41.
+- **Filters and Selects open our own menu (you, 14 Dec):** never the browser's list. Drawn first in Figma as P0.30 "filter open" (699:54581 to 699:56091): a menu under the control on PC, a sheet with the choices on a phone, "All" first, a check on the chosen row. Every Select in the app (Level, Group and the rest) uses it too.
 - **People (P0.30) built:** PC Manage, People shows everyone with search, filters, export to CSV and the picked person's titles and powers. Power names come from the catalogue ("Pictures and tags"), where Figma's sample says "Media". Open and Give a title wait for P0.31 and P0.34.
 - **Student ID (you, 14 Dec):** any 12 digits now, so second-bac IDs starting 2424 or 2423 are accepted.
 
 ## Waiting on later phases
+
+- **For later (you, 14 Dec): change someone's join date ("Member since").** Not designed anywhere; the date comes from the account. Tell me if you want it on P0.31 and I draw it first. What People already plans (P0.31, built next): titles (Member is a title, so "membership" is giving or removing titles), powers, history, suspend or ban (P0.36), and close an account (P0.31b, can be opened again). Deleting someone else's account isn't designed: closing replaces it, so history stays.
 
 - People's "Inactive" filter needs attendance (phase 1).
 - PDF export needs the PDF server function (Typst spike); CSV comes first.

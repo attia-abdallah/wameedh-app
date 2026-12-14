@@ -280,6 +280,7 @@ reset-not-sent = تعذّر إرسال الرمز إلى بريدك. حاول ب
 
 # P0.30 الأشخاص
 people-search = الاسم أو اسم المستخدم
+choice-all = الكل
 search-clear = مسح
 people-export = تصدير
 people-give-title = منح لقب

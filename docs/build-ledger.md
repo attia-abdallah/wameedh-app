@@ -188,6 +188,7 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.30 People | error | phone, pc | 132:58840 / 132:58078 | yes | 14 Dec (`#people-error`): filters stay, Try again reloads |
 | P0.30 People | offline | phone, pc | 132:58957 / 132:58336 | yes | 14 Dec (`#people-offline`): the time of the last load; Give a title, Open off |
 | P0.30 People | long text | phone, pc | 132:59070 / 132:58592 | yes | 14 Dec (`#people-long`): one line in the table with an ellipsis, the inspector wraps |
+| P0.30 People | filter open | phone, pc | 699:55750 / 699:54581 | yes | 14 Dec (`#people-full-open`, `-ar`, `-phone`): drawn first (abdallah: no browser list). `ChoiceMenu`, shared with every Select (`#profile-full-open`) |
 | P0.30 People | same student ID | phone, pc | 415:93220 / 415:92930 | yes | 14 Dec (`#people-same`, `-phone`, `-ar`): the pair sits together with the 3 Copy bar and the caption; the newer account is picked with Open the other and Close this account. The filter shows on PC only, as drawn |
 | P0.31 Person | full | phone, pc | 132:59783 / 73:13663 | | |
 | P0.31 Person | titles tab | pc | 73:13841 | | |

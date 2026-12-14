@@ -13,8 +13,8 @@ use wameedh_supa::people::{Card, Catalogue, HeldPower, HeldTitle, Person};
 
 use crate::app::Ui;
 use crate::controls::{
-    Button, ButtonKind, ListCard, ListRow, RowEnd, SearchField, SectionHeader, SkeletonRow,
-    StateBlock,
+    Button, ButtonKind, ChoiceMenu, ListCard, ListRow, RowEnd, SearchField, SectionHeader,
+    SkeletonRow, StateBlock,
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
@@ -154,14 +154,17 @@ impl Filters {
     }
 }
 
-/// A filter as Figma draws it (a label and a chevron); the choice opens the system's
-/// own list, so nothing is drawn that Figma doesn't have.
+/// A filter as Figma draws it (a label and a chevron). It opens the choice menu
+/// (699:54581, a sheet on a phone 699:55750), "All" first.
 #[component]
 fn Filter(
     #[prop(into)] label: Signal<String>,
     #[prop(into)] options: Signal<Vec<(String, String)>>,
     value: RwSignal<String>,
+    phone: bool,
 ) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let open = RwSignal::new(false);
     let shown = Signal::derive(move || {
         let v = value.get();
         options
@@ -171,16 +174,22 @@ fn Filter(
             .map(|(_, l)| l)
             .unwrap_or_else(|| label.get())
     });
+    let with_all = Signal::derive(move || {
+        let mut v = vec![(String::new(), t(ui.lang.get(), "choice-all", None))];
+        v.extend(options.get());
+        v
+    });
     view! {
-        <label class="people-filter t-label" class:people-filter-on=move || !value.get().is_empty()>
-            <span>{shown}</span>
-            <IconView icon=Icon::ChevronDown size=16 />
-            <select aria-label=label prop:value=move || value.get()
-                on:change=move |ev| value.set(event_target_value(&ev))>
-                <option value="">{label}</option>
-                {move || options.get().into_iter().map(|(v, l)| view! { <option value=v.clone()>{l}</option> }).collect_view()}
-            </select>
-        </label>
+        <span class="menu-anchor">
+            <button type="button" class="people-filter t-label" class:people-filter-on=move || !value.get().is_empty()
+                aria-haspopup="listbox" aria-expanded=move || if open.get() { "true" } else { "false" }
+                aria-label=move || format!("{}: {}", label.get(), shown.get())
+                on:click=move |_| open.update(|o| *o = !*o)>
+                <span>{shown}</span>
+                <IconView icon=Icon::ChevronDown size=16 />
+            </button>
+            <ChoiceMenu title=label options=with_all value=value open=open phone=Signal::stored(phone) />
+        </span>
     }
 }
 
@@ -315,13 +324,13 @@ pub fn People(
     let filter_row = move || {
         view! {
             <div class="people-filters">
-                <Filter label=tr("people-filter-title") options=title_opts value=filters.title />
-                <Filter label=tr("people-filter-level") options=level_opts value=filters.level />
-                {(!phone).then(|| view! { <Filter label=tr("people-filter-group") options=group_opts value=filters.group /> })}
-                <Filter label=tr("people-filter-inactive") options=inactive_opts value=filters.inactive />
+                <Filter label=tr("people-filter-title") options=title_opts value=filters.title phone=phone />
+                <Filter label=tr("people-filter-level") options=level_opts value=filters.level phone=phone />
+                {(!phone).then(|| view! { <Filter label=tr("people-filter-group") options=group_opts value=filters.group phone=phone /> })}
+                <Filter label=tr("people-filter-inactive") options=inactive_opts value=filters.inactive phone=phone />
                 // Phone (415:93220) draws no Same student ID filter: the pair sits together anyway.
                 <Show when=move || !phone && any_pair.get()>
-                    <Filter label=tr("people-filter-same") options=same_opts value=filters.same />
+                    <Filter label=tr("people-filter-same") options=same_opts value=filters.same phone=phone />
                 </Show>
             </div>
         }

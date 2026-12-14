@@ -1,10 +1,13 @@
-//! Select (Figma 13:138): a field with a chevron at the end. The list itself is the
-//! platform's own picker. Nothing chosen shows an empty box, never placeholder text.
+//! Select (Figma 13:138): a field with a chevron at the end. It opens the choice menu
+//! (P0.30 "filter open": a menu as wide as the field on PC, a sheet on a phone), never
+//! the browser's own list. Nothing chosen shows an empty box, never placeholder text.
 
 use leptos::prelude::*;
 
+use super::menu::ChoiceMenu;
 use super::text_field::next_id;
 use crate::icons::{Icon, IconView};
+use crate::screens::shell::use_pc;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SelectOption {
@@ -26,27 +29,47 @@ pub fn Select(
     let id = next_id("select");
     let note_id = format!("{id}-note");
     let has_error = move || error.with(Option::is_some);
+    let open = RwSignal::new(false);
+    let pc = use_pc();
+    let phone = Signal::derive(move || !pc.get());
+    let pairs = Signal::derive(move || {
+        options
+            .get()
+            .into_iter()
+            .map(|o| (o.value, o.label))
+            .collect::<Vec<_>>()
+    });
+    let chosen = move || {
+        let v = value.get();
+        options
+            .get()
+            .into_iter()
+            .find(|o| o.value == v)
+            .map(|o| o.label)
+            .unwrap_or_default()
+    };
     view! {
         <div class="field">
             <label class="field-label t-label" for=id.clone()>
                 {label}
                 {locks.then(|| view! { <IconView icon=Icon::LockOpen size=16 /> })}
             </label>
-            <div class="field-box field-select" class:field-error=has_error>
-                <select
+            <div class="menu-anchor menu-anchor-wide">
+                <button
+                    type="button"
                     id=id
-                    class="field-input t-body"
+                    class="field-box field-select t-body"
+                    class:field-error=has_error
+                    aria-haspopup="listbox"
+                    aria-expanded=move || if open.get() { "true" } else { "false" }
                     aria-invalid=move || has_error().then_some("true")
                     aria-describedby=note_id.clone()
-                    on:change=move |ev| value.set(event_target_value(&ev))
-                    prop:value=move || value.get()
+                    on:click=move |_| open.update(|o| *o = !*o)
                 >
-                    <option value="" hidden=true></option>
-                    <For each=move || options.get() key=|o| o.value.clone() let:o>
-                        <option value=o.value.clone()>{o.label.clone()}</option>
-                    </For>
-                </select>
-                <IconView icon=Icon::ChevronDown size=20 />
+                    <span class="field-input">{chosen}</span>
+                    <IconView icon=Icon::ChevronDown size=20 />
+                </button>
+                <ChoiceMenu title=label options=pairs value=value open=open phone=phone wide=true />
             </div>
             <Show when=has_error>
                 <p id=note_id.clone() class="field-note t-caption field-note-error">{move || error.get()}</p>
