@@ -1,0 +1,597 @@
+//! P0.39 Audit log (PC 34:5068, phone 135:24654; loading 135:24035, empty filter
+//! 135:24269, error 135:24462, entry 135:24705): the newest entries of the append-only
+//! log (vision 17.4), for the audit_log power. Each entry is a kind and the names it
+//! needs; the sentence is written here in the reader's language. PC: the table with the
+//! picked entry beside it; phone: a list, an entry opens its own page.
+//!
+//! The filters are Figma's five (Powers, Attendance overrides, Certificates, Write-offs,
+//! Bans), each opening the choice menu with its kinds; picking kinds in several filters
+//! shows any of them. Attendance, certificates and write-offs are written from phases 1
+//! and 9, so those choices find nothing until then.
+
+use fluent_bundle::FluentArgs;
+use leptos::prelude::*;
+use wameedh_core::Lang;
+use wameedh_core::date::Day;
+use wameedh_supa::people::{AuditEntry, Catalogue};
+
+use crate::app::Ui;
+use crate::controls::{Button, ButtonKind, IconButton, SkeletonRow, StateBlock};
+use crate::i18n::t;
+use crate::icons::{Icon, IconView};
+use crate::screens::people::{Filter, title_name};
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AuditState {
+    Loading,
+    Error(String),
+    Ready(Vec<AuditEntry>),
+}
+
+/// Each filter: its label key, and its choices (value, label key, the kinds it keeps).
+/// One choice of a filter: its value, its label key, the kinds it keeps.
+type Choice = (&'static str, &'static str, &'static [&'static str]);
+
+const FILTERS: [(&str, &[Choice]); 5] = [
+    (
+        "audit-filter-powers",
+        &[
+            (
+                "titles",
+                "audit-opt-titles",
+                &["title_given", "title_taken"],
+            ),
+            (
+                "powers",
+                "audit-opt-powers",
+                &["power_given", "power_changed", "power_taken"],
+            ),
+            (
+                "editor",
+                "audit-opt-editor",
+                &[
+                    "title_created",
+                    "title_edited",
+                    "title_deleted",
+                    "title_powers",
+                ],
+            ),
+        ],
+    ),
+    (
+        "audit-filter-attendance",
+        &[
+            ("present", "audit-opt-present", &["marked_present"]),
+            ("undone", "audit-opt-undone", &["checkin_undone"]),
+        ],
+    ),
+    (
+        "audit-filter-certificates",
+        &[
+            (
+                "confirmed",
+                "audit-opt-cert-confirmed",
+                &["certificate_confirmed"],
+            ),
+            (
+                "changed",
+                "audit-opt-cert-changed",
+                &["certificate_changed"],
+            ),
+        ],
+    ),
+    (
+        "audit-filter-writeoffs",
+        &[("written", "audit-opt-written", &["written_off"])],
+    ),
+    (
+        "audit-filter-bans",
+        &[
+            (
+                "suspended",
+                "audit-opt-suspended",
+                &["suspended", "suspension_ended"],
+            ),
+            ("banned", "audit-opt-banned", &["banned"]),
+            (
+                "closed",
+                "audit-opt-closed",
+                &["account_closed", "account_reopened"],
+            ),
+        ],
+    ),
+];
+
+/// "View and edit", "View", "Edit", or None when neither.
+fn parts(lang: Lang, view: Option<bool>, edit: Option<bool>) -> Option<String> {
+    match (view.unwrap_or(false), edit.unwrap_or(false)) {
+        (true, true) => Some(t(lang, "audit-view-edit", None)),
+        (true, false) => Some(t(lang, "audit-view", None)),
+        (false, true) => Some(t(lang, "audit-edit", None)),
+        _ => None,
+    }
+}
+
+fn power_name(lang: Lang, cat: &Catalogue, key: &str) -> String {
+    cat.powers
+        .iter()
+        .find(|p| p.key == key)
+        .map(|p| p.name.pick(lang.tag()).to_string())
+        .unwrap_or_else(|| key.to_string())
+}
+
+fn when(lang: Lang, at: &str) -> String {
+    let (day, time) = at.split_once(' ').unwrap_or((at, ""));
+    let day = Day::parse(day)
+        .map(|d| d.format(lang))
+        .unwrap_or_else(|| day.to_string());
+    let mut a = FluentArgs::new();
+    a.set("day", day);
+    a.set("time", time.to_string());
+    t(lang, "audit-when", Some(&a))
+}
+
+fn show_day(lang: Lang, iso: &str) -> String {
+    Day::parse(iso)
+        .map(|d| d.format(lang))
+        .unwrap_or_else(|| iso.to_string())
+}
+
+/// The entry's title name, translated when it is a built-in one.
+fn title_of(lang: Lang, e: &AuditEntry) -> String {
+    e.title
+        .as_deref()
+        .map(|n| title_name(lang, e.builtin.as_deref(), n))
+        .unwrap_or_default()
+}
+
+/// The sentence in the What column.
+pub fn what(lang: Lang, cat: &Catalogue, e: &AuditEntry) -> String {
+    let mut a = FluentArgs::new();
+    a.set("person", e.person.clone().unwrap_or_default());
+    a.set("title", title_of(lang, e));
+    a.set(
+        "power",
+        e.power
+            .as_deref()
+            .map(|k| power_name(lang, cat, k))
+            .unwrap_or_default(),
+    );
+    a.set(
+        "parts",
+        parts(lang, e.view, e.edit).unwrap_or_else(|| t(lang, "audit-nothing", None)),
+    );
+    a.set(
+        "until",
+        e.until
+            .as_deref()
+            .map(|d| show_day(lang, d))
+            .unwrap_or_default(),
+    );
+    a.set("old", e.old_title.clone().unwrap_or_default());
+    a.set(
+        "years",
+        e.year
+            .map(|y| format!("{y}\u{2013}{}", y + 1))
+            .unwrap_or_default(),
+    );
+    let removed = e.view.is_none() && e.edit.is_none();
+    let key = match e.kind.as_str() {
+        "title_given" => "audit-what-title_given",
+        "title_taken" => "audit-what-title_taken",
+        "power_given" => "audit-what-power_given",
+        "power_changed" => "audit-what-power_changed",
+        "power_taken" => "audit-what-power_taken",
+        "title_created" => "audit-what-title_created",
+        "title_edited" if e.old_title.is_some() => "audit-what-title_renamed",
+        "title_edited" => "audit-what-title_edited",
+        "title_deleted" => "audit-what-title_deleted",
+        "title_powers" if removed => "audit-what-title_powers_removed",
+        "title_powers" => "audit-what-title_powers",
+        "suspended" => "audit-what-suspended",
+        "banned" => "audit-what-banned",
+        "suspension_ended" => "audit-what-suspension_ended",
+        "account_closed" => "audit-what-account_closed",
+        "account_reopened" => "audit-what-account_reopened",
+        "board_saved" => "audit-what-board_saved",
+        _ => "audit-what-other",
+    };
+    let mut text = t(lang, key, Some(&a));
+    if let Some(r) = e.reason.as_deref().filter(|r| !r.is_empty()) {
+        let mut b = FluentArgs::new();
+        b.set("reason", r.to_string());
+        text.push_str(&t(lang, "audit-reason-tail", Some(&b)));
+    }
+    text
+}
+
+/// The kind's name: the phone row and the entry's heading ("Title given").
+fn kind_name(lang: Lang, kind: &str) -> String {
+    let key = match kind {
+        "title_given" => "audit-kind-title_given",
+        "title_taken" => "audit-kind-title_taken",
+        "power_given" => "audit-kind-power_given",
+        "power_changed" => "audit-kind-power_changed",
+        "power_taken" => "audit-kind-power_taken",
+        "title_created" => "audit-kind-title_created",
+        "title_edited" => "audit-kind-title_edited",
+        "title_deleted" => "audit-kind-title_deleted",
+        "title_powers" => "audit-kind-title_powers",
+        "suspended" => "audit-kind-suspended",
+        "banned" => "audit-kind-banned",
+        "suspension_ended" => "audit-kind-suspension_ended",
+        "account_closed" => "audit-kind-account_closed",
+        "account_reopened" => "audit-kind-account_reopened",
+        "board_saved" => "audit-kind-board_saved",
+        _ => "audit-kind-other",
+    };
+    t(lang, key, None)
+}
+
+/// Old and new value, each left out when there is none.
+fn values(lang: Lang, cat: &Catalogue, e: &AuditEntry) -> (Option<String>, Option<String>) {
+    let with_power = |p: Option<String>| -> Option<String> {
+        p.map(|p| match e.power.as_deref() {
+            Some(k) if e.kind == "title_powers" => format!("{}: {p}", power_name(lang, cat, k)),
+            _ => p,
+        })
+    };
+    match e.kind.as_str() {
+        "title_given" => (None, Some(title_of(lang, e))),
+        "title_taken" => (Some(title_of(lang, e)), None),
+        "power_given" | "power_changed" | "power_taken" | "title_powers" => (
+            with_power(parts(lang, e.old_view, e.old_edit)),
+            with_power(parts(lang, e.view, e.edit)),
+        ),
+        "title_edited" => (
+            e.old_title.clone(),
+            e.old_title.as_ref().map(|_| title_of(lang, e)),
+        ),
+        "suspended" => {
+            let mut a = FluentArgs::new();
+            a.set(
+                "until",
+                e.until
+                    .as_deref()
+                    .map(|d| show_day(lang, d))
+                    .unwrap_or_default(),
+            );
+            (None, Some(t(lang, "audit-val-suspended", Some(&a))))
+        }
+        "banned" => (None, Some(t(lang, "audit-val-banned", None))),
+        "suspension_ended" => (None, Some(t(lang, "audit-val-ended", None))),
+        "account_closed" => (
+            Some(t(lang, "audit-val-open", None)),
+            Some(t(lang, "audit-val-closed", None)),
+        ),
+        "account_reopened" => (
+            Some(t(lang, "audit-val-closed", None)),
+            Some(t(lang, "audit-val-open", None)),
+        ),
+        _ => (None, None),
+    }
+}
+
+/// The picked entry: rows By, For, When, Reason, then Old and New value.
+#[component]
+fn EntryDetail(
+    entry: AuditEntry,
+    #[prop(into)] catalogue: Signal<Catalogue>,
+    /// The phone page heads its values as headlines (135:24705).
+    #[prop(optional)]
+    phone: bool,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    move || {
+        let lang = ui.lang.get();
+        let e = entry.clone();
+        let (old, new) = values(lang, &catalogue.get(), &e);
+        let row = |label: String, value: String| {
+            view! {
+                <div class="row">
+                    <span class="row-text"><span class="row-title t-body">{label}</span></span>
+                    <span class="row-value t-body">{value}</span>
+                </div>
+            }
+        };
+        let rows = [
+            e.by.clone().map(|v| row(t(lang, "audit-by", None), v)),
+            e.person.clone().map(|v| row(t(lang, "audit-for", None), v)),
+            Some(row(t(lang, "audit-when-label", None), when(lang, &e.at))),
+            e.reason
+                .clone()
+                .filter(|r| !r.is_empty())
+                .map(|v| row(t(lang, "audit-reason", None), v)),
+        ]
+        .into_iter()
+        .flatten()
+        .collect_view();
+        let value = |label: &'static str, v: Option<String>| {
+            v.map(|v| view! {
+                <section class="audit-value">
+                    <h3 class=if phone { "t-headline" } else { "t-label" }>{t(lang, label, None)}</h3>
+                    <p class="t-body">{v}</p>
+                </section>
+            })
+        };
+        view! {
+            <div class="list-card audit-rows">{rows}</div>
+            {value("audit-old", old)}
+            {value("audit-new", new)}
+        }
+    }
+}
+
+#[component]
+pub fn AuditLog(
+    #[prop(into)] state: Signal<AuditState>,
+    #[prop(into)] catalogue: Signal<Catalogue>,
+    phone: bool,
+    on_retry: Callback<()>,
+    #[prop(optional)] on_back: Option<Callback<()>>,
+    /// The debug page opens an entry on a phone.
+    #[prop(optional)]
+    start_open: Option<i64>,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let picks: [RwSignal<String>; 5] = std::array::from_fn(|_| RwSignal::new(String::new()));
+    let picked = RwSignal::new(None::<i64>);
+    // On a phone, the entry opened as its own page.
+    let open = RwSignal::new(start_open);
+    let kinds = move || -> Option<Vec<&'static str>> {
+        let mut out = Vec::new();
+        for (i, (_, opts)) in FILTERS.iter().enumerate() {
+            let v = picks[i].get();
+            if let Some((_, _, ks)) = opts.iter().find(|(val, _, _)| *val == v) {
+                out.extend(ks.iter().copied());
+            }
+        }
+        (!out.is_empty()).then_some(out)
+    };
+    let shown = Memo::new(move |_| match state.get() {
+        AuditState::Ready(list) => {
+            let k = kinds();
+            Some(
+                list.into_iter()
+                    .filter(|e| k.as_ref().is_none_or(|k| k.contains(&e.kind.as_str())))
+                    .collect::<Vec<_>>(),
+            )
+        }
+        _ => None,
+    });
+    // PC: the first entry shown is picked, as in Figma.
+    Effect::new(move |_| {
+        if let Some(list) = shown.get()
+            && picked
+                .get_untracked()
+                .is_none_or(|p| !list.iter().any(|e| e.id == p))
+        {
+            picked.set(list.first().map(|e| e.id));
+        }
+    });
+
+    let filter_row = move || {
+        let items = FILTERS
+            .iter()
+            .enumerate()
+            .map(|(i, (label, opts))| {
+                let options = Signal::derive(move || {
+                    let lang = ui.lang.get();
+                    opts.iter()
+                        .map(|(v, l, _)| (v.to_string(), t(lang, l, None)))
+                        .collect::<Vec<_>>()
+                });
+                view! { <Filter label=tr(label) options=options value=picks[i] phone=phone /> }
+            })
+            .collect_view();
+        view! { <div class="people-filters audit-filters">{items}</div> }
+    };
+    let note = move || view! { <p class="t-caption audit-note">{tr("audit-note")}</p> };
+
+    let list = move || {
+        let lang = ui.lang.get();
+        let cat = catalogue.get();
+        match state.get() {
+            AuditState::Loading => view! {
+                {filter_row}
+                <div class="powers-skeleton">{(0..6).map(|_| view! { <SkeletonRow /> }).collect_view()}</div>
+            }
+            .into_any(),
+            AuditState::Error(code) => {
+                let mut a = FluentArgs::new();
+                a.set("code", code);
+                view! {
+                    <StateBlock icon=Icon::Alert title=t(lang, "audit-error", None)
+                        body=t(lang, "server-error", Some(&a))
+                        action=Box::new(move || view! {
+                            <Button label=tr("me-retry") kind=ButtonKind::Secondary on_click=on_retry />
+                        }.into_any()) />
+                }
+                .into_any()
+            }
+            AuditState::Ready(_) => {
+                let rows = shown.get().unwrap_or_default();
+                if rows.is_empty() {
+                    let filtered = kinds().is_some();
+                    let (title, body) = if filtered {
+                        ("audit-empty-filter", "audit-empty-filter-body")
+                    } else {
+                        ("audit-empty", "audit-empty-body")
+                    };
+                    if !filtered {
+                        return view! {
+                            {filter_row}
+                            <StateBlock icon=Icon::Workshop title=t(lang, title, None) body=t(lang, body, None) />
+                        }
+                        .into_any();
+                    }
+                    let clear = Callback::new(move |_| picks.iter().for_each(|p| p.set(String::new())));
+                    return view! {
+                        {filter_row}
+                        <StateBlock icon=Icon::Workshop title=t(lang, title, None) body=t(lang, body, None)
+                            action=Box::new(move || view! {
+                                <Button label=tr("audit-clear") kind=ButtonKind::Secondary on_click=clear />
+                            }.into_any()) />
+                    }
+                    .into_any();
+                }
+                if phone {
+                    let items = rows
+                        .into_iter()
+                        .map(|e| {
+                            let id = e.id;
+                            let mut a = FluentArgs::new();
+                            a.set("by", e.by.clone().unwrap_or_default());
+                            a.set("what", what(lang, &cat, &e).trim_end_matches('.').to_string());
+                            a.set("when", when(lang, &e.at));
+                            view! {
+                                <button type="button" class="row row-button" on:click=move |_| open.set(Some(id))>
+                                    <span class="row-text">
+                                        <span class="row-title t-body">{kind_name(lang, &e.kind)}</span>
+                                        <span class="row-caption t-caption">{t(lang, "audit-phone-line", Some(&a))}</span>
+                                    </span>
+                                    <IconView icon=Icon::Chevron size=20 />
+                                </button>
+                            }
+                        })
+                        .collect_view();
+                    // The phone list draws no filters (135:24654).
+                    view! { <div class="list-card">{items}</div> {note} }.into_any()
+                } else {
+                    let items = rows
+                        .into_iter()
+                        .map(|e| {
+                            let id = e.id;
+                            view! {
+                                <button type="button" class="audit-row"
+                                    class:audit-row-on=move || picked.get() == Some(id)
+                                    aria-current=move || (picked.get() == Some(id)).then_some("true")
+                                    on:click=move |_| picked.set(Some(id))>
+                                    <span class="t-label audit-when">{when(lang, &e.at)}</span>
+                                    <span class="t-label-regular audit-who">{e.by.clone().unwrap_or_default()}</span>
+                                    <span class="t-label-regular audit-what">{what(lang, &cat, &e)}</span>
+                                </button>
+                            }
+                        })
+                        .collect_view();
+                    view! {
+                        {filter_row}
+                        <div class="audit-table">
+                            <div class="audit-row audit-head t-caption" aria-hidden="true">
+                                <span>{tr("audit-col-when")}</span><span>{tr("audit-col-who")}</span><span>{tr("audit-col-what")}</span>
+                            </div>
+                            {items}
+                        </div>
+                        {note}
+                    }
+                    .into_any()
+                }
+            }
+        }
+    };
+
+    let entry_by = move |id: Option<i64>| -> Option<AuditEntry> {
+        let id = id?;
+        match state.get() {
+            AuditState::Ready(list) => list.into_iter().find(|e| e.id == id),
+            _ => None,
+        }
+    };
+    let side = move || {
+        let lang = ui.lang.get();
+        entry_by(picked.get()).map(|e| {
+            view! {
+                <aside class="audit-entry">
+                    <h2 class="t-title">{kind_name(lang, &e.kind)}</h2>
+                    <EntryDetail entry=e catalogue=catalogue />
+                </aside>
+            }
+        })
+    };
+
+    view! {
+        <Show when=move || !(phone && open.get().is_some())
+            fallback=move || {
+                let lang = ui.lang.get();
+                view! {
+                    <div class="boards boards-phone">
+                        <nav class="auth-nav give-nav">
+                            <IconButton icon=Icon::Back label=tr("go-back") on_click=Callback::new(move |_| open.set(None)) />
+                        </nav>
+                        {entry_by(open.get()).map(|e| view! {
+                            <h1 class="t-large-title boards-title">{kind_name(lang, &e.kind)}</h1>
+                            <EntryDetail entry=e catalogue=catalogue phone=true />
+                        })}
+                    </div>
+                }
+            }>
+            <div class="audit" class:audit-phone=phone>
+                <div class="audit-list">
+                    {on_back.filter(|_| phone).map(|cb| view! {
+                        <nav class="auth-nav give-nav">
+                            <IconButton icon=Icon::Back label=tr("go-back") on_click=cb />
+                        </nav>
+                    })}
+                    <h1 class="t-large-title boards-title">{tr("audit-title")}</h1>
+                    {list}
+                </div>
+                {(!phone).then_some(side)}
+            </div>
+        </Show>
+    }
+}
+
+/// Debug page `#audit-{full,loading,empty,error,entry}`: entries like Figma's (34:5068).
+#[cfg(debug_assertions)]
+#[component]
+pub fn AuditPreview(state: String) -> impl IntoView {
+    use crate::screens::shell::{PcShell, Tool, use_pc};
+    let entries: Vec<AuditEntry> = serde_json::from_value(serde_json::json!([
+        { "id": 5, "at": "2026-12-14 10:12", "kind": "title_given", "by": "Yacine Ouali", "person": "Lina Kaci", "title": "Mentor", "builtin": "mentor" },
+        { "id": 4, "at": "2026-12-02 09:40", "kind": "suspended", "by": "abdallah", "person": "Nour Hamidi", "until": "2027-01-03", "reason": "Repeated no-shows at workshops she applied to." },
+        { "id": 3, "at": "2026-11-12 18:04", "kind": "power_changed", "by": "abdallah", "person": "Amina Belkacem", "power": "pictures", "old_view": true, "old_edit": false, "view": true, "edit": true },
+        { "id": 2, "at": "2026-11-03 11:40", "kind": "account_closed", "by": "abdallah", "person": "Rayan Boudiaf", "reason": "Second account, same student ID" },
+        { "id": 1, "at": "2026-10-01 09:15", "kind": "title_given", "by": "abdallah", "person": "Amina Belkacem", "title": "Media team", "builtin": "media_team" }
+    ]))
+    .unwrap();
+    let catalogue: Catalogue = serde_json::from_value(serde_json::json!({
+        "groups": [],
+        "powers": [ { "key": "pictures", "sort": 5, "per_event": true, "grp": "media",
+            "name": { "en": "Pictures and tags", "fr": "Photos et tags", "ar": "الصور والوسوم" } } ]
+    }))
+    .unwrap();
+    let st = match state.as_str() {
+        "loading" => AuditState::Loading,
+        "error" => AuditState::Error("D-503".into()),
+        "empty" => AuditState::Ready(vec![]),
+        _ => AuditState::Ready(entries),
+    };
+    let start = (state == "entry").then_some(3);
+    let st = StoredValue::new(st);
+    let catalogue = StoredValue::new(catalogue);
+    let screen = move |phone: bool| {
+        match start {
+        Some(id) => view! {
+            <AuditLog state=Signal::stored(st.get_value()) catalogue=Signal::stored(catalogue.get_value())
+                phone=phone on_retry=Callback::new(|_| ()) on_back=Callback::new(|_| ()) start_open=id />
+        }
+        .into_any(),
+        None => view! {
+            <AuditLog state=Signal::stored(st.get_value()) catalogue=Signal::stored(catalogue.get_value())
+                phone=phone on_retry=Callback::new(|_| ()) on_back=Callback::new(|_| ()) />
+        }
+        .into_any(),
+    }
+    };
+    let pc = use_pc();
+    view! {
+        <Show when=move || pc.get() fallback=move || view! { <div class="edit-phone">{screen(true)}</div> }>
+            <PcShell expanded=RwSignal::new(true)
+                tools=Signal::stored(vec![Tool::People, Tool::WorkshopManagement, Tool::CheckIn, Tool::Media, Tool::Logistics])
+                selected=RwSignal::new("people")>
+                {screen(false)}
+            </PcShell>
+        </Show>
+    }
+}

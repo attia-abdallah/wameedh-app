@@ -162,7 +162,7 @@ impl Filters {
 /// A filter as Figma draws it (a label and a chevron). It opens the choice menu
 /// (699:54581, a sheet on a phone 699:55750), "All" first.
 #[component]
-fn Filter(
+pub fn Filter(
     #[prop(into)] label: Signal<String>,
     #[prop(into)] options: Signal<Vec<(String, String)>>,
     value: RwSignal<String>,

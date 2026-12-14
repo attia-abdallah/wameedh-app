@@ -705,3 +705,28 @@
 .boards-year h2 { margin: 0; color: var(--ink); }
 .boards-phone { padding: 0 var(--space-16) var(--space-24); gap: var(--space-24); }
 .boards-phone .boards-year { max-inline-size: none; gap: var(--space-16); }
+
+/* P0.39 Audit log (34:5068): the list column (776) with the table, the picked entry in a
+   400 column on Surface beside it. Table: When 150, Who 160, What the rest; rows 12/16
+   in, the picked one Raised; the head 40 in muted captions. Phone (135:24654): a list card,
+   an entry opens its own page (135:24705). */
+.audit { flex: 1; min-inline-size: 0; display: flex; align-items: stretch; }
+.audit-list { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-16); padding: 28px var(--space-32) var(--space-40); box-sizing: border-box; max-inline-size: 776px; }
+.audit-table { border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
+.audit-row { display: grid; grid-template-columns: 150px 160px minmax(0, 1fr); align-items: center; inline-size: 100%; padding: var(--space-12) var(--space-16); min-block-size: 45px; box-sizing: border-box; border: 0; background: none; font-family: inherit; text-align: start; color: var(--ink); cursor: pointer; }
+.audit-row + .audit-row { border-block-start: 1px solid var(--hairline); }
+.audit-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.audit-row-on { background: var(--raised); }
+.audit-head { min-block-size: 40px; padding-block: 0; color: var(--muted); cursor: default; }
+.audit-who, .audit-what { color: var(--copy); overflow-wrap: break-word; }
+.audit-what { padding-inline-end: var(--space-8); }
+.audit-note { margin: 0; color: var(--muted); }
+.audit-entry { flex: none; inline-size: 400px; box-sizing: border-box; padding: 28px var(--space-32) var(--space-40); background: var(--surface); display: flex; flex-direction: column; gap: var(--space-16); }
+.audit-entry h2 { margin: 0; color: var(--ink); }
+.audit-value { display: flex; flex-direction: column; gap: var(--space-12); }
+.audit-value h3 { margin: 0; color: var(--copy); }
+.audit-value p { margin: 0; color: var(--ink); }
+.audit-phone .audit-list { padding: 0 var(--space-16) var(--space-24); max-inline-size: none; }
+.audit-phone .audit-filters { display: none; }
+.boards-phone .audit-value { margin-block-start: var(--space-16); }
+.boards-phone .audit-value h3 { color: var(--ink); }

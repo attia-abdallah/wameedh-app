@@ -873,6 +873,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><AppShell account=account start_on_me=true offline_sample=offline_sample /></main> }
             .into_any();
     }
+    // address: #audit-{full,loading,empty,error,entry}[-ar|-fr][-day][-phone] | P0.39 Audit log | entries like Figma's (34:5068) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#audit-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::audit::AuditPreview state=state /></main> }
+            .into_any();
+    }
     // address: #boards-{full,empty,loading,error}[-ar|-fr][-day][-phone] | P0.38 Past boards | Figma's two boards (34:4920) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -1772,6 +1800,29 @@ fn AppShell(
             boards_open.set(false);
         }
     });
+    // P0.39 Audit log: Ctrl K "Audit log", inside People, for the audit_log power.
+    use crate::screens::audit::{AuditLog, AuditState};
+    let audit_open = RwSignal::new(false);
+    let audit_state = RwSignal::new(AuditState::Loading);
+    let load_audit = move || {
+        audit_state.set(AuditState::Loading);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                audit_state.set(AuditState::Error("D-503".into()));
+                return;
+            };
+            if catalogue.with_untracked(|c| c.powers.is_empty())
+                && let Ok(c) = supa.power_catalogue(&s).await
+            {
+                catalogue.set(c);
+            }
+            match supa.audit_entries(&s).await {
+                Ok(list) => audit_state.set(AuditState::Ready(list)),
+                Err(code) => audit_state.set(AuditState::Error(code.as_str().into())),
+            }
+        });
+    };
     // P0.33 Powers list: Ctrl K "Powers", inside People, for whoever sees Titles and powers.
     use crate::screens::powers_list::{PowersList, PowersState};
     let powers_open = RwSignal::new(false);
@@ -1925,6 +1976,7 @@ fn AppShell(
                     powers_open.set(false);
                     titles_open.set(false);
                     pc_section.set("people");
+                    audit_open.set(false);
                     grant_failed.set(None);
                     grant_state.set(GrantState::Loading);
                     grant_open.set(true);
@@ -1946,10 +1998,28 @@ fn AppShell(
                     powers_open.set(false);
                     grant_open.set(false);
                     pc_section.set("people");
+                    audit_open.set(false);
                     title_save.set(TitleSaveState::Idle);
                     titles_state.set(TitlesState::Loading);
                     titles_open.set(true);
                     load_titles();
+                }),
+            });
+        }
+        if account.powers.with(|p| p.sees("audit_log")) {
+            pages.push(crate::controls::PaletteItem {
+                icon: crate::icons::Icon::People,
+                title: crate::i18n::t(ui.lang.get(), "audit-title", None),
+                meta: None,
+                run: Callback::new(move |_| {
+                    giving.set(None);
+                    person_open.set(None);
+                    powers_open.set(false);
+                    titles_open.set(false);
+                    grant_open.set(false);
+                    pc_section.set("people");
+                    audit_open.set(true);
+                    load_audit();
                 }),
             });
         }
@@ -1966,6 +2036,7 @@ fn AppShell(
                 titles_open.set(false);
                 grant_open.set(false);
                 pc_section.set("people");
+                audit_open.set(false);
                 powers_open.set(true);
                 load_powers();
             }),
@@ -1978,6 +2049,7 @@ fn AppShell(
         powers_open.set(false);
         titles_open.set(false);
         grant_open.set(false);
+        audit_open.set(false);
     });
     let person_name = Signal::derive(move || match person_state.get() {
         PageState::Ready(p) => p.full_name.clone(),
@@ -2830,6 +2902,10 @@ fn AppShell(
                                 on_save=save_title on_delete=delete_title
                                 on_retry=Callback::new(move |_| { titles_state.set(TitlesState::Loading); load_titles() }) />
                         </Show>
+                        <Show when=move || pc_section.get() == "people" && audit_open.get()>
+                            <AuditLog state=audit_state catalogue=catalogue phone=false
+                                on_retry=Callback::new(move |_| load_audit()) />
+                        </Show>
                         <Show when=move || pc_section.get() == "people" && powers_open.get()>
                             <PowersList state=powers_state catalogue=catalogue phone=false
                                 on_retry=Callback::new(move |_| load_powers()) />
@@ -2840,9 +2916,9 @@ fn AppShell(
                                 on_retry=Callback::new(move |_| load_boards()) />
                         </Show>
                         <Show when=move || pc_section.get() == "settings">{settings()}</Show>
-                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_none() && person_open.get().is_none()>{people_screen(false)}</Show>
-                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_none() && person_open.get().is_some()>{person_screen(false)}</Show>
-                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_some()>{move || give_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && !audit_open.get() && giving.get().is_none() && person_open.get().is_none()>{people_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && !audit_open.get() && giving.get().is_none() && person_open.get().is_some()>{person_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && !audit_open.get() && giving.get().is_some()>{move || give_screen(false)}</Show>
                     </PcShell>
                 </Show>
             }.into_any(),

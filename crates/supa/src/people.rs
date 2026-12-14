@@ -96,6 +96,41 @@ pub struct PowerInfo {
     pub description: Option<Names>,
 }
 
+/// P0.39: one entry of the audit log, as a kind and the names it needs.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AuditEntry {
+    pub id: i64,
+    /// Algeria time, YYYY-MM-DD HH:MM.
+    pub at: String,
+    pub kind: String,
+    #[serde(default)]
+    pub by: Option<String>,
+    #[serde(default)]
+    pub person: Option<String>,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub builtin: Option<String>,
+    #[serde(default)]
+    pub old_title: Option<String>,
+    #[serde(default)]
+    pub power: Option<String>,
+    #[serde(default)]
+    pub old_view: Option<bool>,
+    #[serde(default)]
+    pub old_edit: Option<bool>,
+    #[serde(default)]
+    pub view: Option<bool>,
+    #[serde(default)]
+    pub edit: Option<bool>,
+    #[serde(default)]
+    pub until: Option<String>,
+    #[serde(default)]
+    pub reason: Option<String>,
+    #[serde(default)]
+    pub year: Option<i32>,
+}
+
 /// P0.38: one past mandate's board, in board order.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PastBoard {
@@ -485,6 +520,12 @@ impl Supa {
         let v = self
             .rpc(session, "standing_of", json!({ "target": person }))
             .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P0.39: the newest entries of the audit log.
+    pub async fn audit_entries(&self, session: &Session) -> Result<Vec<AuditEntry>, ErrorCode> {
+        let v = self.rpc(session, "audit_entries", json!({})).await?;
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
     }
 

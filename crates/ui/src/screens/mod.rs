@@ -1,6 +1,7 @@
 //! Screens, one module per screen of docs/screen-map.md, built from their Figma frames
 //! (docs/build-ledger.md lists every frame and its state).
 
+pub mod audit;
 pub mod close_account;
 pub mod complete_profile;
 pub mod create_account;

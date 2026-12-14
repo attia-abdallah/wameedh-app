@@ -133,7 +133,7 @@ Everything that waits for you, and every decision taken while you were away. Eac
     - **The data is live:** applied to the database after CI passed.
     - **The screens aren't on app.wameedh.tech yet:** they wait for your yes to deploy.
 
-- **Waiting on your yes: deploy to app.wameedh.tech.** Give a title, Powers list, Titles, Who can give titles and powers, Suspend or ban, Close the account and Past boards are built and their data is live, but the website still runs the last version you approved. Say "deploy" when you want to try them there.
+- **Waiting on your yes: deploy to app.wameedh.tech.** Give a title, Powers list, Titles, Who can give titles and powers, Suspend or ban, Close the account, Past boards and the Audit log are built and their data is live, but the website still runs the last version you approved. Say "deploy" when you want to try them there.
 - **Calls I made on my own for Suspend or ban (P0.36, 14 Dec), overrule any:**
   - **Who:** only the president and you see Suspend, on someone's page on PC. Nobody can suspend themselves or you.
   - **The phone can't open it yet:** Figma draws no Suspend button on the phone's person page. The dialog and the "suspended" banner work on the phone once there is a way in.
@@ -180,6 +180,16 @@ Everything that waits for you, and every decision taken while you were away. Eac
     - Empty for now: it fills only after the first Handover saves a board.
   - Its first CI run failed one test: someone not signed in could call the Past boards function and got an empty answer. I blocked that and pushed again; the table goes into the database once CI passes.
   - Next in the plan: P0.39 Audit log.
+- **Calls I made on my own for the Audit log (P0.39, 14 Dec), overrule any:**
+  - **Who reads it:** holders of the "Audit log" power and you (vision 17.4: the board, with a view power). Workshop leads get their workshop's part later (P2.17).
+  - **Where it opens:** Ctrl K "Audit log" on PC; Figma draws no way in, and the phone has none yet.
+  - **The newest 500 entries**; older ones come with a "Show more" later if needed.
+  - **The filters:** Figma's five, each opening the menu with its kinds (Powers: titles given or taken back, powers given or taken back, titles edited; Bans: suspensions, bans, accounts closed; Attendance overrides, Certificates and Write-offs: their kinds, empty until phases 1 and 9). Picking in several filters shows any of them.
+  - **No date filter:** Figma's empty-filter sentence names dates ("between 1 and 7 December") but draws no date filter, so it says "Nothing like this happened yet."
+  - **The phone list has no filters**, as Figma draws it.
+  - **Every entry is written as a sentence** in your language from what was logged ("Gave Amina Belkacem Media team"); the entry shows By, For, When, Reason, Old value and New value.
+  - **Not logged yet:** unlocking an answer (comes with P0.42), check-ins, certificates and write-offs (their phases). Figma's example rows show those.
+  - **Your private note on an entry (R17)** isn't drawn in Figma, so it isn't built.
 ## Waiting on later phases
 
 - **Change someone's join date ("Member since"): it is in the design after all.** P0.31's "Filled by admins" has "Joined the club"; Member since follows it (the account's month while it is empty). The database keeps it now; changing it from the page comes with the field editor (P0.40b).

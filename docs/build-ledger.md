@@ -244,11 +244,11 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.38 Past boards | empty | pc | 135:23479 | yes | 14 Dec (`#boards-empty`): "The first one appears when you end the 2026–2027 mandate.", the mandate from today (September to August) |
 | P0.38 Past boards | loading | pc | 135:23642 | yes | 14 Dec (`#boards-loading`): skeleton rows under the title |
 | P0.38 Past boards | error | pc | 135:23818 | yes | 14 Dec (`#boards-error`): Past boards didn't load, the error code, Try again |
-| P0.39 Audit log | full | phone, pc | 135:24654 / 34:5068 | | |
-| P0.39 Audit log | loading | pc | 135:24035 | | |
-| P0.39 Audit log | empty filter | pc | 135:24269 | | |
-| P0.39 Audit log | error | pc | 135:24462 | | |
-| P0.39 Audit log | entry | phone | 135:24705 | | |
+| P0.39 Audit log | full | phone, pc | 135:24654 / 34:5068 | yes | 14 Dec (`#audit-full`, `-phone`, `-ar`): the newest 500 entries (`audit_entries()`, the audit_log power; the app admin holds it), each written as a sentence in the reader's language: titles given and taken back, powers given, changed and taken back, titles made, renamed and deleted, what a title comes with, suspensions, bans, ends, accounts closed and opened again, boards saved. PC: When, Who, What, the first entry picked beside it. Phone: the kind as the row, "by: what. when" under it, no filters (Figma draws none). Opens from Ctrl K "Audit log" (no way in drawn; phone: none yet). Attendance overrides, certificates and write-offs are written from phases 1 and 9 |
+| P0.39 Audit log | loading | pc | 135:24035 | yes | 14 Dec (`#audit-loading`): the filters, skeleton rows |
+| P0.39 Audit log | empty filter | pc | 135:24269 | yes | 14 Dec (`#audit-empty` when nothing is logged; picking filters that match nothing gives "No entries match these filters" with Clear the filters). Figma's body names a date range ("between 1 and 7 December"), but the design has no date filter, so the body says "Nothing like this happened yet." |
+| P0.39 Audit log | error | pc | 135:24462 | yes | 14 Dec (`#audit-error`): The audit log didn't load, the code, Try again |
+| P0.39 Audit log | entry | phone | 135:24705 | yes | 14 Dec (`#audit-entry-phone`): the kind as the title, By, For, When and Reason rows, then Old value and New value (each left out when there is none). PC shows the same beside the list |
 | P0.40 Profile questions | full | phone, pc | 457:197 / 35:4970 | | |
 | P0.40 Profile questions | empty | phone, pc | 457:592 / 135:24749 | | |
 | P0.40 Profile questions | moving | phone, pc | 457:777 / 135:24981 | | |
