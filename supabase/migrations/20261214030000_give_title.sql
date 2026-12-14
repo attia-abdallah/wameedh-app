@@ -74,8 +74,8 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
--- ON CONFLICT names the column event; the parameter is give_titles.event wherever both fit.
 #variable_conflict use_column
+-- ON CONFLICT names the column event; the parameter is give_titles.event wherever both fit.
 declare
   me uuid := (select auth.uid());
   admin boolean := app.is_app_admin(me);
