@@ -74,6 +74,8 @@ language plpgsql
 security definer
 set search_path = ''
 as $$
+-- ON CONFLICT names the column event; the parameter is give_titles.event wherever both fit.
+#variable_conflict use_column
 declare
   me uuid := (select auth.uid());
   admin boolean := app.is_app_admin(me);
@@ -95,7 +97,7 @@ begin
     raise exception 'Only the app admin gives a title with every power' using errcode = '42501';
   end if;
   insert into public.title_holders (person, title, event, granted_by, lasts)
-  select target, t, event, me, give_titles.lasts from unnest(titles) as t
+  select target, t, give_titles.event, me, give_titles.lasts from unnest(titles) as t
   on conflict do nothing;
   for x in select * from jsonb_array_elements(coalesce(extras, '[]'::jsonb)) loop
     if not coalesce((x ->> 'view')::boolean, false) and not coalesce((x ->> 'edit')::boolean, false) then
@@ -106,7 +108,7 @@ begin
       raise exception 'Only the app admin gives the right to grant' using errcode = '42501';
     end if;
     insert into public.person_powers (person, power, event, can_view, can_edit, granted_by)
-    values (target, x ->> 'key', event, coalesce((x ->> 'view')::boolean, false),
+    values (target, x ->> 'key', give_titles.event, coalesce((x ->> 'view')::boolean, false),
             coalesce((x ->> 'edit')::boolean, false), me)
     on conflict (person, power, coalesce(event, '00000000-0000-0000-0000-000000000000'))
     do update set can_view = public.person_powers.can_view or excluded.can_view,
@@ -117,7 +119,7 @@ begin
     into names from public.titles t where t.id = any (titles);
   insert into public.inbox_notes (person, kind, data)
   values (target, case when names is null then 'powers_given' else 'title_given' end,
-          jsonb_strip_nulls(jsonb_build_object('titles', names, 'by', me, 'event', event)));
+          jsonb_strip_nulls(jsonb_build_object('titles', names, 'by', me, 'event', give_titles.event)));
 end;
 $$;
 comment on function public.give_titles(uuid, uuid[], jsonb, uuid, text) is 'P0.32: give titles and extra powers to one person at once; leaves a note in their Inbox.';
