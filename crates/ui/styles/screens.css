@@ -620,3 +620,21 @@
 /* A title's own powers: ticked and fixed, drawn like any tick (Figma 33:4316). */
 .give-power .check-disabled { opacity: 1; cursor: default; }
 .give-nav { padding-inline: 0; }
+
+/* P0.33 Powers list (33:4557): the lead, then one table; columns Power (name and its
+   line), Can edit, Can view, Per event. Phone (455:8968): the same four, narrower. */
+.powers { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-16); padding: 28px var(--space-32) var(--space-40); box-sizing: border-box; }
+.powers-title { margin: 0; color: var(--ink); }
+.powers-lead { margin: 0; color: var(--copy); }
+.powers-table { border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
+.powers-row { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr) 90px 196px; column-gap: var(--space-16); align-items: center; padding: var(--space-12) var(--space-16); min-block-size: 62px; box-sizing: border-box; color: var(--ink); }
+.powers-row + .powers-row { border-block-start: 1px solid var(--hairline); }
+.powers-head { min-block-size: 40px; padding-block: 0; color: var(--muted); }
+.powers-name { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
+.powers-desc { color: var(--copy); }
+.powers-row > span:not(.powers-name) { color: var(--copy); overflow-wrap: break-word; }
+.powers-name { overflow-wrap: break-word; }
+.powers-head > span { color: var(--muted) !important; }
+.powers-skeleton { display: flex; flex-direction: column; gap: var(--space-8); }
+.powers-phone { padding: 0 var(--space-16) var(--space-24); }
+.powers-phone .powers-row { grid-template-columns: minmax(0, 1fr) 70px 70px 80px; column-gap: var(--space-8); }

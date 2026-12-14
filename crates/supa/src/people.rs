@@ -96,6 +96,21 @@ pub struct PowerInfo {
     pub description: Option<Names>,
 }
 
+/// One row of P0.33 Powers list.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PowerHolders {
+    pub key: String,
+    /// Who edits it club-wide, by name.
+    #[serde(default)]
+    pub edit: Vec<String>,
+    /// How many view it club-wide.
+    #[serde(default)]
+    pub view: u32,
+    /// Who holds it for one workshop or event only.
+    #[serde(default)]
+    pub events: Vec<String>,
+}
+
 /// The whole catalogue, groups and powers each in their order.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Catalogue {
@@ -354,6 +369,12 @@ impl Supa {
     }
 
     /// P0.30. A-403 without the power to open People.
+    /// P0.33: per power, who edits it club-wide, how many view it, who holds it for one event.
+    pub async fn powers_list(&self, session: &Session) -> Result<Vec<PowerHolders>, ErrorCode> {
+        let v = self.rpc(session, "powers_list", json!({})).await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
     pub async fn people_list(&self, session: &Session) -> Result<Vec<Person>, ErrorCode> {
         let v = self.rpc(session, "people_list", json!({})).await?;
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)

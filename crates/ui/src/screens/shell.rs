@@ -252,6 +252,9 @@ pub fn PcShell(
     #[prop(into)]
     tools: Signal<Vec<Tool>>,
     selected: RwSignal<&'static str>,
+    /// Pages the palette opens that the sidebar doesn't list (P0.33 Powers list).
+    #[prop(optional, into)]
+    pages: Signal<Vec<PaletteItem>>,
     children: Children,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
@@ -318,6 +321,12 @@ pub fn PcShell(
             meta,
             run,
         })
+        .chain(
+            pages
+                .get()
+                .into_iter()
+                .filter(|p| q.is_empty() || p.title.to_lowercase().contains(&q)),
+        )
         .collect();
         if actions.is_empty() {
             return Vec::new();

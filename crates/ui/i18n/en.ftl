@@ -459,3 +459,11 @@ give-next = Next
 give-the-title = Give the title
 give-the-titles = Give the titles
 give-the-powers = Give the powers
+
+## P0.33 Powers list
+powers-title = Powers
+powers-lead = Each power comes in two parts. View lets someone see; edit lets them change. They are given separately.
+powers-can-edit = Can edit
+powers-can-view = Can view
+powers-per-event = Per event
+powers-error = Powers didn’t load

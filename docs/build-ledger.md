@@ -221,9 +221,9 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.32 Give a title | 5 giving | phone, pc | 455:2364 / 134:21179 | yes | 14 Dec: `#give-giving`. The button busy, steps locked. |
 | P0.32 Give a title | 5 error | phone, pc | 455:2582 / 134:21460 | yes | 14 Dec: `#give-error`. The banner with the code, the button reads Try again; nothing changes (one transaction). |
 | P0.32 Give a title | done | phone, pc | 455:2807 / 134:21745 | yes | 14 Dec: `#give-done`. Heading and banner (gendered), Give another title and Open her profile; the list and card reload. |
-| P0.33 Powers list | full | phone, pc | 455:8968 / 33:4557 | | |
-| P0.33 Powers list | loading | phone, pc | 455:9860 / 132:59850 | | |
-| P0.33 Powers list | error | phone, pc | 455:10063 / 132:60056 | | |
+| P0.33 Powers list | full | phone, pc | 455:8968 / 33:4557 | yes | 14 Dec: `#powers-full`, `-phone`, `-ar`. Every power in the catalogue's order with its description, Can edit (names), Can view (count), Per event (names). The app admin and titles with every power are left out of the rows (they hold everything). PC opens it from Ctrl K, "Powers", for whoever sees Titles and powers; Figma draws no other way in, and none on the phone yet. Figma's "2 guests waiting" comes with Media. |
+| P0.33 Powers list | loading | phone, pc | 455:9860 / 132:59850 | yes | 14 Dec: `#powers-loading`. Eight skeleton rows under the lead. |
+| P0.33 Powers list | error | phone, pc | 455:10063 / 132:60056 | yes | 14 Dec: `#powers-error`. "Powers didn’t load", the server line with its code, Try again. |
 | P0.34 Titles | full | phone, pc | 455:11340 / 34:4293 | | |
 | P0.34 Titles | new title | phone, pc | 455:11428 / 134:22028 | | |
 | P0.34 Titles | error, no name | phone, pc | 455:11540 / 134:22250 | | |

@@ -456,3 +456,11 @@ give-next = Suivant
 give-the-title = Donner le titre
 give-the-titles = Donner les titres
 give-the-powers = Donner les pouvoirs
+
+## P0.33 Powers list
+powers-title = Pouvoirs
+powers-lead = Chaque pouvoir a deux parties. Voir permet de consulter ; modifier permet de changer. Elles sont données séparément.
+powers-can-edit = Peut modifier
+powers-can-view = Peut voir
+powers-per-event = Par événement
+powers-error = Les pouvoirs ne se sont pas chargés

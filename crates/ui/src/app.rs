@@ -873,6 +873,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><AppShell account=account start_on_me=true offline_sample=offline_sample /></main> }
             .into_any();
     }
+    // address: #powers-{full,loading,error}[-ar|-fr][-day][-phone] | P0.33 Powers list | Figma's rows (33:4557) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#powers-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::powers_list::PowersListPreview state=state /></main> }
+            .into_any();
+    }
     // address: #give-{person,titles,powers,where,review,giving,error,done}[-ar|-fr][-day][-phone] | P0.32 Give a title | Figma's Amina Belkacem and Media team (134:19832 to 134:21745) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -1567,6 +1595,51 @@ fn AppShell(
             }.into_any(),
         }
     };
+    // P0.33 Powers list: Ctrl K "Powers", inside People, for whoever sees Titles and powers.
+    use crate::screens::powers_list::{PowersList, PowersState};
+    let powers_open = RwSignal::new(false);
+    let powers_state = RwSignal::new(PowersState::Loading);
+    let load_powers = move || {
+        powers_state.set(PowersState::Loading);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                powers_state.set(PowersState::Error("D-503".into()));
+                return;
+            };
+            if catalogue.with_untracked(|c| c.powers.is_empty())
+                && let Ok(c) = supa.power_catalogue(&s).await
+            {
+                catalogue.set(c);
+            }
+            match supa.powers_list(&s).await {
+                Ok(rows) => powers_state.set(PowersState::Ready(rows)),
+                Err(code) => powers_state.set(PowersState::Error(code.as_str().into())),
+            }
+        });
+    };
+    let palette_pages = Signal::derive(move || {
+        if !account.powers.with(|p| p.sees("titles")) {
+            return Vec::new();
+        }
+        vec![crate::controls::PaletteItem {
+            icon: crate::icons::Icon::People,
+            title: crate::i18n::t(ui.lang.get(), "powers-title", None),
+            meta: None,
+            run: Callback::new(move |_| {
+                giving.set(None);
+                person_open.set(None);
+                pc_section.set("people");
+                powers_open.set(true);
+                load_powers();
+            }),
+        }]
+    });
+    Effect::new(move |_| {
+        pc_section.track();
+        tab.track();
+        powers_open.set(false);
+    });
     let person_screen = move |phone: bool| {
         view! {
             <PersonPage state=person_state card=people_card catalogue=catalogue tab=person_tab
@@ -2271,12 +2344,16 @@ fn AppShell(
                     </Show>
                     </Show>
                 }>
-                    <PcShell expanded=sidebar tools=manage_tools selected=pc_section>
+                    <PcShell expanded=sidebar tools=manage_tools selected=pc_section pages=palette_pages>
                         <Show when=move || pc_section.get() == "me">{me(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && powers_open.get()>
+                            <PowersList state=powers_state catalogue=catalogue phone=false
+                                on_retry=Callback::new(move |_| load_powers()) />
+                        </Show>
                         <Show when=move || pc_section.get() == "settings">{settings()}</Show>
-                        <Show when=move || pc_section.get() == "people" && giving.get().is_none() && person_open.get().is_none()>{people_screen(false)}</Show>
-                        <Show when=move || pc_section.get() == "people" && giving.get().is_none() && person_open.get().is_some()>{person_screen(false)}</Show>
-                        <Show when=move || pc_section.get() == "people" && giving.get().is_some()>{move || give_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && giving.get().is_none() && person_open.get().is_none()>{people_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && giving.get().is_none() && person_open.get().is_some()>{person_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && giving.get().is_some()>{move || give_screen(false)}</Show>
                     </PcShell>
                 </Show>
             }.into_any(),

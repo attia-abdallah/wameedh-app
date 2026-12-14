@@ -468,3 +468,11 @@ give-next = التالي
 give-the-title = منح اللقب
 give-the-titles = منح الألقاب
 give-the-powers = منح الصلاحيات
+
+## P0.33 Powers list
+powers-title = الصلاحيات
+powers-lead = لكل صلاحية جزءان. العرض يتيح الاطلاع، والتعديل يتيح التغيير. ويُمنحان كلٌّ على حدة.
+powers-can-edit = يمكنه التعديل
+powers-can-view = يمكنه العرض
+powers-per-event = لكل فعالية
+powers-error = لم تُحمَّل الصلاحيات
