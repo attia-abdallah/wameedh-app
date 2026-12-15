@@ -23,6 +23,7 @@ pub mod people;
 pub mod person;
 pub mod powers_list;
 pub mod profile_questions;
+pub mod public_profile;
 pub mod question_editor;
 pub mod settings;
 pub mod shell;

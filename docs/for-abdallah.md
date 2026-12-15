@@ -47,6 +47,15 @@ Everything that waits for you, and every decision taken while you were away. Eac
 
 ## Calls I made (overrule any)
 
+- **Public profile (P0.45), 15 Dec night.** Built and pushed, all 8 states checked against Figma.
+  - **Who sees it:** everyone signed in sees an open account's profile and photo (the photo server used to show photos only to people with the People power). Visitors (signed out) don't see profiles yet; the website will.
+  - **Closed or deleted accounts** show "This profile isn't here", Error W-404.
+  - **What shows:** photo, name, club-wide titles, level and "member since" (the Joined field an admin filled in, else the account's day), and only the contacts the person made public. Stars come with phase 8, projects and achievements with phase 6; until then those blocks don't show.
+  - **Phone numbers** are stored as +213...; the profile shows them as 0661 08 52 17. Each contact row opens mail, a call, the page or Telegram.
+  - **Share** gives the link `app.wameedh.tech/#/u/<id>` (the phone's share sheet, else copied). Opening it signs in first, then shows the profile.
+  - **Way in:** a name in Past boards (Ctrl K for now, until Club is built). People search, teams and tags open it when those phases come.
+  - **Admin view and Share are drawn on the phone only**, so on PC neither shows. Say if PC should have them (Figma first).
+
 - **Session summary, 15 Dec evening (for your review).**
   - **Fonts (P0.44)** built and pushed; its calls are listed further down.
   - **Audit log** opens from the Manage group (sidebar, the phone's Manage tab); the item opened nothing before.

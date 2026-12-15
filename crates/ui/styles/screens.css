@@ -915,3 +915,31 @@
 .fonts-bar { position: fixed; inset-inline: 0; inset-block-end: 0; padding: var(--space-12) var(--space-20) var(--space-24); background: var(--page); border-block-start: 1px solid var(--hairline); }
 .fonts-bar > .btn { inline-size: 100%; }
 .fonts-phone .fonts-banner { margin-block-start: var(--space-16); }
+/* P0.45 Public profile (243:113852, phone 243:113232): two 420 columns 48 apart, 40/48 in
+   on PC; the photo 88 round beside the name (Large title), the titles (Body, Copy) and
+   the level line (Caption, Muted), 4 apart; blocks 16 apart, a header 16 above its card.
+   Phone: one column 16 in, blocks 24 apart. Loading (243:113492): a card with the photo's
+   place and two bars, then rows. */
+.pp { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; padding: var(--space-40) var(--space-48); box-sizing: border-box; }
+.pp-two { display: flex; align-items: flex-start; gap: var(--space-48); }
+.pp-column { inline-size: 420px; max-inline-size: 100%; display: flex; flex-direction: column; gap: var(--space-16); }
+.pp-top { display: flex; align-items: center; gap: var(--space-16); }
+.pp-photo { flex: none; display: grid; place-items: center; inline-size: 88px; block-size: 88px; border-radius: 50%; overflow: hidden; background: var(--raised); color: var(--muted); }
+.pp-photo img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.pp-who { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.pp-name, .pp-titles, .pp-since { margin: 0; overflow-wrap: anywhere; }
+.pp-name { color: var(--ink); }
+.pp-titles { color: var(--copy); }
+.pp-since { color: var(--muted); }
+.pp-block { display: flex; flex-direction: column; gap: var(--space-16); }
+.pp-nav { display: flex; align-items: center; justify-content: space-between; padding-inline: 0; margin-inline: -10px; }
+.pp-nav-end { display: flex; align-items: center; gap: var(--space-8); margin-inline-start: auto; }
+.pp-phone { padding: 0 var(--space-16) var(--space-24); }
+.pp-phone .pp-column { inline-size: auto; gap: var(--space-24); }
+.pp-phone .pp-block { gap: var(--space-16); }
+.pp-skeleton { display: flex; flex-direction: column; gap: var(--space-16); max-inline-size: 420px; }
+.pp-skeleton-card { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-16); border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--surface); }
+.pp-skeleton-card span { display: block; border-radius: var(--radius-chip); background: var(--raised); block-size: 18px; inline-size: 70%; }
+.pp-skeleton-card span:first-child { block-size: 176px; inline-size: 100%; }
+.pp-skeleton-card span:last-child { block-size: 12px; inline-size: 50%; }
+.pp-phone .pp-skeleton { max-inline-size: none; }

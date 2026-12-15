@@ -901,3 +901,19 @@ fonts-applied = طُبّق. يحصل الجميع على الخطوط الجدي
 fonts-apply-failed = لم تُطبَّق الخطوط. حاول مجددًا. الخطأ { $code }
 fonts-reset-title = العودة إلى IBM Plex في كل مكان؟
 fonts-reset-body = تبقى الخطوط المضافة في القائمة، فيمكنك اختيارها مجددًا.
+## P0.45 Public profile
+pp-line = { $level }، عضو منذ { $since }
+pp-line-no-level = عضو منذ { $since }
+pp-stars = { $n ->
+    [one] نجمة واحدة
+    [two] نجمتان
+    [few] { $n } نجوم
+   *[other] { $n } نجمة
+}
+pp-contact = التواصل
+pp-admin-view = عرض المشرف
+pp-share = شارك هذا الملف
+pp-not-found = هذا الملف غير موجود
+pp-not-found-body = حُذف الحساب، أو الرابط خاطئ. الخطأ W-404
+pp-error = لم يُحمَّل هذا الملف
+pp-error-body = تحقق من اتصالك وحاول مجددًا. الخطأ { $code }

@@ -286,14 +286,14 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.44 Fonts | applied | phone, pc | 457:15162 / 135:27887 | yes | 15 Dec: `#fonts-applied`. Also after Reset all |
 | P0.44 Fonts | all texts set | phone, pc | 457:22422 / 421:94236 | yes | 15 Dec: `#fonts-all`. The note above the table; every Latin kind but the club name set; previews in the picked font once its file loads |
 | P0.44 Fonts | reset | phone, pc | 457:15505 / 135:28115 | yes | 15 Dec: `#fonts-reset`, `-phone`. The 480 confirm on PC, a sheet on phone |
-| P0.45 Public profile | full | phone, pc | 243:113232 / 243:113852 | | |
-| P0.45 Public profile | board member | phone | 243:113313 | | |
-| P0.45 Public profile | little filled | phone | 243:113380 | | |
-| P0.45 Public profile | with admin powers | phone | 243:113411 | | |
-| P0.45 Public profile | loading | phone | 243:113492 | | |
-| P0.45 Public profile | not found | phone | 243:113592 | | |
-| P0.45 Public profile | error | phone | 243:113682 | | |
-| P0.45 Public profile | long text | phone | 243:113772 | | |
+| P0.45 Public profile | full | phone, pc | 243:113232 / 243:113852 | yes | 15 Dec: `#pp-full`, `-phone`, `-ar`. PC two 420 columns 48 apart (left: photo 88, name, titles, level line, Contact; right waits for stars, projects and achievements); phone one column, back and Share in the bar. Stars come with phase 8, projects and achievements with phase 6: until then those blocks have nothing and don't show (as "little filled"). Way in: a name in Past boards (Ctrl K for now); People search, teams and tags with their phases. A shared link `#/u/<id>` opens it after signing in |
+| P0.45 Public profile | board member | phone | 243:113313 | yes | 15 Dec: `#pp-board-phone`. Email, Phone (stored +213, shown 0661 08 52 17), LinkedIn, Telegram (@handle); each row opens mail, call, the page or Telegram |
+| P0.45 Public profile | little filled | phone | 243:113380 | yes | 15 Dec: `#pp-little-phone`: only the header |
+| P0.45 Public profile | with admin powers | phone | 243:113411 | yes | 15 Dec: `#pp-admin-phone`: Admin view beside Share for the people power (view); it opens the Person page (P0.31). Drawn on phone only, so PC shows neither (for-abdallah) |
+| P0.45 Public profile | loading | phone | 243:113492 | yes | 15 Dec: `#pp-loading`: a card with the photo's place and two bars, then 4 rows |
+| P0.45 Public profile | not found | phone | 243:113592 | yes | 15 Dec: `#pp-notfound`: a closed or missing account (the database answers P0002, the app shows W-404), no button |
+| P0.45 Public profile | error | phone | 243:113682 | yes | 15 Dec: `#pp-error`: D-503 with Try again |
+| P0.45 Public profile | long text | phone | 243:113772 | yes | 15 Dec: `#pp-long-phone`: the name wraps on 3 lines, the titles wrap, the photo stays centred |
 | P0.46 Send a notification | to a selection | phone, pc | 243:114342 / 243:114666 | | |
 | P0.46 Send a notification | no title | phone | 243:114397 | | |
 | P0.46 Send a notification | sending | phone | 243:114461 | | |

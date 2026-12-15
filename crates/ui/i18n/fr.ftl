@@ -904,3 +904,17 @@ fonts-applied = Appliqué. Tout le monde aura les nouvelles polices à la procha
 fonts-apply-failed = Les polices n’ont pas été appliquées. Réessaie. Erreur { $code }
 fonts-reset-title = Revenir à IBM Plex partout ?
 fonts-reset-body = Les polices ajoutées restent dans la liste, tu peux les choisir à nouveau.
+## P0.45 Public profile
+pp-line = { $level }, membre depuis { $since }
+pp-line-no-level = Membre depuis { $since }
+pp-stars = { $n ->
+    [one] 1 étoile
+   *[other] { $n } étoiles
+}
+pp-contact = Contact
+pp-admin-view = Vue admin
+pp-share = Partager ce profil
+pp-not-found = Ce profil n’est pas là
+pp-not-found-body = Le compte a été supprimé, ou le lien est faux. Erreur W-404
+pp-error = Ce profil ne s’est pas chargé
+pp-error-body = Vérifie ta connexion et réessaie. Erreur { $code }

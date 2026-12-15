@@ -990,6 +990,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::past_boards::PastBoardsPreview state=state /></main> }
             .into_any();
     }
+    // address: #pp-{full,board,little,admin,loading,notfound,error,long}[-ar|-fr][-day][-phone] | P0.45 Public profile | Figma's Amina Belkacem (243:113852) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#pp-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::public_profile::PublicProfilePreview state=state /></main> }
+            .into_any();
+    }
     // address: #close-{full,closing,closed,error}[-ar|-fr][-day][-phone] | P0.31b Close the account | Figma's Rayan Boudiaf (415:93345) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -1971,6 +1999,73 @@ fn AppShell(
             boards_open.set(false);
         }
     });
+    // P0.45 Public profile: a name in Past boards opens it (People search, teams and tags
+    // join with their phases). The photo comes through the server once the profile says
+    // there is one.
+    use crate::screens::public_profile::{ProfileState, PublicProfileScreen};
+    let profile_open = RwSignal::new(None::<String>);
+    let profile_state = RwSignal::new(ProfileState::Loading);
+    let profile_photo = RwSignal::new(None::<String>);
+    let load_profile = move |id: String| {
+        profile_state.set(ProfileState::Loading);
+        if let Some(old) = profile_photo.get_untracked() {
+            let _ = web_sys::Url::revoke_object_url(&old);
+        }
+        profile_photo.set(None);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                profile_state.set(ProfileState::Error("D-503".into()));
+                return;
+            };
+            match supa.public_profile(&s, &id).await {
+                Ok(p) => {
+                    let photo = p.photo;
+                    profile_state.set(ProfileState::Ready(p));
+                    if photo && let Ok(Some(bytes)) = supa.photo(&s, &id).await {
+                        profile_photo.set(crate::screens::public_profile::bytes_url(&bytes));
+                    }
+                }
+                Err(wameedh_core::ErrorCode::W404) => profile_state.set(ProfileState::NotFound),
+                Err(code) => profile_state.set(ProfileState::Error(code.as_str().into())),
+            }
+        });
+    };
+    let open_public = Callback::new(move |id: String| {
+        profile_open.set(Some(id.clone()));
+        load_profile(id);
+    });
+    Effect::new(move |_| {
+        if pc_section.get() != "club" {
+            profile_open.set(None);
+        }
+    });
+    // A shared profile link (#/u/<id>) opens the profile once the session is there.
+    let shared_profile = StoredValue::new(
+        window()
+            .location()
+            .hash()
+            .ok()
+            .and_then(|h| h.strip_prefix("#/u/").map(str::to_string))
+            .filter(|id| !id.is_empty()),
+    );
+    Effect::new(move |_| {
+        if account.session.with(Option::is_some)
+            && let Some(id) = shared_profile.get_value()
+        {
+            shared_profile.set_value(None);
+            if let Ok(h) = window().history() {
+                let loc = window().location();
+                let _ = h.replace_state_with_url(
+                    &wasm_bindgen::JsValue::NULL,
+                    "",
+                    Some(&loc.pathname().unwrap_or_default()),
+                );
+            }
+            pc_section.set("club");
+            open_public.run(id);
+        }
+    });
     // P0.40 Profile questions: Ctrl K "Profile questions", under Settings (Figma lights
     // Settings in the sidebar), for the app admin. Reorders show at once and go back if
     // they don't save; a delete goes once the database says so.
@@ -2381,6 +2476,7 @@ fn AppShell(
             run: Callback::new(move |_| {
                 pc_section.set("club");
                 boards_open.set(true);
+                profile_open.set(None);
                 load_boards();
             }),
         }];
@@ -2589,6 +2685,30 @@ fn AppShell(
             }
         });
     });
+    // Admin view (the people power) opens the Person page in People.
+    let profile_screen = move |phone: bool| {
+        view! {
+            <PublicProfileScreen state=profile_state photo=profile_photo phone=phone
+                on_retry=Callback::new(move |_| {
+                    if let Some(id) = profile_open.get_untracked() {
+                        load_profile(id)
+                    }
+                })
+                on_back=Callback::new(move |_| profile_open.set(None))
+                on_admin_view=Callback::new(move |id: String| {
+                    profile_open.set(None);
+                    if pc.get_untracked() {
+                        pc_section.set("people");
+                    }
+                    open_person.run(id);
+                })
+                on_share=Callback::new(move |_| {
+                    if let Some(id) = profile_open.get_untracked() {
+                        crate::screens::public_profile::share(&id);
+                    }
+                }) />
+        }
+    };
     let person_screen = move |phone: bool| {
         let d = js_sys::Date::new_0();
         let today = (d.get_full_year() as i32, d.get_month() + 1, d.get_date());
@@ -3347,6 +3467,8 @@ fn AppShell(
                         fallback=move || view! { <div class="edit-phone">{move || give_screen(true)}</div> }>
                     <Show when=move || person_open.get().is_none()
                         fallback=move || view! { <div class="edit-phone">{person_screen(true)}</div> }>
+                    <Show when=move || profile_open.get().is_none()
+                        fallback=move || view! { <div class="edit-phone">{profile_screen(true)}</div> }>
                         <PhoneShell who=who selected=tab
                             bare=Signal::derive(move || tab.get() == TabId::Me || phone_tool.get().is_some())
                             inbox=0u32 offline=false on_inbox=nothing on_search=nothing>
@@ -3390,6 +3512,7 @@ fn AppShell(
                         </PhoneShell>
                     </Show>
                     </Show>
+                    </Show>
                 }>
                     <PcShell expanded=sidebar tools=manage_tools selected=pc_section pages=palette_pages>
                         <Show when=move || pc_section.get() == "me">{me(false)}</Show>
@@ -3412,10 +3535,13 @@ fn AppShell(
                             <PowersList state=powers_state catalogue=catalogue phone=false
                                 on_retry=Callback::new(move |_| load_powers()) />
                         </Show>
-                        <Show when=move || pc_section.get() == "club" && boards_open.get()>
+                        <Show when=move || pc_section.get() == "club" && boards_open.get() && profile_open.get().is_none()>
                             <PastBoards state=boards_state phone=false
                                 today={ let d = js_sys::Date::new_0(); (d.get_full_year() as i32, d.get_month() + 1) }
-                                on_retry=Callback::new(move |_| load_boards()) />
+                                on_retry=Callback::new(move |_| load_boards()) on_open=open_public />
+                        </Show>
+                        <Show when=move || pc_section.get() == "club" && profile_open.get().is_some()>
+                            {profile_screen(false)}
                         </Show>
                         <Show when=move || pc_section.get() == "settings" && pq_open.get() && pq_editing.with(Option::is_none)>
                             <ProfileQuestions state=pq_state list=pq_list phone=false failed=pq_failed

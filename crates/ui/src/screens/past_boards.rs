@@ -1,8 +1,8 @@
 //! P0.38 Past boards (PC 34:4920, phone 135:23980; empty 135:23479, loading 135:23642,
 //! error 135:23818): every ended mandate's board, newest first, each in board order (the
 //! title's place, President first). The Handover (P0.48) writes them. A name opens the
-//! person's public profile (P0.45); until that screen exists the rows don't open, so they
-//! carry no chevron.
+//! person's public profile (P0.45); a row without an account (or without on_open) doesn't
+//! open and carries no chevron.
 
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;

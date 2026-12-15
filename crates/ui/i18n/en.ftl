@@ -907,3 +907,17 @@ fonts-applied = Applied. Everyone gets the new fonts the next time the app opens
 fonts-apply-failed = The fonts weren't applied. Try again. Error { $code }
 fonts-reset-title = Go back to IBM Plex everywhere?
 fonts-reset-body = Uploaded fonts stay in the list, so you can pick them again.
+## P0.45 Public profile
+pp-line = { $level }, member since { $since }
+pp-line-no-level = Member since { $since }
+pp-stars = { $n ->
+    [one] 1 star
+   *[other] { $n } stars
+}
+pp-contact = Contact
+pp-admin-view = Admin view
+pp-share = Share this profile
+pp-not-found = This profile isn’t here
+pp-not-found-body = The account was deleted, or the link is wrong. Error W-404
+pp-error = This profile didn’t load
+pp-error-body = Check your connection and try again. Error { $code }

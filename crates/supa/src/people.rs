@@ -358,8 +358,11 @@ impl Supa {
             _ => {
                 // PostgREST answers 42501 (no power) as 403, older versions as 400.
                 let body: Value = res.json().await.unwrap_or_default();
+                // P0002: what was asked for isn't there (a closed or deleted account).
                 Err(if body["code"] == "42501" {
                     ErrorCode::A403
+                } else if body["code"] == "P0002" {
+                    ErrorCode::W404
                 } else {
                     ErrorCode::D500
                 })
@@ -433,6 +436,19 @@ impl Supa {
     pub async fn person_card(&self, session: &Session, person: &str) -> Result<Card, ErrorCode> {
         let v = self
             .rpc(session, "person_card", json!({ "target": person }))
+            .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P0.45: someone's public profile, for everyone signed in. W-404 when the account
+    /// doesn't exist or is closed.
+    pub async fn public_profile(
+        &self,
+        session: &Session,
+        person: &str,
+    ) -> Result<PublicProfile, ErrorCode> {
+        let v = self
+            .rpc(session, "public_profile", json!({ "target": person }))
             .await?;
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
     }
@@ -918,6 +934,35 @@ pub struct PageContact {
     pub value: Option<String>,
     #[serde(default)]
     pub public: bool,
+}
+
+/// P0.45: what everyone signed in sees of someone.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+pub struct PublicProfile {
+    pub id: String,
+    pub full_name: String,
+    #[serde(default)]
+    pub username: Option<String>,
+    #[serde(default)]
+    pub photo: bool,
+    #[serde(default)]
+    pub titles: Vec<TitleName>,
+    #[serde(default)]
+    pub level: Option<String>,
+    /// YYYY-MM-DD: Joined the club, or the account's day.
+    pub since: String,
+    /// Only the public ones, in the order they show.
+    #[serde(default)]
+    pub contacts: Vec<PublicContact>,
+    /// The viewer holds the people power (view): Admin view opens P0.31.
+    #[serde(default)]
+    pub admin_view: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct PublicContact {
+    pub kind: String,
+    pub value: String,
 }
 
 /// P0.31, the Person tab.
