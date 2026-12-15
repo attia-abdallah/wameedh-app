@@ -917,3 +917,38 @@ pp-not-found = هذا الملف غير موجود
 pp-not-found-body = حُذف الحساب، أو الرابط خاطئ. الخطأ W-404
 pp-error = لم يُحمَّل هذا الملف
 pp-error-body = تحقق من اتصالك وحاول مجددًا. الخطأ { $code }
+## P0.46 Send a notification
+notify-title = إرسال إشعار
+notify-to = إلى
+notify-kind = النوع
+notify-note = ملاحظة
+notify-warning = تنبيه
+notify-title-field = العنوان
+notify-title-missing = أعطه عنوانًا
+notify-text = النص
+notify-bold = عريض
+notify-italic = مائل
+notify-underline = تسطير
+notify-link = رابط: حدّد عنوانًا في النص
+notify-email = بالبريد أيضًا
+notify-email-caption = { $n ->
+    [one] إشعاراته متوقفة
+   *[other] إلى { $n } ممن أوقفوا الإشعارات
+}
+notify-cancel = إلغاء
+notify-send = { $n ->
+    [one] إرسال
+   *[other] إرسال إلى { $n }
+}
+notify-sent = { $n ->
+    [one] أُرسل. إنه في صندوق الوارد
+   *[other] أُرسل إلى { $n } شخصًا. صندوق الوارد
+}
+notify-sent-email = { $n ->
+    [one] أُرسل. صندوق الوارد وبريد إلكتروني
+   *[other] أُرسل إلى { $n } شخصًا. صندوق الوارد وبريد إلكتروني
+}
+notify-not-sent = لم يُرسل. نصك محفوظ. الخطأ { $code }
+notify-email-not-sent = في صندوق { $n } شخصًا، لكن الرسائل لم تُرسل بالبريد. الخطأ { $code }
+note-from = ملاحظة، من { $name }
+note-from-warning = تنبيه، من { $name }

@@ -1018,6 +1018,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::public_profile::PublicProfilePreview state=state /></main> }
             .into_any();
     }
+    // address: #notify-{full,notitle,sending,sent,notsent,received}[-ar|-fr][-day][-phone] | P0.46 Send a notification | Figma's twelve who missed three sessions (243:114666) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#notify-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::notify::NotifyPreview state=state /></main> }
+            .into_any();
+    }
     // address: #close-{full,closing,closed,error}[-ar|-fr][-day][-phone] | P0.31b Close the account | Figma's Rayan Boudiaf (415:93345) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -2685,6 +2713,63 @@ fn AppShell(
             }
         });
     });
+    // P0.46 Send a notification: from the Person page, to that person, for whoever
+    // holds the notify power (edit). A selection from People comes with its phase.
+    use crate::screens::notify::{NotifyState, SendNotification};
+    let notify_to = RwSignal::new(None::<(Vec<String>, String)>);
+    let notify_state = RwSignal::new(NotifyState::Editing);
+    let notifies = Signal::derive(move || account.powers.with(|p| p.get("notify").edit));
+    let open_notify = Callback::new(move |_| {
+        if let (Some(id), PageState::Ready(p)) =
+            (person_open.get_untracked(), person_state.get_untracked())
+        {
+            notify_state.set(NotifyState::Editing);
+            notify_to.set(Some((vec![id], p.full_name.clone())));
+        }
+    });
+    let send_notify = Callback::new(move |draft: wameedh_supa::notify::Draft| {
+        let Some((people, _)) = notify_to.get_untracked() else {
+            return;
+        };
+        notify_state.set(NotifyState::Sending);
+        let lang = ui.lang.get_untracked();
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                notify_state.set(NotifyState::NotSent("D-503".into()));
+                return;
+            };
+            let st = match supa.send_notification(&s, &people, &draft).await {
+                Ok(sent) if draft.by_email => {
+                    match supa.notify_email(&s, &sent.batch, lang.tag()).await {
+                        Ok(()) => NotifyState::Sent {
+                            n: sent.sent,
+                            emailed: true,
+                        },
+                        Err(code) => NotifyState::EmailNotSent {
+                            n: sent.sent,
+                            code: code.as_str().into(),
+                        },
+                    }
+                }
+                Ok(sent) => NotifyState::Sent {
+                    n: sent.sent,
+                    emailed: false,
+                },
+                Err(code) => NotifyState::NotSent(code.as_str().into()),
+            };
+            notify_state.set(st);
+        });
+    });
+    let notify_screen = move |phone: bool| {
+        view! {
+            <SendNotification
+                to=Signal::derive(move || notify_to.with(|t| t.as_ref().map(|t| t.1.clone()).unwrap_or_default()))
+                count=Signal::derive(move || notify_to.with(|t| t.as_ref().map_or(0, |t| t.0.len() as u32)))
+                state=notify_state phone=phone on_send=send_notify
+                on_back=Callback::new(move |_| notify_to.set(None)) />
+        }
+    };
     // Admin view (the people power) opens the Person page in People.
     let profile_screen = move |phone: bool| {
         view! {
@@ -2764,6 +2849,7 @@ fn AppShell(
                     }
                 })
                 on_give_title=Callback::new(move |_| open_give.run(person_open.get_untracked()))
+                on_notify=open_notify notifies=notifies
                 on_back=Callback::new(move |_| person_open.set(None))
                 on_retry=Callback::new(move |_| {
                     if let Some(id) = person_open.get_untracked() {
@@ -3465,6 +3551,8 @@ fn AppShell(
                 <Show when=move || pc.get() fallback=move || view! {
                     <Show when=move || giving.get().is_none()
                         fallback=move || view! { <div class="edit-phone">{move || give_screen(true)}</div> }>
+                    <Show when=move || notify_to.with(Option::is_none)
+                        fallback=move || view! { <div class="edit-phone">{notify_screen(true)}</div> }>
                     <Show when=move || person_open.get().is_none()
                         fallback=move || view! { <div class="edit-phone">{person_screen(true)}</div> }>
                     <Show when=move || profile_open.get().is_none()
@@ -3510,6 +3598,7 @@ fn AppShell(
                                     on_back=Callback::new(move |_| phone_tool.set(None)) />
                             </Show>
                         </PhoneShell>
+                    </Show>
                     </Show>
                     </Show>
                     </Show>
@@ -3559,7 +3648,8 @@ fn AppShell(
                         </Show>
                         <Show when=move || pc_section.get() == "settings" && !pq_open.get() && !fonts_open.get()>{settings()}</Show>
                         <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_none() && person_open.get().is_none()>{people_screen(false)}</Show>
-                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_none() && person_open.get().is_some()>{person_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_none() && person_open.get().is_some() && notify_to.with(Option::is_none)>{person_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && notify_to.with(Option::is_some)>{notify_screen(false)}</Show>
                         <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_some()>{move || give_screen(false)}</Show>
                     </PcShell>
                 </Show>

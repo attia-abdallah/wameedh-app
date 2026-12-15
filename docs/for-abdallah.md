@@ -47,6 +47,15 @@ Everything that waits for you, and every decision taken while you were away. Eac
 
 ## Calls I made (overrule any)
 
+- **Send a notification (P0.46), 16 Dec.** Built, all 6 states checked against Figma.
+  - **A new power, "Send notifications"**, under People (the screen map's "Notify people"). You hold it as app admin; give it to others from the Powers screens.
+  - **Way in:** "Send a notification" on someone's Person page, only for people with the power. Sending to a selection (Figma's "12 people: missed 3 sessions") comes when People can select, or with Attendance.
+  - **The text is stored as pieces** (bold, italic, underline, links), never as HTML, so nothing typed or pasted can become markup. Pasting keeps the words only. Links: select an address in the text (wameedh.tech, an email) and press the link button; Figma draws no field for a link, so tell me if you want one.
+  - **Push isn't built yet** (the app doesn't register phones with Firebase). So "Sent to 12 people. Inbox", not Figma's "Inbox and a push", and "Also by email" counts everyone as having notifications off. Both change when push comes.
+  - **Emails** go from the club Gmail through the server (`/api/notify-email`), in the sender's language, each batch once and only by its sender. If the Inbox notes went but an email didn't, the screen says so with N-500 instead of "It didn't send", so nobody sends it twice.
+  - **A title alone is enough**; the text may be empty (Figma only asks for the title).
+  - **The note as it arrives** is built; it opens from the Inbox once the Inbox screen is built.
+
 - **Public profile (P0.45), 15 Dec night.** Built and pushed, all 8 states checked against Figma.
   - **Who sees it:** everyone signed in sees an open account's profile and photo (the photo server used to show photos only to people with the People power). Visitors (signed out) don't see profiles yet; the website will.
   - **Closed or deleted accounts** show "This profile isn't here", Error W-404.

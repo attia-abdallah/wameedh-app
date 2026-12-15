@@ -73,6 +73,12 @@ pub async fn send_delete_code(to: &str, lang: &str, code: &str) -> bool {
     send(to, subject, &text, Some(&html)).await
 }
 
+/// A P0.46 notification, already drawn (server/src/notify.rs); false when Gmail isn't
+/// set up or the send failed.
+pub async fn send_note(to: &str, subject: &str, text: &str, html: &str) -> bool {
+    send(to, subject, text, Some(html)).await
+}
+
 async fn send(to: &str, subject: &str, body: &str, html: Option<&str>) -> bool {
     let (Ok(user), Ok(pass)) = (std::env::var("SMTP_USER"), std::env::var("SMTP_PASSWORD")) else {
         return false;

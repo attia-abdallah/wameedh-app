@@ -294,12 +294,12 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.45 Public profile | not found | phone | 243:113592 | yes | 15 Dec: `#pp-notfound`: a closed or missing account (the database answers P0002, the app shows W-404), no button |
 | P0.45 Public profile | error | phone | 243:113682 | yes | 15 Dec: `#pp-error`: D-503 with Try again |
 | P0.45 Public profile | long text | phone | 243:113772 | yes | 15 Dec: `#pp-long-phone`: the name wraps on 3 lines, the titles wrap, the photo stays centred |
-| P0.46 Send a notification | to a selection | phone, pc | 243:114342 / 243:114666 | | |
-| P0.46 Send a notification | no title | phone | 243:114397 | | |
-| P0.46 Send a notification | sending | phone | 243:114461 | | |
-| P0.46 Send a notification | sent | phone | 243:114519 | | |
-| P0.46 Send a notification | not sent | phone | 243:114578 | | |
-| P0.46 Notification | received, warning | phone | 243:114639 | | |
+| P0.46 Send a notification | to a selection | phone, pc | 243:114342 / 243:114666 | yes | 16 Dec: `#notify-full`, `-phone`, `-ar`. 560 form, parts 12 apart; Note and Warning hug their words; the text box with B, I, U and link over a hairline; Also by email as a switch row; Cancel and Send to 12 on PC, Send in the bar on phone. The To line keeps one line (ellipsis). Way in: Send a notification on the Person page (one person), for the new Send notifications power; a selection from People comes with its phase. The link tool links the selected text when it reads as an address (no link field is drawn) |
+| P0.46 Send a notification | no title | phone | 243:114397 | yes | 16 Dec: `#notify-notitle-phone`: Give it a title under the field, after pressing Send. The text may be empty |
+| P0.46 Send a notification | sending | phone | 243:114461 | yes | 16 Dec: `#notify-sending-phone`: the button's spinner; the button stays full width in the bar (Figma shrinks it; the shared Button keeps its width) |
+| P0.46 Send a notification | sent | phone | 243:114519 | yes | 16 Dec: `#notify-sent`: the success line above To, the text kept. Says "Inbox" (or "Inbox and an email"), not "and a push", until push is built (for-abdallah) |
+| P0.46 Send a notification | not sent | phone | 243:114578 | yes | 16 Dec: `#notify-notsent-phone`: N-500, the text kept. If the Inbox notes went but the emails didn't, it says so with the code, so nobody sends twice |
+| P0.46 Notification | received, warning | phone | 243:114639 | yes | 16 Dec: `#notify-received`: the icon and "Warning, from Nour Hamidi", the title, the text with its marks, the day and time. Opens from the Inbox when the Inbox is built |
 | P0.47 Past years | full | phone, pc | 330:145699 / 330:142603 | | |
 | P0.47 Past years | add someone | pc | 330:143116 | | |
 | P0.47 Past years | titles for the year | pc | 330:143653 | | |

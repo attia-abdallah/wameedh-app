@@ -11,6 +11,7 @@ pub mod account;
 pub mod drive;
 pub mod font;
 pub mod mail;
+pub mod notify;
 pub mod photo;
 pub mod recover;
 

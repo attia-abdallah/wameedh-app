@@ -921,3 +921,38 @@ pp-not-found = This profile isn’t here
 pp-not-found-body = The account was deleted, or the link is wrong. Error W-404
 pp-error = This profile didn’t load
 pp-error-body = Check your connection and try again. Error { $code }
+## P0.46 Send a notification
+notify-title = Send a notification
+notify-to = To
+notify-kind = Kind
+notify-note = Note
+notify-warning = Warning
+notify-title-field = Title
+notify-title-missing = Give it a title
+notify-text = Text
+notify-bold = Bold
+notify-italic = Italic
+notify-underline = Underline
+notify-link = Link: select an address in the text
+notify-email = Also by email
+notify-email-caption = { $n ->
+    [one] Their notifications are off
+   *[other] To the { $n } of them with notifications off
+}
+notify-cancel = Cancel
+notify-send = { $n ->
+    [one] Send
+   *[other] Send to { $n }
+}
+notify-sent = { $n ->
+    [one] Sent. It’s in their Inbox
+   *[other] Sent to { $n } people. Inbox
+}
+notify-sent-email = { $n ->
+    [one] Sent. Inbox and an email
+   *[other] Sent to { $n } people. Inbox and an email
+}
+notify-not-sent = It didn’t send. Your text is kept. Error { $code }
+notify-email-not-sent = In the Inbox of { $n } people, but the emails didn’t go. Error { $code }
+note-from = Note, from { $name }
+note-from-warning = Warning, from { $name }

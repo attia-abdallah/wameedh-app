@@ -252,6 +252,9 @@ pub fn Person(
     on_retry: Callback<()>,
     #[prop(optional)] on_star: Option<Callback<()>>,
     #[prop(optional)] on_notify: Option<Callback<()>>,
+    /// Holds the Send notifications power (P0.46): Send a notification shows.
+    #[prop(optional, into)]
+    notifies: Option<Signal<bool>>,
     /// Close the account (P0.31b), the app admin's only.
     #[prop(optional)]
     on_close_account: Option<Callback<()>>,
@@ -303,7 +306,7 @@ pub fn Person(
             view! {
                 <div class="person-actions">
                     {on_star.map(|cb| view! { <Button label=tr("person-give-star") kind=ButtonKind::Quiet on_click=Callback::new(move |_| cb.run(())) /> })}
-                    {on_notify.map(|cb| view! { <Button label=tr("person-notify") kind=ButtonKind::Quiet on_click=Callback::new(move |_| cb.run(())) /> })}
+                    {on_notify.map(|cb| view! { <Show when=move || notifies.is_none_or(|n| n.get())><Button label=tr("person-notify") kind=ButtonKind::Quiet on_click=Callback::new(move |_| cb.run(())) /></Show> })}
                     {on_close_account.map(|cb| view! { <Show when=move || closes.get()><Button label=tr("person-close-account") kind=ButtonKind::Quiet on_click=Callback::new(move |_| cb.run(())) /></Show> })}
                     {on_suspend.map(|cb| view! { <Show when=move || suspends.get()><Button label=tr("person-suspend") kind=ButtonKind::Secondary on_click=Callback::new(move |_| cb.run(())) /></Show> })}
                 </div>

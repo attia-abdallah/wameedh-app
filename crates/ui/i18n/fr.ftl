@@ -918,3 +918,38 @@ pp-not-found = Ce profil n’est pas là
 pp-not-found-body = Le compte a été supprimé, ou le lien est faux. Erreur W-404
 pp-error = Ce profil ne s’est pas chargé
 pp-error-body = Vérifie ta connexion et réessaie. Erreur { $code }
+## P0.46 Send a notification
+notify-title = Envoyer une notification
+notify-to = À
+notify-kind = Type
+notify-note = Note
+notify-warning = Avertissement
+notify-title-field = Titre
+notify-title-missing = Donne-lui un titre
+notify-text = Texte
+notify-bold = Gras
+notify-italic = Italique
+notify-underline = Souligné
+notify-link = Lien : sélectionne une adresse dans le texte
+notify-email = Aussi par e-mail
+notify-email-caption = { $n ->
+    [one] Ses notifications sont désactivées
+   *[other] Aux { $n } qui ont désactivé les notifications
+}
+notify-cancel = Annuler
+notify-send = { $n ->
+    [one] Envoyer
+   *[other] Envoyer à { $n }
+}
+notify-sent = { $n ->
+    [one] Envoyé. C’est dans sa boîte
+   *[other] Envoyé à { $n } personnes. Boîte de réception
+}
+notify-sent-email = { $n ->
+    [one] Envoyé. Boîte de réception et un e-mail
+   *[other] Envoyé à { $n } personnes. Boîte de réception et un e-mail
+}
+notify-not-sent = Rien n’est parti. Ton texte est gardé. Erreur { $code }
+notify-email-not-sent = Dans la boîte de { $n } personnes, mais les e-mails ne sont pas partis. Erreur { $code }
+note-from = Note, de { $name }
+note-from-warning = Avertissement, de { $name }

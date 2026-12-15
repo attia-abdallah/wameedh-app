@@ -10,6 +10,7 @@ pub mod audience;
 pub mod auth;
 pub mod drive;
 pub mod fonts;
+pub mod notify;
 pub mod people;
 pub mod profile;
 pub mod recover;

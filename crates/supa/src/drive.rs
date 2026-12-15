@@ -23,7 +23,7 @@ struct Failed {
 }
 
 /// The function's error code, or D-500 when it answered something unexpected.
-async fn code_of(res: reqwest::Response) -> ErrorCode {
+pub(crate) async fn code_of(res: reqwest::Response) -> ErrorCode {
     res.json::<Failed>()
         .await
         .ok()

@@ -18,7 +18,8 @@ insert into public.powers (key, sort, per_event, grp, name, description) values
     '{"en": "Send notifications", "fr": "Envoyer des notifications", "ar": "إرسال الإشعارات"}',
     '{"en": "Notes and warnings to one person or a selection, in their Inbox and by email.", "fr": "Des notes et des avertissements à une personne ou à une sélection, dans leur boîte et par e-mail.", "ar": "ملاحظات وتنبيهات لشخص أو لمجموعة، في صندوق الوارد وبالبريد."}');
 
--- Pieces of formatted text: an array of { t, b?, i?, u?, href? }.
+-- Pieces of formatted text: an array of { t, b?, i?, u?, href? }; it may be empty (a
+-- title alone is a notification: Figma asks only for the title).
 create function app.valid_pieces(body jsonb)
 returns boolean
 language sql
@@ -26,7 +27,7 @@ immutable
 set search_path = ''
 as $$
   select jsonb_typeof(body) = 'array'
-    and jsonb_array_length(body) between 1 and 300
+    and jsonb_array_length(body) <= 300
     and not exists (
       select 1 from jsonb_array_elements(body) e
       where jsonb_typeof(e) <> 'object'
@@ -34,7 +35,7 @@ as $$
         or (e ? 'href' and (jsonb_typeof(e -> 'href') <> 'string'
           or (e ->> 'href') !~ '^(https?://|mailto:)[^\s"<>]+$'))
         or exists (select 1 from jsonb_object_keys(e) k where k not in ('t', 'b', 'i', 'u', 'href')))
-    and (select coalesce(sum(length(e ->> 't')), 0) from jsonb_array_elements(body) e) between 1 and 4000
+    and (select coalesce(sum(length(e ->> 't')), 0) from jsonb_array_elements(body) e) <= 4000
 $$;
 
 create function public.send_notification(
