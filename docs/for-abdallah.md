@@ -43,6 +43,9 @@ Everything that waits for you, and every decision taken while you were away. Eac
 
 ## Calls I made (overrule any)
 
+- **The web app now updates itself (you, 15 Dec: "make the modifications we make go into the live app directly").** Each push to main whose CI passes is deployed to app.wameedh.tech by GitHub Actions, about 10 minutes after the push. No tokens: it runs on GitHub's free machines (public repo) and Vercel's free plan (100 deploys a day). Desktop and Android builds still come only from a version tag, as drafts you publish. Database changes still go in by hand after CI passes, as before, so for a few minutes a new screen can be live before its database change; I apply it straight away.
+- **Give a title, step 3 empty (you, 15 Dec, with a screenshot): fixed.** Signed-in accounts weren't allowed to read the powers catalogue: the rules said everyone signed in reads it, but the table grant was missing (the test database gives it by default, this project doesn't, so the tests didn't see it). Granted, with a test; the step now fetches the catalogue itself and shows loading rows while it comes. I checked every other table read straight from the app: all have the grant.
+
 - **Powers model** (`docs/decisions/2026-12-12-powers-model.md`):
   - The catalogue is the 9 powers Figma draws.
   - The right to grant powers is "Titles and powers, edit", which only the app admin gives.

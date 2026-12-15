@@ -1,7 +1,8 @@
 # Builds every platform from a version tag (v0.0.1, v1.0.0, ...) into a DRAFT GitHub
 # Release. Nothing reaches members until abdallah publishes the draft (CLAUDE.md,
-# rule 4). The web build goes to Vercel only when "Run workflow" is started by hand
-# with deploy-web ticked.
+# rule 4). The web build (app.wameedh.tech, the test build abdallah checks) goes to
+# Vercel by itself each time CI passes on main (abdallah, 15 Dec: "make the
+# modifications we make go into the live app directly"), or by hand with deploy-web.
 #
 # Secrets (pasted by abdallah in GitHub, Settings, Secrets and variables, Actions):
 #   WAMEEDH_SUPABASE_URL, WAMEEDH_SUPABASE_ANON_KEY   public by design, baked into the app
@@ -12,6 +13,10 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       deploy-web:
@@ -118,10 +123,19 @@ jobs:
 
   web:
     name: Web app and server functions (Vercel)
-    if: github.event_name == 'workflow_dispatch' && inputs.deploy-web
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.deploy-web) ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-24.04
+    # A newer push replaces a deploy still running.
+    concurrency:
+      group: deploy-web
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v7
+        with:
+          # After CI: exactly the commit CI passed.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: Swatinem/rust-cache@v2
       - uses: taiki-e/install-action@v2
         with:
