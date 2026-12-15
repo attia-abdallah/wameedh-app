@@ -271,6 +271,12 @@ pub fn People(
     on_give_title: Callback<Option<String>>,
     #[prop(optional)] on_inbox: Option<Callback<()>>,
     #[prop(optional)] on_close_account: Option<Callback<String>>,
+    /// Titles and powers under the list (15 Dec, Figma 715:158878): each row shows only
+    /// with the power to open its page.
+    #[prop(optional, into)]
+    on_titles: Signal<Option<Callback<()>>>,
+    #[prop(optional, into)] on_powers: Signal<Option<Callback<()>>>,
+    #[prop(optional, into)] on_grant: Signal<Option<Callback<()>>>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |id: &'static str| Signal::derive(move || t(ui.lang.get(), id, None));
@@ -480,6 +486,26 @@ pub fn People(
         view! { <ListCard>{rows}</ListCard> }
     };
 
+    let links = move || {
+        let rows = [
+            ("titles-title", on_titles.get()),
+            ("powers-title", on_powers.get()),
+            ("grant-title", on_grant.get()),
+        ]
+        .into_iter()
+        .filter_map(|(k, cb)| {
+            cb.map(|cb| view! { <ListRow title=tr(k) end=RowEnd::Chevron on_click=cb /> })
+        })
+        .collect::<Vec<_>>();
+        (!rows.is_empty()).then(|| {
+            view! {
+                <div class="people-links">
+                    <SectionHeader title=tr("people-links") />
+                    <ListCard>{rows}</ListCard>
+                </div>
+            }
+        })
+    };
     let body = move || match state.get() {
         // 132:57778 and 132:58078: the filters stay while loading and on an error.
         PeopleState::Loading => view! {
@@ -493,12 +519,13 @@ pub fn People(
             if shown.with(Vec::is_empty) && !query.get().trim().is_empty() {
                 no_match().into_any()
             } else if phone {
-                view! { {filter_row} {list} }.into_any()
+                view! { {filter_row} {list} {links} }.into_any()
             } else {
                 view! {
                     {filter_row}
                     {table}
                     <p class="people-count t-caption">{count}</p>
+                    {links}
                 }
                 .into_any()
             }
@@ -975,7 +1002,9 @@ pub fn PeoplePreview(state: String) -> impl IntoView {
                 "Head of logistics and the inventory of the robotics lab".to_string()
             } else {
                 title
-                    .map(|b| title_name(Lang::En, Some(b), b))
+                    // The stored name is the English one (P0.34 reads a different one as
+                    // a rename).
+                    .map(|b| t(Lang::En, &format!("title-{}", b.replace('_', "-")), None))
                     .unwrap_or_default()
             };
             serde_json::from_value(serde_json::json!({
@@ -1038,6 +1067,7 @@ pub fn PeoplePreview(state: String) -> impl IntoView {
         String::new()
     });
     let offline = state == "offline";
+    let links = state == "links";
     let nothing = Callback::new(|_| ());
     let open = Callback::new(|_: String| ());
     let give = Callback::new(|_: Option<String>| ());
@@ -1050,7 +1080,10 @@ pub fn PeoplePreview(state: String) -> impl IntoView {
             <People state=pstate.get_value() catalogue=catalogue.get_value() picked=picked
                 card=Some(CardState::Ready(card.get_value())) contacts=false gives_titles=true
                 offline=offline fetched_at="09:40".to_string() phone=phone search=search inbox=3u32
-                on_retry=nothing on_open=open on_give_title=give on_inbox=nothing />
+                on_retry=nothing on_open=open on_give_title=give on_inbox=nothing
+                on_titles=Signal::stored(links.then_some(nothing))
+                on_powers=Signal::stored(links.then_some(nothing))
+                on_grant=Signal::stored(links.then_some(nothing)) />
         }
     };
     let tools = Signal::stored(vec![

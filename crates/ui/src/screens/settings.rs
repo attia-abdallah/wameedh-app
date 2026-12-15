@@ -56,6 +56,11 @@ pub fn Settings(
     on_sign_out: Callback<()>,
     /// The last row: P0.21 Delete account.
     on_delete: Callback<()>,
+    /// The app admin sees The app: Profile questions and Fonts (15 Dec, Figma 715:158082).
+    #[prop(optional, into)]
+    app_admin: Signal<bool>,
+    #[prop(optional)] on_profile_questions: Option<Callback<()>>,
+    #[prop(optional)] on_fonts: Option<Callback<()>>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |id: &'static str| Signal::derive(move || t(ui.lang.get(), id, None));
@@ -176,6 +181,15 @@ pub fn Settings(
                             {link("telegram", tr("contact-telegram"), "settings-link", nothing)}
                             {link("discord", Signal::stored("Discord".to_string()), "settings-discord-join", nothing)}
                             {link("github", tr("contact-github"), "settings-link", on_github)}
+                        </ListCard>
+                    </Show>
+                    <Show when=move || signed_in.get() && app_admin.get()>
+                        <SectionHeader title=tr("settings-the-app") />
+                        <ListCard>
+                            <ListRow title=tr("pq-title") end=RowEnd::Chevron
+                                on_click=on_profile_questions.unwrap_or(nothing) />
+                            <ListRow title=tr("fonts-title") end=RowEnd::Chevron
+                                on_click=on_fonts.unwrap_or(nothing) />
                         </ListCard>
                     </Show>
                     <SectionHeader title=tr("settings-about") />

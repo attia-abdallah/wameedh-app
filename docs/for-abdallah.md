@@ -2,6 +2,10 @@
 
 Everything that waits for you, and every decision taken while you were away. Each decision also sits in its decision note; this page only gathers them. Strike a line when it's done.
 
+## First to tackle after the plan (you, 15 Dec)
+
+- **A clear Edit button on someone's profile (P0.31 Person page).** It takes the place where Suspend and Close the account sit now (that spot is the right one for the main action). Suspend and Close the account move elsewhere; your first idea: they show at the top, where they are now, once Edit is clicked. Goes with "the app admin changes anyone's information" (For later, 14 Dec). Drawn in Figma first, then built.
+
 ## Steps only you can do
 
 1. ~~Make an account the app admin~~: done 12 Dec, the club account wameedhapp@gmail.com is the app admin (migration `app_admin`).
@@ -42,6 +46,19 @@ Everything that waits for you, and every decision taken while you were away. Eac
 | P0.21 Delete account, no username | Type your email instead ("Type your email to confirm") | full name; choose a username first; a fixed word |
 
 ## Calls I made (overrule any)
+
+- **Session summary, 15 Dec evening (for your review).**
+  - **Fonts (P0.44)** built and pushed; its calls are listed further down.
+  - **Audit log** opens from the Manage group (sidebar, the phone's Manage tab); the item opened nothing before.
+  - **Give a title, step 3**: the powers list was refused by the database (missing read grant); fixed, with a test, and the step now shows an error with Try again if the list fails.
+  - **The web app deploys itself** after CI passes on main (details below).
+  - **Ways in, drawn in Figma (saved as a version) and wired in the app:**
+    - Settings: a section **The app**, only for the app admin, before About: Profile questions, Fonts. Figma: P0.20 "app admin, scrolled" frames (PC and phone, English and Arabic).
+    - People: a section **Titles and powers** under the list: Titles and Who can give titles and powers (app admin), Powers (anyone who sees titles and powers). Figma: P0.30 "titles and powers links, scrolled" frames.
+    - On the phone, these pages now open inside the Manage tab and Settings, each with its back arrow; before, the phone couldn't reach them at all.
+    - Club: a **Past boards** row after Members, drawn in P6.01. It is wired when the Club page is built (phase 6); until then Past boards opens from Ctrl K on PC only.
+  - **Fonts slips fixed in Figma:** the phone bar (Upload only; Apply and Reset all end the list), "the Latin or Arabic column", Mon 7 Dec, French Apply = Appliquer (it said Candidater, applying for a position).
+  - **Noted for later:** the Edit button on a profile (at the top, first after the plan), the media team's posts and reels (to discuss), the People panel closing on an empty click.
 
 - **The web app now updates itself (you, 15 Dec: "make the modifications we make go into the live app directly").** Each push to main whose CI passes is deployed to app.wameedh.tech by GitHub Actions, about 10 minutes after the push. No tokens: it runs on GitHub's free machines (public repo) and Vercel's free plan (100 deploys a day). Desktop and Android builds still come only from a version tag, as drafts you publish. Database changes still go in by hand after CI passes, as before, so for a few minutes a new screen can be live before its database change; I apply it straight away.
 - **Give a title, step 3 empty (you, 15 Dec, with a screenshot): fixed.** Signed-in accounts weren't allowed to read the powers catalogue: the rules said everyone signed in reads it, but the table grant was missing (the test database gives it by default, this project doesn't, so the tests didn't see it). Granted, with a test; the step now fetches the catalogue itself and shows loading rows while it comes. I checked every other table read straight from the app: all have the grant. The fix reached the database a few minutes after the new build went live, so an app opened in between keeps its loading rows: reload once. Still to do: if the catalogue fails to load, step 3 should show the usual error with Try again rather than loading rows.
@@ -285,6 +302,7 @@ Everything that waits for you, and every decision taken while you were away. Eac
 ## Waiting on later phases
 
 - **Change someone's join date ("Member since"): it is in the design after all.** P0.31's "Filled by admins" has "Joined the club"; Member since follows it (the account's month while it is empty). The database keeps it now; changing it from the page comes with the field editor (P0.40b).
+- **For later (you, 15 Dec): People on PC, the person panel on the right closes when you click an empty place of the main screen.** Opening it by clicking someone stays as it is. Figma draws the panel always open with the first person picked (P0.30), so this changes the design: drawn in Figma first (the closed state, and what fills the right side then), with your yes.
 - **For later, to discuss (you, 15 Dec): the media team's social media posts and reels.** Whether the app should hold this work at all, and if so how. Your first thoughts: a place where the media team shares inspiration and guidelines with each other, and keeps them for the next generations of the media team. Open questions for the discussion: what the team uses today (and whether the app would only duplicate it), who sees it (media team only, or the whole club), and how it sits with the Media library (P5), which already holds the club's pictures and videos.
 - **For later (you, 14 Dec): the app admin opens an account for someone.** Made by an admin, the answers skip the format checks: a few students have 3 letters in their student ID, so there it isn't only digits. Drawn in Figma first.
 - **For later (you, 14 Dec): a stricter student ID check for people signing up themselves.** It starts with two 2-digit years side by side, the second the same as the first or one more: 2424, 2324, 2526 and 2626 pass, 2529 doesn't (it is not the year 2024). Your call before I build it: is "the same year twice" (2424) right, as you wrote, and is the rest still 8 digits (12 in all)?

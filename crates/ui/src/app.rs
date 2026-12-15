@@ -801,11 +801,14 @@ pub fn App() -> impl IntoView {
         let logged_out = Signal::stored(state == "signing" || state == "undo");
         let signed_in = Signal::stored(!matches!(state.as_str(), "visitor" | "signing" | "undo"));
         let offline = Signal::stored(state == "offline");
+        let admin = Signal::stored(state == "admin");
         let screen = move || {
             view! {
                 <Settings signed_in=signed_in offline=offline logged_out=logged_out on_undo=nothing
                     on_back=nothing on_terms=nothing on_github=nothing
-                    on_sign_out=nothing on_delete=nothing />
+                    on_sign_out=nothing on_delete=nothing
+                    app_admin=admin
+                    on_profile_questions=nothing on_fonts=nothing />
             }
         };
         return view! {
@@ -2306,6 +2309,70 @@ fn AppShell(
         PeopleState::Ready(list) => Some(list),
         _ => None,
     });
+    // One way to open each page, shared by Ctrl K, the rows that lead to it (People's
+    // Titles and powers, Settings' The app) and the phone (15 Dec: every page has a way in
+    // from the app).
+    let open_grant = Callback::new(move |_: ()| {
+        giving.set(None);
+        person_open.set(None);
+        powers_open.set(false);
+        titles_open.set(false);
+        if pc.get_untracked() {
+            pc_section.set("people");
+        }
+        grant_failed.set(None);
+        grant_state.set(GrantState::Loading);
+        grant_open.set(true);
+        if !people_loaded.get_untracked() {
+            load_people();
+        }
+        load_grant();
+    });
+    let open_titles = Callback::new(move |_: ()| {
+        giving.set(None);
+        person_open.set(None);
+        powers_open.set(false);
+        grant_open.set(false);
+        if pc.get_untracked() {
+            pc_section.set("people");
+        }
+        title_save.set(TitleSaveState::Idle);
+        titles_state.set(TitlesState::Loading);
+        titles_open.set(true);
+        load_titles();
+    });
+    let open_powers = Callback::new(move |_: ()| {
+        giving.set(None);
+        person_open.set(None);
+        titles_open.set(false);
+        grant_open.set(false);
+        if pc.get_untracked() {
+            pc_section.set("people");
+        }
+        powers_open.set(true);
+        load_powers();
+    });
+    let open_pq = Callback::new(move |_: ()| {
+        if pc.get_untracked() {
+            pc_section.set("settings");
+        }
+        pq_failed.set(None);
+        pq_list.set(MEMBERS);
+        pq_editing.set(None);
+        fonts_open.set(false);
+        pq_open.set(true);
+        load_pq();
+    });
+    let open_fonts = Callback::new(move |_: ()| {
+        if pc.get_untracked() {
+            pc_section.set("settings");
+        }
+        pq_open.set(false);
+        pq_editing.set(None);
+        fonts_state.set(FontsState::Idle);
+        fonts_open.set(true);
+        load_fonts();
+    });
     let palette_pages = Signal::derive(move || {
         let mut pages = vec![crate::controls::PaletteItem {
             icon: crate::icons::Icon::Club,
@@ -2322,20 +2389,7 @@ fn AppShell(
                 icon: crate::icons::Icon::People,
                 title: crate::i18n::t(ui.lang.get(), "grant-title", None),
                 meta: None,
-                run: Callback::new(move |_| {
-                    giving.set(None);
-                    person_open.set(None);
-                    powers_open.set(false);
-                    titles_open.set(false);
-                    pc_section.set("people");
-                    grant_failed.set(None);
-                    grant_state.set(GrantState::Loading);
-                    grant_open.set(true);
-                    if !people_loaded.get_untracked() {
-                        load_people();
-                    }
-                    load_grant();
-                }),
+                run: open_grant,
             });
         }
         if account.powers.with(|p| p.app_admin) {
@@ -2343,17 +2397,7 @@ fn AppShell(
                 icon: crate::icons::Icon::People,
                 title: crate::i18n::t(ui.lang.get(), "titles-title", None),
                 meta: None,
-                run: Callback::new(move |_| {
-                    giving.set(None);
-                    person_open.set(None);
-                    powers_open.set(false);
-                    grant_open.set(false);
-                    pc_section.set("people");
-                    title_save.set(TitleSaveState::Idle);
-                    titles_state.set(TitlesState::Loading);
-                    titles_open.set(true);
-                    load_titles();
-                }),
+                run: open_titles,
             });
         }
         if account.powers.with(|p| p.app_admin) {
@@ -2361,28 +2405,13 @@ fn AppShell(
                 icon: crate::icons::Icon::Manage,
                 title: crate::i18n::t(ui.lang.get(), "pq-title", None),
                 meta: None,
-                run: Callback::new(move |_| {
-                    pc_section.set("settings");
-                    pq_failed.set(None);
-                    pq_list.set(MEMBERS);
-                    pq_editing.set(None);
-                    fonts_open.set(false);
-                    pq_open.set(true);
-                    load_pq();
-                }),
+                run: open_pq,
             });
             pages.push(crate::controls::PaletteItem {
                 icon: crate::icons::Icon::Manage,
                 title: crate::i18n::t(ui.lang.get(), "fonts-title", None),
                 meta: None,
-                run: Callback::new(move |_| {
-                    pc_section.set("settings");
-                    pq_open.set(false);
-                    pq_editing.set(None);
-                    fonts_state.set(FontsState::Idle);
-                    fonts_open.set(true);
-                    load_fonts();
-                }),
+                run: open_fonts,
             });
         }
         if account.powers.with(|p| p.sees("audit_log")) {
@@ -2408,15 +2437,7 @@ fn AppShell(
             icon: crate::icons::Icon::People,
             title: crate::i18n::t(ui.lang.get(), "powers-title", None),
             meta: None,
-            run: Callback::new(move |_| {
-                giving.set(None);
-                person_open.set(None);
-                titles_open.set(false);
-                grant_open.set(false);
-                pc_section.set("people");
-                powers_open.set(true);
-                load_powers();
-            }),
+            run: open_powers,
         });
         pages
     });
@@ -2659,7 +2680,10 @@ fn AppShell(
                 offline=offline fetched_at=people_at phone=phone
                 on_retry=Callback::new(move |_| load_people())
                 on_open=open_person
-                on_give_title=open_give />
+                on_give_title=open_give
+                on_titles=Signal::derive(move || account.powers.with(|p| p.app_admin).then_some(open_titles))
+                on_powers=Signal::derive(move || account.powers.with(|p| p.sees("titles")).then_some(open_powers))
+                on_grant=Signal::derive(move || account.powers.with(|p| p.app_admin).then_some(open_grant)) />
         }
     };
 
@@ -3192,7 +3216,9 @@ fn AppShell(
         view! {
             <Settings signed_in=Signal::derive(move || account.signed_in()) offline=offline logged_out=Signal::derive(move || account.logging_out.with(Option::is_some)) on_undo=undo_log_out on_back=to_me on_terms=Callback::new(move |_| route.set(Route::Terms))
                 on_github=link_github on_sign_out=sign_out
-                on_delete=Callback::new(move |_| route.set(Route::DeleteAccount)) />
+                on_delete=Callback::new(move |_| route.set(Route::DeleteAccount))
+                app_admin=Signal::derive(move || account.powers.with(|p| p.app_admin))
+                on_profile_questions=open_pq on_fonts=open_fonts />
         }
     };
     // From the code screen: sign-up goes back to Create an account, an email change to
@@ -3281,7 +3307,27 @@ fn AppShell(
                 }.into_any()
             }
             Route::Settings => view! {
-                <Show when=move || pc.get() fallback=move || view! { <div class="settings-phone">{settings()}</div> }>
+                <Show when=move || pc.get() fallback=move || view! {
+                    <Show when=move || !pq_open.get() && !fonts_open.get()>
+                        <div class="settings-phone">{settings()}</div>
+                    </Show>
+                    <Show when=move || pq_open.get() && pq_editing.with(Option::is_none)>
+                        <ProfileQuestions state=pq_state list=pq_list phone=true failed=pq_failed
+                            on_reorder=pq_reorder on_delete=pq_delete on_add=pq_add on_edit=pq_edit
+                            on_retry=Callback::new(move |_| load_pq())
+                            on_back=Callback::new(move |_| pq_open.set(false)) />
+                    </Show>
+                    {move || pq_open.get().then(|| pq_editing.get()).flatten().map(|e| view! {
+                        <QuestionEditor editing=e state=qe_state phone=true
+                            on_save=qe_save on_remove=qe_remove
+                            on_back=Callback::new(move |_| pq_editing.set(None)) />
+                    })}
+                    <Show when=move || fonts_open.get()>
+                        <Fonts settings=fonts_settings.into() state=fonts_state phone=true
+                            on_upload=fonts_upload on_apply=fonts_apply on_reset=fonts_reset
+                            on_back=Callback::new(move |_| fonts_open.set(false)) />
+                    </Show>
+                }>
                     <PcShell expanded=sidebar tools=manage_tools selected=pc_section>{settings()}</PcShell>
                 </Show>
             }.into_any(),
@@ -3315,8 +3361,26 @@ fn AppShell(
                                         }
                                     }) />
                             </Show>
-                            <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::People)>
+                            <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::People) && !titles_open.get() && !powers_open.get() && !grant_open.get()>
                                 {people_screen(true)}
+                            </Show>
+                            <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::People) && titles_open.get()>
+                                <Titles state=titles_state catalogue=catalogue open=title_open save=title_save phone=true
+                                    on_save=save_title on_delete=delete_title
+                                    on_retry=Callback::new(move |_| { titles_state.set(TitlesState::Loading); load_titles() })
+                                    on_back=Callback::new(move |_| titles_open.set(false)) />
+                            </Show>
+                            <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::People) && powers_open.get()>
+                                <PowersList state=powers_state catalogue=catalogue phone=true
+                                    on_retry=Callback::new(move |_| load_powers())
+                                    on_back=Callback::new(move |_| powers_open.set(false)) />
+                            </Show>
+                            <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::People) && grant_open.get()>
+                                <GrantRight state=grant_state people=grant_people failed=grant_failed phone=true
+                                    on_add=Callback::new(move |id| change_grant(true, id))
+                                    on_take_back=Callback::new(move |id| change_grant(false, id))
+                                    on_retry=Callback::new(move |_| { grant_state.set(GrantState::Loading); load_grant() })
+                                    on_back=Callback::new(move |_| grant_open.set(false)) />
                             </Show>
                             <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::AuditLog)>
                                 <AuditLog state=audit_state catalogue=catalogue phone=true
