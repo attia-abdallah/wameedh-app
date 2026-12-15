@@ -2134,7 +2134,7 @@ fn AppShell(
         now
     });
     // P0.39 Audit log: Ctrl K "Audit log", inside People, for the audit_log power.
-    use crate::screens::audit::{AuditLog, AuditState};
+    use crate::screens::audit::{AuditLog, AuditState};
     let audit_state = RwSignal::new(AuditState::Loading);
     let load_audit = move || {
         audit_state.set(AuditState::Loading);
@@ -2307,7 +2307,7 @@ fn AppShell(
                     person_open.set(None);
                     powers_open.set(false);
                     titles_open.set(false);
-                    pc_section.set("people");
+                    pc_section.set("people");
                     grant_failed.set(None);
                     grant_state.set(GrantState::Loading);
                     grant_open.set(true);
@@ -2328,7 +2328,7 @@ fn AppShell(
                     person_open.set(None);
                     powers_open.set(false);
                     grant_open.set(false);
-                    pc_section.set("people");
+                    pc_section.set("people");
                     title_save.set(TitleSaveState::Idle);
                     titles_state.set(TitlesState::Loading);
                     titles_open.set(true);
@@ -2393,7 +2393,7 @@ fn AppShell(
                 person_open.set(None);
                 titles_open.set(false);
                 grant_open.set(false);
-                pc_section.set("people");
+                pc_section.set("people");
                 powers_open.set(true);
                 load_powers();
             }),
@@ -2405,7 +2405,7 @@ fn AppShell(
         tab.track();
         powers_open.set(false);
         titles_open.set(false);
-        grant_open.set(false);
+        grant_open.set(false);
     });
     // Opening the Audit log, from the sidebar, the Manage tab or Ctrl K, loads it.
     Effect::new(move |_| {
