@@ -131,15 +131,16 @@ pub async fn show(
     viewer: &str,
     person: &str,
 ) -> Result<Vec<u8>, Fail> {
-    // A person sees their own photo; the people power (view) sees anyone's (P0.30, P0.31).
+    // A person sees their own photo; everyone signed in sees an open account's (the
+    // public profile, P0.45); the people power (view) sees anyone's (P0.30, P0.31).
     if !is_uuid(person) || !is_uuid(viewer) {
         return Err(NOT_ALLOWED);
     }
     if viewer != person {
         let sees = db
             .json(
-                db.request(reqwest::Method::POST, "rpc/sees_people")
-                    .json(&json!({ "viewer": viewer })),
+                db.request(reqwest::Method::POST, "rpc/sees_photo")
+                    .json(&json!({ "viewer": viewer, "person": person })),
             )
             .await?;
         if sees != Value::Bool(true) {
