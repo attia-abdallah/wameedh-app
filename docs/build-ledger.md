@@ -266,10 +266,10 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.42 Unlock an answer | unlocking | phone, pc | 456:17322 / 134:23965 | yes | 14 Dec (`#unlock-unlocking`): Unlock shows Unlocking and keeps its width |
 | P0.42 Unlock an answer | done | phone, pc | 456:17490 / 134:24086 | yes | 14 Dec (`#unlock-done`): the dialog closes, the page reloads and says "Unlocked. Amina can change this answer once; it locks again when she saves" under the name, 720 wide; the Audit log shows the unlock with its reason |
 | P0.42 Unlock an answer | error | phone, pc | 456:17641 / 134:24209 | yes | 14 Dec (`#unlock-error`): "The answer is still locked. Try again. Error D-500" inside the dialog, the reason kept |
-| P0.43 Audience rule editor | full | phone, pc | 457:7710 / 35:5524 | | |
-| P0.43 Audience rule editor | nobody matches | phone, pc | 457:8858 / 135:26388 | | |
-| P0.43 Audience rule editor | unfinished rule | phone, pc | 457:9143 / 135:26579 | | |
-| P0.43 Audience rule editor | error | phone, pc | 457:9437 / 135:26776 | | |
+| P0.43 Audience rule editor | full | phone, pc | 457:7710 / 35:5524 | yes | 15 Dec (`#aud-full`, `-phone`, `-ar`): Who can see it (Anyone, no account; Accounts; Members; Conditions) and Who can apply (Same as who can see; Members; Conditions); conditions in boxes joined by "or", lines in a box by "and": a profile question, Title or Power, the comparison, the answer (several for "is one of"), a cross to remove; Add condition and Add group; Matches today beside (under on a phone) with the condition that keeps the most out. The editor is the reusable part: it is opened from a workshop's audience in P1.14 |
+| P0.43 Audience rule editor | nobody matches | phone, pc | 457:8858 / 135:26388 | yes | 15 Dec (`#aud-nobody`): "Nobody can see it", "Nobody can apply", and what to check |
+| P0.43 Audience rule editor | unfinished rule | phone, pc | 457:9143 / 135:26579 | yes | 15 Dec (`#aud-unfinished`): "The second condition has no answer picked. Pick one, or remove the condition"; the count leaves it out |
+| P0.43 Audience rule editor | error | phone, pc | 457:9437 / 135:26776 | yes | 15 Dec (`#aud-error`): "The audience didn't save. Your conditions are still here. Try again. Error D-500" |
 | P0.44 Fonts | full | phone, pc | 457:12431 / 73:14296 | | |
 | P0.44 Fonts | pick a font | phone, pc | 457:22061 / 421:93982 | | |
 | P0.44 Fonts | uploading | phone, pc | 457:13785 / 135:26973 | | |

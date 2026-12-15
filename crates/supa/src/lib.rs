@@ -6,6 +6,7 @@
 //! near this crate: it lives only in the Vercel server functions.
 
 pub mod account;
+pub mod audience;
 pub mod auth;
 pub mod drive;
 pub mod people;

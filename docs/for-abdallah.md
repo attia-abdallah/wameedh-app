@@ -243,6 +243,18 @@ Everything that waits for you, and every decision taken while you were away. Eac
   - **The reason is required** (Unlock waits for it), and the Audit log shows "Unlocked Amina Belkacem's answer to “…”" with the reason.
   - **"When she saves"** follows the person's gender (she, he, or they when it isn't set), like the other lines about a person.
   - The dialog on PC is 520 wide, as Figma draws it (the other confirms are 480).
+- **Calls I made on my own for the Audience rule editor (P0.43, 15 Dec), overrule any:**
+  - **Where you'll see it:** it is the part every audience uses, so it opens from a workshop's "Who can see and apply" when workshops are built (P1.14), then posts, pages and groups. Until then it only shows on its test page. Saving and counting live are wired there.
+  - **Boxes join with "or", lines in a box with "and"**, as Figma draws them. Add condition adds a line to the last box; Add group adds a new box.
+  - **Add condition and Add group under both parts:** Figma draws them once at the bottom, but then the "who can see" part could never get a second condition. Your call.
+  - **What a condition can be about:** the profile questions with set answers (Yes or no, a choice, a number), a title, or a power (can view / can edit). Free text, dates and files aren't offered: there's nothing fixed to compare with.
+  - **Comparisons:** is, is not, is one of (pick several); numbers also have is at least and is at most.
+  - **An unanswered question doesn't match**, so people who haven't answered don't see it until they answer, as Figma's "they see it once they do" says.
+  - **The count is over open accounts** (closed ones aren't counted). "Anyone, no account" says "Anyone can see it, even without an account", then how many accounts can apply.
+  - **The line under the count** names the condition that keeps the most people out; with a Yes or no question it says the other answer ("answered No"), otherwise "because of their answer to".
+  - **Nobody matches** says "No account matches these conditions. Check them, or join them with “or”." (Figma's wording named the two conditions; this works for any rule).
+  - **The back arrow on PC too**, like the question editor.
+  - Who may use it: anyone with an edit power (the plan says "Admin, edit powers").
 ## Waiting on later phases
 
 - **Change someone's join date ("Member since"): it is in the design after all.** P0.31's "Filled by admins" has "Joined the club"; Member since follows it (the account's month while it is empty). The database keeps it now; changing it from the page comes with the field editor (P0.40b).

@@ -46,6 +46,10 @@ select ok(app.audience_can(null, (select rule from r where name = 'members'), fa
 select ok(not app.audience_can('00000000-0000-7000-8000-000000000804', (select rule from r where name = 'members'), true), 'only members apply');
 select ok(app.audience_can('00000000-0000-7000-8000-000000000806', (select rule from r where name = 'unfinished'), false), 'an unfinished condition is left out');
 
+-- The accounts that answered Yes, counted here where every row can be read.
+insert into r values ('expected', to_jsonb((select count(*)::int from public.profiles p where p.closed_at is null
+  and exists (select 1 from public.profile_answers a join public.profile_questions q on q.id = a.question
+              where a.person = p.id and q.key = 'igee_student' and a.value = 'true'))));
 grant select on r to authenticated;
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000000804", "role": "authenticated"}';
@@ -53,9 +57,7 @@ select throws_ok($$select public.audience_count('{}')$$, '42501', null, 'a membe
 
 set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000000801", "role": "authenticated"}';
 select is((public.audience_count((select rule from r where name = 'igee')) ->> 'see')::int,
-  (select count(*)::int from public.profiles p where p.closed_at is null
-     and exists (select 1 from public.profile_answers a join public.profile_questions q on q.id = a.question
-                 where a.person = p.id and q.key = 'igee_student' and a.value = 'true')),
+  (select (rule #>> '{}')::int from r where name = 'expected'),
   'the count is the accounts that answered Yes');
 select ok((public.audience_count((select rule from r where name = 'igee')) -> 'worst' ->> 'failed')::int >= 1,
   'it says how many answered otherwise');

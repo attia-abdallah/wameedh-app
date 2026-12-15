@@ -9,7 +9,7 @@ mod code_field;
 mod icon_button;
 mod list_row;
 mod logo;
-mod menu;
+pub mod menu;
 mod palette;
 mod search_field;
 mod section_header;

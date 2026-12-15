@@ -13,6 +13,17 @@ use wasm_bindgen::JsCast;
 use super::sheet::Sheet;
 use crate::icons::{Icon, IconView};
 
+/// Joins the values of a menu where several can be picked.
+pub const MANY_SEP: &str = "\u{1f}";
+
+/// The values picked in a menu where several can be picked, in the order picked.
+pub fn split_many(all: &str) -> Vec<String> {
+    all.split(MANY_SEP)
+        .filter(|v| !v.is_empty())
+        .map(str::to_string)
+        .collect()
+}
+
 #[component]
 pub fn ChoiceMenu(
     /// The control's name: the sheet's title on a phone, the list's label everywhere.
@@ -29,11 +40,28 @@ pub fn ChoiceMenu(
     /// As wide as its control (a Select), instead of 220.
     #[prop(optional)]
     wide: bool,
+    /// Several can be picked (P0.43 "is one of"): `value` holds them joined by
+    /// [`MANY_SEP`], picking toggles one and the menu stays open.
+    #[prop(optional)]
+    many: bool,
 ) -> impl IntoView {
     let list = NodeRef::<html::Div>::new();
     let pick = move |v: String| {
-        value.set(v);
-        open.set(false);
+        if many {
+            value.update(|all| {
+                let mut picked = split_many(all);
+                match picked.iter().position(|p| *p == v) {
+                    Some(i) => {
+                        picked.remove(i);
+                    }
+                    None => picked.push(v),
+                }
+                *all = picked.join(MANY_SEP);
+            });
+        } else {
+            value.set(v);
+            open.set(false);
+        }
     };
     let rows = move |tall: bool| {
         options
@@ -42,7 +70,13 @@ pub fn ChoiceMenu(
             .map(|(v, l)| {
                 let chosen = {
                     let v = v.clone();
-                    move || value.get() == v
+                    move || {
+                        if many {
+                            value.with(|all| split_many(all).contains(&v))
+                        } else {
+                            value.get() == v
+                        }
+                    }
                 };
                 let v2 = v.clone();
                 view! {
@@ -137,7 +171,8 @@ pub fn ChoiceMenu(
     view! {
         <Show when=move || open.get() && !phone.get()>
             <div class="menu-away" on:click=move |_| open.set(false)></div>
-            <div class="menu" class:menu-wide=wide role="listbox" aria-label=title node_ref=list on:keydown=keys>
+            <div class="menu" class:menu-wide=wide role="listbox" aria-label=title
+                aria-multiselectable=many.then_some("true") node_ref=list on:keydown=keys>
                 {rows(false)}
             </div>
         </Show>

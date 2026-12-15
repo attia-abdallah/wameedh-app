@@ -786,3 +786,77 @@ unlock-done = Déverrouillée. { $name } peut changer cette réponse une fois ; 
 }
 audit-what-answer_unlocked = A déverrouillé la réponse de { $person } à « { $question } »
 audit-kind-answer_unlocked = Réponse déverrouillée
+
+## P0.43 Audience rule editor
+aud-title-page = Qui peut voir et postuler
+aud-see = Qui peut le voir
+aud-apply = Qui peut postuler
+aud-anyone = Tout le monde, sans compte
+aud-accounts = Comptes
+aud-members = Membres
+aud-conditions = Conditions
+aud-same = Comme qui peut voir
+aud-see-where = Montrer aux personnes dont
+aud-apply-where = Laisser postuler les personnes dont
+aud-and = et
+aud-or = ou
+aud-about = Sur quoi
+aud-compare = Comparaison
+aud-answer = Réponse
+aud-title = Titre
+aud-power = Pouvoir
+aud-yes = Oui
+aud-no = Non
+aud-op-is = est
+aud-op-is-not = n’est pas
+aud-op-one-of = est parmi
+aud-op-at-least = est au moins
+aud-op-at-most = est au plus
+aud-op-edit = peut modifier
+aud-op-view = peut voir
+aud-remove = Retirer la condition
+aud-add-condition = Ajouter une condition
+aud-add-group = Ajouter un groupe
+aud-today = Correspondances aujourd’hui
+aud-count-see = { $n ->
+    [one] 1 personne peut le voir
+   *[other] { $n } personnes peuvent le voir
+}
+aud-count-anyone = Tout le monde peut le voir, même sans compte
+aud-count-nobody = Personne ne peut le voir
+aud-count-apply = { $n } d’entre elles peuvent postuler
+aud-count-apply-accounts = { $n ->
+    [one] 1 compte peut postuler
+   *[other] { $n } comptes peuvent postuler
+}
+aud-count-nobody-apply = Personne ne peut postuler
+aud-why-answered = { $n ->
+    [one] 1 compte ne le voit pas car il a répondu { $answer } à « { $question } ».
+   *[other] { $n } comptes ne le voient pas car ils ont répondu { $answer } à « { $question } ».
+}
+aud-why-answer = { $n ->
+    [one] 1 compte ne le voit pas à cause de sa réponse à « { $question } ».
+   *[other] { $n } comptes ne le voient pas à cause de leur réponse à « { $question } ».
+}
+aud-why-unanswered = { $n ->
+    [one] 1 n’a pas encore répondu ; il le verra une fois fait.
+   *[other] { $n } n’ont pas encore répondu ; ils le verront une fois fait.
+}
+aud-why-unanswered-only = { $n ->
+    [one] 1 compte n’a pas encore répondu à « { $question } ».
+   *[other] { $n } comptes n’ont pas encore répondu à « { $question } ».
+}
+aud-why-nobody = Aucun compte ne remplit ces conditions. Vérifie-les, ou relie-les par « ou ».
+aud-unfinished = La { $nth } condition n’a pas de réponse choisie. Choisis-en une, ou retire la condition
+aud-failed = L’audience n’a pas été enregistrée. Tes conditions sont toujours là. Réessaie. Erreur { $code }
+aud-nth-1 = première
+aud-nth-2 = deuxième
+aud-nth-3 = troisième
+aud-nth-4 = quatrième
+aud-nth-5 = cinquième
+aud-nth-6 = sixième
+aud-nth-7 = septième
+aud-nth-8 = huitième
+aud-nth-9 = neuvième
+aud-nth-10 = dixième
+aud-nth-other = numéro { $n }

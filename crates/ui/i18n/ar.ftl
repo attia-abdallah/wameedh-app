@@ -795,3 +795,65 @@ unlock-done = فُتحت. يمكن لـ{ $name } تغيير هذه الإجاب�
 }
 audit-what-answer_unlocked = فتح إجابة { $person } عن «{ $question }»
 audit-kind-answer_unlocked = إجابة مفتوحة
+
+## P0.43 Audience rule editor
+aud-title-page = من يرى ومن يتقدّم
+aud-see = من يمكنه رؤيته
+aud-apply = من يمكنه التقدّم
+aud-anyone = أي أحد، بلا حساب
+aud-accounts = الحسابات
+aud-members = الأعضاء
+aud-conditions = شروط
+aud-same = مثل من يراه
+aud-see-where = أظهره لمن
+aud-apply-where = اسمح بالتقدّم لمن
+aud-and = و
+aud-or = أو
+aud-about = عمّ يتعلّق
+aud-compare = المقارنة
+aud-answer = الإجابة
+aud-title = اللقب
+aud-power = الصلاحية
+aud-yes = نعم
+aud-no = لا
+aud-op-is = هو
+aud-op-is-not = ليس
+aud-op-one-of = أحد
+aud-op-at-least = على الأقل
+aud-op-at-most = على الأكثر
+aud-op-edit = يمكنه التعديل
+aud-op-view = يمكنه العرض
+aud-remove = إزالة الشرط
+aud-add-condition = إضافة شرط
+aud-add-group = إضافة مجموعة
+aud-today = المطابقون اليوم
+aud-count-see = { $n ->
+    [one] شخص واحد يمكنه رؤيته
+   *[other] { $n } شخصًا يمكنهم رؤيته
+}
+aud-count-anyone = يمكن لأي أحد رؤيته، حتى بلا حساب
+aud-count-nobody = لا أحد يمكنه رؤيته
+aud-count-apply = { $n } منهم يمكنهم التقدّم
+aud-count-apply-accounts = { $n ->
+    [one] حساب واحد يمكنه التقدّم
+   *[other] { $n } حسابًا يمكنها التقدّم
+}
+aud-count-nobody-apply = لا أحد يمكنه التقدّم
+aud-why-answered = { $n } حسابًا لا يرونه لأنهم أجابوا { $answer } عن «{ $question }».
+aud-why-answer = { $n } حسابًا لا يرونه بسبب إجابتهم عن «{ $question }».
+aud-why-unanswered = { $n } لم يجيبوا بعد؛ يرونه حين يجيبون.
+aud-why-unanswered-only = { $n } حسابًا لم يجيبوا عن «{ $question }» بعد.
+aud-why-nobody = لا يطابق أي حساب هذه الشروط. راجعها، أو اربطها بـ«أو».
+aud-unfinished = الشرط { $nth } بلا إجابة مختارة. اختر واحدة، أو أزل الشرط
+aud-failed = لم يُحفظ الجمهور. شروطك ما زالت هنا. حاول مجددًا. الخطأ { $code }
+aud-nth-1 = الأول
+aud-nth-2 = الثاني
+aud-nth-3 = الثالث
+aud-nth-4 = الرابع
+aud-nth-5 = الخامس
+aud-nth-6 = السادس
+aud-nth-7 = السابع
+aud-nth-8 = الثامن
+aud-nth-9 = التاسع
+aud-nth-10 = العاشر
+aud-nth-other = رقم { $n }

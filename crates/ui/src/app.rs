@@ -1041,6 +1041,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::unlock::UnlockPreview state=state /></main> }
             .into_any();
     }
+    // address: #aud-{full,nobody,unfinished,error}[-ar|-fr][-day][-phone] | P0.43 Audience rule editor | Figma's Embedded Systems (35:5524) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#aud-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::audience::AudiencePreview state=state /></main> }
+            .into_any();
+    }
     // address: #suspend-{full,ban,suspending,error,done}[-ar|-fr][-day][-phone] | P0.36 Suspend or ban | Figma's Amina Belkacem (34:4627) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()

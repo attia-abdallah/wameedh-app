@@ -333,7 +333,12 @@ pub enum Lasts {
 }
 
 impl Supa {
-    async fn rpc(&self, session: &Session, name: &str, body: Value) -> Result<Value, ErrorCode> {
+    pub(crate) async fn rpc(
+        &self,
+        session: &Session,
+        name: &str,
+        body: Value,
+    ) -> Result<Value, ErrorCode> {
         let res = self
             .http
             .post(format!("{}/rest/v1/rpc/{name}", self.config.url))

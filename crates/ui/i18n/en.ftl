@@ -789,3 +789,77 @@ unlock-done = Unlocked. { $name } can change this answer once; it locks again wh
 }
 audit-what-answer_unlocked = Unlocked { $person }’s answer to “{ $question }”
 audit-kind-answer_unlocked = Answer unlocked
+
+## P0.43 Audience rule editor
+aud-title-page = Who can see and apply
+aud-see = Who can see it
+aud-apply = Who can apply
+aud-anyone = Anyone, no account
+aud-accounts = Accounts
+aud-members = Members
+aud-conditions = Conditions
+aud-same = Same as who can see
+aud-see-where = Show to people where
+aud-apply-where = Let people apply where
+aud-and = and
+aud-or = or
+aud-about = What it is about
+aud-compare = Comparison
+aud-answer = Answer
+aud-title = Title
+aud-power = Power
+aud-yes = Yes
+aud-no = No
+aud-op-is = is
+aud-op-is-not = is not
+aud-op-one-of = is one of
+aud-op-at-least = is at least
+aud-op-at-most = is at most
+aud-op-edit = can edit
+aud-op-view = can view
+aud-remove = Remove the condition
+aud-add-condition = Add condition
+aud-add-group = Add group
+aud-today = Matches today
+aud-count-see = { $n ->
+    [one] 1 person can see it
+   *[other] { $n } people can see it
+}
+aud-count-anyone = Anyone can see it, even without an account
+aud-count-nobody = Nobody can see it
+aud-count-apply = { $n } of them can apply
+aud-count-apply-accounts = { $n ->
+    [one] 1 account can apply
+   *[other] { $n } accounts can apply
+}
+aud-count-nobody-apply = Nobody can apply
+aud-why-answered = { $n ->
+    [one] 1 account doesn’t see it because it answered { $answer } to “{ $question }”.
+   *[other] { $n } accounts don’t see it because they answered { $answer } to “{ $question }”.
+}
+aud-why-answer = { $n ->
+    [one] 1 account doesn’t see it because of its answer to “{ $question }”.
+   *[other] { $n } accounts don’t see it because of their answer to “{ $question }”.
+}
+aud-why-unanswered = { $n ->
+    [one] 1 hasn’t answered yet; it sees it once it does.
+   *[other] { $n } haven’t answered yet; they see it once they do.
+}
+aud-why-unanswered-only = { $n ->
+    [one] 1 account hasn’t answered “{ $question }” yet.
+   *[other] { $n } accounts haven’t answered “{ $question }” yet.
+}
+aud-why-nobody = No account matches these conditions. Check them, or join them with “or”.
+aud-unfinished = The { $nth } condition has no answer picked. Pick one, or remove the condition
+aud-failed = The audience didn’t save. Your conditions are still here. Try again. Error { $code }
+aud-nth-1 = first
+aud-nth-2 = second
+aud-nth-3 = third
+aud-nth-4 = fourth
+aud-nth-5 = fifth
+aud-nth-6 = sixth
+aud-nth-7 = seventh
+aud-nth-8 = eighth
+aud-nth-9 = ninth
+aud-nth-10 = tenth
+aud-nth-other = number { $n }
