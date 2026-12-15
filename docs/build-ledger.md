@@ -8,7 +8,14 @@ Every Figma frame is built and checked against Figma. This file is how none gets
 - **Devices** says whether the state is drawn for phone, PC (or web), or both. A state drawn for one device only is still built for the other from the same rules: the phone layout under 840 px, the PC layout above (screen map 1).
 - **Figma** gives the node ids of the Night English frames. Open one with `https://www.figma.com/design/3uarixcxdouE5SGY4vUOf7?node-id=<id with - for :>`.
 - **Built** is ticked when the state is in the code.
-- **Matched** is ticked when screenshots of all five variants were put next to their Figma frames and every difference was fixed.
+- **Matched** is ticked when the screenshots below were put next to their Figma frames and every difference was fixed.
+
+**How states are checked (from 15 Dec, abdallah; rows matched before then followed the older rule or say what they covered):**
+- English: every state on PC; on phone, the main state and every state with its own phone layout (a sheet, a bottom bar, a banner that moves).
+- Arabic: the main state on PC and on phone, and every sheet or bottom bar on phone.
+- French: once per phase, for text that is too long (a phase row at the end of each phase says when).
+- Themes: Night per screen; Frostlight once per phase.
+- Screenshots: `node tools/shot.mjs <address> <file.png> <width> <height>` against the dev build, which draws the page at exactly that size. Headless Edge alone can't make a window under about 490 wide, so a 393 phone sat inside a wider page and right-to-left sheets came out shifted; that is fixed (15 Dec) and the Arabic sheets of Unlock (P0.42) and Suspend (P0.36) were shot again and are right.
 
 A phase is done only when every row has both ticks and abdallah has signed off the phase's pre-release build.
 

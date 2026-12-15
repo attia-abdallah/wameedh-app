@@ -60,7 +60,7 @@ The Figma design is built **exactly**: screen by screen, state by state, everyth
    - Motion, keyboard, RTL and accessibility come from the rules even where a frame can't show them.
 
 **After building it**
-4. **Compare it to Figma.** Screenshot the built screen in every state, theme, language and layout, and put each next to its Figma frame. Fix every difference in spacing, type, colour, copy, order or alignment before moving on.
+4. **Compare it to Figma.** Screenshot the built screen in every state, theme, language and layout, and put each next to its Figma frame. Fix every difference in spacing, type, colour, copy, order or alignment before moving on. **Changed 15 Dec (abdallah):** not every variant per screen. English: every state on PC; on phone the main state and every state with its own phone layout (a sheet, a bottom bar, a banner that moves). Arabic: the main state on PC and phone, and every sheet or bottom bar on phone. French once per phase for text that is too long; Frostlight once per phase. Screenshots with `tools/shot.mjs` at the exact size.
 5. **Run the checklist:** design-rules.md section 25 and the identity checklist.
 6. **Keep a ledger:** `docs/build-ledger.md` lists every Figma frame with its built status, so no screen or state is ever forgotten. A phase is done only when every row of that phase is built and matched.
 7. **Changes go to Figma first.** If building shows that a design must change, the change goes into Figma first with abdallah's yes, then `design/screens/` is exported again, then the code follows.

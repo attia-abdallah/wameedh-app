@@ -255,6 +255,13 @@ Everything that waits for you, and every decision taken while you were away. Eac
   - **Nobody matches** says "No account matches these conditions. Check them, or join them with “or”." (Figma's wording named the two conditions; this works for any rule).
   - **The back arrow on PC too**, like the question editor.
   - Who may use it: anyone with an edit power (the plan says "Admin, edit powers").
+- **How screens are checked against Figma, changed 15 Dec (your friend's prompt, with my two changes, you said yes):**
+  - English: every state on PC; on phone the main state and every state with its own phone layout (a sheet, a bottom bar, a banner that moves). That last part is my change: otherwise a phone-only layout could break unseen.
+  - Arabic: the main state on PC and phone, and every sheet or bottom bar on phone.
+  - French once per phase (for text that's too long), Frostlight once per phase.
+  - My other change: the rule is written in CLAUDE.md and the build plan too, not only the ledger and my memory, so the next session and Antigravity don't read two rules that disagree.
+  - **The screenshot tool is fixed:** headless Edge can't draw a window narrower than about 490, so the 393 phone sat inside a wider page and Arabic sheets came out pushed sideways. The new tool (`tools/shot.mjs`) sets the page size directly. Unlock and Suspend in Arabic on phone are now shot right.
+  - **A real bug the old shots hid, fixed:** English typed into a field in the Arabic app put its full stop at the start (".She wrote it…"). Every text field now takes the direction of what's typed in it.
 ## Waiting on later phases
 
 - **Change someone's join date ("Member since"): it is in the design after all.** P0.31's "Filled by admins" has "Joined the club"; Member since follows it (the account's month while it is empty). The database keeps it now; changing it from the page comes with the field editor (P0.40b).

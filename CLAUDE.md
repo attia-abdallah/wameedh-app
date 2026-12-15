@@ -4,7 +4,14 @@ You are working with abdallah on **Wameedh**, the app of the Wameedh Scientific 
 
 **Where we are (11 Dec 2026):** the design is signed off (9 Dec) and the build decisions are made (10 and 11 Dec): **building has started**. The plan, the stack details and the order of work are in `docs/decisions/2026-12-10-build-decisions.md`. The app is published only when the whole app is done.
 
-**The rule above all others when building (abdallah, 11 Dec):** build the Figma design **exactly**, screen by screen, state by state, everything. Before a screen, understand the feature from `docs/your-vision.md` and its decisions, and build with that understanding; apply the identity guide, design rules, screen map, states audit and error codes too. Compare every built state with its Figma frame side by side and track it in `docs/build-ledger.md`. If something must change, it changes in Figma first, with abdallah's yes.
+**The rule above all others when building (abdallah, 11 Dec):** build the Figma design **exactly**, screen by screen, state by state, everything. Before a screen, understand the feature from `docs/your-vision.md` and its decisions, and build with that understanding; apply the identity guide, design rules, screen map, states audit and error codes too. Compare built states with their Figma frames side by side, as set out just below, and track them in `docs/build-ledger.md`. If something must change, it changes in Figma first, with abdallah's yes.
+
+**How each screen is checked against Figma (decided 15 Dec, abdallah):**
+- **English:** every state on PC; on phone, the main state and every state that has its own phone layout (a sheet, a bottom bar, a banner that moves).
+- **Arabic:** the main state on PC and on phone, and every sheet or bottom bar on phone.
+- **French:** once per phase, for text that's too long, not per screen.
+- **Themes:** Night per screen; Frostlight once per phase.
+- Screenshots come from `tools/shot.mjs`, which draws the page at exactly the asked size (a phone at 393 wide, nothing around it; headless Edge alone can't go under about 490 wide, which shifted right-to-left sheets).
 
 - `design/`: the signed-off Figma design. `design/README.md` has the file link, how it is organised, and how to export it; `design/figma/Wameedh app.fig` is the whole file (29 MB, saved 9 Dec; open it in Figma with Import); `design/screens/` holds the exported screens; `design/stand-in-photos/` holds the generated pictures used only in the mockups.
 

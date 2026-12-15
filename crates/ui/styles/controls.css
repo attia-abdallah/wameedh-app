@@ -91,6 +91,10 @@
 .field-box.field-error { box-shadow: inset 0 0 0 2px var(--error); }
 .field-box .icon { color: var(--muted); }
 .field-error .icon { color: var(--error); }
+/* What a person types takes its own direction (15 Dec): English typed in the Arabic app
+   reads left to right with its full stop at the end, Arabic in the English app the
+   other way; an empty field follows the screen. */
+input.field-input, textarea.field-input { unicode-bidi: plaintext; }
 .field-input {
   flex: 1; min-inline-size: 0;
   padding: 0; border: 0; outline: none;
