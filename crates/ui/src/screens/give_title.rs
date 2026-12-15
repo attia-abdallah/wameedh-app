@@ -18,7 +18,7 @@ use wameedh_supa::people::{Catalogue, GivableTitle, GivenPower, Lasts, Person};
 use crate::app::Ui;
 use crate::controls::{
     Button, ButtonKind, Checkbox, IconButton, ListCard, ListRow, RowEnd, Select, SelectOption,
-    SkeletonRow, TextField,
+    SkeletonRow, StateBlock, TextField,
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
@@ -99,6 +99,12 @@ pub fn GiveTitle(
     #[prop(optional)]
     start_step: Option<u8>,
     #[prop(optional)] start_ticked: Option<Vec<String>>,
+    /// The catalogue didn't load: its error code, for step 3.
+    #[prop(optional, into)]
+    catalogue_error: Option<Signal<Option<String>>>,
+    /// Step 3's Try again, when the catalogue didn't load.
+    #[prop(optional)]
+    on_retry_catalogue: Option<Callback<()>>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
@@ -333,6 +339,19 @@ pub fn GiveTitle(
         };
         let cat = catalogue.get();
         if cat.powers.is_empty() {
+            if let Some(code) = catalogue_error.and_then(|e| e.get()) {
+                let mut a = FluentArgs::new();
+                a.set("code", code);
+                let retry = on_retry_catalogue.unwrap_or(Callback::new(|_| ()));
+                return view! {
+                    <StateBlock icon=Icon::Alert title=t(lang, "powers-error", None)
+                        body=t(lang, "server-error", Some(&a))
+                        action=Box::new(move || view! {
+                            <Button label=tr("me-retry") kind=ButtonKind::Secondary on_click=retry />
+                        }.into_any()) />
+                }
+                .into_any();
+            }
             // The catalogue is still on its way.
             return view! {
                 <p class="give-lead t-body">{lead}</p>

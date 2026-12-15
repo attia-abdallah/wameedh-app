@@ -1858,10 +1858,30 @@ fn AppShell(
     let give_state = RwSignal::new(GiveState::Idle);
     let givable = RwSignal::new(None::<Vec<wameedh_supa::people::GivableTitle>>);
     let gives_titles = Signal::derive(move || account.powers.with(|p| p.get("titles").edit));
+    // Step 3 lists the powers from the catalogue: Give a title fetches it too, in case
+    // People's own load didn't bring it, and says so when it can't.
+    let catalogue_error = RwSignal::new(None::<String>);
+    let fetch_catalogue = move || {
+        catalogue_error.set(None);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                catalogue_error.set(Some("D-503".into()));
+                return;
+            };
+            if catalogue.with_untracked(|c| c.powers.is_empty()) {
+                match supa.power_catalogue(&s).await {
+                    Ok(c) => catalogue.set(c),
+                    Err(code) => catalogue_error.set(Some(code.as_str().into())),
+                }
+            }
+        });
+    };
     let open_give = Callback::new(move |who: Option<String>| {
         give_state.set(GiveState::Idle);
         givable.set(None);
         giving.set(Some(who));
+        fetch_catalogue();
         if !people_loaded.get_untracked() {
             load_people();
         }
@@ -1870,13 +1890,6 @@ fn AppShell(
             else {
                 return;
             };
-            // Step 3 lists the powers from the catalogue: fetch it here too, in case
-            // People's own load didn't bring it.
-            if catalogue.with_untracked(|c| c.powers.is_empty())
-                && let Ok(c) = supa.power_catalogue(&s).await
-            {
-                catalogue.set(c);
-            }
             if let Ok(list) = supa.titles_to_give(&s).await {
                 givable.set(Some(list));
             }
@@ -1920,13 +1933,13 @@ fn AppShell(
         match start {
             Some(id) => view! {
                 <GiveTitle people=people_now titles=givable catalogue=catalogue start_person=id today=today
-                    state=give_state phone=phone on_give=give_now
+                    state=give_state phone=phone on_give=give_now catalogue_error=catalogue_error on_retry_catalogue=Callback::new(move |_| fetch_catalogue())
                     on_cancel=Callback::new(move |_| giving.set(None))
                     on_open_profile=Callback::new(move |id: String| { giving.set(None); open_person.run(id) }) />
             }.into_any(),
             None => view! {
                 <GiveTitle people=people_now titles=givable catalogue=catalogue today=today
-                    state=give_state phone=phone on_give=give_now
+                    state=give_state phone=phone on_give=give_now catalogue_error=catalogue_error on_retry_catalogue=Callback::new(move |_| fetch_catalogue())
                     on_cancel=Callback::new(move |_| giving.set(None))
                     on_open_profile=Callback::new(move |id: String| { giving.set(None); open_person.run(id) }) />
             }.into_any(),
