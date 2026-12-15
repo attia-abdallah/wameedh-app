@@ -332,6 +332,14 @@ pub fn GiveTitle(
             _ => t(lang, "give-powers-lead-many", Some(&a)),
         };
         let cat = catalogue.get();
+        if cat.powers.is_empty() {
+            // The catalogue is still on its way.
+            return view! {
+                <p class="give-lead t-body">{lead}</p>
+                {(0..4).map(|_| view! { <SkeletonRow /> }).collect_view()}
+            }
+            .into_any();
+        }
         let base = defaults_now.get();
         let groups = cat
             .grouped()

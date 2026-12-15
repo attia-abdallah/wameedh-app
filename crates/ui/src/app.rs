@@ -1870,6 +1870,13 @@ fn AppShell(
             else {
                 return;
             };
+            // Step 3 lists the powers from the catalogue: fetch it here too, in case
+            // People's own load didn't bring it.
+            if catalogue.with_untracked(|c| c.powers.is_empty())
+                && let Ok(c) = supa.power_catalogue(&s).await
+            {
+                catalogue.set(c);
+            }
             if let Ok(list) = supa.titles_to_give(&s).await {
                 givable.set(Some(list));
             }
