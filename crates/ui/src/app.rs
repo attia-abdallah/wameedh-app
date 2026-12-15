@@ -2134,8 +2134,7 @@ fn AppShell(
         now
     });
     // P0.39 Audit log: Ctrl K "Audit log", inside People, for the audit_log power.
-    use crate::screens::audit::{AuditLog, AuditState};
-    let audit_open = RwSignal::new(false);
+    use crate::screens::audit::{AuditLog, AuditState};
     let audit_state = RwSignal::new(AuditState::Loading);
     let load_audit = move || {
         audit_state.set(AuditState::Loading);
@@ -2308,8 +2307,7 @@ fn AppShell(
                     person_open.set(None);
                     powers_open.set(false);
                     titles_open.set(false);
-                    pc_section.set("people");
-                    audit_open.set(false);
+                    pc_section.set("people");
                     grant_failed.set(None);
                     grant_state.set(GrantState::Loading);
                     grant_open.set(true);
@@ -2330,8 +2328,7 @@ fn AppShell(
                     person_open.set(None);
                     powers_open.set(false);
                     grant_open.set(false);
-                    pc_section.set("people");
-                    audit_open.set(false);
+                    pc_section.set("people");
                     title_save.set(TitleSaveState::Idle);
                     titles_state.set(TitlesState::Loading);
                     titles_open.set(true);
@@ -2379,9 +2376,8 @@ fn AppShell(
                     powers_open.set(false);
                     titles_open.set(false);
                     grant_open.set(false);
-                    pc_section.set("people");
-                    audit_open.set(true);
-                    load_audit();
+                    // The Audit log is its own tool in the Manage group (screen map).
+                    pc_section.set("audit");
                 }),
             });
         }
@@ -2397,8 +2393,7 @@ fn AppShell(
                 person_open.set(None);
                 titles_open.set(false);
                 grant_open.set(false);
-                pc_section.set("people");
-                audit_open.set(false);
+                pc_section.set("people");
                 powers_open.set(true);
                 load_powers();
             }),
@@ -2410,8 +2405,13 @@ fn AppShell(
         tab.track();
         powers_open.set(false);
         titles_open.set(false);
-        grant_open.set(false);
-        audit_open.set(false);
+        grant_open.set(false);
+    });
+    // Opening the Audit log, from the sidebar, the Manage tab or Ctrl K, loads it.
+    Effect::new(move |_| {
+        if pc_section.get() == "audit" || phone_tool.get() == Some(Tool::AuditLog) {
+            load_audit();
+        }
     });
     let person_name = Signal::derive(move || match person_state.get() {
         PageState::Ready(p) => p.full_name.clone(),
@@ -3288,14 +3288,20 @@ fn AppShell(
                             <Show when=move || tab.get() == TabId::Manage && phone_tool.get().is_none()>
                                 <crate::screens::manage::Manage tools=manage_tools
                                     on_tool=Callback::new(move |t: Tool| {
-                                        // Only People is built; the other tools open with their phases.
-                                        if t == Tool::People {
+                                        // People and the Audit log are built; the other tools open
+                                        // with their phases.
+                                        if t == Tool::People || t == Tool::AuditLog {
                                             phone_tool.set(Some(t));
                                         }
                                     }) />
                             </Show>
                             <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::People)>
                                 {people_screen(true)}
+                            </Show>
+                            <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::AuditLog)>
+                                <AuditLog state=audit_state catalogue=catalogue phone=true
+                                    on_retry=Callback::new(move |_| load_audit())
+                                    on_back=Callback::new(move |_| phone_tool.set(None)) />
                             </Show>
                         </PhoneShell>
                     </Show>
@@ -3314,7 +3320,7 @@ fn AppShell(
                                 on_save=save_title on_delete=delete_title
                                 on_retry=Callback::new(move |_| { titles_state.set(TitlesState::Loading); load_titles() }) />
                         </Show>
-                        <Show when=move || pc_section.get() == "people" && audit_open.get()>
+                        <Show when=move || pc_section.get() == "audit">
                             <AuditLog state=audit_state catalogue=catalogue phone=false
                                 on_retry=Callback::new(move |_| load_audit()) />
                         </Show>
@@ -3342,9 +3348,9 @@ fn AppShell(
                                 on_upload=fonts_upload on_apply=fonts_apply on_reset=fonts_reset />
                         </Show>
                         <Show when=move || pc_section.get() == "settings" && !pq_open.get() && !fonts_open.get()>{settings()}</Show>
-                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && !audit_open.get() && giving.get().is_none() && person_open.get().is_none()>{people_screen(false)}</Show>
-                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && !audit_open.get() && giving.get().is_none() && person_open.get().is_some()>{person_screen(false)}</Show>
-                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && !audit_open.get() && giving.get().is_some()>{move || give_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_none() && person_open.get().is_none()>{people_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_none() && person_open.get().is_some()>{person_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_some()>{move || give_screen(false)}</Show>
                     </PcShell>
                 </Show>
             }.into_any(),
