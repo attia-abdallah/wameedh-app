@@ -261,7 +261,15 @@ Everything that waits for you, and every decision taken while you were away. Eac
   - French once per phase (for text that's too long), Frostlight once per phase.
   - My other change: the rule is written in CLAUDE.md and the build plan too, not only the ledger and my memory, so the next session and Antigravity don't read two rules that disagree.
   - **The screenshot tool is fixed:** headless Edge can't draw a window narrower than about 490, so the 393 phone sat inside a wider page and Arabic sheets came out pushed sideways. The new tool (`tools/shot.mjs`) sets the page size directly. Unlock and Suspend in Arabic on phone are now shot right.
-  - **A real bug the old shots hid, fixed:** English typed into a field in the Arabic app put its full stop at the start (".She wrote it…"). Every text field now takes the direction of what's typed in it.
+  - **A real bug the old shots hid, fixed:** English typed into a field in the Arabic app put its full stop at the start (".She wrote it…"). Every text field now takes the direction of what's typed in it.
+- **Every page gets a way in from the app, not only Ctrl K (you, 15 Dec: "the closest possible to what we already have, and what our vision and guidelines say").** Seven pages opened only from Ctrl K, so on a phone they couldn't be reached at all; Figma lights a section for each but never drew the way in. Where each goes (my call from the screen map, the vision and Figma; overrule any):
+  - **Audit log:** the sidebar's Manage group and the phone's Manage tab, as already decided (screen map, Figma P0.05). The item was there but opened nothing: a bug, fixed without a design change.
+  - **Titles, Powers list, Who can give titles:** links on the People page. The screen map gives the admin "People, titles and powers" together and Figma lights People on all three.
+  - **Profile questions, Fonts:** a section of Settings only the app admin sees ("The app"); Figma lights Settings on both. Later app-wide things (integration keys and the like) go there too.
+  - **Past boards:** Club, which Figma lights; the vision keeps past boards with the club's story (About, Members).
+  - Same pattern as the vision already uses (Upload limits sit in Media's settings, P5.14), and R15: no power, no link.
+  - Next: finish Fonts, then draw these in Figma (phone and PC, English and Arabic), show you, then build.
+
 ## Waiting on later phases
 
 - **Change someone's join date ("Member since"): it is in the design after all.** P0.31's "Filled by admins" has "Joined the club"; Member since follows it (the account's month while it is empty). The database keeps it now; changing it from the page comes with the field editor (P0.40b).
