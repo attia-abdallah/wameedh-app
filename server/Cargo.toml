@@ -41,6 +41,10 @@ name = "photo"
 path = "api/photo.rs"
 
 [[bin]]
+name = "font"
+path = "api/font.rs"
+
+[[bin]]
 name = "recover-start"
 path = "api/recover/start.rs"
 

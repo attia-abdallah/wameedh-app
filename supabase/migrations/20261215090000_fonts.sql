@@ -90,8 +90,8 @@ begin
   end loop;
   delete from public.font_choices where true;
   insert into public.font_choices (kind, script, font)
-  select c ->> 'kind', c ->> 'script', c ->> 'font'
-  from jsonb_array_elements(coalesce(choices, '[]'::jsonb)) as e (c);
+  select e.pick ->> 'kind', e.pick ->> 'script', e.pick ->> 'font'
+  from jsonb_array_elements(coalesce(choices, '[]'::jsonb)) as e (pick);
 end;
 $$;
 comment on function public.save_fonts(jsonb) is 'P0.44: the app admin sets the font of each kind of text.';

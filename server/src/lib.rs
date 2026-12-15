@@ -9,6 +9,7 @@
 
 pub mod account;
 pub mod drive;
+pub mod font;
 pub mod mail;
 pub mod photo;
 pub mod recover;
@@ -107,6 +108,20 @@ pub fn bytes_response(
         .status(200)
         .header("Content-Type", mime)
         .header("Cache-Control", "private, max-age=3600")
+        .body(ResponseBody::from(bytes))?)
+}
+
+/// A file anyone may load and keep for a year (a font, which never changes once
+/// uploaded).
+pub fn lasting_response(
+    bytes: Vec<u8>,
+    mime: &str,
+    origin: Option<&str>,
+) -> Result<Response<ResponseBody>, Error> {
+    Ok(with_cors(Response::builder(), origin)
+        .status(200)
+        .header("Content-Type", mime)
+        .header("Cache-Control", "public, max-age=31536000, immutable")
         .body(ResponseBody::from(bytes))?)
 }
 
