@@ -13,7 +13,7 @@ insert into public.title_holders (person, title)
 select '00000000-0000-7000-8000-000000003001', id from public.titles where builtin = 'app_admin';
 insert into public.title_holders (person, title)
 select '00000000-0000-7000-8000-000000003002', id from public.titles where builtin = 'media_team';
-update public.profiles set phone = '0661085217' where id = '00000000-0000-7000-8000-000000003002';
+update public.profiles set phone = '+213661085217' where id = '00000000-0000-7000-8000-000000003002';
 insert into public.contacts (person, kind, value, public) values
   ('00000000-0000-7000-8000-000000003002', 'linkedin', 'linkedin.com/in/amina-belkacem', true),
   ('00000000-0000-7000-8000-000000003002', 'phone', null, false),
