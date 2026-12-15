@@ -7,6 +7,7 @@ mod app;
     reason = "controls are used as screens are built"
 )]
 mod controls;
+mod fonts;
 #[cfg(debug_assertions)]
 mod gallery;
 mod i18n;

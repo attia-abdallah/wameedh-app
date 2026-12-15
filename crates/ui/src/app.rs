@@ -37,6 +37,8 @@ pub fn App() -> impl IntoView {
         theme: RwSignal::new(prefs::stored_theme()),
     };
     provide_context(ui);
+    provide_context(crate::fonts::ClubNameFont(RwSignal::new(None)));
+    crate::fonts::load();
     let account = crate::session::provide_account();
 
     // Debug pages: "-open" in the address opens the first filter or Select, to compare

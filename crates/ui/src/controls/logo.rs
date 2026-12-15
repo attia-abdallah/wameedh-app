@@ -63,5 +63,28 @@ pub fn Lockup(#[prop(optional)] bilingual: bool) -> impl IntoView {
         }
     };
     let height = if bilingual { "55.754" } else { "35.2" };
-    view! { <img class="lockup" class:lockup-bilingual=bilingual src=src alt=alt width=width height=height /> }
+    // P0.44: when the app admin picked a font for the club name, the mark and the name
+    // typed in it; the drawn wordmark otherwise (and always in the bilingual lockup).
+    let typed = use_context::<crate::fonts::ClubNameFont>()
+        .map(|c| c.0)
+        .filter(|_| !bilingual);
+    move || {
+        match typed.and_then(|t| t.get()) {
+        Some((latin, arabic)) => {
+            let ar = ui.lang.get() == Lang::Ar;
+            let family = if ar { arabic } else { latin };
+            view! {
+                <span class="lockup lockup-typed" role="img" aria-label=alt()>
+                    <SmallMark />
+                    <span class="lockup-name" style=format!("font-family: {family}") aria-hidden="true">
+                        {if ar { "وميض" } else { "WAMEEDH" }}
+                    </span>
+                </span>
+            }
+            .into_any()
+        }
+        None => view! { <img class="lockup" class:lockup-bilingual=bilingual src=src alt=alt width=width height=height /> }
+            .into_any(),
+    }
+    }
 }

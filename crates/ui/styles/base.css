@@ -69,3 +69,24 @@ body[data-frame="iphone"] #app { min-block-size: 736px; block-size: 736px; }
 .g-inspector-body { max-inline-size: 640px; color: var(--copy); }
 .g-facts { display: flex; flex-direction: column; gap: var(--space-8); }
 .g-fact { display: flex; align-items: center; gap: var(--space-8); margin: 0; color: var(--copy); }
+
+/* P0.44 Fonts: each kind of text reads its own font, Latin and Arabic; src/fonts.rs
+   writes these variables when the app admin picks other fonts. */
+:root {
+  --f-large: var(--font-latin); --f-heading: var(--font-latin); --f-body: var(--font-latin);
+  --f-button: var(--font-latin); --f-label: var(--font-latin); --f-code: var(--font-mono);
+  --f-large-ar: var(--font-arabic); --f-heading-ar: var(--font-arabic); --f-body-ar: var(--font-arabic);
+  --f-button-ar: var(--font-arabic); --f-label-ar: var(--font-arabic); --f-code-ar: var(--font-mono);
+}
+body, .t-body, .t-body-strong { font-family: var(--f-body); }
+:lang(ar), .t-body:lang(ar), .t-body-strong:lang(ar) { font-family: var(--f-body-ar); }
+.t-display, .t-large-title { font-family: var(--f-large); }
+.t-display:lang(ar), .t-large-title:lang(ar) { font-family: var(--f-large-ar); }
+.t-title, .t-headline { font-family: var(--f-heading); }
+.t-title:lang(ar), .t-headline:lang(ar) { font-family: var(--f-heading-ar); }
+.t-label, .t-label-regular, .t-caption { font-family: var(--f-label); }
+.t-label:lang(ar), .t-label-regular:lang(ar), .t-caption:lang(ar) { font-family: var(--f-label-ar); }
+.btn, .btn .t-label { font-family: var(--f-button); }
+.btn:lang(ar), .btn .t-label:lang(ar) { font-family: var(--f-button-ar); }
+.t-code, .t-code-large, .mono { font-family: var(--f-code); }
+.t-code:lang(ar), .t-code-large:lang(ar), .mono:lang(ar) { font-family: var(--f-code-ar); }

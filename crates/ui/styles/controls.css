@@ -359,6 +359,10 @@ input.field-input, textarea.field-input { unicode-bidi: plaintext; }
 /* Logo */
 .small-mark { flex: none; color: var(--ink); }
 .lockup { flex: none; block-size: 35.2px; inline-size: auto; }
+/* P0.44: the club name in the font the app admin picked, beside the mark. */
+.lockup-typed { display: inline-flex; align-items: center; gap: var(--space-8); color: var(--ink); }
+.lockup-typed .small-mark { inline-size: 28px; block-size: 28px; }
+.lockup-name { font-size: 28px; line-height: 35px; font-weight: 500; white-space: nowrap; }
 
 /* PC sidebar (15:293). One object in both states (abdallah, 11 Dec): the nav is always
    laid out 264 wide; folded, its slot is 56 and the nav is clipped to it. Only

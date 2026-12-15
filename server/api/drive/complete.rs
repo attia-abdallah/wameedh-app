@@ -35,7 +35,9 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
     let v = match body.purpose.as_str() {
         "profile_photo" => photo::finish(&drive, &db, &person, &body.finish).await?,
         "font" => {
-            let f = font::Finish { drive_id: body.finish.drive_id };
+            let f = font::Finish {
+                drive_id: body.finish.drive_id,
+            };
             font::finish(&drive, &db, &person, &f).await?
         }
         _ => return Err(BAD_REQUEST),

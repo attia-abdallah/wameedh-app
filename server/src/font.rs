@@ -48,7 +48,11 @@ pub fn family_of(name: &str) -> String {
         out.push(c);
     }
     let out: String = out.chars().take(80).collect();
-    if out.trim().is_empty() { "Font".into() } else { out }
+    if out.trim().is_empty() {
+        "Font".into()
+    } else {
+        out
+    }
 }
 
 pub fn accepted(name: &str, size: u64) -> Result<(&'static str, &'static str), Fail> {
@@ -66,7 +70,11 @@ async fn may_upload(db: &Service, person: &str) -> Result<(), Fail> {
                 .json(&json!({ "viewer": person })),
         )
         .await?;
-    if ok == Value::Bool(true) { Ok(()) } else { Err(NOT_ALLOWED) }
+    if ok == Value::Bool(true) {
+        Ok(())
+    } else {
+        Err(NOT_ALLOWED)
+    }
 }
 
 #[derive(Deserialize)]
@@ -143,7 +151,11 @@ pub async fn finish(drive: &Drive, db: &Service, person: &str, f: &Finish) -> Re
 }
 
 /// The font file and its type.
-pub async fn show(drive: &Drive, db: &Service, font: &str) -> Result<(Vec<u8>, &'static str), Fail> {
+pub async fn show(
+    drive: &Drive,
+    db: &Service,
+    font: &str,
+) -> Result<(Vec<u8>, &'static str), Fail> {
     if !is_uuid(font) {
         return Err(Fail::new(404, "W-404"));
     }
@@ -153,7 +165,9 @@ pub async fn show(drive: &Drive, db: &Service, font: &str) -> Result<(Vec<u8>, &
             &format!("fonts?id=eq.{font}&select=files(drive_id,name)"),
         ))
         .await?;
-    let id = v[0]["files"]["drive_id"].as_str().ok_or(Fail::new(404, "W-404"))?;
+    let id = v[0]["files"]["drive_id"]
+        .as_str()
+        .ok_or(Fail::new(404, "W-404"))?;
     let name = v[0]["files"]["name"].as_str().unwrap_or_default();
     let (_, mime) = format_of(name).unwrap_or(("truetype", "font/ttf"));
     Ok((drive.download(id).await?, mime))
