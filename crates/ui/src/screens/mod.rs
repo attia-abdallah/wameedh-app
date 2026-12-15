@@ -9,6 +9,7 @@ pub mod create_account;
 pub mod delete_account;
 pub mod edit_profile;
 pub mod first_opening;
+pub mod fonts;
 pub mod forgot_password;
 pub mod give_title;
 pub mod grant_right;

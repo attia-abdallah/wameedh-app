@@ -262,6 +262,15 @@ Everything that waits for you, and every decision taken while you were away. Eac
   - My other change: the rule is written in CLAUDE.md and the build plan too, not only the ledger and my memory, so the next session and Antigravity don't read two rules that disagree.
   - **The screenshot tool is fixed:** headless Edge can't draw a window narrower than about 490, so the 393 phone sat inside a wider page and Arabic sheets came out pushed sideways. The new tool (`tools/shot.mjs`) sets the page size directly. Unlock and Suspend in Arabic on phone are now shot right.
   - **A real bug the old shots hid, fixed:** English typed into a field in the Arabic app put its full stop at the start (".She wrote it…"). Every text field now takes the direction of what's typed in it.
+- **P0.44 Fonts built (15 Dec).** The app admin uploads a TTF, OTF, WOFF or WOFF2 (up to 10 MB) to the club Drive with real progress, picks one Latin and one Arabic font per kind of text, and applies them; everyone's app loads them at the next opening (kept on the device, then fresh). Reset all goes back to IBM Plex; uploaded fonts stay. Calls I made (overrule any):
+  - **The phone's Figma bar clips Apply and Reset** (the bar holds three buttons but is one button tall). As built: the bar keeps Upload, as drawn; Apply and Reset all close the list. Figma to fix the same way.
+  - **"Amiri is added. Pick it in the Arabic column"**: the app can't tell which script a font file covers, so it says "in the Latin or Arabic column". Figma to follow.
+  - **Figma's "Uploaded Sun 7 Dec"**: 7 Dec 2026 is a Monday; real dates show the right day.
+  - **Too big (over 10 MB)** has no frame: the same red banner, "Amiri.ttf is bigger than 10 MB. Error F-413".
+  - **The club name** can use the drawn wordmark (default), IBM Plex or an uploaded font; when it isn't the wordmark, the sidebar shows the bulb with WAMEEDH (or وميض) typed in that font. The bilingual lockup on the first opening stays the drawn one.
+  - **Numbers and codes** can take an uploaded font too; Use for all texts includes them (as Figma's all-texts frame shows).
+  - **A real bug the new screenshot tool showed**: English typed in Arabic fields put the full stop first; fixed for every field.
+  - The Arabic Figma frames of Fonts are still broken (rows squeezed); built mirrored by the rules. To redraw with the Figma pass for the ways in.
 - **Every page gets a way in from the app, not only Ctrl K (you, 15 Dec: "the closest possible to what we already have, and what our vision and guidelines say").** Seven pages opened only from Ctrl K, so on a phone they couldn't be reached at all; Figma lights a section for each but never drew the way in. Where each goes (my call from the screen map, the vision and Figma; overrule any):
   - **Audit log:** the sidebar's Manage group and the phone's Manage tab, as already decided (screen map, Figma P0.05). The item was there but opened nothing: a bug, fixed without a design change.
   - **Titles, Powers list, Who can give titles:** links on the People page. The screen map gives the admin "People, titles and powers" together and Figma lights People on all three.

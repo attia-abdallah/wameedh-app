@@ -1127,6 +1127,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::grant_right::GrantRightPreview state=state /></main> }
             .into_any();
     }
+    // address: #fonts-{full,pick,uploading,wrong,uploaded,applying,applied,all,reset}[-ar|-fr][-day][-phone] | P0.44 Fonts | Noto Sans and Rubik uploaded (73:14296) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#fonts-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::fonts::FontsPreview state=state /></main> }
+            .into_any();
+    }
     // address: #titles-{full,new,noname,saving,saved,failed,delete}[-ar|-fr][-day][-phone] | P0.34 Titles | Figma's six titles, Media team open (34:4293) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -2042,11 +2070,65 @@ fn AppShell(
         pq_editing.set(None);
         pq_delete.run((list, key));
     });
+    // P0.44 Fonts: Ctrl K "Fonts", under Settings, for the app admin. Apply and Reset
+    // reach everyone at their next opening, this app included.
+    use crate::screens::fonts::{Fonts, FontsState, upload_font};
+    let fonts_open = RwSignal::new(false);
+    let fonts_settings = RwSignal::new(wameedh_supa::fonts::FontSettings::default());
+    let fonts_state = RwSignal::new(FontsState::Idle);
+    let load_fonts = move || {
+        leptos::task::spawn_local(async move {
+            if let Some(supa) = crate::session::supa()
+                && let Ok(f) = supa.font_settings().await
+            {
+                fonts_settings.set(f);
+            }
+        });
+    };
+    let fonts_upload = Callback::new(move |file: web_sys::File| {
+        let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+        else {
+            fonts_state.set(FontsState::UploadFailed(file.name(), "D-503".into()));
+            return;
+        };
+        upload_font(
+            supa,
+            s,
+            file,
+            fonts_state,
+            Callback::new(move |_| load_fonts()),
+        );
+    });
+    let fonts_save = move |reset: bool, choices: Vec<wameedh_supa::fonts::FontChoice>| {
+        fonts_state.set(FontsState::Applying);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                fonts_state.set(FontsState::ApplyFailed("D-503".into()));
+                return;
+            };
+            let done = if reset {
+                supa.reset_fonts(&s).await
+            } else {
+                supa.save_fonts(&s, &choices).await
+            };
+            match done {
+                Ok(()) => {
+                    fonts_state.set(FontsState::Applied);
+                    load_fonts();
+                }
+                Err(code) => fonts_state.set(FontsState::ApplyFailed(code.as_str().into())),
+            }
+        });
+    };
+    let fonts_apply = Callback::new(move |choices| fonts_save(false, choices));
+    let fonts_reset = Callback::new(move |_| fonts_save(true, Vec::new()));
     // Leaving Settings closes it.
     Effect::new(move |prev: Option<&'static str>| {
         let now = pc_section.get();
         if prev.is_some_and(|p| p != now) {
             pq_open.set(false);
+            fonts_open.set(false);
             pq_editing.set(None);
         }
         now
@@ -2267,8 +2349,22 @@ fn AppShell(
                     pq_failed.set(None);
                     pq_list.set(MEMBERS);
                     pq_editing.set(None);
+                    fonts_open.set(false);
                     pq_open.set(true);
                     load_pq();
+                }),
+            });
+            pages.push(crate::controls::PaletteItem {
+                icon: crate::icons::Icon::Manage,
+                title: crate::i18n::t(ui.lang.get(), "fonts-title", None),
+                meta: None,
+                run: Callback::new(move |_| {
+                    pc_section.set("settings");
+                    pq_open.set(false);
+                    pq_editing.set(None);
+                    fonts_state.set(FontsState::Idle);
+                    fonts_open.set(true);
+                    load_fonts();
                 }),
             });
         }
@@ -3241,7 +3337,11 @@ fn AppShell(
                                 on_save=qe_save on_remove=qe_remove
                                 on_back=Callback::new(move |_| pq_editing.set(None)) />
                         })}
-                        <Show when=move || pc_section.get() == "settings" && !pq_open.get()>{settings()}</Show>
+                        <Show when=move || pc_section.get() == "settings" && fonts_open.get()>
+                            <Fonts settings=fonts_settings.into() state=fonts_state phone=false
+                                on_upload=fonts_upload on_apply=fonts_apply on_reset=fonts_reset />
+                        </Show>
+                        <Show when=move || pc_section.get() == "settings" && !pq_open.get() && !fonts_open.get()>{settings()}</Show>
                         <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && !audit_open.get() && giving.get().is_none() && person_open.get().is_none()>{people_screen(false)}</Show>
                         <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && !audit_open.get() && giving.get().is_none() && person_open.get().is_some()>{person_screen(false)}</Show>
                         <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && !audit_open.get() && giving.get().is_some()>{move || give_screen(false)}</Show>

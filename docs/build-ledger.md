@@ -277,15 +277,15 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.43 Audience rule editor | nobody matches | phone, pc | 457:8858 / 135:26388 | yes | 15 Dec (`#aud-nobody`): "Nobody can see it", "Nobody can apply", and what to check |
 | P0.43 Audience rule editor | unfinished rule | phone, pc | 457:9143 / 135:26579 | yes | 15 Dec (`#aud-unfinished`): "The second condition has no answer picked. Pick one, or remove the condition"; the count leaves it out |
 | P0.43 Audience rule editor | error | phone, pc | 457:9437 / 135:26776 | yes | 15 Dec (`#aud-error`): "The audience didn't save. Your conditions are still here. Try again. Error D-500" |
-| P0.44 Fonts | full | phone, pc | 457:12431 / 73:14296 | | |
-| P0.44 Fonts | pick a font | phone, pc | 457:22061 / 421:93982 | | |
-| P0.44 Fonts | uploading | phone, pc | 457:13785 / 135:26973 | | |
-| P0.44 Fonts | wrong format | phone, pc | 457:14132 / 135:27203 | | |
-| P0.44 Fonts | uploaded | phone, pc | 457:14479 / 135:27433 | | |
-| P0.44 Fonts | applying | phone, pc | 457:14822 / 135:27661 | | |
-| P0.44 Fonts | applied | phone, pc | 457:15162 / 135:27887 | | |
-| P0.44 Fonts | all texts set | phone, pc | 457:22422 / 421:94236 | | |
-| P0.44 Fonts | reset | phone, pc | 457:15505 / 135:28115 | | |
+| P0.44 Fonts | full | phone, pc | 457:12431 / 73:14296 | yes | 15 Dec: `#fonts-full`, `-phone`, `-ar`. PC table 190/380/200/200 as drawn, names wrap on two lines in the field; phone blocks with Latin and Arabic side by side, Upload in the bar. Arabic mirrored by the rules (its Figma frame is broken, listed above). Way in: Ctrl K for now, Settings section next (for-abdallah) |
+| P0.44 Fonts | pick a font | phone, pc | 457:22061 / 421:93982 | yes | 15 Dec: `#fonts-pick`, `-phone`. Two lines a font (name, Bundled or Uploaded day), Use for all texts under a hairline; 298 menu on PC, sheet on phone. Figma's "Sun 7 Dec" was a Monday: the app says Mon |
+| P0.44 Fonts | uploading | phone, pc | 457:13785 / 135:26973 | yes | 15 Dec: `#fonts-uploading`. Real progress from the upload (sent of total MB); the Upload button stays plain as drawn |
+| P0.44 Fonts | wrong format | phone, pc | 457:14132 / 135:27203 | yes | 15 Dec: `#fonts-wrong`. Checked before sending (and again by the server): F-415; too big (over 10 MB) says so with F-413, same banner |
+| P0.44 Fonts | uploaded | phone, pc | 457:14479 / 135:27433 | yes | 15 Dec: `#fonts-uploaded`. Wording: "Pick it in the Latin or Arabic column" (the app can't tell which script a file covers; Figma to follow) |
+| P0.44 Fonts | applying | phone, pc | 457:14822 / 135:27661 | yes | 15 Dec: `#fonts-applying`. Apply busy |
+| P0.44 Fonts | applied | phone, pc | 457:15162 / 135:27887 | yes | 15 Dec: `#fonts-applied`. Also after Reset all |
+| P0.44 Fonts | all texts set | phone, pc | 457:22422 / 421:94236 | yes | 15 Dec: `#fonts-all`. The note above the table; every Latin kind but the club name set; previews in the picked font once its file loads |
+| P0.44 Fonts | reset | phone, pc | 457:15505 / 135:28115 | yes | 15 Dec: `#fonts-reset`, `-phone`. The 480 confirm on PC, a sheet on phone |
 | P0.45 Public profile | full | phone, pc | 243:113232 / 243:113852 | | |
 | P0.45 Public profile | board member | phone | 243:113313 | | |
 | P0.45 Public profile | little filled | phone | 243:113380 | | |

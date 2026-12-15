@@ -91,6 +91,14 @@ impl Day {
         format!("{day} {}", self.format(lang))
     }
 
+    /// "Sun 7 Dec", "dim. 7 déc.", "الأحد 7 ديسمبر": a day of this year (P0.44 "Uploaded").
+    pub fn short_with_weekday(self, lang: Lang) -> String {
+        let full = self.format_with_weekday(lang);
+        full.strip_suffix(&format!(" {}", self.year))
+            .unwrap_or(&full)
+            .to_string()
+    }
+
     /// "October 2025", "octobre 2025", "أكتوبر 2025" (P0.30 "Member since").
     pub fn month_year(self, lang: Lang) -> String {
         let m = self.month as usize - 1;

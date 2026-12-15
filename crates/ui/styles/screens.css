@@ -855,3 +855,63 @@
 .aud-phone .aud-count { inline-size: auto; background: none; padding: var(--space-24) var(--space-16) var(--space-40); }
 .aud-phone .aud-lead { flex-basis: 100%; }
 .aud-phone .aud-condition > .icon-btn { margin-inline-start: auto; }
+
+/* P0.44 Fonts (73:14296, phone 457:12431): the title, the line under it, then one card
+   of kinds of text in four columns (190, 380, 200, 200, 16 apart, rows padded 8/16),
+   the banner, the buttons 8 apart. Phone: each kind is a block, its name and preview
+   on one line, Latin and Arabic side by side under them (12 apart); Upload sits in the
+   bar, Apply and Reset all close the list. */
+.fonts { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; }
+.fonts-body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-16); padding: 28px var(--space-40) var(--space-24); }
+.fonts-body > h1 { margin: 0; color: var(--ink); }
+.fonts-lead { margin: 0; color: var(--copy); }
+.fonts-table { align-self: stretch; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius-card); }
+.fonts-head, .fonts .fonts-row { display: flex; align-items: center; gap: var(--space-16); padding: var(--space-8) var(--space-16); }
+.fonts-head { align-items: flex-start; padding-block: var(--space-12); color: var(--muted); }
+.fonts-head .fonts-c1 { color: var(--muted); }
+.fonts-head p, .fonts-row p { margin: 0; }
+.fonts .fonts-row { border-block-start: 1px solid var(--hairline); }
+.fonts-c1 { flex: none; inline-size: 190px; color: var(--ink); }
+.fonts-c2 { flex: none; inline-size: 380px; min-inline-size: 0; }
+.fonts-c3 { flex: none; inline-size: 200px; }
+.fonts-preview { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.fonts-code { font-family: var(--font-mono); font-weight: 500; white-space: pre; }
+.fonts-field { display: flex; inline-size: 100%; }
+.fonts-field .field-select { inline-size: 100%; }
+/* A long name wraps on two lines inside the field, as drawn ("IBM Plex Sans / Arabic"). */
+.fonts-field .field-select .field-input { white-space: normal; overflow: visible; text-overflow: clip; line-height: 20px; }
+.fonts-banner, .fonts-all-set { align-self: stretch; }
+.fonts-all-set { align-self: flex-start; }
+.fonts-actions { display: flex; gap: var(--space-8); }
+/* The font menu: two lines a font (name, then where it comes from), "Use for all texts"
+   under a hairline. */
+.fonts-menu { inline-size: 298px; max-block-size: none; padding: 0; overflow: hidden; }
+.fonts-option {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: var(--space-8) var(--space-12);
+  border: 0; background: none; color: var(--ink); font-family: inherit; text-align: start; cursor: pointer;
+}
+.fonts-option .t-caption { color: var(--muted); }
+.fonts-option:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.fonts-option:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.fonts-every { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-8); border-block-start: 1px solid var(--hairline); cursor: pointer; }
+.fonts-every-text { display: flex; flex-direction: column; gap: 2px; color: var(--ink); }
+.fonts-every-text .t-caption { color: var(--muted); }
+.fonts-menu-sheet { display: flex; flex-direction: column; margin-inline: calc(-1 * var(--space-20)); }
+.fonts-menu-sheet .fonts-option { padding: var(--space-12) var(--space-12); }
+.fonts-menu-sheet .fonts-every { padding: var(--space-12) var(--space-12); }
+
+.fonts-phone .fonts-body { padding: 0 var(--space-16) 112px; gap: 0; }
+.fonts-phone .fonts-body > h1 { margin-block: 4px 20px; }
+.fonts-phone .fonts-lead { margin-block-end: 20px; }
+.fonts-phone .fonts-row { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-12); padding: 9px var(--space-16) var(--space-8); }
+.fonts-phone .fonts-row:first-child { border-block-start: 0; }
+.fonts-kind { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-12); }
+.fonts-kind > .t-body { flex: 1; min-inline-size: 0; color: var(--ink); text-align: start; }
+.fonts-kind .fonts-preview { max-inline-size: 200px; text-align: end; }
+.fonts-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-12); }
+.fonts-pair > div { display: flex; flex-direction: column; gap: var(--space-8); min-inline-size: 0; }
+.fonts-script { margin: 0; color: var(--muted); }
+.fonts-phone .fonts-actions { margin-block-start: var(--space-16); }
+.fonts-bar { position: fixed; inset-inline: 0; inset-block-end: 0; padding: var(--space-12) var(--space-20) var(--space-24); background: var(--page); border-block-start: 1px solid var(--hairline); }
+.fonts-bar > .btn { inline-size: 100%; }
+.fonts-phone .fonts-banner { margin-block-start: var(--space-16); }
