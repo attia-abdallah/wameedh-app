@@ -94,3 +94,8 @@ The flow is already signed off: Workshop management, the workshop (P2.01), "Grou
 
 ## 4. Order
 Figma: P1.16 clock states, the typed room box, groups under Sessions and rooms, the group editor and its states, in Night and Frostlight, English, French and Arabic, phone and PC. Then the code: P1.15, P1.16, P1.17 together, with the database (groups, their rooms, seats, instructors and own times).
+
+## abdallah, 16 Dec, evening: numbers are recommendations
+
+- Seats (the workshop, each group) are a recommendation, not a hard limit: going over is a note, never an error (P1.18 "more accepted than seats" redrawn as a note).
+- Each team has a number of people (per mentor), used by Shuffle only. Figma: "3 of 5" on each team card (769:792595) and the team sheet with Name, Mentor, People (798:539). A new team copies the number of the team before it (agent call).
