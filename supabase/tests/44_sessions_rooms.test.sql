@@ -44,7 +44,7 @@ select is(public.room_taken('00000000-0000-7000-8000-0000000044a1', null, 'Lab C
   'Group B', 'another workshop sees which group has the room');
 select lives_ok($$ select public.save_workshop_groups('00000000-0000-7000-8000-0000000044a2',
   ('[{"name": "Group A", "room": "Lab B12"}, {"name": "Group B", "room": "Lab B12", "times":
-    [{"session": "' || (select id from public.workshop_sessions where workshop = '00000000-0000-7000-8000-0000000044a2')
+    [{"session": "' || (public.workshop_editor('00000000-0000-7000-8000-0000000044a2') -> 'sessions' -> 0 ->> 'id')
     || '", "starts": "16:00", "ends": "19:00", "room": "A104"}]}]')::jsonb) $$,
   'a group whose session has its own time and room saves');
 select ok((public.workshop_editor('00000000-0000-7000-8000-0000000044a2') -> 'groups' -> 1 -> 'times' -> 0 ->> 'room') = 'A104'

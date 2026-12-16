@@ -15,6 +15,18 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 **Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
 
+## To review: sessions, rooms, time and groups, built (16 Dec, evening)
+To check in the app (app.wameedh.tech updates by itself a few minutes after CI passes): Workshop management, open a workshop, Sessions and rooms.
+- **A room for each group:** "Split into groups" under the sessions makes Group A (in the default room) and Group B; Add makes more. Each group: name, room, seats.
+- **Times:** a group keeps the sessions' times by default. "Its own times" lists its sessions; one opens on its own page (Group B, session 2) to change that day, time and room for that group only. "Use the session's time and room" undoes it. A session can still have its own room.
+- **Room clashes:** every group's every session is checked against other workshops and against this workshop's other groups; two groups of one workshop can't share a room at the same time. The warning names who has the room (the workshop, and the group). The database refuses it too, whoever saves.
+- **The time sheet:** the calendar for the day, then the clock: 13 to 23 outside, 00 to 12 inside, the other time's hour faint, "3 hours" under it. Picking a day moves to Start, picking a start moves to End.
+- **Rooms are typed:** the rooms already used that match show under the box as you type.
+- **Delete the session / Delete the group:** red buttons, each asks first.
+- **Group instructors** wait for the Instructors part (P2.13). **Putting people into groups and teams** (tap a group, then names; drag; lock; shuffle) is P2.05, phase 2, drawn in Figma (769:792203, 769:792389, 769:792595).
+- **Also fixed:** the job that keeps the free database awake every three days had started failing (Supabase now refuses the old ping); it calls a public function now and passed.
+- **Figma still to draw:** phone, Arabic, French and Frostlight versions of the new frames (groups, teams, the group editor, the group session, the clock, typed rooms).
+
 ## To review: your questions of 16 Dec, answered
 
 - **"Why can't I fill Gender (Filled by admins) on someone's page, with the app admin account?"** Your account always had the right; the page only showed those fields, with no way to change them, and Figma had no frame for it. Now built and live (Figma 747:487 first, commit 0862451): a click on any of those fields opens "Gender for Amina Belkacem" with the answer to pick or type, then Save; emptying it clears it. A list for One choice, tick boxes for Several choices, a switch, a box for text, number, email, month and long text. A field that asks for a reason shows a reason box; only the log keeps it. Who: the people power (edit), plus the pictures power on fields marked "the media team can change it". Files wait for uploads (P1.24). Arabic title "الجنس، أمينة بلقاسم" (with "لـ" the letter split from the name). To check: open a person, click Gender, save, reopen.
