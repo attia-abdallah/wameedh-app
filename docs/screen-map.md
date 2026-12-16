@@ -134,7 +134,7 @@ Key screens with 3 to 5 directions are marked ★.
 | P0.45 | Public profile | D | All | Photo, titles, stars, public contacts, projects, achievements; opened from People search, past boards, teams, tags (R70, R74) |
 | P0.46 | Send a notification | O | Notify people | To one person or a selection: a note or a warning, formatted text; Inbox and push (R71) Also by email switch for people with notifications off (R93, drawn 8 Dec). |
 | P0.47 | Past years | O | App admin | Pick an academic year; who held which title (board, teams, everyone with a title); add people without an account and link them later; log (R102, drawn 9 Dec) |
-| P0.49 | Give a star | O | Give stars | One star with a reason; shows on the public profile (R72). Drawn inside P0.31 (Points and stars tab) |
+| P0.49 | Give a star | O | Give stars | One star with a reason; the star shows on the public profile, the reason only in the log (16 Dec); badges are what show a reason in public (R72). Drawn inside P0.31 (Points and stars tab) |
 | P0.48 | Handover | O | App admin (or delegated) | R136, direction A: titles down the trace, the next holder for each, hand over on a date (titles and powers move at 00:00, outgoing people become members, Past years keeps who held what); change or cancel until then. No elections (the club doesn't run them) |
 
 ### Phase 1. Creating workshops (and the attendee side they feed)

@@ -976,3 +976,27 @@
 .note-title { margin: 0 0 var(--space-16); color: var(--ink); }
 .note-body { margin: 0 0 var(--space-16); color: var(--ink); white-space: normal; }
 .note-at { margin: 0; color: var(--muted); }
+/* P0.47 Past years (330:142603, phone 330:145699): the head 28/40 in, the title and its
+   buttons on one 48 line; the year (a 280 select) with the tabs at its foot 12 beside it;
+   rows 72 over hairlines: a 36 initials circle 12 before the name, the titles at the end,
+   More 12 after. Phone: 16 in, the select full width, a list card. */
+.past { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-16); padding: 28px var(--space-40) var(--space-40); box-sizing: border-box; }
+.past-head { display: flex; align-items: center; gap: var(--space-8); }
+.past-head h1 { flex: 1; margin: 0; color: var(--ink); }
+.past-year { display: flex; align-items: flex-end; gap: var(--space-12); }
+.past-select { inline-size: 280px; }
+.past-message { margin: 0; }
+.past-list { display: flex; flex-direction: column; }
+.past-row { display: flex; align-items: center; gap: var(--space-12); min-block-size: 72px; border-block-end: 1px solid var(--hairline); }
+.past-row:last-child { border-block-end: 0; }
+.past-avatar { flex: none; display: grid; place-items: center; inline-size: 36px; block-size: 36px; border-radius: 50%; background: var(--raised); color: var(--copy); }
+.past-titles { flex: none; max-inline-size: 50%; color: var(--copy); text-align: end; }
+.past-checks { display: flex; flex-direction: column; }
+.past-check { display: flex; align-items: center; gap: var(--space-4); min-block-size: 64px; }
+.past-check .t-body { color: var(--ink); }
+.past-titles-label { color: var(--copy); }
+.link-button { padding: 0; border: 0; background: none; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
+.past-phone { padding: 0 var(--space-16) var(--space-24); gap: var(--space-16); }
+.past-phone .past-head h1 { margin-block: 4px var(--space-4); }
+.past-phone .past-select { inline-size: 100%; }
+.past-phone .past-year { flex-direction: column; align-items: stretch; }

@@ -1046,6 +1046,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::notify::NotifyPreview state=state /></main> }
             .into_any();
     }
+    // address: #past-{full,add,edit,saved,empty,notsaved,loading}[-ar|-fr][-day][-phone] | P0.47 Past years | Figma's 2022–2023 board (330:142603) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#past-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::past_years::PastYearsPreview state=state /></main> }
+            .into_any();
+    }
     // address: #close-{full,closing,closed,error}[-ar|-fr][-day][-phone] | P0.31b Close the account | Figma's Rayan Boudiaf (415:93345) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -2451,6 +2479,149 @@ fn AppShell(
         }
         load_grant();
     });
+    // P0.47 Past years: Ctrl K for the app admin, under People (Figma lights People).
+    use crate::screens::past_years::{PastYears, YearMessage, YearState};
+    let past_open = RwSignal::new(false);
+    let past_year = RwSignal::new({
+        let d = js_sys::Date::new_0();
+        crate::screens::past_years::past_years_list(d.get_full_year() as i32, d.get_month() + 1)
+            .first()
+            .copied()
+            .unwrap_or(2025)
+            .to_string()
+    });
+    let past_state = RwSignal::new(YearState::Loading);
+    let past_msg = RwSignal::new(None::<YearMessage>);
+    let past_saving = RwSignal::new(false);
+    let past_titles = RwSignal::new(Vec::<wameedh_supa::people::GivableTitle>::new());
+    // What Undo puts back: someone as they were before the last save.
+    let past_undo = RwSignal::new(None::<wameedh_supa::people::PastSave>);
+    let load_past = move || {
+        past_state.set(YearState::Loading);
+        let y = past_year.get_untracked().parse::<i32>().unwrap_or(2025);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                past_state.set(YearState::Error("D-503".into()));
+                return;
+            };
+            if past_titles.with_untracked(Vec::is_empty)
+                && let Ok(ts) = supa.titles_to_give(&s).await
+            {
+                past_titles.set(ts);
+            }
+            match supa.past_year(&s, y).await {
+                Ok(list) => past_state.set(YearState::Ready(list)),
+                Err(code) => past_state.set(YearState::Error(code.as_str().into())),
+            }
+        });
+    };
+    Effect::new(move |prev: Option<String>| {
+        let y = past_year.get();
+        if prev.is_some_and(|p| p != y) && past_open.get_untracked() {
+            past_msg.set(None);
+            past_undo.set(None);
+            load_past();
+        }
+        y
+    });
+    let save_past = move |save: wameedh_supa::people::PastSave, text: Option<String>| {
+        // Before: what this someone had, for Undo.
+        let before = match past_state.get_untracked() {
+            YearState::Ready(list) => {
+                list.into_iter()
+                    .find(|p| match (&save.old_person, &save.old_name) {
+                        (Some(id), _) => p.person.as_ref() == Some(id),
+                        (None, Some(n)) => {
+                            p.person.is_none() && p.full_name.eq_ignore_ascii_case(n)
+                        }
+                        _ => false,
+                    })
+            }
+            _ => None,
+        };
+        past_saving.set(true);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                past_saving.set(false);
+                return;
+            };
+            let lang = ui.lang.get_untracked();
+            match supa.save_past_someone(&s, &save).await {
+                Ok(()) => {
+                    past_undo.set(text.is_some().then(|| {
+                        wameedh_supa::people::PastSave {
+                            year: save.year,
+                            old_person: save.person.clone(),
+                            old_name: save.person.is_none().then(|| save.full_name.clone()),
+                            full_name: before
+                                .as_ref()
+                                .map(|b| b.full_name.clone())
+                                .unwrap_or_else(|| save.full_name.clone()),
+                            person: before
+                                .as_ref()
+                                .and_then(|b| b.person.clone())
+                                .or(save.old_person.clone()),
+                            titles: before
+                                .map(|b| b.titles.into_iter().filter_map(|x| x.title_id).collect())
+                                .unwrap_or_default(),
+                        }
+                    }));
+                    past_msg.set(text.map(|text| YearMessage { ok: true, text }));
+                    load_past();
+                }
+                Err(code) => {
+                    let mut a = fluent_bundle::FluentArgs::new();
+                    a.set("code", code.as_str());
+                    past_msg.set(Some(YearMessage {
+                        ok: false,
+                        text: crate::i18n::t(lang, "past-not-saved", Some(&a)),
+                    }));
+                }
+            }
+            past_saving.set(false);
+        });
+    };
+    let open_past = Callback::new(move |_: ()| {
+        giving.set(None);
+        person_open.set(None);
+        if pc.get_untracked() {
+            pc_section.set("people");
+        }
+        past_msg.set(None);
+        past_undo.set(None);
+        past_open.set(true);
+        if !people_loaded.get_untracked() {
+            load_people();
+        }
+        load_past();
+    });
+    let past_screen = move |phone: bool| {
+        let d = js_sys::Date::new_0();
+        let years = crate::screens::past_years::past_years_list(
+            d.get_full_year() as i32,
+            d.get_month() + 1,
+        );
+        view! {
+            <PastYears year=past_year years=years state=past_state message=past_msg titles=past_titles
+                people=Signal::derive(move || match people_state.get() {
+                    PeopleState::Ready(list) => list,
+                    _ => Vec::new(),
+                })
+                saving=past_saving
+                on_save=Callback::new(move |(save, text): (wameedh_supa::people::PastSave, String)| save_past(save, Some(text)))
+                on_retry=Callback::new(move |_| load_past())
+                on_undo=Callback::new(move |_| {
+                    if let Some(u) = past_undo.get_untracked() {
+                        past_undo.set(None);
+                        past_msg.set(None);
+                        save_past(u, None);
+                    }
+                })
+                phone=phone on_back=Callback::new(move |_| past_open.set(false)) />
+        }
+    };
     let open_titles = Callback::new(move |_: ()| {
         giving.set(None);
         person_open.set(None);
@@ -2523,6 +2694,12 @@ fn AppShell(
                 meta: None,
                 run: open_titles,
             });
+            pages.push(crate::controls::PaletteItem {
+                icon: crate::icons::Icon::People,
+                title: crate::i18n::t(ui.lang.get(), "past-title", None),
+                meta: None,
+                run: open_past,
+            });
         }
         if account.powers.with(|p| p.app_admin) {
             pages.push(crate::controls::PaletteItem {
@@ -2571,6 +2748,7 @@ fn AppShell(
         powers_open.set(false);
         titles_open.set(false);
         grant_open.set(false);
+        past_open.set(false);
     });
     // Opening the Audit log, from the sidebar, the Manage tab or Ctrl K, loads it.
     Effect::new(move |_| {
@@ -3551,6 +3729,8 @@ fn AppShell(
                 <Show when=move || pc.get() fallback=move || view! {
                     <Show when=move || giving.get().is_none()
                         fallback=move || view! { <div class="edit-phone">{move || give_screen(true)}</div> }>
+                    <Show when=move || !past_open.get()
+                        fallback=move || view! { <div class="edit-phone">{past_screen(true)}</div> }>
                     <Show when=move || notify_to.with(Option::is_none)
                         fallback=move || view! { <div class="edit-phone">{notify_screen(true)}</div> }>
                     <Show when=move || person_open.get().is_none()
@@ -3602,6 +3782,7 @@ fn AppShell(
                     </Show>
                     </Show>
                     </Show>
+                    </Show>
                 }>
                     <PcShell expanded=sidebar tools=manage_tools selected=pc_section pages=palette_pages>
                         <Show when=move || pc_section.get() == "me">{me(false)}</Show>
@@ -3647,7 +3828,8 @@ fn AppShell(
                                 on_upload=fonts_upload on_apply=fonts_apply on_reset=fonts_reset />
                         </Show>
                         <Show when=move || pc_section.get() == "settings" && !pq_open.get() && !fonts_open.get()>{settings()}</Show>
-                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_none() && person_open.get().is_none()>{people_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_none() && person_open.get().is_none() && !past_open.get()>{people_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && past_open.get() && person_open.get().is_none() && giving.get().is_none()>{past_screen(false)}</Show>
                         <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_none() && person_open.get().is_some() && notify_to.with(Option::is_none)>{person_screen(false)}</Show>
                         <Show when=move || pc_section.get() == "people" && notify_to.with(Option::is_some)>{notify_screen(false)}</Show>
                         <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_some()>{move || give_screen(false)}</Show>

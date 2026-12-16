@@ -20,6 +20,7 @@ pub mod me;
 pub mod not_found;
 pub mod notify;
 pub mod past_boards;
+pub mod past_years;
 pub mod people;
 pub mod person;
 pub mod powers_list;

@@ -4,6 +4,10 @@ Everything that waits for you, and every decision taken while you were away. Eac
 
 ## First to tackle after the plan (you, 15 Dec)
 
+- **Give a title says "no title, no powers" for someone who has both (you, 16 Dec).** In People, Open on that person shows their title and powers correctly, but Give a title shows them with none. Both screens must show the same thing: Give a title should start from what the person already holds (their titles ticked, their powers as they are). To check: where Give a title loads the person's current titles and powers (it likely reads an empty list, or the wrong person).
+
+- **Signed in, but not really (you, 16 Dec).** Sometimes the app shows the account as signed in while things act as if it isn't (lists don't load, actions refused). To find out properly: when it happens, note the screen, the error code shown, and whether reopening the app fixes it. My first guess: the sign-in token expires (Supabase tokens last an hour) and the app keeps the old one instead of refreshing it, so the database refuses it (A-401). Check how the session is refreshed while the app stays open, and when it wakes up.
+
 - **A clear Edit button on someone's profile (P0.31 Person page).** It takes the place where Suspend and Close the account sit now (that spot is the right one for the main action). Suspend and Close the account move elsewhere; your first idea: they show at the top, where they are now, once Edit is clicked. Goes with "the app admin changes anyone's information" (For later, 14 Dec). Drawn in Figma first, then built.
 
 ## Steps only you can do
@@ -55,6 +59,8 @@ Everything that waits for you, and every decision taken while you were away. Eac
 | P0.47 Past years, Link to an account | Type a username or student ID; Save finds the account | a search list like Add someone |
 | P0.47 Past years, Undo after Saved | Puts back the titles they had before | no Undo |
 | P0.47 Past years on the phone | The list and the edit sheet (as drawn); Add someone and Export stay on PC | add them to the phone (not drawn) |
+| P0.47 Past years, where it opens | Ctrl K, Past years, for the app admin only; it opens inside People (Figma lights People in the sidebar) | a row in People, or under Club next to Past boards |
+| P0.47 Past years, the year shown first | The last year before the mandate running now (2025–2026 today) | the oldest year, or the last one with someone in it |
 | P0.48 Handover (later) | Will save every title of the ending mandate, with "on the board" set from the title | the board only (as written before 16 Dec) |
 
 ## Calls I made (overrule any)

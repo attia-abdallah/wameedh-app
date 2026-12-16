@@ -53,7 +53,7 @@ pub fn title_name(lang: Lang, builtin: Option<&str>, name: &str) -> String {
     t(lang, &key, None)
 }
 
-fn first_title(lang: Lang, p: &Person) -> Option<String> {
+pub(crate) fn first_title(lang: Lang, p: &Person) -> Option<String> {
     p.titles
         .first()
         .map(|tn| title_name(lang, tn.builtin.as_deref(), &tn.name))
@@ -836,7 +836,7 @@ fn export_csv(lang: Lang, rows: &[(Person, Pair)]) {
 }
 
 /// Saves text as a file: the browser's download, or the webview's on PC and phone.
-fn download(text: &str, name: &str, kind: &str) {
+pub(crate) fn download(text: &str, name: &str, kind: &str) {
     use wasm_bindgen::JsCast;
     let parts = js_sys::Array::of1(&wasm_bindgen::JsValue::from_str(text));
     let opts = web_sys::BlobPropertyBag::new();

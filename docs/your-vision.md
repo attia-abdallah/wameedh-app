@@ -153,7 +153,7 @@ Titles, badges, certificates, points. Level (L1 to M2) and group.
 - A **profile picture**, asked in Complete your profile and changeable in Edit profile.
 - Contact methods (phone, email, LinkedIn, Instagram, Telegram, GitHub), each with **Public** on or off, off by default. Admins can change it too, mostly for board members.
 - A **public profile** that everyone else opens: photo, titles, stars, public contacts, projects, achievements. Past boards open it.
-- **Points** show only on the admin side. **Stars** are given one at a time with a reason by people with the power and show on the public profile.
+- **Points** show only on the admin side. **Stars** are given one at a time with a reason by people with the power; the public profile shows the stars, and the reason goes in the log only. **[Decided 16 Dec, abdallah]** What carries a reason in public is the badges.
 - A person can hold **several titles**; admins create **custom titles**; a title **comes with powers** (holding it grants them, removing it takes them away), and one person can get extra powers on top.
 - People with the power send one person or a selection a **notification** (a note or a warning) to Inbox and push, for example a warning for missing too many sessions.
 - Every long text an admin writes uses one editor with **bold, italic, underline and links**, plus a video where the page allows it (R69).

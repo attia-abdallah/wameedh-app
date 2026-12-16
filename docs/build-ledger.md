@@ -300,12 +300,12 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.46 Send a notification | sent | phone | 243:114519 | yes | 16 Dec: `#notify-sent`: the success line above To, the text kept. Says "Inbox" (or "Inbox and an email"), not "and a push", until push is built (for-abdallah) |
 | P0.46 Send a notification | not sent | phone | 243:114578 | yes | 16 Dec: `#notify-notsent-phone`: N-500, the text kept. If the Inbox notes went but the emails didn't, it says so with the code, so nobody sends twice |
 | P0.46 Notification | received, warning | phone | 243:114639 | yes | 16 Dec: `#notify-received`: the icon and "Warning, from Nour Hamidi", the title, the text with its marks, the day and time. Opens from the Inbox when the Inbox is built |
-| P0.47 Past years | full | phone, pc | 330:145699 / 330:142603 | | |
-| P0.47 Past years | add someone | pc | 330:143116 | | |
-| P0.47 Past years | titles for the year | pc | 330:143653 | | |
-| P0.47 Past years | saved | pc | 330:144205 | | |
-| P0.47 Past years | a year with nothing | pc | 330:144722 | | |
-| P0.47 Past years | not saved | pc | 330:145180 | | |
+| P0.47 Past years | full | phone, pc | 330:145699 / 330:142603 | yes | 16 Dec: `#past-full`, `#past-full-phone`, Arabic PC (the years kept left to right). Ctrl K, Past years, for the app admin; opens under People. Rows, tabs (Board, Teams, Everyone with a title), Export to CSV |
+| P0.47 Past years | add someone | pc | 330:143116 | yes | 16 Dec: `#past-add`: accounts that match, then "Add Rania Bel without an account". The dialog sits centred, as every Sheet does (Figma has it higher) |
+| P0.47 Past years | titles for the year | pc | 330:143653 | yes | 16 Dec: `#past-edit`, `#past-edit-ar-phone`: name, titles that year (Member offered unticked), Add a title, Link to an account (username or student ID), Remove, Cancel, Save |
+| P0.47 Past years | saved | pc | 330:144205 | yes | 16 Dec: `#past-saved`, with Undo (puts the person back as they were) |
+| P0.47 Past years | a year with nothing | pc | 330:144722 | yes | 16 Dec: `#past-empty` |
+| P0.47 Past years | not saved | pc | 330:145180 | yes | 16 Dec: `#past-notsaved`: "Not saved. Try again. Error D-500" above the list |
 | P0.48 Handover | 4 of 5 chosen | phone, pc | 408:177283 / 408:177774 | | |
 | P0.48 Handover | choose who | phone | 408:177330 | | |
 | P0.48 Handover | 5 of 5 chosen | phone | 408:177397 | | |

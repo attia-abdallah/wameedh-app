@@ -440,6 +440,35 @@ impl Supa {
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
     }
 
+    /// P0.47 Past years: one year (2022 is 2022–2023), a someone at a time. A-403 for
+    /// anyone but the app admin.
+    pub async fn past_year(
+        &self,
+        session: &Session,
+        year: i32,
+    ) -> Result<Vec<PastSomeone>, ErrorCode> {
+        let v = self.rpc(session, "past_year", json!({ "y": year })).await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P0.47: replaces someone's titles in a past year; no titles removes them.
+    pub async fn save_past_someone(
+        &self,
+        session: &Session,
+        save: &PastSave,
+    ) -> Result<(), ErrorCode> {
+        self.rpc(
+            session,
+            "save_past_someone",
+            json!({
+                "y": save.year, "old_person": save.old_person, "old_name": save.old_name,
+                "full_name": save.full_name, "person": save.person, "titles": save.titles,
+            }),
+        )
+        .await
+        .map(|_| ())
+    }
+
     /// P0.45: someone's public profile, for everyone signed in. W-404 when the account
     /// doesn't exist or is closed.
     pub async fn public_profile(
@@ -934,6 +963,43 @@ pub struct PageContact {
     pub value: Option<String>,
     #[serde(default)]
     pub public: bool,
+}
+
+/// P0.47: someone in a past year: their account, or their name as written then.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+pub struct PastSomeone {
+    #[serde(default)]
+    pub person: Option<String>,
+    pub full_name: String,
+    #[serde(default)]
+    pub has_account: bool,
+    #[serde(default)]
+    pub titles: Vec<PastTitle>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+pub struct PastTitle {
+    pub title: String,
+    #[serde(default)]
+    pub builtin: Option<String>,
+    #[serde(default)]
+    pub title_id: Option<String>,
+    #[serde(default)]
+    pub on_board: bool,
+    #[serde(default)]
+    pub member: bool,
+}
+
+/// P0.47: what Save sends. `old_person` and `old_name` say who is replaced (neither for
+/// someone new).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct PastSave {
+    pub year: i32,
+    pub old_person: Option<String>,
+    pub old_name: Option<String>,
+    pub full_name: String,
+    pub person: Option<String>,
+    pub titles: Vec<String>,
 }
 
 /// P0.45: what everyone signed in sees of someone.
