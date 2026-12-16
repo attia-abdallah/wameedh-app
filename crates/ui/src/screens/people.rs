@@ -558,8 +558,9 @@ pub fn People(
             }
             PeopleState::Ready(_) => {}
         }
+        // Nothing picked (a click on empty space closes it): the panel goes away.
         let Some(p) = picked_person.get() else {
-            return view! { <aside class="people-inspector"></aside> }.into_any();
+            return ().into_any();
         };
         let pair = !p.same_student_id.is_empty();
         let line = person_line(lang, &p, pair);
@@ -683,7 +684,7 @@ pub fn People(
         .into_any()
     } else {
         view! {
-            <div class="people">
+            <div class="people" on:click=move |ev| if crate::screens::shell::on_empty(&ev) { picked.set(None) }>
                 <section class="people-list">
                     <h1 class="t-large-title">{tr("tool-people")}</h1>
                     <Show when=move || !blocked.get() fallback=blocked_view>

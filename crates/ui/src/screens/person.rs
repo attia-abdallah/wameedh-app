@@ -224,6 +224,16 @@ fn admin_rows(lang: Lang, p: &PersonPage) -> Vec<(String, String, String)> {
                 "month" => Day::parse(&format!("{raw}-01"))
                     .map(|d| d.month_year(lang))
                     .unwrap_or_default(),
+                // Several choices: their names, in the field's order.
+                "multi_choice" => {
+                    let picked: Vec<String> = serde_json::from_str(&raw).unwrap_or_default();
+                    f.options
+                        .iter()
+                        .filter(|o| picked.contains(&o.value))
+                        .map(|o| o.words.get(tag).to_string())
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                }
                 _ => raw,
             };
             (f.key.clone(), f.label.get(tag).to_string(), value)

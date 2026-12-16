@@ -50,12 +50,18 @@ const QUESTION_KINDS: [(&str, &str); 9] = [
     ("file", "pq-kind-file"),
 ];
 
-/// What a person's page can show for a field (P0.31).
-const FIELD_KINDS: [(&str, &str); 4] = [
+/// A field admins fill in takes the same answer types as a question (abdallah, 16 Dec);
+/// yes or no is the person page's switch, and a date its month.
+const FIELD_KINDS: [(&str, &str); 9] = [
     ("short_text", "pq-kind-short"),
+    ("long_text", "pq-kind-long"),
+    ("number", "pq-kind-number"),
+    ("email", "pq-kind-email"),
     ("choice", "pq-kind-choice"),
-    ("month", "pq-kind-date"),
+    ("multi_choice", "pq-kind-multi"),
     ("switch", "pq-kind-yes-no"),
+    ("month", "pq-kind-date"),
+    ("file", "pq-kind-file"),
 ];
 
 fn kind_value(k: QuestionKind) -> &'static str {
@@ -130,12 +136,9 @@ pub fn QuestionEditor(
         Editing::Field(f) => (
             f.as_ref().map(|f| f.key.clone()),
             f.as_ref().map(|f| f.label.clone()),
-            match f.as_ref().map(|f| f.kind.as_str()) {
-                Some("choice") => "choice",
-                Some("month") => "month",
-                Some("switch") => "switch",
-                _ => "short_text",
-            },
+            f.as_ref()
+                .and_then(|f| FIELD_KINDS.iter().find(|(k, _)| *k == f.kind))
+                .map_or("short_text", |(k, _)| k),
             f.as_ref().map_or(0, |f| f.answered),
             false,
         ),

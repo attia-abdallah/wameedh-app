@@ -422,6 +422,9 @@ pub fn ListPane(
     /// field and rows 640 wide; picking an item brings the inspector beside it.
     #[prop(optional, into)]
     alone: Signal<bool>,
+    /// A click on the list's empty space: closes the inspector beside it.
+    #[prop(optional)]
+    on_empty_click: Option<Callback<()>>,
     children: Children,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
@@ -432,7 +435,8 @@ pub fn ListPane(
         "offline-pc"
     };
     view! {
-        <section class="list-pane" class:list-alone=move || alone.get()>
+        <section class="list-pane" class:list-alone=move || alone.get()
+            on:click=move |ev| if let Some(cb) = on_empty_click && on_empty(&ev) { cb.run(()) }>
             <h1 class="t-large-title">{title}</h1>
             <Show when=move || offline.get()>
                 <p class="offline-message t-label-regular" role="status">
@@ -478,6 +482,28 @@ pub fn HomeScreenCard() -> impl IntoView {
             <p class="t-body">{move || t(ui.lang.get(), "homescreen-body", None)}</p>
         </section>
     }
+}
+
+/// Whether a click landed on empty space: not on a row, a button, a field, a link or
+/// anything else that does something. A click on empty space beside an inspector closes
+/// it (abdallah, 16 Dec: "when i click in an empty space it collapses that right menu,
+/// not just in people but in general").
+pub fn on_empty(ev: &web_sys::MouseEvent) -> bool {
+    use wasm_bindgen::JsCast;
+    const ACTIVE: &str = "a, button, input, select, textarea, label, summary, dialog, \
+        [role=row], [role=button], [role=option], [role=menu], [role=listbox], [role=tab], \
+        [tabindex], .menu, .menu-away, aside, .inspector";
+    // Selecting text isn't a click on empty space.
+    let selecting = window()
+        .get_selection()
+        .ok()
+        .flatten()
+        .is_some_and(|s| !s.is_collapsed());
+    !selecting
+        && ev
+            .target()
+            .and_then(|t| t.dyn_into::<web_sys::Element>().ok())
+            .is_some_and(|el| el.closest(ACTIVE).ok().flatten().is_none())
 }
 
 /// The detail beside the list on PC.

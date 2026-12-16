@@ -543,7 +543,8 @@ pub fn AuditLog(
                     </div>
                 }
             }>
-            <div class="audit" class:audit-phone=phone>
+            <div class="audit" class:audit-phone=phone
+                on:click=move |ev| if !phone && crate::screens::shell::on_empty(&ev) { picked.set(None) }>
                 <div class="audit-list">
                     {on_back.filter(|_| phone).map(|cb| view! {
                         <nav class="auth-nav give-nav">
