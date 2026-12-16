@@ -2541,7 +2541,7 @@ fn AppShell(
                 match got {
                     Ok(e) => {
                         basics.fill(&e);
-                        we_state.set(WeState::Ready(e));
+                        we_state.set(WeState::Ready(Box::new(e)));
                     }
                     Err(code) => we_state.set(WeState::Error(code.as_str().into())),
                 }
@@ -2577,7 +2577,7 @@ fn AppShell(
                     // The draft reloads (its parts and their checks), then says Saved.
                     if let Ok(e) = supa.workshop_editor(&s, &id).await {
                         basics.fill(&e);
-                        we_state.set(WeState::Ready(e));
+                        we_state.set(WeState::Ready(Box::new(e)));
                     }
                     basics.state.set(BasicsState::Saved);
                 }
@@ -4601,26 +4601,31 @@ fn AppShell(
                             <GrantRight state=grant_state people=grant_people failed=grant_failed phone=false
                                 on_add=Callback::new(move |id| change_grant(true, id))
                                 on_take_back=Callback::new(move |id| change_grant(false, id))
-                                on_retry=Callback::new(move |_| { grant_state.set(GrantState::Loading); load_grant() }) />
+                                on_retry=Callback::new(move |_| { grant_state.set(GrantState::Loading); load_grant() })
+                                on_back=Callback::new(move |_| grant_open.set(false)) />
                         </Show>
                         <Show when=move || pc_section.get() == "people" && titles_open.get()>
                             <Titles state=titles_state catalogue=catalogue open=title_open save=title_save phone=false
                                 on_save=save_title on_delete=delete_title
-                                on_retry=Callback::new(move |_| { titles_state.set(TitlesState::Loading); load_titles() }) />
+                                on_retry=Callback::new(move |_| { titles_state.set(TitlesState::Loading); load_titles() })
+                                on_back=Callback::new(move |_| titles_open.set(false)) />
                         </Show>
                         <Show when=move || pc_section.get() == "workshop-management">{wm_screen(false)}</Show>
                         <Show when=move || pc_section.get() == "audit">
                             <AuditLog state=audit_state catalogue=catalogue phone=false
-                                on_retry=Callback::new(move |_| load_audit()) />
+                                on_retry=Callback::new(move |_| load_audit())
+                                on_back=Callback::new(move |_| pc_section.set("settings")) />
                         </Show>
                         <Show when=move || pc_section.get() == "people" && powers_open.get()>
                             <PowersList state=powers_state catalogue=catalogue phone=false
-                                on_retry=Callback::new(move |_| load_powers()) />
+                                on_retry=Callback::new(move |_| load_powers())
+                                on_back=Callback::new(move |_| powers_open.set(false)) />
                         </Show>
                         <Show when=move || pc_section.get() == "club" && boards_open.get() && profile_open.get().is_none()>
                             <PastBoards state=boards_state phone=false
                                 today={ let d = js_sys::Date::new_0(); (d.get_full_year() as i32, d.get_month() + 1) }
-                                on_retry=Callback::new(move |_| load_boards()) on_open=open_public />
+                                on_retry=Callback::new(move |_| load_boards()) on_open=open_public
+                                on_back=Callback::new(move |_| boards_open.set(false)) />
                         </Show>
                         <Show when=move || pc_section.get() == "club" && profile_open.get().is_some()>
                             {profile_screen(false)}
@@ -4628,7 +4633,8 @@ fn AppShell(
                         <Show when=move || pc_section.get() == "people" && pq_open.get() && pq_editing.with(Option::is_none)>
                             <ProfileQuestions state=pq_state list=pq_list phone=false failed=pq_failed
                                 on_reorder=pq_reorder on_delete=pq_delete on_add=pq_add on_edit=pq_edit
-                                on_retry=Callback::new(move |_| load_pq()) />
+                                on_retry=Callback::new(move |_| load_pq())
+                                on_back=Callback::new(move |_| pq_open.set(false)) />
                         </Show>
                         {move || (pc_section.get() == "people" && pq_open.get()).then(|| pq_editing.get()).flatten().map(|e| view! {
                             <QuestionEditor editing=e state=qe_state phone=false
@@ -4637,7 +4643,8 @@ fn AppShell(
                         })}
                         <Show when=move || pc_section.get() == "settings" && fonts_open.get()>
                             <Fonts settings=fonts_settings.into() state=fonts_state phone=false
-                                on_upload=fonts_upload on_apply=fonts_apply on_reset=fonts_reset />
+                                on_upload=fonts_upload on_apply=fonts_apply on_reset=fonts_reset
+                                on_back=Callback::new(move |_| fonts_open.set(false)) />
                         </Show>
                         <Show when=move || pc_section.get() == "settings" && !fonts_open.get()>{settings()}</Show>
                         <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && !pq_open.get() && giving.get().is_none() && person_open.get().is_none() && !past_open.get() && !handover_open.get()>{people_screen(false)}</Show>

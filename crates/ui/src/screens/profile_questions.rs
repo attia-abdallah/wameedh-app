@@ -679,6 +679,9 @@ pub fn ProfileQuestions(
     view! {
         <div class="pq" on:click=close_on_empty>
             <div class="pq-list">
+                {on_back.map(|cb| view! {
+                    <nav class="auth-nav give-nav"><IconButton icon=Icon::Back label=tr("go-back") on_click=cb /></nav>
+                })}
                 {header}
                 {banner}
                 {body}

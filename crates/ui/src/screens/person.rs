@@ -700,11 +700,9 @@ pub fn Person(
 
     view! {
         <div class="person" class:person-phone=phone>
-            {phone.then(|| view! {
-                <nav class="auth-nav person-nav">
-                    <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
-                </nav>
-            })}
+            <nav class="auth-nav person-nav">
+                <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
+            </nav>
             {header}
             {notice.map(|n| n.run())}
             {tabs}

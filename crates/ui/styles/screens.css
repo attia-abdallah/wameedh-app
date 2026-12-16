@@ -272,7 +272,9 @@
 .auth-create a { color: var(--ink); text-decoration: underline; text-underline-position: from-font; }
 @media (min-width: 840px) {
   .auth { position: relative; align-items: center; justify-content: center; }
-  .auth-nav, .auth-fill { display: none; }
+  /* Sign-in pages only: a page reached from another keeps its back arrow on PC too
+     (abdallah, 16 Dec: "many places lack arrow to go back"). */
+  .auth .auth-nav, .auth-fill { display: none; }
   .auth > .auth-nav { display: flex; position: absolute; inset-block-start: var(--space-16); inset-inline-start: var(--space-16); block-size: auto; padding: 0; }
   .auth-mark { display: flex; }
   .auth-panel {

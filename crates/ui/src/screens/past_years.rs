@@ -596,7 +596,7 @@ pub fn PastYears(
 
     view! {
         <div class="past" class:past-phone=phone>
-            {on_back.filter(|_| phone).map(|cb| view! {
+            {on_back.map(|cb| view! {
                 <nav class="auth-nav give-nav">
                     <IconButton icon=Icon::Back label=tr("go-back") on_click=cb />
                 </nav>

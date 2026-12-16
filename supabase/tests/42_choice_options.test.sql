@@ -26,7 +26,7 @@ select is((select options -> 0 ->> 'ar' from public.admin_fields where key = (se
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000004201", "role": "authenticated"}';
-select public.save_admin_field(jsonb_build_object('key', (select key from k), 'label', '{"en": "Sex"}',
+select public.save_admin_field(jsonb_build_object('key', (select key from k), 'label', '{"en": "Sex"}'::jsonb,
   'kind', 'choice', 'options', '[{"en": "Woman", "value": "female"}, {"en": "Male", "value": "male"}, {"en": "Prefer not to say"}]'::jsonb));
 reset role;
 select is((select jsonb_agg(o ->> 'value') from public.admin_fields f, jsonb_array_elements(f.options) o

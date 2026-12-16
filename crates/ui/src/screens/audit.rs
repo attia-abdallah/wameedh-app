@@ -546,7 +546,7 @@ pub fn AuditLog(
             <div class="audit" class:audit-phone=phone
                 on:click=move |ev| if !phone && crate::screens::shell::on_empty(&ev) { picked.set(None) }>
                 <div class="audit-list">
-                    {on_back.filter(|_| phone).map(|cb| view! {
+                    {on_back.map(|cb| view! {
                         <nav class="auth-nav give-nav">
                             <IconButton icon=Icon::Back label=tr("go-back") on_click=cb />
                         </nav>

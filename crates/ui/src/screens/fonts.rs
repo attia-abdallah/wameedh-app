@@ -646,9 +646,9 @@ pub fn Fonts(
     view! {
         <div class="fonts" class:fonts-phone=phone>
             <div class="fonts-body">
-                {phone.then(|| on_back.map(|cb| view! {
+                {on_back.map(|cb| view! {
                     <nav class="auth-nav give-nav"><IconButton icon=Icon::Back label=tr("go-back") on_click=cb /></nav>
-                }))}
+                })}
                 <h1 class="t-large-title">{tr("fonts-title")}</h1>
                 <p class="t-body fonts-lead">{tr("fonts-lead")}</p>
                 {all_banner}

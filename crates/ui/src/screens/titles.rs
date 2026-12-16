@@ -366,11 +366,11 @@ pub fn Titles(
     let list_part = move || {
         view! {
             <section class="titles-list">
-                {phone.then(|| on_back.map(|cb| view! {
+                {on_back.map(|cb| view! {
                     <nav class="auth-nav give-nav">
                         <IconButton icon=Icon::Back label=tr("go-back") on_click=cb />
                     </nav>
-                }))}
+                })}
                 <div class="titles-head">
                     <h1 class="t-large-title">{tr("titles-title")}</h1>
                     <Button label=tr("titles-new") kind=ButtonKind::Secondary on_click=new_title />

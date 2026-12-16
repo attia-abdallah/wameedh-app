@@ -35,7 +35,7 @@ pub const SUMMARY_MAX: usize = 90;
 pub enum WeState {
     Loading,
     Error(String),
-    Ready(Editor),
+    Ready(Box<Editor>),
 }
 
 /// Saving Basics.
@@ -301,6 +301,9 @@ pub fn WorkshopEditor(
         view! {
             <div class="we">
                 <div class="we-list">
+                    <nav class="auth-nav give-nav">
+                        <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
+                    </nav>
                     {head}
                     {list}
                 </div>
@@ -437,7 +440,7 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
     let we = match state.as_str() {
         "loading" => WeState::Loading,
         "error" => WeState::Error("D-503".into()),
-        _ => WeState::Ready(editor.clone()),
+        _ => WeState::Ready(Box::new(editor.clone())),
     };
     let basics = BasicsForm::new();
     basics.fill(&editor);

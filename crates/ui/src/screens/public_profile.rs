@@ -275,6 +275,9 @@ pub fn PublicProfileScreen(
                     </span>
                 </nav>
             })}
+            {(!phone).then(|| on_back.map(|cb| view! {
+                <nav class="auth-nav give-nav"><IconButton icon=Icon::Back label=tr("go-back") on_click=cb /></nav>
+            }))}
             {body}
         </div>
     }
