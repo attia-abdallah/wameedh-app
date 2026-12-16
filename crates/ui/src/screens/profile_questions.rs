@@ -24,6 +24,7 @@ use crate::controls::{Button, ButtonKind, ChoiceMenu, IconButton, Sheet, Skeleto
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::complete_profile::{Field, Photo, link, question_view};
+use crate::screens::reorder::{ReorderList, ReorderRow};
 use fluent_bundle::FluentArgs;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -308,61 +309,6 @@ pub fn ProfileQuestions(
             deleting.set(None);
         }
     });
-    // The row being dragged and the gap it would land in (0 is before the first row).
-    let dragging = RwSignal::new(None::<usize>);
-    let landing = RwSignal::new(None::<usize>);
-    // While dragging: how far the held row has moved, and (fixed when it was picked up)
-    // each row's middle and where the pointer was, measured from the list's top, and how
-    // far a row moves to open the gap (its height and the 8 between rows).
-    let drag_dy = RwSignal::new(0.0_f64);
-    let picked_up = StoredValue::new((Vec::<f64>::new(), 0.0_f64, 0.0_f64));
-    // Each row's top and height when it was picked up, for the slot it will land in.
-    let boxes = StoredValue::new(Vec::<(f64, f64)>::new());
-    // Holding the row itself drags it too (abdallah, 16 Dec): with a mouse once it moves a
-    // few pixels while pressed, with a finger after a short hold (a quick swipe still
-    // scrolls). A plain click or tap still opens the question. (pointer, x, y, press).
-    let pending = StoredValue::new(None::<(i32, f64, f64, u64)>);
-    let presses = StoredValue::new(0_u64);
-    // A drag just ended: the click it makes is not an "open".
-    let just_dragged = StoredValue::new(false);
-    let start_drag = move |i: usize, y: f64| {
-        let (mids, start, step, bx) = measure(y, i);
-        picked_up.set_value((mids, start, step));
-        boxes.set_value(bx);
-        drag_dy.set(0.0);
-        dragging.set(Some(i));
-        landing.set(Some(i));
-    };
-    let follow = move |i: usize, y: f64| {
-        let (mids, start, _) = picked_up.get_value();
-        let dy = list_top().map_or(0.0, |top| y - top - start);
-        drag_dy.set(dy);
-        landing.set(Some(landing_gap(&mids, i, dy)));
-        edge_scroll(y);
-    };
-    // The slot: where the held row will sit once dropped, a faded copy of it in a dashed
-    // outline, with the row's index.
-    let slot = move || {
-        let (Some(from), Some(gap)) = (dragging.get(), landing.get()) else {
-            return None;
-        };
-        boxes.with_value(|b| {
-            let (_, h) = *b.get(from)?;
-            let t = if gap > from { gap - 1 } else { gap };
-            let top = if t < from {
-                b.get(t)?.0
-            } else if t > from {
-                let (top, height) = *b.get(t)?;
-                top + height - h
-            } else {
-                b.get(from)?.0
-            };
-            Some((
-                format!("inset-block-start: {top}px; block-size: {h}px"),
-                from,
-            ))
-        })
-    };
     let add = move |_| {
         if let Some(cb) = on_add {
             cb.run(());
@@ -378,14 +324,10 @@ pub fn ProfileQuestions(
         on_reorder.run((list.get_untracked().to_string(), keys));
     };
     let move_row = move |from: usize, to: usize| {
-        let Some(mut r) = current() else { return };
-        if from >= r.len() || to > r.len() || to == from || to == from + 1 {
-            return;
+        let Some(r) = current() else { return };
+        if let Some(r) = crate::screens::reorder::moved(r, from, to) {
+            send_order(r.into_iter().map(|x| x.key).collect());
         }
-        let row = r.remove(from);
-        let at = if to > from { to - 1 } else { to };
-        r.insert(at, row);
-        send_order(r.into_iter().map(|x| x.key).collect());
     };
 
     let header = move || {
@@ -457,173 +399,69 @@ pub fn ProfileQuestions(
                     .into_any();
                 }
                 let count = r.len();
-                let texts: Vec<(String, String)> =
-                    r.iter().map(|x| (x.label.clone(), x.caption.clone())).collect();
-                let items = r
-                    .into_iter()
-                    .enumerate()
-                    .map(|(i, row)| {
-                        let menu_open = RwSignal::new(false);
-                        let action = RwSignal::new(String::new());
-                        let key = row.key.clone();
-                        Effect::new(move |_| {
-                            let a = action.get();
-                            if a.is_empty() {
-                                return;
-                            }
-                            action.set(String::new());
-                            match a.as_str() {
-                                "up" => move_row(i, i - 1),
-                                "down" => move_row(i, i + 2),
-                                "delete" => deleting.set(Some(key.clone())),
-                                "edit" => {
-                                    if let Some(cb) = on_edit {
-                                        cb.run(key.clone());
-                                    }
-                                }
-                                _ => {}
-                            }
-                        });
-                        let mut options = vec![("edit".to_string(), t(lang, "pq-edit", None))];
-                        if i > 0 {
-                            options.push(("up".to_string(), t(lang, "pq-move-up", None)));
-                        }
-                        if i + 1 < count {
-                            options.push(("down".to_string(), t(lang, "pq-move-down", None)));
-                        }
-                        if !row.keeps {
-                            options.push(("delete".to_string(), t(lang, "pq-delete", None)));
-                        }
-                        let label = row.label.clone();
-                        let more = Signal::derive(move || {
-                            let mut a = FluentArgs::new();
-                            a.set("name", label.clone());
-                            t(ui.lang.get(), "pq-more", Some(&a))
-                        });
-                        let menu_title = Signal::stored(row.label.clone());
-                        view! {
-                            <div class="pq-row"
-                                class:pq-row-lifted=move || dragging.get() == Some(i)
-                                class:pq-rows-moving=move || dragging.get().is_some()
-                                style:transform=move || {
-                                    let step = picked_up.with_value(|p| p.2);
-                                    match (dragging.get(), landing.get()) {
-                                        (Some(from), _) if from == i => format!("translateY({}px)", drag_dy.get()),
-                                        (Some(from), Some(gap)) if from < gap && i > from && i < gap => format!("translateY({}px)", -step),
-                                        (Some(from), Some(gap)) if gap < from && i >= gap && i < from => format!("translateY({step}px)"),
-                                        _ => String::new(),
-                                    }
-                                }
-                                on:pointerdown=move |ev: leptos::ev::PointerEvent| {
-                                    if ev.button() != 0 { return; }
-                                    use wasm_bindgen::JsCast;
-                                    let target = ev.target().and_then(|t| t.dyn_into::<web_sys::Element>().ok());
-                                    let inside = |sel: &str| target.as_ref().and_then(|t| t.closest(sel).ok().flatten()).is_some();
-                                    if inside(".pq-more") { return; }
-                                    let (x, y) = (f64::from(ev.client_x()), f64::from(ev.client_y()));
-                                    // The handle lifts it at once.
-                                    if inside(".pq-handle") {
-                                        ev.prevent_default();
-                                        if let Some(el) = ev.current_target().and_then(|t| t.dyn_into::<web_sys::Element>().ok()) {
-                                            let _ = el.set_pointer_capture(ev.pointer_id());
-                                        }
-                                        start_drag(i, y);
-                                        return;
-                                    }
-                                    let press = presses.get_value() + 1;
-                                    presses.set_value(press);
-                                    pending.set_value(Some((ev.pointer_id(), x, y, press)));
-                                    if ev.pointer_type() != "mouse" {
-                                        set_timeout(move || {
-                                            let held = pending.get_value().filter(|p| p.3 == press);
-                                            if let Some((_, _, y0, _)) = held {
-                                                pending.set_value(None);
-                                                start_drag(i, y0);
-                                            }
-                                        }, std::time::Duration::from_millis(350));
-                                    }
-                                }
-                                on:pointermove=move |ev: leptos::ev::PointerEvent| {
-                                    let y = f64::from(ev.client_y());
-                                    if dragging.get_untracked().is_some() {
-                                        follow(i, y);
-                                        return;
-                                    }
-                                    let Some((id, x0, y0, _)) = pending.get_value() else { return };
-                                    if ev.pointer_id() != id { return; }
-                                    let moved = (f64::from(ev.client_x()) - x0).hypot(y - y0);
-                                    if ev.pointer_type() == "mouse" {
-                                        if moved > 5.0 {
-                                            pending.set_value(None);
-                                            use wasm_bindgen::JsCast;
-                                            if let Some(el) = ev.current_target().and_then(|t| t.dyn_into::<web_sys::Element>().ok()) {
-                                                let _ = el.set_pointer_capture(id);
-                                            }
-                                            start_drag(i, y0);
-                                            follow(i, y);
-                                        }
-                                    } else if moved > 8.0 {
-                                        // Moving before the hold ends is a scroll.
-                                        pending.set_value(None);
-                                    }
-                                }
-                                on:pointerup=move |_| {
-                                    pending.set_value(None);
-                                    if let (Some(from), Some(to)) = (dragging.get_untracked(), landing.get_untracked()) {
-                                        move_row(from, to);
-                                        just_dragged.set_value(true);
-                                        set_timeout(move || just_dragged.set_value(false), std::time::Duration::ZERO);
-                                    }
-                                    dragging.set(None);
-                                    landing.set(None);
-                                }
-                                on:pointercancel=move |_| { pending.set_value(None); dragging.set(None); landing.set(None); }
-                                // Once lifted by a finger, moving drags the row instead of scrolling the page.
-                                on:touchmove=move |ev: leptos::ev::TouchEvent| if dragging.get_untracked().is_some() { ev.prevent_default(); }
-                                on:contextmenu=move |ev: leptos::ev::MouseEvent| {
-                                    if dragging.get_untracked().is_some() || pending.get_value().is_some() { ev.prevent_default(); }
-                                }>
-                                <span class="pq-handle" aria-hidden="true">
-                                    <IconView icon=Icon::Menu size=20 />
-                                </span>
-                                <button type="button" class="pq-text" on:click={
-                                    let k = row.key.clone();
-                                    move |_| {
-                                        if just_dragged.get_value() {
-                                            just_dragged.set_value(false);
-                                        } else if let Some(cb) = on_edit {
-                                            cb.run(k.clone())
-                                        }
-                                    }
-                                }>
-                                    <span class="t-body pq-label">{row.label.clone()}</span>
-                                    <span class="t-caption pq-caption">{row.caption.clone()}</span>
-                                </button>
-                                {row.lock.then(|| view! { <span class="pq-lock" aria-hidden="true"><IconView icon=Icon::Lock size=20 /></span> })}
-                                <span class="menu-anchor pq-more">
-                                    <IconButton icon=Icon::More label=more on_click=Callback::new(move |_| menu_open.update(|o| *o = !*o)) />
-                                    <ChoiceMenu title=menu_title options=Signal::stored(options) value=action open=menu_open phone=Signal::stored(phone) />
-                                </span>
-                            </div>
-                        }
+                let rows: Vec<ReorderRow> = r
+                    .iter()
+                    .map(|x| ReorderRow {
+                        key: x.key.clone(),
+                        label: x.label.clone(),
+                        caption: x.caption.clone(),
+                        lock: x.lock,
                     })
-                    .collect_view();
-                view! {
-                    <div class="pq-rows">
-                        {move || slot().and_then(|(st, from)| {
-                            let (label, caption) = texts.get(from)?.clone();
-                            Some(view! {
-                                <div class="pq-slot" aria-hidden="true" style=st>
-                                    <span class="pq-text">
-                                        <span class="t-body pq-label">{label}</span>
-                                        <span class="t-caption pq-caption">{caption}</span>
-                                    </span>
-                                </div>
-                            })
-                        })}
-                        {items}
-                    </div>
-                }
+                    .collect();
+                let more = Callback::new(move |i: usize| {
+                    let Some(row) = r.get(i).cloned() else {
+                        return ().into_any();
+                    };
+                    let menu_open = RwSignal::new(false);
+                    let action = RwSignal::new(String::new());
+                    let key = row.key.clone();
+                    Effect::new(move |_| {
+                        let a = action.get();
+                        if a.is_empty() {
+                            return;
+                        }
+                        action.set(String::new());
+                        match a.as_str() {
+                            "up" => move_row(i, i - 1),
+                            "down" => move_row(i, i + 2),
+                            "delete" => deleting.set(Some(key.clone())),
+                            "edit" => {
+                                if let Some(cb) = on_edit {
+                                    cb.run(key.clone());
+                                }
+                            }
+                            _ => {}
+                        }
+                    });
+                    let mut options = vec![("edit".to_string(), t(lang, "pq-edit", None))];
+                    if i > 0 {
+                        options.push(("up".to_string(), t(lang, "pq-move-up", None)));
+                    }
+                    if i + 1 < count {
+                        options.push(("down".to_string(), t(lang, "pq-move-down", None)));
+                    }
+                    if !row.keeps {
+                        options.push(("delete".to_string(), t(lang, "pq-delete", None)));
+                    }
+                    let label = row.label.clone();
+                    let more = Signal::derive(move || {
+                        let mut a = FluentArgs::new();
+                        a.set("name", label.clone());
+                        t(ui.lang.get(), "pq-more", Some(&a))
+                    });
+                    let menu_title = Signal::stored(row.label.clone());
+                    view! {
+                        <IconButton icon=Icon::More label=more on_click=Callback::new(move |_| menu_open.update(|o| *o = !*o)) />
+                        <ChoiceMenu title=menu_title options=Signal::stored(options) value=action open=menu_open phone=Signal::stored(phone) />
+                    }
+                    .into_any()
+                });
+                let open = Callback::new(move |k: String| {
+                    if let Some(cb) = on_edit {
+                        cb.run(k)
+                    }
+                });
+                view! { <ReorderList rows=rows on_move=Callback::new(move |(f, t)| move_row(f, t)) on_open=open more=more /> }
                 .into_any()
             }
         }
@@ -861,90 +699,4 @@ pub fn ProfileQuestionsPreview(state: String) -> impl IntoView {
             </PcShell>
         </Show>
     }
-}
-
-/// The list's top on screen.
-fn list_top() -> Option<f64> {
-    document()
-        .query_selector(".pq-rows")
-        .ok()
-        .flatten()
-        .map(|e| e.get_bounding_client_rect().top())
-}
-
-/// When row `held` is picked up at height `y`: every row's middle and the pointer,
-/// measured from the list's top, and how far rows move aside (the held row's height
-/// and the 8 between rows).
-#[allow(clippy::type_complexity)]
-fn measure(y: f64, held: usize) -> (Vec<f64>, f64, f64, Vec<(f64, f64)>) {
-    use wasm_bindgen::JsCast;
-    let top = list_top().unwrap_or(0.0);
-    let mut mids = Vec::new();
-    let mut boxes = Vec::new();
-    let mut step = 0.0;
-    if let Ok(rows) = document().query_selector_all(".pq-rows > .pq-row") {
-        for n in 0..rows.length() {
-            if let Some(el) = rows
-                .item(n)
-                .and_then(|x| x.dyn_into::<web_sys::Element>().ok())
-            {
-                let b = el.get_bounding_client_rect();
-                mids.push(b.top() - top + b.height() / 2.0);
-                boxes.push((b.top() - top, b.height()));
-                if n as usize == held {
-                    step = b.height() + 8.0;
-                }
-            }
-        }
-    }
-    (mids, y - top, step, boxes)
-}
-
-/// The gap the held row lands in (0 is before the first row): it goes past every other
-/// row whose middle its own middle has crossed.
-pub(crate) fn landing_gap(mids: &[f64], held: usize, dy: f64) -> usize {
-    let Some(centre) = mids.get(held).map(|m| m + dy) else {
-        return held;
-    };
-    let before = mids
-        .iter()
-        .enumerate()
-        .filter(|(j, m)| *j != held && **m < centre)
-        .count();
-    if before <= held { before } else { before + 1 }
-}
-
-/// While dragging near the top or bottom of the window, scroll what holds the list.
-fn edge_scroll(y: f64) {
-    let h = window()
-        .inner_height()
-        .ok()
-        .and_then(|v| v.as_f64())
-        .unwrap_or(0.0);
-    let dy = if y < 96.0 {
-        -12.0
-    } else if y > h - 96.0 {
-        12.0
-    } else {
-        return;
-    };
-    let mut el = document()
-        .query_selector(".pq-rows")
-        .ok()
-        .flatten()
-        .and_then(|e| e.parent_element());
-    while let Some(e) = el {
-        if e.scroll_height() > e.client_height() {
-            let style = window().get_computed_style(&e).ok().flatten();
-            let o = style
-                .and_then(|s| s.get_property_value("overflow-y").ok())
-                .unwrap_or_default();
-            if o == "auto" || o == "scroll" {
-                e.scroll_by_with_x_and_y(0.0, dy);
-                return;
-            }
-        }
-        el = e.parent_element();
-    }
-    window().scroll_by_with_x_and_y(0.0, dy);
 }

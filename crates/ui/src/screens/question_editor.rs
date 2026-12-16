@@ -634,7 +634,7 @@ fn ChoiceList(
                             }
                             on:pointerup=move |_| {
                                 if let Some(from) = held.get_untracked() {
-                                    let gap = picked.with_value(|p| crate::screens::profile_questions::landing_gap(&p.0, from, drag_dy.get_untracked()));
+                                    let gap = picked.with_value(|p| crate::screens::reorder::landing_gap(&p.0, from, drag_dy.get_untracked()));
                                     let to = if gap > from { gap - 1 } else { gap };
                                     if to != from && to < count {
                                         choices.update(|c| { let r = c.remove(from); c.insert(to, r); });

@@ -122,6 +122,73 @@ impl WorkshopGroup {
     }
 }
 
+/// One question of a workshop's application form (P1.19, P1.20), saved back as it is (a
+/// new one has no id).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct FormQuestion {
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub id: String,
+    /// short, paragraph, number, phone, email, choice, checkboxes, dropdown, yes_no,
+    /// scale, choice_grid, checkbox_grid, date, time, file, or picture (R136: shown
+    /// between questions, nothing to answer).
+    pub kind: String,
+    #[serde(default)]
+    pub label: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub help: Option<String>,
+    #[serde(default)]
+    pub required: bool,
+    /// The auto-flag rule (vision 7.6): this answer sends the application to the bottom
+    /// of the list with a quiet marker.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub flag: Option<Flag>,
+    #[serde(default)]
+    pub settings: QuestionSettings,
+    /// How many applications answered it (P1.25), for the delete question.
+    #[serde(default, skip_serializing)]
+    pub answered: u32,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Flag {
+    pub answer: String,
+}
+
+/// What a question's type needs; empty parts aren't stored.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct QuestionSettings {
+    /// Choices, checkboxes, dropdown.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub choices: Vec<String>,
+    /// Linear scale: from, to, and the words at each end.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub from: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub to: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub low: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub high: Option<String>,
+    /// Grids.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub rows: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub columns: Vec<String>,
+    /// File: formats (pdf, image, doc, sheet, slides, zip, video, audio), the largest
+    /// size in MB, how many files.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub formats: Vec<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub size_mb: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub files: Option<u32>,
+    /// Picture: its Drive file, and its caption.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub picture: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub caption: Option<String>,
+}
+
 /// One workshop's parts for the editor (P1.12).
 #[derive(Debug, Clone, Default, PartialEq, Deserialize)]
 pub struct Editor {
@@ -156,14 +223,19 @@ pub struct Editor {
     pub sessions: Vec<WorkshopSession>,
     #[serde(default)]
     pub groups: Vec<WorkshopGroup>,
+    /// P1.19: one-tap apply, or the form's questions in order.
+    #[serde(default)]
+    pub no_questions: bool,
+    #[serde(default)]
+    pub questions: Vec<FormQuestion>,
     /// Which of the parts the database checks are filled.
     #[serde(default)]
     pub filled: HashMap<String, bool>,
 }
 
 impl Editor {
-    /// A part is filled when the database says so; the application form, session
-    /// content and instructors come with their screens and count as missing until then.
+    /// A part is filled when the database says so; session content and instructors come
+    /// with their screens and count as missing until then.
     pub fn is_filled(&self, part: &str) -> bool {
         self.filled.get(part).copied().unwrap_or(false)
     }
@@ -303,6 +375,24 @@ impl Supa {
         )
         .await
         .map(|_| ())
+    }
+
+    /// P1.19: the whole application form.
+    pub async fn save_workshop_form(
+        &self,
+        session: &Session,
+        id: &str,
+        no_questions: bool,
+        questions: &[FormQuestion],
+    ) -> Result<Vec<String>, ErrorCode> {
+        let v = self
+            .rpc(
+                session,
+                "save_workshop_form",
+                json!({ "workshop": id, "no_questions": no_questions, "questions": questions }),
+            )
+            .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
     }
 
     /// P1.15: the rooms already used, for the Room box.

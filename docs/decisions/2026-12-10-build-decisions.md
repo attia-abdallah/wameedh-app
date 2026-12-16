@@ -160,7 +160,7 @@ docs/, identity/, design/   unchanged
    - a Drive resumable upload of a large video
    - Arabic PDF through Typst
    - offline scan and replay
-5. **Phases 0 → 9** in the vision order (section 19), screen by screen. Each screen follows "How every screen is built" above, and its rows in `docs/build-ledger.md` are filled from the Figma file before the phase starts. Each phase ends with abdallah's sign-off on a pre-release build.
+5. **Phases 0 → 9** in the vision order (section 19), screen by screen, **except phase 6 (Club and projects), built last, after phase 9** (abdallah, 16 Dec: "let the phase 6 for the most later"; nothing in phases 7 to 9 needs it). So: 0, 1, 2, 3, 4, 5, 7, 8, 9, 6. Each screen follows "How every screen is built" above, and its rows in `docs/build-ledger.md` are filled from the Figma file before the phase starts. Each phase ends with abdallah's sign-off on a pre-release build.
 6. **Launch:**
    - migrate Ayoub's stock (R149), then delete his SSH key
    - publish `v1.0.0`

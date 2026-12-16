@@ -1200,6 +1200,71 @@ sc-time = Time
 sc-hours-title = Before session 1
 sc-hours = Hours
 sc-hours-range = Between 1 and { $max } hours
+we-questions = { $n ->
+    [one] 1 question
+   *[other] { $n } questions
+}
+fb-title = Application form
+fb-none = No questions, one-tap apply
+fb-none-caption = Organisers pick by order and level only
+fb-fills = Profile answers fill these automatically when they match: name, student ID, level.
+fb-empty = No questions
+fb-empty-body = People apply in one tap, with their profile answers.
+fb-add = Add question
+fb-preview = Preview as applicant
+fb-question = Question { $n }
+fb-more = More for { $name }
+fb-move = Move to…
+fb-move-top = To the top
+fb-move-after = After “{ $name }”
+fb-duplicate = Duplicate
+fb-required = Required
+fb-delete = Delete
+fb-delete-title = Delete “{ $name }”?
+fb-delete-none = Nobody answered it yet.
+fb-delete-body = { $count ->
+    [one] 1 person already answered it.
+   *[other] { $count } people already answered it.
+} Their answers stay in their applications.
+fb-delete-files = { $count ->
+    [one] 1 person already answered it.
+   *[other] { $count } people already answered it.
+} Their files stay in Drive and in their applications.
+fb-delete-question = Delete the question
+fb-failed = The form didn’t save. Your changes are still here. Try again. Error { $code }
+fb-kind-short = Short text
+fb-kind-paragraph = Long text
+fb-kind-number = Number
+fb-kind-phone = Phone
+fb-kind-email = Email
+fb-kind-choice = One choice
+fb-kind-checkboxes = Several choices
+fb-kind-dropdown = Dropdown
+fb-kind-yes_no = Yes or no
+fb-kind-scale = Linear scale
+fb-kind-choice_grid = One choice per row
+fb-kind-checkbox_grid = Several choices per row
+fb-kind-date = Date
+fb-kind-time = Time
+fb-kind-file = File
+fb-kind-picture = Picture or GIF
+fb-req = required
+fb-opt = optional
+fb-flag = auto-flag “{ $answer }”
+fb-size = { $n } MB
+fb-files = { $n ->
+    [one] 1 file
+   *[other] { $n } files
+}
+fb-or = { $a } or { $b }
+fb-format-pdf = PDF
+fb-format-image = image
+fb-format-doc = Word file
+fb-format-sheet = spreadsheet
+fb-format-slides = slides
+fb-format-zip = ZIP
+fb-format-video = video
+fb-format-audio = audio
 we-aud-same-anyone = Anyone can see and apply
 we-aud-same-accounts = Accounts can see and apply
 we-aud-same-members = Members can see and apply

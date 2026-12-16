@@ -1197,6 +1197,71 @@ sc-time = Heure
 sc-hours-title = Avant la séance 1
 sc-hours = Heures
 sc-hours-range = Entre 1 et { $max } heures
+we-questions = { $n ->
+    [one] 1 question
+   *[other] { $n } questions
+}
+fb-title = Formulaire de candidature
+fb-none = Sans questions, candidature en un geste
+fb-none-caption = Les organisateurs choisissent selon l’ordre et le niveau seulement
+fb-fills = Les réponses au profil remplissent automatiquement ce qui correspond : nom, matricule, niveau.
+fb-empty = Aucune question
+fb-empty-body = On candidate en un geste, avec les réponses de son profil.
+fb-add = Ajouter une question
+fb-preview = Voir comme un candidat
+fb-question = Question { $n }
+fb-more = Plus pour { $name }
+fb-move = Déplacer vers…
+fb-move-top = Tout en haut
+fb-move-after = Après « { $name } »
+fb-duplicate = Dupliquer
+fb-required = Obligatoire
+fb-delete = Supprimer
+fb-delete-title = Supprimer « { $name } » ?
+fb-delete-none = Personne n’y a encore répondu.
+fb-delete-body = { $count ->
+    [one] 1 personne y a déjà répondu.
+   *[other] { $count } personnes y ont déjà répondu.
+} Leurs réponses restent dans leurs candidatures.
+fb-delete-files = { $count ->
+    [one] 1 personne y a déjà répondu.
+   *[other] { $count } personnes y ont déjà répondu.
+} Leurs fichiers restent sur Drive et dans leurs candidatures.
+fb-delete-question = Supprimer la question
+fb-failed = Le formulaire n’a pas été enregistré. Tes modifications sont toujours là. Réessaie. Erreur { $code }
+fb-kind-short = Texte court
+fb-kind-paragraph = Texte long
+fb-kind-number = Nombre
+fb-kind-phone = Téléphone
+fb-kind-email = E-mail
+fb-kind-choice = Un choix
+fb-kind-checkboxes = Plusieurs choix
+fb-kind-dropdown = Liste déroulante
+fb-kind-yes_no = Oui ou non
+fb-kind-scale = Échelle linéaire
+fb-kind-choice_grid = Un choix par ligne
+fb-kind-checkbox_grid = Plusieurs choix par ligne
+fb-kind-date = Date
+fb-kind-time = Heure
+fb-kind-file = Fichier
+fb-kind-picture = Image ou GIF
+fb-req = obligatoire
+fb-opt = facultative
+fb-flag = signalement auto « { $answer } »
+fb-size = { $n } Mo
+fb-files = { $n ->
+    [one] 1 fichier
+   *[other] { $n } fichiers
+}
+fb-or = { $a } ou { $b }
+fb-format-pdf = PDF
+fb-format-image = image
+fb-format-doc = fichier Word
+fb-format-sheet = tableur
+fb-format-slides = diapositives
+fb-format-zip = ZIP
+fb-format-video = vidéo
+fb-format-audio = audio
 we-aud-same-anyone = Tout le monde voit et candidate
 we-aud-same-accounts = Les comptes voient et candidatent
 we-aud-same-members = Les membres voient et candidatent

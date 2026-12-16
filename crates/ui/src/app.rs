@@ -1655,6 +1655,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::workshop_editor::WorkshopEditorPreview screen="wsc" state=state /></main> }
             .into_any();
     }
+    // address: #wf-{full,none,delete,notsaved,menu}[-ar|-fr][-day][-phone] | P1.19 Application form | Figma's Embedded Systems (59:3762) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#wf-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::workshop_editor::WorkshopEditorPreview screen="wf" state=state /></main> }
+            .into_any();
+    }
     // address: #person-{full,titles,powers,loading,error,long,log,note,posts,postson,postserror,postslog}[-ar|-fr][-day][-phone] | P0.31 Person | Figma's Amina Belkacem (73:13663) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -2674,6 +2702,7 @@ fn AppShell(
     let audience = AudienceForm::new();
     let sessions = crate::screens::sessions::SessionsForm::new();
     let seats = crate::screens::seats::SeatsForm::new();
+    let form = crate::screens::form_builder::FormBuilder::new();
     let load_we = move |id: String| {
         leptos::task::spawn_local(async move {
             let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
@@ -2690,6 +2719,7 @@ fn AppShell(
                         sessions.fill(&e);
                         sessions.editing.set(None);
                         seats.fill(&e);
+                        form.fill(&e);
                         we_state.set(WeState::Ready(Box::new(e)));
                     }
                     Err(code) => we_state.set(WeState::Error(code.as_str().into())),
@@ -3012,6 +3042,55 @@ fn AppShell(
             }
         });
     });
+    // P1.19: every change saves the whole form; a change during a save saves again once
+    // it's back. New questions take the ids given back, and the draft's line follows.
+    let save_form = Callback::new(move |_| {
+        let Some((id, _)) = we_open.get_untracked() else {
+            return;
+        };
+        if form.saving.get_untracked() {
+            form.again.set(true);
+            return;
+        }
+        form.saving.set(true);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                form.failed.set(Some(wameedh_core::ErrorCode::D503));
+                form.saving.set(false);
+                return;
+            };
+            loop {
+                form.again.set(false);
+                let none = form.no_questions.get_untracked();
+                let qs = form.questions.get_untracked();
+                match supa.save_workshop_form(&s, &id, none, &qs).await {
+                    Ok(ids) => {
+                        form.failed.set(None);
+                        if !form.again.get_untracked() {
+                            form.questions.update(|q| {
+                                for (x, id) in q.iter_mut().zip(ids) {
+                                    x.id = id;
+                                }
+                            });
+                        }
+                        we_state.update(|w| {
+                            if let WeState::Ready(e) = w {
+                                e.no_questions = none;
+                                e.questions = qs.clone();
+                                e.filled.insert("form".into(), none || !qs.is_empty());
+                            }
+                        });
+                    }
+                    Err(code) => form.failed.set(Some(code)),
+                }
+                if !form.again.get_untracked() {
+                    break;
+                }
+            }
+            form.saving.set(false);
+        });
+    });
     let save_audience = Callback::new(move |_| {
         let Some((id, _)) = we_open.get_untracked() else {
             return;
@@ -3116,7 +3195,7 @@ fn AppShell(
                         audience=audience on_save_audience=save_audience catalogue=catalogue
                         sessions=sessions on_save_sessions=save_sessions on_save_session=save_session
                         on_delete_session=delete_session on_save_group=save_group on_delete_group=delete_group
-                        seats=seats on_save_seats=save_seats
+                        seats=seats on_save_seats=save_seats form=form on_save_form=save_form
                         on_retry=Callback::new(move |_| if let Some((id, _)) = we_open.get_untracked() {
                             we_state.set(WeState::Loading);
                             load_we(id);

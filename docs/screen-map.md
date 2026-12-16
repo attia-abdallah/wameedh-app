@@ -241,6 +241,7 @@ The vision's phase table doesn't place the attendee screens (home, workshop page
 | P5.11 | Don't want to appear in posts | O | Media power | The list of people with that field on; add with the people search and a reason; change one; also opens from a tagged person on a picture. Same field as P0.31 |
 | P5.12 | Filter pictures | D | Anyone who sees the album | Order, rating and hidden (media power), people, session, photographer; a line says what's on, how many match, Clear |
 | P5.10 | Export an album | O | Media power | CSV or PDF with the columns you pick (file name and album, rating and hidden, people, comments and description, photographer and date), and the pictures as a ZIP if ticked |
+| P5.15 | Folders (vision 9, abdallah 11 Dec) | O and D | Media power to make; seeing by visibility | **Not drawn yet: draw in Figma before phase 5.** Folders the media team makes and uploads into, tied to no event (files go to the club Drive); each folder has its own description and its own people (tagged on the folder, plus everyone tagged in its pictures). Open: folders in folders, linking a folder to an event later, who makes, sees and edits, review A to F for folder pictures |
 
 ### Phase 6. Club and projects
 | Id | Screen | Mode | Who | Notes |

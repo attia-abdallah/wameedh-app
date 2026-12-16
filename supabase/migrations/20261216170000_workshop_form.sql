@@ -26,10 +26,11 @@ create index workshop_questions_workshop on public.workshop_questions (workshop,
 comment on table public.workshop_questions is 'P1.19: a workshop''s application form, in order.';
 alter table public.workshop_questions enable row level security;
 
--- Saves the whole form. Errors: 22023 (a question without its words, a choice question
--- without two choices).
+-- Saves the whole form and gives back the questions' ids in order, so a new question
+-- keeps its id on the next save. Errors: 22023 (a question without its words, a choice
+-- question without two choices).
 create function public.save_workshop_form(workshop uuid, no_questions boolean, questions jsonb)
-returns void
+returns jsonb
 language plpgsql
 security definer
 set search_path = ''
@@ -72,6 +73,7 @@ begin
    where x.workshop = save_workshop_form.workshop and not (x.id = any (keep));
   update public.workshops w set no_questions = coalesce(save_workshop_form.no_questions, false), updated_at = now()
    where w.id = save_workshop_form.workshop;
+  return to_jsonb(keep);
 end;
 $$;
 comment on function public.save_workshop_form(uuid, boolean, jsonb) is 'P1.19: saves the application form whole.';

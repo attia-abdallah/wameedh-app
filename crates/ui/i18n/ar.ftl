@@ -1207,6 +1207,79 @@ sc-time = الوقت
 sc-hours-title = قبل الحصة 1
 sc-hours = الساعات
 sc-hours-range = بين 1 و{ $max } ساعة
+we-questions = { $n ->
+    [one] سؤال واحد
+    [two] سؤالان
+    [few] { $n } أسئلة
+   *[other] { $n } سؤالًا
+}
+fb-title = استمارة التسجيل
+fb-none = بلا أسئلة، تسجيل بلمسة
+fb-none-caption = يختار المنظمون حسب الترتيب والمستوى فقط
+fb-fills = تملأ إجابات الملف الشخصي هذه تلقائيًا عند التطابق: الاسم ورقم الطالب والمستوى.
+fb-empty = لا أسئلة
+fb-empty-body = يترشح الناس بضغطة واحدة، بإجابات ملفهم.
+fb-add = أضف سؤالًا
+fb-preview = معاينة كمسجّل
+fb-question = السؤال { $n }
+fb-more = المزيد عن { $name }
+fb-move = نقل إلى…
+fb-move-top = إلى الأعلى
+fb-move-after = بعد «{ $name }»
+fb-duplicate = تكرار
+fb-required = إلزامي
+fb-delete = حذف
+fb-delete-title = حذف “{ $name }”؟
+fb-delete-none = لم يُجب عنه أحد بعد.
+fb-delete-body = { $count ->
+    [one] أجاب عنه شخص واحد.
+    [two] أجاب عنه شخصان.
+    [few] أجاب عنه { $count } أشخاص.
+   *[other] أجاب عنه { $count } شخصًا.
+} تبقى إجاباتهم في ترشحاتهم.
+fb-delete-files = { $count ->
+    [one] أجاب عنه شخص واحد.
+    [two] أجاب عنه شخصان.
+    [few] أجاب عنه { $count } أشخاص.
+   *[other] أجاب عنه { $count } شخصًا.
+} تبقى ملفاتهم في Drive وفي ترشحاتهم.
+fb-delete-question = احذف السؤال
+fb-failed = لم تُحفظ الاستمارة. تعديلاتك ما زالت هنا. حاول مجددًا. الخطأ { $code }
+fb-kind-short = نص قصير
+fb-kind-paragraph = نص طويل
+fb-kind-number = رقم
+fb-kind-phone = هاتف
+fb-kind-email = بريد إلكتروني
+fb-kind-choice = اختيار واحد
+fb-kind-checkboxes = عدة اختيارات
+fb-kind-dropdown = قائمة منسدلة
+fb-kind-yes_no = نعم أو لا
+fb-kind-scale = مقياس خطي
+fb-kind-choice_grid = اختيار واحد في كل صف
+fb-kind-checkbox_grid = عدة اختيارات في كل صف
+fb-kind-date = تاريخ
+fb-kind-time = وقت
+fb-kind-file = ملف
+fb-kind-picture = صورة أو GIF
+fb-req = إجباري
+fb-opt = اختياري
+fb-flag = تعليم تلقائي لـ «{ $answer }»
+fb-size = { $n } MB
+fb-files = { $n ->
+    [one] ملف واحد
+    [two] ملفان
+    [few] { $n } ملفات
+   *[other] { $n } ملفًا
+}
+fb-or = { $a } أو { $b }
+fb-format-pdf = PDF
+fb-format-image = صورة
+fb-format-doc = ملف Word
+fb-format-sheet = جدول بيانات
+fb-format-slides = شرائح
+fb-format-zip = ZIP
+fb-format-video = فيديو
+fb-format-audio = صوت
 we-aud-same-anyone = يراها ويسجّل فيها الجميع
 we-aud-same-accounts = يراها ويسجّل فيها أصحاب الحسابات
 we-aud-same-members = يراها ويسجّل فيها الأعضاء

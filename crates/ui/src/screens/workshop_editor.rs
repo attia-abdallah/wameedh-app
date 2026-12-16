@@ -12,8 +12,8 @@
 //! the count in a box under it and Save; nobody matches, saving, not saved (453:1535 to
 //! 453:2099). Figma's older stacked form was redrawn as the P0.43 editor first (16 Dec).
 //!
-//! Parts whose screens come later in phase 1 (sessions P1.15, seats P1.18,
-//! form P1.19, content and instructors) show what they hold but don't open yet. Preview
+//! The application form (P1.19) opens as its own page, on PC too: Figma draws it with its
+//! own panel beside. Content and instructors show what they hold but don't open yet. Preview
 //! and Publish come with P1.23; a missing part names its preparation ticket once tickets
 //! exist (P1.22).
 
@@ -219,6 +219,12 @@ pub fn part_caption(lang: Lang, e: &Editor, part: &str) -> String {
             parts.join(sep)
         }
         "seats" => seats_line(lang, e),
+        "form" if e.no_questions => t(lang, "fb-none", None),
+        "form" => {
+            let mut a = FluentArgs::new();
+            a.set("n", e.questions.len());
+            t(lang, "we-questions", Some(&a))
+        }
         _ => t(lang, "we-filled", None),
     }
 }
@@ -237,7 +243,7 @@ pub fn editor_line(lang: Lang, e: &Editor) -> String {
 
 /// The parts that open today.
 fn opens(part: &str) -> bool {
-    matches!(part, "basics" | "audience" | "sessions" | "seats")
+    matches!(part, "basics" | "audience" | "sessions" | "seats" | "form")
 }
 
 #[component]
@@ -263,6 +269,9 @@ pub fn WorkshopEditor(
     /// P1.18.
     seats: crate::screens::seats::SeatsForm,
     on_save_seats: Callback<()>,
+    /// P1.19.
+    form: crate::screens::form_builder::FormBuilder,
+    on_save_form: Callback<()>,
     #[prop(into)] catalogue: Signal<Catalogue>,
     on_retry: Callback<()>,
     on_back: Callback<()>,
@@ -375,34 +384,52 @@ pub fn WorkshopEditor(
             {move || line().map(|l| view! { <p class="t-label-regular we-line">{l}</p> })}
         }
     };
-    if phone {
+    // P1.19 takes the whole page.
+    let form_page = move || {
+        let WeState::Ready(e) = state.get() else {
+            return ().into_any();
+        };
         view! {
-            <Show when=move || part.get().is_none()
-                fallback=move || view! { <div class="we we-phone we-phone-part">{pane}</div> }>
-                <div class="we we-phone">
-                    <nav class="auth-nav give-nav">
-                        <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
-                    </nav>
-                    {head}
-                    {list}
-                </div>
-            </Show>
+            <crate::screens::form_builder::FormBuilderPage form=form workshop=e.name.clone() phone=phone
+                can_edit=e.can_edit on_save=on_save_form on_back=Callback::new(move |_| part.set(None)) />
         }
         .into_any()
-    } else {
-        view! {
-            <div class="we">
-                <div class="we-list">
-                    <nav class="auth-nav give-nav">
-                        <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
-                    </nav>
-                    {head}
-                    {list}
+    };
+    let page = move || {
+        if phone {
+            view! {
+                <Show when=move || part.get().is_none()
+                    fallback=move || view! { <div class="we we-phone we-phone-part">{pane}</div> }>
+                    <div class="we we-phone">
+                        <nav class="auth-nav give-nav">
+                            <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
+                        </nav>
+                        {head}
+                        {list}
+                    </div>
+                </Show>
+            }
+            .into_any()
+        } else {
+            view! {
+                <div class="we">
+                    <div class="we-list">
+                        <nav class="auth-nav give-nav">
+                            <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
+                        </nav>
+                        {head}
+                        {list}
+                    </div>
+                    <div class="we-pane">{pane}</div>
                 </div>
-                <div class="we-pane">{pane}</div>
-            </div>
+            }
+            .into_any()
         }
-        .into_any()
+    };
+    view! {
+        <Show when=move || part.get() == Some("form") fallback=page>
+            {form_page}
+        </Show>
     }
 }
 
@@ -593,6 +620,11 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
     if screen == "wsc" {
         crate::screens::seats::sample(&seats, &state);
     }
+    // `#wf-*` P1.19.
+    let form = crate::screens::form_builder::FormBuilder::new();
+    if screen == "wf" {
+        crate::screens::form_builder::sample(&form, &state);
+    }
     let we = StoredValue::new(we);
     let pc = use_pc();
     let page = move |phone: bool| {
@@ -601,6 +633,7 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
             "ws" | "wse" | "wdt" => Some("sessions"),
             "wb" => Some("basics"),
             "wsc" => Some("seats"),
+            "wf" => Some("form"),
             _ => (!phone).then_some("basics"),
         };
         let part = RwSignal::new(first);
@@ -611,7 +644,7 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
                 sessions=sessions on_save_sessions=Callback::new(|_| ()) on_save_session=Callback::new(|_| ())
                 on_delete_session=Callback::new(|_| ()) on_save_group=Callback::new(|_| ())
                 on_delete_group=Callback::new(|_| ()) seats=seats on_save_seats=Callback::new(|_| ())
-                on_retry=Callback::new(|_| ()) on_back=Callback::new(|_| ()) />
+                form=form on_save_form=Callback::new(|_| ()) on_retry=Callback::new(|_| ()) on_back=Callback::new(|_| ()) />
         }
     };
     view! {

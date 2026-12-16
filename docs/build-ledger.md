@@ -442,10 +442,11 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.18 Seats and closing | error, not saved | phone, pc | 140:12969 / 453:29575 | yes | 16 Dec: `#wsc-notsaved`. Seats, shown publicly or not, and the five ways applications close (vision 7.5: "When the last session starts" replaced "Never (drop-in)" in Figma first). The chosen "On a date" opens the closing time sheet (796:586), "A set time before session 1" the hours sheet (796:739). "Fewer than accepted" is checked once applications exist (P1.25) |
 | P1.18 Seats and closing | closing date and time | phone | 796:586 | yes | 16 Dec: `#wsc-date`, the P1.16 sheet with one time |
 | P1.18 Seats and closing | hours before session 1 | phone | 796:739 | yes | 16 Dec: `#wsc-hours` |
-| P1.19 Form builder | full | phone, pc | 457:33504 / 59:3762 | | |
-| P1.19 Form builder | no questions | phone, pc | 457:34636 / 140:13034 | | |
-| P1.19 Form builder | delete question | phone, pc | 457:34820 / 140:13241 | | |
-| P1.19 Form builder | error, not saved | phone, pc | 457:35114 / 140:13280 | | |
+| P1.19 Form builder | full | phone, pc | 457:33504 / 59:3762 | yes | 16 Dec: `#wf-full`, `#wf-full-phone`, `#wf-full-ar-phone`. The questions drag to reorder (the drag list is now shared with Profile questions); More shows Move to…, Duplicate, Required, Delete beside on PC; every change saves the whole form. The lock on each row was hidden in Figma first (it was on every row, so it said nothing). |
+| P1.19 Form builder | no questions | phone, pc | 457:34636 / 140:13034 | yes | 16 Dec: `#wf-none`. Turning it on keeps the questions for when it goes off. |
+| P1.19 Form builder | delete question | phone, pc | 457:34820 / 140:13241 | yes | 16 Dec: `#wf-delete`. How many answered comes with applications (P1.25); until then "Nobody answered it yet." |
+| P1.19 Form builder | error, not saved | phone, pc | 457:35114 / 140:13280 | yes | 16 Dec: `#wf-notsaved`. The changes stay; the next change sends them again. |
+| P1.19 Form builder | a question's menu (16 Dec) | phone | 806:644 | yes | 16 Dec: `#wf-menu-phone`. Drawn in Figma first: the PC panel's four rows in a sheet, titled with the question. |
 | P1.20 Question editor | full | pc | 59:3961 | | |
 | P1.20 Question editor | paragraph question | phone | 85:9333 | | |
 | P1.20 Question editor | error, no question | pc | 140:13482 | | |
