@@ -33,6 +33,9 @@ pub fn Sheet(
     /// A dialog taller than a confirm, centred in the window on PC (P0.44 724:159240).
     #[prop(optional)]
     tall: bool,
+    /// Beside the title, at its end (P1.16's previous and next month).
+    #[prop(optional)]
+    title_end: Option<ViewFn>,
 ) -> impl IntoView {
     let dialog = NodeRef::<html::Dialog>::new();
     let closing = RwSignal::new(false);
@@ -111,7 +114,16 @@ pub fn Sheet(
         >
             <div class="sheet-grabber" aria-hidden="true"></div>
             <div class="sheet-content">
-                <h2 id="sheet-title" class="t-title">{title}</h2>
+                {match title_end {
+                    Some(end) => view! {
+                        <div class="sheet-head">
+                            <h2 id="sheet-title" class="t-title">{title}</h2>
+                            {end.run()}
+                        </div>
+                    }
+                    .into_any(),
+                    None => view! { <h2 id="sheet-title" class="t-title">{title}</h2> }.into_any(),
+                }}
                 {body.map(|b| view! { <p class="t-body">{b}</p> })}
                 {children.map(|c| c())}
             </div>

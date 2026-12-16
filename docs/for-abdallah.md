@@ -2,6 +2,18 @@
 
 Everything that waits for you, and every decision taken while you were away. Each decision also sits in its decision note; this page only gathers them. Strike a line when it's done.
 
+## Sessions, rooms, time and groups: Figma missed parts of your vision (16 Dec, being fixed)
+You asked whether the problem was already in Figma. It was. Checked against your vision 7.3 and 7.9:
+1. **Time:** you asked for the clock and the calendar, with the start shown faintly while picking the end. Figma's variant A (R32) kept the calendar and two typed boxes, and lost the clock; the faint start was only in variant B. Fix: one sheet with both, the calendar for the day, and tapping Start or End shows the dial with the other time faint on it.
+2. **Rooms:** Figma drew the room only as a dropdown, so a new room couldn't be typed ("Default room" felt locked). Fix: a box you type in, with the rooms already used offered under it.
+3. **Groups:** Figma has the list (Group A, 12 seats, A103, same times; Group B, Lab B12, other times) but no group editor: no room per group, no own times, no instructor per group, and Groups isn't one of the parts in the list. Fix: draw the group editor and add the part.
+4. **Delete the session** worked but was a quiet text button beside Save, easy to miss. Fix: clearly a delete.
+5. Assigning accepted people to groups (later, by hand, random with moves and a lock) stays in P2.05; files and content per session in P1.23 and P1.24.
+Order: Figma first, then P1.15 to P1.17 rebuilt to match. Nothing of this was committed before the fix.
+Everything decided about workshops, gathered in one place with the fixes: `docs/decisions/2026-12-16-workshops-sessions-groups.md`. Drawn so far in Figma (PC, Night, English, to judge before they go to every language, theme and phone): the time sheet with the clock (756:203, phone), Sessions and rooms with groups (758:1157) and with one group (453:10131, "Split into groups"), the group editor (758:868), typing a room (759:4689). Delete the session is red in all 40 frames.
+
+**Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
+
 ## To review: your questions of 16 Dec, answered
 
 - **"Why can't I fill Gender (Filled by admins) on someone's page, with the app admin account?"** Your account always had the right; the page only showed those fields, with no way to change them, and Figma had no frame for it. Now built and live (Figma 747:487 first, commit 0862451): a click on any of those fields opens "Gender for Amina Belkacem" with the answer to pick or type, then Save; emptying it clears it. A list for One choice, tick boxes for Several choices, a switch, a box for text, number, email, month and long text. A field that asks for a reason shows a reason box; only the log keeps it. Who: the people power (edit), plus the pictures power on fields marked "the media team can change it". Files wait for uploads (P1.24). Arabic title "الجنس، أمينة بلقاسم" (with "لـ" the letter split from the name). To check: open a person, click Gender, save, reopen.

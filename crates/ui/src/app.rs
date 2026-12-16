@@ -1515,7 +1515,7 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::workshop_editor::WorkshopEditorPreview screen="wb" state=state /></main> }
             .into_any();
     }
-    // address: #wa-{full,nobody,saving,notsaved}[-ar|-fr][-day][-phone] | P1.14 Audience | Figma's Embedded Systems (453:198) | lang day phone
+    // address: #wa-{full,nobody,saving,notsaved,and}[-ar|-fr][-day][-phone] | P1.14 Audience | Figma's Embedded Systems (453:198) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
         .location()
@@ -1541,6 +1541,90 @@ pub fn App() -> impl IntoView {
             }
         }
         return view! { <main id="app"><crate::screens::workshop_editor::WorkshopEditorPreview screen="wa" state=state /></main> }
+            .into_any();
+    }
+    // address: #ws-{full,empty,delete,saving,notsaved}[-ar|-fr][-day][-phone] | P1.15 Sessions and rooms | Figma's Embedded Systems (453:10131) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#ws-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::workshop_editor::WorkshopEditorPreview screen="ws" state=state /></main> }
+            .into_any();
+    }
+    // address: #wse-{full,taken,endbefore,saving}[-ar|-fr][-day][-phone] | P1.15 Session editor | Figma's Embedded Systems (453:10378) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#wse-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::workshop_editor::WorkshopEditorPreview screen="wse" state=state /></main> }
+            .into_any();
+    }
+    // address: #wdt-{full,endbefore}[-ar|-fr][-day][-phone] | P1.16 Date and time | Figma's Embedded Systems (453:20620) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#wdt-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::workshop_editor::WorkshopEditorPreview screen="wdt" state=state /></main> }
             .into_any();
     }
     // address: #person-{full,titles,powers,loading,error,long,log,note,posts,postson,postserror,postslog}[-ar|-fr][-day][-phone] | P0.31 Person | Figma's Amina Belkacem (73:13663) | lang day phone
@@ -2560,6 +2644,7 @@ fn AppShell(
     let we_part = RwSignal::new(None::<&'static str>);
     let basics = BasicsForm::new();
     let audience = AudienceForm::new();
+    let sessions = crate::screens::sessions::SessionsForm::new();
     let load_we = move |id: String| {
         leptos::task::spawn_local(async move {
             let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
@@ -2573,6 +2658,8 @@ fn AppShell(
                     Ok(e) => {
                         basics.fill(&e);
                         audience.fill(&e);
+                        sessions.fill(&e);
+                        sessions.editing.set(None);
                         we_state.set(WeState::Ready(Box::new(e)));
                     }
                     Err(code) => we_state.set(WeState::Error(code.as_str().into())),
@@ -2581,6 +2668,10 @@ fn AppShell(
             // P1.14: what conditions can be about (profile questions, titles).
             if let Ok(subs) = supa.audience_subjects(&s).await {
                 audience.subjects.set(subs);
+            }
+            // P1.15: the rooms already used.
+            if let Ok(rooms) = supa.known_rooms(&s).await {
+                sessions.rooms.set(rooms);
             }
         });
     };
@@ -2604,6 +2695,124 @@ fn AppShell(
                 audience.count.set(Some(c));
             }
         });
+    });
+    // P1.15: the whole list is saved each time (the default room, the sessions in order);
+    // the draft reloads so the parts list follows.
+    let save_sessions_list =
+        move |list: Vec<wameedh_supa::workshops::WorkshopSession>,
+              done: Callback<Result<(), wameedh_core::ErrorCode>>| {
+            let Some((id, _)) = we_open.get_untracked() else {
+                return;
+            };
+            let room = sessions.default_room.get_untracked().trim().to_string();
+            leptos::task::spawn_local(async move {
+                let (Some(supa), Some(s)) =
+                    (crate::session::supa(), account.session.get_untracked())
+                else {
+                    done.run(Err(wameedh_core::ErrorCode::D503));
+                    return;
+                };
+                let got = supa.save_workshop_sessions(&s, &id, &room, &list).await;
+                if got.is_ok()
+                    && let Ok(e) = supa.workshop_editor(&s, &id).await
+                {
+                    basics.fill(&e);
+                    sessions.fill(&e);
+                    we_state.set(WeState::Ready(Box::new(e)));
+                    if let Ok(rooms) = supa.known_rooms(&s).await {
+                        sessions.rooms.set(rooms);
+                    }
+                }
+                done.run(got);
+            });
+        };
+    let save_sessions = Callback::new(move |_| {
+        use crate::screens::sessions::ListState;
+        if sessions.state.get_untracked() == ListState::Saving {
+            return;
+        }
+        sessions.state.set(ListState::Saving);
+        save_sessions_list(
+            sessions.sessions.get_untracked(),
+            Callback::new(move |got: Result<(), wameedh_core::ErrorCode>| {
+                sessions.state.set(match got {
+                    Ok(()) => ListState::Idle,
+                    Err(code) => ListState::Failed(code),
+                })
+            }),
+        );
+    });
+    // The session editor: who has the room then, if anyone, before saving; saved, it goes
+    // back to the list.
+    let save_session = Callback::new(move |_| {
+        use crate::screens::sessions::EditState;
+        let Some((id, _)) = we_open.get_untracked() else {
+            return;
+        };
+        sessions.edit_state.set(EditState::Saving);
+        let edited = sessions.edited();
+        let room = sessions.effective_room();
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                sessions
+                    .edit_state
+                    .set(EditState::Failed(wameedh_core::ErrorCode::D503));
+                return;
+            };
+            if let (false, Some(day), Some(a), Some(b)) = (
+                room.is_empty(),
+                edited.day.as_deref(),
+                edited.starts.as_deref(),
+                edited.ends.as_deref(),
+            ) {
+                match supa.room_taken(&s, &id, &room, day, a, b).await {
+                    Ok(Some(clash)) => {
+                        sessions.edit_state.set(EditState::Taken(room, clash));
+                        return;
+                    }
+                    Ok(None) => {}
+                    Err(code) => {
+                        sessions.edit_state.set(EditState::Failed(code));
+                        return;
+                    }
+                }
+            }
+            save_sessions_list(
+                sessions.with_edited(),
+                Callback::new(move |got: Result<(), wameedh_core::ErrorCode>| match got {
+                    Ok(()) => {
+                        sessions.edit_state.set(EditState::Idle);
+                        sessions.editing.set(None);
+                    }
+                    Err(code) => sessions.edit_state.set(EditState::Failed(code)),
+                }),
+            );
+        });
+    });
+    let delete_session = Callback::new(move |_| {
+        use crate::screens::sessions::ListState;
+        let Some(i) = sessions.deleting.get_untracked() else {
+            return;
+        };
+        let mut list = sessions.sessions.get_untracked();
+        if i < list.len() {
+            list.remove(i);
+        }
+        sessions.state.set(ListState::Saving);
+        save_sessions_list(
+            list,
+            Callback::new(move |got: Result<(), wameedh_core::ErrorCode>| {
+                sessions.deleting.set(None);
+                match got {
+                    Ok(()) => {
+                        sessions.state.set(ListState::Idle);
+                        sessions.editing.set(None);
+                    }
+                    Err(code) => sessions.state.set(ListState::Failed(code)),
+                }
+            }),
+        );
     });
     let save_audience = Callback::new(move |_| {
         let Some((id, _)) = we_open.get_untracked() else {
@@ -2707,6 +2916,8 @@ fn AppShell(
                         name=Signal::derive(move || we_open.get().map(|o| o.1).unwrap_or_default())
                         on_save_basics=save_basics
                         audience=audience on_save_audience=save_audience catalogue=catalogue
+                        sessions=sessions on_save_sessions=save_sessions on_save_session=save_session
+                        on_delete_session=delete_session
                         on_retry=Callback::new(move |_| if let Some((id, _)) = we_open.get_untracked() {
                             we_state.set(WeState::Loading);
                             load_we(id);

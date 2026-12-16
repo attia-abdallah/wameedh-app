@@ -855,11 +855,23 @@
 .aud-option-on { color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
 .aud-option:focus-visible, .aud-part:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .aud-group {
-  display: flex; flex-direction: column; gap: var(--space-8);
+  display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-8);
   padding: var(--space-8) var(--space-8) var(--space-8) 12px; border-radius: var(--radius-control); background: var(--raised);
 }
-.aud-condition { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+/* Each condition uses the group's two columns: the lead, then the condition. */
+.aud-condition { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; row-gap: var(--space-8); }
+.aud-parts { display: flex; align-items: flex-start; gap: var(--space-8); min-inline-size: 0; }
+/* What, compare and answer wrap together; remove stays at the end of the first line. */
+.aud-bits { flex: 1; min-inline-size: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
 .aud-lead { color: var(--muted); white-space: nowrap; }
+/* Wide: the leads ("Show to people where", "and") share the group's first column, so
+   every condition starts at the same place. Narrow: each lead has its own line and every
+   condition starts at the edge with the whole width (abdallah, 16 Dec: rows not aligned). */
+.aud-group { container-type: inline-size; }
+@container (max-width: 540px) {
+  .aud-condition > * { grid-column: 1 / -1; }
+  .aud-lead:empty { display: none; }
+}
 .aud-part {
   display: inline-flex; align-items: center; gap: var(--space-4); min-block-size: 38px; box-sizing: border-box;
   padding: var(--space-8) var(--space-8) var(--space-8) 12px; border: 1px solid var(--stroke);
@@ -867,8 +879,7 @@
 }
 .aud-part-muted { color: var(--copy); }
 .aud-number { inline-size: 88px; cursor: text; }
-.aud-fill { flex: 1; }
-.aud-condition > .icon-btn { inline-size: 38px; block-size: 38px; }
+.aud-parts > .icon-btn { inline-size: 38px; block-size: 38px; }
 .aud-or { margin: 0; color: var(--muted); }
 .aud-add { display: flex; gap: var(--space-16); }
 .aud-count {
@@ -882,8 +893,6 @@
 .aud-phone { flex-direction: column; }
 .aud-phone .aud-editor { padding: 0 var(--space-16); }
 .aud-phone .aud-count { inline-size: auto; background: none; padding: var(--space-24) var(--space-16) var(--space-40); }
-.aud-phone .aud-lead { flex-basis: 100%; }
-.aud-phone .aud-condition > .icon-btn { margin-inline-start: auto; }
 
 /* P0.44 Fonts (73:14296, phone 457:12431): the title, the line under it, then one card
    of kinds of text in four columns (190, 380, 200, 200, 16 apart, rows padded 8/16),
@@ -1199,6 +1208,31 @@ button.handover-body { cursor: pointer; }
 .aud-in-pane.aud-phone { padding: 0 var(--space-16); box-sizing: border-box; min-block-size: 100%; }
 .aud-in-pane.aud-phone > .aud-editor { padding: 0; }
 .aud-in-pane .wb-save { margin-block-start: var(--space-8); }
+/* P1.15 Sessions and rooms (453:10131) and the session editor (453:10378): Date, Start and End
+   side by side (16 between); Save then Delete the session. */
+.ws-when { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-16); }
+.ws-when .field-input { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wb-phone .ws-when { gap: var(--space-12); }
+.ws-actions { gap: var(--space-8); }
+/* P1.16 A (453:20620): seven columns from Sunday; the chosen day filled with ink, the
+   workshop's other session days faint; Start and End as two boxes, the one being set
+   outlined in ink, the other faint. */
+.dt { display: flex; flex-direction: column; gap: var(--space-12); }
+.dt-nav { display: flex; }
+.sheet:has(.dt) .sheet-actions > * { flex: 1; }
+.dt-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: var(--space-4); text-align: center; }
+.dt-head { color: var(--muted); padding-block: var(--space-4) var(--space-8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dt-day { block-size: 44px; border: 0; border-radius: var(--radius-control); background: none; color: var(--ink); cursor: pointer; font: inherit; }
+.dt-day:hover { background: var(--raised); }
+.dt-day:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.dt-day-faint { color: var(--muted); }
+.dt-day-on, .dt-day-on:hover { background: var(--ink); color: var(--page); }
+.dt-times { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); margin-block-start: var(--space-4); }
+.dt-time { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-8) var(--space-12) var(--space-12); border-radius: var(--radius-control); box-shadow: inset 0 0 0 1px var(--stroke); cursor: text; }
+.dt-time-label { color: var(--muted); }
+.dt-time-input { inline-size: 100%; border: 0; padding: 0; background: none; color: var(--muted); outline: none; direction: ltr; text-align: start; }
+.dt-time-on { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.dt-time-on .dt-time-input { color: var(--ink); }
 .aud-box { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-16) var(--space-12); border-radius: var(--radius-card); background: var(--raised); margin-block-start: var(--space-8); }
 .aud-box p { margin: 0; color: var(--ink); }
 .aud-box .aud-box-note { color: var(--muted); }

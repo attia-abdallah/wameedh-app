@@ -587,3 +587,7 @@ input.field-input, textarea.field-input { unicode-bidi: plaintext; }
 .menu-row-tall { block-size: 48px; padding: 0; border-radius: 0; }
 .menu-row-tall:hover { background: none; }
 @media (prefers-reduced-motion: reduce) { .menu { animation-name: wameedh-fade-in; } }
+
+/* A sheet's title with something at its end (P1.16's previous and next month). */
+.sheet-head { display: flex; align-items: center; gap: var(--space-8); }
+.sheet-head h2 { flex: 1; min-inline-size: 0; margin: 0; }

@@ -1210,3 +1210,40 @@ wb-save = حفظ
 wb-saved = حُفظ. تعرض المسودة النص الجديد
 wb-failed = لم تُحفظ تعديلاتك. ما زالت هنا. حاول مجددًا. الخطأ { $code }
 wb-taken = ورشة أخرى تحمل هذا الاسم. اختر اسمًا آخر
+# P1.15 Sessions and rooms (453:10131), session editor (453:10378), P1.16 date and time (453:20620)
+ws-title = الحصص والقاعات
+ws-default-room = القاعة الافتراضية
+ws-count = { $n ->
+    [one] حصة واحدة
+    [two] حصتان
+    [few] { $n } حصص
+   *[other] { $n } حصة
+}
+ws-sessions = الحصص
+ws-add = أضف
+ws-empty = لا حصص بعد
+ws-empty-body = أضف الأولى. لكل حصة تاريخ ووقت وقاعة.
+ws-add-first = أضف حصة
+ws-session-n = الحصة { $n }
+ws-row = { $n }. { $title }
+ws-from-to = { $from } إلى { $to }
+ws-room-changed = { $room } (تغيّرت القاعة)
+ws-title-field = العنوان
+ws-date = التاريخ
+ws-start = البداية
+ws-end = النهاية
+ws-room = القاعة
+ws-room-instead = { $room }، بدل { $default }
+ws-room-other = قاعة أخرى
+ws-room-name = اسم القاعة
+ws-prepare = ما يجب تحضيره
+ws-delete = احذف الحصة
+ws-delete-title = حذف الحصة { $n }؟
+ws-delete-body = تُحذف مهمتها وملفاتها أيضًا.
+ws-keep = أبقِه
+ws-taken = { $room } محجوزة يوم { $day } من { $from } إلى { $to } لـ { $by }. اختر قاعة أو وقتًا آخر
+ws-end-before = النهاية قبل البداية. اختر نهاية بعد { $start }
+dt-end-before = تنتهي قبل أن تبدأ. اختر نهاية بعد { $start }
+dt-done = تم
+dt-prev = الشهر السابق
+dt-next = الشهر التالي

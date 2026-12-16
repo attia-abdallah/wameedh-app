@@ -440,13 +440,18 @@ pub fn AudienceEditor(
             }));
         });
         view! {
+            // The lead ("Show to people where", "and") in the group's first column, the
+            // condition in the second, so every condition of a group starts on one line.
             <div class="aud-condition">
-                {(!lead.is_empty()).then(|| view! { <span class="aud-lead t-label-regular">{lead}</span> })}
-                {part_menu(t(lang, "aud-about", None), what_label, false, whats, what_now, false, phone, set_what)}
-                {part_menu(t(lang, "aud-compare", None), c.op.is_empty().then(String::new).unwrap_or_else(|| t(lang, op_key(&c.op), None)), true, op_options, c.op.clone(), false, phone, set_op)}
-                {answer}
-                <span class="aud-fill"></span>
-                <IconButton icon=Icon::Close label=tr("aud-remove") on_click=remove />
+                <span class="aud-lead t-label-regular">{lead}</span>
+                <div class="aud-parts">
+                    <div class="aud-bits">
+                        {part_menu(t(lang, "aud-about", None), what_label, false, whats, what_now, false, phone, set_what)}
+                        {part_menu(t(lang, "aud-compare", None), c.op.is_empty().then(String::new).unwrap_or_else(|| t(lang, op_key(&c.op), None)), true, op_options, c.op.clone(), false, phone, set_op)}
+                        {answer}
+                    </div>
+                    <IconButton icon=Icon::Close label=tr("aud-remove") on_click=remove />
+                </div>
             </div>
         }
     };

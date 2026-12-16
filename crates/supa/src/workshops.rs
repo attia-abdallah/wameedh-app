@@ -4,7 +4,7 @@
 
 use std::collections::HashMap;
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::json;
 use wameedh_core::ErrorCode;
 
@@ -54,9 +54,10 @@ pub struct Management {
     pub drafts: Vec<Draft>,
 }
 
-/// One session, as the editor lists it.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+/// One session, as the editor lists it; saved back as it is (a new one has no id).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct WorkshopSession {
+    #[serde(default, skip_serializing_if = "String::is_empty")]
     pub id: String,
     #[serde(default)]
     pub title: Option<String>,
@@ -69,6 +70,16 @@ pub struct WorkshopSession {
     pub ends: Option<String>,
     #[serde(default)]
     pub room: Option<String>,
+    #[serde(default)]
+    pub prepare: Option<String>,
+}
+
+/// Who has a room then (P1.15 "A103 is taken on Sun 13 Dec from 14:00 to 16:00 by …").
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct RoomClash {
+    pub name: String,
+    pub starts: String,
+    pub ends: String,
 }
 
 /// One workshop's parts for the editor (P1.12).
@@ -160,6 +171,54 @@ impl Supa {
         )
         .await
         .map(|_| ())
+    }
+
+    /// P1.15: the default room and the sessions in order; a session left out is deleted.
+    pub async fn save_workshop_sessions(
+        &self,
+        session: &Session,
+        id: &str,
+        default_room: &str,
+        sessions: &[WorkshopSession],
+    ) -> Result<(), ErrorCode> {
+        self.rpc(
+            session,
+            "save_workshop_sessions",
+            json!({ "workshop": id, "default_room": default_room, "sessions": sessions }),
+        )
+        .await
+        .map(|_| ())
+    }
+
+    /// P1.15: who has this room that day at that time, if anyone.
+    pub async fn room_taken(
+        &self,
+        session: &Session,
+        id: &str,
+        room: &str,
+        day: &str,
+        starts: &str,
+        ends: &str,
+    ) -> Result<Option<RoomClash>, ErrorCode> {
+        let v = self
+            .rpc(
+                session,
+                "room_taken",
+                json!({ "workshop": id, "room": room, "day": day, "starts": starts, "ends": ends }),
+            )
+            .await?;
+        if v.is_null() {
+            return Ok(None);
+        }
+        serde_json::from_value(v)
+            .map(Some)
+            .map_err(|_| ErrorCode::D500)
+    }
+
+    /// P1.15: the rooms already used, for the Room box.
+    pub async fn known_rooms(&self, session: &Session) -> Result<Vec<String>, ErrorCode> {
+        let v = self.rpc(session, "known_rooms", json!({})).await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
     }
 
     /// P1.14: who can see the workshop and who can apply (a P0.43 rule).

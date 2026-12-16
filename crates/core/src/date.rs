@@ -140,6 +140,60 @@ const FR_LONG_MONTHS: [&str; 12] = [
     "décembre",
 ];
 
+impl Day {
+    /// `2026-12-13`, as the database takes it.
+    pub fn iso(self) -> String {
+        format!("{:04}-{:02}-{:02}", self.year, self.month, self.day)
+    }
+
+    /// The first day of the month after (or before, with -1) this one's.
+    pub fn month_shift(self, by: i32) -> Self {
+        let m = self.year * 12 + i32::from(self.month) - 1 + by;
+        Self {
+            year: m.div_euclid(12),
+            month: (m.rem_euclid(12) + 1) as u8,
+            day: 1,
+        }
+    }
+}
+
+/// How many days a month has.
+pub fn days_in_month(year: i32, month: u8) -> u8 {
+    match month {
+        4 | 6 | 9 | 11 => 30,
+        2 if (year % 4 == 0 && year % 100 != 0) || year % 400 == 0 => 29,
+        2 => 28,
+        _ => 31,
+    }
+}
+
+/// A calendar's column heads, Sunday first (P1.16 "Sun Mon … Sat", "Dim. Lun. …", "الأحد …").
+pub fn week_heads(lang: Lang) -> [&'static str; 7] {
+    match lang {
+        Lang::En => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+        Lang::Fr => ["Dim.", "Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam."],
+        Lang::Ar => [
+            "الأحد",
+            "الإثنين",
+            "الثلاثاء",
+            "الأربعاء",
+            "الخميس",
+            "الجمعة",
+            "السبت",
+        ],
+    }
+}
+
+/// "December 2026", "Décembre 2026", "ديسمبر 2026": a calendar's title.
+pub fn calendar_title(day: Day, lang: Lang) -> String {
+    let t = day.month_year(lang);
+    let mut c = t.chars();
+    match c.next() {
+        Some(f) => f.to_uppercase().collect::<String>() + c.as_str(),
+        None => t,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -175,5 +229,16 @@ mod tests {
     fn refuses_what_is_not_a_date() {
         assert_eq!(Day::parse("2026-13-01"), None);
         assert_eq!(Day::parse("soon"), None);
+    }
+
+    #[test]
+    fn months_shift_and_have_their_days() {
+        let d = Day::parse("2026-12-13").unwrap();
+        assert_eq!(d.iso(), "2026-12-13");
+        assert_eq!(d.month_shift(1).iso(), "2027-01-01");
+        assert_eq!(d.month_shift(-12).iso(), "2025-12-01");
+        assert_eq!(days_in_month(2028, 2), 29);
+        assert_eq!(days_in_month(2026, 2), 28);
+        assert_eq!(calendar_title(d, Lang::Fr), "Décembre 2026");
     }
 }

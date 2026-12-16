@@ -15,6 +15,8 @@ pub enum Icon {
     Close,
     Plus,
     Chevron,
+    /// Pointing back (the previous month): the other way from Chevron.
+    ChevronStart,
     ChevronDown,
     More,
     Calendar,
@@ -81,7 +83,10 @@ const C: &str = r#"stroke-width="2""#;
 impl Icon {
     /// Whether the icon points along the reading direction and so flips in Arabic.
     pub fn is_directional(self) -> bool {
-        matches!(self, Icon::Chevron | Icon::Send | Icon::Back)
+        matches!(
+            self,
+            Icon::Chevron | Icon::ChevronStart | Icon::Send | Icon::Back
+        )
     }
 
     /// The icon's SVG children (paths), in a 24 x 24 view box.
@@ -96,6 +101,7 @@ impl Icon {
             Icon::Close => format!(r#"<path {C} d="M6 6L18 18M18 6L6 18"/>"#),
             Icon::Plus => format!(r#"<path {C} d="M12 5V19M5 12H19"/>"#),
             Icon::Chevron => format!(r#"<path {C} d="M9.5 6L15.5 12L9.5 18"/>"#),
+            Icon::ChevronStart => format!(r#"<path {C} d="M14.5 6L8.5 12L14.5 18"/>"#),
             Icon::ChevronDown => format!(r#"<path {C} d="M6 9.5L12 15.5L18 9.5"/>"#),
             Icon::More => format!(
                 r#"<circle {dot} cx="6" cy="12" r="1.4"/><circle {dot} cx="12" cy="12" r="1.4"/><circle {dot} cx="18" cy="12" r="1.4"/>"#

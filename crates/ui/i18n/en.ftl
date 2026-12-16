@@ -1203,3 +1203,38 @@ wb-save = Save
 wb-saved = Saved. The draft shows the new text
 wb-failed = Your changes didn’t save. They’re still here. Try again. Error { $code }
 wb-taken = Another workshop has this name. Choose another one
+# P1.15 Sessions and rooms (453:10131), session editor (453:10378), P1.16 date and time (453:20620)
+ws-title = Sessions and rooms
+ws-default-room = Default room
+ws-count = { $n ->
+    [one] 1 session
+   *[other] { $n } sessions
+}
+ws-sessions = Sessions
+ws-add = Add
+ws-empty = No sessions yet
+ws-empty-body = Add the first one. Each session gets a date, a time and a room.
+ws-add-first = Add a session
+ws-session-n = Session { $n }
+ws-row = { $n }. { $title }
+ws-from-to = { $from } to { $to }
+ws-room-changed = { $room } (room changed)
+ws-title-field = Title
+ws-date = Date
+ws-start = Start
+ws-end = End
+ws-room = Room
+ws-room-instead = { $room }, instead of { $default }
+ws-room-other = Another room
+ws-room-name = Room name
+ws-prepare = Things to prepare
+ws-delete = Delete the session
+ws-delete-title = Delete session { $n }?
+ws-delete-body = Its task and files are deleted too.
+ws-keep = Keep it
+ws-taken = { $room } is taken on { $day } from { $from } to { $to } by { $by }. Pick another room or time
+ws-end-before = The end is before the start. Pick an end after { $start }
+dt-end-before = Ends before it starts. Pick an end after { $start }
+dt-done = Done
+dt-prev = Previous month
+dt-next = Next month

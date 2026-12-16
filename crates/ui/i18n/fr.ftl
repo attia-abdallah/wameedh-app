@@ -1200,3 +1200,38 @@ wb-save = Enregistrer
 wb-saved = Enregistré. Le brouillon montre le nouveau texte
 wb-failed = Tes modifications n’ont pas été enregistrées. Elles sont toujours là. Réessaie. Erreur { $code }
 wb-taken = Un autre atelier porte ce nom. Choisis-en un autre
+# P1.15 Sessions and rooms (453:10131), session editor (453:10378), P1.16 date and time (453:20620)
+ws-title = Séances et salles
+ws-default-room = Salle par défaut
+ws-count = { $n ->
+    [one] 1 séance
+   *[other] { $n } séances
+}
+ws-sessions = Séances
+ws-add = Ajouter
+ws-empty = Aucune séance pour l’instant
+ws-empty-body = Ajoute la première. Chaque séance a une date, un horaire et une salle.
+ws-add-first = Ajouter une séance
+ws-session-n = Séance { $n }
+ws-row = { $n }. { $title }
+ws-from-to = { $from } à { $to }
+ws-room-changed = { $room } (salle changée)
+ws-title-field = Titre
+ws-date = Date
+ws-start = Début
+ws-end = Fin
+ws-room = Salle
+ws-room-instead = { $room }, au lieu de { $default }
+ws-room-other = Une autre salle
+ws-room-name = Nom de la salle
+ws-prepare = À préparer
+ws-delete = Supprimer la séance
+ws-delete-title = Supprimer la séance { $n } ?
+ws-delete-body = Sa tâche et ses fichiers sont aussi supprimés.
+ws-keep = La garder
+ws-taken = { $room } est prise le { $day } de { $from } à { $to } par { $by }. Choisis une autre salle ou un autre horaire
+ws-end-before = La fin est avant le début. Choisis une fin après { $start }
+dt-end-before = Finit avant de commencer. Choisis une fin après { $start }
+dt-done = Terminé
+dt-prev = Mois précédent
+dt-next = Mois suivant

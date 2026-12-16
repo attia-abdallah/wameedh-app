@@ -232,7 +232,7 @@ pub fn editor_line(lang: Lang, e: &Editor) -> String {
 
 /// The parts that open today.
 fn opens(part: &str) -> bool {
-    matches!(part, "basics" | "audience")
+    matches!(part, "basics" | "audience" | "sessions")
 }
 
 #[component]
@@ -248,6 +248,10 @@ pub fn WorkshopEditor(
     on_save_basics: Callback<()>,
     audience: AudienceForm,
     on_save_audience: Callback<()>,
+    sessions: crate::screens::sessions::SessionsForm,
+    on_save_sessions: Callback<()>,
+    on_save_session: Callback<()>,
+    on_delete_session: Callback<()>,
     #[prop(into)] catalogue: Signal<Catalogue>,
     on_retry: Callback<()>,
     on_back: Callback<()>,
@@ -313,6 +317,12 @@ pub fn WorkshopEditor(
         match part.get() {
             Some("basics") | None => view! {
                 <Basics form=basics phone=phone can_edit=e.can_edit on_save=on_save_basics
+                    on_back=Callback::new(move |_| part.set(None)) />
+            }
+            .into_any(),
+            Some("sessions") => view! {
+                <crate::screens::sessions::Sessions form=sessions phone=phone can_edit=e.can_edit
+                    on_save=on_save_sessions on_save_session=on_save_session on_delete=on_delete_session
                     on_back=Callback::new(move |_| part.set(None)) />
             }
             .into_any(),
@@ -526,7 +536,18 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
     // `#wa-*` P1.14 Audience: Figma's IGEE students or mentors see it, L2 and L3 apply.
     let audience = AudienceForm::new();
     if screen == "wa" {
-        let (subjects, rule, count) = crate::screens::audience::sample(state == "nobody");
+        let (subjects, mut rule, count) = crate::screens::audience::sample(state == "nobody");
+        // `#wa-and`: two conditions in one group, to check they line up.
+        if state == "and"
+            && let Some(g) = rule.see.groups.first_mut()
+        {
+            g.push(wameedh_supa::audience::Condition {
+                on: "question".into(),
+                key: "level".into(),
+                op: "is".into(),
+                value: serde_json::json!("L3"),
+            });
+        }
         audience.subjects.set(subjects);
         audience.rule.set(rule);
         audience.count.set(Some(count));
@@ -535,11 +556,27 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
             .failed
             .set((state == "notsaved").then(|| "D-500".to_string()));
     }
+    // `#ws-*`, `#wse-*`, `#wdt-*` P1.15 and P1.16.
+    let sessions = crate::screens::sessions::SessionsForm::new();
+    match screen {
+        "ws" => crate::screens::sessions::sample(&sessions, &state),
+        "wse" => crate::screens::sessions::sample_editor(&sessions, &state),
+        "wdt" => crate::screens::sessions::sample_editor(
+            &sessions,
+            if state == "endbefore" {
+                "pickerwrong"
+            } else {
+                "picker"
+            },
+        ),
+        _ => {}
+    }
     let we = StoredValue::new(we);
     let pc = use_pc();
     let page = move |phone: bool| {
         let first = match screen {
             "wa" => Some("audience"),
+            "ws" | "wse" | "wdt" => Some("sessions"),
             "wb" => Some("basics"),
             _ => (!phone).then_some("basics"),
         };
@@ -548,6 +585,8 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
             <WorkshopEditor state=Signal::stored(we.get_value()) name="Embedded Systems" phone=phone
                 part=part basics=basics on_save_basics=Callback::new(|_| ())
                 audience=audience on_save_audience=Callback::new(|_| ()) catalogue=Catalogue::default()
+                sessions=sessions on_save_sessions=Callback::new(|_| ()) on_save_session=Callback::new(|_| ())
+                on_delete_session=Callback::new(|_| ())
                 on_retry=Callback::new(|_| ()) on_back=Callback::new(|_| ()) />
         }
     };
