@@ -146,6 +146,8 @@ mod tests {
                 family: "Amiri".into(),
                 format: "truetype".into(),
                 added_on: "2026-12-15".into(),
+                scripts: vec![],
+                kinds: vec![],
             }],
             choices: vec![FontChoice {
                 kind: "body".into(),

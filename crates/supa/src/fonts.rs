@@ -30,6 +30,20 @@ pub struct UploadedFont {
     pub format: String,
     /// The day it was uploaded, YYYY-MM-DD in Algeria time.
     pub added_on: String,
+    /// The languages ticked on upload ("latin", "arabic"); empty reads as both.
+    #[serde(default)]
+    pub scripts: Vec<String>,
+    /// The kinds of text ticked on upload; empty reads as all.
+    #[serde(default)]
+    pub kinds: Vec<String>,
+}
+
+impl UploadedFont {
+    /// Whether the font is offered for this kind of text and script.
+    pub fn offered(&self, kind: &str, script: &str) -> bool {
+        (self.scripts.is_empty() || self.scripts.iter().any(|s| s == script))
+            && (self.kinds.is_empty() || self.kinds.iter().any(|k| k == kind))
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -135,12 +149,13 @@ impl Supa {
             .ok_or(ErrorCode::D500)
     }
 
-    /// Step 3, once the file is sent: the server records it; gives back its family name.
+    /// Step 3, once the file is sent: the server records it; gives back its id and
+    /// family name.
     pub async fn finish_font_upload(
         &self,
         session: &Session,
         drive_id: &str,
-    ) -> Result<String, ErrorCode> {
+    ) -> Result<(String, String), ErrorCode> {
         let v = self
             .call(
                 session,
@@ -148,16 +163,47 @@ impl Supa {
                 json!({ "purpose": "font", "drive_id": drive_id }),
             )
             .await?;
-        v["family"]
-            .as_str()
-            .map(str::to_string)
-            .ok_or(ErrorCode::D500)
+        match (v["font"].as_str(), v["family"].as_str()) {
+            (Some(id), Some(family)) => Ok((id.to_string(), family.to_string())),
+            _ => Err(ErrorCode::D500),
+        }
+    }
+
+    /// Step 4: the languages and kinds of text ticked in the upload dialog.
+    pub async fn set_font_uses(
+        &self,
+        session: &Session,
+        font: &str,
+        scripts: &[String],
+        kinds: &[String],
+    ) -> Result<(), ErrorCode> {
+        self.rpc(
+            session,
+            "set_font_uses",
+            json!({ "font": font, "scripts": scripts, "kinds": kinds }),
+        )
+        .await?;
+        Ok(())
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_font_is_offered_where_it_was_ticked() {
+        let mut f: UploadedFont = serde_json::from_value(serde_json::json!({
+            "id": "a", "family": "Amiri", "format": "truetype", "added_on": "2026-12-16"
+        }))
+        .unwrap();
+        assert!(f.offered("codes", "latin"), "older fonts go everywhere");
+        f.scripts = vec!["arabic".into()];
+        f.kinds = vec!["headings".into(), "body".into()];
+        assert!(f.offered("body", "arabic"));
+        assert!(!f.offered("body", "latin"));
+        assert!(!f.offered("labels", "arabic"));
+    }
 
     #[test]
     fn defaults_are_plex_and_the_wordmark() {

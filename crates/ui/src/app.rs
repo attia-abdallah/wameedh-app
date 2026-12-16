@@ -1263,7 +1263,7 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::grant_right::GrantRightPreview state=state /></main> }
             .into_any();
     }
-    // address: #fonts-{full,pick,uploading,wrong,uploaded,applying,applied,all,reset}[-ar|-fr][-day][-phone] | P0.44 Fonts | Noto Sans and Rubik uploaded (73:14296) | lang day phone
+    // address: #fonts-{full,pick,uploading,wrong,uploaded,applying,applied,all,reset,upload,uploadnone}[-ar|-fr][-day][-phone] | P0.44 Fonts | Noto Sans and Rubik uploaded (73:14296) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
         .location()
@@ -2313,20 +2313,23 @@ fn AppShell(
             }
         });
     };
-    let fonts_upload = Callback::new(move |file: web_sys::File| {
-        let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-        else {
-            fonts_state.set(FontsState::UploadFailed(file.name(), "D-503".into()));
-            return;
-        };
-        upload_font(
-            supa,
-            s,
-            file,
-            fonts_state,
-            Callback::new(move |_| load_fonts()),
-        );
-    });
+    let fonts_upload = Callback::new(
+        move |(file, scripts, kinds): (web_sys::File, Vec<String>, Vec<String>)| {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                fonts_state.set(FontsState::UploadFailed(file.name(), "D-503".into()));
+                return;
+            };
+            upload_font(
+                supa,
+                s,
+                file,
+                (scripts, kinds),
+                fonts_state,
+                Callback::new(move |_| load_fonts()),
+            );
+        },
+    );
     let fonts_save = move |reset: bool, choices: Vec<wameedh_supa::fonts::FontChoice>| {
         fonts_state.set(FontsState::Applying);
         leptos::task::spawn_local(async move {

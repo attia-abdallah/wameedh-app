@@ -1116,3 +1116,10 @@ button.handover-body { cursor: pointer; }
 .plog-phone { grid-template-columns: minmax(0, 1fr); }
 /* Under Filled by admins once "Doesn't want to appear in posts" is on (174:80140). */
 .person-posts-line { margin: calc(-1 * var(--space-4)) 0 0; color: var(--muted); }
+
+/* P0.44 Upload a font file (724:159240): two groups of ticks in the dialog, a 14 label
+   over 48 rows, the box then the name; the error line under them. */
+.fonts-up { display: flex; flex-direction: column; gap: var(--space-16); }
+.fonts-up-label { color: var(--muted); margin: 0; }
+.fonts-tick { border-block-start: 0; padding: 0; gap: var(--space-4); min-block-size: 48px; color: var(--ink); }
+.fonts-tick .check { inline-size: 48px; block-size: 48px; flex: none; }

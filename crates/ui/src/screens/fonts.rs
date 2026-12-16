@@ -4,6 +4,10 @@
 //! uploaded, and applies them for everyone; Reset all goes back to IBM Plex. Picking a
 //! font with "Use for all texts" ticked sets it for every kind of text of that script
 //! but the club name. Nothing changes for anyone until Apply.
+//!
+//! Upload a font file (abdallah, 16 Dec; 724:159240 to 724:161058) first opens a dialog
+//! (a sheet on a phone): the languages the font covers and the kinds of text it is for,
+//! one or more of each. The font is then offered only in those choosers, never applied.
 
 use std::collections::BTreeMap;
 
@@ -95,8 +99,42 @@ fn options(s: &FontSettings, kind: &str, script: &str) -> Vec<String> {
     } else {
         o.push(default_font(kind, script).to_string());
     }
-    o.extend(s.fonts.iter().map(|f| f.id.clone()));
+    o.extend(
+        s.fonts
+            .iter()
+            .filter(|f| f.offered(kind, script))
+            .map(|f| f.id.clone()),
+    );
     o
+}
+
+/// The kinds "Use for all texts" sets with this font: every kind but the club name the
+/// font is offered for (all of them for a bundled font).
+fn all_kinds(s: &FontSettings, font: &str, script: &str) -> Vec<&'static str> {
+    KINDS
+        .iter()
+        .copied()
+        .filter(|k| *k != "club_name")
+        .filter(|k| s.uploaded(font).is_none_or(|f| f.offered(k, script)))
+        .collect()
+}
+
+/// What the upload dialog sends: the ticked languages and kinds, or None when either
+/// is empty.
+pub fn uses_of(langs: &[bool; 2], kinds: &[bool; 7]) -> Option<(Vec<String>, Vec<String>)> {
+    let scripts: Vec<String> = ["latin", "arabic"]
+        .iter()
+        .zip(langs)
+        .filter(|(_, on)| **on)
+        .map(|(s, _)| s.to_string())
+        .collect();
+    let kinds: Vec<String> = KINDS
+        .iter()
+        .zip(kinds)
+        .filter(|(_, on)| **on)
+        .map(|(k, _)| k.to_string())
+        .collect();
+    (!scripts.is_empty() && !kinds.is_empty()).then_some((scripts, kinds))
 }
 
 fn font_name(lang: Lang, s: &FontSettings, font: &str) -> String {
@@ -150,10 +188,11 @@ fn FontMenu(
     let ui = expect_context::<Ui>();
     let for_all = RwSignal::new(ticked);
     let pick = move |font: String| {
+        let s = settings.get_untracked();
         picks.update(|p| {
             if for_all.get_untracked() && kind != "club_name" {
-                for k in KINDS.iter().filter(|k| **k != "club_name") {
-                    p.insert(((*k).into(), script.into()), font.clone());
+                for k in all_kinds(&s, &font, script) {
+                    p.insert((k.into(), script.into()), font.clone());
                 }
             } else {
                 p.insert((kind.into(), script.into()), font.clone());
@@ -287,7 +326,8 @@ pub fn Fonts(
     settings: Signal<FontSettings>,
     state: RwSignal<FontsState>,
     phone: bool,
-    on_upload: Callback<web_sys::File>,
+    /// The file, with the languages and kinds of text ticked for it.
+    on_upload: Callback<(web_sys::File, Vec<String>, Vec<String>)>,
     on_apply: Callback<Vec<FontChoice>>,
     on_reset: Callback<()>,
     #[prop(optional)] on_back: Option<Callback<()>>,
@@ -297,6 +337,10 @@ pub fn Fonts(
     open_menu: Option<(&'static str, &'static str)>,
     #[prop(optional)] reset_open: bool,
     #[prop(default = None)] all_set: Option<(String, String)>,
+    /// Debug pages: the upload dialog open, with these ticked (languages, kinds) and the
+    /// "tick at least one" line shown.
+    #[prop(default = None)]
+    upload_open: Option<([bool; 2], [bool; 7], bool)>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
@@ -310,15 +354,21 @@ pub fn Fonts(
         }
     });
     if let Some((script, font)) = &all_set {
+        let s = settings.get_untracked();
         picks.update(|p| {
-            for k in KINDS.iter().filter(|k| **k != "club_name") {
-                p.insert(((*k).into(), script.clone()), font.clone());
+            for k in all_kinds(&s, font, script) {
+                p.insert((k.into(), script.clone()), font.clone());
             }
         });
     }
     let all = RwSignal::new(all_set);
     let reset = RwSignal::new(reset_open);
     let input = NodeRef::<leptos::html::Input>::new();
+    let (start_langs, start_kinds, start_err) = upload_open.unwrap_or_default();
+    let up_open = RwSignal::new(upload_open.is_some());
+    let up_langs = RwSignal::new(start_langs);
+    let up_kinds = RwSignal::new(start_kinds);
+    let up_err = RwSignal::new(start_err);
 
     let on_pick = move |_| {
         let Some(el) = input.get_untracked() else {
@@ -333,9 +383,13 @@ pub fn Fonts(
             return;
         }
         all.set(None);
+        let Some((scripts, kinds)) = uses_of(&up_langs.get_untracked(), &up_kinds.get_untracked())
+        else {
+            return;
+        };
         match refused(&file.name(), file.size()) {
             Some(code) => state.set(FontsState::Refused(file.name(), code.into())),
-            None => on_upload.run(file),
+            None => on_upload.run((file, scripts, kinds)),
         }
     };
     let busy_apply = Signal::derive(move || state.get() == FontsState::Applying);
@@ -506,7 +560,80 @@ pub fn Fonts(
         view! {
             <input type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" hidden node_ref=input on:change=on_pick />
             <Button label=tr("fonts-upload") kind=ButtonKind::Secondary
-                on_click=Callback::new(move |_| if let Some(el) = input.get_untracked() { el.click() }) />
+                on_click=Callback::new(move |_| {
+                    up_langs.set([false; 2]);
+                    up_kinds.set([false; 7]);
+                    up_err.set(false);
+                    up_open.set(true);
+                }) />
+        }
+    };
+    // "Choose the file": with a language and a kind ticked, the file picker opens (from
+    // this click, so the browser allows it).
+    let choose = Callback::new(move |_| {
+        if uses_of(&up_langs.get_untracked(), &up_kinds.get_untracked()).is_none() {
+            up_err.set(true);
+            return;
+        }
+        up_open.set(false);
+        if let Some(el) = input.get_untracked() {
+            el.click();
+        }
+    });
+    let tick = move |label: String, on: Signal<bool>, set: Callback<bool>| {
+        view! {
+            <label class="fonts-every fonts-tick">
+                <span class="check">
+                    <input type="checkbox" class="check-input" prop:checked=move || on.get()
+                        on:change=move |ev| { set.run(event_target_checked(&ev)); up_err.set(false); } />
+                    <span class="check-box" aria-hidden="true">
+                        <Show when=move || on.get()><IconView icon=Icon::Check size=18 /></Show>
+                    </span>
+                </span>
+                <span class="t-body">{label}</span>
+            </label>
+        }
+    };
+    let upload_form = move || {
+        let lang = ui.lang.get();
+        let langs = [("fonts-up-latin", 0usize), ("fonts-up-arabic", 1)]
+            .into_iter()
+            .map(|(key, i)| {
+                tick(
+                    t(lang, key, None),
+                    Signal::derive(move || up_langs.get()[i]),
+                    Callback::new(move |v| up_langs.update(|l| l[i] = v)),
+                )
+            })
+            .collect_view();
+        let kinds = KINDS
+            .iter()
+            .enumerate()
+            .map(|(i, k)| {
+                tick(
+                    t(lang, &format!("fonts-kind-{k}"), None),
+                    Signal::derive(move || up_kinds.get()[i]),
+                    Callback::new(move |v| up_kinds.update(|l| l[i] = v)),
+                )
+            })
+            .collect_view();
+        view! {
+            <div class="fonts-up">
+                <div role="group" aria-label=t(lang, "fonts-up-langs", None)>
+                    <p class="t-label fonts-up-label">{t(lang, "fonts-up-langs", None)}</p>
+                    {langs}
+                </div>
+                <div role="group" aria-label=t(lang, "fonts-up-kinds", None)>
+                    <p class="t-label fonts-up-label">{t(lang, "fonts-up-kinds", None)}</p>
+                    {kinds}
+                </div>
+                <Show when=move || up_err.get()>
+                    <p class="form-message form-message-error t-label-regular" role="alert">
+                        <IconView icon=Icon::Alert size=20 />
+                        <span>{move || t(ui.lang.get(), "fonts-up-none", None)}</span>
+                    </p>
+                </Show>
+            </div>
         }
     };
     let apply_reset = move || {
@@ -541,6 +668,13 @@ pub fn Fonts(
                 <div class="fonts-actions">{(!phone).then(upload)}{apply_reset()}</div>
             </div>
             {phone.then(|| view! { <div class="fonts-bar">{upload()}</div> })}
+            <Sheet open=up_open title=tr("fonts-upload") body=tr("fonts-up-body") form=true confirm_dialog=true actions_start=true
+                actions=Box::new(move || view! {
+                    <Button label=tr("give-cancel") kind=ButtonKind::Quiet on_click=Callback::new(move |_| up_open.set(false)) />
+                    <Button label=tr("fonts-up-choose") on_click=choose />
+                }.into_any())>
+                {upload_form}
+            </Sheet>
             <Sheet open=reset title=tr("fonts-reset-title") body=tr("fonts-reset-body") form=true confirm_dialog=true actions_start=true
                 actions=Box::new(move || view! {
                     <Button label=tr("give-cancel") kind=ButtonKind::Quiet on_click=Callback::new(move |_| reset.set(false)) />
@@ -556,6 +690,7 @@ pub fn upload_font(
     supa: wameedh_supa::Supa,
     session: wameedh_supa::auth::Session,
     file: web_sys::File,
+    uses: (Vec<String>, Vec<String>),
     state: RwSignal<FontsState>,
     done: Callback<()>,
 ) {
@@ -629,8 +764,12 @@ pub fn upload_font(
             return;
         };
         match supa.finish_font_upload(&session, &id).await {
-            Ok(family) => {
-                state.set(FontsState::Uploaded(family));
+            Ok((font, family)) => {
+                // Until its uses are saved the font is offered everywhere, never applied.
+                match supa.set_font_uses(&session, &font, &uses.0, &uses.1).await {
+                    Ok(()) => state.set(FontsState::Uploaded(family)),
+                    Err(code) => fail(code.as_str()),
+                }
                 done.run(());
             }
             Err(code) => fail(code.as_str()),
@@ -644,14 +783,15 @@ pub fn sample() -> FontSettings {
     serde_json::from_value(serde_json::json!({
         "fonts": [
             { "id": "00000000-0000-7000-8000-000000000a01", "family": "Noto Sans", "format": "truetype", "added_on": "2026-12-07" },
-            { "id": "00000000-0000-7000-8000-000000000a02", "family": "Rubik", "format": "truetype", "added_on": "2026-12-09" }
+            { "id": "00000000-0000-7000-8000-000000000a02", "family": "Rubik", "format": "truetype", "added_on": "2026-12-09",
+              "scripts": ["latin", "arabic"], "kinds": ["large_titles", "headings", "body", "buttons", "labels", "codes"] }
         ],
         "choices": []
     }))
     .unwrap()
 }
 
-/// The debug page `#fonts-<full|pick|uploading|wrong|uploaded|applying|applied|all|reset>`.
+/// The debug page `#fonts-<full|pick|uploading|wrong|uploaded|applying|applied|all|reset|upload|uploadnone>`.
 #[cfg(debug_assertions)]
 #[component]
 pub fn FontsPreview(state: String) -> impl IntoView {
@@ -678,11 +818,23 @@ pub fn FontsPreview(state: String) -> impl IntoView {
         let reset_open = s == "reset";
         let open_menu = (s == "pick").then_some(("body", "latin"));
         let all_set = (s == "all").then(|| ("latin".to_string(), rubik.get_value()));
+        // As drawn: Latin, headings and body text ticked (Arabic in Arabic); nothing ticked
+        // with the line.
+        let arabic = expect_context::<Ui>().lang.get_untracked() == Lang::Ar;
+        let upload_open = match s.as_str() {
+            "upload" => Some((
+                [!arabic, arabic],
+                [false, false, true, true, false, false, false],
+                false,
+            )),
+            "uploadnone" => Some(([false; 2], [false; 7], true)),
+            _ => None,
+        };
         view! {
             <Fonts settings=Signal::stored(sample()) state=fs phone=phone
                 on_upload=Callback::new(|_| ()) on_apply=Callback::new(move |_| fs.set(FontsState::Applied))
                 on_reset=Callback::new(|_| ()) on_back=Callback::new(|_| ())
-                open_menu=open_menu reset_open=reset_open all_set=all_set />
+                open_menu=open_menu reset_open=reset_open all_set=all_set upload_open=upload_open />
         }
     };
     let pc = use_pc();
@@ -706,6 +858,19 @@ mod tests {
         assert_eq!(refused("Amiri.zip", 100.0), Some("F-415"));
         assert_eq!(refused("Amiri-Regular.TTF", 100.0), None);
         assert_eq!(refused("Big.woff2", 11.0 * 1024.0 * 1024.0), Some("F-413"));
+    }
+
+    #[test]
+    fn the_upload_needs_a_language_and_a_kind() {
+        assert_eq!(uses_of(&[false; 2], &[true; 7]), None);
+        assert_eq!(uses_of(&[true, false], &[false; 7]), None);
+        let (s, k) = uses_of(
+            &[false, true],
+            &[false, false, true, true, false, false, false],
+        )
+        .unwrap();
+        assert_eq!(s, vec!["arabic"]);
+        assert_eq!(k, vec!["headings", "body"]);
     }
 
     #[test]
