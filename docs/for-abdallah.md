@@ -2,6 +2,16 @@
 
 Everything that waits for you, and every decision taken while you were away. Each decision also sits in its decision note; this page only gathers them. Strike a line when it's done.
 
+## To review: your questions of 16 Dec, answered
+
+- **"Why can't I fill Gender (Filled by admins) on someone's page, with the app admin account?"** Your account always had the right; the page only showed those fields, with no way to change them, and Figma had no frame for it. Now built and live (Figma 747:487 first, commit 0862451): a click on any of those fields opens "Gender for Amina Belkacem" with the answer to pick or type, then Save; emptying it clears it. A list for One choice, tick boxes for Several choices, a switch, a box for text, number, email, month and long text. A field that asks for a reason shows a reason box; only the log keeps it. Who: the people power (edit), plus the pictures power on fields marked "the media team can change it". Files wait for uploads (P1.24). Arabic title "الجنس، أمينة بلقاسم" (with "لـ" the letter split from the name). To check: open a person, click Gender, save, reopen.
+- **Choices for One choice and Several choices:** live. Under Answer type: add each choice (English needed, French and Arabic), drag to reorder, × to remove, Add a choice; fewer than two is refused.
+- **Dragging profile questions:** the held row stays visible and follows your finger; a faded copy shows where it lands. A click on empty space closes the preview.
+- **Back arrows:** every page reached from another page has one on PC now (548 Figma frames first).
+- **The code in emails:** the code now leads the subject, so it shows in the notification without opening the email. Only you can paste it into Supabase: step 0 under "Steps only you can do". A copy button inside the email itself depends on the mail app (Gmail adds one on its own when the code is in the subject).
+- **"Why only Media?" (titles' pre-ticked powers):** Media was only the example I tested with. Every built-in title got its own pre-ticked powers (listed under Calls I made); you change any of them in Titles.
+- **Preparation tickets sent by hand:** written into the vision (7.2); drawn in Figma and built with the tickets step (P1.22).
+
 ## First to tackle after the plan (you, 15 Dec)
 
 - **Done 16 Dec:** **Fonts: choose where an uploaded font can be used (you, 16 Dec).** When a font is uploaded, a step opens where you tick which kinds of text it may be used for (for example titles, body, Arabic, code). Then, back on Fonts, opening the chooser for one of those kinds lists the new font there, ready to pick; kinds you didn't tick don't offer it. How I read it, to confirm. Drawn in Figma first (the step after the upload, the chooser listing it), then built. Separately, the display glitch you saw (the Arabic chooser wider than the screen in English) is a bug, fixed now, not waiting.
