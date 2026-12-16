@@ -184,7 +184,8 @@ fn seats_line(lang: Lang, e: &Editor) -> String {
         }
         Some("seats") => t(lang, "we-closes-seats", None),
         Some("by_hand") => t(lang, "we-closes-hand", None),
-        _ => t(lang, "we-closes-never", None),
+        Some("last") => t(lang, "we-closes-last", None),
+        _ => return seats,
     };
     let mut a = FluentArgs::new();
     a.set("seats", seats);

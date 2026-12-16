@@ -128,6 +128,10 @@ as $$
 declare
   w uuid;
 begin
+  -- save_workshop_groups saves a group, then its own times: it checks once, at its end.
+  if current_setting('app.rooms_later', true) = 'on' then
+    return null;
+  end if;
   for w in
     select distinct x from (
       select case tg_table_name
@@ -179,6 +183,7 @@ declare
   gid uuid;
 begin
   perform app.must_edit_workshop(save_workshop_groups.workshop);
+  perform set_config('app.rooms_later', 'on', true);
   for g in select value from jsonb_array_elements(coalesce(groups, '[]'::jsonb)) loop
     i := i + 1;
     if length(btrim(coalesce(g ->> 'name', ''))) = 0 then
@@ -212,6 +217,10 @@ begin
   end loop;
   delete from public.workshop_groups x
    where x.workshop = save_workshop_groups.workshop and not (x.id = any (keep));
+  perform set_config('app.rooms_later', 'off', true);
+  if app.workshop_room_clash(save_workshop_groups.workshop) is not null then
+    raise exception 'The room is taken then' using errcode = '23P01';
+  end if;
 end;
 $$;
 

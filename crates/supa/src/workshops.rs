@@ -139,7 +139,7 @@ pub struct Editor {
     pub seats: Option<u32>,
     #[serde(default)]
     pub seats_public: bool,
-    /// "date", "seats", "before_first", "by_hand" or "never".
+    /// "date", "seats", "before_first", "by_hand" or "last" (the last session starts).
     #[serde(default)]
     pub closes: Option<String>,
     /// As 2026-12-07T23:59, Algeria's time.
@@ -271,6 +271,35 @@ impl Supa {
             session,
             "save_workshop_groups",
             json!({ "workshop": id, "groups": groups }),
+        )
+        .await
+        .map(|_| ())
+    }
+
+    /// P1.18: the seats and when applications close. `closes_at` is Algeria's time, as
+    /// 2026-12-07T23:59 (UTC+1 all year).
+    #[allow(clippy::too_many_arguments)]
+    pub async fn save_workshop_seats(
+        &self,
+        session: &Session,
+        id: &str,
+        seats: u32,
+        seats_public: bool,
+        closes: &str,
+        closes_at: Option<&str>,
+        closes_hours: Option<u32>,
+    ) -> Result<(), ErrorCode> {
+        self.rpc(
+            session,
+            "save_workshop_seats",
+            json!({
+                "workshop": id,
+                "seats": seats,
+                "seats_public": seats_public,
+                "closes": closes,
+                "closes_at": closes_at.map(|t| format!("{t}:00+01:00")),
+                "closes_hours": closes_hours,
+            }),
         )
         .await
         .map(|_| ())
