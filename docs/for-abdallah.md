@@ -101,6 +101,9 @@ Everything that waits for you, and every decision taken while you were away. Eac
 | P0.31 Posts: who switches it | The people power or the pictures power (edit: the media team, vision 341). "from Media" shows when it was set through pictures only | people only |
 | Audit log | Stars given and taken back, and the posts switch, now show in the Audit log too | |
 | P0.18 live | The member card's database part applied 16 Dec after CI passed | |
+| Phase 0 French pass (16 Dec) | 32 screens, PC and phone: text fits. Fixed: the Powers table on phone broke "Belkacem" mid-word (name columns 88 wide now, a slip like P0.35); four new French lines said "vous", now "tu" like the rest | |
+| Phase 0 Frostlight pass (16 Dec) | 12 key screens, PC and phone: nothing to fix. Fixed on the way: the member card screen kept growing on a wide window; it keeps a phone's width now | |
+| Phase 0 built | Every phase 0 row is built and checked, except Give a title for one event (needs workshops, phase 1). Ready for your sign-off on a pre-release build when you want; I carry on with phase 1 meanwhile | |
 
 ## Calls I made (overrule any)
 
