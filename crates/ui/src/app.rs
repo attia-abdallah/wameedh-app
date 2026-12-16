@@ -1627,6 +1627,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::workshop_editor::WorkshopEditorPreview screen="wdt" state=state /></main> }
             .into_any();
     }
+    // address: #wsc-{full,noseats,fewer,saving,notsaved,date,hours}[-ar|-fr][-day][-phone] | P1.18 Seats and closing | Figma's Embedded Systems (453:27772) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#wsc-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::workshop_editor::WorkshopEditorPreview screen="wsc" state=state /></main> }
+            .into_any();
+    }
     // address: #person-{full,titles,powers,loading,error,long,log,note,posts,postson,postserror,postslog}[-ar|-fr][-day][-phone] | P0.31 Person | Figma's Amina Belkacem (73:13663) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -2645,6 +2673,7 @@ fn AppShell(
     let basics = BasicsForm::new();
     let audience = AudienceForm::new();
     let sessions = crate::screens::sessions::SessionsForm::new();
+    let seats = crate::screens::seats::SeatsForm::new();
     let load_we = move |id: String| {
         leptos::task::spawn_local(async move {
             let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
@@ -2660,6 +2689,7 @@ fn AppShell(
                         audience.fill(&e);
                         sessions.fill(&e);
                         sessions.editing.set(None);
+                        seats.fill(&e);
                         we_state.set(WeState::Ready(Box::new(e)));
                     }
                     Err(code) => we_state.set(WeState::Error(code.as_str().into())),
@@ -2944,6 +2974,44 @@ fn AppShell(
             }),
         );
     });
+    // P1.18: saved, the draft reloads so the part's line follows.
+    let save_seats = Callback::new(move |_| {
+        use crate::screens::seats::SeatsState;
+        let Some((id, _)) = we_open.get_untracked() else {
+            return;
+        };
+        let Some(n) = seats.seat_count() else {
+            seats.state.set(SeatsState::NoSeats);
+            return;
+        };
+        seats.state.set(SeatsState::Saving);
+        let public = seats.public.get_untracked();
+        let closes = seats.closes.get_untracked();
+        let at = seats.closes_at();
+        let hours = seats.hour_count();
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                seats
+                    .state
+                    .set(SeatsState::Failed(wameedh_core::ErrorCode::D503));
+                return;
+            };
+            match supa
+                .save_workshop_seats(&s, &id, n, public, &closes, at.as_deref(), hours)
+                .await
+            {
+                Ok(()) => {
+                    if let Ok(e) = supa.workshop_editor(&s, &id).await {
+                        seats.fill(&e);
+                        we_state.set(WeState::Ready(Box::new(e)));
+                    }
+                    seats.state.set(SeatsState::Idle);
+                }
+                Err(code) => seats.state.set(SeatsState::Failed(code)),
+            }
+        });
+    });
     let save_audience = Callback::new(move |_| {
         let Some((id, _)) = we_open.get_untracked() else {
             return;
@@ -3048,6 +3116,7 @@ fn AppShell(
                         audience=audience on_save_audience=save_audience catalogue=catalogue
                         sessions=sessions on_save_sessions=save_sessions on_save_session=save_session
                         on_delete_session=delete_session on_save_group=save_group on_delete_group=delete_group
+                        seats=seats on_save_seats=save_seats
                         on_retry=Callback::new(move |_| if let Some((id, _)) = we_open.get_untracked() {
                             we_state.set(WeState::Loading);
                             load_we(id);

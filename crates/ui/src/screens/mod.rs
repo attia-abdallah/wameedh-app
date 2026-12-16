@@ -31,6 +31,7 @@ pub mod powers_list;
 pub mod profile_questions;
 pub mod public_profile;
 pub mod question_editor;
+pub mod seats;
 pub mod sessions;
 pub mod settings;
 pub mod shell;

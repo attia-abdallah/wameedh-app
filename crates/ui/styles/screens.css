@@ -1219,7 +1219,7 @@ button.handover-body { cursor: pointer; }
    outlined in ink, the other faint. */
 .dt { display: flex; flex-direction: column; gap: var(--space-12); }
 .dt-nav { display: flex; }
-.sheet:has(.dt) .sheet-actions > * { flex: 1; }
+.sheet:has(.dt) .sheet-actions > *, .sheet:has(.sc-hours) .sheet-actions > * { flex: 1; }
 .dt-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: var(--space-4); text-align: center; }
 .dt-head { color: var(--muted); padding-block: var(--space-4) var(--space-8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .dt-day { block-size: 44px; border: 0; border-radius: var(--radius-control); background: none; color: var(--ink); cursor: pointer; font: inherit; }
@@ -1253,6 +1253,19 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .ws-rooms { margin-block-start: calc(-1 * var(--space-8)); }
 .ws-split > * { inline-size: 100%; }
 .ws-caption { margin: calc(-1 * var(--space-8)) 0 0; color: var(--copy); }
+.dt-times-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* P1.18 (453:27772): the five ways applications close, one chosen. */
+.sc-close { display: flex; flex-direction: column; margin-block-start: var(--space-16); }
+.sc-options { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius-card); overflow: hidden; }
+.sc-option { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) var(--space-16); border: 0; background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; transition: background-color var(--t-micro); }
+.sc-option + .sc-option { box-shadow: inset 0 1px 0 var(--hairline); }
+.sc-option:hover:not(:disabled) { background: var(--raised); }
+.sc-option:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.sc-option:disabled { cursor: default; }
+.sc-option-text { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
+.sc-caption { color: var(--copy); }
+.sc-dot { flex: none; inline-size: 18px; block-size: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--muted); }
+.sc-dot-on { background: var(--ink); box-shadow: none; }
 .aud-box { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-16) var(--space-12); border-radius: var(--radius-card); background: var(--raised); margin-block-start: var(--space-8); }
 .aud-box p { margin: 0; color: var(--ink); }
 .aud-box .aud-box-note { color: var(--muted); }

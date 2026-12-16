@@ -237,7 +237,7 @@ pub fn editor_line(lang: Lang, e: &Editor) -> String {
 
 /// The parts that open today.
 fn opens(part: &str) -> bool {
-    matches!(part, "basics" | "audience" | "sessions")
+    matches!(part, "basics" | "audience" | "sessions" | "seats")
 }
 
 #[component]
@@ -260,6 +260,9 @@ pub fn WorkshopEditor(
     /// P1.17: save or delete the group open in the editor.
     on_save_group: Callback<()>,
     on_delete_group: Callback<()>,
+    /// P1.18.
+    seats: crate::screens::seats::SeatsForm,
+    on_save_seats: Callback<()>,
     #[prop(into)] catalogue: Signal<Catalogue>,
     on_retry: Callback<()>,
     on_back: Callback<()>,
@@ -332,6 +335,11 @@ pub fn WorkshopEditor(
                 <crate::screens::sessions::Sessions form=sessions phone=phone can_edit=e.can_edit
                     on_save=on_save_sessions on_save_session=on_save_session on_delete=on_delete_session
                     on_save_group=on_save_group on_delete_group=on_delete_group
+                    on_back=Callback::new(move |_| part.set(None)) />
+            }
+            .into_any(),
+            Some("seats") => view! {
+                <crate::screens::seats::Seats form=seats phone=phone can_edit=e.can_edit on_save=on_save_seats
                     on_back=Callback::new(move |_| part.set(None)) />
             }
             .into_any(),
@@ -580,6 +588,11 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
         ),
         _ => {}
     }
+    // `#wsc-*` P1.18.
+    let seats = crate::screens::seats::SeatsForm::new();
+    if screen == "wsc" {
+        crate::screens::seats::sample(&seats, &state);
+    }
     let we = StoredValue::new(we);
     let pc = use_pc();
     let page = move |phone: bool| {
@@ -587,6 +600,7 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
             "wa" => Some("audience"),
             "ws" | "wse" | "wdt" => Some("sessions"),
             "wb" => Some("basics"),
+            "wsc" => Some("seats"),
             _ => (!phone).then_some("basics"),
         };
         let part = RwSignal::new(first);
@@ -596,7 +610,7 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
                 audience=audience on_save_audience=Callback::new(|_| ()) catalogue=Catalogue::default()
                 sessions=sessions on_save_sessions=Callback::new(|_| ()) on_save_session=Callback::new(|_| ())
                 on_delete_session=Callback::new(|_| ()) on_save_group=Callback::new(|_| ())
-                on_delete_group=Callback::new(|_| ())
+                on_delete_group=Callback::new(|_| ()) seats=seats on_save_seats=Callback::new(|_| ())
                 on_retry=Callback::new(|_| ()) on_back=Callback::new(|_| ()) />
         }
     };

@@ -714,6 +714,9 @@ pub fn DateTimeSheet(
     marked: Signal<Vec<String>>,
     /// What it shows when it opens: "date", "start" or "end".
     focus: RwSignal<&'static str>,
+    /// P1.18's closing time (796:586): a date and one time, in `starts`; `ends` is unused.
+    #[prop(optional)]
+    single: bool,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
@@ -745,6 +748,9 @@ pub fn DateTimeSheet(
         month.set(shown.month_shift(0));
     });
     let wrong = Signal::derive(move || {
+        if single {
+            return false;
+        }
         let (a, b) = (
             clean_time(&s.get()).unwrap_or_default(),
             clean_time(&e.get()).unwrap_or_default(),
@@ -766,6 +772,7 @@ pub fn DateTimeSheet(
     let title = Signal::derive(move || {
         let lang = ui.lang.get();
         match focus.get() {
+            "start" if single => t(lang, "sc-time-title", None),
             "start" => t(lang, "dt-start-title", None),
             "end" => t(lang, "dt-end-title", None),
             _ => calendar_title(month.get(), lang),
@@ -826,17 +833,22 @@ pub fn DateTimeSheet(
             _ => return None,
         };
         let after = Callback::new(move |_| {
-            if which == "start" {
+            if which == "start" && !single {
                 focus.set("end");
                 minutes.set(false);
             }
         });
+        let faint = Signal::derive(move || if single { String::new() } else { other.get() });
+        let label = if single { "sc-time-title" } else { label };
         let long = move || {
+            if single {
+                return None;
+            }
             length(ui.lang.get(), &s.get(), &e.get())
                 .map(|l| view! { <p class="dt-length t-label-regular">{l}</p> })
         };
         Some(view! {
-            <Clock value=value faint=other minutes=minutes label=tr(label) on_minute=after />
+            <Clock value=value faint=faint minutes=minutes label=tr(label) on_minute=after />
             {long}
         })
     };
@@ -858,6 +870,12 @@ pub fn DateTimeSheet(
         }
     };
     let done = Callback::new(move |_| {
+        if single {
+            day.set(d.get_untracked());
+            starts.set(clean_time(&s.get_untracked()).unwrap_or_default());
+            open.set(false);
+            return;
+        }
         let (a, b) = (
             clean_time(&s.get_untracked()).unwrap_or_default(),
             clean_time(&e.get_untracked()).unwrap_or_default(),
@@ -879,14 +897,14 @@ pub fn DateTimeSheet(
                 {error}
                 {move || (focus.get() == "date").then(grid)}
                 {clock}
-                <div class="dt-times">
+                <div class="dt-times" class:dt-times-two=single>
                     <button type="button" class="dt-time" class:dt-time-on=move || focus.get() == "date"
                         on:click=move |_| focus.set("date")>
                         <span class="t-caption dt-time-label">{tr("ws-date")}</span>
                         <span class="dt-time-input t-body">{day_shown}</span>
                     </button>
-                    {time_box("start", "ws-start", s)}
-                    {time_box("end", "ws-end", e)}
+                    {time_box("start", if single { "sc-time" } else { "ws-start" }, s)}
+                    {(!single).then(|| time_box("end", "ws-end", e))}
                 </div>
             </div>
         </Sheet>
