@@ -8,12 +8,25 @@ the server makes on first use. Files are named by the server, never by the uploa
 Wameedh app/
   Members/
     Photos/            {person id}.jpg|png (as uploaded) and {person id}-256.jpg (shown)
+  Workshops/                                   (phase 1, added 16 Dec)
+    {workshop name}/                           renamed with the workshop
+      Cover.{ext}                              P1.13 cover (the one shown)
+      Artwork.{ext}                            P1.13 background artwork
+      Form/{question}.{ext}                    P1.20 a Picture or GIF shown in the form
+      Sessions/Session {n}/{file name}         P1.15 session files, the uploader's name kept
+      Applications/{person} - {question}.{ext} P1.04 files answered in the form
 ```
+
+Workshop folders carry `appProperties` (`workshop`); the server finds a folder by that
+id, never by its name, so renaming a workshop only renames its folder. Session files keep
+the name they were uploaded with (people look for "Datasheet STM32.pdf"), with " (2)" added
+when two share a name. Application files are named by the server; only the workshop's
+team and whoever holds the workshops power open them, through the app.
 
 Each file carries `appProperties` (`person`, `purpose`), which the server checks before
 recording an upload, so a file can't be claimed by someone else. Replaced files go to
-Drive's trash (kept 30 days). The rest of the tree (Workshops, Media, Certificates,
-Logistics, Teams; plan of 10 Dec) is added here as each part is built, before phase 1.
+Drive's trash (kept 30 days). The rest of the tree (Media, Certificates, Logistics, Teams; plan of 10 Dec) is added
+here as each part is built.
 
 Why a root `vercel.json` with Git deploys off: the Vercel project is linked to the repo,
 and without it every push published the raw files. Deploys go through `release.yml`

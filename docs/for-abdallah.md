@@ -107,6 +107,7 @@ Everything that waits for you, and every decision taken while you were away. Eac
 | Phase 0 built | Every phase 0 row is built and checked, except Give a title for one event (needs workshops, phase 1). Ready for your sign-off on a pre-release build when you want; I carry on with phase 1 meanwhile | |
 | P0.31 Log tab live | Its database part applied 16 Dec after CI passed | |
 | Phase 1 ledger | 123 state rows filled from Figma (P1.01 to P1.24, phone and PC), as the plan asks before a phase starts. Next: the Drive folder layout check, then P1.01 Workshops home | |
+| Drive layout for workshops | Wameedh app/Workshops/{workshop name}/ with Cover, Artwork, Form pictures, Sessions/Session {n}/ (files keep their uploaded names) and Applications/{person} - {question}. The folder is found by the workshop's id, so renaming a workshop renames its folder | folders named by id |
 
 ## Calls I made (overrule any)
 
