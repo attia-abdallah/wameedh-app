@@ -5,6 +5,10 @@
 //! Save shows Saving, then a banner: saved (135:25934) or not saved, with the changes
 //! kept (135:26160); an empty English question says so under the field (135:25464).
 //! PC lists the answer types beside it; picking one sets the type.
+//! One choice and several choices list their choices under the type (742:228771, phone
+//! 743:210, abdallah 16 Dec): each in English, French and Arabic (three side by side on
+//! PC, stacked on a phone), dragged by the handle to reorder, removed with the cross,
+//! Add a choice; fewer than two says "Add at least two choices" (744:255).
 
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
@@ -20,6 +24,31 @@ use crate::controls::{
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::profile_questions::ADMINS;
+
+/// One choice as typed: its value once saved (kept, so earlier answers still match).
+#[derive(Clone, Copy)]
+struct ChoiceRow {
+    id: usize,
+    value: StoredValue<Option<String>>,
+    en: RwSignal<String>,
+    fr: RwSignal<String>,
+    ar: RwSignal<String>,
+}
+
+fn choice_row(id: usize, c: Option<&wameedh_supa::profile::Choice>) -> ChoiceRow {
+    ChoiceRow {
+        id,
+        value: StoredValue::new(c.map(|c| c.value.clone())),
+        en: RwSignal::new(c.map(|c| c.words.en.clone()).unwrap_or_default()),
+        fr: RwSignal::new(c.and_then(|c| c.words.fr.clone()).unwrap_or_default()),
+        ar: RwSignal::new(c.and_then(|c| c.words.ar.clone()).unwrap_or_default()),
+    }
+}
+
+/// The kinds that list choices.
+fn has_choices(kind: &str) -> bool {
+    matches!(kind, "choice" | "multi_choice" | "dropdown")
+}
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum EditorState {
@@ -113,6 +142,9 @@ pub fn QuestionEditor(
     /// The debug page shows the empty-English error at once.
     #[prop(optional)]
     start_error: bool,
+    /// The debug page shows one choice left and its error.
+    #[prop(optional)]
+    start_choices_error: bool,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
@@ -180,6 +212,37 @@ pub fn QuestionEditor(
         f.as_ref()
             .map_or("people".to_string(), |f| f.changed_by.clone()),
     );
+    // The choices. A question that follows another (Group follows Level) keeps its own:
+    // each belongs to an answer of the other one, which this editor doesn't draw.
+    let follows = q.as_ref().is_some_and(|q| q.follows.is_some());
+    let given: Vec<wameedh_supa::profile::Choice> = match (&q, &f) {
+        (Some(q), _) => q.options.clone().unwrap_or_default(),
+        (_, Some(f)) => f.options.clone(),
+        _ => Vec::new(),
+    };
+    let next_choice = StoredValue::new(given.len().max(2));
+    let choices = RwSignal::new(if given.is_empty() {
+        vec![choice_row(0, None), choice_row(1, None)]
+    } else {
+        given
+            .iter()
+            .enumerate()
+            .map(|(i, c)| choice_row(i, Some(c)))
+            .collect()
+    });
+    let shows_choices = Signal::derive(move || !follows && has_choices(&kind.get()));
+    let choices_error = RwSignal::new(None::<String>);
+    if start_choices_error {
+        choices.update(|c| c.truncate(1));
+        choices_error.set(Some(t(ui.lang.get_untracked(), "qe-choices-two", None)));
+    }
+    Effect::new(move |_| {
+        let filled = choices.with(|c| c.iter().filter(|r| !r.en.get().trim().is_empty()).count());
+        if filled >= 2 {
+            choices_error.set(None);
+        }
+    });
+
     // The person can't change what they don't see.
     Effect::new(move |_| {
         if !sees.get() && changes.get_untracked() {
@@ -248,6 +311,17 @@ pub fn QuestionEditor(
             )));
             return;
         }
+        if shows_choices.get_untracked() {
+            let filled = choices.with_untracked(|c| {
+                c.iter()
+                    .filter(|r| !r.en.get_untracked().trim().is_empty())
+                    .count()
+            });
+            if filled < 2 {
+                choices_error.set(Some(t(ui.lang.get_untracked(), "qe-choices-two", None)));
+                return;
+            }
+        }
         let label =
             json!({ "en": en.get_untracked(), "fr": fr.get_untracked(), "ar": ar.get_untracked() });
         let mut item = if is_field {
@@ -266,6 +340,23 @@ pub fn QuestionEditor(
         };
         if let Some(k) = key.get_value() {
             item["key"] = json!(k);
+        }
+        if shows_choices.get_untracked() {
+            item["options"] = choices.with_untracked(|c| {
+                c.iter()
+                    .map(|r| {
+                        let mut o = json!({
+                            "en": r.en.get_untracked(), "fr": r.fr.get_untracked(),
+                            "ar": r.ar.get_untracked(),
+                        });
+                        if let Some(v) = r.value.get_value() {
+                            o["value"] = json!(v);
+                        }
+                        o
+                    })
+                    .collect::<Vec<_>>()
+                    .into()
+            });
         }
         on_save.run((list.to_string(), item));
     });
@@ -429,6 +520,9 @@ pub fn QuestionEditor(
             <div class="qe-ltr"><TextField label=tr(name("qe-fr", "qe-field-fr")) value=fr /></div>
             <div class="qe-ar"><TextField label=tr(name("qe-ar", "qe-field-ar")) value=ar /></div>
             <Select label=tr("qe-type") options=kind_options value=kind locks=fixed />
+            <Show when=move || shows_choices.get()>
+                <ChoiceList choices=choices error=choices_error next=next_choice phone=phone />
+            </Show>
             <h2 class="t-headline qe-rules">{tr("qe-rules")}</h2>
             {rules}
             {(!phone).then(|| view! { <div class="qe-actions">{actions}</div> })}
@@ -473,7 +567,127 @@ pub fn QuestionEditor(
     }
 }
 
-/// The debug page `#qe-<full|new|error|saving|saved|failed|field|hidden>`.
+/// The choices under the answer type: drag by the handle, remove, Add a choice.
+#[component]
+fn ChoiceList(
+    choices: RwSignal<Vec<ChoiceRow>>,
+    error: RwSignal<Option<String>>,
+    next: StoredValue<usize>,
+    phone: bool,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    // Dragging: the held row and how far it moved; every row's middle when picked up.
+    let held = RwSignal::new(None::<usize>);
+    let drag_dy = RwSignal::new(0.0_f64);
+    let picked = StoredValue::new((Vec::<f64>::new(), 0.0_f64));
+    let measure = move |y: f64| {
+        use wasm_bindgen::JsCast;
+        let mut mids = Vec::new();
+        if let Ok(rows) = document().query_selector_all(".qe-choice") {
+            for n in 0..rows.length() {
+                if let Some(el) = rows
+                    .item(n)
+                    .and_then(|x| x.dyn_into::<web_sys::Element>().ok())
+                {
+                    let b = el.get_bounding_client_rect();
+                    mids.push(b.top() + b.height() / 2.0);
+                }
+            }
+        }
+        picked.set_value((mids, y));
+    };
+    let lang_label = move |k: &'static str| tr(k);
+    let input = move |value: RwSignal<String>, label: Signal<String>, ar: bool| {
+        view! {
+            <div class="field-box qe-choice-box" class:qe-ar=ar>
+                <input class="field-input t-body" type="text" aria-label=label dir=if ar { "rtl" } else { "ltr" }
+                    prop:value=move || value.get() on:input=move |ev| value.set(event_target_value(&ev)) />
+            </div>
+        }
+    };
+    let rows = move || {
+        let list = choices.get();
+        let count = list.len();
+        list.into_iter()
+            .enumerate()
+            .map(|(i, r)| {
+                view! {
+                    <div class="qe-choice" class:qe-choice-held=move || held.get() == Some(i)
+                        style:transform=move || if held.get() == Some(i) { format!("translateY({}px)", drag_dy.get()) } else { String::new() }>
+                        <span class="pq-handle qe-choice-handle" aria-hidden="true"
+                            on:pointerdown=move |ev: leptos::ev::PointerEvent| {
+                                if ev.button() != 0 { return; }
+                                ev.prevent_default();
+                                use wasm_bindgen::JsCast;
+                                if let Some(el) = ev.current_target().and_then(|t| t.dyn_into::<web_sys::Element>().ok()) {
+                                    let _ = el.set_pointer_capture(ev.pointer_id());
+                                }
+                                measure(f64::from(ev.client_y()));
+                                drag_dy.set(0.0);
+                                held.set(Some(i));
+                            }
+                            on:pointermove=move |ev: leptos::ev::PointerEvent| {
+                                if held.get_untracked().is_some() {
+                                    drag_dy.set(f64::from(ev.client_y()) - picked.with_value(|p| p.1));
+                                }
+                            }
+                            on:pointerup=move |_| {
+                                if let Some(from) = held.get_untracked() {
+                                    let gap = picked.with_value(|p| crate::screens::profile_questions::landing_gap(&p.0, from, drag_dy.get_untracked()));
+                                    let to = if gap > from { gap - 1 } else { gap };
+                                    if to != from && to < count {
+                                        choices.update(|c| { let r = c.remove(from); c.insert(to, r); });
+                                    }
+                                }
+                                held.set(None);
+                            }
+                            on:pointercancel=move |_| held.set(None)>
+                            <IconView icon=Icon::Menu size=20 />
+                        </span>
+                        <div class="qe-choice-words">
+                            {input(r.en, lang_label("qe-choices-en"), false)}
+                            {input(r.fr, lang_label("qe-choices-fr"), false)}
+                            {input(r.ar, lang_label("qe-choices-ar"), true)}
+                        </div>
+                        <IconButton icon=Icon::Close label=tr("qe-choices-remove")
+                            on_click=Callback::new(move |_| choices.update(|c| { c.retain(|x| x.id != r.id); })) />
+                    </div>
+                }
+            })
+            .collect_view()
+    };
+    view! {
+        <div class="qe-choices" class:qe-choices-phone=phone>
+            <span class="t-label qe-choices-title">{tr("qe-choices")}</span>
+            {if phone {
+                view! { <span class="t-caption qe-choices-note">{tr("qe-choices-order")}</span> }.into_any()
+            } else {
+                view! {
+                    <div class="qe-choices-langs t-caption" aria-hidden="true">
+                        <span>{tr("qe-choices-en")}</span><span>{tr("qe-choices-fr")}</span><span>{tr("qe-choices-ar")}</span>
+                    </div>
+                }.into_any()
+            }}
+            <div class="qe-choice-list">{rows}</div>
+            {move || error.get().map(|e| view! {
+                <p class="field-note field-note-error t-caption qe-choices-error" role="alert">
+                    <IconView icon=Icon::Alert size=16 />
+                    <span>{e}</span>
+                </p>
+            })}
+            <div>
+                <Button label=tr("qe-choices-add") kind=ButtonKind::Quiet on_click=Callback::new(move |_| {
+                    let id = next.get_value();
+                    next.set_value(id + 1);
+                    choices.update(|c| c.push(choice_row(id, None)));
+                }) />
+            </div>
+        </div>
+    }
+}
+
+/// The debug page `#qe-<full|new|error|saving|saved|failed|field|hidden|choice|fewchoices>`.
 #[cfg(debug_assertions)]
 #[component]
 pub fn QuestionEditorPreview(state: String) -> impl IntoView {
@@ -491,8 +705,27 @@ pub fn QuestionEditorPreview(state: String) -> impl IntoView {
         p.changed_by = "people_media".into();
         p.person_sees = state != "hidden";
     }
+    let heard = lists
+        .questions
+        .iter()
+        .find(|q| q.key == "heard_from")
+        .cloned()
+        .map(|mut q| {
+            // Figma's choices (742:228771).
+            q.kind = QuestionKind::Choice;
+            q.options = serde_json::from_value(json!([
+                { "value": "friends", "en": "Friends", "fr": "Des amis", "ar": "من الأصدقاء" },
+                { "value": "instagram", "en": "Instagram", "fr": "Instagram", "ar": "إنستغرام" },
+                { "value": "workshop", "en": "A workshop", "fr": "Un atelier", "ar": "ورشة" },
+                { "value": "stand", "en": "The club’s stand", "fr": "Le stand du club", "ar": "جناح النادي" },
+                { "value": "other", "en": "Other", "fr": "Autre", "ar": "أخرى" },
+            ]))
+            .ok();
+            q
+        });
     let editing = match state.as_str() {
         "new" => Editing::Question(None),
+        "choice" | "fewchoices" => Editing::Question(heard),
         "field" | "hidden" => Editing::Field(posts),
         _ => Editing::Question(knew),
     };
@@ -503,10 +736,13 @@ pub fn QuestionEditorPreview(state: String) -> impl IntoView {
         _ => EditorState::Idle,
     });
     let start_error = state == "error";
+    // "fewchoices": Save pressed with one choice left (744:255).
+    let start_choices_error = state == "fewchoices";
     let editing = StoredValue::new(editing);
     let screen = move |phone: bool| {
         view! {
             <QuestionEditor editing=editing.get_value() state=st phone=phone start_error=start_error
+                start_choices_error=start_choices_error
                 on_save=Callback::new(move |_| st.set(EditorState::Saved))
                 on_remove=Callback::new(|_| {}) on_back=Callback::new(|_| {}) />
         }

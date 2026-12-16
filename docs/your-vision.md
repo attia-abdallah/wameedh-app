@@ -210,6 +210,7 @@ A "Coming soon" section for now. The goal is to keep the emotional link with the
   - Cover picture: media team.
   - One-line summary and description: learning department, events department or project manager, depending on the power.
   - Sessions, rooms and times: people with "edit workshop".
+- **Tickets are sent by hand (decided 16 Dec, replaces the automatic tickets above).** No ticket is made by itself. In the workshop editor each missing part has "Send as a ticket to…": a list of only the people holding the power that covers that part, none ticked, pick one or some. "Send all tickets" sends every missing part to everyone with the covering power, after showing how many and to whom. A sent part shows who has it and when, with "Send again" and "Change who". A ticket closes by itself when the part gets filled. Built with the tickets step (P1.22), drawn in Figma first.
 - A draft is visible only to people with the relevant powers until it's published. Publishing runs the missing-info check.
 - **Custom look per workshop:** by default the standard layout with images, texts, files and media plugged in. Often, though, the media team designs a custom look for a workshop (for example a Python workshop with a snake), carried across its page and its certificate. Simplest path: they upload background artwork. ~~[Q] how far beyond backgrounds~~ **Answered 7 Dec: background artwork only (section 20, #8).**
 

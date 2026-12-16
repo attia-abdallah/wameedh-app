@@ -776,6 +776,14 @@ qe-failed = The question didn’t save. Your changes are still here. Try again. 
 qe-failed-field = The field didn’t save. Your changes are still here. Try again. Error { $code }
 qe-types = Answer types
 qe-types-note = The same ones as the application form builder.
+qe-choices = Choices
+qe-choices-en = English
+qe-choices-fr = French
+qe-choices-ar = Arabic
+qe-choices-order = English, then French, then Arabic
+qe-choices-add = Add a choice
+qe-choices-remove = Remove this choice
+qe-choices-two = Add at least two choices
 
 ## P0.42 Unlock an answer
 unlock-title = Unlock one answer

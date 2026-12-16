@@ -773,6 +773,14 @@ qe-failed = La question n’a pas été enregistrée. Tes changements sont toujo
 qe-failed-field = Le champ n’a pas été enregistré. Tes changements sont toujours là. Réessaie. Erreur { $code }
 qe-types = Types de réponse
 qe-types-note = Les mêmes que dans le créateur de formulaires de candidature.
+qe-choices = Choix
+qe-choices-en = Anglais
+qe-choices-fr = Français
+qe-choices-ar = Arabe
+qe-choices-order = Anglais, puis français, puis arabe
+qe-choices-add = Ajouter un choix
+qe-choices-remove = Retirer ce choix
+qe-choices-two = Ajoute au moins deux choix
 
 ## P0.42 Unlock an answer
 unlock-title = Déverrouiller une réponse

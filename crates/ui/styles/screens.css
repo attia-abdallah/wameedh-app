@@ -791,6 +791,23 @@
 .qe-title { text-align: start; }
 .qe-title { margin: 0; color: var(--ink); overflow-wrap: break-word; }
 .qe-rules { margin: var(--space-16) 0 0; color: var(--ink); }
+/* P0.41 Choices (742:228771): a handle, the three languages side by side, a cross; on a
+   phone (743:210) the three stack, 4 apart, 16 between choices. */
+.qe-choices { display: flex; flex-direction: column; gap: var(--space-8); }
+.qe-choices-title { color: var(--ink); }
+.qe-choices-note, .qe-choices-langs { color: var(--muted); }
+.qe-choices-langs { display: flex; gap: var(--space-12); padding-inline: 32px 60px; }
+.qe-choices-langs > span { flex: 1; }
+.qe-choice-list { display: flex; flex-direction: column; gap: var(--space-8); }
+.qe-choices-phone .qe-choice-list { gap: var(--space-16); }
+.qe-choice { display: flex; align-items: center; gap: var(--space-12); }
+.qe-choices-phone .qe-choice { align-items: flex-start; }
+.qe-choices-phone .qe-choice-handle { margin-block-start: 6px; }
+.qe-choice-held { position: relative; z-index: 2; opacity: 0.85; }
+.qe-choice-words { flex: 1; min-inline-size: 0; display: flex; gap: var(--space-12); }
+.qe-choices-phone .qe-choice-words { flex-direction: column; gap: var(--space-4); }
+.qe-choice-box { flex: 1; min-inline-size: 0; }
+.qe-choices-error { display: flex; align-items: center; gap: var(--space-8); }
 .qe-rule { display: flex; align-items: center; gap: var(--space-16); min-block-size: 44px; }
 .qe-rule-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; }
 .qe-rule-label { color: var(--ink); }

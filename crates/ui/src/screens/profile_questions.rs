@@ -664,8 +664,20 @@ pub fn ProfileQuestions(
         .into_any();
     }
 
+    // A click on empty space closes the preview beside (abdallah, 16 Dec), as it does
+    // for every side panel; Preview opens it again.
+    let close_on_empty = move |ev: leptos::ev::MouseEvent| {
+        use wasm_bindgen::JsCast;
+        let on_row = ev
+            .target()
+            .and_then(|t| t.dyn_into::<web_sys::Element>().ok())
+            .is_some_and(|el| el.closest(".pq-row, .pq-slot").ok().flatten().is_some());
+        if !on_row && crate::screens::shell::on_empty(&ev) {
+            preview_open.set(true);
+        }
+    };
     view! {
-        <div class="pq">
+        <div class="pq" on:click=close_on_empty>
             <div class="pq-list">
                 {header}
                 {banner}
@@ -822,7 +834,7 @@ fn measure(y: f64, held: usize) -> (Vec<f64>, f64, f64, Vec<(f64, f64)>) {
 
 /// The gap the held row lands in (0 is before the first row): it goes past every other
 /// row whose middle its own middle has crossed.
-fn landing_gap(mids: &[f64], held: usize, dy: f64) -> usize {
+pub(crate) fn landing_gap(mids: &[f64], held: usize, dy: f64) -> usize {
     let Some(centre) = mids.get(held).map(|m| m + dy) else {
         return held;
     };

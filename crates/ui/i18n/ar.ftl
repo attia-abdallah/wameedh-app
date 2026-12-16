@@ -783,6 +783,14 @@ qe-failed = لم يُحفظ السؤال. تغييراتك ما زالت هنا.
 qe-failed-field = لم يُحفظ الحقل. تغييراتك ما زالت هنا. حاول مجددًا. الخطأ { $code }
 qe-types = أنواع الإجابة
 qe-types-note = هي نفسها في منشئ استمارات المشاركة.
+qe-choices = الخيارات
+qe-choices-en = الإنجليزية
+qe-choices-fr = الفرنسية
+qe-choices-ar = العربية
+qe-choices-order = بالإنجليزية، ثم الفرنسية، ثم العربية
+qe-choices-add = أضف خيارًا
+qe-choices-remove = احذف هذا الخيار
+qe-choices-two = أضف خيارين على الأقل
 
 ## P0.42 Unlock an answer
 unlock-title = فتح إجابة واحدة

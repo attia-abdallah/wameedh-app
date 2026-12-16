@@ -23,6 +23,9 @@ Everything that waits for you, and every decision taken while you were away. Eac
 
 ## Steps only you can do
 
+0. **The code in the email subject (you, 16 Dec; 2 minutes).** So the code shows in the notification and the inbox, and Gmail stops folding it away. Supabase → Authentication → Emails → Templates. In **Confirm signup** and in **Reset password**, replace the Subject with this line (copy it whole), then Save:
+   `{{ $l := or .Data.lang "en" }}{{ if eq $l "ar" }}{{ .Token }} رمز وميض الخاص بك{{ else if eq $l "fr" }}{{ .Token }} est ton code Wameedh{{ else }}{{ .Token }} is your Wameedh code{{ end }}`
+   If the subject then shows the braces as text, tell me and I'll switch to one plain subject: "{{ .Token }} is your Wameedh code".
 1. ~~Make an account the app admin~~: done 12 Dec, the club account wameedhapp@gmail.com is the app admin (migration `app_admin`).
 2. **Urgent: sign-up emails don't send (found 12 Dec).** Gmail refuses Supabase's login: "534 Application-specific password required". Nobody can create an account or reset a password until this is fixed.
    - Google Account of wameedhapp@gmail.com → Security → turn on 2-Step Verification (needed for app passwords) → App passwords → make one named "Supabase".
@@ -124,6 +127,9 @@ Everything that waits for you, and every decision taken while you were away. Eac
 
 ## Calls I made (overrule any)
 
+- **Choices for One choice and Several choices (you, 16 Dec).** Figma first (P0.41, PC, phone, Arabic, and the error). Under Answer type: each choice in English (needed), French and Arabic, drag to reorder, × to remove, Add a choice; fewer than two says "Add at least two choices". Works for profile questions and for fields admins fill in (Gender: Male, Female…). A choice you rename keeps its stored value, so answers already given still match. Group, which follows Level, keeps its choices as they are (each belongs to a level); editing those per level is for later. Migration `choice_options`, test 42.
+- **Profile questions: a click on empty space closes the preview beside (you, 16 Dec)**, like every side panel; Preview opens it again.
+- **Code emails: the code goes in the subject (you, 16 Dec).** See Steps only you can do, 0.
 - **Preparation tickets are sent by hand (you, 16 Dec, decided).** No automatic tickets. In the workshop editor each missing part gets "Send as a ticket to…": a list of only the people holding the power that covers that part, none ticked, tick one or some. "Send all tickets" sends every missing part to everyone with the covering power, after showing how many and to whom. A sent part shows who has it and when, with "Send again" and "Change who". A ticket closes by itself when the part gets filled. Drawn in Figma first, built with the tickets step (P1.22). Until then a missing part just says "Missing".
 - **Workshop editor and Basics built (P1.12, P1.13, 16 Dec).** Create draft opens the editor; so does a draft's row. Calls: "Seen by: workshops power, media team" (Figma also said learning team, which isn't in our who-sees-a-draft rule); only Basics opens until each part's screen is built; Preview, Publish and Add a part show with P1.23; artwork upload joins Basics with P1.24; Application form, Session content and Instructors count as missing until built, so the count reads lower than Figma's "6 of 8".
 - **Profile questions: dragging shows where the row lands (you, 16 Dec).** The held row stays fully visible, lifted, and follows your finger; the other rows slide out of its way, and a faded copy of it in a dashed outline sits where it will land. Figma's moving frame redrawn first.
