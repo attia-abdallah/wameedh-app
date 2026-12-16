@@ -639,6 +639,25 @@ impl Supa {
         .map(|_| ())
     }
 
+    /// P0.31: fills, changes or clears (an empty answer) a field admins fill in.
+    pub async fn set_admin_answer(
+        &self,
+        session: &Session,
+        person: &str,
+        field: &str,
+        answer: &serde_json::Value,
+        why: &str,
+    ) -> Result<(), ErrorCode> {
+        self.rpc(
+            session,
+            "set_admin_answer",
+            json!({ "target": person, "field_key": field, "answer": answer,
+                    "why": if why.trim().is_empty() { None } else { Some(why) } }),
+        )
+        .await
+        .map(|_| ())
+    }
+
     /// P0.40: the profile questions and the admin fields, in order (the app admin).
     pub async fn profile_lists(&self, session: &Session) -> Result<ProfileLists, ErrorCode> {
         let v = self
@@ -1010,6 +1029,12 @@ pub struct AdminField {
     /// Set through the pictures power (the media team), not the people one.
     #[serde(default)]
     pub via_media: Option<bool>,
+    /// Changing it asks why (kept in the log).
+    #[serde(default)]
+    pub asks_reason: bool,
+    /// `people` or `people_media`: who may change it.
+    #[serde(default = "people_only")]
+    pub changed_by: String,
 }
 
 /// An internal note (R14).

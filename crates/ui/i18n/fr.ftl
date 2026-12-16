@@ -1108,6 +1108,8 @@ posts-since = Depuis le { $day }.
 posts-set-by = Activé par { $who }
 posts-set-by-media = Activé par { $who } du Média
 posts-not-saved = Pas enregistré. Réessaie. Erreur { $code }
+# P0.31 fill a field (747:487)
+fill-title = { $field } de { $name }
 audit-what-star_given = A donné une étoile à { $person }
 audit-what-star_taken_back = A repris une étoile à { $person }
 audit-what-posts_on = A noté que { $person } ne veut pas apparaître dans les publications

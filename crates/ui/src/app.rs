@@ -3740,6 +3740,56 @@ fn AppShell(
             save_posts(false, String::new());
         }
     });
+    // P0.31 fill a field (747:487): the people power (edit), or the pictures power where
+    // the field lets the media team change it.
+    let fill_open = RwSignal::new(false);
+    let fill_key = RwSignal::new(None::<String>);
+    let fill_busy = RwSignal::new(false);
+    let fill_field = Signal::derive(move || {
+        let k = fill_key.get()?;
+        person_state.with(|st| match st {
+            PageState::Ready(p) => p.admin.iter().find(|f| f.key == k).cloned(),
+            _ => None,
+        })
+    });
+    let fills_fields = Signal::derive(move || {
+        account
+            .powers
+            .with(|p| p.get("people").edit || p.get("pictures").edit)
+    });
+    let save_fill = Callback::new(move |(answer, why): (serde_json::Value, String)| {
+        let (Some(id), Some(key)) = (person_open.get_untracked(), fill_key.get_untracked()) else {
+            return;
+        };
+        fill_busy.set(true);
+        posts_error.set(None);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                fill_busy.set(false);
+                fill_open.set(false);
+                posts_error.set(Some("D-503".into()));
+                return;
+            };
+            let got = supa.set_admin_answer(&s, &id, &key, &answer, &why).await;
+            let page = match got {
+                Ok(()) => supa.person_page(&s, &id).await.ok(),
+                Err(_) => None,
+            };
+            fill_busy.set(false);
+            fill_open.set(false);
+            match got {
+                Ok(()) => {
+                    if let Some(p) =
+                        page.filter(|_| person_open.get_untracked().as_deref() == Some(id.as_str()))
+                    {
+                        person_state.set(PageState::Ready(Box::new(p)));
+                    }
+                }
+                Err(code) => posts_error.set(Some(code.as_str().into())),
+            }
+        });
+    });
     let posts_first = Signal::derive(move || {
         person_name
             .get()
@@ -3777,6 +3827,8 @@ fn AppShell(
                 count=Signal::derive(move || star_take.with(|t| t.as_ref().map_or(1, |t| t.1)))
                 busy=star_busy on_take_back=take_back_star />
             <LogNoteSheet open=note_open start=note_start busy=note_busy on_save=save_note />
+            <crate::screens::fill_field::FillFieldSheet open=fill_open field=fill_field name=person_name
+                busy=fill_busy on_save=save_fill />
             <PostsReasonSheet open=posts_open first=posts_first busy=posts_busy
                 on_save=Callback::new(move |why: String| save_posts(true, why))
                 on_cancel=Callback::new(move |_| posts_on.set(posts_saved.get_untracked())) />
@@ -3826,6 +3878,12 @@ fn AppShell(
                     }
                 })
                 on_give_title=Callback::new(move |_| open_give.run(person_open.get_untracked()))
+                on_fill=Callback::new(move |k: String| {
+                    if fills_fields.get_untracked() {
+                        fill_key.set(Some(k));
+                        fill_open.set(true);
+                    }
+                })
                 on_notify=open_notify notifies=notifies
                 on_back=Callback::new(move |_| person_open.set(None))
                 on_retry=Callback::new(move |_| {

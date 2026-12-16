@@ -280,6 +280,9 @@ pub fn Person(
     #[prop(optional)] on_give_powers: Option<Callback<()>>,
     #[prop(optional)] on_add_field: Option<Callback<()>>,
     #[prop(optional)] on_add_note: Option<Callback<()>>,
+    /// P0.31 fill a field (747:487): a click on a field admins fill in, by its key.
+    #[prop(optional)]
+    on_fill: Option<Callback<String>>,
     /// Under the header: suspended or banned (P0.36), with the way to end it.
     #[prop(optional, into)]
     notice: Option<ViewFn>,
@@ -455,8 +458,20 @@ pub fn Person(
                         None => view! { <ListRow title=label end=RowEnd::Switch(on) /> }.into_any(),
                     }
                 } else {
-                    view! { <ListRow title=label end=RowEnd::Value(Signal::stored(value)) /> }
-                        .into_any()
+                    let fills = p
+                        .admin
+                        .iter()
+                        .find(|f| f.key == key)
+                        .is_some_and(crate::screens::fill_field::fillable);
+                    match on_fill.filter(|_| fills) {
+                        Some(cb) => view! {
+                            <ListRow title=label end=RowEnd::Value(Signal::stored(value))
+                                on_click=Callback::new(move |_| cb.run(key.clone())) />
+                        }
+                        .into_any(),
+                        None => view! { <ListRow title=label end=RowEnd::Value(Signal::stored(value)) /> }
+                            .into_any(),
+                    }
                 }
             })
             .collect_view();
@@ -957,6 +972,19 @@ pub fn PersonPreview(state: String) -> impl IntoView {
         })
     };
     let nothing = Callback::new(|_| ());
+    // P0.31 fill a field (747:487): Gender, open.
+    let gender = match &pstate {
+        PageState::Ready(p) => p.admin.iter().find(|f| f.key == "gender").cloned(),
+        _ => None,
+    };
+    let gender = StoredValue::new(gender);
+    let fill_open = RwSignal::new(state == "fill");
+    let fill_sheet = move || {
+        view! {
+            <crate::screens::fill_field::FillFieldSheet open=fill_open field=Signal::stored(gender.get_value())
+                name=Signal::stored(name.to_string()) busy=Signal::stored(false) on_save=Callback::new(|_| ()) />
+        }
+    };
     let pstate = StoredValue::new(pstate);
     let card = StoredValue::new(card);
     let catalogue = StoredValue::new(catalogue);
@@ -975,10 +1003,12 @@ pub fn PersonPreview(state: String) -> impl IntoView {
                 catalogue=catalogue.get_value() tab=tab known=known photo=no_photo phone=phone
                 on_back=nothing on_retry=nothing on_star=nothing on_notify=nothing
                 on_close_account=nothing closes=true on_suspend=nothing suspends=true on_give_title=nothing gives_titles=true on_give_powers=nothing
-                on_add_field=nothing on_add_note=nothing points_tab=points_tab.get_value() done=done
+                on_add_field=nothing on_add_note=nothing on_fill=Callback::new(move |_| fill_open.set(true))
+                points_tab=points_tab.get_value() done=done
                 log_tab=log_tab.get_value() posts=posts admin_error=posts_error />
             {notify}
             {posts_sheet}
+            {fill_sheet}
         }
     };
     let pc = use_pc();

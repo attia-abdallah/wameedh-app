@@ -1116,6 +1116,8 @@ posts-since = منذ { $day }.
 posts-set-by = فعّله { $who }
 posts-set-by-media = فعّله { $who } من فريق الإعلام
 posts-not-saved = لم يُحفظ. حاول مجددًا. الخطأ { $code }
+# P0.31 fill a field (747:487)
+fill-title = { $field }، { $name }
 audit-what-star_given = منح { $person } نجمة
 audit-what-star_taken_back = سحب نجمة من { $person }
 audit-what-posts_on = سجّل أن { $person } لا يريد الظهور في المنشورات
