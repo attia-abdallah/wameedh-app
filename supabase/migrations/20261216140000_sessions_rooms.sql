@@ -213,6 +213,7 @@ begin
   delete from public.workshop_groups x
    where x.workshop = save_workshop_groups.workshop and not (x.id = any (keep));
 end;
+$$;
 
 -- The editor shows that room.
 create or replace function public.workshop_editor(workshop uuid)
