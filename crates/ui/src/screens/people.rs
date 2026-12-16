@@ -277,6 +277,9 @@ pub fn People(
     on_titles: Signal<Option<Callback<()>>>,
     #[prop(optional, into)] on_powers: Signal<Option<Callback<()>>>,
     #[prop(optional, into)] on_grant: Signal<Option<Callback<()>>>,
+    /// Profile questions (P0.43, for the app admin), moved here from Settings (16 Dec).
+    #[prop(optional, into)]
+    on_questions: Signal<Option<Callback<()>>>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |id: &'static str| Signal::derive(move || t(ui.lang.get(), id, None));
@@ -491,6 +494,7 @@ pub fn People(
             ("titles-title", on_titles.get()),
             ("powers-title", on_powers.get()),
             ("grant-title", on_grant.get()),
+            ("pq-title", on_questions.get()),
         ]
         .into_iter()
         .filter_map(|(k, cb)| {
@@ -1083,7 +1087,8 @@ pub fn PeoplePreview(state: String) -> impl IntoView {
                 on_retry=nothing on_open=open on_give_title=give on_inbox=nothing
                 on_titles=Signal::stored(links.then_some(nothing))
                 on_powers=Signal::stored(links.then_some(nothing))
-                on_grant=Signal::stored(links.then_some(nothing)) />
+                on_grant=Signal::stored(links.then_some(nothing))
+                on_questions=Signal::stored(links.then_some(nothing)) />
         }
     };
     let tools = Signal::stored(vec![

@@ -808,7 +808,7 @@ pub fn App() -> impl IntoView {
                     on_back=nothing on_terms=nothing on_github=nothing
                     on_sign_out=nothing on_delete=nothing
                     app_admin=admin
-                    on_profile_questions=nothing on_fonts=nothing />
+                    on_fonts=nothing />
             }
         };
         return view! {
@@ -2354,12 +2354,15 @@ fn AppShell(
     };
     let fonts_apply = Callback::new(move |choices| fonts_save(false, choices));
     let fonts_reset = Callback::new(move |_| fonts_save(true, Vec::new()));
-    // Leaving Settings closes it.
+    // Leaving Settings closes Fonts; leaving People closes Profile questions. (Opening one
+    // from elsewhere, by Ctrl K, comes into its section and keeps it open.)
     Effect::new(move |prev: Option<&'static str>| {
         let now = pc_section.get();
-        if prev.is_some_and(|p| p != now) {
-            pq_open.set(false);
+        if prev.is_some_and(|p| p == "settings" && now != "settings") {
             fonts_open.set(false);
+        }
+        if prev.is_some_and(|p| p == "people" && now != "people") {
+            pq_open.set(false);
             pq_editing.set(None);
         }
         now
@@ -2836,9 +2839,15 @@ fn AppShell(
         powers_open.set(true);
         load_powers();
     });
+    // Profile questions live in People (abdallah, 16 Dec: "not in settings but in people").
     let open_pq = Callback::new(move |_: ()| {
+        giving.set(None);
+        person_open.set(None);
+        powers_open.set(false);
+        titles_open.set(false);
+        grant_open.set(false);
         if pc.get_untracked() {
-            pc_section.set("settings");
+            pc_section.set("people");
         }
         pq_failed.set(None);
         pq_list.set(MEMBERS);
@@ -2851,8 +2860,6 @@ fn AppShell(
         if pc.get_untracked() {
             pc_section.set("settings");
         }
-        pq_open.set(false);
-        pq_editing.set(None);
         fonts_state.set(FontsState::Idle);
         fonts_open.set(true);
         load_fonts();
@@ -3597,7 +3604,8 @@ fn AppShell(
                 on_give_title=open_give
                 on_titles=Signal::derive(move || account.powers.with(|p| p.app_admin).then_some(open_titles))
                 on_powers=Signal::derive(move || account.powers.with(|p| p.sees("titles")).then_some(open_powers))
-                on_grant=Signal::derive(move || account.powers.with(|p| p.app_admin).then_some(open_grant)) />
+                on_grant=Signal::derive(move || account.powers.with(|p| p.app_admin).then_some(open_grant))
+                on_questions=Signal::derive(move || account.powers.with(|p| p.app_admin).then_some(open_pq)) />
         }
     };
 
@@ -4132,7 +4140,7 @@ fn AppShell(
                 on_github=link_github on_sign_out=sign_out
                 on_delete=Callback::new(move |_| route.set(Route::DeleteAccount))
                 app_admin=Signal::derive(move || account.powers.with(|p| p.app_admin))
-                on_profile_questions=open_pq on_fonts=open_fonts />
+                on_fonts=open_fonts />
         }
     };
     // From the code screen: sign-up goes back to Create an account, an email change to
@@ -4227,20 +4235,9 @@ fn AppShell(
             }.into_any(),
             Route::Settings => view! {
                 <Show when=move || pc.get() fallback=move || view! {
-                    <Show when=move || !pq_open.get() && !fonts_open.get()>
+                    <Show when=move || !fonts_open.get()>
                         <div class="settings-phone">{settings()}</div>
                     </Show>
-                    <Show when=move || pq_open.get() && pq_editing.with(Option::is_none)>
-                        <ProfileQuestions state=pq_state list=pq_list phone=true failed=pq_failed
-                            on_reorder=pq_reorder on_delete=pq_delete on_add=pq_add on_edit=pq_edit
-                            on_retry=Callback::new(move |_| load_pq())
-                            on_back=Callback::new(move |_| pq_open.set(false)) />
-                    </Show>
-                    {move || pq_open.get().then(|| pq_editing.get()).flatten().map(|e| view! {
-                        <QuestionEditor editing=e state=qe_state phone=true
-                            on_save=qe_save on_remove=qe_remove
-                            on_back=Callback::new(move |_| pq_editing.set(None)) />
-                    })}
                     <Show when=move || fonts_open.get()>
                         <Fonts settings=fonts_settings.into() state=fonts_state phone=true
                             on_upload=fonts_upload on_apply=fonts_apply on_reset=fonts_reset
@@ -4288,9 +4285,20 @@ fn AppShell(
                                         }
                                     }) />
                             </Show>
-                            <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::People) && !titles_open.get() && !powers_open.get() && !grant_open.get()>
+                            <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::People) && !titles_open.get() && !powers_open.get() && !grant_open.get() && !pq_open.get()>
                                 {people_screen(true)}
                             </Show>
+                            <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::People) && pq_open.get() && pq_editing.with(Option::is_none)>
+                                <ProfileQuestions state=pq_state list=pq_list phone=true failed=pq_failed
+                                    on_reorder=pq_reorder on_delete=pq_delete on_add=pq_add on_edit=pq_edit
+                                    on_retry=Callback::new(move |_| load_pq())
+                                    on_back=Callback::new(move |_| pq_open.set(false)) />
+                            </Show>
+                            {move || (tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::People) && pq_open.get()).then(|| pq_editing.get()).flatten().map(|e| view! {
+                                <QuestionEditor editing=e state=qe_state phone=true
+                                    on_save=qe_save on_remove=qe_remove
+                                    on_back=Callback::new(move |_| pq_editing.set(None)) />
+                            })}
                             <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::People) && titles_open.get()>
                                 <Titles state=titles_state catalogue=catalogue open=title_open save=title_save phone=true
                                     on_save=save_title on_delete=delete_title
@@ -4351,12 +4359,12 @@ fn AppShell(
                         <Show when=move || pc_section.get() == "club" && profile_open.get().is_some()>
                             {profile_screen(false)}
                         </Show>
-                        <Show when=move || pc_section.get() == "settings" && pq_open.get() && pq_editing.with(Option::is_none)>
+                        <Show when=move || pc_section.get() == "people" && pq_open.get() && pq_editing.with(Option::is_none)>
                             <ProfileQuestions state=pq_state list=pq_list phone=false failed=pq_failed
                                 on_reorder=pq_reorder on_delete=pq_delete on_add=pq_add on_edit=pq_edit
                                 on_retry=Callback::new(move |_| load_pq()) />
                         </Show>
-                        {move || (pc_section.get() == "settings" && pq_open.get()).then(|| pq_editing.get()).flatten().map(|e| view! {
+                        {move || (pc_section.get() == "people" && pq_open.get()).then(|| pq_editing.get()).flatten().map(|e| view! {
                             <QuestionEditor editing=e state=qe_state phone=false
                                 on_save=qe_save on_remove=qe_remove
                                 on_back=Callback::new(move |_| pq_editing.set(None)) />
@@ -4365,8 +4373,8 @@ fn AppShell(
                             <Fonts settings=fonts_settings.into() state=fonts_state phone=false
                                 on_upload=fonts_upload on_apply=fonts_apply on_reset=fonts_reset />
                         </Show>
-                        <Show when=move || pc_section.get() == "settings" && !pq_open.get() && !fonts_open.get()>{settings()}</Show>
-                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_none() && person_open.get().is_none() && !past_open.get() && !handover_open.get()>{people_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "settings" && !fonts_open.get()>{settings()}</Show>
+                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && !pq_open.get() && giving.get().is_none() && person_open.get().is_none() && !past_open.get() && !handover_open.get()>{people_screen(false)}</Show>
                         <Show when=move || pc_section.get() == "people" && handover_open.get() && !past_open.get() && person_open.get().is_none() && giving.get().is_none()>{handover_screen(false)}</Show>
                         <Show when=move || pc_section.get() == "people" && past_open.get() && person_open.get().is_none() && giving.get().is_none()>{past_screen(false)}</Show>
                         <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_none() && person_open.get().is_some() && (notify_to.with(Option::is_none) || notify_dialog.get())>{person_screen(false)}</Show>

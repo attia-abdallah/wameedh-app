@@ -59,7 +59,6 @@ pub fn Settings(
     /// The app admin sees The app: Profile questions and Fonts (15 Dec, Figma 715:158082).
     #[prop(optional, into)]
     app_admin: Signal<bool>,
-    #[prop(optional)] on_profile_questions: Option<Callback<()>>,
     #[prop(optional)] on_fonts: Option<Callback<()>>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
@@ -186,8 +185,6 @@ pub fn Settings(
                     <Show when=move || signed_in.get() && app_admin.get()>
                         <SectionHeader title=tr("settings-the-app") />
                         <ListCard>
-                            <ListRow title=tr("pq-title") end=RowEnd::Chevron
-                                on_click=on_profile_questions.unwrap_or(nothing) />
                             <ListRow title=tr("fonts-title") end=RowEnd::Chevron
                                 on_click=on_fonts.unwrap_or(nothing) />
                         </ListCard>
