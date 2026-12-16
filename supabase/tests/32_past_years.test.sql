@@ -29,9 +29,9 @@ select is((select count(*)::int from jsonb_array_elements(public.past_boards() -
 -- Sara signs up later: her history is linked to the account.
 select public.save_past_someone(2022, null, 'sara bouaziz', 'Sara Bouaziz', '00000000-0000-7000-8000-000000003203',
   array[(select id from public.titles where builtin = 'vice_president')]);
-select is((select count(*)::int from public.past_mandates where person = '00000000-0000-7000-8000-000000003203'), 1,
+select is(public.past_year(2022) -> 1 ->> 'person', '00000000-0000-7000-8000-000000003203',
   'linked to her account, with the titles kept');
-select is((select count(*)::int from public.past_mandates where person is null), 0, 'and no nameless copy left');
+select is(jsonb_array_length(public.past_year(2022)), 2, 'and no nameless copy left');
 
 select public.save_past_someone(2022, '00000000-0000-7000-8000-000000003202', null, 'Walid Mekki', '00000000-0000-7000-8000-000000003202', '{}');
 select is(jsonb_array_length(public.past_year(2022)), 1, 'no titles removes someone from the year');
