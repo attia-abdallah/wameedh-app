@@ -489,6 +489,8 @@ pub fn HandoverPreview(state: String) -> impl IntoView {
     };
     let open_now = match state.as_str() {
         "choose" => Some("choose"),
+        // On PC the full state is Figma's: the chooser beside, "Bil" typed.
+        "full" if use_pc().get_untracked() => Some("choose"),
         "confirm" => Some("confirm"),
         _ => None,
     };

@@ -62,6 +62,14 @@ Everything that waits for you, and every decision taken while you were away. Eac
 | P0.47 Past years, where it opens | Ctrl K, Past years, for the app admin only; it opens inside People (Figma lights People in the sidebar) | a row in People, or under Club next to Past boards |
 | P0.47 Past years, the year shown first | The last year before the mandate running now (2025–2026 today) | the oldest year, or the last one with someone in it |
 | P0.48 Handover (later) | Will save every title of the ending mandate, with "on the board" set from the title | the board only (as written before 16 Dec) |
+| P0.48 Handover, what moves at 00:00 | Every club-wide title held "for the mandate" ends (the teams' too: they're given again for the new year); Member and App admin stay; the board titles go to the people chosen; whoever is left with no title becomes a Member; the whole year goes into Past years first | end the board titles only, and leave the teams as they are |
+| P0.48 Handover, extra powers | Powers given to one person on top of their titles stay theirs | take them away too |
+| P0.48 Handover, the day | 1 July of the year the mandate ends (tomorrow if 1 July has passed); no date picker, as drawn | a date to pick |
+| P0.48 Handover, the 00:00 switch | The database does it itself every night at 00:00 Algiers time (pg_cron, free on Supabase) | the server on Vercel, on a schedule |
+| P0.48 Handover, choices | Saved as you make them, so you can leave and come back; Hand over needs every board title chosen | kept only on the screen until Hand over |
+| P0.48 Handover, Cancel | Cancels at once, no confirm (not drawn), keeps the choices; the people concerned get a note | a confirm first |
+| P0.48 Handover, who | The new Handover power (under People); the app admin holds it; a title with every power (President) is handed over by the app admin only | the app admin only |
+| P0.48 Handover, PC panel | Opens on the first title still to choose; any title on the trace opens it to change the name; empty once all are chosen | always show the last one |
 
 ## Calls I made (overrule any)
 

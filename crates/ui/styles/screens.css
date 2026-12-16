@@ -1009,7 +1009,7 @@
 .handover-h1 { margin: 0; color: var(--ink); }
 .handover-lead { margin: var(--space-12) 0 0; color: var(--copy); }
 .handover-message { margin: 0 0 var(--space-16); }
-.handover-rows { list-style: none; margin: var(--space-12) 0 0; padding: 0; flex: 1; }
+.handover-rows { list-style: none; margin: var(--space-20) 0 0; padding: 0; flex: 1; }
 .handover-row { display: flex; gap: var(--space-12); min-block-size: 72px; }
 .handover-rail { flex: none; position: relative; inline-size: 16px; }
 .handover-body { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 0 0 var(--space-20); border: 0; background: none; text-align: start; color: inherit; font: inherit; }

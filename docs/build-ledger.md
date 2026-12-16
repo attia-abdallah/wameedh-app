@@ -306,14 +306,14 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.47 Past years | saved | pc | 330:144205 | yes | 16 Dec: `#past-saved`, with Undo (puts the person back as they were) |
 | P0.47 Past years | a year with nothing | pc | 330:144722 | yes | 16 Dec: `#past-empty` |
 | P0.47 Past years | not saved | pc | 330:145180 | yes | 16 Dec: `#past-notsaved`: "Not saved. Try again. Error D-500" above the list |
-| P0.48 Handover | 4 of 5 chosen | phone, pc | 408:177283 / 408:177774 | | |
-| P0.48 Handover | choose who | phone | 408:177330 | | |
-| P0.48 Handover | 5 of 5 chosen | phone | 408:177397 | | |
-| P0.48 Handover | confirm | phone | 408:177455 | | |
-| P0.48 Handover | set for 1 Jul | phone | 408:177520 | | |
-| P0.48 Handover | done | phone | 408:177583 | | |
-| P0.48 Handover | person left the club | phone | 408:177646 | | |
-| P0.48 Handover | not saved | phone | 408:177710 | | |
+| P0.48 Handover | 4 of 5 chosen | phone, pc | 408:177283 / 408:177774 | yes | 16 Dec: `#handover-full`, `-phone`, Arabic PC (the trace on the right). Ctrl K, Handover, for the Handover power; opens under People. The day reads Thu 1 Jul: 1 July 2027 is a Thursday (Figma says Wed) |
+| P0.48 Handover | choose who | phone | 408:177330 | yes | 16 Dec: `#handover-choose-phone`. The sheet's title is the shared form sheet's size, a little larger than drawn. Any row on the trace opens it, to change a name |
+| P0.48 Handover | 5 of 5 chosen | phone | 408:177397 | yes | 16 Dec: `#handover-all-phone` |
+| P0.48 Handover | confirm | phone | 408:177455 | yes | 16 Dec: `#handover-confirm-phone`, Arabic too. The counts come from the titles and the people holding them |
+| P0.48 Handover | set for 1 Jul | phone | 408:177520 | yes | 16 Dec: `#handover-set-phone`: Cancel the handover keeps the choices |
+| P0.48 Handover | done | phone | 408:177583 | yes | 16 Dec: `#handover-done-phone`: Open Past years opens the year just ended |
+| P0.48 Handover | person left the club | phone | 408:177646 | yes | 16 Dec: `#handover-left-phone`. Reads 3 of 5 (Figma 4 of 5 while two vias are open) |
+| P0.48 Handover | not saved | phone | 408:177710 | yes | 16 Dec: `#handover-notsaved-phone`: Figma's words for D-503; other codes say "Not set. Your choices are kept; try again." |
 
 Shared parts used by these screens (page `1 Components`, 7:80, and `2 Patterns`, 7:81) are built first as Leptos components, each with every state and both directions, and matched against their Figma components.
 
