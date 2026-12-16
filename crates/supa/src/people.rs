@@ -524,14 +524,17 @@ impl Supa {
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
     }
 
-    /// P0.32 step 5: the titles and the extra powers, at once; the person gets a note in
-    /// Inbox. `event` is for one workshop or event (phase 1).
+    /// P0.32 step 5: the titles, the parts of their powers unticked (`cuts`) and the extra
+    /// powers, at once; the person gets a note in Inbox. `event` is for one workshop or
+    /// event (phase 1).
+    #[allow(clippy::too_many_arguments)]
     pub async fn give_titles(
         &self,
         session: &Session,
         person: &str,
         titles: &[String],
         extras: &[GivenPower],
+        cuts: &[GivenPower],
         event: Option<&str>,
         lasts: Lasts,
     ) -> Result<(), ErrorCode> {
@@ -542,7 +545,7 @@ impl Supa {
         self.rpc(
             session,
             "give_titles",
-            json!({ "target": person, "titles": titles, "extras": extras, "event": event, "lasts": lasts }),
+            json!({ "target": person, "titles": titles, "extras": extras, "event": event, "lasts": lasts, "cuts": cuts }),
         )
         .await
         .map(|_| ())

@@ -1,8 +1,9 @@
 //! P0.32 Give a title (PC 134:19832 to 134:21745, phone 455:1366 to 455:2807): five
 //! steps, Person, Titles, Powers, Where, Review, then giving, error and done.
 //!
-//! Several titles can be ticked at once (R73); each comes with its own powers, ticked
-//! and fixed in step 3; anything else ticked there is extra, for this person only.
+//! Several titles can be ticked at once (R73); each comes with its own powers, ticked in
+//! step 3 (abdallah, 16 Dec): untick any this person shouldn't have (a cut, for them
+//! only), tick others on top (extra, for them only).
 //! Edit without view is allowed (7 Dec). Where: the whole club, or one workshop or
 //! event once workshops exist (phase 1). Until: the end of this mandate (the Handover,
 //! P0.48, takes it away) or no end. Only the app admin, or someone they delegated
@@ -38,6 +39,8 @@ pub struct GiveRequest {
     pub person: String,
     pub titles: Vec<String>,
     pub extras: Vec<GivenPower>,
+    /// Parts of the titles' powers unticked: `view`/`edit` true is the part taken off.
+    pub cuts: Vec<GivenPower>,
     pub lasts: Lasts,
 }
 
@@ -114,6 +117,8 @@ pub fn GiveTitle(
     let ticked = RwSignal::new(start_ticked.unwrap_or_default());
     // Extra ticks, on top of the titles' own: key -> (view, edit).
     let extras = RwSignal::new(BTreeMap::<String, (bool, bool)>::new());
+    // The titles' own powers unticked: key -> (view taken off, edit taken off).
+    let cuts = RwSignal::new(BTreeMap::<String, (bool, bool)>::new());
     let until = RwSignal::new("mandate".to_string());
     let mandate = mandate_years(today.0, today.1);
 
@@ -137,9 +142,15 @@ pub fn GiveTitle(
             .map(|t| title_name(lang, t.builtin.as_deref(), &t.name))
             .collect::<Vec<_>>()
     };
-    // Every power given: the titles' own, joined with the extras.
+    // Every power given: the titles' own less the cuts, joined with the extras.
     let given = Memo::new(move |_| {
         let mut m = defaults_now.get();
+        for (k, (cv, ce)) in cuts.get() {
+            if let Some(x) = m.get_mut(&k) {
+                x.0 &= !cv;
+                x.1 &= !ce;
+            }
+        }
         for (k, (v, e)) in extras.get() {
             let x = m.entry(k).or_insert((false, false));
             x.0 |= v;
@@ -370,20 +381,21 @@ pub fn GiveTitle(
                         let key = pw.key.clone();
                         let (dv, de) = base.get(&key).copied().unwrap_or((false, false));
                         let (xv, xe) = extras.get_untracked().get(&key).copied().unwrap_or((false, false));
-                        let v = RwSignal::new(dv || xv);
-                        let e = RwSignal::new(de || xe);
+                        let (cv, ce) = cuts.get_untracked().get(&key).copied().unwrap_or((false, false));
+                        let v = RwSignal::new((dv && !cv) || xv);
+                        let e = RwSignal::new((de && !ce) || xe);
                         let k2 = key.clone();
                         Effect::new(move |_| {
                             let (vv, ee) = (v.get(), e.get());
-                            let k = k2.clone();
-                            extras.update(|m| {
-                                let x = (vv && !dv, ee && !de);
+                            let set = |m: &mut BTreeMap<String, (bool, bool)>, x: (bool, bool)| {
                                 if x == (false, false) {
-                                    m.remove(&k);
+                                    m.remove(&k2);
                                 } else {
-                                    m.insert(k, x);
+                                    m.insert(k2.clone(), x);
                                 }
-                            });
+                            };
+                            extras.update(|m| set(m, (vv && !dv, ee && !de)));
+                            cuts.update(|m| set(m, (dv && !vv, de && !ee)));
                         });
                         let name = pw.name.pick(lang.tag()).to_string();
                         let mut av = FluentArgs::new();
@@ -391,8 +403,8 @@ pub fn GiveTitle(
                         view! {
                             <div class="give-power" role="row">
                                 <span class="t-label" role="cell">{name}</span>
-                                <span role="cell"><Checkbox checked=v label=Signal::stored(t(lang, "give-view-of", Some(&av))) disabled=dv /></span>
-                                <span role="cell"><Checkbox checked=e label=Signal::stored(t(lang, "give-edit-of", Some(&av))) disabled=de /></span>
+                                <span role="cell"><Checkbox checked=v label=Signal::stored(t(lang, "give-view-of", Some(&av))) /></span>
+                                <span role="cell"><Checkbox checked=e label=Signal::stored(t(lang, "give-edit-of", Some(&av))) /></span>
                             </div>
                         }
                     })
@@ -572,10 +584,21 @@ pub fn GiveTitle(
             })
             .map(|(key, (view, edit))| GivenPower { key, view, edit })
             .collect();
+        // Only cuts of what the ticked titles still give.
+        let cuts = cuts
+            .get_untracked()
+            .into_iter()
+            .filter_map(|(key, (cv, ce))| {
+                let (dv, de) = defaults.get(&key).copied().unwrap_or((false, false));
+                let (view, edit) = (cv && dv, ce && de);
+                (view || edit).then_some(GivenPower { key, view, edit })
+            })
+            .collect();
         on_give.run(GiveRequest {
             person: p,
             titles: ticked.get_untracked(),
             extras,
+            cuts,
             lasts: if until.get_untracked() == "always" {
                 Lasts::Always
             } else {

@@ -2106,7 +2106,7 @@ fn AppShell(
                 return;
             };
             match supa
-                .give_titles(&s, &r.person, &r.titles, &r.extras, None, r.lasts)
+                .give_titles(&s, &r.person, &r.titles, &r.extras, &r.cuts, None, r.lasts)
                 .await
             {
                 Ok(()) => {
