@@ -20,6 +20,7 @@ web-sys = { workspace = true, features = ["Window", "Document", "Element", "Html
 fluent-bundle.workspace = true
 unic-langid.workspace = true
 console_error_panic_hook = "0.1"
+qrcode = { version = "0.15.0", default-features = false }
 
 [dev-dependencies]
 fluent-syntax = "0.12"

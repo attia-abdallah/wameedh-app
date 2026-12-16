@@ -820,18 +820,19 @@ pub fn App() -> impl IntoView {
         }
         .into_any();
     }
-    // address: #me-{visitor,account,partial,loading,offline,error,long}[-ar|-fr][-day][-phone] | P0.17 Me | The visitor's Me, or Me signed in with Figma's sample profile in each state; Log in and Create an account open from it | lang day phone
+    // address: #me-{visitor,account,partial,loading,offline,error,long,full}[-qr][-ar|-fr][-day][-phone] | P0.17 Me | The visitor's Me, or Me signed in with Figma's sample profile in each state (full: a member, with the card; -qr opens its QR full screen on PC); Log in and Create an account open from it | lang day phone
+    // address: #card-{full,loading,offline,long}[-ar|-fr][-day][-phone] | P0.18 Member card | Figma's sample card on the phone screen | lang day phone
     #[cfg(debug_assertions)]
-    if let Some(rest) = window()
-        .location()
-        .hash()
-        .ok()
-        .and_then(|h| h.strip_prefix("#me-").map(str::to_string))
-    {
+    if let Some((is_card, rest)) = window().location().hash().ok().and_then(|h| {
+        h.strip_prefix("#me-")
+            .map(|r| (false, r.to_string()))
+            .or_else(|| h.strip_prefix("#card-").map(|r| (true, r.to_string())))
+    }) {
         let mut parts = rest.split('-');
         let state = parts.next().unwrap_or("visitor").to_string();
         for part in parts {
             match part {
+                "qr" => {}
                 "day" => ui.theme.set(Theme::Frostlight),
                 "phone" => {
                     if let Some(b) = document().body() {
@@ -868,6 +869,19 @@ pub fn App() -> impl IntoView {
                 left: if state == "partial" { 3 } else { 0 },
             };
             account.profile.set((state != "loading").then_some(profile));
+            if is_card || state == "full" {
+                account
+                    .card
+                    .set((state != "loading").then(|| wameedh_supa::card::MyCard {
+                        member: true,
+                        card: Some("W-0142".into()),
+                        since: "2025-10-01".into(),
+                        titles: vec![wameedh_supa::card::CardTitle {
+                            name: "Media team".into(),
+                            builtin: Some("media_team".into()),
+                        }],
+                    }));
+            }
             if state == "error" {
                 account
                     .profile_error
@@ -875,6 +889,13 @@ pub fn App() -> impl IntoView {
             }
         }
         let offline_sample = state == "offline";
+        if is_card {
+            return view! {
+                <main id="app"><crate::screens::member_card::MemberCardScreen
+                    offline=Signal::stored(offline_sample) on_back=Callback::new(|_| ()) /></main>
+            }
+            .into_any();
+        }
         return view! { <main id="app"><AppShell account=account start_on_me=true offline_sample=offline_sample /></main> }
             .into_any();
     }
@@ -1793,6 +1814,8 @@ enum Route {
     Terms,
     /// P0.21, from the last row of Settings.
     DeleteAccount,
+    /// P0.18 on phone, from Me's Member card row.
+    MemberCard,
 }
 
 /// Set while the person is on GitHub's page, so the app knows the address it comes
@@ -3974,7 +3997,8 @@ fn AppShell(
         let card = phone && crate::screens::shell::needs_home_screen();
         view! {
             <Me phone=phone inbox=0u32 on_inbox=nothing on_log_in=to_log_in on_create=to_create
-                on_finish=Callback::new(move |_| open_profile()) on_edit=edit_from_me on_settings=open_settings offline=offline>
+                on_finish=Callback::new(move |_| open_profile()) on_edit=edit_from_me on_settings=open_settings offline=offline
+                on_card=Callback::new(move |_| route.set(Route::MemberCard))>
                 {card.then(|| view! { <crate::screens::shell::HomeScreenCard /> })}
             </Me>
         }
@@ -4041,6 +4065,10 @@ fn AppShell(
                     </Show>
                 }.into_any()
             }
+            Route::MemberCard => view! {
+                <crate::screens::member_card::MemberCardScreen offline=offline
+                    on_back=Callback::new(move |_| route.set(Route::Tabs)) />
+            }.into_any(),
             Route::Settings => view! {
                 <Show when=move || pc.get() fallback=move || view! {
                     <Show when=move || !pq_open.get() && !fonts_open.get()>

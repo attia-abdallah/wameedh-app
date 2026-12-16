@@ -269,7 +269,7 @@ fn FontField(
         t(lang, "fonts-menu-title", Some(&a))
     });
     view! {
-        <div class="menu-anchor fonts-field">
+        <div class="menu-anchor fonts-field" class:fonts-field-end=script == "arabic">
             <button type="button" class="field-box field-select t-body" aria-haspopup="listbox"
                 aria-label=title
                 aria-expanded=move || if open.get() { "true" } else { "false" }

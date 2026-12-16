@@ -1036,3 +1036,13 @@ stars-taken-back = Étoile reprise. Le journal la garde.
 stars-not-saved = Pas enregistré. Réessaie. Erreur { $code }
 notify-dialog-title = Envoyer une notification à { $name }
 notify-sent-to = Envoyée à { $first }. Dans sa boîte
+
+## P0.18 Member card
+card-member = Membre
+card-since = Depuis { $month }
+card-door = À montrer à l’entrée
+card-offline = Tu es hors ligne. La carte se scanne quand même
+card-qr-open = Afficher le QR en plein écran
+card-close = Fermer
+me-card = Carte de membre
+me-attended = Ateliers suivis

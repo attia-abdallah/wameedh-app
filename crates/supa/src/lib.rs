@@ -8,6 +8,7 @@
 pub mod account;
 pub mod audience;
 pub mod auth;
+pub mod card;
 pub mod drive;
 pub mod fonts;
 pub mod handover;

@@ -4,11 +4,19 @@ Everything that waits for you, and every decision taken while you were away. Eac
 
 ## First to tackle after the plan (you, 15 Dec)
 
+- **Fonts: choose where an uploaded font can be used (you, 16 Dec).** When a font is uploaded, a step opens where you tick which kinds of text it may be used for (for example titles, body, Arabic, code). Then, back on Fonts, opening the chooser for one of those kinds lists the new font there, ready to pick; kinds you didn't tick don't offer it. How I read it, to confirm. Drawn in Figma first (the step after the upload, the chooser listing it), then built. Separately, the display glitch you saw (the Arabic chooser wider than the screen in English) is a bug, fixed now, not waiting.
+
+- **Profile questions move into People, and can differ for some people (you, 16 Dec).** Today Profile questions (P0.43) opens from Settings; you prefer it inside People, next to the people it asks. And the questions can be changed for some people individually, not only for everyone. How I read it, to confirm: the club-wide list stays the default; on one person (or a few chosen in People), an admin can add a question just for them, drop one, or make one optional or required for them only, and the Person page shows which of their questions differ. If you meant something else (for example an admin correcting one person's answer), say so. Drawn in Figma first (People's toolbar entry, the per-person editor), then built with the profile_questions data (a per-person override table, the audience rules staying the default).
+
 - **Give a title says "no title, no powers" for someone who has both (you, 16 Dec).** In People, Open on that person shows their title and powers correctly, but Give a title shows them with none. Both screens must show the same thing: Give a title should start from what the person already holds (their titles ticked, their powers as they are). What I found (16 Dec night): the data is right (Ayoub holds Head of projects); Give a title was drawn to only *add*. Step 2 hides the titles a person holds and names them in one small line ("Ayoub has: Head of projects"); step 3 lists every power unticked, as if they had none. Proposal: step 2 lists the titles they hold first, ticked and greyed with "Has it" (taking one away stays on the Person page), and step 3 shows the powers they already hold as ticked and greyed. It changes the drawn flow, so it goes into Figma first with your yes; not changed yet.
 
 - **Signed in, but not really (you, 16 Dec).** Sometimes the app shows the account as signed in while things act as if it isn't (lists don't load, actions refused). To find out properly: when it happens, note the screen, the error code shown, and whether reopening the app fixes it. My first guess: the sign-in token expires (Supabase tokens last an hour) and the app keeps the old one instead of refreshing it, so the database refuses it (A-401). Check how the session is refreshed while the app stays open, and when it wakes up.
 
 - **A clear Edit button on someone's profile (P0.31 Person page).** It takes the place where Suspend and Close the account sit now (that spot is the right one for the main action). Suspend and Close the account move elsewhere; your first idea: they show at the top, where they are now, once Edit is clicked. Goes with "the app admin changes anyone's information" (For later, 14 Dec). Drawn in Figma first, then built.
+
+## Ideas to weigh (not decided)
+
+- **Preview as someone else (you, 16 Dec, not sure yet).** The app admin picks a person (or a kind of person: visitor, account, member, a title) and sees a screen as they would: what shows, what's hidden, which powers apply. Read only, with a clear band saying whose view it is, so nothing is done in their name. Why it may be worth it: audience rules, profile questions per person and powers all change what people see, and today checking means asking someone. Cost: every screen must render from another person's powers without their session; the database checks stay on the admin's own account, so it would be a display preview, not a real login. My suggestion if you want it: start with Me, Workshops and a workshop page, then grow. Not drawn, not planned.
 
 ## Steps only you can do
 
@@ -79,6 +87,13 @@ Everything that waits for you, and every decision taken while you were away. Eac
 | P0.49 Give a star in the header | Switches to Points and stars and opens the dialog | open the dialog over the current tab |
 | P0.49 Taking back | The star stays in the table, marked taken back (who, when), for the log | delete it |
 | P0.31 Send a notification from Person | On PC a dialog over the Person page, as Figma 242:112870 (it had opened the full P0.46 page); without "Also by email", as drawn; the page stays for a phone and a selection | keep the full page |
+| P0.18 Who has a card | Anyone holding a club-wide title other than App admin (Member, and board and team titles, who may not hold Member itself) | Member title only |
+| P0.18 What the QR holds | The card number (W-0142) for now; the signed token (build decision: Ed25519) comes with the scanner in phase 2, when you paste its key in Vercel. Nothing scans before then | build the signing now |
+| P0.18 The card offline | Kept on the device with the profile, so it shows offline with "The card still scans" | always load it |
+| P0.17 Me's line | Ends with the titles held club-wide, not Member or App admin ("... Media team") | no titles |
+| P0.17 Workshops attended | Shows for members only, "None yet" until phase 1 (as tickets and certificates) | for everyone |
+| P0.44 Fonts on narrower windows | The preview column shrinks so the Arabic choosers stay on screen; the Arabic menu opens inward (your bug report, 16 Dec) | |
+| Handover and Stars live | Both applied to the database 16 Dec after CI passed | |
 
 ## Calls I made (overrule any)
 

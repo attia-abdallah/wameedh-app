@@ -18,6 +18,7 @@ pub mod launch;
 pub mod log_in;
 pub mod manage;
 pub mod me;
+pub mod member_card;
 pub mod not_found;
 pub mod notify;
 pub mod past_boards;

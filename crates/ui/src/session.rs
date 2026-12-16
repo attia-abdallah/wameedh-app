@@ -4,6 +4,7 @@
 
 use leptos::prelude::*;
 use wameedh_supa::auth::Session;
+use wameedh_supa::card::MyCard;
 use wameedh_supa::people::MyPowers;
 use wameedh_supa::{Profile, Supa, SupaConfig};
 
@@ -12,6 +13,8 @@ const SESSION_KEY: &str = "wameedh.session";
 const ME_KEY: &str = "wameedh.me";
 /// The powers last read, so Manage shows offline (with the account's id).
 const POWERS_KEY: &str = "wameedh.powers";
+/// The member card last read, so it shows offline ("The card still scans").
+const CARD_KEY: &str = "wameedh.card";
 
 /// Shared through the context: `None` is a visitor.
 #[derive(Clone, Copy)]
@@ -27,6 +30,8 @@ pub struct Account {
     /// Club-wide powers, read with the profile: they decide which Manage tools,
     /// options and widgets show (the database checks again on every action).
     pub powers: RwSignal<MyPowers>,
+    /// P0.18 the member card and Me's titles, read with the profile, kept on the device.
+    pub card: RwSignal<Option<MyCard>>,
 }
 
 /// How long "You're logged out. Undo" stays (decision 12 Dec).
@@ -43,6 +48,7 @@ impl Account {
         store(Some(&session));
         self.profile.set(remembered_me(&session.user.id));
         self.powers.set(remembered_powers(&session.user.id));
+        self.card.set(recalled(CARD_KEY, &session.user.id));
         self.session.set(Some(session));
         self.load_profile();
     }
@@ -53,10 +59,12 @@ impl Account {
         if let Some(s) = storage() {
             let _ = s.remove_item(ME_KEY);
             let _ = s.remove_item(POWERS_KEY);
+            let _ = s.remove_item(CARD_KEY);
         }
         self.session.set(None);
         self.profile.set(None);
         self.powers.set(MyPowers::default());
+        self.card.set(None);
         self.profile_error.set(None);
     }
 
@@ -112,12 +120,13 @@ impl Account {
 
     /// Reads the profile again (after P0.13 saves a username, Me shows it).
     pub fn load_profile(&self) {
-        let (session, profile, error, standing, powers) = (
+        let (session, profile, error, standing, powers, card) = (
             self.session,
             self.profile,
             self.profile_error,
             self.standing,
             self.powers,
+            self.card,
         );
         let Some(s) = session.get_untracked() else {
             return;
@@ -135,6 +144,10 @@ impl Account {
                     if let Ok(mine) = supa.my_powers(&s).await {
                         remember(POWERS_KEY, &s.user.id, &mine);
                         powers.set(mine);
+                    }
+                    if let Ok(c) = supa.my_card(&s).await {
+                        remember(CARD_KEY, &s.user.id, &c);
+                        card.set(Some(c));
                     }
                     // R12: a suspension not yet read shows once, over everything.
                     if let Ok(Some(x)) = supa.my_suspension(&s).await {
@@ -186,6 +199,13 @@ fn remembered_powers(user: &str) -> MyPowers {
         .unwrap_or_default()
 }
 
+/// What this device last kept under `key` for this account.
+fn recalled<T: serde::de::DeserializeOwned>(key: &str, user: &str) -> Option<T> {
+    let json = storage()?.get_item(key).ok()??;
+    let (who, v): (String, T) = serde_json::from_str(&json).ok()?;
+    (who == user).then_some(v)
+}
+
 /// What Me last showed for this account, if this device remembers it.
 fn remembered_me(user: &str) -> Option<Profile> {
     let json = storage()?.get_item(ME_KEY).ok()??;
@@ -223,6 +243,7 @@ pub fn provide_account() -> Account {
                 .map(|s| remembered_powers(&s.user.id))
                 .unwrap_or_default(),
         ),
+        card: RwSignal::new(stored.as_ref().and_then(|s| recalled(CARD_KEY, &s.user.id))),
     };
     provide_context(account);
     if let Some(s) = stored {

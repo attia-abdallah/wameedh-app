@@ -865,15 +865,17 @@
 .fonts-body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-16); padding: 28px var(--space-40) var(--space-24); }
 .fonts-body > h1 { margin: 0; color: var(--ink); }
 .fonts-lead { margin: 0; color: var(--copy); }
-.fonts-table { align-self: stretch; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius-card); }
+.fonts-table { align-self: stretch; max-inline-size: 100%; box-sizing: border-box; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius-card); }
 .fonts-head, .fonts .fonts-row { display: flex; align-items: center; gap: var(--space-16); padding: var(--space-8) var(--space-16); }
 .fonts-head { align-items: flex-start; padding-block: var(--space-12); color: var(--muted); }
 .fonts-head .fonts-c1 { color: var(--muted); }
 .fonts-head p, .fonts-row p { margin: 0; }
 .fonts .fonts-row { border-block-start: 1px solid var(--hairline); }
 .fonts-c1 { flex: none; inline-size: 190px; color: var(--ink); }
-.fonts-c2 { flex: none; inline-size: 380px; min-inline-size: 0; }
-.fonts-c3 { flex: none; inline-size: 200px; }
+/* The preview gives way on narrower windows (16 Dec, abdallah: the Arabic column ran off
+   the screen): 380 at most, the choosers keep their 200. */
+.fonts-c2 { flex: 1 1 380px; max-inline-size: 380px; min-inline-size: 0; }
+.fonts-c3 { flex: 0 1 200px; min-inline-size: 150px; }
 .fonts-preview { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
 .fonts-code { font-family: var(--font-mono); font-weight: 500; white-space: pre; }
 .fonts-field { display: flex; inline-size: 100%; }
@@ -885,7 +887,9 @@
 .fonts-actions { display: flex; gap: var(--space-8); }
 /* The font menu: two lines a font (name, then where it comes from), "Use for all texts"
    under a hairline. */
-.fonts-menu { inline-size: 298px; max-block-size: none; padding: 0; overflow: hidden; }
+.fonts-menu { inline-size: 298px; max-inline-size: calc(100vw - 32px); max-block-size: none; padding: 0; overflow: hidden; }
+/* The last column (Arabic) opens its menu inward, so it stays on screen. */
+.fonts-field-end .fonts-menu { inset-inline-start: auto; inset-inline-end: 0; }
 .fonts-option {
   display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: var(--space-8) var(--space-12);
   border: 0; background: none; color: var(--ink); font-family: inherit; text-align: start; cursor: pointer;
@@ -1056,3 +1060,39 @@ button.handover-body { cursor: pointer; }
 .pp-stars { list-style: none; margin: 0; padding: 0; }
 .pp-star { display: flex; align-items: center; gap: var(--space-12); min-block-size: 52px; color: var(--ink); }
 .pp-star + .pp-star { border-block-start: 1px solid var(--hairline); }
+
+/* P0.18 Member card (73:26282): 345 wide, 24 in (20 under), radius 24, a hairline. Mark,
+   24, "Member" 14/20, 4, the name 24/32, 4, the line 16/24, 14, the trace (80), 12, the
+   number in mono 48/52, 4, Since 12/16, 20, the plate, 12, Show at the door. */
+.card { box-sizing: border-box; inline-size: 345px; max-inline-size: 100%; display: flex; flex-direction: column; align-items: flex-start; padding: var(--space-24) var(--space-24) var(--space-20); border: 1px solid var(--hairline); border-radius: 24px; background: var(--surface); color: var(--ink); }
+.card > svg:first-child { margin-block-end: var(--space-24); }
+.card-kind { margin: 0; color: var(--muted); }
+.card-name { margin: var(--space-4) 0 0; overflow-wrap: anywhere; }
+.card-line { margin: var(--space-4) 0 0; color: var(--copy); }
+.card-number { margin: var(--space-12) 0 0; color: var(--ink); font-family: var(--font-mono); font-size: 48px; line-height: 52px; font-weight: 500; letter-spacing: 0; }
+.card-since { margin: var(--space-4) 0 0; color: var(--muted); }
+.card-plate { box-sizing: border-box; inline-size: 100%; margin-block-start: var(--space-20); padding: 25px 25px 20px; border: 0; border-radius: 20px; background: var(--plate); display: block; }
+.card-plate-button { cursor: zoom-in; }
+.card-plate-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.card-qr { display: block; inline-size: 100%; aspect-ratio: 1; }
+.card-qr svg { display: block; inline-size: 100%; block-size: 100%; }
+.card-door { margin: var(--space-12) 0 0; color: var(--muted); }
+/* Loading (131:16859): the card's frame, 560 high, 12 in: a 175 block, two bars. */
+.card-loading { min-block-size: 560px; padding: var(--space-12); gap: var(--space-12); border-radius: 16px; }
+.card-skel-block { display: block; inline-size: 100%; block-size: 175px; border-radius: 16px; background: var(--raised); }
+.card-skel-bar { display: block; inline-size: 220px; block-size: 18px; border-radius: var(--radius-tag); background: var(--raised); }
+.card-skel-short { inline-size: 160px; block-size: 12px; }
+.card-screen { min-block-size: 100%; display: flex; flex-direction: column; background: var(--page); }
+.card-body { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-16); padding: var(--space-16) var(--space-24); }
+.card-body .card { inline-size: 100%; }
+/* PC Me (32:4414): a 520 column, 40 gap, then "Member card" (18) over the card. */
+.me-two { display: flex; gap: 40px; align-items: flex-start; padding: var(--space-40) var(--space-48); }
+.me-two > .me-col { padding: 0; }
+.me-card-title { margin: 0; color: var(--ink); }
+.me-card-col { display: flex; flex-direction: column; gap: var(--space-16); }
+/* QR full screen (73:26573): a 72% scrim, a 468 plate (24 in, radius 24) 116 from the top,
+   then the number (mono 24), the name, Close. */
+.qr-full { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; padding-block-start: 116px; background: color-mix(in srgb, black 72%, transparent); }
+.qr-full-plate { box-sizing: border-box; inline-size: 468px; padding: var(--space-24); border-radius: 24px; background: var(--plate); }
+.qr-full-number { margin: var(--space-16) 0 0; font-family: var(--font-mono); font-size: 24px; line-height: 32px; font-weight: 500; color: var(--ink); }
+.qr-full-name { margin: var(--space-16) 0 var(--space-16); color: var(--copy); }

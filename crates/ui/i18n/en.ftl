@@ -1039,3 +1039,13 @@ stars-taken-back = Star taken back. The log keeps it.
 stars-not-saved = Not saved. Try again. Error { $code }
 notify-dialog-title = Send { $name } a notification
 notify-sent-to = Sent to { $first }. It’s in their Inbox
+
+## P0.18 Member card
+card-member = Member
+card-since = Since { $month }
+card-door = Show at the door
+card-offline = You’re offline. The card still scans
+card-qr-open = Show the QR full screen
+card-close = Close
+me-card = Member card
+me-attended = Workshops attended

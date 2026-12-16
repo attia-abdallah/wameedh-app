@@ -4,8 +4,11 @@
 //! visitor gets Log in and Create an account; an account sees its name, then
 //! "@username. L3, group 2" (each part only when it exists), a card while profile
 //! questions are left (Finish opens P0.13), and its own rows. What Me last showed is
-//! kept on the device, so it opens offline with the offline note on top. The member
-//! card, titles, tickets, certificates and workshops attended join with their phases.
+//! kept on the device, so it opens offline with the offline note on top. Full (a
+//! member, 32:3992 / 32:4414): the titles end the line ("... L3, group 2. Media team");
+//! on a phone a Member card row opens P0.18, on PC the card stands in its own column and
+//! its QR opens full screen. Tickets, certificates and workshops attended fill in with
+//! their phases.
 
 use leptos::prelude::*;
 
@@ -15,6 +18,9 @@ use crate::controls::{
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
+use crate::screens::member_card::{
+    MemberCard, QrFullScreen, level_parts, my_card_text, title_parts,
+};
 use crate::screens::shell::InboxBell;
 use crate::session::Account;
 
@@ -32,6 +38,9 @@ pub fn Me(
     on_edit: Callback<()>,
     /// The Settings row: opens P0.20.
     on_settings: Callback<()>,
+    /// The Member card row (phone): opens P0.18.
+    #[prop(optional)]
+    on_card: Option<Callback<()>>,
     #[prop(into)] offline: Signal<bool>,
     /// Extra blocks first in Me (the Add to Home Screen card in iPhone Safari).
     #[prop(optional)]
@@ -42,6 +51,27 @@ pub fn Me(
     let tr = move |id: &'static str| Signal::derive(move || t(ui.lang.get(), id, None));
     let none_yet = tr("me-none-yet");
     let nothing = Callback::new(|_| ());
+    let member = move || {
+        account
+            .card
+            .with(|c| c.as_ref().is_some_and(|c| c.member && c.card.is_some()))
+    };
+    let number = Signal::derive(move || {
+        account
+            .card
+            .with(|c| c.as_ref().and_then(|c| c.card.clone()).unwrap_or_default())
+    });
+    let (card_name, card_line, card_since) = my_card_text(account, ui);
+    let level_line = move |lang| level_parts(account, lang);
+    let titles_line = move |lang| title_parts(account, lang);
+    // The debug page `#me-full-qr` opens it at once.
+    let qr_open = RwSignal::new(
+        cfg!(debug_assertions)
+            && window()
+                .location()
+                .hash()
+                .is_ok_and(|h| h.starts_with("#me-") && h.contains("-qr")),
+    );
 
     let visitor = move || {
         view! {
@@ -69,21 +99,8 @@ pub fn Me(
                 if let Some(u) = &p.username {
                     parts.push(format!("@{u}"));
                 }
-                match (&p.level, &p.group) {
-                    (Some(l), Some(g)) => {
-                        let mut a = fluent_bundle::FluentArgs::new();
-                        a.set("level", l.clone());
-                        a.set("group", g.clone());
-                        parts.push(t(lang, "me-level-group", Some(&a)));
-                    }
-                    (Some(l), None) => parts.push(l.clone()),
-                    (None, Some(g)) => {
-                        let mut a = fluent_bundle::FluentArgs::new();
-                        a.set("group", g.clone());
-                        parts.push(t(lang, "me-group", Some(&a)));
-                    }
-                    (None, None) => {}
-                }
+                parts.extend(level_line(lang));
+                parts.extend(titles_line(lang));
                 if parts.is_empty() {
                     return None;
                 }
@@ -121,11 +138,20 @@ pub fn Me(
                         <Button label=tr("me-finish") kind=ButtonKind::Quiet on_click=on_finish />
                     </div>
                 </Show>
+                {move || (phone && member()).then(|| view! {
+                    <ListCard>
+                        <ListRow title=tr("me-card") caption=number end=RowEnd::Chevron
+                            on_click=on_card.unwrap_or(nothing) />
+                    </ListCard>
+                })}
                 <div class="me-group">
                     <SectionHeader title=tr("me-yours") />
                     <ListCard>
                         <ListRow title=tr("me-tickets") caption=none_yet end=RowEnd::Chevron on_click=nothing />
                         <ListRow title=tr("me-certificates") caption=none_yet end=RowEnd::Chevron on_click=nothing />
+                        {move || member().then(|| view! {
+                            <ListRow title=tr("me-attended") caption=none_yet end=RowEnd::Chevron on_click=nothing />
+                        })}
                     </ListCard>
                 </div>
                 <div class="me-group">
@@ -167,16 +193,32 @@ pub fn Me(
         }
     };
 
+    let column = view! {
+        <div class="me-head">
+            <h1 class="me-title t-large-title">{tr("tab-me")}</h1>
+            {phone.then(|| view! { <InboxBell count=inbox on_click=on_inbox /> })}
+        </div>
+        {children.map(|c| c())}
+        <Show when=move || account.signed_in() fallback=visitor>
+            {signed_in}
+        </Show>
+    };
+    if phone {
+        return view! { <div class="me">{column}</div> }.into_any();
+    }
+    // PC (32:4414): Me in a 520 column, the card in its own (R51).
     view! {
-        <div class="me" class:me-pc=!phone>
-            <div class="me-head">
-                <h1 class="me-title t-large-title">{tr("tab-me")}</h1>
-                {phone.then(|| view! { <InboxBell count=inbox on_click=on_inbox /> })}
-            </div>
-            {children.map(|c| c())}
-            <Show when=move || account.signed_in() fallback=visitor>
-                {signed_in}
-            </Show>
+        <div class="me-two">
+            <div class="me me-pc me-col">{column}</div>
+            {move || (account.signed_in() && member()).then(|| view! {
+                <div class="me-card-col">
+                    <h2 class="t-headline me-card-title">{tr("me-card")}</h2>
+                    <MemberCard name=card_name line=card_line number=number since=card_since
+                        on_qr=Callback::new(move |_| qr_open.set(true)) />
+                </div>
+            })}
+            <QrFullScreen open=qr_open name=card_name number=number />
         </div>
     }
+    .into_any()
 }

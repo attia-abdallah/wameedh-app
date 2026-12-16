@@ -150,7 +150,7 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.14 Forgot password | 3 error, short password | phone, pc | 132:57174 / 132:57685 | yes | 11 Dec (`#forgot-short`): under 8 characters, checked before sending |
 | P0.14 Forgot password | 3 saving | phone, pc | 132:57210 / 132:57638 | yes | 11 Dec (`#forgot-saving`) |
 | P0.15 Sign-in-needed sheet | full | phone, pc | 30:3068 / 453:278048 | yes | 11 Dec (`#signin`): the Sheet control, and on PC the same sheet as a 520 panel in the middle (no grabber, body at the phone's 345 measure). The title names the action; Apply opens it in P1, which also brings the screen behind it and the return to it after logging in |
-| P0.17 Me | full | phone, pc | 32:3992 / 32:4414 | | |
+| P0.17 Me | full | phone, pc | 32:3992 / 32:4414 | yes | 16 Dec (`#me-full`, `-phone`, `-qr`): a member. The line ends with the titles held club-wide ("@amina.bk. L3, group 2. Media team"; not Member or App admin), from `my_card`. Phone: a Member card row (its number) opens P0.18; PC: Me in a 520 column, the card in its own column 40 to the side under "Member card"; its QR opens full screen. Workshops attended joins My tickets and Certificates for members; the three say "None yet" until their phases (Figma's counts) |
 | P0.17 Me | visitor | phone, pc | 32:4095 / 591:3150 | yes | 11 Dec, built ahead of order so Log in is reachable in the app (`#me-visitor`): Log in and Create an account open the real P0.10 and P0.11. Figma first: the PC visitor frames were missing, drawn in 5 variants from the PC Me and the phone visitor (Manage hidden, member card column removed); French "About Wameedh" translated. Settings and About open nothing until P0.20 and their screen |
 | P0.17 Me | account, not a member | phone | 32:4155 | yes | 11 Dec (`#me-account`): name, then "@username. L3, group 2" with each part only when answered (no group question by default, so usually "@amina.bk. L3"). The rows open their screens with P0.19, P0.20 and P4.06 | 11 Dec (`#me-account`): name from the profile, @username when set, the four rows. Level and group join with P0.13; the rows open their screens with P0.19, P0.20 and P4.06 |
 | P0.17 Me | partial, profile not complete | phone | 32:4245 | yes | 12 Dec (`#me-partial`): the card while questions are left, counted as P0.13 counts them; Finish opens P0.13. Figma first: the Arabic Finish was untranslated (أكمل) |
@@ -158,11 +158,11 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.17 Me | offline | phone, pc | 131:16220 / 131:16537 | partly | 12 Dec (`#me-offline`): the note on top over what the device last showed. The member card and ticket rows join with their phases |
 | P0.17 Me | error | phone, pc | 131:16325 / 131:16697 | partly | 12 Dec (`#me-error`): name kept, the state block with the code and Try again. The headline may use the block's padding, as Figma lets it. Member card joins with its phase |
 | P0.17 Me | long text | phone | 131:16438 | yes | 12 Dec (`#me-long`): the name wraps |
-| P0.18 Member card | full | phone | 73:26282 | | |
-| P0.18 Member card | QR full screen | pc | 73:26573 | | |
-| P0.18 Member card | loading | phone | 131:16859 | | |
-| P0.18 Member card | offline | phone | 131:17154 | | |
-| P0.18 Member card | long text | phone | 131:17451 | | |
+| P0.18 Member card | full | phone | 73:26282 | yes | 16 Dec (`#card-full-phone`, `-ar`): the card as Figma, trace and vias in copper (trace.css), the number in mono 48/52, the QR drawn in the app on the white plate. The QR holds the number (W-0142) until the scanner (phase 2) brings the signed token (R21). Arabic starts the trace from the right. Long-press resistor bands (easter egg) not yet |
+| P0.18 Member card | QR full screen | pc | 73:26573 | yes | 16 Dec (`#me-full-qr`): the QR on Me's card opens it: 72% scrim, the 468 plate, the number, the name, Close; Escape closes |
+| P0.18 Member card | loading | phone | 131:16859 | yes | 16 Dec (`#card-loading-phone`): only before the card was ever read on this device |
+| P0.18 Member card | offline | phone | 131:17154 | yes | 16 Dec (`#card-offline-phone`): the device keeps the card (like Me), so it shows offline with the note |
+| P0.18 Member card | long text | phone | 131:17451 | yes | 16 Dec (`#card-long-phone`): the name wraps; the trace moves down |
 | P0.19 Edit profile | full | phone, pc | 32:4562 / 453:48218 | yes | 12 Dec (`#edit-full`, `-phone`): en, ar, fr, Frostlight, PC side by side. Opens from Me. Figma draws one locked answer after Contact; the app shows every profile question there (screen map: "the profile questions"), locked ones with "Locked. Ask an admin to change this." Save is off until something changes. Changing the email opens the P0.12 code screen for the new address (no own frames: asked abdallah) |
 | P0.19 Edit profile | saving | phone, pc | 131:15655 / 453:48754 | yes | 12 Dec (`#edit-saving`) |
 | P0.19 Edit profile | saved | phone, pc | 131:15706 / 453:49290 | yes | 12 Dec (`#edit-saved`): goes once something changes again |

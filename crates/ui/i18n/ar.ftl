@@ -1035,3 +1035,13 @@ stars-taken-back = استُرجعت النجمة. يحتفظ بها السجل.
 stars-not-saved = لم يُحفظ. حاول مجددًا. الخطأ { $code }
 notify-dialog-title = إرسال إشعار إلى { $name }
 notify-sent-to = أُرسل إلى { $first }. في صندوق الوارد
+
+## P0.18 Member card
+card-member = عضو
+card-since = منذ { $month }
+card-door = أظهرها عند الباب
+card-offline = أنت غير متصل. البطاقة تُمسح رغم ذلك
+card-qr-open = عرض رمز QR بملء الشاشة
+card-close = إغلاق
+me-card = بطاقة العضو
+me-attended = الورشات التي حضرتها
