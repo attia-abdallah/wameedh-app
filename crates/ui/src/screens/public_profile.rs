@@ -4,7 +4,8 @@
 //! the stars, the projects and the achievements. Phone (243:113232): back, Admin view
 //! (the people power) and Share in the bar, then the same blocks in one column: stars,
 //! contact, projects, achievements. A block with nothing in it doesn't show (243:113380).
-//! Stars (phase 8), projects and achievements (phase 6) join when they exist.
+//! Stars (P0.49): "3 stars", then each star's day, newest first; what a star was for
+//! stays on the admin side (R151). Projects and achievements (phase 6) join when they exist.
 //! States: loading (243:113492), not found W-404 (243:113592), error (243:113682).
 
 use fluent_bundle::FluentArgs;
@@ -176,6 +177,29 @@ pub fn PublicProfileScreen(
         })
     };
 
+    let stars = move |p: &PublicProfile, lang: Lang| {
+        p.stars.clone().filter(|d| !d.is_empty()).map(|days| {
+            let mut a = FluentArgs::new();
+            a.set("n", days.len());
+            let title = t(lang, "pp-stars", Some(&a));
+            let rows = days
+                .into_iter()
+                .map(|d| {
+                    let day = Day::parse(&d).map(|x| x.format_with_weekday(lang)).unwrap_or(d);
+                    view! {
+                        <li class="pp-star t-body"><IconView icon=Icon::Star size=20 /><span>{day}</span></li>
+                    }
+                })
+                .collect_view();
+            view! {
+                <section class="pp-block">
+                    <SectionHeader title=Signal::stored(title) />
+                    <ul class="pp-stars">{rows}</ul>
+                </section>
+            }
+        })
+    };
+
     let body = move || {
         let lang = ui.lang.get();
         match state.get() {
@@ -208,6 +232,7 @@ pub fn PublicProfileScreen(
                     view! {
                         <div class="pp-column">
                             {top(&p, lang)}
+                            {stars(&p, lang)}
                             {contact(&p)}
                         </div>
                     }
@@ -219,8 +244,8 @@ pub fn PublicProfileScreen(
                                 {top(&p, lang)}
                                 {contact(&p)}
                             </div>
-                            // Stars, projects and achievements, when they exist.
-                            <div class="pp-column"></div>
+                            // Stars; projects and achievements join with phase 6.
+                            <div class="pp-column">{stars(&p, lang)}</div>
                         </div>
                     }
                     .into_any()
@@ -328,6 +353,11 @@ pub fn PublicProfilePreview(state: String) -> impl IntoView {
         "id": "p2", "full_name": name, "level": "L3", "since": "2025-10-01",
         "titles": titles.iter().map(|(n, b)| serde_json::json!({ "name": n, "builtin": b })).collect::<Vec<_>>(),
         "contacts": contacts, "admin_view": state == "admin",
+        "stars": match state.as_str() {
+            "little" => serde_json::json!(null),
+            "board" => serde_json::json!(["2026-12-01"]),
+            _ => serde_json::json!(["2026-12-01", "2026-11-25", "2026-11-09"]),
+        },
     }))
     .unwrap();
     let st = match state.as_str() {

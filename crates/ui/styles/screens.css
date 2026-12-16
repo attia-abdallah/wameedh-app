@@ -1027,3 +1027,31 @@ button.handover-body { cursor: pointer; }
 .handover-phone .handover-actions { position: fixed; inset-inline: 0; inset-block-end: 0; padding: var(--space-12) var(--space-20, 20px) calc(var(--space-12) + env(safe-area-inset-bottom)); background: var(--page); border-block-start: 1px solid var(--hairline); }
 .handover-phone .handover-actions > .btn { flex: 1 1 0; }
 .handover-phone .handover-h1 { margin-block-start: 4px; }
+/* P0.49 Points and stars (242:112581): two 460 columns 32 apart, 20 under the tabs. Each
+   starts with a 48 header (the headline, then "Only admins see these" or Give a star at
+   the end). Points: the total (48/52), 12, a list card of 56 rows. Stars: a surface card
+   16 in, rows of a 20 star, 12, the reason over who and when, More at the end, hairlines
+   between; the note 20 under it. */
+.stars-tab { display: flex; flex-direction: column; gap: var(--space-20); }
+.stars-cols { display: flex; gap: var(--space-32); align-items: flex-start; }
+.stars-col { inline-size: 460px; display: flex; flex-direction: column; }
+.stars-head { display: flex; align-items: flex-start; justify-content: space-between; }
+.stars-head h2 { margin: 0; color: var(--ink); }
+.stars-only { display: inline-flex; align-items: center; gap: var(--space-8); color: var(--copy); }
+.stars-total { margin: var(--space-12) 0; font-family: var(--font-mono); color: var(--ink); }
+.stars-points { border: 1px solid var(--hairline); border-radius: var(--radius-card, 16px); background: var(--surface); overflow: hidden; }
+.stars-point { display: flex; justify-content: space-between; align-items: center; min-block-size: 56px; padding-inline: var(--space-16); color: var(--ink); }
+.stars-point + .stars-point { border-block-start: 1px solid var(--hairline); }
+.stars-point-n { color: var(--copy); }
+.stars-list { list-style: none; margin: var(--space-12) 0 0; padding: 0 var(--space-16); border-radius: var(--radius-card, 16px); background: var(--surface); }
+.stars-star { display: flex; align-items: flex-start; gap: var(--space-12); padding-block: var(--space-12); color: var(--ink); }
+.stars-star + .stars-star { border-block-start: 1px solid var(--hairline); }
+.stars-star > svg { flex: none; margin-block-start: 2px; }
+.stars-star-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; }
+.stars-star > button { flex: none; margin-block: -10px; }
+.stars-star-by { color: var(--copy); }
+.stars-note { margin: var(--space-20) 0 0; color: var(--copy); }
+/* P0.45 stars (R151): a 20 star, 12, the day; rows of 52 with hairlines between, no card. */
+.pp-stars { list-style: none; margin: 0; padding: 0; }
+.pp-star { display: flex; align-items: center; gap: var(--space-12); min-block-size: 52px; color: var(--ink); }
+.pp-star + .pp-star { border-block-start: 1px solid var(--hairline); }

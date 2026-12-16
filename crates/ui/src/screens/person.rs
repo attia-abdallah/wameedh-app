@@ -279,8 +279,18 @@ pub fn Person(
     /// Whoever may unlock (the people power, edit).
     #[prop(optional, into)]
     unlocks: Signal<bool>,
+    /// The Points and stars tab's body (P0.49).
+    #[prop(optional, into)]
+    points_tab: Option<ViewFn>,
+    /// Holds the stars and badges power (edit): Give a star shows (P0.49).
+    #[prop(optional, into)]
+    gives_stars: Option<Signal<bool>>,
+    /// Holds the points or the stars and badges power: the tab shows.
+    #[prop(optional, into)]
+    shows_points: Option<Signal<bool>>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
+    let has_points = points_tab.is_some();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
     let page = Memo::new(move |_| match state.get() {
         PageState::Ready(p) => Some(*p),
@@ -305,7 +315,7 @@ pub fn Person(
         let actions = (!phone).then(|| {
             view! {
                 <div class="person-actions">
-                    {on_star.map(|cb| view! { <Button label=tr("person-give-star") kind=ButtonKind::Quiet on_click=Callback::new(move |_| cb.run(())) /> })}
+                    {on_star.map(|cb| view! { <Show when=move || gives_stars.is_none_or(|g| g.get())><Button label=tr("person-give-star") kind=ButtonKind::Quiet on_click=Callback::new(move |_| cb.run(())) /></Show> })}
                     {on_notify.map(|cb| view! { <Show when=move || notifies.is_none_or(|n| n.get())><Button label=tr("person-notify") kind=ButtonKind::Quiet on_click=Callback::new(move |_| cb.run(())) /></Show> })}
                     {on_close_account.map(|cb| view! { <Show when=move || closes.get()><Button label=tr("person-close-account") kind=ButtonKind::Quiet on_click=Callback::new(move |_| cb.run(())) /></Show> })}
                     {on_suspend.map(|cb| view! { <Show when=move || suspends.get()><Button label=tr("person-suspend") kind=ButtonKind::Secondary on_click=Callback::new(move |_| cb.run(())) /></Show> })}
@@ -332,8 +342,12 @@ pub fn Person(
 
     let tabs = move || {
         let lang = ui.lang.get();
+        // Points and stars shows only when there's something to fill it (P0.49).
         let items = PersonTab::shown(phone)
             .iter()
+            .filter(|&&k| {
+                k != PersonTab::Points || (has_points && shows_points.is_none_or(|s| s.get()))
+            })
             .map(|&k| {
                 view! {
                     <button type="button" role="tab"
@@ -612,7 +626,11 @@ pub fn Person(
                 }
                 .into_any(),
             },
-            // Points and stars, Attendance and Log come with their phases.
+            PersonTab::Points => match &points_tab {
+                Some(v) => v.run().into_any(),
+                None => ().into_any(),
+            },
+            // Attendance and Log come with their phases.
             _ => ().into_any(),
         },
     }
@@ -768,8 +786,41 @@ pub fn PersonPreview(state: String) -> impl IntoView {
     let tab = RwSignal::new(match state.as_str() {
         "titles" => PersonTab::Titles,
         "powers" => PersonTab::Powers,
+        "points" | "givestar" | "stargiven" | "takeback" => PersonTab::Points,
         _ => PersonTab::Person,
     });
+    // P0.49: Figma's three stars and 340 points.
+    use crate::screens::stars::{GiveStarSheet, PointsAndStars, StarsState, TakeBackSheet};
+    let stars: wameedh_supa::stars::PersonStars = serde_json::from_value(serde_json::json!({
+        "points": { "checkins": 41, "checkin_points": 205, "tickets": 6, "ticket_points": 90,
+                    "volunteering": 3, "volunteering_points": 45 },
+        "stars": [
+            { "id": "s1", "reason": "Ran the photo booth alone at the open day", "by": "Nour Hamidi", "at": "2026-12-01" },
+            { "id": "s2", "reason": "Every Roboko 2026 picture tagged in two days", "by": "Abdallah Attia", "at": "2026-11-25" },
+            { "id": "s3", "reason": "Taught the soldering session when the mentor was ill", "by": "Yacine Ouali", "at": "2026-11-09" }
+        ],
+        "gives": true
+    }))
+    .unwrap();
+    let stars = StoredValue::new(stars);
+    let star_msg = (state == "stargiven").then(|| crate::screens::past_years::YearMessage {
+        ok: true,
+        text: "Star given. Amina gets a note in Inbox".into(),
+    });
+    let give_open = RwSignal::new(state == "givestar");
+    let take_open = RwSignal::new(state == "takeback");
+    let full_name = Signal::stored(name.to_string());
+    let points_tab = ViewFn::from(move || {
+        view! {
+            <PointsAndStars state=Signal::stored(StarsState::Ready(stars.get_value()))
+                message=Signal::stored(star_msg.clone()) name=full_name
+                on_give=Callback::new(|_| ()) on_take_back=Callback::new(|_| ()) on_retry=Callback::new(|_| ()) />
+            <GiveStarSheet open=give_open name=full_name busy=Signal::stored(false) on_give=Callback::new(|_| ())
+                start="Ran the photo booth alone at the open day" />
+            <TakeBackSheet open=take_open name=full_name busy=Signal::stored(false) on_take_back=Callback::new(|_| ()) />
+        }
+    });
+    let points_tab = StoredValue::new(points_tab);
     let nothing = Callback::new(|_| ());
     let pstate = StoredValue::new(pstate);
     let card = StoredValue::new(card);
@@ -789,7 +840,7 @@ pub fn PersonPreview(state: String) -> impl IntoView {
                 catalogue=catalogue.get_value() tab=tab known=known photo=no_photo phone=phone
                 on_back=nothing on_retry=nothing on_star=nothing on_notify=nothing
                 on_close_account=nothing closes=true on_suspend=nothing suspends=true on_give_title=nothing gives_titles=true on_give_powers=nothing
-                on_add_field=nothing on_add_note=nothing />
+                on_add_field=nothing on_add_note=nothing points_tab=points_tab.get_value() />
         }
     };
     let pc = use_pc();

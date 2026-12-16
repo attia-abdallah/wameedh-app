@@ -70,6 +70,14 @@ Everything that waits for you, and every decision taken while you were away. Eac
 | P0.48 Handover, Cancel | Cancels at once, no confirm (not drawn), keeps the choices; the people concerned get a note | a confirm first |
 | P0.48 Handover, who | The new Handover power (under People); the app admin holds it; a title with every power (President) is handed over by the app admin only | the app admin only |
 | P0.48 Handover, PC panel | Opens on the first title still to choose; any title on the trace opens it to change the name; empty once all are chosen | always show the last one |
+| P0.48 Handover, live | Applied to the database 16 Dec after CI passed; the nightly job (pg_cron, 00:00 Algiers) is scheduled | |
+| P0.49 Stars, Figma (R151) | Public profile redrawn in all 25 frames: each star shows its day, no reason; the old drawing kept beside them as "option kept". Take back text: "Amina's public profile shows one star less. The log keeps what it was for." | only the count, no days |
+| P0.49 Stars, Inbox note | Says who gave the star, not what for (the reason is for the log) | include the reason |
+| P0.49 Stars, to oneself | Nobody gives themselves a star | allowed |
+| P0.49 Points | Shown at 0 until check-ins (phase 2), tickets (phase 6) and volunteering (phase 8) exist | hide Points until then |
+| P0.49 Who sees the tab | Points and stars shows only to whoever holds the points or the stars and badges power; each column only with its power | show it empty |
+| P0.49 Give a star in the header | Switches to Points and stars and opens the dialog | open the dialog over the current tab |
+| P0.49 Taking back | The star stays in the table, marked taken back (who, when), for the log | delete it |
 
 ## Calls I made (overrule any)
 

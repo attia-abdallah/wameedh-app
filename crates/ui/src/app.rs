@@ -3142,6 +3142,135 @@ fn AppShell(
                 }) />
         }
     };
+    // P0.49 Give a star: the Points and stars tab, give one, take one back.
+    use crate::screens::stars::{GiveStarSheet, PointsAndStars, StarsState, TakeBackSheet};
+    let stars_state = RwSignal::new(StarsState::Loading);
+    let stars_msg = RwSignal::new(None::<crate::screens::past_years::YearMessage>);
+    let star_give_open = RwSignal::new(false);
+    let star_take_open = RwSignal::new(false);
+    let star_take = RwSignal::new(None::<String>);
+    let star_busy = RwSignal::new(false);
+    let gives_stars = Signal::derive(move || account.powers.with(|p| p.get("badges").edit));
+    let shows_points = Signal::derive(move || {
+        account.powers.with(|p| {
+            let (b, q) = (p.get("badges"), p.get("points"));
+            b.view || b.edit || q.view || q.edit
+        })
+    });
+    let load_stars = move |id: String| {
+        stars_state.set(StarsState::Loading);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                stars_state.set(StarsState::Error("D-503".into()));
+                return;
+            };
+            let got = supa.person_stars(&s, &id).await;
+            if person_open.get_untracked().as_deref() == Some(id.as_str()) {
+                stars_state.set(match got {
+                    Ok(st) => StarsState::Ready(st),
+                    Err(code) => StarsState::Error(code.as_str().into()),
+                });
+            }
+        });
+    };
+    // The tab loads when it's chosen, and again for each person.
+    Effect::new(move |_| {
+        let on = person_tab.get() == PersonTab::Points;
+        if let (true, Some(id)) = (on, person_open.get()) {
+            stars_msg.set(None);
+            load_stars(id);
+        }
+    });
+    let star_first = move || {
+        person_name
+            .get_untracked()
+            .split_whitespace()
+            .next()
+            .unwrap_or_default()
+            .to_string()
+    };
+    let star_failed = move |code: wameedh_core::ErrorCode| {
+        let mut a = fluent_bundle::FluentArgs::new();
+        a.set("code", code.as_str());
+        stars_msg.set(Some(crate::screens::past_years::YearMessage {
+            ok: false,
+            text: crate::i18n::t(ui.lang.get_untracked(), "stars-not-saved", Some(&a)),
+        }));
+    };
+    let give_star = Callback::new(move |reason: String| {
+        let Some(id) = person_open.get_untracked() else {
+            return;
+        };
+        star_busy.set(true);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                star_busy.set(false);
+                star_failed(wameedh_core::ErrorCode::D503);
+                return;
+            };
+            let got = supa.give_star(&s, &id, &reason).await;
+            star_busy.set(false);
+            star_give_open.set(false);
+            match got {
+                Ok(()) => {
+                    let mut a = fluent_bundle::FluentArgs::new();
+                    a.set("first", star_first());
+                    stars_msg.set(Some(crate::screens::past_years::YearMessage {
+                        ok: true,
+                        text: crate::i18n::t(ui.lang.get_untracked(), "stars-given", Some(&a)),
+                    }));
+                    load_stars(id);
+                }
+                Err(code) => star_failed(code),
+            }
+        });
+    });
+    let take_back_star = Callback::new(move |_| {
+        let (Some(id), Some(star)) = (person_open.get_untracked(), star_take.get_untracked())
+        else {
+            return;
+        };
+        star_busy.set(true);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                star_busy.set(false);
+                star_failed(wameedh_core::ErrorCode::D503);
+                return;
+            };
+            let got = supa.take_back_star(&s, &star).await;
+            star_busy.set(false);
+            star_take_open.set(false);
+            match got {
+                Ok(()) => {
+                    stars_msg.set(Some(crate::screens::past_years::YearMessage {
+                        ok: true,
+                        text: crate::i18n::t(ui.lang.get_untracked(), "stars-taken-back", None),
+                    }));
+                    load_stars(id);
+                }
+                Err(code) => star_failed(code),
+            }
+        });
+    });
+    let points_tab = ViewFn::from(move || {
+        view! {
+            <PointsAndStars state=stars_state message=stars_msg name=person_name
+                on_give=Callback::new(move |_| star_give_open.set(true))
+                on_take_back=Callback::new(move |(id, _): (String, String)| {
+                    star_take.set(Some(id));
+                    star_take_open.set(true);
+                })
+                on_retry=Callback::new(move |_| {
+                    if let Some(id) = person_open.get_untracked() {
+                        load_stars(id);
+                    }
+                }) />
+        }
+    });
+    let points_tab = StoredValue::new(points_tab);
     let person_screen = move |phone: bool| {
         let d = js_sys::Date::new_0();
         let today = (d.get_full_year() as i32, d.get_month() + 1, d.get_date());
@@ -3166,8 +3295,15 @@ fn AppShell(
                 today=today state=suspend_state on_send=suspend_now />
             <crate::screens::unlock::UnlockSheet open=unlock_open question=unlock_question
                 first=unlock_first state=unlock_state on_unlock=unlock_now />
+            <GiveStarSheet open=star_give_open name=person_name busy=star_busy on_give=give_star />
+            <TakeBackSheet open=star_take_open name=person_name busy=star_busy on_take_back=take_back_star />
             <PersonPage state=person_state card=people_card catalogue=catalogue tab=person_tab
-                unlocks=unlocks
+                unlocks=unlocks points_tab=points_tab.get_value() gives_stars=gives_stars
+                shows_points=shows_points
+                on_star=Callback::new(move |_| {
+                    person_tab.set(PersonTab::Points);
+                    star_give_open.set(true);
+                })
                 on_unlock=Callback::new(move |k: String| {
                     unlock_key.set(Some(k));
                     unlock_done.set(false);

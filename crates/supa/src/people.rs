@@ -1023,6 +1023,9 @@ pub struct PublicProfile {
     /// The viewer holds the people power (view): Admin view opens P0.31.
     #[serde(default)]
     pub admin_view: bool,
+    /// Each star's day (YYYY-MM-DD), newest first, never what it was for (R151).
+    #[serde(default)]
+    pub stars: Option<Vec<String>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
