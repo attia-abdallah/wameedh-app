@@ -44,8 +44,26 @@ Everything that waits for you, and every decision taken while you were away. Eac
 |---|---|---|
 | P4.12 Feedback answers | Direction A (by workshop) with a "By workshop / By person" switch | B and C stay on the Directions page in Figma |
 | P0.21 Delete account, no username | Type your email instead ("Type your email to confirm") | full name; choose a username first; a fixed word |
+| P0.46 Send a notification, link button | Links the selected text when it reads as an address (wameedh.tech, an email) | a small field for the address under the toolbar (not drawn) |
+| P0.46 Send a notification, push | Says "Inbox" (or "Inbox and an email") until push is built; "Also by email" counts everyone as having notifications off | show Figma's "Inbox and a push" now (untrue until push exists) |
+| P0.46 Send a notification, empty text | A title alone is enough | require text too |
+| P0.47 Past years, what a year holds | Every title of the year, not only the board; Past boards keeps showing the board only; rows saved before count as board rows | a separate table for non-board titles |
+| P0.47 Past years, the three tabs | Board: titles shown on the board. Teams: the other titles except Member. Everyone with a title: all | Teams by a new "team" mark on titles (Figma doesn't draw Teams) |
+| P0.47 Past years, someone without an account | Known by their name as written that year; linking to an account later moves their titles there | a separate "people without accounts" list |
+| P0.47 Past years, which years | Only years before the mandate running now (September to August), from 2010 | any year, the current one included (that one is People's job) |
+| P0.47 Past years, the edit dialog's titles | The titles held that year, ticked, plus Member; Add a title picks any other title from the catalogue | every catalogue title as a long list |
+| P0.47 Past years, Link to an account | Type a username or student ID; Save finds the account | a search list like Add someone |
+| P0.47 Past years, Undo after Saved | Puts back the titles they had before | no Undo |
+| P0.47 Past years on the phone | The list and the edit sheet (as drawn); Add someone and Export stay on PC | add them to the phone (not drawn) |
+| P0.48 Handover (later) | Will save every title of the ending mandate, with "on the board" set from the title | the board only (as written before 16 Dec) |
 
 ## Calls I made (overrule any)
+
+- **Session summary, 16 Dec night (for your review).**
+  - **Public profile (P0.45)**: built, checked, live; its database change applied to production.
+  - **Send a notification (P0.46)**: built and checked; the new "Send notifications" power; emails through the club Gmail. Its database change goes to production once CI passes.
+  - **Past years (P0.47)**: the data side is written and tested (a test of mine read a table it may not read; fixed). The screen is next; its decisions are in "Decisions agents took" above.
+  - **From now on (you, 16 Dec):** an agent takes each decision and records it here, and I keep building per plan.
 
 - **Send a notification (P0.46), 16 Dec.** Built, all 6 states checked against Figma.
   - **A new power, "Send notifications"**, under People (the screen map's "Notify people"). You hold it as app admin; give it to others from the Powers screens.
