@@ -3338,7 +3338,7 @@ fn AppShell(
     let stars_msg = RwSignal::new(None::<crate::screens::past_years::YearMessage>);
     let star_give_open = RwSignal::new(false);
     let star_take_open = RwSignal::new(false);
-    let star_take = RwSignal::new(None::<String>);
+    let star_take = RwSignal::new(None::<(String, u32)>);
     let star_busy = RwSignal::new(false);
     let gives_stars = Signal::derive(move || account.powers.with(|p| p.get("badges").edit));
     let shows_points = Signal::derive(move || {
@@ -3388,7 +3388,7 @@ fn AppShell(
             text: crate::i18n::t(ui.lang.get_untracked(), "stars-not-saved", Some(&a)),
         }));
     };
-    let give_star = Callback::new(move |reason: String| {
+    let give_star = Callback::new(move |(reason, count): (String, u32)| {
         let Some(id) = person_open.get_untracked() else {
             return;
         };
@@ -3400,13 +3400,14 @@ fn AppShell(
                 star_failed(wameedh_core::ErrorCode::D503);
                 return;
             };
-            let got = supa.give_star(&s, &id, &reason).await;
+            let got = supa.give_star(&s, &id, &reason, count).await;
             star_busy.set(false);
             star_give_open.set(false);
             match got {
                 Ok(()) => {
                     let mut a = fluent_bundle::FluentArgs::new();
                     a.set("first", star_first());
+                    a.set("n", count);
                     stars_msg.set(Some(crate::screens::past_years::YearMessage {
                         ok: true,
                         text: crate::i18n::t(ui.lang.get_untracked(), "stars-given", Some(&a)),
@@ -3418,7 +3419,7 @@ fn AppShell(
         });
     });
     let take_back_star = Callback::new(move |_| {
-        let (Some(id), Some(star)) = (person_open.get_untracked(), star_take.get_untracked())
+        let (Some(id), Some((star, n))) = (person_open.get_untracked(), star_take.get_untracked())
         else {
             return;
         };
@@ -3435,9 +3436,11 @@ fn AppShell(
             star_take_open.set(false);
             match got {
                 Ok(()) => {
+                    let mut a = fluent_bundle::FluentArgs::new();
+                    a.set("n", n);
                     stars_msg.set(Some(crate::screens::past_years::YearMessage {
                         ok: true,
-                        text: crate::i18n::t(ui.lang.get_untracked(), "stars-taken-back", None),
+                        text: crate::i18n::t(ui.lang.get_untracked(), "stars-taken-back", Some(&a)),
                     }));
                     load_stars(id);
                 }
@@ -3449,8 +3452,8 @@ fn AppShell(
         view! {
             <PointsAndStars state=stars_state message=stars_msg name=person_name
                 on_give=Callback::new(move |_| star_give_open.set(true))
-                on_take_back=Callback::new(move |(id, _): (String, String)| {
-                    star_take.set(Some(id));
+                on_take_back=Callback::new(move |(id, n): (String, u32)| {
+                    star_take.set(Some((id, n)));
                     star_take_open.set(true);
                 })
                 on_retry=Callback::new(move |_| {
@@ -3633,7 +3636,9 @@ fn AppShell(
             <crate::screens::unlock::UnlockSheet open=unlock_open question=unlock_question
                 first=unlock_first state=unlock_state on_unlock=unlock_now />
             <GiveStarSheet open=star_give_open name=person_name busy=star_busy on_give=give_star />
-            <TakeBackSheet open=star_take_open name=person_name busy=star_busy on_take_back=take_back_star />
+            <TakeBackSheet open=star_take_open name=person_name
+                count=Signal::derive(move || star_take.with(|t| t.as_ref().map_or(1, |t| t.1)))
+                busy=star_busy on_take_back=take_back_star />
             <LogNoteSheet open=note_open start=note_start busy=note_busy on_save=save_note />
             <PostsReasonSheet open=posts_open first=posts_first busy=posts_busy
                 on_save=Callback::new(move |why: String| save_posts(true, why))

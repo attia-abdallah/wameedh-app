@@ -354,7 +354,7 @@ person-tab-powers = Pouvoirs
 person-tab-points = Points et étoiles
 person-tab-attendance = Présence
 person-tab-log = Journal
-person-give-star = Donner une étoile
+person-give-star = Donner des étoiles
 person-notify = Envoyer une notification
 person-suspend = Suspendre
 person-answers = Réponses du profil
@@ -1021,18 +1021,39 @@ stars-checkins = Pointages QR, { $n }
 stars-tickets = Tickets faits, { $n }
 stars-volunteering = Bénévolat, { $n }
 stars-stars = Étoiles
-stars-more = Plus pour « { $reason } »
-stars-note = Les étoiles apparaissent sur le profil public de { $first }.
+stars-more = Plus : { $when }
+stars-note = Les étoiles apparaissent sur le profil public de { $first }. Leur raison reste dans le journal.
 stars-error = Les points et les étoiles ne se sont pas chargés
-stars-give-title = Donner une étoile à { $name }
+stars-give-title = Des étoiles pour { $name }
 stars-reason = Pour quoi
+stars-reason-log = Seul le journal le garde
+stars-how-many = Combien
+stars-count = { $n ->
+    [one] 1 étoile
+   *[other] { $n } étoiles
+}
 stars-reason-missing = Dis pour quoi
-stars-give = Donner l’étoile
-stars-given = Étoile donnée. { $first } reçoit une note dans sa boîte
-stars-take-back-title = Reprendre cette étoile ?
-stars-take-back-body = Le profil public de { $first } affiche une étoile de moins. Le journal garde pour quoi elle était.
+stars-give = { $n ->
+    [one] Donner 1 étoile
+   *[other] Donner { $n } étoiles
+}
+stars-given = { $n ->
+    [one] Étoile donnée
+   *[other] { $n } étoiles données
+}. { $first } reçoit une note dans sa boîte
+stars-take-back-title = { $n ->
+    [one] Reprendre cette étoile ?
+   *[other] Reprendre ces { $n } étoiles ?
+}
+stars-take-back-body = Le profil public de { $first } affiche { $n ->
+    [one] une étoile
+   *[other] { $n } étoiles
+} de moins. Le journal garde leur raison.
 stars-take-back = Reprendre
-stars-taken-back = Étoile reprise. Le journal la garde.
+stars-taken-back = { $n ->
+    [one] Étoile reprise
+   *[other] { $n } étoiles reprises
+}. Le journal le garde.
 stars-not-saved = Pas enregistré. Réessaie. Erreur { $code }
 notify-dialog-title = Envoyer une notification à { $name }
 notify-sent-to = Envoyée à { $first }. Dans sa boîte

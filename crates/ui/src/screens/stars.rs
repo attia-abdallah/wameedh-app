@@ -1,10 +1,10 @@
 //! P0.49 Give a star, inside the Person page's Points and stars tab (PC, 242:112581):
 //! Points (only admins see these: the total, then QR check-ins, tickets done and
-//! volunteering) and Stars (Give a star, each star with what it was for, who gave it and
-//! when, More to take it back), two 460 columns 32 apart. Give a star (242:112985), star
-//! given (242:113063), take a star back (242:113496).
-//! R151: what a star was for stays here and in the log; the public profile shows only how
-//! many.
+//! volunteering) and Stars (Give stars, each giving with how many, who and when, More to
+//! take it back), two 460 columns 32 apart. Give stars (242:112985), stars given
+//! (242:113063), take stars back (242:113496).
+//! abdallah, 16 Dec: give 1 to 10 at once; what they were for is for the log only, not
+//! shown here or on the public profile (which shows how many, R151).
 
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
@@ -40,8 +40,8 @@ pub fn PointsAndStars(
     #[prop(into)]
     name: Signal<String>,
     on_give: Callback<()>,
-    /// Take back: (star id, what it was for).
-    on_take_back: Callback<(String, String)>,
+    /// Take back: (giving id, how many stars).
+    on_take_back: Callback<(String, u32)>,
     on_retry: Callback<()>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
@@ -107,19 +107,21 @@ pub fn PointsAndStars(
                                 None => day,
                             };
                             let mut a = FluentArgs::new();
-                            a.set("reason", st.reason.clone());
+                            a.set("n", st.count);
+                            let how_many = t(lang, "stars-count", Some(&a));
+                            a.set("when", caption.clone());
                             let more = t(lang, "stars-more", Some(&a));
-                            let (id, reason) = (st.id.clone(), st.reason.clone());
+                            let (id, count) = (st.id.clone(), st.count);
                             view! {
                                 <li class="stars-star">
                                     <IconView icon=Icon::Star size=20 />
                                     <span class="stars-star-text">
-                                        <span class="t-body">{st.reason.clone()}</span>
+                                        <span class="t-body">{how_many}</span>
                                         <span class="t-caption stars-star-by">{caption}</span>
                                     </span>
                                     {gives.then(|| view! {
                                         <IconButton icon=Icon::More label=more
-                                            on_click=Callback::new(move |_| on_take_back.run((id.clone(), reason.clone()))) />
+                                            on_click=Callback::new(move |_| on_take_back.run((id.clone(), count))) />
                                     })}
                                 </li>
                             }
@@ -158,22 +160,28 @@ pub fn PointsAndStars(
     }
 }
 
-/// Give a star (242:112985): what it's for, then Give the star.
+/// The most stars one giving carries.
+pub const MOST_STARS: u32 = 10;
+
+/// Give stars (242:112985): how many (1 to 10), what it's for (the log only), then Give.
 #[component]
 pub fn GiveStarSheet(
     open: RwSignal<bool>,
     #[prop(into)] name: Signal<String>,
     #[prop(into)] busy: Signal<bool>,
-    on_give: Callback<String>,
-    #[prop(optional)] start: Option<&'static str>,
+    /// (what it's for, how many).
+    on_give: Callback<(String, u32)>,
+    #[prop(optional)] start: Option<(&'static str, u32)>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
-    let reason = RwSignal::new(start.unwrap_or_default().to_string());
+    let reason = RwSignal::new(start.map(|s| s.0).unwrap_or_default().to_string());
+    let count = RwSignal::new(start.map_or(1, |s| s.1));
     let tried = RwSignal::new(false);
     Effect::new(move |_| {
         if open.get() && start.is_none() {
             reason.set(String::new());
+            count.set(1);
             tried.set(false);
         }
     });
@@ -186,41 +194,66 @@ pub fn GiveStarSheet(
         a.set("name", name.get());
         t(ui.lang.get(), "stars-give-title", Some(&a))
     });
+    let give_label = Signal::derive(move || {
+        let mut a = FluentArgs::new();
+        a.set("n", count.get());
+        t(ui.lang.get(), "stars-give", Some(&a))
+    });
     let give = Callback::new(move |_| {
         tried.set(true);
         let r = reason.get_untracked().trim().to_string();
         if !r.is_empty() {
-            on_give.run(r);
+            on_give.run((r, count.get_untracked()));
         }
     });
+    let id = "stars-how-many";
     view! {
         <Sheet open=open title=title form=true
             actions=Box::new(move || view! {
                 <Button label=tr("notify-cancel") kind=ButtonKind::Quiet on_click=Callback::new(move |_| open.set(false)) />
-                <Button label=tr("stars-give") busy=busy on_click=give />
+                <Button label=give_label busy=busy on_click=give />
             }.into_any())>
-            <TextField label=tr("stars-reason") value=reason error=error autocomplete="off" />
+            <div class="stars-how-many" role="group" aria-labelledby=id>
+                <span class="t-label stars-how-label" id=id>{tr("stars-how-many")}</span>
+                <div class="stars-stepper">
+                    <Button label=Signal::stored("−".to_string()) kind=ButtonKind::Secondary
+                        disabled=Signal::derive(move || count.get() <= 1)
+                        on_click=Callback::new(move |_| count.update(|c| *c = (*c).saturating_sub(1).max(1))) />
+                    <output class="stars-count t-title" aria-live="polite">{move || count.get().to_string()}</output>
+                    <Button label=Signal::stored("+".to_string()) kind=ButtonKind::Secondary
+                        disabled=Signal::derive(move || count.get() >= MOST_STARS)
+                        on_click=Callback::new(move |_| count.update(|c| *c = (*c + 1).min(MOST_STARS))) />
+                </div>
+            </div>
+            <TextField label=tr("stars-reason") value=reason error=error helper=tr("stars-reason-log")
+                autocomplete="off" />
         </Sheet>
     }
 }
 
-/// Take a star back (242:113496).
+/// Take stars back (242:113496): the whole giving.
 #[component]
 pub fn TakeBackSheet(
     open: RwSignal<bool>,
     #[prop(into)] name: Signal<String>,
+    /// How many stars the giving carries.
+    #[prop(into)]
+    count: Signal<u32>,
     #[prop(into)] busy: Signal<bool>,
     on_take_back: Callback<()>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
-    let body = Signal::derive(move || {
+    let args = move || {
         let mut a = FluentArgs::new();
         a.set("first", first_name(&name.get()));
-        t(ui.lang.get(), "stars-take-back-body", Some(&a))
-    });
+        a.set("n", count.get());
+        a
+    };
+    let title = Signal::derive(move || t(ui.lang.get(), "stars-take-back-title", Some(&args())));
+    let body = Signal::derive(move || t(ui.lang.get(), "stars-take-back-body", Some(&args())));
     view! {
-        <Sheet open=open title=tr("stars-take-back-title") body=body form=true
+        <Sheet open=open title=title body=body form=true
             actions=Box::new(move || view! {
                 <Button label=tr("notify-cancel") kind=ButtonKind::Quiet on_click=Callback::new(move |_| open.set(false)) />
                 <Button label=tr("stars-take-back") kind=ButtonKind::Destructive busy=busy on_click=on_take_back />

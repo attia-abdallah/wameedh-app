@@ -367,7 +367,7 @@ person-tab-powers = الصلاحيات
 person-tab-points = النقاط والنجوم
 person-tab-attendance = الحضور
 person-tab-log = السجل
-person-give-star = منح نجمة
+person-give-star = امنح نجومًا
 person-notify = إرسال إشعار
 person-suspend = تعليق
 person-answers = إجابات الملف الشخصي
@@ -1020,18 +1020,48 @@ stars-checkins = تسجيلات QR، { $n }
 stars-tickets = تذاكر منجزة، { $n }
 stars-volunteering = تطوع، { $n }
 stars-stars = النجوم
-stars-more = المزيد عن «{ $reason }»
-stars-note = تظهر النجوم في الملف العام لـ{ $first }.
+stars-more = المزيد: { $when }
+stars-note = تظهر النجوم في الملف العام لـ{ $first }. يبقى سببها في السجل وحده.
 stars-error = لم تُحمَّل النقاط والنجوم
-stars-give-title = منح { $name } نجمة
+stars-give-title = نجوم لـ{ $name }
 stars-reason = لماذا
+stars-reason-log = يحتفظ به السجل وحده
+stars-how-many = كم نجمة
+stars-count = { $n ->
+    [one] نجمة واحدة
+    [two] نجمتان
+    [few] { $n } نجوم
+   *[other] { $n } نجمة
+}
 stars-reason-missing = اكتب لماذا
-stars-give = منح النجمة
-stars-given = مُنحت النجمة. يصل { $first } تنبيه في صندوق الوارد
-stars-take-back-title = استرجاع هذه النجمة؟
-stars-take-back-body = يُظهر الملف العام لـ{ $first } نجمة أقل. يحتفظ السجل بسببها.
+stars-give = { $n ->
+    [one] امنح نجمة واحدة
+    [two] امنح نجمتين
+    [few] امنح { $n } نجوم
+   *[other] امنح { $n } نجمة
+}
+stars-given = { $n ->
+    [one] مُنحت النجمة
+    [two] مُنحت نجمتان
+    [few] مُنحت { $n } نجوم
+   *[other] مُنحت { $n } نجمة
+}. يصل { $first } تنبيه في صندوق الوارد
+stars-take-back-title = { $n ->
+    [one] استرجاع هذه النجمة؟
+    [two] استرجاع هاتين النجمتين؟
+   *[other] استرجاع هذه النجوم الـ{ $n }؟
+}
+stars-take-back-body = يُظهر الملف العام لـ{ $first } { $n ->
+    [one] نجمة أقل
+    [two] نجمتين أقل
+    [few] { $n } نجوم أقل
+   *[other] { $n } نجمة أقل
+}. يحتفظ السجل بالسبب.
 stars-take-back = استرجاع
-stars-taken-back = استُرجعت النجمة. يحتفظ بها السجل.
+stars-taken-back = { $n ->
+    [one] استُرجعت النجمة
+   *[other] استُرجعت { $n } نجوم
+}. يحتفظ بها السجل.
 stars-not-saved = لم يُحفظ. حاول مجددًا. الخطأ { $code }
 notify-dialog-title = إرسال إشعار إلى { $name }
 notify-sent-to = أُرسل إلى { $first }. في صندوق الوارد

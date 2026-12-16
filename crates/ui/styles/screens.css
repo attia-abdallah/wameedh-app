@@ -1135,3 +1135,10 @@ button.handover-body { cursor: pointer; }
 .wm-phone { padding: 0 var(--space-16) var(--space-24); }
 .wm-phone > .btn { inline-size: 100%; }
 .nw-form { display: contents; }
+/* P0.49 Give stars (abdallah, 16 Dec): How many, then a stepper of two 48 square
+   secondary buttons with the count between them, 16 apart. */
+.stars-how-many { display: flex; flex-direction: column; gap: var(--space-8); }
+.stars-how-label { color: var(--ink); }
+.stars-stepper { display: flex; align-items: center; gap: var(--space-16); }
+.stars-stepper > .btn { inline-size: 48px; min-inline-size: 48px; padding-inline: 0; }
+.stars-count { min-inline-size: 32px; text-align: center; color: var(--ink); font-variant-numeric: tabular-nums; }

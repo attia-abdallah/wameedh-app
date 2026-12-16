@@ -870,9 +870,9 @@ pub fn PersonPreview(state: String) -> impl IntoView {
         "points": { "checkins": 41, "checkin_points": 205, "tickets": 6, "ticket_points": 90,
                     "volunteering": 3, "volunteering_points": 45 },
         "stars": [
-            { "id": "s1", "reason": "Ran the photo booth alone at the open day", "by": "Nour Hamidi", "at": "2026-12-01" },
-            { "id": "s2", "reason": "Every Roboko 2026 picture tagged in two days", "by": "Abdallah Attia", "at": "2026-11-25" },
-            { "id": "s3", "reason": "Taught the soldering session when the mentor was ill", "by": "Yacine Ouali", "at": "2026-11-09" }
+            { "id": "s1", "count": 2, "by": "Nour Hamidi", "at": "2026-12-01" },
+            { "id": "s2", "count": 1, "by": "Abdallah Attia", "at": "2026-11-25" },
+            { "id": "s3", "count": 3, "by": "Yacine Ouali", "at": "2026-11-09" }
         ],
         "gives": true
     }))
@@ -880,7 +880,7 @@ pub fn PersonPreview(state: String) -> impl IntoView {
     let stars = StoredValue::new(stars);
     let star_msg = (state == "stargiven").then(|| crate::screens::past_years::YearMessage {
         ok: true,
-        text: "Star given. Amina gets a note in Inbox".into(),
+        text: "2 stars given. Amina gets a note in Inbox".into(),
     });
     let give_open = RwSignal::new(state == "givestar");
     let take_open = RwSignal::new(state == "takeback");
@@ -891,8 +891,8 @@ pub fn PersonPreview(state: String) -> impl IntoView {
                 message=Signal::stored(star_msg.clone()) name=full_name
                 on_give=Callback::new(|_| ()) on_take_back=Callback::new(|_| ()) on_retry=Callback::new(|_| ()) />
             <GiveStarSheet open=give_open name=full_name busy=Signal::stored(false) on_give=Callback::new(|_| ())
-                start="Ran the photo booth alone at the open day" />
-            <TakeBackSheet open=take_open name=full_name busy=Signal::stored(false) on_take_back=Callback::new(|_| ()) />
+                start=("Ran the photo booth alone at the open day", 2) />
+            <TakeBackSheet open=take_open name=full_name count=2u32 busy=Signal::stored(false) on_take_back=Callback::new(|_| ()) />
         }
     });
     let points_tab = StoredValue::new(points_tab);

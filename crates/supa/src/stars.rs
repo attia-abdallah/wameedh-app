@@ -1,6 +1,7 @@
 //! P0.49 Give a star: the Person page's Points and stars tab (`public.person_stars`),
-//! give one (`give_star`), take one back (`take_back_star`). The reason stays on the
-//! admin side and in the log; the public profile shows only how many (R151).
+//! give 1 to 10 at once (`give_star`), take a giving back (`take_back_star`). What they
+//! were for is for the log only (abdallah, 16 Dec): the tab shows how many, who and when;
+//! the public profile shows how many (R151).
 
 use serde::Deserialize;
 use serde_json::json;
@@ -25,10 +26,16 @@ impl Points {
     }
 }
 
+fn one() -> u32 {
+    1
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
 pub struct Star {
     pub id: String,
-    pub reason: String,
+    /// How many stars this giving carries (1 to 10).
+    #[serde(default = "one")]
+    pub count: u32,
     /// Who gave it, when they still have an account.
     #[serde(default)]
     pub by: Option<String>,
@@ -65,11 +72,12 @@ impl Supa {
         session: &Session,
         person: &str,
         reason: &str,
+        count: u32,
     ) -> Result<(), ErrorCode> {
         self.rpc(
             session,
             "give_star",
-            json!({ "target": person, "reason": reason }),
+            json!({ "target": person, "reason": reason, "count": count }),
         )
         .await
         .map(|_| ())
@@ -91,12 +99,14 @@ mod tests {
         let s: PersonStars = serde_json::from_value(json!({
             "points": { "checkins": 41, "checkin_points": 205, "tickets": 6, "ticket_points": 90,
                         "volunteering": 3, "volunteering_points": 45 },
-            "stars": [{ "id": "s1", "reason": "Ran the photo booth", "by": "Nour Hamidi", "at": "2026-12-01" }],
+            "stars": [{ "id": "s1", "count": 3, "by": "Nour Hamidi", "at": "2026-12-01" },
+                      { "id": "s2", "by": "Lina Kaci", "at": "2026-11-25" }],
             "gives": true
         }))
         .unwrap();
         assert_eq!(s.points.unwrap().total(), 340);
-        assert_eq!(s.stars.unwrap().len(), 1);
+        let stars = s.stars.unwrap();
+        assert_eq!((stars[0].count, stars[1].count), (3, 1));
         let none: PersonStars = serde_json::from_value(json!({ "gives": false })).unwrap();
         assert!(none.points.is_none() && none.stars.is_none());
     }

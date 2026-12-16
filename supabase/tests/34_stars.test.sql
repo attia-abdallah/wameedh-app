@@ -26,7 +26,7 @@ select throws_ok($$select public.give_star('00000000-0000-7000-8000-000000003402
 select public.give_star('00000000-0000-7000-8000-000000003402', 'Ran the photo booth alone at the open day');
 select public.give_star('00000000-0000-7000-8000-000000003402', 'Taught the soldering session');
 select is(jsonb_array_length(public.person_stars('00000000-0000-7000-8000-000000003402') -> 'stars'), 2,
-  'the admin side lists both, with their reasons');
+  'the admin side lists both');
 select is(public.person_stars('00000000-0000-7000-8000-000000003402') -> 'stars' -> 0 ->> 'by', 'Nour Hamidi',
   'and who gave each');
 

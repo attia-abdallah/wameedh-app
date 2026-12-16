@@ -356,7 +356,7 @@ person-tab-powers = Powers
 person-tab-points = Points and stars
 person-tab-attendance = Attendance
 person-tab-log = Log
-person-give-star = Give a star
+person-give-star = Give stars
 person-notify = Send a notification
 person-suspend = Suspend
 person-answers = Profile answers
@@ -1024,18 +1024,39 @@ stars-checkins = QR check-ins, { $n }
 stars-tickets = Tickets done, { $n }
 stars-volunteering = Volunteering, { $n }
 stars-stars = Stars
-stars-more = More for “{ $reason }”
-stars-note = Stars show on { $first }’s public profile.
+stars-more = More: { $when }
+stars-note = Stars show on { $first }’s public profile. What each was for stays in the log.
 stars-error = Points and stars didn’t load
-stars-give-title = Give { $name } a star
+stars-give-title = Stars for { $name }
 stars-reason = What it’s for
+stars-reason-log = Only the log keeps this
+stars-how-many = How many
+stars-count = { $n ->
+    [one] 1 star
+   *[other] { $n } stars
+}
 stars-reason-missing = Say what it’s for
-stars-give = Give the star
-stars-given = Star given. { $first } gets a note in Inbox
-stars-take-back-title = Take back this star?
-stars-take-back-body = { $first }’s public profile shows one star less. The log keeps what it was for.
+stars-give = { $n ->
+    [one] Give 1 star
+   *[other] Give { $n } stars
+}
+stars-given = { $n ->
+    [one] Star given
+   *[other] { $n } stars given
+}. { $first } gets a note in Inbox
+stars-take-back-title = { $n ->
+    [one] Take back this star?
+   *[other] Take back these { $n } stars?
+}
+stars-take-back-body = { $first }’s public profile shows { $n ->
+    [one] one star less. The log keeps what it was for.
+   *[other] { $n } fewer stars. The log keeps what they were for.
+}
 stars-take-back = Take back
-stars-taken-back = Star taken back. The log keeps it.
+stars-taken-back = { $n ->
+    [one] Star taken back
+   *[other] { $n } stars taken back
+}. The log keeps it.
 stars-not-saved = Not saved. Try again. Error { $code }
 notify-dialog-title = Send { $name } a notification
 notify-sent-to = Sent to { $first }. It’s in their Inbox

@@ -122,6 +122,7 @@ Everything that waits for you, and every decision taken while you were away. Eac
 
 ## Calls I made (overrule any)
 
+- **Give stars, several at once (you, 16 Dec).** Figma first, all 16 star frames (Night and Frostlight, en, fr, ar): "Give stars" opens "Stars for Amina Belkacem" with How many [− 2 +] (1 to 10), What it’s for (caption "Only the log keeps this"), and "Give 2 stars". The tab lists each giving as "2 stars", who and the day, never the reason; the footer adds "What each was for stays in the log." Take back takes the whole giving ("Take back these 2 stars?"). The public profile counts every star. Inbox notes say how many, never why. Database: `stars.count`, `give_star(target, reason, count)`, `person_stars` without reasons (migration star_count, test 40). Arabic plurals: نجمة واحدة, نجمتان, 3 نجوم.
 - **Session summary, 16 Dec night (for your review).**
   - **Public profile (P0.45)**: built, checked, live; its database change applied to production.
   - **Send a notification (P0.46)**: built and checked; the new "Send notifications" power; emails through the club Gmail. Its database change goes to production once CI passes.
