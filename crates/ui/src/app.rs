@@ -1403,7 +1403,7 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::manage::ManagePreview state=state /></main> }
             .into_any();
     }
-    // address: #person-{full,titles,powers,loading,error,long}[-ar|-fr][-day][-phone] | P0.31 Person | Figma's Amina Belkacem (73:13663) | lang day phone
+    // address: #person-{full,titles,powers,loading,error,long,log,note,posts,postson,postserror,postslog}[-ar|-fr][-day][-phone] | P0.31 Person | Figma's Amina Belkacem (73:13663) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
         .location()
@@ -3331,6 +3331,153 @@ fn AppShell(
         }
     });
     let points_tab = StoredValue::new(points_tab);
+    // P0.31 Log tab (73:14156): the entries about this person; the app admin's notes (R17).
+    use crate::screens::person_log::{LogNoteSheet, LogState, PersonLog, PostsReasonSheet};
+    let log_state = RwSignal::new(LogState::Loading);
+    let shows_log = Signal::derive(move || account.powers.with(|p| p.get("audit_log").view));
+    let log_notes = Signal::derive(move || account.powers.with(|p| p.app_admin));
+    let note_open = RwSignal::new(false);
+    let note_entry = RwSignal::new(0i64);
+    let note_start = RwSignal::new(String::new());
+    let note_busy = RwSignal::new(false);
+    let load_log = move |id: String| {
+        log_state.set(LogState::Loading);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                log_state.set(LogState::Error("D-503".into()));
+                return;
+            };
+            let got = supa.person_log(&s, &id).await;
+            if person_open.get_untracked().as_deref() == Some(id.as_str()) {
+                log_state.set(match got {
+                    Ok(list) => LogState::Ready(list),
+                    Err(code) => LogState::Error(code.as_str().into()),
+                });
+            }
+        });
+    };
+    Effect::new(move |_| {
+        let on = person_tab.get() == PersonTab::Log;
+        if let (true, Some(id)) = (on, person_open.get()) {
+            load_log(id);
+        }
+    });
+    let save_note = Callback::new(move |note: String| {
+        let Some(id) = person_open.get_untracked() else {
+            return;
+        };
+        let entry = note_entry.get_untracked();
+        note_busy.set(true);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                note_busy.set(false);
+                return;
+            };
+            let got = supa.set_log_note(&s, entry, &note).await;
+            note_busy.set(false);
+            if got.is_ok() {
+                note_open.set(false);
+                load_log(id);
+            }
+        });
+    });
+    let log_tab = StoredValue::new(ViewFn::from(move || {
+        view! {
+            <PersonLog state=log_state catalogue=catalogue notes=log_notes
+                phone=!crate::screens::shell::use_pc().get_untracked()
+                on_note=Callback::new(move |(entry, note): (i64, String)| {
+                    note_entry.set(entry);
+                    note_start.set(note);
+                    note_open.set(true);
+                })
+                on_retry=Callback::new(move |_| {
+                    if let Some(id) = person_open.get_untracked() {
+                        load_log(id);
+                    }
+                }) />
+        }
+    }));
+    // "Doesn't want to appear in posts" (174:79936): on asks why; off saves at once.
+    let posts_on = RwSignal::new(false);
+    let posts_saved = RwSignal::new(false);
+    let posts_open = RwSignal::new(false);
+    let posts_busy = RwSignal::new(false);
+    let posts_error = RwSignal::new(None::<String>);
+    let switches_posts = Signal::derive(move || {
+        account
+            .powers
+            .with(|p| p.get("people").edit || p.get("pictures").edit)
+    });
+    Effect::new(move |_| {
+        let saved = person_state.with(|st| match st {
+            PageState::Ready(p) => p.admin_value("no_posts").as_deref() == Some("true"),
+            _ => false,
+        });
+        posts_saved.set(saved);
+        posts_on.set(saved);
+        posts_error.set(None);
+    });
+    let save_posts = move |on: bool, why: String| {
+        let Some(id) = person_open.get_untracked() else {
+            return;
+        };
+        posts_busy.set(true);
+        posts_error.set(None);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                posts_busy.set(false);
+                posts_error.set(Some("D-503".into()));
+                posts_on.set(posts_saved.get_untracked());
+                return;
+            };
+            let got = supa.set_no_posts(&s, &id, on, &why).await;
+            let page = match got {
+                Ok(()) => supa.person_page(&s, &id).await.ok(),
+                Err(_) => None,
+            };
+            // Saved first, so closing the sheet doesn't put the switch back.
+            if got.is_ok() {
+                posts_saved.set(on);
+            }
+            posts_busy.set(false);
+            posts_open.set(false);
+            match got {
+                Ok(()) => {
+                    if let Some(p) =
+                        page.filter(|_| person_open.get_untracked().as_deref() == Some(id.as_str()))
+                    {
+                        person_state.set(PageState::Ready(Box::new(p)));
+                    }
+                }
+                Err(code) => {
+                    posts_error.set(Some(code.as_str().into()));
+                    posts_on.set(posts_saved.get_untracked());
+                }
+            }
+        });
+    };
+    Effect::new(move |_| {
+        let on = posts_on.get();
+        if on == posts_saved.get_untracked() || posts_busy.get_untracked() {
+            return;
+        }
+        if on {
+            posts_open.set(true);
+        } else {
+            save_posts(false, String::new());
+        }
+    });
+    let posts_first = Signal::derive(move || {
+        person_name
+            .get()
+            .split_whitespace()
+            .next()
+            .unwrap_or_default()
+            .to_string()
+    });
     let person_screen = move |phone: bool| {
         let d = js_sys::Date::new_0();
         let today = (d.get_full_year() as i32, d.get_month() + 1, d.get_date());
@@ -3357,6 +3504,10 @@ fn AppShell(
                 first=unlock_first state=unlock_state on_unlock=unlock_now />
             <GiveStarSheet open=star_give_open name=person_name busy=star_busy on_give=give_star />
             <TakeBackSheet open=star_take_open name=person_name busy=star_busy on_take_back=take_back_star />
+            <LogNoteSheet open=note_open start=note_start busy=note_busy on_save=save_note />
+            <PostsReasonSheet open=posts_open first=posts_first busy=posts_busy
+                on_save=Callback::new(move |why: String| save_posts(true, why))
+                on_cancel=Callback::new(move |_| posts_on.set(posts_saved.get_untracked())) />
             {move || (!phone && notify_dialog.get()).then(|| view! {
                 <SendNotification
                     to=Signal::derive(move || notify_to.with(|t| t.as_ref().map(|t| t.1.clone()).unwrap_or_default()))
@@ -3368,6 +3519,8 @@ fn AppShell(
                 done=person_done
                 unlocks=unlocks points_tab=points_tab.get_value() gives_stars=gives_stars
                 shows_points=shows_points
+                log_tab=log_tab.get_value() shows_log=shows_log
+                posts=posts_on switches_posts=switches_posts admin_error=posts_error
                 on_star=Callback::new(move |_| {
                     person_tab.set(PersonTab::Points);
                     star_give_open.set(true);

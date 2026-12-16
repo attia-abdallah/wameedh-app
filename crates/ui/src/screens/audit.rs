@@ -202,6 +202,10 @@ pub fn what(lang: Lang, cat: &Catalogue, e: &AuditEntry) -> String {
         "account_reopened" => "audit-what-account_reopened",
         "board_saved" => "audit-what-board_saved",
         "answer_unlocked" => "audit-what-answer_unlocked",
+        "star_given" => "audit-what-star_given",
+        "star_taken_back" => "audit-what-star_taken_back",
+        "posts_on" => "audit-what-posts_on",
+        "posts_off" => "audit-what-posts_off",
         _ => "audit-what-other",
     };
     let mut text = t(lang, key, Some(&a));
@@ -232,6 +236,10 @@ fn kind_name(lang: Lang, kind: &str) -> String {
         "account_reopened" => "audit-kind-account_reopened",
         "board_saved" => "audit-kind-board_saved",
         "answer_unlocked" => "audit-kind-answer_unlocked",
+        "star_given" => "audit-kind-star_given",
+        "star_taken_back" => "audit-kind-star_taken_back",
+        "posts_on" => "audit-kind-posts_on",
+        "posts_off" => "audit-kind-posts_off",
         _ => "audit-kind-other",
     };
     t(lang, key, None)

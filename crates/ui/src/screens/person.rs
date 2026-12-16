@@ -291,9 +291,26 @@ pub fn Person(
     /// Holds the points or the stars and badges power: the tab shows.
     #[prop(optional, into)]
     shows_points: Option<Signal<bool>>,
+    /// The Log tab's body (73:14156).
+    #[prop(optional, into)]
+    log_tab: Option<ViewFn>,
+    /// Reads the audit log: the Log tab shows.
+    #[prop(optional, into)]
+    shows_log: Option<Signal<bool>>,
+    /// "Doesn't want to appear in posts", owned by the caller: switching it on asks why
+    /// (174:79936). Without it the switch only shows the saved value.
+    #[prop(optional)]
+    posts: Option<RwSignal<bool>>,
+    /// May switch it (the people or pictures power, edit).
+    #[prop(optional, into)]
+    switches_posts: Option<Signal<bool>>,
+    /// "It didn't save. Try again. Error D-500" above Filled by admins (174:80332).
+    #[prop(optional, into)]
+    admin_error: Signal<Option<String>>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let has_points = points_tab.is_some();
+    let has_log = log_tab.is_some();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
     let page = Memo::new(move |_| match state.get() {
         PageState::Ready(p) => Some(*p),
@@ -349,7 +366,8 @@ pub fn Person(
         let items = PersonTab::shown(phone)
             .iter()
             .filter(|&&k| {
-                k != PersonTab::Points || (has_points && shows_points.is_none_or(|s| s.get()))
+                (k != PersonTab::Points || (has_points && shows_points.is_none_or(|s| s.get())))
+                    && (k != PersonTab::Log || (has_log && shows_log.is_none_or(|s| s.get())))
             })
             .map(|&k| {
                 view! {
@@ -404,12 +422,28 @@ pub fn Person(
                 }
             })
             .collect_view();
+        let this_year = js_sys::Date::new_0().get_full_year() as i32;
+        let posts_line = p
+            .admin
+            .iter()
+            .find(|f| f.key == "no_posts")
+            .and_then(|f| crate::screens::person_log::posts_line(lang, f, this_year));
         let admin = admin_rows(lang, &p)
             .into_iter()
             .map(|(key, label, value)| {
                 if key == "no_posts" {
-                    let on = RwSignal::new(value == "true");
-                    view! { <ListRow title=label end=RowEnd::Switch(on) /> }.into_any()
+                    let on = posts.unwrap_or_else(|| RwSignal::new(value == "true"));
+                    let lock = switches_posts.map(|s| Signal::derive(move || !s.get()));
+                    match lock {
+                        Some(off) => view! {
+                            <div class="row">
+                                <span class="row-text"><span class="row-title t-body">{label.clone()}</span></span>
+                                <crate::controls::Switch on=on label=Signal::stored(label) disabled=off />
+                            </div>
+                        }
+                        .into_any(),
+                        None => view! { <ListRow title=label end=RowEnd::Switch(on) /> }.into_any(),
+                    }
                 } else {
                     view! { <ListRow title=label end=RowEnd::Value(Signal::stored(value)) /> }
                         .into_any()
@@ -474,11 +508,22 @@ pub fn Person(
                     <ListCard>{answers}</ListCard>
                 </section>
                 <section class="person-column">
+                    {move || admin_error.get().map(|code| {
+                        let mut a = FluentArgs::new();
+                        a.set("code", code);
+                        view! {
+                            <p class="form-message form-message-error t-label-regular" role="alert">
+                                <IconView icon=Icon::Alert size=18 />
+                                <span>{t(ui.lang.get(), "posts-not-saved", Some(&a))}</span>
+                            </p>
+                        }
+                    })}
                     {match on_add_field {
                         Some(cb) => view! { <SectionHeader title=tr("person-admin-fields") action=tr("person-add-field") on_action=cb /> }.into_any(),
                         None => view! { <SectionHeader title=tr("person-admin-fields") /> }.into_any(),
                     }}
                     <ListCard>{admin}</ListCard>
+                    {posts_line.map(|l| view! { <p class="person-posts-line t-caption">{l}</p> })}
                     {(!p.notes.is_empty() || on_add_note.is_some()).then(|| match on_add_note {
                         Some(cb) => view! { <SectionHeader title=tr("person-notes") action=tr("person-add-note") on_action=cb /> }.into_any(),
                         None => view! { <SectionHeader title=tr("person-notes") /> }.into_any(),
@@ -633,7 +678,11 @@ pub fn Person(
                 Some(v) => v.run().into_any(),
                 None => ().into_any(),
             },
-            // Attendance and Log come with their phases.
+            PersonTab::Log => match &log_tab {
+                Some(v) => v.run().into_any(),
+                None => ().into_any(),
+            },
+            // Attendance comes with its phase.
             _ => ().into_any(),
         },
     }
@@ -746,7 +795,12 @@ pub fn PersonPreview(state: String) -> impl IntoView {
               "options": [{ "value": "female", "en": "Female", "fr": "Femme", "ar": "أنثى" }], "value": "female" },
             { "key": "member_card", "kind": "short_text", "label": { "en": "Member card", "fr": "Carte de membre", "ar": "بطاقة العضو" }, "value": "W-0142" },
             { "key": "joined", "kind": "month", "label": { "en": "Joined the club", "fr": "A rejoint le club", "ar": "انضم إلى النادي" }, "value": "2025-10" },
-            { "key": "no_posts", "kind": "switch", "label": { "en": "Doesn’t want to appear in posts", "fr": "Ne veut pas apparaître dans les publications", "ar": "لا يريد الظهور في المنشورات" }, "value": false }
+            if matches!(state.as_str(), "postson" | "postslog") {
+                serde_json::json!({ "key": "no_posts", "kind": "switch", "label": { "en": "Doesn’t want to appear in posts", "fr": "Ne veut pas apparaître dans les publications", "ar": "لا يريد الظهور في المنشورات" }, "value": true,
+                  "reason": "Told the media team during session 2 of Embedded Systems", "set_by": "Rania Saidi", "via_media": true, "since": "2026-12-08" })
+            } else {
+                serde_json::json!({ "key": "no_posts", "kind": "switch", "label": { "en": "Doesn’t want to appear in posts", "fr": "Ne veut pas apparaître dans les publications", "ar": "لا يريد الظهور في المنشورات" }, "value": false })
+            }
         ],
         "notes": [
             { "id": "n1", "body": if ar { "موثوقة جدًا في طاولة الإعلام يوم الأبواب المفتوحة. اطلبوها لروبوكو 2027." } else if long { "Very reliable at the media table during the open day, stayed until the end to pack the cameras and the tripods, and trained two new members on the lights. Ask her for Roboko 2027, and for the photo wall at the next exposition." } else { "Very reliable at the media table during the open day. Ask her for Roboko 2027." },
@@ -782,7 +836,9 @@ pub fn PersonPreview(state: String) -> impl IntoView {
             { "key": "check_in", "sort": 4, "per_event": true, "grp": "workshops",
               "name": { "en": "Check-in", "fr": "Pointage", "ar": "تسجيل الحضور" } },
             { "key": "project_tickets", "sort": 5, "per_event": false, "grp": "projects",
-              "name": { "en": "Answer project tickets", "fr": "Répondre aux tickets des projets", "ar": "الرد على تذاكر المشاريع" } }
+              "name": { "en": "Answer project tickets", "fr": "Répondre aux tickets des projets", "ar": "الرد على تذاكر المشاريع" } },
+            { "key": "pictures", "sort": 6, "per_event": false, "grp": "media",
+              "name": { "en": "Media", "fr": "Média", "ar": "الإعلام" } }
         ]
     }))
     .unwrap();
@@ -795,6 +851,7 @@ pub fn PersonPreview(state: String) -> impl IntoView {
         "titles" => PersonTab::Titles,
         "powers" => PersonTab::Powers,
         "points" | "givestar" | "stargiven" | "takeback" => PersonTab::Points,
+        "log" | "postslog" | "note" => PersonTab::Log,
         _ => PersonTab::Person,
     });
     // P0.49: Figma's three stars and 340 points.
@@ -829,6 +886,45 @@ pub fn PersonPreview(state: String) -> impl IntoView {
         }
     });
     let points_tab = StoredValue::new(points_tab);
+    // P0.31 Log tab (73:14156), with the posts entry on top once switched on (174:80528).
+    use crate::screens::person_log::{LogNoteSheet, LogState, PersonLog, PostsReasonSheet};
+    let mut entries = vec![
+        serde_json::json!({ "id": 3, "at": "2026-12-03 10:00", "kind": "suspended", "by": "Yacine Ouali",
+            "until": "2027-01-03", "note": "Talked to her first; she agreed." }),
+        serde_json::json!({ "id": 2, "at": "2026-10-01 09:00", "kind": "power_given", "by": "abdallah",
+            "power": "pictures", "view": true, "edit": true }),
+        serde_json::json!({ "id": 1, "at": "2026-11-12 18:00", "kind": "answer_unlocked", "by": "abdallah",
+            "question": { "en": "what she knew about Wameedh", "fr": "ce qu’elle savait de Wameedh", "ar": "ما كانت تعرفه عن وميض" },
+            "note": "Typo; she emailed wameedh.sc@gmail.com" }),
+    ];
+    if state == "postslog" {
+        entries.insert(0, serde_json::json!({ "id": 4, "at": "2026-12-08 16:20", "kind": "posts_on", "by": "Rania Saidi",
+            "reason": "told the media team during session 2 of Embedded Systems" }));
+    }
+    let entries: Vec<wameedh_supa::people::AuditEntry> =
+        serde_json::from_value(serde_json::Value::Array(entries)).unwrap();
+    let log_entries = StoredValue::new(entries);
+    let log_catalogue = catalogue.clone();
+    let note_open = RwSignal::new(state == "note");
+    let log_tab = StoredValue::new(ViewFn::from(move || {
+        view! {
+            <PersonLog state=Signal::stored(LogState::Ready(log_entries.get_value()))
+                catalogue=Signal::stored(log_catalogue.clone()) notes=true
+                on_note=Callback::new(|_| ()) on_retry=Callback::new(|_| ()) phone=!use_pc().get_untracked() />
+            <LogNoteSheet open=note_open start="" busy=Signal::stored(false) on_save=Callback::new(|_| ()) />
+        }
+    }));
+    // "Doesn't want to appear in posts": the reason (174:79936), not saved (174:80332).
+    let posts = RwSignal::new(matches!(state.as_str(), "posts" | "postson" | "postslog"));
+    let posts_open = RwSignal::new(state == "posts");
+    let posts_error = Signal::stored((state == "postserror").then(|| "D-500".to_string()));
+    let posts_sheet = move || {
+        view! {
+            <PostsReasonSheet open=posts_open first=Signal::stored(if ar { "أمينة".to_string() } else { "Amina".to_string() })
+                busy=Signal::stored(false) on_save=Callback::new(|_| ()) on_cancel=Callback::new(|_| ())
+                start="Told the media team during session 2 of Embedded Systems" />
+        }
+    };
     // P0.31 with Send a notification (242:112870) and once sent (242:113261).
     let notify_open = RwSignal::new(state == "notify");
     let done = Signal::stored(
@@ -871,8 +967,10 @@ pub fn PersonPreview(state: String) -> impl IntoView {
                 catalogue=catalogue.get_value() tab=tab known=known photo=no_photo phone=phone
                 on_back=nothing on_retry=nothing on_star=nothing on_notify=nothing
                 on_close_account=nothing closes=true on_suspend=nothing suspends=true on_give_title=nothing gives_titles=true on_give_powers=nothing
-                on_add_field=nothing on_add_note=nothing points_tab=points_tab.get_value() done=done />
+                on_add_field=nothing on_add_note=nothing points_tab=points_tab.get_value() done=done
+                log_tab=log_tab.get_value() posts=posts admin_error=posts_error />
             {notify}
+            {posts_sheet}
         }
     };
     let pc = use_pc();

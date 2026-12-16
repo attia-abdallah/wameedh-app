@@ -94,6 +94,13 @@ Everything that waits for you, and every decision taken while you were away. Eac
 | P0.17 Workshops attended | Shows for members only, "None yet" until phase 1 (as tickets and certificates) | for everyone |
 | P0.44 Fonts on narrower windows | The preview column shrinks so the Arabic choosers stay on screen; the Arabic menu opens inward (your bug report, 16 Dec) | |
 | Handover and Stars live | Both applied to the database 16 Dec after CI passed | |
+| P0.31 Log tab: who sees it | Whoever holds the audit log power (view); the tab hides otherwise. Notes on entries (R17) are the app admin's alone, read and written | the people power |
+| P0.31 Log: Add a note | Opens a small sheet with one field (not drawn); an empty note removes it. The log itself never changes, notes sit beside it | inline field |
+| P0.31 Log: the posts entry | Drawn with who and when under the note line and no hairline below; built like every other entry (who and the day as a caption, the reason above it). Slip fix | as drawn |
+| P0.31 Posts: switching off | Saves at once, no reason asked (only on was drawn with one); the log keeps both | ask a reason too |
+| P0.31 Posts: who switches it | The people power or the pictures power (edit: the media team, vision 341). "from Media" shows when it was set through pictures only | people only |
+| Audit log | Stars given and taken back, and the posts switch, now show in the Audit log too | |
+| P0.18 live | The member card's database part applied 16 Dec after CI passed | |
 
 ## Calls I made (overrule any)
 

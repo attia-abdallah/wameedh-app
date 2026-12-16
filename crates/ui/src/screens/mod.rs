@@ -25,6 +25,7 @@ pub mod past_boards;
 pub mod past_years;
 pub mod people;
 pub mod person;
+pub mod person_log;
 pub mod powers_list;
 pub mod profile_questions;
 pub mod public_profile;

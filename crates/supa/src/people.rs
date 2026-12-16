@@ -132,6 +132,12 @@ pub struct AuditEntry {
     /// An unlocked answer's question (P0.42), in the three languages.
     #[serde(default)]
     pub question: Option<crate::profile::Words>,
+    /// A power given for one event rather than club-wide.
+    #[serde(default)]
+    pub event: Option<bool>,
+    /// R17: the app admin's private note (only the app admin gets it).
+    #[serde(default)]
+    pub note: Option<String>,
 }
 
 /// P0.38: one past mandate's board, in board order.
@@ -582,6 +588,51 @@ impl Supa {
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
     }
 
+    /// P0.31 Log tab: the entries about one person, newest first (the audit log power).
+    pub async fn person_log(
+        &self,
+        session: &Session,
+        person: &str,
+    ) -> Result<Vec<AuditEntry>, ErrorCode> {
+        let v = self
+            .rpc(session, "person_log", json!({ "target": person }))
+            .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// R17: the app admin's note on a log entry; an empty note removes it.
+    pub async fn set_log_note(
+        &self,
+        session: &Session,
+        entry: i64,
+        note: &str,
+    ) -> Result<(), ErrorCode> {
+        self.rpc(
+            session,
+            "set_log_note",
+            json!({ "entry": entry, "note": note }),
+        )
+        .await
+        .map(|_| ())
+    }
+
+    /// "Doesn't want to appear in posts": on needs a reason, for the log.
+    pub async fn set_no_posts(
+        &self,
+        session: &Session,
+        person: &str,
+        on: bool,
+        why: &str,
+    ) -> Result<(), ErrorCode> {
+        self.rpc(
+            session,
+            "set_no_posts",
+            json!({ "target": person, "turn_on": on, "why": if on { Some(why) } else { None } }),
+        )
+        .await
+        .map(|_| ())
+    }
+
     /// P0.40: the profile questions and the admin fields, in order (the app admin).
     pub async fn profile_lists(&self, session: &Session) -> Result<ProfileLists, ErrorCode> {
         let v = self
@@ -942,6 +993,17 @@ pub struct AdminField {
     pub options: Vec<crate::profile::Choice>,
     #[serde(default)]
     pub value: Option<serde_json::Value>,
+    /// Why it was set ("Doesn't want to appear in posts" asks).
+    #[serde(default)]
+    pub reason: Option<String>,
+    /// Who set it, and the day (YYYY-MM-DD).
+    #[serde(default)]
+    pub set_by: Option<String>,
+    #[serde(default)]
+    pub since: Option<String>,
+    /// Set through the pictures power (the media team), not the people one.
+    #[serde(default)]
+    pub via_media: Option<bool>,
 }
 
 /// An internal note (R14).
