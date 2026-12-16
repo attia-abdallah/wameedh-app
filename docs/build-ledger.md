@@ -323,3 +323,133 @@ Shared parts used by these screens (page `1 Components`, 7:80, and `2 Patterns`,
 14 Dec, P0.13 Group: Group after IGEE (all frames) and the new state "not from IGEE" (693:229158 to 693:229627), built (`#profile-full`, `#profile-notigee`, `-ar`), checked side by side. Known difference, older than this: the counter counts the IGEE answer, so the app shows one more answered than Figma (5 of 9 vs 4 of 9).
 
 14 Dec, P0.30 People built, all eight states, phone and PC, en, ar, fr, checked side by side. Figma slip fixed first: the "no power" frames (33:3946 and its copies) said Check-in.
+
+## Phase 1. Creating workshops (Figma page `P1 Creating workshops`, 7:85)
+
+Filled from Figma 16 Dec, before the phase starts: every Night English frame, phone and PC paired by state. P1.10 Manage full is in the phase 0 table (built ahead of order).
+
+| Screen | State | Devices | Figma (phone / pc) | Built | Matched |
+|---|---|---|---|---|---|
+| P1.01 Workshops | full | phone, pc | 73:26936 / 73:27439 | | |
+| P1.01 Workshops | visitor | phone | 73:27025 | | |
+| P1.01 Workshops | day with nothing | phone | 73:27139 | | |
+| P1.01 Workshops | loading | phone, pc | 73:27239 / 138:103353 | | |
+| P1.01 Workshops | offline | phone, pc | 73:27344 / 138:103705 | | |
+| P1.01 Workshops | error | phone, pc | 138:103171 / 138:103536 | | |
+| P1.01 Workshops | long text | phone | 138:103267 | | |
+| P1.02 Search | full | phone, pc | 53:1995 / 453:93698 | | |
+| P1.02 Search | empty, recent | phone, pc | 53:2039 / 453:93885 | | |
+| P1.02 Search | no results | phone, pc | 53:2079 / 453:94067 | | |
+| P1.02 Search | searching | phone, pc | 138:103870 / 453:94823 | | |
+| P1.02 Search | error | phone, pc | 138:103933 / 453:95036 | | |
+| P1.02 Search | offline | phone, pc | 138:103986 / 453:95233 | | |
+| P1.03 Workshop page | full | phone, pc | 55:1796 / 55:3008 | | |
+| P1.03 Workshop page | members only | phone | 55:1890 | | |
+| P1.03 Workshop page | set list | phone | 55:1989 | | |
+| P1.03 Workshop page | not eligible | phone | 55:2088 | | |
+| P1.03 Workshop page | closed | phone | 55:2187 | | |
+| P1.03 Workshop page | applied | phone | 55:2279 | | |
+| P1.03 Workshop page | accepted | phone | 55:2373 | | |
+| P1.03 Workshop page | full, waiting list | phone | 55:2467 | | |
+| P1.03 Workshop page | past | phone | 55:2561 | | |
+| P1.03 Workshop page | public competition, no account | phone | 55:2710 | | |
+| P1.03 Workshop page | long text | phone | 55:2767 | | |
+| P1.03 Workshop page | loading | phone, pc | 55:2861 / 138:104242 | | |
+| P1.03 Workshop page | offline | phone | 55:2908 | | |
+| P1.03 Workshop page | no picture, version 1 | phone | 74:7383 | | |
+| P1.03 Workshop page | no picture, version 2 | phone | 74:7440 | | |
+| P1.03 Workshop page | error | phone, pc | 138:104035 / 138:104469 | | |
+| P1.03 Workshop page | not found | phone | 138:104138 | | |
+| P1.04 Apply | full | phone, pc | 56:2224 / 140:8864 | | |
+| P1.04 Apply | one tap | phone | 56:2183 | | |
+| P1.04 Apply | error | phone, pc | 56:2289 / 140:9360 | | |
+| P1.04 Apply | uploading | phone | 56:2365 | | |
+| P1.04 Apply | sending | phone, pc | 56:2433 / 140:9107 | | |
+| P1.04 Apply | sent | phone | 140:8657 | | |
+| P1.04 Apply | offline | phone | 140:8723 | | |
+| P1.04 Apply | closed meanwhile | phone | 140:8794 | | |
+| P1.05 Application status | full | phone, pc | 56:2500 / 453:33172 | | |
+| P1.05 Application status | accepted | phone, pc | 56:2539 / 453:33393 | | |
+| P1.05 Application status | waiting list | phone, pc | 56:2578 / 453:33614 | | |
+| P1.05 Application status | declined | phone, pc | 56:2617 / 453:33835 | | |
+| P1.05 Application status | withdraw | phone, pc | 138:104682 / 453:34716 | | |
+| P1.05 Application status | withdrawn | phone, pc | 138:104721 / 453:34950 | | |
+| P1.05 Application status | loading | phone, pc | 138:104764 / 453:35172 | | |
+| P1.05 Application status | offline | phone, pc | 138:104819 / 453:35400 | | |
+| P1.06 My tickets | full | phone, pc | 56:2656 / 453:71242 | | |
+| P1.06 My tickets | empty | phone, pc | 56:2708 / 453:71713 | | |
+| P1.06 My tickets | loading | phone, pc | 138:104865 / 453:73582 | | |
+| P1.06 My tickets | offline | phone, pc | 138:104937 / 453:74052 | | |
+| P1.06 My tickets | error | phone, pc | 138:104995 / 453:74529 | | |
+| P1.07 Ticket | full | phone, pc | 377:103089 / 453:80554 | | |
+| P1.07 Ticket | code open | phone, pc | 377:103380 / 453:81261 | | |
+| P1.07 Ticket | offline | phone, pc | 377:103673 / 453:81967 | | |
+| P1.07 Ticket | checked in | phone, pc | 377:103972 / 453:82679 | | |
+| P1.07 Ticket | loading | phone, pc | 377:104267 / 453:83389 | | |
+| P1.10 Manage | loading | phone | 140:9625 | | |
+| P1.10 Manage | nothing for you | phone | 140:9749 | | |
+| P1.10 Manage | error | phone | 140:9850 | | |
+| P1.10 Manage | offline | phone | 140:9960 | | |
+| P1.11 New workshop | full | phone, pc | 457:30056 / 57:3323 | | |
+| P1.11 New workshop | creating | phone, pc | 457:30724 / 140:10066 | | |
+| P1.11 New workshop | error, no name | phone, pc | 457:30893 / 140:10186 | | |
+| P1.11 New workshop | error, name taken | phone, pc | 457:31068 / 140:10312 | | |
+| P1.11 New workshop | error, not created | phone, pc | 457:31243 / 140:10438 | | |
+| P1.12 Workshop editor | full | phone, pc | 57:3634 / 57:3436 | | |
+| P1.12 Workshop editor | loading | phone, pc | 140:11428 / 140:10562 | | |
+| P1.12 Workshop editor | error, not saved | pc | 140:11018 | | |
+| P1.12 Workshop editor | all parts filled | pc | 140:11226 | | |
+| P1.12 Workshop editor | error | phone | 140:11550 | | |
+| P1.13 Basics | full | phone, pc | 58:3594 / 453:4939 | | |
+| P1.13 Basics | saving | phone, pc | 140:11650 / 453:5963 | | |
+| P1.13 Basics | saved | phone, pc | 140:11698 / 453:6221 | | |
+| P1.13 Basics | error, not saved | phone, pc | 140:11748 / 453:6481 | | |
+| P1.13 Basics | offline | phone, pc | 140:11800 / 453:6743 | | |
+| P1.14 Audience | full | phone, pc | 57:3724 / 453:198 | | |
+| P1.14 Audience | nobody matches | phone, pc | 140:11853 / 453:1535 | | |
+| P1.14 Audience | saving | phone, pc | 140:11944 / 453:1816 | | |
+| P1.14 Audience | error, not saved | phone, pc | 140:12037 / 453:2099 | | |
+| P1.15 Sessions and rooms | full | phone, pc | 58:3642 / 453:10131 | | |
+| P1.15 Sessions and rooms | empty | phone, pc | 140:12148 / 453:10646 | | |
+| P1.15 Sessions and rooms | delete session | phone, pc | 140:12209 / 453:10900 | | |
+| P1.15 Sessions and rooms | saving | phone, pc | 140:12237 / 453:11160 | | |
+| P1.15 Sessions and rooms | error, not saved | phone, pc | 140:12289 / 453:11409 | | |
+| P1.15 Session editor | full | phone, pc | 58:3692 / 453:10378 | | |
+| P1.15 Session editor | room taken | phone, pc | 140:12345 / 453:11662 | | |
+| P1.15 Session editor | end before start | phone, pc | 140:12413 / 453:11936 | | |
+| P1.15 Session editor | saving | phone, pc | 140:12481 / 453:12210 | | |
+| P1.16 Date and time | A sheet with calendar | phone, pc | 58:3756 / 453:20620 | | |
+| P1.16 Date and time | B dial with the start shown faint | phone, pc | 58:3867 / 453:20923 | | |
+| P1.16 Date and time | A end before start | phone, pc | 140:12545 / 453:21159 | | |
+| P1.17 Groups | full | phone, pc | 58:3915 / 453:24024 | | |
+| P1.17 Groups | delete group | phone, pc | 140:12663 / 453:24940 | | |
+| P1.17 Groups | saving | phone, pc | 140:12690 / 453:25182 | | |
+| P1.17 Groups | error, not saved | phone, pc | 140:12730 / 453:25413 | | |
+| P1.18 Seats and closing | full | phone, pc | 58:3954 / 453:27772 | | |
+| P1.18 Seats and closing | error, no seats | phone, pc | 140:12774 / 453:28792 | | |
+| P1.18 Seats and closing | error, fewer than accepted | phone, pc | 140:12841 / 453:29055 | | |
+| P1.18 Seats and closing | saving | phone, pc | 140:12908 / 453:29318 | | |
+| P1.18 Seats and closing | error, not saved | phone, pc | 140:12969 / 453:29575 | | |
+| P1.19 Form builder | full | phone, pc | 457:33504 / 59:3762 | | |
+| P1.19 Form builder | no questions | phone, pc | 457:34636 / 140:13034 | | |
+| P1.19 Form builder | delete question | phone, pc | 457:34820 / 140:13241 | | |
+| P1.19 Form builder | error, not saved | phone, pc | 457:35114 / 140:13280 | | |
+| P1.20 Question editor | full | pc | 59:3961 | | |
+| P1.20 Question editor | paragraph question | phone | 85:9333 | | |
+| P1.20 Question editor | error, no question | pc | 140:13482 | | |
+| P1.20 Question editor | error, no file types | pc | 140:13741 | | |
+| P1.20 Question editor | saved | pc | 140:13998 | | |
+| P1.20 Question editor | error, not saved | pc | 140:14253 | | |
+| P1.20 Question editor | a picture or GIF | pc | 406:67175 | | |
+| P1.21 Form preview | full | phone, pc | 59:4183 / 453:40340 | | |
+| P1.21 Form preview | long text | phone, pc | 140:14510 / 453:41294 | | |
+| P1.21 Form preview | with a picture | phone, pc | 406:67443 / 453:42234 | | |
+| P1.22 In preparation | full | phone, pc | 59:4226 / 453:43182 | | |
+| P1.22 In preparation | empty | phone, pc | 59:4266 / 453:43419 | | |
+| P1.22 In preparation | loading | phone, pc | 140:14552 / 453:44366 | | |
+| P1.22 In preparation | error | phone, pc | 140:14612 / 453:44619 | | |
+| P1.23 Publish | missing info check | pc | 59:4298 | | |
+| P1.23 Publish | published | phone | 59:4414 | | |
+| P1.23 Publish | publishing | pc | 140:14662 | | |
+| P1.23 Publish | error, not published | pc | 140:14786 | | |
+| P1.24 Upload states | all states | phone, pc | 59:4444 / 453:47038 | | |
