@@ -760,6 +760,8 @@
 .pq-slot > .pq-text { opacity: 0.4; }
 @media (prefers-reduced-motion: reduce) { .pq-rows-moving, .pq-slot { transition: none; } }
 .pq-handle { display: flex; color: var(--copy); cursor: grab; touch-action: none; padding: var(--space-8); margin: calc(-1 * var(--space-8)); }
+/* Holding the row drags it too: no text selection or long-press menu in the way. */
+.pq-row { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .pq-row-dragging .pq-handle { cursor: grabbing; }
 .pq-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: break-word; }
 .pq-label { color: var(--ink); }

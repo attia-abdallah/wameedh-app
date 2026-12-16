@@ -318,6 +318,28 @@ pub fn ProfileQuestions(
     let picked_up = StoredValue::new((Vec::<f64>::new(), 0.0_f64, 0.0_f64));
     // Each row's top and height when it was picked up, for the slot it will land in.
     let boxes = StoredValue::new(Vec::<(f64, f64)>::new());
+    // Holding the row itself drags it too (abdallah, 16 Dec): with a mouse once it moves a
+    // few pixels while pressed, with a finger after a short hold (a quick swipe still
+    // scrolls). A plain click or tap still opens the question. (pointer, x, y, press).
+    let pending = StoredValue::new(None::<(i32, f64, f64, u64)>);
+    let presses = StoredValue::new(0_u64);
+    // A drag just ended: the click it makes is not an "open".
+    let just_dragged = StoredValue::new(false);
+    let start_drag = move |i: usize, y: f64| {
+        let (mids, start, step, bx) = measure(y, i);
+        picked_up.set_value((mids, start, step));
+        boxes.set_value(bx);
+        drag_dy.set(0.0);
+        dragging.set(Some(i));
+        landing.set(Some(i));
+    };
+    let follow = move |i: usize, y: f64| {
+        let (mids, start, _) = picked_up.get_value();
+        let dy = list_top().map_or(0.0, |top| y - top - start);
+        drag_dy.set(dy);
+        landing.set(Some(landing_gap(&mids, i, dy)));
+        edge_scroll(y);
+    };
     // The slot: where the held row will sit once dropped, a faded copy of it in a dashed
     // outline, with the row's index.
     let slot = move || {
@@ -491,45 +513,88 @@ pub fn ProfileQuestions(
                                         (Some(from), Some(gap)) if gap < from && i >= gap && i < from => format!("translateY({step}px)"),
                                         _ => String::new(),
                                     }
-                                }>
-                                <span class="pq-handle" aria-hidden="true"
-                                    on:pointerdown=move |ev: leptos::ev::PointerEvent| {
-                                        if ev.button() != 0 { return; }
+                                }
+                                on:pointerdown=move |ev: leptos::ev::PointerEvent| {
+                                    if ev.button() != 0 { return; }
+                                    use wasm_bindgen::JsCast;
+                                    let target = ev.target().and_then(|t| t.dyn_into::<web_sys::Element>().ok());
+                                    let inside = |sel: &str| target.as_ref().and_then(|t| t.closest(sel).ok().flatten()).is_some();
+                                    if inside(".pq-more") { return; }
+                                    let (x, y) = (f64::from(ev.client_x()), f64::from(ev.client_y()));
+                                    // The handle lifts it at once.
+                                    if inside(".pq-handle") {
                                         ev.prevent_default();
-                                        use wasm_bindgen::JsCast;
                                         if let Some(el) = ev.current_target().and_then(|t| t.dyn_into::<web_sys::Element>().ok()) {
                                             let _ = el.set_pointer_capture(ev.pointer_id());
                                         }
-                                        let y = f64::from(ev.client_y());
-                                        let (mids, start, step, bx) = measure(y, i);
-                                        picked_up.set_value((mids, start, step));
-                                        boxes.set_value(bx);
-                                        drag_dy.set(0.0);
-                                        dragging.set(Some(i));
-                                        landing.set(Some(i));
+                                        start_drag(i, y);
+                                        return;
                                     }
-                                    on:pointermove=move |ev: leptos::ev::PointerEvent| {
-                                        if dragging.get_untracked().is_none() { return; }
-                                        let y = f64::from(ev.client_y());
-                                        let (mids, start, _) = picked_up.get_value();
-                                        let dy = list_top().map_or(0.0, |top| y - top - start);
-                                        drag_dy.set(dy);
-                                        landing.set(Some(landing_gap(&mids, i, dy)));
-                                        edge_scroll(y);
+                                    let press = presses.get_value() + 1;
+                                    presses.set_value(press);
+                                    pending.set_value(Some((ev.pointer_id(), x, y, press)));
+                                    if ev.pointer_type() != "mouse" {
+                                        set_timeout(move || {
+                                            let held = pending.get_value().filter(|p| p.3 == press);
+                                            if let Some((_, _, y0, _)) = held {
+                                                pending.set_value(None);
+                                                start_drag(i, y0);
+                                            }
+                                        }, std::time::Duration::from_millis(350));
                                     }
-                                    on:pointerup=move |_| {
-                                        if let (Some(from), Some(to)) = (dragging.get_untracked(), landing.get_untracked()) {
-                                            move_row(from, to);
+                                }
+                                on:pointermove=move |ev: leptos::ev::PointerEvent| {
+                                    let y = f64::from(ev.client_y());
+                                    if dragging.get_untracked().is_some() {
+                                        follow(i, y);
+                                        return;
+                                    }
+                                    let Some((id, x0, y0, _)) = pending.get_value() else { return };
+                                    if ev.pointer_id() != id { return; }
+                                    let moved = (f64::from(ev.client_x()) - x0).hypot(y - y0);
+                                    if ev.pointer_type() == "mouse" {
+                                        if moved > 5.0 {
+                                            pending.set_value(None);
+                                            use wasm_bindgen::JsCast;
+                                            if let Some(el) = ev.current_target().and_then(|t| t.dyn_into::<web_sys::Element>().ok()) {
+                                                let _ = el.set_pointer_capture(id);
+                                            }
+                                            start_drag(i, y0);
+                                            follow(i, y);
                                         }
-                                        dragging.set(None);
-                                        landing.set(None);
+                                    } else if moved > 8.0 {
+                                        // Moving before the hold ends is a scroll.
+                                        pending.set_value(None);
                                     }
-                                    on:pointercancel=move |_| { dragging.set(None); landing.set(None); }>
+                                }
+                                on:pointerup=move |_| {
+                                    pending.set_value(None);
+                                    if let (Some(from), Some(to)) = (dragging.get_untracked(), landing.get_untracked()) {
+                                        move_row(from, to);
+                                        just_dragged.set_value(true);
+                                        set_timeout(move || just_dragged.set_value(false), std::time::Duration::ZERO);
+                                    }
+                                    dragging.set(None);
+                                    landing.set(None);
+                                }
+                                on:pointercancel=move |_| { pending.set_value(None); dragging.set(None); landing.set(None); }
+                                // Once lifted by a finger, moving drags the row instead of scrolling the page.
+                                on:touchmove=move |ev: leptos::ev::TouchEvent| if dragging.get_untracked().is_some() { ev.prevent_default(); }
+                                on:contextmenu=move |ev: leptos::ev::MouseEvent| {
+                                    if dragging.get_untracked().is_some() || pending.get_value().is_some() { ev.prevent_default(); }
+                                }>
+                                <span class="pq-handle" aria-hidden="true">
                                     <IconView icon=Icon::Menu size=20 />
                                 </span>
                                 <button type="button" class="pq-text" on:click={
                                     let k = row.key.clone();
-                                    move |_| if let Some(cb) = on_edit { cb.run(k.clone()) }
+                                    move |_| {
+                                        if just_dragged.get_value() {
+                                            just_dragged.set_value(false);
+                                        } else if let Some(cb) = on_edit {
+                                            cb.run(k.clone())
+                                        }
+                                    }
                                 }>
                                     <span class="t-body pq-label">{row.label.clone()}</span>
                                     <span class="t-caption pq-caption">{row.caption.clone()}</span>
