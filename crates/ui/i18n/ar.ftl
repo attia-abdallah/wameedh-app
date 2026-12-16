@@ -1144,3 +1144,56 @@ nw-create = إنشاء مسودة
 nw-no-name = سمِّ الورشة
 nw-taken = هناك مسودة بهذا الاسم. افتحها، أو اختر اسمًا آخر
 nw-failed = لم تُنشأ المسودة. حاول مجددًا. الخطأ { $code }
+## P1.12 Workshop editor, P1.13 Basics
+we-part-basics = الأساسيات
+we-part-artwork = الصورة
+we-part-audience = الجمهور
+we-part-sessions = الحصص والقاعات
+we-part-seats = المقاعد والإغلاق
+we-part-form = استمارة التسجيل
+we-part-content = محتوى الحصص
+we-part-instructors = المكوّنون
+we-line = مسودة. { $filled } من 8 أجزاء مكتملة. يراها: صلاحية الورشات، فريق الإعلام
+we-line-all = مسودة. الأجزاء الـ 8 كلها مكتملة. يراها: صلاحية الورشات، فريق الإعلام
+we-basics-line = الاسم والملخص والوصف
+we-missing = ناقص
+we-filled = مملوء
+we-sessions = { $n ->
+    [one] حصة واحدة
+    [two] حصتان
+    [few] { $n } حصص
+   *[other] { $n } حصة
+}
+we-seats = { $n ->
+    [one] مقعد واحد
+    [two] مقعدان
+    [few] { $n } مقاعد
+    [many] { $n } مقعدًا
+   *[other] { $n } مقعد
+}
+we-seats-line = { $seats }، { $closes }
+we-closes-date = يُغلق { $day } على { $time }
+we-closes-before = يُغلق قبل الحصة 1 بـ{ $h } ساعة
+we-closes-seats = يُغلق حين تمتلئ المقاعد
+we-closes-hand = يُغلقه أحد المنظمين
+we-closes-never = لا يُغلق
+we-aud-same-anyone = يراها ويسجّل فيها الجميع
+we-aud-same-accounts = يراها ويسجّل فيها أصحاب الحسابات
+we-aud-same-members = يراها ويسجّل فيها الأعضاء
+we-aud-same-conditions = يراها ويسجّل فيها أشخاص مختارون
+we-aud-see-anyone = يراها الجميع
+we-aud-see-accounts = يراها أصحاب الحسابات
+we-aud-see-members = يراها الأعضاء
+we-aud-see-conditions = يراها أشخاص مختارون
+we-aud-apply-members = ويسجّل الأعضاء
+we-aud-apply-conditions = ويسجّل أشخاص مختارون
+we-aud-two = { $see }؛ { $apply }
+we-error = لم تُحمَّل المسودة
+wb-summary = ملخص في سطر
+wb-description = الوصف
+wb-summary-help = يظهر في القوائم. { $max } حرفًا كحد أقصى، استُعمل { $n }
+wb-summary-long = { $n } من { $max } حرفًا. اختصره؛ في الوصف متسع للباقي
+wb-save = حفظ
+wb-saved = حُفظ. تعرض المسودة النص الجديد
+wb-failed = لم تُحفظ تعديلاتك. ما زالت هنا. حاول مجددًا. الخطأ { $code }
+wb-taken = ورشة أخرى تحمل هذا الاسم. اختر اسمًا آخر

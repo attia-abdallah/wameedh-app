@@ -747,10 +747,16 @@
 .pq-lead { margin: 0; color: var(--copy); }
 .pq-rows { display: flex; flex-direction: column; gap: var(--space-8); }
 .pq-row { position: relative; display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) var(--space-8) var(--space-12) var(--space-12); background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius-control); }
-.pq-row-dragging { opacity: 0.5; }
-.pq-land-before::before, .pq-land-after::after { content: ""; position: absolute; inset-inline: 0; block-size: 2px; background: var(--ink); border-radius: 1px; }
-.pq-land-before::before { inset-block-start: -6px; }
-.pq-land-after::after { inset-block-end: -6px; }
+/* Dragging (abdallah, 16 Dec): the held row lifts (Raised, Stroke, its content at 85%)
+   and follows the finger; the others slide apart with --t-ui, and the slot shows how
+   it will sit once dropped: a faded copy (40%) in a dashed outline. */
+.pq-rows { position: relative; }
+.pq-rows-moving { transition: transform var(--t-ui); }
+.pq-row-lifted { z-index: 2; transition: none; background: var(--raised); border-color: var(--stroke); }
+.pq-row-lifted > * { opacity: 0.85; }
+.pq-slot { position: absolute; inset-inline: 0; box-sizing: border-box; display: flex; align-items: center; padding-inline: 44px 56px; border: 1px dashed var(--stroke); border-radius: var(--radius-control); pointer-events: none; transition: inset-block-start var(--t-ui); }
+.pq-slot > .pq-text { opacity: 0.4; }
+@media (prefers-reduced-motion: reduce) { .pq-rows-moving, .pq-slot { transition: none; } }
 .pq-handle { display: flex; color: var(--copy); cursor: grab; touch-action: none; padding: var(--space-8); margin: calc(-1 * var(--space-8)); }
 .pq-row-dragging .pq-handle { cursor: grabbing; }
 .pq-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: break-word; }
@@ -1143,3 +1149,30 @@ button.handover-body { cursor: pointer; }
 .stars-stepper { display: flex; align-items: center; gap: var(--space-16); }
 .stars-stepper > .btn { inline-size: 48px; min-inline-size: 48px; padding-inline: 0; }
 .stars-count { min-inline-size: 32px; text-align: center; color: var(--ink); font-variant-numeric: tabular-nums; }
+/* P1.12 Workshop editor (PC 57:3436): the list column 460 wide (32 in, title from 40),
+   a hairline, then the part 48 in; a phone (57:3634) is one column, 16 in, its part a
+   page of its own (P1.13 58:3594) with Save in a bar at the bottom. */
+.we { flex: 1; min-inline-size: 0; display: flex; min-block-size: 0; }
+.we-list { flex: none; inline-size: 460px; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-12); padding: 28px var(--space-32) var(--space-32); overflow-y: auto; box-shadow: inset -1px 0 0 var(--hairline); }
+[dir="rtl"] .we-list { box-shadow: inset 1px 0 0 var(--hairline); }
+.we-title { margin: 0; color: var(--ink); }
+.we-line { margin: calc(var(--space-4) - var(--space-12)) 0 var(--space-4); color: var(--copy); }
+.we .row-lead:not(.row-lead-done) + .row-text .row-caption { color: var(--muted); }
+/* P1.13's boxes are text fields that grow with their text (57:3615): Raised, 48 high and up. */
+.wb .field-area { align-items: center; min-block-size: 48px; background: var(--raised); }
+.wb .field-area textarea { min-block-size: 24px; }
+.we-pane { flex: 1; min-inline-size: 0; overflow-y: auto; padding: 28px var(--space-48) var(--space-24); box-sizing: border-box; }
+.we-pane > * { max-inline-size: 640px; }
+.we-pane-loading { display: flex; flex-direction: column; }
+.we-phone { flex-direction: column; gap: var(--space-12); padding: 0 var(--space-16) var(--space-24); overflow-y: auto; }
+.we-phone-part { padding: 0; }
+.wb { display: flex; flex-direction: column; gap: var(--space-16); }
+.wb-title { margin: 0; color: var(--ink); }
+.wb-form { display: flex; flex-direction: column; gap: var(--space-16); }
+.wb-save { display: flex; }
+.wb-phone { flex: 1; padding: 0 var(--space-16); }
+.wb-bar {
+  position: sticky; inset-block-end: 0; margin: auto calc(-1 * var(--space-16)) 0;
+  display: flex; flex-direction: column; padding: var(--space-12) var(--space-20) var(--space-16);
+  background: var(--page); box-shadow: inset 0 1px 0 var(--hairline);
+}

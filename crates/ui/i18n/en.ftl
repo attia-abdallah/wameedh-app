@@ -1139,3 +1139,51 @@ nw-create = Create draft
 nw-no-name = Give the workshop a name
 nw-taken = A draft is already called this. Open it, or pick another name
 nw-failed = The draft wasn’t created. Try again. Error { $code }
+## P1.12 Workshop editor, P1.13 Basics
+we-part-basics = Basics
+we-part-artwork = Artwork
+we-part-audience = Audience
+we-part-sessions = Sessions and rooms
+we-part-seats = Seats and closing
+we-part-form = Application form
+we-part-content = Session content
+we-part-instructors = Instructors
+we-line = Draft. { $filled } of 8 parts filled. Seen by: workshops power, media team
+we-line-all = Draft. All 8 parts filled. Seen by: workshops power, media team
+we-basics-line = Name, summary, description
+we-missing = Missing
+we-filled = Filled
+we-sessions = { $n ->
+    [one] 1 session
+   *[other] { $n } sessions
+}
+we-seats = { $n ->
+    [one] 1 seat
+   *[other] { $n } seats
+}
+we-seats-line = { $seats }, { $closes }
+we-closes-date = closes { $day } at { $time }
+we-closes-before = closes { $h } hours before session 1
+we-closes-seats = closes when seats fill
+we-closes-hand = closes when an organiser closes it
+we-closes-never = never closes
+we-aud-same-anyone = Anyone can see and apply
+we-aud-same-accounts = Accounts can see and apply
+we-aud-same-members = Members can see and apply
+we-aud-same-conditions = Chosen people can see and apply
+we-aud-see-anyone = Anyone can see
+we-aud-see-accounts = Accounts can see
+we-aud-see-members = Members can see
+we-aud-see-conditions = Chosen people can see
+we-aud-apply-members = members can apply
+we-aud-apply-conditions = chosen people can apply
+we-aud-two = { $see }; { $apply }
+we-error = The draft didn’t load
+wb-summary = One-line summary
+wb-description = Description
+wb-summary-help = Shown in lists. { $max } characters max, { $n } used
+wb-summary-long = { $n } of { $max } characters. Shorten it; the description has room for the rest
+wb-save = Save
+wb-saved = Saved. The draft shows the new text
+wb-failed = Your changes didn’t save. They’re still here. Try again. Error { $code }
+wb-taken = Another workshop has this name. Choose another one

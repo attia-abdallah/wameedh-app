@@ -110,6 +110,7 @@ pub fn TextArea(
     #[prop(optional)]
     locked: bool,
     #[prop(optional)] locks: bool,
+    #[prop(optional, into)] disabled: Signal<bool>,
 ) -> impl IntoView {
     let id = next_id("area");
     let note_id = format!("{id}-note");
@@ -137,6 +138,7 @@ pub fn TextArea(
                     rows="3"
                     prop:value=move || value.get()
                     on:input=move |ev| value.set(event_target_value(&ev))
+                    disabled=move || disabled.get()
                     aria-invalid=move || has_error().then_some("true")
                     aria-describedby=note_id.clone()
                 ></textarea>

@@ -5,9 +5,10 @@
 //!
 //! Each row: a drag handle, the label, its settings said in words (no chips), a lock when
 //! the answer locks (a field: when the person can't change it), and More (Move up, Move
-//! down, Delete). Rows are dragged to reorder (moving: 135:24981, a line where it lands):
-//! hold the handle and move, with a mouse or a finger (pointer events, so it works on a
-//! phone too; abdallah, 16 Dec), the list scrolling when the row nears an edge;
+//! down, Delete). Rows are dragged to reorder (moving: 135:24981): hold the handle and
+//! move, with a mouse or a finger (pointer events, so it works on a phone too). The held
+//! row lifts and follows, the others slide apart to show where it will land (abdallah,
+//! 16 Dec), and the list scrolls when the row nears an edge;
 //! a reorder that doesn't save puts the list back with a banner (135:25237). Deleting
 //! asks first, with how many people answered (135:25203). PC shows the list as people see
 //! it beside (Complete your profile, or the person's page part); a phone opens it from
@@ -310,6 +311,36 @@ pub fn ProfileQuestions(
     // The row being dragged and the gap it would land in (0 is before the first row).
     let dragging = RwSignal::new(None::<usize>);
     let landing = RwSignal::new(None::<usize>);
+    // While dragging: how far the held row has moved, and (fixed when it was picked up)
+    // each row's middle and where the pointer was, measured from the list's top, and how
+    // far a row moves to open the gap (its height and the 8 between rows).
+    let drag_dy = RwSignal::new(0.0_f64);
+    let picked_up = StoredValue::new((Vec::<f64>::new(), 0.0_f64, 0.0_f64));
+    // Each row's top and height when it was picked up, for the slot it will land in.
+    let boxes = StoredValue::new(Vec::<(f64, f64)>::new());
+    // The slot: where the held row will sit once dropped, a faded copy of it in a dashed
+    // outline, with the row's index.
+    let slot = move || {
+        let (Some(from), Some(gap)) = (dragging.get(), landing.get()) else {
+            return None;
+        };
+        boxes.with_value(|b| {
+            let (_, h) = *b.get(from)?;
+            let t = if gap > from { gap - 1 } else { gap };
+            let top = if t < from {
+                b.get(t)?.0
+            } else if t > from {
+                let (top, height) = *b.get(t)?;
+                top + height - h
+            } else {
+                b.get(from)?.0
+            };
+            Some((
+                format!("inset-block-start: {top}px; block-size: {h}px"),
+                from,
+            ))
+        })
+    };
     let add = move |_| {
         if let Some(cb) = on_add {
             cb.run(());
@@ -404,6 +435,8 @@ pub fn ProfileQuestions(
                     .into_any();
                 }
                 let count = r.len();
+                let texts: Vec<(String, String)> =
+                    r.iter().map(|x| (x.label.clone(), x.caption.clone())).collect();
                 let items = r
                     .into_iter()
                     .enumerate()
@@ -448,9 +481,17 @@ pub fn ProfileQuestions(
                         let menu_title = Signal::stored(row.label.clone());
                         view! {
                             <div class="pq-row"
-                                class:pq-row-dragging=move || dragging.get() == Some(i)
-                                class:pq-land-before=move || landing.get() == Some(i) && dragging.get().is_some_and(|d| d != i && d + 1 != i)
-                                class:pq-land-after=move || i + 1 == count && landing.get() == Some(count) && dragging.get().is_some_and(|d| d + 1 != count)>
+                                class:pq-row-lifted=move || dragging.get() == Some(i)
+                                class:pq-rows-moving=move || dragging.get().is_some()
+                                style:transform=move || {
+                                    let step = picked_up.with_value(|p| p.2);
+                                    match (dragging.get(), landing.get()) {
+                                        (Some(from), _) if from == i => format!("translateY({}px)", drag_dy.get()),
+                                        (Some(from), Some(gap)) if from < gap && i > from && i < gap => format!("translateY({}px)", -step),
+                                        (Some(from), Some(gap)) if gap < from && i >= gap && i < from => format!("translateY({step}px)"),
+                                        _ => String::new(),
+                                    }
+                                }>
                                 <span class="pq-handle" aria-hidden="true"
                                     on:pointerdown=move |ev: leptos::ev::PointerEvent| {
                                         if ev.button() != 0 { return; }
@@ -459,13 +500,21 @@ pub fn ProfileQuestions(
                                         if let Some(el) = ev.current_target().and_then(|t| t.dyn_into::<web_sys::Element>().ok()) {
                                             let _ = el.set_pointer_capture(ev.pointer_id());
                                         }
+                                        let y = f64::from(ev.client_y());
+                                        let (mids, start, step, bx) = measure(y, i);
+                                        picked_up.set_value((mids, start, step));
+                                        boxes.set_value(bx);
+                                        drag_dy.set(0.0);
                                         dragging.set(Some(i));
                                         landing.set(Some(i));
                                     }
                                     on:pointermove=move |ev: leptos::ev::PointerEvent| {
                                         if dragging.get_untracked().is_none() { return; }
                                         let y = f64::from(ev.client_y());
-                                        landing.set(Some(landing_at(y, count)));
+                                        let (mids, start, _) = picked_up.get_value();
+                                        let dy = list_top().map_or(0.0, |top| y - top - start);
+                                        drag_dy.set(dy);
+                                        landing.set(Some(landing_gap(&mids, i, dy)));
                                         edge_scroll(y);
                                     }
                                     on:pointerup=move |_| {
@@ -495,7 +544,20 @@ pub fn ProfileQuestions(
                     })
                     .collect_view();
                 view! {
-                    <div class="pq-rows">{items}</div>
+                    <div class="pq-rows">
+                        {move || slot().and_then(|(st, from)| {
+                            let (label, caption) = texts.get(from)?.clone();
+                            Some(view! {
+                                <div class="pq-slot" aria-hidden="true" style=st>
+                                    <span class="pq-text">
+                                        <span class="t-body pq-label">{label}</span>
+                                        <span class="t-caption pq-caption">{caption}</span>
+                                    </span>
+                                </div>
+                            })
+                        })}
+                        {items}
+                    </div>
                 }
                 .into_any()
             }
@@ -721,26 +783,55 @@ pub fn ProfileQuestionsPreview(state: String) -> impl IntoView {
     }
 }
 
-/// The gap a dragged row would land in at height `y`: before the first row whose middle
-/// is below it, else after the last.
-fn landing_at(y: f64, count: usize) -> usize {
-    let Ok(rows) = document().query_selector_all(".pq-rows > .pq-row") else {
-        return count;
-    };
+/// The list's top on screen.
+fn list_top() -> Option<f64> {
+    document()
+        .query_selector(".pq-rows")
+        .ok()
+        .flatten()
+        .map(|e| e.get_bounding_client_rect().top())
+}
+
+/// When row `held` is picked up at height `y`: every row's middle and the pointer,
+/// measured from the list's top, and how far rows move aside (the held row's height
+/// and the 8 between rows).
+#[allow(clippy::type_complexity)]
+fn measure(y: f64, held: usize) -> (Vec<f64>, f64, f64, Vec<(f64, f64)>) {
     use wasm_bindgen::JsCast;
-    for n in 0..rows.length() {
-        let Some(el) = rows
-            .item(n)
-            .and_then(|x| x.dyn_into::<web_sys::Element>().ok())
-        else {
-            continue;
-        };
-        let b = el.get_bounding_client_rect();
-        if y < b.top() + b.height() / 2.0 {
-            return n as usize;
+    let top = list_top().unwrap_or(0.0);
+    let mut mids = Vec::new();
+    let mut boxes = Vec::new();
+    let mut step = 0.0;
+    if let Ok(rows) = document().query_selector_all(".pq-rows > .pq-row") {
+        for n in 0..rows.length() {
+            if let Some(el) = rows
+                .item(n)
+                .and_then(|x| x.dyn_into::<web_sys::Element>().ok())
+            {
+                let b = el.get_bounding_client_rect();
+                mids.push(b.top() - top + b.height() / 2.0);
+                boxes.push((b.top() - top, b.height()));
+                if n as usize == held {
+                    step = b.height() + 8.0;
+                }
+            }
         }
     }
-    count
+    (mids, y - top, step, boxes)
+}
+
+/// The gap the held row lands in (0 is before the first row): it goes past every other
+/// row whose middle its own middle has crossed.
+fn landing_gap(mids: &[f64], held: usize, dy: f64) -> usize {
+    let Some(centre) = mids.get(held).map(|m| m + dy) else {
+        return held;
+    };
+    let before = mids
+        .iter()
+        .enumerate()
+        .filter(|(j, m)| *j != held && **m < centre)
+        .count();
+    if before <= held { before } else { before + 1 }
 }
 
 /// While dragging near the top or bottom of the window, scroll what holds the list.

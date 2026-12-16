@@ -220,6 +220,9 @@ input.field-input, textarea.field-input { unicode-bidi: plaintext; }
 /* A long value wraps under its own end instead of squeezing the title. */
 .row-value { flex: 0 1 auto; min-inline-size: 0; max-inline-size: 60%; text-align: end; overflow-wrap: anywhere; color: var(--copy); }
 .row > .icon { color: var(--muted); }
+/* P1.12: a filled part's check in the copy colour, a missing part's cross muted. */
+.row-lead { display: flex; color: var(--muted); }
+.row-lead-done { color: var(--copy); }
 
 /* Top bar (14:134). The bar is sticky; the large title scrolls with the page. */
 .top-bar {

@@ -1459,6 +1459,62 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::workshop_management::WorkshopManagementPreview screen="nw" state=state /></main> }
             .into_any();
     }
+    // address: #we-{full,loading,error,allfilled}[-ar|-fr][-day][-phone] | P1.12 Workshop editor | Figma's Embedded Systems (57:3436) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#we-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::workshop_editor::WorkshopEditorPreview screen="we" state=state /></main> }
+            .into_any();
+    }
+    // address: #wb-{full,saving,saved,notsaved,toolong,noname}[-ar|-fr][-day][-phone] | P1.13 Basics | Figma's Embedded Systems (453:4939) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#wb-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::workshop_editor::WorkshopEditorPreview screen="wb" state=state /></main> }
+            .into_any();
+    }
     // address: #person-{full,titles,powers,loading,error,long,log,note,posts,postson,postserror,postslog}[-ar|-fr][-day][-phone] | P0.31 Person | Figma's Amina Belkacem (73:13663) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -2467,12 +2523,75 @@ fn AppShell(
             }
         });
     };
+    // P1.12 Workshop editor and P1.13 Basics: a draft opened from the list.
+    use crate::screens::workshop_editor::{BasicsForm, BasicsState, WeState, WorkshopEditor};
+    let we_open = RwSignal::new(None::<(String, String)>);
+    let we_state = RwSignal::new(WeState::Loading);
+    let we_part = RwSignal::new(None::<&'static str>);
+    let basics = BasicsForm::new();
+    let load_we = move |id: String| {
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                we_state.set(WeState::Error("D-503".into()));
+                return;
+            };
+            let got = supa.workshop_editor(&s, &id).await;
+            if we_open.with_untracked(|o| o.as_ref().map(|o| o.0.as_str()) == Some(id.as_str())) {
+                match got {
+                    Ok(e) => {
+                        basics.fill(&e);
+                        we_state.set(WeState::Ready(e));
+                    }
+                    Err(code) => we_state.set(WeState::Error(code.as_str().into())),
+                }
+            }
+        });
+    };
+    let open_editor = move |id: String, name: String| {
+        we_state.set(WeState::Loading);
+        we_part.set(pc.get_untracked().then_some("basics"));
+        we_open.set(Some((id.clone(), name)));
+        load_we(id);
+    };
+    let save_basics = Callback::new(move |_| {
+        let Some((id, _)) = we_open.get_untracked() else {
+            return;
+        };
+        basics.state.set(BasicsState::Saving);
+        let (n, su, de) = (
+            basics.name.get_untracked().trim().to_string(),
+            basics.summary.get_untracked().trim().to_string(),
+            basics.description.get_untracked().trim().to_string(),
+        );
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                basics
+                    .state
+                    .set(BasicsState::Failed(wameedh_core::ErrorCode::D503));
+                return;
+            };
+            match supa.save_workshop_basics(&s, &id, &n, &su, &de).await {
+                Ok(()) => {
+                    // The draft reloads (its parts and their checks), then says Saved.
+                    if let Ok(e) = supa.workshop_editor(&s, &id).await {
+                        basics.fill(&e);
+                        we_state.set(WeState::Ready(e));
+                    }
+                    basics.state.set(BasicsState::Saved);
+                }
+                Err(wameedh_core::ErrorCode::D409) => basics.state.set(BasicsState::Taken),
+                Err(code) => basics.state.set(BasicsState::Failed(code)),
+            }
+        });
+    });
     let open_new_workshop = Callback::new(move |_| {
         nw_name.set(String::new());
         nw_state.set(NewState::Typing);
         nw_open.set(true);
     });
-    // Created: the dialog closes and the draft heads the list (P1.12 opens it next).
+    // Created: the dialog closes and the draft opens in the editor (P1.12).
     let create_workshop = Callback::new(move |name: String| {
         nw_state.set(NewState::Creating);
         leptos::task::spawn_local(async move {
@@ -2482,10 +2601,10 @@ fn AppShell(
                 return;
             };
             match supa.create_workshop(&s, &name).await {
-                Ok(_) => {
+                Ok(id) => {
                     nw_open.set(false);
                     nw_state.set(NewState::Typing);
-                    load_wm();
+                    open_editor(id, name.clone());
                 }
                 Err(wameedh_core::ErrorCode::D409) => nw_state.set(NewState::Taken),
                 Err(code) => nw_state.set(NewState::Failed(code)),
@@ -2494,10 +2613,28 @@ fn AppShell(
     });
     let wm_screen = move |phone: bool| {
         view! {
-            <WorkshopManagement state=wm_state phone=phone on_new=open_new_workshop
-                on_open=Callback::new(|_: String| ())
-                on_retry=Callback::new(move |_| load_wm())
-                on_back=Callback::new(move |_| phone_tool.set(None)) />
+            <Show when=move || we_open.with(Option::is_none)
+                fallback=move || view! {
+                    <WorkshopEditor state=we_state phone=phone part=we_part basics=basics
+                        name=Signal::derive(move || we_open.get().map(|o| o.1).unwrap_or_default())
+                        on_save_basics=save_basics
+                        on_retry=Callback::new(move |_| if let Some((id, _)) = we_open.get_untracked() {
+                            we_state.set(WeState::Loading);
+                            load_we(id);
+                        })
+                        on_back=Callback::new(move |_| { we_open.set(None); load_wm(); }) />
+                }>
+                <WorkshopManagement state=wm_state phone=phone on_new=open_new_workshop
+                    on_open=Callback::new(move |id: String| {
+                        let name = match wm_state.get_untracked() {
+                            WmState::Ready(m) => m.drafts.into_iter().find(|d| d.id == id).map(|d| d.name),
+                            _ => None,
+                        };
+                        open_editor(id, name.unwrap_or_default());
+                    })
+                    on_retry=Callback::new(move |_| load_wm())
+                    on_back=Callback::new(move |_| phone_tool.set(None)) />
+            </Show>
             <NewWorkshopSheet open=nw_open state=nw_state name=nw_name on_create=create_workshop />
         }
     };

@@ -31,11 +31,25 @@ pub fn ListRow(
     selected: Signal<bool>,
     end: RowEnd,
     #[prop(optional)] on_click: Option<Callback<()>>,
+    /// A mark before the text: P1.12's check for a filled part, cross for a missing one.
+    #[prop(optional)]
+    lead: Option<Icon>,
+    /// P1.12's parts: the title in Body strong, the caption in Label regular.
+    #[prop(optional)]
+    strong: bool,
 ) -> impl IntoView {
+    let (title_class, caption_class) = if strong {
+        ("row-title t-body-strong", "row-caption t-label-regular")
+    } else {
+        ("row-title t-body", "row-caption t-caption")
+    };
     let text = view! {
+        {lead.map(|i| view! {
+            <span class="row-lead" class:row-lead-done=i == Icon::Check><IconView icon=i size=20 /></span>
+        })}
         <span class="row-text">
-            <span class="row-title t-body" class:row-destructive=destructive>{title}</span>
-            {caption.map(|c| view! { <span class="row-caption t-caption">{c}</span> })}
+            <span class=title_class class:row-destructive=destructive>{title}</span>
+            {caption.map(|c| view! { <span class=caption_class>{c}</span> })}
         </span>
     };
     match end {

@@ -1136,3 +1136,51 @@ nw-create = Créer le brouillon
 nw-no-name = Donne un nom à l’atelier
 nw-taken = Un brouillon porte déjà ce nom. Ouvre-le, ou choisis un autre nom
 nw-failed = Le brouillon n’a pas été créé. Réessaie. Erreur { $code }
+## P1.12 Workshop editor, P1.13 Basics
+we-part-basics = L’essentiel
+we-part-artwork = Visuel
+we-part-audience = Public
+we-part-sessions = Séances et salles
+we-part-seats = Places et clôture
+we-part-form = Formulaire de candidature
+we-part-content = Contenu des séances
+we-part-instructors = Formateurs
+we-line = Brouillon. { $filled } parties sur 8 remplies. Visible par : pouvoir ateliers, équipe médias
+we-line-all = Brouillon. Les 8 parties remplies. Visible par : pouvoir ateliers, équipe médias
+we-basics-line = Nom, résumé, description
+we-missing = Manquant
+we-filled = Rempli
+we-sessions = { $n ->
+    [one] 1 séance
+   *[other] { $n } séances
+}
+we-seats = { $n ->
+    [one] 1 place
+   *[other] { $n } places
+}
+we-seats-line = { $seats }, { $closes }
+we-closes-date = clôture { $day } à { $time }
+we-closes-before = clôture { $h } h avant la séance 1
+we-closes-seats = clôture quand les places sont prises
+we-closes-hand = clôture quand un organisateur la ferme
+we-closes-never = sans clôture
+we-aud-same-anyone = Tout le monde voit et candidate
+we-aud-same-accounts = Les comptes voient et candidatent
+we-aud-same-members = Les membres voient et candidatent
+we-aud-same-conditions = Des personnes choisies voient et candidatent
+we-aud-see-anyone = Tout le monde voit
+we-aud-see-accounts = Les comptes voient
+we-aud-see-members = Les membres voient
+we-aud-see-conditions = Des personnes choisies voient
+we-aud-apply-members = les membres peuvent candidater
+we-aud-apply-conditions = des personnes choisies peuvent candidater
+we-aud-two = { $see } ; { $apply }
+we-error = Le brouillon ne s’est pas chargé
+wb-summary = Résumé en une ligne
+wb-description = Description
+wb-summary-help = Affiché dans les listes. { $max } caractères max., { $n } utilisés
+wb-summary-long = { $n } caractères sur { $max }. Raccourcis-le ; la description a de la place pour le reste
+wb-save = Enregistrer
+wb-saved = Enregistré. Le brouillon montre le nouveau texte
+wb-failed = Tes modifications n’ont pas été enregistrées. Elles sont toujours là. Réessaie. Erreur { $code }
+wb-taken = Un autre atelier porte ce nom. Choisis-en un autre
