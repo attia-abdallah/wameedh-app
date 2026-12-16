@@ -4,9 +4,19 @@
 //! prepare, Save and Delete the session. States: empty, delete session, saving, not saved;
 //! room taken, end before start.
 //!
-//! P1.16 Date and time, variant A (R32; PC 453:20620, phone 58:3756): one sheet with the
-//! month (previous and next, added in Figma 16 Dec), the days (the workshop's other session
-//! days faint), Start and End; an end before the start says so and Done waits.
+//! P1.16 Date and time, variant A (R32; PC 453:20620, phone 58:3756, the clock 756:203):
+//! one sheet with Date, Start and End boxes. Date shows the month (previous and next) and
+//! its days, the workshop's other session days faint; Start and End show a 24-hour clock
+//! (13 to 23 outside, 00 to 12 inside), then its minutes, with the other time's hand faint
+//! and the length under it ("3 hours"). Times can be typed in their boxes too. An end
+//! before the start says so and Done waits.
+//!
+//! Rooms are typed (759:4689): the rooms already used are offered under the box.
+//!
+//! P1.17 Groups (16 Dec): under the sessions, "Split into groups" or the groups with Add
+//! (758:1157); the group editor (758:868): name, room, seats (private), times the same as
+//! the sessions or its own; a group's session (792:461): its own day, time and room, or
+//! back to the session's. Rooms are checked for every group's every session.
 //!
 //! Files come with uploads (P1.24) and Add a part with P1.23, as on the workshop editor.
 
@@ -14,12 +24,12 @@ use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::date::{Day, calendar_title, days_in_month, week_heads};
 use wameedh_core::{ErrorCode, Lang};
-use wameedh_supa::workshops::{Editor, RoomClash, WorkshopSession};
+use wameedh_supa::workshops::{Editor, GroupTime, RoomClash, WorkshopGroup, WorkshopSession};
 
 use crate::app::Ui;
 use crate::controls::{
-    Button, ButtonKind, IconButton, ListCard, ListRow, RowEnd, SectionHeader, Select, SelectOption,
-    Sheet, StateBlock, TextField,
+    Button, ButtonKind, ChoiceGroup, ChoiceOption, IconButton, ListCard, ListRow, RowEnd,
+    SectionHeader, Sheet, StateBlock, TextField,
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
@@ -38,7 +48,8 @@ pub enum EditState {
     Idle,
     Saving,
     EndBeforeStart,
-    Taken(String, RoomClash),
+    /// The room, the day (as 2026-12-13) and who has it.
+    Taken(String, String, RoomClash),
     Failed(ErrorCode),
 }
 
@@ -63,6 +74,24 @@ pub struct SessionsForm {
     pub deleting: RwSignal<Option<usize>>,
     /// The date and time sheet (P1.16).
     pub picker: RwSignal<bool>,
+    /// P1.17: the groups, and the one open in the group editor (`Some(None)` a new one).
+    pub groups: RwSignal<Vec<WorkshopGroup>>,
+    pub group: RwSignal<Option<Option<usize>>>,
+    pub g_name: RwSignal<String>,
+    pub g_room: RwSignal<String>,
+    pub g_seats: RwSignal<String>,
+    /// "same" or "own".
+    pub g_times_kind: RwSignal<String>,
+    pub g_times: RwSignal<Vec<GroupTime>>,
+    pub g_state: RwSignal<EditState>,
+    pub g_deleting: RwSignal<bool>,
+    /// The session open for this group (its index), and its fields.
+    pub g_session: RwSignal<Option<usize>>,
+    pub gs_day: RwSignal<String>,
+    pub gs_starts: RwSignal<String>,
+    pub gs_ends: RwSignal<String>,
+    pub gs_room: RwSignal<String>,
+    pub gs_picker: RwSignal<bool>,
 }
 
 impl SessionsForm {
@@ -82,6 +111,21 @@ impl SessionsForm {
             edit_state: RwSignal::new(EditState::Idle),
             deleting: RwSignal::new(None),
             picker: RwSignal::new(false),
+            groups: RwSignal::new(Vec::new()),
+            group: RwSignal::new(None),
+            g_name: RwSignal::new(String::new()),
+            g_room: RwSignal::new(String::new()),
+            g_seats: RwSignal::new(String::new()),
+            g_times_kind: RwSignal::new("same".into()),
+            g_times: RwSignal::new(Vec::new()),
+            g_state: RwSignal::new(EditState::Idle),
+            g_deleting: RwSignal::new(false),
+            g_session: RwSignal::new(None),
+            gs_day: RwSignal::new(String::new()),
+            gs_starts: RwSignal::new(String::new()),
+            gs_ends: RwSignal::new(String::new()),
+            gs_room: RwSignal::new(String::new()),
+            gs_picker: RwSignal::new(false),
         }
     }
 
@@ -89,6 +133,7 @@ impl SessionsForm {
         self.default_room
             .set(e.default_room.clone().unwrap_or_default());
         self.sessions.set(e.sessions.clone());
+        self.groups.set(e.groups.clone());
         self.state.set(ListState::Idle);
     }
 
@@ -101,7 +146,10 @@ impl SessionsForm {
         self.day.set(s.day.unwrap_or_default());
         self.starts.set(s.starts.unwrap_or_default());
         self.ends.set(s.ends.unwrap_or_default());
-        self.room.set(s.room.unwrap_or_default());
+        self.room.set(
+            s.room
+                .unwrap_or_else(|| self.default_room.get_untracked().trim().to_string()),
+        );
         self.prepare.set(s.prepare.unwrap_or_default());
         self.edit_state.set(EditState::Idle);
         self.editing.set(Some(which));
@@ -128,7 +176,9 @@ impl SessionsForm {
             day: opt(self.day),
             starts: opt(self.starts),
             ends: opt(self.ends),
-            room: opt(self.room),
+            // The default room is no room of its own.
+            room: opt(self.room)
+                .filter(|r| !r.eq_ignore_ascii_case(self.default_room.get_untracked().trim())),
             prepare: opt(self.prepare),
         }
     }
@@ -153,6 +203,221 @@ impl SessionsForm {
             r
         }
     }
+}
+
+impl SessionsForm {
+    /// "Group A", "Group B"… for the group at this place.
+    fn group_name(lang: Lang, at: usize) -> String {
+        let mut a = FluentArgs::new();
+        a.set("letter", char::from(b'A' + (at % 26) as u8).to_string());
+        t(lang, "wg-group-n", Some(&a))
+    }
+
+    /// Opens the group editor on a group, or a new one: with no groups yet, "Split into
+    /// groups" makes the workshop group A in the default room and opens group B.
+    pub fn open_group(&self, lang: Lang, which: Option<usize>) {
+        let n = self.groups.with_untracked(Vec::len);
+        let g = which
+            .and_then(|i| self.groups.with_untracked(|v| v.get(i).cloned()))
+            .unwrap_or_else(|| WorkshopGroup {
+                name: Self::group_name(lang, if n == 0 { 1 } else { n }),
+                ..WorkshopGroup::default()
+            });
+        self.g_name.set(g.name);
+        self.g_room.set(g.room.unwrap_or_default());
+        self.g_seats
+            .set(g.seats.map(|s| s.to_string()).unwrap_or_default());
+        self.g_times_kind
+            .set(if g.times.is_empty() { "same" } else { "own" }.to_string());
+        self.g_times.set(g.times);
+        self.g_state.set(EditState::Idle);
+        self.g_session.set(None);
+        self.group.set(Some(which));
+    }
+
+    /// The group as its editor holds it.
+    pub fn edited_group(&self) -> WorkshopGroup {
+        let id = self
+            .group
+            .get_untracked()
+            .flatten()
+            .and_then(|i| {
+                self.groups
+                    .with_untracked(|v| v.get(i).map(|g| g.id.clone()))
+            })
+            .unwrap_or_default();
+        let room = self.g_room.get_untracked().trim().to_string();
+        WorkshopGroup {
+            id,
+            name: self.g_name.get_untracked().trim().to_string(),
+            seats: self
+                .g_seats
+                .get_untracked()
+                .trim()
+                .parse()
+                .ok()
+                .filter(|n| *n > 0),
+            room: (!room.is_empty()).then_some(room),
+            times: if self.g_times_kind.get_untracked() == "own" {
+                self.g_times.get_untracked()
+            } else {
+                Vec::new()
+            },
+        }
+    }
+
+    /// The groups with the edited one in its place, or added; the first split also adds
+    /// group A in the default room.
+    pub fn groups_with_edited(&self, lang: Lang) -> Vec<WorkshopGroup> {
+        let mut v = self.groups.get_untracked();
+        let g = self.edited_group();
+        match self.group.get_untracked().flatten() {
+            Some(i) if i < v.len() => v[i] = g,
+            _ => {
+                if v.is_empty() {
+                    let room = self.default_room.get_untracked().trim().to_string();
+                    v.push(WorkshopGroup {
+                        name: Self::group_name(lang, 0),
+                        room: (!room.is_empty()).then_some(room),
+                        ..WorkshopGroup::default()
+                    });
+                }
+                v.push(g)
+            }
+        }
+        v
+    }
+
+    /// Where and when a group has a session: its own time and room, else the group's
+    /// room, else the session's, else the default room.
+    pub fn slot(&self, g: &WorkshopGroup, s: &WorkshopSession) -> WorkshopSession {
+        let own = g.time(&s.id);
+        let pick = |o: Option<&Option<String>>, base: &Option<String>| {
+            o.and_then(Clone::clone).or_else(|| base.clone())
+        };
+        let default = self.default_room.get_untracked().trim().to_string();
+        WorkshopSession {
+            id: s.id.clone(),
+            title: s.title.clone(),
+            day: pick(own.map(|t| &t.day), &s.day),
+            starts: pick(own.map(|t| &t.starts), &s.starts),
+            ends: pick(own.map(|t| &t.ends), &s.ends),
+            room: own
+                .and_then(|t| t.room.clone())
+                .or_else(|| g.room.clone())
+                .or_else(|| s.room.clone())
+                .or_else(|| (!default.is_empty()).then_some(default)),
+            prepare: None,
+        }
+    }
+
+    /// Opens one session for the group being edited.
+    pub fn open_group_session(&self, i: usize) {
+        let Some(s) = self.sessions.with_untracked(|v| v.get(i).cloned()) else {
+            return;
+        };
+        let g = WorkshopGroup {
+            times: self.g_times.get_untracked(),
+            ..self.edited_group()
+        };
+        let slot = self.slot(&g, &s);
+        self.gs_day.set(slot.day.unwrap_or_default());
+        self.gs_starts.set(slot.starts.unwrap_or_default());
+        self.gs_ends.set(slot.ends.unwrap_or_default());
+        self.gs_room.set(slot.room.unwrap_or_default());
+        self.g_state.set(EditState::Idle);
+        self.g_session.set(Some(i));
+    }
+
+    /// The group's times with the open session's own day, time and room in them: only
+    /// what differs from the session (and, for the room, from the group's).
+    pub fn with_group_session(&self, back_to_session: bool) -> Vec<GroupTime> {
+        let mut times = self.g_times.get_untracked();
+        let Some(s) = self
+            .g_session
+            .get_untracked()
+            .and_then(|i| self.sessions.with_untracked(|v| v.get(i).cloned()))
+        else {
+            return times;
+        };
+        times.retain(|t| t.session != s.id);
+        if back_to_session {
+            return times;
+        }
+        let differs = |v: RwSignal<String>, base: &Option<String>| {
+            let v = v.get_untracked().trim().to_string();
+            (!v.is_empty() && Some(&v) != base.as_ref()).then_some(v)
+        };
+        let g_room = self.g_room.get_untracked().trim().to_string();
+        let base_room = if g_room.is_empty() {
+            s.room
+                .clone()
+                .or_else(|| Some(self.default_room.get_untracked().trim().to_string()))
+        } else {
+            Some(g_room)
+        };
+        let t = GroupTime {
+            session: s.id.clone(),
+            day: differs(self.gs_day, &s.day),
+            starts: differs(self.gs_starts, &s.starts),
+            ends: differs(self.gs_ends, &s.ends),
+            room: own_room(self.gs_room.get_untracked().trim(), base_room.as_deref()),
+        };
+        if t.day.is_some() || t.starts.is_some() || t.ends.is_some() || t.room.is_some() {
+            times.push(t);
+        }
+        times
+    }
+
+    /// Two groups of this workshop in one room at once: the first, as the room check says it.
+    pub fn group_clash(
+        &self,
+        groups: &[WorkshopGroup],
+        name: &str,
+    ) -> Option<(String, String, RoomClash)> {
+        let sessions = self.sessions.get_untracked();
+        let slots: Vec<(usize, WorkshopSession)> = groups
+            .iter()
+            .enumerate()
+            .flat_map(|(gi, _)| sessions.iter().map(move |s| (gi, s)))
+            .map(|(gi, s)| (gi, self.slot(&groups[gi], s)))
+            .collect();
+        for (i, (ga, a)) in slots.iter().enumerate() {
+            for (gb, b) in &slots[i + 1..] {
+                if ga == gb {
+                    continue;
+                }
+                let (Some(ra), Some(rb), Some(da), Some(db)) = (&a.room, &b.room, &a.day, &b.day)
+                else {
+                    continue;
+                };
+                let (Some(sa), Some(ea), Some(sb), Some(eb)) =
+                    (&a.starts, &a.ends, &b.starts, &b.ends)
+                else {
+                    continue;
+                };
+                if ra.trim().eq_ignore_ascii_case(rb.trim()) && da == db && sa < eb && sb < ea {
+                    return Some((
+                        ra.clone(),
+                        da.clone(),
+                        RoomClash {
+                            name: name.to_string(),
+                            group: Some(groups[*gb].name.clone()),
+                            starts: sb.clone(),
+                            ends: eb.clone(),
+                        },
+                    ));
+                }
+            }
+        }
+        None
+    }
+}
+
+/// A room typed for a group's session: none when it is the one it would have anyway.
+fn own_room(room: &str, base: Option<&str>) -> Option<String> {
+    (!room.is_empty() && !base.is_some_and(|b| b.trim().eq_ignore_ascii_case(room)))
+        .then(|| room.to_string())
 }
 
 impl Default for SessionsForm {
@@ -221,84 +486,63 @@ fn session_name(lang: Lang, n: usize) -> String {
     t(lang, "ws-session-n", Some(&a))
 }
 
-/// The Room box: the rooms already used, then "Another room" to type one. For a session,
-/// empty is the default room, and another room reads "Lab B12, instead of A103".
+/// The Room box (759:4689): typed, with the rooms already used that match offered under
+/// it while typing.
 #[component]
 fn RoomField(
     #[prop(into)] label: Signal<String>,
     value: RwSignal<String>,
     #[prop(into)] rooms: Signal<Vec<String>>,
-    /// The workshop's default room, for a session's room.
-    #[prop(optional, into)]
-    default: Option<Signal<String>>,
     #[prop(optional, into)] disabled: Signal<bool>,
 ) -> impl IntoView {
-    const OTHER: &str = "\u{1}other";
-    let ui = expect_context::<Ui>();
-    let known = move |v: &str| {
-        let v = v.trim();
-        v.is_empty()
-            || rooms.with_untracked(|r| r.iter().any(|x| x.eq_ignore_ascii_case(v)))
-            || default.is_some_and(|d| d.with_untracked(|d| d.eq_ignore_ascii_case(v)))
-    };
-    let start = value.get_untracked();
-    let other = RwSignal::new(!known(&start));
-    let pick = RwSignal::new(if other.get_untracked() {
-        OTHER.to_string()
-    } else {
-        start
-    });
+    // Offered only once the room is being typed, not when the editor opens on it.
+    let typing = RwSignal::new(false);
+    let picked = RwSignal::new(false);
     Effect::new(move |was: Option<String>| {
-        let p = pick.get();
-        if was.is_some_and(|w| w != p) {
-            if p == OTHER {
-                other.set(true);
-                value.set(String::new());
-            } else {
-                other.set(false);
-                value.set(p.clone());
-            }
+        let v = value.get();
+        if was.is_some_and(|w| w != v) {
+            typing.set(!picked.get_untracked());
+            picked.set(false);
         }
-        p
-    });
-    let options = Signal::derive(move || {
-        let lang = ui.lang.get();
-        let d = default
-            .map(|d| d.get().trim().to_string())
-            .unwrap_or_default();
-        let mut v = Vec::new();
-        if !d.is_empty() {
-            v.push(SelectOption {
-                value: String::new(),
-                label: d.clone(),
-            });
-        }
-        for r in rooms.get() {
-            if !d.is_empty() && r.eq_ignore_ascii_case(&d) {
-                continue;
-            }
-            let label = if d.is_empty() {
-                r.clone()
-            } else {
-                let mut a = FluentArgs::new();
-                a.set("room", r.clone());
-                a.set("default", d.clone());
-                t(lang, "ws-room-instead", Some(&a))
-            };
-            v.push(SelectOption { value: r, label });
-        }
-        v.push(SelectOption {
-            value: OTHER.into(),
-            label: t(lang, "ws-room-other", None),
-        });
         v
     });
-    let name = Signal::derive(move || t(ui.lang.get(), "ws-room-name", None));
+    let offered = move || {
+        let q = value.get().trim().to_lowercase();
+        if q.is_empty() || !typing.get() {
+            return Vec::new();
+        }
+        rooms
+            .get()
+            .into_iter()
+            .filter(|r| {
+                let r = r.to_lowercase();
+                r.contains(&q) && r != q
+            })
+            .take(5)
+            .collect::<Vec<_>>()
+    };
     view! {
-        <Select label=label options=options value=pick />
-        <Show when=move || other.get()>
-            <TextField label=name value=value disabled=disabled autocomplete="off" />
-        </Show>
+        <TextField label=label value=value disabled=disabled autocomplete="off" />
+        {move || {
+            let list = offered();
+            (!list.is_empty()).then(|| {
+                let rows = list
+                    .into_iter()
+                    .map(|r| {
+                        let r2 = r.clone();
+                        view! {
+                            <ListRow title=r end=RowEnd::Nothing
+                                on_click=Callback::new(move |_| {
+                                    picked.set(true);
+                                    typing.set(false);
+                                    value.set(r2.clone());
+                                }) />
+                        }
+                    })
+                    .collect_view();
+                view! { <div class="ws-rooms"><ListCard>{rows}</ListCard></div> }
+            })
+        }}
     }
 }
 
@@ -321,7 +565,144 @@ fn PickBox(
     }
 }
 
-/// P1.16 A: the month, the days, Start and End, Done.
+/// Hours and minutes of "HH:MM".
+fn hm(v: &str) -> Option<(u32, u32)> {
+    let c = clean_time(v)?;
+    Some((c[..2].parse().ok()?, c[3..].parse().ok()?))
+}
+
+/// "3 hours", "1 hour 30 minutes", "45 minutes": the time between a start and an end.
+pub fn length(lang: Lang, start: &str, end: &str) -> Option<String> {
+    let ((sh, sm), (eh, em)) = (hm(start)?, hm(end)?);
+    let (a, b) = (sh * 60 + sm, eh * 60 + em);
+    if b <= a {
+        return None;
+    }
+    let (h, m) = ((b - a) / 60, (b - a) % 60);
+    let mut x = FluentArgs::new();
+    x.set("h", h);
+    x.set("m", m);
+    let key = match (h, m) {
+        (_, 0) => "dt-hours",
+        (0, _) => "dt-minutes",
+        _ => "dt-hours-minutes",
+    };
+    Some(t(lang, key, Some(&x)))
+}
+
+/// Where a number sits on the dial (272 across): `at` of 12 around, `r` from the middle.
+fn dial_spot(at: u32, r: f64) -> (f64, f64) {
+    let a = f64::from(at) * std::f64::consts::PI / 6.0;
+    (136.0 + r * a.sin(), 136.0 - r * a.cos())
+}
+const OUTER: f64 = 108.0;
+const INNER: f64 = 70.0;
+
+/// Where an hour sits: 12 to 23 outside (12 at the top), 00 to 11 inside.
+fn hour_spot(h: u32) -> (f64, f64) {
+    if h >= 12 {
+        dial_spot(h - 12, OUTER)
+    } else {
+        dial_spot(h, INNER)
+    }
+}
+
+/// P1.16's clock (756:203): the hours, then the minutes by 5; the other time's hand faint.
+#[component]
+fn Clock(
+    value: RwSignal<String>,
+    #[prop(into)] faint: Signal<String>,
+    minutes: RwSignal<bool>,
+    #[prop(into)] label: Signal<String>,
+    on_minute: Callback<()>,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let hand = move || {
+        let (h, m) = hm(&value.get())?;
+        Some(if minutes.get() {
+            dial_spot(m / 5, OUTER)
+        } else {
+            hour_spot(h)
+        })
+    };
+    let faint_hand = move || {
+        if minutes.get() {
+            return None;
+        }
+        hm(&faint.get()).map(|(h, _)| hour_spot(h))
+    };
+    let line = |p: Option<(f64, f64)>, class: &'static str| {
+        // The hand stops at the edge of its number's circle (20 wide).
+        p.map(|(x, y)| {
+            let (dx, dy) = (x - 136.0, y - 136.0);
+            let r = dx.hypot(dy);
+            let k = if r > 0.0 { (r - 20.0).max(0.0) / r } else { 0.0 };
+            let (x, y) = (136.0 + dx * k, 136.0 + dy * k);
+            view! { <line class=class x1="136" y1="136" x2=format!("{x:.1}") y2=format!("{y:.1}") /> }
+        })
+    };
+    let numbers = move || {
+        let on_minutes = minutes.get();
+        let cur = hm(&value.get());
+        let other = (!on_minutes).then(|| hm(&faint.get())).flatten();
+        let spots: Vec<(u32, (f64, f64), bool)> = if on_minutes {
+            (0..12)
+                .map(|i| (i * 5, dial_spot(i, OUTER), false))
+                .collect()
+        } else {
+            (12..24)
+                .map(|h| (h, hour_spot(h), false))
+                .chain((0..12).map(|h| (h, hour_spot(h), true)))
+                .collect()
+        };
+        spots
+            .into_iter()
+            .map(|(n, (x, y), inner)| {
+                let on = cur.is_some_and(|(h, m)| if on_minutes { m == n } else { h == n });
+                let dim = !on && other.is_some_and(|(h, _)| h == n);
+                let shown = if on_minutes {
+                    format!(":{n:02}")
+                } else {
+                    format!("{n:02}")
+                };
+                let text = format!("{n:02}");
+                view! {
+                    <button type="button" class="dt-num"
+                        class:dt-num-inner=inner class:dt-num-on=on class:dt-num-faint=dim
+                        class:t-body=!inner class:t-caption=inner
+                        style=format!("left:{x:.1}px;top:{y:.1}px")
+                        aria-label=shown aria-pressed=if on { "true" } else { "false" }
+                        on:click=move |_| {
+                            let (h, m) = hm(&value.get_untracked()).unwrap_or((n.min(23), 0));
+                            if on_minutes {
+                                value.set(format!("{h:02}:{n:02}"));
+                                on_minute.run(());
+                            } else {
+                                value.set(format!("{n:02}:{m:02}"));
+                                minutes.set(true);
+                            }
+                        }>
+                        {text}
+                    </button>
+                }
+            })
+            .collect_view()
+    };
+    let _ = ui;
+    view! {
+        <div class="dt-clock" role="group" aria-label=label dir="ltr">
+            <svg class="dt-hands" viewBox="0 0 272 272" aria-hidden="true">
+                <circle class="dt-face" cx="136" cy="136" r="136" />
+                {move || line(faint_hand(), "dt-hand-faint")}
+                {move || line(hand(), "dt-hand")}
+                <circle class="dt-pivot" cx="136" cy="136" r="3" />
+            </svg>
+            {numbers}
+        </div>
+    }
+}
+
+/// P1.16 A: Date, Start and End; the date on the month's days, the times on the clock.
 #[component]
 pub fn DateTimeSheet(
     open: RwSignal<bool>,
@@ -331,7 +712,7 @@ pub fn DateTimeSheet(
     /// The workshop's other session days, shown faint.
     #[prop(into)]
     marked: Signal<Vec<String>>,
-    /// Which time box is active when it opens: "start" or "end".
+    /// What it shows when it opens: "date", "start" or "end".
     focus: RwSignal<&'static str>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
@@ -339,12 +720,12 @@ pub fn DateTimeSheet(
     let d = RwSignal::new(String::new());
     let s = RwSignal::new(String::new());
     let e = RwSignal::new(String::new());
+    let minutes = RwSignal::new(false);
     let month = RwSignal::new(Day {
         year: 2026,
         month: 1,
         day: 1,
     });
-    let tried = RwSignal::new(false);
     Effect::new(move |_| {
         if !open.get() {
             return;
@@ -352,7 +733,7 @@ pub fn DateTimeSheet(
         d.set(day.get_untracked());
         s.set(starts.get_untracked());
         e.set(ends.get_untracked());
-        tried.set(false);
+        minutes.set(false);
         let shown = Day::parse(&day.get_untracked()).unwrap_or_else(|| {
             let now = js_sys::Date::new_0();
             Day {
@@ -382,17 +763,25 @@ pub fn DateTimeSheet(
             }
         })
     };
-    let title = Signal::derive(move || calendar_title(month.get(), ui.lang.get()));
-    let nav = ViewFn::from(move || {
-        view! {
+    let title = Signal::derive(move || {
+        let lang = ui.lang.get();
+        match focus.get() {
+            "start" => t(lang, "dt-start-title", None),
+            "end" => t(lang, "dt-end-title", None),
+            _ => calendar_title(month.get(), lang),
+        }
+    });
+    let nav =
+        ViewFn::from(move || {
+            (focus.get() == "date").then(|| view! {
             <span class="dt-nav">
                 <IconButton icon=Icon::ChevronStart label=tr("dt-prev")
                     on_click=Callback::new(move |_| month.update(|m| *m = m.month_shift(-1))) />
                 <IconButton icon=Icon::Chevron label=tr("dt-next")
                     on_click=Callback::new(move |_| month.update(|m| *m = m.month_shift(1))) />
             </span>
-        }
-    });
+        })
+        });
     let grid = move || {
         let lang = ui.lang.get();
         let m = month.get();
@@ -416,7 +805,11 @@ pub fn DateTimeSheet(
                         aria-pressed=move || if d.with(|x| *x == iso2) { "true" } else { "false" }
                         on:click={
                             let iso = Day { day: n, ..m }.iso();
-                            move |_| d.set(iso.clone())
+                            move |_| {
+                                d.set(iso.clone());
+                                focus.set("start");
+                                minutes.set(false);
+                            }
                         }>
                         {n}
                     </button>
@@ -425,20 +818,46 @@ pub fn DateTimeSheet(
             .collect_view();
         view! { <div class="dt-grid">{heads}{blanks}{days}</div> }
     };
+    let clock = move || {
+        let which = focus.get();
+        let (value, other, label) = match which {
+            "start" => (s, e, "dt-start-title"),
+            "end" => (e, s, "dt-end-title"),
+            _ => return None,
+        };
+        let after = Callback::new(move |_| {
+            if which == "start" {
+                focus.set("end");
+                minutes.set(false);
+            }
+        });
+        let long = move || {
+            length(ui.lang.get(), &s.get(), &e.get())
+                .map(|l| view! { <p class="dt-length t-label-regular">{l}</p> })
+        };
+        Some(view! {
+            <Clock value=value faint=other minutes=minutes label=tr(label) on_minute=after />
+            {long}
+        })
+    };
+    let day_shown = Signal::derive(move || {
+        Day::parse(&d.get())
+            .map(|x| x.short_with_weekday(ui.lang.get()))
+            .unwrap_or_default()
+    });
     let time_box = move |which: &'static str, label: &'static str, v: RwSignal<String>| {
         view! {
             <label class="dt-time" class:dt-time-on=move || focus.get() == which>
                 <span class="t-caption dt-time-label">{tr(label)}</span>
                 <input class="dt-time-input t-code-large" inputmode="numeric" autocomplete="off"
                     maxlength="5" prop:value=move || v.get()
-                    on:focus=move |_| focus.set(which)
+                    on:focus=move |_| { focus.set(which); minutes.set(false) }
                     on:input=move |ev| v.set(event_target_value(&ev))
                     on:blur=move |_| if let Some(c) = clean_time(&v.get_untracked()) { v.set(c) } />
             </label>
         }
     };
     let done = Callback::new(move |_| {
-        tried.set(true);
         let (a, b) = (
             clean_time(&s.get_untracked()).unwrap_or_default(),
             clean_time(&e.get_untracked()).unwrap_or_default(),
@@ -458,8 +877,14 @@ pub fn DateTimeSheet(
             }.into_any())>
             <div class="dt">
                 {error}
-                {grid}
+                {move || (focus.get() == "date").then(grid)}
+                {clock}
                 <div class="dt-times">
+                    <button type="button" class="dt-time" class:dt-time-on=move || focus.get() == "date"
+                        on:click=move |_| focus.set("date")>
+                        <span class="t-caption dt-time-label">{tr("ws-date")}</span>
+                        <span class="dt-time-input t-body">{day_shown}</span>
+                    </button>
                     {time_box("start", "ws-start", s)}
                     {time_box("end", "ws-end", e)}
                 </div>
@@ -468,8 +893,9 @@ pub fn DateTimeSheet(
     }
 }
 
-/// The P1.15 pane: the list, or the session editor when one is open.
+/// The P1.15 pane: the list, the session editor, or a group's editor and its sessions.
 #[component]
+#[allow(clippy::too_many_arguments)]
 pub fn Sessions(
     form: SessionsForm,
     phone: bool,
@@ -477,16 +903,41 @@ pub fn Sessions(
     on_save: Callback<()>,
     on_save_session: Callback<()>,
     on_delete: Callback<()>,
+    /// P1.17: saves the group being edited (its sessions included).
+    on_save_group: Callback<()>,
+    on_delete_group: Callback<()>,
     on_back: Callback<()>,
 ) -> impl IntoView {
+    let shown = move || {
+        if form.group.with(Option::is_some) {
+            if form.g_session.with(Option::is_some) {
+                "group-session"
+            } else {
+                "group"
+            }
+        } else if form.editing.with(Option::is_some) {
+            "session"
+        } else {
+            "list"
+        }
+    };
     view! {
-        <Show when=move || form.editing.with(Option::is_some)
-            fallback=move || view! {
+        {move || match shown() {
+            "group-session" => view! {
+                <GroupSessionEditor form=form phone=phone can_edit=can_edit on_save=on_save_group />
+            }.into_any(),
+            "group" => view! {
+                <GroupEditor form=form phone=phone can_edit=can_edit on_save=on_save_group />
+            }.into_any(),
+            "session" => view! {
+                <SessionEditor form=form phone=phone can_edit=can_edit on_save=on_save_session />
+            }.into_any(),
+            _ => view! {
                 <SessionList form=form phone=phone can_edit=can_edit on_save=on_save on_back=on_back />
-            }>
-            <SessionEditor form=form phone=phone can_edit=can_edit on_save=on_save_session />
-        </Show>
+            }.into_any(),
+        }}
         <DeleteSessionSheet form=form on_delete=on_delete />
+        <DeleteGroupSheet form=form on_delete=on_delete_group />
     }
 }
 
@@ -498,6 +949,64 @@ fn failed_banner(lang: Lang, code: ErrorCode) -> impl IntoView {
             <IconView icon=Icon::Alert size=18 /><span>{t(lang, "wb-failed", Some(&a))}</span>
         </p>
     }
+}
+
+/// What a save said, as the editor's banner: an end before the start, a room taken, a failure.
+fn edit_banner(lang: Lang, state: EditState, start: String) -> Option<AnyView> {
+    let text = match state {
+        EditState::EndBeforeStart => {
+            let mut a = FluentArgs::new();
+            a.set("start", start);
+            t(lang, "ws-end-before", Some(&a))
+        }
+        EditState::Taken(room, day, c) => {
+            let mut a = FluentArgs::new();
+            a.set("room", room);
+            a.set(
+                "day",
+                Day::parse(&day)
+                    .map(|d| d.short_with_weekday(lang))
+                    .unwrap_or_default(),
+            );
+            a.set("from", c.starts);
+            a.set("to", c.ends);
+            a.set(
+                "by",
+                match c.group {
+                    Some(g) => format!("{}{}{g}", c.name, sep(lang)),
+                    None => c.name,
+                },
+            );
+            t(lang, "ws-taken", Some(&a))
+        }
+        EditState::Failed(code) => return Some(failed_banner(lang, code).into_any()),
+        _ => return None,
+    };
+    Some(
+        view! {
+            <p class="form-message form-message-error t-label-regular" role="alert">
+                <IconView icon=Icon::Alert size=18 /><span>{text}</span>
+            </p>
+        }
+        .into_any(),
+    )
+}
+
+/// "A103, 12 seats", "Lab B12, 12 seats, its own times".
+pub fn group_line(lang: Lang, g: &WorkshopGroup) -> String {
+    let mut parts = Vec::new();
+    if let Some(r) = &g.room {
+        parts.push(r.clone());
+    }
+    if let Some(n) = g.seats {
+        let mut a = FluentArgs::new();
+        a.set("n", n);
+        parts.push(t(lang, "wg-seats-n", Some(&a)));
+    }
+    if !g.times.is_empty() {
+        parts.push(t(lang, "wg-own-times-line", None));
+    }
+    parts.join(sep(lang))
 }
 
 #[component]
@@ -515,6 +1024,7 @@ fn SessionList(
         _ => None,
     };
     let add = Callback::new(move |_| form.open(None));
+    let add_group = Callback::new(move |_| form.open_group(ui.lang.get_untracked(), None));
     let count = Signal::derive(move || {
         let mut a = FluentArgs::new();
         a.set("n", form.sessions.with(Vec::len));
@@ -562,6 +1072,45 @@ fn SessionList(
         }
         .into_any()
     };
+    // P1.17: the groups under the sessions, or "Split into groups".
+    let groups = move || {
+        let lang = ui.lang.get();
+        let list = form.groups.get();
+        if list.is_empty() {
+            return (can_edit && form.sessions.with(|v| !v.is_empty())).then(|| {
+                view! {
+                    <div class="ws-split">
+                        <Button label=tr("wg-split") kind=ButtonKind::Secondary on_click=add_group />
+                    </div>
+                }
+                .into_any()
+            });
+        }
+        let mut a = FluentArgs::new();
+        a.set("n", list.len());
+        let head = t(lang, "wg-count", Some(&a));
+        let items = list
+            .iter()
+            .enumerate()
+            .map(|(i, g)| {
+                view! {
+                    <ListRow title=g.name.clone() caption=group_line(lang, g) end=RowEnd::Chevron
+                        on_click=Callback::new(move |_| form.open_group(ui.lang.get_untracked(), Some(i))) />
+                }
+            })
+            .collect_view();
+        Some(
+            view! {
+                {if can_edit {
+                    view! { <SectionHeader title=head action=tr("ws-add") on_action=add_group /> }.into_any()
+                } else {
+                    view! { <SectionHeader title=head /> }.into_any()
+                }}
+                <ListCard>{items}</ListCard>
+            }
+            .into_any(),
+        )
+    };
     let busy = Signal::derive(move || form.state.get() == ListState::Saving);
     view! {
         <div class="wb ws" class:wb-phone=phone>
@@ -575,6 +1124,7 @@ fn SessionList(
             <RoomField label=tr("ws-default-room") value=form.default_room rooms=form.rooms
                 disabled=Signal::stored(!can_edit) />
             {rows}
+            {groups}
             {can_edit.then(|| view! {
                 <div class:wb-save=!phone class:wb-bar=phone>
                     <Button label=tr("wb-save") busy=busy on_click=on_save />
@@ -597,11 +1147,11 @@ fn SessionEditor(
     let number = which.map_or_else(|| form.sessions.with_untracked(Vec::len) + 1, |i| i + 1);
     let heading = Signal::derive(move || session_name(ui.lang.get(), number));
     let picker = form.picker;
-    // Figma draws the sheet with End being set (453:20620); opened from a box, that box.
+    // Figma draws the sheet with End being set (756:203); opened from a box, that box.
     let focus = RwSignal::new(if picker.get_untracked() {
         "end"
     } else {
-        "start"
+        "date"
     });
     let open_picker = move |f: &'static str| {
         Callback::new(move |_| {
@@ -641,35 +1191,7 @@ fn SessionEditor(
         }
         now
     });
-    let banner = move || {
-        let lang = ui.lang.get();
-        let text = match form.edit_state.get() {
-            EditState::EndBeforeStart => {
-                let mut a = FluentArgs::new();
-                a.set("start", form.starts.get());
-                t(lang, "ws-end-before", Some(&a))
-            }
-            EditState::Taken(room, c) => {
-                let mut a = FluentArgs::new();
-                a.set("room", room);
-                a.set("day", day_shown.get());
-                a.set("from", c.starts);
-                a.set("to", c.ends);
-                a.set("by", c.name);
-                t(lang, "ws-taken", Some(&a))
-            }
-            EditState::Failed(code) => return Some(failed_banner(lang, code).into_any()),
-            _ => return None,
-        };
-        Some(
-            view! {
-                <p class="form-message form-message-error t-label-regular" role="alert">
-                    <IconView icon=Icon::Alert size=18 /><span>{text}</span>
-                </p>
-            }
-            .into_any(),
-        )
-    };
+    let banner = move || edit_banner(ui.lang.get(), form.edit_state.get(), form.starts.get());
     let save = Callback::new(move |_| {
         if form.edit_state.get_untracked() == EditState::Saving {
             return;
@@ -695,24 +1217,241 @@ fn SessionEditor(
             <form class="wb-form" on:submit=move |ev| { ev.prevent_default(); save.run(()) }>
                 <TextField label=tr("ws-title-field") value=form.title disabled=disabled autocomplete="off" />
                 <div class="ws-when">
-                    <PickBox label=tr("ws-date") shown=day_shown on_click=open_picker("start") />
+                    <PickBox label=tr("ws-date") shown=day_shown on_click=open_picker("date") />
                     <PickBox label=tr("ws-start") shown=form.starts on_click=open_picker("start") />
                     <PickBox label=tr("ws-end") shown=form.ends on_click=open_picker("end") />
                 </div>
-                <RoomField label=tr("ws-room") value=form.room rooms=form.rooms
-                    default=form.default_room disabled=disabled />
+                <RoomField label=tr("ws-room") value=form.room rooms=form.rooms disabled=disabled />
                 <TextField label=tr("ws-prepare") value=form.prepare disabled=disabled autocomplete="off" />
             </form>
             {can_edit.then(|| view! {
                 <div class:wb-save=!phone class:ws-actions=!phone class:wb-bar=phone>
                     <Button label=tr("wb-save") busy=busy on_click=save />
                     {which.map(|i| view! {
-                        <Button label=tr("ws-delete") kind=ButtonKind::Quiet
+                        <Button label=tr("ws-delete") kind=ButtonKind::Destructive
                             on_click=Callback::new(move |_| form.deleting.set(Some(i))) />
                     })}
                 </div>
             })}
             <DateTimeSheet open=picker day=form.day starts=form.starts ends=form.ends
+                marked=marked focus=focus />
+        </div>
+    }
+}
+
+/// P1.17 group editor (758:868): name, room, seats, and its times: the sessions' or its own.
+#[component]
+fn GroupEditor(
+    form: SessionsForm,
+    phone: bool,
+    can_edit: bool,
+    on_save: Callback<()>,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let which = form.group.get_untracked().flatten();
+    let heading = Signal::derive(move || {
+        let n = form.g_name.get();
+        if n.trim().is_empty() {
+            t(ui.lang.get(), "wg-group", None)
+        } else {
+            n
+        }
+    });
+    let kinds = Signal::derive(move || {
+        let lang = ui.lang.get();
+        vec![
+            ChoiceOption {
+                value: "same".into(),
+                label: t(lang, "wg-same-times", None),
+            },
+            ChoiceOption {
+                value: "own".into(),
+                label: t(lang, "wg-own-times", None),
+            },
+        ]
+    });
+    Effect::new(move |was: Option<(String, String, String)>| {
+        let now = (
+            form.g_room.get(),
+            form.g_times_kind.get(),
+            form.g_name.get(),
+        );
+        if was.is_some_and(|w| w != now)
+            && matches!(form.g_state.get_untracked(), EditState::Taken(..))
+        {
+            form.g_state.set(EditState::Idle);
+        }
+        now
+    });
+    let banner = move || edit_banner(ui.lang.get(), form.g_state.get(), String::new());
+    let own_rows = move || {
+        if form.g_times_kind.get() != "own" {
+            return None;
+        }
+        let lang = ui.lang.get();
+        let g = WorkshopGroup {
+            times: form.g_times.get(),
+            room: Some(form.g_room.get()).filter(|r| !r.trim().is_empty()),
+            ..WorkshopGroup::default()
+        };
+        let rows = form
+            .sessions
+            .get()
+            .iter()
+            .enumerate()
+            .map(|(i, s)| {
+                let slot = form.slot(&g, s);
+                let mut a = FluentArgs::new();
+                a.set("n", i + 1);
+                a.set(
+                    "title",
+                    s.title.clone().unwrap_or_else(|| session_name(lang, i + 1)),
+                );
+                // Its times; a room only when this session has its own.
+                let own_room = g.time(&s.id).and_then(|t| t.room.clone());
+                let line = session_line(
+                    lang,
+                    &WorkshopSession {
+                        room: own_room,
+                        ..slot
+                    },
+                    "",
+                );
+                view! {
+                    <ListRow title=t(lang, "ws-row", Some(&a)) caption=line end=RowEnd::Chevron
+                        on_click=Callback::new(move |_| form.open_group_session(i)) />
+                }
+            })
+            .collect_view();
+        Some(view! { <ListCard>{rows}</ListCard> })
+    };
+    let save = Callback::new(move |_| {
+        if form.g_state.get_untracked() != EditState::Saving {
+            on_save.run(());
+        }
+    });
+    let busy = Signal::derive(move || form.g_state.get() == EditState::Saving);
+    let disabled = Signal::stored(!can_edit);
+    view! {
+        <div class="wb ws" class:wb-phone=phone>
+            <nav class="auth-nav give-nav">
+                <IconButton icon=Icon::Back label=tr("go-back")
+                    on_click=Callback::new(move |_| form.group.set(None)) />
+            </nav>
+            <h2 class="t-large-title wb-title">{heading}</h2>
+            {banner}
+            <form class="wb-form" on:submit=move |ev| { ev.prevent_default(); save.run(()) }>
+                <TextField label=tr("wg-name") value=form.g_name disabled=disabled autocomplete="off" />
+                <RoomField label=tr("ws-room") value=form.g_room rooms=form.rooms disabled=disabled />
+                <TextField label=tr("wg-seats") value=form.g_seats disabled=disabled
+                    inputmode="numeric" autocomplete="off" />
+            </form>
+            <ChoiceGroup label=tr("wg-times") options=kinds value=form.g_times_kind />
+            {own_rows}
+            {can_edit.then(|| view! {
+                <div class:wb-save=!phone class:ws-actions=!phone class:wb-bar=phone>
+                    <Button label=tr("wb-save") busy=busy on_click=save />
+                    {which.map(|_| view! {
+                        <Button label=tr("wg-delete") kind=ButtonKind::Destructive
+                            on_click=Callback::new(move |_| form.g_deleting.set(true)) />
+                    })}
+                </div>
+            })}
+        </div>
+    }
+}
+
+/// P1.17 a group's session (792:461): its own day, time and room, or the session's.
+#[component]
+fn GroupSessionEditor(
+    form: SessionsForm,
+    phone: bool,
+    can_edit: bool,
+    on_save: Callback<()>,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let i = form.g_session.get_untracked().unwrap_or(0);
+    let heading = Signal::derive(move || {
+        let mut a = FluentArgs::new();
+        a.set("group", form.g_name.get());
+        a.set("n", i + 1);
+        t(ui.lang.get(), "wg-session-title", Some(&a))
+    });
+    let caption = Signal::derive(move || {
+        let lang = ui.lang.get();
+        let s = form
+            .sessions
+            .with(|v| v.get(i).cloned())
+            .unwrap_or_default();
+        let mut a = FluentArgs::new();
+        a.set("line", session_line(lang, &s, &form.default_room.get()));
+        t(lang, "wg-the-session", Some(&a))
+    });
+    let picker = form.gs_picker;
+    let focus = RwSignal::new("date");
+    let open_picker = move |f: &'static str| {
+        Callback::new(move |_| {
+            focus.set(f);
+            picker.set(true)
+        })
+    };
+    let day_shown = Signal::derive(move || {
+        Day::parse(&form.gs_day.get())
+            .map(|d| d.short_with_weekday(ui.lang.get()))
+            .unwrap_or_default()
+    });
+    let marked = Signal::derive(move || {
+        form.sessions
+            .with(|v| v.iter().filter_map(|s| s.day.clone()).collect::<Vec<_>>())
+    });
+    let banner = move || edit_banner(ui.lang.get(), form.g_state.get(), form.gs_starts.get());
+    let save = move |back: bool| {
+        Callback::new(move |_| {
+            if form.g_state.get_untracked() == EditState::Saving {
+                return;
+            }
+            if !back
+                && !ends_after(
+                    &form.gs_starts.get_untracked(),
+                    &form.gs_ends.get_untracked(),
+                )
+            {
+                form.g_state.set(EditState::EndBeforeStart);
+                return;
+            }
+            form.g_times.set(form.with_group_session(back));
+            form.g_times_kind.set("own".into());
+            on_save.run(());
+        })
+    };
+    let busy = Signal::derive(move || form.g_state.get() == EditState::Saving);
+    let disabled = Signal::stored(!can_edit);
+    view! {
+        <div class="wb ws" class:wb-phone=phone>
+            <nav class="auth-nav give-nav">
+                <IconButton icon=Icon::Back label=tr("go-back")
+                    on_click=Callback::new(move |_| form.g_session.set(None)) />
+            </nav>
+            <h2 class="t-large-title wb-title">{heading}</h2>
+            <p class="ws-caption t-body">{caption}</p>
+            {banner}
+            <form class="wb-form" on:submit=move |ev| { ev.prevent_default(); save(false).run(()) }>
+                <div class="ws-when">
+                    <PickBox label=tr("ws-date") shown=day_shown on_click=open_picker("date") />
+                    <PickBox label=tr("ws-start") shown=form.gs_starts on_click=open_picker("start") />
+                    <PickBox label=tr("ws-end") shown=form.gs_ends on_click=open_picker("end") />
+                </div>
+                <RoomField label=tr("ws-room") value=form.gs_room rooms=form.rooms disabled=disabled />
+            </form>
+            {can_edit.then(|| view! {
+                <div class:wb-save=!phone class:ws-actions=!phone class:wb-bar=phone>
+                    <Button label=tr("wb-save") busy=busy on_click=save(false) />
+                    <Button label=tr("wg-back-to-session") kind=ButtonKind::Quiet on_click=save(true) />
+                </div>
+            })}
+            <DateTimeSheet open=picker day=form.gs_day starts=form.gs_starts ends=form.gs_ends
                 marked=marked focus=focus />
         </div>
     }
@@ -750,8 +1489,41 @@ fn DeleteSessionSheet(form: SessionsForm, on_delete: Callback<()>) -> impl IntoV
     }
 }
 
-/// `#ws-{full,empty,delete,saving,notsaved}`, `#wse-{full,taken,endbefore,saving}` and
-/// `#wdt-{full,endbefore}`: Figma's Embedded Systems.
+/// "Delete group B?": the group goes and the groups are saved.
+#[component]
+fn DeleteGroupSheet(form: SessionsForm, on_delete: Callback<()>) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let open = RwSignal::new(false);
+    Effect::new(move |_| {
+        let want = form.g_deleting.get();
+        if open.get_untracked() != want {
+            open.set(want);
+        }
+    });
+    Effect::new(move |_| {
+        if !open.get() && form.g_deleting.get_untracked() {
+            form.g_deleting.set(false);
+        }
+    });
+    let title = Signal::derive(move || {
+        let mut a = FluentArgs::new();
+        a.set("name", form.g_name.get());
+        t(ui.lang.get(), "wg-delete-title", Some(&a))
+    });
+    let busy = Signal::derive(move || form.g_state.get() == EditState::Saving);
+    view! {
+        <Sheet open=open title=title body=tr("wg-delete-body") form=true confirm_dialog=true actions_start=true
+            actions=Box::new(move || view! {
+                <Button label=tr("ws-keep") kind=ButtonKind::Quiet on_click=Callback::new(move |_| open.set(false)) />
+                <Button label=tr("wg-delete") kind=ButtonKind::Destructive busy=busy on_click=on_delete />
+            }.into_any()) />
+    }
+}
+
+/// `#ws-{full,empty,delete,saving,notsaved,groups,group,groupown,groupdelete,grouptaken,
+/// groupsession}`, `#wse-{full,taken,endbefore,saving,room}` and `#wdt-{full,endbefore}`:
+/// Figma's Embedded Systems.
 #[cfg(debug_assertions)]
 pub fn sample(form: &SessionsForm, state: &str) {
     let s =
@@ -773,8 +1545,12 @@ pub fn sample(form: &SessionsForm, state: &str) {
     );
     third.prepare = Some("Charge your laptop; boards are lent at the door.".into());
     form.default_room.set("A103".into());
-    form.rooms
-        .set(vec!["A103".into(), "Lab B12".into(), "B204".into()]);
+    form.rooms.set(vec![
+        "A103".into(),
+        "B204".into(),
+        "Lab B12".into(),
+        "Lab C04".into(),
+    ]);
     form.sessions.set(if state == "empty" {
         Vec::new()
     } else {
@@ -796,10 +1572,69 @@ pub fn sample(form: &SessionsForm, state: &str) {
             third,
         ]
     });
+    if state.starts_with("group") {
+        let own = |session: &str, day: &str| GroupTime {
+            session: session.into(),
+            day: Some(day.into()),
+            starts: Some("16:00".into()),
+            ends: Some(
+                if session == "2026-12-13" {
+                    "19:00"
+                } else {
+                    "18:00"
+                }
+                .into(),
+            ),
+            room: None,
+        };
+        form.groups.set(vec![
+            WorkshopGroup {
+                id: "a".into(),
+                name: "Group A".into(),
+                seats: Some(12),
+                room: Some("A103".into()),
+                times: Vec::new(),
+            },
+            WorkshopGroup {
+                id: "b".into(),
+                name: "Group B".into(),
+                seats: Some(12),
+                room: Some("Lab B12".into()),
+                times: vec![
+                    own("2026-12-08", "2026-12-10"),
+                    own("2026-12-10", "2026-12-13"),
+                    own("2026-12-13", "2026-12-15"),
+                ],
+            },
+        ]);
+    }
     match state {
         "delete" => form.deleting.set(Some(2)),
         "saving" => form.state.set(ListState::Saving),
         "notsaved" => form.state.set(ListState::Failed(ErrorCode::D500)),
+        "group" | "groupdelete" | "grouptaken" => {
+            form.open_group(Lang::En, Some(0));
+            if state == "groupdelete" {
+                form.g_deleting.set(true);
+            }
+            if state == "grouptaken" {
+                form.g_state.set(EditState::Taken(
+                    "A103".into(),
+                    "2026-12-08".into(),
+                    RoomClash {
+                        name: "Robotics team meeting".into(),
+                        group: None,
+                        starts: "14:00".into(),
+                        ends: "16:00".into(),
+                    },
+                ));
+            }
+        }
+        "groupown" => form.open_group(Lang::En, Some(1)),
+        "groupsession" => {
+            form.open_group(Lang::En, Some(1));
+            form.open_group_session(1);
+        }
         _ => {}
     }
 }
@@ -811,14 +1646,24 @@ pub fn sample_editor(form: &SessionsForm, state: &str) {
     match state {
         "taken" => form.edit_state.set(EditState::Taken(
             "A103".into(),
+            "2026-12-13".into(),
             RoomClash {
                 name: "Robotics team meeting".into(),
+                group: None,
                 starts: "14:00".into(),
                 ends: "16:00".into(),
             },
         )),
         "endbefore" => form.edit_state.set(EditState::EndBeforeStart),
-        // P1.16: the sheet open on the third session's day; its end before its start.
+        // 759:4689: "Lab" typed, the rooms that match offered.
+        "room" => {
+            let room = form.room;
+            set_timeout(
+                move || room.set("Lab".into()),
+                std::time::Duration::from_millis(100),
+            );
+        }
+        // P1.16: the sheet open on the third session's end; its end before its start.
         "picker" => form.picker.set(true),
         "pickerwrong" => {
             form.ends.set("13:00".into());
@@ -844,5 +1689,28 @@ mod tests {
         assert!(ends_after("14:00", "17:00"));
         assert!(!ends_after("14:00", "14:00"));
         assert!(ends_after("", "10:00"));
+    }
+
+    #[test]
+    fn lengths_read_as_hours() {
+        // Fluent wraps each value in isolation marks.
+        let plain = |a: &str, b: &str| {
+            length(Lang::En, a, b).map(|s| s.replace(['\u{2068}', '\u{2069}'], ""))
+        };
+        assert_eq!(plain("14:00", "17:00").as_deref(), Some("3 hours"));
+        assert_eq!(
+            plain("14:00", "15:30").as_deref(),
+            Some("1 hour 30 minutes")
+        );
+        assert_eq!(plain("14:00", "14:45").as_deref(), Some("45 minutes"));
+        assert_eq!(plain("14:00", "13:00"), None);
+    }
+
+    #[test]
+    fn hours_sit_on_two_rings() {
+        let (x, y) = hour_spot(12);
+        assert!((x - 136.0).abs() < 0.01 && (y - 28.0).abs() < 0.01);
+        let (_, y0) = hour_spot(0);
+        assert!((y0 - 66.0).abs() < 0.01);
     }
 }

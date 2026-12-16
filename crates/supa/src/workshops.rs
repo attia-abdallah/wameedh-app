@@ -78,8 +78,48 @@ pub struct WorkshopSession {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct RoomClash {
     pub name: String,
+    /// The group that has it, when the workshop has groups.
+    #[serde(default)]
+    pub group: Option<String>,
     pub starts: String,
     pub ends: String,
+}
+
+/// A group's own version of one session (P1.17, rare): another day, time or room. What
+/// it leaves empty stays the session's.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GroupTime {
+    pub session: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub day: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub starts: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ends: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub room: Option<String>,
+}
+
+/// One group of a workshop (P1.17): its own room, a private seat limit, and rarely its
+/// own times; saved back as it is (a new one has no id).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct WorkshopGroup {
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub id: String,
+    pub name: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub seats: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub room: Option<String>,
+    #[serde(default)]
+    pub times: Vec<GroupTime>,
+}
+
+impl WorkshopGroup {
+    /// The group's own version of a session, if it has one.
+    pub fn time(&self, session: &str) -> Option<&GroupTime> {
+        self.times.iter().find(|t| t.session == session)
+    }
 }
 
 /// One workshop's parts for the editor (P1.12).
@@ -114,6 +154,8 @@ pub struct Editor {
     pub can_edit: bool,
     #[serde(default)]
     pub sessions: Vec<WorkshopSession>,
+    #[serde(default)]
+    pub groups: Vec<WorkshopGroup>,
     /// Which of the parts the database checks are filled.
     #[serde(default)]
     pub filled: HashMap<String, bool>,
@@ -190,11 +232,14 @@ impl Supa {
         .map(|_| ())
     }
 
-    /// P1.15: who has this room that day at that time, if anyone.
+    /// P1.15, P1.17: who has this room that day at that time, if anyone. `group` is the
+    /// group whose session it is, or None for the session itself.
+    #[allow(clippy::too_many_arguments)]
     pub async fn room_taken(
         &self,
         session: &Session,
         id: &str,
+        group: Option<&str>,
         room: &str,
         day: &str,
         starts: &str,
@@ -204,7 +249,7 @@ impl Supa {
             .rpc(
                 session,
                 "room_taken",
-                json!({ "workshop": id, "room": room, "day": day, "starts": starts, "ends": ends }),
+                json!({ "workshop": id, "grp": group, "room": room, "day": day, "starts": starts, "ends": ends }),
             )
             .await?;
         if v.is_null() {
@@ -213,6 +258,22 @@ impl Supa {
         serde_json::from_value(v)
             .map(Some)
             .map_err(|_| ErrorCode::D500)
+    }
+
+    /// P1.17: the groups in order, each with its own times; a group left out is deleted.
+    pub async fn save_workshop_groups(
+        &self,
+        session: &Session,
+        id: &str,
+        groups: &[WorkshopGroup],
+    ) -> Result<(), ErrorCode> {
+        self.rpc(
+            session,
+            "save_workshop_groups",
+            json!({ "workshop": id, "groups": groups }),
+        )
+        .await
+        .map(|_| ())
     }
 
     /// P1.15: the rooms already used, for the Room box.

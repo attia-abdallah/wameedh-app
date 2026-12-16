@@ -430,6 +430,11 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.17 Groups | delete group | phone, pc | 140:12663 / 453:24940 | | |
 | P1.17 Groups | saving | phone, pc | 140:12690 / 453:25182 | | |
 | P1.17 Groups | error, not saved | phone, pc | 140:12730 / 453:25413 | | |
+| P1.15 Sessions and rooms | with groups (16 Dec redraw) | pc | 758:1157 | built 16 Dec, `#ws-groups` (pc, phone, ar) | phone and Arabic frames still to draw |
+| P1.15 Session editor | typing a room | pc | 759:4689 | built 16 Dec, `#wse-room` | |
+| P1.16 Date and time | clock, end with start faint | phone | 756:203 | built 16 Dec, `#wdt-full` | PC frame still to draw |
+| P1.17 Group editor | same times / own times | pc | 758:868 | built 16 Dec, `#ws-group`, `#ws-groupown` | instructor per group waits for P2.13 |
+| P1.17 Group session | own time and room | pc | 792:461 | built 16 Dec, `#ws-groupsession` | |
 | P1.18 Seats and closing | full | phone, pc | 58:3954 / 453:27772 | | |
 | P1.18 Seats and closing | error, no seats | phone, pc | 140:12774 / 453:28792 | | |
 | P1.18 Seats and closing | error, fewer than accepted | phone, pc | 140:12841 / 453:29055 | | |

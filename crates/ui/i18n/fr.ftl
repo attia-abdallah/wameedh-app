@@ -1235,3 +1235,41 @@ dt-end-before = Finit avant de commencer. Choisis une fin après { $start }
 dt-done = Terminé
 dt-prev = Mois précédent
 dt-next = Mois suivant
+dt-start-title = Heure de début
+dt-end-title = Heure de fin
+dt-hours = { $h ->
+    [one] 1 heure
+   *[other] { $h } heures
+}
+dt-minutes = { $m } minutes
+dt-hours-minutes = { $h ->
+    [one] 1 heure
+   *[other] { $h } heures
+} { $m } minutes
+we-groups = { $n ->
+    [one] 1 groupe
+   *[other] { $n } groupes
+}
+wg-group = Groupe
+wg-group-n = Groupe { $letter }
+wg-split = Diviser en groupes
+wg-count = { $n ->
+    [one] 1 groupe
+   *[other] { $n } groupes
+}
+wg-seats-n = { $n ->
+    [one] 1 place
+   *[other] { $n } places
+}
+wg-own-times-line = ses propres horaires
+wg-name = Nom
+wg-seats = Places
+wg-times = Horaires
+wg-same-times = Les horaires des séances
+wg-own-times = Ses propres horaires
+wg-delete = Supprimer le groupe
+wg-delete-title = Supprimer { $name } ?
+wg-delete-body = Ses propres horaires partent avec lui.
+wg-session-title = { $group }, séance { $n }
+wg-the-session = La séance : { $line }
+wg-back-to-session = Reprendre l'horaire et la salle de la séance

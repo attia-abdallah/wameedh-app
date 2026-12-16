@@ -1247,3 +1247,51 @@ dt-end-before = تنتهي قبل أن تبدأ. اختر نهاية بعد { $s
 dt-done = تم
 dt-prev = الشهر السابق
 dt-next = الشهر التالي
+dt-start-title = وقت البداية
+dt-end-title = وقت النهاية
+dt-hours = { $h ->
+    [one] ساعة واحدة
+    [two] ساعتان
+    [few] { $h } ساعات
+   *[other] { $h } ساعة
+}
+dt-minutes = { $m } دقيقة
+dt-hours-minutes = { $h ->
+    [one] ساعة
+    [two] ساعتان
+    [few] { $h } ساعات
+   *[other] { $h } ساعة
+} و{ $m } دقيقة
+we-groups = { $n ->
+    [one] فوج واحد
+    [two] فوجان
+    [few] { $n } أفواج
+   *[other] { $n } فوجًا
+}
+wg-group = الفوج
+wg-group-n = الفوج { $letter }
+wg-split = التقسيم إلى أفواج
+wg-count = { $n ->
+    [one] فوج واحد
+    [two] فوجان
+    [few] { $n } أفواج
+   *[other] { $n } فوجًا
+}
+wg-seats-n = { $n ->
+    [one] مقعد واحد
+    [two] مقعدان
+    [few] { $n } مقاعد
+   *[other] { $n } مقعدًا
+}
+wg-own-times-line = بمواعيده الخاصة
+wg-name = الاسم
+wg-seats = المقاعد
+wg-times = المواعيد
+wg-same-times = مواعيد الحصص نفسها
+wg-own-times = مواعيده الخاصة
+wg-delete = حذف الفوج
+wg-delete-title = حذف { $name }؟
+wg-delete-body = تُحذف معه مواعيده الخاصة.
+wg-session-title = { $group }، الحصة { $n }
+wg-the-session = الحصة: { $line }
+wg-back-to-session = اعتماد وقت الحصة وقاعتها

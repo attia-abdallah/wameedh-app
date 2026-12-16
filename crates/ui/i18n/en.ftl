@@ -1238,3 +1238,41 @@ dt-end-before = Ends before it starts. Pick an end after { $start }
 dt-done = Done
 dt-prev = Previous month
 dt-next = Next month
+dt-start-title = Start time
+dt-end-title = End time
+dt-hours = { $h ->
+    [one] 1 hour
+   *[other] { $h } hours
+}
+dt-minutes = { $m } minutes
+dt-hours-minutes = { $h ->
+    [one] 1 hour
+   *[other] { $h } hours
+} { $m } minutes
+we-groups = { $n ->
+    [one] 1 group
+   *[other] { $n } groups
+}
+wg-group = Group
+wg-group-n = Group { $letter }
+wg-split = Split into groups
+wg-count = { $n ->
+    [one] 1 group
+   *[other] { $n } groups
+}
+wg-seats-n = { $n ->
+    [one] 1 seat
+   *[other] { $n } seats
+}
+wg-own-times-line = its own times
+wg-name = Name
+wg-seats = Seats
+wg-times = Times
+wg-same-times = Same times as the sessions
+wg-own-times = Its own times
+wg-delete = Delete the group
+wg-delete-title = Delete { $name }?
+wg-delete-body = Its own times go with it.
+wg-session-title = { $group }, session { $n }
+wg-the-session = The session: { $line }
+wg-back-to-session = Use the session's time and room

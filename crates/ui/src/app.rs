@@ -2766,9 +2766,11 @@ fn AppShell(
                 edited.starts.as_deref(),
                 edited.ends.as_deref(),
             ) {
-                match supa.room_taken(&s, &id, &room, day, a, b).await {
+                match supa.room_taken(&s, &id, None, &room, day, a, b).await {
                     Ok(Some(clash)) => {
-                        sessions.edit_state.set(EditState::Taken(room, clash));
+                        sessions
+                            .edit_state
+                            .set(EditState::Taken(room, day.to_string(), clash));
                         return;
                     }
                     Ok(None) => {}
@@ -2810,6 +2812,134 @@ fn AppShell(
                         sessions.editing.set(None);
                     }
                     Err(code) => sessions.state.set(ListState::Failed(code)),
+                }
+            }),
+        );
+    });
+    // P1.17: the groups are saved whole; the draft reloads so the list and parts follow.
+    let save_groups_list =
+        move |list: Vec<wameedh_supa::workshops::WorkshopGroup>,
+              done: Callback<Result<(), wameedh_core::ErrorCode>>| {
+            let Some((id, _)) = we_open.get_untracked() else {
+                return;
+            };
+            leptos::task::spawn_local(async move {
+                let (Some(supa), Some(s)) =
+                    (crate::session::supa(), account.session.get_untracked())
+                else {
+                    done.run(Err(wameedh_core::ErrorCode::D503));
+                    return;
+                };
+                let got = supa.save_workshop_groups(&s, &id, &list).await;
+                if got.is_ok()
+                    && let Ok(e) = supa.workshop_editor(&s, &id).await
+                {
+                    basics.fill(&e);
+                    sessions.fill(&e);
+                    we_state.set(WeState::Ready(Box::new(e)));
+                    if let Ok(rooms) = supa.known_rooms(&s).await {
+                        sessions.rooms.set(rooms);
+                    }
+                }
+                done.run(got);
+            });
+        };
+    // A group (or one of its sessions): its rooms are checked against this workshop's other
+    // groups, then against everything else, before it is saved. Saved from a group's
+    // session, the group editor stays open on it.
+    let save_group = Callback::new(move |_| {
+        use crate::screens::sessions::EditState;
+        let Some((id, name)) = we_open.get_untracked() else {
+            return;
+        };
+        let lang = ui.lang.get_untracked();
+        let list = sessions.groups_with_edited(lang);
+        if let Some((room, day, clash)) = sessions.group_clash(&list, &name) {
+            sessions.g_state.set(EditState::Taken(room, day, clash));
+            return;
+        }
+        sessions.g_state.set(EditState::Saving);
+        let g = sessions.edited_group();
+        let at = sessions
+            .group
+            .get_untracked()
+            .flatten()
+            .unwrap_or(list.len() - 1);
+        let slots: Vec<_> = sessions
+            .sessions
+            .get_untracked()
+            .iter()
+            .map(|s| sessions.slot(&g, s))
+            .collect();
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                sessions
+                    .g_state
+                    .set(EditState::Failed(wameedh_core::ErrorCode::D503));
+                return;
+            };
+            let gid = (!g.id.is_empty()).then_some(g.id.as_str());
+            for slot in &slots {
+                let (Some(room), Some(day), Some(a), Some(b)) = (
+                    slot.room.as_deref(),
+                    slot.day.as_deref(),
+                    slot.starts.as_deref(),
+                    slot.ends.as_deref(),
+                ) else {
+                    continue;
+                };
+                match supa.room_taken(&s, &id, gid, room, day, a, b).await {
+                    Ok(Some(clash)) => {
+                        sessions
+                            .g_state
+                            .set(EditState::Taken(room.into(), day.into(), clash));
+                        return;
+                    }
+                    Ok(None) => {}
+                    Err(code) => {
+                        sessions.g_state.set(EditState::Failed(code));
+                        return;
+                    }
+                }
+            }
+            save_groups_list(
+                list,
+                Callback::new(move |got: Result<(), wameedh_core::ErrorCode>| match got {
+                    Ok(()) => {
+                        sessions.g_state.set(EditState::Idle);
+                        if sessions.g_session.get_untracked().is_some() {
+                            sessions.g_session.set(None);
+                            sessions.group.set(Some(Some(at)));
+                        } else {
+                            sessions.group.set(None);
+                        }
+                    }
+                    Err(code) => sessions.g_state.set(EditState::Failed(code)),
+                }),
+            );
+        });
+    });
+    let delete_group = Callback::new(move |_| {
+        use crate::screens::sessions::EditState;
+        let Some(i) = sessions.group.get_untracked().flatten() else {
+            return;
+        };
+        let mut list = sessions.groups.get_untracked();
+        if i < list.len() {
+            list.remove(i);
+        }
+        sessions.g_state.set(EditState::Saving);
+        save_groups_list(
+            list,
+            Callback::new(move |got: Result<(), wameedh_core::ErrorCode>| {
+                sessions.g_deleting.set(false);
+                match got {
+                    Ok(()) => {
+                        sessions.g_state.set(EditState::Idle);
+                        sessions.group.set(None);
+                    }
+                    Err(code) => sessions.g_state.set(EditState::Failed(code)),
                 }
             }),
         );
@@ -2917,7 +3047,7 @@ fn AppShell(
                         on_save_basics=save_basics
                         audience=audience on_save_audience=save_audience catalogue=catalogue
                         sessions=sessions on_save_sessions=save_sessions on_save_session=save_session
-                        on_delete_session=delete_session
+                        on_delete_session=delete_session on_save_group=save_group on_delete_group=delete_group
                         on_retry=Callback::new(move |_| if let Some((id, _)) = we_open.get_untracked() {
                             we_state.set(WeState::Loading);
                             load_we(id);

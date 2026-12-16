@@ -207,11 +207,15 @@ pub fn part_caption(lang: Lang, e: &Editor, part: &str) -> String {
         "sessions" => {
             let mut a = FluentArgs::new();
             a.set("n", e.sessions.len());
-            let n = t(lang, "we-sessions", Some(&a));
-            match &e.default_room {
-                Some(room) => format!("{n}{} {room}", if lang == Lang::Ar { "،" } else { "," }),
-                None => n,
+            let sep = if lang == Lang::Ar { "، " } else { ", " };
+            let mut parts = vec![t(lang, "we-sessions", Some(&a))];
+            if !e.groups.is_empty() {
+                let mut g = FluentArgs::new();
+                g.set("n", e.groups.len());
+                parts.push(t(lang, "we-groups", Some(&g)));
             }
+            parts.extend(e.default_room.clone());
+            parts.join(sep)
         }
         "seats" => seats_line(lang, e),
         _ => t(lang, "we-filled", None),
@@ -252,6 +256,9 @@ pub fn WorkshopEditor(
     on_save_sessions: Callback<()>,
     on_save_session: Callback<()>,
     on_delete_session: Callback<()>,
+    /// P1.17: save or delete the group open in the editor.
+    on_save_group: Callback<()>,
+    on_delete_group: Callback<()>,
     #[prop(into)] catalogue: Signal<Catalogue>,
     on_retry: Callback<()>,
     on_back: Callback<()>,
@@ -323,6 +330,7 @@ pub fn WorkshopEditor(
             Some("sessions") => view! {
                 <crate::screens::sessions::Sessions form=sessions phone=phone can_edit=e.can_edit
                     on_save=on_save_sessions on_save_session=on_save_session on_delete=on_delete_session
+                    on_save_group=on_save_group on_delete_group=on_delete_group
                     on_back=Callback::new(move |_| part.set(None)) />
             }
             .into_any(),
@@ -586,7 +594,8 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
                 part=part basics=basics on_save_basics=Callback::new(|_| ())
                 audience=audience on_save_audience=Callback::new(|_| ()) catalogue=Catalogue::default()
                 sessions=sessions on_save_sessions=Callback::new(|_| ()) on_save_session=Callback::new(|_| ())
-                on_delete_session=Callback::new(|_| ())
+                on_delete_session=Callback::new(|_| ()) on_save_group=Callback::new(|_| ())
+                on_delete_group=Callback::new(|_| ())
                 on_retry=Callback::new(|_| ()) on_back=Callback::new(|_| ()) />
         }
     };
