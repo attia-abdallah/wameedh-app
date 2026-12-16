@@ -751,7 +751,8 @@
 .pq-land-before::before, .pq-land-after::after { content: ""; position: absolute; inset-inline: 0; block-size: 2px; background: var(--ink); border-radius: 1px; }
 .pq-land-before::before { inset-block-start: -6px; }
 .pq-land-after::after { inset-block-end: -6px; }
-.pq-handle { display: flex; color: var(--copy); cursor: grab; }
+.pq-handle { display: flex; color: var(--copy); cursor: grab; touch-action: none; padding: var(--space-8); margin: calc(-1 * var(--space-8)); }
+.pq-row-dragging .pq-handle { cursor: grabbing; }
 .pq-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: break-word; }
 .pq-label { color: var(--ink); }
 .pq-caption { color: var(--muted); }

@@ -5,7 +5,9 @@
 //!
 //! Each row: a drag handle, the label, its settings said in words (no chips), a lock when
 //! the answer locks (a field: when the person can't change it), and More (Move up, Move
-//! down, Delete). Rows are dragged to reorder (moving: 135:24981, a line where it lands);
+//! down, Delete). Rows are dragged to reorder (moving: 135:24981, a line where it lands):
+//! hold the handle and move, with a mouse or a finger (pointer events, so it works on a
+//! phone too; abdallah, 16 Dec), the list scrolling when the row nears an edge;
 //! a reorder that doesn't save puts the list back with a banner (135:25237). Deleting
 //! asks first, with how many people answered (135:25203). PC shows the list as people see
 //! it beside (Complete your profile, or the person's page part); a phone opens it from
@@ -445,42 +447,37 @@ pub fn ProfileQuestions(
                         });
                         let menu_title = Signal::stored(row.label.clone());
                         view! {
-                            <div class="pq-row" draggable="true"
+                            <div class="pq-row"
                                 class:pq-row-dragging=move || dragging.get() == Some(i)
                                 class:pq-land-before=move || landing.get() == Some(i) && dragging.get().is_some_and(|d| d != i && d + 1 != i)
-                                class:pq-land-after=move || i + 1 == count && landing.get() == Some(count) && dragging.get().is_some_and(|d| d + 1 != count)
-                                on:dragstart=move |ev: leptos::ev::DragEvent| {
-                                    if let Some(dt) = ev.data_transfer() {
-                                        dt.set_effect_allowed("move");
-                                        let _ = dt.set_data("text/plain", &i.to_string());
-                                    }
-                                    dragging.set(Some(i));
-                                }
-                                on:dragover=move |ev: leptos::ev::DragEvent| {
-                                    if dragging.get_untracked().is_none() { return; }
-                                    ev.prevent_default();
-                                    let lower = {
+                                class:pq-land-after=move || i + 1 == count && landing.get() == Some(count) && dragging.get().is_some_and(|d| d + 1 != count)>
+                                <span class="pq-handle" aria-hidden="true"
+                                    on:pointerdown=move |ev: leptos::ev::PointerEvent| {
+                                        if ev.button() != 0 { return; }
+                                        ev.prevent_default();
                                         use wasm_bindgen::JsCast;
-                                        ev.current_target()
-                                            .and_then(|t| t.dyn_into::<web_sys::Element>().ok())
-                                            .map(|el| {
-                                                let b = el.get_bounding_client_rect();
-                                                f64::from(ev.client_y()) > b.top() + b.height() / 2.0
-                                            })
-                                            .unwrap_or(false)
-                                    };
-                                    landing.set(Some(if lower { i + 1 } else { i }));
-                                }
-                                on:drop=move |ev: leptos::ev::DragEvent| {
-                                    ev.prevent_default();
-                                    if let (Some(from), Some(to)) = (dragging.get_untracked(), landing.get_untracked()) {
-                                        move_row(from, to);
+                                        if let Some(el) = ev.current_target().and_then(|t| t.dyn_into::<web_sys::Element>().ok()) {
+                                            let _ = el.set_pointer_capture(ev.pointer_id());
+                                        }
+                                        dragging.set(Some(i));
+                                        landing.set(Some(i));
                                     }
-                                    dragging.set(None);
-                                    landing.set(None);
-                                }
-                                on:dragend=move |_| { dragging.set(None); landing.set(None); }>
-                                <span class="pq-handle" aria-hidden="true"><IconView icon=Icon::Menu size=20 /></span>
+                                    on:pointermove=move |ev: leptos::ev::PointerEvent| {
+                                        if dragging.get_untracked().is_none() { return; }
+                                        let y = f64::from(ev.client_y());
+                                        landing.set(Some(landing_at(y, count)));
+                                        edge_scroll(y);
+                                    }
+                                    on:pointerup=move |_| {
+                                        if let (Some(from), Some(to)) = (dragging.get_untracked(), landing.get_untracked()) {
+                                            move_row(from, to);
+                                        }
+                                        dragging.set(None);
+                                        landing.set(None);
+                                    }
+                                    on:pointercancel=move |_| { dragging.set(None); landing.set(None); }>
+                                    <IconView icon=Icon::Menu size=20 />
+                                </span>
                                 <button type="button" class="pq-text" on:click={
                                     let k = row.key.clone();
                                     move |_| if let Some(cb) = on_edit { cb.run(k.clone()) }
@@ -498,7 +495,7 @@ pub fn ProfileQuestions(
                     })
                     .collect_view();
                 view! {
-                    <div class="pq-rows" on:dragleave=move |_| {}>{items}</div>
+                    <div class="pq-rows">{items}</div>
                 }
                 .into_any()
             }
@@ -722,4 +719,61 @@ pub fn ProfileQuestionsPreview(state: String) -> impl IntoView {
             </PcShell>
         </Show>
     }
+}
+
+/// The gap a dragged row would land in at height `y`: before the first row whose middle
+/// is below it, else after the last.
+fn landing_at(y: f64, count: usize) -> usize {
+    let Ok(rows) = document().query_selector_all(".pq-rows > .pq-row") else {
+        return count;
+    };
+    use wasm_bindgen::JsCast;
+    for n in 0..rows.length() {
+        let Some(el) = rows
+            .item(n)
+            .and_then(|x| x.dyn_into::<web_sys::Element>().ok())
+        else {
+            continue;
+        };
+        let b = el.get_bounding_client_rect();
+        if y < b.top() + b.height() / 2.0 {
+            return n as usize;
+        }
+    }
+    count
+}
+
+/// While dragging near the top or bottom of the window, scroll what holds the list.
+fn edge_scroll(y: f64) {
+    let h = window()
+        .inner_height()
+        .ok()
+        .and_then(|v| v.as_f64())
+        .unwrap_or(0.0);
+    let dy = if y < 96.0 {
+        -12.0
+    } else if y > h - 96.0 {
+        12.0
+    } else {
+        return;
+    };
+    let mut el = document()
+        .query_selector(".pq-rows")
+        .ok()
+        .flatten()
+        .and_then(|e| e.parent_element());
+    while let Some(e) = el {
+        if e.scroll_height() > e.client_height() {
+            let style = window().get_computed_style(&e).ok().flatten();
+            let o = style
+                .and_then(|s| s.get_property_value("overflow-y").ok())
+                .unwrap_or_default();
+            if o == "auto" || o == "scroll" {
+                e.scroll_by_with_x_and_y(0.0, dy);
+                return;
+            }
+        }
+        el = e.parent_element();
+    }
+    window().scroll_by_with_x_and_y(0.0, dy);
 }
