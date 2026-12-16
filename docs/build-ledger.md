@@ -410,10 +410,10 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.13 Basics | saved | phone, pc | 140:11698 / 453:6221 | yes | 16 Dec: `#wb-saved`. Boxes grow with their text; summary over 90 is an error under it; name taken is D-409. Artwork upload joins with P1.24 |
 | P1.13 Basics | error, not saved | phone, pc | 140:11748 / 453:6481 | yes | 16 Dec: `#wb-notsaved`. Boxes grow with their text; summary over 90 is an error under it; name taken is D-409. Artwork upload joins with P1.24 |
 | P1.13 Basics | offline | phone, pc | 140:11800 / 453:6743 | | |
-| P1.14 Audience | full | phone, pc | 57:3724 / 453:198 | | |
-| P1.14 Audience | nobody matches | phone, pc | 140:11853 / 453:1535 | | |
-| P1.14 Audience | saving | phone, pc | 140:11944 / 453:1816 | | |
-| P1.14 Audience | error, not saved | phone, pc | 140:12037 / 453:2099 | | |
+| P1.14 Audience | full | phone, pc | 57:3724 / 453:198 | yes | 16 Dec (`#wa-full`, `-phone`, `-ar`): the P0.43 editor in the workshop editor's pane (a page of its own on a phone, with its back arrow); under the conditions a raised box "161 people can see it, 118 can apply, Counted now from profile answers", counted again as the rule changes once every condition has its answer; Save (`save_workshop_audience`), then the list's Audience line follows. Figma redrawn first (all 36 P1.14 frames): its older stacked form ("Base", a select per line) became the P0.43 editor, so one editor serves both |
+| P1.14 Audience | nobody matches | phone, pc | 140:11853 / 453:1535 | yes | 16 Dec (`#wa-nobody`): "Nobody can see it" and why, in the box |
+| P1.14 Audience | saving | phone, pc | 140:11944 / 453:1816 | yes | 16 Dec (`#wa-saving`): Save busy |
+| P1.14 Audience | error, not saved | phone, pc | 140:12037 / 453:2099 | yes | 16 Dec (`#wa-notsaved`): Basics' message, "Your changes didn't save. They're still here. Try again. Error D-500" |
 | P1.15 Sessions and rooms | full | phone, pc | 58:3642 / 453:10131 | | |
 | P1.15 Sessions and rooms | empty | phone, pc | 140:12148 / 453:10646 | | |
 | P1.15 Sessions and rooms | delete session | phone, pc | 140:12209 / 453:10900 | | |

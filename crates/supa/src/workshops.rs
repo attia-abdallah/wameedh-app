@@ -161,6 +161,22 @@ impl Supa {
         .await
         .map(|_| ())
     }
+
+    /// P1.14: who can see the workshop and who can apply (a P0.43 rule).
+    pub async fn save_workshop_audience(
+        &self,
+        session: &Session,
+        id: &str,
+        rule: &crate::audience::AudienceRule,
+    ) -> Result<(), ErrorCode> {
+        self.rpc(
+            session,
+            "save_workshop_audience",
+            json!({ "workshop": id, "rule": rule }),
+        )
+        .await
+        .map(|_| ())
+    }
 }
 
 #[cfg(test)]

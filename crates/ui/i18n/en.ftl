@@ -860,6 +860,12 @@ aud-why-unanswered-only = { $n ->
    *[other] { $n } accounts haven’t answered “{ $question }” yet.
 }
 aud-why-nobody = No account matches these conditions. Check them, or join them with “or”.
+# P1.14 Audience in the workshop editor (453:198)
+aud-pane-count = { $see ->
+    [one] 1 person can see it
+   *[other] { $see } people can see it
+}, { $apply } can apply
+aud-pane-counted = Counted now from profile answers
 aud-unfinished = The { $nth } condition has no answer picked. Pick one, or remove the condition
 aud-failed = The audience didn’t save. Your conditions are still here. Try again. Error { $code }
 aud-nth-1 = first

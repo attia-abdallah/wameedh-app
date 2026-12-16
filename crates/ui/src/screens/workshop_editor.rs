@@ -8,7 +8,11 @@
 //! "Shown in lists"), description. Save; saving, saved, not saved (453:5963 to 453:6481),
 //! and a summary too long (the error under the field).
 //!
-//! Parts whose screens come later in phase 1 (audience P1.14, sessions P1.15, seats P1.18,
+//! P1.14 Audience (PC 453:198, phone 57:3724): the P0.43 audience editor in the pane, with
+//! the count in a box under it and Save; nobody matches, saving, not saved (453:1535 to
+//! 453:2099). Figma's older stacked form was redrawn as the P0.43 editor first (16 Dec).
+//!
+//! Parts whose screens come later in phase 1 (sessions P1.15, seats P1.18,
 //! form P1.19, content and instructors) show what they hold but don't open yet. Preview
 //! and Publish come with P1.23; a missing part names its preparation ticket once tickets
 //! exist (P1.22).
@@ -17,7 +21,8 @@ use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::date::Day;
 use wameedh_core::{ErrorCode, Lang};
-use wameedh_supa::audience::AudienceRule;
+use wameedh_supa::audience::{AudienceCount, AudienceRule, Subjects};
+use wameedh_supa::people::Catalogue;
 use wameedh_supa::workshops::{Editor, PARTS};
 
 use crate::app::Ui;
@@ -47,6 +52,40 @@ pub enum BasicsState {
     NoName,
     Taken,
     Failed(ErrorCode),
+}
+
+/// What Audience edits (P1.14): the rule, what conditions can be about, today's count.
+#[derive(Clone, Copy)]
+pub struct AudienceForm {
+    pub rule: RwSignal<AudienceRule>,
+    pub subjects: RwSignal<Subjects>,
+    pub count: RwSignal<Option<AudienceCount>>,
+    pub saving: RwSignal<bool>,
+    pub failed: RwSignal<Option<String>>,
+}
+
+impl AudienceForm {
+    pub fn new() -> Self {
+        Self {
+            rule: RwSignal::new(AudienceRule::default()),
+            subjects: RwSignal::new(Subjects::default()),
+            count: RwSignal::new(None),
+            saving: RwSignal::new(false),
+            failed: RwSignal::new(None),
+        }
+    }
+
+    /// From the draft: its rule, or the default (accounts see it, members apply).
+    pub fn fill(&self, e: &Editor) {
+        self.rule.set(e.audience.clone().unwrap_or_default());
+        self.failed.set(None);
+    }
+}
+
+impl Default for AudienceForm {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 /// What Basics edits, filled from the draft when it opens.
@@ -193,7 +232,7 @@ pub fn editor_line(lang: Lang, e: &Editor) -> String {
 
 /// The parts that open today.
 fn opens(part: &str) -> bool {
-    part == "basics"
+    matches!(part, "basics" | "audience")
 }
 
 #[component]
@@ -207,6 +246,9 @@ pub fn WorkshopEditor(
     part: RwSignal<Option<&'static str>>,
     basics: BasicsForm,
     on_save_basics: Callback<()>,
+    audience: AudienceForm,
+    on_save_audience: Callback<()>,
+    #[prop(into)] catalogue: Signal<Catalogue>,
     on_retry: Callback<()>,
     on_back: Callback<()>,
 ) -> impl IntoView {
@@ -274,6 +316,29 @@ pub fn WorkshopEditor(
                     on_back=Callback::new(move |_| part.set(None)) />
             }
             .into_any(),
+            Some("audience") => {
+                use crate::screens::audience::{AudienceEditor, AudiencePane};
+                let pane = AudiencePane {
+                    on_save: on_save_audience,
+                    saving: audience.saving.into(),
+                    can_edit: e.can_edit,
+                };
+                let back = phone.then(|| Callback::new(move |_| part.set(None)));
+                match back {
+                    Some(b) => view! {
+                        <AudienceEditor name=e.name.clone() rule=audience.rule subjects=audience.subjects
+                            catalogue=catalogue count=audience.count failed=audience.failed phone=phone
+                            on_back=b pane=pane />
+                    }
+                    .into_any(),
+                    None => view! {
+                        <AudienceEditor name=e.name.clone() rule=audience.rule subjects=audience.subjects
+                            catalogue=catalogue count=audience.count failed=audience.failed phone=phone
+                            pane=pane />
+                    }
+                    .into_any(),
+                }
+            }
             _ => ().into_any(),
         }
     };
@@ -458,13 +523,31 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
         }
         _ => {}
     }
+    // `#wa-*` P1.14 Audience: Figma's IGEE students or mentors see it, L2 and L3 apply.
+    let audience = AudienceForm::new();
+    if screen == "wa" {
+        let (subjects, rule, count) = crate::screens::audience::sample(state == "nobody");
+        audience.subjects.set(subjects);
+        audience.rule.set(rule);
+        audience.count.set(Some(count));
+        audience.saving.set(state == "saving");
+        audience
+            .failed
+            .set((state == "notsaved").then(|| "D-500".to_string()));
+    }
     let we = StoredValue::new(we);
     let pc = use_pc();
     let page = move |phone: bool| {
-        let part = RwSignal::new((screen == "wb" || !phone).then_some("basics"));
+        let first = match screen {
+            "wa" => Some("audience"),
+            "wb" => Some("basics"),
+            _ => (!phone).then_some("basics"),
+        };
+        let part = RwSignal::new(first);
         view! {
             <WorkshopEditor state=Signal::stored(we.get_value()) name="Embedded Systems" phone=phone
                 part=part basics=basics on_save_basics=Callback::new(|_| ())
+                audience=audience on_save_audience=Callback::new(|_| ()) catalogue=Catalogue::default()
                 on_retry=Callback::new(|_| ()) on_back=Callback::new(|_| ()) />
         }
     };

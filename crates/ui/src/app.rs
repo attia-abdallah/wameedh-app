@@ -1515,6 +1515,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::workshop_editor::WorkshopEditorPreview screen="wb" state=state /></main> }
             .into_any();
     }
+    // address: #wa-{full,nobody,saving,notsaved}[-ar|-fr][-day][-phone] | P1.14 Audience | Figma's Embedded Systems (453:198) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#wa-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::workshop_editor::WorkshopEditorPreview screen="wa" state=state /></main> }
+            .into_any();
+    }
     // address: #person-{full,titles,powers,loading,error,long,log,note,posts,postson,postserror,postslog}[-ar|-fr][-day][-phone] | P0.31 Person | Figma's Amina Belkacem (73:13663) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -2524,11 +2552,14 @@ fn AppShell(
         });
     };
     // P1.12 Workshop editor and P1.13 Basics: a draft opened from the list.
-    use crate::screens::workshop_editor::{BasicsForm, BasicsState, WeState, WorkshopEditor};
+    use crate::screens::workshop_editor::{
+        AudienceForm, BasicsForm, BasicsState, WeState, WorkshopEditor,
+    };
     let we_open = RwSignal::new(None::<(String, String)>);
     let we_state = RwSignal::new(WeState::Loading);
     let we_part = RwSignal::new(None::<&'static str>);
     let basics = BasicsForm::new();
+    let audience = AudienceForm::new();
     let load_we = move |id: String| {
         leptos::task::spawn_local(async move {
             let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
@@ -2541,13 +2572,70 @@ fn AppShell(
                 match got {
                     Ok(e) => {
                         basics.fill(&e);
+                        audience.fill(&e);
                         we_state.set(WeState::Ready(Box::new(e)));
                     }
                     Err(code) => we_state.set(WeState::Error(code.as_str().into())),
                 }
             }
+            // P1.14: what conditions can be about (profile questions, titles).
+            if let Ok(subs) = supa.audience_subjects(&s).await {
+                audience.subjects.set(subs);
+            }
         });
     };
+    // P1.14 "161 people can see it, 118 can apply": counted again as the rule changes,
+    // once every condition has its answer; the last answer to arrive for the rule shown wins.
+    Effect::new(move |_| {
+        let rule = audience.rule.get();
+        if we_part.get() != Some("audience")
+            || crate::screens::audience::unfinished(&rule).is_some()
+        {
+            return;
+        }
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                return;
+            };
+            if let Ok(c) = supa.audience_count(&s, &rule).await
+                && audience.rule.with_untracked(|r| *r == rule)
+            {
+                audience.count.set(Some(c));
+            }
+        });
+    });
+    let save_audience = Callback::new(move |_| {
+        let Some((id, _)) = we_open.get_untracked() else {
+            return;
+        };
+        let rule = audience.rule.get_untracked();
+        if audience.saving.get_untracked() || crate::screens::audience::unfinished(&rule).is_some()
+        {
+            return;
+        }
+        audience.saving.set(true);
+        audience.failed.set(None);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                audience.saving.set(false);
+                audience.failed.set(Some("D-503".into()));
+                return;
+            };
+            match supa.save_workshop_audience(&s, &id, &rule).await {
+                Ok(()) => {
+                    // The list's Audience line and check follow; the rule stays as typed.
+                    if let Ok(e) = supa.workshop_editor(&s, &id).await {
+                        basics.fill(&e);
+                        we_state.set(WeState::Ready(Box::new(e)));
+                    }
+                }
+                Err(code) => audience.failed.set(Some(code.as_str().into())),
+            }
+            audience.saving.set(false);
+        });
+    });
     let open_editor = move |id: String, name: String| {
         we_state.set(WeState::Loading);
         we_part.set(pc.get_untracked().then_some("basics"));
@@ -2618,6 +2706,7 @@ fn AppShell(
                     <WorkshopEditor state=we_state phone=phone part=we_part basics=basics
                         name=Signal::derive(move || we_open.get().map(|o| o.1).unwrap_or_default())
                         on_save_basics=save_basics
+                        audience=audience on_save_audience=save_audience catalogue=catalogue
                         on_retry=Callback::new(move |_| if let Some((id, _)) = we_open.get_untracked() {
                             we_state.set(WeState::Loading);
                             load_we(id);

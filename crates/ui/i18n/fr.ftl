@@ -857,6 +857,12 @@ aud-why-unanswered-only = { $n ->
    *[other] { $n } comptes n’ont pas encore répondu à « { $question } ».
 }
 aud-why-nobody = Aucun compte ne remplit ces conditions. Vérifie-les, ou relie-les par « ou ».
+# P1.14 Audience in the workshop editor (453:198)
+aud-pane-count = { $see ->
+    [one] 1 personne peut le voir
+   *[other] { $see } personnes peuvent le voir
+}, { $apply } peuvent candidater
+aud-pane-counted = Compté maintenant à partir des réponses au profil
 aud-unfinished = La { $nth } condition n’a pas de réponse choisie. Choisis-en une, ou retire la condition
 aud-failed = L’audience n’a pas été enregistrée. Tes conditions sont toujours là. Réessaie. Erreur { $code }
 aud-nth-1 = première

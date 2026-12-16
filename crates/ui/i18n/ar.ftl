@@ -854,6 +854,9 @@ aud-why-answer = { $n } حسابًا لا يرونه بسبب إجابتهم ع�
 aud-why-unanswered = { $n } لم يجيبوا بعد؛ يرونه حين يجيبون.
 aud-why-unanswered-only = { $n } حسابًا لم يجيبوا عن «{ $question }» بعد.
 aud-why-nobody = لا يطابق أي حساب هذه الشروط. راجعها، أو اربطها بـ«أو».
+# P1.14 Audience in the workshop editor (453:198)
+aud-pane-count = يراها { $see } شخصًا، ويمكن لـ { $apply } التسجيل
+aud-pane-counted = محسوبة الآن من إجابات الملفات الشخصية
 aud-unfinished = الشرط { $nth } بلا إجابة مختارة. اختر واحدة، أو أزل الشرط
 aud-failed = لم يُحفظ الجمهور. شروطك ما زالت هنا. حاول مجددًا. الخطأ { $code }
 aud-nth-1 = الأول

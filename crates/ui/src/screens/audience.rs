@@ -263,6 +263,15 @@ fn part_menu(
     }
 }
 
+/// P1.14: the editor opened as a part of the workshop editor (453:198, phone 57:3724):
+/// no name line and no column beside; the count in a box under the conditions, then Save.
+#[derive(Clone, Copy)]
+pub struct AudiencePane {
+    pub on_save: Callback<()>,
+    pub saving: Signal<bool>,
+    pub can_edit: bool,
+}
+
 #[component]
 pub fn AudienceEditor(
     /// What the audience is for ("Embedded Systems").
@@ -279,8 +288,10 @@ pub fn AudienceEditor(
     failed: Signal<Option<String>>,
     phone: bool,
     #[prop(optional)] on_back: Option<Callback<()>>,
+    #[prop(optional)] pane: Option<AudiencePane>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
+    let in_pane = pane.is_some();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
 
     let edit = move |f: Box<dyn FnOnce(&mut AudienceRule)>| rule.update(|r| f(r));
@@ -541,7 +552,12 @@ pub fn AudienceEditor(
             (Some(code), None) => {
                 let mut a = FluentArgs::new();
                 a.set("code", code);
-                Some(t(lang, "aud-failed", Some(&a)))
+                // In the workshop editor it says what Basics says (453:2099).
+                Some(t(
+                    lang,
+                    if in_pane { "wb-failed" } else { "aud-failed" },
+                    Some(&a),
+                ))
             }
             _ => None,
         };
@@ -632,39 +648,91 @@ pub fn AudienceEditor(
         })
     };
 
+    // P1.14's box: "161 people can see it, 118 can apply", counted now (453:198); nobody
+    // matches says why (453:1535).
+    let count_box = move || {
+        let lang = ui.lang.get();
+        let r = rule.get();
+        count.get().map(|c| {
+            let (big, small) = if r.see.mode == "anyone" {
+                (
+                    t(lang, "aud-count-anyone", None),
+                    t(lang, "aud-pane-counted", None),
+                )
+            } else if c.see == 0 {
+                (
+                    t(lang, "aud-count-nobody", None),
+                    if r.see.mode == "conditions" {
+                        t(lang, "aud-why-nobody", None)
+                    } else {
+                        t(lang, "aud-pane-counted", None)
+                    },
+                )
+            } else {
+                let mut a = FluentArgs::new();
+                a.set("see", c.see);
+                a.set("apply", c.apply);
+                (
+                    t(lang, "aud-pane-count", Some(&a)),
+                    t(lang, "aud-pane-counted", None),
+                )
+            };
+            view! {
+                <div class="aud-box" role="status">
+                    <p class="t-body-strong">{big}</p>
+                    <p class="t-caption aud-box-note">{small}</p>
+                </div>
+            }
+        })
+    };
+    let save = move || {
+        pane.filter(|p| p.can_edit).map(|p| {
+            view! {
+                <div class:wb-save=!phone class:wb-bar=phone>
+                    <Button label=tr("wb-save") busy=p.saving on_click=p.on_save />
+                </div>
+            }
+        })
+    };
     let back = on_back.map(|cb| {
         view! {
             <nav class="qe-nav"><IconButton icon=Icon::Back label=tr("go-back") on_click=Callback::new(move |_| cb.run(())) /></nav>
         }
     });
     view! {
-        <div class="aud" class:aud-phone=phone>
+        <div class="aud" class:aud-phone=phone class:aud-in-pane=in_pane>
             <div class="aud-editor">
                 {back}
                 <div class="aud-column">
                     <h1 class="t-large-title">{tr("aud-title-page")}</h1>
-                    <p class="aud-name t-body">{name}</p>
+                    {(!in_pane).then(|| view! { <p class="aud-name t-body">{name}</p> })}
                     {banner}
                     {move || section(Side::See)}
                     {move || section(Side::Apply)}
+                    {in_pane.then_some(count_box)}
+                    {(!phone).then_some(save)}
                 </div>
             </div>
-            <aside class="aud-count">
-                <p class="aud-today t-label">{tr("aud-today")}</p>
-                {matches}
-            </aside>
+            {(!in_pane).then(|| view! {
+                <aside class="aud-count">
+                    <p class="aud-today t-label">{tr("aud-today")}</p>
+                    {matches}
+                </aside>
+            })}
+            {phone.then_some(save)}
         </div>
     }
 }
 
-/// Debug page: `#aud-{full,nobody,unfinished,error}`, Figma's Embedded Systems: IGEE
-/// students or mentors see it, L2 and L3 apply; 161 see it, 118 apply.
+/// Figma's Embedded Systems sample: (subjects, rule, count), for the debug pages.
 #[cfg(debug_assertions)]
-#[component]
-pub fn AudiencePreview(state: String) -> impl IntoView {
-    use crate::screens::shell::{PcShell, Tool, use_pc};
-    use wameedh_supa::audience::Worst;
+pub fn sample(nobody: bool) -> (Subjects, AudienceRule, AudienceCount) {
+    sample_with(nobody, false)
+}
 
+#[cfg(debug_assertions)]
+fn sample_with(nobody: bool, unfinished: bool) -> (Subjects, AudienceRule, AudienceCount) {
+    use wameedh_supa::audience::Worst;
     let subjects: Subjects = serde_json::from_value(json!({
         "questions": [
             { "key": "igee_student", "kind": "yes_no",
@@ -680,12 +748,12 @@ pub fn AudiencePreview(state: String) -> impl IntoView {
         ]
     }))
     .unwrap_or_default();
-    let mentor = if state == "unfinished" {
+    let mentor = if unfinished {
         Value::Null
     } else {
         json!("t-mentor")
     };
-    let rule = RwSignal::new(AudienceRule {
+    let rule = AudienceRule {
         see: Part {
             mode: "conditions".into(),
             groups: vec![
@@ -712,8 +780,8 @@ pub fn AudiencePreview(state: String) -> impl IntoView {
                 value: json!(["L2", "L3"]),
             }]],
         },
-    });
-    let count = if state == "nobody" {
+    };
+    let count = if nobody {
         AudienceCount {
             see: 0,
             apply: 0,
@@ -732,6 +800,18 @@ pub fn AudiencePreview(state: String) -> impl IntoView {
             }),
         }
     };
+    (subjects, rule, count)
+}
+
+/// Debug page: `#aud-{full,nobody,unfinished,error}`, Figma's Embedded Systems: IGEE
+/// students or mentors see it, L2 and L3 apply; 161 see it, 118 apply.
+#[cfg(debug_assertions)]
+#[component]
+pub fn AudiencePreview(state: String) -> impl IntoView {
+    use crate::screens::shell::{PcShell, Tool, use_pc};
+
+    let (subjects, rule, count) = sample_with(state == "nobody", state == "unfinished");
+    let rule = RwSignal::new(rule);
     let failed = (state == "error").then(|| "D-500".to_string());
     let ui = expect_context::<Ui>();
     let name = Signal::derive(move || {
