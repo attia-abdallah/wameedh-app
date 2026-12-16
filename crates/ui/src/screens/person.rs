@@ -285,6 +285,9 @@ pub fn Person(
     /// Holds the stars and badges power (edit): Give a star shows (P0.49).
     #[prop(optional, into)]
     gives_stars: Option<Signal<bool>>,
+    /// A done line under the tabs: "Sent to Amina. It's in their Inbox" (242:113261).
+    #[prop(optional, into)]
+    done: Signal<Option<String>>,
     /// Holds the points or the stars and badges power: the tab shows.
     #[prop(optional, into)]
     shows_points: Option<Signal<bool>>,
@@ -646,6 +649,11 @@ pub fn Person(
             {header}
             {notice.map(|n| n.run())}
             {tabs}
+            {move || done.get().map(|text| view! {
+                <p class="form-message form-message-success t-label-regular person-done" role="status">
+                    <IconView icon=Icon::Check size=18 /><span>{text}</span>
+                </p>
+            })}
             <div class="person-body">{body}</div>
         </div>
     }
@@ -821,6 +829,29 @@ pub fn PersonPreview(state: String) -> impl IntoView {
         }
     });
     let points_tab = StoredValue::new(points_tab);
+    // P0.31 with Send a notification (242:112870) and once sent (242:113261).
+    let notify_open = RwSignal::new(state == "notify");
+    let done = Signal::stored(
+        (state == "sent").then(|| "Sent to Amina. It\u{2019}s in their Inbox".to_string()),
+    );
+    let notify = move || {
+        use crate::screens::notify::SendNotification;
+        use wameedh_supa::notify::{Draft, Piece};
+        notify_open.get().then(|| {
+            let body = vec![
+                Piece { t: "You missed sessions 4, 5 and 6 with no justification. ".into(), ..Piece::default() },
+                Piece { t: "One more".into(), b: true, ..Piece::default() },
+                Piece { t: " and the certificate isn\u{2019}t possible. Tell your mentor if something is wrong.".into(), ..Piece::default() },
+            ];
+            view! {
+                <SendNotification to="Amina Belkacem".to_string() count=1u32
+                    state=Signal::stored(crate::screens::notify::NotifyState::Editing) phone=false
+                    on_send=Callback::new(|_| ()) on_back=Callback::new(move |_| notify_open.set(false))
+                    dialog=notify_open
+                    initial=Draft { tone: "warning".into(), title: "You missed 3 sessions of Embedded Systems".into(), body, by_email: false } />
+            }
+        })
+    };
     let nothing = Callback::new(|_| ());
     let pstate = StoredValue::new(pstate);
     let card = StoredValue::new(card);
@@ -840,7 +871,8 @@ pub fn PersonPreview(state: String) -> impl IntoView {
                 catalogue=catalogue.get_value() tab=tab known=known photo=no_photo phone=phone
                 on_back=nothing on_retry=nothing on_star=nothing on_notify=nothing
                 on_close_account=nothing closes=true on_suspend=nothing suspends=true on_give_title=nothing gives_titles=true on_give_powers=nothing
-                on_add_field=nothing on_add_note=nothing points_tab=points_tab.get_value() />
+                on_add_field=nothing on_add_note=nothing points_tab=points_tab.get_value() done=done />
+            {notify}
         }
     };
     let pc = use_pc();

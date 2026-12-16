@@ -1034,3 +1034,5 @@ stars-take-back-body = Le profil public de { $first } affiche une étoile de moi
 stars-take-back = Reprendre
 stars-taken-back = Étoile reprise. Le journal la garde.
 stars-not-saved = Pas enregistré. Réessaie. Erreur { $code }
+notify-dialog-title = Envoyer une notification à { $name }
+notify-sent-to = Envoyée à { $first }. Dans sa boîte

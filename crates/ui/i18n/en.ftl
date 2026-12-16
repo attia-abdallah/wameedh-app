@@ -1037,3 +1037,5 @@ stars-take-back-body = { $first }’s public profile shows one star less. The lo
 stars-take-back = Take back
 stars-taken-back = Star taken back. The log keeps it.
 stars-not-saved = Not saved. Try again. Error { $code }
+notify-dialog-title = Send { $name } a notification
+notify-sent-to = Sent to { $first }. It’s in their Inbox

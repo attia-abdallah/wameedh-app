@@ -78,6 +78,7 @@ Everything that waits for you, and every decision taken while you were away. Eac
 | P0.49 Who sees the tab | Points and stars shows only to whoever holds the points or the stars and badges power; each column only with its power | show it empty |
 | P0.49 Give a star in the header | Switches to Points and stars and opens the dialog | open the dialog over the current tab |
 | P0.49 Taking back | The star stays in the table, marked taken back (who, when), for the log | delete it |
+| P0.31 Send a notification from Person | On PC a dialog over the Person page, as Figma 242:112870 (it had opened the full P0.46 page); without "Also by email", as drawn; the page stays for a phone and a selection | keep the full page |
 
 ## Calls I made (overrule any)
 

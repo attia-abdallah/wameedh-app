@@ -952,7 +952,8 @@
 .notify-form { inline-size: 560px; max-inline-size: 100%; display: flex; flex-direction: column; gap: var(--space-12); }
 .notify-tones { display: flex; gap: var(--space-8); }
 .notify-form .list-card:first-of-type .row-caption { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.notify-text-label { font-weight: 400; color: var(--copy); }
+/* The page draws Text lighter than Title (243:114666); the Person dialog draws them alike (242:112870). */
+.notify .notify-text-label { font-weight: 400; color: var(--copy); }
 .notify-tones .notify-tone { flex: none; }
 .rt-box { border: 1px solid var(--stroke); border-radius: var(--radius-control); background: var(--surface); overflow: hidden; }
 .rt-box:focus-within { border-color: var(--accent); }

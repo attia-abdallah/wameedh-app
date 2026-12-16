@@ -19,7 +19,9 @@ use wameedh_supa::notify::{Draft, Piece};
 use wasm_bindgen::JsCast;
 
 use crate::app::Ui;
-use crate::controls::{Button, ButtonKind, IconButton, ListCard, ListRow, RowEnd, TextField};
+use crate::controls::{
+    Button, ButtonKind, IconButton, ListCard, ListRow, RowEnd, Sheet, TextField,
+};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 
@@ -210,6 +212,10 @@ pub fn SendNotification(
     /// Shows the title's error at once (the "no title" debug page).
     #[prop(optional)]
     title_error_now: bool,
+    /// From the Person page on PC (P0.31, 242:112870): a dialog over the page, titled
+    /// "Send Amina Belkacem a notification", with Kind, Title and Text only.
+    #[prop(optional)]
+    dialog: Option<RwSignal<bool>>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
@@ -343,6 +349,52 @@ pub fn SendNotification(
         }
     };
 
+    if let Some(open) = dialog {
+        let dialog_title = Signal::derive(move || {
+            let mut a = FluentArgs::new();
+            a.set("name", to.get());
+            t(ui.lang.get(), "notify-dialog-title", Some(&a))
+        });
+        // Only a failure shows here; once sent, the dialog closes onto the page's line.
+        let failed = move || {
+            matches!(
+                state.get(),
+                NotifyState::NotSent(_) | NotifyState::EmailNotSent { .. }
+            )
+            .then(message)
+        };
+        return view! {
+            <Sheet open=open title=dialog_title form=true
+                actions=Box::new(move || view! {
+                    <Button label=tr("notify-cancel") kind=ButtonKind::Quiet on_click=on_back />
+                    {send_button()}
+                }.into_any())>
+                {failed}
+                <div class="notify-tones" role="radiogroup" aria-label=tr("notify-kind")>
+                    {tone_button("note", "notify-note")}
+                    {tone_button("warning", "notify-warning")}
+                </div>
+                <TextField label=tr("notify-title-field") value=title error=title_error />
+                <div class="field">
+                    <span class="field-label t-label notify-text-label" id="notify-text-label">{tr("notify-text")}</span>
+                    <div class="rt-box">
+                        <div class="rt-tools" role="toolbar" aria-label=tr("notify-text")>
+                            <button type="button" class="rt-tool rt-b" aria-label=tr("notify-bold") on:mousedown=command("bold")>"B"</button>
+                            <button type="button" class="rt-tool rt-i" aria-label=tr("notify-italic") on:mousedown=command("italic")>"I"</button>
+                            <button type="button" class="rt-tool rt-u" aria-label=tr("notify-underline") on:mousedown=command("underline")>"U"</button>
+                            <button type="button" class="rt-tool rt-link" aria-label=tr("notify-link") on:mousedown=link>
+                                <IconView icon=Icon::Link size=18 />
+                            </button>
+                        </div>
+                        <div class="rt-text t-body" contenteditable="true" role="textbox" aria-multiline="true"
+                            aria-labelledby="notify-text-label" node_ref=editor on:paste=paste></div>
+                    </div>
+                </div>
+            </Sheet>
+        }
+        .into_any();
+    }
+
     view! {
         <div class="notify" class:notify-phone=phone>
             {phone.then(|| view! {
@@ -392,6 +444,7 @@ pub fn SendNotification(
             {phone.then(|| view! { <div class="fonts-bar notify-bar">{send_button()}</div> })}
         </div>
     }
+    .into_any()
 }
 
 /// P0.46 (243:114639): the note as it arrives, opened from the Inbox.

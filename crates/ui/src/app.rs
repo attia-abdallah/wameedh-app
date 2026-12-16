@@ -1904,6 +1904,8 @@ fn AppShell(
     let close_open = RwSignal::new(false);
     let close_state = RwSignal::new(crate::screens::close_account::CloseState::Confirm);
     let person_tab = RwSignal::new(PersonTab::Person);
+    // A done line under the Person page's tabs (Send a notification, 242:113261).
+    let person_done = RwSignal::new(None::<String>);
     // Choosing a section or a tab again closes the person and the tool.
     Effect::new(move |_| {
         pc_section.track();
@@ -1944,6 +1946,7 @@ fn AppShell(
     };
     let open_person = Callback::new(move |id: String| {
         person_tab.set(PersonTab::Person);
+        person_done.set(None);
         unlock_done.set(false);
         people_picked.set(Some(id.clone()));
         person_open.set(Some(id.clone()));
@@ -3067,10 +3070,44 @@ fn AppShell(
     let notify_to = RwSignal::new(None::<(Vec<String>, String)>);
     let notify_state = RwSignal::new(NotifyState::Editing);
     let notifies = Signal::derive(move || account.powers.with(|p| p.get("notify").edit));
+    // From the Person page on PC it's a dialog (242:112870), closing onto a line under the
+    // tabs once sent (242:113261).
+    let notify_pc = crate::screens::shell::use_pc();
+    let notify_dialog = RwSignal::new(false);
+    let notify_dialog_open = RwSignal::new(false);
+    Effect::new(move |_| {
+        if !notify_dialog_open.get() && notify_dialog.get_untracked() {
+            notify_dialog.set(false);
+            notify_to.set(None);
+        }
+    });
+    Effect::new(move |_| {
+        if let NotifyState::Sent { .. } = notify_state.get()
+            && notify_dialog.get_untracked()
+        {
+            let first = notify_to.with_untracked(|t| {
+                t.as_ref()
+                    .and_then(|t| t.1.split_whitespace().next().map(str::to_string))
+                    .unwrap_or_default()
+            });
+            let mut a = fluent_bundle::FluentArgs::new();
+            a.set("first", first);
+            person_done.set(Some(crate::i18n::t(
+                ui.lang.get_untracked(),
+                "notify-sent-to",
+                Some(&a),
+            )));
+            notify_dialog_open.set(false);
+        }
+    });
     let open_notify = Callback::new(move |_| {
         if let (Some(id), PageState::Ready(p)) =
             (person_open.get_untracked(), person_state.get_untracked())
         {
+            let dialog = notify_pc.get_untracked();
+            notify_dialog.set(dialog);
+            notify_dialog_open.set(dialog);
+            person_done.set(None);
             notify_state.set(NotifyState::Editing);
             notify_to.set(Some((vec![id], p.full_name.clone())));
         }
@@ -3297,7 +3334,15 @@ fn AppShell(
                 first=unlock_first state=unlock_state on_unlock=unlock_now />
             <GiveStarSheet open=star_give_open name=person_name busy=star_busy on_give=give_star />
             <TakeBackSheet open=star_take_open name=person_name busy=star_busy on_take_back=take_back_star />
+            {move || (!phone && notify_dialog.get()).then(|| view! {
+                <SendNotification
+                    to=Signal::derive(move || notify_to.with(|t| t.as_ref().map(|t| t.1.clone()).unwrap_or_default()))
+                    count=Signal::stored(1u32) state=notify_state phone=false on_send=send_notify
+                    dialog=notify_dialog_open
+                    on_back=Callback::new(move |_| notify_dialog_open.set(false)) />
+            })}
             <PersonPage state=person_state card=people_card catalogue=catalogue tab=person_tab
+                done=person_done
                 unlocks=unlocks points_tab=points_tab.get_value() gives_stars=gives_stars
                 shows_points=shows_points
                 on_star=Callback::new(move |_| {
@@ -4140,8 +4185,8 @@ fn AppShell(
                         <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_none() && person_open.get().is_none() && !past_open.get() && !handover_open.get()>{people_screen(false)}</Show>
                         <Show when=move || pc_section.get() == "people" && handover_open.get() && !past_open.get() && person_open.get().is_none() && giving.get().is_none()>{handover_screen(false)}</Show>
                         <Show when=move || pc_section.get() == "people" && past_open.get() && person_open.get().is_none() && giving.get().is_none()>{past_screen(false)}</Show>
-                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_none() && person_open.get().is_some() && notify_to.with(Option::is_none)>{person_screen(false)}</Show>
-                        <Show when=move || pc_section.get() == "people" && notify_to.with(Option::is_some)>{notify_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_none() && person_open.get().is_some() && (notify_to.with(Option::is_none) || notify_dialog.get())>{person_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && notify_to.with(Option::is_some) && !notify_dialog.get()>{notify_screen(false)}</Show>
                         <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_some()>{move || give_screen(false)}</Show>
                     </PcShell>
                 </Show>

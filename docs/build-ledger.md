@@ -209,8 +209,8 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.31 Person | posts, 2 on | phone, pc | 174:80783 / 174:80140 | | |
 | P0.31 Person | posts, error | pc | 174:80332 | | |
 | P0.31 Person | posts, log entry | pc | 174:80528 | | |
-| P0.31 Person | send a notification | pc | 242:112870 | | |
-| P0.31 Person | notification sent | pc | 242:113261 | | |
+| P0.31 Person | send a notification | pc | 242:112870 | yes | 16 Dec (`#person-notify`): from the Person page on PC, a dialog over the page (the same form as P0.46: Note or Warning, Title, Text with B, I, U and link), no To and no "Also by email", as drawn. The full page (P0.46) stays for a phone and for a selection |
+| P0.31 Person | notification sent | pc | 242:113261 | yes | 16 Dec (`#person-sent`): the dialog closes onto "Sent to Amina. It's in their Inbox" under the tabs. Figma says "Inbox and a push": push isn't built (as P0.46). A failure stays in the dialog with its code |
 | P0.31 Person | give a star (P0.49) | pc | 242:112985 | yes | 16 Dec (`#person-givestar`): `give_star`, 1 to 200 characters; empty says "Say what it's for". Not to oneself. The shared dialog sits a little lower than Figma's (as every Sheet) |
 | P0.31 Person | star given (P0.49) | pc | 242:113063 | yes | 16 Dec (`#person-stargiven`): the success line over the tab, the list reloaded. Amina's Inbox note says who gave it, not what for (R151) |
 | P0.31 Person | take a star back (P0.49) | pc | 242:113496 | yes | 16 Dec (`#person-takeback`): `take_back_star`. Text changed in Figma first for R151: "Amina's public profile shows one star less. The log keeps what it was for." The star keeps its row, marked taken back, for the log |

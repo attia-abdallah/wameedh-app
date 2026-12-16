@@ -1033,3 +1033,5 @@ stars-take-back-body = يُظهر الملف العام لـ{ $first } نجمة 
 stars-take-back = استرجاع
 stars-taken-back = استُرجعت النجمة. يحتفظ بها السجل.
 stars-not-saved = لم يُحفظ. حاول مجددًا. الخطأ { $code }
+notify-dialog-title = إرسال إشعار إلى { $name }
+notify-sent-to = أُرسل إلى { $first }. في صندوق الوارد
