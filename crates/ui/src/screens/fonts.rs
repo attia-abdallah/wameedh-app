@@ -668,7 +668,7 @@ pub fn Fonts(
                 <div class="fonts-actions">{(!phone).then(upload)}{apply_reset()}</div>
             </div>
             {phone.then(|| view! { <div class="fonts-bar">{upload()}</div> })}
-            <Sheet open=up_open title=tr("fonts-upload") body=tr("fonts-up-body") form=true confirm_dialog=true actions_start=true
+            <Sheet open=up_open title=tr("fonts-upload") body=tr("fonts-up-body") form=true confirm_dialog=true tall=true actions_start=true
                 actions=Box::new(move || view! {
                     <Button label=tr("give-cancel") kind=ButtonKind::Quiet on_click=Callback::new(move |_| up_open.set(false)) />
                     <Button label=tr("fonts-up-choose") on_click=choose />

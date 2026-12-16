@@ -30,6 +30,9 @@ pub fn Sheet(
     /// On PC a confirm is a 480 dialog, not the 520 panel (P0.21 135:30087).
     #[prop(optional)]
     confirm_dialog: bool,
+    /// A dialog taller than a confirm, centred in the window on PC (P0.44 724:159240).
+    #[prop(optional)]
+    tall: bool,
 ) -> impl IntoView {
     let dialog = NodeRef::<html::Dialog>::new();
     let closing = RwSignal::new(false);
@@ -68,6 +71,7 @@ pub fn Sheet(
             class:sheet-form=form
             class:sheet-actions-start=actions_start
             class:sheet-dialog=confirm_dialog
+            class:sheet-tall=tall
             tabindex="-1"
             class:sheet-closing=move || closing.get()
             class:sheet-dragging=move || drag.with(Option::is_some)
@@ -83,7 +87,19 @@ pub fn Sheet(
                     open.set(false)
                 }
             }
-            on:pointerdown=move |ev| drag.set(Some((ev.client_y() as f64, 0.0)))
+            // Dragging down closes the sheet, except inside content that scrolls: there it
+            // scrolls.
+            on:pointerdown=move |ev: leptos::ev::PointerEvent| {
+                use wasm_bindgen::JsCast;
+                let scrolls = ev
+                    .target()
+                    .and_then(|t| t.dyn_into::<web_sys::Element>().ok())
+                    .and_then(|el| el.closest(".sheet-content").ok().flatten())
+                    .is_some_and(|c| c.scroll_height() > c.client_height());
+                if !scrolls {
+                    drag.set(Some((ev.client_y() as f64, 0.0)))
+                }
+            }
             on:pointermove=move |ev| drag.update(|d| if let Some((y0, dy)) = d { *dy = ev.client_y() as f64 - *y0 })
             on:pointerup=move |_| {
                 let moved = drag.get_untracked().map_or(0.0, |(_, dy)| dy);

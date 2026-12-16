@@ -300,7 +300,7 @@ input.field-input, textarea.field-input { unicode-bidi: plaintext; }
   border: 0; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   background: var(--surface); color: var(--ink);
   box-shadow: inset 0 1px 0 var(--hairline);
-  overflow: auto; touch-action: pan-x;
+  overflow: hidden; touch-action: pan-x;
 }
 .sheet:not([open]) { display: none; }
 /* Focus starts on the sheet itself (screen readers read its title), not on a button. */
@@ -320,6 +320,10 @@ input.field-input, textarea.field-input { unicode-bidi: plaintext; }
 }
 .sheet-grabber { flex: none; inline-size: 36px; block-size: 4px; border-radius: var(--radius-stack); background: var(--stroke); }
 .sheet-content { align-self: stretch; display: flex; flex-direction: column; gap: var(--space-8); }
+/* Adapts to the window (abdallah, 16 Dec): a sheet never grows past it; what doesn't fit
+   scrolls inside, and the buttons stay on screen under it. */
+.sheet-content { flex: 0 1 auto; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.sheet-grabber, .sheet-actions { flex: none; }
 .sheet-content h2 { margin: 0; color: var(--ink); }
 .sheet-content p { margin: 0; color: var(--copy); }
 .sheet-actions { align-self: stretch; display: flex; flex-direction: column; gap: var(--space-12); }
@@ -338,7 +342,7 @@ input.field-input, textarea.field-input { unicode-bidi: plaintext; }
    and out. The body keeps the phone's 345 measure. */
 @media (min-width: 840px) {
   .sheet {
-    inset: 0; margin: auto; inline-size: 520px; block-size: fit-content;
+    inset: 0; margin: auto; inline-size: 520px; block-size: fit-content; max-block-size: calc(100dvh - 48px);
     padding: 13px 25px 25px; border-radius: var(--radius-sheet);
     box-shadow: inset 0 0 0 1px var(--hairline);
   }
@@ -354,6 +358,13 @@ input.field-input, textarea.field-input { unicode-bidi: plaintext; }
     border-radius: var(--radius-card); background: var(--raised);
   }
   .sheet-dialog .sheet-content p { max-inline-size: none; }
+  .sheet-dialog { max-block-size: calc(100dvh - 192px); }
+  /* A tall dialog (P0.44 Upload a font file, 724:159240) sits in the middle, as drawn. */
+  .sheet-dialog.sheet-tall { margin-block: auto; max-block-size: calc(100dvh - 48px); }
+}
+/* A short window: confirms come up to 24 from the top so they keep their room. */
+@media (min-width: 840px) and (max-height: 640px) {
+  .sheet-dialog { margin-block-start: var(--space-24); max-block-size: calc(100dvh - 48px); }
 }
 
 /* Logo */
