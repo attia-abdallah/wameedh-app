@@ -39,3 +39,4 @@ pub mod suspend;
 pub mod titles;
 pub mod unlock;
 pub mod verify_email;
+pub mod workshop_management;

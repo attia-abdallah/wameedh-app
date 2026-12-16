@@ -1123,3 +1123,15 @@ button.handover-body { cursor: pointer; }
 .fonts-up-label { color: var(--muted); margin: 0; }
 .fonts-tick { border-block-start: 0; padding: 0; gap: var(--space-4); min-block-size: 48px; color: var(--ink); }
 .fonts-tick .check { inline-size: 48px; block-size: 48px; flex: none; }
+/* P1.22 Workshop management (453:43182 PC, 59:4226 phone): PC a 784 column, 40 by 48 in,
+   the title row with New workshop at its end; phone the title, then New workshop full
+   width under it. Sections: a header, then the rows' card. */
+.wm { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-16); padding: 40px var(--space-48) var(--space-40); overflow-y: auto; box-sizing: border-box; }
+.wm > * { max-inline-size: 784px; }
+.wm-head { display: flex; align-items: center; gap: var(--space-8); }
+.wm-head > h1 { flex: 1; min-inline-size: 0; margin: 0; color: var(--ink); }
+.wm-section { display: flex; flex-direction: column; }
+.wm-loading { display: flex; flex-direction: column; }
+.wm-phone { padding: 0 var(--space-16) var(--space-24); }
+.wm-phone > .btn { inline-size: 100%; }
+.nw-form { display: contents; }

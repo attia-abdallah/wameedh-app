@@ -225,6 +225,101 @@ fn store(session: Option<&Session>) {
     }
 }
 
+/// Less than a minute left on the session's token.
+fn expiring(s: &Session) -> bool {
+    let now = (js_sys::Date::now() / 1000.0) as i64;
+    s.expires_at.is_some_and(|t| t - now < 60)
+}
+
+thread_local! {
+    /// A refresh is under way: the refresh token works once, so a second refresh at the
+    /// same time would be refused and log the device out.
+    static REFRESHING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Trades the refresh token for a new session. Refused means a new password elsewhere
+/// logged this device out (P0.14) or an admin closed the account (A-410): P0.22 says
+/// which. No connection keeps the session; the next try refreshes it.
+fn refresh(account: Account, s: Session) {
+    if REFRESHING.with(|r| r.replace(true)) {
+        return;
+    }
+    leptos::task::spawn_local(async move {
+        use crate::screens::standing::Standing;
+        use wameedh_supa::auth::AuthError;
+        let result = match supa() {
+            Some(supa) => Some(supa.auth().refresh(&s.refresh_token).await),
+            None => None,
+        };
+        REFRESHING.with(|r| r.set(false));
+        match result {
+            Some(Ok(fresh)) => account.sign_in(fresh),
+            Some(Err(
+                e @ (AuthError::Rejected | AuthError::Coded(wameedh_core::ErrorCode::A410)),
+            )) => {
+                let who = account
+                    .profile
+                    .get_untracked()
+                    .and_then(|p| p.username)
+                    .map(|u| format!("@{u}"))
+                    .or_else(|| s.user.email.clone());
+                account.forget();
+                account.standing.set(Some(match e {
+                    AuthError::Rejected => Standing::SessionEnded,
+                    _ => Standing::Closed {
+                        who,
+                        closed_on: None,
+                        other: false,
+                    },
+                }));
+            }
+            _ => {}
+        }
+    });
+}
+
+/// The token lasts an hour, and the app stays open longer (abdallah, 16 Dec: the audit
+/// log answered A-401): refresh a minute before it runs out, and when the window comes
+/// back after sleep, when the timer may not have run.
+fn keep_fresh(account: Account) {
+    let timer = StoredValue::new_local(None::<leptos::leptos_dom::helpers::TimeoutHandle>);
+    Effect::new(move |_| {
+        if let Some(h) = timer.get_value() {
+            h.clear();
+        }
+        let Some(s) = account.session.get() else {
+            timer.set_value(None);
+            return;
+        };
+        let Some(t) = s.expires_at else { return };
+        let now = (js_sys::Date::now() / 1000.0) as i64;
+        let wait = (t - now - 60).max(0) as u64;
+        let handle = set_timeout_with_handle(
+            move || {
+                // Only if this is still the session (a new one has its own timer).
+                if let Some(cur) = account.session.get_untracked()
+                    && cur.access_token == s.access_token
+                {
+                    refresh(account, cur);
+                }
+            },
+            std::time::Duration::from_secs(wait),
+        )
+        .ok();
+        timer.set_value(handle);
+    });
+    let check = move || {
+        if let Some(s) = account.session.get_untracked()
+            && expiring(&s)
+        {
+            refresh(account, s);
+        }
+    };
+    let on_focus = window_event_listener(leptos::ev::focus, move |_| check());
+    let on_visible = window_event_listener(leptos::ev::visibilitychange, move |_| check());
+    std::mem::forget((on_focus, on_visible));
+}
+
 /// Makes the account context from what this device remembers, refreshing the session
 /// first when it has less than a minute left.
 pub fn provide_account() -> Account {
@@ -247,43 +342,12 @@ pub fn provide_account() -> Account {
     };
     provide_context(account);
     if let Some(s) = stored {
-        let now = (js_sys::Date::now() / 1000.0) as i64;
-        if s.expires_at.is_some_and(|t| t - now < 60) {
-            leptos::task::spawn_local(async move {
-                use crate::screens::standing::Standing;
-                use wameedh_supa::auth::AuthError;
-                let Some(supa) = supa() else { return };
-                match supa.auth().refresh(&s.refresh_token).await {
-                    Ok(fresh) => account.sign_in(fresh),
-                    // Refused: a new password elsewhere logged this device out (P0.14),
-                    // or an admin closed the account (A-410): P0.22 says which.
-                    Err(
-                        e @ (AuthError::Rejected | AuthError::Coded(wameedh_core::ErrorCode::A410)),
-                    ) => {
-                        let who = account
-                            .profile
-                            .get_untracked()
-                            .and_then(|p| p.username)
-                            .map(|u| format!("@{u}"))
-                            .or_else(|| s.user.email.clone());
-                        account.forget();
-                        account.standing.set(Some(match e {
-                            AuthError::Rejected => Standing::SessionEnded,
-                            _ => Standing::Closed {
-                                who,
-                                closed_on: None,
-                                other: false,
-                            },
-                        }));
-                    }
-                    // No connection or Supabase down: keep the session and what this
-                    // device remembers; it refreshes on the next opening.
-                    Err(_) => {}
-                }
-            });
+        if expiring(&s) {
+            refresh(account, s);
         } else {
             account.load_profile();
         }
     }
+    keep_fresh(account);
     account
 }

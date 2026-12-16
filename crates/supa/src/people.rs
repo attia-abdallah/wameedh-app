@@ -369,6 +369,9 @@ impl Supa {
                     ErrorCode::A403
                 } else if body["code"] == "P0002" {
                     ErrorCode::W404
+                } else if body["code"] == "23505" {
+                    // A unique name already taken (a workshop draft).
+                    ErrorCode::D409
                 } else {
                     ErrorCode::D500
                 })

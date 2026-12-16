@@ -15,6 +15,7 @@ A code is a letter for the area and three digits. People read it to us; we look 
 | G-502 | Linked accounts (GitHub, Discord) | GitHub or Discord didn't answer: linking, adding to a repository, joining a server or channel (R138, R144) | That service's status, the app's GitHub token or Discord bot |
 | T-403 | Telegram | The bot isn't an admin of a linked group anymore | The group's admins in Telegram |
 | D-500 | Database | Supabase answered with an error | Supabase logs |
+| D-409 | Database | That name is already taken (a workshop draft, 16 Dec); shown beside the field, not as an error page | Nothing: pick another name |
 | D-503 | Database | Supabase paused or unreachable (free plan pauses after a week idle) | The keep-awake ping |
 | F-413 | Files | Upload larger than the limit (Media: the limit the app admin set for pictures or for videos, P5.14, R130; none if off) | The question's file limit |
 | F-415 | Files | File type not accepted (certificate designs: PDF, PNG, JPG, SVG; stock sheets: CSV, XLSX, or a .zip of them with photos) | The file's real type |

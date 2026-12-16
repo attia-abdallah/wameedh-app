@@ -392,11 +392,11 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.10 Manage | nothing for you | phone | 140:9749 | | |
 | P1.10 Manage | error | phone | 140:9850 | | |
 | P1.10 Manage | offline | phone | 140:9960 | | |
-| P1.11 New workshop | full | phone, pc | 457:30056 / 57:3323 | | |
-| P1.11 New workshop | creating | phone, pc | 457:30724 / 140:10066 | | |
-| P1.11 New workshop | error, no name | phone, pc | 457:30893 / 140:10186 | | |
-| P1.11 New workshop | error, name taken | phone, pc | 457:31068 / 140:10312 | | |
-| P1.11 New workshop | error, not created | phone, pc | 457:31243 / 140:10438 | | |
+| P1.11 New workshop | full | phone, pc | 457:30056 / 57:3323 | yes | 16 Dec: `#nw-full`. French slips fixed in Figma first (Create draft and two errors were English). Name taken is D-409 beside the field |
+| P1.11 New workshop | creating | phone, pc | 457:30724 / 140:10066 | yes | 16 Dec: `#nw-creating`. French slips fixed in Figma first (Create draft and two errors were English). Name taken is D-409 beside the field |
+| P1.11 New workshop | error, no name | phone, pc | 457:30893 / 140:10186 | yes | 16 Dec: `#nw-noname`. French slips fixed in Figma first (Create draft and two errors were English). Name taken is D-409 beside the field |
+| P1.11 New workshop | error, name taken | phone, pc | 457:31068 / 140:10312 | yes | 16 Dec: `#nw-taken`. French slips fixed in Figma first (Create draft and two errors were English). Name taken is D-409 beside the field |
+| P1.11 New workshop | error, not created | phone, pc | 457:31243 / 140:10438 | yes | 16 Dec: `#nw-error`. French slips fixed in Figma first (Create draft and two errors were English). Name taken is D-409 beside the field |
 | P1.12 Workshop editor | full | phone, pc | 57:3634 / 57:3436 | | |
 | P1.12 Workshop editor | loading | phone, pc | 140:11428 / 140:10562 | | |
 | P1.12 Workshop editor | error, not saved | pc | 140:11018 | | |
@@ -446,10 +446,10 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.21 Form preview | full | phone, pc | 59:4183 / 453:40340 | | |
 | P1.21 Form preview | long text | phone, pc | 140:14510 / 453:41294 | | |
 | P1.21 Form preview | with a picture | phone, pc | 406:67443 / 453:42234 | | |
-| P1.22 In preparation | full | phone, pc | 59:4226 / 453:43182 | | |
-| P1.22 In preparation | empty | phone, pc | 59:4266 / 453:43419 | | |
-| P1.22 In preparation | loading | phone, pc | 140:14552 / 453:44366 | | |
-| P1.22 In preparation | error | phone, pc | 140:14612 / 453:44619 | | |
+| P1.22 Workshop management | full | phone, pc | 59:4226 / 453:43182 | yes | 16 Dec: `#wm-full`. Redrawn in Figma first (16 Dec): "In preparation" became Workshop management with New workshop and the drafts (a row names the missing part when only one is left); preparation tickets come with their migration |
+| P1.22 Workshop management | empty | phone, pc | 59:4266 / 453:43419 | yes | 16 Dec: `#wm-empty`. New copy: Nothing in preparation |
+| P1.22 Workshop management | loading | phone, pc | 140:14552 / 453:44366 | yes | 16 Dec: `#wm-loading`. Ticket subtitle removed in Figma |
+| P1.22 Workshop management | error | phone, pc | 140:14612 / 453:44619 | yes | 16 Dec: `#wm-error`. "Your tickets didn’t load" became "Workshop management didn’t load" in Figma |
 | P1.23 Publish | missing info check | pc | 59:4298 | | |
 | P1.23 Publish | published | phone | 59:4414 | | |
 | P1.23 Publish | publishing | pc | 140:14662 | | |

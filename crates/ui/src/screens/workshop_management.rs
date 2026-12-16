@@ -1,0 +1,254 @@
+//! P1.22 Workshop management (PC 453:43182, phone 59:4226; redrawn 16 Dec from "In
+//! preparation", which the sidebar renamed on 12 Dec): New workshop for the workshops
+//! power, the drafts I work on with how many of their 8 parts are filled (the one part
+//! left is named), then the preparation tickets my powers cover (they come with the
+//! tickets' migration). States: full, empty, loading, error.
+//!
+//! P1.11 New workshop (PC 57:3323, phone 457:30056): a dialog with the name only. States:
+//! creating, no name, name taken (D-409), not created.
+
+use fluent_bundle::FluentArgs;
+use leptos::prelude::*;
+use wameedh_core::ErrorCode;
+use wameedh_supa::workshops::{Draft, Management};
+
+use crate::app::Ui;
+use crate::controls::{
+    Button, ButtonKind, IconButton, ListCard, ListRow, RowEnd, SectionHeader, Sheet, SkeletonRow,
+    StateBlock, TextField,
+};
+use crate::i18n::t;
+use crate::icons::{Icon, IconView};
+use wameedh_core::Lang;
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum WmState {
+    Loading,
+    Error(String),
+    Ready(Management),
+}
+
+/// The New workshop dialog.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NewState {
+    Typing,
+    Creating,
+    NoName,
+    Taken,
+    Failed(ErrorCode),
+}
+
+/// "Draft. 7 of 8 parts filled. Artwork missing".
+pub fn draft_line(lang: Lang, d: &Draft) -> String {
+    let mut a = FluentArgs::new();
+    a.set("filled", d.filled());
+    let mut line = t(lang, "wm-draft-line", Some(&a));
+    if let Some(part) = d.last_missing() {
+        line.push('.');
+        line.push(' ');
+        line.push_str(&t(lang, &format!("wm-missing-{part}"), None));
+    }
+    line
+}
+
+#[component]
+pub fn WorkshopManagement(
+    #[prop(into)] state: Signal<WmState>,
+    phone: bool,
+    on_new: Callback<()>,
+    on_open: Callback<String>,
+    on_retry: Callback<()>,
+    #[prop(optional)] on_back: Option<Callback<()>>,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    // The button shows while loading too (Figma); the list says whether it may.
+    let can_create = move || match state.get() {
+        WmState::Ready(m) => m.can_create,
+        _ => true,
+    };
+    let new_button =
+        move || can_create().then(|| view! { <Button label=tr("wm-new") on_click=on_new /> });
+    let body = move || {
+        let lang = ui.lang.get();
+        match state.get() {
+            WmState::Loading => view! {
+                <div class="wm-loading">{(0..5).map(|_| view! { <SkeletonRow /> }).collect_view()}</div>
+            }
+            .into_any(),
+            WmState::Error(code) => {
+                let mut a = FluentArgs::new();
+                a.set("code", code);
+                view! {
+                    <StateBlock icon=Icon::Alert title=t(lang, "wm-error", None)
+                        body=t(lang, "server-error", Some(&a))
+                        action=Box::new(move || view! {
+                            <Button label=tr("me-retry") kind=ButtonKind::Secondary on_click=on_retry />
+                        }.into_any()) />
+                }
+                .into_any()
+            }
+            WmState::Ready(m) if m.drafts.is_empty() => view! {
+                <StateBlock icon=Icon::Workshop title=tr("wm-empty") body=tr("wm-empty-body") />
+            }
+            .into_any(),
+            WmState::Ready(m) => {
+                let rows = m
+                    .drafts
+                    .into_iter()
+                    .map(|d| {
+                        let line = draft_line(lang, &d);
+                        let id = d.id.clone();
+                        view! {
+                            <ListRow title=d.name caption=line end=RowEnd::Chevron
+                                on_click=Callback::new(move |_| on_open.run(id.clone())) />
+                        }
+                    })
+                    .collect_view();
+                view! {
+                    <section class="wm-section">
+                        <SectionHeader title=tr("wm-prep") />
+                        <ListCard>{rows}</ListCard>
+                    </section>
+                }
+                .into_any()
+            }
+        }
+    };
+    view! {
+        <div class="wm" class:wm-phone=phone>
+            {on_back.filter(|_| phone).map(|cb| view! {
+                <nav class="auth-nav give-nav">
+                    <IconButton icon=Icon::Back label=tr("go-back") on_click=cb />
+                </nav>
+            })}
+            <div class="wm-head">
+                <h1 class="t-large-title">{tr("tool-workshops")}</h1>
+                {move || (!phone).then(new_button)}
+            </div>
+            {move || phone.then(new_button)}
+            {body}
+        </div>
+    }
+}
+
+/// P1.11 New workshop: the name, then Create draft.
+#[component]
+pub fn NewWorkshopSheet(
+    open: RwSignal<bool>,
+    state: RwSignal<NewState>,
+    name: RwSignal<String>,
+    /// The trimmed name.
+    on_create: Callback<String>,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let create = Callback::new(move |_| {
+        if state.get_untracked() == NewState::Creating {
+            return;
+        }
+        let n = name.get_untracked().trim().to_string();
+        if n.is_empty() {
+            state.set(NewState::NoName);
+        } else {
+            on_create.run(n);
+        }
+    });
+    // Typing clears a field error.
+    Effect::new(move |was: Option<String>| {
+        let now = name.get();
+        if was.is_some_and(|w| w != now)
+            && matches!(state.get_untracked(), NewState::NoName | NewState::Taken)
+        {
+            state.set(NewState::Typing);
+        }
+        now
+    });
+    let field_error = Signal::derive(move || match state.get() {
+        NewState::NoName => Some(t(ui.lang.get(), "nw-no-name", None)),
+        NewState::Taken => Some(t(ui.lang.get(), "nw-taken", None)),
+        _ => None,
+    });
+    let banner = move || match state.get() {
+        NewState::Failed(code) => {
+            let mut a = FluentArgs::new();
+            a.set("code", code.as_str());
+            Some(view! {
+                <p class="form-message form-message-error t-label-regular" role="alert">
+                    <IconView icon=Icon::Alert size=18 />
+                    <span>{t(ui.lang.get(), "nw-failed", Some(&a))}</span>
+                </p>
+            })
+        }
+        _ => None,
+    };
+    view! {
+        <Sheet open=open title=tr("wm-new") form=true confirm_dialog=true
+            actions=Box::new(move || view! {
+                <Button label=tr("give-cancel") kind=ButtonKind::Quiet on_click=Callback::new(move |_| open.set(false)) />
+                <Button label=tr("nw-create") busy=Signal::derive(move || state.get() == NewState::Creating)
+                    on_click=create />
+            }.into_any())>
+            {banner}
+            <form class="nw-form" on:submit=move |ev| { ev.prevent_default(); create.run(()) }>
+                <TextField label=tr("nw-name") value=name error=field_error autocomplete="off" />
+            </form>
+            <p class="t-body">{tr("nw-body")}</p>
+        </Sheet>
+    }
+}
+
+/// The debug pages `#wm-<full|empty|loading|error>` and
+/// `#nw-<full|creating|noname|taken|error>`, Figma's drafts and names.
+#[cfg(debug_assertions)]
+#[component]
+pub fn WorkshopManagementPreview(screen: &'static str, state: String) -> impl IntoView {
+    use crate::screens::shell::{PcShell, Tool, use_pc};
+    let m: Management = serde_json::from_value(serde_json::json!({
+        "can_create": true,
+        "drafts": [
+            { "id": "a", "name": "Python for engineers", "missing": ["artwork"] },
+            { "id": "b", "name": "Git and the terminal",
+              "missing": ["basics", "artwork", "audience", "sessions", "seats", "form"] }
+        ]
+    }))
+    .unwrap_or_default();
+    let wm = match (screen, state.as_str()) {
+        ("wm", "loading") => WmState::Loading,
+        ("wm", "error") => WmState::Error("D-503".into()),
+        ("wm", "empty") => WmState::Ready(Management {
+            can_create: true,
+            drafts: vec![],
+        }),
+        _ => WmState::Ready(m),
+    };
+    let (nw, typed) = match state.as_str() {
+        "creating" => (NewState::Creating, "Git and the terminal"),
+        "noname" => (NewState::NoName, ""),
+        "taken" => (NewState::Taken, "Embedded Systems"),
+        "error" => (NewState::Failed(ErrorCode::D500), "Git and the terminal"),
+        _ => (NewState::Typing, "Git and the terminal"),
+    };
+    let open = RwSignal::new(screen == "nw");
+    let nw = RwSignal::new(nw);
+    let name = RwSignal::new(typed.to_string());
+    let wm = StoredValue::new(wm);
+    let page = move |phone: bool| {
+        view! {
+            <WorkshopManagement state=Signal::stored(wm.get_value()) phone=phone
+                on_new=Callback::new(move |_| open.set(true)) on_open=Callback::new(|_| ())
+                on_retry=Callback::new(|_| ()) on_back=Callback::new(|_| ()) />
+            <NewWorkshopSheet open=open state=nw name=name on_create=Callback::new(|_| ()) />
+        }
+    };
+    let pc = use_pc();
+    view! {
+        <Show when=move || pc.get() fallback=move || page(true)>
+            <PcShell expanded=RwSignal::new(true)
+                tools=Signal::stored(vec![Tool::People, Tool::WorkshopManagement, Tool::CheckIn, Tool::Media, Tool::Logistics])
+                selected=RwSignal::new("workshop-management")>
+                {page(false)}
+            </PcShell>
+        </Show>
+    }
+}

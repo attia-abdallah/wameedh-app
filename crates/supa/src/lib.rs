@@ -17,6 +17,7 @@ pub mod people;
 pub mod profile;
 pub mod recover;
 pub mod stars;
+pub mod workshops;
 
 use postgrest::Postgrest;
 

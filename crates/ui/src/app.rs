@@ -1403,6 +1403,62 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::manage::ManagePreview state=state /></main> }
             .into_any();
     }
+    // address: #wm-{full,empty,loading,error}[-ar|-fr][-day][-phone] | P1.22 Workshop management | Figma's two drafts (453:43182) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#wm-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::workshop_management::WorkshopManagementPreview screen="wm" state=state /></main> }
+            .into_any();
+    }
+    // address: #nw-{full,creating,noname,taken,error}[-ar|-fr][-day][-phone] | P1.11 New workshop | Figma's names (57:3323) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#nw-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::workshop_management::WorkshopManagementPreview screen="nw" state=state /></main> }
+            .into_any();
+    }
     // address: #person-{full,titles,powers,loading,error,long,log,note,posts,postson,postserror,postslog}[-ar|-fr][-day][-phone] | P0.31 Person | Figma's Amina Belkacem (73:13663) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -2389,6 +2445,62 @@ fn AppShell(
             }
         });
     };
+    // P1.22 Workshop management and P1.11 New workshop, for the workshops power.
+    use crate::screens::workshop_management::{
+        NewState, NewWorkshopSheet, WmState, WorkshopManagement,
+    };
+    let wm_state = RwSignal::new(WmState::Loading);
+    let nw_open = RwSignal::new(false);
+    let nw_state = RwSignal::new(NewState::Typing);
+    let nw_name = RwSignal::new(String::new());
+    let load_wm = move || {
+        wm_state.set(WmState::Loading);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                wm_state.set(WmState::Error("D-503".into()));
+                return;
+            };
+            match supa.workshop_management(&s).await {
+                Ok(m) => wm_state.set(WmState::Ready(m)),
+                Err(code) => wm_state.set(WmState::Error(code.as_str().into())),
+            }
+        });
+    };
+    let open_new_workshop = Callback::new(move |_| {
+        nw_name.set(String::new());
+        nw_state.set(NewState::Typing);
+        nw_open.set(true);
+    });
+    // Created: the dialog closes and the draft heads the list (P1.12 opens it next).
+    let create_workshop = Callback::new(move |name: String| {
+        nw_state.set(NewState::Creating);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                nw_state.set(NewState::Failed(wameedh_core::ErrorCode::D503));
+                return;
+            };
+            match supa.create_workshop(&s, &name).await {
+                Ok(_) => {
+                    nw_open.set(false);
+                    nw_state.set(NewState::Typing);
+                    load_wm();
+                }
+                Err(wameedh_core::ErrorCode::D409) => nw_state.set(NewState::Taken),
+                Err(code) => nw_state.set(NewState::Failed(code)),
+            }
+        });
+    });
+    let wm_screen = move |phone: bool| {
+        view! {
+            <WorkshopManagement state=wm_state phone=phone on_new=open_new_workshop
+                on_open=Callback::new(|_: String| ())
+                on_retry=Callback::new(move |_| load_wm())
+                on_back=Callback::new(move |_| phone_tool.set(None)) />
+            <NewWorkshopSheet open=nw_open state=nw_state name=nw_name on_create=create_workshop />
+        }
+    };
     // P0.33 Powers list: Ctrl K "Powers", inside People, for whoever sees Titles and powers.
     use crate::screens::powers_list::{PowersList, PowersState};
     let powers_open = RwSignal::new(false);
@@ -2955,6 +3067,14 @@ fn AppShell(
         grant_open.set(false);
         past_open.set(false);
         handover_open.set(false);
+    });
+    // Opening Workshop management, from the sidebar or the Manage tab, loads it.
+    Effect::new(move |_| {
+        if pc_section.get() == "workshop-management"
+            || phone_tool.get() == Some(Tool::WorkshopManagement)
+        {
+            load_wm();
+        }
     });
     // Opening the Audit log, from the sidebar, the Manage tab or Ctrl K, loads it.
     Effect::new(move |_| {
@@ -4278,9 +4398,9 @@ fn AppShell(
                             <Show when=move || tab.get() == TabId::Manage && phone_tool.get().is_none()>
                                 <crate::screens::manage::Manage tools=manage_tools
                                     on_tool=Callback::new(move |t: Tool| {
-                                        // People and the Audit log are built; the other tools open
+                                        // People, the Audit log and Workshop management are built; the other tools open
                                         // with their phases.
-                                        if t == Tool::People || t == Tool::AuditLog {
+                                        if t == Tool::People || t == Tool::AuditLog || t == Tool::WorkshopManagement {
                                             phone_tool.set(Some(t));
                                         }
                                     }) />
@@ -4317,6 +4437,9 @@ fn AppShell(
                                     on_retry=Callback::new(move |_| { grant_state.set(GrantState::Loading); load_grant() })
                                     on_back=Callback::new(move |_| grant_open.set(false)) />
                             </Show>
+                            <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::WorkshopManagement)>
+                                {wm_screen(true)}
+                            </Show>
                             <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::AuditLog)>
                                 <AuditLog state=audit_state catalogue=catalogue phone=true
                                     on_retry=Callback::new(move |_| load_audit())
@@ -4343,6 +4466,7 @@ fn AppShell(
                                 on_save=save_title on_delete=delete_title
                                 on_retry=Callback::new(move |_| { titles_state.set(TitlesState::Loading); load_titles() }) />
                         </Show>
+                        <Show when=move || pc_section.get() == "workshop-management">{wm_screen(false)}</Show>
                         <Show when=move || pc_section.get() == "audit">
                             <AuditLog state=audit_state catalogue=catalogue phone=false
                                 on_retry=Callback::new(move |_| load_audit()) />
