@@ -1000,3 +1000,30 @@
 .past-phone .past-head h1 { margin-block: 4px var(--space-4); }
 .past-phone .past-select { inline-size: 100%; }
 .past-phone .past-year { flex-direction: column; align-items: stretch; }
+/* P0.48 Handover (408:177774, phone 408:177283): PC: a 520 column, 24 in, the button 24
+   from its foot; the chooser in the raised panel beside it (24 in). The rows: a 16 rail
+   (the trace, in trace.css), 12, the body: the title (18/24), 4, the line (16/24), 4,
+   Choose who; 72 a row, 96 with Choose who. Phone: 16 in, the button in a bar. */
+.handover { flex: 1; min-inline-size: 0; display: flex; }
+.handover-main { flex: none; inline-size: 520px; display: flex; flex-direction: column; padding: 28px var(--space-24) var(--space-24); box-sizing: border-box; }
+.handover-h1 { margin: 0; color: var(--ink); }
+.handover-lead { margin: var(--space-12) 0 0; color: var(--copy); }
+.handover-message { margin: 0 0 var(--space-16); }
+.handover-rows { list-style: none; margin: var(--space-12) 0 0; padding: 0; flex: 1; }
+.handover-row { display: flex; gap: var(--space-12); min-block-size: 72px; }
+.handover-rail { flex: none; position: relative; inline-size: 16px; }
+.handover-body { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 0 0 var(--space-20); border: 0; background: none; text-align: start; color: inherit; font: inherit; }
+button.handover-body { cursor: pointer; }
+.handover-name { color: var(--ink); line-height: 24px; }
+.handover-line { color: var(--copy); }
+.handover-choose { color: var(--ink); }
+.handover-actions { display: flex; padding-block-start: var(--space-12); }
+.handover-side { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-24); background: var(--surface); }
+.handover-side-title { margin: 0; color: var(--ink); }
+.handover-now { margin: 0; color: var(--copy); }
+.handover-find .field-label { opacity: 0; }
+.handover-phone { flex-direction: column; }
+.handover-phone .handover-main { inline-size: auto; padding: 0 var(--space-16) 104px; }
+.handover-phone .handover-actions { position: fixed; inset-inline: 0; inset-block-end: 0; padding: var(--space-12) var(--space-20, 20px) calc(var(--space-12) + env(safe-area-inset-bottom)); background: var(--page); border-block-start: 1px solid var(--hairline); }
+.handover-phone .handover-actions > .btn { flex: 1 1 0; }
+.handover-phone .handover-h1 { margin-block-start: 4px; }

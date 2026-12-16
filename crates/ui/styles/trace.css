@@ -5,3 +5,8 @@
 .cold-joint .trace-open { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
 /* In Arabic the trace runs from the right, as in Figma (74:20202). */
 [dir="rtl"] .cold-joint { transform: scaleX(-1); }
+/* P0.48 Handover: the board titles down the trace. A 14 via, filled with copper once
+   someone is chosen, a ring until then; a 3 trace under it to the next row. */
+.handover-via { position: absolute; inset-inline-start: 1px; inset-block-start: 5px; inline-size: 14px; block-size: 14px; border-radius: 50%; background: var(--copper); box-sizing: border-box; }
+.handover-via-open { background: var(--page); border: 2px solid var(--copper); }
+.handover-trace { position: absolute; inset-inline-start: 6.5px; inset-block: 19px -5px; inline-size: 3px; border-radius: 2px; background: var(--copper); }

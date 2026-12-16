@@ -1074,6 +1074,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::past_years::PastYearsPreview state=state /></main> }
             .into_any();
     }
+    // address: #handover-{full,choose,all,confirm,set,done,left,notsaved}[-ar|-fr][-day][-phone] | P0.48 Handover | Figma's Handover 2027 (408:177283 to 408:177774) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#handover-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::handover::HandoverPreview state=state /></main> }
+            .into_any();
+    }
     // address: #close-{full,closing,closed,error}[-ar|-fr][-day][-phone] | P0.31b Close the account | Figma's Rayan Boudiaf (415:93345) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -2622,6 +2650,139 @@ fn AppShell(
                 phone=phone on_back=Callback::new(move |_| past_open.set(false)) />
         }
     };
+    // P0.48 Handover: Ctrl K for the handover power (the app admin holds it), under People.
+    use crate::screens::handover::{HandoverScreen, HandoverState};
+    let handover_open = RwSignal::new(false);
+    let handover_state = RwSignal::new(HandoverState::Loading);
+    let handover_msg = RwSignal::new(None::<YearMessage>);
+    let handover_busy = RwSignal::new(false);
+    let hands_over = Signal::derive(move || account.powers.with(|p| p.get("handover").edit));
+    let load_handover = move || {
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                handover_state.set(HandoverState::Error("D-503".into()));
+                return;
+            };
+            match supa.handover(&s).await {
+                Ok(h) => handover_state.set(HandoverState::Ready(h)),
+                Err(code) => handover_state.set(HandoverState::Error(code.as_str().into())),
+            }
+        });
+    };
+    let open_handover = Callback::new(move |_: ()| {
+        giving.set(None);
+        person_open.set(None);
+        past_open.set(false);
+        if pc.get_untracked() {
+            pc_section.set("people");
+        }
+        handover_msg.set(None);
+        handover_state.set(HandoverState::Loading);
+        handover_open.set(true);
+        if !people_loaded.get_untracked() {
+            load_people();
+        }
+        load_handover();
+    });
+    let handover_fail = move |key: &'static str, code: wameedh_core::ErrorCode| {
+        let mut a = fluent_bundle::FluentArgs::new();
+        a.set("code", code.as_str());
+        let key = if key == "handover-not-set" && code.as_str() == "D-503" {
+            "handover-not-set-503"
+        } else {
+            key
+        };
+        handover_msg.set(Some(YearMessage {
+            ok: false,
+            text: crate::i18n::t(ui.lang.get_untracked(), key, Some(&a)),
+        }));
+    };
+    let choose_handover = Callback::new(move |(title, person): (String, String)| {
+        handover_busy.set(true);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                handover_busy.set(false);
+                return;
+            };
+            match supa.choose_handover(&s, &title, &person).await {
+                Ok(()) => {
+                    handover_msg.set(None);
+                    load_handover();
+                }
+                Err(code) => handover_fail("handover-not-saved", code),
+            }
+            handover_busy.set(false);
+        });
+    });
+    let set_handover = Callback::new(move |_: ()| {
+        handover_busy.set(true);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                handover_fail("handover-not-set", wameedh_core::ErrorCode::D503);
+                handover_busy.set(false);
+                return;
+            };
+            match supa.set_handover(&s).await {
+                Ok(done) => {
+                    let lang = ui.lang.get_untracked();
+                    let mut a = fluent_bundle::FluentArgs::new();
+                    a.set(
+                        "day",
+                        crate::screens::handover::day_with_weekday(lang, &done.on_day),
+                    );
+                    a.set("n", done.told);
+                    handover_msg.set(Some(YearMessage {
+                        ok: true,
+                        text: crate::i18n::t(lang, "handover-set", Some(&a)),
+                    }));
+                    load_handover();
+                }
+                Err(code) => handover_fail("handover-not-set", code),
+            }
+            handover_busy.set(false);
+        });
+    });
+    let cancel_handover = Callback::new(move |_: ()| {
+        handover_busy.set(true);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                handover_busy.set(false);
+                return;
+            };
+            match supa.cancel_handover(&s).await {
+                Ok(()) => {
+                    handover_msg.set(Some(YearMessage {
+                        ok: true,
+                        text: crate::i18n::t(ui.lang.get_untracked(), "handover-cancelled", None),
+                    }));
+                    load_handover();
+                }
+                Err(code) => handover_fail("handover-not-saved", code),
+            }
+            handover_busy.set(false);
+        });
+    });
+    let handover_screen = move |phone: bool| {
+        view! {
+            <HandoverScreen state=handover_state message=handover_msg
+                people=Signal::derive(move || match people_state.get() {
+                    PeopleState::Ready(list) => list,
+                    _ => Vec::new(),
+                })
+                busy=handover_busy on_choose=choose_handover on_set=set_handover on_cancel=cancel_handover
+                on_open_past=Callback::new(move |y: i32| {
+                    handover_open.set(false);
+                    past_year.set(y.to_string());
+                    open_past.run(());
+                })
+                on_retry=Callback::new(move |_| load_handover())
+                phone=phone on_back=Callback::new(move |_| handover_open.set(false)) />
+        }
+    };
     let open_titles = Callback::new(move |_: ()| {
         giving.set(None);
         person_open.set(None);
@@ -2701,6 +2862,14 @@ fn AppShell(
                 run: open_past,
             });
         }
+        if hands_over.get() {
+            pages.push(crate::controls::PaletteItem {
+                icon: crate::icons::Icon::People,
+                title: crate::i18n::t(ui.lang.get(), "handover-menu", None),
+                meta: None,
+                run: open_handover,
+            });
+        }
         if account.powers.with(|p| p.app_admin) {
             pages.push(crate::controls::PaletteItem {
                 icon: crate::icons::Icon::Manage,
@@ -2749,6 +2918,7 @@ fn AppShell(
         titles_open.set(false);
         grant_open.set(false);
         past_open.set(false);
+        handover_open.set(false);
     });
     // Opening the Audit log, from the sidebar, the Manage tab or Ctrl K, loads it.
     Effect::new(move |_| {
@@ -3729,6 +3899,8 @@ fn AppShell(
                 <Show when=move || pc.get() fallback=move || view! {
                     <Show when=move || giving.get().is_none()
                         fallback=move || view! { <div class="edit-phone">{move || give_screen(true)}</div> }>
+                    <Show when=move || !handover_open.get() || past_open.get()
+                        fallback=move || view! { <div class="edit-phone">{handover_screen(true)}</div> }>
                     <Show when=move || !past_open.get()
                         fallback=move || view! { <div class="edit-phone">{past_screen(true)}</div> }>
                     <Show when=move || notify_to.with(Option::is_none)
@@ -3783,6 +3955,7 @@ fn AppShell(
                     </Show>
                     </Show>
                     </Show>
+                    </Show>
                 }>
                     <PcShell expanded=sidebar tools=manage_tools selected=pc_section pages=palette_pages>
                         <Show when=move || pc_section.get() == "me">{me(false)}</Show>
@@ -3828,7 +4001,8 @@ fn AppShell(
                                 on_upload=fonts_upload on_apply=fonts_apply on_reset=fonts_reset />
                         </Show>
                         <Show when=move || pc_section.get() == "settings" && !pq_open.get() && !fonts_open.get()>{settings()}</Show>
-                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_none() && person_open.get().is_none() && !past_open.get()>{people_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_none() && person_open.get().is_none() && !past_open.get() && !handover_open.get()>{people_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "people" && handover_open.get() && !past_open.get() && person_open.get().is_none() && giving.get().is_none()>{handover_screen(false)}</Show>
                         <Show when=move || pc_section.get() == "people" && past_open.get() && person_open.get().is_none() && giving.get().is_none()>{past_screen(false)}</Show>
                         <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_none() && person_open.get().is_some() && notify_to.with(Option::is_none)>{person_screen(false)}</Show>
                         <Show when=move || pc_section.get() == "people" && notify_to.with(Option::is_some)>{notify_screen(false)}</Show>

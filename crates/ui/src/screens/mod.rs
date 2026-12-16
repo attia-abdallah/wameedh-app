@@ -13,6 +13,7 @@ pub mod fonts;
 pub mod forgot_password;
 pub mod give_title;
 pub mod grant_right;
+pub mod handover;
 pub mod launch;
 pub mod log_in;
 pub mod manage;

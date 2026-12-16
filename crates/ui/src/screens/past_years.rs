@@ -91,7 +91,7 @@ pub fn titles_line<'a>(lang: Lang, titles: impl Iterator<Item = &'a PastTitle>) 
         .join(sep)
 }
 
-fn lowercase_first(s: &str) -> String {
+pub(crate) fn lowercase_first(s: &str) -> String {
     let mut c = s.chars();
     match c.next() {
         // Keep acronyms (IT, PR) as they are.
