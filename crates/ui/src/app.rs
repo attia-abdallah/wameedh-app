@@ -1627,7 +1627,7 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::workshop_editor::WorkshopEditorPreview screen="wdt" state=state /></main> }
             .into_any();
     }
-    // address: #wsc-{full,noseats,fewer,saving,notsaved,date,hours}[-ar|-fr][-day][-phone] | P1.18 Seats and closing | Figma's Embedded Systems (453:27772) | lang day phone
+    // address: #wsc-{full,noseats,more,saving,notsaved,date,hours}[-ar|-fr][-day][-phone] | P1.18 Seats and closing | Figma's Embedded Systems (453:27772) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
         .location()

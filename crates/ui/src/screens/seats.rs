@@ -26,8 +26,6 @@ pub enum SeatsState {
     Saving,
     /// 0 or nothing: "At least 1 seat".
     NoSeats,
-    /// Fewer seats than people already accepted (140:12841).
-    Fewer(u32),
     Failed(ErrorCode),
 }
 
@@ -40,7 +38,8 @@ pub struct SeatsForm {
     pub day: RwSignal<String>,
     pub time: RwSignal<String>,
     pub hours: RwSignal<String>,
-    /// People already accepted, once applications exist (P1.25); the seats can't go under.
+    /// People already accepted, once applications exist (P1.25). Seats are a
+    /// recommendation (abdallah, 16 Dec): more accepted than seats is a note, never a stop.
     pub accepted: RwSignal<Option<u32>>,
     pub state: RwSignal<SeatsState>,
     pub picker: RwSignal<bool>,
@@ -105,16 +104,18 @@ impl SeatsForm {
         (!d.is_empty() && t.len() == 5).then(|| format!("{d}T{t}"))
     }
 
-    /// What stops a save, checked before it is sent: no seats, fewer than accepted.
+    /// What stops a save, checked before it is sent: no seats.
     pub fn check(&self) -> Option<SeatsState> {
         match self.seat_count() {
             None | Some(0) => Some(SeatsState::NoSeats),
-            Some(n) => self
-                .accepted
-                .get_untracked()
-                .filter(|&a| n < a)
-                .map(SeatsState::Fewer),
+            Some(_) => None,
         }
+    }
+
+    /// More people accepted than the seats typed: how many (140:12841, a note).
+    pub fn over(&self) -> Option<u32> {
+        let n: u32 = self.seats.with(|s| s.trim().parse().ok())?;
+        self.accepted.get().filter(|&a| a > n)
     }
 }
 
@@ -140,12 +141,7 @@ pub fn Seats(
     // Typing clears a seats error.
     Effect::new(move |was: Option<String>| {
         let now = form.seats.get();
-        if was.is_some_and(|w| w != now)
-            && matches!(
-                form.state.get_untracked(),
-                SeatsState::NoSeats | SeatsState::Fewer(_)
-            )
-        {
+        if was.is_some_and(|w| w != now) && form.state.get_untracked() == SeatsState::NoSeats {
             form.state.set(SeatsState::Idle);
         }
         now
@@ -154,13 +150,17 @@ pub fn Seats(
         let lang = ui.lang.get();
         match form.state.get() {
             SeatsState::NoSeats => Some(t(lang, "sc-no-seats", None)),
-            SeatsState::Fewer(n) => {
-                let mut a = FluentArgs::new();
-                a.set("n", n);
-                Some(t(lang, "sc-fewer", Some(&a)))
-            }
             _ => None,
         }
+    });
+    let seats_note = Signal::derive(move || {
+        form.over()
+            .map(|n| {
+                let mut a = FluentArgs::new();
+                a.set("n", n);
+                t(ui.lang.get(), "sc-fewer", Some(&a))
+            })
+            .unwrap_or_default()
     });
     let banner = move || match form.state.get() {
         SeatsState::Failed(code) => {
@@ -256,7 +256,7 @@ pub fn Seats(
             <h2 class="t-large-title wb-title">{tr("we-part-seats")}</h2>
             {banner}
             <form class="wb-form" on:submit=move |ev| { ev.prevent_default(); save.run(()) }>
-                <TextField label=tr("sc-seats") value=form.seats error=seats_error disabled=disabled
+                <TextField label=tr("sc-seats") value=form.seats helper=seats_note error=seats_error disabled=disabled
                     inputmode="numeric" autocomplete="off" />
                 <div class="qe-rule">
                     <span class="qe-rule-text">
@@ -324,7 +324,7 @@ fn HoursSheet(form: SeatsForm) -> impl IntoView {
     }
 }
 
-/// `#wsc-{full,noseats,fewer,saving,notsaved,date,hours}`: Figma's Embedded Systems.
+/// `#wsc-{full,noseats,more,saving,notsaved,date,hours}`: Figma's Embedded Systems.
 #[cfg(debug_assertions)]
 pub fn sample(form: &SeatsForm, state: &str) {
     form.seats.set("24".into());
@@ -337,10 +337,9 @@ pub fn sample(form: &SeatsForm, state: &str) {
             form.seats.set("0".into());
             form.state.set(SeatsState::NoSeats);
         }
-        "fewer" => {
+        "more" => {
             form.seats.set("20".into());
             form.accepted.set(Some(23));
-            form.state.set(SeatsState::Fewer(23));
         }
         "saving" => form.state.set(SeatsState::Saving),
         "notsaved" => form.state.set(SeatsState::Failed(ErrorCode::D500)),
@@ -371,7 +370,7 @@ mod tests {
     }
 
     #[test]
-    fn seats_stop_under_one_or_under_accepted() {
+    fn seats_stop_only_under_one() {
         let owner = Owner::new();
         owner.with(|| {
             let f = SeatsForm::new();
@@ -379,9 +378,10 @@ mod tests {
             assert_eq!(f.check(), Some(SeatsState::NoSeats));
             f.seats.set("20".into());
             f.accepted.set(Some(23));
-            assert_eq!(f.check(), Some(SeatsState::Fewer(23)));
-            f.seats.set("23".into());
             assert_eq!(f.check(), None);
+            assert_eq!(f.over(), Some(23));
+            f.seats.set("23".into());
+            assert_eq!(f.over(), None);
         });
     }
 }

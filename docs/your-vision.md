@@ -225,6 +225,7 @@ A "Coming soon" section for now. The goal is to keep the emotional link with the
 ### 7.4 Seats
 - The seat count is **private by default** (99% of the time) or **public**. Private means only people with the power see it: not attendees, not accepted people, not workshop helpers.
 - When seats run out, the app warns before accepting someone beyond the limit, but still allows it. People can be put on a waitlist by hand.
+- **[Added 16 Dec, abdallah] The number of seats is a recommendation, not a hard limit**, for the workshop and for each group. Nothing is ever refused because of it: going over it is shown as a note (for example "23 people are already accepted" under a seat count of 20), never an error. The workshop's number is set in the workshop editor, Seats and closing; each group's in its group editor (Sessions and rooms, the group, Seats). Shuffle fills groups up to their number; moving someone by hand past it only says so. "When seats fill" (7.5) still closes applications once that many have applied, if that way is chosen.
 
 ### 7.5 When registration closes (pick one)
 1. A chosen date and hour (calendar).
