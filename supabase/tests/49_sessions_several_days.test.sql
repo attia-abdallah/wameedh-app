@@ -29,8 +29,10 @@ select lives_ok(format($$select public.save_workshop_sessions(%L, 'Hall A', %L::
   jsonb_build_array((public.workshop_editor(current_setting('t.w')::uuid) -> 'sessions' -> 0)
     || '{"ends_day": "2030-01-08"}')), 'over three days again');
 
+reset role;
 update public.workshops set published_at = now(), audience = '{"see": {"mode": "anyone"}}', closes = 'date',
   closes_at = now() + interval '30 days' where id = current_setting('t.w')::uuid;
+set local role authenticated;
 -- The week of Saturday 12 Jan doesn't hold it; the week of 5 Jan does, from Sunday.
 select is(jsonb_array_length(public.workshops_week('2030-01-12') -> 'items'), 0, 'not in a later week');
 select is(public.workshops_week('2030-01-10') -> 'items' -> 0 ->> 'ends_day', '2030-01-08',
