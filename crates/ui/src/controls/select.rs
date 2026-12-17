@@ -25,6 +25,9 @@ pub fn Select(
     /// The answer will lock once saved: a small lock after the label.
     #[prop(optional)]
     locks: bool,
+    /// Several can be picked: `value` holds them joined by `MANY_SEP`, the box lists them.
+    #[prop(optional)]
+    many: bool,
 ) -> impl IntoView {
     let id = next_id("select");
     let note_id = format!("{id}-note");
@@ -41,6 +44,16 @@ pub fn Select(
     });
     let chosen = move || {
         let v = value.get();
+        if many {
+            let picked = super::menu::split_many(&v);
+            return options
+                .get()
+                .into_iter()
+                .filter(|o| picked.contains(&o.value))
+                .map(|o| o.label)
+                .collect::<Vec<_>>()
+                .join(", ");
+        }
         options
             .get()
             .into_iter()
@@ -69,7 +82,7 @@ pub fn Select(
                     <span class="field-input">{chosen}</span>
                     <IconView icon=Icon::ChevronDown size=20 />
                 </button>
-                <ChoiceMenu title=label options=pairs value=value open=open phone=phone wide=true />
+                <ChoiceMenu title=label options=pairs value=value open=open phone=phone wide=true many=many />
             </div>
             <Show when=has_error>
                 <p id=note_id.clone() class="field-note t-caption field-note-error">{move || error.get()}</p>

@@ -27,15 +27,15 @@ use crate::screens::profile_questions::ADMINS;
 
 /// One choice as typed: its value once saved (kept, so earlier answers still match).
 #[derive(Clone, Copy)]
-struct ChoiceRow {
-    id: usize,
-    value: StoredValue<Option<String>>,
-    en: RwSignal<String>,
-    fr: RwSignal<String>,
-    ar: RwSignal<String>,
+pub(crate) struct ChoiceRow {
+    pub id: usize,
+    pub value: StoredValue<Option<String>>,
+    pub en: RwSignal<String>,
+    pub fr: RwSignal<String>,
+    pub ar: RwSignal<String>,
 }
 
-fn choice_row(id: usize, c: Option<&wameedh_supa::profile::Choice>) -> ChoiceRow {
+pub(crate) fn choice_row(id: usize, c: Option<&wameedh_supa::profile::Choice>) -> ChoiceRow {
     ChoiceRow {
         id,
         value: StoredValue::new(c.map(|c| c.value.clone())),
@@ -112,7 +112,7 @@ fn kind_value(k: QuestionKind) -> &'static str {
 }
 
 /// One rule: its name, what it does under it, its switch.
-fn rule(
+pub(crate) fn rule(
     label: Signal<String>,
     caption: Option<Signal<String>>,
     on: RwSignal<bool>,
@@ -567,16 +567,28 @@ pub fn QuestionEditor(
     }
 }
 
-/// The choices under the answer type: drag by the handle, remove, Add a choice.
+/// The choices under the answer type: drag by the handle, remove, Add a choice. The
+/// application form's editor (P1.20) also lists a grid's rows and columns with it, and a
+/// scale's two ends without handle, remove or add (`plain`).
 #[component]
-fn ChoiceList(
+pub(crate) fn ChoiceList(
     choices: RwSignal<Vec<ChoiceRow>>,
     error: RwSignal<Option<String>>,
     next: StoredValue<usize>,
     phone: bool,
+    /// Instead of "Choices".
+    #[prop(optional, into)]
+    title: Option<Signal<String>>,
+    /// Instead of "Add a choice".
+    #[prop(optional, into)]
+    add: Option<Signal<String>>,
+    #[prop(optional)] plain: bool,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let title = title.unwrap_or_else(|| tr("qe-choices"));
+    let add = add.unwrap_or_else(|| tr("qe-choices-add"));
+    let list_ref = NodeRef::<leptos::html::Div>::new();
     // Dragging: the held row and how far it moved; every row's middle when picked up.
     let held = RwSignal::new(None::<usize>);
     let drag_dy = RwSignal::new(0.0_f64);
@@ -584,7 +596,10 @@ fn ChoiceList(
     let measure = move |y: f64| {
         use wasm_bindgen::JsCast;
         let mut mids = Vec::new();
-        if let Ok(rows) = document().query_selector_all(".qe-choice") {
+        let Some(list) = list_ref.get_untracked() else {
+            return;
+        };
+        if let Ok(rows) = list.query_selector_all(".qe-choice") {
             for n in 0..rows.length() {
                 if let Some(el) = rows
                     .item(n)
@@ -613,9 +628,9 @@ fn ChoiceList(
             .enumerate()
             .map(|(i, r)| {
                 view! {
-                    <div class="qe-choice" class:qe-choice-held=move || held.get() == Some(i)
+                    <div class="qe-choice" class:qe-choice-plain=plain class:qe-choice-held=move || held.get() == Some(i)
                         style:transform=move || if held.get() == Some(i) { format!("translateY({}px)", drag_dy.get()) } else { String::new() }>
-                        <span class="pq-handle qe-choice-handle" aria-hidden="true"
+                        <span class="pq-handle qe-choice-handle" aria-hidden="true" hidden=plain
                             on:pointerdown=move |ev: leptos::ev::PointerEvent| {
                                 if ev.button() != 0 { return; }
                                 ev.prevent_default();
@@ -650,17 +665,19 @@ fn ChoiceList(
                             {input(r.fr, lang_label("qe-choices-fr"), false)}
                             {input(r.ar, lang_label("qe-choices-ar"), true)}
                         </div>
-                        <IconButton icon=Icon::Close label=tr("qe-choices-remove")
-                            on_click=Callback::new(move |_| choices.update(|c| { c.retain(|x| x.id != r.id); })) />
+                        {(!plain).then(|| view! {
+                            <IconButton icon=Icon::Close label=tr("qe-choices-remove")
+                                on_click=Callback::new(move |_| choices.update(|c| { c.retain(|x| x.id != r.id); })) />
+                        })}
                     </div>
                 }
             })
             .collect_view()
     };
     view! {
-        <div class="qe-choices" class:qe-choices-phone=phone>
-            <span class="t-label qe-choices-title">{tr("qe-choices")}</span>
-            {if phone {
+        <div class="qe-choices" class:qe-choices-phone=phone class:qe-choices-plain=plain>
+            <span class="t-label qe-choices-title">{title}</span>
+            {if phone && !plain {
                 view! { <span class="t-caption qe-choices-note">{tr("qe-choices-order")}</span> }.into_any()
             } else {
                 view! {
@@ -669,20 +686,22 @@ fn ChoiceList(
                     </div>
                 }.into_any()
             }}
-            <div class="qe-choice-list">{rows}</div>
+            <div class="qe-choice-list" node_ref=list_ref>{rows}</div>
             {move || error.get().map(|e| view! {
                 <p class="field-note field-note-error t-caption qe-choices-error" role="alert">
                     <IconView icon=Icon::Alert size=16 />
                     <span>{e}</span>
                 </p>
             })}
-            <div>
-                <Button label=tr("qe-choices-add") kind=ButtonKind::Quiet on_click=Callback::new(move |_| {
-                    let id = next.get_value();
-                    next.set_value(id + 1);
-                    choices.update(|c| c.push(choice_row(id, None)));
-                }) />
-            </div>
+            {(!plain).then(|| view! {
+                <div>
+                    <Button label=add kind=ButtonKind::Quiet on_click=Callback::new(move |_| {
+                        let id = next.get_value();
+                        next.set_value(id + 1);
+                        choices.update(|c| c.push(choice_row(id, None)));
+                    }) />
+                </div>
+            })}
         </div>
     }
 }

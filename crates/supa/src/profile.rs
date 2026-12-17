@@ -32,6 +32,13 @@ impl Words {
         .filter(|s| !s.is_empty())
         .unwrap_or(&self.en)
     }
+
+    /// Whether French and Arabic are written too (the application form's language note).
+    pub fn in_all(&self) -> bool {
+        [&self.fr, &self.ar]
+            .iter()
+            .all(|w| w.as_deref().is_some_and(|w| !w.trim().is_empty()))
+    }
 }
 
 /// One option of a choice or dropdown question.

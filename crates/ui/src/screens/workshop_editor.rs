@@ -389,6 +389,14 @@ pub fn WorkshopEditor(
         let WeState::Ready(e) = state.get() else {
             return ().into_any();
         };
+        // P1.20 opens over the list, and goes back to it.
+        if let Some(at) = form.editing.get() {
+            return view! {
+                <crate::screens::form_question::FormQuestionEditor form=form at=at phone=phone
+                    on_save=on_save_form on_back=Callback::new(move |_| form.editing.set(None)) />
+            }
+            .into_any();
+        }
         view! {
             <crate::screens::form_builder::FormBuilderPage form=form workshop=e.name.clone() phone=phone
                 can_edit=e.can_edit on_save=on_save_form on_back=Callback::new(move |_| part.set(None)) />
@@ -624,6 +632,11 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
     let form = crate::screens::form_builder::FormBuilder::new();
     if screen == "wf" {
         crate::screens::form_builder::sample(&form, &state);
+        if let Some(q) = state.strip_prefix('q') {
+            let at = crate::screens::form_question::sample(&form, q);
+            form.chosen.set(None);
+            form.editing.set(Some(at));
+        }
     }
     let we = StoredValue::new(we);
     let pc = use_pc();

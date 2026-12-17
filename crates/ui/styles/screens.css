@@ -827,6 +827,17 @@
 .qe-phone .qe-form > * { max-inline-size: none; }
 .qe-bar { display: flex; gap: var(--space-12); }
 .qe-bar > * { flex: 1; inline-size: auto; }
+/* P1.20 (816:501 and the 17 Dec frames): a scale's From and To side by side, a file's
+   three limits in a row, a scale's two ends without handle or cross. */
+.fq-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-12); }
+.fq-limits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-12); }
+.qe-phone .fq-limits { grid-template-columns: 1fr; }
+.fq-note { margin: 0; color: var(--muted); }
+.qe-choices-plain .qe-choices-langs { padding-inline: 0; }
+.qe-choices-plain .qe-choice-handle[hidden] { display: none; }
+/* P1.19 (818:203): questions missing a language, a quiet note on Surface. */
+.fb-languages { display: flex; align-items: center; gap: var(--space-8); margin: 0; padding: var(--space-12) var(--space-16); border: 1px solid var(--hairline); border-radius: 12px; background: var(--surface); color: var(--ink); }
+.fb-languages svg { flex: none; color: var(--muted); }
 
 /* P0.42 Unlock an answer (35:5410): the dialog's body, then the reason. */
 .unlock { display: flex; flex-direction: column; gap: var(--space-16); align-self: stretch; }

@@ -10,6 +10,7 @@ use wameedh_core::ErrorCode;
 
 use crate::Supa;
 use crate::auth::Session;
+use crate::profile::{Choice, Words};
 
 /// The editor's 8 parts, in P1.12's order.
 pub const PARTS: [&str; 8] = [
@@ -132,10 +133,11 @@ pub struct FormQuestion {
     /// scale, choice_grid, checkbox_grid, date, time, file, or picture (R136: shown
     /// between questions, nothing to answer).
     pub kind: String,
+    /// The question in English, French and Arabic (abdallah, 16 Dec); a picture has none.
     #[serde(default)]
-    pub label: String,
+    pub label: Words,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub help: Option<String>,
+    pub help: Option<Words>,
     #[serde(default)]
     pub required: bool,
     /// The auto-flag rule (vision 7.6): this answer sends the application to the bottom
@@ -149,31 +151,51 @@ pub struct FormQuestion {
     pub answered: u32,
 }
 
+impl FormQuestion {
+    /// Some of its words are only in English: the builder's note (Figma 818:203).
+    pub fn missing_language(&self) -> bool {
+        let s = &self.settings;
+        let words = std::iter::once(&self.label)
+            .filter(|_| self.kind != "picture")
+            .chain(self.help.iter())
+            .chain(s.choices.iter().map(|c| &c.words))
+            .chain(s.low.iter())
+            .chain(s.high.iter())
+            .chain(s.rows.iter())
+            .chain(s.columns.iter())
+            .chain(s.caption.iter());
+        words
+            .filter(|w| !w.en.trim().is_empty())
+            .any(|w| !w.in_all())
+    }
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Flag {
+    /// A choice's value, or `yes` / `no`.
     pub answer: String,
 }
 
 /// What a question's type needs; empty parts aren't stored.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct QuestionSettings {
-    /// Choices, checkboxes, dropdown.
+    /// Choices, checkboxes, dropdown: each keeps its value when its words change.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub choices: Vec<String>,
+    pub choices: Vec<Choice>,
     /// Linear scale: from, to, and the words at each end.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub from: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub to: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub low: Option<String>,
+    pub low: Option<Words>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub high: Option<String>,
+    pub high: Option<Words>,
     /// Grids.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub rows: Vec<String>,
+    pub rows: Vec<Words>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub columns: Vec<String>,
+    pub columns: Vec<Words>,
     /// File: formats (pdf, image, doc, sheet, slides, zip, video, audio), the largest
     /// size in MB, how many files.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -182,11 +204,14 @@ pub struct QuestionSettings {
     pub size_mb: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub files: Option<u32>,
+    /// Paragraph: flag answers that look machine-written (R25), a hint for reviewers.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub machine: bool,
     /// Picture: its Drive file, and its caption.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub picture: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub caption: Option<String>,
+    pub caption: Option<Words>,
 }
 
 /// One workshop's parts for the editor (P1.12).

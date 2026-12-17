@@ -447,13 +447,18 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.19 Form builder | delete question | phone, pc | 457:34820 / 140:13241 | yes | 16 Dec: `#wf-delete`. How many answered comes with applications (P1.25); until then "Nobody answered it yet." |
 | P1.19 Form builder | error, not saved | phone, pc | 457:35114 / 140:13280 | yes | 16 Dec: `#wf-notsaved`. The changes stay; the next change sends them again. |
 | P1.19 Form builder | a question's menu (16 Dec) | phone | 806:644 | yes | 16 Dec: `#wf-menu-phone`. Drawn in Figma first: the PC panel's four rows in a sheet, titled with the question. |
-| P1.20 Question editor | full | pc | 59:3961 | | |
-| P1.20 Question editor | paragraph question | phone | 85:9333 | | |
-| P1.20 Question editor | error, no question | pc | 140:13482 | | |
-| P1.20 Question editor | error, no file types | pc | 140:13741 | | |
-| P1.20 Question editor | saved | pc | 140:13998 | | |
-| P1.20 Question editor | error, not saved | pc | 140:14253 | | |
-| P1.20 Question editor | a picture or GIF | pc | 406:67175 | | |
+| P1.20 Question editor | full | pc | 59:3961 | yes | 17 Dec: `#wf-qfile` against 816:501 (the three-language redraw of this frame). Every question's words in English, French and Arabic (abdallah, 16 Dec; Figma redrawn 17 Dec: 816:501, 816:1435, 817:928, 817:1311, 817:1725), the 16 types beside, Save writes the question into the form and saves it whole; Delete question asks in the builder |
+| P1.20 Question editor | paragraph question | phone | 85:9333 | yes | 17 Dec: `#wf-qparagraph-phone`, with the six word fields of 817:1725; Auto-flag left out on a paragraph (only kinds with set answers can name one), "Flag answers that look machine-written" on |
+| P1.20 Question editor | error, no question | pc | 140:13482 | yes | 17 Dec: `#wf-qnoquestion`, under Question (English) |
+| P1.20 Question editor | error, no file types | pc | 140:13741 | yes | 17 Dec: `#wf-qnotypes`; Formats picks several (the Select learnt to) |
+| P1.20 Question editor | saved | pc | 140:13998 | yes | 17 Dec: `#wf-qsaved` |
+| P1.20 Question editor | error, not saved | pc | 140:14253 | yes | 17 Dec: `#wf-qnotsaved`, the form's save error |
+| P1.20 Question editor | a picture or GIF | pc | 406:67175 | part | 17 Dec: `#wf-qpicture`: the caption in three languages and the note; the picture itself (Change, Remove) joins the uploads with P1.24, like Basics' artwork |
+| P1.20 Question editor | one choice, auto-flag (17 Dec) | pc | 816:1435 | yes | 17 Dec: `#wf-qchoice`. Choices side by side in three languages; each keeps a value, so renaming a choice keeps the rule and earlier answers |
+| P1.20 Question editor | linear scale (17 Dec) | pc | 817:928 | yes | 17 Dec: `#wf-qscale` |
+| P1.20 Question editor | grid (17 Dec) | pc | 817:1311 | yes | 17 Dec: `#wf-qgrid`; a grid needs a row and a column |
+| P1.20 Question editor | paragraph (17 Dec) | pc | 817:1725 | yes | 17 Dec: `#wf-qparagraph` |
+| P1.19 Form builder | questions missing a language (17 Dec) | pc | 818:203 | yes | 17 Dec: `#wf-languages`: the note above the list, "English only" at the end of their captions |
 | P1.21 Form preview | full | phone, pc | 59:4183 / 453:40340 | | |
 | P1.21 Form preview | long text | phone, pc | 140:14510 / 453:41294 | | |
 | P1.21 Form preview | with a picture | phone, pc | 406:67443 / 453:42234 | | |

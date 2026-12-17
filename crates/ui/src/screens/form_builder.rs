@@ -13,7 +13,7 @@
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::{ErrorCode, Lang};
-use wameedh_supa::workshops::{Editor, Flag, FormQuestion, QuestionSettings};
+use wameedh_supa::workshops::{Editor, Flag, FormQuestion};
 
 use crate::app::Ui;
 use crate::controls::{
@@ -38,6 +38,10 @@ pub struct FormBuilder {
     /// A save is on its way; another change during it saves again once it's back.
     pub saving: RwSignal<bool>,
     pub again: RwSignal<bool>,
+    /// P1.20 open: a question's place, or None for a new one.
+    pub editing: RwSignal<Option<Option<usize>>>,
+    /// The debug pages' state for the question editor.
+    pub start: StoredValue<Option<String>>,
 }
 
 impl FormBuilder {
@@ -51,6 +55,8 @@ impl FormBuilder {
             deleting: RwSignal::new(None),
             saving: RwSignal::new(false),
             again: RwSignal::new(false),
+            editing: RwSignal::new(None),
+            start: StoredValue::new(None),
         }
     }
     pub fn fill(&self, e: &Editor) {
@@ -60,6 +66,7 @@ impl FormBuilder {
         self.chosen.set(None);
         self.menu_open.set(false);
         self.deleting.set(None);
+        self.editing.set(None);
     }
 }
 
@@ -92,11 +99,27 @@ pub fn label(lang: Lang, q: &FormQuestion) -> String {
         return q
             .settings
             .caption
-            .clone()
+            .as_ref()
+            .map(|c| c.get(lang.tag()).to_string())
             .filter(|c| !c.trim().is_empty())
             .unwrap_or_else(|| t(lang, "fb-kind-picture", None));
     }
-    q.label.clone()
+    q.label.get(lang.tag()).to_string()
+}
+
+/// The answer an auto-flag rule names, in the screen's language.
+fn answer_words(lang: Lang, q: &FormQuestion, answer: &str) -> String {
+    if q.kind == "yes_no" {
+        return t(lang, if answer == "no" { "fq-no" } else { "fq-yes" }, None);
+    }
+    q.settings
+        .choices
+        .iter()
+        .find(|c| c.value == answer)
+        .map_or_else(
+            || answer.to_string(),
+            |c| c.words.get(lang.tag()).to_string(),
+        )
 }
 
 /// "File, optional, PDF or image, 10 MB, 1 file": the settings in words, in Figma's order.
@@ -108,7 +131,7 @@ pub fn caption(lang: Lang, q: &FormQuestion) -> String {
     parts.push(t(lang, if q.required { "fb-req" } else { "fb-opt" }, None));
     if let Some(Flag { answer }) = &q.flag {
         let mut a = FluentArgs::new();
-        a.set("answer", answer.clone());
+        a.set("answer", answer_words(lang, q, answer));
         parts.push(t(lang, "fb-flag", Some(&a)));
     }
     if q.kind == "file" {
@@ -123,6 +146,9 @@ pub fn caption(lang: Lang, q: &FormQuestion) -> String {
             a.set("n", n);
             parts.push(t(lang, "fb-files", Some(&a)));
         }
+    }
+    if q.missing_language() {
+        parts.push(t(lang, "fb-english-only", None));
     }
     parts.join(if lang == Lang::Ar { "، " } else { ", " })
 }
@@ -160,6 +186,9 @@ pub fn FormBuilderPage(
         now
     });
     let edit = move |i: Option<usize>| {
+        form.chosen.set(None);
+        form.start.set_value(None);
+        form.editing.set(Some(i));
         if let Some(cb) = on_edit {
             cb.run(i);
         }
@@ -388,6 +417,19 @@ pub fn FormBuilderPage(
                 <Switch on=form.no_questions label=tr("fb-none") disabled=disabled />
             </div>
             <p class="t-caption fb-fills">{tr("fb-fills")}</p>
+            {move || {
+                let n = form.questions.with(|q| q.iter().filter(|q| q.missing_language()).count());
+                (n > 0 && !form.no_questions.get()).then(|| {
+                    let mut a = FluentArgs::new();
+                    a.set("count", n);
+                    view! {
+                        <p class="fb-languages t-label-regular" role="status">
+                            <IconView icon=Icon::Alert size=18 />
+                            <span>{t(ui.lang.get(), "fb-languages", Some(&a))}</span>
+                        </p>
+                    }
+                })
+            }}
             {list}
             {can_edit.then(|| view! {
                 <div class="fb-add">
@@ -452,37 +494,84 @@ pub fn FormBuilderPage(
     .into_any()
 }
 
-/// Figma's Embedded Systems form, for the debug pages.
+/// Figma's Embedded Systems form, for the debug pages; `languages` leaves the last two in
+/// English only (818:203).
 #[cfg(debug_assertions)]
 pub fn sample(form: &FormBuilder, state: &str) {
-    let q = |kind: &str, label: &str, required: bool| FormQuestion {
+    use wameedh_supa::profile::{Choice, Words};
+    use wameedh_supa::workshops::QuestionSettings;
+    let w = |en: &str, fr: &str, ar: &str| Words {
+        en: en.into(),
+        fr: Some(fr.into()),
+        ar: Some(ar.into()),
+    };
+    let c = |v: &str, words: Words| Choice {
+        value: v.into(),
+        for_answer: None,
+        words,
+    };
+    let q = |kind: &str, label: Words, required: bool| FormQuestion {
         kind: kind.into(),
-        label: label.into(),
+        label,
         required,
         ..Default::default()
     };
     let mut questions = vec![
-        q("paragraph", "Why do you want to join?", true),
+        q(
+            "paragraph",
+            w(
+                "Why do you want to join?",
+                "Pourquoi veux-tu participer ?",
+                "لماذا تريد الانضمام؟",
+            ),
+            true,
+        ),
         FormQuestion {
             flag: Some(Flag {
-                answer: "Yes".into(),
+                answer: "yes".into(),
             }),
             settings: QuestionSettings {
-                choices: vec!["Yes".into(), "No".into()],
+                choices: vec![
+                    c("yes", w("Yes", "Oui", "نعم")),
+                    c("no", w("No", "Non", "لا")),
+                ],
                 ..Default::default()
             },
             ..q(
                 "choice",
-                "Have you programmed a microcontroller before?",
+                w(
+                    "Have you programmed a microcontroller before?",
+                    "As-tu déjà programmé un microcontrôleur ?",
+                    "هل برمجت متحكمًا دقيقًا من قبل؟",
+                ),
                 true,
             )
         },
         FormQuestion {
             settings: QuestionSettings {
-                choices: vec!["Session 1".into(), "Session 2".into(), "Session 3".into()],
+                choices: (1..=3)
+                    .map(|n| {
+                        c(
+                            &format!("s{n}"),
+                            w(
+                                &format!("Session {n}"),
+                                &format!("Séance {n}"),
+                                &format!("الحصة {n}"),
+                            ),
+                        )
+                    })
+                    .collect(),
                 ..Default::default()
             },
-            ..q("checkboxes", "Which sessions can you attend?", true)
+            ..q(
+                "checkboxes",
+                w(
+                    "Which sessions can you attend?",
+                    "À quelles séances peux-tu venir ?",
+                    "ما الحصص التي يمكنك حضورها؟",
+                ),
+                true,
+            )
         },
         FormQuestion {
             settings: QuestionSettings {
@@ -492,9 +581,23 @@ pub fn sample(form: &FormBuilder, state: &str) {
                 ..Default::default()
             },
             answered: 14,
-            ..q("file", "Your CV or a project you made", false)
+            ..q(
+                "file",
+                w(
+                    "Your CV or a project you made",
+                    "Ton CV ou un projet que tu as réalisé",
+                    "سيرتك الذاتية أو مشروع أنجزته",
+                ),
+                false,
+            )
         },
     ];
+    if state == "languages" {
+        for q in &mut questions[2..] {
+            q.label.fr = None;
+            q.label.ar = None;
+        }
+    }
     for (i, q) in questions.iter_mut().enumerate() {
         q.id = format!("q{i}");
     }
@@ -520,12 +623,18 @@ pub fn sample(form: &FormBuilder, state: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use wameedh_supa::profile::{Choice, Words};
+    use wameedh_supa::workshops::QuestionSettings;
 
     #[test]
     fn a_file_question_says_its_limits() {
         let q = FormQuestion {
             kind: "file".into(),
-            label: "Your CV".into(),
+            label: Words {
+                en: "Your CV".into(),
+                fr: Some("Ton CV".into()),
+                ar: Some("سيرتك".into()),
+            },
             settings: QuestionSettings {
                 formats: vec!["pdf".into(), "image".into()],
                 size_mb: Some(10),
@@ -542,14 +651,28 @@ mod tests {
     fn an_auto_flag_names_its_answer() {
         let q = FormQuestion {
             kind: "choice".into(),
-            label: "Programmed before?".into(),
+            label: Words {
+                en: "Programmed before?".into(),
+                ..Default::default()
+            },
             required: true,
             flag: Some(Flag {
-                answer: "Yes".into(),
+                answer: "yes".into(),
             }),
+            settings: QuestionSettings {
+                choices: vec![Choice {
+                    value: "yes".into(),
+                    for_answer: None,
+                    words: Words {
+                        en: "Yes".into(),
+                        ..Default::default()
+                    },
+                }],
+                ..Default::default()
+            },
             ..Default::default()
         };
         let c = caption(Lang::En, &q).replace(['\u{2068}', '\u{2069}'], "");
-        assert_eq!(c, "One choice, required, auto-flag “Yes”");
+        assert_eq!(c, "One choice, required, auto-flag “Yes”, English only");
     }
 }

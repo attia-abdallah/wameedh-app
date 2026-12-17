@@ -8,6 +8,7 @@ The form built on 16 Dec (P1.19) keeps each question in one language only, whate
 2. **The builder warns** when a question is missing a language, quietly above the list: for example "2 questions aren't in Arabic yet. People reading in Arabic see them in English." Figma first (P1.19 and P1.20).
 3. The database's question words become three-language (the table is empty, nothing to move).
 I'm doing this with the question editor (P1.20), which is where the words are typed. Feedback questions (P4.11) use the same builder, so they get it too.
+**Done (17 Dec).** Figma first: the question editor redrawn in three languages (816:501 file, 816:1435 one choice with auto-flag, 817:928 scale, 817:1311 grid, 817:1725 paragraph) and the builder's note (818:203). Then built: Question, Help text, choices, scale ends, grid rows and columns, and a picture's caption each in English, French and Arabic; English is needed, the others fall back to it. The builder says "2 questions aren't in all three languages yet. Where one is missing, people see the English." and ends their captions with "English only". The database stores the three (migration `workshop_form_languages`).
 
 ## Sessions, rooms, time and groups: Figma missed parts of your vision (16 Dec, being fixed)
 You asked whether the problem was already in Figma. It was. Checked against your vision 7.3 and 7.9:
@@ -22,13 +23,21 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 **Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
 
+## To review: the question editor, built (17 Dec)
+Application form → Add question, or tap a question. Debug pages: `#wf-qfile`, `#wf-qchoice`, `#wf-qscale`, `#wf-qgrid`, `#wf-qparagraph`, `#wf-qpicture`, `#wf-qnotypes`, `#wf-qsaved`, `#wf-languages`.
+- **All 16 types** beside the form on PC (Picture or GIF first). Each type shows what it needs: choices; From, To and the words at the ends; rows and columns; formats (several), max size, how many files.
+- **Auto-flag only where the answer is set in advance** (one choice, several choices, dropdown, yes or no), with "Flag when the answer is". A paragraph has no answer to name, so instead it has "Flag answers that look machine-written" (R25, a hint for reviewers, never a decision; the detecting itself comes with reviewing, P2.02). A file question has neither. Figma's older frames had Auto-flag on every type; the 17 Dec frames follow this.
+- **A choice keeps a hidden value** when its words change, so a rule ("flag when Yes") and earlier answers still point at it.
+- **The picture itself isn't uploaded yet**: the caption and the note are there; Change and Remove come with the uploads in P1.24, like Basics' artwork.
+- **Save** puts the question in the form and saves the whole form ("Saved. Applicants see it now"). **Delete question** goes back to the list and asks there.
+
 ## To review: the application form, built (16 Dec, night)
 
 Workshop editor → Application form. Turn on "No questions, one-tap apply", or line up questions: drag them, ⋯ for Move to…, Duplicate, Required and Delete (beside the list on PC, a sheet on the phone). Every change saves at once. Adding and changing a question's words, type, choices, file limits and auto-flag is the next screen (P1.20, the question editor), then the preview as an applicant (P1.21). Debug pages: `#wf-full`, `#wf-none`, `#wf-delete`, `#wf-notsaved`, `#wf-menu-phone`.
 - **The lock is gone** from the question rows: Figma had it on every row, even "Why do you want to join?", so it told nothing. Hidden in Figma first.
 - **A question's words follow their own language**: an English question in the Arabic app had its "?" on the wrong side; now each label lays out in the language it's written in.
 - **The drag list is shared** by the application form and Profile questions. Fixing it, the ⋯ button in Profile questions made rows 74 px tall instead of Figma's 68; both are 68 now.
-- **Add question doesn't open anything yet**: the question editor (P1.20) is next.
+- ~~**Add question doesn't open anything yet**~~: it opens the question editor since 17 Dec.
 - **Your other questions that night:** people per team for Shuffle (done in Figma, built with phase 2), phase 6 last (done, the order is 0 to 5, 7, 8, 9, then 6), Media folders (in the vision since 11 Dec, now also in the screen map as P5.15, to draw in Figma before phase 5). Details under "Calls I made".
 
 ## To review: sessions, rooms, time and groups, built (16 Dec, evening)
@@ -456,7 +465,7 @@ To check in the app (app.wameedh.tech updates by itself a few minutes after CI p
   - French once per phase (for text that's too long), Frostlight once per phase.
   - My other change: the rule is written in CLAUDE.md and the build plan too, not only the ledger and my memory, so the next session and Antigravity don't read two rules that disagree.
   - **The screenshot tool is fixed:** headless Edge can't draw a window narrower than about 490, so the 393 phone sat inside a wider page and Arabic sheets came out pushed sideways. The new tool (`tools/shot.mjs`) sets the page size directly. Unlock and Suspend in Arabic on phone are now shot right.
-  - **A real bug the old shots hid, fixed:** English typed into a field in the Arabic app put its full stop at the start (".She wrote it…"). Every text field now takes the direction of what's typed in it.
+  - **A real bug the old shots hid, fixed:** English typed into a field in the Arabic app put its full stop at the start (".She wrote it…"). Every text field now takes the direction of what's typed in it.
 - **P0.44 Fonts built (15 Dec).** The app admin uploads a TTF, OTF, WOFF or WOFF2 (up to 10 MB) to the club Drive with real progress, picks one Latin and one Arabic font per kind of text, and applies them; everyone's app loads them at the next opening (kept on the device, then fresh). Reset all goes back to IBM Plex; uploaded fonts stay. Calls I made (overrule any):
   - **The phone's Figma bar clips Apply and Reset** (the bar holds three buttons but is one button tall). As built: the bar keeps Upload, as drawn; Apply and Reset all close the list. Figma to fix the same way.
   - **"Amiri is added. Pick it in the Arabic column"**: the app can't tell which script a font file covers, so it says "in the Latin or Arabic column". Figma to follow.

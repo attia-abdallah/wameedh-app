@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(9);
+select plan(11);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
 values ('00000000-0000-7000-8000-000000004601', '00000000-0000-0000-0000-000000000000', 'authenticated',
@@ -19,9 +19,9 @@ set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000004601", 
 select is(public.workshop_editor('00000000-0000-7000-8000-0000000046a1') -> 'filled' ->> 'form', 'false',
   'a new draft has no form');
 select lives_ok($$ select public.save_workshop_form('00000000-0000-7000-8000-0000000046a1', false,
-  '[{"kind": "paragraph", "label": "Why do you want to join?", "required": true},
-    {"kind": "choice", "label": "Have you programmed a microcontroller before?", "required": true,
-     "flag": {"answer": "Yes"}, "settings": {"choices": ["Yes", "No"]}}]') $$, 'two questions save');
+  '[{"kind": "paragraph", "label": {"en": "Why do you want to join?", "fr": "Pourquoi veux-tu participer ?", "ar": "لماذا تريد الانضمام؟"}, "required": true},
+    {"kind": "choice", "label": {"en": "Have you programmed a microcontroller before?"}, "required": true,
+     "flag": {"answer": "yes"}, "settings": {"choices": [{"value": "yes", "en": "Yes", "fr": "Oui", "ar": "نعم"}, {"value": "no", "en": "No"}]}}]') $$, 'two questions save');
 select is(jsonb_array_length(public.save_workshop_form('00000000-0000-7000-8000-0000000046a1', false,
   public.workshop_editor('00000000-0000-7000-8000-0000000046a1') -> 'questions')), 2,
   'saving gives back the ids, in order');
@@ -29,11 +29,15 @@ select is(jsonb_array_length(public.workshop_editor('00000000-0000-7000-8000-000
   'the editor lists them');
 select is(public.workshop_editor('00000000-0000-7000-8000-0000000046a1') -> 'filled' ->> 'form', 'true',
   'the part is filled');
+select is(public.workshop_editor('00000000-0000-7000-8000-0000000046a1') -> 'questions' -> 0 -> 'label' ->> 'ar',
+  'لماذا تريد الانضمام؟', 'a question keeps its three languages');
 select throws_ok($$ select public.save_workshop_form('00000000-0000-7000-8000-0000000046a1', false,
-  '[{"kind": "choice", "label": "Pick", "settings": {"choices": ["Only one"]}}]') $$,
+  '[{"kind": "short", "label": {"fr": "Ton nom"}}]') $$, '22023', null, 'English is needed');
+select throws_ok($$ select public.save_workshop_form('00000000-0000-7000-8000-0000000046a1', false,
+  '[{"kind": "choice", "label": {"en": "Pick"}, "settings": {"choices": [{"value": "a", "en": "Only one"}, {"value": "b", "en": " "}]}}]') $$,
   '22023', null, 'a choice question needs two choices');
 select throws_ok($$ select public.save_workshop_form('00000000-0000-7000-8000-0000000046a1', false,
-  '[{"kind": "short", "label": " "}]') $$, '22023', null, 'a question needs its words');
+  '[{"kind": "short", "label": {"en": " "}}]') $$, '22023', null, 'a question needs its words');
 select lives_ok($$ select public.save_workshop_form('00000000-0000-7000-8000-0000000046a1', true, '[]') $$,
   'no questions, one-tap apply');
 

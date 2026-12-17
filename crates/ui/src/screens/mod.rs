@@ -13,6 +13,7 @@ pub mod first_opening;
 pub mod fonts;
 pub mod forgot_password;
 pub mod form_builder;
+pub mod form_question;
 pub mod give_title;
 pub mod grant_right;
 pub mod handover;
