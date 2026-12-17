@@ -1711,6 +1711,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::workshop_editor::WorkshopEditorPreview screen="wp" state=state /></main> }
             .into_any();
     }
+    // address: #up-all[-ar|-fr][-day][-phone] | P1.24 Upload states | Figma's five rows (453:47038) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#up-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let _ = parts.next();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::apply_form::UploadStatesPreview /></main> }
+            .into_any();
+    }
     // address: #person-{full,titles,powers,loading,error,long,log,note,posts,postson,postserror,postslog}[-ar|-fr][-day][-phone] | P0.31 Person | Figma's Amina Belkacem (73:13663) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()

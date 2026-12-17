@@ -26,6 +26,7 @@ mod tab_bar;
 mod text_field;
 mod top_bar;
 mod trace;
+mod upload_row;
 
 pub use button::{Button, ButtonKind};
 pub use checkbox::Checkbox;
@@ -51,3 +52,4 @@ pub use tab_bar::{Tab, TabBar};
 pub use text_field::{TextArea, TextField};
 pub use top_bar::TopBar;
 pub use trace::ColdJoint;
+pub use upload_row::{UploadRow, UploadState, stopped, too_large, wrong_type};

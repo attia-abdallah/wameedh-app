@@ -40,13 +40,42 @@ fn heading(lang: Lang, q: &FormQuestion) -> String {
 
 /// "PDF or image, up to 10 MB".
 fn file_limits(lang: Lang, q: &FormQuestion) -> String {
+    let mut a = FluentArgs::new();
+    a.set("kinds", kinds(lang, q));
+    a.set("n", q.settings.size_mb.unwrap_or(10));
+    t(lang, "af-limits", Some(&a))
+}
+
+/// Whether a picked file is one of the question's formats (none set: anything).
+fn accepts(formats: &[String], name: &str, mime: &str) -> bool {
+    let ext = name
+        .rsplit_once('.')
+        .map(|(_, e)| e.to_lowercase())
+        .unwrap_or_default();
+    let ext = ext.as_str();
+    formats.is_empty()
+        || formats.iter().any(|f| match f.as_str() {
+            "pdf" => mime == "application/pdf" || ext == "pdf",
+            "image" => mime.starts_with("image/"),
+            "doc" => matches!(ext, "doc" | "docx" | "odt"),
+            "sheet" => matches!(ext, "xls" | "xlsx" | "ods" | "csv"),
+            "slides" => matches!(ext, "ppt" | "pptx" | "odp"),
+            "zip" => ext == "zip",
+            "video" => mime.starts_with("video/"),
+            "audio" => mime.starts_with("audio/"),
+            _ => false,
+        })
+}
+
+/// "PDF or image": the question's formats in words.
+fn kinds(lang: Lang, q: &FormQuestion) -> String {
     let s = &q.settings;
     let names: Vec<String> = s
         .formats
         .iter()
         .map(|f| t(lang, &format!("fb-format-{f}"), None))
         .collect();
-    let kinds = match names.split_last() {
+    match names.split_last() {
         None => String::new(),
         Some((last, [])) => last.clone(),
         Some((last, rest)) => {
@@ -55,11 +84,7 @@ fn file_limits(lang: Lang, q: &FormQuestion) -> String {
             a.set("b", last.clone());
             t(lang, "fb-or", Some(&a))
         }
-    };
-    let mut a = FluentArgs::new();
-    a.set("kinds", kinds);
-    a.set("n", s.size_mb.unwrap_or(10));
-    t(lang, "af-limits", Some(&a))
+    }
 }
 
 /// One question, as the applicant answers it. The answers stay on screen.
@@ -320,6 +345,8 @@ fn Question(q: FormQuestion) -> impl IntoView {
         "file" => {
             let input = NodeRef::<html::Input>::new();
             let chosen = RwSignal::new(None::<String>);
+            // P1.24: a file over the limit or of another type is refused before sending.
+            let refused = RwSignal::new(None::<(String, String)>);
             let accept = q.with_value(|q| {
                 q.settings
                     .formats
@@ -345,7 +372,40 @@ fn Question(q: FormQuestion) -> impl IntoView {
                     .and_then(|f| f.get(0));
                 if let Some(f) = file {
                     let mb = f.size() / 1_000_000.0;
-                    chosen.set(Some(format!("{}, {:.1} MB", f.name(), mb)));
+                    let name = format!("{}, {:.1} MB", f.name(), mb);
+                    let lang = lang();
+                    let why = q.with_value(|q| {
+                        let s = &q.settings;
+                        let limit = s.size_mb.unwrap_or(10);
+                        if !accepts(&s.formats, &f.name(), &f.type_()) {
+                            Some(crate::controls::wrong_type(
+                                lang,
+                                &kinds(lang, q),
+                                s.formats.iter().any(|f| f == "pdf"),
+                            ))
+                        } else if mb > f64::from(limit) {
+                            Some(crate::controls::too_large(
+                                lang,
+                                limit,
+                                Some("up-instead-link"),
+                            ))
+                        } else {
+                            None
+                        }
+                    });
+                    match why {
+                        Some(why) => {
+                            if let Some(i) = input.get_untracked() {
+                                i.set_value("");
+                            }
+                            chosen.set(None);
+                            refused.set(Some((f.name(), why)));
+                        }
+                        None => {
+                            refused.set(None);
+                            chosen.set(Some(name));
+                        }
+                    }
                 }
             };
             let limits = Signal::derive(move || q.with_value(|q| file_limits(lang(), q)));
@@ -367,6 +427,10 @@ fn Question(q: FormQuestion) -> impl IntoView {
                             </div>
                         }.into_any(),
                         None => view! {
+                            {move || refused.get().map(|(name, why)| view! {
+                                <crate::controls::UploadRow name=name
+                                    state=crate::controls::UploadState::Failed { caption: why, retry: false } />
+                            })}
                             <div class="af-file-pick">
                                 <Button label=Signal::derive(move || t(lang(), "af-choose", None)) kind=ButtonKind::Secondary
                                     on_click=Callback::new(move |_| {
@@ -540,4 +604,61 @@ pub fn sample_all() -> Vec<FormQuestion> {
             ..q("file", "Your CV or a project you made", false)
         },
     ]
+}
+
+/// Debug page: `#up-all`, P1.24's five rows as Figma draws them (453:47038, 59:4444).
+#[cfg(debug_assertions)]
+#[component]
+pub fn UploadStatesPreview() -> impl IntoView {
+    use crate::controls::{UploadRow, UploadState, stopped, too_large, wrong_type};
+    use crate::screens::shell::{PcShell, Tool, use_pc};
+    let ui = expect_context::<Ui>();
+    let lang = move || ui.lang.get();
+    let rows = move || {
+        let lang = lang();
+        view! {
+            <UploadRow name="line-follower-report.pdf, 2.4 MB" state=UploadState::Uploading(62) />
+            <UploadRow name="line-follower-report.pdf, 2.4 MB" state=UploadState::Saved
+                on_remove=Callback::new(|_| ()) />
+            <UploadRow name="robot-video.mp4, 84 MB"
+                state=UploadState::Failed { caption: too_large(lang, 10, Some("up-instead-link")), retry: false } />
+            <UploadRow name="report.docx"
+                state=UploadState::Failed {
+                    caption: wrong_type(lang, &t(lang, "fb-or", Some(&{
+                        let mut a = FluentArgs::new();
+                        a.set("a", t(lang, "fb-format-pdf", None));
+                        a.set("b", t(lang, "fb-format-image", None));
+                        a
+                    })), true),
+                    retry: false,
+                } />
+            <UploadRow name="line-follower-report.pdf"
+                state=UploadState::Failed { caption: stopped(lang), retry: true }
+                on_retry=Callback::new(|_| ()) />
+        }
+    };
+    let page = move |phone: bool| {
+        view! {
+            <div class="af up-page" class:af-phone=phone>
+                {phone.then(|| view! {
+                    <nav class="auth-nav give-nav">
+                        <crate::controls::IconButton icon=Icon::Back
+                            label=Signal::derive(move || t(lang(), "go-back", None)) />
+                    </nav>
+                })}
+                <h1 class="t-large-title af-title">{move || t(lang(), "up-title", None)}</h1>
+                <div class="up-rows">{rows}</div>
+            </div>
+        }
+    };
+    let pc = use_pc();
+    view! {
+        <Show when=move || pc.get() fallback=move || page(true)>
+            <PcShell expanded=RwSignal::new(true)
+                tools=Signal::stored(vec![Tool::People, Tool::WorkshopManagement, Tool::CheckIn, Tool::Media, Tool::Logistics])
+                selected=RwSignal::new("workshop-management")>
+                {page(false)}
+            </PcShell>
+        </Show>
+    }
 }

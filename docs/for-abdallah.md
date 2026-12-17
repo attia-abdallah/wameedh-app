@@ -23,6 +23,11 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 **Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
 
+## To review: upload states, built (17 Dec)
+The row every upload in the app uses, as drawn (debug page `#up-all`): uploading to the club's Drive with its percent; saved, with Remove; too large ("The limit is 10 MB; share a Drive link in the text answer instead"); not an accepted type ("Not a PDF or image. Export it as PDF"); stopped when the connection dropped, with Retry.
+- The application form's file question already uses it: a file too large or of another type is refused on the phone, before anything is sent.
+- **Needs your yes later:** the actual uploads for the workshop artwork (Basics), a question's picture, and applicants' files need a new part on the server (it sends files to the club Drive, like profile photos and fonts do). I'll write it with P1.04; putting it live is a server release, which waits for your yes.
+
 ## To review: Publish, built (17 Dec)
 The workshop editor now has **Preview** and **Publish** (as drawn). Debug pages: `#wp-missing`, `#wp-publishing`, `#wp-failed`, `#wp-published-phone`.
 - **Never blocking** (vision 7): when parts are missing, a dialog lists them, each with what publishing without it means ("Artwork: the page starts at the title without it"), then Not yet or Publish anyway. With every part filled, Publish publishes straight away.

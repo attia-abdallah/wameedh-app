@@ -591,3 +591,17 @@ input.field-input, textarea.field-input { unicode-bidi: plaintext; }
 /* A sheet's title with something at its end (P1.16's previous and next month). */
 .sheet-head { display: flex; align-items: center; gap: var(--space-8); }
 .sheet-head h2 { flex: 1; min-inline-size: 0; margin: 0; }
+
+/* P1.24 Upload row (453:47038): Surface, radius 12, a hairline, 16 in, 16 between the icon,
+   the words and the action; refused or stopped, an error border and the caption in error. */
+.upload-row { display: flex; align-items: center; gap: var(--space-16); padding: var(--space-16); border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline); }
+.upload-row > .icon { flex: none; color: var(--copy); }
+.upload-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; }
+.upload-name { color: var(--ink); overflow-wrap: anywhere; }
+.upload-caption { color: var(--copy); max-inline-size: 260px; }
+.upload-row .btn { flex: none; }
+.upload-failed { box-shadow: inset 0 0 0 1px var(--error); }
+.upload-failed > .icon, .upload-failed .upload-caption { color: var(--error); }
+.upload-row .btn { padding-inline: 0; min-inline-size: 0; block-size: auto; min-block-size: 44px; }
+.upload-row:not(.upload-failed) .btn { color: var(--copy); }
+[dir="rtl"] .upload-name { text-align: right; }

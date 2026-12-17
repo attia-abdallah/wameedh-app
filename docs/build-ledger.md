@@ -471,4 +471,4 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.23 Publish | published | phone | 59:4414 | yes | 17 Dec: `#wp-published-phone`. The address wameedh.tech/w/<name> is given at the first publish; Share opens the phone's share sheet, else copies. On PC the same column in the page (no PC frame drawn; to draw) |
 | P1.23 Publish | publishing | pc | 140:14662 | yes | 17 Dec: `#wp-publishing` |
 | P1.23 Publish | error, not published | pc | 140:14786 | yes | 17 Dec: `#wp-failed` |
-| P1.24 Upload states | all states | phone, pc | 59:4444 / 453:47038 | | |
+| P1.24 Upload states | all states | phone, pc | 59:4444 / 453:47038 | yes | 17 Dec: `#up-all`, `#up-all-phone`. The row every uploader uses: uploading with its percent, saved with Remove, too large (F-413), wrong type (F-415), stopped with Retry (F-500). The form's file question refuses a file too large or of another type before sending. Workshop artwork, the question's picture and applicants' files upload once their server part is live (needs a server release, your yes) |

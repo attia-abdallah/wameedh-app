@@ -1368,3 +1368,5 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 @media (min-width: 840px) {
   .sheet-dialog:has(.wp) { inline-size: 520px; padding: var(--space-32); margin-block-start: 128px; }
 }
+/* P1.24's debug page: the rows 624 wide, 16 between (453:47038). */
+.up-rows { display: flex; flex-direction: column; gap: var(--space-16); inline-size: 100%; max-inline-size: 624px; }
