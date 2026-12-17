@@ -23,6 +23,19 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 **Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
 
+## To review: Publish, built (17 Dec)
+The workshop editor now has **Preview** and **Publish** (as drawn). Debug pages: `#wp-missing`, `#wp-publishing`, `#wp-failed`, `#wp-published-phone`.
+- **Never blocking** (vision 7): when parts are missing, a dialog lists them, each with what publishing without it means ("Artwork: the page starts at the title without it"), then Not yet or Publish anyway. With every part filled, Publish publishes straight away.
+- **Published page:** "Embedded Systems is published", how many accounts can see it now, when applications close, its address with Share, Back to the workshop.
+- **Decisions taken:**
+  - The web address is made from the name the first time it's published (wameedh.tech/w/embedded-systems; French accents dropped; an Arabic name gets "workshop"; a taken one gets -2) and never changes after, so shared links keep working.
+  - A workshop published with no audience set is seen by every account (the dialog says so: "Every account can see it and apply").
+  - After publishing, the editor's line says "Published. 6 of 8 parts filled" and Preview and Publish go away; the parts can still be filled.
+  - **Preview opens the form preview for now**: the workshop page itself (P1.03) isn't built yet; when it is, Preview shows it.
+  - Back to the workshop goes back to the editor until the workshop page (P1.03) exists.
+- Not drawn in Figma, built the same way: the published page on PC (to draw).
+- The audit log doesn't record publishing yet: the log itself comes later (vision 22).
+
 ## To review: English is the default (you, 17 Dec: "if i only write in english … it just shows them the thing in english")
 - **A question written only in English shows in English** to people using the app in French or Arabic: in the builder, the editor, the preview, and (with P1.04) the real form. No crash, no empty line. The same for help text, choices, scale words, grid rows and columns, and a picture's caption.
 - It already worked that way; now it's also safe when a translation is only spaces (it counts as missing), and when stored words somehow lack English (the page still opens). Two tests keep it that way.

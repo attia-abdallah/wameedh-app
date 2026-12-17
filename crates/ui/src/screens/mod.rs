@@ -33,6 +33,7 @@ pub mod person_log;
 pub mod powers_list;
 pub mod profile_questions;
 pub mod public_profile;
+pub mod publish;
 pub mod question_editor;
 pub mod reorder;
 pub mod seats;

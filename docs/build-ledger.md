@@ -467,8 +467,8 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.22 Workshop management | empty | phone, pc | 59:4266 / 453:43419 | yes | 16 Dec: `#wm-empty`. New copy: Nothing in preparation |
 | P1.22 Workshop management | loading | phone, pc | 140:14552 / 453:44366 | yes | 16 Dec: `#wm-loading`. Ticket subtitle removed in Figma |
 | P1.22 Workshop management | error | phone, pc | 140:14612 / 453:44619 | yes | 16 Dec: `#wm-error`. "Your tickets didn’t load" became "Workshop management didn’t load" in Figma |
-| P1.23 Publish | missing info check | pc | 59:4298 | | |
-| P1.23 Publish | published | phone | 59:4414 | | |
-| P1.23 Publish | publishing | pc | 140:14662 | | |
-| P1.23 Publish | error, not published | pc | 140:14786 | | |
+| P1.23 Publish | missing info check | pc | 59:4298 | yes | 17 Dec: `#wp-missing`, `#wp-missing-ar-phone`. Publish under the editor's list (Preview beside it on PC, in the top bar on a phone, 57:3436 / 57:3634). Each missing part says what publishing without it means; with nothing missing, Publish publishes straight away |
+| P1.23 Publish | published | phone | 59:4414 | yes | 17 Dec: `#wp-published-phone`. The address wameedh.tech/w/<name> is given at the first publish; Share opens the phone's share sheet, else copies. On PC the same column in the page (no PC frame drawn; to draw) |
+| P1.23 Publish | publishing | pc | 140:14662 | yes | 17 Dec: `#wp-publishing` |
+| P1.23 Publish | error, not published | pc | 140:14786 | yes | 17 Dec: `#wp-failed` |
 | P1.24 Upload states | all states | phone, pc | 59:4444 / 453:47038 | | |

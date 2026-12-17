@@ -1683,6 +1683,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::workshop_editor::WorkshopEditorPreview screen="wf" state=state /></main> }
             .into_any();
     }
+    // address: #wp-{missing,publishing,failed,published}[-ar|-fr][-day][-phone] | P1.23 Publish | Figma's Embedded Systems, artwork and content missing (59:4298) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#wp-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::workshop_editor::WorkshopEditorPreview screen="wp" state=state /></main> }
+            .into_any();
+    }
     // address: #person-{full,titles,powers,loading,error,long,log,note,posts,postson,postserror,postslog}[-ar|-fr][-day][-phone] | P0.31 Person | Figma's Amina Belkacem (73:13663) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -2703,6 +2731,7 @@ fn AppShell(
     let sessions = crate::screens::sessions::SessionsForm::new();
     let seats = crate::screens::seats::SeatsForm::new();
     let form = crate::screens::form_builder::FormBuilder::new();
+    let publish = crate::screens::publish::PublishForm::new();
     let load_we = move |id: String| {
         leptos::task::spawn_local(async move {
             let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
@@ -3044,6 +3073,38 @@ fn AppShell(
     });
     // P1.19: every change saves the whole form; a change during a save saves again once
     // it's back. New questions take the ids given back, and the draft's line follows.
+    // P1.23: publishes the draft as it is; the editor reloads behind the published page.
+    let publish_workshop = Callback::new(move |_| {
+        use crate::screens::publish::PublishState;
+        let Some((id, _)) = we_open.get_untracked() else {
+            return;
+        };
+        if publish.state.get_untracked() == PublishState::Publishing {
+            return;
+        }
+        publish.state.set(PublishState::Publishing);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                publish
+                    .state
+                    .set(PublishState::Failed(wameedh_core::ErrorCode::D503));
+                return;
+            };
+            match supa.publish_workshop(&s, &id).await {
+                Ok(p) => {
+                    publish.open.set(false);
+                    we_state.update(|w| {
+                        if let WeState::Ready(e) = w {
+                            e.published = true;
+                        }
+                    });
+                    publish.state.set(PublishState::Published(p));
+                }
+                Err(code) => publish.state.set(PublishState::Failed(code)),
+            }
+        });
+    });
     let save_form = Callback::new(move |_| {
         let Some((id, _)) = we_open.get_untracked() else {
             return;
@@ -3124,6 +3185,10 @@ fn AppShell(
     });
     let open_editor = move |id: String, name: String| {
         we_state.set(WeState::Loading);
+        publish.open.set(false);
+        publish
+            .state
+            .set(crate::screens::publish::PublishState::Ready);
         we_part.set(pc.get_untracked().then_some("basics"));
         we_open.set(Some((id.clone(), name)));
         load_we(id);
@@ -3195,7 +3260,7 @@ fn AppShell(
                         audience=audience on_save_audience=save_audience catalogue=catalogue
                         sessions=sessions on_save_sessions=save_sessions on_save_session=save_session
                         on_delete_session=delete_session on_save_group=save_group on_delete_group=delete_group
-                        seats=seats on_save_seats=save_seats form=form on_save_form=save_form
+                        seats=seats on_save_seats=save_seats form=form on_save_form=save_form publish=publish on_publish=publish_workshop
                         on_retry=Callback::new(move |_| if let Some((id, _)) = we_open.get_untracked() {
                             we_state.set(WeState::Loading);
                             load_we(id);

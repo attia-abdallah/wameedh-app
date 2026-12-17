@@ -269,7 +269,28 @@ impl Editor {
     }
 }
 
+/// P1.23: what publishing gives back.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct Published {
+    /// The web address's end: wameedh.tech/w/<slug>.
+    pub slug: String,
+    /// How many accounts can see it now.
+    pub see: u32,
+}
+
 impl Supa {
+    /// P1.23: publishes the draft, missing parts and all (vision 7: never blocking).
+    pub async fn publish_workshop(
+        &self,
+        session: &Session,
+        id: &str,
+    ) -> Result<Published, ErrorCode> {
+        let v = self
+            .rpc(session, "publish_workshop", json!({ "workshop": id }))
+            .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
     pub async fn workshop_management(&self, session: &Session) -> Result<Management, ErrorCode> {
         let v = self.rpc(session, "workshop_management", json!({})).await?;
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)

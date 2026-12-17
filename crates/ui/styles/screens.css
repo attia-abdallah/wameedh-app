@@ -1334,3 +1334,37 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .af-phone .af-grid-row { flex-direction: column; align-items: flex-start; gap: var(--space-8); }
 .af-bar { display: flex; }
 .af-bar > * { flex: 1; inline-size: auto; }
+
+/* P1.23 Publish. Under the editor's list, Preview and Publish (57:3436: 16/32 in, a hairline
+   above, the page behind); on a phone Publish alone, full width (57:3634). */
+.we-bar {
+  position: sticky; inset-block-end: calc(-1 * var(--space-32)); margin: auto calc(-1 * var(--space-32)) calc(-1 * var(--space-32));
+  display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-16) var(--space-32);
+  background: var(--page); box-shadow: inset 0 1px 0 var(--hairline);
+}
+.we-bar-buttons { display: flex; gap: var(--space-8); }
+.we-bar-phone { inset-block-end: calc(-1 * var(--space-24)); margin: auto calc(-1 * var(--space-16)) calc(-1 * var(--space-24)); padding: var(--space-12) var(--space-20) var(--space-16); }
+.we-bar-phone .we-bar-buttons > * { flex: 1; }
+.we-nav { justify-content: space-between; }
+/* The missing parts (59:4298): a Surface list in the dialog, the part and what it means. */
+.wp { display: flex; flex-direction: column; gap: var(--space-16); }
+.wp-list { display: flex; flex-direction: column; border-radius: 16px; background: var(--page); box-shadow: inset 0 0 0 1px var(--hairline); }
+.wp-row { display: flex; gap: var(--space-16); justify-content: space-between; align-items: baseline; padding: var(--space-16); }
+.wp-row + .wp-row { box-shadow: inset 0 1px 0 var(--hairline); }
+.wp-part { color: var(--ink); flex: none; }
+.wp-without { color: var(--copy); text-align: end; }
+.sheet-content .wp p { max-inline-size: none; }
+.wp-body { margin: 0; color: var(--copy); }
+/* The published page (59:4414): a column in the middle of the height, 16 between. */
+.wpp { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; padding: 28px var(--space-48) var(--space-40); box-sizing: border-box; overflow-y: auto; }
+.wpp-phone { padding: 0 var(--space-16) var(--space-24); }
+.wpp-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: var(--space-16); max-inline-size: 520px; color: var(--ink); }
+.wpp-title { margin: 0; color: var(--ink); overflow-wrap: break-word; }
+.wpp-line { margin: 0; color: var(--copy); }
+.wpp-link { display: flex; align-items: center; gap: var(--space-8); padding-inline: var(--space-12) var(--space-4); min-block-size: 44px; border-radius: 12px; background: var(--surface); }
+.wpp-address { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; color: var(--ink); }
+.wpp-body > .btn { inline-size: 100%; }
+/* On PC the missing parts take a wider dialog (59:4298): 520, 32 in, 128 below the top. */
+@media (min-width: 840px) {
+  .sheet-dialog:has(.wp) { inline-size: 520px; padding: var(--space-32); margin-block-start: 128px; }
+}

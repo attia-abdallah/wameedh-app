@@ -1324,6 +1324,38 @@ af-back = Back to the builder
 af-choose = Choose a file
 af-remove = Remove
 af-limits = { $kinds }, up to { $n } MB
+we-line-published = Published. { $filled } of 8 parts filled
+we-line-published-all = Published. All 8 parts filled
+we-preview = Preview
+we-publish = Publish
+wp-missing = { $n ->
+    [one] 1 part is missing
+   *[other] { $n } parts are missing
+}
+wp-without-basics = The page shows the name only
+wp-without-artwork = The page starts at the title without it
+wp-without-audience = Every account can see it and apply
+wp-without-sessions = No dates show until sessions are added
+wp-without-seats = No seat limit; applications stay open
+wp-without-form = People apply in one tap
+wp-without-content = Slides can be added after publishing
+wp-without-instructors = Instructors can be added after publishing
+wp-body = You can publish now; the teams keep their tickets and fill these later.
+wp-not-yet = Not yet
+wp-anyway = Publish anyway
+wp-failed = The workshop wasn’t published. It’s still a draft. Try again. Error { $code }
+wp-published = { $name } is published
+wp-see = { $n ->
+    [one] 1 person can see it now.
+   *[other] { $n } people can see it now.
+}
+wp-closes-date = Applications close { $day } at { $time }.
+wp-closes-before = Applications close { $h } hours before session 1.
+wp-closes-seats = Applications close when seats fill.
+wp-closes-hand = Applications close when an organiser closes them.
+wp-closes-last = Applications close when the last session starts.
+wp-share = Share
+wp-back = Back to the workshop
 we-aud-same-anyone = Anyone can see and apply
 we-aud-same-accounts = Accounts can see and apply
 we-aud-same-members = Members can see and apply

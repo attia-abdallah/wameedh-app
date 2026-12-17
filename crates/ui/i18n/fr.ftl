@@ -1321,6 +1321,38 @@ af-back = Retour au formulaire
 af-choose = Choisir un fichier
 af-remove = Retirer
 af-limits = { $kinds }, jusqu’à { $n } Mo
+we-line-published = Publié. { $filled } parties sur 8 remplies
+we-line-published-all = Publié. Les 8 parties sont remplies
+we-preview = Aperçu
+we-publish = Publier
+wp-missing = { $n ->
+    [one] 1 partie manque
+   *[other] { $n } parties manquent
+}
+wp-without-basics = La page ne montre que le nom
+wp-without-artwork = Sans elle, la page commence au titre
+wp-without-audience = Tous les comptes le voient et peuvent candidater
+wp-without-sessions = Aucune date tant que les séances manquent
+wp-without-seats = Pas de limite de places ; les candidatures restent ouvertes
+wp-without-form = On candidate en un geste
+wp-without-content = Les supports peuvent être ajoutés après publication
+wp-without-instructors = Les formateurs peuvent être ajoutés après publication
+wp-body = Tu peux publier maintenant ; les équipes gardent leurs tickets et rempliront ces parties plus tard.
+wp-not-yet = Pas encore
+wp-anyway = Publier quand même
+wp-failed = L’atelier n’a pas été publié. C’est toujours un brouillon. Réessaie. Erreur { $code }
+wp-published = { $name } est publié
+wp-see = { $n ->
+    [one] 1 personne peut le voir maintenant.
+   *[other] { $n } personnes peuvent le voir maintenant.
+}
+wp-closes-date = Les candidatures ferment { $day } à { $time }.
+wp-closes-before = Les candidatures ferment { $h } h avant la séance 1.
+wp-closes-seats = Les candidatures ferment quand les places sont prises.
+wp-closes-hand = Les candidatures ferment quand un organisateur les ferme.
+wp-closes-last = Les candidatures ferment au début de la dernière séance.
+wp-share = Partager
+wp-back = Retour à l’atelier
 we-aud-same-anyone = Tout le monde voit et candidate
 we-aud-same-accounts = Les comptes voient et candidatent
 we-aud-same-members = Les membres voient et candidatent

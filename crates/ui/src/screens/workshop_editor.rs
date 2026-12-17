@@ -163,11 +163,24 @@ fn seats_line(lang: Lang, e: &Editor) -> String {
     let mut a = FluentArgs::new();
     a.set("n", e.seats.unwrap_or(0));
     let seats = t(lang, "we-seats", Some(&a));
-    let closes = match e.closes.as_deref() {
-        Some("date") => {
+    let Some((k, a)) = closing(lang, e) else {
+        return seats;
+    };
+    let closes = t(lang, &format!("we-closes-{k}"), Some(&a));
+    let mut a = FluentArgs::new();
+    a.set("seats", seats);
+    a.set("closes", closes);
+    t(lang, "we-seats-line", Some(&a))
+}
+
+/// How applications close, as the end of a key (`date`, `before`, `seats`, `hand`, `last`)
+/// and its words: P1.12's seats line and P1.23's published page say it their own way.
+pub fn closing(lang: Lang, e: &Editor) -> Option<(&'static str, FluentArgs<'static>)> {
+    let mut a = FluentArgs::new();
+    let k = match e.closes.as_deref()? {
+        "date" => {
             let at = e.closes_at.clone().unwrap_or_default();
             let (day, time) = at.split_once('T').unwrap_or((at.as_str(), ""));
-            let mut a = FluentArgs::new();
             a.set(
                 "day",
                 Day::parse(day)
@@ -175,22 +188,18 @@ fn seats_line(lang: Lang, e: &Editor) -> String {
                     .unwrap_or_else(|| day.to_string()),
             );
             a.set("time", time.to_string());
-            t(lang, "we-closes-date", Some(&a))
+            "date"
         }
-        Some("before_first") => {
-            let mut a = FluentArgs::new();
+        "before_first" => {
             a.set("h", e.closes_hours.unwrap_or(0));
-            t(lang, "we-closes-before", Some(&a))
+            "before"
         }
-        Some("seats") => t(lang, "we-closes-seats", None),
-        Some("by_hand") => t(lang, "we-closes-hand", None),
-        Some("last") => t(lang, "we-closes-last", None),
-        _ => return seats,
+        "seats" => "seats",
+        "by_hand" => "hand",
+        "last" => "last",
+        _ => return None,
     };
-    let mut a = FluentArgs::new();
-    a.set("seats", seats);
-    a.set("closes", closes);
-    t(lang, "we-seats-line", Some(&a))
+    Some((k, a))
 }
 
 /// What a part's row says under its name.
@@ -233,10 +242,12 @@ pub fn part_caption(lang: Lang, e: &Editor, part: &str) -> String {
 pub fn editor_line(lang: Lang, e: &Editor) -> String {
     let mut a = FluentArgs::new();
     a.set("filled", e.filled_count());
-    let key = if e.filled_count() == PARTS.len() {
-        "we-line-all"
-    } else {
-        "we-line"
+    let all = e.filled_count() == PARTS.len();
+    let key = match (e.published, all) {
+        (true, true) => "we-line-published-all",
+        (true, false) => "we-line-published",
+        (false, true) => "we-line-all",
+        (false, false) => "we-line",
     };
     t(lang, key, Some(&a))
 }
@@ -272,6 +283,9 @@ pub fn WorkshopEditor(
     /// P1.19.
     form: crate::screens::form_builder::FormBuilder,
     on_save_form: Callback<()>,
+    /// P1.23: publishes the draft as it is.
+    publish: crate::screens::publish::PublishForm,
+    on_publish: Callback<()>,
     #[prop(into)] catalogue: Signal<Catalogue>,
     on_retry: Callback<()>,
     on_back: Callback<()>,
@@ -378,6 +392,60 @@ pub fn WorkshopEditor(
             _ => ().into_any(),
         }
     };
+    // P1.23: Preview and Publish under the list (57:3436); on a phone Preview sits in the
+    // top bar and Publish fills the bottom one (57:3634). Gone once published.
+    let ready = move || match state.get() {
+        WeState::Ready(e) if e.can_edit && !e.published => Some(e),
+        _ => None,
+    };
+    let publish_now = Callback::new(move |_| {
+        let Some(e) = ready() else { return };
+        if crate::screens::publish::missing(&e).is_empty() {
+            on_publish.run(());
+        } else {
+            publish.open.set(true);
+        }
+    });
+    let preview = Callback::new(move |_| {
+        form.chosen.set(None);
+        form.previewing.set(true);
+    });
+    let bar_error = move || match publish.state.get() {
+        crate::screens::publish::PublishState::Failed(code) if !publish.open.get() => {
+            let mut a = FluentArgs::new();
+            a.set("code", code.as_str());
+            Some(view! {
+                <p class="form-message form-message-error t-label-regular" role="alert">
+                    <IconView icon=Icon::Alert size=18 />
+                    <span>{t(ui.lang.get(), "wp-failed", Some(&a))}</span>
+                </p>
+            })
+        }
+        _ => None,
+    };
+    let busy = Signal::derive(move || {
+        !publish.open.get()
+            && publish.state.get() == crate::screens::publish::PublishState::Publishing
+    });
+    let bar = move || {
+        ready().map(|_| {
+            view! {
+                <div class="we-bar" class:we-bar-phone=phone>
+                    {bar_error}
+                    <div class="we-bar-buttons">
+                        {(!phone).then(|| view! {
+                            <Button label=tr("we-preview") kind=ButtonKind::Secondary on_click=preview />
+                        })}
+                        <Button label=tr("we-publish") kind=ButtonKind::Primary busy=busy on_click=publish_now />
+                    </div>
+                </div>
+            }
+        })
+    };
+    let missing = Signal::derive(move || match state.get() {
+        WeState::Ready(e) => crate::screens::publish::missing(&e),
+        _ => Vec::new(),
+    });
     let head = move || {
         view! {
             <h1 class="t-large-title we-title">{title}</h1>
@@ -415,11 +483,15 @@ pub fn WorkshopEditor(
                 <Show when=move || part.get().is_none()
                     fallback=move || view! { <div class="we we-phone we-phone-part">{pane}</div> }>
                     <div class="we we-phone">
-                        <nav class="auth-nav give-nav">
+                        <nav class="auth-nav give-nav we-nav">
                             <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
+                            {move || ready().map(|_| view! {
+                                <Button label=tr("we-preview") kind=ButtonKind::Quiet on_click=preview />
+                            })}
                         </nav>
                         {head}
                         {list}
+                        {bar}
                     </div>
                 </Show>
             }
@@ -433,6 +505,7 @@ pub fn WorkshopEditor(
                         </nav>
                         {head}
                         {list}
+                        {bar}
                     </div>
                     <div class="we-pane">{pane}</div>
                 </div>
@@ -440,10 +513,21 @@ pub fn WorkshopEditor(
             .into_any()
         }
     };
+    let published = move || match (publish.state.get(), state.get()) {
+        (crate::screens::publish::PublishState::Published(p), WeState::Ready(e)) => Some((p, e)),
+        _ => None,
+    };
     view! {
-        <Show when=move || part.get() == Some("form") fallback=page>
-            {form_page}
+        <Show when=move || published().is_none()
+            fallback=move || published().map(|(p, e)| view! {
+                <crate::screens::publish::PublishedPage editor=*e published=p phone=phone
+                    on_back=Callback::new(move |_| publish.state.set(crate::screens::publish::PublishState::Ready)) />
+            })>
+            <Show when=move || part.get() == Some("form") || form.previewing.get() fallback=page>
+                {form_page}
+            </Show>
         </Show>
+        <crate::screens::publish::PublishDialog form=publish missing=missing on_publish=on_publish />
     }
 }
 
@@ -567,7 +651,8 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
         "default_room": "A103", "seats": 24, "closes": "date", "closes_at": "2026-12-07T23:59",
         "can_edit": true,
         "sessions": [{ "id": "1" }, { "id": "2" }, { "id": "3" }],
-        "filled": { "basics": true, "artwork": all, "audience": true, "sessions": true, "seats": true }
+        "filled": { "basics": true, "artwork": all, "audience": true, "sessions": true, "seats": true,
+            "form": all || screen == "wp", "instructors": all || screen == "wp" }
     }))
     .unwrap();
     let we = match state.as_str() {
@@ -644,6 +729,24 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
             form.editing.set(Some(at));
         }
     }
+    // `#wp-*` P1.23: Figma's artwork and session content missing.
+    let publish = crate::screens::publish::PublishForm::new();
+    if screen == "wp" {
+        use crate::screens::publish::PublishState;
+        publish.open.set(matches!(
+            state.as_str(),
+            "missing" | "publishing" | "failed"
+        ));
+        publish.state.set(match state.as_str() {
+            "publishing" => PublishState::Publishing,
+            "failed" => PublishState::Failed(ErrorCode::D500),
+            "published" => PublishState::Published(wameedh_supa::workshops::Published {
+                slug: "embedded-systems".into(),
+                see: 161,
+            }),
+            _ => PublishState::Ready,
+        });
+    }
     let we = StoredValue::new(we);
     let pc = use_pc();
     let page = move |phone: bool| {
@@ -663,7 +766,8 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
                 sessions=sessions on_save_sessions=Callback::new(|_| ()) on_save_session=Callback::new(|_| ())
                 on_delete_session=Callback::new(|_| ()) on_save_group=Callback::new(|_| ())
                 on_delete_group=Callback::new(|_| ()) seats=seats on_save_seats=Callback::new(|_| ())
-                form=form on_save_form=Callback::new(|_| ()) on_retry=Callback::new(|_| ()) on_back=Callback::new(|_| ()) />
+                form=form on_save_form=Callback::new(|_| ()) publish=publish on_publish=Callback::new(|_| ())
+                on_retry=Callback::new(|_| ()) on_back=Callback::new(|_| ()) />
         }
     };
     view! {

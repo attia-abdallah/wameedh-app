@@ -1339,6 +1339,40 @@ af-back = العودة إلى الاستمارة
 af-choose = اختر ملفًا
 af-remove = إزالة
 af-limits = { $kinds }، حتى { $n } MB
+we-line-published = منشور. { $filled } من 8 أجزاء مكتملة
+we-line-published-all = منشور. الأجزاء الثمانية مكتملة
+we-preview = معاينة
+we-publish = نشر
+wp-missing = { $n ->
+    [one] ينقص جزء واحد
+    [two] ينقص جزءان
+   *[other] تنقص { $n } أجزاء
+}
+wp-without-basics = تُظهر الصفحة الاسم فقط
+wp-without-artwork = تبدأ الصفحة بالعنوان من دونها
+wp-without-audience = يراها كل حساب ويمكنه التسجيل
+wp-without-sessions = لا تظهر مواعيد حتى تُضاف الحصص
+wp-without-seats = لا حد للمقاعد، ويبقى التسجيل مفتوحًا
+wp-without-form = يسجّل الناس بلمسة واحدة
+wp-without-content = يمكن إضافة الشرائح بعد النشر
+wp-without-instructors = يمكن إضافة المؤطرين بعد النشر
+wp-body = يمكنك النشر الآن، وتحتفظ الفرق بتذاكرها لتملأ هذه الأجزاء لاحقًا.
+wp-not-yet = ليس الآن
+wp-anyway = انشر على أي حال
+wp-failed = لم تُنشر الورشة، وما زالت مسودة. حاول مجددًا. الخطأ { $code }
+wp-published = نُشرت { $name }
+wp-see = { $n ->
+    [one] يستطيع شخص واحد رؤيتها الآن.
+    [two] يستطيع شخصان رؤيتها الآن.
+   *[other] يستطيع { $n } شخصًا رؤيتها الآن.
+}
+wp-closes-date = يُغلق التسجيل { $day } على { $time }.
+wp-closes-before = يُغلق التسجيل قبل الحصة 1 بـ{ $h } ساعة.
+wp-closes-seats = يُغلق التسجيل حين تمتلئ المقاعد.
+wp-closes-hand = يُغلق التسجيل حين يغلقه أحد المنظمين.
+wp-closes-last = يُغلق التسجيل عند بدء آخر حصة.
+wp-share = مشاركة
+wp-back = العودة إلى الورشة
 we-aud-same-anyone = يراها ويسجّل فيها الجميع
 we-aud-same-accounts = يراها ويسجّل فيها أصحاب الحسابات
 we-aud-same-members = يراها ويسجّل فيها الأعضاء
