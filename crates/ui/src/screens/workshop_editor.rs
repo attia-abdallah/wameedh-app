@@ -389,7 +389,13 @@ pub fn WorkshopEditor(
         let WeState::Ready(e) = state.get() else {
             return ().into_any();
         };
-        // P1.20 opens over the list, and goes back to it.
+        // P1.21 and P1.20 open over the list, and go back to it.
+        if form.previewing.get() {
+            return view! {
+                <crate::screens::apply_form::FormPreview form=form workshop=e.name.clone() phone=phone />
+            }
+            .into_any();
+        }
         if let Some(at) = form.editing.get() {
             return view! {
                 <crate::screens::form_question::FormQuestionEditor form=form at=at phone=phone

@@ -1305,3 +1305,32 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .fb-phone { flex-direction: column; min-block-size: 100dvh; }
 .fb-phone .fb-main { padding: 0 var(--space-16) var(--space-40); overflow: visible; }
 .fb-menu { margin-block-start: var(--space-8); }
+/* P1.21 Form preview (453:40340, 823:1082) and the applicant's questions: P1.04's column,
+   760 wide, 24 between questions; segments as wide as their words; a grid row's name in
+   96 before its segments; the scale's end words under its first and last number. */
+.af { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-16); padding: 28px var(--space-48) var(--space-40); box-sizing: border-box; }
+.af > * { max-inline-size: 760px; }
+.af-title { margin: 0; color: var(--ink); overflow-wrap: break-word; }
+.af-questions { display: flex; flex-direction: column; gap: var(--space-24); }
+.af-segments, .af-one, .af-picks, .af-grid, .af-file { display: flex; flex-direction: column; gap: var(--space-8); }
+.af-segments .choice-option, .af-grid .choice-option { flex: none; }
+.af-segments .choice { flex-wrap: wrap; }
+.af-label { color: var(--ink); }
+.af-help { margin: 0; color: var(--muted); }
+.af-ends { display: flex; justify-content: space-between; inline-size: fit-content; min-inline-size: 247px; gap: var(--space-24); margin: 0; color: var(--muted); }
+.af-pick { display: flex; align-items: center; gap: var(--space-4); color: var(--copy); }
+.af-grid-row { display: flex; align-items: center; gap: var(--space-16); }
+.af-grid-label { flex: none; inline-size: 96px; color: var(--ink); }
+.af-grid .choice { flex-wrap: wrap; }
+.af-picture { margin: 0; display: flex; flex-direction: column; gap: var(--space-8); }
+.af-caption { color: var(--muted); }
+.af-file-pick { display: flex; align-items: center; gap: var(--space-16); }
+.af-file-row { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16); border: 1px solid var(--hairline); border-radius: var(--radius-control); background: var(--surface); color: var(--ink); }
+.af-file-name { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.af-one-tap { margin: 0; color: var(--copy); }
+.af-actions { display: flex; gap: var(--space-16); margin-block-start: var(--space-8); }
+.af-phone { padding: 0 var(--space-16) 112px; }
+.af-phone > * { max-inline-size: none; }
+.af-phone .af-grid-row { flex-direction: column; align-items: flex-start; gap: var(--space-8); }
+.af-bar { display: flex; }
+.af-bar > * { flex: 1; inline-size: auto; }

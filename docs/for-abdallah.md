@@ -23,6 +23,12 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 **Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
 
+## To review: the form preview, built (17 Dec)
+Application form → Preview as applicant: "Apply to Embedded Systems" as applicants will see it, with "Preview. Nothing is sent" on top and Back to the builder. Debug pages: `#wf-preview`, `#wf-previewall` (every type), `#wf-preview-phone`.
+- **Every type drawn from the applicant's side first** (Figma 823:1082): Figma had only the four of P1.04. Fields for short answer, paragraph, number, phone, email; P1.04's boxes for one choice, yes or no and the scale (its end words under 1 and 5); ticks for several choices; a select box for a dropdown; a grid as one row of boxes per row (fits a phone); date and time open the time sheet; a file is "Choose a file, PDF or image, up to 10 MB".
+- **These are the same pieces P1.04 Apply will use**, so what you preview is what applicants get.
+- Date-only and time-only versions of the time sheet are to draw with P1.04; the preview uses the date-and-time sheet.
+
 ## To review: the question editor, built (17 Dec)
 Application form → Add question, or tap a question. Debug pages: `#wf-qfile`, `#wf-qchoice`, `#wf-qscale`, `#wf-qgrid`, `#wf-qparagraph`, `#wf-qpicture`, `#wf-qnotypes`, `#wf-qsaved`, `#wf-languages`.
 - **All 16 types** beside the form on PC (Picture or GIF first). Each type shows what it needs: choices; From, To and the words at the ends; rows and columns; formats (several), max size, how many files.

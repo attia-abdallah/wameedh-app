@@ -40,6 +40,8 @@ pub struct FormBuilder {
     pub again: RwSignal<bool>,
     /// P1.20 open: a question's place, or None for a new one.
     pub editing: RwSignal<Option<Option<usize>>>,
+    /// P1.21 open.
+    pub previewing: RwSignal<bool>,
     /// The debug pages' state for the question editor.
     pub start: StoredValue<Option<String>>,
 }
@@ -56,6 +58,7 @@ impl FormBuilder {
             saving: RwSignal::new(false),
             again: RwSignal::new(false),
             editing: RwSignal::new(None),
+            previewing: RwSignal::new(false),
             start: StoredValue::new(None),
         }
     }
@@ -67,6 +70,7 @@ impl FormBuilder {
         self.menu_open.set(false);
         self.deleting.set(None);
         self.editing.set(None);
+        self.previewing.set(false);
     }
 }
 
@@ -438,6 +442,8 @@ pub fn FormBuilderPage(
                         edit(None);
                     }) />
                     <Button label=tr("fb-preview") kind=ButtonKind::Quiet on_click=Callback::new(move |_| {
+                        form.chosen.set(None);
+                        form.previewing.set(true);
                         if let Some(cb) = on_preview { cb.run(()) }
                     }) />
                 </div>
@@ -592,6 +598,19 @@ pub fn sample(form: &FormBuilder, state: &str) {
             )
         },
     ];
+    if let Some(which) = state.strip_prefix("preview") {
+        if which == "all" {
+            questions = crate::screens::apply_form::sample_all();
+        } else if which != "pic" {
+            questions.truncate(2);
+            questions[1].settings.choices = vec![
+                c("never", w("Never", "Jamais", "أبدًا")),
+                c("little", w("A little", "Un peu", "قليلًا")),
+                c("yes", w("Yes", "Oui", "نعم")),
+            ];
+        }
+        form.previewing.set(true);
+    }
     if state == "languages" {
         for q in &mut questions[2..] {
             q.label.fr = None;

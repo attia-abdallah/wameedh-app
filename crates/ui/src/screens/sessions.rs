@@ -548,7 +548,7 @@ fn RoomField(
 
 /// A box that opens the date and time sheet (Date, Start, End).
 #[component]
-fn PickBox(
+pub(crate) fn PickBox(
     #[prop(into)] label: Signal<String>,
     #[prop(into)] shown: Signal<String>,
     on_click: Callback<()>,

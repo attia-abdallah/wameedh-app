@@ -459,9 +459,10 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.20 Question editor | grid (17 Dec) | pc | 817:1311 | yes | 17 Dec: `#wf-qgrid`; a grid needs a row and a column |
 | P1.20 Question editor | paragraph (17 Dec) | pc | 817:1725 | yes | 17 Dec: `#wf-qparagraph` |
 | P1.19 Form builder | questions missing a language (17 Dec) | pc | 818:203 | yes | 17 Dec: `#wf-languages`: the note above the list, "English only" at the end of their captions |
-| P1.21 Form preview | full | phone, pc | 59:4183 / 453:40340 | | |
-| P1.21 Form preview | long text | phone, pc | 140:14510 / 453:41294 | | |
-| P1.21 Form preview | with a picture | phone, pc | 406:67443 / 453:42234 | | |
+| P1.21 Form preview | full | phone, pc | 59:4183 / 453:40340 | yes | 17 Dec: `#wf-preview`, `#wf-preview-phone`. Preview as applicant opens it from the builder; Back to the builder (the bar on a phone) and the arrow go back. The questions are a shared part P1.04 Apply will reuse |
+| P1.21 Form preview | long text | phone, pc | 140:14510 / 453:41294 | yes | 17 Dec: a long question wraps across the column; Figma's PC frame wraps it in a narrow strip, a drawing slip not followed |
+| P1.21 Form preview | with a picture | phone, pc | 406:67443 / 453:42234 | part | 17 Dec: the caption shows; the picture itself comes with the uploads (P1.24) |
+| P1.21 Form preview | every type (17 Dec) | pc | 823:1082 | yes | 17 Dec: `#wf-previewall`. Drawn first: only four types were drawn from the applicant's side. Date and time open the P1.16 sheet with one time (a date-only and a time-only sheet are to draw with P1.04). Choose a file shows the picked file's name and size; nothing is uploaded in a preview |
 | P1.22 Workshop management | full | phone, pc | 59:4226 / 453:43182 | yes | 16 Dec: `#wm-full`. Redrawn in Figma first (16 Dec): "In preparation" became Workshop management with New workshop and the drafts (a row names the missing part when only one is left); preparation tickets come with their migration |
 | P1.22 Workshop management | empty | phone, pc | 59:4266 / 453:43419 | yes | 16 Dec: `#wm-empty`. New copy: Nothing in preparation |
 | P1.22 Workshop management | loading | phone, pc | 140:14552 / 453:44366 | yes | 16 Dec: `#wm-loading`. Ticket subtitle removed in Figma |
