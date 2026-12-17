@@ -7,8 +7,9 @@
 //! anyone can see. Loading (138:103353), offline (138:103705, the week loaded before),
 //! error (138:103536).
 //!
-//! The week starts on Saturday (R98); Sunday to Thursday always show, Friday and Saturday
-//! only when something happens on them.
+//! The week starts on Saturday (R98). Saturday is a school day; only Friday is the weekend
+//! (abdallah, 17 Dec), so Saturday to Thursday always show and Friday only when something
+//! happens on it.
 
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
@@ -41,7 +42,7 @@ fn short_day(lang: Lang, d: Day) -> &'static str {
     week_heads(lang)[(d.weekday() + 1) % 7]
 }
 
-/// The days shown: Sunday to Thursday, with Saturday and Friday when they hold something.
+/// The days shown: Saturday to Thursday, with Friday when it holds something.
 pub fn shown_days(week: &Week) -> Vec<Day> {
     let Some(first) = Day::parse(&week.first) else {
         return Vec::new();
@@ -49,9 +50,8 @@ pub fn shown_days(week: &Week) -> Vec<Day> {
     (0..7)
         .map(|i| first.add_days(i))
         .filter(|d| {
-            // 4 = Friday, 5 = Saturday (Monday is 0).
-            !matches!(d.weekday(), 4 | 5)
-                || week.items.iter().any(|x| Day::parse(&x.day) == Some(*d))
+            // Friday (4, Monday is 0) is the weekend; it shows when something is on.
+            d.weekday() != 4 || week.items.iter().any(|x| Day::parse(&x.day) == Some(*d))
         })
         .collect()
 }
@@ -155,10 +155,10 @@ pub fn WorkshopsHome(
     let line = move || {
         let first = match week() {
             Some(w) => shown_days(&w).into_iter().next()?,
-            // While loading: the Sunday of the week asked for.
+            // While loading: the Saturday of the week asked for.
             None => {
                 let d = Day::parse(&around.get())?;
-                d.add_days(-(((d.weekday() + 2) % 7) as i32)).add_days(1)
+                d.add_days(-(((d.weekday() + 2) % 7) as i32))
             }
         };
         let mut a = FluentArgs::new();

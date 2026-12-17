@@ -335,7 +335,7 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 
 | Screen | State | Devices | Figma (phone / pc) | Built | Matched |
 |---|---|---|---|---|---|
-| P1.01 Workshops | full | phone, pc | 73:26936 / 73:27439 | yes | 17 Dec: `#wh-full`, `#wh-full-phone`. The week from Saturday (R98); Sunday to Thursday always, Friday and Saturday when something is on. Previous and Next week on PC; the phone shows the week of today (changing weeks on a phone isn't drawn). "You're in" comes with applications (P1.04, P1.05); a session opens its workshop page with P1.03 |
+| P1.01 Workshops | full | phone, pc | 73:26936 / 73:27439 | yes | 17 Dec: `#wh-full`, `#wh-full-phone`. The week from Saturday (R98); Saturday to Thursday always, Friday when something is on (you, 17 Dec: only Friday is the weekend; Figma still starts on Sunday, to redraw). Previous and Next week on PC; the phone shows the week of today (changing weeks on a phone isn't drawn). "You're in" comes with applications (P1.04, P1.05); a session opens its workshop page with P1.03 |
 | P1.01 Workshops | visitor | phone | 73:27025 | yes | 17 Dec: `#wh-visitor-phone`. Without an account: what anyone can see, "open to apply" (applying asks to sign in) |
 | P1.01 Workshops | day with nothing | phone | 73:27139 | yes | 17 Dec: `#wh-nothing-phone`. Names the next session. See past workshops waits for its screen (not in the plan's screens yet) |
 | P1.01 Workshops | loading | phone, pc | 73:27239 / 138:103353 | yes | 17 Dec: `#wh-loading` |

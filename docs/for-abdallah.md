@@ -23,9 +23,30 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 **Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
 
+## Summary of 17 Dec, night (what I told you in chat, for review)
+**Done:** everything from the evening message is in "Summary of 17 Dec, evening". Then the Workshops home (P1.01) was built; pushed, CI passed, its database change (`workshops_week`) is live. As a visitor it shows an empty week for now, since no workshop is published yet.
+
+**The Workshops tab** shows the week as a timetable ("home B"):
+- **PC:** one column per day ("7 Mon, today"); each session a card ("14:00, Embedded Systems, session 1, A103, open to apply"); Previous week and Next week at the top.
+- **Phone:** the days in a strip with a dot on days that have something; below, the chosen day's sessions grouped by time.
+- **Empty day:** "Nothing on Monday" and the next session ("Next: Tue 8, Embedded Systems at 14:00.").
+- **Visitors** without an account see what anyone may see; their sessions say "open to apply", and applying will ask them to sign in.
+- **Offline:** the week loaded last, with "This week is from 09:40 today". Loading and error as drawn.
+
+**Decisions taken (overrule any):**
+- ~~The week starts Saturday but shows Sunday to Thursday; Friday and Saturday only when something is on.~~ **Corrected by you (17 Dec): Saturday is a normal day, only Friday is the weekend.** The week now shows Saturday to Thursday, and Friday only when something is on it. Figma's Workshops frames (73:27439, 73:26936 and their states) still start on Sunday: to redraw with Saturday.
+- Each session says where applying stands for you: open to apply, closes tonight, members, chosen people, and "applications closed" (not drawn; added so a closed workshop doesn't look open).
+- A long workshop name shows in full instead of being cut after two lines.
+
+**Not done yet:**
+- "You're in" needs applications (Apply P1.04, application status P1.05).
+- Tapping a session opens its workshop page (P1.03), the next screen.
+- Changing weeks on a phone isn't drawn (maybe a swipe): to draw.
+- "See past workshops" has no screen planned yet.
+
 ## To review: the Workshops home, built (17 Dec, night)
 The Workshops tab now shows the week (the timetable you picked, "home B"): on PC a column per day with each session as a card ("14:00, Embedded Systems, session 1, A103, open to apply"), Previous week and Next week; on a phone the days as a strip with a dot on days that have something, then the chosen day's sessions by time. A day with nothing says "Nothing on Monday" and names the next session. Visitors without an account see what anyone can see. Offline, the week loaded last shows with "This week is from 09:40 today". Debug pages: `#wh-full`, `#wh-full-phone`, `#wh-nothing-phone`, `#wh-visitor-phone`, `#wh-offline`, `#wh-loading`, `#wh-error`.
-- **Decisions taken:** the week starts Saturday (R98) but shows Sunday to Thursday, with Friday or Saturday only when something is on them. Each session says where applying stands for you: open to apply, closes tonight, members, chosen people, applications closed ("closed" isn't drawn; I added it so a closed workshop doesn't look open). A long name shows in full instead of being cut.
+- **Decisions taken:** the week starts Saturday (R98) and shows Saturday to Thursday, Friday only when something is on it (you, 17 Dec: Saturday is a normal day). Each session says where applying stands for you: open to apply, closes tonight, members, chosen people, applications closed ("closed" isn't drawn; I added it so a closed workshop doesn't look open). A long name shows in full instead of being cut.
 - **Not yet:** "you're in" (needs applications, P1.04 and P1.05); tapping a session opens its workshop page (P1.03, next); changing weeks on a phone (not drawn: to draw, maybe a swipe); "See past workshops" (no screen planned yet).
 
 ## Summary of 17 Dec, evening (what I told you in chat, for review)
