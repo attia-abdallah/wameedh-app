@@ -2,6 +2,13 @@
 
 Everything that waits for you, and every decision taken while you were away. Each decision also sits in its decision note; this page only gathers them. Strike a line when it's done.
 
+## ⚠ Alert: the application form's language (you, 17 Dec: "we will have to give them in the right language to be professional")
+The form built on 16 Dec (P1.19) keeps each question in one language only, whatever the organiser typed. Someone reading the app in Arabic would get English questions. Fix, before any real workshop uses a form:
+1. **Each question in English, French and Arabic**, as Profile questions already do (P0.41: English required, French and Arabic optional). The same for help text, choices, scale words, grid rows and columns, and a picture's caption. The applicant sees their own language; a missing one falls back to English.
+2. **The builder warns** when a question is missing a language, quietly above the list: for example "2 questions aren't in Arabic yet. People reading in Arabic see them in English." Figma first (P1.19 and P1.20).
+3. The database's question words become three-language (the table is empty, nothing to move).
+I'm doing this with the question editor (P1.20), which is where the words are typed. Feedback questions (P4.11) use the same builder, so they get it too.
+
 ## Sessions, rooms, time and groups: Figma missed parts of your vision (16 Dec, being fixed)
 You asked whether the problem was already in Figma. It was. Checked against your vision 7.3 and 7.9:
 1. **Time:** you asked for the clock and the calendar, with the start shown faintly while picking the end. Figma's variant A (R32) kept the calendar and two typed boxes, and lost the clock; the faint start was only in variant B. Fix: one sheet with both, the calendar for the day, and tapping Start or End shows the dial with the other time faint on it.
@@ -18,6 +25,11 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 ## To review: the application form, built (16 Dec, night)
 
 Workshop editor → Application form. Turn on "No questions, one-tap apply", or line up questions: drag them, ⋯ for Move to…, Duplicate, Required and Delete (beside the list on PC, a sheet on the phone). Every change saves at once. Adding and changing a question's words, type, choices, file limits and auto-flag is the next screen (P1.20, the question editor), then the preview as an applicant (P1.21). Debug pages: `#wf-full`, `#wf-none`, `#wf-delete`, `#wf-notsaved`, `#wf-menu-phone`.
+- **The lock is gone** from the question rows: Figma had it on every row, even "Why do you want to join?", so it told nothing. Hidden in Figma first.
+- **A question's words follow their own language**: an English question in the Arabic app had its "?" on the wrong side; now each label lays out in the language it's written in.
+- **The drag list is shared** by the application form and Profile questions. Fixing it, the ⋯ button in Profile questions made rows 74 px tall instead of Figma's 68; both are 68 now.
+- **Add question doesn't open anything yet**: the question editor (P1.20) is next.
+- **Your other questions that night:** people per team for Shuffle (done in Figma, built with phase 2), phase 6 last (done, the order is 0 to 5, 7, 8, 9, then 6), Media folders (in the vision since 11 Dec, now also in the screen map as P5.15, to draw in Figma before phase 5). Details under "Calls I made".
 
 ## To review: sessions, rooms, time and groups, built (16 Dec, evening)
 To check in the app (app.wameedh.tech updates by itself a few minutes after CI passes): Workshop management, open a workshop, Sessions and rooms.
