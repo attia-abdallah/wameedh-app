@@ -1,0 +1,441 @@
+//! P1.03 Workshop page. Phone 55:1796: back and share, the picture, the name, the
+//! summary, the room (and instructors), its sessions down the trace, and a bar at the
+//! bottom: where applying stands and Apply. Without a picture (74:7383, version 1) a line
+//! ("Workshop, 3 sessions") and the name large. States: members only (55:1890) and for
+//! chosen people (55:2088) with the lock note and Apply off; closed (55:2187); past
+//! (55:2561); loading (55:2861); offline (55:2908); error (138:104035); not found
+//! (138:104138, W-404). PC 55:3008: the week's workshops listed beside the page.
+
+use fluent_bundle::FluentArgs;
+use leptos::prelude::*;
+use wameedh_core::Lang;
+use wameedh_core::date::Day;
+use wameedh_supa::workshops::{PageSession, WorkshopPage};
+
+use crate::app::Ui;
+use crate::controls::{Button, ButtonKind, IconButton, StateBlock};
+use crate::i18n::t;
+use crate::icons::{Icon, IconView};
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum PageState {
+    Loading,
+    Error(String),
+    NotFound,
+    Ready(Box<WorkshopPage>),
+}
+
+/// A workshop in the PC list beside the page: its id, name and first session's line.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Listed {
+    pub id: String,
+    pub name: String,
+    pub line: String,
+}
+
+/// "Tue 8 Dec, 14:00", "Sun 6 Dec to Tue 8 Dec, 09:00".
+pub fn session_when(lang: Lang, s: &PageSession) -> String {
+    let sep = if lang == Lang::Ar { "، " } else { ", " };
+    let first = s.day.as_deref().and_then(Day::parse);
+    let last = s.ends_day.as_deref().and_then(Day::parse);
+    let day = match (first, last) {
+        (Some(a), Some(b)) if b > a => {
+            let mut f = FluentArgs::new();
+            f.set("from", a.short_with_weekday(lang));
+            f.set("to", b.short_with_weekday(lang));
+            Some(t(lang, "wh-span", Some(&f)))
+        }
+        (Some(a), _) => Some(a.short_with_weekday(lang)),
+        _ => None,
+    };
+    [day, s.starts.clone()]
+        .into_iter()
+        .flatten()
+        .collect::<Vec<_>>()
+        .join(sep)
+}
+
+/// What the bar at the bottom says.
+pub fn footer_line(lang: Lang, p: &WorkshopPage) -> String {
+    let mut a = FluentArgs::new();
+    match p.status.as_str() {
+        "members" => return t(lang, "wpg-for-members", None),
+        "chosen" => return t(lang, "wpg-for-chosen", None),
+        "closed" => {
+            return match p.closed_on.as_deref().and_then(Day::parse) {
+                Some(d) => {
+                    a.set("day", d.short_with_weekday(lang));
+                    t(lang, "wpg-closed-on", Some(&a))
+                }
+                None => t(lang, "wpg-closed", None),
+            };
+        }
+        "past" => {
+            let first = p.first_day.as_deref().and_then(Day::parse);
+            let last = p.last_day.as_deref().and_then(Day::parse);
+            return match (first, last) {
+                (Some(f), Some(l)) if l > f => {
+                    // "8 to 13 Dec", or "28 Nov to 3 Dec" across months.
+                    let to = l.format(lang);
+                    let to = to
+                        .strip_suffix(&format!(" {}", l.year))
+                        .unwrap_or(&to)
+                        .to_string();
+                    let from = if f.month == l.month {
+                        f.day.to_string()
+                    } else {
+                        let s = f.format(lang);
+                        s.strip_suffix(&format!(" {}", f.year))
+                            .unwrap_or(&s)
+                            .to_string()
+                    };
+                    a.set("from", from);
+                    a.set("to", to);
+                    t(lang, "wpg-took-place", Some(&a))
+                }
+                (Some(f), _) => {
+                    a.set("day", f.short_with_weekday(lang));
+                    t(lang, "wpg-took-place-on", Some(&a))
+                }
+                _ => t(lang, "wpg-past", None),
+            };
+        }
+        _ => {}
+    }
+    let mut parts = Vec::new();
+    match p.closes.as_deref() {
+        Some("date") => {
+            let at = p.closes_at.clone().unwrap_or_default();
+            let (day, time) = at.split_once('T').unwrap_or((at.as_str(), ""));
+            a.set("time", time.to_string());
+            if p.status == "tonight" {
+                parts.push(t(lang, "wpg-closes-tonight", Some(&a)));
+            } else if let Some(d) = Day::parse(day) {
+                a.set("day", d.short_with_weekday(lang));
+                parts.push(t(lang, "wpg-closes-date", Some(&a)));
+            }
+        }
+        Some("before_first") => {
+            a.set("h", p.closes_hours.unwrap_or(0));
+            parts.push(t(lang, "wpg-closes-before", Some(&a)));
+        }
+        Some("last") => parts.push(t(lang, "wpg-closes-last", None)),
+        _ => {}
+    }
+    if let Some(n) = p.seats {
+        let mut s = FluentArgs::new();
+        s.set("n", n);
+        parts.push(t(lang, "wpg-seats", Some(&s)));
+    }
+    parts.join(". ")
+}
+
+#[component]
+fn Page(p: WorkshopPage, phone: bool, on_apply: Callback<()>) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let lang = ui.lang.get_untracked();
+    let n = p.sessions.len();
+    let mut a = FluentArgs::new();
+    a.set("n", n);
+    let kind_line = t(lang, "wpg-kind", Some(&a));
+    let sessions_title = t(lang, "wpg-sessions", Some(&a));
+    let note = match p.status.as_str() {
+        "members" => Some(t(lang, "wpg-note-members", None)),
+        "chosen" => Some(t(lang, "wpg-note-chosen", None)),
+        _ => None,
+    };
+    let can_apply = matches!(p.status.as_str(), "open" | "tonight");
+    let shows_apply = matches!(p.status.as_str(), "open" | "tonight" | "members" | "chosen");
+    let line = footer_line(lang, &p);
+    let room = p.room.clone();
+    let steps = p
+        .sessions
+        .iter()
+        .map(|s| {
+            let when = session_when(lang, s);
+            let room = s.room.clone().filter(|r| Some(r) != p.room.as_ref());
+            let sep = if lang == Lang::Ar { "، " } else { ", " };
+            let when = [Some(when), room]
+                .into_iter()
+                .flatten()
+                .filter(|x| !x.is_empty())
+                .collect::<Vec<_>>()
+                .join(sep);
+            view! {
+                <li class="wpg-step">
+                    <span class="wpg-via" aria-hidden="true"></span>
+                    <span class="t-label wpg-when">{when}</span>
+                    {s.title.clone().map(|x| view! { <span class="t-body wpg-step-title" dir="auto">{x}</span> })}
+                </li>
+            }
+        })
+        .collect_view();
+    view! {
+        <div class="wpg-body">
+            <p class="t-label wpg-kind">{kind_line}</p>
+            <h1 class="wpg-name" dir="auto">{p.name.clone()}</h1>
+            {p.summary.clone().map(|s| view! { <p class="t-body wpg-summary" dir="auto">{s}</p> })}
+            {note.map(|x| view! {
+                <p class="t-label-regular wpg-note"><IconView icon=Icon::Lock size=18 /><span>{x}</span></p>
+            })}
+            {room.map(|r| view! {
+                <div class="wpg-facts">
+                    <p class="t-body wpg-fact"><IconView icon=Icon::Room size=20 /><span>{r}</span></p>
+                </div>
+            })}
+            {p.description.clone().map(|s| view! { <p class="t-body wpg-description" dir="auto">{s}</p> })}
+            {(n > 0).then(|| view! {
+                <h2 class="t-headline wpg-sessions">{sessions_title}</h2>
+                <ol class="wpg-steps">{steps}</ol>
+            })}
+        </div>
+        <div class="wpg-bar" class:wpg-bar-pc=!phone>
+            <p class="t-label-regular wpg-line">{line}</p>
+            {shows_apply.then(|| view! {
+                <Button label=t(lang, "wpg-apply", None) disabled=!can_apply on_click=on_apply />
+            })}
+        </div>
+    }
+}
+
+#[component]
+pub fn WorkshopPageScreen(
+    #[prop(into)] state: Signal<PageState>,
+    phone: bool,
+    /// PC: the workshops beside the page, and the one open.
+    #[prop(into)]
+    listed: Signal<Vec<Listed>>,
+    on_open: Callback<String>,
+    on_back: Callback<()>,
+    on_apply: Callback<()>,
+    on_retry: Callback<()>,
+    /// Back to the week, from "not found".
+    on_week: Callback<()>,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let slug = move || match state.get() {
+        PageState::Ready(p) => p.slug.clone(),
+        _ => None,
+    };
+    let body = move || {
+        let lang = ui.lang.get();
+        match state.get() {
+            PageState::Loading => view! {
+                <div class="wpg-body">
+                    <div class="sk wpg-skel-picture"></div>
+                    <div class="sk wpg-skel-title"></div>
+                    <div class="sk wpg-skel-line"></div>
+                    <div class="sk wpg-skel-short"></div>
+                </div>
+            }
+            .into_any(),
+            PageState::Error(code) => {
+                let mut a = FluentArgs::new();
+                a.set("code", code);
+                view! {
+                    <StateBlock icon=Icon::Alert title=t(lang, "wpg-error", None)
+                        body=t(lang, "server-error", Some(&a))
+                        action=Box::new(move || view! {
+                            <Button label=tr("me-retry") kind=ButtonKind::Secondary on_click=on_retry />
+                        }.into_any()) />
+                }
+                .into_any()
+            }
+            PageState::NotFound => view! {
+                <StateBlock icon=Icon::Workshop title=t(lang, "wpg-gone", None)
+                    body=t(lang, "wpg-gone-body", None)
+                    action=Box::new(move || view! {
+                        <Button label=tr("wpg-see-week") kind=ButtonKind::Secondary on_click=on_week />
+                    }.into_any()) />
+            }
+            .into_any(),
+            PageState::Ready(p) => view! { <Page p=*p phone=phone on_apply=on_apply /> }.into_any(),
+        }
+    };
+    let nav = move || {
+        view! {
+            <nav class="wpg-nav">
+                <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
+                {move || slug().map(|s| view! {
+                    <IconButton icon=Icon::Share label=tr("wp-share")
+                        on_click=Callback::new(move |_| crate::screens::publish::share(&s)) />
+                })}
+            </nav>
+        }
+    };
+    if phone {
+        return view! { <div class="wpg wpg-phone">{nav}{body}</div> }.into_any();
+    }
+    let open_id = move || match state.get() {
+        PageState::Ready(p) => Some(p.id.clone()),
+        _ => None,
+    };
+    view! {
+        <div class="wpg-split">
+            <aside class="wpg-list">
+                <nav class="wpg-list-nav">
+                    <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
+                </nav>
+                <h1 class="t-large-title wpg-list-title">{tr("wh-title")}</h1>
+                <div class="wpg-rows">
+                    {move || listed.get().into_iter().map(|w| {
+                        let id = w.id.clone();
+                        let on = open_id() == Some(w.id.clone());
+                        view! {
+                            <button type="button" class="wpg-row" class:wpg-row-on=on
+                                aria-current=if on { "page" } else { "false" }
+                                on:click=move |_| on_open.run(id.clone())>
+                                <span class="wpg-row-text">
+                                    <span class="t-body wpg-row-name">{w.name}</span>
+                                    <span class="t-caption wpg-row-line">{w.line}</span>
+                                </span>
+                                <IconView icon=Icon::Chevron size=20 />
+                            </button>
+                        }
+                    }).collect_view()}
+                </div>
+            </aside>
+            <div class="wpg wpg-pc">
+                <nav class="wpg-nav wpg-nav-pc">
+                    {move || slug().map(|s| view! {
+                        <IconButton icon=Icon::Share label=tr("wp-share")
+                            on_click=Callback::new(move |_| crate::screens::publish::share(&s)) />
+                    })}
+                </nav>
+                {body}
+            </div>
+        </div>
+    }
+    .into_any()
+}
+
+/// Debug page: `#wpg-{full,members,chosen,closed,past,long,loading,error,gone}`, Figma's
+/// Embedded Systems (55:1796, 55:3008).
+#[cfg(debug_assertions)]
+#[component]
+pub fn WorkshopPagePreview(state: String) -> impl IntoView {
+    use crate::screens::shell::{PcShell, Tool, use_pc};
+    let status = match state.as_str() {
+        "members" | "chosen" | "closed" | "past" => state.as_str(),
+        _ => "tonight",
+    };
+    let long = state == "long";
+    let p: WorkshopPage = serde_json::from_value(serde_json::json!({
+        "id": "w1", "name": if long { "Introduction to embedded systems with STM32, sensors and low-power design" } else { "Embedded Systems" },
+        "slug": "embedded-systems",
+        "summary": "Program an STM32 from blinking an LED to reading sensors over I2C.",
+        "description": if long { Some("Three evenings in A103. Bring a laptop with STM32CubeIDE installed; boards are lent at the door and come back at the end of each session. The last session is a small project of your own, shown to the others, and it earns the certificate.") } else { None },
+        "room": "A103", "seats": 24, "closes": "date", "closes_at": "2026-12-07T23:59",
+        "closed_on": "2026-12-06", "first_day": "2026-12-08", "last_day": "2026-12-13",
+        "today": "2026-12-07", "status": status,
+        "sessions": [
+            { "day": "2026-12-08", "starts": "14:00", "title": "Blink: GPIO, clocks and your first program" },
+            { "day": "2026-12-10", "starts": "14:00", "title": "I2C and reading a temperature sensor" },
+            { "day": "2026-12-13", "starts": "14:00", "title": "A small project, then your certificate" }
+        ]
+    }))
+    .unwrap();
+    let st = match state.as_str() {
+        "loading" => PageState::Loading,
+        "error" => PageState::Error("D-503".into()),
+        "gone" => PageState::NotFound,
+        _ => PageState::Ready(Box::new(p)),
+    };
+    let st = StoredValue::new(st);
+    let listed = vec![
+        Listed {
+            id: "w1".into(),
+            name: "Embedded Systems".into(),
+            line: "Tue 8 Dec, 14:00, A103".into(),
+        },
+        Listed {
+            id: "w2".into(),
+            name: "PCB design in KiCad".into(),
+            line: "Thu 10 Dec, 14:00, Lab B12".into(),
+        },
+        Listed {
+            id: "w3".into(),
+            name: "Arduino first steps".into(),
+            line: "Wed 9 Dec, 10:00, A103".into(),
+        },
+        Listed {
+            id: "w4".into(),
+            name: "Python for engineers".into(),
+            line: "Mon 14 Dec, 14:00, A103".into(),
+        },
+    ];
+    let listed = StoredValue::new(listed);
+    let pc = use_pc();
+    let none = Callback::new(|_| ());
+    let page = move |phone: bool| {
+        view! {
+            <WorkshopPageScreen state=Signal::stored(st.get_value()) phone=phone
+                listed=listed.get_value() on_open=Callback::new(|_| ()) on_back=none on_apply=none
+                on_retry=none on_week=none />
+        }
+    };
+    view! {
+        <Show when=move || pc.get() fallback=move || page(true)>
+            <PcShell expanded=RwSignal::new(true)
+                tools=Signal::stored(vec![Tool::WorkshopManagement, Tool::Media])
+                selected=RwSignal::new("workshops")>
+                {page(false)}
+            </PcShell>
+        </Show>
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Without Fluent's isolation marks.
+    fn plain(s: String) -> String {
+        s.replace(['\u{2068}', '\u{2069}'], "")
+    }
+
+    fn page(status: &str) -> WorkshopPage {
+        serde_json::from_value(serde_json::json!({
+            "id": "w", "name": "W", "today": "2026-12-07", "status": status,
+            "closes": "date", "closes_at": "2026-12-07T23:59", "seats": 24,
+            "first_day": "2026-12-08", "last_day": "2026-12-13", "closed_on": "2026-12-06"
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn the_bar_says_where_applying_stands() {
+        assert_eq!(
+            plain(footer_line(Lang::En, &page("tonight"))),
+            "Closes tonight at 23:59. 24 seats"
+        );
+        assert_eq!(
+            plain(footer_line(Lang::En, &page("members"))),
+            "For club members"
+        );
+        assert_eq!(
+            plain(footer_line(Lang::En, &page("closed"))),
+            "Applications closed on Sun 6 Dec"
+        );
+        assert_eq!(
+            plain(footer_line(Lang::En, &page("past"))),
+            "Took place 8 to 13 Dec"
+        );
+    }
+
+    #[test]
+    fn a_session_over_several_days_says_both() {
+        let s = PageSession {
+            day: Some("2026-12-06".into()),
+            ends_day: Some("2026-12-08".into()),
+            starts: Some("09:00".into()),
+            title: None,
+            room: None,
+        };
+        assert_eq!(
+            plain(session_when(Lang::En, &s)),
+            "Sun 6 Dec to Tue 8 Dec, 09:00"
+        );
+    }
+}

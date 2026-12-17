@@ -23,6 +23,15 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 **Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
 
+## To review: the workshop page, built (17 Dec, late night)
+Tapping or clicking any session in the week or the month opens its workshop page (P1.03), as Figma 55:1796 (phone) and 55:3008 (PC). Debug pages: `#wpg-full`, `#wpg-members`, `#wpg-chosen`, `#wpg-closed`, `#wpg-past`, `#wpg-long`, `#wpg-loading`, `#wpg-error`, `#wpg-gone` (add `-phone`, `-ar`).
+- **What it shows:** "Workshop, 3 sessions", the name large, the summary, the room, the description, the sessions down the copper trace ("Tue 8 Dec, 14:00" and its title; over several days "Sun 6 Dec to Tue 8 Dec, 09:00"), and the bar at the bottom: "Closes tonight at 23:59. 24 seats" with Apply; "For club members" with Apply off and a "Members only." note; "Applications closed on Sun 6 Dec"; "Took place 8 to 13 Dec". Share copies or shares wameedh.tech/w/<name>.
+- **PC:** the workshops of the week (or month) shown are listed beside the page; click one to switch. I added a back arrow above the list to return to the timetable (Figma has none).
+- **Visitors:** a workshop anyone can see opens without an account; Apply asks them to sign in or create an account.
+- **Privacy:** a draft, or a workshop not meant for you, says "This workshop isn't here anymore" (W-404), so a link never reveals that it exists.
+- **Decisions taken:** every page uses the no-picture version for now (artwork uploads need the server release that waits for your yes); instructors show once their part exists; seats show as "24 seats" until applications can count what's left; the "membership drive in February" sentence and "your profile says you aren't one" need data the app doesn't keep yet, so the notes are general ("Members only.", "Only the people the organisers chose can apply.").
+- **Not yet:** Apply for signed-in people (P1.04, next), applied / accepted / waiting list (P1.05), the page kept offline (with tickets, P1.07), competitions with team registration (later phase).
+
 ## Summary of 17 Dec, late night (what I told you in chat, for review)
 **Done:** the month view and events over several days, drawn in Figma first, then built; pushed, CI passed, the database change (`sessions_several_days`) is live.
 - **Week / Month switch:** week stays the default; Previous and Next move by a week or a month.

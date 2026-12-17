@@ -119,7 +119,7 @@ pub fn address(slug: &str) -> String {
 }
 
 /// The phone's share sheet where there is one, else copied.
-fn share(slug: &str) {
+pub fn share(slug: &str) {
     let url = format!("https://{}", address(slug));
     let nav = window().navigator();
     if js_sys::Reflect::has(&nav, &"share".into()).unwrap_or(false) {

@@ -350,23 +350,23 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.02 Search | searching | phone, pc | 138:103870 / 453:94823 | | |
 | P1.02 Search | error | phone, pc | 138:103933 / 453:95036 | | |
 | P1.02 Search | offline | phone, pc | 138:103986 / 453:95233 | | |
-| P1.03 Workshop page | full | phone, pc | 55:1796 / 55:3008 | | |
-| P1.03 Workshop page | members only | phone | 55:1890 | | |
-| P1.03 Workshop page | set list | phone | 55:1989 | | |
-| P1.03 Workshop page | not eligible | phone | 55:2088 | | |
-| P1.03 Workshop page | closed | phone | 55:2187 | | |
-| P1.03 Workshop page | applied | phone | 55:2279 | | |
-| P1.03 Workshop page | accepted | phone | 55:2373 | | |
-| P1.03 Workshop page | full, waiting list | phone | 55:2467 | | |
-| P1.03 Workshop page | past | phone | 55:2561 | | |
-| P1.03 Workshop page | public competition, no account | phone | 55:2710 | | |
-| P1.03 Workshop page | long text | phone | 55:2767 | | |
-| P1.03 Workshop page | loading | phone, pc | 55:2861 / 138:104242 | | |
-| P1.03 Workshop page | offline | phone | 55:2908 | | |
-| P1.03 Workshop page | no picture, version 1 | phone | 74:7383 | | |
+| P1.03 Workshop page | full | phone, pc | 55:1796 / 55:3008 | yes | 17 Dec: `#wpg-full`, `#wpg-full-phone`. Opens from any session in the week or month. Built as the no-picture version 1 until artwork uploads exist (the picture slot joins with them); instructors join with their part. Seats show as "24 seats" until applications count what's left. PC: a back arrow above the list (Figma has none; the sidebar's Workshops is already chosen) |
+| P1.03 Workshop page | members only | phone | 55:1890 | yes | 17 Dec: `#wpg-members-phone`. The note says "Members only." (the membership drive sentence is the club's own news, not stored yet) |
+| P1.03 Workshop page | set list | phone | 55:1989 | | waits for applications (P1.04, P1.05) |
+| P1.03 Workshop page | not eligible | phone | 55:2088 | yes | 17 Dec: `#wpg-chosen-phone`. A general note ("Only the people the organisers chose can apply."); saying which rule the profile misses waits for the audience rules to explain themselves |
+| P1.03 Workshop page | closed | phone | 55:2187 | yes | 17 Dec: `#wpg-closed-phone` |
+| P1.03 Workshop page | applied | phone | 55:2279 | | waits for applications (P1.04, P1.05) |
+| P1.03 Workshop page | accepted | phone | 55:2373 | | waits for applications and tickets (P1.05, P1.07) |
+| P1.03 Workshop page | full, waiting list | phone | 55:2467 | | waits for applications (P1.04, P1.05) |
+| P1.03 Workshop page | past | phone | 55:2561 | yes | 17 Dec: `#wpg-past-phone`. "Took place 8 to 13 Dec"; the attended count joins with check-in |
+| P1.03 Workshop page | public competition, no account | phone | 55:2710 | | competitions and team registration aren't built yet (phase of competitions); a visitor already opens any workshop anyone can see, and Apply asks to sign in |
+| P1.03 Workshop page | long text | phone | 55:2767 | yes | 17 Dec: `#wpg-long-phone`. The description shows under the room |
+| P1.03 Workshop page | loading | phone, pc | 55:2861 / 138:104242 | yes | 17 Dec: `#wpg-loading` |
+| P1.03 Workshop page | offline | phone | 55:2908 | | not yet: the page isn't kept on the device (the week is); joins with tickets offline (P1.07) |
+| P1.03 Workshop page | no picture, version 1 | phone | 74:7383 | yes | 17 Dec: every page for now (no artwork uploads yet) |
 | P1.03 Workshop page | no picture, version 2 | phone | 74:7440 | | |
-| P1.03 Workshop page | error | phone, pc | 138:104035 / 138:104469 | | |
-| P1.03 Workshop page | not found | phone | 138:104138 | | |
+| P1.03 Workshop page | error | phone, pc | 138:104035 / 138:104469 | yes | 17 Dec: `#wpg-error` |
+| P1.03 Workshop page | not found | phone | 138:104138 | yes | 17 Dec: `#wpg-gone-phone`. A draft, or a workshop not for this reader, also reads "not here", so a link never tells that something hidden exists |
 | P1.04 Apply | full | phone, pc | 56:2224 / 140:8864 | | |
 | P1.04 Apply | one tap | phone | 56:2183 | | |
 | P1.04 Apply | error | phone, pc | 56:2289 / 140:9360 | | |

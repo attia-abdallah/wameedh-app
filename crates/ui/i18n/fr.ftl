@@ -1392,6 +1392,42 @@ wh-offline-month = Tu es hors ligne. Ce mois date de { $time } aujourd’hui. Te
 wh-error-month = Les ateliers du mois n’ont pas chargé
 ws-last-day = Dernier jour
 wh-today-short = aujourd’hui
+wpg-kind = { $n ->
+    [0] Atelier
+    [one] Atelier, 1 séance
+   *[other] Atelier, { $n } séances
+}
+wpg-sessions = { $n ->
+    [1] Une séance
+    [2] Deux séances
+    [3] Trois séances
+    [4] Quatre séances
+    [5] Cinq séances
+    [6] Six séances
+    [7] Sept séances
+    [8] Huit séances
+    [9] Neuf séances
+   *[other] { $n } séances
+}
+wpg-note-members = Réservé aux membres.
+wpg-note-chosen = Seules les personnes choisies par les organisateurs peuvent postuler.
+wpg-for-members = Pour les membres du club
+wpg-for-chosen = Pour les personnes choisies
+wpg-closed-on = Candidatures fermées le { $day }
+wpg-closed = Candidatures fermées
+wpg-took-place = A eu lieu du { $from } au { $to }
+wpg-took-place-on = A eu lieu le { $day }
+wpg-past = A eu lieu
+wpg-closes-tonight = Ferme ce soir à { $time }
+wpg-closes-date = Ferme le { $day } à { $time }
+wpg-closes-before = Ferme { $h } heures avant la séance 1
+wpg-closes-last = Ouvert jusqu’à la dernière séance
+wpg-seats = { $n } places
+wpg-apply = Postuler
+wpg-error = Cet atelier n’a pas chargé
+wpg-gone = Cet atelier n’est plus là
+wpg-gone-body = Il a peut-être été retiré, ou le lien est mal saisi. Erreur W-404
+wpg-see-week = Voir les ateliers de la semaine
 wh-day-0 = lundi
 wh-day-1 = mardi
 wh-day-2 = mercredi

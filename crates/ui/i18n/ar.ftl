@@ -1412,6 +1412,34 @@ wh-offline-month = أنت غير متصل. هذا الشهر كما حُمّل �
 wh-error-month = لم تُحمَّل ورشات هذا الشهر
 ws-last-day = اليوم الأخير
 wh-today-short = اليوم
+wpg-kind = { $n ->
+    [0] ورشة
+   *[other] ورشة، { $n } حصص
+}
+wpg-sessions = { $n ->
+    [1] حصة واحدة
+    [2] حصتان
+   *[other] { $n } حصص
+}
+wpg-note-members = للأعضاء فقط.
+wpg-note-chosen = لا يتقدّم إلا من اختارهم المنظمون.
+wpg-for-members = لأعضاء النادي
+wpg-for-chosen = لأشخاص مختارين
+wpg-closed-on = أُغلق التقديم يوم { $day }
+wpg-closed = أُغلق التقديم
+wpg-took-place = جرت من { $from } إلى { $to }
+wpg-took-place-on = جرت يوم { $day }
+wpg-past = جرت
+wpg-closes-tonight = يُغلق الليلة على { $time }
+wpg-closes-date = يُغلق يوم { $day } على { $time }
+wpg-closes-before = يُغلق قبل الحصة 1 بـ { $h } ساعة
+wpg-closes-last = مفتوح حتى آخر حصة
+wpg-seats = { $n } مقعدًا
+wpg-apply = تقدّم
+wpg-error = لم تُحمَّل هذه الورشة
+wpg-gone = هذه الورشة لم تعد هنا
+wpg-gone-body = ربما حُذفت، أو أن الرابط مكتوب خطأ. خطأ W-404
+wpg-see-week = ورشات هذا الأسبوع
 wh-day-0 = الاثنين
 wh-day-1 = الثلاثاء
 wh-day-2 = الأربعاء

@@ -332,6 +332,57 @@ pub struct Month {
     pub items: Vec<WeekItem>,
 }
 
+/// P1.03: one session as the workshop page lists it.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct PageSession {
+    pub day: Option<String>,
+    #[serde(default)]
+    pub ends_day: Option<String>,
+    #[serde(default)]
+    pub starts: Option<String>,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub room: Option<String>,
+}
+
+/// P1.03: a published workshop as its audience sees it.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct WorkshopPage {
+    pub id: String,
+    pub name: String,
+    #[serde(default)]
+    pub slug: Option<String>,
+    #[serde(default)]
+    pub summary: Option<String>,
+    #[serde(default)]
+    pub description: Option<String>,
+    #[serde(default)]
+    pub room: Option<String>,
+    /// Only when the organisers show it.
+    #[serde(default)]
+    pub seats: Option<u32>,
+    #[serde(default)]
+    pub closes: Option<String>,
+    /// As 2026-12-07T23:59, Algiers time.
+    #[serde(default)]
+    pub closes_at: Option<String>,
+    #[serde(default)]
+    pub closes_hours: Option<u32>,
+    /// The day applications closed (by hand, or on their date).
+    #[serde(default)]
+    pub closed_on: Option<String>,
+    #[serde(default)]
+    pub first_day: Option<String>,
+    #[serde(default)]
+    pub last_day: Option<String>,
+    pub today: String,
+    #[serde(default)]
+    pub sessions: Vec<PageSession>,
+    /// open, tonight, members, chosen, closed, past.
+    pub status: String,
+}
+
 /// P1.23: what publishing gives back.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 pub struct Published {
@@ -362,6 +413,19 @@ impl Supa {
     ) -> Result<Month, ErrorCode> {
         let v = self
             .rpc_as(session, "workshops_month", json!({ "around": day }))
+            .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P1.03: the workshop page by its address's end or its id; W-404 when it isn't there
+    /// for this reader.
+    pub async fn workshop_page(
+        &self,
+        session: Option<&Session>,
+        workshop: &str,
+    ) -> Result<WorkshopPage, ErrorCode> {
+        let v = self
+            .rpc_as(session, "workshop_page", json!({ "workshop": workshop }))
             .await?;
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
     }

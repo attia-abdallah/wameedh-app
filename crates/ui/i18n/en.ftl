@@ -1395,6 +1395,42 @@ wh-offline-month = You’re offline. This month is from { $time } today. Your ti
 wh-error-month = This month’s workshops didn’t load
 ws-last-day = Last day
 wh-today-short = today
+wpg-kind = { $n ->
+    [0] Workshop
+    [one] Workshop, 1 session
+   *[other] Workshop, { $n } sessions
+}
+wpg-sessions = { $n ->
+    [1] One session
+    [2] Two sessions
+    [3] Three sessions
+    [4] Four sessions
+    [5] Five sessions
+    [6] Six sessions
+    [7] Seven sessions
+    [8] Eight sessions
+    [9] Nine sessions
+   *[other] { $n } sessions
+}
+wpg-note-members = Members only.
+wpg-note-chosen = Only the people the organisers chose can apply.
+wpg-for-members = For club members
+wpg-for-chosen = For chosen people
+wpg-closed-on = Applications closed on { $day }
+wpg-closed = Applications closed
+wpg-took-place = Took place { $from } to { $to }
+wpg-took-place-on = Took place on { $day }
+wpg-past = Took place
+wpg-closes-tonight = Closes tonight at { $time }
+wpg-closes-date = Closes { $day } at { $time }
+wpg-closes-before = Closes { $h } hours before session 1
+wpg-closes-last = Open until the last session
+wpg-seats = { $n } seats
+wpg-apply = Apply
+wpg-error = This workshop didn’t load
+wpg-gone = This workshop isn’t here anymore
+wpg-gone-body = It may have been removed, or the link is mistyped. Error W-404
+wpg-see-week = See this week’s workshops
 wh-day-0 = Monday
 wh-day-1 = Tuesday
 wh-day-2 = Wednesday

@@ -17,3 +17,8 @@
 .card-trace-line { fill: none; stroke: var(--copper); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .card-via { fill: var(--page); stroke: var(--copper); stroke-width: 2.5; }
 [dir="rtl"] .card-trace { transform: scaleX(-1); }
+
+/* P1.03 the workshop's sessions down the trace (55:1868): a 12 via ringed in copper at each
+   session, a 2 copper line between them. */
+.wpg-via { position: absolute; inset-inline-start: 1px; inset-block-start: 4px; inline-size: 12px; block-size: 12px; border-radius: 50%; border: 2.5px solid var(--copper); box-sizing: border-box; background: var(--page); z-index: 1; }
+.wpg-step:not(:last-child)::before { content: ""; position: absolute; inset-inline-start: 6px; inset-block: 16px -4px; inline-size: 2px; background: var(--copper); }

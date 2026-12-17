@@ -183,9 +183,15 @@ fn bars_over(items: &[WeekItem], days: &[Day]) -> Vec<(WeekItem, usize, usize, u
         .collect()
 }
 
+/// Opens a session's workshop page (P1.03).
+#[derive(Clone, Copy)]
+struct Open(Callback<String>);
+
 #[component]
 fn Card(x: WeekItem) -> impl IntoView {
     let ui = expect_context::<Ui>();
+    let open = expect_context::<Open>().0;
+    let id = x.workshop.clone();
     let title = {
         let x = x.clone();
         move || item_title(ui.lang.get(), &x)
@@ -200,11 +206,11 @@ fn Card(x: WeekItem) -> impl IntoView {
         move || span_line(ui.lang.get(), &x).or_else(|| x.starts.clone())
     };
     view! {
-        <div class="wh-card">
+        <button type="button" class="wh-card" on:click=move |_| open.run(id.clone())>
             {move || top().map(|s| view! { <span class="t-code wh-time">{s}</span> })}
             <span class="t-body-strong wh-name">{title}</span>
             <span class="t-caption wh-caption">{caption}</span>
-        </div>
+        </button>
     }
 }
 
@@ -229,6 +235,7 @@ fn day_list(lang: Lang, items: &[WeekItem], on: Day) -> Vec<(Option<String>, Vec
 }
 
 fn list_view(lang: Lang, groups: Vec<(Option<String>, Vec<WeekItem>)>) -> AnyView {
+    let open = expect_context::<Open>().0;
     groups
         .into_iter()
         .map(|(s, g)| {
@@ -246,11 +253,13 @@ fn list_view(lang: Lang, groups: Vec<(Option<String>, Vec<WeekItem>)>) -> AnyVie
                                 .collect::<Vec<_>>()
                                 .join(sep);
                             let mine = x.status == "in";
+                            let id = x.workshop.clone();
                             view! {
-                                <div class="wh-item" class:wh-item-in=mine>
+                                <button type="button" class="wh-item" class:wh-item-in=mine
+                                    on:click=move |_| open.run(id.clone())>
                                     <span class="t-body-strong wh-name">{title}</span>
                                     <span class="t-caption wh-caption">{caption}</span>
-                                </div>
+                                </button>
                             }
                         }).collect_view()}
                     </div>
@@ -278,9 +287,12 @@ pub fn WorkshopsHome(
     monthly: RwSignal<bool>,
     /// -1 for the week (or month) before, 1 for the one after.
     on_week: Callback<i32>,
+    /// Opens a workshop's page, by its id.
+    on_open: Callback<String>,
     on_retry: Callback<()>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
+    provide_context(Open(on_open));
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
     let week = move || match state.get() {
         WeekState::Ready(w) => Some(*w),
@@ -498,11 +510,13 @@ pub fn WorkshopsHome(
                     let style = format!("grid-column: {} / {}; grid-row: {};", a + 1, b + 2, l + 2);
                     let title = item_title(lang, &x);
                     let room = x.room.clone();
+                    let id = x.workshop.clone();
                     view! {
-                        <div class="t-caption wh-month-bar" style=style>
+                        <button type="button" class="t-caption wh-month-bar" style=style
+                            on:click=move |_| on_open.run(id.clone())>
                             <span class="wh-month-bar-name">{title}</span>
                             {room.map(|r| view! { <span class="wh-month-bar-room">{r}</span> })}
-                        </div>
+                        </button>
                     }
                 })
                 .collect_view();
@@ -527,7 +541,11 @@ pub fn WorkshopsHome(
                                 .flatten()
                                 .collect::<Vec<_>>()
                                 .join(" ");
-                            view! { <span class="t-caption wh-month-line" title=text.clone()>{text.clone()}</span> }
+                            let id = x.workshop.clone();
+                            view! {
+                                <button type="button" class="t-caption wh-month-line" title=text.clone()
+                                    on:click=move |_| on_open.run(id.clone())>{text.clone()}</button>
+                            }
                         })
                         .collect_view();
                     let more = (more > 0).then(|| {
@@ -855,7 +873,8 @@ pub fn WorkshopsHomePreview(state: String) -> impl IntoView {
         view! {
             <WorkshopsHome state=Signal::stored(st.get_value()) phone=phone offline=offline
                 loaded_at=Some("09:40".to_string()) chosen=chosen around="2026-12-08"
-                monthly=monthly on_week=Callback::new(|_| ()) on_retry=Callback::new(|_| ()) />
+                monthly=monthly on_week=Callback::new(|_| ()) on_open=Callback::new(|_| ())
+                on_retry=Callback::new(|_| ()) />
         }
     };
     view! {

@@ -1384,7 +1384,7 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .wh-day-head { margin: 0 0 var(--space-8); display: flex; align-items: baseline; gap: var(--space-8); font: inherit; }
 .wh-day-number { color: var(--ink); }
 .wh-day-name, .wh-nothing { margin: 0; color: var(--copy); }
-.wh-card { display: flex; flex-direction: column; gap: 2px; padding: var(--space-12); border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline); }
+.wh-card { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 2px; padding: var(--space-12); border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline); }
 .wh-time { color: var(--ink); margin-block-end: var(--space-4); }
 .wh-name { color: var(--ink); overflow-wrap: break-word; }
 .wh-caption { color: var(--copy); }
@@ -1408,7 +1408,7 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .wh-slot + .wh-slot { box-shadow: inset 0 1px 0 var(--hairline); }
 .wh-slot-time { flex: none; inline-size: 44px; white-space: nowrap; color: var(--copy); }
 .wh-slot-items { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-12); }
-.wh-item { display: flex; flex-direction: column; gap: 2px; padding-inline-start: var(--space-12); box-shadow: inset 1px 0 0 var(--hairline); }
+.wh-item { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 2px; padding-inline-start: var(--space-12); box-shadow: inset 1px 0 0 var(--hairline); }
 [dir="rtl"] .wh-item { box-shadow: inset -1px 0 0 var(--hairline); }
 .wh-item-in { box-shadow: inset 3px 0 0 var(--ink); padding-inline-start: var(--space-16); }
 [dir="rtl"] .wh-item-in { box-shadow: inset -3px 0 0 var(--ink); }
@@ -1423,10 +1423,10 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .wh-month-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: min-content; align-content: start; row-gap: var(--space-4); min-block-size: 118px; padding-block: var(--space-8); box-sizing: border-box; box-shadow: inset 0 1px 0 var(--hairline); }
 .wh-month-number { grid-row: 1; padding-inline: var(--space-8); color: var(--ink); }
 .wh-month-out { opacity: 0.4; }
-.wh-month-bar { display: flex; gap: var(--space-8); min-inline-size: 0; margin-inline: var(--space-4); padding: 2px var(--space-8); border-radius: 8px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--ink); white-space: nowrap; overflow: hidden; }
+.wh-month-bar { appearance: none; border: 0; text-align: start; cursor: pointer; display: flex; gap: var(--space-8); min-inline-size: 0; margin-inline: var(--space-4); padding: 2px var(--space-8); border-radius: 8px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--ink); white-space: nowrap; overflow: hidden; }
 .wh-month-bar-room { color: var(--copy); }
 .wh-month-items { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; padding-inline: var(--space-8); }
-.wh-month-line { color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wh-month-line { appearance: none; border: 0; margin: 0; padding: 0; background: none; text-align: start; cursor: pointer; display: block; max-inline-size: 100%; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wh-month-more { color: var(--copy); }
 .wh-head-phone { align-items: center; }
 .wh-picks { display: flex; gap: var(--space-20); flex: none; }
@@ -1439,3 +1439,50 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .wh-grid-day.wh-month-out { cursor: default; opacity: 0.4; }
 .wh-grid-day.wh-strip-on { background: var(--raised); box-shadow: inset 0 0 0 1px var(--hairline); }
 .wh-grid-today { color: var(--copy); line-height: 1; }
+/* P1.03 Workshop page (55:1796, 74:7383, 55:3008): 20 in on a phone, 16 between, the name
+   48 Medium at 1.05 when there's no picture, sessions down the trace 84 apart, the bar at
+   the bottom on glass with a hairline above. */
+.wpg { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; overflow-y: auto; box-sizing: border-box; }
+.wpg-nav { flex: none; display: flex; justify-content: space-between; align-items: center; block-size: 48px; padding-inline: var(--space-4); }
+.wpg-body { flex: 1; display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-4) var(--space-20) var(--space-16); }
+.wpg-kind { margin: 0; color: var(--muted); }
+.wpg-name { margin: 0; color: var(--ink); font-family: var(--font-text); font-size: 48px; line-height: 1.05; font-weight: 500; letter-spacing: -0.32px; overflow-wrap: break-word; }
+.wpg-summary, .wpg-description { margin: 0; color: var(--copy); white-space: pre-line; }
+.wpg-note { margin: 0; display: flex; gap: var(--space-8); align-items: flex-start; padding: var(--space-12) var(--space-16); border-radius: 12px; background: var(--surface); color: var(--copy); }
+.wpg-note svg { flex: none; margin-block-start: 1px; }
+.wpg-facts { display: flex; flex-direction: column; gap: var(--space-12); }
+.wpg-fact { margin: 0; display: flex; gap: var(--space-8); align-items: center; color: var(--copy); }
+.wpg-sessions { margin: 0; color: var(--ink); }
+.wpg-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.wpg-step { position: relative; display: flex; flex-direction: column; gap: 2px; min-block-size: 84px; padding-inline-start: 30px; box-sizing: border-box; }
+.wpg-step:last-child { min-block-size: 0; }
+.wpg-when { color: var(--copy); }
+.wpg-step-title { color: var(--ink); }
+.wpg-bar { position: sticky; inset-block-end: 0; display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) var(--space-20) var(--space-8); background: var(--glass); backdrop-filter: blur(12px); box-shadow: inset 0 1px 0 var(--hairline); }
+.wpg-bar:not(:has(.btn)) { min-block-size: 48px; }
+.wpg-line { flex: 1; min-inline-size: 0; margin: 0; color: var(--copy); }
+.wpg-skel-picture { block-size: 150px; border-radius: 16px; }
+.wpg-skel-title { inline-size: 70%; block-size: 32px; border-radius: 8px; }
+.wpg-skel-line { inline-size: 90%; block-size: 14px; border-radius: 6px; }
+.wpg-skel-short { inline-size: 50%; block-size: 14px; border-radius: 6px; }
+.wpg-phone .state-block { margin-block-start: var(--space-48); }
+/* PC (55:3008): the list 400 wide (32 in), the page beside with a hairline between. */
+.wpg-split { flex: 1; min-inline-size: 0; display: flex; }
+.wpg-list { flex: none; inline-size: 400px; display: flex; flex-direction: column; gap: var(--space-16); padding: 28px var(--space-32); box-sizing: border-box; box-shadow: inset -1px 0 0 var(--hairline); overflow-y: auto; }
+[dir="rtl"] .wpg-list { box-shadow: inset 1px 0 0 var(--hairline); }
+.wpg-list-nav { margin-inline-start: -12px; margin-block-end: -12px; }
+.wpg-list-title { margin: 0; color: var(--ink); }
+.wpg-rows { display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--hairline); background: var(--surface); }
+.wpg-row { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) var(--space-16); color: var(--copy); cursor: pointer; }
+.wpg-row + .wpg-row { box-shadow: inset 0 1px 0 var(--hairline); }
+.wpg-row-on { background: var(--raised); }
+.wpg-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.wpg-row-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; }
+.wpg-row-name { color: var(--ink); }
+.wpg-row-line { color: var(--copy); }
+.wpg-pc .wpg-body { padding: 0 var(--space-48) var(--space-24); max-inline-size: 736px; }
+.wpg-nav-pc { justify-content: flex-end; padding: 28px var(--space-48) 0; block-size: auto; }
+.wpg-bar-pc { position: static; background: none; backdrop-filter: none; box-shadow: none; padding: var(--space-24) var(--space-48) var(--space-32); max-inline-size: 736px; box-sizing: border-box; }
+.wh-card:focus-visible, .wh-item:focus-visible, .wh-month-bar:focus-visible, .wh-month-line:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wh-card:hover { background: var(--raised); }
+.wpg-pc .wpg-body { flex: none; }

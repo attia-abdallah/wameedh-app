@@ -1711,7 +1711,7 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::workshop_editor::WorkshopEditorPreview screen="wp" state=state /></main> }
             .into_any();
     }
-    // address: #wh-{full,visitor,nothing,loading,offline,error,long}[-ar|-fr][-day][-phone] | P1.01 Workshops | Figma's week of 6 Dec (73:27439, 73:26936) | lang day phone
+    // address: #wh-{full,visitor,nothing,loading,offline,error,long,several,month}[-ar|-fr][-day][-phone] | P1.01 Workshops | Figma's week of 6 Dec (73:27439, 73:26936) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
         .location()
@@ -1737,6 +1737,34 @@ pub fn App() -> impl IntoView {
             }
         }
         return view! { <main id="app"><crate::screens::workshops_home::WorkshopsHomePreview state=state /></main> }
+            .into_any();
+    }
+    // address: #wpg-{full,members,chosen,closed,past,long,loading,error,gone}[-ar|-fr][-day][-phone] | P1.03 Workshop page | Figma's Embedded Systems (55:1796, 55:3008) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#wpg-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::workshop_page::WorkshopPagePreview state=state /></main> }
             .into_any();
     }
     // address: #up-all[-ar|-fr][-day][-phone] | P1.24 Upload states | Figma's five rows (453:47038) | lang day phone
@@ -2356,11 +2384,88 @@ fn AppShell(
         }
         monthly
     });
+    // P1.03 the workshop page, opened from the week or the month; on PC the workshops of
+    // what's shown are listed beside it. Apply asks a visitor to sign in first (P0.07).
+    use crate::screens::sign_in_sheet::{NeedsAccount, SignInSheet};
+    use crate::screens::workshop_page::{Listed, PageState as WpgState, WorkshopPageScreen};
+    let wpg_open = RwSignal::new(None::<String>);
+    let wpg_state = RwSignal::new(WpgState::Loading);
+    let wpg_sign_in = RwSignal::new(false);
+    let load_wpg = move |id: String| {
+        wpg_state.set(WpgState::Loading);
+        leptos::task::spawn_local(async move {
+            let Some(supa) = crate::session::supa() else {
+                wpg_state.set(WpgState::Error("D-503".into()));
+                return;
+            };
+            let session = account.session.get_untracked();
+            let got = supa.workshop_page(session.as_ref(), &id).await;
+            if wpg_open.get_untracked().as_deref() != Some(id.as_str()) {
+                return;
+            }
+            wpg_state.set(match got {
+                Ok(p) => WpgState::Ready(Box::new(p)),
+                Err(wameedh_core::ErrorCode::W404) => WpgState::NotFound,
+                Err(code) => WpgState::Error(code.as_str().into()),
+            });
+        });
+    };
+    let wpg_go = Callback::new(move |id: String| {
+        wpg_open.set(Some(id.clone()));
+        load_wpg(id);
+    });
+    let wpg_listed = Signal::derive(move || {
+        let lang = ui.lang.get();
+        let items = match wh_state.get() {
+            WeekState::Ready(w) => w.items,
+            WeekState::Month(m) => m.items,
+            _ => Vec::new(),
+        };
+        let mut out: Vec<Listed> = Vec::new();
+        for x in items {
+            if out.iter().any(|l| l.id == x.workshop) {
+                continue;
+            }
+            let sep = if lang == Lang::Ar { "، " } else { ", " };
+            let day = wameedh_core::date::Day::parse(&x.day).map(|d| d.short_with_weekday(lang));
+            let line = [day, x.starts.clone(), x.room.clone()]
+                .into_iter()
+                .flatten()
+                .collect::<Vec<_>>()
+                .join(sep);
+            out.push(Listed {
+                id: x.workshop,
+                name: x.name,
+                line,
+            });
+        }
+        out
+    });
+    let wpg_back = Callback::new(move |_| wpg_open.set(None));
+    let wpg_retry = Callback::new(move |_| {
+        if let Some(id) = wpg_open.get_untracked() {
+            load_wpg(id);
+        }
+    });
+    // Apply: a visitor signs in first; applying itself is P1.04.
+    let wpg_apply = Callback::new(move |_| {
+        if !account.signed_in() {
+            wpg_sign_in.set(true);
+        }
+    });
     let workshops_home = move |phone: bool| {
         view! {
-            <WorkshopsHome state=wh_state phone=phone offline=offline loaded_at=wh_loaded_at
-                chosen=wh_chosen around=wh_around monthly=wh_monthly on_week=wh_week
-                on_retry=wh_retry />
+            <Show when=move || wpg_open.get().is_some() fallback=move || view! {
+                <WorkshopsHome state=wh_state phone=phone offline=offline loaded_at=wh_loaded_at
+                    chosen=wh_chosen around=wh_around monthly=wh_monthly on_week=wh_week
+                    on_open=wpg_go on_retry=wh_retry />
+            }>
+                <WorkshopPageScreen state=wpg_state phone=phone listed=wpg_listed on_open=wpg_go
+                    on_back=wpg_back on_apply=wpg_apply on_retry=wpg_retry on_week=wpg_back />
+            </Show>
+            <SignInSheet open=wpg_sign_in action=NeedsAccount::Apply
+                on_log_in=Callback::new(move |_| route.set(Route::LogIn))
+                on_create=Callback::new(move |_| route.set(Route::CreateAccount)) />
         }
     };
     // The phone's Manage tab shows for anyone holding a power (the app admin holds all).
