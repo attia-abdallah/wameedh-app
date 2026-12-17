@@ -269,6 +269,50 @@ impl Editor {
     }
 }
 
+/// P1.01: one session in the week.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct WeekItem {
+    pub workshop: String,
+    pub name: String,
+    #[serde(default)]
+    pub slug: Option<String>,
+    /// Its number, when the workshop has several sessions.
+    #[serde(default)]
+    pub session: Option<u32>,
+    #[serde(default)]
+    pub title: Option<String>,
+    /// As 2026-12-08.
+    pub day: String,
+    /// As 14:00.
+    #[serde(default)]
+    pub starts: Option<String>,
+    #[serde(default)]
+    pub room: Option<String>,
+    /// in (you're in, with applications), open, tonight (closes tonight), members, chosen
+    /// (only chosen people apply), closed.
+    pub status: String,
+}
+
+/// "Next: Tue 8, Embedded Systems at 14:00", after the week.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct WeekNext {
+    pub name: String,
+    pub day: String,
+    #[serde(default)]
+    pub starts: Option<String>,
+}
+
+/// P1.01: a week of workshops, from its Saturday.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct Week {
+    pub first: String,
+    pub today: String,
+    #[serde(default)]
+    pub items: Vec<WeekItem>,
+    #[serde(default)]
+    pub next: Option<WeekNext>,
+}
+
 /// P1.23: what publishing gives back.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 pub struct Published {
@@ -279,6 +323,18 @@ pub struct Published {
 }
 
 impl Supa {
+    /// P1.01: the week around `day` (2026-12-08), signed in or as a visitor.
+    pub async fn workshops_week(
+        &self,
+        session: Option<&Session>,
+        day: &str,
+    ) -> Result<Week, ErrorCode> {
+        let v = self
+            .rpc_as(session, "workshops_week", json!({ "around": day }))
+            .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
     /// P1.23: publishes the draft, missing parts and all (vision 7: never blocking).
     pub async fn publish_workshop(
         &self,

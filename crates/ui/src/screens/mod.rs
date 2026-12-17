@@ -49,3 +49,4 @@ pub mod unlock;
 pub mod verify_email;
 pub mod workshop_editor;
 pub mod workshop_management;
+pub mod workshops_home;

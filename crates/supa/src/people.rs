@@ -345,11 +345,22 @@ impl Supa {
         name: &str,
         body: Value,
     ) -> Result<Value, ErrorCode> {
+        self.rpc_as(Some(session), name, body).await
+    }
+
+    /// As `rpc`, or as a visitor without an account when `session` is `None`.
+    pub(crate) async fn rpc_as(
+        &self,
+        session: Option<&Session>,
+        name: &str,
+        body: Value,
+    ) -> Result<Value, ErrorCode> {
+        let token = session.map_or(self.config.anon_key.as_str(), |s| s.access_token.as_str());
         let res = self
             .http
             .post(format!("{}/rest/v1/rpc/{name}", self.config.url))
             .header("apikey", &self.config.anon_key)
-            .bearer_auth(&session.access_token)
+            .bearer_auth(token)
             .json(&body)
             .send()
             .await

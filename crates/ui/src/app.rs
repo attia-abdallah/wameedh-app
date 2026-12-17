@@ -1711,6 +1711,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::workshop_editor::WorkshopEditorPreview screen="wp" state=state /></main> }
             .into_any();
     }
+    // address: #wh-{full,visitor,nothing,loading,offline,error,long}[-ar|-fr][-day][-phone] | P1.01 Workshops | Figma's week of 6 Dec (73:27439, 73:26936) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#wh-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::workshops_home::WorkshopsHomePreview state=state /></main> }
+            .into_any();
+    }
     // address: #up-all[-ar|-fr][-day][-phone] | P1.24 Upload states | Figma's five rows (453:47038) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -2193,6 +2221,92 @@ fn AppShell(
         TabId::Workshops
     });
     let pc_section = RwSignal::new(if start_on_me { "me" } else { "workshops" });
+    // P1.01 Workshops: the week around `wh_around`, kept on the device for offline (the
+    // week loaded last and when).
+    use crate::screens::workshops_home::{WeekState, WorkshopsHome};
+    let wh_today = {
+        let d = js_sys::Date::new_0();
+        wameedh_core::date::Day {
+            year: d.get_full_year() as i32,
+            month: (d.get_month() + 1) as u8,
+            day: d.get_date() as u8,
+        }
+    };
+    let wh_around = RwSignal::new(wh_today.iso());
+    let wh_state = RwSignal::new(WeekState::Loading);
+    let wh_chosen = RwSignal::new(None::<String>);
+    let wh_loaded_at = RwSignal::new(None::<String>);
+    let wh_store = move || window().local_storage().ok().flatten();
+    let load_wh = move || {
+        let around = wh_around.get_untracked();
+        leptos::task::spawn_local(async move {
+            let Some(supa) = crate::session::supa() else {
+                wh_state.set(WeekState::Error("D-503".into()));
+                return;
+            };
+            let session = account.session.get_untracked();
+            match supa.workshops_week(session.as_ref(), &around).await {
+                Ok(w) => {
+                    if let (Some(st), Ok(json)) = (wh_store(), serde_json::to_string(&w)) {
+                        let d = js_sys::Date::new_0();
+                        let _ = st.set_item("wameedh.week", &json);
+                        let _ = st.set_item(
+                            "wameedh.week.at",
+                            &format!("{:02}:{:02}", d.get_hours(), d.get_minutes()),
+                        );
+                    }
+                    wh_state.set(WeekState::Ready(Box::new(w)));
+                }
+                Err(code) => {
+                    // Offline: the week loaded last, when it's this one.
+                    let saved = wh_store()
+                        .and_then(|st| st.get_item("wameedh.week").ok().flatten())
+                        .and_then(|j| serde_json::from_str::<wameedh_supa::workshops::Week>(&j).ok())
+                        .filter(|w| {
+                            let first = wameedh_core::date::Day::parse(&w.first);
+                            let asked = wameedh_core::date::Day::parse(&around);
+                            matches!((first, asked), (Some(f), Some(a)) if a >= f && a < f.add_days(7))
+                        });
+                    match saved {
+                        Some(w) if code == wameedh_core::ErrorCode::D503 => {
+                            wh_loaded_at.set(
+                                wh_store()
+                                    .and_then(|st| st.get_item("wameedh.week.at").ok().flatten()),
+                            );
+                            wh_state.set(WeekState::Ready(Box::new(w)));
+                        }
+                        _ => wh_state.set(WeekState::Error(code.as_str().into())),
+                    }
+                }
+            }
+        });
+    };
+    let wh_week = Callback::new(move |by: i32| {
+        let Some(d) = wameedh_core::date::Day::parse(&wh_around.get_untracked()) else {
+            return;
+        };
+        wh_around.set(d.add_days(7 * by).iso());
+        wh_chosen.set(None);
+        wh_state.set(WeekState::Loading);
+        load_wh();
+    });
+    let wh_retry = Callback::new(move |_| {
+        wh_state.set(WeekState::Loading);
+        load_wh();
+    });
+    // Loads when Workshops is first shown, and again after signing in or out.
+    Effect::new(move |_| {
+        let _ = account.signed_in();
+        if tab.get() == TabId::Workshops || pc_section.get() == "workshops" {
+            load_wh();
+        }
+    });
+    let workshops_home = move |phone: bool| {
+        view! {
+            <WorkshopsHome state=wh_state phone=phone offline=offline loaded_at=wh_loaded_at
+                chosen=wh_chosen around=wh_around on_week=wh_week on_retry=wh_retry />
+        }
+    };
     // The phone's Manage tab shows for anyone holding a power (the app admin holds all).
     let who = Signal::derive(move || {
         if account.signed_in() && account.powers.with(|p| p.any()) {
@@ -5265,6 +5379,7 @@ fn AppShell(
                         <PhoneShell who=who selected=tab
                             bare=Signal::derive(move || tab.get() == TabId::Me || phone_tool.get().is_some())
                             inbox=0u32 offline=false on_inbox=nothing on_search=nothing>
+                            <Show when=move || tab.get() == TabId::Workshops>{workshops_home(true)}</Show>
                             <Show when=move || tab.get() == TabId::Me>{me(true)}</Show>
                             <Show when=move || tab.get() == TabId::Manage && phone_tool.get().is_none()>
                                 <crate::screens::manage::Manage tools=manage_tools
@@ -5325,6 +5440,7 @@ fn AppShell(
                     </Show>
                 }>
                     <PcShell expanded=sidebar tools=manage_tools selected=pc_section pages=palette_pages>
+                        <Show when=move || pc_section.get() == "workshops">{workshops_home(false)}</Show>
                         <Show when=move || pc_section.get() == "me">{me(false)}</Show>
                         <Show when=move || pc_section.get() == "people" && grant_open.get()>
                             <GrantRight state=grant_state people=grant_people failed=grant_failed phone=false

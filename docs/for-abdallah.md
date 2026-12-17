@@ -23,6 +23,11 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 **Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
 
+## To review: the Workshops home, built (17 Dec, night)
+The Workshops tab now shows the week (the timetable you picked, "home B"): on PC a column per day with each session as a card ("14:00, Embedded Systems, session 1, A103, open to apply"), Previous week and Next week; on a phone the days as a strip with a dot on days that have something, then the chosen day's sessions by time. A day with nothing says "Nothing on Monday" and names the next session. Visitors without an account see what anyone can see. Offline, the week loaded last shows with "This week is from 09:40 today". Debug pages: `#wh-full`, `#wh-full-phone`, `#wh-nothing-phone`, `#wh-visitor-phone`, `#wh-offline`, `#wh-loading`, `#wh-error`.
+- **Decisions taken:** the week starts Saturday (R98) but shows Sunday to Thursday, with Friday or Saturday only when something is on them. Each session says where applying stands for you: open to apply, closes tonight, members, chosen people, applications closed ("closed" isn't drawn; I added it so a closed workshop doesn't look open). A long name shows in full instead of being cut.
+- **Not yet:** "you're in" (needs applications, P1.04 and P1.05); tapping a session opens its workshop page (P1.03, next); changing weeks on a phone (not drawn: to draw, maybe a swipe); "See past workshops" (no screen planned yet).
+
 ## Summary of 17 Dec, evening (what I told you in chat, for review)
 **Your People request** is under "First to tackle after the plan" (next to the Edit button you'd already asked for), not built now: new ideas mid-build wait until the plan is done. How I read it:
 1. An Edit button on someone's profile in People; editing covers everything about them, including what they filled in themselves.

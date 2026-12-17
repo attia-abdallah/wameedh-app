@@ -1370,3 +1370,46 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 }
 /* P1.24's debug page: the rows 624 wide, 16 between (453:47038). */
 .up-rows { display: flex; flex-direction: column; gap: var(--space-16); inline-size: 100%; max-inline-size: 624px; }
+
+/* P1.01 Workshops (73:27439): 28/40 in; the head with the week buttons at its end; a column
+   per day (16 between), "7 Mon, today" over the cards (Surface, radius 12, 12/12 in). */
+.wh { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-16); padding: 28px var(--space-40) var(--space-40); box-sizing: border-box; overflow-y: auto; }
+.wh-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-16); }
+.wh-heading { display: flex; flex-direction: column; gap: var(--space-4); min-inline-size: 0; }
+.wh-title { margin: 0; color: var(--ink); }
+.wh-week { margin: 0; color: var(--copy); }
+.wh-weeks { display: flex; gap: var(--space-12); flex: none; }
+.wh-days { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-12); }
+.wh-day { display: flex; flex-direction: column; gap: var(--space-8); min-inline-size: 0; }
+.wh-day-head { margin: 0 0 var(--space-8); display: flex; align-items: baseline; gap: var(--space-8); font: inherit; }
+.wh-day-number { color: var(--ink); }
+.wh-day-name, .wh-nothing { margin: 0; color: var(--copy); }
+.wh-card { display: flex; flex-direction: column; gap: 2px; padding: var(--space-12); border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline); }
+.wh-time { color: var(--ink); margin-block-end: var(--space-4); }
+.wh-name { color: var(--ink); overflow-wrap: break-word; }
+.wh-caption { color: var(--copy); }
+.wh-loading { display: flex; flex-direction: column; gap: var(--space-16); }
+.wh-skel { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12); border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline); }
+.wh-skel-picture { inline-size: 310px; max-inline-size: 100%; block-size: 176px; border-radius: 12px; }
+.wh-skel-line { inline-size: 220px; block-size: 14px; border-radius: 6px; }
+.wh-skel-short { inline-size: 160px; block-size: 10px; border-radius: 6px; }
+/* The phone (73:26936): 16 in; the day strip (raised for the chosen day, radius 12); the
+   chosen day's sessions by time, a 2 px line before each, bright for "you're in". */
+.wh-phone { padding: var(--space-12) var(--space-16) var(--space-24); gap: var(--space-12); }
+.wh-strip { display: flex; justify-content: space-between; padding-block-end: var(--space-16); box-shadow: inset 0 -1px 0 var(--hairline); }
+.wh-strip-day { all: unset; box-sizing: border-box; flex: 0 1 70px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--space-12) 0 var(--space-8); border-radius: 12px; color: var(--copy); cursor: pointer; }
+.wh-strip-day:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wh-strip-on { background: var(--raised); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--ink); }
+.wh-strip-number { color: inherit; }
+.wh-dot { inline-size: 4px; block-size: 4px; border-radius: 50%; }
+.wh-dot-on { background: currentColor; }
+.wh-list { display: flex; flex-direction: column; }
+.wh-slot { display: flex; gap: var(--space-16); padding-block: var(--space-12); }
+.wh-slot + .wh-slot { box-shadow: inset 0 1px 0 var(--hairline); }
+.wh-slot-time { flex: none; inline-size: 44px; white-space: nowrap; color: var(--copy); }
+.wh-slot-items { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-12); }
+.wh-item { display: flex; flex-direction: column; gap: 2px; padding-inline-start: var(--space-12); box-shadow: inset 1px 0 0 var(--hairline); }
+[dir="rtl"] .wh-item { box-shadow: inset -1px 0 0 var(--hairline); }
+.wh-item-in { box-shadow: inset 3px 0 0 var(--ink); padding-inline-start: var(--space-16); }
+[dir="rtl"] .wh-item-in { box-shadow: inset -3px 0 0 var(--ink); }
+.wh-phone .state-block { margin-block-start: var(--space-32); }

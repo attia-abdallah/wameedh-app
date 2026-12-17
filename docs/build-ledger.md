@@ -335,13 +335,13 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 
 | Screen | State | Devices | Figma (phone / pc) | Built | Matched |
 |---|---|---|---|---|---|
-| P1.01 Workshops | full | phone, pc | 73:26936 / 73:27439 | | |
-| P1.01 Workshops | visitor | phone | 73:27025 | | |
-| P1.01 Workshops | day with nothing | phone | 73:27139 | | |
-| P1.01 Workshops | loading | phone, pc | 73:27239 / 138:103353 | | |
-| P1.01 Workshops | offline | phone, pc | 73:27344 / 138:103705 | | |
-| P1.01 Workshops | error | phone, pc | 138:103171 / 138:103536 | | |
-| P1.01 Workshops | long text | phone | 138:103267 | | |
+| P1.01 Workshops | full | phone, pc | 73:26936 / 73:27439 | yes | 17 Dec: `#wh-full`, `#wh-full-phone`. The week from Saturday (R98); Sunday to Thursday always, Friday and Saturday when something is on. Previous and Next week on PC; the phone shows the week of today (changing weeks on a phone isn't drawn). "You're in" comes with applications (P1.04, P1.05); a session opens its workshop page with P1.03 |
+| P1.01 Workshops | visitor | phone | 73:27025 | yes | 17 Dec: `#wh-visitor-phone`. Without an account: what anyone can see, "open to apply" (applying asks to sign in) |
+| P1.01 Workshops | day with nothing | phone | 73:27139 | yes | 17 Dec: `#wh-nothing-phone`. Names the next session. See past workshops waits for its screen (not in the plan's screens yet) |
+| P1.01 Workshops | loading | phone, pc | 73:27239 / 138:103353 | yes | 17 Dec: `#wh-loading` |
+| P1.01 Workshops | offline | phone, pc | 73:27344 / 138:103705 | yes | 17 Dec: `#wh-offline`. The week loaded last is kept on the device, with its time |
+| P1.01 Workshops | error | phone, pc | 138:103171 / 138:103536 | yes | 17 Dec: `#wh-error` |
+| P1.01 Workshops | long text | phone | 138:103267 | yes | 17 Dec: `#wh-long-phone`. A long name wraps in full (Figma cuts it at two lines with …; the whole name reads better, kept) |
 | P1.02 Search | full | phone, pc | 53:1995 / 453:93698 | | |
 | P1.02 Search | empty, recent | phone, pc | 53:2039 / 453:93885 | | |
 | P1.02 Search | no results | phone, pc | 53:2079 / 453:94067 | | |
