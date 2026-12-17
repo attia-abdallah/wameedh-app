@@ -23,6 +23,18 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 **Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
 
+## Summary of 17 Dec, late night (what I told you in chat, for review)
+**Done:** the month view and events over several days, drawn in Figma first, then built; pushed, CI passed, the database change (`sessions_several_days`) is live.
+- **Week / Month switch:** week stays the default; Previous and Next move by a week or a month.
+- **Events over several days:** "IGEE Robotics Days, Sun 6 to Tue 8" is one bar across those days, in the week and the month. On a phone it comes first in each of its days' lists, under "Days".
+- **Month on PC:** Saturday to Friday, two sessions a day then "1 more"; a hackathon crossing into the next week carries on in the next row. **Month on phone:** a grid of days with dots; tap a day to see its list.
+- **Session editor:** a new **Last day** field after Date, Start and End.
+- **Who sees what:** an event only for the board stays visible only to the board (same audience rules as workshops).
+- **In Figma** (P1.01 page): PC week with the bar, PC month, phone week and month; Last day on the PC session editor. Phone session editor with Last day not drawn yet.
+- **Decisions taken:** picking the first day as Last day makes it one day again (no clear button); "1 more" isn't clickable yet (opens the day once P1.03 exists); room clashes are still checked on a session's first day only.
+- **Not yet:** clicking an item opens nothing yet (workshop page P1.03; your ticket with P1.06, P1.07).
+- **"Planned ahead, details soon":** drawn in the month as "Year-end meeting, Details soon, board", not built; it needs a "planned" step between draft and published. My proposal was: Publish asks only for a name and a date; until the rest is filled it shows "Details soon" and nobody can apply. **Your answer (17 Dec): "nah skip to planned ahead thingy then".** I read it as: skip it for now, keep it for later; it's in "First to tackle after the plan". If you meant "build it now", say so and I'll do it next.
+
 ## To review: month view and events over several days, drawn and built (17 Dec, night)
 You asked for it now. Drawn in Figma first (P1.01 page: PC week 826:405, PC month 827:336, phone month 828:433, phone week 828:631; session editor 829:515), then built. Debug pages: `#wh-several`, `#wh-month`, `#wh-several-phone`, `#wh-month-phone`, `#wse-full`.
 - **Week / Month switch** at the top (week stays the default). Previous and Next move by a week or a month. On a phone, "Week" and "Month" sit at the end of the line under the title.
@@ -174,6 +186,7 @@ To check in the app (app.wameedh.tech updates by itself a few minutes after CI p
 - **Preparation tickets sent by hand:** written into the vision (7.2); drawn in Figma and built with the tickets step (P1.22).
 
 ## First to tackle after the plan (you, 15 Dec)
+- **Planned ahead, details soon (you, 17 Dec, skipped for now).** An event shown to its audience (everyone, members, only the board) months ahead, before its details or applications are ready: "Year-end meeting, Details soon, board" (drawn in 827:336). Proposal: Publish asks only for a name and a date; until the rest is filled it shows "Details soon" and nobody can apply. To settle with you: draft vs planned vs published.
 
 - **Done 16 Dec:** **Fonts: choose where an uploaded font can be used (you, 16 Dec).** When a font is uploaded, a step opens where you tick which kinds of text it may be used for (for example titles, body, Arabic, code). Then, back on Fonts, opening the chooser for one of those kinds lists the new font there, ready to pick; kinds you didn't tick don't offer it. How I read it, to confirm. Drawn in Figma first (the step after the upload, the chooser listing it), then built. Separately, the display glitch you saw (the Arabic chooser wider than the screen in English) is a bug, fixed now, not waiting.
 
