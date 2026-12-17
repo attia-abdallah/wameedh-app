@@ -123,6 +123,12 @@ To check in the app (app.wameedh.tech updates by itself a few minutes after CI p
 
 - **A clear Edit button on someone's profile (P0.31 Person page).** It takes the place where Suspend and Close the account sit now (that spot is the right one for the main action). Suspend and Close the account move elsewhere; your first idea: they show at the top, where they are now, once Edit is clicked. Goes with "the app admin changes anyone's information" (For later, 14 Dec). Drawn in Figma first, then built.
 
+- **Someone's profile in People: Edit, their own admin fields, and what's waiting on them (you, 17 Dec).** Three parts, on the Person page (P0.31), opened from People:
+  1. **An Edit button** on the profile (same as the Edit button above, now confirmed). Editing covers everything about them, including what they filled in themselves (the 14 Dec wish).
+  2. **Admin fields just for this person.** In "Filled by admins", while editing, Add a field creates an entry that exists only on this person (a name, an answer type, the answer), without adding it to the club-wide list. How I read it: it shows only on their page, with the club-wide fields; it can be removed; the people power (edit) adds them. Goes with the per-person questions idea above.
+  3. **"Waiting on them": what's still open about this person**, as a section on their page: they applied to a workshop, they asked to join the club, and other open requests as later phases add them. Each line names what and when, with **Accept** and **Decline** right there (the same decision as in the workshop's applications, P2, and in membership requests, so it's recorded the same way and they're told the same way). Lines leave once decided or no longer relevant (the workshop is over). Who sees which line follows the powers (workshops, people).
+  Figma first, then built after the plan, with the Edit button. Accepting from there needs the applications screens (phase 2) and membership requests to exist first.
+
 - **Profile questions: rich text and a picture or video in a question (you, 16 Dec).** When writing a question: bold, italic and links in its text, and a picture or video under it to explain it. How I read it: the question's text (and its help line) get the same small formatting toolbar as Send a notification (bold, italic, link), and an optional "Add a picture or video" uploaded to Drive like a profile photo; Complete your profile shows them under the question. Drawn in Figma first (the editor and how members see it), then built.
 
 ## Ideas to weigh (not decided)
