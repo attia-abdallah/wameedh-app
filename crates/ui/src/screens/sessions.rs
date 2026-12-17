@@ -65,6 +65,8 @@ pub struct SessionsForm {
     pub editing: RwSignal<Option<Option<usize>>>,
     pub title: RwSignal<String>,
     pub day: RwSignal<String>,
+    /// The last day, when the session lasts several (17 Dec); empty for one day.
+    pub ends_day: RwSignal<String>,
     pub starts: RwSignal<String>,
     pub ends: RwSignal<String>,
     pub room: RwSignal<String>,
@@ -104,6 +106,7 @@ impl SessionsForm {
             editing: RwSignal::new(None),
             title: RwSignal::new(String::new()),
             day: RwSignal::new(String::new()),
+            ends_day: RwSignal::new(String::new()),
             starts: RwSignal::new(String::new()),
             ends: RwSignal::new(String::new()),
             room: RwSignal::new(String::new()),
@@ -144,6 +147,7 @@ impl SessionsForm {
             .unwrap_or_default();
         self.title.set(s.title.unwrap_or_default());
         self.day.set(s.day.unwrap_or_default());
+        self.ends_day.set(s.ends_day.unwrap_or_default());
         self.starts.set(s.starts.unwrap_or_default());
         self.ends.set(s.ends.unwrap_or_default());
         self.room.set(
@@ -153,6 +157,14 @@ impl SessionsForm {
         self.prepare.set(s.prepare.unwrap_or_default());
         self.edit_state.set(EditState::Idle);
         self.editing.set(Some(which));
+    }
+
+    /// The last day when it's after the first: a last day on the first is one day.
+    pub fn last_day(&self) -> Option<String> {
+        let first = Day::parse(&self.day.get_untracked())?;
+        Day::parse(&self.ends_day.get_untracked())
+            .filter(|d| *d > first)
+            .map(Day::iso)
     }
 
     /// The session as the editor holds it.
@@ -174,6 +186,7 @@ impl SessionsForm {
             id,
             title: opt(self.title),
             day: opt(self.day),
+            ends_day: self.last_day(),
             starts: opt(self.starts),
             ends: opt(self.ends),
             // The default room is no room of its own.
@@ -300,6 +313,7 @@ impl SessionsForm {
             id: s.id.clone(),
             title: s.title.clone(),
             day: pick(own.map(|t| &t.day), &s.day),
+            ends_day: s.ends_day.clone(),
             starts: pick(own.map(|t| &t.starts), &s.starts),
             ends: pick(own.map(|t| &t.ends), &s.ends),
             room: own
@@ -453,8 +467,18 @@ fn sep(lang: Lang) -> &'static str {
 /// "Tue 8 Dec, 14:00 to 16:00, A103", "… Lab B12 (room changed)"; empty parts are left out.
 pub fn session_line(lang: Lang, s: &WorkshopSession, default_room: &str) -> String {
     let mut parts = Vec::new();
-    if let Some(d) = s.day.as_deref().and_then(Day::parse) {
-        parts.push(d.short_with_weekday(lang));
+    let first = s.day.as_deref().and_then(Day::parse);
+    let last = s.ends_day.as_deref().and_then(Day::parse);
+    match (first, last) {
+        // Over several days: "Sun 6 Dec to Tue 8 Dec".
+        (Some(a), Some(b)) if b > a => {
+            let mut x = FluentArgs::new();
+            x.set("from", a.short_with_weekday(lang));
+            x.set("to", b.short_with_weekday(lang));
+            parts.push(t(lang, "wh-span", Some(&x)));
+        }
+        (Some(a), _) => parts.push(a.short_with_weekday(lang)),
+        _ => {}
     }
     match (s.starts.as_deref(), s.ends.as_deref()) {
         (Some(a), Some(b)) => {
@@ -1191,6 +1215,22 @@ fn SessionEditor(
             .map(|d| d.short_with_weekday(ui.lang.get()))
             .unwrap_or_default()
     });
+    // Last day (829:515): its own calendar, the first day shown faint; picking the first
+    // day again makes it one day.
+    let last_picker = RwSignal::new(false);
+    let last_focus = RwSignal::new("date");
+    let (spare_start, spare_end) = (RwSignal::new(String::new()), RwSignal::new(String::new()));
+    let last_shown = Signal::derive(move || {
+        let first = Day::parse(&form.day.get());
+        Day::parse(&form.ends_day.get())
+            .filter(|d| first.is_some_and(|f| *d > f))
+            .map(|d| d.short_with_weekday(ui.lang.get()))
+            .unwrap_or_default()
+    });
+    let first_marked = Signal::derive(move || {
+        let d = form.day.get();
+        if d.is_empty() { Vec::new() } else { vec![d] }
+    });
     // Changing the time or the room clears what the last save said about them.
     Effect::new(move |was: Option<(String, String, String, String)>| {
         let now = (
@@ -1214,7 +1254,10 @@ fn SessionEditor(
         if form.edit_state.get_untracked() == EditState::Saving {
             return;
         }
-        if !ends_after(&form.starts.get_untracked(), &form.ends.get_untracked()) {
+        // Over several days the end is on the last day, so it may be before the start.
+        if form.last_day().is_none()
+            && !ends_after(&form.starts.get_untracked(), &form.ends.get_untracked())
+        {
             form.edit_state.set(EditState::EndBeforeStart);
             return;
         }
@@ -1238,6 +1281,11 @@ fn SessionEditor(
                     <PickBox label=tr("ws-date") shown=day_shown on_click=open_picker("date") />
                     <PickBox label=tr("ws-start") shown=form.starts on_click=open_picker("start") />
                     <PickBox label=tr("ws-end") shown=form.ends on_click=open_picker("end") />
+                    <PickBox label=tr("ws-last-day") shown=last_shown
+                        on_click=Callback::new(move |_| {
+                            last_focus.set("date");
+                            last_picker.set(true)
+                        }) />
                 </div>
                 <RoomField label=tr("ws-room") value=form.room rooms=form.rooms disabled=disabled />
                 <TextField label=tr("ws-prepare") value=form.prepare disabled=disabled autocomplete="off" />
@@ -1253,6 +1301,8 @@ fn SessionEditor(
             })}
             <DateTimeSheet open=picker day=form.day starts=form.starts ends=form.ends
                 marked=marked focus=focus />
+            <DateTimeSheet open=last_picker day=form.ends_day starts=spare_start ends=spare_end
+                marked=first_marked focus=last_focus />
         </div>
     }
 }
@@ -1549,6 +1599,7 @@ pub fn sample(form: &SessionsForm, state: &str) {
             id: day.into(),
             title: Some(title.into()),
             day: Some(day.into()),
+            ends_day: None,
             starts: Some(starts.into()),
             ends: Some(ends.into()),
             room: room.map(str::to_string),

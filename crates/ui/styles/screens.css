@@ -1221,9 +1221,9 @@ button.handover-body { cursor: pointer; }
 .aud-in-pane .wb-save { margin-block-start: var(--space-8); }
 /* P1.15 Sessions and rooms (453:10131) and the session editor (453:10378): Date, Start and End
    side by side (16 between); Save then Delete the session. */
-.ws-when { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-16); }
+.ws-when { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-16); }
 .ws-when .field-input { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wb-phone .ws-when { gap: var(--space-12); }
+.wb-phone .ws-when { gap: var(--space-12); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ws-actions { gap: var(--space-8); }
 /* P1.16 A (453:20620): seven columns from Sunday; the chosen day filled with ink, the
    workshop's other session days faint; Start and End as two boxes, the one being set
@@ -1375,7 +1375,7 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
    per day (16 between), "7 Mon, today" over the cards (Surface, radius 12, 12/12 in). */
 .wh { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-16); padding: 28px var(--space-40) var(--space-40); box-sizing: border-box; overflow-y: auto; }
 .wh-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-16); }
-.wh-heading { display: flex; flex-direction: column; gap: var(--space-4); min-inline-size: 0; }
+.wh-heading { flex: 1; display: flex; flex-direction: column; gap: var(--space-4); min-inline-size: 0; }
 .wh-title { margin: 0; color: var(--ink); }
 .wh-week { margin: 0; color: var(--copy); }
 .wh-weeks { display: flex; gap: var(--space-12); flex: none; }
@@ -1413,3 +1413,29 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .wh-item-in { box-shadow: inset 3px 0 0 var(--ink); padding-inline-start: var(--space-16); }
 [dir="rtl"] .wh-item-in { box-shadow: inset -3px 0 0 var(--ink); }
 .wh-phone .state-block { margin-block-start: var(--space-32); }
+/* P1.01 week or month (826:405, 827:336, 828:631, 828:433). */
+.wh-switch { display: flex; gap: var(--space-4); flex: none; }
+.wh-band { display: grid; grid-template-columns: repeat(var(--wh-n), minmax(0, 1fr)); column-gap: var(--space-12); row-gap: var(--space-8); }
+.wh-band:empty { display: none; }
+.wh-month { display: flex; flex-direction: column; }
+.wh-month-heads { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding-block-end: var(--space-8); }
+.wh-month-head { padding-inline: var(--space-8); color: var(--copy); }
+.wh-month-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: min-content; align-content: start; row-gap: var(--space-4); min-block-size: 118px; padding-block: var(--space-8); box-sizing: border-box; box-shadow: inset 0 1px 0 var(--hairline); }
+.wh-month-number { grid-row: 1; padding-inline: var(--space-8); color: var(--ink); }
+.wh-month-out { opacity: 0.4; }
+.wh-month-bar { display: flex; gap: var(--space-8); min-inline-size: 0; margin-inline: var(--space-4); padding: 2px var(--space-8); border-radius: 8px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline); color: var(--ink); white-space: nowrap; overflow: hidden; }
+.wh-month-bar-room { color: var(--copy); }
+.wh-month-items { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; padding-inline: var(--space-8); }
+.wh-month-line { color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wh-month-more { color: var(--copy); }
+.wh-head-phone { align-items: center; }
+.wh-picks { display: flex; gap: var(--space-20); flex: none; }
+.wh-pick { all: unset; cursor: pointer; color: var(--copy); }
+.wh-pick-on { color: var(--ink); }
+.wh-pick:focus-visible, .wh-grid-day:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wh-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px 6px; padding-block-end: var(--space-16); box-shadow: inset 0 -1px 0 var(--hairline); }
+.wh-grid-head { padding-block-end: var(--space-8); text-align: center; color: var(--copy); }
+.wh-grid-day { all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 2px; min-block-size: 46px; padding-block: 6px var(--space-4); border-radius: 12px; color: var(--ink); cursor: pointer; }
+.wh-grid-day.wh-month-out { cursor: default; opacity: 0.4; }
+.wh-grid-day.wh-strip-on { background: var(--raised); box-shadow: inset 0 0 0 1px var(--hairline); }
+.wh-grid-today { color: var(--copy); line-height: 1; }

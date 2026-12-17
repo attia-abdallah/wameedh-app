@@ -342,6 +342,8 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.01 Workshops | offline | phone, pc | 73:27344 / 138:103705 | yes | 17 Dec: `#wh-offline`. The week loaded last is kept on the device, with its time |
 | P1.01 Workshops | error | phone, pc | 138:103171 / 138:103536 | yes | 17 Dec: `#wh-error` |
 | P1.01 Workshops | long text | phone | 138:103267 | yes | 17 Dec: `#wh-long-phone`. A long name wraps in full (Figma cuts it at two lines with …; the whole name reads better, kept) |
+| P1.01 Workshops | week, several days | phone, pc | 828:631 / 826:405 | yes | 17 Dec (abdallah: "an event from date to date shows like in Google Calendar"): `#wh-several`, `#wh-several-phone`. One bar across its days above the columns, stacked in lanes; on a phone under "Days" first, with "Sun 6 to Tue 8" in its line. Friday shows when something lasts over it |
+| P1.01 Workshops | month | phone, pc | 828:433 / 827:336 | yes | 17 Dec: `#wh-month`, `#wh-month-phone`. Week / Month switch (week the default); the weeks from Saturday that hold the month; bars across days, two sessions a day then "1 more"; on a phone a grid with dots, the chosen day's list under it. Offline keeps the month loaded last too |
 | P1.02 Search | full | phone, pc | 53:1995 / 453:93698 | | |
 | P1.02 Search | empty, recent | phone, pc | 53:2039 / 453:93885 | | |
 | P1.02 Search | no results | phone, pc | 53:2079 / 453:94067 | | |
@@ -422,6 +424,7 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.15 Session editor | full | phone, pc | 58:3692 / 453:10378 | | |
 | P1.15 Session editor | room taken | phone, pc | 140:12345 / 453:11662 | | |
 | P1.15 Session editor | end before start | phone, pc | 140:12413 / 453:11936 | | |
+| P1.15 Session editor | last day | pc | 829:515 | yes | 17 Dec: `#wse-full`. Last day after Date, Start, End; its own calendar with the first day faint; picking the first day again makes it one day. Over several days the end time is on the last day, so it may be before the start. Phone puts the four boxes two by two (no phone frame drawn yet) |
 | P1.15 Session editor | saving | phone, pc | 140:12481 / 453:12210 | | |
 | P1.16 Date and time | A sheet with calendar | phone, pc | 58:3756 / 453:20620 | | |
 | P1.16 Date and time | B dial with the start shown faint | phone, pc | 58:3867 / 453:20923 | | |

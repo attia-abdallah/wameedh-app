@@ -177,7 +177,7 @@ Titles, badges, certificates, points. Level (L1 to M2) and group.
 - Each person also has a reliability record: how often they were accepted and didn't come, justified absences, and so on (section 7.7).
 
 ### 6.4 Schedules and availability
-**[Decided 8 Dec, R98]** The week starts on Saturday. **[17 Dec, abdallah]** Saturday is a normal school day; only Friday is the weekend: the Workshops week shows Saturday to Thursday, and Friday only when something is on it.
+**[Decided 8 Dec, R98]** The week starts on Saturday. **[17 Dec, abdallah]** Saturday is a normal school day; only Friday is the weekend: the Workshops week shows Saturday to Thursday, and Friday only when something is on it. **[17 Dec, abdallah]** The Workshops timetable has a Week / Month switch (week the default); a session can last several days (a last day after its first) and shows as one bar across them, like Google Calendar.
 
 - The app admin (and people given the power) uploads the default **academic timetable** for each level and group. It's the default and doesn't reflect weekly changes.
 - The admin also uploads the **academic year calendar**: holidays, exams, tests (contrôles), Ramadan, and so on.

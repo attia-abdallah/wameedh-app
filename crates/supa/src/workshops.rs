@@ -65,6 +65,9 @@ pub struct WorkshopSession {
     /// As 2026-12-07.
     #[serde(default)]
     pub day: Option<String>,
+    /// The last day, when the session lasts several (17 Dec); its end time is on that day.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ends_day: Option<String>,
     #[serde(default)]
     pub starts: Option<String>,
     #[serde(default)]
@@ -283,6 +286,9 @@ pub struct WeekItem {
     pub title: Option<String>,
     /// As 2026-12-08.
     pub day: String,
+    /// The last day, when it lasts several: drawn as one bar across them.
+    #[serde(default)]
+    pub ends_day: Option<String>,
     /// As 14:00.
     #[serde(default)]
     pub starts: Option<String>,
@@ -313,6 +319,19 @@ pub struct Week {
     pub next: Option<WeekNext>,
 }
 
+/// P1.01 month: the weeks (from Saturday) that hold the month's days.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct Month {
+    /// Its first day, as 2026-12-01.
+    pub month: String,
+    /// The Saturday the grid starts on, and the Friday it ends on.
+    pub first: String,
+    pub last: String,
+    pub today: String,
+    #[serde(default)]
+    pub items: Vec<WeekItem>,
+}
+
 /// P1.23: what publishing gives back.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 pub struct Published {
@@ -331,6 +350,18 @@ impl Supa {
     ) -> Result<Week, ErrorCode> {
         let v = self
             .rpc_as(session, "workshops_week", json!({ "around": day }))
+            .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P1.01: the month around `day`, signed in or as a visitor.
+    pub async fn workshops_month(
+        &self,
+        session: Option<&Session>,
+        day: &str,
+    ) -> Result<Month, ErrorCode> {
+        let v = self
+            .rpc_as(session, "workshops_month", json!({ "around": day }))
             .await?;
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
     }

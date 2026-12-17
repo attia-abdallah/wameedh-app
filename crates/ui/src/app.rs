@@ -2236,44 +2236,85 @@ fn AppShell(
     let wh_state = RwSignal::new(WeekState::Loading);
     let wh_chosen = RwSignal::new(None::<String>);
     let wh_loaded_at = RwSignal::new(None::<String>);
+    let wh_monthly = RwSignal::new(false);
     let wh_store = move || window().local_storage().ok().flatten();
     let load_wh = move || {
         let around = wh_around.get_untracked();
+        let monthly = wh_monthly.get_untracked();
         leptos::task::spawn_local(async move {
+            use wameedh_core::date::Day;
+            use wameedh_supa::workshops::{Month, Week};
             let Some(supa) = crate::session::supa() else {
                 wh_state.set(WeekState::Error("D-503".into()));
                 return;
             };
             let session = account.session.get_untracked();
-            match supa.workshops_week(session.as_ref(), &around).await {
-                Ok(w) => {
-                    if let (Some(st), Ok(json)) = (wh_store(), serde_json::to_string(&w)) {
+            let key = if monthly {
+                "wameedh.month"
+            } else {
+                "wameedh.week"
+            };
+            let got = if monthly {
+                supa.workshops_month(session.as_ref(), &around)
+                    .await
+                    .map(|m| WeekState::Month(Box::new(m)))
+            } else {
+                supa.workshops_week(session.as_ref(), &around)
+                    .await
+                    .map(|w| WeekState::Ready(Box::new(w)))
+            };
+            // Stale: the week or month changed while this one loaded.
+            if wh_around.get_untracked() != around || wh_monthly.get_untracked() != monthly {
+                return;
+            }
+            match got {
+                Ok(st) => {
+                    let json = match &st {
+                        WeekState::Ready(w) => serde_json::to_string(w).ok(),
+                        WeekState::Month(m) => serde_json::to_string(m).ok(),
+                        _ => None,
+                    };
+                    if let (Some(store), Some(json)) = (wh_store(), json) {
                         let d = js_sys::Date::new_0();
-                        let _ = st.set_item("wameedh.week", &json);
-                        let _ = st.set_item(
-                            "wameedh.week.at",
+                        let _ = store.set_item(key, &json);
+                        let _ = store.set_item(
+                            &format!("{key}.at"),
                             &format!("{:02}:{:02}", d.get_hours(), d.get_minutes()),
                         );
                     }
-                    wh_state.set(WeekState::Ready(Box::new(w)));
+                    wh_state.set(st);
                 }
                 Err(code) => {
-                    // Offline: the week loaded last, when it's this one.
+                    // Offline: the week or month loaded last, when it's this one.
+                    let asked = Day::parse(&around);
                     let saved = wh_store()
-                        .and_then(|st| st.get_item("wameedh.week").ok().flatten())
-                        .and_then(|j| serde_json::from_str::<wameedh_supa::workshops::Week>(&j).ok())
-                        .filter(|w| {
-                            let first = wameedh_core::date::Day::parse(&w.first);
-                            let asked = wameedh_core::date::Day::parse(&around);
-                            matches!((first, asked), (Some(f), Some(a)) if a >= f && a < f.add_days(7))
+                        .and_then(|st| st.get_item(key).ok().flatten())
+                        .and_then(|j| {
+                            if monthly {
+                                serde_json::from_str::<Month>(&j)
+                                    .ok()
+                                    .filter(|m| {
+                                        matches!((Day::parse(&m.month), asked),
+                                            (Some(f), Some(a)) if a.year == f.year && a.month == f.month)
+                                    })
+                                    .map(|m| WeekState::Month(Box::new(m)))
+                            } else {
+                                serde_json::from_str::<Week>(&j)
+                                    .ok()
+                                    .filter(|w| {
+                                        matches!((Day::parse(&w.first), asked),
+                                            (Some(f), Some(a)) if a >= f && a < f.add_days(7))
+                                    })
+                                    .map(|w| WeekState::Ready(Box::new(w)))
+                            }
                         });
                     match saved {
-                        Some(w) if code == wameedh_core::ErrorCode::D503 => {
+                        Some(st) if code == wameedh_core::ErrorCode::D503 => {
                             wh_loaded_at.set(
                                 wh_store()
-                                    .and_then(|st| st.get_item("wameedh.week.at").ok().flatten()),
+                                    .and_then(|s| s.get_item(&format!("{key}.at")).ok().flatten()),
                             );
-                            wh_state.set(WeekState::Ready(Box::new(w)));
+                            wh_state.set(st);
                         }
                         _ => wh_state.set(WeekState::Error(code.as_str().into())),
                     }
@@ -2285,7 +2326,12 @@ fn AppShell(
         let Some(d) = wameedh_core::date::Day::parse(&wh_around.get_untracked()) else {
             return;
         };
-        wh_around.set(d.add_days(7 * by).iso());
+        let next = if wh_monthly.get_untracked() {
+            d.month_shift(by)
+        } else {
+            d.add_days(7 * by)
+        };
+        wh_around.set(next.iso());
         wh_chosen.set(None);
         wh_state.set(WeekState::Loading);
         load_wh();
@@ -2294,17 +2340,27 @@ fn AppShell(
         wh_state.set(WeekState::Loading);
         load_wh();
     });
-    // Loads when Workshops is first shown, and again after signing in or out.
-    Effect::new(move |_| {
+    // Loads when Workshops is first shown, after signing in or out, and on Week or Month;
+    // the month opens on the chosen day's month, the week on the chosen day's week.
+    Effect::new(move |was: Option<bool>| {
         let _ = account.signed_in();
+        let monthly = wh_monthly.get();
+        if was.is_some_and(|w| w != monthly) {
+            if let Some(c) = wh_chosen.get_untracked() {
+                wh_around.set(c);
+            }
+            wh_state.set(WeekState::Loading);
+        }
         if tab.get() == TabId::Workshops || pc_section.get() == "workshops" {
             load_wh();
         }
+        monthly
     });
     let workshops_home = move |phone: bool| {
         view! {
             <WorkshopsHome state=wh_state phone=phone offline=offline loaded_at=wh_loaded_at
-                chosen=wh_chosen around=wh_around on_week=wh_week on_retry=wh_retry />
+                chosen=wh_chosen around=wh_around monthly=wh_monthly on_week=wh_week
+                on_retry=wh_retry />
         }
     };
     // The phone's Manage tab shows for anyone holding a power (the app admin holds all).
