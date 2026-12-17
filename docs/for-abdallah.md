@@ -23,6 +23,30 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 **Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
 
+## To review: English is the default (you, 17 Dec: "if i only write in english … it just shows them the thing in english")
+- **A question written only in English shows in English** to people using the app in French or Arabic: in the builder, the editor, the preview, and (with P1.04) the real form. No crash, no empty line. The same for help text, choices, scale words, grid rows and columns, and a picture's caption.
+- It already worked that way; now it's also safe when a translation is only spaces (it counts as missing), and when stored words somehow lack English (the page still opens). Two tests keep it that way.
+- **Fixed on the way:** an English question inside the Arabic app had its "?" on the wrong side ("?Why do you want to join"). Each question now lays out in its own language's direction.
+- English stays required: the editor won't save a question without it, and neither will the database.
+
+## Summary of 17 Dec (what I told you in chat, for review)
+**Done:** the language alert is fixed. Every question on the application form can be written in English, French and Arabic; applicants see their own language, English where one is missing. Built the question editor (P1.20) and the preview as an applicant (P1.21). P1.20 passed CI and its database change (`workshop_form_languages`) is applied.
+
+**The question editor (P1.20).** Redrawn in Figma first (816:501, 816:1435, 817:928, 817:1311, 817:1725), then built to match.
+- The question, its help text and every word inside it are typed in the three languages: choices, a scale's end words, a grid's rows and columns, a picture's caption. Only English is required.
+- When a question is missing a language, the builder shows a quiet note above the list ("2 questions aren't in all three languages yet. Where one is missing, people see the English.") and the row ends with "English only" (Figma 818:203).
+- All 16 types are listed beside the form on PC; each type shows only the settings it needs.
+- **Decision taken:** auto-flag only where the answer is set in advance (one choice, several choices, dropdown, yes or no), with "Flag when the answer is". A paragraph gets "Flag answers that look machine-written" instead, a hint for reviewers, never a decision. Figma's older frames had auto-flag on every type.
+- A choice keeps a hidden name that doesn't change when its words do, so a rule like "flag when Yes" and earlier answers still point at it after you edit or translate the choice.
+
+**The preview (P1.21).** Figma showed only four of the 16 types from the applicant's side, so all of them were drawn first (823:1082), then built. The preview uses the same pieces the real Apply screen (P1.04) will use: what you preview is what applicants get.
+
+**Not done yet:**
+- Pictures: the caption can be written, the picture itself can't be uploaded yet; it comes with the other uploads in P1.24, like the workshop artwork.
+- Date and time questions: in the preview they open the sheet that picks a day and a time together. A date-only and a time-only version are to draw in Figma with P1.04.
+
+Next: P1.22.
+
 ## To review: the form preview, built (17 Dec)
 Application form → Preview as applicant: "Apply to Embedded Systems" as applicants will see it, with "Preview. Nothing is sent" on top and Back to the builder. Debug pages: `#wf-preview`, `#wf-previewall` (every type), `#wf-preview-phone`.
 - **Every type drawn from the applicant's side first** (Figma 823:1082): Figma had only the four of P1.04. Fields for short answer, paragraph, number, phone, email; P1.04's boxes for one choice, yes or no and the scale (its end words under 1 and 5); ticks for several choices; a select box for a dropdown; a grid as one row of boxes per row (fits a phone); date and time open the time sheet; a file is "Choose a file, PDF or image, up to 10 MB".

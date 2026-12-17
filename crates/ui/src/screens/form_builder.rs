@@ -694,4 +694,34 @@ mod tests {
         let c = caption(Lang::En, &q).replace(['\u{2068}', '\u{2069}'], "");
         assert_eq!(c, "One choice, required, auto-flag “Yes”, English only");
     }
+
+    #[test]
+    fn an_english_only_question_reads_in_english_everywhere() {
+        let q = FormQuestion {
+            kind: "choice".into(),
+            label: Words {
+                en: "Programmed before?".into(),
+                ..Default::default()
+            },
+            flag: Some(Flag {
+                answer: "yes".into(),
+            }),
+            settings: QuestionSettings {
+                choices: vec![Choice {
+                    value: "yes".into(),
+                    for_answer: None,
+                    words: Words {
+                        en: "Yes".into(),
+                        ..Default::default()
+                    },
+                }],
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        for lang in [Lang::Fr, Lang::Ar] {
+            assert_eq!(label(lang, &q), "Programmed before?");
+            assert!(caption(lang, &q).contains("Yes"));
+        }
+    }
 }

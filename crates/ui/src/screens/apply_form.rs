@@ -26,8 +26,10 @@ use crate::icons::{Icon, IconView};
 use crate::screens::form_builder::FormBuilder;
 use crate::screens::sessions::{DateTimeSheet, PickBox};
 
+/// The words in the reader's language, English when it's missing, isolated so they lay
+/// out in their own direction: an English question in the Arabic app keeps its "?" at its end.
 fn words(lang: Lang, w: &Words) -> String {
-    w.get(lang.tag()).to_string()
+    format!("\u{2068}{}\u{2069}", w.get(lang.tag()))
 }
 
 /// "Why do you want to join? *": required questions carry the star, as in P1.04.

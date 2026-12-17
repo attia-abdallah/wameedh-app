@@ -14,6 +14,9 @@ use wameedh_core::ErrorCode;
 /// Words in the three languages; English is always there.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub struct Words {
+    /// English is the default: always shown when the reader's language is missing. Kept
+    /// empty rather than failing if stored words ever lack it.
+    #[serde(default)]
     pub en: String,
     #[serde(default)]
     pub fr: Option<String>,
@@ -22,14 +25,15 @@ pub struct Words {
 }
 
 impl Words {
-    /// The words for a language tag (`en`, `fr`, `ar`), English when missing.
+    /// The words for a language tag (`en`, `fr`, `ar`). English when that language is
+    /// missing or blank (abdallah, 17 Dec: "it just shows them the thing in english").
     pub fn get(&self, lang: &str) -> &str {
         match lang {
             "fr" => self.fr.as_deref(),
             "ar" => self.ar.as_deref(),
             _ => None,
         }
-        .filter(|s| !s.is_empty())
+        .filter(|s| !s.trim().is_empty())
         .unwrap_or(&self.en)
     }
 
@@ -394,6 +398,24 @@ pub struct Suspension {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn missing_or_blank_languages_show_the_english() {
+        let only_en: super::Words =
+            serde_json::from_str(r#"{"en": "Why do you want to join?"}"#).unwrap();
+        assert_eq!(only_en.get("fr"), "Why do you want to join?");
+        assert_eq!(only_en.get("ar"), "Why do you want to join?");
+        let nulls: super::Words =
+            serde_json::from_str(r#"{"en": "Yes", "fr": null, "ar": "  "}"#).unwrap();
+        assert_eq!(nulls.get("fr"), "Yes");
+        assert_eq!(nulls.get("ar"), "Yes");
+        let all: super::Words =
+            serde_json::from_str(r#"{"en": "Yes", "fr": "Oui", "ar": "نعم"}"#).unwrap();
+        assert_eq!(all.get("ar"), "نعم");
+        // Words stored without English don't break the page.
+        let none: super::Words = serde_json::from_str(r#"{"fr": "Oui"}"#).unwrap();
+        assert_eq!(none.get("fr"), "Oui");
+    }
+
     use super::*;
 
     #[test]
