@@ -23,6 +23,27 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 **Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
 
+## Summary of 17 Dec, evening (what I told you in chat, for review)
+**Your People request** is under "First to tackle after the plan" (next to the Edit button you'd already asked for), not built now: new ideas mid-build wait until the plan is done. How I read it:
+1. An Edit button on someone's profile in People; editing covers everything about them, including what they filled in themselves.
+2. Admin fields just for that person: while editing, "Filled by admins" gets Add a field, an entry only on their page, not in the club-wide list.
+3. A "Waiting on them" section on their page: things still open about them ("applied to the Embedded Systems workshop", "asked to join the club"), each with Accept and Decline right there, recorded and announced the same way as from the applications screens; lines leave once decided or no longer relevant. This part needs the applications review screens (phase 2) and club membership requests first.
+All three get drawn in Figma first.
+
+**Built and pushed (CI passed):**
+- **Publish (P1.23):** Preview and Publish in the workshop editor, as drawn. Missing parts are listed, each with what publishing without it means, then Not yet or Publish anyway; it never blocks. Then "Embedded Systems is published", how many people can see it, when applications close, and its address with Share. The database change (`publish_workshop`) is live.
+- **Upload states (P1.24):** the row every upload uses: uploading with its percent, saved with Remove, too large, wrong type, stopped with Retry. The application form's file question already refuses a wrong file before anything is sent.
+
+**Decisions I took (overrule any):**
+- The web address comes from the workshop's name at the first publish (wameedh.tech/w/embedded-systems) and never changes, so shared links keep working.
+- A workshop published without an audience set is visible to every account.
+- Preview shows the application form for now; the workshop page itself (P1.03) isn't built yet.
+- The published page has no PC drawing in Figma yet, so on PC it is built like the phone (to draw).
+
+**Needs your yes later:** the actual uploads (workshop artwork, a picture in a question, applicants' files) need a new server part; I write it with Apply (P1.04), and putting it live is a server release, your yes.
+
+**Next:** the workshop editor side of phase 1 is nearly done; the member side starts with the Workshops home (P1.01).
+
 ## To review: upload states, built (17 Dec)
 The row every upload in the app uses, as drawn (debug page `#up-all`): uploading to the club's Drive with its percent; saved, with Remove; too large ("The limit is 10 MB; share a Drive link in the text answer instead"); not an accepted type ("Not a PDF or image. Export it as PDF"); stopped when the connection dropped, with Retry.
 - The application form's file question already uses it: a file too large or of another type is refused on the phone, before anything is sent.
