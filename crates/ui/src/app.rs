@@ -1403,7 +1403,7 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::manage::ManagePreview state=state /></main> }
             .into_any();
     }
-    // address: #wm-{full,empty,loading,error}[-ar|-fr][-day][-phone] | P1.22 Workshop management | Figma's two drafts (453:43182) | lang day phone
+    // address: #wm-{full,empty,loading,error,deleted,deletefailed}[-ar|-fr][-day][-phone] | P1.22 Workshop management | Figma's two drafts (453:43182) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
         .location()
@@ -1459,7 +1459,7 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::workshop_management::WorkshopManagementPreview screen="nw" state=state /></main> }
             .into_any();
     }
-    // address: #we-{full,loading,error,allfilled}[-ar|-fr][-day][-phone] | P1.12 Workshop editor | Figma's Embedded Systems (57:3436) | lang day phone
+    // address: #we-{full,loading,error,allfilled,more}[-ar|-fr][-day][-phone] | P1.12 Workshop editor | Figma's Embedded Systems (57:3436) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
         .location()
@@ -3266,7 +3266,7 @@ fn AppShell(
     };
     // P1.12 Workshop editor and P1.13 Basics: a draft opened from the list.
     use crate::screens::workshop_editor::{
-        AudienceForm, BasicsForm, BasicsState, DeleteForm, WeState, WorkshopEditor,
+        AudienceForm, BasicsForm, BasicsState, WeState, WorkshopEditor,
     };
     let we_open = RwSignal::new(None::<(String, String)>);
     let we_state = RwSignal::new(WeState::Loading);
@@ -3277,7 +3277,8 @@ fn AppShell(
     let seats = crate::screens::seats::SeatsForm::new();
     let form = crate::screens::form_builder::FormBuilder::new();
     let publish = crate::screens::publish::PublishForm::new();
-    let deleting_draft = DeleteForm::new();
+    use crate::screens::workshop_management::{DeleteStep, DeletedDraft};
+    let deleted_draft = RwSignal::new(None::<DeletedDraft>);
     let load_we = move |id: String| {
         leptos::task::spawn_local(async move {
             let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
@@ -3732,7 +3733,6 @@ fn AppShell(
     let open_editor = move |id: String, name: String| {
         we_state.set(WeState::Loading);
         publish.open.set(false);
-        deleting_draft.open.set(false);
         publish
             .state
             .set(crate::screens::publish::PublishState::Ready);
@@ -3772,31 +3772,56 @@ fn AppShell(
             }
         });
     });
-    // Deleted: back to the list, without it.
+    // Deleted: back to the list without it, with Undo for 6 seconds; then the database
+    // deletes it.
+    let delete_for_good = move |d: DeletedDraft| {
+        leptos::task::spawn_local(async move {
+            let got = match (crate::session::supa(), account.session.get_untracked()) {
+                (Some(supa), Some(s)) => supa.delete_draft(&s, &d.id).await,
+                _ => Err(wameedh_core::ErrorCode::D503),
+            };
+            if let Err(code) = got {
+                deleted_draft.set(Some(DeletedDraft {
+                    step: DeleteStep::Failed(code),
+                    ..d
+                }));
+            }
+        });
+    };
     let delete_draft = Callback::new(move |_| {
         let Some((id, _)) = we_open.get_untracked() else {
             return;
         };
-        if deleting_draft.busy.get_untracked() {
-            return;
+        let name = match we_state.get_untracked() {
+            WeState::Ready(e) => e.name.clone(),
+            _ => return,
+        };
+        // One more before the last one's Undo is over: that one goes now.
+        if let Some(before) = deleted_draft.get_untracked()
+            && before.step == DeleteStep::Undo
+        {
+            delete_for_good(before);
         }
-        deleting_draft.busy.set(true);
-        deleting_draft.failed.set(None);
-        leptos::task::spawn_local(async move {
-            let got = match (crate::session::supa(), account.session.get_untracked()) {
-                (Some(supa), Some(s)) => supa.delete_draft(&s, &id).await,
-                _ => Err(wameedh_core::ErrorCode::D503),
-            };
-            deleting_draft.busy.set(false);
-            match got {
-                Ok(()) => {
-                    deleting_draft.open.set(false);
-                    we_open.set(None);
-                    load_wm();
+        let d = DeletedDraft {
+            id,
+            name,
+            step: DeleteStep::Undo,
+        };
+        deleted_draft.set(Some(d.clone()));
+        we_open.set(None);
+        load_wm();
+        set_timeout(
+            move || {
+                if deleted_draft.get_untracked().as_ref() == Some(&d) {
+                    deleted_draft.set(Some(DeletedDraft {
+                        step: DeleteStep::Gone,
+                        ..d.clone()
+                    }));
+                    delete_for_good(d);
                 }
-                Err(code) => deleting_draft.failed.set(Some(code)),
-            }
-        });
+            },
+            crate::session::UNDO_FOR,
+        );
     });
     let open_new_workshop = Callback::new(move |_| {
         nw_name.set(String::new());
@@ -3834,7 +3859,7 @@ fn AppShell(
                         sessions=sessions on_save_sessions=save_sessions on_save_session=save_session
                         on_delete_session=delete_session on_save_group=save_group on_delete_group=delete_group
                         seats=seats on_save_seats=save_seats form=form on_save_form=save_form publish=publish on_publish=publish_workshop
-                        delete=deleting_draft on_delete=delete_draft
+                        on_delete=delete_draft
                         on_retry=Callback::new(move |_| if let Some((id, _)) = we_open.get_untracked() {
                             we_state.set(WeState::Loading);
                             load_we(id);
@@ -3842,6 +3867,7 @@ fn AppShell(
                         on_back=Callback::new(move |_| { we_open.set(None); load_wm(); }) />
                 }>
                 <WorkshopManagement state=wm_state phone=phone on_new=open_new_workshop
+                    deleted=deleted_draft on_undo=Callback::new(move |_| deleted_draft.set(None))
                     on_open=Callback::new(move |id: String| {
                         let name = match wm_state.get_untracked() {
                             WmState::Ready(m) => m.drafts.into_iter().find(|d| d.id == id).map(|d| d.name),

@@ -28,6 +28,24 @@ pub enum WmState {
     Ready(Management),
 }
 
+/// A draft just deleted (838:1316). It leaves the list at once; the database deletes it
+/// when Undo is over, so closing the app before that keeps it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DeletedDraft {
+    pub id: String,
+    pub name: String,
+    pub step: DeleteStep,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DeleteStep {
+    /// "Embedded Systems deleted. Undo", for 6 seconds.
+    Undo,
+    /// Undo is over.
+    Gone,
+    Failed(ErrorCode),
+}
+
 /// The New workshop dialog.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NewState {
@@ -58,6 +76,8 @@ pub fn WorkshopManagement(
     on_new: Callback<()>,
     on_open: Callback<String>,
     on_retry: Callback<()>,
+    #[prop(into)] deleted: Signal<Option<DeletedDraft>>,
+    on_undo: Callback<()>,
     #[prop(optional)] on_back: Option<Callback<()>>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
@@ -71,7 +91,14 @@ pub fn WorkshopManagement(
         move || can_create().then(|| view! { <Button label=tr("wm-new") on_click=on_new /> });
     let body = move || {
         let lang = ui.lang.get();
-        match state.get() {
+        let mut now = state.get();
+        if let WmState::Ready(m) = &mut now
+            && let Some(d) = deleted.get()
+            && !matches!(d.step, DeleteStep::Failed(_))
+        {
+            m.drafts.retain(|x| x.id != d.id);
+        }
+        match now {
             WmState::Loading => view! {
                 <div class="wm-loading">{(0..5).map(|_| view! { <SkeletonRow /> }).collect_view()}</div>
             }
@@ -115,6 +142,41 @@ pub fn WorkshopManagement(
             }
         }
     };
+    let note = move || {
+        let lang = ui.lang.get();
+        let d = deleted.get()?;
+        let mut a = FluentArgs::new();
+        a.set("name", d.name);
+        match d.step {
+            DeleteStep::Undo => Some(
+                view! {
+                    <p class="form-message form-message-success t-label-regular" role="status">
+                        <IconView icon=Icon::Check size=18 />
+                        <span>
+                            {t(lang, "wm-deleted", Some(&a))}" "
+                            <button type="button" class="message-action" on:click=move |_| on_undo.run(())>
+                                {t(lang, "settings-undo", None)}
+                            </button>
+                        </span>
+                    </p>
+                }
+                .into_any(),
+            ),
+            DeleteStep::Gone => None,
+            DeleteStep::Failed(code) => {
+                a.set("code", code.as_str());
+                Some(
+                    view! {
+                        <p class="form-message form-message-error t-label-regular" role="alert">
+                            <IconView icon=Icon::Alert size=18 />
+                            <span>{t(lang, "wm-delete-failed", Some(&a))}</span>
+                        </p>
+                    }
+                    .into_any(),
+                )
+            }
+        }
+    };
     view! {
         <div class="wm" class:wm-phone=phone>
             {on_back.filter(|_| phone).map(|cb| view! {
@@ -126,6 +188,7 @@ pub fn WorkshopManagement(
                 <h1 class="t-large-title">{tr("tool-workshops")}</h1>
                 {move || (!phone).then(new_button)}
             </div>
+            {note}
             {move || phone.then(new_button)}
             {body}
         </div>
@@ -198,7 +261,7 @@ pub fn NewWorkshopSheet(
     }
 }
 
-/// The debug pages `#wm-<full|empty|loading|error>` and
+/// The debug pages `#wm-<full|empty|loading|error|deleted|deletefailed>` and
 /// `#nw-<full|creating|noname|taken|error>`, Figma's drafts and names.
 #[cfg(debug_assertions)]
 #[component]
@@ -233,11 +296,22 @@ pub fn WorkshopManagementPreview(screen: &'static str, state: String) -> impl In
     let nw = RwSignal::new(nw);
     let name = RwSignal::new(typed.to_string());
     let wm = StoredValue::new(wm);
+    // `#wm-deleted`, `#wm-deletefailed`.
+    let step = match state.as_str() {
+        "deleted" => Some(DeleteStep::Undo),
+        "deletefailed" => Some(DeleteStep::Failed(ErrorCode::D500)),
+        _ => None,
+    };
+    let deleted = StoredValue::new(step.map(|step| DeletedDraft {
+        id: "c".into(),
+        name: "Arduino first steps".into(),
+        step,
+    }));
     let page = move |phone: bool| {
         view! {
             <WorkshopManagement state=Signal::stored(wm.get_value()) phone=phone
                 on_new=Callback::new(move |_| open.set(true)) on_open=Callback::new(|_| ())
-                on_retry=Callback::new(|_| ()) on_back=Callback::new(|_| ()) />
+                deleted=deleted.get_value() on_undo=Callback::new(|_| ()) on_retry=Callback::new(|_| ()) on_back=Callback::new(|_| ()) />
             <NewWorkshopSheet open=open state=nw name=name on_create=Callback::new(|_| ()) />
         }
     };

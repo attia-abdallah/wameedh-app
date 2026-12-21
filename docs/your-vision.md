@@ -544,7 +544,7 @@ Algeria's Law 18-07 (amended by Law 11-25 in July 2025) asks for a declaration t
 ---
 
 ## 19. Order of work after sign-off
-Planning and refinement, then design, then building in this order, one screen group at a time. **[9 Dec 2026] Design signed off by abdallah** ("i think we are done with the design finally"); build decisions made 10 and 11 Dec and building started 11 Dec with phase 0 (see `docs/decisions/2026-12-10-build-decisions.md`).
+Planning and refinement, then design, then building in this order, one screen group at a time. **[9 Dec 2026] Design signed off by abdallah** ("i think we are done with the design finally"); build decisions made 10 and 11 Dec and building started 11 Dec with phase 0 (see `docs/decisions/2026-12-10-build-decisions.md`). **[21 Dec 2026] Build order changed by abdallah:** 0, 1, 5, 7, 9, 2, 3, 4, 8, then 6; the numbers stay the same.
 
 | Phase | What | Needs |
 |---|---|---|

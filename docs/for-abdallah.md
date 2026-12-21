@@ -53,12 +53,26 @@ Apply on a workshop's page now opens its questions; without questions it's one t
 - A file goes to the club Drive as soon as it's picked (Workshops, the workshop, Applications). If it's then removed, or the application is never sent, it stays on the Drive.
 - Answers stay on the device's screen when going back, and are cleared if someone else logs in.
 
-## To review: deleting a draft, built (21 Dec)
-You couldn't delete a workshop. Now, in Workshop management, open a draft: **Delete the draft** sits after Publish on PC (830:696), and under the list of parts on a phone, away from Publish (831:877). It asks first: "Delete Embedded Systems? It's a draft: only the workshops team has seen it. Its parts, sessions and form are deleted with it." with Keep it and Delete the draft. Debug pages: `#we-delete`, `#we-delete-phone`, `#we-deletefailed`.
-- **Who:** whoever can edit the draft (the workshops power, or the person who created it).
-- **Can't be undone:** there is no bin.
-- **Published workshops:** no delete button. People may have seen or applied; taking a published workshop down needs its own step (cancel it, tell the people who applied), which comes with applications. Say so if you want a plain "back to draft" before then.
-- **Decision taken:** titles and powers given only for that workshop go with it.
+## To review: deleting a draft, redone (21 Dec: "it does not feel like it follows our guidlines")
+
+You were right: a filled red button stood beside Publish, and a second one asked "are you sure", while our rules say undo instead of asking. Redrawn in Figma first (830:696, 831:877, 838:1282, 838:1316), then built.
+- **Where:** the ⋯ at the top of the draft, on PC and phone. It holds "Delete the draft", in plain text. No red.
+- **What happens:** the draft leaves the list at once and the list says "Embedded Systems deleted. Undo", for 6 seconds, like logging out.
+- **Undo is real:** the database deletes the draft only when the 6 seconds are over. Closing the app before that keeps the draft. After that it can't be brought back.
+- **If it fails,** the draft comes back in the list with the error.
+- Only drafts, only for people who can edit them; a published workshop has no ⋯.
+- **Published workshops:** taking one down needs its own step (cancel it, tell the people who applied). Not built. Say so if you want a plain "back to draft" before then.
+- Titles and powers given only for that workshop go with the draft.
+
+## New order of the phases (you, 21 Dec)
+
+**1, 5, 7, 9, 2, 3, 4, 8, then 6.** Phases 5 (Media), 7 (Operations) and 9 (Logistics) only need phase 0, so they come before phase 2. Phases 3, 4 and 8 need phase 2, so they come after it.
+- **What it means:** people can apply to workshops, but nobody can accept them until phase 2.
+- **My call:** the Inbox (P2.14) is built with phase 7, because tickets and meetings arrive there.
+
+## Preparation tickets: not built yet (your question, 21 Dec)
+
+"Send as a ticket to…" and "Send all tickets" in the workshop editor are decided (16 Dec) but not built: a missing part only says "Missing". They are drawn in Figma, then built, before phase 1 ends.
 
 ## Summary of 17 Dec, the workshop page (what I told you in chat, for review)
 **Planned ahead:** I read your "skip" as "keep it for later": it's under "First to tackle after the plan". If you meant "build it now", say so and it's next.

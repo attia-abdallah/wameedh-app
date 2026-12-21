@@ -27,7 +27,7 @@ use wameedh_supa::workshops::{Editor, PARTS};
 
 use crate::app::Ui;
 use crate::controls::{
-    Button, ButtonKind, IconButton, ListCard, ListRow, RowEnd, Sheet, SkeletonRow, StateBlock,
+    Button, ButtonKind, ChoiceMenu, IconButton, ListCard, ListRow, RowEnd, SkeletonRow, StateBlock,
     TextArea, TextField,
 };
 use crate::i18n::t;
@@ -52,30 +52,6 @@ pub enum BasicsState {
     NoName,
     Taken,
     Failed(ErrorCode),
-}
-
-/// Deleting the draft (830:696): the confirm, and how it went.
-#[derive(Clone, Copy)]
-pub struct DeleteForm {
-    pub open: RwSignal<bool>,
-    pub busy: RwSignal<bool>,
-    pub failed: RwSignal<Option<ErrorCode>>,
-}
-
-impl DeleteForm {
-    pub fn new() -> Self {
-        Self {
-            open: RwSignal::new(false),
-            busy: RwSignal::new(false),
-            failed: RwSignal::new(None),
-        }
-    }
-}
-
-impl Default for DeleteForm {
-    fn default() -> Self {
-        Self::new()
-    }
 }
 
 /// What Audience edits (P1.14): the rule, what conditions can be about, today's count.
@@ -310,9 +286,11 @@ pub fn WorkshopEditor(
     /// P1.23: publishes the draft as it is.
     publish: crate::screens::publish::PublishForm,
     on_publish: Callback<()>,
-    /// Deletes the draft and its parts; a published workshop has no such button.
-    delete: DeleteForm,
+    /// Deletes the draft, from its more menu; a published workshop has no such menu.
     on_delete: Callback<()>,
+    /// `#we-more`: the menu open.
+    #[prop(optional)]
+    menu_shown: bool,
     #[prop(into)] catalogue: Signal<Catalogue>,
     on_retry: Callback<()>,
     on_back: Callback<()>,
@@ -454,14 +432,27 @@ pub fn WorkshopEditor(
         !publish.open.get()
             && publish.state.get() == crate::screens::publish::PublishState::Publishing
     });
-    let delete_button = move || {
-        ready().map(|_| {
+    // The more menu (830:696, 831:877): Delete the draft, undone from the list for 6 seconds.
+    let menu_open = RwSignal::new(menu_shown);
+    let action = RwSignal::new(String::new());
+    Effect::new(move |_| {
+        if action.get() == "delete" {
+            action.set(String::new());
+            on_delete.run(());
+        }
+    });
+    let more = move || {
+        ready().map(|e| {
+            let lang = ui.lang.get();
+            let mut a = FluentArgs::new();
+            a.set("name", e.name.clone());
             view! {
-                <Button label=tr("we-delete") kind=ButtonKind::Destructive
-                    on_click=Callback::new(move |_| {
-                        delete.failed.set(None);
-                        delete.open.set(true);
-                    }) />
+                <span class="menu-anchor we-more">
+                    <IconButton icon=Icon::More label=t(lang, "pq-more", Some(&a))
+                        on_click=Callback::new(move |_| menu_open.update(|o| *o = !*o)) />
+                    <ChoiceMenu title=e.name.clone() value=action open=menu_open phone=Signal::stored(phone)
+                        options=Signal::stored(vec![("delete".to_string(), t(lang, "we-delete", None))]) />
+                </span>
             }
         })
     };
@@ -475,7 +466,6 @@ pub fn WorkshopEditor(
                             <Button label=tr("we-preview") kind=ButtonKind::Secondary on_click=preview />
                         })}
                         <Button label=tr("we-publish") kind=ButtonKind::Primary busy=busy on_click=publish_now />
-                        {(!phone).then(delete_button)}
                     </div>
                 </div>
             }
@@ -524,13 +514,15 @@ pub fn WorkshopEditor(
                     <div class="we we-phone">
                         <nav class="auth-nav give-nav we-nav">
                             <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
-                            {move || ready().map(|_| view! {
-                                <Button label=tr("we-preview") kind=ButtonKind::Quiet on_click=preview />
-                            })}
+                            <span class="we-nav-end">
+                                {move || ready().map(|_| view! {
+                                    <Button label=tr("we-preview") kind=ButtonKind::Quiet on_click=preview />
+                                })}
+                                {more}
+                            </span>
                         </nav>
                         {head}
                         {list}
-                        <div class="we-delete">{delete_button}</div>
                         {bar}
                     </div>
                 </Show>
@@ -540,8 +532,9 @@ pub fn WorkshopEditor(
             view! {
                 <div class="we">
                     <div class="we-list">
-                        <nav class="auth-nav give-nav">
+                        <nav class="auth-nav give-nav we-nav">
                             <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
+                            {more}
                         </nav>
                         {head}
                         {list}
@@ -568,44 +561,6 @@ pub fn WorkshopEditor(
             </Show>
         </Show>
         <crate::screens::publish::PublishDialog form=publish missing=missing on_publish=on_publish />
-        <DeleteDraftSheet form=delete name=Signal::derive(title) on_delete=on_delete />
-    }
-}
-
-/// "Delete Embedded Systems?" (830:696).
-#[component]
-fn DeleteDraftSheet(
-    form: DeleteForm,
-    #[prop(into)] name: Signal<String>,
-    on_delete: Callback<()>,
-) -> impl IntoView {
-    let ui = expect_context::<Ui>();
-    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
-    let title = Signal::derive(move || {
-        let mut a = FluentArgs::new();
-        a.set("name", name.get());
-        t(ui.lang.get(), "we-delete-title", Some(&a))
-    });
-    let failed = move || {
-        form.failed.get().map(|code| {
-            let mut a = FluentArgs::new();
-            a.set("code", code.as_str());
-            view! {
-                <p class="form-message form-message-error t-label-regular" role="alert">
-                    <IconView icon=Icon::Alert size=18 />
-                    <span>{t(ui.lang.get(), "we-delete-failed", Some(&a))}</span>
-                </p>
-            }
-        })
-    };
-    view! {
-        <Sheet open=form.open title=title body=tr("we-delete-body") form=true confirm_dialog=true actions_start=true
-            actions=Box::new(move || view! {
-                <Button label=tr("ws-keep") kind=ButtonKind::Quiet on_click=Callback::new(move |_| form.open.set(false)) />
-                <Button label=tr("we-delete") kind=ButtonKind::Destructive busy=form.busy on_click=on_delete />
-            }.into_any())>
-            {failed}
-        </Sheet>
     }
 }
 
@@ -825,12 +780,7 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
             _ => PublishState::Ready,
         });
     }
-    // `#we-delete`, `#we-deletefailed`.
-    let delete = DeleteForm::new();
-    delete.open.set(state.starts_with("delete"));
-    if state == "deletefailed" {
-        delete.failed.set(Some(ErrorCode::D500));
-    }
+    let menu_shown = state == "more";
     let we = StoredValue::new(we);
     let pc = use_pc();
     let page = move |phone: bool| {
@@ -851,7 +801,7 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
                 on_delete_session=Callback::new(|_| ()) on_save_group=Callback::new(|_| ())
                 on_delete_group=Callback::new(|_| ()) seats=seats on_save_seats=Callback::new(|_| ())
                 form=form on_save_form=Callback::new(|_| ()) publish=publish on_publish=Callback::new(|_| ())
-                delete=delete on_delete=Callback::new(|_| ())
+                on_delete=Callback::new(|_| ()) menu_shown=menu_shown
                 on_retry=Callback::new(|_| ()) on_back=Callback::new(|_| ()) />
         }
     };
