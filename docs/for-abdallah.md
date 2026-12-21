@@ -53,6 +53,16 @@ Apply on a workshop's page now opens its questions; without questions it's one t
 - A file goes to the club Drive as soon as it's picked (Workshops, the workshop, Applications). If it's then removed, or the application is never sent, it stays on the Drive.
 - Answers stay on the device's screen when going back, and are cleared if someone else logs in.
 
+## To review: My tickets and the ticket, built (21 Dec)
+
+Me, My tickets: the sessions to come, then the workshops that are over. A ticket is a card like the member card, with its code small at the end; tap it and it grows. An accepted application now has **Open ticket**. Debug pages: `#tickets-full`, `#ticket-full`, `#ticket-open`.
+- **Nobody has a ticket yet:** accepting people comes with phase 2, which now waits (your new order).
+- **Offline:** the tickets last read stay on the device, so they open without a connection. Offline, a ticket opens with the code already large.
+- **Not there until check-in (phase 2):** "Checked in at 13:56" and "Checked in 2 of 2" under past workshops. Past rows show the last session's day instead.
+- **Everyone has a code,** member or not: every account gets its number (W-0142) when it is made.
+- **Screen brightness** can't go up from a web page (R128 asks for it); it needs the Android app.
+- **My calls:** Me's row shows the next ticket's name; the empty list's button says "See this week's workshops"; PC has the back arrow above the list, like your other PC pages; an accepted application keeps "Withdraw my application" under Open ticket.
+
 ## To review: deleting a draft, redone (21 Dec: "it does not feel like it follows our guidlines")
 
 You were right: a filled red button stood beside Publish, and a second one asked "are you sure", while our rules say undo instead of asking. Redrawn in Figma first (830:696, 831:877, 838:1282, 838:1316), then built.

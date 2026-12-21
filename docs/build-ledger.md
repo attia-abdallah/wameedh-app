@@ -383,16 +383,16 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.05 Application status | withdrawn | phone, pc | 138:104721 / 453:34950 | yes | 21 Dec: `#st-withdrawn` |
 | P1.05 Application status | loading | phone, pc | 138:104764 / 453:35172 | yes | 21 Dec: `#st-loading`; an error state too, `#st-error` |
 | P1.05 Application status | offline | phone, pc | 138:104819 / 453:35400 | yes | 21 Dec: `#st-offline`. The status seen before going offline; not kept once the app closes |
-| P1.06 My tickets | full | phone, pc | 56:2656 / 453:71242 | | |
-| P1.06 My tickets | empty | phone, pc | 56:2708 / 453:71713 | | |
-| P1.06 My tickets | loading | phone, pc | 138:104865 / 453:73582 | | |
-| P1.06 My tickets | offline | phone, pc | 138:104937 / 453:74052 | | |
-| P1.06 My tickets | error | phone, pc | 138:104995 / 453:74529 | | |
-| P1.07 Ticket | full | phone, pc | 377:103089 / 453:80554 | | |
-| P1.07 Ticket | code open | phone, pc | 377:103380 / 453:81261 | | |
-| P1.07 Ticket | offline | phone, pc | 377:103673 / 453:81967 | | |
-| P1.07 Ticket | checked in | phone, pc | 377:103972 / 453:82679 | | |
-| P1.07 Ticket | loading | phone, pc | 377:104267 / 453:83389 | | |
+| P1.06 My tickets | full | phone, pc | 56:2656 / 453:71242 | yes | 21 Dec: `#tickets-full`. From Me. Past rows show the last day; "Checked in 2 of 2" comes with check-in |
+| P1.06 My tickets | empty | phone, pc | 56:2708 / 453:71713 | yes | 21 Dec: `#tickets-empty`. The button says See this week’s workshops |
+| P1.06 My tickets | loading | phone, pc | 138:104865 / 453:73582 | yes | 21 Dec: `#tickets-loading` |
+| P1.06 My tickets | offline | phone, pc | 138:104937 / 453:74052 | yes | 21 Dec: `#tickets-offline`. The list is kept on the device |
+| P1.06 My tickets | error | phone, pc | 138:104995 / 453:74529 | yes | 21 Dec: `#tickets-error`, only when the device keeps none |
+| P1.07 Ticket | full | phone, pc | 377:103089 / 453:80554 | yes | 21 Dec: `#ticket-full`. The member card’s code (R21) |
+| P1.07 Ticket | code open | phone, pc | 377:103380 / 453:81261 | yes | 21 Dec: `#ticket-open`. Brightness needs the Android app |
+| P1.07 Ticket | offline | phone, pc | 377:103673 / 453:81967 | yes | 21 Dec: `#ticket-offline` |
+| P1.07 Ticket | checked in | phone, pc | 377:103972 / 453:82679 | yes | 21 Dec: `#ticket-checked`. Shows for real with check-in (phase 2) |
+| P1.07 Ticket | loading | phone, pc | 377:104267 / 453:83389 | yes | 21 Dec: `#ticket-loading` |
 | P1.10 Manage | loading | phone | 140:9625 | | |
 | P1.10 Manage | nothing for you | phone | 140:9749 | | |
 | P1.10 Manage | error | phone | 140:9850 | | |

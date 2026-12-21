@@ -41,6 +41,8 @@ pub fn Me(
     /// The Member card row (phone): opens P0.18.
     #[prop(optional)]
     on_card: Option<Callback<()>>,
+    /// The My tickets row: opens P1.06.
+    on_tickets: Callback<()>,
     #[prop(into)] offline: Signal<bool>,
     /// Extra blocks first in Me (the Add to Home Screen card in iPhone Safari).
     #[prop(optional)]
@@ -51,6 +53,10 @@ pub fn Me(
     let tr = move |id: &'static str| Signal::derive(move || t(ui.lang.get(), id, None));
     let none_yet = tr("me-none-yet");
     let nothing = Callback::new(|_| ());
+    // The next ticket's name; "None yet" without any.
+    let tickets_line = Signal::derive(move || {
+        crate::screens::tickets::me_line(ui.lang.get(), account).unwrap_or_else(|| none_yet.get())
+    });
     let member = move || {
         account
             .card
@@ -147,7 +153,7 @@ pub fn Me(
                 <div class="me-group">
                     <SectionHeader title=tr("me-yours") />
                     <ListCard>
-                        <ListRow title=tr("me-tickets") caption=none_yet end=RowEnd::Chevron on_click=nothing />
+                        <ListRow title=tr("me-tickets") caption=tickets_line end=RowEnd::Chevron on_click=on_tickets />
                         <ListRow title=tr("me-certificates") caption=none_yet end=RowEnd::Chevron on_click=nothing />
                         {move || member().then(|| view! {
                             <ListRow title=tr("me-attended") caption=none_yet end=RowEnd::Chevron on_click=nothing />

@@ -6,6 +6,7 @@ use leptos::prelude::*;
 use wameedh_supa::auth::Session;
 use wameedh_supa::card::MyCard;
 use wameedh_supa::people::MyPowers;
+use wameedh_supa::tickets::Ticket;
 use wameedh_supa::{Profile, Supa, SupaConfig};
 
 const SESSION_KEY: &str = "wameedh.session";
@@ -15,6 +16,8 @@ const ME_KEY: &str = "wameedh.me";
 const POWERS_KEY: &str = "wameedh.powers";
 /// The member card last read, so it shows offline ("The card still scans").
 const CARD_KEY: &str = "wameedh.card";
+/// P1.06 the tickets last read, so they open and scan offline.
+const TICKETS_KEY: &str = "wameedh.tickets";
 
 /// Shared through the context: `None` is a visitor.
 #[derive(Clone, Copy)]
@@ -32,6 +35,9 @@ pub struct Account {
     pub powers: RwSignal<MyPowers>,
     /// P0.18 the member card and Me's titles, read with the profile, kept on the device.
     pub card: RwSignal<Option<MyCard>>,
+    /// P1.06 My tickets, kept on the device; the error shows only when none are.
+    pub tickets: RwSignal<Option<Vec<Ticket>>>,
+    pub tickets_error: RwSignal<Option<wameedh_core::ErrorCode>>,
 }
 
 /// How long "You're logged out. Undo" stays (decision 12 Dec).
@@ -49,6 +55,7 @@ impl Account {
         self.profile.set(remembered_me(&session.user.id));
         self.powers.set(remembered_powers(&session.user.id));
         self.card.set(recalled(CARD_KEY, &session.user.id));
+        self.tickets.set(recalled(TICKETS_KEY, &session.user.id));
         self.session.set(Some(session));
         self.load_profile();
     }
@@ -60,11 +67,14 @@ impl Account {
             let _ = s.remove_item(ME_KEY);
             let _ = s.remove_item(POWERS_KEY);
             let _ = s.remove_item(CARD_KEY);
+            let _ = s.remove_item(TICKETS_KEY);
         }
         self.session.set(None);
         self.profile.set(None);
         self.powers.set(MyPowers::default());
         self.card.set(None);
+        self.tickets.set(None);
+        self.tickets_error.set(None);
         self.profile_error.set(None);
     }
 
@@ -132,6 +142,7 @@ impl Account {
             return;
         };
         error.set(None);
+        self.load_tickets();
         leptos::task::spawn_local(async move {
             let Some(supa) = supa() else {
                 error.set(Some(wameedh_core::ErrorCode::D503));
@@ -156,6 +167,35 @@ impl Account {
                 }
                 Err(wameedh_supa::auth::AuthError::Coded(code)) => error.set(Some(code)),
                 Err(_) => error.set(Some(wameedh_core::ErrorCode::D503)),
+            }
+        });
+    }
+
+    /// P1.06: reads the tickets again; what the device keeps shows until they come.
+    pub fn load_tickets(&self) {
+        let account = *self;
+        let Some(s) = account.session.get_untracked() else {
+            return;
+        };
+        account.tickets_error.set(None);
+        leptos::task::spawn_local(async move {
+            let got = match supa() {
+                Some(supa) => supa.my_tickets(&s).await,
+                None => Err(wameedh_core::ErrorCode::D503),
+            };
+            // Someone else may have signed in meanwhile.
+            let same = account
+                .session
+                .with_untracked(|now| now.as_ref().is_some_and(|n| n.user.id == s.user.id));
+            if !same {
+                return;
+            }
+            match got {
+                Ok(list) => {
+                    remember(TICKETS_KEY, &s.user.id, &list);
+                    account.tickets.set(Some(list));
+                }
+                Err(code) => account.tickets_error.set(Some(code)),
             }
         });
     }
@@ -339,6 +379,12 @@ pub fn provide_account() -> Account {
                 .unwrap_or_default(),
         ),
         card: RwSignal::new(stored.as_ref().and_then(|s| recalled(CARD_KEY, &s.user.id))),
+        tickets: RwSignal::new(
+            stored
+                .as_ref()
+                .and_then(|s| recalled(TICKETS_KEY, &s.user.id)),
+        ),
+        tickets_error: RwSignal::new(None),
     };
     provide_context(account);
     if let Some(s) = stored {

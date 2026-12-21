@@ -264,6 +264,8 @@ pub fn WorkshopPageScreen(
     status: StatusForm,
     on_see: Callback<()>,
     on_withdraw: Callback<()>,
+    /// Accepted: opens the ticket of this workshop.
+    on_ticket: Callback<String>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
@@ -327,6 +329,11 @@ pub fn WorkshopPageScreen(
             return view! {
                 <StatusPage form=status name=page_name phone=phone offline=offline
                     on_withdraw=on_withdraw on_retry=on_see
+                    on_ticket=Callback::new(move |_| {
+                        if let Some(p) = open_page.get_untracked() {
+                            on_ticket.run(p.id);
+                        }
+                    })
                     on_back=Callback::new(move |_| status.open.set(false)) />
             }
             .into_any();
@@ -477,7 +484,7 @@ pub fn WorkshopPagePreview(state: String, #[prop(optional)] apply: bool) -> impl
                 listed=listed.get_value() on_open=Callback::new(|_| ()) on_back=none on_apply=none
                 on_retry=none on_week=none apply=form offline=offline
                 on_send=Callback::new(|_| ()) on_apply_retry=none
-                status=status_form on_see=none on_withdraw=none />
+                status=status_form on_see=none on_withdraw=none on_ticket=Callback::new(|_| ()) />
         }
     };
     view! {

@@ -46,6 +46,7 @@ pub mod sign_in_sheet;
 pub mod standing;
 pub mod stars;
 pub mod suspend;
+pub mod tickets;
 pub mod titles;
 pub mod unlock;
 pub mod verify_email;

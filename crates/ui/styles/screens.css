@@ -1499,9 +1499,9 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .st .wpg-steps { margin-block-start: -4px; }
 .st-now .wpg-when { color: var(--ink); }
 .st-next .wpg-step-title { color: var(--muted); }
-.st-withdraw { margin-block-start: auto; display: flex; justify-content: center; }
+.st-withdraw { margin-block-start: auto; display: flex; flex-wrap: wrap; gap: var(--space-8); justify-content: center; }
 .st.af-phone { padding-block-end: var(--space-24); min-block-size: 100dvh; }
-.st.af-phone .st-withdraw > * { flex: 1; }
+.st.af-phone .st-withdraw > * { flex: 1 0 100%; }
 .ap-pane .af > * { max-inline-size: 640px; }
 .ap-sent { margin: 0; color: var(--copy); }
 .ap-loading { display: flex; flex-direction: column; gap: var(--space-8); }
@@ -1514,3 +1514,39 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .ap-fact-value { color: var(--copy); text-align: end; }
 /* In Arabic every line starts from the right, a name in English too (85:9611, 85:10330). */
 [dir="rtl"] :is(.wpg-name, .wpg-summary, .wpg-description, .wpg-step-title, .st .af-title) { text-align: right; }
+
+/* P1.06 My tickets (56:2656, 453:71242). */
+.tk-screen { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; box-sizing: border-box; background: var(--page); overflow-y: auto; }
+.tk-phone { min-block-size: 100%; }
+.tk-list { display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-4) var(--space-16) var(--space-24); }
+.tk-title { margin: 0; }
+.tk-loading { display: flex; flex-direction: column; }
+/* PC: 624 wide, 96 in from the sidebar; the back arrow above it. */
+.tk-pc .auth-nav { padding: 28px var(--space-48) 0; block-size: auto; }
+.tk-pc .tk-list, .tk-pc .tk-body { inline-size: 100%; max-inline-size: 816px; padding: var(--space-4) 96px var(--space-40); }
+/* P1.07 Ticket (377:103089): the member card's frame, the code 104 small at the end of the
+   number's row; tapped, 297 wide with the number and name centred under it (377:103380). */
+.tk-body { display: flex; flex-direction: column; gap: var(--space-16); box-sizing: border-box; padding: var(--space-16) var(--space-24); }
+.tk-pc .tk-body { padding-block-start: var(--space-4); }
+.card.tk { inline-size: 100%; }
+.tk-code { display: flex; align-items: flex-start; justify-content: space-between; inline-size: 100%; max-inline-size: 297px; margin-block-start: var(--space-8); }
+.tk-who { min-inline-size: 0; }
+.tk .card-number { margin-block-start: var(--space-4); }
+.tk .card-plate { flex: none; inline-size: 104px; margin: 0; padding: 9px 9px 7px; border-radius: 7px; }
+.tk-large .tk-code { flex-direction: column-reverse; align-items: center; gap: var(--space-16); margin-block-start: var(--space-12); }
+.tk-large .card-plate { inline-size: 100%; padding: 25px 25px 20px; border-radius: 20px; cursor: zoom-out; }
+.tk-large .tk-who { text-align: center; }
+.tk-large .card-number { margin: 0; font-size: 24px; line-height: 32px; }
+.tk-large .card-since { color: var(--copy); }
+/* It grows from where the small code was. */
+.tk-touched.tk-large .card-plate { transform-origin: 100% 0; animation: wameedh-code-grow var(--t-reveal) both; }
+[dir="rtl"] .tk-touched.tk-large .card-plate { transform-origin: 0 0; }
+.tk-touched:not(.tk-large) .card-plate { animation: wameedh-fade-in var(--t-close) both; }
+@keyframes wameedh-code-grow { from { transform: scale(.35); } }
+@media (prefers-reduced-motion: reduce) { .tk-touched .card-plate, [dir="rtl"] .tk-touched .card-plate { animation: none !important; } }
+.tk-skel-name { inline-size: 100%; max-inline-size: 297px; block-size: 20px; margin-block-start: 6px; }
+.tk-skel-line { inline-size: 278px; max-inline-size: 100%; block-size: 20px; margin-block-start: var(--space-16); }
+.tk-skel-number { inline-size: 168px; block-size: 20px; margin-block-start: 6px; }
+.tk-skel-who { inline-size: 91px; block-size: 16px; margin-block-start: 36px; }
+.tk .tk-skel-plate { block-size: 102px; background: var(--raised); }
+.tk-skel-door { inline-size: 133px; block-size: 16px; margin-block-start: 14px; }

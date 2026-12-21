@@ -141,6 +141,8 @@ pub fn StatusPage(
     phone: bool,
     #[prop(into)] offline: Signal<bool>,
     on_withdraw: Callback<()>,
+    /// Accepted: Open ticket (P1.07).
+    on_ticket: Callback<()>,
     on_retry: Callback<()>,
     on_back: Callback<()>,
 ) -> impl IntoView {
@@ -230,6 +232,10 @@ pub fn StatusPage(
             matches!(s, StatusState::Ready(a) if matches!(a.status.as_str(), "sent" | "waiting" | "accepted"))
         })
     });
+    let accepted = Memo::new(move |_| {
+        form.state
+            .with(|s| matches!(s, StatusState::Ready(a) if a.status == "accepted"))
+    });
     let failed = move || {
         form.failed.get().map(|code| {
             let mut x = FluentArgs::new();
@@ -254,6 +260,9 @@ pub fn StatusPage(
             {body}
             <Show when=move || can_withdraw.get()>
                 <div class="st-withdraw">
+                    <Show when=move || accepted.get()>
+                        <Button label=tr("st-open-ticket") on_click=on_ticket />
+                    </Show>
                     <Button label=tr("st-withdraw") kind=ButtonKind::Quiet disabled=offline
                         on_click=Callback::new(move |_| {
                             form.failed.set(None);

@@ -1589,3 +1589,20 @@ wg-delete-body = Its own times go with it.
 wg-session-title = { $group }, session { $n }
 wg-the-session = The session: { $line }
 wg-back-to-session = Use the session's time and room
+
+# P1.06 My tickets, P1.07 Ticket
+st-open-ticket = Open ticket
+tk-row = { $name }, session { $n }
+tk-session-of = Session { $n } of { $of }
+tk-ticket = Ticket
+tk-door = At the door, tap the code
+tk-offline = No connection. This ticket still scans.
+tk-list-offline = You’re offline. Your tickets still open and scan
+tk-checked = Checked in at { $time }
+tk-code-open = Make the code larger
+tk-code-close = Make the code smaller
+tk-error = Your tickets didn’t load
+tk-empty = No tickets yet
+tk-empty-body = When a workshop accepts you, its ticket shows here and works offline.
+tk-upcoming = Upcoming
+tk-past = Past

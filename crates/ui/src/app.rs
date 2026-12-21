@@ -1823,6 +1823,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::workshop_page::WorkshopPagePreview state=format!("status:{state}") apply=true /></main> }
             .into_any();
     }
+    // address: #tickets-{full,empty,loading,offline,error}[-ar|-fr][-day][-phone] | P1.06 My tickets | Figma's tickets on 7 Dec (56:2656, 453:71242) | lang day phone
+    // address: #ticket-{full,open,offline,checked,loading}[-ar|-fr][-day][-phone] | P1.07 Ticket | Figma's Embedded Systems (377:103089, 453:80554) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some((one, rest)) = window().location().hash().ok().and_then(|h| {
+        h.strip_prefix("#tickets-")
+            .map(|r| (false, r.to_string()))
+            .or_else(|| h.strip_prefix("#ticket-").map(|r| (true, r.to_string())))
+    }) {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::tickets::TicketsPreview one=one state=state /></main> }
+            .into_any();
+    }
     // address: #up-all[-ar|-fr][-day][-phone] | P1.24 Upload states | Figma's five rows (453:47038) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -2264,6 +2292,8 @@ enum Route {
     DeleteAccount,
     /// P0.18 on phone, from Me's Member card row.
     MemberCard,
+    /// P1.06 and P1.07, from Me or from an accepted application.
+    Tickets,
 }
 
 /// Set while the person is on GitHub's page, so the app knows the address it comes
@@ -2693,6 +2723,21 @@ fn AppShell(
             apply_for.set_value(String::new());
         }
     });
+    // P1.06 and P1.07: from Me the list, from an accepted application its ticket.
+    let ticket_open: crate::screens::tickets::OpenTicket = RwSignal::new(None);
+    let ticket_direct = RwSignal::new(false);
+    let open_ticket = Callback::new(move |id: String| {
+        account.load_tickets();
+        ticket_direct.set(true);
+        ticket_open.set(Some((id, None)));
+        route.set(Route::Tickets);
+    });
+    let open_tickets = Callback::new(move |_| {
+        account.load_tickets();
+        ticket_direct.set(false);
+        ticket_open.set(None);
+        route.set(Route::Tickets);
+    });
     let workshops_home = move |phone: bool| {
         view! {
             <Show when=move || wpg_open.get().is_some() fallback=move || view! {
@@ -2703,7 +2748,7 @@ fn AppShell(
                 <WorkshopPageScreen state=wpg_state phone=phone listed=wpg_listed on_open=wpg_go
                     on_back=wpg_back on_apply=wpg_apply on_retry=wpg_retry on_week=wpg_back
                     apply=apply offline=offline on_send=send_application on_apply_retry=load_apply
-                    status=status on_see=see_status on_withdraw=withdraw />
+                    status=status on_see=see_status on_withdraw=withdraw on_ticket=open_ticket />
             </Show>
             <SignInSheet open=wpg_sign_in action=NeedsAccount::Apply
                 on_log_in=Callback::new(move |_| route.set(Route::LogIn))
@@ -5280,6 +5325,14 @@ fn AppShell(
         }
     });
 
+    // Any choice in the sidebar leaves the tickets, Me included.
+    Effect::new(move |before: Option<()>| {
+        pc_section.track();
+        if before.is_some() && route.get_untracked() == Route::Tickets {
+            route.set(Route::Tabs);
+        }
+    });
+
     // GitHub: GitHub's page, then back here (Supabase identity linking).
     let link_github = Callback::new(move |_| {
         leptos::task::spawn_local(async move {
@@ -5725,7 +5778,7 @@ fn AppShell(
         view! {
             <Me phone=phone inbox=0u32 on_inbox=nothing on_log_in=to_log_in on_create=to_create
                 on_finish=Callback::new(move |_| open_profile()) on_edit=edit_from_me on_settings=open_settings offline=offline
-                on_card=Callback::new(move |_| route.set(Route::MemberCard))>
+                on_tickets=open_tickets on_card=Callback::new(move |_| route.set(Route::MemberCard))>
                 {card.then(|| view! { <crate::screens::shell::HomeScreenCard /> })}
             </Me>
         }
@@ -5796,6 +5849,22 @@ fn AppShell(
                 <crate::screens::member_card::MemberCardScreen offline=offline
                     on_back=Callback::new(move |_| route.set(Route::Tabs)) />
             }.into_any(),
+            Route::Tickets => {
+                let screen = move |phone: bool| view! {
+                    <crate::screens::tickets::Tickets open=ticket_open phone=phone offline=offline
+                        direct=ticket_direct on_back=to_tabs
+                        on_week=Callback::new(move |_| {
+                            tab.set(TabId::Workshops);
+                            pc_section.set("workshops");
+                            route.set(Route::Tabs);
+                        }) />
+                };
+                view! {
+                    <Show when=move || pc.get() fallback=move || screen(true)>
+                        <PcShell expanded=sidebar tools=manage_tools selected=pc_section>{screen(false)}</PcShell>
+                    </Show>
+                }.into_any()
+            }
             Route::Settings => view! {
                 <Show when=move || pc.get() fallback=move || view! {
                     <Show when=move || !fonts_open.get()>

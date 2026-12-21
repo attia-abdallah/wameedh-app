@@ -1611,3 +1611,20 @@ wg-delete-body = تُحذف معه مواعيده الخاصة.
 wg-session-title = { $group }، الحصة { $n }
 wg-the-session = الحصة: { $line }
 wg-back-to-session = اعتماد وقت الحصة وقاعتها
+
+# P1.06 My tickets, P1.07 Ticket
+st-open-ticket = افتح التذكرة
+tk-row = { $name }، الحصة { $n }
+tk-session-of = الحصة { $n } من { $of }
+tk-ticket = تذكرة
+tk-door = عند الباب، المس الرمز
+tk-offline = لا اتصال. هذه التذكرة ما زالت تُمسح.
+tk-list-offline = أنت دون اتصال. تذاكرك ما زالت تفتح وتُمسح
+tk-checked = سُجّل الحضور على { $time }
+tk-code-open = كبّر الرمز
+tk-code-close = صغّر الرمز
+tk-error = لم تُحمَّل تذاكرك
+tk-empty = لا تذاكر بعد
+tk-empty-body = عندما تقبلك ورشة، تظهر تذكرتها هنا وتعمل دون اتصال.
+tk-upcoming = القادمة
+tk-past = السابقة

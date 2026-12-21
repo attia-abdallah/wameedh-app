@@ -1586,3 +1586,20 @@ wg-delete-body = Ses propres horaires partent avec lui.
 wg-session-title = { $group }, séance { $n }
 wg-the-session = La séance : { $line }
 wg-back-to-session = Reprendre l'horaire et la salle de la séance
+
+# P1.06 My tickets, P1.07 Ticket
+st-open-ticket = Ouvrir le ticket
+tk-row = { $name }, séance { $n }
+tk-session-of = Séance { $n } sur { $of }
+tk-ticket = Ticket
+tk-door = À l’entrée, touche le code
+tk-offline = Pas de connexion. Ce ticket se scanne quand même.
+tk-list-offline = Tu es hors ligne. Tes tickets s’ouvrent et se scannent quand même
+tk-checked = Pointé à { $time }
+tk-code-open = Agrandir le code
+tk-code-close = Réduire le code
+tk-error = Tes tickets n’ont pas chargé
+tk-empty = Pas encore de tickets
+tk-empty-body = Quand un atelier t’accepte, son ticket apparaît ici et marche hors ligne.
+tk-upcoming = À venir
+tk-past = Passés
