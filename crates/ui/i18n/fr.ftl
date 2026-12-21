@@ -1325,6 +1325,10 @@ we-line-published = Publié. { $filled } parties sur 8 remplies
 we-line-published-all = Publié. Les 8 parties sont remplies
 we-preview = Aperçu
 we-publish = Publier
+we-delete = Supprimer le brouillon
+we-delete-title = Supprimer { $name } ?
+we-delete-body = C’est un brouillon : seule l’équipe des ateliers l’a vu. Ses parties, ses séances et son formulaire sont supprimés avec lui.
+we-delete-failed = Il n’a pas été supprimé. Réessaie. Erreur { $code }
 wp-missing = { $n ->
     [one] 1 partie manque
    *[other] { $n } parties manquent

@@ -459,6 +459,13 @@ impl Supa {
         v.as_str().map(str::to_string).ok_or(ErrorCode::D500)
     }
 
+    /// Deletes a draft and its parts; a published workshop answers W-404.
+    pub async fn delete_draft(&self, session: &Session, id: &str) -> Result<(), ErrorCode> {
+        self.rpc(session, "delete_draft", json!({ "workshop": id }))
+            .await
+            .map(|_| ())
+    }
+
     pub async fn workshop_editor(&self, session: &Session, id: &str) -> Result<Editor, ErrorCode> {
         let v = self
             .rpc(session, "workshop_editor", json!({ "workshop": id }))

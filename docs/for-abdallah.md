@@ -23,6 +23,13 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 **Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
 
+## To review: deleting a draft, built (21 Dec)
+You couldn't delete a workshop. Now, in Workshop management, open a draft: **Delete the draft** sits after Publish on PC (830:696), and under the list of parts on a phone, away from Publish (831:877). It asks first: "Delete Embedded Systems? It's a draft: only the workshops team has seen it. Its parts, sessions and form are deleted with it." with Keep it and Delete the draft. Debug pages: `#we-delete`, `#we-delete-phone`, `#we-deletefailed`.
+- **Who:** whoever can edit the draft (the workshops power, or the person who created it).
+- **Can't be undone:** there is no bin.
+- **Published workshops:** no delete button. People may have seen or applied; taking a published workshop down needs its own step (cancel it, tell the people who applied), which comes with applications. Say so if you want a plain "back to draft" before then.
+- **Decision taken:** titles and powers given only for that workshop go with it.
+
 ## Summary of 17 Dec, the workshop page (what I told you in chat, for review)
 **Planned ahead:** I read your "skip" as "keep it for later": it's under "First to tackle after the plan". If you meant "build it now", say so and it's next.
 
@@ -214,6 +221,10 @@ To check in the app (app.wameedh.tech updates by itself a few minutes after CI p
 - **Preparation tickets sent by hand:** written into the vision (7.2); drawn in Figma and built with the tickets step (P1.22).
 
 ## First to tackle after the plan (you, 15 Dec)
+- **Workshops: boxes by default, and a switch to the timetable (you, 21 Dec).** "The page where we have the schedule does not match its loading page, so by default maybe we should have it in the boxes like it, and you can switch as you please between the two." True on PC: while loading it shows three picture boxes, then a timetable appears. How I read it, to confirm: the workshops show as boxes first (picture, name, next session and room, where applying stands), and the switch at the top becomes Boxes / Week / Month, remembering your last choice on that device. Each view then loads in its own shape (boxes load as boxes, the week as columns, the month as a grid). To settle when drawing it: this changes your 8 Dec pick (home B, the timetable, as the home); whether the phone also starts with boxes. Figma first, then built.
+
+- **"Doesn't want to appear in posts": the person sees it too (you, 21 Dec).** Once an admin or the media team marks someone, that person sees a note on their own side. Proposed words: "You asked not to appear in our posts. We'll do our best not to post you. You may still show up in the background of a picture sometimes, without us meaning to." How I read it, to confirm: it sits on Me (and their member profile settings), only they see it, it leaves when the mark is switched off, and the reason written for the log stays with the admins. To settle: whether they also get a note in Inbox the day it's switched on. Figma first (English, French, Arabic), then built.
+
 - **Planned ahead, details soon (you, 17 Dec, skipped for now).** An event shown to its audience (everyone, members, only the board) months ahead, before its details or applications are ready: "Year-end meeting, Details soon, board" (drawn in 827:336). Proposal: Publish asks only for a name and a date; until the rest is filled it shows "Details soon" and nobody can apply. To settle with you: draft vs planned vs published.
 
 - **Done 16 Dec:** **Fonts: choose where an uploaded font can be used (you, 16 Dec).** When a font is uploaded, a step opens where you tick which kinds of text it may be used for (for example titles, body, Arabic, code). Then, back on Fonts, opening the chooser for one of those kinds lists the new font there, ready to pick; kinds you didn't tick don't offer it. How I read it, to confirm. Drawn in Figma first (the step after the upload, the chooser listing it), then built. Separately, the display glitch you saw (the Arabic chooser wider than the screen in English) is a bug, fixed now, not waiting.

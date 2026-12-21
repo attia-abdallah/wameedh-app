@@ -3024,7 +3024,7 @@ fn AppShell(
     };
     // P1.12 Workshop editor and P1.13 Basics: a draft opened from the list.
     use crate::screens::workshop_editor::{
-        AudienceForm, BasicsForm, BasicsState, WeState, WorkshopEditor,
+        AudienceForm, BasicsForm, BasicsState, DeleteForm, WeState, WorkshopEditor,
     };
     let we_open = RwSignal::new(None::<(String, String)>);
     let we_state = RwSignal::new(WeState::Loading);
@@ -3035,6 +3035,7 @@ fn AppShell(
     let seats = crate::screens::seats::SeatsForm::new();
     let form = crate::screens::form_builder::FormBuilder::new();
     let publish = crate::screens::publish::PublishForm::new();
+    let deleting_draft = DeleteForm::new();
     let load_we = move |id: String| {
         leptos::task::spawn_local(async move {
             let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
@@ -3489,6 +3490,7 @@ fn AppShell(
     let open_editor = move |id: String, name: String| {
         we_state.set(WeState::Loading);
         publish.open.set(false);
+        deleting_draft.open.set(false);
         publish
             .state
             .set(crate::screens::publish::PublishState::Ready);
@@ -3528,6 +3530,32 @@ fn AppShell(
             }
         });
     });
+    // Deleted: back to the list, without it.
+    let delete_draft = Callback::new(move |_| {
+        let Some((id, _)) = we_open.get_untracked() else {
+            return;
+        };
+        if deleting_draft.busy.get_untracked() {
+            return;
+        }
+        deleting_draft.busy.set(true);
+        deleting_draft.failed.set(None);
+        leptos::task::spawn_local(async move {
+            let got = match (crate::session::supa(), account.session.get_untracked()) {
+                (Some(supa), Some(s)) => supa.delete_draft(&s, &id).await,
+                _ => Err(wameedh_core::ErrorCode::D503),
+            };
+            deleting_draft.busy.set(false);
+            match got {
+                Ok(()) => {
+                    deleting_draft.open.set(false);
+                    we_open.set(None);
+                    load_wm();
+                }
+                Err(code) => deleting_draft.failed.set(Some(code)),
+            }
+        });
+    });
     let open_new_workshop = Callback::new(move |_| {
         nw_name.set(String::new());
         nw_state.set(NewState::Typing);
@@ -3564,6 +3592,7 @@ fn AppShell(
                         sessions=sessions on_save_sessions=save_sessions on_save_session=save_session
                         on_delete_session=delete_session on_save_group=save_group on_delete_group=delete_group
                         seats=seats on_save_seats=save_seats form=form on_save_form=save_form publish=publish on_publish=publish_workshop
+                        delete=deleting_draft on_delete=delete_draft
                         on_retry=Callback::new(move |_| if let Some((id, _)) = we_open.get_untracked() {
                             we_state.set(WeState::Loading);
                             load_we(id);

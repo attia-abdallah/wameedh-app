@@ -1328,6 +1328,10 @@ we-line-published = Published. { $filled } of 8 parts filled
 we-line-published-all = Published. All 8 parts filled
 we-preview = Preview
 we-publish = Publish
+we-delete = Delete the draft
+we-delete-title = Delete { $name }?
+we-delete-body = It’s a draft: only the workshops team has seen it. Its parts, sessions and form are deleted with it.
+we-delete-failed = It wasn’t deleted. Try again. Error { $code }
 wp-missing = { $n ->
     [one] 1 part is missing
    *[other] { $n } parts are missing

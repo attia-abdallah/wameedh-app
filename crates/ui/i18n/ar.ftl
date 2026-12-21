@@ -1343,6 +1343,10 @@ we-line-published = منشور. { $filled } من 8 أجزاء مكتملة
 we-line-published-all = منشور. الأجزاء الثمانية مكتملة
 we-preview = معاينة
 we-publish = نشر
+we-delete = احذف المسودة
+we-delete-title = حذف { $name }؟
+we-delete-body = هذه مسودة لم يرها إلا فريق الورشات. تُحذف معها أجزاؤها وحصصها واستمارتها.
+we-delete-failed = لم تُحذف. حاول مجددًا. الخطأ { $code }
 wp-missing = { $n ->
     [one] ينقص جزء واحد
     [two] ينقص جزءان

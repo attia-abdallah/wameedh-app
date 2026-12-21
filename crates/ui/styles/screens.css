@@ -1345,6 +1345,11 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .we-bar-buttons { display: flex; gap: var(--space-8); }
 .we-bar-phone { inset-block-end: calc(-1 * var(--space-24)); margin: auto calc(-1 * var(--space-16)) calc(-1 * var(--space-24)); padding: var(--space-12) var(--space-20) var(--space-16); }
 .we-bar-phone .we-bar-buttons > * { flex: 1; }
+/* Delete the draft on a phone: under the parts, away from Publish. */
+.we-delete { display: flex; }
+/* The page scrolls; the parts never squeeze to fit it. */
+.we-phone > * { flex-shrink: 0; }
+.we-delete:empty { display: none; }
 .we-nav { justify-content: space-between; }
 /* The missing parts (59:4298): a Surface list in the dialog, the part and what it means. */
 .wp { display: flex; flex-direction: column; gap: var(--space-16); }
