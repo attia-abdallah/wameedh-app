@@ -23,10 +23,23 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 **Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
 
+## To review: the application's status, built (21 Dec)
+After applying, **See status** on the workshop page (or **See my application** right after sending) shows where it stands down the copper trace, with Withdraw my application at the foot. Debug pages: `#st-full`, `#st-waiting`, `#st-withdrawing`, `#st-withdrawn`, `#st-accepted`, `#st-declined`, `#st-offline` (add `-phone`).
+
+**Not there yet:** Accepted and Not this time are drawn and ready, but nobody can accept or decline until the review of applications is built (phase 2). Open ticket comes with tickets (P1.07).
+
+**Different from Figma, wording only (Figma not changed yet):** no "By Mon 7 Dec", no "offered to you for 12 hours", and no "24 seats for 61 applications", because the app has nothing behind them yet.
+
+**Decisions taken (overrule any):**
+- Withdrawing works while sent, on the waiting list or accepted; not after a decline that was sent.
+- After withdrawing you can apply again while it's open; your old answers are replaced and you go to the end of the line.
+- On the waiting list, people see their place ("Waiting list, 2nd").
+- In Arabic, an English workshop name now starts from the right, as in Figma.
+
 ## To review: applying to a workshop, built (21 Dec)
 Apply on a workshop's page now opens its questions; without questions it's one tap. Debug pages: `#ap-full`, `#ap-error`, `#ap-sent`, `#ap-onetap-phone`, `#ap-closed-phone`, `#ap-offline-phone`; the workshop page after applying `#wpg-applied-phone`, when full `#wpg-seatsfull-phone`.
 
-**Needs you:** answers with a file can't upload until the server is released (your yes first). Everything else works without it.
+**Live since 21 Dec, afternoon.** Sending a real file to the club Drive from this form hasn't been tried yet: when you test, use a form with a file question.
 
 **Different from Figma, wording only (Figma not changed yet):**
 - "The organisers answer by Mon 7 Dec" isn't shown: the app doesn't store an answer date. The sent page says they read every application and answer in Inbox and by email. **Neither note is sent yet**: they come with the review of applications (phase 2).

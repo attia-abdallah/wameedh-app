@@ -355,7 +355,7 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.03 Workshop page | set list | phone | 55:1989 | | waits for applications (P1.04, P1.05) |
 | P1.03 Workshop page | not eligible | phone | 55:2088 | yes | 17 Dec: `#wpg-chosen-phone`. A general note ("Only the people the organisers chose can apply."); saying which rule the profile misses waits for the audience rules to explain themselves |
 | P1.03 Workshop page | closed | phone | 55:2187 | yes | 17 Dec: `#wpg-closed-phone` |
-| P1.03 Workshop page | applied | phone | 55:2279 | yes | 21 Dec: `#wpg-applied-phone`. "Applied Fri 4 Dec"; no promised answer date (the app stores none). See status joins with P1.05 |
+| P1.03 Workshop page | applied | phone | 55:2279 | yes | 21 Dec: `#wpg-applied-phone`. "Applied Fri 4 Dec" with See status; no promised answer date (the app stores none) |
 | P1.03 Workshop page | accepted | phone | 55:2373 | | waits for applications and tickets (P1.05, P1.07) |
 | P1.03 Workshop page | full, waiting list | phone | 55:2467 | yes | 21 Dec: `#wpg-seatsfull-phone`. The numbers show only when the organisers show the seats |
 | P1.03 Workshop page | past | phone | 55:2561 | yes | 17 Dec: `#wpg-past-phone`. "Took place 8 to 13 Dec"; the attended count joins with check-in |
@@ -370,19 +370,19 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.04 Apply | full | phone, pc | 56:2224 / 140:8864 | yes | 21 Dec: `#ap-full`, `#ap-full-phone`. Answers stay when going back and opening again, until the app closes |
 | P1.04 Apply | one tap | phone | 56:2183 | yes | 21 Dec: `#ap-onetap-phone`. Every day in full ("Tue 8 Dec, Thu 10 Dec and Sun 13 Dec"); the line under the title says organisers read every application |
 | P1.04 Apply | error | phone, pc | 56:2289 / 140:9360 | yes | 21 Dec: `#ap-error` |
-| P1.04 Apply | uploading | phone | 56:2365 | yes | 21 Dec: `#ap-uploading-phone` shows Send waiting (the moving bar is the P1.24 row, `#up-all`). Not yet tried with a real file: needs the server release |
+| P1.04 Apply | uploading | phone | 56:2365 | yes | 21 Dec: `#ap-uploading-phone` shows Send waiting (the moving bar is the P1.24 row, `#up-all`). Not yet tried with a real file |
 | P1.04 Apply | sending | phone, pc | 56:2433 / 140:9107 | yes | 21 Dec: `#ap-sending` |
-| P1.04 Apply | sent | phone | 140:8657 | yes | 21 Dec: `#ap-sent`. No promised answer date. See my application goes back to the workshop page until P1.05 |
+| P1.04 Apply | sent | phone | 140:8657 | yes | 21 Dec: `#ap-sent`. No promised answer date. See my application opens P1.05 |
 | P1.04 Apply | offline | phone | 140:8723 | yes | 21 Dec: `#ap-offline-phone` |
 | P1.04 Apply | closed meanwhile | phone | 140:8794 | yes | 21 Dec: `#ap-closed-phone` |
-| P1.05 Application status | full | phone, pc | 56:2500 / 453:33172 | | |
-| P1.05 Application status | accepted | phone, pc | 56:2539 / 453:33393 | | |
-| P1.05 Application status | waiting list | phone, pc | 56:2578 / 453:33614 | | |
-| P1.05 Application status | declined | phone, pc | 56:2617 / 453:33835 | | |
-| P1.05 Application status | withdraw | phone, pc | 138:104682 / 453:34716 | | |
-| P1.05 Application status | withdrawn | phone, pc | 138:104721 / 453:34950 | | |
-| P1.05 Application status | loading | phone, pc | 138:104764 / 453:35172 | | |
-| P1.05 Application status | offline | phone, pc | 138:104819 / 453:35400 | | |
+| P1.05 Application status | full | phone, pc | 56:2500 / 453:33172 | yes | 21 Dec: `#st-full`, `#st-full-phone`. No "By Mon 7 Dec" (no answer date is stored). Opens from See status and See my application |
+| P1.05 Application status | accepted | phone, pc | 56:2539 / 453:33393 | yes | 21 Dec: `#st-accepted`. Shows only once the organisers send the answers (P2). Open ticket joins with P1.07 |
+| P1.05 Application status | waiting list | phone, pc | 56:2578 / 453:33614 | yes | 21 Dec: `#st-waiting`. The 12-hour offer isn't promised until it exists (P2) |
+| P1.05 Application status | declined | phone, pc | 56:2617 / 453:33835 | yes | 21 Dec: `#st-declined`. "24 seats for 61 applications…" joins with the review of applications (P2) |
+| P1.05 Application status | withdraw | phone, pc | 138:104682 / 453:34716 | yes | 21 Dec: `#st-withdrawing`, `#st-withdrawingfailed` |
+| P1.05 Application status | withdrawn | phone, pc | 138:104721 / 453:34950 | yes | 21 Dec: `#st-withdrawn` |
+| P1.05 Application status | loading | phone, pc | 138:104764 / 453:35172 | yes | 21 Dec: `#st-loading`; an error state too, `#st-error` |
+| P1.05 Application status | offline | phone, pc | 138:104819 / 453:35400 | yes | 21 Dec: `#st-offline`. The status seen before going offline; not kept once the app closes |
 | P1.06 My tickets | full | phone, pc | 56:2656 / 453:71242 | | |
 | P1.06 My tickets | empty | phone, pc | 56:2708 / 453:71713 | | |
 | P1.06 My tickets | loading | phone, pc | 138:104865 / 453:73582 | | |

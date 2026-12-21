@@ -391,6 +391,27 @@ pub struct WorkshopPage {
     pub applied_on: Option<String>,
 }
 
+/// P1.05: the reader's own application.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct MyApplication {
+    /// sent, waiting, accepted, declined, withdrawn.
+    pub status: String,
+    /// 2026-12-04T21:14, as the others.
+    pub sent_at: String,
+    #[serde(default)]
+    pub answered_at: Option<String>,
+    #[serde(default)]
+    pub withdrawn_at: Option<String>,
+    /// On the waiting list, from 1.
+    #[serde(default)]
+    pub place: Option<u32>,
+    /// Applications are open.
+    #[serde(default)]
+    pub open: bool,
+    #[serde(default)]
+    pub closes_on: Option<String>,
+}
+
 /// P1.04: how sending went.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Sent {
@@ -511,6 +532,30 @@ impl Supa {
             Some(_) => Ok(Sent::Sent),
             None => Err(ErrorCode::D500),
         }
+    }
+
+    /// P1.05: where the reader's application stands.
+    pub async fn my_application(
+        &self,
+        session: &Session,
+        id: &str,
+    ) -> Result<MyApplication, ErrorCode> {
+        let v = self
+            .rpc(session, "my_application", json!({ "workshop": id }))
+            .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P1.05: withdraws it, and says where it stands now.
+    pub async fn withdraw_application(
+        &self,
+        session: &Session,
+        id: &str,
+    ) -> Result<MyApplication, ErrorCode> {
+        let v = self
+            .rpc(session, "withdraw_application", json!({ "workshop": id }))
+            .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
     }
 
     /// P1.04, a file question: a one-time link to send the file to. Errors: F-413, F-415,

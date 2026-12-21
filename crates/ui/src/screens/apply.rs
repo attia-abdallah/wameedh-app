@@ -197,6 +197,8 @@ pub fn ApplyPage(
     on_retry: Callback<()>,
     /// Back to the workshop page; the answers stay.
     on_back: Callback<()>,
+    /// "See my application" once it's sent (P1.05).
+    on_see: Callback<()>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
@@ -249,7 +251,7 @@ pub fn ApplyPage(
         .into_any(),
     };
     let bar = move || match (sent.get(), loaded.get()) {
-        (Some(_), _) => Some(view! { <Button label=tr("ap-see") on_click=on_back /> }.into_any()),
+        (Some(_), _) => Some(view! { <Button label=tr("ap-see") on_click=on_see /> }.into_any()),
         (_, Some(Ok(()))) => Some(
             view! {
                 {(!phone).then(|| view! {

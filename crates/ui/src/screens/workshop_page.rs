@@ -16,6 +16,7 @@ use crate::app::Ui;
 use crate::controls::{Button, ButtonKind, IconButton, StateBlock};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
+use crate::screens::application_status::{StatusForm, StatusPage};
 use crate::screens::apply::{ApplyForm, ApplyPage, OneTapSheet};
 
 #[derive(Debug, Clone, PartialEq)]
@@ -160,7 +161,12 @@ pub fn footer_line(lang: Lang, p: &WorkshopPage) -> String {
 }
 
 #[component]
-fn Page(p: WorkshopPage, phone: bool, on_apply: Callback<()>) -> impl IntoView {
+fn Page(
+    p: WorkshopPage,
+    phone: bool,
+    on_apply: Callback<()>,
+    on_see: Callback<()>,
+) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let lang = ui.lang.get_untracked();
     let n = p.sessions.len();
@@ -226,6 +232,9 @@ fn Page(p: WorkshopPage, phone: bool, on_apply: Callback<()>) -> impl IntoView {
             {shows_apply.then(|| view! {
                 <Button label=t(lang, "wpg-apply", None) disabled=!can_apply on_click=on_apply />
             })}
+            {applied.then(|| view! {
+                <Button label=t(lang, "wpg-see-status", None) kind=ButtonKind::Secondary on_click=on_see />
+            })}
             {joins.then(|| view! {
                 <Button label=t(lang, "wpg-join-waiting", None) kind=ButtonKind::Secondary on_click=on_apply />
             })}
@@ -251,6 +260,10 @@ pub fn WorkshopPageScreen(
     #[prop(into)] offline: Signal<bool>,
     on_send: Callback<bool>,
     on_apply_retry: Callback<()>,
+    /// P1.05, over the page: the reader's application.
+    status: StatusForm,
+    on_see: Callback<()>,
+    on_withdraw: Callback<()>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
@@ -290,7 +303,7 @@ pub fn WorkshopPageScreen(
                     }.into_any()) />
             }
             .into_any(),
-            PageState::Ready(p) => view! { <Page p=*p phone=phone on_apply=on_apply /> }.into_any(),
+            PageState::Ready(p) => view! { <Page p=*p phone=phone on_apply=on_apply on_see=on_see /> }.into_any(),
         }
     };
     let nav = move || {
@@ -308,14 +321,24 @@ pub fn WorkshopPageScreen(
         PageState::Ready(p) => Some(*p),
         _ => None,
     });
+    let page_name = Signal::derive(move || open_page.get().map(|p| p.name).unwrap_or_default());
     let apply_page = move || {
+        if status.open.get() {
+            return view! {
+                <StatusPage form=status name=page_name phone=phone offline=offline
+                    on_withdraw=on_withdraw on_retry=on_see
+                    on_back=Callback::new(move |_| status.open.set(false)) />
+            }
+            .into_any();
+        }
         view! {
             <ApplyPage form=apply phone=phone offline=offline on_send=on_send on_retry=on_apply_retry
-                name=Signal::derive(move || open_page.get().map(|p| p.name).unwrap_or_default())
+                name=page_name on_see=on_see
                 on_back=Callback::new(move |_| apply.open.set(false)) />
         }
+        .into_any()
     };
-    let applying = Memo::new(move |_| apply.as_page());
+    let applying = Memo::new(move |_| status.open.get() || apply.as_page());
     let one_tap =
         view! { <OneTapSheet form=apply page=open_page offline=offline on_send=on_send /> };
     if phone {
@@ -438,10 +461,14 @@ pub fn WorkshopPagePreview(state: String, #[prop(optional)] apply: bool) -> impl
     let form = ApplyForm::new(crate::screens::apply_form::Answers::new(Callback::new(
         |_| (),
     )));
-    if apply {
+    let status_form = StatusForm::new();
+    let of_status = state.strip_prefix("status:").map(str::to_string);
+    if let Some(s) = &of_status {
+        crate::screens::application_status::sample(&status_form, s);
+    } else if apply {
         crate::screens::apply::sample(&form, &state);
     }
-    let offline = apply && state == "offline";
+    let offline = apply && matches!(state.as_str(), "offline" | "status:offline");
     let pc = use_pc();
     let none = Callback::new(|_| ());
     let page = move |phone: bool| {
@@ -449,7 +476,8 @@ pub fn WorkshopPagePreview(state: String, #[prop(optional)] apply: bool) -> impl
             <WorkshopPageScreen state=Signal::stored(st.get_value()) phone=phone
                 listed=listed.get_value() on_open=Callback::new(|_| ()) on_back=none on_apply=none
                 on_retry=none on_week=none apply=form offline=offline
-                on_send=Callback::new(|_| ()) on_apply_retry=none />
+                on_send=Callback::new(|_| ()) on_apply_retry=none
+                status=status_form on_see=none on_withdraw=none />
         }
     };
     view! {
