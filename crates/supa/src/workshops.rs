@@ -53,6 +53,52 @@ pub struct Management {
     pub can_create: bool,
     #[serde(default)]
     pub drafts: Vec<Draft>,
+    /// The missing parts I was sent, latest first.
+    #[serde(default)]
+    pub tickets: Vec<MyTicket>,
+}
+
+/// A missing part sent to me (P1.22).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+pub struct MyTicket {
+    pub workshop: String,
+    pub name: String,
+    pub part: String,
+    /// Who asked.
+    #[serde(default)]
+    pub by: Option<String>,
+    pub at: String,
+    /// The workshop's first day.
+    #[serde(default)]
+    pub starts: Option<String>,
+}
+
+/// Someone who can fill a part, with their first title.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+pub struct Filler {
+    pub id: String,
+    pub name: String,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub builtin: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+pub struct TicketSent {
+    pub id: String,
+    pub name: String,
+    pub at: String,
+}
+
+/// A missing part of a workshop: who can fill it and who has its ticket (P1.12).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+pub struct PartTicket {
+    pub part: String,
+    #[serde(default)]
+    pub people: Vec<Filler>,
+    #[serde(default)]
+    pub sent: Vec<TicketSent>,
 }
 
 /// One session, as the editor lists it; saved back as it is (a new one has no id).
@@ -602,6 +648,39 @@ impl Supa {
     }
 
     /// Deletes a draft and its parts; a published workshop answers W-404.
+    /// P1.12: the missing parts with who can fill them and who was asked.
+    pub async fn workshop_tickets(
+        &self,
+        session: &Session,
+        id: &str,
+    ) -> Result<Vec<PartTicket>, ErrorCode> {
+        let v = self
+            .rpc(session, "workshop_tickets", json!({ "workshop": id }))
+            .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// Sends parts to people; they replace whoever had the part.
+    pub async fn send_workshop_tickets(
+        &self,
+        session: &Session,
+        id: &str,
+        tickets: &[(String, Vec<String>)],
+    ) -> Result<Vec<PartTicket>, ErrorCode> {
+        let list: Vec<_> = tickets
+            .iter()
+            .map(|(part, people)| json!({ "part": part, "people": people }))
+            .collect();
+        let v = self
+            .rpc(
+                session,
+                "send_workshop_tickets",
+                json!({ "workshop": id, "tickets": list }),
+            )
+            .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
     pub async fn delete_draft(&self, session: &Session, id: &str) -> Result<(), ErrorCode> {
         self.rpc(session, "delete_draft", json!({ "workshop": id }))
             .await

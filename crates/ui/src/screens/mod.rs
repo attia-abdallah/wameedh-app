@@ -27,6 +27,7 @@ pub mod me;
 pub mod member_card;
 pub mod not_found;
 pub mod notify;
+pub mod part_tickets;
 pub mod past_boards;
 pub mod past_years;
 pub mod people;

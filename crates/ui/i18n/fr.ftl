@@ -1603,3 +1603,38 @@ tk-empty = Pas encore de tickets
 tk-empty-body = Quand un atelier t’accepte, son ticket apparaît ici et marche hors ligne.
 tk-upcoming = À venir
 tk-past = Passés
+
+# P1.12 Send as a ticket, P1.22 the tickets
+wt-send-as = Envoyer en ticket
+wt-title = Envoyer en ticket : { $part }
+wt-ticket-of = Le ticket : { $part }
+wt-has = { $n ->
+    [one] Manquant. { $who } a le ticket depuis { $day }
+   *[other] Manquant. { $who } ont le ticket depuis { $day }
+}
+wt-two = { $name } et { $other }
+wt-more = { $name } et { $n } autres
+wt-again-or-change = Renvoyer ou changer de personne
+wt-body = Il apparaît dans leur gestion des ateliers et se ferme tout seul quand la partie est remplie.
+wt-closes = Il se ferme tout seul quand la partie est remplie.
+wt-nobody = Personne d’autre ne peut encore remplir cette partie. Donne le pouvoir à quelqu’un dans Personnes.
+wt-sent = Envoyé { $day }
+wt-change = Changer de personne
+wt-again = Renvoyer
+wt-send = Envoyer
+wt-all = Envoyer tous les tickets
+wt-all-title = Envoyer { $n } tickets
+wt-people = { $n ->
+    [one] 1 personne
+   *[other] { $n } personnes
+}
+wt-all-body = { $n ->
+    [one] Chacun va à tous ceux qui peuvent le remplir, 1 personne en tout.
+   *[other] Chacun va à tous ceux qui peuvent le remplir, { $n } personnes en tout.
+}
+wt-failed = Il n’a pas été envoyé. Réessaie. Erreur { $code }
+wm-tickets = Tickets pour toi
+wm-ticket = { $name } : { $part }
+wm-asked-by = Demandé par { $by }, { $day }
+wm-asked = Demandé { $day }
+wm-starts = Commence { $day }

@@ -1459,7 +1459,7 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::workshop_management::WorkshopManagementPreview screen="nw" state=state /></main> }
             .into_any();
     }
-    // address: #we-{full,loading,error,allfilled,more}[-ar|-fr][-day][-phone] | P1.12 Workshop editor | Figma's Embedded Systems (57:3436) | lang day phone
+    // address: #we-{full,loading,error,allfilled,more,tickets,ticketpick,ticketsent,ticketall,ticketfailed}[-ar|-fr][-day][-phone] | P1.12 Workshop editor | Figma's Embedded Systems (57:3436) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
         .location()
@@ -3324,6 +3324,53 @@ fn AppShell(
     let publish = crate::screens::publish::PublishForm::new();
     use crate::screens::workshop_management::{DeleteStep, DeletedDraft};
     let deleted_draft = RwSignal::new(None::<DeletedDraft>);
+    let we_tickets = crate::screens::part_tickets::TicketsForm::new();
+    // Who can fill the missing parts and who was asked; a failure just shows no tickets.
+    let load_part_tickets = move |id: String| {
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                return;
+            };
+            if let Ok(list) = supa.workshop_tickets(&s, &id).await
+                && we_open.with_untracked(|o| o.as_ref().is_some_and(|o| o.0 == id))
+            {
+                we_tickets.parts.set(list);
+            }
+        });
+    };
+    let send_tickets = Callback::new(move |list: crate::screens::part_tickets::Tickets| {
+        let Some((id, _)) = we_open.get_untracked() else {
+            return;
+        };
+        we_tickets.busy.set(true);
+        we_tickets.failed.set(None);
+        leptos::task::spawn_local(async move {
+            let got = match (crate::session::supa(), account.session.get_untracked()) {
+                (Some(supa), Some(s)) => supa.send_workshop_tickets(&s, &id, &list).await,
+                _ => Err(wameedh_core::ErrorCode::D503),
+            };
+            we_tickets.busy.set(false);
+            if !we_open.with_untracked(|o| o.as_ref().is_some_and(|o| o.0 == id)) {
+                return;
+            }
+            match got {
+                Ok(list) => {
+                    we_tickets.parts.set(list);
+                    we_tickets.open.set(false);
+                }
+                Err(code) => we_tickets.failed.set(Some(code.as_str().into())),
+            }
+        });
+    });
+    // Read again whenever the draft is: a part just filled closes its ticket.
+    Effect::new(move |_| {
+        if let WeState::Ready(e) = we_state.get()
+            && e.can_edit
+        {
+            load_part_tickets(e.id.clone());
+        }
+    });
     let load_we = move |id: String| {
         leptos::task::spawn_local(async move {
             let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
@@ -3777,6 +3824,8 @@ fn AppShell(
     });
     let open_editor = move |id: String, name: String| {
         we_state.set(WeState::Loading);
+        we_tickets.parts.set(Vec::new());
+        we_tickets.open.set(false);
         publish.open.set(false);
         publish
             .state
@@ -3904,7 +3953,7 @@ fn AppShell(
                         sessions=sessions on_save_sessions=save_sessions on_save_session=save_session
                         on_delete_session=delete_session on_save_group=save_group on_delete_group=delete_group
                         seats=seats on_save_seats=save_seats form=form on_save_form=save_form publish=publish on_publish=publish_workshop
-                        on_delete=delete_draft
+                        tickets=we_tickets on_send_tickets=send_tickets on_delete=delete_draft
                         on_retry=Callback::new(move |_| if let Some((id, _)) = we_open.get_untracked() {
                             we_state.set(WeState::Loading);
                             load_we(id);
@@ -3912,6 +3961,12 @@ fn AppShell(
                         on_back=Callback::new(move |_| { we_open.set(None); load_wm(); }) />
                 }>
                 <WorkshopManagement state=wm_state phone=phone on_new=open_new_workshop
+                    on_ticket=Callback::new(move |k: wameedh_supa::workshops::MyTicket| {
+                        open_editor(k.workshop, k.name);
+                        if let Some(p) = crate::screens::workshop_editor::opening(&k.part) {
+                            we_part.set(Some(p));
+                        }
+                    })
                     deleted=deleted_draft on_undo=Callback::new(move |_| deleted_draft.set(None))
                     on_open=Callback::new(move |id: String| {
                         let name = match wm_state.get_untracked() {

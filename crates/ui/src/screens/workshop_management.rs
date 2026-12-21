@@ -10,7 +10,7 @@
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::ErrorCode;
-use wameedh_supa::workshops::{Draft, Management};
+use wameedh_supa::workshops::{Draft, Management, MyTicket};
 
 use crate::app::Ui;
 use crate::controls::{
@@ -69,12 +69,40 @@ pub fn draft_line(lang: Lang, d: &Draft) -> String {
     line
 }
 
+/// "Asked by Mahdi Haddad, Fri 4 Dec. Starts Mon 14 Dec".
+pub fn ticket_line(lang: Lang, k: &MyTicket) -> String {
+    let day = |d: &str| {
+        wameedh_core::date::Day::parse(d)
+            .map(|d| d.short_with_weekday(lang))
+            .unwrap_or_default()
+    };
+    let mut a = FluentArgs::new();
+    a.set("day", day(&k.at));
+    let asked = match &k.by {
+        Some(by) => {
+            a.set("by", by.clone());
+            t(lang, "wm-asked-by", Some(&a))
+        }
+        None => t(lang, "wm-asked", Some(&a)),
+    };
+    match &k.starts {
+        Some(s) => {
+            let mut x = FluentArgs::new();
+            x.set("day", day(s));
+            format!("{asked}. {}", t(lang, "wm-starts", Some(&x)))
+        }
+        None => asked,
+    }
+}
+
 #[component]
 pub fn WorkshopManagement(
     #[prop(into)] state: Signal<WmState>,
     phone: bool,
     on_new: Callback<()>,
     on_open: Callback<String>,
+    /// A ticket: opens the workshop at its missing part.
+    on_ticket: Callback<MyTicket>,
     on_retry: Callback<()>,
     #[prop(into)] deleted: Signal<Option<DeletedDraft>>,
     on_undo: Callback<()>,
@@ -115,11 +143,24 @@ pub fn WorkshopManagement(
                 }
                 .into_any()
             }
-            WmState::Ready(m) if m.drafts.is_empty() => view! {
+            WmState::Ready(m) if m.drafts.is_empty() && m.tickets.is_empty() => view! {
                 <StateBlock icon=Icon::Workshop title=tr("wm-empty") body=tr("wm-empty-body") />
             }
             .into_any(),
             WmState::Ready(m) => {
+                let tickets = m
+                    .tickets
+                    .into_iter()
+                    .map(|k| {
+                        let mut a = FluentArgs::new();
+                        a.set("name", k.name.clone());
+                        a.set("part", t(lang, &format!("we-part-{}", k.part), None));
+                        view! {
+                            <ListRow title=t(lang, "wm-ticket", Some(&a)) caption=ticket_line(lang, &k)
+                                end=RowEnd::Chevron on_click=Callback::new(move |_| on_ticket.run(k.clone())) />
+                        }
+                    })
+                    .collect::<Vec<_>>();
                 let rows = m
                     .drafts
                     .into_iter()
@@ -131,12 +172,20 @@ pub fn WorkshopManagement(
                                 on_click=Callback::new(move |_| on_open.run(id.clone())) />
                         }
                     })
-                    .collect_view();
+                    .collect::<Vec<_>>();
                 view! {
-                    <section class="wm-section">
-                        <SectionHeader title=tr("wm-prep") />
-                        <ListCard>{rows}</ListCard>
-                    </section>
+                    {(!rows.is_empty()).then(|| view! {
+                        <section class="wm-section">
+                            <SectionHeader title=tr("wm-prep") />
+                            <ListCard>{rows}</ListCard>
+                        </section>
+                    })}
+                    {(!tickets.is_empty()).then(|| view! {
+                        <section class="wm-section">
+                            <SectionHeader title=tr("wm-tickets") />
+                            <ListCard>{tickets}</ListCard>
+                        </section>
+                    })}
                 }
                 .into_any()
             }
@@ -273,6 +322,13 @@ pub fn WorkshopManagementPreview(screen: &'static str, state: String) -> impl In
             { "id": "a", "name": "Python for engineers", "missing": ["artwork"] },
             { "id": "b", "name": "Git and the terminal",
               "missing": ["basics", "artwork", "audience", "sessions", "seats", "form"] }
+        ],
+        "tickets": [
+            { "workshop": "a", "name": "Python for engineers", "part": "artwork", "by": "Mahdi Haddad",
+              "at": "2026-12-04", "starts": "2026-12-14" },
+            { "workshop": "e", "name": "Embedded Systems", "part": "artwork", "by": "Lina Kaci",
+              "at": "2026-12-03", "starts": "2026-12-08" },
+            { "workshop": "b", "name": "Git and the terminal", "part": "artwork", "by": "Mahdi Haddad", "at": "2026-12-07" }
         ]
     }))
     .unwrap_or_default();
@@ -282,6 +338,7 @@ pub fn WorkshopManagementPreview(screen: &'static str, state: String) -> impl In
         ("wm", "empty") => WmState::Ready(Management {
             can_create: true,
             drafts: vec![],
+            tickets: vec![],
         }),
         _ => WmState::Ready(m),
     };
@@ -311,7 +368,7 @@ pub fn WorkshopManagementPreview(screen: &'static str, state: String) -> impl In
         view! {
             <WorkshopManagement state=Signal::stored(wm.get_value()) phone=phone
                 on_new=Callback::new(move |_| open.set(true)) on_open=Callback::new(|_| ())
-                deleted=deleted.get_value() on_undo=Callback::new(|_| ()) on_retry=Callback::new(|_| ()) on_back=Callback::new(|_| ()) />
+                on_ticket=Callback::new(|_| ()) deleted=deleted.get_value() on_undo=Callback::new(|_| ()) on_retry=Callback::new(|_| ()) on_back=Callback::new(|_| ()) />
             <NewWorkshopSheet open=open state=nw name=name on_create=Callback::new(|_| ()) />
         }
     };

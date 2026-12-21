@@ -80,9 +80,15 @@ You were right: a filled red button stood beside Publish, and a second one asked
 - **What it means:** people can apply to workshops, but nobody can accept them until phase 2.
 - **My call:** the Inbox (P2.14) is built with phase 7, because tickets and meetings arrive there.
 
-## Preparation tickets: not built yet (your question, 21 Dec)
+## To review: preparation tickets, built (your question, 21 Dec)
 
-"Send as a ticket to…" and "Send all tickets" in the workshop editor are decided (16 Dec) but not built: a missing part only says "Missing". They are drawn in Figma, then built, before phase 1 ends.
+In the workshop editor, each missing part has **Send as a ticket**. It lists only the people who can fill that part, nobody ticked. After sending, the part says who has it and since when, with **Send again or change who**. **Send all tickets** is under the parts, and sends each part nobody has yet to everyone who can fill it. The people see it in Workshop management, under **Tickets for you**; tapping it opens the part. Debug pages: `#we-tickets`, `#we-ticketpick`, `#we-ticketsent`, `#we-ticketall`, `#wm-full`.
+- **It closes by itself** when the part is filled. Nobody has to close it.
+- **Who can fill what:** the artwork goes to people with the pictures power, everything else to people with the workshops power. You are not in your own list.
+- **Artwork, session content and instructors:** their editors aren't built yet, so for now their tickets open the workshop and can't be closed.
+- **Inbox:** a note is saved for each person, but they can only read it when Inbox is built (phase 7). No email and no phone notification are sent.
+- **My calls:** "Tickets for you" replaces "Tickets for the media team", because you pick people and not teams. Changing who takes the ticket away from the person before, without telling them.
+- **To draw in Figma:** the "wasn't sent" and "nobody can fill this part" messages, and the Arabic, French and Frostlight versions.
 
 ## Summary of 17 Dec, the workshop page (what I told you in chat, for review)
 **Planned ahead:** I read your "skip" as "keep it for later": it's under "First to tackle after the plan". If you meant "build it now", say so and it's next.

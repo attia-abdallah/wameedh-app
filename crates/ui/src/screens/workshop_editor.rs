@@ -253,6 +253,11 @@ pub fn editor_line(lang: Lang, e: &Editor) -> String {
 }
 
 /// The parts that open today.
+/// The part a ticket opens on, when it has an editor.
+pub fn opening(part: &str) -> Option<&'static str> {
+    PARTS.iter().copied().find(|p| *p == part && opens(p))
+}
+
 fn opens(part: &str) -> bool {
     matches!(part, "basics" | "audience" | "sessions" | "seats" | "form")
 }
@@ -286,6 +291,9 @@ pub fn WorkshopEditor(
     /// P1.23: publishes the draft as it is.
     publish: crate::screens::publish::PublishForm,
     on_publish: Callback<()>,
+    /// Missing parts sent as tickets.
+    tickets: crate::screens::part_tickets::TicketsForm,
+    on_send_tickets: Callback<crate::screens::part_tickets::Tickets>,
     /// Deletes the draft, from its more menu; a published workshop has no such menu.
     on_delete: Callback<()>,
     /// `#we-more`: the menu open.
@@ -328,18 +336,33 @@ pub fn WorkshopEditor(
                 let rows = PARTS
                     .iter()
                     .map(|&p| {
-                        let caption = part_caption(lang, &e, p);
+                        let missing = !e.is_filled(p);
+                        let plain = part_caption(lang, &e, p);
+                        let caption = Signal::derive(move || {
+                            tickets
+                                .part(p)
+                                .filter(|_| missing)
+                                .and_then(|x| crate::screens::part_tickets::sent_line(lang, &x))
+                                .unwrap_or_else(|| plain.clone())
+                        });
                         let lead = if e.is_filled(p) { Icon::Check } else { Icon::Close };
                         let open = opens(p);
                         view! {
+                            <div class="we-part">
                             <ListRow title=t(lang, &format!("we-part-{p}"), None) caption=caption lead=lead strong=true
                                 selected=Signal::derive(move || !phone && part.get() == Some(p))
                                 end=if open { RowEnd::Chevron } else { RowEnd::Nothing }
                                 on_click=Callback::new(move |_| if open { part.set(Some(p)) }) />
+                            {missing.then(|| view! { <crate::screens::part_tickets::PartAction form=tickets part=p /> })}
+                            </div>
                         }
                     })
                     .collect_view();
-                view! { <ListCard>{rows}</ListCard> }.into_any()
+                view! {
+                    <ListCard>{rows}</ListCard>
+                    <crate::screens::part_tickets::SendAll form=tickets />
+                }
+                .into_any()
             }
         }
     };
@@ -561,6 +584,7 @@ pub fn WorkshopEditor(
             </Show>
         </Show>
         <crate::screens::publish::PublishDialog form=publish missing=missing on_publish=on_publish />
+        <crate::screens::part_tickets::TicketsSheet form=tickets on_send=on_send_tickets />
     }
 }
 
@@ -781,6 +805,10 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
         });
     }
     let menu_shown = state == "more";
+    let tickets = crate::screens::part_tickets::TicketsForm::new();
+    if screen == "we" && state.starts_with("ticket") {
+        crate::screens::part_tickets::sample(&tickets, &state);
+    }
     let we = StoredValue::new(we);
     let pc = use_pc();
     let page = move |phone: bool| {
@@ -801,6 +829,7 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
                 on_delete_session=Callback::new(|_| ()) on_save_group=Callback::new(|_| ())
                 on_delete_group=Callback::new(|_| ()) seats=seats on_save_seats=Callback::new(|_| ())
                 form=form on_save_form=Callback::new(|_| ()) publish=publish on_publish=Callback::new(|_| ())
+                tickets=tickets on_send_tickets=Callback::new(|_| ())
                 on_delete=Callback::new(|_| ()) menu_shown=menu_shown
                 on_retry=Callback::new(|_| ()) on_back=Callback::new(|_| ()) />
         }

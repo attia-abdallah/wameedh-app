@@ -1606,3 +1606,38 @@ tk-empty = No tickets yet
 tk-empty-body = When a workshop accepts you, its ticket shows here and works offline.
 tk-upcoming = Upcoming
 tk-past = Past
+
+# P1.12 Send as a ticket, P1.22 the tickets
+wt-send-as = Send as a ticket
+wt-title = Send { $part } as a ticket
+wt-ticket-of = The { $part } ticket
+wt-has = { $n ->
+    [one] Missing. { $who } has the ticket since { $day }
+   *[other] Missing. { $who } have the ticket since { $day }
+}
+wt-two = { $name } and { $other }
+wt-more = { $name } and { $n } others
+wt-again-or-change = Send again or change who
+wt-body = It shows in their Workshop management and closes by itself when the part is filled.
+wt-closes = It closes by itself when the part is filled.
+wt-nobody = Nobody else can fill this part yet. Give someone the power in People.
+wt-sent = Sent { $day }
+wt-change = Change who
+wt-again = Send again
+wt-send = Send
+wt-all = Send all tickets
+wt-all-title = Send { $n } tickets
+wt-people = { $n ->
+    [one] 1 person
+   *[other] { $n } people
+}
+wt-all-body = { $n ->
+    [one] Each goes to everyone who can fill it, 1 person in all.
+   *[other] Each goes to everyone who can fill it, { $n } people in all.
+}
+wt-failed = It wasn’t sent. Try again. Error { $code }
+wm-tickets = Tickets for you
+wm-ticket = { $name }: { $part }
+wm-asked-by = Asked by { $by }, { $day }
+wm-asked = Asked { $day }
+wm-starts = Starts { $day }
