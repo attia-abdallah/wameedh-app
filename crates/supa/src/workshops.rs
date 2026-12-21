@@ -379,8 +379,25 @@ pub struct WorkshopPage {
     pub today: String,
     #[serde(default)]
     pub sessions: Vec<PageSession>,
-    /// open, tonight, members, chosen, closed, past.
+    /// open, tonight, members, chosen, full (its seats filled), closed, past.
     pub status: String,
+    /// How many are on the waiting list, when the seats show.
+    #[serde(default)]
+    pub waiting: Option<u32>,
+    /// The reader applied: "sent" or "waiting", and the day.
+    #[serde(default)]
+    pub applied: Option<String>,
+    #[serde(default)]
+    pub applied_on: Option<String>,
+}
+
+/// P1.04: how sending went.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Sent {
+    Sent,
+    Waiting,
+    /// It closed meanwhile (at 18:00); nothing was sent.
+    Closed(String),
 }
 
 /// P1.23: what publishing gives back.
@@ -457,6 +474,86 @@ impl Supa {
             .rpc(session, "create_workshop", json!({ "name": name }))
             .await?;
         v.as_str().map(str::to_string).ok_or(ErrorCode::D500)
+    }
+
+    /// P1.04: the questions an applicant answers.
+    pub async fn application_form(
+        &self,
+        session: &Session,
+        id: &str,
+    ) -> Result<Vec<FormQuestion>, ErrorCode> {
+        let v = self
+            .rpc(session, "application_form", json!({ "workshop": id }))
+            .await?;
+        serde_json::from_value(v["questions"].clone()).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P1.04: sends the answers (by question id), or joins the waiting list.
+    pub async fn send_application(
+        &self,
+        session: &Session,
+        id: &str,
+        answers: &HashMap<String, serde_json::Value>,
+        waiting: bool,
+    ) -> Result<Sent, ErrorCode> {
+        let v = self
+            .rpc(
+                session,
+                "send_application",
+                json!({ "workshop": id, "answers": answers, "waiting": waiting }),
+            )
+            .await?;
+        if let Some(at) = v["closed"].as_str() {
+            return Ok(Sent::Closed(at.to_string()));
+        }
+        match v["status"].as_str() {
+            Some("waiting") => Ok(Sent::Waiting),
+            Some(_) => Ok(Sent::Sent),
+            None => Err(ErrorCode::D500),
+        }
+    }
+
+    /// P1.04, a file question: a one-time link to send the file to. Errors: F-413, F-415,
+    /// A-403 (can't apply), F-502.
+    pub async fn application_file_link(
+        &self,
+        session: &Session,
+        question: &str,
+        name: &str,
+        mime: &str,
+        size: u64,
+    ) -> Result<String, ErrorCode> {
+        let v = self
+            .call(
+                session,
+                "drive/upload-session",
+                json!({ "purpose": "application_file", "question": question, "name": name,
+                    "mime": mime, "size": size }),
+            )
+            .await?;
+        v["upload_url"]
+            .as_str()
+            .map(str::to_string)
+            .ok_or(ErrorCode::D500)
+    }
+
+    /// Once the file is sent: the server records it and gives its id for the answers.
+    pub async fn finish_application_file(
+        &self,
+        session: &Session,
+        drive_id: &str,
+    ) -> Result<String, ErrorCode> {
+        let v = self
+            .call(
+                session,
+                "drive/complete",
+                json!({ "purpose": "application_file", "drive_id": drive_id }),
+            )
+            .await?;
+        v["file"]
+            .as_str()
+            .map(str::to_string)
+            .ok_or(ErrorCode::D500)
     }
 
     /// Deletes a draft and its parts; a published workshop answers W-404.

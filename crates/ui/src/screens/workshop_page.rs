@@ -16,6 +16,7 @@ use crate::app::Ui;
 use crate::controls::{Button, ButtonKind, IconButton, StateBlock};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
+use crate::screens::apply::{ApplyForm, ApplyPage, OneTapSheet};
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum PageState {
@@ -58,7 +59,35 @@ pub fn session_when(lang: Lang, s: &PageSession) -> String {
 /// What the bar at the bottom says.
 pub fn footer_line(lang: Lang, p: &WorkshopPage) -> String {
     let mut a = FluentArgs::new();
+    if let Some(applied) = p.applied.as_deref()
+        && p.status != "past"
+    {
+        let day = p.applied_on.as_deref().and_then(Day::parse);
+        a.set(
+            "day",
+            day.map(|d| d.short_with_weekday(lang)).unwrap_or_default(),
+        );
+        let key = if applied == "waiting" {
+            "wpg-waiting-since"
+        } else {
+            "wpg-applied-on"
+        };
+        return t(lang, key, Some(&a));
+    }
     match p.status.as_str() {
+        "full" => {
+            let Some(n) = p.seats else {
+                return t(lang, "wpg-full", None);
+            };
+            a.set("n", n);
+            let mut line = t(lang, "wpg-full-seats", Some(&a));
+            if let Some(w) = p.waiting.filter(|w| *w > 0) {
+                let mut x = FluentArgs::new();
+                x.set("n", w);
+                line = format!("{line}. {}", t(lang, "wpg-waiting", Some(&x)));
+            }
+            return line;
+        }
         "members" => return t(lang, "wpg-for-members", None),
         "chosen" => return t(lang, "wpg-for-chosen", None),
         "closed" => {
@@ -145,7 +174,10 @@ fn Page(p: WorkshopPage, phone: bool, on_apply: Callback<()>) -> impl IntoView {
         _ => None,
     };
     let can_apply = matches!(p.status.as_str(), "open" | "tonight");
-    let shows_apply = matches!(p.status.as_str(), "open" | "tonight" | "members" | "chosen");
+    let applied = p.applied.is_some();
+    let shows_apply =
+        !applied && matches!(p.status.as_str(), "open" | "tonight" | "members" | "chosen");
+    let joins = !applied && p.status == "full";
     let line = footer_line(lang, &p);
     let room = p.room.clone();
     let steps = p
@@ -194,6 +226,9 @@ fn Page(p: WorkshopPage, phone: bool, on_apply: Callback<()>) -> impl IntoView {
             {shows_apply.then(|| view! {
                 <Button label=t(lang, "wpg-apply", None) disabled=!can_apply on_click=on_apply />
             })}
+            {joins.then(|| view! {
+                <Button label=t(lang, "wpg-join-waiting", None) kind=ButtonKind::Secondary on_click=on_apply />
+            })}
         </div>
     }
 }
@@ -211,6 +246,11 @@ pub fn WorkshopPageScreen(
     on_retry: Callback<()>,
     /// Back to the week, from "not found".
     on_week: Callback<()>,
+    /// P1.04, over the page: its form, and what sends it (true: the waiting list).
+    apply: ApplyForm,
+    #[prop(into)] offline: Signal<bool>,
+    on_send: Callback<bool>,
+    on_apply_retry: Callback<()>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
@@ -264,8 +304,29 @@ pub fn WorkshopPageScreen(
             </nav>
         }
     };
+    let open_page = Signal::derive(move || match state.get() {
+        PageState::Ready(p) => Some(*p),
+        _ => None,
+    });
+    let apply_page = move || {
+        view! {
+            <ApplyPage form=apply phone=phone offline=offline on_send=on_send on_retry=on_apply_retry
+                name=Signal::derive(move || open_page.get().map(|p| p.name).unwrap_or_default())
+                on_back=Callback::new(move |_| apply.open.set(false)) />
+        }
+    };
+    let applying = Memo::new(move |_| apply.as_page());
+    let one_tap =
+        view! { <OneTapSheet form=apply page=open_page offline=offline on_send=on_send /> };
     if phone {
-        return view! { <div class="wpg wpg-phone">{nav}{body}</div> }.into_any();
+        return view! {
+            <Show when=move || applying.get()
+                fallback=move || view! { <div class="wpg wpg-phone">{nav}{body}</div> }>
+                {apply_page}
+            </Show>
+            {one_tap}
+        }
+        .into_any();
     }
     let open_id = move || match state.get() {
         PageState::Ready(p) => Some(p.id.clone()),
@@ -296,28 +357,34 @@ pub fn WorkshopPageScreen(
                     }).collect_view()}
                 </div>
             </aside>
-            <div class="wpg wpg-pc">
-                <nav class="wpg-nav wpg-nav-pc">
-                    {move || slug().map(|s| view! {
-                        <IconButton icon=Icon::Share label=tr("wp-share")
-                            on_click=Callback::new(move |_| crate::screens::publish::share(&s)) />
-                    })}
-                </nav>
-                {body}
-            </div>
+            <Show when=move || applying.get() fallback=move || view! {
+                <div class="wpg wpg-pc">
+                    <nav class="wpg-nav wpg-nav-pc">
+                        {move || slug().map(|s| view! {
+                            <IconButton icon=Icon::Share label=tr("wp-share")
+                                on_click=Callback::new(move |_| crate::screens::publish::share(&s)) />
+                        })}
+                    </nav>
+                    {body}
+                </div>
+            }>
+                <div class="ap-pane">{apply_page}</div>
+            </Show>
+            {one_tap}
         </div>
     }
     .into_any()
 }
 
-/// Debug page: `#wpg-{full,members,chosen,closed,past,long,loading,error,gone}`, Figma's
+/// Debug page: `#ap-*` (P1.04, `apply` true) and `#wpg-{full,members,chosen,closed,past,long,loading,error,gone}`, Figma's
 /// Embedded Systems (55:1796, 55:3008).
 #[cfg(debug_assertions)]
 #[component]
-pub fn WorkshopPagePreview(state: String) -> impl IntoView {
+pub fn WorkshopPagePreview(state: String, #[prop(optional)] apply: bool) -> impl IntoView {
     use crate::screens::shell::{PcShell, Tool, use_pc};
     let status = match state.as_str() {
-        "members" | "chosen" | "closed" | "past" => state.as_str(),
+        "members" | "chosen" | "closed" | "past" if !apply => state.as_str(),
+        "seatsfull" => "full",
         _ => "tonight",
     };
     let long = state == "long";
@@ -328,7 +395,9 @@ pub fn WorkshopPagePreview(state: String) -> impl IntoView {
         "description": if long { Some("Three evenings in A103. Bring a laptop with STM32CubeIDE installed; boards are lent at the door and come back at the end of each session. The last session is a small project of your own, shown to the others, and it earns the certificate.") } else { None },
         "room": "A103", "seats": 24, "closes": "date", "closes_at": "2026-12-07T23:59",
         "closed_on": "2026-12-06", "first_day": "2026-12-08", "last_day": "2026-12-13",
-        "today": "2026-12-07", "status": status,
+        "today": "2026-12-07", "status": status, "waiting": 4,
+        "applied": match state.as_str() { "applied" => Some("sent"), "waitlist" => Some("waiting"), _ => None },
+        "applied_on": "2026-12-04",
         "sessions": [
             { "day": "2026-12-08", "starts": "14:00", "title": "Blink: GPIO, clocks and your first program" },
             { "day": "2026-12-10", "starts": "14:00", "title": "I2C and reading a temperature sensor" },
@@ -337,8 +406,8 @@ pub fn WorkshopPagePreview(state: String) -> impl IntoView {
     }))
     .unwrap();
     let st = match state.as_str() {
-        "loading" => PageState::Loading,
-        "error" => PageState::Error("D-503".into()),
+        "loading" if !apply => PageState::Loading,
+        "error" if !apply => PageState::Error("D-503".into()),
         "gone" => PageState::NotFound,
         _ => PageState::Ready(Box::new(p)),
     };
@@ -366,13 +435,21 @@ pub fn WorkshopPagePreview(state: String) -> impl IntoView {
         },
     ];
     let listed = StoredValue::new(listed);
+    let form = ApplyForm::new(crate::screens::apply_form::Answers::new(Callback::new(
+        |_| (),
+    )));
+    if apply {
+        crate::screens::apply::sample(&form, &state);
+    }
+    let offline = apply && state == "offline";
     let pc = use_pc();
     let none = Callback::new(|_| ());
     let page = move |phone: bool| {
         view! {
             <WorkshopPageScreen state=Signal::stored(st.get_value()) phone=phone
                 listed=listed.get_value() on_open=Callback::new(|_| ()) on_back=none on_apply=none
-                on_retry=none on_week=none />
+                on_retry=none on_week=none apply=form offline=offline
+                on_send=Callback::new(|_| ()) on_apply_retry=none />
         }
     };
     view! {
@@ -418,6 +495,15 @@ mod tests {
             plain(footer_line(Lang::En, &page("closed"))),
             "Applications closed on Sun 6 Dec"
         );
+        let mut p = page("full");
+        p.waiting = Some(4);
+        assert_eq!(
+            plain(footer_line(Lang::En, &p)),
+            "All 24 seats taken. 4 on the waiting list"
+        );
+        p.applied = Some("sent".into());
+        p.applied_on = Some("2026-12-04".into());
+        assert_eq!(plain(footer_line(Lang::En, &p)), "Applied Fri 4 Dec");
         assert_eq!(
             plain(footer_line(Lang::En, &page("past"))),
             "Took place 8 to 13 Dec"

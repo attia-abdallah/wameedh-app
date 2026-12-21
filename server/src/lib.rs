@@ -8,6 +8,7 @@
 //! GOOGLE_CLIENT_SECRET, GOOGLE_DRIVE_REFRESH_TOKEN. None is ever sent to the app.
 
 pub mod account;
+pub mod application;
 pub mod drive;
 pub mod font;
 pub mod mail;

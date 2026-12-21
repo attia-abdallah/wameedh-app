@@ -1428,6 +1428,37 @@ wpg-closes-before = Ferme { $h } heures avant la séance 1
 wpg-closes-last = Ouvert jusqu’à la dernière séance
 wpg-seats = { $n } places
 wpg-apply = Postuler
+wpg-applied-on = Candidature envoyée le { $day }
+wpg-waiting-since = Sur la liste d’attente depuis le { $day }
+wpg-full = Toutes les places sont prises
+wpg-full-seats = { $n ->
+    [one] La seule place est prise
+   *[other] Les { $n } places sont prises
+}
+wpg-waiting = { $n } sur la liste d’attente
+wpg-join-waiting = Rejoindre la liste d’attente
+# P1.04 Apply (56:2224, 56:2183)
+ap-profile = De ton profil : nom, numéro d’étudiant et niveau. Tu peux les changer dans ton profil.
+ap-required = Obligatoire
+ap-look = { $n ->
+    [one] 1 réponse est à revoir avant l’envoi.
+   *[other] { $n } réponses sont à revoir avant l’envoi.
+}
+ap-send = Envoyer la candidature
+ap-offline = Tu es hors ligne. Tes réponses restent ici ; envoie-les à ton retour
+ap-closed = Les candidatures ont fermé à { $time }, pendant que tu remplissais. Tes réponses n’ont pas été envoyées. Rejoins plutôt la liste d’attente
+ap-not-sent = Ça n’a pas été envoyé. Tes réponses sont toujours là. Réessaie. Erreur { $code }
+ap-file-failed = Le fichier n’a pas été envoyé. Choisis-le à nouveau. Erreur { $code }
+ap-error = Les questions n’ont pas chargé
+ap-sent = Candidature envoyée
+ap-sent-body = Les organisateurs lisent chaque candidature. Tu reçois un mot dans ta boîte de réception et par e-mail quand ils répondent.
+ap-waiting = Tu es sur la liste d’attente
+ap-waiting-body = Si une place se libère, tu reçois un mot dans ta boîte de réception et par e-mail.
+ap-see = Voir ma candidature
+ap-one-tap = Pas de questions pour celui-ci. Les organisateurs lisent chaque candidature.
+ap-sessions = Séances
+ap-room = Salle
+ap-and = { $a } et { $b }
 wpg-error = Cet atelier n’a pas chargé
 wpg-gone = Cet atelier n’est plus là
 wpg-gone-body = Il a peut-être été retiré, ou le lien est mal saisi. Erreur W-404

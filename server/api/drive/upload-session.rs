@@ -1,14 +1,16 @@
 //! POST /api/drive/upload-session: a one-time link to upload a file straight to the
 //! club Drive (body: `{ "purpose": "profile_photo", "name", "mime", "size" }`, or
 //! `{ "purpose": "font", "name", "size" }` for the app admin, P0.44).
+//! For a file answered in an application form (P1.04): `{ "purpose": "application_file",
+//! "question", "name", "mime", "size" }`.
 //! Answers `{ "upload_url" }`, or `{ "error": code }` (A-401, F-413, F-415, F-502).
 
 use serde::Deserialize;
 use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
 use wameedh_server::drive::Drive;
 use wameedh_server::{
-    BAD_REQUEST, Fail, Service, font, http, json_response, origin_of, photo, read_json, serve,
-    signed_in,
+    BAD_REQUEST, Fail, Service, application, font, http, json_response, origin_of, photo,
+    read_json, serve, signed_in,
 };
 
 #[tokio::main]
@@ -41,6 +43,12 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
             let s: font::Start = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
             let db = Service::new(&client)?;
             font::start(&drive, &db, &person, &s, origin.as_deref()).await?
+        }
+        "application_file" => {
+            let s: application::Start =
+                serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
+            let db = Service::new(&client)?;
+            application::start(&drive, &db, &person, &s, origin.as_deref()).await?
         }
         _ => return Err(BAD_REQUEST),
     };

@@ -1431,6 +1431,37 @@ wpg-closes-before = Closes { $h } hours before session 1
 wpg-closes-last = Open until the last session
 wpg-seats = { $n } seats
 wpg-apply = Apply
+wpg-applied-on = Applied { $day }
+wpg-waiting-since = On the waiting list since { $day }
+wpg-full = All seats taken
+wpg-full-seats = { $n ->
+    [one] The only seat is taken
+   *[other] All { $n } seats taken
+}
+wpg-waiting = { $n } on the waiting list
+wpg-join-waiting = Join the waiting list
+# P1.04 Apply (56:2224, 56:2183)
+ap-profile = From your profile: name, student ID and level. Change them in your profile.
+ap-required = Required
+ap-look = { $n ->
+    [one] 1 answer needs a look before sending.
+   *[other] { $n } answers need a look before sending.
+}
+ap-send = Send application
+ap-offline = You’re offline. Your answers stay here; send them when you’re back
+ap-closed = Applications closed at { $time }, while you were filling this in. Your answers weren’t sent. Join the waiting list instead
+ap-not-sent = It didn’t send. Your answers are still here. Try again. Error { $code }
+ap-file-failed = It didn’t upload. Pick it again. Error { $code }
+ap-error = The questions didn’t load
+ap-sent = Application sent
+ap-sent-body = The organisers read every application. You get a note in Inbox and by email when they answer.
+ap-waiting = You’re on the waiting list
+ap-waiting-body = If a seat frees up, you get a note in Inbox and by email.
+ap-see = See my application
+ap-one-tap = No questions for this one. The organisers read every application.
+ap-sessions = Sessions
+ap-room = Room
+ap-and = { $a } and { $b }
 wpg-error = This workshop didn’t load
 wpg-gone = This workshop isn’t here anymore
 wpg-gone-body = It may have been removed, or the link is mistyped. Error W-404

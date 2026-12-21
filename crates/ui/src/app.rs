@@ -1739,7 +1739,7 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::workshops_home::WorkshopsHomePreview state=state /></main> }
             .into_any();
     }
-    // address: #wpg-{full,members,chosen,closed,past,long,loading,error,gone}[-ar|-fr][-day][-phone] | P1.03 Workshop page | Figma's Embedded Systems (55:1796, 55:3008) | lang day phone
+    // address: #wpg-{full,members,chosen,closed,past,long,applied,waitlist,seatsfull,loading,error,gone}[-ar|-fr][-day][-phone] | P1.03 Workshop page | Figma's Embedded Systems (55:1796, 55:3008) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
         .location()
@@ -1765,6 +1765,34 @@ pub fn App() -> impl IntoView {
             }
         }
         return view! { <main id="app"><crate::screens::workshop_page::WorkshopPagePreview state=state /></main> }
+            .into_any();
+    }
+    // address: #ap-{full,error,uploading,sending,notsent,offline,closed,sent,waiting,loading,loaderror,onetap}[-ar|-fr][-day][-phone] | P1.04 Apply | Figma's Embedded Systems form (56:2224, 140:8864); onetap has no questions | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#ap-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::workshop_page::WorkshopPagePreview state=state apply=true /></main> }
             .into_any();
     }
     // address: #up-all[-ar|-fr][-day][-phone] | P1.24 Upload states | Figma's five rows (453:47038) | lang day phone
@@ -2391,6 +2419,17 @@ fn AppShell(
     let wpg_open = RwSignal::new(None::<String>);
     let wpg_state = RwSignal::new(WpgState::Loading);
     let wpg_sign_in = RwSignal::new(false);
+    // P1.04: the form's files go to the club's Drive as they are picked.
+    use crate::screens::apply::{ApplyForm, ApplyState, upload_file};
+    use crate::screens::apply_form::{Answers, Upload};
+    let apply = ApplyForm::new(Answers::new(Callback::new(move |up: Upload| {
+        match (crate::session::supa(), account.session.get_untracked()) {
+            (Some(supa), Some(s)) => upload_file(supa, s, up),
+            _ => (up.done)(Err("D-503".into())),
+        }
+    })));
+    // The workshop its answers are for: another one starts empty.
+    let apply_for = StoredValue::new(String::new());
     let load_wpg = move |id: String| {
         wpg_state.set(WpgState::Loading);
         leptos::task::spawn_local(async move {
@@ -2411,6 +2450,7 @@ fn AppShell(
         });
     };
     let wpg_go = Callback::new(move |id: String| {
+        apply.open.set(false);
         wpg_open.set(Some(id.clone()));
         load_wpg(id);
     });
@@ -2447,10 +2487,113 @@ fn AppShell(
             load_wpg(id);
         }
     });
-    // Apply: a visitor signs in first; applying itself is P1.04.
+    // Apply: a visitor signs in first. The questions load once per workshop, so going back
+    // and opening it again keeps the answers.
+    let load_apply = Callback::new(move |_| {
+        let WpgState::Ready(p) = wpg_state.get_untracked() else {
+            return;
+        };
+        apply.state.set(ApplyState::Loading);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                apply.state.set(ApplyState::Error("D-503".into()));
+                return;
+            };
+            let got = supa.application_form(&s, &p.id).await;
+            if apply_for.with_value(|a| *a != p.id) {
+                return;
+            }
+            apply.state.set(match got {
+                Ok(q) => {
+                    apply.questions.set(q);
+                    ApplyState::Asking
+                }
+                Err(code) => {
+                    apply_for.set_value(String::new());
+                    ApplyState::Error(code.as_str().into())
+                }
+            });
+        });
+    });
     let wpg_apply = Callback::new(move |_| {
         if !account.signed_in() {
             wpg_sign_in.set(true);
+            return;
+        }
+        let WpgState::Ready(p) = wpg_state.get_untracked() else {
+            return;
+        };
+        apply.waiting.set(p.status == "full");
+        if apply_for.with_value(|a| *a != p.id) {
+            apply.answers.clear();
+            apply.questions.set(Vec::new());
+            apply_for.set_value(p.id.clone());
+            load_apply.run(());
+        }
+        apply.open.set(true);
+    });
+    let send_application = Callback::new(move |waiting: bool| {
+        let WpgState::Ready(p) = wpg_state.get_untracked() else {
+            return;
+        };
+        apply.state.set(ApplyState::Sending);
+        leptos::task::spawn_local(async move {
+            use wameedh_supa::workshops::Sent;
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                apply.state.set(ApplyState::NotSent("D-503".into()));
+                return;
+            };
+            let answers = apply.answers.values.get_untracked();
+            let got = supa.send_application(&s, &p.id, &answers, waiting).await;
+            if apply_for.with_value(|a| *a != p.id) {
+                return;
+            }
+            match got {
+                Ok(Sent::Closed(at)) => apply.state.set(ApplyState::Closed(at)),
+                Ok(sent) => {
+                    apply.state.set(if sent == Sent::Waiting {
+                        ApplyState::Waiting
+                    } else {
+                        ApplyState::Sent
+                    });
+                    apply.answers.clear();
+                    // The page behind says "Applied".
+                    if let Ok(p) = supa.workshop_page(Some(&s), &p.id).await
+                        && wpg_open.get_untracked().is_some()
+                    {
+                        wpg_state.set(WpgState::Ready(Box::new(p)));
+                    }
+                }
+                Err(code) => apply.state.set(ApplyState::NotSent(code.as_str().into())),
+            }
+        });
+    });
+    // Someone else on this device never sees the last person's answers.
+    let applicant = Memo::new(move |_| {
+        account
+            .session
+            .with(|s| s.as_ref().map(|s| s.user.id.clone()))
+    });
+    Effect::new(move |before: Option<Option<String>>| {
+        let now = applicant.get();
+        if before.is_some_and(|b| b != now) {
+            apply.open.set(false);
+            apply.answers.clear();
+            apply_for.set_value(String::new());
+        }
+        now
+    });
+    // Sent, then closed: the next time starts afresh.
+    Effect::new(move |_| {
+        if !apply.open.get()
+            && matches!(
+                apply.state.get_untracked(),
+                ApplyState::Sent | ApplyState::Waiting | ApplyState::Error(_)
+            )
+        {
+            apply_for.set_value(String::new());
         }
     });
     let workshops_home = move |phone: bool| {
@@ -2461,7 +2604,8 @@ fn AppShell(
                     on_open=wpg_go on_retry=wh_retry />
             }>
                 <WorkshopPageScreen state=wpg_state phone=phone listed=wpg_listed on_open=wpg_go
-                    on_back=wpg_back on_apply=wpg_apply on_retry=wpg_retry on_week=wpg_back />
+                    on_back=wpg_back on_apply=wpg_apply on_retry=wpg_retry on_week=wpg_back
+                    apply=apply offline=offline on_send=send_application on_apply_retry=load_apply />
             </Show>
             <SignInSheet open=wpg_sign_in action=NeedsAccount::Apply
                 on_log_in=Callback::new(move |_| route.set(Route::LogIn))

@@ -8,9 +8,13 @@
 //! its limits. Each question shows in the reader's language, English when one is missing.
 //! The preview sends nothing.
 
+use std::collections::HashMap;
+use std::rc::Rc;
+
 use fluent_bundle::FluentArgs;
 use leptos::html;
 use leptos::prelude::*;
+use serde_json::{Value, json};
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
 use wameedh_supa::profile::Words;
@@ -19,7 +23,7 @@ use wameedh_supa::workshops::FormQuestion;
 use crate::app::Ui;
 use crate::controls::{
     Button, ButtonKind, Checkbox, ChoiceGroup, ChoiceOption, IconButton, Select, SelectOption,
-    TextArea, TextField,
+    TextArea, TextField, UploadRow, UploadState,
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
@@ -87,10 +91,130 @@ fn kinds(lang: Lang, q: &FormQuestion) -> String {
     }
 }
 
-/// One question, as the applicant answers it. The answers stay on screen.
+/// Whether an answer says nothing (as the database's `app.answer_empty`).
+pub fn is_empty(v: Option<&Value>) -> bool {
+    match v {
+        Some(Value::String(s)) => s.trim().is_empty(),
+        Some(Value::Array(a)) => a
+            .iter()
+            .all(|x| matches!(x, Value::Array(i) if i.is_empty())),
+        Some(Value::Number(_) | Value::Bool(_)) => false,
+        _ => true,
+    }
+}
+
+/// A file to send to the club's Drive for a question. Its functions outlive the page: going
+/// back while it uploads must not lose the file, or call into a page that's gone.
+pub struct Upload {
+    pub question: String,
+    pub file: web_sys::File,
+    /// Sent so far, 0 to 100.
+    pub progress: Rc<dyn Fn(u8)>,
+    /// Its id once Drive has it, or the error's code.
+    pub done: Rc<dyn Fn(Result<String, String>)>,
+}
+
+/// P1.04: what the applicant answered, by question id, in the shapes the database keeps
+/// (20261221120000_applications.sql). The preview has none: its answers only stay on screen.
+#[derive(Clone, Copy)]
+pub struct Answers {
+    pub values: RwSignal<HashMap<String, Value>>,
+    /// The questions marked "Required" after Send.
+    pub missing: RwSignal<Vec<String>>,
+    /// The file questions showing a refused or stopped file.
+    pub refused: RwSignal<Vec<String>>,
+    /// The names of the files already on the Drive, by id, to show them again.
+    pub files: RwSignal<HashMap<String, String>>,
+    pub uploading: RwSignal<u32>,
+    /// Goes up each time the answers are cleared.
+    pub round: RwSignal<u32>,
+    pub upload: Callback<Upload>,
+}
+
+impl Answers {
+    pub fn new(upload: Callback<Upload>) -> Self {
+        Self {
+            values: RwSignal::new(HashMap::new()),
+            missing: RwSignal::new(Vec::new()),
+            refused: RwSignal::new(Vec::new()),
+            files: RwSignal::new(HashMap::new()),
+            uploading: RwSignal::new(0),
+            round: RwSignal::new(0),
+            upload,
+        }
+    }
+    pub fn clear(&self) {
+        self.values.update(HashMap::clear);
+        self.missing.update(Vec::clear);
+        self.refused.update(Vec::clear);
+        self.files.update(HashMap::clear);
+        self.uploading.set(0);
+        self.round.update(|r| *r += 1);
+    }
+    fn get(&self, id: &str) -> Option<Value> {
+        self.values.with_untracked(|v| v.get(id).cloned())
+    }
+    fn put(&self, id: &str, v: Value) {
+        if self.get(id).as_ref() == Some(&v) {
+            return;
+        }
+        if !is_empty(Some(&v)) && self.missing.with_untracked(|m| m.iter().any(|x| x == id)) {
+            self.missing.update(|m| m.retain(|x| x != id));
+        }
+        self.values.update(|m| {
+            m.insert(id.to_string(), v);
+        });
+    }
+    /// The required questions without an answer.
+    pub fn unanswered(&self, questions: &[FormQuestion]) -> Vec<String> {
+        self.values.with_untracked(|v| {
+            questions
+                .iter()
+                .filter(|q| q.required && q.kind != "picture" && is_empty(v.get(&q.id)))
+                .map(|q| q.id.clone())
+                .collect()
+        })
+    }
+}
+
+/// One file of a file question.
+#[derive(Debug, Clone, PartialEq)]
+struct Picked {
+    key: u32,
+    /// "line-follower-report.pdf, 2.4 MB".
+    name: String,
+    id: Option<String>,
+    state: UploadState,
+}
+
+/// One question, as the applicant answers it. The answers stay on screen, and go to the
+/// application when there is one.
 #[component]
-fn Question(q: FormQuestion) -> impl IntoView {
+fn Question(q: FormQuestion, #[prop(optional_no_strip)] answers: Option<Answers>) -> impl IntoView {
     let ui = expect_context::<Ui>();
+    let id = StoredValue::new(q.id.clone());
+    let saved = answers.and_then(|a| a.get(&q.id));
+    let saved_text = saved
+        .as_ref()
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .to_string();
+    let put = move |v: Value| {
+        if let Some(a) = answers {
+            id.with_value(|i| a.put(i, v));
+        }
+    };
+    // "Required", under a question Send found without an answer.
+    let error = Signal::derive(move || {
+        let a = answers?;
+        id.with_value(|i| a.missing.with(|m| m.contains(i)))
+            .then(|| t(ui.lang.get(), "ap-required", None))
+    });
+    let error_line = move || {
+        error
+            .get()
+            .map(|e| view! { <p class="field-note t-caption field-note-error">{e}</p> })
+    };
     let q = StoredValue::new(q);
     let lang = move || ui.lang.get();
     let label = Signal::derive(move || q.with_value(|q| heading(lang(), q)));
@@ -99,7 +223,21 @@ fn Question(q: FormQuestion) -> impl IntoView {
         .map(|h| Signal::derive(move || words(lang(), &h)));
     let help_line = move || help.map(|h| view! { <p class="t-caption af-help">{h}</p> });
     let kind = q.with_value(|q| q.kind.clone());
-    let text = RwSignal::new(String::new());
+    let text = RwSignal::new(saved_text.clone());
+    if matches!(
+        kind.as_str(),
+        "short"
+            | "number"
+            | "phone"
+            | "email"
+            | "paragraph"
+            | "choice"
+            | "yes_no"
+            | "scale"
+            | "dropdown"
+    ) {
+        Effect::new(move |_| put(json!(text.get())));
+    }
     match kind.as_str() {
         "short" | "number" | "phone" | "email" => {
             let (kind, mode): (Option<&'static str>, Option<&'static str>) = match kind.as_str() {
@@ -110,27 +248,29 @@ fn Question(q: FormQuestion) -> impl IntoView {
             };
             match (kind, mode, help) {
                 (Some(k), Some(m), Some(h)) => {
-                    view! { <TextField label=label value=text helper=h kind=k inputmode=m /> }
+                    view! { <TextField label=label value=text error=error helper=h kind=k inputmode=m /> }
                         .into_any()
                 }
                 (Some(k), Some(m), None) => {
-                    view! { <TextField label=label value=text kind=k inputmode=m /> }.into_any()
+                    view! { <TextField label=label value=text error=error kind=k inputmode=m /> }.into_any()
                 }
                 (None, Some(m), Some(h)) => {
-                    view! { <TextField label=label value=text helper=h inputmode=m /> }.into_any()
+                    view! { <TextField label=label value=text error=error helper=h inputmode=m /> }.into_any()
                 }
                 (None, Some(m), None) => {
-                    view! { <TextField label=label value=text inputmode=m /> }.into_any()
+                    view! { <TextField label=label value=text error=error inputmode=m /> }.into_any()
                 }
                 (_, _, Some(h)) => {
-                    view! { <TextField label=label value=text helper=h /> }.into_any()
+                    view! { <TextField label=label value=text error=error helper=h /> }.into_any()
                 }
-                _ => view! { <TextField label=label value=text /> }.into_any(),
+                _ => view! { <TextField label=label value=text error=error /> }.into_any(),
             }
         }
         "paragraph" => match help {
-            Some(h) => view! { <TextArea label=label value=text helper=h /> }.into_any(),
-            None => view! { <TextArea label=label value=text /> }.into_any(),
+            Some(h) => {
+                view! { <TextArea label=label value=text error=error helper=h /> }.into_any()
+            }
+            None => view! { <TextArea label=label value=text error=error /> }.into_any(),
         },
         "choice" | "yes_no" | "scale" => {
             let options = Signal::derive(move || {
@@ -189,7 +329,7 @@ fn Question(q: FormQuestion) -> impl IntoView {
             };
             view! {
                 <div class="af-segments">
-                    <ChoiceGroup label=label options=options value=text />
+                    <ChoiceGroup label=label options=options value=text error=error />
                     {help_line}
                     {ends}
                 </div>
@@ -197,15 +337,37 @@ fn Question(q: FormQuestion) -> impl IntoView {
             .into_any()
         }
         "checkboxes" => {
+            let ticked: Vec<(String, RwSignal<bool>)> = q.with_value(|q| {
+                q.settings
+                    .choices
+                    .iter()
+                    .map(|c| {
+                        let on = saved
+                            .as_ref()
+                            .and_then(Value::as_array)
+                            .is_some_and(|a| a.iter().any(|x| x.as_str() == Some(&c.value)));
+                        (c.value.clone(), RwSignal::new(on))
+                    })
+                    .collect()
+            });
+            let ticked = StoredValue::new(ticked);
+            Effect::new(move |_| {
+                put(json!(ticked.with_value(|t| {
+                    t.iter()
+                        .filter(|(_, on)| on.get())
+                        .map(|(v, _)| v.clone())
+                        .collect::<Vec<_>>()
+                })))
+            });
             let boxes = move || {
                 let l = lang();
                 q.with_value(|q| {
                     q.settings
                         .choices
                         .iter()
-                        .map(|c| {
+                        .zip(ticked.get_value())
+                        .map(|(c, (_, on))| {
                             let word = words(l, &c.words);
-                            let on = RwSignal::new(false);
                             view! {
                                 <div class="af-pick">
                                     <Checkbox checked=on label=Signal::stored(word.clone()) />
@@ -221,6 +383,7 @@ fn Question(q: FormQuestion) -> impl IntoView {
                     <span class="t-label af-label">{label}</span>
                     {help_line}
                     {boxes}
+                    {error_line}
                 </div>
             }
             .into_any()
@@ -239,11 +402,29 @@ fn Question(q: FormQuestion) -> impl IntoView {
                         .collect::<Vec<_>>()
                 })
             });
-            view! { <div class="af-one"><Select label=label options=options value=text />{help_line}</div> }
+            view! { <div class="af-one"><Select label=label options=options value=text error=error />{help_line}</div> }
                 .into_any()
         }
         "choice_grid" | "checkbox_grid" => {
             let many = kind == "checkbox_grid";
+            let picks: Vec<RwSignal<Vec<String>>> = q.with_value(|q| {
+                (0..q.settings.rows.len())
+                    .map(|i| {
+                        let row = saved
+                            .as_ref()
+                            .and_then(|v| v.get(i))
+                            .and_then(|r| serde_json::from_value(r.clone()).ok())
+                            .unwrap_or_default();
+                        RwSignal::new(row)
+                    })
+                    .collect()
+            });
+            let picks = StoredValue::new(picks);
+            Effect::new(move |_| {
+                put(json!(picks.with_value(|p| {
+                    p.iter().map(|r| r.get()).collect::<Vec<_>>()
+                })))
+            });
             let rows = move || {
                 let l = lang();
                 q.with_value(|q| {
@@ -257,9 +438,9 @@ fn Question(q: FormQuestion) -> impl IntoView {
                     q.settings
                         .rows
                         .iter()
-                        .map(|r| {
+                        .zip(picks.get_value())
+                        .map(|(r, picked)| {
                             let row = words(l, r);
-                            let picked = RwSignal::new(Vec::<String>::new());
                             let cells = columns
                                 .iter()
                                 .map(|(v, w)| {
@@ -301,17 +482,26 @@ fn Question(q: FormQuestion) -> impl IntoView {
                     <span class="t-label af-label">{label}</span>
                     {help_line}
                     {rows}
+                    {error_line}
                 </div>
             }
             .into_any()
         }
         "date" | "time" => {
             let open = RwSignal::new(false);
-            let day = RwSignal::new(String::new());
-            let time = RwSignal::new(String::new());
+            let is_time = kind == "time";
+            let first = |mine: bool| {
+                if mine {
+                    saved_text.clone()
+                } else {
+                    String::new()
+                }
+            };
+            let day = RwSignal::new(first(!is_time));
+            let time = RwSignal::new(first(is_time));
+            Effect::new(move |_| put(json!(if is_time { time.get() } else { day.get() })));
             let unused = RwSignal::new(String::new());
             let focus = RwSignal::new(if kind == "time" { "start" } else { "date" });
-            let is_time = kind == "time";
             let shown = Signal::derive(move || {
                 if is_time {
                     time.get()
@@ -325,6 +515,7 @@ fn Question(q: FormQuestion) -> impl IntoView {
                 <div class="af-one">
                     <PickBox label=label shown=shown on_click=Callback::new(move |_| open.set(true)) />
                     {help_line}
+                    {error_line}
                     <DateTimeSheet open=open day=day starts=time ends=unused
                         marked=Signal::stored(Vec::new()) focus=focus single=true />
                 </div>
@@ -344,9 +535,113 @@ fn Question(q: FormQuestion) -> impl IntoView {
         }
         "file" => {
             let input = NodeRef::<html::Input>::new();
-            let chosen = RwSignal::new(None::<String>);
-            // P1.24: a file over the limit or of another type is refused before sending.
-            let refused = RwSignal::new(None::<(String, String)>);
+            let most = q.with_value(|q| q.settings.files.unwrap_or(1).max(1)) as usize;
+            // The files already on the Drive show again when the form is opened again.
+            let names = answers.map(|a| a.files.get_untracked()).unwrap_or_default();
+            let kept: Vec<Picked> = saved
+                .as_ref()
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .enumerate()
+                .map(|(i, f)| Picked {
+                    key: i as u32,
+                    name: names.get(f).cloned().unwrap_or_default(),
+                    id: Some(f.to_string()),
+                    state: UploadState::Saved,
+                })
+                .collect();
+            let next = StoredValue::new(kept.len() as u32);
+            let list = RwSignal::new(kept);
+            Effect::new(move |_| {
+                let l = list.get();
+                put(json!(
+                    l.iter().filter_map(|p| p.id.clone()).collect::<Vec<_>>()
+                ));
+                if let Some(a) = answers {
+                    let bad = l
+                        .iter()
+                        .any(|p| matches!(p.state, UploadState::Failed { .. }));
+                    id.with_value(|i| {
+                        if a.refused.with_untracked(|r| r.contains(i)) != bad {
+                            a.refused.update(|r| {
+                                r.retain(|x| x != i);
+                                if bad {
+                                    r.push(i.clone());
+                                }
+                            });
+                        }
+                    });
+                }
+            });
+            let set = move |key: u32, state: UploadState, file: Option<String>| {
+                // Nothing when the page is gone.
+                list.try_update(|l| {
+                    if let Some(p) = l.iter_mut().find(|p| p.key == key) {
+                        p.state = state;
+                        p.id = file;
+                    }
+                })
+                .is_some()
+            };
+            // Send it: with a real application only; the preview just shows it picked.
+            let send = move |key: u32, name: String, file: web_sys::File| {
+                let Some(a) = answers else {
+                    set(key, UploadState::Saved, None);
+                    return;
+                };
+                a.uploading.update(|n| *n += 1);
+                let question = id.get_value();
+                let from = a.round.get_untracked();
+                a.upload.run(Upload {
+                    question: question.clone(),
+                    file,
+                    progress: Rc::new(move |p| {
+                        set(key, UploadState::Uploading(p), None);
+                    }),
+                    done: Rc::new(move |got: Result<String, String>| {
+                        // Cleared meanwhile: sent, another workshop or another person.
+                        if a.round.get_untracked() != from {
+                            return;
+                        }
+                        a.uploading.update(|n| *n = n.saturating_sub(1));
+                        match got {
+                            Ok(file) => {
+                                a.files.update(|f| {
+                                    f.insert(file.clone(), name.clone());
+                                });
+                                if !set(key, UploadState::Saved, Some(file.clone())) {
+                                    let mut ids = match a.get(&question) {
+                                        Some(Value::Array(ids)) => ids,
+                                        _ => Vec::new(),
+                                    };
+                                    ids.push(json!(file));
+                                    a.put(&question, Value::Array(ids));
+                                }
+                            }
+                            Err(code) => {
+                                let l = ui.lang.get_untracked();
+                                let caption = if code == "F-500" {
+                                    crate::controls::stopped(l)
+                                } else {
+                                    let mut x = FluentArgs::new();
+                                    x.set("code", code);
+                                    t(l, "ap-file-failed", Some(&x))
+                                };
+                                set(
+                                    key,
+                                    UploadState::Failed {
+                                        caption,
+                                        retry: false,
+                                    },
+                                    None,
+                                );
+                            }
+                        }
+                    }),
+                });
+            };
             let accept = q.with_value(|q| {
                 q.settings
                     .formats
@@ -370,42 +665,59 @@ fn Question(q: FormQuestion) -> impl IntoView {
                     .get_untracked()
                     .and_then(|i| i.files())
                     .and_then(|f| f.get(0));
-                if let Some(f) = file {
-                    let mb = f.size() / 1_000_000.0;
-                    let name = format!("{}, {:.1} MB", f.name(), mb);
-                    let lang = lang();
-                    let why = q.with_value(|q| {
-                        let s = &q.settings;
-                        let limit = s.size_mb.unwrap_or(10);
-                        if !accepts(&s.formats, &f.name(), &f.type_()) {
-                            Some(crate::controls::wrong_type(
-                                lang,
-                                &kinds(lang, q),
-                                s.formats.iter().any(|f| f == "pdf"),
-                            ))
-                        } else if mb > f64::from(limit) {
-                            Some(crate::controls::too_large(
-                                lang,
-                                limit,
-                                Some("up-instead-link"),
-                            ))
-                        } else {
-                            None
-                        }
-                    });
-                    match why {
-                        Some(why) => {
-                            if let Some(i) = input.get_untracked() {
-                                i.set_value("");
-                            }
-                            chosen.set(None);
-                            refused.set(Some((f.name(), why)));
-                        }
-                        None => {
-                            refused.set(None);
-                            chosen.set(Some(name));
-                        }
+                let Some(f) = file else { return };
+                let mb = f.size() / 1_000_000.0;
+                let lang = ui.lang.get_untracked();
+                // P1.24: a file over the limit or of another type is refused before sending.
+                let why = q.with_value(|q| {
+                    let s = &q.settings;
+                    let limit = s.size_mb.unwrap_or(10);
+                    if !accepts(&s.formats, &f.name(), &f.type_()) {
+                        Some(crate::controls::wrong_type(
+                            lang,
+                            &kinds(lang, q),
+                            s.formats.iter().any(|f| f == "pdf"),
+                        ))
+                    } else if mb > f64::from(limit) {
+                        Some(crate::controls::too_large(
+                            lang,
+                            limit,
+                            Some("up-instead-link"),
+                        ))
+                    } else {
+                        None
                     }
+                });
+                // Picking the same file again must count as a change.
+                if let Some(i) = input.get_untracked() {
+                    i.set_value("");
+                }
+                let key = next.get_value();
+                next.set_value(key + 1);
+                let name = if why.is_some() {
+                    f.name()
+                } else {
+                    format!("{}, {:.1} MB", f.name(), mb.max(0.1))
+                };
+                let state = match &why {
+                    Some(caption) => UploadState::Failed {
+                        caption: caption.clone(),
+                        retry: false,
+                    },
+                    None => UploadState::Uploading(0),
+                };
+                list.update(|l| {
+                    // A new pick takes the place of a refused one.
+                    l.retain(|p| !matches!(p.state, UploadState::Failed { .. }));
+                    l.push(Picked {
+                        key,
+                        name: name.clone(),
+                        id: None,
+                        state,
+                    });
+                });
+                if why.is_none() {
+                    send(key, name, f);
                 }
             };
             let limits = Signal::derive(move || q.with_value(|q| file_limits(lang(), q)));
@@ -414,32 +726,25 @@ fn Question(q: FormQuestion) -> impl IntoView {
                     <span class="t-label af-label">{label}</span>
                     {help_line}
                     <input type="file" accept=accept hidden node_ref=input on:change=on_pick />
-                    {move || match chosen.get() {
-                        Some(name) => view! {
-                            <div class="af-file-row">
-                                <IconView icon=Icon::Check size=20 />
-                                <span class="t-body af-file-name">{name}</span>
-                                <Button label=Signal::derive(move || t(lang(), "af-remove", None)) kind=ButtonKind::Quiet
-                                    on_click=Callback::new(move |_| {
-                                        if let Some(i) = input.get_untracked() { i.set_value(""); }
-                                        chosen.set(None);
-                                    }) />
-                            </div>
-                        }.into_any(),
-                        None => view! {
-                            {move || refused.get().map(|(name, why)| view! {
-                                <crate::controls::UploadRow name=name
-                                    state=crate::controls::UploadState::Failed { caption: why, retry: false } />
-                            })}
-                            <div class="af-file-pick">
-                                <Button label=Signal::derive(move || t(lang(), "af-choose", None)) kind=ButtonKind::Secondary
-                                    on_click=Callback::new(move |_| {
-                                        if let Some(i) = input.get_untracked() { i.click(); }
-                                    }) />
-                                <span class="t-caption af-help">{limits}</span>
-                            </div>
-                        }.into_any(),
-                    }}
+                    {move || list.get().into_iter().map(|p| {
+                        let key = p.key;
+                        view! {
+                            <UploadRow name=p.name state=p.state
+                                on_remove=Callback::new(move |_| list.update(|l| l.retain(|x| x.key != key))) />
+                        }
+                    }).collect_view()}
+                    <Show when=move || list.with(|l| {
+                        l.iter().filter(|p| !matches!(p.state, UploadState::Failed { .. })).count() < most
+                    })>
+                        <div class="af-file-pick">
+                            <Button label=Signal::derive(move || t(lang(), "af-choose", None)) kind=ButtonKind::Secondary
+                                on_click=Callback::new(move |_| {
+                                    if let Some(i) = input.get_untracked() { i.click(); }
+                                }) />
+                            <span class="t-caption af-help">{limits}</span>
+                        </div>
+                    </Show>
+                    {error_line}
                 </div>
             }
             .into_any()
@@ -450,10 +755,13 @@ fn Question(q: FormQuestion) -> impl IntoView {
 
 /// The questions in order, as the applicant answers them.
 #[component]
-pub fn ApplyQuestions(#[prop(into)] questions: Signal<Vec<FormQuestion>>) -> impl IntoView {
+pub fn ApplyQuestions(
+    #[prop(into)] questions: Signal<Vec<FormQuestion>>,
+    #[prop(optional)] answers: Option<Answers>,
+) -> impl IntoView {
     view! {
         <div class="af-questions">
-            {move || questions.get().into_iter().map(|q| view! { <Question q=q /> }).collect_view()}
+            {move || questions.get().into_iter().map(|q| view! { <Question q=q answers=answers /> }).collect_view()}
         </div>
     }
 }
@@ -610,7 +918,7 @@ pub fn sample_all() -> Vec<FormQuestion> {
 #[cfg(debug_assertions)]
 #[component]
 pub fn UploadStatesPreview() -> impl IntoView {
-    use crate::controls::{UploadRow, UploadState, stopped, too_large, wrong_type};
+    use crate::controls::{stopped, too_large, wrong_type};
     use crate::screens::shell::{PcShell, Tool, use_pc};
     let ui = expect_context::<Ui>();
     let lang = move || ui.lang.get();

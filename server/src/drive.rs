@@ -98,7 +98,59 @@ impl Drive {
 
     /// The folder at this path from the top of the app's Drive, made when missing.
     pub async fn folder(&self, path: &[&str]) -> Result<String, Fail> {
-        let mut parent = "root".to_string();
+        self.folder_in("root", path).await
+    }
+
+    /// The folder of one workshop, found by its id (written on the folder), never by its
+    /// name: two could share one, and names change. Made when missing.
+    pub async fn workshop_folder(&self, workshop: &str, name: &str) -> Result<String, Fail> {
+        let parent = self.folder(&["Wameedh app", "Workshops"]).await?;
+        let q = format!(
+            "appProperties has {{ key='workshop' and value='{workshop}' }} and mimeType = '{FOLDER}' and '{parent}' in parents and trashed = false"
+        );
+        let found: Value = check(
+            self.client
+                .get(format!("{API}/files"))
+                .bearer_auth(&self.token)
+                .query(&[
+                    ("q", q.as_str()),
+                    ("fields", "files(id)"),
+                    ("pageSize", "1"),
+                ])
+                .send()
+                .await
+                .map_err(|_| UNREACHABLE)?,
+        )
+        .await?
+        .json()
+        .await
+        .map_err(|_| SERVER)?;
+        if let Some(id) = found["files"][0]["id"].as_str() {
+            return Ok(id.to_string());
+        }
+        let made: Value = check(
+            self.client
+                .post(format!("{API}/files"))
+                .bearer_auth(&self.token)
+                .query(&[("fields", "id")])
+                .json(&json!({
+                    "name": name, "mimeType": FOLDER, "parents": [parent],
+                    "appProperties": { "workshop": workshop },
+                }))
+                .send()
+                .await
+                .map_err(|_| UNREACHABLE)?,
+        )
+        .await?
+        .json()
+        .await
+        .map_err(|_| SERVER)?;
+        made["id"].as_str().map(str::to_string).ok_or(SERVER)
+    }
+
+    /// The folder at this path from `parent`, made when missing.
+    pub async fn folder_in(&self, parent: &str, path: &[&str]) -> Result<String, Fail> {
+        let mut parent = parent.to_string();
         for name in path {
             let q = format!(
                 "name = '{}' and mimeType = '{FOLDER}' and '{parent}' in parents and trashed = false",

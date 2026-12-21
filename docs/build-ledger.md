@@ -355,9 +355,9 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.03 Workshop page | set list | phone | 55:1989 | | waits for applications (P1.04, P1.05) |
 | P1.03 Workshop page | not eligible | phone | 55:2088 | yes | 17 Dec: `#wpg-chosen-phone`. A general note ("Only the people the organisers chose can apply."); saying which rule the profile misses waits for the audience rules to explain themselves |
 | P1.03 Workshop page | closed | phone | 55:2187 | yes | 17 Dec: `#wpg-closed-phone` |
-| P1.03 Workshop page | applied | phone | 55:2279 | | waits for applications (P1.04, P1.05) |
+| P1.03 Workshop page | applied | phone | 55:2279 | yes | 21 Dec: `#wpg-applied-phone`. "Applied Fri 4 Dec"; no promised answer date (the app stores none). See status joins with P1.05 |
 | P1.03 Workshop page | accepted | phone | 55:2373 | | waits for applications and tickets (P1.05, P1.07) |
-| P1.03 Workshop page | full, waiting list | phone | 55:2467 | | waits for applications (P1.04, P1.05) |
+| P1.03 Workshop page | full, waiting list | phone | 55:2467 | yes | 21 Dec: `#wpg-seatsfull-phone`. The numbers show only when the organisers show the seats |
 | P1.03 Workshop page | past | phone | 55:2561 | yes | 17 Dec: `#wpg-past-phone`. "Took place 8 to 13 Dec"; the attended count joins with check-in |
 | P1.03 Workshop page | public competition, no account | phone | 55:2710 | | competitions and team registration aren't built yet (phase of competitions); a visitor already opens any workshop anyone can see, and Apply asks to sign in |
 | P1.03 Workshop page | long text | phone | 55:2767 | yes | 17 Dec: `#wpg-long-phone`. The description shows under the room |
@@ -367,14 +367,14 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.03 Workshop page | no picture, version 2 | phone | 74:7440 | | |
 | P1.03 Workshop page | error | phone, pc | 138:104035 / 138:104469 | yes | 17 Dec: `#wpg-error` |
 | P1.03 Workshop page | not found | phone | 138:104138 | yes | 17 Dec: `#wpg-gone-phone`. A draft, or a workshop not for this reader, also reads "not here", so a link never tells that something hidden exists |
-| P1.04 Apply | full | phone, pc | 56:2224 / 140:8864 | | |
-| P1.04 Apply | one tap | phone | 56:2183 | | |
-| P1.04 Apply | error | phone, pc | 56:2289 / 140:9360 | | |
-| P1.04 Apply | uploading | phone | 56:2365 | | |
-| P1.04 Apply | sending | phone, pc | 56:2433 / 140:9107 | | |
-| P1.04 Apply | sent | phone | 140:8657 | | |
-| P1.04 Apply | offline | phone | 140:8723 | | |
-| P1.04 Apply | closed meanwhile | phone | 140:8794 | | |
+| P1.04 Apply | full | phone, pc | 56:2224 / 140:8864 | yes | 21 Dec: `#ap-full`, `#ap-full-phone`. Answers stay when going back and opening again, until the app closes |
+| P1.04 Apply | one tap | phone | 56:2183 | yes | 21 Dec: `#ap-onetap-phone`. Every day in full ("Tue 8 Dec, Thu 10 Dec and Sun 13 Dec"); the line under the title says organisers read every application |
+| P1.04 Apply | error | phone, pc | 56:2289 / 140:9360 | yes | 21 Dec: `#ap-error` |
+| P1.04 Apply | uploading | phone | 56:2365 | yes | 21 Dec: `#ap-uploading-phone` shows Send waiting (the moving bar is the P1.24 row, `#up-all`). Not yet tried with a real file: needs the server release |
+| P1.04 Apply | sending | phone, pc | 56:2433 / 140:9107 | yes | 21 Dec: `#ap-sending` |
+| P1.04 Apply | sent | phone | 140:8657 | yes | 21 Dec: `#ap-sent`. No promised answer date. See my application goes back to the workshop page until P1.05 |
+| P1.04 Apply | offline | phone | 140:8723 | yes | 21 Dec: `#ap-offline-phone` |
+| P1.04 Apply | closed meanwhile | phone | 140:8794 | yes | 21 Dec: `#ap-closed-phone` |
 | P1.05 Application status | full | phone, pc | 56:2500 / 453:33172 | | |
 | P1.05 Application status | accepted | phone, pc | 56:2539 / 453:33393 | | |
 | P1.05 Application status | waiting list | phone, pc | 56:2578 / 453:33614 | | |

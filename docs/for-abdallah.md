@@ -23,6 +23,23 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 **Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
 
+## To review: applying to a workshop, built (21 Dec)
+Apply on a workshop's page now opens its questions; without questions it's one tap. Debug pages: `#ap-full`, `#ap-error`, `#ap-sent`, `#ap-onetap-phone`, `#ap-closed-phone`, `#ap-offline-phone`; the workshop page after applying `#wpg-applied-phone`, when full `#wpg-seatsfull-phone`.
+
+**Needs you:** answers with a file can't upload until the server is released (your yes first). Everything else works without it.
+
+**Different from Figma, wording only (Figma not changed yet):**
+- "The organisers answer by Mon 7 Dec" isn't shown: the app doesn't store an answer date. The sent page says they read every application and answer in Inbox and by email. **Neither note is sent yet**: they come with the review of applications (phase 2).
+- One tap says "The organisers read every application" where Figma said they pick by the order people apply and by level.
+
+**Decisions taken (overrule any):**
+- One application per person and workshop.
+- "Closes when seats fill" counts applications sent, not people accepted; after that, people join the waiting list. The waiting list also stays open after closing, until the workshop is over.
+- An acceptance or a decline stays hidden from the person until the organisers send the answers (phase 2).
+- An answer that triggers your auto-flag is never told to the applicant.
+- A file goes to the club Drive as soon as it's picked (Workshops, the workshop, Applications). If it's then removed, or the application is never sent, it stays on the Drive.
+- Answers stay on the device's screen when going back, and are cleared if someone else logs in.
+
 ## To review: deleting a draft, built (21 Dec)
 You couldn't delete a workshop. Now, in Workshop management, open a draft: **Delete the draft** sits after Publish on PC (830:696), and under the list of parts on a phone, away from Publish (831:877). It asks first: "Delete Embedded Systems? It's a draft: only the workshops team has seen it. Its parts, sessions and form are deleted with it." with Keep it and Delete the draft. Debug pages: `#we-delete`, `#we-delete-phone`, `#we-deletefailed`.
 - **Who:** whoever can edit the draft (the workshops power, or the person who created it).

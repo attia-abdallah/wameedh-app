@@ -6,8 +6,8 @@ use serde::Deserialize;
 use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
 use wameedh_server::drive::Drive;
 use wameedh_server::{
-    BAD_REQUEST, Fail, Service, font, http, json_response, origin_of, photo, read_json, serve,
-    signed_in,
+    BAD_REQUEST, Fail, Service, application, font, http, json_response, origin_of, photo,
+    read_json, serve, signed_in,
 };
 
 #[tokio::main]
@@ -39,6 +39,9 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
                 drive_id: body.finish.drive_id,
             };
             font::finish(&drive, &db, &person, &f).await?
+        }
+        "application_file" => {
+            application::finish(&drive, &db, &person, &body.finish.drive_id).await?
         }
         _ => return Err(BAD_REQUEST),
     };
