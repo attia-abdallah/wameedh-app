@@ -414,7 +414,7 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.12 Workshop editor | ticket: choose who | phone, pc | 840:2684 / 840:1833 | yes | 21 Dec: `#we-ticketpick`. Nobody ticked at opening; Send waits for one |
 | P1.12 Workshop editor | ticket: sent | phone, pc | 840:2812 / 840:2091 | yes | 21 Dec: `#we-ticketsent`. Change who, Send again |
 | P1.12 Workshop editor | ticket: send all | pc | 840:2338 | yes | 21 Dec: `#we-ticketall` |
-| P1.12 Workshop editor | ticket: not sent | pc | none | yes | 21 Dec: `#we-ticketfailed`. Same red line as Publish; to draw in Figma |
+| P1.12 Workshop editor | ticket: not sent | pc | 852:257912 | yes | 21 Dec: `#we-ticketfailed`. Same red line as Publish; drawn 22 Dec |
 | P1.13 Basics | full | phone, pc | 58:3594 / 453:4939 | yes | 16 Dec: `#wb-full`. Boxes grow with their text; summary over 90 is an error under it; name taken is D-409. Artwork upload joins with P1.24 |
 | P1.13 Basics | saving | phone, pc | 140:11650 / 453:5963 | yes | 16 Dec: `#wb-saving`. Boxes grow with their text; summary over 90 is an error under it; name taken is D-409. Artwork upload joins with P1.24 |
 | P1.13 Basics | saved | phone, pc | 140:11698 / 453:6221 | yes | 16 Dec: `#wb-saved`. Boxes grow with their text; summary over 90 is an error under it; name taken is D-409. Artwork upload joins with P1.24 |
