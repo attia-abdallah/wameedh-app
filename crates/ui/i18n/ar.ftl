@@ -1728,3 +1728,15 @@ wpg-in-one-at = تم قبولك. الورشة { $when } على { $time }
 wpg-in-one = تم قبولك. الورشة { $when }
 wpg-offline = غير متصل. هذه الصفحة من { $time }؛ التسجيل يحتاج إلى اتصال.
 wb-offline = أنت غير متصل. تبقى تعديلاتك هنا وتُحفظ عند عودة الاتصال
+
+# P0.43 picked people, P1.03 set list
+aud-person = الشخص
+aud-people = { $n ->
+    [one] شخص واحد
+    [two] شخصان
+   *[other] { $n } أشخاص
+}
+aud-search-people = ابحث بالاسم أو اسم المستخدم
+aud-picked = { $n } مختارون
+wpg-note-set = هذه الورشة لـ { $n } شخصًا اختارهم المنظمون. أنت لست في القائمة.
+wpg-for-set = مفتوحة لقائمة محددة

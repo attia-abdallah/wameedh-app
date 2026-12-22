@@ -84,6 +84,15 @@ pub struct SubjectTitle {
     pub builtin: Option<String>,
 }
 
+/// An open account, for "Person is one of" (picked people, 851:162790).
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct SubjectPerson {
+    pub id: String,
+    pub name: String,
+    #[serde(default)]
+    pub username: Option<String>,
+}
+
 /// What a condition can be about.
 #[derive(Debug, Clone, PartialEq, Default, Deserialize)]
 pub struct Subjects {
@@ -91,6 +100,8 @@ pub struct Subjects {
     pub questions: Vec<SubjectQuestion>,
     #[serde(default)]
     pub titles: Vec<SubjectTitle>,
+    #[serde(default)]
+    pub people: Vec<SubjectPerson>,
 }
 
 /// The condition that keeps the most accounts from seeing it.

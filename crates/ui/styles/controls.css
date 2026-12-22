@@ -584,6 +584,20 @@ input.field-input, textarea.field-input { unicode-bidi: plaintext; }
 .menu-row:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .menu-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .menu-sheet { display: flex; flex-direction: column; }
+/* Picked people (851:162790): a search field on top, rows of a name over its username,
+   and how many are picked under them. */
+.menu-searching { inline-size: 320px; max-block-size: 400px; }
+.menu-search {
+  flex: none; block-size: 40px; margin-block-end: var(--space-4); padding: 0 var(--space-12);
+  border: 1px solid var(--hairline); border-radius: var(--radius-chip); background: var(--surface); color: var(--ink); font-family: inherit;
+}
+.menu-search::placeholder { color: var(--copy); }
+.menu-search:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.menu-searching .menu-row { block-size: 48px; }
+.menu-two { display: flex; flex-direction: column; min-inline-size: 0; }
+.menu-two > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-sub { color: var(--copy); }
+.menu-foot { margin: 0; padding: var(--space-8) var(--space-12); color: var(--copy); }
 .menu-row-tall { block-size: 48px; padding: 0; border-radius: 0; }
 .menu-row-tall:hover { background: none; }
 @media (prefers-reduced-motion: reduce) { .menu { animation-name: wameedh-fade-in; } }

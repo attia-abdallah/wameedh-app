@@ -1694,3 +1694,17 @@ wpg-in-one-at = Tu es pris. C’est { $when } à { $time }
 wpg-in-one = Tu es pris. C’est { $when }
 wpg-offline = Hors ligne. Cette page date de { $time } ; postuler demande une connexion.
 wb-offline = Tu es hors ligne. Tes modifications restent ici et s’enregistrent à ton retour
+
+# P0.43 picked people, P1.03 set list
+aud-person = Personne
+aud-people = { $n ->
+    [one] 1 personne
+   *[other] { $n } personnes
+}
+aud-search-people = Chercher par nom ou nom d’utilisateur
+aud-picked = { $n ->
+    [one] 1 choisie
+   *[other] { $n } choisies
+}
+wpg-note-set = Celui-ci est pour les { $n } personnes choisies par les organisateurs. Tu n’es pas sur la liste.
+wpg-for-set = Ouvert à une liste fixée

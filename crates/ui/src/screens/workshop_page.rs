@@ -131,6 +131,7 @@ pub fn footer_line(lang: Lang, p: &WorkshopPage) -> String {
             return line;
         }
         "members" => return t(lang, "wpg-for-members", None),
+        "set" => return t(lang, "wpg-for-set", None),
         "chosen" => return t(lang, "wpg-for-chosen", None),
         "closed" => {
             return match p.closed_on.as_deref().and_then(Day::parse) {
@@ -232,13 +233,21 @@ fn Page(
     let note = match p.status.as_str() {
         "members" => Some(t(lang, "wpg-note-members", None)),
         "chosen" => Some(t(lang, "wpg-note-chosen", None)),
+        "set" => {
+            let mut a = FluentArgs::new();
+            a.set("n", p.picked.unwrap_or(0));
+            Some(t(lang, "wpg-note-set", Some(&a)))
+        }
         _ => None,
     };
     let can_apply = !saved && matches!(p.status.as_str(), "open" | "tonight");
     let accepted = p.applied.as_deref() == Some("accepted") && p.status != "past";
     let applied = p.applied.is_some() && !accepted;
     let shows_apply = p.applied.is_none()
-        && matches!(p.status.as_str(), "open" | "tonight" | "members" | "chosen");
+        && matches!(
+            p.status.as_str(),
+            "open" | "tonight" | "members" | "chosen" | "set"
+        );
     let joins = !applied && !accepted && !saved && p.status == "full";
     let line = footer_line(lang, &p);
     let room = p.room.clone();
@@ -483,7 +492,7 @@ pub fn WorkshopPageScreen(
 pub fn WorkshopPagePreview(state: String, #[prop(optional)] apply: bool) -> impl IntoView {
     use crate::screens::shell::{PcShell, Tool, use_pc};
     let status = match state.as_str() {
-        "members" | "chosen" | "closed" | "past" if !apply => state.as_str(),
+        "members" | "chosen" | "set" | "closed" | "past" if !apply => state.as_str(),
         "seatsfull" => "full",
         _ => "tonight",
     };
@@ -495,7 +504,7 @@ pub fn WorkshopPagePreview(state: String, #[prop(optional)] apply: bool) -> impl
         "description": if long { Some("Three evenings in A103. Bring a laptop with STM32CubeIDE installed; boards are lent at the door and come back at the end of each session. The last session is a small project of your own, shown to the others, and it earns the certificate.") } else { None },
         "room": "A103", "seats": 24, "closes": "date", "closes_at": "2026-12-07T23:59",
         "closed_on": "2026-12-06", "first_day": "2026-12-08", "last_day": "2026-12-13",
-        "today": "2026-12-07", "status": status, "waiting": 4,
+        "today": "2026-12-07", "status": status, "waiting": 4, "picked": 24,
         "applied": match state.as_str() { "applied" => Some("sent"), "waitlist" => Some("waiting"), "accepted" => Some("accepted"), _ => None },
         "applied_on": "2026-12-04",
         "sessions": [

@@ -51,12 +51,15 @@ enum About {
     Question(QuestionKind),
     Title,
     Power,
+    /// Picked people (851:162790).
+    Person,
 }
 
 fn about(c: &Condition, subjects: &Subjects) -> Option<About> {
     match c.on.as_str() {
         "title" => Some(About::Title),
         "power" => Some(About::Power),
+        "person" => Some(About::Person),
         _ => subjects
             .questions
             .iter()
@@ -73,6 +76,7 @@ fn ops(a: &About) -> &'static [&'static str] {
         About::Question(_) => &["is", "is_not", "one_of"],
         About::Title => &["is", "is_not"],
         About::Power => &["edit", "view"],
+        About::Person => &["one_of"],
     }
 }
 
@@ -123,6 +127,17 @@ fn answers(
                     ti.id.clone(),
                     title_name(lang, ti.builtin.as_deref(), &ti.name),
                 )
+            })
+            .collect(),
+        "person" => subjects
+            .people
+            .iter()
+            .map(|p| {
+                let label = match &p.username {
+                    Some(u) => format!("{}\n@{u}", p.name),
+                    None => p.name.clone(),
+                };
+                (p.id.clone(), label)
             })
             .collect(),
         "power" => cat
@@ -178,6 +193,15 @@ fn value_json(c: &Condition, subjects: &Subjects, text: &str) -> Value {
 fn value_label(lang: Lang, c: &Condition, subjects: &Subjects, cat: &Catalogue) -> String {
     if let Value::Number(n) = &c.value {
         return n.to_string();
+    }
+    if c.on == "person" {
+        let n = split_many(&value_text(&c.value)).len();
+        if n == 0 {
+            return String::new();
+        }
+        let mut a = FluentArgs::new();
+        a.set("n", n);
+        return t(lang, "aud-people", Some(&a));
     }
     let all = answers(lang, c, subjects, cat);
     let name = |v: &str| {
@@ -235,8 +259,19 @@ fn part_menu(
     current: String,
     many: bool,
     phone: bool,
+    people: bool,
     set: impl Fn(String) + Copy + Send + Sync + 'static,
 ) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let search =
+        people.then(|| Signal::derive(move || t(ui.lang.get(), "aud-search-people", None)));
+    let picked_line = people.then(|| {
+        Callback::new(move |n: usize| {
+            let mut a = FluentArgs::new();
+            a.set("n", n);
+            t(ui.lang.get_untracked(), "aud-picked", Some(&a))
+        })
+    });
     let open = RwSignal::new(false);
     let value = RwSignal::new(current.clone());
     Effect::new(move |was: Option<bool>| {
@@ -258,7 +293,15 @@ fn part_menu(
                 {(!shown.is_empty()).then(|| view! { <span>{shown}</span> })}
                 <IconView icon=Icon::ChevronDown size=16 />
             </button>
-            <ChoiceMenu title=title options=options value=value open=open phone=phone many=many />
+            {match (search, picked_line) {
+                (Some(s), Some(p)) => view! {
+                    <ChoiceMenu title=title options=options value=value open=open phone=phone many=many
+                        search=s picked_line=p />
+                }.into_any(),
+                _ => view! {
+                    <ChoiceMenu title=title options=options value=value open=open phone=phone many=many />
+                }.into_any(),
+            }}
         </div>
     }
 }
@@ -315,6 +358,7 @@ pub fn AudienceEditor(
             .collect();
         whats.push(("title".into(), t(lang, "aud-title", None)));
         whats.push(("power".into(), t(lang, "aud-power", None)));
+        whats.push(("person".into(), t(lang, "aud-person", None)));
         let what_now = if c.on == "question" {
             format!("q:{}", c.key)
         } else {
@@ -337,10 +381,10 @@ pub fn AudienceEditor(
                 }
             } else {
                 n.on = v.clone();
-                n.op = if v == "power" {
-                    "edit".into()
-                } else {
-                    "is".into()
+                n.op = match v.as_str() {
+                    "power" => "edit".into(),
+                    "person" => "one_of".into(),
+                    _ => "is".into(),
                 };
             }
             edit(Box::new(move |r| {
@@ -422,6 +466,7 @@ pub fn AudienceEditor(
                 value_text(&c.value),
                 c.op == "one_of",
                 phone,
+                c.on == "person",
                 set_value,
             )
             .into_any()
@@ -446,8 +491,8 @@ pub fn AudienceEditor(
                 <span class="aud-lead t-label-regular">{lead}</span>
                 <div class="aud-parts">
                     <div class="aud-bits">
-                        {part_menu(t(lang, "aud-about", None), what_label, false, whats, what_now, false, phone, set_what)}
-                        {part_menu(t(lang, "aud-compare", None), c.op.is_empty().then(String::new).unwrap_or_else(|| t(lang, op_key(&c.op), None)), true, op_options, c.op.clone(), false, phone, set_op)}
+                        {part_menu(t(lang, "aud-about", None), what_label, false, whats, what_now, false, phone, false, set_what)}
+                        {part_menu(t(lang, "aud-compare", None), c.op.is_empty().then(String::new).unwrap_or_else(|| t(lang, op_key(&c.op), None)), true, op_options, c.op.clone(), false, phone, false, set_op)}
                         {answer}
                     </div>
                     <IconButton icon=Icon::Close label=tr("aud-remove") on_click=remove />
@@ -750,6 +795,13 @@ fn sample_with(nobody: bool, unfinished: bool) -> (Subjects, AudienceRule, Audie
         "titles": [
             { "id": "t-mentor", "name": "Mentor", "builtin": "mentor" },
             { "id": "t-member", "name": "Member", "builtin": "member" }
+        ],
+        "people": [
+            { "id": "p1", "name": "Amina Belkacem", "username": "amina.bk" },
+            { "id": "p2", "name": "Ayoub Bensalem", "username": "ayoub.b" },
+            { "id": "p3", "name": "Lina Kaci", "username": "lina.k" },
+            { "id": "p4", "name": "Mahdi Haddad", "username": "mahdi.h" },
+            { "id": "p5", "name": "Yacine Hamdi", "username": "yacine.h" }
         ]
     }))
     .unwrap_or_default();
@@ -808,14 +860,44 @@ fn sample_with(nobody: bool, unfinished: bool) -> (Subjects, AudienceRule, Audie
     (subjects, rule, count)
 }
 
-/// Debug page: `#aud-{full,nobody,unfinished,error}`, Figma's Embedded Systems: IGEE
+/// Debug page: `#aud-{full,nobody,unfinished,error,picked}`, Figma's Embedded Systems: IGEE
 /// students or mentors see it, L2 and L3 apply; 161 see it, 118 apply.
 #[cfg(debug_assertions)]
 #[component]
 pub fn AudiencePreview(state: String) -> impl IntoView {
     use crate::screens::shell::{PcShell, Tool, use_pc};
 
-    let (subjects, rule, count) = sample_with(state == "nobody", state == "unfinished");
+    let (subjects, mut rule, mut count) = sample_with(state == "nobody", state == "unfinished");
+    // 851:162790: accounts see it, 24 picked people apply, the menu open.
+    if state == "picked" {
+        let mut ids: Vec<Value> = ["p1", "p2", "p3", "p4"].iter().map(|x| json!(x)).collect();
+        ids.extend((5..25).map(|i| json!(format!("x{i}"))));
+        rule.see = Part {
+            mode: "accounts".into(),
+            groups: Vec::new(),
+        };
+        rule.apply.groups = vec![vec![Condition {
+            on: "person".into(),
+            key: String::new(),
+            op: "one_of".into(),
+            value: Value::Array(ids),
+        }]];
+        count = AudienceCount {
+            see: 212,
+            apply: 24,
+            worst: None,
+        };
+        request_animation_frame(|| {
+            if let Some(b) = document()
+                .query_selector_all(".aud-condition .aud-part")
+                .ok()
+                .and_then(|l| l.item(2))
+                .and_then(|n| wasm_bindgen::JsCast::dyn_into::<web_sys::HtmlElement>(n).ok())
+            {
+                b.click();
+            }
+        });
+    }
     let rule = RwSignal::new(rule);
     let failed = (state == "error").then(|| "D-500".to_string());
     let ui = expect_context::<Ui>();

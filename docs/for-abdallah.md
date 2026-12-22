@@ -84,10 +84,12 @@ You were right: a filled red button stood beside Publish, and a second one asked
 
 Built on 16 and 17 Dec, now compared with Figma and ticked in the ledger. They follow your 16 Dec redraw (groups inside Sessions and rooms, the 24-hour clock, Last day), which replaced the first frames. Two parts wait: "The 23 accepted people get a note in Inbox" when a session or group is deleted comes with Inbox (P2.14, phase 7), and "Add a part" with the Drive files in the session editor comes with uploads (P1.24).
 
-## Needs you: "picked people" in the audience editor isn't drawn (22 Dec)
+## To review: picked people in the audience editor, drawn and built (22 Dec)
 
-The vision (7.2, "a set list of people… picked by full name, username, student ID, email or phone") and the screen map (P0.43) both have it, but the audience editor in Figma offers Anyone, Accounts, Members and Conditions (on titles, powers and profile answers), with no way to pick people. The workshop page's "set list" state ("This one is for the 24 people the organisers picked. You're not on the list.", 55:1989) needs it.
-- **My call:** I'll draw "Picked people" in Figma as a fifth choice under Who can see and Who can apply (the people search from Give a title, a list with remove, "24 people"), then build it and the set-list page. Until then, a list made with a title condition shows "Only the people the organisers chose can apply."
+The vision (7.2, "a set list of people… picked by full name, username, student ID, email or phone") and the screen map had it, but Figma's audience editor didn't. I drew it (PC frame 851:162790, next to the other P0.43 frames) and built it.
+- **How it works:** "Person" sits with Title, Power and the profile questions as what a condition is about, with "is one of". Its menu has a search field (name or username; email, phone and student ID stay with the people power, like Give a title), the picked people first, and "24 picked" under them. Because it's a condition, it combines with the rest: "board members, or these 24 people".
+- **Set list:** when who can apply is only picked people, the workshop page says "This one is for the 24 people the organisers picked. You're not on the list." and "Open to a set list" (55:1989). `#aud-picked`, `#wpg-set`.
+- **Still to draw:** the phone, Arabic and Frostlight frames of picked people (the phone uses the menu sheet every answer uses).
 
 ## To review: Basics offline (22 Dec)
 

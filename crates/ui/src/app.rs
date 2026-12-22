@@ -1179,7 +1179,7 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::unlock::UnlockPreview state=state /></main> }
             .into_any();
     }
-    // address: #aud-{full,nobody,unfinished,error}[-ar|-fr][-day][-phone] | P0.43 Audience rule editor | Figma's Embedded Systems (35:5524) | lang day phone
+    // address: #aud-{full,nobody,unfinished,error,picked}[-ar|-fr][-day][-phone] | P0.43 Audience rule editor | Figma's Embedded Systems (35:5524) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
         .location()
@@ -1767,7 +1767,7 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::search::SearchPreview state=state /></main> }
             .into_any();
     }
-    // address: #wpg-{full,members,chosen,closed,past,long,applied,waitlist,seatsfull,accepted,offline,loading,error,gone}[-ar|-fr][-day][-phone] | P1.03 Workshop page | Figma's Embedded Systems (55:1796, 55:3008) | lang day phone
+    // address: #wpg-{full,members,chosen,set,closed,past,long,applied,waitlist,seatsfull,accepted,offline,loading,error,gone}[-ar|-fr][-day][-phone] | P1.03 Workshop page | Figma's Embedded Systems (55:1796, 55:3008) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
         .location()

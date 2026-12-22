@@ -24,6 +24,23 @@ pub fn split_many(all: &str) -> Vec<String> {
         .collect()
 }
 
+/// Lower case without accents, so "Belkacem" finds "belkacem" and "é" finds "e".
+fn plain(s: &str) -> String {
+    s.to_lowercase()
+        .chars()
+        .map(|c| match c {
+            'à' | 'á' | 'â' | 'ä' | 'ã' => 'a',
+            'ç' => 'c',
+            'è' | 'é' | 'ê' | 'ë' => 'e',
+            'ì' | 'í' | 'î' | 'ï' => 'i',
+            'ñ' => 'n',
+            'ò' | 'ó' | 'ô' | 'ö' => 'o',
+            'ù' | 'ú' | 'û' | 'ü' => 'u',
+            _ => c,
+        })
+        .collect()
+}
+
 #[component]
 pub fn ChoiceMenu(
     /// The control's name: the sheet's title on a phone, the list's label everywhere.
@@ -44,8 +61,22 @@ pub fn ChoiceMenu(
     /// [`MANY_SEP`], picking toggles one and the menu stays open.
     #[prop(optional)]
     many: bool,
+    /// A search field over the rows, with this placeholder (picked people, 851:162790):
+    /// typing keeps the rows whose words hold every word typed; with nothing typed the
+    /// picked rows come first. A label "Name\n@username" shows on two lines.
+    #[prop(optional, into)]
+    search: Option<Signal<String>>,
+    /// Under the rows when several can be picked: "24 picked".
+    #[prop(optional)]
+    picked_line: Option<Callback<usize, String>>,
 ) -> impl IntoView {
     let list = NodeRef::<html::Div>::new();
+    let query = RwSignal::new(String::new());
+    Effect::new(move |_| {
+        if !open.get() {
+            query.set(String::new());
+        }
+    });
     let pick = move |v: String| {
         if many {
             value.update(|all| {
@@ -64,9 +95,24 @@ pub fn ChoiceMenu(
         }
     };
     let rows = move |tall: bool| {
-        options
-            .get()
-            .into_iter()
+        let mut all = options.get();
+        if search.is_some() {
+            let words: Vec<String> = plain(&query.get())
+                .split_whitespace()
+                .map(str::to_string)
+                .collect();
+            if words.is_empty() {
+                let picked = value.with(|v| split_many(v));
+                all.sort_by_key(|(v, _)| !picked.contains(v));
+            } else {
+                all.retain(|(_, l)| {
+                    let l = plain(l);
+                    words.iter().all(|w| l.contains(w.as_str()))
+                });
+            }
+            all.truncate(50);
+        }
+        all.into_iter()
             .map(|(v, l)| {
                 let chosen = {
                     let v = v.clone();
@@ -83,7 +129,13 @@ pub fn ChoiceMenu(
                     <button type="button" role="option" class="menu-row t-body" class:menu-row-tall=tall
                         aria-selected=move || if chosen() { "true" } else { "false" }
                         on:click=move |_| pick(v2.clone())>
-                        <span>{l}</span>
+                        {match l.split_once('\n') {
+                            Some((a, b)) => view! {
+                                <span class="menu-two"><span>{a.to_string()}</span>
+                                    <span class="t-caption menu-sub">{b.to_string()}</span></span>
+                            }.into_any(),
+                            None => view! { <span>{l}</span> }.into_any(),
+                        }}
                         <IconView icon=Icon::Check size=20 />
                     </button>
                 }
@@ -100,6 +152,16 @@ pub fn ChoiceMenu(
             let Some(el) = list.get_untracked() else {
                 return;
             };
+            if search.is_some()
+                && let Some(i) = el
+                    .query_selector(".menu-search")
+                    .ok()
+                    .flatten()
+                    .and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok())
+            {
+                let _ = i.focus();
+                return;
+            }
             let target = el
                 .query_selector("[aria-selected=\"true\"]")
                 .ok()
@@ -168,16 +230,37 @@ pub fn ChoiceMenu(
         now
     });
 
+    let search_box = move || {
+        search.map(|ph| {
+            view! {
+                <input class="menu-search t-body" type="search" autocomplete="off"
+                    placeholder=move || ph.get() aria-label=move || ph.get()
+                    prop:value=move || query.get()
+                    on:input=move |ev| query.set(event_target_value(&ev)) />
+            }
+        })
+    };
+    let foot = move || {
+        picked_line.filter(|_| many).map(|f| {
+            view! {
+                <p class="t-caption menu-foot">{move || f.run(value.with(|v| split_many(v).len()))}</p>
+            }
+        })
+    };
     view! {
         <Show when=move || open.get() && !phone.get()>
             <div class="menu-away" on:click=move |_| open.set(false)></div>
-            <div class="menu" class:menu-wide=wide role="listbox" aria-label=title
+            <div class="menu" class:menu-wide=wide class:menu-searching=search.is_some() role="listbox" aria-label=title
                 aria-multiselectable=many.then_some("true") node_ref=list on:keydown=keys>
-                {rows(false)}
+                {search_box}
+                {move || rows(false)}
+                {foot}
             </div>
         </Show>
         <Sheet open=sheet_open title=title>
+            {search_box}
             <div class="menu-sheet" role="listbox" aria-label=title>{move || rows(true)}</div>
+            {foot}
         </Sheet>
     }
 }

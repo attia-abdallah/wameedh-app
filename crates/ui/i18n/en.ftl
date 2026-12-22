@@ -1691,3 +1691,14 @@ wpg-in-one-at = You’re in. It’s { $when } at { $time }
 wpg-in-one = You’re in. It’s { $when }
 wpg-offline = Offline. This page is from { $time }; Apply needs a connection.
 wb-offline = You’re offline. Your changes stay here and save when you’re back
+
+# P0.43 picked people, P1.03 set list
+aud-person = Person
+aud-people = { $n ->
+    [one] 1 person
+   *[other] { $n } people
+}
+aud-search-people = Search by name or username
+aud-picked = { $n } picked
+wpg-note-set = This one is for the { $n } people the organisers picked. You’re not on the list.
+wpg-for-set = Open to a set list

@@ -493,6 +493,9 @@ pub struct WorkshopPage {
     /// How many are on the waiting list, when the seats show.
     #[serde(default)]
     pub waiting: Option<u32>,
+    /// A set list: how many people the organisers picked (status "set").
+    #[serde(default)]
+    pub picked: Option<u32>,
     /// The reader applied: "sent" or "waiting", and the day.
     #[serde(default)]
     pub applied: Option<String>,
