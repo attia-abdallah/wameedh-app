@@ -1,0 +1,104 @@
+//! Media and its albums (P5.01): the albums for the pictures power, and one album as this
+//! person may see it. The files themselves come from the server functions, never a Drive link.
+
+use serde::Deserialize;
+use serde_json::json;
+use wameedh_core::ErrorCode;
+
+use crate::Supa;
+use crate::auth::Session;
+
+/// One picture or video as a tile.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct Tile {
+    pub id: String,
+    /// "picture" or "video".
+    pub kind: String,
+    /// A video's length, when known.
+    #[serde(default)]
+    pub seconds: Option<u32>,
+    #[serde(default)]
+    pub session: Option<String>,
+}
+
+/// An album on Media: its line and its four newest.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct AlbumCard {
+    pub id: String,
+    /// "workshop", "event", "competition" or "trip".
+    pub kind: String,
+    pub name: String,
+    /// "2026-12-06"; the line shows its month.
+    pub day: String,
+    pub pictures: u32,
+    pub videos: u32,
+    /// How many sessions have pictures.
+    pub sessions: u32,
+    #[serde(default)]
+    pub strip: Vec<Tile>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct MediaHome {
+    pub to_review: u32,
+    pub hidden: u32,
+    pub albums: Vec<AlbumCard>,
+}
+
+/// A session of the album's workshop, with or without pictures.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct AlbumDay {
+    pub id: String,
+    pub n: u32,
+    #[serde(default)]
+    pub day: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct Album {
+    #[serde(flatten)]
+    pub card: AlbumCard,
+    /// The pictures power's edit part: Upload.
+    pub edits: bool,
+    /// Only for the pictures power: how many wait for a rating.
+    #[serde(default)]
+    pub to_review: Option<u32>,
+    #[serde(default)]
+    pub days: Vec<AlbumDay>,
+    pub items: Vec<Tile>,
+}
+
+impl Supa {
+    pub async fn media_home(&self, session: &Session) -> Result<MediaHome, ErrorCode> {
+        let v = self.rpc(session, "media_home", json!({})).await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// `album`: the album's id, or its workshop's.
+    pub async fn media_album(&self, session: &Session, album: &str) -> Result<Album, ErrorCode> {
+        let v = self
+            .rpc(session, "media_album", json!({ "album": album }))
+            .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_album_as_a_member_gets_it() {
+        let a: Album = serde_json::from_value(json!({
+            "id": "a", "kind": "workshop", "name": "Embedded Systems", "day": "2026-12-06",
+            "pictures": 1, "videos": 1, "sessions": 1, "edits": false,
+            "days": [{ "id": "s1", "n": 1, "day": "2026-12-06" }, { "id": "s2", "n": 2 }],
+            "items": [{ "id": "p", "kind": "picture", "session": "s1" },
+                      { "id": "v", "kind": "video", "seconds": 75 }],
+        }))
+        .unwrap();
+        assert_eq!(a.to_review, None);
+        assert_eq!(a.items[1].seconds, Some(75));
+        assert_eq!(a.days[1].day, None);
+    }
+}

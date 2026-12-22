@@ -23,6 +23,14 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 **Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
 
+## In progress: the Media library (P5.01, 22 Dec)
+Its database is written, the screens come next. Decisions taken (overrule any):
+- **An album is a workshop's, or stands on its own** (event, competition, trip). A workshop's album takes its name and dates, so renaming the workshop renames the album.
+- **"Only the app admin" means only the app admin:** a picture kept for them isn't shown or counted for the media team either.
+- **"The board"** is everyone whose title is on the board, plus Board member and any title with all powers.
+- **A workshop that has pictures can't be deleted** while they are there, so nothing on Drive is left without its album.
+- **An album holding nothing for you says it isn't there**, so nobody learns pictures exist that they can't see.
+
 ## To review: dialogs on PC, sized as drawn (22 Dec)
 Forms that open in the middle of the window on PC were smaller than in Figma. They are now 520 wide with 32 inside and the rounder corners, each at the height Figma puts it: Suspend or ban, Unlock an answer, New workshop, Publish, Send as a ticket, Send a notification, Give a star, Fill a field, Past years, the posts reason and notes on a person, and Don't want to appear in posts. Taking a star back is the narrow one, 400. Short confirms (delete, reset) stay as they were: they already matched. To see: `#suspend-full`, `#nw-full`, `#we-ticketpick`.
 - **Drawn in Figma:** the clock on PC (P1.16, 861:95964), which was built before it had a PC drawing.
