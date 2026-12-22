@@ -1951,3 +1951,31 @@ rv-selected = { $n ->
   }
 rv-tip = Appuie longuement pour sélectionner, puis note-les ensemble
 rv-error = Les photos n’ont pas chargé
+
+# P5.04 Picture, and a video's player
+pi-by = Par { $name }
+pi-rated = Notée { $rating }
+pi-rate = Noter
+pi-rating = Note
+pi-show = Remontrer
+pi-download = Télécharger
+pi-comments = Commentaires
+pi-add = Ajouter un commentaire
+pi-hidden = Cachée. Elle n’apparaît que dans Cachées
+pi-seen-admin = Enregistré. Seul l’admin de l’app la voit maintenant
+pi-seen-media = Enregistré. Seule l’équipe médias la voit maintenant
+pi-seen-board = Enregistré. Seul le bureau la voit maintenant
+pi-seen-album = Enregistré. Tous ceux qui voient l’album la voient maintenant
+pi-not-saved = La modification n’a pas été enregistrée. Réessaie. Erreur { $code }
+pi-not-downloaded = Le téléchargement n’a pas commencé. Réessaie. Erreur { $code }
+pi-offline = Tu es hors ligne. Les modifications attendent ton retour
+pi-gone = Cette photo n’est pas ici
+pi-gone-why = Elle a été retirée, ou elle n’est pas partagée avec toi. Erreur { $code }
+pi-error = Cette photo n’a pas chargé
+pi-h-back = retour à l’album
+vd-play = Lire
+vd-pause = Pause
+vd-position = Position
+vd-full = Plein écran
+vd-lost = Cette vidéo ne s’est pas chargée. Vérifie ta connexion et réessaie. Erreur { $code }
+vd-bad = { $name } ne peut pas être lue dans l’app. Télécharge-la pour la regarder. Erreur { $code }

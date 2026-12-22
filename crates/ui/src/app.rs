@@ -1291,6 +1291,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::no_posts::NoPostsPreview state=state /></main> }
             .into_any();
     }
+    // address: #picture-{full,member,unknown,loading,gone,saved,unsaved,offline,hidden,video,playing,lost,bad}[-ar|-fr][-day][-phone] | P5.04 Picture | Figma's picture, the 18th of 61 (163:3703) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#picture-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::picture::PicturePreview state=state /></main> }
+            .into_any();
+    }
     // address: #review-{full,grid,select,rated,hidden,comment,done,none,loading,error,unsaved,offline,video}[-ar|-fr][-day][-phone] | P5.03 Review | Figma's 61 pictures, 43 not rated (162:3428) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -3789,6 +3817,7 @@ fn AppShell(
     };
     let md_state = RwSignal::new(MediaState::Loading);
     let md_album = RwSignal::new(AlbumState::Loading);
+    let md_session = RwSignal::new(None::<String>);
     // The open album, as the list knows it.
     let md_open = RwSignal::new(None::<wameedh_supa::media::AlbumCard>);
     let md_no_posts = Signal::derive(move || {
@@ -3880,6 +3909,7 @@ fn AppShell(
         let id = c.id.clone();
         if md_open.with_untracked(|o| o.as_ref().is_none_or(|o| o.id != id)) {
             md_album.set(AlbumState::Loading);
+            md_session.set(None);
         }
         md_open.set(Some(c));
         load_album(id);
@@ -4014,6 +4044,168 @@ fn AppShell(
             });
         }),
     };
+    use crate::screens::picture::{PictureScreen, PictureState, Pictures, Said, write};
+    use crate::screens::review::Mark;
+    use crate::screens::video::Originals;
+    let originals = Originals {
+        url: Callback::new(
+            move |(id, done): (String, Callback<Result<String, wameedh_core::ErrorCode>>)| {
+                leptos::task::spawn_local(async move {
+                    done.run(
+                        match (crate::session::supa(), account.session.get_untracked()) {
+                            (Some(supa), Some(s)) => supa.media_original(&s, &id).await,
+                            _ => Err(wameedh_core::ErrorCode::D503),
+                        },
+                    );
+                });
+            },
+        ),
+    };
+    // P5.04 Picture: the one open, and those already looked at, so going back is instant.
+    let pi = Pictures::new();
+    let pi_kept = StoredValue::new(std::collections::HashMap::<
+        String,
+        wameedh_supa::media::Picture,
+    >::new());
+    let pi_last = RwSignal::new(None::<String>);
+    let fetch_pi = move |id: String| {
+        leptos::task::spawn_local(async move {
+            use wameedh_core::error::ErrorCode;
+            let who = account.session.get_untracked();
+            let got = match (crate::session::supa(), &who) {
+                (Some(supa), Some(s)) => supa.media_item(s, &id).await,
+                _ => Err(ErrorCode::D503),
+            };
+            // Another account since: nothing of the first one is kept.
+            let user =
+                |s: &Option<wameedh_supa::auth::Session>| s.as_ref().map(|s| s.user.id.clone());
+            if user(&who) != user(&account.session.get_untracked()) {
+                return;
+            }
+            let mine = pi.open.with_untracked(|o| o.as_ref() == Some(&id));
+            match got {
+                Ok(mut p) => {
+                    // What the server doesn't have yet is laid over it.
+                    rv.queue
+                        .with_untracked(|q| q.iter().for_each(|m| write(&mut p, m)));
+                    pi_kept.update_value(|k| {
+                        k.insert(id, p.clone());
+                    });
+                    if mine {
+                        pi.state.set(PictureState::Ready(Box::new(p)));
+                    }
+                }
+                Err(code) => {
+                    let shown = pi_kept.with_value(|k| k.contains_key(&id));
+                    // A connection lost while it shows leaves it there.
+                    if mine && !(shown && code == ErrorCode::D503) {
+                        pi_kept.update_value(|k| {
+                            k.remove(&id);
+                        });
+                        pi.state.set(PictureState::Error(code.as_str().into()));
+                    }
+                }
+            }
+        });
+    };
+    let show_pi = Callback::new(move |id: String| {
+        pi.said.set(None);
+        pi.typed.set(String::new());
+        pi.state
+            .set(match pi_kept.with_value(|k| k.get(&id).cloned()) {
+                Some(p) => PictureState::Ready(Box::new(p)),
+                None => PictureState::Loading,
+            });
+        pi.open.set(Some(id.clone()));
+        let next = pi.around.with_untracked(|v| {
+            let at = v.iter().position(|i| *i == id)?;
+            v.get(at + 1).cloned()
+        });
+        fetch_pi(id);
+        if let Some(n) = next.filter(|n| pi_kept.with_value(|k| !k.contains_key(n))) {
+            fetch_pi(n.clone());
+            rv_large.want.run(n);
+        }
+    });
+    let pi_change = Callback::new(move |change: serde_json::Value| {
+        use wameedh_core::error::ErrorCode;
+        let Some(id) = pi.open.get_untracked() else {
+            return;
+        };
+        let before = pi.state.get_untracked();
+        let m = Mark {
+            items: vec![id.clone()],
+            change,
+        };
+        let keep = move |s: PictureState| {
+            if let PictureState::Ready(p) = s {
+                pi_kept.update_value(|k| {
+                    k.insert(p.item.id.clone(), *p);
+                });
+            }
+        };
+        pi.said.set(None);
+        pi.write(&m);
+        keep(pi.state.get_untracked());
+        // After one that waits, the rest wait behind it, so the last one stays the last.
+        if rv.queue.with_untracked(|q| !q.is_empty()) {
+            rv.mark(m);
+            rv.send(account);
+            return;
+        }
+        leptos::task::spawn_local(async move {
+            let got = match (crate::session::supa(), account.session.get_untracked()) {
+                (Some(supa), Some(s)) => supa.media_mark(&s, &m.items, &m.change).await,
+                _ => Err(ErrorCode::D503),
+            };
+            let mine = pi.open.with_untracked(|o| o.as_ref() == Some(&id));
+            match got {
+                Ok(()) => {
+                    if let Some(w) = m.change.get("shared_with").and_then(|w| w.as_str())
+                        && mine
+                    {
+                        pi.said.set(Some(Said::Seen(w.into())));
+                    }
+                    if m.change.get("say").is_some() {
+                        fetch_pi(id);
+                    }
+                }
+                Err(ErrorCode::D503) => {
+                    rv.mark(m);
+                    rv.send(account);
+                }
+                Err(code) => {
+                    keep(before.clone());
+                    if mine {
+                        pi.state.set(before);
+                        pi.said.set(Some(Said::NotSaved(code.as_str().into())));
+                        if let Some(text) = m.change.get("say").and_then(|t| t.as_str())
+                            && pi.typed.with_untracked(String::is_empty)
+                        {
+                            pi.typed.set(text.into());
+                        }
+                    }
+                }
+            }
+        });
+    });
+    let close_pi = Callback::new(move |_: ()| {
+        pi_last.set(pi.open.get_untracked());
+        pi.open.set(None);
+        load_md();
+        if let Some(c) = md_open.get_untracked() {
+            load_album(c.id);
+        }
+    });
+    let pi_screen = move |phone: bool| {
+        view! {
+            <PictureScreen pictures=pi phone=phone offline=offline
+                waiting=Signal::derive(move || rv.queue.with(|q| !q.is_empty()))
+                thumbs=md_thumbs large=rv_large originals=originals on_change=pi_change on_go=show_pi
+                on_retry=Callback::new(move |_| if let Some(id) = pi.open.get_untracked() { show_pi.run(id) })
+                on_back=close_pi />
+        }
+    };
     let load_rv = move || {
         let Some((album, of)) = rv_open.get_untracked() else {
             return;
@@ -4047,6 +4239,8 @@ fn AppShell(
             .with(|s| s.as_ref().map(|s| s.user.id.clone()));
         if was.as_ref() != Some(&who) {
             rv_open.set(None);
+            pi.open.set(None);
+            pi_kept.set_value(Default::default());
             for u in rv_urls.get_untracked().values() {
                 let _ = web_sys::Url::revoke_object_url(u);
             }
@@ -4076,7 +4270,7 @@ fn AppShell(
     };
     let rv_screen = move |phone: bool| {
         view! {
-            <ReviewScreen reviews=rv phone=phone offline=offline thumbs=md_thumbs large=rv_large
+            <ReviewScreen reviews=rv phone=phone offline=offline thumbs=md_thumbs large=rv_large originals=originals
                 on_mark=Callback::new(move |_| rv.send(account))
                 on_retry=Callback::new(move |_| load_rv())
                 on_leave=Callback::new(move |album: Option<String>| {
@@ -4131,6 +4325,11 @@ fn AppShell(
                         load_album(c.id);
                     }
                 })
+                on_open=Some(Callback::new(move |(id, all)| {
+                    pi.around.set(all);
+                    show_pi.run(id);
+                })) session=Some(md_session)
+                last=pi_last.try_update_untracked(Option::take).flatten()
                 on_back=Callback::new(move |_| md_open.set(None)) />
         }
     };
@@ -5448,6 +5647,7 @@ fn AppShell(
             md_limits.set(false);
             mu_open.set(false);
             rv_open.set(None);
+            pi.open.set(None);
             load_md();
             load_np();
         }
@@ -6936,6 +7136,8 @@ fn AppShell(
                             fallback=move || view! { <div class="edit-phone">{person_screen(true)}</div> }>
                         <Show when=move || profile_open.get().is_none()
                             fallback=move || view! { <div class="edit-phone">{profile_screen(true)}</div> }>
+                        <Show when=move || !(pi.open.with(Option::is_some) && rv_open.with(Option::is_none) && !mu_open.get() && phone_tool.get() == Some(Tool::Media))
+                        fallback=move || view! { <div class="edit-phone">{pi_screen(true)}</div> }>
                         <Show when=move || !(rv_open.with(Option::is_some) && phone_tool.get() == Some(Tool::Media))
                         fallback=move || view! { <div class="edit-phone">{rv_screen(true)}</div> }>
                         <Show when=move || !(mu_open.get() && phone_tool.get() == Some(Tool::Media))
@@ -7021,6 +7223,7 @@ fn AppShell(
                             </PhoneShell>
                     </Show>
                     </Show>
+                    </Show>
                         </Show>
                         </Show>
                         </Show>
@@ -7048,7 +7251,8 @@ fn AppShell(
                             <Show when=move || pc_section.get() == "workshop-management">{wm_screen(false)}</Show>
                             <Show when=move || pc_section.get() == "media" && mu_open.get()>{mu_screen(false)}</Show>
                             <Show when=move || pc_section.get() == "media" && rv_open.with(Option::is_some) && !mu_open.get()>{rv_screen(false)}</Show>
-                        <Show when=move || pc_section.get() == "media" && !mu_open.get() && rv_open.with(Option::is_none)>
+                        <Show when=move || pc_section.get() == "media" && pi.open.with(Option::is_some) && !mu_open.get() && rv_open.with(Option::is_none)>{pi_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "media" && !mu_open.get() && rv_open.with(Option::is_none) && pi.open.with(Option::is_none)>
                                 <Show when=move || np_open.get() fallback=move || view! {
                                     <Show when=move || md_limits.get() fallback=move || view! {
     <div class="md">

@@ -22,7 +22,8 @@ use crate::controls::{
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
-use crate::screens::media::{MediaTile, Thumbs, length};
+use crate::screens::media::{MediaTile, Thumbs};
+use crate::screens::video::{Originals, VideoPlayer};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ReviewState {
@@ -139,7 +140,7 @@ impl Reviews {
         });
     }
 
-    fn mark(self, m: Mark) {
+    pub fn mark(self, m: Mark) {
         self.state.update(|s| {
             if let ReviewState::Ready(Some(r)) = s {
                 apply(&mut r.items, &m);
@@ -198,8 +199,8 @@ impl Reviews {
     }
 }
 
-/// "Sun 6 Dec 15:42", in this device's time.
-fn taken(lang: Lang, at: &str) -> Option<String> {
+/// The day and the time ("15:42") of a moment, on this device.
+pub(crate) fn local(at: &str) -> Option<(Day, String)> {
     let d = js_sys::Date::new(&at.into());
     if d.get_time().is_nan() {
         return None;
@@ -210,15 +211,35 @@ fn taken(lang: Lang, at: &str) -> Option<String> {
         d.get_month() + 1,
         d.get_date()
     ))?;
-    Some(format!(
-        "{} {:02}:{:02}",
-        day.short_with_weekday(lang),
-        d.get_hours(),
-        d.get_minutes()
-    ))
+    Some((day, format!("{:02}:{:02}", d.get_hours(), d.get_minutes())))
 }
 
-const RATINGS: [(&str, &str); 4] = [("A", "rv-a"), ("B", "rv-b"), ("C", "rv-c"), ("F", "rv-f")];
+/// "Sun 6 Dec 15:42", in this device's time.
+pub(crate) fn taken(lang: Lang, at: &str) -> Option<String> {
+    let (day, time) = local(at)?;
+    Some(format!("{} {time}", day.short_with_weekday(lang)))
+}
+
+/// The four answers to "Who can see it".
+pub(crate) fn who_sees(lang: Lang, of_workshop: bool) -> Vec<(String, String)> {
+    let album = if of_workshop {
+        "mu-see-workshop"
+    } else {
+        "mu-see-album"
+    };
+    [
+        ("album", album),
+        ("board", "mu-see-board"),
+        ("media", "mu-see-media"),
+        ("admin", "mu-see-admin"),
+    ]
+    .into_iter()
+    .map(|(v, k)| (v.to_string(), t(lang, k, None)))
+    .collect()
+}
+
+pub(crate) const RATINGS: [(&str, &str); 4] =
+    [("A", "rv-a"), ("B", "rv-b"), ("C", "rv-c"), ("F", "rv-f")];
 
 /// What Ctrl+Z puts back: each picture's rating and whether it was hidden.
 type Before = Vec<(String, Option<String>, bool)>;
@@ -231,6 +252,7 @@ pub fn ReviewScreen(
     thumbs: Thumbs,
     /// The same pictures, drawn large.
     large: Thumbs,
+    originals: Originals,
     /// Marks were added: send them.
     on_mark: Callback<()>,
     on_retry: Callback<()>,
@@ -242,6 +264,9 @@ pub fn ReviewScreen(
     /// Debug pages: this picture, just rated.
     #[prop(optional_no_strip)]
     said_first: Option<String>,
+    /// Debug pages: the video as it plays.
+    #[prop(optional_no_strip)]
+    video: Option<&'static str>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
@@ -818,6 +843,13 @@ pub fn ReviewScreen(
                 thumbs.want.run(id);
             }
         });
+        let film = Memo::new(move |_| {
+            now.with(|i| {
+                i.as_ref()
+                    .filter(|i| i.kind == "video")
+                    .map(|i| (i.id.clone(), i.name.clone(), i.seconds))
+            })
+        });
         let ends = move |by: i32| {
             line_up.with(|v| {
                 let c = cur.get();
@@ -836,8 +868,11 @@ pub fn ReviewScreen(
                 on:pointerup=move |ev| {
                     let Some((x, y)) = from.get_value() else { return };
                     from.set_value(None);
+                    // Dragging the video's position isn't a swipe.
+                    let on_bar = ev.target().and_then(|e| e.dyn_into::<web_sys::Element>().ok())
+                        .is_some_and(|e| e.closest(".vd-bar").ok().flatten().is_some());
                     let (dx, dy) = (ev.client_x() - x, ev.client_y() - y);
-                    if dx.abs() > 48 && dx.abs() > dy.abs() * 2 {
+                    if !on_bar && dx.abs() > 48 && dx.abs() > dy.abs() * 2 {
                         let ltr = ui.lang.get_untracked() != Lang::Ar;
                         step(if (dx < 0) == ltr { 1 } else { -1 });
                     }
@@ -845,7 +880,10 @@ pub fn ReviewScreen(
                 {move || src().map(|s| view! {
                     <img src=s draggable="false" alt=move || now.with(|i| i.as_ref().map(|i| i.name.clone())) />
                 })}
-                {move || now.get().and_then(|i| i.seconds).map(|s| view! { <span class="md-length">{length(s)}</span> })}
+                // Drawn once per video, so a rating doesn't stop it.
+                {move || film.get().map(|(id, name, seconds)| view! {
+                    <VideoPlayer id=id name=name seconds=seconds originals=originals start=video />
+                })}
                 {(!phone).then(|| view! {
                     <button type="button" class="rv-arrow rv-previous" aria-label=tr("rv-previous")
                         disabled=move || ends(-1) on:click=move |_| step(-1)><IconView icon=Icon::ChevronStart /></button>
@@ -905,26 +943,10 @@ pub fn ReviewScreen(
     };
 
     let who = Signal::derive(move || {
-        let lang = ui.lang.get();
         let of_workshop = reviews
             .state
             .with(|s| !matches!(s, ReviewState::Ready(Some(r)) if r.kind != "workshop"));
-        [
-            (
-                "album",
-                if of_workshop {
-                    "mu-see-workshop"
-                } else {
-                    "mu-see-album"
-                },
-            ),
-            ("board", "mu-see-board"),
-            ("media", "mu-see-media"),
-            ("admin", "mu-see-admin"),
-        ]
-        .into_iter()
-        .map(|(v, k)| (v.to_string(), t(lang, k, None)))
-        .collect::<Vec<_>>()
+        who_sees(ui.lang.get(), of_workshop)
     });
     let comment_field = move || {
         view! {
@@ -1329,11 +1351,13 @@ pub fn ReviewPreview(state: String) -> impl IntoView {
         matches!(state.as_str(), "rated" | "hidden").then(|| "11.r17".to_string()),
     );
     let offline = state == "offline";
+    let film = (state == "video").then_some("playing");
     let screen = move |phone: bool| {
         view! {
             <ReviewScreen reviews=r phone=phone offline=offline thumbs=thumbs large=thumbs
                 on_mark=Callback::new(|_| ()) on_retry=Callback::new(|_| ())
-                on_leave=Callback::new(|_| ()) start=start.get_value() said_first=first.get_value() />
+                on_leave=Callback::new(|_| ()) start=start.get_value() said_first=first.get_value()
+                originals=Originals { url: Callback::new(|_| ()) } video=film />
         }
     };
     view! {

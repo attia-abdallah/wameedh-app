@@ -84,8 +84,10 @@ pub struct ReviewItem {
     /// "A", "B", "C" or "F".
     #[serde(default)]
     pub rating: Option<String>,
+    #[serde(default)]
     pub hidden: bool,
     /// "album", "board", "media" or "admin".
+    #[serde(default)]
     pub shared_with: String,
     #[serde(default)]
     pub comment: Option<String>,
@@ -102,6 +104,34 @@ pub struct Review {
     #[serde(default)]
     pub n: Option<u32>,
     pub items: Vec<ReviewItem>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct Comment {
+    #[serde(default)]
+    pub by: Option<String>,
+    pub at: String,
+    pub body: String,
+}
+
+/// One picture or video on its own page (P5.04). Its marks and comments are sent only to
+/// whoever runs Media.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct Picture {
+    #[serde(flatten)]
+    pub item: ReviewItem,
+    pub album: String,
+    pub album_kind: String,
+    pub album_name: String,
+    /// Its session's number and day.
+    #[serde(default)]
+    pub n: Option<u32>,
+    #[serde(default)]
+    pub day: Option<String>,
+    pub runs: bool,
+    pub edits: bool,
+    #[serde(default)]
+    pub comments: Vec<Comment>,
 }
 
 /// Where pictures can go (P5.02 step 1).
@@ -179,7 +209,31 @@ impl Supa {
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
     }
 
-    /// P5.03: one change (`rating`, `hidden`, `shared_with` or `comment`) for these pictures.
+    /// P5.04: one picture or video, as this person may see it.
+    pub async fn media_item(&self, session: &Session, item: &str) -> Result<Picture, ErrorCode> {
+        let v = self
+            .rpc(session, "media_item", json!({ "item": item }))
+            .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P5.04: an address for the original file, for a player or a download, which can't say
+    /// who is asking. It works for this file only, for a few hours.
+    pub async fn media_original(&self, session: &Session, item: &str) -> Result<String, ErrorCode> {
+        #[derive(Deserialize)]
+        struct Pass {
+            pass: String,
+        }
+        let url = crate::drive::media_url(item);
+        let bytes = self
+            .media_bytes(session, format!("{url}&size=original"))
+            .await?;
+        let p: Pass = serde_json::from_slice(&bytes).map_err(|_| ErrorCode::D500)?;
+        Ok(format!("{url}&pass={}", p.pass))
+    }
+
+    /// P5.03: one change (`rating`, `hidden`, `shared_with`, `comment` or `say`) for these
+    /// pictures.
     pub async fn media_mark(
         &self,
         session: &Session,

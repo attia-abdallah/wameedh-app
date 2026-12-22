@@ -2002,3 +2002,31 @@ rv-selected = { $n ->
   }
 rv-tip = المس مطولًا للتحديد، ثم قيّمها معًا
 rv-error = لم تُحمَّل الصور
+
+# P5.04 Picture, and a video's player
+pi-by = بعدسة { $name }
+pi-rated = مقيّمة { $rating }
+pi-rate = قيّم
+pi-rating = التقييم
+pi-show = أظهرها مجددًا
+pi-download = نزّل
+pi-comments = التعليقات
+pi-add = أضف تعليقًا
+pi-hidden = أُخفيت. تظهر في المخفية فقط
+pi-seen-admin = حُفظ. مسؤول التطبيق وحده يراها الآن
+pi-seen-media = حُفظ. فريق الإعلام وحده يراها الآن
+pi-seen-board = حُفظ. المكتب وحده يراها الآن
+pi-seen-album = حُفظ. كل من يرى الألبوم يراها الآن
+pi-not-saved = لم يُحفظ التغيير. حاول مجددًا. الخطأ { $code }
+pi-not-downloaded = لم يبدأ التنزيل. حاول مجددًا. الخطأ { $code }
+pi-offline = أنت دون اتصال. تنتظر التغييرات عودتك
+pi-gone = هذه الصورة غير موجودة
+pi-gone-why = حُذفت، أو لم تُشارك معك. الخطأ { $code }
+pi-error = لم تُحمَّل هذه الصورة
+pi-h-back = العودة إلى الألبوم
+vd-play = شغّل
+vd-pause = أوقف مؤقتًا
+vd-position = الموضع
+vd-full = ملء الشاشة
+vd-lost = لم يُحمَّل هذا الفيديو. تحقّق من اتصالك وحاول مجددًا. الخطأ { $code }
+vd-bad = لا يمكن تشغيل { $name } في التطبيق. نزّله لمشاهدته. الخطأ { $code }

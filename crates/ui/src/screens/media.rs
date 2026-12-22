@@ -383,6 +383,15 @@ pub fn AlbumScreen(
     today: String,
     on_retry: Callback<()>,
     on_back: Callback<()>,
+    /// A picture is opened (P5.04), with all that show, in order.
+    #[prop(optional_no_strip)]
+    on_open: Option<Callback<(String, Vec<String>)>>,
+    /// The session chosen, kept by the app so coming back from a picture finds it.
+    #[prop(optional_no_strip)]
+    session: Option<RwSignal<Option<String>>>,
+    /// The picture just looked at: the wall opens where it is.
+    #[prop(optional_no_strip)]
+    last: Option<String>,
     /// Debug pages: this session chosen.
     #[prop(optional_no_strip)]
     start: Option<String>,
@@ -393,7 +402,8 @@ pub fn AlbumScreen(
         AlbumState::Ready(a) => Some(a.card),
         _ => known.get(),
     });
-    let session = RwSignal::new(start);
+    let session = session.unwrap_or_else(|| RwSignal::new(start));
+    let last = StoredValue::new(last);
     // Another album starts on all of it.
     Effect::new(move |was: Option<Option<String>>| {
         let now = card.with(|c| c.as_ref().map(|c| c.id.clone()));
@@ -481,9 +491,31 @@ pub fn AlbumScreen(
                 .filter(|i| chosen.is_none() || i.session == chosen)
                 .collect();
             if !tiles.is_empty() {
+                if let Some(id) = last.try_update_value(Option::take).flatten() {
+                    request_animation_frame(move || {
+                        if let Ok(Some(e)) =
+                            document().query_selector(&format!(".md-wall [data-item=\"{id}\"]"))
+                        {
+                            e.scroll_into_view_with_bool(false);
+                        }
+                    });
+                }
+                let all: StoredValue<Vec<String>> =
+                    StoredValue::new(tiles.iter().map(|x| x.id.clone()).collect());
                 return view! {
                     <div class="md-wall">
-                        {tiles.into_iter().map(|x| view! { <MediaTile tile=x thumbs=thumbs /> }).collect_view()}
+                        {tiles.into_iter().map(|x| match on_open {
+                            Some(go) => {
+                                let (id, item) = (x.id.clone(), x.id.clone());
+                                view! {
+                                    <button type="button" class="md-open" data-item=item
+                                        on:click=move |_| go.run((id.clone(), all.get_value()))>
+                                        <MediaTile tile=x thumbs=thumbs />
+                                    </button>
+                                }.into_any()
+                            }
+                            None => view! { <MediaTile tile=x thumbs=thumbs /> }.into_any(),
+                        }).collect_view()}
                     </div>
                 }
                 .into_any();

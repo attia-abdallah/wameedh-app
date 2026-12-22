@@ -290,6 +290,23 @@ impl Drive {
         Some(res.bytes().await.ok()?.to_vec())
     }
 
+    /// A file as Drive sends it, whole or the part asked for ("bytes=0-1023"), not read yet.
+    pub async fn open(&self, id: &str, range: Option<&str>) -> Result<reqwest::Response, Fail> {
+        let mut b = self
+            .client
+            .get(format!("{API}/files/{}", urlencode(id)))
+            .bearer_auth(&self.token)
+            .query(&[("alt", "media")]);
+        if let Some(r) = range {
+            b = b.header("Range", r);
+        }
+        let res = b.send().await.map_err(|_| UNREACHABLE)?;
+        if res.status().as_u16() == 416 {
+            return Err(Fail::new(416, "F-502"));
+        }
+        check(res).await
+    }
+
     pub async fn download(&self, id: &str) -> Result<Vec<u8>, Fail> {
         let res = self
             .client

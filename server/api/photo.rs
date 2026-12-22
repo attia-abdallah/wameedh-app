@@ -1,12 +1,14 @@
 //! GET /api/photo?person=<id>: the 256 px profile photo, to a signed-in person allowed
 //! to see it. `?media=<id>`: the small copy of a picture in Media (P5.01), to whoever may
-//! see it, a visitor included; `&size=large` the same picture large (P5.03). Never a Drive link.
+//! see it, a visitor included; `&size=large` the same picture large (P5.03);
+//! `&size=original` a pass, and `&pass=...` the file itself, a part to play or, with
+//! `&save=1`, all of it to keep (P5.04). Never a Drive link.
 
 use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
 use wameedh_server::drive::Drive;
 use wameedh_server::{
-    BAD_REQUEST, Fail, Service, bytes_response, http, origin_of, photo, query_param, serve,
-    signed_in,
+    BAD_REQUEST, Fail, Service, bytes_response, http, json_response, origin_of, photo, query_param,
+    serve, signed_in, stream_response,
 };
 
 #[tokio::main]
@@ -21,12 +23,25 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
     let origin = origin_of(&req);
     let client = http();
     if let Some(item) = query_param(&req, "media") {
+        if let Some(pass) = query_param(&req, "pass") {
+            let range = req.headers().get("range").and_then(|v| v.to_str().ok());
+            let save = query_param(&req, "save").is_some();
+            let db = Service::new(&client)?;
+            let (file, name) =
+                photo::open_original(&client, &db, &item, &pass, range, save).await?;
+            return stream_response(file, name.as_deref(), origin.as_deref())
+                .map_err(|_| wameedh_server::SERVER);
+        }
         // No token is a visitor; a token that no longer works is an error, not a visitor.
         let viewer = if req.headers().contains_key("authorization") {
             Some(signed_in(&req, &client).await?)
         } else {
             None
         };
+        if query_param(&req, "size").as_deref() == Some("original") {
+            let pass = photo::give_pass(&Service::new(&client)?, viewer.as_deref(), &item).await?;
+            return json_response(200, pass, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
+        }
         let drive = Drive::connect(&client).await?;
         let db = Service::new(&client)?;
         let bytes = if query_param(&req, "size").as_deref() == Some("large") {

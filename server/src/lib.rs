@@ -128,6 +128,45 @@ pub fn lasting_response(
         .body(ResponseBody::from(bytes))?)
 }
 
+/// Any text, safe inside a header or an address.
+fn percent(s: &str) -> String {
+    s.bytes()
+        .map(|b| match b {
+            b'0'..=b'9' | b'A'..=b'Z' | b'a'..=b'z' | b'-' | b'_' | b'.' => {
+                char::from(b).to_string()
+            }
+            _ => format!("%{b:02X}"),
+        })
+        .collect()
+}
+
+/// A Drive file passed on as it arrives, so its size doesn't matter (P5.04): a part for a
+/// player, or the whole file to save under `save_as`.
+pub fn stream_response(
+    from: reqwest::Response,
+    save_as: Option<&str>,
+    origin: Option<&str>,
+) -> Result<Response<ResponseBody>, Error> {
+    let mut b = with_cors(Response::builder(), origin)
+        .status(from.status().as_u16())
+        .header("Accept-Ranges", "bytes")
+        .header("Cache-Control", "private, no-store")
+        .header("X-Content-Type-Options", "nosniff");
+    for h in ["content-type", "content-length", "content-range"] {
+        if let Some(v) = from.headers().get(h) {
+            b = b.header(h, v.as_bytes());
+        }
+    }
+    if let Some(name) = save_as {
+        b = b.header(
+            "Content-Disposition",
+            format!("attachment; filename*=UTF-8''{}", percent(name)),
+        );
+    }
+    let body = reqwest::Body::from(from).map_err(|e| Error::from(e.to_string()));
+    Ok(b.body(ResponseBody(body.boxed()))?)
+}
+
 /// Runs a handler: answers the CORS preflight, turns a `Fail` into `{ "error": code }`.
 pub async fn serve<F, Fut>(req: Request, handler: F) -> Result<Response<ResponseBody>, Error>
 where

@@ -23,12 +23,27 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 **Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
 
+## To review: the picture page and videos (P5.04, 22 Dec)
+Tap a picture in an album and it opens on its own page: who took it, Download, and for the media team its rating, Hide, who can see it and everyone's comments. Videos play in the app, here and in Review.
+
+To see: `#picture-full`, `#picture-member`, `#picture-playing`, `#picture-lost`, `#picture-gone` (add `-phone`, `-ar`).
+- **Not tried for real yet:** a real video and a real download from the club Drive. Please try both on the web, the S24+ and the PC app, with full screen too: the test browser doesn't allow full screen, so I haven't seen it work.
+- **Not there yet:** who is on the picture, and Tag people (their own screens, later in this phase).
+
+Decisions taken (overrule any):
+- **Anyone who can see a picture can download it,** the original file.
+- **A video or a download uses an address that works for that one file, for 6 hours.** Someone who copies it can pass it on until then. Players and browsers can't say who is asking, so there is no way around some address like this.
+- **In the installed app, Download opens the device's browser,** which saves the file.
+- **Next and previous follow what the album was showing,** so inside session 2 they stay in session 2. On a phone, swipe.
+- **Enter sends a comment.** It can't be changed or deleted from this page yet; your own latest one can be changed in Review.
+- **"This video didn't load… try again":** pressing the message tries again; there is no separate button in the drawing.
+
 ## To review: Review (P5.03, 22 Dec)
 Whoever edits pictures rates them A, B, C or F, hides one, says who can see it and leaves a comment. Open it from Media, from an album, or with "Review them" after an upload. On PC the keys do everything (they are written under the picture); on a phone, tap a letter or swipe.
 
 To see: `#review-full`, `#review-grid`, `#review-hidden`, `#review-done`, `#review-unsaved` (add `-phone`, `-ar`).
 - **Try it with real pictures:** the keys, going on, undo and the selection were tried on the stand-in pictures only, not with an account or on a phone. On your S24+, please try the swipe and touch and hold.
-- **Not there yet:** Filter, who is on the picture and Tag people have their own screens later in this phase. A video shows its first picture and its length; it plays once the picture page is built (next).
+- **Not there yet:** Filter, who is on the picture and Tag people have their own screens later in this phase.
 - **Different from Figma:** the chosen filter is lit in Grid; the drawing leaves all three plain.
 
 Decisions taken (overrule any):
@@ -37,7 +52,7 @@ Decisions taken (overrule any):
 - **Ctrl+Z undoes the last rating or hide,** a whole selection too. One step back, no more. On a phone, Undo puts a hidden picture back.
 - **Ratings wait on the device** when the connection drops or the app is closed, and are sent by themselves.
 - **C and F pictures still show to members** unless they are hidden: the rating is for the team, Hide is what takes one away.
-- **Comments are for the media team only;** members never see them. The box in Review is your own comment; everyone's show together on the picture page (next). 500 characters at most.
+- **Comments are for the media team only;** members never see them. The box in Review is your own comment; everyone's show together on the picture page. 500 characters at most.
 - **The large picture is drawn by Drive** at 1600 on its longest side, so iPhone pictures (HEIC) show too.
 
 ## To review: uploading pictures and videos (P5.02, 22 Dec)

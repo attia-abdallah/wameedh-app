@@ -531,7 +531,20 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.03 Review | loading | phone, pc | 162:6235 / 162:5450 | yes | 22 Dec: `#review-loading`; the count shows once it is known |
 | P5.03 Review | error, not saved | phone, pc | 162:6308 / 162:5661 | yes | 22 Dec: `#review-unsaved`; not compared side by side |
 | P5.03 Review | offline | phone, pc | 162:6371 / 162:5854 | yes | 22 Dec: `#review-offline`; not compared |
-| P5.03 Review | a video | phone, pc | 379:30854 / 379:30637 | no | 22 Dec: partly: its picture and length. It plays once P5.04 is built |
+| P5.03 Review | a video | phone, pc | 379:30854 / 379:30637 | yes | 22 Dec: `#review-video`; the same player as the picture page. Not compared side by side |
+| P5.04 Picture | full | phone, pc | 163:3703 / 163:3785 | yes | 22 Dec: `#picture-full`, `-ar`. On the picture, its note and Tag people come with P5.06 |
+| P5.04 Picture | a member's view | phone | 163:3757 | yes | 22 Dec: `#picture-member-phone`; not compared side by side |
+| P5.04 Picture | photographer not known | phone | 171:21499 | yes | 22 Dec: `#picture-unknown`; built from the frame’s words, seen, not compared side by side |
+| P5.04 Picture | loading | phone, pc | 163:4263 / 163:4641 | yes | 22 Dec: `#picture-loading`; PC compared. The name and count show once they are known |
+| P5.04 Picture | not found | phone, pc | 163:4338 / 163:4823 | yes | 22 Dec: `#picture-gone`; PC seen, not compared side by side |
+| P5.04 Picture | who can see it, saved | phone | 163:4403 | yes | 22 Dec: `#picture-saved`; not compared side by side |
+| P5.04 Picture | error, not saved | phone, pc | 163:4461 / 163:4991 | yes | 22 Dec: `#picture-unsaved`; PC seen, not compared side by side |
+| P5.04 Picture | offline | phone | 163:4521 | yes | 22 Dec: `#picture-offline`; built from the frame’s words, seen, not compared side by side |
+| P5.04 Picture | hidden | phone | 163:4581 | yes | 22 Dec: `#picture-hidden`; not compared side by side |
+| P5.04 Picture | a video | phone | 379:30255 | yes | 22 Dec: `#picture-video-phone`; not compared side by side |
+| P5.04 Picture | a video playing | phone, pc | 379:30322 / 379:30458 | yes | 22 Dec: `#picture-playing`; phone compared. Played, paused, moved and commented on in a browser with a made-up film; full screen not seen working yet |
+| P5.04 Picture | a video, didn’t load | phone | 379:30391 | yes | 22 Dec: `#picture-lost-phone`; pressing the message tries again |
+| P5.04 Picture | a video, can’t be played | phone | 379:31193 | yes | 22 Dec: `#picture-bad-phone`; not compared side by side |
 | P5.11 Don't want to appear in posts | full | phone | 175:101215 | yes | 22 Dec: `#np-full-phone` |
 | P5.11 Don't want to appear in posts | 1 add, find | phone | 175:101269 | yes | 22 Dec: `#np-find-phone` |
 | P5.11 Don't want to appear in posts | 2 add, reason | phone | 175:101317 | yes | 22 Dec: `#np-reason-phone` |

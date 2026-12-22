@@ -1459,6 +1459,7 @@ dependencies = [
  "image",
  "lettre",
  "reqwest",
+ "ring",
  "serde",
  "serde_json",
  "tokio",
