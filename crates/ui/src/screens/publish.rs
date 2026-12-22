@@ -96,7 +96,7 @@ pub fn PublishDialog(
     };
     let busy = Signal::derive(move || form.state.get() == PublishState::Publishing);
     view! {
-        <Sheet open=form.open title=title form=true confirm_dialog=true
+        <Sheet open=form.open title=title form=true wide=true
             actions=Box::new(move || view! {
                 <div class="close-actions">
                     <Button label=tr("wp-not-yet") kind=ButtonKind::Quiet

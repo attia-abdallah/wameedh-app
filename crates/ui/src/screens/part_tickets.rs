@@ -334,7 +334,7 @@ pub fn TicketsSheet(form: TicketsForm, on_send: Callback<Tickets>) -> impl IntoV
                 && form.picked.with(Vec::is_empty)
     });
     view! {
-        <Sheet open=form.open title=title form=true confirm_dialog=true
+        <Sheet open=form.open title=title form=true wide=true
             actions=Box::new(move || view! {
                 <div class="close-actions">
                     <Button label=first kind=ButtonKind::Quiet on_click=Callback::new(move |_| {
@@ -346,7 +346,7 @@ pub fn TicketsSheet(form: TicketsForm, on_send: Callback<Tickets>) -> impl IntoV
                     <Button label=second busy=form.busy disabled=cannot on_click=send />
                 </div>
             }.into_any())>
-            <div class="wp">
+            <div class="wp wt">
                 {failed}
                 <Show when=move || !nobody.get()><div class="wp-list wt-list">{rows}</div></Show>
                 <p class="t-body wp-body">{body}</p>

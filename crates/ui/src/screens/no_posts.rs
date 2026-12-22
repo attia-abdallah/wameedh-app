@@ -339,11 +339,11 @@ pub fn NoPostsScreen(
             {banner}
             {list}
             {move || (phone && ready()).then(|| view! { <div class="np-bar">{add_button()}</div> })}
-            <Sheet open=add_open title=add_title form=true confirm_dialog=true
+            <Sheet open=add_open title=add_title form=true wide=true
                 actions=Box::new(move || view! { {add_actions} }.into_any())>
                 {add_body}
             </Sheet>
-            <Sheet open=change_open title=change_title form=true confirm_dialog=true
+            <Sheet open=change_open title=change_title form=true wide=true
                 actions=Box::new(move || view! {
                     {move || opens_pages.then(|| {
                         let open_label = Signal::derive(move || {

@@ -206,7 +206,7 @@ pub fn SuspendSheet(
     });
 
     view! {
-        <Sheet open=open title=title form=true
+        <Sheet open=open title=title form=true wide=true
             actions=Box::new(move || view! {
                 <Button label=tr("give-cancel") kind=ButtonKind::Quiet on_click=Callback::new(move |_| open.set(false)) />
                 <Button label=action kind=ButtonKind::Destructive

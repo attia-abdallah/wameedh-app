@@ -295,7 +295,7 @@ pub fn NewWorkshopSheet(
         _ => None,
     };
     view! {
-        <Sheet open=open title=tr("wm-new") form=true confirm_dialog=true
+        <Sheet open=open title=tr("wm-new") form=true wide=true
             actions=Box::new(move || view! {
                 <Button label=tr("give-cancel") kind=ButtonKind::Quiet on_click=Callback::new(move |_| open.set(false)) />
                 <Button label=tr("nw-create") busy=Signal::derive(move || state.get() == NewState::Creating)

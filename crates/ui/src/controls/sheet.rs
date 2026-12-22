@@ -30,6 +30,10 @@ pub fn Sheet(
     /// On PC a confirm is a 480 dialog, not the 520 panel (P0.21 135:30087).
     #[prop(optional)]
     confirm_dialog: bool,
+    /// On PC a form of its own (P0.31, P0.36, P1.11, P5.11): 520 wide, 32 in, radius 24,
+    /// 128 below the top of the window.
+    #[prop(optional)]
+    wide: bool,
     /// A dialog taller than a confirm, centred in the window on PC (P0.44 724:159240).
     #[prop(optional)]
     tall: bool,
@@ -75,6 +79,7 @@ pub fn Sheet(
             class:sheet-actions-start=actions_start
             class:sheet-dialog=confirm_dialog
             class:sheet-tall=tall
+            class:sheet-wide=wide
             tabindex="-1"
             class:sheet-closing=move || closing.get()
             class:sheet-dragging=move || drag.with(Option::is_some)

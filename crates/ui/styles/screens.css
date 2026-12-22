@@ -849,10 +849,6 @@
 .unlock { display: flex; flex-direction: column; gap: var(--space-16); align-self: stretch; }
 .unlock-body { margin: 0; color: var(--copy); max-inline-size: none; }
 .sheet-content .unlock .form-message { max-inline-size: none; }
-/* On PC the dialog is 520 wide, 32 in plus the hairline (35:5510). */
-@media (min-width: 840px) {
-  .sheet-dialog:has(.unlock) { inline-size: 520px; padding: 33px; }
-}
 /* The line after unlocking: 720 wide under the name (134:24086). */
 .unlock-done { max-inline-size: 720px; }
 
@@ -1375,10 +1371,6 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .wpp-link { display: flex; align-items: center; gap: var(--space-8); padding-inline: var(--space-12) var(--space-4); min-block-size: 44px; border-radius: 12px; background: var(--surface); }
 .wpp-address { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; color: var(--ink); }
 .wpp-body > .btn { inline-size: 100%; }
-/* On PC the missing parts take a wider dialog (59:4298): 520, 32 in, 128 below the top. */
-@media (min-width: 840px) {
-  .sheet-dialog:has(.wp) { inline-size: 520px; padding: var(--space-32); margin-block-start: 128px; }
-}
 /* P1.24's debug page: the rows 624 wide, 16 between (453:47038). */
 .up-rows { display: flex; flex-direction: column; gap: var(--space-16); inline-size: 100%; max-inline-size: 624px; }
 
@@ -1634,3 +1626,9 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 /* ميغابايت is a longer word than MB, and the number starts from the right with the rest. */
 .ul-size:lang(ar) { grid-template-columns: minmax(0, 1fr) 148px; }
 .ul-size:lang(ar) input.field-input { text-align: right; }
+/* Where Figma puts some of the 520 forms under the top of the window (34:4627, 35:5510,
+   P1.12 tickets), and the narrow one that takes a star back (P0.31). */
+.sheet:has(.suspend-kind) { --sheet-top: 148px; }
+.sheet:has(.unlock) { --sheet-top: 168px; }
+.sheet:has(.wt) { --sheet-top: 188px; }
+@media (min-width: 840px) { .sheet-wide:has(.stars-take) { inline-size: 400px; } }

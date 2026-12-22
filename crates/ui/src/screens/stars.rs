@@ -208,7 +208,7 @@ pub fn GiveStarSheet(
     });
     let id = "stars-how-many";
     view! {
-        <Sheet open=open title=title form=true
+        <Sheet open=open title=title form=true wide=true
             actions=Box::new(move || view! {
                 <Button label=tr("notify-cancel") kind=ButtonKind::Quiet on_click=Callback::new(move |_| open.set(false)) />
                 <Button label=give_label busy=busy on_click=give />
@@ -253,10 +253,12 @@ pub fn TakeBackSheet(
     let title = Signal::derive(move || t(ui.lang.get(), "stars-take-back-title", Some(&args())));
     let body = Signal::derive(move || t(ui.lang.get(), "stars-take-back-body", Some(&args())));
     view! {
-        <Sheet open=open title=title body=body form=true
+        <Sheet open=open title=title form=true wide=true
             actions=Box::new(move || view! {
                 <Button label=tr("notify-cancel") kind=ButtonKind::Quiet on_click=Callback::new(move |_| open.set(false)) />
                 <Button label=tr("stars-take-back") kind=ButtonKind::Destructive busy=busy on_click=on_take_back />
-            }.into_any()) />
+            }.into_any())>
+            <p class="t-body stars-take">{body}</p>
+        </Sheet>
     }
 }

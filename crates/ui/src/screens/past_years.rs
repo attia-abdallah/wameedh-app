@@ -623,14 +623,14 @@ pub fn PastYears(
             {message_view}
             <div class="past-list">{list}</div>
 
-            <Sheet open=add_open title=add_title form=true
+            <Sheet open=add_open title=add_title form=true wide=true
                 actions=Box::new(move || view! {
                     <Button label=tr("notify-cancel") kind=ButtonKind::Quiet on_click=Callback::new(move |_| add_open.set(false)) />
                 }.into_any())>
                 <TextField label=tr("past-find") value=query autocomplete="off" />
                 {add_results}
             </Sheet>
-            <Sheet open=edit_open title=edit_title form=true
+            <Sheet open=edit_open title=edit_title form=true wide=true
                 actions=Box::new(move || view! {
                     {move || editing.with(|e| e.existing.is_some()).then(|| view! {
                         <Button label=remove_label kind=ButtonKind::Destructive busy=saving on_click=remove />

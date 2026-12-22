@@ -364,7 +364,7 @@ pub fn SendNotification(
             .then(message)
         };
         return view! {
-            <Sheet open=open title=dialog_title form=true
+            <Sheet open=open title=dialog_title form=true wide=true
                 actions=Box::new(move || view! {
                     <Button label=tr("notify-cancel") kind=ButtonKind::Quiet on_click=on_back />
                     {send_button()}

@@ -443,7 +443,7 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.17 Groups | error, not saved | phone, pc | 140:12730 / 453:25413 | yes | 22 Dec: saves with the sessions: `#ws-notsaved` |
 | P1.15 Sessions and rooms | with groups (16 Dec redraw) | pc | 758:1157 | yes | 16 Dec: `#ws-groups` (pc, phone, ar); phone and Arabic frames still to draw |
 | P1.15 Session editor | typing a room | pc | 759:4689 | yes | 16 Dec: `#wse-room` |
-| P1.16 Date and time | clock, end with start faint | phone | 756:203 | yes | 16 Dec: `#wdt-full`; PC frame still to draw |
+| P1.16 Date and time | clock, end with start faint | phone, pc | 756:203 / 861:95964 | yes | 16 Dec: `#wdt-full`; PC drawn 22 Dec |
 | P1.17 Group editor | same times / own times | pc | 758:868 | yes | 16 Dec: `#ws-group`, `#ws-groupown`; instructor per group waits for P2.13 |
 | P1.17 Group session | own time and room | pc | 792:461 | yes | 16 Dec: `#ws-groupsession` |
 | P1.18 Seats and closing | full | phone, pc | 58:3954 / 453:27772 | yes | 16 Dec: `#wsc-full`. Seats, shown publicly or not, and the five ways applications close (vision 7.5: "When the last session starts" replaced "Never (drop-in)" in Figma first). The chosen "On a date" opens the closing time sheet (796:586), "A set time before session 1" the hours sheet (796:739). "Fewer than accepted" is checked once applications exist (P1.25) |

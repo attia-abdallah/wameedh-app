@@ -174,7 +174,7 @@ pub fn FillFieldSheet(
     };
 
     view! {
-        <Sheet open=open title=title form=true
+        <Sheet open=open title=title form=true wide=true
             actions=Box::new(move || view! {
                 <Button label=tr("notify-cancel") kind=ButtonKind::Quiet on_click=Callback::new(move |_| open.set(false)) />
                 <Button label=tr("plog-save") busy=busy on_click=save />

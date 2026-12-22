@@ -78,7 +78,7 @@ pub fn UnlockSheet(
         _ => None,
     };
     view! {
-        <Sheet open=open title=tr("unlock-title") form=true confirm_dialog=true
+        <Sheet open=open title=tr("unlock-title") form=true wide=true
             actions=Box::new(move || view! {
                 <Button label=tr("give-cancel") kind=ButtonKind::Quiet on_click=Callback::new(move |_| open.set(false)) />
                 <Button label=tr("unlock-do") busy=busy busy_label=tr("unlock-doing")
