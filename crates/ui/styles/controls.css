@@ -598,6 +598,7 @@ input.field-input, textarea.field-input { unicode-bidi: plaintext; }
 .menu-two > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menu-sub { color: var(--copy); }
 .menu-foot { margin: 0; padding: var(--space-8) var(--space-12); color: var(--copy); }
+.sheet .menu-foot { padding-inline: 0; }
 .menu-row-tall { block-size: 48px; padding: 0; border-radius: 0; }
 .menu-row-tall:hover { background: none; }
 @media (prefers-reduced-motion: reduce) { .menu { animation-name: wameedh-fade-in; } }

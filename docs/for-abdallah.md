@@ -89,7 +89,7 @@ Built on 16 and 17 Dec, now compared with Figma and ticked in the ledger. They f
 The vision (7.2, "a set list of people… picked by full name, username, student ID, email or phone") and the screen map had it, but Figma's audience editor didn't. I drew it (PC frame 851:162790, next to the other P0.43 frames) and built it.
 - **How it works:** "Person" sits with Title, Power and the profile questions as what a condition is about, with "is one of". Its menu has a search field (name or username; email, phone and student ID stay with the people power, like Give a title), the picked people first, and "24 picked" under them. Because it's a condition, it combines with the rest: "board members, or these 24 people".
 - **Set list:** when who can apply is only picked people, the workshop page says "This one is for the 24 people the organisers picked. You're not on the list." and "Open to a set list" (55:1989). `#aud-picked`, `#wpg-set`.
-- **Still to draw:** the phone, Arabic and Frostlight frames of picked people (the phone uses the menu sheet every answer uses).
+- **Frames:** PC 851:162790 and phone 852:162934 (the menu sheet every answer uses). Arabic and Frostlight still to draw.
 
 ## To review: Basics offline (22 Dec)
 
