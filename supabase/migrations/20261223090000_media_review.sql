@@ -2,9 +2,23 @@
 -- comment, for the edit part of the pictures power. One picture at a time or a selection.
 -- Who is on a picture comes with tagging (P5.06).
 
-alter table public.media_items add column comment text
-  check (comment is null or length(btrim(comment)) between 1 and 500);
-comment on column public.media_items.comment is 'P5.03: the media team''s own note on the picture; members never see it.';
+-- The media team's comments, a line each with who and when (the picture page, 163:3703).
+-- Review's box is the reviewer's own latest one.
+create table public.media_comments (
+  id uuid primary key default app.uuid_v7(),
+  item uuid not null references public.media_items (id) on delete cascade,
+  person uuid references public.profiles (id) on delete set null,
+  body text not null check (length(btrim(body)) between 1 and 500),
+  created_at timestamptz not null default now()
+);
+create index media_comments_item on public.media_comments (item, created_at);
+create index media_comments_person on public.media_comments (person);
+comment on table public.media_comments is
+  'P5.03 and P5.04: what the media team says about a picture; members never see it.';
+alter table public.media_comments enable row level security;
+revoke all on public.media_comments from anon, authenticated;
+create trigger media_comments_audit after update or delete on public.media_comments
+  for each row execute function app.audit();
 
 -- What there is to review in an album, or in one of its sessions, hidden ones included. With
 -- no album: the one with the newest picture still waiting, else nothing.
@@ -51,7 +65,9 @@ begin
                'id', i.id, 'kind', i.kind, 'seconds', i.seconds, 'name', f.name,
                'by', coalesce(p.full_name, i.photographer_name), 'at', i.created_at,
                'rating', i.rating, 'hidden', i.hidden, 'shared_with', i.shared_with,
-               'comment', i.comment)) order by i.created_at, i.id)
+               'comment', (select c.body from public.media_comments c
+                           where c.item = i.id and c.person = me
+                           order by c.created_at desc, c.id desc limit 1))) order by i.created_at, i.id)
       from public.media_items i
       join public.files f on f.id = i.file
       left join public.profiles p on p.id = i.photographer
@@ -63,8 +79,8 @@ comment on function public.media_review(uuid, uuid) is 'P5.03: the pictures of a
 revoke all on function public.media_review(uuid, uuid) from public, anon;
 grant execute on function public.media_review(uuid, uuid) to authenticated;
 
--- One change for one picture or a selection: only the keys sent change. A rating or a
--- comment sent as null is taken away. All of them, or none.
+-- One change for one picture or a selection: only the keys sent change. A rating sent as
+-- null, or a comment sent empty, is taken away. All of them, or none.
 create function public.media_mark(items uuid[], change jsonb)
 returns void
 language plpgsql
@@ -76,6 +92,8 @@ declare
   me uuid := (select auth.uid());
   asked int := (select count(distinct x) from unnest(items) x);
   may int;
+  said text := nullif(btrim(change ->> 'comment'), '');
+  mine uuid;
 begin
   if asked = 0 or asked > 500 then
     raise exception 'Between 1 and 500 pictures' using errcode = '22023';
@@ -92,9 +110,19 @@ begin
   update public.media_items i set
     rating = case when change ? 'rating' then change ->> 'rating' else i.rating end,
     hidden = case when change ? 'hidden' then (change ->> 'hidden')::boolean else i.hidden end,
-    shared_with = case when change ? 'shared_with' then change ->> 'shared_with' else i.shared_with end,
-    comment = case when change ? 'comment' then nullif(btrim(change ->> 'comment'), '') else i.comment end
-  where i.id = any (items);
+    shared_with = case when change ? 'shared_with' then change ->> 'shared_with' else i.shared_with end
+  where change ?| array['rating', 'hidden', 'shared_with'] and i.id = any (items);
+  if change ? 'comment' then
+    select c.id into mine from public.media_comments c
+     where c.item = any (items) and c.person = me order by c.created_at desc, c.id desc limit 1;
+    if said is null then
+      delete from public.media_comments c where c.id = mine;
+    elsif mine is null then
+      insert into public.media_comments (item, person, body) values (items[1], me, said);
+    else
+      update public.media_comments c set body = said where c.id = mine;
+    end if;
+  end if;
 end;
 $$;
 comment on function public.media_mark(uuid[], jsonb) is 'P5.03: rate, hide, share or comment.';

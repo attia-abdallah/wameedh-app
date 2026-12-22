@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(19);
+select plan(21);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
 select ('00000000-0000-7000-8000-0000000064' || n)::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated',
@@ -58,6 +58,13 @@ select is(public.media_review() #>> '{items,1,rating}', 'B', 'which leaves its r
 select lives_ok($$ select public.media_mark(array['00000000-0000-7000-8000-0000000064e1']::uuid[], '{"comment": " Crop the left "}') $$,
   'a comment');
 select is(public.media_review() #>> '{items,0,comment}', 'Crop the left', 'is kept, tidied');
+reset role;
+insert into public.media_comments (item, person, body, created_at) values
+  ('00000000-0000-7000-8000-0000000064e1', '00000000-0000-7000-8000-000000006402', 'Good one', now() + interval '1 hour');
+set local role authenticated;
+select lives_ok($$ select public.media_mark(array['00000000-0000-7000-8000-0000000064e1']::uuid[], '{"comment": "Crop the right"}') $$,
+  'changed later');
+select is(public.media_review() #>> '{items,0,comment}', 'Crop the right', 'it is their own that changes, not another person''s');
 select throws_ok($$ select public.media_mark(array['00000000-0000-7000-8000-0000000064e1', '00000000-0000-7000-8000-0000000064e4']::uuid[],
   '{"rating": "A"}') $$, '42501', null, 'one that isn''t theirs refuses the whole change');
 select throws_ok($$ select public.media_mark(array['00000000-0000-7000-8000-0000000064e1']::uuid[], '{"rating": "Z"}') $$,

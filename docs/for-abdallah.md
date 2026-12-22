@@ -37,7 +37,7 @@ Decisions taken (overrule any):
 - **Ctrl+Z undoes the last rating or hide,** a whole selection too. One step back, no more. On a phone, Undo puts a hidden picture back.
 - **Ratings wait on the device** when the connection drops or the app is closed, and are sent by themselves.
 - **C and F pictures still show to members** unless they are hidden: the rating is for the team, Hide is what takes one away.
-- **The comment is for the media team only;** members never see it. 500 characters at most.
+- **Comments are for the media team only;** members never see them. The box in Review is your own comment; everyone's show together on the picture page (next). 500 characters at most.
 - **The large picture is drawn by Drive** at 1600 on its longest side, so iPhone pictures (HEIC) show too.
 
 ## To review: uploading pictures and videos (P5.02, 22 Dec)
