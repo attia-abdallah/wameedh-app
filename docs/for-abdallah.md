@@ -24,6 +24,8 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 **Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
 
 ## In progress: the Media library (P5.01, 22 Dec)
+**"Don't want to appear in posts" is not a main section of Media (you, 22 Dec).** Media opens on the albums; that list sits in the ⋯ menu, as drawn. It is what Media opens only until the albums are built.
+
 Its database is written, the screens come next. Decisions taken (overrule any):
 - **An album is a workshop's, or stands on its own** (event, competition, trip). A workshop's album takes its name and dates, so renaming the workshop renames the album.
 - **"Only the app admin" means only the app admin:** a picture kept for them isn't shown or counted for the media team either.
