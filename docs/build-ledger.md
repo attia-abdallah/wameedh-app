@@ -492,7 +492,7 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | Screen | State | Devices | Figma | Built | Matched |
 |---|---|---|---|---|---|
 | P5.01 Media | full | phone | 157:204 | yes | 22 Dec: `#media-full-phone` |
-| P5.01 Media | ⋯ menu | phone, pc | 190:30554 | yes | 22 Dec: `#media-menu-phone`, `#media-menu`. Tags to confirm shows once P5.09 is built; Upload limits added 22 Dec for the Media settings power |
+| P5.01 Media | ⋯ menu | phone, pc | 190:30554 | yes | 22 Dec: `#media-menu-phone`, `#media-menu`. Tags to confirm added with P5.09; Upload limits added 22 Dec for the Media settings power |
 | P5.01 Media | loading | phone, pc | 157:985 / 157:1789 | yes | 22 Dec: `#media-loading`. The ⋯ stays, as in empty and error, so the posts list can always be opened |
 | P5.01 Media | empty | phone, pc | 157:1099 / 157:2014 | yes | 22 Dec: `#media-empty` |
 | P5.01 Media | error | phone, pc | 157:1209 / 157:2222 | yes | 22 Dec: `#media-error`. No counts beside To review and Hidden: they didn’t load |
@@ -520,7 +520,7 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.02 Upload | offline | phone, pc | 160:1747 / 161:3988 | yes | 22 Dec: `#upload-offline-phone`; PC not compared |
 | P5.02 Upload | 4 done | phone, pc | 160:1320 / 161:2753 | yes | 22 Dec: `#upload-done` |
 | P5.02 Upload | done, member sees it later | phone | 160:1827 | yes | 22 Dec: `#upload-member-phone`; not compared |
-| P5.03 Review | full | phone, pc | 162:4417 / 162:3428 | yes | 22 Dec: `#review-full`, `-ar`. Filter comes with P5.12, On the picture and Tag people with P5.06 |
+| P5.03 Review | full | phone, pc | 162:4417 / 162:3428 | yes | 22 Dec: `#review-full`, `-ar`. Filter comes with P5.12; On the picture and Tag people added with P5.06 |
 | P5.03 Review | grid, some selected | phone, pc | 177:22945 / 162:3934 | yes | 22 Dec: `#review-select-phone`, `#review-grid`, `-ar`. The chosen filter is lit; the drawing leaves it plain |
 | P5.03 Review | grid | phone | 177:22853 | yes | 22 Dec: `#review-grid-phone` |
 | P5.03 Review | rated A, opening the next | phone, pc | 162:6047 / 162:4475 | yes | 22 Dec: `#review-rated`; phone not compared |
@@ -532,7 +532,7 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.03 Review | error, not saved | phone, pc | 162:6308 / 162:5661 | yes | 22 Dec: `#review-unsaved`; not compared side by side |
 | P5.03 Review | offline | phone, pc | 162:6371 / 162:5854 | yes | 22 Dec: `#review-offline`; not compared |
 | P5.03 Review | a video | phone, pc | 379:30854 / 379:30637 | yes | 22 Dec: `#review-video`; the same player as the picture page. Not compared side by side |
-| P5.04 Picture | full | phone, pc | 163:3703 / 163:3785 | yes | 22 Dec: `#picture-full`, `-ar`. On the picture, its note and Tag people come with P5.06 |
+| P5.04 Picture | full | phone, pc | 163:3703 / 163:3785 | yes | 22 Dec: `#picture-full`, `-ar`. On the picture, its note and Tag people added with P5.06 |
 | P5.04 Picture | a member's view | phone | 163:3757 | yes | 22 Dec: `#picture-member-phone`; not compared side by side |
 | P5.04 Picture | photographer not known | phone | 171:21499 | yes | 22 Dec: `#picture-unknown`; built from the frame’s words, seen, not compared side by side |
 | P5.04 Picture | loading | phone, pc | 163:4263 / 163:4641 | yes | 22 Dec: `#picture-loading`; PC compared. The name and count show once they are known |
@@ -545,6 +545,21 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.04 Picture | a video playing | phone, pc | 379:30322 / 379:30458 | yes | 22 Dec: `#picture-playing`; phone compared. Played, paused, moved and commented on in a browser with a made-up film; full screen not seen working yet |
 | P5.04 Picture | a video, didn’t load | phone | 379:30391 | yes | 22 Dec: `#picture-lost-phone`; pressing the message tries again |
 | P5.04 Picture | a video, can’t be played | phone | 379:31193 | yes | 22 Dec: `#picture-bad-phone`; not compared side by side |
+| P5.05 Hidden | full | phone, pc | 166:4665 / 453:133859 | yes | 22 Dec: `#media-hidden`, `-ar`; PC without the second Media title and tabs |
+| P5.05 Hidden | empty | phone, pc | 166:4742 / 453:134163 | yes | 22 Dec: `#media-hiddennone`; not compared side by side |
+| P5.05 Hidden | selected | phone, pc | 166:4830 / 453:134454 | yes | 22 Dec: `#media-hiddenpicked`, `-ar`; the bar is above the tabs, not under them. Choosing and unchoosing tried in a browser |
+| P5.06 Tag people | type a name | phone, pc | 170:21898 / 453:137399 | yes | 22 Dec: `#picture-tagtype`; not compared side by side |
+| P5.06 Tag people | too short | phone, pc | 170:21929 / 453:137605 | yes | 22 Dec: `#picture-tagshort`; not compared side by side |
+| P5.06 Tag people | found, by name, username, ID, email or phone | phone, pc | 170:21960 to 22092 / 453:137809 | yes | 22 Dec: `#picture-tagfound`; one state in the app, the five drawings differ in what is typed |
+| P5.06 Tag people | added | phone, pc | 170:22123 / 453:138877 | yes | 22 Dec: `#picture-tagadded`, `-ar`; phone compared; adding tried in a browser |
+| P5.06 Tag people | no one matches | phone, pc | 170:22161 / 453:139090 | yes | 22 Dec: `#picture-tagnobody`, `-ar`; phone compared |
+| P5.06 Tag people | a guest types a name | phone, pc | 170:22192 / 453:139300 | yes | 22 Dec: `#picture-tagguest`, `-ar`; not compared side by side; tried in a browser |
+| P5.06 Tag people | a guest’s name added | phone, pc | 170:22222 / 453:139508 | yes | 22 Dec: `#picture-tagwaits`; not compared side by side |
+| P5.06 Tag people | people on the picture | phone, pc | 170:22488 / 453:139704 | yes | 22 Dec: `#picture-tagpeople`, `-ar`; compared |
+| P5.09 Tags to confirm | full | phone, pc | 166:5870 / 166:4914 | yes | 22 Dec: `#names-full`, `-ar`; compared; a back arrow on PC |
+| P5.09 Tags to confirm | empty | pc | 166:5387 | yes | 22 Dec: `#names-empty`; not compared side by side |
+| P5.09 Tags to confirm | confirmed | pc | 166:5552 | yes | 22 Dec: `#names-confirmed`, `-ar`; not compared side by side |
+| P5.09 Tags to confirm | error | pc | 166:5710 | yes | 22 Dec: `#names-error`; not compared side by side |
 | P5.11 Don't want to appear in posts | full | phone | 175:101215 | yes | 22 Dec: `#np-full-phone` |
 | P5.11 Don't want to appear in posts | 1 add, find | phone | 175:101269 | yes | 22 Dec: `#np-find-phone` |
 | P5.11 Don't want to appear in posts | 2 add, reason | phone | 175:101317 | yes | 22 Dec: `#np-reason-phone` |

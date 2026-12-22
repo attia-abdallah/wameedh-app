@@ -23,6 +23,7 @@ use crate::controls::{
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::media::{MediaTile, Thumbs};
+use crate::screens::tagging::{NoPostsNotes, OnPicture, TagSheet, Tagging, some_names};
 use crate::screens::video::{Originals, VideoPlayer};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -253,6 +254,7 @@ pub fn ReviewScreen(
     /// The same pictures, drawn large.
     large: Thumbs,
     originals: Originals,
+    tagging: Tagging,
     /// Marks were added: send them.
     on_mark: Callback<()>,
     on_retry: Callback<()>,
@@ -955,6 +957,17 @@ pub fn ReviewScreen(
             </div>
         }
     };
+    let people = Signal::derive(move || {
+        now.with(|i| i.as_ref().map(|i| i.people.clone()).unwrap_or_default())
+    });
+    let tag_open = RwSignal::new(false);
+    let tag_now = Callback::new(move |_| tag_open.set(true));
+    let tag_sheet = move || {
+        view! {
+            <TagSheet open=tag_open item=Signal::derive(move || now.with(|i| i.as_ref().map(|i| i.id.clone())))
+                people=people runs=true edits=true tagging=tagging />
+        }
+    };
     let beside = move || {
         let options = Signal::derive(move || {
             who.get()
@@ -985,6 +998,8 @@ pub fn ReviewScreen(
                         }
                     })}</p>
                     <Select label=tr("rv-who") options=options value=shared />
+                    <OnPicture people=people on_tag=tag_now />
+                    {tag_sheet}
                     {comment_field()}
                 </Show>
             </aside>
@@ -1185,6 +1200,7 @@ pub fn ReviewScreen(
                             <Button label=Signal::derive(move || t(ui.lang.get(),
                                     if now.with(|i| i.as_ref().is_some_and(|i| i.hidden)) { "rv-undo" } else { "rv-hide-button" }, None))
                                 kind=ButtonKind::Secondary on_click=Callback::new(move |_| hide()) />
+                            <Button label=tr("tg-title") kind=ButtonKind::Quiet on_click=tag_now />
                             <span class="rv-spacer"></span>
                             <Button label=tr("rv-next-button") kind=ButtonKind::Quiet on_click=Callback::new(move |_| on_from()) />
                         </div>
@@ -1192,7 +1208,13 @@ pub fn ReviewScreen(
                             <ListRow title=tr("rv-who") caption=who_now end=RowEnd::Chevron
                                 on_click=Callback::new(move |_| menu.set(true)) />
                             <ChoiceMenu title=tr("rv-who") options=who value=shared open=menu phone=true />
+                            <Show when=move || !people.with(Vec::is_empty)>
+                                <ListRow title=tr("tg-on") end=RowEnd::Chevron on_click=tag_now
+                                    caption=Signal::derive(move || people.with(|p| some_names(ui.lang.get(), p, 2))) />
+                            </Show>
                         </div>
+                        <NoPostsNotes people=people />
+                        {tag_sheet}
                         {comment_field()}
                     }.into_any(),
                 }}
@@ -1291,6 +1313,11 @@ pub fn ReviewPreview(state: String) -> impl IntoView {
                 shared_with: "album".into(),
                 comment: (state == "comment" && n == 17)
                     .then(|| "Crop the left side for the workshop page".into()),
+                people: if n == 17 {
+                    crate::screens::tagging::debug_people()
+                } else {
+                    Vec::new()
+                },
             }
         })
         .map(|mut i| {
@@ -1357,7 +1384,8 @@ pub fn ReviewPreview(state: String) -> impl IntoView {
             <ReviewScreen reviews=r phone=phone offline=offline thumbs=thumbs large=thumbs
                 on_mark=Callback::new(|_| ()) on_retry=Callback::new(|_| ())
                 on_leave=Callback::new(|_| ()) start=start.get_value() said_first=first.get_value()
-                originals=Originals { url: Callback::new(|_| ()) } video=film />
+                originals=Originals { url: Callback::new(|_| ()) } video=film
+                tagging=crate::screens::tagging::debug_tagging("") />
         }
     };
     view! {
@@ -1385,6 +1413,7 @@ mod tests {
             hidden,
             shared_with: "album".into(),
             comment: None,
+            people: Vec::new(),
         }
     }
 

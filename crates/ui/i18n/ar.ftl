@@ -2030,3 +2030,36 @@ vd-position = الموضع
 vd-full = ملء الشاشة
 vd-lost = لم يُحمَّل هذا الفيديو. تحقّق من اتصالك وحاول مجددًا. الخطأ { $code }
 vd-bad = لا يمكن تشغيل { $name } في التطبيق. نزّله لمشاهدته. الخطأ { $code }
+
+# P5.05 Hidden, P5.06 Tag people and P5.09 Tags to confirm
+md-hidden-none = لا شيء مخفي
+md-hidden-why = الصور المخفية تظهر هنا فقط. لا يراها الأعضاء.
+md-hidden-error = لم تُحمَّل الصور المخفية
+tg-more = { $names } و{ $n } آخرون
+tg-no-posts = { $name } لا يريد الظهور في المنشورات
+tg-on = في الصورة
+tg-title = أشر إلى أشخاص
+tg-people = الأشخاص في الصورة
+tg-field = الأشخاص في هذه الصورة
+tg-none = لا أحد يطابق
+tg-guest-help = سيؤكد المسؤول هذا الاسم قبل ظهوره على الصورة.
+tg-add = أضف
+tg-done = تم
+tg-added = أُضيف الاسم: { $name }
+tg-waits = أُضيف. يتحقق فريق الإعلام من الاسم قبل ظهوره
+tg-failed = لم تُحفظ الإشارة. حاول مجددًا. الخطأ { $code }
+tg-remove = أزل { $name } من الصورة
+gn-count = { $n ->
+    [one] اسم واحد كتبه ضيف
+    [two] اسمان كتبهما ضيوف
+    [few] { $n } أسماء كتبها ضيوف
+   *[other] { $n } اسمًا كتبها ضيوف
+  }
+gn-typed = «{ $typed }»
+gn-from = كتبه ضيف على { $album }، { $day }
+gn-who = من هو
+gn-choose = اختر شخصًا
+gn-drop = احذف
+gn-confirm = تأكيد
+gn-none = لا إشارات في الانتظار
+gn-on = { $name } الآن في الصورة

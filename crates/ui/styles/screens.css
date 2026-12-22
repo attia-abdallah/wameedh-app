@@ -1846,3 +1846,58 @@ button.rv-hint:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .vd-broken button:disabled { cursor: default; }
 .rv-stage .rv-arrow { z-index: 1; }
 .vd:fullscreen { background: var(--page); }
+
+/* P5.05 Hidden (phone 166:4665, PC 453:133859): the hidden pictures by album and session,
+   three across on a phone; Show again in a bar at the end once some are chosen. */
+.md-hidden { display: flex; flex-direction: column; gap: var(--space-16); min-inline-size: 0; }
+.md-hidden-pc { flex: 1; box-sizing: border-box; padding: var(--space-24); }
+.md-hidden-title, .md-hidden-why, .md-hidden-group h2 { margin: 0; }
+.md-hidden-why, .md-hidden-group h2 { color: var(--copy); }
+.md-hidden-group { display: flex; flex-direction: column; gap: var(--space-8); }
+.md-hidden-wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.md-hidden-pc .md-hidden-wall { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.md-pick { position: relative; }
+.md-pick[aria-pressed="true"]::after { content: ""; position: absolute; inset: 0; border: 3px solid var(--ink); border-radius: 2px; }
+.md-hidden-bar { display: flex; align-items: center; gap: var(--space-24); }
+.md-hidden-pc .md-hidden-bar { position: sticky; z-index: 1; inset-block-end: var(--space-16); padding: var(--space-12) var(--space-16); border-radius: 10px; background: var(--raised); }
+/* Above the tabs, as Upload is: Figma has it under them, where the thumb hits the tabs. */
+.md-hidden:not(.md-hidden-pc) { flex: 1; }
+.md-hidden:not(.md-hidden-pc) .md-hidden-bar { position: sticky; z-index: 1; inset-block-end: calc(64px + env(safe-area-inset-bottom)); margin: auto calc(-1 * var(--space-16)) calc(-1 * var(--space-16)); padding: var(--space-12) var(--space-20) var(--space-8); border-block-start: 1px solid var(--hairline); background: var(--page); }
+
+/* P5.06 Tag people (phone 170:21898, PC 453:137399), and who is on the picture beside it. */
+.tg { inline-size: 100%; display: flex; flex-direction: column; gap: var(--space-16); }
+.tg-after { margin: 0; align-self: flex-start; }
+.sheet-content .tg-none { padding: var(--space-12) var(--space-16) var(--space-24); color: var(--ink); }
+.tg-list, .tg-person { display: flex; flex-direction: column; }
+.tg-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); min-block-size: 40px; }
+.tg-person > .tg-note { margin-block-end: var(--space-8); }
+.tg-off { flex: none; display: grid; place-items: center; inline-size: 44px; block-size: 44px; margin: -2px; margin-inline-end: -12px; padding: 0; border: 0; border-radius: var(--radius-control); background: none; color: var(--copy); cursor: pointer; }
+.tg-off:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+.tg-note { display: flex; align-items: flex-start; gap: var(--space-8); margin: 0; color: var(--copy); }
+.tg-note .icon { flex: none; }
+.tg-on { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); }
+.tg-on h2, .tg-on p { margin: 0; }
+.tg-on h2 { color: var(--copy); }
+.tg-on .t-body { color: var(--ink); }
+.rv-rows > .row ~ .row { border-block-start: 1px solid var(--hairline); border-start-start-radius: 0; border-start-end-radius: 0; }
+
+/* P5.09 Tags to confirm (PC 166:4914, phone 166:5870): a picture, what was typed, who it is. */
+.gn { flex: 1; min-inline-size: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-24) var(--space-48) var(--space-40); max-inline-size: 976px; }
+.gn-phone { padding: 0 var(--space-16) var(--space-40); }
+.gn:not(.gn-phone) > .give-nav { margin-inline-start: calc(-1 * var(--space-16)); }
+.gn-head { display: flex; flex-direction: column; gap: var(--space-4); }
+.gn-head h1, .gn-head p, .gn-text h2, .gn-text p { margin: 0; }
+.gn-head p, .gn-text p { color: var(--copy); }
+.gn-banner { margin: 0; }
+.gn-list { display: flex; flex-direction: column; }
+.gn-row { display: flex; align-items: center; gap: var(--space-16); padding: var(--space-16) 0; border-block-start: 1px solid var(--hairline); }
+.gn-row > .md-tile { flex: none; inline-size: 120px; block-size: 80px; aspect-ratio: auto; border-radius: var(--radius-tag); }
+.gn-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-8); overflow-wrap: anywhere; }
+.gn-who { flex: none; inline-size: 240px; }
+.gn-box { inline-size: 100%; border: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); font-family: inherit; color: var(--ink); text-align: start; cursor: pointer; }
+.gn-box:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.gn-buttons { flex: none; display: flex; justify-content: flex-end; gap: var(--space-8); }
+.gn-phone .gn-list { gap: var(--space-12); }
+.gn-phone .gn-row { flex-direction: column; align-items: stretch; gap: var(--space-12); padding: var(--space-12); border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--surface); }
+.gn-phone .gn-row > .md-tile { inline-size: 100%; block-size: 150px; }
+.gn-phone .gn-who { inline-size: 100%; }

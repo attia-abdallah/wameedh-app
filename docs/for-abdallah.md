@@ -23,12 +23,27 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 **Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
 
+## To review: tagging people, names typed by guests, hidden pictures (P5.05, P5.06, P5.09, 22 Dec)
+Anyone with an account who sees a picture can say who is on it. The media team sees the names on the picture page and in Review, with a note for whoever doesn't want to appear in posts, and can take a name off. Hidden is a tab in Media: choose pictures there and "Show again" puts them back. Tags to confirm is in Media's ⋯ menu.
+
+To see: `#picture-tagtype`, `#picture-tagfound`, `#picture-tagpeople`, `#picture-tagguest`, `#names-full`, `#media-hidden`, `#media-hiddenpicked` (add `-phone`, `-ar`).
+- **Not tried with a real account yet:** please tag someone on a real picture, then hide one and show it again.
+- **Guests can't reach a picture yet:** the part where they type a name is ready, and opens to them once a workshop's album can be opened from its public page.
+- **Different from Figma:** on PC, Hidden doesn't repeat the Media title and tabs beside the list. On a phone, "2 selected, Show again" sits above the tabs, not under them. Tags to confirm has a back arrow on PC.
+
+Decisions taken (overrule any):
+- **Any member can find people by name or username.** Part of an email, phone or student ID finds someone only for those with the People or Pictures power; others have to type it whole. Figma shows part of a number finding someone, but that would let anyone work out a member's phone number digit by digit.
+- **Members don't see who is tagged,** only the media team does.
+- **Only those who can edit pictures take a name off.** Whoever tagged by mistake asks them.
+- **Tagging can't be turned off for one person yet:** no screen for it is drawn.
+- **A guest's name waits for the media team** and never shows before. At most 20 waiting on one picture and 500 in all, so nobody can flood it.
+- **When only one member fits what a guest typed, they are already chosen;** it still needs Confirm.
+
 ## To review: the picture page and videos (P5.04, 22 Dec)
 Tap a picture in an album and it opens on its own page: who took it, Download, and for the media team its rating, Hide, who can see it and everyone's comments. Videos play in the app, here and in Review.
 
 To see: `#picture-full`, `#picture-member`, `#picture-playing`, `#picture-lost`, `#picture-gone` (add `-phone`, `-ar`).
 - **Not tried for real yet:** a real video and a real download from the club Drive. Please try both on the web, the S24+ and the PC app, with full screen too: the test browser doesn't allow full screen, so I haven't seen it work.
-- **Not there yet:** who is on the picture, and Tag people (their own screens, later in this phase).
 
 Decisions taken (overrule any):
 - **Anyone who can see a picture can download it,** the original file.
@@ -43,7 +58,7 @@ Whoever edits pictures rates them A, B, C or F, hides one, says who can see it a
 
 To see: `#review-full`, `#review-grid`, `#review-hidden`, `#review-done`, `#review-unsaved` (add `-phone`, `-ar`).
 - **Try it with real pictures:** the keys, going on, undo and the selection were tried on the stand-in pictures only, not with an account or on a phone. On your S24+, please try the swipe and touch and hold.
-- **Not there yet:** Filter, who is on the picture and Tag people have their own screens later in this phase.
+- **Not there yet:** Filter has its own screen later in this phase.
 - **Different from Figma:** the chosen filter is lit in Grid; the drawing leaves all three plain.
 
 Decisions taken (overrule any):

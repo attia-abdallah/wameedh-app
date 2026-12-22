@@ -1961,3 +1961,34 @@ vd-position = Position
 vd-full = Full screen
 vd-lost = This video didn’t load. Check your connection and try again. Error { $code }
 vd-bad = { $name } can’t be played in the app. Download it to watch it. Error { $code }
+
+# P5.05 Hidden, P5.06 Tag people and P5.09 Tags to confirm
+md-hidden-none = Nothing hidden
+md-hidden-why = Hidden pictures show only here. Members don’t see them.
+md-hidden-error = The hidden pictures didn’t load
+tg-more = { $names } and { $n } more
+tg-no-posts = { $name } doesn’t want to appear in posts
+tg-on = On the picture
+tg-title = Tag people
+tg-people = People on the picture
+tg-field = People on this picture
+tg-none = No one matches
+tg-guest-help = An admin will confirm this name before it shows on the picture.
+tg-add = Add
+tg-done = Done
+tg-added = { $name } added
+tg-waits = Added. The media team checks the name before it shows
+tg-failed = The tag didn’t save. Try again. Error { $code }
+tg-remove = Take { $name } off the picture
+gn-count = { $n ->
+    [one] 1 name typed by guests
+   *[other] { $n } names typed by guests
+  }
+gn-typed = “{ $typed }”
+gn-from = Typed by a guest on { $album }, { $day }
+gn-who = Who it is
+gn-choose = Choose a person
+gn-drop = Drop
+gn-confirm = Confirm
+gn-none = No tags waiting
+gn-on = { $name } is now on the picture

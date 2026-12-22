@@ -19,6 +19,7 @@ use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::media::{Thumbs, length};
 use crate::screens::review::{Mark, RATINGS, apply, local, taken, who_sees};
+use crate::screens::tagging::{NoPostsNotes, OnPicture, TagSheet, Tagging, some_names};
 use crate::screens::video::{Originals, VideoPlayer, save_original};
 
 #[derive(Debug, Clone, PartialEq)]
@@ -134,6 +135,7 @@ pub fn PictureScreen(
     thumbs: Thumbs,
     large: Thumbs,
     originals: Originals,
+    tagging: Tagging,
     /// One change (`rating`, `hidden`, `shared_with` or `say`) for the picture open.
     on_change: Callback<Value>,
     on_go: Callback<String>,
@@ -142,6 +144,9 @@ pub fn PictureScreen(
     /// Debug pages: the video as it plays, or doesn't.
     #[prop(optional_no_strip)]
     video: Option<&'static str>,
+    /// Debug pages: Tag people open, and what it says.
+    #[prop(optional_no_strip)]
+    tag_start: Option<&'static str>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
@@ -156,6 +161,20 @@ pub fn PictureScreen(
     let runs = Memo::new(move |_| with(|p| p.runs));
     let edits = Memo::new(move |_| with(|p| p.edits));
     let hidden = Memo::new(move |_| with(|p| p.item.hidden));
+    let people = Signal::derive(move || {
+        pic.with(|p| {
+            p.as_ref()
+                .map(|p| p.item.people.clone())
+                .unwrap_or_default()
+        })
+    });
+    let tag_open = RwSignal::new(tag_start.is_some());
+    let tag_now = Callback::new(move |_| tag_open.set(true));
+    let tag_sheet = move || {
+        view! {
+            <TagSheet open=tag_open item=pictures.open people=people runs=runs edits=edits tagging=tagging start=tag_start />
+        }
+    };
     let shared = RwSignal::new(String::new());
     let rating = RwSignal::new(String::new());
     Effect::new(move |_| {
@@ -473,15 +492,30 @@ pub fn PictureScreen(
                                 </Show>
                                 {move || view! { <Button label=tr("pi-download") on_click=download
                                     kind=if edits.get() { ButtonKind::Quiet } else { ButtonKind::Secondary } /> }}
+                                <Show when=move || !runs.get()>
+                                    <Button label=tr("tg-title") kind=ButtonKind::Quiet on_click=tag_now />
+                                </Show>
                             </div>
-                            <Show when=move || edits.get()>
+                            <Show when=move || runs.get()>
                                 <ChoiceMenu title=tr("pi-rating") options=ratings value=rating open=rate_open phone=true />
                                 <div class="rv-rows">
-                                    <ListRow title=tr("rv-who") caption=who_now end=RowEnd::Chevron
-                                        on_click=Callback::new(move |_| who_open.set(true)) />
-                                    <ChoiceMenu title=tr("rv-who") options=who value=shared open=who_open phone=true />
+                                    <Show when=move || edits.get()>
+                                        <ListRow title=tr("rv-who") caption=who_now end=RowEnd::Chevron
+                                            on_click=Callback::new(move |_| who_open.set(true)) />
+                                        <ChoiceMenu title=tr("rv-who") options=who value=shared open=who_open phone=true />
+                                    </Show>
+                                    {move || if people.with(Vec::is_empty) {
+                                        view! { <ListRow title=tr("tg-title") end=RowEnd::Chevron on_click=tag_now /> }.into_any()
+                                    } else {
+                                        view! {
+                                            <ListRow title=tr("tg-on") end=RowEnd::Chevron on_click=tag_now
+                                                caption=Signal::derive(move || people.with(|p| some_names(ui.lang.get(), p, 3))) />
+                                        }.into_any()
+                                    }}
                                 </div>
+                                <NoPostsNotes people=people />
                             </Show>
+                            {tag_sheet}
                             {comments()}
                         </div>
                     }.into_any(),
@@ -574,6 +608,8 @@ pub fn PictureScreen(
                             </div>
                             <Select label=tr("rv-who") options=options value=shared />
                         </Show>
+                        <OnPicture people=people on_tag=tag_now />
+                        {tag_sheet}
                         {comments()}
                     </aside>
                 }.into_any(),
@@ -593,7 +629,7 @@ fn debug_film((_, done): (String, Callback<Result<String, ErrorCode>>)) {
 }
 
 /// Debug pages: `#picture-{full,member,unknown,loading,gone,saved,unsaved,offline,hidden,
-/// video,playing,lost,bad}`.
+/// video,playing,lost,bad}`, and `#picture-tag{type,short,found,added,nobody,guest,waits,people}`.
 #[cfg(debug_assertions)]
 #[component]
 pub fn PicturePreview(state: String) -> impl IntoView {
@@ -607,7 +643,15 @@ pub fn PicturePreview(state: String) -> impl IntoView {
         "bad" => Some("bad"),
         _ => None,
     };
-    let runs = state != "member";
+    // `#picture-tag-{type,short,found,added,nobody,guest,waits,people}`: Tag people open.
+    let tag = state.strip_prefix("tag");
+    let tagging = crate::screens::tagging::debug_tagging(tag.unwrap_or_default());
+    let tag_start = tag.map(|t| match t {
+        "added" => "added",
+        "waits" => "waits",
+        _ => "open",
+    });
+    let runs = state != "member" && tag.is_none_or(|t| t == "people");
     let made: Picture = serde_json::from_value(json!({
         "id": "11.r17", "kind": if video.is_some() { "video" } else { "picture" },
         "seconds": video.map(|_| 42),
@@ -616,6 +660,7 @@ pub fn PicturePreview(state: String) -> impl IntoView {
         "album": "e", "album_kind": "workshop", "album_name": "Embedded Systems", "n": 2,
         "day": "2026-12-06", "runs": runs, "edits": runs, "rating": "A", "hidden": state == "hidden",
         "shared_with": if state == "saved" { "admin" } else { "album" },
+        "people": if runs { crate::screens::tagging::debug_people() } else { Vec::new() },
         "comments": [
             { "by": "Rania Saidi", "at": "2026-12-06T18:00:00", "body": "Good one for the workshop page" },
             { "by": "Nour Hamidi", "at": "2026-12-07T09:00:00", "body": "Crop the left side first" }
@@ -649,7 +694,7 @@ pub fn PicturePreview(state: String) -> impl IntoView {
     let screen = move |phone: bool| {
         view! {
             <PictureScreen pictures=p phone=phone offline=offline waiting=false thumbs=thumbs large=thumbs
-                originals=Originals { url: Callback::new(debug_film) }
+                originals=Originals { url: Callback::new(debug_film) } tagging=tagging tag_start=tag_start
                 on_change=Callback::new(move |change| p.write(&Mark { items: vec!["11.r17".into()], change }))
                 on_go=Callback::new(|_| ()) on_retry=Callback::new(|_| ()) on_back=Callback::new(|_| ())
                 video=video />

@@ -1979,3 +1979,34 @@ vd-position = Position
 vd-full = Plein écran
 vd-lost = Cette vidéo ne s’est pas chargée. Vérifie ta connexion et réessaie. Erreur { $code }
 vd-bad = { $name } ne peut pas être lue dans l’app. Télécharge-la pour la regarder. Erreur { $code }
+
+# P5.05 Hidden, P5.06 Tag people and P5.09 Tags to confirm
+md-hidden-none = Rien de caché
+md-hidden-why = Les photos cachées n’apparaissent qu’ici. Les membres ne les voient pas.
+md-hidden-error = Les photos cachées ne se sont pas chargées
+tg-more = { $names } et { $n } autres
+tg-no-posts = { $name } ne veut pas apparaître dans les publications
+tg-on = Sur la photo
+tg-title = Identifier des personnes
+tg-people = Personnes sur la photo
+tg-field = Personnes sur cette photo
+tg-none = Personne ne correspond
+tg-guest-help = Un admin confirmera ce nom avant qu’il s’affiche sur la photo.
+tg-add = Ajouter
+tg-done = Terminé
+tg-added = { $name } sur la photo
+tg-waits = Ajouté. L’équipe médias vérifie le nom avant qu’il s’affiche
+tg-failed = L’identification n’a pas été enregistrée. Réessaie. Erreur { $code }
+tg-remove = Retirer { $name } de la photo
+gn-count = { $n ->
+    [one] 1 nom tapé par des invités
+   *[other] { $n } noms tapés par des invités
+  }
+gn-typed = « { $typed } »
+gn-from = Tapé par un invité sur { $album }, { $day }
+gn-who = Qui c’est
+gn-choose = Choisir une personne
+gn-drop = Supprimer
+gn-confirm = Confirmer
+gn-none = Aucune identification en attente
+gn-on = { $name } est maintenant sur la photo

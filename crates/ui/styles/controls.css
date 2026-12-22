@@ -330,6 +330,7 @@ input.field-input, textarea.field-input { unicode-bidi: plaintext; }
 .sheet-content h2 { margin: 0; color: var(--ink); }
 .sheet-content p { margin: 0; color: var(--copy); }
 .sheet-actions { align-self: stretch; display: flex; flex-direction: column; gap: var(--space-12); }
+.sheet-actions:empty { display: none; }
 /* Figma gives buttons in a sheet radius 14 (its concentric note). */
 .sheet .btn { border-radius: 14px; }
 /* A small form in a sheet (P0.19 241:112946, PC 453:51934): Raised, 12/20/32 in, 16

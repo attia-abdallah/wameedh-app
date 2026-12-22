@@ -1319,6 +1319,33 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::picture::PicturePreview state=state /></main> }
             .into_any();
     }
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#names-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::guest_names::GuestNamesPreview state=state /></main> }
+            .into_any();
+    }
     // address: #review-{full,grid,select,rated,hidden,comment,done,none,loading,error,unsaved,offline,video}[-ar|-fr][-day][-phone] | P5.03 Review | Figma's 61 pictures, 43 not rated (162:3428) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -3657,6 +3684,9 @@ fn AppShell(
     let np_open = RwSignal::new(false);
     // Upload limits, opened from the same menu.
     let md_limits = RwSignal::new(false);
+    // Tags to confirm, too; and Hidden chosen instead of the albums.
+    let gn_open = RwSignal::new(false);
+    let md_hidden = RwSignal::new(false);
     let load_np = move || {
         leptos::task::spawn_local(async move {
             let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
@@ -3670,34 +3700,41 @@ fn AppShell(
             }
         });
     };
-    // The search answers what was typed, a moment after the last key.
-    Effect::new(move |_| {
-        let words = np_finder.words.get();
-        if words.trim().chars().count() < 3 {
-            np_finder.found.set(Vec::new());
-            return;
-        }
-        set_timeout(
-            move || {
-                if np_finder.words.get_untracked() != words {
-                    return;
-                }
-                leptos::task::spawn_local(async move {
-                    let (Some(supa), Some(s)) =
-                        (crate::session::supa(), account.session.get_untracked())
-                    else {
+    // The searches: whom to add to the list, who is on a picture, who a guest meant.
+    let tg_finder = Finder::new();
+    let gn_finder = Finder::new();
+    for finder in [np_finder, tg_finder, gn_finder] {
+        // It answers what was typed, a moment after the last key.
+        Effect::new(move |_| {
+            let words = finder.words.get();
+            finder.none.set(false);
+            if words.trim().chars().count() < 3 {
+                finder.found.set(Vec::new());
+                return;
+            }
+            set_timeout(
+                move || {
+                    if finder.words.get_untracked() != words {
                         return;
-                    };
-                    if let Ok(found) = supa.find_people(&s, &words).await
-                        && np_finder.words.get_untracked() == words
-                    {
-                        np_finder.found.set(found);
                     }
-                });
-            },
-            std::time::Duration::from_millis(250),
-        );
-    });
+                    leptos::task::spawn_local(async move {
+                        let (Some(supa), Some(s)) =
+                            (crate::session::supa(), account.session.get_untracked())
+                        else {
+                            return;
+                        };
+                        if let Ok(found) = supa.find_people(&s, &words).await
+                            && finder.words.get_untracked() == words
+                        {
+                            finder.none.set(found.is_empty());
+                            finder.found.set(found);
+                        }
+                    });
+                },
+                std::time::Duration::from_millis(250),
+            );
+        });
+    }
     let np_save = Callback::new(
         move |(id, on, why): crate::screens::no_posts::NoPostsChange| {
             np_busy.set(true);
@@ -4089,8 +4126,23 @@ fn AppShell(
                     rv.queue
                         .with_untracked(|q| q.iter().for_each(|m| write(&mut p, m)));
                     pi_kept.update_value(|k| {
-                        k.insert(id, p.clone());
+                        k.insert(id.clone(), p.clone());
                     });
+                    // Review shows the same people.
+                    let old = rv.state.with_untracked(|s| match s {
+                        ReviewState::Ready(Some(r)) => r
+                            .items
+                            .iter()
+                            .position(|i| i.id == id && i.people != p.item.people),
+                        _ => None,
+                    });
+                    if let Some(at) = old {
+                        rv.state.update(|s| {
+                            if let ReviewState::Ready(Some(r)) = s {
+                                r.items[at].people = p.item.people.clone();
+                            }
+                        });
+                    }
                     if mine {
                         pi.state.set(PictureState::Ready(Box::new(p)));
                     }
@@ -4197,11 +4249,35 @@ fn AppShell(
             load_album(c.id);
         }
     });
+    // P5.06 Tag people, on the picture page and in Review.
+    use crate::screens::tagging::{Tag, TagAnswer, Tagging};
+    let tagging = Tagging {
+        save: Callback::new(move |(id, tag, done): (String, Tag, TagAnswer)| {
+            leptos::task::spawn_local(async move {
+                let got = match (
+                    crate::session::supa(),
+                    account.session.get_untracked(),
+                    &tag,
+                ) {
+                    (Some(supa), _, Tag::Name(typed)) => supa.tag_name(&id, typed).await,
+                    (Some(supa), Some(s), Tag::Add(p)) => supa.tag_person(&s, &id, &p.id).await,
+                    (Some(supa), Some(s), Tag::Remove(p)) => supa.untag_person(&s, &id, p).await,
+                    _ => Err(wameedh_core::ErrorCode::D503),
+                };
+                if got.is_ok() && account.powers.with_untracked(|p| p.sees("pictures")) {
+                    fetch_pi(id);
+                }
+                done.run(got);
+            });
+        }),
+        finder: tg_finder,
+        guest: Signal::derive(move || account.session.with(Option::is_none)),
+    };
     let pi_screen = move |phone: bool| {
         view! {
             <PictureScreen pictures=pi phone=phone offline=offline
                 waiting=Signal::derive(move || rv.queue.with(|q| !q.is_empty()))
-                thumbs=md_thumbs large=rv_large originals=originals on_change=pi_change on_go=show_pi
+                thumbs=md_thumbs large=rv_large originals=originals tagging=tagging on_change=pi_change on_go=show_pi
                 on_retry=Callback::new(move |_| if let Some(id) = pi.open.get_untracked() { show_pi.run(id) })
                 on_back=close_pi />
         }
@@ -4270,7 +4346,7 @@ fn AppShell(
     };
     let rv_screen = move |phone: bool| {
         view! {
-            <ReviewScreen reviews=rv phone=phone offline=offline thumbs=md_thumbs large=rv_large originals=originals
+            <ReviewScreen reviews=rv phone=phone offline=offline thumbs=md_thumbs large=rv_large originals=originals tagging=tagging
                 on_mark=Callback::new(move |_| rv.send(account))
                 on_retry=Callback::new(move |_| load_rv())
                 on_leave=Callback::new(move |album: Option<String>| {
@@ -4288,7 +4364,144 @@ fn AppShell(
         }
     };
     let reviews_too = move || account.powers.with(|p| p.get("pictures").edit);
+    // P5.05 Hidden, and P5.09 the names guests typed.
+    use crate::screens::guest_names::{GuestNames, NamesNote, NamesState};
+    use crate::screens::media::{HiddenPictures, HiddenState};
+    let hd_state = RwSignal::new(HiddenState::Loading);
+    let hd_picked = RwSignal::new(Vec::<String>::new());
+    let hd_busy = RwSignal::new(false);
+    let hd_failed = RwSignal::new(None::<String>);
+    let load_hd = move || {
+        leptos::task::spawn_local(async move {
+            let got = match (crate::session::supa(), account.session.get_untracked()) {
+                (Some(supa), Some(s)) => supa.media_hidden(&s).await,
+                _ => Err(wameedh_core::ErrorCode::D503),
+            };
+            hd_state.set(match got {
+                Ok(g) => HiddenState::Ready(g),
+                Err(code) => HiddenState::Error(code.as_str().into()),
+            });
+        });
+    };
+    Effect::new(move |was: Option<bool>| {
+        let on = md_hidden.get();
+        if on && was != Some(true) {
+            hd_picked.set(Vec::new());
+            hd_failed.set(None);
+            hd_state.set(HiddenState::Loading);
+            load_hd();
+        }
+        on
+    });
+    let hd_show = Callback::new(move |items: Vec<String>| {
+        hd_busy.set(true);
+        hd_failed.set(None);
+        leptos::task::spawn_local(async move {
+            let got = match (crate::session::supa(), account.session.get_untracked()) {
+                (Some(supa), Some(s)) => {
+                    let change = serde_json::json!({ "hidden": false });
+                    supa.media_mark(&s, &items, &change).await
+                }
+                _ => Err(wameedh_core::ErrorCode::D503),
+            };
+            hd_busy.set(false);
+            match got {
+                Ok(()) => {
+                    hd_picked.set(Vec::new());
+                    pi_kept.update_value(|k| k.retain(|id, _| !items.contains(id)));
+                    load_hd();
+                    load_md();
+                    if let Some(c) = md_open.get_untracked() {
+                        load_album(c.id);
+                    }
+                }
+                Err(code) => hd_failed.set(Some(code.as_str().into())),
+            }
+        });
+    });
+    let hd_screen = move |phone: bool| {
+        view! {
+            <HiddenPictures state=hd_state phone=phone edits=Signal::derive(reviews_too) picked=hd_picked busy=hd_busy
+                failed=hd_failed thumbs=md_thumbs on_show=hd_show
+                on_retry=Callback::new(move |_| { hd_state.set(HiddenState::Loading); load_hd() }) />
+        }
+    };
+    let gn_state = RwSignal::new(NamesState::Loading);
+    let gn_note = RwSignal::new(None::<NamesNote>);
+    let gn_busy = RwSignal::new(None::<String>);
+    let load_gn = move || {
+        leptos::task::spawn_local(async move {
+            let got = match (crate::session::supa(), account.session.get_untracked()) {
+                (Some(supa), Some(s)) => supa.media_names(&s).await,
+                _ => Err(wameedh_core::ErrorCode::D503),
+            };
+            gn_state.set(match got {
+                Ok(l) => NamesState::Ready(l),
+                Err(code) => NamesState::Error(code.as_str().into()),
+            });
+        });
+    };
+    let open_gn = Callback::new(move |_: ()| {
+        gn_note.set(None);
+        gn_state.set(NamesState::Loading);
+        gn_open.set(true);
+        load_gn();
+    });
+    let gn_settle = Callback::new(
+        move |(id, who): (String, Option<wameedh_supa::people::FoundPerson>)| {
+            if gn_busy.with_untracked(Option::is_some) {
+                return;
+            }
+            gn_busy.set(Some(id.clone()));
+            gn_note.set(None);
+            leptos::task::spawn_local(async move {
+                let got = match (crate::session::supa(), account.session.get_untracked()) {
+                    (Some(supa), Some(s)) => {
+                        let person = who.as_ref().map(|p| p.id.as_str());
+                        supa.settle_name(&s, &id, person).await
+                    }
+                    _ => Err(wameedh_core::ErrorCode::D503),
+                };
+                gn_busy.set(None);
+                match got {
+                    Ok(()) => {
+                        gn_state.update(|s| {
+                            if let NamesState::Ready(l) = s
+                                && let Some(at) = l.iter().position(|g| g.id == id)
+                            {
+                                let g = l.remove(at);
+                                pi_kept.update_value(|k| {
+                                    k.remove(&g.item);
+                                });
+                            }
+                        });
+                        gn_note.set(who.map(|p| NamesNote::On(p.name)));
+                        load_md();
+                    }
+                    Err(code) => gn_note.set(Some(NamesNote::Failed(code.as_str().into()))),
+                }
+            });
+        },
+    );
+    let gn_screen = move |phone: bool| {
+        view! {
+            <GuestNames state=gn_state note=gn_note finder=gn_finder phone=phone thumbs=md_thumbs busy=gn_busy
+                on_settle=gn_settle on_retry=Callback::new(move |_| { gn_state.set(NamesState::Loading); load_gn() })
+                on_back=Callback::new(move |_| gn_open.set(false)) />
+        }
+    };
     let md_tools = move || MediaTools {
+        hidden: account
+            .powers
+            .with(|p| p.sees("pictures"))
+            .then(|| Callback::new(move |_| md_hidden.set(true))),
+        tags: reviews_too().then(|| {
+            let n = md_state.with(|s| match s {
+                MediaState::Ready(h) => h.tags,
+                _ => 0,
+            });
+            (n, open_gn)
+        }),
         review: reviews_too().then(|| Callback::new(move |_| open_rv(None, None))),
         upload: account
             .powers
@@ -4304,7 +4517,8 @@ fn AppShell(
         view! {
             <MediaHomeScreen state=md_state phone=phone offline=offline tools=md_tools()
                 open=Signal::derive(move || md_open.with(|o| o.as_ref().map(|o| o.id.clone())))
-                thumbs=md_thumbs on_album=md_pick no_posts=md_no_posts
+                thumbs=md_thumbs no_posts=md_no_posts hidden=md_hidden hidden_view=ViewFn::from(move || hd_screen(true))
+                on_album=Callback::new(move |c| { md_hidden.set(false); md_pick.run(c) })
                 on_no_posts=Callback::new(move |_| { np_note.set(None); np_open.set(true) })
                 on_retry=Callback::new(move |_| { md_state.set(MediaState::Loading); load_md() })
                 inbox=0u32 on_inbox=Callback::new(|_| ()) />
@@ -4337,6 +4551,7 @@ fn AppShell(
         phone_tool.get() == Some(Tool::Media)
             && !np_open.get()
             && !md_limits.get()
+            && !gn_open.get()
             && md_open.with(Option::is_some)
     });
     // P1.22 Workshop management and P1.11 New workshop, for the workshops power.
@@ -5645,6 +5860,8 @@ fn AppShell(
             np_note.set(None);
             np_open.set(false);
             md_limits.set(false);
+            gn_open.set(false);
+            md_hidden.set(false);
             mu_open.set(false);
             rv_open.set(None);
             pi.open.set(None);
@@ -7212,7 +7429,9 @@ fn AppShell(
                                 </Show>
                                 <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::Media)>
                                     <Show when=move || np_open.get() fallback=move || view! {
-                                        <Show when=move || md_limits.get() fallback=move || md_home(true)>{ul_screen(true, true)}</Show>
+                                        <Show when=move || md_limits.get() fallback=move || view! {
+                                            <Show when=move || gn_open.get() fallback=move || md_home(true)>{gn_screen(true)}</Show>
+                                        }>{ul_screen(true, true)}</Show>
                                     }>{np_screen(true)}</Show>
                                 </Show>
                                 <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::AuditLog)>
@@ -7255,10 +7474,14 @@ fn AppShell(
                         <Show when=move || pc_section.get() == "media" && !mu_open.get() && rv_open.with(Option::is_none) && pi.open.with(Option::is_none)>
                                 <Show when=move || np_open.get() fallback=move || view! {
                                     <Show when=move || md_limits.get() fallback=move || view! {
-    <div class="md">
-                                        {md_home(false)}
-                                        <Show when=move || md_open.with(Option::is_some)>{md_one(false)}</Show>
-                                    </div>
+                                        <Show when=move || gn_open.get() fallback=move || view! {
+                                            <div class="md">
+                                                {md_home(false)}
+                                                <Show when=move || md_hidden.get() fallback=move || view! {
+                                                    <Show when=move || md_open.with(Option::is_some)>{md_one(false)}</Show>
+                                                }>{hd_screen(false)}</Show>
+                                            </div>
+                                        }>{gn_screen(false)}</Show>
     }>{ul_screen(false, true)}</Show>
     }>{np_screen(false)}</Show>
                             </Show>

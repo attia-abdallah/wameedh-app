@@ -15,7 +15,7 @@ select '00000000-0000-7000-8000-000000006001', id from public.titles where built
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000006003", "role": "authenticated"}';
 select throws_ok($$ select public.no_posts_list() $$, '42501', null, 'the list needs the people or pictures power');
-select throws_ok($$ select public.find_people('meriem') $$, '42501', null, 'so does the search');
+select is(public.find_people('6060'), '[]'::jsonb, 'nobody else finds someone by a part of a phone');
 
 set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000006001", "role": "authenticated"}';
 select is(jsonb_array_length(public.find_people('me')), 0, 'nothing under 3 characters');

@@ -84,6 +84,8 @@ fn set_line(lang: Lang, n: &NoPosts) -> String {
 pub struct Finder {
     pub words: RwSignal<String>,
     pub found: RwSignal<Vec<FoundPerson>>,
+    /// It was looked for, and nobody matches.
+    pub none: RwSignal<bool>,
 }
 
 impl Finder {
@@ -91,6 +93,7 @@ impl Finder {
         Self {
             words: RwSignal::new(String::new()),
             found: RwSignal::new(Vec::new()),
+            none: RwSignal::new(false),
         }
     }
 }

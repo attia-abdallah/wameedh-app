@@ -7,6 +7,7 @@ use wameedh_core::ErrorCode;
 
 use crate::Supa;
 use crate::auth::Session;
+use crate::people::FoundPerson;
 
 /// One picture or video as a tile.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
@@ -42,6 +43,9 @@ pub struct AlbumCard {
 pub struct MediaHome {
     pub to_review: u32,
     pub hidden: u32,
+    /// Names guests typed that wait (P5.09).
+    #[serde(default)]
+    pub tags: u32,
     pub albums: Vec<AlbumCard>,
 }
 
@@ -91,6 +95,45 @@ pub struct ReviewItem {
     pub shared_with: String,
     #[serde(default)]
     pub comment: Option<String>,
+    /// Who is on it, for whoever runs Media.
+    #[serde(default)]
+    pub people: Vec<Tagged>,
+}
+
+/// Someone on a picture (P5.06).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct Tagged {
+    pub id: String,
+    pub name: String,
+    /// They don't want to appear in posts.
+    #[serde(default)]
+    pub no_posts: bool,
+}
+
+/// A name a guest typed, waiting for someone to say who it is (P5.09).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct GuestName {
+    pub id: String,
+    pub typed: String,
+    pub item: String,
+    pub kind: String,
+    #[serde(default)]
+    pub seconds: Option<u32>,
+    pub album: String,
+    pub day: String,
+    /// The only person it fits.
+    #[serde(default)]
+    pub guess: Option<FoundPerson>,
+}
+
+/// The hidden pictures of one album, or of one of its sessions (P5.05).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct HiddenGroup {
+    pub album: String,
+    pub name: String,
+    #[serde(default)]
+    pub n: Option<u32>,
+    pub items: Vec<Tile>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
@@ -206,6 +249,56 @@ impl Supa {
                 json!({ "album": album, "session": of }),
             )
             .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P5.06: this person is on this picture.
+    pub async fn tag_person(
+        &self,
+        session: &Session,
+        item: &str,
+        person: &str,
+    ) -> Result<(), ErrorCode> {
+        let body = json!({ "item": item, "person": person });
+        self.rpc(session, "tag_person", body).await.map(|_| ())
+    }
+
+    /// P5.06: a name a guest typed; the media team checks it.
+    pub async fn tag_name(&self, item: &str, typed: &str) -> Result<(), ErrorCode> {
+        let body = json!({ "item": item, "typed": typed });
+        self.rpc_as(None, "tag_name", body).await.map(|_| ())
+    }
+
+    pub async fn untag_person(
+        &self,
+        session: &Session,
+        item: &str,
+        person: &str,
+    ) -> Result<(), ErrorCode> {
+        let body = json!({ "item": item, "person": person });
+        self.rpc(session, "untag_person", body).await.map(|_| ())
+    }
+
+    /// P5.09: the names guests typed.
+    pub async fn media_names(&self, session: &Session) -> Result<Vec<GuestName>, ErrorCode> {
+        let v = self.rpc(session, "media_names", json!({})).await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P5.09: says who a name is, or drops it.
+    pub async fn settle_name(
+        &self,
+        session: &Session,
+        name: &str,
+        person: Option<&str>,
+    ) -> Result<(), ErrorCode> {
+        let body = json!({ "name": name, "person": person });
+        self.rpc(session, "settle_name", body).await.map(|_| ())
+    }
+
+    /// P5.05: the hidden pictures.
+    pub async fn media_hidden(&self, session: &Session) -> Result<Vec<HiddenGroup>, ErrorCode> {
+        let v = self.rpc(session, "media_hidden", json!({})).await?;
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
     }
 

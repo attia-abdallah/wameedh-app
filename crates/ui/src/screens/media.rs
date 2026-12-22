@@ -12,7 +12,7 @@ use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
-use wameedh_supa::media::{Album, AlbumCard, MediaHome, Tile};
+use wameedh_supa::media::{Album, AlbumCard, HiddenGroup, MediaHome, Tile};
 use wasm_bindgen::JsCast;
 use wasm_bindgen::closure::Closure;
 
@@ -242,6 +242,10 @@ pub fn MediaHomeScreen(
     #[prop(into)]
     inbox: Signal<u32>,
     on_inbox: Callback<()>,
+    /// Hidden is chosen instead of the albums; a phone shows it here, PC beside the list.
+    #[prop(into)]
+    hidden: RwSignal<bool>,
+    hidden_view: ViewFn,
     /// Debug pages: the ⋯ menu open.
     #[prop(optional)]
     menu_shown: bool,
@@ -287,18 +291,20 @@ pub fn MediaHomeScreen(
     let segments = move || {
         (tools.review.is_some() || tools.hidden.is_some()).then(|| {
             let lang = ui.lang.get();
-            let (review, hidden) = counts();
+            let (review, hidden_n) = counts();
             view! {
                 <div class="pq-segments md-segments">
-                    <button type="button" class="pq-segment t-label" aria-selected="true">{t(lang, "md-albums", None)}</button>
+                    <button type="button" class="pq-segment t-label" aria-selected=move || if hidden.get() { "false" } else { "true" }
+                        on:click=move |_| hidden.set(false)>{t(lang, "md-albums", None)}</button>
                     {tools.review.map(|go| view! {
                         <button type="button" class="pq-segment t-label" on:click=move |_| go.run(None)>
                             {counted(lang, "md-to-review", "md-to-review-n", review)}
                         </button>
                     })}
                     {tools.hidden.map(|go| view! {
-                        <button type="button" class="pq-segment t-label" on:click=move |_| go.run(())>
-                            {counted(lang, "md-hidden", "md-hidden-n", hidden)}
+                        <button type="button" class="pq-segment t-label" aria-selected=move || if hidden.get() { "true" } else { "false" }
+                            on:click=move |_| go.run(())>
+                            {counted(lang, "md-hidden", "md-hidden-n", hidden_n)}
                         </button>
                     })}
                 </div>
@@ -355,15 +361,133 @@ pub fn MediaHomeScreen(
                 {phone.then(|| view! { <InboxBell count=inbox on_click=on_inbox /> })}
             </div>
             {move || (offline.get() && ready.get()).then(|| offline_note(ui.lang.get(), "md-offline"))}
-            {move || ready.get().then(|| tools.search.map(|words| view! {
+            {move || (ready.get() && !(phone && hidden.get())).then(|| tools.search.map(|words| view! {
                 <SearchField hint=tr("md-search") value=words clear_label=tr("search-clear") />
             }))}
             {segments}
-            {albums}
-            {phone.then(|| tools.upload.map(|go| view! {
-                <div class="md-bar"><Button label=tr("md-upload-pictures") on_click=go /></div>
-            }))}
+            <Show when=move || phone && hidden.get() fallback=move || view! {
+                {albums}
+                {phone.then(|| tools.upload.map(|go| view! {
+                    <div class="md-bar"><Button label=tr("md-upload-pictures") on_click=go /></div>
+                }))}
+            }>{hidden_view.run()}</Show>
         </div>
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum HiddenState {
+    Loading,
+    Error(String),
+    Ready(Vec<HiddenGroup>),
+}
+
+/// P5.05 Hidden (phone 166:4665, PC 453:133859): what members don't see, by album and
+/// session. Tap pictures to choose them, and Show again puts them back.
+#[component]
+pub fn HiddenPictures(
+    #[prop(into)] state: Signal<HiddenState>,
+    phone: bool,
+    /// May put them back.
+    #[prop(into)]
+    edits: Signal<bool>,
+    picked: RwSignal<Vec<String>>,
+    #[prop(into)] busy: Signal<bool>,
+    /// The code of a change that didn't save.
+    #[prop(into)]
+    failed: Signal<Option<String>>,
+    thumbs: Thumbs,
+    on_show: Callback<Vec<String>>,
+    on_retry: Callback<()>,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let tile = move |x: Tile| {
+        let id = StoredValue::new(x.id.clone());
+        let on = move || picked.with(|p| id.with_value(|id| p.contains(id)));
+        view! {
+            <button type="button" class="md-open md-pick" disabled=move || !edits.get()
+                aria-pressed=move || if on() { "true" } else { "false" }
+                on:click=move |_| picked.update(|p| {
+                    let id = id.get_value();
+                    match p.iter().position(|x| *x == id) {
+                        Some(at) => { p.remove(at); }
+                        None => p.push(id),
+                    }
+                })>
+                <MediaTile tile=x thumbs=thumbs />
+            </button>
+        }
+    };
+    let body = move || {
+        match state.get() {
+        HiddenState::Loading => view! {
+            <div class="md-loading" role="status" aria-label=tr("md-loading")><SkeletonCard /><SkeletonCard /></div>
+        }
+        .into_any(),
+        HiddenState::Error(code) => load_error(ui.lang.get(), "md-hidden-error", code, on_retry),
+        HiddenState::Ready(g) if g.is_empty() => view! {
+            <div class="state-block"><IconView icon=Icon::Media size=32 /><h2 class="t-headline">{tr("md-hidden-none")}</h2></div>
+        }
+        .into_any(),
+        HiddenState::Ready(groups) => {
+            let lang = ui.lang.get();
+            view! {
+                <p class="t-label-regular md-hidden-why">{t(lang, "md-hidden-why", None)}</p>
+                {groups.into_iter().map(|g| {
+                    let place = match g.n {
+                        Some(n) => {
+                            let mut a = FluentArgs::new();
+                            a.set("name", g.name);
+                            a.set("n", n);
+                            t(lang, "mu-place", Some(&a))
+                        }
+                        None => g.name,
+                    };
+                    view! {
+                        <section class="md-hidden-group">
+                            <h2 class="t-label">{place}</h2>
+                            <div class="md-hidden-wall">{g.items.into_iter().map(tile).collect_view()}</div>
+                        </section>
+                    }
+                }).collect_view()}
+            }
+            .into_any()
+        }
+    }
+    };
+    let bar = move || {
+        let n = picked.with(Vec::len) as u32;
+        (n > 0).then(|| {
+            let mut a = FluentArgs::new();
+            a.set("n", n);
+            view! {
+                <div class="md-hidden-bar">
+                    <span class="t-label" role="status">{t(ui.lang.get(), "rv-selected", Some(&a))}</span>
+                    <Button label=tr("pi-show") busy=busy
+                        on_click=Callback::new(move |_| on_show.run(picked.get_untracked())) />
+                </div>
+            }
+        })
+    };
+    let note = move || {
+        failed.get().map(|code| {
+            let mut a = FluentArgs::new();
+            a.set("code", code);
+            view! {
+                <p class="form-message form-message-error t-label-regular md-note" role="alert">
+                    <IconView icon=Icon::Alert size=18 /><span>{t(ui.lang.get(), "pi-not-saved", Some(&a))}</span>
+                </p>
+            }
+        })
+    };
+    view! {
+        <section class="md-hidden" class:md-hidden-pc=!phone>
+            {(!phone).then(|| view! { <h2 class="t-title md-hidden-title">{tr("md-hidden")}</h2> })}
+            {note}
+            {body}
+            {bar}
+        </section>
     }
 }
 
@@ -689,6 +813,7 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
     let home = MediaHome {
         to_review: if state == "empty" { 0 } else { 43 },
         hidden: if state == "empty" { 0 } else { 12 },
+        tags: 3,
         albums: if state == "empty" {
             Vec::new()
         } else {
@@ -792,6 +917,41 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
         tags: Some((3, nothing)),
         limits: Some(nothing),
     };
+    // `#media-hidden`, `#media-hiddennone`, `#media-hiddenpicked`, `#media-hiddenerror`.
+    let hidden = RwSignal::new(state.starts_with("hidden"));
+    let h_state = StoredValue::new(match state.as_str() {
+        "hiddennone" => HiddenState::Ready(Vec::new()),
+        "hiddenerror" => HiddenState::Error("D-503".into()),
+        _ => HiddenState::Ready(vec![
+            HiddenGroup {
+                album: "e".into(),
+                name: "Embedded Systems".into(),
+                n: Some(2),
+                items: tiles(
+                    "h",
+                    &[(5, 0), (3, 0), (8, 0), (10, 0), (1, 0), (6, 0), (2, 0)],
+                ),
+            },
+            HiddenGroup {
+                album: "r".into(),
+                name: "Roboko 2026".into(),
+                n: None,
+                items: tiles("i", &[(14, 0), (16, 0), (15, 0), (13, 0), (11, 0)]),
+            },
+        ]),
+    });
+    let h_picked = RwSignal::new(if state == "hiddenpicked" {
+        vec!["5.h0".to_string(), "8.h2".to_string()]
+    } else {
+        Vec::new()
+    });
+    let nothing_failed = Signal::stored(None::<String>);
+    let hidden_view = move |phone: bool| {
+        view! {
+            <HiddenPictures state=Signal::derive(move || h_state.get_value()) phone=phone edits=true picked=h_picked busy=false
+                failed=nothing_failed thumbs=thumbs on_show=Callback::new(|_| ()) on_retry=nothing />
+        }
+    };
     let one = move |phone: bool| {
         let start = start.get_value();
         view! {
@@ -803,7 +963,8 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
         view! {
             <MediaHomeScreen state=Signal::derive(move || home_state.get_value()) phone=phone offline=offline && !album
                 tools=tools open=beside.then(|| "e".to_string()) thumbs=thumbs on_album=Callback::new(|_| ())
-                no_posts=Some(4u32) on_no_posts=nothing on_retry=nothing inbox=3u32 on_inbox=nothing menu_shown=menu />
+                no_posts=Some(4u32) on_no_posts=nothing on_retry=nothing inbox=3u32 on_inbox=nothing menu_shown=menu
+                hidden=hidden hidden_view=ViewFn::from(move || hidden_view(true)) />
         }
     };
     let pc = use_pc();
@@ -821,7 +982,10 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
             <PcShell expanded=RwSignal::new(true)
                 tools=Signal::stored(vec![Tool::People, Tool::WorkshopManagement, Tool::CheckIn, Tool::Media, Tool::Logistics])
                 selected=RwSignal::new("media")>
-                <div class="md">{list(false)}{beside.then(|| one(false))}</div>
+                <div class="md">
+                    {list(false)}
+                    <Show when=move || hidden.get() fallback=move || beside.then(|| one(false))>{hidden_view(false)}</Show>
+                </div>
             </PcShell>
         </Show>
     }
