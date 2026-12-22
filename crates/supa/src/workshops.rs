@@ -378,6 +378,28 @@ pub struct Month {
     pub items: Vec<WeekItem>,
 }
 
+/// P1.02: a workshop the search found.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct FoundWorkshop {
+    pub id: String,
+    pub name: String,
+    #[serde(default)]
+    pub slug: Option<String>,
+    /// Its first and last days, as 2026-12-08.
+    #[serde(default)]
+    pub first: Option<String>,
+    #[serde(default)]
+    pub last: Option<String>,
+    #[serde(default)]
+    pub room: Option<String>,
+    #[serde(default)]
+    pub past: bool,
+    /// The reader's own (applied, waiting, in), or the week's (open, tonight, members,
+    /// chosen, closed).
+    #[serde(default)]
+    pub status: Option<String>,
+}
+
 /// P1.03: one session as the workshop page lists it.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 pub struct PageSession {
@@ -497,6 +519,24 @@ impl Supa {
     ) -> Result<Month, ErrorCode> {
         let v = self
             .rpc_as(session, "workshops_month", json!({ "around": day }))
+            .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P1.02: the workshops that hold every word; `when` is "", "week", "month" or "past".
+    pub async fn search_workshops(
+        &self,
+        session: Option<&Session>,
+        words: &str,
+        when: &str,
+        open_only: bool,
+    ) -> Result<Vec<FoundWorkshop>, ErrorCode> {
+        let v = self
+            .rpc_as(
+                session,
+                "search_workshops",
+                json!({ "words": words, "moment": when, "open_only": open_only }),
+            )
             .await?;
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
     }

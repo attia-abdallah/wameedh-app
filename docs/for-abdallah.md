@@ -80,6 +80,15 @@ You were right: a filled red button stood beside Publish, and a second one asked
 - **What it means:** people can apply to workshops, but nobody can accept them until phase 2.
 - **My call:** the Inbox (P2.14) is built with phase 7, because tickets and meetings arrive there.
 
+## To review: Search, built (22 Dec)
+
+The search on the phone's top bar, and "Search workshops" in Ctrl K on PC. Type and it looks after you stop for a moment. It finds every published workshop you can see that has all your words, in its name, summary, session titles or rooms. Accents and capitals don't matter (electronique finds Électronique). Workshops to come show first, then past ones. Filters: When (this week, this month, past) and Open to apply. Your last 5 searches show while the field is empty. Offline, it looks through the week and month saved on the device. Debug pages: `#search-full`, `#search-recent`, `#search-none`, `#search-searching`, `#search-error`, `#search-offline`.
+- **Topic filter:** in Figma, but workshops have no topic yet, so it isn't shown. Adding a topic to a workshop is a decision for you (a list the admin keeps, like rooms?).
+- **Instructors:** not searched until workshops have instructors (P1.26). The hint says "Workshop, session or room" for now.
+- **Past rows** say "Past, 13 Dec 2025" until check-in can count "21 attended" (phase 2).
+- **Not yet:** the screen-map note "filters kept in the address on the web". The app doesn't use page addresses yet; it comes with links to pages.
+- **My calls:** recent searches are kept per account on the device and saved when you open a result; "See past workshops" switches When to Past.
+
 ## To review: preparation tickets, built (your question, 21 Dec)
 
 In the workshop editor, each missing part has **Send as a ticket**. It lists only the people who can fill that part, nobody ticked. After sending, the part says who has it and since when, with **Send again or change who**. **Send all tickets** is under the parts, and sends each part nobody has yet to everyone who can fill it. The people see it in Workshop management, under **Tickets for you**; tapping it opens the part. Debug pages: `#we-tickets`, `#we-ticketpick`, `#we-ticketsent`, `#we-ticketall`, `#wm-full`.
@@ -278,7 +287,7 @@ To check in the app (app.wameedh.tech updates by itself a few minutes after CI p
 - **Back arrows:** every page reached from another page has one on PC now (548 Figma frames first).
 - **The code in emails:** the code now leads the subject, so it shows in the notification without opening the email. Only you can paste it into Supabase: step 0 under "Steps only you can do". A copy button inside the email itself depends on the mail app (Gmail adds one on its own when the code is in the subject).
 - **"Why only Media?" (titles' pre-ticked powers):** Media was only the example I tested with. Every built-in title got its own pre-ticked powers (listed under Calls I made); you change any of them in Titles.
-- **Preparation tickets sent by hand:** written into the vision (7.2); drawn in Figma and built with the tickets step (P1.22).
+- **Preparation tickets sent by hand:** written into the vision (7.2); drawn in Figma and built 21 Dec (P1.12, P1.22).
 
 ## First to tackle after the plan (you, 15 Dec)
 - **Workshops: boxes by default, and a switch to the timetable (you, 21 Dec).** "The page where we have the schedule does not match its loading page, so by default maybe we should have it in the boxes like it, and you can switch as you please between the two." True on PC: while loading it shows three picture boxes, then a timetable appears. How I read it, to confirm: the workshops show as boxes first (picture, name, next session and room, where applying stands), and the switch at the top becomes Boxes / Week / Month, remembering your last choice on that device. Each view then loads in its own shape (boxes load as boxes, the week as columns, the month as a grid). To settle when drawing it: this changes your 8 Dec pick (home B, the timetable, as the home); whether the phone also starts with boxes. Figma first, then built.

@@ -344,12 +344,12 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.01 Workshops | long text | phone | 138:103267 | yes | 17 Dec: `#wh-long-phone`. A long name wraps in full (Figma cuts it at two lines with …; the whole name reads better, kept) |
 | P1.01 Workshops | week, several days | phone, pc | 828:631 / 826:405 | yes | 17 Dec (abdallah: "an event from date to date shows like in Google Calendar"): `#wh-several`, `#wh-several-phone`. One bar across its days above the columns, stacked in lanes; on a phone under "Days" first, with "Sun 6 to Tue 8" in its line. Friday shows when something lasts over it |
 | P1.01 Workshops | month | phone, pc | 828:433 / 827:336 | yes | 17 Dec: `#wh-month`, `#wh-month-phone`. Week / Month switch (week the default); the weeks from Saturday that hold the month; bars across days, two sessions a day then "1 more"; on a phone a grid with dots, the chosen day's list under it. Offline keeps the month loaded last too |
-| P1.02 Search | full | phone, pc | 53:1995 / 453:93698 | | |
-| P1.02 Search | empty, recent | phone, pc | 53:2039 / 453:93885 | | |
-| P1.02 Search | no results | phone, pc | 53:2079 / 453:94067 | | |
-| P1.02 Search | searching | phone, pc | 138:103870 / 453:94823 | | |
-| P1.02 Search | error | phone, pc | 138:103933 / 453:95036 | | |
-| P1.02 Search | offline | phone, pc | 138:103986 / 453:95233 | | |
+| P1.02 Search | full | phone, pc | 53:1995 / 453:93698 | yes | 22 Dec: `#search-full`. From the phone's top bar and Ctrl K's "Search workshops". Every word must match, in the name, summary, session titles or rooms; accents and capitals don't matter. Past rows show their last day until check-in counts who attended. Topic waits for workshops to carry one |
+| P1.02 Search | empty, recent | phone, pc | 53:2039 / 453:93885 | yes | 22 Dec: `#search-recent`. Five at most, kept per account on the device, saved when a result is opened |
+| P1.02 Search | no results | phone, pc | 53:2079 / 453:94067 | yes | 22 Dec: `#search-none`. See past workshops picks When: Past; with Past already picked the button says Clear the filters |
+| P1.02 Search | searching | phone, pc | 138:103870 / 453:94823 | yes | 22 Dec: `#search-searching`. 300 ms after the last letter |
+| P1.02 Search | error | phone, pc | 138:103933 / 453:95036 | yes | 22 Dec: `#search-error` |
+| P1.02 Search | offline | phone, pc | 138:103986 / 453:95233 | yes | 22 Dec: `#search-offline`. Looks through the week and month saved on the device; "on this PC" on a PC |
 | P1.03 Workshop page | full | phone, pc | 55:1796 / 55:3008 | yes | 17 Dec: `#wpg-full`, `#wpg-full-phone`. Opens from any session in the week or month. Built as the no-picture version 1 until artwork uploads exist (the picture slot joins with them); instructors join with their part. Seats show as "24 seats" until applications count what's left. PC: a back arrow above the list (Figma has none; the sidebar's Workshops is already chosen) |
 | P1.03 Workshop page | members only | phone | 55:1890 | yes | 17 Dec: `#wpg-members-phone`. The note says "Members only." (the membership drive sentence is the club's own news, not stored yet) |
 | P1.03 Workshop page | set list | phone | 55:1989 | | waits for applications (P1.04, P1.05) |

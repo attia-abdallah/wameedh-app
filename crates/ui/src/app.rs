@@ -1739,6 +1739,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::workshops_home::WorkshopsHomePreview state=state /></main> }
             .into_any();
     }
+    // address: #search-{full,recent,none,searching,offline,error}[-ar|-fr][-day][-phone] | P1.02 Search | Figma's stm32 (53:1995, 453:93698) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#search-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::search::SearchPreview state=state /></main> }
+            .into_any();
+    }
     // address: #wpg-{full,members,chosen,closed,past,long,applied,waitlist,seatsfull,loading,error,gone}[-ar|-fr][-day][-phone] | P1.03 Workshop page | Figma's Embedded Systems (55:1796, 55:3008) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -2294,6 +2322,8 @@ enum Route {
     MemberCard,
     /// P1.06 and P1.07, from Me or from an accepted application.
     Tickets,
+    /// P1.02, from the phone's top bar or Ctrl K.
+    Search,
 }
 
 /// Set while the person is on GitHub's page, so the app knows the address it comes
@@ -2574,6 +2604,103 @@ fn AppShell(
             }
         });
     });
+    // P1.02 Search: asks 300 ms after the last letter; a page opened from it goes back to it.
+    use crate::screens::search::{Search, SearchForm, SearchState, remember, search_saved};
+    let search = SearchForm::new();
+    let search_turn = StoredValue::new(0u32);
+    let from_search = StoredValue::new(false);
+    let search_opening = StoredValue::new(false);
+    let recent_key = move || {
+        format!(
+            "wameedh.search.{}",
+            account.session.with_untracked(|s| s
+                .as_ref()
+                .map_or("visitor".to_string(), |s| s.user.id.clone()))
+        )
+    };
+    let run_search = move |turn: u32| {
+        leptos::task::spawn_local(async move {
+            let words = search.words.get_untracked().trim().to_string();
+            let when = search.when.get_untracked();
+            let open = !search.open.with_untracked(String::is_empty);
+            let session = account.session.get_untracked();
+            let got = match crate::session::supa() {
+                Some(supa) => {
+                    supa.search_workshops(session.as_ref(), &words, &when, open)
+                        .await
+                }
+                None => Err(wameedh_core::ErrorCode::D503),
+            };
+            // Something newer was asked meanwhile.
+            if search_turn.get_value() != turn {
+                return;
+            }
+            search.state.set(match got {
+                Ok(l) => SearchState::Found(l),
+                Err(wameedh_core::ErrorCode::D503) if offline.get_untracked() => {
+                    use wameedh_supa::workshops::{Month, Week};
+                    let saved =
+                        |key: &str| wh_store().and_then(|st| st.get_item(key).ok().flatten());
+                    let mut items = saved("wameedh.week")
+                        .and_then(|j| serde_json::from_str::<Week>(&j).ok())
+                        .map(|w| w.items)
+                        .unwrap_or_default();
+                    items.extend(
+                        saved("wameedh.month")
+                            .and_then(|j| serde_json::from_str::<Month>(&j).ok())
+                            .map(|m| m.items)
+                            .unwrap_or_default(),
+                    );
+                    SearchState::Found(search_saved(&items, &words, &when, open, wh_today))
+                }
+                Err(code) => SearchState::Error(code.as_str().into()),
+            });
+        });
+    };
+    let ask_search = move |wait: u64| {
+        let turn = search_turn.get_value().wrapping_add(1);
+        search_turn.set_value(turn);
+        if !untrack(|| search.asks()) {
+            search.state.set(SearchState::Recent);
+            return;
+        }
+        search.state.set(SearchState::Searching);
+        set_timeout(
+            move || {
+                if search_turn.try_get_value() == Some(turn) {
+                    run_search(turn);
+                }
+            },
+            std::time::Duration::from_millis(wait),
+        );
+    };
+    Effect::new(move |_| {
+        search.words.track();
+        search.when.track();
+        search.open.track();
+        offline.track();
+        if route.get() == Route::Search {
+            ask_search(300);
+        }
+    });
+    let open_search = Callback::new(move |_: ()| {
+        search.words.set(String::new());
+        search.when.set(String::new());
+        search.open.set(String::new());
+        search.recent.set(
+            wh_store()
+                .and_then(|st| st.get_item(&recent_key()).ok().flatten())
+                .and_then(|j| serde_json::from_str(&j).ok())
+                .unwrap_or_default(),
+        );
+        tab.set(TabId::Workshops);
+        if pc.get_untracked() {
+            search_opening.set_value(true);
+            pc_section.set("workshops");
+        }
+        wpg_open.set(None);
+        route.set(Route::Search);
+    });
     let wpg_go = Callback::new(move |id: String| {
         apply.open.set(false);
         status.open.set(false);
@@ -2607,7 +2734,33 @@ fn AppShell(
         }
         out
     });
-    let wpg_back = Callback::new(move |_| wpg_open.set(None));
+    let wpg_back = Callback::new(move |_| {
+        wpg_open.set(None);
+        if from_search.get_value() {
+            from_search.set_value(false);
+            search_opening.set_value(false);
+            route.set(Route::Search);
+        }
+    });
+    let wpg_week = Callback::new(move |_| {
+        from_search.set_value(false);
+        wpg_open.set(None);
+    });
+    let open_found = Callback::new(move |id: String| {
+        let mut recent = search.recent.get_untracked();
+        search.words.with_untracked(|w| remember(&mut recent, w));
+        if let (Some(st), Ok(j)) = (wh_store(), serde_json::to_string(&recent)) {
+            let _ = st.set_item(&recent_key(), &j);
+        }
+        search.recent.set(recent);
+        wpg_go.run(id);
+        from_search.set_value(true);
+        route.set(Route::Tabs);
+    });
+    let wpg_from_week = Callback::new(move |id: String| {
+        from_search.set_value(false);
+        wpg_go.run(id);
+    });
     let wpg_retry = Callback::new(move |_| {
         if let Some(id) = wpg_open.get_untracked() {
             load_wpg(id);
@@ -2743,10 +2896,10 @@ fn AppShell(
             <Show when=move || wpg_open.get().is_some() fallback=move || view! {
                 <WorkshopsHome state=wh_state phone=phone offline=offline loaded_at=wh_loaded_at
                     chosen=wh_chosen around=wh_around monthly=wh_monthly on_week=wh_week
-                    on_open=wpg_go on_retry=wh_retry />
+                    on_open=wpg_from_week on_retry=wh_retry />
             }>
                 <WorkshopPageScreen state=wpg_state phone=phone listed=wpg_listed on_open=wpg_go
-                    on_back=wpg_back on_apply=wpg_apply on_retry=wpg_retry on_week=wpg_back
+                    on_back=wpg_back on_apply=wpg_apply on_retry=wpg_retry on_week=wpg_week
                     apply=apply offline=offline on_send=send_application on_apply_retry=load_apply
                     status=status on_see=see_status on_withdraw=withdraw on_ticket=open_ticket />
             </Show>
@@ -4457,17 +4610,25 @@ fn AppShell(
         load_fonts();
     });
     let palette_pages = Signal::derive(move || {
-        let mut pages = vec![crate::controls::PaletteItem {
-            icon: crate::icons::Icon::Club,
-            title: crate::i18n::t(ui.lang.get(), "boards-title", None),
-            meta: None,
-            run: Callback::new(move |_| {
-                pc_section.set("club");
-                boards_open.set(true);
-                profile_open.set(None);
-                load_boards();
-            }),
-        }];
+        let mut pages = vec![
+            crate::controls::PaletteItem {
+                icon: crate::icons::Icon::Search,
+                title: crate::i18n::t(ui.lang.get(), "search-workshops", None),
+                meta: None,
+                run: open_search,
+            },
+            crate::controls::PaletteItem {
+                icon: crate::icons::Icon::Club,
+                title: crate::i18n::t(ui.lang.get(), "boards-title", None),
+                meta: None,
+                run: Callback::new(move |_| {
+                    pc_section.set("club");
+                    boards_open.set(true);
+                    profile_open.set(None);
+                    load_boards();
+                }),
+            },
+        ];
         if account.powers.with(|p| p.app_admin) {
             pages.push(crate::controls::PaletteItem {
                 icon: crate::icons::Icon::People,
@@ -5380,10 +5541,15 @@ fn AppShell(
         }
     });
 
-    // Any choice in the sidebar leaves the tickets, Me included.
+    // Any choice in the sidebar leaves the tickets and the search, Me included.
     Effect::new(move |before: Option<()>| {
         pc_section.track();
-        if before.is_some() && route.get_untracked() == Route::Tickets {
+        let opening = search_opening.get_value();
+        search_opening.set_value(false);
+        if before.is_some()
+            && !opening
+            && matches!(route.get_untracked(), Route::Tickets | Route::Search)
+        {
             route.set(Route::Tabs);
         }
     });
@@ -5904,6 +6070,17 @@ fn AppShell(
                 <crate::screens::member_card::MemberCardScreen offline=offline
                     on_back=Callback::new(move |_| route.set(Route::Tabs)) />
             }.into_any(),
+            Route::Search => {
+                let screen = move |phone: bool| view! {
+                    <Search form=search phone=phone offline=offline on_open=open_found
+                        on_retry=Callback::new(move |_| ask_search(0)) on_back=to_tabs focus=true />
+                };
+                view! {
+                    <Show when=move || pc.get() fallback=move || screen(true)>
+                        <PcShell expanded=sidebar tools=manage_tools selected=pc_section pages=palette_pages>{screen(false)}</PcShell>
+                    </Show>
+                }.into_any()
+            }
             Route::Tickets => {
                 let screen = move |phone: bool| view! {
                     <crate::screens::tickets::Tickets open=ticket_open phone=phone offline=offline
@@ -5960,7 +6137,7 @@ fn AppShell(
                         fallback=move || view! { <div class="edit-phone">{profile_screen(true)}</div> }>
                         <PhoneShell who=who selected=tab
                             bare=Signal::derive(move || tab.get() == TabId::Me || phone_tool.get().is_some())
-                            inbox=0u32 offline=false on_inbox=nothing on_search=nothing>
+                            inbox=0u32 offline=false on_inbox=nothing on_search=open_search>
                             <Show when=move || tab.get() == TabId::Workshops>{workshops_home(true)}</Show>
                             <Show when=move || tab.get() == TabId::Me>{me(true)}</Show>
                             <Show when=move || tab.get() == TabId::Manage && phone_tool.get().is_none()>
