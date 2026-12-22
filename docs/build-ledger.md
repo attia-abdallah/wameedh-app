@@ -352,7 +352,7 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.02 Search | offline | phone, pc | 138:103986 / 453:95233 | yes | 22 Dec: `#search-offline`. Looks through the week and month saved on the device; "on this PC" on a PC |
 | P1.03 Workshop page | full | phone, pc | 55:1796 / 55:3008 | yes | 17 Dec: `#wpg-full`, `#wpg-full-phone`. Opens from any session in the week or month. Built as the no-picture version 1 until artwork uploads exist (the picture slot joins with them); instructors join with their part. Seats show as "24 seats" until applications count what's left. PC: a back arrow above the list (Figma has none; the sidebar's Workshops is already chosen) |
 | P1.03 Workshop page | members only | phone | 55:1890 | yes | 17 Dec: `#wpg-members-phone`. The note says "Members only." (the membership drive sentence is the club's own news, not stored yet) |
-| P1.03 Workshop page | set list | phone | 55:1989 | | waits for applications (P1.04, P1.05) |
+| P1.03 Workshop page | set list | phone | 55:1989 | | waits for "picked people" in the audience editor (P0.43): the vision (7.2, point 3) and the screen map list it, Figma doesn't draw it yet. Until then a set list by title reads as "only chosen people" (`#wpg-chosen`) |
 | P1.03 Workshop page | not eligible | phone | 55:2088 | yes | 17 Dec: `#wpg-chosen-phone`. A general note ("Only the people the organisers chose can apply."); saying which rule the profile misses waits for the audience rules to explain themselves |
 | P1.03 Workshop page | closed | phone | 55:2187 | yes | 17 Dec: `#wpg-closed-phone` |
 | P1.03 Workshop page | applied | phone | 55:2279 | yes | 21 Dec: `#wpg-applied-phone`. "Applied Fri 4 Dec" with See status; no promised answer date (the app stores none) |
@@ -423,28 +423,28 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.14 Audience | nobody matches | phone, pc | 140:11853 / 453:1535 | yes | 16 Dec (`#wa-nobody`): "Nobody can see it" and why, in the box |
 | P1.14 Audience | saving | phone, pc | 140:11944 / 453:1816 | yes | 16 Dec (`#wa-saving`): Save busy |
 | P1.14 Audience | error, not saved | phone, pc | 140:12037 / 453:2099 | yes | 16 Dec (`#wa-notsaved`): Basics' message, "Your changes didn't save. They're still here. Try again. Error D-500" |
-| P1.15 Sessions and rooms | full | phone, pc | 58:3642 / 453:10131 | | |
-| P1.15 Sessions and rooms | empty | phone, pc | 140:12148 / 453:10646 | | |
-| P1.15 Sessions and rooms | delete session | phone, pc | 140:12209 / 453:10900 | | |
-| P1.15 Sessions and rooms | saving | phone, pc | 140:12237 / 453:11160 | | |
-| P1.15 Sessions and rooms | error, not saved | phone, pc | 140:12289 / 453:11409 | | |
-| P1.15 Session editor | full | phone, pc | 58:3692 / 453:10378 | | |
-| P1.15 Session editor | room taken | phone, pc | 140:12345 / 453:11662 | | |
-| P1.15 Session editor | end before start | phone, pc | 140:12413 / 453:11936 | | |
+| P1.15 Sessions and rooms | full | phone, pc | 58:3642 / 453:10131 | yes | 22 Dec: `#ws-full`. Built to the 16 Dec redraw: Split into groups under the sessions (groups live here, 758:1157) |
+| P1.15 Sessions and rooms | empty | phone, pc | 140:12148 / 453:10646 | yes | 22 Dec: `#ws-empty` |
+| P1.15 Sessions and rooms | delete session | phone, pc | 140:12209 / 453:10900 | yes | 22 Dec: `#ws-delete`. "The 23 accepted people get a note in Inbox" joins with Inbox (P2.14) |
+| P1.15 Sessions and rooms | saving | phone, pc | 140:12237 / 453:11160 | yes | 22 Dec: `#ws-saving` |
+| P1.15 Sessions and rooms | error, not saved | phone, pc | 140:12289 / 453:11409 | yes | 22 Dec: `#ws-notsaved` |
+| P1.15 Session editor | full | phone, pc | 58:3692 / 453:10378 | yes | 22 Dec: `#wse-full`. The room is typed (759:4689); "Add a part" and the Drive files join with session content and uploads (P1.24) |
+| P1.15 Session editor | room taken | phone, pc | 140:12345 / 453:11662 | yes | 22 Dec: `#wse-taken` |
+| P1.15 Session editor | end before start | phone, pc | 140:12413 / 453:11936 | yes | 22 Dec: `#wse-endbefore` |
 | P1.15 Session editor | last day | pc | 829:515 | yes | 17 Dec: `#wse-full`. Last day after Date, Start, End; its own calendar with the first day faint; picking the first day again makes it one day. Over several days the end time is on the last day, so it may be before the start. Phone puts the four boxes two by two (no phone frame drawn yet) |
-| P1.15 Session editor | saving | phone, pc | 140:12481 / 453:12210 | | |
-| P1.16 Date and time | A sheet with calendar | phone, pc | 58:3756 / 453:20620 | | |
-| P1.16 Date and time | B dial with the start shown faint | phone, pc | 58:3867 / 453:20923 | | |
-| P1.16 Date and time | A end before start | phone, pc | 140:12545 / 453:21159 | | |
-| P1.17 Groups | full | phone, pc | 58:3915 / 453:24024 | | |
-| P1.17 Groups | delete group | phone, pc | 140:12663 / 453:24940 | | |
-| P1.17 Groups | saving | phone, pc | 140:12690 / 453:25182 | | |
-| P1.17 Groups | error, not saved | phone, pc | 140:12730 / 453:25413 | | |
-| P1.15 Sessions and rooms | with groups (16 Dec redraw) | pc | 758:1157 | built 16 Dec, `#ws-groups` (pc, phone, ar) | phone and Arabic frames still to draw |
-| P1.15 Session editor | typing a room | pc | 759:4689 | built 16 Dec, `#wse-room` | |
-| P1.16 Date and time | clock, end with start faint | phone | 756:203 | built 16 Dec, `#wdt-full` | PC frame still to draw |
-| P1.17 Group editor | same times / own times | pc | 758:868 | built 16 Dec, `#ws-group`, `#ws-groupown` | instructor per group waits for P2.13 |
-| P1.17 Group session | own time and room | pc | 792:461 | built 16 Dec, `#ws-groupsession` | |
+| P1.15 Session editor | saving | phone, pc | 140:12481 / 453:12210 | yes | 22 Dec: `#wse-saving` |
+| P1.16 Date and time | A sheet with calendar | phone, pc | 58:3756 / 453:20620 | yes | 22 Dec: replaced by the clock of 16 Dec (756:203); the day has its own calendar (829:515) |
+| P1.16 Date and time | B dial with the start shown faint | phone, pc | 58:3867 / 453:20923 | yes | 22 Dec: `#wdt-full`. The 16 Dec clock, 24 hours, start faint |
+| P1.16 Date and time | A end before start | phone, pc | 140:12545 / 453:21159 | yes | 22 Dec: `#wdt-endbefore`, on the clock |
+| P1.17 Groups | full | phone, pc | 58:3915 / 453:24024 | yes | 22 Dec: `#ws-groups`. Groups live in Sessions and rooms since the 16 Dec redraw (758:1157) |
+| P1.17 Groups | delete group | phone, pc | 140:12663 / 453:24940 | yes | 22 Dec: `#ws-groupdelete`. Its own times go with it; the note to its people joins with Inbox (P2.14) |
+| P1.17 Groups | saving | phone, pc | 140:12690 / 453:25182 | yes | 22 Dec: saves with the sessions: `#ws-saving` |
+| P1.17 Groups | error, not saved | phone, pc | 140:12730 / 453:25413 | yes | 22 Dec: saves with the sessions: `#ws-notsaved` |
+| P1.15 Sessions and rooms | with groups (16 Dec redraw) | pc | 758:1157 | yes | 16 Dec: `#ws-groups` (pc, phone, ar); phone and Arabic frames still to draw |
+| P1.15 Session editor | typing a room | pc | 759:4689 | yes | 16 Dec: `#wse-room` |
+| P1.16 Date and time | clock, end with start faint | phone | 756:203 | yes | 16 Dec: `#wdt-full`; PC frame still to draw |
+| P1.17 Group editor | same times / own times | pc | 758:868 | yes | 16 Dec: `#ws-group`, `#ws-groupown`; instructor per group waits for P2.13 |
+| P1.17 Group session | own time and room | pc | 792:461 | yes | 16 Dec: `#ws-groupsession` |
 | P1.18 Seats and closing | full | phone, pc | 58:3954 / 453:27772 | yes | 16 Dec: `#wsc-full`. Seats, shown publicly or not, and the five ways applications close (vision 7.5: "When the last session starts" replaced "Never (drop-in)" in Figma first). The chosen "On a date" opens the closing time sheet (796:586), "A set time before session 1" the hours sheet (796:739). "Fewer than accepted" is checked once applications exist (P1.25) |
 | P1.18 Seats and closing | error, no seats | phone, pc | 140:12774 / 453:28792 | yes | 16 Dec: `#wsc-noseats`. Seats, shown publicly or not, and the five ways applications close (vision 7.5: "When the last session starts" replaced "Never (drop-in)" in Figma first). The chosen "On a date" opens the closing time sheet (796:586), "A set time before session 1" the hours sheet (796:739). "Fewer than accepted" is checked once applications exist (P1.25) |
 | P1.18 Seats and closing | more accepted than seats (a note since 16 Dec) | phone, pc | 140:12841 / 453:29055 | yes | 16 Dec: `#wsc-more`. Seats, shown publicly or not, and the five ways applications close (vision 7.5: "When the last session starts" replaced "Never (drop-in)" in Figma first). The chosen "On a date" opens the closing time sheet (796:586), "A set time before session 1" the hours sheet (796:739). "Fewer than accepted" is checked once applications exist (P1.25) |

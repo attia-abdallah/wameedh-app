@@ -80,6 +80,15 @@ You were right: a filled red button stood beside Publish, and a second one asked
 - **What it means:** people can apply to workshops, but nobody can accept them until phase 2.
 - **My call:** the Inbox (P2.14) is built with phase 7, because tickets and meetings arrive there.
 
+## To review: Sessions, session editor, clock and groups checked against Figma (22 Dec)
+
+Built on 16 and 17 Dec, now compared with Figma and ticked in the ledger. They follow your 16 Dec redraw (groups inside Sessions and rooms, the 24-hour clock, Last day), which replaced the first frames. Two parts wait: "The 23 accepted people get a note in Inbox" when a session or group is deleted comes with Inbox (P2.14, phase 7), and "Add a part" with the Drive files in the session editor comes with uploads (P1.24).
+
+## Needs you: "picked people" in the audience editor isn't drawn (22 Dec)
+
+The vision (7.2, "a set list of people… picked by full name, username, student ID, email or phone") and the screen map (P0.43) both have it, but the audience editor in Figma offers Anyone, Accounts, Members and Conditions (on titles, powers and profile answers), with no way to pick people. The workshop page's "set list" state ("This one is for the 24 people the organisers picked. You're not on the list.", 55:1989) needs it.
+- **My call:** I'll draw "Picked people" in Figma as a fifth choice under Who can see and Who can apply (the people search from Give a title, a list with remove, "24 people"), then build it and the set-list page. Until then, a list made with a title condition shows "Only the people the organisers chose can apply."
+
 ## To review: Basics offline (22 Dec)
 
 Offline, Basics says "You’re offline. Your changes stay here and save when you’re back", Save waits, and what you typed saves by itself once the connection is back (unless the name is empty or the summary too long; then it waits for you). It stays in the open app, not on the device: closing the app offline loses it. `#wb-offline`.
