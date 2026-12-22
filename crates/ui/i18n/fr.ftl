@@ -1739,3 +1739,53 @@ ul-no-size = Indique une taille, ou désactive la limite.
 ul-saved = Enregistré. Les nouveaux envois suivent ces limites.
 ul-error = Les limites ne se sont pas chargées
 settings-media = Médias
+
+# P5.01 Media and its albums
+md-title = Médias
+md-upload = Envoyer
+md-upload-pictures = Envoyer des photos
+md-search = Atelier, séance, date ou personne
+md-more = Plus dans Médias
+md-tags = Identifications à confirmer
+md-albums = Albums
+md-to-review = À trier
+md-to-review-n = À trier { $n }
+md-hidden = Cachées
+md-hidden-n = Cachées { $n }
+md-review = Trier
+md-review-n = Trier { $n }
+md-export = Exporter
+md-filter = Filtrer
+md-all = Tous
+md-session = Séance { $n }
+md-workshop = Atelier
+md-event = Événement
+md-competition = Compétition
+md-trip = Sortie
+md-pictures = { $n ->
+    [one] { $n } photo
+   *[other] { $n } photos
+  }
+md-videos = { $n ->
+    [one] { $n } vidéo
+   *[other] { $n } vidéos
+  }
+md-both = { $pictures } et { $videos }
+md-in-sessions = { $n ->
+    [one] { $what } en 1 séance
+   *[other] { $what } en { $n } séances
+  }
+md-line = { $kind }, { $month }. { $what }
+md-line-empty = { $kind }, { $month }
+md-empty = Pas encore de photos
+md-empty-body = Envoie les premières d’une séance, d’un événement, d’une compétition ou d’une sortie.
+md-error = Les médias n’ont pas chargé
+md-album-error = Cet album n’a pas chargé
+md-session-empty = Pas encore de photos de la séance { $n }
+md-session-is = La séance { $n } a lieu { $day }.
+md-session-was = La séance { $n } a eu lieu { $day }.
+md-offline = Tu es hors ligne. Les albums déjà ouverts restent visibles ; les envois attendent ton retour
+md-album-offline = Tu es hors ligne. Les photos déjà ouvertes restent visibles
+md-loading = Chargement
+md-picture = Photo
+md-video = Vidéo, { $length }

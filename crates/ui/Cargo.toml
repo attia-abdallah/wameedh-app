@@ -16,7 +16,7 @@ serde_json.workspace = true
 wasm-bindgen.workspace = true
 wasm-bindgen-futures.workspace = true
 js-sys.workspace = true
-web-sys = { workspace = true, features = ["Window", "Document", "Element", "HtmlElement", "Storage", "Navigator", "MediaQueryList", "Location", "DomRect", "HtmlDialogElement", "HtmlInputElement", "File", "FileList", "Blob", "BlobPropertyBag", "Url", "HtmlAnchorElement", "NodeList", "Node", "KeyboardEvent", "DragEvent", "DataTransfer", "PointerEvent", "CssStyleDeclaration", "console", "XmlHttpRequest", "XmlHttpRequestUpload", "XmlHttpRequestEventTarget", "ProgressEvent", "EventTarget", "ShareData", "Clipboard", "HtmlDocument", "ClipboardEvent", "Selection"] }
+web-sys = { workspace = true, features = ["Window", "Document", "Element", "HtmlElement", "Storage", "Navigator", "MediaQueryList", "Location", "DomRect", "HtmlDialogElement", "HtmlInputElement", "File", "FileList", "Blob", "BlobPropertyBag", "Url", "HtmlAnchorElement", "NodeList", "Node", "KeyboardEvent", "DragEvent", "DataTransfer", "PointerEvent", "CssStyleDeclaration", "console", "XmlHttpRequest", "XmlHttpRequestUpload", "XmlHttpRequestEventTarget", "ProgressEvent", "EventTarget", "ShareData", "Clipboard", "HtmlDocument", "ClipboardEvent", "Selection", "IntersectionObserver", "IntersectionObserverEntry"] }
 fluent-bundle.workspace = true
 unic-langid.workspace = true
 console_error_panic_hook = "0.1"

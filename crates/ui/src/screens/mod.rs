@@ -24,6 +24,7 @@ pub mod launch;
 pub mod log_in;
 pub mod manage;
 pub mod me;
+pub mod media;
 pub mod member_card;
 pub mod no_posts;
 pub mod not_found;

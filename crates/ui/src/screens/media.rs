@@ -1,0 +1,835 @@
+//! P5.01 Media (phone 157:204, PC 157:425) and an album (157:313, a member's 157:373).
+//! Media is its albums: each one's name, its line and its four newest. An album is a wall
+//! of squares, all of it or one session's. What isn't built yet (upload, review, hidden,
+//! search, filter, export) has no button: it comes with its own screen.
+//!
+//! "Don't want to appear in posts" (P5.11) is in the ⋯ menu, not on the page (190:30554;
+//! abdallah, 22 Dec).
+
+use std::collections::HashMap;
+
+use fluent_bundle::FluentArgs;
+use leptos::prelude::*;
+use wameedh_core::Lang;
+use wameedh_core::date::Day;
+use wameedh_supa::media::{Album, AlbumCard, MediaHome, Tile};
+use wasm_bindgen::JsCast;
+use wasm_bindgen::closure::Closure;
+
+use crate::app::Ui;
+use crate::controls::{
+    Button, ButtonKind, IconButton, SearchField, SkeletonCard, SkeletonRow, StateBlock,
+};
+use crate::i18n::t;
+use crate::icons::{Icon, IconView};
+use crate::screens::shell::InboxBell;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum MediaState {
+    Loading,
+    Error(String),
+    Ready(MediaHome),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AlbumState {
+    Loading,
+    Error(String),
+    Ready(Album),
+}
+
+/// The pictures' small copies, held as object URLs. A tile asks for its own when it comes
+/// into view, so a long album loads as it is scrolled.
+#[derive(Clone, Copy)]
+pub struct Thumbs {
+    pub urls: RwSignal<HashMap<String, String>>,
+    pub want: Callback<String>,
+}
+
+/// What opens the screens around Media; one that is `None` isn't built yet, or isn't for
+/// this person, and shows nothing.
+#[derive(Clone, Copy, Default)]
+pub struct MediaTools {
+    pub upload: Option<Callback<()>>,
+    pub review: Option<Callback<()>>,
+    pub hidden: Option<Callback<()>>,
+    pub search: Option<RwSignal<String>>,
+    pub filter: Option<Callback<()>>,
+    pub export: Option<Callback<()>>,
+    /// Tags to confirm, and how many.
+    pub tags: Option<(u32, Callback<()>)>,
+    /// Upload limits, for the Media settings power (abdallah, 22 Dec).
+    pub limits: Option<Callback<()>>,
+}
+
+/// "Dec 2026", from "2026-12-06".
+fn month(lang: Lang, iso: &str) -> String {
+    let full = Day::parse(iso).map(|d| d.format(lang)).unwrap_or_default();
+    full.split_once(' ')
+        .map(|(_, m)| m.to_string())
+        .unwrap_or(full)
+}
+
+/// "Workshop, Dec 2026. 146 pictures and 4 videos in 3 sessions".
+pub fn album_line(lang: Lang, c: &AlbumCard) -> String {
+    let count = |key: &str, n: u32| {
+        let mut a = FluentArgs::new();
+        a.set("n", n);
+        t(lang, key, Some(&a))
+    };
+    let what = match (c.pictures, c.videos) {
+        (0, 0) => None,
+        (p, 0) => Some(count("md-pictures", p)),
+        (0, v) => Some(count("md-videos", v)),
+        (p, v) => {
+            let mut a = FluentArgs::new();
+            a.set("pictures", count("md-pictures", p));
+            a.set("videos", count("md-videos", v));
+            Some(t(lang, "md-both", Some(&a)))
+        }
+    };
+    let mut a = FluentArgs::new();
+    a.set(
+        "kind",
+        t(
+            lang,
+            match c.kind.as_str() {
+                "event" => "md-event",
+                "competition" => "md-competition",
+                "trip" => "md-trip",
+                _ => "md-workshop",
+            },
+            None,
+        ),
+    );
+    a.set("month", month(lang, &c.day));
+    let Some(what) = what else {
+        return t(lang, "md-line-empty", Some(&a));
+    };
+    let what = if c.sessions > 0 {
+        let mut b = FluentArgs::new();
+        b.set("what", what);
+        b.set("n", c.sessions);
+        t(lang, "md-in-sessions", Some(&b))
+    } else {
+        what
+    };
+    a.set("what", what);
+    t(lang, "md-line", Some(&a))
+}
+
+/// "1:15", "1:02:09".
+pub fn length(seconds: u32) -> String {
+    let (h, m, s) = (seconds / 3600, seconds / 60 % 60, seconds % 60);
+    if h > 0 {
+        format!("{h}:{m:02}:{s:02}")
+    } else {
+        format!("{m}:{s:02}")
+    }
+}
+
+fn counted(lang: Lang, key: &str, with_n: &str, n: u32) -> String {
+    if n == 0 {
+        return t(lang, key, None);
+    }
+    let mut a = FluentArgs::new();
+    a.set("n", n);
+    t(lang, with_n, Some(&a))
+}
+
+fn load_error(lang: Lang, title: &str, code: String, on_retry: Callback<()>) -> AnyView {
+    let mut a = FluentArgs::new();
+    a.set("code", code);
+    let again = t(lang, "me-retry", None);
+    view! {
+        <StateBlock icon=Icon::Alert title=t(lang, title, None) body=t(lang, "server-error", Some(&a))
+            action=Box::new(move || view! {
+                <Button label=again kind=ButtonKind::Secondary on_click=on_retry />
+            }.into_any()) />
+    }
+    .into_any()
+}
+
+fn offline_note(lang: Lang, key: &str) -> impl IntoView + use<> {
+    view! {
+        <p class="form-message t-label-regular md-note" role="status">
+            <IconView icon=Icon::Offline size=18 />
+            <span>{t(lang, key, None)}</span>
+        </p>
+    }
+}
+
+#[component]
+fn MediaTile(tile: Tile, thumbs: Thumbs) -> impl IntoView {
+    type Watching = (
+        web_sys::IntersectionObserver,
+        Closure<dyn FnMut(js_sys::Array, web_sys::IntersectionObserver)>,
+    );
+    let ui = expect_context::<Ui>();
+    let node = NodeRef::<leptos::html::Span>::new();
+    let id = StoredValue::new(tile.id.clone());
+    let watching = StoredValue::new_local(None::<Watching>);
+    Effect::new(move |_| {
+        let Some(el) = node.get() else { return };
+        let id = id.get_value();
+        if thumbs.urls.with_untracked(|u| u.contains_key(&id)) {
+            return;
+        }
+        let seen = Closure::<dyn FnMut(js_sys::Array, web_sys::IntersectionObserver)>::new(
+            move |entries: js_sys::Array, o: web_sys::IntersectionObserver| {
+                let shows = entries.iter().any(|e| {
+                    e.unchecked_into::<web_sys::IntersectionObserverEntry>()
+                        .is_intersecting()
+                });
+                if shows {
+                    o.disconnect();
+                    thumbs.want.run(id.clone());
+                }
+            },
+        );
+        if let Ok(o) = web_sys::IntersectionObserver::new(seen.as_ref().unchecked_ref()) {
+            o.observe(&el);
+            watching.set_value(Some((o, seen)));
+        }
+    });
+    on_cleanup(move || {
+        let _ = watching.try_update_value(|w| {
+            if let Some((o, _)) = w.as_ref() {
+                o.disconnect();
+            }
+        });
+    });
+    let url = Memo::new(move |_| thumbs.urls.with(|u| id.with_value(|id| u.get(id).cloned())));
+    let plate = tile.seconds.map(length);
+    let named = plate.clone();
+    let video = tile.kind == "video";
+    let label = move || {
+        let lang = ui.lang.get();
+        if !video {
+            return t(lang, "md-picture", None);
+        }
+        let mut a = FluentArgs::new();
+        a.set("length", named.clone().unwrap_or_default());
+        t(lang, "md-video", Some(&a))
+    };
+    view! {
+        <span class="md-tile" role="img" aria-label=label node_ref=node>
+            {move || url.get().map(|u| view! { <img src=u alt="" /> })}
+            {plate.map(|p| view! { <span class="md-length" aria-hidden="true">{p}</span> })}
+        </span>
+    }
+}
+
+/// The albums: a phone's whole tab, or PC's list beside the open album.
+#[component]
+pub fn MediaHomeScreen(
+    #[prop(into)] state: Signal<MediaState>,
+    phone: bool,
+    #[prop(into)] offline: Signal<bool>,
+    tools: MediaTools,
+    /// The album open beside the list (PC).
+    #[prop(into)]
+    open: Signal<Option<String>>,
+    thumbs: Thumbs,
+    on_album: Callback<AlbumCard>,
+    /// How many don't want to appear in posts, once known.
+    #[prop(into)]
+    no_posts: Signal<Option<u32>>,
+    on_no_posts: Callback<()>,
+    on_retry: Callback<()>,
+    /// The phone's bell.
+    #[prop(into)]
+    inbox: Signal<u32>,
+    on_inbox: Callback<()>,
+    /// Debug pages: the ⋯ menu open.
+    #[prop(optional)]
+    menu_shown: bool,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let menu = RwSignal::new(menu_shown);
+    let menu_row = move |key: &'static str, n: Option<u32>, go: Callback<()>| {
+        view! {
+            <button type="button" role="menuitem" class="menu-row t-body"
+                on:click=move |_| { menu.set(false); go.run(()) }>
+                <span>{tr(key)}</span>
+                {n.map(|n| view! { <span class="md-menu-count">{n.to_string()}</span> })}
+            </button>
+        }
+    };
+    let more = move || {
+        view! {
+            <span class="menu-anchor" on:keydown=move |ev| if ev.key() == "Escape" { menu.set(false) }>
+                <IconButton icon=Icon::More label=tr("md-more")
+                    on_click=Callback::new(move |_| menu.update(|o| *o = !*o)) />
+                <Show when=move || menu.get()>
+                    <div class="menu-away" on:click=move |_| menu.set(false)></div>
+                    <div class="menu md-menu" role="menu" aria-label=tr("md-more")>
+                        {tools.tags.map(|(n, go)| menu_row("md-tags", Some(n), go))}
+                        {move || menu_row("np-title", no_posts.get(), on_no_posts)}
+                        {tools.limits.map(|go| menu_row("ul-title", None, go))}
+                    </div>
+                </Show>
+            </span>
+        }
+    };
+    let ready = Memo::new(move |_| {
+        state.with(|s| matches!(s, MediaState::Ready(h) if !h.albums.is_empty()))
+    });
+    let counts = move || {
+        state.with(|s| match s {
+            MediaState::Ready(h) => (h.to_review, h.hidden),
+            _ => (0, 0),
+        })
+    };
+    // "Albums" alone would be a choice of one.
+    let segments = move || {
+        (tools.review.is_some() || tools.hidden.is_some()).then(|| {
+            let lang = ui.lang.get();
+            let (review, hidden) = counts();
+            view! {
+                <div class="pq-segments md-segments">
+                    <button type="button" class="pq-segment t-label" aria-selected="true">{t(lang, "md-albums", None)}</button>
+                    {tools.review.map(|go| view! {
+                        <button type="button" class="pq-segment t-label" on:click=move |_| go.run(())>
+                            {counted(lang, "md-to-review", "md-to-review-n", review)}
+                        </button>
+                    })}
+                    {tools.hidden.map(|go| view! {
+                        <button type="button" class="pq-segment t-label" on:click=move |_| go.run(())>
+                            {counted(lang, "md-hidden", "md-hidden-n", hidden)}
+                        </button>
+                    })}
+                </div>
+            }
+        })
+    };
+    let albums = move || match state.get() {
+        MediaState::Loading => view! {
+            <div class="md-loading" role="status" aria-label=tr("md-loading")>
+                {phone.then(|| view! { <SkeletonCard /> })}
+                {(0..5).map(|_| view! { <SkeletonRow /> }).collect_view()}
+            </div>
+        }
+        .into_any(),
+        MediaState::Error(code) => load_error(ui.lang.get(), "md-error", code, on_retry),
+        MediaState::Ready(h) if h.albums.is_empty() => view! {
+            <StateBlock icon=Icon::Workshop title=tr("md-empty") body=tr("md-empty-body") />
+        }
+        .into_any(),
+        MediaState::Ready(h) => {
+            let lang = ui.lang.get();
+            let cards = h
+                .albums
+                .into_iter()
+                .map(|c| {
+                    let line = album_line(lang, &c);
+                    let id = c.id.clone();
+                    let strip = c.strip.clone();
+                    let name = c.name.clone();
+                    view! {
+                        <button type="button" class="md-album-card"
+                            aria-current=move || (!phone && open.with(|o| o.as_ref() == Some(&id))).then_some("true")
+                            on:click=move |_| on_album.run(c.clone())>
+                            <span class=if phone { "t-headline md-album-name" } else { "t-body-strong md-album-name" }>{name}</span>
+                            <span class=if phone { "t-label-regular md-album-line" } else { "t-caption md-album-line" }>{line}</span>
+                            <span class="md-strip">
+                                {strip.into_iter().map(|x| view! { <MediaTile tile=x thumbs=thumbs /> }).collect_view()}
+                            </span>
+                        </button>
+                    }
+                })
+                .collect_view();
+            view! { <div class="md-albums">{cards}</div> }.into_any()
+        }
+    };
+    view! {
+        <div class=if phone { "md-home md-home-phone" } else { "md-home md-home-pc" }>
+            <div class="md-head">
+                <h1 class=if phone { "t-large-title" } else { "t-title" }>{tr("md-title")}</h1>
+                {(!phone).then(|| tools.upload.map(|go| view! {
+                    <Button label=tr("md-upload") on_click=go />
+                }))}
+                {more}
+                {phone.then(|| view! { <InboxBell count=inbox on_click=on_inbox /> })}
+            </div>
+            {move || (offline.get() && ready.get()).then(|| offline_note(ui.lang.get(), "md-offline"))}
+            {move || ready.get().then(|| tools.search.map(|words| view! {
+                <SearchField hint=tr("md-search") value=words clear_label=tr("search-clear") />
+            }))}
+            {segments}
+            {albums}
+            {phone.then(|| tools.upload.map(|go| view! {
+                <div class="md-bar"><Button label=tr("md-upload-pictures") on_click=go /></div>
+            }))}
+        </div>
+    }
+}
+
+/// One album: its own page on a phone, beside the list on PC.
+#[component]
+pub fn AlbumScreen(
+    #[prop(into)] state: Signal<AlbumState>,
+    /// What the list already said of it, shown while it loads.
+    #[prop(into)]
+    known: Signal<Option<AlbumCard>>,
+    phone: bool,
+    #[prop(into)] offline: Signal<bool>,
+    tools: MediaTools,
+    thumbs: Thumbs,
+    /// "2026-12-22": whether a session with no pictures is still to come.
+    #[prop(into)]
+    today: String,
+    on_retry: Callback<()>,
+    on_back: Callback<()>,
+    /// Debug pages: this session chosen.
+    #[prop(optional_no_strip)]
+    start: Option<String>,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let card = Memo::new(move |_| match state.get() {
+        AlbumState::Ready(a) => Some(a.card),
+        _ => known.get(),
+    });
+    let session = RwSignal::new(start);
+    // Another album starts on all of it.
+    Effect::new(move |was: Option<Option<String>>| {
+        let now = card.with(|c| c.as_ref().map(|c| c.id.clone()));
+        if was.is_some_and(|w| w.is_some() && w != now) {
+            session.set(None);
+        }
+        now
+    });
+    let today = StoredValue::new(today);
+
+    let name = move || card.with(|c| c.as_ref().map(|c| c.name.clone()));
+    let line = move || card.with(|c| c.as_ref().map(|c| album_line(ui.lang.get(), c)));
+    let buttons = move || {
+        let AlbumState::Ready(a) = state.get() else {
+            return None;
+        };
+        let lang = ui.lang.get();
+        // A member has none: they are for the pictures power (157:373).
+        let n = a.to_review?;
+        let review = tools.review.filter(|_| n > 0 && a.edits).map(|go| {
+            let kind = if phone {
+                ButtonKind::Primary
+            } else {
+                ButtonKind::Secondary
+            };
+            view! { <Button label=counted(lang, "md-review", "md-review-n", n) kind=kind on_click=go /> }
+        });
+        let filter = tools.filter.map(
+            |go| view! { <Button label=tr("md-filter") kind=ButtonKind::Quiet on_click=go /> },
+        );
+        let export = tools.export.map(
+            |go| view! { <Button label=tr("md-export") kind=ButtonKind::Quiet on_click=go /> },
+        );
+        let upload = tools.upload.filter(|_| phone && a.edits).map(
+            |go| view! { <Button label=tr("md-upload") kind=ButtonKind::Secondary on_click=go /> },
+        );
+        if review.is_none() && filter.is_none() && export.is_none() && upload.is_none() {
+            return None;
+        }
+        Some(if phone {
+            view! { <div class="md-tools">{review}{upload}{export}{filter}</div> }.into_any()
+        } else {
+            view! { <div class="md-tools">{filter}{review}{export}</div> }.into_any()
+        })
+    };
+    let segments = move || {
+        let AlbumState::Ready(a) = state.get() else {
+            return None;
+        };
+        (a.days.len() > 1).then(|| {
+            let lang = ui.lang.get();
+            let option = move |id: Option<String>, label: String| {
+                let mine = id.clone();
+                view! {
+                    <button type="button" class="pq-segment t-label"
+                        aria-selected=move || if session.with(|s| *s == mine) { "true" } else { "false" }
+                        on:click=move |_| session.set(id.clone())>{label}</button>
+                }
+            };
+            view! {
+                <div class="pq-segments md-segments">
+                    {option(None, t(lang, "md-all", None))}
+                    {a.days.iter().map(|d| {
+                        let mut args = FluentArgs::new();
+                        args.set("n", d.n);
+                        option(Some(d.id.clone()), t(lang, "md-session", Some(&args)))
+                    }).collect_view()}
+                </div>
+            }
+        })
+    };
+    let wall = move || match state.get() {
+        AlbumState::Loading => view! {
+            <div class="md-loading" role="status" aria-label=tr("md-loading")>
+                <SkeletonCard /><SkeletonCard />
+            </div>
+        }
+        .into_any(),
+        AlbumState::Error(code) => load_error(ui.lang.get(), "md-album-error", code, on_retry),
+        AlbumState::Ready(a) => {
+            let chosen = session.get();
+            let tiles: Vec<Tile> = a
+                .items
+                .into_iter()
+                .filter(|i| chosen.is_none() || i.session == chosen)
+                .collect();
+            if !tiles.is_empty() {
+                return view! {
+                    <div class="md-wall">
+                        {tiles.into_iter().map(|x| view! { <MediaTile tile=x thumbs=thumbs /> }).collect_view()}
+                    </div>
+                }
+                .into_any();
+            }
+            let lang = ui.lang.get();
+            let Some(d) = a.days.iter().find(|d| Some(&d.id) == chosen.as_ref()) else {
+                return view! {
+                    <StateBlock icon=Icon::Workshop title=t(lang, "md-empty", None) body="" />
+                }
+                .into_any();
+            };
+            let mut args = FluentArgs::new();
+            args.set("n", d.n);
+            let title = t(lang, "md-session-empty", Some(&args));
+            let body = d
+                .day
+                .as_deref()
+                .and_then(Day::parse)
+                .map(|day| {
+                    let past = d.day.as_deref() < Some(today.get_value().as_str());
+                    args.set("day", day.short_with_weekday(lang));
+                    t(
+                        lang,
+                        if past {
+                            "md-session-was"
+                        } else {
+                            "md-session-is"
+                        },
+                        Some(&args),
+                    )
+                })
+                .unwrap_or_default();
+            view! { <StateBlock icon=Icon::Workshop title=title body=body /> }.into_any()
+        }
+    };
+    let note = move || {
+        (offline.get() && matches!(state.get(), AlbumState::Ready(_)))
+            .then(|| offline_note(ui.lang.get(), "md-album-offline"))
+    };
+    if phone {
+        view! {
+            <div class="md-album md-album-phone">
+                <nav class="auth-nav give-nav">
+                    <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
+                </nav>
+                <div class="md-album-text">
+                    <h1 class="t-large-title">{name}</h1>
+                    <p class="t-label-regular">{line}</p>
+                </div>
+                {note}
+                {buttons}
+                {segments}
+                {wall}
+            </div>
+        }
+        .into_any()
+    } else {
+        view! {
+            <section class="md-album md-album-pc">
+                <div class="md-album-head">
+                    <div class="md-album-text">
+                        <h2 class="t-title">{name}</h2>
+                        <p class="t-label-regular">{line}</p>
+                    </div>
+                    {buttons}
+                </div>
+                {note}
+                {segments}
+                {wall}
+            </section>
+        }
+        .into_any()
+    }
+}
+
+/// Debug pages: `#media-{full,menu,loading,empty,error,offline,long}` and
+/// `#album-{full,member,loading,session,error,offline}`, with the design's stand-in pictures.
+#[cfg(debug_assertions)]
+#[component]
+pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
+    use crate::screens::shell::{PcShell, PhoneShell, TabId, Tool, Who, use_pc};
+    const PICTURES: [&[u8]; 24] = [
+        include_bytes!("../../assets/debug-media/01.jpg"),
+        include_bytes!("../../assets/debug-media/02.jpg"),
+        include_bytes!("../../assets/debug-media/03.jpg"),
+        include_bytes!("../../assets/debug-media/04.jpg"),
+        include_bytes!("../../assets/debug-media/05.jpg"),
+        include_bytes!("../../assets/debug-media/06.jpg"),
+        include_bytes!("../../assets/debug-media/07.jpg"),
+        include_bytes!("../../assets/debug-media/08.jpg"),
+        include_bytes!("../../assets/debug-media/09.jpg"),
+        include_bytes!("../../assets/debug-media/10.jpg"),
+        include_bytes!("../../assets/debug-media/11.jpg"),
+        include_bytes!("../../assets/debug-media/12.jpg"),
+        include_bytes!("../../assets/debug-media/13.jpg"),
+        include_bytes!("../../assets/debug-media/14.jpg"),
+        include_bytes!("../../assets/debug-media/15.jpg"),
+        include_bytes!("../../assets/debug-media/16.jpg"),
+        include_bytes!("../../assets/debug-media/17.jpg"),
+        include_bytes!("../../assets/debug-media/18.jpg"),
+        include_bytes!("../../assets/debug-media/19.jpg"),
+        include_bytes!("../../assets/debug-media/20.jpg"),
+        include_bytes!("../../assets/debug-media/21.jpg"),
+        include_bytes!("../../assets/debug-media/22.jpg"),
+        include_bytes!("../../assets/debug-media/23.jpg"),
+        include_bytes!("../../assets/debug-media/24.jpg"),
+    ];
+    // A tile's id is its picture's number, then its place: "14.b1".
+    let urls = RwSignal::new(HashMap::new());
+    let thumbs = Thumbs {
+        urls,
+        want: Callback::new(move |id: String| {
+            let n = id.split('.').next().and_then(|n| n.parse::<usize>().ok());
+            if let Some(u) = n
+                .and_then(|n| PICTURES.get(n - 1))
+                .and_then(|b| crate::screens::public_profile::bytes_url(b))
+            {
+                urls.update(|m| {
+                    m.insert(id, u);
+                });
+            }
+        }),
+    };
+    let tiles = |of: &str, list: &[(u32, u32)]| -> Vec<Tile> {
+        list.iter()
+            .enumerate()
+            .map(|(i, (n, seconds))| Tile {
+                id: format!("{n}.{of}{i}"),
+                kind: if *seconds > 0 { "video" } else { "picture" }.into(),
+                seconds: (*seconds > 0).then_some(*seconds),
+                session: Some(if i % 2 == 0 { "s1" } else { "s2" }.into()),
+            })
+            .collect()
+    };
+    let card =
+        |id: &str, kind: &str, name: &str, day: &str, n: (u32, u32, u32), strip: &[(u32, u32)]| {
+            AlbumCard {
+                id: id.into(),
+                kind: kind.into(),
+                name: name.into(),
+                day: day.into(),
+                pictures: n.0,
+                videos: n.1,
+                sessions: n.2,
+                strip: tiles(id, strip),
+            }
+        };
+    let long = state == "long";
+    let first = card(
+        "e",
+        "workshop",
+        if long {
+            "Introduction to embedded systems with STM32 and FreeRTOS, second edition"
+        } else {
+            "Embedded Systems"
+        },
+        "2026-12-06",
+        match (state.as_str(), album) {
+            ("member", _) => (98, 0, 3),
+            ("full", true) => (146, 4, 3),
+            _ => (146, 0, 3),
+        },
+        &[(1, 0), (6, 0), (2, 0), (9, 0)],
+    );
+    let home = MediaHome {
+        to_review: if state == "empty" { 0 } else { 43 },
+        hidden: if state == "empty" { 0 } else { 12 },
+        albums: if state == "empty" {
+            Vec::new()
+        } else {
+            vec![
+                first.clone(),
+                card(
+                    "r",
+                    "competition",
+                    "Roboko 2026",
+                    "2026-11-20",
+                    (212, 0, 0),
+                    &[(14, 75), (16, 0), (11, 0), (15, 0)],
+                ),
+                card(
+                    "p",
+                    "workshop",
+                    "PCB design in KiCad",
+                    "2026-11-07",
+                    (88, 0, 2),
+                    &[(4, 0), (7, 0), (20, 42), (19, 0)],
+                ),
+                card(
+                    "t",
+                    "trip",
+                    "Trip to Tikjda",
+                    "2026-10-23",
+                    (134, 0, 0),
+                    &[(17, 0), (18, 0), (12, 0), (13, 0)],
+                ),
+                card(
+                    "w",
+                    "event",
+                    "Welcome day 2026",
+                    "2026-10-04",
+                    (96, 0, 0),
+                    &[(13, 0), (8, 0), (12, 0), (11, 0)],
+                ),
+            ]
+        },
+    };
+    let member = state == "member";
+    let open = Album {
+        card: first.clone(),
+        edits: !member,
+        to_review: (!member).then_some(43),
+        days: (1..=3)
+            .map(|n| wameedh_supa::media::AlbumDay {
+                id: format!("s{n}"),
+                n,
+                day: Some(["2026-12-06", "2026-12-08", "2026-12-10"][n as usize - 1].into()),
+            })
+            .collect(),
+        items: tiles(
+            "x",
+            &[
+                (2, 0),
+                (6, 0),
+                (3, 0),
+                (9, 0),
+                (1, 75),
+                (21, 0),
+                (11, 0),
+                (5, 0),
+                (22, 0),
+                (4, 0),
+                (7, 42),
+                (10, 0),
+                (12, 0),
+                (20, 0),
+                (19, 0),
+                (13, 0),
+                (8, 0),
+                (23, 0),
+            ],
+        ),
+    };
+    let home_state = StoredValue::new(match state.as_str() {
+        "loading" if !album => MediaState::Loading,
+        "error" if !album => MediaState::Error("D-503".into()),
+        _ => MediaState::Ready(home),
+    });
+    let album_state = StoredValue::new(match state.as_str() {
+        "loading" => AlbumState::Loading,
+        "error" if album => AlbumState::Error("D-503".into()),
+        _ => AlbumState::Ready(open),
+    });
+    // Beside a list that didn't load, or is empty, nothing is open.
+    let beside = album || !matches!(state.as_str(), "error" | "empty");
+    let known = StoredValue::new((album || state != "loading").then_some(first));
+    let offline = state == "offline";
+    let menu = state == "menu";
+    let start = StoredValue::new((state == "session").then(|| "s3".to_string()));
+    let nothing = Callback::new(|_| ());
+    let tools = MediaTools {
+        upload: Some(nothing),
+        review: Some(nothing),
+        hidden: Some(nothing),
+        search: Some(RwSignal::new(String::new())),
+        filter: Some(nothing),
+        export: Some(nothing),
+        tags: Some((3, nothing)),
+        limits: Some(nothing),
+    };
+    let one = move |phone: bool| {
+        let start = start.get_value();
+        view! {
+            <AlbumScreen state=Signal::derive(move || album_state.get_value()) known=Signal::derive(move || known.get_value())
+                phone=phone offline=offline tools=tools thumbs=thumbs today="2026-12-09" on_retry=nothing on_back=nothing start=start />
+        }
+    };
+    let list = move |phone: bool| {
+        view! {
+            <MediaHomeScreen state=Signal::derive(move || home_state.get_value()) phone=phone offline=offline && !album
+                tools=tools open=beside.then(|| "e".to_string()) thumbs=thumbs on_album=Callback::new(|_| ())
+                no_posts=Some(4u32) on_no_posts=nothing on_retry=nothing inbox=3u32 on_inbox=nothing menu_shown=menu />
+        }
+    };
+    let pc = use_pc();
+    view! {
+        <Show when=move || pc.get() fallback=move || {
+            if album {
+                return view! { <div class="edit-phone">{one(true)}</div> }.into_any();
+            }
+            view! {
+                <PhoneShell who=Signal::stored(Who::PowerHolder) selected=RwSignal::new(TabId::Manage) bare=true
+                    inbox=3u32 offline=false on_inbox=nothing on_search=nothing>{list(true)}</PhoneShell>
+            }
+            .into_any()
+        }>
+            <PcShell expanded=RwSignal::new(true)
+                tools=Signal::stored(vec![Tool::People, Tool::WorkshopManagement, Tool::CheckIn, Tool::Media, Tool::Logistics])
+                selected=RwSignal::new("media")>
+                <div class="md">{list(false)}{beside.then(|| one(false))}</div>
+            </PcShell>
+        </Show>
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn card(kind: &str, pictures: u32, videos: u32, sessions: u32) -> AlbumCard {
+        AlbumCard {
+            id: "a".into(),
+            kind: kind.into(),
+            name: "Embedded Systems".into(),
+            day: "2026-12-06".into(),
+            pictures,
+            videos,
+            sessions,
+            strip: Vec::new(),
+        }
+    }
+
+    fn line(lang: Lang, c: &AlbumCard) -> String {
+        album_line(lang, c).replace(['\u{2068}', '\u{2069}'], "")
+    }
+
+    #[test]
+    fn an_albums_line() {
+        assert_eq!(
+            line(Lang::En, &card("workshop", 146, 4, 3)),
+            "Workshop, Dec 2026. 146 pictures and 4 videos in 3 sessions"
+        );
+        assert_eq!(
+            line(Lang::En, &card("trip", 1, 0, 0)),
+            "Trip, Dec 2026. 1 picture"
+        );
+        assert_eq!(line(Lang::En, &card("event", 0, 0, 0)), "Event, Dec 2026");
+        assert_eq!(
+            line(Lang::Ar, &card("workshop", 88, 0, 2)),
+            "ورشة، ديسمبر 2026. 88 صورة في حصتين"
+        );
+    }
+
+    #[test]
+    fn a_videos_length() {
+        assert_eq!(length(75), "1:15");
+        assert_eq!(length(42), "0:42");
+        assert_eq!(length(3729), "1:02:09");
+    }
+}

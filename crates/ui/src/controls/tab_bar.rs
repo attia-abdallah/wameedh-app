@@ -14,7 +14,13 @@ pub struct Tab {
 }
 
 #[component]
-pub fn TabBar(tabs: Vec<Tab>, selected: RwSignal<usize>) -> impl IntoView {
+pub fn TabBar(
+    tabs: Vec<Tab>,
+    selected: RwSignal<usize>,
+    /// The selected tab, tapped again: back to its first screen.
+    #[prop(optional)]
+    on_again: Option<Callback<()>>,
+) -> impl IntoView {
     let items = tabs
         .into_iter()
         .enumerate()
@@ -22,7 +28,10 @@ pub fn TabBar(tabs: Vec<Tab>, selected: RwSignal<usize>) -> impl IntoView {
             let on = move || selected.get() == i;
             view! {
                 <button type="button" class="tab" aria-current=move || on().then_some("page")
-                    on:click=move |_| selected.set(i)>
+                    on:click=move |_| match on_again {
+                        Some(again) if selected.get_untracked() == i => again.run(()),
+                        _ => selected.set(i),
+                    }>
                     <IconView icon=tab.icon />
                     <span class="t-caption">{tab.label}</span>
                 </button>

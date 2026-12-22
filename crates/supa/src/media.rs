@@ -1,7 +1,7 @@
 //! Media and its albums (P5.01): the albums for the pictures power, and one album as this
 //! person may see it. The files themselves come from the server functions, never a Drive link.
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::json;
 use wameedh_core::ErrorCode;
 
@@ -9,7 +9,7 @@ use crate::Supa;
 use crate::auth::Session;
 
 /// One picture or video as a tile.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 pub struct Tile {
     pub id: String,
     /// "picture" or "video".
@@ -22,7 +22,7 @@ pub struct Tile {
 }
 
 /// An album on Media: its line and its four newest.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 pub struct AlbumCard {
     pub id: String,
     /// "workshop", "event", "competition" or "trip".
@@ -38,7 +38,7 @@ pub struct AlbumCard {
     pub strip: Vec<Tile>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 pub struct MediaHome {
     pub to_review: u32,
     pub hidden: u32,
@@ -46,7 +46,7 @@ pub struct MediaHome {
 }
 
 /// A session of the album's workshop, with or without pictures.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 pub struct AlbumDay {
     pub id: String,
     pub n: u32,
@@ -54,7 +54,7 @@ pub struct AlbumDay {
     pub day: Option<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 pub struct Album {
     #[serde(flatten)]
     pub card: AlbumCard,
@@ -80,6 +80,21 @@ impl Supa {
             .rpc(session, "media_album", json!({ "album": album }))
             .await?;
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// A picture's small copy as bytes, through the server (never a Drive link).
+    pub async fn media_thumb(&self, session: &Session, item: &str) -> Result<Vec<u8>, ErrorCode> {
+        let res = self
+            .http
+            .get(crate::drive::media_url(item))
+            .bearer_auth(&session.access_token)
+            .send()
+            .await
+            .map_err(|_| ErrorCode::D503)?;
+        if !res.status().is_success() {
+            return Err(crate::drive::code_of(res).await);
+        }
+        Ok(res.bytes().await.map_err(|_| ErrorCode::D503)?.to_vec())
     }
 }
 

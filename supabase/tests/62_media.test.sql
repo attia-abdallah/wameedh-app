@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(14);
+select plan(19);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
 select ('00000000-0000-7000-8000-0000000062' || n)::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated',
@@ -66,6 +66,16 @@ select is(jsonb_array_length(public.media_album('00000000-0000-7000-8000-0000000
 set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000006201", "role": "authenticated"}';
 select is(jsonb_array_length(public.media_album('00000000-0000-7000-8000-0000000062c1') -> 'items'), 4,
   'the app admin sees the one kept for them');
+
+reset role;
+update public.files set thumb_drive_id = 'small-' || drive_id where drive_id like 'drive-62-%';
+select is(public.media_file('00000000-0000-7000-8000-000000006204', '00000000-0000-7000-8000-0000000062e1'),
+  'small-drive-62-1', 'a member is sent a picture shared with them, by its small copy');
+select is(public.media_file('00000000-0000-7000-8000-000000006204', '00000000-0000-7000-8000-0000000062e3'), null,
+  'not a hidden one');
+select is(public.media_file(null, '00000000-0000-7000-8000-0000000062e1'), null, 'nor a visitor, for an accounts-only workshop');
+select ok(not has_function_privilege('authenticated', 'public.media_file(uuid, uuid)', 'execute'), 'the app can''t ask for a Drive id');
+select ok(not has_function_privilege('anon', 'public.media_file(uuid, uuid)', 'execute'), 'nor a visitor');
 
 select * from finish();
 rollback;

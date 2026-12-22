@@ -118,7 +118,8 @@ pub fn PhoneShell(
                     .into_iter()
                     .map(|id| Tab { icon: id.icon(), label: tr(id.label_id()) })
                     .collect::<Vec<_>>();
-                view! { <TabBar tabs=tabs selected=index /> }
+                view! { <TabBar tabs=tabs selected=index
+                    on_again=Callback::new(move |_| selected.set(selected.get_untracked())) /> }
             }}
         </div>
     }

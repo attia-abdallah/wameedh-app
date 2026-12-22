@@ -1291,6 +1291,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::no_posts::NoPostsPreview state=state /></main> }
             .into_any();
     }
+    // address: #media-{full,menu,loading,empty,error,offline,long}[-ar|-fr][-day][-phone] | P5.01 Media | Figma's five albums (157:425) | lang day phone
+    // address: #album-{full,member,loading,session,error,offline}[-ar|-fr][-day][-phone] | P5.01 an album | Figma's Embedded Systems (157:313) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some((album, rest)) = window().location().hash().ok().and_then(|h| {
+        h.strip_prefix("#media-")
+            .map(|r| (false, r.to_string()))
+            .or_else(|| h.strip_prefix("#album-").map(|r| (true, r.to_string())))
+    }) {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::media::MediaPreview state=state album=album /></main> }
+            .into_any();
+    }
     // address: #grant-{full,add,take,error}[-ar|-fr][-day][-phone] | P0.35 Right to grant powers | Figma's abdallah and Mahdi Haddad (34:4502) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -3536,13 +3564,15 @@ fn AppShell(
             }
         });
     };
-    // P5.11 Don't want to appear in posts, for the media (pictures) or people power. Until
-    // the Media library (P5.01) is built it is what Media opens; then its ⋯ menu.
+    // P5.11 Don't want to appear in posts, from Media's ⋯ menu.
     use crate::screens::no_posts::{Finder, NoPostsNote, NoPostsScreen, NoPostsState};
     let np_state = RwSignal::new(NoPostsState::Loading);
     let np_note = RwSignal::new(None::<NoPostsNote>);
     let np_busy = RwSignal::new(false);
     let np_finder = Finder::new();
+    let np_open = RwSignal::new(false);
+    // Upload limits, opened from the same menu.
+    let md_limits = RwSignal::new(false);
     let load_np = move || {
         leptos::task::spawn_local(async move {
             let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
@@ -3630,10 +3660,10 @@ fn AppShell(
                 opens_pages=np_opens_pages.get_untracked() busy=np_busy on_save=np_save
                 on_open_page=np_open_page
                 on_retry=Callback::new(move |_| { np_state.set(NoPostsState::Loading); load_np() })
-                on_back=Callback::new(move |_| if phone { phone_tool.set(None) }) />
+                on_back=Callback::new(move |_| np_open.set(false)) />
         }
     };
-    // P5.14 Upload limits, from Settings, Media.
+    // P5.14 Upload limits, from Settings, Media and from Media's ⋯ menu.
     use crate::screens::upload_limits::{LimitsNote, LimitsState, UploadLimitsScreen};
     let ul_open = RwSignal::new(false);
     let ul_state = RwSignal::new(LimitsState::Loading);
@@ -3681,16 +3711,196 @@ fn AppShell(
             ul_busy.set(false);
         });
     });
-    let ul_screen = move |phone: bool| {
+    let open_md_limits = Callback::new(move |_: ()| {
+        ul_note.set(None);
+        md_limits.set(true);
+        load_ul();
+    });
+    let ul_screen = move |phone: bool, from_media: bool| {
         let edits = account
             .powers
             .with_untracked(|p| p.get("media_settings").edit);
         view! {
-            <UploadLimitsScreen state=ul_state space=ul_space note=ul_note busy=ul_busy can_edit=edits phone=phone
+            <UploadLimitsScreen state=ul_state space=ul_space note=ul_note busy=ul_busy can_edit=edits phone=phone from_media=from_media
                 on_save=ul_save on_retry=Callback::new(move |_| load_ul())
-                on_back=Callback::new(move |_| ul_open.set(false)) />
+                on_back=Callback::new(move |_| if from_media { md_limits.set(false) } else { ul_open.set(false) }) />
         }
     };
+    // P5.01 Media: the albums, then the one opened. What was opened last stays on the device,
+    // per account, for when there is no connection.
+    use crate::screens::media::{
+        AlbumScreen, AlbumState, MediaHomeScreen, MediaState, MediaTools, Thumbs,
+    };
+    let md_state = RwSignal::new(MediaState::Loading);
+    let md_album = RwSignal::new(AlbumState::Loading);
+    // The open album, as the list knows it.
+    let md_open = RwSignal::new(None::<wameedh_supa::media::AlbumCard>);
+    let md_no_posts = Signal::derive(move || {
+        np_state.with(|s| match s {
+            NoPostsState::Ready(list) => Some(list.len() as u32),
+            _ => None,
+        })
+    });
+    let md_asked = StoredValue::new(std::collections::HashSet::<String>::new());
+    let md_urls = RwSignal::new(std::collections::HashMap::<String, String>::new());
+    let md_thumbs = Thumbs {
+        urls: md_urls,
+        want: Callback::new(move |id: String| {
+            // The strip and the album show the same picture: it is asked for once.
+            if !md_asked
+                .try_update_value(|a| a.insert(id.clone()))
+                .unwrap_or(false)
+            {
+                return;
+            }
+            leptos::task::spawn_local(async move {
+                let got = match (crate::session::supa(), account.session.get_untracked()) {
+                    (Some(supa), Some(s)) => supa.media_thumb(&s, &id).await.ok(),
+                    _ => None,
+                };
+                let url = got.and_then(|b| crate::screens::public_profile::bytes_url(&b));
+                match url {
+                    Some(u) => md_urls.update(|m| {
+                        m.insert(id, u);
+                    }),
+                    // Asked again the next time it comes into view.
+                    None => md_asked.update_value(|a| {
+                        a.remove(&id);
+                    }),
+                }
+            });
+        }),
+    };
+    // Another account on this device starts with none of the last one's pictures.
+    Effect::new(move |was: Option<Option<String>>| {
+        let who = account
+            .session
+            .with(|s| s.as_ref().map(|s| s.user.id.clone()));
+        if was.is_some_and(|w| w != who) {
+            for u in md_urls.get_untracked().values() {
+                let _ = web_sys::Url::revoke_object_url(u);
+            }
+            md_urls.set(Default::default());
+            md_asked.set_value(Default::default());
+            md_open.set(None);
+            md_state.set(MediaState::Loading);
+            np_state.set(NoPostsState::Loading);
+        }
+        who
+    });
+    let load_album = move |id: String| {
+        leptos::task::spawn_local(async move {
+            use wameedh_core::error::ErrorCode;
+            let Some(s) = account.session.get_untracked() else {
+                return;
+            };
+            let key = format!("wameedh.album.{}.{id}", s.user.id);
+            let store = window().local_storage().ok().flatten();
+            let got = match crate::session::supa() {
+                Some(supa) => supa.media_album(&s, &id).await,
+                None => Err(ErrorCode::D503),
+            };
+            // Stale: another album was opened while this one loaded.
+            if md_open.with_untracked(|o| o.as_ref().is_none_or(|o| o.id != id)) {
+                return;
+            }
+            md_album.set(match got {
+                Ok(a) => {
+                    if let (Some(st), Ok(j)) = (store, serde_json::to_string(&a)) {
+                        let _ = st.set_item(&key, &j);
+                    }
+                    AlbumState::Ready(a)
+                }
+                Err(code) => store
+                    .filter(|_| code == ErrorCode::D503)
+                    .and_then(|st| st.get_item(&key).ok().flatten())
+                    .and_then(|j| serde_json::from_str(&j).ok())
+                    .map(AlbumState::Ready)
+                    .unwrap_or_else(|| AlbumState::Error(code.as_str().into())),
+            });
+        });
+    };
+    let md_pick = Callback::new(move |c: wameedh_supa::media::AlbumCard| {
+        let id = c.id.clone();
+        if md_open.with_untracked(|o| o.as_ref().is_none_or(|o| o.id != id)) {
+            md_album.set(AlbumState::Loading);
+        }
+        md_open.set(Some(c));
+        load_album(id);
+    });
+    let load_md = move || {
+        leptos::task::spawn_local(async move {
+            use wameedh_core::error::ErrorCode;
+            let Some(s) = account.session.get_untracked() else {
+                return;
+            };
+            let key = format!("wameedh.media.{}", s.user.id);
+            let store = window().local_storage().ok().flatten();
+            let got = match crate::session::supa() {
+                Some(supa) => supa.media_home(&s).await,
+                None => Err(ErrorCode::D503),
+            };
+            let st = match got {
+                Ok(h) => {
+                    if let (Some(st), Ok(j)) = (store, serde_json::to_string(&h)) {
+                        let _ = st.set_item(&key, &j);
+                    }
+                    MediaState::Ready(h)
+                }
+                Err(code) => store
+                    .filter(|_| code == ErrorCode::D503)
+                    .and_then(|st| st.get_item(&key).ok().flatten())
+                    .and_then(|j| serde_json::from_str(&j).ok())
+                    .map(MediaState::Ready)
+                    .unwrap_or_else(|| MediaState::Error(code.as_str().into())),
+            };
+            // PC shows an album beside the list from the start.
+            if let MediaState::Ready(h) = &st
+                && pc.get_untracked()
+                && md_open.with_untracked(Option::is_none)
+                && let Some(first) = h.albums.first()
+            {
+                md_pick.run(first.clone());
+            }
+            md_state.set(st);
+        });
+    };
+    let md_tools = move || MediaTools {
+        limits: account
+            .powers
+            .with(|p| p.sees("media_settings"))
+            .then(|| Callback::new(move |_| open_md_limits.run(()))),
+        ..Default::default()
+    };
+    let md_home = move |phone: bool| {
+        view! {
+            <MediaHomeScreen state=md_state phone=phone offline=offline tools=md_tools()
+                open=Signal::derive(move || md_open.with(|o| o.as_ref().map(|o| o.id.clone())))
+                thumbs=md_thumbs on_album=md_pick no_posts=md_no_posts
+                on_no_posts=Callback::new(move |_| { np_note.set(None); np_open.set(true) })
+                on_retry=Callback::new(move |_| { md_state.set(MediaState::Loading); load_md() })
+                inbox=0u32 on_inbox=Callback::new(|_| ()) />
+        }
+    };
+    let md_one = move |phone: bool| {
+        view! {
+            <AlbumScreen state=md_album known=md_open phone=phone offline=offline
+                tools=MediaTools::default() thumbs=md_thumbs today=wh_today.iso()
+                on_retry=Callback::new(move |_| {
+                    if let Some(c) = md_open.get_untracked() {
+                        md_album.set(AlbumState::Loading);
+                        load_album(c.id);
+                    }
+                })
+                on_back=Callback::new(move |_| md_open.set(None)) />
+        }
+    };
+    let md_phone_open = Memo::new(move |_| {
+        phone_tool.get() == Some(Tool::Media)
+            && !np_open.get()
+            && !md_limits.get()
+            && md_open.with(Option::is_some)
+    });
     // P1.22 Workshop management and P1.11 New workshop, for the workshops power.
     use crate::screens::workshop_management::{
         NewState, NewWorkshopSheet, WmState, WorkshopManagement,
@@ -4995,6 +5205,9 @@ fn AppShell(
     Effect::new(move |_| {
         if pc_section.get() == "media" || phone_tool.get() == Some(Tool::Media) {
             np_note.set(None);
+            np_open.set(false);
+            md_limits.set(false);
+            load_md();
             load_np();
         }
     });
@@ -6373,261 +6586,277 @@ fn AppShell(
     });
 
     view! {
-        {move || account.standing.get().map(|st| view! {
-            <StandingScreen standing=st pc=pc on_done=standing_done />
-        })}
-        {move || account.standing.with(Option::is_none).then(|| match route.get() {
-            Route::LogIn => view! {
-                <LogIn ident=ident password=password state=login offline=offline
-                    on_submit=submit_login on_back=to_tabs on_forgot=open_forgot on_create=to_create />
-            }.into_any(),
-            Route::Forgot => view! {
-                <ForgotPassword step=reset_step state=reset ident=ident code=reset_code
-                    password=reset_password resend_at=reset_wait offline=offline
-                    on_send=send_reset on_check=check_reset on_save=save_reset on_back=reset_back />
-            }.into_any(),
-            Route::CreateAccount => view! {
-                <CreateAccount name=name email=email password=new_password state=signup offline=offline
-                    on_submit=submit_signup on_back=to_tabs on_log_in=to_log_in />
-            }.into_any(),
-            Route::Verify(email) => view! {
-                <VerifyEmail email=email code=code state=verify resent=resent resend_at=resend_at
-                    offline=offline on_verify=submit_code on_resend=resend_code
-                    on_change_email=back_from_code on_back=back_from_code />
-            }.into_any(),
-            Route::Profile => view! {
-                {move || fields.get().map(|list| view! {
-                    <CompleteProfile fields=list photo=photo state=saving purpose=Purpose::Profile
-                        offline=offline on_save=save_profile on_later=to_tabs on_photo=send_photo />
-                })}
-            }.into_any(),
-            Route::EditProfile => {
-                let screen = move || edit_form.get().map(|form| view! {
-                    <EditProfile form=form photo=photo state=edit_state linked=linked offline=offline
-                        on_save=save_edit on_back=to_me on_link_github=link_github on_photo=send_photo />
-                });
-                view! {
-                    <Show when=move || pc.get() fallback=move || view! { <div class="edit-phone">{screen}</div> }>
-                        <PcShell expanded=sidebar tools=manage_tools selected=pc_section>{screen}</PcShell>
+            {move || account.standing.get().map(|st| view! {
+                <StandingScreen standing=st pc=pc on_done=standing_done />
+            })}
+            {move || account.standing.with(Option::is_none).then(|| match route.get() {
+                Route::LogIn => view! {
+                    <LogIn ident=ident password=password state=login offline=offline
+                        on_submit=submit_login on_back=to_tabs on_forgot=open_forgot on_create=to_create />
+                }.into_any(),
+                Route::Forgot => view! {
+                    <ForgotPassword step=reset_step state=reset ident=ident code=reset_code
+                        password=reset_password resend_at=reset_wait offline=offline
+                        on_send=send_reset on_check=check_reset on_save=save_reset on_back=reset_back />
+                }.into_any(),
+                Route::CreateAccount => view! {
+                    <CreateAccount name=name email=email password=new_password state=signup offline=offline
+                        on_submit=submit_signup on_back=to_tabs on_log_in=to_log_in />
+                }.into_any(),
+                Route::Verify(email) => view! {
+                    <VerifyEmail email=email code=code state=verify resent=resent resend_at=resend_at
+                        offline=offline on_verify=submit_code on_resend=resend_code
+                        on_change_email=back_from_code on_back=back_from_code />
+                }.into_any(),
+                Route::Profile => view! {
+                    {move || fields.get().map(|list| view! {
+                        <CompleteProfile fields=list photo=photo state=saving purpose=Purpose::Profile
+                            offline=offline on_save=save_profile on_later=to_tabs on_photo=send_photo />
+                    })}
+                }.into_any(),
+                Route::EditProfile => {
+                    let screen = move || edit_form.get().map(|form| view! {
+                        <EditProfile form=form photo=photo state=edit_state linked=linked offline=offline
+                            on_save=save_edit on_back=to_me on_link_github=link_github on_photo=send_photo />
+                    });
+                    view! {
+                        <Show when=move || pc.get() fallback=move || view! { <div class="edit-phone">{screen}</div> }>
+                            <PcShell expanded=sidebar tools=manage_tools selected=pc_section>{screen}</PcShell>
+                        </Show>
+                    }.into_any()
+                }
+                Route::MemberCard => view! {
+                    <crate::screens::member_card::MemberCardScreen offline=offline
+                        on_back=Callback::new(move |_| route.set(Route::Tabs)) />
+                }.into_any(),
+                Route::Search => {
+                    let screen = move |phone: bool| view! {
+                        <Search form=search phone=phone offline=offline on_open=open_found
+                            on_retry=Callback::new(move |_| ask_search(0)) on_back=to_tabs focus=true />
+                    };
+                    view! {
+                        <Show when=move || pc.get() fallback=move || screen(true)>
+                            <PcShell expanded=sidebar tools=manage_tools selected=pc_section pages=palette_pages>{screen(false)}</PcShell>
+                        </Show>
+                    }.into_any()
+                }
+                Route::Tickets => {
+                    let screen = move |phone: bool| view! {
+                        <crate::screens::tickets::Tickets open=ticket_open phone=phone offline=offline
+                            direct=ticket_direct on_back=to_tabs
+                            on_week=Callback::new(move |_| {
+                                tab.set(TabId::Workshops);
+                                pc_section.set("workshops");
+                                route.set(Route::Tabs);
+                            }) />
+                    };
+                    view! {
+                        <Show when=move || pc.get() fallback=move || screen(true)>
+                            <PcShell expanded=sidebar tools=manage_tools selected=pc_section>{screen(false)}</PcShell>
+                        </Show>
+                    }.into_any()
+                }
+                Route::Settings => view! {
+                    <Show when=move || pc.get() fallback=move || view! {
+                        <Show when=move || ul_open.get()>{ul_screen(true, false)}</Show>
+                        <Show when=move || !fonts_open.get() && !ul_open.get()>
+                            <div class="settings-phone">{settings()}</div>
+                        </Show>
+                        <Show when=move || fonts_open.get()>
+                            <Fonts settings=fonts_settings.into() state=fonts_state phone=true
+                                on_upload=fonts_upload on_apply=fonts_apply on_reset=fonts_reset
+                                on_back=Callback::new(move |_| fonts_open.set(false)) />
+                        </Show>
+                    }>
+                        <PcShell expanded=sidebar tools=manage_tools selected=pc_section>{settings()}</PcShell>
                     </Show>
-                }.into_any()
-            }
-            Route::MemberCard => view! {
-                <crate::screens::member_card::MemberCardScreen offline=offline
-                    on_back=Callback::new(move |_| route.set(Route::Tabs)) />
-            }.into_any(),
-            Route::Search => {
-                let screen = move |phone: bool| view! {
-                    <Search form=search phone=phone offline=offline on_open=open_found
-                        on_retry=Callback::new(move |_| ask_search(0)) on_back=to_tabs focus=true />
-                };
-                view! {
-                    <Show when=move || pc.get() fallback=move || screen(true)>
-                        <PcShell expanded=sidebar tools=manage_tools selected=pc_section pages=palette_pages>{screen(false)}</PcShell>
+                }.into_any(),
+                Route::DeleteAccount => view! {
+                    <Show when=move || pc.get() fallback=move || view! { <div class="delete-phone">{delete_screen()}</div> }>
+                        <PcShell expanded=sidebar tools=manage_tools selected=pc_section>{delete_screen()}</PcShell>
                     </Show>
-                }.into_any()
-            }
-            Route::Tickets => {
-                let screen = move |phone: bool| view! {
-                    <crate::screens::tickets::Tickets open=ticket_open phone=phone offline=offline
-                        direct=ticket_direct on_back=to_tabs
-                        on_week=Callback::new(move |_| {
-                            tab.set(TabId::Workshops);
-                            pc_section.set("workshops");
-                            route.set(Route::Tabs);
-                        }) />
-                };
-                view! {
-                    <Show when=move || pc.get() fallback=move || screen(true)>
-                        <PcShell expanded=sidebar tools=manage_tools selected=pc_section>{screen(false)}</PcShell>
-                    </Show>
-                }.into_any()
-            }
-            Route::Settings => view! {
-                <Show when=move || pc.get() fallback=move || view! {
-                    <Show when=move || ul_open.get()>{ul_screen(true)}</Show>
-                    <Show when=move || !fonts_open.get() && !ul_open.get()>
-                        <div class="settings-phone">{settings()}</div>
-                    </Show>
-                    <Show when=move || fonts_open.get()>
-                        <Fonts settings=fonts_settings.into() state=fonts_state phone=true
-                            on_upload=fonts_upload on_apply=fonts_apply on_reset=fonts_reset
-                            on_back=Callback::new(move |_| fonts_open.set(false)) />
-                    </Show>
-                }>
-                    <PcShell expanded=sidebar tools=manage_tools selected=pc_section>{settings()}</PcShell>
-                </Show>
-            }.into_any(),
-            Route::DeleteAccount => view! {
-                <Show when=move || pc.get() fallback=move || view! { <div class="delete-phone">{delete_screen()}</div> }>
-                    <PcShell expanded=sidebar tools=manage_tools selected=pc_section>{delete_screen()}</PcShell>
-                </Show>
-            }.into_any(),
-            Route::Terms => view! {
-                <NotFound on_back=Callback::new(move |_| {
-                    route.set(if pc.get_untracked() { Route::Tabs } else { Route::Settings })
-                }) />
-            }.into_any(),
-            Route::Tabs => view! {
-                <Show when=move || pc.get() fallback=move || view! {
-                    <Show when=move || giving.get().is_none()
-                        fallback=move || view! { <div class="edit-phone">{move || give_screen(true)}</div> }>
-                    <Show when=move || !handover_open.get() || past_open.get()
-                        fallback=move || view! { <div class="edit-phone">{handover_screen(true)}</div> }>
-                    <Show when=move || !past_open.get()
-                        fallback=move || view! { <div class="edit-phone">{past_screen(true)}</div> }>
-                    <Show when=move || notify_to.with(Option::is_none)
-                        fallback=move || view! { <div class="edit-phone">{notify_screen(true)}</div> }>
-                    <Show when=move || person_open.get().is_none()
-                        fallback=move || view! { <div class="edit-phone">{person_screen(true)}</div> }>
-                    <Show when=move || profile_open.get().is_none()
-                        fallback=move || view! { <div class="edit-phone">{profile_screen(true)}</div> }>
-                        <PhoneShell who=who selected=tab
-                            bare=Signal::derive(move || tab.get() == TabId::Me || phone_tool.get().is_some())
-                            inbox=0u32 offline=false on_inbox=nothing on_search=open_search>
-                            <Show when=move || tab.get() == TabId::Workshops>{workshops_home(true)}</Show>
-                            <Show when=move || tab.get() == TabId::Me>{me(true)}</Show>
-                            <Show when=move || tab.get() == TabId::Manage && phone_tool.get().is_none()>
-                                <crate::screens::manage::Manage tools=manage_tools state=mg_state offline=offline
-                                    loaded_at=mg_loaded_at on_retry=Callback::new(move |_| load_mg())
-                                    on_workshop=Callback::new(move |id: String| {
-                                        tab.set(TabId::Workshops);
-                                        wpg_from_week.run(id);
-                                    })
-                                    on_draft=Callback::new(move |d: wameedh_supa::workshops::Draft| {
-                                        phone_tool.set(Some(Tool::WorkshopManagement));
-                                        open_editor(d.id, d.name);
-                                    })
-                                    on_ticket=Callback::new(move |k: wameedh_supa::workshops::MyTicket| {
-                                        phone_tool.set(Some(Tool::WorkshopManagement));
-                                        open_editor(k.workshop, k.name);
-                                        if let Some(p) = crate::screens::workshop_editor::opening(&k.part) {
-                                            we_part.set(Some(p));
-                                        }
-                                    })
-                                    on_tool=Callback::new(move |t: Tool| {
-                                        // People, the Audit log, Workshop management and Media are built; the other tools open
-                                        // with their phases.
-                                        if matches!(t, Tool::People | Tool::AuditLog | Tool::WorkshopManagement | Tool::Media) {
-                                            phone_tool.set(Some(t));
-                                        }
-                                    }) />
-                            </Show>
-                            <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::People) && !titles_open.get() && !powers_open.get() && !grant_open.get() && !pq_open.get()>
-                                {people_screen(true)}
-                            </Show>
-                            <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::People) && pq_open.get() && pq_editing.with(Option::is_none)>
-                                <ProfileQuestions state=pq_state list=pq_list phone=true failed=pq_failed
-                                    on_reorder=pq_reorder on_delete=pq_delete on_add=pq_add on_edit=pq_edit
-                                    on_retry=Callback::new(move |_| load_pq())
-                                    on_back=Callback::new(move |_| pq_open.set(false)) />
-                            </Show>
-                            {move || (tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::People) && pq_open.get()).then(|| pq_editing.get()).flatten().map(|e| view! {
-                                <QuestionEditor editing=e state=qe_state phone=true
-                                    on_save=qe_save on_remove=qe_remove
-                                    on_back=Callback::new(move |_| pq_editing.set(None)) />
-                            })}
-                            <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::People) && titles_open.get()>
-                                <Titles state=titles_state catalogue=catalogue open=title_open save=title_save phone=true
-                                    on_save=save_title on_delete=delete_title
-                                    on_retry=Callback::new(move |_| { titles_state.set(TitlesState::Loading); load_titles() })
-                                    on_back=Callback::new(move |_| titles_open.set(false)) />
-                            </Show>
-                            <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::People) && powers_open.get()>
-                                <PowersList state=powers_state catalogue=catalogue phone=true
-                                    on_retry=Callback::new(move |_| load_powers())
-                                    on_back=Callback::new(move |_| powers_open.set(false)) />
-                            </Show>
-                            <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::People) && grant_open.get()>
-                                <GrantRight state=grant_state people=grant_people failed=grant_failed phone=true
+                }.into_any(),
+                Route::Terms => view! {
+                    <NotFound on_back=Callback::new(move |_| {
+                        route.set(if pc.get_untracked() { Route::Tabs } else { Route::Settings })
+                    }) />
+                }.into_any(),
+                Route::Tabs => view! {
+                    <Show when=move || pc.get() fallback=move || view! {
+                        <Show when=move || giving.get().is_none()
+                            fallback=move || view! { <div class="edit-phone">{move || give_screen(true)}</div> }>
+                        <Show when=move || !handover_open.get() || past_open.get()
+                            fallback=move || view! { <div class="edit-phone">{handover_screen(true)}</div> }>
+                        <Show when=move || !past_open.get()
+                            fallback=move || view! { <div class="edit-phone">{past_screen(true)}</div> }>
+                        <Show when=move || notify_to.with(Option::is_none)
+                            fallback=move || view! { <div class="edit-phone">{notify_screen(true)}</div> }>
+                        <Show when=move || person_open.get().is_none()
+                            fallback=move || view! { <div class="edit-phone">{person_screen(true)}</div> }>
+                        <Show when=move || profile_open.get().is_none()
+                            fallback=move || view! { <div class="edit-phone">{profile_screen(true)}</div> }>
+                        <Show when=move || !md_phone_open.get()
+                            fallback=move || view! { <div class="edit-phone">{md_one(true)}</div> }>
+                            <PhoneShell who=who selected=tab
+                                bare=Signal::derive(move || tab.get() == TabId::Me || phone_tool.get().is_some())
+                                inbox=0u32 offline=false on_inbox=nothing on_search=open_search>
+                                <Show when=move || tab.get() == TabId::Workshops>{workshops_home(true)}</Show>
+                                <Show when=move || tab.get() == TabId::Me>{me(true)}</Show>
+                                <Show when=move || tab.get() == TabId::Manage && phone_tool.get().is_none()>
+                                    <crate::screens::manage::Manage tools=manage_tools state=mg_state offline=offline
+                                        loaded_at=mg_loaded_at on_retry=Callback::new(move |_| load_mg())
+                                        on_workshop=Callback::new(move |id: String| {
+                                            tab.set(TabId::Workshops);
+                                            wpg_from_week.run(id);
+                                        })
+                                        on_draft=Callback::new(move |d: wameedh_supa::workshops::Draft| {
+                                            phone_tool.set(Some(Tool::WorkshopManagement));
+                                            open_editor(d.id, d.name);
+                                        })
+                                        on_ticket=Callback::new(move |k: wameedh_supa::workshops::MyTicket| {
+                                            phone_tool.set(Some(Tool::WorkshopManagement));
+                                            open_editor(k.workshop, k.name);
+                                            if let Some(p) = crate::screens::workshop_editor::opening(&k.part) {
+                                                we_part.set(Some(p));
+                                            }
+                                        })
+                                        on_tool=Callback::new(move |t: Tool| {
+                                            // People, the Audit log, Workshop management and Media are built; the other tools open
+                                            // with their phases.
+                                            if matches!(t, Tool::People | Tool::AuditLog | Tool::WorkshopManagement | Tool::Media) {
+                                                phone_tool.set(Some(t));
+                                            }
+                                        }) />
+                                </Show>
+                                <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::People) && !titles_open.get() && !powers_open.get() && !grant_open.get() && !pq_open.get()>
+                                    {people_screen(true)}
+                                </Show>
+                                <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::People) && pq_open.get() && pq_editing.with(Option::is_none)>
+                                    <ProfileQuestions state=pq_state list=pq_list phone=true failed=pq_failed
+                                        on_reorder=pq_reorder on_delete=pq_delete on_add=pq_add on_edit=pq_edit
+                                        on_retry=Callback::new(move |_| load_pq())
+                                        on_back=Callback::new(move |_| pq_open.set(false)) />
+                                </Show>
+                                {move || (tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::People) && pq_open.get()).then(|| pq_editing.get()).flatten().map(|e| view! {
+                                    <QuestionEditor editing=e state=qe_state phone=true
+                                        on_save=qe_save on_remove=qe_remove
+                                        on_back=Callback::new(move |_| pq_editing.set(None)) />
+                                })}
+                                <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::People) && titles_open.get()>
+                                    <Titles state=titles_state catalogue=catalogue open=title_open save=title_save phone=true
+                                        on_save=save_title on_delete=delete_title
+                                        on_retry=Callback::new(move |_| { titles_state.set(TitlesState::Loading); load_titles() })
+                                        on_back=Callback::new(move |_| titles_open.set(false)) />
+                                </Show>
+                                <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::People) && powers_open.get()>
+                                    <PowersList state=powers_state catalogue=catalogue phone=true
+                                        on_retry=Callback::new(move |_| load_powers())
+                                        on_back=Callback::new(move |_| powers_open.set(false)) />
+                                </Show>
+                                <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::People) && grant_open.get()>
+                                    <GrantRight state=grant_state people=grant_people failed=grant_failed phone=true
+                                        on_add=Callback::new(move |id| change_grant(true, id))
+                                        on_take_back=Callback::new(move |id| change_grant(false, id))
+                                        on_retry=Callback::new(move |_| { grant_state.set(GrantState::Loading); load_grant() })
+                                        on_back=Callback::new(move |_| grant_open.set(false)) />
+                                </Show>
+                                <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::WorkshopManagement)>
+                                    {wm_screen(true)}
+                                </Show>
+                                <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::Media)>
+                                    <Show when=move || np_open.get() fallback=move || view! {
+                                        <Show when=move || md_limits.get() fallback=move || md_home(true)>{ul_screen(true, true)}</Show>
+                                    }>{np_screen(true)}</Show>
+                                </Show>
+                                <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::AuditLog)>
+                                    <AuditLog state=audit_state catalogue=catalogue phone=true
+                                        on_retry=Callback::new(move |_| load_audit())
+                                        on_back=Callback::new(move |_| phone_tool.set(None)) />
+                                </Show>
+                            </PhoneShell>
+                        </Show>
+                        </Show>
+                        </Show>
+                        </Show>
+                        </Show>
+                        </Show>
+                        </Show>
+                    }>
+                        <PcShell expanded=sidebar tools=manage_tools selected=pc_section pages=palette_pages>
+                            <Show when=move || pc_section.get() == "workshops">{workshops_home(false)}</Show>
+                            <Show when=move || pc_section.get() == "me">{me(false)}</Show>
+                            <Show when=move || pc_section.get() == "people" && grant_open.get()>
+                                <GrantRight state=grant_state people=grant_people failed=grant_failed phone=false
                                     on_add=Callback::new(move |id| change_grant(true, id))
                                     on_take_back=Callback::new(move |id| change_grant(false, id))
                                     on_retry=Callback::new(move |_| { grant_state.set(GrantState::Loading); load_grant() })
                                     on_back=Callback::new(move |_| grant_open.set(false)) />
                             </Show>
-                            <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::WorkshopManagement)>
-                                {wm_screen(true)}
+                            <Show when=move || pc_section.get() == "people" && titles_open.get()>
+                                <Titles state=titles_state catalogue=catalogue open=title_open save=title_save phone=false
+                                    on_save=save_title on_delete=delete_title
+                                    on_retry=Callback::new(move |_| { titles_state.set(TitlesState::Loading); load_titles() })
+                                    on_back=Callback::new(move |_| titles_open.set(false)) />
                             </Show>
-                            <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::Media)>{np_screen(true)}</Show>
-                            <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::AuditLog)>
-                                <AuditLog state=audit_state catalogue=catalogue phone=true
+                            <Show when=move || pc_section.get() == "workshop-management">{wm_screen(false)}</Show>
+                            <Show when=move || pc_section.get() == "media">
+                                <Show when=move || np_open.get() fallback=move || view! {
+                                    <Show when=move || md_limits.get() fallback=move || view! {
+    <div class="md">
+                                        {md_home(false)}
+                                        <Show when=move || md_open.with(Option::is_some)>{md_one(false)}</Show>
+                                    </div>
+    }>{ul_screen(false, true)}</Show>
+    }>{np_screen(false)}</Show>
+                            </Show>
+                            <Show when=move || pc_section.get() == "audit">
+                                <AuditLog state=audit_state catalogue=catalogue phone=false
                                     on_retry=Callback::new(move |_| load_audit())
-                                    on_back=Callback::new(move |_| phone_tool.set(None)) />
+                                    on_back=Callback::new(move |_| pc_section.set("settings")) />
                             </Show>
-                        </PhoneShell>
+                            <Show when=move || pc_section.get() == "people" && powers_open.get()>
+                                <PowersList state=powers_state catalogue=catalogue phone=false
+                                    on_retry=Callback::new(move |_| load_powers())
+                                    on_back=Callback::new(move |_| powers_open.set(false)) />
+                            </Show>
+                            <Show when=move || pc_section.get() == "club" && boards_open.get() && profile_open.get().is_none()>
+                                <PastBoards state=boards_state phone=false
+                                    today={ let d = js_sys::Date::new_0(); (d.get_full_year() as i32, d.get_month() + 1) }
+                                    on_retry=Callback::new(move |_| load_boards()) on_open=open_public
+                                    on_back=Callback::new(move |_| boards_open.set(false)) />
+                            </Show>
+                            <Show when=move || pc_section.get() == "club" && profile_open.get().is_some()>
+                                {profile_screen(false)}
+                            </Show>
+                            <Show when=move || pc_section.get() == "people" && pq_open.get() && pq_editing.with(Option::is_none)>
+                                <ProfileQuestions state=pq_state list=pq_list phone=false failed=pq_failed
+                                    on_reorder=pq_reorder on_delete=pq_delete on_add=pq_add on_edit=pq_edit
+                                    on_retry=Callback::new(move |_| load_pq())
+                                    on_back=Callback::new(move |_| pq_open.set(false)) />
+                            </Show>
+                            {move || (pc_section.get() == "people" && pq_open.get()).then(|| pq_editing.get()).flatten().map(|e| view! {
+                                <QuestionEditor editing=e state=qe_state phone=false
+                                    on_save=qe_save on_remove=qe_remove
+                                    on_back=Callback::new(move |_| pq_editing.set(None)) />
+                            })}
+                            <Show when=move || pc_section.get() == "settings" && fonts_open.get()>
+                                <Fonts settings=fonts_settings.into() state=fonts_state phone=false
+                                    on_upload=fonts_upload on_apply=fonts_apply on_reset=fonts_reset
+                                    on_back=Callback::new(move |_| fonts_open.set(false)) />
+                            </Show>
+                            <Show when=move || pc_section.get() == "settings" && ul_open.get()>{ul_screen(false, false)}</Show>
+                            <Show when=move || pc_section.get() == "settings" && !fonts_open.get() && !ul_open.get()>{settings()}</Show>
+                            <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && !pq_open.get() && giving.get().is_none() && person_open.get().is_none() && !past_open.get() && !handover_open.get()>{people_screen(false)}</Show>
+                            <Show when=move || pc_section.get() == "people" && handover_open.get() && !past_open.get() && person_open.get().is_none() && giving.get().is_none()>{handover_screen(false)}</Show>
+                            <Show when=move || pc_section.get() == "people" && past_open.get() && person_open.get().is_none() && giving.get().is_none()>{past_screen(false)}</Show>
+                            <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_none() && person_open.get().is_some() && (notify_to.with(Option::is_none) || notify_dialog.get())>{person_screen(false)}</Show>
+                            <Show when=move || pc_section.get() == "people" && notify_to.with(Option::is_some) && !notify_dialog.get()>{notify_screen(false)}</Show>
+                            <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_some()>{move || give_screen(false)}</Show>
+                        </PcShell>
                     </Show>
-                    </Show>
-                    </Show>
-                    </Show>
-                    </Show>
-                    </Show>
-                }>
-                    <PcShell expanded=sidebar tools=manage_tools selected=pc_section pages=palette_pages>
-                        <Show when=move || pc_section.get() == "workshops">{workshops_home(false)}</Show>
-                        <Show when=move || pc_section.get() == "me">{me(false)}</Show>
-                        <Show when=move || pc_section.get() == "people" && grant_open.get()>
-                            <GrantRight state=grant_state people=grant_people failed=grant_failed phone=false
-                                on_add=Callback::new(move |id| change_grant(true, id))
-                                on_take_back=Callback::new(move |id| change_grant(false, id))
-                                on_retry=Callback::new(move |_| { grant_state.set(GrantState::Loading); load_grant() })
-                                on_back=Callback::new(move |_| grant_open.set(false)) />
-                        </Show>
-                        <Show when=move || pc_section.get() == "people" && titles_open.get()>
-                            <Titles state=titles_state catalogue=catalogue open=title_open save=title_save phone=false
-                                on_save=save_title on_delete=delete_title
-                                on_retry=Callback::new(move |_| { titles_state.set(TitlesState::Loading); load_titles() })
-                                on_back=Callback::new(move |_| titles_open.set(false)) />
-                        </Show>
-                        <Show when=move || pc_section.get() == "workshop-management">{wm_screen(false)}</Show>
-                        <Show when=move || pc_section.get() == "media">{np_screen(false)}</Show>
-                        <Show when=move || pc_section.get() == "audit">
-                            <AuditLog state=audit_state catalogue=catalogue phone=false
-                                on_retry=Callback::new(move |_| load_audit())
-                                on_back=Callback::new(move |_| pc_section.set("settings")) />
-                        </Show>
-                        <Show when=move || pc_section.get() == "people" && powers_open.get()>
-                            <PowersList state=powers_state catalogue=catalogue phone=false
-                                on_retry=Callback::new(move |_| load_powers())
-                                on_back=Callback::new(move |_| powers_open.set(false)) />
-                        </Show>
-                        <Show when=move || pc_section.get() == "club" && boards_open.get() && profile_open.get().is_none()>
-                            <PastBoards state=boards_state phone=false
-                                today={ let d = js_sys::Date::new_0(); (d.get_full_year() as i32, d.get_month() + 1) }
-                                on_retry=Callback::new(move |_| load_boards()) on_open=open_public
-                                on_back=Callback::new(move |_| boards_open.set(false)) />
-                        </Show>
-                        <Show when=move || pc_section.get() == "club" && profile_open.get().is_some()>
-                            {profile_screen(false)}
-                        </Show>
-                        <Show when=move || pc_section.get() == "people" && pq_open.get() && pq_editing.with(Option::is_none)>
-                            <ProfileQuestions state=pq_state list=pq_list phone=false failed=pq_failed
-                                on_reorder=pq_reorder on_delete=pq_delete on_add=pq_add on_edit=pq_edit
-                                on_retry=Callback::new(move |_| load_pq())
-                                on_back=Callback::new(move |_| pq_open.set(false)) />
-                        </Show>
-                        {move || (pc_section.get() == "people" && pq_open.get()).then(|| pq_editing.get()).flatten().map(|e| view! {
-                            <QuestionEditor editing=e state=qe_state phone=false
-                                on_save=qe_save on_remove=qe_remove
-                                on_back=Callback::new(move |_| pq_editing.set(None)) />
-                        })}
-                        <Show when=move || pc_section.get() == "settings" && fonts_open.get()>
-                            <Fonts settings=fonts_settings.into() state=fonts_state phone=false
-                                on_upload=fonts_upload on_apply=fonts_apply on_reset=fonts_reset
-                                on_back=Callback::new(move |_| fonts_open.set(false)) />
-                        </Show>
-                        <Show when=move || pc_section.get() == "settings" && ul_open.get()>{ul_screen(false)}</Show>
-                        <Show when=move || pc_section.get() == "settings" && !fonts_open.get() && !ul_open.get()>{settings()}</Show>
-                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && !pq_open.get() && giving.get().is_none() && person_open.get().is_none() && !past_open.get() && !handover_open.get()>{people_screen(false)}</Show>
-                        <Show when=move || pc_section.get() == "people" && handover_open.get() && !past_open.get() && person_open.get().is_none() && giving.get().is_none()>{handover_screen(false)}</Show>
-                        <Show when=move || pc_section.get() == "people" && past_open.get() && person_open.get().is_none() && giving.get().is_none()>{past_screen(false)}</Show>
-                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_none() && person_open.get().is_some() && (notify_to.with(Option::is_none) || notify_dialog.get())>{person_screen(false)}</Show>
-                        <Show when=move || pc_section.get() == "people" && notify_to.with(Option::is_some) && !notify_dialog.get()>{notify_screen(false)}</Show>
-                        <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && giving.get().is_some()>{move || give_screen(false)}</Show>
-                    </PcShell>
-                </Show>
-            }.into_any(),
-        })}
-    }
+                }.into_any(),
+            })}
+        }
 }
 
 /// Ends the Tauri app (the `quit` command in src-tauri), for P0.21 Close the app.

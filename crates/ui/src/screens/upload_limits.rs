@@ -138,6 +138,9 @@ pub fn UploadLimitsScreen(
     on_save: Callback<UploadLimits>,
     on_retry: Callback<()>,
     on_back: Callback<()>,
+    /// Opened from Media's ⋯ menu: PC has a way back too.
+    #[prop(optional)]
+    from_media: bool,
     /// Save was already pressed (debug page only): the empty size shows its error.
     #[prop(optional)]
     pressed: bool,
@@ -211,7 +214,7 @@ pub fn UploadLimitsScreen(
     };
     view! {
         <div class="ul" class:ul-phone=phone>
-            {phone.then(|| view! {
+            {(phone || from_media).then(|| view! {
                 <nav class="auth-nav give-nav">
                     <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
                 </nav>

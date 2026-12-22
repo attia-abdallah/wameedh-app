@@ -159,6 +159,27 @@ pub async fn show(
     drive.download(id).await
 }
 
+/// The small copy of a picture in Media (P5.01), when `viewer` may see it; `None` is a
+/// visitor. The database decides, and says nothing about one they may not see.
+pub async fn show_media(
+    drive: &Drive,
+    db: &Service,
+    viewer: Option<&str>,
+    item: &str,
+) -> Result<Vec<u8>, Fail> {
+    if !is_uuid(item) {
+        return Err(NOT_ALLOWED);
+    }
+    let v = db
+        .json(
+            db.request(reqwest::Method::POST, "rpc/media_file")
+                .json(&json!({ "viewer": viewer, "item": item })),
+        )
+        .await?;
+    let id = v.as_str().ok_or(Fail::new(404, "W-404"))?;
+    drive.download(id).await
+}
+
 pub fn is_uuid(s: &str) -> bool {
     s.len() == 36
         && s.chars().enumerate().all(|(i, c)| {

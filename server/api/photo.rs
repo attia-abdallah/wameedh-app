@@ -1,5 +1,6 @@
 //! GET /api/photo?person=<id>: the 256 px profile photo, to a signed-in person allowed
-//! to see it. Never a Drive link.
+//! to see it. `?media=<id>`: the small copy of a picture in Media (P5.01), to whoever may
+//! see it, a visitor included. Never a Drive link.
 
 use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
 use wameedh_server::drive::Drive;
@@ -18,8 +19,21 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
         return Err(BAD_REQUEST);
     }
     let origin = origin_of(&req);
-    let person = query_param(&req, "person").ok_or(BAD_REQUEST)?;
     let client = http();
+    if let Some(item) = query_param(&req, "media") {
+        // No token is a visitor; a token that no longer works is an error, not a visitor.
+        let viewer = if req.headers().contains_key("authorization") {
+            Some(signed_in(&req, &client).await?)
+        } else {
+            None
+        };
+        let drive = Drive::connect(&client).await?;
+        let db = Service::new(&client)?;
+        let bytes = photo::show_media(&drive, &db, viewer.as_deref(), &item).await?;
+        return bytes_response(bytes, "image/jpeg", origin.as_deref())
+            .map_err(|_| wameedh_server::SERVER);
+    }
+    let person = query_param(&req, "person").ok_or(BAD_REQUEST)?;
     let viewer = signed_in(&req, &client).await?;
     let drive = Drive::connect(&client).await?;
     let db = Service::new(&client)?;

@@ -1733,3 +1733,53 @@ ul-no-size = Enter a size, or turn the limit off.
 ul-saved = Saved. New uploads follow these limits.
 ul-error = The limits didn’t load
 settings-media = Media
+
+# P5.01 Media and its albums
+md-title = Media
+md-upload = Upload
+md-upload-pictures = Upload pictures
+md-search = Workshop, session, date or person
+md-more = More in Media
+md-tags = Tags to confirm
+md-albums = Albums
+md-to-review = To review
+md-to-review-n = To review { $n }
+md-hidden = Hidden
+md-hidden-n = Hidden { $n }
+md-review = Review
+md-review-n = Review { $n }
+md-export = Export
+md-filter = Filter
+md-all = All
+md-session = Session { $n }
+md-workshop = Workshop
+md-event = Event
+md-competition = Competition
+md-trip = Trip
+md-pictures = { $n ->
+    [one] 1 picture
+   *[other] { $n } pictures
+  }
+md-videos = { $n ->
+    [one] 1 video
+   *[other] { $n } videos
+  }
+md-both = { $pictures } and { $videos }
+md-in-sessions = { $n ->
+    [one] { $what } in 1 session
+   *[other] { $what } in { $n } sessions
+  }
+md-line = { $kind }, { $month }. { $what }
+md-line-empty = { $kind }, { $month }
+md-empty = No pictures yet
+md-empty-body = Upload the first ones from a session, an event, a competition or a trip.
+md-error = Media didn’t load
+md-album-error = This album didn’t load
+md-session-empty = No pictures from session { $n } yet
+md-session-is = Session { $n } is on { $day }.
+md-session-was = Session { $n } was on { $day }.
+md-offline = You’re offline. Albums you opened still show; uploads wait until you’re back
+md-album-offline = You’re offline. Pictures you opened still show
+md-loading = Loading
+md-picture = Picture
+md-video = Video, { $length }

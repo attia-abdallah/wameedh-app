@@ -491,6 +491,20 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 
 | Screen | State | Devices | Figma | Built | Matched |
 |---|---|---|---|---|---|
+| P5.01 Media | full | phone | 157:204 | yes | 22 Dec: `#media-full-phone` |
+| P5.01 Media | ⋯ menu | phone, pc | 190:30554 | yes | 22 Dec: `#media-menu-phone`, `#media-menu`. Tags to confirm shows once P5.09 is built; Upload limits added 22 Dec for the Media settings power |
+| P5.01 Media | loading | phone, pc | 157:985 / 157:1789 | yes | 22 Dec: `#media-loading`. The ⋯ stays, as in empty and error, so the posts list can always be opened |
+| P5.01 Media | empty | phone, pc | 157:1099 / 157:2014 | yes | 22 Dec: `#media-empty` |
+| P5.01 Media | error | phone, pc | 157:1209 / 157:2222 | yes | 22 Dec: `#media-error`. No counts beside To review and Hidden: they didn’t load |
+| P5.01 Media | offline | phone | 157:1317 | yes | 22 Dec: `#media-offline-phone` |
+| P5.01 Media | long text | phone | 157:1417 | yes | 22 Dec: `#media-long-phone` |
+| P5.01 Media | full, with an album open | pc | 157:425 | yes | 22 Dec: `#media-full` |
+| P5.01 Album | full | phone | 157:313 | yes | 22 Dec: `#album-full-phone` |
+| P5.01 Album | member | phone | 157:373 | yes | 22 Dec: `#album-member-phone`. Opening it from the workshop page comes with the first pictures |
+| P5.01 Album | loading | phone | 157:1511 | yes | 22 Dec: `#album-loading-phone`. The tools and sessions come with the album: what it has isn’t known before |
+| P5.01 Album | session empty | phone | 157:1583 | yes | 22 Dec: `#album-session-phone` |
+| P5.01 Album | error | phone | 157:1654 | yes | 22 Dec: `#album-error-phone`, without the tools and sessions, as in loading |
+| P5.01 Album | offline | phone | 157:1724 | yes | 22 Dec: `#album-offline-phone` |
 | P5.11 Don't want to appear in posts | full | phone | 175:101215 | yes | 22 Dec: `#np-full-phone` |
 | P5.11 Don't want to appear in posts | 1 add, find | phone | 175:101269 | yes | 22 Dec: `#np-find-phone` |
 | P5.11 Don't want to appear in posts | 2 add, reason | phone | 175:101317 | yes | 22 Dec: `#np-reason-phone` |

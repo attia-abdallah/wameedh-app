@@ -23,10 +23,19 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 **Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
 
-## In progress: the Media library (P5.01, 22 Dec)
-**"Don't want to appear in posts" is not a main section of Media (you, 22 Dec).** Media opens on the albums; that list sits in the ⋯ menu, as drawn. It is what Media opens only until the albums are built.
+## To review: Media and its albums, built (P5.01, 22 Dec)
+**"Don't want to appear in posts" is not a main section of Media (you, 22 Dec).** Media opens on the albums; that list sits in the ⋯ menu, as drawn. Done.
 
-Its database is written, the screens come next. Decisions taken (overrule any):
+To see: `#media-full`, `#media-menu`, `#media-empty`, `#album-full-phone`, `#album-member-phone` (add `-phone`, `-ar`).
+- **Only what works shows in the app:** Upload, Review, Hidden, Filter, Export and the search have no button until their own screens are built (next in this phase). Until Upload is built there are no pictures, so Media says "No pictures yet".
+- **Different from Figma:** the ⋯ menu also shows while Media is empty, loading or didn't load, otherwise "Don't want to appear in posts" couldn't be opened. While an album loads, its buttons and sessions appear with it.
+- **Upload limits open from Media too (you, 22 Dec).** They are in Media's ⋯ menu, only for people with the Media settings power, and still in Settings. Drawn in Figma in every language and theme.
+- **Tapping Manage again** on a phone goes back to the list of tools (the drawing has no back arrow on Media).
+- **Offline,** Media and the albums you opened keep their lists on the device; a picture shows if it was loaded since the app opened.
+- **To check on your S24+:** scrolling a long album, once there are pictures.
+- **Restored:** `design/figma/Wameedh app.fig` had been deleted by one of my commits on 11 Dec; it is back.
+
+Decisions taken (overrule any):
 - **An album is a workshop's, or stands on its own** (event, competition, trip). A workshop's album takes its name and dates, so renaming the workshop renames the album.
 - **"Only the app admin" means only the app admin:** a picture kept for them isn't shown or counted for the media team either.
 - **"The board"** is everyone whose title is on the board, plus Board member and any title with all powers.

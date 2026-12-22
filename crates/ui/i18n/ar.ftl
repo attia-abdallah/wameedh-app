@@ -1771,3 +1771,59 @@ ul-no-size = أدخل حجمًا، أو أوقف الحد.
 ul-saved = حُفظ. الرفع الجديد يتبع هذه الحدود.
 ul-error = لم تُحمَّل الحدود
 settings-media = الوسائط
+
+# P5.01 Media and its albums
+md-title = الإعلام
+md-upload = ارفع
+md-upload-pictures = ارفع صورًا
+md-search = ورشة، حصة، تاريخ أو شخص
+md-more = المزيد في الإعلام
+md-tags = إشارات للتأكيد
+md-albums = الألبومات
+md-to-review = للمراجعة
+md-to-review-n = للمراجعة { $n }
+md-hidden = مخفية
+md-hidden-n = مخفية { $n }
+md-review = راجع
+md-review-n = راجع { $n }
+md-export = تصدير
+md-filter = تصفية
+md-all = الكل
+md-session = الحصة { $n }
+md-workshop = ورشة
+md-event = حدث
+md-competition = مسابقة
+md-trip = رحلة
+md-pictures = { $n ->
+    [one] صورة واحدة
+    [two] صورتان
+    [few] { $n } صور
+   *[other] { $n } صورة
+  }
+md-videos = { $n ->
+    [one] فيديو واحد
+    [two] فيديوهان
+    [few] { $n } فيديوهات
+   *[other] { $n } فيديو
+  }
+md-both = { $pictures } و{ $videos }
+md-in-sessions = { $n ->
+    [one] { $what } في حصة واحدة
+    [two] { $what } في حصتين
+    [few] { $what } في { $n } حصص
+   *[other] { $what } في { $n } حصة
+  }
+md-line = { $kind }، { $month }. { $what }
+md-line-empty = { $kind }، { $month }
+md-empty = لا صور بعد
+md-empty-body = ارفع الأولى من حصة أو حدث أو مسابقة أو رحلة.
+md-error = لم يُحمَّل الإعلام
+md-album-error = لم يُحمَّل هذا الألبوم
+md-session-empty = لا صور من الحصة { $n } بعد
+md-session-is = الحصة { $n } يوم { $day }.
+md-session-was = كانت الحصة { $n } يوم { $day }.
+md-offline = أنت دون اتصال. الألبومات التي فتحتها ما زالت تظهر، والرفع ينتظر عودتك
+md-album-offline = أنت دون اتصال. الصور التي فتحتها ما زالت تظهر
+md-loading = جارٍ التحميل
+md-picture = صورة
+md-video = فيديو، { $length }

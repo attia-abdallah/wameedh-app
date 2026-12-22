@@ -1589,6 +1589,7 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
    title on PC, in the bottom bar on a phone. */
 .np { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-24) var(--space-48) var(--space-40); max-inline-size: 856px; box-sizing: border-box; overflow-y: auto; }
 .np-phone { gap: var(--space-16); padding: 0 var(--space-16) 96px; }
+.np:not(.np-phone) > .give-nav, .ul:not(.ul-phone) > .give-nav { margin-inline-start: calc(-1 * var(--space-16)); }
 .np-head { display: flex; align-items: center; gap: var(--space-16); }
 .np-title { flex: 1; min-inline-size: 0; margin: 0; }
 .np-list { display: flex; flex-direction: column; }
@@ -1632,3 +1633,63 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .sheet:has(.unlock) { --sheet-top: 168px; }
 .sheet:has(.wt) { --sheet-top: 188px; }
 @media (min-width: 840px) { .sheet-wide:has(.stars-take) { inline-size: 400px; } }
+
+/* P5.01 Media (phone 157:204, PC 157:425) and an album (157:313): each album is its name,
+   its line and a strip of four; the album itself is a wall of squares. On PC the list is
+   420 on Surface beside the open album; on a phone the wall runs edge to edge. */
+.md { flex: 1; min-inline-size: 0; display: flex; }
+.md-home { display: flex; flex-direction: column; gap: var(--space-16); min-inline-size: 0; }
+.md-home-pc { flex: none; inline-size: 420px; box-sizing: border-box; padding: var(--space-24); background: var(--surface); overflow-y: auto; }
+.md-home-phone { flex: 1; padding-block-start: var(--space-8); }
+.md-head { position: relative; display: flex; align-items: center; gap: var(--space-8); }
+.md-head h1 { flex: 1; min-inline-size: 0; margin: 0; color: var(--ink); }
+.md-head .icon-button { margin-inline-end: -12px; }
+.md-home-phone .md-head { block-size: 40px; }
+.md-home-phone .md-head .icon-button { margin-inline-end: -4px; }
+.md-home-phone .inbox-bell { block-size: 40px; padding: var(--space-8); }
+.md-head .menu-anchor { position: static; }
+.md-menu { inset-block-start: calc(100% - 2px); inset-inline: auto 0; inline-size: 280px; padding: var(--space-8) 0; border-radius: var(--radius-card); }
+.md-menu .menu-row { block-size: 48px; gap: var(--space-12); padding: 0 var(--space-16); border-radius: 0; }
+.md-menu .menu-row > .md-menu-count { flex: none; color: var(--copy); }
+.md-note { margin: 0; max-inline-size: none; }
+.md-segments { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.md-segments .pq-segment { flex: none; white-space: nowrap; }
+.md-albums { display: flex; flex-direction: column; gap: var(--space-16); }
+.md-album-card { display: flex; flex-direction: column; gap: var(--space-8); padding: 0; border: 0; background: none; color: var(--ink); font-family: inherit; text-align: start; cursor: pointer; }
+.md-home-pc .md-album-card { padding: var(--space-12); border-radius: 10px; transition: background-color var(--t-micro); }
+.md-home-pc .md-album-card:hover { background: color-mix(in srgb, var(--raised) 50%, transparent); }
+.md-home-pc .md-album-card[aria-current="true"] { background: var(--raised); }
+.md-album-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.md-home-phone .md-album-card:focus-visible { outline-offset: 4px; border-radius: var(--radius-tag); }
+.md-album-name { overflow-wrap: anywhere; }
+.md-album-line { color: var(--copy); }
+.md-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+.md-strip .md-tile { border-radius: 4px; }
+.md-home-pc .md-strip .md-tile { aspect-ratio: auto; block-size: 52px; }
+.md-tile { position: relative; display: block; aspect-ratio: 1; overflow: hidden; background: var(--raised); }
+.md-tile img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+/* A video's length on its picture: on the page colour, so it reads on any picture. */
+.md-length { position: absolute; inset-block-end: 8px; inset-inline-start: 8px; padding: 2px var(--space-8); border-radius: 6px; background: var(--page); color: var(--ink); font: 400 12px/16px var(--font-mono); }
+.md-bar { position: sticky; inset-block-end: calc(64px + env(safe-area-inset-bottom)); margin: auto calc(-1 * var(--space-16)) calc(-1 * var(--space-16)); padding: var(--space-12) var(--space-20) var(--space-8); background: var(--surface); border-block-start: 1px solid var(--hairline); }
+.md-bar .btn { inline-size: 100%; }
+.md-album { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; }
+.md-album-pc { gap: var(--space-16); padding: var(--space-24) var(--space-32); overflow-y: auto; }
+.md-album-phone { gap: var(--space-12); padding-block-end: var(--space-16); }
+.md-album-phone > nav { margin-block-end: calc(-1 * var(--space-12)); }
+.md-album-text { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
+.md-album-text h1, .md-album-text h2, .md-album-text p { margin: 0; overflow-wrap: anywhere; }
+.md-album-text p { color: var(--copy); }
+.md-album-phone .md-album-text { gap: var(--space-4); padding: var(--space-4) var(--space-16) 0; }
+.md-album-pc .md-album-head { display: flex; align-items: center; gap: var(--space-8); }
+.md-album-pc .md-album-text { flex: 1; }
+.md-tools { display: flex; gap: var(--space-8); }
+.md-tools .btn { flex: none; }
+.md-album-phone .md-tools, .md-album-phone .md-segments { padding-inline: var(--space-16); overflow-x: auto; scrollbar-width: none; }
+.md-album-phone .md-note, .md-album-phone .md-loading { margin-inline: var(--space-16); }
+.md-wall { display: grid; }
+.md-album-pc .md-wall { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: var(--space-4); }
+.md-album-phone .md-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+.md-loading { display: flex; flex-direction: column; gap: var(--space-8); }
+.md-album-pc .md-loading { gap: var(--space-16); }
+.md-loading .sk-picture { max-inline-size: 313px; }
+.md .state-block, .md-home .state-block, .md-album .state-block { margin-block-start: var(--space-24); }

@@ -23,6 +23,14 @@ struct Failed {
 }
 
 /// The function's error code, or D-500 when it answered something unexpected.
+/// The address of a picture's small copy in Media (P5.01).
+pub(crate) fn media_url(item: &str) -> String {
+    format!(
+        "{}/api/photo?media={item}",
+        server_url().trim_end_matches('/')
+    )
+}
+
 pub(crate) async fn code_of(res: reqwest::Response) -> ErrorCode {
     res.json::<Failed>()
         .await
