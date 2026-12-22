@@ -41,6 +41,7 @@ pub mod public_profile;
 pub mod publish;
 pub mod question_editor;
 pub mod reorder;
+pub mod review;
 pub mod search;
 pub mod seats;
 pub mod sessions;

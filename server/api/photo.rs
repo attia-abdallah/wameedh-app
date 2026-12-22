@@ -1,6 +1,6 @@
 //! GET /api/photo?person=<id>: the 256 px profile photo, to a signed-in person allowed
 //! to see it. `?media=<id>`: the small copy of a picture in Media (P5.01), to whoever may
-//! see it, a visitor included. Never a Drive link.
+//! see it, a visitor included; `&size=large` the same picture large (P5.03). Never a Drive link.
 
 use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
 use wameedh_server::drive::Drive;
@@ -29,7 +29,11 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
         };
         let drive = Drive::connect(&client).await?;
         let db = Service::new(&client)?;
-        let bytes = photo::show_media(&drive, &db, viewer.as_deref(), &item).await?;
+        let bytes = if query_param(&req, "size").as_deref() == Some("large") {
+            photo::show_large(&drive, &db, viewer.as_deref(), &item).await?
+        } else {
+            photo::show_media(&drive, &db, viewer.as_deref(), &item).await?
+        };
         return bytes_response(bytes, "image/jpeg", origin.as_deref())
             .map_err(|_| wameedh_server::SERVER);
     }

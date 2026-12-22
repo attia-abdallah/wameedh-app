@@ -1740,3 +1740,71 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .mu-bar { position: fixed; inset-inline: 0; inset-block-end: 0; max-inline-size: none; display: flex; gap: var(--space-12); padding: var(--space-12) var(--space-20) calc(var(--space-8) + 24px); background: var(--page); border-block-start: 1px solid var(--hairline); }
 .mu-bar > .btn { flex: 1 0 auto; }
 .mu-bar > .btn-quiet:not(:last-child) ~ .btn { flex: none; }
+
+/* P5.03 Review: the picture with its keys under it, what goes with it at the side
+   (162:3428); Grid rates a selection (162:3934). A phone has one picture a screen. */
+.rv { flex: 1; min-inline-size: 0; }
+.rv-pc { display: flex; min-block-size: 0; }
+.rv-main { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-24) var(--space-32); }
+.rv-phone { display: flex; flex-direction: column; gap: var(--space-12); padding: 0 var(--space-16) var(--space-24); }
+.rv-phone > .give-nav { display: flex; margin-inline: calc(-1 * var(--space-16)); margin-block-end: -8px; }
+.rv-phone.rv-selecting { padding-block-end: 112px; }
+.rv-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); }
+.rv-spacer { flex: 1; }
+.rv-top .rv-spacer { flex: 1 0 0; }
+.rv-head { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
+.rv-head h1, .rv-head p, .rv-name, .rv-by, .rv-tip { margin: 0; }
+.rv-line { color: var(--copy); overflow-wrap: anywhere; }
+.rv-pc .rv-line { display: flex; flex-direction: column; min-block-size: 40px; }
+.rv-shows { flex-wrap: nowrap; }
+.rv .pq-segment { flex: none; white-space: nowrap; }
+.rv-view[aria-selected="true"] { box-shadow: inset 0 0 0 1px var(--ink); border-color: var(--ink); }
+.rv-note { max-inline-size: none; }
+.rv-stage { position: relative; flex: none; aspect-ratio: 3 / 2; max-block-size: max(280px, calc(100dvh - 348px)); overflow: hidden; border-radius: var(--radius-tag); background: var(--surface); touch-action: pan-y; }
+.rv-phone .rv-stage { max-block-size: none; }
+.rv-stage img { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.rv-arrow { position: absolute; inset-block-start: calc(50% - 24px); inline-size: 48px; block-size: 48px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--radius-control); background: var(--photo-plate); color: var(--on-photo); cursor: pointer; }
+.rv-arrow:disabled { visibility: hidden; }
+.rv-previous { inset-inline-start: var(--space-16); }
+.rv-next { inset-inline-end: var(--space-16); }
+.rv-keys, .rv-more { display: flex; gap: var(--space-8); }
+.rv-key { flex: none; display: flex; align-items: center; justify-content: center; gap: var(--space-12); block-size: 42px; padding: 0 var(--space-12); border: 1px solid var(--stroke); border-radius: var(--radius-chip); background: var(--surface); color: var(--copy); font-family: inherit; cursor: pointer; transition: background-color var(--t-micro); }
+.rv-letter { color: var(--ink); font: 600 18px/24px var(--font-mono); }
+.rv-key:hover { background: var(--raised); }
+.rv-key-on, .rv-key-on:hover { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.rv-key-on .rv-letter { color: inherit; }
+.rv-phone .rv-keys .rv-key { flex: 1; }
+.rv-arrow:focus-visible, .rv-key:focus-visible, .rv-thumb:focus-visible, .rv-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rv-strip { position: relative; flex: none; display: flex; gap: var(--space-4); overflow-x: auto; scrollbar-width: none; }
+.rv-thumb, .rv-cell { padding: 0; border: 0; background: none; cursor: pointer; }
+.rv-thumb { position: relative; flex: none; inline-size: 72px; block-size: 48px; border-radius: 4px; overflow: hidden; }
+.rv-thumb .md-tile { aspect-ratio: auto; block-size: 48px; }
+.rv-thumb .md-length { display: none; }
+.rv-thumb.rv-rated .md-tile { opacity: .4; }
+.rv-thumb[aria-current="true"] .md-tile { opacity: 1; }
+.rv-thumb[aria-current="true"]::after, .rv-cell[aria-pressed="true"]::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--ink); border-radius: inherit; }
+.rv-hints { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-16); color: var(--copy); }
+.rv-hint { display: flex; align-items: center; gap: var(--space-8); }
+button.rv-hint { padding: 0; border: 0; background: none; color: inherit; font-family: inherit; cursor: pointer; }
+button.rv-hint:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.rv-hint kbd { padding: 2px var(--space-8); border: 1px solid var(--stroke); border-radius: 4px; color: var(--ink); font: 400 12px/16px var(--font-mono); }
+.rv-beside { flex: none; inline-size: 336px; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-24); background: var(--surface); overflow-y: auto; }
+.rv-beside .field-select .field-input { white-space: normal; }
+.rv-name { color: var(--ink); overflow-wrap: anywhere; }
+:dir(rtl) > .rv-name { text-align: right; }
+.rv-by, .rv-tip { color: var(--copy); }
+.rv-wall { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-16) var(--space-8); }
+.rv-phone .rv-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.rv-cell { position: relative; border-radius: var(--radius-tag); overflow: hidden; touch-action: manipulation; -webkit-touch-callout: none; user-select: none; }
+.rv-pc .rv-cell .md-tile { aspect-ratio: 3 / 2; }
+.rv-phone .rv-cell { border-radius: 2px; }
+.rv-cell[aria-pressed="true"]::after { border-width: 3px; }
+.rv-selection { display: flex; align-items: center; gap: var(--space-8); }
+.rv-count { flex: 1; color: var(--ink); }
+.rv-pc .rv-selection { position: sticky; z-index: 1; inset-block-end: var(--space-16); flex: none; padding: var(--space-12) var(--space-16); border-radius: 10px; background: var(--raised); }
+.rv-phone .rv-selection { position: fixed; z-index: 1; inset-inline: 0; inset-block-end: 0; padding: var(--space-12) var(--space-20) calc(var(--space-8) + 24px); border-block-start: 1px solid var(--hairline); background: var(--page); }
+.rv-rows { border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
+.rv-loading { display: flex; flex-direction: column; gap: var(--space-16); }
+/* As tall as the picture, so nothing jumps when it opens. */
+.rv-loading > :first-child { box-sizing: border-box; aspect-ratio: 3 / 2; max-block-size: max(280px, calc(100dvh - 348px)); }
+.rv .state-block { margin-block-start: var(--space-24); }

@@ -1880,3 +1880,74 @@ mu-added-members = { $place }. Les membres les voient une fois triées et partag
 mu-again = Envoyer d’autres
 mu-review = Les trier
 mu-error = Les albums n’ont pas chargé
+
+# P5.03 Review
+rv-title = Relire
+rv-at = { $n } sur { $total }
+rv-said = { $at }. Notée { $rating }, ouverture de la suivante
+rv-open = Non notées
+rv-open-tab = Non notées { $n }
+rv-open-n = { $n ->
+    [one] { $n } non notée
+   *[other] { $n } non notées
+  }
+rv-rated-n = { $n ->
+    [one] { $n } notée
+   *[other] { $n } notées
+  }
+rv-one = Une par une
+rv-grid = Grille
+rv-a = garder, digne d’une couverture
+rv-b = garder
+rv-c = faible
+rv-f = mauvaise
+rv-hide = cacher
+rv-unhide = remontrer
+rv-hide-button = Cacher
+rv-undo = Annuler
+rv-next-button = Suivante
+rv-previous = Photo précédente
+rv-next = Photo suivante
+rv-k-arrows = ← →
+rv-k-rate = A B C F
+rv-k-hide = H
+rv-k-comment = M
+rv-k-esc = Échap
+rv-k-click = Clic, Maj
+rv-k-space = Espace
+rv-h-arrows = précédente, suivante
+rv-h-rate = noter et continuer
+rv-h-comment = commenter
+rv-h-leave = quitter
+rv-h-select = sélectionner
+rv-h-rate-all = noter la sélection
+rv-h-open = en ouvrir une
+rv-by = Par { $name }, { $at }
+rv-who = Qui peut la voir
+rv-comment = Commentaire
+rv-hid = Cachée. Elle n’apparaît plus que dans Cachées. Ctrl+Z la remet
+rv-hid-phone = Cachée. Elle n’apparaît plus que dans Cachées
+rv-all-rated = { $n ->
+    [one] La seule est notée
+   *[other] Les { $n } sont notées
+  }
+rv-hidden-n = { $n ->
+    [one] { $n } cachée.
+   *[other] { $n } cachées.
+  }
+rv-comma = {", "}
+rv-nothing = Rien à relire
+rv-back = Retour à l’album
+rv-back-media = Retour aux médias
+rv-none-hidden = Rien de caché dans cet album
+rv-not-saved = { $n ->
+    [one] Le dernier changement n’a pas été enregistré. Il est gardé ici et renvoyé. Erreur { $code }
+   *[other] Les { $n } dernières notes n’ont pas été enregistrées. Elles sont gardées ici et renvoyées. Erreur { $code }
+  }
+rv-offline = Tu es hors ligne. Les notes sont gardées et envoyées à ton retour
+rv-selected = { $n ->
+    [one] { $n } sélectionnée
+   *[other] { $n } sélectionnées
+  }
+rv-tip = Appuie longuement pour sélectionner, puis note-les ensemble
+rv-error = Les photos n’ont pas chargé

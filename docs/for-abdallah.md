@@ -23,6 +23,23 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 **Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
 
+## To review: Review (P5.03, 22 Dec)
+Whoever edits pictures rates them A, B, C or F, hides one, says who can see it and leaves a comment. Open it from Media, from an album, or with "Review them" after an upload. On PC the keys do everything (they are written under the picture); on a phone, tap a letter or swipe.
+
+To see: `#review-full`, `#review-grid`, `#review-hidden`, `#review-done`, `#review-unsaved` (add `-phone`, `-ar`).
+- **Try it with real pictures:** the keys, going on, undo and the selection were tried on the stand-in pictures only, not with an account or on a phone. On your S24+, please try the swipe and touch and hold.
+- **Not there yet:** Filter, who is on the picture and Tag people have their own screens later in this phase. A video shows its first picture and its length; it plays once the picture page is built (next).
+- **Different from Figma:** the chosen filter is lit in Grid; the drawing leaves all three plain.
+
+Decisions taken (overrule any):
+- **Review from Media opens the album with the newest picture waiting.** From an album it takes the session you are looking at.
+- **A rating opens the next picture not rated.** A second key pressed fast goes to that next picture, never over the one just rated.
+- **Ctrl+Z undoes the last rating or hide,** a whole selection too. One step back, no more. On a phone, Undo puts a hidden picture back.
+- **Ratings wait on the device** when the connection drops or the app is closed, and are sent by themselves.
+- **C and F pictures still show to members** unless they are hidden: the rating is for the team, Hide is what takes one away.
+- **The comment is for the media team only;** members never see it. 500 characters at most.
+- **The large picture is drawn by Drive** at 1600 on its longest side, so iPhone pictures (HEIC) show too.
+
 ## To review: uploading pictures and videos (P5.02, 22 Dec)
 Media has its Upload button, for whoever edits pictures. Where, check, upload, done; the files go straight to the club Drive, in the workshop's folder under Media, then its session.
 
@@ -31,7 +48,7 @@ To see: `#upload-where`, `#upload-check`, `#upload-going`, `#upload-failed`, `#u
 - **You can leave the page while it uploads,** but not close the app: closing it stops what is left, and those files have to be chosen again. Going on after closing needs the phone's own background upload, which I put for later.
 - **Different from Figma:** on PC there is a back arrow above the steps, otherwise there is no way back from step 2. "Who can see them" is taller when its answer takes two lines; in Figma the words spill out of the box.
 - **Fixed in Figma:** "Choose an album" under the empty Album field (it said "Pick your level to apply to this workshop").
-- **"Review them" after an upload** shows once Review is built (next).
+- **"Review them" after an upload** opens Review on the album and session just added to.
 
 Decisions taken (overrule any):
 - **Members see a picture only once it's rated** in Review, as the Done screen says. Until then only the media team sees it. This also changes Media itself, which showed them right away.
@@ -46,7 +63,7 @@ Decisions taken (overrule any):
 **"Don't want to appear in posts" is not a main section of Media (you, 22 Dec).** Media opens on the albums; that list sits in the ⋯ menu, as drawn. Done.
 
 To see: `#media-full`, `#media-menu`, `#media-empty`, `#album-full-phone`, `#album-member-phone` (add `-phone`, `-ar`).
-- **Only what works shows in the app:** Review, Hidden, Filter, Export and the search have no button until their own screens are built (next in this phase). Upload is built now (above).
+- **Only what works shows in the app:** Hidden, Filter, Export and the search have no button until their own screens are built (next in this phase). Upload and Review are built now (above).
 - **Different from Figma:** the ⋯ menu also shows while Media is empty, loading or didn't load, otherwise "Don't want to appear in posts" couldn't be opened. While an album loads, its buttons and sessions appear with it.
 - **Upload limits open from Media too (you, 22 Dec).** They are in Media's ⋯ menu, only for people with the Media settings power, and still in Settings. Drawn in Figma in every language and theme.
 - **Tapping Manage again** on a phone goes back to the list of tools (the drawing has no back arrow on Media).

@@ -1931,3 +1931,74 @@ mu-added-members = { $place }. يراها الأعضاء بعد مراجعتها
 mu-again = ارفع المزيد
 mu-review = راجعها
 mu-error = لم تُحمَّل الألبومات
+
+# P5.03 Review
+rv-title = مراجعة
+rv-at = { $n } من { $total }
+rv-said = { $at }. قُيّمت { $rating }، تُفتح التالية
+rv-open = غير مقيّمة
+rv-open-tab = غير مقيّمة { $n }
+rv-open-n = { $n } دون تقييم
+rv-rated-n = قُيّمت { $n }
+rv-one = واحدًا واحدًا
+rv-grid = شبكة
+rv-a = تُحفظ، تصلح غلافًا
+rv-b = تُحفظ
+rv-c = ضعيفة
+rv-f = سيئة
+rv-hide = إخفاء
+rv-unhide = إظهار
+rv-hide-button = أخفِ
+rv-undo = تراجع
+rv-next-button = التالي
+rv-previous = الصورة السابقة
+rv-next = الصورة التالية
+rv-k-arrows = → ←
+rv-k-rate = A B C F
+rv-k-hide = H
+rv-k-comment = M
+rv-k-esc = Esc
+rv-k-click = نقرة، Shift
+rv-k-space = مسافة
+rv-h-arrows = السابقة، التالية
+rv-h-rate = قيّم وتابع
+rv-h-comment = تعليق
+rv-h-leave = خروج
+rv-h-select = تحديد
+rv-h-rate-all = قيّم المحدد
+rv-h-open = افتح واحدة
+rv-by = بعدسة { $name }، { $at }
+rv-who = من يمكنه رؤيتها
+rv-comment = تعليق
+rv-hid = أُخفيت. تظهر الآن في المخفية فقط. Ctrl+Z يعيدها
+rv-hid-phone = أُخفيت. تظهر الآن في المخفية فقط
+rv-all-rated = { $n ->
+    [one] قُيّمت الصورة الوحيدة
+    [two] قُيّمت الصورتان
+   *[other] قُيّمت الـ { $n } كلها
+  }
+rv-hidden-n = { $n ->
+    [one] واحدة مخفية.
+    [two] اثنتان مخفيتان.
+   *[other] { $n } مخفية.
+  }
+rv-comma = {"، "}
+rv-nothing = لا شيء للمراجعة
+rv-back = عد إلى الألبوم
+rv-back-media = عد إلى الإعلام
+rv-none-hidden = لا شيء مخفي في هذا الألبوم
+rv-not-saved = { $n ->
+    [one] لم يُحفظ آخر تغيير. يبقى هنا ويُرسل مجددًا. الخطأ { $code }
+    [two] لم يُحفظ آخر تقييمين. يبقيان هنا ويُرسلان مجددًا. الخطأ { $code }
+    [few] لم تُحفظ آخر { $n } تقييمات. تبقى هنا وتُرسل مجددًا. الخطأ { $code }
+   *[other] لم يُحفظ آخر { $n } تقييمًا. تبقى هنا وتُرسل مجددًا. الخطأ { $code }
+  }
+rv-offline = أنت دون اتصال. تُحفظ التقييمات وتُرسل عند عودتك
+rv-selected = { $n ->
+    [one] واحدة محددة
+    [two] اثنتان محددتان
+    [few] { $n } محددة
+   *[other] { $n } محددة
+  }
+rv-tip = المس مطولًا للتحديد، ثم قيّمها معًا
+rv-error = لم تُحمَّل الصور

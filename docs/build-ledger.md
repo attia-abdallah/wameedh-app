@@ -518,8 +518,20 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.02 Upload | error, some failed | phone, pc | 160:1585 / 161:3678 | yes | 22 Dec: `#upload-failed` |
 | P5.02 Upload | error, Drive refused | phone, pc | 160:1667 / 161:3834 | yes | 22 Dec: `#upload-drive-phone`; PC not compared |
 | P5.02 Upload | offline | phone, pc | 160:1747 / 161:3988 | yes | 22 Dec: `#upload-offline-phone`; PC not compared |
-| P5.02 Upload | 4 done | phone, pc | 160:1320 / 161:2753 | yes | 22 Dec: `#upload-done`. Review them comes with P5.03 |
+| P5.02 Upload | 4 done | phone, pc | 160:1320 / 161:2753 | yes | 22 Dec: `#upload-done` |
 | P5.02 Upload | done, member sees it later | phone | 160:1827 | yes | 22 Dec: `#upload-member-phone`; not compared |
+| P5.03 Review | full | phone, pc | 162:4417 / 162:3428 | yes | 22 Dec: `#review-full`, `-ar`. Filter comes with P5.12, On the picture and Tag people with P5.06 |
+| P5.03 Review | grid, some selected | phone, pc | 177:22945 / 162:3934 | yes | 22 Dec: `#review-select-phone`, `#review-grid`, `-ar`. The chosen filter is lit; the drawing leaves it plain |
+| P5.03 Review | grid | phone | 177:22853 | yes | 22 Dec: `#review-grid-phone` |
+| P5.03 Review | rated A, opening the next | phone, pc | 162:6047 / 162:4475 | yes | 22 Dec: `#review-rated`; phone not compared |
+| P5.03 Review | hidden | phone, pc | 162:6104 / 162:4662 | yes | 22 Dec: `#review-hidden`; built from the frame’s words and sizes, not compared side by side |
+| P5.03 Review | commenting | pc | 162:4855 | yes | 22 Dec: `#review-comment`; not compared |
+| P5.03 Review | all rated | phone, pc | 162:6167 / 162:5047 | yes | 22 Dec: `#review-done`; not compared side by side |
+| P5.03 Review | nothing hidden | pc | 162:5245 | yes | 22 Dec: `#review-none`; not compared side by side |
+| P5.03 Review | loading | phone, pc | 162:6235 / 162:5450 | yes | 22 Dec: `#review-loading`; the count shows once it is known |
+| P5.03 Review | error, not saved | phone, pc | 162:6308 / 162:5661 | yes | 22 Dec: `#review-unsaved`; not compared side by side |
+| P5.03 Review | offline | phone, pc | 162:6371 / 162:5854 | yes | 22 Dec: `#review-offline`; not compared |
+| P5.03 Review | a video | phone, pc | 379:30854 / 379:30637 | no | 22 Dec: partly: its picture and length. It plays once P5.04 is built |
 | P5.11 Don't want to appear in posts | full | phone | 175:101215 | yes | 22 Dec: `#np-full-phone` |
 | P5.11 Don't want to appear in posts | 1 add, find | phone | 175:101269 | yes | 22 Dec: `#np-find-phone` |
 | P5.11 Don't want to appear in posts | 2 add, reason | phone | 175:101317 | yes | 22 Dec: `#np-reason-phone` |

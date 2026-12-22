@@ -1874,3 +1874,62 @@ mu-added-members = { $place }. Members see them once they’re reviewed and shar
 mu-again = Upload more
 mu-review = Review them
 mu-error = The albums didn’t load
+
+# P5.03 Review
+rv-title = Review
+rv-at = { $n } of { $total }
+rv-said = { $at }. Rated { $rating }, opening the next
+rv-open = Not rated
+rv-open-tab = Not rated { $n }
+rv-open-n = { $n } not rated
+rv-rated-n = { $n } rated
+rv-one = One by one
+rv-grid = Grid
+rv-a = keep, cover-worthy
+rv-b = keep
+rv-c = weak
+rv-f = bad
+rv-hide = hide
+rv-unhide = show again
+rv-hide-button = Hide
+rv-undo = Undo
+rv-next-button = Next
+rv-previous = Previous picture
+rv-next = Next picture
+rv-k-arrows = ← →
+rv-k-rate = A B C F
+rv-k-hide = H
+rv-k-comment = M
+rv-k-esc = Esc
+rv-k-click = Click, Shift
+rv-k-space = Space
+rv-h-arrows = previous, next
+rv-h-rate = rate and go on
+rv-h-comment = comment
+rv-h-leave = leave
+rv-h-select = select
+rv-h-rate-all = rate the selection
+rv-h-open = open one
+rv-by = By { $name }, { $at }
+rv-who = Who can see it
+rv-comment = Comment
+rv-hid = Hidden. It shows only under Hidden now. Ctrl+Z puts it back
+rv-hid-phone = Hidden. It shows only under Hidden now
+rv-all-rated = { $n ->
+    [one] The only one is rated
+   *[other] All { $n } are rated
+  }
+rv-hidden-n = { $n } hidden.
+rv-comma = {", "}
+rv-nothing = Nothing to review
+rv-back = Back to the album
+rv-back-media = Back to Media
+rv-none-hidden = Nothing hidden in this album
+rv-not-saved = { $n ->
+    [one] The last change didn’t save. It’s kept here and sent again. Error { $code }
+   *[other] The last { $n } ratings didn’t save. They’re kept here and sent again. Error { $code }
+  }
+rv-offline = You’re offline. Ratings are kept and sent when you’re back
+rv-selected = { $n } selected
+rv-tip = Touch and hold to select, then rate them together
+rv-error = The pictures didn’t load

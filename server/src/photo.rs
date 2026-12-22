@@ -180,6 +180,33 @@ pub async fn show_media(
     drive.download(id).await
 }
 
+/// A picture's or video's longest side when it is looked at (P5.03).
+const LARGE: u32 = 1600;
+
+/// The same picture drawn large by Drive, so a HEIC and a video's first frame show too and the
+/// answer stays under Vercel's 4.5 MB; its small copy while Drive has none.
+pub async fn show_large(
+    drive: &Drive,
+    db: &Service,
+    viewer: Option<&str>,
+    item: &str,
+) -> Result<Vec<u8>, Fail> {
+    if !is_uuid(item) {
+        return Err(NOT_ALLOWED);
+    }
+    let v = db
+        .json(
+            db.request(reqwest::Method::POST, "rpc/media_original")
+                .json(&json!({ "viewer": viewer, "item": item })),
+        )
+        .await?;
+    let id = v.as_str().ok_or(Fail::new(404, "W-404"))?;
+    match drive.preview(id, LARGE).await {
+        Some(bytes) if bytes.len() < 4_000_000 => Ok(bytes),
+        _ => show_media(drive, db, viewer, item).await,
+    }
+}
+
 pub fn is_uuid(s: &str) -> bool {
     s.len() == 36
         && s.chars().enumerate().all(|(i, c)| {

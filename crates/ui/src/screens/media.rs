@@ -51,7 +51,8 @@ pub struct Thumbs {
 #[derive(Clone, Copy, Default)]
 pub struct MediaTools {
     pub upload: Option<Callback<()>>,
-    pub review: Option<Callback<()>>,
+    /// From an album, with the session shown.
+    pub review: Option<Callback<Option<String>>>,
     pub hidden: Option<Callback<()>>,
     pub search: Option<RwSignal<String>>,
     pub filter: Option<Callback<()>>,
@@ -160,7 +161,7 @@ fn offline_note(lang: Lang, key: &str) -> impl IntoView + use<> {
 }
 
 #[component]
-fn MediaTile(tile: Tile, thumbs: Thumbs) -> impl IntoView {
+pub(crate) fn MediaTile(tile: Tile, thumbs: Thumbs) -> impl IntoView {
     type Watching = (
         web_sys::IntersectionObserver,
         Closure<dyn FnMut(js_sys::Array, web_sys::IntersectionObserver)>,
@@ -291,7 +292,7 @@ pub fn MediaHomeScreen(
                 <div class="pq-segments md-segments">
                     <button type="button" class="pq-segment t-label" aria-selected="true">{t(lang, "md-albums", None)}</button>
                     {tools.review.map(|go| view! {
-                        <button type="button" class="pq-segment t-label" on:click=move |_| go.run(())>
+                        <button type="button" class="pq-segment t-label" on:click=move |_| go.run(None)>
                             {counted(lang, "md-to-review", "md-to-review-n", review)}
                         </button>
                     })}
@@ -418,7 +419,7 @@ pub fn AlbumScreen(
             } else {
                 ButtonKind::Secondary
             };
-            view! { <Button label=counted(lang, "md-review", "md-review-n", n) kind=kind on_click=go /> }
+            view! { <Button label=counted(lang, "md-review", "md-review-n", n) kind=kind on_click=Callback::new(move |_| go.run(session.get_untracked())) /> }
         });
         let filter = tools.filter.map(
             |go| view! { <Button label=tr("md-filter") kind=ButtonKind::Quiet on_click=go /> },
@@ -558,12 +559,10 @@ pub fn AlbumScreen(
     }
 }
 
-/// Debug pages: `#media-{full,menu,loading,empty,error,offline,long}` and
-/// `#album-{full,member,loading,session,error,offline}`, with the design's stand-in pictures.
+/// Debug pages: the design's stand-in pictures. A tile's id is its picture's number, then
+/// its place: "14.b1".
 #[cfg(debug_assertions)]
-#[component]
-pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
-    use crate::screens::shell::{PcShell, PhoneShell, TabId, Tool, Who, use_pc};
+pub(crate) fn debug_thumbs() -> Thumbs {
     const PICTURES: [&[u8]; 24] = [
         include_bytes!("../../assets/debug-media/01.jpg"),
         include_bytes!("../../assets/debug-media/02.jpg"),
@@ -590,9 +589,8 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
         include_bytes!("../../assets/debug-media/23.jpg"),
         include_bytes!("../../assets/debug-media/24.jpg"),
     ];
-    // A tile's id is its picture's number, then its place: "14.b1".
     let urls = RwSignal::new(HashMap::new());
-    let thumbs = Thumbs {
+    Thumbs {
         urls,
         want: Callback::new(move |id: String| {
             let n = id.split('.').next().and_then(|n| n.parse::<usize>().ok());
@@ -605,7 +603,16 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
                 });
             }
         }),
-    };
+    }
+}
+
+/// Debug pages: `#media-{full,menu,loading,empty,error,offline,long}` and
+/// `#album-{full,member,loading,session,error,offline}`, with the design's stand-in pictures.
+#[cfg(debug_assertions)]
+#[component]
+pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
+    use crate::screens::shell::{PcShell, PhoneShell, TabId, Tool, Who, use_pc};
+    let thumbs = debug_thumbs();
     let tiles = |of: &str, list: &[(u32, u32)]| -> Vec<Tile> {
         list.iter()
             .enumerate()
@@ -745,7 +752,7 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
     let nothing = Callback::new(|_| ());
     let tools = MediaTools {
         upload: Some(nothing),
-        review: Some(nothing),
+        review: Some(Callback::new(|_| ())),
         hidden: Some(nothing),
         search: Some(RwSignal::new(String::new())),
         filter: Some(nothing),

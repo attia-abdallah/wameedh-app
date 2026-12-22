@@ -1291,6 +1291,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::no_posts::NoPostsPreview state=state /></main> }
             .into_any();
     }
+    // address: #review-{full,grid,select,rated,hidden,comment,done,none,loading,error,unsaved,offline,video}[-ar|-fr][-day][-phone] | P5.03 Review | Figma's 61 pictures, 43 not rated (162:3428) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#review-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::review::ReviewPreview state=state /></main> }
+            .into_any();
+    }
     // address: #upload-{where,noalbum,other,over,check,big,wrong,going,video,failed,drive,offline,done,member,loading,error}[-ar|-fr][-day][-phone] | P5.02 Upload pictures | Figma's 12 pictures (160:1138) and 7 files (161:1353) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -3948,6 +3976,88 @@ fn AppShell(
         }
         who
     });
+    // P5.03 Review, for whoever edits pictures.
+    use crate::screens::review::{ReviewScreen, ReviewState, Reviews};
+    let rv = Reviews::new();
+    // The album and session under review; no album is the newest that waits.
+    let rv_open = RwSignal::new(None::<(Option<String>, Option<String>)>);
+    let rv_asked = StoredValue::new(Vec::<String>::new());
+    let rv_urls = RwSignal::new(std::collections::HashMap::<String, String>::new());
+    let rv_large = Thumbs {
+        urls: rv_urls,
+        want: Callback::new(move |id: String| {
+            if rv_asked.with_value(|a| a.contains(&id)) {
+                return;
+            }
+            rv_asked.update_value(|a| a.push(id.clone()));
+            // The last dozen are kept: an album of large pictures would fill a phone's memory.
+            let old = rv_asked
+                .try_update_value(|a| (a.len() > 12).then(|| a.remove(0)))
+                .flatten();
+            if let Some(url) = old.and_then(|o| rv_urls.try_update(|m| m.remove(&o)).flatten()) {
+                let _ = web_sys::Url::revoke_object_url(&url);
+            }
+            leptos::task::spawn_local(async move {
+                let got = match (crate::session::supa(), account.session.get_untracked()) {
+                    (Some(supa), Some(s)) => supa.media_large(&s, &id).await.ok(),
+                    _ => None,
+                };
+                match got.and_then(|b| crate::screens::public_profile::bytes_url(&b)) {
+                    Some(u) if rv_asked.with_value(|a| a.contains(&id)) => rv_urls.update(|m| {
+                        m.insert(id, u);
+                    }),
+                    Some(u) => {
+                        let _ = web_sys::Url::revoke_object_url(&u);
+                    }
+                    None => rv_asked.update_value(|a| a.retain(|x| *x != id)),
+                }
+            });
+        }),
+    };
+    let load_rv = move || {
+        let Some((album, of)) = rv_open.get_untracked() else {
+            return;
+        };
+        rv.state.set(ReviewState::Loading);
+        leptos::task::spawn_local(async move {
+            let got = match (crate::session::supa(), account.session.get_untracked()) {
+                (Some(supa), Some(s)) => {
+                    supa.media_review(&s, album.as_deref(), of.as_deref()).await
+                }
+                _ => Err(wameedh_core::ErrorCode::D503),
+            };
+            // Stale: left, or another one opened, while it loaded.
+            if rv_open.with_untracked(|o| *o != Some((album, of))) {
+                return;
+            }
+            match got {
+                Ok(r) => rv.show(r),
+                Err(code) => rv.state.set(ReviewState::Error(code.as_str().into())),
+            }
+        });
+    };
+    let open_rv = move |album: Option<String>, of: Option<String>| {
+        rv_open.set(Some((album, of)));
+        load_rv();
+    };
+    // Each account's own marks: what waited when the app was closed is sent now.
+    Effect::new(move |was: Option<Option<String>>| {
+        let who = account
+            .session
+            .with(|s| s.as_ref().map(|s| s.user.id.clone()));
+        if was.as_ref() != Some(&who) {
+            rv_open.set(None);
+            for u in rv_urls.get_untracked().values() {
+                let _ = web_sys::Url::revoke_object_url(u);
+            }
+            rv_urls.set(Default::default());
+            rv_asked.set_value(Vec::new());
+            rv.state.set(ReviewState::Loading);
+            rv.restore(who.as_deref().unwrap_or_default());
+            rv.send(account);
+        }
+        who
+    });
     let mu_screen = move |phone: bool| {
         view! {
             <UploadMedia uploads=mu phone=phone offline=offline today=wh_today.iso() on_send=mu_send
@@ -3955,10 +4065,37 @@ fn AppShell(
                 on_back=Callback::new(move |_| {
                     mu_open.set(false);
                     if mu.step.get_untracked() == Step::Sending && !mu.going() { mu.again() }
+                })
+                on_review=Some(Callback::new(move |_| {
+                    let of = mu.session.get_untracked();
+                    mu_open.set(false);
+                    open_rv(Some(mu.album.get_untracked()), Some(of).filter(|s| s.len() == 36));
+                    mu.again();
+                })) />
+        }
+    };
+    let rv_screen = move |phone: bool| {
+        view! {
+            <ReviewScreen reviews=rv phone=phone offline=offline thumbs=md_thumbs large=rv_large
+                on_mark=Callback::new(move |_| rv.send(account))
+                on_retry=Callback::new(move |_| load_rv())
+                on_leave=Callback::new(move |album: Option<String>| {
+                    rv_open.set(None);
+                    let card = album.and_then(|id| md_state.with_untracked(|s| match s {
+                        MediaState::Ready(h) => h.albums.iter().find(|a| a.id == id).cloned(),
+                        _ => None,
+                    }));
+                    load_md();
+                    match card {
+                        Some(c) => md_pick.run(c),
+                        None => if let Some(c) = md_open.get_untracked() { load_album(c.id) },
+                    }
                 }) />
         }
     };
+    let reviews_too = move || account.powers.with(|p| p.get("pictures").edit);
     let md_tools = move || MediaTools {
+        review: reviews_too().then(|| Callback::new(move |_| open_rv(None, None))),
         upload: account
             .powers
             .with(|p| p.get("pictures").edit)
@@ -3982,7 +4119,12 @@ fn AppShell(
     let md_one = move |phone: bool| {
         view! {
             <AlbumScreen state=md_album known=md_open phone=phone offline=offline
-                tools=md_tools() thumbs=md_thumbs today=wh_today.iso()
+                tools=MediaTools {
+                    review: reviews_too().then(|| Callback::new(move |of| {
+                        open_rv(md_open.with_untracked(|o| o.as_ref().map(|o| o.id.clone())), of)
+                    })),
+                    ..md_tools()
+                } thumbs=md_thumbs today=wh_today.iso()
                 on_retry=Callback::new(move |_| {
                     if let Some(c) = md_open.get_untracked() {
                         md_album.set(AlbumState::Loading);
@@ -5305,6 +5447,7 @@ fn AppShell(
             np_open.set(false);
             md_limits.set(false);
             mu_open.set(false);
+            rv_open.set(None);
             load_md();
             load_np();
         }
@@ -6793,6 +6936,8 @@ fn AppShell(
                             fallback=move || view! { <div class="edit-phone">{person_screen(true)}</div> }>
                         <Show when=move || profile_open.get().is_none()
                             fallback=move || view! { <div class="edit-phone">{profile_screen(true)}</div> }>
+                        <Show when=move || !(rv_open.with(Option::is_some) && phone_tool.get() == Some(Tool::Media))
+                        fallback=move || view! { <div class="edit-phone">{rv_screen(true)}</div> }>
                         <Show when=move || !(mu_open.get() && phone_tool.get() == Some(Tool::Media))
                         fallback=move || view! { <div class="edit-phone">{mu_screen(true)}</div> }>
                     <Show when=move || !md_phone_open.get()
@@ -6875,6 +7020,7 @@ fn AppShell(
                                 </Show>
                             </PhoneShell>
                     </Show>
+                    </Show>
                         </Show>
                         </Show>
                         </Show>
@@ -6901,7 +7047,8 @@ fn AppShell(
                             </Show>
                             <Show when=move || pc_section.get() == "workshop-management">{wm_screen(false)}</Show>
                             <Show when=move || pc_section.get() == "media" && mu_open.get()>{mu_screen(false)}</Show>
-                        <Show when=move || pc_section.get() == "media" && !mu_open.get()>
+                            <Show when=move || pc_section.get() == "media" && rv_open.with(Option::is_some) && !mu_open.get()>{rv_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "media" && !mu_open.get() && rv_open.with(Option::is_none)>
                                 <Show when=move || np_open.get() fallback=move || view! {
                                     <Show when=move || md_limits.get() fallback=move || view! {
     <div class="md">

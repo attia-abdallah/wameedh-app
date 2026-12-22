@@ -68,6 +68,42 @@ pub struct Album {
     pub items: Vec<Tile>,
 }
 
+/// One picture or video in Review (P5.03), with its marks.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct ReviewItem {
+    pub id: String,
+    pub kind: String,
+    #[serde(default)]
+    pub seconds: Option<u32>,
+    /// The file's name.
+    pub name: String,
+    #[serde(default)]
+    pub by: Option<String>,
+    /// When it was added.
+    pub at: String,
+    /// "A", "B", "C" or "F".
+    #[serde(default)]
+    pub rating: Option<String>,
+    pub hidden: bool,
+    /// "album", "board", "media" or "admin".
+    pub shared_with: String,
+    #[serde(default)]
+    pub comment: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct Review {
+    pub album: String,
+    pub name: String,
+    pub kind: String,
+    #[serde(default)]
+    pub session: Option<String>,
+    /// The session's number.
+    #[serde(default)]
+    pub n: Option<u32>,
+    pub items: Vec<ReviewItem>,
+}
+
 /// Where pictures can go (P5.02 step 1).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
 pub struct UploadAlbum {
@@ -125,6 +161,40 @@ impl Supa {
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
     }
 
+    /// P5.03: an album's pictures with their marks, or one session's. No album: the one with
+    /// the newest picture still waiting; `None` when nothing waits.
+    pub async fn media_review(
+        &self,
+        session: &Session,
+        album: Option<&str>,
+        of: Option<&str>,
+    ) -> Result<Option<Review>, ErrorCode> {
+        let v = self
+            .rpc(
+                session,
+                "media_review",
+                json!({ "album": album, "session": of }),
+            )
+            .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P5.03: one change (`rating`, `hidden`, `shared_with` or `comment`) for these pictures.
+    pub async fn media_mark(
+        &self,
+        session: &Session,
+        items: &[String],
+        change: &serde_json::Value,
+    ) -> Result<(), ErrorCode> {
+        self.rpc(
+            session,
+            "media_mark",
+            json!({ "items": items, "change": change }),
+        )
+        .await?;
+        Ok(())
+    }
+
     /// P5.02 step 1: the albums this person adds to, who took them, and the limits.
     pub async fn media_upload_form(&self, session: &Session) -> Result<UploadForm, ErrorCode> {
         let v = self.rpc(session, "media_upload_form", json!({})).await?;
@@ -177,9 +247,20 @@ impl Supa {
 
     /// A picture's small copy as bytes, through the server (never a Drive link).
     pub async fn media_thumb(&self, session: &Session, item: &str) -> Result<Vec<u8>, ErrorCode> {
+        self.media_bytes(session, crate::drive::media_url(item))
+            .await
+    }
+
+    /// The same picture drawn large, 1600 on its longest side, to judge or look at it.
+    pub async fn media_large(&self, session: &Session, item: &str) -> Result<Vec<u8>, ErrorCode> {
+        let url = format!("{}&size=large", crate::drive::media_url(item));
+        self.media_bytes(session, url).await
+    }
+
+    async fn media_bytes(&self, session: &Session, url: String) -> Result<Vec<u8>, ErrorCode> {
         let res = self
             .http
-            .get(crate::drive::media_url(item))
+            .get(url)
             .bearer_auth(&session.access_token)
             .send()
             .await

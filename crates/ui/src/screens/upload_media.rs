@@ -478,7 +478,7 @@ impl Uploads {
     }
 }
 
-async fn pause(ms: i32) {
+pub(crate) async fn pause(ms: i32) {
     let p = js_sys::Promise::new(&mut |ok, _| {
         let _ = window().set_timeout_with_callback_and_timeout_and_arguments_0(&ok, ms);
     });
@@ -501,7 +501,7 @@ pub fn UploadMedia(
     on_send: Callback<()>,
     on_retry: Callback<()>,
     on_back: Callback<()>,
-    /// Review them; none until Review (P5.03) is built.
+    /// Review them (P5.03), on the album and session just added to.
     #[prop(optional_no_strip)]
     on_review: Option<Callback<()>>,
     /// Debug pages: this many files held over the drop zone.
