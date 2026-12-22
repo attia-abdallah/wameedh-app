@@ -54,6 +54,7 @@ pub mod tickets;
 pub mod titles;
 pub mod unlock;
 pub mod upload_limits;
+pub mod upload_media;
 pub mod verify_email;
 pub mod workshop_editor;
 pub mod workshop_management;

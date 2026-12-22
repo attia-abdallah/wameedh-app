@@ -1783,3 +1783,94 @@ md-album-offline = You’re offline. Pictures you opened still show
 md-loading = Loading
 md-picture = Picture
 md-video = Video, { $length }
+
+# P5.02 Upload pictures
+mu-title = Upload pictures
+mu-step-1 = 1 of 3. Where
+mu-step-2 = 2 of 3. Check
+mu-step-3 = 3 of 3. Upload
+mu-done = Done
+mu-album = Album
+mu-album-is = { $name }, { $kind }
+mu-workshop = workshop
+mu-event = event
+mu-competition = competition
+mu-trip = trip
+mu-no-album = Choose an album
+mu-session = Session
+mu-session-day = Session { $n }, { $day }
+mu-no-session = No session
+mu-who = Who can see them
+mu-see-workshop = Everyone who sees this workshop’s media
+mu-see-album = Everyone who sees this album
+mu-see-board = The board
+mu-see-media = The media team
+mu-see-admin = Only the app admin
+mu-photographer = Photographer
+mu-you = { $name } (you)
+mu-other = Other
+mu-other-name = Name, if you know it
+mu-choose = Choose pictures
+mu-choose-files = Choose files
+mu-drop = Drop pictures and videos here
+mu-drop-n = { $n ->
+    [one] Drop to add 1 file
+   *[other] Drop to add { $n } files
+  }
+mu-place = { $name }, session { $n }
+mu-chosen-pictures = { $n ->
+    [one] 1 picture, { $size }
+   *[other] { $n } pictures, { $size }
+  }
+mu-chosen-files = { $n ->
+    [one] 1 file, { $size }
+   *[other] { $n } files, { $size }
+  }
+mu-more = Add more
+mu-send = Upload { $n }
+mu-wrong = { $name } can’t be added. Pictures and videos only: JPG, PNG, HEIC, MP4, MOV. Error F-415
+mu-big-video = { $name } is { $size }. Videos can be up to { $limit }. Error F-413
+mu-big-picture = { $name } is { $size }. Pictures can be up to { $limit }. Error F-413
+mu-going = Uploading { $n } of { $total }
+mu-leave = { $sent } of { $all }. You can leave this screen; the upload goes on.
+mu-waiting = Waiting
+mu-waiting-tile = waiting
+mu-failed = Not uploaded
+mu-stop = Stop the upload
+mu-waiting-net = Waiting for the internet
+mu-offline-phone = { $n ->
+    [one] You’re offline. The last one stays on this phone and uploads when you’re back.
+   *[other] You’re offline. The { $n } left stay on this phone and upload when you’re back.
+  }
+mu-offline-pc = { $n ->
+    [one] You’re offline. The last one stays on this computer and uploads when you’re back.
+   *[other] You’re offline. The { $n } left stay on this computer and upload when you’re back.
+  }
+mu-part-pictures = { $n } of { $total } uploaded
+mu-part-files = { $n } of { $total } uploaded
+mu-stopped = { $n ->
+    [one] 1 stopped before the end. Check your connection and try it again. Error F-500
+   *[other] { $n } stopped before the end. Check your connection and try them again. Error F-500
+  }
+mu-drive = { $n ->
+    [one] Google Drive refused the last one. Try again later; it stays here. Error F-502
+   *[other] Google Drive refused the rest. Try again later; the { $n } left stay here. Error F-502
+  }
+mu-leave-out = Leave them out
+mu-try = { $n ->
+    [one] Try it again
+   *[other] Try the { $n } again
+  }
+mu-added-pictures = { $n ->
+    [one] 1 picture added
+   *[other] { $n } pictures added
+  }
+mu-added-files = { $n ->
+    [one] 1 file added
+   *[other] { $n } files added
+  }
+mu-added-team = { $place }. They’re in Drive and waiting for review.
+mu-added-members = { $place }. Members see them once they’re reviewed and shared.
+mu-again = Upload more
+mu-review = Review them
+mu-error = The albums didn’t load

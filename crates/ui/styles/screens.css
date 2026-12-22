@@ -1693,3 +1693,50 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .md-album-pc .md-loading { gap: var(--space-16); }
 .md-loading .sk-picture { max-inline-size: 313px; }
 .md .state-block, .md-home .state-block, .md-album .state-block { margin-block-start: var(--space-24); }
+
+/* P5.02 Upload pictures: a phone shows the files as tiles of 87 with their state on them
+   (160:1240), PC as rows of 58 with a 56 by 40 picture (161:2280). */
+.mu { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-32) var(--space-48) var(--space-24); box-sizing: border-box; overflow-y: auto; }
+.mu > * { max-inline-size: 720px; }
+.mu:not(.mu-phone) > .give-nav { margin: calc(-1 * var(--space-16)) 0 calc(-1 * var(--space-8)) calc(-1 * var(--space-16)); }
+.mu:not(.mu-phone):dir(rtl) > .give-nav { margin-inline: calc(-1 * var(--space-16)) 0; }
+.mu-phone { padding: 0 var(--space-16) 96px; }
+.mu-phone > .give-nav { margin-inline: calc(-1 * var(--space-16)); margin-block-end: calc(-1 * var(--space-12)); }
+.mu-step, .mu-title, .mu-about, .mu-drop p { margin: 0; }
+.mu-drop p { color: var(--ink); }
+.mu .field-select .field-input { white-space: normal; }
+.mu-step, .mu-about { color: var(--copy); }
+.mu-title { overflow-wrap: anywhere; }
+.mu-note { margin: 0; max-inline-size: 720px; }
+.mu-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16); }
+.mu-phone .mu-form { grid-template-columns: minmax(0, 1fr); }
+.mu-drop { box-sizing: border-box; block-size: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-12); border: 2px dashed var(--stroke); border-radius: var(--radius-control); color: var(--ink); transition: background-color var(--t-micro); }
+.mu-drop-over { background: var(--raised); border-color: var(--ink); }
+.mu-tiles, .mu-rows { list-style: none; margin: 0; padding: 0; }
+.mu-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+.mu-tile { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 4px; }
+.mu-picture { position: relative; display: block; overflow: hidden; background: var(--raised); }
+.mu-tile .mu-picture { inline-size: 100%; block-size: 100%; }
+.mu-picture img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.mu-dim .mu-picture { opacity: .5; }
+.mu-plate { position: absolute; padding: 2px var(--space-8); border-radius: 4px; background: var(--page); color: var(--ink); }
+.mu-state { inset-block-end: 6px; inset-inline-start: 6px; max-inline-size: calc(100% - 12px); box-sizing: border-box; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mu-length { inset-block-start: 6px; inset-inline-start: 6px; font-size: 12px; line-height: 16px; }
+.mu-tick { display: flex; block-size: 14px; }
+.mu-bad { background: var(--error); color: var(--page); inset-inline: 3px; padding-inline: 4px; max-inline-size: none; text-align: center; }
+.mu-progress { position: absolute; inset-inline: 6px; inset-block-end: 2px; block-size: 3px; border-radius: var(--radius-stack); background: var(--page); overflow: hidden; }
+.mu-progress > span { display: block; block-size: 100%; background: var(--ink); }
+.mu-more { align-self: flex-start; }
+.mu-row { display: flex; align-items: center; gap: var(--space-12); min-block-size: 58px; }
+.mu-row .mu-picture { flex: none; inline-size: 56px; block-size: 40px; border-radius: 4px; }
+.mu-file { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; text-align: start; }
+.mu-name { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:dir(rtl) > .mu-name { text-align: right; }
+.mu-size, .mu-row-state { color: var(--copy); }
+.mu-row-state { flex: none; }
+.mu-row-state.mu-on { color: var(--ink); }
+.mu-row-state.mu-row-bad { color: var(--error); }
+.mu-actions { display: flex; justify-content: flex-end; gap: var(--space-8); }
+.mu-bar { position: fixed; inset-inline: 0; inset-block-end: 0; max-inline-size: none; display: flex; gap: var(--space-12); padding: var(--space-12) var(--space-20) calc(var(--space-8) + 24px); background: var(--page); border-block-start: 1px solid var(--hairline); }
+.mu-bar > .btn { flex: 1 0 auto; }
+.mu-bar > .btn-quiet:not(:last-child) ~ .btn { flex: none; }

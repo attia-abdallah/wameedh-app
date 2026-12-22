@@ -1789,3 +1789,94 @@ md-album-offline = Tu es hors ligne. Les photos déjà ouvertes restent visibles
 md-loading = Chargement
 md-picture = Photo
 md-video = Vidéo, { $length }
+
+# P5.02 Upload pictures
+mu-title = Envoyer des photos
+mu-step-1 = 1 sur 3. Où
+mu-step-2 = 2 sur 3. Vérifier
+mu-step-3 = 3 sur 3. Envoyer
+mu-done = Terminé
+mu-album = Album
+mu-album-is = { $name }, { $kind }
+mu-workshop = atelier
+mu-event = événement
+mu-competition = compétition
+mu-trip = sortie
+mu-no-album = Choisis un album
+mu-session = Séance
+mu-session-day = Séance { $n }, { $day }
+mu-no-session = Aucune séance
+mu-who = Qui peut les voir
+mu-see-workshop = Tous ceux qui voient les médias de cet atelier
+mu-see-album = Tous ceux qui voient cet album
+mu-see-board = Le bureau
+mu-see-media = L’équipe médias
+mu-see-admin = Seulement l’admin de l’app
+mu-photographer = Photographe
+mu-you = { $name } (toi)
+mu-other = Autre
+mu-other-name = Son nom, si tu le connais
+mu-choose = Choisir des photos
+mu-choose-files = Choisir des fichiers
+mu-drop = Dépose photos et vidéos ici
+mu-drop-n = { $n ->
+    [one] Dépose pour ajouter { $n } fichier
+   *[other] Dépose pour ajouter { $n } fichiers
+  }
+mu-place = { $name }, séance { $n }
+mu-chosen-pictures = { $n ->
+    [one] { $n } photo, { $size }
+   *[other] { $n } photos, { $size }
+  }
+mu-chosen-files = { $n ->
+    [one] { $n } fichier, { $size }
+   *[other] { $n } fichiers, { $size }
+  }
+mu-more = En ajouter
+mu-send = Envoyer { $n }
+mu-wrong = { $name } ne peut pas être ajouté. Photos et vidéos seulement : JPG, PNG, HEIC, MP4, MOV. Erreur F-415
+mu-big-video = { $name } fait { $size }. Les vidéos peuvent aller jusqu’à { $limit }. Erreur F-413
+mu-big-picture = { $name } fait { $size }. Les photos peuvent aller jusqu’à { $limit }. Erreur F-413
+mu-going = Envoi de { $n } sur { $total }
+mu-leave = { $sent } sur { $all }. Tu peux quitter cet écran ; l’envoi continue.
+mu-waiting = En attente
+mu-waiting-tile = en attente
+mu-failed = Non envoyée
+mu-stop = Arrêter l’envoi
+mu-waiting-net = En attente d’Internet
+mu-offline-phone = { $n ->
+    [one] Tu es hors ligne. La dernière reste sur ce téléphone et s’envoie à ton retour.
+   *[other] Tu es hors ligne. Les { $n } restantes restent sur ce téléphone et s’envoient à ton retour.
+  }
+mu-offline-pc = { $n ->
+    [one] Tu es hors ligne. Le dernier reste sur cet ordinateur et s’envoie à ton retour.
+   *[other] Tu es hors ligne. Les { $n } restants restent sur cet ordinateur et s’envoient à ton retour.
+  }
+mu-part-pictures = { $n } sur { $total } envoyées
+mu-part-files = { $n } sur { $total } envoyés
+mu-stopped = { $n ->
+    [one] { $n } envoi s’est arrêté avant la fin. Vérifie ta connexion et réessaie. Erreur F-500
+   *[other] { $n } envois se sont arrêtés avant la fin. Vérifie ta connexion et réessaie. Erreur F-500
+  }
+mu-drive = { $n ->
+    [one] Google Drive a refusé le dernier envoi. Réessaie plus tard ; il reste ici. Erreur F-502
+   *[other] Google Drive a refusé le reste. Réessaie plus tard ; les { $n } qui restent sont gardées ici. Erreur F-502
+  }
+mu-leave-out = Les laisser
+mu-try = { $n ->
+    [one] Réessayer
+   *[other] Réessayer les { $n }
+  }
+mu-added-pictures = { $n ->
+    [one] { $n } photo ajoutée
+   *[other] { $n } photos ajoutées
+  }
+mu-added-files = { $n ->
+    [one] { $n } fichier ajouté
+   *[other] { $n } fichiers ajoutés
+  }
+mu-added-team = { $place }. Elles sont sur Drive et attendent d’être triées.
+mu-added-members = { $place }. Les membres les voient une fois triées et partagées.
+mu-again = Envoyer d’autres
+mu-review = Les trier
+mu-error = Les albums n’ont pas chargé

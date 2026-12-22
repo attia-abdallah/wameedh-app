@@ -261,6 +261,35 @@ impl Drive {
         check(res).await?.json().await.map_err(|_| SERVER)
     }
 
+    /// Drive's own preview of a file (it knows HEIC and videos), once it has made one.
+    pub async fn preview(&self, id: &str, side: u32) -> Option<Vec<u8>> {
+        let v: Value = self
+            .client
+            .get(format!("{API}/files/{}", urlencode(id)))
+            .bearer_auth(&self.token)
+            .query(&[("fields", "thumbnailLink")])
+            .send()
+            .await
+            .ok()?
+            .json()
+            .await
+            .ok()?;
+        // ".../name=s220": the number is the longest side.
+        let link = v["thumbnailLink"].as_str()?;
+        let link = link.rsplit_once("=s").map_or(link, |(l, _)| l);
+        let res = self
+            .client
+            .get(format!("{link}=s{side}"))
+            .bearer_auth(&self.token)
+            .send()
+            .await
+            .ok()?;
+        if !res.status().is_success() {
+            return None;
+        }
+        Some(res.bytes().await.ok()?.to_vec())
+    }
+
     pub async fn download(&self, id: &str) -> Result<Vec<u8>, Fail> {
         let res = self
             .client
@@ -331,9 +360,8 @@ fn urlencode(s: &str) -> String {
         .collect()
 }
 
-/// The 256 px square copy of a picture, turned upright from its camera orientation,
-/// as a JPEG.
-pub fn square_jpeg(bytes: &[u8], side: u32) -> Result<Vec<u8>, Fail> {
+/// A picture, turned upright from its camera orientation.
+fn upright(bytes: &[u8]) -> Result<image::DynamicImage, Fail> {
     use image::{DynamicImage, ImageDecoder, ImageReader};
     let mut decoder = ImageReader::new(std::io::Cursor::new(bytes))
         .with_guessed_format()
@@ -345,9 +373,26 @@ pub fn square_jpeg(bytes: &[u8], side: u32) -> Result<Vec<u8>, Fail> {
         .unwrap_or(image::metadata::Orientation::NoTransforms);
     let mut img = DynamicImage::from_decoder(decoder).map_err(|_| crate::WRONG_TYPE)?;
     img.apply_orientation(orientation);
-    let small = img
-        .resize_to_fill(side, side, image::imageops::FilterType::Lanczos3)
-        .to_rgb8();
+    Ok(img)
+}
+
+/// The square copy of a picture (256 px for a profile photo), as a JPEG.
+pub fn square_jpeg(bytes: &[u8], side: u32) -> Result<Vec<u8>, Fail> {
+    let small = upright(bytes)?.resize_to_fill(side, side, image::imageops::FilterType::Lanczos3);
+    jpeg(&small)
+}
+
+/// The whole picture, its longest side at most `side`, as a JPEG.
+pub fn small_jpeg(bytes: &[u8], side: u32) -> Result<Vec<u8>, Fail> {
+    let img = upright(bytes)?;
+    if img.width().max(img.height()) <= side {
+        return jpeg(&img);
+    }
+    jpeg(&img.resize(side, side, image::imageops::FilterType::Lanczos3))
+}
+
+fn jpeg(img: &image::DynamicImage) -> Result<Vec<u8>, Fail> {
+    let small = img.to_rgb8();
     let mut out = Vec::new();
     image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, 85)
         .encode_image(&small)
@@ -358,6 +403,18 @@ pub fn square_jpeg(bytes: &[u8], side: u32) -> Result<Vec<u8>, Fail> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_small_copy_keeps_its_shape() {
+        let img = image::RgbImage::from_pixel(1200, 800, image::Rgb([120, 90, 60]));
+        let mut png = Vec::new();
+        image::DynamicImage::from(img)
+            .write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png)
+            .unwrap();
+        let out = image::load_from_memory(&small_jpeg(&png, 640).unwrap()).unwrap();
+        assert_eq!((out.width(), out.height()), (640, 427));
+        assert!(small_jpeg(b"not a picture", 640).is_err());
+    }
 
     #[test]
     fn makes_a_square_jpeg() {

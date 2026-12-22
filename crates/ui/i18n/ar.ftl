@@ -1827,3 +1827,107 @@ md-album-offline = أنت دون اتصال. الصور التي فتحتها م
 md-loading = جارٍ التحميل
 md-picture = صورة
 md-video = فيديو، { $length }
+
+# P5.02 Upload pictures
+mu-title = ارفع صورًا
+mu-step-1 = 1 من 3. أين
+mu-step-2 = 2 من 3. تحقق
+mu-step-3 = 3 من 3. الرفع
+mu-done = تم
+mu-album = الألبوم
+mu-album-is = { $name }، { $kind }
+mu-workshop = ورشة
+mu-event = حدث
+mu-competition = مسابقة
+mu-trip = رحلة
+mu-no-album = اختر ألبومًا
+mu-session = الحصة
+mu-session-day = الحصة { $n }، { $day }
+mu-no-session = دون حصة
+mu-who = من يمكنه رؤيتها
+mu-see-workshop = كل من يرى صور هذه الورشة
+mu-see-album = كل من يرى هذا الألبوم
+mu-see-board = المكتب
+mu-see-media = فريق الإعلام
+mu-see-admin = مشرف التطبيق فقط
+mu-photographer = المصوّر
+mu-you = { $name } (أنت)
+mu-other = آخر
+mu-other-name = الاسم، إن كنت تعرفه
+mu-choose = اختر الصور
+mu-choose-files = اختر ملفات
+mu-drop = أفلت الصور والفيديوهات هنا
+mu-drop-n = { $n ->
+    [one] أفلت لإضافة ملف واحد
+    [two] أفلت لإضافة ملفين
+    [few] أفلت لإضافة { $n } ملفات
+   *[other] أفلت لإضافة { $n } ملفًا
+  }
+mu-place = { $name }، الحصة { $n }
+mu-chosen-pictures = { $n ->
+    [one] صورة واحدة، { $size }
+    [two] صورتان، { $size }
+    [few] { $n } صور، { $size }
+   *[other] { $n } صورة، { $size }
+  }
+mu-chosen-files = { $n ->
+    [one] ملف واحد، { $size }
+    [two] ملفان، { $size }
+    [few] { $n } ملفات، { $size }
+   *[other] { $n } ملفًا، { $size }
+  }
+mu-more = أضف المزيد
+mu-send = ارفع { $n }
+mu-wrong = لا يمكن إضافة { $name }. الصور والفيديوهات فقط: JPG وPNG وHEIC وMP4 وMOV. الخطأ F-415
+mu-big-video = حجم { $name } هو { $size }. يمكن أن يصل حجم الفيديو إلى { $limit }. الخطأ F-413
+mu-big-picture = حجم { $name } هو { $size }. يمكن أن يصل حجم الصورة إلى { $limit }. الخطأ F-413
+mu-going = جارٍ رفع { $n } من { $total }
+mu-leave = { $sent } من { $all }. يمكنك مغادرة هذه الشاشة، يستمر الرفع.
+mu-waiting = في الانتظار
+mu-waiting-tile = في الانتظار
+mu-failed = لم تُرفع
+mu-stop = أوقف الرفع
+mu-waiting-net = في انتظار الإنترنت
+mu-offline-phone = { $n ->
+    [one] أنت دون اتصال. تبقى الأخيرة على هذا الهاتف وتُرفع عند عودتك.
+   *[other] أنت دون اتصال. تبقى الـ { $n } على هذا الهاتف وتُرفع عند عودتك.
+  }
+mu-offline-pc = { $n ->
+    [one] أنت دون اتصال. يبقى الأخير على هذا الحاسوب ويُرفع عند عودتك.
+   *[other] أنت دون اتصال. تبقى الـ { $n } على هذا الحاسوب وتُرفع عند عودتك.
+  }
+mu-part-pictures = رُفعت { $n } من { $total }
+mu-part-files = رُفعت { $n } من { $total }
+mu-stopped = { $n ->
+    [one] توقف ملف واحد قبل النهاية. تحقق من اتصالك وأعد المحاولة. الخطأ F-500
+    [two] توقف ملفان قبل النهاية. تحقق من اتصالك وأعد المحاولة. الخطأ F-500
+    [few] توقفت { $n } ملفات قبل النهاية. تحقق من اتصالك وأعد المحاولة. الخطأ F-500
+   *[other] توقف { $n } ملفًا قبل النهاية. تحقق من اتصالك وأعد المحاولة. الخطأ F-500
+  }
+mu-drive = { $n ->
+    [one] رفض Google Drive الأخير. حاول لاحقًا، يبقى هنا. الخطأ F-502
+   *[other] رفض Google Drive الباقي. حاول لاحقًا، تبقى الـ { $n } هنا. الخطأ F-502
+  }
+mu-leave-out = اتركها
+mu-try = { $n ->
+    [one] أعد رفعه
+    [two] أعد رفع الاثنين
+   *[other] أعد رفع الـ { $n }
+  }
+mu-added-pictures = { $n ->
+    [one] أُضيفت صورة واحدة
+    [two] أُضيفت صورتان
+    [few] أُضيفت { $n } صور
+   *[other] أُضيفت { $n } صورة
+  }
+mu-added-files = { $n ->
+    [one] أُضيف ملف واحد
+    [two] أُضيف ملفان
+    [few] أُضيفت { $n } ملفات
+   *[other] أُضيف { $n } ملفًا
+  }
+mu-added-team = { $place }. هي في Drive وتنتظر المراجعة.
+mu-added-members = { $place }. يراها الأعضاء بعد مراجعتها ومشاركتها.
+mu-again = ارفع المزيد
+mu-review = راجعها
+mu-error = لم تُحمَّل الألبومات

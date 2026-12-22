@@ -68,6 +68,49 @@ pub struct Album {
     pub items: Vec<Tile>,
 }
 
+/// Where pictures can go (P5.02 step 1).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
+pub struct UploadAlbum {
+    /// The workshop's id, or the album's own.
+    pub id: String,
+    pub kind: String,
+    pub name: String,
+    #[serde(default)]
+    pub day: Option<String>,
+    #[serde(default)]
+    pub sessions: Vec<AlbumDay>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
+pub struct TeamMember {
+    pub id: String,
+    pub name: String,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
+pub struct UploadForm {
+    pub albums: Vec<UploadAlbum>,
+    /// The media team for the photographer list, the uploader first.
+    #[serde(default)]
+    pub team: Vec<TeamMember>,
+    /// In bytes; none is no limit.
+    #[serde(default)]
+    pub pictures_limit: Option<u64>,
+    #[serde(default)]
+    pub videos_limit: Option<u64>,
+}
+
+/// What step 1 answered, the same for every file of one upload.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct UploadPlace {
+    pub album: String,
+    pub session: Option<String>,
+    /// "album", "board", "media" or "admin".
+    pub shared_with: String,
+    pub photographer: Option<String>,
+    pub photographer_name: Option<String>,
+}
+
 impl Supa {
     pub async fn media_home(&self, session: &Session) -> Result<MediaHome, ErrorCode> {
         let v = self.rpc(session, "media_home", json!({})).await?;
@@ -80,6 +123,56 @@ impl Supa {
             .rpc(session, "media_album", json!({ "album": album }))
             .await?;
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P5.02 step 1: the albums this person adds to, who took them, and the limits.
+    pub async fn media_upload_form(&self, session: &Session) -> Result<UploadForm, ErrorCode> {
+        let v = self.rpc(session, "media_upload_form", json!({})).await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// A one-time link to send one file to. Errors: F-413, F-415, A-403, F-502.
+    pub async fn media_link(
+        &self,
+        session: &Session,
+        place: &UploadPlace,
+        name: &str,
+        mime: &str,
+        size: u64,
+    ) -> Result<String, ErrorCode> {
+        let v = self
+            .call(
+                session,
+                "drive/upload-session",
+                json!({ "purpose": "media", "album": place.album, "session": place.session,
+                    "name": name, "mime": mime, "size": size }),
+            )
+            .await?;
+        v["upload_url"]
+            .as_str()
+            .map(str::to_string)
+            .ok_or(ErrorCode::D500)
+    }
+
+    /// Once the file is sent: the server adds it to its album. `thumb` is its small copy, a
+    /// JPEG in base64; without one the server makes it.
+    pub async fn media_finish(
+        &self,
+        session: &Session,
+        place: &UploadPlace,
+        drive_id: &str,
+        seconds: Option<u32>,
+        thumb: Option<&str>,
+    ) -> Result<(), ErrorCode> {
+        self.call(
+            session,
+            "drive/complete",
+            json!({ "purpose": "media", "drive_id": drive_id, "seconds": seconds, "thumb": thumb,
+                "photographer": place.photographer, "photographer_name": place.photographer_name,
+                "shared_with": place.shared_with }),
+        )
+        .await?;
+        Ok(())
     }
 
     /// A picture's small copy as bytes, through the server (never a Drive link).

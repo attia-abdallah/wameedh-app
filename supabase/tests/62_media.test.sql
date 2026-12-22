@@ -33,7 +33,7 @@ select ('00000000-0000-7000-8000-0000000062e' || n)::uuid, ('00000000-0000-7000-
 from (values (1, 'c1', 'b1', 'picture', null::int, 'album', 'A', false),
              (2, 'c1', 'b1', 'video', 75, 'album', null, false),
              (3, 'c1', 'b1', 'picture', null, 'album', null, true),
-             (4, 'c1', 'b1', 'picture', null, 'board', null, false),
+             (4, 'c1', 'b1', 'picture', null, 'board', 'B', false),
              (5, 'c1', 'b1', 'picture', null, 'admin', null, false),
              (6, 'c2', null, 'picture', null, 'media', null, false)) as v (n, al, se, k, s, sh, r, h);
 
@@ -44,20 +44,20 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000006204", "role": "authenticated"}';
 select throws_ok($$ select public.media_home() $$, '42501', null, 'Media needs the pictures power');
 select throws_ok($$ select * from public.media_items $$, '42501', null, 'nobody reads the table itself');
-select is(jsonb_array_length(public.media_album('00000000-0000-7000-8000-0000000062a1') -> 'items'), 2,
-  'a member gets what is shared with them, from the workshop''s id');
+select is(jsonb_array_length(public.media_album('00000000-0000-7000-8000-0000000062a1') -> 'items'), 1,
+  'a member gets what is reviewed and shared with them, from the workshop''s id');
 select is(public.media_album('00000000-0000-7000-8000-0000000062c1') -> 'to_review', null, 'and no tools');
 select is(public.media_album('00000000-0000-7000-8000-0000000062c1') -> 'edits', 'false'::jsonb, 'nor editing');
 select throws_ok($$ select public.media_album('00000000-0000-7000-8000-0000000062c2') $$, 'P0002', null,
   'an album with nothing for them isn''t there');
 
 set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000006203", "role": "authenticated"}';
-select is(jsonb_array_length(public.media_album('00000000-0000-7000-8000-0000000062c1') -> 'items'), 3,
+select is(jsonb_array_length(public.media_album('00000000-0000-7000-8000-0000000062c1') -> 'items'), 2,
   'the board sees the board''s picture too');
 
 set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000006202", "role": "authenticated"}';
 select is((public.media_home() ->> 'hidden')::int, 1, 'the media team sees how many are hidden');
-select is((public.media_home() ->> 'to_review')::int, 3, 'and how many wait, without the app admin''s own');
+select is((public.media_home() ->> 'to_review')::int, 2, 'and how many wait, without the app admin''s own');
 select is(public.media_home() #>> '{albums,0,name}', 'Embedded Systems 62', 'latest album first, named after its workshop');
 select is(public.media_home() #> '{albums,0,strip,0}' ? 'id', true, 'with its newest pictures');
 select is(jsonb_array_length(public.media_album('00000000-0000-7000-8000-0000000062c1') -> 'days'), 2,

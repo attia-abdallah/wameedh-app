@@ -12,6 +12,7 @@ pub mod application;
 pub mod drive;
 pub mod font;
 pub mod mail;
+pub mod media;
 pub mod notify;
 pub mod photo;
 pub mod recover;
@@ -146,13 +147,21 @@ where
 }
 
 pub async fn read_json<T: serde::de::DeserializeOwned>(req: Request) -> Result<T, Fail> {
+    read_json_of(req, 16 * 1024).await
+}
+
+/// As `read_json`, for a body that may be up to `most` bytes.
+pub async fn read_json_of<T: serde::de::DeserializeOwned>(
+    req: Request,
+    most: usize,
+) -> Result<T, Fail> {
     let bytes = req
         .into_body()
         .collect()
         .await
         .map_err(|_| BAD_REQUEST)?
         .to_bytes();
-    if bytes.len() > 16 * 1024 {
+    if bytes.len() > most {
         return Err(BAD_REQUEST);
     }
     serde_json::from_slice(&bytes).map_err(|_| BAD_REQUEST)

@@ -23,11 +23,30 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 **Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
 
+## To review: uploading pictures and videos (P5.02, 22 Dec)
+Media has its Upload button, for whoever edits pictures. Where, check, upload, done; the files go straight to the club Drive, in the workshop's folder under Media, then its session.
+
+To see: `#upload-where`, `#upload-check`, `#upload-going`, `#upload-failed`, `#upload-offline`, `#upload-done` (add `-phone`, `-ar`).
+- **To check with real files:** nothing has been uploaded for real yet. Please try a few pictures and one video from your S24+ and from the PC, then look at the album and at Drive.
+- **You can leave the page while it uploads,** but not close the app: closing it stops what is left, and those files have to be chosen again. Going on after closing needs the phone's own background upload, which I put for later.
+- **Different from Figma:** on PC there is a back arrow above the steps, otherwise there is no way back from step 2. "Who can see them" is taller when its answer takes two lines; in Figma the words spill out of the box.
+- **Fixed in Figma:** "Choose an album" under the empty Album field (it said "Pick your level to apply to this workshop").
+- **"Review them" after an upload** shows once Review is built (next).
+
+Decisions taken (overrule any):
+- **Members see a picture only once it's rated** in Review, as the Done screen says. Until then only the media team sees it. This also changes Media itself, which showed them right away.
+- **Any published workshop can be chosen as an album;** its album is made with its first picture. A new album for an event, competition or trip can't be made yet: there is no drawing for it.
+- **The session offered first is the last one held.** Session can also be "No session".
+- **Photographer** lists the media team, you first; anyone else goes in as a name under Other.
+- **Files go one at a time,** so a lost connection stops one and not all.
+- **A small copy of each picture and video** is made on the device, or by the server for HEIC, and kept apart on Drive in "Small copies". Albums load those, never the originals.
+- **Stopping keeps what already arrived** in the album; the rest goes back to step 2.
+
 ## To review: Media and its albums, built (P5.01, 22 Dec)
 **"Don't want to appear in posts" is not a main section of Media (you, 22 Dec).** Media opens on the albums; that list sits in the ⋯ menu, as drawn. Done.
 
 To see: `#media-full`, `#media-menu`, `#media-empty`, `#album-full-phone`, `#album-member-phone` (add `-phone`, `-ar`).
-- **Only what works shows in the app:** Upload, Review, Hidden, Filter, Export and the search have no button until their own screens are built (next in this phase). Until Upload is built there are no pictures, so Media says "No pictures yet".
+- **Only what works shows in the app:** Review, Hidden, Filter, Export and the search have no button until their own screens are built (next in this phase). Upload is built now (above).
 - **Different from Figma:** the ⋯ menu also shows while Media is empty, loading or didn't load, otherwise "Don't want to appear in posts" couldn't be opened. While an album loads, its buttons and sessions appear with it.
 - **Upload limits open from Media too (you, 22 Dec).** They are in Media's ⋯ menu, only for people with the Media settings power, and still in Settings. Drawn in Figma in every language and theme.
 - **Tapping Manage again** on a phone goes back to the list of tools (the drawing has no back arrow on Media).

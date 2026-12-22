@@ -505,6 +505,21 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.01 Album | session empty | phone | 157:1583 | yes | 22 Dec: `#album-session-phone` |
 | P5.01 Album | error | phone | 157:1654 | yes | 22 Dec: `#album-error-phone`, without the tools and sessions, as in loading |
 | P5.01 Album | offline | phone | 157:1724 | yes | 22 Dec: `#album-offline-phone` |
+| P5.02 Upload | 1 where | phone, pc | 160:1138 / 161:1353 | yes | 22 Dec: `#upload-where`. Who can see them grows to two lines instead of spilling out of its box |
+| P5.02 Upload | 1 photographer list | phone, pc | 171:21089 / 171:21201 | yes | 22 Dec: the usual choice menu; not compared side by side |
+| P5.02 Upload | 1 photographer other | phone, pc | 171:21149 / 171:21354 | yes | 22 Dec: `#upload-other-phone`; PC not compared |
+| P5.02 Upload | error, no album | phone | 160:1411 | yes | 22 Dec: `#upload-noalbum-phone`. Says "Choose an album"; the drawing carried another screen’s words |
+| P5.02 Upload | 2 chosen | phone, pc | 160:1186 / 161:1812 | yes | 22 Dec: `#upload-check` |
+| P5.02 Upload | dragging over | pc | 161:3228 | yes | 22 Dec: `#upload-over` |
+| P5.02 Upload | error, wrong type | phone, pc | 160:1465 / 161:3368 | yes | 22 Dec: `#upload-wrong`; same banner as too big, not compared by itself |
+| P5.02 Upload | error, too big | phone, pc | 160:1525 / 161:3523 | yes | 22 Dec: `#upload-big-phone`; PC not compared |
+| P5.02 Upload | 3 uploading | phone, pc | 160:1240 / 161:2280 | yes | 22 Dec: `#upload-going` |
+| P5.02 Upload | 3 uploading, with a video | phone, pc | 379:30946 / 379:31030 | yes | 22 Dec: `#upload-video-phone`; PC not compared |
+| P5.02 Upload | error, some failed | phone, pc | 160:1585 / 161:3678 | yes | 22 Dec: `#upload-failed` |
+| P5.02 Upload | error, Drive refused | phone, pc | 160:1667 / 161:3834 | yes | 22 Dec: `#upload-drive-phone`; PC not compared |
+| P5.02 Upload | offline | phone, pc | 160:1747 / 161:3988 | yes | 22 Dec: `#upload-offline-phone`; PC not compared |
+| P5.02 Upload | 4 done | phone, pc | 160:1320 / 161:2753 | yes | 22 Dec: `#upload-done`. Review them comes with P5.03 |
+| P5.02 Upload | done, member sees it later | phone | 160:1827 | yes | 22 Dec: `#upload-member-phone`; not compared |
 | P5.11 Don't want to appear in posts | full | phone | 175:101215 | yes | 22 Dec: `#np-full-phone` |
 | P5.11 Don't want to appear in posts | 1 add, find | phone | 175:101269 | yes | 22 Dec: `#np-find-phone` |
 | P5.11 Don't want to appear in posts | 2 add, reason | phone | 175:101317 | yes | 22 Dec: `#np-reason-phone` |

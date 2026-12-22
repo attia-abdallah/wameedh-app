@@ -1291,6 +1291,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::no_posts::NoPostsPreview state=state /></main> }
             .into_any();
     }
+    // address: #upload-{where,noalbum,other,over,check,big,wrong,going,video,failed,drive,offline,done,member,loading,error}[-ar|-fr][-day][-phone] | P5.02 Upload pictures | Figma's 12 pictures (160:1138) and 7 files (161:1353) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#upload-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("where").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::upload_media::UploadPreview state=state /></main> }
+            .into_any();
+    }
     // address: #media-{full,menu,loading,empty,error,offline,long}[-ar|-fr][-day][-phone] | P5.01 Media | Figma's five albums (157:425) | lang day phone
     // address: #album-{full,member,loading,session,error,offline}[-ar|-fr][-day][-phone] | P5.01 an album | Figma's Embedded Systems (157:313) | lang day phone
     #[cfg(debug_assertions)]
@@ -3865,7 +3893,76 @@ fn AppShell(
             md_state.set(st);
         });
     };
+    // P5.02 Upload, for whoever edits pictures; it goes on when its page is closed.
+    use crate::screens::upload_media::{FormState, Step, UploadMedia, Uploads};
+    let mu = Uploads::new();
+    let mu_open = RwSignal::new(false);
+    let load_mu = move || {
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                mu.form.set(FormState::Error("D-503".into()));
+                return;
+            };
+            match supa.media_upload_form(&s).await {
+                Ok(f) => {
+                    if mu.photographer.with_untracked(String::is_empty) {
+                        mu.photographer.set(s.user.id.clone());
+                    }
+                    mu.form.set(FormState::Ready(f));
+                }
+                Err(code) => mu.form.set(FormState::Error(code.as_str().into())),
+            }
+        });
+    };
+    let open_mu = Callback::new(move |_: ()| {
+        mu_open.set(true);
+        // An upload on its way, or just done, is shown as it is.
+        if mu.step.get_untracked() != Step::Sending {
+            mu.form.set(FormState::Loading);
+            load_mu();
+        }
+    });
+    let mu_send = Callback::new(move |_: ()| {
+        mu.send(
+            account,
+            Callback::new(move |_| {
+                load_md();
+                if let Some(c) = md_open.get_untracked() {
+                    load_album(c.id);
+                }
+            }),
+        )
+    });
+    // Another account: nothing of the last one's goes on.
+    Effect::new(move |was: Option<Option<String>>| {
+        let who = account
+            .session
+            .with(|s| s.as_ref().map(|s| s.user.id.clone()));
+        if was.is_some_and(|w| w != who) {
+            mu.stop();
+            mu.again();
+            mu.photographer.set(String::new());
+            mu.album.set(String::new());
+            mu_open.set(false);
+        }
+        who
+    });
+    let mu_screen = move |phone: bool| {
+        view! {
+            <UploadMedia uploads=mu phone=phone offline=offline today=wh_today.iso() on_send=mu_send
+                on_retry=Callback::new(move |_| { mu.form.set(FormState::Loading); load_mu() })
+                on_back=Callback::new(move |_| {
+                    mu_open.set(false);
+                    if mu.step.get_untracked() == Step::Sending && !mu.going() { mu.again() }
+                }) />
+        }
+    };
     let md_tools = move || MediaTools {
+        upload: account
+            .powers
+            .with(|p| p.get("pictures").edit)
+            .then_some(open_mu),
         limits: account
             .powers
             .with(|p| p.sees("media_settings"))
@@ -3885,7 +3982,7 @@ fn AppShell(
     let md_one = move |phone: bool| {
         view! {
             <AlbumScreen state=md_album known=md_open phone=phone offline=offline
-                tools=MediaTools::default() thumbs=md_thumbs today=wh_today.iso()
+                tools=md_tools() thumbs=md_thumbs today=wh_today.iso()
                 on_retry=Callback::new(move |_| {
                     if let Some(c) = md_open.get_untracked() {
                         md_album.set(AlbumState::Loading);
@@ -5207,6 +5304,7 @@ fn AppShell(
             np_note.set(None);
             np_open.set(false);
             md_limits.set(false);
+            mu_open.set(false);
             load_md();
             load_np();
         }
@@ -6695,7 +6793,9 @@ fn AppShell(
                             fallback=move || view! { <div class="edit-phone">{person_screen(true)}</div> }>
                         <Show when=move || profile_open.get().is_none()
                             fallback=move || view! { <div class="edit-phone">{profile_screen(true)}</div> }>
-                        <Show when=move || !md_phone_open.get()
+                        <Show when=move || !(mu_open.get() && phone_tool.get() == Some(Tool::Media))
+                        fallback=move || view! { <div class="edit-phone">{mu_screen(true)}</div> }>
+                    <Show when=move || !md_phone_open.get()
                             fallback=move || view! { <div class="edit-phone">{md_one(true)}</div> }>
                             <PhoneShell who=who selected=tab
                                 bare=Signal::derive(move || tab.get() == TabId::Me || phone_tool.get().is_some())
@@ -6774,6 +6874,7 @@ fn AppShell(
                                         on_back=Callback::new(move |_| phone_tool.set(None)) />
                                 </Show>
                             </PhoneShell>
+                    </Show>
                         </Show>
                         </Show>
                         </Show>
@@ -6799,7 +6900,8 @@ fn AppShell(
                                     on_back=Callback::new(move |_| titles_open.set(false)) />
                             </Show>
                             <Show when=move || pc_section.get() == "workshop-management">{wm_screen(false)}</Show>
-                            <Show when=move || pc_section.get() == "media">
+                            <Show when=move || pc_section.get() == "media" && mu_open.get()>{mu_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "media" && !mu_open.get()>
                                 <Show when=move || np_open.get() fallback=move || view! {
                                     <Show when=move || md_limits.get() fallback=move || view! {
     <div class="md">
