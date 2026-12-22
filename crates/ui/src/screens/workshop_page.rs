@@ -57,9 +57,50 @@ pub fn session_when(lang: Lang, s: &PageSession) -> String {
         .join(sep)
 }
 
+/// "You're in. Session 1 is tomorrow at 14:00": the next session from today.
+fn in_line(lang: Lang, p: &WorkshopPage) -> String {
+    let today = Day::parse(&p.today);
+    let next = p.sessions.iter().enumerate().find(|(_, s)| {
+        let last = s
+            .ends_day
+            .as_deref()
+            .or(s.day.as_deref())
+            .and_then(Day::parse);
+        matches!((last, today), (Some(l), Some(t)) if l >= t)
+    });
+    let Some((i, s)) = next else {
+        return t(lang, "wpg-in", None);
+    };
+    let day = s.day.as_deref().and_then(Day::parse);
+    let when = match (day, today) {
+        (Some(d), Some(t)) if d <= t => t_(lang, "wpg-in-today"),
+        (Some(d), Some(t)) if d == t.add_days(1) => t_(lang, "wpg-in-tomorrow"),
+        (Some(d), _) => d.short_with_weekday(lang),
+        _ => return t(lang, "wpg-in", None),
+    };
+    let mut a = FluentArgs::new();
+    a.set("when", when);
+    a.set("n", i + 1);
+    a.set("time", s.starts.clone().unwrap_or_default());
+    let key = match (p.sessions.len() > 1, s.starts.is_some()) {
+        (true, true) => "wpg-in-next-at",
+        (true, false) => "wpg-in-next",
+        (false, true) => "wpg-in-one-at",
+        (false, false) => "wpg-in-one",
+    };
+    t(lang, key, Some(&a))
+}
+
+fn t_(lang: Lang, key: &str) -> String {
+    t(lang, key, None)
+}
+
 /// What the bar at the bottom says.
 pub fn footer_line(lang: Lang, p: &WorkshopPage) -> String {
     let mut a = FluentArgs::new();
+    if p.applied.as_deref() == Some("accepted") && p.status != "past" {
+        return in_line(lang, p);
+    }
     if let Some(applied) = p.applied.as_deref()
         && p.status != "past"
     {
@@ -166,9 +207,23 @@ fn Page(
     phone: bool,
     on_apply: Callback<()>,
     on_see: Callback<()>,
+    on_ticket: Callback<()>,
+    /// Shown from the device, loaded at this time ("08:40"): Apply waits for a connection.
+    saved_at: Option<String>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let lang = ui.lang.get_untracked();
+    let saved = saved_at.is_some();
+    let saved_note = saved_at.map(|at| {
+        let mut a = FluentArgs::new();
+        a.set("time", at);
+        view! {
+            <p class="form-message t-label-regular wpg-offline" role="status">
+                <IconView icon=Icon::Offline size=18 />
+                <span>{t(lang, "wpg-offline", Some(&a))}</span>
+            </p>
+        }
+    });
     let n = p.sessions.len();
     let mut a = FluentArgs::new();
     a.set("n", n);
@@ -179,11 +234,12 @@ fn Page(
         "chosen" => Some(t(lang, "wpg-note-chosen", None)),
         _ => None,
     };
-    let can_apply = matches!(p.status.as_str(), "open" | "tonight");
-    let applied = p.applied.is_some();
-    let shows_apply =
-        !applied && matches!(p.status.as_str(), "open" | "tonight" | "members" | "chosen");
-    let joins = !applied && p.status == "full";
+    let can_apply = !saved && matches!(p.status.as_str(), "open" | "tonight");
+    let accepted = p.applied.as_deref() == Some("accepted") && p.status != "past";
+    let applied = p.applied.is_some() && !accepted;
+    let shows_apply = p.applied.is_none()
+        && matches!(p.status.as_str(), "open" | "tonight" | "members" | "chosen");
+    let joins = !applied && !accepted && !saved && p.status == "full";
     let line = footer_line(lang, &p);
     let room = p.room.clone();
     let steps = p
@@ -210,6 +266,7 @@ fn Page(
         .collect_view();
     view! {
         <div class="wpg-body">
+            {saved_note}
             <p class="t-label wpg-kind">{kind_line}</p>
             <h1 class="wpg-name" dir="auto">{p.name.clone()}</h1>
             {p.summary.clone().map(|s| view! { <p class="t-body wpg-summary" dir="auto">{s}</p> })}
@@ -234,6 +291,9 @@ fn Page(
             })}
             {applied.then(|| view! {
                 <Button label=t(lang, "wpg-see-status", None) kind=ButtonKind::Secondary on_click=on_see />
+            })}
+            {accepted.then(|| view! {
+                <Button label=t(lang, "st-open-ticket", None) on_click=on_ticket />
             })}
             {joins.then(|| view! {
                 <Button label=t(lang, "wpg-join-waiting", None) kind=ButtonKind::Secondary on_click=on_apply />
@@ -266,6 +326,9 @@ pub fn WorkshopPageScreen(
     on_withdraw: Callback<()>,
     /// Accepted: opens the ticket of this workshop.
     on_ticket: Callback<String>,
+    /// The page shown is the one kept on the device, from this time.
+    #[prop(optional, into)]
+    saved_at: Signal<Option<String>>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
@@ -305,7 +368,14 @@ pub fn WorkshopPageScreen(
                     }.into_any()) />
             }
             .into_any(),
-            PageState::Ready(p) => view! { <Page p=*p phone=phone on_apply=on_apply on_see=on_see /> }.into_any(),
+            PageState::Ready(p) => {
+                let id = p.id.clone();
+                view! {
+                    <Page p=*p phone=phone on_apply=on_apply on_see=on_see saved_at=saved_at.get()
+                        on_ticket=Callback::new(move |_| on_ticket.run(id.clone())) />
+                }
+                .into_any()
+            }
         }
     };
     let nav = move || {
@@ -426,7 +496,7 @@ pub fn WorkshopPagePreview(state: String, #[prop(optional)] apply: bool) -> impl
         "room": "A103", "seats": 24, "closes": "date", "closes_at": "2026-12-07T23:59",
         "closed_on": "2026-12-06", "first_day": "2026-12-08", "last_day": "2026-12-13",
         "today": "2026-12-07", "status": status, "waiting": 4,
-        "applied": match state.as_str() { "applied" => Some("sent"), "waitlist" => Some("waiting"), _ => None },
+        "applied": match state.as_str() { "applied" => Some("sent"), "waitlist" => Some("waiting"), "accepted" => Some("accepted"), _ => None },
         "applied_on": "2026-12-04",
         "sessions": [
             { "day": "2026-12-08", "starts": "14:00", "title": "Blink: GPIO, clocks and your first program" },
@@ -476,6 +546,7 @@ pub fn WorkshopPagePreview(state: String, #[prop(optional)] apply: bool) -> impl
         crate::screens::apply::sample(&form, &state);
     }
     let offline = apply && matches!(state.as_str(), "offline" | "status:offline");
+    let saved_at = StoredValue::new((state == "offline" && !apply).then(|| "08:40".to_string()));
     let pc = use_pc();
     let none = Callback::new(|_| ());
     let page = move |phone: bool| {
@@ -484,7 +555,8 @@ pub fn WorkshopPagePreview(state: String, #[prop(optional)] apply: bool) -> impl
                 listed=listed.get_value() on_open=Callback::new(|_| ()) on_back=none on_apply=none
                 on_retry=none on_week=none apply=form offline=offline
                 on_send=Callback::new(|_| ()) on_apply_retry=none
-                status=status_form on_see=none on_withdraw=none on_ticket=Callback::new(|_| ()) />
+                status=status_form on_see=none on_withdraw=none on_ticket=Callback::new(|_| ())
+                saved_at=saved_at.get_value() />
         }
     };
     view! {

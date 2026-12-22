@@ -356,13 +356,13 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.03 Workshop page | not eligible | phone | 55:2088 | yes | 17 Dec: `#wpg-chosen-phone`. A general note ("Only the people the organisers chose can apply."); saying which rule the profile misses waits for the audience rules to explain themselves |
 | P1.03 Workshop page | closed | phone | 55:2187 | yes | 17 Dec: `#wpg-closed-phone` |
 | P1.03 Workshop page | applied | phone | 55:2279 | yes | 21 Dec: `#wpg-applied-phone`. "Applied Fri 4 Dec" with See status; no promised answer date (the app stores none) |
-| P1.03 Workshop page | accepted | phone | 55:2373 | | waits for applications and tickets (P1.05, P1.07) |
+| P1.03 Workshop page | accepted | phone | 55:2373 | yes | 22 Dec: `#wpg-accepted`. Once the answer is sent: "You’re in. Session 1 is tomorrow at 14:00" (the next session from today) and Open ticket |
 | P1.03 Workshop page | full, waiting list | phone | 55:2467 | yes | 21 Dec: `#wpg-seatsfull-phone`. The numbers show only when the organisers show the seats |
 | P1.03 Workshop page | past | phone | 55:2561 | yes | 17 Dec: `#wpg-past-phone`. "Took place 8 to 13 Dec"; the attended count joins with check-in |
 | P1.03 Workshop page | public competition, no account | phone | 55:2710 | | competitions and team registration aren't built yet (phase of competitions); a visitor already opens any workshop anyone can see, and Apply asks to sign in |
 | P1.03 Workshop page | long text | phone | 55:2767 | yes | 17 Dec: `#wpg-long-phone`. The description shows under the room |
 | P1.03 Workshop page | loading | phone, pc | 55:2861 / 138:104242 | yes | 17 Dec: `#wpg-loading` |
-| P1.03 Workshop page | offline | phone | 55:2908 | | not yet: the page isn't kept on the device (the week is); joins with tickets offline (P1.07) |
+| P1.03 Workshop page | offline | phone | 55:2908 | yes | 22 Dec: `#wpg-offline`. Each page opened is kept on the device per account; offline it shows with the note and Apply waits |
 | P1.03 Workshop page | no picture, version 1 | phone | 74:7383 | yes | 17 Dec: every page for now (no artwork uploads yet) |
 | P1.03 Workshop page | no picture, version 2 | phone | 74:7440 | | |
 | P1.03 Workshop page | error | phone, pc | 138:104035 / 138:104469 | yes | 17 Dec: `#wpg-error` |

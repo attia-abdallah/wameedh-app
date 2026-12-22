@@ -80,6 +80,12 @@ You were right: a filled red button stood beside Publish, and a second one asked
 - **What it means:** people can apply to workshops, but nobody can accept them until phase 2.
 - **My call:** the Inbox (P2.14) is built with phase 7, because tickets and meetings arrive there.
 
+## To review: the workshop page, accepted and offline (22 Dec)
+
+- **Accepted:** once the organisers send the answer, the page's bar says "You’re in. Session 1 is tomorrow at 14:00" (the next session from today), with **Open ticket**. Before that it still says Applied. `#wpg-accepted`.
+- **Offline:** every workshop page you open is kept on the device for your account. Offline it opens with "Offline. This page is from 08:40; Apply needs a connection." and Apply waits. `#wpg-offline`.
+- **Still open on this page:** "set list" (55:1989, "for the 24 people the organisers picked") is the same as "only chosen people" for now; saying how many were picked comes with reviewing applications (phase 2). The version-2 no-picture page waits for artwork uploads.
+
 ## To review: Manage on the phone, finished (22 Dec)
 
 Manage now has what Figma has above Your tools. **Coming up:** the next 7 days' sessions of the workshops you work on, with "31 applied" while applications are open ("Applications close tonight" on the last day), "24 accepted" after. **In preparation for you:** the tickets sent to you, then your drafts. A ticket opens the editor at its part. With nothing waiting: "Nothing waits for you…". It also has the loading, error and offline states (the last copy stays on the phone). Debug pages: `#manage-full`, `#manage-nothing`, `#manage-loading`, `#manage-error`, `#manage-offline`.

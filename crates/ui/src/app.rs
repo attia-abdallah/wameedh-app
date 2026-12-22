@@ -1767,7 +1767,7 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::search::SearchPreview state=state /></main> }
             .into_any();
     }
-    // address: #wpg-{full,members,chosen,closed,past,long,applied,waitlist,seatsfull,loading,error,gone}[-ar|-fr][-day][-phone] | P1.03 Workshop page | Figma's Embedded Systems (55:1796, 55:3008) | lang day phone
+    // address: #wpg-{full,members,chosen,closed,past,long,applied,waitlist,seatsfull,accepted,offline,loading,error,gone}[-ar|-fr][-day][-phone] | P1.03 Workshop page | Figma's Embedded Systems (55:1796, 55:3008) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
         .location()
@@ -2506,6 +2506,7 @@ fn AppShell(
     use crate::screens::workshop_page::{Listed, PageState as WpgState, WorkshopPageScreen};
     let wpg_open = RwSignal::new(None::<String>);
     let wpg_state = RwSignal::new(WpgState::Loading);
+    let wpg_saved_at = RwSignal::new(None::<String>);
     let wpg_sign_in = RwSignal::new(false);
     // P1.04: the form's files go to the club's Drive as they are picked.
     use crate::screens::apply::{ApplyForm, ApplyState, upload_file};
@@ -2530,8 +2531,46 @@ fn AppShell(
             if wpg_open.get_untracked().as_deref() != Some(id.as_str()) {
                 return;
             }
+            // Kept on the device per account, so a page seen once opens offline (55:2908).
+            let key = format!(
+                "wameedh.page.{}.{id}",
+                session.as_ref().map_or("visitor", |s| s.user.id.as_str())
+            );
+            let store = window().local_storage().ok().flatten();
+            wpg_saved_at.set(None);
             wpg_state.set(match got {
-                Ok(p) => WpgState::Ready(Box::new(p)),
+                Ok(p) => {
+                    if let (Some(st), Ok(j)) = (&store, serde_json::to_string(&p)) {
+                        let d = js_sys::Date::new_0();
+                        let _ = st.set_item(&key, &j);
+                        let _ = st.set_item(
+                            &format!("{key}.at"),
+                            &format!("{:02}:{:02}", d.get_hours(), d.get_minutes()),
+                        );
+                    }
+                    WpgState::Ready(Box::new(p))
+                }
+                Err(wameedh_core::ErrorCode::D503)
+                    if store
+                        .as_ref()
+                        .is_some_and(|st| st.get_item(&key).ok().flatten().is_some()) =>
+                {
+                    let st = store.as_ref().expect("checked above");
+                    match st.get_item(&key).ok().flatten().and_then(|j| {
+                        serde_json::from_str::<wameedh_supa::workshops::WorkshopPage>(&j).ok()
+                    }) {
+                        Some(p) => {
+                            wpg_saved_at.set(Some(
+                                st.get_item(&format!("{key}.at"))
+                                    .ok()
+                                    .flatten()
+                                    .unwrap_or_default(),
+                            ));
+                            WpgState::Ready(Box::new(p))
+                        }
+                        None => WpgState::Error("D-503".into()),
+                    }
+                }
                 Err(wameedh_core::ErrorCode::W404) => WpgState::NotFound,
                 Err(code) => WpgState::Error(code.as_str().into()),
             });
@@ -2901,7 +2940,8 @@ fn AppShell(
                 <WorkshopPageScreen state=wpg_state phone=phone listed=wpg_listed on_open=wpg_go
                     on_back=wpg_back on_apply=wpg_apply on_retry=wpg_retry on_week=wpg_week
                     apply=apply offline=offline on_send=send_application on_apply_retry=load_apply
-                    status=status on_see=see_status on_withdraw=withdraw on_ticket=open_ticket />
+                    status=status on_see=see_status on_withdraw=withdraw on_ticket=open_ticket
+                    saved_at=wpg_saved_at />
             </Show>
             <SignInSheet open=wpg_sign_in action=NeedsAccount::Apply
                 on_log_in=Callback::new(move |_| route.set(Route::LogIn))

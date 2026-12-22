@@ -1717,3 +1717,13 @@ mg-accepted = { $n ->
 mg-closes-tonight = يُغلق التسجيل الليلة
 mg-asked-by = طلبها { $by }
 mg-loading = جارٍ التحميل
+
+# P1.03 accepted and offline
+wpg-in = تم قبولك
+wpg-in-today = اليوم
+wpg-in-tomorrow = غدًا
+wpg-in-next-at = تم قبولك. الحصة { $n } { $when } على { $time }
+wpg-in-next = تم قبولك. الحصة { $n } { $when }
+wpg-in-one-at = تم قبولك. الورشة { $when } على { $time }
+wpg-in-one = تم قبولك. الورشة { $when }
+wpg-offline = غير متصل. هذه الصفحة من { $time }؛ التسجيل يحتاج إلى اتصال.

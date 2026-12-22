@@ -1683,3 +1683,13 @@ mg-accepted = { $n ->
 mg-closes-tonight = Les inscriptions ferment ce soir
 mg-asked-by = Demandé par { $by }
 mg-loading = Chargement
+
+# P1.03 accepted and offline
+wpg-in = Tu es pris
+wpg-in-today = aujourd’hui
+wpg-in-tomorrow = demain
+wpg-in-next-at = Tu es pris. La séance { $n } est { $when } à { $time }
+wpg-in-next = Tu es pris. La séance { $n } est { $when }
+wpg-in-one-at = Tu es pris. C’est { $when } à { $time }
+wpg-in-one = Tu es pris. C’est { $when }
+wpg-offline = Hors ligne. Cette page date de { $time } ; postuler demande une connexion.

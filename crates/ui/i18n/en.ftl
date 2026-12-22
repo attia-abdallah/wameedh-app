@@ -1680,3 +1680,13 @@ mg-accepted = { $n } accepted
 mg-closes-tonight = Applications close tonight
 mg-asked-by = Asked by { $by }
 mg-loading = Loading
+
+# P1.03 accepted and offline
+wpg-in = You’re in
+wpg-in-today = today
+wpg-in-tomorrow = tomorrow
+wpg-in-next-at = You’re in. Session { $n } is { $when } at { $time }
+wpg-in-next = You’re in. Session { $n } is { $when }
+wpg-in-one-at = You’re in. It’s { $when } at { $time }
+wpg-in-one = You’re in. It’s { $when }
+wpg-offline = Offline. This page is from { $time }; Apply needs a connection.
