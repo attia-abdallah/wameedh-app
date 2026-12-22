@@ -24,7 +24,7 @@ pub const PARTS: [&str; 8] = [
     "instructors",
 ];
 
-#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
 pub struct Draft {
     pub id: String,
     pub name: String,
@@ -58,8 +58,49 @@ pub struct Management {
     pub tickets: Vec<MyTicket>,
 }
 
+/// P1.10: a session of the coming week, for those who work on its workshop.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
+pub struct Coming {
+    pub workshop: String,
+    pub name: String,
+    #[serde(default)]
+    pub slug: Option<String>,
+    /// Its number, when the workshop has several sessions.
+    #[serde(default)]
+    pub session: Option<u32>,
+    pub day: String,
+    #[serde(default)]
+    pub starts: Option<String>,
+    #[serde(default)]
+    pub room: Option<String>,
+    /// Applications are open.
+    #[serde(default)]
+    pub open: bool,
+    /// They close tonight.
+    #[serde(default)]
+    pub tonight: bool,
+    #[serde(default)]
+    pub applied: u32,
+    #[serde(default)]
+    pub accepted: u32,
+}
+
+/// P1.10 Manage: the coming week, then the drafts and tickets waiting.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
+pub struct ManageToday {
+    /// Algeria's today, as 2026-12-07.
+    #[serde(default)]
+    pub today: Option<String>,
+    #[serde(default)]
+    pub coming: Vec<Coming>,
+    #[serde(default)]
+    pub drafts: Vec<Draft>,
+    #[serde(default)]
+    pub tickets: Vec<MyTicket>,
+}
+
 /// A missing part sent to me (P1.22).
-#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
 pub struct MyTicket {
     pub workshop: String,
     pub name: String,
@@ -563,6 +604,12 @@ impl Supa {
         let v = self
             .rpc(session, "publish_workshop", json!({ "workshop": id }))
             .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P1.10: Manage's coming week and what waits.
+    pub async fn manage_today(&self, session: &Session) -> Result<ManageToday, ErrorCode> {
+        let v = self.rpc(session, "manage_today", json!({})).await?;
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
     }
 

@@ -80,6 +80,11 @@ You were right: a filled red button stood beside Publish, and a second one asked
 - **What it means:** people can apply to workshops, but nobody can accept them until phase 2.
 - **My call:** the Inbox (P2.14) is built with phase 7, because tickets and meetings arrive there.
 
+## To review: Manage on the phone, finished (22 Dec)
+
+Manage now has what Figma has above Your tools. **Coming up:** the next 7 days' sessions of the workshops you work on, with "31 applied" while applications are open ("Applications close tonight" on the last day), "24 accepted" after. **In preparation for you:** the tickets sent to you, then your drafts. A ticket opens the editor at its part. With nothing waiting: "Nothing waits for you…". It also has the loading, error and offline states (the last copy stays on the phone). Debug pages: `#manage-full`, `#manage-nothing`, `#manage-loading`, `#manage-error`, `#manage-offline`.
+- **My calls:** "In preparation for you" shows only for people whose powers make workshops (Workshop management or Media). A ticket's line says who asked ("Artwork missing. Asked by Mahdi Haddad") instead of Figma's "for the media team", because tickets go to people now. Accepted counts every accepted person, even before the answers are sent.
+
 ## To review: Search, built (22 Dec)
 
 The search on the phone's top bar, and "Search workshops" in Ctrl K on PC. Type and it looks after you stop for a moment. It finds every published workshop you can see that has all your words, in its name, summary, session titles or rooms. Accents and capitals don't matter (electronique finds Électronique). Workshops to come show first, then past ones. Filters: When (this week, this month, past) and Open to apply. Your last 5 searches show while the field is empty. Offline, it looks through the week and month saved on the device. Debug pages: `#search-full`, `#search-recent`, `#search-none`, `#search-searching`, `#search-error`, `#search-offline`.

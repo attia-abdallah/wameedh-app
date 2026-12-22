@@ -568,6 +568,12 @@
 /* P1.10 Manage, phone (57:3214): Your tools, one card; each tool 78 tall, its name
    (body strong, Ink) over its line (label, Copy), a chevron at the end. */
 .manage { display: flex; flex-direction: column; padding-block-end: var(--space-24); }
+/* P1.10's states (140:9625 to 140:9960): the offline note above the sections, "Nothing waits
+   for you" as plain copy under its header, rows like the tools'. */
+.manage-offline { margin: var(--space-8) 0 0; max-inline-size: none; }
+.manage-nothing { margin: 0; color: var(--copy); }
+.manage-loading { display: flex; flex-direction: column; padding-block-start: var(--space-16); }
+.manage .state-block { margin-block-start: var(--space-24); }
 .manage-tools { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius-card); overflow: hidden; }
 .manage-tool { display: flex; align-items: center; gap: var(--space-12); min-block-size: 78px; padding: var(--space-16); border: 0; background: none; font-family: inherit; text-align: start; color: var(--muted); cursor: pointer; }
 .manage-tool + .manage-tool { border-block-start: 1px solid var(--hairline); }

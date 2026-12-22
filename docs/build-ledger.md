@@ -393,10 +393,11 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.07 Ticket | offline | phone, pc | 377:103673 / 453:81967 | yes | 21 Dec: `#ticket-offline` |
 | P1.07 Ticket | checked in | phone, pc | 377:103972 / 453:82679 | yes | 21 Dec: `#ticket-checked`. Shows for real with check-in (phase 2) |
 | P1.07 Ticket | loading | phone, pc | 377:104267 / 453:83389 | yes | 21 Dec: `#ticket-loading` |
-| P1.10 Manage | loading | phone | 140:9625 | | |
-| P1.10 Manage | nothing for you | phone | 140:9749 | | |
-| P1.10 Manage | error | phone | 140:9850 | | |
-| P1.10 Manage | offline | phone | 140:9960 | | |
+| P1.10 Manage | loading | phone | 140:9625 | yes | 22 Dec: `#manage-loading` |
+| P1.10 Manage | nothing for you | phone | 140:9749 | yes | 22 Dec: `#manage-nothing`. Shows for those whose powers make workshops (Workshop management or Media) |
+| P1.10 Manage | error | phone | 140:9850 | yes | 22 Dec: `#manage-error`. Try again reads it again |
+| P1.10 Manage | offline | phone | 140:9960 | yes | 22 Dec: `#manage-offline`. The last copy is kept on the device per account |
+| P1.10 Manage | full, coming up and in preparation | phone | 57:3214 | yes | 22 Dec: `#manage-full`. Coming up: the next 7 days' sessions of the workshops you work on, with how many applied while applications are open, accepted after. In preparation: tickets sent to you, then your drafts; a row opens the editor (a ticket at its part). A session opens the workshop page |
 | P1.11 New workshop | full | phone, pc | 457:30056 / 57:3323 | yes | 16 Dec: `#nw-full`. French slips fixed in Figma first (Create draft and two errors were English). Name taken is D-409 beside the field |
 | P1.11 New workshop | creating | phone, pc | 457:30724 / 140:10066 | yes | 16 Dec: `#nw-creating`. French slips fixed in Figma first (Create draft and two errors were English). Name taken is D-409 beside the field |
 | P1.11 New workshop | error, no name | phone, pc | 457:30893 / 140:10186 | yes | 16 Dec: `#nw-noname`. French slips fixed in Figma first (Create draft and two errors were English). Name taken is D-409 beside the field |

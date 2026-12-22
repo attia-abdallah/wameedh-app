@@ -1666,3 +1666,17 @@ se-see-past = See past workshops
 se-clear = Clear the filters
 se-offline = You’re offline. Search looks only at workshops saved on this phone
 se-offline-pc = You’re offline. Search looks only at workshops saved on this PC
+
+# P1.10 Manage
+mg-coming = Coming up
+mg-prep = In preparation for you
+mg-nothing = Nothing waits for you. Tickets show up here when a workshop needs your part.
+mg-error = Your tools didn’t load
+mg-offline = You’re offline. This is from { $time } today. Changes wait until you’re back
+mg-today = Today
+mg-tomorrow = Tomorrow
+mg-applied = { $n } applied
+mg-accepted = { $n } accepted
+mg-closes-tonight = Applications close tonight
+mg-asked-by = Asked by { $by }
+mg-loading = Loading

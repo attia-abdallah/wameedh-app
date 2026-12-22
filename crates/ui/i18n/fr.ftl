@@ -1663,3 +1663,23 @@ se-see-past = Voir les ateliers passés
 se-clear = Enlever les filtres
 se-offline = Tu es hors ligne. La recherche ne regarde que les ateliers gardés sur ce téléphone
 se-offline-pc = Tu es hors ligne. La recherche ne regarde que les ateliers gardés sur ce PC
+
+# P1.10 Manage
+mg-coming = À venir
+mg-prep = En préparation pour toi
+mg-nothing = Rien ne t’attend. Les tickets apparaissent ici quand un atelier a besoin de ta partie.
+mg-error = Tes outils n’ont pas chargé
+mg-offline = Tu es hors ligne. Ceci date de { $time } aujourd’hui. Les modifications attendent ton retour
+mg-today = Aujourd’hui
+mg-tomorrow = Demain
+mg-applied = { $n ->
+    [one] 1 candidature
+   *[other] { $n } candidatures
+}
+mg-accepted = { $n ->
+    [one] 1 accepté
+   *[other] { $n } acceptés
+}
+mg-closes-tonight = Les inscriptions ferment ce soir
+mg-asked-by = Demandé par { $by }
+mg-loading = Chargement
