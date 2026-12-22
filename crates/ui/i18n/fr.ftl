@@ -1693,3 +1693,4 @@ wpg-in-next = Tu es pris. La séance { $n } est { $when }
 wpg-in-one-at = Tu es pris. C’est { $when } à { $time }
 wpg-in-one = Tu es pris. C’est { $when }
 wpg-offline = Hors ligne. Cette page date de { $time } ; postuler demande une connexion.
+wb-offline = Tu es hors ligne. Tes modifications restent ici et s’enregistrent à ton retour

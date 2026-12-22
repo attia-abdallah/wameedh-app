@@ -80,6 +80,10 @@ You were right: a filled red button stood beside Publish, and a second one asked
 - **What it means:** people can apply to workshops, but nobody can accept them until phase 2.
 - **My call:** the Inbox (P2.14) is built with phase 7, because tickets and meetings arrive there.
 
+## To review: Basics offline (22 Dec)
+
+Offline, Basics says "You’re offline. Your changes stay here and save when you’re back", Save waits, and what you typed saves by itself once the connection is back (unless the name is empty or the summary too long; then it waits for you). It stays in the open app, not on the device: closing the app offline loses it. `#wb-offline`.
+
 ## To review: the workshop page, accepted and offline (22 Dec)
 
 - **Accepted:** once the organisers send the answer, the page's bar says "You’re in. Session 1 is tomorrow at 14:00" (the next session from today), with **Open ticket**. Before that it still says Applied. `#wpg-accepted`.

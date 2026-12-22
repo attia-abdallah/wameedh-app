@@ -299,6 +299,9 @@ pub fn WorkshopEditor(
     /// `#we-more`: the menu open.
     #[prop(optional)]
     menu_shown: bool,
+    /// No connection: Basics keeps the changes and saves them when it's back (140:11800).
+    #[prop(optional, into)]
+    offline: Signal<bool>,
     #[prop(into)] catalogue: Signal<Catalogue>,
     on_retry: Callback<()>,
     on_back: Callback<()>,
@@ -378,7 +381,7 @@ pub fn WorkshopEditor(
         };
         match part.get() {
             Some("basics") | None => view! {
-                <Basics form=basics phone=phone can_edit=e.can_edit on_save=on_save_basics
+                <Basics form=basics phone=phone can_edit=e.can_edit offline=offline on_save=on_save_basics
                     on_back=Callback::new(move |_| part.set(None)) />
             }
             .into_any(),
@@ -594,6 +597,7 @@ fn Basics(
     form: BasicsForm,
     phone: bool,
     can_edit: bool,
+    offline: Signal<bool>,
     on_save: Callback<()>,
     on_back: Callback<()>,
 ) -> impl IntoView {
@@ -634,6 +638,14 @@ fn Basics(
     });
     let banner = move || {
         let lang = ui.lang.get();
+        if offline.get() && can_edit {
+            return Some(view! {
+                <p class="form-message t-label-regular" role="status">
+                    <IconView icon=Icon::Offline size=18 /><span>{t(lang, "wb-offline", None)}</span>
+                </p>
+            }
+            .into_any());
+        }
         match form.state.get() {
             BasicsState::Saved => Some(view! {
                 <p class="form-message form-message-success t-label-regular" role="status">
@@ -655,7 +667,10 @@ fn Basics(
         }
     };
     let save = Callback::new(move |_| {
-        if form.state.get_untracked() == BasicsState::Saving || form.summary_len() > SUMMARY_MAX {
+        if offline.get_untracked()
+            || form.state.get_untracked() == BasicsState::Saving
+            || form.summary_len() > SUMMARY_MAX
+        {
             return;
         }
         if form.name.with_untracked(|n| n.trim().is_empty()) {
@@ -687,7 +702,7 @@ fn Basics(
             </form>
             {move || shows_save().then(|| view! {
                 <div class:wb-save=!phone class:wb-bar=phone>
-                    <Button label=tr("wb-save") busy=busy on_click=save />
+                    <Button label=tr("wb-save") busy=busy disabled=offline on_click=save />
                 </div>
             })}
         </div>
@@ -712,6 +727,7 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
             "form": all || screen == "wp", "instructors": all || screen == "wp" }
     }))
     .unwrap();
+    let offline_state = state == "offline";
     let we = match state.as_str() {
         "loading" => WeState::Loading,
         "error" => WeState::Error("D-503".into()),
@@ -821,6 +837,7 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
             _ => (!phone).then_some("basics"),
         };
         let part = RwSignal::new(first);
+        let is_offline = Signal::stored(offline_state);
         view! {
             <WorkshopEditor state=Signal::stored(we.get_value()) name="Embedded Systems" phone=phone
                 part=part basics=basics on_save_basics=Callback::new(|_| ())
@@ -830,7 +847,7 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
                 on_delete_group=Callback::new(|_| ()) seats=seats on_save_seats=Callback::new(|_| ())
                 form=form on_save_form=Callback::new(|_| ()) publish=publish on_publish=Callback::new(|_| ())
                 tickets=tickets on_send_tickets=Callback::new(|_| ())
-                on_delete=Callback::new(|_| ()) menu_shown=menu_shown
+                on_delete=Callback::new(|_| ()) menu_shown=menu_shown offline=is_offline
                 on_retry=Callback::new(|_| ()) on_back=Callback::new(|_| ()) />
         }
     };

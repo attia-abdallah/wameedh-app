@@ -1690,3 +1690,4 @@ wpg-in-next = You’re in. Session { $n } is { $when }
 wpg-in-one-at = You’re in. It’s { $when } at { $time }
 wpg-in-one = You’re in. It’s { $when }
 wpg-offline = Offline. This page is from { $time }; Apply needs a connection.
+wb-offline = You’re offline. Your changes stay here and save when you’re back

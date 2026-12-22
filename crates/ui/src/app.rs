@@ -1487,7 +1487,7 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::workshop_editor::WorkshopEditorPreview screen="we" state=state /></main> }
             .into_any();
     }
-    // address: #wb-{full,saving,saved,notsaved,toolong,noname}[-ar|-fr][-day][-phone] | P1.13 Basics | Figma's Embedded Systems (453:4939) | lang day phone
+    // address: #wb-{full,saving,saved,notsaved,toolong,noname,offline}[-ar|-fr][-day][-phone] | P1.13 Basics | Figma's Embedded Systems (453:4939) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
         .location()
@@ -4059,6 +4059,20 @@ fn AppShell(
             }
         });
     });
+    // Basics changed while offline save by themselves once the connection is back (140:11800).
+    Effect::new(move |was: Option<bool>| {
+        let now = offline.get();
+        if was == Some(true)
+            && !now
+            && we_open.get_untracked().is_some()
+            && basics.changed()
+            && !basics.name.with_untracked(|n| n.trim().is_empty())
+            && basics.summary_len() <= crate::screens::workshop_editor::SUMMARY_MAX
+        {
+            save_basics.run(());
+        }
+        now
+    });
     // Deleted: back to the list without it, with Undo for 6 seconds; then the database
     // deletes it.
     let delete_for_good = move |d: DeletedDraft| {
@@ -4141,7 +4155,7 @@ fn AppShell(
                 fallback=move || view! {
                     <WorkshopEditor state=we_state phone=phone part=we_part basics=basics
                         name=Signal::derive(move || we_open.get().map(|o| o.1).unwrap_or_default())
-                        on_save_basics=save_basics
+                        on_save_basics=save_basics offline=offline
                         audience=audience on_save_audience=save_audience catalogue=catalogue
                         sessions=sessions on_save_sessions=save_sessions on_save_session=save_session
                         on_delete_session=delete_session on_save_group=save_group on_delete_group=delete_group
