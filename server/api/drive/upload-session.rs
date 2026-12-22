@@ -3,14 +3,17 @@
 //! `{ "purpose": "font", "name", "size" }` for the app admin, P0.44).
 //! For a file answered in an application form (P1.04): `{ "purpose": "application_file",
 //! "question", "name", "mime", "size" }`.
+//! Before setting the upload limits (P5.14): `{ "purpose": "storage" }` answers how full
+//! the club Drive is, `{ "used", "total" }` in bytes, for the media settings power. It sits
+//! here rather than in a function of its own: the free plan allows 12.
 //! Answers `{ "upload_url" }`, or `{ "error": code }` (A-401, F-413, F-415, F-502).
 
 use serde::Deserialize;
 use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
 use wameedh_server::drive::Drive;
 use wameedh_server::{
-    BAD_REQUEST, Fail, Service, application, font, http, json_response, origin_of, photo,
-    read_json, serve, signed_in,
+    BAD_REQUEST, Fail, NOT_ALLOWED, Service, application, font, http, json_response, origin_of,
+    photo, read_json, serve, signed_in,
 };
 
 #[tokio::main]
@@ -49,6 +52,20 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
                 serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
             let db = Service::new(&client)?;
             application::start(&drive, &db, &person, &s, origin.as_deref()).await?
+        }
+        "storage" => {
+            let db = Service::new(&client)?;
+            let sees = db
+                .json(
+                    db.request(reqwest::Method::POST, "rpc/sees_media_settings")
+                        .json(&serde_json::json!({ "viewer": person })),
+                )
+                .await?;
+            if sees != serde_json::Value::Bool(true) {
+                return Err(NOT_ALLOWED);
+            }
+            let (used, total) = drive.storage().await?;
+            serde_json::json!({ "used": used, "total": total })
         }
         _ => return Err(BAD_REQUEST),
     };

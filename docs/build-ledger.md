@@ -501,3 +501,9 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.11 Don't want to appear in posts | from a tagged person | phone | 175:101564 | no | waits for the picture page (tags), phase 5 |
 | P5.11 Don't want to appear in posts | full | pc | 175:101613 | yes | 22 Dec: `#np-full` |
 | P5.11 Don't want to appear in posts | add | pc | 175:102073 | yes | 22 Dec: `#np-find`, `#np-reason` |
+| P5.14 Upload limits | full | phone | 381:33505 | yes | 22 Dec: `#ul-full-phone` |
+| P5.14 Upload limits | both limited | phone | 381:33549 | yes | 22 Dec: `#ul-both-phone` |
+| P5.14 Upload limits | error, no size | phone | 381:33605 | yes | 22 Dec: `#ul-nosize-phone` |
+| P5.14 Upload limits | saved | phone | 381:33665 | yes | 22 Dec: `#ul-saved-phone` |
+| P5.14 Upload limits | none limited | phone | 381:33713 | yes | 22 Dec: `#ul-none-phone` |
+| P5.14 Upload limits | full | pc | 381:33745 | yes | 22 Dec: `#ul-full`. Also loading, didn’t load and didn’t save, built from the same rules (not drawn) |

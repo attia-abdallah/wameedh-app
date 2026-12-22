@@ -1718,3 +1718,18 @@ np-nobody = Nobody yet
 np-error = The list didn’t load
 np-switch = Doesn’t want to appear in posts
 np-open-page = Open { $name }’s page
+
+# P5.14 Upload limits
+ul-title = Upload limits
+ul-drive = Club Drive: { $used } of { $total } GB used
+ul-drive-used = Club Drive: { $used } GB used
+ul-pictures = Limit picture size
+ul-videos = Limit video size
+ul-largest = Largest file
+ul-unit = Unit
+ul-mb = MB
+ul-gb = GB
+ul-no-size = Enter a size, or turn the limit off.
+ul-saved = Saved. New uploads follow these limits.
+ul-error = The limits didn’t load
+settings-media = Media

@@ -1756,3 +1756,18 @@ np-nobody = لا أحد بعد
 np-error = لم تُحمَّل القائمة
 np-switch = لا يريد الظهور في المنشورات
 np-open-page = افتح صفحة { $name }
+
+# P5.14 Upload limits
+ul-title = حدود الرفع
+ul-drive = Drive النادي: { $used } من { $total } جيغابايت مستخدمة
+ul-drive-used = Drive النادي: { $used } جيغابايت مستخدمة
+ul-pictures = تحديد حجم الصور
+ul-videos = تحديد حجم الفيديوهات
+ul-largest = أكبر ملف
+ul-unit = الوحدة
+ul-mb = ميغابايت
+ul-gb = جيغابايت
+ul-no-size = أدخل حجمًا، أو أوقف الحد.
+ul-saved = حُفظ. الرفع الجديد يتبع هذه الحدود.
+ul-error = لم تُحمَّل الحدود
+settings-media = الوسائط

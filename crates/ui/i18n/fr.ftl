@@ -1724,3 +1724,18 @@ np-nobody = Personne pour l’instant
 np-error = La liste ne s’est pas chargée
 np-switch = Ne veut pas apparaître dans les publications
 np-open-page = Ouvrir la page de { $name }
+
+# P5.14 Upload limits
+ul-title = Limites d’envoi
+ul-drive = Drive du club : { $used } sur { $total } Go utilisés
+ul-drive-used = Drive du club : { $used } Go utilisés
+ul-pictures = Limiter la taille des photos
+ul-videos = Limiter la taille des vidéos
+ul-largest = Taille maximale
+ul-unit = Unité
+ul-mb = Mo
+ul-gb = Go
+ul-no-size = Indique une taille, ou désactive la limite.
+ul-saved = Enregistré. Les nouveaux envois suivent ces limites.
+ul-error = Les limites ne se sont pas chargées
+settings-media = Médias

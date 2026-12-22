@@ -23,6 +23,20 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 **Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
 
+## To review: Upload limits, built (22 Dec)
+**Settings, Media, Upload limits** (P5.14): one limit for pictures, one for videos, each off or a size in MB or GB, with how full the club Drive is. Debug pages: `#ul-full`, `#ul-both`, `#ul-nosize`, `#ul-saved` (add `-phone`).
+
+**Decided for you:**
+- A new power, **Media settings**, under Media. The app admin has it already and can give it to others. Someone with only its view part sees the limits but can't change them.
+- Turning a limit off keeps the size, so turning it on again shows the last one.
+- French units are Mo and Go, not MB and GB as in the French drawings.
+
+**Not there yet:** the limits are saved but nothing follows them until uploading pictures and videos (P5.02) is built.
+
+**Also fixed:** the clock's "3 hours" sat off-centre on PC, and Media didn't open from Manage on a phone.
+
+**Waiting on Figma:** its IBM Plex Sans font fails to load on and off, so four sets of drawings wait: the clock on PC, groups on the phone and in Arabic, picked people in Arabic and Frostlight, and the ticket in its other languages and theme.
+
 ## To review: Don't want to appear in posts, built (22 Dec)
 The first screen of phase 5 (P5.11): the list of people who don't want to be in posts, with why and since when. **Add a person** finds them by name, username, student ID, email or phone and asks for a reason, kept in the log. It is the same switch as on the person's page: change it in either place and both show it. Debug pages: `#np-full`, `#np-find`, `#np-change`, `#np-empty` (add `-phone`).
 

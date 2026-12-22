@@ -227,6 +227,25 @@ impl Drive {
             .ok_or(SERVER)
     }
 
+    /// How full the club Drive is, in bytes (P5.14); no limit when Google gives none.
+    pub async fn storage(&self) -> Result<(u64, Option<u64>), Fail> {
+        let res = self
+            .client
+            .get(format!("{API}/about"))
+            .bearer_auth(&self.token)
+            .query(&[("fields", "storageQuota(limit,usage)")])
+            .send()
+            .await
+            .map_err(|_| UNREACHABLE)?;
+        let v: Value = check(res).await?.json().await.map_err(|_| SERVER)?;
+        let bytes = |k: &str| {
+            v["storageQuota"][k]
+                .as_str()
+                .and_then(|s| s.parse::<u64>().ok())
+        };
+        Ok((bytes("usage").ok_or(SERVER)?, bytes("limit")))
+    }
+
     pub async fn describe(&self, id: &str) -> Result<DriveFile, Fail> {
         let res = self
             .client

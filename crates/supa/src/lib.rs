@@ -12,6 +12,7 @@ pub mod card;
 pub mod drive;
 pub mod fonts;
 pub mod handover;
+pub mod limits;
 pub mod notify;
 pub mod people;
 pub mod profile;

@@ -18,7 +18,7 @@ values ('00000000-0000-7000-8000-000000000052', 'titles', true, true),
 insert into public.person_powers (person, power, event, can_view)
 values ('00000000-0000-7000-8000-000000000054', 'attendance', '00000000-0000-7000-8000-0000000000e1', true);
 
-select is((select count(*)::int from public.powers), 24, 'the catalogue holds the nine powers Figma draws, the thirteen added 12 Dec, Send notifications and Handover (16 Dec)');
+select is((select count(*)::int from public.powers), 25, 'the catalogue holds the nine powers Figma draws, the thirteen added 12 Dec, Send notifications and Handover (16 Dec), Media settings (22 Dec)');
 
 -- Ayoub: edit without view.
 set local role authenticated;

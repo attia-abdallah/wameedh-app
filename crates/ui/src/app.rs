@@ -1235,6 +1235,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::suspend::SuspendPreview state=state /></main> }
             .into_any();
     }
+    // address: #ul-{full,both,nosize,saved,none,loading,error,failed}[-ar|-fr][-day][-phone] | P5.14 Upload limits | 38.4 of 100 GB used (381:33745) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#ul-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::upload_limits::UploadLimitsPreview state=state /></main> }
+            .into_any();
+    }
     // address: #np-{full,find,reason,added,change,error,empty,loading}[-ar|-fr][-day][-phone] | P5.11 Don't want to appear in posts | Figma's four people (175:101613) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -3605,6 +3633,64 @@ fn AppShell(
                 on_back=Callback::new(move |_| if phone { phone_tool.set(None) }) />
         }
     };
+    // P5.14 Upload limits, from Settings, Media.
+    use crate::screens::upload_limits::{LimitsNote, LimitsState, UploadLimitsScreen};
+    let ul_open = RwSignal::new(false);
+    let ul_state = RwSignal::new(LimitsState::Loading);
+    let ul_space = RwSignal::new(None::<wameedh_supa::limits::DriveSpace>);
+    let ul_note = RwSignal::new(None::<LimitsNote>);
+    let ul_busy = RwSignal::new(false);
+    let load_ul = move || {
+        ul_state.set(LimitsState::Loading);
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                ul_state.set(LimitsState::Error("D-503".into()));
+                return;
+            };
+            match supa.upload_limits(&s).await {
+                Ok(l) => ul_state.set(LimitsState::Ready(l)),
+                Err(code) => ul_state.set(LimitsState::Error(code.as_str().into())),
+            }
+            // The limits work without it: the line just isn't there.
+            if let Ok(d) = supa.drive_space(&s).await {
+                ul_space.set(Some(d));
+            }
+        });
+    };
+    // Leaving Settings closes it, as it does Fonts.
+    Effect::new(move |prev: Option<&'static str>| {
+        let now = pc_section.get();
+        if prev.is_some_and(|p| p == "settings" && now != "settings") {
+            ul_open.set(false);
+        }
+        now
+    });
+    let ul_save = Callback::new(move |l: wameedh_supa::limits::UploadLimits| {
+        ul_busy.set(true);
+        ul_note.set(None);
+        leptos::task::spawn_local(async move {
+            let done = match (crate::session::supa(), account.session.get_untracked()) {
+                (Some(supa), Some(s)) => supa.save_upload_limits(&s, &l).await,
+                _ => Err(wameedh_core::ErrorCode::D503),
+            };
+            ul_note.set(Some(match done {
+                Ok(()) => LimitsNote::Saved,
+                Err(code) => LimitsNote::Failed(code.as_str().into()),
+            }));
+            ul_busy.set(false);
+        });
+    });
+    let ul_screen = move |phone: bool| {
+        let edits = account
+            .powers
+            .with_untracked(|p| p.get("media_settings").edit);
+        view! {
+            <UploadLimitsScreen state=ul_state space=ul_space note=ul_note busy=ul_busy can_edit=edits phone=phone
+                on_save=ul_save on_retry=Callback::new(move |_| load_ul())
+                on_back=Callback::new(move |_| ul_open.set(false)) />
+        }
+    };
     // P1.22 Workshop management and P1.11 New workshop, for the workshops power.
     use crate::screens::workshop_management::{
         NewState, NewWorkshopSheet, WmState, WorkshopManagement,
@@ -4785,8 +4871,18 @@ fn AppShell(
             pc_section.set("settings");
         }
         fonts_state.set(FontsState::Idle);
+        ul_open.set(false);
         fonts_open.set(true);
         load_fonts();
+    });
+    let open_ul = Callback::new(move |_: ()| {
+        if pc.get_untracked() {
+            pc_section.set("settings");
+        }
+        fonts_open.set(false);
+        ul_note.set(None);
+        ul_open.set(true);
+        load_ul();
     });
     let palette_pages = Signal::derive(move || {
         let mut pages = vec![
@@ -6225,7 +6321,9 @@ fn AppShell(
                 on_github=link_github on_sign_out=sign_out
                 on_delete=Callback::new(move |_| route.set(Route::DeleteAccount))
                 app_admin=Signal::derive(move || account.powers.with(|p| p.app_admin))
-                on_fonts=open_fonts />
+                on_fonts=open_fonts
+                media_settings=Signal::derive(move || account.powers.with(|p| p.sees("media_settings")))
+                on_limits=open_ul />
         }
     };
     // From the code screen: sign-up goes back to Create an account, an email change to
@@ -6347,7 +6445,8 @@ fn AppShell(
             }
             Route::Settings => view! {
                 <Show when=move || pc.get() fallback=move || view! {
-                    <Show when=move || !fonts_open.get()>
+                    <Show when=move || ul_open.get()>{ul_screen(true)}</Show>
+                    <Show when=move || !fonts_open.get() && !ul_open.get()>
                         <div class="settings-phone">{settings()}</div>
                     </Show>
                     <Show when=move || fonts_open.get()>
@@ -6407,9 +6506,9 @@ fn AppShell(
                                         }
                                     })
                                     on_tool=Callback::new(move |t: Tool| {
-                                        // People, the Audit log and Workshop management are built; the other tools open
+                                        // People, the Audit log, Workshop management and Media are built; the other tools open
                                         // with their phases.
-                                        if t == Tool::People || t == Tool::AuditLog || t == Tool::WorkshopManagement {
+                                        if matches!(t, Tool::People | Tool::AuditLog | Tool::WorkshopManagement | Tool::Media) {
                                             phone_tool.set(Some(t));
                                         }
                                     }) />
@@ -6516,7 +6615,8 @@ fn AppShell(
                                 on_upload=fonts_upload on_apply=fonts_apply on_reset=fonts_reset
                                 on_back=Callback::new(move |_| fonts_open.set(false)) />
                         </Show>
-                        <Show when=move || pc_section.get() == "settings" && !fonts_open.get()>{settings()}</Show>
+                        <Show when=move || pc_section.get() == "settings" && ul_open.get()>{ul_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "settings" && !fonts_open.get() && !ul_open.get()>{settings()}</Show>
                         <Show when=move || pc_section.get() == "people" && !powers_open.get() && !titles_open.get() && !grant_open.get() && !pq_open.get() && giving.get().is_none() && person_open.get().is_none() && !past_open.get() && !handover_open.get()>{people_screen(false)}</Show>
                         <Show when=move || pc_section.get() == "people" && handover_open.get() && !past_open.get() && person_open.get().is_none() && giving.get().is_none()>{handover_screen(false)}</Show>
                         <Show when=move || pc_section.get() == "people" && past_open.get() && person_open.get().is_none() && giving.get().is_none()>{past_screen(false)}</Show>

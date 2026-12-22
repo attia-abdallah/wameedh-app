@@ -60,6 +60,10 @@ pub fn Settings(
     #[prop(optional, into)]
     app_admin: Signal<bool>,
     #[prop(optional)] on_fonts: Option<Callback<()>>,
+    /// Media, Upload limits (P5.14): for the media settings power.
+    #[prop(optional, into)]
+    media_settings: Signal<bool>,
+    #[prop(optional)] on_limits: Option<Callback<()>>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |id: &'static str| Signal::derive(move || t(ui.lang.get(), id, None));
@@ -187,6 +191,13 @@ pub fn Settings(
                         <ListCard>
                             <ListRow title=tr("fonts-title") end=RowEnd::Chevron
                                 on_click=on_fonts.unwrap_or(nothing) />
+                        </ListCard>
+                    </Show>
+                    <Show when=move || signed_in.get() && media_settings.get()>
+                        <SectionHeader title=tr("settings-media") />
+                        <ListCard>
+                            <ListRow title=tr("ul-title") end=RowEnd::Chevron
+                                on_click=on_limits.unwrap_or(nothing) />
                         </ListCard>
                     </Show>
                     <SectionHeader title=tr("settings-about") />
