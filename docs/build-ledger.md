@@ -484,3 +484,20 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.23 Publish | publishing | pc | 140:14662 | yes | 17 Dec: `#wp-publishing` |
 | P1.23 Publish | error, not published | pc | 140:14786 | yes | 17 Dec: `#wp-failed` |
 | P1.24 Upload states | all states | phone, pc | 59:4444 / 453:47038 | yes | 17 Dec: `#up-all`, `#up-all-phone`. The row every uploader uses: uploading with its percent, saved with Remove, too large (F-413), wrong type (F-415), stopped with Retry (F-500). The form's file question refuses a file too large or of another type before sending. Workshop artwork, the question's picture and applicants' files upload once their server part is live (needs a server release, your yes) |
+
+## Phase 5. Media library (Figma page 7:89)
+
+Started 22 Dec with P5.11. The other rows are listed when their screens start.
+
+| Screen | State | Devices | Figma | Built | Matched |
+|---|---|---|---|---|---|
+| P5.11 Don't want to appear in posts | full | phone | 175:101215 | yes | 22 Dec: `#np-full-phone` |
+| P5.11 Don't want to appear in posts | 1 add, find | phone | 175:101269 | yes | 22 Dec: `#np-find-phone` |
+| P5.11 Don't want to appear in posts | 2 add, reason | phone | 175:101317 | yes | 22 Dec: `#np-reason-phone` |
+| P5.11 Don't want to appear in posts | 3 added | phone | 175:101363 | yes | 22 Dec: `#np-added-phone` |
+| P5.11 Don't want to appear in posts | change one | phone | 175:101421 | yes | 22 Dec: `#np-change-phone`. Saving with the switch still on changes nothing, so who set it stays |
+| P5.11 Don't want to appear in posts | error | phone | 175:101471 | yes | 22 Dec: `#np-error-phone`. The sheet closes so the message shows; what was typed stays for another try |
+| P5.11 Don't want to appear in posts | empty | phone | 175:101531 | yes | 22 Dec: `#np-empty-phone` |
+| P5.11 Don't want to appear in posts | from a tagged person | phone | 175:101564 | no | waits for the picture page (tags), phase 5 |
+| P5.11 Don't want to appear in posts | full | pc | 175:101613 | yes | 22 Dec: `#np-full` |
+| P5.11 Don't want to appear in posts | add | pc | 175:102073 | yes | 22 Dec: `#np-find`, `#np-reason` |

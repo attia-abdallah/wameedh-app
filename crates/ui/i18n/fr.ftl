@@ -1708,3 +1708,19 @@ aud-picked = { $n ->
 }
 wpg-note-set = Celui-ci est pour les { $n } personnes choisies par les organisateurs. Tu n’es pas sur la liste.
 wpg-for-set = Ouvert à une liste fixée
+
+# P5.11 Don’t want to appear in posts
+np-title = Ne veulent pas apparaître dans les publications
+np-add = Ajouter une personne
+np-person = Personne
+np-find-help = Nom, nom d’utilisateur, matricule, e-mail ou téléphone
+np-reason = Raison, gardée dans le journal
+np-save = Enregistrer
+np-since = Depuis le { $day }
+np-set-by = Indiqué par { $who }, { $day }
+np-added = { $name } est sur la liste
+np-failed = Ce n’est pas enregistré. Réessaie. Erreur { $code }
+np-nobody = Personne pour l’instant
+np-error = La liste ne s’est pas chargée
+np-switch = Ne veut pas apparaître dans les publications
+np-open-page = Ouvrir la page de { $name }

@@ -1740,3 +1740,19 @@ aud-search-people = ابحث بالاسم أو اسم المستخدم
 aud-picked = { $n } مختارون
 wpg-note-set = هذه الورشة لـ { $n } شخصًا اختارهم المنظمون. أنت لست في القائمة.
 wpg-for-set = مفتوحة لقائمة محددة
+
+# P5.11 Don’t want to appear in posts
+np-title = لا يريدون الظهور في المنشورات
+np-add = أضف شخصًا
+np-person = الشخص
+np-find-help = الاسم أو اسم المستخدم أو رقم الطالب أو البريد أو الهاتف
+np-reason = السبب، يُحفظ في السجل
+np-save = حفظ
+np-since = منذ { $day }
+np-set-by = بواسطة { $who }، { $day }
+np-added = تمت إضافة { $name }
+np-failed = لم يُحفظ. حاول مجددًا. الخطأ { $code }
+np-nobody = لا أحد بعد
+np-error = لم تُحمَّل القائمة
+np-switch = لا يريد الظهور في المنشورات
+np-open-page = افتح صفحة { $name }

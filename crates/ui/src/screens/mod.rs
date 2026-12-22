@@ -25,6 +25,7 @@ pub mod log_in;
 pub mod manage;
 pub mod me;
 pub mod member_card;
+pub mod no_posts;
 pub mod not_found;
 pub mod notify;
 pub mod part_tickets;

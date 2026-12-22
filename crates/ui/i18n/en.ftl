@@ -1702,3 +1702,19 @@ aud-search-people = Search by name or username
 aud-picked = { $n } picked
 wpg-note-set = This one is for the { $n } people the organisers picked. You’re not on the list.
 wpg-for-set = Open to a set list
+
+# P5.11 Don’t want to appear in posts
+np-title = Don’t want to appear in posts
+np-add = Add a person
+np-person = Person
+np-find-help = Name, username, student ID, email or phone
+np-reason = Reason, kept in the log
+np-save = Save
+np-since = Since { $day }
+np-set-by = Set by { $who }, { $day }
+np-added = { $name } added
+np-failed = It didn’t save. Try again. Error { $code }
+np-nobody = Nobody yet
+np-error = The list didn’t load
+np-switch = Doesn’t want to appear in posts
+np-open-page = Open { $name }’s page

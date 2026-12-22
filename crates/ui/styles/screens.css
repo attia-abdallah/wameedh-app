@@ -1591,3 +1591,32 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .se-recent-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-tag); }
 .se-loading { display: flex; flex-direction: column; }
 .se .state-block { margin-block-start: var(--space-24); }
+
+/* P5.11 Don't want to appear in posts (175:101613, phone 175:101215): rows of a name over
+   its reason and since when, ⋯ at the end, hairlines between; Add a person beside the
+   title on PC, in the bottom bar on a phone. */
+.np { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-24) var(--space-48) var(--space-40); max-inline-size: 856px; box-sizing: border-box; overflow-y: auto; }
+.np-phone { gap: var(--space-16); padding: 0 var(--space-16) 96px; }
+.np-head { display: flex; align-items: center; gap: var(--space-16); }
+.np-title { flex: 1; min-inline-size: 0; margin: 0; }
+.np-list { display: flex; flex-direction: column; }
+.np-row {
+  display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) 0; border: 0;
+  border-block-start: 1px solid var(--hairline); background: none; color: var(--ink); font-family: inherit; text-align: start; cursor: pointer;
+}
+.np-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.np-row > .icon { flex: none; color: var(--copy); }
+.np-row-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; }
+.np-row-line { color: var(--copy); }
+.np-bar { position: fixed; inset-inline: 0; inset-block-end: 0; padding: var(--space-12) var(--space-16) var(--space-24); background: var(--page); }
+.np-bar .btn { inline-size: 100%; }
+.np-find { display: flex; flex-direction: column; gap: var(--space-8); }
+.np-results { display: flex; flex-direction: column; padding: var(--space-4) 0; border: 1px solid var(--hairline); border-radius: 12px; background: var(--surface); }
+.np-found {
+  display: flex; flex-direction: column; gap: 2px; padding: var(--space-12) var(--space-16); border: 0; border-radius: 8px;
+  background: none; color: var(--ink); font-family: inherit; text-align: start; cursor: pointer;
+}
+.np-found:hover, .np-found-on { background: var(--raised); }
+.np-found:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.np-found-user, .np-help, .np-set { color: var(--copy); margin: 0; }
+.np-switch .row { padding: var(--space-12) var(--space-16); border-radius: 12px; background: var(--surface); }

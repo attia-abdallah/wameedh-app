@@ -850,6 +850,25 @@ impl Supa {
         let v = self.rpc(session, "people_list", json!({})).await?;
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
     }
+
+    /// P5.11: who doesn't want to appear in posts, newest first.
+    pub async fn no_posts_list(&self, session: &Session) -> Result<Vec<NoPosts>, ErrorCode> {
+        let v = self.rpc(session, "no_posts_list", json!({})).await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P5.06, P5.11: up to 8 people for what was typed (a name, username, student ID,
+    /// email or phone); nothing under 3 characters (4 digits).
+    pub async fn find_people(
+        &self,
+        session: &Session,
+        words: &str,
+    ) -> Result<Vec<FoundPerson>, ErrorCode> {
+        let v = self
+            .rpc(session, "find_people", json!({ "words": words }))
+            .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
 }
 
 /// A title someone holds (P0.30 inspector).
@@ -1208,4 +1227,29 @@ mod page_tests {
         assert_eq!(p.admin_value("joined"), None);
         assert_eq!(p.notes[0].author.as_deref(), Some("Yacine Ouali"));
     }
+}
+
+/// Someone who doesn't want to appear in posts (P5.11).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct NoPosts {
+    pub id: String,
+    pub name: String,
+    #[serde(default)]
+    pub username: Option<String>,
+    #[serde(default)]
+    pub reason: Option<String>,
+    #[serde(default)]
+    pub set_by: Option<String>,
+    /// `YYYY-MM-DD`, Algeria time.
+    #[serde(default)]
+    pub since: Option<String>,
+}
+
+/// A person found by the people search: the name and username only (P5.06).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct FoundPerson {
+    pub id: String,
+    pub name: String,
+    #[serde(default)]
+    pub username: Option<String>,
 }

@@ -1235,6 +1235,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::suspend::SuspendPreview state=state /></main> }
             .into_any();
     }
+    // address: #np-{full,find,reason,added,change,error,empty,loading}[-ar|-fr][-day][-phone] | P5.11 Don't want to appear in posts | Figma's four people (175:101613) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#np-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::no_posts::NoPostsPreview state=state /></main> }
+            .into_any();
+    }
     // address: #grant-{full,add,take,error}[-ar|-fr][-day][-phone] | P0.35 Right to grant powers | Figma's abdallah and Mahdi Haddad (34:4502) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -3480,6 +3508,103 @@ fn AppShell(
             }
         });
     };
+    // P5.11 Don't want to appear in posts, for the media (pictures) or people power. Until
+    // the Media library (P5.01) is built it is what Media opens; then its ⋯ menu.
+    use crate::screens::no_posts::{Finder, NoPostsNote, NoPostsScreen, NoPostsState};
+    let np_state = RwSignal::new(NoPostsState::Loading);
+    let np_note = RwSignal::new(None::<NoPostsNote>);
+    let np_busy = RwSignal::new(false);
+    let np_finder = Finder::new();
+    let load_np = move || {
+        leptos::task::spawn_local(async move {
+            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            else {
+                np_state.set(NoPostsState::Error("D-503".into()));
+                return;
+            };
+            match supa.no_posts_list(&s).await {
+                Ok(list) => np_state.set(NoPostsState::Ready(list)),
+                Err(code) => np_state.set(NoPostsState::Error(code.as_str().into())),
+            }
+        });
+    };
+    // The search answers what was typed, a moment after the last key.
+    Effect::new(move |_| {
+        let words = np_finder.words.get();
+        if words.trim().chars().count() < 3 {
+            np_finder.found.set(Vec::new());
+            return;
+        }
+        set_timeout(
+            move || {
+                if np_finder.words.get_untracked() != words {
+                    return;
+                }
+                leptos::task::spawn_local(async move {
+                    let (Some(supa), Some(s)) =
+                        (crate::session::supa(), account.session.get_untracked())
+                    else {
+                        return;
+                    };
+                    if let Ok(found) = supa.find_people(&s, &words).await
+                        && np_finder.words.get_untracked() == words
+                    {
+                        np_finder.found.set(found);
+                    }
+                });
+            },
+            std::time::Duration::from_millis(250),
+        );
+    });
+    let np_save = Callback::new(
+        move |(id, on, why): crate::screens::no_posts::NoPostsChange| {
+            np_busy.set(true);
+            np_note.set(None);
+            let name = np_finder
+                .found
+                .get_untracked()
+                .into_iter()
+                .find(|p| p.id == id)
+                .map(|p| p.name);
+            leptos::task::spawn_local(async move {
+                let (Some(supa), Some(s)) =
+                    (crate::session::supa(), account.session.get_untracked())
+                else {
+                    np_note.set(Some(NoPostsNote::Failed("D-503".into())));
+                    np_busy.set(false);
+                    return;
+                };
+                match supa.set_no_posts(&s, &id, on, &why).await {
+                    Ok(()) => {
+                        np_note.set(name.filter(|_| on).map(NoPostsNote::Added));
+                        if let Ok(list) = supa.no_posts_list(&s).await {
+                            np_state.set(NoPostsState::Ready(list));
+                        }
+                    }
+                    Err(code) => np_note.set(Some(NoPostsNote::Failed(code.as_str().into()))),
+                }
+                np_busy.set(false);
+            });
+        },
+    );
+    let np_opens_pages = Signal::derive(move || account.powers.with(|p| p.sees("people")));
+    let np_open_page = Callback::new(move |id: String| {
+        if pc.get_untracked() {
+            pc_section.set("people");
+        } else {
+            phone_tool.set(Some(Tool::People));
+        }
+        open_person.run(id);
+    });
+    let np_screen = move |phone: bool| {
+        view! {
+            <NoPostsScreen state=np_state note=np_note finder=np_finder phone=phone
+                opens_pages=np_opens_pages.get_untracked() busy=np_busy on_save=np_save
+                on_open_page=np_open_page
+                on_retry=Callback::new(move |_| { np_state.set(NoPostsState::Loading); load_np() })
+                on_back=Callback::new(move |_| if phone { phone_tool.set(None) }) />
+        }
+    };
     // P1.22 Workshop management and P1.11 New workshop, for the workshops power.
     use crate::screens::workshop_management::{
         NewState, NewWorkshopSheet, WmState, WorkshopManagement,
@@ -4769,6 +4894,12 @@ fn AppShell(
             || phone_tool.get() == Some(Tool::WorkshopManagement)
         {
             load_wm();
+        }
+    });
+    Effect::new(move |_| {
+        if pc_section.get() == "media" || phone_tool.get() == Some(Tool::Media) {
+            np_note.set(None);
+            load_np();
         }
     });
     // Opening the Audit log, from the sidebar, the Manage tab or Ctrl K, loads it.
@@ -6318,6 +6449,7 @@ fn AppShell(
                             <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::WorkshopManagement)>
                                 {wm_screen(true)}
                             </Show>
+                            <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::Media)>{np_screen(true)}</Show>
                             <Show when=move || tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::AuditLog)>
                                 <AuditLog state=audit_state catalogue=catalogue phone=true
                                     on_retry=Callback::new(move |_| load_audit())
@@ -6348,6 +6480,7 @@ fn AppShell(
                                 on_back=Callback::new(move |_| titles_open.set(false)) />
                         </Show>
                         <Show when=move || pc_section.get() == "workshop-management">{wm_screen(false)}</Show>
+                        <Show when=move || pc_section.get() == "media">{np_screen(false)}</Show>
                         <Show when=move || pc_section.get() == "audit">
                             <AuditLog state=audit_state catalogue=catalogue phone=false
                                 on_retry=Callback::new(move |_| load_audit())

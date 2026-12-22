@@ -23,6 +23,16 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 **Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
 
+## To review: Don't want to appear in posts, built (22 Dec)
+The first screen of phase 5 (P5.11): the list of people who don't want to be in posts, with why and since when. **Add a person** finds them by name, username, student ID, email or phone and asks for a reason, kept in the log. It is the same switch as on the person's page: change it in either place and both show it. Debug pages: `#np-full`, `#np-find`, `#np-change`, `#np-empty` (add `-phone`).
+
+**Decided for you:**
+- Until the Media library itself is built, **Media opens this list**. Then it moves to the ⋯ menu on Media, as drawn.
+- The search shows only names and usernames, never the phone, email or student ID it matched, and needs 3 letters or 4 digits.
+- In Arabic and French, two lines avoid guessing if someone is a man or a woman: "added" (French says "est sur la liste") and "set by" (Arabic says "بواسطة"). Figma's drawings use the feminine for Meriem and Rania.
+
+**Not there yet:** opening it from a tagged person on a picture waits for the picture page.
+
 ## To review: the application's status, built (21 Dec)
 After applying, **See status** on the workshop page (or **See my application** right after sending) shows where it stands down the copper trace, with Withdraw my application at the foot. Debug pages: `#st-full`, `#st-waiting`, `#st-withdrawing`, `#st-withdrawn`, `#st-accepted`, `#st-declined`, `#st-offline` (add `-phone`).
 
