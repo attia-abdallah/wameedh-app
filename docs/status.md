@@ -7,14 +7,15 @@ Read this first. Short on purpose; the main session updates it at every commit, 
 ## Merged and live
 - Phase 0, and phase 1 except the leftovers below.
 - Phase 5: albums, All, Hidden, a picture, review, upload, tagging, search, export, upload limits, don't want to appear in posts, delete.
-- Last push before this file: Artwork (`f64e7ca`).
+- The speed cleanup (one module per section, shared pieces); Past keeps finished workshops with their pictures; one ⋯ for a workshop's options; Archive for any posted workshop.
+- Last migration applied: `archive_any_posted` (20261224040000). Last code pushed and green: `84cdb7e`.
 
 ## Being built now
 | Who | Phase, screen | Branch | Folder |
 |---|---|---|---|
-| Main session | Going out: the speed cleanup, Past and the ⋯ options (migration `workshops_past`). Then phase 5, Folders (P5.15) | `main` | the main folder |
-| Agent A | Phase 9, Logistics: starts once the push above is green | `phase-9` | `.claude/worktrees/phase-9` |
-| Agent B | Phase 7: Contacts, Archive, Timetables first; tasks, meetings, Inbox (P2.14) last: starts once the push above is green | `phase-7` | `.claude/worktrees/phase-7` |
+| Main session | Phase 5, Folders (P5.15) | `main` | the main folder |
+| Agent A | Phase 9, Logistics: starting; first screen P9.01 Inventory, then it stops to be checked | its worktree's branch | under `.claude/worktrees/` |
+| Agent B | Phase 7: Contacts, Archive, Timetables first; tasks, meetings, Inbox (P2.14) last. Starting; first screen P7.04 Contacts, then it stops to be checked | its worktree's branch | under `.claude/worktrees/` |
 
 Migration dates: main 24 to 29 Dec 2026, agent B 30 Dec, agent A 31 Dec (`2026MMDD…`). Database test numbers: main 76 to 79, agent A 80 to 89, agent B 90 to 99. Dev server ports: main 1420, agent A 1430, agent B 1440.
 
@@ -33,6 +34,7 @@ Migration dates: main 24 to 29 Dec 2026, agent B 30 Dec, agent A 31 Dec (`2026MM
 3. The second agent to finish gets a remaining phase that relies on nothing unfinished (check the screen map and the vision). None left: it stops, and a new agent starts once the work it needs is merged.
 
 ## Rules for several sessions
+- What an agent reads first: `docs/agents-brief.md`.
 - Two agents at most; never two sessions on one phase; nobody builds on, or guesses, unmerged work. The main session too: if its next phase needs phase 2, it takes another first.
 - Agents: own worktree and branch, own phase's Figma page only, no push, no migration on the real database. Their first finished screen is checked before they go on; not good enough, they're stopped and abdallah is told.
 - One finished feature is merged at a time: review, all checks and Figma comparisons again on the merged code, push, migrations once CI is green, then the agents update from main.
