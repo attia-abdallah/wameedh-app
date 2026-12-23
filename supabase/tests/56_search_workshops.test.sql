@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(14);
+select plan(15);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
 values
@@ -11,7 +11,7 @@ values
 insert into public.workshops (id, name, summary, default_room, published_at) values
   ('00000000-0000-7000-8000-0000000056a1', 'Électronique zq56', 'Blink an LED', 'A103', now()),
   ('00000000-0000-7000-8000-0000000056a2', 'Old zq56', null, 'B12', now()),
-  -- Archived by itself, 30 days after its last session: nobody finds it (23 Dec).
+  -- Archived by itself, 30 days after its last session: still found, unless hidden from Past (23 Dec).
   ('00000000-0000-7000-8000-0000000056a4', 'Ancient zq56', null, 'B12', now()),
   ('00000000-0000-7000-8000-0000000056a3', 'Draft zq56', null, null, null);
 insert into public.workshop_sessions (workshop, position, day, title) values
@@ -24,7 +24,11 @@ select is(jsonb_array_length(public.search_workshops('zq56')), 0, 'a visitor doe
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000005601", "role": "authenticated"}';
-select is(jsonb_array_length(public.search_workshops('zq56')), 2, 'published ones only, without the archived');
+select is(jsonb_array_length(public.search_workshops('zq56')), 3, 'published ones only, the archived among them');
+reset role;
+update public.workshops set in_past = false where id = '00000000-0000-7000-8000-0000000056a4';
+set local role authenticated;
+select is(jsonb_array_length(public.search_workshops('zq56')), 2, 'not one hidden from Past');
 select is(public.search_workshops('zq56') -> 0 ->> 'name', 'Électronique zq56', 'those to come first');
 select is(public.search_workshops('zq56') -> 1 ->> 'past', 'true', 'then the past ones');
 select is(jsonb_array_length(public.search_workshops('ELECTRONIQUE zq56')), 1, 'capitals and accents do not matter');

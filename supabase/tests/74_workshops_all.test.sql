@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(32);
+select plan(33);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
 select ('00000000-0000-7000-8000-0000000074' || n)::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated',
@@ -41,6 +41,10 @@ select '00000000-0000-7000-8000-0000000074e1', a.id, '00000000-0000-7000-8000-00
 
 set local role authenticated;
 select ok(not jsonb_path_exists(public.workshops_all(), '$[*] ? (@.name == "Over 74")'), 'not one hidden from Past');
+select ok(not public.workshop_page('00000000-0000-7000-8000-0000000074a2') ? 'pictures', 'its page waits for a picture to be reviewed');
+reset role;
+update public.media_items set rating = 'A' where id = '00000000-0000-7000-8000-0000000074e1';
+set local role authenticated;
 select is(public.workshop_page('00000000-0000-7000-8000-0000000074a2') -> 'pictures',
   '{"n": 1, "videos": 0, "strip": [{"id": "00000000-0000-7000-8000-0000000074e1", "kind": "picture"}]}'::jsonb, 'its page shows its pictures');
 select ok(not public.workshop_page('00000000-0000-7000-8000-0000000074a1') ? 'pictures', 'and nothing when it has none');
