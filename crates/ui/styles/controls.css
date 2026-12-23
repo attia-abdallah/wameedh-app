@@ -560,7 +560,10 @@ input.field-input, textarea.field-input { unicode-bidi: plaintext; }
 .section-action {
   padding: 0; border: 0; background: none; color: var(--copy); cursor: pointer;
   white-space: nowrap; transition: color var(--t-micro);
+  position: relative; display: inline-flex; align-items: center; gap: var(--space-4);
 }
+/* 48 to touch, without moving the line. */
+.section-action::before { content: ""; position: absolute; inset: calc(50% - 24px) -8px; }
 @media (hover: hover) { .section-action:hover { color: var(--ink); } }
 .section-action:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 

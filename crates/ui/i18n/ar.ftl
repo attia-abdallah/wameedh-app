@@ -1437,6 +1437,8 @@ wpg-kind = { $n ->
     [0] ورشة
    *[other] ورشة، { $n } حصص
 }
+wpg-pictures = الصور
+wpg-all-pictures = كل الصور { $n }
 wpg-sessions = { $n ->
     [1] حصة واحدة
     [2] حصتان
@@ -1689,6 +1691,12 @@ wm-back = عادت { $name } إلى المنشورة.
 wm-archive-failed = لم تُؤرشف { $name }. أعد المحاولة. الخطأ { $code }
 wm-back-failed = لم ترجع { $name }. أعد المحاولة. الخطأ { $code }
 wm-send = أرسل التذاكر
+wm-in-past = أظهرها ضمن «انتهت»
+wm-hidden = مخفية من «انتهت»
+wm-past-shown = تظهر { $name } ضمن «انتهت».
+wm-past-hidden = أُخفيت { $name } من «انتهت».
+wm-past-not-shown = لم تظهر { $name } ضمن «انتهت». حاول مجددًا. الخطأ { $code }
+wm-past-not-hidden = ما زالت { $name } تظهر ضمن «انتهت». حاول مجددًا. الخطأ { $code }
 wt-sent = أُرسلت { $day }
 wt-change = غيّر الشخص
 wt-again = أعد الإرسال
@@ -1819,7 +1827,6 @@ ul-gb = جيغابايت
 ul-no-size = أدخل حجمًا، أو أوقف الحد.
 ul-saved = حُفظ. الرفع الجديد يتبع هذه الحدود.
 ul-error = لم تُحمَّل الحدود
-settings-media = الوسائط
 
 # P5.01 Media and its albums
 md-title = الإعلام

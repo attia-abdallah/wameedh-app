@@ -91,20 +91,51 @@ Decisions taken (overrule any):
 - A replaced or removed picture goes to the club Drive's trash for 30 days.
 - **Tried only with sample pictures,** not a real upload yet.
 
-## Next, right after the speed cleanup (you, 23 Dec, evening)
-Three things you asked for while the cleanup was going. They are drawn in Figma first, then built, before the phases go on.
-- **Past keeps every workshop that is over,** archived or not, with what it was: its page, its sessions and its pictures. "i like the section past … still having past workshopes we did visible there and there content". This changes the earlier decision that an archived one leaves All.
-- **Whether it shows in Past is chosen in Workshop management,** workshop by workshop. Showing is the default, so archiving only tidies Workshop management. How I read it: a switch per workshop, "Show in Past", changeable at any time.
-- **The options in Workshop management, Workshops and a few other pages get reviewed** against the design rules: how you reach them, how big they are to press, and whether they look and sit the same everywhere.
+## Several sessions at once (you, 23 Dec): how it works
+- **Two background agents at most,** each in its own worktree folder and branch: one builds phase 9 (Logistics), the other phase 7 (Contacts, Archive and Timetables first; tasks, meetings and the Inbox, P2.14, last). I go on with phase 5, then the other phases in order.
+- **Their rules:** read the docs, the memory notes and finished screens first; Figma built exactly with every check and comparison; the code structure kept; Figma edited only on their own phase's page, each change reported with its reason; commits on their own branch; never a push to main, never a force push, never a migration on the real database.
+- **I check each agent's first finished screen** before it goes on. If it isn't good enough, I stop that agent and tell you.
+- **One finished feature is merged at a time:** reviewed against the rules, all checks and Figma comparisons run again on the merged code, pushed, its migrations applied once it's green, then the agents update from main.
+- **The first agent to finish gets phase 2** (Running workshops: applications with accept, waitlist and decline, groups and teams, check-in, attendance, messages, reminders, the workshop team), in a fresh worktree from the latest main. The Inbox stays with phase 7; if it isn't there yet, phase 2 is built without it and connected later. If I reach phase 2 before an agent is free, I build it myself and tell you.
+- **The second one to finish** gets a remaining phase that doesn't rely on work still being built. If there is none, it stops, and a new one starts once that work is merged.
+- **Nobody builds on unmerged work,** nobody guesses what it will look like, and never two sessions on one phase. That goes for me too.
+- **Where everything stands:** `docs/status.md`, short and kept up to date.
+
+## Past, and the options of a workshop (you, 23 Dec, evening): done
+- **Past keeps every workshop that is over,** archived or not, in Workshops: the boxes, the week, the month and the search. Its page keeps its sessions and says when it took place.
+- **Pictures on its page:** a workshop with pictures shows the newest ones under its sessions, and "All 42" opens the whole album from there, for whoever the workshop was meant for. No Media power needed; each person sees only the pictures shared with them.
+- **Show in Past** is in the ⋯ of a workshop once it's over, ticked by default. Untick it and the workshop leaves Workshops for everybody but the people who applied; its line in Workshop management says "Hidden from Past". Undo shows right after.
+- **Archiving now only tidies Workshop management.** It no longer hides anything from anybody. Hiding and archiving are two separate choices.
+- **One ⋯ per workshop,** at the end of its row in Workshop management and at the top of its own page: Send tickets (a draft with parts missing), Show in Past and Archive or Bring back (once it's over), Delete. On PC a list under it, on a phone a sheet. Before, these were small loose words under each row, some of them missing depending on where you looked. Tapping the row still opens the workshop.
+- **Archive 3 stays beside Published,** now with an arrow. You asked what is best: the ⋯ is for what you *do* to a workshop, and the archive is a *place* you go to, so it's a link, as "To review" in Media.
+- **Upload limits left Settings.** It's only in Media's ⋯ now.
+
+To see: `#wm-options`, `#wm-optionsdraft`, `#wm-optionsarchive`, `#wm-hidden`, `#wm-archive`, `#we-overmore`, `#wpg-pastpictures` (add `-phone`, `-ar`).
+
+Decisions taken (overrule any):
+- A hidden workshop's page still opens from its link, for whoever it was meant for.
+- A new session ahead shows a hidden workshop again, as it already brought an archived one back.
+- Only who can edit a workshop hides, archives or deletes it.
+- Offline, a workshop's page doesn't show its pictures.
+- **Tried only with sample data.**
 
 **Order after that (you, 23 Dec):** the rest of the phases, 5, 7, 9, 2, 3, 4, 8, then 6. "First to tackle after the plan" really waits until the plan is done.
+
+## The speed cleanup (you, 23 Dec): done, except the database tests on your PC
+Nothing in it changes how the app looks or works.
+- **`app.rs` went from one huge file to one that only connects.** Each section (workshops, editor, media, people, me, settings and so on) has its own file. The debug pages have theirs, opened through one helper; every address still works.
+- **Shared pieces** for what kept coming back: loading, error and ready; Undo for 6 seconds; sending a file to the club Drive; the copy a page keeps for offline. The existing screens use them.
+- **Two tools prove a change moved nothing.** One photographs every debug page of two builds and compares them. The other signs in with sample answers, presses every button it finds, and compares the pages and what was asked of the server.
+- **The proof:** 1,644 pictures of every debug page before and after: none different (11 differ only in how a corner is smoothed). 3,009 steps of pressing buttons while signed in: the same pages and the same requests. 209 of them differed on the first try because the PC was busy; repeated on both versions, none did.
+- **CLAUDE.md and AGENTS.md** describe the structure, so it stays that way.
+- **Waiting for your yes: the database tests on your PC.** They need PostgreSQL, a free program, about 50 MB to download. Until then they run online at each push, as before.
 
 ## Workshops: All, Week or Month; deleting a posted one; archived pages (you, 23 Dec): done
 - **Workshops opens on All.** Each workshop is a wide box: name, what it's about, the next session, and where applying stands. Its sessions run along the copper trace, one dot per session, filled once it's over. Tap a box to open it.
 - **All / Week / Month** at the top. The device remembers your last choice. Each view now loads in its own shape.
-- What comes next is first; workshops that are over sit under **Past** until they are archived.
+- What comes next is first; workshops that are over sit under **Past** (archived ones too, see above).
 - **Delete a posted workshop:** open it, then ⋯, Delete the workshop. If people applied or it has pictures, it asks first and says how many. Then Undo for 6 seconds, like a draft.
-- **An archived workshop keeps its page** for anyone it was meant for, even if they didn't take part. It says when it took place, with no Apply. It stays out of the week, the month, the search and All, except for people who applied or work on it. People it was never meant for get "This workshop isn't here anymore".
+- **An archived workshop keeps its page** for anyone it was meant for, even if they didn't take part. It says when it took place, with no Apply. (It left the week, the month, the search and All at first; changed the same evening, see "Past" above.) People it was never meant for get "This workshop isn't here anymore".
 - **A ticket can go to one more person at any time:** Send to someone else is now on a ticket already sent too, for every part, whether or not somebody holds the power.
 - **Media, All, Filter:** the albums are now a list with boxes to tick, as many as you want. Albums with nothing in them are listed too.
 
@@ -121,16 +152,15 @@ Decisions taken (overrule any):
 
 ## Published workshops stay in Workshop management (you, 23 Dec): done
 - **Published** lists every posted workshop, with its next session and how many people applied. Tap it to open and edit it.
-- **Archive** shows under a workshop once its last session is over. If nobody archives it, it archives itself 30 days after.
-- **An archived workshop leaves** the list, the timetable and the search. Whoever applied, and whoever works on it, still sees it there. Its page stays for anyone it was meant for (changed later on 23 Dec, just above). Its pictures stay in Media.
-- **Archive 3**, beside Published, opens the archive, with Bring back under each one. Undo shows right after either.
+- **Archive** is in a workshop's ⋯ once its last session is over. If nobody archives it, it archives itself 30 days after.
+- **An archived workshop leaves the list here** and nothing else (it left the timetable and the search at first; changed the same evening, see "Past" above). Its page stays for anyone it was meant for (changed later on 23 Dec, just above). Its pictures stay in Media.
+- **Archive 3**, beside Published, opens the archive, with Bring back in each one's ⋯. Undo shows right after either.
 
 To see: `#wm-full`, `#wm-archive`, `#wm-archived`, `#wm-archivefailed`, `#wm-archiveempty` (add `-phone`, `-ar`).
 
 Decisions taken (overrule any):
 - A workshop with sessions ahead can't be archived. Adding a session to an archived one brings it back.
 - One you brought back stays until someone archives it.
-- The search's Past filter now only finds workshops that aren't archived, plus the ones you applied to.
 - **Tried only with sample data.**
 
 ## All: every picture of the club, filtered (you, 23 Dec): done
@@ -611,6 +641,7 @@ To check in the app (app.wameedh.tech updates by itself a few minutes after CI p
   - **More from you (16 Dec), to discuss together before anything is drawn: question sets.** The admin builds several sets of questions in the admin panel. Each set is given to a moment or to people: one set right after an account is opened; another once someone gets the Member title (they then have new questions to complete); and so on for other titles. A set can also be given in one go to everyone, to a chosen batch of people, to one person, or to holders of a title. Questions to settle with you: does a new set block the app until answered, or show as "to complete" on Me; can a set have a deadline; what happens to a set when the title is taken away (answers kept, I'd say); can one question sit in several sets; who sees the answers per set. This replaces the per-person reading above; nothing built until we talk.
 
 - **Give a title says "no title, no powers" for someone who has both (you, 16 Dec).** In People, Open on that person shows their title and powers correctly, but Give a title shows them with none. Both screens must show the same thing: Give a title should start from what the person already holds (their titles ticked, their powers as they are). What I found (16 Dec night): the data is right (Ayoub holds Head of projects); Give a title was drawn to only *add*. Step 2 hides the titles a person holds and names them in one small line ("Ayoub has: Head of projects"); step 3 lists every power unticked, as if they had none. Proposal: step 2 lists the titles they hold first, ticked and greyed with "Has it" (taking one away stays on the Person page), and step 3 shows the powers they already hold as ticked and greyed. It changes the drawn flow, so it goes into Figma first with your yes; not changed yet.
+  - **Your answer (23 Dec), which replaces the "greyed" proposal:** opened from the profile's edit, the titles part still shows the title someone holds, and more can be added (several titles at once is normal). The powers part shows what they have ticked, even when it was opened through Give a title, and each can be ticked or unticked there. The same everywhere, for consistency. How I read it: Give a title, Give powers and the profile's edit become one page about what the person holds, with their titles and powers as they are; Save shows what changes before it's done. To settle when drawing: unticking a power that comes from a title (I'd take that power away from this person and leave the title as it is). That is your yes to change the drawn flow; Figma first.
 
 - **Signed in, but not really (you, 16 Dec).** Sometimes the app shows the account as signed in while things act as if it isn't (lists don't load, actions refused). To find out properly: when it happens, note the screen, the error code shown, and whether reopening the app fixes it. My first guess: the sign-in token expires (Supabase tokens last an hour) and the app keeps the old one instead of refreshing it, so the database refuses it (A-401). Check how the session is refreshed while the app stays open, and when it wakes up.
 
@@ -620,6 +651,7 @@ To check in the app (app.wameedh.tech updates by itself a few minutes after CI p
   1. **An Edit button** on the profile (same as the Edit button above, now confirmed). Editing covers everything about them, including what they filled in themselves (the 14 Dec wish).
   2. **Admin fields just for this person.** In "Filled by admins", while editing, Add a field creates an entry that exists only on this person (a name, an answer type, the answer), without adding it to the club-wide list. How I read it: it shows only on their page, with the club-wide fields; it can be removed; the people power (edit) adds them. Goes with the per-person questions idea above.
   3. **"Waiting on them": what's still open about this person**, as a section on their page: they applied to a workshop, they asked to join the club, and other open requests as later phases add them. Each line names what and when, with **Accept** and **Decline** right there (the same decision as in the workshop's applications, P2, and in membership requests, so it's recorded the same way and they're told the same way). Lines leave once decided or no longer relevant (the workshop is over). Who sees which line follows the powers (workshops, people).
+  - **Again, and wider (you, 23 Dec):** People, open someone's profile, Edit, and everything about them is changed there: add entries for *them* to fill in on their own profile, fill or add what admins fill in, notes, their titles and powers. So Add a field asks who fills it: the person (it shows on their profile as something to complete) or the admins. Already there today, each with its own button: notes, filling the club's admin fields, titles, powers. Edit brings them together.
   Figma first, then built after the plan, with the Edit button. Accepting from there needs the applications screens (phase 2) and membership requests to exist first.
 
 - **Profile questions: rich text and a picture or video in a question (you, 16 Dec).** When writing a question: bold, italic and links in its text, and a picture or video under it to explain it. How I read it: the question's text (and its help line) get the same small formatting toolbar as Send a notification (bold, italic, link), and an optional "Add a picture or video" uploaded to Drive like a profile photo; Complete your profile shows them under the question. Drawn in Figma first (the editor and how members see it), then built.

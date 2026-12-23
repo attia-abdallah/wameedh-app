@@ -10,6 +10,8 @@ pub enum Place {
     Section(&'static str),
     /// A workshop's page, by its address's end or its id.
     Workshop(String),
+    /// Its pictures.
+    WorkshopPictures(String),
     Profile(String),
     Person(String),
     /// A workshop in Workshop management.
@@ -73,6 +75,7 @@ impl Place {
             ["delete-account"] => Place::DeleteAccount,
             [one] => Place::Section(SECTIONS.iter().find(|(_, a)| a == one)?.0),
             ["w" | "workshops", w] => Place::Workshop(id(w)?),
+            ["w" | "workshops", w, "pictures"] => Place::WorkshopPictures(id(w)?),
             ["u", u] => Place::Profile(id(u)?),
             ["people", p] => Place::Person(id(p)?),
             ["workshop-management", "archive"] => Place::WorkshopArchive,
@@ -100,6 +103,7 @@ impl Place {
                 format!("/{at}")
             }
             Place::Workshop(w) => format!("/w/{w}"),
+            Place::WorkshopPictures(w) => format!("/w/{w}/pictures"),
             Place::Profile(id) => format!("/u/{id}"),
             Place::Person(id) => format!("/people/{id}"),
             Place::Draft(id) => format!("/workshop-management/{id}"),
@@ -175,6 +179,7 @@ mod tests {
         let mut all: Vec<Place> = SECTIONS.iter().map(|(k, _)| Place::Section(k)).collect();
         all.extend([
             Place::Workshop("embedded-systems".into()),
+            Place::WorkshopPictures("embedded-systems".into()),
             Place::Profile(id()),
             Place::Person(id()),
             Place::Draft(id()),

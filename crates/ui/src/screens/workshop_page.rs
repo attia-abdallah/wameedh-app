@@ -4,7 +4,7 @@
 //! ("Workshop, 3 sessions") and the name large. States: members only (55:1890) and for
 //! chosen people (55:2088) with the lock note and Apply off; closed (55:2187); past
 //! (55:2561); loading (55:2861); offline (55:2908); error (138:104035); not found
-//! (138:104138, W-404). PC 55:3008: the week's workshops listed beside the page.
+//! (138:104138, W-404). Its pictures under the sessions (935:158850, PC 935:159034). PC 55:3008: the week's workshops listed beside the page.
 
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
@@ -13,12 +13,13 @@ use wameedh_core::date::Day;
 use wameedh_supa::workshops::{PageSession, WorkshopPage};
 
 use crate::app::Ui;
-use crate::controls::{Button, ButtonKind, IconButton, StateBlock};
+use crate::controls::{Button, ButtonKind, IconButton, SectionHeader, StateBlock};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::application_status::{StatusForm, StatusPage};
 use crate::screens::apply::{ApplyForm, ApplyPage, OneTapSheet};
 use crate::screens::artwork::WorkshopPicture;
+use crate::screens::media::{MediaTile, Thumbs};
 use crate::shared::load::load_error;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -27,6 +28,13 @@ pub enum PageState {
     Error(String),
     NotFound,
     Ready(Box<WorkshopPage>),
+}
+
+/// What shows a page's pictures and opens the album they are in; Media gives it.
+#[derive(Clone, Copy)]
+pub struct PageAlbum {
+    pub thumbs: Thumbs,
+    pub open: Callback<()>,
 }
 
 /// A workshop in the PC list beside the page: its id, name and first session's line.
@@ -276,6 +284,26 @@ fn Page(
             }
         })
         .collect_view();
+    // Offline they can't be had, so nothing stands in for them.
+    let pictures = p
+        .pictures
+        .clone()
+        .filter(|x| x.n > 0 && !saved)
+        .zip(use_context::<PageAlbum>())
+        .map(|(x, album)| {
+            let mut a = FluentArgs::new();
+            a.set("n", x.n);
+            let all = t(lang, "wpg-all-pictures", Some(&a));
+            let shown = if phone { 4 } else { 6 };
+            view! {
+                <section class="wpg-pictures">
+                    <SectionHeader title=t(lang, "wpg-pictures", None) action=all.clone() opens=true on_action=album.open />
+                    <button type="button" class="md-strip wpg-strip" aria-label=all on:click=move |_| album.open.run(())>
+                        {x.strip.into_iter().take(shown).map(|x| view! { <MediaTile tile=x thumbs=album.thumbs /> }).collect_view()}
+                    </button>
+                </section>
+            }
+        });
     view! {
         <div class="wpg-body">
             {saved_note}
@@ -301,6 +329,7 @@ fn Page(
                 <h2 class="t-headline wpg-sessions">{sessions_title}</h2>
                 <ol class="wpg-steps">{steps}</ol>
             })}
+            {pictures}
         </div>
         <div class="wpg-bar" class:wpg-bar-pc=!phone>
             <p class="t-label-regular wpg-line">{line}</p>
@@ -490,6 +519,17 @@ pub fn WorkshopPageScreen(
 pub fn WorkshopPagePreview(state: String, #[prop(optional)] apply: bool) -> impl IntoView {
     use crate::screens::shell::{PcShell, Tool, use_pc};
     provide_context(crate::screens::artwork::debug_pictures());
+    provide_context(PageAlbum {
+        thumbs: crate::screens::media::debug_thumbs(),
+        open: Callback::new(|_| ()),
+    });
+    // `#wpg-pastpictures`.
+    let with_pictures = state == "pastpictures";
+    let state = if with_pictures {
+        "past".to_string()
+    } else {
+        state
+    };
     let status = match state.as_str() {
         "members" | "chosen" | "set" | "closed" | "past" if !apply => state.as_str(),
         "seatsfull" => "full",
@@ -507,6 +547,9 @@ pub fn WorkshopPagePreview(state: String, #[prop(optional)] apply: bool) -> impl
         "today": "2026-12-07", "status": status, "waiting": 4, "picked": 24,
         "applied": match state.as_str() { "applied" => Some("sent"), "waitlist" => Some("waiting"), "accepted" => Some("accepted"), _ => None },
         "applied_on": "2026-12-04",
+        "pictures": with_pictures.then(|| serde_json::json!({ "n": 42, "videos": 2, "strip": [
+            { "id": "1.p", "kind": "picture" }, { "id": "2.p", "kind": "picture" }, { "id": "3.p", "kind": "picture" },
+            { "id": "4.p", "kind": "picture" }, { "id": "5.p", "kind": "picture" }, { "id": "6.p", "kind": "picture" }] })),
         "sessions": [
             { "day": "2026-12-08", "starts": "14:00", "title": "Blink: GPIO, clocks and your first program" },
             { "day": "2026-12-10", "starts": "14:00", "title": "I2C and reading a temperature sensor" },

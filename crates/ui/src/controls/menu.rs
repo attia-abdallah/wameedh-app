@@ -69,6 +69,10 @@ pub fn ChoiceMenu(
     /// Under the rows when several can be picked: "24 picked".
     #[prop(optional)]
     picked_line: Option<Callback<usize, String>>,
+    /// A list of actions (a ⋯ menu): picking one runs it, and `value` stays as it was: the
+    /// row it names is ticked.
+    #[prop(optional, into)]
+    on_pick: Option<Callback<String>>,
 ) -> impl IntoView {
     let list = NodeRef::<html::Div>::new();
     let query = RwSignal::new(String::new());
@@ -78,7 +82,10 @@ pub fn ChoiceMenu(
         }
     });
     let pick = move |v: String| {
-        if many {
+        if let Some(run) = on_pick {
+            open.set(false);
+            run.run(v);
+        } else if many {
             value.update(|all| {
                 let mut picked = split_many(all);
                 match picked.iter().position(|p| *p == v) {

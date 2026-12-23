@@ -21,6 +21,7 @@ use crate::screens::tagging::{Tag, TagAnswer, Tagging};
 use crate::screens::upload_media::{FormState, Step, UploadMedia, Uploads};
 use crate::screens::video::Originals;
 use crate::screens::workshop_management::DeleteStep;
+use crate::screens::workshop_page::{PageAlbum, PageState as WpgState};
 use crate::shared::kept::shown_or_kept;
 use crate::shared::undo::after_undo;
 use leptos::prelude::*;
@@ -51,6 +52,8 @@ pub struct Section {
     pub rv_open: RwSignal<Option<(Option<String>, Option<String>)>>,
     pub rv_screen: Screen,
     pub show_pi: Callback<String>,
+    pub wpg_album_open: Memo<bool>,
+    pub wpg_album_screen: Screen,
 }
 
 pub fn start(
@@ -68,7 +71,12 @@ pub fn start(
         ui,
         ..
     } = nav;
-    let workshops::Section { wh_today, .. } = workshops;
+    let workshops::Section {
+        wh_today,
+        wpg_album,
+        wpg_state,
+        ..
+    } = workshops;
     let people::Section { open_person, .. } = people;
     let settings::Section {
         md_limits,
@@ -989,6 +997,69 @@ pub fn start(
                 on_back=Callback::new(move |_| md_open.set(None)) />
         }
     };
+    // A workshop's pictures, opened from its page: the same album, for whoever the workshop
+    // was meant for, and back to the page.
+    let wpg_shown = Memo::new(move |_| {
+        let card = |p: &wameedh_supa::workshops::WorkshopPage| {
+            let x = p.pictures.as_ref()?;
+            Some(wameedh_supa::media::AlbumCard {
+                id: p.id.clone(),
+                kind: "workshop".into(),
+                name: p.name.clone(),
+                day: p.first_day.clone().unwrap_or_else(|| p.today.clone()),
+                pictures: x.n.saturating_sub(x.videos),
+                videos: x.videos,
+                sessions: 0,
+                strip: Vec::new(),
+            })
+        };
+        wpg_album
+            .get()
+            .then(|| {
+                wpg_state.with(|s| match s {
+                    WpgState::Ready(p) => card(p),
+                    _ => None,
+                })
+            })
+            .flatten()
+    });
+    let wpg_album_open = Memo::new(move |_| wpg_shown.with(Option::is_some));
+    Effect::new(move |was: Option<bool>| {
+        let now = wpg_shown.get();
+        let open = now.is_some();
+        match now {
+            Some(c) => {
+                pi.open.set(None);
+                md_pick.run(c);
+            }
+            None if was == Some(true) => {
+                pi.open.set(None);
+                md_open.set(None);
+            }
+            None => {}
+        }
+        open
+    });
+    provide_context(PageAlbum {
+        thumbs: md_thumbs,
+        open: Callback::new(move |_| wpg_album.set(true)),
+    });
+    let wpg_album_screen = move |phone: bool| {
+        view! {
+            <Show when=move || pi.open.with(Option::is_some) fallback=move || view! {
+                <AlbumScreen state=md_album known=md_open phone=phone offline=offline alone=true
+                    tools=MediaTools { filter: Some(md_filter), ..Default::default() }
+                    thumbs=md_thumbs today=wh_today.iso()
+                    on_retry=Callback::new(move |_| { md_album.set(AlbumState::Loading); load_walls() })
+                    on_open=Some(Callback::new(move |(id, all)| {
+                        pi.around.set(all);
+                        show_pi.run(id);
+                    })) session=Some(md_session)
+                    last=pi_last.try_update_untracked(Option::take).flatten()
+                    on_back=Callback::new(move |_| wpg_album.set(false)) />
+            }>{pi_screen(phone)}</Show>
+        }
+    };
     let ms_open = Callback::new(move |(id, all): (String, Vec<String>)| {
         pi.around.set(all);
         show_pi.run(id);
@@ -1003,6 +1074,7 @@ pub fn start(
     });
     Effect::new(move |_| {
         if pc_section.get() == "media" || phone_tool.get() == Some(Tool::Media) {
+            wpg_album.set(false);
             np_note.set(None);
             np_open.set(false);
             md_limits.set(false);
@@ -1023,7 +1095,7 @@ pub fn start(
                                         <Show when=move || np_open.get() fallback=move || view! {
                                             <Show when=move || md_limits.get() fallback=move || view! {
                                                 <Show when=move || gn_open.get() fallback=move || md_home(true)>{gn_screen(true)}</Show>
-                                            }>{ul_screen.run((true, true))}</Show>
+                                            }>{ul_screen.run(true)}</Show>
                                         }>{np_screen(true)}</Show>
         }
     };
@@ -1051,7 +1123,7 @@ pub fn start(
                                                     </Show>
                                                 </div>
                                             }>{gn_screen(false)}</Show>
-        }>{ul_screen.run((false, true))}</Show>
+        }>{ul_screen.run(false)}</Show>
         }>{np_screen(false)}</Show>
                                 </Show>
         }
@@ -1080,5 +1152,7 @@ pub fn start(
         rv_open,
         rv_screen: Callback::new(move |phone| rv_screen(phone).into_any()),
         show_pi,
+        wpg_album_open,
+        wpg_album_screen: Callback::new(move |phone| wpg_album_screen(phone).into_any()),
     }
 }

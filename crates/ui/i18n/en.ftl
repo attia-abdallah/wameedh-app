@@ -1417,6 +1417,8 @@ wpg-kind = { $n ->
     [one] Workshop, 1 session
    *[other] Workshop, { $n } sessions
 }
+wpg-pictures = Pictures
+wpg-all-pictures = All { $n }
 wpg-sessions = { $n ->
     [1] One session
     [2] Two sessions
@@ -1672,6 +1674,12 @@ wm-back = { $name } is back in Published.
 wm-archive-failed = { $name } wasn’t archived. Try again. Error { $code }
 wm-back-failed = { $name } wasn’t brought back. Try again. Error { $code }
 wm-send = Send tickets
+wm-in-past = Show in Past
+wm-hidden = Hidden from Past
+wm-past-shown = { $name } shows in Past.
+wm-past-hidden = { $name } is hidden from Past.
+wm-past-not-shown = { $name } still doesn’t show in Past. Try again. Error { $code }
+wm-past-not-hidden = { $name } still shows in Past. Try again. Error { $code }
 wt-sent = Sent { $day }
 wt-change = Change who
 wt-again = Send again
@@ -1783,7 +1791,6 @@ ul-gb = GB
 ul-no-size = Enter a size, or turn the limit off.
 ul-saved = Saved. New uploads follow these limits.
 ul-error = The limits didn’t load
-settings-media = Media
 
 # P5.01 Media and its albums
 md-title = Media

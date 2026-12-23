@@ -236,8 +236,7 @@ pub fn AppShell(
             }
             Route::Settings => view! {
                 <Show when=move || nav.pc.get() fallback=move || view! {
-                    <Show when=move || settings.ul_open.get()>{settings.ul_screen.run((true, false))}</Show>
-                    <Show when=move || !settings.fonts_open.get() && !settings.ul_open.get()>
+                    <Show when=move || !settings.fonts_open.get()>
                         <div class="settings-phone">{account_pages.settings_screen.run(())}</div>
                     </Show>
                     <Show when=move || settings.fonts_open.get()>
@@ -272,6 +271,8 @@ pub fn AppShell(
                     fallback=move || view! { <div class="edit-phone">{media.rv_screen.run(true)}</div> }>
                     <Show when=move || !(media.mu_open.get() && nav.phone_tool.get() == Some(Tool::Media))
                     fallback=move || view! { <div class="edit-phone">{media.mu_screen.run(true)}</div> }>
+                <Show when=move || !(media.wpg_album_open.get() && nav.tab.get() == TabId::Workshops)
+                    fallback=move || view! { <div class="edit-phone">{media.wpg_album_screen.run(true)}</div> }>
                 <Show when=move || !media.md_phone_open.get()
                         fallback=move || view! { <div class="edit-phone">
                             <Show when=move || media.ms.open.get() fallback=move || media.md_one.run(true)>
@@ -315,6 +316,7 @@ pub fn AppShell(
                 </Show>
                 </Show>
                 </Show>
+                </Show>
                     </Show>
                     </Show>
                     </Show>
@@ -324,7 +326,8 @@ pub fn AppShell(
                     </Show>
                 }>
                     <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section pages=palette.palette_pages>
-                        <Show when=move || nav.pc_section.get() == "workshops">{workshops.workshops_home.run(false)}</Show>
+                        <Show when=move || nav.pc_section.get() == "workshops" && !media.wpg_album_open.get()>{workshops.workshops_home.run(false)}</Show>
+                        <Show when=move || nav.pc_section.get() == "workshops" && media.wpg_album_open.get()>{media.wpg_album_screen.run(false)}</Show>
                         <Show when=move || nav.pc_section.get() == "me">{account_pages.me.run(false)}</Show>
                         <Show when=move || nav.pc_section.get() == "people" && powers.grant_open.get()>
                             {powers.grant_screen.run(false)}
@@ -353,8 +356,7 @@ pub fn AppShell(
                         <Show when=move || nav.pc_section.get() == "settings" && settings.fonts_open.get()>
                             {settings.fonts_screen.run(false)}
                         </Show>
-                        <Show when=move || nav.pc_section.get() == "settings" && settings.ul_open.get()>{settings.ul_screen.run((false, false))}</Show>
-                        <Show when=move || nav.pc_section.get() == "settings" && !settings.fonts_open.get() && !settings.ul_open.get()>{account_pages.settings_screen.run(())}</Show>
+                        <Show when=move || nav.pc_section.get() == "settings" && !settings.fonts_open.get()>{account_pages.settings_screen.run(())}</Show>
                         <Show when=move || nav.pc_section.get() == "people" && !powers.powers_open.get() && !powers.titles_open.get() && !powers.grant_open.get() && !questions.pq_open.get() && people.giving.get().is_none() && people.person_open.get().is_none() && !years.past_open.get() && !years.handover_open.get()>{people_list.run(false)}</Show>
                         <Show when=move || nav.pc_section.get() == "people" && years.handover_open.get() && !years.past_open.get() && people.person_open.get().is_none() && people.giving.get().is_none()>{years.handover_screen.run(false)}</Show>
                         <Show when=move || nav.pc_section.get() == "people" && years.past_open.get() && people.person_open.get().is_none() && people.giving.get().is_none()>{years.past_screen.run(false)}</Show>

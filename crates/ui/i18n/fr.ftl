@@ -1414,6 +1414,8 @@ wpg-kind = { $n ->
     [one] Atelier, 1 séance
    *[other] Atelier, { $n } séances
 }
+wpg-pictures = Photos
+wpg-all-pictures = Toutes { $n }
 wpg-sessions = { $n ->
     [1] Une séance
     [2] Deux séances
@@ -1669,6 +1671,12 @@ wm-back = { $name } est de nouveau dans Publiés.
 wm-archive-failed = { $name } n’a pas été archivé. Réessayez. Erreur { $code }
 wm-back-failed = { $name } n’a pas été remis. Réessayez. Erreur { $code }
 wm-send = Envoyer des tickets
+wm-in-past = Afficher dans Passé
+wm-hidden = Masqué de Passé
+wm-past-shown = { $name } s’affiche dans Passé.
+wm-past-hidden = { $name } est masqué de Passé.
+wm-past-not-shown = { $name } ne s’affiche toujours pas dans Passé. Réessaie. Erreur { $code }
+wm-past-not-hidden = { $name } s’affiche encore dans Passé. Réessaie. Erreur { $code }
 wt-sent = Envoyé { $day }
 wt-change = Changer de personne
 wt-again = Renvoyer
@@ -1789,7 +1797,6 @@ ul-gb = Go
 ul-no-size = Indique une taille, ou désactive la limite.
 ul-saved = Enregistré. Les nouveaux envois suivent ces limites.
 ul-error = Les limites ne se sont pas chargées
-settings-media = Médias
 
 # P5.01 Media and its albums
 md-title = Médias

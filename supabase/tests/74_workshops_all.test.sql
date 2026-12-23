@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(30);
+select plan(32);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
 select ('00000000-0000-7000-8000-0000000074' || n)::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated',
@@ -26,7 +26,7 @@ select is(jsonb_path_query_first(public.workshops_all(), '$[*] ? (@.name == "Soo
 select is(jsonb_path_query_first(public.workshops_all(), '$[*] ? (@.name == "Over 74").status'), '"past"'::jsonb, 'and where it stands');
 select ok(not jsonb_path_exists(public.workshops_all(), '$[*].description'), 'the description waits for its page');
 reset role;
-update public.workshops set archived = true where id = '00000000-0000-7000-8000-0000000074a3';
+update public.workshops set archived = true, in_past = false where id = '00000000-0000-7000-8000-0000000074a3';
 insert into public.workshop_applications (workshop, person, answers) values
   ('00000000-0000-7000-8000-0000000074a2', '00000000-0000-7000-8000-000000007402',
    '{"q1": ["00000000-0000-7000-8000-0000000074d1"], "q2": "00000000-0000-7000-8000-0000000074d2", "q3": "4"}');
@@ -40,7 +40,10 @@ select '00000000-0000-7000-8000-0000000074e1', a.id, '00000000-0000-7000-8000-00
   from public.media_albums a where a.workshop = '00000000-0000-7000-8000-0000000074a2';
 
 set local role authenticated;
-select ok(not jsonb_path_exists(public.workshops_all(), '$[*] ? (@.name == "Over 74")'), 'not an archived one');
+select ok(not jsonb_path_exists(public.workshops_all(), '$[*] ? (@.name == "Over 74")'), 'not one hidden from Past');
+select is(public.workshop_page('00000000-0000-7000-8000-0000000074a2') -> 'pictures',
+  '{"n": 1, "videos": 0, "strip": [{"id": "00000000-0000-7000-8000-0000000074e1", "kind": "picture"}]}'::jsonb, 'its page shows its pictures');
+select ok(not public.workshop_page('00000000-0000-7000-8000-0000000074a1') ? 'pictures', 'and nothing when it has none');
 set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000007402", "role": "authenticated"}';
 select is(jsonb_path_query_first(public.workshops_all(), '$[*] ? (@.name == "Soon 74").applied'), '"sent"'::jsonb, 'and whether I applied');
 set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000007401", "role": "authenticated"}';

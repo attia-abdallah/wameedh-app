@@ -1,6 +1,6 @@
 # Wameedh: instructions for Claude Code
 
-You are working with abdallah on **Wameedh**, the app of the Wameedh Scientific Club (وميض) at IGEE (ex INELEC), University of Boumerdès, Algeria. This folder is the repo `github.com/attia-abdallah/wameedh-app` (public since 11 Dec, after the secrets scan; it moves into the GitHub org `wameeedh` later, when abdallah says so). It holds everything decided so far. Read it before doing anything, and treat it as the source of truth. `README.md` maps the folders.
+You are working with abdallah on **Wameedh**, the app of the Wameedh Scientific Club (وميض) at IGEE (ex INELEC), University of Boumerdès, Algeria. This folder is the repo `github.com/attia-abdallah/wameedh-app` (public since 11 Dec, after the secrets scan; it moves into the GitHub org `wameeedh` later, when abdallah says so). **Read `docs/status.md` first**: what is live, who is building what, what is half done and what comes next (updated at every commit, merge, agent start and agent stop). This folder holds everything decided so far. Read it before doing anything, and treat it as the source of truth. `README.md` maps the folders.
 
 **Where we are (11 Dec 2026):** the design is signed off (9 Dec) and the build decisions are made (10 and 11 Dec): **building has started**. The plan, the stack details and the order of work are in `docs/decisions/2026-12-10-build-decisions.md`. The app is published only when the whole app is done.
 

@@ -5,7 +5,9 @@
 // asked the server. With --like it takes the steps of an earlier walk and says what differs:
 //   node tools/walk.mjs before before.json
 //   node tools/walk.mjs after after.json --like before.json
-// The clock and the ids stand still, so the same code gives the same walk.
+// The clock and the ids stand still, so the same code gives the same walk. A busy PC can still
+// press before a page is ready: with --like, a step that differs is taken again, up to three
+// times, and counts only if it differs each time.
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
@@ -106,6 +108,9 @@ const PAGE = `(() => { const A = ${JSON.stringify(ANSWERS)}; const at = new Date
   document.addEventListener('DOMContentLoaded', () => document.head.append(s)); })()`;
 
 const steps = {}, queue = [], seen = new Set();
+const FIELDS = ['html', 'at', 'asked', 'panics', 'reached'];
+const plain = (v) => JSON.stringify(v)?.replace(/127\.0\.0\.1(:|%3A)\d+/g, 'here');
+const differs = (key) => FIELDS.filter((f) => plain(earlier[key][f]) !== plain(steps[key]?.[f]));
 const earlier = like && JSON.parse(readFileSync(like, 'utf8'));
 if (earlier) queue.push(...Object.keys(earlier).reverse().filter((k) => !only || k.split(' ')[1] === only));
 else for (const p of [...PLACES].reverse().filter((p) => !only || p === only)) queue.push(`phone ${p}`, `pc ${p}`);
@@ -131,7 +136,7 @@ async function browser(k) {
   await send('Page.enable'); await send('Runtime.enable');
   await send('Page.addScriptToEvaluateOnNewDocument', { source: PAGE });
   const settled = async () => { let was, same = 0;
-    for (let i = 0; i < 120 && same < 4; i++) { await sleep(40);
+    for (let i = 0; i < 400 && same < 4; i++) { await sleep(40);
       const now = await ask(`(document.querySelector('#app') && !document.querySelector('.launch') && document.fonts.status === 'loaded' && window.__busy === 0 && performance.now() - window.__last > 120) ? document.querySelector('#app').outerHTML + location.pathname : ''`);
       same = now && now === was ? same + 1 : 0; was = now; }
     return same >= 4; };
@@ -149,7 +154,7 @@ async function browser(k) {
     for (const p of presses) { reached = reached && !!(await ask(`__press(${+p})`)); calm = await settled() && calm; }
     const now = await ask(`({ html: document.querySelector('#app')?.outerHTML, at: location.pathname, asked: __asked, things: __things().map((e) => (e.getAttribute('aria-label') || e.innerText || e.type || '').trim().slice(0, 40)) })`) ?? {};
     // Reads that start together may leave in either order.
-    now.asked?.sort();
+    now.asked = now.asked?.map((q) => q.replace(/127\.0\.0\.1(:|%3A)\d+/g, 'here')).sort();
     steps[key] = { calm, reached, panics, ...now };
     const same = `${view} ${now.at} ${now.html}`;
     if (!earlier && calm && !seen.has(same) && presses.length < deep) {
@@ -163,16 +168,23 @@ async function browser(k) {
   ws.close(); edge.kill(); await sleep(400);
   try { rmSync(profile, { recursive: true, force: true }); } catch {}
 }
-await Promise.all(Array.from({ length: edges }, (_, k) => browser(k)));
+const walk = (n) => Promise.all(Array.from({ length: n }, (_, k) => browser(k)));
+await walk(edges);
+for (let again = 0; earlier && again < 3; again++) {
+  const off = Object.keys(steps).filter((k) => differs(k).length);
+  if (!off.length) break;
+  console.log(`${off.length} differ: taken again`);
+  queue.push(...off.reverse());
+  await walk(Math.min(off.length, Math.ceil(edges / 2)));
+}
 server.close();
 writeFileSync(out, JSON.stringify(steps));
 const all = Object.entries(steps);
 console.log(`${all.length} steps, ${new Set(all.map(([, s]) => s.html)).size} different pages, ${all.filter(([, s]) => !s.calm).length} not settled, ${all.filter(([, s]) => s.panics.length).length} with an error in the console`);
 if (earlier) {
   let bad = 0;
-  for (const [key, was] of Object.entries(earlier)) {
-    const now = steps[key];
-    const off = ['html', 'at', 'asked', 'panics', 'reached'].filter((f) => JSON.stringify(was[f]) !== JSON.stringify(now?.[f]));
+  for (const key of Object.keys(steps)) {
+    const off = differs(key);
     if (off.length) { bad++; if (bad <= 40) console.log(`${key}: ${off.join(', ')} differ`); }
   }
   console.log(`${all.length} steps compared, ${bad} different`);

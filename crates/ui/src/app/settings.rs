@@ -1,4 +1,5 @@
-//! Settings' own pages: Fonts (P0.44) and Upload limits (P5.14).
+//! What the club sets: Fonts (P0.44), from Settings, and Upload limits (P5.14), from Media's
+//! ⋯ menu only (23 Dec).
 
 use super::{Nav, Screen};
 use crate::screens::fonts::{Fonts, FontsState, upload_font};
@@ -13,9 +14,7 @@ pub struct Section {
     pub md_limits: RwSignal<bool>,
     pub open_fonts: Callback<()>,
     pub open_md_limits: Callback<()>,
-    pub open_ul: Callback<()>,
-    pub ul_open: RwSignal<bool>,
-    pub ul_screen: Callback<(bool, bool), AnyView>,
+    pub ul_screen: Screen,
 }
 
 pub fn start(nav: Nav) -> Section {
@@ -76,9 +75,8 @@ pub fn start(nav: Nav) -> Section {
     };
     let fonts_apply = Callback::new(move |choices| fonts_save(false, choices));
     let fonts_reset = Callback::new(move |_| fonts_save(true, Vec::new()));
-    // Upload limits, opened from the same menu.
+    // Upload limits.
     let md_limits = RwSignal::new(false);
-    let ul_open = RwSignal::new(false);
     let ul_state = RwSignal::new(LimitsState::Loading);
     let ul_space = RwSignal::new(None::<wameedh_supa::limits::DriveSpace>);
     let ul_note = RwSignal::new(None::<LimitsNote>);
@@ -100,14 +98,6 @@ pub fn start(nav: Nav) -> Section {
             }
         });
     };
-    // Leaving Settings closes it, as it does Fonts.
-    Effect::new(move |prev: Option<&'static str>| {
-        let now = pc_section.get();
-        if prev.is_some_and(|p| p == "settings" && now != "settings") {
-            ul_open.set(false);
-        }
-        now
-    });
     let ul_save = Callback::new(move |l: wameedh_supa::limits::UploadLimits| {
         ul_busy.set(true);
         ul_note.set(None);
@@ -128,14 +118,14 @@ pub fn start(nav: Nav) -> Section {
         md_limits.set(true);
         load_ul();
     });
-    let ul_screen = move |phone: bool, from_media: bool| {
+    let ul_screen = move |phone: bool| {
         let edits = account
             .powers
             .with_untracked(|p| p.get("media_settings").edit);
         view! {
-            <UploadLimitsScreen state=ul_state space=ul_space note=ul_note busy=ul_busy can_edit=edits phone=phone from_media=from_media
+            <UploadLimitsScreen state=ul_state space=ul_space note=ul_note busy=ul_busy can_edit=edits phone=phone
                 on_save=ul_save on_retry=Callback::new(move |_| load_ul())
-                on_back=Callback::new(move |_| if from_media { md_limits.set(false) } else { ul_open.set(false) }) />
+                on_back=Callback::new(move |_| md_limits.set(false)) />
         }
     };
     let open_fonts = Callback::new(move |_: ()| {
@@ -143,18 +133,8 @@ pub fn start(nav: Nav) -> Section {
             pc_section.set("settings");
         }
         fonts_state.set(FontsState::Idle);
-        ul_open.set(false);
         fonts_open.set(true);
         load_fonts();
-    });
-    let open_ul = Callback::new(move |_: ()| {
-        if pc.get_untracked() {
-            pc_section.set("settings");
-        }
-        fonts_open.set(false);
-        ul_note.set(None);
-        ul_open.set(true);
-        load_ul();
     });
     let fonts_screen = move |phone: bool| {
         view! {
@@ -169,10 +149,6 @@ pub fn start(nav: Nav) -> Section {
         md_limits,
         open_fonts,
         open_md_limits,
-        open_ul,
-        ul_open,
-        ul_screen: Callback::new(move |(phone, from_media)| {
-            ul_screen(phone, from_media).into_any()
-        }),
+        ul_screen: Callback::new(move |phone| ul_screen(phone).into_any()),
     }
 }

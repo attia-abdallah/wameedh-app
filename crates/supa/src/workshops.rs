@@ -31,9 +31,12 @@ pub struct Draft {
     /// The parts not filled yet, as `PARTS` names them.
     #[serde(default)]
     pub missing: Vec<String>,
-    /// May send its missing parts as tickets.
+    /// May send its missing parts as tickets, and delete it.
     #[serde(default)]
     pub can_send: bool,
+    /// How many pictures and videos its album has.
+    #[serde(default)]
+    pub pictures: u32,
 }
 
 impl Draft {
@@ -67,6 +70,11 @@ pub struct PublishedRow {
     pub starts: Option<String>,
     #[serde(default)]
     pub applied: u32,
+    #[serde(default)]
+    pub pictures: u32,
+    /// It's over and doesn't show in Workshops, under Past.
+    #[serde(default)]
+    pub hidden_from_past: bool,
     /// Edits it: may archive it once it's done, or bring it back.
     #[serde(default)]
     pub can_archive: bool,
@@ -371,6 +379,13 @@ pub struct Editor {
     pub applied: u32,
     #[serde(default)]
     pub pictures: u32,
+    /// Published, its last session is over; archived; hidden from Past.
+    #[serde(default)]
+    pub done: bool,
+    #[serde(default)]
+    pub archived: bool,
+    #[serde(default)]
+    pub hidden_from_past: bool,
     /// May change the parts (the workshops power, edit, or its creator).
     #[serde(default)]
     pub can_edit: bool,
@@ -551,6 +566,20 @@ pub struct WorkshopPage {
     pub applied: Option<String>,
     #[serde(default)]
     pub applied_on: Option<String>,
+    /// Its pictures and videos this reader may see; none when there are none.
+    #[serde(default)]
+    pub pictures: Option<PagePictures>,
+}
+
+/// The pictures of a workshop on its page: how many, and the newest six.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct PagePictures {
+    /// Videos too.
+    pub n: u32,
+    #[serde(default)]
+    pub videos: u32,
+    #[serde(default)]
+    pub strip: Vec<crate::media::Tile>,
 }
 
 /// P1.05: the reader's own application.
@@ -924,6 +953,22 @@ impl Supa {
             session,
             "archive_workshop",
             json!({ "workshop": id, "archived": archived }),
+        )
+        .await
+        .map(|_| ())
+    }
+
+    /// Whether a workshop that is over still shows in Workshops, under Past.
+    pub async fn show_in_past(
+        &self,
+        session: &Session,
+        id: &str,
+        shown: bool,
+    ) -> Result<(), ErrorCode> {
+        self.rpc(
+            session,
+            "show_in_past",
+            json!({ "workshop": id, "shown": shown }),
         )
         .await
         .map(|_| ())

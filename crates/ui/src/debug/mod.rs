@@ -254,7 +254,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#manage-", "full") {
         return shown(view! { <crate::screens::manage::ManagePreview state=state /> });
     }
-    // address: #wm-{full,empty,loading,error,deleted,deletefailed,archive,archived,archiveempty,archivefailed,tickets}[-ar|-fr][-day][-phone] | P1.22 Workshop management | Figma's two drafts (453:43182) | lang day phone
+    // address: #wm-{full,empty,loading,error,deleted,deletefailed,archive,archived,archiveempty,archivefailed,tickets,options,optionsdraft,optionsarchive,hidden}[-ar|-fr][-day][-phone] | P1.22 Workshop management | Figma's two drafts (453:43182) | lang day phone
     if let Some(state) = asked.state("#wm-", "full") {
         return shown(
             view! { <crate::screens::workshop_management::WorkshopManagementPreview screen="wm" state=state /> },
@@ -266,7 +266,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
             view! { <crate::screens::workshop_management::WorkshopManagementPreview screen="nw" state=state /> },
         );
     }
-    // address: #we-{full,loading,error,allfilled,more,tickets,ticketpick,ticketsent,ticketall,ticketfailed,notsaved,posteddelete,postedmore,ticketadded,ticketelse,ticketnobody}[-ar|-fr][-day][-phone] | P1.12 Workshop editor | Figma's Embedded Systems (57:3436) | lang day phone
+    // address: #we-{full,loading,error,allfilled,more,tickets,ticketpick,ticketsent,ticketall,ticketfailed,notsaved,posteddelete,postedmore,overmore,ticketadded,ticketelse,ticketnobody}[-ar|-fr][-day][-phone] | P1.12 Workshop editor | Figma's Embedded Systems (57:3436) | lang day phone
     if let Some(state) = asked.state("#we-", "full") {
         return shown(
             view! { <crate::screens::workshop_editor::WorkshopEditorPreview screen="we" state=state /> },
@@ -336,7 +336,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#search-", "full") {
         return shown(view! { <crate::screens::search::SearchPreview state=state /> });
     }
-    // address: #wpg-{full,nopicture,members,chosen,set,closed,past,long,applied,waitlist,seatsfull,accepted,offline,loading,error,gone}[-ar|-fr][-day][-phone] | P1.03 Workshop page | Figma's Embedded Systems (55:1796, 55:3008) | lang day phone
+    // address: #wpg-{full,nopicture,members,chosen,set,closed,past,pastpictures,long,applied,waitlist,seatsfull,accepted,offline,loading,error,gone}[-ar|-fr][-day][-phone] | P1.03 Workshop page | Figma's Embedded Systems (55:1796, 55:3008) | lang day phone
     if let Some(state) = asked.state("#wpg-", "full") {
         return shown(view! { <crate::screens::workshop_page::WorkshopPagePreview state=state /> });
     }

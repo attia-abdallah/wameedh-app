@@ -24,6 +24,8 @@ pub struct Section {
     pub tickets_screen: Screen,
     pub wh_today: wameedh_core::date::Day,
     pub workshops_home: Screen,
+    /// The open workshop's pictures are shown over its page; Media draws them.
+    pub wpg_album: RwSignal<bool>,
     pub wpg_from_week: Callback<String>,
     pub wpg_open: RwSignal<Option<String>>,
     pub wpg_state: RwSignal<crate::screens::workshop_page::PageState>,
@@ -233,6 +235,12 @@ pub fn start(nav: Nav) -> Section {
     let wpg_open = RwSignal::new(None::<String>);
     let wpg_state = RwSignal::new(WpgState::Loading);
     let wpg_saved_at = RwSignal::new(None::<String>);
+    let wpg_album = RwSignal::new(false);
+    Effect::new(move |_| {
+        if wpg_open.with(Option::is_none) {
+            wpg_album.set(false);
+        }
+    });
     let wpg_sign_in = RwSignal::new(false);
     let apply = ApplyForm::new(Answers::new(Callback::new(
         move |up: Upload| match account.server() {
@@ -454,6 +462,7 @@ pub fn start(nav: Nav) -> Section {
     let wpg_go = Callback::new(move |id: String| {
         apply.open.set(false);
         status.open.set(false);
+        wpg_album.set(false);
         wpg_open.set(Some(id.clone()));
         load_wpg(id);
     });
@@ -693,6 +702,7 @@ pub fn start(nav: Nav) -> Section {
         tickets_screen: Callback::new(move |phone| tickets_screen(phone).into_any()),
         wh_today,
         workshops_home: Callback::new(move |phone| workshops_home(phone).into_any()),
+        wpg_album,
         wpg_from_week,
         wpg_open,
         wpg_state,

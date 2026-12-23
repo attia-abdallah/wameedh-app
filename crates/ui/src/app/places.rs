@@ -34,6 +34,7 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
     let workshops::Section {
         open_search,
         open_tickets,
+        wpg_album,
         wpg_from_week,
         wpg_open,
         wpg_state,
@@ -60,6 +61,7 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
         pi,
         rv_open,
         show_pi,
+        wpg_album_open,
         ..
     } = all.media;
     let editor::Section {
@@ -111,7 +113,14 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                     "workshops" => match (wpg_open.get(), wpg_state.get()) {
                         (None, _) => Place::Section(key),
                         (Some(_), WpgState::Loading) => return None,
-                        (Some(id), WpgState::Ready(p)) => Place::Workshop(p.slug.unwrap_or(id)),
+                        (Some(id), WpgState::Ready(p)) => {
+                            let w = p.slug.unwrap_or(id);
+                            if wpg_album_open.get() {
+                                Place::WorkshopPictures(w)
+                            } else {
+                                Place::Workshop(w)
+                            }
+                        }
                         (Some(id), _) => Place::Workshop(id),
                     },
                     "people" => person_open.get().map_or(Place::Section(key), Place::Person),
@@ -203,11 +212,20 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
         }
         tool
     };
+    // The workshop's page open now is this one, by its id or its address's end.
+    let wpg_is = move |w: &str| {
+        wpg_open.with_untracked(|o| o.as_deref() == Some(w))
+            || wpg_open.with_untracked(Option::is_some)
+                && wpg_state.with_untracked(
+                    |s| matches!(s, WpgState::Ready(p) if p.slug.as_deref() == Some(w) || p.id == w),
+                )
+    };
     let open_place = move |place: Place| {
+        let pictures = matches!(place, Place::WorkshopPictures(_));
         arriving.set_value(true);
         let section = match &place {
             Place::Section(key) => key,
-            Place::Workshop(_) => "workshops",
+            Place::Workshop(_) | Place::WorkshopPictures(_) => "workshops",
             Place::Profile(_) => "club",
             p => p.tool().map_or("me", Tool::key),
         };
@@ -234,7 +252,8 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                         }
                         set_timeout(
                             move || {
-                                if !matches!(place, Place::Workshop(_)) {
+                                if !matches!(place, Place::Workshop(_) | Place::WorkshopPictures(_))
+                                {
                                     wpg_open.set(None);
                                 }
                                 if !matches!(place, Place::Profile(_)) {
@@ -265,10 +284,12 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                                     }
                                 }
                                 match place {
-                                    Place::Workshop(w)
-                                        if wpg_open.get_untracked().as_ref() != Some(&w) =>
-                                    {
-                                        wpg_from_week.run(w)
+                                    // Its pictures and back are the same page: it isn't read again.
+                                    Place::Workshop(w) | Place::WorkshopPictures(w) => {
+                                        if !wpg_is(&w) {
+                                            wpg_from_week.run(w);
+                                        }
+                                        wpg_album.set(pictures);
                                     }
                                     Place::Profile(id) => open_public.run(id),
                                     Place::Person(id) => open_person.run(id),

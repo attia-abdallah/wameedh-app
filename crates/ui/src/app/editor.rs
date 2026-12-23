@@ -10,6 +10,7 @@ use crate::screens::workshop_editor::{
 use crate::screens::workshop_management::{
     DeleteStep, DeletedDraft, NewState, NewWorkshopSheet, WmState, WorkshopManagement,
 };
+use crate::screens::workshop_options::{Change, Changed, OptionActions};
 use crate::shared::drive::send_percent;
 use crate::shared::undo::after_undo;
 use leptos::prelude::*;
@@ -39,7 +40,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
     answer(account, we_tickets.finder, || true);
     let wm_state = RwSignal::new(WmState::Loading);
     let wm_archive = RwSignal::new(false);
-    let wm_archived = RwSignal::new(None::<crate::screens::workshop_management::Archived>);
+    let wm_changed = RwSignal::new(None::<Changed>);
     let nw_open = RwSignal::new(false);
     let nw_state = RwSignal::new(NewState::Typing);
     let nw_name = RwSignal::new(String::new());
@@ -49,28 +50,6 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
             supa.workshop_management(&s).await
         });
     };
-    // Archive, Bring back, or Undo of either: said at the top once the list is read again.
-    let archive_workshop = Callback::new(move |(id, name, archived): (String, String, bool)| {
-        wm_archived.set(None);
-        leptos::task::spawn_local(async move {
-            let (supa, s) = (crate::session::supa(), account.session.get_untracked());
-            let mut got = Err(wameedh_core::ErrorCode::D503);
-            if let (Some(supa), Some(s)) = (supa, s) {
-                got = supa.archive_workshop(&s, &id, archived).await;
-                if got.is_ok()
-                    && let Ok(m) = supa.workshop_management(&s).await
-                {
-                    wm_state.set(WmState::Ready(m));
-                }
-            }
-            wm_archived.set(Some(crate::screens::workshop_management::Archived {
-                id,
-                name,
-                archived,
-                failed: got.err(),
-            }));
-        });
-    });
     let we_open = RwSignal::new(None::<(String, String)>);
     let we_state = RwSignal::new(WeState::Loading);
     let we_part = RwSignal::new(None::<&'static str>);
@@ -586,6 +565,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
     });
     let open_editor = move |id: String, name: String| {
         we_state.set(WeState::Loading);
+        wm_changed.set(None);
         we_tickets.parts.set(Vec::new());
         we_tickets.open.set(false);
         we_tickets.draft.set(None);
@@ -729,6 +709,44 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         }
         now
     });
+    // Archive, Bring back, Show in Past, or Undo of one: said at the top, of the list or of
+    // the workshop's own page, once it's read again.
+    let change_workshop = Callback::new(move |(id, name, change): (String, String, Change)| {
+        wm_changed.set(None);
+        leptos::task::spawn_local(async move {
+            let got = match account.server() {
+                Ok((supa, s)) => {
+                    let got = match change {
+                        Change::Archive(x) => supa.archive_workshop(&s, &id, x).await,
+                        Change::Past(x) => supa.show_in_past(&s, &id, x).await,
+                    };
+                    if got.is_ok() {
+                        we_state.update(|st| {
+                            if let WeState::Ready(e) = st
+                                && e.id == id
+                            {
+                                match change {
+                                    Change::Archive(x) => e.archived = x,
+                                    Change::Past(x) => e.hidden_from_past = !x,
+                                }
+                            }
+                        });
+                        if let Ok(m) = supa.workshop_management(&s).await {
+                            wm_state.set(WmState::Ready(m));
+                        }
+                    }
+                    got
+                }
+                Err(code) => Err(code),
+            };
+            wm_changed.set(Some(Changed {
+                id,
+                name,
+                change,
+                failed: got.err(),
+            }));
+        });
+    });
     // Deleted: back to the list without it, with Undo for 6 seconds; then the database
     // deletes it.
     let delete_for_good = move |d: DeletedDraft| {
@@ -745,14 +763,8 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
             }
         });
     };
-    let delete_draft = Callback::new(move |_| {
-        let Some((id, _)) = we_open.get_untracked() else {
-            return;
-        };
-        let name = match we_state.get_untracked() {
-            WeState::Ready(e) => e.name.clone(),
-            _ => return,
-        };
+    let delete_workshop = Callback::new(move |(id, name): (String, String)| {
+        wm_changed.set(None);
         // One more before the last one's Undo is over: that one goes now.
         if let Some(before) = deleted_draft.get_untracked()
             && before.step == DeleteStep::Undo
@@ -765,8 +777,11 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
             step: DeleteStep::Undo,
         };
         deleted_draft.set(Some(d.clone()));
-        we_open.set(None);
-        load_wm();
+        // From its own page, back to the list; there it only leaves the list.
+        if we_open.with_untracked(Option::is_some) {
+            we_open.set(None);
+            load_wm();
+        }
         let waits = d.clone();
         after_undo(
             move || deleted_draft.get_untracked().as_ref() == Some(&waits),
@@ -803,6 +818,15 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
             }
         });
     });
+    let actions = OptionActions {
+        on_send: Callback::new(move |(id, name): (String, String)| {
+            tickets_of.set(Some(id.clone()));
+            we_tickets.open_draft(name);
+            load_part_tickets(id);
+        }),
+        on_change: change_workshop,
+        on_delete: delete_workshop,
+    };
     let wm_screen = move |phone: bool| {
         view! {
             <Show when=move || we_open.with(Option::is_none)
@@ -815,12 +839,12 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
                         on_delete_session=delete_session on_save_group=save_group on_delete_group=delete_group
                         artwork=artwork on_send_picture=send_picture on_remove_picture=remove_picture on_undo_picture=undo_picture
                         seats=seats on_save_seats=save_seats form=form on_save_form=save_form publish=publish on_publish=publish_workshop
-                        tickets=we_tickets on_send_tickets=send_tickets on_delete=delete_draft
+                        tickets=we_tickets on_send_tickets=send_tickets actions=actions changed=wm_changed
                         on_retry=Callback::new(move |_| if let Some((id, _)) = we_open.get_untracked() {
                             we_state.set(WeState::Loading);
                             load_we(id);
                         })
-                        on_back=Callback::new(move |_| { we_open.set(None); load_wm(); }) />
+                        on_back=Callback::new(move |_| { wm_changed.set(None); we_open.set(None); load_wm(); }) />
                 }>
                 <WorkshopManagement state=wm_state phone=phone on_new=open_new_workshop
                     on_ticket=Callback::new(move |k: wameedh_supa::workshops::MyTicket| {
@@ -829,12 +853,8 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
                             we_part.set(Some(p));
                         }
                     })
-                    on_send=Callback::new(move |(id, name): (String, String)| {
-                        tickets_of.set(Some(id.clone()));
-                        we_tickets.open_draft(name);
-                        load_part_tickets(id);
-                    })
-                    archive_open=wm_archive archived=wm_archived on_archive=archive_workshop
+                    actions=actions
+                    archive_open=wm_archive changed=wm_changed
                     deleted=deleted_draft on_undo=Callback::new(move |_| deleted_draft.set(None))
                     on_open=Callback::new(move |id: String| {
                         let name = match wm_state.get_untracked() {

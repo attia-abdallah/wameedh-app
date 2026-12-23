@@ -1,5 +1,5 @@
-//! P5.14 Upload limits (phone 381:33505 to 381:33713, PC 381:33745; R130): Settings,
-//! Media, Upload limits. One limit for pictures and one for videos, each off or a size in
+//! P5.14 Upload limits (phone 381:33505 to 381:33713, PC 381:33745; R130), from
+//! Media's ⋯ menu. One limit for pictures and one for videos, each off or a size in
 //! MB or GB; the line above says how full the club Drive is, to size them. A limit only
 //! applies to new uploads. For the media settings power; its view part reads only.
 
@@ -131,9 +131,6 @@ pub fn UploadLimitsScreen(
     on_save: Callback<UploadLimits>,
     on_retry: Callback<()>,
     on_back: Callback<()>,
-    /// Opened from Media's ⋯ menu: PC has a way back too.
-    #[prop(optional)]
-    from_media: bool,
     /// Save was already pressed (debug page only): the empty size shows its error.
     #[prop(optional)]
     pressed: bool,
@@ -196,11 +193,9 @@ pub fn UploadLimitsScreen(
     };
     view! {
         <div class="ul" class:ul-phone=phone>
-            {(phone || from_media).then(|| view! {
-                <nav class="auth-nav give-nav">
-                    <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
-                </nav>
-            })}
+            <nav class="auth-nav give-nav">
+                <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
+            </nav>
             <h1 class=if phone { "t-large-title ul-title" } else { "t-title ul-title" }>{tr("ul-title")}</h1>
             {banner}
             {move || space.get().map(|d| view! { <p class="t-body ul-drive">{drive_line(ui.lang.get(), d)}</p> })}
@@ -255,7 +250,7 @@ pub fn UploadLimitsPreview(state: String) -> impl IntoView {
         <Show when=move || pc.get() fallback=move || screen(true)>
             <PcShell expanded=RwSignal::new(true)
                 tools=Signal::stored(vec![Tool::People, Tool::WorkshopManagement, Tool::CheckIn, Tool::Media, Tool::Logistics])
-                selected=RwSignal::new("settings")>
+                selected=RwSignal::new("media")>
                 {screen(false)}
             </PcShell>
         </Show>

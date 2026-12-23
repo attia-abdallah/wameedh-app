@@ -47,11 +47,7 @@ pub fn start(nav: Nav, workshops: workshops::Section, settings: settings::Sectio
         search_opening,
         ..
     } = workshops;
-    let settings::Section {
-        open_fonts,
-        open_ul,
-        ..
-    } = settings;
+    let settings::Section { open_fonts, .. } = settings;
     let nothing = Callback::new(|_| ());
 
     // Complete your profile (P0.13): the questions and answers are read when it opens;
@@ -587,9 +583,7 @@ pub fn start(nav: Nav, workshops: workshops::Section, settings: settings::Sectio
                 on_github=link_github on_sign_out=sign_out
                 on_delete=Callback::new(move |_| route.set(Route::DeleteAccount))
                 app_admin=Signal::derive(move || account.powers.with(|p| p.app_admin))
-                on_fonts=open_fonts
-                media_settings=Signal::derive(move || account.powers.with(|p| p.sees("media_settings")))
-                on_limits=open_ul />
+                on_fonts=open_fonts />
         }
     };
     // From the code screen: sign-up goes back to Create an account, an email change to

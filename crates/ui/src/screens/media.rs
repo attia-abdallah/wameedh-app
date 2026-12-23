@@ -843,6 +843,9 @@ pub fn AlbumScreen(
     /// Debug pages: this session chosen.
     #[prop(optional_no_strip)]
     start: Option<String>,
+    /// PC: a page of its own (a workshop's), with a way back, not the pane beside the list.
+    #[prop(optional)]
+    alone: bool,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
@@ -1060,6 +1063,11 @@ pub fn AlbumScreen(
     } else {
         view! {
             <section class="md-album md-album-pc">
+                {alone.then(|| view! {
+                    <nav class="auth-nav give-nav">
+                        <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
+                    </nav>
+                })}
                 <div class="md-album-head">
                     <div class="md-album-text">
                         <h2 class="t-title">{name}</h2>
