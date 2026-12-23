@@ -760,23 +760,14 @@ pub fn ReviewScreen(
     };
     let subtitle = move || {
         let (p, w) = (place(), where_at());
-        if phone || (grid.get() && chosen.with(|c| c.count() > 0)) {
-            let text = [p, w].into_iter().flatten().collect::<Vec<_>>().join(". ");
-            view! { <p class="t-label-regular rv-line" role="status">{text}</p> }.into_any()
-        } else {
-            view! {
-                <p class="t-label-regular rv-line" role="status">
-                    <span>{p}</span><span>{w}</span>
-                </p>
-            }
-            .into_any()
-        }
+        let text = [p, w].into_iter().flatten().collect::<Vec<_>>().join(". ");
+        view! { <p class="t-label-regular rv-line" role="status">{text}</p> }
     };
     let shows = move || {
         let seg = move |s: Show, label: Signal<String>| {
             view! {
-                <button type="button" class="pq-segment t-label"
-                    aria-selected=move || if show.get() == s { "true" } else { "false" }
+                <button type="button" class="view t-label"
+                    aria-pressed=move || if show.get() == s { "true" } else { "false" }
                     on:click=move |_| pick_show(s)>{label}</button>
             }
         };
@@ -785,22 +776,19 @@ pub fn ReviewScreen(
             n => num("rv-open-tab", &[("n", n)]),
         });
         view! {
-            <div class="pq-segments rv-shows">
+            <div class="views rv-shows">
                 {seg(Show::NotRated, open_label)}
                 {seg(Show::All, tr("md-all"))}
                 {seg(Show::Hidden, tr("md-hidden"))}
             </div>
         }
     };
-    let views = move || {
-        let seg = move |g: bool, key: &'static str| {
-            view! {
-                <button type="button" class="pq-segment rv-view t-label"
-                    aria-selected=move || if grid.get() == g { "true" } else { "false" }
-                    on:click=move |_| pick_view(g)>{tr(key)}</button>
-            }
-        };
-        view! { <div class="pq-segments">{seg(false, "rv-one")}{seg(true, "rv-grid")}</div> }
+    // One word that changes the layout to the other one, on PC as on a phone.
+    let other_layout = move || {
+        view! {
+            <Button label=Signal::derive(move || t(ui.lang.get(), if grid.get() { "rv-one" } else { "rv-grid" }, None))
+                kind=ButtonKind::Quiet on_click=Callback::new(move |_| pick_view(!grid.get_untracked())) />
+        }
     };
     let note = move || {
         let lang = ui.lang.get();
@@ -1253,8 +1241,7 @@ pub fn ReviewScreen(
                     <IconButton icon=Icon::Back label=tr("go-back") on_click=leave />
                     <span class="rv-spacer"></span>
                     {filter_button()}
-                    <Button label=Signal::derive(move || t(ui.lang.get(), if grid.get() { "rv-one" } else { "rv-grid" }, None))
-                        kind=ButtonKind::Quiet on_click=Callback::new(move |_| pick_view(!grid.get_untracked())) />
+                    {other_layout()}
                 </nav>
                 <div class="rv-head">
                     <h1 class="t-title">{tr("rv-title")}</h1>
@@ -1310,14 +1297,17 @@ pub fn ReviewScreen(
         <div class="rv rv-pc" node_ref=root>
             <div class="rv-main" class:rv-in-grid=move || grid.get()>
                 <div class="rv-top">
+                    <IconButton icon=Icon::Back label=tr("go-back") on_click=leave />
                     <div class="rv-head">
                         <h1 class="t-title">{tr("rv-title")}</h1>
                         {subtitle}
                     </div>
+                </div>
+                <div class="rv-views">
+                    {shows()}
                     <span class="rv-spacer"></span>
                     {filter_button()}
-                    {shows()}
-                    {views()}
+                    {other_layout()}
                 </div>
                 {note}
                 {move || match body.get() {

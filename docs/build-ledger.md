@@ -582,6 +582,8 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.10 Export an album | ready | pc, phone | 171:22014 | yes | 23 Dec: `#media-exportready`; compared. The line wraps |
 | P5.10 Export an album | ZIP stopped (F-500) | pc | 171:22167 | yes | 23 Dec: `#media-exporterror`; compared |
 | P5.10 Export an album | the list wasn't made | pc, phone | not drawn | yes | 23 Dec: `#media-exportlist`; same line as the ZIP's error |
+| P5.01, P5.03, P5.05, P5.10, P5.12, P5.13 | the views | pc, phone | 157:425 / 157:204, 162:3428 / 177:22853 | yes | 23 Dec (you): words over a thin line instead of boxes; the chosen one was never marked in Figma, now it is. Redrawn on every frame, all languages and both themes. Also P0.40 (174:80878, 457:492) and P1.01 (826:559, 828:687) |
+| P5.03 Review, P5.04 Picture | the way back | pc | 162:3428 / 163:3785 | yes | 23 Dec (you): an arrow beside the title; Esc still works |
 | P5.13 Search | typing a workshop | phone | 190:30284 | yes | 23 Dec: `#media-searchworkshop-phone`, `-ar`; compared |
 | P5.13 Search | typing a person | phone, pc | 190:30332 / 190:30664 | yes | 23 Dec: `#media-searchperson`; PC compared. Only with the Search pictures by person power |
 | P5.13 Search | typing a date | phone | 190:30367 | yes | 23 Dec: `#media-searchdate-phone`, `-ar`; seen in Arabic, not compared side by side |

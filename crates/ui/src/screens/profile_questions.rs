@@ -349,9 +349,9 @@ pub fn ProfileQuestions(
                     on_click=Callback::new(move |_| preview_open.update(|o| *o = !*o)) />
                 {(!phone).then(|| view! { <Button label=add_label on_click=Callback::new(add) /> })}
             </div>
-            <div class="pq-segments" role="tablist">
+            <div class="views" role="tablist">
                 {[(MEMBERS, "pq-members"), (ADMINS, "pq-admins")].into_iter().map(|(v, k)| view! {
-                    <button type="button" role="tab" class="pq-segment t-label"
+                    <button type="button" role="tab" class="view t-label"
                         aria-selected=move || if list.get() == v { "true" } else { "false" }
                         on:click=move |_| { failed.set(None); list.set(v) }>{tr(k)}</button>
                 }).collect_view()}

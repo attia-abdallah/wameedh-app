@@ -323,18 +323,20 @@ pub fn MediaHomeScreen(
             let lang = ui.lang.get();
             let (review, hidden_n) = counts();
             view! {
-                <div class="pq-segments md-segments">
-                    <button type="button" class="pq-segment t-label" aria-selected=move || if hidden.get() { "false" } else { "true" }
+                <div class="views md-segments">
+                    <button type="button" class="view t-label" aria-pressed=move || if hidden.get() { "false" } else { "true" }
                         on:click=move |_| hidden.set(false)>{t(lang, "md-albums", None)}</button>
-                    {tools.review.map(|go| view! {
-                        <button type="button" class="pq-segment t-label" on:click=move |_| go.run(None)>
-                            {counted(lang, "md-to-review", "md-to-review-n", review)}
-                        </button>
-                    })}
                     {tools.hidden.map(|go| view! {
-                        <button type="button" class="pq-segment t-label" aria-selected=move || if hidden.get() { "true" } else { "false" }
+                        <button type="button" class="view t-label" aria-pressed=move || if hidden.get() { "true" } else { "false" }
                             on:click=move |_| go.run(())>
                             {counted(lang, "md-hidden", "md-hidden-n", hidden_n)}
+                        </button>
+                    })}
+                    // Not a view of this page: it opens the review, so it reads as a link.
+                    {tools.review.map(|go| view! {
+                        <button type="button" class="view view-link t-label" on:click=move |_| go.run(None)>
+                            {counted(lang, "md-to-review", "md-to-review-n", review)}
+                            <IconView icon=Icon::Chevron size=16 />
                         </button>
                     })}
                 </div>
@@ -636,13 +638,13 @@ pub fn AlbumScreen(
             let option = move |id: Option<String>, label: String| {
                 let mine = id.clone();
                 view! {
-                    <button type="button" class="pq-segment t-label"
-                        aria-selected=move || if session.with(|s| *s == mine) { "true" } else { "false" }
+                    <button type="button" class="view t-label"
+                        aria-pressed=move || if session.with(|s| *s == mine) { "true" } else { "false" }
                         on:click=move |_| session.set(id.clone())>{label}</button>
                 }
             };
             view! {
-                <div class="pq-segments md-segments">
+                <div class="views md-segments">
                     {option(None, t(lang, "md-all", None))}
                     {a.days.iter().map(|d| {
                         let mut args = FluentArgs::new();

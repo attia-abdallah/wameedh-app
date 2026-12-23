@@ -23,6 +23,23 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 **Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
 
+## To review: how Media switches views (you, 23 Dec)
+You said the buttons for To review and Hidden, and the ones inside Review, didn't follow our design. You were right:
+- **Boxes for everything:** a view, a link to another page and a real button all looked the same.
+- **Review had five boxes in a row,** and the two switches marked the chosen one differently.
+- **Figma never marked the chosen one** in these rows.
+
+Now, in Figma and in the app:
+- **Views are words,** the one shown over the same thin line as the phone's tab bar.
+- **To review** is a link with an arrow, since it opens another page.
+- **Review on PC** has a back arrow, its views on one row, and one word for the other layout (Grid or One by one).
+- **A picture's page on PC** has the back arrow too.
+- **Same change in Profile questions and Week / Month,** so the app has one way to do this. The rule is in design-rules 9.3.
+
+I drew three directions and picked A. B (small menus) hides the choices behind a click; C (one framed control) keeps the boxed look. All three are in Figma at the bottom of the P5 page, "To choose: views in Media and Review". Say if you prefer another.
+
+To see: `#media-full`, `#media-hidden`, `#review-full`, `#review-grid`, `#pq-full`, `#wh-month` (add `-phone`, `-ar`).
+
 ## To review: exporting an album (P5.10, 23 Dec)
 Export on an album saves its list as CSV or PDF, with the columns you tick, and the pictures as a ZIP if you want them.
 

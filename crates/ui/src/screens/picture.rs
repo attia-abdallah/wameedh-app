@@ -563,6 +563,7 @@ pub fn PictureScreen(
                 Ok(()) => view! {
                     <div class="rv-main pi-main">
                         <div class="rv-top">
+                            <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
                             <div class="rv-head">
                                 <h1 class="t-title pi-name"><bdi>{move || pic.get().map(|p| p.item.name)}</bdi></h1>
                                 <p class="t-label-regular">{subtitle}</p>

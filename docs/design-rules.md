@@ -256,6 +256,7 @@ On iOS, use continuous corners (squircle, `RoundedSuperellipseBorder`) instead o
 - **QR ticket:** the QR always sits on a solid white plate, in both themes. Full width, edge to edge, no card around it. State changes happen in the ticket itself.
 - **Workshop cover:** the focal moment; the card expands into the workshop page (hero animation). No cover means no image.
 - **Tab bar (phone):** at most 5 tabs; a plain bar with a thin indicator is preferred over the floating pill. Tabs switch instantly.
+- **Views of one page** (abdallah, 23 Dec; Albums and Hidden, sessions, Not rated, Week and Month): plain words, 24 apart; the one shown is in Ink over the tab bar's 2 px line, the others in Copy. No boxes. A word that opens another page is a link with a chevron at the end of the row. A layout with only two choices is one word that names the other. Boxes are for answers in a form (Yes and No, CSV and PDF).
 - **Copper trace with vias:** steps in order (sessions, application status, track modules, certificate steps).
 - **Clock time picker:** while picking the end time, the start time shows faintly on the dial in another colour (and the other way round). Mark it experimental until tested.
 - **RSVP half sheet:** opened from a reminder; two clear choices and an optional note; no pressure in the copy.

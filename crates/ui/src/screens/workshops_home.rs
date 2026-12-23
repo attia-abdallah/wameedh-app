@@ -339,20 +339,17 @@ pub fn WorkshopsHome(
             }
         })
     };
-    let kind = move |on: bool| {
-        if on {
-            ButtonKind::Secondary
-        } else {
-            ButtonKind::Quiet
-        }
-    };
     let switch = move || {
+        let pick = move |month: bool, key: &'static str| {
+            view! {
+                <button type="button" class="view t-label"
+                    aria-pressed=move || if monthly.get() == month { "true" } else { "false" }
+                    on:click=move |_| monthly.set(month)>{tr(key)}</button>
+            }
+        };
         view! {
-            <div class="wh-switch" role="group">
-                <Button label=tr("wh-show-week") kind=kind(!monthly.get())
-                    on_click=Callback::new(move |_| monthly.set(false)) />
-                <Button label=tr("wh-show-month") kind=kind(monthly.get())
-                    on_click=Callback::new(move |_| monthly.set(true)) />
+            <div class="views wh-switch" role="group">
+                {pick(false, "wh-show-week")}{pick(true, "wh-show-month")}
             </div>
         }
     };
@@ -366,24 +363,10 @@ pub fn WorkshopsHome(
         if phone {
             // On a phone the top bar holds the title, search and the bell (73:26936); the
             // week line and the switch share a row (828:631).
-            let quiet = move |on: bool| {
-                if on {
-                    "t-body-strong wh-pick wh-pick-on"
-                } else {
-                    "t-body wh-pick"
-                }
-            };
             return view! {
                 <header class="wh-head wh-head-phone">
                     <p class="t-body wh-week">{line}</p>
-                    <div class="wh-picks" role="group">
-                        <button type="button" class=move || quiet(!monthly.get())
-                            aria-pressed=move || if monthly.get() { "false" } else { "true" }
-                            on:click=move |_| monthly.set(false)>{tr("wh-show-week")}</button>
-                        <button type="button" class=move || quiet(monthly.get())
-                            aria-pressed=move || if monthly.get() { "true" } else { "false" }
-                            on:click=move |_| monthly.set(true)>{tr("wh-show-month")}</button>
-                    </div>
+                    {switch}
                 </header>
             }
             .into_any();
