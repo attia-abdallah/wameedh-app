@@ -18,6 +18,7 @@ use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::application_status::{StatusForm, StatusPage};
 use crate::screens::apply::{ApplyForm, ApplyPage, OneTapSheet};
+use crate::screens::artwork::WorkshopPicture;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum PageState {
@@ -225,6 +226,7 @@ fn Page(
             </p>
         }
     });
+    let pictured = p.picture.is_some();
     let n = p.sessions.len();
     let mut a = FluentArgs::new();
     a.set("n", n);
@@ -276,8 +278,14 @@ fn Page(
     view! {
         <div class="wpg-body">
             {saved_note}
-            <p class="t-label wpg-kind">{kind_line}</p>
-            <h1 class="wpg-name" dir="auto">{p.name.clone()}</h1>
+            {match p.picture.clone() {
+                Some(x) => view! {
+                    <WorkshopPicture workshop=p.id.clone() picture=x class="wpg-picture" />
+                }
+                .into_any(),
+                None => view! { <p class="t-label wpg-kind">{kind_line}</p> }.into_any(),
+            }}
+            <h1 class=if pictured { "t-large-title wpg-title" } else { "wpg-name" } dir="auto">{p.name.clone()}</h1>
             {p.summary.clone().map(|s| view! { <p class="t-body wpg-summary" dir="auto">{s}</p> })}
             {note.map(|x| view! {
                 <p class="t-label-regular wpg-note"><IconView icon=Icon::Lock size=18 /><span>{x}</span></p>
@@ -491,6 +499,7 @@ pub fn WorkshopPageScreen(
 #[component]
 pub fn WorkshopPagePreview(state: String, #[prop(optional)] apply: bool) -> impl IntoView {
     use crate::screens::shell::{PcShell, Tool, use_pc};
+    provide_context(crate::screens::artwork::debug_pictures());
     let status = match state.as_str() {
         "members" | "chosen" | "set" | "closed" | "past" if !apply => state.as_str(),
         "seatsfull" => "full",
@@ -500,6 +509,7 @@ pub fn WorkshopPagePreview(state: String, #[prop(optional)] apply: bool) -> impl
     let p: WorkshopPage = serde_json::from_value(serde_json::json!({
         "id": "w1", "name": if long { "Introduction to embedded systems with STM32, sensors and low-power design" } else { "Embedded Systems" },
         "slug": "embedded-systems",
+        "picture": matches!(state.as_str(), "full" | "long" | "offline").then_some("1"),
         "summary": "Program an STM32 from blinking an LED to reading sensors over I2C.",
         "description": if long { Some("Three evenings in A103. Bring a laptop with STM32CubeIDE installed; boards are lent at the door and come back at the end of each session. The last session is a small project of your own, shown to the others, and it earns the certificate.") } else { None },
         "room": "A103", "seats": 24, "closes": "date", "closes_at": "2026-12-07T23:59",

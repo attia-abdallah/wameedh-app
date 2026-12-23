@@ -1525,6 +1525,14 @@ wb-summary-help = Affiché dans les listes. { $max } caractères max., { $n } ut
 wb-summary-long = { $n } caractères sur { $max }. Raccourcis-le ; la description a de la place pour le reste
 wb-save = Enregistrer
 wb-saved = Enregistré. Le brouillon montre le nouveau texte
+wk-art-change = Changer
+wk-art-choose = Choisir une image
+wk-art-kinds = JPG ou PNG
+wk-art-limits = JPG ou PNG, 10 Mo au plus. Une image large convient le mieux.
+wk-art-removed = Image retirée.
+wk-art-not-removed = L’image est toujours là : le retrait n’a pas marché. Réessaie. Erreur { $code }
+wk-art-offline = Tu es hors ligne. L’image pourra être changée une fois connecté
+wk-art-media = L’équipe média ajoute l’image.
 wb-failed = Tes modifications n’ont pas été enregistrées. Elles sont toujours là. Réessaie. Erreur { $code }
 wb-taken = Un autre atelier porte ce nom. Choisis-en un autre
 # P1.15 Sessions and rooms (453:10131), session editor (453:10378), P1.16 date and time (453:20620)

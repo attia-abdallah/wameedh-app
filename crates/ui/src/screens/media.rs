@@ -201,22 +201,15 @@ fn offline_note(lang: Lang, key: &str) -> impl IntoView + use<> {
     }
 }
 
-#[component]
-pub(crate) fn MediaTile(tile: Tile, thumbs: Thumbs) -> impl IntoView {
+/// Runs once, when `node` first comes into view.
+pub(crate) fn when_seen(node: NodeRef<leptos::html::Span>, run: Callback<()>) {
     type Watching = (
         web_sys::IntersectionObserver,
         Closure<dyn FnMut(js_sys::Array, web_sys::IntersectionObserver)>,
     );
-    let ui = expect_context::<Ui>();
-    let node = NodeRef::<leptos::html::Span>::new();
-    let id = StoredValue::new(tile.id.clone());
     let watching = StoredValue::new_local(None::<Watching>);
     Effect::new(move |_| {
         let Some(el) = node.get() else { return };
-        let id = id.get_value();
-        if thumbs.urls.with_untracked(|u| u.contains_key(&id)) {
-            return;
-        }
         let seen = Closure::<dyn FnMut(js_sys::Array, web_sys::IntersectionObserver)>::new(
             move |entries: js_sys::Array, o: web_sys::IntersectionObserver| {
                 let shows = entries.iter().any(|e| {
@@ -225,7 +218,7 @@ pub(crate) fn MediaTile(tile: Tile, thumbs: Thumbs) -> impl IntoView {
                 });
                 if shows {
                     o.disconnect();
-                    thumbs.want.run(id.clone());
+                    run.run(());
                 }
             },
         );
@@ -241,6 +234,22 @@ pub(crate) fn MediaTile(tile: Tile, thumbs: Thumbs) -> impl IntoView {
             }
         });
     });
+}
+
+#[component]
+pub(crate) fn MediaTile(tile: Tile, thumbs: Thumbs) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let node = NodeRef::<leptos::html::Span>::new();
+    let id = StoredValue::new(tile.id.clone());
+    when_seen(
+        node,
+        Callback::new(move |_| {
+            let id = id.get_value();
+            if !thumbs.urls.with_untracked(|u| u.contains_key(&id)) {
+                thumbs.want.run(id);
+            }
+        }),
+    );
     let url = Memo::new(move |_| thumbs.urls.with(|u| id.with_value(|id| u.get(id).cloned())));
     let plate = tile.seconds.map(length);
     let named = plate.clone();

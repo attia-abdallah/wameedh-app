@@ -3,12 +3,14 @@
 //! see it, a visitor included; `&size=large` the same picture large (P5.03);
 //! `&size=original` a pass, and `&pass=...` the file itself, a part to play or, with
 //! `&save=1`, all of it to keep (P5.04). Never a Drive link.
+//! `?workshop=<id>`: a workshop's picture (P1.13), to whoever may open its page, a visitor
+//! included, or works on it.
 
 use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
 use wameedh_server::drive::Drive;
 use wameedh_server::{
     BAD_REQUEST, Fail, Service, bytes_response, http, json_response, origin_of, photo, query_param,
-    serve, signed_in, stream_response,
+    serve, signed_in, stream_response, workshop,
 };
 
 #[tokio::main]
@@ -49,6 +51,18 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
         } else {
             photo::show_media(&drive, &db, viewer.as_deref(), &item).await?
         };
+        return bytes_response(bytes, "image/jpeg", origin.as_deref())
+            .map_err(|_| wameedh_server::SERVER);
+    }
+    if let Some(id) = query_param(&req, "workshop") {
+        let viewer = if req.headers().contains_key("authorization") {
+            Some(signed_in(&req, &client).await?)
+        } else {
+            None
+        };
+        let drive = Drive::connect(&client).await?;
+        let db = Service::new(&client)?;
+        let bytes = workshop::show(&drive, &db, viewer.as_deref(), &id).await?;
         return bytes_response(bytes, "image/jpeg", origin.as_deref())
             .map_err(|_| wameedh_server::SERVER);
     }

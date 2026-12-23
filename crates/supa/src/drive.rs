@@ -31,6 +31,15 @@ pub(crate) fn media_url(item: &str) -> String {
     )
 }
 
+/// The address of a workshop's picture (P1.13); `picture` changes with it, so a kept copy
+/// is never an old one.
+pub(crate) fn workshop_picture_url(workshop: &str, picture: &str) -> String {
+    format!(
+        "{}/api/photo?workshop={workshop}&v={picture}",
+        server_url().trim_end_matches('/')
+    )
+}
+
 pub(crate) async fn code_of(res: reqwest::Response) -> ErrorCode {
     res.json::<Failed>()
         .await

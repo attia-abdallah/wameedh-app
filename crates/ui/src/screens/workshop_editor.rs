@@ -259,7 +259,10 @@ pub fn opening(part: &str) -> Option<&'static str> {
 }
 
 fn opens(part: &str) -> bool {
-    matches!(part, "basics" | "audience" | "sessions" | "seats" | "form")
+    matches!(
+        part,
+        "basics" | "artwork" | "audience" | "sessions" | "seats" | "form"
+    )
 }
 
 #[component]
@@ -282,6 +285,11 @@ pub fn WorkshopEditor(
     /// P1.17: save or delete the group open in the editor.
     on_save_group: Callback<()>,
     on_delete_group: Callback<()>,
+    /// P1.13 Artwork: its picture; each callback gets the workshop's id.
+    artwork: crate::screens::artwork::ArtworkForm,
+    on_send_picture: Callback<String>,
+    on_remove_picture: Callback<String>,
+    on_undo_picture: Callback<String>,
     /// P1.18.
     seats: crate::screens::seats::SeatsForm,
     on_save_seats: Callback<()>,
@@ -384,6 +392,14 @@ pub fn WorkshopEditor(
         match part.get() {
             Some("basics") | None => view! {
                 <Basics form=basics phone=phone can_edit=e.may_edit("basics") offline=offline on_save=on_save_basics
+                    on_back=Callback::new(move |_| part.set(None)) />
+            }
+            .into_any(),
+            // The picture is the media team's: the workshops power alone doesn't change it.
+            Some("artwork") => view! {
+                <crate::screens::artwork::Artwork form=artwork workshop=e.id.clone() picture=e.picture.clone()
+                    phone=phone can_edit=e.edits.iter().any(|p| p == "artwork") offline=offline
+                    on_send=on_send_picture on_remove=on_remove_picture on_undo=on_undo_picture
                     on_back=Callback::new(move |_| part.set(None)) />
             }
             .into_any(),
@@ -761,7 +777,18 @@ fn Basics(
 #[component]
 pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoView {
     use crate::screens::shell::{PcShell, Tool, use_pc};
+    provide_context(crate::screens::artwork::debug_pictures());
     let all = state == "allfilled";
+    let pictured = screen == "wk"
+        && matches!(
+            state.as_str(),
+            "full" | "changing" | "removed" | "notremoved" | "offline"
+        );
+    // `#wk-*` P1.13 Artwork.
+    let artwork = crate::screens::artwork::ArtworkForm::new();
+    if screen == "wk" {
+        crate::screens::artwork::sample(&artwork, &state);
+    }
     let editor: Editor = serde_json::from_value(serde_json::json!({
         "id": "w", "name": "Embedded Systems",
         "published": state.starts_with("posted"), "applied": 24, "pictures": 146,
@@ -771,7 +798,9 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
         "default_room": "A103", "seats": 24, "closes": "date", "closes_at": "2026-12-07T23:59",
         "can_edit": true,
         "sessions": [{ "id": "1" }, { "id": "2" }, { "id": "3" }],
-        "filled": { "basics": true, "artwork": all, "audience": true, "sessions": true, "seats": true,
+        "picture": pictured.then_some("1"),
+        "edits": if screen == "wk" && state == "readonly" { vec!["basics"] } else { vec!["artwork"] },
+        "filled": { "basics": true, "artwork": all || pictured, "audience": true, "sessions": true, "seats": true,
             "form": all || screen == "wp", "instructors": all || screen == "wp" }
     }))
     .unwrap();
@@ -881,6 +910,7 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
             "wa" => Some("audience"),
             "ws" | "wse" | "wdt" => Some("sessions"),
             "wb" => Some("basics"),
+            "wk" => Some("artwork"),
             "wsc" => Some("seats"),
             "wf" => Some("form"),
             _ => (!phone).then_some("basics"),
@@ -893,7 +923,9 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
                 audience=audience on_save_audience=Callback::new(|_| ()) catalogue=Catalogue::default()
                 sessions=sessions on_save_sessions=Callback::new(|_| ()) on_save_session=Callback::new(|_| ())
                 on_delete_session=Callback::new(|_| ()) on_save_group=Callback::new(|_| ())
-                on_delete_group=Callback::new(|_| ()) seats=seats on_save_seats=Callback::new(|_| ())
+                on_delete_group=Callback::new(|_| ()) artwork=artwork
+                on_send_picture=Callback::new(|_| ()) on_remove_picture=Callback::new(|_| ())
+                on_undo_picture=Callback::new(|_| ()) seats=seats on_save_seats=Callback::new(|_| ())
                 form=form on_save_form=Callback::new(|_| ()) publish=publish on_publish=Callback::new(|_| ())
                 tickets=tickets on_send_tickets=Callback::new(|_| ())
                 on_delete=Callback::new(|_| ()) menu_shown=menu_shown delete_shown=delete_shown offline=is_offline

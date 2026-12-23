@@ -341,6 +341,9 @@ pub struct QuestionSettings {
 pub struct Editor {
     pub id: String,
     pub name: String,
+    /// Its picture's id (P1.13), when it has one.
+    #[serde(default)]
+    pub picture: Option<String>,
     #[serde(default)]
     pub summary: Option<String>,
     #[serde(default)]
@@ -504,6 +507,9 @@ pub struct PageSession {
 pub struct WorkshopPage {
     pub id: String,
     pub name: String,
+    /// Its picture's id (P1.13), when it has one.
+    #[serde(default)]
+    pub picture: Option<String>,
     #[serde(default)]
     pub slug: Option<String>,
     #[serde(default)]
@@ -745,6 +751,77 @@ impl Supa {
             .rpc(session, "withdraw_application", json!({ "workshop": id }))
             .await?;
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P1.13: a one-time link to send a workshop's picture to. Errors: F-413, F-415, A-403,
+    /// F-502.
+    pub async fn workshop_picture_link(
+        &self,
+        session: &Session,
+        workshop: &str,
+        mime: &str,
+        size: u64,
+    ) -> Result<String, ErrorCode> {
+        let v = self
+            .call(
+                session,
+                "drive/upload-session",
+                json!({ "purpose": "workshop_artwork", "workshop": workshop, "mime": mime, "size": size }),
+            )
+            .await?;
+        v["upload_url"]
+            .as_str()
+            .map(str::to_string)
+            .ok_or(ErrorCode::D500)
+    }
+
+    /// Once sent: the server records it, in place of the one before.
+    pub async fn finish_workshop_picture(
+        &self,
+        session: &Session,
+        drive_id: &str,
+    ) -> Result<(), ErrorCode> {
+        self.call(
+            session,
+            "drive/complete",
+            json!({ "purpose": "workshop_artwork", "drive_id": drive_id }),
+        )
+        .await
+        .map(|_| ())
+    }
+
+    pub async fn remove_workshop_picture(
+        &self,
+        session: &Session,
+        workshop: &str,
+    ) -> Result<(), ErrorCode> {
+        self.call(
+            session,
+            "drive/complete",
+            json!({ "purpose": "workshop_artwork_remove", "workshop": workshop }),
+        )
+        .await
+        .map(|_| ())
+    }
+
+    /// A workshop's picture as bytes, through the server; a visitor has no session.
+    pub async fn workshop_picture(
+        &self,
+        session: Option<&Session>,
+        workshop: &str,
+        picture: &str,
+    ) -> Result<Vec<u8>, ErrorCode> {
+        let mut b = self
+            .http
+            .get(crate::drive::workshop_picture_url(workshop, picture));
+        if let Some(s) = session {
+            b = b.bearer_auth(&s.access_token);
+        }
+        let res = b.send().await.map_err(|_| ErrorCode::D503)?;
+        if !res.status().is_success() {
+            return Err(crate::drive::code_of(res).await);
+        }
+        Ok(res.bytes().await.map_err(|_| ErrorCode::D503)?.to_vec())
     }
 
     /// P1.04, a file question: a one-time link to send the file to. Errors: F-413, F-415,

@@ -339,14 +339,55 @@ pub fn OneTapSheet(
     }
 }
 
+/// Sends a file to its one-time Drive link and answers the file's id there, saying how far it
+/// is (0 to 100). Errors: F-500 stopped, F-502 refused.
+pub async fn send_to_drive(
+    url: &str,
+    file: &web_sys::File,
+    progress: impl Fn(u8) + 'static,
+) -> Result<String, &'static str> {
+    use wasm_bindgen::JsCast;
+    use wasm_bindgen::closure::Closure;
+    const STOPPED: &str = "F-500";
+    let total = file.size();
+    let xhr = web_sys::XmlHttpRequest::new().map_err(|_| STOPPED)?;
+    xhr.open_with_async("PUT", url, true).map_err(|_| STOPPED)?;
+    let mime = match file.type_() {
+        m if m.is_empty() => "application/octet-stream".to_string(),
+        m => m,
+    };
+    let _ = xhr.set_request_header("Content-Type", &mime);
+    let on_progress =
+        Closure::<dyn FnMut(web_sys::ProgressEvent)>::new(move |ev: web_sys::ProgressEvent| {
+            progress((ev.loaded() / total.max(1.0) * 100.0).clamp(0.0, 100.0) as u8);
+        });
+    if let Ok(u) = xhr.upload() {
+        u.set_onprogress(Some(on_progress.as_ref().unchecked_ref()));
+    }
+    let ended = js_sys::Promise::new(&mut |resolve, _| {
+        xhr.set_onloadend(Some(&resolve));
+    });
+    xhr.send_with_opt_blob(Some(file)).map_err(|_| STOPPED)?;
+    let _ = wasm_bindgen_futures::JsFuture::from(ended).await;
+    drop(on_progress);
+    let status = xhr.status().unwrap_or(0);
+    if !(200..300).contains(&status) {
+        return Err(if status == 403 { "F-502" } else { STOPPED });
+    }
+    xhr.response_text()
+        .ok()
+        .flatten()
+        .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+        .and_then(|v| v["id"].as_str().map(str::to_string))
+        .ok_or(STOPPED)
+}
+
 /// Sends a picked file to the club's Drive, with its progress, and has the server record it.
 pub fn upload_file(
     supa: wameedh_supa::Supa,
     session: wameedh_supa::auth::Session,
     up: crate::screens::apply_form::Upload,
 ) {
-    use wasm_bindgen::JsCast;
-    use wasm_bindgen::closure::Closure;
     leptos::task::spawn_local(async move {
         let done = up.done.clone();
         let progress = up.progress.clone();
@@ -359,45 +400,9 @@ pub fn upload_file(
             Ok(u) => u,
             Err(code) => return fail(code.as_str()),
         };
-        let Ok(xhr) = web_sys::XmlHttpRequest::new() else {
-            return fail("F-500");
-        };
-        if xhr.open_with_async("PUT", &url, true).is_err() {
-            return fail("F-500");
-        }
-        let mime = if mime.is_empty() {
-            "application/octet-stream".to_string()
-        } else {
-            mime
-        };
-        let _ = xhr.set_request_header("Content-Type", &mime);
-        let on_progress =
-            Closure::<dyn FnMut(web_sys::ProgressEvent)>::new(move |ev: web_sys::ProgressEvent| {
-                progress((ev.loaded() / total.max(1.0) * 100.0).clamp(0.0, 100.0) as u8);
-            });
-        if let Ok(u) = xhr.upload() {
-            u.set_onprogress(Some(on_progress.as_ref().unchecked_ref()));
-        }
-        let ended = js_sys::Promise::new(&mut |resolve, _| {
-            xhr.set_onloadend(Some(&resolve));
-        });
-        if xhr.send_with_opt_blob(Some(&up.file)).is_err() {
-            return fail("F-500");
-        }
-        let _ = wasm_bindgen_futures::JsFuture::from(ended).await;
-        drop(on_progress);
-        let status = xhr.status().unwrap_or(0);
-        if !(200..300).contains(&status) {
-            return fail(if status == 403 { "F-502" } else { "F-500" });
-        }
-        let id = xhr
-            .response_text()
-            .ok()
-            .flatten()
-            .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
-            .and_then(|v| v["id"].as_str().map(str::to_string));
-        let Some(id) = id else {
-            return fail("F-500");
+        let id = match send_to_drive(&url, &up.file, move |p| progress(p)).await {
+            Ok(id) => id,
+            Err(code) => return fail(code),
         };
         match supa.finish_application_file(&session, &id).await {
             Ok(file) => done(Ok(file)),

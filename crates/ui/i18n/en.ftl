@@ -1528,6 +1528,14 @@ wb-summary-help = Shown in lists. { $max } characters max, { $n } used
 wb-summary-long = { $n } of { $max } characters. Shorten it; the description has room for the rest
 wb-save = Save
 wb-saved = Saved. The draft shows the new text
+wk-art-change = Change
+wk-art-choose = Choose a picture
+wk-art-kinds = JPG or PNG
+wk-art-limits = JPG or PNG, 10 MB at most. A wide one fits best.
+wk-art-removed = Picture removed.
+wk-art-not-removed = The picture is still there: removing it didn’t work. Try again. Error { $code }
+wk-art-offline = You’re offline. The picture can be changed once you’re connected
+wk-art-media = The media team adds the picture.
 wb-failed = Your changes didn’t save. They’re still here. Try again. Error { $code }
 wb-taken = Another workshop has this name. Choose another one
 # P1.15 Sessions and rooms (453:10131), session editor (453:10378), P1.16 date and time (453:20620)

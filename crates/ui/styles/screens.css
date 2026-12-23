@@ -1431,10 +1431,28 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .wh-phone .state-block { margin-block-start: var(--space-32); }
 /* P1.01 All (924:97082, 924:97293): wide boxes, one under the other, 16 between. */
 .wh-boxes { display: flex; flex-direction: column; gap: var(--space-16); }
-.wh-box { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-16); border-radius: 20px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline); overflow-wrap: anywhere; }
+.wh-box { all: unset; box-sizing: border-box; cursor: pointer; display: flex; gap: var(--space-20); padding: var(--space-12); border-radius: 20px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline); overflow-wrap: anywhere; }
 .wh-box:hover { background: var(--raised); }
 .wh-box:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.wh-box-skel { cursor: default; gap: var(--space-12); pointer-events: none; }
+.wh-box-phone { flex-direction: column; gap: 0; }
+.wh-box-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4); }
+.wh-box-phone .wk-picture + .wh-box-text, .wh-box-phone .sk + .wh-box-text { padding-block-start: var(--space-12); }
+.wh-box-skel { cursor: default; pointer-events: none; }
+.wh-box-skel .wh-box-text { gap: var(--space-12); }
+/* A workshop's picture (P1.13): 8 inside the box's 20 less its 12 in; cut to fit. */
+.wk-picture { display: block; flex: none; overflow: hidden; background: var(--raised); }
+.wk-picture img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.wk-picture-none { display: none; }
+.wh-box-picture { flex: none; inline-size: 310px; block-size: 176px; border-radius: 8px; }
+.wh-box-phone .wh-box-picture { inline-size: 100%; block-size: 190px; }
+.wpg-picture { block-size: 165px; border-radius: 16px; }
+.wpg-title { margin: 0; color: var(--ink); overflow-wrap: break-word; }
+.wk-art-picture { inline-size: 100%; aspect-ratio: 16 / 9; border-radius: 16px; }
+.wk-art-tools { display: flex; align-items: center; gap: var(--space-8); color: var(--ink); }
+.wk-art-hidden { display: none; }
+.wk-art-choose { display: flex; }
+.wb-phone .wk-art-choose > * { flex: 1; }
+.wk-art-limits { margin: 0; color: var(--muted); }
 .wh-stops { display: flex; margin-block-start: var(--space-8); }
 .wh-stop { position: relative; flex: 0 1 92px; min-inline-size: 0; padding-block-start: 20px; color: var(--copy); }
 .wh-past { margin: var(--space-8) 0 0; color: var(--ink); }
@@ -1533,7 +1551,7 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .ap-fact-name { flex: none; color: var(--ink); }
 .ap-fact-value { color: var(--copy); text-align: end; }
 /* In Arabic every line starts from the right, a name in English too (85:9611, 85:10330). */
-[dir="rtl"] :is(.wpg-name, .wpg-summary, .wpg-description, .wpg-step-title, .st .af-title) { text-align: right; }
+[dir="rtl"] :is(.wpg-name, .wpg-title, .wpg-summary, .wpg-description, .wpg-step-title, .st .af-title) { text-align: right; }
 
 /* P1.06 My tickets (56:2656, 453:71242). */
 .tk-screen { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; box-sizing: border-box; background: var(--page); overflow-y: auto; }

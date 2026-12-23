@@ -31,6 +31,7 @@ use crate::app::Ui;
 use crate::controls::{Button, ButtonKind, StateBlock};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
+use crate::screens::artwork::WorkshopPicture;
 use crate::screens::workshop_page::{footer_line, session_when};
 
 /// What Workshops shows.
@@ -340,22 +341,27 @@ fn sessions_view(lang: Lang, p: &WorkshopPage) -> Option<AnyView> {
 }
 
 /// A workshop in All.
-fn box_view(lang: Lang, p: WorkshopPage) -> impl IntoView {
+fn box_view(lang: Lang, phone: bool, p: WorkshopPage) -> impl IntoView {
     let open = expect_context::<Open>().0;
     let id = p.id.clone();
     view! {
-        <button type="button" class="wh-box" on:click=move |_| open.run(id.clone())>
+        <button type="button" class="wh-box" class:wh-box-phone=phone on:click=move |_| open.run(id.clone())>
+            {p.picture.clone().map(|x| view! {
+                <WorkshopPicture workshop=p.id.clone() picture=x class="wh-box-picture" />
+            })}
+            <span class="wh-box-text">
             <span class="t-title wh-name">{p.name.clone()}</span>
             {p.summary.clone().filter(|s| !s.trim().is_empty())
                 .map(|s| view! { <span class="t-body wh-caption">{s}</span> })}
             {next_when(lang, &p).map(|w| view! { <span class="t-body wh-name">{w}</span> })}
             <span class="t-caption wh-caption">{stands(lang, &p)}</span>
             {sessions_view(lang, &p)}
+            </span>
         </button>
     }
 }
 
-fn all_view(lang: Lang, pages: Vec<WorkshopPage>) -> AnyView {
+fn all_view(lang: Lang, phone: bool, pages: Vec<WorkshopPage>) -> AnyView {
     if pages.is_empty() {
         return view! {
             <StateBlock icon=Icon::Workshop title=t(lang, "wh-none", None) body=String::new() />
@@ -366,12 +372,12 @@ fn all_view(lang: Lang, pages: Vec<WorkshopPage>) -> AnyView {
     let past = (!over.is_empty()).then(|| {
         view! {
             <h2 class="t-headline wh-past">{t(lang, "se-past", None)}</h2>
-            {over.into_iter().map(|p| box_view(lang, p)).collect_view()}
+            {over.into_iter().map(|p| box_view(lang, phone, p)).collect_view()}
         }
     });
     view! {
         <div class="wh-boxes">
-            {ahead.into_iter().map(|p| box_view(lang, p)).collect_view()}
+            {ahead.into_iter().map(|p| box_view(lang, phone, p)).collect_view()}
             {past}
         </div>
     }
@@ -384,8 +390,11 @@ fn loading_view(shows: Shows, phone: bool) -> AnyView {
         (Shows::All, _) => view! {
             <div class="wh-boxes" aria-hidden="true">
                 {(0..3).map(|_| view! {
-                    <div class="wh-box wh-box-skel"><span class="sk wh-skel-line"></span>
-                        <span class="sk wh-skel-long"></span><span class="sk wh-skel-short"></span></div>
+                    <div class="wh-box wh-box-skel" class:wh-box-phone=phone>
+                        <span class="sk wh-box-picture"></span>
+                        <span class="wh-box-text"><span class="sk wh-skel-line"></span>
+                            <span class="sk wh-skel-long"></span><span class="sk wh-skel-short"></span></span>
+                    </div>
                 }).collect_view()}
             </div>
         }
@@ -804,7 +813,7 @@ pub fn WorkshopsHome(
     };
     let pc_body = move || match state.get() {
         WeekState::Loading => loading_view(shows.get(), false),
-        WeekState::All(l) => all_view(ui.lang.get(), l),
+        WeekState::All(l) => all_view(ui.lang.get(), false, l),
         WeekState::Error(code) => error(code).into_any(),
         WeekState::Ready(w) => pc_week(*w),
         WeekState::Month(m) => pc_month(*m),
@@ -844,7 +853,7 @@ pub fn WorkshopsHome(
     };
     let phone_body = move || match state.get() {
         WeekState::Loading => loading_view(shows.get(), true),
-        WeekState::All(l) => all_view(ui.lang.get(), l),
+        WeekState::All(l) => all_view(ui.lang.get(), true, l),
         WeekState::Error(code) => error(code).into_any(),
         WeekState::Ready(w) => {
             let lang = ui.lang.get();
@@ -949,6 +958,7 @@ pub fn WorkshopsHome(
 #[cfg(debug_assertions)]
 #[component]
 pub fn WorkshopsHomePreview(state: String) -> impl IntoView {
+    provide_context(crate::screens::artwork::debug_pictures());
     use crate::screens::shell::{PcShell, Tool, use_pc};
     let visitor = state == "visitor";
     let you = if visitor { "open" } else { "in" };
@@ -1130,7 +1140,7 @@ fn sample_all(which: &str) -> Vec<WorkshopPage> {
     let past = which == "past";
     let long = which == "long";
     let mut all = serde_json::json!([
-        { "id": "e", "today": if past { "2026-12-09" } else { "2026-12-07" },
+        { "id": "e", "picture": "1", "today": if past { "2026-12-09" } else { "2026-12-07" },
           "name": if long { "Introduction to embedded systems with STM32, sensors and low-power design" } else { "Embedded Systems" },
           "summary": "Program an STM32 from blinking an LED to reading sensors over I2C.",
           "status": "open", "applied": "accepted", "room": "A103",
@@ -1138,7 +1148,7 @@ fn sample_all(which: &str) -> Vec<WorkshopPage> {
         { "id": "g", "today": "2026-12-07", "name": "Git and the terminal",
           "summary": "Commits, branches, and working on one project with several people.",
           "status": "open", "sessions": [s("2026-12-08", "Lab B12")] },
-        { "id": "p", "today": "2026-12-07", "name": "PCB design in KiCad",
+        { "id": "p", "picture": "14", "today": "2026-12-07", "name": "PCB design in KiCad",
           "summary": "From a schematic to a board the club can order.", "status": "tonight",
           "sessions": [s("2026-12-10", "Lab B12"), s("2026-12-17", "Lab B12")] }
     ]);

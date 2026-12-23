@@ -5,6 +5,8 @@
 //! `{ "purpose": "media_delete", "items" }` deletes pictures (P5.17), their files to the
 //! Drive's trash; answers `{ "deleted" }`. It sits here because the free plan allows 12 functions.
 //! `{ "purpose": "workshop_delete", "workshop" }` deletes a workshop and its files (P1.12).
+//! `{ "purpose": "workshop_artwork", "drive_id" }` records a workshop's picture (P1.13), and
+//! `{ "purpose": "workshop_artwork_remove", "workshop" }` takes it away; both answer `{ "picture" }`.
 
 use serde::Deserialize;
 use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
@@ -55,6 +57,13 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
         let v = workshop::delete(&client, &db, &person, &d).await?;
         return json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
     }
+    if body.purpose == "workshop_artwork_remove" {
+        let d: workshop::Delete = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
+        let drive = Drive::connect(&client).await?;
+        let db = Service::new(&client)?;
+        let v = workshop::remove(&drive, &db, &person, &d.workshop).await?;
+        return json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
+    }
     let finish: photo::Finish = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
     let drive = Drive::connect(&client).await?;
     let db = Service::new(&client)?;
@@ -67,6 +76,7 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
             font::finish(&drive, &db, &person, &f).await?
         }
         "application_file" => application::finish(&drive, &db, &person, &finish.drive_id).await?,
+        "workshop_artwork" => workshop::finish(&drive, &db, &person, &finish.drive_id).await?,
         _ => return Err(BAD_REQUEST),
     };
     json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER)

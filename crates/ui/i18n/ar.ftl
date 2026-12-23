@@ -1542,6 +1542,14 @@ wb-summary-help = يظهر في القوائم. { $max } حرفًا كحد أق�
 wb-summary-long = { $n } من { $max } حرفًا. اختصره؛ في الوصف متسع للباقي
 wb-save = حفظ
 wb-saved = حُفظ. تعرض المسودة النص الجديد
+wk-art-change = تغيير
+wk-art-choose = اختر صورة
+wk-art-kinds = JPG أو PNG
+wk-art-limits = صورة JPG أو PNG، 10 ميغابايت على الأكثر. الصورة العريضة أنسب.
+wk-art-removed = أُزيلت الصورة.
+wk-art-not-removed = الصورة ما زالت هنا: لم تنجح إزالتها. حاول مجددًا. الخطأ { $code }
+wk-art-offline = أنت غير متصل. يمكن تغيير الصورة عند عودة الاتصال
+wk-art-media = يضيف فريق الإعلام الصورة.
 wb-failed = لم تُحفظ تعديلاتك. ما زالت هنا. حاول مجددًا. الخطأ { $code }
 wb-taken = ورشة أخرى تحمل هذا الاسم. اختر اسمًا آخر
 # P1.15 Sessions and rooms (453:10131), session editor (453:10378), P1.16 date and time (453:20620)

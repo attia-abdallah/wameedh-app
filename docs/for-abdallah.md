@@ -77,6 +77,20 @@ Decisions taken (overrule any):
 - Pages opened inside People, Settings and Club (titles, powers, fonts, past boards) don't have their own address yet.
 - **Tried only with sample data,** not with two real accounts.
 
+## A workshop's picture (23 Dec): done
+- **Artwork opens now** in the workshop editor: Choose a picture, then Change or Remove. It saves by itself. Removing gives 6 seconds of Undo.
+- **The picture shows** on the workshop's box in All, at the top of its page, and in the loading shapes, so loading looks like what comes.
+- JPG or PNG, 10 MB at most. If the upload stops, Retry sends it again.
+
+To see: `#wk-full`, `#wk-empty`, `#wk-uploading`, `#wk-stopped`, `#wk-removed`, `#wh-all`, `#wpg-full` (add `-phone`, `-ar`).
+
+Decisions taken (overrule any):
+- **One picture per workshop,** for its box and its page. The vision names a cover and a background artwork; a second one can come with the certificate, if you want them different.
+- **The media team adds it,** or whoever has the Artwork ticket, as decided before. The workshops power alone sees "The media team adds the picture."
+- **Boxes and pages crop it to fit,** so a wide picture with the subject in the middle works best.
+- A replaced or removed picture goes to the club Drive's trash for 30 days.
+- **Tried only with sample pictures,** not a real upload yet.
+
 ## Workshops: All, Week or Month; deleting a posted one; archived pages (you, 23 Dec): done
 - **Workshops opens on All.** Each workshop is a wide box: name, what it's about, the next session, and where applying stands. Its sessions run along the copper trace, one dot per session, filled once it's over. Tap a box to open it.
 - **All / Week / Month** at the top. The device remembers your last choice. Each view now loads in its own shape.
@@ -95,7 +109,6 @@ Decisions taken (overrule any):
 - **Adding someone to a ticket tells only them;** Send again tells everyone who has it.
 - With more than four sessions, a box says "Six sessions, 8 Dec to 13 Dec" instead of the trace.
 - This replaces your 8 Dec pick (the timetable first) as what Workshops opens on.
-- **The picture on each box is not there yet:** no workshop can have one until the Artwork part is built. That's next.
 - **Tried only with sample data.**
 
 ## Published workshops stay in Workshop management (you, 23 Dec): done

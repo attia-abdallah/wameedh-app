@@ -1710,6 +1710,34 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::workshop_editor::WorkshopEditorPreview screen="wb" state=state /></main> }
             .into_any();
     }
+    // address: #wk-{full,empty,uploading,changing,stopped,big,wrong,refused,removed,notremoved,offline,readonly}[-ar|-fr][-day][-phone] | P1.13 Artwork | A stand-in picture on Embedded Systems (931:98278) | lang day phone
+    #[cfg(debug_assertions)]
+    if let Some(rest) = window()
+        .location()
+        .hash()
+        .ok()
+        .and_then(|h| h.strip_prefix("#wk-").map(str::to_string))
+    {
+        let mut parts = rest.split('-');
+        let state = parts.next().unwrap_or("full").to_string();
+        for part in parts {
+            match part {
+                "day" => ui.theme.set(Theme::Frostlight),
+                "phone" => {
+                    if let Some(b) = document().body() {
+                        let _ = b.set_attribute("data-frame", "phone");
+                    }
+                }
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        ui.lang.set(l)
+                    }
+                }
+            }
+        }
+        return view! { <main id="app"><crate::screens::workshop_editor::WorkshopEditorPreview screen="wk" state=state /></main> }
+            .into_any();
+    }
     // address: #wa-{full,nobody,saving,notsaved,and}[-ar|-fr][-day][-phone] | P1.14 Audience | Figma's Embedded Systems (453:198) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
@@ -1962,7 +1990,7 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::search::SearchPreview state=state /></main> }
             .into_any();
     }
-    // address: #wpg-{full,members,chosen,set,closed,past,long,applied,waitlist,seatsfull,accepted,offline,loading,error,gone}[-ar|-fr][-day][-phone] | P1.03 Workshop page | Figma's Embedded Systems (55:1796, 55:3008) | lang day phone
+    // address: #wpg-{full,nopicture,members,chosen,set,closed,past,long,applied,waitlist,seatsfull,accepted,offline,loading,error,gone}[-ar|-fr][-day][-phone] | P1.03 Workshop page | Figma's Embedded Systems (55:1796, 55:3008) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
         .location()
@@ -2724,6 +2752,53 @@ fn AppShell(
         }
         shows
     });
+    // The workshops' pictures (P1.13): each asked for once, when its box or page shows. One
+    // that couldn't be had shows nothing, and is asked for again at the next loading.
+    let wk_urls = RwSignal::new(std::collections::HashMap::<String, String>::new());
+    let wk_asked = StoredValue::new(std::collections::HashSet::<String>::new());
+    provide_context(crate::screens::artwork::WorkshopPictures(
+        crate::screens::media::Thumbs {
+            urls: wk_urls,
+            want: Callback::new(move |key: String| {
+                if !wk_asked
+                    .try_update_value(|a| a.insert(key.clone()))
+                    .unwrap_or(false)
+                {
+                    return;
+                }
+                leptos::task::spawn_local(async move {
+                    let session = account.session.get_untracked();
+                    let got = match (crate::session::supa(), key.split_once('/')) {
+                        (Some(supa), Some((w, p))) => {
+                            supa.workshop_picture(session.as_ref(), w, p).await.ok()
+                        }
+                        _ => None,
+                    };
+                    let url = got
+                        .and_then(|b| crate::screens::public_profile::bytes_url(&b))
+                        .unwrap_or_default();
+                    if url.is_empty() {
+                        wk_asked.update_value(|a| {
+                            a.remove(&key);
+                        });
+                    }
+                    wk_urls.update(|m| {
+                        m.insert(key, url);
+                    });
+                });
+            }),
+        },
+    ));
+    let wk_try_again = move || {
+        if wk_urls.with_untracked(|m| m.values().any(String::is_empty)) {
+            wk_urls.update(|m| m.retain(|_, u| !u.is_empty()));
+        }
+    };
+    Effect::new(move |_| {
+        if wh_state.with(|s| matches!(s, WeekState::Loading)) {
+            wk_try_again();
+        }
+    });
     // P1.03 the workshop page, opened from the week or the month; on PC the workshops of
     // what's shown are listed beside it. Apply asks a visitor to sign in first (P0.07).
     use crate::screens::sign_in_sheet::{NeedsAccount, SignInSheet};
@@ -2744,6 +2819,7 @@ fn AppShell(
     // The workshop its answers are for: another one starts empty.
     let apply_for = StoredValue::new(String::new());
     let load_wpg = move |id: String| {
+        wk_try_again();
         wpg_state.set(WpgState::Loading);
         leptos::task::spawn_local(async move {
             let Some(supa) = crate::session::supa() else {
@@ -5394,6 +5470,98 @@ fn AppShell(
         we_open.set(Some((id.clone(), name)));
         load_we(id);
     };
+    // P1.13 Artwork: the picture goes to the club's Drive and is the workshop's as soon as it
+    // is there; removed, it is taken away once Undo is over.
+    let artwork = crate::screens::artwork::ArtworkForm::new();
+    let reload_we = move |id: String| async move {
+        if let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            && let Ok(e) = supa.workshop_editor(&s, &id).await
+            && we_open.with_untracked(|o| o.as_ref().is_some_and(|o| o.0 == id))
+        {
+            we_state.set(WeState::Ready(Box::new(e)));
+        }
+    };
+    let send_picture = Callback::new(move |id: String| {
+        use crate::controls::UploadState;
+        use crate::screens::artwork::refused;
+        let Some(file) = artwork.file.get_value() else {
+            return;
+        };
+        let of = id.clone();
+        let say = move |st: UploadState| {
+            artwork.sending.update(|s| {
+                if let Some(s) = s.as_mut().filter(|s| s.workshop == of) {
+                    s.state = st;
+                }
+            });
+        };
+        say(UploadState::Uploading(0));
+        // A new one takes its place, so there is nothing left to remove.
+        artwork.removed.update(|l| l.retain(|(w, _)| *w != id));
+        leptos::task::spawn_local(async move {
+            let got: Result<(), String> = async {
+                let (Some(supa), Some(s)) =
+                    (crate::session::supa(), account.session.get_untracked())
+                else {
+                    return Err("D-503".to_string());
+                };
+                let code = |c: wameedh_core::ErrorCode| c.as_str().to_string();
+                let url = supa
+                    .workshop_picture_link(&s, &id, &file.type_(), file.size() as u64)
+                    .await
+                    .map_err(code)?;
+                let progress = say.clone();
+                let sent = crate::screens::apply::send_to_drive(&url, &file, move |p| {
+                    progress(UploadState::Uploading(p))
+                })
+                .await?;
+                supa.finish_workshop_picture(&s, &sent).await.map_err(code)
+            }
+            .await;
+            match got {
+                Ok(()) => {
+                    reload_we(id.clone()).await;
+                    artwork.file.set_value(None);
+                    artwork.sending.update(|s| {
+                        if s.as_ref().is_some_and(|s| s.workshop == id) {
+                            *s = None;
+                        }
+                    });
+                }
+                Err(code) => say(refused(ui.lang.get_untracked(), &code)),
+            }
+        });
+    });
+    let undo_picture = Callback::new(move |id: String| {
+        artwork.removed.update(|l| l.retain(|(w, _)| *w != id));
+    });
+    let picture_turn = StoredValue::new(0u32);
+    let remove_picture = Callback::new(move |id: String| {
+        picture_turn.update_value(|n| *n += 1);
+        let mine = (id.clone(), picture_turn.get_value());
+        artwork.removed.update(|l| l.push(mine.clone()));
+        set_timeout(
+            move || {
+                if !artwork.removed.with_untracked(|l| l.contains(&mine)) {
+                    return;
+                }
+                leptos::task::spawn_local(async move {
+                    let got = match (crate::session::supa(), account.session.get_untracked()) {
+                        (Some(supa), Some(s)) => supa.remove_workshop_picture(&s, &id).await,
+                        _ => Err(wameedh_core::ErrorCode::D503),
+                    };
+                    match got {
+                        Ok(()) => reload_we(id.clone()).await,
+                        Err(code) => artwork
+                            .failed
+                            .set(Some((id.clone(), code.as_str().to_string()))),
+                    }
+                    artwork.removed.update(|l| l.retain(|x| *x != mine));
+                });
+            },
+            crate::session::UNDO_FOR,
+        );
+    });
     let save_basics = Callback::new(move |_| {
         let Some((id, _)) = we_open.get_untracked() else {
             return;
@@ -5526,6 +5694,7 @@ fn AppShell(
                         audience=audience on_save_audience=save_audience catalogue=catalogue
                         sessions=sessions on_save_sessions=save_sessions on_save_session=save_session
                         on_delete_session=delete_session on_save_group=save_group on_delete_group=delete_group
+                        artwork=artwork on_send_picture=send_picture on_remove_picture=remove_picture on_undo_picture=undo_picture
                         seats=seats on_save_seats=save_seats form=form on_save_form=save_form publish=publish on_publish=publish_workshop
                         tickets=we_tickets on_send_tickets=send_tickets on_delete=delete_draft
                         on_retry=Callback::new(move |_| if let Some((id, _)) = we_open.get_untracked() {

@@ -24,7 +24,7 @@ use serde_json::{Value, json};
 use vercel_runtime::{Error, Request, Response, ResponseBody};
 
 /// An answer that ends the request early: an HTTP status and one of the app's codes.
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub struct Fail {
     pub status: u16,
     pub code: &'static str,

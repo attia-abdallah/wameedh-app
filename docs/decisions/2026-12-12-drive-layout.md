@@ -11,7 +11,7 @@ Wameedh app/
   Workshops/                                   (phase 1, added 16 Dec)
     {workshop name}/                           renamed with the workshop
       Cover.{ext}                              P1.13 cover (the one shown)
-      Artwork.{ext}                            P1.13 background artwork
+      Artwork.{ext}, Artwork-1280.jpg          P1.13 its picture and the copy the app shows (23 Dec)
       Form/{question}.{ext}                    P1.20 a Picture or GIF shown in the form
       Sessions/Session {n}/{file name}         P1.15 session files, the uploader's name kept
       Applications/{person} - {question}.{ext} P1.04 files answered in the form

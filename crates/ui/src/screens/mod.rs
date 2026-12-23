@@ -4,6 +4,7 @@
 pub mod application_status;
 pub mod apply;
 pub mod apply_form;
+pub mod artwork;
 pub mod audience;
 pub mod audit;
 pub mod close_account;
