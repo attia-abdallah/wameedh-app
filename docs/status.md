@@ -14,8 +14,8 @@ Read this first. Short on purpose; the main session updates it at every commit, 
 | Who | Phase, screen | Branch | Folder |
 |---|---|---|---|
 | Main session | Phase 5, Folders (P5.15) | `main` | the main folder |
-| Agent A | Phase 9, Logistics: starting; first screen P9.01 Inventory, then it stops to be checked | its worktree's branch | under `.claude/worktrees/` |
-| Agent B | Phase 7: Contacts, Archive, Timetables first; tasks, meetings, Inbox (P2.14) last. Starting; first screen P7.04 Contacts, then it stops to be checked | its worktree's branch | under `.claude/worktrees/` |
+| Agent A | Phase 9, Logistics: started 23 Dec, on its first screen, P9.01 Inventory, then it stops to be checked | `worktree-agent-a70395a2a8cbb73a7` | `.claude/worktrees/agent-a70395a2a8cbb73a7` |
+| Agent B | Phase 7: Contacts, Archive, Timetables first; tasks, meetings, Inbox (P2.14) last. Started 23 Dec, on its first screen, P7.04 Contacts, then it stops to be checked | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
 
 Migration dates: main 24 to 29 Dec 2026, agent B 30 Dec, agent A 31 Dec (`2026MMDD…`). Database test numbers: main 76 to 79, agent A 80 to 89, agent B 90 to 99. Dev server ports: main 1420, agent A 1430, agent B 1440.
 
