@@ -36,7 +36,7 @@ Now, in Figma and in the app:
 - **A picture's page on PC** has the back arrow too.
 - **Same change in Profile questions and Week / Month,** so the app has one way to do this. The rule is in design-rules 9.3.
 
-I drew three directions and picked A. B (small menus) hides the choices behind a click; C (one framed control) keeps the boxed look. All three are in Figma at the bottom of the P5 page, "To choose: views in Media and Review". Say if you prefer another.
+I drew three directions and picked A. B (small menus) hides the choices behind a click; C (one framed control) keeps the boxed look. All three are in Figma at the bottom of the P5 page, "To choose: views in Media and Review". You confirmed A the same day.
 
 To see: `#media-full`, `#media-hidden`, `#review-full`, `#review-grid`, `#pq-full`, `#wh-month` (add `-phone`, `-ar`).
 
@@ -58,10 +58,20 @@ Decisions taken (overrule any):
 - **The PDF's pages are pictures,** so Arabic is always right, but its text can't be selected. The CSV is for that.
 - **Free plan:** each ZIP passes through Vercel, which has a monthly limit on traffic. For big albums Drive is better, but only whoever is signed in as wameedhapp@gmail.com can open them there.
 
+## You asked while Media was being built (23 Dec, evening): being done now
+- **Send a workshop's tickets while it's still a draft,** before it's posted publicly.
+- **Send a ticket to anyone in the club,** even someone without the power it needs. The ticket then gives them that power for that part of that workshop only, and nowhere else.
+- **The workshop's link opens the app** (app.wameedh.tech), not wameedh.tech: the website isn't built yet.
+- **Real addresses in the web version** (/workshops, /media and so on), and a page that says so when an address doesn't exist.
+- **Creating folders in Media.** You couldn't find it because it isn't built yet: it's the Folders point just below.
+- **A workshop you created shows in Media by itself,** before it has any picture, with its sessions inside. You can look at it all as one, or session by session.
+
 ## You asked in Media (23 Dec): next after Export, in Figma first
-- **A back arrow on PC** in Review and on a picture. Phones have it; PC only had "Esc" at the bottom.
+- **Done, 23 Dec: a back arrow on PC** in Review and on a picture.
 - **Folders, with folders inside folders,** tied to no workshop. Pick one in Upload pictures, or upload from inside it.
 - **Photographer:** find any member, and names typed before are offered again. Today it's the media team, or Other with a name that isn't kept.
+- **All pictures of the club in one place, filtered** (you, later on 23 Dec): several ratings at once, and several sources at once (folders, workshops, events).
+- **The pages behind the ⋯ menu** (people who don't want to appear, upload limits) brought to the same style as the new views (you, 23 Dec).
 - **Who can see it: Specific people,** chosen by name. Today it's everyone who sees the album, the board, the media team or the app admin.
 
 ## To review: searching pictures (P5.13, 23 Dec)

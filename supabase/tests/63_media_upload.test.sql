@@ -31,7 +31,7 @@ select throws_ok($$ select public.media_add('00000000-0000-7000-8000-00000000630
 
 set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000006301", "role": "authenticated"}';
 select ok(jsonb_path_exists(public.media_upload_form(), '$.albums[*] ? (@.name == "Embedded Systems 63")'), 'a published workshop is an album');
-select ok(not jsonb_path_exists(public.media_upload_form(), '$.albums[*] ? (@.name == "Draft 63")'), 'a draft isn''t');
+select ok(jsonb_path_exists(public.media_upload_form(), '$.albums[*] ? (@.name == "Draft 63")'), 'a draft too, for the media team');
 select is(jsonb_path_query_first(public.media_upload_form(), '$.albums[*] ? (@.name == "Embedded Systems 63").sessions[1].n'), '2'::jsonb,
   'with its sessions, numbered');
 select is(public.media_upload_form() #>> '{team,0,name}', 'Media Sixtythree', 'the photographer list starts with you');
@@ -57,7 +57,7 @@ select public.media_add('00000000-0000-7000-8000-000000006301', jsonb_build_obje
 select is((select i.photographer_name || ', ' || i.shared_with from public.media_items i join added on added.id = i.id),
   'Salim, board', 'an added picture keeps who took it and who sees it');
 select is((select a.workshop from public.media_albums a join public.media_items i on i.album = a.id join added on added.id = i.id),
-  '00000000-0000-7000-8000-0000000063a1'::uuid, 'its workshop''s album is made with it');
+  '00000000-0000-7000-8000-0000000063a1'::uuid, 'in its workshop''s album');
 select is(public.media_add('00000000-0000-7000-8000-000000006301', '{"drive_id": "drive-63-1"}'), (select id from added),
   'asked twice, one picture');
 select lives_ok($$ select public.media_add('00000000-0000-7000-8000-000000006301', '{"album": "00000000-0000-7000-8000-0000000063a1",

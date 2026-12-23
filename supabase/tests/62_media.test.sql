@@ -23,7 +23,8 @@ insert into public.workshop_sessions (id, workshop, position, day) values
   ('00000000-0000-7000-8000-0000000062b2', '00000000-0000-7000-8000-0000000062a1', 2, '2026-12-10');
 insert into public.media_albums (id, kind, workshop, name, day) values
   ('00000000-0000-7000-8000-0000000062c1', 'workshop', '00000000-0000-7000-8000-0000000062a1', null, null),
-  ('00000000-0000-7000-8000-0000000062c2', 'trip', null, 'Trip to Tikjda 62', '2026-10-09');
+  ('00000000-0000-7000-8000-0000000062c2', 'trip', null, 'Trip to Tikjda 62', '2026-10-09')
+  on conflict (workshop) do update set id = excluded.id;
 insert into public.files (id, drive_id, name, mime, size, purpose)
 select ('00000000-0000-7000-8000-0000000062d' || n)::uuid, 'drive-62-' || n, n || '.jpg', 'image/jpeg', 1000, 'media'
 from generate_series(1, 6) n;

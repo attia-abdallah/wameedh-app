@@ -37,7 +37,7 @@ select ok(not jsonb_path_exists(public.workshop_tickets('00000000-0000-7000-8000
 select ok(not jsonb_path_exists(public.workshop_tickets('00000000-0000-7000-8000-0000000055a1'),
   '$[*] ? (@.part == "sessions")'), 'a filled part has no ticket');
 select throws_ok($$select public.send_workshop_tickets('00000000-0000-7000-8000-0000000055a1',
-  '[{"part": "artwork", "people": ["00000000-0000-7000-8000-000000005503"]}]')$$, '22023', null, 'only to people who can fill it');
+  '[{"part": "artwork", "people": ["00000000-0000-7000-8000-000000005599"]}]')$$, '22023', null, 'only to someone with an account');
 select throws_ok($$select public.send_workshop_tickets('00000000-0000-7000-8000-0000000055a1',
   '[{"part": "sessions", "people": ["00000000-0000-7000-8000-000000005502"]}]')$$, '22023', null, 'only a missing part');
 select throws_ok($$select public.send_workshop_tickets('00000000-0000-7000-8000-0000000055a1',
