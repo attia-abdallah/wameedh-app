@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(41);
+select plan(45);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
 select ('00000000-0000-7000-8000-0000000072' || n)::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated',
@@ -32,7 +32,11 @@ select is(public.workshop_management() #>> '{published,1,done}', 'true', 'done o
 select is(public.workshop_management() #>> '{published,1,applied}', '1', 'how many applied');
 select is(jsonb_path_query_array(public.workshop_management(), '$.archive[*].name'), '["Old 72"]'::jsonb, 'by itself, 30 days after');
 select is(jsonb_path_query_array(public.workshop_management(), '$.drafts[*].name'), '["Draft 72"]'::jsonb, 'a draft is a draft');
-select throws_ok($$ select public.archive_workshop('00000000-0000-7000-8000-0000000072a1', true) $$, '22023', null, 'not with sessions ahead');
+select lives_ok($$ select public.archive_workshop('00000000-0000-7000-8000-0000000072a1', true) $$, 'archived with sessions ahead');
+select ok(jsonb_path_exists(public.workshop_management(), '$.archive[*] ? (@.name == "Ahead 72" && @.done == false)'), 'it moves to the archive');
+select isnt(public.workshop_page('ahead-72') ->> 'status', 'past', 'its page does not say it is over');
+select ok(jsonb_path_exists(public.workshops_all(), '$[*] ? (@.name == "Ahead 72")'), 'everybody still sees it');
+select lives_ok($$ select public.archive_workshop('00000000-0000-7000-8000-0000000072a1', false) $$, 'and it comes back');
 select throws_ok($$ select public.archive_workshop('00000000-0000-7000-8000-0000000072a4', true) $$, 'P0002', null, 'nor a draft');
 
 set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000007203", "role": "authenticated"}';

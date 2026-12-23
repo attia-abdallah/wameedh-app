@@ -1,8 +1,8 @@
 //! A workshop's options (abdallah, 23 Dec): the ⋯ at the end of its row in Workshop
 //! management (935:99873, phone 935:99765; a draft 935:99806; the archive 935:100064) and at
 //! the top of its own page in the editor. The same list in both: Send tickets for a draft;
-//! once it's over, Show in Past, ticked while it shows, and Archive or Bring back; Delete
-//! last, which asks first when people applied or it has pictures (927:97518).
+//! Archive or Bring back once it's posted, and Show in Past, ticked while it shows, once
+//! it's over; Delete last, which asks first when people applied or it has pictures (927:97518).
 
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
@@ -74,11 +74,11 @@ impl Optioned {
     }
 
     pub fn does(&self) -> Vec<Does> {
-        let over = self.can_edit && self.published && self.done;
+        let posted = self.can_edit && self.published;
         [
             self.can_send.then_some(Does::Send),
-            over.then_some(Does::Past),
-            over.then_some(if self.archived {
+            (posted && self.done).then_some(Does::Past),
+            posted.then_some(if self.archived {
                 Does::BringBack
             } else {
                 Does::Archive
@@ -336,7 +336,7 @@ mod tests {
             can_edit: true,
             ..Default::default()
         };
-        assert_eq!(ahead.does(), [Does::Delete]);
+        assert_eq!(ahead.does(), [Does::Archive, Does::Delete]);
         let over = Optioned {
             done: true,
             ..ahead.clone()

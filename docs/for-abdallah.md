@@ -106,7 +106,7 @@ Decisions taken (overrule any):
 - **Pictures on its page:** a workshop with pictures shows the newest ones under its sessions, and "All 42" opens the whole album from there, for whoever the workshop was meant for. No Media power needed; each person sees only the pictures shared with them.
 - **Show in Past** is in the ⋯ of a workshop once it's over, ticked by default. Untick it and the workshop leaves Workshops for everybody but the people who applied; its line in Workshop management says "Hidden from Past". Undo shows right after.
 - **Archiving now only tidies Workshop management.** It no longer hides anything from anybody. Hiding and archiving are two separate choices.
-- **One ⋯ per workshop,** at the end of its row in Workshop management and at the top of its own page: Send tickets (a draft with parts missing), Show in Past and Archive or Bring back (once it's over), Delete. On PC a list under it, on a phone a sheet. Before, these were small loose words under each row, some of them missing depending on where you looked. Tapping the row still opens the workshop.
+- **One ⋯ per workshop,** at the end of its row in Workshop management and at the top of its own page: Send tickets (a draft with parts missing), Archive or Bring back (any posted one), Show in Past (once it's over), Delete. On PC a list under it, on a phone a sheet. Before, these were small loose words under each row, some of them missing depending on where you looked. Tapping the row still opens the workshop.
 - **Archive 3 stays beside Published,** now with an arrow. You asked what is best: the ⋯ is for what you *do* to a workshop, and the archive is a *place* you go to, so it's a link, as "To review" in Media.
 - **Upload limits left Settings.** It's only in Media's ⋯ now.
 
@@ -152,14 +152,14 @@ Decisions taken (overrule any):
 
 ## Published workshops stay in Workshop management (you, 23 Dec): done
 - **Published** lists every posted workshop, with its next session and how many people applied. Tap it to open and edit it.
-- **Archive** is in a workshop's ⋯ once its last session is over. If nobody archives it, it archives itself 30 days after.
+- **Archive** is in a posted workshop's ⋯, in the list and inside its edit page, at any time (you, 23 Dec evening; it was only once its last session is over). If nobody archives it, it archives itself 30 days after.
 - **An archived workshop leaves the list here** and nothing else (it left the timetable and the search at first; changed the same evening, see "Past" above). Its page stays for anyone it was meant for (changed later on 23 Dec, just above). Its pictures stay in Media.
 - **Archive 3**, beside Published, opens the archive, with Bring back in each one's ⋯. Undo shows right after either.
 
 To see: `#wm-full`, `#wm-archive`, `#wm-archived`, `#wm-archivefailed`, `#wm-archiveempty` (add `-phone`, `-ar`).
 
 Decisions taken (overrule any):
-- A workshop with sessions ahead can't be archived. Adding a session to an archived one brings it back.
+- An archived workshop with sessions ahead stays visible and open to apply for everyone; only your list changes. Adding a later session to an archived one brings it back.
 - One you brought back stays until someone archives it.
 - **Tried only with sample data.**
 
