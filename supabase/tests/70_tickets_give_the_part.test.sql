@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(24);
+select plan(26);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
 select ('00000000-0000-7000-8000-0000000070' || n)::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated',
@@ -27,6 +27,8 @@ select ok(jsonb_path_exists(public.send_workshop_tickets('00000000-0000-7000-800
   '$[*] ? (@.part == "audience").sent[*] ? (@.name == "Helper Seventy")'), 'a draft''s part goes to someone without the power');
 select ok(jsonb_array_length(public.workshop_editor('00000000-0000-7000-8000-0000000070a1') -> 'edits') >= 7, 'its maker edits the parts');
 
+select ok(jsonb_path_exists(public.workshop_management(), '$.drafts[*] ? (@.name == "Tickets 70" && @.can_send == true)'), 'and sends its tickets from Workshop management');
+
 set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000007002", "role": "authenticated"}';
 select is(public.my_powers() ->> 'asked', 'true', 'Manage shows for them');
 select is(public.my_powers() #>> '{powers,workshops,edit}', 'false', 'without the power itself');
@@ -45,6 +47,7 @@ select throws_ok($$ select public.publish_workshop('00000000-0000-7000-8000-0000
 select throws_ok($$ select public.delete_draft('00000000-0000-7000-8000-0000000070a1') $$, '42501', null, 'nor delete it');
 select lives_ok($$ select public.save_workshop_audience('00000000-0000-7000-8000-0000000070a1', '{"see": {"mode": "anyone"}}') $$, 'they fill their part');
 select is(public.workshop_management() #>> '{drafts,0,name}', 'Tickets 70', 'filled, the draft stays in their list');
+select is(public.workshop_management() #>> '{drafts,0,can_send}', 'false', 'without its tickets to send');
 select lives_ok($$ select public.save_workshop_audience('00000000-0000-7000-8000-0000000070a1', '{"see": {"mode": "accounts"}}') $$, 'to change it again');
 
 reset role;

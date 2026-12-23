@@ -157,7 +157,8 @@ begin
   return jsonb_build_object(
     'can_create', app.holds(me, 'workshops', true, null),
     'drafts', coalesce((
-      select jsonb_agg(jsonb_build_object('id', w.id, 'name', w.name, 'missing', app.workshop_missing(w))
+      select jsonb_agg(jsonb_build_object('id', w.id, 'name', w.name, 'missing', app.workshop_missing(w),
+                                          'can_send', app.edits_workshop(me, w.id))
                        order by w.updated_at desc)
         from public.workshops w
        where w.published_at is null
