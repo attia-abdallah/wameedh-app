@@ -1,0 +1,413 @@
+//! Debug pages: an address like `#wm-archive-ar-day-phone` opens one screen in one state,
+//! with sample data, to compare it with Figma. Debug builds only.
+//!
+//! A new page is an `address:` line (tools/addresses.py lists them at /addresses.html) and
+//! an `asked.state("#name-", "first state")`; the endings (language, theme, phone) are read
+//! here for every page. Pages that need more than their screen's own preview get a function
+//! in a file of their own.
+
+mod account;
+
+use leptos::prelude::*;
+use wameedh_core::Lang;
+
+use crate::app::Ui;
+use crate::prefs::Theme;
+use crate::screens::first_opening::FirstOpening;
+use crate::screens::launch::Launch;
+use crate::screens::not_found::NotFound;
+use crate::session::Account;
+
+/// The address the app was opened with.
+struct Asked(String, Ui);
+
+impl Asked {
+    /// The state asked for when the address starts with `name` (`first` when it names none),
+    /// after setting the language, the theme and the phone frame its endings ask for.
+    /// Unknown endings are ignored: some pages read more themselves (`-qr`, `-open`).
+    fn state(&self, name: &str, first: &str) -> Option<String> {
+        let mut parts = self.0.strip_prefix(name)?.split('-');
+        let state = parts.next().unwrap_or(first).to_string();
+        for part in parts {
+            match part {
+                "day" => self.1.theme.set(Theme::Frostlight),
+                "phone" => frame("phone"),
+                tag => {
+                    if let Some(l) = Lang::from_tag(tag) {
+                        self.1.lang.set(l)
+                    }
+                }
+            }
+        }
+        Some(state)
+    }
+}
+
+fn frame(name: &str) {
+    if let Some(b) = document().body() {
+        let _ = b.set_attribute("data-frame", name);
+    }
+}
+
+fn shown(page: impl IntoView + 'static) -> Option<AnyView> {
+    Some(view! { <main id="app">{page}</main> }.into_any())
+}
+
+/// "-open" in the address opens the first filter or Select, to compare the choice menu with
+/// P0.30 "filter open".
+fn open_first_choice() {
+    set_timeout(
+        || {
+            if let Some(el) = document()
+                .query_selector(".people-filter, .field-select")
+                .ok()
+                .flatten()
+                .and_then(|e| wasm_bindgen::JsCast::dyn_into::<web_sys::HtmlElement>(e).ok())
+            {
+                el.click();
+            }
+        },
+        std::time::Duration::from_millis(400),
+    );
+}
+
+/// The debug page the address asks for, if it asks for one.
+pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
+    let asked = Asked(window().location().hash().ok()?, ui);
+    if asked.0.contains("-open") {
+        open_first_choice();
+    }
+    // address: #gallery | Controls | Every shared control from the Figma Components page, side by side | lang day
+    if asked.state("#gallery", "").is_some() {
+        return shown(view! { <crate::gallery::Gallery /> });
+    }
+    // address: #first | P0.02 First opening | Language, the terms tick and Continue, as on the very first start | lang day phone
+    // `#first` (debug builds) opens P0.02 straight away; `#first-ar-day` and the like
+    // pick the language and theme, and `-phone` the 393 wide frame.
+    if asked.state("#first", "").is_some() {
+        return shown(
+            view! { <FirstOpening on_done=Callback::new(|_| ()) on_terms=Callback::new(|_| ()) /> },
+        );
+    }
+    // address: #shell-{full,visitor,account,scrolled,loading,offline} | P0.04 Phone shell | The frame every tab sits in, with Figma's sample rows | lang day phone
+    // `#shell-offline-ar-day-phone` (debug builds) opens a P0.04 state with Figma's samples.
+    if let Some(state) = asked.state("#shell-", "full") {
+        let room = state == "scrolled";
+        return Some(view! { <main id="app" class:shell-scroll-room=room><crate::gallery::ShellPreview state=state /></main> }.into_any());
+    }
+    // address: #palette-{full,recent,none,searching,offline} | P0.06 Command palette | Ctrl K over the PC shell, with Figma's sample results | lang day
+    if let Some(state) = asked.state("#palette-", "full") {
+        return shown(view! { <crate::gallery::PalettePreview state=state /> });
+    }
+    // address: #pcshell-{full,empty,collapsed,hover,loading,offline} | P0.05 PC shell | The sidebar and a list with its inspector, with Figma's sample rows; hover is the folded sidebar hovered (bulb turned toggle) | lang day
+    if let Some(state) = asked.state("#pcshell-", "full") {
+        return shown(view! { <crate::gallery::PcShellPreview state=state /> });
+    }
+    // address: #iphone-{full,loading} | P0.07 Web shell | The web on iPhone in Safari: Me with the Add to Home Screen card, the tab bar above Safari's bar | lang day
+    if let Some(state) = asked.state("#iphone-", "full") {
+        frame("iphone");
+        return shown(view! { <crate::gallery::IphonePreview state=state /> });
+    }
+    // address: #web-{full,loading,offline} | P0.07 Web shell | Nothing picked yet: the list alone in a wide browser (the same state opens the desktop app) | lang day
+    if let Some(state) = asked.state("#web-", "full") {
+        return shown(view! { <crate::gallery::PcShellPreview state=format!("alone-{state}") /> });
+    }
+    // address: #signup-{full,empty,taken,short,long,sending,offline,live,notsent} | P0.11 Create an account | Figma's sample answers; `live` sends to the Supabase project baked into the build and logs the answer | lang day phone
+    if let Some(state) = asked.state("#signup-", "full") {
+        return Some(account::sign_up(ui, state));
+    }
+    // address: #profile-{full,partly,taken,phonetaken,phoneformat,apply,end,saving,notsaved,offline,photo,uploading,big,type,failed,notigee,live}[-ar|-fr][-day][-phone] | P0.13 Complete your profile | Figma's sample answers for each state; `end` opens scrolled to the end; `live` reads and saves the signed-in account | lang day phone
+    if let Some(state) = asked.state("#profile-", "full") {
+        return Some(account::complete_profile(ui, account, state));
+    }
+    // address: #edit-{full,saving,saved,error,offline,long,contact,instagram,linkedin,github,refused}[-ar|-fr][-day][-phone] | P0.19 Edit profile | Figma's sample profile in each state; contact, instagram, linkedin, github and refused open scrolled to Contact | lang day phone
+    if let Some(state) = asked.state("#edit-", "full") {
+        return Some(account::edit_profile(ui, state));
+    }
+    // address: #standing-{suspended,ended,closed,bare,open}[-ar|-fr][-day][-phone] | P0.22 Session ended or suspended | Figma's samples; bare is a closed account known only as closed, open is a suspension with no end | lang day phone
+    if let Some(state) = asked.state("#standing-", "suspended") {
+        return Some(account::standing(ui, state));
+    }
+    // address: #delete-{full,typed,sending,notsent,code,wrong,expired,many,deleting,error,deleted,email}[-ar|-fr][-day][-phone] | P0.21 Delete account | Figma's sample (username amina.bk); typed has it typed, code and after have the code entered, email is an account without a username | lang day phone
+    if let Some(state) = asked.state("#delete-", "full") {
+        return Some(account::delete_account(state));
+    }
+    // address: #settings-{full,signing,offline,visitor,undo}[-ar|-fr][-day][-phone] | P0.20 Settings | Signed in as Figma's sample (visitor: without Notifications and Log out); signing opens the Log out sheet | lang day phone
+    if let Some(state) = asked.state("#settings-", "full") {
+        return Some(account::settings(state));
+    }
+    // address: #me-{visitor,account,partial,loading,offline,error,long,full}[-qr][-ar|-fr][-day][-phone] | P0.17 Me | The visitor's Me, or Me signed in with Figma's sample profile in each state (full: a member, with the card; -qr opens its QR full screen on PC); Log in and Create an account open from it | lang day phone
+    // address: #card-{full,loading,offline,long}[-ar|-fr][-day][-phone] | P0.18 Member card | Figma's sample card on the phone screen | lang day phone
+    for (name, is_card) in [("#me-", false), ("#card-", true)] {
+        if let Some(state) = asked.state(name, "visitor") {
+            return Some(account::me(ui, account, state, is_card));
+        }
+    }
+    // address: #audit-{full,loading,empty,error,entry}[-ar|-fr][-day][-phone] | P0.39 Audit log | entries like Figma's (34:5068) | lang day phone
+    if let Some(state) = asked.state("#audit-", "full") {
+        return shown(view! { <crate::screens::audit::AuditPreview state=state /> });
+    }
+    // address: #pq-{full,loading,empty,moving,delete,error,unloaded,admins,preview}[-ar|-fr][-day][-phone] | P0.40 Profile questions | Figma's questions (35:4970) | lang day phone
+    if let Some(state) = asked.state("#pq-", "full") {
+        return shown(
+            view! { <crate::screens::profile_questions::ProfileQuestionsPreview state=state /> },
+        );
+    }
+    // address: #qe-{full,new,error,saving,saved,failed,field,hidden,choice,fewchoices}[-ar|-fr][-day][-phone] | P0.41 Question editor | Figma's question (35:5193) | lang day phone
+    if let Some(state) = asked.state("#qe-", "full") {
+        return shown(
+            view! { <crate::screens::question_editor::QuestionEditorPreview state=state /> },
+        );
+    }
+    // address: #boards-{full,empty,loading,error}[-ar|-fr][-day][-phone] | P0.38 Past boards | Figma's two boards (34:4920) | lang day phone
+    if let Some(state) = asked.state("#boards-", "full") {
+        return shown(view! { <crate::screens::past_boards::PastBoardsPreview state=state /> });
+    }
+    // address: #pp-{full,board,little,admin,loading,notfound,error,long}[-ar|-fr][-day][-phone] | P0.45 Public profile | Figma's Amina Belkacem (243:113852) | lang day phone
+    if let Some(state) = asked.state("#pp-", "full") {
+        return shown(
+            view! { <crate::screens::public_profile::PublicProfilePreview state=state /> },
+        );
+    }
+    // address: #notify-{full,notitle,sending,sent,notsent,received}[-ar|-fr][-day][-phone] | P0.46 Send a notification | Figma's twelve who missed three sessions (243:114666) | lang day phone
+    if let Some(state) = asked.state("#notify-", "full") {
+        return shown(view! { <crate::screens::notify::NotifyPreview state=state /> });
+    }
+    // address: #past-{full,add,edit,saved,empty,notsaved,loading}[-ar|-fr][-day][-phone] | P0.47 Past years | Figma's 2022–2023 board (330:142603) | lang day phone
+    if let Some(state) = asked.state("#past-", "full") {
+        return shown(view! { <crate::screens::past_years::PastYearsPreview state=state /> });
+    }
+    // address: #handover-{full,choose,all,confirm,set,done,left,notsaved}[-ar|-fr][-day][-phone] | P0.48 Handover | Figma's Handover 2027 (408:177283 to 408:177774) | lang day phone
+    if let Some(state) = asked.state("#handover-", "full") {
+        return shown(view! { <crate::screens::handover::HandoverPreview state=state /> });
+    }
+    // address: #close-{full,closing,closed,error}[-ar|-fr][-day][-phone] | P0.31b Close the account | Figma's Rayan Boudiaf (415:93345) | lang day phone
+    if let Some(state) = asked.state("#close-", "full") {
+        return shown(view! { <crate::screens::close_account::CloseAccountPreview state=state /> });
+    }
+    // address: #unlock-{full,unlocking,error,done}[-ar|-fr][-day][-phone] | P0.42 Unlock an answer | Figma's Amina Belkacem (35:5410) | lang day phone
+    if let Some(state) = asked.state("#unlock-", "full") {
+        return shown(view! { <crate::screens::unlock::UnlockPreview state=state /> });
+    }
+    // address: #aud-{full,nobody,unfinished,error,picked}[-ar|-fr][-day][-phone] | P0.43 Audience rule editor | Figma's Embedded Systems (35:5524) | lang day phone
+    if let Some(state) = asked.state("#aud-", "full") {
+        return shown(view! { <crate::screens::audience::AudiencePreview state=state /> });
+    }
+    // address: #suspend-{full,ban,suspending,error,done}[-ar|-fr][-day][-phone] | P0.36 Suspend or ban | Figma's Amina Belkacem (34:4627) | lang day phone
+    if let Some(state) = asked.state("#suspend-", "full") {
+        return shown(view! { <crate::screens::suspend::SuspendPreview state=state /> });
+    }
+    // address: #ul-{full,both,nosize,saved,none,loading,error,failed}[-ar|-fr][-day][-phone] | P5.14 Upload limits | 38.4 of 100 GB used (381:33745) | lang day phone
+    if let Some(state) = asked.state("#ul-", "full") {
+        return shown(view! { <crate::screens::upload_limits::UploadLimitsPreview state=state /> });
+    }
+    // address: #np-{full,find,reason,added,change,error,empty,loading}[-ar|-fr][-day][-phone] | P5.11 Don't want to appear in posts | Figma's four people (175:101613) | lang day phone
+    if let Some(state) = asked.state("#np-", "full") {
+        return shown(view! { <crate::screens::no_posts::NoPostsPreview state=state /> });
+    }
+    // address: #picture-{full,member,unknown,loading,gone,saved,unsaved,offline,hidden,video,playing,lost,bad,tagadded,tagfound,tagguest,tagnobody,tagpeople,tagshort,tagtype,tagwaits}[-ar|-fr][-day][-phone] | P5.04 Picture | Figma's picture, the 18th of 61 (163:3703) | lang day phone
+    if let Some(state) = asked.state("#picture-", "full") {
+        return shown(view! { <crate::screens::picture::PicturePreview state=state /> });
+    }
+    // address: #names-{full,empty,confirmed,error,loading}[-ar|-fr][-day][-phone] | P5.09 Names guests typed | Figma's list | lang day phone
+    if let Some(state) = asked.state("#names-", "full") {
+        return shown(view! { <crate::screens::guest_names::GuestNamesPreview state=state /> });
+    }
+    // address: #review-{full,grid,gridfilter,filter,select,rated,hidden,comment,done,none,loading,error,unsaved,offline,video}[-ar|-fr][-day][-phone] | P5.03 Review | Figma's 61 pictures, 43 not rated (162:3428) | lang day phone
+    if let Some(state) = asked.state("#review-", "full") {
+        return shown(view! { <crate::screens::review::ReviewPreview state=state /> });
+    }
+    // address: #upload-{where,noalbum,other,over,check,big,wrong,going,video,failed,drive,offline,done,member,loading,error}[-ar|-fr][-day][-phone] | P5.02 Upload pictures | Figma's 12 pictures (160:1138) and 7 files (161:1353) | lang day phone
+    if let Some(state) = asked.state("#upload-", "where") {
+        return shown(view! { <crate::screens::upload_media::UploadPreview state=state /> });
+    }
+    // address: #media-{full,menu,loading,empty,error,offline,long,searchworkshop,searchperson,searchdate,searchall,searchany,searchnone,searchnothing,searchloading,searcherror,export,exportpictures,exportzip,exportready,exporterror,exportlist,all,alldeleted,allerror,allfilter,allfiltered,allkept,allloading,allnone,allpick,allrating,hidden,hiddennone,hiddenpicked}[-ar|-fr][-day][-phone] | P5.01 Media | Figma's five albums (157:425) | lang day phone
+    // address: #album-{full,member,loading,session,error,offline,filter,filtered,filternone,filterrating}[-ar|-fr][-day][-phone] | P5.01 an album | Figma's Embedded Systems (157:313) | lang day phone
+    for (name, album) in [("#media-", false), ("#album-", true)] {
+        if let Some(state) = asked.state(name, "full") {
+            return shown(
+                view! { <crate::screens::media::MediaPreview state=state album=album /> },
+            );
+        }
+    }
+    // address: #grant-{full,add,take,error}[-ar|-fr][-day][-phone] | P0.35 Right to grant powers | Figma's abdallah and Mahdi Haddad (34:4502) | lang day phone
+    if let Some(state) = asked.state("#grant-", "full") {
+        return shown(view! { <crate::screens::grant_right::GrantRightPreview state=state /> });
+    }
+    // address: #fonts-{full,pick,uploading,wrong,uploaded,applying,applied,all,reset,upload,uploadnone}[-ar|-fr][-day][-phone] | P0.44 Fonts | Noto Sans and Rubik uploaded (73:14296) | lang day phone
+    if let Some(state) = asked.state("#fonts-", "full") {
+        return shown(view! { <crate::screens::fonts::FontsPreview state=state /> });
+    }
+    // address: #titles-{full,new,noname,saving,saved,failed,delete}[-ar|-fr][-day][-phone] | P0.34 Titles | Figma's six titles, Media team open (34:4293) | lang day phone
+    if let Some(state) = asked.state("#titles-", "full") {
+        return shown(view! { <crate::screens::titles::TitlesPreview state=state /> });
+    }
+    // address: #powers-{full,loading,error}[-ar|-fr][-day][-phone] | P0.33 Powers list | Figma's rows (33:4557) | lang day phone
+    if let Some(state) = asked.state("#powers-", "full") {
+        return shown(view! { <crate::screens::powers_list::PowersListPreview state=state /> });
+    }
+    // address: #give-{person,titles,powers,where,review,giving,error,done}[-ar|-fr][-day][-phone] | P0.32 Give a title | Figma's Amina Belkacem and Media team (134:19832 to 134:21745) | lang day phone
+    if let Some(state) = asked.state("#give-", "full") {
+        return shown(view! { <crate::screens::give_title::GiveTitlePreview state=state /> });
+    }
+    // address: #manage-{full,loading,nothing,offline,error}[-ar|-fr][-day][-phone] | P1.10 Manage (phone) | the app admin's eleven tools (57:3214) | lang day phone
+    if let Some(state) = asked.state("#manage-", "full") {
+        return shown(view! { <crate::screens::manage::ManagePreview state=state /> });
+    }
+    // address: #wm-{full,empty,loading,error,deleted,deletefailed,archive,archived,archiveempty,archivefailed,tickets}[-ar|-fr][-day][-phone] | P1.22 Workshop management | Figma's two drafts (453:43182) | lang day phone
+    if let Some(state) = asked.state("#wm-", "full") {
+        return shown(
+            view! { <crate::screens::workshop_management::WorkshopManagementPreview screen="wm" state=state /> },
+        );
+    }
+    // address: #nw-{full,creating,noname,taken,error}[-ar|-fr][-day][-phone] | P1.11 New workshop | Figma's names (57:3323) | lang day phone
+    if let Some(state) = asked.state("#nw-", "full") {
+        return shown(
+            view! { <crate::screens::workshop_management::WorkshopManagementPreview screen="nw" state=state /> },
+        );
+    }
+    // address: #we-{full,loading,error,allfilled,more,tickets,ticketpick,ticketsent,ticketall,ticketfailed,notsaved,posteddelete,postedmore,ticketadded,ticketelse,ticketnobody}[-ar|-fr][-day][-phone] | P1.12 Workshop editor | Figma's Embedded Systems (57:3436) | lang day phone
+    if let Some(state) = asked.state("#we-", "full") {
+        return shown(
+            view! { <crate::screens::workshop_editor::WorkshopEditorPreview screen="we" state=state /> },
+        );
+    }
+    // address: #wb-{full,saving,saved,notsaved,toolong,noname,offline}[-ar|-fr][-day][-phone] | P1.13 Basics | Figma's Embedded Systems (453:4939) | lang day phone
+    if let Some(state) = asked.state("#wb-", "full") {
+        return shown(
+            view! { <crate::screens::workshop_editor::WorkshopEditorPreview screen="wb" state=state /> },
+        );
+    }
+    // address: #wk-{full,empty,uploading,changing,stopped,big,wrong,refused,removed,notremoved,offline,readonly}[-ar|-fr][-day][-phone] | P1.13 Artwork | A stand-in picture on Embedded Systems (931:98278) | lang day phone
+    if let Some(state) = asked.state("#wk-", "full") {
+        return shown(
+            view! { <crate::screens::workshop_editor::WorkshopEditorPreview screen="wk" state=state /> },
+        );
+    }
+    // address: #wa-{full,nobody,saving,notsaved,and}[-ar|-fr][-day][-phone] | P1.14 Audience | Figma's Embedded Systems (453:198) | lang day phone
+    if let Some(state) = asked.state("#wa-", "full") {
+        return shown(
+            view! { <crate::screens::workshop_editor::WorkshopEditorPreview screen="wa" state=state /> },
+        );
+    }
+    // address: #ws-{full,empty,delete,saving,notsaved,group,groupdelete,groupown,groups,groupsession}[-ar|-fr][-day][-phone] | P1.15 Sessions and rooms | Figma's Embedded Systems (453:10131) | lang day phone
+    if let Some(state) = asked.state("#ws-", "full") {
+        return shown(
+            view! { <crate::screens::workshop_editor::WorkshopEditorPreview screen="ws" state=state /> },
+        );
+    }
+    // address: #wse-{full,taken,endbefore,saving,room}[-ar|-fr][-day][-phone] | P1.15 Session editor | Figma's Embedded Systems (453:10378) | lang day phone
+    if let Some(state) = asked.state("#wse-", "full") {
+        return shown(
+            view! { <crate::screens::workshop_editor::WorkshopEditorPreview screen="wse" state=state /> },
+        );
+    }
+    // address: #wdt-{full,endbefore}[-ar|-fr][-day][-phone] | P1.16 Date and time | Figma's Embedded Systems (453:20620) | lang day phone
+    if let Some(state) = asked.state("#wdt-", "full") {
+        return shown(
+            view! { <crate::screens::workshop_editor::WorkshopEditorPreview screen="wdt" state=state /> },
+        );
+    }
+    // address: #wsc-{full,noseats,more,saving,notsaved,date,hours}[-ar|-fr][-day][-phone] | P1.18 Seats and closing | Figma's Embedded Systems (453:27772) | lang day phone
+    if let Some(state) = asked.state("#wsc-", "full") {
+        return shown(
+            view! { <crate::screens::workshop_editor::WorkshopEditorPreview screen="wsc" state=state /> },
+        );
+    }
+    // address: #wf-{full,none,delete,notsaved,menu,languages,preview,previewall,qchoice,qfile,qgrid,qnoquestion,qnotsaved,qnotypes,qparagraph,qpicture,qsaved,qscale}[-ar|-fr][-day][-phone] | P1.19 Application form | Figma's Embedded Systems (59:3762) | lang day phone
+    if let Some(state) = asked.state("#wf-", "full") {
+        return shown(
+            view! { <crate::screens::workshop_editor::WorkshopEditorPreview screen="wf" state=state /> },
+        );
+    }
+    // address: #wp-{missing,publishing,failed,published}[-ar|-fr][-day][-phone] | P1.23 Publish | Figma's Embedded Systems, artwork and content missing (59:4298) | lang day phone
+    if let Some(state) = asked.state("#wp-", "full") {
+        return shown(
+            view! { <crate::screens::workshop_editor::WorkshopEditorPreview screen="wp" state=state /> },
+        );
+    }
+    // address: #wh-{full,visitor,nothing,loading,offline,error,long,several,month,all,allerror,allloading,alllong,allnone,alloffline,allpast,monthloading}[-ar|-fr][-day][-phone] | P1.01 Workshops | Figma's week of 6 Dec (73:27439, 73:26936) | lang day phone
+    if let Some(state) = asked.state("#wh-", "full") {
+        return shown(
+            view! { <crate::screens::workshops_home::WorkshopsHomePreview state=state /> },
+        );
+    }
+    // address: #search-{full,recent,none,searching,offline,error}[-ar|-fr][-day][-phone] | P1.02 Search | Figma's stm32 (53:1995, 453:93698) | lang day phone
+    if let Some(state) = asked.state("#search-", "full") {
+        return shown(view! { <crate::screens::search::SearchPreview state=state /> });
+    }
+    // address: #wpg-{full,nopicture,members,chosen,set,closed,past,long,applied,waitlist,seatsfull,accepted,offline,loading,error,gone}[-ar|-fr][-day][-phone] | P1.03 Workshop page | Figma's Embedded Systems (55:1796, 55:3008) | lang day phone
+    if let Some(state) = asked.state("#wpg-", "full") {
+        return shown(view! { <crate::screens::workshop_page::WorkshopPagePreview state=state /> });
+    }
+    // address: #ap-{full,error,uploading,sending,notsent,offline,closed,sent,waiting,loading,loaderror,onetap}[-ar|-fr][-day][-phone] | P1.04 Apply | Figma's Embedded Systems form (56:2224, 140:8864); onetap has no questions | lang day phone
+    if let Some(state) = asked.state("#ap-", "full") {
+        return shown(
+            view! { <crate::screens::workshop_page::WorkshopPagePreview state=state apply=true /> },
+        );
+    }
+    // address: #st-{full,accepted,waiting,declined,withdrawing,withdrawingfailed,withdrawn,loading,error,offline}[-ar|-fr][-day][-phone] | P1.05 Application status | Figma's Embedded Systems (56:2500, 453:33172) | lang day phone
+    if let Some(state) = asked.state("#st-", "full") {
+        return shown(
+            view! { <crate::screens::workshop_page::WorkshopPagePreview state=format!("status:{state}") apply=true /> },
+        );
+    }
+    // address: #tickets-{full,empty,loading,offline,error}[-ar|-fr][-day][-phone] | P1.06 My tickets | Figma's tickets on 7 Dec (56:2656, 453:71242) | lang day phone
+    // address: #ticket-{full,open,offline,checked,loading}[-ar|-fr][-day][-phone] | P1.07 Ticket | Figma's Embedded Systems (377:103089, 453:80554) | lang day phone
+    for (name, one) in [("#tickets-", false), ("#ticket-", true)] {
+        if let Some(state) = asked.state(name, "full") {
+            return shown(
+                view! { <crate::screens::tickets::TicketsPreview one=one state=state /> },
+            );
+        }
+    }
+    // address: #up-all[-ar|-fr][-day][-phone] | P1.24 Upload states | Figma's five rows (453:47038) | lang day phone
+    if asked.state("#up-", "").is_some() {
+        return shown(view! { <crate::screens::apply_form::UploadStatesPreview /> });
+    }
+    // address: #person-{full,titles,powers,loading,error,long,log,note,posts,postson,postserror,postslog,fill,givestar,stargiven,takeback,points,notify,sent}[-ar|-fr][-day][-phone] | P0.31 Person | Figma's Amina Belkacem (73:13663) | lang day phone
+    if let Some(state) = asked.state("#person-", "full") {
+        return shown(view! { <crate::screens::person::PersonPreview state=state /> });
+    }
+    // address: #people-{full,empty,nopower,loading,error,offline,long,same}[-ar|-fr][-day][-phone] | P0.30 People | Figma's sample people, Amina picked (same: the two Rayan accounts, the new one picked) | lang day phone
+    if let Some(state) = asked.state("#people-", "full") {
+        return shown(view! { <crate::screens::people::PeoplePreview state=state /> });
+    }
+    // address: #verify-{full,sent,wrong,expired,verifying,resent,offline,many,server}[-ar|-fr][-day][-phone] | P0.12 Verify your email | Figma's sample answers; `sent` counts down from 0:42 | lang day phone
+    if let Some(state) = asked.state("#verify-", "full") {
+        return Some(account::verify_email(state));
+    }
+    // address: #forgot-{ident,sending,unknown,offline,code,wrong,expired,many,new,short,saving,notsent}[-ar|-fr][-day][-phone] | P0.14 Forgot password | Figma's samples; `code` and `many` count down from 0:42 | lang day phone
+    if let Some(state) = asked.state("#forgot-", "ident") {
+        return Some(account::forgot_password(state));
+    }
+    // address: #signin[-ar|-fr][-day][-phone] | P0.15 Sign-in-needed sheet | Open over an empty page (the screen behind comes with P1) | lang day phone
+    if asked.state("#signin", "").is_some() {
+        return Some(account::sign_in_sheet());
+    }
+    // address: #login-live | P0.10 Log in | The real form against the Supabase project baked into the build (D-503 without one); the answer is logged to the console | lang day phone
+    if asked.0 == "#login-live" {
+        return Some(account::log_in_live());
+    }
+    // address: #login-{full,error,loading,offline,unknown,many,server} | P0.10 Log in | Figma's sample answers; the form works (Enter, Back, links do nothing here) | lang day phone
+    if let Some(state) = asked.state("#login-", "full") {
+        return Some(account::log_in(state));
+    }
+    // address: #notfound | P0.03 404 | The cold solder joint page | lang day phone
+    // `#notfound-ar-day` (debug builds) opens P0.03; `-phone` lays it out 393 wide.
+    if asked.state("#notfound", "").is_some() {
+        return shown(view! { <NotFound on_back=Callback::new(|_| ()) /> });
+    }
+    // address: #launch-{0,150,300,600} | P0.01 Launch | The launch flash frozen at that moment, in ms (any number works) |
+    // `#launch-150` (debug builds) holds the launch flash at 150 ms, to compare with
+    // the Figma frame of that moment.
+    if let Some(ms) = asked
+        .0
+        .strip_prefix("#launch-")
+        .and_then(|m| m.parse::<u32>().ok())
+    {
+        let held = format!("--held: -{ms}ms");
+        return Some(view! { <main id="app" class="held" style=held><Launch on_done=Callback::new(|_| ()) /></main> }.into_any());
+    }
+    None
+}

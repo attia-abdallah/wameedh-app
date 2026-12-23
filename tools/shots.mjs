@@ -1,0 +1,92 @@
+// shots.mjs <site folder> <out folder> [filter] : a picture of every debug address of a
+// debug build, on PC, on a phone and in Arabic on a phone, to compare two builds with
+// tools/compare-shots.py (a change that must not change how the app looks).
+//   cp -r crates/ui/dist before      (then change the code, build, and again as after)
+//   node tools/shots.mjs before shots-before
+// It serves the folder itself, so the running dev server doesn't matter. The clock stands
+// still at one time and nothing moves, so the same build gives the same pictures.
+import { spawn, execFileSync } from 'node:child_process';
+import { createServer } from 'node:http';
+import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, rmSync, existsSync } from 'node:fs';
+import { cpus, tmpdir } from 'node:os';
+import { join, extname, resolve } from 'node:path';
+
+const [site, out, filter] = process.argv.slice(2);
+mkdirSync(out, { recursive: true });
+const python = process.platform === 'win32' ? 'python' : 'python3';
+const list = JSON.parse(execFileSync(python, [join(import.meta.dirname, 'addresses.py'), '--json'], { encoding: 'utf8' }));
+const jobs = [];
+for (const a of list)
+  for (const s of a.states) {
+    const h = (a.base + s).slice(1);
+    if (filter && !h.match(filter)) continue;
+    jobs.push([h, 1440, 900]);
+    if (a.mods.includes('phone')) {
+      jobs.push([`${h}-phone`, 393, 852]);
+      if (a.mods.includes('lang')) jobs.push([`${h}-ar-phone`, 393, 852]);
+    }
+  }
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json' };
+const root = resolve(site);
+const server = createServer((q, r) => {
+  const p = join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname));
+  const f = p.startsWith(root) && existsSync(p) && extname(p) ? p : join(root, 'index.html');
+  r.writeHead(200, { 'content-type': TYPES[extname(f)] ?? 'application/octet-stream', 'cache-control': 'max-age=3600' });
+  r.end(readFileSync(f));
+}).listen(0, '127.0.0.1');
+await new Promise((r) => server.once('listening', r));
+const base = `http://127.0.0.1:${server.address().port}/`;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Before the page's own code: the clock stands at one time, and random is not.
+const STILL = `(() => { const at = new Date(2026, 11, 7, 10, 0, 0).getTime(); const D = Date;
+  class F extends D { constructor(...a) { a.length ? super(...a) : super(at); } static now() { return at; } }
+  window.Date = F; let n = 1; Math.random = () => (n = (n * 16807) % 2147483647) / 2147483647;
+  window.WebSocket = class { addEventListener() {} send() {} close() {} };
+  const s = document.createElement('style'); s.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';
+  document.addEventListener('DOMContentLoaded', () => document.head.append(s)); })()`;
+
+const edges = Math.max(1, Math.min(6, Math.floor(cpus().length / 2)));
+const failed = [];
+async function browser(k) {
+  const profile = mkdtempSync(join(tmpdir(), 'wam-shots-'));
+  const port = 9300 + k + Math.floor(Math.random() * 90) * 6;
+  const edge = spawn('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', ['--headless=new', '--disable-gpu',
+    '--hide-scrollbars', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
+  let target;
+  for (let i = 0; i < 100 && !target; i++) {
+    await sleep(200);
+    try { target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page'); } catch {}
+  }
+  if (!target) throw new Error('Edge did not start');
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((r) => ws.addEventListener('open', r, { once: true }));
+  let id = 0; const waiting = new Map();
+  ws.addEventListener('message', (e) => { const m = JSON.parse(e.data); waiting.get(m.id)?.(m.result ?? {}); waiting.delete(m.id); });
+  const send = (method, params = {}) => new Promise((r) => { waiting.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
+  const ask = async (expression) => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result?.value;
+  await send('Page.enable');
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: STILL });
+  for (let job; (job = jobs.pop()); ) {
+    const [h, width, height] = job;
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+    await send('Page.navigate', { url: `${base}?${encodeURIComponent(h)}#${h}` });
+    let shot, same = 0;
+    // Drawn once the app is there and two pictures in a row are the same.
+    for (let i = 0; i < 60 && same < 2; i++) {
+      await sleep(250);
+      if (!(await ask(`!!document.querySelector('#app') && document.fonts.status === 'loaded'`))) continue;
+      const now = (await send('Page.captureScreenshot', { format: 'png' })).data;
+      same = now === shot ? same + 1 : 0; shot = now;
+    }
+    if (same < 2) failed.push(h);
+    if (shot) writeFileSync(join(out, `${h}.png`), Buffer.from(shot, 'base64'));
+  }
+  ws.close(); edge.kill(); await sleep(400);
+  try { rmSync(profile, { recursive: true, force: true }); } catch {}
+}
+const total = jobs.length;
+await Promise.all(Array.from({ length: edges }, (_, k) => browser(k)));
+server.close();
+console.log(`${total} pictures in ${out}`, failed.length ? `not settled: ${failed.join(' ')}` : '');

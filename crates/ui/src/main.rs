@@ -8,6 +8,8 @@ mod app;
     reason = "controls are used as screens are built"
 )]
 mod controls;
+#[cfg(debug_assertions)]
+mod debug;
 mod fonts;
 #[cfg(debug_assertions)]
 mod gallery;

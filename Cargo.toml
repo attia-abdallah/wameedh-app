@@ -31,6 +31,13 @@ futures-util = { version = "0.3", default-features = false, features = ["alloc"]
 fluent-bundle = "0.16"
 unic-langid = { version = "0.9", features = ["macros"] }
 
+# Debug builds without debug info and function names (Leptos types make names huge): about
+# 26 MB of WASM instead of 784, so building and opening a page are much faster. A panic
+# still names its file and line.
+[profile.dev]
+debug = false
+strip = true
+
 [profile.release]
 codegen-units = 1
 lto = true

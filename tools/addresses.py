@@ -14,6 +14,7 @@ Run by hand: python tools/addresses.py  (writes crates/ui/dist/addresses.html).
 """
 
 import html
+import json
 import os
 import pathlib
 import re
@@ -36,7 +37,9 @@ def addresses():
             m = MARK.search(line)
             if not m:
                 continue
-            parts = [p.strip() for p in m.group(1).split("|")]
+            # "#me-{a,b}[-qr][-ar|-fr][-day][-phone]": the endings are said again at the end.
+            said = re.sub(r"^(\S*?)(\[-.*?\])+(?=\s)", r"\1", m.group(1))
+            parts = [p.strip() for p in said.split("|")]
             parts += [""] * (4 - len(parts))
             addr, screen, what, mods = parts[:4]
             b = re.match(r"(#[\w-]*?)\{([^}]*)\}$", addr)
@@ -169,6 +172,9 @@ def build():
 
 
 def main():
+    if "--json" in sys.argv:  # for tools/shots.mjs
+        print(json.dumps(addresses()))
+        return
     if os.environ.get("TRUNK_PROFILE") == "release":
         return  # debug addresses exist only in debug builds
     staging = os.environ.get("TRUNK_STAGING_DIR")
