@@ -26,13 +26,9 @@ use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::complete_profile::local_phone;
 use crate::screens::people::{CardState, title_name};
+use crate::shared::load::Load;
 
-#[derive(Debug, Clone, PartialEq)]
-pub enum PageState {
-    Loading,
-    Error(String),
-    Ready(Box<PersonPage>),
-}
+pub type PageState = Load<Box<PersonPage>>;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PersonTab {

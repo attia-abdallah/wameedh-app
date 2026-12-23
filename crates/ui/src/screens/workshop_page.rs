@@ -19,6 +19,7 @@ use crate::icons::{Icon, IconView};
 use crate::screens::application_status::{StatusForm, StatusPage};
 use crate::screens::apply::{ApplyForm, ApplyPage, OneTapSheet};
 use crate::screens::artwork::WorkshopPicture;
+use crate::shared::load::load_error;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum PageState {
@@ -365,18 +366,7 @@ pub fn WorkshopPageScreen(
                 </div>
             }
             .into_any(),
-            PageState::Error(code) => {
-                let mut a = FluentArgs::new();
-                a.set("code", code);
-                view! {
-                    <StateBlock icon=Icon::Alert title=t(lang, "wpg-error", None)
-                        body=t(lang, "server-error", Some(&a))
-                        action=Box::new(move || view! {
-                            <Button label=tr("me-retry") kind=ButtonKind::Secondary on_click=on_retry />
-                        }.into_any()) />
-                }
-                .into_any()
-            }
+            PageState::Error(code) => load_error(lang, "wpg-error", code, on_retry),
             PageState::NotFound => view! {
                 <StateBlock icon=Icon::Workshop title=t(lang, "wpg-gone", None)
                     body=t(lang, "wpg-gone-body", None)

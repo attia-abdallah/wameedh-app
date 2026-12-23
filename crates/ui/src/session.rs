@@ -9,6 +9,8 @@ use wameedh_supa::people::MyPowers;
 use wameedh_supa::tickets::Ticket;
 use wameedh_supa::{Profile, Supa, SupaConfig};
 
+use crate::shared::undo::after_undo;
+
 const SESSION_KEY: &str = "wameedh.session";
 /// What Me last showed, kept so Me opens offline (with the account's id).
 const ME_KEY: &str = "wameedh.me";
@@ -42,9 +44,6 @@ pub struct Account {
     pub tickets: RwSignal<Option<Vec<Ticket>>>,
     pub tickets_error: RwSignal<Option<wameedh_core::ErrorCode>>,
 }
-
-/// How long "You're logged out. Undo" stays (decision 12 Dec).
-pub const UNDO_FOR: std::time::Duration = std::time::Duration::from_secs(6);
 
 impl Account {
     pub fn signed_in(&self) -> bool {
@@ -102,17 +101,17 @@ impl Account {
         self.forget();
         self.logging_out.set(Some((s.clone(), profile)));
         let pending = self.logging_out;
-        set_timeout(
+        let token = s.access_token.clone();
+        after_undo(
             move || {
-                let still = pending
+                pending
                     .get_untracked()
-                    .is_some_and(|(p, _)| p.access_token == s.access_token);
-                if still {
-                    pending.set(None);
-                    tell_signed_out(s);
-                }
+                    .is_some_and(|(p, _)| p.access_token == token)
             },
-            UNDO_FOR,
+            move || {
+                pending.set(None);
+                tell_signed_out(s);
+            },
         );
     }
 

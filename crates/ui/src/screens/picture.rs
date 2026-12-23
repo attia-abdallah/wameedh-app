@@ -22,13 +22,9 @@ use crate::screens::media::{Thumbs, length};
 use crate::screens::review::{Mark, RATINGS, apply, local, taken, who_sees};
 use crate::screens::tagging::{NoPostsNotes, OnPicture, TagSheet, Tagging, some_names};
 use crate::screens::video::{Originals, VideoPlayer, save_original};
+use crate::shared::load::Load;
 
-#[derive(Debug, Clone, PartialEq)]
-pub enum PictureState {
-    Loading,
-    Error(String),
-    Ready(Box<Picture>),
-}
+pub type PictureState = Load<Box<Picture>>;
 
 /// What the last change says above the buttons.
 #[derive(Debug, Clone, PartialEq)]

@@ -65,8 +65,8 @@ pub fn start(nav: Nav, workshops: workshops::Section, settings: settings::Sectio
         saving.set(SaveState::Idle);
         route.set(Route::Profile);
         leptos::task::spawn_local(async move {
-            let loaded = match (crate::session::supa(), account.session.get_untracked()) {
-                (Some(supa), Some(s)) => profile::load(&supa, &s, photo).await,
+            let loaded = match account.server() {
+                Ok((supa, s)) => profile::load(&supa, &s, photo).await,
                 _ => None,
             };
             match loaded {
@@ -83,8 +83,8 @@ pub fn start(nav: Nav, workshops: workshops::Section, settings: settings::Sectio
         let answers = profile::collect(lang, &list);
         saving.set(SaveState::Busy);
         leptos::task::spawn_local(async move {
-            let result = match (crate::session::supa(), account.session.get_untracked()) {
-                (Some(supa), Some(s)) => supa.save_profile(&s, &answers).await.ok(),
+            let result = match account.server() {
+                Ok((supa, s)) => supa.save_profile(&s, &answers).await.ok(),
                 _ => None,
             };
             match result {
@@ -101,11 +101,9 @@ pub fn start(nav: Nav, workshops: workshops::Section, settings: settings::Sectio
         });
     });
 
-    let send_photo = Callback::new(move |file: web_sys::File| {
-        match (crate::session::supa(), account.session.get_untracked()) {
-            (Some(supa), Some(s)) => profile::upload_photo(supa, s, photo, file),
-            _ => photo.set(Photo::Failed(file.name(), "A-401".into())),
-        }
+    let send_photo = Callback::new(move |file: web_sys::File| match account.server() {
+        Ok((supa, s)) => profile::upload_photo(supa, s, photo, file),
+        _ => photo.set(Photo::Failed(file.name(), "A-401".into())),
     });
 
     // Edit profile (P0.19). Opens once the answers and contacts are read; if they can't
@@ -121,8 +119,7 @@ pub fn start(nav: Nav, workshops: workshops::Section, settings: settings::Sectio
         edit_state.set(EditState::Idle);
         route.set(Route::EditProfile);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 route.set(Route::Tabs);
                 return;
             };
@@ -178,8 +175,7 @@ pub fn start(nav: Nav, workshops: workshops::Section, settings: settings::Sectio
     // GitHub: GitHub's page, then back here (Supabase identity linking).
     let link_github = Callback::new(move |_| {
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 return;
             };
             let loc = window().location();
@@ -231,8 +227,8 @@ pub fn start(nav: Nav, workshops: workshops::Section, settings: settings::Sectio
             open_edit();
         } else {
             leptos::task::spawn_local(async move {
-                let synced = match (crate::session::supa(), account.session.get_untracked()) {
-                    (Some(supa), Some(s)) => supa.sync_github(&s).await.ok().flatten(),
+                let synced = match account.server() {
+                    Ok((supa, s)) => supa.sync_github(&s).await.ok().flatten(),
                     _ => None,
                 };
                 linked.set(match synced {
@@ -277,8 +273,7 @@ pub fn start(nav: Nav, workshops: workshops::Section, settings: settings::Sectio
         let email_changed = new_email != form.saved_email.get_untracked();
         edit_state.set(EditState::Busy);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 edit_state.set(EditState::NotSaved);
                 return;
             };
@@ -526,8 +521,7 @@ pub fn start(nav: Nav, workshops: workshops::Section, settings: settings::Sectio
     });
     let delete_send = Callback::new(move |typed: String| {
         use wameedh_supa::account::DeleteRefused;
-        let (Some(supa), Some(session)) = (crate::session::supa(), account.session.get_untracked())
-        else {
+        let Ok((supa, session)) = account.server() else {
             delete_state.set(DeleteState::NotSent(wameedh_core::ErrorCode::A401));
             return;
         };
@@ -547,8 +541,7 @@ pub fn start(nav: Nav, workshops: workshops::Section, settings: settings::Sectio
     });
     let delete_now = Callback::new(move |(typed, code): (String, String)| {
         use wameedh_supa::account::DeleteRefused;
-        let (Some(supa), Some(session)) = (crate::session::supa(), account.session.get_untracked())
-        else {
+        let Ok((supa, session)) = account.server() else {
             delete_state.set(DeleteState::Error(wameedh_core::ErrorCode::A401));
             return;
         };
@@ -633,9 +626,7 @@ pub fn start(nav: Nav, workshops: workshops::Section, settings: settings::Sectio
         account.standing.set(None);
         match st {
             Standing::Suspended(x) => {
-                if let (Some(supa), Some(s)) =
-                    (crate::session::supa(), account.session.get_untracked())
-                {
+                if let Ok((supa, s)) = account.server() {
                     leptos::task::spawn_local(async move {
                         let _ = supa.suspension_seen(&s, &x.id).await;
                     });

@@ -10,6 +10,7 @@ use crate::screens::shell::TabId;
 use crate::screens::sign_in_sheet::{NeedsAccount, SignInSheet};
 use crate::screens::workshop_page::{Listed, PageState as WpgState, WorkshopPageScreen};
 use crate::screens::workshops_home::{Shows, WeekState, WorkshopsHome};
+use crate::shared::kept::{keep, kept};
 use leptos::prelude::*;
 use wameedh_core::Lang;
 
@@ -106,56 +107,37 @@ pub fn start(nav: Nav) -> Section {
             }
             match got {
                 Ok(st) => {
-                    let json = match &st {
-                        WeekState::All(l) => serde_json::to_string(l).ok(),
-                        WeekState::Ready(w) => serde_json::to_string(w).ok(),
-                        WeekState::Month(m) => serde_json::to_string(m).ok(),
-                        _ => None,
-                    };
-                    if let (Some(store), Some(json)) = (wh_store(), json) {
-                        let d = js_sys::Date::new_0();
-                        let _ = store.set_item(&key, &json);
-                        let _ = store.set_item(
-                            &format!("{key}.at"),
-                            &format!("{:02}:{:02}", d.get_hours(), d.get_minutes()),
-                        );
+                    match &st {
+                        WeekState::All(l) => keep(&key, l),
+                        WeekState::Ready(w) => keep(&key, w),
+                        WeekState::Month(m) => keep(&key, m),
+                        _ => {}
                     }
                     wh_state.set(st);
                 }
                 Err(code) => {
                     // Offline: the week or month loaded last, when it's this one.
                     let asked = Day::parse(&around);
-                    let saved = wh_store()
-                        .and_then(|st| st.get_item(&key).ok().flatten())
-                        .and_then(|j| match shows {
-                            Shows::All => serde_json::from_str::<Vec<WorkshopPage>>(&j)
-                                .ok()
-                                .map(WeekState::All),
-                            Shows::Month => {
-                                serde_json::from_str::<Month>(&j)
-                                    .ok()
-                                    .filter(|m| {
-                                        matches!((Day::parse(&m.month), asked),
-                                            (Some(f), Some(a)) if a.year == f.year && a.month == f.month)
-                                    })
-                                    .map(|m| WeekState::Month(Box::new(m)))
-                            }
-                            Shows::Week => {
-                                serde_json::from_str::<Week>(&j)
-                                    .ok()
-                                    .filter(|w| {
-                                        matches!((Day::parse(&w.first), asked),
-                                            (Some(f), Some(a)) if a >= f && a < f.add_days(7))
-                                    })
-                                    .map(|w| WeekState::Ready(Box::new(w)))
-                            }
-                        });
+                    let saved = match shows {
+                        Shows::All => {
+                            kept::<Vec<WorkshopPage>>(&key).map(|(l, at)| (WeekState::All(l), at))
+                        }
+                        Shows::Month => kept::<Month>(&key)
+                            .filter(|(m, _)| {
+                                matches!((Day::parse(&m.month), asked),
+                                    (Some(f), Some(a)) if a.year == f.year && a.month == f.month)
+                            })
+                            .map(|(m, at)| (WeekState::Month(Box::new(m)), at)),
+                        Shows::Week => kept::<Week>(&key)
+                            .filter(|(w, _)| {
+                                matches!((Day::parse(&w.first), asked),
+                                    (Some(f), Some(a)) if a >= f && a < f.add_days(7))
+                            })
+                            .map(|(w, at)| (WeekState::Ready(Box::new(w)), at)),
+                    };
                     match saved {
-                        Some(st) if code == wameedh_core::ErrorCode::D503 => {
-                            wh_loaded_at.set(
-                                wh_store()
-                                    .and_then(|s| s.get_item(&format!("{key}.at")).ok().flatten()),
-                            );
+                        Some((st, at)) if code == wameedh_core::ErrorCode::D503 => {
+                            wh_loaded_at.set(Some(at));
                             wh_state.set(st);
                         }
                         _ => wh_state.set(WeekState::Error(code.as_str().into())),
@@ -252,12 +234,12 @@ pub fn start(nav: Nav) -> Section {
     let wpg_state = RwSignal::new(WpgState::Loading);
     let wpg_saved_at = RwSignal::new(None::<String>);
     let wpg_sign_in = RwSignal::new(false);
-    let apply = ApplyForm::new(Answers::new(Callback::new(move |up: Upload| {
-        match (crate::session::supa(), account.session.get_untracked()) {
-            (Some(supa), Some(s)) => upload_file(supa, s, up),
+    let apply = ApplyForm::new(Answers::new(Callback::new(
+        move |up: Upload| match account.server() {
+            Ok((supa, s)) => upload_file(supa, s, up),
             _ => (up.done)(Err("D-503".into())),
-        }
-    })));
+        },
+    )));
     // The workshop its answers are for: another one starts empty.
     let apply_for = StoredValue::new(String::new());
     let load_wpg = move |id: String| {
@@ -278,41 +260,19 @@ pub fn start(nav: Nav) -> Section {
                 "wameedh.page.{}.{id}",
                 session.as_ref().map_or("visitor", |s| s.user.id.as_str())
             );
-            let store = window().local_storage().ok().flatten();
             wpg_saved_at.set(None);
             wpg_state.set(match got {
                 Ok(p) => {
-                    if let (Some(st), Ok(j)) = (&store, serde_json::to_string(&p)) {
-                        let d = js_sys::Date::new_0();
-                        let _ = st.set_item(&key, &j);
-                        let _ = st.set_item(
-                            &format!("{key}.at"),
-                            &format!("{:02}:{:02}", d.get_hours(), d.get_minutes()),
-                        );
-                    }
+                    keep(&key, &p);
                     WpgState::Ready(Box::new(p))
                 }
-                Err(wameedh_core::ErrorCode::D503)
-                    if store
-                        .as_ref()
-                        .is_some_and(|st| st.get_item(&key).ok().flatten().is_some()) =>
-                {
-                    let st = store.as_ref().expect("checked above");
-                    match st.get_item(&key).ok().flatten().and_then(|j| {
-                        serde_json::from_str::<wameedh_supa::workshops::WorkshopPage>(&j).ok()
-                    }) {
-                        Some(p) => {
-                            wpg_saved_at.set(Some(
-                                st.get_item(&format!("{key}.at"))
-                                    .ok()
-                                    .flatten()
-                                    .unwrap_or_default(),
-                            ));
-                            WpgState::Ready(Box::new(p))
-                        }
-                        None => WpgState::Error("D-503".into()),
+                Err(wameedh_core::ErrorCode::D503) => match kept(&key) {
+                    Some((p, at)) => {
+                        wpg_saved_at.set(Some(at));
+                        WpgState::Ready(Box::new(p))
                     }
-                }
+                    None => WpgState::Error("D-503".into()),
+                },
                 Err(wameedh_core::ErrorCode::W404) => WpgState::NotFound,
                 Err(code) => WpgState::Error(code.as_str().into()),
             });
@@ -327,8 +287,7 @@ pub fn start(nav: Nav) -> Section {
         status.open.set(true);
         apply.open.set(false);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 status.state.set(StatusState::Error("D-503".into()));
                 return;
             };
@@ -360,8 +319,7 @@ pub fn start(nav: Nav) -> Section {
         status.busy.set(true);
         status.failed.set(None);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 status.busy.set(false);
                 status.failed.set(Some("D-503".into()));
                 return;
@@ -577,8 +535,7 @@ pub fn start(nav: Nav) -> Section {
         };
         apply.state.set(ApplyState::Loading);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 apply.state.set(ApplyState::Error("D-503".into()));
                 return;
             };
@@ -622,8 +579,7 @@ pub fn start(nav: Nav) -> Section {
         apply.state.set(ApplyState::Sending);
         leptos::task::spawn_local(async move {
             use wameedh_supa::workshops::Sent;
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 apply.state.set(ApplyState::NotSent("D-503".into()));
                 return;
             };

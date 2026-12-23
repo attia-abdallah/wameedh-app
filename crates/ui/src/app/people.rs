@@ -53,8 +53,7 @@ pub fn start(nav: Nav) -> Section {
     let load_people = move || {
         people_state.set(PeopleState::Loading);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 people_state.set(PeopleState::Error("D-503".into()));
                 return;
             };
@@ -107,8 +106,7 @@ pub fn start(nav: Nav) -> Section {
     let load_person = move |id: String| {
         person_state.set(PageState::Loading);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 person_state.set(PageState::Error("D-503".into()));
                 return;
             };
@@ -162,8 +160,7 @@ pub fn start(nav: Nav) -> Section {
     let fetch_catalogue = move || {
         catalogue_error.set(None);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 catalogue_error.set(Some("D-503".into()));
                 return;
             };
@@ -184,8 +181,7 @@ pub fn start(nav: Nav) -> Section {
             load_people();
         }
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 return;
             };
             if let Ok(list) = supa.titles_to_give(&s).await {
@@ -201,8 +197,7 @@ pub fn start(nav: Nav) -> Section {
     let give_now = Callback::new(move |r: GiveRequest| {
         give_state.set(GiveState::Giving);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 give_state.set(GiveState::Failed("D-503".into()));
                 return;
             };
@@ -303,8 +298,7 @@ pub fn list(
         };
         people_card.set(Some(CardState::Loading));
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 return;
             };
             let got = supa.person_card(&s, &id).await;

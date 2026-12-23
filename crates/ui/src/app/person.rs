@@ -60,8 +60,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         };
         suspend_state.set(SuspendState::Sending);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 suspend_state.set(SuspendState::Failed("D-503".into()));
                 return;
             };
@@ -87,7 +86,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         };
         suspend_ending.set(true);
         leptos::task::spawn_local(async move {
-            if let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            if let Ok((supa, s)) = account.server()
                 && supa.end_suspension(&s, &id).await.is_ok()
             {
                 person_standing.update(|st| {
@@ -109,8 +108,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         };
         close_state.set(CloseState::Closing);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 close_state.set(CloseState::Failed("D-503".into()));
                 return;
             };
@@ -134,7 +132,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
             return;
         };
         leptos::task::spawn_local(async move {
-            if let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            if let Ok((supa, s)) = account.server()
                 && supa.reopen_account(&s, &id).await.is_ok()
             {
                 close_open.set(false);
@@ -165,8 +163,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         };
         unlock_state.set(UnlockState::Unlocking);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 unlock_state.set(UnlockState::Failed("D-503".into()));
                 return;
             };
@@ -232,8 +229,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         notify_state.set(NotifyState::Sending);
         let lang = ui.lang.get_untracked();
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 notify_state.set(NotifyState::NotSent("D-503".into()));
                 return;
             };
@@ -284,8 +280,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
     let load_stars = move |id: String| {
         stars_state.set(StarsState::Loading);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 stars_state.set(StarsState::Error("D-503".into()));
                 return;
             };
@@ -328,8 +323,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         };
         star_busy.set(true);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 star_busy.set(false);
                 star_failed(wameedh_core::ErrorCode::D503);
                 return;
@@ -359,8 +353,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         };
         star_busy.set(true);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 star_busy.set(false);
                 star_failed(wameedh_core::ErrorCode::D503);
                 return;
@@ -408,8 +401,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
     let load_log = move |id: String| {
         log_state.set(LogState::Loading);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 log_state.set(LogState::Error("D-503".into()));
                 return;
             };
@@ -435,8 +427,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         let entry = note_entry.get_untracked();
         note_busy.set(true);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 note_busy.set(false);
                 return;
             };
@@ -491,8 +482,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         posts_busy.set(true);
         posts_error.set(None);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 posts_busy.set(false);
                 posts_error.set(Some("D-503".into()));
                 posts_on.set(posts_saved.get_untracked());
@@ -559,8 +549,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         fill_busy.set(true);
         posts_error.set(None);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 fill_busy.set(false);
                 fill_open.set(false);
                 posts_error.set(Some("D-503".into()));

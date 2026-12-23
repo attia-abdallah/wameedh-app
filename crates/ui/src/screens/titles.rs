@@ -13,18 +13,14 @@ use wameedh_supa::people::{Catalogue, GivenPower, PowerInfo, TitleInfo};
 use crate::app::Ui;
 use crate::controls::{
     Button, ButtonKind, Checkbox, IconButton, ListCard, ListRow, RowEnd, Sheet, SkeletonRow,
-    StateBlock, TextField,
+    TextField,
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::people::title_name;
+use crate::shared::load::{Load, load_error};
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum TitlesState {
-    Loading,
-    Error(String),
-    Ready(Vec<TitleInfo>),
-}
+pub type TitlesState = Load<Vec<TitleInfo>>;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SaveState {
@@ -308,18 +304,7 @@ pub fn Titles(
                 <div class="powers-skeleton">{(0..6).map(|_| view! { <SkeletonRow /> }).collect_view()}</div>
             }
             .into_any(),
-            TitlesState::Error(code) => {
-                let mut a = FluentArgs::new();
-                a.set("code", code);
-                view! {
-                    <StateBlock icon=Icon::Alert title=t(lang, "titles-error", None)
-                        body=t(lang, "server-error", Some(&a))
-                        action=Box::new(move || view! {
-                            <Button label=tr("me-retry") kind=ButtonKind::Secondary on_click=on_retry />
-                        }.into_any()) />
-                }
-                .into_any()
-            }
+            TitlesState::Error(code) => load_error(lang, "titles-error", code, on_retry),
             TitlesState::Ready(list) => view! {
                 <ListCard>
                     {list.into_iter().map(|ti| {

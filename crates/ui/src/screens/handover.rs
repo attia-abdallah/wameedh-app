@@ -16,20 +16,15 @@ use wameedh_supa::people::Person;
 
 use crate::app::Ui;
 use crate::controls::{
-    Button, ButtonKind, IconButton, ListCard, ListRow, RowEnd, Sheet, SkeletonRow, StateBlock,
-    TextField,
+    Button, ButtonKind, IconButton, ListCard, ListRow, RowEnd, Sheet, SkeletonRow, TextField,
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::past_years::{YearMessage, lowercase_first};
 use crate::screens::people::{first_title, title_name};
+use crate::shared::load::{Load, load_error};
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum HandoverState {
-    Loading,
-    Error(String),
-    Ready(Handover),
-}
+pub type HandoverState = Load<Handover>;
 
 /// "Wed 1 Jul".
 pub fn day_with_weekday(lang: Lang, iso: &str) -> String {
@@ -225,18 +220,7 @@ pub fn HandoverScreen(
                 <div class="powers-skeleton">{(0..5).map(|_| view! { <SkeletonRow /> }).collect_view()}</div>
             }
             .into_any(),
-            HandoverState::Error(code) => {
-                let mut a = FluentArgs::new();
-                a.set("code", code);
-                view! {
-                    <StateBlock icon=Icon::Alert title=t(lang, "handover-error", None)
-                        body=t(lang, "server-error", Some(&a))
-                        action=Box::new(move || view! {
-                            <Button label=tr("me-retry") kind=ButtonKind::Secondary on_click=on_retry />
-                        }.into_any()) />
-                }
-                .into_any()
-            }
+            HandoverState::Error(code) => load_error(lang, "handover-error", code, on_retry),
             HandoverState::Ready(h) => {
                 let done = h.done_at.is_some();
                 let last = h.titles.len().saturating_sub(1);

@@ -694,8 +694,6 @@ pub fn upload_font(
     state: RwSignal<FontsState>,
     done: Callback<()>,
 ) {
-    use wasm_bindgen::JsCast;
-    use wasm_bindgen::closure::Closure;
     let name = file.name();
     let total = file.size();
     state.set(FontsState::Uploading(name.clone(), 0.0, total));
@@ -712,14 +710,6 @@ pub fn upload_font(
                 return;
             }
         };
-        let Ok(xhr) = web_sys::XmlHttpRequest::new() else {
-            fail("F-500");
-            return;
-        };
-        if xhr.open_with_async("PUT", &url, true).is_err() {
-            fail("F-500");
-            return;
-        }
         let mime = match name
             .rsplit_once('.')
             .map(|(_, e)| e.to_ascii_lowercase())
@@ -730,38 +720,11 @@ pub fn upload_font(
             Some("woff2") => "font/woff2",
             _ => "font/ttf",
         };
-        let _ = xhr.set_request_header("Content-Type", mime);
         let shown = name.clone();
-        let progress =
-            Closure::<dyn FnMut(web_sys::ProgressEvent)>::new(move |ev: web_sys::ProgressEvent| {
-                state.set(FontsState::Uploading(shown.clone(), ev.loaded(), total));
-            });
-        if let Ok(up) = xhr.upload() {
-            up.set_onprogress(Some(progress.as_ref().unchecked_ref()));
-        }
-        let ended = js_sys::Promise::new(&mut |resolve, _| {
-            xhr.set_onloadend(Some(&resolve));
-        });
-        if xhr.send_with_opt_blob(Some(&file)).is_err() {
-            fail("F-500");
-            return;
-        }
-        let _ = wasm_bindgen_futures::JsFuture::from(ended).await;
-        drop(progress);
-        let status = xhr.status().unwrap_or(0);
-        if !(200..300).contains(&status) {
-            fail(if status == 403 { "F-502" } else { "F-500" });
-            return;
-        }
-        let id = xhr
-            .response_text()
-            .ok()
-            .flatten()
-            .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
-            .and_then(|v| v["id"].as_str().map(str::to_string));
-        let Some(id) = id else {
-            fail("F-500");
-            return;
+        let sent = move |n| state.set(FontsState::Uploading(shown.clone(), n, total));
+        let id = match crate::shared::drive::send(&url, &file, Some(mime), sent, |_| {}).await {
+            Ok(id) => id,
+            Err(code) => return fail(code),
         };
         match supa.finish_font_upload(&session, &id).await {
             Ok((font, family)) => {

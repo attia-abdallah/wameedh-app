@@ -10,7 +10,6 @@ use wameedh_core::Lang;
 use wameedh_core::date::Day;
 use wameedh_supa::media::{UploadForm, UploadPlace};
 use wasm_bindgen::JsCast;
-use wasm_bindgen::closure::Closure;
 use wasm_bindgen::prelude::wasm_bindgen;
 
 use crate::app::Ui;
@@ -20,6 +19,8 @@ use crate::controls::{
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::media::length;
+use crate::shared::drive::{percent, send};
+use crate::shared::load::Load;
 
 // A small JPEG of a picture, or of a video a moment after it starts, and the video's length:
 // [data URL, seconds], or null when this device can't open the file (a HEIC in most
@@ -64,12 +65,7 @@ extern "C" {
 const ACCEPT: &str =
     "image/jpeg,image/png,image/heic,image/heif,.heic,.heif,video/mp4,video/quicktime,.mov";
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum FormState {
-    Loading,
-    Error(String),
-    Ready(UploadForm),
-}
+pub type FormState = Load<UploadForm>;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Step {
@@ -382,8 +378,7 @@ impl Uploads {
         place: &UploadPlace,
         p: &Picked,
     ) -> Result<(), String> {
-        let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-        else {
+        let Ok((supa, s)) = account.server() else {
             return Err("D-503".into());
         };
         let file = self
@@ -395,39 +390,14 @@ impl Uploads {
             .media_link(&s, place, &p.name, &mime, p.size)
             .await
             .map_err(|c| c.as_str().to_string())?;
-        let stopped = |_| "F-500".to_string();
-        let xhr = web_sys::XmlHttpRequest::new().map_err(stopped)?;
-        xhr.open_with_async("PUT", &url, true).map_err(stopped)?;
-        let status = p.status;
-        let total = p.size.max(1) as f64;
-        let on_progress =
-            Closure::<dyn FnMut(web_sys::ProgressEvent)>::new(move |ev: web_sys::ProgressEvent| {
-                status.set(Status::Sending(
-                    (ev.loaded() / total * 100.0).clamp(0.0, 100.0) as u8,
-                ));
-            });
-        if let Ok(u) = xhr.upload() {
-            u.set_onprogress(Some(on_progress.as_ref().unchecked_ref()));
-        }
-        let ended = js_sys::Promise::new(&mut |resolve, _| {
-            xhr.set_onloadend(Some(&resolve));
-        });
-        xhr.send_with_opt_blob(Some(&file)).map_err(stopped)?;
-        self.sending.set_value(Some(xhr.clone()));
-        let _ = wasm_bindgen_futures::JsFuture::from(ended).await;
+        let (status, total) = (p.status, p.size as f64);
+        let sent = move |n| status.set(Status::Sending(percent(n, total)));
+        let got = send(&url, &file, None, sent, |xhr| {
+            self.sending.set_value(Some(xhr.clone()))
+        })
+        .await;
         self.sending.set_value(None);
-        drop(on_progress);
-        let code = xhr.status().unwrap_or(0);
-        if !(200..300).contains(&code) {
-            return Err(if code == 403 { "F-502" } else { "F-500" }.into());
-        }
-        let id = xhr
-            .response_text()
-            .ok()
-            .flatten()
-            .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
-            .and_then(|v| v["id"].as_str().map(str::to_string))
-            .ok_or("F-500")?;
+        let id = got?;
         let small = p.small.get_untracked();
         let small = small
             .as_deref()

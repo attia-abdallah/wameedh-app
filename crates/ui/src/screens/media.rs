@@ -24,20 +24,11 @@ use crate::screens::deleting::{Choosing, SelectBar, SelectButton, left};
 use crate::screens::media_filter::{Chosen, Filter, FilterLine, MediaFilter, place};
 use crate::screens::media_search::{PictureSearch, SearchBox};
 use crate::screens::shell::InboxBell;
+use crate::shared::load::{Load, load_error};
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum MediaState {
-    Loading,
-    Error(String),
-    Ready(MediaHome),
-}
+pub type MediaState = Load<MediaHome>;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum AlbumState {
-    Loading,
-    Error(String),
-    Ready(Album),
-}
+pub type AlbumState = Load<Album>;
 
 /// The pictures' small copies, held as object URLs. A tile asks for its own when it comes
 /// into view, so a long album loads as it is scrolled.
@@ -177,19 +168,6 @@ fn counted(lang: Lang, key: &str, with_n: &str, n: u32) -> String {
     let mut a = FluentArgs::new();
     a.set("n", n);
     t(lang, with_n, Some(&a))
-}
-
-pub(crate) fn load_error(lang: Lang, title: &str, code: String, on_retry: Callback<()>) -> AnyView {
-    let mut a = FluentArgs::new();
-    a.set("code", code);
-    let again = t(lang, "me-retry", None);
-    view! {
-        <StateBlock icon=Icon::Alert title=t(lang, title, None) body=t(lang, "server-error", Some(&a))
-            action=Box::new(move || view! {
-                <Button label=again kind=ButtonKind::Secondary on_click=on_retry />
-            }.into_any()) />
-    }
-    .into_any()
 }
 
 fn offline_note(lang: Lang, key: &str) -> impl IntoView + use<> {
@@ -437,12 +415,7 @@ pub fn MediaHomeScreen(
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum HiddenState {
-    Loading,
-    Error(String),
-    Ready(Vec<HiddenGroup>),
-}
+pub type HiddenState = Load<Vec<HiddenGroup>>;
 
 /// P5.05 Hidden (phone 166:4665, PC 453:133859): what members don't see, by album and
 /// session. Tap pictures to choose them, and Show again puts them back.
@@ -705,12 +678,7 @@ pub enum MediaView {
     Hidden,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum AllState {
-    Loading,
-    Error(String),
-    Ready(Vec<Tile>),
-}
+pub type AllState = Load<Vec<Tile>>;
 
 /// P5.16 All (phone 902:55359, PC 902:56047): every picture and video of the club, newest
 /// first, and the filter that also chooses among albums.

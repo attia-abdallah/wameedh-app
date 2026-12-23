@@ -10,6 +10,8 @@ use crate::screens::workshop_editor::{
 use crate::screens::workshop_management::{
     DeleteStep, DeletedDraft, NewState, NewWorkshopSheet, WmState, WorkshopManagement,
 };
+use crate::shared::drive::send_percent;
+use crate::shared::undo::after_undo;
 use leptos::prelude::*;
 
 /// What the other sections use of it.
@@ -43,16 +45,8 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
     let nw_name = RwSignal::new(String::new());
     let load_wm = move || {
         wm_state.set(WmState::Loading);
-        leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
-                wm_state.set(WmState::Error("D-503".into()));
-                return;
-            };
-            match supa.workshop_management(&s).await {
-                Ok(m) => wm_state.set(WmState::Ready(m)),
-                Err(code) => wm_state.set(WmState::Error(code.as_str().into())),
-            }
+        account.read(wm_state, async move |supa, s| {
+            supa.workshop_management(&s).await
         });
     };
     // Archive, Bring back, or Undo of either: said at the top once the list is read again.
@@ -99,8 +93,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
     };
     let load_part_tickets = move |id: String| {
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 return;
             };
             let got = supa.workshop_tickets(&s, &id).await;
@@ -127,9 +120,9 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         we_tickets.busy.set(true);
         we_tickets.failed.set(None);
         leptos::task::spawn_local(async move {
-            let got = match (crate::session::supa(), account.session.get_untracked()) {
-                (Some(supa), Some(s)) => supa.send_workshop_tickets(&s, &id, &list).await,
-                _ => Err(wameedh_core::ErrorCode::D503),
+            let got = match account.server() {
+                Ok((supa, s)) => supa.send_workshop_tickets(&s, &id, &list).await,
+                Err(code) => Err(code),
             };
             we_tickets.busy.set(false);
             if !tickets_for(&id) {
@@ -154,8 +147,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
     });
     let load_we = move |id: String| {
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 we_state.set(WeState::Error("D-503".into()));
                 return;
             };
@@ -194,8 +186,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
             return;
         }
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 return;
             };
             if let Ok(c) = supa.audience_count(&s, &rule).await
@@ -215,9 +206,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
             };
             let room = sessions.default_room.get_untracked().trim().to_string();
             leptos::task::spawn_local(async move {
-                let (Some(supa), Some(s)) =
-                    (crate::session::supa(), account.session.get_untracked())
-                else {
+                let Ok((supa, s)) = account.server() else {
                     done.run(Err(wameedh_core::ErrorCode::D503));
                     return;
                 };
@@ -262,8 +251,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         let edited = sessions.edited();
         let room = sessions.effective_room();
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 sessions
                     .edit_state
                     .set(EditState::Failed(wameedh_core::ErrorCode::D503));
@@ -333,9 +321,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
                 return;
             };
             leptos::task::spawn_local(async move {
-                let (Some(supa), Some(s)) =
-                    (crate::session::supa(), account.session.get_untracked())
-                else {
+                let Ok((supa, s)) = account.server() else {
                     done.run(Err(wameedh_core::ErrorCode::D503));
                     return;
                 };
@@ -381,8 +367,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
             .map(|s| sessions.slot(&g, s))
             .collect();
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 sessions
                     .g_state
                     .set(EditState::Failed(wameedh_core::ErrorCode::D503));
@@ -469,8 +454,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         let at = seats.closes_at();
         let hours = seats.hour_count();
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 seats
                     .state
                     .set(SeatsState::Failed(wameedh_core::ErrorCode::D503));
@@ -504,8 +488,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         }
         publish.state.set(PublishState::Publishing);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 publish
                     .state
                     .set(PublishState::Failed(wameedh_core::ErrorCode::D503));
@@ -535,8 +518,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         }
         form.saving.set(true);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 form.failed.set(Some(wameedh_core::ErrorCode::D503));
                 form.saving.set(false);
                 return;
@@ -584,8 +566,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         audience.saving.set(true);
         audience.failed.set(None);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 audience.saving.set(false);
                 audience.failed.set(Some("D-503".into()));
                 return;
@@ -621,7 +602,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
     // is there; removed, it is taken away once Undo is over.
     let artwork = crate::screens::artwork::ArtworkForm::new();
     let reload_we = move |id: String| async move {
-        if let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+        if let Ok((supa, s)) = account.server()
             && let Ok(e) = supa.workshop_editor(&s, &id).await
             && we_open.with_untracked(|o| o.as_ref().is_some_and(|o| o.0 == id))
         {
@@ -647,9 +628,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         artwork.removed.update(|l| l.retain(|(w, _)| *w != id));
         leptos::task::spawn_local(async move {
             let got: Result<(), String> = async {
-                let (Some(supa), Some(s)) =
-                    (crate::session::supa(), account.session.get_untracked())
-                else {
+                let Ok((supa, s)) = account.server() else {
                     return Err("D-503".to_string());
                 };
                 let code = |c: wameedh_core::ErrorCode| c.as_str().to_string();
@@ -658,10 +637,8 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
                     .await
                     .map_err(code)?;
                 let progress = say.clone();
-                let sent = crate::screens::apply::send_to_drive(&url, &file, move |p| {
-                    progress(UploadState::Uploading(p))
-                })
-                .await?;
+                let sent =
+                    send_percent(&url, &file, move |p| progress(UploadState::Uploading(p))).await?;
                 supa.finish_workshop_picture(&s, &sent).await.map_err(code)
             }
             .await;
@@ -687,15 +664,14 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         picture_turn.update_value(|n| *n += 1);
         let mine = (id.clone(), picture_turn.get_value());
         artwork.removed.update(|l| l.push(mine.clone()));
-        set_timeout(
+        let waits = mine.clone();
+        after_undo(
+            move || artwork.removed.with_untracked(|l| l.contains(&waits)),
             move || {
-                if !artwork.removed.with_untracked(|l| l.contains(&mine)) {
-                    return;
-                }
                 leptos::task::spawn_local(async move {
-                    let got = match (crate::session::supa(), account.session.get_untracked()) {
-                        (Some(supa), Some(s)) => supa.remove_workshop_picture(&s, &id).await,
-                        _ => Err(wameedh_core::ErrorCode::D503),
+                    let got = match account.server() {
+                        Ok((supa, s)) => supa.remove_workshop_picture(&s, &id).await,
+                        Err(code) => Err(code),
                     };
                     match got {
                         Ok(()) => reload_we(id.clone()).await,
@@ -706,7 +682,6 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
                     artwork.removed.update(|l| l.retain(|x| *x != mine));
                 });
             },
-            crate::session::UNDO_FOR,
         );
     });
     let save_basics = Callback::new(move |_| {
@@ -720,8 +695,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
             basics.description.get_untracked().trim().to_string(),
         );
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 basics
                     .state
                     .set(BasicsState::Failed(wameedh_core::ErrorCode::D503));
@@ -759,9 +733,9 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
     // deletes it.
     let delete_for_good = move |d: DeletedDraft| {
         leptos::task::spawn_local(async move {
-            let got = match (crate::session::supa(), account.session.get_untracked()) {
-                (Some(supa), Some(s)) => supa.delete_workshop(&s, &d.id).await,
-                _ => Err(wameedh_core::ErrorCode::D503),
+            let got = match account.server() {
+                Ok((supa, s)) => supa.delete_workshop(&s, &d.id).await,
+                Err(code) => Err(code),
             };
             if let Err(code) = got {
                 deleted_draft.set(Some(DeletedDraft {
@@ -793,17 +767,16 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         deleted_draft.set(Some(d.clone()));
         we_open.set(None);
         load_wm();
-        set_timeout(
+        let waits = d.clone();
+        after_undo(
+            move || deleted_draft.get_untracked().as_ref() == Some(&waits),
             move || {
-                if deleted_draft.get_untracked().as_ref() == Some(&d) {
-                    deleted_draft.set(Some(DeletedDraft {
-                        step: DeleteStep::Gone,
-                        ..d.clone()
-                    }));
-                    delete_for_good(d);
-                }
+                deleted_draft.set(Some(DeletedDraft {
+                    step: DeleteStep::Gone,
+                    ..d.clone()
+                }));
+                delete_for_good(d);
             },
-            crate::session::UNDO_FOR,
         );
     });
     let open_new_workshop = Callback::new(move |_| {
@@ -815,8 +788,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
     let create_workshop = Callback::new(move |name: String| {
         nw_state.set(NewState::Creating);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 nw_state.set(NewState::Failed(wameedh_core::ErrorCode::D503));
                 return;
             };

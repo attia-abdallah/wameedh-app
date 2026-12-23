@@ -8,16 +8,12 @@ use wameedh_core::date::Day;
 use wameedh_supa::people::{Delegate, Person};
 
 use crate::app::Ui;
-use crate::controls::{Button, ButtonKind, IconButton, Sheet, SkeletonRow, StateBlock, TextField};
+use crate::controls::{Button, ButtonKind, IconButton, Sheet, SkeletonRow, TextField};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
+use crate::shared::load::{Load, load_error};
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum GrantState {
-    Loading,
-    Error(String),
-    Ready(Vec<Delegate>),
-}
+pub type GrantState = Load<Vec<Delegate>>;
 
 /// The first person whose name or username has what was typed, and who can't give
 /// titles yet.
@@ -124,18 +120,7 @@ pub fn GrantRight(
                 <div class="powers-skeleton">{(0..3).map(|_| view! { <SkeletonRow /> }).collect_view()}</div>
             }
             .into_any(),
-            GrantState::Error(code) => {
-                let mut a = FluentArgs::new();
-                a.set("code", code);
-                view! {
-                    <StateBlock icon=Icon::Alert title=t(lang, "grant-error", None)
-                        body=t(lang, "server-error", Some(&a))
-                        action=Box::new(move || view! {
-                            <Button label=tr("me-retry") kind=ButtonKind::Secondary on_click=on_retry />
-                        }.into_any()) />
-                }
-                .into_any()
-            }
+            GrantState::Error(code) => load_error(lang, "grant-error", code, on_retry),
             GrantState::Ready(list) => {
                 let rows = list
                     .into_iter()

@@ -50,17 +50,7 @@ pub fn start(
     let pq_failed = RwSignal::new(None::<(String, String)>);
     let load_pq = move || {
         pq_state.set(ListsState::Loading);
-        leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
-                pq_state.set(ListsState::Error("D-503".into()));
-                return;
-            };
-            match supa.profile_lists(&s).await {
-                Ok(l) => pq_state.set(ListsState::Ready(l)),
-                Err(code) => pq_state.set(ListsState::Error(code.as_str().into())),
-            }
-        });
+        account.read(pq_state, async move |supa, s| supa.profile_lists(&s).await);
     };
     let pq_reorder = Callback::new(move |(list, keys): (String, Vec<String>)| {
         let ListsState::Ready(before) = pq_state.get_untracked() else {
@@ -68,8 +58,7 @@ pub fn start(
         };
         pq_state.set(ListsState::Ready(reordered(&before, &list, &keys)));
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 pq_state.set(ListsState::Ready(before));
                 pq_failed.set(Some(("order".into(), "D-503".into())));
                 return;
@@ -82,8 +71,7 @@ pub fn start(
     });
     let pq_delete = Callback::new(move |(list, key): (String, String)| {
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 pq_failed.set(Some(("delete".into(), "D-503".into())));
                 return;
             };
@@ -134,8 +122,7 @@ pub fn start(
     let qe_save = Callback::new(move |(list, item): (String, serde_json::Value)| {
         qe_state.set(EditorState::Saving);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 qe_state.set(EditorState::Failed("D-503".into()));
                 return;
             };

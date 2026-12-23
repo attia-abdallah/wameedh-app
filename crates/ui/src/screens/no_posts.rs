@@ -14,18 +14,12 @@ use wameedh_core::date::Day;
 use wameedh_supa::people::{FoundPerson, NoPosts};
 
 use crate::app::Ui;
-use crate::controls::{
-    Button, ButtonKind, IconButton, Sheet, SkeletonRow, StateBlock, Switch, TextField,
-};
+use crate::controls::{Button, ButtonKind, IconButton, Sheet, SkeletonRow, Switch, TextField};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
+use crate::shared::load::{Load, load_error};
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum NoPostsState {
-    Loading,
-    Error(String),
-    Ready(Vec<NoPosts>),
-}
+pub type NoPostsState = Load<Vec<NoPosts>>;
 
 /// What the list says after a change: "Meriem Kaci added", or that it didn't save.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -255,18 +249,7 @@ pub fn NoPostsScreen(
                 <div class="np-list">{(0..4).map(|_| view! { <SkeletonRow /> }).collect_view()}</div>
             }
             .into_any(),
-            NoPostsState::Error(code) => {
-                let mut a = FluentArgs::new();
-                a.set("code", code);
-                view! {
-                    <StateBlock icon=Icon::Alert title=t(lang, "np-error", None)
-                        body=t(lang, "server-error", Some(&a))
-                        action=Box::new(move || view! {
-                            <Button label=tr("me-retry") kind=ButtonKind::Secondary on_click=on_retry />
-                        }.into_any()) />
-                }
-                .into_any()
-            }
+            NoPostsState::Error(code) => load_error(lang, "np-error", code, on_retry),
             NoPostsState::Ready(list) if list.is_empty() => view! {
                 <div class="state-block">
                     <IconView icon=Icon::Media size=32 />

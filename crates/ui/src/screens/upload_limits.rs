@@ -9,19 +9,12 @@ use wameedh_core::Lang;
 use wameedh_supa::limits::{DriveSpace, Limit, UploadLimits};
 
 use crate::app::Ui;
-use crate::controls::{
-    Button, ButtonKind, IconButton, Select, SelectOption, SkeletonRow, StateBlock, Switch,
-    TextField,
-};
+use crate::controls::{Button, IconButton, Select, SelectOption, SkeletonRow, Switch, TextField};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
+use crate::shared::load::{Load, load_error};
 
-#[derive(Debug, Clone, PartialEq)]
-pub enum LimitsState {
-    Loading,
-    Error(String),
-    Ready(UploadLimits),
-}
+pub type LimitsState = Load<UploadLimits>;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LimitsNote {
@@ -176,18 +169,7 @@ pub fn UploadLimitsScreen(
                 <div class="ul-card">{(0..2).map(|_| view! { <SkeletonRow /> }).collect_view()}</div>
             }
             .into_any(),
-            LimitsState::Error(code) => {
-                let mut a = FluentArgs::new();
-                a.set("code", code);
-                view! {
-                    <StateBlock icon=Icon::Alert title=t(lang, "ul-error", None)
-                        body=t(lang, "server-error", Some(&a))
-                        action=Box::new(move || view! {
-                            <Button label=tr("me-retry") kind=ButtonKind::Secondary on_click=on_retry />
-                        }.into_any()) />
-                }
-                .into_any()
-            }
+            LimitsState::Error(code) => load_error(lang, "ul-error", code, on_retry),
             LimitsState::Ready(l) => untrack(|| form(l)).into_any(),
         }
     };

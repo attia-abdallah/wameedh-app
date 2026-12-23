@@ -21,16 +21,12 @@ use crate::controls::{
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::people::{download, first_title, title_name};
+use crate::shared::load::{Load, load_error};
 
 /// CSV lines end the way spreadsheets on Windows expect.
 const CRLF: &str = "\r\n";
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum YearState {
-    Loading,
-    Error(String),
-    Ready(Vec<PastSomeone>),
-}
+pub type YearState = Load<Vec<PastSomeone>>;
 
 /// The line above the list after a save: (it went, the text).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -389,18 +385,7 @@ pub fn PastYears(
                 <div class="powers-skeleton">{(0..5).map(|_| view! { <SkeletonRow /> }).collect_view()}</div>
             }
             .into_any(),
-            YearState::Error(code) => {
-                let mut a = FluentArgs::new();
-                a.set("code", code);
-                view! {
-                    <StateBlock icon=Icon::Alert title=t(lang, "past-error", None)
-                        body=t(lang, "server-error", Some(&a))
-                        action=Box::new(move || view! {
-                            <Button label=tr("me-retry") kind=ButtonKind::Secondary on_click=on_retry />
-                        }.into_any()) />
-                }
-                .into_any()
-            }
+            YearState::Error(code) => load_error(lang, "past-error", code, on_retry),
             YearState::Ready(all) => {
                 let shown_tab = if phone { 0 } else { tab.get() };
                 let rows: Vec<(PastSomeone, String)> = all

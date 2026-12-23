@@ -10,16 +10,12 @@ use wameedh_core::date::Day;
 use wameedh_supa::workshops::MyApplication;
 
 use crate::app::Ui;
-use crate::controls::{Button, ButtonKind, IconButton, Sheet, SkeletonRow, StateBlock};
+use crate::controls::{Button, ButtonKind, IconButton, Sheet, SkeletonRow};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
+use crate::shared::load::{Load, load_error};
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum StatusState {
-    Loading,
-    Error(String),
-    Ready(MyApplication),
-}
+pub type StatusState = Load<MyApplication>;
 
 #[derive(Clone, Copy)]
 pub struct StatusForm {
@@ -194,18 +190,7 @@ pub fn StatusPage(
                 <div class="ap-loading">{(0..4).map(|_| view! { <SkeletonRow /> }).collect_view()}</div>
             }
             .into_any(),
-            StatusState::Error(code) => {
-                let mut x = FluentArgs::new();
-                x.set("code", code);
-                view! {
-                    <StateBlock icon=Icon::Alert title=t(lang, "st-error", None)
-                        body=t(lang, "server-error", Some(&x))
-                        action=Box::new(move || view! {
-                            <Button label=tr("me-retry") kind=ButtonKind::Secondary on_click=on_retry />
-                        }.into_any()) />
-                }
-                .into_any()
-            }
+            StatusState::Error(code) => load_error(lang, "st-error", code, on_retry),
             StatusState::Ready(a) => {
                 let list = steps(lang, &a)
                     .into_iter()

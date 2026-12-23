@@ -11,19 +11,15 @@ use wameedh_supa::media::{GuestName, Tile};
 use wameedh_supa::people::FoundPerson;
 
 use crate::app::Ui;
-use crate::controls::{Button, ButtonKind, IconButton, Sheet, SkeletonRow, StateBlock};
+use crate::controls::{Button, ButtonKind, IconButton, Sheet, SkeletonRow};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::media::{MediaTile, Thumbs};
 use crate::screens::no_posts::Finder;
 use crate::screens::tagging::PersonSearch;
+use crate::shared::load::{Load, load_error};
 
-#[derive(Debug, Clone, PartialEq)]
-pub enum NamesState {
-    Loading,
-    Error(String),
-    Ready(Vec<GuestName>),
-}
+pub type NamesState = Load<Vec<GuestName>>;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum NamesNote {
@@ -148,18 +144,7 @@ pub fn GuestNames(
             <div role="status" aria-label=tr("md-loading")>{(0..4).map(|_| view! { <SkeletonRow /> }).collect_view()}</div>
         }
         .into_any(),
-        NamesState::Error(code) => {
-            let mut a = FluentArgs::new();
-            a.set("code", code);
-            let lang = ui.lang.get();
-            view! {
-                <StateBlock icon=Icon::Alert title=t(lang, "np-error", None) body=t(lang, "server-error", Some(&a))
-                    action=Box::new(move || view! {
-                        <Button label=tr("me-retry") kind=ButtonKind::Secondary on_click=on_retry />
-                    }.into_any()) />
-            }
-            .into_any()
-        }
+        NamesState::Error(code) => load_error(ui.lang.get(), "np-error", code, on_retry),
         NamesState::Ready(l) if l.is_empty() => view! {
             <div class="state-block">
                 <IconView icon=Icon::Media size=32 />

@@ -26,14 +26,9 @@ use crate::screens::media::{MediaTile, Thumbs};
 use crate::screens::media_filter::{Chosen, Filter, MediaFilter};
 use crate::screens::tagging::{NoPostsNotes, OnPicture, TagSheet, Tagging, some_names};
 use crate::screens::video::{Originals, VideoPlayer};
+use crate::shared::load::Load;
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum ReviewState {
-    Loading,
-    Error(String),
-    /// None: nothing waits anywhere.
-    Ready(Option<Review>),
-}
+pub type ReviewState = Load<Option<Review>>;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Show {
@@ -191,9 +186,9 @@ impl Reviews {
                     self.failed.set(None);
                     break;
                 };
-                let got = match (crate::session::supa(), account.session.get_untracked()) {
-                    (Some(supa), Some(s)) => supa.media_mark(&s, &m.items, &m.change).await,
-                    _ => Err(ErrorCode::D503),
+                let got = match account.server() {
+                    Ok((supa, s)) => supa.media_mark(&s, &m.items, &m.change).await,
+                    Err(code) => Err(code),
                 };
                 if me().as_deref() != Some(user.as_str()) {
                     break;

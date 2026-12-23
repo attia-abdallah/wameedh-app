@@ -17,13 +17,9 @@ use crate::controls::{
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::shell::Tool;
+use crate::shared::load::Load;
 
-#[derive(Debug, Clone, PartialEq)]
-pub enum ManageState {
-    Loading,
-    Ready(Box<ManageToday>),
-    Error(String),
-}
+pub type ManageState = Load<Box<ManageToday>>;
 
 /// "Tomorrow 14:00, A103. 24 accepted"; "Thu 10 Dec. Applications close tonight, 31 applied".
 pub fn coming_line(lang: Lang, today: &str, c: &Coming) -> String {

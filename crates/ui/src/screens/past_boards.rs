@@ -9,17 +9,13 @@ use leptos::prelude::*;
 use wameedh_supa::people::PastBoard;
 
 use crate::app::Ui;
-use crate::controls::{Button, ButtonKind, IconButton, SkeletonRow, StateBlock};
+use crate::controls::{IconButton, SkeletonRow, StateBlock};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::give_title::mandate_years;
+use crate::shared::load::{Load, load_error};
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum BoardsState {
-    Loading,
-    Error(String),
-    Ready(Vec<PastBoard>),
-}
+pub type BoardsState = Load<Vec<PastBoard>>;
 
 #[component]
 pub fn PastBoards(
@@ -42,18 +38,7 @@ pub fn PastBoards(
                 <div class="powers-skeleton">{(0..6).map(|_| view! { <SkeletonRow /> }).collect_view()}</div>
             }
             .into_any(),
-            BoardsState::Error(code) => {
-                let mut a = FluentArgs::new();
-                a.set("code", code);
-                view! {
-                    <StateBlock icon=Icon::Alert title=t(lang, "boards-error", None)
-                        body=t(lang, "server-error", Some(&a))
-                        action=Box::new(move || view! {
-                            <Button label=tr("me-retry") kind=ButtonKind::Secondary on_click=on_retry />
-                        }.into_any()) />
-                }
-                .into_any()
-            }
+            BoardsState::Error(code) => load_error(lang, "boards-error", code, on_retry),
             BoardsState::Ready(boards) if boards.is_empty() => {
                 let mut a = FluentArgs::new();
                 a.set("years", mandate_years(today.0, today.1));

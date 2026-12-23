@@ -20,9 +20,7 @@ pub fn answer(account: Account, finder: Finder, allowed: impl Fn() -> bool + 'st
                     return;
                 }
                 leptos::task::spawn_local(async move {
-                    let (Some(supa), Some(s)) =
-                        (crate::session::supa(), account.session.get_untracked())
-                    else {
+                    let Ok((supa, s)) = account.server() else {
                         return;
                     };
                     if let Ok(found) = supa.find_people(&s, &words).await

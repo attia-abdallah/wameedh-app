@@ -28,20 +28,16 @@ use wameedh_supa::workshops::{Editor, PARTS};
 use crate::app::Ui;
 use crate::controls::{
     Button, ButtonKind, ChoiceMenu, IconButton, ListCard, ListRow, RowEnd, Sheet, SkeletonRow,
-    StateBlock, TextArea, TextField,
+    TextArea, TextField,
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
+use crate::shared::load::{Load, load_error};
 
 /// The longest one-line summary (the database's check).
 pub const SUMMARY_MAX: usize = 90;
 
-#[derive(Debug, Clone, PartialEq)]
-pub enum WeState {
-    Loading,
-    Error(String),
-    Ready(Box<Editor>),
-}
+pub type WeState = Load<Box<Editor>>;
 
 /// Saving Basics.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -333,18 +329,7 @@ pub fn WorkshopEditor(
                 <div class="list-card we-loading">{(0..8).map(|_| view! { <SkeletonRow /> }).collect_view()}</div>
             }
             .into_any(),
-            WeState::Error(code) => {
-                let mut a = FluentArgs::new();
-                a.set("code", code);
-                view! {
-                    <StateBlock icon=Icon::Alert title=t(lang, "we-error", None)
-                        body=t(lang, "server-error", Some(&a))
-                        action=Box::new(move || view! {
-                            <Button label=tr("me-retry") kind=ButtonKind::Secondary on_click=on_retry />
-                        }.into_any()) />
-                }
-                .into_any()
-            }
+            WeState::Error(code) => load_error(lang, "we-error", code, on_retry),
             WeState::Ready(e) => {
                 let rows = PARTS
                     .iter()

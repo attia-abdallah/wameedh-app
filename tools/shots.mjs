@@ -74,7 +74,7 @@ async function browser(k) {
     await send('Page.navigate', { url: `${base}?${encodeURIComponent(h)}#${h}` });
     let shot, same = 0;
     // Drawn once the app is there and two pictures in a row are the same.
-    for (let i = 0; i < 60 && same < 2; i++) {
+    for (let i = 0; i < 240 && same < 2; i++) {
       await sleep(250);
       if (!(await ask(`!!document.querySelector('#app') && document.fonts.status === 'loaded'`))) continue;
       const now = (await send('Page.captureScreenshot', { format: 'png' })).data;

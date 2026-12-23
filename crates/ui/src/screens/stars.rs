@@ -12,17 +12,13 @@ use wameedh_core::date::Day;
 use wameedh_supa::stars::{PersonStars, Star};
 
 use crate::app::Ui;
-use crate::controls::{Button, ButtonKind, IconButton, Sheet, SkeletonRow, StateBlock, TextField};
+use crate::controls::{Button, ButtonKind, IconButton, Sheet, SkeletonRow, TextField};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::past_years::YearMessage;
+use crate::shared::load::{Load, load_error};
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum StarsState {
-    Loading,
-    Error(String),
-    Ready(PersonStars),
-}
+pub type StarsState = Load<PersonStars>;
 
 fn first_name(full: &str) -> String {
     full.split_whitespace()
@@ -53,18 +49,7 @@ pub fn PointsAndStars(
                 <section class="person-column">{(0..3).map(|_| view! { <SkeletonRow /> }).collect_view()}</section>
             }
             .into_any(),
-            StarsState::Error(code) => {
-                let mut a = FluentArgs::new();
-                a.set("code", code);
-                view! {
-                    <StateBlock icon=Icon::Alert title=t(lang, "stars-error", None)
-                        body=t(lang, "server-error", Some(&a))
-                        action=Box::new(move || view! {
-                            <Button label=tr("me-retry") kind=ButtonKind::Secondary on_click=on_retry />
-                        }.into_any()) />
-                }
-                .into_any()
-            }
+            StarsState::Error(code) => load_error(lang, "stars-error", code, on_retry),
             StarsState::Ready(s) => {
                 let points = s.points.map(|p| {
                     let row = |key: &'static str, n: u32, pts: u32| {

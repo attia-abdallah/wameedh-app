@@ -62,8 +62,7 @@ pub fn start(nav: Nav, people: people::Section, powers: powers::Section) -> Sect
         past_state.set(YearState::Loading);
         let y = past_year.get_untracked().parse::<i32>().unwrap_or(2025);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 past_state.set(YearState::Error("D-503".into()));
                 return;
             };
@@ -104,8 +103,7 @@ pub fn start(nav: Nav, people: people::Section, powers: powers::Section) -> Sect
         };
         past_saving.set(true);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 past_saving.set(false);
                 return;
             };
@@ -190,17 +188,7 @@ pub fn start(nav: Nav, people: people::Section, powers: powers::Section) -> Sect
     let handover_busy = RwSignal::new(false);
     let hands_over = Signal::derive(move || account.powers.with(|p| p.get("handover").edit));
     let load_handover = move || {
-        leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
-                handover_state.set(HandoverState::Error("D-503".into()));
-                return;
-            };
-            match supa.handover(&s).await {
-                Ok(h) => handover_state.set(HandoverState::Ready(h)),
-                Err(code) => handover_state.set(HandoverState::Error(code.as_str().into())),
-            }
-        });
+        account.read(handover_state, async move |supa, s| supa.handover(&s).await);
     };
     let open_handover = Callback::new(move |_: ()| {
         giving.set(None);
@@ -233,8 +221,7 @@ pub fn start(nav: Nav, people: people::Section, powers: powers::Section) -> Sect
     let choose_handover = Callback::new(move |(title, person): (String, String)| {
         handover_busy.set(true);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 handover_busy.set(false);
                 return;
             };
@@ -251,8 +238,7 @@ pub fn start(nav: Nav, people: people::Section, powers: powers::Section) -> Sect
     let set_handover = Callback::new(move |_: ()| {
         handover_busy.set(true);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 handover_fail("handover-not-set", wameedh_core::ErrorCode::D503);
                 handover_busy.set(false);
                 return;
@@ -280,8 +266,7 @@ pub fn start(nav: Nav, people: people::Section, powers: powers::Section) -> Sect
     let cancel_handover = Callback::new(move |_: ()| {
         handover_busy.set(true);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 handover_busy.set(false);
                 return;
             };

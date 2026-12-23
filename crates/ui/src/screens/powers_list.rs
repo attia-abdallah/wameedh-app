@@ -4,21 +4,16 @@
 //! workshop or event. Names come from the catalogue, so a new power shows up by itself
 //! (12 Dec). The app admin and titles with every power hold everything and are left out.
 
-use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_supa::people::{Catalogue, PowerHolders};
 
 use crate::app::Ui;
-use crate::controls::{Button, ButtonKind, IconButton, SkeletonRow, StateBlock};
+use crate::controls::{IconButton, SkeletonRow};
 use crate::i18n::t;
 use crate::icons::Icon;
+use crate::shared::load::{Load, load_error};
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum PowersState {
-    Loading,
-    Error(String),
-    Ready(Vec<PowerHolders>),
-}
+pub type PowersState = Load<Vec<PowerHolders>>;
 
 #[component]
 pub fn PowersList(
@@ -38,18 +33,7 @@ pub fn PowersList(
                 <div class="powers-skeleton">{(0..8).map(|_| view! { <SkeletonRow /> }).collect_view()}</div>
             }
             .into_any(),
-            PowersState::Error(code) => {
-                let mut a = FluentArgs::new();
-                a.set("code", code);
-                view! {
-                    <StateBlock icon=Icon::Alert title=t(lang, "powers-error", None)
-                        body=t(lang, "server-error", Some(&a))
-                        action=Box::new(move || view! {
-                            <Button label=tr("me-retry") kind=ButtonKind::Secondary on_click=on_retry />
-                        }.into_any()) />
-                }
-                .into_any()
-            }
+            PowersState::Error(code) => load_error(lang, "powers-error", code, on_retry),
             PowersState::Ready(rows) => {
                 let cat = catalogue.get();
                 let tag = lang.tag();

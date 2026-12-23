@@ -91,6 +91,14 @@ Decisions taken (overrule any):
 - A replaced or removed picture goes to the club Drive's trash for 30 days.
 - **Tried only with sample pictures,** not a real upload yet.
 
+## Next, right after the speed cleanup (you, 23 Dec, evening)
+Three things you asked for while the cleanup was going. They are drawn in Figma first, then built, before the phases go on.
+- **Past keeps every workshop that is over,** archived or not, with what it was: its page, its sessions and its pictures. "i like the section past … still having past workshopes we did visible there and there content". This changes the earlier decision that an archived one leaves All.
+- **Whether it shows in Past is chosen in Workshop management,** workshop by workshop. Showing is the default, so archiving only tidies Workshop management. How I read it: a switch per workshop, "Show in Past", changeable at any time.
+- **The options in Workshop management, Workshops and a few other pages get reviewed** against the design rules: how you reach them, how big they are to press, and whether they look and sit the same everywhere.
+
+**Order after that (you, 23 Dec):** the rest of the phases, 5, 7, 9, 2, 3, 4, 8, then 6. "First to tackle after the plan" really waits until the plan is done.
+
 ## Workshops: All, Week or Month; deleting a posted one; archived pages (you, 23 Dec): done
 - **Workshops opens on All.** Each workshop is a wide box: name, what it's about, the next session, and where applying stands. Its sessions run along the copper trace, one dot per session, filled once it's over. Tap a box to open it.
 - **All / Week / Month** at the top. The device remembers your last choice. Each view now loads in its own shape.

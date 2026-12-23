@@ -5,6 +5,7 @@ use super::editor;
 use super::workshops;
 use crate::screens::manage::ManageState;
 use crate::screens::shell::{TabId, Tool};
+use crate::shared::kept::{keep, kept};
 use leptos::prelude::*;
 
 /// What the other sections use of it.
@@ -37,7 +38,6 @@ pub fn start(nav: Nav, workshops: workshops::Section, editor: editor::Section) -
                 return;
             };
             let key = format!("wameedh.manage.{}", s.user.id);
-            let store = window().local_storage().ok().flatten();
             let got = match crate::session::supa() {
                 Some(supa) => supa.manage_today(&s).await,
                 None => Err(wameedh_core::ErrorCode::D503),
@@ -50,31 +50,16 @@ pub fn start(nav: Nav, workshops: workshops::Section, editor: editor::Section) -
             }
             match got {
                 Ok(m) => {
-                    if let (Some(st), Ok(j)) = (&store, serde_json::to_string(&m)) {
-                        let d = js_sys::Date::new_0();
-                        let _ = st.set_item(&key, &j);
-                        let _ = st.set_item(
-                            &format!("{key}.at"),
-                            &format!("{:02}:{:02}", d.get_hours(), d.get_minutes()),
-                        );
-                    }
+                    keep(&key, &m);
                     mg_state.set(ManageState::Ready(Box::new(m)));
                 }
-                Err(code) => {
-                    let saved = store.as_ref().and_then(|st| {
-                        let m = st.get_item(&key).ok().flatten()?;
-                        let m = serde_json::from_str::<wameedh_supa::workshops::ManageToday>(&m)
-                            .ok()?;
-                        Some((m, st.get_item(&format!("{key}.at")).ok().flatten()))
-                    });
-                    match saved {
-                        Some((m, at)) if code == wameedh_core::ErrorCode::D503 => {
-                            mg_loaded_at.set(at);
-                            mg_state.set(ManageState::Ready(Box::new(m)));
-                        }
-                        _ => mg_state.set(ManageState::Error(code.as_str().into())),
+                Err(code) => match kept(&key) {
+                    Some((m, at)) if code == wameedh_core::ErrorCode::D503 => {
+                        mg_loaded_at.set(Some(at));
+                        mg_state.set(ManageState::Ready(Box::new(m)));
                     }
-                }
+                    _ => mg_state.set(ManageState::Error(code.as_str().into())),
+                },
             }
         });
     };

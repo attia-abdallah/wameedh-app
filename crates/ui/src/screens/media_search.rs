@@ -19,9 +19,10 @@ use crate::controls::{
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::deleting::{Choosing, SelectBar, left};
-use crate::screens::media::{MediaTile, Thumbs, how_many, kind_and_month, load_error};
+use crate::screens::media::{MediaTile, Thumbs, how_many, kind_and_month};
 use crate::screens::no_posts::Finder;
 use crate::screens::search::plain;
+use crate::shared::load::{Load, load_error};
 
 /// One thing searched for.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -52,12 +53,7 @@ impl Term {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum FoundState {
-    Loading,
-    Error(String),
-    Ready(Vec<Tile>),
-}
+pub type FoundState = Load<Vec<Tile>>;
 
 /// Kept by the app, so that coming back from a picture finds the same search.
 #[derive(Clone, Copy)]

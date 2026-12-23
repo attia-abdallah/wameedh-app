@@ -39,8 +39,7 @@ pub fn start(nav: Nav) -> Section {
     };
     let fonts_upload = Callback::new(
         move |(file, scripts, kinds): (web_sys::File, Vec<String>, Vec<String>)| {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 fonts_state.set(FontsState::UploadFailed(file.name(), "D-503".into()));
                 return;
             };
@@ -57,8 +56,7 @@ pub fn start(nav: Nav) -> Section {
     let fonts_save = move |reset: bool, choices: Vec<wameedh_supa::fonts::FontChoice>| {
         fonts_state.set(FontsState::Applying);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 fonts_state.set(FontsState::ApplyFailed("D-503".into()));
                 return;
             };
@@ -88,8 +86,7 @@ pub fn start(nav: Nav) -> Section {
     let load_ul = move || {
         ul_state.set(LimitsState::Loading);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 ul_state.set(LimitsState::Error("D-503".into()));
                 return;
             };
@@ -115,9 +112,9 @@ pub fn start(nav: Nav) -> Section {
         ul_busy.set(true);
         ul_note.set(None);
         leptos::task::spawn_local(async move {
-            let done = match (crate::session::supa(), account.session.get_untracked()) {
-                (Some(supa), Some(s)) => supa.save_upload_limits(&s, &l).await,
-                _ => Err(wameedh_core::ErrorCode::D503),
+            let done = match account.server() {
+                Ok((supa, s)) => supa.save_upload_limits(&s, &l).await,
+                Err(code) => Err(code),
             };
             ul_note.set(Some(match done {
                 Ok(()) => LimitsNote::Saved,

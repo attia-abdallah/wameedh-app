@@ -15,19 +15,12 @@ use wameedh_core::date::Day;
 use wameedh_supa::people::{AdminField, AuditEntry, Catalogue};
 
 use crate::app::Ui;
-use crate::controls::{
-    Button, ButtonKind, SectionHeader, Sheet, SkeletonRow, StateBlock, TextField,
-};
+use crate::controls::{Button, ButtonKind, SectionHeader, Sheet, SkeletonRow, TextField};
 use crate::i18n::t;
-use crate::icons::Icon;
 use crate::screens::people::title_name;
+use crate::shared::load::{Load, load_error};
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum LogState {
-    Loading,
-    Error(String),
-    Ready(Vec<AuditEntry>),
-}
+pub type LogState = Load<Vec<AuditEntry>>;
 
 fn power_name(lang: Lang, cat: &Catalogue, key: &str) -> String {
     cat.powers
@@ -139,18 +132,7 @@ pub fn PersonLog(
                 <div class="plog-list">{(0..3).map(|_| view! { <SkeletonRow /> }).collect_view()}</div>
             }
             .into_any(),
-            LogState::Error(code) => {
-                let mut a = FluentArgs::new();
-                a.set("code", code);
-                view! {
-                    <StateBlock icon=Icon::Alert title=t(lang, "plog-error", None)
-                        body=t(lang, "server-error", Some(&a))
-                        action=Box::new(move || view! {
-                            <Button label=tr("me-retry") kind=ButtonKind::Secondary on_click=on_retry />
-                        }.into_any()) />
-                }
-                .into_any()
-            }
+            LogState::Error(code) => load_error(lang, "plog-error", code, on_retry),
             LogState::Ready(list) if list.is_empty() => {
                 view! { <p class="person-empty t-body">{t(lang, "plog-empty", None)}</p> }.into_any()
             }

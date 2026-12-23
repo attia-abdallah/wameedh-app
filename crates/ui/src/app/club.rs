@@ -29,16 +29,8 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
     let boards_state = RwSignal::new(BoardsState::Loading);
     let load_boards = move || {
         boards_state.set(BoardsState::Loading);
-        leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
-                boards_state.set(BoardsState::Error("D-503".into()));
-                return;
-            };
-            match supa.past_boards(&s).await {
-                Ok(b) => boards_state.set(BoardsState::Ready(b)),
-                Err(code) => boards_state.set(BoardsState::Error(code.as_str().into())),
-            }
+        account.read(boards_state, async move |supa, s| {
+            supa.past_boards(&s).await
         });
     };
     Effect::new(move |_| {
@@ -56,8 +48,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         }
         profile_photo.set(None);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 profile_state.set(ProfileState::Error("D-503".into()));
                 return;
             };

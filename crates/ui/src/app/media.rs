@@ -21,6 +21,8 @@ use crate::screens::tagging::{Tag, TagAnswer, Tagging};
 use crate::screens::upload_media::{FormState, Step, UploadMedia, Uploads};
 use crate::screens::video::Originals;
 use crate::screens::workshop_management::DeleteStep;
+use crate::shared::kept::shown_or_kept;
+use crate::shared::undo::after_undo;
 use leptos::prelude::*;
 
 /// What the other sections use of it.
@@ -83,17 +85,7 @@ pub fn start(
     let gn_open = RwSignal::new(false);
     let md_view = RwSignal::new(crate::screens::media::MediaView::Albums);
     let load_np = move || {
-        leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
-                np_state.set(NoPostsState::Error("D-503".into()));
-                return;
-            };
-            match supa.no_posts_list(&s).await {
-                Ok(list) => np_state.set(NoPostsState::Ready(list)),
-                Err(code) => np_state.set(NoPostsState::Error(code.as_str().into())),
-            }
-        });
+        account.read(np_state, async move |supa, s| supa.no_posts_list(&s).await);
     };
     // The searches: whom to add to the list, who is on a picture, who a guest meant.
     let tg_finder = Finder::new();
@@ -117,9 +109,7 @@ pub fn start(
                 .find(|p| p.id == id)
                 .map(|p| p.name);
             leptos::task::spawn_local(async move {
-                let (Some(supa), Some(s)) =
-                    (crate::session::supa(), account.session.get_untracked())
-                else {
+                let Ok((supa, s)) = account.server() else {
                     np_note.set(Some(NoPostsNote::Failed("D-503".into())));
                     np_busy.set(false);
                     return;
@@ -183,8 +173,8 @@ pub fn start(
                 return;
             }
             leptos::task::spawn_local(async move {
-                let got = match (crate::session::supa(), account.session.get_untracked()) {
-                    (Some(supa), Some(s)) => supa.media_thumb(&s, &id).await.ok(),
+                let got = match account.server() {
+                    Ok((supa, s)) => supa.media_thumb(&s, &id).await.ok(),
                     _ => None,
                 };
                 let url = got.and_then(|b| crate::screens::public_profile::bytes_url(&b));
@@ -228,7 +218,6 @@ pub fn start(
                 return;
             };
             let key = format!("wameedh.album.{}.{id}", s.user.id);
-            let store = window().local_storage().ok().flatten();
             let got = match crate::session::supa() {
                 Some(supa) => supa.media_album(&s, &id).await,
                 None => Err(ErrorCode::D503),
@@ -237,20 +226,7 @@ pub fn start(
             if md_open.with_untracked(|o| o.as_ref().is_none_or(|o| o.id != id)) {
                 return;
             }
-            md_album.set(match got {
-                Ok(a) => {
-                    if let (Some(st), Ok(j)) = (store, serde_json::to_string(&a)) {
-                        let _ = st.set_item(&key, &j);
-                    }
-                    AlbumState::Ready(a)
-                }
-                Err(code) => store
-                    .filter(|_| code == ErrorCode::D503)
-                    .and_then(|st| st.get_item(&key).ok().flatten())
-                    .and_then(|j| serde_json::from_str(&j).ok())
-                    .map(AlbumState::Ready)
-                    .unwrap_or_else(|| AlbumState::Error(code.as_str().into())),
-            });
+            md_album.set(shown_or_kept(got, &key));
         });
     };
     // P5.16 All. What is already shown stays while it is read again.
@@ -313,25 +289,11 @@ pub fn start(
                 return;
             };
             let key = format!("wameedh.media.{}", s.user.id);
-            let store = window().local_storage().ok().flatten();
             let got = match crate::session::supa() {
                 Some(supa) => supa.media_home(&s).await,
                 None => Err(ErrorCode::D503),
             };
-            let st = match got {
-                Ok(h) => {
-                    if let (Some(st), Ok(j)) = (store, serde_json::to_string(&h)) {
-                        let _ = st.set_item(&key, &j);
-                    }
-                    MediaState::Ready(h)
-                }
-                Err(code) => store
-                    .filter(|_| code == ErrorCode::D503)
-                    .and_then(|st| st.get_item(&key).ok().flatten())
-                    .and_then(|j| serde_json::from_str(&j).ok())
-                    .map(MediaState::Ready)
-                    .unwrap_or_else(|| MediaState::Error(code.as_str().into())),
-            };
+            let st = shown_or_kept(got, &key);
             // PC shows an album beside the list from the start.
             if let MediaState::Ready(h) = &st
                 && pc.get_untracked()
@@ -349,8 +311,7 @@ pub fn start(
             return;
         }
         leptos::task::spawn_local(async move {
-            if let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            {
+            if let Ok((supa, s)) = account.server() {
                 // Without them there is nothing to offer; the next letter asks again.
                 if let Ok(p) = supa.media_places(&s).await {
                     ms.places.set(Some(p));
@@ -365,11 +326,10 @@ pub fn start(
         }
         ms.found.set(FoundState::Loading);
         leptos::task::spawn_local(async move {
-            use wameedh_core::error::ErrorCode;
             let asked: Vec<_> = terms.iter().map(|t| (t.kind, t.id.clone())).collect();
-            let got = match (crate::session::supa(), account.session.get_untracked()) {
-                (Some(supa), Some(s)) => supa.media_search(&s, &asked, !any).await,
-                _ => Err(ErrorCode::D503),
+            let got = match account.server() {
+                Ok((supa, s)) => supa.media_search(&s, &asked, !any).await,
+                Err(code) => Err(code),
             };
             // Stale: another term was chosen while it looked.
             if ms.terms.with_untracked(|t| *t != terms) || ms.any.get_untracked() != any {
@@ -390,8 +350,7 @@ pub fn start(
     let mu_open = RwSignal::new(false);
     let load_mu = move || {
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 mu.form.set(FormState::Error("D-503".into()));
                 return;
             };
@@ -457,8 +416,8 @@ pub fn start(
                 let _ = web_sys::Url::revoke_object_url(&url);
             }
             leptos::task::spawn_local(async move {
-                let got = match (crate::session::supa(), account.session.get_untracked()) {
-                    (Some(supa), Some(s)) => supa.media_large(&s, &id).await.ok(),
+                let got = match account.server() {
+                    Ok((supa, s)) => supa.media_large(&s, &id).await.ok(),
                     _ => None,
                 };
                 match got.and_then(|b| crate::screens::public_profile::bytes_url(&b)) {
@@ -477,12 +436,10 @@ pub fn start(
         url: Callback::new(
             move |(id, done): (String, Callback<Result<String, wameedh_core::ErrorCode>>)| {
                 leptos::task::spawn_local(async move {
-                    done.run(
-                        match (crate::session::supa(), account.session.get_untracked()) {
-                            (Some(supa), Some(s)) => supa.media_original(&s, &id).await,
-                            _ => Err(wameedh_core::ErrorCode::D503),
-                        },
-                    );
+                    done.run(match account.server() {
+                        Ok((supa, s)) => supa.media_original(&s, &id).await,
+                        Err(code) => Err(code),
+                    });
                 });
             },
         ),
@@ -496,11 +453,10 @@ pub fn start(
     let pi_last = RwSignal::new(None::<String>);
     let fetch_pi = move |id: String| {
         leptos::task::spawn_local(async move {
-            use wameedh_core::error::ErrorCode;
             let who = account.session.get_untracked();
             let got = match (crate::session::supa(), &who) {
                 (Some(supa), Some(s)) => supa.media_item(s, &id).await,
-                _ => Err(ErrorCode::D503),
+                _ => Err(wameedh_core::ErrorCode::D503),
             };
             // Another account since: nothing of the first one is kept.
             let user =
@@ -539,7 +495,7 @@ pub fn start(
                 Err(code) => {
                     let shown = pi_kept.with_value(|k| k.contains_key(&id));
                     // A connection lost while it shows leaves it there.
-                    if mine && !(shown && code == ErrorCode::D503) {
+                    if mine && !(shown && code == wameedh_core::ErrorCode::D503) {
                         pi_kept.update_value(|k| {
                             k.remove(&id);
                         });
@@ -595,9 +551,9 @@ pub fn start(
             return;
         }
         leptos::task::spawn_local(async move {
-            let got = match (crate::session::supa(), account.session.get_untracked()) {
-                (Some(supa), Some(s)) => supa.media_mark(&s, &m.items, &m.change).await,
-                _ => Err(ErrorCode::D503),
+            let got = match account.server() {
+                Ok((supa, s)) => supa.media_mark(&s, &m.items, &m.change).await,
+                Err(code) => Err(code),
             };
             let mine = pi.open.with_untracked(|o| o.as_ref() == Some(&id));
             match got {
@@ -673,10 +629,8 @@ pub fn start(
         };
         rv.state.set(ReviewState::Loading);
         leptos::task::spawn_local(async move {
-            let got = match (crate::session::supa(), account.session.get_untracked()) {
-                (Some(supa), Some(s)) => {
-                    supa.media_review(&s, album.as_deref(), of.as_deref()).await
-                }
+            let got = match account.server() {
+                Ok((supa, s)) => supa.media_review(&s, album.as_deref(), of.as_deref()).await,
                 _ => Err(wameedh_core::ErrorCode::D503),
             };
             // Stale: left, or another one opened, while it loaded.
@@ -756,9 +710,9 @@ pub fn start(
     let hd_failed = RwSignal::new(None::<String>);
     let load_hd = move || {
         leptos::task::spawn_local(async move {
-            let got = match (crate::session::supa(), account.session.get_untracked()) {
-                (Some(supa), Some(s)) => supa.media_hidden(&s).await,
-                _ => Err(wameedh_core::ErrorCode::D503),
+            let got = match account.server() {
+                Ok((supa, s)) => supa.media_hidden(&s).await,
+                Err(code) => Err(code),
             };
             hd_state.set(match got {
                 Ok(g) => HiddenState::Ready(g),
@@ -780,8 +734,8 @@ pub fn start(
         hd_busy.set(true);
         hd_failed.set(None);
         leptos::task::spawn_local(async move {
-            let got = match (crate::session::supa(), account.session.get_untracked()) {
-                (Some(supa), Some(s)) => {
+            let got = match account.server() {
+                Ok((supa, s)) => {
                     let change = serde_json::json!({ "hidden": false });
                     supa.media_mark(&s, &items, &change).await
                 }
@@ -812,9 +766,9 @@ pub fn start(
     let gn_busy = RwSignal::new(None::<String>);
     let load_gn = move || {
         leptos::task::spawn_local(async move {
-            let got = match (crate::session::supa(), account.session.get_untracked()) {
-                (Some(supa), Some(s)) => supa.media_names(&s).await,
-                _ => Err(wameedh_core::ErrorCode::D503),
+            let got = match account.server() {
+                Ok((supa, s)) => supa.media_names(&s).await,
+                Err(code) => Err(code),
             };
             gn_state.set(match got {
                 Ok(l) => NamesState::Ready(l),
@@ -836,8 +790,8 @@ pub fn start(
             gn_busy.set(Some(id.clone()));
             gn_note.set(None);
             leptos::task::spawn_local(async move {
-                let got = match (crate::session::supa(), account.session.get_untracked()) {
-                    (Some(supa), Some(s)) => {
+                let got = match account.server() {
+                    Ok((supa, s)) => {
                         let person = who.as_ref().map(|p| p.id.as_str());
                         supa.settle_name(&s, &id, person).await
                     }
@@ -917,8 +871,8 @@ pub fn start(
     let dl_for_good = move |ids: Vec<String>| {
         use wameedh_core::ErrorCode;
         leptos::task::spawn_local(async move {
-            let (gone, why) = match (crate::session::supa(), account.session.get_untracked()) {
-                (Some(supa), Some(s)) => supa.media_delete(&s, &ids).await,
+            let (gone, why) = match account.server() {
+                Ok((supa, s)) => supa.media_delete(&s, &ids).await,
                 _ => (Vec::new(), Some(ErrorCode::D503)),
             };
             let kept: Vec<String> = ids.into_iter().filter(|i| !gone.contains(i)).collect();
@@ -961,14 +915,13 @@ pub fn start(
                 step: DeleteStep::Undo,
             };
             dl_note.set(Some(d.clone()));
-            set_timeout(
+            let waits = d.clone();
+            after_undo(
+                move || dl_note.get_untracked().as_ref() == Some(&waits),
                 move || {
-                    if dl_note.get_untracked().as_ref() == Some(&d) {
-                        dl_note.set(None);
-                        dl_for_good(d.ids);
-                    }
+                    dl_note.set(None);
+                    dl_for_good(d.ids);
                 },
-                crate::session::UNDO_FOR,
             );
         }),
         undo: Callback::new(move |_| {

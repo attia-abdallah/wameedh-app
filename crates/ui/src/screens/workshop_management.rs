@@ -21,14 +21,10 @@ use crate::controls::{
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
+use crate::shared::load::{Load, load_error};
 use wameedh_core::Lang;
 
-#[derive(Debug, Clone, PartialEq)]
-pub enum WmState {
-    Loading,
-    Error(String),
-    Ready(Management),
-}
+pub type WmState = Load<Management>;
 
 /// A workshop just deleted, a draft (838:1316) or a posted one. It leaves the list at once;
 /// the database deletes it when Undo is over, so closing the app before that keeps it.
@@ -185,18 +181,7 @@ pub fn WorkshopManagement(
                 <div class="wm-loading">{(0..5).map(|_| view! { <SkeletonRow /> }).collect_view()}</div>
             }
             .into_any(),
-            WmState::Error(code) => {
-                let mut a = FluentArgs::new();
-                a.set("code", code);
-                view! {
-                    <StateBlock icon=Icon::Alert title=t(lang, "wm-error", None)
-                        body=t(lang, "server-error", Some(&a))
-                        action=Box::new(move || view! {
-                            <Button label=tr("me-retry") kind=ButtonKind::Secondary on_click=on_retry />
-                        }.into_any()) />
-                }
-                .into_any()
-            }
+            WmState::Error(code) => load_error(lang, "wm-error", code, on_retry),
             WmState::Ready(m) if archive_open.get() => {
                 if m.archive.is_empty() {
                     return view! {

@@ -24,8 +24,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
     let load_audit = move || {
         audit_state.set(AuditState::Loading);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 audit_state.set(AuditState::Error("D-503".into()));
                 return;
             };

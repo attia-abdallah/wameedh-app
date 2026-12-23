@@ -43,8 +43,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
     let load_powers = move || {
         powers_state.set(PowersState::Loading);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 powers_state.set(PowersState::Error("D-503".into()));
                 return;
             };
@@ -65,8 +64,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
     let title_save = RwSignal::new(TitleSaveState::Idle);
     let load_titles = move || {
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 titles_state.set(TitlesState::Error("D-503".into()));
                 return;
             };
@@ -89,8 +87,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
     let save_title = Callback::new(move |r: TitleSave| {
         title_save.set(TitleSaveState::Saving);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 title_save.set(TitleSaveState::Failed("D-503".into()));
                 return;
             };
@@ -109,8 +106,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
     });
     let delete_title = Callback::new(move |id: String| {
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 title_save.set(TitleSaveState::Failed("D-503".into()));
                 return;
             };
@@ -128,23 +124,14 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
     let grant_state = RwSignal::new(GrantState::Loading);
     let grant_failed = RwSignal::new(None::<String>);
     let load_grant = move || {
-        leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
-                grant_state.set(GrantState::Error("D-503".into()));
-                return;
-            };
-            match supa.grant_right_list(&s).await {
-                Ok(list) => grant_state.set(GrantState::Ready(list)),
-                Err(code) => grant_state.set(GrantState::Error(code.as_str().into())),
-            }
+        account.read(grant_state, async move |supa, s| {
+            supa.grant_right_list(&s).await
         });
     };
     let change_grant = move |add: bool, id: String| {
         grant_failed.set(None);
         leptos::task::spawn_local(async move {
-            let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
-            else {
+            let Ok((supa, s)) = account.server() else {
                 grant_failed.set(Some("D-503".into()));
                 return;
             };

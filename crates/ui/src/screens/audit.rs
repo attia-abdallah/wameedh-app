@@ -20,13 +20,9 @@ use crate::controls::{Button, ButtonKind, IconButton, SkeletonRow, StateBlock};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::people::{Filter, title_name};
+use crate::shared::load::{Load, load_error};
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum AuditState {
-    Loading,
-    Error(String),
-    Ready(Vec<AuditEntry>),
-}
+pub type AuditState = Load<Vec<AuditEntry>>;
 
 /// Each filter: its label key, and its choices (value, label key, the kinds it keeps).
 /// One choice of a filter: its value, its label key, the kinds it keeps.
@@ -415,18 +411,7 @@ pub fn AuditLog(
                 <div class="powers-skeleton">{(0..6).map(|_| view! { <SkeletonRow /> }).collect_view()}</div>
             }
             .into_any(),
-            AuditState::Error(code) => {
-                let mut a = FluentArgs::new();
-                a.set("code", code);
-                view! {
-                    <StateBlock icon=Icon::Alert title=t(lang, "audit-error", None)
-                        body=t(lang, "server-error", Some(&a))
-                        action=Box::new(move || view! {
-                            <Button label=tr("me-retry") kind=ButtonKind::Secondary on_click=on_retry />
-                        }.into_any()) />
-                }
-                .into_any()
-            }
+            AuditState::Error(code) => load_error(lang, "audit-error", code, on_retry),
             AuditState::Ready(_) => {
                 let rows = shown.get().unwrap_or_default();
                 if rows.is_empty() {

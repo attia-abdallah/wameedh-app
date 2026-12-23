@@ -20,6 +20,7 @@ mod pdf;
 mod prefs;
 mod screens;
 mod session;
+mod shared;
 mod zip;
 
 fn main() {

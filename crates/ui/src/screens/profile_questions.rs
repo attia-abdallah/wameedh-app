@@ -25,14 +25,10 @@ use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::complete_profile::{Field, Photo, link, question_view};
 use crate::screens::reorder::{ReorderList, ReorderRow};
+use crate::shared::load::{Load, load_error};
 use fluent_bundle::FluentArgs;
 
-#[derive(Clone, Debug, PartialEq)]
-pub enum ListsState {
-    Loading,
-    Ready(ProfileLists),
-    Error(String),
-}
+pub type ListsState = Load<ProfileLists>;
 
 /// Which list: the questions asked of members, or the fields filled by admins.
 pub const MEMBERS: &str = "questions";
@@ -369,18 +365,7 @@ pub fn ProfileQuestions(
                 <div class="powers-skeleton">{(0..6).map(|_| view! { <SkeletonRow /> }).collect_view()}</div>
             }
             .into_any(),
-            ListsState::Error(code) => {
-                let mut a = FluentArgs::new();
-                a.set("code", code);
-                view! {
-                    <StateBlock icon=Icon::Alert title=t(lang, "pq-error", None)
-                        body=t(lang, "server-error", Some(&a))
-                        action=Box::new(move || view! {
-                            <Button label=tr("me-retry") kind=ButtonKind::Secondary on_click=on_retry />
-                        }.into_any()) />
-                }
-                .into_any()
-            }
+            ListsState::Error(code) => load_error(lang, "pq-error", code, on_retry),
             ListsState::Ready(lists) => {
                 let r = rows(lang, &lists, list_now);
                 if r.is_empty() {

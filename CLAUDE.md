@@ -56,6 +56,13 @@ The design lives in Figma (file key `3uarixcxdouE5SGY4vUOf7`, abdallah's Educati
 
 ## Working in this folder
 - This repo holds the plan, the design and the code. Code layout (decided 11 Dec): `crates/core`, `crates/supa`, `crates/ui` (Leptos), `src-tauri/`, `server/` (Vercel Rust functions), `supabase/` (migrations and pgTAP tests), `.github/workflows/`. Details in `docs/decisions/2026-12-10-build-decisions.md`.
+- **How `crates/ui/src` is laid out (abdallah, 23 Dec; keep it that way):**
+  - `app.rs` only connects the sections. Each section is one module in `app/` (workshops, editor, media, people, person, club, settings, account_pages and so on). Its `start` makes the section's signals and returns a `Section` with only what the other sections use. A section takes only sections started before it, so nothing goes round in circles. New behaviour goes in its section's module, never in `app.rs`; a new section gets a new module.
+  - `screens/` draws: one file per screen (a few also sign in or send their own files). What the page does belongs to its section. `controls/` is the Figma component library.
+  - `shared/` holds what keeps coming back; use it before writing another: `load` (`Load<T>` for loading, error and ready; `account.server()`; `account.read(...)`; `load_error`), `undo` (`after_undo`, 6 seconds), `drive` (sending a file to the club's Drive), `kept` (the copy a page keeps to show offline).
+  - `debug/` opens the debug addresses through one helper (`Asked`); nothing of it is in a release.
+  - **A change that must not change how the app looks or works is proved:** `tools/shots.mjs` photographs every debug address of two builds and `tools/compare-shots.py` compares them; `tools/walk.mjs` signs in with sample answers, presses every button, and compares the pages and what was asked of the server. How to run them is at the top of each file.
+  - **Pushes are few and full (23 Dec):** commit each step on this PC, push once per feature with every check run; draw a whole feature in Figma in one go.
 - Never edit files under `local/` (the old apps are references; the Figma copy comes from Figma). Never move anything from `local/` into the repo without checking it for secrets. Write new plans, screen maps and decision notes under `docs/` (for example `docs/decisions/` and `docs/screen-map.md`), and keep `docs/your-vision.md` up to date when abdallah decides something, with the date.
 - No secrets in this folder, ever. If a step needs a password or key, tell abdallah exactly where to paste it.
 - Talk to abdallah plainly, show things visually (Figma links, screenshots), and give options with a recommendation instead of long explanations.
