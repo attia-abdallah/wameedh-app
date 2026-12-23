@@ -121,14 +121,14 @@ Decisions taken (overrule any):
 
 **Order after that (you, 23 Dec):** the rest of the phases, 5, 7, 9, 2, 3, 4, 8, then 6. "First to tackle after the plan" really waits until the plan is done.
 
-## The speed cleanup (you, 23 Dec): done, except the database tests on your PC
+## The speed cleanup (you, 23 Dec): done
 Nothing in it changes how the app looks or works.
 - **`app.rs` went from one huge file to one that only connects.** Each section (workshops, editor, media, people, me, settings and so on) has its own file. The debug pages have theirs, opened through one helper; every address still works.
 - **Shared pieces** for what kept coming back: loading, error and ready; Undo for 6 seconds; sending a file to the club Drive; the copy a page keeps for offline. The existing screens use them.
 - **Two tools prove a change moved nothing.** One photographs every debug page of two builds and compares them. The other signs in with sample answers, presses every button it finds, and compares the pages and what was asked of the server.
 - **The proof:** 1,644 pictures of every debug page before and after: none different (11 differ only in how a corner is smoothed). 3,009 steps of pressing buttons while signed in: the same pages and the same requests. 209 of them differed on the first try because the PC was busy; repeated on both versions, none did.
 - **CLAUDE.md and AGENTS.md** describe the structure, so it stays that way.
-- **Waiting for your yes: the database tests on your PC.** They need PostgreSQL, a free program, about 50 MB to download. Until then they run online at each push, as before.
+- **The database tests run on your PC** (you said yes, 23 Dec): 902 tests in about 20 seconds, before each push. PostgreSQL sits in the folder `wameedh-database` in your user folder; nothing is installed, and deleting the folder removes it all. The online tests stay.
 
 ## Workshops: All, Week or Month; deleting a posted one; archived pages (you, 23 Dec): done
 - **Workshops opens on All.** Each workshop is a wide box: name, what it's about, the next session, and where applying stands. Its sessions run along the copper trace, one dot per session, filled once it's over. Tap a box to open it.

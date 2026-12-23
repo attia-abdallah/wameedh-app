@@ -8,6 +8,7 @@ Read this first. Short on purpose; the main session updates it at every commit, 
 - Phase 0, and phase 1 except the leftovers below.
 - Phase 5: albums, All, Hidden, a picture, review, upload, tagging, search, export, upload limits, don't want to appear in posts, delete.
 - The speed cleanup (one module per section, shared pieces); Past keeps finished workshops with their pictures; one ⋯ for a workshop's options; Archive for any posted workshop.
+- Database tests on this PC: `python tools/db-tests.py` (every migration and test, about 20 seconds; the online ones stay).
 - Last migration applied: `archive_any_posted` (20261224040000). Last code pushed and green: `84cdb7e`.
 
 ## Being built now
@@ -20,12 +21,11 @@ Read this first. Short on purpose; the main session updates it at every commit, 
 Migration dates: main 24 to 29 Dec 2026, agent B 30 Dec, agent A 31 Dec (`2026MMDD…`). Database test numbers: main 76 to 79, agent A 80 to 89, agent B 90 to 99. Dev server ports: main 1420, agent A 1430, agent B 1440.
 
 ## Half done
-- **Folders in Media (P5.15):** the database (`20261225010000_media_folders`, test 76) and the server's Drive part are written, committed on the main PC, not pushed: the SQL has not run anywhere yet. Designed in Figma for phone in English (entry, full, empty, inside). Next: draw loading, error, the ⋯, New folder and Edit, PC, Arabic; then `crates/supa`, `app/folders.rs` and its screens, and folders in All's filter and in Upload.
+- **Folders in Media (P5.15):** the database (`20261225010000_media_folders`, test 76) and the server's Drive part are written, committed on the main PC, not pushed; every database test passes on this PC. Designed in Figma for phone in English (entry, full, empty, inside). Next: draw loading, error, the ⋯, New folder and Edit, PC, Arabic; then `crates/supa`, `app/folders.rs` and its screens, and folders in All's filter and in Upload.
 - **Phase 5, still to do after Folders:** any member as photographer; "Specific people" for who can see; Media's ⋯ pages as redrawn (tags to confirm, no posts, upload limits beside the album list on PC); search from a tagged person; French and Frostlight checks of the whole phase; Figma leftovers.
 - **Phase 1 leftovers:** a question's picture, session files, editors for session content and instructors, a few Figma frames.
 
 ## Waits for abdallah
-- A yes to download PostgreSQL (about 50 MB, free) so the database tests run on this PC too.
 - The steps in "Steps only you can do" of `docs/for-abdallah.md`.
 
 ## Next, in order
