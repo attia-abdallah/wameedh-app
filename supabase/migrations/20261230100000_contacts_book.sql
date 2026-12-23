@@ -46,7 +46,7 @@ create table public.contact_entries (
   -- An organisation: what they do, and how they said yes or who to ask.
   about text check (length(about) <= 2000),
   how text check (length(how) <= 4000),
-  -- Parts of the writer's own: [{"label", "value"}] (R78).
+  -- Parts of the writer's own (R78): [{"kind", "label", "value"}]; kind is text, link or date.
   parts jsonb not null default '[]'::jsonb check (jsonb_typeof(parts) = 'array'),
   added_by uuid references public.profiles (id) on delete set null,
   created_at timestamptz not null default now(),
@@ -207,6 +207,32 @@ as $$
 $$;
 revoke all on function app.contacts_seen(uuid) from public, anon, authenticated;
 
+-- The entries a person may change: the ones they added, and those they read and write
+-- through a group (R4: writing alone doesn't open what others added).
+create function app.contacts_changed(person uuid)
+returns setof uuid
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  with club as (
+    select coalesce(app.holds(contacts_changed.person, 'contacts', false, null), false) as r,
+           coalesce(app.holds(contacts_changed.person, 'contacts', true, null), false) as w),
+  access as materialized (select * from app.contact_access(contacts_changed.person)),
+  writes as (select club.w or exists (select 1 from access a where a.can_write) as somewhere from club),
+  of_entry as (
+    select eg.entry, bool_or(a.can_read) as r, bool_or(a.can_write) as w
+      from public.contact_entry_groups eg join access a on a."group" = eg."group"
+     group by eg.entry)
+  select e.id
+    from public.contact_entries e cross join club cross join writes
+    left join of_entry o on o.entry = e.id
+   where (writes.somewhere and e.added_by = contacts_changed.person)
+      or ((club.r or coalesce(o.r, false)) and (club.w or coalesce(o.w, false)));
+$$;
+revoke all on function app.contacts_changed(uuid) from public, anon, authenticated;
+
 -- What the app asks --------------------------------------------------------------------
 
 -- As before, and whether Contacts shows (a group is not a power of the catalogue).
@@ -240,12 +266,14 @@ declare
   me uuid := (select auth.uid());
   admin boolean;
   seen uuid[];
+  mine uuid[];
 begin
   if me is null or not app.opens_contacts(me) then
     raise exception 'Contacts needs a group, or the contacts power' using errcode = '42501';
   end if;
   admin := app.is_app_admin(me);
   seen := array(select app.contacts_seen(me));
+  mine := array(select app.contacts_changed(me));
   return jsonb_strip_nulls(jsonb_build_object(
     -- Reads no group: only what they added and what was shared.
     'limited', not coalesce(app.holds(me, 'contacts', false, null), false)
@@ -253,7 +281,12 @@ begin
     'groups', coalesce((
       select jsonb_agg(jsonb_build_object(
                'id', g.id, 'name', g.name, 'builtin', g.builtin,
-               'read', a.can_read, 'write', a.can_write) order by g.sort, g.created_at, g.id)
+               'read', a.can_read, 'write', a.can_write,
+               -- Their own department's: a new contact starts there.
+               'own', exists (select 1 from public.contact_group_titles gt
+                                join public.title_holders h on h.title = gt.title
+                               where gt."group" = g.id and gt.can_write and h.person = me and h.event is null))
+               order by g.sort, g.created_at, g.id)
         from public.contact_groups g join app.contact_access(me) a on a."group" = g.id
        where a.can_read or a.can_write
           or exists (select 1 from public.contact_entry_groups eg
@@ -261,6 +294,7 @@ begin
     'entries', coalesce((
       select jsonb_agg(jsonb_build_object(
         'id', e.id, 'kind', e.kind, 'name', e.name, 'role', e.role,
+        'edit', e.id = any (mine), 'mine', coalesce(e.added_by = me, false),
         -- An organisation they can't open is still named.
         'organisation', case when e.organisation = any (seen) then e.organisation end,
         'organisation_name', coalesce((select o.name from public.contact_entries o where o.id = e.organisation),
@@ -276,12 +310,17 @@ begin
         'years', (select jsonb_agg(jsonb_build_object('year', y.year, 'what', y.what) order by y.year desc, y.id)
                     from public.contact_years y where y.entry = e.id),
         'notes', (select jsonb_agg(jsonb_build_object(
+                           'id', n.id, 'mine', coalesce(n.author = me, false),
                            'by', (select p.full_name from public.profiles p where p.id = n.author),
                            'on', to_char(n.created_at at time zone 'Africa/Algiers', 'YYYY-MM-DD'),
                            'body', n.body) order by n.created_at, n.id)
                     from public.contact_notes n where n.entry = e.id),
-        'shared', (select jsonb_agg(p.full_name order by s.created_at, p.full_name)
+        'shared', (select jsonb_agg(jsonb_build_object('id', p.id, 'name', p.full_name,
+                            'title', tt.name, 'builtin', tt.builtin) order by s.created_at, p.full_name)
                      from public.contact_shares s join public.profiles p on p.id = s.person
+                     left join lateral (
+                       select t.name, t.builtin from public.title_holders h join public.titles t on t.id = h.title
+                        where h.person = p.id and h.event is null order by t.sort, t.name limit 1) tt on true
                     where s.entry = e.id))
         order by e.created_at desc, e.id desc)
         from public.contact_entries e where e.id = any (seen)), '[]'::jsonb),

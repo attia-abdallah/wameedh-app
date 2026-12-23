@@ -9,6 +9,8 @@ pub mod audience;
 pub mod audit;
 pub mod close_account;
 pub mod complete_profile;
+pub mod contact_form;
+pub mod contact_page;
 pub mod contacts;
 pub mod create_account;
 pub mod delete_account;

@@ -3,24 +3,27 @@
 //! the picked one beside it; phone: the list. The ⋯ beside Add has Groups (the app admin's)
 //! and the exports of what is shown.
 //!
-//! Adding and editing (P7.06), a contact's own page on a phone (P7.05) and club tickets
-//! (P7.12) are other screens: what leads there shows once its callback is given.
+//! A contact itself, its page on a phone and its sheets are in `contact_page` (P7.05),
+//! adding and changing one in `contact_form` (P7.06). Club tickets (P7.12) aren't built:
+//! what leads there shows once its callback is given.
 
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
-use wameedh_supa::contacts::{Book, Entry, GroupTitle, Kind, Manage, ManagedGroup};
+use wameedh_supa::contacts::{Book, Entry, GroupTitle, Kind, Manage, ManagedGroup, Reader};
 
 use crate::app::Ui;
 use crate::controls::menu::{MANY_SEP, plain, split_many};
 use crate::controls::{
     Button, ButtonKind, ChoiceMenu, IconButton, ListCard, ListRow, RowEnd, Select, SelectOption,
-    Sheet, SkeletonRow, StateBlock, TextField,
+    Sheet, SkeletonCard, SkeletonRow, StateBlock, TextField,
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::pdf;
+use crate::screens::contact_form::ContactForm;
+use crate::screens::contact_page::{Acts, ContactBody, ContactGone, ContactSheets, Doing};
 use crate::screens::media_export::{blob, csv};
 use crate::screens::past_years::initials;
 use crate::screens::people::{builtin_name, save_blob, title_name};
@@ -41,6 +44,10 @@ pub struct Look {
     /// A group's id, empty for all.
     pub group: RwSignal<String>,
     pub picked: RwSignal<Option<String>>,
+    /// On a phone, the contacts Back returns to, before the list.
+    pub trail: RwSignal<Vec<String>>,
+    /// The picked one was just saved.
+    pub saved: RwSignal<bool>,
 }
 
 impl Look {
@@ -50,6 +57,8 @@ impl Look {
             query: RwSignal::new(String::new()),
             group: RwSignal::new(String::new()),
             picked: RwSignal::new(None),
+            trail: RwSignal::new(Vec::new()),
+            saved: RwSignal::new(false),
         }
     }
     pub fn clear(&self) {
@@ -60,7 +69,45 @@ impl Look {
         self.query.set(String::new());
         self.group.set(String::new());
         self.kind.set(kind);
+        self.pick(picked);
+    }
+    /// Opens one from the list, or closes it.
+    pub fn pick(&self, picked: Option<String>) {
+        self.trail.set(Vec::new());
+        self.saved.set(false);
         self.picked.set(picked);
+    }
+    /// From one contact to another: on a phone Back returns to the first.
+    fn go(&self, phone: bool, kind: Kind, id: String) {
+        if phone {
+            self.trail.update(|t| t.extend(self.picked.get_untracked()));
+            self.saved.set(false);
+            self.picked.set(Some(id));
+        } else {
+            self.show(kind, Some(id));
+        }
+    }
+    pub fn back(&self) {
+        let mut before = None;
+        self.trail.update(|t| before = t.pop());
+        self.saved.set(false);
+        self.picked.set(before);
+    }
+    /// Opens this one so the list has it: what was searched stays when it does.
+    pub fn land(&self, book: &Book, id: &str) {
+        let Some(e) = book.entries.iter().find(|e| e.id == id) else {
+            self.pick(Some(id.into()));
+            return;
+        };
+        let here = self.kind.get_untracked() == e.kind
+            && untrack(|| shown(book, e.kind, &self.group.get(), &self.query.get()))
+                .iter()
+                .any(|x| x.id == id);
+        if !here {
+            self.show(e.kind, Some(id.into()));
+        } else if self.picked.with_untracked(|p| p.as_deref() != Some(id)) {
+            self.pick(Some(id.into()));
+        }
     }
 }
 
@@ -146,31 +193,31 @@ impl Groups {
     }
 }
 
-fn group_name(lang: Lang, builtin: Option<&str>, name: &str) -> String {
+pub(crate) fn group_name(lang: Lang, builtin: Option<&str>, name: &str) -> String {
     builtin_name(lang, "ct-group", builtin, name)
 }
 
-fn comma(lang: Lang) -> &'static str {
+pub(crate) fn comma(lang: Lang) -> &'static str {
     if lang == Lang::Ar { "، " } else { ", " }
 }
 
 /// The parts there are, with commas.
-fn joined(lang: Lang, parts: &[Option<&str>]) -> String {
+pub(crate) fn joined(lang: Lang, parts: &[Option<&str>]) -> String {
     let parts: Vec<_> = parts.iter().flatten().copied().collect();
     parts.join(comma(lang))
 }
 
 /// A number or an address keeps its order inside Arabic.
-fn ltr(s: &str) -> String {
+pub(crate) fn ltr(s: &str) -> String {
     format!("\u{2066}{s}\u{2069}")
 }
 
 /// "D-500" stays on one line.
-fn whole(code: &str) -> String {
+pub(crate) fn whole(code: &str) -> String {
     code.replace('-', "-\u{2060}")
 }
 
-fn capital(s: &str) -> String {
+pub(crate) fn capital(s: &str) -> String {
     let mut c = s.chars();
     c.next()
         .map(|f| f.to_uppercase().chain(c).collect())
@@ -191,7 +238,7 @@ fn letters(name: &str) -> String {
 }
 
 /// "Mon 7 Dec", with the year when it isn't this one.
-fn day(lang: Lang, iso: &str, this_year: i32) -> String {
+pub(crate) fn day(lang: Lang, iso: &str, this_year: i32) -> String {
     match Day::parse(iso) {
         Some(d) if d.year == this_year => d.short_with_weekday(lang),
         Some(d) => d.format_with_weekday(lang),
@@ -199,24 +246,16 @@ fn day(lang: Lang, iso: &str, this_year: i32) -> String {
     }
 }
 
-/// Under the name in the list: where a person works and what they do; what an organisation
-/// gave or did with us, the latest first.
+/// Under the name in the list: where a person works and what they do; the last thing an
+/// organisation gave or did with us (its page has every year).
 fn line(lang: Lang, e: &Entry) -> String {
     if e.kind == Kind::Person {
         return joined(lang, &[e.organisation_name.as_deref(), e.role.as_deref()]);
     }
-    let years: Vec<_> = e
-        .years
-        .iter()
-        .map(|y| match y.what.contains(&y.year.to_string()) {
-            true => y.what.clone(),
-            false => format!("{} {}", y.what, y.year),
-        })
-        .collect();
-    if years.is_empty() {
-        t(lang, "ct-not-yet", None)
-    } else {
-        years.join(comma(lang))
+    match e.years.first() {
+        None => t(lang, "ct-not-yet", None),
+        Some(y) if y.what.contains(&y.year.to_string()) => y.what.clone(),
+        Some(y) => format!("{} {}", y.what, y.year),
     }
 }
 
@@ -254,7 +293,7 @@ fn shown(book: &Book, kind: Kind, group: &str, query: &str) -> Vec<Entry> {
         .collect()
 }
 
-fn groups_of(lang: Lang, book: &Book, e: &Entry) -> Vec<String> {
+pub(crate) fn groups_of(lang: Lang, book: &Book, e: &Entry) -> Vec<String> {
     e.groups
         .iter()
         .filter_map(|id| book.groups.iter().find(|g| g.id == *id))
@@ -263,8 +302,8 @@ fn groups_of(lang: Lang, book: &Book, e: &Entry) -> Vec<String> {
 }
 
 /// A company that gives (Sponsoring), rather than one we do things with.
-fn sponsor(book: &Book, e: &Entry) -> bool {
-    e.groups.iter().any(|id| {
+pub(crate) fn is_sponsoring(book: &Book, groups: &[String]) -> bool {
+    groups.iter().any(|id| {
         book.groups
             .iter()
             .any(|g| g.id == *id && g.builtin.as_deref() == Some("sponsoring"))
@@ -428,7 +467,7 @@ fn export(lang: Lang, book: &Book, kind: Kind, group: &str, rows: Vec<Entry>, as
 }
 
 #[component]
-fn Avatar(name: String, #[prop(optional)] class: &'static str) -> impl IntoView {
+pub(crate) fn Avatar(name: String, #[prop(optional)] class: &'static str) -> impl IntoView {
     view! {
         <span class=format!("past-avatar ct-avatar t-caption {class}") aria-hidden="true">{letters(&name)}</span>
     }
@@ -436,7 +475,7 @@ fn Avatar(name: String, #[prop(optional)] class: &'static str) -> impl IntoView 
 
 /// One in the list. Without `on_open` there is nowhere to go yet.
 #[component]
-fn EntryRow(
+pub(crate) fn EntryRow(
     entry: Entry,
     this_year: i32,
     #[prop(into)] on: Signal<bool>,
@@ -450,7 +489,7 @@ fn EntryRow(
         <Avatar name=entry.name.clone() />
         <span class="row-text">
             <span class="ct-row-name t-body-strong">{entry.name.clone()}</span>
-            {(!under.is_empty()).then(|| view! { <span class="ct-row-line t-caption">{under}</span> })}
+            {(!under.is_empty()).then(|| view! { <span class="ct-row-line t-caption"><bdi>{under}</bdi></span> })}
         </span>
         {(entry.kind == Kind::Person).then(|| view! {
             <span class="ct-row-date t-caption">{day(lang, &entry.added_on, this_year)}</span>
@@ -481,18 +520,17 @@ pub fn Contacts(
     on_back: Callback<()>,
     on_save: Callback<ManagedGroup>,
     on_delete: Callback<ManagedGroup>,
-    /// Add and Edit (P7.06), a contact's ⋯ and who it is shared with (P7.05), a club ticket
-    /// (P7.12), and on a phone the contact's page (P7.05).
+    doing: Doing,
+    acts: Acts,
+    /// A club ticket (P7.12).
     #[prop(optional_no_strip)]
-    on_add: Option<Callback<()>>,
-    #[prop(optional_no_strip)] on_edit: Option<Callback<String>>,
-    #[prop(optional_no_strip)] on_more: Option<Callback<String>>,
-    #[prop(optional_no_strip)] on_shared: Option<Callback<String>>,
-    #[prop(optional_no_strip)] on_ticket: Option<Callback<String>>,
-    #[prop(optional_no_strip)] on_open: Option<Callback<String>>,
+    on_ticket: Option<Callback<String>>,
     /// The options open (debug page only).
     #[prop(optional)]
     options_open: bool,
+    /// A contact's own options open (debug page only).
+    #[prop(optional)]
+    contact_options_open: bool,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |id: &'static str| Signal::derive(move || t(ui.lang.get(), id, None));
@@ -502,7 +540,9 @@ pub fn Contacts(
         query,
         group,
         picked,
+        ..
     } = look;
+    let form = doing.form;
     let options = RwSignal::new(options_open);
 
     let book = Memo::new(move |_| match state.get() {
@@ -541,7 +581,13 @@ pub fn Contacts(
             b.as_ref()
                 .is_none_or(|b| b.groups.iter().any(|g| g.write) || b.manage.is_some())
         });
-        on_add.filter(|_| writes && !blocked())
+        (writes && !blocked()).then(|| {
+            Callback::new(move |_: ()| {
+                book.with_untracked(|b| {
+                    form.add(b.as_ref(), kind.get_untracked(), &group.get_untracked())
+                })
+            })
+        })
     };
 
     // The ⋯: Groups for the app admin, the exports when there is something to export.
@@ -660,14 +706,14 @@ pub fn Contacts(
         .into_any())
         };
 
-    let open_row = if phone {
-        on_open.map(|open| Callback::new(move |e: Entry| open.run(e.id)))
-    } else {
-        Some(Callback::new(move |e: Entry| {
-            // The picked one again closes the pane.
-            picked.update(|p| *p = (p.as_ref() != Some(&e.id)).then_some(e.id));
-        }))
-    };
+    let open_row = Callback::new(move |e: Entry| {
+        // On PC the picked one again closes the pane; with the form open it comes back.
+        let again = !phone
+            && !form.open.get_untracked()
+            && picked.with_untracked(|p| p.as_ref() == Some(&e.id));
+        form.open.set(false);
+        look.pick((!again).then_some(e.id));
+    });
     let filters = move || {
         let choices = Signal::derive(move || {
             let lang = ui.lang.get();
@@ -710,7 +756,7 @@ pub fn Contacts(
         view! { <p class="ct-none t-body" role="status">{text}</p> }
     };
     let ready = Memo::new(move |_| book.with(Option::is_some));
-    let list = move || {
+    let list = ViewFn::from(move || {
         if ready.get() {
             return view! {
                 <Show when=move || some.get() fallback=move || view! {
@@ -726,8 +772,8 @@ pub fn Contacts(
                                 ui.lang.track();
                                 rows.get().into_iter().map(|e| {
                                     let id = e.id.clone();
-                                    let on = Signal::derive(move || !phone && picked.with(|p| p.as_ref() == Some(&id)));
-                                    view! { <EntryRow entry=e this_year=this_year on=on on_open=open_row /> }
+                                    let on = Signal::derive(move || !phone && !form.open.get() && picked.with(|p| p.as_ref() == Some(&id)));
+                                    view! { <EntryRow entry=e this_year=this_year on=on on_open=Some(open_row) /> }
                                 }).collect_view()
                             }}
                         </div>
@@ -762,16 +808,60 @@ pub fn Contacts(
             }
             .into_any(),
         }
-    };
+    });
+    let list = StoredValue::new(list);
+    let list = move || list.with_value(|l| l.run());
 
-    let pane = move || {
-        let id = picked.get()?;
-        let b = book.get()?;
-        let e = rows.get().into_iter().find(|e| e.id == id)?;
-        Some(view! {
-            <Pane entry=e book=b this_year=this_year look=look offline=offline
-                on_edit=on_edit on_more=on_more on_shared=on_shared on_ticket=on_ticket />
+    let one = move |e: Entry| {
+        book.get().map(|b| {
+            view! {
+                <ContactBody entry=e book=b this_year=this_year doing=doing phone=phone offline=offline
+                    saved=look.saved on_ticket=on_ticket options_open=contact_options_open
+                    on_go=Callback::new(move |(k, id)| look.go(phone, k, id)) />
+            }
         })
+    };
+    // The picked one, or that it isn't there; nothing while the book is read.
+    let open_one = Memo::new(move |_| {
+        let id = picked.get()?;
+        book.with(|b| Some(b.as_ref()?.entries.iter().find(|e| e.id == id).cloned()))
+    });
+    let the_form = move || {
+        view! {
+            <ContactForm form=form book=book picker=doing.picker phone=phone offline=offline on_save=acts.on_save />
+        }
+    };
+    let gone = move || view! { <ContactGone on_back=Callback::new(move |_| look.back()) /> };
+    let pane = move || {
+        if form.open.get() {
+            return Some(view! { <Inspector>{the_form()}</Inspector> }.into_any());
+        }
+        ui.lang.track();
+        match open_one.get()? {
+            None => Some(view! { <Inspector>{gone()}</Inspector> }.into_any()),
+            // One the search or the group hides has no row to be beside.
+            Some(e) => rows
+                .with(|r| r.iter().any(|x| x.id == e.id))
+                .then(|| view! { <Inspector>{one(e)}</Inspector> }.into_any()),
+        }
+    };
+    // On a phone, a contact's page: its nav, and the contact, its bars or what went wrong.
+    let page = move || {
+        ui.lang.track();
+        match open_one.get() {
+            Some(Some(e)) => one(e).into_any(),
+            Some(None) => gone().into_any(),
+            None => match state.get() {
+                BookState::Error(_) => list(),
+                _ => view! {
+                    <div class="ct-pane ct-loading-one" role="status" aria-label=tr("ct-loading")>
+                        <SkeletonCard />
+                        {(0..5).map(|_| view! { <SkeletonRow /> }).collect_view()}
+                    </div>
+                }
+                .into_any(),
+            },
+        }
     };
     let sheets = view! {
         <GroupsSheet groups=groups
@@ -780,38 +870,67 @@ pub fn Contacts(
         <GroupForm groups=groups
             titles=Signal::derive(move || book.with(|b| b.as_ref().and_then(|b| b.manage.clone())).unwrap_or_default().titles)
             on_save=on_save on_delete=on_delete />
+        <ContactSheets doing=doing acts=acts />
     };
 
     if phone {
         view! {
             <div class="ct ct-phone">
-                <div class="auth-nav give-nav ct-nav">
-                    <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
-                    <span class="ct-nav-end">
-                        {move || can_add().map(|add| view! {
-                            <Button label=tr("ct-add") kind=ButtonKind::Quiet disabled=offline on_click=add />
-                        })}
-                        {more}
-                    </span>
-                </div>
-                <div class="ct-page">
-                    <h1 class="t-large-title">{tr("tool-contacts")}</h1>
-                    {offline_line}
-                    {note}
-                    <Show when=move || !blocked()>{views}</Show>
-                    {list}
-                </div>
+                {move || {
+                    let back = Callback::new(move |_| {
+                        if form.open.get_untracked() {
+                            form.open.set(false);
+                        } else {
+                            look.back();
+                        }
+                    });
+                    if form.open.get() || picked.with(Option::is_some) {
+                        return view! {
+                            <div class="auth-nav give-nav ct-nav">
+                                <IconButton icon=Icon::Back label=tr("go-back") on_click=back />
+                            </div>
+                            <div class="ct-page">
+                                {move || if form.open.get() {
+                                    the_form().into_any()
+                                } else {
+                                    view! { {offline_line} {page} }.into_any()
+                                }}
+                            </div>
+                        }
+                        .into_any();
+                    }
+                    view! {
+                        <div class="auth-nav give-nav ct-nav">
+                            <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
+                            <span class="ct-nav-end">
+                                {move || can_add().map(|add| view! {
+                                    <Button label=tr("ct-add") kind=ButtonKind::Quiet disabled=offline on_click=add />
+                                })}
+                                {more}
+                            </span>
+                        </div>
+                        <div class="ct-page">
+                            <h1 class="t-large-title">{tr("tool-contacts")}</h1>
+                            {offline_line}
+                            {note}
+                            <Show when=move || !blocked()>{views}</Show>
+                            {list}
+                        </div>
+                    }
+                    .into_any()
+                }}
                 {sheets}
             </div>
         }
         .into_any()
     } else {
         view! {
-            <div class="ct pc-main" on:click=move |ev| if on_empty(&ev) { picked.set(None) }>
+            <div class="ct pc-main" on:click=move |ev| if on_empty(&ev) && !form.open.get_untracked() { look.pick(None) }>
                 <section class="list-pane ct-list">
                     <div class="ct-head">
                         <h1 class="t-title">{tr("tool-contacts")}</h1>
-                        {move || can_add().map(|add| view! {
+                        // The form has its own Save: one primary at a time.
+                        {move || can_add().filter(|_| !form.open.get()).map(|add| view! {
                             <Button label=tr("ct-add") disabled=offline on_click=add />
                         })}
                         {more}
@@ -826,237 +945,6 @@ pub fn Contacts(
             </div>
         }
         .into_any()
-    }
-}
-
-/// The picked person or organisation, beside the list. What wasn't written isn't there.
-#[component]
-fn Pane(
-    entry: Entry,
-    book: Book,
-    this_year: i32,
-    look: Look,
-    #[prop(into)] offline: Signal<bool>,
-    on_edit: Option<Callback<String>>,
-    on_more: Option<Callback<String>>,
-    on_shared: Option<Callback<String>>,
-    on_ticket: Option<Callback<String>>,
-) -> impl IntoView {
-    let ui = expect_context::<Ui>();
-    let lang = ui.lang.get_untracked();
-    let w = move |k: &'static str| t(lang, k, None);
-    let e = entry;
-    let person = e.kind == Kind::Person;
-    let org = e.organisation_name.clone();
-
-    let value = |label: String, v: String| {
-        view! {
-            <div class="row">
-                <span class="row-text"><span class="row-title t-body">{label}</span></span>
-                <span class="row-value t-body">{v}</span>
-            </div>
-        }
-        .into_any()
-    };
-    let opens = |label: String, caption: String, go: Callback<()>| {
-        view! { <ListRow title=label caption=caption end=RowEnd::Chevron on_click=go /> }.into_any()
-    };
-    let card =
-        |rows: Vec<AnyView>| (!rows.is_empty()).then(|| view! { <ListCard>{rows}</ListCard> });
-
-    let actions = {
-        let link = |href: String, label: &'static str| {
-            view! { <a class="btn btn-secondary t-label" href=href><span class="btn-face">{w(label)}</span></a> }
-        };
-        let call = e
-            .phone
-            .as_ref()
-            .map(|p| link(format!("tel:{}", p.replace(' ', "")), "ct-call"));
-        let mail = e
-            .email
-            .as_ref()
-            .map(|m| link(format!("mailto:{m}"), "ct-email"));
-        let (id, id2) = (e.id.clone(), e.id.clone());
-        let mut a = FluentArgs::new();
-        a.set("name", e.name.clone());
-        let more = t(lang, "pq-more", Some(&a));
-        // The organisations' pane has none drawn (361:79069): theirs come with P7.05.
-        let edit = on_edit.filter(|_| person);
-        let others = on_more.filter(|_| person);
-        (call.is_some() || mail.is_some() || edit.is_some() || others.is_some()).then(|| {
-            view! {
-                <div class="ct-actions">
-                    {call}
-                    {mail}
-                    {edit.map(|f| view! {
-                        <Button label=w("ct-edit") kind=ButtonKind::Quiet disabled=offline
-                            on_click=Callback::new(move |_| f.run(id.clone())) />
-                    })}
-                    {others.map(|f| view! {
-                        <IconButton icon=Icon::More label=more
-                            on_click=Callback::new(move |_| f.run(id2.clone())) />
-                    })}
-                </div>
-            }
-        })
-    };
-
-    let groups = groups_of(lang, &book, &e).join(comma(lang));
-    let mut facts = Vec::new();
-    if person {
-        let rows = [
-            ("ct-groups", Some(groups.clone()).filter(|g| !g.is_empty())),
-            (
-                "ct-phone",
-                e.phone.as_deref().map(|p| ltr(&spaced_phone(p))),
-            ),
-            ("ct-email", e.email.as_deref().map(ltr)),
-            ("ct-met", e.met.clone()),
-            ("ct-speciality", e.speciality.clone()),
-            ("ct-interests", e.interests.clone()),
-        ];
-        facts.extend(rows.into_iter().filter_map(|(k, v)| Some(value(w(k), v?))));
-    }
-    facts.extend(
-        e.parts
-            .iter()
-            .map(|p| value(p.label.clone(), p.value.clone())),
-    );
-
-    let years: Vec<AnyView> = e
-        .years
-        .iter()
-        .map(|y| match (on_ticket, y.ticket.clone()) {
-            (Some(open), Some(id)) => opens(
-                y.year.to_string(),
-                y.what.clone(),
-                Callback::new(move |_| open.run(id.clone())),
-            ),
-            _ => value(y.year.to_string(), y.what.clone()),
-        })
-        .collect();
-    let gives = sponsor(&book, &e);
-    let label = move |k: &'static str| view! { <h3 class="ct-label t-label">{w(k)}</h3> };
-
-    let notes = (!e.notes.is_empty()).then(|| {
-        let all = e
-            .notes
-            .iter()
-            .map(|n| {
-                let on = day(lang, &n.on, this_year);
-                let head = joined(lang, &[n.by.as_deref(), Some(on.as_str())]);
-                view! {
-                    <li class="ct-one-note">
-                        <Avatar name=n.by.clone().unwrap_or_default() class="ct-avatar-small" />
-                        <div>
-                            <p class="ct-note-by t-caption">{head}</p>
-                            <p class="t-body" dir="auto">{n.body.clone()}</p>
-                        </div>
-                    </li>
-                }
-            })
-            .collect_view();
-        view! { {label("ct-notes")} <ul class="ct-notes">{all}</ul> }
-    });
-
-    let mut around = Vec::new();
-    if person {
-        if let Some(name) = org.clone() {
-            around.push(match e.organisation.clone() {
-                Some(id) => opens(
-                    w("ct-organisation"),
-                    name,
-                    Callback::new(move |_| look.show(Kind::Organisation, Some(id.clone()))),
-                ),
-                None => value(w("ct-organisation"), name),
-            });
-        }
-        if let (Some(open), false) = (on_ticket, e.tickets.is_empty()) {
-            let id = e.id.clone();
-            around.push(opens(
-                w("ct-tickets"),
-                e.tickets.join(comma(lang)),
-                Callback::new(move |_| open.run(id.clone())),
-            ));
-        }
-        if let Some(by) = e.added_by.as_deref() {
-            let on = day(lang, &e.added_on, this_year);
-            around.push(value(
-                w("ct-added-by"),
-                joined(lang, &[Some(by), Some(on.as_str())]),
-            ));
-        }
-        if !e.shared.is_empty() {
-            let who = e.shared.join(comma(lang));
-            let id = e.id.clone();
-            around.push(match on_shared {
-                Some(open) => opens(
-                    w("ct-shared"),
-                    who,
-                    Callback::new(move |_| open.run(id.clone())),
-                ),
-                None => value(w("ct-shared"), who),
-            });
-        }
-    }
-
-    let there: Vec<Entry> = book
-        .entries
-        .iter()
-        .filter(|p| !person && p.organisation.as_deref() == Some(e.id.as_str()))
-        .cloned()
-        .collect();
-    let there = (!there.is_empty()).then(|| {
-        let open = Callback::new(move |p: Entry| look.show(Kind::Person, Some(p.id)));
-        let rows = there
-            .into_iter()
-            .map(|p| view! { <EntryRow entry=p this_year=this_year on=false on_open=Some(open) /> })
-            .collect_view();
-        view! { {label("ct-there")} <div class="ct-rows ct-there">{rows}</div> }
-    });
-
-    let head = if person {
-        let role = e.role.as_deref().map(capital);
-        let under = joined(lang, &[role.as_deref(), org.as_deref()]);
-        view! {
-            <div class="ct-who">
-                <Avatar name=e.name.clone() class="ct-avatar-big" />
-                <div>
-                    <h2 class="t-title">{e.name.clone()}</h2>
-                    {(!under.is_empty()).then(|| view! { <p class="t-body">{under}</p> })}
-                </div>
-            </div>
-        }
-        .into_any()
-    } else {
-        view! {
-            <h2 class="t-title ct-org">{e.name.clone()}</h2>
-            {e.about.clone().map(|a| view! { <p class="ct-about t-body" dir="auto">{a}</p> })}
-        }
-        .into_any()
-    };
-    view! {
-        <Inspector>
-            <div class="ct-pane">
-                {head}
-                {actions}
-                {(!person && !groups.is_empty()).then(|| view! {
-                    <p class="ct-in t-label-regular"><span>{w("ct-groups")}</span>" "{groups}</p>
-                })}
-                {card(facts)}
-                {(!years.is_empty()).then(|| view! {
-                    {label(if gives { "ct-gave" } else { "ct-together" })}
-                    {card(years)}
-                })}
-                {(!person).then_some(e.how.clone()).flatten().map(|h| view! {
-                    {label(if gives { "ct-yes" } else { "ct-ask" })}
-                    <p class="ct-how t-body" dir="auto">{h}</p>
-                })}
-                {there}
-                {notes}
-                {card(around)}
-            </div>
-        </Inspector>
     }
 }
 
@@ -1223,6 +1111,7 @@ fn sample(lang: Lang) -> Book {
         role: Some(role),
         added_on: on.into(),
         groups: vec![group.into()],
+        edit: true,
         ..Entry::default()
     };
     let company = |id: &str, name: &str, group: &str, years: Vec<(i32, String)>| Entry {
@@ -1239,12 +1128,20 @@ fn sample(lang: Lang) -> Book {
                 ticket: (year == 2026).then(|| "t1".to_string()),
             })
             .collect(),
+        edit: true,
         ..Entry::default()
     };
     let note = |by: String, on: &str, body: String| wameedh_supa::contacts::Note {
         by: Some(by),
         on: on.into(),
         body,
+        ..Default::default()
+    };
+    let reader = |id: &str, name: String, title: &str, builtin: &str| Reader {
+        id: id.into(),
+        name,
+        title: Some(title.into()),
+        builtin: Some(builtin.into()),
     };
     let yasmine = n("Yasmine Kaci", "ياسمين قاسي");
     let abdallah = n("Abdallah Attia", "عبد الله عطية");
@@ -1282,7 +1179,15 @@ fn sample(lang: Lang) -> Book {
             "Components list for Brandt Algérie",
             "قائمة المكونات لـ Brandt Algérie",
         )],
-        shared: vec![abdallah, n("Rami Ziani", "رامي زياني")],
+        shared: vec![
+            reader("abdallah", abdallah, "President", "president"),
+            reader(
+                "rami",
+                n("Rami Ziani", "رامي زياني"),
+                "Media team",
+                "media_team",
+            ),
+        ],
         ..person(
             "samir",
             n("Samir Haddad", "سمير حداد"),
@@ -1340,6 +1245,7 @@ fn sample(lang: Lang) -> Book {
                 builtin: g.builtin.clone(),
                 read: true,
                 write: true,
+                own: false,
             })
             .collect(),
         entries: vec![
@@ -1435,9 +1341,10 @@ fn sample(lang: Lang) -> Book {
     }
 }
 
-/// `#contacts-<state>`: Figma's people and organisations.
+/// `#contacts-<state>`: Figma's people and organisations. `one`: `#contact-<state>`, a
+/// contact's page and its form.
 #[component]
-pub fn ContactsPreview(state: String) -> impl IntoView {
+pub fn ContactsPreview(state: String, #[prop(optional)] one: bool) -> impl IntoView {
     use crate::screens::shell::{PcShell, Tool, use_pc};
     let ui = expect_context::<Ui>();
     let lang = ui.lang.get_untracked();
@@ -1445,12 +1352,14 @@ pub fn ContactsPreview(state: String) -> impl IntoView {
     let mut book = sample(lang);
     let look = Look::new();
     let groups = Groups::new();
-    let is = |s: &str| state == s;
+    let is = |s: &str| !one && state == s;
+    let doing = Doing::new();
     // Lina is drawn in her club's pane only.
     if !is("club") {
         book.entries.retain(|e| e.id != "lina");
     }
     match state.as_str() {
+        _ if one => show_one(lang, &mut book, look, doing, &state),
         "organisations" => look.show(Kind::Organisation, Some("brandt".into())),
         "club" => look.show(Kind::Organisation, Some("usthb".into())),
         "writer" => {
@@ -1459,7 +1368,7 @@ pub fn ContactsPreview(state: String) -> impl IntoView {
             book.limited = true;
             book.manage = None;
             look.group.set("sponsoring".into());
-            look.picked.set(Some("samir".into()));
+            look.picked.set(pc.then(|| "samir".into()));
         }
         "none" => look.query.set("Mobilis".into()),
         "empty" => {
@@ -1467,7 +1376,10 @@ pub fn ContactsPreview(state: String) -> impl IntoView {
             book.manage = None;
         }
         "loading" | "error" | "blocked" => {}
-        _ => look.picked.set(Some("samir".into())),
+        _ => look.picked.set(pc.then(|| "samir".into())),
+    }
+    if !pc && !one {
+        look.picked.set(None);
     }
     if is("group") {
         look.group.set("sponsoring".into());
@@ -1475,6 +1387,7 @@ pub fn ContactsPreview(state: String) -> impl IntoView {
     let manage = book.manage.clone().unwrap_or_default();
     let speakers = manage.groups.get(2).cloned().unwrap_or_default();
     match state.as_str() {
+        _ if one => {}
         "groups" => groups.list.set(true),
         "deleted" => {
             groups.list.set(true);
@@ -1497,6 +1410,7 @@ pub fn ContactsPreview(state: String) -> impl IntoView {
     let (no_name, failed) = (
         is("noname"),
         match state.as_str() {
+            _ if one => None,
             "taken" => Some("D-409".to_string()),
             "failed" => Some("D-500".to_string()),
             _ => None,
@@ -1509,7 +1423,8 @@ pub fn ContactsPreview(state: String) -> impl IntoView {
         },
         std::time::Duration::from_millis(50),
     );
-    let offline = is("offline");
+    let offline = state == "offline";
+    let own_options = one && state == "options";
     let options_open = is("options");
     let shown = match state.as_str() {
         "loading" => BookState::Loading,
@@ -1518,14 +1433,18 @@ pub fn ContactsPreview(state: String) -> impl IntoView {
         _ => BookState::Ready(book),
     };
     let nothing = Callback::new(|_: ()| ());
-    let one = Callback::new(|_: String| ());
     let group = Callback::new(|_: ManagedGroup| ());
     let screen = view! {
         <Contacts state=Signal::stored(shown) look=look groups=groups phone=!pc offline=offline
             loaded_at=Signal::stored(offline.then(|| "09:40".to_string()))
             on_retry=nothing on_back=nothing on_save=group on_delete=group
-            on_add=Some(nothing) on_edit=Some(one) on_more=Some(one) on_shared=Some(one)
-            on_ticket=Some(one) on_open=Some(one) options_open=options_open />
+            doing=doing acts=Acts {
+                on_save: nothing,
+                on_share: Callback::new(|_| ()),
+                on_note: nothing,
+                on_delete: nothing,
+            }
+            options_open=options_open contact_options_open=own_options />
     };
     if !pc {
         return screen.into_any();
@@ -1538,6 +1457,68 @@ pub fn ContactsPreview(state: String) -> impl IntoView {
         </PcShell>
     }
     .into_any()
+}
+
+/// A contact's page or its form, in the state asked for.
+fn show_one(lang: Lang, book: &mut Book, look: Look, doing: Doing, state: &str) {
+    let samir = book.entries[0].clone();
+    let failed = || Some("D-500".to_string());
+    match state {
+        "full" | "options" | "offline" | "loading" | "error" => {}
+        "saved" => {
+            look.picked.set(Some("samir".into()));
+            look.saved.set(true);
+            return;
+        }
+        "long" => {
+            let e = &mut book.entries[0];
+            e.name = "Abdelkader Benmoussa-Belkacemi".into();
+            e.role = Some(
+                "Head of partnerships, corporate social responsibility and university relations"
+                    .into(),
+            );
+            e.organisation_name = Some("Brandt Algérie, Sétif".into());
+        }
+        "readonly" => book.entries[0].edit = false,
+        "company" => {
+            look.show(Kind::Organisation, Some("brandt".into()));
+            return;
+        }
+        "shared" => doing.readers(&samir),
+        "delete" => doing.delete(&samir),
+        "notdeleted" => {
+            doing.delete(&samir);
+            doing.delete_failed.set(failed());
+        }
+        "note" => doing.add_note(&samir),
+        "notenotsaved" => {
+            doing.add_note(&samir);
+            doing.note.set(samir.notes[0].body.clone());
+            doing.note_failed.set(failed());
+        }
+        "gone" => {
+            look.picked.set(Some("nobody".into()));
+            return;
+        }
+        "find" | "notshared" => {
+            doing.share(&samir);
+            if state == "notshared" {
+                doing.picker.failed.set(failed());
+            } else {
+                doing.picker.show_found(lang);
+            }
+        }
+        _ => {
+            let (book, state) = (book.clone(), state.to_string());
+            doing.form.show_state(lang, &book, &state);
+            if state == "sharewith" {
+                doing.picker.start(Vec::new());
+                doing.picker.show_found(lang);
+            }
+            return;
+        }
+    }
+    look.picked.set(Some("samir".into()));
 }
 
 #[cfg(test)]
@@ -1562,6 +1543,11 @@ mod tests {
         // The year isn't said twice.
         assert_eq!(of("huawei"), "2 trainers for Hack It 2025");
         assert_eq!(of("condor"), "Visit 2025");
+        // Only the last year.
+        assert_eq!(
+            of("brandt"),
+            "Sensors and small motors, list in progress 2026"
+        );
     }
 
     #[test]
@@ -1575,6 +1561,28 @@ mod tests {
         assert_eq!(ids(Kind::Organisation, "", "setif"), ["brandt"]);
         assert_eq!(ids(Kind::Person, "speakers", ""), ["mourad"]);
         assert!(ids(Kind::Person, "", "Mobilis").is_empty());
+    }
+
+    #[test]
+    fn back_returns_to_the_contact_before() {
+        Owner::new().with(|| {
+            let b = sample(Lang::En);
+            let look = Look::new();
+            look.group.set("sponsoring".into());
+            look.pick(Some("samir".into()));
+            look.go(true, Kind::Organisation, "brandt".into());
+            assert_eq!(look.picked.get_untracked().as_deref(), Some("brandt"));
+            look.back();
+            assert_eq!(look.picked.get_untracked().as_deref(), Some("samir"));
+            look.back();
+            assert_eq!(look.picked.get_untracked(), None);
+            // Landing on one the list shows keeps the group; on another it opens its list.
+            look.land(&b, "karima");
+            assert_eq!(look.group.get_untracked(), "sponsoring");
+            look.land(&b, "usthb");
+            assert_eq!(look.group.get_untracked(), "");
+            assert_eq!(look.kind.get_untracked(), Kind::Organisation);
+        });
     }
 
     #[test]

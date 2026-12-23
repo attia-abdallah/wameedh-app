@@ -2092,3 +2092,47 @@ button.ct-row { cursor: pointer; }
 .ct-phone .ct-loading { gap: var(--space-16); }
 /* The dialog greys its paragraphs; what is wrong with a field stays in the error colour. */
 .ct-sheet .field-note-error { color: var(--error); }
+
+/* P7.05 A contact, P7.06 Add an entry (291:40885, 291:41492, PC 291:42421): the page 16 in
+   on a phone, 28/40 on PC; the form's fields 560 wide on PC, one to take off 8 beside it. */
+.ct-page .ct-pane { inline-size: auto; padding: 0 0 var(--space-32); gap: var(--space-16); }
+.ct-value-link { color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+.ct-value-link:hover { text-decoration: underline; }
+.ct-value-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-stack); }
+.row:has(.ct-value-link) { position: relative; }
+.ct-value-link::after { content: ""; position: absolute; inset: 0; }
+/* Without Call and Email, Edit starts where the text does. */
+.ct-actions > .btn-quiet:first-child { margin-inline-start: calc(-1 * var(--space-20)); }
+.ct-pane .row-value { max-inline-size: 70%; }
+.ct-gone { display: flex; justify-content: center; }
+.ct-form { display: flex; flex-direction: column; gap: var(--space-16); box-sizing: border-box; inline-size: 640px; max-inline-size: 100%; padding: 28px var(--space-40) var(--space-40); }
+.ct-form h2, .ct-form h3, .ct-form p { margin: 0; }
+.ct-form > .btn { inline-size: 100%; }
+.ct-form .field-area { align-items: center; min-block-size: 50px; background: var(--raised); }
+.ct-form .field-area textarea { min-block-size: 24px; }
+.ct-form-phone { inline-size: auto; padding: 0 0 calc(96px + env(safe-area-inset-bottom)); }
+.ct-kinds .choice-option { flex: none; }
+.ct-removable { display: grid; grid-template-columns: minmax(0, 1fr) 48px; column-gap: var(--space-8); }
+.ct-removable > .icon-btn { margin-block-start: 25px; }
+.ct-one:empty { display: none; }
+.ct-part { display: flex; flex-direction: column; gap: var(--space-8); }
+.ct-part-head { display: flex; align-items: center; justify-content: space-between; min-block-size: 48px; }
+.ct-part-head h3 { color: var(--copy); }
+.ct-part > .btn { inline-size: 100%; }
+.ct-form-end { display: flex; justify-content: flex-end; gap: var(--space-8); }
+.ct-form-bar {
+  position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 1;
+  padding: var(--space-12) var(--space-20) calc(var(--space-8) + env(safe-area-inset-bottom));
+  background: var(--page); border-block-start: 1px solid var(--hairline);
+}
+.ct-form-bar .btn, .ct-wide-action, .ct-wide-action .btn { inline-size: 100%; }
+.ct-ticks { display: flex; flex-direction: column; }
+.ct-tick {
+  display: flex; align-items: center; gap: var(--space-12); min-block-size: 64px; padding: var(--space-8) 0;
+  border: 0; background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer;
+}
+.ct-tick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-chip); }
+.ct-tick .row-text { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.ct-tick-under { color: var(--copy); }
+.ct-box { flex: none; }
+.ct-box-on { background: var(--accent); box-shadow: none; color: var(--on-accent); }

@@ -1,17 +1,25 @@
-//! Contacts (P7.04): the book of people and organisations, its search and groups, the
-//! device's copy of it, and the groups the app admin makes.
+//! Contacts (P7.04 to P7.06): the book of people and organisations, its search and groups,
+//! the device's copy of it; a contact added, changed, shared, noted on or deleted; and the
+//! groups the app admin makes.
 
+use super::finder;
 use super::{Nav, Screen};
+use crate::screens::contact_page::{Acts, Doing};
 use crate::screens::contacts::{BookState, Contacts, Groups, Look};
 use crate::screens::shell::Tool;
 use crate::shared::kept::{kept, shown_or_kept};
 use crate::shared::undo::after_undo;
 use leptos::prelude::*;
-use wameedh_supa::contacts::{Book, ManagedGroup};
+use wameedh_core::ErrorCode;
+use wameedh_supa::contacts::{Book, Entry, ManagedGroup, Reader};
 
 /// What the other sections use of it.
 #[derive(Clone, Copy)]
 pub struct Section {
+    /// The contact open now, for its address.
+    pub contact_open: RwSignal<Option<String>>,
+    /// Opens one, or closes what is open; a form left half written keeps what it says.
+    pub open_contact: Callback<Option<String>>,
     pub contacts_screen: Screen,
 }
 
@@ -27,36 +35,46 @@ pub fn start(nav: Nav) -> Section {
     let loaded_at = RwSignal::new(None::<String>);
     let look = Look::new();
     let groups = Groups::new();
+    let doing = Doing::new();
+    // An address's contact, until the book is read and tells which list it is in.
+    let coming = RwSignal::new(None::<String>);
     let user = move || {
         account
             .session
             .with(|s| s.as_ref().map(|s| s.user.id.clone()))
     };
-    let load = move || {
-        let Some(id) = untrack(user) else { return };
+    // Reads the book; false when what shows isn't from now.
+    let read = move || async move {
+        let Some(id) = untrack(user) else {
+            return false;
+        };
         // What is shown stays while a newer copy is read.
         if !state.with_untracked(|b| matches!(b, BookState::Ready(_))) {
             state.set(BookState::Loading);
         }
+        let got = match account.server() {
+            Ok((supa, s)) => supa.contacts_book(&s).await,
+            Err(code) => Err(code),
+        };
+        // Another account signed in meanwhile.
+        if untrack(user).as_ref() != Some(&id) {
+            return false;
+        }
+        let key = format!("wameedh.contacts.{id}");
+        let from_device = got.is_err();
+        let shown = shown_or_kept(got, &key);
+        loaded_at.set(
+            from_device
+                .then(|| kept::<Book>(&key).map(|k| k.1))
+                .flatten(),
+        );
+        state.set(shown);
+        !from_device
+    };
+    let load = move || {
         leptos::task::spawn_local(async move {
-            let got = match account.server() {
-                Ok((supa, s)) => supa.contacts_book(&s).await,
-                Err(code) => Err(code),
-            };
-            // Another account signed in meanwhile.
-            if untrack(user).as_ref() != Some(&id) {
-                return;
-            }
-            let key = format!("wameedh.contacts.{id}");
-            let from_device = got.is_err();
-            let shown = shown_or_kept(got, &key);
-            loaded_at.set(
-                from_device
-                    .then(|| kept::<Book>(&key).map(|k| k.1))
-                    .flatten(),
-            );
-            state.set(shown);
-        });
+            read().await;
+        })
     };
     Effect::new(move |was: Option<Option<String>>| {
         let who = user();
@@ -64,6 +82,7 @@ pub fn start(nav: Nav) -> Section {
             state.set(BookState::Loading);
             look.clear();
             groups.close();
+            doing.clear();
         }
         let open = pc_section.get() == "contacts" || phone_tool.get() == Some(Tool::Contacts);
         if open && who.is_some() {
@@ -71,6 +90,187 @@ pub fn start(nav: Nav) -> Section {
         }
         who
     });
+
+    Effect::new(move |_| {
+        if let Some(id) = coming.get()
+            && state.with(|b| matches!(b, BookState::Ready(_)))
+        {
+            coming.set(None);
+            state.with_untracked(|b| {
+                if let BookState::Ready(b) = b {
+                    look.land(b, &id);
+                }
+            });
+        }
+    });
+    let open_contact = Callback::new(move |id: Option<String>| {
+        doing.form.open.set(false);
+        look.pick(id.clone());
+        coming.set(id);
+    });
+
+    let writes = move || {
+        account.signed_in()
+            && state.with(|b| match b {
+                BookState::Ready(b) => {
+                    b.manage.is_some()
+                        || b.groups.iter().any(|g| g.write)
+                        || b.entries.iter().any(|e| e.edit)
+                }
+                _ => false,
+            })
+    };
+    finder::answer(account, doing.picker.finder, writes);
+
+    // Changes what is shown of one contact, until the book is read again.
+    let change = move |id: &str, f: &dyn Fn(&mut Entry)| {
+        state.update(|b| {
+            if let BookState::Ready(b) = b
+                && let Some(e) = b.entries.iter_mut().find(|e| e.id == id)
+            {
+                f(e);
+            }
+        })
+    };
+    let save_entry = move |_: ()| {
+        let form = doing.form;
+        if form.saving.get_untracked() {
+            return;
+        }
+        form.saving.set(true);
+        form.failed.set(None);
+        let (entry, notes) = form.written();
+        leptos::task::spawn_local(async move {
+            let got = match account.server() {
+                Ok((supa, s)) => supa.save_contact(&s, &entry, &notes).await,
+                Err(code) => Err(code),
+            };
+            let id = match got {
+                Ok(id) => id,
+                Err(code) => {
+                    form.saving.set(false);
+                    form.failed.set(Some(code.as_str().into()));
+                    return;
+                }
+            };
+            // Saved, and the book couldn't be read again: it shows what was written.
+            if !read().await {
+                state.update(|b| {
+                    if let BookState::Ready(b) = b {
+                        let old = b.entries.iter().position(|e| e.id == id);
+                        let old = old.map(|i| b.entries.remove(i)).unwrap_or_default();
+                        let now = Entry {
+                            id: id.clone(),
+                            edit: true,
+                            mine: old.mine,
+                            organisation: old.organisation,
+                            added_by: old.added_by,
+                            added_on: old.added_on,
+                            notes: old.notes,
+                            tickets: old.tickets,
+                            ..entry.clone()
+                        };
+                        b.entries.insert(0, now);
+                    }
+                });
+            }
+            form.saving.set(false);
+            // Gone elsewhere meanwhile, it stays there.
+            if form.open.get_untracked() {
+                state.with_untracked(|b| {
+                    if let BookState::Ready(b) = b {
+                        look.land(b, &id);
+                    }
+                });
+                look.saved.set(true);
+            }
+            form.end();
+        });
+    };
+    let share = move |who: Vec<Reader>| {
+        let picker = doing.picker;
+        let id = doing.of.with_untracked(|e| e.id.clone());
+        picker.saving.set(true);
+        picker.failed.set(None);
+        leptos::task::spawn_local(async move {
+            let ids: Vec<_> = who.iter().map(|r| r.id.clone()).collect();
+            let got = match account.server() {
+                Ok((supa, s)) => supa.share_contact(&s, &id, &ids).await,
+                Err(code) => Err(code),
+            };
+            picker.saving.set(false);
+            match got {
+                Ok(()) => {
+                    picker.open.set(false);
+                    change(&id, &|e| e.shared = who.clone());
+                    load();
+                }
+                Err(code) => picker.failed.set(Some(code.as_str().into())),
+            }
+        });
+    };
+    let note = move |_: ()| {
+        let id = doing.of.with_untracked(|e| e.id.clone());
+        let body = doing.note.get_untracked();
+        doing.note_saving.set(true);
+        doing.note_failed.set(None);
+        leptos::task::spawn_local(async move {
+            let got = match account.server() {
+                Ok((supa, s)) => supa.add_contact_note(&s, &id, &body).await,
+                Err(code) => Err(code),
+            };
+            if got.is_ok() {
+                read().await;
+            }
+            doing.note_saving.set(false);
+            match got {
+                Ok(()) => {
+                    doing.note_open.set(false);
+                    doing.note.set(String::new());
+                }
+                Err(code) => doing.note_failed.set(Some(code.as_str().into())),
+            }
+        });
+    };
+    let delete_entry = move |_: ()| {
+        let id = doing.of.with_untracked(|e| e.id.clone());
+        doing.deleting.set(true);
+        doing.delete_failed.set(None);
+        leptos::task::spawn_local(async move {
+            let got = match account.server() {
+                Ok((supa, s)) => supa.delete_contact(&s, &id).await,
+                Err(code) => Err(code),
+            };
+            doing.deleting.set(false);
+            match got {
+                // Already gone is what was wanted.
+                Ok(()) | Err(ErrorCode::W404) => {
+                    doing.delete_open.set(false);
+                    if look.picked.with_untracked(|p| p.as_ref() == Some(&id)) {
+                        look.back();
+                    }
+                    state.update(|b| {
+                        if let BookState::Ready(b) = b {
+                            b.entries.retain(|e| e.id != id);
+                            for e in &mut b.entries {
+                                if e.organisation.as_ref() == Some(&id) {
+                                    e.organisation = None;
+                                }
+                            }
+                        }
+                    });
+                    load();
+                }
+                Err(code) => doing.delete_failed.set(Some(code.as_str().into())),
+            }
+        });
+    };
+    let acts = Acts {
+        on_save: Callback::new(save_entry),
+        on_share: Callback::new(share),
+        on_note: Callback::new(note),
+        on_delete: Callback::new(delete_entry),
+    };
 
     let save = move |g: ManagedGroup| {
         groups.saving.set(true);
@@ -111,7 +311,7 @@ pub fn start(nav: Nav) -> Section {
                     };
                     match got {
                         // Already gone is what was wanted.
-                        Ok(()) | Err(wameedh_core::ErrorCode::W404) => {
+                        Ok(()) | Err(ErrorCode::W404) => {
                             state.update(|b| {
                                 if let BookState::Ready(b) = b {
                                     b.groups.retain(|g| g.id != id);
@@ -134,6 +334,7 @@ pub fn start(nav: Nav) -> Section {
     let contacts_screen = move |phone: bool| {
         view! {
             <Contacts state=state look=look groups=groups phone=phone offline=offline loaded_at=loaded_at
+                doing=doing acts=acts
                 on_retry=Callback::new(move |_| load())
                 on_back=Callback::new(move |_| phone_tool.set(None))
                 on_save=Callback::new(save)
@@ -141,6 +342,8 @@ pub fn start(nav: Nav) -> Section {
         }
     };
     Section {
+        contact_open: look.picked,
+        open_contact,
         contacts_screen: Callback::new(move |phone| contacts_screen(phone).into_any()),
     }
 }

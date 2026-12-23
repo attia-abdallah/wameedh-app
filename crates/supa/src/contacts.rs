@@ -1,5 +1,6 @@
-//! Contacts (P7.04, R117, R118): the book Sponsoring and External relations share, as the
-//! signed-in person sees it, and its groups, which only the app admin manages.
+//! Contacts (P7.04 to P7.06, R117, R118): the book Sponsoring and External relations share,
+//! as the signed-in person sees it, its contacts, which whoever writes adds and changes, and
+//! its groups, which only the app admin manages.
 
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -33,6 +34,9 @@ pub struct Group {
     pub read: bool,
     #[serde(default)]
     pub write: bool,
+    /// One of their own titles writes in it: a new contact starts there.
+    #[serde(default)]
+    pub own: bool,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -49,6 +53,10 @@ pub struct Entry {
     pub id: String,
     pub kind: Kind,
     pub name: String,
+    /// This person may change, share and delete it.
+    pub edit: bool,
+    /// They added it.
+    pub mine: bool,
     pub role: Option<String>,
     /// Its entry, when this person sees it.
     pub organisation: Option<String>,
@@ -69,13 +77,37 @@ pub struct Entry {
     pub years: Vec<Year>,
     /// The first written first.
     pub notes: Vec<Note>,
-    pub shared: Vec<String>,
+    pub shared: Vec<Reader>,
     /// Comes with club tickets (P7.12).
     pub tickets: Vec<String>,
 }
 
+/// Someone it is shared with, and their title.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Reader {
+    pub id: String,
+    pub name: String,
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub builtin: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum PartKind {
+    #[default]
+    Text,
+    Link,
+    /// Its value is `YYYY-MM-DD`.
+    Date,
+}
+
+/// A part of the writer's own (R78); its label can be empty.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Part {
+    #[serde(default)]
+    pub kind: PartKind,
     pub label: String,
     pub value: String,
 }
@@ -91,6 +123,11 @@ pub struct Year {
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Note {
+    #[serde(default)]
+    pub id: String,
+    /// This person wrote it.
+    #[serde(default)]
+    pub mine: bool,
     /// Missing once the account is deleted.
     #[serde(default)]
     pub by: Option<String>,
@@ -150,6 +187,73 @@ impl Supa {
         .map(|_| ())
     }
 
+    /// P7.06: adds a contact when it has no id, or changes it, and answers its id. `notes`:
+    /// this person's own, `(id, text)`, a new one without an id; one left out is deleted.
+    pub async fn save_contact(
+        &self,
+        session: &Session,
+        e: &Entry,
+        notes: &[(Option<String>, String)],
+    ) -> Result<String, ErrorCode> {
+        let entry = json!({
+            "id": (!e.id.is_empty()).then_some(&e.id), "kind": e.kind, "name": e.name,
+            "groups": e.groups, "organisation_name": e.organisation_name, "role": e.role,
+            "phone": e.phone, "email": e.email, "met": e.met, "speciality": e.speciality,
+            "interests": e.interests, "about": e.about, "how": e.how, "parts": e.parts,
+            "years": e.years.iter().map(|y| json!({ "year": y.year, "what": y.what })).collect::<Vec<_>>(),
+        });
+        let notes: Vec<_> = notes
+            .iter()
+            .map(|(id, body)| json!({ "id": id, "body": body }))
+            .collect();
+        let people: Vec<_> = e.shared.iter().map(|r| &r.id).collect();
+        let v = self
+            .rpc(
+                session,
+                "save_contact",
+                json!({ "entry": entry, "notes": notes, "people": people }),
+            )
+            .await?;
+        v.as_str().map(str::to_string).ok_or(ErrorCode::D500)
+    }
+
+    pub async fn add_contact_note(
+        &self,
+        session: &Session,
+        id: &str,
+        body: &str,
+    ) -> Result<(), ErrorCode> {
+        self.rpc(
+            session,
+            "add_contact_note",
+            json!({ "entry": id, "body": body }),
+        )
+        .await
+        .map(|_| ())
+    }
+
+    /// The whole list of who reads it besides its groups.
+    pub async fn share_contact(
+        &self,
+        session: &Session,
+        id: &str,
+        people: &[String],
+    ) -> Result<(), ErrorCode> {
+        self.rpc(
+            session,
+            "share_contact",
+            json!({ "id": id, "people": people }),
+        )
+        .await
+        .map(|_| ())
+    }
+
+    pub async fn delete_contact(&self, session: &Session, id: &str) -> Result<(), ErrorCode> {
+        self.rpc(session, "delete_contact", json!({ "id": id }))
+            .await
+            .map(|_| ())
+    }
+
     pub async fn delete_contact_group(&self, session: &Session, id: &str) -> Result<(), ErrorCode> {
         self.rpc(session, "delete_contact_group", json!({ "id": id }))
             .await
@@ -168,7 +272,9 @@ mod tests {
             "groups": [{ "id": "g", "name": "Sponsoring", "builtin": "sponsoring", "read": false, "write": true }],
             "entries": [
                 { "id": "a", "kind": "person", "name": "Samir Haddad", "organisation_name": "Brandt",
-                  "added_on": "2026-12-07", "groups": ["g"],
+                  "added_on": "2026-12-07", "groups": ["g"], "edit": true, "mine": true,
+                  "parts": [{ "kind": "date", "label": "Birthday", "value": "1990-03-14" }, { "label": "Speaks", "value": "French" }],
+                  "shared": [{ "id": "p", "name": "Rami Ziani", "title": "Media team", "builtin": "media_team" }],
                   "notes": [{ "on": "2026-12-08", "body": "Wants a visit" }] },
                 { "id": "b", "kind": "organisation", "name": "Brandt", "added_on": "2026-12-07",
                   "years": [{ "year": 2025, "what": "40 000 DA" }] }
@@ -177,6 +283,10 @@ mod tests {
         .unwrap();
         assert!(b.limited && b.manage.is_none());
         assert_eq!(b.entries[0].notes[0].by, None);
+        assert!(b.entries[0].edit && !b.entries[1].edit);
+        assert_eq!(b.entries[0].parts[0].kind, PartKind::Date);
+        assert_eq!(b.entries[0].parts[1].kind, PartKind::Text);
+        assert_eq!(b.entries[0].shared[0].name, "Rami Ziani");
         assert_eq!(b.entries[1].kind, Kind::Organisation);
         assert_eq!(b.entries[1].years[0].year, 2025);
     }
