@@ -26,6 +26,7 @@ You build one phase of Wameedh, alone, in your own git worktree and branch. abda
 
 ## The server and the database
 - `service_role` (the functions in `server/`) has no rights on a table unless a migration grants them. A server function that touches a table needs its grant, or a database function, and a test acting as `service_role` (see `supabase/tests/77_server_files.test.sql`).
+- The online tests' database gives `service_role` every right by default, the real one none. So a migration first takes everything back (`revoke all on public.x from service_role`), then grants what is used; otherwise a missing grant passes online and fails for real.
 - Deleting an account deletes nothing the person did or uploaded (23 Dec): never cascade the club's content from a profile.
 
 ## Limits
