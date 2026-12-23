@@ -1,0 +1,73 @@
+-- pgTAP tests: published workshops in Workshop management, and their archive, 23 Dec.
+begin;
+create extension if not exists pgtap with schema extensions;
+
+select plan(26);
+
+insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
+select ('00000000-0000-7000-8000-0000000072' || n)::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated',
+  'authenticated', name || '@example.com', '', now(), jsonb_build_object('full_name', full_name)
+from (values ('01', 'maker72', 'Maker Seventytwo'), ('02', 'went72', 'Went Seventytwo'),
+             ('03', 'other72', 'Other Seventytwo')) as u (n, name, full_name);
+insert into public.workshops (id, name, slug, created_by, published_at) values
+  ('00000000-0000-7000-8000-0000000072a1', 'Ahead 72', 'ahead-72', '00000000-0000-7000-8000-000000007201', now()),
+  ('00000000-0000-7000-8000-0000000072a2', 'Over 72', 'over-72', '00000000-0000-7000-8000-000000007201', now()),
+  ('00000000-0000-7000-8000-0000000072a3', 'Old 72', 'old-72', '00000000-0000-7000-8000-000000007201', now()),
+  ('00000000-0000-7000-8000-0000000072a4', 'Draft 72', null, '00000000-0000-7000-8000-000000007201', null);
+insert into public.workshop_sessions (workshop, position, day) values
+  ('00000000-0000-7000-8000-0000000072a1', 1, current_date - 5),
+  ('00000000-0000-7000-8000-0000000072a1', 2, current_date + 5),
+  ('00000000-0000-7000-8000-0000000072a2', 1, current_date - 3),
+  ('00000000-0000-7000-8000-0000000072a3', 1, current_date - 40);
+insert into public.workshop_applications (workshop, person, status) values
+  ('00000000-0000-7000-8000-0000000072a2', '00000000-0000-7000-8000-000000007202', 'accepted'),
+  ('00000000-0000-7000-8000-0000000072a3', '00000000-0000-7000-8000-000000007202', 'accepted');
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000007201", "role": "authenticated"}';
+select is(jsonb_path_query_array(public.workshop_management(), '$.published[*].name'), '["Ahead 72", "Over 72"]'::jsonb, 'published workshops stay, what comes next first');
+select is(public.workshop_management() #>> '{published,0,next}', (current_date + 5)::text, 'with the next session');
+select is(public.workshop_management() #>> '{published,0,done}', 'false', 'not done yet');
+select is(public.workshop_management() #>> '{published,1,done}', 'true', 'done once its last session is over');
+select is(public.workshop_management() #>> '{published,1,applied}', '1', 'how many applied');
+select is(jsonb_path_query_array(public.workshop_management(), '$.archive[*].name'), '["Old 72"]'::jsonb, 'by itself, 30 days after');
+select is(jsonb_path_query_array(public.workshop_management(), '$.drafts[*].name'), '["Draft 72"]'::jsonb, 'a draft is a draft');
+select throws_ok($$ select public.archive_workshop('00000000-0000-7000-8000-0000000072a1', true) $$, '22023', null, 'not with sessions ahead');
+select throws_ok($$ select public.archive_workshop('00000000-0000-7000-8000-0000000072a4', true) $$, 'P0002', null, 'nor a draft');
+
+set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000007203", "role": "authenticated"}';
+select is(public.workshop_management() -> 'published', '[]'::jsonb, 'someone else sees none');
+select is(public.workshop_management() -> 'archive', '[]'::jsonb, 'nor the archive');
+select throws_ok($$ select public.archive_workshop('00000000-0000-7000-8000-0000000072a2', true) $$, '42501', null, 'nor archives');
+select lives_ok($$ select public.workshop_page('over-72') $$, 'its page opens while it is not archived');
+select is(jsonb_array_length(jsonb_path_query_array(public.workshops_week(current_date - 3), '$.items[*] ? (@.name == "Over 72")')), 1, 'and it is in the week');
+
+set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000007201", "role": "authenticated"}';
+select lives_ok($$ select public.archive_workshop('00000000-0000-7000-8000-0000000072a2', true) $$, 'archived by hand');
+select is(jsonb_path_query_array(public.workshop_management(), '$.archive[*].name'), '["Over 72", "Old 72"]'::jsonb, 'in the archive, latest first');
+select lives_ok($$ select public.workshop_page('over-72') $$, 'who works on it still opens it');
+
+set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000007203", "role": "authenticated"}';
+select throws_ok($$ select public.workshop_page('over-72') $$, 'P0002', null, 'its page is gone for the others');
+select is(jsonb_array_length(jsonb_path_query_array(public.workshops_week(current_date - 3), '$.items[*] ? (@.name == "Over 72")')), 0, 'and from the week');
+select ok(not public.search_workshops('over 72')::text like '%Over 72%', 'and from the search');
+
+set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000007202", "role": "authenticated"}';
+select lives_ok($$ select public.workshop_page('over-72') $$, 'who took part keeps it');
+select ok(public.search_workshops('over 72')::text like '%Over 72%', 'and finds it');
+
+set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000007201", "role": "authenticated"}';
+select lives_ok($$ select public.archive_workshop('00000000-0000-7000-8000-0000000072a3', false) $$, 'brought back');
+select ok(jsonb_path_exists(public.workshop_management(), '$.published[*] ? (@.name == "Old 72")'), 'it stays, however old');
+
+reset role;
+insert into public.workshop_sessions (workshop, position, day) values ('00000000-0000-7000-8000-0000000072a2', 2, current_date + 9);
+set local role authenticated;
+select ok(jsonb_path_exists(public.workshop_management(), '$.published[*] ? (@.name == "Over 72" && @.done == false)'), 'a new session ahead brings it back');
+
+set local role anon;
+set local request.jwt.claims = '{"role": "anon"}';
+select throws_ok($$ select public.archive_workshop('00000000-0000-7000-8000-0000000072a2', true) $$, '42501', null, 'not signed out');
+
+select * from finish();
+rollback;
