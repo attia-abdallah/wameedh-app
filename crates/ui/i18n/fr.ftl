@@ -1326,6 +1326,16 @@ we-line-published-all = Publié. Les 8 parties sont remplies
 we-preview = Aperçu
 we-publish = Publier
 we-delete = Supprimer le brouillon
+we-delete-posted = Supprimer l’atelier
+we-delete-title = Supprimer { $name } ?
+we-delete-applied = { $n ->
+    [one] 1 personne a candidaté : sa candidature est supprimée aussi, et elle n’est pas prévenue.
+   *[other] { $n } personnes ont candidaté : leurs candidatures sont supprimées aussi, et personne n’est prévenu.
+}
+we-delete-pictures = { $n ->
+    [one] Sa photo reste dans Médias.
+   *[other] Ses { $n } photos et vidéos restent dans Médias.
+}
 wm-deleted = { $name } supprimé.
 wm-delete-failed = { $name } n’a pas été supprimé. Réessaie. Erreur { $code }
 wp-missing = { $n ->
@@ -1384,6 +1394,10 @@ wh-nothing-on = Rien { $day }
 wh-next = Ensuite : { $day }, { $name } à { $time }.
 wh-offline = Tu es hors ligne. Cette semaine date de { $time } aujourd’hui. Tes tickets s’ouvrent toujours
 wh-error = Les ateliers de la semaine n’ont pas chargé
+wh-show-all = Tous
+wh-none = Aucun atelier pour l’instant
+wh-error-all = Les ateliers n’ont pas chargé
+wh-offline-all = Tu es hors ligne. Les ateliers datent de { $time } aujourd’hui. Tes tickets s’ouvrent toujours
 wh-show-week = Semaine
 wh-show-month = Mois
 wh-previous-month = Mois précédent
@@ -1485,7 +1499,7 @@ st-error = Ta candidature n’a pas chargé
 wpg-error = Cet atelier n’a pas chargé
 wpg-gone = Cet atelier n’est plus là
 wpg-gone-body = Il a peut-être été retiré, ou le lien est mal saisi. Erreur W-404
-wpg-see-week = Voir les ateliers de la semaine
+wpg-see-week = Voir les ateliers
 wh-day-0 = lundi
 wh-day-1 = mardi
 wh-day-2 = mercredi
@@ -2084,7 +2098,6 @@ mf-and = { $a } et { $b }
 mf-w-rating = note { $list }
 mf-w-with = avec { $names }
 mf-w-from = de { $names }
-mf-add-album = Ajouter un album
 mf-w-by = par { $name }
 mf-line = { $words }. { $n } sur { $total }
 mf-line-order = { $words }. { $what }

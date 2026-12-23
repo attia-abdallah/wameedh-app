@@ -1403,8 +1403,11 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .wh-caption { color: var(--copy); }
 .wh-loading { display: flex; flex-direction: column; gap: var(--space-16); }
 .wh-skel { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12); border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline); }
-.wh-skel-picture { inline-size: 310px; max-inline-size: 100%; block-size: 176px; border-radius: 12px; }
-.wh-skel-line { inline-size: 220px; block-size: 14px; border-radius: 6px; }
+.wh-skel-line { inline-size: 220px; max-inline-size: 100%; block-size: 16px; border-radius: 6px; }
+.wh-skel-long { inline-size: 420px; max-inline-size: 100%; block-size: 12px; border-radius: 6px; }
+.wh-skel-time { inline-size: 44px; block-size: 10px; border-radius: 6px; }
+.wh-skel-day { inline-size: 56px; block-size: 20px; border-radius: 6px; margin-block-end: var(--space-8); }
+.wh-skel-fill { inline-size: 100%; block-size: 12px; border-radius: 6px; }
 .wh-skel-short { inline-size: 160px; block-size: 10px; border-radius: 6px; }
 /* The phone (73:26936): 16 in; the day strip (raised for the chosen day, radius 12); the
    chosen day's sessions by time, a 2 px line before each, bright for "you're in". */
@@ -1426,6 +1429,15 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .wh-item-in { box-shadow: inset 3px 0 0 var(--ink); padding-inline-start: var(--space-16); }
 [dir="rtl"] .wh-item-in { box-shadow: inset -3px 0 0 var(--ink); }
 .wh-phone .state-block { margin-block-start: var(--space-32); }
+/* P1.01 All (924:97082, 924:97293): wide boxes, one under the other, 16 between. */
+.wh-boxes { display: flex; flex-direction: column; gap: var(--space-16); }
+.wh-box { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-16); border-radius: 20px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--hairline); overflow-wrap: anywhere; }
+.wh-box:hover { background: var(--raised); }
+.wh-box:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wh-box-skel { cursor: default; gap: var(--space-12); pointer-events: none; }
+.wh-stops { display: flex; margin-block-start: var(--space-8); }
+.wh-stop { position: relative; flex: 0 1 92px; min-inline-size: 0; padding-block-start: 20px; color: var(--copy); }
+.wh-past { margin: var(--space-8) 0 0; color: var(--ink); }
 /* P1.01 week or month (826:405, 827:336, 828:631, 828:433). */
 .wh-switch { flex: none; }
 .wh-head:not(.wh-head-phone) .wh-switch { margin-inline-end: var(--space-8); }
@@ -1936,6 +1948,7 @@ button.rv-hint:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .mf-panel h2 { margin: 0 0 var(--space-16); }
 .mf { inline-size: 100%; display: flex; flex-direction: column; gap: var(--space-16); text-align: start; }
 .mf-panel .mf { gap: var(--space-12); flex: 1; min-block-size: 0; overflow-y: auto; margin-inline: calc(-1 * var(--space-20)); padding-inline: var(--space-20); box-sizing: content-box; }
+.mf-album { min-block-size: 44px; padding-block: var(--space-8); }
 .mf-albums { max-block-size: 240px; overflow-y: auto; border: 1px solid var(--hairline); border-radius: var(--radius-control); padding-block: var(--space-4); }
 .mf-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); }
 .mf-two > :only-child { grid-column: 1 / -1; }

@@ -30,8 +30,8 @@ pub enum WmState {
     Ready(Management),
 }
 
-/// A draft just deleted (838:1316). It leaves the list at once; the database deletes it
-/// when Undo is over, so closing the app before that keeps it.
+/// A workshop just deleted, a draft (838:1316) or a posted one. It leaves the list at once;
+/// the database deletes it when Undo is over, so closing the app before that keeps it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DeletedDraft {
     pub id: String,
@@ -177,6 +177,8 @@ pub fn WorkshopManagement(
             && !matches!(d.step, DeleteStep::Failed(_))
         {
             m.drafts.retain(|x| x.id != d.id);
+            m.published.retain(|x| x.id != d.id);
+            m.archive.retain(|x| x.id != d.id);
         }
         match now {
             WmState::Loading => view! {
@@ -398,7 +400,7 @@ pub fn WorkshopManagement(
                 <h1 class="t-large-title">{title}</h1>
                 {move || (!phone && !archive_open.get()).then(new_button)}
             </div>
-            {move || (!archive_open.get()).then(note)}
+            {note}
             {archive_note}
             {move || (phone && !archive_open.get()).then(new_button)}
             {body}

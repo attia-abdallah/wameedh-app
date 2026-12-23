@@ -1329,6 +1329,16 @@ we-line-published-all = Published. All 8 parts filled
 we-preview = Preview
 we-publish = Publish
 we-delete = Delete the draft
+we-delete-posted = Delete the workshop
+we-delete-title = Delete { $name }?
+we-delete-applied = { $n ->
+    [one] 1 person applied: their application is deleted too, and they aren’t told.
+   *[other] { $n } people applied: their applications are deleted too, and nobody is told.
+}
+we-delete-pictures = { $n ->
+    [one] Its picture stays in Media.
+   *[other] Its { $n } pictures and videos stay in Media.
+}
 wm-deleted = { $name } deleted.
 wm-delete-failed = { $name } wasn’t deleted. Try again. Error { $code }
 wp-missing = { $n ->
@@ -1387,6 +1397,10 @@ wh-nothing-on = Nothing on { $day }
 wh-next = Next: { $day }, { $name } at { $time }.
 wh-offline = You’re offline. This week is from { $time } today. Your tickets still open
 wh-error = This week’s workshops didn’t load
+wh-show-all = All
+wh-none = No workshops yet
+wh-error-all = The workshops didn’t load
+wh-offline-all = You’re offline. The workshops are from { $time } today. Your tickets still open
 wh-show-week = Week
 wh-show-month = Month
 wh-previous-month = Previous month
@@ -1488,7 +1502,7 @@ st-error = Your application didn’t load
 wpg-error = This workshop didn’t load
 wpg-gone = This workshop isn’t here anymore
 wpg-gone-body = It may have been removed, or the link is mistyped. Error W-404
-wpg-see-week = See this week’s workshops
+wpg-see-week = See the workshops
 wh-day-0 = Monday
 wh-day-1 = Tuesday
 wh-day-2 = Wednesday
@@ -2063,7 +2077,6 @@ mf-and = { $a } and { $b }
 mf-w-rating = rating { $list }
 mf-w-with = with { $names }
 mf-w-from = from { $names }
-mf-add-album = Add an album
 mf-w-by = by { $name }
 mf-line = { $words }. { $n } of { $total }
 mf-line-order = { $words }. { $what }

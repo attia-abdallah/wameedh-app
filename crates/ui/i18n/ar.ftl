@@ -1344,6 +1344,20 @@ we-line-published-all = منشور. الأجزاء الثمانية مكتملة
 we-preview = معاينة
 we-publish = نشر
 we-delete = احذف المسودة
+we-delete-posted = احذف الورشة
+we-delete-title = حذف { $name }؟
+we-delete-applied = { $n ->
+    [one] سجّل شخص واحد: يُحذف تسجيله أيضًا ولا يُبلَّغ.
+    [two] سجّل شخصان: يُحذف تسجيلاهما أيضًا ولا يُبلَّغان.
+    [few] سجّل { $n } أشخاص: تُحذف تسجيلاتهم أيضًا ولا يُبلَّغ أحد.
+    [many] سجّل { $n } شخصًا: تُحذف تسجيلاتهم أيضًا ولا يُبلَّغ أحد.
+   *[other] سجّل { $n } شخص: تُحذف تسجيلاتهم أيضًا ولا يُبلَّغ أحد.
+}
+we-delete-pictures = { $n ->
+    [one] تبقى صورتها في الوسائط.
+    [two] تبقى صورتاها في الوسائط.
+   *[other] تبقى صورها ومقاطعها في الوسائط، وعددها { $n }.
+}
 wm-deleted = حُذفت { $name }.
 wm-delete-failed = لم تُحذف { $name }. حاول مجددًا. الخطأ { $code }
 wp-missing = { $n ->
@@ -1404,6 +1418,10 @@ wh-nothing-on = لا شيء يوم { $day }
 wh-next = التالي: { $day }، { $name } على { $time }.
 wh-offline = أنت غير متصل. هذا الأسبوع كما حُمّل على { $time } اليوم. تذاكرك ما زالت تُفتح
 wh-error = لم تُحمَّل ورشات هذا الأسبوع
+wh-show-all = الكل
+wh-none = لا ورشات بعد
+wh-error-all = لم تُحمَّل الورشات
+wh-offline-all = أنت غير متصل. الورشات كما حُمّلت على { $time } اليوم. تذاكرك ما زالت تُفتح
 wh-show-week = أسبوع
 wh-show-month = شهر
 wh-previous-month = الشهر السابق
@@ -1498,7 +1516,7 @@ st-error = لم يُحمّل طلبك
 wpg-error = لم تُحمَّل هذه الورشة
 wpg-gone = هذه الورشة لم تعد هنا
 wpg-gone-body = ربما حُذفت، أو أن الرابط مكتوب خطأ. خطأ W-404
-wpg-see-week = ورشات هذا الأسبوع
+wpg-see-week = اعرض الورشات
 wh-day-0 = الاثنين
 wh-day-1 = الثلاثاء
 wh-day-2 = الأربعاء
@@ -2133,7 +2151,6 @@ mf-and = { $a } و{ $b }
 mf-w-rating = التقييم { $list }
 mf-w-with = مع { $names }
 mf-w-from = من { $names }
-mf-add-album = أضف ألبومًا
 mf-w-by = بعدسة { $name }
 mf-line = { $words }. { $n } من { $total }
 mf-line-order = { $words }. { $what }

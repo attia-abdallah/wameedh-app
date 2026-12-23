@@ -484,14 +484,6 @@ fn Fields(
         finder.words.set(String::new());
         adding.set(false);
     });
-    // Those not chosen yet.
-    let left = Memo::new(move |_| {
-        let on = filter.albums.get();
-        let mut all = albums.get();
-        all.retain(|(id, _)| !on.iter().any(|(o, _)| o == id));
-        all
-    });
-    let choosing = RwSignal::new(false);
     let off = move |name: String, on_click: Callback<()>| {
         let mut a = FluentArgs::new();
         a.set("name", name.clone());
@@ -535,24 +527,28 @@ fn Fields(
             <Show when=move || !albums.with(Vec::is_empty)>
                 <div class="mf-group" role="group" aria-label=tr("md-albums")>
                     <span class="t-label">{tr("md-albums")}</span>
-                    {move || filter.albums.get().into_iter().map(|(id, name)| {
-                        off(name, Callback::new(move |_| filter.albums.update(|v| v.retain(|(q, _)| *q != id))))
-                    }).collect_view()}
-                    <Show when=move || !left.with(Vec::is_empty)>
-                        <Button label=tr("mf-add-album") kind=ButtonKind::Quiet
-                            on_click=Callback::new(move |_| choosing.update(|o| *o = !*o)) />
-                        <Show when=move || choosing.get()>
-                            <div class="mf-albums" role="group" aria-label=tr("mf-add-album")>
-                                {move || left.get().into_iter().map(|a| {
-                                    let name = a.1.clone();
-                                    view! {
-                                        <button type="button" class="menu-row t-body"
-                                            on:click=move |_| filter.albums.update(|v| v.push(a.clone()))><span>{name}</span></button>
-                                    }
-                                }).collect_view()}
-                            </div>
-                        </Show>
-                    </Show>
+                    <div class="mf-albums">
+                        {move || albums.get().into_iter().map(|a| {
+                            let (id, name) = a.clone();
+                            view! {
+                                <label class="wt-person mf-album">
+                                    <input type="checkbox" class="check-input"
+                                        prop:checked=move || filter.albums.with(|v| v.iter().any(|(q, _)| *q == id))
+                                        on:change=move |ev| {
+                                            let on = event_target_checked(&ev);
+                                            filter.albums.update(|v| {
+                                                v.retain(|(q, _)| *q != a.0);
+                                                if on {
+                                                    v.push(a.clone());
+                                                }
+                                            });
+                                        } />
+                                    <span class="check-box" aria-hidden="true"><IconView icon=Icon::Check size=18 /></span>
+                                    <span class="t-body wt-name">{name}</span>
+                                </label>
+                            }
+                        }).collect_view()}
+                    </div>
                 </div>
             </Show>
             <div class="mf-group">

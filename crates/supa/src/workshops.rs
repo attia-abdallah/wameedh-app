@@ -363,6 +363,11 @@ pub struct Editor {
     pub closes_hours: Option<u32>,
     #[serde(default)]
     pub published: bool,
+    /// How many applied, and how many pictures and videos its album has.
+    #[serde(default)]
+    pub applied: u32,
+    #[serde(default)]
+    pub pictures: u32,
     /// May change the parts (the workshops power, edit, or its creator).
     #[serde(default)]
     pub can_edit: bool,
@@ -606,6 +611,15 @@ impl Supa {
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
     }
 
+    /// P1.01: every workshop the reader can see, what comes next first and what is over last.
+    pub async fn workshops_all(
+        &self,
+        session: Option<&Session>,
+    ) -> Result<Vec<WorkshopPage>, ErrorCode> {
+        let v = self.rpc_as(session, "workshops_all", json!({})).await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
     /// P1.02: the workshops that hold every word; `when` is "", "week", "month" or "past".
     pub async fn search_workshops(
         &self,
@@ -810,10 +824,16 @@ impl Supa {
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
     }
 
-    pub async fn delete_draft(&self, session: &Session, id: &str) -> Result<(), ErrorCode> {
-        self.rpc(session, "delete_draft", json!({ "workshop": id }))
-            .await
-            .map(|_| ())
+    /// P1.12: deletes a workshop, a draft or a posted one, through the server: what
+    /// applicants sent goes to the club Drive's trash. Its pictures stay in Media.
+    pub async fn delete_workshop(&self, session: &Session, id: &str) -> Result<(), ErrorCode> {
+        self.call(
+            session,
+            "drive/complete",
+            json!({ "purpose": "workshop_delete", "workshop": id }),
+        )
+        .await
+        .map(|_| ())
     }
 
     /// Archives a published workshop that is done, or brings it back.

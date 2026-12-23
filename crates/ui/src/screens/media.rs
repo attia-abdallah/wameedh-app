@@ -66,13 +66,12 @@ pub struct MediaTools {
     pub limits: Option<Callback<()>>,
 }
 
-/// What All's filter offers: the albums that have something in them.
+/// What All's filter offers: every album, to tick as many as one wants.
 pub fn album_names(s: &MediaState) -> Vec<(String, String)> {
     match s {
         MediaState::Ready(h) => h
             .albums
             .iter()
-            .filter(|a| a.pictures + a.videos > 0)
             .map(|a| (a.id.clone(), a.name.clone()))
             .collect(),
         _ => Vec::new(),

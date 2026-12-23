@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(26);
+select plan(29);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
 select ('00000000-0000-7000-8000-0000000072' || n)::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated',
@@ -48,12 +48,22 @@ select is(jsonb_path_query_array(public.workshop_management(), '$.archive[*].nam
 select lives_ok($$ select public.workshop_page('over-72') $$, 'who works on it still opens it');
 
 set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000007203", "role": "authenticated"}';
-select throws_ok($$ select public.workshop_page('over-72') $$, 'P0002', null, 'its page is gone for the others');
+select is(public.workshop_page('over-72') ->> 'status', 'past', 'its page stays for anyone it was meant for, and says when it took place');
+reset role;
+update public.workshops set audience = '{"see": {"mode": "conditions", "groups": [[{"on": "question", "key": "igee_student", "op": "is", "value": true}]]}, "apply": {"mode": "same"}}'
+ where id = '00000000-0000-7000-8000-0000000072a2';
+set local role authenticated;
+select throws_ok($$ select public.workshop_page('over-72') $$, 'P0002', null, 'gone for whoever it was never meant for');
+reset role;
+update public.workshops set audience = null where id = '00000000-0000-7000-8000-0000000072a2';
+set local role authenticated;
+select ok(not jsonb_path_exists(public.workshops_all(), '$[*] ? (@.name == "Over 72")'), 'it leaves All');
 select is(jsonb_array_length(jsonb_path_query_array(public.workshops_week(current_date - 3), '$.items[*] ? (@.name == "Over 72")')), 0, 'and from the week');
 select ok(not public.search_workshops('over 72')::text like '%Over 72%', 'and from the search');
 
 set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000007202", "role": "authenticated"}';
 select lives_ok($$ select public.workshop_page('over-72') $$, 'who took part keeps it');
+select ok(jsonb_path_exists(public.workshops_all(), '$[*] ? (@.name == "Over 72")'), 'and it stays in their All');
 select ok(public.search_workshops('over 72')::text like '%Over 72%', 'and finds it');
 
 set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000007201", "role": "authenticated"}';

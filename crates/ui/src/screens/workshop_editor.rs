@@ -27,8 +27,8 @@ use wameedh_supa::workshops::{Editor, PARTS};
 
 use crate::app::Ui;
 use crate::controls::{
-    Button, ButtonKind, ChoiceMenu, IconButton, ListCard, ListRow, RowEnd, SkeletonRow, StateBlock,
-    TextArea, TextField,
+    Button, ButtonKind, ChoiceMenu, IconButton, ListCard, ListRow, RowEnd, Sheet, SkeletonRow,
+    StateBlock, TextArea, TextField,
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
@@ -294,11 +294,13 @@ pub fn WorkshopEditor(
     /// Missing parts sent as tickets.
     tickets: crate::screens::part_tickets::TicketsForm,
     on_send_tickets: Callback<crate::screens::part_tickets::Tickets>,
-    /// Deletes the draft, from its more menu; a published workshop has no such menu.
+    /// Deletes the workshop, from its more menu; a posted one that people applied to asks
+    /// first (23 Dec).
     on_delete: Callback<()>,
     /// `#we-more`: the menu open.
     #[prop(optional)]
     menu_shown: bool,
+    #[prop(optional)] delete_shown: bool,
     /// No connection: Basics keeps the changes and saves them when it's back (140:11800).
     #[prop(optional, into)]
     offline: Signal<bool>,
@@ -458,17 +460,54 @@ pub fn WorkshopEditor(
         !publish.open.get()
             && publish.state.get() == crate::screens::publish::PublishState::Publishing
     });
-    // The more menu (830:696, 831:877): Delete the draft, undone from the list for 6 seconds.
+    // The more menu (830:696, 831:877): Delete, undone from the list for 6 seconds. Once
+    // people applied, or it has pictures, it says first what goes and what stays.
+    let owned = move || match state.get() {
+        WeState::Ready(e) if e.can_edit => Some(e),
+        _ => None,
+    };
+    // `#we-posteddelete` shows it.
+    let deleting = RwSignal::new(delete_shown);
+    let delete_title = Signal::derive(move || {
+        let mut a = FluentArgs::new();
+        a.set("name", owned().map(|e| e.name.clone()).unwrap_or_default());
+        t(ui.lang.get(), "we-delete-title", Some(&a))
+    });
+    let delete_body = Signal::derive(move || {
+        let lang = ui.lang.get();
+        owned()
+            .map(|e| {
+                [
+                    ("we-delete-applied", e.applied),
+                    ("we-delete-pictures", e.pictures),
+                ]
+                .into_iter()
+                .filter(|(_, n)| *n > 0)
+                .map(|(key, n)| {
+                    let mut a = FluentArgs::new();
+                    a.set("n", n);
+                    t(lang, key, Some(&a))
+                })
+                .collect::<Vec<_>>()
+                .join(" ")
+            })
+            .unwrap_or_default()
+    });
     let menu_open = RwSignal::new(menu_shown);
     let action = RwSignal::new(String::new());
     Effect::new(move |_| {
         if action.get() == "delete" {
             action.set(String::new());
-            on_delete.run(());
+            if untrack(owned).is_some_and(|e| e.applied + e.pictures > 0) {
+                deleting.set(true);
+            } else {
+                on_delete.run(());
+            }
         }
     });
     let more = move || {
-        ready().map(|e| {
+        owned().map(|e| {
+            let delete = if e.published { "we-delete-posted" } else { "we-delete" };
             let lang = ui.lang.get();
             let mut a = FluentArgs::new();
             a.set("name", e.name.clone());
@@ -477,7 +516,7 @@ pub fn WorkshopEditor(
                     <IconButton icon=Icon::More label=t(lang, "pq-more", Some(&a))
                         on_click=Callback::new(move |_| menu_open.update(|o| *o = !*o)) />
                     <ChoiceMenu title=e.name.clone() value=action open=menu_open phone=Signal::stored(phone)
-                        options=Signal::stored(vec![("delete".to_string(), t(lang, "we-delete", None))]) />
+                        options=Signal::stored(vec![("delete".to_string(), t(lang, delete, None))]) />
                 </span>
             }
         })
@@ -588,6 +627,14 @@ pub fn WorkshopEditor(
         </Show>
         <crate::screens::publish::PublishDialog form=publish missing=missing on_publish=on_publish />
         <crate::screens::part_tickets::TicketsSheet form=tickets on_send=on_send_tickets />
+        <Sheet open=deleting title=delete_title body=delete_body form=true confirm_dialog=true actions_start=true
+            actions=Box::new(move || view! {
+                <Button label=tr("ws-keep") kind=ButtonKind::Quiet on_click=Callback::new(move |_| deleting.set(false)) />
+                <Button label=tr("pq-delete") kind=ButtonKind::Destructive on_click=Callback::new(move |_| {
+                    deleting.set(false);
+                    on_delete.run(());
+                }) />
+            }.into_any()) />
     }
 }
 
@@ -717,6 +764,7 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
     let all = state == "allfilled";
     let editor: Editor = serde_json::from_value(serde_json::json!({
         "id": "w", "name": "Embedded Systems",
+        "published": state.starts_with("posted"), "applied": 24, "pictures": 146,
         "summary": "Program an STM32 from blinking an LED to reading sensors over I2C.",
         "description": "Three sessions in A103. Bring a laptop with STM32CubeIDE installed; boards are lent by logistics and returned at the end of each session.",
         "audience": { "see": { "mode": "accounts" }, "apply": { "mode": "members" } },
@@ -820,7 +868,8 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
             _ => PublishState::Ready,
         });
     }
-    let menu_shown = state == "more";
+    let menu_shown = matches!(state.as_str(), "more" | "postedmore");
+    let delete_shown = state == "posteddelete";
     let tickets = crate::screens::part_tickets::TicketsForm::new();
     if screen == "we" && state.starts_with("ticket") {
         crate::screens::part_tickets::sample(&tickets, &state);
@@ -847,7 +896,7 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
                 on_delete_group=Callback::new(|_| ()) seats=seats on_save_seats=Callback::new(|_| ())
                 form=form on_save_form=Callback::new(|_| ()) publish=publish on_publish=Callback::new(|_| ())
                 tickets=tickets on_send_tickets=Callback::new(|_| ())
-                on_delete=Callback::new(|_| ()) menu_shown=menu_shown offline=is_offline
+                on_delete=Callback::new(|_| ()) menu_shown=menu_shown delete_shown=delete_shown offline=is_offline
                 on_retry=Callback::new(|_| ()) on_back=Callback::new(|_| ()) />
         }
     };

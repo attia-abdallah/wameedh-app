@@ -7,6 +7,7 @@
 //! the power, it lets them edit that part of that workshop and nothing else (903:154262,
 //! 903:154526; phone 903:154784, 903:154918). And Workshop management sends a draft's
 //! tickets from its list: its missing parts and who has each (904:96584, phone 904:96777).
+//! Send to someone else is on a ticket already sent too: whoever has it keeps it.
 
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
@@ -482,10 +483,15 @@ pub fn TicketsSheet(form: TicketsForm, on_send: Callback<Tickets>) -> impl IntoV
                 {failed}
                 <Show when=move || !nobody.get()><div class="wp-list wt-list">{rows}</div></Show>
                 <Show when=move || searching.get()
-                    fallback=move || picking.get().then(|| view! {
+                    fallback=move || form.sheet.with(|s| matches!(s, TicketSheet::Pick(_) | TicketSheet::Sent(_))).then(|| view! {
                         <div class="wt-else">
                             <Button label=Signal::derive(move || t(ui.lang.get(), "wt-else", None)) kind=ButtonKind::Quiet
-                                on_click=Callback::new(move |_| form.adding.set(true)) />
+                                on_click=Callback::new(move |_| {
+                                    if let TicketSheet::Sent(key) = form.sheet.get_untracked() {
+                                        form.show(TicketSheet::Pick(key));
+                                    }
+                                    form.adding.set(true);
+                                }) />
                         </div>
                     })>
                     <PersonSearch finder=form.finder

@@ -15,20 +15,55 @@
 //! phone): the week stays the default; the month shows its weeks from Saturday. A session
 //! over several days is one bar across them, like Google Calendar; on a phone it opens the
 //! chosen day's list under "Days".
+//!
+//! All (abdallah, 23 Dec; Figma 924:97082 PC, 924:97293 phone) comes first: every workshop as
+//! a wide box, what comes next before the rest and what is over under "Past". A box says
+//! what it is, when it is next and where applying stands, with its sessions along the
+//! copper trace. The view last chosen opens next time; each loads in its own shape.
 
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_core::date::{Day, week_heads};
-use wameedh_supa::workshops::{Month, Week, WeekItem};
+use wameedh_supa::workshops::{Month, Week, WeekItem, WorkshopPage};
 
 use crate::app::Ui;
 use crate::controls::{Button, ButtonKind, StateBlock};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
+use crate::screens::workshop_page::{footer_line, session_when};
+
+/// What Workshops shows.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Shows {
+    #[default]
+    All,
+    Week,
+    Month,
+}
+
+impl Shows {
+    /// As the device remembers it.
+    pub fn key(self) -> &'static str {
+        match self {
+            Shows::All => "all",
+            Shows::Week => "week",
+            Shows::Month => "month",
+        }
+    }
+
+    pub fn from_key(key: &str) -> Self {
+        match key {
+            "week" => Shows::Week,
+            "month" => Shows::Month,
+            _ => Shows::All,
+        }
+    }
+}
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum WeekState {
+    All(Vec<WorkshopPage>),
     Loading,
     Error(String),
     Ready(Box<Week>),
@@ -183,6 +218,213 @@ fn bars_over(items: &[WeekItem], days: &[Day]) -> Vec<(WeekItem, usize, usize, u
         .collect()
 }
 
+/// A workshop's sessions as the week has them, for the search while offline.
+pub fn page_items(p: &WorkshopPage) -> Vec<WeekItem> {
+    let several = p.sessions.len() > 1;
+    let status = match p.applied.as_deref() {
+        Some("accepted") => "in",
+        _ => p.status.as_str(),
+    };
+    p.sessions
+        .iter()
+        .enumerate()
+        .filter_map(|(i, s)| {
+            Some(WeekItem {
+                workshop: p.id.clone(),
+                name: p.name.clone(),
+                slug: p.slug.clone(),
+                session: several.then_some(i as u32 + 1),
+                title: s.title.clone(),
+                day: s.day.clone()?,
+                ends_day: s.ends_day.clone(),
+                starts: s.starts.clone(),
+                room: s.room.clone().or_else(|| p.room.clone()),
+                status: status.into(),
+            })
+        })
+        .collect()
+}
+
+/// "Tue 8 Dec, 14:00, A103": the next session, or the one under way.
+pub fn next_when(lang: Lang, p: &WorkshopPage) -> Option<String> {
+    if p.status == "past" {
+        return None;
+    }
+    let s = p.sessions.iter().find(|s| {
+        s.ends_day
+            .as_deref()
+            .or(s.day.as_deref())
+            .is_some_and(|d| d >= p.today.as_str())
+    });
+    let sep = if lang == Lang::Ar { "، " } else { ", " };
+    let when = s.map(|s| session_when(lang, s));
+    let room = s
+        .and_then(|s| s.room.clone())
+        .or_else(|| p.room.clone())
+        .filter(|r| !r.is_empty());
+    Some(
+        [when, room]
+            .into_iter()
+            .flatten()
+            .collect::<Vec<_>>()
+            .join(sep),
+    )
+    .filter(|l| !l.is_empty())
+}
+
+/// "Closes tonight", "You're in", "Took place 8 to 13 Dec".
+pub fn stands(lang: Lang, p: &WorkshopPage) -> String {
+    if p.status == "past" {
+        return footer_line(lang, p);
+    }
+    let key = match (p.applied.as_deref(), p.status.as_str()) {
+        (Some("accepted"), _) => "se-in",
+        (Some("waiting"), _) => "se-waiting",
+        (Some(_), _) => "se-applied",
+        (_, "tonight") => "se-tonight",
+        (_, "full") => "wpg-full",
+        (_, "members") => "wpg-for-members",
+        (_, "chosen") => "wpg-for-chosen",
+        (_, "set") => "wpg-for-set",
+        (_, "closed") => "se-closed",
+        _ => "se-open",
+    };
+    t(lang, key, None)
+}
+
+/// Its sessions along the trace: two to four of them, each day under its via, filled once
+/// it's over. More than that is a line: "Six sessions, 8 Dec to 20 Jan".
+fn sessions_view(lang: Lang, p: &WorkshopPage) -> Option<AnyView> {
+    if p.status == "past" || p.sessions.len() < 2 {
+        return None;
+    }
+    let days: Vec<(Day, bool)> = p
+        .sessions
+        .iter()
+        .filter_map(|s| {
+            let last = s.ends_day.as_ref().or(s.day.as_ref())?;
+            Some((Day::parse(s.day.as_deref()?)?, *last < p.today))
+        })
+        .collect();
+    if days.len() == p.sessions.len() && days.len() <= 4 {
+        let stops = days
+            .into_iter()
+            .map(|(d, over)| {
+                view! {
+                    <span class="t-caption wh-stop">
+                        <span class="wh-via" class:wh-via-over=over aria-hidden="true"></span>
+                        {day_month(lang, d)}
+                    </span>
+                }
+            })
+            .collect_view();
+        return Some(view! { <span class="wh-stops">{stops}</span> }.into_any());
+    }
+    let mut a = FluentArgs::new();
+    a.set("n", p.sessions.len());
+    let count = t(lang, "wpg-sessions", Some(&a));
+    let line = match (
+        days.iter().map(|d| d.0).min(),
+        days.iter().map(|d| d.0).max(),
+    ) {
+        (Some(from), Some(to)) if to > from => {
+            let mut f = FluentArgs::new();
+            f.set("from", day_month(lang, from));
+            f.set("to", day_month(lang, to));
+            let sep = if lang == Lang::Ar { "، " } else { ", " };
+            format!("{count}{sep}{}", t(lang, "wh-span", Some(&f)))
+        }
+        _ => count,
+    };
+    Some(view! { <span class="t-caption wh-caption">{line}</span> }.into_any())
+}
+
+/// A workshop in All.
+fn box_view(lang: Lang, p: WorkshopPage) -> impl IntoView {
+    let open = expect_context::<Open>().0;
+    let id = p.id.clone();
+    view! {
+        <button type="button" class="wh-box" on:click=move |_| open.run(id.clone())>
+            <span class="t-title wh-name">{p.name.clone()}</span>
+            {p.summary.clone().filter(|s| !s.trim().is_empty())
+                .map(|s| view! { <span class="t-body wh-caption">{s}</span> })}
+            {next_when(lang, &p).map(|w| view! { <span class="t-body wh-name">{w}</span> })}
+            <span class="t-caption wh-caption">{stands(lang, &p)}</span>
+            {sessions_view(lang, &p)}
+        </button>
+    }
+}
+
+fn all_view(lang: Lang, pages: Vec<WorkshopPage>) -> AnyView {
+    if pages.is_empty() {
+        return view! {
+            <StateBlock icon=Icon::Workshop title=t(lang, "wh-none", None) body=String::new() />
+        }
+        .into_any();
+    }
+    let (over, ahead): (Vec<_>, Vec<_>) = pages.into_iter().partition(|p| p.status == "past");
+    let past = (!over.is_empty()).then(|| {
+        view! {
+            <h2 class="t-headline wh-past">{t(lang, "se-past", None)}</h2>
+            {over.into_iter().map(|p| box_view(lang, p)).collect_view()}
+        }
+    });
+    view! {
+        <div class="wh-boxes">
+            {ahead.into_iter().map(|p| box_view(lang, p)).collect_view()}
+            {past}
+        </div>
+    }
+    .into_any()
+}
+
+/// Loading, in the shape of what is coming.
+fn loading_view(shows: Shows, phone: bool) -> AnyView {
+    match (shows, phone) {
+        (Shows::All, _) => view! {
+            <div class="wh-boxes" aria-hidden="true">
+                {(0..3).map(|_| view! {
+                    <div class="wh-box wh-box-skel"><span class="sk wh-skel-line"></span>
+                        <span class="sk wh-skel-long"></span><span class="sk wh-skel-short"></span></div>
+                }).collect_view()}
+            </div>
+        }
+        .into_any(),
+        (_, true) => view! {
+            <div class="wh-loading">
+                {(0..4).map(|_| view! { <crate::controls::SkeletonRow /> }).collect_view()}
+            </div>
+        }
+        .into_any(),
+        (Shows::Week, false) => view! {
+            <div class="wh-days" aria-hidden="true">
+                {(0..6).map(|i| view! {
+                    <div class="wh-day">
+                        <span class="sk wh-skel-day"></span>
+                        {(0..1 + i % 2).map(|_| view! {
+                            <div class="wh-skel"><span class="sk wh-skel-time"></span>
+                                <span class="sk wh-skel-fill"></span></div>
+                        }).collect_view()}
+                    </div>
+                }).collect_view()}
+            </div>
+        }
+        .into_any(),
+        (Shows::Month, false) => view! {
+            <div class="wh-month" aria-hidden="true">
+                {(0..5).map(|_| view! {
+                    <div class="wh-month-week">
+                        {(0..7).map(|_| view! {
+                            <div class="wh-month-items"><span class="sk wh-skel-time"></span></div>
+                        }).collect_view()}
+                    </div>
+                }).collect_view()}
+            </div>
+        }
+        .into_any(),
+    }
+}
+
 /// Opens a session's workshop page (P1.03).
 #[derive(Clone, Copy)]
 struct Open(Callback<String>);
@@ -283,8 +525,8 @@ pub fn WorkshopsHome(
     /// The day the week was asked around (2026-12-08).
     #[prop(into)]
     around: Signal<String>,
-    /// The month instead of the week.
-    monthly: RwSignal<bool>,
+    /// All, the week or the month.
+    shows: RwSignal<Shows>,
     /// -1 for the week (or month) before, 1 for the one after.
     on_week: Callback<i32>,
     /// Opens a workshop's page, by its id.
@@ -304,7 +546,10 @@ pub fn WorkshopsHome(
     };
     let line = move || {
         let lang = ui.lang.get();
-        if monthly.get() {
+        if shows.get() == Shows::All {
+            return None;
+        }
+        if shows.get() == Shows::Month {
             let d = month()
                 .and_then(|m| Day::parse(&m.month))
                 .or_else(|| Day::parse(&around.get()))?;
@@ -323,39 +568,42 @@ pub fn WorkshopsHome(
         Some(t(lang, "wh-week", Some(&a)))
     };
     let offline_note = move || {
-        (offline.get() && (week().is_some() || month().is_some())).then(|| {
-            let mut a = FluentArgs::new();
-            a.set("time", loaded_at.get().unwrap_or_default());
-            let key = if monthly.get() {
-                "wh-offline-month"
-            } else {
-                "wh-offline"
-            };
-            view! {
-                <p class="form-message t-label-regular wh-offline" role="status">
-                    <IconView icon=Icon::Offline size=18 />
-                    <span>{t(ui.lang.get(), key, Some(&a))}</span>
-                </p>
-            }
-        })
+        (offline.get() && !matches!(state.get(), WeekState::Loading | WeekState::Error(_))).then(
+            || {
+                let mut a = FluentArgs::new();
+                a.set("time", loaded_at.get().unwrap_or_default());
+                let key = match shows.get() {
+                    Shows::All => "wh-offline-all",
+                    Shows::Week => "wh-offline",
+                    Shows::Month => "wh-offline-month",
+                };
+                view! {
+                    <p class="form-message t-label-regular wh-offline" role="status">
+                        <IconView icon=Icon::Offline size=18 />
+                        <span>{t(ui.lang.get(), key, Some(&a))}</span>
+                    </p>
+                }
+            },
+        )
     };
     let switch = move || {
-        let pick = move |month: bool, key: &'static str| {
+        let pick = move |to: Shows, key: &'static str| {
             view! {
                 <button type="button" class="view t-label"
-                    aria-pressed=move || if monthly.get() == month { "true" } else { "false" }
-                    on:click=move |_| monthly.set(month)>{tr(key)}</button>
+                    aria-pressed=move || if shows.get() == to { "true" } else { "false" }
+                    on:click=move |_| shows.set(to)>{tr(key)}</button>
             }
         };
         view! {
             <div class="views wh-switch" role="group">
-                {pick(false, "wh-show-week")}{pick(true, "wh-show-month")}
+                {pick(Shows::All, "wh-show-all")}{pick(Shows::Week, "wh-show-week")}{pick(Shows::Month, "wh-show-month")}
             </div>
         }
     };
     let head = move || {
         let lang = ui.lang.get();
-        let (before, after) = if monthly.get() {
+        let all = shows.get() == Shows::All;
+        let (before, after) = if shows.get() == Shows::Month {
             ("wh-previous-month", "wh-next-month")
         } else {
             ("wh-previous", "wh-next-week")
@@ -365,7 +613,7 @@ pub fn WorkshopsHome(
             // week line and the switch share a row (828:631).
             return view! {
                 <header class="wh-head wh-head-phone">
-                    <p class="t-body wh-week">{line}</p>
+                    {(!all).then(|| view! { <p class="t-body wh-week">{line}</p> })}
                     {switch}
                 </header>
             }
@@ -375,15 +623,17 @@ pub fn WorkshopsHome(
             <header class="wh-head">
                 <div class="wh-heading">
                     <h1 class="t-large-title wh-title">{tr("wh-title")}</h1>
-                    <p class="t-body wh-week">{line}</p>
+                    {(!all).then(|| view! { <p class="t-body wh-week">{line}</p> })}
                 </div>
                 {switch}
-                <div class="wh-weeks">
-                    <Button label=t(lang, before, None) kind=ButtonKind::Secondary
-                        on_click=Callback::new(move |_| on_week.run(-1)) />
-                    <Button label=t(lang, after, None) kind=ButtonKind::Secondary
-                        on_click=Callback::new(move |_| on_week.run(1)) />
-                </div>
+                {(!all).then(|| view! {
+                    <div class="wh-weeks">
+                        <Button label=t(lang, before, None) kind=ButtonKind::Secondary
+                            on_click=Callback::new(move |_| on_week.run(-1)) />
+                        <Button label=t(lang, after, None) kind=ButtonKind::Secondary
+                            on_click=Callback::new(move |_| on_week.run(1)) />
+                    </div>
+                })}
             </header>
         }
         .into_any()
@@ -391,10 +641,10 @@ pub fn WorkshopsHome(
     let error = move |code: String| {
         let mut a = FluentArgs::new();
         a.set("code", code);
-        let key = if monthly.get_untracked() {
-            "wh-error-month"
-        } else {
-            "wh-error"
+        let key = match shows.get_untracked() {
+            Shows::All => "wh-error-all",
+            Shows::Week => "wh-error",
+            Shows::Month => "wh-error-month",
         };
         view! {
             <StateBlock icon=Icon::Alert title=t(ui.lang.get(), key, None)
@@ -552,21 +802,12 @@ pub fn WorkshopsHome(
         }
         .into_any()
     };
-    let pc_body = move || {
-        match state.get() {
-        WeekState::Loading => view! {
-            <div class="wh-loading">
-                {(0..3).map(|_| view! {
-                    <div class="wh-skel"><div class="sk wh-skel-picture"></div>
-                        <div class="sk wh-skel-line"></div><div class="sk wh-skel-short"></div></div>
-                }).collect_view()}
-            </div>
-        }
-        .into_any(),
+    let pc_body = move || match state.get() {
+        WeekState::Loading => loading_view(shows.get(), false),
+        WeekState::All(l) => all_view(ui.lang.get(), l),
         WeekState::Error(code) => error(code).into_any(),
         WeekState::Ready(w) => pc_week(*w),
         WeekState::Month(m) => pc_month(*m),
-    }
     };
     // The phone's chosen day: the one picked, else today when it's shown, else the first
     // day with something, else the first day shown.
@@ -602,12 +843,8 @@ pub fn WorkshopsHome(
         }
     };
     let phone_body = move || match state.get() {
-        WeekState::Loading => view! {
-            <div class="wh-loading">
-                {(0..4).map(|_| view! { <crate::controls::SkeletonRow /> }).collect_view()}
-            </div>
-        }
-        .into_any(),
+        WeekState::Loading => loading_view(shows.get(), true),
+        WeekState::All(l) => all_view(ui.lang.get(), l),
         WeekState::Error(code) => error(code).into_any(),
         WeekState::Ready(w) => {
             let lang = ui.lang.get();
@@ -705,7 +942,8 @@ pub fn WorkshopsHome(
     }
 }
 
-/// Debug page: `#wh-{full,visitor,nothing,loading,offline,error,long,several,month}`,
+/// Debug page: `#wh-{full,visitor,nothing,loading,offline,error,long,several,month}`, All as
+/// `#wh-{all,allpast,allnone,allloading,alloffline,allerror,alllong}`, `#wh-monthloading`,
 /// Figma's week of 6 Dec 2026 (73:27439, 73:26936), the week with the Robotics Days
 /// (826:405, 828:631) and December (827:336, 828:433).
 #[cfg(debug_assertions)]
@@ -822,8 +1060,21 @@ pub fn WorkshopsHomePreview(state: String) -> impl IntoView {
             "chosen",
         ));
     }
-    let monthly = RwSignal::new(state == "month");
-    let st = if state == "month" {
+    let shows = RwSignal::new(match state.as_str() {
+        s if s.starts_with("all") => Shows::All,
+        s if s.starts_with("month") => Shows::Month,
+        _ => Shows::Week,
+    });
+    let st = if let Some(all) = state.strip_prefix("all") {
+        match all {
+            "loading" => WeekState::Loading,
+            "error" => WeekState::Error("D-503".into()),
+            "none" => WeekState::All(Vec::new()),
+            _ => WeekState::All(sample_all(all)),
+        }
+    } else if state == "monthloading" {
+        WeekState::Loading
+    } else if state == "month" {
         let m: Month = serde_json::from_value(serde_json::json!({
             "month": "2026-12-01", "first": "2026-11-28", "last": "2027-01-01",
             "today": "2026-12-17", "items": items
@@ -850,13 +1101,13 @@ pub fn WorkshopsHomePreview(state: String) -> impl IntoView {
         .to_string(),
     ));
     let st = StoredValue::new(st);
-    let offline = state == "offline";
+    let offline = state.ends_with("offline");
     let pc = use_pc();
     let page = move |phone: bool| {
         view! {
             <WorkshopsHome state=Signal::stored(st.get_value()) phone=phone offline=offline
                 loaded_at=Some("09:40".to_string()) chosen=chosen around="2026-12-08"
-                monthly=monthly on_week=Callback::new(|_| ()) on_open=Callback::new(|_| ())
+                shows=shows on_week=Callback::new(|_| ()) on_open=Callback::new(|_| ())
                 on_retry=Callback::new(|_| ()) />
         }
     };
@@ -871,9 +1122,81 @@ pub fn WorkshopsHomePreview(state: String) -> impl IntoView {
     }
 }
 
+/// Figma's workshops in All (924:97082).
+#[cfg(any(debug_assertions, test))]
+fn sample_all(which: &str) -> Vec<WorkshopPage> {
+    let s =
+        |day: &str, room: &str| serde_json::json!({ "day": day, "starts": "14:00", "room": room });
+    let past = which == "past";
+    let long = which == "long";
+    let mut all = serde_json::json!([
+        { "id": "e", "today": if past { "2026-12-09" } else { "2026-12-07" },
+          "name": if long { "Introduction to embedded systems with STM32, sensors and low-power design" } else { "Embedded Systems" },
+          "summary": "Program an STM32 from blinking an LED to reading sensors over I2C.",
+          "status": "open", "applied": "accepted", "room": "A103",
+          "sessions": [s("2026-12-08", "A103"), s("2026-12-10", "A103"), s("2026-12-13", "A103")] },
+        { "id": "g", "today": "2026-12-07", "name": "Git and the terminal",
+          "summary": "Commits, branches, and working on one project with several people.",
+          "status": "open", "sessions": [s("2026-12-08", "Lab B12")] },
+        { "id": "p", "today": "2026-12-07", "name": "PCB design in KiCad",
+          "summary": "From a schematic to a board the club can order.", "status": "tonight",
+          "sessions": [s("2026-12-10", "Lab B12"), s("2026-12-17", "Lab B12")] }
+    ]);
+    if let Some(l) = all.as_array_mut() {
+        if long {
+            l[2]["sessions"] = (8..14)
+                .map(|d| s(&format!("2026-12-{d:02}"), "Lab B12"))
+                .collect();
+        }
+        if past {
+            l.truncate(1);
+            l.push(serde_json::json!({ "id": "a", "today": "2026-12-07", "name": "Arduino first steps",
+                "summary": "Your first circuit and sketch on an Arduino Uno.", "status": "past",
+                "first_day": "2026-11-28", "last_day": "2026-11-28", "sessions": [s("2026-11-28", "A103")] }));
+        }
+    }
+    serde_json::from_value(all).unwrap_or_default()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn plain(s: String) -> String {
+        s.replace(['\u{2068}', '\u{2069}'], "")
+    }
+
+    #[test]
+    fn a_box_says_what_comes_next_and_where_applying_stands() {
+        let l = sample_all("past");
+        // On the 9th the first session is over.
+        assert_eq!(
+            next_when(Lang::En, &l[0]).map(plain).as_deref(),
+            Some("Thu 10 Dec, 14:00, A103")
+        );
+        assert_eq!(stands(Lang::En, &l[0]), "You’re in");
+        assert_eq!(next_when(Lang::En, &l[1]), None);
+        assert_eq!(plain(stands(Lang::En, &l[1])), "Took place on Sat 28 Nov");
+        let l = sample_all("");
+        assert_eq!(stands(Lang::En, &l[1]), "Open to apply");
+        assert_eq!(stands(Lang::En, &l[2]), "Closes tonight");
+    }
+
+    #[test]
+    fn a_workshop_gives_its_sessions_to_the_search() {
+        let l = page_items(&sample_all("")[0]);
+        assert_eq!(l.len(), 3);
+        assert_eq!((l[1].session, l[1].status.as_str()), (Some(2), "in"));
+        assert_eq!(page_items(&sample_all("")[1])[0].session, None);
+    }
+
+    #[test]
+    fn the_view_is_remembered() {
+        for s in [Shows::All, Shows::Week, Shows::Month] {
+            assert_eq!(Shows::from_key(s.key()), s);
+        }
+        assert_eq!(Shows::from_key(""), Shows::All);
+    }
 
     fn at(day: &str, ends: Option<&str>) -> WeekItem {
         WeekItem {

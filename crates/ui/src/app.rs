@@ -2562,7 +2562,7 @@ fn AppShell(
     let pc_section = RwSignal::new(if start_on_me { "me" } else { "workshops" });
     // P1.01 Workshops: the week around `wh_around`, kept on the device for offline (the
     // week loaded last and when).
-    use crate::screens::workshops_home::{WeekState, WorkshopsHome};
+    use crate::screens::workshops_home::{Shows, WeekState, WorkshopsHome};
     let wh_today = {
         let d = js_sys::Date::new_0();
         wameedh_core::date::Day {
@@ -2575,47 +2575,69 @@ fn AppShell(
     let wh_state = RwSignal::new(WeekState::Loading);
     let wh_chosen = RwSignal::new(None::<String>);
     let wh_loaded_at = RwSignal::new(None::<String>);
-    let wh_monthly = RwSignal::new(false);
     let wh_store = move || window().local_storage().ok().flatten();
+    // The view last chosen on this device.
+    const WH_VIEW: &str = "wameedh.workshops.view";
+    let wh_shows = RwSignal::new(
+        wh_store()
+            .and_then(|st| st.get_item(WH_VIEW).ok().flatten())
+            .map(|k| Shows::from_key(&k))
+            .unwrap_or_default(),
+    );
+    // All says what the reader applied to, so each account keeps its own copy.
+    let wh_all_key = move || {
+        format!(
+            "wameedh.all.{}",
+            account.session.with_untracked(|s| s
+                .as_ref()
+                .map_or("visitor".to_string(), |s| s.user.id.clone()))
+        )
+    };
     let load_wh = move || {
         let around = wh_around.get_untracked();
-        let monthly = wh_monthly.get_untracked();
+        let shows = wh_shows.get_untracked();
         leptos::task::spawn_local(async move {
             use wameedh_core::date::Day;
-            use wameedh_supa::workshops::{Month, Week};
+            use wameedh_supa::workshops::{Month, Week, WorkshopPage};
             let Some(supa) = crate::session::supa() else {
                 wh_state.set(WeekState::Error("D-503".into()));
                 return;
             };
             let session = account.session.get_untracked();
-            let key = if monthly {
-                "wameedh.month"
-            } else {
-                "wameedh.week"
+            let key = match shows {
+                Shows::All => wh_all_key(),
+                Shows::Week => "wameedh.week".into(),
+                Shows::Month => "wameedh.month".into(),
             };
-            let got = if monthly {
-                supa.workshops_month(session.as_ref(), &around)
+            let got = match shows {
+                Shows::All => supa
+                    .workshops_all(session.as_ref())
                     .await
-                    .map(|m| WeekState::Month(Box::new(m)))
-            } else {
-                supa.workshops_week(session.as_ref(), &around)
+                    .map(WeekState::All),
+                Shows::Week => supa
+                    .workshops_week(session.as_ref(), &around)
                     .await
-                    .map(|w| WeekState::Ready(Box::new(w)))
+                    .map(|w| WeekState::Ready(Box::new(w))),
+                Shows::Month => supa
+                    .workshops_month(session.as_ref(), &around)
+                    .await
+                    .map(|m| WeekState::Month(Box::new(m))),
             };
-            // Stale: the week or month changed while this one loaded.
-            if wh_around.get_untracked() != around || wh_monthly.get_untracked() != monthly {
+            // Stale: the view, the week or the month changed while this one loaded.
+            if wh_around.get_untracked() != around || wh_shows.get_untracked() != shows {
                 return;
             }
             match got {
                 Ok(st) => {
                     let json = match &st {
+                        WeekState::All(l) => serde_json::to_string(l).ok(),
                         WeekState::Ready(w) => serde_json::to_string(w).ok(),
                         WeekState::Month(m) => serde_json::to_string(m).ok(),
                         _ => None,
                     };
                     if let (Some(store), Some(json)) = (wh_store(), json) {
                         let d = js_sys::Date::new_0();
-                        let _ = store.set_item(key, &json);
+                        let _ = store.set_item(&key, &json);
                         let _ = store.set_item(
                             &format!("{key}.at"),
                             &format!("{:02}:{:02}", d.get_hours(), d.get_minutes()),
@@ -2627,9 +2649,12 @@ fn AppShell(
                     // Offline: the week or month loaded last, when it's this one.
                     let asked = Day::parse(&around);
                     let saved = wh_store()
-                        .and_then(|st| st.get_item(key).ok().flatten())
-                        .and_then(|j| {
-                            if monthly {
+                        .and_then(|st| st.get_item(&key).ok().flatten())
+                        .and_then(|j| match shows {
+                            Shows::All => serde_json::from_str::<Vec<WorkshopPage>>(&j)
+                                .ok()
+                                .map(WeekState::All),
+                            Shows::Month => {
                                 serde_json::from_str::<Month>(&j)
                                     .ok()
                                     .filter(|m| {
@@ -2637,7 +2662,8 @@ fn AppShell(
                                             (Some(f), Some(a)) if a.year == f.year && a.month == f.month)
                                     })
                                     .map(|m| WeekState::Month(Box::new(m)))
-                            } else {
+                            }
+                            Shows::Week => {
                                 serde_json::from_str::<Week>(&j)
                                     .ok()
                                     .filter(|w| {
@@ -2665,7 +2691,7 @@ fn AppShell(
         let Some(d) = wameedh_core::date::Day::parse(&wh_around.get_untracked()) else {
             return;
         };
-        let next = if wh_monthly.get_untracked() {
+        let next = if wh_shows.get_untracked() == Shows::Month {
             d.month_shift(by)
         } else {
             d.add_days(7 * by)
@@ -2679,12 +2705,15 @@ fn AppShell(
         wh_state.set(WeekState::Loading);
         load_wh();
     });
-    // Loads when Workshops is first shown, after signing in or out, and on Week or Month;
+    // Loads when Workshops is first shown, after signing in or out, and on All, Week or Month;
     // the month opens on the chosen day's month, the week on the chosen day's week.
-    Effect::new(move |was: Option<bool>| {
+    Effect::new(move |was: Option<Shows>| {
         let _ = account.signed_in();
-        let monthly = wh_monthly.get();
-        if was.is_some_and(|w| w != monthly) {
+        let shows = wh_shows.get();
+        if was.is_some_and(|w| w != shows) {
+            if let Some(st) = wh_store() {
+                let _ = st.set_item(WH_VIEW, shows.key());
+            }
             if let Some(c) = wh_chosen.get_untracked() {
                 wh_around.set(c);
             }
@@ -2693,7 +2722,7 @@ fn AppShell(
         if tab.get() == TabId::Workshops || pc_section.get() == "workshops" {
             load_wh();
         }
-        monthly
+        shows
     });
     // P1.03 the workshop page, opened from the week or the month; on PC the workshops of
     // what's shown are listed beside it. Apply asks a visitor to sign in first (P0.07).
@@ -2872,7 +2901,7 @@ fn AppShell(
             search.state.set(match got {
                 Ok(l) => SearchState::Found(l),
                 Err(wameedh_core::ErrorCode::D503) if offline.get_untracked() => {
-                    use wameedh_supa::workshops::{Month, Week};
+                    use wameedh_supa::workshops::{Month, Week, WorkshopPage};
                     let saved =
                         |key: &str| wh_store().and_then(|st| st.get_item(key).ok().flatten());
                     let mut items = saved("wameedh.week")
@@ -2885,6 +2914,21 @@ fn AppShell(
                             .map(|m| m.items)
                             .unwrap_or_default(),
                     );
+                    // What the week and the month don't have already.
+                    let all = saved(&wh_all_key())
+                        .and_then(|j| serde_json::from_str::<Vec<WorkshopPage>>(&j).ok())
+                        .unwrap_or_default();
+                    for x in all
+                        .iter()
+                        .flat_map(crate::screens::workshops_home::page_items)
+                    {
+                        if !items
+                            .iter()
+                            .any(|y| y.workshop == x.workshop && y.day == x.day)
+                        {
+                            items.push(x);
+                        }
+                    }
                     SearchState::Found(search_saved(&items, &words, &when, open, wh_today))
                 }
                 Err(code) => SearchState::Error(code.as_str().into()),
@@ -2944,6 +2988,17 @@ fn AppShell(
     let wpg_listed = Signal::derive(move || {
         let lang = ui.lang.get();
         let items = match wh_state.get() {
+            WeekState::All(l) => {
+                use crate::screens::workshops_home::{next_when, stands};
+                return l
+                    .into_iter()
+                    .map(|p| Listed {
+                        line: next_when(lang, &p).unwrap_or_else(|| stands(lang, &p)),
+                        id: p.id,
+                        name: p.name,
+                    })
+                    .collect();
+            }
             WeekState::Ready(w) => w.items,
             WeekState::Month(m) => m.items,
             _ => Vec::new(),
@@ -3129,7 +3184,7 @@ fn AppShell(
         view! {
             <Show when=move || wpg_open.get().is_some() fallback=move || view! {
                 <WorkshopsHome state=wh_state phone=phone offline=offline loaded_at=wh_loaded_at
-                    chosen=wh_chosen around=wh_around monthly=wh_monthly on_week=wh_week
+                    chosen=wh_chosen around=wh_around shows=wh_shows on_week=wh_week
                     on_open=wpg_from_week on_retry=wh_retry />
             }>
                 <WorkshopPageScreen state=wpg_state phone=phone listed=wpg_listed on_open=wpg_go
@@ -5390,7 +5445,7 @@ fn AppShell(
     let delete_for_good = move |d: DeletedDraft| {
         leptos::task::spawn_local(async move {
             let got = match (crate::session::supa(), account.session.get_untracked()) {
-                (Some(supa), Some(s)) => supa.delete_draft(&s, &d.id).await,
+                (Some(supa), Some(s)) => supa.delete_workshop(&s, &d.id).await,
                 _ => Err(wameedh_core::ErrorCode::D503),
             };
             if let Err(code) = got {

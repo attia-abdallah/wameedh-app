@@ -4,13 +4,14 @@
 //! brings who took it, who sees it and its small copy (`media::Finish`); answers `{ "item" }`.
 //! `{ "purpose": "media_delete", "items" }` deletes pictures (P5.17), their files to the
 //! Drive's trash; answers `{ "deleted" }`. It sits here because the free plan allows 12 functions.
+//! `{ "purpose": "workshop_delete", "workshop" }` deletes a workshop and its files (P1.12).
 
 use serde::Deserialize;
 use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
 use wameedh_server::drive::Drive;
 use wameedh_server::{
     BAD_REQUEST, Fail, Service, application, font, http, json_response, media, origin_of, photo,
-    read_json_of, serve, signed_in,
+    read_json_of, serve, signed_in, workshop,
 };
 
 #[tokio::main]
@@ -46,6 +47,12 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
         let drive = Drive::connect(&client).await?;
         let db = Service::new(&client)?;
         let v = media::delete(&drive, &db, &person, &d).await?;
+        return json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
+    }
+    if body.purpose == "workshop_delete" {
+        let d: workshop::Delete = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
+        let db = Service::new(&client)?;
+        let v = workshop::delete(&client, &db, &person, &d).await?;
         return json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
     }
     let finish: photo::Finish = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;

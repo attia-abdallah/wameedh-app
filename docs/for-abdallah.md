@@ -77,10 +77,31 @@ Decisions taken (overrule any):
 - Pages opened inside People, Settings and Club (titles, powers, fonts, past boards) don't have their own address yet.
 - **Tried only with sample data,** not with two real accounts.
 
+## Workshops: All, Week or Month; deleting a posted one; archived pages (you, 23 Dec): done
+- **Workshops opens on All.** Each workshop is a wide box: name, what it's about, the next session, and where applying stands. Its sessions run along the copper trace, one dot per session, filled once it's over. Tap a box to open it.
+- **All / Week / Month** at the top. The device remembers your last choice. Each view now loads in its own shape.
+- What comes next is first; workshops that are over sit under **Past** until they are archived.
+- **Delete a posted workshop:** open it, then ⋯, Delete the workshop. If people applied or it has pictures, it asks first and says how many. Then Undo for 6 seconds, like a draft.
+- **An archived workshop keeps its page** for anyone it was meant for, even if they didn't take part. It says when it took place, with no Apply. It stays out of the week, the month, the search and All, except for people who applied or work on it. People it was never meant for get "This workshop isn't here anymore".
+- **A ticket can go to one more person at any time:** Send to someone else is now on a ticket already sent too, for every part, whether or not somebody holds the power.
+- **Media, All, Filter:** the albums are now a list with boxes to tick, as many as you want. Albums with nothing in them are listed too.
+
+To see: `#wh-all`, `#wh-allpast`, `#wh-allloading`, `#we-postedmore`, `#we-posteddelete`, `#we-ticketsent`, `#media-allfilter` (add `-phone`, `-ar`).
+
+Decisions taken (overrule any):
+- **Deleting a workshop deletes its applications** and the files people sent with them; those files go to the club Drive's trash for 30 days. The workshop itself can't be brought back after Undo.
+- **Its pictures stay in Media,** in an album with the workshop's name. If the workshop wasn't open to every account, those pictures become visible to the media team only, so nothing opens up by accident.
+- **Nobody is told** when a workshop is deleted. Telling the people who applied can come with the Inbox (P2.14).
+- **Adding someone to a ticket tells only them;** Send again tells everyone who has it.
+- With more than four sessions, a box says "Six sessions, 8 Dec to 13 Dec" instead of the trace.
+- This replaces your 8 Dec pick (the timetable first) as what Workshops opens on.
+- **The picture on each box is not there yet:** no workshop can have one until the Artwork part is built. That's next.
+- **Tried only with sample data.**
+
 ## Published workshops stay in Workshop management (you, 23 Dec): done
 - **Published** lists every posted workshop, with its next session and how many people applied. Tap it to open and edit it.
 - **Archive** shows under a workshop once its last session is over. If nobody archives it, it archives itself 30 days after.
-- **An archived workshop leaves** the list, the timetable, the search and its page. Whoever applied, and whoever works on it, still sees it. Its pictures stay in Media.
+- **An archived workshop leaves** the list, the timetable and the search. Whoever applied, and whoever works on it, still sees it there. Its page stays for anyone it was meant for (changed later on 23 Dec, just above). Its pictures stay in Media.
 - **Archive 3**, beside Published, opens the archive, with Bring back under each one. Undo shows right after either.
 
 To see: `#wm-full`, `#wm-archive`, `#wm-archived`, `#wm-archivefailed`, `#wm-archiveempty` (add `-phone`, `-ar`).
@@ -231,7 +252,7 @@ Decisions taken (overrule any):
 - **An album is a workshop's, or stands on its own** (event, competition, trip). A workshop's album takes its name and dates, so renaming the workshop renames the album.
 - **"Only the app admin" means only the app admin:** a picture kept for them isn't shown or counted for the media team either.
 - **"The board"** is everyone whose title is on the board, plus Board member and any title with all powers.
-- **A workshop that has pictures can't be deleted** while they are there, so nothing on Drive is left without its album.
+- ~~A workshop that has pictures can't be deleted.~~ Changed 23 Dec: it can, and its pictures stay in Media under its name.
 - **An album holding nothing for you says it isn't there**, so nobody learns pictures exist that they can't see.
 
 ## To review: dialogs on PC, sized as drawn (22 Dec)
@@ -557,7 +578,7 @@ To check in the app (app.wameedh.tech updates by itself a few minutes after CI p
 ## First to tackle after the plan (you, 15 Dec)
 - **People search: clicking a suggested name fills it in (you, 22 Dec).** "When we write in search a name, and I click on one of the suggested names, it auto fills it (like actually select the person)." Seen in Media, Don't want to appear in posts, Add a person: typing "sli" suggests Slimane. What happens today: the click does select Slimane (Save turns on once a reason is typed), but nothing shows it: the field still says "sli", the list stays open, and the highlight has the same colour as the dialog. How I read it, to confirm: after the click the field shows the full name, the list closes, and typing again starts a new search. The same in every people search that picks one person, including tagging people on pictures when it's built. Drawn in Figma first, then built.
 
-- **Workshops: boxes by default, and a switch to the timetable (you, 21 Dec).** "The page where we have the schedule does not match its loading page, so by default maybe we should have it in the boxes like it, and you can switch as you please between the two." True on PC: while loading it shows three picture boxes, then a timetable appears. How I read it, to confirm: the workshops show as boxes first (picture, name, next session and room, where applying stands), and the switch at the top becomes Boxes / Week / Month, remembering your last choice on that device. Each view then loads in its own shape (boxes load as boxes, the week as columns, the month as a grid). To settle when drawing it: this changes your 8 Dec pick (home B, the timetable, as the home); whether the phone also starts with boxes. Figma first, then built.
+- ~~**Workshops: boxes by default, and a switch to the timetable (you, 21 Dec).**~~ Done 23 Dec, see "Workshops: All, Week or Month".
 
 - **"Doesn't want to appear in posts": the person sees it too (you, 21 Dec).** Once an admin or the media team marks someone, that person sees a note on their own side. Proposed words: "You asked not to appear in our posts. We'll do our best not to post you. You may still show up in the background of a picture sometimes, without us meaning to." How I read it, to confirm: it sits on Me (and their member profile settings), only they see it, it leaves when the mark is switched off, and the reason written for the log stays with the admins. To settle: whether they also get a note in Inbox the day it's switched on. Figma first (English, French, Arabic), then built.
 
