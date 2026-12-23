@@ -2122,3 +2122,79 @@ button.lg-line:active { background: var(--raised); }
 .lg-phone .lg-card-photo { block-size: 115px; }
 .lg-phone .lg-loading { display: flex; flex-direction: column; gap: var(--space-16); }
 .lg-loading { display: flex; flex-direction: column; gap: var(--space-12); }
+
+/* P9.02 Item (335:32497): Inventory above, then the item in a 520 column and what is known
+   of it beside, 40 between. */
+.lg-back { display: flex; }
+.lg-item { display: flex; align-items: flex-start; gap: var(--space-40); }
+.lg-item-what, .lg-item-more { min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-16); }
+.lg-item-what { flex: 0 1 520px; }
+.lg-item-more { flex: 1 1 320px; }
+.lg-item h1, .lg-item h2, .lg-item h3, .lg-item p, .lg-full h1, .lg-full h2, .lg-full h3, .lg-full p { margin: 0; }
+.lg-item h1, .lg-full h1 { color: var(--ink); overflow-wrap: anywhere; }
+.lg-photo-item { inline-size: 100%; aspect-ratio: 520 / 340; border-radius: var(--radius-control); }
+.lg-item-what .lg-photo-menu { inset-block-start: auto; inset-block-end: var(--space-16); }
+.lg-ink, .sheet-content .lg-ink { color: var(--ink); }
+.lg-fields { display: flex; flex-direction: column; gap: var(--space-12); margin: 0; }
+.lg-fields dt, .lg-fields dd { margin: 0; }
+.lg-fields dd { color: var(--ink); overflow-wrap: anywhere; }
+.lg-link { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--stroke); }
+.lg-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.lg-history { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.lg-history > li { display: flex; flex-direction: column; gap: 2px; padding-block: var(--space-12); color: var(--ink); overflow-wrap: anywhere; }
+.lg-history > li + li { border-block-start: 1px solid var(--hairline); }
+
+/* Phone: the whole screen, the actions in a bar under it. */
+.lg-full { flex: none; block-size: 100dvh; flex-direction: column; }
+.lg-full .lg-main { min-block-size: 0; overflow-y: auto; padding: 0 var(--space-16) var(--space-16); }
+.lg-full .lg-main > div > * { flex: none; }
+.lg-full:not(.lg-form-page) .lg-nav { margin-block-end: calc(-1 * var(--space-12)); }
+.lg-full .lg-photo-item { block-size: 240px; aspect-ratio: auto; }
+.lg-nav-ends { justify-content: space-between; }
+.lg-foot { flex: none; display: flex; gap: var(--space-12); padding: var(--space-12) var(--space-20) calc(var(--space-8) + env(safe-area-inset-bottom)); background: var(--page); box-shadow: inset 0 1px 0 var(--hairline); }
+.lg-foot-wide .btn { flex: 1; }
+
+/* P9.03 New or edit item (339:36821, phone 339:43822): 16 between the fields. */
+.lg-form { display: flex; flex-direction: column; gap: var(--space-16); }
+.lg-form p { margin: 0; }
+.sheet .lg-form { padding-block: 0; }
+.lg-form-photo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); }
+.lg-photo-form { flex: none; inline-size: 120px; block-size: 90px; border-radius: var(--radius-tag); }
+.lg-form-change { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); }
+.lg-form-why, .sheet-content .lg-form-why { color: var(--ink); }
+.lg-form-file { max-inline-size: 240px; overflow-wrap: anywhere; }
+.lg-form-row { display: grid; grid-template-columns: 180fr 150fr 108fr; align-items: start; gap: var(--space-8); }
+.lg-form-row > * { min-inline-size: 0; }
+.lg-f-code input, .lg-cat-code input { font-family: var(--f-code); font-weight: 500; }
+[lang="ar"] .lg-f-code input, [lang="ar"] .lg-cat-code input { font-family: var(--f-code-ar); }
+[dir="rtl"] :is(.lg-form, .lg-cat-name, .lg-cat-code) input { text-align: right; }
+.lg-form-about .field-area { background: var(--raised); min-block-size: 48px; }
+.lg-form-about .field-area textarea { min-block-size: 24px; }
+.lg-form-more { display: flex; justify-content: center; }
+.lg-form-more .btn { flex: 1; }
+.lg-own-field { display: flex; align-items: flex-start; gap: var(--space-8); }
+.lg-own-value { flex: 1; min-inline-size: 0; }
+.lg-own-name { flex: 0 1 150px; min-inline-size: 0; }
+/* On the line of the boxes, under the labels. */
+.lg-own-drop { flex: none; margin-block-start: 28px; }
+.lg-phone .lg-form-row { grid-template-columns: 1fr 120px; row-gap: var(--space-16); }
+.lg-phone .lg-f-code { grid-column: 1 / -1; }
+
+/* P9.08 Categories (339:43930): the letters, the name, how many items, what can be done. */
+.lg-cats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.lg-cat { display: flex; align-items: center; gap: var(--space-12); min-block-size: 72px; box-sizing: border-box; padding-block: var(--space-12); color: var(--ink); }
+.lg-cats > li + li { border-block-start: 1px solid var(--hairline); }
+.lg-cat .btn { flex: none; }
+.lg-cat-letters { flex: 0 0 56px; }
+.lg-cat-title { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.lg-cat-form { display: flex; flex-direction: column; gap: var(--space-12); }
+.lg-cat-open .lg-cat-form { padding-block: var(--space-12); }
+.lg-cat-fields { display: flex; align-items: flex-start; gap: var(--space-8); }
+.lg-cat-name { flex: 1; min-inline-size: 0; }
+.lg-cat-code { flex: 0 0 140px; min-inline-size: 0; }
+.lg-cat-code input { min-inline-size: 0; }
+.lg-cat-buttons { flex: none; display: flex; gap: var(--space-8); margin-block-start: 28px; }
+.sheet .lg-cat-code { flex: none; inline-size: 140px; }
+/* Above the tabs, which stay on this page. */
+.lg-foot-tabs { position: sticky; inset-block-end: calc(64px + env(safe-area-inset-bottom)); z-index: 5; margin-inline: calc(-1 * var(--space-16)); margin-block-end: calc(-1 * var(--space-16)); }
+.lg-with-foot { flex-direction: column; }

@@ -6,7 +6,8 @@
 //! For a picture or video in Media (P5.02): `{ "purpose": "media", "album", "session", "name",
 //! "mime", "size" }`.
 //! For a workshop's picture (P1.13): `{ "purpose": "workshop_artwork", "workshop", "mime", "size" }`.
-//! For an item's photo (P9.01): `{ "purpose": "item_photo", "item", "name", "size" }`.
+//! For an item's photo (P9.01): `{ "purpose": "item_photo", "item", "name", "size" }`;
+//! without `item` for one being added (P9.03).
 //! Before setting the upload limits (P5.14): `{ "purpose": "storage" }` answers how full
 //! the club Drive is, `{ "used", "total" }` in bytes, for the media settings power. It sits
 //! here rather than in a function of its own: the free plan allows 12.

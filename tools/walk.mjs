@@ -65,13 +65,15 @@ const ANSWERS = {
   logistics_inventory: { edits: true, out: 1, categories: [{ id: 'c1', code: 'MCU', name: 'Microcontrollers' }, { id: 'c2', code: 'SEN', name: 'Sensors' }],
     items: [{ id: 'i1', code: 'MCU-001', name: 'Arduino Uno', category: 'c1', description: 'ATmega328P board', total: 15, lent: 3, photo: 'f1', photo_name: 'uno.jpg', who: [{ loan: 'l1', name: 'Team Volt', n: 3, purpose: 'Hack It 2027', since: '2026-12-07' }] },
       { id: 'i2', code: 'SEN-001', name: 'Ultrasonic sensor', category: 'c2', total: 1, lent: 0, who: [] }] },
+  item_history: [{ kind: 'written_off', n: 1, note: 'Burnt at the open day', by: 'Test Admin', on: '2026-12-06' }, { kind: 'added', n: 16, on: '2026-10-08' }],
+  item_save: { id: 'i1' }, item_add_to: { id: 'i2' }, item_category_save: { id: 'c1' },
   upload_limits: {}, audience_subjects: [], audience_count: 12, handover: { year: 2027, on_day: '2027-07-01', titles: [{ title: 't1', name: 'President', builtin: 'president', all_powers: true, now: [{ id: 'u2', full_name: 'Amina Belkacem' }] }] },
   profiles: { full_name: 'Test Admin', username: 'test.admin', phone: null, photo: null },
 };
 const SESSION = { access_token: 'sample', refresh_token: 'sample', expires_at: new Date(2026, 11, 7, 11, 0, 0).getTime() / 1000, user: { id: 'u1', email: 'test@example.test' } };
 const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'me', 'me/tickets', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
   'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload',
-  'media/a1', 'media/picture/p1', 'logistics', 'audit-log', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
+  'media/a1', 'media/picture/p1', 'logistics', 'logistics/i1', 'logistics/categories', 'audit-log', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 const root = resolve(site);

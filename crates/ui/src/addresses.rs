@@ -23,6 +23,9 @@ pub enum Place {
     Review,
     Upload,
     Picture(String),
+    /// An item of the inventory.
+    Item(String),
+    ItemCategories,
     Tickets,
     Card,
     EditMe,
@@ -89,6 +92,8 @@ impl Place {
             ["media", "upload"] => Place::Upload,
             ["media", "picture", p] => Place::Picture(id(p)?),
             ["media", a] => Place::Album(id(a)?),
+            ["logistics", "categories"] => Place::ItemCategories,
+            ["logistics", i] => Place::Item(id(i)?),
             _ => return None,
         })
     }
@@ -114,6 +119,8 @@ impl Place {
             Place::Review => "/media/review".into(),
             Place::Upload => "/media/upload".into(),
             Place::Picture(id) => format!("/media/picture/{id}"),
+            Place::Item(id) => format!("/logistics/{id}"),
+            Place::ItemCategories => "/logistics/categories".into(),
             Place::Tickets => "/me/tickets".into(),
             Place::Card => "/me/card".into(),
             Place::EditMe => "/me/edit".into(),
@@ -138,6 +145,7 @@ impl Place {
             | Place::Review
             | Place::Upload
             | Place::Picture(_) => Some(Tool::Media),
+            Place::Item(_) | Place::ItemCategories => Some(Tool::Logistics),
             _ => None,
         }
     }
@@ -190,6 +198,8 @@ mod tests {
             Place::Review,
             Place::Upload,
             Place::Picture(id()),
+            Place::Item(id()),
+            Place::ItemCategories,
             Place::Tickets,
             Place::Card,
             Place::EditMe,

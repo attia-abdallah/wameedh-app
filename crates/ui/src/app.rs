@@ -55,6 +55,7 @@ struct Sections {
     years: years::Section,
     questions: questions::Section,
     account_pages: account_pages::Section,
+    logistics: logistics::Section,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -211,6 +212,7 @@ pub fn AppShell(
         years,
         questions,
         account_pages,
+        logistics,
     };
     let palette = palette::start(nav, all);
     let places = places::start(nav, all, start_on_me);
@@ -273,6 +275,8 @@ pub fn AppShell(
                     fallback=move || view! { <div class="edit-phone">{media.rv_screen.run(true)}</div> }>
                     <Show when=move || !(media.mu_open.get() && nav.phone_tool.get() == Some(Tool::Media))
                     fallback=move || view! { <div class="edit-phone">{media.mu_screen.run(true)}</div> }>
+                <Show when=move || !(logistics.full.get() && nav.tab.get() == TabId::Manage && nav.phone_tool.get() == Some(Tool::Logistics))
+                    fallback=move || view! { <div class="edit-phone">{logistics.screen.run(true)}</div> }>
                 <Show when=move || !(media.wpg_album_open.get() && nav.tab.get() == TabId::Workshops)
                     fallback=move || view! { <div class="edit-phone">{media.wpg_album_screen.run(true)}</div> }>
                 <Show when=move || !media.md_phone_open.get()
@@ -315,9 +319,10 @@ pub fn AppShell(
                                 {audit.audit_screen.run(true)}
                             </Show>
                             <Show when=move || nav.tab.get() == TabId::Manage && nav.phone_tool.get() == Some(Tool::Logistics)>
-                                {logistics.inventory_screen.run(true)}
+                                {logistics.screen.run(true)}
                             </Show>
                         </PhoneShell>
+                </Show>
                 </Show>
                 </Show>
                 </Show>
@@ -346,7 +351,7 @@ pub fn AppShell(
                             {audit.audit_screen.run(false)}
                         </Show>
                         <Show when=move || nav.pc_section.get() == "logistics">
-                            {logistics.inventory_screen.run(false)}
+                            {logistics.screen.run(false)}
                         </Show>
                         <Show when=move || nav.pc_section.get() == "people" && powers.powers_open.get()>
                             {powers.powers_screen.run(false)}

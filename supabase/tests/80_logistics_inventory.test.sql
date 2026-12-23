@@ -48,7 +48,7 @@ select is(public.item_photo_set('00000000-0000-7000-8000-000000008002', '0000000
 select is(public.item_photo_set('00000000-0000-7000-8000-000000008001', '00000000-0000-7000-8000-0000000080a1',
   '{"drive_id": "d80", "thumb": "t80", "name": "T80-001.jpg", "mime": "image/jpeg", "size": 5}') -> 'before', '[]'::jsonb, 'the first one replaces nothing');
 select is(public.item_photo_set('00000000-0000-7000-8000-000000008001', '00000000-0000-7000-8000-0000000080a1',
-  '{"drive_id": "d80", "thumb": "u80", "name": "T80-001.jpg", "mime": "image/jpeg", "size": 5}') -> 'before', '[]'::jsonb, 'the same file again is not another one');
+  '{"drive_id": "d80", "thumb": "u80", "name": "T80-001.jpg", "mime": "image/jpeg", "size": 5}') -> 'before', '["u80"]'::jsonb, 'the same file again is not another one, only its new copy goes');
 select is(public.item_photo_set('00000000-0000-7000-8000-000000008001', '00000000-0000-7000-8000-0000000080a1',
   '{"drive_id": "e80", "thumb": "v80", "name": "T80-001.png", "mime": "image/png", "size": 5}') -> 'before', '["d80", "t80"]'::jsonb, 'the next one gives back the first');
 reset role;

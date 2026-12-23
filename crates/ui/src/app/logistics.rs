@@ -1,12 +1,19 @@
 //! Logistics: the inventory (P9.01), read when it opens and kept on the device for offline;
-//! an item's photo, changed, removed or saved.
+//! an item's page (P9.02) with its history; the categories (P9.08); an item's photo, changed,
+//! removed or saved. `changes` writes off, removes and merges, each with its Undo; `forms`
+//! adds and edits.
+
+mod changes;
+mod forms;
 
 use super::{Nav, Screen};
 use crate::controls::UploadState;
 use crate::prefs;
-use crate::screens::logistics_inventory::{
-    InventoryScreen, InventoryState, InventoryTools, PhotoActions, PhotoForm, refused,
-};
+use crate::screens::logistics_categories::{CategoriesScreen, CategoryActions};
+use crate::screens::logistics_form::{FormActions, ItemFormView, RemoveBlocked};
+use crate::screens::logistics_inventory::{Find, InventoryScreen, InventoryState, InventoryTools};
+use crate::screens::logistics_item::{HistoryState, ItemActions, ItemPage};
+use crate::screens::logistics_photo::{PhotoActions, PhotoForm, refused};
 use crate::screens::media::Thumbs;
 use crate::screens::shell::Tool;
 use crate::shared::drive::send_percent;
@@ -20,7 +27,19 @@ use wameedh_supa::logistics::{Inventory, Item};
 /// What the other sections use of it.
 #[derive(Clone, Copy)]
 pub struct Section {
-    pub inventory_screen: Screen,
+    pub screen: Screen,
+    /// On a phone, an item's page and the form take the whole screen, without the tabs.
+    pub full: Signal<bool>,
+    pub page: RwSignal<Page>,
+}
+
+/// What is open in Logistics.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Page {
+    Inventory,
+    /// An item's own page, by its id.
+    Item(String),
+    Categories,
 }
 
 pub fn start(nav: Nav) -> Section {
@@ -29,10 +48,14 @@ pub fn start(nav: Nav) -> Section {
         offline,
         pc_section,
         phone_tool,
+        pc,
         ui,
         ..
     } = nav;
+    // What the database said; `shown` is that with what waits for its Undo.
     let state = RwSignal::new(InventoryState::Loading);
+    let page = RwSignal::new(Page::Inventory);
+    let find = Find::new();
     let read_at = RwSignal::new(String::new());
     // What shows is the copy kept on the device: the database couldn't be asked.
     let old = RwSignal::new(false);
@@ -56,6 +79,33 @@ pub fn start(nav: Nav) -> Section {
             .session
             .with_untracked(|s| s.as_ref().is_some_and(|s| s.user.id == id))
     };
+    // The history of the item whose page is open; it stays while it is read again.
+    let history = RwSignal::new((String::new(), HistoryState::Loading));
+    let read_history = move |id: String| {
+        if history.with_untracked(|(of, _)| *of != id) {
+            history.set((id.clone(), HistoryState::Loading));
+        }
+        leptos::task::spawn_local(async move {
+            let (got, me) = match account.server() {
+                Ok((supa, s)) => (supa.item_history(&s, &id).await, Some(s.user.id)),
+                Err(code) => (Err(code), None),
+            };
+            if me.is_some_and(|me| !still(&me)) {
+                return;
+            }
+            history.update(|(of, h)| {
+                // Read before and not now: what was read is still true.
+                if *of == id && !(got.is_err() && matches!(h, HistoryState::Ready(_))) {
+                    *h = got.into();
+                }
+            });
+        });
+    };
+    let history_again = Callback::new(move |_| {
+        if let Page::Item(id) = page.get_untracked() {
+            read_history(id);
+        }
+    });
     // What was read stays on the page while it is read again.
     let read = move || async move {
         let (supa, s) = match account.server() {
@@ -91,6 +141,10 @@ pub fn start(nav: Nav) -> Section {
             }
             Err(code) => state.set(Err(code).into()),
         }
+    };
+    let read = move || async move {
+        read().await;
+        history_again.run(());
     };
     let load = move || leptos::task::spawn_local(read());
     let on_retry = Callback::new(move |_| {
@@ -135,6 +189,20 @@ pub fn start(nav: Nav) -> Section {
         }),
     };
     let form = PhotoForm::new();
+    let changes = changes::start(nav, state, read);
+    let shown = changes.shown;
+    // Going somewhere else leaves behind what was said, but not an Undo.
+    let go = move |to: Page| {
+        changes.said.update(|s| {
+            if s.as_ref().is_some_and(|(_, turn)| turn.is_none()) {
+                *s = None;
+            }
+        });
+        if page.get_untracked() != to {
+            page.set(to);
+        }
+    };
+    let forms = forms::start(nav, changes, read, open, page, Callback::new(go));
     // Another account on this device starts with nothing of the last one's.
     Effect::new(move |was: Option<Option<String>>| {
         let who = who();
@@ -145,6 +213,11 @@ pub fn start(nav: Nav) -> Section {
             urls.set(Default::default());
             asked.set_value(Default::default());
             open.set(None);
+            page.set(Page::Inventory);
+            find.clear();
+            changes.forget();
+            forms.forget();
+            history.set((String::new(), HistoryState::Loading));
             form.sending.set(None);
             form.file.set_value(None);
             form.removed.set(Vec::new());
@@ -153,6 +226,37 @@ pub fn start(nav: Nav) -> Section {
             state.set(InventoryState::Loading);
         }
         who
+    });
+    // Choosing Logistics again closes what was open in it.
+    Effect::new(move |was: Option<bool>| {
+        let shows = pc_section.get() == "logistics" || phone_tool.get() == Some(Tool::Logistics);
+        if shows && was.is_some() {
+            go(Page::Inventory);
+        }
+        shows
+    });
+    // On a phone the list comes back where it was left.
+    let left_at = StoredValue::new(0);
+    Effect::new(move |was: Option<bool>| {
+        let on_list = page.with(|p| *p == Page::Inventory) && !forms.item.open.get();
+        if !pc.get_untracked()
+            && let Some(app) = document().scrolling_element()
+        {
+            match (was, on_list) {
+                (Some(false), true) => {
+                    let y = left_at.get_value();
+                    request_animation_frame(move || app.set_scroll_top(y));
+                }
+                (Some(true), false) => app.set_scroll_top(0),
+                _ => {}
+            }
+        }
+        on_list
+    });
+    Effect::new(move |_| {
+        if let Page::Item(id) = page.get() {
+            read_history(id);
+        }
     });
     // Opening Logistics, from the sidebar, the Manage tab or Ctrl K, reads it; the
     // connection coming back reads it again.
@@ -192,13 +296,13 @@ pub fn start(nav: Nav) -> Section {
                 let (supa, s) = account.server().map_err(code)?;
                 let small = crate::screens::upload_media::small_jpeg(&file).await;
                 let url = supa
-                    .item_photo_link(&s, &id, &file.name(), file.size() as u64)
+                    .item_photo_link(&s, Some(&id), &file.name(), file.size() as u64)
                     .await
                     .map_err(code)?;
                 let progress = say.clone();
                 let sent =
                     send_percent(&url, &file, move |p| progress(UploadState::Uploading(p))).await?;
-                supa.finish_item_photo(&s, &sent, small.as_deref())
+                supa.finish_item_photo(&s, &sent, small.as_deref(), None)
                     .await
                     .map_err(code)
             }
@@ -269,17 +373,119 @@ pub fn start(nav: Nav) -> Section {
     });
 
     let waits = Signal::derive(move || offline.get() || old.get());
-    let inventory_screen = move |phone: bool| {
-        view! {
-            // Lending, the item's page, editing, the loans and the categories come with their screens.
-            <InventoryScreen state=state phone=phone offline=waits read_at=read_at open=open grid=grid
-                tools=InventoryTools::default() thumbs=thumbs form=form
-                photo=PhotoActions { save, send, remove, undo }
-                on_retry=on_retry
+    let leave = move || {
+        if let Some(app) = document().scrolling_element() {
+            left_at.set_value(app.scroll_top());
+        }
+    };
+    let ready = move || {
+        shown.with_untracked(|s| match s {
+            InventoryState::Ready(inv) => Some(inv.clone()),
+            _ => None,
+        })
+    };
+    let tools = InventoryTools {
+        inventory: Some(Callback::new(move |_| go(Page::Inventory))),
+        categories: Some(Callback::new(move |_| go(Page::Categories))),
+        add: Some(Callback::new(move |_| {
+            let Some(inv) = ready() else { return };
+            leave();
+            // The category being looked at, else the open item's.
+            let of = Some(find.category.get_untracked())
+                .filter(|c| !c.is_empty())
+                .or_else(|| inv.item(&open.get_untracked()?)?.category.clone());
+            forms.add(&inv, of);
+        })),
+        item: Some(Callback::new(move |id: String| {
+            leave();
+            go(Page::Item(id));
+        })),
+        edit: Some(Callback::new(move |id: String| {
+            if let Some(i) = ready().and_then(|inv| inv.item(&id).cloned()) {
+                forms.edit(i);
+            }
+        })),
+        // Lending and the loans, a file and its template come with their screens.
+        ..Default::default()
+    };
+    let photo = PhotoActions {
+        save,
+        send,
+        remove,
+        undo,
+    };
+    let said = Signal::derive(move || changes.said.get());
+    let to_list = Callback::new(move |_| go(Page::Inventory));
+    let one = move |phone: bool| {
+        match page.get() {
+        Page::Inventory => view! {
+            <InventoryScreen state=shown phone=phone offline=waits read_at=read_at open=open grid=grid find=find
+                tools=tools thumbs=thumbs form=form photo=photo said=said on_undo=changes.undo on_retry=on_retry
                 on_back=Callback::new(move |_| phone_tool.set(None)) />
+        }
+        .into_any(),
+        Page::Item(id) => {
+            let of = id.clone();
+            let of2 = id.clone();
+            let actions = ItemActions {
+                write_off: Callback::new(move |(n, why): (u32, String)| {
+                    changes.write_off(&id, n, why)
+                }),
+                undo: changes.undo,
+                on_retry,
+                history_retry: Callback::new(move |_| {
+                    history.update(|(_, h)| *h = HistoryState::Loading);
+                    history_again.run(());
+                }),
+                on_back: to_list,
+            };
+            let events = Signal::derive(move || {
+                history.with(|(of, h)| match h {
+                    HistoryState::Ready(l) if *of == of2 => {
+                        HistoryState::Ready(changes.with_waiting(&of2, l.clone()))
+                    }
+                    h if *of == of2 => h.clone(),
+                    _ => HistoryState::Loading,
+                })
+            });
+            view! {
+                <ItemPage state=shown item=Signal::stored(of) history=events said=said phone=phone offline=waits
+                    read_at=read_at tools=tools thumbs=thumbs form=form photo=photo actions=actions />
+            }
+            .into_any()
+        }
+        Page::Categories => view! {
+            <CategoriesScreen state=shown phone=phone offline=waits read_at=read_at said=said tools=tools
+                form=forms.category actions=CategoryActions {
+                    save: forms.save_category,
+                    merge: changes.merge,
+                    remove: changes.remove_category,
+                    undo: changes.undo,
+                    on_retry,
+                    on_back: Callback::new(move |_| phone_tool.set(None)),
+                } />
+        }
+        .into_any(),
+    }
+    };
+    let form_view = move |phone: bool| {
+        view! {
+            <ItemFormView form=forms.item state=shown phone=phone offline=waits thumbs=thumbs
+                actions=FormActions { send: forms.send_photo, drop: forms.drop_photo, save: forms.save, remove: forms.remove } />
+        }
+        .into_any()
+    };
+    let form_open = Memo::new(move |_| forms.item.open.get());
+    let screen = move |phone: bool| {
+        view! {
+            {move || if phone && form_open.get() { form_view(true) } else { one(phone) }}
+            {(!phone).then(|| form_view(false))}
+            <RemoveBlocked blocked=forms.item.blocked on_loans=None />
         }
     };
     Section {
-        inventory_screen: Callback::new(move |phone| inventory_screen(phone).into_any()),
+        screen: Callback::new(move |phone| screen(phone).into_any()),
+        full: Signal::derive(move || form_open.get() || page.with(|p| matches!(p, Page::Item(_)))),
+        page,
     }
 }

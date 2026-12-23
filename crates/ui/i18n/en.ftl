@@ -2205,3 +2205,108 @@ inv-offline = Offline. This is the inventory from { $at }. Lending and editing w
 inv-none = No items yet
 inv-none-body = Add them one at a time, or many at once from a spreadsheet.
 inv-none-here = What the club has will be listed here.
+
+# P9.02 Item
+it-history = History
+it-write-off = Write off
+it-write-off-name = Write off { $name }
+it-write-off-n = Write off { $n }
+it-how-many = How many
+it-why = Why *
+it-why-missing = Say why, for the history
+it-left-after = { $n } left in the cabinet after this. It stays in the history.
+it-written-off = { $n } written off. { $left } left in the cabinet.
+it-not-written-off = Not written off. Try again. Error { $code }
+it-ev-added = Added, { $n }
+it-ev-counted = Counted again, { $n }
+it-ev-written-off = Written off, { $n }
+it-ev-lent = Lent { $n } to { $who }
+it-ev-lent-alone = Lent, { $n }
+it-ev-back = { $who } gave back { $n }
+it-ev-back-alone = Given back, { $n }
+it-ev-pardoned = { $n } pardoned to { $who }
+it-ev-pardoned-alone = Pardoned, { $n }
+it-ev-was = There were { $n }
+it-ev-file = From the file { $file }
+it-ev-by = { $day }, by { $by }
+it-ev-to = { $day }, to { $by }
+it-history-error = The history didn’t load
+it-gone = This item isn’t in the inventory any more
+it-gone-body = Someone may have removed it.
+it-to-inventory = Open the inventory
+
+# P9.03 New or edit item
+itf-edit = Edit { $name }
+itf-photo-add = Add a photo
+itf-photo-take = Take a photo
+itf-photo-choose = Choose one
+itf-photo-change = Change
+itf-photo-remove = Remove
+itf-photo-big = This photo is { $mb } MB. Photos up to { $n } MB. Error F-413
+itf-photo-kind = Pick a JPG, PNG or HEIC photo. Error F-415
+itf-photo-stopped = The photo didn’t get there. Add it again. Error { $code }
+itf-name = Name *
+itf-no-category = None
+itf-field-add = Add a field
+itf-field-name = Field name
+itf-field-value = What it says
+itf-field-remove = Remove { $name }
+itf-field-remove-new = Remove the field
+itf-field-no-name = Give the field a name
+itf-add = Add
+itf-add-to = Add to { $name }
+itf-save = Save
+itf-remove = Remove the item
+itf-no-name = Give it a name
+itf-too-long = At most { $n } letters
+itf-name-taken = { $name } is already in the inventory. Open it, or change its count there.
+itf-code-taken = { $name } uses { $code }.
+itf-same-code = { $code } is already { $other }. Adding puts these { $n } into { $other } and drops the name { $name }.
+itf-same-code-bare = { $code } is already { $other }. Adding puts these { $n } into { $other }.
+itf-not-a-number = Only a number
+itf-fewer = { $n ->
+    [one] 1 is lent
+   *[other] { $n } are lent
+  }
+itf-failed = Not saved. Try again. Error { $code }
+itf-added-to = { $n } added to { $name }, { $code }. The name { $dropped } was not kept.
+itf-added-to-bare = { $n } added to { $name }, { $code }.
+itf-without-photo = { $name } is saved, without its photo. Add it again from Edit. Error { $code }
+itf-remove-title = Remove { $name }?
+itf-remove-lent = { $n ->
+    [one] 1 is lent. Take it back first, or write it off.
+   *[other] { $n } are lent. Take them back first, or write them off.
+  }
+itf-open-loans = Open the loans
+itf-removed = { $name } removed.
+itf-not-removed = { $name } wasn’t removed. Try again. Error { $code }
+
+# P9.08 Categories
+cat-add = Add a category
+cat-new = New category
+cat-name = Name
+cat-rename = Rename
+cat-rename-name = Rename { $name }
+cat-merge = Merge
+cat-merge-name = Merge { $name }
+cat-into = Into
+cat-merge-body = { $n ->
+    [one] Its item moves to { $into }, and { $name } goes away.
+   *[other] Its { $n } items move to { $into }, and { $name } goes away.
+  }
+cat-merged = Merged. { $name } has { $n ->
+    [one] 1 item
+   *[other] { $n } items
+  }.
+cat-not-merged = { $name } wasn’t merged. Try again. Error { $code }
+cat-remove = Remove
+cat-removed = { $name } removed.
+cat-empty = No items
+cat-no-name = Give it a name
+cat-name-taken = { $name } already exists. Merge into it instead?
+cat-code-taken = { $name } uses { $code }.
+cat-code-wrong = 2 to 4 letters
+cat-none = No categories yet
+cat-none-body = A category groups items, and its letters start their codes, like SEN-001 for Sensors.
+cat-none-here = The groups the club sorts its items into will be listed here.
+cat-offline = Offline. These are the categories from { $at }. Changing them waits for the connection.

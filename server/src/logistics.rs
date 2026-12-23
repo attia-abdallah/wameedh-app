@@ -1,6 +1,8 @@
 //! An item's photo in the inventory (P9.01): `start` gives a one-time link into the club
 //! Drive's Logistics folder, `finish` stores its small copy and records both, `remove` takes
-//! it away, `small_copy` and `original` answer it. The one before goes to the Drive's trash.
+//! it away, `small_copy` and `original` answer it. The one before goes to the Drive's trash,
+//! and so does one that is refused or left behind: nothing stays there that no item has. A new
+//! item's photo (P9.03) is sent before the item exists: `finish` is told which one it became.
 
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -25,9 +27,9 @@ pub fn accepted(name: &str, size: u64) -> Result<(), Fail> {
     Ok(())
 }
 
-/// The item's code, when `person` may change its photo.
-async fn place(db: &Service, person: &str, item: &str) -> Result<String, Fail> {
-    if !is_uuid(item) {
+/// The item's code, when `person` may change its photo; empty before there is an item.
+async fn place(db: &Service, person: &str, item: Option<&str>) -> Result<String, Fail> {
+    if item.is_some_and(|i| !is_uuid(i)) {
         return Err(BAD_REQUEST);
     }
     let v = db
@@ -48,12 +50,17 @@ fn file_name(code: &str, sent: &str) -> String {
     let ext = sent
         .rsplit_once('.')
         .map_or("jpg".into(), |(_, e)| e.to_lowercase());
+    if code.is_empty() {
+        return format!("New item.{ext}");
+    }
     format!("{code}.{ext}")
 }
 
 #[derive(Deserialize)]
 pub struct Start {
-    pub item: String,
+    /// None for an item being added.
+    #[serde(default)]
+    pub item: Option<String>,
     pub name: String,
     pub size: u64,
 }
@@ -66,7 +73,7 @@ pub async fn start(
     origin: Option<&str>,
 ) -> Result<Value, Fail> {
     accepted(&s.name, s.size)?;
-    let code = place(db, person, &s.item).await?;
+    let code = place(db, person, s.item.as_deref()).await?;
     let folder = drive.folder(&["Wameedh app", "Logistics"]).await?;
     let link = drive
         .upload_link(
@@ -74,7 +81,10 @@ pub async fn start(
             mime(&s.name),
             s.size,
             &folder,
-            json!({ "person": person, "purpose": PURPOSE, "item": s.item }),
+            match &s.item {
+                Some(item) => json!({ "person": person, "purpose": PURPOSE, "item": item }),
+                None => json!({ "person": person, "purpose": PURPOSE }),
+            },
             origin,
         )
         .await?;
@@ -112,17 +122,50 @@ pub struct Finish {
     /// The small copy the device made, a JPEG in base64.
     #[serde(default)]
     pub thumb: Option<String>,
+    /// The item it is for, when the file was sent before the item was there.
+    #[serde(default)]
+    pub item: Option<String>,
 }
 
-pub async fn finish(drive: &Drive, db: &Service, person: &str, f: &Finish) -> Result<Value, Fail> {
-    let file = drive.describe(&f.drive_id).await?;
+/// The photo this person sent for an item, whatever Drive says of any other file.
+async fn sent(drive: &Drive, person: &str, id: &str) -> Result<crate::drive::DriveFile, Fail> {
+    let file = drive.describe(id).await?;
     if file.prop("person") != Some(person) || file.prop("purpose") != Some(PURPOSE) {
         return Err(NOT_ALLOWED);
     }
+    Ok(file)
+}
+
+/// Records the photo. Refused for good, the file and its small copy go to the trash; after
+/// any other failure the app asks again with the same file.
+pub async fn finish(drive: &Drive, db: &Service, person: &str, f: &Finish) -> Result<Value, Fail> {
+    let file = sent(drive, person, &f.drive_id).await?;
+    let mut copy = None;
+    let done = record(drive, db, person, f, &file, &mut copy).await;
+    if let Err(e) = &done {
+        // Asked again, the copy is made again.
+        if let Some(c) = copy {
+            drive.trash(&c).await;
+        }
+        if (400..500).contains(&e.status) {
+            let _ = let_go(drive, db, &file.id).await;
+        }
+    }
+    done
+}
+
+async fn record(
+    drive: &Drive,
+    db: &Service,
+    person: &str,
+    f: &Finish,
+    file: &crate::drive::DriveFile,
+    copy: &mut Option<String>,
+) -> Result<Value, Fail> {
     accepted(&file.name, file.size())?;
-    let item = file.prop("item").unwrap_or_default();
-    place(db, person, item).await?;
-    let copy = small(
+    let item = file.prop("item").or(f.item.as_deref()).ok_or(BAD_REQUEST)?;
+    let code = place(db, person, Some(item)).await?;
+    let bytes = small(
         drive,
         &file.id,
         &file.mime_type,
@@ -130,34 +173,58 @@ pub async fn finish(drive: &Drive, db: &Service, person: &str, f: &Finish) -> Re
         f.thumb.as_deref(),
     )
     .await;
-    let thumb = match copy {
-        Some(bytes) => {
-            let folder = drive
-                .folder(&["Wameedh app", "Logistics", "Small copies"])
-                .await?;
-            Some(
-                drive
-                    .upload_small(
-                        &format!("{}.jpg", file.id),
-                        "image/jpeg",
-                        &folder,
-                        json!({ "purpose": PURPOSE, "copy_of": file.id }),
-                        bytes,
-                    )
-                    .await?,
-            )
-        }
-        None => None,
-    };
+    if let Some(bytes) = bytes {
+        let folder = drive
+            .folder(&["Wameedh app", "Logistics", "Small copies"])
+            .await?;
+        *copy = Some(
+            drive
+                .upload_small(
+                    &format!("{}.jpg", file.id),
+                    "image/jpeg",
+                    &folder,
+                    json!({ "purpose": PURPOSE, "copy_of": file.id }),
+                    bytes,
+                )
+                .await?,
+        );
+    }
     set(
         drive,
         db,
         person,
         item,
-        json!({ "drive_id": file.id, "thumb": thumb, "name": file.name,
+        json!({ "drive_id": file.id, "thumb": copy, "name": file_name(&code, &file.name),
             "mime": file.mime_type, "size": file.size() }),
     )
     .await
+}
+
+#[derive(Deserialize)]
+pub struct Leave {
+    pub drive_id: String,
+}
+
+/// The form was closed without adding the item: the photo sent for it goes to the trash.
+/// One an item has already is left alone.
+pub async fn leave(drive: &Drive, db: &Service, person: &str, l: &Leave) -> Result<Value, Fail> {
+    let file = sent(drive, person, &l.drive_id).await?;
+    let_go(drive, db, &file.id).await?;
+    Ok(json!({}))
+}
+
+/// To the trash, unless an item has it.
+async fn let_go(drive: &Drive, db: &Service, id: &str) -> Result<(), Fail> {
+    let known = db
+        .json(db.request(
+            reqwest::Method::GET,
+            &format!("files?drive_id=eq.{id}&select=id"),
+        ))
+        .await?;
+    if known.as_array().is_some_and(Vec::is_empty) {
+        drive.trash(id).await;
+    }
+    Ok(())
 }
 
 #[derive(Deserialize)]
@@ -230,5 +297,6 @@ mod tests {
     fn a_photo_is_named_after_its_item() {
         assert_eq!(file_name("MCU-001", "uno front.JPG"), "MCU-001.jpg");
         assert_eq!(file_name("A/B-1", "x.heic"), "AB-1.heic");
+        assert_eq!(file_name("", "uno.PNG"), "New item.png");
     }
 }

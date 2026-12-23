@@ -6,7 +6,9 @@
 //! Drive's trash; answers `{ "deleted" }`. It sits here because the free plan allows 12 functions.
 //! `{ "purpose": "workshop_delete", "workshop" }` deletes a workshop and its files (P1.12).
 //! `{ "purpose": "item_photo", "drive_id", "thumb" }` records an item's photo (P9.01), and
-//! `{ "purpose": "item_photo_remove", "item" }` takes it away; both answer `{ "photo" }`.
+//! `{ "purpose": "item_photo_remove", "item" }` takes it away; both answer `{ "photo" }`. For an
+//! item just added (P9.03) `item` says which one; `{ "purpose": "item_photo_leave", "drive_id" }`
+//! gives up a photo whose item was not added.
 //! `{ "purpose": "workshop_artwork", "drive_id" }` records a workshop's picture (P1.13), and
 //! `{ "purpose": "workshop_artwork_remove", "workshop" }` takes it away; both answer `{ "picture" }`.
 
@@ -71,6 +73,13 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
         let drive = Drive::connect(&client).await?;
         let db = Service::new(&client)?;
         let v = logistics::finish(&drive, &db, &person, &f).await?;
+        return json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
+    }
+    if body.purpose == "item_photo_leave" {
+        let l: logistics::Leave = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
+        let drive = Drive::connect(&client).await?;
+        let db = Service::new(&client)?;
+        let v = logistics::leave(&drive, &db, &person, &l).await?;
         return json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
     }
     if body.purpose == "item_photo_remove" {

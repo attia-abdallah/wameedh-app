@@ -182,9 +182,11 @@ begin
     return null;
   end if;
   select * into prior from public.files f where f.id = i.photo;
-  -- An answer lost on the way is asked for again: the same file is not added twice.
+  -- An answer lost on the way is asked for again: the same file is not added twice, and the
+  -- small copy made again isn't needed.
   if file is not null and prior.drive_id = file ->> 'drive_id' then
-    return jsonb_build_object('photo', prior.id, 'before', '[]'::jsonb);
+    return jsonb_build_object('photo', prior.id, 'before',
+      case when file ->> 'thumb' <> prior.thumb_drive_id then jsonb_build_array(file ->> 'thumb') else '[]'::jsonb end);
   end if;
   if file is not null then
     insert into public.files (drive_id, thumb_drive_id, name, mime, size, purpose, owner)
