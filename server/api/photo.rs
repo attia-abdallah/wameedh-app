@@ -5,12 +5,14 @@
 //! `&save=1`, all of it to keep (P5.04). Never a Drive link.
 //! `?workshop=<id>`: a workshop's picture (P1.13), to whoever may open its page, a visitor
 //! included, or works on it.
+//! `?item=<id>`: an item's photo (P9.01), to whoever has the inventory power, and
+//! `&size=original` the photo as it was sent, to keep.
 
 use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
 use wameedh_server::drive::Drive;
 use wameedh_server::{
-    BAD_REQUEST, Fail, Service, bytes_response, http, json_response, origin_of, photo, query_param,
-    serve, signed_in, stream_response, workshop,
+    BAD_REQUEST, Fail, Service, bytes_response, http, json_response, logistics, origin_of, photo,
+    query_param, serve, signed_in, stream_response, workshop,
 };
 
 #[tokio::main]
@@ -63,6 +65,19 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
         let drive = Drive::connect(&client).await?;
         let db = Service::new(&client)?;
         let bytes = workshop::show(&drive, &db, viewer.as_deref(), &id).await?;
+        return bytes_response(bytes, "image/jpeg", origin.as_deref())
+            .map_err(|_| wameedh_server::SERVER);
+    }
+    if let Some(item) = query_param(&req, "item") {
+        let viewer = signed_in(&req, &client).await?;
+        let drive = Drive::connect(&client).await?;
+        let db = Service::new(&client)?;
+        if query_param(&req, "size").as_deref() == Some("original") {
+            let (file, name) = logistics::original(&drive, &db, &viewer, &item).await?;
+            return stream_response(file, Some(&name), origin.as_deref())
+                .map_err(|_| wameedh_server::SERVER);
+        }
+        let bytes = logistics::small_copy(&drive, &db, &viewer, &item).await?;
         return bytes_response(bytes, "image/jpeg", origin.as_deref())
             .map_err(|_| wameedh_server::SERVER);
     }

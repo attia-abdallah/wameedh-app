@@ -2211,3 +2211,77 @@ mx-h-people = الأشخاص
 mx-h-comments = التعليقات
 mx-h-by = المصوّر
 mx-h-date = التاريخ
+
+# Phase 9, Logistics
+# P9.01 Inventory
+inv-logistics = اللوجستيك
+inv-title = المخزون
+inv-loans = الإعارات
+inv-loans-out = الإعارات، { $n } خارجًا
+inv-categories = الفئات
+inv-add = أضف عنصرًا
+inv-more = المزيد
+inv-pdf = تصدير إلى PDF
+inv-csv = تصدير إلى CSV
+inv-from-file = إضافة من ملف
+inv-template = تنزيل النموذج
+inv-view = قائمة أو شبكة
+inv-list = قائمة
+inv-grid = شبكة
+inv-search = بحث
+inv-category = الفئة
+inv-all = الكل
+inv-stock = المخزون
+inv-any = الكل
+inv-low = 1 أو أقل
+inv-stock-none = لا شيء في الخزانة
+inv-lent = مُعار
+inv-lent-out = معارة
+inv-lent-in = لا شيء مُعار
+inv-code = الرمز
+inv-name = الاسم
+inv-cabinet = في الخزانة
+inv-how-many = العدد
+inv-description = الوصف
+inv-photo = الصورة
+inv-here = { $n } في الخزانة
+inv-lent-n = { $n ->
+    [one] { $n } مُعار
+   *[other] { $n } مُعارة
+  }
+inv-count = { $n ->
+    [one] عنصر واحد
+    [two] عنصران
+    [few] { $n } عناصر
+    [many] { $n } عنصرًا
+   *[other] { $n } عنصر
+  }
+inv-item = العنصر
+inv-of = { $here } من { $total }
+inv-lent-none = لا شيء
+inv-who = عند من
+inv-holder = { $name }، { $n }
+inv-since = منذ { $day }
+inv-lend = أعِر
+inv-open = فتح
+inv-edit = تعديل
+inv-photo-options = خيارات الصورة
+inv-photo-save = احفظ الصورة
+inv-photo-change = غيّر الصورة
+inv-photo-remove = احذف الصورة
+inv-photo-removed = حُذفت الصورة
+inv-photo-not-removed = لم تُحذف الصورة. أعد المحاولة. الخطأ { $code }
+inv-photo-not-saved = لم تُحفظ الصورة. أعد المحاولة. الخطأ { $code }
+inv-photo-kinds = JPG أو PNG أو HEIC
+inv-nothing = لا عنصر باسم { $q }
+inv-nothing-add = تحقّق من الكتابة، أو أضفه.
+inv-nothing-body = تحقّق من الكتابة، أو ابحث برمزه.
+inv-no-match = لا عناصر مطابقة
+inv-no-match-body = لا يبقى شيء للعرض مع هذه المرشّحات.
+inv-clear = امسح المرشّحات
+inv-error-title = لم يُحمَّل المخزون
+inv-error = تحقّق من اتصالك وأعد المحاولة. الخطأ { $code }
+inv-offline = دون اتصال. هذا المخزون كما كان في { $at }. الإعارة والتعديل ينتظران الاتصال.
+inv-none = لا عناصر بعد
+inv-none-body = أضفها واحدًا تلو الآخر، أو دفعة واحدة من جدول.
+inv-none-here = ستظهر هنا أغراض النادي.

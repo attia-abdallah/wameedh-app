@@ -143,6 +143,12 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
             return Some(account::me(ui, account, state, is_card));
         }
     }
+    // address: #inv-{full,closed,nolent,nophoto,photo,uploading,stopped,big,wrong,removed,notremoved,notsaved,lent,more,grid,search,low,nothing,nomatch,loading,error,offline,none,long,live,view}[-ar|-fr][-day][-phone] | P9.01 Inventory | Figma's sample items in each state; `live` is what the app shows until the screens around it are built, `view` the same for someone who only sees the inventory | lang day phone
+    if let Some(state) = asked.state("#inv-", "full") {
+        return shown(
+            view! { <crate::screens::logistics_inventory::InventoryPreview state=state /> },
+        );
+    }
     // address: #audit-{full,loading,empty,error,entry}[-ar|-fr][-day][-phone] | P0.39 Audit log | entries like Figma's (34:5068) | lang day phone
     if let Some(state) = asked.state("#audit-", "full") {
         return shown(view! { <crate::screens::audit::AuditPreview state=state /> });

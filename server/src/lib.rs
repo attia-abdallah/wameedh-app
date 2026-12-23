@@ -11,6 +11,7 @@ pub mod account;
 pub mod application;
 pub mod drive;
 pub mod font;
+pub mod logistics;
 pub mod mail;
 pub mod media;
 pub mod notify;

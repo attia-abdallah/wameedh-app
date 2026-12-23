@@ -252,7 +252,7 @@ Direction E, Conversations (R83). Every frame in Night and Frostlight, English a
 ## Phase 9 Logistics (drawn 9 Dec), all four versions
 | Screen | States |
 |---|---|
-| P9.01 Inventory | ✓ PC full with item panel, nothing lent, no photo, photo options, search, running low, nothing found, loading, not loaded (N-500), offline, no items yet; phone full, search, loading, no items yet |; 9 Dec: codes in the table and panel (R114), lent out (R115), ⋯ menu (Export, Add from a file, template); grid view on PC (with the item panel) and phone (R121)
+| P9.01 Inventory | ✓ PC full with item panel, nothing lent, no photo, photo options, search, running low, nothing found, loading, not loaded (D-503), offline, no items yet, and since 23 Dec the photo being changed, stopped, removed with Undo and not removed, and no items for the filters; phone full, search, loading, no items yet |; 9 Dec: codes in the table and panel (R114), lent out (R115), ⋯ menu (Export, Add from a file, template); grid view on PC (with the item panel) and phone (R121)
 | P9.02 Item | ✓ PC full, nothing lent, no photo and no description, write off, write off without reason, written off (Undo), not saved (D-500); phone full, no photo, photo options, loading |
 | P9.03 New or edit item | ✓ new, filled, photo uploading, photo too big (F-413), not a photo (F-415), no name, already there, own field, saving, not saved, remove blocked while lent; phone new, filled |; 9 Dec: Code field, code taken
 | P9.04 Lend | ✓ to a team, to a person, choose who, without an account, more than in the cabinet, saving, lent (Undo), not saved; phone to a team, choose who |

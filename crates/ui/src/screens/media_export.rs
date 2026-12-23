@@ -184,7 +184,7 @@ fn list(
 
 /// As the other lists' CSV: a BOM so Excel reads Arabic. What people typed never starts a
 /// formula.
-fn csv(heads: &[(String, f64)], rows: &[Vec<String>]) -> String {
+pub(crate) fn csv(heads: &[(String, f64)], rows: &[Vec<String>]) -> String {
     let field = |s: &str| {
         let guard = if s.starts_with(['=', '+', '-', '@', '\t']) {
             "'"
@@ -206,6 +206,9 @@ fn csv(heads: &[(String, f64)], rows: &[Vec<String>]) -> String {
 }
 
 /// Bytes as a piece the browser keeps, out of the app's own memory.
+pub(crate) fn made(bytes: &[u8], kind: &str) -> Option<web_sys::Blob> {
+    blob(&js_sys::Array::of1(&js_sys::Uint8Array::from(bytes)), kind)
+}
 fn blob(parts: &js_sys::Array, kind: &str) -> Option<web_sys::Blob> {
     let opts = web_sys::BlobPropertyBag::new();
     opts.set_type(kind);

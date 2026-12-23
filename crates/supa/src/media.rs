@@ -577,7 +577,11 @@ impl Supa {
         self.media_bytes(session, url).await
     }
 
-    async fn media_bytes(&self, session: &Session, url: String) -> Result<Vec<u8>, ErrorCode> {
+    pub(crate) async fn media_bytes(
+        &self,
+        session: &Session,
+        url: String,
+    ) -> Result<Vec<u8>, ErrorCode> {
         let res = self
             .http
             .get(url)

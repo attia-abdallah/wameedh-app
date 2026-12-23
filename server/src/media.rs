@@ -33,7 +33,7 @@ pub fn kind(name: &str) -> Option<&'static str> {
     }
 }
 
-fn mime(name: &str) -> &'static str {
+pub(crate) fn mime(name: &str) -> &'static str {
     let ext = name.rsplit_once('.').map(|(_, e)| e.to_lowercase());
     match ext.as_deref() {
         Some("png") => "image/png",
@@ -164,7 +164,7 @@ pub struct Finish {
 
 /// The small copy: the device's own, else made from the picture, else Drive's preview (a
 /// HEIC or a video the device couldn't open). None leaves an empty tile, never a lost file.
-async fn small(
+pub(crate) async fn small(
     drive: &Drive,
     id: &str,
     mime: &str,

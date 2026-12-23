@@ -618,3 +618,36 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.14 Upload limits | saved | phone | 381:33665 | yes | 22 Dec: `#ul-saved-phone` |
 | P5.14 Upload limits | none limited | phone | 381:33713 | yes | 22 Dec: `#ul-none-phone` |
 | P5.14 Upload limits | full | pc | 381:33745 | yes | 22 Dec: `#ul-full`. Also loading, didn’t load and didn’t save, built from the same rules (not drawn) |
+
+## Phase 9. Logistics (Figma page 76:202)
+
+| Screen | State | Devices | Figma | Built | Matched |
+|---|---|---|---|---|---|
+| P9.01 Inventory | full, an item open | pc | 334:41932 | yes | 23 Dec: `#inv-full`, `-ar` (365:76952), `-day`, `-fr`; English and Arabic compared. The stand-in picture is a smaller cut than Figma's, so its crop differs |
+| P9.01 Inventory | full, no item open | pc | not drawn | yes | 23 Dec: `#inv-closed`; Add an item is the blue button, as in the states without a panel |
+| P9.01 Inventory | an item with nothing lent | pc | 334:42565 | yes | 23 Dec: `#inv-nolent`; compared |
+| P9.01 Inventory | an item without a photo | pc | 334:43184 | yes | 23 Dec: `#inv-nophoto`; compared |
+| P9.01 Inventory | photo options | pc | 334:43809 | yes | 23 Dec: `#inv-photo`, `-ar`; English compared |
+| P9.01 Inventory | photo being changed | pc | 948:128091 | yes | 23 Dec: `#inv-uploading`, `-ar` (954:302515); drawn 23 Dec; both compared |
+| P9.01 Inventory | photo stopped, with Retry | pc | 948:128310 | yes | 23 Dec: `#inv-stopped`, `-ar` (954:302734), `-fr` (948:130416); all three compared |
+| P9.01 Inventory | photo too big, not a picture, not saved | pc | not drawn | yes | 23 Dec: `#inv-big` (F-413), `#inv-wrong` (F-415), `#inv-notsaved`; the same row and message with other words |
+| P9.01 Inventory | photo removed, with Undo | pc | 948:128531 | yes | 23 Dec: `#inv-removed`, `-ar` (954:302955); both compared |
+| P9.01 Inventory | photo not removed | pc | 948:128748 | yes | 23 Dec: `#inv-notremoved`, `-ar` (954:303170); both compared |
+| P9.01 Inventory | search | pc | 334:44449 | yes | 23 Dec: `#inv-search`; compared |
+| P9.01 Inventory | running low | pc | 334:44970 | yes | 23 Dec: `#inv-low`; compared |
+| P9.01 Inventory | lent out | pc | 355:70198 | yes | 23 Dec: `#inv-lent`; compared |
+| P9.01 Inventory | nothing found | pc | 334:45472 | yes | 23 Dec: `#inv-nothing`; compared |
+| P9.01 Inventory | no items for the filters | pc | 948:128968 | yes | 23 Dec: `#inv-nomatch`, `-ar` (954:303388); drawn 23 Dec; both compared |
+| P9.01 Inventory | more | pc | 355:70544 | yes | 23 Dec: `#inv-more`; compared |
+| P9.01 Inventory | grid | pc | 365:75993 | yes | 23 Dec: `#inv-grid`; compared |
+| P9.01 Inventory | loading | pc | 334:45942 | yes | 23 Dec: `#inv-loading`; compared |
+| P9.01 Inventory | not loaded | pc | 334:46441 | yes | 23 Dec: `#inv-error`; compared |
+| P9.01 Inventory | offline | pc | 334:46892 | yes | 23 Dec: `#inv-offline`; compared |
+| P9.01 Inventory | no items yet | pc | 334:47496 | yes | 23 Dec: `#inv-none`; compared |
+| P9.01 Inventory | full | phone | 334:47948 | yes | 23 Dec: `#inv-full-phone`, `-ar` (365:82489); both compared. The app's bottom bar shows under it, as on the other Manage pages |
+| P9.01 Inventory | grid | phone | 365:76456 | yes | 23 Dec: `#inv-grid-phone`; compared |
+| P9.01 Inventory | search | phone | 334:48043 | yes | 23 Dec: `#inv-search-phone`; compared |
+| P9.01 Inventory | loading | phone | 334:48090 | yes | 23 Dec: `#inv-loading-phone`; compared |
+| P9.01 Inventory | no items yet | phone | 334:48148 | yes | 23 Dec: `#inv-none-phone`; compared |
+| P9.01 Inventory | long names | phone, pc | not drawn | yes | 23 Dec: `#inv-long`; names wrap, nothing is cut |
+| P9.01 Inventory | live until P9.02 to P9.10 are built | phone, pc | not drawn | yes | 23 Dec: `#inv-live`, `#inv-view` (may look, not change): only what works shows, so no Loans, Categories, Add, Lend, Open or Edit yet |

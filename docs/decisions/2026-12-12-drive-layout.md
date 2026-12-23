@@ -28,7 +28,10 @@ recording an upload, so a file can't be claimed by someone else. Replaced files 
 Drive's trash (kept 30 days), and so do deleted pictures and videos with their small copy
 (23 Dec): the trash first, then the app forgets them. Deleting a workshop
 (23 Dec) sends its cover, its artwork and the files applicants sent the same way; its pictures
-stay. The rest of the tree (Media, Certificates, Logistics, Teams; plan of 10 Dec) is added
+stay. Logistics (P9.01) holds
+each item's photo, named by its code (MCU-001.jpg), and in Small copies the copy the lists
+show, named by the id of the photo it is a copy of; both are found by their id, so changing a
+code doesn't rename them. The rest of the tree (Certificates, Teams; plan of 10 Dec) is added
 here as each part is built.
 
 Why a root `vercel.json` with Git deploys off: the Vercel project is linked to the repo,

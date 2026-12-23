@@ -6,6 +6,7 @@
 //! For a picture or video in Media (P5.02): `{ "purpose": "media", "album", "session", "name",
 //! "mime", "size" }`.
 //! For a workshop's picture (P1.13): `{ "purpose": "workshop_artwork", "workshop", "mime", "size" }`.
+//! For an item's photo (P9.01): `{ "purpose": "item_photo", "item", "name", "size" }`.
 //! Before setting the upload limits (P5.14): `{ "purpose": "storage" }` answers how full
 //! the club Drive is, `{ "used", "total" }` in bytes, for the media settings power. It sits
 //! here rather than in a function of its own: the free plan allows 12.
@@ -15,8 +16,8 @@ use serde::Deserialize;
 use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
 use wameedh_server::drive::Drive;
 use wameedh_server::{
-    BAD_REQUEST, Fail, NOT_ALLOWED, Service, application, font, http, json_response, media,
-    origin_of, photo, read_json, serve, signed_in, workshop,
+    BAD_REQUEST, Fail, NOT_ALLOWED, Service, application, font, http, json_response, logistics,
+    media, origin_of, photo, read_json, serve, signed_in, workshop,
 };
 
 #[tokio::main]
@@ -65,6 +66,11 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
             let s: workshop::Start = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
             let db = Service::new(&client)?;
             workshop::start(&drive, &db, &person, &s, origin.as_deref()).await?
+        }
+        "item_photo" => {
+            let s: logistics::Start = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
+            let db = Service::new(&client)?;
+            logistics::start(&drive, &db, &person, &s, origin.as_deref()).await?
         }
         "storage" => {
             let db = Service::new(&client)?;

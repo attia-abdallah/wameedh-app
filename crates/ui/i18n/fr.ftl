@@ -2158,3 +2158,74 @@ mx-h-people = Personnes
 mx-h-comments = Commentaires
 mx-h-by = Photographe
 mx-h-date = Date
+
+# Phase 9, Logistics
+# P9.01 Inventory
+inv-logistics = Logistique
+inv-title = Inventaire
+inv-loans = Prêts
+inv-loans-out = Prêts, { $n } en cours
+inv-categories = Catégories
+inv-add = Ajouter un article
+inv-more = Plus
+inv-pdf = Exporter en PDF
+inv-csv = Exporter en CSV
+inv-from-file = Ajouter depuis un fichier
+inv-template = Télécharger le modèle
+inv-view = Liste ou grille
+inv-list = Liste
+inv-grid = Grille
+inv-search = Rechercher
+inv-category = Catégorie
+inv-all = Tous
+inv-stock = Stock
+inv-any = Tous
+inv-low = 1 ou moins
+inv-stock-none = Aucun dans l’armoire
+inv-lent = Prêtés
+inv-lent-out = Prêtés
+inv-lent-in = Rien de prêté
+inv-code = Code
+inv-name = Nom
+inv-cabinet = Dans l’armoire
+inv-how-many = Quantité
+inv-description = Description
+inv-photo = Photo
+inv-here = { $n } dans l’armoire
+inv-lent-n = { $n ->
+    [one] { $n } prêté
+   *[other] { $n } prêtés
+  }
+inv-count = { $n ->
+    [one] { $n } article
+   *[other] { $n } articles
+  }
+inv-item = Article
+inv-of = { $here } sur { $total }
+inv-lent-none = Aucun
+inv-who = Qui l’a
+inv-holder = { $name }, { $n }
+inv-since = Depuis { $day }
+inv-lend = Prêter
+inv-open = Ouvrir
+inv-edit = Modifier
+inv-photo-options = Options de la photo
+inv-photo-save = Enregistrer la photo
+inv-photo-change = Changer la photo
+inv-photo-remove = Retirer la photo
+inv-photo-removed = Photo retirée
+inv-photo-not-removed = La photo n’a pas été retirée. Réessaie. Erreur { $code }
+inv-photo-not-saved = La photo n’a pas été enregistrée. Réessaie. Erreur { $code }
+inv-photo-kinds = JPG, PNG ou HEIC
+inv-nothing = Aucun article appelé { $q }
+inv-nothing-add = Vérifie l’orthographe, ou ajoute-le.
+inv-nothing-body = Vérifie l’orthographe, ou cherche par son code.
+inv-no-match = Aucun article ne correspond
+inv-no-match-body = Les filtres ne laissent rien à afficher.
+inv-clear = Effacer les filtres
+inv-error-title = L’inventaire ne s’est pas chargé
+inv-error = Vérifie ta connexion et réessaie. Erreur { $code }
+inv-offline = Hors ligne. Voici l’inventaire de { $at }. Les prêts et modifications attendent la connexion.
+inv-none = Pas encore d’articles
+inv-none-body = Ajoute-les un par un, ou plusieurs d’un coup depuis un tableau.
+inv-none-here = Ce que le club possède s’affichera ici.
