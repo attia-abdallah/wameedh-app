@@ -110,7 +110,7 @@ pub fn GuestNames(
             id: g.item,
             kind: g.kind,
             seconds: g.seconds,
-            session: None,
+            ..Default::default()
         };
         let saving = Signal::derive(move || {
             busy.with(|b| b.is_some() && id.with_value(|id| b.as_ref() == Some(id)))

@@ -23,6 +23,7 @@ use crate::controls::{
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::media::{MediaTile, Thumbs};
+use crate::screens::media_filter::{Chosen, Filter, MediaFilter};
 use crate::screens::tagging::{NoPostsNotes, OnPicture, TagSheet, Tagging, some_names};
 use crate::screens::video::{Originals, VideoPlayer};
 
@@ -91,6 +92,27 @@ pub fn next_open(items: &[ReviewItem], cur: Option<&str>) -> Option<String> {
         .find(open)
         .or_else(|| items.iter().find(open))
         .map(|i| i.id.clone())
+}
+
+fn in_tab(i: &ReviewItem, tab: Show) -> bool {
+    match tab {
+        Show::NotRated => i.rating.is_none() && !i.hidden,
+        Show::All => !i.hidden,
+        Show::Hidden => i.hidden,
+    }
+}
+
+/// What the filter asks of a picture. Hidden and the rating are the tabs' here.
+fn facts(i: &ReviewItem) -> Tile {
+    Tile {
+        id: i.id.clone(),
+        kind: i.kind.clone(),
+        seconds: i.seconds,
+        size: i.size,
+        by: i.by.clone(),
+        people: i.people.clone(),
+        ..Default::default()
+    }
 }
 
 impl Reviews {
@@ -255,6 +277,7 @@ pub fn ReviewScreen(
     large: Thumbs,
     originals: Originals,
     tagging: Tagging,
+    filter: Filter,
     /// Marks were added: send them.
     on_mark: Callback<()>,
     on_retry: Callback<()>,
@@ -294,10 +317,23 @@ pub fn ReviewScreen(
     let shared = RwSignal::new(String::new());
     let root = NodeRef::<leptos::html::Div>::new();
 
-    let items = Memo::new(move |_| {
+    let all = Memo::new(move |_| {
         reviews.state.with(|s| match s {
             ReviewState::Ready(Some(r)) => r.items.clone(),
             _ => Vec::new(),
+        })
+    });
+    // Only those the filter lets through (P5.12).
+    let tiles = Memo::new(move |_| all.with(|v| v.iter().map(facts).collect::<Vec<_>>()));
+    let chosen = Memo::new(move |_| filter.chosen());
+    let items = Memo::new(move |_| {
+        chosen.with(|c| {
+            all.with(|v| {
+                v.iter()
+                    .filter(|i| c.count() == 0 || c.matches(&facts(i)))
+                    .cloned()
+                    .collect::<Vec<_>>()
+            })
         })
     });
     let ready = Memo::new(move |_| {
@@ -307,7 +343,7 @@ pub fn ReviewScreen(
     });
     let now = Memo::new(move |_| {
         let id = cur.get()?;
-        items.with(|v| v.iter().find(|i| i.id == id).cloned())
+        all.with(|v| v.iter().find(|i| i.id == id).cloned())
     });
     // One by one goes through all of them (or the hidden ones), so a rating can be gone back
     // to; "Not rated" only decides which one opens next. A picture just hidden stays until
@@ -325,11 +361,7 @@ pub fn ReviewScreen(
         let s = show.get();
         items.with(|v| {
             v.iter()
-                .filter(|i| match s {
-                    Show::NotRated => i.rating.is_none() && !i.hidden,
-                    Show::All => !i.hidden,
-                    Show::Hidden => i.hidden,
-                })
+                .filter(|i| in_tab(i, s))
                 .cloned()
                 .collect::<Vec<_>>()
         })
@@ -396,6 +428,21 @@ pub fn ReviewScreen(
         }
     });
     on_cleanup(save_comment);
+    // The one open is still among those chosen, or the first of them opens.
+    Effect::new(move |was: Option<Chosen>| {
+        let c = chosen.get();
+        if was.is_some_and(|w| w != c) {
+            picked.set(Vec::new());
+            let gone = cur.with_untracked(|c| {
+                c.as_ref()
+                    .is_none_or(|c| !items.with_untracked(|v| v.iter().any(|i| i.id == *c)))
+            });
+            if gone {
+                go(first_of(show.get_untracked()));
+            }
+        }
+        c
+    });
     // This one large, then the next, so it is there when it opens.
     Effect::new(move |_| {
         let Some(id) = cur.get() else { return };
@@ -567,7 +614,7 @@ pub fn ReviewScreen(
                     .as_ref()
                     .is_some_and(|e| e.closest(what).ok().flatten().is_some())
             };
-            if ev.default_prevented() || !ready.get_untracked() {
+            if ev.default_prevented() || !ready.get_untracked() || filter.open.get_untracked() {
                 return;
             }
             if within("input, textarea") {
@@ -656,7 +703,7 @@ pub fn ReviewScreen(
         })
     };
     let open_n =
-        move || items.with(|v| v.iter().filter(|i| i.rating.is_none() && !i.hidden).count()) as u32;
+        move || all.with(|v| v.iter().filter(|i| i.rating.is_none() && !i.hidden).count()) as u32;
     let rated_n =
         move || items.with(|v| v.iter().filter(|i| i.rating.is_some() && !i.hidden).count()) as u32;
     let where_at = move || {
@@ -664,6 +711,23 @@ pub fn ReviewScreen(
             return None;
         }
         let lang = ui.lang.get();
+        // "Not rated, with Amina Belkacem. 8 of 43" (177:22686).
+        if grid.get() && chosen.with(|c| c.count() > 0) {
+            let s = show.get();
+            let first = match s {
+                Show::NotRated => Some(t(lang, "mf-none", None)),
+                Show::All => None,
+                Show::Hidden => Some(t(lang, "md-hidden", None)),
+            };
+            let mut a = FluentArgs::new();
+            a.set("words", chosen.with(|c| c.words(lang, first)));
+            a.set("n", wall.with(Vec::len) as u32);
+            a.set(
+                "total",
+                all.with(|v| v.iter().filter(|i| in_tab(i, s)).count()) as u32,
+            );
+            return Some(t(lang, "mf-line", Some(&a)));
+        }
         if grid.get() || cur.with(Option::is_none) {
             let open = open_n();
             return Some(if open == 0 {
@@ -696,7 +760,7 @@ pub fn ReviewScreen(
     };
     let subtitle = move || {
         let (p, w) = (place(), where_at());
-        if phone {
+        if phone || (grid.get() && chosen.with(|c| c.count() > 0)) {
             let text = [p, w].into_iter().flatten().collect::<Vec<_>>().join(". ");
             view! { <p class="t-label-regular rv-line" role="status">{text}</p> }.into_any()
         } else {
@@ -899,7 +963,7 @@ pub fn ReviewScreen(
         id: i.id.clone(),
         kind: i.kind.clone(),
         seconds: i.seconds,
-        session: None,
+        ..Default::default()
     };
     let strip = move || {
         let bar = NodeRef::<leptos::html::Div>::new();
@@ -1006,8 +1070,26 @@ pub fn ReviewScreen(
         }
     };
 
+    let filter_button = move || {
+        view! {
+            <Show when=move || ready.get() && !all.with(Vec::is_empty)>
+                <MediaFilter filter=filter phone=phone tiles=tiles shown=Signal::derive(move || wall.with(Vec::len) as u32)
+                    runs=true review=true tab=Signal::derive(move || show.get() != Show::All) />
+            </Show>
+        }
+    };
     let empty = move || {
         let lang = ui.lang.get();
+        // Some are there, only none the filter lets through.
+        if chosen.with(|c| c.count() > 0) && all.with(|v| v.iter().any(|i| in_tab(i, show.get()))) {
+            return view! {
+                <StateBlock icon=Icon::Workshop title=t(lang, "mf-no-match", None) body=""
+                    action=Box::new(move || view! {
+                        <Button label=tr("mf-clear") kind=ButtonKind::Secondary on_click=Callback::new(move |_| filter.clear()) />
+                    }.into_any()) />
+            }
+            .into_any();
+        }
         if show.get() == Show::Hidden {
             return view! {
                 <StateBlock icon=Icon::Workshop title=t(lang, "rv-none-hidden", None) body="" />
@@ -1170,6 +1252,7 @@ pub fn ReviewScreen(
                 <nav class="auth-nav give-nav">
                     <IconButton icon=Icon::Back label=tr("go-back") on_click=leave />
                     <span class="rv-spacer"></span>
+                    {filter_button()}
                     <Button label=Signal::derive(move || t(ui.lang.get(), if grid.get() { "rv-one" } else { "rv-grid" }, None))
                         kind=ButtonKind::Quiet on_click=Callback::new(move |_| pick_view(!grid.get_untracked())) />
                 </nav>
@@ -1232,6 +1315,7 @@ pub fn ReviewScreen(
                         {subtitle}
                     </div>
                     <span class="rv-spacer"></span>
+                    {filter_button()}
                     {shows()}
                     {views()}
                 </div>
@@ -1271,9 +1355,17 @@ pub fn ReviewPreview(state: String) -> impl IntoView {
     use crate::screens::shell::{PcShell, Tool, use_pc};
     let pc = use_pc();
     let r = Reviews::new();
+    // `#review-gridfilter`, `#review-filter`.
+    let filter = Filter::new();
+    if state == "gridfilter" {
+        filter
+            .people
+            .set(crate::screens::tagging::debug_people()[..1].to_vec());
+    }
+    filter.open.set(state == "filter");
     // Figma's 61, 43 of them still to rate; the twelve that show come first.
     let art = [2, 6, 3, 9, 1, 21, 11, 5, 22, 4, 2, 6];
-    let is_grid = matches!(state.as_str(), "grid" | "select");
+    let is_grid = matches!(state.as_str(), "grid" | "select" | "gridfilter");
     let items: Vec<ReviewItem> = (0..61u32)
         .map(|n| {
             // One by one opens on the 18th.
@@ -1313,7 +1405,8 @@ pub fn ReviewPreview(state: String) -> impl IntoView {
                 shared_with: "album".into(),
                 comment: (state == "comment" && n == 17)
                     .then(|| "Crop the left side for the workshop page".into()),
-                people: if n == 17 {
+                size: Some(4_000_000),
+                people: if n == 17 || (state == "gridfilter" && n < 8) {
                     crate::screens::tagging::debug_people()
                 } else {
                     Vec::new()
@@ -1385,7 +1478,7 @@ pub fn ReviewPreview(state: String) -> impl IntoView {
                 on_mark=Callback::new(|_| ()) on_retry=Callback::new(|_| ())
                 on_leave=Callback::new(|_| ()) start=start.get_value() said_first=first.get_value()
                 originals=Originals { url: Callback::new(|_| ()) } video=film
-                tagging=crate::screens::tagging::debug_tagging("") />
+                tagging=crate::screens::tagging::debug_tagging("") filter=filter />
         }
     };
     view! {
@@ -1409,6 +1502,7 @@ mod tests {
             name: String::new(),
             by: None,
             at: String::new(),
+            size: None,
             rating: rating.map(str::to_string),
             hidden,
             shared_with: "album".into(),

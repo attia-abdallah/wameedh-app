@@ -175,6 +175,15 @@ pub fn ChoiceMenu(
     let keys = move |ev: leptos::ev::KeyboardEvent| {
         let key = ev.key();
         if key == "Escape" || key == "Tab" {
+            // Back to what opened it, so the keyboard carries on from there.
+            if let Some(b) = list
+                .get_untracked()
+                .and_then(|el| el.closest(".menu-anchor").ok().flatten())
+                .and_then(|el| el.query_selector("button").ok().flatten())
+                .and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok())
+            {
+                let _ = b.focus();
+            }
             open.set(false);
             return;
         }

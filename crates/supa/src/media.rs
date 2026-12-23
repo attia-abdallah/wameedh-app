@@ -9,8 +9,8 @@ use crate::Supa;
 use crate::auth::Session;
 use crate::people::FoundPerson;
 
-/// One picture or video as a tile.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+/// One picture or video as a tile, with what the filter asks of it (P5.12).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
 pub struct Tile {
     pub id: String,
     /// "picture" or "video".
@@ -20,6 +20,19 @@ pub struct Tile {
     pub seconds: Option<u32>,
     #[serde(default)]
     pub session: Option<String>,
+    /// The file's, in bytes.
+    #[serde(default)]
+    pub size: Option<u64>,
+    /// Who took it.
+    #[serde(default)]
+    pub by: Option<String>,
+    /// These three only for the pictures power.
+    #[serde(default)]
+    pub rating: Option<String>,
+    #[serde(default)]
+    pub hidden: bool,
+    #[serde(default)]
+    pub people: Vec<Tagged>,
 }
 
 /// An album on Media: its line and its four newest.
@@ -85,6 +98,9 @@ pub struct ReviewItem {
     pub by: Option<String>,
     /// When it was added.
     pub at: String,
+    /// The file's, in bytes.
+    #[serde(default)]
+    pub size: Option<u64>,
     /// "A", "B", "C" or "F".
     #[serde(default)]
     pub rating: Option<String>,

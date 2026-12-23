@@ -520,7 +520,7 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.02 Upload | offline | phone, pc | 160:1747 / 161:3988 | yes | 22 Dec: `#upload-offline-phone`; PC not compared |
 | P5.02 Upload | 4 done | phone, pc | 160:1320 / 161:2753 | yes | 22 Dec: `#upload-done` |
 | P5.02 Upload | done, member sees it later | phone | 160:1827 | yes | 22 Dec: `#upload-member-phone`; not compared |
-| P5.03 Review | full | phone, pc | 162:4417 / 162:3428 | yes | 22 Dec: `#review-full`, `-ar`. Filter comes with P5.12; On the picture and Tag people added with P5.06 |
+| P5.03 Review | full | phone, pc | 162:4417 / 162:3428 | yes | 22 Dec: `#review-full`, `-ar`. Filter added with P5.12; On the picture and Tag people added with P5.06 |
 | P5.03 Review | grid, some selected | phone, pc | 177:22945 / 162:3934 | yes | 22 Dec: `#review-select-phone`, `#review-grid`, `-ar`. The chosen filter is lit; the drawing leaves it plain |
 | P5.03 Review | grid | phone | 177:22853 | yes | 22 Dec: `#review-grid-phone` |
 | P5.03 Review | rated A, opening the next | phone, pc | 162:6047 / 162:4475 | yes | 22 Dec: `#review-rated`; phone not compared |
@@ -570,6 +570,12 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.11 Don't want to appear in posts | from a tagged person | phone | 175:101564 | no | waits for the picture page (tags), phase 5 |
 | P5.11 Don't want to appear in posts | full | pc | 175:101613 | yes | 22 Dec: `#np-full` |
 | P5.11 Don't want to appear in posts | add | pc | 175:102073 | yes | 22 Dec: `#np-find`, `#np-reason` |
+| P5.12 Filter | choosing | phone, pc | 177:21851 / 177:22185 | yes | 23 Dec: `#album-filter`, `-ar`; compared. Clear and Show stay in sight at the bottom of the phone sheet |
+| P5.12 Filter | filtered | phone, pc | 177:21962 / 177:22464 | yes | 23 Dec: `#album-filtered`; PC compared; tried in a browser |
+| P5.12 Filter | no match | phone | 177:22027 | yes | 23 Dec: `#album-filternone-phone`; compared |
+| P5.12 Filter | ordered by rating | phone | 177:22103 | yes | 23 Dec: `#album-filterrating-phone`, `-ar`; compared |
+| P5.12 Filter | videos over a minute | phone | 380:33532 | yes | 23 Dec: the same sheet with other choices; no address of its own, not compared side by side |
+| P5.12 Filter | Review, filtered | phone, pc | 177:22686 | yes | 23 Dec: `#review-gridfilter`, `#review-filter`; PC compared; the phone isn’t drawn |
 | P5.14 Upload limits | full | phone | 381:33505 | yes | 22 Dec: `#ul-full-phone` |
 | P5.14 Upload limits | both limited | phone | 381:33549 | yes | 22 Dec: `#ul-both-phone` |
 | P5.14 Upload limits | error, no size | phone | 381:33605 | yes | 22 Dec: `#ul-nosize-phone` |

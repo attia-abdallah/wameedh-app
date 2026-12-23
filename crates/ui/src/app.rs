@@ -1346,7 +1346,7 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::guest_names::GuestNamesPreview state=state /></main> }
             .into_any();
     }
-    // address: #review-{full,grid,select,rated,hidden,comment,done,none,loading,error,unsaved,offline,video}[-ar|-fr][-day][-phone] | P5.03 Review | Figma's 61 pictures, 43 not rated (162:3428) | lang day phone
+    // address: #review-{full,grid,gridfilter,filter,select,rated,hidden,comment,done,none,loading,error,unsaved,offline,video}[-ar|-fr][-day][-phone] | P5.03 Review | Figma's 61 pictures, 43 not rated (162:3428) | lang day phone
     #[cfg(debug_assertions)]
     if let Some(rest) = window()
         .location()
@@ -1403,7 +1403,7 @@ pub fn App() -> impl IntoView {
             .into_any();
     }
     // address: #media-{full,menu,loading,empty,error,offline,long}[-ar|-fr][-day][-phone] | P5.01 Media | Figma's five albums (157:425) | lang day phone
-    // address: #album-{full,member,loading,session,error,offline}[-ar|-fr][-day][-phone] | P5.01 an album | Figma's Embedded Systems (157:313) | lang day phone
+    // address: #album-{full,member,loading,session,error,offline,filter,filtered,filternone,filterrating}[-ar|-fr][-day][-phone] | P5.01 an album | Figma's Embedded Systems (157:313) | lang day phone
     #[cfg(debug_assertions)]
     if let Some((album, rest)) = window().location().hash().ok().and_then(|h| {
         h.strip_prefix("#media-")
@@ -3855,6 +3855,8 @@ fn AppShell(
     let md_state = RwSignal::new(MediaState::Loading);
     let md_album = RwSignal::new(AlbumState::Loading);
     let md_session = RwSignal::new(None::<String>);
+    let md_filter = crate::screens::media_filter::Filter::new();
+    let rv_filter = crate::screens::media_filter::Filter::new();
     // The open album, as the list knows it.
     let md_open = RwSignal::new(None::<wameedh_supa::media::AlbumCard>);
     let md_no_posts = Signal::derive(move || {
@@ -3947,6 +3949,7 @@ fn AppShell(
         if md_open.with_untracked(|o| o.as_ref().is_none_or(|o| o.id != id)) {
             md_album.set(AlbumState::Loading);
             md_session.set(None);
+            md_filter.clear();
         }
         md_open.set(Some(c));
         load_album(id);
@@ -4306,6 +4309,7 @@ fn AppShell(
     };
     let open_rv = move |album: Option<String>, of: Option<String>| {
         rv_open.set(Some((album, of)));
+        rv_filter.clear();
         load_rv();
     };
     // Each account's own marks: what waited when the app was closed is sent now.
@@ -4346,7 +4350,7 @@ fn AppShell(
     };
     let rv_screen = move |phone: bool| {
         view! {
-            <ReviewScreen reviews=rv phone=phone offline=offline thumbs=md_thumbs large=rv_large originals=originals tagging=tagging
+            <ReviewScreen reviews=rv phone=phone offline=offline thumbs=md_thumbs large=rv_large originals=originals tagging=tagging filter=rv_filter
                 on_mark=Callback::new(move |_| rv.send(account))
                 on_retry=Callback::new(move |_| load_rv())
                 on_leave=Callback::new(move |album: Option<String>| {
@@ -4491,6 +4495,7 @@ fn AppShell(
         }
     };
     let md_tools = move || MediaTools {
+        filter: Some(md_filter),
         hidden: account
             .powers
             .with(|p| p.sees("pictures"))

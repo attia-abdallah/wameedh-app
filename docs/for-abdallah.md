@@ -23,6 +23,21 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 **Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
 
+## To review: filtering pictures (P5.12, 23 Dec)
+Filter is on every album and in Review. Everyone can choose the order, session, type, length, size and photographer. The media team also gets rating, hidden, and who is on the picture. A line over the pictures says what is chosen and how many match, with Clear.
+
+To see: `#album-filter`, `#album-filtered`, `#album-filterrating`, `#album-filternone`, `#album-member`, `#review-gridfilter` (add `-phone`, `-ar`).
+- **Tried only with sample pictures,** not with a real account or a real album yet.
+
+Decisions taken (overrule any):
+- **Members never get the rating or the names,** not only in the filter: the app doesn't send them.
+- **Hidden pictures show only when Hidden is ticked.** With only Hidden ticked, they are all that shows.
+- **Several people means all of them on the same picture.** Several ratings means any of them.
+- **Add a person offers only people already tagged in that album.**
+- **On a phone, Clear and Show stay at the bottom of the sheet.** In Figma the sheet runs past the screen and you would scroll to reach them.
+- **Review's filter has no order, session or rating:** the session is already chosen there and its tabs do the rest. Its sheet on a phone isn't drawn in Figma.
+- **A filter is forgotten when you open another album,** and kept when you come back from a picture.
+
 ## To review: tagging people, names typed by guests, hidden pictures (P5.05, P5.06, P5.09, 22 Dec)
 Anyone with an account who sees a picture can say who is on it. The media team sees the names on the picture page and in Review, with a note for whoever doesn't want to appear in posts, and can take a name off. Hidden is a tab in Media: choose pictures there and "Show again" puts them back. Tags to confirm is in Media's ⋯ menu.
 

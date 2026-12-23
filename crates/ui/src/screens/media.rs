@@ -22,6 +22,7 @@ use crate::controls::{
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
+use crate::screens::media_filter::{Filter, FilterLine, MediaFilter, place};
 use crate::screens::shell::InboxBell;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -55,7 +56,7 @@ pub struct MediaTools {
     pub review: Option<Callback<Option<String>>>,
     pub hidden: Option<Callback<()>>,
     pub search: Option<RwSignal<String>>,
-    pub filter: Option<Callback<()>>,
+    pub filter: Option<Filter>,
     pub export: Option<Callback<()>>,
     /// Tags to confirm, and how many.
     pub tags: Option<(u32, Callback<()>)>,
@@ -71,14 +72,14 @@ fn month(lang: Lang, iso: &str) -> String {
         .unwrap_or(full)
 }
 
-/// "Workshop, Dec 2026. 146 pictures and 4 videos in 3 sessions".
-pub fn album_line(lang: Lang, c: &AlbumCard) -> String {
+/// "146 pictures and 4 videos".
+pub fn how_many(lang: Lang, pictures: u32, videos: u32) -> Option<String> {
     let count = |key: &str, n: u32| {
         let mut a = FluentArgs::new();
         a.set("n", n);
         t(lang, key, Some(&a))
     };
-    let what = match (c.pictures, c.videos) {
+    match (pictures, videos) {
         (0, 0) => None,
         (p, 0) => Some(count("md-pictures", p)),
         (0, v) => Some(count("md-videos", v)),
@@ -88,7 +89,17 @@ pub fn album_line(lang: Lang, c: &AlbumCard) -> String {
             a.set("videos", count("md-videos", v));
             Some(t(lang, "md-both", Some(&a)))
         }
-    };
+    }
+}
+
+fn count_of(lang: Lang, tiles: &[Tile]) -> Option<String> {
+    let videos = tiles.iter().filter(|x| x.kind == "video").count() as u32;
+    how_many(lang, tiles.len() as u32 - videos, videos)
+}
+
+/// "Workshop, Dec 2026. 146 pictures and 4 videos in 3 sessions".
+pub fn album_line(lang: Lang, c: &AlbumCard) -> String {
+    let what = how_many(lang, c.pictures, c.videos);
     let mut a = FluentArgs::new();
     a.set(
         "kind",
@@ -533,9 +544,28 @@ pub fn AlbumScreen(
         let now = card.with(|c| c.as_ref().map(|c| c.id.clone()));
         if was.is_some_and(|w| w.is_some() && w != now) {
             session.set(None);
+            if let Some(f) = tools.filter {
+                f.clear();
+                f.open.set(false);
+            }
         }
         now
     });
+    // The session's pictures, and those of them the filter lets through.
+    let mine = Memo::new(move |_| {
+        let chosen = session.get();
+        state.with(|s| match s {
+            AlbumState::Ready(a) => a
+                .items
+                .iter()
+                .filter(|i| chosen.is_none() || i.session == chosen)
+                .cloned()
+                .collect::<Vec<_>>(),
+            _ => Vec::new(),
+        })
+    });
+    let chosen = Memo::new(move |_| tools.filter.map(|f| f.chosen()).unwrap_or_default());
+    let shown = Memo::new(move |_| chosen.with(|c| mine.with(|v| c.apply(v.clone()))));
     let today = StoredValue::new(today);
 
     let name = move || card.with(|c| c.as_ref().map(|c| c.name.clone()));
@@ -545,8 +575,10 @@ pub fn AlbumScreen(
             return None;
         };
         let lang = ui.lang.get();
-        // A member has none: they are for the pictures power (157:373).
-        let n = a.to_review?;
+        // A member has only Filter: the rest is for the pictures power (157:373).
+        let n = a.to_review.unwrap_or(0);
+        let runs = a.to_review.is_some();
+        let days = a.days.clone();
         let review = tools.review.filter(|_| n > 0 && a.edits).map(|go| {
             let kind = if phone {
                 ButtonKind::Primary
@@ -555,10 +587,13 @@ pub fn AlbumScreen(
             };
             view! { <Button label=counted(lang, "md-review", "md-review-n", n) kind=kind on_click=Callback::new(move |_| go.run(session.get_untracked())) /> }
         });
-        let filter = tools.filter.map(
-            |go| view! { <Button label=tr("md-filter") kind=ButtonKind::Quiet on_click=go /> },
-        );
-        let export = tools.export.map(
+        let filter = tools.filter.filter(|_| !a.items.is_empty()).map(|filter| {
+            view! {
+                <MediaFilter filter=filter phone=phone tiles=mine shown=Signal::derive(move || shown.with(Vec::len) as u32)
+                    runs=runs session=Some(session) days=Signal::stored(days) />
+            }
+        });
+        let export = tools.export.filter(|_| runs).map(
             |go| view! { <Button label=tr("md-export") kind=ButtonKind::Quiet on_click=go /> },
         );
         let upload = tools.upload.filter(|_| phone && a.edits).map(
@@ -608,12 +643,8 @@ pub fn AlbumScreen(
         .into_any(),
         AlbumState::Error(code) => load_error(ui.lang.get(), "md-album-error", code, on_retry),
         AlbumState::Ready(a) => {
-            let chosen = session.get();
-            let tiles: Vec<Tile> = a
-                .items
-                .into_iter()
-                .filter(|i| chosen.is_none() || i.session == chosen)
-                .collect();
+            let chosen_session = session.get();
+            let tiles = shown.get();
             if !tiles.is_empty() {
                 if let Some(id) = last.try_update_value(Option::take).flatten() {
                     request_animation_frame(move || {
@@ -626,26 +657,57 @@ pub fn AlbumScreen(
                 }
                 let all: StoredValue<Vec<String>> =
                     StoredValue::new(tiles.iter().map(|x| x.id.clone()).collect());
+                let wall_of = move |tiles: Vec<Tile>| {
+                    view! {
+                        <div class="md-wall">
+                            {tiles.into_iter().map(|x| match on_open {
+                                Some(go) => {
+                                    let (id, item) = (x.id.clone(), x.id.clone());
+                                    view! {
+                                        <button type="button" class="md-open" data-item=item
+                                            on:click=move |_| go.run((id.clone(), all.get_value()))>
+                                            <MediaTile tile=x thumbs=thumbs />
+                                        </button>
+                                    }.into_any()
+                                }
+                                None => view! { <MediaTile tile=x thumbs=thumbs /> }.into_any(),
+                            }).collect_view()}
+                        </div>
+                    }
+                };
+                if !chosen.with(|c| c.order == "rating") {
+                    return wall_of(tiles).into_any();
+                }
+                // By rating, each rating has its heading (177:22103).
+                let lang = ui.lang.get();
+                return tiles
+                    .chunk_by(|x, y| place(x.rating.as_deref()) == place(y.rating.as_deref()))
+                    .map(|g| {
+                        let mut args = FluentArgs::new();
+                        let rating = g[0].rating.clone();
+                        args.set("rating", rating.unwrap_or_else(|| t(lang, "mf-none", None)));
+                        args.set("what", count_of(lang, g).unwrap_or_default());
+                        view! {
+                            <h2 class="t-label md-by-rating">{t(lang, "mf-group", Some(&args))}</h2>
+                            {wall_of(g.to_vec())}
+                        }
+                    })
+                    .collect_view()
+                    .into_any();
+            }
+            // There are pictures, only none the filter lets through.
+            if chosen.with(|c| c.count() > 0) && !mine.with(Vec::is_empty) {
                 return view! {
-                    <div class="md-wall">
-                        {tiles.into_iter().map(|x| match on_open {
-                            Some(go) => {
-                                let (id, item) = (x.id.clone(), x.id.clone());
-                                view! {
-                                    <button type="button" class="md-open" data-item=item
-                                        on:click=move |_| go.run((id.clone(), all.get_value()))>
-                                        <MediaTile tile=x thumbs=thumbs />
-                                    </button>
-                                }.into_any()
-                            }
-                            None => view! { <MediaTile tile=x thumbs=thumbs /> }.into_any(),
-                        }).collect_view()}
-                    </div>
+                    <StateBlock icon=Icon::Workshop title=t(ui.lang.get(), "mf-no-match", None) body="" />
                 }
                 .into_any();
             }
             let lang = ui.lang.get();
-            let Some(d) = a.days.iter().find(|d| Some(&d.id) == chosen.as_ref()) else {
+            let Some(d) = a
+                .days
+                .iter()
+                .find(|d| Some(&d.id) == chosen_session.as_ref())
+            else {
                 return view! {
                     <StateBlock icon=Icon::Workshop title=t(lang, "md-empty", None) body="" />
                 }
@@ -679,6 +741,34 @@ pub fn AlbumScreen(
         (offline.get() && matches!(state.get(), AlbumState::Ready(_)))
             .then(|| offline_note(ui.lang.get(), "md-album-offline"))
     };
+    let line_text = Signal::derive(move || {
+        let lang = ui.lang.get();
+        chosen.with(|c| {
+            let mut a = FluentArgs::new();
+            a.set("words", c.words(lang, None));
+            if c.count() == 0 {
+                a.set(
+                    "what",
+                    shown.with(|v| count_of(lang, v)).unwrap_or_default(),
+                );
+                return t(lang, "mf-line-order", Some(&a));
+            }
+            a.set("n", shown.with(Vec::len) as u32);
+            let with_hidden = c.marks.contains(&"hidden");
+            a.set(
+                "total",
+                mine.with(|v| v.iter().filter(|x| with_hidden || !x.hidden).count()) as u32,
+            );
+            t(lang, "mf-line", Some(&a))
+        })
+    });
+    let filtered = move || {
+        let filter = tools.filter?;
+        let on = Memo::new(move |_| !chosen.with(|c| c.plain()) && !mine.with(Vec::is_empty));
+        Some(
+            view! { <Show when=move || on.get()><FilterLine text=line_text filter=filter /></Show> },
+        )
+    };
     if phone {
         view! {
             <div class="md-album md-album-phone">
@@ -692,6 +782,7 @@ pub fn AlbumScreen(
                 {note}
                 {buttons}
                 {segments}
+                {filtered}
                 {wall}
             </div>
         }
@@ -708,6 +799,7 @@ pub fn AlbumScreen(
                 </div>
                 {note}
                 {segments}
+                {filtered}
                 {wall}
             </section>
         }
@@ -777,6 +869,22 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
                 kind: if *seconds > 0 { "video" } else { "picture" }.into(),
                 seconds: (*seconds > 0).then_some(*seconds),
                 session: Some(if i % 2 == 0 { "s1" } else { "s2" }.into()),
+                size: Some(if *seconds > 0 { 48_000_000 } else { 4_000_000 }),
+                by: Some(
+                    if i % 3 == 0 {
+                        "Rania Saidi"
+                    } else {
+                        "Nour Hamidi"
+                    }
+                    .into(),
+                ),
+                rating: (i < 14).then(|| ["A", "B", "B", "C"][i % 4].to_string()),
+                hidden: false,
+                people: if i % 3 == 0 {
+                    crate::screens::tagging::debug_people()
+                } else {
+                    Vec::new()
+                },
             })
             .collect()
     };
@@ -907,12 +1015,28 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
     let menu = state == "menu";
     let start = StoredValue::new((state == "session").then(|| "s3".to_string()));
     let nothing = Callback::new(|_| ());
+    // `#album-filter`, `#album-filtered`, `#album-filternone`, `#album-filterrating`.
+    let filter = Filter::new();
+    match state.as_str() {
+        "filter" | "filtered" => {
+            filter.marks[0].set(true);
+            filter
+                .people
+                .set(crate::screens::tagging::debug_people()[..1].to_vec());
+            filter.open.set(state == "filter");
+        }
+        "filternone" => {
+            filter.marks[3].set(true);
+        }
+        "filterrating" => filter.order.set("rating".into()),
+        _ => {}
+    }
     let tools = MediaTools {
         upload: Some(nothing),
         review: Some(Callback::new(|_| ())),
         hidden: Some(nothing),
         search: Some(RwSignal::new(String::new())),
-        filter: Some(nothing),
+        filter: Some(filter),
         export: Some(nothing),
         tags: Some((3, nothing)),
         limits: Some(nothing),

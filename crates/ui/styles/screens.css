@@ -1901,3 +1901,25 @@ button.rv-hint:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .gn-phone .gn-row { flex-direction: column; align-items: stretch; gap: var(--space-12); padding: var(--space-12); border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--surface); }
 .gn-phone .gn-row > .md-tile { inline-size: 100%; block-size: 150px; }
 .gn-phone .gn-who { inline-size: 100%; }
+
+/* P5.12 Filter pictures: a sheet on a phone (177:21851), a 380 panel under its button on PC
+   (177:22185); the line over the wall says what is chosen (177:21962). */
+.mf-panel { position: absolute; z-index: 45; inset-block-start: calc(100% + 8px); inset-inline-end: 0; inline-size: 380px; box-sizing: border-box; padding: var(--space-20); border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--surface); box-shadow: 0 8px 24px color-mix(in srgb, var(--page) 60%, transparent); }
+.mf-panel h2 { margin: 0 0 var(--space-16); }
+.mf { inline-size: 100%; display: flex; flex-direction: column; gap: var(--space-16); text-align: start; }
+.mf-panel .mf { gap: var(--space-12); }
+.mf-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); }
+.mf-two > :only-child { grid-column: 1 / -1; }
+.mf-group { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-12); }
+.mf-group > .t-label { color: var(--copy); }
+.mf-group > .btn { align-self: flex-start; }
+.mf .pq-segment { flex: none; white-space: nowrap; }
+.mf .pq-segment[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); color: var(--ink); }
+.mf-marks { display: flex; gap: var(--space-16); }
+.mf-mark { display: flex; align-items: center; gap: var(--space-8); cursor: pointer; }
+.mf-actions { margin-block-start: var(--space-12); display: flex; justify-content: flex-end; gap: var(--space-8); }
+.mf-line { display: flex; align-items: center; gap: var(--space-8); min-block-size: 48px; }
+.mf-line p { margin: 0; color: var(--ink); }
+.mf-line .btn { flex: none; }
+.md-album-phone .mf-line, .md-album-phone .md-by-rating { padding-inline: var(--space-16); }
+.md-by-rating { margin: 0; color: var(--copy); }
