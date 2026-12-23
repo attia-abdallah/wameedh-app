@@ -2108,8 +2108,9 @@ button.ct-row { cursor: pointer; }
 .ct-form { display: flex; flex-direction: column; gap: var(--space-16); box-sizing: border-box; inline-size: 640px; max-inline-size: 100%; padding: 28px var(--space-40) var(--space-40); }
 .ct-form h2, .ct-form h3, .ct-form p { margin: 0; }
 .ct-form > .btn { inline-size: 100%; }
-.ct-form .field-area { align-items: center; min-block-size: 50px; background: var(--raised); }
-.ct-form .field-area textarea { min-block-size: 24px; }
+:is(.ct-form, .ct-sheet) .field-area { background: var(--raised); }
+:is(.ct-form, .ct-sheet) .field-area { align-items: center; min-block-size: 50px; }
+:is(.ct-form, .ct-sheet) .field-area textarea { min-block-size: 24px; }
 .ct-form-phone { inline-size: auto; padding: 0 0 calc(96px + env(safe-area-inset-bottom)); }
 .ct-kinds .choice-option { flex: none; }
 .ct-removable { display: grid; grid-template-columns: minmax(0, 1fr) 48px; column-gap: var(--space-8); }
@@ -2126,13 +2127,14 @@ button.ct-row { cursor: pointer; }
   background: var(--page); border-block-start: 1px solid var(--hairline);
 }
 .ct-form-bar .btn, .ct-wide-action, .ct-wide-action .btn { inline-size: 100%; }
-.ct-ticks { display: flex; flex-direction: column; }
+.ct-ticks { display: flex; flex-direction: column; gap: var(--space-16); }
 .ct-tick {
-  display: flex; align-items: center; gap: var(--space-12); min-block-size: 64px; padding: var(--space-8) 0;
+  display: flex; align-items: center; gap: var(--space-8); min-block-size: 64px; padding: var(--space-8) 0;
   border: 0; background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer;
 }
 .ct-tick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-chip); }
+.ct-avatar-tick { inline-size: 32px; block-size: 32px; }
 .ct-tick .row-text { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
 .ct-tick-under { color: var(--copy); }
-.ct-box { flex: none; }
+.ct-box { flex: none; margin-inline: 13px; }
 .ct-box-on { background: var(--accent); box-shadow: none; color: var(--on-accent); }

@@ -705,6 +705,8 @@ pub fn Contacts(
         }
         .into_any())
         };
+    // While the groups are open the sheet says it, once.
+    let page_note = move || (!groups.list.get()).then(note);
 
     let open_row = Callback::new(move |e: Entry| {
         // On PC the picked one again closes the pane; with the form open it comes back.
@@ -912,7 +914,7 @@ pub fn Contacts(
                         <div class="ct-page">
                             <h1 class="t-large-title">{tr("tool-contacts")}</h1>
                             {offline_line}
-                            {note}
+                            {page_note}
                             <Show when=move || !blocked()>{views}</Show>
                             {list}
                         </div>
@@ -935,8 +937,9 @@ pub fn Contacts(
                         })}
                         {more}
                     </div>
-                    {offline_line}
-                    {note}
+                    // With the form open, it says so itself.
+                    {move || (!form.open.get()).then(offline_line)}
+                    {page_note}
                     <Show when=move || !blocked()>{views}</Show>
                     {list}
                 </section>
@@ -1423,7 +1426,7 @@ pub fn ContactsPreview(state: String, #[prop(optional)] one: bool) -> impl IntoV
         },
         std::time::Duration::from_millis(50),
     );
-    let offline = state == "offline";
+    let offline = matches!(state.as_str(), "offline" | "formoffline");
     let own_options = one && state == "options";
     let options_open = is("options");
     let shown = match state.as_str() {
