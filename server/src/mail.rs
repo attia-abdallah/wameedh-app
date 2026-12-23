@@ -11,15 +11,15 @@ pub fn deleted_text(lang: &str) -> (&'static str, &'static str) {
     match lang {
         "ar" => (
             "حُذف حسابك في وميض",
-            "حُذف حسابك في وميض. حُذف ملفك وترشحاتك وتسليماتك. تبقى الشهادات المؤكدة صالحة في صفحة التحقق. يمكنك إنشاء حساب جديد في أي وقت.\n\nأسئلة؟ wameedh.sc@gmail.com",
+            "حُذف حسابك في وميض. لا يمكن تسجيل الدخول به بعد الآن، ولا يظهر ملفك لبقية الأعضاء. يبقى لدى النادي ما قمت به وما رفعته، وتبقى الشهادات المؤكدة صالحة في صفحة التحقق. يمكنك إنشاء حساب جديد في أي وقت.\n\nأسئلة؟ wameedh.sc@gmail.com",
         ),
         "fr" => (
             "Ton compte Wameedh est supprimé",
-            "Ton compte Wameedh est supprimé. Ton profil, tes candidatures et tes rendus sont supprimés. Les certificats confirmés restent valables sur la page de vérification. Tu peux créer un nouveau compte à tout moment.\n\nDes questions ? wameedh.sc@gmail.com",
+            "Ton compte Wameedh est supprimé. On ne peut plus s’y connecter et ton profil n’apparaît plus aux autres membres. Ce que tu as fait et envoyé reste au club, et les certificats confirmés restent valables sur la page de vérification. Tu peux créer un nouveau compte à tout moment.\n\nDes questions ? wameedh.sc@gmail.com",
         ),
         _ => (
             "Your Wameedh account is deleted",
-            "Your Wameedh account is deleted. Your profile, applications and hand-ins are removed. Confirmed certificates keep working on the verify page. You can create a new account at any time.\n\nQuestions? wameedh.sc@gmail.com",
+            "Your Wameedh account is deleted. Nobody can log in to it, and other members no longer see your profile. What you did and uploaded stays with the club, and confirmed certificates keep working on the verify page. You can create a new account at any time.\n\nQuestions? wameedh.sc@gmail.com",
         ),
     }
 }
@@ -38,19 +38,19 @@ pub fn delete_code_text(lang: &str) -> [&'static str; 4] {
         "ar" => [
             "رمز حذف حسابك في وميض",
             "طلبتَ حذف حسابك في وميض",
-            "إذا أدخلت هذا الرمز، يُحذف ملفك وترشحاتك وتسليماتك نهائيًا. تبقى الشهادات المؤكدة صالحة في صفحة التحقق. الرمز:",
+            "إذا أدخلت هذا الرمز، يُحذف حسابك نهائيًا: لا يمكن تسجيل الدخول به، ولا يظهر ملفك لبقية الأعضاء. يبقى لدى النادي ما قمت به وما رفعته، وتبقى الشهادات المؤكدة صالحة في صفحة التحقق. الرمز:",
             "يعمل لمدة 10 دقائق. إذا لم تكن أنت، غيّر كلمة المرور الآن ولا تعطِ هذا الرمز لأحد.",
         ],
         "fr" => [
             "Code pour supprimer ton compte Wameedh",
             "Tu as demandé à supprimer ton compte Wameedh",
-            "Si tu saisis ce code, ton profil, tes candidatures et tes rendus sont supprimés pour de bon. Les certificats confirmés restent valables sur la page de vérification. Le code :",
+            "Si tu saisis ce code, ton compte est supprimé pour de bon : on ne peut plus s’y connecter et ton profil n’apparaît plus aux autres membres. Ce que tu as fait et envoyé reste au club, et les certificats confirmés restent valables sur la page de vérification. Le code :",
             "Il marche 10 minutes. Si ce n’était pas toi, change ton mot de passe maintenant et ne donne ce code à personne.",
         ],
         _ => [
             "Code to delete your Wameedh account",
             "You asked to delete your Wameedh account",
-            "If you enter this code, your profile, applications and hand-ins are deleted for good. Confirmed certificates keep working on the verify page. The code:",
+            "If you enter this code, your account is deleted for good: nobody can log in to it, and other members no longer see your profile. What you did and uploaded stays with the club, and confirmed certificates keep working on the verify page. The code:",
             "It works for 10 minutes. If this wasn’t you, change your password now and don’t give this code to anyone.",
         ],
     }

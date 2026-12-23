@@ -232,7 +232,8 @@ grant execute on function public.delete_folder(uuid) to authenticated;
 
 -- Media: folders have their own row, not a place among the albums; every folder is named for
 -- All's filter. An album that is a folder says what it adds. Upload says where a folder is,
--- and the server gets its way down the Drive.
+-- and the server gets its way down the Drive. A search for a folder finds what is in the
+-- ones under it too.
 do $do$
 declare
   f record;
@@ -251,7 +252,15 @@ begin
     ('public.media_upload_form()', '''name'', p.name, ''day'', p.day,',
      '''name'', p.name, ''day'', p.day, ''path'', case when p.kind = ''folder'' then app.folder_path(p.album) end,'),
     ('public.media_upload(uuid, uuid, uuid)', '''name'', p.name, ''n'', s.n,',
-     '''name'', p.name, ''n'', s.n, ''path'', case when p.kind = ''folder'' then app.folder_path(p.album) end,')) v (fn, old, new)
+     '''name'', p.name, ''n'', s.n, ''path'', case when p.kind = ''folder'' then app.folder_path(p.album) end,'),
+    ('public.media_places()', 'where exists (select 1 from seen where seen.album = a.id)',
+     'where exists (select 1 from seen where seen.album in (select app.folder_under(a.id)))'),
+    ('public.media_search(jsonb, boolean)', 'when ''album'' then i.album = (t ->> ''id'')::uuid', 'when ''album'' then (t -> ''under'') ? i.album::text'),
+    ('public.media_search(jsonb, boolean)', 'return coalesce((',
+     'terms := (select jsonb_agg(case when x ->> ''kind'' = ''album''
+      then x || jsonb_build_object(''under'', (select jsonb_agg(u) from app.folder_under((x ->> ''id'')::uuid) u)) else x end)
+    from jsonb_array_elements(terms) x);
+  return coalesce((')) v (fn, old, new)
   loop
     was := pg_get_functiondef(f.fn::regprocedure);
     now_is := replace(was, f.old, f.new);

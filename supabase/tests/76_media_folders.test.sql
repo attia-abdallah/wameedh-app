@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(37);
+select plan(40);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
 select ('00000000-0000-7000-8000-0000000076' || n)::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated',
@@ -55,6 +55,9 @@ select is(jsonb_path_query_array(public.media_album((select id from made where w
 select ok(not jsonb_path_exists(public.media_home(), '$.albums[*] ? (@.kind == "folder")'), 'no folder is among the albums');
 select ok(jsonb_path_exists(public.media_home(), '$.folders[*] ? (@.name == "Condor 76" && exists (@.parent))'), 'Media names them all');
 select ok(jsonb_path_exists(public.media_all(), '$[*] ? (@.id == "00000000-0000-7000-8000-0000000076e1")'), 'their pictures are in All');
+select ok(jsonb_path_exists(public.media_places(), '$.albums[*] ? (@.name == "Visits 76" && @.kind == "folder")'), 'a search offers a folder whose pictures are deeper');
+select ok(jsonb_path_exists(public.media_search(jsonb_build_array(jsonb_build_object('kind', 'album', 'id', (select id from made where what = 'visits')))), '$[*] ? (@.id == "00000000-0000-7000-8000-0000000076e1")'), 'and finds them');
+select is(public.media_search(jsonb_build_array(jsonb_build_object('kind', 'album', 'id', (select id from made where what = 'same')))), '[]'::jsonb, 'not from beside them');
 select is(jsonb_path_query_array(public.media_upload_form(), '$.albums[*] ? (@.name == "Condor 76").path[*].name'), '["Visits 76", "Condor 76"]'::jsonb, 'Upload offers them, with where they are');
 
 set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000007602", "role": "authenticated"}';
