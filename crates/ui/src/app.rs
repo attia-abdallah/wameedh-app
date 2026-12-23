@@ -4608,6 +4608,76 @@ fn AppShell(
             .then(|| Callback::new(move |_| open_md_limits.run(()))),
         ..Default::default()
     };
+    // P5.17: deleted pictures leave every wall at once; the server deletes them when Undo is
+    // over.
+    use crate::screens::deleting::{DeletedPictures, Deleting};
+    use crate::screens::workshop_management::DeleteStep;
+    let dl_removed = RwSignal::new(std::collections::HashSet::<String>::new());
+    let dl_note = RwSignal::new(None::<DeletedPictures>);
+    let dl_for_good = move |ids: Vec<String>| {
+        use wameedh_core::ErrorCode;
+        leptos::task::spawn_local(async move {
+            let (gone, why) = match (crate::session::supa(), account.session.get_untracked()) {
+                (Some(supa), Some(s)) => supa.media_delete(&s, &ids).await,
+                _ => (Vec::new(), Some(ErrorCode::D503)),
+            };
+            let kept: Vec<String> = ids.into_iter().filter(|i| !gone.contains(i)).collect();
+            if !kept.is_empty() {
+                dl_removed.update(|r| r.retain(|i| !kept.contains(i)));
+                dl_note.set(Some(DeletedPictures {
+                    ids: kept,
+                    step: DeleteStep::Failed(why.unwrap_or(ErrorCode::D500)),
+                }));
+            }
+            load_md();
+            load_walls();
+            if md_view.get_untracked() == MediaView::Hidden {
+                load_hd();
+            }
+        });
+    };
+    provide_context(Deleting {
+        removed: dl_removed,
+        note: dl_note,
+        go: Callback::new(move |ids: Vec<String>| {
+            // Some more before the last ones' Undo is over: those go now.
+            if let Some(before) = dl_note.get_untracked()
+                && before.step == DeleteStep::Undo
+            {
+                dl_for_good(before.ids);
+            }
+            // The wall opens where the picture was: on the one after it.
+            if let [one] = ids.as_slice()
+                && pi_last.with_untracked(|l| l.as_ref() == Some(one))
+            {
+                pi_last.set(pi.around.with_untracked(|v| {
+                    let at = v.iter().position(|i| i == one)?;
+                    v.get(at + 1).or(v.get(at.checked_sub(1)?)).cloned()
+                }));
+            }
+            dl_removed.update(|r| r.extend(ids.iter().cloned()));
+            let d = DeletedPictures {
+                ids,
+                step: DeleteStep::Undo,
+            };
+            dl_note.set(Some(d.clone()));
+            set_timeout(
+                move || {
+                    if dl_note.get_untracked().as_ref() == Some(&d) {
+                        dl_note.set(None);
+                        dl_for_good(d.ids);
+                    }
+                },
+                crate::session::UNDO_FOR,
+            );
+        }),
+        undo: Callback::new(move |_| {
+            if let Some(d) = dl_note.get_untracked() {
+                dl_removed.update(|r| r.retain(|i| !d.ids.contains(i)));
+            }
+            dl_note.set(None);
+        }),
+    });
     let al_screen = move |phone: bool| {
         view! {
             <AllPictures state=al_state phone=phone filter=al_filter
@@ -4617,6 +4687,7 @@ fn AppShell(
                     show_pi.run(id);
                 })
                 last=pi_last.try_update_untracked(Option::take).flatten()
+                edits=Signal::derive(reviews_too)
                 on_retry=Callback::new(move |_| { al_state.set(AllState::Loading); load_al() }) />
         }
     };
@@ -4736,7 +4807,7 @@ fn AppShell(
     let seats = crate::screens::seats::SeatsForm::new();
     let form = crate::screens::form_builder::FormBuilder::new();
     let publish = crate::screens::publish::PublishForm::new();
-    use crate::screens::workshop_management::{DeleteStep, DeletedDraft};
+    use crate::screens::workshop_management::DeletedDraft;
     let deleted_draft = RwSignal::new(None::<DeletedDraft>);
     // Who can fill the missing parts and who was asked; a failure just shows no tickets.
     // The draft its tickets are sent from in Workshop management, without opening it.

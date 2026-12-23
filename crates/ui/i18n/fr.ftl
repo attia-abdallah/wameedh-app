@@ -2011,6 +2011,17 @@ vd-lost = Cette vidéo ne s’est pas chargée. Vérifie ta connexion et réessa
 vd-bad = { $name } ne peut pas être lue dans l’app. Télécharge-la pour la regarder. Erreur { $code }
 
 # P5.05 Hidden, P5.06 Tag people and P5.09 Tags to confirm
+md-select = Sélectionner
+md-select-stop = Annuler
+md-select-all = Tout sélectionner
+md-deleted = { $n ->
+    [one] { $n } supprimée.
+   *[other] { $n } supprimées.
+  }
+md-not-deleted = { $n ->
+    [one] { $n } n’a pas été supprimée
+   *[other] { $n } n’ont pas été supprimées
+  }. Réessaie. Erreur { $code }
 md-hidden-none = Rien de caché
 md-hidden-why = Les photos cachées n’apparaissent qu’ici. Les membres ne les voient pas.
 md-hidden-error = Les photos cachées ne se sont pas chargées

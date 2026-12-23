@@ -111,7 +111,12 @@ Decisions taken (overrule any):
 - **Folders, with folders inside folders,** tied to no workshop. Pick one in Upload pictures, or upload from inside it.
 - **Photographer:** find any member, and names typed before are offered again. Today it's the media team, or Other with a name that isn't kept.
 - **All pictures of the club in one place, filtered** (you, twice on 23 Dec): everything until you filter, then several ratings at once, and several workshops, events and folders at once.
-- **Delete a picture or a video** (you, 23 Dec), one or several; its file goes from the club Drive too. Only Hide was planned.
+- **Delete a picture or a video** (you, 23 Dec), one or several; its file goes from the club Drive too. Only Hide was planned. **Built 23 Dec (P5.17):**
+  - From a picture: Delete at the end of its top bar. Several: Select in an album or in All (Select all takes what the filter shows), or among the hidden ones.
+  - They leave at once with "3 deleted. Undo" for 6 seconds, like a draft. After that they are really deleted, with their comments and who is on them; closing the app before that keeps them.
+  - The files go to the club Drive's trash, where Google keeps them 30 days. A file Drive doesn't take stays in its album, with "wasn't deleted. Try again."
+  - Who: whoever can rate and hide it (the pictures power, edit). The audit log says who deleted it.
+  - Not in Figma yet: Figma refused to load its fonts all evening; the frames are to draw. Not tried yet with real files on Drive.
 - **The pages behind the ⋯ menu** (people who don't want to appear, upload limits) brought to the same style as the new views (you, 23 Dec).
 - **Who can see it: Specific people,** chosen by name. Today it's everyone who sees the album, the board, the media team or the app admin.
 

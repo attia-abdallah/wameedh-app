@@ -18,6 +18,7 @@ use crate::controls::{
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
+use crate::screens::deleting::{Choosing, SelectBar, left};
 use crate::screens::media::{MediaTile, Thumbs, how_many, kind_and_month, load_error};
 use crate::screens::no_posts::Finder;
 use crate::screens::search::plain;
@@ -348,6 +349,10 @@ pub fn PictureResults(
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
     let terms = search.terms;
     let several = Memo::new(move |_| terms.with(|v| v.len() > 1));
+    let choosing = Choosing {
+        on: RwSignal::new(false),
+        picked: RwSignal::new(Vec::new()),
+    };
     let rows = move || {
         let lang = ui.lang.get();
         terms
@@ -379,6 +384,7 @@ pub fn PictureResults(
     let count = move || {
         search.found.with(|f| match f {
             FoundState::Ready(v) => {
+                let v = left(v.clone());
                 let lang = ui.lang.get();
                 let videos = v.iter().filter(|x| x.kind == "video").count() as u32;
                 how_many(lang, v.len() as u32 - videos, videos).or_else(|| {
@@ -397,7 +403,7 @@ pub fn PictureResults(
         }
         .into_any(),
         FoundState::Error(code) => load_error(ui.lang.get(), "ms-error", code, on_retry),
-        FoundState::Ready(v) if v.is_empty() => {
+        FoundState::Ready(v) if left(v.clone()).is_empty() => {
             let all = several.get() && !search.any.get();
             view! {
                 <StateBlock icon=Icon::Workshop title=tr(if all { "ms-none-all" } else { "mf-no-match" }) body="" />
@@ -410,6 +416,7 @@ pub fn PictureResults(
             .into_any()
         }
         FoundState::Ready(v) => {
+            let v = left(v);
             let all = StoredValue::new(v.iter().map(|x| x.id.clone()).collect::<Vec<_>>());
             view! {
                 <div class="md-wall">
@@ -439,6 +446,8 @@ pub fn PictureResults(
                 <span class="t-label-regular ms-count" role="status">{count}</span>
             </div>
             {wall}
+            // One opened from here and deleted: Undo.
+            <SelectBar choosing=choosing phone=phone edits=false />
         </section>
     }
 }

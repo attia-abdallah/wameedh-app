@@ -2056,6 +2056,19 @@ vd-lost = لم يُحمَّل هذا الفيديو. تحقّق من اتصال�
 vd-bad = لا يمكن تشغيل { $name } في التطبيق. نزّله لمشاهدته. الخطأ { $code }
 
 # P5.05 Hidden, P5.06 Tag people and P5.09 Tags to confirm
+md-select = تحديد
+md-select-stop = إلغاء
+md-select-all = تحديد الكل
+md-deleted = { $n ->
+    [one] حُذفت واحدة.
+    [two] حُذفت اثنتان.
+   *[other] حُذفت { $n }.
+  }
+md-not-deleted = { $n ->
+    [one] لم تُحذف واحدة
+    [two] لم تُحذف اثنتان
+   *[other] لم تُحذف { $n }
+  }. حاول مجددًا. الخطأ { $code }
 md-hidden-none = لا شيء مخفي
 md-hidden-why = الصور المخفية تظهر هنا فقط. لا يراها الأعضاء.
 md-hidden-error = لم تُحمَّل الصور المخفية

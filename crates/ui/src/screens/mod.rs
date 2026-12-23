@@ -10,6 +10,7 @@ pub mod close_account;
 pub mod complete_profile;
 pub mod create_account;
 pub mod delete_account;
+pub mod deleting;
 pub mod edit_profile;
 pub mod fill_field;
 pub mod first_opening;

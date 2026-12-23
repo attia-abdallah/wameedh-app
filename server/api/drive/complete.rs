@@ -2,6 +2,8 @@
 //! `{ "purpose": "profile_photo", "drive_id" }`). The file must carry the signed-in
 //! person's id. Answers `{ "photo" }` or `{ "error": code }`. A picture in Media (P5.02) also
 //! brings who took it, who sees it and its small copy (`media::Finish`); answers `{ "item" }`.
+//! `{ "purpose": "media_delete", "items" }` deletes pictures (P5.17), their files to the
+//! Drive's trash; answers `{ "deleted" }`. It sits here because the free plan allows 12 functions.
 
 use serde::Deserialize;
 use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
@@ -37,6 +39,13 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
         let drive = Drive::connect(&client).await?;
         let db = Service::new(&client)?;
         let v = media::finish(&drive, &db, &person, &f).await?;
+        return json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
+    }
+    if body.purpose == "media_delete" {
+        let d: media::Delete = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
+        let drive = Drive::connect(&client).await?;
+        let db = Service::new(&client)?;
+        let v = media::delete(&drive, &db, &person, &d).await?;
         return json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
     }
     let finish: photo::Finish = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;

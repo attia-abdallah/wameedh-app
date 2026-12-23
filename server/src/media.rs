@@ -6,6 +6,8 @@
 //! 2. The app sends the file to that link; Drive answers with the file's id.
 //! 3. `finish`: the server checks the file is this person's, for that album, within the
 //!    limits, stores its small copy and adds it to the album.
+//!
+//! `delete` (P5.17) sends pictures' files to the Drive's trash, then takes them off their album.
 
 use base64::Engine;
 use serde::Deserialize;
@@ -252,6 +254,67 @@ pub async fn finish(drive: &Drive, db: &Service, person: &str, f: &Finish) -> Re
         ))
         .await?;
     Ok(json!({ "item": v.as_str().ok_or(SERVER)? }))
+}
+
+#[derive(Deserialize)]
+pub struct Delete {
+    pub items: Vec<String>,
+}
+
+/// At most this many in one call; the app asks again for the rest.
+const DELETED_AT_ONCE: usize = 50;
+
+/// Deletes pictures. Answers the ones that are gone: one whose file the Drive didn't take
+/// stays in its album, to try again.
+pub async fn delete(drive: &Drive, db: &Service, person: &str, d: &Delete) -> Result<Value, Fail> {
+    if d.items.is_empty() || d.items.len() > DELETED_AT_ONCE || !d.items.iter().all(|i| is_uuid(i))
+    {
+        return Err(BAD_REQUEST);
+    }
+    let ask = async |items: &[String], gone: bool| {
+        let v = db
+            .json(
+                db.request(reqwest::Method::POST, "rpc/media_delete")
+                    .json(&json!({ "viewer": person, "items": items, "gone": gone })),
+            )
+            .await?;
+        if v.is_null() {
+            return Err(NOT_ALLOWED);
+        }
+        Ok(v)
+    };
+    #[derive(Deserialize)]
+    struct Of {
+        id: String,
+        file: String,
+        #[serde(default)]
+        thumb: Option<String>,
+    }
+    let files: Vec<Of> = serde_json::from_value(ask(&d.items, false).await?).map_err(|_| SERVER)?;
+    // Already deleted, by someone else or by an answer lost on the way.
+    let mut gone: Vec<String> = d
+        .items
+        .iter()
+        .filter(|i| !files.iter().any(|f| f.id == **i))
+        .cloned()
+        .collect();
+    let mut now = Vec::new();
+    for some in files.chunks(10) {
+        let sent = futures_util::future::join_all(some.iter().map(|f| async move {
+            let ok = drive.trash(&f.file).await;
+            if ok && let Some(t) = &f.thumb {
+                drive.trash(t).await;
+            }
+            ok.then(|| f.id.clone())
+        }))
+        .await;
+        now.extend(sent.into_iter().flatten());
+    }
+    if !now.is_empty() {
+        ask(&now, true).await?;
+    }
+    gone.extend(now);
+    Ok(json!({ "deleted": gone }))
 }
 
 #[cfg(test)]

@@ -530,6 +530,41 @@ impl Supa {
         Ok(())
     }
 
+    /// P5.17: deletes pictures, their files to the club Drive's trash. Answers the ones that
+    /// are gone, and why the others aren't.
+    pub async fn media_delete(
+        &self,
+        session: &Session,
+        items: &[String],
+    ) -> (Vec<String>, Option<ErrorCode>) {
+        let (mut gone, mut why) = (Vec::new(), None);
+        for some in items.chunks(50) {
+            let v = self
+                .call(
+                    session,
+                    "drive/complete",
+                    json!({ "purpose": "media_delete", "items": some }),
+                )
+                .await;
+            match v {
+                Ok(v) => {
+                    let ids: Vec<String> =
+                        serde_json::from_value(v["deleted"].clone()).unwrap_or_default();
+                    // The Drive kept some of them.
+                    if ids.len() < some.len() {
+                        why = Some(ErrorCode::F502);
+                    }
+                    gone.extend(ids);
+                }
+                Err(code) => {
+                    why = Some(code);
+                    break;
+                }
+            }
+        }
+        (gone, why)
+    }
+
     /// A picture's small copy as bytes, through the server (never a Drive link).
     pub async fn media_thumb(&self, session: &Session, item: &str) -> Result<Vec<u8>, ErrorCode> {
         self.media_bytes(session, crate::drive::media_url(item))

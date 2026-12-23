@@ -359,15 +359,17 @@ impl Drive {
         Ok(v["id"].as_str().ok_or(SERVER)?.to_string())
     }
 
-    /// Moves a file to the Drive's trash (recoverable for 30 days).
-    pub async fn trash(&self, id: &str) {
-        let _ = self
+    /// Moves a file to the Drive's trash (recoverable for 30 days). Whether it isn't there
+    /// any more: one already gone counts.
+    pub async fn trash(&self, id: &str) -> bool {
+        let sent = self
             .client
             .patch(format!("{API}/files/{}", urlencode(id)))
             .bearer_auth(&self.token)
             .json(&json!({ "trashed": true }))
             .send()
             .await;
+        sent.is_ok_and(|r| r.status().is_success() || r.status().as_u16() == 404)
     }
 }
 

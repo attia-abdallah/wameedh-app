@@ -20,6 +20,7 @@ use crate::app::Ui;
 use crate::controls::{Button, ButtonKind, IconButton, SkeletonCard, SkeletonRow, StateBlock};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
+use crate::screens::deleting::{Choosing, SelectBar, SelectButton, left};
 use crate::screens::media_filter::{Chosen, Filter, FilterLine, MediaFilter, place};
 use crate::screens::media_search::{PictureSearch, SearchBox};
 use crate::screens::shell::InboxBell;
@@ -483,7 +484,11 @@ pub fn HiddenPictures(
             <div class="state-block"><IconView icon=Icon::Media size=32 /><h2 class="t-headline">{tr("md-hidden-none")}</h2></div>
         }
         .into_any(),
-        HiddenState::Ready(groups) => {
+        HiddenState::Ready(mut groups) => {
+            for g in &mut groups {
+                g.items = left(std::mem::take(&mut g.items));
+            }
+            groups.retain(|g| !g.items.is_empty());
             let lang = ui.lang.get();
             view! {
                 <p class="t-label-regular md-hidden-why">{t(lang, "md-hidden-why", None)}</p>
@@ -509,20 +514,15 @@ pub fn HiddenPictures(
         }
     }
     };
-    let bar = move || {
-        let n = picked.with(Vec::len) as u32;
-        (n > 0).then(|| {
-            let mut a = FluentArgs::new();
-            a.set("n", n);
-            view! {
-                <div class="md-hidden-bar">
-                    <span class="t-label" role="status">{t(ui.lang.get(), "rv-selected", Some(&a))}</span>
-                    <Button label=tr("pi-show") busy=busy
-                        on_click=Callback::new(move |_| on_show.run(picked.get_untracked())) />
-                </div>
-            }
-        })
+    let choosing = Choosing {
+        on: RwSignal::new(false),
+        picked,
     };
+    let own = ViewFn::from(move || {
+        view! {
+            <Button label=tr("pi-show") busy=busy on_click=Callback::new(move |_| on_show.run(picked.get_untracked())) />
+        }
+    });
     let note = move || {
         failed.get().map(|code| {
             let mut a = FluentArgs::new();
@@ -539,7 +539,7 @@ pub fn HiddenPictures(
             {(!phone).then(|| view! { <h2 class="t-title md-hidden-title">{tr("md-hidden")}</h2> })}
             {note}
             {body}
-            {bar}
+            <SelectBar choosing=choosing phone=phone tabs=true edits=edits own=Some(own) />
         </section>
     }
 }
@@ -556,6 +556,8 @@ fn Wall(
     on_open: Option<Callback<(String, Vec<String>)>>,
     /// The picture just looked at: the wall opens where it is.
     last: Option<String>,
+    /// While choosing, a press picks the picture instead of opening it.
+    choosing: Choosing,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let all: StoredValue<Vec<String>> =
@@ -575,18 +577,27 @@ fn Wall(
             }
         });
     }
-    let square = move |x: Tile| match on_open {
-        Some(go) => {
-            let (id, item) = (x.id.clone(), x.id.clone());
-            view! {
-                <button type="button" class="md-open" data-item=item
-                    on:click=move |_| go.run((id.clone(), all.get_value()))>
-                    <MediaTile tile=x thumbs=thumbs />
-                </button>
-            }
-            .into_any()
+    let square = move |x: Tile| {
+        let item = x.id.clone();
+        let id = StoredValue::new(x.id.clone());
+        let pressed = move || {
+            choosing.on.get().then(|| {
+                let on = choosing.picked.with(|p| id.with_value(|id| p.contains(id)));
+                if on { "true" } else { "false" }
+            })
+        };
+        view! {
+            <button type="button" class="md-open md-pick" data-item=item aria-pressed=pressed
+                on:click=move |_| {
+                    if choosing.on.get_untracked() {
+                        id.with_value(|id| choosing.toggle(id));
+                    } else if let Some(go) = on_open {
+                        go.run((id.get_value(), all.get_value()));
+                    }
+                }>
+                <MediaTile tile=x thumbs=thumbs />
+            </button>
         }
-        None => view! { <MediaTile tile=x thumbs=thumbs /> }.into_any(),
     };
     // `from` is where these start among all of them.
     let wall_of = move |tiles: Vec<Tile>, from: usize| {
@@ -708,6 +719,12 @@ pub fn AllPictures(
     /// The picture just looked at.
     #[prop(optional_no_strip)]
     last: Option<String>,
+    /// May delete them.
+    #[prop(into)]
+    edits: Signal<bool>,
+    /// Debug pages: choosing from the start.
+    #[prop(optional)]
+    choose: bool,
     on_retry: Callback<()>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
@@ -715,13 +732,17 @@ pub fn AllPictures(
     let last = StoredValue::new(last);
     let all = Memo::new(move |_| {
         state.with(|s| match s {
-            AllState::Ready(v) => v.clone(),
+            AllState::Ready(v) => left(v.clone()),
             _ => Vec::new(),
         })
     });
     let chosen = Memo::new(move |_| filter.chosen());
     let shown = Memo::new(move |_| chosen.with(|c| all.with(|v| c.apply(v.clone()))));
     let any = Memo::new(move |_| !all.with(Vec::is_empty));
+    let ids =
+        Signal::derive(move || shown.with(|v| v.iter().map(|x| x.id.clone()).collect::<Vec<_>>()));
+    let choosing = Choosing::new(ids);
+    choosing.on.set(choose);
     // Hidden ones aren't counted: Hidden has its own count beside it.
     let line = move || {
         all.with(|v| {
@@ -736,6 +757,7 @@ pub fn AllPictures(
     });
     let button = move || {
         any.get().then(|| view! {
+            {move || edits.get().then(|| view! { <SelectButton choosing=choosing /> })}
             <MediaFilter filter=filter phone=phone tiles=all shown=Signal::derive(move || shown.with(Vec::len) as u32)
                 runs=true albums=albums />
         })
@@ -747,7 +769,7 @@ pub fn AllPictures(
         }
         .into_any(),
         AllState::Error(code) => load_error(ui.lang.get(), "md-error", code, on_retry),
-        AllState::Ready(v) if v.is_empty() => view! {
+        AllState::Ready(_) if !any.get() => view! {
             <StateBlock icon=Icon::Workshop title=tr("md-empty") body=tr("md-empty-body") />
         }
         .into_any(),
@@ -758,7 +780,7 @@ pub fn AllPictures(
                 return view! { <StateBlock icon=Icon::Workshop title=tr(key) body="" /> }.into_any();
             }
             view! {
-                <Wall tiles=tiles by_rating=chosen.with(|c| c.order == "rating") thumbs=thumbs on_open=Some(on_open)
+                <Wall tiles=tiles by_rating=chosen.with(|c| c.order == "rating") thumbs=thumbs on_open=Some(on_open) choosing=choosing
                     last=last.try_update_value(Option::take).flatten() />
             }
             .into_any()
@@ -777,6 +799,7 @@ pub fn AllPictures(
                 </Show>
                 {filtered}
                 {body}
+                <SelectBar choosing=choosing phone=true tabs=true all=Some(ids) edits=edits />
             </section>
         }
         .into_any()
@@ -792,6 +815,7 @@ pub fn AllPictures(
                 </div>
                 {filtered}
                 {body}
+                <SelectBar choosing=choosing phone=false all=Some(ids) edits=edits />
             </section>
         }
         .into_any()
@@ -868,17 +892,30 @@ pub fn AlbumScreen(
     let mine = Memo::new(move |_| {
         let chosen = session.get();
         state.with(|s| match s {
-            AlbumState::Ready(a) => a
-                .items
-                .iter()
-                .filter(|i| chosen.is_none() || i.session == chosen)
-                .cloned()
-                .collect::<Vec<_>>(),
+            AlbumState::Ready(a) => left(
+                a.items
+                    .iter()
+                    .filter(|i| chosen.is_none() || i.session == chosen)
+                    .cloned()
+                    .collect::<Vec<_>>(),
+            ),
             _ => Vec::new(),
         })
     });
     let chosen = Memo::new(move |_| tools.filter.map(|f| f.chosen()).unwrap_or_default());
     let shown = Memo::new(move |_| chosen.with(|c| mine.with(|v| c.apply(v.clone()))));
+    let ids =
+        Signal::derive(move || shown.with(|v| v.iter().map(|x| x.id.clone()).collect::<Vec<_>>()));
+    let choosing = Choosing::new(ids);
+    Effect::new(move |was: Option<Option<String>>| {
+        let now = card.with(|c| c.as_ref().map(|c| c.id.clone()));
+        if was.is_some_and(|w| w != now) {
+            choosing.stop();
+        }
+        now
+    });
+    let edits =
+        Signal::derive(move || state.with(|s| matches!(s, AlbumState::Ready(a) if a.edits)));
     let today = StoredValue::new(today);
 
     let name = move || card.with(|c| c.as_ref().map(|c| c.name.clone()));
@@ -912,13 +949,16 @@ pub fn AlbumScreen(
         let upload = tools.upload.filter(|_| phone && a.edits).map(
             |go| view! { <Button label=tr("md-upload") kind=ButtonKind::Secondary on_click=go /> },
         );
+        let select =
+            (a.edits && !a.items.is_empty()).then(|| view! { <SelectButton choosing=choosing /> });
         if review.is_none() && filter.is_none() && export.is_none() && upload.is_none() {
             return None;
         }
         Some(if phone {
-            view! { <div class="md-tools">{review}{upload}{export}{filter}</div> }.into_any()
+            view! { <div class="md-tools">{review}{upload}{export}{filter}{select}</div> }
+                .into_any()
         } else {
-            view! { <div class="md-tools">{filter}{review}{export}</div> }.into_any()
+            view! { <div class="md-tools">{select}{filter}{review}{export}</div> }.into_any()
         })
     };
     let segments = move || {
@@ -960,7 +1000,7 @@ pub fn AlbumScreen(
             let tiles = shown.get();
             if !tiles.is_empty() {
                 return view! {
-                    <Wall tiles=tiles by_rating=chosen.with(|c| c.order == "rating") thumbs=thumbs on_open=on_open
+                    <Wall tiles=tiles by_rating=chosen.with(|c| c.order == "rating") thumbs=thumbs on_open=on_open choosing=choosing
                         last=last.try_update_value(Option::take).flatten() />
                 }
                 .into_any();
@@ -1037,6 +1077,7 @@ pub fn AlbumScreen(
                 {segments}
                 {filtered}
                 {wall}
+                <SelectBar choosing=choosing phone=true all=Some(ids) edits=edits />
             </div>
         }
         .into_any()
@@ -1054,6 +1095,7 @@ pub fn AlbumScreen(
                 {segments}
                 {filtered}
                 {wall}
+                <SelectBar choosing=choosing phone=false all=Some(ids) edits=edits />
             </section>
         }
         .into_any()
@@ -1327,6 +1369,16 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
         limits: Some(nothing),
     };
     // `#media-hidden`, `#media-hiddennone`, `#media-hiddenpicked`, `#media-hiddenerror`.
+    // `#media-allpick`, `#media-alldeleted`, `#media-allkept` (P5.17).
+    let choose = state == "allpick";
+    {
+        use crate::screens::workshop_management::DeleteStep;
+        crate::screens::deleting::debug_deleting(match state.as_str() {
+            "alldeleted" => Some(DeleteStep::Undo),
+            "allkept" => Some(DeleteStep::Failed(wameedh_core::ErrorCode::F502)),
+            _ => None,
+        });
+    }
     // `#media-all`, `#media-all{filter,filtered,none,loading,error,rating}` (P5.16).
     let shows = RwSignal::new(if state.starts_with("hidden") {
         MediaView::Hidden
@@ -1377,7 +1429,7 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
         view! {
             <AllPictures state=Signal::derive(move || a_state.get_value()) phone=phone filter=filter
                 albums=Signal::derive(move || home_state.with_value(album_names)) thumbs=thumbs
-                on_open=Callback::new(|_| ()) on_retry=nothing />
+                on_open=Callback::new(|_| ()) edits=true choose=choose on_retry=nothing />
         }
     };
     let h_state = StoredValue::new(match state.as_str() {

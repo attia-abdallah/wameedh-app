@@ -1993,6 +1993,14 @@ vd-lost = This video didn’t load. Check your connection and try again. Error {
 vd-bad = { $name } can’t be played in the app. Download it to watch it. Error { $code }
 
 # P5.05 Hidden, P5.06 Tag people and P5.09 Tags to confirm
+md-select = Select
+md-select-stop = Cancel
+md-select-all = Select all
+md-deleted = { $n } deleted.
+md-not-deleted = { $n ->
+    [one] 1 wasn’t deleted
+   *[other] { $n } weren’t deleted
+  }. Try again. Error { $code }
 md-hidden-none = Nothing hidden
 md-hidden-why = Hidden pictures show only here. Members don’t see them.
 md-hidden-error = The hidden pictures didn’t load

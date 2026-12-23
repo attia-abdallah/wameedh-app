@@ -17,6 +17,7 @@ use crate::controls::{
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
+use crate::screens::deleting::Deleting;
 use crate::screens::media::{Thumbs, length};
 use crate::screens::review::{Mark, RATINGS, apply, local, taken, who_sees};
 use crate::screens::tagging::{NoPostsNotes, OnPicture, TagSheet, Tagging, some_names};
@@ -312,6 +313,19 @@ pub fn PictureScreen(
             }),
         ));
     });
+    // It leaves for the wall, which says so, with Undo (P5.17).
+    let deleting = use_context::<Deleting>();
+    let delete = move || {
+        deleting.filter(|_| edits.get()).map(|d| {
+            let go = Callback::new(move |_| {
+                if let Some(id) = pictures.open.get_untracked() {
+                    on_back.run(());
+                    d.go.run(vec![id]);
+                }
+            });
+            view! { <Button label=tr("pq-delete") kind=ButtonKind::Quiet on_click=go /> }
+        })
+    };
     let hide = Callback::new(move |_| change(json!({ "hidden": !hidden.get_untracked() })));
     let hide_label = Signal::derive(move || {
         t(
@@ -476,6 +490,8 @@ pub fn PictureScreen(
             <div class="rv rv-phone pi-phone">
                 <nav class="auth-nav give-nav">
                     <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
+                    <span class="rv-spacer"></span>
+                    {delete}
                 </nav>
                 {move || match body.get() {
                     Err(None) => loading().into_any(),
@@ -571,6 +587,7 @@ pub fn PictureScreen(
                             <span class="rv-spacer"></span>
                             <Button label=tr("pi-download") kind=ButtonKind::Quiet on_click=download />
                             <Show when=move || edits.get()><Button label=hide_label kind=ButtonKind::Quiet on_click=hide /></Show>
+                            {delete}
                         </div>
                         {stage}
                         <div class="rv-hints">
@@ -636,6 +653,7 @@ fn debug_film((_, done): (String, Callback<Result<String, ErrorCode>>)) {
 pub fn PicturePreview(state: String) -> impl IntoView {
     use crate::screens::shell::{PcShell, Tool, use_pc};
     let pc = use_pc();
+    crate::screens::deleting::debug_deleting(None);
     let p = Pictures::new();
     let video = match state.as_str() {
         "video" => Some("rest"),

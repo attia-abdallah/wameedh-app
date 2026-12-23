@@ -25,7 +25,8 @@ team and whoever holds the workshops power open them, through the app.
 
 Each file carries `appProperties` (`person`, `purpose`), which the server checks before
 recording an upload, so a file can't be claimed by someone else. Replaced files go to
-Drive's trash (kept 30 days). The rest of the tree (Media, Certificates, Logistics, Teams; plan of 10 Dec) is added
+Drive's trash (kept 30 days), and so do deleted pictures and videos with their small copy
+(23 Dec): the trash first, then the app forgets them. The rest of the tree (Media, Certificates, Logistics, Teams; plan of 10 Dec) is added
 here as each part is built.
 
 Why a root `vercel.json` with Git deploys off: the Vercel project is linked to the repo,

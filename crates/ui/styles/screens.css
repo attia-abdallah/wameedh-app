@@ -1881,11 +1881,16 @@ button.rv-hint:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .md-hidden-pc .md-hidden-wall { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .md-pick { position: relative; }
 .md-pick[aria-pressed="true"]::after { content: ""; position: absolute; inset: 0; border: 3px solid var(--ink); border-radius: 2px; }
-.md-hidden-bar { display: flex; align-items: center; gap: var(--space-24); }
-.md-hidden-pc .md-hidden-bar { position: sticky; z-index: 1; inset-block-end: var(--space-16); padding: var(--space-12) var(--space-16); border-radius: 10px; background: var(--raised); }
-/* Above the tabs, as Upload is: Figma has it under them, where the thumb hits the tabs. */
 .md-hidden:not(.md-hidden-pc) { flex: 1; }
-.md-hidden:not(.md-hidden-pc) .md-hidden-bar { position: sticky; z-index: 1; inset-block-end: calc(64px + env(safe-area-inset-bottom)); margin: auto calc(-1 * var(--space-16)) calc(-1 * var(--space-16)); padding: var(--space-12) var(--space-20) var(--space-8); border-block-start: 1px solid var(--hairline); background: var(--page); }
+/* P5.17: what is chosen on a wall and Delete, then Undo. On a phone it stays above the tabs:
+   Figma has Hidden's under them, where the thumb hits the tabs. */
+.select-bar { z-index: 2; display: flex; align-items: center; gap: var(--space-12); box-sizing: border-box; min-block-size: 72px; }
+.select-bar > :first-child { flex: 1; min-inline-size: 0; margin: 0; }
+.select-bar .btn { flex: none; }
+.select-bar-pc { position: sticky; inset-block-end: var(--space-16); padding: var(--space-12) var(--space-16); border-radius: 10px; background: var(--raised); }
+.select-bar-phone { position: fixed; inset-inline: 0; inset-block-end: 0; padding: var(--space-12) var(--space-20); padding-block-end: calc(var(--space-12) + env(safe-area-inset-bottom)); border-block-start: 1px solid var(--hairline); background: var(--page); }
+.select-bar-tabs { inset-block-end: calc(64px + env(safe-area-inset-bottom)); padding-block-end: var(--space-12); }
+.select-bar-room { flex: none; block-size: 72px; }
 
 /* P5.06 Tag people (phone 170:21898, PC 453:137399), and who is on the picture beside it. */
 .tg { inline-size: 100%; display: flex; flex-direction: column; gap: var(--space-16); }
