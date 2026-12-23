@@ -13,9 +13,11 @@ mod gallery;
 mod i18n;
 #[allow(dead_code, reason = "icons are used as screens are built")]
 mod icons;
+mod pdf;
 mod prefs;
 mod screens;
 mod session;
+mod zip;
 
 fn main() {
     console_error_panic_hook::set_once();

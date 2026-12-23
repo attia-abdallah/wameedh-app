@@ -23,6 +23,30 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 **Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
 
+## To review: exporting an album (P5.10, 23 Dec)
+Export on an album saves its list as CSV or PDF, with the columns you tick, and the pictures as a ZIP if you want them.
+
+To see: `#media-export` (its Export button saves a list of made-up pictures, in CSV or PDF), `#media-exportpictures`, `#media-exportzip`, `#media-exportready`, `#media-exporterror` (add `-phone`, `-ar`).
+- **Tried:** CSV and PDF with made-up pictures, in English and Arabic.
+- **Not tried yet:** a real album, and the ZIP with real files from Drive.
+- **Not tried in the installed apps.** Android may not save files made inside the app; I'll check that on your phone at the phase's pre-release build.
+
+Decisions taken (overrule any):
+- **Whoever sees Media can export,** even without the right to change pictures.
+- **It's always the whole album,** hidden pictures too, marked Hidden in the list. A filter or a chosen session doesn't change it.
+- **"Description" adds nothing yet:** pictures have comments, but there is nowhere to write a description. That comes with Folders.
+- **In the ZIP each session is a folder,** and files keep their names.
+- **Over 1 GB it becomes several ZIPs,** numbered, so the phone or PC can hold them.
+- **Closing the dialog doesn't stop the ZIP;** closing the app does. If it fails while closed, the dialog comes back to say so.
+- **The PDF's pages are pictures,** so Arabic is always right, but its text can't be selected. The CSV is for that.
+- **Free plan:** each ZIP passes through Vercel, which has a monthly limit on traffic. For big albums Drive is better, but only whoever is signed in as wameedhapp@gmail.com can open them there.
+
+## You asked in Media (23 Dec): next after Export, in Figma first
+- **A back arrow on PC** in Review and on a picture. Phones have it; PC only had "Esc" at the bottom.
+- **Folders, with folders inside folders,** tied to no workshop. Pick one in Upload pictures, or upload from inside it.
+- **Photographer:** find any member, and names typed before are offered again. Today it's the media team, or Other with a name that isn't kept.
+- **Who can see it: Specific people,** chosen by name. Today it's everyone who sees the album, the board, the media team or the app admin.
+
 ## To review: searching pictures (P5.13, 23 Dec)
 The field at the top of Media finds pictures by workshop, session, date or person. Pick one and its pictures show; pick another and choose All of them or Any of them. Dates work as you'd say them: "6 dec", "6 déc", "6 ديسمبر" or "6/12".
 

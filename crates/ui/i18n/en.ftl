@@ -2042,3 +2042,30 @@ ms-all = All of them
 ms-any = Any of them
 ms-none-all = No pictures with all of these
 ms-show-any = Show any of them
+
+# P5.10 Export an album
+mx-title = Export { $name }
+mx-file = File name and album
+mx-rating = Rating, hidden or not
+mx-people = People on the picture
+mx-comments = Comments and description
+mx-by = Photographer and date
+mx-pictures = The pictures too, as a ZIP of { $size }
+mx-drive = A big album downloads faster from Drive.
+mx-preparing = Preparing the ZIP, { $done } of { $total }. You can keep working; it downloads when it’s ready
+mx-stop = Stop
+mx-ready = { $n ->
+    [one] { $last } is in your Downloads
+   *[other] { $first } and { $last } are in your Downloads
+  }
+mx-zip-failed = The ZIP stopped before the end. Try again. Error F-500
+mx-list-failed = The list wasn’t made. Try again. Error { $code }
+mx-h-file = File
+mx-h-album = Album
+mx-h-session = Session
+mx-h-rating = Rating
+mx-h-hidden = Hidden
+mx-h-people = People
+mx-h-comments = Comments
+mx-h-by = Photographer
+mx-h-date = Date

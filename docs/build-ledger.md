@@ -576,6 +576,12 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.12 Filter | ordered by rating | phone | 177:22103 | yes | 23 Dec: `#album-filterrating-phone`, `-ar`; compared |
 | P5.12 Filter | videos over a minute | phone | 380:33532 | yes | 23 Dec: the same sheet with other choices; no address of its own, not compared side by side |
 | P5.12 Filter | Review, filtered | phone, pc | 177:22686 | yes | 23 Dec: `#review-gridfilter`, `#review-filter`; PC compared; the phone isn’t drawn |
+| P5.10 Export an album | list only | pc, phone | 171:21563 / 171:22318 | yes | 23 Dec: `#media-export`, `-phone`, `-ar`; compared. The chosen format is lit; the drawing leaves both plain |
+| P5.10 Export an album | with the pictures | pc | 171:21710 | yes | 23 Dec: `#media-exportpictures`; built from its measures, not compared side by side |
+| P5.10 Export an album | preparing the ZIP | pc, phone | 171:21861 | yes | 23 Dec: `#media-exportzip`, `-ar`; compared. The line wraps; in Figma it runs out of the dialog |
+| P5.10 Export an album | ready | pc, phone | 171:22014 | yes | 23 Dec: `#media-exportready`; compared. The line wraps |
+| P5.10 Export an album | ZIP stopped (F-500) | pc | 171:22167 | yes | 23 Dec: `#media-exporterror`; compared |
+| P5.10 Export an album | the list wasn't made | pc, phone | not drawn | yes | 23 Dec: `#media-exportlist`; same line as the ZIP's error |
 | P5.13 Search | typing a workshop | phone | 190:30284 | yes | 23 Dec: `#media-searchworkshop-phone`, `-ar`; compared |
 | P5.13 Search | typing a person | phone, pc | 190:30332 / 190:30664 | yes | 23 Dec: `#media-searchperson`; PC compared. Only with the Search pictures by person power |
 | P5.13 Search | typing a date | phone | 190:30367 | yes | 23 Dec: `#media-searchdate-phone`, `-ar`; seen in Arabic, not compared side by side |

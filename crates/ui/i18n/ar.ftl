@@ -2113,3 +2113,30 @@ ms-all = كلها معًا
 ms-any = أيٌّ منها
 ms-none-all = لا صور تجمع كل هذه
 ms-show-any = اعرض ما يطابق أيًّا منها
+
+# P5.10 Export an album
+mx-title = صدّر { $name }
+mx-file = اسم الملف والألبوم
+mx-rating = التقييم، مخفية أم لا
+mx-people = الأشخاص في الصورة
+mx-comments = التعليقات والوصف
+mx-by = المصوّر والتاريخ
+mx-pictures = الصور أيضًا، في ملف ZIP بحجم { $size }
+mx-drive = الألبوم الكبير يُنزَّل أسرع من Drive.
+mx-preparing = جارٍ تجهيز ملف ZIP، { $done } من { $total }. يمكنك مواصلة العمل، يُنزَّل عندما يجهز
+mx-stop = أوقف
+mx-ready = { $n ->
+    [1] { $last } في مجلد التنزيلات
+   *[other] { $first } و{ $last } في مجلد التنزيلات
+  }
+mx-zip-failed = توقف ملف ZIP قبل النهاية. حاول مجددًا. الخطأ F-500
+mx-list-failed = لم تُنشأ القائمة. حاول مجددًا. الخطأ { $code }
+mx-h-file = الملف
+mx-h-album = الألبوم
+mx-h-session = الحصة
+mx-h-rating = التقييم
+mx-h-hidden = مخفية
+mx-h-people = الأشخاص
+mx-h-comments = التعليقات
+mx-h-by = المصوّر
+mx-h-date = التاريخ

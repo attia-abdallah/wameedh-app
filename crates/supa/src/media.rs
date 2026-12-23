@@ -206,6 +206,31 @@ pub struct Comment {
     pub body: String,
 }
 
+/// A picture in an album's exported list (P5.10).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct ExportRow {
+    pub id: String,
+    pub kind: String,
+    /// The file's name.
+    pub name: String,
+    pub size: u64,
+    /// Its session's number.
+    #[serde(default)]
+    pub n: Option<u32>,
+    #[serde(default)]
+    pub rating: Option<String>,
+    #[serde(default)]
+    pub hidden: bool,
+    #[serde(default)]
+    pub people: Vec<Tagged>,
+    #[serde(default)]
+    pub by: Option<String>,
+    /// The day it was added.
+    pub day: String,
+    #[serde(default)]
+    pub comments: Vec<Comment>,
+}
+
 /// One picture or video on its own page (P5.04). Its marks and comments are sent only to
 /// whoever runs Media.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
@@ -395,6 +420,38 @@ impl Supa {
             .await?;
         let p: Pass = serde_json::from_slice(&bytes).map_err(|_| ErrorCode::D500)?;
         Ok(format!("{url}&pass={}", p.pass))
+    }
+
+    /// P5.10: what an album's list says of each of its pictures, hidden ones too.
+    pub async fn media_export(
+        &self,
+        session: &Session,
+        album: &str,
+    ) -> Result<Vec<ExportRow>, ErrorCode> {
+        let v = self
+            .rpc(session, "media_export", json!({ "album": album }))
+            .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P5.10: the bytes `from..to` of a file, from its `media_original` address. Fewer than
+    /// asked for is a failure.
+    pub async fn media_part(&self, url: &str, from: u64, to: u64) -> Result<Vec<u8>, ErrorCode> {
+        let res = self
+            .http
+            .get(format!("{url}&save=1"))
+            .header("Range", format!("bytes={from}-{}", to - 1))
+            .send()
+            .await
+            .map_err(|_| ErrorCode::D503)?;
+        if !res.status().is_success() {
+            return Err(crate::drive::code_of(res).await);
+        }
+        let bytes = res.bytes().await.map_err(|_| ErrorCode::D503)?.to_vec();
+        if bytes.len() as u64 != to - from {
+            return Err(ErrorCode::F500);
+        }
+        Ok(bytes)
     }
 
     /// P5.03: one change (`rating`, `hidden`, `shared_with`, `comment` or `say`) for these

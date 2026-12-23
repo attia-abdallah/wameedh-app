@@ -1402,7 +1402,7 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::upload_media::UploadPreview state=state /></main> }
             .into_any();
     }
-    // address: #media-{full,menu,loading,empty,error,offline,long,searchworkshop,searchperson,searchdate,searchall,searchany,searchnone,searchnothing,searchloading,searcherror}[-ar|-fr][-day][-phone] | P5.01 Media | Figma's five albums (157:425) | lang day phone
+    // address: #media-{full,menu,loading,empty,error,offline,long,searchworkshop,searchperson,searchdate,searchall,searchany,searchnone,searchnothing,searchloading,searcherror,export,exportpictures,exportzip,exportready,exporterror,exportlist}[-ar|-fr][-day][-phone] | P5.01 Media | Figma's five albums (157:425) | lang day phone
     // address: #album-{full,member,loading,session,error,offline,filter,filtered,filternone,filterrating}[-ar|-fr][-day][-phone] | P5.01 an album | Figma's Embedded Systems (157:313) | lang day phone
     #[cfg(debug_assertions)]
     if let Some((album, rest)) = window().location().hash().ok().and_then(|h| {
@@ -4547,6 +4547,16 @@ fn AppShell(
                 on_back=Callback::new(move |_| gn_open.set(false)) />
         }
     };
+    // P5.10 Export: goes on when its dialog is closed, on any screen.
+    use crate::screens::media_export::{ExportOf, Exporting, MediaExport};
+    let ex = Exporting::new();
+    let ex_start = Callback::new(move |_: ()| {
+        crate::screens::media_export::start(
+            ex,
+            ui.lang.get_untracked(),
+            Signal::derive(move || account.session.get()),
+        );
+    });
     let md_tools = move || MediaTools {
         search: Some(ms),
         filter: Some(md_filter),
@@ -4592,6 +4602,17 @@ fn AppShell(
                     review: reviews_too().then(|| Callback::new(move |of| {
                         open_rv(md_open.with_untracked(|o| o.as_ref().map(|o| o.id.clone())), of)
                     })),
+                    export: Some(Callback::new(move |_| md_album.with_untracked(|s| {
+                        if let AlbumState::Ready(a) = s {
+                            let c = &a.card;
+                            ex.show(ExportOf {
+                                id: c.id.clone(),
+                                name: c.name.clone(),
+                                what: crate::screens::media::what_in(ui.lang.get_untracked(), c.pictures, c.videos, c.sessions),
+                                size: a.items.iter().filter_map(|i| i.size).sum(),
+                            });
+                        }
+                    }))),
                     ..md_tools()
                 } thumbs=md_thumbs today=wh_today.iso()
                 on_retry=Callback::new(move |_| {
@@ -7312,6 +7333,7 @@ fn AppShell(
     });
 
     view! {
+        <MediaExport ex=ex on_start=ex_start />
             {move || account.standing.get().map(|st| view! {
                 <StandingScreen standing=st pc=pc on_done=standing_done />
             })}

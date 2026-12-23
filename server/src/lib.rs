@@ -81,7 +81,7 @@ fn with_cors(mut b: http::response::Builder, origin: Option<&str>) -> http::resp
             .header("Access-Control-Allow-Origin", o)
             .header(
                 "Access-Control-Allow-Headers",
-                "authorization, content-type",
+                "authorization, content-type, range",
             )
             .header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
             .header("Access-Control-Max-Age", "86400")

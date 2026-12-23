@@ -122,21 +122,27 @@ fn count_of(lang: Lang, tiles: &[Tile]) -> Option<String> {
 
 /// "Workshop, Dec 2026. 146 pictures and 4 videos in 3 sessions".
 pub fn album_line(lang: Lang, c: &AlbumCard) -> String {
-    let what = how_many(lang, c.pictures, c.videos);
+    let what = what_in(lang, c.pictures, c.videos, c.sessions);
     let mut a = kind_args(lang, &c.kind, &c.day);
-    let Some(what) = what else {
+    if what.is_empty() {
         return t(lang, "md-line-empty", Some(&a));
-    };
-    let what = if c.sessions > 0 {
-        let mut b = FluentArgs::new();
-        b.set("what", what);
-        b.set("n", c.sessions);
-        t(lang, "md-in-sessions", Some(&b))
-    } else {
-        what
-    };
+    }
     a.set("what", what);
     t(lang, "md-line", Some(&a))
+}
+
+/// "146 pictures and 4 videos in 3 sessions"; empty when there are none.
+pub fn what_in(lang: Lang, pictures: u32, videos: u32, sessions: u32) -> String {
+    let Some(what) = how_many(lang, pictures, videos) else {
+        return String::new();
+    };
+    if sessions == 0 {
+        return what;
+    }
+    let mut a = FluentArgs::new();
+    a.set("what", what);
+    a.set("n", sessions);
+    t(lang, "md-in-sessions", Some(&a))
 }
 
 /// "1:15", "1:02:09".
@@ -1064,6 +1070,10 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
             ],
         ),
     );
+    use crate::screens::media_export::{MediaExport, debug_export, debug_start};
+    let lang = expect_context::<Ui>().lang;
+    let ex = debug_export(&state, lang.get_untracked());
+    let ex_start = Callback::new(move |_| debug_start(ex, lang.get_untracked()));
     let results = move || {
         use crate::screens::media_search::PictureResults;
         view! {
@@ -1076,7 +1086,7 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
         hidden: Some(nothing),
         search: Some(search),
         filter: Some(filter),
-        export: Some(nothing),
+        export: Some(Callback::new(move |_| ex.open.set(true))),
         tags: Some((3, nothing)),
         limits: Some(nothing),
     };
@@ -1132,6 +1142,7 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
     };
     let pc = use_pc();
     view! {
+        <MediaExport ex=ex on_start=ex_start />
         <Show when=move || pc.get() fallback=move || {
             if album {
                 return view! { <div class="edit-phone">{one(true)}</div> }.into_any();

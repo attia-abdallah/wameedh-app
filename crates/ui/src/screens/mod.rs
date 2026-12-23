@@ -26,6 +26,7 @@ pub mod log_in;
 pub mod manage;
 pub mod me;
 pub mod media;
+pub mod media_export;
 pub mod media_filter;
 pub mod media_search;
 pub mod member_card;

@@ -5876,6 +5876,7 @@ dependencies = [
  "console_error_panic_hook",
  "fluent-bundle",
  "fluent-syntax",
+ "futures-util",
  "js-sys",
  "leptos",
  "qrcode",

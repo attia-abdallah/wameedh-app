@@ -1948,3 +1948,13 @@ button.rv-hint:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .ms-count { color: var(--copy); }
 .ms-phone .md-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
 .ms-any { display: flex; }
+
+/* P5.10 Export an album (171:21563, 171:22318): 16 between everything, a note that wraps. */
+.mx-formats [aria-selected="true"] { border-color: var(--ink); }
+.mx-formats button:disabled { cursor: default; }
+.mx-what { margin: 0; color: var(--copy); }
+.mx-option { display: flex; align-items: center; gap: var(--space-8); color: var(--ink); }
+.mx-note { margin: 0; color: var(--copy); }
+.mx-message:empty { display: none; }
+.mx-message .tag { align-items: flex-start; }
+.mx-message .tag .icon { flex: none; }

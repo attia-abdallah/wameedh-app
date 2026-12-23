@@ -842,14 +842,19 @@ fn export_csv(lang: Lang, rows: &[(Person, Pair)]) {
 
 /// Saves text as a file: the browser's download, or the webview's on PC and phone.
 pub(crate) fn download(text: &str, name: &str, kind: &str) {
-    use wasm_bindgen::JsCast;
     let parts = js_sys::Array::of1(&wasm_bindgen::JsValue::from_str(text));
     let opts = web_sys::BlobPropertyBag::new();
     opts.set_type(kind);
     let Ok(blob) = web_sys::Blob::new_with_str_sequence_and_options(&parts, &opts) else {
         return;
     };
-    let Ok(url) = web_sys::Url::create_object_url_with_blob(&blob) else {
+    save_blob(&blob, name);
+}
+
+/// Saves what was made on the device under this name.
+pub(crate) fn save_blob(blob: &web_sys::Blob, name: &str) {
+    use wasm_bindgen::JsCast;
+    let Ok(url) = web_sys::Url::create_object_url_with_blob(blob) else {
         return;
     };
     let doc = window().document();
@@ -861,7 +866,13 @@ pub(crate) fn download(text: &str, name: &str, kind: &str) {
         a.set_download(name);
         a.click();
     }
-    let _ = web_sys::Url::revoke_object_url(&url);
+    // A large file is still being copied when the click returns.
+    set_timeout(
+        move || {
+            let _ = web_sys::Url::revoke_object_url(&url);
+        },
+        std::time::Duration::from_secs(60),
+    );
 }
 
 #[cfg(test)]

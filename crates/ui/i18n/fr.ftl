@@ -2060,3 +2060,30 @@ ms-all = Toutes
 ms-any = N’importe laquelle
 ms-none-all = Aucune photo avec tout cela
 ms-show-any = Afficher n’importe laquelle
+
+# P5.10 Export an album
+mx-title = Exporter { $name }
+mx-file = Nom de fichier et album
+mx-rating = Note, cachée ou non
+mx-people = Personnes sur la photo
+mx-comments = Commentaires et description
+mx-by = Photographe et date
+mx-pictures = Les photos aussi, en ZIP de { $size }
+mx-drive = Un gros album se télécharge plus vite depuis Drive.
+mx-preparing = Préparation du ZIP, { $done } sur { $total }. Tu peux continuer ; il se télécharge quand il est prêt
+mx-stop = Arrêter
+mx-ready = { $n ->
+    [1] { $last } est dans tes Téléchargements
+   *[other] { $first } et { $last } sont dans tes Téléchargements
+  }
+mx-zip-failed = Le ZIP s’est arrêté avant la fin. Réessaie. Erreur F-500
+mx-list-failed = La liste n’a pas été faite. Réessaie. Erreur { $code }
+mx-h-file = Fichier
+mx-h-album = Album
+mx-h-session = Séance
+mx-h-rating = Note
+mx-h-hidden = Cachée
+mx-h-people = Personnes
+mx-h-comments = Commentaires
+mx-h-by = Photographe
+mx-h-date = Date
