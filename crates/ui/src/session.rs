@@ -33,6 +33,9 @@ pub struct Account {
     /// Club-wide powers, read with the profile: they decide which Manage tools,
     /// options and widgets show (the database checks again on every action).
     pub powers: RwSignal<MyPowers>,
+    /// They were asked for since the account opened (or couldn't be): what they don't open
+    /// isn't there.
+    pub powers_read: RwSignal<bool>,
     /// P0.18 the member card and Me's titles, read with the profile, kept on the device.
     pub card: RwSignal<Option<MyCard>>,
     /// P1.06 My tickets, kept on the device; the error shows only when none are.
@@ -54,6 +57,7 @@ impl Account {
         store(Some(&session));
         self.profile.set(remembered_me(&session.user.id));
         self.powers.set(remembered_powers(&session.user.id));
+        self.powers_read.set(false);
         self.card.set(recalled(CARD_KEY, &session.user.id));
         self.tickets.set(recalled(TICKETS_KEY, &session.user.id));
         self.session.set(Some(session));
@@ -130,6 +134,7 @@ impl Account {
 
     /// Reads the profile again (after P0.13 saves a username, Me shows it).
     pub fn load_profile(&self) {
+        let read = self.powers_read;
         let (session, profile, error, standing, powers, card) = (
             self.session,
             self.profile,
@@ -156,6 +161,7 @@ impl Account {
                         remember(POWERS_KEY, &s.user.id, &mine);
                         powers.set(mine);
                     }
+                    read.set(true);
                     if let Ok(c) = supa.my_card(&s).await {
                         remember(CARD_KEY, &s.user.id, &c);
                         card.set(Some(c));
@@ -165,8 +171,13 @@ impl Account {
                         standing.set(Some(crate::screens::standing::Standing::Suspended(x)));
                     }
                 }
-                Err(wameedh_supa::auth::AuthError::Coded(code)) => error.set(Some(code)),
-                Err(_) => error.set(Some(wameedh_core::ErrorCode::D503)),
+                Err(e) => {
+                    error.set(Some(match e {
+                        wameedh_supa::auth::AuthError::Coded(code) => code,
+                        _ => wameedh_core::ErrorCode::D503,
+                    }));
+                    read.set(true);
+                }
             }
         });
     }
@@ -378,6 +389,7 @@ pub fn provide_account() -> Account {
                 .map(|s| remembered_powers(&s.user.id))
                 .unwrap_or_default(),
         ),
+        powers_read: RwSignal::new(false),
         card: RwSignal::new(stored.as_ref().and_then(|s| recalled(CARD_KEY, &s.user.id))),
         tickets: RwSignal::new(
             stored

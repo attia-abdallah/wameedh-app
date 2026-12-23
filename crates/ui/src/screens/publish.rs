@@ -115,7 +115,7 @@ pub fn PublishDialog(
 
 /// The address the workshop is shared by.
 pub fn address(slug: &str) -> String {
-    format!("wameedh.tech/w/{slug}")
+    format!("app.wameedh.tech/w/{slug}")
 }
 
 /// The phone's share sheet where there is one, else copied.

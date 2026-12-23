@@ -1,5 +1,6 @@
 //! Entry point of the Wameedh interface (web, and inside Tauri).
 
+mod addresses;
 mod app;
 #[allow(
     dead_code,

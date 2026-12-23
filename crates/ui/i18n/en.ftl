@@ -1620,7 +1620,17 @@ wt-more = { $name } and { $n } others
 wt-again-or-change = Send again or change who
 wt-body = It shows in their Workshop management and closes by itself when the part is filled.
 wt-closes = It closes by itself when the part is filled.
-wt-nobody = Nobody else can fill this part yet. Give someone the power in People.
+wt-someone = Someone else
+wt-else = Send to someone else
+wt-part-only = This part only
+wt-only = { $n ->
+    [one] { $who } can edit this part of this workshop and nothing else.
+   *[other] { $who } can edit this part of this workshop and nothing else.
+}
+wt-parts-title = Tickets for { $name }
+wt-not-sent = Not sent
+wt-done = Done
+wm-send = Send tickets
 wt-sent = Sent { $day }
 wt-change = Change who
 wt-again = Send again

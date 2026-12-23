@@ -1617,7 +1617,17 @@ wt-more = { $name } et { $n } autres
 wt-again-or-change = Renvoyer ou changer de personne
 wt-body = Il apparaît dans leur gestion des ateliers et se ferme tout seul quand la partie est remplie.
 wt-closes = Il se ferme tout seul quand la partie est remplie.
-wt-nobody = Personne d’autre ne peut encore remplir cette partie. Donne le pouvoir à quelqu’un dans Personnes.
+wt-someone = Quelqu’un d’autre
+wt-else = Envoyer à quelqu’un d’autre
+wt-part-only = Cette partie seulement
+wt-only = { $n ->
+    [one] { $who } pourra modifier cette partie de cet atelier et rien d’autre.
+   *[other] { $who } pourront modifier cette partie de cet atelier et rien d’autre.
+}
+wt-parts-title = Tickets de { $name }
+wt-not-sent = Pas envoyé
+wt-done = Terminé
+wm-send = Envoyer des tickets
 wt-sent = Envoyé { $day }
 wt-change = Changer de personne
 wt-again = Renvoyer

@@ -22,6 +22,9 @@ pub struct Parts {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
 pub struct MyPowers {
     pub app_admin: bool,
+    /// Has a workshop's ticket: Workshop management shows, power or not (23 Dec).
+    #[serde(default)]
+    pub asked: bool,
     #[serde(default)]
     pub powers: BTreeMap<String, Parts>,
 }
@@ -43,9 +46,9 @@ impl MyPowers {
         let p = self.get(key);
         p.view || p.edit
     }
-    /// Holds at least one part of one power: Manage appears.
+    /// Holds at least one part of one power, or a ticket: Manage appears.
     pub fn any(&self) -> bool {
-        self.app_admin || self.powers.values().any(|p| p.view || p.edit)
+        self.app_admin || self.asked || self.powers.values().any(|p| p.view || p.edit)
     }
     /// May open People: sees people, or gives titles and powers (same rule as the
     /// database).

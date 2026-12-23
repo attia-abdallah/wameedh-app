@@ -3436,32 +3436,6 @@ fn AppShell(
             profile_open.set(None);
         }
     });
-    // A shared profile link (#/u/<id>) opens the profile once the session is there.
-    let shared_profile = StoredValue::new(
-        window()
-            .location()
-            .hash()
-            .ok()
-            .and_then(|h| h.strip_prefix("#/u/").map(str::to_string))
-            .filter(|id| !id.is_empty()),
-    );
-    Effect::new(move |_| {
-        if account.session.with(Option::is_some)
-            && let Some(id) = shared_profile.get_value()
-        {
-            shared_profile.set_value(None);
-            if let Ok(h) = window().history() {
-                let loc = window().location();
-                let _ = h.replace_state_with_url(
-                    &wasm_bindgen::JsValue::NULL,
-                    "",
-                    Some(&loc.pathname().unwrap_or_default()),
-                );
-            }
-            pc_section.set("club");
-            open_public.run(id);
-        }
-    });
     // P0.40 Profile questions: Ctrl K "Profile questions", under Settings (Figma lights
     // Settings in the sidebar), for the app admin. Reorders show at once and go back if
     // they don't save; a delete goes once the database says so.
@@ -3704,7 +3678,9 @@ fn AppShell(
     let tg_finder = Finder::new();
     let gn_finder = Finder::new();
     let ms = crate::screens::media_search::PictureSearch::new();
-    for (n, finder) in [np_finder, tg_finder, gn_finder, ms.finder]
+    let we_tickets = crate::screens::part_tickets::TicketsForm::new();
+    let wt_finder = we_tickets.finder;
+    for (n, finder) in [np_finder, tg_finder, gn_finder, ms.finder, wt_finder]
         .into_iter()
         .enumerate()
     {
@@ -4678,23 +4654,41 @@ fn AppShell(
     let publish = crate::screens::publish::PublishForm::new();
     use crate::screens::workshop_management::{DeleteStep, DeletedDraft};
     let deleted_draft = RwSignal::new(None::<DeletedDraft>);
-    let we_tickets = crate::screens::part_tickets::TicketsForm::new();
     // Who can fill the missing parts and who was asked; a failure just shows no tickets.
+    // The draft its tickets are sent from in Workshop management, without opening it.
+    let tickets_of = RwSignal::new(None::<String>);
+    let tickets_for = move |id: &str| {
+        we_open
+            .with_untracked(|o| o.as_ref().map(|o| o.0.clone()))
+            .or_else(|| tickets_of.get_untracked())
+            .as_deref()
+            == Some(id)
+    };
     let load_part_tickets = move |id: String| {
         leptos::task::spawn_local(async move {
             let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
             else {
                 return;
             };
-            if let Ok(list) = supa.workshop_tickets(&s, &id).await
-                && we_open.with_untracked(|o| o.as_ref().is_some_and(|o| o.0 == id))
-            {
-                we_tickets.parts.set(list);
+            let got = supa.workshop_tickets(&s, &id).await;
+            if !tickets_for(&id) {
+                return;
+            }
+            match got {
+                Ok(list) => we_tickets.parts.set(list),
+                Err(code) if we_tickets.open.get_untracked() => {
+                    we_tickets.failed.set(Some(code.as_str().into()))
+                }
+                Err(_) => {}
             }
         });
     };
     let send_tickets = Callback::new(move |list: crate::screens::part_tickets::Tickets| {
-        let Some((id, _)) = we_open.get_untracked() else {
+        let Some(id) = we_open
+            .get_untracked()
+            .map(|o| o.0)
+            .or_else(|| tickets_of.get_untracked())
+        else {
             return;
         };
         we_tickets.busy.set(true);
@@ -4705,13 +4699,13 @@ fn AppShell(
                 _ => Err(wameedh_core::ErrorCode::D503),
             };
             we_tickets.busy.set(false);
-            if !we_open.with_untracked(|o| o.as_ref().is_some_and(|o| o.0 == id)) {
+            if !tickets_for(&id) {
                 return;
             }
             match got {
                 Ok(list) => {
                     we_tickets.parts.set(list);
-                    we_tickets.open.set(false);
+                    we_tickets.sent();
                 }
                 Err(code) => we_tickets.failed.set(Some(code.as_str().into())),
             }
@@ -5180,6 +5174,8 @@ fn AppShell(
         we_state.set(WeState::Loading);
         we_tickets.parts.set(Vec::new());
         we_tickets.open.set(false);
+        we_tickets.draft.set(None);
+        tickets_of.set(None);
         publish.open.set(false);
         publish
             .state
@@ -5335,6 +5331,11 @@ fn AppShell(
                             we_part.set(Some(p));
                         }
                     })
+                    on_send=Callback::new(move |(id, name): (String, String)| {
+                        tickets_of.set(Some(id.clone()));
+                        we_tickets.open_draft(name);
+                        load_part_tickets(id);
+                    })
                     deleted=deleted_draft on_undo=Callback::new(move |_| deleted_draft.set(None))
                     on_open=Callback::new(move |id: String| {
                         let name = match wm_state.get_untracked() {
@@ -5345,6 +5346,7 @@ fn AppShell(
                     })
                     on_retry=Callback::new(move |_| load_wm())
                     on_back=Callback::new(move |_| phone_tool.set(None)) />
+                <crate::screens::part_tickets::TicketsSheet form=we_tickets on_send=send_tickets />
             </Show>
             <NewWorkshopSheet open=nw_open state=nw_state name=nw_name on_create=create_workshop />
         }
@@ -7311,6 +7313,332 @@ fn AppShell(
         }
     };
 
+    // The web version's addresses (23 Dec): what is open has its own, and an address opens
+    // what it names. The installed apps have none to show.
+    use crate::addresses::Place;
+    let web = is_web();
+    let address = move || window().location().pathname().unwrap_or_default();
+    // An address waiting for its account, its powers or Media's albums.
+    let wanted = RwSignal::new(None::<Place>);
+    let lost = RwSignal::new(false);
+    // What is open now; none while it isn't known yet, and the address stays.
+    let here = Memo::new(move |_| {
+        if lost.get() || wanted.with(Option::is_some) {
+            return None;
+        }
+        Some(match route.get() {
+            Route::LogIn => Place::LogIn,
+            Route::CreateAccount | Route::Verify(_) => Place::CreateAccount,
+            Route::Forgot => Place::Forgot,
+            Route::Profile | Route::EditProfile => Place::EditMe,
+            Route::Settings => Place::Section("settings"),
+            Route::Terms => Place::Terms,
+            Route::DeleteAccount => Place::DeleteAccount,
+            Route::MemberCard => Place::Card,
+            Route::Tickets => Place::Tickets,
+            Route::Search => Place::Search,
+            Route::Tabs => {
+                let on_pc = pc.get();
+                let key = if on_pc {
+                    pc_section.get()
+                } else {
+                    match (tab.get(), phone_tool.get()) {
+                        (TabId::Manage, Some(t)) => t.key(),
+                        (TabId::Manage, None) => "manage",
+                        (TabId::Workshops, _) => "workshops",
+                        (TabId::Projects, _) => "projects",
+                        (TabId::Club, _) => "club",
+                        (TabId::Me, _) => "me",
+                    }
+                };
+                if let Some(id) = profile_open.get().filter(|_| !on_pc || key == "club") {
+                    return Some(Place::Profile(id));
+                }
+                match key {
+                    "workshops" => match (wpg_open.get(), wpg_state.get()) {
+                        (None, _) => Place::Section(key),
+                        (Some(_), WpgState::Loading) => return None,
+                        (Some(id), WpgState::Ready(p)) => Place::Workshop(p.slug.unwrap_or(id)),
+                        (Some(id), _) => Place::Workshop(id),
+                    },
+                    "people" => person_open.get().map_or(Place::Section(key), Place::Person),
+                    "workshop-management" => we_open
+                        .get()
+                        .map_or(Place::Section(key), |(id, _)| Place::Draft(id)),
+                    "media" => {
+                        if mu_open.get() {
+                            Place::Upload
+                        } else if rv_open.with(Option::is_some) {
+                            Place::Review
+                        } else if let Some(id) = pi.open.get() {
+                            Place::Picture(id)
+                        } else if md_hidden.get() {
+                            Place::HiddenPictures
+                        } else {
+                            md_open
+                                .get()
+                                .map_or(Place::Section(key), |a| Place::Album(a.id))
+                        }
+                    }
+                    _ => Place::Section(key),
+                }
+            }
+        })
+    });
+    // Set while an address opens something: what it changes isn't a new step for Back.
+    let arriving = StoredValue::new(true);
+    let write_address = move |path: &str, step: bool| {
+        if let Ok(h) = window().history() {
+            let null = wasm_bindgen::JsValue::NULL;
+            let _ = if step {
+                h.push_state_with_url(&null, "", Some(path))
+            } else {
+                h.replace_state_with_url(&null, "", Some(path))
+            };
+        }
+    };
+    Effect::new(move |_| {
+        let Some(place) = here.get().filter(|_| web) else {
+            return;
+        };
+        let (path, now) = (place.path(), address());
+        if path == now {
+            return;
+        }
+        // Media opens on its first album on PC, and the next picture isn't a step either.
+        let same = now == "/"
+            || now == "/media" && pc.get_untracked()
+            || matches!(
+                (&place, Place::at(&now)),
+                (Place::Picture(_), Some(Place::Picture(_)))
+            );
+        write_address(&path, !(same || arriving.get_value()));
+    });
+    let open_section = move |key: &'static str| {
+        route.set(Route::Tabs);
+        if pc.get_untracked() {
+            // Phone's Manage has no page of its own here: the sidebar is it.
+            let key = if key == "manage" { "workshops" } else { key };
+            if pc_section.get_untracked() != key {
+                pc_section.set(key);
+            }
+            return None;
+        }
+        let (to, tool) = match key {
+            "workshops" => (TabId::Workshops, None),
+            "projects" => (TabId::Projects, None),
+            "club" => (TabId::Club, None),
+            "me" | "inbox" => (TabId::Me, None),
+            "settings" => {
+                route.set(Route::Settings);
+                return None;
+            }
+            _ => (
+                TabId::Manage,
+                Tool::ALL.into_iter().find(|t| t.key() == key),
+            ),
+        };
+        if tab.get_untracked() != to {
+            tab.set(to);
+        }
+        if tool.is_none() && phone_tool.get_untracked().is_some() {
+            phone_tool.set(None);
+        }
+        tool
+    };
+    let open_place = move |place: Place| {
+        arriving.set_value(true);
+        let section = match &place {
+            Place::Section(key) => key,
+            Place::Workshop(_) => "workshops",
+            Place::Profile(_) => "club",
+            p => p.tool().map_or("me", Tool::key),
+        };
+        let routed = match &place {
+            Place::LogIn => Some(Route::LogIn),
+            Place::CreateAccount => Some(Route::CreateAccount),
+            Place::Forgot => Some(Route::Forgot),
+            Place::Terms => Some(Route::Terms),
+            Place::Card => Some(Route::MemberCard),
+            Place::DeleteAccount => Some(Route::DeleteAccount),
+            _ => None,
+        };
+        match (&place, routed) {
+            (Place::Search, _) => open_search.run(()),
+            (_, Some(r)) => route.set(r),
+            _ => {
+                let tool = open_section(section);
+                // Choosing a section closes what was open in it, a moment later: then the
+                // place itself opens.
+                set_timeout(
+                    move || {
+                        if tool.is_some() && phone_tool.get_untracked() != tool {
+                            phone_tool.set(tool);
+                        }
+                        set_timeout(
+                            move || {
+                                if !matches!(place, Place::Workshop(_)) {
+                                    wpg_open.set(None);
+                                }
+                                if !matches!(place, Place::Profile(_)) {
+                                    profile_open.set(None);
+                                }
+                                if !matches!(place, Place::Person(_)) {
+                                    person_open.set(None);
+                                }
+                                if !matches!(place, Place::Draft(_)) {
+                                    we_open.set(None);
+                                }
+                                if place.tool() == Some(Tool::Media) {
+                                    mu_open.set(place == Place::Upload);
+                                    rv_open.set(None);
+                                    if !matches!(place, Place::Picture(_)) {
+                                        pi.open.set(None);
+                                    }
+                                    md_hidden.set(place == Place::HiddenPictures);
+                                    if place == Place::Section("media") && !pc.get_untracked() {
+                                        md_open.set(None);
+                                    }
+                                }
+                                match place {
+                                    Place::Workshop(w)
+                                        if wpg_open.get_untracked().as_ref() != Some(&w) =>
+                                    {
+                                        wpg_from_week.run(w)
+                                    }
+                                    Place::Profile(id) => open_public.run(id),
+                                    Place::Person(id) => open_person.run(id),
+                                    Place::Draft(id) => open_editor(id, String::new()),
+                                    Place::Tickets => open_tickets.run(()),
+                                    Place::EditMe => open_edit(),
+                                    Place::Upload => open_mu.run(()),
+                                    Place::Review => open_rv(None, None),
+                                    Place::Picture(id) => show_pi.run(id),
+                                    Place::Album(id) => wanted.set(Some(Place::Album(id))),
+                                    _ => {}
+                                }
+                            },
+                            std::time::Duration::ZERO,
+                        );
+                    },
+                    std::time::Duration::ZERO,
+                );
+            }
+        }
+        set_timeout(
+            move || arriving.set_value(false),
+            std::time::Duration::from_millis(300),
+        );
+    };
+    let go_to = move |path: &str| {
+        lost.set(false);
+        wanted.set(None);
+        match Place::at(path) {
+            None => lost.set(true),
+            Some(p) if p.needs_account() => wanted.set(Some(p)),
+            Some(p) => open_place(p),
+        }
+    };
+    // A wanted place opens once its account and its power are known; an album, once Media
+    // knows it.
+    Effect::new(move |_| {
+        let Some(place) = wanted.get() else {
+            return;
+        };
+        if !account.signed_in() {
+            if !matches!(
+                route.get(),
+                Route::LogIn | Route::CreateAccount | Route::Forgot | Route::Verify(_)
+            ) {
+                route.set(Route::LogIn);
+            }
+            return;
+        }
+        if let Some(tool) = place.tool()
+            && !manage_tools.with(|l| l.contains(&tool))
+        {
+            if account.powers_read.get() {
+                wanted.set(None);
+                lost.set(true);
+            }
+            return;
+        }
+        let in_media = pc_section.get() == "media" || phone_tool.get() == Some(Tool::Media);
+        match (&place, md_state.get()) {
+            (Place::Album(id), MediaState::Ready(h)) if in_media => {
+                let card = h.albums.iter().find(|a| a.id == *id).cloned();
+                arriving.set_value(true);
+                wanted.set(None);
+                match card {
+                    Some(c) => md_pick.run(c),
+                    None => lost.set(true),
+                }
+                set_timeout(
+                    move || arriving.set_value(false),
+                    std::time::Duration::from_millis(300),
+                );
+            }
+            (Place::Album(_), MediaState::Error(_)) if in_media => wanted.set(None),
+            (Place::Album(_), _) if in_media => {}
+            (Place::Album(_), _) => {
+                if let Some(tool) = open_section("media") {
+                    set_timeout(
+                        move || phone_tool.set(Some(tool)),
+                        std::time::Duration::ZERO,
+                    );
+                }
+            }
+            _ => {
+                wanted.set(None);
+                open_place(place);
+            }
+        }
+    });
+    // Leaving Log in without logging in gives up on the address.
+    Effect::new(move |was: Option<bool>| {
+        let logging = route.with(|r| {
+            matches!(
+                r,
+                Route::LogIn | Route::CreateAccount | Route::Forgot | Route::Verify(_)
+            )
+        });
+        if was == Some(true) && !logging && !account.signed_in() {
+            wanted.set(None);
+        }
+        logging
+    });
+    if web {
+        let first = address();
+        // An old profile link.
+        let old = window()
+            .location()
+            .hash()
+            .ok()
+            .and_then(|h| h.strip_prefix("#/u/").map(|id| format!("/u/{id}")));
+        let coming_back = start_on_me || tab.get_untracked() != TabId::Workshops;
+        match old {
+            Some(path) => {
+                write_address(&path, false);
+                go_to(&path);
+            }
+            None if first != "/" && !coming_back => go_to(&first),
+            None => {
+                set_timeout(
+                    move || arriving.set_value(false),
+                    std::time::Duration::from_millis(300),
+                );
+            }
+        }
+        let back = window_event_listener(leptos::ev::popstate, move |_| go_to(&address()));
+        on_cleanup(move || back.remove());
+    }
+    // "Go back" from an address where nothing is: the workshops.
+    let found_again = Callback::new(move |_| {
+        lost.set(false);
+        write_address("/workshops", false);
+        open_place(Place::Section("workshops"));
+    });
+
     // P0.22 over everything: Understood marks the suspension read (R12); Log in and
     // Sign in with another account open Log in.
     let standing_done = Callback::new(move |_| {
@@ -7337,7 +7665,8 @@ fn AppShell(
             {move || account.standing.get().map(|st| view! {
                 <StandingScreen standing=st pc=pc on_done=standing_done />
             })}
-            {move || account.standing.with(Option::is_none).then(|| match route.get() {
+            {move || lost.get().then(|| view! { <NotFound on_back=found_again /> })}
+            {move || (account.standing.with(Option::is_none) && !lost.get()).then(|| match route.get() {
                 Route::LogIn => view! {
                     <LogIn ident=ident password=password state=login offline=offline
                         on_submit=submit_login on_back=to_tabs on_forgot=open_forgot on_create=to_create />

@@ -103,6 +103,8 @@ pub fn WorkshopManagement(
     on_open: Callback<String>,
     /// A ticket: opens the workshop at its missing part.
     on_ticket: Callback<MyTicket>,
+    /// Send tickets, under a draft: its id and name.
+    on_send: Callback<(String, String)>,
     on_retry: Callback<()>,
     #[prop(into)] deleted: Signal<Option<DeletedDraft>>,
     on_undo: Callback<()>,
@@ -167,9 +169,23 @@ pub fn WorkshopManagement(
                     .map(|d| {
                         let line = draft_line(lang, &d);
                         let id = d.id.clone();
+                        let send = (d.can_send && !d.missing.is_empty())
+                            .then(|| (d.id.clone(), d.name.clone()));
+                        let mut a = FluentArgs::new();
+                        a.set("name", d.name.clone());
+                        let of = t(lang, "wt-parts-title", Some(&a));
                         view! {
+                            <div class="we-part wm-draft">
                             <ListRow title=d.name caption=line end=RowEnd::Chevron
                                 on_click=Callback::new(move |_| on_open.run(id.clone())) />
+                            {send.map(|s| view! {
+                                <button type="button" class="we-part-action t-label-regular"
+                                    aria-label=format!("{}, {of}", t(lang, "wm-send", None))
+                                    on:click=move |_| on_send.run(s.clone())>
+                                    {t(lang, "wm-send", None)}
+                                </button>
+                            })}
+                            </div>
                         }
                     })
                     .collect::<Vec<_>>();
@@ -319,8 +335,9 @@ pub fn WorkshopManagementPreview(screen: &'static str, state: String) -> impl In
     let m: Management = serde_json::from_value(serde_json::json!({
         "can_create": true,
         "drafts": [
-            { "id": "a", "name": "Python for engineers", "missing": ["artwork"] },
+            { "id": "a", "name": "Python for engineers", "missing": ["artwork"], "can_send": true },
             { "id": "b", "name": "Git and the terminal",
+              "can_send": true,
               "missing": ["basics", "artwork", "audience", "sessions", "seats", "form"] }
         ],
         "tickets": [
@@ -364,12 +381,30 @@ pub fn WorkshopManagementPreview(screen: &'static str, state: String) -> impl In
         name: "Arduino first steps".into(),
         step,
     }));
+    let tickets = crate::screens::part_tickets::TicketsForm::new();
+    if screen == "wm" && state == "tickets" {
+        tickets.open_draft("Git and the terminal".into());
+        tickets.parts.set(
+            serde_json::from_value(serde_json::json!([
+                { "part": "basics" },
+                { "part": "artwork", "sent": [{ "id": "l", "name": "Lina Kaci", "at": "2026-12-04" }] },
+                { "part": "audience", "people": [{ "id": "m", "name": "Mahdi Haddad" }] },
+                { "part": "sessions", "people": [{ "id": "m", "name": "Mahdi Haddad" }] },
+                { "part": "seats", "people": [{ "id": "m", "name": "Mahdi Haddad" }] },
+                { "part": "form", "sent": [
+                    { "id": "m", "name": "Mahdi Haddad", "at": "2026-12-04" },
+                    { "id": "n", "name": "Nour Saadi", "at": "2026-12-04" }] }
+            ]))
+            .unwrap_or_default(),
+        );
+    }
     let page = move |phone: bool| {
         view! {
             <WorkshopManagement state=Signal::stored(wm.get_value()) phone=phone
                 on_new=Callback::new(move |_| open.set(true)) on_open=Callback::new(|_| ())
-                on_ticket=Callback::new(|_| ()) deleted=deleted.get_value() on_undo=Callback::new(|_| ()) on_retry=Callback::new(|_| ()) on_back=Callback::new(|_| ()) />
+                on_ticket=Callback::new(|_| ()) on_send=Callback::new(|_| ()) deleted=deleted.get_value() on_undo=Callback::new(|_| ()) on_retry=Callback::new(|_| ()) on_back=Callback::new(|_| ()) />
             <NewWorkshopSheet open=open state=nw name=name on_create=Callback::new(|_| ()) />
+            <crate::screens::part_tickets::TicketsSheet form=tickets on_send=Callback::new(|_| ()) />
         }
     };
     let pc = use_pc();

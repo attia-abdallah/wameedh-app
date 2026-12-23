@@ -185,7 +185,7 @@ impl Tool {
             .into_iter()
             .filter(|t| match t {
                 Tool::People => p.people() || p.sees("change_email"),
-                Tool::WorkshopManagement => p.sees("workshops"),
+                Tool::WorkshopManagement => p.sees("workshops") || p.asked,
                 Tool::CheckIn => p.sees("attendance"),
                 Tool::Media => p.sees("pictures"),
                 Tool::Certificates => {
@@ -199,6 +199,10 @@ impl Tool {
                 Tool::AuditLog => p.sees("audit_log"),
             })
             .collect()
+    }
+    /// Its section's key in the sidebar ("people").
+    pub fn key(self) -> &'static str {
+        self.parts().0
     }
     /// The tool's name ("tool-people").
     pub fn label_id(self) -> &'static str {

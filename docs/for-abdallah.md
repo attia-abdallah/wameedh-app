@@ -58,13 +58,24 @@ Decisions taken (overrule any):
 - **The PDF's pages are pictures,** so Arabic is always right, but its text can't be selected. The CSV is for that.
 - **Free plan:** each ZIP passes through Vercel, which has a monthly limit on traffic. For big albums Drive is better, but only whoever is signed in as wameedhapp@gmail.com can open them there.
 
-## You asked while Media was being built (23 Dec, evening): being done now
-- **Send a workshop's tickets while it's still a draft,** before it's posted publicly.
-- **Send a ticket to anyone in the club,** even someone without the power it needs. The ticket then gives them that power for that part of that workshop only, and nowhere else.
-- **The workshop's link opens the app** (app.wameedh.tech), not wameedh.tech: the website isn't built yet.
-- **Real addresses in the web version** (/workshops, /media and so on), and a page that says so when an address doesn't exist.
-- **Creating folders in Media.** You couldn't find it because it isn't built yet: it's the Folders point just below.
-- **A workshop you created shows in Media by itself,** before it has any picture, with its sessions inside. You can look at it all as one, or session by session.
+## You asked while Media was being built (23 Dec, evening)
+- **Done: tickets from a draft.** In Workshop management, each draft has Send tickets under it: the parts still missing and who has each. Nothing has to be published first.
+- **Done: a ticket to anyone in the club.** Choose Send to someone else and find them by name. Without the power, they can edit that part of that workshop and nothing else.
+- **Done: a workshop's link opens the app** (app.wameedh.tech/w/embedded-systems), and a shared profile is app.wameedh.tech/u/….
+- **Done: real addresses in the web version** (/workshops, /media, /people, /me/tickets, /settings…). Back goes back, a reload stays where you were, and an address that doesn't exist says "This page doesn't exist".
+- **Done: your workshop shows in Media by itself,** before any picture, drafts too for whoever works on them. Inside, All shows it as one and each session has its own tab.
+- **Next: creating folders in Media.** You couldn't find it because it isn't built yet: it's the Folders point just below.
+
+To see the tickets: `#wm-full`, `#wm-tickets`, `#we-ticketelse`, `#we-ticketadded` (add `-phone`, `-ar`).
+
+Decisions taken (overrule any):
+- Someone who got a ticket can't publish, delete the draft, or send its tickets on.
+- They keep the part until the ticket goes to someone else, or the workshop is published with that part filled. If they fill it earlier, the draft stays in their list so they can fix it.
+- With a ticket and no power, Manage appears for them with Workshop management only.
+- Artwork, Session content and Instructors can be sent, but have no editor yet, so the person can't fill them until those are built.
+- Opening a private address signed out asks to log in, then goes there. Without the power for it, it says the page doesn't exist.
+- Pages opened inside People, Settings and Club (titles, powers, fonts, past boards) don't have their own address yet.
+- **Tried only with sample data,** not with two real accounts.
 
 ## You asked in Media (23 Dec): next after Export, in Figma first
 - **Done, 23 Dec: a back arrow on PC** in Review and on a picture.
@@ -412,7 +423,7 @@ All three get drawn in Figma first.
 - **Upload states (P1.24):** the row every upload uses: uploading with its percent, saved with Remove, too large, wrong type, stopped with Retry. The application form's file question already refuses a wrong file before anything is sent.
 
 **Decisions I took (overrule any):**
-- The web address comes from the workshop's name at the first publish (wameedh.tech/w/embedded-systems) and never changes, so shared links keep working.
+- The web address comes from the workshop's name at the first publish (app.wameedh.tech/w/embedded-systems) and never changes, so shared links keep working.
 - A workshop published without an audience set is visible to every account.
 - Preview shows the application form for now; the workshop page itself (P1.03) isn't built yet.
 - The published page has no PC drawing in Figma yet, so on PC it is built like the phone (to draw).
@@ -431,7 +442,7 @@ The workshop editor now has **Preview** and **Publish** (as drawn). Debug pages:
 - **Never blocking** (vision 7): when parts are missing, a dialog lists them, each with what publishing without it means ("Artwork: the page starts at the title without it"), then Not yet or Publish anyway. With every part filled, Publish publishes straight away.
 - **Published page:** "Embedded Systems is published", how many accounts can see it now, when applications close, its address with Share, Back to the workshop.
 - **Decisions taken:**
-  - The web address is made from the name the first time it's published (wameedh.tech/w/embedded-systems; French accents dropped; an Arabic name gets "workshop"; a taken one gets -2) and never changes after, so shared links keep working.
+  - The web address is made from the name the first time it's published (app.wameedh.tech/w/embedded-systems; French accents dropped; an Arabic name gets "workshop"; a taken one gets -2) and never changes after, so shared links keep working.
   - A workshop published with no audience set is seen by every account (the dialog says so: "Every account can see it and apply").
   - After publishing, the editor's line says "Published. 6 of 8 parts filled" and Preview and Publish go away; the parts can still be filled.
   - **Preview opens the form preview for now**: the workshop page itself (P1.03) isn't built yet; when it is, Preview shows it.

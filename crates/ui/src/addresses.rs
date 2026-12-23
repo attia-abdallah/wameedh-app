@@ -1,0 +1,210 @@
+//! The web version's addresses (abdallah, 23 Dec): every section, workshop, album, person and
+//! draft has its own, so a link opens it, Back goes back and a reload stays. Anything else is
+//! P0.03, "This page has a cold solder joint" (W-404).
+
+use crate::screens::shell::Tool;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Place {
+    /// A sidebar section or a tab, by its key: "workshops", "me", "media"…
+    Section(&'static str),
+    /// A workshop's page, by its address's end or its id.
+    Workshop(String),
+    Profile(String),
+    Person(String),
+    /// A workshop in Workshop management.
+    Draft(String),
+    Album(String),
+    HiddenPictures,
+    Review,
+    Upload,
+    Picture(String),
+    Tickets,
+    Card,
+    EditMe,
+    LogIn,
+    CreateAccount,
+    Forgot,
+    Search,
+    Terms,
+    DeleteAccount,
+}
+
+/// Each section's key in the app and its address.
+const SECTIONS: [(&str, &str); 18] = [
+    ("workshops", "workshops"),
+    ("projects", "projects"),
+    ("club", "club"),
+    ("inbox", "inbox"),
+    ("me", "me"),
+    ("manage", "manage"),
+    ("settings", "settings"),
+    ("people", "people"),
+    ("workshop-management", "workshop-management"),
+    ("checkin", "check-in"),
+    ("media", "media"),
+    ("certificates", "certificates"),
+    ("logistics", "logistics"),
+    ("tickets", "tickets"),
+    ("contacts", "contacts"),
+    ("papers", "official-papers"),
+    ("timetables", "timetables"),
+    ("audit", "audit-log"),
+];
+
+impl Place {
+    /// The place at this address; none when nothing is there.
+    pub fn at(path: &str) -> Option<Place> {
+        let parts: Vec<&str> = path.split('/').filter(|p| !p.is_empty()).collect();
+        // Ids and workshops' addresses are letters, digits and hyphens.
+        let id = |s: &str| {
+            (s.len() <= 120 && s.chars().all(|c| c.is_alphanumeric() || c == '-'))
+                .then(|| s.to_string())
+        };
+        Some(match parts.as_slice() {
+            [] | ["home"] => Place::Section("workshops"),
+            ["log-in"] => Place::LogIn,
+            ["create-account"] => Place::CreateAccount,
+            ["forgot-password"] => Place::Forgot,
+            ["search"] => Place::Search,
+            ["terms"] => Place::Terms,
+            ["delete-account"] => Place::DeleteAccount,
+            [one] => Place::Section(SECTIONS.iter().find(|(_, a)| a == one)?.0),
+            ["w" | "workshops", w] => Place::Workshop(id(w)?),
+            ["u", u] => Place::Profile(id(u)?),
+            ["people", p] => Place::Person(id(p)?),
+            ["workshop-management", w] => Place::Draft(id(w)?),
+            ["me", "tickets"] => Place::Tickets,
+            ["me", "card"] => Place::Card,
+            ["me", "edit"] => Place::EditMe,
+            ["media", "hidden"] => Place::HiddenPictures,
+            ["media", "review"] => Place::Review,
+            ["media", "upload"] => Place::Upload,
+            ["media", "picture", p] => Place::Picture(id(p)?),
+            ["media", a] => Place::Album(id(a)?),
+            _ => return None,
+        })
+    }
+
+    pub fn path(&self) -> String {
+        match self {
+            Place::Section(key) => {
+                let at = SECTIONS
+                    .iter()
+                    .find(|(k, _)| k == key)
+                    .map_or(*key, |(_, a)| a);
+                format!("/{at}")
+            }
+            Place::Workshop(w) => format!("/w/{w}"),
+            Place::Profile(id) => format!("/u/{id}"),
+            Place::Person(id) => format!("/people/{id}"),
+            Place::Draft(id) => format!("/workshop-management/{id}"),
+            Place::Album(id) => format!("/media/{id}"),
+            Place::HiddenPictures => "/media/hidden".into(),
+            Place::Review => "/media/review".into(),
+            Place::Upload => "/media/upload".into(),
+            Place::Picture(id) => format!("/media/picture/{id}"),
+            Place::Tickets => "/me/tickets".into(),
+            Place::Card => "/me/card".into(),
+            Place::EditMe => "/me/edit".into(),
+            Place::LogIn => "/log-in".into(),
+            Place::CreateAccount => "/create-account".into(),
+            Place::Forgot => "/forgot-password".into(),
+            Place::Search => "/search".into(),
+            Place::Terms => "/terms".into(),
+            Place::DeleteAccount => "/delete-account".into(),
+        }
+    }
+
+    /// The Manage tool it is in: only its power opens it.
+    pub fn tool(&self) -> Option<Tool> {
+        match self {
+            Place::Section(key) => Tool::ALL.into_iter().find(|t| t.key() == *key),
+            Place::Person(_) => Some(Tool::People),
+            Place::Draft(_) => Some(Tool::WorkshopManagement),
+            Place::Album(_)
+            | Place::HiddenPictures
+            | Place::Review
+            | Place::Upload
+            | Place::Picture(_) => Some(Tool::Media),
+            _ => None,
+        }
+    }
+
+    /// Asks to log in first.
+    pub fn needs_account(&self) -> bool {
+        self.tool().is_some()
+            || matches!(
+                self,
+                Place::Profile(_)
+                    | Place::Tickets
+                    | Place::Card
+                    | Place::EditMe
+                    | Place::DeleteAccount
+                    | Place::Section("manage" | "inbox")
+            )
+    }
+}
+
+/// The app's own address, for links: this page's on the web, the web version's elsewhere.
+pub fn origin() -> String {
+    if crate::screens::shell::is_web() {
+        leptos::prelude::window()
+            .location()
+            .origin()
+            .unwrap_or_default()
+    } else {
+        "https://app.wameedh.tech".into()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_place_has_its_address() {
+        let id = || "0199b2c4-7d1e-7000-8000-00000000a1b2".to_string();
+        let mut all: Vec<Place> = SECTIONS.iter().map(|(k, _)| Place::Section(k)).collect();
+        all.extend([
+            Place::Workshop("embedded-systems".into()),
+            Place::Profile(id()),
+            Place::Person(id()),
+            Place::Draft(id()),
+            Place::Album(id()),
+            Place::HiddenPictures,
+            Place::Review,
+            Place::Upload,
+            Place::Picture(id()),
+            Place::Tickets,
+            Place::Card,
+            Place::EditMe,
+            Place::LogIn,
+            Place::CreateAccount,
+            Place::Forgot,
+            Place::Search,
+            Place::Terms,
+            Place::DeleteAccount,
+        ]);
+        for p in all {
+            assert_eq!(Place::at(&p.path()), Some(p));
+        }
+    }
+
+    #[test]
+    fn nothing_there() {
+        for path in ["/nope", "/w", "/media/a/b", "/w/<x>", "/people/a/b"] {
+            assert_eq!(Place::at(path), None, "{path}");
+        }
+        assert_eq!(Place::at("/"), Some(Place::Section("workshops")));
+        assert_eq!(Place::at("/media/"), Some(Place::Section("media")));
+    }
+
+    #[test]
+    fn tools_need_their_power() {
+        assert_eq!(Place::Section("media").tool(), Some(Tool::Media));
+        assert!(Place::Section("audit").needs_account());
+        assert!(!Place::Workshop("x".into()).needs_account());
+        assert!(!Place::Section("me").needs_account());
+    }
+}

@@ -31,6 +31,9 @@ pub struct Draft {
     /// The parts not filled yet, as `PARTS` names them.
     #[serde(default)]
     pub missing: Vec<String>,
+    /// May send its missing parts as tickets.
+    #[serde(default)]
+    pub can_send: bool,
 }
 
 impl Draft {
@@ -334,6 +337,9 @@ pub struct Editor {
     /// May change the parts (the workshops power, edit, or its creator).
     #[serde(default)]
     pub can_edit: bool,
+    /// The parts I may change; a ticket gives its own (23 Dec).
+    #[serde(default)]
+    pub edits: Vec<String>,
     #[serde(default)]
     pub sessions: Vec<WorkshopSession>,
     #[serde(default)]
@@ -349,6 +355,10 @@ pub struct Editor {
 }
 
 impl Editor {
+    /// May change this part: the whole workshop, or this part's ticket.
+    pub fn may_edit(&self, part: &str) -> bool {
+        self.can_edit || self.edits.iter().any(|p| p == part)
+    }
     /// A part is filled when the database says so; session content and instructors come
     /// with their screens and count as missing until then.
     pub fn is_filled(&self, part: &str) -> bool {
@@ -536,7 +546,7 @@ pub enum Sent {
 /// P1.23: what publishing gives back.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 pub struct Published {
-    /// The web address's end: wameedh.tech/w/<slug>.
+    /// The web address's end: app.wameedh.tech/w/<slug>.
     pub slug: String,
     /// How many accounts can see it now.
     pub see: u32,

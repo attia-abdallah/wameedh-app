@@ -42,7 +42,7 @@ pub fn Lockup(#[prop(optional)] bilingual: bool) -> impl IntoView {
             Theme::Night => "ondark",
             Theme::Frostlight => "onlight",
         };
-        format!("wordmark/lockup-{kind}-{on}.svg")
+        format!("/wordmark/lockup-{kind}-{on}.svg")
     };
     let alt = move || {
         if ui.lang.get() == Lang::Ar {

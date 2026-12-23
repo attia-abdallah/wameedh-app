@@ -95,13 +95,10 @@ pub fn bytes_url(bytes: &[u8]) -> Option<String> {
     web_sys::Url::create_object_url_with_blob(&blob).ok()
 }
 
-/// The profile's link, app.wameedh.tech/#/u/<id>: the phone's share sheet where there is
+/// The profile's link, app.wameedh.tech/u/<id>: the phone's share sheet where there is
 /// one, else copied.
 pub fn share(id: &str) {
-    let url = format!(
-        "{}/#/u/{id}",
-        window().location().origin().unwrap_or_default()
-    );
+    let url = format!("{}/u/{id}", crate::addresses::origin());
     let nav = window().navigator();
     let data = web_sys::ShareData::new();
     data.set_url(&url);

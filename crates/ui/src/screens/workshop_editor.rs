@@ -381,19 +381,19 @@ pub fn WorkshopEditor(
         };
         match part.get() {
             Some("basics") | None => view! {
-                <Basics form=basics phone=phone can_edit=e.can_edit offline=offline on_save=on_save_basics
+                <Basics form=basics phone=phone can_edit=e.may_edit("basics") offline=offline on_save=on_save_basics
                     on_back=Callback::new(move |_| part.set(None)) />
             }
             .into_any(),
             Some("sessions") => view! {
-                <crate::screens::sessions::Sessions form=sessions phone=phone can_edit=e.can_edit
+                <crate::screens::sessions::Sessions form=sessions phone=phone can_edit=e.may_edit("sessions")
                     on_save=on_save_sessions on_save_session=on_save_session on_delete=on_delete_session
                     on_save_group=on_save_group on_delete_group=on_delete_group
                     on_back=Callback::new(move |_| part.set(None)) />
             }
             .into_any(),
             Some("seats") => view! {
-                <crate::screens::seats::Seats form=seats phone=phone can_edit=e.can_edit on_save=on_save_seats
+                <crate::screens::seats::Seats form=seats phone=phone can_edit=e.may_edit("seats") on_save=on_save_seats
                     on_back=Callback::new(move |_| part.set(None)) />
             }
             .into_any(),
@@ -402,7 +402,7 @@ pub fn WorkshopEditor(
                 let pane = AudiencePane {
                     on_save: on_save_audience,
                     saving: audience.saving.into(),
-                    can_edit: e.can_edit,
+                    can_edit: e.may_edit("audience"),
                 };
                 let back = phone.then(|| Callback::new(move |_| part.set(None)));
                 match back {
@@ -528,7 +528,7 @@ pub fn WorkshopEditor(
         }
         view! {
             <crate::screens::form_builder::FormBuilderPage form=form workshop=e.name.clone() phone=phone
-                can_edit=e.can_edit on_save=on_save_form on_back=Callback::new(move |_| part.set(None)) />
+                can_edit=e.may_edit("form") on_save=on_save_form on_back=Callback::new(move |_| part.set(None)) />
         }
         .into_any()
     };
