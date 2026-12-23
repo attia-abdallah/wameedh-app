@@ -178,6 +178,17 @@ Decisions taken (overrule any):
 - Folders join the same Albums list when they are built.
 - **Tried only with sample data.**
 
+## Folders in Media (P5.15): being built, how they will work
+Decisions taken (overrule any):
+- **Who:** whoever sees pictures opens Folders; whoever edits pictures makes, changes and deletes them.
+- **Pictures in a folder** are reviewed, tagged, hidden, searched and exported like any others, and members see them under the same rules.
+- **Its people:** the ones you put on the folder first, then everyone tagged in its pictures, by themselves.
+- **A folder counts everything under it,** folders inside included.
+- **Two folders in the same place never share a name.**
+- **Only an empty folder is deleted.** Its pictures are deleted as pictures, so their files leave the club Drive too.
+- **Not linked to an event** for now, and a folder stays where it was made.
+- On the club Drive: Media, Folders, then the same folders inside each other.
+
 ## You asked in Media (23 Dec): next after Export, in Figma first
 - **Done, 23 Dec: a back arrow on PC** in Review and on a picture.
 - **Folders, with folders inside folders,** tied to no workshop. Pick one in Upload pictures, or upload from inside it.

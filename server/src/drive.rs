@@ -105,8 +105,19 @@ impl Drive {
     /// name: two could share one, and names change. Made when missing.
     pub async fn workshop_folder(&self, workshop: &str, name: &str) -> Result<String, Fail> {
         let parent = self.folder(&["Wameedh app", "Workshops"]).await?;
+        self.own_folder(&parent, "workshop", workshop, name).await
+    }
+
+    /// The folder in `parent` that carries this id under `key`, made when missing.
+    pub async fn own_folder(
+        &self,
+        parent: &str,
+        key: &str,
+        id: &str,
+        name: &str,
+    ) -> Result<String, Fail> {
         let q = format!(
-            "appProperties has {{ key='workshop' and value='{workshop}' }} and mimeType = '{FOLDER}' and '{parent}' in parents and trashed = false"
+            "appProperties has {{ key='{key}' and value='{id}' }} and mimeType = '{FOLDER}' and '{parent}' in parents and trashed = false"
         );
         let found: Value = check(
             self.client
@@ -135,7 +146,7 @@ impl Drive {
                 .query(&[("fields", "id")])
                 .json(&json!({
                     "name": name, "mimeType": FOLDER, "parents": [parent],
-                    "appProperties": { "workshop": workshop },
+                    "appProperties": { key: id },
                 }))
                 .send()
                 .await
