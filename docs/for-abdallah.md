@@ -91,6 +91,21 @@ Decisions taken (overrule any):
 - The search's Past filter now only finds workshops that aren't archived, plus the ones you applied to.
 - **Tried only with sample data.**
 
+## All: every picture of the club, filtered (you, 23 Dec): done
+- Media has a third word, **All**, between Albums and Hidden. It shows every picture and video, newest first.
+- **Filter** there takes several albums at once (workshops, events, trips), several ratings at once, type, length, size, people on the picture and photographer. Nothing chosen shows everything.
+- A line over the pictures says what is chosen, for example "Rating A, B, from Roboko 2026 and Trip to Tikjda. 48 of 681", with Clear.
+- On PC the album list stays in place while the pictures scroll.
+
+To see: `#media-all`, `#media-allfilter`, `#media-allfiltered`, `#media-allnone` (add `-phone`, `-ar`).
+
+Decisions taken (overrule any):
+- Hidden pictures stay out of All until Hidden is ticked in its filter.
+- Filter's number counts each rating, album and person chosen.
+- Filtering by people needs the "Search pictures by person" power, like the search.
+- Folders join the same Albums list when they are built.
+- **Tried only with sample data.**
+
 ## You asked in Media (23 Dec): next after Export, in Figma first
 - **Done, 23 Dec: a back arrow on PC** in Review and on a picture.
 - **Folders, with folders inside folders,** tied to no workshop. Pick one in Upload pictures, or upload from inside it.

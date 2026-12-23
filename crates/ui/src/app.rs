@@ -3660,7 +3660,7 @@ fn AppShell(
     let md_limits = RwSignal::new(false);
     // Tags to confirm, too; and Hidden chosen instead of the albums.
     let gn_open = RwSignal::new(false);
-    let md_hidden = RwSignal::new(false);
+    let md_view = RwSignal::new(crate::screens::media::MediaView::Albums);
     let load_np = move || {
         leptos::task::spawn_local(async move {
             let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
@@ -3832,13 +3832,16 @@ fn AppShell(
     // P5.01 Media: the albums, then the one opened. What was opened last stays on the device,
     // per account, for when there is no connection.
     use crate::screens::media::{
-        AlbumScreen, AlbumState, MediaHomeScreen, MediaState, MediaTools, Thumbs,
+        AlbumScreen, AlbumState, AllPictures, AllState, MediaHomeScreen, MediaState, MediaTools,
+        MediaView, Thumbs, album_names,
     };
     let md_state = RwSignal::new(MediaState::Loading);
     let md_album = RwSignal::new(AlbumState::Loading);
     let md_session = RwSignal::new(None::<String>);
     let md_filter = crate::screens::media_filter::Filter::new();
     let rv_filter = crate::screens::media_filter::Filter::new();
+    let al_state = RwSignal::new(AllState::Loading);
+    let al_filter = crate::screens::media_filter::Filter::new();
     // The open album, as the list knows it.
     let md_open = RwSignal::new(None::<wameedh_supa::media::AlbumCard>);
     let md_no_posts = Signal::derive(move || {
@@ -3889,6 +3892,8 @@ fn AppShell(
             md_urls.set(Default::default());
             md_asked.set_value(Default::default());
             md_open.set(None);
+            al_state.set(AllState::Loading);
+            al_filter.clear();
             ms.clear();
             ms.places.set(None);
             md_state.set(MediaState::Loading);
@@ -3927,6 +3932,49 @@ fn AppShell(
                     .unwrap_or_else(|| AlbumState::Error(code.as_str().into())),
             });
         });
+    };
+    // P5.16 All. What is already shown stays while it is read again.
+    let load_al = move || {
+        leptos::task::spawn_local(async move {
+            let who = |s: &wameedh_supa::auth::Session| s.user.id.clone();
+            let Some(s) = account.session.get_untracked() else {
+                return;
+            };
+            let got = match crate::session::supa() {
+                Some(supa) => supa.media_all(&s).await,
+                None => Err(wameedh_core::ErrorCode::D503),
+            };
+            if account
+                .session
+                .with_untracked(|now| now.as_ref().map(who) != Some(who(&s)))
+            {
+                return;
+            }
+            match got {
+                Ok(v) => al_state.set(AllState::Ready(v)),
+                Err(_) if al_state.with_untracked(|a| matches!(a, AllState::Ready(_))) => {}
+                Err(code) => al_state.set(AllState::Error(code.as_str().into())),
+            }
+        });
+    };
+    Effect::new(move |was: Option<MediaView>| {
+        let now = md_view.get();
+        if now == MediaView::All && was != Some(now) {
+            if al_state.with_untracked(|a| matches!(a, AllState::Error(_))) {
+                al_state.set(AllState::Loading);
+            }
+            load_al();
+        }
+        now
+    });
+    // The album open, and All, after something in them changed.
+    let load_walls = move || {
+        if let Some(c) = md_open.get_untracked() {
+            load_album(c.id);
+        }
+        if md_view.get_untracked() == MediaView::All {
+            load_al();
+        }
     };
     let md_pick = Callback::new(move |c: wameedh_supa::media::AlbumCard| {
         let id = c.id.clone();
@@ -4055,9 +4103,7 @@ fn AppShell(
             account,
             Callback::new(move |_| {
                 load_md();
-                if let Some(c) = md_open.get_untracked() {
-                    load_album(c.id);
-                }
+                load_walls();
             }),
         )
     });
@@ -4277,9 +4323,7 @@ fn AppShell(
         pi_last.set(pi.open.get_untracked());
         pi.open.set(None);
         load_md();
-        if let Some(c) = md_open.get_untracked() {
-            load_album(c.id);
-        }
+        load_walls();
     });
     // P5.06 Tag people, on the picture page and in Review.
     use crate::screens::tagging::{Tag, TagAnswer, Tagging};
@@ -4391,7 +4435,7 @@ fn AppShell(
                     load_md();
                     match card {
                         Some(c) => md_pick.run(c),
-                        None => if let Some(c) = md_open.get_untracked() { load_album(c.id) },
+                        None => load_walls(),
                     }
                 }) />
         }
@@ -4417,7 +4461,7 @@ fn AppShell(
         });
     };
     Effect::new(move |was: Option<bool>| {
-        let on = md_hidden.get();
+        let on = md_view.get() == MediaView::Hidden;
         if on && was != Some(true) {
             hd_picked.set(Vec::new());
             hd_failed.set(None);
@@ -4444,9 +4488,7 @@ fn AppShell(
                     pi_kept.update_value(|k| k.retain(|id, _| !items.contains(id)));
                     load_hd();
                     load_md();
-                    if let Some(c) = md_open.get_untracked() {
-                        load_album(c.id);
-                    }
+                    load_walls();
                 }
                 Err(code) => hd_failed.set(Some(code.as_str().into())),
             }
@@ -4539,7 +4581,13 @@ fn AppShell(
         hidden: account.powers.with(|p| p.sees("pictures")).then(|| {
             Callback::new(move |_| {
                 ms.clear();
-                md_hidden.set(true)
+                md_view.set(MediaView::Hidden)
+            })
+        }),
+        all: account.powers.with(|p| p.sees("pictures")).then(|| {
+            Callback::new(move |_| {
+                ms.clear();
+                md_view.set(MediaView::All)
             })
         }),
         tags: reviews_too().then(|| {
@@ -4560,12 +4608,24 @@ fn AppShell(
             .then(|| Callback::new(move |_| open_md_limits.run(()))),
         ..Default::default()
     };
+    let al_screen = move |phone: bool| {
+        view! {
+            <AllPictures state=al_state phone=phone filter=al_filter
+                albums=Signal::derive(move || md_state.with(album_names)) thumbs=md_thumbs
+                on_open=Callback::new(move |(id, all)| {
+                    pi.around.set(all);
+                    show_pi.run(id);
+                })
+                last=pi_last.try_update_untracked(Option::take).flatten()
+                on_retry=Callback::new(move |_| { al_state.set(AllState::Loading); load_al() }) />
+        }
+    };
     let md_home = move |phone: bool| {
         view! {
             <MediaHomeScreen state=md_state phone=phone offline=offline tools=md_tools()
-                open=Signal::derive(move || md_open.with(|o| o.as_ref().map(|o| o.id.clone())))
-                thumbs=md_thumbs no_posts=md_no_posts hidden=md_hidden hidden_view=ViewFn::from(move || hd_screen(true))
-                today=wh_today.iso() on_album=Callback::new(move |c| { md_hidden.set(false); ms.clear(); md_pick.run(c) })
+                open=Signal::derive(move || md_open.with(|o| o.as_ref().map(|o| o.id.clone())).filter(|_| md_view.get() == MediaView::Albums))
+                thumbs=md_thumbs no_posts=md_no_posts view=md_view all_view=ViewFn::from(move || al_screen(true)) hidden_view=ViewFn::from(move || hd_screen(true))
+                today=wh_today.iso() on_album=Callback::new(move |c| { md_view.set(MediaView::Albums); ms.clear(); md_pick.run(c) })
                 on_no_posts=Callback::new(move |_| { np_note.set(None); np_open.set(true) })
                 on_retry=Callback::new(move |_| { md_state.set(MediaState::Loading); load_md() })
                 inbox=0u32 on_inbox=Callback::new(|_| ()) />
@@ -5981,7 +6041,7 @@ fn AppShell(
             np_open.set(false);
             md_limits.set(false);
             gn_open.set(false);
-            md_hidden.set(false);
+            md_view.set(MediaView::Albums);
             mu_open.set(false);
             rv_open.set(None);
             pi.open.set(None);
@@ -7405,7 +7465,9 @@ fn AppShell(
                             Place::Review
                         } else if let Some(id) = pi.open.get() {
                             Place::Picture(id)
-                        } else if md_hidden.get() {
+                        } else if md_view.get() == MediaView::All {
+                            Place::AllPictures
+                        } else if md_view.get() == MediaView::Hidden {
                             Place::HiddenPictures
                         } else {
                             md_open
@@ -7529,7 +7591,13 @@ fn AppShell(
                                     if !matches!(place, Place::Picture(_)) {
                                         pi.open.set(None);
                                     }
-                                    md_hidden.set(place == Place::HiddenPictures);
+                                    md_view.set(match place {
+                                        Place::AllPictures => MediaView::All,
+                                        Place::HiddenPictures => MediaView::Hidden,
+                                        // Coming from All to one of its pictures keeps All behind it.
+                                        Place::Picture(_) => md_view.get_untracked(),
+                                        _ => MediaView::Albums,
+                                    });
                                     if place == Place::Section("media") && !pc.get_untracked() {
                                         md_open.set(None);
                                     }
@@ -7937,9 +8005,13 @@ fn AppShell(
                                                 <Show when=move || ms.terms.with(Vec::is_empty) fallback=move || view! {
                                                     <PictureResults search=ms phone=false thumbs=md_thumbs on_open=ms_open on_retry=ms_retry />
                                                 }>
-                                                <Show when=move || md_hidden.get() fallback=move || view! {
-                                                    <Show when=move || md_open.with(Option::is_some)>{md_one(false)}</Show>
-                                                }>{hd_screen(false)}</Show>
+                                                {move || match md_view.get() {
+                                                    MediaView::All => al_screen(false).into_any(),
+                                                    MediaView::Hidden => hd_screen(false).into_any(),
+                                                    MediaView::Albums => view! {
+                                                        <Show when=move || md_open.with(Option::is_some)>{md_one(false)}</Show>
+                                                    }.into_any(),
+                                                }}
                                                 </Show>
                                             </div>
                                         }>{gn_screen(false)}</Show>

@@ -16,6 +16,7 @@ pub enum Place {
     Draft(String),
     WorkshopArchive,
     Album(String),
+    AllPictures,
     HiddenPictures,
     Review,
     Upload,
@@ -79,6 +80,7 @@ impl Place {
             ["me", "tickets"] => Place::Tickets,
             ["me", "card"] => Place::Card,
             ["me", "edit"] => Place::EditMe,
+            ["media", "all"] => Place::AllPictures,
             ["media", "hidden"] => Place::HiddenPictures,
             ["media", "review"] => Place::Review,
             ["media", "upload"] => Place::Upload,
@@ -103,6 +105,7 @@ impl Place {
             Place::Draft(id) => format!("/workshop-management/{id}"),
             Place::WorkshopArchive => "/workshop-management/archive".into(),
             Place::Album(id) => format!("/media/{id}"),
+            Place::AllPictures => "/media/all".into(),
             Place::HiddenPictures => "/media/hidden".into(),
             Place::Review => "/media/review".into(),
             Place::Upload => "/media/upload".into(),
@@ -126,6 +129,7 @@ impl Place {
             Place::Person(_) => Some(Tool::People),
             Place::Draft(_) | Place::WorkshopArchive => Some(Tool::WorkshopManagement),
             Place::Album(_)
+            | Place::AllPictures
             | Place::HiddenPictures
             | Place::Review
             | Place::Upload
@@ -176,6 +180,7 @@ mod tests {
             Place::Draft(id()),
             Place::WorkshopArchive,
             Place::Album(id()),
+            Place::AllPictures,
             Place::HiddenPictures,
             Place::Review,
             Place::Upload,

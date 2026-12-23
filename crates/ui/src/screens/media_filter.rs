@@ -32,6 +32,8 @@ pub struct Filter {
     pub by: RwSignal<String>,
     pub marks: [RwSignal<bool>; 6],
     pub people: RwSignal<Vec<Tagged>>,
+    /// The albums chosen, in All: each one's id and name.
+    pub albums: RwSignal<Vec<(String, String)>>,
     pub open: RwSignal<bool>,
 }
 
@@ -45,6 +47,7 @@ pub struct Chosen {
     pub by: String,
     pub marks: Vec<&'static str>,
     pub people: Vec<Tagged>,
+    pub albums: Vec<(String, String)>,
 }
 
 impl Filter {
@@ -58,6 +61,7 @@ impl Filter {
             by: empty(),
             marks: MARKS.map(|_| RwSignal::new(false)),
             people: RwSignal::new(Vec::new()),
+            albums: RwSignal::new(Vec::new()),
             open: RwSignal::new(false),
         }
     }
@@ -76,6 +80,7 @@ impl Filter {
                 .map(|(m, _)| m)
                 .collect(),
             people: self.people.get(),
+            albums: self.albums.get(),
         }
     }
 
@@ -87,6 +92,7 @@ impl Filter {
             m.set(false);
         }
         self.people.set(Vec::new());
+        self.albums.set(Vec::new());
     }
 }
 
@@ -97,8 +103,7 @@ impl Chosen {
             .iter()
             .filter(|s| !s.is_empty())
             .count() as u32
-            + u32::from(!self.marks.is_empty())
-            + self.people.len() as u32
+            + (self.marks.len() + self.people.len() + self.albums.len()) as u32
     }
 
     pub fn plain(&self) -> bool {
@@ -133,6 +138,11 @@ impl Chosen {
             && size
             && (self.kind.is_empty() || self.kind == x.kind)
             && (self.by.is_empty() || x.by.as_ref() == Some(&self.by))
+            && (self.albums.is_empty()
+                || self
+                    .albums
+                    .iter()
+                    .any(|(id, _)| x.album.as_ref() == Some(id)))
             && self
                 .people
                 .iter()
@@ -184,12 +194,15 @@ impl Chosen {
         parts.extend(label(&KINDS, &self.kind));
         parts.extend(label(&LENGTHS, &self.length));
         parts.extend(label(&SIZES, &self.size));
-        let names = self.people.iter().map(|p| p.name.clone()).reduce(|a, b| {
+        let and = |a: String, b: String| {
             let mut args = FluentArgs::new();
             args.set("a", a);
             args.set("b", b);
             t(lang, "mf-and", Some(&args))
-        });
+        };
+        let albums = self.albums.iter().map(|(_, n)| n.clone()).reduce(and);
+        parts.extend(albums.map(|n| say("mf-w-from", "names", n)));
+        let names = self.people.iter().map(|p| p.name.clone()).reduce(and);
         parts.extend(names.map(|n| say("mf-w-with", "names", n)));
         if !self.by.is_empty() {
             parts.push(say("mf-w-by", "name", self.by.clone()));
@@ -285,6 +298,9 @@ pub(crate) fn MediaFilter(
     tab: Signal<bool>,
     #[prop(optional_no_strip)] session: Option<RwSignal<Option<String>>>,
     #[prop(optional, into)] days: Signal<Vec<AlbumDay>>,
+    /// All of the club's pictures: the albums to choose among, their ids and names.
+    #[prop(optional, into)]
+    albums: Signal<Vec<(String, String)>>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
@@ -299,7 +315,7 @@ pub(crate) fn MediaFilter(
         t(ui.lang.get(), "mf-filter-n", Some(&a))
     });
     let fields = move || {
-        view! { <Fields filter=filter tiles=tiles runs=runs review=review session=session days=days /> }
+        view! { <Fields filter=filter tiles=tiles runs=runs review=review session=session days=days albums=albums /> }
     };
     let show = Signal::derive(move || {
         let mut a = FluentArgs::new();
@@ -355,6 +371,7 @@ fn Fields(
     review: bool,
     session: Option<RwSignal<Option<String>>>,
     days: Signal<Vec<AlbumDay>>,
+    albums: Signal<Vec<(String, String)>>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
@@ -467,6 +484,27 @@ fn Fields(
         finder.words.set(String::new());
         adding.set(false);
     });
+    // Those not chosen yet.
+    let left = Memo::new(move |_| {
+        let on = filter.albums.get();
+        let mut all = albums.get();
+        all.retain(|(id, _)| !on.iter().any(|(o, _)| o == id));
+        all
+    });
+    let choosing = RwSignal::new(false);
+    let off = move |name: String, on_click: Callback<()>| {
+        let mut a = FluentArgs::new();
+        a.set("name", name.clone());
+        view! {
+            <div class="tg-row">
+                <span class="t-body">{name}</span>
+                <button type="button" class="tg-off" aria-label=t(ui.lang.get(), "mf-without", Some(&a))
+                    on:click=move |_| on_click.run(())>
+                    <IconView icon=Icon::Close size=19 />
+                </button>
+            </div>
+        }
+    };
     let mark = move |n: usize, key: Option<&'static str>| {
         let label = Signal::derive(move || {
             key.map_or_else(|| MARKS[n].to_string(), |k| t(ui.lang.get(), k, None))
@@ -494,6 +532,29 @@ fn Fields(
                     </Show>
                 </div>
             })}
+            <Show when=move || !albums.with(Vec::is_empty)>
+                <div class="mf-group" role="group" aria-label=tr("md-albums")>
+                    <span class="t-label">{tr("md-albums")}</span>
+                    {move || filter.albums.get().into_iter().map(|(id, name)| {
+                        off(name, Callback::new(move |_| filter.albums.update(|v| v.retain(|(q, _)| *q != id))))
+                    }).collect_view()}
+                    <Show when=move || !left.with(Vec::is_empty)>
+                        <Button label=tr("mf-add-album") kind=ButtonKind::Quiet
+                            on_click=Callback::new(move |_| choosing.update(|o| *o = !*o)) />
+                        <Show when=move || choosing.get()>
+                            <div class="mf-albums" role="group" aria-label=tr("mf-add-album")>
+                                {move || left.get().into_iter().map(|a| {
+                                    let name = a.1.clone();
+                                    view! {
+                                        <button type="button" class="menu-row t-body"
+                                            on:click=move |_| filter.albums.update(|v| v.push(a.clone()))><span>{name}</span></button>
+                                    }
+                                }).collect_view()}
+                            </div>
+                        </Show>
+                    </Show>
+                </div>
+            </Show>
             <div class="mf-group">
                 <span class="t-label" id="mf-type">{tr("mf-type")}</span>
                 <div class="pq-segments" role="group" aria-labelledby="mf-type">
@@ -519,18 +580,8 @@ fn Fields(
                 <div class="mf-group">
                     <span class="t-label">{tr("tg-people")}</span>
                     {move || filter.people.get().into_iter().map(|p| {
-                        let id = p.id.clone();
-                        let mut a = FluentArgs::new();
-                        a.set("name", p.name.clone());
-                        view! {
-                            <div class="tg-row">
-                                <span class="t-body">{p.name}</span>
-                                <button type="button" class="tg-off" aria-label=t(ui.lang.get(), "mf-without", Some(&a))
-                                    on:click=move |_| filter.people.update(|v| v.retain(|q| q.id != id))>
-                                    <IconView icon=Icon::Close size=19 />
-                                </button>
-                            </div>
-                        }
+                        let id = p.id;
+                        off(p.name, Callback::new(move |_| filter.people.update(|v| v.retain(|q| q.id != id))))
                     }).collect_view()}
                     <Show when=move || adding.get() fallback=move || view! {
                         <Button label=tr("np-add") kind=ButtonKind::Quiet on_click=Callback::new(move |_| adding.set(true)) />
@@ -615,6 +666,20 @@ mod tests {
     }
 
     #[test]
+    fn several_albums() {
+        let of = |id: &str, album: &str| Tile {
+            album: Some(album.into()),
+            ..tile(id, None)
+        };
+        let c = Chosen {
+            albums: vec![("r".into(), "R".into()), ("t".into(), "T".into())],
+            ..Default::default()
+        };
+        let all = vec![of("1", "r"), of("2", "e"), of("3", "t"), tile("4", None)];
+        assert_eq!(ids(c.apply(all)), "13");
+    }
+
+    #[test]
     fn the_orders() {
         let by = |o: &str| {
             ids(Chosen {
@@ -638,6 +703,19 @@ mod tests {
             ..Default::default()
         };
         assert_eq!(c.count(), 2);
+        let from = Chosen {
+            marks: vec!["A", "B"],
+            albums: vec![
+                ("r".into(), "Roboko 2026".into()),
+                ("t".into(), "Trip to Tikjda".into()),
+            ],
+            ..Default::default()
+        };
+        assert_eq!(from.count(), 4);
+        assert_eq!(
+            plain(from.words(Lang::En, None)),
+            "Rating A, B, from Roboko 2026 and Trip to Tikjda"
+        );
         assert_eq!(
             plain(c.words(Lang::En, None)),
             "Rating A, with Amina Belkacem"

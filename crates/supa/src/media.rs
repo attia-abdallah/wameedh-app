@@ -20,6 +20,9 @@ pub struct Tile {
     pub seconds: Option<u32>,
     #[serde(default)]
     pub session: Option<String>,
+    /// Its album, where pictures of several show together (P5.16).
+    #[serde(default)]
+    pub album: Option<String>,
     /// The file's, in bytes.
     #[serde(default)]
     pub size: Option<u64>,
@@ -297,6 +300,12 @@ pub struct UploadPlace {
 impl Supa {
     pub async fn media_home(&self, session: &Session) -> Result<MediaHome, ErrorCode> {
         let v = self.rpc(session, "media_home", json!({})).await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P5.16: every picture of the club this person sees, newest first.
+    pub async fn media_all(&self, session: &Session) -> Result<Vec<Tile>, ErrorCode> {
+        let v = self.rpc(session, "media_all", json!({})).await?;
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
     }
 

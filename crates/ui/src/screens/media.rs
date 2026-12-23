@@ -20,7 +20,7 @@ use crate::app::Ui;
 use crate::controls::{Button, ButtonKind, IconButton, SkeletonCard, SkeletonRow, StateBlock};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
-use crate::screens::media_filter::{Filter, FilterLine, MediaFilter, place};
+use crate::screens::media_filter::{Chosen, Filter, FilterLine, MediaFilter, place};
 use crate::screens::media_search::{PictureSearch, SearchBox};
 use crate::screens::shell::InboxBell;
 
@@ -54,6 +54,8 @@ pub struct MediaTools {
     /// From an album, with the session shown.
     pub review: Option<Callback<Option<String>>>,
     pub hidden: Option<Callback<()>>,
+    /// Every picture together (P5.16).
+    pub all: Option<Callback<()>>,
     pub search: Option<PictureSearch>,
     pub filter: Option<Filter>,
     pub export: Option<Callback<()>>,
@@ -61,6 +63,19 @@ pub struct MediaTools {
     pub tags: Option<(u32, Callback<()>)>,
     /// Upload limits, for the Media settings power (abdallah, 22 Dec).
     pub limits: Option<Callback<()>>,
+}
+
+/// What All's filter offers: the albums that have something in them.
+pub fn album_names(s: &MediaState) -> Vec<(String, String)> {
+    match s {
+        MediaState::Ready(h) => h
+            .albums
+            .iter()
+            .filter(|a| a.pictures + a.videos > 0)
+            .map(|a| (a.id.clone(), a.name.clone()))
+            .collect(),
+        _ => Vec::new(),
+    }
 }
 
 /// "Dec 2026", from "2026-12-06".
@@ -268,9 +283,10 @@ pub fn MediaHomeScreen(
     #[prop(into)]
     inbox: Signal<u32>,
     on_inbox: Callback<()>,
-    /// Hidden is chosen instead of the albums; a phone shows it here, PC beside the list.
-    #[prop(into)]
-    hidden: RwSignal<bool>,
+    /// All or Hidden instead of the albums: a phone shows it here, PC beside the list.
+    #[prop(name = "view")]
+    shows: RwSignal<MediaView>,
+    all_view: ViewFn,
     hidden_view: ViewFn,
     /// "2026-12-22": the search leaves out this year.
     #[prop(into)]
@@ -319,19 +335,20 @@ pub fn MediaHomeScreen(
     };
     // "Albums" alone would be a choice of one.
     let segments = move || {
-        (tools.review.is_some() || tools.hidden.is_some()).then(|| {
+        (tools.review.is_some() || tools.hidden.is_some() || tools.all.is_some()).then(|| {
             let lang = ui.lang.get();
             let (review, hidden_n) = counts();
+            let word = move |of: MediaView, label: String, go: Callback<()>| {
+                view! {
+                    <button type="button" class="view t-label" aria-pressed=move || if shows.get() == of { "true" } else { "false" }
+                        on:click=move |_| go.run(())>{label}</button>
+                }
+            };
             view! {
                 <div class="views md-segments">
-                    <button type="button" class="view t-label" aria-pressed=move || if hidden.get() { "false" } else { "true" }
-                        on:click=move |_| hidden.set(false)>{t(lang, "md-albums", None)}</button>
-                    {tools.hidden.map(|go| view! {
-                        <button type="button" class="view t-label" aria-pressed=move || if hidden.get() { "true" } else { "false" }
-                            on:click=move |_| go.run(())>
-                            {counted(lang, "md-hidden", "md-hidden-n", hidden_n)}
-                        </button>
-                    })}
+                    {word(MediaView::Albums, t(lang, "md-albums", None), Callback::new(move |_| shows.set(MediaView::Albums)))}
+                    {tools.all.map(|go| word(MediaView::All, t(lang, "md-all-media", None), go))}
+                    {tools.hidden.map(|go| word(MediaView::Hidden, counted(lang, "md-hidden", "md-hidden-n", hidden_n), go))}
                     // Not a view of this page: it opens the review, so it reads as a link.
                     {tools.review.map(|go| view! {
                         <button type="button" class="view view-link t-label" on:click=move |_| go.run(None)>
@@ -393,16 +410,20 @@ pub fn MediaHomeScreen(
                 {phone.then(|| view! { <InboxBell count=inbox on_click=on_inbox /> })}
             </div>
             {move || (offline.get() && ready.get()).then(|| offline_note(ui.lang.get(), "md-offline"))}
-            {move || (ready.get() && !(phone && hidden.get())).then(|| tools.search.map(|search| view! {
+            {move || (ready.get() && !(phone && shows.get() != MediaView::Albums)).then(|| tools.search.map(|search| view! {
                 <SearchBox search=search phone=phone today=today.get_value() />
             }))}
             {segments}
-            <Show when=move || phone && hidden.get() fallback=move || view! {
-                {albums}
-                {phone.then(|| tools.upload.map(|go| view! {
-                    <div class="md-bar"><Button label=tr("md-upload-pictures") on_click=go /></div>
-                }))}
-            }>{hidden_view.run()}</Show>
+            {move || match shows.get() {
+                MediaView::All if phone => all_view.run(),
+                MediaView::Hidden if phone => hidden_view.run(),
+                _ => view! {
+                    {albums}
+                    {phone.then(|| tools.upload.map(|go| view! {
+                        <div class="md-bar"><Button label=tr("md-upload-pictures") on_click=go /></div>
+                    }))}
+                }.into_any(),
+            }}
         </div>
     }
 }
@@ -521,6 +542,277 @@ pub fn HiddenPictures(
             {bar}
         </section>
     }
+}
+
+/// How many tiles are drawn at a time; more come as the end of the wall nears.
+const BATCH: usize = 240;
+
+/// A wall of squares. By rating, each rating has its heading (177:22103).
+#[component]
+fn Wall(
+    tiles: Vec<Tile>,
+    by_rating: bool,
+    thumbs: Thumbs,
+    on_open: Option<Callback<(String, Vec<String>)>>,
+    /// The picture just looked at: the wall opens where it is.
+    last: Option<String>,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let all: StoredValue<Vec<String>> =
+        StoredValue::new(tiles.iter().map(|x| x.id.clone()).collect());
+    let total = tiles.len();
+    let at = last
+        .as_ref()
+        .and_then(|id| tiles.iter().position(|x| x.id == *id))
+        .unwrap_or(0);
+    let limit = RwSignal::new((at / BATCH + 1) * BATCH);
+    if let Some(id) = last {
+        request_animation_frame(move || {
+            if let Ok(Some(e)) =
+                document().query_selector(&format!(".md-wall [data-item=\"{id}\"]"))
+            {
+                e.scroll_into_view_with_bool(false);
+            }
+        });
+    }
+    let square = move |x: Tile| match on_open {
+        Some(go) => {
+            let (id, item) = (x.id.clone(), x.id.clone());
+            view! {
+                <button type="button" class="md-open" data-item=item
+                    on:click=move |_| go.run((id.clone(), all.get_value()))>
+                    <MediaTile tile=x thumbs=thumbs />
+                </button>
+            }
+            .into_any()
+        }
+        None => view! { <MediaTile tile=x thumbs=thumbs /> }.into_any(),
+    };
+    // `from` is where these start among all of them.
+    let wall_of = move |tiles: Vec<Tile>, from: usize| {
+        let batches: Vec<_> = tiles
+            .chunks(BATCH)
+            .enumerate()
+            .map(|(n, c)| {
+                let c = StoredValue::new(c.to_vec());
+                let drawn = Memo::new(move |_| from + n * BATCH < limit.get());
+                view! {
+                    <Show when=move || drawn.get()>{c.get_value().into_iter().map(square).collect_view()}</Show>
+                }
+            })
+            .collect();
+        view! { <div class="md-wall">{batches}</div> }
+    };
+    let walls = if by_rating {
+        let mut from = 0;
+        tiles
+            .chunk_by(|x, y| place(x.rating.as_deref()) == place(y.rating.as_deref()))
+            .map(|g| {
+                let start = from;
+                from += g.len();
+                let rating = g[0].rating.clone();
+                let videos = g.iter().filter(|x| x.kind == "video").count() as u32;
+                let pictures = g.len() as u32 - videos;
+                let title = move || {
+                    let lang = ui.lang.get();
+                    let mut args = FluentArgs::new();
+                    args.set(
+                        "rating",
+                        rating.clone().unwrap_or_else(|| t(lang, "mf-none", None)),
+                    );
+                    args.set("what", how_many(lang, pictures, videos).unwrap_or_default());
+                    t(lang, "mf-group", Some(&args))
+                };
+                view! {
+                    <h2 class="t-label md-by-rating">{title}</h2>
+                    {wall_of(g.to_vec(), start)}
+                }
+                .into_any()
+            })
+            .collect::<Vec<_>>()
+    } else {
+        vec![wall_of(tiles, 0).into_any()]
+    };
+    let more = move || {
+        (limit.get() < total).then(|| {
+            view! { <NearEnd on_near=Callback::new(move |_| limit.update(|n| *n += BATCH)) /> }
+        })
+    };
+    view! { {walls}{more} }
+}
+
+/// Sits at the end of what is drawn, and says when the reader gets near it.
+#[component]
+fn NearEnd(on_near: Callback<()>) -> impl IntoView {
+    type Watching = (
+        web_sys::IntersectionObserver,
+        Closure<dyn FnMut(js_sys::Array)>,
+    );
+    let node = NodeRef::<leptos::html::Div>::new();
+    let watching = StoredValue::new_local(None::<Watching>);
+    Effect::new(move |_| {
+        let Some(el) = node.get() else { return };
+        let seen = Closure::<dyn FnMut(js_sys::Array)>::new(move |entries: js_sys::Array| {
+            let near = entries.iter().any(|e| {
+                e.unchecked_into::<web_sys::IntersectionObserverEntry>()
+                    .is_intersecting()
+            });
+            if near {
+                // After this one is done: what it does takes this place away.
+                set_timeout(move || on_near.run(()), std::time::Duration::ZERO);
+            }
+        });
+        if let Ok(o) = web_sys::IntersectionObserver::new(seen.as_ref().unchecked_ref()) {
+            o.observe(&el);
+            watching.set_value(Some((o, seen)));
+        }
+    });
+    on_cleanup(move || {
+        let _ = watching.try_update_value(|w| {
+            if let Some((o, _)) = w.as_ref() {
+                o.disconnect();
+            }
+        });
+    });
+    view! { <div class="md-near-end" node_ref=node aria-hidden="true"></div> }
+}
+
+/// What Media shows: its albums, every picture together (P5.16), or the hidden ones.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum MediaView {
+    #[default]
+    Albums,
+    All,
+    Hidden,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AllState {
+    Loading,
+    Error(String),
+    Ready(Vec<Tile>),
+}
+
+/// P5.16 All (phone 902:55359, PC 902:56047): every picture and video of the club, newest
+/// first, and the filter that also chooses among albums.
+#[component]
+pub fn AllPictures(
+    #[prop(into)] state: Signal<AllState>,
+    phone: bool,
+    filter: Filter,
+    /// The albums the filter offers: ids and names.
+    #[prop(into)]
+    albums: Signal<Vec<(String, String)>>,
+    thumbs: Thumbs,
+    on_open: Callback<(String, Vec<String>)>,
+    /// The picture just looked at.
+    #[prop(optional_no_strip)]
+    last: Option<String>,
+    on_retry: Callback<()>,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let last = StoredValue::new(last);
+    let all = Memo::new(move |_| {
+        state.with(|s| match s {
+            AllState::Ready(v) => v.clone(),
+            _ => Vec::new(),
+        })
+    });
+    let chosen = Memo::new(move |_| filter.chosen());
+    let shown = Memo::new(move |_| chosen.with(|c| all.with(|v| c.apply(v.clone()))));
+    let any = Memo::new(move |_| !all.with(Vec::is_empty));
+    // Hidden ones aren't counted: Hidden has its own count beside it.
+    let line = move || {
+        all.with(|v| {
+            let videos = v.iter().filter(|x| !x.hidden && x.kind == "video").count() as u32;
+            let seen = v.iter().filter(|x| !x.hidden).count() as u32;
+            how_many(ui.lang.get(), seen - videos, videos)
+        })
+    };
+    let words = Signal::derive(move || {
+        let lang = ui.lang.get();
+        chosen.with(|c| filter_words(lang, c, &all.read(), &shown.read()))
+    });
+    let button = move || {
+        any.get().then(|| view! {
+            <MediaFilter filter=filter phone=phone tiles=all shown=Signal::derive(move || shown.with(Vec::len) as u32)
+                runs=true albums=albums />
+        })
+    };
+    let body = move || {
+        match state.get() {
+        AllState::Loading => view! {
+            <div class="md-loading" role="status" aria-label=tr("md-loading")><SkeletonCard /><SkeletonCard /><SkeletonCard /></div>
+        }
+        .into_any(),
+        AllState::Error(code) => load_error(ui.lang.get(), "md-error", code, on_retry),
+        AllState::Ready(v) if v.is_empty() => view! {
+            <StateBlock icon=Icon::Workshop title=tr("md-empty") body=tr("md-empty-body") />
+        }
+        .into_any(),
+        AllState::Ready(_) => {
+            let tiles = shown.get();
+            if tiles.is_empty() {
+                let key = if chosen.with(|c| c.count() > 0) { "mf-no-match" } else { "md-empty" };
+                return view! { <StateBlock icon=Icon::Workshop title=tr(key) body="" /> }.into_any();
+            }
+            view! {
+                <Wall tiles=tiles by_rating=chosen.with(|c| c.order == "rating") thumbs=thumbs on_open=Some(on_open)
+                    last=last.try_update_value(Option::take).flatten() />
+            }
+            .into_any()
+        }
+    }
+    };
+    let filtered = move || {
+        (any.get() && !chosen.with(Chosen::plain))
+            .then(|| view! { <FilterLine text=words filter=filter /> })
+    };
+    if phone {
+        view! {
+            <section class="md-all" aria-label=tr("md-all-media")>
+                <Show when=move || any.get()>
+                    <div class="md-all-head"><p class="t-label-regular">{line}</p>{button}</div>
+                </Show>
+                {filtered}
+                {body}
+            </section>
+        }
+        .into_any()
+    } else {
+        view! {
+            <section class="md-album md-album-pc">
+                <div class="md-album-head">
+                    <div class="md-album-text">
+                        <h2 class="t-title">{tr("md-all-media")}</h2>
+                        <p class="t-label-regular">{line}</p>
+                    </div>
+                    <div class="md-tools">{button}</div>
+                </div>
+                {filtered}
+                {body}
+            </section>
+        }
+        .into_any()
+    }
+}
+
+/// "Rating A, with Amina Belkacem. 12 of 98", or only the order and what there is.
+fn filter_words(lang: Lang, c: &Chosen, of: &[Tile], shown: &[Tile]) -> String {
+    let mut a = FluentArgs::new();
+    a.set("words", c.words(lang, None));
+    if c.count() == 0 {
+        a.set("what", count_of(lang, shown).unwrap_or_default());
+        return t(lang, "mf-line-order", Some(&a));
+    }
+    let with_hidden = c.marks.contains(&"hidden");
+    a.set("n", shown.len() as u32);
+    a.set(
+        "total",
+        of.iter().filter(|x| with_hidden || !x.hidden).count() as u32,
+    );
+    t(lang, "mf-line", Some(&a))
 }
 
 /// One album: its own page on a phone, beside the list on PC.
@@ -667,54 +959,11 @@ pub fn AlbumScreen(
             let chosen_session = session.get();
             let tiles = shown.get();
             if !tiles.is_empty() {
-                if let Some(id) = last.try_update_value(Option::take).flatten() {
-                    request_animation_frame(move || {
-                        if let Ok(Some(e)) =
-                            document().query_selector(&format!(".md-wall [data-item=\"{id}\"]"))
-                        {
-                            e.scroll_into_view_with_bool(false);
-                        }
-                    });
+                return view! {
+                    <Wall tiles=tiles by_rating=chosen.with(|c| c.order == "rating") thumbs=thumbs on_open=on_open
+                        last=last.try_update_value(Option::take).flatten() />
                 }
-                let all: StoredValue<Vec<String>> =
-                    StoredValue::new(tiles.iter().map(|x| x.id.clone()).collect());
-                let wall_of = move |tiles: Vec<Tile>| {
-                    view! {
-                        <div class="md-wall">
-                            {tiles.into_iter().map(|x| match on_open {
-                                Some(go) => {
-                                    let (id, item) = (x.id.clone(), x.id.clone());
-                                    view! {
-                                        <button type="button" class="md-open" data-item=item
-                                            on:click=move |_| go.run((id.clone(), all.get_value()))>
-                                            <MediaTile tile=x thumbs=thumbs />
-                                        </button>
-                                    }.into_any()
-                                }
-                                None => view! { <MediaTile tile=x thumbs=thumbs /> }.into_any(),
-                            }).collect_view()}
-                        </div>
-                    }
-                };
-                if !chosen.with(|c| c.order == "rating") {
-                    return wall_of(tiles).into_any();
-                }
-                // By rating, each rating has its heading (177:22103).
-                let lang = ui.lang.get();
-                return tiles
-                    .chunk_by(|x, y| place(x.rating.as_deref()) == place(y.rating.as_deref()))
-                    .map(|g| {
-                        let mut args = FluentArgs::new();
-                        let rating = g[0].rating.clone();
-                        args.set("rating", rating.unwrap_or_else(|| t(lang, "mf-none", None)));
-                        args.set("what", count_of(lang, g).unwrap_or_default());
-                        view! {
-                            <h2 class="t-label md-by-rating">{t(lang, "mf-group", Some(&args))}</h2>
-                            {wall_of(g.to_vec())}
-                        }
-                    })
-                    .collect_view()
-                    .into_any();
+                .into_any();
             }
             // There are pictures, only none the filter lets through.
             if chosen.with(|c| c.count() > 0) && !mine.with(Vec::is_empty) {
@@ -764,24 +1013,7 @@ pub fn AlbumScreen(
     };
     let line_text = Signal::derive(move || {
         let lang = ui.lang.get();
-        chosen.with(|c| {
-            let mut a = FluentArgs::new();
-            a.set("words", c.words(lang, None));
-            if c.count() == 0 {
-                a.set(
-                    "what",
-                    shown.with(|v| count_of(lang, v)).unwrap_or_default(),
-                );
-                return t(lang, "mf-line-order", Some(&a));
-            }
-            a.set("n", shown.with(Vec::len) as u32);
-            let with_hidden = c.marks.contains(&"hidden");
-            a.set(
-                "total",
-                mine.with(|v| v.iter().filter(|x| with_hidden || !x.hidden).count()) as u32,
-            );
-            t(lang, "mf-line", Some(&a))
-        })
+        chosen.with(|c| filter_words(lang, c, &mine.read(), &shown.read()))
     });
     let filtered = move || {
         let filter = tools.filter?;
@@ -890,6 +1122,7 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
                 kind: if *seconds > 0 { "video" } else { "picture" }.into(),
                 seconds: (*seconds > 0).then_some(*seconds),
                 session: Some(if i % 2 == 0 { "s1" } else { "s2" }.into()),
+                album: Some(if i % 2 == 0 { "r" } else { "t" }.into()),
                 size: Some(if *seconds > 0 { 48_000_000 } else { 4_000_000 }),
                 by: Some(
                     if i % 3 == 0 {
@@ -1086,6 +1319,7 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
         upload: Some(nothing),
         review: Some(Callback::new(|_| ())),
         hidden: Some(nothing),
+        all: Some(nothing),
         search: Some(search),
         filter: Some(filter),
         export: Some(Callback::new(move |_| ex.open.set(true))),
@@ -1093,7 +1327,59 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
         limits: Some(nothing),
     };
     // `#media-hidden`, `#media-hiddennone`, `#media-hiddenpicked`, `#media-hiddenerror`.
-    let hidden = RwSignal::new(state.starts_with("hidden"));
+    // `#media-all`, `#media-all{filter,filtered,none,loading,error,rating}` (P5.16).
+    let shows = RwSignal::new(if state.starts_with("hidden") {
+        MediaView::Hidden
+    } else if state.starts_with("all") {
+        MediaView::All
+    } else {
+        MediaView::Albums
+    });
+    let a_state = StoredValue::new(match state.as_str() {
+        "allloading" => AllState::Loading,
+        "allerror" => AllState::Error("D-503".into()),
+        _ => {
+            let of: Vec<(u32, u32)> = (0..681)
+                .map(|i| {
+                    (
+                        [5, 13, 12, 6, 9, 21, 8, 11, 2, 16][i % 10],
+                        if i % 136 == 135 { 75 } else { 0 },
+                    )
+                })
+                .collect();
+            let mut v = tiles("a", &of);
+            for (i, x) in v.iter_mut().enumerate() {
+                x.rating = (i % 5 > 0).then(|| ["A", "B", "C", "B"][i % 4].to_string());
+            }
+            AllState::Ready(v)
+        }
+    });
+    if state.starts_with("all") {
+        let of = |id: &str, name: &str| (id.to_string(), name.to_string());
+        match state.as_str() {
+            "allfilter" | "allfiltered" => {
+                filter.marks[0].set(true);
+                filter.marks[1].set(true);
+                filter
+                    .albums
+                    .set(vec![of("r", "Roboko 2026"), of("t", "Trip to Tikjda")]);
+                filter.open.set(state == "allfilter");
+            }
+            "allnone" => {
+                filter.marks[3].set(true);
+                filter.albums.set(vec![of("w", "Welcome day 2026")]);
+            }
+            "allrating" => filter.order.set("rating".into()),
+            _ => {}
+        }
+    }
+    let all_view = move |phone: bool| {
+        view! {
+            <AllPictures state=Signal::derive(move || a_state.get_value()) phone=phone filter=filter
+                albums=Signal::derive(move || home_state.with_value(album_names)) thumbs=thumbs
+                on_open=Callback::new(|_| ()) on_retry=nothing />
+        }
+    };
     let h_state = StoredValue::new(match state.as_str() {
         "hiddennone" => HiddenState::Ready(Vec::new()),
         "hiddenerror" => HiddenState::Error("D-503".into()),
@@ -1137,9 +1423,9 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
     let list = move |phone: bool| {
         view! {
             <MediaHomeScreen state=Signal::derive(move || home_state.get_value()) phone=phone offline=offline && !album
-                tools=tools open=beside.then(|| "e".to_string()) thumbs=thumbs on_album=Callback::new(|_| ())
+                tools=tools open=Signal::derive(move || (beside && shows.get() == MediaView::Albums).then(|| "e".to_string())) thumbs=thumbs on_album=Callback::new(|_| ())
                 no_posts=Some(4u32) on_no_posts=nothing on_retry=nothing inbox=3u32 on_inbox=nothing menu_shown=menu
-                hidden=hidden hidden_view=ViewFn::from(move || hidden_view(true)) today="2026-12-09" />
+                view=shows all_view=ViewFn::from(move || all_view(true)) hidden_view=ViewFn::from(move || hidden_view(true)) today="2026-12-09" />
         }
     };
     let pc = use_pc();
@@ -1170,7 +1456,11 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
                 <div class="md">
                     {list(false)}
                     <Show when=move || search.terms.with(Vec::is_empty) fallback=results>
-                        <Show when=move || hidden.get() fallback=move || beside.then(|| one(false))>{hidden_view(false)}</Show>
+                        {move || match shows.get() {
+                            MediaView::Hidden => Some(hidden_view(false).into_any()),
+                            MediaView::All => Some(all_view(false).into_any()),
+                            MediaView::Albums => beside.then(|| one(false).into_any()),
+                        }}
                     </Show>
                 </div>
             </PcShell>
