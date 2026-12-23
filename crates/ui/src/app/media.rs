@@ -872,9 +872,12 @@ pub fn start(
             })
         }),
         tags: reviews_too().then(|| {
-            let n = md_state.with(|s| match s {
-                MediaState::Ready(h) => h.tags,
-                _ => 0,
+            // Live, so new counts never draw the whole page again.
+            let n = Signal::derive(move || {
+                md_state.with(|s| match s {
+                    MediaState::Ready(h) => h.tags,
+                    _ => 0,
+                })
             });
             (n, open_gn)
         }),

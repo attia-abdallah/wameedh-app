@@ -52,7 +52,7 @@ pub struct MediaTools {
     pub filter: Option<Filter>,
     pub export: Option<Callback<()>>,
     /// Tags to confirm, and how many.
-    pub tags: Option<(u32, Callback<()>)>,
+    pub tags: Option<(Signal<u32>, Callback<()>)>,
     /// Upload limits, for the Media settings power (abdallah, 22 Dec).
     pub limits: Option<Callback<()>>,
     /// P5.15 Folders; the list's row to it is filled while one shows beside it.
@@ -330,7 +330,7 @@ pub fn MediaHomeScreen(
                 <Show when=move || menu.get()>
                     <div class="menu-away" on:click=move |_| menu.set(false)></div>
                     <div class="menu md-menu" role="menu" aria-label=tr("md-more")>
-                        {tools.tags.map(|(n, go)| menu_row("md-tags", Some(n), go))}
+                        {tools.tags.map(|(n, go)| menu_row("md-tags", Some(n.get()), go))}
                         {move || menu_row("np-title", no_posts.get(), on_no_posts)}
                         {tools.limits.map(|go| menu_row("ul-title", None, go))}
                     </div>
@@ -1426,7 +1426,7 @@ pub fn MediaPreview(
         search: Some(search),
         filter: Some(filter),
         export: Some(Callback::new(move |_| ex.open.set(true))),
-        tags: Some((3, nothing)),
+        tags: Some((Signal::stored(3), nothing)),
         limits: Some(nothing),
         folders: Some(nothing),
     };

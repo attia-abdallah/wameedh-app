@@ -35,7 +35,7 @@ const ANSWERS = {
   my_card: { member: true, card: 'W-0142', since: '2025-10-01', titles: [{ name: 'Media team', builtin: 'media_team' }] },
   my_tickets: [], my_application: null,
   people_list: [amina, { id: 'u3', full_name: 'Rayan Haddad', titles: [], since: '2026-01-04', closed: true }],
-  find_people: [{ id: 'u2', full_name: 'Amina Belkacem', username: 'amina.bk' }],
+  find_people: [{ id: 'u2', name: 'Amina Belkacem', username: 'amina.bk' }],
   person_card: { titles: [{ name: 'Media team', builtin: 'media_team', since: '2026-10-01' }], powers: [{ key: 'workshops', view: true, edit: false }] },
   person_page: { ...amina, account_since: '2025-10-01', phone: '+213550000000' },
   public_profile: { ...amina, contacts: [], admin_view: true, stars: ['2026-11-02'] },

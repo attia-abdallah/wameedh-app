@@ -43,6 +43,14 @@ Your words: "deleting an acc should not delete what this acc did or what he uplo
 - **Speakers:** Learning reads, anyone who writes contacts adds. **Engineers:** the head of projects reads.
 - Only you manage the groups. All of it can be changed in the app.
 
+## Logistics: the inventory page (agent's work, checked 23 Dec, not live yet)
+- **Running low** means 1 or fewer in the cabinet. The Stock filter also has "None in the cabinet".
+- **An item's photo** can be saved, changed and removed (6 seconds to undo); the one before goes to the Drive's trash.
+- **Exporting to CSV** uses the import file's columns, so a list can be exported, corrected and added back.
+- **Loans stay out of the audit log,** because it would keep borrowers' phone numbers forever. The loan itself says who lent what, and when.
+- **Offline** the list still shows, but nothing can be changed.
+- Lending, adding and the item's own page come next; until then their buttons are hidden.
+
 ## To review: how Media switches views (you, 23 Dec)
 You said the buttons for To review and Hidden, and the ones inside Review, didn't follow our design. You were right:
 - **Boxes for everything:** a view, a link to another page and a real button all looked the same.
