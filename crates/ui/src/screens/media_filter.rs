@@ -32,7 +32,8 @@ pub struct Filter {
     pub by: RwSignal<String>,
     pub marks: [RwSignal<bool>; 6],
     pub people: RwSignal<Vec<Tagged>>,
-    /// The albums chosen, in All: each one's id and name.
+    /// The albums chosen, in All: each one's id and name. A folder's id is followed by those
+    /// of the folders under it, a space between them: they are chosen with it.
     pub albums: RwSignal<Vec<(String, String)>>,
     pub open: RwSignal<bool>,
 }
@@ -142,7 +143,7 @@ impl Chosen {
                 || self
                     .albums
                     .iter()
-                    .any(|(id, _)| x.album.as_ref() == Some(id)))
+                    .any(|(id, _)| id.split(' ').any(|id| x.album.as_deref() == Some(id))))
             && self
                 .people
                 .iter()

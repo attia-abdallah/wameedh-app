@@ -16,12 +16,12 @@ Read this first. Short on purpose; the main session updates it at every commit, 
 |---|---|---|---|
 | Main session | Phase 5, Folders (P5.15) | `main` | the main folder |
 | Agent A | Phase 9, Logistics: started 23 Dec, on its first screen, P9.01 Inventory, then it stops to be checked | `worktree-agent-a70395a2a8cbb73a7` | `.claude/worktrees/agent-a70395a2a8cbb73a7` |
-| Agent B | Phase 7: Contacts, Archive, Timetables first; tasks, meetings, Inbox (P2.14) last. Started 23 Dec, on its first screen, P7.04 Contacts, then it stops to be checked | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
+| Agent B | Phase 7: Contacts, Archive, Timetables first; tasks, meetings, Inbox (P2.14) last. Started 23 Dec, P7.04 Contacts checked and approved, now P7.06 and P7.05, then Contacts is merged. Its migration takes the club-wide contacts power from Sponsoring and External relations: check who holds them before applying | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
 
 Migration dates: main 24 to 29 Dec 2026, agent B 30 Dec, agent A 31 Dec (`2026MMDD…`). Database test numbers: main 76 to 79, agent A 80 to 89, agent B 90 to 99. Dev server ports: main 1420, agent A 1430, agent B 1440.
 
 ## Half done
-- **Folders in Media (P5.15):** the database (`20261225010000_media_folders`, test 76) and the server's Drive part are written, committed on the main PC, not pushed; every database test passes on this PC. Designed in Figma for phone in English (entry, full, empty, inside). Next: draw loading, error, the ⋯, New folder and Edit, PC, Arabic; then `crates/supa`, `app/folders.rs` and its screens, and folders in All's filter and in Upload.
+- **Folders in Media (P5.15), files leaving the Drive, deleted accounts keep everything:** built, compared with Figma, tests pass; committed on the main PC, **not pushed**. Until its migrations are applied, Folders shows an error on the dev site. Left: walk Folders in the real app (`node tools/walk.mjs <copy of a finished build> out.json --only media/folders`, also `media/f1`, `media/f2`, `media`, `delete-account`; the first try copied a build that wasn't finished, so it proved nothing), rerun UI clippy and the cargo tests (code was formatted after the last run), push. Once CI is green, apply in this order: `media_folders`, `deleted_accounts_stay`, `server_files` (the last one makes Delete account work, so it never goes before the second).
 - **Phase 5, still to do after Folders:** any member as photographer; "Specific people" for who can see; Media's ⋯ pages as redrawn (tags to confirm, no posts, upload limits beside the album list on PC); search from a tagged person; French and Frostlight checks of the whole phase; Figma leftovers.
 - **Phase 1 leftovers:** a question's picture, session files, editors for session content and instructors, a few Figma frames.
 

@@ -108,7 +108,7 @@ Key screens with 3 to 5 directions are marked ★.
 | P0.18 ★ | Member card | D | Member | Phone-first object with member number in Plex Mono, no copper except a drawn trace if a direction uses one, QR on a white plate; long-press resistor bands easter egg. PC: shown in Me, smaller |
 | P0.19 | Edit profile | O | Account | Name, email and the profile questions; locked answers shown read-only with "ask an admin to change this"; what others can see |
 | P0.20 | Settings | O | All | Language, theme, notifications by type, Telegram link (P2), privacy contact email, terms, about the app, sign out |
-| P0.21 | Delete account | O | Account | What's removed and what stays (certificates on verify page?), can't be undone |
+| P0.21 | Delete account | O | Account | What's removed (the login, the profile for other members) and what stays (everything they did and uploaded, certificates; 23 Dec), can't be undone |
 | P0.22 | Session ended / suspended | O | Suspended person | Calm, says who to write to |
 
 **Titles, powers and the admin people screen**
@@ -241,7 +241,7 @@ The vision's phase table doesn't place the attendee screens (home, workshop page
 | P5.11 | Don't want to appear in posts | O | Media power | The list of people with that field on; add with the people search and a reason; change one; also opens from a tagged person on a picture. Same field as P0.31 |
 | P5.12 | Filter pictures | D | Anyone who sees the album | Order, rating and hidden (media power), people, session, photographer; a line says what's on, how many match, Clear |
 | P5.10 | Export an album | O | Media power | CSV or PDF with the columns you pick (file name and album, rating and hidden, people, comments and description, photographer and date), and the pictures as a ZIP if ticked |
-| P5.15 | Folders (vision 9, abdallah 11 Dec) | O and D | Media power to make; seeing by visibility | **Not drawn yet: draw in Figma before phase 5.** Folders the media team makes and uploads into, tied to no event (files go to the club Drive); each folder has its own description and its own people (tagged on the folder, plus everyone tagged in its pictures). Folders hold folders, are picked in Upload pictures, and take uploads from inside (abdallah, 23 Dec). Open: linking a folder to an event later, who makes, sees and edits, review A to F for folder pictures |
+| P5.15 | Folders (vision 9, abdallah 11 Dec) | O and D | Media power to make; seeing by visibility | Built 23 Dec. Folders the media team makes and uploads into, tied to no event (files go to the club Drive); each folder has its own description and its own people (tagged on the folder, plus everyone tagged in its pictures). Folders hold folders, are picked in Upload pictures, and take uploads from inside (abdallah, 23 Dec). Open: linking a folder to an event later, who makes, sees and edits, review A to F for folder pictures |
 
 ### Phase 6. Club and projects
 | Id | Screen | Mode | Who | Notes |

@@ -241,9 +241,9 @@ settings-delete = حذف الحساب
 delete-title = احذف حسابك
 delete-cant-undo = لا يمكن التراجع عن هذا.
 delete-removed = يُحذف
-delete-removed-profile = ملفك الشخصي وإجاباته
+delete-removed-profile = تسجيل دخولك، وملفك أمام بقية الأعضاء
 delete-kept = يبقى
-delete-kept-certificates = شهاداتك، تبقى صالحة في صفحة التحقق
+delete-kept-work = ما قمت به وما رفعته، وشهاداتك
 delete-confirm-username = اكتب اسم المستخدم للتأكيد
 delete-confirm-email = اكتب بريدك الإلكتروني للتأكيد
 delete-send-code = أرسل لي رمزًا
@@ -1851,6 +1851,7 @@ md-workshop = ورشة
 md-event = حدث
 md-competition = مسابقة
 md-trip = رحلة
+md-folder = مجلد
 md-pictures = { $n ->
     [one] صورة واحدة
     [two] صورتان
@@ -1885,6 +1886,43 @@ md-loading = جارٍ التحميل
 md-picture = صورة
 md-video = فيديو، { $length }
 
+# P5.15 Folders
+fd-title = المجلدات
+fd-new = مجلد جديد
+fd-edit = تعديل المجلد
+fd-delete = حذف المجلد
+fd-more = المزيد عن هذا المجلد
+fd-name = الاسم
+fd-description = الوصف، اختياري
+fd-people = الأشخاص
+fd-taken = يوجد هنا مجلد باسم { $name }
+fd-long = حتى { $n } حرفًا
+fd-folders = { $n ->
+    [one] مجلد واحد
+    [two] مجلدان
+    [few] { $n } مجلدات
+   *[other] { $n } مجلدًا
+  }
+fd-comma = { $folders }، { $media }
+fd-and = { $folders } و{ $media }
+fd-line = { $what }. { $says }
+fd-in = في { $name }
+fd-name-in = { $name }، في { $folder }
+fd-with-1 = مع { $a }
+fd-with-2 = مع { $a } و{ $b }
+fd-with-3 = مع { $a } و{ $b } و{ $c }
+fd-with-more = { $n ->
+    [two] مع { $a } و{ $b } واثنين آخرين
+   *[other] مع { $a } و{ $b } و{ $n } آخرين
+  }
+fd-empty = لا مجلدات بعد
+fd-empty-body = للصور والفيديوهات التي لا تخص ورشة ولا حدثًا ولا مسابقة ولا رحلة.
+fd-error = لم تُحمَّل المجلدات
+fd-one-error = لم يُحمَّل هذا المجلد
+fd-offline = أنت دون اتصال. المجلدات التي فتحتها ما زالت تظهر
+fd-deleted = حُذف { $name }
+fd-not-deleted = لم يُحذف { $name }. حاول مجددًا. خطأ { $code }
+
 # P5.02 Upload pictures
 mu-title = ارفع صورًا
 mu-step-1 = 1 من 3. أين
@@ -1897,6 +1935,8 @@ mu-workshop = ورشة
 mu-event = حدث
 mu-competition = مسابقة
 mu-trip = رحلة
+mu-folder = مجلد
+mu-folder-is = { $name }، مجلد في { $folder }
 mu-no-album = اختر ألبومًا
 mu-session = الحصة
 mu-session-day = الحصة { $n }، { $day }

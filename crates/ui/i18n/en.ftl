@@ -237,9 +237,9 @@ settings-delete = Delete account
 delete-title = Delete your account
 delete-cant-undo = This can’t be undone.
 delete-removed = Removed
-delete-removed-profile = Your profile and its answers
+delete-removed-profile = Your login, and your profile for other members
 delete-kept = Kept
-delete-kept-certificates = Your certificates, still valid on the verify page
+delete-kept-work = What you did and uploaded, and your certificates
 delete-confirm-username = Type your username to confirm
 delete-confirm-email = Type your email to confirm
 delete-send-code = Email me a code
@@ -1815,6 +1815,7 @@ md-workshop = Workshop
 md-event = Event
 md-competition = Competition
 md-trip = Trip
+md-folder = Folder
 md-pictures = { $n ->
     [one] 1 picture
    *[other] { $n } pictures
@@ -1843,6 +1844,38 @@ md-loading = Loading
 md-picture = Picture
 md-video = Video, { $length }
 
+# P5.15 Folders
+fd-title = Folders
+fd-new = New folder
+fd-edit = Edit folder
+fd-delete = Delete folder
+fd-more = More about this folder
+fd-name = Name
+fd-description = Description, optional
+fd-people = People
+fd-taken = There is already a folder called { $name } here
+fd-long = Up to { $n } characters
+fd-folders = { $n ->
+    [one] 1 folder
+   *[other] { $n } folders
+  }
+fd-comma = { $folders }, { $media }
+fd-and = { $folders } and { $media }
+fd-line = { $what }. { $says }
+fd-in = In { $name }
+fd-name-in = { $name }, in { $folder }
+fd-with-1 = With { $a }
+fd-with-2 = With { $a } and { $b }
+fd-with-3 = With { $a }, { $b } and { $c }
+fd-with-more = With { $a }, { $b } and { $n } others
+fd-empty = No folders yet
+fd-empty-body = For pictures and videos that belong to no workshop, event, competition or trip.
+fd-error = Folders didn’t load
+fd-one-error = This folder didn’t load
+fd-offline = You’re offline. Folders you opened still show
+fd-deleted = { $name } deleted
+fd-not-deleted = { $name } wasn’t deleted. Try again. Error { $code }
+
 # P5.02 Upload pictures
 mu-title = Upload pictures
 mu-step-1 = 1 of 3. Where
@@ -1855,6 +1888,8 @@ mu-workshop = workshop
 mu-event = event
 mu-competition = competition
 mu-trip = trip
+mu-folder = folder
+mu-folder-is = { $name }, folder in { $folder }
 mu-no-album = Choose an album
 mu-session = Session
 mu-session-day = Session { $n }, { $day }

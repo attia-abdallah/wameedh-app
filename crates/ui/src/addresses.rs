@@ -19,6 +19,7 @@ pub enum Place {
     WorkshopArchive,
     Album(String),
     AllPictures,
+    Folders,
     HiddenPictures,
     Review,
     Upload,
@@ -84,6 +85,7 @@ impl Place {
             ["me", "card"] => Place::Card,
             ["me", "edit"] => Place::EditMe,
             ["media", "all"] => Place::AllPictures,
+            ["media", "folders"] => Place::Folders,
             ["media", "hidden"] => Place::HiddenPictures,
             ["media", "review"] => Place::Review,
             ["media", "upload"] => Place::Upload,
@@ -110,6 +112,7 @@ impl Place {
             Place::WorkshopArchive => "/workshop-management/archive".into(),
             Place::Album(id) => format!("/media/{id}"),
             Place::AllPictures => "/media/all".into(),
+            Place::Folders => "/media/folders".into(),
             Place::HiddenPictures => "/media/hidden".into(),
             Place::Review => "/media/review".into(),
             Place::Upload => "/media/upload".into(),
@@ -134,6 +137,7 @@ impl Place {
             Place::Draft(_) | Place::WorkshopArchive => Some(Tool::WorkshopManagement),
             Place::Album(_)
             | Place::AllPictures
+            | Place::Folders
             | Place::HiddenPictures
             | Place::Review
             | Place::Upload
@@ -186,6 +190,7 @@ mod tests {
             Place::WorkshopArchive,
             Place::Album(id()),
             Place::AllPictures,
+            Place::Folders,
             Place::HiddenPictures,
             Place::Review,
             Place::Upload,

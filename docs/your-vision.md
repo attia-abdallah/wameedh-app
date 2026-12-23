@@ -1378,7 +1378,7 @@ Full list with reasons: `docs/decisions/2026-12-07-design-review-p0-p1.md` (R1 t
 - **Fonts:** set per kind of text (club name, headings, body, buttons, labels, numbers, and the Arabic of each).
 - **Required questions:** marked `*`.
 - **Settings:** Telegram, Discord and GitHub links, all optional.
-- **Deleting an account:** removes the profile and keeps the certificates.
+- **Deleting an account:** removes the login and hides the profile from other members. Everything the person did or uploaded stays, certificates included (abdallah, 23 Dec).
 - **Errors:** one standard error page with a code; the meanings are in `docs/error-codes.md`, which moves to GitHub later.
 - **Club email:** wameedh.sc@gmail.com.
 - **Projects:** stay inside Club.
