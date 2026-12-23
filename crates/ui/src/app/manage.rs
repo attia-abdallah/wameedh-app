@@ -95,9 +95,9 @@ pub fn start(nav: Nav, workshops: workshops::Section, editor: editor::Section) -
                                                     }
                                                 })
                                                 on_tool=Callback::new(move |t: Tool| {
-                                                    // People, the Audit log, Workshop management and Media are built; the other tools open
+                                                    // People, the Audit log, Workshop management, Media and Contacts are built; the other tools open
                                                     // with their phases.
-                                                    if matches!(t, Tool::People | Tool::AuditLog | Tool::WorkshopManagement | Tool::Media) {
+                                                    if matches!(t, Tool::People | Tool::AuditLog | Tool::WorkshopManagement | Tool::Media | Tool::Contacts) {
                                                         phone_tool.set(Some(t));
                                                     }
                                                 }) />

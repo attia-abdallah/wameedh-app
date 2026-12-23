@@ -25,7 +25,7 @@ pub fn split_many(all: &str) -> Vec<String> {
 }
 
 /// Lower case without accents, so "Belkacem" finds "belkacem" and "é" finds "e".
-fn plain(s: &str) -> String {
+pub(crate) fn plain(s: &str) -> String {
     s.to_lowercase()
         .chars()
         .map(|c| match c {

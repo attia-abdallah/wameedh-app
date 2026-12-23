@@ -618,3 +618,25 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.14 Upload limits | saved | phone | 381:33665 | yes | 22 Dec: `#ul-saved-phone` |
 | P5.14 Upload limits | none limited | phone | 381:33713 | yes | 22 Dec: `#ul-none-phone` |
 | P5.14 Upload limits | full | pc | 381:33745 | yes | 22 Dec: `#ul-full`. Also loading, didn’t load and didn’t save, built from the same rules (not drawn) |
+
+## Phase 7. Operations (Figma page 7:91)
+
+23 Dec, all P7.04 frames redrawn first: People and Organisations are words, not boxes (rule 9.3); a ⋯ beside Add for Groups and the exports; “Contacts didn’t load” (R117). Night only; Frostlight and French at the end of the phase. In the real app Add, Edit, a contact’s ⋯, Tickets and opening a row on a phone wait for P7.05, P7.06 and P7.12; the debug pages show them.
+
+| Screen | State | Devices | Figma (phone / pc) | Built | Matched |
+|---|---|---|---|---|---|
+| P7.04 Contacts | full | phone, pc | 291:40587 / 291:37192 | yes | 23 Dec: `#contacts-full`, `-ar`; both compared, English and Arabic. Phone and Email keep the hairline Figma drops after Groups. In Arabic the organisation comes first, from the right; Figma’s text runs put it last |
+| P7.04 Contacts | organisations | phone, pc | 291:40661 / 291:37754 | yes | 23 Dec: `#contacts-organisations`; compared. The line under a name is written from the years (“Sensors and small motors, list in progress 2026, …”, one line); Figma’s shorter wording isn’t stored anywhere |
+| P7.04 Contacts | an organisation we do things with | pc | 361:79069 | yes | 23 Dec: `#contacts-club`; compared |
+| P7.04 Contacts | one group | pc | 361:78817 | yes | 23 Dec: `#contacts-group`; compared |
+| P7.04 Contacts | writes without reading | phone, pc | 291:40717 / 291:38246 | yes | 23 Dec: `#contacts-writer`; compared |
+| P7.04 Contacts | no match | pc | 291:38781 | yes | 23 Dec: `#contacts-none`; compared |
+| P7.04 Contacts | empty | phone, pc | 291:40764 / 291:39225 | yes | 23 Dec: `#contacts-empty`; compared. The app admin also has the ⋯ there, to make groups first |
+| P7.04 Contacts | loading | phone, pc | 291:40801 / 291:39673 | yes | 23 Dec: `#contacts-loading`; compared |
+| P7.04 Contacts | error | phone, pc | 291:40851 / 291:40138 | yes | 23 Dec: `#contacts-error`; compared |
+| P7.04 Contacts | options | phone, pc | 945:79012 / 945:75979 | yes | 23 Dec: `#contacts-options`, `-ar`; compared, the phone sheet in Arabic too |
+| P7.04 Contacts | groups | phone, pc | 945:79092 / 361:79257 | yes | 23 Dec: `#contacts-groups`, `-ar`; compared, the phone sheet in Arabic too. A long line wraps instead of being cut |
+| P7.04 Contacts | a group open | phone, pc | 945:79194 / 945:76280 | yes | 23 Dec: `#contacts-edit`, `-ar`; compared, the phone sheet in Arabic too |
+| P7.04 Contacts | a new group without a name; name taken | pc | 945:76630, 945:76982 | yes | 23 Dec: `#contacts-noname`, `#contacts-taken`; compared |
+| P7.04 Contacts | a group not saved | pc | 945:77334 | yes | 23 Dec: `#contacts-failed`; compared |
+| P7.04 Contacts | offline, blocked, a group deleted with Undo | phone, pc | not drawn | yes | 23 Dec: `#contacts-offline`, `#contacts-blocked`, `#contacts-deleted`; built from the same rules |

@@ -147,6 +147,10 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#audit-", "full") {
         return shown(view! { <crate::screens::audit::AuditPreview state=state /> });
     }
+    // address: #contacts-{full,organisations,writer,none,empty,loading,error,offline,blocked,group,club,options,groups,edit,noname,taken,failed,deleted}[-ar|-fr][-day][-phone] | P7.04 Contacts | Figma's people and organisations (291:37190) | lang day phone
+    if let Some(state) = asked.state("#contacts-", "full") {
+        return shown(view! { <crate::screens::contacts::ContactsPreview state=state /> });
+    }
     // address: #pq-{full,loading,empty,moving,delete,error,unloaded,admins,preview}[-ar|-fr][-day][-phone] | P0.40 Profile questions | Figma's questions (35:4970) | lang day phone
     if let Some(state) = asked.state("#pq-", "full") {
         return shown(
