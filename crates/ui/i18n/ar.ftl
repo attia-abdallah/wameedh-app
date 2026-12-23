@@ -2101,3 +2101,15 @@ mf-line-order = { $words }. { $what }
 mf-group = { $rating }، { $what }
 mf-no-match = لا صور مطابقة
 mf-without = بدون { $name }
+
+# P5.13 Search pictures
+ms-title = البحث
+ms-people = الأشخاص
+ms-sessions = الحصص
+ms-dates = التواريخ
+ms-nothing = لا نتائج
+ms-error = لم ينجح البحث
+ms-all = كلها معًا
+ms-any = أيٌّ منها
+ms-none-all = لا صور تجمع كل هذه
+ms-show-any = اعرض ما يطابق أيًّا منها

@@ -1402,7 +1402,7 @@ pub fn App() -> impl IntoView {
         return view! { <main id="app"><crate::screens::upload_media::UploadPreview state=state /></main> }
             .into_any();
     }
-    // address: #media-{full,menu,loading,empty,error,offline,long}[-ar|-fr][-day][-phone] | P5.01 Media | Figma's five albums (157:425) | lang day phone
+    // address: #media-{full,menu,loading,empty,error,offline,long,searchworkshop,searchperson,searchdate,searchall,searchany,searchnone,searchnothing,searchloading,searcherror}[-ar|-fr][-day][-phone] | P5.01 Media | Figma's five albums (157:425) | lang day phone
     // address: #album-{full,member,loading,session,error,offline,filter,filtered,filternone,filterrating}[-ar|-fr][-day][-phone] | P5.01 an album | Figma's Embedded Systems (157:313) | lang day phone
     #[cfg(debug_assertions)]
     if let Some((album, rest)) = window().location().hash().ok().and_then(|h| {
@@ -3703,12 +3703,18 @@ fn AppShell(
     // The searches: whom to add to the list, who is on a picture, who a guest meant.
     let tg_finder = Finder::new();
     let gn_finder = Finder::new();
-    for finder in [np_finder, tg_finder, gn_finder] {
+    let ms = crate::screens::media_search::PictureSearch::new();
+    for (n, finder) in [np_finder, tg_finder, gn_finder, ms.finder]
+        .into_iter()
+        .enumerate()
+    {
         // It answers what was typed, a moment after the last key.
         Effect::new(move |_| {
             let words = finder.words.get();
             finder.none.set(false);
-            if words.trim().chars().count() < 3 {
+            // Searching pictures by person has its own power (R91).
+            let allowed = n != 3 || account.powers.with(|p| p.sees("search_by_person"));
+            if !allowed || words.trim().chars().count() < 3 {
                 finder.found.set(Vec::new());
                 return;
             }
@@ -3907,6 +3913,8 @@ fn AppShell(
             md_urls.set(Default::default());
             md_asked.set_value(Default::default());
             md_open.set(None);
+            ms.clear();
+            ms.places.set(None);
             md_state.set(MediaState::Loading);
             np_state.set(NoPostsState::Loading);
         }
@@ -3991,6 +3999,51 @@ fn AppShell(
             md_state.set(st);
         });
     };
+    // P5.13 Search: what it can be about comes with the first letter typed.
+    use crate::screens::media_search::{FoundState, PictureResults, SearchPage};
+    Effect::new(move |_| {
+        let typing = ms.finder.words.with(|w| !w.trim().is_empty());
+        if !typing || ms.places.with_untracked(Option::is_some) {
+            return;
+        }
+        leptos::task::spawn_local(async move {
+            if let (Some(supa), Some(s)) = (crate::session::supa(), account.session.get_untracked())
+            {
+                // Without them there is nothing to offer; the next letter asks again.
+                if let Ok(p) = supa.media_places(&s).await {
+                    ms.places.set(Some(p));
+                }
+            }
+        });
+    });
+    let load_ms = move || {
+        let (terms, any) = (ms.terms.get_untracked(), ms.any.get_untracked());
+        if terms.is_empty() {
+            return;
+        }
+        ms.found.set(FoundState::Loading);
+        leptos::task::spawn_local(async move {
+            use wameedh_core::error::ErrorCode;
+            let asked: Vec<_> = terms.iter().map(|t| (t.kind, t.id.clone())).collect();
+            let got = match (crate::session::supa(), account.session.get_untracked()) {
+                (Some(supa), Some(s)) => supa.media_search(&s, &asked, !any).await,
+                _ => Err(ErrorCode::D503),
+            };
+            // Stale: another term was chosen while it looked.
+            if ms.terms.with_untracked(|t| *t != terms) || ms.any.get_untracked() != any {
+                return;
+            }
+            ms.found.set(match got {
+                Ok(v) => FoundState::Ready(v),
+                Err(code) => FoundState::Error(code.as_str().into()),
+            });
+        });
+    };
+    Effect::new(move |_| {
+        ms.terms.track();
+        ms.any.track();
+        load_ms();
+    });
     // P5.02 Upload, for whoever edits pictures; it goes on when its page is closed.
     use crate::screens::upload_media::{FormState, Step, UploadMedia, Uploads};
     let mu = Uploads::new();
@@ -4495,11 +4548,14 @@ fn AppShell(
         }
     };
     let md_tools = move || MediaTools {
+        search: Some(ms),
         filter: Some(md_filter),
-        hidden: account
-            .powers
-            .with(|p| p.sees("pictures"))
-            .then(|| Callback::new(move |_| md_hidden.set(true))),
+        hidden: account.powers.with(|p| p.sees("pictures")).then(|| {
+            Callback::new(move |_| {
+                ms.clear();
+                md_hidden.set(true)
+            })
+        }),
         tags: reviews_too().then(|| {
             let n = md_state.with(|s| match s {
                 MediaState::Ready(h) => h.tags,
@@ -4523,7 +4579,7 @@ fn AppShell(
             <MediaHomeScreen state=md_state phone=phone offline=offline tools=md_tools()
                 open=Signal::derive(move || md_open.with(|o| o.as_ref().map(|o| o.id.clone())))
                 thumbs=md_thumbs no_posts=md_no_posts hidden=md_hidden hidden_view=ViewFn::from(move || hd_screen(true))
-                on_album=Callback::new(move |c| { md_hidden.set(false); md_pick.run(c) })
+                today=wh_today.iso() on_album=Callback::new(move |c| { md_hidden.set(false); ms.clear(); md_pick.run(c) })
                 on_no_posts=Callback::new(move |_| { np_note.set(None); np_open.set(true) })
                 on_retry=Callback::new(move |_| { md_state.set(MediaState::Loading); load_md() })
                 inbox=0u32 on_inbox=Callback::new(|_| ()) />
@@ -4552,12 +4608,17 @@ fn AppShell(
                 on_back=Callback::new(move |_| md_open.set(None)) />
         }
     };
+    let ms_open = Callback::new(move |(id, all): (String, Vec<String>)| {
+        pi.around.set(all);
+        show_pi.run(id);
+    });
+    let ms_retry = Callback::new(move |_| load_ms());
     let md_phone_open = Memo::new(move |_| {
         phone_tool.get() == Some(Tool::Media)
             && !np_open.get()
             && !md_limits.get()
             && !gn_open.get()
-            && md_open.with(Option::is_some)
+            && (md_open.with(Option::is_some) || ms.open.get())
     });
     // P1.22 Workshop management and P1.11 New workshop, for the workshops power.
     use crate::screens::workshop_management::{
@@ -5870,6 +5931,8 @@ fn AppShell(
             mu_open.set(false);
             rv_open.set(None);
             pi.open.set(None);
+            ms.clear();
+            ms.places.set(None);
             load_md();
             load_np();
         }
@@ -7365,7 +7428,11 @@ fn AppShell(
                         <Show when=move || !(mu_open.get() && phone_tool.get() == Some(Tool::Media))
                         fallback=move || view! { <div class="edit-phone">{mu_screen(true)}</div> }>
                     <Show when=move || !md_phone_open.get()
-                            fallback=move || view! { <div class="edit-phone">{md_one(true)}</div> }>
+                            fallback=move || view! { <div class="edit-phone">
+                                <Show when=move || ms.open.get() fallback=move || md_one(true)>
+                                    <SearchPage search=ms today=wh_today.iso() thumbs=md_thumbs on_open=ms_open on_retry=ms_retry />
+                                </Show>
+                            </div> }>
                             <PhoneShell who=who selected=tab
                                 bare=Signal::derive(move || tab.get() == TabId::Me || phone_tool.get().is_some())
                                 inbox=0u32 offline=false on_inbox=nothing on_search=open_search>
@@ -7482,9 +7549,13 @@ fn AppShell(
                                         <Show when=move || gn_open.get() fallback=move || view! {
                                             <div class="md">
                                                 {md_home(false)}
+                                                <Show when=move || ms.terms.with(Vec::is_empty) fallback=move || view! {
+                                                    <PictureResults search=ms phone=false thumbs=md_thumbs on_open=ms_open on_retry=ms_retry />
+                                                }>
                                                 <Show when=move || md_hidden.get() fallback=move || view! {
                                                     <Show when=move || md_open.with(Option::is_some)>{md_one(false)}</Show>
                                                 }>{hd_screen(false)}</Show>
+                                                </Show>
                                             </div>
                                         }>{gn_screen(false)}</Show>
     }>{ul_screen(false, true)}</Show>

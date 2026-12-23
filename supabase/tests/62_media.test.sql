@@ -64,8 +64,9 @@ select is(jsonb_array_length(public.media_album('00000000-0000-7000-8000-0000000
   'an album lists every session, with or without pictures');
 
 set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000006201", "role": "authenticated"}';
-select is(jsonb_array_length(public.media_album('00000000-0000-7000-8000-0000000062c1') -> 'items'), 4,
-  'the app admin sees the one kept for them');
+select is((select jsonb_build_array(count(*) filter (where not i ? 'hidden'), count(*) filter (where i ? 'hidden'))
+  from jsonb_array_elements(public.media_album('00000000-0000-7000-8000-0000000062c1') -> 'items') i), '[4, 1]'::jsonb,
+  'the app admin sees the one kept for them, and the hidden one marked hidden (P5.12)');
 
 reset role;
 update public.files set thumb_drive_id = 'small-' || drive_id where drive_id like 'drive-62-%';

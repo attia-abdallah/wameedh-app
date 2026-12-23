@@ -62,6 +62,39 @@ pub struct MediaHome {
     pub albums: Vec<AlbumCard>,
 }
 
+/// What a search can be about, besides people (P5.13).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+pub struct Places {
+    pub albums: Vec<PlaceAlbum>,
+    pub sessions: Vec<PlaceSession>,
+    pub days: Vec<PlaceDay>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct PlaceAlbum {
+    pub id: String,
+    pub kind: String,
+    pub name: String,
+    pub day: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct PlaceSession {
+    pub id: String,
+    /// Its workshop's.
+    pub name: String,
+    pub n: u32,
+    #[serde(default)]
+    pub day: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct PlaceDay {
+    pub day: String,
+    pub pictures: u32,
+    pub videos: u32,
+}
+
 /// A session of the album's workshop, with or without pictures.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 pub struct AlbumDay {
@@ -315,6 +348,29 @@ impl Supa {
     /// P5.05: the hidden pictures.
     pub async fn media_hidden(&self, session: &Session) -> Result<Vec<HiddenGroup>, ErrorCode> {
         let v = self.rpc(session, "media_hidden", json!({})).await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P5.13: the albums, sessions and days with pictures.
+    pub async fn media_places(&self, session: &Session) -> Result<Places, ErrorCode> {
+        let v = self.rpc(session, "media_places", json!({})).await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P5.13: the pictures of these terms, each a kind ("album", "session", "day", "person")
+    /// and its id; all of them, or any.
+    pub async fn media_search(
+        &self,
+        session: &Session,
+        terms: &[(&str, String)],
+        every: bool,
+    ) -> Result<Vec<Tile>, ErrorCode> {
+        let terms: Vec<_> = terms
+            .iter()
+            .map(|(kind, id)| json!({ "kind": kind, "id": id }))
+            .collect();
+        let args = json!({ "terms": terms, "every": every });
+        let v = self.rpc(session, "media_search", args).await?;
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
     }
 

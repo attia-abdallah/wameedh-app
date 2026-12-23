@@ -576,6 +576,13 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.12 Filter | ordered by rating | phone | 177:22103 | yes | 23 Dec: `#album-filterrating-phone`, `-ar`; compared |
 | P5.12 Filter | videos over a minute | phone | 380:33532 | yes | 23 Dec: the same sheet with other choices; no address of its own, not compared side by side |
 | P5.12 Filter | Review, filtered | phone, pc | 177:22686 | yes | 23 Dec: `#review-gridfilter`, `#review-filter`; PC compared; the phone isn’t drawn |
+| P5.13 Search | typing a workshop | phone | 190:30284 | yes | 23 Dec: `#media-searchworkshop-phone`, `-ar`; compared |
+| P5.13 Search | typing a person | phone, pc | 190:30332 / 190:30664 | yes | 23 Dec: `#media-searchperson`; PC compared. Only with the Search pictures by person power |
+| P5.13 Search | typing a date | phone | 190:30367 | yes | 23 Dec: `#media-searchdate-phone`, `-ar`; seen in Arabic, not compared side by side |
+| P5.13 Search | two terms, all of them | phone, pc | 190:30398 / 190:30896 | yes | 23 Dec: `#media-searchall`, `-ar`; compared. The chosen mode is lit; the drawing leaves both plain |
+| P5.13 Search | two terms, any of them | phone | 190:30450 | yes | 23 Dec: `#media-searchany-phone`; the same page with the other mode lit, not compared side by side |
+| P5.13 Search | no match | phone | 190:30502 | yes | 23 Dec: `#media-searchnone-phone`; compared |
+| P5.13 Search | nothing found, loading, error | phone, pc | not drawn | yes | 23 Dec: `#media-searchnothing`, `-searchloading`, `-searcherror`; built from the same rules |
 | P5.14 Upload limits | full | phone | 381:33505 | yes | 22 Dec: `#ul-full-phone` |
 | P5.14 Upload limits | both limited | phone | 381:33549 | yes | 22 Dec: `#ul-both-phone` |
 | P5.14 Upload limits | error, no size | phone | 381:33605 | yes | 22 Dec: `#ul-nosize-phone` |

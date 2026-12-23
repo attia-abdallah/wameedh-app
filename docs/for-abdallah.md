@@ -23,6 +23,20 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 **Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
 
+## To review: searching pictures (P5.13, 23 Dec)
+The field at the top of Media finds pictures by workshop, session, date or person. Pick one and its pictures show; pick another and choose All of them or Any of them. Dates work as you'd say them: "6 dec", "6 déc", "6 ديسمبر" or "6/12".
+
+To see: `#media-searchworkshop`, `#media-searchperson`, `#media-searchdate`, `#media-searchall`, `#media-searchnone` (add `-phone`, `-ar`).
+- **Tried only with sample pictures,** not with a real account yet.
+
+Decisions taken (overrule any):
+- **Searching by person is a new power, "Search pictures by person".** Only the app admin has it until you give it to someone, as you asked on 8 Dec. Whoever doesn't have it finds workshops, sessions and dates, and nothing says that people are missing.
+- **Filtering one album by person still needs only the Pictures power.** It works inside one album, on names the media team already sees there.
+- **Only what has pictures is offered,** so a session with no pictures never comes up.
+- **Hidden pictures don't come up in a search.** They stay in Hidden.
+- **Enter takes the first suggestion.**
+- **Opening an album, Hidden or Media again ends the search;** coming back from a picture keeps it.
+
 ## To review: filtering pictures (P5.12, 23 Dec)
 Filter is on every album and in Review. Everyone can choose the order, session, type, length, size and photographer. The media team also gets rating, hidden, and who is on the picture. A line over the pictures says what is chosen and how many match, with Clear.
 

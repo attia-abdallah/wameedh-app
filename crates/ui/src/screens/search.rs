@@ -70,7 +70,7 @@ pub fn remember(recent: &mut Vec<String>, words: &str) {
 }
 
 /// Capitals and accents don't matter, as in the database's app.plain.
-fn plain(s: &str) -> String {
+pub(crate) fn plain(s: &str) -> String {
     s.to_lowercase()
         .chars()
         .map(|c| match c {

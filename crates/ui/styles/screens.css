@@ -1923,3 +1923,28 @@ button.rv-hint:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .mf-line .btn { flex: none; }
 .md-album-phone .mf-line, .md-album-phone .md-by-rating { padding-inline: var(--space-16); }
 .md-by-rating { margin: 0; color: var(--copy); }
+
+/* P5.13 Search pictures: the suggestions open over the list on PC (190:30664); a phone has
+   a page for it (190:30284, 190:30398). */
+.ms-anchor { position: relative; }
+.ms-anchor > .field-box { position: relative; z-index: 45; }
+.ms-panel { position: absolute; z-index: 45; inset-block-start: calc(100% + 6px); inset-inline: 0; max-block-size: 60dvh; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12); border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--surface); box-shadow: 0 8px 24px color-mix(in srgb, var(--page) 60%, transparent); }
+.ms-panel .list-card { flex: none; background: none; border-radius: var(--radius-control); }
+.ms-opens { inline-size: 100%; border: 0; text-align: start; color: var(--muted); font-family: inherit; cursor: pointer; }
+.ms-kind { margin: 0; color: var(--copy); }
+.ms-row { font-family: inherit; cursor: pointer; }
+.ms-row .row-value { flex: none; }
+.ms-nothing { margin: 0; color: var(--copy); }
+.ms-page { flex: 1; min-block-size: 0; display: flex; flex-direction: column; }
+.ms-body { flex: 1; min-block-size: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-4) var(--space-16) var(--space-16); }
+.ms-body > .field-box, .ms-body > .list-card { flex: none; }
+.ms { display: flex; flex-direction: column; gap: var(--space-16); min-inline-size: 0; }
+.ms.md-album-pc { flex: 1; }
+.ms-title { margin: 0; }
+.ms-term { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); min-block-size: 48px; color: var(--ink); }
+.ms-term + .ms-term { border-block-start: 1px solid var(--hairline); }
+.md-album-pc .ms-terms { max-inline-size: 520px; }
+.ms-mode { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-8); }
+.ms-count { color: var(--copy); }
+.ms-phone .md-wall { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.ms-any { display: flex; }

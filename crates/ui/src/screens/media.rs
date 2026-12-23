@@ -17,12 +17,11 @@ use wasm_bindgen::JsCast;
 use wasm_bindgen::closure::Closure;
 
 use crate::app::Ui;
-use crate::controls::{
-    Button, ButtonKind, IconButton, SearchField, SkeletonCard, SkeletonRow, StateBlock,
-};
+use crate::controls::{Button, ButtonKind, IconButton, SkeletonCard, SkeletonRow, StateBlock};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::media_filter::{Filter, FilterLine, MediaFilter, place};
+use crate::screens::media_search::{PictureSearch, SearchBox};
 use crate::screens::shell::InboxBell;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -55,7 +54,7 @@ pub struct MediaTools {
     /// From an album, with the session shown.
     pub review: Option<Callback<Option<String>>>,
     pub hidden: Option<Callback<()>>,
-    pub search: Option<RwSignal<String>>,
+    pub search: Option<PictureSearch>,
     pub filter: Option<Filter>,
     pub export: Option<Callback<()>>,
     /// Tags to confirm, and how many.
@@ -70,6 +69,30 @@ fn month(lang: Lang, iso: &str) -> String {
     full.split_once(' ')
         .map(|(_, m)| m.to_string())
         .unwrap_or(full)
+}
+
+fn kind_args(lang: Lang, kind: &str, day: &str) -> FluentArgs<'static> {
+    let mut a = FluentArgs::new();
+    a.set(
+        "kind",
+        t(
+            lang,
+            match kind {
+                "event" => "md-event",
+                "competition" => "md-competition",
+                "trip" => "md-trip",
+                _ => "md-workshop",
+            },
+            None,
+        ),
+    );
+    a.set("month", month(lang, day));
+    a
+}
+
+/// "Workshop, Dec 2026".
+pub fn kind_and_month(lang: Lang, kind: &str, day: &str) -> String {
+    t(lang, "md-line-empty", Some(&kind_args(lang, kind, day)))
 }
 
 /// "146 pictures and 4 videos".
@@ -100,21 +123,7 @@ fn count_of(lang: Lang, tiles: &[Tile]) -> Option<String> {
 /// "Workshop, Dec 2026. 146 pictures and 4 videos in 3 sessions".
 pub fn album_line(lang: Lang, c: &AlbumCard) -> String {
     let what = how_many(lang, c.pictures, c.videos);
-    let mut a = FluentArgs::new();
-    a.set(
-        "kind",
-        t(
-            lang,
-            match c.kind.as_str() {
-                "event" => "md-event",
-                "competition" => "md-competition",
-                "trip" => "md-trip",
-                _ => "md-workshop",
-            },
-            None,
-        ),
-    );
-    a.set("month", month(lang, &c.day));
+    let mut a = kind_args(lang, &c.kind, &c.day);
     let Some(what) = what else {
         return t(lang, "md-line-empty", Some(&a));
     };
@@ -149,7 +158,7 @@ fn counted(lang: Lang, key: &str, with_n: &str, n: u32) -> String {
     t(lang, with_n, Some(&a))
 }
 
-fn load_error(lang: Lang, title: &str, code: String, on_retry: Callback<()>) -> AnyView {
+pub(crate) fn load_error(lang: Lang, title: &str, code: String, on_retry: Callback<()>) -> AnyView {
     let mut a = FluentArgs::new();
     a.set("code", code);
     let again = t(lang, "me-retry", None);
@@ -257,12 +266,16 @@ pub fn MediaHomeScreen(
     #[prop(into)]
     hidden: RwSignal<bool>,
     hidden_view: ViewFn,
+    /// "2026-12-22": the search leaves out this year.
+    #[prop(into)]
+    today: String,
     /// Debug pages: the ⋯ menu open.
     #[prop(optional)]
     menu_shown: bool,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let today = StoredValue::new(today);
     let menu = RwSignal::new(menu_shown);
     let menu_row = move |key: &'static str, n: Option<u32>, go: Callback<()>| {
         view! {
@@ -372,8 +385,8 @@ pub fn MediaHomeScreen(
                 {phone.then(|| view! { <InboxBell count=inbox on_click=on_inbox /> })}
             </div>
             {move || (offline.get() && ready.get()).then(|| offline_note(ui.lang.get(), "md-offline"))}
-            {move || (ready.get() && !(phone && hidden.get())).then(|| tools.search.map(|words| view! {
-                <SearchField hint=tr("md-search") value=words clear_label=tr("search-clear") />
+            {move || (ready.get() && !(phone && hidden.get())).then(|| tools.search.map(|search| view! {
+                <SearchBox search=search phone=phone today=today.get_value() />
             }))}
             {segments}
             <Show when=move || phone && hidden.get() fallback=move || view! {
@@ -1031,11 +1044,37 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
         "filterrating" => filter.order.set("rating".into()),
         _ => {}
     }
+    let search = crate::screens::media_search::debug_search(
+        &state,
+        tiles(
+            "s",
+            &[
+                (5, 0),
+                (6, 0),
+                (13, 0),
+                (11, 0),
+                (8, 0),
+                (22, 0),
+                (2, 0),
+                (9, 0),
+                (1, 0),
+                (12, 0),
+                (10, 0),
+                (23, 0),
+            ],
+        ),
+    );
+    let results = move || {
+        use crate::screens::media_search::PictureResults;
+        view! {
+            <PictureResults search=search phone=false thumbs=thumbs on_open=Callback::new(|_| ()) on_retry=nothing />
+        }
+    };
     let tools = MediaTools {
         upload: Some(nothing),
         review: Some(Callback::new(|_| ())),
         hidden: Some(nothing),
-        search: Some(RwSignal::new(String::new())),
+        search: Some(search),
         filter: Some(filter),
         export: Some(nothing),
         tags: Some((3, nothing)),
@@ -1088,7 +1127,7 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
             <MediaHomeScreen state=Signal::derive(move || home_state.get_value()) phone=phone offline=offline && !album
                 tools=tools open=beside.then(|| "e".to_string()) thumbs=thumbs on_album=Callback::new(|_| ())
                 no_posts=Some(4u32) on_no_posts=nothing on_retry=nothing inbox=3u32 on_inbox=nothing menu_shown=menu
-                hidden=hidden hidden_view=ViewFn::from(move || hidden_view(true)) />
+                hidden=hidden hidden_view=ViewFn::from(move || hidden_view(true)) today="2026-12-09" />
         }
     };
     let pc = use_pc();
@@ -1096,6 +1135,15 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
         <Show when=move || pc.get() fallback=move || {
             if album {
                 return view! { <div class="edit-phone">{one(true)}</div> }.into_any();
+            }
+            if search.open.get() {
+                use crate::screens::media_search::SearchPage;
+                return view! {
+                    <div class="edit-phone">
+                        <SearchPage search=search today="2026-12-09" thumbs=thumbs on_open=Callback::new(|_| ()) on_retry=nothing />
+                    </div>
+                }
+                .into_any();
             }
             view! {
                 <PhoneShell who=Signal::stored(Who::PowerHolder) selected=RwSignal::new(TabId::Manage) bare=true
@@ -1108,7 +1156,9 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
                 selected=RwSignal::new("media")>
                 <div class="md">
                     {list(false)}
-                    <Show when=move || hidden.get() fallback=move || beside.then(|| one(false))>{hidden_view(false)}</Show>
+                    <Show when=move || search.terms.with(Vec::is_empty) fallback=results>
+                        <Show when=move || hidden.get() fallback=move || beside.then(|| one(false))>{hidden_view(false)}</Show>
+                    </Show>
                 </div>
             </PcShell>
         </Show>

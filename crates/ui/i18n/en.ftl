@@ -2030,3 +2030,15 @@ mf-line-order = { $words }. { $what }
 mf-group = { $rating }, { $what }
 mf-no-match = No pictures match
 mf-without = Without { $name }
+
+# P5.13 Search pictures
+ms-title = Search
+ms-people = People
+ms-sessions = Sessions
+ms-dates = Dates
+ms-nothing = Nothing found
+ms-error = The search didn’t work
+ms-all = All of them
+ms-any = Any of them
+ms-none-all = No pictures with all of these
+ms-show-any = Show any of them

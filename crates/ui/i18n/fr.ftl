@@ -2048,3 +2048,15 @@ mf-line-order = { $words }. { $what }
 mf-group = { $rating }, { $what }
 mf-no-match = Aucune photo ne correspond
 mf-without = Sans { $name }
+
+# P5.13 Search pictures
+ms-title = Rechercher
+ms-people = Personnes
+ms-sessions = Séances
+ms-dates = Dates
+ms-nothing = Aucun résultat
+ms-error = La recherche n’a pas marché
+ms-all = Toutes
+ms-any = N’importe laquelle
+ms-none-all = Aucune photo avec tout cela
+ms-show-any = Afficher n’importe laquelle
