@@ -77,11 +77,26 @@ Decisions taken (overrule any):
 - Pages opened inside People, Settings and Club (titles, powers, fonts, past boards) don't have their own address yet.
 - **Tried only with sample data,** not with two real accounts.
 
+## Published workshops stay in Workshop management (you, 23 Dec): done
+- **Published** lists every posted workshop, with its next session and how many people applied. Tap it to open and edit it.
+- **Archive** shows under a workshop once its last session is over. If nobody archives it, it archives itself 30 days after.
+- **An archived workshop leaves** the list, the timetable, the search and its page. Whoever applied, and whoever works on it, still sees it. Its pictures stay in Media.
+- **Archive 3**, beside Published, opens the archive, with Bring back under each one. Undo shows right after either.
+
+To see: `#wm-full`, `#wm-archive`, `#wm-archived`, `#wm-archivefailed`, `#wm-archiveempty` (add `-phone`, `-ar`).
+
+Decisions taken (overrule any):
+- A workshop with sessions ahead can't be archived. Adding a session to an archived one brings it back.
+- One you brought back stays until someone archives it.
+- The search's Past filter now only finds workshops that aren't archived, plus the ones you applied to.
+- **Tried only with sample data.**
+
 ## You asked in Media (23 Dec): next after Export, in Figma first
 - **Done, 23 Dec: a back arrow on PC** in Review and on a picture.
 - **Folders, with folders inside folders,** tied to no workshop. Pick one in Upload pictures, or upload from inside it.
 - **Photographer:** find any member, and names typed before are offered again. Today it's the media team, or Other with a name that isn't kept.
-- **All pictures of the club in one place, filtered** (you, later on 23 Dec): several ratings at once, and several sources at once (folders, workshops, events).
+- **All pictures of the club in one place, filtered** (you, twice on 23 Dec): everything until you filter, then several ratings at once, and several workshops, events and folders at once.
+- **Delete a picture or a video** (you, 23 Dec), one or several; its file goes from the club Drive too. Only Hide was planned.
 - **The pages behind the ⋯ menu** (people who don't want to appear, upload limits) brought to the same style as the new views (you, 23 Dec).
 - **Who can see it: Specific people,** chosen by name. Today it's everyone who sees the album, the board, the media team or the app admin.
 

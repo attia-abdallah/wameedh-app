@@ -17,7 +17,7 @@ insert into public.workshops (id, name, slug, summary, audience, published_at, s
 insert into public.workshop_sessions (workshop, position, day, starts, title) values
   ('00000000-0000-7000-8000-0000000050a1', 1, '2030-01-08', '14:00', 'Blink'),
   ('00000000-0000-7000-8000-0000000050a1', 2, '2030-01-10', '14:00', 'Sensors'),
-  ('00000000-0000-7000-8000-0000000050a4', 1, '2020-01-08', '14:00', null);
+  ('00000000-0000-7000-8000-0000000050a4', 1, current_date - 20, '14:00', null);
 
 set local role anon;
 select is(public.workshop_page('open-day-50') ->> 'name', 'Open day 50', 'a visitor opens what anyone can see');

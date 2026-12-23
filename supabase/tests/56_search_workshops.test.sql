@@ -11,17 +11,20 @@ values
 insert into public.workshops (id, name, summary, default_room, published_at) values
   ('00000000-0000-7000-8000-0000000056a1', 'Électronique zq56', 'Blink an LED', 'A103', now()),
   ('00000000-0000-7000-8000-0000000056a2', 'Old zq56', null, 'B12', now()),
+  -- Archived by itself, 30 days after its last session: nobody finds it (23 Dec).
+  ('00000000-0000-7000-8000-0000000056a4', 'Ancient zq56', null, 'B12', now()),
   ('00000000-0000-7000-8000-0000000056a3', 'Draft zq56', null, null, null);
 insert into public.workshop_sessions (workshop, position, day, title) values
   ('00000000-0000-7000-8000-0000000056a1', 1, (now() at time zone 'Africa/Algiers')::date, 'Soldering'),
-  ('00000000-0000-7000-8000-0000000056a2', 1, (now() at time zone 'Africa/Algiers')::date - 90, null);
+  ('00000000-0000-7000-8000-0000000056a2', 1, (now() at time zone 'Africa/Algiers')::date - 20, null),
+  ('00000000-0000-7000-8000-0000000056a4', 1, (now() at time zone 'Africa/Algiers')::date - 90, null);
 
 set local role anon;
 select is(jsonb_array_length(public.search_workshops('zq56')), 0, 'a visitor does not see what is for accounts');
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000005601", "role": "authenticated"}';
-select is(jsonb_array_length(public.search_workshops('zq56')), 2, 'published ones only');
+select is(jsonb_array_length(public.search_workshops('zq56')), 2, 'published ones only, without the archived');
 select is(public.search_workshops('zq56') -> 0 ->> 'name', 'Électronique zq56', 'those to come first');
 select is(public.search_workshops('zq56') -> 1 ->> 'past', 'true', 'then the past ones');
 select is(jsonb_array_length(public.search_workshops('ELECTRONIQUE zq56')), 1, 'capitals and accents do not matter');

@@ -49,6 +49,29 @@ impl Draft {
     }
 }
 
+/// A published workshop in Workshop management, or in its archive.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
+pub struct PublishedRow {
+    pub id: String,
+    pub name: String,
+    /// Its last session is over, or it never had a day.
+    #[serde(default)]
+    pub done: bool,
+    /// Its last day.
+    #[serde(default)]
+    pub last: Option<String>,
+    /// Its next session's day and time.
+    #[serde(default)]
+    pub next: Option<String>,
+    #[serde(default)]
+    pub starts: Option<String>,
+    #[serde(default)]
+    pub applied: u32,
+    /// Edits it: may archive it once it's done, or bring it back.
+    #[serde(default)]
+    pub can_archive: bool,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
 pub struct Management {
     /// Holds the workshops power (edit): New workshop shows.
@@ -56,6 +79,12 @@ pub struct Management {
     pub can_create: bool,
     #[serde(default)]
     pub drafts: Vec<Draft>,
+    /// What comes next first, then what is done.
+    #[serde(default)]
+    pub published: Vec<PublishedRow>,
+    /// Latest first.
+    #[serde(default)]
+    pub archive: Vec<PublishedRow>,
     /// The missing parts I was sent, latest first.
     #[serde(default)]
     pub tickets: Vec<MyTicket>,
@@ -785,6 +814,22 @@ impl Supa {
         self.rpc(session, "delete_draft", json!({ "workshop": id }))
             .await
             .map(|_| ())
+    }
+
+    /// Archives a published workshop that is done, or brings it back.
+    pub async fn archive_workshop(
+        &self,
+        session: &Session,
+        id: &str,
+        archived: bool,
+    ) -> Result<(), ErrorCode> {
+        self.rpc(
+            session,
+            "archive_workshop",
+            json!({ "workshop": id, "archived": archived }),
+        )
+        .await
+        .map(|_| ())
     }
 
     pub async fn workshop_editor(&self, session: &Session, id: &str) -> Result<Editor, ErrorCode> {

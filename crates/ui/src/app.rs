@@ -4622,6 +4622,8 @@ fn AppShell(
         NewState, NewWorkshopSheet, WmState, WorkshopManagement,
     };
     let wm_state = RwSignal::new(WmState::Loading);
+    let wm_archive = RwSignal::new(false);
+    let wm_archived = RwSignal::new(None::<crate::screens::workshop_management::Archived>);
     let nw_open = RwSignal::new(false);
     let nw_state = RwSignal::new(NewState::Typing);
     let nw_name = RwSignal::new(String::new());
@@ -4639,6 +4641,28 @@ fn AppShell(
             }
         });
     };
+    // Archive, Bring back, or Undo of either: said at the top once the list is read again.
+    let archive_workshop = Callback::new(move |(id, name, archived): (String, String, bool)| {
+        wm_archived.set(None);
+        leptos::task::spawn_local(async move {
+            let (supa, s) = (crate::session::supa(), account.session.get_untracked());
+            let mut got = Err(wameedh_core::ErrorCode::D503);
+            if let (Some(supa), Some(s)) = (supa, s) {
+                got = supa.archive_workshop(&s, &id, archived).await;
+                if got.is_ok()
+                    && let Ok(m) = supa.workshop_management(&s).await
+                {
+                    wm_state.set(WmState::Ready(m));
+                }
+            }
+            wm_archived.set(Some(crate::screens::workshop_management::Archived {
+                id,
+                name,
+                archived,
+                failed: got.err(),
+            }));
+        });
+    });
     // P1.12 Workshop editor and P1.13 Basics: a draft opened from the list.
     use crate::screens::workshop_editor::{
         AudienceForm, BasicsForm, BasicsState, WeState, WorkshopEditor,
@@ -5336,10 +5360,17 @@ fn AppShell(
                         we_tickets.open_draft(name);
                         load_part_tickets(id);
                     })
+                    archive_open=wm_archive archived=wm_archived on_archive=archive_workshop
                     deleted=deleted_draft on_undo=Callback::new(move |_| deleted_draft.set(None))
                     on_open=Callback::new(move |id: String| {
                         let name = match wm_state.get_untracked() {
-                            WmState::Ready(m) => m.drafts.into_iter().find(|d| d.id == id).map(|d| d.name),
+                            WmState::Ready(m) => m
+                                .drafts
+                                .into_iter()
+                                .map(|d| (d.id, d.name))
+                                .chain(m.published.into_iter().chain(m.archive).map(|w| (w.id, w.name)))
+                                .find(|d| d.0 == id)
+                                .map(|d| d.1),
                             _ => None,
                         };
                         open_editor(id, name.unwrap_or_default());
@@ -7364,7 +7395,9 @@ fn AppShell(
                     "people" => person_open.get().map_or(Place::Section(key), Place::Person),
                     "workshop-management" => we_open
                         .get()
-                        .map_or(Place::Section(key), |(id, _)| Place::Draft(id)),
+                        .map(|(id, _)| Place::Draft(id))
+                        .or_else(|| wm_archive.get().then_some(Place::WorkshopArchive))
+                        .unwrap_or(Place::Section(key)),
                     "media" => {
                         if mu_open.get() {
                             Place::Upload
@@ -7488,6 +7521,7 @@ fn AppShell(
                                 }
                                 if !matches!(place, Place::Draft(_)) {
                                     we_open.set(None);
+                                    wm_archive.set(place == Place::WorkshopArchive);
                                 }
                                 if place.tool() == Some(Tool::Media) {
                                     mu_open.set(place == Place::Upload);

@@ -1630,6 +1630,25 @@ wt-only = { $n ->
 wt-parts-title = Tickets for { $name }
 wt-not-sent = Not sent
 wt-done = Done
+wm-published = Published
+wm-published-none = No workshop is published right now.
+wm-next = Next session { $day }
+wm-ended = Ended { $day }
+wm-no-days = No session has a day yet
+wm-applied = { $n ->
+    [one] 1 person applied
+   *[other] { $n } people applied
+}
+wm-do-archive = Archive
+wm-bring-back = Bring back
+wm-archive = Archive
+wm-archive-n = Archive { $n }
+wm-archive-empty = Nothing archived
+wm-archive-empty-body = A workshop comes here 30 days after its last session, or as soon as you archive it.
+wm-archived = { $name } archived.
+wm-back = { $name } is back in Published.
+wm-archive-failed = { $name } wasn’t archived. Try again. Error { $code }
+wm-back-failed = { $name } wasn’t brought back. Try again. Error { $code }
 wm-send = Send tickets
 wt-sent = Sent { $day }
 wt-change = Change who

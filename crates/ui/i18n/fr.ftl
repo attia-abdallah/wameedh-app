@@ -1627,6 +1627,25 @@ wt-only = { $n ->
 wt-parts-title = Tickets de { $name }
 wt-not-sent = Pas envoyé
 wt-done = Terminé
+wm-published = Publiés
+wm-published-none = Aucun atelier n’est publié en ce moment.
+wm-next = Prochaine séance { $day }
+wm-ended = Terminé { $day }
+wm-no-days = Aucune séance n’a encore de date
+wm-applied = { $n ->
+    [one] 1 candidature
+   *[other] { $n } candidatures
+}
+wm-do-archive = Archiver
+wm-bring-back = Remettre
+wm-archive = Archives
+wm-archive-n = Archives { $n }
+wm-archive-empty = Rien dans les archives
+wm-archive-empty-body = Un atelier arrive ici 30 jours après sa dernière séance, ou dès que vous l’archivez.
+wm-archived = { $name } archivé.
+wm-back = { $name } est de nouveau dans Publiés.
+wm-archive-failed = { $name } n’a pas été archivé. Réessayez. Erreur { $code }
+wm-back-failed = { $name } n’a pas été remis. Réessayez. Erreur { $code }
 wm-send = Envoyer des tickets
 wt-sent = Envoyé { $day }
 wt-change = Changer de personne
