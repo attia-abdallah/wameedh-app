@@ -41,6 +41,16 @@ pub(crate) fn plain(s: &str) -> String {
         .collect()
 }
 
+/// Writing one's own in the search field of a menu.
+#[derive(Clone, Copy)]
+pub struct OwnChoice {
+    /// The last row for what is typed, "Add “Alumni”" (and a line under it); None when the
+    /// menu has it already.
+    pub offer: Callback<String, Option<String>>,
+    /// The row was picked: what was typed becomes a choice, ticked.
+    pub add: Callback<String>,
+}
+
 #[component]
 pub fn ChoiceMenu(
     /// The control's name: the sheet's title on a phone, the list's label everywhere.
@@ -69,6 +79,12 @@ pub fn ChoiceMenu(
     /// Under the rows when several can be picked: "24 picked".
     #[prop(optional)]
     picked_line: Option<Callback<usize, String>>,
+    /// The rows keep their order while searching has nothing typed.
+    #[prop(optional)]
+    still: bool,
+    /// What is typed can be added to the choices.
+    #[prop(optional_no_strip)]
+    own: Option<OwnChoice>,
     /// A list of actions (a ⋯ menu): picking one runs it, and `value` stays as it was: the
     /// row it names is ticked.
     #[prop(optional, into)]
@@ -101,25 +117,64 @@ pub fn ChoiceMenu(
             open.set(false);
         }
     };
-    let rows = move |tall: bool| {
+    let there = move || {
         let mut all = options.get();
-        if search.is_some() {
-            let words: Vec<String> = plain(&query.get())
-                .split_whitespace()
-                .map(str::to_string)
-                .collect();
-            if words.is_empty() {
-                let picked = value.with(|v| split_many(v));
-                all.sort_by_key(|(v, _)| !picked.contains(v));
-            } else {
-                all.retain(|(_, l)| {
-                    let l = plain(l);
-                    words.iter().all(|w| l.contains(w.as_str()))
-                });
-            }
-            all.truncate(50);
+        if search.is_none() {
+            return all;
         }
-        all.into_iter()
+        let words: Vec<String> = plain(&query.get())
+            .split_whitespace()
+            .map(str::to_string)
+            .collect();
+        if !words.is_empty() {
+            all.retain(|(_, l)| {
+                let l = plain(l);
+                words.iter().all(|w| l.contains(w.as_str()))
+            });
+        } else if !still {
+            let picked = value.with(|v| split_many(v));
+            all.sort_by_key(|(v, _)| !picked.contains(v));
+        }
+        all.truncate(50);
+        all
+    };
+    let words = |l: String| match l.split_once('\n') {
+        Some((a, b)) => view! {
+            <span class="menu-two"><span>{a.to_string()}</span>
+                <span class="t-caption menu-sub">{b.to_string()}</span></span>
+        }
+        .into_any(),
+        None => view! { <span>{l}</span> }.into_any(),
+    };
+    // Typing goes on where it was: the row that was picked is gone.
+    let add = move |ev: &web_sys::Event| {
+        let Some(own) = own else { return };
+        let typed = query.get_untracked();
+        if own.offer.run(typed.clone()).is_none() {
+            return;
+        }
+        own.add.run(typed);
+        query.set(String::new());
+        let field = ev
+            .target()
+            .and_then(|e| e.dyn_into::<web_sys::Element>().ok())
+            .and_then(|e| e.closest(".menu, .sheet").ok().flatten())
+            .and_then(|e| e.query_selector(".menu-search").ok().flatten())
+            .and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok());
+        if let Some(f) = field {
+            let _ = f.focus();
+        }
+    };
+    let own_row = move |tall: bool| {
+        let offered = own?.offer.run(query.get())?;
+        Some(view! {
+            <button type="button" role="option" class="menu-row menu-row-add t-body" class:menu-row-tall=tall
+                aria-selected="false" on:click=move |ev| add(&ev)>{words(offered)}</button>
+        })
+    };
+    let rows = move |tall: bool| {
+        let all = there()
+            .into_iter()
             .map(|(v, l)| {
                 let chosen = {
                     let v = v.clone();
@@ -136,18 +191,13 @@ pub fn ChoiceMenu(
                     <button type="button" role="option" class="menu-row t-body" class:menu-row-tall=tall
                         aria-selected=move || if chosen() { "true" } else { "false" }
                         on:click=move |_| pick(v2.clone())>
-                        {match l.split_once('\n') {
-                            Some((a, b)) => view! {
-                                <span class="menu-two"><span>{a.to_string()}</span>
-                                    <span class="t-caption menu-sub">{b.to_string()}</span></span>
-                            }.into_any(),
-                            None => view! { <span>{l}</span> }.into_any(),
-                        }}
+                        {words(l)}
                         <IconView icon=Icon::Check size=20 />
                     </button>
                 }
             })
-            .collect_view()
+            .collect_view();
+        view! { {all}{own_row(tall)} }
     };
 
     // Focus the chosen row when the menu opens, so the keyboard starts there.
@@ -252,7 +302,13 @@ pub fn ChoiceMenu(
                 <input class="menu-search t-body" type="search" autocomplete="off"
                     placeholder=move || ph.get() aria-label=move || ph.get()
                     prop:value=move || query.get()
-                    on:input=move |ev| query.set(event_target_value(&ev)) />
+                    on:input=move |ev| query.set(event_target_value(&ev))
+                    on:keydown=move |ev| {
+                        if ev.key() == "Enter" && own.is_some() {
+                            ev.prevent_default();
+                            add(&ev);
+                        }
+                    } />
             }
         })
     };

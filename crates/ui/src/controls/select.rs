@@ -4,9 +4,11 @@
 
 use leptos::prelude::*;
 
-use super::menu::ChoiceMenu;
+use super::menu::{ChoiceMenu, OwnChoice};
 use super::text_field::next_id;
+use crate::app::Ui;
 use crate::icons::{Icon, IconView};
+use crate::screens::contacts::comma;
 use crate::screens::shell::use_pc;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -31,10 +33,17 @@ pub fn Select(
     /// Picking a row runs this instead of writing `value`, which stays the row ticked.
     #[prop(optional)]
     on_pick: Option<Callback<String>>,
+    /// A search field over the rows, with this placeholder; the rows keep their order.
+    #[prop(optional, into)]
+    search: Option<Signal<String>>,
+    /// What is typed there can be added to the choices.
+    #[prop(optional)]
+    own: Option<OwnChoice>,
     /// What the box says instead of the chosen row's words.
     #[prop(optional, into)]
     shown: Signal<Option<String>>,
 ) -> impl IntoView {
+    let ui = expect_context::<Ui>();
     let id = next_id("select");
     let note_id = format!("{id}-note");
     let has_error = move || error.with(Option::is_some);
@@ -61,7 +70,7 @@ pub fn Select(
                 .filter(|o| picked.contains(&o.value))
                 .map(|o| o.label)
                 .collect::<Vec<_>>()
-                .join(", ");
+                .join(comma(ui.lang.get()));
         }
         options
             .get()
@@ -91,11 +100,15 @@ pub fn Select(
                     <span class="field-input">{chosen}</span>
                     <IconView icon=Icon::ChevronDown size=20 />
                 </button>
-                {match on_pick {
-                    Some(run) => view! {
+                {match (on_pick, search) {
+                    (Some(run), _) => view! {
                         <ChoiceMenu title=label options=pairs value=value open=open phone=phone wide=true on_pick=run />
                     }.into_any(),
-                    None => view! {
+                    (None, Some(ph)) => view! {
+                        <ChoiceMenu title=label options=pairs value=value open=open phone=phone wide=true many=many
+                            search=ph still=true own=own />
+                    }.into_any(),
+                    (None, None) => view! {
                         <ChoiceMenu title=label options=pairs value=value open=open phone=phone wide=true many=many />
                     }.into_any(),
                 }}

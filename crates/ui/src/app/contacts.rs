@@ -199,9 +199,8 @@ pub fn start(nav: Nav) -> Section {
         picker.saving.set(true);
         picker.failed.set(None);
         leptos::task::spawn_local(async move {
-            let ids: Vec<_> = who.iter().map(|r| r.id.clone()).collect();
             let got = match account.server() {
-                Ok((supa, s)) => supa.share_contact(&s, &id, &ids).await,
+                Ok((supa, s)) => supa.share_contact(&s, &id, &who).await,
                 Err(code) => Err(code),
             };
             picker.saving.set(false);

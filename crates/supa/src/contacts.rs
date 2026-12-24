@@ -19,6 +19,9 @@ pub struct Book {
     /// The last added first.
     #[serde(default)]
     pub entries: Vec<Entry>,
+    /// The titles a contact can be shared with; whoever changes none gets none.
+    #[serde(default)]
+    pub titles: Vec<GroupTitle>,
     /// The app admin only.
     #[serde(default)]
     pub manage: Option<Manage>,
@@ -77,16 +80,24 @@ pub struct Entry {
     pub years: Vec<Year>,
     /// The first written first.
     pub notes: Vec<Note>,
+    /// People, then titles.
     pub shared: Vec<Reader>,
+    /// The titles as the database says them: they are read into `shared`.
+    pub shared_titles: Vec<GroupTitle>,
+    /// Names of groups to make with it; the app admin's.
+    pub new_groups: Vec<String>,
     /// Comes with club tickets (P7.12).
     pub tickets: Vec<String>,
 }
 
-/// Someone it is shared with, and their title.
+/// Someone it is shared with, and their title; or a title, for everyone who holds it.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Reader {
     pub id: String,
     pub name: String,
+    /// `id` and `name` are a title's: whoever holds it reads it.
+    #[serde(default)]
+    pub everyone: bool,
     #[serde(default)]
     pub title: Option<String>,
     #[serde(default)]
@@ -171,10 +182,42 @@ pub struct GroupTitle {
     pub builtin: Option<String>,
 }
 
+impl From<GroupTitle> for Reader {
+    fn from(t: GroupTitle) -> Self {
+        Self {
+            id: t.id,
+            name: t.name,
+            everyone: true,
+            title: None,
+            builtin: t.builtin,
+        }
+    }
+}
+
+impl Entry {
+    /// The titles it is shared with join the people.
+    fn readers(mut self) -> Self {
+        let titles = std::mem::take(&mut self.shared_titles);
+        self.shared.extend(titles.into_iter().map(Reader::from));
+        self
+    }
+}
+
+/// The ids of the people, then those of the titles.
+fn ids(shared: &[Reader]) -> (Vec<&str>, Vec<&str>) {
+    let of = |everyone: bool| {
+        let all = shared.iter().filter(move |r| r.everyone == everyone);
+        all.map(|r| r.id.as_str()).collect()
+    };
+    (of(false), of(true))
+}
+
 impl Supa {
     pub async fn contacts_book(&self, session: &Session) -> Result<Book, ErrorCode> {
         let v = self.rpc(session, "contacts_book", json!({})).await?;
-        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+        let mut b: Book = serde_json::from_value(v).map_err(|_| ErrorCode::D500)?;
+        b.entries = b.entries.into_iter().map(Entry::readers).collect();
+        Ok(b)
     }
 
     /// Makes the group when it has no id yet. D-409: another group has this name.
@@ -204,7 +247,7 @@ impl Supa {
     ) -> Result<String, ErrorCode> {
         let entry = json!({
             "id": (!e.id.is_empty()).then_some(&e.id), "kind": e.kind, "name": e.name,
-            "groups": e.groups, "organisation_name": e.organisation_name, "role": e.role,
+            "groups": e.groups, "new_groups": e.new_groups, "organisation_name": e.organisation_name, "role": e.role,
             "phone": e.phone, "email": e.email, "met": e.met, "speciality": e.speciality,
             "interests": e.interests, "about": e.about, "how": e.how, "parts": e.parts,
             "years": e.years.iter().map(|y| json!({ "year": y.year, "what": y.what })).collect::<Vec<_>>(),
@@ -213,12 +256,12 @@ impl Supa {
             .iter()
             .map(|(id, body)| json!({ "id": id, "body": body }))
             .collect();
-        let people: Vec<_> = e.shared.iter().map(|r| &r.id).collect();
+        let (people, titles) = ids(&e.shared);
         let v = self
             .rpc(
                 session,
                 "save_contact",
-                json!({ "entry": entry, "notes": notes, "people": people }),
+                json!({ "entry": entry, "notes": notes, "people": people, "titles": titles }),
             )
             .await?;
         v.as_str().map(str::to_string).ok_or(ErrorCode::D500)
@@ -244,12 +287,13 @@ impl Supa {
         &self,
         session: &Session,
         id: &str,
-        people: &[String],
+        shared: &[Reader],
     ) -> Result<(), ErrorCode> {
+        let (people, titles) = ids(shared);
         self.rpc(
             session,
             "share_contact",
-            json!({ "id": id, "people": people }),
+            json!({ "id": id, "people": people, "titles": titles }),
         )
         .await
         .map(|_| ())
@@ -378,6 +422,7 @@ mod tests {
                   "added_on": "2026-12-07", "groups": ["g"], "edit": true, "mine": true,
                   "parts": [{ "kind": "date", "label": "Birthday", "value": "1990-03-14" }, { "label": "Speaks", "value": "French" }],
                   "shared": [{ "id": "p", "name": "Rami Ziani", "title": "Media team", "builtin": "media_team" }],
+                  "shared_titles": [{ "id": "t", "name": "Learning department", "builtin": "learning" }],
                   "notes": [{ "on": "2026-12-08", "body": "Wants a visit" }] },
                 { "id": "b", "kind": "organisation", "name": "Brandt", "added_on": "2026-12-07",
                   "years": [{ "year": 2025, "what": "40 000 DA" }] }
@@ -390,6 +435,10 @@ mod tests {
         assert_eq!(b.entries[0].parts[0].kind, PartKind::Date);
         assert_eq!(b.entries[0].parts[1].kind, PartKind::Text);
         assert_eq!(b.entries[0].shared[0].name, "Rami Ziani");
+        let e = b.entries[0].clone().readers();
+        assert!(!e.shared[0].everyone && e.shared[1].everyone && e.shared_titles.is_empty());
+        assert_eq!(e.shared[1].name, "Learning department");
+        assert_eq!(ids(&e.shared), (vec!["p"], vec!["t"]));
         assert_eq!(b.entries[1].kind, Kind::Organisation);
         assert_eq!(b.entries[1].years[0].year, 2025);
     }

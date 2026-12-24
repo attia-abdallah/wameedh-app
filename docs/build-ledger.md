@@ -674,6 +674,8 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P7.05 Contact | note not saved | phone | 967:74987 | yes | 23 Dec: `#contact-notenotsaved`; compared |
 | P7.05 Contact | empty note | phone | 967:75123 | yes | 23 Dec: Save on an empty note, pressed in the live test; no address of its own |
 | P7.05 Contact | shared with | phone, pc | 291:41200 / 967:76335 | yes | 23 Dec: `#contact-shared`, `-ar`; compared, the phone sheet in Arabic too; `#contact-find` and `#contact-notshared` are the picker and its error |
+| P7.05 Contact | share with a title | phone, pc | 994:87373 / 994:87125; AR 994:87759 / 994:87511; FR 994:88145 / 994:87897 | yes | 24 Dec: `#contact-sharetitle`, `-ar`, `-fr`; compared in the three languages. Titles are found on the device and come first, so the rows don’t move when people arrive |
+| P7.05 Contact | shared with a title | phone, pc | 994:87456 / 994:87266; AR 994:87842 / 994:87652; FR 994:88228 / 994:88038 | yes | 24 Dec: `#contact-sharedtitle`, `-ar`, `-fr`; compared in the three languages |
 | P7.05 Contact | delete; not deleted | phone, pc | 291:41312, 967:75230 / 967:76037 | yes | 23 Dec: `#contact-delete`, `-ar`, `#contact-notdeleted`; compared |
 | P7.05 Contact | a file, not opened; delete, with files | phone, pc | 980:185566, 980:185674 / 980:185003, 980:185288; AR 980:186966, 980:187053 / 980:186533, 980:186690 | yes | 24 Dec: `#contact-filenotopened`, `#contact-deletefiles`, `-ar`; compared, English and Arabic. Its name saves the file on the device |
 | P7.05 Contact | not found; loading; error; offline | phone | 291:41418, 291:41447, 967:75413, 967:75340 | yes | 23 Dec: `#contact-gone`, `#contact-loading`, `#contact-error`, `#contact-offline`; compared |
@@ -688,6 +690,8 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P7.06 Add an entry | wrong email | phone, pc | 291:41897 / 971:76276 | yes | 23 Dec: `#contact-wrongemail`; compared. The cross stays beside the field, not beside its error |
 | P7.06 Add an entry | no group, no year | phone, pc | 971:77854 / 971:77047 | yes | 23 Dec: `#contact-incomplete`; compared |
 | P7.06 Add an entry | share with | phone, pc | 291:41997 / 971:75852 | yes | 23 Dec: `#contact-sharewith`, `-ar`; compared, the phone sheet in Arabic too |
+| P7.06 Add an entry | a group, written | phone, pc | 994:90457 / 994:89645; AR 994:90651 / 994:90157 | yes | 24 Dec: `#contact-groupwritten`, `-ar`; compared. The search menu of P0.43, as wide as the field; only the app admin is offered to add |
+| P7.06 Add an entry | a group, added | phone, pc | 994:90554 / 994:89901; AR 994:90748 / 994:90307 | yes | 24 Dec: `#contact-groupadded`, `-ar`; compared. The group is made when the contact is saved |
 | P7.06 Add an entry | saving; not saved | phone, pc | 291:42123, 291:42220 / 971:75994, 291:44046 | yes | 23 Dec: `#contact-saving`, `#contact-notsaved`; compared |
 | P7.06 Add an entry | saved | phone, pc | 291:42322 / 971:76543 | yes | 23 Dec: `#contact-saved`; compared |
 | P7.06 Add an entry | offline | phone, pc | 971:77959 / 971:77306 | yes | 23 Dec: `#contact-formoffline`; compared |

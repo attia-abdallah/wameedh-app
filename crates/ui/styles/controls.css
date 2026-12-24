@@ -602,7 +602,15 @@ input.field-input, textarea.field-input { unicode-bidi: plaintext; }
 }
 .menu-search::placeholder { color: var(--copy); }
 .menu-search:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* On a phone its sheet is the raised one, 12/20/32 in, 16 between (852:163038, 994:90457). */
+.sheet:has(> .sheet-content > .menu-search) { background: var(--raised); padding-inline: var(--space-20); padding-block-end: calc(var(--space-32) + env(safe-area-inset-bottom)); }
+.sheet:has(> .sheet-content > .menu-search) .sheet-content { gap: var(--space-16); }
+.sheet .menu-search { margin: 0; }
 .menu-searching .menu-row { block-size: 48px; }
+/* In a Select (994:89645): as wide as it, its rows as they were; the one that adds what is
+   typed has a line under it. */
+.menu-wide.menu-searching { inline-size: 100%; }
+.menu-wide.menu-searching .menu-row:not(.menu-row-add) { block-size: 40px; }
 .menu-two { display: flex; flex-direction: column; min-inline-size: 0; }
 .menu-two > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menu-sub { color: var(--copy); }
