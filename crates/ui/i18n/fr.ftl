@@ -2111,9 +2111,9 @@ gn-count = { $n ->
   }
 gn-typed = « { $typed } »
 gn-from = Tapé par un invité sur { $album }, { $day }
-gn-who = Qui c’est
+gn-who = Qui est-ce
 gn-choose = Choisir une personne
-gn-drop = Supprimer
+gn-drop = Retirer
 gn-confirm = Confirmer
 gn-none = Aucune identification en attente
 gn-on = { $name } est maintenant sur la photo

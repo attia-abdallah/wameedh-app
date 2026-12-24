@@ -274,6 +274,45 @@ pub(crate) fn MediaTile(tile: Tile, thumbs: Thumbs) -> impl IntoView {
 }
 
 /// The albums: a phone's whole tab, or PC's list beside the open album.
+/// The head of a page behind the ⋯ menu (P5.09, P5.11, P5.14): the way back and the title on
+/// one line beside the albums on PC, the title under it on a phone.
+#[component]
+pub(crate) fn PaneHead(
+    #[prop(into)] title: Signal<String>,
+    phone: bool,
+    on_back: Callback<()>,
+    /// Under the title on PC: "3 names typed by guests".
+    #[prop(optional, into)]
+    line: Signal<Option<String>>,
+    /// At the end of the line on PC.
+    #[prop(optional, into)]
+    end: ViewFn,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let back = move || {
+        let label = Signal::derive(move || t(ui.lang.get(), "go-back", None));
+        view! { <IconButton icon=Icon::Back label=label on_click=on_back /> }
+    };
+    if phone {
+        return view! {
+            <nav class="auth-nav give-nav md-pane-nav">{back()}</nav>
+            <h1 class="t-large-title md-pane-title">{title}</h1>
+        }
+        .into_any();
+    }
+    view! {
+        <div class="md-pane-head">
+            {back()}
+            <div class="md-album-text">
+                <h2 class="t-title">{title}</h2>
+                {move || line.get().map(|l| view! { <p class="t-label-regular">{l}</p> })}
+            </div>
+            {end.run()}
+        </div>
+    }
+    .into_any()
+}
+
 #[component]
 pub fn MediaHomeScreen(
     #[prop(into)] state: Signal<MediaState>,
@@ -1194,6 +1233,9 @@ pub fn MediaPreview(
     /// `#folders-` (false) or `#folder-` (true) beside the list.
     #[prop(optional_no_strip)]
     folders: Option<bool>,
+    /// A page behind the ⋯ menu: beside the list on PC, alone on a phone.
+    #[prop(optional_no_strip)]
+    pane: Option<Callback<bool, AnyView>>,
 ) -> impl IntoView {
     use crate::screens::shell::{PcShell, PhoneShell, TabId, Tool, Who, use_pc};
     let thumbs = debug_thumbs();
@@ -1543,7 +1585,7 @@ pub fn MediaPreview(
     let list = move |phone: bool| {
         view! {
             <MediaHomeScreen in_folders=Signal::stored(folders.is_some()) state=Signal::derive(move || home_state.get_value()) phone=phone offline=offline && !album && folders.is_none()
-                tools=tools open=Signal::derive(move || (beside && folders.is_none() && shows.get() == MediaView::Albums).then(|| "e".to_string())) thumbs=thumbs on_album=Callback::new(|_| ())
+                tools=tools open=Signal::derive(move || (beside && folders.is_none() && pane.is_none() && shows.get() == MediaView::Albums).then(|| "e".to_string())) thumbs=thumbs on_album=Callback::new(|_| ())
                 no_posts=Some(4u32) on_no_posts=nothing on_retry=nothing inbox=3u32 on_inbox=nothing menu_shown=menu
                 view=shows all_view=ViewFn::from(move || all_view(true)) hidden_view=ViewFn::from(move || hidden_view(true)) today="2026-12-09" />
         }
@@ -1552,6 +1594,9 @@ pub fn MediaPreview(
     view! {
         <MediaExport ex=ex on_start=ex_start />
         <Show when=move || pc.get() fallback=move || {
+            if let Some(p) = pane {
+                return view! { <div class="edit-phone">{p.run(true)}</div> }.into_any();
+            }
             if folders.is_some() {
                 return view! { <div class="edit-phone">{in_folders(true)}</div> }.into_any();
             }
@@ -1580,6 +1625,7 @@ pub fn MediaPreview(
                     {list(false)}
                     <Show when=move || search.terms.with(Vec::is_empty) fallback=results>
                         {move || match shows.get() {
+                            _ if pane.is_some() => pane.map(|p| p.run(false)),
                             MediaView::Hidden => Some(hidden_view(false).into_any()),
                             MediaView::All => Some(all_view(false).into_any()),
                             MediaView::Albums if folders.is_some() => Some(in_folders(false).into_any()),

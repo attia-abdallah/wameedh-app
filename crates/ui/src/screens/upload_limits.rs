@@ -1,6 +1,6 @@
 //! P5.14 Upload limits (phone 381:33505 to 381:33713, PC 381:33745; R130), from
-//! Media's ⋯ menu. One limit for pictures and one for videos, each off or a size in
-//! MB or GB; the line above says how full the club Drive is, to size them. A limit only
+//! Media's ⋯ menu, beside the albums on PC (24 Dec). One limit for pictures and one for videos, each off or a size in
+//! MB or GB; the line and the bar above say how full the club Drive is, to size them. A limit only
 //! applies to new uploads. For the media settings power; its view part reads only.
 
 use fluent_bundle::FluentArgs;
@@ -9,9 +9,10 @@ use wameedh_core::Lang;
 use wameedh_supa::limits::{DriveSpace, Limit, UploadLimits};
 
 use crate::app::Ui;
-use crate::controls::{Button, IconButton, Select, SelectOption, SkeletonRow, Switch, TextField};
+use crate::controls::{Button, ListCard, Select, SelectOption, SkeletonRow, Switch, TextField};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
+use crate::screens::media::PaneHead;
 use crate::shared::load::{Load, load_error};
 
 pub type LimitsState = Load<UploadLimits>;
@@ -52,6 +53,12 @@ pub fn drive_line(lang: Lang, d: DriveSpace) -> String {
     }
 }
 
+/// How full the Drive is, in percent; nothing when Google gives no total.
+fn percent(d: DriveSpace) -> Option<f64> {
+    let total = d.total.filter(|t| *t > 0)?;
+    Some((d.used as f64 / total as f64 * 1000.0).round().min(1000.0) / 10.0)
+}
+
 /// One kind's switch, size and unit while they are edited.
 #[derive(Clone, Copy)]
 struct Edit {
@@ -81,7 +88,7 @@ impl Edit {
 }
 
 #[component]
-fn LimitCard(
+fn LimitPart(
     title: &'static str,
     edit: Edit,
     tried: RwSignal<bool>,
@@ -105,7 +112,7 @@ fn LimitCard(
         (tried.get() && edit.wrong()).then(|| t(ui.lang.get(), "ul-no-size", None))
     });
     view! {
-        <div class="ul-card">
+        <div class="ul-part">
             <div class="ul-switch">
                 <span class="t-body">{tr(title)}</span>
                 <Switch on=edit.on label=tr(title) disabled=Signal::stored(!can_edit) />
@@ -152,8 +159,10 @@ pub fn UploadLimitsScreen(
             });
         });
         view! {
-            <LimitCard title="ul-pictures" edit=pictures tried=tried can_edit=can_edit />
-            <LimitCard title="ul-videos" edit=videos tried=tried can_edit=can_edit />
+            <ListCard>
+                <LimitPart title="ul-pictures" edit=pictures tried=tried can_edit=can_edit />
+                <LimitPart title="ul-videos" edit=videos tried=tried can_edit=can_edit />
+            </ListCard>
             {can_edit.then(|| view! {
                 <div class:ul-bar=phone><Button label=tr("np-save") busy=busy on_click=save /></div>
             })}
@@ -163,7 +172,7 @@ pub fn UploadLimitsScreen(
         let lang = ui.lang.get();
         match state.get() {
             LimitsState::Loading => view! {
-                <div class="ul-card">{(0..2).map(|_| view! { <SkeletonRow /> }).collect_view()}</div>
+                <ListCard>{(0..2).map(|_| view! { <SkeletonRow /> }).collect_view()}</ListCard>
             }
             .into_any(),
             LimitsState::Error(code) => load_error(lang, "ul-error", code, on_retry),
@@ -192,15 +201,17 @@ pub fn UploadLimitsScreen(
         })
     };
     view! {
-        <div class="ul" class:ul-phone=phone>
-            <nav class="auth-nav give-nav">
-                <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
-            </nav>
-            <h1 class=if phone { "t-large-title ul-title" } else { "t-title ul-title" }>{tr("ul-title")}</h1>
+        <section class=if phone { "ul ul-phone" } else { "ul md-album md-album-pc" }>
+            <PaneHead title=tr("ul-title") phone=phone on_back=on_back />
             {banner}
-            {move || space.get().map(|d| view! { <p class="t-body ul-drive">{drive_line(ui.lang.get(), d)}</p> })}
+            {move || space.get().map(|d| view! {
+                <p class="t-body ul-drive">{drive_line(ui.lang.get(), d)}</p>
+                {percent(d).map(|p| view! {
+                    <div class="ul-used" aria-hidden="true"><span style=format!("inline-size:{p}%")></span></div>
+                })}
+            })}
             {body}
-        </div>
+        </section>
     }
 }
 
@@ -208,7 +219,6 @@ pub fn UploadLimitsScreen(
 #[cfg(debug_assertions)]
 #[component]
 pub fn UploadLimitsPreview(state: String) -> impl IntoView {
-    use crate::screens::shell::{PcShell, Tool, use_pc};
     let both = matches!(state.as_str(), "both" | "nosize");
     let limits = UploadLimits {
         pictures: Limit {
@@ -245,15 +255,9 @@ pub fn UploadLimitsPreview(state: String) -> impl IntoView {
                 on_retry=Callback::new(|_| ()) on_back=Callback::new(|_| ()) />
         }
     };
-    let pc = use_pc();
     view! {
-        <Show when=move || pc.get() fallback=move || screen(true)>
-            <PcShell expanded=RwSignal::new(true)
-                tools=Signal::stored(vec![Tool::People, Tool::WorkshopManagement, Tool::CheckIn, Tool::Media, Tool::Logistics])
-                selected=RwSignal::new("media")>
-                {screen(false)}
-            </PcShell>
-        </Show>
+        <crate::screens::media::MediaPreview state="full".into() album=false
+            pane=Some(Callback::new(move |phone| screen(phone).into_any())) />
     }
 }
 
@@ -282,6 +286,8 @@ mod tests {
             plain(drive_line(Lang::En, d)),
             "Club Drive: 38.4 of 100 GB used"
         );
+        assert_eq!(percent(d), Some(38.4));
+        assert_eq!(percent(DriveSpace { total: None, ..d }), None);
         assert_eq!(
             plain(drive_line(Lang::Fr, d)),
             "Drive du club : 38,4 sur 100 Go utilisés"

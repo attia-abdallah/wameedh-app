@@ -38,12 +38,24 @@ Your words: "deleting an acc should not delete what this acc did or what he uplo
 - **In People** they show as Closed, and the account can't be opened again. Their username stays taken; their email isn't kept.
 - The Delete account page and its two emails now say this, in the three languages (Figma P0.21 too).
 
-## Contacts: starting groups (agent's work, checked 23 Dec, not live yet)
+## Contacts: starting groups (agent's work, live since 24 Dec)
 - **Sponsoring** and **External relations** each read and write their own group. They no longer have the power over all contacts, otherwise each would read the other's.
 - **Speakers:** Learning reads, anyone who writes contacts adds. **Engineers:** the head of projects reads.
 - Only you manage the groups. All of it can be changed in the app.
 
-## Contacts: a contact's page, adding and editing (agent's work, checked 24 Dec, not live yet)
+## Contacts: sharing one with a title (you, 24 Dec; being built)
+- You: "i also want to be able to select shared with certain titles (people with certain title) and all ppl who have that title will see it".
+- **Yes, it's worth it.** A group gives a title every contact in it; one contact could only be shared name by name, and again each time a title changed hands.
+- Whoever holds the title for the whole club sees the contact, from the day they get it until they lose it. They read it, they don't change it. A title held for one event only doesn't count.
+- The same could go in Media's "Specific people" for who sees a picture. Not started: say if you want it there too.
+
+## Contacts: writing your own group (you, 24 Dec; being built)
+- You: "i should not only be locked in to those 4 options u made, i should be able to write my own and it gets added to the options".
+- **Already there:** Contacts, Groups, Add a group.
+- **Being added:** while adding a contact, write a new name in the Groups box and pick it. It's made when you save the contact, and it's then an option everywhere.
+- **Only the app admin can,** because a group decides which titles read and write its contacts, and only the app admin gives powers. A new group starts with no titles; you choose them in Groups. If you want others to make groups too, say so.
+
+## Contacts: a contact's page, adding and editing (agent's work, live since 24 Dec)
 - **Who can change a contact:** whoever added it, or anyone who reads and writes one of its groups. People it is shared with only read it.
 - **Adding someone who is already there** (same name, and same phone or email) completes that contact instead of making a second one. If you can't see the existing one, a second one is made.
 - **A new contact's group** starts as the one you filtered by, else your department's.
@@ -55,7 +67,7 @@ Your words: "deleting an acc should not delete what this acc did or what he uplo
 - **Still coming:** a contact's tickets (once tickets exist).
 - **Changed in Figma to match:** "Company" is now "Organisation", an organisation's line shows only its newest year, and the missing states were drawn in the three languages.
 
-## Logistics: the inventory page (agent's work, checked 23 Dec, not live yet)
+## Logistics: the inventory page (agent's work, live since 24 Dec)
 - **Running low** means 1 or fewer in the cabinet. The Stock filter also has "None in the cabinet".
 - **An item's photo** can be saved, changed and removed (6 seconds to undo); the one before goes to the Drive's trash.
 - **Exporting to CSV** uses the import file's columns, so a list can be exported, corrected and added back.
@@ -250,7 +262,7 @@ Decisions taken (overrule any):
   - The files go to the club Drive's trash, where Google keeps them 30 days. A file Drive doesn't take stays in its album, with "wasn't deleted. Try again."
   - Who: whoever can rate and hide it (the pictures power, edit). The audit log says who deleted it.
   - Not in Figma yet: Figma refused to load its fonts all evening; the frames are to draw. Not tried yet with real files on Drive.
-- **The pages behind the ⋯ menu** (people who don't want to appear, upload limits) brought to the same style as the new views (you, 23 Dec).
+- **The pages behind the ⋯ menu** (people who don't want to appear, upload limits, tags to confirm): built 24 Dec in the style of the new views (you, 23 Dec). On PC they open beside the album list instead of over it, and choosing an album, All, Hidden, Folders or a search leaves them. Each list is one card, both upload limits sit together under the Drive's bar, and what a guest typed is over the box where you say who it is, so it's never cut. To see: `#np-full`, `#ul-full`, `#names-full` (add `-phone`, `-ar`).
 - **Who can see it: Specific people,** chosen by name (you, 23 Dec). **Built 24 Dec,** in Upload, in Review and on a picture:
   - It's the last answer of "Who can see it". It opens a small sheet: search a member, add as many as you want, take one off with the cross, Save. Their names then show in the box.
   - Decided by the agent: the media team still sees the picture, as with the other answers, and the sheet says so once saved. The people you pick see it once it's reviewed and not hidden, even when they couldn't see that workshop. They don't see who else was picked.

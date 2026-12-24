@@ -579,20 +579,20 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.06 Tag people | a guest types a name | phone, pc | 170:22192 / 453:139300 | yes | 22 Dec: `#picture-tagguest`, `-ar`; not compared side by side; tried in a browser |
 | P5.06 Tag people | a guest’s name added | phone, pc | 170:22222 / 453:139508 | yes | 22 Dec: `#picture-tagwaits`; not compared side by side |
 | P5.06 Tag people | people on the picture | phone, pc | 170:22488 / 453:139704 | yes | 22 Dec: `#picture-tagpeople`, `-ar`; compared |
-| P5.09 Tags to confirm | full | phone, pc | 166:5870 / 166:4914 | yes | 22 Dec: `#names-full`, `-ar`; compared; a back arrow on PC |
-| P5.09 Tags to confirm | empty | pc | 166:5387 | yes | 22 Dec: `#names-empty`; not compared side by side |
-| P5.09 Tags to confirm | confirmed | pc | 166:5552 | yes | 22 Dec: `#names-confirmed`, `-ar`; not compared side by side |
-| P5.09 Tags to confirm | error | pc | 166:5710 | yes | 22 Dec: `#names-error`; not compared side by side |
-| P5.11 Don't want to appear in posts | full | phone | 175:101215 | yes | 22 Dec: `#np-full-phone` |
+| P5.09 Tags to confirm | full | phone, pc | 166:5870 / 166:4914 | yes | 22 Dec: `#names-full`, `-ar`; compared; a back arrow on PC. 24 Dec: rebuilt as redrawn |
+| P5.09 Tags to confirm | empty | pc | 166:5387 | yes | 22 Dec: `#names-empty`; not compared side by side. 24 Dec: rebuilt as redrawn, beside the album list |
+| P5.09 Tags to confirm | confirmed | pc | 166:5552 | yes | 22 Dec: `#names-confirmed`, `-ar`; not compared side by side. 24 Dec: rebuilt as redrawn, beside the album list |
+| P5.09 Tags to confirm | error | pc | 166:5710 | yes | 22 Dec: `#names-error`; not compared side by side. 24 Dec: rebuilt as redrawn, beside the album list |
+| P5.11 Don't want to appear in posts | full | phone | 175:101215 | yes | 22 Dec: `#np-full-phone`. 24 Dec: rebuilt as redrawn |
 | P5.11 Don't want to appear in posts | 1 add, find | phone | 175:101269 | yes | 22 Dec: `#np-find-phone` |
 | P5.11 Don't want to appear in posts | 2 add, reason | phone | 175:101317 | yes | 22 Dec: `#np-reason-phone` |
-| P5.11 Don't want to appear in posts | 3 added | phone | 175:101363 | yes | 22 Dec: `#np-added-phone` |
-| P5.11 Don't want to appear in posts | change one | phone | 175:101421 | yes | 22 Dec: `#np-change-phone`. Saving with the switch still on changes nothing, so who set it stays |
+| P5.11 Don't want to appear in posts | 3 added | phone | 175:101363 | yes | 22 Dec: `#np-added-phone`. 24 Dec: rebuilt as redrawn |
+| P5.11 Don't want to appear in posts | change one | phone | 175:101421 | yes | 22 Dec: `#np-change-phone`. Saving with the switch still on changes nothing, so who set it stays. 24 Dec: rebuilt as redrawn |
 | P5.11 Don't want to appear in posts | error | phone | 175:101471 | yes | 22 Dec: `#np-error-phone`. The sheet closes so the message shows; what was typed stays for another try |
 | P5.11 Don't want to appear in posts | empty | phone | 175:101531 | yes | 22 Dec: `#np-empty-phone` |
 | P5.11 Don't want to appear in posts | from a tagged person | phone | 175:101564 | no | waits for the picture page (tags), phase 5 |
-| P5.11 Don't want to appear in posts | full | pc | 175:101613 | yes | 22 Dec: `#np-full` |
-| P5.11 Don't want to appear in posts | add | pc | 175:102073 | yes | 22 Dec: `#np-find`, `#np-reason` |
+| P5.11 Don't want to appear in posts | full | pc | 175:101613 | yes | 22 Dec: `#np-full`. 24 Dec: rebuilt as redrawn, beside the album list |
+| P5.11 Don't want to appear in posts | add | pc | 175:102073 | yes | 22 Dec: `#np-find`, `#np-reason`. 24 Dec: rebuilt as redrawn, beside the album list |
 | P5.12 Filter | choosing | phone, pc | 177:21851 / 177:22185 | yes | 23 Dec: `#album-filter`, `-ar`; compared. Clear and Show stay in sight at the bottom of the phone sheet |
 | P5.12 Filter | filtered | phone, pc | 177:21962 / 177:22464 | yes | 23 Dec: `#album-filtered`; PC compared; tried in a browser |
 | P5.12 Filter | no match | phone | 177:22027 | yes | 23 Dec: `#album-filternone-phone`; compared |
@@ -617,12 +617,12 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.13 Search | two terms, any of them | phone | 190:30450 | yes | 23 Dec: `#media-searchany-phone`; the same page with the other mode lit, not compared side by side |
 | P5.13 Search | no match | phone | 190:30502 | yes | 23 Dec: `#media-searchnone-phone`; compared |
 | P5.13 Search | nothing found, loading, error | phone, pc | not drawn | yes | 23 Dec: `#media-searchnothing`, `-searchloading`, `-searcherror`; built from the same rules |
-| P5.14 Upload limits | full | phone | 381:33505 | yes | 22 Dec: `#ul-full-phone` |
-| P5.14 Upload limits | both limited | phone | 381:33549 | yes | 22 Dec: `#ul-both-phone` |
-| P5.14 Upload limits | error, no size | phone | 381:33605 | yes | 22 Dec: `#ul-nosize-phone` |
-| P5.14 Upload limits | saved | phone | 381:33665 | yes | 22 Dec: `#ul-saved-phone` |
-| P5.14 Upload limits | none limited | phone | 381:33713 | yes | 22 Dec: `#ul-none-phone` |
-| P5.14 Upload limits | full | pc | 381:33745 | yes | 22 Dec: `#ul-full`. Also loading, didn’t load and didn’t save, built from the same rules (not drawn) |
+| P5.14 Upload limits | full | phone | 381:33505 | yes | 22 Dec: `#ul-full-phone`. 24 Dec: rebuilt as redrawn |
+| P5.14 Upload limits | both limited | phone | 381:33549 | yes | 22 Dec: `#ul-both-phone`. 24 Dec: rebuilt as redrawn |
+| P5.14 Upload limits | error, no size | phone | 381:33605 | yes | 22 Dec: `#ul-nosize-phone`. 24 Dec: rebuilt as redrawn |
+| P5.14 Upload limits | saved | phone | 381:33665 | yes | 22 Dec: `#ul-saved-phone`. 24 Dec: rebuilt as redrawn |
+| P5.14 Upload limits | none limited | phone | 381:33713 | yes | 22 Dec: `#ul-none-phone`. 24 Dec: rebuilt as redrawn |
+| P5.14 Upload limits | full | pc | 381:33745 | yes | 22 Dec: `#ul-full`. Also loading, didn’t load and didn’t save, built from the same rules (not drawn). 24 Dec: rebuilt as redrawn, beside the album list |
 | P5.15 Folders | full | phone, pc | 906:59899 / 947:59546 | yes | 23 Dec: `#folders-full`, `-phone` |
 | P5.15 Folders | empty | phone, pc | 906:59998 / 947:59833 | yes | 23 Dec: `#folders-empty`, `-phone` |
 | P5.15 Folders | inside | phone, pc | 906:60107 / 947:60097 | yes | 23 Dec: `#folder-full`, `-phone` |

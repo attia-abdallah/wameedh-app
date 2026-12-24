@@ -2,7 +2,8 @@
 //! 175:102073): the people with that field on, for the media power. The same Yes or no
 //! field as "Filled by admins" on the person's page (P0.31); a reason goes to the log.
 //!
-//! Each row: the name, then the reason and since when, and ⋯; a tap opens "change one"
+//! On PC it opens beside the albums (24 Dec). One card, a row each: the name, then the
+//! reason and since when, and an arrow; a tap opens "change one"
 //! (the switch, who set it, Open their page with the people power, Save). Add a person:
 //! on a phone a sheet to find them, then one for the reason; on PC one dialog with both.
 //! The search is P5.06's: a name, username, student ID, email or phone.
@@ -14,9 +15,10 @@ use wameedh_core::date::Day;
 use wameedh_supa::people::{FoundPerson, NoPosts};
 
 use crate::app::Ui;
-use crate::controls::{Button, ButtonKind, IconButton, Sheet, SkeletonRow, Switch, TextField};
+use crate::controls::{Button, ButtonKind, ListCard, Sheet, SkeletonRow, Switch, TextField};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
+use crate::screens::media::PaneHead;
 use crate::shared::load::{Load, load_error};
 
 pub type NoPostsState = Load<Vec<NoPosts>>;
@@ -111,7 +113,7 @@ pub fn NoPostsScreen(
     on_save: Callback<NoPostsChange>,
     on_open_page: Callback<String>,
     on_retry: Callback<()>,
-    #[prop(optional)] on_back: Option<Callback<()>>,
+    on_back: Callback<()>,
     /// Debug pages: "find", "reason" (Meriem Kaci picked), "change" (the first row).
     #[prop(optional)]
     start: Option<&'static str>,
@@ -246,7 +248,7 @@ pub fn NoPostsScreen(
         let lang = ui.lang.get();
         match state.get() {
             NoPostsState::Loading => view! {
-                <div class="np-list">{(0..4).map(|_| view! { <SkeletonRow /> }).collect_view()}</div>
+                <ListCard>{(0..4).map(|_| view! { <SkeletonRow /> }).collect_view()}</ListCard>
             }
             .into_any(),
             NoPostsState::Error(code) => load_error(lang, "np-error", code, on_retry),
@@ -265,18 +267,18 @@ pub fn NoPostsScreen(
                         let name = n.name.clone();
                         let n2 = n.clone();
                         view! {
-                            <button type="button" class="np-row"
+                            <button type="button" class="row row-button np-row"
                                 on:click=move |_| { still_on.set(true); changing.set(Some(n2.clone())); change_open.set(true) }>
-                                <span class="np-row-text">
-                                    <span class="t-body-strong np-row-name">{name}</span>
+                                <span class="row-text">
+                                    <span class="row-title t-body-strong">{name}</span>
                                     {(!line.is_empty()).then(|| view! { <span class="t-caption np-row-line">{line}</span> })}
                                 </span>
-                                <IconView icon=Icon::More size=20 />
+                                <IconView icon=Icon::Chevron size=20 />
                             </button>
                         }
                     })
                     .collect_view();
-                view! { <div class="np-list">{rows}</div> }.into_any()
+                view! { <ListCard>{rows}</ListCard> }.into_any()
             }
         }
     };
@@ -312,16 +314,9 @@ pub fn NoPostsScreen(
     let ready = move || matches!(state.get(), NoPostsState::Ready(_));
 
     view! {
-        <div class="np" class:np-phone=phone>
-            {on_back.map(|cb| view! {
-                <nav class="auth-nav give-nav">
-                    <IconButton icon=Icon::Back label=tr("go-back") on_click=cb />
-                </nav>
-            })}
-            <div class="np-head">
-                <h1 class=if phone { "t-large-title np-title" } else { "t-title np-title" }>{tr("np-title")}</h1>
-                {move || (!phone && ready()).then(add_button)}
-            </div>
+        <section class=if phone { "np np-phone" } else { "np md-album md-album-pc" }>
+            <PaneHead title=tr("np-title") phone=phone on_back=on_back
+                end=ViewFn::from(move || view! { {move || ready().then(add_button)} }) />
             {banner}
             {list}
             {move || (phone && ready()).then(|| view! { <div class="np-bar">{add_button()}</div> })}
@@ -355,7 +350,7 @@ pub fn NoPostsScreen(
                     (!line.is_empty()).then(|| view! { <p class="t-caption np-set">{line}</p> })
                 }}
             </Sheet>
-        </div>
+        </section>
     }
 }
 
@@ -363,7 +358,6 @@ pub fn NoPostsScreen(
 #[cfg(debug_assertions)]
 #[component]
 pub fn NoPostsPreview(state: String) -> impl IntoView {
-    use crate::screens::shell::{PcShell, Tool, use_pc};
     let list: Vec<NoPosts> = serde_json::from_value(serde_json::json!([
         { "id": "a", "name": "Amina Belkacem", "username": "amina.bk", "reason": "Told the media team during session 2 of Embedded Systems", "set_by": "Rania Saidi", "since": "2026-12-08" },
         { "id": "y", "name": "Yanis Bouzid", "reason": "Email to the club, 3 Nov", "since": "2026-11-03" },
@@ -389,7 +383,6 @@ pub fn NoPostsPreview(state: String) -> impl IntoView {
         _ => None,
     };
     let note = StoredValue::new(note);
-    let pc = use_pc();
     let screen = move |phone: bool| {
         let finder = Finder::new();
         if matches!(start, Some("find" | "reason")) {
@@ -416,15 +409,9 @@ pub fn NoPostsPreview(state: String) -> impl IntoView {
             .into_any(),
         }
     };
-    let screen = StoredValue::new(screen);
     view! {
-        <Show when=move || pc.get() fallback=move || screen.with_value(|s| s(true))>
-            <PcShell expanded=RwSignal::new(true)
-                tools=Signal::stored(vec![Tool::People, Tool::WorkshopManagement, Tool::CheckIn, Tool::Media, Tool::Logistics])
-                selected=RwSignal::new("media")>
-                {screen.with_value(|s| s(false))}
-            </PcShell>
-        </Show>
+        <crate::screens::media::MediaPreview state="full".into() album=false
+            pane=Some(Callback::new(move |phone| screen(phone).into_any())) />
     }
 }
 
