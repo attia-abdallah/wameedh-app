@@ -46,7 +46,8 @@ create table public.contact_entries (
   -- An organisation: what they do, and how they said yes or who to ask.
   about text check (length(about) <= 2000),
   how text check (length(how) <= 4000),
-  -- Parts of the writer's own (R78): [{"kind", "label", "value"}]; kind is text, link or date.
+  -- Parts of the writer's own (R78): [{"kind", "label", "value"}]; kind is text, link, date or
+  -- file (with "file" and "size" too).
   parts jsonb not null default '[]'::jsonb check (jsonb_typeof(parts) = 'array'),
   added_by uuid references public.profiles (id) on delete set null,
   created_at timestamptz not null default now(),

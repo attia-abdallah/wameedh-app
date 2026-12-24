@@ -16,7 +16,7 @@ use crate::app::Ui;
 use crate::controls::menu::{MANY_SEP, split_many};
 use crate::controls::{
     Button, ButtonKind, IconButton, ListCard, ListRow, RowEnd, Select, SelectOption, Sheet,
-    TextArea, TextField,
+    TextArea, TextField, UploadRow, UploadState, stopped, too_large,
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
@@ -39,6 +39,7 @@ pub enum What {
     Years,
     How,
     Link,
+    File,
     Date,
     Own,
 }
@@ -56,16 +57,18 @@ impl What {
                 Speciality,
                 Interests,
                 Link,
+                File,
                 Date,
                 Own,
             ],
-            Kind::Organisation => &[About, Years, How, Phone, Email, Link, Date, Own],
+            Kind::Organisation => &[About, Years, How, Phone, Email, Link, File, Date, Own],
         }
     }
     /// The writer's own parts, as many as they want.
     fn part(self) -> Option<PartKind> {
         match self {
             What::Link => Some(PartKind::Link),
+            What::File => Some(PartKind::File),
             What::Date => Some(PartKind::Date),
             What::Own => Some(PartKind::Text),
             _ => None,
@@ -87,11 +90,29 @@ impl What {
             What::How if gives => "ct-yes",
             What::How => "ct-ask",
             What::Link => "ct-a-link",
+            What::File => "ct-a-file",
             What::Date => "ct-a-date",
             What::Own => "ct-own-field",
         }
     }
 }
+
+/// The biggest file a contact takes, in MB; the server holds to it too.
+const FILE_MB: u32 = 25;
+
+/// A part's file: on its way to the club's Drive, there, or why it isn't.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Sent {
+    pub id: Option<String>,
+    pub size: u64,
+    /// Sent so far, 0 to 100.
+    pub going: Option<u8>,
+    /// The code of what went wrong.
+    pub failed: Option<String>,
+}
+
+/// The file of a part, on its way: where it says so.
+pub type Sending = (RwSignal<Sent>, web_sys::File);
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Row {
@@ -99,7 +120,9 @@ struct Row {
     what: What,
     /// What a part of the writer's own is.
     label: RwSignal<String>,
+    /// A file's name, for a file.
     value: RwSignal<String>,
+    sent: RwSignal<Sent>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -148,6 +171,8 @@ pub struct Form {
     /// The code of a save that failed.
     pub failed: RwSignal<Option<String>>,
     parts_open: RwSignal<bool>,
+    /// Files sent or taken off since the last save: those no contact has go to the trash.
+    pub loose: RwSignal<Vec<String>>,
     next: StoredValue<u32>,
     /// Where it was made: its rows live as long as it does, not as long as what is drawn.
     owner: StoredValue<Option<Owner>>,
@@ -199,6 +224,7 @@ impl Form {
             saving: RwSignal::new(false),
             failed: RwSignal::new(None),
             parts_open: RwSignal::new(false),
+            loose: RwSignal::new(Vec::new()),
             next: StoredValue::new(0),
             owner: StoredValue::new(Owner::current()),
         }
@@ -210,7 +236,11 @@ impl Form {
     }
 
     fn text(&self, v: &str) -> RwSignal<String> {
-        let new = || RwSignal::new(v.to_string());
+        self.signal(v.to_string())
+    }
+
+    fn signal<T: Send + Sync + 'static>(&self, v: T) -> RwSignal<T> {
+        let new = || RwSignal::new(v);
         match self.owner.get_value() {
             Some(o) => o.with(new),
             None => new(),
@@ -218,11 +248,16 @@ impl Form {
     }
 
     fn row(&self, what: What, label: &str, value: &str) {
+        self.file(what, label, value, Sent::default());
+    }
+
+    fn file(&self, what: What, label: &str, value: &str, sent: Sent) {
         let row = Row {
             key: self.key(),
             what,
             label: self.text(label),
             value: self.text(value),
+            sent: self.signal(sent),
         };
         self.rows.update(|r| r.push(row));
     }
@@ -288,8 +323,14 @@ impl Form {
                 PartKind::Link => What::Link,
                 PartKind::Date => What::Date,
                 PartKind::Text => What::Own,
+                PartKind::File => What::File,
             };
-            self.row(what, &p.label, &p.value);
+            let sent = Sent {
+                id: p.file.clone(),
+                size: p.size.unwrap_or_default(),
+                ..Sent::default()
+            };
+            self.file(what, &p.label, &p.value, sent);
         }
     }
 
@@ -347,10 +388,30 @@ impl Form {
 
     /// This contact's form was left half written.
     fn keeps(&self, id: &str) -> bool {
+        let going = || {
+            untrack(|| {
+                self.rows
+                    .with(|r| r.iter().any(|r| r.sent.with(|s| s.going.is_some())))
+            })
+        };
         self.id.with_untracked(|i| i == id)
             && self
                 .before
-                .with_untracked(|b| b.as_ref().is_some_and(|b| *b != self.written()))
+                .with_untracked(|b| b.as_ref().is_some_and(|b| *b != self.written() || going()))
+    }
+
+    /// The form being written still has this file.
+    pub fn has(&self, sent: RwSignal<Sent>) -> bool {
+        self.before.with_untracked(Option::is_some)
+            && self
+                .rows
+                .with_untracked(|r| r.iter().any(|r| r.sent == sent))
+    }
+
+    /// The files to clear away once the form is over: `None` while it is being written.
+    pub fn left_over(&self) -> Option<Vec<String>> {
+        let (over, ids) = (self.before.with(Option::is_none), self.loose.get());
+        (over && !ids.is_empty()).then_some(ids)
     }
 
     fn fits(&self, what: What) -> bool {
@@ -380,6 +441,14 @@ impl Form {
             .iter()
             .filter(|r| r.what == What::Email && self.fits(r.what))
             .all(|r| r.value.with(|v| email_wrong(v).is_none()));
+        // One on its way or refused isn't there yet: it is waited for, or taken off.
+        let files = rows
+            .iter()
+            .filter(|r| r.what == What::File && self.fits(r.what))
+            .all(|r| {
+                r.sent
+                    .with(|s| s.going.is_none() && (s.failed.is_none() || s.id.is_some()))
+            });
         let years = !rows
             .iter()
             .any(|r| r.what == What::Years && self.fits(r.what))
@@ -388,7 +457,11 @@ impl Form {
                 .get()
                 .iter()
                 .all(|y| Self::year_wrong(y) == (None, None));
-        self.name.with(|n| !n.trim().is_empty()) && !self.no_group(writes) && emails && years
+        self.name.with(|n| !n.trim().is_empty())
+            && !self.no_group(writes)
+            && emails
+            && years
+            && files
     }
 
     /// The contact as written, and this person's notes on it.
@@ -406,12 +479,16 @@ impl Form {
             for r in self.rows.get().into_iter().filter(|r| self.fits(r.what)) {
                 let v = r.value.get().trim().to_string();
                 if let Some(kind) = r.what.part() {
-                    if !v.is_empty() {
+                    let sent = r.sent.get();
+                    if !v.is_empty() && (kind != PartKind::File || sent.id.is_some()) {
                         let label = r.label.get().trim().into();
+                        let size = sent.id.is_some().then_some(sent.size);
                         e.parts.push(Part {
                             kind,
                             label,
                             value: v,
+                            file: sent.id,
+                            size,
                         });
                     }
                     continue;
@@ -434,7 +511,7 @@ impl Form {
                             ticket: None,
                         })
                     })),
-                    What::Link | What::Date | What::Own => {}
+                    What::Link | What::File | What::Date | What::Own => {}
                 }
             }
             let mut notes: Vec<_> = self
@@ -475,6 +552,8 @@ pub fn ContactForm(
     phone: bool,
     #[prop(into)] offline: Signal<bool>,
     on_save: Callback<()>,
+    /// Sends a part's file.
+    on_file: Callback<Sending>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |id: &'static str| Signal::derive(move || t(ui.lang.get(), id, None));
@@ -546,7 +625,7 @@ pub fn ContactForm(
         if untrack(|| form.right(writes.get())) {
             on_save.run(());
         } else {
-            focus("[aria-invalid=\"true\"]".into(), 30);
+            focus("[aria-invalid=\"true\"], .ct-file-wrong".into(), 30);
         }
     });
 
@@ -585,6 +664,13 @@ pub fn ContactForm(
     let one = move |r: Row| {
         let name = Signal::derive(move || t(ui.lang.get(), r.what.key(gives.get()), None));
         let remove = Callback::new(move |_| {
+            if let Some(id) = r.sent.with_untracked(|s| s.id.clone()) {
+                form.loose.update(|l| {
+                    if !l.contains(&id) {
+                        l.push(id);
+                    }
+                });
+            }
             form.rows.update(|all| all.retain(|x| x.key != r.key));
             if r.what == What::Years {
                 form.years.set(Vec::new());
@@ -621,6 +707,13 @@ pub fn ContactForm(
                 view! {
                     {what_it_is()}
                     <TextField label=tr("ct-link") value=r.value kind="url" inputmode="url" autocomplete="off" />
+                }
+                .into_any(),
+            ),
+            What::File => part(
+                view! {
+                    {what_it_is()}
+                    <FilePart row=r tried=form.tried on_file=on_file />
                 }
                 .into_any(),
             ),
@@ -783,6 +876,119 @@ pub fn ContactForm(
                 .into_any()
             }}
             <PartsSheet form=form gives=gives on_pick=added />
+        </div>
+    }
+}
+
+/// The file of a part, as every uploader shows it (P1.24): chosen, on its way, there, or
+/// why it isn't.
+#[component]
+fn FilePart(
+    row: Row,
+    #[prop(into)] tried: Signal<bool>,
+    on_file: Callback<Sending>,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let sent = row.sent;
+    let input = NodeRef::<leptos::html::Input>::new();
+    // Kept to send it again.
+    let kept = StoredValue::new_local(None::<web_sys::File>);
+    let choose = Callback::new(move |_: ()| {
+        if let Some(i) = input.get_untracked() {
+            i.click();
+        }
+    });
+    let send = move |f: web_sys::File| {
+        sent.update(|s| {
+            s.failed = None;
+            s.going = Some(0);
+        });
+        on_file.run((sent, f));
+    };
+    let on_pick = move |_| {
+        let Some(i) = input.get_untracked() else {
+            return;
+        };
+        let Some(f) = i.files().and_then(|f| f.get(0)) else {
+            return;
+        };
+        // Picking the same file again must count as a change.
+        i.set_value("");
+        row.value.set(f.name());
+        let size = f.size();
+        sent.set(Sent {
+            size: size as u64,
+            ..Sent::default()
+        });
+        if size > f64::from(FILE_MB) * 1_000_000.0 {
+            sent.update(|s| s.failed = Some("F-413".into()));
+            return;
+        }
+        kept.set_value(Some(f.clone()));
+        send(f);
+    };
+    let again = Callback::new(move |_: ()| match kept.get_value() {
+        Some(f) => send(f),
+        None => choose.run(()),
+    });
+    let state = Signal::derive(move || {
+        let lang = ui.lang.get();
+        let s = sent.get();
+        if let Some(p) = s.going {
+            return UploadState::Uploading(p);
+        }
+        match s.failed.as_deref() {
+            None => UploadState::Saved,
+            Some("F-413") => UploadState::Failed {
+                caption: too_large(lang, FILE_MB, None),
+                retry: false,
+            },
+            Some("F-500") => UploadState::Failed {
+                caption: stopped(lang),
+                retry: true,
+            },
+            Some(code) => {
+                let mut a = FluentArgs::new();
+                a.set("code", whole(code));
+                UploadState::Failed {
+                    caption: t(lang, "ap-file-failed", Some(&a)),
+                    retry: false,
+                }
+            }
+        }
+    });
+    let name = Signal::derive(move || {
+        let mb = sent.with(|s| s.size) as f64 / 1_000_000.0;
+        format!("{}, {:.1} MB", row.value.get(), mb.max(0.1))
+    });
+    let there = Memo::new(move |_| sent.with(|s| *s != Sent::default()));
+    // Nothing chosen yet, or one refused for good.
+    let picks = Memo::new(move |_| {
+        !there.get() || matches!(state.get(), UploadState::Failed { retry: false, .. })
+    });
+    let limit = move || {
+        let mut a = FluentArgs::new();
+        a.set("n", FILE_MB);
+        t(ui.lang.get(), "ct-file-limit", Some(&a))
+    };
+    let waits = move || tried.get() && sent.with(|s| s.going.is_some());
+    let wrong = move || tried.get() && sent.with(|s| s.going.is_some() || s.failed.is_some());
+    view! {
+        <div class="ct-file" class:ct-file-wrong=wrong tabindex="-1">
+            <input type="file" hidden node_ref=input on:change=on_pick />
+            <Show when=move || there.get()>
+                <UploadRow name=name state=state on_retry=again />
+            </Show>
+            <Show when=waits>
+                <p class="field-note t-caption field-note-error" role="alert">{move || t(ui.lang.get(), "ct-file-wait", None)}</p>
+            </Show>
+            <Show when=move || picks.get()>
+                <div class="af-file-pick">
+                    <Button label=Signal::derive(move || t(ui.lang.get(), "af-choose", None))
+                        kind=ButtonKind::Secondary on_click=choose />
+                    <span class="t-caption af-help">{limit}</span>
+                </div>
+            </Show>
         </div>
     }
 }
@@ -1016,6 +1222,55 @@ impl Form {
         }
         self.shared.set(vec![abdallah]);
         match state {
+            "file" | "filerefused" => {
+                self.kind.set(Kind::Organisation);
+                self.name.set("Brandt Algérie".into());
+                self.groups.set("sponsoring".into());
+                let sent = |size: u64| Sent {
+                    size,
+                    ..Sent::default()
+                };
+                let agreement = say("The agreement", "الاتفاقية");
+                let catalogue = say("Their catalogue", "دليل منتجاتهم");
+                if state == "file" {
+                    let there = Sent {
+                        id: Some("agreement".into()),
+                        ..sent(2_400_000)
+                    };
+                    self.file(What::File, &agreement, "agreement-2026.pdf", there);
+                    let going = Sent {
+                        going: Some(62),
+                        ..sent(8_100_000)
+                    };
+                    self.file(What::File, &catalogue, "catalogue.pdf", going);
+                    self.row(What::File, "", "");
+                    return;
+                }
+                let refused = |size: u64, code: &str| Sent {
+                    failed: Some(code.into()),
+                    ..sent(size)
+                };
+                let video = say("Visit of their factory", "زيارة مصنعهم");
+                self.file(
+                    What::File,
+                    &video,
+                    "visit.mp4",
+                    refused(84_000_000, "F-413"),
+                );
+                self.file(
+                    What::File,
+                    &agreement,
+                    "agreement-2026.pdf",
+                    refused(2_400_000, "F-500"),
+                );
+                let going = Sent {
+                    going: Some(62),
+                    ..sent(8_100_000)
+                };
+                self.file(What::File, &catalogue, "catalogue.pdf", going);
+                self.tried.set(true);
+                return;
+            }
             "company2" | "parts" | "incomplete" => {
                 self.kind.set(Kind::Organisation);
                 self.name.set("Brandt Algérie".into());
@@ -1030,7 +1285,7 @@ impl Form {
                         self.rows.set(Vec::new());
                         self.row(
                             What::Link,
-                            &say("Their catalogue", "دليلهم"),
+                            &say("Their catalogue", "دليل منتجاتهم"),
                             "brandt.dz/catalogue",
                         );
                         self.row(
@@ -1132,6 +1387,7 @@ mod tests {
                     kind: PartKind::Date,
                     label: "Birthday".into(),
                     value: "1990-03-14".into(),
+                    ..Part::default()
                 }],
                 ..Entry::default()
             };
@@ -1157,6 +1413,42 @@ mod tests {
             form.end();
             form.edit(&book, &e);
             assert_eq!(form.written().0.name, "Samir Haddad");
+        });
+    }
+
+    #[test]
+    fn a_file_is_waited_for_and_left_out_until_it_is_there() {
+        Owner::new().with(|| {
+            let form = Form::new();
+            form.add(None, Kind::Organisation, "");
+            form.name.set("Brandt".into());
+            // Added, and nothing chosen.
+            form.row(What::File, "Agreement", "");
+            assert!(untrack(|| form.right(false)));
+            assert!(form.written().0.parts.is_empty());
+            let sent = form.rows.get_untracked()[0].sent;
+            form.rows.get_untracked()[0].value.set("a.pdf".into());
+            sent.set(Sent {
+                size: 5,
+                going: Some(10),
+                ..Sent::default()
+            });
+            assert!(!untrack(|| form.right(false)) && form.has(sent));
+            assert!(form.keeps(""));
+            sent.set(Sent {
+                id: Some("f".into()),
+                size: 5,
+                ..Sent::default()
+            });
+            assert!(untrack(|| form.right(false)));
+            let part = form.written().0.parts[0].clone();
+            assert_eq!((part.file.as_deref(), part.size), (Some("f"), Some(5)));
+            // Cancelled: the file belongs to nothing.
+            form.loose.set(vec!["f".into()]);
+            assert_eq!(untrack(|| form.left_over()), None);
+            form.end();
+            assert!(!form.has(sent));
+            assert_eq!(untrack(|| form.left_over()), Some(vec!["f".into()]));
         });
     }
 

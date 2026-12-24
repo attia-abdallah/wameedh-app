@@ -819,7 +819,7 @@ pub fn Contacts(
             view! {
                 <ContactBody entry=e book=b this_year=this_year doing=doing phone=phone offline=offline
                     saved=look.saved on_ticket=on_ticket options_open=contact_options_open
-                    on_go=Callback::new(move |(k, id)| look.go(phone, k, id)) />
+                    on_file=acts.on_file on_go=Callback::new(move |(k, id)| look.go(phone, k, id)) />
             }
         })
     };
@@ -830,7 +830,8 @@ pub fn Contacts(
     });
     let the_form = move || {
         view! {
-            <ContactForm form=form book=book picker=doing.picker phone=phone offline=offline on_save=acts.on_save />
+            <ContactForm form=form book=book picker=doing.picker phone=phone offline=offline
+                on_save=acts.on_save on_file=acts.on_send />
         }
     };
     let gone = move || view! { <ContactGone on_back=Callback::new(move |_| look.back()) /> };
@@ -1446,6 +1447,8 @@ pub fn ContactsPreview(state: String, #[prop(optional)] one: bool) -> impl IntoV
                 on_share: Callback::new(|_| ()),
                 on_note: nothing,
                 on_delete: nothing,
+                on_send: Callback::new(|_| ()),
+                on_file: Callback::new(|_| ()),
             }
             options_open=options_open contact_options_open=own_options />
     };
@@ -1464,6 +1467,7 @@ pub fn ContactsPreview(state: String, #[prop(optional)] one: bool) -> impl IntoV
 
 /// A contact's page or its form, in the state asked for.
 fn show_one(lang: Lang, book: &mut Book, look: Look, doing: Doing, state: &str) {
+    use wameedh_supa::contacts::{Part, PartKind};
     let samir = book.entries[0].clone();
     let failed = || Some("D-500".to_string());
     match state {
@@ -1492,6 +1496,29 @@ fn show_one(lang: Lang, book: &mut Book, look: Look, doing: Doing, state: &str) 
         "notdeleted" => {
             doing.delete(&samir);
             doing.delete_failed.set(failed());
+        }
+        "filenotopened" | "deletefiles" => {
+            let ar = lang == Lang::Ar;
+            let e = &mut book.entries[0];
+            e.parts.push(Part {
+                kind: PartKind::File,
+                label: if ar {
+                    "الاتفاقية"
+                } else {
+                    "The agreement"
+                }
+                .into(),
+                value: "agreement-2026.pdf".into(),
+                file: Some("agreement".into()),
+                size: Some(2_400_000),
+            });
+            if state == "deletefiles" {
+                doing.delete(e);
+            } else {
+                doing
+                    .file_failed
+                    .set(Some(("agreement".into(), "D-503".into())));
+            }
         }
         "note" => doing.add_note(&samir),
         "notenotsaved" => {

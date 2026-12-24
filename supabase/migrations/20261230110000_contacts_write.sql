@@ -1,5 +1,5 @@
 -- P7.05 and P7.06 (R78, R117, R118): adding a contact, changing it, its notes, who it is
--- shared with, and deleting it.
+-- shared with. Deleting it comes with its files (20261230120000_contacts_files.sql).
 
 -- A typed value without the spaces around it; empty is nothing.
 create function app.typed(raw text)
@@ -39,6 +39,10 @@ revoke all on function app.share_contact(uuid, uuid[], uuid) from public, anon, 
 -- or email for a person) completes that one instead of making it twice (vision 5.3): what
 -- they wrote wins, what they left empty stays.
 --
+-- A part that is a file names one this person just sent, or one it already has; any
+-- other is left out, as one someone else took off meanwhile. One taken off waits for the
+-- server to send it to the Drive's trash.
+--
 -- Errors: 42501 (may not write, or not in that group), P0002 (gone, or not theirs to
 -- change), 22023 (no name, no group, or a wrong email or year).
 create function public.save_contact(entry jsonb, notes jsonb default '[]'::jsonb, people uuid[] default '{}')
@@ -66,6 +70,7 @@ declare
   writable uuid[] := array(select a."group" from app.contact_access((select auth.uid())) a where a.can_write);
   kept uuid[] := '{}';
   joins boolean := false;
+  used uuid[] := '{}';
 begin
   if me is null or (cardinality(writable) = 0 and not coalesce(app.holds(me, 'contacts', true, null), false)) then
     raise exception 'Adding a contact needs a group to write in' using errcode = '42501';
@@ -129,11 +134,18 @@ begin
     end if;
   end if;
 
-  select coalesce(jsonb_agg(jsonb_build_object('kind', p.v ->> 'kind',
-           'label', coalesce(app.typed(p.v ->> 'label'), ''), 'value', app.typed(p.v ->> 'value')) order by p.n), '[]'::jsonb)
+  used := array(select cf.file from public.contact_files cf join public.files f on f.id = cf.file
+                 where not cf.dropped and (cf.entry = e_id or (cf.entry is null and f.owner = me))
+                   and cf.file::text in (select p.v ->> 'file' from jsonb_array_elements(coalesce(x -> 'parts', '[]'::jsonb)) p (v)
+                                          where p.v ->> 'kind' = 'file'));
+  -- A file's name and size are the ones the server read, not what the form says.
+  select coalesce(jsonb_agg(jsonb_build_object('kind', p.v ->> 'kind', 'label', coalesce(app.typed(p.v ->> 'label'), ''),
+             'value', coalesce(f.name, app.typed(p.v ->> 'value')))
+           || case when f.id is null then '{}'::jsonb else jsonb_build_object('file', f.id, 'size', f.size) end order by p.n), '[]'::jsonb)
     into own_parts
     from jsonb_array_elements(coalesce(x -> 'parts', '[]'::jsonb)) with ordinality p (v, n)
-   where app.typed(p.v ->> 'value') is not null and p.v ->> 'kind' in ('text', 'link', 'date');
+    left join public.files f on p.v ->> 'kind' = 'file' and f.id::text = p.v ->> 'file' and f.id = any (used)
+   where f.id is not null or (app.typed(p.v ->> 'value') is not null and p.v ->> 'kind' in ('text', 'link', 'date'));
 
   if e_id is null then
     insert into public.contact_entries (kind, name, organisation, organisation_name, role, phone, email, met,
@@ -164,6 +176,12 @@ begin
       about = app.typed(x ->> 'about'), how = app.typed(x ->> 'how'), parts = own_parts
      where c.id = e_id;
   end if;
+
+  if not joins then
+    update public.contact_files cf set entry = null, dropped = true
+     where cf.entry = e_id and not cf.file = any (used);
+  end if;
+  update public.contact_files cf set entry = e_id where cf.file = any (used) and cf.entry is null;
 
   delete from public.contact_entry_groups eg where eg.entry = e_id and not eg."group" = any (asked || kept);
   insert into public.contact_entry_groups (entry, "group")
@@ -259,26 +277,3 @@ $$;
 comment on function public.share_contact(uuid, uuid[]) is 'P7.05: who reads a contact besides its groups.';
 revoke all on function public.share_contact(uuid, uuid[]) from public, anon;
 grant execute on function public.share_contact(uuid, uuid[]) to authenticated;
-
--- P7.05 Delete: its notes, years and shares go with it. The people of an organisation stay,
--- with its name. Errors: P0002.
-create function public.delete_contact(id uuid)
-returns void
-language plpgsql
-volatile
-security definer
-set search_path = ''
-as $$
-begin
-  if not exists (select 1 from app.contacts_changed((select auth.uid())) c (x) where c.x = delete_contact.id) then
-    raise exception 'No such contact' using errcode = 'P0002';
-  end if;
-  update public.contact_entries p set organisation_name = o.name, organisation = null
-    from public.contact_entries o
-   where o.id = delete_contact.id and p.organisation = o.id;
-  delete from public.contact_entries e where e.id = delete_contact.id;
-end;
-$$;
-comment on function public.delete_contact(uuid) is 'P7.05: deletes a contact with its notes.';
-revoke all on function public.delete_contact(uuid) from public, anon;
-grant execute on function public.delete_contact(uuid) to authenticated;

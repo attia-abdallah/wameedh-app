@@ -639,7 +639,7 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 
 ## Phase 7. Operations (Figma page 7:91)
 
-23 Dec, all P7.04 frames redrawn first: People and Organisations are words, not boxes (rule 9.3); a ⋯ beside Add for Groups and the exports; “Contacts didn’t load” (R117). Night only; Frostlight and French at the end of the phase. “Company” is “Organisation” everywhere; a contact’s page starts with its groups. Only the Tickets row waits, for P7.12, and “A file” in Add a part, for the club’s Drive on main.
+23 Dec, all P7.04 frames redrawn first: People and Organisations are words, not boxes (rule 9.3); a ⋯ beside Add for Groups and the exports; “Contacts didn’t load” (R117). Night only; Frostlight and French at the end of the phase. “Company” is “Organisation” everywhere; a contact’s page starts with its groups. Only the Tickets row waits, for P7.12.
 
 | Screen | State | Devices | Figma (phone / pc) | Built | Matched |
 |---|---|---|---|---|---|
@@ -670,13 +670,15 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P7.05 Contact | empty note | phone | 967:75123 | yes | 23 Dec: Save on an empty note, pressed in the live test; no address of its own |
 | P7.05 Contact | shared with | phone, pc | 291:41200 / 967:76335 | yes | 23 Dec: `#contact-shared`, `-ar`; compared, the phone sheet in Arabic too; `#contact-find` and `#contact-notshared` are the picker and its error |
 | P7.05 Contact | delete; not deleted | phone, pc | 291:41312, 967:75230 / 967:76037 | yes | 23 Dec: `#contact-delete`, `-ar`, `#contact-notdeleted`; compared |
+| P7.05 Contact | a file, not opened; delete, with files | phone, pc | 980:185566, 980:185674 / 980:185003, 980:185288; AR 980:186966, 980:187053 / 980:186533, 980:186690 | yes | 24 Dec: `#contact-filenotopened`, `#contact-deletefiles`, `-ar`; compared, English and Arabic. Its name saves the file on the device |
 | P7.05 Contact | not found; loading; error; offline | phone | 291:41418, 291:41447, 967:75413, 967:75340 | yes | 23 Dec: `#contact-gone`, `#contact-loading`, `#contact-error`, `#contact-offline`; compared |
 | P7.06 Add an entry | new | phone | 291:41492 | yes | 23 Dec: `#contact-new`, `-ar`; compared |
 | P7.06 Add an entry | filled | phone, pc | 291:41538 / 291:42421 | yes | 23 Dec: `#contact-filled`, `-ar`; compared, English and Arabic. The shared text field is 2 px shorter than Figma’s |
 | P7.06 Add an entry | edit | phone, pc | 971:77592 / 971:75464 | yes | 23 Dec: `#contact-edit`; compared |
-| P7.06 Add an entry | add a part | phone, pc | 291:41634 / 971:75726 | yes | 23 Dec: `#contact-addpart`, `-ar`; compared, the phone sheet in Arabic too. **“A file” is drawn, not built yet** |
+| P7.06 Add an entry | add a part | phone, pc | 291:41634 / 971:75726 | yes | 23 Dec: `#contact-addpart`, `-ar`; compared, the phone sheet in Arabic too. “A file” since 24 Dec |
 | P7.06 Add an entry | an organisation | phone, pc | 291:41772 / 291:42985 | yes | 23 Dec: `#contact-company2`, `-ar`; compared |
 | P7.06 Add an entry | a link, a date and your own field | phone, pc | 971:77728 / 971:76768 | yes | 23 Dec: `#contact-parts`, `-ar`; compared. The date field is the shared one, with its calendar |
+| P7.06 Add an entry | a file; a file refused | phone, pc | 980:182966, 980:183097 / 980:182357, 980:182656; AR 980:184730, 980:184861 / 980:184121, 980:184420 | yes | 24 Dec: `#contact-file`, `#contact-filerefused`, `-ar`; compared, English and Arabic, the refused one in French on PC. The rows are the shared ones of P1.24, whose caption is a little lighter and border a little darker than Figma’s |
 | P7.06 Add an entry | no name | phone, pc | 291:41847 / 291:43528 | yes | 23 Dec: `#contact-noname`; compared |
 | P7.06 Add an entry | wrong email | phone, pc | 291:41897 / 971:76276 | yes | 23 Dec: `#contact-wrongemail`; compared. The cross stays beside the field, not beside its error |
 | P7.06 Add an entry | no group, no year | phone, pc | 971:77854 / 971:77047 | yes | 23 Dec: `#contact-incomplete`; compared |

@@ -26,6 +26,9 @@ create function pg_temp.grp(b text) returns text language sql stable security de
 $$ select g.id::text from public.contact_groups g where g.builtin = b $$;
 create function pg_temp.one(n text) returns jsonb language sql stable as
 $$ select jsonb_path_query_first(public.contacts_book(), '$.entries[*] ? (@.name == $n)', jsonb_build_object('n', n)) $$;
+-- Deleting goes through the server, which says who asks; true once it is gone.
+create function pg_temp.del(id uuid) returns boolean language sql volatile security definer as
+$$ select public.contact_delete((current_setting('request.jwt.claims')::jsonb ->> 'sub')::uuid, id, '{}') is not null $$;
 create function pg_temp.id(n text) returns uuid language sql stable as $$ select (pg_temp.one(n) ->> 'id')::uuid $$;
 
 set local role authenticated;
@@ -80,8 +83,8 @@ select is(jsonb_array_length(pg_temp.one('Samir 91') -> 'shared'), 1, 'and still
 select lives_ok($$ select public.save_contact(jsonb_build_object('kind', 'person', 'name', 'Samir 91',
   'groups', jsonb_build_array(pg_temp.grp('sponsoring')))) $$, 'a namesake without the same phone or email');
 select is(jsonb_array_length(jsonb_path_query_array(public.contacts_book(), '$.entries[*] ? (@.name == "Samir 91")')), 2, 'is another person');
-select lives_ok($$ select public.delete_contact((select (e ->> 'id')::uuid from jsonb_array_elements(public.contacts_book() -> 'entries') e
-  where e ->> 'name' = 'Samir 91' and not e ? 'phone')) $$, 'and can be deleted');
+select ok(pg_temp.del((select (e ->> 'id')::uuid from jsonb_array_elements(public.contacts_book() -> 'entries') e
+  where e ->> 'name' = 'Samir 91' and not e ? 'phone')), 'and can be deleted');
 
 -- Changing one: the form says it all.
 select lives_ok($$ select public.save_contact(jsonb_build_object('id', pg_temp.id('Samir 91'), 'kind', 'organisation', 'name', 'Samir H 91',
@@ -104,7 +107,7 @@ set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000009103", 
 select is(pg_temp.one('Samir H 91') -> 'edit', 'false'::jsonb, 'who it is shared with only reads');
 select throws_ok($$ select public.add_contact_note(pg_temp.id('Samir H 91'), 'Hello') $$, 'P0002', null, 'no note');
 select throws_ok($$ select public.share_contact(pg_temp.id('Samir H 91'), '{}') $$, 'P0002', null, 'no sharing');
-select throws_ok($$ select public.delete_contact(pg_temp.id('Samir H 91')) $$, 'P0002', null, 'no deleting');
+select ok(not pg_temp.del(pg_temp.id('Samir H 91')), 'no deleting');
 
 -- Writing without reading: only what they added.
 set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000009104", "role": "authenticated"}';
@@ -112,7 +115,7 @@ select lives_ok($$ select public.save_contact(jsonb_build_object('kind', 'organi
   'groups', jsonb_build_array(pg_temp.grp('sponsoring')))) $$, 'a writer adds one they can''t see is there');
 select ok(not pg_temp.one('Brandt 91') ? 'about', 'and learns nothing of the other');
 select is(pg_temp.one('Brandt 91') -> 'edit', 'true'::jsonb, 'theirs is theirs to change');
-select lives_ok($$ select public.delete_contact(pg_temp.id('Brandt 91')) $$, 'or delete');
+select ok(pg_temp.del(pg_temp.id('Brandt 91')), 'or delete');
 
 set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000009107", "role": "authenticated"}';
 select is(jsonb_path_query_array(public.contacts_book(), '$.entries[*].edit'), '[false, false]'::jsonb, 'reading everything changes nothing');
@@ -124,7 +127,7 @@ select throws_ok($$ select public.save_contact('{"kind": "person", "name": "Mine
 set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000009102", "role": "authenticated"}';
 select public.save_contact(jsonb_build_object('id', pg_temp.id('Samir H 91'), 'name', 'Samir H 91', 'organisation_name', 'brandt 91',
   'groups', jsonb_build_array(pg_temp.grp('sponsoring'))));
-select lives_ok($$ select public.delete_contact(pg_temp.id('Brandt 91')) $$, 'an organisation is deleted');
+select ok(pg_temp.del(pg_temp.id('Brandt 91')), 'an organisation is deleted');
 select ok(not pg_temp.one('Samir H 91') ? 'organisation' and pg_temp.one('Samir H 91') ->> 'organisation_name' = 'Brandt 91', 'its people keep its name');
 
 reset role;

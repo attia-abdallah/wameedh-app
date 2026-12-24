@@ -4,9 +4,12 @@
 
 use super::finder;
 use super::{Nav, Screen};
+use crate::screens::contact_form::Sending;
 use crate::screens::contact_page::{Acts, Doing};
 use crate::screens::contacts::{BookState, Contacts, Groups, Look};
 use crate::screens::shell::Tool;
+use crate::screens::video::save_original;
+use crate::shared::drive::send_percent;
 use crate::shared::kept::{kept, shown_or_kept};
 use crate::shared::undo::after_undo;
 use leptos::prelude::*;
@@ -174,6 +177,9 @@ pub fn start(nav: Nav) -> Section {
                     }
                 });
             }
+            // Those it has are its own now.
+            let has: Vec<_> = entry.parts.iter().filter_map(|p| p.file.clone()).collect();
+            form.loose.update(|l| l.retain(|f| !has.contains(f)));
             form.saving.set(false);
             // Gone elsewhere meanwhile, it stays there.
             if form.open.get_untracked() {
@@ -265,11 +271,84 @@ pub fn start(nav: Nav) -> Section {
             }
         });
     };
+    // Files no contact has: sent for a form that was cancelled, or taken off one.
+    let tidy = move |files: Vec<String>| {
+        leptos::task::spawn_local(async move {
+            if let Ok((supa, s)) = account.server() {
+                // What stays behind goes with the next that is sent.
+                let _ = supa.tidy_contact_files(&s, &files).await;
+            }
+        });
+    };
+    Effect::new(move |_| {
+        if let Some(files) = doing.form.left_over() {
+            doing.form.loose.set(Vec::new());
+            tidy(files);
+        }
+    });
+    let send = move |(sent, file): Sending| {
+        let form = doing.form;
+        leptos::task::spawn_local(async move {
+            let on_way = async {
+                let (supa, s) = account.server().map_err(|c| c.as_str().to_string())?;
+                let say = |c: ErrorCode| c.as_str().to_string();
+                let url = supa
+                    .contact_file_link(&s, &file.name(), &file.type_(), file.size() as u64)
+                    .await
+                    .map_err(say)?;
+                let progress = move |p| {
+                    if form.has(sent) {
+                        sent.update(|s| s.going = Some(p));
+                    }
+                };
+                let id = send_percent(&url, &file, progress).await?;
+                supa.finish_contact_file(&s, &id).await.map_err(say)
+            };
+            let got: Result<String, String> = on_way.await;
+            // The form is over, or the part was taken off.
+            if !form.has(sent) {
+                if let Ok(id) = got {
+                    tidy(vec![id]);
+                }
+                return;
+            }
+            if let Ok(id) = &got {
+                form.loose.update(|l| l.push(id.clone()));
+            }
+            sent.update(|s| {
+                s.going = None;
+                match got {
+                    Ok(id) => s.id = Some(id),
+                    Err(code) => s.failed = Some(code),
+                }
+            });
+        });
+    };
+    let open_file = move |id: String| {
+        if doing.file_opening.with_untracked(Option::is_some) {
+            return;
+        }
+        doing.file_opening.set(Some(id.clone()));
+        doing.file_failed.set(None);
+        leptos::task::spawn_local(async move {
+            let got = match account.server() {
+                Ok((supa, s)) => supa.contact_file(&s, &id).await,
+                Err(code) => Err(code),
+            };
+            doing.file_opening.set(None);
+            match got {
+                Ok(url) => save_original(&url),
+                Err(code) => doing.file_failed.set(Some((id, code.as_str().to_string()))),
+            }
+        });
+    };
     let acts = Acts {
         on_save: Callback::new(save_entry),
         on_share: Callback::new(share),
         on_note: Callback::new(note),
         on_delete: Callback::new(delete_entry),
+        on_send: Callback::new(send),
+        on_file: Callback::new(open_file),
     };
 
     let save = move |g: ManagedGroup| {

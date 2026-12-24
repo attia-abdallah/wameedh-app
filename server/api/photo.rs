@@ -5,12 +5,14 @@
 //! `&save=1`, all of it to keep (P5.04). Never a Drive link.
 //! `?workshop=<id>`: a workshop's picture (P1.13), to whoever may open its page, a visitor
 //! included, or works on it.
+//! `?contact_file=<id>`: a pass to a contact's file (P7.05), to whoever sees the contact, and
+//! `&pass=...` the file itself, to save.
 
 use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
 use wameedh_server::drive::Drive;
 use wameedh_server::{
-    BAD_REQUEST, Fail, Service, bytes_response, http, json_response, origin_of, photo, query_param,
-    serve, signed_in, stream_response, workshop,
+    BAD_REQUEST, Fail, Service, bytes_response, contacts, http, json_response, origin_of, photo,
+    query_param, serve, signed_in, stream_response, workshop,
 };
 
 #[tokio::main]
@@ -65,6 +67,18 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
         let bytes = workshop::show(&drive, &db, viewer.as_deref(), &id).await?;
         return bytes_response(bytes, "image/jpeg", origin.as_deref())
             .map_err(|_| wameedh_server::SERVER);
+    }
+    if let Some(file) = query_param(&req, "contact_file") {
+        let db = Service::new(&client)?;
+        if let Some(pass) = query_param(&req, "pass") {
+            let range = req.headers().get("range").and_then(|v| v.to_str().ok());
+            let (from, name) = contacts::open(&client, &db, &file, &pass, range).await?;
+            return stream_response(from, Some(&name), origin.as_deref())
+                .map_err(|_| wameedh_server::SERVER);
+        }
+        let person = signed_in(&req, &client).await?;
+        let pass = contacts::give_pass(&db, &person, &file).await?;
+        return json_response(200, pass, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
     }
     let person = query_param(&req, "person").ok_or(BAD_REQUEST)?;
     let viewer = signed_in(&req, &client).await?;

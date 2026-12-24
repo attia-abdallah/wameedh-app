@@ -15,6 +15,7 @@ Wameedh app/
       Form/{question}.{ext}                    P1.20 a Picture or GIF shown in the form
       Sessions/Session {n}/{file name}         P1.15 session files, the uploader's name kept
       Applications/{person} - {question}.{ext} P1.04 files answered in the form
+  Contacts/{file name}                         P7.06 files added to a contact, the uploader's name kept (24 Dec)
 ```
 
 Workshop folders carry `appProperties` (`workshop`); the server finds a folder by that
@@ -30,7 +31,9 @@ Drive's trash (kept 30 days), and so do deleted pictures and videos with their s
 earlier one of that person, and an upload that can't be recorded is trashed at once. Deleting
 an account trashes nothing (abdallah, 23 Dec). Deleting a workshop
 (23 Dec) sends its cover, its artwork and the files applicants sent the same way; its pictures
-stay. The rest of the tree (Media, Certificates, Logistics, Teams; plan of 10 Dec) is added
+stay. A contact's file (24 Dec) goes to the trash when it is taken off, when its contact is
+deleted (the files first; if the Drive refuses one, the contact stays, to try again), or
+when it was sent and its contact never saved: at Cancel, else a week later. The rest of the tree (Media, Certificates, Logistics, Teams; plan of 10 Dec) is added
 here as each part is built.
 
 Why a root `vercel.json` with Git deploys off: the Vercel project is linked to the repo,

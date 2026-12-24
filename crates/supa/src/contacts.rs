@@ -101,6 +101,8 @@ pub enum PartKind {
     Link,
     /// Its value is `YYYY-MM-DD`.
     Date,
+    /// Its value is the file's name.
+    File,
 }
 
 /// A part of the writer's own (R78); its label can be empty.
@@ -110,6 +112,11 @@ pub struct Part {
     pub kind: PartKind,
     pub label: String,
     pub value: String,
+    /// The file itself, and its size in bytes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub file: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub size: Option<u64>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -248,10 +255,106 @@ impl Supa {
         .map(|_| ())
     }
 
+    /// P7.05: deletes a contact, its notes and its files, through the server: the files go to
+    /// the club Drive's trash first. F-502: the Drive didn't take one, and nothing is deleted.
     pub async fn delete_contact(&self, session: &Session, id: &str) -> Result<(), ErrorCode> {
-        self.rpc(session, "delete_contact", json!({ "id": id }))
+        self.contact_files(
+            json!({ "purpose": "contact_delete", "contact": id }),
+            session,
+        )
+        .await
+        .map(|_| ())
+    }
+
+    /// The server's part of a contact's files. No answer is no connection here: only the
+    /// upload itself "stops" (F-500).
+    async fn contact_files(
+        &self,
+        body: serde_json::Value,
+        session: &Session,
+    ) -> Result<serde_json::Value, ErrorCode> {
+        self.call(session, "drive/complete", body)
             .await
-            .map(|_| ())
+            .map_err(|c| match c {
+                ErrorCode::F500 => ErrorCode::D503,
+                c => c,
+            })
+    }
+
+    /// P7.06 A file: a one-time link to send it to. Errors: F-413, A-403 (may not write
+    /// contacts), F-502.
+    pub async fn contact_file_link(
+        &self,
+        session: &Session,
+        name: &str,
+        mime: &str,
+        size: u64,
+    ) -> Result<String, ErrorCode> {
+        let v = self
+            .call(
+                session,
+                "drive/upload-session",
+                json!({ "purpose": "contact_file", "name": name, "mime": mime, "size": size }),
+            )
+            .await?;
+        let url = v["upload_url"].as_str();
+        url.map(str::to_string).ok_or(ErrorCode::D500)
+    }
+
+    /// Once the file is sent: the server records it and gives its id for the part.
+    pub async fn finish_contact_file(
+        &self,
+        session: &Session,
+        drive_id: &str,
+    ) -> Result<String, ErrorCode> {
+        let v = self
+            .call(
+                session,
+                "drive/complete",
+                json!({ "purpose": "contact_file", "drive_id": drive_id }),
+            )
+            .await?;
+        v["file"]
+            .as_str()
+            .map(str::to_string)
+            .ok_or(ErrorCode::D500)
+    }
+
+    /// Files taken off a contact, or sent and not saved with one, go to the Drive's trash;
+    /// one a contact has stays, whatever is asked.
+    pub async fn tidy_contact_files(
+        &self,
+        session: &Session,
+        files: &[String],
+    ) -> Result<(), ErrorCode> {
+        self.contact_files(
+            json!({ "purpose": "contact_files_tidy", "files": files }),
+            session,
+        )
+        .await
+        .map(|_| ())
+    }
+
+    /// P7.05: an address that saves this file, for a few hours; the browser that opens it
+    /// can't say who is asking. W-404: gone, or not a contact they see.
+    pub async fn contact_file(&self, session: &Session, file: &str) -> Result<String, ErrorCode> {
+        let url = format!(
+            "{}/api/photo?contact_file={file}",
+            crate::drive::server_url().trim_end_matches('/')
+        );
+        let res = self
+            .http
+            .get(&url)
+            .bearer_auth(&session.access_token)
+            .send()
+            .await
+            .map_err(|_| ErrorCode::D503)?;
+        if !res.status().is_success() {
+            return Err(crate::drive::code_of(res).await);
+        }
+        let v: serde_json::Value = res.json().await.map_err(|_| ErrorCode::D500)?;
+        let pass = v["pass"].as_str().ok_or(ErrorCode::D500)?;
+        Ok(format!("{url}&pass={pass}"))
     }
 
     pub async fn delete_contact_group(&self, session: &Session, id: &str) -> Result<(), ErrorCode> {

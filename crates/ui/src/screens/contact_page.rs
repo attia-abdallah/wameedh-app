@@ -16,7 +16,7 @@ use crate::controls::{
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
-use crate::screens::contact_form::{Form, Picker, ShareSheet};
+use crate::screens::contact_form::{Form, Picker, Sending, ShareSheet};
 use crate::screens::contacts::{
     Avatar, EntryRow, capital, comma, day, groups_of, is_sponsoring, joined, ltr, whole,
 };
@@ -41,6 +41,9 @@ pub struct Doing {
     pub delete_open: RwSignal<bool>,
     pub deleting: RwSignal<bool>,
     pub delete_failed: RwSignal<Option<String>>,
+    /// The file whose address is asked for, and one that didn't open, with its code.
+    pub file_opening: RwSignal<Option<String>>,
+    pub file_failed: RwSignal<Option<(String, String)>>,
 }
 
 impl Doing {
@@ -59,6 +62,8 @@ impl Doing {
             delete_open: RwSignal::new(false),
             deleting: RwSignal::new(false),
             delete_failed: RwSignal::new(None),
+            file_opening: RwSignal::new(None),
+            file_failed: RwSignal::new(None),
         }
     }
     /// Another account signed in: nothing of the last one stays.
@@ -117,6 +122,10 @@ pub struct Acts {
     pub on_share: Callback<Vec<Reader>>,
     pub on_note: Callback<()>,
     pub on_delete: Callback<()>,
+    /// Sends a part's file to the club's Drive.
+    pub on_send: Callback<Sending>,
+    /// Saves a contact's file on this device.
+    pub on_file: Callback<String>,
 }
 
 /// A link typed with or without its beginning; only a web address opens.
@@ -143,7 +152,13 @@ fn value(label: String, v: impl IntoView + 'static) -> AnyView {
     .into_any()
 }
 
-fn part(lang: Lang, p: &Part) -> AnyView {
+fn part(
+    lang: Lang,
+    p: &Part,
+    doing: Doing,
+    offline: Signal<bool>,
+    on_file: Callback<String>,
+) -> AnyView {
     let named = |k: &'static str| match p.label.is_empty() {
         true => t(lang, k, None),
         false => p.label.clone(),
@@ -161,6 +176,21 @@ fn part(lang: Lang, p: &Part) -> AnyView {
             Day::parse(&p.value).map_or(p.value.clone(), |d| d.format_with_weekday(lang)),
         ),
         PartKind::Text => value(named("ct-own-field"), p.value.clone()),
+        PartKind::File => {
+            let (Some(id), name) = (p.file.clone(), p.value.clone()) else {
+                return value(named("ct-file"), p.value.clone());
+            };
+            let one = id.clone();
+            let opening = move || doing.file_opening.with(|o| o.as_ref() == Some(&one));
+            value(
+                named("ct-file"),
+                view! {
+                    <button type="button" class="ct-value-link" dir="auto" disabled=offline
+                        aria-busy=move || opening().to_string()
+                        on:click=move |_| on_file.run(id.clone())>{name}</button>
+                },
+            )
+        }
     }
 }
 
@@ -189,6 +219,8 @@ pub fn ContactBody(
     saved: Signal<bool>,
     /// Opens another contact.
     on_go: Callback<(Kind, String)>,
+    /// Saves one of its files.
+    on_file: Callback<String>,
     #[prop(optional_no_strip)] on_ticket: Option<Callback<String>>,
     /// The options open (debug page only).
     #[prop(optional)]
@@ -268,7 +300,11 @@ pub fn ContactBody(
     facts.extend(said("ct-met", &e.met));
     facts.extend(said("ct-speciality", &e.speciality));
     facts.extend(said("ct-interests", &e.interests));
-    facts.extend(e.parts.iter().map(|p| part(lang, p)));
+    facts.extend(
+        e.parts
+            .iter()
+            .map(|p| part(lang, p, doing, offline, on_file)),
+    );
 
     let years: Vec<AnyView> = e
         .years
@@ -386,6 +422,11 @@ pub fn ContactBody(
         }
         .into_any()
     };
+    let files: Vec<_> = e.parts.iter().filter_map(|p| p.file.clone()).collect();
+    let not_opened = move || {
+        let (_, code) = doing.file_failed.get().filter(|(f, _)| files.contains(f))?;
+        failure(lang, "ct-file-not-opened", Some(code))
+    };
     view! {
         <div class="ct-pane">
             {move || saved.get().then(|| view! {
@@ -396,6 +437,7 @@ pub fn ContactBody(
             })}
             {head}
             {actions}
+            {not_opened}
             {(!person && !groups.is_empty()).then(|| view! {
                 <p class="ct-in t-label-regular"><span>{w("ct-groups")}</span>" "{groups}</p>
             })}
@@ -494,16 +536,17 @@ pub fn ContactSheets(doing: Doing, acts: Acts) -> impl IntoView {
         t(ui.lang.get(), "ct-delete-title", Some(&a))
     });
     let goes = Signal::derive(move || {
-        let notes = doing.of.with(|e| !e.notes.is_empty());
-        t(
-            ui.lang.get(),
-            if notes {
-                "ct-delete-body"
-            } else {
-                "ct-delete-only"
-            },
-            None,
-        )
+        let (notes, files) = doing.of.with(|e| {
+            let files = e.parts.iter().any(|p| p.kind == PartKind::File);
+            (!e.notes.is_empty(), files)
+        });
+        let key = match (notes, files) {
+            (true, true) => "ct-delete-all",
+            (true, false) => "ct-delete-body",
+            (false, true) => "ct-delete-files",
+            (false, false) => "ct-delete-only",
+        };
+        t(ui.lang.get(), key, None)
     });
     view! {
         <ShareSheet picker=doing.picker on_done=picked />
