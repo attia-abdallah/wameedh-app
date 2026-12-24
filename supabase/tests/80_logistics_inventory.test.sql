@@ -26,10 +26,12 @@ select throws_ok($$ insert into public.items (code, name) values ('t80-001', 'An
 select throws_ok($$ insert into public.items (code, name) values ('T80-003', ' ') $$, '23514', null, 'an item has a name');
 select throws_ok($$ delete from public.item_categories where code = 'MCU' $$, '23503', null, 'a category with items stays');
 
-insert into public.loans (id, person, name, purpose, lent_at) values
-  ('00000000-0000-7000-8000-0000000080b1', null, 'Team Volt', 'Hack It 2027', '2026-12-07 23:30+00'),
-  ('00000000-0000-7000-8000-0000000080b2', '00000000-0000-7000-8000-000000008004', 'An old name', null, '2026-12-01 10:00+01'),
-  ('00000000-0000-7000-8000-0000000080b3', null, 'All back', null, '2026-11-01 10:00+01');
+insert into public.borrowers (id, person, name) values
+  ('00000000-0000-7000-8000-0000000080c1', null, 'Team Volt'), ('00000000-0000-7000-8000-0000000080c2', '00000000-0000-7000-8000-000000008004', 'An old name'), ('00000000-0000-7000-8000-0000000080c3', null, 'All back');
+insert into public.loans (id, borrower, name, purpose, lent_at) values
+  ('00000000-0000-7000-8000-0000000080b1', '00000000-0000-7000-8000-0000000080c1', 'Team Volt', 'Hack It 2027', '2026-12-07 23:30+00'),
+  ('00000000-0000-7000-8000-0000000080b2', '00000000-0000-7000-8000-0000000080c2', 'An old name', null, '2026-12-01 10:00+01'),
+  ('00000000-0000-7000-8000-0000000080b3', '00000000-0000-7000-8000-0000000080c3', 'All back', null, '2026-11-01 10:00+01');
 insert into public.loan_items (loan, item, lent, back) values
   ('00000000-0000-7000-8000-0000000080b1', '00000000-0000-7000-8000-0000000080a1', 3, 1),
   ('00000000-0000-7000-8000-0000000080b2', '00000000-0000-7000-8000-0000000080a1', 1, 0),
@@ -83,7 +85,7 @@ reset role;
 
 -- An account that goes takes nothing of the club with it.
 delete from auth.users where id = '00000000-0000-7000-8000-000000008004';
-select is((select person::text || ' ' || name from public.loans where id = '00000000-0000-7000-8000-0000000080b2'), '00000000-0000-7000-8000-000000008004 An old name', 'a loan stays when the borrower''s account goes');
+select is((select b.person::text || ' ' || l.name from public.loans l join public.borrowers b on b.id = l.borrower where l.id = '00000000-0000-7000-8000-0000000080b2'), '00000000-0000-7000-8000-000000008004 An old name', 'a loan stays when the borrower''s account goes');
 insert into public.items (id, code, name, total, created_by) values
   ('00000000-0000-7000-8000-0000000080a3', 'T80-003', 'Added by 02', 2, '00000000-0000-7000-8000-000000008002');
 delete from auth.users where id = '00000000-0000-7000-8000-000000008002';
