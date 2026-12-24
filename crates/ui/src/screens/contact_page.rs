@@ -141,7 +141,7 @@ fn first_name(name: &str) -> &str {
     name.split_whitespace().next().unwrap_or(name)
 }
 
-fn value(label: String, v: impl IntoView + 'static) -> AnyView {
+pub(crate) fn value(label: String, v: impl IntoView + 'static) -> AnyView {
     view! {
         <div class="row">
             <span class="row-text"><span class="row-title t-body">{label}</span></span>
@@ -151,17 +151,16 @@ fn value(label: String, v: impl IntoView + 'static) -> AnyView {
     .into_any()
 }
 
-fn part(
-    lang: Lang,
-    p: &Part,
-    doing: Doing,
-    offline: Signal<bool>,
-    on_file: Callback<String>,
-) -> AnyView {
-    let named = |k: &'static str| match p.label.is_empty() {
+fn named(lang: Lang, p: &Part, k: &'static str) -> String {
+    match p.label.is_empty() {
         true => t(lang, k, None),
         false => p.label.clone(),
-    };
+    }
+}
+
+/// A part that isn't a file: a link, a date or a field.
+pub(crate) fn said_part(lang: Lang, p: &Part) -> AnyView {
+    let named = |k| named(lang, p, k);
     match p.kind {
         PartKind::Link => {
             let shown = p.value.trim_start_matches("https://").to_string();
@@ -175,22 +174,30 @@ fn part(
             Day::parse(&p.value).map_or(p.value.clone(), |d| d.format_with_weekday(lang)),
         ),
         PartKind::Text => value(named("ct-own-field"), p.value.clone()),
-        PartKind::File => {
-            let (Some(id), name) = (p.file.clone(), p.value.clone()) else {
-                return value(named("ct-file"), p.value.clone());
-            };
-            let one = id.clone();
-            let opening = move || doing.file_opening.with(|o| o.as_ref() == Some(&one));
-            value(
-                named("ct-file"),
-                view! {
-                    <button type="button" class="ct-value-link" dir="auto" disabled=offline
-                        aria-busy=move || opening().to_string()
-                        on:click=move |_| on_file.run(id.clone())>{name}</button>
-                },
-            )
-        }
+        PartKind::File => value(named("ct-file"), p.value.clone()),
     }
+}
+
+fn part(
+    lang: Lang,
+    p: &Part,
+    doing: Doing,
+    offline: Signal<bool>,
+    on_file: Callback<String>,
+) -> AnyView {
+    let (PartKind::File, Some(id)) = (p.kind, p.file.clone()) else {
+        return said_part(lang, p);
+    };
+    let one = id.clone();
+    let opening = move || doing.file_opening.with(|o| o.as_ref() == Some(&one));
+    value(
+        named(lang, p, "ct-file"),
+        view! {
+            <button type="button" class="ct-value-link" dir="auto" disabled=offline
+                aria-busy=move || opening().to_string()
+                on:click=move |_| on_file.run(id.clone())>{p.value.clone()}</button>
+        },
+    )
 }
 
 fn failure(lang: Lang, key: &'static str, code: Option<String>) -> Option<impl IntoView> {

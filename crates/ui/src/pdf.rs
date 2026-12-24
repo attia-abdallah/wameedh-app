@@ -218,11 +218,61 @@ pub async fn table(t: &Table) -> Option<Vec<u8>> {
     }
     number(pages.len() + 1);
     pages.push(pen.jpeg()?);
-    Some(file(&pages, w, h))
+    let pages: Vec<_> = pages
+        .iter()
+        .map(|jpeg| Leaf {
+            jpeg,
+            size: (w, h),
+            grey: false,
+            page: PAGE,
+        })
+        .collect();
+    Some(file(&pages))
 }
 
-/// The pages as one PDF, each a picture that fills its page.
-fn file(pages: &[Vec<u8>], w: u32, h: u32) -> Vec<u8> {
+/// How many pixels a JPEG is across and down, and how many colours it has.
+fn jpeg_size(b: &[u8]) -> Option<(u32, u32, u8)> {
+    let mut at = 2;
+    while b.get(at) == Some(&0xFF) {
+        let kind = *b.get(at + 1)?;
+        let two = |i: usize| Some(u32::from(*b.get(i)?) * 256 + u32::from(*b.get(i + 1)?));
+        // The frame's own mark; the others in between hold tables.
+        if (0xC0..=0xCF).contains(&kind) && ![0xC4, 0xC8, 0xCC].contains(&kind) {
+            return Some((two(at + 7)?, two(at + 5)?, *b.get(at + 9)?));
+        }
+        at += 2 + two(at + 2)? as usize;
+    }
+    None
+}
+
+/// Pictures as one PDF, each as large as an A4 page lets it be, the page turned as it is.
+/// None when one isn't a JPEG.
+pub fn pictures(jpegs: &[Vec<u8>]) -> Option<Vec<u8>> {
+    let pages: Option<Vec<_>> = jpegs
+        .iter()
+        .map(|jpeg| {
+            let (w, h, colours) = jpeg_size(jpeg).filter(|s| s.0 > 0 && s.1 > 0)?;
+            matches!(colours, 1 | 3).then_some(Leaf {
+                jpeg,
+                size: (w, h),
+                grey: colours == 1,
+                page: if w > h { PAGE } else { (PAGE.1, PAGE.0) },
+            })
+        })
+        .collect();
+    Some(file(&pages?))
+}
+
+/// A page of the file: its picture, in pixels, in the middle of a page in points.
+struct Leaf<'a> {
+    jpeg: &'a [u8],
+    size: (u32, u32),
+    grey: bool,
+    page: (f64, f64),
+}
+
+/// The pages as one PDF, each a picture as large as its page.
+fn file(pages: &[Leaf]) -> Vec<u8> {
     let mut out = b"%PDF-1.4\n%\xE2\xE3\xCF\xD3\n".to_vec();
     let mut places = Vec::new();
     let mut object = |head: String, stream: Option<&[u8]>| {
@@ -244,29 +294,43 @@ fn file(pages: &[Vec<u8>], w: u32, h: u32) -> Vec<u8> {
         format!("<< /Type /Pages /Kids [{kids}] /Count {} >>", pages.len()),
         None,
     );
-    for (i, jpeg) in pages.iter().enumerate() {
+    for (i, leaf) in pages.iter().enumerate() {
         let me = 3 + i * 3;
+        let ((w, h), (across, down)) = (leaf.size, leaf.page);
+        let fit = (across / f64::from(w)).min(down / f64::from(h));
+        let (wide, tall) = (f64::from(w) * fit, f64::from(h) * fit);
+        // A table's page is as wide as its picture, within a pixel.
+        let (wide, tall) = if across - wide < 1.0 && down - tall < 1.0 {
+            leaf.page
+        } else {
+            (wide, tall)
+        };
         object(
             format!(
                 "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {} {}] /Contents {} 0 R /Resources << /XObject << /P {} 0 R >> >> >>",
-                PAGE.0,
-                PAGE.1,
+                across,
+                down,
                 me + 1,
                 me + 2
             ),
             None,
         );
-        let draw = format!("q {} 0 0 {} 0 0 cm /P Do Q", PAGE.0, PAGE.1);
+        let draw = format!(
+            "q {wide} 0 0 {tall} {} {} cm /P Do Q",
+            (across - wide) / 2.0,
+            (down - tall) / 2.0
+        );
         object(
             format!("<< /Length {} >>", draw.len()),
             Some(draw.as_bytes()),
         );
         object(
             format!(
-                "<< /Type /XObject /Subtype /Image /Width {w} /Height {h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length {} >>",
-                jpeg.len()
+                "<< /Type /XObject /Subtype /Image /Width {w} /Height {h} /ColorSpace /Device{} /BitsPerComponent 8 /Filter /DCTDecode /Length {} >>",
+                if leaf.grey { "Gray" } else { "RGB" },
+                leaf.jpeg.len()
             ),
-            Some(jpeg),
+            Some(leaf.jpeg),
         );
     }
     let list = out.len();
@@ -300,7 +364,13 @@ mod tests {
 
     #[test]
     fn every_object_is_where_the_file_says() {
-        let out = file(&[vec![1, 2, 3], vec![4]], 10, 10);
+        let leaf = |jpeg| Leaf {
+            jpeg,
+            size: (10, 10),
+            grey: false,
+            page: PAGE,
+        };
+        let out = file(&[leaf(&[1, 2, 3]), leaf(&[4])]);
         let find = |what: &[u8]| out.windows(what.len()).position(|w| w == what).unwrap();
         let xref = find(b"xref\n");
         let lines: Vec<&[u8]> = out[xref..].split(|b| *b == b'\n').collect();
@@ -314,5 +384,17 @@ mod tests {
                 "{n}"
             );
         }
+    }
+
+    #[test]
+    fn a_picture_keeps_its_shape_on_an_upright_page() {
+        // A comment before the frame: 1000 across, 2000 down.
+        let mut jpeg = vec![0xFF, 0xD8, 0xFF, 0xFE, 0, 3, 9];
+        jpeg.extend([0xFF, 0xC0, 0, 17, 8, 0x07, 0xD0, 0x03, 0xE8, 3]);
+        assert_eq!(jpeg_size(&jpeg), Some((1000, 2000, 3)));
+        let out = String::from_utf8_lossy(&pictures(&[jpeg]).unwrap()).into_owned();
+        assert!(out.contains("/MediaBox [0 0 595 842]"));
+        assert!(out.contains("q 421 0 0 842 87 0 cm"));
+        assert_eq!(pictures(&[b"%PDF".to_vec()]), None);
     }
 }

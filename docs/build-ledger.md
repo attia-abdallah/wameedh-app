@@ -697,6 +697,29 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P7.06 Add an entry | saving; not saved | phone, pc | 291:42123, 291:42220 / 971:75994, 291:44046 | yes | 23 Dec: `#contact-saving`, `#contact-notsaved`; compared |
 | P7.06 Add an entry | saved | phone, pc | 291:42322 / 971:76543 | yes | 23 Dec: `#contact-saved`; compared |
 | P7.06 Add an entry | offline | phone, pc | 971:77959 / 971:77306 | yes | 23 Dec: `#contact-formoffline`; compared |
+| P7.07 Archive | followed | phone, pc | 292:41342 / 292:41572; AR 294:49284 / 294:49475 | yes | 24 Dec: `#papers`, `-ar`; compared. Followed and Kept are words over a line; the ⋯ beside Add has the exports |
+| P7.07 Archive | kept | phone, pc | 292:41400 / 292:42105; AR 294:91563 / 294:91931 | yes | 24 Dec: `#papers-kept`, `-ar`; compared |
+| P7.07 Archive | options | phone, pc | 1012:153172 / 1012:152023; AR 1012:154614 / 1012:153462 | yes | 24 Dec: `#papers-options`, `-ar`; compared, the phone sheet in Arabic too |
+| P7.07 Archive | loading | phone, pc | 292:41488 / 292:42585; AR 294:91745 | yes | 24 Dec: `#papers-loading`, `-ar`; compared. In Arabic the grey lines start from the right, which Figma can’t mirror |
+| P7.07 Archive | empty; nothing kept | phone, pc | 292:41445, 1012:153415 / 1012:152739; AR 294:91659, 1012:154860 | yes | 24 Dec: `#papers-empty`, `#papers-nothingkept`, `-ar`; compared. Who only views gets the title alone (`#papers-noneread`) |
+| P7.07 Archive | not loaded | phone, pc | 292:41538 / 1012:152956; AR 294:91832 | yes | 24 Dec: `#papers-error`, `-ar`; compared |
+| P7.07 Archive | offline | phone, pc | 1012:153231 / 1012:152122; AR 1012:154673 / 1012:153561 | yes | 24 Dec: `#papers-offline`, `-ar`; compared. The last copy this device kept |
+| P7.07 Archive | view only | phone, pc | 1012:153286 / 1012:152321; AR 1012:153760 | yes | 24 Dec: `#papers-readonly`; compared in English |
+| P7.07 Archive | as a writer | pc | 1013:91175; AR 1013:91376; FR 1013:91577 | yes | 24 Dec: `#papers-limited`, `-ar`; compared. Edit without view: only the papers they added |
+| P7.07 Archive | no power | phone, pc | 1012:153345 / 1012:152527; AR 1012:154787 | yes | 24 Dec: `#papers-blocked`, `-ar`; compared |
+| P7.08 A paper | a paper (waiting, accepted, refused, kept, gone) | phone, pc | 292:43052, 43134, 43222, 43310, 43753; AR 294:92383 | yes | 24 Dec: `#papers-paper`, `-accepted`, `-refused`, `-keptpaper`, `-gone`, `-ar`; compared on the phone, on PC with the options |
+| P7.08 A paper | its options | phone, pc | 1032:92743 / 1032:91586; AR 1032:94219 / 1032:93062 | yes | 24 Dec: `#papers-more`, `-ar`; compared. "Write a reminder" is in the ⋯ on the phone only, and only while it waits |
+| P7.08 A paper | update the status; the answer’s scan | phone, pc | 292:43358, 1032:92997 / 1032:91675; AR 294:93136, 1032:94473 | yes | 24 Dec: `#papers-update`, `#papers-answerscan`, `-ar`; compared; also at 1366 by 560 |
+| P7.08 A paper | write a reminder | phone, pc | 1032:92795 / 1032:91764; AR 1032:94271 | yes | 24 Dec: `#papers-remind`, `-ar`; compared. A text to copy or open in the mail app: the app sends nothing |
+| P7.08 A paper | delete | phone, pc | 1032:92847 / 1032:91853; AR 1032:94323 | yes | 24 Dec: `#papers-delete`, `-ar`; compared. The dialog on PC has the shared 24 around, as every delete |
+| P7.08 A paper | add; add a part | phone, pc | 292:43455 / 1032:91942; AR 294:93341 | yes | 24 Dec: `#papers-add`, `#papers-parts`, `-ar`; compared; the parts reuse the contacts’ sheet |
+| P7.08 A paper | scanning with the camera | phone | 292:43505; AR 294:93440 | yes | 24 Dec: `#papers-camera`, `-ar`; compared; a page is taken with a made-up camera in the click test, not with a real phone |
+| P7.08 A paper | camera blocked or missing | phone | 1032:92971; AR 1032:94447 | yes | 24 Dec: `#papers-nocamera`, `-ar`; compared. No camera at all (`#papers-missingcamera`) has the same layout with its own words |
+| P7.08 A paper | uploading; stopped; too big | phone, pc | 292:43530, 1032:92945, 292:43587 / 1032:92031, 92120, 92209; AR 294:93504 | yes | 24 Dec: `#papers-uploading`, `-stopped`, `-toobig`, `-ar`; compared; Arabic for uploading |
+| P7.08 A paper | no title; not saved | phone, pc | 292:43643, 292:43697 / 1032:92298, 92387 | yes | 24 Dec: `#papers-notitle`, `#papers-notsaved`; compared |
+| P7.08 A paper | the form offline | phone, pc | 1032:92922 / 1032:92476 | yes | 24 Dec: `#papers-formoffline`; compared. Pages can still be added; they are sent with Retry |
+| P7.08 A paper | edit | phone, pc | 1032:92899 / 1032:92565 | yes | 24 Dec: `#papers-edit`; compared |
+| P7.08 A paper | an opened scan | phone, pc | 1032:92984 / 1032:92654; AR 1032:94460 | yes | 24 Dec: `#papers-scan`, `-ar`; compared. Over the whole window; pressing it brings it closer |
 
 ## Phase 8 (Figma page 7:92)
 

@@ -2392,6 +2392,102 @@ mp-error-offline = لم تُحمَّل صورك. تحقّق من اتصالك و
 mp-error = لم تُحمَّل صورك. حاول بعد لحظة. الخطأ { $code }
 mp-none = لا تظهر في أي صورة بعد
 
+# الوثائق الرسمية (P7.07)
+of-loading = تُحمَّل الوثائق
+of-options = خيارات الوثائق الرسمية
+of-followed = المتابَعة
+of-kept = المحفوظة
+of-year = السنة
+of-sent-line = أُرسلت { $day }
+of-kept-line = حُفظت { $day }
+of-waiting = في الانتظار
+of-waiting-days = { $n ->
+    [one] في الانتظار منذ يوم
+    [two] في الانتظار منذ يومين
+    [few] في الانتظار منذ { $n } أيام
+    [many] في الانتظار منذ { $n } يومًا
+   *[other] في الانتظار منذ { $n } يوم
+}
+of-accepted = مقبولة
+of-refused = مرفوضة
+of-limited = ترى الوثائق التي أضفتها.
+of-none = لا وثائق هذه السنة بعد
+of-none-body = امسح الطلب حين تسلّمه، وتابع الرد عليه هنا.
+of-none-kept = لا شيء محفوظ هذه السنة بعد
+of-none-kept-body = احفظ هنا ما ستحتاج إليه المكاتب القادمة، مثل العتاد الذي تطلبونه بداية السنة.
+of-error = لم تُحمَّل الوثائق
+of-blocked = قسم الوثائق الرسمية ليس من صلاحياتك
+of-gone = هذه الوثيقة غير موجودة
+of-gone-body = حُذفت، أو لا يمكنك رؤية الأرشيف. الخطأ W-404
+of-remind = اكتب تذكيرًا
+of-update = حدّث الحالة
+of-to = إلى
+of-sent-by = من أرسلها
+of-sent = أُرسلت
+of-status = الحالة
+of-happened = ما حدث
+of-kept-by = من حفظها
+of-kept-on = حُفظت يوم
+of-h-title = الوثيقة
+of-add = أضف وثيقة
+of-edit = تعديل الوثيقة
+of-title-must = العنوان *
+of-no-title = أعطه عنوانًا
+of-scan = امسح بالكاميرا
+of-upload = ارفع
+of-follow = تابع الرد عليها
+of-only-keep = احفظها فقط
+of-said = ما قالوه
+of-answer-scan = أضف مسح الرد
+of-kinds = صورة أو PDF
+of-too-big = حجم { $name } هو { $size } م.ب، والحد { $n } م.ب. الخطأ F-413
+of-too-big-phone = حجم { $name } هو { $size } م.ب، والحد { $n } م.ب. المسح بالكاميرا يعطي ملفات أصغر. الخطأ F-413
+of-not-sent = لم يُرفع. حاول مجددًا. الخطأ { $code }
+of-uploading = { $n ->
+    [one] رفع صفحة إلى Drive النادي
+    [two] رفع صفحتين إلى Drive النادي
+    [few] رفع { $n } صفحات إلى Drive النادي
+   *[other] رفع { $n } صفحة إلى Drive النادي
+}
+of-not-saved = لم يُحفظ. المسوحات والنص ما زالت هنا. حاول مجددًا. الخطأ { $code }
+of-camera-opening = تُفتح الكاميرا
+of-camera-page = الصفحة { $n }. ضع الورقة داخل الإطار
+of-camera-take = التقط
+of-camera-done = { $n ->
+    [one] تم، صفحة واحدة
+    [two] تم، صفحتان
+    [few] تم، { $n } صفحات
+   *[other] تم، { $n } صفحة
+}
+of-camera-blocked = الكاميرا محظورة على وميض
+of-camera-blocked-body = اسمح بها في إعدادات هاتفك، ثم حاول مجددًا. أو ارفع صورة للوثيقة.
+of-camera-none = لا كاميرا
+of-camera-none-body = ربما يستعملها تطبيق آخر. حاول مجددًا، أو ارفع صورة للوثيقة. الخطأ Q-503
+of-camera-again = حاول مجددًا
+of-page-of = الصفحة { $i } من { $n }
+of-page-before = الصفحة السابقة
+of-page-after = الصفحة التالية
+of-closer = انظر عن قرب
+of-pdf = احفظها كملف PDF
+of-pdf-going = يُحضَّر ملف PDF
+of-pdf-failed = لم يُنشأ ملف PDF. حاول مجددًا. الخطأ { $code }
+of-delete-ask = حذف هذه الوثيقة؟
+of-delete-all = تُحذف مسوحاتها وما حدث لها أيضًا للجميع. لا يمكن التراجع.
+of-delete-scans = تُحذف مسوحاتها أيضًا للجميع. لا يمكن التراجع.
+of-delete-happened = يُحذف ما حدث لها أيضًا للجميع. لا يمكن التراجع.
+of-delete-only = تُحذف للجميع. لا يمكن التراجع.
+of-reminder-label = التذكير
+of-copy = انسخ
+of-copied = نُسخ
+of-mail = افتحه في تطبيق بريدك
+of-club = نادي وميض العلمي
+of-reminder =
+    السلام عليكم،
+    سلّمنا يوم { $day } هذا الطلب: { $title }. لم يصلنا رد بعد. هل يمكنكم إخبارنا أين وصل؟
+    شكرًا،
+    { $name }
+
+
 
 # Phase 9, Logistics
 # P9.01 Inventory

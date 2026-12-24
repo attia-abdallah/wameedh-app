@@ -15,6 +15,7 @@ pub enum Place {
     Profile(String),
     Person(String),
     Contact(String),
+    Paper(String),
     /// A workshop in Workshop management.
     Draft(String),
     WorkshopArchive,
@@ -87,6 +88,7 @@ impl Place {
             ["u", u] => Place::Profile(id(u)?),
             ["people", p] => Place::Person(id(p)?),
             ["contacts", c] => Place::Contact(id(c)?),
+            ["official-papers", p] => Place::Paper(id(p)?),
             ["workshop-management", "archive"] => Place::WorkshopArchive,
             ["workshop-management", w] => Place::Draft(id(w)?),
             ["me", "tickets"] => Place::Tickets,
@@ -121,6 +123,7 @@ impl Place {
             Place::Profile(id) => format!("/u/{id}"),
             Place::Person(id) => format!("/people/{id}"),
             Place::Contact(id) => format!("/contacts/{id}"),
+            Place::Paper(id) => format!("/official-papers/{id}"),
             Place::Draft(id) => format!("/workshop-management/{id}"),
             Place::WorkshopArchive => "/workshop-management/archive".into(),
             Place::Album(id) => format!("/media/{id}"),
@@ -152,6 +155,7 @@ impl Place {
             Place::Section(key) => Tool::ALL.into_iter().find(|t| t.key() == *key),
             Place::Person(_) => Some(Tool::People),
             Place::Contact(_) => Some(Tool::Contacts),
+            Place::Paper(_) => Some(Tool::OfficialPapers),
             Place::Draft(_) | Place::WorkshopArchive => Some(Tool::WorkshopManagement),
             Place::Album(_)
             | Place::AllPictures
@@ -208,6 +212,7 @@ mod tests {
             Place::Profile(id()),
             Place::Person(id()),
             Place::Contact(id()),
+            Place::Paper(id()),
             Place::Draft(id()),
             Place::WorkshopArchive,
             Place::Album(id()),

@@ -2313,6 +2313,94 @@ mp-error-offline = Your pictures didn’t load. Check your connection and try ag
 mp-error = Your pictures didn’t load. Try again in a moment. Error { $code }
 mp-none = You aren’t on any picture yet
 
+# Official papers (P7.07)
+of-loading = The papers are loading
+of-options = Options for Official papers
+of-followed = Followed
+of-kept = Kept
+of-year = Year
+of-sent-line = Sent { $day }
+of-kept-line = Kept { $day }
+of-waiting = Waiting
+of-waiting-days = { $n ->
+    [one] Waiting 1 day
+   *[other] Waiting { $n } days
+}
+of-accepted = Accepted
+of-refused = Refused
+of-limited = You see the papers you added.
+of-none = No papers this year yet
+of-none-body = Scan a request when you hand it in, and follow its answer here.
+of-none-kept = Nothing kept this year yet
+of-none-kept-body = Keep here what the next boards will need, like the material you ask for at the start of the year.
+of-error = The papers didn’t load
+of-blocked = Official papers aren’t yours
+of-gone = This paper isn’t here
+of-gone-body = It was deleted, or you can’t see the archive. Error W-404
+of-remind = Write a reminder
+of-update = Update the status
+of-to = To
+of-sent-by = Sent by
+of-sent = Sent
+of-status = Status
+of-happened = What happened
+of-kept-by = Kept by
+of-kept-on = Kept on
+of-h-title = Paper
+of-add = Add a paper
+of-edit = Edit the paper
+of-title-must = Title *
+of-no-title = Give it a title
+of-scan = Scan with the camera
+of-upload = Upload
+of-follow = Follow its answer
+of-only-keep = Only keep it
+of-said = What they said
+of-answer-scan = Add the answer’s scan
+of-kinds = picture or PDF
+of-too-big = { $name } is { $size } MB, the limit is { $n } MB. Error F-413
+of-too-big-phone = { $name } is { $size } MB, the limit is { $n } MB. The camera scan makes smaller files. Error F-413
+of-not-sent = Not uploaded. Try again. Error { $code }
+of-uploading = { $n ->
+    [one] Uploading 1 page to the club Drive
+   *[other] Uploading { $n } pages to the club Drive
+}
+of-not-saved = Not saved. Your scans and text are still here. Try again. Error { $code }
+of-camera-opening = Opening the camera
+of-camera-page = Page { $n }. Fit the paper in the frame
+of-camera-take = Take
+of-camera-done = { $n ->
+    [one] Done, 1 page
+   *[other] Done, { $n } pages
+}
+of-camera-blocked = The camera is blocked for Wameedh
+of-camera-blocked-body = Allow it in your phone’s settings, then try again. Or upload a picture of the paper.
+of-camera-none = No camera found
+of-camera-none-body = Another app may be using it. Try again, or upload a picture of the paper. Error Q-503
+of-camera-again = Try again
+of-page-of = Page { $i } of { $n }
+of-page-before = Previous page
+of-page-after = Next page
+of-closer = See it closer
+of-pdf = Save as PDF
+of-pdf-going = Making the PDF
+of-pdf-failed = The PDF wasn’t made. Try again. Error { $code }
+of-delete-ask = Delete this paper?
+of-delete-all = Its scans and what happened to it go too, for everyone. This can’t be undone.
+of-delete-scans = Its scans go too, for everyone. This can’t be undone.
+of-delete-happened = What happened to it goes too, for everyone. This can’t be undone.
+of-delete-only = It goes for everyone. This can’t be undone.
+of-reminder-label = Reminder
+of-copy = Copy
+of-copied = Copied
+of-mail = Open in your mail app
+of-club = Wameedh Scientific Club
+of-reminder =
+    Hello,
+    On { $day } we handed in this request: { $title }. We haven’t had an answer yet. Could you tell us where it stands?
+    Thank you,
+    { $name }
+
 
 # Phase 9, Logistics
 # P9.01 Inventory

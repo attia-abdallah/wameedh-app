@@ -2243,6 +2243,17 @@ button.ct-value-link:disabled { cursor: default; }
 .mp-pc .mp-bar { flex-direction: row; align-items: center; gap: var(--space-32); }
 .mp-pc .mp-wall { grid-template-columns: repeat(auto-fill, 150px); }
 
+/* P7.07 Official papers: Contacts' list and page (ct-), and what a paper has of its own. */
+.of-status { flex: none; color: var(--copy); }
+.of-waiting { color: var(--ink); }
+.of-actions { justify-content: flex-end; }
+.of .ct-one-note > div { display: flex; flex-direction: column; gap: var(--space-4); }
+.of-scans { display: flex; flex-wrap: wrap; gap: var(--space-12); }
+.of-scan { inline-size: 200px; block-size: 266px; border-radius: 4px; object-fit: cover; }
+.of .ct-page:has(.ct-form-bar) { padding-block-end: 72px; }
+.ct-phone .of-scan { inline-size: 150px; block-size: 200px; }
+.of .state-block p:empty { display: none; }
+
 /* Phase 9, Logistics.
    P9.01 Inventory (334:41932): the heading, the filters and the table on the page, 12
    between them, the picked item in a 400 panel on Surface; each side scrolls by itself. */
@@ -2410,3 +2421,55 @@ button.lg-line:active { background: var(--raised); }
 /* Above the tabs, which stay on this page. */
 .lg-foot-tabs { position: sticky; inset-block-end: calc(64px + env(safe-area-inset-bottom)); z-index: 5; margin-inline: calc(-1 * var(--space-16)); margin-block-end: calc(-1 * var(--space-16)); }
 .lg-with-foot { flex-direction: column; }
+
+/* P7.08 A paper (292:41339): its scans 96 by 128 while they are written, with Remove under
+   each; the camera's frame and an opened scan cover everything, a sheet too. */
+.of-open { padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; }
+.of-open:disabled { cursor: default; }
+.of-open .of-scan { display: block; }
+.of-open:focus-visible, .of-view-scan:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.of-blank { box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: var(--space-8); background: var(--raised); color: var(--copy); text-align: center; overflow-wrap: anywhere; }
+.of-ways { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.of-pages { display: flex; flex-wrap: wrap; gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
+.of-page { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); inline-size: 96px; }
+.of-pages .of-scan, .ct-phone .of-pages .of-scan { inline-size: 96px; block-size: 128px; }
+.of-note > span { flex: 1; }
+.of-note-retry { align-items: center; }
+.of-note-retry .icon { margin: 0; }
+.of-form .ct-form-end { margin: 0; }
+.of-title { position: relative; }
+.of-title > .icon { position: absolute; inset-block-start: 42px; inset-inline-end: var(--space-16); color: var(--error); }
+:lang(ar) .of-title > .icon { inset-block-start: 46px; }
+.of-title:has(> .icon) textarea { padding-inline-end: var(--space-32); }
+.of-mail { text-decoration: none; }
+.of-answer { display: flex; flex-direction: column; gap: var(--space-16); }
+.ct-phone .of-answer .of-ways:has(> .btn:only-child) .btn { inline-size: 100%; }
+.pc-camera, .of-view { box-sizing: border-box; inset: 0; inline-size: 100%; block-size: 100%; max-inline-size: none; max-block-size: none; margin: 0; padding: 0; border: 0; background: var(--page); color: var(--ink); overflow: auto; }
+.pc-camera::backdrop, .of-view::backdrop { background: var(--page); }
+.pc-camera[open], .of-view[open] { display: flex; flex-direction: column; }
+.pc-camera { padding-block-start: env(safe-area-inset-top); }
+.pc-camera-body { display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-4) var(--space-16) calc(var(--space-16) + env(safe-area-inset-bottom)); }
+.pc-camera-body[hidden] { display: none; }
+.pc-camera .pc-camera-body p { margin: 0; color: var(--ink); }
+.pc-camera-frame { box-sizing: border-box; inline-size: calc(100% - var(--space-32)); aspect-ratio: 329 / 480; max-block-size: calc(100dvh - 200px); border: 2px solid var(--ink); border-radius: var(--radius-chip); background: var(--raised); object-fit: cover; }
+.pc-camera-actions { display: flex; justify-content: center; gap: var(--space-8); }
+.of-view-bar { flex: none; display: flex; align-items: center; justify-content: space-between; min-block-size: 48px; padding: var(--space-16) var(--space-24) var(--space-12); }
+.of-places { display: flex; align-items: center; justify-content: center; gap: var(--space-16); color: var(--copy); }
+.of-view > .form-message { flex: none; margin: 0 var(--space-24) var(--space-12); }
+.of-view-page { flex: 1; min-block-size: 0; display: flex; justify-content: center; padding: 0 var(--space-24) 36px; }
+.of-view-scan { display: flex; min-block-size: 0; max-inline-size: 100%; padding: 0; border: 0; border-radius: var(--radius-card); background: none; cursor: zoom-in; }
+.of-view-scan img { max-inline-size: 100%; max-block-size: 100%; block-size: 100%; border-radius: var(--radius-card); object-fit: contain; }
+.of-view-near { flex: none; display: block; overflow: auto; }
+.of-view-near .of-view-scan { display: block; max-inline-size: none; inline-size: 100%; cursor: zoom-out; }
+.of-view-near .of-view-scan img { inline-size: 100%; block-size: auto; max-block-size: none; border-radius: 0; }
+.of-view-blank { align-self: center; inline-size: 280px; aspect-ratio: 3 / 4; border-radius: var(--radius-chip); }
+.of-view-phone { padding-block-start: env(safe-area-inset-top); }
+.of-view-phone .of-view-bar { padding: 0 var(--space-4); }
+.of-view-phone .of-view-page { flex: 0 1 auto; padding: var(--space-4) var(--space-16) var(--space-16); }
+.of-view-phone .of-view-scan { inline-size: 100%; }
+.of-view-phone .of-view-scan img { inline-size: 100%; block-size: auto; border-radius: 10px; }
+.of-view-phone .of-view-near { flex: 1; }
+.of-view-phone .of-view-near .of-view-scan { inline-size: 200%; }
+@media (max-width: 839px) {
+  .sheet:has(.of-reminder) .sheet-actions { flex-direction: column; align-items: stretch; gap: var(--space-16); }
+}

@@ -40,14 +40,14 @@ pub fn file_name(name: &str) -> String {
     }
 }
 
-fn accepted(size: u64) -> Result<(), Fail> {
+pub(crate) fn accepted(size: u64) -> Result<(), Fail> {
     if size == 0 || size > LIMIT {
         return Err(TOO_BIG);
     }
     Ok(())
 }
 
-async fn ask(db: &Service, what: &str, body: Value) -> Result<Value, Fail> {
+pub(crate) async fn ask(db: &Service, what: &str, body: Value) -> Result<Value, Fail> {
     let path = format!("rpc/{what}");
     db.json(db.request(reqwest::Method::POST, &path).json(&body))
         .await
@@ -112,13 +112,13 @@ pub async fn finish(
 }
 
 #[derive(Deserialize)]
-struct Of {
-    id: String,
-    file: String,
+pub(crate) struct Of {
+    pub id: String,
+    pub file: String,
 }
 
 /// Sends these to the Drive's trash: the ids of those that went, and whether all did.
-async fn trash(drive: &Drive, files: &[Of]) -> (Vec<String>, bool) {
+pub(crate) async fn trash(drive: &Drive, files: &[Of]) -> (Vec<String>, bool) {
     let mut went = Vec::new();
     for some in files.chunks(10) {
         let sent = some

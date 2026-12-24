@@ -2334,6 +2334,94 @@ mp-error-offline = Tes photos ne se sont pas chargées. Vérifie ta connexion et
 mp-error = Tes photos ne se sont pas chargées. Réessaie dans un instant. Erreur { $code }
 mp-none = Tu n’es encore sur aucune photo
 
+# Documents officiels (P7.07)
+of-loading = Les documents chargent
+of-options = Options des documents officiels
+of-followed = Suivis
+of-kept = Conservés
+of-year = Année
+of-sent-line = Envoyé le { $day }
+of-kept-line = Conservé le { $day }
+of-waiting = En attente
+of-waiting-days = { $n ->
+    [one] En attente depuis 1 jour
+   *[other] En attente depuis { $n } jours
+}
+of-accepted = Accepté
+of-refused = Refusé
+of-limited = Tu vois les documents que tu as ajoutés.
+of-none = Aucun document cette année
+of-none-body = Scanne une demande quand tu la déposes, et suis sa réponse ici.
+of-none-kept = Rien de conservé cette année
+of-none-kept-body = Garde ici ce qui servira aux prochains bureaux, comme le matériel demandé en début d’année.
+of-error = Les documents n’ont pas chargé
+of-blocked = Documents officiels n’est pas pour toi
+of-gone = Ce document n’est pas là
+of-gone-body = Il a été supprimé, ou tu ne peux pas voir les archives. Erreur W-404
+of-remind = Écrire un rappel
+of-update = Mettre à jour le statut
+of-to = À
+of-sent-by = Envoyé par
+of-sent = Envoyé le
+of-status = Statut
+of-happened = Ce qui s’est passé
+of-kept-by = Conservé par
+of-kept-on = Conservé le
+of-h-title = Document
+of-add = Ajouter un document
+of-edit = Modifier le document
+of-title-must = Titre *
+of-no-title = Donne-lui un titre
+of-scan = Scanner avec la caméra
+of-upload = Envoyer
+of-follow = Suivre sa réponse
+of-only-keep = Seulement le conserver
+of-said = Ce qu’ils ont dit
+of-answer-scan = Ajouter le scan de la réponse
+of-kinds = une image ou un PDF
+of-too-big = { $name } fait { $size } Mo, la limite est de { $n } Mo. Erreur F-413
+of-too-big-phone = { $name } fait { $size } Mo, la limite est de { $n } Mo. Le scan par la caméra fait des fichiers plus légers. Erreur F-413
+of-not-sent = Non envoyé. Réessaie. Erreur { $code }
+of-uploading = { $n ->
+    [one] Envoi de 1 page sur le Drive du club
+   *[other] Envoi de { $n } pages sur le Drive du club
+}
+of-not-saved = Non enregistré. Tes scans et ton texte sont toujours là. Réessaie. Erreur { $code }
+of-camera-opening = La caméra s’ouvre
+of-camera-page = Page { $n }. Cadre le document
+of-camera-take = Prendre
+of-camera-done = { $n ->
+    [one] Terminé, 1 page
+   *[other] Terminé, { $n } pages
+}
+of-camera-blocked = La caméra est bloquée pour Wameedh
+of-camera-blocked-body = Autorise-la dans les réglages de ton téléphone, puis réessaie. Ou envoie une photo du document.
+of-camera-none = Aucune caméra trouvée
+of-camera-none-body = Une autre application l’utilise peut-être. Réessaie, ou envoie une photo du document. Erreur Q-503
+of-camera-again = Réessayer
+of-page-of = Page { $i } sur { $n }
+of-page-before = Page précédente
+of-page-after = Page suivante
+of-closer = Voir de plus près
+of-pdf = Enregistrer en PDF
+of-pdf-going = Le PDF se prépare
+of-pdf-failed = Le PDF n’a pas été créé. Réessaie. Erreur { $code }
+of-delete-ask = Supprimer ce document ?
+of-delete-all = Ses scans et ce qui s’est passé partent aussi, pour tout le monde. C’est irréversible.
+of-delete-scans = Ses scans partent aussi, pour tout le monde. C’est irréversible.
+of-delete-happened = Ce qui s’est passé part aussi, pour tout le monde. C’est irréversible.
+of-delete-only = Il disparaît pour tout le monde. C’est irréversible.
+of-reminder-label = Rappel
+of-copy = Copier
+of-copied = Copié
+of-mail = Ouvrir dans ta messagerie
+of-club = club scientifique Wameedh
+of-reminder =
+    Bonjour,
+    Le { $day }, nous avons déposé cette demande : { $title }. Nous n’avons pas encore eu de réponse. Pourriez-vous nous dire où elle en est ?
+    Merci,
+    { $name }
+
 
 # Phase 9, Logistics
 # P9.01 Inventory

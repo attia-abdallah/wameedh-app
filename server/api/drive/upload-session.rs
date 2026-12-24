@@ -9,6 +9,7 @@
 //! For the picture between a form's questions (P1.20): `{ "purpose": "question_picture",
 //! "workshop", "mime", "size" }`.
 //! For a contact's file (P7.06): `{ "purpose": "contact_file", "name", "mime", "size" }`.
+//! For a paper's scan (P7.08): `{ "purpose": "paper_scan", "name", "mime", "size" }`.
 //! For an item's photo (P9.01): `{ "purpose": "item_photo", "item", "name", "size" }`;
 //! without `item` for one being added (P9.03).
 //! Before setting the upload limits (P5.14): `{ "purpose": "storage" }` answers how full
@@ -21,7 +22,7 @@ use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
 use wameedh_server::drive::Drive;
 use wameedh_server::{
     BAD_REQUEST, Fail, NOT_ALLOWED, Service, application, contacts, font, http, json_response,
-    logistics, media, origin_of, photo, question, read_json, serve, signed_in, workshop,
+    logistics, media, origin_of, papers, photo, question, read_json, serve, signed_in, workshop,
 };
 
 #[tokio::main]
@@ -80,6 +81,11 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
             let s: contacts::Start = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
             let db = Service::new(&client)?;
             contacts::start(&drive, &db, &person, &s, origin.as_deref()).await?
+        }
+        "paper_scan" => {
+            let s: contacts::Start = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
+            let db = Service::new(&client)?;
+            papers::start(&drive, &db, &person, &s, origin.as_deref()).await?
         }
         "item_photo" => {
             let s: logistics::Start = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
