@@ -1,6 +1,7 @@
 """Writes the Supabase code emails (supabase/templates/*.html) from one source.
 
-Design chosen by abdallah on 11 Dec 2026: the Night look of the app, the
+Design chosen by abdallah on 11 Dec 2026, in the light look (Frostlight) since
+24 Dec ("most ppl have there email in white"): the
 bilingual lockup (WAMEEDH over وميض), and the copper trace through the steps,
 the code on the step it belongs to, in mineral blue (the one light).
 
@@ -20,15 +21,16 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LOGO = "https://raw.githubusercontent.com/attia-abdallah/wameedh-app/main/supabase/templates/wameedh-email-logo.png"
+LOGO = "https://raw.githubusercontent.com/attia-abdallah/wameedh-app/main/supabase/templates/wameedh-email-logo-light.png"
 # The lockup is 1600 x 388; WAMEEDH's capitals are 173 of those 388 px tall.
-# At 224 px wide they are 24 px tall, above the 20 px minimum. The file is 2x.
+# At 224 px wide they are 24 px tall, above the 20 px minimum. The file is 2x,
+# on the page's colour: an email app that darkens emails would hide dark letters.
 LOGO_W, LOGO_H = 224, 54
 
-# Night tokens (identity/tokens/tokens.json).
-PAGE, SURFACE, RAISED = "#080C12", "#121A26", "#1A2434"
-INK, COPY, MUTED, LIGHT, COPPER = "#E5ECF5", "#A7B5C7", "#7F8DA0", "#B7D4FA", "#BF8C6E"
-HAIRLINE = "#1E2632"  # the hairline token (#E5ECF5 at 9%) over Surface, flattened for email
+# Frostlight tokens (identity/tokens/tokens.json).
+PAGE, SURFACE, RAISED = "#EEF2F8", "#FBFCFE", "#E3E9F2"
+INK, COPY, MUTED, LIGHT, COPPER = "#0B1422", "#3E4C5E", "#566578", "#1D4ED8", "#85533F"
+HAIRLINE = "#E8EAED"  # the hairline token (#0B1422 at 8%) over Surface, flattened for email
 
 # Type scale (size, line height): Latin, then Arabic one step larger.
 SCALE = {
@@ -163,7 +165,7 @@ def body(kind, lang, code):
 def document(inner):
     return f'''<!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark"><meta name="supported-color-schemes" content="dark">
+<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">
 <title>Wameedh</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans+Arabic:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500&amp;display=swap" rel="stylesheet">
 </head>

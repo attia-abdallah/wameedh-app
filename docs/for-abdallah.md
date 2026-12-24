@@ -13,6 +13,11 @@ His live database was read once, without changing anything in it, and copied to 
 - **Teams' members** go in when Loans is live: it has groups with a lead and members, his app had them as one line of text. Until then a team's loan shows its project and "Team of" its lead. Nobody who borrowed has an account in the app yet, so no loan is tied to one.
 - **Still to do before his app is retired:** the logistics team still uses it, so what they change there from now on isn't in ours. When Loans is live, they stop using it, I read it one last time and bring over what changed, Ayoub checks the counts, then you delete the database, the key and the folder.
 
+## The code emails in white (you, 24 Dec: "most ppl have there email in white"): one paste left, yours
+- **Done:** the sign-up and password reset emails in Frostlight, the app's light theme, in the three languages. The others (deleting an account, notifications) were light already.
+- **Left:** Supabase keeps its own copy, and only you can paste into it. See "Steps only you can do", 0b.
+- **Press to copy the code:** an email can't run anything, so no button in it can copy. What exists: the code leads the subject, so it is in the notification and Gmail and phones can offer to copy it (step 0), and in the email it is alone in its box, so a long press selects it whole. A button could only open a web page that copies; that is one more step, and it teaches people to press links in code emails, which is how accounts get stolen. My advice: don't.
+
 ## Logistics: what you asked while looking at it (24 Dec)
 **Being built, after Loans:**
 - **Add more of an item you have:** in the panel and on the item's page. "0 of 1" in the cabinet, add 1, it becomes "1 of 2". The history keeps it, and Undo stays for 6 seconds.
@@ -853,6 +858,7 @@ To check in the app (app.wameedh.tech updates by itself a few minutes after CI p
 0. **The code in the email subject (you, 16 Dec; 2 minutes).** So the code shows in the notification and the inbox, and Gmail stops folding it away. Supabase → Authentication → Emails → Templates. In **Confirm signup** and in **Reset password**, replace the Subject with this line (copy it whole), then Save:
    `{{ $l := or .Data.lang "en" }}{{ if eq $l "ar" }}{{ .Token }} رمز وميض الخاص بك{{ else if eq $l "fr" }}{{ .Token }} est ton code Wameedh{{ else }}{{ .Token }} is your Wameedh code{{ end }}`
    If the subject then shows the braces as text, tell me and I'll switch to one plain subject: "{{ .Token }} is your Wameedh code".
+0b. **The white code emails (24 Dec; 2 minutes).** Supabase, Authentication, Emails, Templates. In **Confirm signup**, replace the whole body with the file `supabase/templates/confirmation.html`; in **Reset password**, with `supabase/templates/recovery.html`. Save each. To copy a file whole, in Claude Code: `! powershell -c "Get-Content -Raw supabase/templates/confirmation.html | Set-Clipboard"`, then the same with `recovery.html`. The subjects don't change.
 1. ~~Make an account the app admin~~: done 12 Dec, the club account wameedhapp@gmail.com is the app admin (migration `app_admin`).
 2. **Urgent: sign-up emails don't send (found 12 Dec).** Gmail refuses Supabase's login: "534 Application-specific password required". Nobody can create an account or reset a password until this is fixed.
    - Google Account of wameedhapp@gmail.com → Security → turn on 2-Step Verification (needed for app passwords) → App passwords → make one named "Supabase".
