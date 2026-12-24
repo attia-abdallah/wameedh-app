@@ -249,6 +249,10 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#my-pictures-", "full") {
         return shown(view! { <crate::screens::my_pictures::MyPicturesPreview state=state /> });
     }
+    // address: #schedule-{full,week,none,offline,notsaved,loading,error,exams,holiday,notyet,nogroup,removed,time,class,add,times,sheetnotsaved}[-ar|-fr][-day][-phone] | P7.10 My schedule | Figma's week (294:42208), now 13:20 on Tue 15 Dec | lang day phone
+    if let Some(state) = asked.state("#schedule-", "full") {
+        return shown(view! { <crate::screens::schedule::SchedulePreview state=state /> });
+    }
     // address: #names-{full,empty,confirmed,error,loading}[-ar|-fr][-day][-phone] | P5.09 Names guests typed | Figma's list | lang day phone
     if let Some(state) = asked.state("#names-", "full") {
         return shown(view! { <crate::screens::guest_names::GuestNamesPreview state=state /> });

@@ -83,6 +83,7 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
     } = all.editor;
     let account_pages::Section { open_edit, .. } = all.account_pages;
     let my_pictures = all.my_pictures;
+    let schedule = all.schedule;
     let web = is_web();
     let address = move || window().location().pathname().unwrap_or_default();
     // An address waiting for its account, its powers or Media's albums.
@@ -104,6 +105,7 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
             Route::MemberCard => Place::Card,
             Route::Tickets => Place::Tickets,
             Route::MyPictures => pi.open.get().map_or(Place::MyPictures, Place::MyPicture),
+            Route::MySchedule => Place::MySchedule,
             Route::Search => Place::Search,
             Route::Tabs => {
                 let on_pc = pc.get();
@@ -349,6 +351,7 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                                     Place::Tickets => open_tickets.run(()),
                                     Place::MyPictures => my_pictures.open.run(()),
                                     Place::MyPicture(id) => my_pictures.open_one.run(id),
+                                    Place::MySchedule => schedule.open.run(()),
                                     Place::EditMe => open_edit.run(()),
                                     Place::Upload => open_mu.run(()),
                                     Place::Review => open_rv.run((None, None)),

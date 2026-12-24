@@ -36,6 +36,8 @@ pub enum Place {
     /// Your pictures and videos.
     MyPictures,
     MyPicture(String),
+    /// Your own week.
+    MySchedule,
     Card,
     EditMe,
     LogIn,
@@ -99,6 +101,7 @@ impl Place {
             ["me", "tickets"] => Place::Tickets,
             ["me", "pictures"] => Place::MyPictures,
             ["me", "pictures", p] => Place::MyPicture(id(p)?),
+            ["me", "schedule"] => Place::MySchedule,
             ["me", "card"] => Place::Card,
             ["me", "edit"] => Place::EditMe,
             ["media", "all"] => Place::AllPictures,
@@ -145,6 +148,7 @@ impl Place {
             Place::Tickets => "/me/tickets".into(),
             Place::MyPictures => "/me/pictures".into(),
             Place::MyPicture(id) => format!("/me/pictures/{id}"),
+            Place::MySchedule => "/me/schedule".into(),
             Place::Card => "/me/card".into(),
             Place::EditMe => "/me/edit".into(),
             Place::LogIn => "/log-in".into(),
@@ -186,6 +190,7 @@ impl Place {
                     | Place::Tickets
                     | Place::MyPictures
                     | Place::MyPicture(_)
+                    | Place::MySchedule
                     | Place::Card
                     | Place::EditMe
                     | Place::DeleteAccount
@@ -237,6 +242,7 @@ mod tests {
             Place::Tickets,
             Place::MyPictures,
             Place::MyPicture(id()),
+            Place::MySchedule,
             Place::Card,
             Place::EditMe,
             Place::LogIn,

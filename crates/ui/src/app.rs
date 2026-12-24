@@ -27,6 +27,7 @@ mod person;
 mod places;
 mod powers;
 mod questions;
+mod schedule;
 mod settings;
 mod timetables;
 mod workshops;
@@ -57,6 +58,7 @@ struct Sections {
     contacts: contacts::Section,
     papers: papers::Section,
     timetables: timetables::Section,
+    schedule: schedule::Section,
     settings: settings::Section,
     media: media::Section,
     my_pictures: my_pictures::Section,
@@ -179,6 +181,7 @@ enum Route {
     Tickets,
     /// P8.10, from Me.
     MyPictures,
+    MySchedule,
     /// P1.02, from the phone's top bar or Ctrl K.
     Search,
 }
@@ -216,7 +219,8 @@ pub fn AppShell(
     let person = person::start(nav, people);
     let people_list = people::list(nav, people, powers, questions);
     let manage = manage::start(nav, workshops, editor);
-    let account_pages = account_pages::start(nav, workshops, settings, my_pictures);
+    let schedule = schedule::start(nav, workshops.wh_today);
+    let account_pages = account_pages::start(nav, workshops, settings, my_pictures, schedule);
     let all = Sections {
         workshops,
         people,
@@ -224,6 +228,7 @@ pub fn AppShell(
         contacts,
         papers,
         timetables,
+        schedule,
         settings,
         media,
         my_pictures,
@@ -262,6 +267,13 @@ pub fn AppShell(
                 view! {
                     <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{my_pictures.screen.run(true)}</div> }>
                         <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{my_pictures.screen.run(false)}</PcShell>
+                    </Show>
+                }.into_any()
+            }
+            Route::MySchedule => {
+                view! {
+                    <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{schedule.screen.run(true)}</div> }>
+                        <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{schedule.screen.run(false)}</PcShell>
                     </Show>
                 }.into_any()
             }

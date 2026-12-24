@@ -2539,3 +2539,41 @@ button.tt-slot { cursor: pointer; }
 .tt-says { margin: 0; color: var(--copy); }
 .tt-ends { display: flex; flex-direction: column; gap: var(--space-8); }
 .tt-ends .ct-delete { margin: 0; }
+
+/* P7.10 My schedule (294:41822): the timetable's week, with one's own times dashed. */
+.sch { box-sizing: border-box; flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-16); padding: 28px var(--space-40) var(--space-40); }
+.sch p { margin: 0; }
+.sch-head { display: flex; align-items: center; gap: var(--space-8); min-block-size: 48px; }
+.sch-head h1 { flex: 1; min-inline-size: 0; margin: 0; }
+.sch-week-line { color: var(--copy); }
+.ct-page .sch-week-row { display: flex; align-items: center; min-block-size: 48px; }
+.sch-week-row .sch-week-line { flex: 1; min-inline-size: 0; margin: 0; }
+.sch-week-row .icon-btn:last-child { margin-inline-end: calc(-1 * var(--space-4)); }
+.sch-own { background: none; border: 1px dashed var(--stroke); }
+.sch-hidden { visibility: hidden; }
+.sch-adds { cursor: cell; }
+.sch-now { display: flex; flex-direction: column; border-radius: 14px; background: var(--surface); }
+.sch-part { display: flex; flex-direction: column; gap: 2px; padding: var(--space-12) var(--space-16); }
+.sch-part + .sch-part { border-block-start: 1px solid var(--hairline); }
+.sch-when, .sch-what, .sch-note { color: var(--copy); }
+.ct-page > .sch-note { margin: 0; }
+.sch-small .tt-hour span { inline-size: 36px; margin-block-start: -6px; }
+.sch-small .tt-cols { inset-inline: 36px 0; }
+.sch-small-day { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.sch-small-day:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--radius-chip); }
+.sch-small .tt-head { inset-inline-start: var(--space-4); }
+.sch-small .sch-today { color: var(--ink); font-size: 14px; font-weight: 500; }
+.sch-bit { position: absolute; box-sizing: border-box; inset-inline: 2px; border-radius: 4px; background: var(--raised); }
+.sch-bit.sch-own { background: none; }
+.sch-line { position: absolute; inset-inline: 0; block-size: 2px; background: var(--accent); }
+.ct-page .sch-change { display: contents; }
+/* Its form on PC opens beside the time it is about (294:43175). */
+@media (min-width: 840px) {
+  .sheet-form:has(.sch-form) {
+    inset: auto; left: var(--sch-x, 50%); top: var(--sch-y, 128px); margin: 0; inline-size: 320px; max-block-size: calc(100dvh - 32px);
+    padding: 17px; gap: var(--space-12); border-radius: var(--radius-control);
+  }
+  .sheet-form:has(.sch-form)::backdrop { background: transparent; }
+  .sheet-form:has(.sch-form) :is(.sheet-content, .sch-form) { gap: var(--space-12); }
+  .sheet-form:has(.sch-form) h2 { font-size: 14px; line-height: 20px; font-weight: 500; }
+}

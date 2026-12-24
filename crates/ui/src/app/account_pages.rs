@@ -1,6 +1,7 @@
 //! The reader's own account: Me, the profile, signing up and in, Settings, deleting it.
 
 use super::my_pictures;
+use super::schedule;
 use super::settings;
 use super::workshops;
 use super::{LINKING_KEY, Nav, Route, Screen};
@@ -34,6 +35,7 @@ pub fn start(
     workshops: workshops::Section,
     settings: settings::Section,
     my_pictures: my_pictures::Section,
+    schedule: schedule::Section,
 ) -> Section {
     let Nav {
         account,
@@ -154,6 +156,14 @@ pub fn start(
         linked.set(Linked::None);
         open_edit();
     });
+    // My schedule asks for the group it doesn't know.
+    Effect::new(move |was: Option<u32>| {
+        let n = schedule.asks_group.get();
+        if was.is_some_and(|w| w != n) {
+            edit_from_me.run(());
+        }
+        n
+    });
     // Leaving Me on PC (the sidebar) leaves Edit profile too.
     Effect::new(move |_| {
         if pc_section.get() != "me" && route.get_untracked() == Route::EditProfile {
@@ -170,7 +180,7 @@ pub fn start(
             && !opening
             && matches!(
                 route.get_untracked(),
-                Route::Tickets | Route::MyPictures | Route::Search
+                Route::Tickets | Route::MyPictures | Route::MySchedule | Route::Search
             )
         {
             route.set(Route::Tabs);
@@ -614,7 +624,7 @@ pub fn start(
         view! {
             <Me phone=phone inbox=0u32 on_inbox=nothing on_log_in=to_log_in on_create=to_create
                 on_finish=Callback::new(move |_| open_profile()) on_edit=edit_from_me on_settings=open_settings offline=offline
-                on_tickets=open_tickets pictures=my_pictures.line on_pictures=my_pictures.open on_card=Callback::new(move |_| route.set(Route::MemberCard))>
+                on_tickets=open_tickets on_schedule=schedule.open pictures=my_pictures.line on_pictures=my_pictures.open on_card=Callback::new(move |_| route.set(Route::MemberCard))>
                 {card.then(|| view! { <crate::screens::shell::HomeScreenCard /> })}
             </Me>
         }

@@ -733,6 +733,12 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P7.09 Timetables | the year calendar; no dates yet | phone, pc | 293:44590 / 293:42452, 1054:148678; AR 294:96634 / 294:95162, 1054:149020 | yes | 24 Dec: `#timetables-year`, `-nodates`, `-ar`, `-fr`; compared |
 | P7.09 Timetables | add or change a period | phone, pc | 1054:149969 / 293:42947, 1054:148496; AR 1054:150326 / 294:95452, 1054:148838 | yes | 24 Dec: `#timetables-period`, `-changeperiod`, `-noname`, `-ar`; compared; also at 1366 by 560 |
 | P7.09 Timetables | odd or even | pc | 1054:148590; AR 1054:148932 | yes | 24 Dec: `#timetables-oddeven`; compared |
+| P7.10 My schedule | now and next over a day; the group’s week | phone, pc | 294:41826 / 294:42208; AR 329:85792 / 294:50349 | yes | 24 Dec: `#schedule-full`, `-none`, `-ar`, `-fr`, `-day`; compared. The club session under the free time waits for phase 2 |
+| P7.10 My schedule | the whole week, small | phone | 329:85655; AR 329:85945 | yes | 24 Dec: `#schedule-week`, `-ar`, `-day`; compared |
+| P7.10 My schedule | add or change a time of one’s own | phone, pc | 294:41909 / 294:42692; AR 294:97058 / 294:97776 | yes | 24 Dec: `#schedule-time`, `-class`, `-add`, `-times`, `-sheetnotsaved`, `-ar`; compared; also at 1366 by 560 |
+| P7.10 My schedule | no group yet; the group’s timetable isn’t in the app | phone, pc | 294:41985, 1106:296222; AR 294:97209 | yes | 24 Dec: `#schedule-nogroup`, `-notyet`, `-ar`; compared |
+| P7.10 My schedule | exams, holidays | phone, pc | 294:42165; AR 294:97625 | yes | 24 Dec: `#schedule-exams`, `-holiday`; compared |
+| P7.10 My schedule | loading; error; offline; not saved; removed, with Undo | phone, pc | 294:42017, 294:42065, 294:42115, 1106:296279 | yes | 24 Dec: `#schedule-loading`, `-error`, `-offline`, `-notsaved`, `-removed`; compared; offline has the club’s shared line |
 
 ## Phase 8 (Figma page 7:92)
 

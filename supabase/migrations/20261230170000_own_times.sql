@@ -70,16 +70,21 @@ as $$
       join days d on d.n = o.day and (o.on_week is null or o.on_week = d.week)),
   -- Minutes of the day, so that a range can be cut by others.
   spans as (
-    select e.*, int4range((extract(epoch from e.starts) / 60)::int, (extract(epoch from e.ends) / 60)::int) as span
-      from entries e)
+    select e.*, row_number() over () as n,
+           int4range((extract(epoch from e.starts) / 60)::int, (extract(epoch from e.ends) / 60)::int) as span
+      from entries e),
+  -- What is written over each: few people write anything, so the whole club is read at once.
+  covers as (
+    select s.n, range_agg(o.span) as over
+      from spans s
+      join spans o on o.person = s.person and o.day = s.day and o.layer > 0
+       and (o.layer > s.layer or (o.layer = s.layer and (o.at, o.own) > (s.at, s.own)))
+     group by s.n)
   select s.person, s.day, make_time(lower(r) / 60, lower(r) % 60, 0), make_time(upper(r) / 60, upper(r) % 60, 0),
          s.state, s.subject, s.kind, s.room, s.label, s.own, s.weekly
     from spans s
-    cross join lateral unnest(int4multirange(s.span) - coalesce((
-           select range_agg(o.span) from spans o
-            where o.person = s.person and o.day = s.day
-              and (o.layer > s.layer or (o.layer = s.layer and s.layer > 0 and (o.at, o.own) > (s.at, s.own)))),
-         '{}'::int4multirange)) as r;
+    left join covers c on c.n = s.n
+    cross join lateral unnest(int4multirange(s.span) - coalesce(c.over, '{}'::int4multirange)) as r;
 $$;
 comment on function app.week_pieces(uuid[], date, date) is 'P7.10: people''s days with their own changes over their group''s timetable; inside the database only.';
 revoke all on function app.week_pieces(uuid[], date, date) from public, anon, authenticated, service_role;
@@ -117,10 +122,11 @@ as $$
              and (p.level is null or p.level = w.level) and (p.grp is null or p.grp = w.grp)
            order by p.from_day desc, p.id limit 1)
     from who w
-    left join lateral (
-      select x.* from app.week_pieces(array[w.id], busy_at.day, busy_at.day) x
+    left join (
+      select distinct on (x.person) x.*
+        from app.week_pieces(busy_at.people, busy_at.day, busy_at.day) x
        where x.state <> 'free' and x.starts < busy_at.to_time and x.ends > busy_at.from_time
-       order by x.starts, x.ends, x.subject limit 1) b on true;
+       order by x.person, x.starts, x.ends, x.subject) b on b.person = w.id;
 $$;
 comment on function app.busy_at(uuid[], date, time, time) is 'P7.10: who is busy at a time and until when, never why; for the other functions of the database.';
 revoke all on function app.busy_at(uuid[], date, time, time) from public, anon, authenticated, service_role;

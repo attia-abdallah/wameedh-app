@@ -21,6 +21,7 @@ pub mod papers;
 pub mod people;
 pub mod profile;
 pub mod recover;
+pub mod schedule;
 pub mod stars;
 pub mod tickets;
 pub mod timetables;
