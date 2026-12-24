@@ -2466,7 +2466,9 @@ button.lg-line:active { background: var(--raised); }
 }
 
 /* P7.09 Timetables: the year's strip, the week, the sheet */
+.tt > .tt-list { inline-size: 340px; }
 .tt-pane { inline-size: 836px; }
+@media (min-width: 840px) { .sheet:has(.tt-form) { inline-size: 520px; } }
 .tt-top { display: flex; align-items: center; gap: var(--space-8); min-block-size: 48px; }
 .tt-top h2 { flex: 1; min-inline-size: 0; }
 .tt-about { color: var(--copy); }
@@ -2487,6 +2489,7 @@ button.lg-line:active { background: var(--raised); }
   position: absolute; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-start; gap: 2px; overflow: hidden;
   padding: var(--space-4) var(--space-8) 0; border: 0; border-radius: 6px; background: var(--raised); color: var(--ink); text-align: start;
 }
+.tt-new { border: 2px solid var(--ink); }
 button.tt-block { cursor: pointer; }
 button.tt-block:hover { box-shadow: inset 0 0 0 1px var(--edge); }
 .tt-block:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -2495,14 +2498,14 @@ button.tt-block:hover { box-shadow: inset 0 0 0 1px var(--edge); }
 .tt-table { inline-size: 100%; table-layout: fixed; border-collapse: collapse; }
 .tt-table th { box-sizing: border-box; block-size: 36px; padding: var(--space-8) var(--space-8) 0; text-align: start; vertical-align: top; color: var(--copy); }
 .tt-table th:nth-child(-n + 3) { inline-size: 72px; }
-.tt-table th:nth-child(5) { inline-size: 124px; }
-.tt-table th:nth-child(6) { inline-size: 100px; }
+.tt-table th:nth-child(5) { inline-size: 116px; }
+.tt-table th:nth-child(6) { inline-size: 92px; }
 .tt-table th:nth-child(7) { inline-size: 80px; }
 .tt-table thead td { inline-size: 48px; }
 .tt-row { border-block-start: 1px solid var(--hairline); }
 .tt-row td { padding: 0; block-size: 48px; }
 .tt-cell { box-sizing: border-box; display: block; inline-size: 100%; block-size: 48px; padding: 0 var(--space-8); border: 0; border-radius: 4px; background: none; color: var(--ink); }
-.tt-cell[dir="auto"] { text-align: start; }
+[dir="rtl"] :is(.tt-cell, .tt-form input) { text-align: right; }
 .tt-row td:nth-child(n + 5) .tt-cell { color: var(--copy); }
 .tt-cell:focus { outline: 2px solid var(--ink); outline-offset: -2px; }
 .tt-cell:read-only:focus { outline: none; }
@@ -2512,8 +2515,8 @@ button.tt-block:hover { box-shadow: inset 0 0 0 1px var(--edge); }
 @media (hover: none) { .tt-off .icon-btn { opacity: 1; } }
 .ct-pane .tt-foot { margin-block-start: var(--space-12); color: var(--copy); }
 .ct-pane .tt-foot-bad { color: var(--error); }
-.tt-add-row { inline-size: 100%; min-block-size: 48px; padding: 0 var(--space-8); border: 0; border-block-start: 1px solid var(--hairline); background: none; color: var(--ink); text-align: start; cursor: pointer; }
-.tt-add-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 4px; }
+.tt-add-row { margin-block-start: var(--space-12); }
+.tt-add-row .btn { inline-size: 100%; }
 .tt-days { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-4); }
 .tt-days .choice-option { min-inline-size: 0; padding-inline: 0; }
 .tt-slots { display: flex; flex-direction: column; }

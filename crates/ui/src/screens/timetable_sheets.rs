@@ -59,6 +59,9 @@ impl Saving {
     }
 }
 
+/// The id of a session still being written.
+pub const DRAFT: &str = "draft";
+
 #[derive(Clone, Copy)]
 pub struct ClassForm {
     pub saving: Saving,
@@ -76,6 +79,21 @@ pub struct ClassForm {
 }
 
 impl ClassForm {
+    /// The new session as it would stand in the week, while its dialog is open.
+    pub fn draft(&self, lang: Lang) -> Option<Class> {
+        if !self.saving.open.get() || self.base.with(Option::is_some) {
+            return None;
+        }
+        Some(Class {
+            id: DRAFT.into(),
+            day: self.day.get().parse().ok()?,
+            from: self.from.get(),
+            to: self.to.get(),
+            subject: t(lang, "tt-new", None),
+            ..Class::default()
+        })
+    }
+
     fn new() -> Self {
         Self {
             saving: Saving::new(),
@@ -486,8 +504,16 @@ pub fn TimetableSheets(
     let shown = move |v: RwSignal<String>| {
         Signal::derive(move || {
             let lang = ui.lang.get();
+            // This school year goes without saying.
+            let known = |d: Day| {
+                if year_of(d) == year_of(today) {
+                    d.year
+                } else {
+                    today.year
+                }
+            };
             Day::parse(&v.get())
-                .map(|d| capital(&said_day(lang, &d.iso(), today.year)))
+                .map(|d| capital(&said_day(lang, &d.iso(), known(d))))
                 .unwrap_or_default()
         })
     };

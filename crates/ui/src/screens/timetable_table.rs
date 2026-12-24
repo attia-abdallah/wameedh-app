@@ -8,7 +8,7 @@ use wameedh_core::Lang;
 use wameedh_supa::timetables::{Class, Group, GroupWeek, Kind, Weeks};
 
 use crate::app::Ui;
-use crate::controls::IconButton;
+use crate::controls::{Button, ButtonKind, IconButton};
 use crate::i18n::t;
 use crate::icons::Icon;
 use crate::screens::sessions::{clean_time, ends_after};
@@ -347,9 +347,11 @@ impl TableState {
         let key = self.key();
         self.rows.update(|all| {
             let day = all.iter().rfind(|r| r.of == *of);
-            let day = day.map_or_else(|| day_name(lang, 0), |r| r.cells[DAY].clone());
+            let day = day
+                .and_then(|r| day_typed(&r.cells[DAY]))
+                .unwrap_or_default();
             let mut cells = Cells::default();
-            cells[DAY] = day;
+            cells[DAY] = day_name(lang, day);
             all.push(Row {
                 key,
                 of: of.clone(),
@@ -616,7 +618,7 @@ pub fn Table(
             view! { <p class="tt-foot t-caption">{t(lang, "tt-typing", None)}</p> }.into_any()
         } else {
             view! {
-                <button type="button" class="tt-add-row t-label" on:click=move |_| add()>{t(lang, "tt-add-row", None)}</button>
+                <div class="tt-add-row"><Button label=tr("tt-add-row") kind=ButtonKind::Secondary on_click=Callback::new(move |_| add()) /></div>
             }
             .into_any()
         })

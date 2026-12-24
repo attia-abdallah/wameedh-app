@@ -2724,6 +2724,7 @@ tt-not-saved = لم يُحفظ. تغييراتك ما زالت هنا. حاول 
 tt-still-here = لم يُحفظ. تغييراتك ما زالت هنا.
 tt-again = حاول مجددًا
 tt-code = الخطأ { $code }
+tt-new = حصة جديدة
 tt-add-row = أضف سطرًا
 tt-take-off = احذف هذا السطر
 tt-typing = Tab ينقل إلى الخانة التالية، وEnter يضيف سطرًا.

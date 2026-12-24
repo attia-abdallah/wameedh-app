@@ -720,6 +720,19 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P7.08 A paper | the form offline | phone, pc | 1032:92922 / 1032:92476 | yes | 24 Dec: `#papers-formoffline`; compared. Pages can still be added; they are sent with Retry |
 | P7.08 A paper | edit | phone, pc | 1032:92899 / 1032:92565 | yes | 24 Dec: `#papers-edit`; compared |
 | P7.08 A paper | an opened scan | phone, pc | 1032:92984 / 1032:92654; AR 1032:94460 | yes | 24 Dec: `#papers-scan`, `-ar`; compared. Over the whole window; pressing it brings it closer |
+| P7.09 Timetables | the groups; one group’s week | phone, pc | 293:44478, 293:44547 / 293:40328; AR 294:96380, 294:96536 / 329:81282 | yes | 24 Dec: `#timetables-full`, `#timetables-group`, `-ar`, `-fr`; compared |
+| P7.09 Timetables | the week as a sheet; typing in it; a wrong cell | pc | 329:80462, 329:80809; AR 329:82970, 329:83641 | yes | 24 Dec: `#timetables-sheet`, `-typing`, `-badrow`, `-ar`; compared. On a phone sessions are changed in their own sheet |
+| P7.09 Timetables | add or change a session | phone, pc | 1054:149742 / 293:40857, 1054:144147; AR 1054:150099 / 329:81819, 1054:145998 | yes | 24 Dec: `#timetables-session`, `-change`, `-nosubject`, `-sessionend`, `-sessionnotsaved`, `-ar`; compared; also at 1366 by 560 |
+| P7.09 Timetables | copy from another group | phone, pc | 1054:149901 / 293:41432; AR 1054:150258 / 329:82415 | yes | 24 Dec: `#timetables-copy`, `-ar`; compared |
+| P7.09 Timetables | options | phone, pc | 1054:149840 / 1054:144470; AR 1054:150197 / 1054:146321 | yes | 24 Dec: `#timetables-options`, `-yearoptions`, `-ar`; compared. None on PC where there is nothing to export |
+| P7.09 Timetables | a group not added yet; no groups | phone, pc | 1054:150046 / 293:41958; AR 1054:150403 / 294:94899 | yes | 24 Dec: `#timetables-empty`, `-nogroups`, `-ar`; compared; no groups at all has the shared empty layout, with no frame of its own |
+| P7.09 Timetables | deleted, with Undo; not deleted | pc | 1054:144743; AR 1054:146466 | yes | 24 Dec: `#timetables-deleted`, `-weekdeleted`, `-perioddeleted`, `-notdeleted`, `-ar`; compared |
+| P7.09 Timetables | not saved | pc | 293:43477 | yes | 24 Dec: `#timetables-notsaved`; compared |
+| P7.09 Timetables | offline; view only; no power | pc | 1054:145006, 1054:145275, 1054:145538; AR 1054:146729, 1054:146869, 1054:147006 | yes | 24 Dec: `#timetables-offline`, `-readonly`, `-readonlysheet`, `-blocked`; compared |
+| P7.09 Timetables | loading; error | phone, pc | 293:44657, 293:44705 / 293:44012, 1054:145766 | yes | 24 Dec: `#timetables-loading`, `-error`; compared |
+| P7.09 Timetables | the year calendar; no dates yet | phone, pc | 293:44590 / 293:42452, 1054:148678; AR 294:96634 / 294:95162, 1054:149020 | yes | 24 Dec: `#timetables-year`, `-nodates`, `-ar`, `-fr`; compared |
+| P7.09 Timetables | add or change a period | phone, pc | 1054:149969 / 293:42947, 1054:148496; AR 1054:150326 / 294:95452, 1054:148838 | yes | 24 Dec: `#timetables-period`, `-changeperiod`, `-noname`, `-ar`; compared; also at 1366 by 560 |
+| P7.09 Timetables | odd or even | pc | 1054:148590; AR 1054:148932 | yes | 24 Dec: `#timetables-oddeven`; compared |
 
 ## Phase 8 (Figma page 7:92)
 

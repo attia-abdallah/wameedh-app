@@ -2623,6 +2623,7 @@ tt-not-saved = Not saved. Your changes are still here. Try again. Error { $code 
 tt-still-here = Not saved. Your changes are still here.
 tt-again = Try again
 tt-code = Error { $code }
+tt-new = New session
 tt-add-row = Add a row
 tt-take-off = Delete this row
 tt-typing = Tab moves to the next cell, Enter adds a row.

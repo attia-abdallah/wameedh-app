@@ -23,7 +23,7 @@ use crate::screens::contacts::{capital, day, joined, not_loaded, offline_line, w
 use crate::screens::media_export::save_table;
 use crate::screens::past_years::years_label;
 use crate::screens::shell::{Inspector, on_empty};
-use crate::screens::timetable_sheets::{Acts, Doing, Gone, TimetableSheets, show_sample};
+use crate::screens::timetable_sheets::{Acts, DRAFT, Doing, Gone, TimetableSheets, show_sample};
 use crate::screens::timetable_table::Table;
 use crate::shared::load::Load;
 
@@ -184,6 +184,9 @@ fn dates(lang: Lang, p: &Period) -> String {
     if (a.year, a.month) == (b.year, b.month) {
         // The month is said once.
         from = from.split(' ').take(2).collect::<Vec<_>>().join(" ");
+    }
+    if !p.about {
+        from = capital(&from);
     }
     let mut x = FluentArgs::new();
     x.set("from", from);
@@ -479,6 +482,7 @@ pub fn Week(
                         <span class="t-caption tt-what">{class_line(lang, &c)}</span>
                     };
                     match on_open {
+                        _ if c.id == DRAFT => view! { <div class="tt-block tt-new" style=style>{inside}</div> }.into_any(),
                         Some(open) => view! {
                             <button type="button" class="tt-block" style=style title=said.clone() aria-label=said
                                 on:click=move |_| open.run(c.clone())>{inside}</button>
@@ -1111,11 +1115,13 @@ pub fn Timetables(
     let week_of = Memo::new(move |_| {
         open_one.with(|g| g.as_ref().map(|g| (g.of.clone(), g.sessions.is_empty())))
     });
+    // Only whether it loads: a saved row must not draw the sheet being typed in again.
+    let loading = Memo::new(move |_| state.with(|s| matches!(s, TimetablesState::Loading)));
     let pane = move || {
         ui.lang.track();
-        if matches!(state.get(), TimetablesState::Loading) {
+        if loading.get() {
             return Some(view! {
-                <Inspector><div class="ct-pane"><SkeletonCard /><SkeletonCard /></div></Inspector>
+                <Inspector><div class="ct-pane tt-pane"><SkeletonCard /><SkeletonCard /></div></Inspector>
             }.into_any());
         }
         if !ready.get() {
@@ -1160,6 +1166,7 @@ pub fn Timetables(
                     let sessions = open_one.get().map(|g| {
                         let mut all = g.sessions;
                         doing.table.over(&g.of, &mut all);
+                        all.extend(doing.class.draft(ui.lang.get()));
                         all
                     }).unwrap_or_default();
                     view! { <Week sessions=sessions on_open=opens() /> }.into_any()
@@ -1370,8 +1377,8 @@ fn sample(lang: Lang, calendar: bool) -> Book {
         period(
             "autumn",
             say("Autumn holiday", "Vacances d’automne", "عطلة الخريف"),
-            "2026-10-31",
-            "2026-11-07",
+            "2026-10-01",
+            "2026-11-12",
             holiday,
         ),
         period(
@@ -1622,6 +1629,7 @@ mod tests {
         };
         assert_eq!(says("tests", Lang::En), "Sun 3 to Thu 7 Jan");
         assert_eq!(says("winter", Lang::En), "Fri 18 Dec to Sat 2 Jan");
+        assert_eq!(says("winter", Lang::Fr), "Ven. 18 déc. à sam. 2 janv.");
         assert_eq!(says("ramadan", Lang::En), "About Mon 8 Feb to Tue 9 Mar");
     }
 

@@ -2662,6 +2662,7 @@ tt-not-saved = Non enregistré. Tes modifications sont toujours là. Réessaie. 
 tt-still-here = Non enregistré. Tes modifications sont toujours là.
 tt-again = Réessaie
 tt-code = Erreur { $code }
+tt-new = Nouvelle séance
 tt-add-row = Ajouter une ligne
 tt-take-off = Supprimer cette ligne
 tt-typing = Tab passe à la cellule suivante, Entrée ajoute une ligne.
