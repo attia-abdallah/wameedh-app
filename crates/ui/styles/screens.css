@@ -2507,10 +2507,39 @@ button.lg-line:active { background: var(--raised); }
 .ln-mate { display: flex; align-items: center; gap: var(--space-12); min-block-size: 48px; }
 .ln-mate .icon-btn { flex: none; }
 
-/* Export to PDF (P9.01, 1032:389528). */
-.lg-export-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8); }
-.lg-export-picks .lg-pick { min-inline-size: 0; max-inline-size: none; }
-.lg-phone .lg-export-picks { grid-template-columns: 1fr; gap: var(--space-16); }
+/* The window a list exports from (P9.01 1032:389528, 1032:389860): on PC what it says beside
+   which rows, on a phone one under the other, the rows last. */
+.xp { display: flex; flex-direction: column; gap: var(--space-16); }
+.xp p { margin: 0; }
+.xp-side, .xp-which { display: flex; flex-direction: column; gap: var(--space-16); min-inline-size: 0; }
+.xp-parts { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--space-8); }
+.xp-part { display: flex; align-items: center; min-inline-size: 0; color: var(--ink); }
+.xp-part > span, .xp-row { cursor: pointer; }
+.xp-picks { display: none; flex-direction: column; gap: var(--space-16); }
+.xp-picks-open { display: flex; }
+.xp-picks .lg-pick { min-inline-size: 0; max-inline-size: none; }
+.xp-more, .xp-word { color: var(--ink); }
+.xp-more { align-self: flex-start; margin-block: calc(-1 * var(--space-12)); }
+.xp-more[aria-expanded="true"] .icon { transform: scaleY(-1); }
+.xp-count { display: flex; align-items: center; gap: var(--space-24); block-size: 24px; }
+.xp-count p { flex: 1; }
+.xp-word:disabled { opacity: .4; cursor: default; }
+.xp-rows { border: 1px solid var(--stroke); border-radius: 12px; overflow: hidden; }
+.xp-row { display: flex; align-items: center; min-block-size: 56px; padding-inline-end: var(--space-16); content-visibility: auto; contain-intrinsic-block-size: auto 56px; }
+.xp-row + .xp-row { border-block-start: 1px solid var(--stroke); }
+.xp-row .check { flex: none; }
+.xp-words { display: flex; flex-direction: column; min-inline-size: 0; padding-block: var(--space-4); overflow-wrap: anywhere; }
+.xp-words > span { unicode-bidi: plaintext; text-align: left; }
+[dir="rtl"] .xp-words > span { text-align: right; }
+.xp-line { color: var(--copy); }
+@media (min-width: 840px) {
+  .sheet-form.sheet-wide:has(> .sheet-content > .xp) { inline-size: 840px; }
+  .xp { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: var(--space-32); }
+  .xp-parts { grid-template-columns: 1fr; }
+  .xp-more { display: none; }
+  .xp-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8); }
+  .xp-rows { block-size: clamp(170px, calc(100dvh - 638px), 420px); overflow-y: auto; overscroll-behavior: contain; }
+}
 /* P9.10 Add from a file (356:67200): the zone, the columns, the rows of the check. */
 .sf .lg-main { gap: var(--space-16); }
 .sf p, .sf h2 { margin: 0; }
@@ -2550,5 +2579,3 @@ button.lg-line:active { background: var(--raised); }
 .lg-phone .sf-column-name { flex: none; }
 .lg-phone .sf-after { flex-direction: column; align-items: flex-start; }
 .lg-history-file { inline-size: 100%; min-block-size: 0; padding: 0; cursor: pointer; }
-.lg-parts { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--space-8); }
-.lg-part { display: flex; align-items: center; color: var(--ink); min-inline-size: 0; }

@@ -133,9 +133,8 @@ impl Leaving {
         let heard = StoredValue::new_local((heard, hear));
         on_cleanup(move || {
             let _ = heard.try_with_value(|(_, hear)| {
-                web_sys::window().map(|w| {
-                    w.remove_event_listener_with_callback_and_bool("popstate", hear, true)
-                })
+                web_sys::window()
+                    .map(|w| w.remove_event_listener_with_callback_and_bool("popstate", hear, true))
             });
         });
     }

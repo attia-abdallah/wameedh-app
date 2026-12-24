@@ -2320,8 +2320,6 @@ inv-loans-out = Loans, { $n } out
 inv-categories = Categories
 inv-add = Add an item
 inv-more = More
-inv-pdf = Export to PDF
-inv-csv = Export to CSV
 inv-from-file = Add from a file
 inv-template = Download the template
 inv-list = List
@@ -2573,6 +2571,10 @@ ln-history = History
 ln-count = { $n ->
     [one] { $n } loan
    *[other] { $n } loans
+  }
+ln-moves = { $n ->
+    [one] { $n } line
+   *[other] { $n } lines
   }
 ln-n-late = { $n ->
    *[other] { $n } late

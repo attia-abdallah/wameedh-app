@@ -266,13 +266,9 @@ pub fn start(nav: Nav) -> Section {
     let left_at = StoredValue::new(0);
     Effect::new(move |was: Option<bool>| {
         let on_list = page.with(|p| *p == Page::Inventory)
-            && ![
-                forms.item.open,
-                lent.lend.open,
-                lent.back.open,
-            ]
-            .iter()
-            .any(|o| o.get());
+            && ![forms.item.open, lent.lend.open, lent.back.open]
+                .iter()
+                .any(|o| o.get());
         if !pc.get_untracked()
             && let Some(app) = document().scrolling_element()
         {

@@ -2341,8 +2341,6 @@ inv-loans-out = Prêts, { $n } en cours
 inv-categories = Catégories
 inv-add = Ajouter un article
 inv-more = Plus
-inv-pdf = Exporter en PDF
-inv-csv = Exporter en CSV
 inv-from-file = Ajouter depuis un fichier
 inv-template = Télécharger le modèle
 inv-list = Liste
@@ -2621,6 +2619,10 @@ ln-history = Historique
 ln-count = { $n ->
     [one] { $n } prêt
    *[other] { $n } prêts
+  }
+ln-moves = { $n ->
+    [one] { $n } ligne
+   *[other] { $n } lignes
   }
 ln-n-late = { $n ->
    *[other] { $n } en retard

@@ -119,7 +119,8 @@ pub fn Sheet(
             on:cancel=move |ev: leptos::ev::Event| { ev.prevent_default(); close(); }
             // The browser may close it without asking, when Esc or Back comes twice.
             on:close=move |_| {
-                if open.get_untracked()
+                if on_close.is_some()
+                    && open.get_untracked()
                     && let Some(d) = dialog.get_untracked()
                 {
                     let _ = d.show_modal();

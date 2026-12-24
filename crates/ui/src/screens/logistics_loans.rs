@@ -4,13 +4,12 @@
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
-use wameedh_core::date::Day;
 use wameedh_supa::loans::{Loan, Loans, Moved};
 
 use super::logistics_inventory::{
     InventoryTools, LogisticsTab, comma, offline_line, one_piece, tabs, with_n,
 };
-use super::logistics_lend::{with_code, wrong};
+use super::logistics_lend::with_code;
 use super::logistics_notice::{NoticeLine, Said};
 use super::logistics_words::{back_by, by, day, days_late, letters, moved, out, sentences, since};
 use crate::app::Ui;
@@ -23,6 +22,7 @@ use crate::icons::Icon;
 use crate::pdf;
 use crate::screens::search::plain;
 use crate::screens::unlock::first_name;
+use crate::shared::export::{self, Chosen, ExportForm, ExportRow, ExportWindow};
 use crate::shared::load::{Load, load_error};
 
 pub type LoansState = Load<Loans>;
@@ -127,117 +127,104 @@ fn short_line(lang: Lang, l: &Loan, today: &str) -> String {
     }
 }
 
-fn moves_matching(all: &[Moved], words: &str) -> Vec<Moved> {
-    let words: Vec<String> = words.split_whitespace().map(plain).collect();
+/// Whether every word searched is in what happened.
+fn move_has(m: &Moved, words: &[String]) -> bool {
+    let items = m.items.iter().map(|i| i.name.clone());
+    let text = plain(&format!(
+        "{} {} {} {}",
+        items.collect::<Vec<_>>().join(" "),
+        m.who.as_deref().unwrap_or_default(),
+        m.note.as_deref().unwrap_or_default(),
+        m.by.as_deref().unwrap_or_default()
+    ));
+    words.iter().all(|w| text.contains(w.as_str()))
+}
+
+fn words_of(typed: &str) -> Vec<String> {
+    typed.split_whitespace().map(plain).collect()
+}
+
+fn moves_matching(all: &[Moved], typed: &str) -> Vec<Moved> {
+    let words = words_of(typed);
     all.iter()
-        .filter(|m| {
-            let items = m.items.iter().map(|i| i.name.clone());
-            let text = plain(&format!(
-                "{} {} {} {}",
-                items.collect::<Vec<_>>().join(" "),
-                m.who.as_deref().unwrap_or_default(),
-                m.note.as_deref().unwrap_or_default(),
-                m.by.as_deref().unwrap_or_default()
-            ));
-            words.iter().all(|w| text.contains(w.as_str()))
-        })
+        .filter(|m| move_has(m, &words))
         .cloned()
         .collect()
 }
 
-type Sheet = (Vec<(String, f64)>, Vec<Vec<String>>);
+/// What can be left out of the exported loans, and of their history.
+const LOAN_PARTS: [&str; 5] = ["ln-items", "ln-for", "ln-r-since", "ln-back-by", "ln-r-by"];
+const MOVE_PARTS: [&str; 3] = ["ln-when", "ln-who", "ln-by"];
 
-fn loan_rows(lang: Lang, all: &[Loan], today: &str) -> Sheet {
-    let heads = [
-        ("ln-who", 2.0),
-        ("ln-items", 3.6),
-        ("ln-for", 2.0),
-        ("ln-r-since", 1.4),
-        ("ln-back-by", 1.4),
-        ("ln-r-by", 1.2),
-    ];
-    let heads = heads.map(|(k, w)| (t(lang, k, None), w)).to_vec();
-    let rows = all
-        .iter()
-        .map(|l| {
-            let on = |d: &str| super::logistics_words::capital(&day(lang, d, today));
-            vec![
-                l.name.clone(),
-                unmarked(&out(lang, &l.items)),
-                l.purpose.clone().unwrap_or_default(),
-                on(&l.since),
-                l.back_by.as_deref().map(on).unwrap_or_default(),
-                l.lent_by.clone().unwrap_or_default(),
-            ]
-        })
-        .collect();
-    (heads, rows)
-}
-
-fn move_rows(lang: Lang, all: &[Moved], today: &str) -> Sheet {
-    let heads = [
-        ("ln-when", 1.4),
-        ("ln-what", 4.0),
-        ("ln-who", 2.0),
-        ("ln-by", 1.6),
-    ];
-    let heads = heads.map(|(k, w)| (t(lang, k, None), w)).to_vec();
-    let rows = all
-        .iter()
-        .map(|m| {
-            vec![
-                super::logistics_words::capital(&day(lang, &m.on, today)),
-                unmarked(&moved(lang, m)),
-                m.who.clone().unwrap_or_default(),
-                m.by.clone().unwrap_or_default(),
-            ]
-        })
-        .collect();
-    (heads, rows)
-}
-
-/// Without the marks that keep a name in its own direction: a file has none.
-fn unmarked(s: &str) -> String {
-    s.replace(['\u{2068}', '\u{2069}', '\u{2066}'], "")
-}
-
-async fn export(
-    lang: Lang,
-    (heads, rows): Sheet,
-    count: String,
-    history: bool,
-    as_pdf: bool,
-) -> bool {
-    use crate::screens::{media_export, people};
-    let name = t(lang, if history { "ln-history" } else { "inv-loans" }, None);
-    if !as_pdf {
-        let csv = media_export::csv(&heads, &rows);
-        people::download(&csv, &format!("{name}.csv"), "text/csv;charset=utf-8");
-        return true;
+/// A day for people on a page, and one that sorts in a spreadsheet.
+fn day_in(c: &Chosen, on: &str, today: &str) -> String {
+    if c.pdf {
+        super::logistics_words::capital(&day(c.lang, on, today))
+    } else {
+        on.to_string()
     }
-    let day = Day::parse(&crate::screens::tickets::today()).map(|d| d.format(lang));
-    let table = pdf::Table {
-        title: name.clone(),
-        line: std::iter::once(count)
-            .filter(|c| !c.is_empty())
-            .chain(day)
-            .collect::<Vec<_>>()
-            .join(comma(lang)),
-        heads,
-        looks: if history {
-            vec![]
-        } else {
-            vec![pdf::Look::Name]
-        },
-        rows,
-        rtl: lang == Lang::Ar,
+}
+
+/// A column: its word, how wide, how it is written and what a row says.
+type Column<'a, T> = (&'static str, f64, pdf::Look, &'a dyn Fn(&T) -> String);
+
+fn columns_table<T>(c: &Chosen, title: &str, rows: &[&T], all: &[Column<T>]) -> pdf::Table {
+    pdf::Table {
+        title: t(c.lang, title, None),
+        heads: all.iter().map(|x| (t(c.lang, x.0, None), x.1)).collect(),
+        looks: all.iter().map(|x| x.2).collect(),
+        rows: rows
+            .iter()
+            .map(|r| all.iter().map(|x| x.3(r)).collect())
+            .collect(),
+        rtl: c.lang == Lang::Ar,
         ..Default::default()
-    };
-    let blob = pdf::table(&table)
-        .await
-        .and_then(|b| media_export::made(&b, "application/pdf"));
-    blob.map(|b| people::save_blob(&b, &format!("{name}.pdf")))
-        .is_some()
+    }
+}
+
+fn loans_table(c: &Chosen, all: &[Loan], today: &str) -> pdf::Table {
+    use pdf::Look::{Name, Plain};
+    let columns: [Column<Loan>; 6] = [
+        ("ln-who", 2.0, Name, &|l| l.name.clone()),
+        ("ln-items", 3.6, Plain, &|l| out(c.lang, &l.items)),
+        ("ln-for", 2.0, Plain, &|l| {
+            l.purpose.clone().unwrap_or_default()
+        }),
+        ("ln-r-since", 1.4, Plain, &|l| day_in(c, &l.since, today)),
+        ("ln-back-by", 1.4, Plain, &|l| {
+            let back = l.back_by.as_deref();
+            back.map(|d| day_in(c, d, today)).unwrap_or_default()
+        }),
+        ("ln-r-by", 1.2, Plain, &|l| {
+            l.lent_by.clone().unwrap_or_default()
+        }),
+    ];
+    let shown: Vec<_> = columns
+        .into_iter()
+        .filter(|x| x.0 == "ln-who" || c.has(x.0))
+        .collect();
+    columns_table(c, "inv-loans", &c.of(all, |l| &l.id), &shown)
+}
+
+/// The rows' ids are their places in the whole history.
+fn moves_table(c: &Chosen, all: &[Moved], today: &str) -> pdf::Table {
+    use pdf::Look::Plain;
+    let columns: [Column<Moved>; 4] = [
+        ("ln-when", 1.4, Plain, &|m| day_in(c, &m.on, today)),
+        ("ln-what", 4.0, Plain, &|m| moved(c.lang, m)),
+        ("ln-who", 2.0, Plain, &|m| m.who.clone().unwrap_or_default()),
+        ("ln-by", 1.6, Plain, &|m| m.by.clone().unwrap_or_default()),
+    ];
+    let shown: Vec<_> = columns
+        .into_iter()
+        .filter(|x| x.0 == "ln-what" || c.has(x.0))
+        .collect();
+    let rows: Vec<&Moved> = c
+        .ids
+        .iter()
+        .filter_map(|i| all.get(i.parse::<usize>().ok()?))
+        .collect();
+    columns_table(c, "ln-history", &rows, &shown)
 }
 
 #[component]
@@ -257,12 +244,14 @@ pub fn LoansScreen(
     /// The debug pages: the menu open.
     #[prop(optional)]
     menu_open: bool,
+    /// And the export window.
+    #[prop(optional)]
+    exports: bool,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
     let today = StoredValue::new(today);
     let menu = RwSignal::new(menu_open);
-    let export_failed = RwSignal::new(false);
     let history = Memo::new(move |_| show.with(|s| s == "history"));
     let edits = Memo::new(move |_| state.with(|s| !matches!(s, Load::Ready(l) if !l.edits)));
     let any =
@@ -286,30 +275,69 @@ pub fn LoansScreen(
         found.with(|f| words.with(|w| count_line(n, f, w, &today.get_value())))
     };
 
-    let export_to = move |as_pdf: bool| {
-        menu.set(false);
-        export_failed.set(false);
-        let lang = ui.lang.get_untracked();
-        let past = history.get_untracked();
-        let (sheet, line) = untrack(|| {
-            if past {
-                (
-                    found_moves.with(|m| move_rows(lang, m, &today.get_value())),
-                    String::new(),
-                )
-            } else {
-                (
-                    found.with(|l| loan_rows(lang, l, &today.get_value())),
-                    count(),
-                )
+    // What shows is what is exported: what is out, or what happened.
+    let export_loans = ExportForm::new("loans", &LOAN_PARTS);
+    let export_moves = ExportForm::new("loans-history", &MOVE_PARTS);
+    let to_export = Callback::new(move |_: ()| {
+        let form = if history.get_untracked() {
+            export_moves
+        } else {
+            export_loans
+        };
+        form.start(words.get_untracked());
+    });
+    let loan_rows = Memo::new(move |_| {
+        let lang = ui.lang.get();
+        let row = |l: Loan| ExportRow {
+            line: out(lang, &l.items),
+            id: l.id,
+            title: l.name,
+        };
+        state.with(|s| match s {
+            Load::Ready(l) => {
+                let found = export_loans.words.with(|w| matching(&l.loans, w));
+                found.into_iter().map(row).collect()
             }
-        });
-        leptos::task::spawn_local(async move {
-            if !export(lang, sheet, line, past, as_pdf).await {
-                let _ = export_failed.try_set(true);
-            }
-        });
-    };
+            _ => vec![],
+        })
+    });
+    let move_rows = Memo::new(move |_| {
+        let lang = ui.lang.get();
+        let words = export_moves.words.with(|w| words_of(w));
+        let line = |m: &Moved| {
+            let on = super::logistics_words::capital(&day(lang, &m.on, &today.get_value()));
+            let said: Vec<_> = std::iter::once(on).chain(m.who.clone()).collect();
+            said.join(comma(lang))
+        };
+        moves.with(|s| match s {
+            Load::Ready(l) => l
+                .iter()
+                .enumerate()
+                .filter(|(_, m)| move_has(m, &words))
+                .map(|(i, m)| ExportRow {
+                    id: i.to_string(),
+                    title: moved(lang, m),
+                    line: line(m),
+                })
+                .collect(),
+            _ => vec![],
+        })
+    });
+    if exports {
+        to_export.run(());
+    }
+    let make_loans = Callback::new(move |c: Chosen| {
+        export::ready(state.with_untracked(|s| match s {
+            Load::Ready(l) => loans_table(&c, &l.loans, &today.get_value()),
+            _ => pdf::Table::default(),
+        }))
+    });
+    let make_moves = Callback::new(move |c: Chosen| {
+        export::ready(moves.with_untracked(|s| match s {
+            Load::Ready(l) => moves_table(&c, l, &today.get_value()),
+            _ => pdf::Table::default(),
+        }))
+    });
     let menu_row = move |key: &'static str, go: Callback<()>| {
         view! {
             <button type="button" role="menuitem" class="menu-row t-body"
@@ -338,10 +366,7 @@ pub fn LoansScreen(
                         } else {
                             menu_row("ln-history", Callback::new(move |_| show.set("history".into())))
                         })}
-                        {move || can_export.get().then(|| view! {
-                            {menu_row("inv-pdf", Callback::new(move |_| export_to(true)))}
-                            {menu_row("inv-csv", Callback::new(move |_| export_to(false)))}
-                        })}
+                        {move || can_export.get().then(|| menu_row("xp-export", to_export))}
                     </div>
                 </Show>
             </span>
@@ -574,7 +599,6 @@ pub fn LoansScreen(
                 {head}
                 {offline_line(ui, offline, read_at, ready.into(), "ln-offline")}
                 <NoticeLine said=said on_undo=actions.undo />
-                {move || export_failed.get().then(|| wrong(with_code(ui.lang.get(), "mx-list-failed", "F-500")))}
                 {filters}
                 {how_many}
                 {body}
@@ -582,6 +606,8 @@ pub fn LoansScreen(
             </div>
             {phone.then_some(move || (any.get() && edits.get() && !history.get())
                 .then(|| view! { <div class="lg-foot lg-foot-wide lg-foot-tabs">{lend}</div> }))}
+            <ExportWindow form=export_loans rows=loan_rows count="ln-count" make=make_loans />
+            <ExportWindow form=export_moves rows=move_rows count="ln-moves" make=make_moves />
         </div>
     }
 }
@@ -640,6 +666,7 @@ pub fn LoansPreview(state: String) -> impl IntoView {
     }));
     let offline = state == "offline";
     let menu_open = state == "more";
+    let exports = matches!(state.as_str(), "export" | "historyexport");
     let nothing = Callback::new(|_: ()| ());
     let with = Callback::new(|_: String| ());
     let tools = InventoryTools {
@@ -660,7 +687,7 @@ pub fn LoansPreview(state: String) -> impl IntoView {
         view! {
             <LoansScreen state=Signal::stored(st.get_value()) moves=Signal::stored(moves.get_value()) show=show words=words
                 phone=phone offline=Signal::stored(offline) read_at=Signal::stored("10:42".to_string())
-                said=Signal::stored(said.get_value()) tools=tools today="2026-12-09" actions=actions menu_open=menu_open />
+                said=Signal::stored(said.get_value()) tools=tools today="2026-12-09" actions=actions menu_open=menu_open exports=exports />
         }
         .into_any()
     };
@@ -711,6 +738,18 @@ mod tests {
         assert_eq!(say("arduino"), "3 loans", "two different items");
         assert_eq!(say("rami"), "1 loan");
         assert!(matching(&all, "raspberry").is_empty());
+    }
+
+    #[test]
+    fn the_exported_loans_have_what_is_ticked() {
+        let mut l = loan("Karim", &[("Uno", 1)], Some("2026-11-30"));
+        l.id = "l1".into();
+        let mut c = Chosen::sample(&["ln-back-by"]);
+        c.ids = vec!["l1".into()];
+        c.pdf = false;
+        let table = loans_table(&c, &[l], TODAY);
+        assert_eq!(table.rows, [["Karim", "2026-11-30"]]);
+        assert_eq!(table.heads.len(), 2);
     }
 
     #[test]

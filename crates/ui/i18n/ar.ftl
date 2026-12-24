@@ -2399,8 +2399,6 @@ inv-loans-out = الإعارات، { $n } خارجًا
 inv-categories = الفئات
 inv-add = أضف عنصرًا
 inv-more = المزيد
-inv-pdf = تصدير إلى PDF
-inv-csv = تصدير إلى CSV
 inv-from-file = إضافة من ملف
 inv-template = تنزيل النموذج
 inv-list = قائمة
@@ -2672,6 +2670,12 @@ ln-count = { $n ->
     [two] إعارتان
     [few] { $n } إعارات
    *[other] { $n } إعارة
+  }
+ln-moves = { $n ->
+    [one] سطر واحد
+    [two] سطران
+    [few] { $n } أسطر
+   *[other] { $n } سطرًا
   }
 ln-n-late = { $n ->
    *[other] { $n } متأخرة

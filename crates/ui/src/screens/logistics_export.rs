@@ -48,6 +48,11 @@ impl InventoryExport {
         self.form.start(page.words.get_untracked());
     }
 
+    #[cfg(debug_assertions)]
+    pub fn failed(&self, failed: bool) {
+        self.form.failed.set(failed);
+    }
+
     pub fn close(&self) {
         self.form.open.set(false);
     }

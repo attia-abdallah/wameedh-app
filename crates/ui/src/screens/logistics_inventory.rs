@@ -40,8 +40,8 @@ pub struct InventoryTools {
     pub add: Option<Callback<()>>,
     pub from_file: Option<Callback<()>>,
     pub template: Option<Callback<()>>,
-    /// Export to PDF.
-    pub pdf: Option<Callback<()>>,
+    /// Export.
+    pub export: Option<Callback<()>>,
     /// With the item's id.
     pub lend: Option<Callback<String>>,
     pub item: Option<Callback<String>>,
@@ -223,7 +223,7 @@ pub(super) fn since_line(lang: Lang, h: &Holder, this_year: i32) -> String {
         .sentences()
 }
 
-/// Category, Stock and Lent: above the list, and in Export to PDF.
+/// Category, Stock and Lent: above the list, and in Export.
 pub(super) fn filter_picks(find: Find, state: Signal<InventoryState>) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
@@ -930,8 +930,6 @@ pub fn InventoryPreview(state: String) -> impl IntoView {
         find.stock.set("low".into());
     }
     let offline = state == "offline";
-    // What is live before adding from a file is built (P9.10).
-    let live = matches!(state.as_str(), "live" | "view");
     let nothing = Callback::new(|_: ()| ());
     let with = Callback::new(|_: String| ());
     let exporting = InventoryExport::new();
@@ -940,8 +938,8 @@ pub fn InventoryPreview(state: String) -> impl IntoView {
         loans: Some(nothing),
         categories: Some(nothing),
         add: Some(nothing),
-        from_file: (!live).then_some(nothing),
-        template: (!live).then_some(nothing),
+        from_file: Some(nothing),
+        template: Some(nothing),
         export: Some(Callback::new(move |_| exporting.start(find))),
         lend: Some(with),
         item: Some(with),
@@ -1016,19 +1014,12 @@ pub fn InventoryPreview(state: String) -> impl IntoView {
     };
     if state.starts_with("export") {
         exporting.start(find);
-        exporting.failed.set(state == "exportfailed");
+        exporting.failed(state == "exportfailed");
     }
-    let export = move |phone: bool| {
-        view! { <ExportView form=exporting state=Signal::stored(st.get_value()) phone=phone thumbs=thumbs /> }
-            .into_any()
-    };
-    let pc = crate::screens::shell::use_pc();
+    let asks = state == "exportleave";
     view! {
-        <Show when=move || pc.get() || !exporting.open.get()
-            fallback=move || view! { <div class="edit-phone">{export(true)}</div> }>
-            {sample::shell(screen)}
-            {move || pc.get().then(|| export(false))}
-        </Show>
+        {sample::shell(screen)}
+        <ExportView export=exporting state=Signal::stored(st.get_value()) thumbs=thumbs asks=asks />
     }
 }
 

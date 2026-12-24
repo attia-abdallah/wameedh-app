@@ -20,9 +20,7 @@ use wasm_bindgen::JsCast;
 
 use super::leaving::{LeaveQuestion, Leaving};
 use crate::app::Ui;
-use crate::controls::{
-    Button, ButtonKind, Checkbox, ChoiceGroup, ChoiceOption, Sheet, TextField,
-};
+use crate::controls::{Button, ButtonKind, Checkbox, ChoiceGroup, ChoiceOption, Sheet, TextField};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::pdf;
@@ -83,6 +81,8 @@ pub fn ready(table: pdf::Table) -> Making {
     Box::pin(std::future::ready(table))
 }
 
+/// The file, the parts, the search and the list's filters.
+type Had = (String, Vec<bool>, String, String);
 type Ticks = HashMap<String, ArcRwSignal<bool>>;
 
 #[derive(Clone, Copy)]
@@ -96,9 +96,9 @@ pub struct ExportForm {
     file: RwSignal<String>,
     ticks: StoredValue<Ticks>,
     busy: RwSignal<bool>,
-    failed: RwSignal<bool>,
-    /// What it had when it opened: the file, the parts, the search and the list's filters.
-    first: RwSignal<Option<(String, Vec<bool>, String, String)>>,
+    pub failed: RwSignal<bool>,
+    /// What it opened with.
+    first: RwSignal<Option<Had>>,
 }
 
 impl ExportForm {
@@ -145,7 +145,7 @@ impl ExportForm {
         new
     }
 
-    fn now(&self, filters: &str) -> (String, Vec<bool>, String, String) {
+    fn now(&self, filters: &str) -> Had {
         let parts = self
             .parts
             .with_value(|p| p.iter().map(|(_, on)| on.get()).collect());
@@ -240,9 +240,7 @@ pub fn ExportWindow(
         Some((view, values)) => (Some(view), values),
         None => (None, Signal::stored(String::new())),
     };
-    let on = Memo::new(move |_| {
-        rows.with(|l| l.iter().filter(|r| form.tick(&r.id).get()).count())
-    });
+    let on = Memo::new(move |_| rows.with(|l| l.iter().filter(|r| form.tick(&r.id).get()).count()));
     let all = Memo::new(move |_| rows.with(Vec::len));
     let off = Memo::new(move |_| {
         form.open.get();
@@ -254,16 +252,12 @@ pub fn ExportWindow(
     // What it opened with, once the page's own filters are in.
     Effect::new(move |_| {
         if form.open.get() && form.first.with(Option::is_none) {
-            form.first
-                .set(Some(untrack(|| form.now(&picked.get()))));
+            form.first.set(Some(untrack(|| form.now(&picked.get()))));
         }
     });
     let changed = Memo::new(move |_| {
         let now = form.now(&picked.get());
-        off.get()
-            || form
-                .first
-                .with(|f| f.as_ref().is_some_and(|f| *f != now))
+        off.get() || form.first.with(|f| f.as_ref().is_some_and(|f| *f != now))
     });
     let leaving = Leaving::new(form.open, changed.into(), form.busy.into());
     let close = leaving.close();
