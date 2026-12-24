@@ -87,7 +87,7 @@ const ANSWERS = {
 const SESSION = { access_token: 'sample', refresh_token: 'sample', expires_at: new Date(2026, 11, 7, 11, 0, 0).getTime() / 1000, user: { id: 'u1', email: 'test@example.test' } };
 const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'me', 'me/tickets', 'me/pictures', 'me/pictures/p1', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
   'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
-  'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'official-papers', 'official-papers/k2', 'official-papers/k3', 'logistics', 'logistics/i1', 'logistics/categories', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
+  'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'secretary', 'secretary/k2', 'secretary/k3', 'logistics', 'logistics/i1', 'logistics/categories', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 const root = resolve(site);

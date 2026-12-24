@@ -43,7 +43,7 @@ tool-certificates = Certificates
 tool-logistics = Logistics
 tool-tickets = Tickets
 tool-contacts = Contacts
-tool-papers = Official papers
+tool-papers = Secretary
 tool-timetables = Timetables
 tool-audit = Audit log
 offline-pc = You’re offline. Your tickets and the workshops you opened still show
@@ -2313,9 +2313,9 @@ mp-error-offline = Your pictures didn’t load. Check your connection and try ag
 mp-error = Your pictures didn’t load. Try again in a moment. Error { $code }
 mp-none = You aren’t on any picture yet
 
-# Official papers (P7.07)
+# Secretary: official papers (P7.07)
 of-loading = The papers are loading
-of-options = Options for Official papers
+of-options = Options for Secretary
 of-followed = Followed
 of-kept = Kept
 of-year = Year
@@ -2334,7 +2334,7 @@ of-none-body = Scan a request when you hand it in, and follow its answer here.
 of-none-kept = Nothing kept this year yet
 of-none-kept-body = Keep here what the next boards will need, like the material you ask for at the start of the year.
 of-error = The papers didn’t load
-of-blocked = Official papers aren’t yours
+of-blocked = Secretary isn’t open to you
 of-gone = This paper isn’t here
 of-gone-body = It was deleted, or you can’t see the archive. Error W-404
 of-remind = Write a reminder

@@ -96,3 +96,7 @@ $$;
 comment on function public.papers_book() is 'P7.07: the official papers the signed-in person sees, with what happened to each.';
 revoke all on function public.papers_book() from public, anon, service_role;
 grant execute on function public.papers_book() to authenticated;
+
+-- The section and its power are called Secretary (abdallah, 24 Dec); the papers stay official
+-- papers. The key stays, so nobody's power changes.
+update public.powers set name = '{"en": "Secretary", "fr": "Secrétariat", "ar": "الأمانة العامة"}' where key = 'archive';

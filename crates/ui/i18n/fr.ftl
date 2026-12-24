@@ -42,7 +42,7 @@ tool-certificates = Certificats
 tool-logistics = Logistique
 tool-tickets = Tickets
 tool-contacts = Contacts
-tool-papers = Documents officiels
+tool-papers = Secrétariat
 tool-timetables = Emplois du temps
 tool-audit = Journal d’audit
 offline-pc = Tu es hors ligne. Tes tickets et les ateliers déjà ouverts restent visibles
@@ -2334,9 +2334,9 @@ mp-error-offline = Tes photos ne se sont pas chargées. Vérifie ta connexion et
 mp-error = Tes photos ne se sont pas chargées. Réessaie dans un instant. Erreur { $code }
 mp-none = Tu n’es encore sur aucune photo
 
-# Documents officiels (P7.07)
+# Secrétariat : documents officiels (P7.07)
 of-loading = Les documents chargent
-of-options = Options des documents officiels
+of-options = Options du secrétariat
 of-followed = Suivis
 of-kept = Conservés
 of-year = Année
@@ -2355,7 +2355,7 @@ of-none-body = Scanne une demande quand tu la déposes, et suis sa réponse ici.
 of-none-kept = Rien de conservé cette année
 of-none-kept-body = Garde ici ce qui servira aux prochains bureaux, comme le matériel demandé en début d’année.
 of-error = Les documents n’ont pas chargé
-of-blocked = Documents officiels n’est pas pour toi
+of-blocked = Le secrétariat ne t’est pas ouvert
 of-gone = Ce document n’est pas là
 of-gone-body = Il a été supprimé, ou tu ne peux pas voir les archives. Erreur W-404
 of-remind = Écrire un rappel

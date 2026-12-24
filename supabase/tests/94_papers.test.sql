@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(20);
+select plan(21);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
 select ('00000000-0000-7000-8000-0000000094' || n)::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated',
@@ -64,5 +64,6 @@ reset role;
 delete from auth.users where id = '00000000-0000-7000-8000-000000009401';
 select is((select count(*)::int from public.papers where title like '% 94'), 3, 'deleting an account keeps its papers');
 
+select is((select name ->> 'en' from public.powers where key = 'archive'), 'Secretary', 'the power is called Secretary');
 select * from finish();
 rollback;

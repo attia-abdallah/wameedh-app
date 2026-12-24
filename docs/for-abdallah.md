@@ -18,8 +18,10 @@ His live database was read once, without changing anything in it, and copied to 
 - **Left:** Supabase keeps its own copy, and only you can paste into it. See "Steps only you can do", 0b.
 - **Press to copy the code:** an email can't run anything, so no button in it can copy. What exists: the code leads the subject, so it is in the notification and Gmail and phones can offer to copy it (step 0), and in the email it is alone in its box, so a long press selects it whole. A button could only open a web page that copies; that is one more step, and it teaches people to press links in code emails, which is how accounts get stolen. My advice: don't.
 
-## Official papers (24 Dec): built, to review
-Manage, Official papers: what the club hands in to the school, and what it answers (P7.07, P7.08).
+## Secretary, the official papers (24 Dec): built, to review
+**Renamed, you, 24 Dec** ("change the name official papers to secretary or archive or something like that"): the section, its power, its address (/secretary) and its folder on the Drive are **Secretary**, Secrétariat, الأمانة العامة. Not Archive, because "Archive" already means putting a workshop away. The things inside are still called papers.
+
+Manage, Secretary: what the club hands in to the school, and what it answers (P7.07, P7.08).
 - **Two lists:** Followed (it waits, was accepted or refused) and Kept (nothing to wait for), by academic year, September to August. "Waiting 13 days" counts from the day it was handed in.
 - **A paper:** its scans, who it went to, who sent it with the title they held that day, what happened since. Its ⋯ has Edit, Save as PDF and Delete.
 - **Scans:** on a phone with the camera, page by page, or an upload; on PC an upload. They go to the club's Drive. "Save as PDF" joins them into one file, when all of them are pictures.

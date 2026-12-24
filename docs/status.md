@@ -17,7 +17,7 @@ Read this first. Short on purpose; the main session updates it at every commit, 
 - Logistics' inventory (P9.01, P9.02, P9.03, P9.08): the list and grid, an item, adding and editing, its photo, writing off, categories.
 - The picture or GIF between a form's questions (P1.20, P1.21): live, migration applied (24 Dec).
 - A close button (X, Esc) on the side panels, Select all for each section of powers, the code emails in white (abdallah pastes them into Supabase: step 0b).
-- Official papers (P7.07, P7.08): the lists, a paper, its scans and camera, what they answered.
+- Secretary, the official papers (P7.07, P7.08): the lists, a paper, its scans and camera, what they answered.
 - Ayoub's stock (24 Dec): 136 items, 134 photos (on the Drive) and 25 loans copied from his live database, counts compared, all equal. The loans stay; new ones are entered in the app. Private copy, mapping and photos in `local/ayoub-export-2026-12-24/` (`adapt.py`).
 - Last migrations applied (24 Dec): up to `logistics_categories` (20261231110000), and `question_pictures` (20270101090000). Not tried yet: a real file leaving the real Drive, a real account deletion, an upload for specific people, a contact's file, a question's picture, a paper's scan.
 
