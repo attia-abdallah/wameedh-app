@@ -5,7 +5,7 @@
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
-use wameedh_supa::logistics::{Inventory, Item};
+use wameedh_supa::logistics::{Category, Holder, Inventory, Item};
 
 use super::logistics_inventory::{
     Filter, Find, InventoryState, comma, filter_picks, matching, with_n,
@@ -21,15 +21,20 @@ use crate::screens::media::Thumbs;
 use crate::screens::{media_export, people};
 
 /// What can appear beside the code and the name, in the order of the page.
-const PHOTO: usize = 0;
-const PARTS: [(&str, f64); 6] = [
-    ("inv-photo", 0.0),
-    ("inv-category", 1.6),
-    ("inv-description", 3.0),
-    ("inv-cabinet", 1.1),
-    ("inv-lent", 0.8),
-    ("inv-who", 2.0),
+const PARTS: [&str; 6] = [
+    "inv-photo",
+    "inv-category",
+    "inv-description",
+    "inv-cabinet",
+    "inv-lent",
+    "inv-who",
 ];
+const PHOTO: usize = 0;
+const CATEGORY: usize = 1;
+const DESCRIPTION: usize = 2;
+const CABINET: usize = 3;
+const LENT: usize = 4;
+const WHO: usize = 5;
 
 type Heads = Vec<(String, f64)>;
 type Rows = Vec<Vec<String>>;
@@ -97,36 +102,76 @@ fn csv_rows(lang: Lang, inv: &Inventory, items: &[Item]) -> (Heads, Rows) {
     )
 }
 
-/// The code and the name, then each part that is ticked; the photo is drawn beside them.
-fn pdf_rows(lang: Lang, inv: &Inventory, items: &[Item], parts: [bool; 6]) -> (Heads, Rows) {
-    let picked = |k: usize| parts[k] && k != PHOTO;
-    let head = |(k, share): (&str, f64)| (t(lang, k, None), share);
-    let heads = [("inv-code", 1.1), ("inv-name", 2.6)]
-        .into_iter()
-        .chain((0..6).filter(|k| picked(*k)).map(|k| PARTS[k]))
-        .map(head)
-        .collect();
-    let row = |i: &Item| {
-        let who = || {
+fn plain(s: String) -> String {
+    s.replace(['\u{2068}', '\u{2069}'], "")
+}
+
+/// The code, the name and what is ticked; the items under their categories when that is
+/// ticked, in the order given otherwise. The photos come after, in the order of the items.
+fn pdf_table(lang: Lang, inv: &Inventory, items: &mut [Item], parts: [bool; 6]) -> pdf::Table {
+    let mut groups = vec![];
+    if parts[CATEGORY] {
+        let place = |i: &Item| {
+            let at = |c: &Category| Some(&c.id) == i.category.as_ref();
+            inv.categories.iter().position(at).unwrap_or(usize::MAX)
+        };
+        items.sort_by_key(place);
+        let mut at = 0;
+        for part in items.chunk_by(|a, b| place(a) == place(b)) {
+            let title = match category(inv, &part[0]) {
+                c if c.is_empty() => t(lang, "inv-x-no-category", None),
+                c => c,
+            };
+            groups.push((
+                at,
+                title,
+                plain(with_n(lang, "inv-count", part.len() as u32)),
+            ));
+            at += part.len();
+        }
+    }
+    let columns: Vec<_> = [
+        (true, "inv-code", 1.1, pdf::Look::Code),
+        (true, "inv-name", 5.2, pdf::Look::Name),
+        (parts[CABINET], "inv-cabinet", 1.3, pdf::Look::Count),
+        (parts[LENT], "inv-lent", 0.9, pdf::Look::Number),
+        (parts[WHO], "inv-who", 2.6, pdf::Look::Plain),
+    ]
+    .into_iter()
+    .enumerate()
+    .filter(|(_, c)| c.0)
+    .collect();
+    let cell = |i: &Item, column: usize| match column {
+        0 => i.code.clone(),
+        1 => i.name.clone(),
+        2 => i.in_cabinet().to_string(),
+        3 if i.lent == 0 => String::new(),
+        3 => i.lent.to_string(),
+        _ => {
             // Each on its own line, so names in both scripts keep their order.
-            let all = i.who.iter().map(|h| counts(lang, [(h.name.as_str(), h.n)]));
-            all.collect::<Vec<_>>().join("\n")
-        };
-        let part = |k: usize| match k {
-            1 => category(inv, i),
-            2 => i.description.clone().unwrap_or_default(),
-            3 => i.in_cabinet().to_string(),
-            4 if i.lent == 0 => String::new(),
-            4 => i.lent.to_string(),
-            _ => who(),
-        };
-        [i.code.clone(), i.name.clone()]
-            .into_iter()
-            .chain((0..6).filter(|k| picked(*k)).map(part))
-            .map(|s| s.replace(['\u{2068}', '\u{2069}'], ""))
-            .collect()
+            let one = |h: &Holder| counts(lang, [(h.name.as_str(), h.n)]);
+            plain(i.who.iter().map(one).collect::<Vec<_>>().join("\n"))
+        }
     };
-    (heads, items.iter().map(row).collect())
+    let row = |i: &Item| columns.iter().map(|(k, _)| cell(i, *k)).collect();
+    let note = |i: &Item| i.description.clone().unwrap_or_default();
+    pdf::Table {
+        title: t(lang, "inv-title", None),
+        heads: columns
+            .iter()
+            .map(|(_, c)| (t(lang, c.1, None), c.2))
+            .collect(),
+        looks: columns.iter().map(|(_, c)| c.3).collect(),
+        rows: items.iter().map(row).collect(),
+        notes: if parts[DESCRIPTION] {
+            items.iter().map(note).collect()
+        } else {
+            vec![]
+        },
+        groups,
+        rtl: lang == Lang::Ar,
+        ..Default::default()
+    }
 }
 
 pub fn save_csv(lang: Lang, inv: &Inventory, items: &[Item]) {
@@ -171,30 +216,21 @@ async fn photos(items: &[Item], thumbs: Thumbs) -> Vec<String> {
 async fn save_pdf(
     lang: Lang,
     inv: Inventory,
-    items: Vec<Item>,
+    mut items: Vec<Item>,
     parts: [bool; 6],
     thumbs: Thumbs,
 ) -> bool {
-    let (heads, rows) = pdf_rows(lang, &inv, &items, parts);
-    let title = t(lang, "inv-title", None);
     let day = Day::parse(&crate::screens::tickets::today()).map(|d| d.format(lang));
     let line = std::iter::once(with_n(lang, "inv-count", items.len() as u32))
         .chain(day)
         .collect::<Vec<_>>()
         .join(comma(lang));
-    let table = pdf::Table {
-        title: title.clone(),
-        line: line.replace(['\u{2068}', '\u{2069}'], ""),
-        heads,
-        rows,
-        rtl: lang == Lang::Ar,
-        logo: true,
-        photos: if parts[PHOTO] {
-            photos(&items, thumbs).await
-        } else {
-            vec![]
-        },
-    };
+    let mut table = pdf_table(lang, &inv, &mut items, parts);
+    table.line = plain(line);
+    if parts[PHOTO] {
+        table.photos = photos(&items, thumbs).await;
+    }
+    let title = table.title.clone();
     let blob = pdf::table(&table)
         .await
         .and_then(|b| media_export::made(&b, "application/pdf"));
@@ -241,7 +277,7 @@ pub fn ExportView(
         });
     });
     let part = move |k: usize| {
-        let label = tr(PARTS[k].0);
+        let label = tr(PARTS[k]);
         view! {
             <div class="lg-part">
                 <Checkbox checked=form.parts[k] label=label />
@@ -273,7 +309,6 @@ pub fn ExportView(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use wameedh_supa::logistics::{Category, Holder};
 
     fn inventory() -> Inventory {
         let item = |code: &str, name: &str, total, lent| Item {
@@ -343,21 +378,48 @@ mod tests {
 
     #[test]
     fn the_pdf_says_what_is_ticked() {
-        let inv = inventory();
-        let (heads, rows) = pdf_rows(Lang::En, &inv, &inv.items, [true; 6]);
-        assert_eq!(heads.len(), 7);
+        let mut inv = inventory();
+        inv.categories.insert(
+            0,
+            Category {
+                id: "SEN".into(),
+                code: "SEN".into(),
+                name: "Sensors".into(),
+            },
+        );
+        let mut sensor = inv.items[1].clone();
+        sensor.category = Some("SEN".into());
+        sensor.name = "DHT22".into();
+        inv.items.push(sensor);
+        let mut items = inv.items.clone();
+        let all = pdf_table(Lang::En, &inv, &mut items, [true; 6]);
+        assert_eq!(all.heads.len(), 5);
         assert_eq!(
-            rows[0][2..],
+            all.groups,
             [
-                "Microcontrôleurs",
-                "5 V",
+                (0, "Sensors".into(), "1 item".into()),
+                (1, "Microcontrôleurs".into(), "2 items".into())
+            ]
+        );
+        assert_eq!(
+            all.rows[1],
+            [
+                "MCU-001",
+                "Arduino Uno",
                 "12",
                 "3",
                 "Team Volt 2\nRami Ziani 1"
             ]
         );
-        assert_eq!(rows[1][2..], ["Microcontrôleurs", "5 V", "1", "", ""]);
-        let (heads, rows) = pdf_rows(Lang::En, &inv, &inv.items, [false; 6]);
-        assert_eq!((heads.len(), rows[1].len()), (2, 2));
+        assert_eq!(all.rows[0], ["MCU-002", "DHT22", "1", "", ""]);
+        assert_eq!(all.notes[1], "5 V");
+        // As given, and only the code and the name.
+        let mut items = inv.items.clone();
+        let few = pdf_table(Lang::En, &inv, &mut items, [false; 6]);
+        assert_eq!(
+            (few.heads.len(), few.groups.len(), few.notes.len()),
+            (2, 0, 0)
+        );
+        assert_eq!(few.rows[0], ["MCU-001", "Arduino Uno"]);
     }
 }

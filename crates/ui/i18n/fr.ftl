@@ -2689,3 +2689,4 @@ ln-gr-saved = Groupe enregistré.
 inv-x-what = Ce qui apparaît
 inv-x-go = Exporter
 inv-x-failed = Le PDF n’a pas été créé. Réessaie
+inv-x-no-category = Sans catégorie

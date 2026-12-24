@@ -519,11 +519,10 @@ pub fn ItemPreview(state: String) -> impl IntoView {
     };
     let nothing = Callback::new(|_: ()| ());
     let with = Callback::new(|_: String| ());
-    let live = matches!(state.as_str(), "live" | "view");
     let tools = InventoryTools {
-        lend: (!live).then_some(with),
+        lend: (state != "view").then_some(with),
         edit: Some(with),
-        loan: (!live).then_some(with),
+        loan: Some(with),
         ..Default::default()
     };
     let photo = PhotoActions {

@@ -146,6 +146,26 @@ pub fn within(lang: Lang, name: &str) -> String {
     }
 }
 
+/// A list inside a sentence. Its names have their own direction, so an Arabic list that starts
+/// with one in Latin letters has to say that it goes from the right.
+pub fn inside(lang: Lang, list: String) -> String {
+    match lang {
+        Lang::Ar => format!("\u{200F}{list}"),
+        _ => list,
+    }
+}
+
+/// Who it goes to, after "to": Arabic writes the word and the name as one, "لفريق Volt".
+pub fn to_whom(lang: Lang, name: &str) -> String {
+    let arabic = |c: char| ('\u{0620}'..'\u{064B}').contains(&c);
+    match name.strip_prefix("ال") {
+        _ if lang != Lang::Ar => within(lang, name),
+        Some(rest) => format!("لل{rest}"),
+        None if name.starts_with(arabic) => format!("ل{name}"),
+        None => format!("لـ {name}"),
+    }
+}
+
 /// "de Karim Bouzid", "d’Ilyes Hamdi", in French; the name alone elsewhere.
 pub fn of(lang: Lang, name: &str) -> String {
     let name = within(lang, name);
@@ -245,7 +265,10 @@ pub fn moved(lang: Lang, m: &Moved) -> String {
     let mut a = FluentArgs::new();
     a.set(
         "items",
-        counts(lang, m.items.iter().map(|i| (i.name.as_str(), i.n))),
+        inside(
+            lang,
+            counts(lang, m.items.iter().map(|i| (i.name.as_str(), i.n))),
+        ),
     );
     let key = match m.kind {
         Move::Lent => "ln-moved-lent",
@@ -304,7 +327,7 @@ pub fn given_back(lang: Lang, b: &Borrower, today: &str) -> Vec<(String, String)
             let pardoned = all(Move::Pardoned);
             let pardoned = (!pardoned.is_empty()).then(|| {
                 let mut a = FluentArgs::new();
-                a.set("items", counts(lang, pardoned));
+                a.set("items", inside(lang, counts(lang, pardoned)));
                 t(lang, "ln-moved-pardoned", Some(&a))
             });
             let (from, to) = (day(lang, &c.since, today), day(lang, &m.on, today));
@@ -369,6 +392,15 @@ mod tests {
             lent_by: Some("Ayoub Bensalem".into()),
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn arabic_joins_to_and_the_name() {
+        assert_eq!(to_whom(Lang::Ar, "فريق Volt"), "لفريق Volt");
+        assert_eq!(to_whom(Lang::Ar, "الفريق"), "للفريق");
+        assert_eq!(to_whom(Lang::Ar, "Team Volt"), "لـ Team Volt");
+        assert_eq!(to_whom(Lang::Fr, "Équipe Volt"), "l’équipe Volt");
+        assert_eq!(to_whom(Lang::En, "Team Volt"), "Team Volt");
     }
 
     #[test]

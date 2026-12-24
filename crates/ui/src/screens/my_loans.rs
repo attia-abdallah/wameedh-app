@@ -7,7 +7,7 @@ use wameedh_supa::loans::MyLoans;
 
 use super::logistics_borrower::{LoanCard, my_line};
 use super::logistics_inventory::one_piece;
-use super::logistics_words::{days_late, within};
+use super::logistics_words::within;
 use crate::app::Ui;
 use crate::controls::{IconButton, SkeletonCard, StateBlock};
 use crate::i18n::t;
@@ -71,9 +71,8 @@ pub fn MyLoansScreen(
                 let cards = of
                     .map(|l| {
                         let today = today.get_value();
-                        let late = days_late(&l, &today) > 0;
                         let line = my_line(lang, &l, &today);
-                        view! { <LoanCard loan=l thumbs=thumbs late=late line=line /> }
+                        view! { <LoanCard loan=l thumbs=thumbs line=line /> }
                     })
                     .collect_view();
                 let head = team.map(|name| {

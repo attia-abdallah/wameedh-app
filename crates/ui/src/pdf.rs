@@ -15,6 +15,34 @@ const GAP: f64 = 12.0;
 /// Pixels in a point: sharp when printed.
 const SHARP: f64 = 2.5;
 
+/// How a column is written.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Look {
+    #[default]
+    Plain,
+    /// A code people copy.
+    Code,
+    /// What each row is about; its note goes under it.
+    Name,
+    /// The number that matters.
+    Count,
+    Number,
+}
+
+impl Look {
+    /// Its weight and its size.
+    fn font(self) -> (u32, f64) {
+        match self {
+            Look::Plain => (400, SIZE),
+            Look::Code => (500, SIZE),
+            Look::Name | Look::Count => (600, 11.0),
+            Look::Number => (400, 11.0),
+        }
+    }
+}
+
+/// A list on Wameedh's own page (Figma 1042:342411): the logo on a night band, the headings,
+/// the rows, and which page it is.
 #[derive(Default)]
 pub struct Table {
     pub title: String,
@@ -23,8 +51,12 @@ pub struct Table {
     pub heads: Vec<(String, f64)>,
     pub rows: Vec<Vec<String>>,
     pub rtl: bool,
-    /// The club's logo above the title.
-    pub logo: bool,
+    /// How each column is written; plain for those left out.
+    pub looks: Vec<Look>,
+    /// A line under each row's name, empty for a row without. None for a list without any.
+    pub notes: Vec<String>,
+    /// What starts before a row: its number, a title and what goes beside it.
+    pub groups: Vec<(usize, String, String)>,
     /// A picture before each row, by its address; empty for a row without. None for a list
     /// that has no pictures at all.
     pub photos: Vec<String>,
@@ -71,8 +103,14 @@ struct Pen {
     rtl: bool,
     /// Frostlight's, whatever the app shows: a page is printed on white.
     ink: String,
+    copy: String,
+    muted: String,
+    light: String,
+    raised: String,
     paper: String,
     rule: String,
+    /// The band's: night, with its own ink and copy.
+    band: [String; 3],
 }
 
 impl Pen {
@@ -107,6 +145,28 @@ impl Pen {
                 side,
                 side,
             );
+    }
+
+    /// A box with round corners, `x` from the side the language starts at.
+    fn round(&self, x: f64, y: f64, (w, h): (f64, f64), r: f64) {
+        let x = if self.rtl { self.page.0 - x - w } else { x };
+        self.ctx.begin_path();
+        self.ctx.move_to(x + r, y);
+        for (a, b) in [
+            ((x + w, y), (x + w, y + h)),
+            ((x + w, y + h), (x, y + h)),
+            ((x, y + h), (x, y)),
+            ((x, y), (x + w, y)),
+        ] {
+            let _ = self.ctx.arc_to(a.0, a.1, b.0, b.1, r);
+        }
+        self.ctx.close_path();
+    }
+
+    /// A line that ends `x` from the side the language ends at.
+    fn text_end(&self, s: &str, x: f64, y: f64) {
+        let wide = self.ctx.measure_text(s).map_or(0.0, |m| m.width());
+        self.text(s, self.page.0 - x - wide, y);
     }
 
     /// `x` counts from the side the language starts at.
@@ -171,13 +231,29 @@ async fn pen(page: (f64, f64), rtl: bool) -> Option<Pen> {
         .ok()??
         .get_property_value("font-family")
         .ok()?;
-    let day = doc.create_element("span").ok()?;
-    day.set_attribute("data-theme", "day").ok()?;
-    doc.body()?.append_child(&day).ok()?;
-    let styles = win.get_computed_style(&day).ok()??;
-    let token = |name: &str| styles.get_property_value(name).unwrap_or_default();
-    let (ink, paper, rule) = (token("--ink"), token("--plate"), token("--hairline"));
-    day.remove();
+    let themed = |theme: &str, names: &[&str]| {
+        let e = doc.create_element("span").ok()?;
+        e.set_attribute("data-theme", theme).ok()?;
+        doc.body()?.append_child(&e).ok()?;
+        let styles = win.get_computed_style(&e).ok()??;
+        let token = |n: &&str| styles.get_property_value(n).unwrap_or_default();
+        let all: Vec<String> = names.iter().map(token).collect();
+        e.remove();
+        Some(all)
+    };
+    let day = [
+        "--ink",
+        "--copy",
+        "--muted",
+        "--accent",
+        "--raised",
+        "--plate",
+        "--hairline",
+    ];
+    let [ink, copy, muted, light, raised, paper, rule] = themed("day", &day)?.try_into().ok()?;
+    let band = themed("night", &["--page", "--ink", "--copy"])?
+        .try_into()
+        .ok()?;
     let pen = Pen {
         page,
         canvas,
@@ -185,8 +261,13 @@ async fn pen(page: (f64, f64), rtl: bool) -> Option<Pen> {
         font,
         rtl,
         ink,
+        copy,
+        muted,
+        light,
+        raised,
         paper,
         rule,
+        band,
     };
     // A name in the other script may need a font the page hasn't shown yet.
     for weight in [400, 600] {
@@ -211,27 +292,109 @@ async fn image(url: &str) -> Option<HtmlImageElement> {
     Some(img)
 }
 
-/// The logo of the language, on white, and how wide it is beside its height (each file's
+/// The logo of the language, on the band, and how wide it is beside its height (each file's
 /// viewBox).
 fn logo(rtl: bool) -> (&'static str, f64) {
     if rtl {
-        ("/wordmark/lockup-arabic-onlight.svg", 416.33 / 160.0)
+        ("/wordmark/lockup-arabic-ondark.svg", 416.33 / 160.0)
     } else {
-        ("/wordmark/lockup-horizontal-onlight.svg", 893.30 / 160.0)
+        ("/wordmark/lockup-horizontal-ondark.svg", 893.30 / 160.0)
     }
+}
+
+const BAND: f64 = 84.0;
+const HEADS: f64 = 24.0;
+const PHOTO: f64 = 36.0;
+/// Above and under what a row says.
+const PAD: f64 = 7.0;
+/// What a group's title takes, with the room above it.
+const TITLE: f64 = 42.0;
+/// Where the rows end, over the page's number.
+const BOTTOM: f64 = PAGE.1 - 42.0;
+
+/// How tall a line of this size is.
+fn tall(size: f64) -> f64 {
+    if size == SIZE {
+        LINE
+    } else {
+        (size * 1.4).round()
+    }
+}
+
+/// What a page says: each group's title and each row, with how far down it starts. A row's
+/// height comes with it, the room around it included. A title is never the last of a page.
+fn placed(rows: &[f64], groups: &[usize], first: f64, next: f64) -> Vec<Vec<(usize, f64)>> {
+    let mut pages = vec![vec![]];
+    let mut y = first;
+    for (i, h) in rows.iter().enumerate() {
+        let title = if groups.contains(&i) { TITLE } else { 0.0 };
+        if y + title + h > BOTTOM && pages.last().is_some_and(|p: &Vec<_>| !p.is_empty()) {
+            pages.push(vec![]);
+            y = next;
+        }
+        if let Some(p) = pages.last_mut() {
+            p.push((i, y + title));
+        }
+        y += title + h;
+    }
+    pages
+}
+
+/// A row cut in pieces a page can hold: the most lines a cell may have, each piece a row.
+fn pieces(cells: Vec<Vec<String>>, most: usize) -> Vec<Vec<Vec<String>>> {
+    let n = cells
+        .iter()
+        .map(|c| c.len().div_ceil(most))
+        .max()
+        .unwrap_or(1)
+        .max(1);
+    (0..n)
+        .map(|k| {
+            cells
+                .iter()
+                .map(|c| c.iter().skip(k * most).take(most).cloned().collect())
+                .collect()
+        })
+        .collect()
+}
+
+/// A row ready to draw.
+struct Row {
+    cells: Vec<Vec<String>>,
+    note: Vec<String>,
+    photo: Option<HtmlImageElement>,
+    /// The height of what it says.
+    tall: f64,
 }
 
 /// The whole list; None when the browser can't draw it.
 pub async fn table(t: &Table) -> Option<Vec<u8>> {
     let pen = pen(PAGE, t.rtl).await?;
-    let shares: f64 = t.heads.iter().map(|h| h.1).sum();
-    const PHOTO: f64 = 32.0;
-    let start = if t.photos.is_empty() {
-        MARGIN
-    } else {
-        MARGIN + PHOTO + GAP
+    let mono = format!("\"IBM Plex Mono\", {}", pen.font);
+    let ready = web_sys::window()?
+        .document()?
+        .fonts()
+        .load(&format!("500 {SIZE}px {mono}"));
+    let _ = wasm_bindgen_futures::JsFuture::from(ready).await;
+    let look = |k: usize| t.looks.get(k).copied().unwrap_or_default();
+    let write = |l: Look| {
+        let (weight, size) = l.font();
+        if l == Look::Code {
+            pen.ctx.set_font(&format!("{weight} {size}px {mono}"));
+        } else {
+            pen.font(weight, size);
+        }
+        size
     };
-    let room = PAGE.0 - MARGIN - start - GAP * (t.heads.len().saturating_sub(1)) as f64;
+    let shares: f64 = t.heads.iter().map(|h| h.1).sum();
+    // The headings' strip has round corners: nothing starts against them.
+    let start = MARGIN
+        + if t.photos.is_empty() {
+            10.0
+        } else {
+            PHOTO + GAP
+        };
+    let room = PAGE.0 - MARGIN - 10.0 - start - GAP * (t.heads.len().saturating_sub(1)) as f64;
     let mut columns = Vec::new();
     let mut x = start;
     for (_, share) in &t.heads {
@@ -239,87 +402,177 @@ pub async fn table(t: &Table) -> Option<Vec<u8>> {
         columns.push((x, width));
         x += width + GAP;
     }
-    let bottom = PAGE.1 - MARGIN - LINE;
-    let mut pages = Vec::new();
 
-    let heads = |y: f64| {
-        pen.font(600, SIZE);
-        for ((head, _), (x, _)) in t.heads.iter().zip(&columns) {
-            pen.text(head, *x, y + SIZE);
-        }
-        pen.rule(y + LINE + 2.0);
-        pen.font(400, SIZE);
-        y + LINE + 8.0
-    };
-    pen.blank();
-    let mut top_of = MARGIN;
-    if t.logo {
-        const TALL: f64 = 26.0;
-        let (file, wide) = logo(t.rtl);
-        let img = image(file).await?;
-        let x = if t.rtl {
-            PAGE.0 - MARGIN - TALL * wide
-        } else {
-            MARGIN
-        };
-        pen.ctx
-            .draw_image_with_html_image_element_and_dw_and_dh(&img, x, MARGIN, TALL * wide, TALL)
-            .ok()?;
-        top_of += TALL + 14.0;
-    }
-    pen.font(600, 16.0);
-    pen.text(&t.title, MARGIN, top_of + 14.0);
-    pen.font(400, SIZE);
-    pen.text(&t.line, MARGIN, top_of + 30.0);
-    let mut y = heads(top_of + 44.0);
-    let top = MARGIN + LINE + 8.0;
-    let number = |n: usize| pen.text(&n.to_string(), MARGIN, PAGE.1 - MARGIN + 4.0);
-
+    let next = MARGIN + HEADS;
+    let most = ((BOTTOM - next - 2.0 * PAD) / tall(11.0)) as usize;
+    let mut rows = Vec::new();
+    let mut groups = Vec::new();
     for (n, row) in t.rows.iter().enumerate() {
-        let photo = match t.photos.get(n) {
-            Some(url) => image(url).await,
-            None => None,
-        };
+        if let Some((_, title, beside)) = t.groups.iter().find(|g| g.0 == n) {
+            groups.push((rows.len(), title, beside));
+        }
         let cells: Vec<Vec<String>> = row
             .iter()
             .zip(&columns)
-            .map(|(c, (_, width))| wrap(c, |s| pen.fits(s, *width)))
+            .enumerate()
+            .map(|(k, (c, (_, width)))| {
+                write(look(k));
+                wrap(c, |s| pen.fits(s, *width))
+            })
             .collect();
-        let lines = cells.iter().map(Vec::len).max().unwrap_or(0).max(1);
-        let least = if photo.is_some() { PHOTO } else { 0.0 };
-        let tall = (lines as f64 * LINE).max(least);
-        // A row stays in one piece, unless a page can't hold it.
-        let mut fresh = y + tall > bottom && tall <= bottom - top;
-        // Where the row starts, once its page is known.
-        let mut from = y;
-        for i in 0..lines {
-            if fresh || y + LINE > bottom {
-                number(pages.len() + 1);
-                pages.push(pen.jpeg()?);
-                pen.blank();
-                y = heads(MARGIN);
-                fresh = false;
-                from = y;
+        pen.font(400, SIZE);
+        let under = columns
+            .iter()
+            .enumerate()
+            .find(|(k, _)| look(*k) == Look::Name)
+            .zip(t.notes.get(n));
+        let mut note = under.map_or(vec![], |((_, (_, w)), s)| wrap(s, |s| pen.fits(s, *w)));
+        note.truncate(4);
+        let mut photo = match t.photos.get(n) {
+            Some(url) => image(url).await,
+            None => None,
+        };
+        for cells in pieces(cells, most) {
+            let note = std::mem::take(&mut note);
+            let photo = photo.take();
+            let said = cells.iter().enumerate().map(|(k, c)| {
+                let under = if look(k) == Look::Name { note.len() } else { 0 };
+                c.len() as f64 * tall(look(k).font().1) + under as f64 * LINE
+            });
+            let least = if photo.is_some() { PHOTO } else { LINE };
+            let tall = said.fold(least, f64::max);
+            rows.push(Row {
+                cells,
+                note,
+                photo,
+                tall,
+            });
+        }
+    }
+
+    let heights: Vec<f64> = rows.iter().map(|r| r.tall + 2.0 * PAD).collect();
+    let starts: Vec<usize> = groups.iter().map(|g| g.0).collect();
+    let first = BAND + 18.0 + HEADS;
+    let plan = placed(&heights, &starts, first, next);
+    // A line's place from the top of its box, for its letters to stand in the middle.
+    let stand = |size: f64| (tall(size) + size * 0.7) / 2.0;
+    let mut pages = Vec::new();
+    for (p, page) in plan.iter().enumerate() {
+        pen.blank();
+        if p == 0 {
+            band(&pen, t).await?;
+        }
+        let top = if p == 0 { first } else { next };
+        pen.colour(&pen.raised);
+        pen.round(MARGIN, top - HEADS, (PAGE.0 - 2.0 * MARGIN, HEADS), 6.0);
+        pen.ctx.fill();
+        pen.colour(&pen.copy);
+        pen.font(600, SIZE);
+        for ((head, _), (x, _)) in t.heads.iter().zip(&columns) {
+            pen.text(head, *x, top - HEADS + (HEADS + SIZE * 0.7) / 2.0);
+        }
+        for (k, (i, y)) in page.iter().enumerate() {
+            if let Some((_, title, beside)) = groups.iter().find(|g| g.0 == *i) {
+                pen.colour(&pen.light);
+                pen.font(600, 13.0);
+                pen.text(title, MARGIN, y - 13.0);
+                let wide = pen.ctx.measure_text(title).map_or(0.0, |m| m.width());
+                pen.colour(&pen.muted);
+                pen.font(400, SIZE);
+                pen.text(beside, MARGIN + wide + 8.0, y - 13.0);
+            } else if k > 0 {
+                pen.rule(*y);
             }
-            if i == 0
-                && let Some(img) = &photo
-            {
-                pen.picture(img, MARGIN, y, PHOTO);
+            let Row {
+                cells,
+                note,
+                photo,
+                tall: high,
+            } = &rows[*i];
+            let middle = y + PAD + high / 2.0;
+            if let Some(img) = photo {
+                pen.ctx.save();
+                pen.round(MARGIN, middle - PHOTO / 2.0, (PHOTO, PHOTO), 6.0);
+                pen.ctx.clip();
+                pen.picture(img, MARGIN, middle - PHOTO / 2.0, PHOTO);
+                pen.ctx.restore();
             }
-            for (cell, (x, _)) in cells.iter().zip(&columns) {
-                if let Some(s) = cell.get(i) {
-                    pen.text(s, *x, y + SIZE);
+            for (k, (cell, (x, _))) in cells.iter().zip(&columns).enumerate() {
+                let named = look(k) == Look::Name;
+                let under = if named { note.len() } else { 0 };
+                let size = write(look(k));
+                let high = cell.len() as f64 * tall(size) + under as f64 * LINE;
+                let mut y = middle - high / 2.0;
+                pen.colour(if look(k) == Look::Code {
+                    &pen.copy
+                } else {
+                    &pen.ink
+                });
+                for s in cell {
+                    pen.text(s, *x, y + stand(size));
+                    y += tall(size);
+                }
+                if named {
+                    pen.colour(&pen.copy);
+                    pen.font(400, SIZE);
+                    for s in note {
+                        pen.text(s, *x, y + stand(SIZE));
+                        y += LINE;
+                    }
                 }
             }
-            y += LINE;
         }
-        y = y.max(from + least);
-        pen.rule(y + 2.0);
-        y += 7.0;
+        pen.rule(PAGE.1 - 34.0);
+        pen.colour(&pen.muted);
+        pen.font(400, SIZE);
+        pen.text("wameedh.tech", MARGIN, PAGE.1 - 17.0);
+        // Its own direction: "1 / 12" in Arabic too.
+        pen.text_end(
+            &format!("\u{2066}{} / {}\u{2069}", p + 1, plan.len()),
+            MARGIN,
+            PAGE.1 - 17.0,
+        );
+        pages.push(pen.jpeg()?);
     }
-    number(pages.len() + 1);
-    pages.push(pen.jpeg()?);
     Some(file(&pages, PAGE))
+}
+
+/// The top of the first page: the logo, and what the list is.
+async fn band(pen: &Pen, t: &Table) -> Option<()> {
+    const TALL: f64 = 32.0;
+    let [night, ink, copy] = &pen.band;
+    pen.colour(night);
+    pen.ctx.fill_rect(0.0, 0.0, PAGE.0, BAND);
+    let (file, wide) = logo(t.rtl);
+    let img = image(file).await?;
+    let x = if t.rtl {
+        PAGE.0 - MARGIN - TALL * wide
+    } else {
+        MARGIN
+    };
+    let top = (BAND - TALL) / 2.0;
+    pen.ctx
+        .draw_image_with_html_image_element_and_dw_and_dh(&img, x, top, TALL * wide, TALL)
+        .ok()?;
+    let room = PAGE.0 - 2.0 * MARGIN - TALL * wide - 40.0;
+    pen.colour(ink);
+    pen.font(600, 18.0);
+    let whole = pen.fits(&t.title, room);
+    if !whole {
+        pen.font(600, 13.0);
+    }
+    let title = wrap(&t.title, |s| pen.fits(s, room));
+    let mut y = if whole { 40.0 } else { 28.0 };
+    for s in title.iter().take(2) {
+        pen.text_end(s, MARGIN, y);
+        y += 18.0;
+    }
+    pen.colour(copy);
+    pen.font(400, 10.0);
+    if let Some(s) = wrap(&t.line, |s| pen.fits(s, room)).first() {
+        pen.text_end(s, MARGIN, y);
+    }
+    Some(())
 }
 
 /// What someone signs when they take things: a page to a loan.
@@ -461,6 +714,30 @@ mod tests {
         assert_eq!(wrap("IMG_20261206.jpg", fits), ["IMG_20", "261206", ".jpg"]);
         assert_eq!(wrap("a\nb", fits), ["a", "b"]);
         assert!(wrap("", fits).is_empty());
+    }
+
+    #[test]
+    fn a_title_goes_with_its_first_row() {
+        // Two rows fit under the second one's title only on the next page.
+        let rows = [200.0, 200.0, 60.0];
+        let pages = placed(&rows, &[0, 2], 126.0, 60.0);
+        assert_eq!(
+            pages,
+            [vec![(0, 168.0)], vec![(1, 60.0), (2, 260.0 + TITLE)]]
+        );
+        assert_eq!(placed(&[], &[], 126.0, 60.0).len(), 1);
+        // One taller than any page still goes on one.
+        assert_eq!(placed(&[900.0], &[], 126.0, 60.0).len(), 1);
+    }
+
+    #[test]
+    fn a_long_row_is_cut_in_pieces() {
+        let line = |s: &str| s.to_string();
+        let cells = vec![vec![line("a")], vec![line("1"), line("2"), line("3")]];
+        let cut = pieces(cells, 2);
+        assert_eq!(cut.len(), 2);
+        assert_eq!(cut[1], [vec![], vec![line("3")]]);
+        assert_eq!(pieces(vec![vec![], vec![]], 2).len(), 1);
     }
 
     #[test]

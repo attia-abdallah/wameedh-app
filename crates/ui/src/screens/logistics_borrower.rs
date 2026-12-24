@@ -31,8 +31,6 @@ pub type BorrowerState = Load<Borrower>;
 pub(crate) fn LoanCard(
     loan: Loan,
     thumbs: Thumbs,
-    /// Late: the line is what matters.
-    late: bool,
     line: String,
     #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
@@ -63,7 +61,7 @@ pub(crate) fn LoanCard(
             <div class="ln-card-head">
                 <div class="ln-card-words">
                     {title}
-                    <p class="t-caption" class:lg-ink=late>{line}</p>
+                    <p class="t-caption">{line}</p>
                     {note}
                 </div>
                 {children.map(|c| c())}
@@ -167,7 +165,7 @@ pub fn LinkView(
         let mut a = FluentArgs::new();
         a.set("of", of(lang, &f.name));
         a.set("who", f.name);
-        Some(view! { <p class="t-body ln-says">{t(lang, "ln-link-body", Some(&a))}</p> })
+        Some(view! { <p class="t-caption ln-says">{t(lang, "ln-link-body", Some(&a))}</p> })
     };
     let body = view! {
         {move || form.failed.get().map(|c| wrong(with_code(ui.lang.get(), "ln-not-saved", &c)))}
@@ -444,12 +442,12 @@ pub fn BorrowerScreen(
         let lender = (!phone).then(|| lent_by(lang, &l)).flatten();
         let line = sentences(
             std::iter::once(since(lang, &l, &today))
-                .chain(lender)
-                .chain(back_by(lang, &l, &today)),
+                .chain(back_by(lang, &l, &today))
+                .chain(lender),
         );
         let id = StoredValue::new(l.id.clone());
         view! {
-            <LoanCard loan=l thumbs=thumbs late=late line=line>
+            <LoanCard loan=l thumbs=thumbs line=line>
                 {move || edits.get().then(|| view! {
                     <Button label=tr("ln-take-back") kind=ButtonKind::Secondary disabled=offline
                         on_click=Callback::new(move |_| actions.take_back.run(id.get_value())) />
@@ -492,10 +490,18 @@ pub fn BorrowerScreen(
             {(!back.is_empty()).then(|| view! {
                 <h2 class="t-label lg-copy">{t(lang, "ln-given-back", None)}</h2>
                 <ListCard>
-                    {back.into_iter().map(|(title, line)| view! {
-                        <div class="row"><span class="row-text">
-                            <span class="row-title t-body">{title}</span><span class="row-caption t-caption">{line}</span>
-                        </span></div>
+                    {back.into_iter().map(|(title, line)| if phone {
+                        view! {
+                            <div class="row"><span class="row-text">
+                                <span class="row-title t-body">{title}</span><span class="row-caption t-caption">{line}</span>
+                            </span></div>
+                        }.into_any()
+                    } else {
+                        view! {
+                            <div class="row">
+                                <span class="row-text t-body lg-own">{title}</span><span class="row-value t-body lg-own">{line}</span>
+                            </div>
+                        }.into_any()
                     }).collect_view()}
                 </ListCard>
             })}
@@ -523,12 +529,12 @@ pub fn BorrowerScreen(
     }
 }
 
-/// "Since Mon 7 Dec. From Ayoub. Back by Sat 23 Jan", to the one who has it (P9.09).
+/// "Since Mon 7 Dec. Back by Sat 23 Jan. From Ayoub", to the one who has it (P9.09).
 pub(crate) fn my_line(lang: Lang, l: &Loan, today: &str) -> String {
     sentences(
         std::iter::once(since(lang, l, today))
-            .chain(by(lang, "ln-from", l))
-            .chain(back_by(lang, l, today)),
+            .chain(back_by(lang, l, today))
+            .chain(by(lang, "ln-from", l)),
     )
 }
 

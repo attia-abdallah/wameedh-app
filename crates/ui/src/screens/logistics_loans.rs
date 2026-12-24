@@ -102,9 +102,16 @@ fn count_line(lang: Lang, found: &[Loan], words: &str, today: &str) -> String {
     format!("{count}{}{}", comma(lang), with_n(lang, "ln-n-late", late))
 }
 
-/// The third line: since when and back by when.
+/// The third line: what for, since when and back by when.
 fn dates(lang: Lang, l: &Loan, today: &str) -> String {
-    sentences(std::iter::once(since(lang, l, today)).chain(back_by(lang, l, today)))
+    let since = std::iter::once(since(lang, l, today));
+    sentences(
+        l.purpose
+            .clone()
+            .into_iter()
+            .chain(since)
+            .chain(back_by(lang, l, today)),
+    )
 }
 
 /// A phone's one line: what they have, and the day that matters.
@@ -217,6 +224,11 @@ async fn export(
             .collect::<Vec<_>>()
             .join(comma(lang)),
         heads,
+        looks: if history {
+            vec![]
+        } else {
+            vec![pdf::Look::Name]
+        },
         rows,
         rtl: lang == Lang::Ar,
         ..Default::default()
@@ -351,7 +363,7 @@ pub fn LoansScreen(
                     {avatar(&l.name)}
                     <span class="ln-row-text">
                         <span class="t-body-strong lg-name lg-own">{l.name.clone()}</span>
-                        <span class="t-body">{sentences(std::iter::once(out(lang, &l.items)).chain(l.purpose.clone()))}</span>
+                        <span class="t-body">{out(lang, &l.items)}</span>
                         <span class="t-caption lg-copy" class:lg-ink=days_late(&l, &today).gt(&0)>{dates(lang, &l, &today)}</span>
                     </span>
                 </button>

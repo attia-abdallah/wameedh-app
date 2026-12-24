@@ -91,6 +91,9 @@ pub struct LendForm {
     /// The error's code.
     pub failed: RwSignal<Option<String>>,
     pub sent: Tried<LoanDraft>,
+    /// Where it was made: its lines live as long as it does, not as long as the button that
+    /// opened it.
+    owner: StoredValue<Option<Owner>>,
 }
 
 impl LendForm {
@@ -114,6 +117,7 @@ impl LendForm {
             busy: RwSignal::new(false),
             failed: RwSignal::new(None),
             sent: Tried::new(),
+            owner: StoredValue::new(Owner::current()),
         }
     }
 
@@ -140,10 +144,14 @@ impl LendForm {
     }
 
     pub fn add(&self, item: String, n: u32) {
-        let pick = Pick {
+        let make = || Pick {
             item: RwSignal::new(item),
             n: RwSignal::new(n.to_string()),
             short: RwSignal::new(None),
+        };
+        let pick = match self.owner.get_value() {
+            Some(o) => o.with(make),
+            None => make(),
         };
         self.lines.update(|l| l.push(pick));
     }

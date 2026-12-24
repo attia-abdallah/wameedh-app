@@ -209,7 +209,12 @@ pub fn GroupFields(form: GroupForm) -> impl IntoView {
                         found: RwSignal<Option<Vec<Found>>>,
                         pick: Callback<Found>| {
         let lang = ui.lang.get();
-        let all = found.get()?;
+        // Here, not in the list below, which would not hear of a change.
+        let all: Vec<Found> = found
+            .get()?
+            .into_iter()
+            .filter(|f| f.person.is_some() && !there(f))
+            .collect();
         let typed = tidy(&words.get());
         let mut a = FluentArgs::new();
         a.set("name", typed.clone());
@@ -221,7 +226,7 @@ pub fn GroupFields(form: GroupForm) -> impl IntoView {
         });
         Some(view! {
             <ListCard>
-                {all.into_iter().filter(|f| f.person.is_some() && !there(f)).map(|f| {
+                {all.into_iter().map(|f| {
                     let (name, line) = (f.name.clone(), found_line(lang, &f));
                     view! {
                         <ListRow title=name caption=Signal::stored(line) end=RowEnd::Chevron

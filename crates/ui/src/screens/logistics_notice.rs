@@ -7,7 +7,7 @@ use leptos::prelude::*;
 use wameedh_core::Lang;
 
 use super::logistics_inventory::one_piece;
-use super::logistics_words::{of, within};
+use super::logistics_words::{of, to_whom, within};
 use crate::app::Ui;
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
@@ -152,7 +152,7 @@ impl Notice {
             }
             Notice::Lent { n, who } => {
                 a.set("n", *n);
-                a.set("who", within(lang, who));
+                a.set("who", to_whom(lang, who));
                 "ln-lent"
             }
             Notice::TookBack { n, who, left } => {
@@ -167,7 +167,7 @@ impl Notice {
             }
             Notice::Pardoned { n, who } => {
                 a.set("n", *n);
-                a.set("who", within(lang, who));
+                a.set("who", to_whom(lang, who));
                 "ln-pardoned-said"
             }
             Notice::Linked { who } => {

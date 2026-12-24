@@ -764,7 +764,7 @@ Started 24 Dec with P8.10, which phase 5 needed. The other rows are listed when 
 | P9.02 Item | own fields | phone | 975:73029 | yes | 23 Dec: `#it-fields-phone`, `-ar` (975:73571); drawn 23 Dec; both compared |
 | P9.02 Item | not loaded, no longer there, offline, history loading and not loaded | phone, pc | not drawn | yes | 23 Dec: `#it-error`, `#it-gone`, `#it-offline`, `#it-historyloading`, `#it-historyerror`; the inventory's own blocks; looked at. PC loading `#it-loading` too |
 | P9.02 Item | long name | phone, pc | not drawn | yes | 23 Dec: `#it-long`; it wraps, nothing is cut |
-| P9.02 Item | live until lending and loans are built; may only look | phone, pc | not drawn | yes | 23 Dec: `#it-live` (no Lend, a loan does not open), `#it-view` (no buttons) |
+| P9.02 Item | may only look | phone, pc | not drawn | yes | 24 Dec: `#it-view` (no buttons; who has it opens the borrower) |
 | P9.03 New or edit item | new | pc | 339:36821 | yes | 23 Dec: `#itf-new`, `-ar` (365:104763); both compared |
 | P9.03 New or edit item | filled | pc | 339:37456 | yes | 23 Dec: `#itf-filled`, `-ar` (365:105591), `-fr`; all three compared |
 | P9.03 New or edit item | photo uploading | pc | 339:38095 | yes | 23 Dec: `#itf-uploading`; compared |
@@ -792,24 +792,25 @@ Started 24 Dec with P8.10, which phase 5 needed. The other rows are listed when 
 | P9.08 Categories | full | phone | 339:47031 | yes | 23 Dec: `#cat-full-phone`, `-ar` (358:120957); both compared |
 | P9.08 Categories | options, rename, add, merge | phone | 975:73075, 975:73137, 975:73204, 975:73271 | yes | 23 Dec: `#cat-options-phone`, `#cat-rename-phone`, `#cat-add-phone`, `#cat-merge-phone`, `-ar` (975:73617, 975:73679, 975:73746, 975:73813); drawn 23 Dec; all compared |
 | P9.08 Categories | no name or code, not merged, none yet, loading, not loaded, offline, may only look | phone, pc | not drawn | yes | 23 Dec: `#cat-noname`, `#cat-notmerged`, `#cat-none`, `#cat-loading`, `#cat-error`, `#cat-offline`, `#cat-view`; looked at, except loading |
-| P9.01 Inventory | export to PDF | pc | 1032:389528 | yes | 24 Dec: `#inv-export`, `-ar` (1034:78271), `-fr`; drawn 24 Dec; CMP |
-| P9.01 Inventory | export to PDF, not made | pc | 1036:176320 | yes | 24 Dec: `#inv-exportfailed`; drawn 24 Dec; CMP |
-| P9.01 Inventory | export to PDF | phone | 1032:389860 | yes | 24 Dec: `#inv-export-phone`, `-ar` (1034:78603); drawn 24 Dec; CMP |
-| P9.04 Lend | to a team | pc | 336:33633 | yes | 24 Dec: `#le-team`, `-ar` (365:88795), `-fr`, `-day`; CMP |
-| P9.04 Lend | to a person, choose who, without an account, more than in the cabinet, saving, lent, not saved | pc | 336:34331, 336:35013, 336:35678, 336:36330, 336:37012, 336:37711, 336:38348 | yes | 24 Dec: `#le-person`, `#le-who`, `#le-noaccount`, `#le-more`, `#le-saving`, `#le-lent`, `#le-notsaved`; the "New group" row drawn 24 Dec; CMP |
-| P9.04 Lend | new group, adding a member, a lead without an account | pc | 1032:388767, 1032:389081, 1039:81363 | yes | 24 Dec: `#le-group`, `-ar` (1034:77514), `#le-groupadd`, `#le-groupphone`; drawn 24 Dec; CMP |
-| P9.04 Lend | to a team, choose who, new group | phone | 336:38989, 336:39060, 1032:389408 | yes | 24 Dec: `#le-team-phone`, `#le-who-phone`, `#le-group-phone`, `-ar` (365:95764, 365:95904, 1034:78151); CMP |
-| P9.05 Take back | everything | pc | 336:39105 | yes | 24 Dec: `#ba-all`, `-ar` (365:96217), `-fr`; CMP |
-| P9.05 Take back | part of it, saving, taken back, not saved | pc | 336:39785, 336:40466, 336:41147, 336:41784 | yes | 24 Dec: `#ba-part`, `#ba-saving`, `#ba-back`, `#ba-notsaved`; CMP |
-| P9.05 Take back | with Pardon, pardon, nothing picked, pardoned | pc | 429:47367, 434:48228, 434:48635, 429:48182 | yes | 24 Dec: `#ba-withpardon`, `#ba-pardon`, `#ba-pardonnone`, `#ba-pardoned`; CMP |
-| P9.05 Take back | part of it, with Pardon, pardon | phone | 336:42423, 429:48722, 434:49042 | yes | 24 Dec: `#ba-part-phone`, `#ba-withpardon-phone`, `#ba-pardon-phone`, `-ar` (365:104442, 429:52254, 434:51451); CMP |
-| P9.06 Loans | out now | pc | 337:35663 | yes | 24 Dec: `#lo-out`, `-ar` (358:99251), `-fr`; CMP |
-| P9.06 Loans | search, history, nothing out, loading, not loaded | pc | 337:36172, 337:36654, 337:37188, 337:37640, 337:38125 | yes | 24 Dec: `#lo-search`, `#lo-history`, `#lo-none`, `#lo-loading`, `#lo-error`; CMP |
-| P9.06 Loans | out now, nothing out | phone | 337:38578, 337:38637 | yes | 24 Dec: `#lo-out-phone`, `-ar` (358:100832), `#lo-none-phone`; CMP |
-| P9.07 Borrower | a team | pc | 337:38676 | yes | 24 Dec: `#bo-team`, `-ar` (340:66086), `-fr`; CMP |
-| P9.07 Borrower | a person, without an account, receipt | pc | 337:39140, 337:39603, 337:40056 | yes | 24 Dec: `#bo-person`, `#bo-noaccount`, `#bo-receipt`; CMP |
-| P9.07 Borrower | link to an account, choose and picked | pc, phone | 1023:74472, 1023:74533, 1023:74583, 1023:74626 | yes | 24 Dec: `#bo-link`, `#bo-linked`, `-phone`, `-ar` (1023:74955, 1023:74998); drawn 24 Dec; CMP |
-| P9.07 Borrower | a group, a lead without an account, edit the group | pc, phone | 1036:175984, 1039:81636, 1036:176174, 1036:176131, 1039:81732, 1036:176268 | yes | 24 Dec: `#bo-group`, `#bo-groupphone`, `#bo-editgroup`, `-phone`, `-ar` (1036:177206, 1036:177353, 1036:177490); drawn 24 Dec; CMP |
-| P9.07 Borrower | a team | phone | 337:40527 | yes | 24 Dec: `#bo-team-phone`, `-ar` (340:66956); CMP |
-| P9.09 My loans | full | pc | 337:40655 | yes | 24 Dec: `#ml-full`, `-ar` (340:46561), `-fr`; CMP |
-| P9.09 My loans | full, nothing | phone | 337:40571, 337:40625 | yes | 24 Dec: `#ml-full-phone`, `-ar` (340:46433), `#ml-none-phone`; CMP |
+| P9.01 Inventory | export to PDF | pc | 1032:389528 | yes | 24 Dec: `#inv-export`, `-ar` (1034:78271), `-fr`; drawn 24 Dec; compared |
+| P9.01 Inventory | export to PDF, not made | pc | 1036:176320 | yes | 24 Dec: `#inv-exportfailed`; drawn 24 Dec; compared |
+| P9.01 Inventory | export to PDF | phone | 1032:389860 | yes | 24 Dec: `#inv-export-phone`, `-ar` (1034:78603); drawn 24 Dec; compared |
+| P9.01 Inventory | the PDF's own page | file | 1042:342411 | yes | 24 Dec: Export on `#inv-export`, `-ar` (1042:342465), `-fr`; every exported list has this page; drawn 24 Dec; both compared |
+| P9.04 Lend | to a team | pc | 336:33633 | yes | 24 Dec: `#le-team`, `-ar` (365:88795), `-fr`, `-day`; compared |
+| P9.04 Lend | to a person, choose who, without an account, more than in the cabinet, saving, lent, not saved | pc | 336:34331, 336:35013, 336:35678, 336:36330, 336:37012, 336:37711, 336:38348 | yes | 24 Dec: `#le-person`, `#le-who`, `#le-noaccount`, `#le-more`, `#le-saving`, `#le-lent`, `#le-notsaved`; the "New group" row drawn 24 Dec; compared |
+| P9.04 Lend | new group, adding a member, a lead without an account | pc | 1032:388767, 1032:389081, 1039:81363 | yes | 24 Dec: `#le-group`, `-ar` (1034:77514), `#le-groupadd`, `#le-groupphone`; drawn 24 Dec; compared |
+| P9.04 Lend | to a team, choose who, new group | phone | 336:38989, 336:39060, 1032:389408 | yes | 24 Dec: `#le-team-phone`, `#le-who-phone`, `#le-group-phone`, `-ar` (365:95764, 365:95904, 1034:78151); compared |
+| P9.05 Take back | everything | pc | 336:39105 | yes | 24 Dec: `#ba-all`, `-ar` (365:96217), `-fr`; compared |
+| P9.05 Take back | part of it, saving, taken back, not saved | pc | 336:39785, 336:40466, 336:41147, 336:41784 | yes | 24 Dec: `#ba-part`, `#ba-saving`, `#ba-back`, `#ba-notsaved`; compared |
+| P9.05 Take back | with Pardon, pardon, nothing picked, pardoned | pc | 429:47367, 434:48228, 434:48635, 429:48182 | yes | 24 Dec: `#ba-withpardon`, `#ba-pardon`, `#ba-pardonnone`, `#ba-pardoned`; compared |
+| P9.05 Take back | part of it, with Pardon, pardon | phone | 336:42423, 429:48722, 434:49042 | yes | 24 Dec: `#ba-part-phone`, `#ba-withpardon-phone`, `#ba-pardon-phone`, `-ar` (365:104442, 429:52254, 434:51451); compared |
+| P9.06 Loans | out now | pc | 337:35663 | yes | 24 Dec: `#lo-out`, `-ar` (358:99251), `-fr`; compared |
+| P9.06 Loans | search, history, nothing out, loading, not loaded | pc | 337:36172, 337:36654, 337:37188, 337:37640, 337:38125 | yes | 24 Dec: `#lo-search`, `#lo-history`, `#lo-none`, `#lo-loading`, `#lo-error`; compared; with nothing out, a quiet History button is not in Figma |
+| P9.06 Loans | out now, nothing out | phone | 337:38578, 337:38637 | yes | 24 Dec: `#lo-out-phone`, `-ar` (358:100832), `#lo-none-phone`; compared; More (History, the two exports) is not in Figma |
+| P9.07 Borrower | a team | pc | 337:38676 | yes | 24 Dec: `#bo-team`, `-ar` (340:66086), `-fr`; compared |
+| P9.07 Borrower | a person, without an account, receipt | pc | 337:39140, 337:39603, 337:40056 | yes | 24 Dec: `#bo-person`, `#bo-noaccount`, `#bo-receipt`; compared; the receipt's line to sign on was drawn first (337:40514); a reminder is hidden live until the Inbox |
+| P9.07 Borrower | link to an account, choose and picked | pc, phone | 1023:74472, 1023:74533, 1023:74583, 1023:74626 | yes | 24 Dec: `#bo-link`, `#bo-linked`, `-phone`, `-ar` (1023:74955, 1023:74998); drawn 24 Dec; compared |
+| P9.07 Borrower | a group, a lead without an account, edit the group | pc, phone | 1036:175984, 1039:81636, 1036:176174, 1036:176131, 1039:81732, 1036:176268 | yes | 24 Dec: `#bo-group`, `#bo-groupphone`, `#bo-editgroup`, `-phone`, `-ar` (1036:177206, 1036:177353, 1036:177490); drawn 24 Dec; compared; on phone what was given back keeps its two lines |
+| P9.07 Borrower | a team | phone | 337:40527 | yes | 24 Dec: `#bo-team-phone`, `-ar` (340:66956); compared; on phone what was given back keeps its two lines |
+| P9.09 My loans | full | pc | 337:40655 | yes | 24 Dec: `#ml-full`, `-ar` (340:46561), `-fr`; compared |
+| P9.09 My loans | full, nothing | phone | 337:40571, 337:40625 | yes | 24 Dec: `#ml-full-phone`, `-ar` (340:46433), `#ml-none-phone`; compared |

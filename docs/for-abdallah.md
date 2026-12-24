@@ -124,11 +124,26 @@ You get the list and the grid of items, an item's page, adding and editing one, 
 - **Frostlight, phone and PC, about 35 pages:** nothing to fix.
 - **An idea, not done, yours to say:** the line around a chosen picture is white in Night and dark in Frostlight, so it is hard to see on a white picture in Night or a dark one in Frostlight. A thin second line inside it would show on any picture.
 
-## To review: lending to a team or a project, and choosing what a PDF shows (you, 24 Dec; being built, in Figma first)
+## To review: Loans, lending to a team or a project, and the new PDF (24 Dec)
 
-- **New group, in Lend:** a team or project name, its lead and its members, each an account or just a name. The whole group borrows, counted once; its page lists who is in it, and members with an account see the loan in My loans.
+Lend, take back, pardon, the Loans tab, a borrower's page and My loans are built. What you asked for on 24 Dec:
+
+- **New group, in Lend:** type a name and choose "New group". It has a team or project name, its lead and its members, each an account or just a name. A lead without an account can have a phone number. The whole group borrows, counted once; its page lists who is in it, and members with an account see the loan in My loans.
 - **Teams and projects later show up by themselves:** Lend searches one shared list of groups. Workshop teams (phase 2) and projects (phase 6) add theirs to it when they are built, and are then found and lent to with their lead and members, without changing this screen. To check: after phase 2, a workshop team appears in Lend; after phase 6, a project does.
-- **Export as PDF asks first** what appears: which items (category, stock, lent) and which details (photo, description and the others), with the club's logo on top.
+- **Export to PDF asks first:** which items (search, category, stock, lent) and what appears (photo, category, description, in the cabinet, lent, who has it).
+- **The PDF itself is new:** the logo on a dark band, the items under their categories, photos, descriptions, page numbers. Every list the app exports gets this look (loans, contacts, albums too). There is no copper trace on it, since the identity keeps the trace for things that follow each other in order.
+
+To see: `#le-team`, `#le-who`, `#le-group`, `#ba-part`, `#ba-pardon`, `#lo-out`, `#lo-history`, `#bo-team`, `#bo-group`, `#ml-full`, and `#inv-export` (its Export button makes a real PDF of made-up items). Add `-phone`, `-ar`, `-fr`, `-day`.
+
+Decisions taken (overrule any):
+- **Lending, taking back and pardoning are saved at once,** and Undo shows for 6 seconds.
+- **A phone number is only shown to people who see the inventory,** never to the other members of a group. Linking a borrower to an account removes it.
+- **The receipt has a line to sign on,** at the foot of the page; Figma had only the words.
+- **History and the exports are in the More menu on phone,** which Figma doesn't show.
+
+Not connected yet:
+- **Write a reminder** needs the Inbox (phase 7), so the button is hidden until then. Nothing is sent to a borrower.
+- **Teams and projects of the app** come with phases 2 and 6.
 
 ## To review: how Media switches views (you, 23 Dec)
 You said the buttons for To review and Hidden, and the ones inside Review, didn't follow our design. You were right:

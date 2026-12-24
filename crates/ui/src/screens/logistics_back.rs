@@ -9,7 +9,7 @@ use wameedh_supa::loans::{Lines, Loan, Out};
 use super::logistics_form::tidy;
 use super::logistics_inventory::{InventoryState, with_n};
 use super::logistics_lend::{ItemLine, Tried, form_page, numbers, with_code, wrong};
-use super::logistics_words::{day, list_of, of, own, sentences, within};
+use super::logistics_words::{day, inside, list_of, of, own, sentences, to_whom, within};
 use crate::app::Ui;
 use crate::controls::{Button, ButtonKind, TextField};
 use crate::i18n::t;
@@ -36,6 +36,9 @@ pub struct BackForm {
     /// Someone else took some back meanwhile.
     pub fewer: RwSignal<bool>,
     pub sent: Tried<(bool, Lines, String)>,
+    /// Where it was made: its numbers live as long as it does, not as long as the button that
+    /// opened it.
+    owner: StoredValue<Option<Owner>>,
 }
 
 impl BackForm {
@@ -52,6 +55,7 @@ impl BackForm {
             failed: RwSignal::new(None),
             fewer: RwSignal::new(false),
             sent: Tried::new(),
+            owner: StoredValue::new(Owner::current()),
         }
     }
 
@@ -72,8 +76,13 @@ impl BackForm {
             let one = |i: &Out| (i.clone(), RwSignal::new(n(i).to_string()));
             loan.items.iter().map(one).collect::<Vec<_>>()
         };
-        self.lines.set(each(|i| i.n));
-        self.gone.set(each(|_| 0));
+        let both = || (each(|i| i.n), each(|_| 0));
+        let (lines, gone) = match self.owner.get_value() {
+            Some(o) => o.with(both),
+            None => both(),
+        };
+        self.lines.set(lines);
+        self.gone.set(gone);
         self.loan.set(Some(loan));
     }
 
@@ -226,7 +235,7 @@ pub fn BackView(
             let n: u32 = left.iter().map(|l| l.1).sum();
             let words = with_who("ln-stay", &|a| {
                 a.set("n", n);
-                a.set("items", list_of(lang, &left));
+                a.set("items", inside(lang, list_of(lang, &left)));
             });
             view! { <p class="t-caption">{words}</p> }
         })
@@ -277,7 +286,7 @@ pub fn BackView(
     };
     let pardon = move || {
         view! {
-            <p class="t-body ln-says">{tr("ln-pardon-body")}</p>
+            <p class="t-caption ln-says">{tr("ln-pardon-body")}</p>
             {move || lines(form.gone, 0)}
             <TextField label=tr("ln-why") value=form.why error=why_long autocomplete="off" />
             <p class="t-caption" role="status">{leaves}</p>
@@ -385,7 +394,7 @@ pub fn told(lang: wameedh_core::Lang, all: &[Told], item: &str) -> Option<String
     };
     let mut a = FluentArgs::new();
     a.set("n", sum(true));
-    a.set("who", within(lang, &p.who));
+    a.set("who", to_whom(lang, &p.who));
     a.set("day", day(lang, &p.on, &p.on));
     let mut what = t(lang, "ln-told", Some(&a));
     if !p.why.is_empty() {

@@ -2605,10 +2605,10 @@ ln-later-they = إن أنشأ المستعير حسابًا لاحقًا، ار�
 ln-back = رجوع
 ln-continue = متابعة
 ln-lent = { $n ->
-    [one] أُعير عنصر واحد لـ { $who }. الوصل في إعاراتهم.
-    [two] أُعير عنصران لـ { $who }. الوصل في إعاراتهم.
-    [few] أُعير { $n } عناصر لـ { $who }. الوصل في إعاراتهم.
-   *[other] أُعير { $n } عنصرًا لـ { $who }. الوصل في إعاراتهم.
+    [one] أُعير عنصر واحد { $who }. الوصل في إعاراتهم.
+    [two] أُعير عنصران { $who }. الوصل في إعاراتهم.
+    [few] أُعير { $n } عناصر { $who }. الوصل في إعاراتهم.
+   *[other] أُعير { $n } عنصرًا { $who }. الوصل في إعاراتهم.
   }
 ln-not-lent = لم تتم الإعارة. أعد المحاولة. الخطأ { $code }
 ln-take-back = استرجع
@@ -2639,10 +2639,10 @@ ln-goes-next = و{ $name } من { $from } إلى { $to }
 ln-rest-stays = كل الباقي يبقى عند { $who }.
 ln-all-stays = كل شيء يبقى عند { $who }.
 ln-pardoned-said = { $n ->
-   *[other] عُفي عن { $n } لـ { $who }.
+   *[other] عُفي عن { $n } { $who }.
   }
 ln-told = { $n ->
-   *[other] عُفي عن { $n } لـ { $who }، { $day }
+   *[other] عُفي عن { $n } { $who }، { $day }
   }
 ln-told-why = { $what }: { $why }
 ln-told-back = { $n ->
@@ -2750,3 +2750,4 @@ ln-gr-saved = حُفظت المجموعة.
 inv-x-what = ما يظهر
 inv-x-go = تصدير
 inv-x-failed = لم يُنشأ ملف PDF. أعد المحاولة
+inv-x-no-category = دون فئة
