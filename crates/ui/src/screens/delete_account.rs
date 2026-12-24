@@ -168,7 +168,7 @@ pub fn DeleteAccount(
                             <SectionHeader title=tr("delete-removed") />
                             <p class="delete-list t-body">{tr("delete-removed-profile")}</p>
                             <SectionHeader title=tr("delete-kept") />
-                            <p class="delete-list t-body">{tr("delete-kept-certificates")}</p>
+                            <p class="delete-list t-body">{tr("delete-kept-work")}</p>
                             <div class="delete-foot">
                                 <Show when=move || code_step.get()
                                     fallback=move || view! { <TextField label=label value=typed autocomplete="off" disabled=sending /> }>

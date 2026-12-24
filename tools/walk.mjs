@@ -26,6 +26,8 @@ const w = { id: 'w1', name: 'Embedded Systems', slug: 'embedded-systems', summar
 const tiles = [{ id: 'p1', kind: 'picture', session: 's1', album: 'a1', by: 'Amina Belkacem', size: 2400000, rating: 'love' },
   { id: 'p2', kind: 'video', seconds: 75, session: 's1', album: 'a1' }, { id: 'p3', kind: 'picture', album: 'a1', hidden: true }];
 const album = { id: 'a1', kind: 'workshop', name: 'Embedded Systems', day: '2026-12-06', pictures: 2, videos: 1, sessions: 1, strip: tiles };
+const card = { id: 'f1', name: 'Visits to companies', folders: 1, pictures: 2, videos: 1, strip: tiles };
+const empty = { id: 'f2', name: 'Condor, Mar 2026', folders: 0, pictures: 0, videos: 0, strip: [] };
 const amina = { id: 'u2', full_name: 'Amina Belkacem', username: 'amina.bk', titles: [{ name: 'Media team', builtin: 'media_team' }], level: 'L3', since: '2025-10-01', email: 'amina@example.test', photo: false };
 const name = (en) => ({ en, fr: en, ar: en });
 const ANSWERS = {
@@ -55,9 +57,12 @@ const ANSWERS = {
   workshop_editor: { id: 'd1', name: 'Python for engineers', summary: 'From zero', default_room: 'A103', seats: 24, seats_public: false, closes: 'date', closes_at: '2026-12-09T23:59', published: false, can_edit: true,
     sessions: [{ id: 's1', day: '2026-12-08', starts: '14:00', ends: '16:00' }], groups: [], questions: [], filled: { basics: true, sessions: true, seats: true } },
   workshop_tickets: [{ part: 'artwork', people: [{ id: 'u2', name: 'Amina Belkacem', title: 'Media team' }], sent: [] }], known_rooms: ['A103', 'B201'],
-  media_home: { to_review: 1, hidden: 1, tags: 0, albums: [album] },
+  media_home: { to_review: 1, hidden: 1, tags: 0, folders: [{ id: 'f1', name: card.name }, { id: 'f2', name: empty.name, parent: 'f1' }], albums: [album] },
+  media_folders: { edits: true, folders: [card] }, save_folder: 'f3',
   media_all: tiles, media_hidden: [{ album: 'a1', name: w.name, n: 1, items: tiles.slice(2) }], media_names: [], media_search: [],
   media_album: { ...album, edits: true, to_review: 1, hidden: 1, days: [{ id: 's1', n: 1, day: '2026-12-06' }], items: tiles },
+  'media_album f1': { ...album, id: 'f1', kind: 'folder', name: card.name, edits: true, to_review: 1, hidden: 1, days: [], items: tiles, folder: { ...card, path: [{ id: 'f1', name: card.name }], description: 'Every company that opened its doors.', inside: [empty], people: [{ id: 'u2', name: 'Amina Belkacem', tagged: true }] } },
+  'media_album f2': { ...album, id: 'f2', kind: 'folder', name: empty.name, pictures: 0, videos: 0, strip: [], edits: true, days: [], items: [], folder: { ...empty, path: [{ id: 'f1', name: card.name }, { id: 'f2', name: empty.name }], inside: [], people: [] } },
   media_places: { albums: [album], sessions: [], days: [] },
   media_review: { album: 'a1', name: w.name, kind: 'workshop', session: 's1', n: 1, items: [{ id: 'p1', kind: 'picture', name: 'IMG_1.jpg', by: 'Amina Belkacem', at: '2026-12-06 18:20', size: 2400000, shared_with: 'everyone', people: [] }] },
   media_item: { id: 'p1', kind: 'picture', name: 'IMG_1.jpg', by: 'Amina Belkacem', at: '2026-12-06 18:20', size: 2400000, shared_with: 'everyone', people: [], album: 'a1', album_kind: 'workshop', album_name: w.name, runs: true, edits: true, comments: [] },
@@ -71,7 +76,7 @@ const ANSWERS = {
 };
 const SESSION = { access_token: 'sample', refresh_token: 'sample', expires_at: new Date(2026, 11, 7, 11, 0, 0).getTime() / 1000, user: { id: 'u1', email: 'test@example.test' } };
 const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'me', 'me/tickets', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
-  'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload',
+  'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
   'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
@@ -96,7 +101,7 @@ const PAGE = `(() => { const A = ${JSON.stringify(ANSWERS)}; const at = new Date
   window.fetch = async (r, i) => { const url = new URL(r.url ?? r, location.origin).href; if (url.startsWith(location.origin) && !url.includes('/api/')) return real(r, i);
     window.__busy++; try { let body = i?.body ?? ''; if (r instanceof Request && r.method !== 'GET') body = await r.clone().text();
     const u = new URL(url); __asked.push((r.method ?? i?.method ?? 'GET') + ' ' + u.pathname + u.search + ' ' + String(body).slice(0, 2000));
-    const key = u.pathname.split('/').pop(); const known = key in A; await null;
+    let key = u.pathname.split('/').pop(); const one = String(body).match(/"(f\\d)"/)?.[1]; if (one && key + ' ' + one in A) key += ' ' + one; const known = key in A; await null;
     const said = (t, status) => Object.defineProperty(new Response(t, { status, headers: { 'content-type': 'application/json' } }), 'url', { value: url });
     if (u.pathname.startsWith('/api/')) return said('{}', 503);
     return said(JSON.stringify(u.search.includes('username%2Cphone') ? [A.profiles] : known ? A[key] : u.pathname.includes('/rpc/') ? null : []), 200); }

@@ -329,6 +329,8 @@ input.field-input, textarea.field-input { unicode-bidi: plaintext; }
 .sheet-grabber, .sheet-actions { flex: none; }
 .sheet-content h2 { margin: 0; color: var(--ink); }
 .sheet-content p { margin: 0; color: var(--copy); }
+/* What is wrong with a field stays in the error colour inside a sheet too. */
+.sheet-content p.field-note-error { color: var(--error); }
 .sheet-actions { align-self: stretch; display: flex; flex-direction: column; gap: var(--space-12); }
 .sheet-actions:empty { display: none; }
 /* Figma gives buttons in a sheet radius 14 (its concentric note). */

@@ -236,9 +236,9 @@ settings-delete = Supprimer le compte
 delete-title = Supprimer ton compte
 delete-cant-undo = C’est irréversible.
 delete-removed = Supprimé
-delete-removed-profile = Ton profil et ses réponses
+delete-removed-profile = Ta connexion, et ton profil pour les autres membres
 delete-kept = Conservé
-delete-kept-certificates = Tes certificats, toujours valables sur la page de vérification
+delete-kept-work = Ce que tu as fait et envoyé, et tes certificats
 delete-confirm-username = Tape ton nom d’utilisateur pour confirmer
 delete-confirm-email = Tape ton e-mail pour confirmer
 delete-send-code = M’envoyer un code
@@ -1821,6 +1821,7 @@ md-workshop = Atelier
 md-event = Événement
 md-competition = Compétition
 md-trip = Sortie
+md-folder = Dossier
 md-pictures = { $n ->
     [one] { $n } photo
    *[other] { $n } photos
@@ -1849,6 +1850,38 @@ md-loading = Chargement
 md-picture = Photo
 md-video = Vidéo, { $length }
 
+# P5.15 Folders
+fd-title = Dossiers
+fd-new = Nouveau dossier
+fd-edit = Modifier le dossier
+fd-delete = Supprimer le dossier
+fd-more = Plus sur ce dossier
+fd-name = Nom
+fd-description = Description, facultative
+fd-people = Personnes
+fd-taken = Il y a déjà un dossier { $name } ici
+fd-long = { $n } caractères au plus
+fd-folders = { $n ->
+    [one] { $n } dossier
+   *[other] { $n } dossiers
+  }
+fd-comma = { $folders }, { $media }
+fd-and = { $folders } et { $media }
+fd-line = { $what }. { $says }
+fd-in = Dans { $name }
+fd-name-in = { $name }, dans { $folder }
+fd-with-1 = Avec { $a }
+fd-with-2 = Avec { $a } et { $b }
+fd-with-3 = Avec { $a }, { $b } et { $c }
+fd-with-more = Avec { $a }, { $b } et { $n } autres
+fd-empty = Aucun dossier pour l’instant
+fd-empty-body = Pour les photos et vidéos qui ne viennent ni d’un atelier, ni d’un événement, ni d’une compétition, ni d’une sortie.
+fd-error = Les dossiers n’ont pas chargé
+fd-one-error = Ce dossier n’a pas chargé
+fd-offline = Vous êtes hors ligne. Les dossiers déjà ouverts s’affichent encore
+fd-deleted = { $name } supprimé
+fd-not-deleted = { $name } n’a pas été supprimé. Réessayez. Erreur { $code }
+
 # P5.02 Upload pictures
 mu-title = Envoyer des photos
 mu-step-1 = 1 sur 3. Où
@@ -1861,6 +1894,8 @@ mu-workshop = atelier
 mu-event = événement
 mu-competition = compétition
 mu-trip = sortie
+mu-folder = dossier
+mu-folder-is = { $name }, dossier dans { $folder }
 mu-no-album = Choisis un album
 mu-session = Séance
 mu-session-day = Séance { $n }, { $day }

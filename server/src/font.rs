@@ -145,7 +145,17 @@ pub async fn finish(drive: &Drive, db: &Service, person: &str, f: &Finish) -> Re
                     "added_by": person,
                 })),
         )
-        .await?;
+        .await;
+    let font = match font {
+        Ok(f) => f,
+        Err(e) => {
+            // No font without its row: the file is forgotten and leaves the Drive.
+            let _ = db
+                .json(db.request(reqwest::Method::DELETE, &format!("files?id=eq.{file_id}")))
+                .await;
+            return Err(e);
+        }
+    };
     let id = font[0]["id"].as_str().ok_or(SERVER)?.to_string();
     Ok(json!({ "font": id, "family": family }))
 }

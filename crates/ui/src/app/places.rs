@@ -57,6 +57,8 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
         ..
     } = all.contacts;
     let media::Section {
+        fd_leave,
+        fd_open,
         md_open,
         md_pick,
         md_state,
@@ -149,10 +151,12 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                             Place::AllPictures
                         } else if md_view.get() == MediaView::Hidden {
                             Place::HiddenPictures
+                        } else if let Some(a) = md_open.get() {
+                            Place::Album(a.id)
+                        } else if fd_open.get() {
+                            Place::Folders
                         } else {
-                            md_open
-                                .get()
-                                .map_or(Place::Section(key), |a| Place::Album(a.id))
+                            Place::Section(key)
                         }
                     }
                     _ => Place::Section(key),
@@ -291,8 +295,17 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                                         Place::Picture(_) => md_view.get_untracked(),
                                         _ => MediaView::Albums,
                                     });
-                                    if place == Place::Section("media") && !pc.get_untracked() {
+                                    if place == Place::Folders {
+                                        fd_open.set(true);
                                         md_open.set(None);
+                                    }
+                                    if place == Place::Section("media") {
+                                        if fd_open.get_untracked() {
+                                            fd_leave.run(());
+                                        }
+                                        if !pc.get_untracked() {
+                                            md_open.set(None);
+                                        }
                                     }
                                 }
                                 match place {
@@ -364,7 +377,13 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
         let in_media = pc_section.get() == "media" || phone_tool.get() == Some(Tool::Media);
         match (&place, md_state.get()) {
             (Place::Album(id), MediaState::Ready(h)) if in_media => {
-                let card = h.albums.iter().find(|a| a.id == *id).cloned();
+                let folder = h.folders.iter().find(|f| f.id == *id).map(|f| {
+                    super::folders::as_album(wameedh_supa::media::Step {
+                        id: f.id.clone(),
+                        name: f.name.clone(),
+                    })
+                });
+                let card = h.albums.iter().find(|a| a.id == *id).cloned().or(folder);
                 arriving.set_value(true);
                 wanted.set(None);
                 match card {

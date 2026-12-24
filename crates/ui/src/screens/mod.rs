@@ -18,6 +18,7 @@ pub mod deleting;
 pub mod edit_profile;
 pub mod fill_field;
 pub mod first_opening;
+pub mod folders;
 pub mod fonts;
 pub mod forgot_password;
 pub mod form_builder;

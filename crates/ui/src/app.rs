@@ -13,6 +13,7 @@ mod club;
 mod contacts;
 mod editor;
 mod finder;
+mod folders;
 mod manage;
 mod media;
 mod nav;
