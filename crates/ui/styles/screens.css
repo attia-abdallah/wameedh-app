@@ -848,6 +848,15 @@
 .fq-limits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-12); }
 .qe-phone .fq-limits { grid-template-columns: 1fr; }
 .fq-note { margin: 0; color: var(--muted); }
+/* P1.20's picture, its own box (406:67430), and as applicants see it: all of it (453:42234). */
+.q-picture { display: block; overflow: hidden; border-radius: 16px; }
+.q-picture img { display: block; }
+.fq-picture { block-size: 240px; }
+.fq-picture img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.af-shown { block-size: 190px; }
+.af-shown.q-picture-here { block-size: auto; inline-size: fit-content; max-inline-size: 100%; }
+.af-shown img { inline-size: auto; block-size: auto; max-inline-size: 100%; max-block-size: 480px; }
+.q-picture-none { block-size: auto; border-radius: 0; color: var(--copy); }
 .qe-choices-plain .qe-choices-langs { padding-inline: 0; }
 .qe-choices-plain .qe-choice-handle[hidden] { display: none; }
 /* P1.19 (818:203): questions missing a language, a quiet note on Surface. */

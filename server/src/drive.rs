@@ -491,7 +491,18 @@ pub fn small_jpeg(bytes: &[u8], side: u32) -> Result<Vec<u8>, Fail> {
 }
 
 fn jpeg(img: &image::DynamicImage) -> Result<Vec<u8>, Fail> {
-    let small = img.to_rgb8();
+    // What is see-through stands on white: a drawing's black lines would vanish on black.
+    let small = if img.color().has_alpha() {
+        let mut page = image::RgbaImage::from_pixel(
+            img.width(),
+            img.height(),
+            image::Rgba([255, 255, 255, 255]),
+        );
+        image::imageops::overlay(&mut page, &img.to_rgba8(), 0, 0);
+        image::DynamicImage::from(page).to_rgb8()
+    } else {
+        img.to_rgb8()
+    };
     let mut out = Vec::new();
     image::codecs::jpeg::JpegEncoder::new_with_quality(&mut out, 85)
         .encode_image(&small)
@@ -513,6 +524,24 @@ mod tests {
         let out = image::load_from_memory(&small_jpeg(&png, 640).unwrap()).unwrap();
         assert_eq!((out.width(), out.height()), (640, 427));
         assert!(small_jpeg(b"not a picture", 640).is_err());
+    }
+
+    #[test]
+    fn a_see_through_drawing_stands_on_white() {
+        let img = image::RgbaImage::from_pixel(40, 40, image::Rgba([0, 0, 0, 0]));
+        for f in [
+            image::ImageFormat::Png,
+            image::ImageFormat::Gif,
+            image::ImageFormat::WebP,
+        ] {
+            let mut sent = std::io::Cursor::new(Vec::new());
+            image::DynamicImage::from(img.clone())
+                .write_to(&mut sent, f)
+                .unwrap();
+            let copy = small_jpeg(sent.get_ref(), 640).unwrap();
+            let copy = image::load_from_memory(&copy).unwrap().to_rgb8();
+            assert!(copy.get_pixel(20, 20).0.iter().all(|c| *c > 250), "{f:?}");
+        }
     }
 
     #[test]

@@ -2,6 +2,44 @@
 
 Everything that waits for you, and every decision taken while you were away. Each decision also sits in its decision note; this page only gathers them. Strike a line when it's done.
 
+## Ayoub's stock is in our app (you, 24 Dec: "download it fully adapt it to our app and upload it in our app")
+His live database was read once, without changing anything in it, and copied to `local/ayoub-export-2026-12-24/` on this PC (never on GitHub: the loans have names and phone numbers). It has grown since October: **136 items (82 then), 134 photos, 122 lines of loans**. The version on GitHub is the same as the one in your folder.
+- **In the app now:** the 136 items with their codes, and the 25 loans (168 pieces). His app takes what is lent off the stock, so our total is his stock plus what is out: 766 + 168 = 934. Every item's count in the cabinet was compared with his: all 136 match.
+- **Categories, adapted to what he has:** his ten stay, and "others" had become a mix, so three are new: Tools and supplies (TOL, 10 items), Breadboards and circuit boards (BRD, 6), Cables (CAB, 3). "Resistors and capacitors" is now "Resistors, capacitors and transistors", because he keeps transistors there. A few items moved to where people would look: LED to Output and display, the load cell and the AC voltage sensor to Sensors, the logic level converter to Converters. Others has one item left (SMD shield clips).
+- **Names tidied, not changed:** spelling and capitals ("capasitors" is Capacitors, "motors avec wheels" is Motors with wheels, "etain 100g" is Solder wire). His own names are kept in the private copy.
+- **For Ayoub to look at, maybe the same thing twice** (left apart): Infrared receiver and IR receiver (10 each), Voltage sensor and AC voltage sensor module, ECG sensor and ECG sensor AD8232, Lithium battery charging module and TP4056.
+- **Photos: done (24 Dec), on the club's Google Drive** (`Wameedh app / Logistics`), not in the database, which keeps only the link. 134 sent through the app's own upload from your signed-in window, none failed; every photo's name was compared with its item's code. Two items had none in his app: the desoldering pump and the kit of soldering tips.
+- **Loans stay (you, 24 Dec: "since u did it keep them").** New ones are entered in the app.
+- **Teams' members** go in when Loans is live: it has groups with a lead and members, his app had them as one line of text. Until then a team's loan shows its project and "Team of" its lead. Nobody who borrowed has an account in the app yet, so no loan is tied to one.
+- **Still to do before his app is retired:** the logistics team still uses it, so what they change there from now on isn't in ours. When Loans is live, they stop using it, I read it one last time and bring over what changed, Ayoub checks the counts, then you delete the database, the key and the folder.
+
+## Logistics: what you asked while looking at it (24 Dec)
+**Being built, after Loans:**
+- **Add more of an item you have:** in the panel and on the item's page. "0 of 1" in the cabinet, add 1, it becomes "1 of 2". The history keeps it, and Undo stays for 6 seconds.
+- **Write off with a lot in the cabinet:** up to 10, the choice stays as you like it. Above 10 you type the number; more than there is becomes what there is, and it says so.
+- **What write off means,** one line in the dialog: "Takes them out of the stock for good: broken, lost or used up."
+- **A close button on the side panel:** yes, it should have one. Clicking empty space can't be guessed, and can't be done from the keyboard. An X in the panel's top corner, and Esc; empty space still works. On every side panel, not only here (design rules 18.2).
+
+**For later:**
+- **Take the write off explanation out again.** You want it now, to show the app; it reads like an AI wrote it.
+
+**Not decided, you'll say if it's built:**
+- **Items that exist already, shown while you type a new one's name.** Choose the category, write the name, and matches show under the box; click one and it fills in the code and the rest, so you add to it and don't make a second one. Click elsewhere, or press Esc, and the list goes away and leaves you alone until you type again. What I think: worth it, it stops the doubles we found in Ayoub's list. "Add more" already covers adding to an item you have found.
+
+## Logistics: your three points (24 Dec), being done after Loans
+- **Categories beside Inventory:** you're right, it is too big for something set up once. A place at the top is for what is opened every day (design rules: one main action, the rest in a menu). Inventory and Loans stay there; Categories moves into the ⋯ menu and opens the same page you like, with a back arrow. "New category" is also offered in the item's form, in the Category menu.
+- **Add a field, where it shows:** only on the item's full page (Open), not in the panel that opens on a click, so it looked lost. It will show in the panel too, under the description.
+- **More flexible?** A little: the names already used on other items are offered (so "Voltage" isn't written three ways), search finds what fields say, and their order can change. No kinds of fields or templates for each category: a lot to set up for little.
+
+## To review: the picture or GIF between a form's questions, built (24 Dec, P1.20, P1.21)
+Until now only its caption worked. Choose a picture or GIF, it goes to the Drive, and applicants see it between the questions.
+- **JPG, PNG, WebP or GIF, 10 MB at most.** A GIF moves; for people who asked their device for less motion it stays still. A drawing with a see-through background gets a white one, so a dark circuit can be read in Night.
+- **Applicants see the whole picture, at its own shape.** Figma cut it to a strip 190 high; a circuit you have to read can't be cut. Changed in Figma too (11 frames of the preview). The editor keeps Figma's cut, as it is only a reminder there.
+- **A picture question can't be saved without its picture** ("Choose a picture or GIF first").
+- **Nothing is left behind:** a picture changed, taken off, or never saved goes to the Drive's trash; deleting the workshop deletes them too.
+- **Drawn in Figma:** five states that were missing (1035:178028 to 178868).
+- **Not tried:** a real picture on the real Drive (an item's photos went through the same way, and worked).
+
 ## ⚠ Alert: the application form's language (you, 17 Dec: "we will have to give them in the right language to be professional")
 The form built on 16 Dec (P1.19) keeps each question in one language only, whatever the organiser typed. Someone reading the app in Arabic would get English questions. Fix, before any real workshop uses a form:
 1. **Each question in English, French and Arabic**, as Profile questions already do (P0.41: English required, French and Arabic optional). The same for help text, choices, scale words, grid rows and columns, and a picture's caption. The applicant sees their own language; a missing one falls back to English.

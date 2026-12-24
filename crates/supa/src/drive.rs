@@ -40,6 +40,15 @@ pub(crate) fn workshop_picture_url(workshop: &str, picture: &str) -> String {
     )
 }
 
+/// The address of a form's picture (P1.20); `still` for a GIF that doesn't move.
+pub(crate) fn question_picture_url(picture: &str, still: bool) -> String {
+    format!(
+        "{}/api/photo?question_picture={picture}{}",
+        server_url().trim_end_matches('/'),
+        if still { "&still=1" } else { "" }
+    )
+}
+
 /// The address of an item's photo (P9.01); `photo` changes with it.
 pub(crate) fn item_photo_url(item: &str, photo: &str) -> String {
     format!(

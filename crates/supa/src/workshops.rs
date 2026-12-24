@@ -337,7 +337,7 @@ pub struct QuestionSettings {
     /// Paragraph: flag answers that look machine-written (R25), a hint for reviewers.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub machine: bool,
-    /// Picture: its Drive file, and its caption.
+    /// Picture: its id among the form's pictures, and its caption.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub picture: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -847,6 +847,83 @@ impl Supa {
             b = b.bearer_auth(&s.access_token);
         }
         let res = b.send().await.map_err(|_| ErrorCode::D503)?;
+        if !res.status().is_success() {
+            return Err(crate::drive::code_of(res).await);
+        }
+        Ok(res.bytes().await.map_err(|_| ErrorCode::D503)?.to_vec())
+    }
+
+    /// P1.20: a one-time link to send the picture of a question to. Errors: F-413, F-415,
+    /// A-403, F-502.
+    pub async fn question_picture_link(
+        &self,
+        session: &Session,
+        workshop: &str,
+        mime: &str,
+        size: u64,
+    ) -> Result<String, ErrorCode> {
+        let v = self
+            .call(
+                session,
+                "drive/upload-session",
+                json!({ "purpose": "question_picture", "workshop": workshop, "mime": mime, "size": size }),
+            )
+            .await?;
+        v["upload_url"]
+            .as_str()
+            .map(str::to_string)
+            .ok_or(ErrorCode::D500)
+    }
+
+    /// Once sent: its id, for the question's settings.
+    pub async fn finish_question_picture(
+        &self,
+        session: &Session,
+        drive_id: &str,
+    ) -> Result<String, ErrorCode> {
+        let v = self
+            .call(
+                session,
+                "drive/complete",
+                json!({ "purpose": "question_picture", "drive_id": drive_id }),
+            )
+            .await?;
+        v["picture"]
+            .as_str()
+            .map(str::to_string)
+            .ok_or(ErrorCode::D500)
+    }
+
+    /// Those of `pictures` no question shows any more go to the Drive's trash.
+    pub async fn tidy_question_pictures(
+        &self,
+        session: &Session,
+        workshop: &str,
+        pictures: &[String],
+    ) -> Result<(), ErrorCode> {
+        self.call(
+            session,
+            "drive/complete",
+            json!({ "purpose": "question_pictures_tidy", "workshop": workshop, "pictures": pictures }),
+        )
+        .await
+        .map(|_| ())
+    }
+
+    /// The picture of a question as bytes, through the server.
+    pub async fn question_picture(
+        &self,
+        session: &Session,
+        picture: &str,
+        still: bool,
+    ) -> Result<Vec<u8>, ErrorCode> {
+        let res = self
+            .http
+            .get(crate::drive::question_picture_url(picture, still))
+            .bearer_auth(&session.access_token)
+            .send()
+            .await
+            .map_err(|_| ErrorCode::D503)?;
         if !res.status().is_success() {
             return Err(crate::drive::code_of(res).await);
         }

@@ -3,7 +3,7 @@
 //! langugage to be professional"): the question and its help text in English, French and
 //! Arabic (816:501), the type, then what the type needs: choices side by side in the three
 //! languages (816:1435), a scale's ends (817:928), a grid's rows and columns (817:1311), a
-//! file's formats, size and count (816:501), a picture's caption (406:67175). Rules:
+//! file's formats, size and count (816:501), a picture and its caption (406:67175). Rules:
 //! Required; Auto-flag with the answer that flags, for the kinds with set answers (vision
 //! 7.6: the application goes to the bottom of the list with a quiet mark, never declined);
 //! "Flag answers that look machine-written" on a paragraph (R25, a hint for reviewers).
@@ -25,6 +25,7 @@ use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::form_builder::FormBuilder;
 use crate::screens::question_editor::{ChoiceList, ChoiceRow, EditorState, choice_row};
+use crate::screens::question_picture::PictureEditor;
 
 /// The types in Figma's order (406:67175): the picture first, the file last.
 pub const KINDS: [&str; 16] = [
@@ -160,6 +161,8 @@ pub fn FormQuestionEditor(
             .unwrap_or_default(),
     );
     let machine = RwSignal::new(s.machine);
+    let picture = form.picture;
+    picture.fill(s.picture.clone());
 
     // Choices, a grid's rows and columns, a scale's two ends.
     let next = StoredValue::new(1000usize);
@@ -278,7 +281,11 @@ pub fn FormQuestionEditor(
             types_error.set(true);
             wrong = true;
         }
-        if wrong {
+        if k == "picture" && picture.picture.get_untracked().is_none() {
+            picture.missing.set(true);
+            wrong = true;
+        }
+        if wrong || (k == "picture" && picture.sending.with_untracked(Option::is_some)) {
             return;
         }
         // Choices keep their values; a new one takes the first free "c<n>".
@@ -342,7 +349,7 @@ pub fn FormQuestionEditor(
         }
         if k == "picture" {
             settings.caption = opt_words(cen, cfr, car);
-            settings.picture = given.as_ref().and_then(|g| g.settings.picture.clone());
+            settings.picture = picture.picture.get_untracked();
         }
         settings.machine = k == "paragraph" && machine.get_untracked();
         let mut answer = flag_answer.get_untracked();
@@ -393,6 +400,10 @@ pub fn FormQuestionEditor(
         Some("notypes") => {
             formats.set(String::new());
             types_error.set(true);
+        }
+        #[cfg(debug_assertions)]
+        Some(s) if s.starts_with("picture") => {
+            crate::screens::question_picture::sample(&picture, s)
         }
         Some("saved") => state.set(EditorState::Saved),
         Some("notsaved") => state.set(EditorState::Failed("D-500".into())),
@@ -540,10 +551,7 @@ pub fn FormQuestionEditor(
                 })}
             }
             .into_any(),
-            "picture" => view! {
-                <p class="t-caption fq-note">{tr("fq-picture-note")}</p>
-            }
-            .into_any(),
+            "picture" => view! { <PictureEditor form=picture /> }.into_any(),
             _ => ().into_any(),
         }
     };
@@ -576,9 +584,10 @@ pub fn FormQuestionEditor(
         on_back.run(());
     });
     let saving = Signal::derive(move || state.get() == EditorState::Saving);
+    let sending = Signal::derive(move || kind.get() == "picture" && picture.uploading());
     let actions = move |bar: bool| {
         view! {
-            <Button label=tr("qe-save") busy=saving busy_label=tr("qe-saving") on_click=save />
+            <Button label=tr("qe-save") busy=saving busy_label=tr("qe-saving") disabled=sending on_click=save />
             {(!bar && at.get_value().is_some()).then(|| view! {
                 <Button label=tr("fq-delete") kind=ButtonKind::Quiet on_click=delete />
             })}
@@ -760,17 +769,21 @@ pub fn sample(form: &FormBuilder, state: &str) -> Option<usize> {
                 ),
             )
         },
-        "picture" => FormQuestion {
-            settings: QuestionSettings {
-                caption: Some(w(
-                    "The circuit for the next question",
-                    "Le circuit pour la question suivante",
-                    "الدارة الخاصة بالسؤال التالي",
-                )),
-                ..Default::default()
-            },
-            ..blank("picture", Words::default())
-        },
+        "picturenone" | "picturemissing" => blank("picture", Words::default()),
+        "picture" | "pictureuploading" | "picturestopped" | "picturebig" | "picturewrong" => {
+            FormQuestion {
+                settings: QuestionSettings {
+                    picture: (state == "picture").then(|| "3".into()),
+                    caption: Some(w(
+                        "The circuit for the next question",
+                        "Le circuit pour la question suivante",
+                        "الدارة الخاصة بالسؤال التالي",
+                    )),
+                    ..Default::default()
+                },
+                ..blank("picture", Words::default())
+            }
+        }
         _ => FormQuestion {
             help: Some(w(
                 "A PDF or a photo is enough",

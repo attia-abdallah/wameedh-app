@@ -5,6 +5,8 @@
 //! `&save=1`, all of it to keep (P5.04). Never a Drive link.
 //! `?workshop=<id>`: a workshop's picture (P1.13), to whoever may open its page, a visitor
 //! included, or works on it.
+//! `?question_picture=<id>`: the picture between a form's questions (P1.20), to whoever may see
+//! the workshop or edits its form; `&still=1` a GIF that doesn't move.
 //! `?contact_file=<id>`: a pass to a contact's file (P7.05), to whoever sees the contact, and
 //! `&pass=...` the file itself, to save.
 //! `?paper_scan=<id>`: an official paper's scan (P7.08, `papers::show`).
@@ -15,7 +17,7 @@ use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
 use wameedh_server::drive::Drive;
 use wameedh_server::{
     BAD_REQUEST, Fail, Service, bytes_response, contacts, http, json_response, logistics,
-    origin_of, papers, photo, query_param, serve, signed_in, stream_response, workshop,
+    origin_of, papers, photo, query_param, question, serve, signed_in, stream_response, workshop,
 };
 
 #[tokio::main]
@@ -70,6 +72,14 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
         let bytes = workshop::show(&drive, &db, viewer.as_deref(), &id).await?;
         return bytes_response(bytes, "image/jpeg", origin.as_deref())
             .map_err(|_| wameedh_server::SERVER);
+    }
+    if let Some(id) = query_param(&req, "question_picture") {
+        let viewer = signed_in(&req, &client).await?;
+        let drive = Drive::connect(&client).await?;
+        let db = Service::new(&client)?;
+        let still = query_param(&req, "still").is_some();
+        let from = question::show(&drive, &db, &viewer, &id, still).await?;
+        return stream_response(from, None, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
     }
     if let Some(file) = query_param(&req, "contact_file") {
         let db = Service::new(&client)?;

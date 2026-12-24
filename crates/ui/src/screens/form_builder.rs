@@ -22,6 +22,7 @@ use crate::controls::{
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
+use crate::screens::question_picture::PictureForm;
 use crate::screens::reorder::{ReorderList, ReorderRow, moved};
 
 /// The application form being built, filled from the draft.
@@ -42,6 +43,8 @@ pub struct FormBuilder {
     pub editing: RwSignal<Option<Option<usize>>>,
     /// P1.21 open.
     pub previewing: RwSignal<bool>,
+    /// The picture of the question open in P1.20.
+    pub picture: PictureForm,
     /// The debug pages' state for the question editor.
     pub start: StoredValue<Option<String>>,
 }
@@ -59,6 +62,7 @@ impl FormBuilder {
             again: RwSignal::new(false),
             editing: RwSignal::new(None),
             previewing: RwSignal::new(false),
+            picture: PictureForm::new(),
             start: StoredValue::new(None),
         }
     }
@@ -601,13 +605,31 @@ pub fn sample(form: &FormBuilder, state: &str) {
     if let Some(which) = state.strip_prefix("preview") {
         if which == "all" {
             questions = crate::screens::apply_form::sample_all();
-        } else if which != "pic" {
+        } else {
             questions.truncate(2);
             questions[1].settings.choices = vec![
                 c("never", w("Never", "Jamais", "أبدًا")),
                 c("little", w("A little", "Un peu", "قليلًا")),
                 c("yes", w("Yes", "Oui", "نعم")),
             ];
+        }
+        // "With a picture" (406:67443, 453:42234).
+        if which == "pic" {
+            questions.insert(
+                1,
+                FormQuestion {
+                    settings: QuestionSettings {
+                        picture: Some("3".into()),
+                        caption: Some(w(
+                            "The circuit for the next question",
+                            "Le circuit pour la question suivante",
+                            "الدارة الخاصة بالسؤال التالي",
+                        )),
+                        ..Default::default()
+                    },
+                    ..q("picture", Words::default(), false)
+                },
+            );
         }
         form.previewing.set(true);
     }
