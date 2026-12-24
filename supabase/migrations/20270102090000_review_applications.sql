@@ -13,7 +13,10 @@
 alter table public.workshop_applications
   add column decided_by uuid references public.profiles (id) on delete set null,
   add column decided_at timestamptz,
-  add column message text check (message is null or length(btrim(message)) between 1 and 1000);
+  add column message text check (message is null or length(btrim(message)) between 1 and 1000),
+  add column added_by uuid references public.profiles (id) on delete set null,
+  add column without_form boolean not null default false;
+comment on column public.workshop_applications.added_by is 'The organiser who added this person (abdallah, 24 Dec); empty when they applied themselves.';
 comment on column public.workshop_applications.message is 'What the organisers wrote to this person with a decline (R26); sent with the result.';
 
 create table public.application_notes (
@@ -69,7 +72,7 @@ begin
     'closes_at', case when w.closes = 'date' then to_char(w.closes_at at time zone 'Africa/Algiers', 'YYYY-MM-DD"T"HH24:MI') end,
     'may_decide', app.edits_workshop(me, w.id))) || jsonb_build_object(
     'questions', case when w.no_questions then '[]'::jsonb else coalesce((
-      select jsonb_agg(jsonb_build_object('id', q.id, 'kind', q.kind, 'label', q.label, 'settings', q.settings) order by q.position)
+      select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('id', q.id, 'kind', q.kind, 'label', q.label, 'help', q.help, 'required', q.required, 'settings', q.settings)) order by q.position)
         from public.workshop_questions q where q.workshop = w.id and q.kind <> 'picture'), '[]'::jsonb) end,
     'people', coalesce((
       with info as (
@@ -83,6 +86,8 @@ begin
           'status', a.status, 'flagged', a.flagged, 'message', a.message,
           'sent_at', to_char(a.sent_at at time zone 'Africa/Algiers', 'YYYY-MM-DD"T"HH24:MI'),
           'told', a.answered_at is not null,
+          'added_by', (select b.full_name from public.profiles b where b.id = a.added_by),
+          'without_form', case when a.without_form then true end,
           'before', (
             select jsonb_agg(b.name order by app.last_day(b.id) desc nulls last)
               from public.workshop_applications x join public.workshops b on b.id = x.workshop
