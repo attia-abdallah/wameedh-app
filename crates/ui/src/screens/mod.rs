@@ -29,6 +29,14 @@ pub mod guest_names;
 pub mod handover;
 pub mod launch;
 pub mod log_in;
+pub mod logistics_categories;
+pub mod logistics_form;
+pub mod logistics_inventory;
+pub mod logistics_item;
+pub mod logistics_notice;
+pub mod logistics_photo;
+#[cfg(debug_assertions)]
+mod logistics_sample;
 pub mod manage;
 pub mod me;
 pub mod media;

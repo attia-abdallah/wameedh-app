@@ -5,6 +5,10 @@
 //! `{ "purpose": "media_delete", "items" }` deletes pictures (P5.17), their files to the
 //! Drive's trash; answers `{ "deleted" }`. It sits here because the free plan allows 12 functions.
 //! `{ "purpose": "workshop_delete", "workshop" }` deletes a workshop and its files (P1.12).
+//! `{ "purpose": "item_photo", "drive_id", "thumb" }` records an item's photo (P9.01), and
+//! `{ "purpose": "item_photo_remove", "item" }` takes it away; both answer `{ "photo" }`. For an
+//! item just added (P9.03) `item` says which one; `{ "purpose": "item_photo_leave", "drive_id" }`
+//! gives up a photo whose item was not added.
 //! `{ "purpose": "workshop_artwork", "drive_id" }` records a workshop's picture (P1.13), and
 //! `{ "purpose": "workshop_artwork_remove", "workshop" }` takes it away; both answer `{ "picture" }`.
 //! `{ "purpose": "contact_file", "drive_id" }` records a contact's file (P7.06), answering
@@ -16,8 +20,8 @@ use serde::Deserialize;
 use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
 use wameedh_server::drive::Drive;
 use wameedh_server::{
-    BAD_REQUEST, Fail, Service, application, contacts, font, http, json_response, media, origin_of,
-    photo, read_json_of, serve, signed_in, workshop,
+    BAD_REQUEST, Fail, Service, application, contacts, font, http, json_response, logistics, media,
+    origin_of, photo, read_json_of, serve, signed_in, workshop,
 };
 
 #[tokio::main]
@@ -83,6 +87,34 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
         let d: contacts::Delete = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
         let db = Service::new(&client)?;
         let v = contacts::delete(&client, &db, &person, &d).await?;
+        return json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
+    }
+    if body.purpose == "item_photo" {
+        let f: logistics::Finish = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
+        let drive = Drive::connect(&client).await?;
+        let db = Service::new(&client)?;
+        let v = logistics::finish(&drive, &db, &person, &f).await;
+        // As for Media: refused for good, it isn't left on the Drive.
+        if v.as_ref().is_err_and(|e| (400..500).contains(&e.status)) {
+            drive.discard(&db, &person, &f.drive_id).await;
+        }
+        let v = v?;
+        return json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
+    }
+    if body.purpose == "item_photo_leave" {
+        let l: logistics::Leave = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
+        let drive = Drive::connect(&client).await?;
+        let db = Service::new(&client)?;
+        // The form was closed without adding the item. One an item has already is left alone.
+        drive.discard(&db, &person, &l.drive_id).await;
+        return json_response(200, serde_json::json!({}), origin.as_deref())
+            .map_err(|_| wameedh_server::SERVER);
+    }
+    if body.purpose == "item_photo_remove" {
+        let r: logistics::Remove = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
+        let drive = Drive::connect(&client).await?;
+        let db = Service::new(&client)?;
+        let v = logistics::remove(&drive, &db, &person, &r).await?;
         return json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
     }
     let finish: photo::Finish = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;

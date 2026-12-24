@@ -10,15 +10,17 @@ fn store() -> Option<web_sys::Storage> {
     window().local_storage().ok().flatten()
 }
 
+/// The time it is now, "14:05".
+pub fn time_now() -> String {
+    let d = js_sys::Date::new_0();
+    format!("{:02}:{:02}", d.get_hours(), d.get_minutes())
+}
+
 /// Keeps `value`, with the time it is now.
 pub fn keep(key: &str, value: &impl serde::Serialize) {
     if let (Some(st), Ok(j)) = (store(), serde_json::to_string(value)) {
-        let d = js_sys::Date::new_0();
         let _ = st.set_item(key, &j);
-        let _ = st.set_item(
-            &format!("{key}.at"),
-            &format!("{:02}:{:02}", d.get_hours(), d.get_minutes()),
-        );
+        let _ = st.set_item(&format!("{key}.at"), &time_now());
     }
 }
 

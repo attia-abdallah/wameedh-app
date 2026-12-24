@@ -7,12 +7,14 @@
 //! included, or works on it.
 //! `?contact_file=<id>`: a pass to a contact's file (P7.05), to whoever sees the contact, and
 //! `&pass=...` the file itself, to save.
+//! `?item=<id>`: an item's photo (P9.01), to whoever has the inventory power, and
+//! `&size=original` the photo as it was sent, to keep.
 
 use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
 use wameedh_server::drive::Drive;
 use wameedh_server::{
-    BAD_REQUEST, Fail, Service, bytes_response, contacts, http, json_response, origin_of, photo,
-    query_param, serve, signed_in, stream_response, workshop,
+    BAD_REQUEST, Fail, Service, bytes_response, contacts, http, json_response, logistics,
+    origin_of, photo, query_param, serve, signed_in, stream_response, workshop,
 };
 
 #[tokio::main]
@@ -79,6 +81,19 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
         let person = signed_in(&req, &client).await?;
         let pass = contacts::give_pass(&db, &person, &file).await?;
         return json_response(200, pass, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
+    }
+    if let Some(item) = query_param(&req, "item") {
+        let viewer = signed_in(&req, &client).await?;
+        let drive = Drive::connect(&client).await?;
+        let db = Service::new(&client)?;
+        if query_param(&req, "size").as_deref() == Some("original") {
+            let (file, name) = logistics::original(&drive, &db, &viewer, &item).await?;
+            return stream_response(file, Some(&name), origin.as_deref())
+                .map_err(|_| wameedh_server::SERVER);
+        }
+        let bytes = logistics::small_copy(&drive, &db, &viewer, &item).await?;
+        return bytes_response(bytes, "image/jpeg", origin.as_deref())
+            .map_err(|_| wameedh_server::SERVER);
     }
     let person = query_param(&req, "person").ok_or(BAD_REQUEST)?;
     let viewer = signed_in(&req, &client).await?;

@@ -51,13 +51,12 @@ const edges = Math.max(1, Math.min(6, Math.floor(cpus().length / 2)));
 const failed = [];
 async function browser(k) {
   const profile = mkdtempSync(join(tmpdir(), 'wam-shots-'));
-  const port = 9300 + k + Math.floor(Math.random() * 90) * 6;
   const edge = spawn('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', ['--headless=new', '--disable-gpu',
-    '--hide-scrollbars', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
+    '--hide-scrollbars', `--remote-debugging-port=0`, `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
   let target;
   for (let i = 0; i < 100 && !target; i++) {
     await sleep(200);
-    try { target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page'); } catch {}
+    try { const port = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page'); } catch {}
   }
   if (!target) throw new Error('Edge did not start');
   const ws = new WebSocket(target.webSocketDebuggerUrl);

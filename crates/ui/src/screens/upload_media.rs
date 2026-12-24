@@ -67,6 +67,14 @@ extern "C" {
     async fn small_copy(file: &web_sys::File, video: bool) -> wasm_bindgen::JsValue;
 }
 
+/// The small JPEG of a picture in base64, for the server; None when this device can't open it.
+pub(crate) async fn small_jpeg(file: &web_sys::File) -> Option<String> {
+    let got = small_copy(file, false).await;
+    let url = got.dyn_ref::<js_sys::Array>()?.get(0).as_string()?;
+    let (_, b) = url.split_once("base64,")?;
+    (b.len() < 480_000).then(|| b.to_string())
+}
+
 const ACCEPT: &str =
     "image/jpeg,image/png,image/heic,image/heif,.heic,.heif,video/mp4,video/quicktime,.mov";
 

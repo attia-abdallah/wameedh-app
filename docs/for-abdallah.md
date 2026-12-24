@@ -75,13 +75,33 @@ You: "when i drop a menu and try to scroll down". You were right: on PC a menu o
 - **Still coming:** a contact's tickets (once tickets exist).
 - **Changed in Figma to match:** "Company" is now "Organisation", an organisation's line shows only its newest year, and the missing states were drawn in the three languages.
 
-## Logistics: the inventory page (agent's work, live since 24 Dec)
+## Logistics: the inventory (P9.01, P9.02, P9.03, P9.08, agent's work, merged 24 Dec)
+You get the list and the grid of items, an item's page, adding and editing one, its photo, writing off, and the categories.
+
+**How it works, decided by the agent:**
 - **Running low** means 1 or fewer in the cabinet. The Stock filter also has "None in the cabinet".
-- **An item's photo** can be saved, changed and removed (6 seconds to undo); the one before goes to the Drive's trash.
 - **Exporting to CSV** uses the import file's columns, so a list can be exported, corrected and added back.
+- **An item's photo** can be saved, changed and removed; the one before goes to the Drive's trash. In the form it uploads at once, and Cancel sends it to the trash.
+- **6 seconds to undo:** writing off, removing an item or a photo, merging and removing a category.
+- **An item's history** is never deleted, and says who did it by first name. Writing off needs a reason.
+- **How many** is typed: a new item starts at 1, empty counts as 0. It can't be fewer than are lent.
+- **A code already used:** adding offers "Add to" that item; editing says the code is taken.
+- **An item that is lent, even in part,** can't be removed. Write off is hidden when none is in the cabinet.
+- **Your own fields:** one with a value but no name is an error.
+- **Categories** are sorted by how many items they have; an empty one can be removed.
+- **On the phone** "Add an item" is first in the ⋯ menu, and writing off is in the item's menu.
 - **Loans stay out of the audit log,** because it would keep borrowers' phone numbers forever. The loan itself says who lent what, and when.
 - **Offline** the list still shows, but nothing can be changed.
-- Lending, adding and the item's own page come next; until then their buttons are hidden.
+- Lending comes next; until then its buttons, and "Open the loans", are hidden.
+
+**Changed in Figma (Logistics page only), and why:**
+- An item's history lines, "11 left" and the order after a merge now say what really happens.
+- Write off is hidden where nothing is in the cabinet; own fields can be removed; How many has no arrow, since it is typed.
+- The phone got its ⋯ (10 frames). The list and grid switch is the app's usual one.
+- The error for no connection is D-503, not N-500, as everywhere else.
+- New frames for states nobody had drawn: the photo's states, own fields, a code used by another item, fewer than are lent, an empty category, and the phone's menus and forms.
+
+**Not tried yet:** a real photo on the real Drive, real accounts, a real phone, the Windows app, keyboard only, a screen reader. French and Frostlight are looked at when the whole phase is built.
 
 ## Media: every state compared with Figma (24 Dec)
 

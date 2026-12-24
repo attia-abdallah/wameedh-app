@@ -40,6 +40,14 @@ pub(crate) fn workshop_picture_url(workshop: &str, picture: &str) -> String {
     )
 }
 
+/// The address of an item's photo (P9.01); `photo` changes with it.
+pub(crate) fn item_photo_url(item: &str, photo: &str) -> String {
+    format!(
+        "{}/api/photo?item={item}&v={photo}",
+        server_url().trim_end_matches('/')
+    )
+}
+
 pub(crate) async fn code_of(res: reqwest::Response) -> ErrorCode {
     res.json::<Failed>()
         .await

@@ -709,3 +709,86 @@ Started 24 Dec with P8.10, which phase 5 needed. The other rows are listed when 
 | P8.10 Your pictures and videos | Arabic: full | phone, pc | 375:63868 / 375:64321 | yes | 24 Dec: `#my-pictures-full-ar`, `-phone`. Figma's month and event words follow the app's (جانفي, حدث) |
 | P8.10 Your pictures and videos | French: full | phone | 471:706933 | yes | 24 Dec: `#my-pictures-full-fr-phone` |
 | P8.10 Your pictures and videos | the row in Me | phone, pc | 32:3992 / 32:4414 | yes | 24 Dec: `#me-full`, `-phone`; no row while nothing is tagged |
+
+## Phase 9. Logistics (Figma page 76:202)
+
+| Screen | State | Devices | Figma | Built | Matched |
+|---|---|---|---|---|---|
+| P9.01 Inventory | full, an item open | pc | 334:41932 | yes | 23 Dec: `#inv-full`, `-ar` (365:76952), `-day`, `-fr`; English and Arabic compared. The stand-in picture is a smaller cut than Figma's, so its crop differs |
+| P9.01 Inventory | full, no item open | pc | not drawn | yes | 23 Dec: `#inv-closed`; Add an item is the blue button, as in the states without a panel |
+| P9.01 Inventory | an item with nothing lent | pc | 334:42565 | yes | 23 Dec: `#inv-nolent`; compared |
+| P9.01 Inventory | an item without a photo | pc | 334:43184 | yes | 23 Dec: `#inv-nophoto`; compared |
+| P9.01 Inventory | photo options | pc | 334:43809 | yes | 23 Dec: `#inv-photo`, `-ar`; English compared |
+| P9.01 Inventory | photo being changed | pc | 948:128091 | yes | 23 Dec: `#inv-uploading`, `-ar` (954:302515); drawn 23 Dec; both compared |
+| P9.01 Inventory | photo stopped, with Retry | pc | 948:128310 | yes | 23 Dec: `#inv-stopped`, `-ar` (954:302734), `-fr` (948:130416); all three compared |
+| P9.01 Inventory | photo too big, not a picture, not saved | pc | not drawn | yes | 23 Dec: `#inv-big` (F-413), `#inv-wrong` (F-415), `#inv-notsaved`; the same row and message with other words |
+| P9.01 Inventory | photo removed, with Undo | pc | 948:128531 | yes | 23 Dec: `#inv-removed`, `-ar` (954:302955); both compared |
+| P9.01 Inventory | photo not removed | pc | 948:128748 | yes | 23 Dec: `#inv-notremoved`, `-ar` (954:303170); both compared |
+| P9.01 Inventory | search | pc | 334:44449 | yes | 23 Dec: `#inv-search`; compared |
+| P9.01 Inventory | running low | pc | 334:44970 | yes | 23 Dec: `#inv-low`; compared |
+| P9.01 Inventory | lent out | pc | 355:70198 | yes | 23 Dec: `#inv-lent`; compared |
+| P9.01 Inventory | nothing found | pc | 334:45472 | yes | 23 Dec: `#inv-nothing`; compared |
+| P9.01 Inventory | no items for the filters | pc | 948:128968 | yes | 23 Dec: `#inv-nomatch`, `-ar` (954:303388); drawn 23 Dec; both compared |
+| P9.01 Inventory | more | pc | 355:70544 | yes | 23 Dec: `#inv-more`; compared |
+| P9.01 Inventory | grid | pc | 365:75993 | yes | 23 Dec: `#inv-grid`; compared |
+| P9.01 Inventory | loading | pc | 334:45942 | yes | 23 Dec: `#inv-loading`; compared |
+| P9.01 Inventory | not loaded | pc | 334:46441 | yes | 23 Dec: `#inv-error`; compared |
+| P9.01 Inventory | offline | pc | 334:46892 | yes | 23 Dec: `#inv-offline`; compared |
+| P9.01 Inventory | no items yet | pc | 334:47496 | yes | 23 Dec: `#inv-none`; compared |
+| P9.01 Inventory | full | phone | 334:47948 | yes | 23 Dec: `#inv-full-phone`, `-ar` (365:82489); both compared. The app's bottom bar shows under it, as on the other Manage pages |
+| P9.01 Inventory | grid | phone | 365:76456 | yes | 23 Dec: `#inv-grid-phone`; compared |
+| P9.01 Inventory | search | phone | 334:48043 | yes | 23 Dec: `#inv-search-phone`; compared |
+| P9.01 Inventory | loading | phone | 334:48090 | yes | 23 Dec: `#inv-loading-phone`; compared |
+| P9.01 Inventory | no items yet | phone | 334:48148 | yes | 23 Dec: `#inv-none-phone`; compared |
+| P9.01 Inventory | long names | phone, pc | not drawn | yes | 23 Dec: `#inv-long`; names wrap, nothing is cut |
+| P9.01 Inventory | live until P9.04 to P9.10 are built | phone, pc | not drawn | yes | 23 Dec: `#inv-live`, `#inv-view` (may look, not change): only what works shows, so no Loans, Lend or Add from a file yet |
+| P9.01 Inventory | more | phone | 976:73827 | yes | 23 Dec: `#inv-more-phone`, `-ar` (976:73917); drawn 23 Dec: Add an item is its first row, since a phone has no room for the button; both compared |
+| P9.01 Inventory | item removed, with Undo | pc | 971:152560 | yes | 23 Dec: `#inv-gone`, Arabic drawn (971:154181); drawn 23 Dec; English compared |
+| P9.01 Inventory | item not removed | pc | not drawn | yes | 23 Dec: `#inv-notgone`; the same line in red |
+| P9.01 Inventory | item added | pc | 386:46052 | yes | 23 Dec: `#inv-added`; compared |
+| P9.02 Item | full | pc | 335:32497 | yes | 23 Dec: `#it-full`, `-ar` (358:78738), `-fr`; all three compared. The stand-in picture is a smaller cut than Figma's, so its crop differs |
+| P9.02 Item | nothing lent | pc | 335:32981 | yes | 23 Dec: `#it-nolent`; compared |
+| P9.02 Item | no photo, no description | pc | 335:33439 | yes | 23 Dec: `#it-bare`; compared. Nothing is in the cabinet, so Write off is not there |
+| P9.02 Item | own fields | pc | 975:72711 | yes | 23 Dec: `#it-fields`, Arabic drawn (975:73328); drawn 23 Dec; English compared |
+| P9.02 Item | write off | pc | 335:33906 | yes | 23 Dec: `#it-writeoff`, `-ar` (358:79443); both compared |
+| P9.02 Item | write off without a reason | pc | 335:34410 | yes | 23 Dec: `#it-noreason`; compared |
+| P9.02 Item | written off, with Undo | pc | 335:34917 | yes | 23 Dec: `#it-writtenoff`; compared |
+| P9.02 Item | not saved | pc | 335:35405 | yes | 23 Dec: `#it-notsaved`; compared |
+| P9.02 Item | full | phone | 335:35895 | yes | 23 Dec: `#it-full-phone`, `-ar` (358:83315); both compared |
+| P9.02 Item | no photo, no description | phone | 335:35956 | yes | 23 Dec: `#it-bare-phone`; compared |
+| P9.02 Item | photo options | phone | 335:36003 | yes | 23 Dec: `#it-photo-phone`, `-ar` (358:83579); both compared |
+| P9.02 Item | loading | phone | 335:36088 | yes | 23 Dec: `#it-loading-phone`; compared |
+| P9.02 Item | more | phone | 975:72866 | yes | 23 Dec: `#it-menu-phone`, `-ar` (975:73408); drawn 23 Dec; both compared |
+| P9.02 Item | write off | phone | 975:72908 | yes | 23 Dec: `#it-writeoff-phone`, `-ar` (975:73450); drawn 23 Dec; both compared |
+| P9.02 Item | written off, with Undo | phone | 975:72977 | yes | 23 Dec: `#it-writtenoff-phone`, `-ar` (975:73519); drawn 23 Dec; both compared |
+| P9.02 Item | own fields | phone | 975:73029 | yes | 23 Dec: `#it-fields-phone`, `-ar` (975:73571); drawn 23 Dec; both compared |
+| P9.02 Item | not loaded, no longer there, offline, history loading and not loaded | phone, pc | not drawn | yes | 23 Dec: `#it-error`, `#it-gone`, `#it-offline`, `#it-historyloading`, `#it-historyerror`; the inventory's own blocks; looked at. PC loading `#it-loading` too |
+| P9.02 Item | long name | phone, pc | not drawn | yes | 23 Dec: `#it-long`; it wraps, nothing is cut |
+| P9.02 Item | live until lending and loans are built; may only look | phone, pc | not drawn | yes | 23 Dec: `#it-live` (no Lend, a loan does not open), `#it-view` (no buttons) |
+| P9.03 New or edit item | new | pc | 339:36821 | yes | 23 Dec: `#itf-new`, `-ar` (365:104763); both compared |
+| P9.03 New or edit item | filled | pc | 339:37456 | yes | 23 Dec: `#itf-filled`, `-ar` (365:105591), `-fr`; all three compared |
+| P9.03 New or edit item | photo uploading | pc | 339:38095 | yes | 23 Dec: `#itf-uploading`; compared |
+| P9.03 New or edit item | photo too big, not a photo | pc | 339:38732, 339:39368 | yes | 23 Dec: `#itf-big` (F-413), `#itf-wrong` (F-415); both compared |
+| P9.03 New or edit item | photo stopped | phone, pc | not drawn | yes | 23 Dec: `#itf-stopped` (F-502); the same line with other words |
+| P9.03 New or edit item | no name | pc | 339:40004 | yes | 23 Dec: `#itf-noname`; compared |
+| P9.03 New or edit item | already there | pc | 339:40643 | yes | 23 Dec: `#itf-there`; compared |
+| P9.03 New or edit item | same code, other name | pc | 355:73483 | yes | 23 Dec: `#itf-other`; compared |
+| P9.03 New or edit item | own field | pc | 339:41288 | yes | 23 Dec: `#itf-own`, `-ar` (365:110579); both compared |
+| P9.03 New or edit item | new field without a name | pc | 971:151691 | yes | 23 Dec: `#itf-newfield`, Arabic drawn (971:153312); drawn 23 Dec; English compared |
+| P9.03 New or edit item | code used by another item | pc | 971:151958 | yes | 23 Dec: `#itf-codetaken`, Arabic drawn (971:153579); drawn 23 Dec; English compared |
+| P9.03 New or edit item | fewer than are lent | pc | 971:152232 | yes | 23 Dec: `#itf-fewer`, Arabic drawn (971:153853); drawn 23 Dec; English compared |
+| P9.03 New or edit item | saving, not saved | pc | 339:41928, 339:42568 | yes | 23 Dec: `#itf-saving`, `#itf-notsaved`; both compared |
+| P9.03 New or edit item | remove blocked while lent | pc | 339:43213 | yes | 23 Dec: `#itf-remove`; compared. Open the loans waits for P9.06 |
+| P9.03 New or edit item | new, filled | phone | 339:43822, 339:43875 | yes | 23 Dec: `#itf-new-phone`, `#itf-filled-phone`, `-ar` (365:118013, 365:118139); all compared |
+| P9.03 New or edit item | edit | phone | 971:152506 | yes | 23 Dec: `#itf-edit-phone`, `-ar` (971:154127); drawn 23 Dec; both compared |
+| P9.08 Categories | full | pc | 339:43930 | yes | 23 Dec: `#cat-full`, `-ar` (358:114727); both compared |
+| P9.08 Categories | rename | pc | 339:44440 | yes | 23 Dec: `#cat-rename`, `-ar` (358:115083); both compared |
+| P9.08 Categories | merge | pc | 339:44953 | yes | 23 Dec: `#cat-merge`; compared |
+| P9.08 Categories | merged, with Undo | pc | 339:45478 | yes | 23 Dec: `#cat-merged`; compared |
+| P9.08 Categories | add | pc | 339:45985 | yes | 23 Dec: `#cat-add`; compared |
+| P9.08 Categories | name taken, code taken | pc | 339:46505, 355:73258 | yes | 23 Dec: `#cat-nametaken`, `#cat-codetaken`; both compared |
+| P9.08 Categories | a category without items | pc | 971:152911 | yes | 23 Dec: `#cat-empty`, Arabic drawn (971:154460); drawn 23 Dec; English compared. Remove takes the place of Merge |
+| P9.08 Categories | not saved | pc | 971:153116 | yes | 23 Dec: `#cat-notsaved`, Arabic drawn (971:154574); drawn 23 Dec; English compared |
+| P9.08 Categories | full | phone | 339:47031 | yes | 23 Dec: `#cat-full-phone`, `-ar` (358:120957); both compared |
+| P9.08 Categories | options, rename, add, merge | phone | 975:73075, 975:73137, 975:73204, 975:73271 | yes | 23 Dec: `#cat-options-phone`, `#cat-rename-phone`, `#cat-add-phone`, `#cat-merge-phone`, `-ar` (975:73617, 975:73679, 975:73746, 975:73813); drawn 23 Dec; all compared |
+| P9.08 Categories | no name or code, not merged, none yet, loading, not loaded, offline, may only look | phone, pc | not drawn | yes | 23 Dec: `#cat-noname`, `#cat-notmerged`, `#cat-none`, `#cat-loading`, `#cat-error`, `#cat-offline`, `#cat-view`; looked at, except loading |
