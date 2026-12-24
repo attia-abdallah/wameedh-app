@@ -23,6 +23,8 @@ pub struct Section {
 }
 
 pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
+    // Before this page's own listener for Back, further down.
+    crate::shared::leaving::hear_back();
     let Nav {
         account,
         manage_tools,

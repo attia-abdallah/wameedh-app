@@ -89,7 +89,10 @@ pub fn Sheet(
             set_timeout(
                 // The page behind may have been rebuilt meanwhile, and this sheet with it.
                 move || {
-                    d.close();
+                    // Opened again meanwhile: a window that asks stays.
+                    if on_close.is_none() || !open.get_untracked() {
+                        d.close();
+                    }
                     let _ = closing.try_set(false);
                 },
                 std::time::Duration::from_millis(CLOSE_MS),
@@ -116,7 +119,22 @@ pub fn Sheet(
             node_ref=dialog
             aria-labelledby="sheet-title"
             style:transform=offset
-            on:cancel=move |ev: leptos::ev::Event| { ev.prevent_default(); close(); }
+            // Heard here first, since the browser may close every window in one Esc.
+            on:keydown=move |ev: leptos::ev::KeyboardEvent| {
+                if on_close.is_some() && ev.key() == "Escape" {
+                    ev.prevent_default();
+                    ev.stop_propagation();
+                    close();
+                }
+            }
+            on:cancel=move |ev: leptos::ev::Event| {
+                // It closes whatever is said here: `close` below hears it, once.
+                if on_close.is_some() && !ev.cancelable() {
+                    return;
+                }
+                ev.prevent_default();
+                close();
+            }
             // The browser may close it without asking, when Esc or Back comes twice.
             on:close=move |_| {
                 if on_close.is_some()

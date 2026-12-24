@@ -4,6 +4,8 @@
 //! Give `close()` to the window's `Sheet` (`on_close`) and to its Cancel button, and put a
 //! `LeaveQuestion` after the `Sheet`, never inside it.
 
+use std::cell::{Cell, RefCell};
+
 use leptos::prelude::*;
 use wasm_bindgen::{JsCast, JsValue, closure::Closure};
 
@@ -77,67 +79,86 @@ impl Leaving {
     /// Back closes the window and stays on the page: an open window is a step of its own in
     /// the history, taken away again when it closes another way.
     fn on_back(self) {
-        const STEP: &str = "wameedh.window";
-        let history = || web_sys::window().and_then(|w| w.history().ok());
-        let push = move || {
-            if let Some(h) = history() {
-                let _ = h.push_state_with_url(&JsValue::from_str(STEP), "", None);
-            }
-        };
-        let ours = move || {
-            history()
-                .and_then(|h| h.state().ok())
-                .is_some_and(|s| s.as_string().as_deref() == Some(STEP))
-        };
-        let stepped = StoredValue::new(false);
-        // Going back over our own step says so too; nobody else should hear it.
-        let quiet = StoredValue::new(false);
-        let release = move || {
-            if stepped.try_get_value() == Some(true) {
-                stepped.set_value(false);
-                if ours() {
-                    quiet.set_value(true);
-                    if let Some(h) = history() {
-                        let _ = h.back();
-                    }
-                }
-            }
-        };
+        hear_back();
+        let me = NEXT.with(|n| n.replace(n.get() + 1));
         Effect::new(move |_| {
-            if !self.open.get() {
-                self.asking.set(false);
-                release();
-            } else if !stepped.get_value() {
-                push();
-                stepped.set_value(true);
-            }
-        });
-        let heard = Closure::<dyn Fn(web_sys::Event)>::new(move |ev: web_sys::Event| {
-            if quiet.try_get_value() == Some(true) {
-                quiet.set_value(false);
-                ev.stop_immediate_propagation();
-            } else if stepped.try_get_value() == Some(true) {
-                ev.stop_immediate_propagation();
-                stepped.set_value(false);
-                if !self.closes() {
-                    push();
-                    stepped.set_value(true);
+            if self.open.get() {
+                if !WINDOWS.with_borrow(|w| w.iter().any(|(id, _)| *id == me)) {
+                    step();
+                    WINDOWS.with_borrow_mut(|w| w.push((me, self)));
                 }
+            } else {
+                self.asking.set(false);
+                step_back(me);
             }
         });
-        let hear: js_sys::Function = heard.as_ref().unchecked_ref::<js_sys::Function>().clone();
-        // Before the page's own listener, which would leave the page.
-        if let Some(w) = web_sys::window() {
-            let _ = w.add_event_listener_with_callback_and_bool("popstate", &hear, true);
-        }
-        let heard = StoredValue::new_local((heard, hear));
-        on_cleanup(move || {
-            let _ = heard.try_with_value(|(_, hear)| {
-                web_sys::window()
-                    .map(|w| w.remove_event_listener_with_callback_and_bool("popstate", hear, true))
-            });
-        });
+        on_cleanup(move || step_back(me));
     }
+}
+
+const STEP: &str = "wameedh.window";
+
+thread_local! {
+    static NEXT: Cell<u32> = const { Cell::new(0) };
+    /// The windows open now, the one on top last.
+    static WINDOWS: RefCell<Vec<(u32, Leaving)>> = const { RefCell::new(vec![]) };
+    static HEARING: Cell<bool> = const { Cell::new(false) };
+    /// Going back over our own step says so too; nobody else should hear it.
+    static QUIET: Cell<bool> = const { Cell::new(false) };
+}
+
+fn history() -> Option<web_sys::History> {
+    web_sys::window().and_then(|w| w.history().ok())
+}
+
+fn step() {
+    if let Some(h) = history() {
+        let _ = h.push_state_with_url(&JsValue::from_str(STEP), "", None);
+    }
+}
+
+/// The window closed by itself, not by Back: its step goes too.
+fn step_back(me: u32) {
+    let had = WINDOWS.with_borrow_mut(|w| {
+        let n = w.len();
+        w.retain(|(id, _)| *id != me);
+        w.len() != n
+    });
+    if had
+        && let Some(h) = history()
+        && h.state()
+            .is_ok_and(|s| s.as_string().as_deref() == Some(STEP))
+    {
+        QUIET.set(true);
+        let _ = h.back();
+    }
+}
+
+/// Listens to Back for every window. The page's own listener comes after it, or it would
+/// leave the page first: listeners are called in the order they were added.
+pub fn hear_back() {
+    if HEARING.replace(true) {
+        return;
+    }
+    let heard = Closure::<dyn Fn(web_sys::Event)>::new(move |ev: web_sys::Event| {
+        if QUIET.take() {
+            ev.stop_immediate_propagation();
+            return;
+        }
+        let Some((id, top)) = WINDOWS.with_borrow(|w| w.last().copied()) else {
+            return;
+        };
+        ev.stop_immediate_propagation();
+        if top.closes() {
+            WINDOWS.with_borrow_mut(|w| w.retain(|(i, _)| *i != id));
+        } else {
+            step();
+        }
+    });
+    if let Some(w) = web_sys::window() {
+        let _ = w.add_event_listener_with_callback("popstate", heard.as_ref().unchecked_ref());
+    }
+    heard.forget();
 }
 
 /// "Leave without exporting?", over the window. Outside it, Esc and Back keep choosing.
@@ -155,7 +176,7 @@ pub fn LeaveQuestion(
         leaving.open.set(false);
     });
     view! {
-        <Sheet open=leaving.asking title=title form=true confirm_dialog=true actions=Box::new(move || view! {
+        <Sheet open=leaving.asking title=title form=true confirm_dialog=true on_close=keep actions=Box::new(move || view! {
             <Button label=leave kind=ButtonKind::Quiet on_click=go />
             <Button label=stay on_click=keep />
         }.into_any()) />

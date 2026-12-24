@@ -246,6 +246,10 @@ pub fn ExportView(
             let mut table = pdf_table(&c, &inv, &mut items);
             if c.has("inv-photo") {
                 table.photos = photos(&items, thumbs).await;
+                // No room kept for photos when there is none.
+                if table.photos.iter().all(String::is_empty) {
+                    table.photos.clear();
+                }
             }
             table
         });
