@@ -145,6 +145,10 @@ insert into public.files (id, drive_id, name, mime, size, purpose, owner) values
 update public.items set photo = '00000000-0000-7000-8000-0000000083f1' where code = 'T83-001';
 set local role service_role;
 select is(public.item_photo_file('00000000-0000-7000-8000-000000008304', '00000000-0000-7000-8000-0000000083a1') ->> 'file', 'f83', 'who holds an item sees its photo');
+-- The public list shows it to everyone with an account, so here it is hidden there (P9.11).
+reset role;
+insert into public.components (item, hidden) values ('00000000-0000-7000-8000-0000000083a1', true);
+set local role service_role;
 select is(public.item_photo_file('00000000-0000-7000-8000-000000008303', '00000000-0000-7000-8000-0000000083a1'), null, 'who doesn''t, no');
 reset role;
 select is((select jsonb_agg(w -> 'borrower' is not null) from jsonb_path_query((select public.logistics_inventory()), '$.items[*] ? (@.code == "T83-001").who[*]') w), '[true, true, true]'::jsonb, 'each holder leads to their page');
