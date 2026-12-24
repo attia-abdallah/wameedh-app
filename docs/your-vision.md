@@ -445,7 +445,7 @@ Verification and password reset (section 4), through Google SMTP. Other email us
 - **Read and write are separate powers.** Many people can be allowed to write. Writers can read only what they added plus entries shared with them, unless they have full read.
 - The President has read by default, unless the app admin removes it.
 
-### 13.2 Archive of official papers
+### 13.2 Secretary: the archive of official papers (named so on 24 Dec)
 - The president, the secretary or others sometimes file requests with the head of security, the director or others: let an outsider into INELEC, book a room at a certain time, and so on.
 - Scan these papers and follow their status (for example waiting, accepted, refused) with updates.
 - Some papers are only archived, for example the list of material requested at the start of the year, as a reference for future generations.

@@ -1485,7 +1485,7 @@ ap-and = { $a } et { $b }
 wpg-see-status = Voir le statut
 st-yours = Ta candidature
 st-applied = Envoyée
-st-to-review = Lue par les organisateurs
+st-to-review = En attente de lecture par les organisateurs
 st-reviewed = Lue
 st-answer = Réponse
 st-answer-body = Tu reçois un mot dans ta boîte de réception et par e-mail
@@ -2613,3 +2613,215 @@ cat-none = Pas encore de catégories
 cat-none-body = Une catégorie regroupe des articles, et ses lettres commencent leurs codes, comme SEN-001 pour Capteurs.
 cat-none-here = Les groupes où le club range ses articles s’afficheront ici.
 cat-offline = Hors ligne. Voici les catégories de { $at }. Les modifications attendent la connexion.
+
+# P2.02 to P2.04 Reviewing applications
+apl-title = Candidatures
+apl-count = { $n ->
+    [one] { $n } candidature
+   *[other] { $n } candidatures
+}
+apl-seats = { $n ->
+    [one] { $n } place
+   *[other] { $n } places
+}
+apl-accepted = { $n ->
+    [one] { $n } acceptée
+   *[other] { $n } acceptées
+}
+apl-applied = Candidature { $at }
+apl-standing = Tout le monde
+apl-is-sent = À lire
+apl-is-waiting = Liste d’attente
+apl-is-accepted = Acceptées
+apl-is-declined = Refusées
+apl-level = Niveau
+apl-sort = Tri
+apl-sort-oldest = Les plus anciennes d’abord
+apl-sort-newest = Les plus récentes d’abord
+apl-sort-name = Par nom
+apl-flagged = Le formulaire a signalé une des réponses
+apl-several = Plusieurs choix
+apl-selected = { $n ->
+    [one] { $n } sélectionnée
+   *[other] { $n } sélectionnées
+}
+apl-accept = Accepter
+apl-accept-n = En accepter { $n }
+apl-waiting = Liste d’attente
+apl-decline = Refuser
+apl-over = En accepter { $n } fait { $total } pour { $seats } places.
+apl-decline-one = Refuser { $name }
+apl-decline-many = Refuser { $n } personnes
+apl-log-note = Note pour le journal
+apl-add-message = Ajouter un message pour la personne
+apl-message = Message que la personne voit
+apl-before = Ateliers précédents
+apl-note = Note pour les autres personnes qui lisent
+apl-note-save = Enregistrer la note
+apl-note-failed = La note n’est pas enregistrée. Erreur { $code }
+apl-told = La personne est prévenue
+apl-not-told = La personne ne le sait pas encore
+apl-done-accepted = { $n ->
+    [one] { $n } personne acceptée. Elle n’est pas encore prévenue : son résultat attend dans Résultats à envoyer.
+   *[other] { $n } personnes acceptées. Elles ne sont pas encore prévenues : leurs résultats attendent dans Résultats à envoyer.
+}
+apl-done-waiting = { $n ->
+    [one] { $n } personne en liste d’attente. Elle n’est pas encore prévenue : son résultat attend dans Résultats à envoyer.
+   *[other] { $n } personnes en liste d’attente. Elles ne sont pas encore prévenues : leurs résultats attendent dans Résultats à envoyer.
+}
+apl-done-declined = { $n ->
+    [one] { $n } personne refusée. Elle n’est pas encore prévenue : son résultat attend dans Résultats à envoyer.
+   *[other] { $n } personnes refusées. Elles ne sont pas encore prévenues : leurs résultats attendent dans Résultats à envoyer.
+}
+apl-nobody-accepted = Personne n’a été accepté. Rien n’a changé. Réessaie. Erreur { $code }
+apl-not-saved = Ce n’est pas enregistré. Rien n’a changé. Réessaie. Erreur { $code }
+apl-error = Les candidatures n’ont pas chargé
+apl-none = Pas encore de candidatures
+apl-closes = Les candidatures ferment { $day } à { $time }. Les premières s’affichent ici dès leur arrivée.
+apl-come-here = Les premières s’affichent ici dès leur arrivée.
+apl-closed = Les candidatures sont fermées.
+apl-none-here = Personne ne correspond à ces filtres
+apl-offline = Tu es hors ligne. Cette liste date de { $time } aujourd’hui. Les décisions attendent ton retour
+apl-offline-now = Tu es hors ligne. Les décisions attendent ton retour
+apl-add = Ajouter quelqu’un
+apl-add-who = Qui
+apl-add-other = Quelqu’un d’autre
+apl-add-for = Le formulaire, pour { $name }
+apl-add-fill = Remplir le formulaire
+apl-add-skip = Ajouter sans le formulaire
+apl-add-yes = Ajouter
+apl-add-already = { $name } est déjà dans la liste.
+apl-add-failed = { $name } n’est pas dans la liste. Réessaie. Erreur { $code }
+apl-added = { $name } est dans la liste, comme après une candidature.
+apl-by = Dans la liste grâce à { $name }
+apl-by-without = Dans la liste grâce à { $name }, sans le formulaire
+mw-next = Séance { $n } { $day }
+mw-accepted = { $accepted ->
+    [one] { $accepted } admission sur { $all }
+   *[other] { $accepted } admissions sur { $all }
+ }
+mw-applications = Candidatures
+mw-applied = { $n }
+mw-n-accepted = { $n ->
+    [one] { $n } admission
+   *[other] { $n } admissions
+ }
+mw-n-waiting = { $n } sur la liste d’attente
+mw-nobody = Personne pour l’instant
+mw-edit = Modifier l’atelier
+mw-error = Cet atelier n’a pas chargé
+apl-op-has = contient
+apl-where = Afficher si
+apl-question = Question
+apl-name = Nom
+apl-applied-on = Candidature
+apl-match = { $n } sur { $all } correspondent
+apl-show = Afficher { $n } sur { $all }
+apl-filter-sort = Filtrer et trier
+apl-sort-by = Trier par
+apl-by-oldest = Date, les plus anciennes d’abord
+apl-by-newest = Date, les plus récentes d’abord
+apl-by-name = Nom
+apl-by-answers = { $n ->
+    [0] Par réponses
+   *[other] Par réponses ({ $n })
+ }
+apl-table = Tableau
+apl-one-by-one = Une par une
+apl-none-match = Personne ne correspond à ces conditions.
+apl-pick = Sélectionner
+apl-done-told = { $n ->
+    [one] { $n } décision prise. Le résultat est dans sa boîte, et part par e-mail.
+   *[other] { $n } décisions prises. Les résultats sont dans leurs boîtes, et partent par e-mail.
+ }
+
+# P2.19 Results to send
+rs-title = Résultats à envoyer
+rs-hold = Retenir les résultats jusqu’à l’envoi
+rs-accepted = Acceptés, { $n }
+rs-waiting = Liste d’attente, { $n }
+rs-declined = Non acceptés, { $n }
+rs-accepted-short = Acceptés, { $n }
+rs-waiting-short = En attente, { $n }
+rs-declined-short = Non, { $n }
+rs-to-accepted = Message aux acceptés
+rs-to-waiting = Message à la liste d’attente
+rs-to-declined = Message aux non-acceptés
+rs-only-accepted = Envoyer aux acceptés seulement
+rs-only-waiting = Envoyer à la liste d’attente seulement
+rs-only-declined = Envoyer aux non-acceptés seulement
+rs-line = Envoyé dans leur boîte et par e-mail. {"{"}prénom{"}"} et les autres champs se remplissent pour chacun.
+rs-line-short = Envoyé dans leur boîte et par e-mail.
+rs-ones = Message pour { $name }
+rs-ones-line = Ce message est pour { $name } uniquement. Envoyé dans sa boîte et par e-mail.
+rs-own = Message personnel
+rs-place = N° { $n } sur la liste d’attente
+rs-subject = Objet
+rs-message = Message
+rs-insert = Insérer un champ
+rs-field-first-name = prénom
+rs-field-full-name = nom complet
+rs-field-place = numéro
+rs-name-first-name = Prénom
+rs-name-full-name = Nom complet
+rs-name-place = Numéro sur la liste d’attente
+rs-preview = Aperçu pour { $name }
+rs-preview-short = Aperçu
+rs-write = Revenir au texte
+rs-use-group = Utiliser le message du groupe
+rs-save = Enregistrer
+rs-none-sent = { $n } décidés, aucun envoyé
+rs-to-send = { $n } à envoyer
+rs-sending = Envoi de { $n } sur { $all } ; tu peux quitter cet écran
+rs-nothing-left = Plus rien à envoyer
+rs-emails-again = { $n ->
+    [one] 1 e-mail à renvoyer
+   *[other] { $n } e-mails à renvoyer
+ }
+rs-emails-later = { $n } e-mails envoyés, { $later } demain
+rs-emails-left = { $n ->
+    [one] 1 e-mail restant à envoyer
+   *[other] { $n } e-mails restants à envoyer
+ }
+rs-send = { $n ->
+    [one] Envoyer 1 résultat
+   *[other] Envoyer { $n } résultats
+ }
+rs-send-again = { $n ->
+    [one] Renvoyer l’e-mail
+   *[other] Renvoyer les { $n }
+ }
+rs-send-rest = { $n ->
+    [one] Envoyer le dernier e-mail
+   *[other] Envoyer les { $n } e-mails restants
+ }
+rs-sent = { $n ->
+    [one] 1 résultat envoyé dans la boîte et par e-mail.
+   *[other] { $n } résultats envoyés dans les boîtes et par e-mail.
+ }
+rs-not-emailed = { $n ->
+    [one] 1 e-mail n’est pas parti. Tout le monde a reçu le résultat dans sa boîte. Erreur N-500
+   *[other] { $n } e-mails ne sont pas partis. Tout le monde a reçu le résultat dans sa boîte. Erreur N-500
+ }
+rs-limit = Gmail envoie jusqu’à 500 e-mails par jour. Les { $n } derniers partent dans la matinée ; tout le monde a déjà le résultat dans sa boîte.
+rs-not-sent = Les résultats ne sont pas partis. Personne n’a été prévenu. Erreur { $code }
+rs-emails-stopped = Certains e-mails ne sont pas encore partis. Tout le monde a reçu le résultat dans sa boîte. Erreur { $code }
+rs-not-saved = Ce n’est pas enregistré. Erreur { $code }
+rs-error = Les résultats n’ont pas chargé
+rs-empty = Rien à envoyer pour l’instant
+rs-empty-body = Les décisions prises dans Candidatures attendent ici.
+rs-none-here = Personne dans ce groupe.
+rs-hello = Bonjour {"{"}prénom{"}"},
+rs-room = salle { $room }
+rs-the-team = L’équipe ateliers de Wameedh
+rs-see-you = À bientôt,
+    L’équipe ateliers de Wameedh
+rs-accepted-subject = Candidature acceptée : { $name }
+rs-accepted-words = Ta candidature à { $name } est acceptée. Ton ticket est dans l’app ; montre-le à l’entrée le { $first }.
+rs-accepted-words-soon = Ta candidature à { $name } est acceptée. Ton ticket est dans l’app ; montre-le à l’entrée.
+rs-waiting-subject = { $name } : liste d’attente
+rs-waiting-words = Les places sont pleines pour l’instant. Tu es numéro {"{"}numéro{"}"} sur la liste d’attente ; si une place se libère pour toi, on te prévient tout de suite.
+rs-declined-subject = { $name }
+rs-declined-words = Nous avions { $applied } candidatures pour { $seats } places, nous n’avons donc pas pu te prendre cette fois. Les prochains ateliers apparaissent dans l’app dès leur ouverture.
+rs-declined-words-few = Nous n’avons pas pu te prendre cette fois. Les prochains ateliers apparaissent dans l’app dès leur ouverture.
+apl-add-condition = Ajouter une condition

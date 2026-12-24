@@ -2,7 +2,7 @@
 
 Read this first. Short on purpose; the main session updates it at every commit, merge, agent start and agent stop (agents report, they don't edit it). Details: `docs/for-abdallah.md`; every frame: `docs/build-ledger.md`.
 
-**Updated:** 24 Dec 2026, afternoon.
+**Updated:** 24 Dec 2026, 17:35.
 
 ## Merged and live
 - Phase 0, and phase 1 except the leftovers below.
@@ -24,8 +24,8 @@ Read this first. Short on purpose; the main session updates it at every commit, 
 ## Being built now
 | Who | Phase, screen | Branch | Folder |
 |---|---|---|---|
-| Main session | Phase 2, Running workshops: starting with Applications (P2.01 to P2.04), then results to send, groups and teams, check-in, attendance, messages, reminders, the workshop team | `main` | the main folder |
-| Agent A | Phase 9, Logistics: the Inventory is live; now Loans (P9.04 to P9.07, P9.09), then your points of 24 Dec (Categories into the ⋯, own fields in the panel, field names offered, Add more, a number to type in Write off and its one-line meaning), then Add from a file (P9.10) | `worktree-agent-a70395a2a8cbb73a7` | `.claude/worktrees/agent-a70395a2a8cbb73a7` |
+| Main session | Phase 4, Certificates, beside phase 2, starting with the design editor (P4.01). Phase 2, Running workshops: Applications (P2.01 to P2.04) and Results to send (P2.19) are committed on this PC; pushed when the last page checks end, then seven migrations; Groups and teams (P2.05) has its database done and its screen started; then check-in, attendance, messages, reminders, the workshop team | `main` | the main folder |
+| Agent A | Phase 9, Logistics, **to the very end** (abdallah, 24 Dec): the Inventory is live, Loans (P9.04 to P9.07, P9.09) are finished and wait to be merged; now one export window for every list (rows, what to include, PDF or CSV; abdallah, 24 Dec), Add from a file (P9.10), Public components (P9.11, what stands without phase 6), then every gap of the phase | `worktree-agent-a70395a2a8cbb73a7` | `.claude/worktrees/agent-a70395a2a8cbb73a7` |
 | Agent B | Phase 7: Contacts and Official papers are merged; now Timetables (P7.09 to P7.11), first screen to be checked; then tasks, meetings, Inbox (P2.14), P7.12 | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
 
 Migration dates: main 2 Jan 2027 and on (`20270102…`), agent B 30 Dec, agent A 31 Dec 2026. Database test numbers: main 100 and up, agent A 80 to 89, agent B 90 to 99. Dev server ports: main 1420, agent A 1430, agent B 1440.
@@ -41,7 +41,8 @@ Migration dates: main 2 Jan 2027 and on (`20270102…`), agent B 30 Dec, agent A
 ## Next, in order
 1. Phases: 5, 7, 9, 2, 3, 4, 8, 6. Then "First to tackle after the plan".
 2. **Phase 2, Running workshops: the main session builds it** (abdallah, 24 Dec). Not made now, listed in `docs/for-abdallah.md`: Telegram (P2.16, P2.21, its part of P2.09), Discord (P2.22), GitHub (P2.20). The Inbox (P2.14) stays with phase 7 and is connected once merged.
-3. **An agent that finishes its phase** (merged, pushed, green) gets another, in a fresh worktree from the latest main: **the first one gets phase 4, Certificates** (abdallah, 24 Dec), starting with the design (P4.01), which needs nothing from phase 2; the rest of it once attendance and the workshop team are merged, and the tasks on the check page (P4.08) once phase 3 is. The next one gets phase 3, then 8, each once what it needs is merged. Until then the agent waits: phase 6 is last, nobody starts it early (abdallah, 24 Dec).
+3. **Certificates (phase 4): the main session builds them too, beside phase 2** (abdallah, 24 Dec, evening: "the main can work on both phase 2 and certificates in the meanwhile"). The design editor (P4.01) first, which needs nothing from phase 2; confirming (P4.02) once attendance is built; the tasks on the check page (P4.08) once phase 3 is.
+4. **An agent that finishes its phase** (merged, pushed, green) gets phase 3, the next one phase 8, each once what it needs is merged, in a fresh worktree from the latest main. Until then it waits: phase 6 is last, nobody starts it early (abdallah, 24 Dec).
 
 ## Rules for several sessions
 - What an agent reads first: `docs/agents-brief.md`.

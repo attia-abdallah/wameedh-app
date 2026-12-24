@@ -50,7 +50,7 @@ enum Step {
 }
 
 /// "Fri 4 Dec, 21:14".
-fn moment(lang: Lang, at: &str) -> String {
+pub fn moment(lang: Lang, at: &str) -> String {
     let (day, time) = at.split_once('T').unwrap_or((at, ""));
     let sep = if lang == Lang::Ar { "، " } else { ", " };
     let day = Day::parse(day).map(|d| d.short_with_weekday(lang));
@@ -122,11 +122,22 @@ fn steps(lang: Lang, a: &MyApplication) -> Vec<(String, Option<String>, Step)> {
                 .chain([(title, body, Step::Now)])
                 .collect()
         }
-        _ => vec![
-            applied(Step::Now),
-            (w("st-to-review"), None, Step::Next),
-            (w("st-answer"), Some(w("st-answer-body")), Step::Next),
-        ],
+        // Waiting for the review, or reviewed and the answer not sent yet: the light moves
+        // on only when it is really done (abdallah, 24 Dec).
+        _ => {
+            let (first, review) = match a.reviewed_on.as_deref() {
+                Some(day) => (
+                    Step::Done,
+                    (w("st-reviewed"), Some(moment(lang, day)), Step::Now),
+                ),
+                None => (Step::Now, (w("st-to-review"), None, Step::Next)),
+            };
+            vec![
+                applied(first),
+                review,
+                (w("st-answer"), Some(w("st-answer-body")), Step::Next),
+            ]
+        }
     }
 }
 
@@ -282,6 +293,7 @@ pub fn sample(form: &StatusForm, state: &str) {
             status: status.into(),
             sent_at: "2026-12-04T21:14".into(),
             answered_at: answered.then(|| "2026-12-07".into()),
+            reviewed_on: (state == "reviewed").then(|| "2026-12-07".into()),
             withdrawn_at: (state == "withdrawn").then(|| "2026-12-07T10:12".into()),
             place: (state == "waiting").then_some(2),
             open: true,

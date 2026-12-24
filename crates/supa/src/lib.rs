@@ -22,6 +22,7 @@ pub mod papers;
 pub mod people;
 pub mod profile;
 pub mod recover;
+pub mod results;
 pub mod stars;
 pub mod tickets;
 pub mod workshops;

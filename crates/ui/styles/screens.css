@@ -2473,3 +2473,104 @@ button.lg-line:active { background: var(--raised); }
 @media (max-width: 839px) {
   .sheet:has(.of-reminder) .sheet-actions { flex-direction: column; align-items: stretch; gap: var(--space-16); }
 }
+
+/* P2.02 to P2.04 Applications (78:320, PC 78:508): the list 460 wide, 28/32/24/32 in, 16
+   between blocks; the applicant 28/40 in; answers 12/16 in with their question above. */
+.apl p, .apl h2, .apl dl, .apl dd { margin: 0; }
+.apl-list { box-sizing: border-box; inline-size: 460px; gap: var(--space-16); padding: 28px var(--space-32) var(--space-24); }
+.apl-top { display: flex; align-items: center; gap: var(--space-4); margin-inline-start: calc(-1 * var(--space-12)); }
+.apl-top h1 { margin: 0; }
+.apl-sub { color: var(--copy); }
+.apl-row { padding: 0; }
+.apl-row > .check { flex: none; margin-inline-start: var(--space-16); }
+.apl-open {
+  flex: 1; min-inline-size: 0; display: flex; align-items: center; gap: var(--space-12);
+  padding: var(--space-12) var(--space-16); border: 0; background: none; color: inherit;
+  font: inherit; text-align: start; cursor: pointer;
+}
+.apl-row > .check + .apl-open { padding-inline-start: var(--space-12); }
+.apl-row { gap: 0; }
+.apl-open > .icon { flex: none; color: var(--muted); }
+.apl-open:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--radius-control); }
+.apl-row-flag { display: flex; align-items: center; gap: var(--space-4); color: var(--copy); }
+.apl-flag { display: flex; align-items: flex-start; gap: var(--space-8); color: var(--copy); }
+.apl-flag .icon { flex: none; margin-block-start: 3px; }
+.apl-none { color: var(--muted); }
+.apl-tools { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); }
+.apl-selection { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-16); }
+.apl-selected { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
+.apl-selection > .form-message { align-self: stretch; }
+.apl-actions { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.apl-pane { gap: var(--space-16); }
+.apl-head { display: flex; flex-direction: column; gap: var(--space-4); }
+.apl-answer { display: flex; flex-direction: column; gap: 2px; padding: var(--space-12) var(--space-16); }
+.apl-answer + .apl-answer { border-block-start: 1px solid var(--hairline); }
+.apl-answer dt { color: var(--muted); }
+.apl-answer dd { color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; text-align: start; }
+.apl-note { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); }
+.apl-note > .field { align-self: stretch; }
+.apl-switch { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
+.apl .ct-page:has(.apl-bar) { padding-block-end: calc(96px + env(safe-area-inset-bottom)); }
+.apl-bar { display: flex; gap: var(--space-12); }
+.apl-bar .btn { inline-size: auto; }
+.apl-bar .btn:only-child { inline-size: 100%; }
+.apl-top-end { margin-inline-start: auto; display: flex; align-items: center; gap: var(--space-8); }
+.apl-view { color: var(--ink); }
+.apl-signs { gap: 0; margin-inline-end: calc(-1 * var(--space-12)); }
+.apl-who { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
+/* P2.01 (142:52871): 28 by 40 in, the rows 720 wide. */
+.mw:not(.wm-phone) { padding: 28px var(--space-40) var(--space-40); }
+.mw > * { max-inline-size: 720px; }
+.mw-line { margin: 0; color: var(--copy); }
+/* P2.02 the table (84:2753): 28 by 32 in, 16 between; its conditions in a card. */
+.apl-wide { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-16); padding: 28px var(--space-32) 0; box-sizing: border-box; overflow-y: auto; }
+.apl-wide > * { flex: none; }
+.apl-wide > .apl-top { align-items: flex-start; }
+.apl-top-name { display: flex; flex-direction: column; gap: var(--space-4); min-inline-size: 0; }
+.apl-top-name h1 { min-block-size: 48px; display: flex; align-items: center; }
+.apl-conds-box { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12) var(--space-16); border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--surface); }
+.apl-cond { display: grid; grid-template-columns: 90px minmax(0, 300px) 130px minmax(0, 180px) 48px; align-items: center; gap: var(--space-8); }
+.apl-lead { color: var(--copy); }
+.apl-cond:not(.apl-cond-phone) .field-label, .apl-more:not(.apl-more-phone) .field-note:empty { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.apl-more { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); }
+.apl-more > .btn { margin-inline-start: calc(-1 * var(--space-20)); }
+.apl-more:not(.apl-more-phone) > .field { flex-direction: row; align-items: center; gap: var(--space-16); }
+.apl-more:not(.apl-more-phone) .field-label { color: var(--copy); white-space: nowrap; }
+.apl-more:not(.apl-more-phone) .menu-anchor { inline-size: 280px; }
+.apl-more-phone { flex-direction: column; align-items: stretch; }
+.apl-more-phone > .btn { align-self: flex-start; }
+.apl-cond-phone { display: flex; flex-direction: column; align-items: stretch; padding: var(--space-12); border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--surface); }
+.apl-cond-what { display: flex; align-items: flex-end; gap: var(--space-4); }
+.apl-cond-what > .field { flex: 1; min-inline-size: 0; }
+.apl-table-box { overflow-x: auto; border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--surface); }
+.apl-tr { display: grid; grid-template-columns: var(--apl-cols); gap: var(--space-12); padding: var(--space-12) var(--space-16); }
+.apl-tr + .apl-tr { border-block-start: 1px solid var(--hairline); }
+.apl-tr-on { background: var(--raised); }
+.apl-th { color: var(--muted); }
+.apl-td, .apl-td-name { min-inline-size: 0; color: var(--copy); overflow-wrap: anywhere; text-align: start; }
+.apl-td-name { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+.apl-td-note { color: var(--copy); }
+.apl-td.t-label-regular { color: var(--ink); }
+.apl-name { padding: 0; border: 0; background: none; color: var(--ink); text-align: start; cursor: pointer; }
+.apl-name:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.apl-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; white-space: pre-line; }
+.apl-picked { position: sticky; inset-block-end: 0; margin-block-start: auto; margin-inline: calc(-1 * var(--space-32)); padding: var(--space-12) var(--space-32); background: var(--raised); border-block-start: 1px solid var(--hairline); display: flex; flex-direction: column; gap: var(--space-8); }
+.apl-picked-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); }
+.apl-wide::after { content: ""; flex: none; block-size: 1px; }
+
+/* P2.19 Results to send (391:56228): the list 520 wide at 24, the message beside it on Surface. */
+.rs p, .rs h1, .rs h2, .rs h3 { margin: 0; }
+/* The list and the message each scroll in the window, so Send stays in sight. */
+.pc-main.rs { block-size: 100dvh; }
+.rs-list { flex: none; inline-size: 520px; box-sizing: border-box; padding: var(--space-24); display: flex; flex-direction: column; gap: var(--space-16); overflow-y: auto; }
+.rs-list > * { flex: none; }
+.rs-top { display: flex; align-items: center; gap: var(--space-4); margin-block: -8px; margin-inline-start: calc(-1 * var(--space-12)); }
+.rs-sub { color: var(--muted); }
+.rs-hold { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
+.pc-main > .rs-message { flex: 1; min-inline-size: 0; box-sizing: border-box; padding: var(--space-24); background: var(--surface); display: flex; flex-direction: column; gap: var(--space-16); overflow-y: auto; }
+.pc-main > .rs-message > * { flex: none; }
+.rs-message textarea { min-block-size: 136px; field-sizing: content; }
+.rs-read { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-16); }
+.rs-read p { white-space: pre-line; overflow-wrap: anywhere; color: var(--copy); }
+/* Send stays in reach under a long list. */
+.rs-send { position: sticky; inset-block-end: calc(-1 * var(--space-24)); margin-block-end: calc(-1 * var(--space-24)); padding-block: var(--space-4) var(--space-24); background: var(--page); }

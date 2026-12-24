@@ -80,6 +80,7 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
         wm_archive,
         ..
     } = all.editor;
+    let (applications, managed, results) = (all.applications, all.managed, all.results);
     let account_pages::Section { open_edit, .. } = all.account_pages;
     let my_pictures = all.my_pictures;
     let web = is_web();
@@ -143,9 +144,13 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                         .paper_open
                         .get()
                         .map_or(Place::Section(key), Place::Paper),
-                    "workshop-management" => we_open
+                    "workshop-management" => applications
+                        .open
                         .get()
-                        .map(|(id, _)| Place::Draft(id))
+                        .map(Place::Applications)
+                        .or_else(|| results.open.get().map(Place::Results))
+                        .or_else(|| we_open.get().map(|(id, _)| Place::Draft(id)))
+                        .or_else(|| managed.open.get().map(|(id, _)| Place::Managed(id)))
                         .or_else(|| wm_archive.get().then_some(Place::WorkshopArchive))
                         .unwrap_or(Place::Section(key)),
                     "media" => {
@@ -295,6 +300,21 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                                 if !matches!(place, Place::Paper(_)) {
                                     papers.open_paper.run(None);
                                 }
+                                if !matches!(place, Place::Applications(_)) {
+                                    applications.open_for.run(None);
+                                }
+                                if !matches!(place, Place::Results(_)) {
+                                    results.open_for.run(None);
+                                }
+                                if !matches!(
+                                    place,
+                                    Place::Draft(_)
+                                        | Place::Applications(_)
+                                        | Place::Results(_)
+                                        | Place::Managed(_)
+                                ) {
+                                    managed.open_for.run(None);
+                                }
                                 if !matches!(place, Place::Draft(_)) {
                                     we_open.set(None);
                                     wm_archive.set(place == Place::WorkshopArchive);
@@ -343,6 +363,17 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                                     Place::Contact(id) => open_contact.run(Some(id)),
                                     Place::Paper(id) => papers.open_paper.run(Some(id)),
                                     Place::Draft(id) => open_editor.run((id, String::new())),
+                                    Place::Managed(id) => {
+                                        managed.open_for.run(Some((id, String::new())));
+                                    }
+                                    Place::Applications(id) => {
+                                        managed.open_for.run(Some((id.clone(), String::new())));
+                                        applications.open_for.run(Some(id));
+                                    }
+                                    Place::Results(id) => {
+                                        managed.open_for.run(Some((id.clone(), String::new())));
+                                        results.open_for.run(Some(id));
+                                    }
                                     Place::Tickets => open_tickets.run(()),
                                     Place::MyPictures => my_pictures.open.run(()),
                                     Place::MyPicture(id) => my_pictures.open_one.run(id),

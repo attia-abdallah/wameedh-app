@@ -505,6 +505,26 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.23 Publish | error, not published | pc | 140:14786 | yes | 17 Dec: `#wp-failed` |
 | P1.24 Upload states | all states | phone, pc | 59:4444 / 453:47038 | yes | 17 Dec: `#up-all`, `#up-all-phone`. The row every uploader uses: uploading with its percent, saved with Remove, too large (F-413), wrong type (F-415), stopped with Retry (F-500). The form's file question refuses a file too large or of another type before sending. Workshop artwork, the question's picture and applicants' files upload once their server part is live (needs a server release, your yes) |
 
+## Phase 2. Running workshops (Figma page 7:86)
+
+Started 24 Dec. The other rows are listed when their screens start. French and Frostlight once at the end of the phase.
+
+| Screen | State | Devices | Figma (phone / pc) | Built | Matched |
+|---|---|---|---|---|---|
+| P1.05 Application status | waiting, reviewed | phone, pc | reviewed: 1067:495178 / 1067:495234; fr 1067:495206 / 1067:495267 | yes | 24 Dec: `#st-*`: English and Arabic phone compared. The reviewed Arabic frames aren't drawn yet |
+| P2.01 A workshop | full | phone, pc | 78:203 / 142:52871; ar 85:12589 / 143:7005 | yes | 24 Dec: `#managed-full`, `-phone`, `-ar-phone`; only the rows that exist: Applications, Results to send, Edit |
+| P2.01 A workshop | loading, not loaded, offline | phone, pc | 142:48324, 142:48423, 142:48508 | yes | 24 Dec: `#managed-loading`, `-error`, `-offline` |
+| P2.01 A workshop | ended, nobody applied, may only edit | phone, pc | not drawn | yes | 24 Dec: `#managed-ended`, `-none`, `-editonly`; looked at |
+| P2.02 Applications | full, empty, loading, not loaded, offline, long text | phone, pc | 78:320 / 78:508, 78:400 / 142:49058, 78:450 / 142:48845, 142:48589 / 142:49254, 142:48679, 142:48765; ar 85:12786 / 85:12994 | yes | 24 Dec: `#applications-full`, `-empty`, `-loading`, `-error`, `-offline`, `-long`; Arabic on phone. One ⋯, a + and one word for the other layout (abdallah, 24 Dec); Figma's top row still to redraw |
+| P2.02 Applications | table and its filters | pc; filters on phone | 84:2753, 84:3015; ar 143:9193, 143:9622 | yes | 24 Dec: `#applications-table`, `-filter-phone`, `-filtered`; the Arabic table on PC not photographed |
+| P2.02 Applications | Add someone: find, picked, note | phone, pc | 1067:493852, 1067:494048, 1067:494243, 1067:494295, 1067:494346 | yes | 24 Dec: `#applications-add`, `-addpicked`, `-addedone`; drawn 24 Dec, Arabic not drawn yet |
+| P2.02 Applications | Add someone: found, the form, already there, added; nobody matches; view only | phone, pc | not drawn | yes | 24 Dec: `#applications-addfound`, `-addform`, `-addalready`, `-added`, `-nomatch`, `-tablenone`, `-readonly`; looked at |
+| P2.03 An application | full, flagged, loading, not loaded, long answers | phone, pc | 78:736, 78:786, 142:49449, 142:49519, 142:49572; ar 81:1965 | yes | 24 Dec: `#applications-one`, `-flagged`, `-notes`, `-long` |
+| P2.04 Deciding | several over the seats, decline, with a message, accepting, done, not saved | phone, pc | 78:874, 85:2929, 85:2966, 142:49615, 142:49715, 391:60266, 142:49817; ar 143:11539, 143:11623 | yes | 24 Dec: `#applications-several`, `-decline`, `-accepting`, `-done`, `-notsaved` |
+| P2.19 Results to send | accepted, waiting list, not accepted, own message, sending, sent, some not sent, over the limit | pc; phone main | 391:56228, 391:56723, 391:57200, 391:57677, 391:58174, 391:58668, 391:59167, 391:59668; phone 391:60170 | yes | 24 Dec: `#results-full`, `-waiting`, `-declined`, `-own`, `-sending`, `-sent`, `-failed`, `-limit`. Figma redrawn 24 Dec: the groups are words, no boxes, and the app's words in the three languages, both themes. Send stays in sight under a long list |
+| P2.19 Results to send | a message | phone | 391:60228 | yes | 24 Dec: `#results-message-phone`, `-ar-phone` |
+| P2.19 Results to send | loading, not loaded, empty, offline, not saved, not sent, preview, view only, results not held, the rest to send | phone, pc | not drawn | yes | 24 Dec: `#results-loading`, `-error`, `-empty`, `-offline`, `-notsaved`, `-notsent`, `-preview`, `-view`, `-nothold`, `-rest`; looked at, a few only on one size |
+
 ## Phase 5. Media library (Figma page 7:89)
 
 Started 22 Dec with P5.11. The other rows are listed when their screens start.

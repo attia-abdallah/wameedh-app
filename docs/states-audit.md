@@ -214,7 +214,7 @@ Direction E, Conversations (R83). Every frame in Night and Frostlight, English a
 | P7.04 Contacts (was External relations, R118) | ✓ phone and PC: people, organisations, as a writer (own and shared only), empty, loading, error; PC no match, a group (Sponsoring), a club (External relations), Groups (admin: who reads and writes each group) |
 | P7.05 Contact | ✓ full, long text, read only, company (what they gave each year), shared with, delete, not found (W-404), loading |
 | P7.06 Add an entry | ✓ new (only the name needed), filled, add a part, a company, no name, wrong email, share with, saving, not saved, saved; PC filled, a company, no name, not saved |
-| P7.07 Official papers | ✓ phone followed, kept, empty, loading, error; PC full with the paper, kept, loading |
+| P7.07 Secretary (was Official papers) | ✓ phone followed, kept, empty, loading, error; PC full with the paper, kept, loading |
 | P7.08 Paper | ✓ waiting, accepted, refused, kept only, update the status, add a paper, scanning with the camera, uploading, too big (F-413), no title, not saved, not found |
 | P7.09 Timetables and year calendar | ✓ PC week grid, add a session, copy from another group, not added yet, year calendar, add a period, not saved, loading; phone list, one group by day, year calendar, loading, error |
 | P7.10 My schedule | ✓ phone full (with a time of yours), from the timetable, change a time, no group, loading, offline, not saved, exams week; PC week grid, a time of yours |

@@ -8,6 +8,7 @@
 //! doesn't answer is its own. A section takes only the ones started before it.
 
 mod account_pages;
+mod applications;
 mod audit;
 mod club;
 mod contacts;
@@ -17,6 +18,7 @@ mod folders;
 mod form_pictures;
 mod logistics;
 mod manage;
+mod managed;
 mod media;
 mod my_pictures;
 mod nav;
@@ -27,6 +29,7 @@ mod person;
 mod places;
 mod powers;
 mod questions;
+mod results;
 mod settings;
 mod workshops;
 mod years;
@@ -51,6 +54,9 @@ type Screen = Callback<bool, AnyView>;
 #[derive(Clone, Copy)]
 struct Sections {
     workshops: workshops::Section,
+    applications: applications::Section,
+    managed: managed::Section,
+    results: results::Section,
     people: people::Section,
     club: club::Section,
     contacts: contacts::Section,
@@ -202,7 +208,10 @@ pub fn AppShell(
     let settings = settings::start(nav);
     let media = media::start(nav, workshops, people, settings);
     let my_pictures = my_pictures::start(nav, workshops, media);
-    let editor = editor::start(nav, people);
+    let results = results::start(nav);
+    let applications = applications::start(nav, results);
+    let managed = managed::start(nav, applications, results);
+    let editor = editor::start(nav, people, managed);
     let powers = powers::start(nav, people);
     let years = years::start(nav, people, powers);
     let questions = questions::start(nav, people, settings, powers);
@@ -223,6 +232,9 @@ pub fn AppShell(
         settings,
         media,
         my_pictures,
+        applications,
+        managed,
+        results,
         editor,
         powers,
         years,
@@ -333,7 +345,7 @@ pub fn AppShell(
                                 {powers.grant_screen.run(true)}
                             </Show>
                             <Show when=move || nav.tab.get() == TabId::Manage && nav.phone_tool.get() == Some(Tool::WorkshopManagement)>
-                                {editor.wm_screen.run(true)}
+                                {workshop_management(applications, managed, results, editor, true)}
                             </Show>
                             <Show when=move || nav.tab.get() == TabId::Manage && nav.phone_tool.get() == Some(Tool::Media)>
                                 {media.media_phone.run(())}
@@ -374,7 +386,7 @@ pub fn AppShell(
                         <Show when=move || nav.pc_section.get() == "people" && powers.titles_open.get()>
                             {powers.titles_screen.run(false)}
                         </Show>
-                        <Show when=move || nav.pc_section.get() == "workshop-management">{editor.wm_screen.run(false)}</Show>
+                        <Show when=move || nav.pc_section.get() == "workshop-management">{workshop_management(applications, managed, results, editor, false)}</Show>
                         {media.media_pc.run(())}
                         <Show when=move || nav.pc_section.get() == "audit">
                             {audit.audit_screen.run(false)}
@@ -416,5 +428,33 @@ pub fn AppShell(
             }.into_any(),
             step => account_pages.account_screen.run(step),
         })}
+    }
+}
+
+/// Workshop management: a workshop's applications, its editor, what there is to manage in it,
+/// or the list; each one's Back leads to the next.
+fn workshop_management(
+    applications: applications::Section,
+    managed: managed::Section,
+    results: results::Section,
+    editor: editor::Section,
+    phone: bool,
+) -> impl IntoView {
+    let shown = Memo::new(move |_| {
+        if applications.open.with(Option::is_some) {
+            0
+        } else if results.open.with(Option::is_some) {
+            3
+        } else if editor.we_open.with(Option::is_none) && managed.open.with(Option::is_some) {
+            1
+        } else {
+            2
+        }
+    });
+    move || match shown.get() {
+        0 => applications.screen.run(phone),
+        1 => managed.screen.run(phone),
+        3 => results.screen.run(phone),
+        _ => editor.wm_screen.run(phone),
     }
 }

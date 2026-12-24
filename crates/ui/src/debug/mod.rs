@@ -167,6 +167,18 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#audit-", "full") {
         return shown(view! { <crate::screens::audit::AuditPreview state=state /> });
     }
+    // address: #applications-{full,empty,nomatch,loading,error,offline,readonly,long,one,flagged,decided,notes,notsaved,several,none,accepting,notaccepted,done,decline,add,addfound,addpicked,addform,addalready,added,addedone,table,tablenone,tableempty,filter,filtered}[-ar|-fr][-day][-phone] | P2.02 Applications, P2.03 An applicant, P2.04 Accept, waiting list, decline | Figma's 61 for Embedded Systems (78:320, 78:508) | lang day phone
+    if let Some(state) = asked.state("#applications-", "full") {
+        return shown(view! { <crate::screens::applications::ApplicationsPreview state=state /> });
+    }
+    // address: #results-{full,waiting,declined,own,message,preview,sending,sent,failed,limit,rest,nothold,view,notsent,notsaved,empty,loading,error,offline}[-ar|-fr][-day][-phone] | P2.19 Results to send | Figma's 45 decided for Embedded Systems (391:56228, 391:60170) | lang day phone
+    if let Some(state) = asked.state("#results-", "full") {
+        return shown(view! { <crate::screens::results::ResultsPreview state=state /> });
+    }
+    // address: #managed-{full,editonly,none,ended,loading,error,offline}[-ar|-fr][-day][-phone] | P2.01 A published workshop | Figma's Embedded Systems (78:203, 142:52871); the other tools' rows come with them | lang day phone
+    if let Some(state) = asked.state("#managed-", "full") {
+        return shown(view! { <crate::screens::workshop_manage::ManagePreview state=state /> });
+    }
     // address: #contacts-{full,organisations,writer,none,empty,loading,error,offline,blocked,group,club,options,groups,edit,noname,taken,failed,deleted}[-ar|-fr][-day][-phone] | P7.04 Contacts | Figma's people and organisations (291:37190) | lang day phone
     // address: #contact-{full,options,company,long,readonly,shared,sharedtitle,find,sharetitle,notshared,note,notenotsaved,delete,notdeleted,deletefiles,filenotopened,gone,loading,error,offline,new,filled,addpart,company2,parts,file,filerefused,noname,wrongemail,incomplete,sharewith,groupwritten,groupadded,saving,notsaved,formoffline,saved,edit}[-ar|-fr][-day][-phone] | P7.05 A contact, P7.06 Add an entry | Samir Haddad and Brandt Algérie as Figma draws them (291:37191, 291:41491); from "new" on, the form | lang day phone
     if let Some(state) = asked.state("#contact-", "full") {
@@ -175,7 +187,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#contacts-", "full") {
         return shown(view! { <crate::screens::contacts::ContactsPreview state=state /> });
     }
-    // address: #papers-{full,kept,options,readonly,limited,empty,nothingkept,noneread,loading,error,offline,blocked,paper,gone,keptpaper,accepted,refused,more,update,answerscan,notupdated,remind,delete,notdeleted,scan,pdf,nopdf,add,parts,uploading,stopped,toobig,notitle,notsaved,formoffline,edit,camera,nocamera,missingcamera}[-ar|-fr][-day][-phone] | P7.07 Official papers, P7.08 A paper | Figma's papers (292:41338, 292:41339); from "paper" on, one is open, and from "add" on its form; the cameras are only on a phone | lang day phone
+    // address: #papers-{full,kept,options,readonly,limited,empty,nothingkept,noneread,loading,error,offline,blocked,paper,gone,keptpaper,accepted,refused,more,update,answerscan,notupdated,remind,delete,notdeleted,scan,pdf,nopdf,add,parts,uploading,stopped,toobig,notitle,notsaved,formoffline,edit,camera,nocamera,missingcamera}[-ar|-fr][-day][-phone] | P7.07 Secretary, P7.08 A paper | Figma's papers (292:41338, 292:41339); from "paper" on, one is open, and from "add" on its form; the cameras are only on a phone | lang day phone
     if let Some(state) = asked.state("#papers-", "full") {
         return shown(view! { <crate::screens::papers::PapersPreview state=state /> });
     }
@@ -391,7 +403,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
             view! { <crate::screens::workshop_page::WorkshopPagePreview state=state apply=true /> },
         );
     }
-    // address: #st-{full,accepted,waiting,declined,withdrawing,withdrawingfailed,withdrawn,loading,error,offline}[-ar|-fr][-day][-phone] | P1.05 Application status | Figma's Embedded Systems (56:2500, 453:33172) | lang day phone
+    // address: #st-{full,reviewed,accepted,waiting,declined,withdrawing,withdrawingfailed,withdrawn,loading,error,offline}[-ar|-fr][-day][-phone] | P1.05 Application status | Figma's Embedded Systems (56:2500, 453:33172) | lang day phone
     if let Some(state) = asked.state("#st-", "full") {
         return shown(
             view! { <crate::screens::workshop_page::WorkshopPagePreview state=format!("status:{state}") apply=true /> },

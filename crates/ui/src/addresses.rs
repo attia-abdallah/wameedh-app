@@ -18,6 +18,11 @@ pub enum Place {
     Paper(String),
     /// A workshop in Workshop management.
     Draft(String),
+    /// What there is to manage in a published workshop, and its applications.
+    Managed(String),
+    Applications(String),
+    /// Its results to send.
+    Results(String),
     WorkshopArchive,
     Album(String),
     AllPictures,
@@ -91,6 +96,9 @@ impl Place {
             ["secretary", p] => Place::Paper(id(p)?),
             ["workshop-management", "archive"] => Place::WorkshopArchive,
             ["workshop-management", w] => Place::Draft(id(w)?),
+            ["workshop-management", w, "manage"] => Place::Managed(id(w)?),
+            ["workshop-management", w, "applications"] => Place::Applications(id(w)?),
+            ["workshop-management", w, "results"] => Place::Results(id(w)?),
             ["me", "tickets"] => Place::Tickets,
             ["me", "pictures"] => Place::MyPictures,
             ["me", "pictures", p] => Place::MyPicture(id(p)?),
@@ -125,6 +133,9 @@ impl Place {
             Place::Contact(id) => format!("/contacts/{id}"),
             Place::Paper(id) => format!("/secretary/{id}"),
             Place::Draft(id) => format!("/workshop-management/{id}"),
+            Place::Managed(id) => format!("/workshop-management/{id}/manage"),
+            Place::Applications(id) => format!("/workshop-management/{id}/applications"),
+            Place::Results(id) => format!("/workshop-management/{id}/results"),
             Place::WorkshopArchive => "/workshop-management/archive".into(),
             Place::Album(id) => format!("/media/{id}"),
             Place::AllPictures => "/media/all".into(),
@@ -156,7 +167,11 @@ impl Place {
             Place::Person(_) => Some(Tool::People),
             Place::Contact(_) => Some(Tool::Contacts),
             Place::Paper(_) => Some(Tool::OfficialPapers),
-            Place::Draft(_) | Place::WorkshopArchive => Some(Tool::WorkshopManagement),
+            Place::Draft(_)
+            | Place::Managed(_)
+            | Place::Applications(_)
+            | Place::Results(_)
+            | Place::WorkshopArchive => Some(Tool::WorkshopManagement),
             Place::Album(_)
             | Place::AllPictures
             | Place::Folders
@@ -214,6 +229,9 @@ mod tests {
             Place::Contact(id()),
             Place::Paper(id()),
             Place::Draft(id()),
+            Place::Managed(id()),
+            Place::Applications(id()),
+            Place::Results(id()),
             Place::WorkshopArchive,
             Place::Album(id()),
             Place::AllPictures,

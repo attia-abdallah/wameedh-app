@@ -71,6 +71,12 @@ pub struct Applicant {
     /// The result was sent to them.
     #[serde(default)]
     pub told: bool,
+    /// The organiser who added them; empty when they applied themselves.
+    #[serde(default)]
+    pub added_by: Option<String>,
+    /// Added without filling the form in.
+    #[serde(default)]
+    pub without_form: bool,
     /// Finished workshops they were accepted to, latest first.
     #[serde(default)]
     pub before: Vec<String>,
@@ -84,6 +90,10 @@ pub struct Applicant {
     pub answers: HashMap<String, Value>,
 }
 
+fn held() -> bool {
+    true
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Applications {
     pub id: String,
@@ -95,6 +105,9 @@ pub struct Applications {
     /// `2026-12-06T23:59`, when they close on a date.
     #[serde(default)]
     pub closes_at: Option<String>,
+    /// Decisions wait until they are sent (P2.19); off, each is told at once.
+    #[serde(default = "held")]
+    pub hold: bool,
     #[serde(default)]
     pub may_decide: bool,
     #[serde(default)]
@@ -156,6 +169,24 @@ impl Supa {
             "decide_applications",
             json!({ "workshop": workshop, "applications": applications, "decision": decision.key(),
                     "note": note, "message": message }),
+        )
+        .await
+        .map(|_| ())
+    }
+
+    /// Adds a person who didn't apply; without answers the form is skipped. D-409 when they
+    /// are in the list already.
+    pub async fn add_applicant(
+        &self,
+        session: &Session,
+        workshop: &str,
+        person: &str,
+        answers: Option<&HashMap<String, Value>>,
+    ) -> Result<(), ErrorCode> {
+        self.rpc(
+            session,
+            "add_applicant",
+            json!({ "workshop": workshop, "person": person, "answers": answers }),
         )
         .await
         .map(|_| ())

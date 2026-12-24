@@ -31,6 +31,37 @@ Manage, Secretary: what the club hands in to the school, and what it answers (P7
 - **Figma, P7 page:** the missing frames drawn (PC forms, the ⋯, edit, an opened scan, offline, camera blocked) in the three languages; Arabic and French words corrected; "Secretary" is الأمين العام; Followed and Kept are words over a line, as in Contacts.
 - **Not tried yet:** a real scan on the real Drive, a real phone's camera and its permission, the mail app opening from the installed apps.
 
+## Your review of 24 Dec, evening
+- **Applications and Results to send felt off** ("something feels off abt them"). Two things broke your own rule of 23 Dec (views of one page are plain words, no boxes; the rest goes behind one ⋯). Changed: Applications has Add someone and one ⋯ (Select several, Export); the other layout is one word, Table or One by one; Results' three groups are words with a line under the one shown. Results is redrawn in Figma (24 Dec, all languages and both themes, with the new words). **To redraw in Figma:** Applications, with its + and ⋯.
+- **Still missing on an application, from the vision (6.4, 6.6, 7.8):** if the person came to the workshops they were accepted to (comes with attendance, P2.08), and if they're free at that time (comes with Timetables, P7.09).
+- **PDF exports are ugly** ("they don't have the club logo, they don't follow our identity"): one look for every list, on the club's own page (logo, title, aligned columns, page numbers). Drawn and written with Loans; every other export must use it too: applications, contacts, Secretary, media, inventory.
+- **Choosing what a PDF has** (you: "i select which items load, and also which informations to include, like the pic"): yes, one export window for every list. You tick the rows, tick what to include (the picture, numbers, notes), then PDF or CSV. It remembers what you include. The logistics agent makes it from the one it had for the inventory; then Contacts, Secretary, Media and Applications use it. **You, 24 Dec: yes, build it.** It opens over the page, not as a page of its own. A click outside it, Esc and Cancel do the same thing; if you had changed something, it asks before closing.
+- **The Windows shortcut** compiled the code being changed each time, in a hidden window, so it seemed not to open. It now opens the last build that worked, at once. `tools/run-desktop.ps1 -Fresh` opens the code as it is now.
+
+## Applications (24 Dec, phase 2's first part): built, to review
+Workshop management, a published workshop, Applications (P2.01 to P2.04), and the applicant's own page (P1.05).
+- **A published workshop now has its own page** in Workshop management: when the next session is, Applications with how many wait, and Edit the workshop. A row appears only once its feature exists; attendance, groups, messages and the team add theirs. A draft still opens the editor.
+- **Applications, one by one:** the list on one side, a person's answers on the other, with the workshops they came to before and the reviewers' notes. Accept, Waiting list or Decline, for one or several at once.
+- **Applications, as a table (PC):** everyone's answers side by side. "Show where" keeps only those who answered something, on any question ("Programmed before is Never" and "Level is one of L1, L2"), and Sort by orders them. Tick several and decide at the bottom. On a phone the same conditions are behind "By answers".
+- **Export** saves what the table shows as PDF or CSV.
+- **Accepting more than the seats** is allowed, with a line that says it: "Accepting 6 makes 30 for 24 seats."
+- **Nobody hears of a decision yet.** It is kept, and marked "They don't know yet", until the results are sent. Sending them (P2.19) comes next, so for now a decision changes nothing on the applicant's side except "Reviewed".
+- **Decisions I took, change any:** "To review" where Figma said "Waiting (37)", since "Waiting list" is something else; whoever may edit a workshop's applications decides, and so does who created it; an answer the form flags puts the person last with "One of the answers was flagged by the form"; what a person wrote in a decline's note is for the reviewers only.
+- **Not there yet:** the files people sent with their form show by name but can't be opened by reviewers; "Message" beside the ticked people comes with messages (P2.09); "Workshops before" names the workshops, and how many sessions they attended comes with attendance (P2.08).
+
+## Results to send (24 Dec, P2.19): built, to review
+- **Decisions wait until you send them.** A workshop's page gets "Results to send": who is accepted, on the waiting list and not accepted, with one message for each group. Turn "Hold results" off and each decision is told as soon as it is made.
+- **The message fills in for each person** (first name, full name, place on the waiting list). One person can get their own message. Preview shows it as they will read it. Changed words are kept when you leave the message.
+- **Sending** puts the result in each person's Inbox at once, then sends the emails a few at a time. You can go to another page meanwhile. If you close the app, what is left waits: the page offers to send it, and a check each morning sends it too.
+- **Gmail's limit** is 500 emails a day. I stop at 450, so that sign-up codes still get through. The rest go the next morning; everyone already has the result in their Inbox.
+- **What I changed from Figma's words, say if you disagree:**
+  - "The next workshops open in January" became "The next workshops appear in the app as they open": nobody could promise a month for every workshop.
+  - "If a seat opens, you get it" became "if a seat opens for you, we tell you right away", which doesn't promise the seat to everyone on the list.
+  - "The addresses bounced" became "3 emails weren't sent": the app can't know why Gmail refused.
+  - "Tomorrow at 08:00" became "in the morning": the free plan starts the morning check within the hour, not at the minute.
+  - In French, the words no longer guess if someone is "accepté" or "acceptée", and buttons that were still in English are translated.
+- Those words are in Figma too (24 Dec, evening).
+
 ## Phase 2 (you, 24 Dec: "take phase 2 yourself"): what is built, and what waits
 - **I build phase 2, Running workshops,** starting now: applications (review, accept, waitlist, decline, results to send), groups and teams, check-in with the camera or by hand, attendance, messages, reminders and their answers, the workshop team, the workshop's activity, emailing people, notifications.
 - **Two things you asked for on 24 Dec, built together with Applications (Figma first):**
@@ -858,6 +889,11 @@ To check in the app (app.wameedh.tech updates by itself a few minutes after CI p
 - **Preparation tickets sent by hand:** written into the vision (7.2); drawn in Figma and built 21 Dec (P1.12, P1.22).
 
 ## First to tackle after the plan (you, 15 Dec)
+- **When the results come, on "See status" of a workshop application (you, 24 Dec).** You: "it shows them that their application has been reviewed but the decision, the trace does not reach it yet; tho we can from admin side select for example a time at which the decisions get sent and it shows them in see status when they will receive the result."
+  - **Already written, in the Applications push:** once someone has decided, the trace moves to "Reviewed" with the day. The decision itself isn't told and the trace doesn't reach it until the results are sent from Results to send.
+  - **To add, in Results to send:** next to sending now, choose a day and a time. All the held results then go out by themselves at that time, and it can be changed or cancelled before.
+  - **To add, on See status:** the applicant sees when, for example "Results on Mon 14 Dec, 18:00", on the step the trace hasn't reached. With no time chosen it says nothing about when. If the time changes, the page shows the new one.
+  - **To settle then:** the time it leaves. The free Vercel plan only runs a check once a day, within the hour, so an exact time has to be started by the database's own clock (free, as for the handover at 00:00). **Decided (you, 24 Dec): someone decided on after the results went out is told right away,** since everyone else already has their answer. Drawn in Figma first.
 - **Applying to join the club (you, 24 Dec): missing from the plan.** Your vision speaks of it (6.5, and results held together, R134), but no screen was ever drawn and no phase has it. What you want:
   - The app admin opens or closes applications to join the club, with a form of their own if they want one (the same form builder as for workshops).
   - Applications are read and accepted or declined one by one or several at once, like a workshop's. **Accepting gives the Member title.**

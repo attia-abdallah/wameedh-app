@@ -54,6 +54,16 @@ const ANSWERS = {
   manage_today: { today: '2026-12-07', coming: [{ workshop: 'w1', name: w.name, day: '2026-12-08', starts: '14:00', open: true, applied: 3 }], drafts: [], tickets: [] },
   workshop_management: { can_create: true, drafts: [{ id: 'd1', name: 'Python for engineers', missing: ['artwork'], can_send: true }],
     published: [{ id: 'w1', name: w.name, next: '2026-12-08', starts: '14:00', applied: 3, can_archive: true }], archive: [{ id: 'w2', name: 'Git and the terminal', done: true, last: '2026-10-02', can_archive: true }] },
+  workshop_manage: { id: 'w1', name: w.name, today: '2026-12-07', last: '2026-12-10', next: { n: 1, day: '2026-12-08', starts: '14:00', room: 'A103' }, applications: { all: 3, accepted: 1, waiting: 1 } },
+  workshop_applications_list: { id: 'w1', name: w.name, seats: 1, open: true, closes_at: '2026-12-09T23:59', may_decide: true,
+    questions: [{ id: 'q1', kind: 'choice', label: { en: 'Programmed a microcontroller before?' }, required: true, settings: { choices: [{ value: 'never', words: { en: 'Never' } }, { value: 'once', words: { en: 'Once or twice' } }] } }, { id: 'q2', kind: 'paragraph', label: { en: 'Why do you want to join?' } }],
+    people: [{ id: 'ap1', person: 'u2', name: 'Amina Belkacem', username: 'amina.b', level: 'L3', group: '2', status: 'sent', sent_at: '2026-12-04T21:14', before: ['Arduino'], notes: [{ by: 'Rayan Haddad', body: 'Knows C well', at: '2026-12-05' }], answers: { q1: 'never', q2: 'I want to build a weather station.' } },
+      { id: 'ap2', person: 'u3', name: 'Sara Meziane', level: 'L1', status: 'sent', flagged: true, sent_at: '2026-12-05T09:02', answers: { q1: 'once' } },
+      { id: 'ap3', person: 'u4', name: 'Walid Amrani', level: 'L2', status: 'accepted', sent_at: '2026-12-03T18:40', added_by: 'Test Admin', without_form: true }] },
+  results_to_send: { id: 'w1', name: w.name, seats: 1, hold: true, may_send: true, applied: 3, first: { day: '2026-12-08', starts: '14:00', room: 'A103' }, emails: { waiting: 0, later: 0, sent: 0, failed: 0 }, messages: {},
+    people: [{ id: 'ap3', name: 'Walid Amrani', status: 'accepted', level: 'L2', told: false }, { id: 'ap4', name: 'Lina Haddad', status: 'waiting', place: 1, told: false, own: { subject: 'Hello Lina', body: 'You are first.' } }] },
+  send_results: { sent: 2, emails: { waiting: 2, later: 0, sent: 0, failed: 0 } }, hold_results: null, save_result_message: null, retry_result_emails: { waiting: 0, later: 0, sent: 0, failed: 0 },
+  decide_applications: null, save_application_note: null, add_applicant: 'ap4',
   workshop_editor: { id: 'd1', name: 'Python for engineers', summary: 'From zero', default_room: 'A103', seats: 24, seats_public: false, closes: 'date', closes_at: '2026-12-09T23:59', published: false, can_edit: true,
     sessions: [{ id: 's1', day: '2026-12-08', starts: '14:00', ends: '16:00' }], groups: [], questions: [], filled: { basics: true, sessions: true, seats: true } },
   workshop_tickets: [{ part: 'artwork', people: [{ id: 'u2', name: 'Amina Belkacem', title: 'Media team' }], sent: [] }], known_rooms: ['A103', 'B201'],
@@ -86,7 +96,7 @@ const ANSWERS = {
 };
 const SESSION = { access_token: 'sample', refresh_token: 'sample', expires_at: new Date(2026, 11, 7, 11, 0, 0).getTime() / 1000, user: { id: 'u1', email: 'test@example.test' } };
 const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'me', 'me/tickets', 'me/pictures', 'me/pictures/p1', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
-  'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
+  'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'workshop-management/w1/manage', 'workshop-management/w1/applications', 'workshop-management/w1/results', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
   'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'secretary', 'secretary/k2', 'secretary/k3', 'logistics', 'logistics/i1', 'logistics/categories', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };

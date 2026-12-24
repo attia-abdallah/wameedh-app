@@ -19,6 +19,9 @@ alter table public.workshop_applications
 comment on column public.workshop_applications.added_by is 'The organiser who added this person (abdallah, 24 Dec); empty when they applied themselves.';
 comment on column public.workshop_applications.message is 'What the organisers wrote to this person with a decline (R26); sent with the result.';
 
+alter table public.workshops add column hold_results boolean not null default true;
+comment on column public.workshops.hold_results is 'R134: decisions wait until the organisers send them (P2.19).';
+
 create table public.application_notes (
   application uuid not null references public.workshop_applications (id) on delete cascade,
   author uuid not null references public.profiles (id) on delete cascade,
@@ -68,7 +71,7 @@ begin
   select * into w from public.workshops x where x.id = workshop_applications_list.workshop;
   return jsonb_strip_nulls(jsonb_build_object(
     'id', w.id, 'name', w.name, 'seats', w.seats,
-    'open', app.workshop_open(w),
+    'open', app.workshop_open(w), 'hold', w.hold_results,
     'closes_at', case when w.closes = 'date' then to_char(w.closes_at at time zone 'Africa/Algiers', 'YYYY-MM-DD"T"HH24:MI') end,
     'may_decide', app.edits_workshop(me, w.id))) || jsonb_build_object(
     'questions', case when w.no_questions then '[]'::jsonb else coalesce((

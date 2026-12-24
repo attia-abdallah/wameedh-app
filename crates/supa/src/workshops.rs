@@ -589,6 +589,9 @@ pub struct MyApplication {
     pub status: String,
     /// 2026-12-04T21:14, as the others.
     pub sent_at: String,
+    /// `2026-12-07`: the organisers decided, and the result isn't sent yet.
+    #[serde(default)]
+    pub reviewed_on: Option<String>,
     #[serde(default)]
     pub answered_at: Option<String>,
     #[serde(default)]
@@ -621,7 +624,56 @@ pub struct Published {
     pub see: u32,
 }
 
+/// P2.01: a published workshop, for whoever manages something in it.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct ManagedWorkshop {
+    pub id: String,
+    pub name: String,
+    /// `2026-12-07`, Algeria time.
+    pub today: String,
+    #[serde(default)]
+    pub next: Option<NextSession>,
+    /// Its last day.
+    #[serde(default)]
+    pub last: Option<String>,
+    /// None without the power to see them.
+    #[serde(default)]
+    pub applications: Option<Applied>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct NextSession {
+    /// The first is 1.
+    pub n: u32,
+    pub day: String,
+    #[serde(default)]
+    pub starts: Option<String>,
+    #[serde(default)]
+    pub room: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+pub struct Applied {
+    pub all: u32,
+    pub accepted: u32,
+    pub waiting: u32,
+    /// Decided, and not told yet (P2.19).
+    #[serde(default)]
+    pub to_send: u32,
+}
+
 impl Supa {
+    pub async fn workshop_manage(
+        &self,
+        session: &Session,
+        id: &str,
+    ) -> Result<ManagedWorkshop, ErrorCode> {
+        let v = self
+            .rpc(session, "workshop_manage", json!({ "workshop": id }))
+            .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
     /// P1.01: the week around `day` (2026-12-08), signed in or as a visitor.
     pub async fn workshops_week(
         &self,

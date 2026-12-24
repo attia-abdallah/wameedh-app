@@ -1,6 +1,7 @@
 //! Workshop management (P1.22) and the workshop editor (P1.11 to P1.23).
 
 use super::finder::answer;
+use super::managed;
 use super::people;
 use super::{Nav, Screen};
 use crate::screens::shell::Tool;
@@ -25,7 +26,7 @@ pub struct Section {
     pub wm_screen: Screen,
 }
 
-pub fn start(nav: Nav, people: people::Section) -> Section {
+pub fn start(nav: Nav, people: people::Section, managed: managed::Section) -> Section {
     let Nav {
         account,
         offline,
@@ -858,6 +859,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
                     archive_open=wm_archive changed=wm_changed
                     deleted=deleted_draft on_undo=Callback::new(move |_| deleted_draft.set(None))
                     on_open=Callback::new(move |id: String| {
+                        let draft = wm_state.with_untracked(|s| matches!(s, WmState::Ready(m) if m.drafts.iter().any(|d| d.id == id)));
                         let name = match wm_state.get_untracked() {
                             WmState::Ready(m) => m
                                 .drafts
@@ -868,7 +870,12 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
                                 .map(|d| d.1),
                             _ => None,
                         };
-                        open_editor(id, name.unwrap_or_default());
+                        // Published, there is more to manage than its parts (P2.01).
+                        if draft {
+                            open_editor(id, name.unwrap_or_default());
+                        } else {
+                            managed.open_for.run(Some((id, name.unwrap_or_default())));
+                        }
                     })
                     on_retry=Callback::new(move |_| load_wm())
                     on_back=Callback::new(move |_| phone_tool.set(None)) />
@@ -877,6 +884,13 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
             <NewWorkshopSheet open=nw_open state=nw_state name=nw_name on_create=create_workshop />
         }
     };
+    // "Edit the workshop", on a published one's page.
+    Effect::new(move |_| {
+        if let Some((id, name)) = managed.edit.get() {
+            managed.edit.set(None);
+            open_editor(id, name);
+        }
+    });
     // Opening Workshop management, from the sidebar or the Manage tab, loads it.
     Effect::new(move |_| {
         if pc_section.get() == "workshop-management"
