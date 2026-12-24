@@ -188,6 +188,8 @@ Not connected yet:
 - **Write a reminder** needs the Inbox (phase 7), so the button is hidden until then. Nothing is sent to a borrower.
 - **Teams and projects of the app** come with phases 2 and 6.
 
+Next, from your remark on the grid (24 Dec): cards in a row get the same height, with the count on the bottom line, and the whole photo shows on white instead of being cut. Say so if you prefer photos that fill the box.
+
 ## To review: how Media switches views (you, 23 Dec)
 You said the buttons for To review and Hidden, and the ones inside Review, didn't follow our design. You were right:
 - **Boxes for everything:** a view, a link to another page and a real button all looked the same.
