@@ -523,9 +523,22 @@ fn Question(q: FormQuestion, #[prop(optional_no_strip)] answers: Option<Answers>
             .into_any()
         }
         "picture" => {
-            let caption = q.with_value(|q| q.settings.caption.clone());
+            let (picture, caption) =
+                q.with_value(|q| (q.settings.picture.clone(), q.settings.caption.clone()));
+            // The caption says what it is; without one, the kind does.
+            let bare = caption.is_none();
+            let alt = Signal::derive(move || {
+                if bare {
+                    t(lang(), "fb-kind-picture", None)
+                } else {
+                    String::new()
+                }
+            });
             view! {
                 <figure class="af-picture">
+                    {picture.map(|p| view! {
+                        <crate::screens::question_picture::QuestionPicture picture=p class="af-shown" alt=alt />
+                    })}
                     {caption.map(|c| view! {
                         <figcaption class="t-caption af-caption" dir="auto">{move || words(lang(), &c)}</figcaption>
                     })}
@@ -897,6 +910,7 @@ pub fn sample_all() -> Vec<FormQuestion> {
         q("time", "What time can you arrive?", false),
         FormQuestion {
             settings: QuestionSettings {
+                picture: Some("3".into()),
                 caption: Some(w("The circuit for the next question")),
                 ..Default::default()
             },

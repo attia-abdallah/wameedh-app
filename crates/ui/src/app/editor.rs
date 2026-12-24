@@ -58,6 +58,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
     let sessions = crate::screens::sessions::SessionsForm::new();
     let seats = crate::screens::seats::SeatsForm::new();
     let form = crate::screens::form_builder::FormBuilder::new();
+    super::form_pictures::start(nav, form, we_open);
     let publish = crate::screens::publish::PublishForm::new();
     let deleted_draft = RwSignal::new(None::<DeletedDraft>);
     // Who can fill the missing parts and who was asked; a failure just shows no tickets.

@@ -60,6 +60,7 @@ pub mod profile_questions;
 pub mod public_profile;
 pub mod publish;
 pub mod question_editor;
+pub mod question_picture;
 pub mod reorder;
 pub mod review;
 pub mod search;

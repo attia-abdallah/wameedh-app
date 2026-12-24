@@ -15,20 +15,23 @@ Read this first. Short on purpose; the main session updates it at every commit, 
 - Contacts (P7.04 to P7.06): the list, a contact's page, adding and editing, groups (the app admin writes a new one in the form), sharing with people and with titles, files.
 - Your pictures and videos, from Me (P8.10).
 - Logistics' inventory (P9.01, P9.02, P9.03, P9.08): the list and grid, an item, adding and editing, its photo, writing off, categories.
-- Last migrations applied (24 Dec): main's up to `my_pictures` (20261228010000), agent B's up to `contacts_titles_and_groups` (20261230130000). Agent A's three (`logistics_inventory`, `logistics_items`, `logistics_categories`, 20261231) are in the code and are applied once CI is green. Not tried yet: a real file leaving the real Drive, a real account deletion, an upload for specific people, a contact's file, an item's photo.
+- The picture or GIF between a form's questions (P1.20, P1.21): applied once CI is green (`question_pictures`, 20270101090000).
+- Ayoub's stock (24 Dec): 136 items, 134 photos (on the Drive) and 25 loans copied from his live database, counts compared, all equal. The loans stay; new ones are entered in the app. Private copy, mapping and photos in `local/ayoub-export-2026-12-24/` (`adapt.py`).
+- Last migrations applied (24 Dec): up to `logistics_categories` (20261231110000). Not tried yet: a real file leaving the real Drive, a real account deletion, an upload for specific people, a contact's file, a question's picture.
 
 ## Being built now
 | Who | Phase, screen | Branch | Folder |
 |---|---|---|---|
-| Main session | Phase 5's end: every Media state compared with Figma and the differences fixed, Delete pictures (P5.17) drawn in Figma; French and Frostlight checked; agent A's Inventory merged; now phase 5's Figma leftovers (Figma refuses its fonts now and then: retry) | `main` | the main folder |
-| Agent A | Phase 9, Logistics: the Inventory is merged; now Loans (P9.04 onward) | `worktree-agent-a70395a2a8cbb73a7` | `.claude/worktrees/agent-a70395a2a8cbb73a7` |
+| Main session | Phase 1's leftovers: a question's picture is done; now a close button on every side panel; next the Figma leftovers of phase 5, then session files and the editors for session content and instructors | `main` | the main folder |
+| Agent A | Phase 9, Logistics: the Inventory is live; now Loans (P9.04 to P9.07, P9.09), then your points of 24 Dec (Categories into the ⋯, own fields in the panel, field names offered, Add more, a number to type in Write off and its one-line meaning), then Add from a file (P9.10) | `worktree-agent-a70395a2a8cbb73a7` | `.claude/worktrees/agent-a70395a2a8cbb73a7` |
 | Agent B | Phase 7: Contacts is live, sharing with titles and new groups too. Official papers' list (P7.07) checked and approved, on the branch; now adding a paper, scans and status (P7.08), then the Archive is merged; then Timetables; tasks, meetings, Inbox (P2.14) last | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
 
 Migration dates: main 24 to 29 Dec 2026, agent B 30 Dec, agent A 31 Dec (`2026MMDD…`). Database test numbers: main 100 and up, agent A 80 to 89, agent B 90 to 99. Dev server ports: main 1420, agent A 1430, agent B 1440.
 
 ## Half done
 - **Phase 5, still to do:** Figma leftovers.
-- **Phase 1 leftovers:** a question's picture, session files, editors for session content and instructors, a few Figma frames.
+- **Ayoub's data:** once Loans is live, turn the team loans into groups with their members; then one last read of his database for what changed, and it is retired.
+- **Phase 1 leftovers:** session files, editors for session content and instructors, a few Figma frames.
 
 ## Waits for abdallah
 - The steps in "Steps only you can do" of `docs/for-abdallah.md`.

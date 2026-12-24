@@ -478,7 +478,9 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.20 Question editor | error, no file types | pc | 140:13741 | yes | 17 Dec: `#wf-qnotypes`; Formats picks several (the Select learnt to) |
 | P1.20 Question editor | saved | pc | 140:13998 | yes | 17 Dec: `#wf-qsaved` |
 | P1.20 Question editor | error, not saved | pc | 140:14253 | yes | 17 Dec: `#wf-qnotsaved`, the form's save error |
-| P1.20 Question editor | a picture or GIF | pc | 406:67175 | part | 17 Dec: `#wf-qpicture`: the caption in three languages and the note; the picture itself (Change, Remove) joins the uploads with P1.24, like Basics' artwork |
+| P1.20 Question editor | a picture or GIF | pc | 1035:178028 | yes | 24 Dec: `#wf-qpicture`, `-ar`, `-fr`, `-day`, `-phone`; compared. Redrawn with the caption in three languages (was 406:67175) |
+| P1.20 Question editor | picture: none yet, uploading, stopped, none chosen | pc | 1035:178235, 1035:178442, 1035:178654, 1035:178868 | yes | 24 Dec: `#wf-qpicturenone`, `#wf-qpictureuploading`, `#wf-qpicturestopped`, `#wf-qpicturemissing`; drawn 24 Dec; compared |
+| P1.20 Question editor | picture too big, not a picture | pc | not drawn | yes | 24 Dec: `#wf-qpicturebig` (F-413), `#wf-qpicturewrong` (F-415); the same row with other words |
 | P1.20 Question editor | one choice, auto-flag (17 Dec) | pc | 816:1435 | yes | 17 Dec: `#wf-qchoice`. Choices side by side in three languages; each keeps a value, so renaming a choice keeps the rule and earlier answers |
 | P1.20 Question editor | linear scale (17 Dec) | pc | 817:928 | yes | 17 Dec: `#wf-qscale` |
 | P1.20 Question editor | grid (17 Dec) | pc | 817:1311 | yes | 17 Dec: `#wf-qgrid`; a grid needs a row and a column |
@@ -486,7 +488,7 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.19 Form builder | questions missing a language (17 Dec) | pc | 818:203 | yes | 17 Dec: `#wf-languages`: the note above the list, "English only" at the end of their captions |
 | P1.21 Form preview | full | phone, pc | 59:4183 / 453:40340 | yes | 17 Dec: `#wf-preview`, `#wf-preview-phone`. Preview as applicant opens it from the builder; Back to the builder (the bar on a phone) and the arrow go back. The questions are a shared part P1.04 Apply will reuse |
 | P1.21 Form preview | long text | phone, pc | 140:14510 / 453:41294 | yes | 17 Dec: a long question wraps across the column; Figma's PC frame wraps it in a narrow strip, a drawing slip not followed |
-| P1.21 Form preview | with a picture | phone, pc | 406:67443 / 453:42234 | part | 17 Dec: the caption shows; the picture itself comes with the uploads (P1.24) |
+| P1.21 Form preview | with a picture | phone, pc | 406:67443 / 453:42234 | yes | 24 Dec: `#wf-previewpic`, `-phone`, `-ar-phone`; compared. The whole picture at its own shape, 480 high at most; Figma changed from the 190 high cut (24 Dec) |
 | P1.21 Form preview | every type (17 Dec) | pc | 823:1082 | yes | 17 Dec: `#wf-previewall`. Drawn first: only four types were drawn from the applicant's side. Date and time open the P1.16 sheet with one time (a date-only and a time-only sheet are to draw with P1.04). Choose a file shows the picked file's name and size; nothing is uploaded in a preview |
 | P1.22 Workshop management | full | phone, pc | 59:4226 / 453:43182 | yes | 16 Dec: `#wm-full`. Redrawn in Figma first (16 Dec): "In preparation" became Workshop management with New workshop and the drafts (a row names the missing part when only one is left); 21 Dec: the preparation tickets, under "Tickets for you" (was "for the media team": they go to people, not teams) |
 | P1.22 Workshop management | empty | phone, pc | 59:4266 / 453:43419 | yes | 16 Dec: `#wm-empty`. New copy: Nothing in preparation |

@@ -355,7 +355,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
             view! { <crate::screens::workshop_editor::WorkshopEditorPreview screen="wsc" state=state /> },
         );
     }
-    // address: #wf-{full,none,delete,notsaved,menu,languages,preview,previewall,qchoice,qfile,qgrid,qnoquestion,qnotsaved,qnotypes,qparagraph,qpicture,qsaved,qscale}[-ar|-fr][-day][-phone] | P1.19 Application form | Figma's Embedded Systems (59:3762) | lang day phone
+    // address: #wf-{full,none,delete,notsaved,menu,languages,preview,previewpic,previewall,qchoice,qfile,qgrid,qnoquestion,qnotsaved,qnotypes,qparagraph,qpicture,qpicturenone,qpictureuploading,qpicturestopped,qpicturebig,qpicturewrong,qpicturemissing,qsaved,qscale}[-ar|-fr][-day][-phone] | P1.19 Application form | Figma's Embedded Systems (59:3762) | lang day phone
     if let Some(state) = asked.state("#wf-", "full") {
         return shown(
             view! { <crate::screens::workshop_editor::WorkshopEditorPreview screen="wf" state=state /> },

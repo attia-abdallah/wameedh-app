@@ -11,6 +11,9 @@
 //! gives up a photo whose item was not added.
 //! `{ "purpose": "workshop_artwork", "drive_id" }` records a workshop's picture (P1.13), and
 //! `{ "purpose": "workshop_artwork_remove", "workshop" }` takes it away; both answer `{ "picture" }`.
+//! `{ "purpose": "question_picture", "drive_id" }` records the picture between a form's questions
+//! (P1.20), answering `{ "picture" }`; `{ "purpose": "question_pictures_tidy", "workshop",
+//! "pictures" }` sends those no question shows any more to the trash.
 //! `{ "purpose": "contact_file", "drive_id" }` records a contact's file (P7.06), answering
 //! `{ "file" }`; `{ "purpose": "contact_files_tidy", "files" }` sends what no contact has any
 //! more to the trash; `{ "purpose": "contact_delete", "contact" }` deletes a contact and its
@@ -21,7 +24,7 @@ use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
 use wameedh_server::drive::Drive;
 use wameedh_server::{
     BAD_REQUEST, Fail, Service, application, contacts, font, http, json_response, logistics, media,
-    origin_of, photo, read_json_of, serve, signed_in, workshop,
+    origin_of, photo, question, read_json_of, serve, signed_in, workshop,
 };
 
 #[tokio::main]
@@ -75,6 +78,12 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
         let drive = Drive::connect(&client).await?;
         let db = Service::new(&client)?;
         let v = workshop::remove(&drive, &db, &person, &d.workshop).await?;
+        return json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
+    }
+    if body.purpose == "question_pictures_tidy" {
+        let t: question::Tidy = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
+        let db = Service::new(&client)?;
+        let v = question::tidy(&client, &db, &person, &t).await?;
         return json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
     }
     if body.purpose == "contact_files_tidy" {
@@ -131,6 +140,7 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
         }
         "application_file" => application::finish(&drive, &db, &person, id).await,
         "contact_file" => contacts::finish(&drive, &db, &person, id).await,
+        "question_picture" => question::finish(&drive, &db, &person, id).await,
         "workshop_artwork" => workshop::finish(&drive, &db, &person, id).await,
         _ => return Err(BAD_REQUEST),
     };
