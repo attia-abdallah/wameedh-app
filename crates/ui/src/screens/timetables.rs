@@ -438,6 +438,44 @@ fn beside(of_day: &[Class]) -> Vec<(usize, usize)> {
 /// The pixels an hour takes in the week.
 const HOUR: f64 = 44.0;
 
+/// Where a long word may be cut, with a hyphen: before the consonant that opens a syllable
+/// ("Microcontrol-lers"), as English and French both do. Arabic never cuts a word.
+pub fn hyphened(text: &str) -> String {
+    let vowel = |c: char| {
+        "aeiouyàâäéèêëîïôöùûüœ".contains(c.to_ascii_lowercase()) || "ÀÂÉÈÊËÎÏÔÙÛŒ".contains(c)
+    };
+    let latin = |c: char| c.is_alphabetic() && u32::from(c) < 0x250;
+    text.split_inclusive(|c: char| !c.is_alphabetic())
+        .map(|word| {
+            let w: Vec<char> = word.chars().collect();
+            let long = w.iter().filter(|c| c.is_alphabetic()).count();
+            if long < 10 || !w.iter().all(|c| latin(*c) || !c.is_alphabetic()) {
+                return word.to_string();
+            }
+            let mut out = String::new();
+            for (i, c) in w.iter().enumerate() {
+                // A syllable opens on a consonant with a vowel after it, or on a pair said as one.
+                let next = w.get(i + 1).copied().unwrap_or(' ');
+                let after = w.get(i + 2).copied().unwrap_or(' ');
+                let pair = |a: char, b: char| {
+                    let (a, b) = (a.to_ascii_lowercase(), b.to_ascii_lowercase());
+                    ("bcdfgptv".contains(a) && (b == 'r' || (b == 'l' && !"dtv".contains(a))))
+                        || (b == 'h' && "cpst".contains(a))
+                        || (a == 'g' && b == 'n')
+                };
+                let opens = !vowel(*c)
+                    && ((vowel(next) && !(i > 0 && pair(w[i - 1], *c)))
+                        || (pair(*c, next) && vowel(after)));
+                if i >= 3 && i + 4 <= long && opens && w[..i].iter().any(|c| vowel(*c)) {
+                    out.push('\u{ad}');
+                }
+                out.push(*c);
+            }
+            out
+        })
+        .collect()
+}
+
 /// The week: a column a day, each session as long as it lasts.
 #[component]
 pub fn Week(
@@ -478,7 +516,7 @@ pub fn Week(
                     let time = format!("\u{2066}{}\u{2013}{}\u{2069}", c.from, c.to);
                     let said = joined(lang, &[Some(&c.subject), Some(&time), Some(&class_line(lang, &c)).filter(|l| !l.is_empty()).map(|x| x.as_str())]);
                     let inside = view! {
-                        <span class="t-label tt-subject" dir="auto">{c.subject.clone()}</span>
+                        <span class="t-label tt-subject" dir="auto">{hyphened(&c.subject)}</span>
                         <span class="t-caption tt-what">{class_line(lang, &c)}</span>
                     };
                     match on_open {
@@ -1616,6 +1654,19 @@ mod tests {
         assert_eq!(says("winter", Lang::En), "Fri 18 Dec to Sat 2 Jan");
         assert_eq!(says("winter", Lang::Fr), "Ven. 18 déc. à sam. 2 janv.");
         assert_eq!(says("ramadan", Lang::En), "About Mon 8 Feb to Tue 9 Mar");
+    }
+
+    #[test]
+    fn long_words_are_cut_with_a_hyphen() {
+        let cut = |w: &str| hyphened(w).replace('\u{ad}', "-");
+        assert_eq!(
+            cut("Microcontrollers"),
+            "Mic-ro-con-trol-lers".replacen("Mic-ro", "Micro", 1)
+        );
+        assert_eq!(cut("Électromagnétisme"), "Élec-tro-ma-gné-tisme");
+        assert_eq!(cut("Analog electronics"), "Analog elec-tro-nics");
+        assert_eq!(cut("Maths 3"), "Maths 3");
+        assert_eq!(cut("المتحكمات الدقيقة"), "المتحكمات الدقيقة");
     }
 
     #[test]
