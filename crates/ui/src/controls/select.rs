@@ -28,6 +28,12 @@ pub fn Select(
     /// Several can be picked: `value` holds them joined by `MANY_SEP`, the box lists them.
     #[prop(optional)]
     many: bool,
+    /// Picking a row runs this instead of writing `value`, which stays the row ticked.
+    #[prop(optional)]
+    on_pick: Option<Callback<String>>,
+    /// What the box says instead of the chosen row's words.
+    #[prop(optional, into)]
+    shown: Signal<Option<String>>,
 ) -> impl IntoView {
     let id = next_id("select");
     let note_id = format!("{id}-note");
@@ -43,6 +49,9 @@ pub fn Select(
             .collect::<Vec<_>>()
     });
     let chosen = move || {
+        if let Some(s) = shown.get() {
+            return s;
+        }
         let v = value.get();
         if many {
             let picked = super::menu::split_many(&v);
@@ -82,7 +91,14 @@ pub fn Select(
                     <span class="field-input">{chosen}</span>
                     <IconView icon=Icon::ChevronDown size=20 />
                 </button>
-                <ChoiceMenu title=label options=pairs value=value open=open phone=phone wide=true many=many />
+                {match on_pick {
+                    Some(run) => view! {
+                        <ChoiceMenu title=label options=pairs value=value open=open phone=phone wide=true on_pick=run />
+                    }.into_any(),
+                    None => view! {
+                        <ChoiceMenu title=label options=pairs value=value open=open phone=phone wide=true many=many />
+                    }.into_any(),
+                }}
             </div>
             <Show when=has_error>
                 <p id=note_id.clone() class="field-note t-caption field-note-error">{move || error.get()}</p>

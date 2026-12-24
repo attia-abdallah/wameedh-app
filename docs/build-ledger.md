@@ -527,6 +527,9 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.02 Upload | 1 photographer list | phone, pc | 171:21089 / 171:21201 | yes | 22 Dec: the usual choice menu; not compared side by side |
 | P5.02 Upload | 1 photographer other | phone, pc | 171:21149 / 171:21354 | yes | 22 Dec: `#upload-other-phone`; 24 Dec: `#upload-other`, the name now takes the whole row on PC |
 | P5.02 Upload | 1 photographer typing | phone, pc | 979:243369 / 979:243437 (ar 979:243607 / 979:243675, fr 979:243845 / 979:243913) | yes | 24 Dec: `#upload-typing`. Members, then names typed before |
+| P5.02 Upload | 1 who can see, list | phone | 983:62230 | yes | 24 Dec: "Specific people" is the last answer; pressed through on PC and phone |
+| P5.02 Upload | 1 specific people | phone, pc | 983:62279 / 983:62483 (ar 983:62371, fr 983:62427 / 983:62571) | yes | 24 Dec: `#upload-people`. The same sheet opens from Review and a picture. The field is lit, as typing starts there |
+| P5.02 Upload | 1 specific people chosen | phone, pc | 983:62335 / 983:62532 | yes | 24 Dec: `#upload-peoplechosen` |
 | P5.02 Upload | error, no album | phone | 160:1411 | yes | 22 Dec: `#upload-noalbum-phone`. Says "Choose an album"; the drawing carried another screen’s words |
 | P5.02 Upload | 2 chosen | phone, pc | 160:1186 / 161:1812 | yes | 22 Dec: `#upload-check` |
 | P5.02 Upload | dragging over | pc | 161:3228 | yes | 22 Dec: `#upload-over` |
@@ -557,6 +560,7 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.04 Picture | loading | phone, pc | 163:4263 / 163:4641 | yes | 22 Dec: `#picture-loading`; PC compared. The name and count show once they are known |
 | P5.04 Picture | not found | phone, pc | 163:4338 / 163:4823 | yes | 22 Dec: `#picture-gone`; PC seen, not compared side by side |
 | P5.04 Picture | who can see it, saved | phone | 163:4403 | yes | 22 Dec: `#picture-saved`; not compared side by side |
+| P5.04 Picture | specific people, saved | phone | 983:62620 (ar 985:62864, fr 985:62897) | yes | 24 Dec: `#picture-savedpeople`; PC shows the names in the field |
 | P5.04 Picture | error, not saved | phone, pc | 163:4461 / 163:4991 | yes | 22 Dec: `#picture-unsaved`; PC seen, not compared side by side |
 | P5.04 Picture | offline | phone | 163:4521 | yes | 22 Dec: `#picture-offline`; built from the frame’s words, seen, not compared side by side |
 | P5.04 Picture | hidden | phone | 163:4581 | yes | 22 Dec: `#picture-hidden`; not compared side by side |

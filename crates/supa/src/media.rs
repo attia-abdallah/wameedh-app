@@ -116,7 +116,7 @@ pub struct Folder {
     pub people: Vec<FolderPerson>,
 }
 
-/// A folder on the way down to another.
+/// Something with a name: a folder on the way down to another, a person picked.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 pub struct Step {
     pub id: String,
@@ -222,9 +222,12 @@ pub struct ReviewItem {
     pub rating: Option<String>,
     #[serde(default)]
     pub hidden: bool,
-    /// "album", "board", "media" or "admin".
+    /// "album", "board", "media", "admin" or "people".
     #[serde(default)]
     pub shared_with: String,
+    /// Who sees it when that is "people".
+    #[serde(default)]
+    pub seen_by: Vec<Step>,
     #[serde(default)]
     pub comment: Option<String>,
     /// Who is on it, for whoever runs Media.
@@ -377,8 +380,10 @@ pub struct UploadForm {
 pub struct UploadPlace {
     pub album: String,
     pub session: Option<String>,
-    /// "album", "board", "media" or "admin".
+    /// "album", "board", "media", "admin" or "people".
     pub shared_with: String,
+    /// Their ids, when that is "people".
+    pub seen_by: Vec<String>,
     pub photographer: Option<String>,
     pub photographer_name: Option<String>,
 }
@@ -634,7 +639,7 @@ impl Supa {
             "drive/complete",
             json!({ "purpose": "media", "drive_id": drive_id, "seconds": seconds, "thumb": thumb,
                 "photographer": place.photographer, "photographer_name": place.photographer_name,
-                "shared_with": place.shared_with }),
+                "shared_with": place.shared_with, "seen_by": place.seen_by }),
         )
         .await?;
         Ok(())

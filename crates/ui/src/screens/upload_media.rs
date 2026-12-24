@@ -8,7 +8,7 @@ use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
-use wameedh_supa::media::{TeamMember, UploadForm, UploadPlace};
+use wameedh_supa::media::{Step as Named, TeamMember, UploadForm, UploadPlace};
 use wameedh_supa::people::FoundPerson;
 use wasm_bindgen::JsCast;
 use wasm_bindgen::prelude::wasm_bindgen;
@@ -23,6 +23,7 @@ use crate::screens::media::length;
 use crate::screens::no_posts::Finder;
 use crate::screens::search::plain;
 use crate::screens::tagging::FoundPeople;
+use crate::screens::who_sees::{PEOPLE, SeenBy, SeenBySheet, seen_names, who_sees};
 use crate::shared::drive::{percent, send};
 use crate::shared::load::Load;
 
@@ -117,6 +118,9 @@ pub struct Uploads {
     pub album: RwSignal<String>,
     pub session: RwSignal<String>,
     pub shared: RwSignal<String>,
+    /// Who sees them, for specific people.
+    pub seen_by: RwSignal<Vec<Named>>,
+    pub seen: SeenBy,
     /// A person's id, or "other".
     pub photographer: RwSignal<String>,
     /// Under Other: the name typed, and the members it finds.
@@ -192,6 +196,8 @@ impl Uploads {
             album: RwSignal::new(String::new()),
             session: RwSignal::new(String::new()),
             shared: RwSignal::new("album".into()),
+            seen_by: RwSignal::new(Vec::new()),
+            seen: SeenBy::new(),
             photographer: RwSignal::new(String::new()),
             other: Finder::new(),
             member: RwSignal::new(None),
@@ -352,6 +358,12 @@ impl Uploads {
             album: self.album.get_untracked(),
             session: (!session.is_empty()).then_some(session),
             shared_with: self.shared.get_untracked(),
+            seen_by: if self.shared.with_untracked(|v| v == PEOPLE) {
+                self.seen_by
+                    .with_untracked(|l| l.iter().map(|p| p.id.clone()).collect())
+            } else {
+                Vec::new()
+            },
             photographer: (by != "other" && !by.is_empty()).then(|| by.clone()),
             photographer_name: (by == "other")
                 .then(|| self.other.words.get_untracked().trim().to_string())
@@ -686,25 +698,21 @@ pub fn UploadMedia(
     let who = Signal::derive(move || {
         let lang = ui.lang.get();
         let of_workshop = u.chosen().is_none_or(|a| a.kind == "workshop");
-        [
-            (
-                "album",
-                if of_workshop {
-                    "mu-see-workshop"
-                } else {
-                    "mu-see-album"
-                },
-            ),
-            ("board", "mu-see-board"),
-            ("media", "mu-see-media"),
-            ("admin", "mu-see-admin"),
-        ]
-        .into_iter()
-        .map(|(v, k)| SelectOption {
-            value: v.into(),
-            label: t(lang, k, None),
-        })
-        .collect::<Vec<_>>()
+        who_sees(lang, of_workshop)
+            .into_iter()
+            .map(|(value, label)| SelectOption { value, label })
+            .collect::<Vec<_>>()
+    });
+    let pick_who = Callback::new(move |v: String| {
+        if v == PEOPLE {
+            u.seen.show(u.seen_by.get_untracked());
+        } else {
+            u.shared.set(v);
+        }
+    });
+    let seen_names = Signal::derive(move || {
+        let people = u.seen_by.get();
+        u.shared.with(|v| seen_names(ui.lang.get(), v, &people))
     });
     let team = Signal::derive(move || {
         let lang = ui.lang.get();
@@ -771,7 +779,11 @@ pub fn UploadMedia(
                 <Show when=move || has_sessions.get()>
                     <Select label=tr("mu-session") options=sessions value=u.session />
                 </Show>
-                <Select label=tr("mu-who") options=who value=u.shared />
+                <Select label=tr("mu-who") options=who value=u.shared on_pick=pick_who shown=seen_names />
+                <SeenBySheet seen=u.seen title=tr("mu-who") on_save=Callback::new(move |people| {
+                    u.seen_by.set(people);
+                    u.shared.set(PEOPLE.into());
+                }) />
                 <Select label=tr("mu-photographer") options=team value=u.photographer />
                 <Show when=move || u.photographer.with(|p| p == "other")>
                     <div class="np-find mu-other">
@@ -1201,9 +1213,35 @@ pub fn UploadPreview(state: String) -> impl IntoView {
     if state == "done" {
         u.shared.set("media".into());
     }
+    if matches!(state.as_str(), "people" | "peoplechosen") {
+        let people = if ui.lang.get_untracked() == Lang::Ar {
+            [("n", "نور حداد"), ("r", "رانيا سعيدي")]
+        } else {
+            [("n", "Nour Haddad"), ("r", "Rania Saidi")]
+        }
+        .map(|(id, name)| Named {
+            id: id.into(),
+            name: name.into(),
+        })
+        .to_vec();
+        if state == "people" {
+            u.seen.show(people);
+        } else {
+            u.shared.set(PEOPLE.into());
+            u.seen_by.set(people);
+        }
+    }
     let where_ = matches!(
         state.as_str(),
-        "where" | "noalbum" | "other" | "typing" | "over" | "loading" | "error"
+        "where"
+            | "noalbum"
+            | "other"
+            | "typing"
+            | "people"
+            | "peoplechosen"
+            | "over"
+            | "loading"
+            | "error"
     );
     let wide = pc.get_untracked();
     if !where_ {

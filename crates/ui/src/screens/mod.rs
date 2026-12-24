@@ -67,6 +67,7 @@ pub mod upload_limits;
 pub mod upload_media;
 pub mod verify_email;
 pub mod video;
+pub mod who_sees;
 pub mod workshop_editor;
 pub mod workshop_management;
 pub mod workshop_options;

@@ -362,6 +362,7 @@ pub fn start(
         load_ms();
     });
     let mu = Uploads::new();
+    answer(account, mu.seen.finder, move || mu.seen.open.get());
     let mu_open = RwSignal::new(false);
     answer(account, mu.other, move || {
         mu.photographer.with(|p| p == "other")
@@ -410,6 +411,8 @@ pub fn start(
             mu.again();
             mu.photographer.set(String::new());
             mu.member.set(None);
+            mu.shared.set("album".into());
+            mu.seen_by.set(Vec::new());
             mu.other.words.set(String::new());
             mu.album.set(String::new());
             mu_open.set(false);
@@ -417,6 +420,7 @@ pub fn start(
         who
     });
     let rv = Reviews::new();
+    answer(account, rv.seen.finder, move || rv.seen.open.get());
     // The album and session under review; no album is the newest that waits.
     let rv_open = RwSignal::new(None::<(Option<String>, Option<String>)>);
     let rv_asked = StoredValue::new(Vec::<String>::new());
@@ -466,6 +470,7 @@ pub fn start(
     };
     // P5.04 Picture: the one open, and those already looked at, so going back is instant.
     let pi = Pictures::new();
+    answer(account, pi.seen.finder, move || pi.seen.open.get());
     let pi_kept = StoredValue::new(std::collections::HashMap::<
         String,
         wameedh_supa::media::Picture,

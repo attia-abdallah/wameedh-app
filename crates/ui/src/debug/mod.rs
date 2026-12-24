@@ -205,7 +205,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#np-", "full") {
         return shown(view! { <crate::screens::no_posts::NoPostsPreview state=state /> });
     }
-    // address: #picture-{full,member,unknown,loading,gone,saved,unsaved,offline,hidden,video,playing,lost,bad,tagadded,tagfound,tagguest,tagnobody,tagpeople,tagshort,tagtype,tagwaits}[-ar|-fr][-day][-phone] | P5.04 Picture | Figma's picture, the 18th of 61 (163:3703) | lang day phone
+    // address: #picture-{full,member,unknown,loading,gone,saved,savedpeople,unsaved,offline,hidden,video,playing,lost,bad,tagadded,tagfound,tagguest,tagnobody,tagpeople,tagshort,tagtype,tagwaits}[-ar|-fr][-day][-phone] | P5.04 Picture | Figma's picture, the 18th of 61 (163:3703) | lang day phone
     if let Some(state) = asked.state("#picture-", "full") {
         return shown(view! { <crate::screens::picture::PicturePreview state=state /> });
     }
@@ -217,7 +217,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#review-", "full") {
         return shown(view! { <crate::screens::review::ReviewPreview state=state /> });
     }
-    // address: #upload-{where,noalbum,other,typing,over,check,big,wrong,going,video,failed,drive,offline,done,member,loading,error}[-ar|-fr][-day][-phone] | P5.02 Upload pictures | Figma's 12 pictures (160:1138) and 7 files (161:1353) | lang day phone
+    // address: #upload-{where,noalbum,other,typing,over,check,big,wrong,going,video,failed,drive,offline,done,member,loading,error,people,peoplechosen}[-ar|-fr][-day][-phone] | P5.02 Upload pictures | Figma's 12 pictures (160:1138) and 7 files (161:1353) | lang day phone
     if let Some(state) = asked.state("#upload-", "where") {
         return shown(view! { <crate::screens::upload_media::UploadPreview state=state /> });
     }

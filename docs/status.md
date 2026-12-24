@@ -15,14 +15,14 @@ Read this first. Short on purpose; the main session updates it at every commit, 
 ## Being built now
 | Who | Phase, screen | Branch | Folder |
 |---|---|---|---|
-| Main session | Phase 5: any member as photographer is built and committed, not pushed (migration `media_photographer`, 20261226010000, not applied); now "Specific people" for who can see, then both are pushed together | `main` | the main folder |
-| Agent A | Phase 9, Logistics: started 23 Dec, P9.01 Inventory checked and approved, now P9.02 the item page, adding and editing, categories; then the inventory is merged | `worktree-agent-a70395a2a8cbb73a7` | `.claude/worktrees/agent-a70395a2a8cbb73a7` |
-| Agent B | Phase 7: Contacts (P7.04, P7.05, P7.06) checked and approved; now updating from main and adding "A file", then Contacts is merged. After it: Archive, Timetables; tasks, meetings, Inbox (P2.14) last. Its migration takes the club-wide contacts power from Sponsoring and External relations: nobody held either title on 23 Dec, look again before applying | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
+| Main session | Phase 5: any member as photographer and "Specific people" for who can see are pushed, checks running; migrations `media_photographer` (20261226010000) and `media_seen_by` (20261227010000) to apply once green. Now merging Contacts | `main` | the main folder |
+| Agent A | Phase 9, Logistics: started 23 Dec, P9.01 Inventory checked and approved, the item page, adding and editing and categories are built, last checks running; then the inventory is merged | `worktree-agent-a70395a2a8cbb73a7` | `.claude/worktrees/agent-a70395a2a8cbb73a7` |
+| Agent B | Phase 7: Contacts (P7.04, P7.05, P7.06) checked and approved; "A file" done too (5bc4a3b), stopped until Contacts is merged. After it: Archive, Timetables; tasks, meetings, Inbox (P2.14) last. Its migration takes the club-wide contacts power from Sponsoring and External relations: nobody held either title on 23 Dec, look again before applying | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
 
-Migration dates: main 24 to 29 Dec 2026, agent B 30 Dec, agent A 31 Dec (`2026MMDD…`). Database test numbers: main 76 to 79, agent A 80 to 89, agent B 90 to 99. Dev server ports: main 1420, agent A 1430, agent B 1440.
+Migration dates: main 24 to 29 Dec 2026, agent B 30 Dec, agent A 31 Dec (`2026MMDD…`). Database test numbers: main 100 and up, agent A 80 to 89, agent B 90 to 99. Dev server ports: main 1420, agent A 1430, agent B 1440.
 
 ## Half done
-- **Phase 5, still to do after Folders:** any member as photographer; "Specific people" for who can see; Media's ⋯ pages as redrawn (tags to confirm, no posts, upload limits beside the album list on PC); search from a tagged person; French and Frostlight checks of the whole phase; Figma leftovers.
+- **Phase 5, still to do after Folders:** Media's ⋯ pages as redrawn (tags to confirm, no posts, upload limits beside the album list on PC); search from a tagged person; French and Frostlight checks of the whole phase; Figma leftovers.
 - **Phase 1 leftovers:** a question's picture, session files, editors for session content and instructors, a few Figma frames.
 
 ## Waits for abdallah

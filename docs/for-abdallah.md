@@ -248,7 +248,11 @@ Decisions taken (overrule any):
   - Who: whoever can rate and hide it (the pictures power, edit). The audit log says who deleted it.
   - Not in Figma yet: Figma refused to load its fonts all evening; the frames are to draw. Not tried yet with real files on Drive.
 - **The pages behind the ⋯ menu** (people who don't want to appear, upload limits) brought to the same style as the new views (you, 23 Dec).
-- **Who can see it: Specific people,** chosen by name. Today it's everyone who sees the album, the board, the media team or the app admin.
+- **Who can see it: Specific people,** chosen by name (you, 23 Dec). **Built 24 Dec,** in Upload, in Review and on a picture:
+  - It's the last answer of "Who can see it". It opens a small sheet: search a member, add as many as you want, take one off with the cross, Save. Their names then show in the box.
+  - Decided by the agent: the media team still sees the picture, as with the other answers, and the sheet says so once saved. The people you pick see it once it's reviewed and not hidden, even when they couldn't see that workshop. They don't see who else was picked.
+  - At least one person, 200 at most. Choosing another answer empties the list.
+  - Drawn in Figma first (P5.02 and P5.04, three languages). To see: `#upload-people`, `#upload-peoplechosen`, `#picture-savedpeople` (add `-phone`, `-ar`, `-fr`).
 
 ## To review: searching pictures (P5.13, 23 Dec)
 The field at the top of Media finds pictures by workshop, session, date or person. Pick one and its pictures show; pick another and choose All of them or Any of them. Dates work as you'd say them: "6 dec", "6 déc", "6 ديسمبر" or "6/12".

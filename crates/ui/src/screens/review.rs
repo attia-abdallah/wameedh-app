@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use wameedh_core::date::Day;
 use wameedh_core::{ErrorCode, Lang};
-use wameedh_supa::media::{Review, ReviewItem, Tile};
+use wameedh_supa::media::{Review, ReviewItem, Step, Tile};
 use wasm_bindgen::JsCast;
 
 use crate::app::Ui;
@@ -26,6 +26,7 @@ use crate::screens::media::{MediaTile, Thumbs};
 use crate::screens::media_filter::{Chosen, Filter, MediaFilter};
 use crate::screens::tagging::{NoPostsNotes, OnPicture, TagSheet, Tagging, some_names};
 use crate::screens::video::{Originals, VideoPlayer};
+use crate::screens::who_sees::{PEOPLE, SeenBy, SeenBySheet, seen_names, who_sees};
 use crate::shared::load::Load;
 
 pub type ReviewState = Load<Option<Review>>;
@@ -51,6 +52,7 @@ pub struct Reviews {
     pub queue: RwSignal<Vec<Mark>>,
     /// The last try failed with this code; it is tried again by itself.
     pub failed: RwSignal<Option<String>>,
+    pub seen: SeenBy,
     sending: StoredValue<bool>,
 }
 
@@ -69,6 +71,11 @@ pub fn apply(items: &mut [ReviewItem], mark: &Mark) {
         }
         if let Some(w) = mark.change.get("shared_with").and_then(Value::as_str) {
             i.shared_with = w.to_string();
+            i.seen_by = mark
+                .change
+                .get("seen_by")
+                .and_then(|p| serde_json::from_value(p.clone()).ok())
+                .unwrap_or_default();
         }
         if let Some(c) = mark.change.get("comment") {
             i.comment = c.as_str().filter(|c| !c.is_empty()).map(str::to_string);
@@ -116,6 +123,7 @@ impl Reviews {
             state: RwSignal::new(ReviewState::Loading),
             queue: RwSignal::new(Vec::new()),
             failed: RwSignal::new(None),
+            seen: SeenBy::new(),
             sending: StoredValue::new(false),
         }
     }
@@ -236,24 +244,6 @@ pub(crate) fn local(at: &str) -> Option<(Day, String)> {
 pub(crate) fn taken(lang: Lang, at: &str) -> Option<String> {
     let (day, time) = local(at)?;
     Some(format!("{} {time}", day.short_with_weekday(lang)))
-}
-
-/// The four answers to "Who can see it".
-pub(crate) fn who_sees(lang: Lang, of_workshop: bool) -> Vec<(String, String)> {
-    let album = if of_workshop {
-        "mu-see-workshop"
-    } else {
-        "mu-see-album"
-    };
-    [
-        ("album", album),
-        ("board", "mu-see-board"),
-        ("media", "mu-see-media"),
-        ("admin", "mu-see-admin"),
-    ]
-    .into_iter()
-    .map(|(v, k)| (v.to_string(), t(lang, k, None)))
-    .collect()
 }
 
 pub(crate) const RATINGS: [(&str, &str); 4] =
@@ -413,15 +403,31 @@ pub fn ReviewScreen(
         }
         id
     });
-    Effect::new(move |_| {
-        let v = shared.get();
-        if let Some(i) = now.get_untracked()
-            && !v.is_empty()
-            && v != i.shared_with
-        {
+    let pick_who = Callback::new(move |v: String| {
+        let Some(i) = now.get_untracked() else {
+            return;
+        };
+        if v == PEOPLE {
+            reviews.seen.show(i.seen_by);
+        } else if v != i.shared_with {
             push(vec![i.id], json!({ "shared_with": v }));
         }
     });
+    let seen_names = Signal::derive(move || {
+        now.with(|i| {
+            i.as_ref()
+                .and_then(|i| seen_names(ui.lang.get(), &i.shared_with, &i.seen_by))
+        })
+    });
+    let seen_sheet = move || {
+        view! {
+            <SeenBySheet seen=reviews.seen title=tr("rv-who") on_save=Callback::new(move |people: Vec<Step>| {
+                if let Some(i) = now.get_untracked() {
+                    push(vec![i.id], json!({ "shared_with": PEOPLE, "seen_by": people }));
+                }
+            }) />
+        }
+    };
     on_cleanup(save_comment);
     // The one open is still among those chosen, or the first of them opens.
     Effect::new(move |was: Option<Chosen>| {
@@ -1044,7 +1050,8 @@ pub fn ReviewScreen(
                             None => at,
                         }
                     })}</p>
-                    <Select label=tr("rv-who") options=options value=shared />
+                    <Select label=tr("rv-who") options=options value=shared on_pick=pick_who shown=seen_names />
+                    {seen_sheet}
                     <OnPicture people=people on_tag=tag_now />
                     {tag_sheet}
                     {comment_field()}
@@ -1223,6 +1230,9 @@ pub fn ReviewScreen(
     if phone {
         let menu = RwSignal::new(false);
         let who_now = Signal::derive(move || {
+            if let Some(names) = seen_names.get() {
+                return names;
+            }
             let v = shared.get();
             who.get()
                 .into_iter()
@@ -1272,7 +1282,8 @@ pub fn ReviewScreen(
                         <div class="rv-rows">
                             <ListRow title=tr("rv-who") caption=who_now end=RowEnd::Chevron
                                 on_click=Callback::new(move |_| menu.set(true)) />
-                            <ChoiceMenu title=tr("rv-who") options=who value=shared open=menu phone=true />
+                            <ChoiceMenu title=tr("rv-who") options=who value=shared open=menu phone=true on_pick=pick_who />
+                            {seen_sheet}
                             <Show when=move || !people.with(Vec::is_empty)>
                                 <ListRow title=tr("tg-on") end=RowEnd::Chevron on_click=tag_now
                                     caption=Signal::derive(move || people.with(|p| some_names(ui.lang.get(), p, 2))) />
@@ -1388,6 +1399,7 @@ pub fn ReviewPreview(state: String) -> impl IntoView {
                 }),
                 hidden: state == "hidden" && n == 17,
                 shared_with: "album".into(),
+                seen_by: Vec::new(),
                 comment: (state == "comment" && n == 17)
                     .then(|| "Crop the left side for the workshop page".into()),
                 size: Some(4_000_000),
@@ -1491,6 +1503,7 @@ mod tests {
             rating: rating.map(str::to_string),
             hidden,
             shared_with: "album".into(),
+            seen_by: Vec::new(),
             comment: None,
             people: Vec::new(),
         }

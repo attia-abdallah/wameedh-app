@@ -6,7 +6,7 @@
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::{ErrorCode, Lang};
-use wameedh_supa::media::Tagged;
+use wameedh_supa::media::{Step, Tagged};
 use wameedh_supa::people::FoundPerson;
 
 use crate::app::Ui;
@@ -38,19 +38,18 @@ pub struct Tagging {
 /// "Amina Belkacem, Yanis Amrani, Lina Haddad and 3 more".
 /// `keep` names are shown; one more than that is written too, as "and 1 more" is as long.
 pub fn some_names(lang: Lang, people: &[Tagged], keep: usize) -> String {
+    let names: Vec<_> = people.iter().map(|p| p.name.clone()).collect();
+    names_line(lang, &names, keep)
+}
+
+pub fn names_line(lang: Lang, names: &[String], keep: usize) -> String {
     let comma = t(lang, "rv-comma", None);
-    let join = |p: &[Tagged]| {
-        p.iter()
-            .map(|p| p.name.clone())
-            .collect::<Vec<_>>()
-            .join(&comma)
-    };
-    if people.len() <= keep + 1 {
-        return join(people);
+    if names.len() <= keep + 1 {
+        return names.join(&comma);
     }
     let mut a = FluentArgs::new();
-    a.set("names", join(&people[..keep]));
-    a.set("n", (people.len() - keep) as u32);
+    a.set("names", names[..keep].join(&comma));
+    a.set("n", (names.len() - keep) as u32);
     t(lang, "tg-more", Some(&a))
 }
 
@@ -180,6 +179,60 @@ pub(crate) fn PersonSearch(
                 view! { <FoundPeople found=found on_pick=on_pick /> }.into_any()
             }}
         </div>
+    }
+}
+
+/// People picked one by one: the search, then each of them with a way to take them off.
+#[component]
+pub(crate) fn PeopleField(
+    finder: Finder,
+    people: RwSignal<Vec<Step>>,
+    /// The sheet it is on, when typing starts here as soon as it opens.
+    #[prop(optional)]
+    focus: Option<RwSignal<bool>>,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let pick = Callback::new(move |p: FoundPerson| {
+        people.update(|l| {
+            if !l.iter().any(|x| x.id == p.id) {
+                l.push(Step {
+                    id: p.id,
+                    name: p.name,
+                });
+            }
+        });
+        finder.words.set(String::new());
+        finder.found.set(Vec::new());
+    });
+    let first = Callback::new(move |_: ()| {
+        if let Some(p) = finder.found.get_untracked().into_iter().next() {
+            pick.run(p);
+        }
+    });
+    let picked = move || {
+        let list = people.get();
+        (!list.is_empty()).then(|| {
+            let rows = list.into_iter().map(|p| {
+                let mut a = FluentArgs::new();
+                a.set("name", p.name.clone());
+                view! {
+                    <div class="tg-row">
+                        <span class="t-body">{p.name}</span>
+                        <button type="button" class="tg-off" aria-label=t(ui.lang.get(), "mf-without", Some(&a))
+                            on:click=move |_| people.update(|l| l.retain(|x| x.id != p.id))>
+                            <IconView icon=Icon::Close size=19 />
+                        </button>
+                    </div>
+                }
+            }).collect_view();
+            view! { <div class="fd-people">{rows}</div> }
+        })
+    };
+    view! {
+        <PersonSearch finder=finder label=tr("fd-people") help=tr("np-find-help") free=false
+            on_pick=pick on_enter=first open=focus.unwrap_or_else(|| RwSignal::new(false)) />
+        {picked}
     }
 }
 
