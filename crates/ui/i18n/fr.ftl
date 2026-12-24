@@ -2345,7 +2345,6 @@ inv-pdf = Exporter en PDF
 inv-csv = Exporter en CSV
 inv-from-file = Ajouter depuis un fichier
 inv-template = Télécharger le modèle
-inv-view = Liste ou grille
 inv-list = Liste
 inv-grid = Grille
 inv-search = Rechercher
@@ -2417,6 +2416,15 @@ it-written-off = { $n } mis au rebut. { $left ->
    *[other] { $left } restent
   } dans l’armoire.
 it-not-written-off = Non mis au rebut. Réessaie. Erreur { $code }
+it-write-off-what = Les sort du stock pour de bon : cassés, perdus ou épuisés.
+it-add-more = En ajouter
+it-add-n = Ajouter { $n }
+it-after-adding = Il y en aura { $n } dans l’armoire.
+it-added-more = { $n ->
+    [one] { $n } ajouté
+   *[other] { $n } ajoutés
+  }. { $here } dans l’armoire.
+it-not-added = Non ajouté. Réessaie. Erreur { $code }
 it-ev-added = { $n ->
     [one] Ajouté, { $n }
    *[other] Ajoutés, { $n }
@@ -2432,6 +2440,7 @@ it-ev-back = { $who } en a rendu { $n }
 it-ev-back-alone = Rendus, { $n }
 it-ev-pardoned = { $who } n’a plus à en rendre { $n }
 it-ev-pardoned-alone = Excusés, { $n }
+it-ev-undone = Retirés avec leur fichier, { $n }
 it-ev-was = Il y en avait { $n }
 it-ev-file = Depuis le fichier { $file }
 it-ev-by = { $day }, par { $by }
@@ -2459,6 +2468,10 @@ itf-field-value = Son contenu
 itf-field-remove = Retirer { $name }
 itf-field-remove-new = Retirer le champ
 itf-field-no-name = Donne un nom au champ
+itf-field-names = Noms utilisés sur d’autres articles
+itf-field-move = Déplacer { $name }
+itf-field-move-new = Déplacer le champ
+itf-cat-taken = { $name } existe déjà. Choisis-la dans Catégorie.
 itf-add = Ajouter
 itf-add-to = Ajouter à { $name }
 itf-save = Enregistrer
@@ -2533,6 +2546,10 @@ ln-people = { $n ->
   }
 ln-items = Articles
 ln-only-here = Seulement { $n } dans l’armoire
+ln-only-lent = { $n ->
+    [one] Seulement { $n } prêté
+   *[other] Seulement { $n } prêtés
+  }
 ln-take-off = Enlever { $name } du prêt
 ln-for = Pour
 ln-for-none = Rien de précisé
@@ -2694,3 +2711,135 @@ inv-x-what = Ce qui apparaît
 inv-x-go = Exporter
 inv-x-failed = Le PDF n’a pas été créé. Réessaie
 inv-x-no-category = Sans catégorie
+
+# P9.10 Ajouter depuis un fichier
+sf-what = Ajoute seulement : rien de ce qui est déjà dans l’inventaire n’est modifié ni retiré.
+sf-not-read = { $file } ne peut pas être lu. Utilise un tableau CSV ou Excel. F-415
+sf-no-name = { $file } n’a pas de colonne Nom. Sa première ligne doit contenir les noms de colonnes, comme dans le modèle. F-400
+sf-too-many = { $file } a plus de { $n } lignes. Découpe-le en tableaux plus petits.
+sf-drop = Dépose le tableau ici, avec ses photos ou en .zip
+sf-kinds = CSV ou Excel
+sf-kinds-phone = CSV, Excel, ou un .zip avec photos
+sf-choose = Choisir le fichier
+sf-columns = Colonnes
+sf-c-code = SEN-001. Vide, le code suivant de la catégorie. Le même code ajoute au même article, quel que soit son nom.
+sf-c-name = Obligatoire.
+sf-c-category = Son nom. Un nouveau nom crée une nouvelle catégorie.
+sf-c-many = Obligatoire. S’ajoute à ce qui existe déjà.
+sf-c-photo = Un lien, ou le nom d’une photo choisie avec le tableau. Une photo nommée d’après le code (SEN-001.jpg) est trouvée sans.
+sf-p-code = Vide, le code suivant de la catégorie
+sf-p-needed = Obligatoire
+sf-p-photo = Un lien, ou le nom d’une photo
+sf-template-file = modele-inventaire
+sf-rows = { $n ->
+    [one] { $n } ligne
+   *[other] { $n } lignes
+  }
+sf-photos = { $n ->
+    [one] { $n } photo
+   *[other] { $n } photos
+  }
+sf-and = { $a } et { $b }
+sf-reading = Lecture de { $what }
+sf-reading-file = Lecture du fichier
+sf-until = Rien n’est ajouté avant que tu appuies sur Ajouter.
+sf-new = Nouveaux, { $n }
+sf-to = Ajoutés à des articles existants, { $n }
+sf-to-phone = Ajoutés à, { $n }
+sf-out = Non ajoutés, { $n }
+sf-in-file = Dans le fichier
+sf-adds-to = Ajoute à
+sf-row = Ligne
+sf-why = Pourquoi
+sf-note = Note
+sf-n-category = Nouvelle catégorie, code { $code }
+sf-n-no-photo = Aucune photo nommée { $file }. Ajouté sans photo.
+sf-n-name = Autre nom dans le fichier ; { $name } est gardé
+sf-n-description = Sa description vide est remplie depuis le fichier
+sf-n-photo = Sa photo manquante vient du fichier
+sf-n-both = Sa description et sa photo, vides, viennent du fichier
+sf-n-with-row = Compté avec la ligne { $row }, le même article
+sf-n-new-code = Reçoit le code { $code }
+sf-adds = { $code }, ajoute { $n } à { $name }
+sf-same = Sans code. Même nom que { $code } { $name }
+sf-add-to-it = Y ajouter
+sf-a-new = Un nouvel article
+sf-add = { $n ->
+    [one] Ajouter { $n } ligne
+   *[other] Ajouter { $n } lignes
+  }
+sf-adding = Ajout
+sf-w-name = Sans nom
+sf-w-many = Quantité est vide
+sf-w-number = Quantité n’est pas un nombre entier
+sf-w-nothing = 0, et rien de vide à remplir
+sf-w-long = { $column } : trop long, { $n } lettres au plus
+sf-none-new = Aucun nouvel article dans ce fichier
+sf-none-to = Rien ne va à des articles existants
+sf-none-out = Toutes les lignes sont ajoutées
+sf-more = { $n ->
+    [one] Afficher { $n } ligne de plus
+   *[other] Afficher { $n } lignes de plus
+  }
+sf-get-these = { $n ->
+    [one] Télécharger cette ligne
+   *[other] Télécharger ces { $n } lignes
+  }
+sf-get-out = { $n ->
+    [one] Télécharger la ligne non ajoutée
+   *[other] Télécharger les { $n } lignes non ajoutées
+  }
+sf-out-file = { $file }, non ajoutées
+sf-added = { $n ->
+    [one] { $n } ligne ajoutée.
+   *[other] { $n } lignes ajoutées.
+  }
+sf-added-of = { $made ->
+    [one] { $made } nouvel article
+   *[other] { $made } nouveaux articles
+  }, { $to ->
+    [one] { $to } ajouté
+   *[other] { $to } ajoutés
+  } à des articles existants.
+sf-r-new = Nouveaux articles
+sf-r-to = Ajoutés à des articles existants
+sf-r-categories = Nouvelles catégories
+sf-r-out = Non ajoutés
+sf-r-photos = Photos
+sf-photos-of = { $n } sur { $total }
+sf-photos-failed = { $n ->
+    [one] La photo de { $names } n’a pas été envoyée. Erreur { $code }
+   *[other] { $n } photos n’ont pas été envoyées : { $names }. Erreur { $code }
+  }
+sf-open = Ouvrir l’inventaire
+sf-undo = Annuler ce fichier
+sf-undo-do = Annuler le fichier
+sf-undo-title = Annuler { $file } ?
+sf-undo-made = { $n ->
+    [one] le nouvel article
+   *[other] les { $n } nouveaux articles
+  }
+sf-undo-to = { $n ->
+    [one] la quantité ajoutée à { $n } article
+   *[other] les quantités ajoutées à { $n } articles
+  }
+sf-undo-what = Retire { $what }.
+sf-undo-categories = { $n ->
+    [one] La nouvelle catégorie { $names } disparaît si elle est vide.
+   *[other] Les nouvelles catégories { $names } disparaissent si elles sont vides.
+  }
+sf-stuck = Impossible d’annuler ce fichier
+sf-stuck-lent = { $n ->
+    [one] { $n } des articles ajoutés est prêté
+   *[other] { $n } des articles ajoutés sont prêtés
+  } : { $names }. L’annulation sera possible à leur retour.
+sf-stuck-gone = { $n ->
+    [one] { $n } des articles ajoutés n’est plus dans l’armoire
+   *[other] { $n } des articles ajoutés ne sont plus dans l’armoire
+  } : { $names }. L’annulation sera possible quand ils y seront de nouveau.
+sf-ok = OK
+sf-undone = { $file } est annulé.
+sf-was-undone = Ce fichier a été annulé. Ce qu’il avait ajouté a été retiré.
+sf-not-added = Rien n’a été ajouté. Réessaie. Erreur { $code }
+sf-changed = L’inventaire a changé pendant ta vérification. Rien n’a été ajouté ; regarde encore, puis appuie sur Ajouter.
+sf-page-error = Ce fichier ne s’est pas chargé

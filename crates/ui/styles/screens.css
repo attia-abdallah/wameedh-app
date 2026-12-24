@@ -2250,10 +2250,7 @@ button.ct-value-link:disabled { cursor: default; }
 .lg-search { flex: 0 1 180px; min-inline-size: 120px; }
 /* As wide as the choice needs, so "1 or fewer" stays on its line. */
 .lg-pick { flex: 0 1 auto; min-inline-size: 120px; max-inline-size: 168px; }
-.lg-switches { display: flex; gap: var(--space-4); margin-inline-start: auto; }
-.lg-switch { display: grid; place-items: center; inline-size: 48px; block-size: 48px; padding: 0; border: 0; border-radius: var(--radius-control); background: none; color: var(--copy); box-shadow: inset 0 0 0 1px var(--stroke); cursor: pointer; }
-.lg-switch[aria-pressed="true"] { background: var(--raised); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
-.lg-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lg-nav .lg-layout { margin-inline-end: var(--space-8); }
 .lg-count, .lg-copy, .lg-code { margin: 0; color: var(--copy); }
 .lg-code { font-family: var(--f-code); font-size: 16px; line-height: 24px; }
 [lang="ar"] .lg-code { font-family: var(--f-code-ar); }
@@ -2279,15 +2276,19 @@ button.ct-value-link:disabled { cursor: default; }
 .lg-photo-panel { inline-size: 100%; block-size: 220px; border-radius: 10px; }
 
 /* The grid (365:75993): the photo, then the code, the name and what is here; three beside
-   the panel. No photo: the same empty area, so the rows stay even (R121). */
-.lg-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); align-items: start; gap: var(--space-12); }
+   the panel. No photo: the same empty area, so the rows stay even (R121). The cards of a row
+   are as tall as each other, their last line on one line; a photo shows whole, on white. */
+.lg-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); gap: var(--space-12); }
 .lg-card { display: flex; flex-direction: column; padding: 0; border: 0; border-radius: var(--radius-card); background: var(--surface); color: var(--ink); font-family: inherit; text-align: start; overflow: hidden; position: relative; }
 .lg-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--hairline); pointer-events: none; }
 button.lg-card { cursor: pointer; }
 .lg-card.lg-on::after { box-shadow: inset 0 0 0 1.5px var(--ink); }
 .lg-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.lg-card-photo { block-size: 151px; background: var(--raised); }
-.lg-card-text { display: flex; flex-direction: column; gap: 2px; padding: var(--space-12); }
+.lg-card-photo { flex: none; block-size: 151px; background: var(--raised); }
+.lg-photo-card > img { object-fit: contain; }
+.lg-photo-card:has(img) { background: var(--plate); }
+.lg-card-text .lg-name { flex: 1; }
+.lg-card-text { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: var(--space-12); }
 .lg-card-code { font-family: var(--f-code); color: var(--copy); }
 
 .lg-panel { flex: none; inline-size: 400px; box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-24); background: var(--surface); }
@@ -2311,7 +2312,6 @@ button.lg-card { cursor: pointer; }
 .lg-phone { block-size: auto; }
 .lg-phone .lg-main { overflow: visible; gap: var(--space-16); padding: 0; }
 .lg-nav { display: flex; align-items: center; block-size: 48px; margin-inline: -12px; }
-.lg-nav .lg-switches { margin-inline-end: var(--space-8); }
 .lg-phone .lg-title { margin-block-start: calc(-1 * var(--space-12)); }
 .lg-lines { display: flex; flex-direction: column; }
 .lg-line { display: flex; align-items: center; gap: var(--space-12); min-block-size: 72px; padding: var(--space-12) 0; box-sizing: border-box; border: 0; background: none; color: var(--ink); font-family: inherit; text-align: start; }
@@ -2340,7 +2340,7 @@ button.lg-line:active { background: var(--raised); }
 .lg-ink, .sheet-content .lg-ink { color: var(--ink); }
 .lg-fields { display: flex; flex-direction: column; gap: var(--space-12); margin: 0; }
 .lg-fields dt, .lg-fields dd { margin: 0; }
-.lg-fields dd { color: var(--ink); overflow-wrap: anywhere; }
+.lg-fields dd { color: var(--ink); overflow-wrap: anywhere; white-space: pre-line; }
 .lg-link { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--stroke); }
 .lg-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
 .lg-history { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
@@ -2370,16 +2370,34 @@ button.lg-line:active { background: var(--raised); }
 .lg-form-row > * { min-inline-size: 0; }
 .lg-f-code input, .lg-cat-code input { font-family: var(--f-code); font-weight: 500; }
 [lang="ar"] .lg-f-code input, [lang="ar"] .lg-cat-code input { font-family: var(--f-code-ar); }
-[dir="rtl"] :is(.lg-form, .lg-cat-name, .lg-cat-code) input { text-align: right; }
+[dir="rtl"] :is(.lg-form, .lg-cat-name, .lg-cat-code, .ln-typed) input { text-align: right; }
 .lg-form-about .field-area { background: var(--raised); min-block-size: 48px; }
 .lg-form-about .field-area textarea { min-block-size: 24px; }
 .lg-form-more { display: flex; justify-content: center; }
 .lg-form-more .btn { flex: 1; }
+.lg-own-rows { display: flex; flex-direction: column; gap: var(--space-16); }
 .lg-own-field { display: flex; align-items: flex-start; gap: var(--space-8); }
 .lg-own-value { flex: 1; min-inline-size: 0; }
+/* A row just added is brought above the bar with Save, with room for the names under it. */
+.lg-own-field input { scroll-margin-block: 96px 240px; }
 .lg-own-name { flex: 0 1 150px; min-inline-size: 0; }
 /* On the line of the boxes, under the labels. */
 .lg-own-drop { flex: none; margin-block-start: 28px; }
+/* Drags the row, or opens Move up and Move down (1067:498686). */
+.lg-own-order { flex: none; margin-block-start: 28px; }
+.lg-own-handle { display: grid; place-items: center; inline-size: 32px; block-size: 48px; padding: 0; border: 0; border-radius: var(--radius-chip); background: none; color: var(--copy); cursor: grab; touch-action: none; }
+.lg-own-handle:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.lg-own-held { position: relative; z-index: 2; opacity: 0.85; }
+.lg-own-held .lg-own-handle { cursor: grabbing; }
+/* Names are read whole. */
+.lg-f-category .menu { inline-size: max-content; min-inline-size: 100%; max-inline-size: 360px; }
+/* New category: the menu's last row, always in sight, and its boxes in the form (1067:497849). */
+.lg-f-category :is(.menu, .menu-sheet) > .menu-row:last-child { position: sticky; inset-block-end: 0; border-block-start: 1px solid var(--hairline); border-start-start-radius: 0; border-start-end-radius: 0; background: var(--raised); }
+.lg-f-category .menu-sheet > .menu-row:last-child { position: static; background: none; }
+@media (hover: hover) { .lg-f-category .menu > .menu-row:last-child:hover { background: color-mix(in srgb, var(--ink) 6%, var(--raised)); } }
+.lg-f-new { grid-column: 1 / -1; display: flex; flex-direction: column; gap: var(--space-12); margin-block-start: var(--space-8); }
+.lg-phone .lg-f-new { margin-block-start: 0; }
+.lg-f-new-buttons { display: flex; gap: var(--space-8); }
 .lg-phone .lg-form-row { grid-template-columns: 1fr 120px; row-gap: var(--space-16); }
 .lg-phone .lg-f-code { grid-column: 1 / -1; }
 
@@ -2392,12 +2410,16 @@ button.lg-line:active { background: var(--raised); }
 .lg-cat-title { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
 .lg-cat-form { display: flex; flex-direction: column; gap: var(--space-12); }
 .lg-cat-open .lg-cat-form { padding-block: var(--space-12); }
-.lg-cat-fields { display: flex; align-items: flex-start; gap: var(--space-8); }
+.lg-cat-line { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-12) var(--space-8); }
+.lg-cat-line > .form-message { flex: 0 0 100%; }
+.lg-cat-fields { flex: 1; min-inline-size: 0; display: flex; align-items: flex-start; gap: var(--space-8); }
 .lg-cat-name { flex: 1; min-inline-size: 0; }
 .lg-cat-code { flex: 0 0 140px; min-inline-size: 0; }
 .lg-cat-code input { min-inline-size: 0; }
 .lg-cat-buttons { flex: none; display: flex; gap: var(--space-8); margin-block-start: 28px; }
-.sheet .lg-cat-code { flex: none; inline-size: 140px; }
+.sheet-content > .lg-cat-fields { flex-direction: column; align-items: stretch; gap: var(--space-16); }
+.sheet-content > .lg-cat-fields > .lg-cat-name { flex: none; }
+.sheet-content > .lg-cat-fields > .lg-cat-code { flex: none; inline-size: 140px; }
 /* Above the tabs, which stay on this page. */
 .lg-foot-tabs { position: sticky; inset-block-end: calc(64px + env(safe-area-inset-bottom)); z-index: 5; margin-inline: calc(-1 * var(--space-16)); margin-block-end: calc(-1 * var(--space-16)); }
 .lg-with-foot { flex-direction: column; }
@@ -2489,5 +2511,44 @@ button.lg-line:active { background: var(--raised); }
 .lg-export-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8); }
 .lg-export-picks .lg-pick { min-inline-size: 0; max-inline-size: none; }
 .lg-phone .lg-export-picks { grid-template-columns: 1fr; gap: var(--space-16); }
+/* P9.10 Add from a file (356:67200): the zone, the columns, the rows of the check. */
+.sf .lg-main { gap: var(--space-16); }
+.sf p, .sf h2 { margin: 0; }
+.sf-title { overflow-wrap: anywhere; }
+.sf-drop { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: var(--space-12); padding: var(--space-40); border: 2px dashed var(--stroke); border-radius: var(--radius-card); text-align: center; transition: background-color var(--t-micro); }
+.sf-drop .lg-actions { justify-content: center; }
+.sf-drop-wrong { border-color: var(--error); }
+.sf-drop-over { background: var(--raised); border-color: var(--ink); }
+.sf-column { display: flex; align-items: flex-start; gap: var(--space-16); padding: var(--space-12) var(--space-16); }
+.sf-column + .sf-column { border-block-start: 1px solid var(--hairline); }
+.sf-column-name { flex: 0 0 110px; font-family: var(--f-code); font-weight: 500; font-size: 16px; line-height: 24px; color: var(--ink); }
+.sf-column .lg-copy { min-inline-size: 0; }
+.sf-tabs { flex-wrap: wrap; }
+.sf-row { display: grid; align-items: center; min-block-size: 40px; border-block-start: 1px solid var(--hairline); }
+.sf-new .sf-row { grid-template-columns: 44px 96px minmax(0, 230fr) minmax(0, 150fr) 90px minmax(0, 502fr); }
+.sf-to .sf-row { grid-template-columns: 44px 96px minmax(0, 220fr) minmax(0, 220fr) 90px minmax(0, 442fr); }
+.sf-out .sf-row { grid-template-columns: 70px 96px minmax(0, 230fr) minmax(0, 150fr) 90px minmax(0, 476fr); }
+.sf-row > span { min-inline-size: 0; padding: var(--space-8); }
+.sf-head { border: 0; color: var(--copy); }
+.sf-new .sf-head > :first-child, .sf-to .sf-head > :first-child, .sf-new .sf-head > :last-child, .sf-to .sf-head > :last-child { font-size: 0; }
+.sf-photo { flex: none; inline-size: 32px; block-size: 32px; border-radius: 6px; }
+.sf-row > span:has(> .sf-photo) { display: flex; }
+.sf-notes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+.sf-wrong { color: var(--error); }
+.sf-choices { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.sf-choice { min-block-size: 48px; padding-inline: var(--space-16); border: 0; border-radius: var(--radius-control); background: none; box-shadow: inset 0 0 0 1px var(--stroke); color: var(--copy); font-family: inherit; cursor: pointer; }
+.sf-choice[aria-pressed="true"] { background: var(--raised); box-shadow: inset 0 0 0 1.5px var(--ink); color: var(--ink); }
+.sf-choice:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sf-lines { list-style: none; margin: 0; padding: 0; }
+.sf-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); padding-block: var(--space-12); }
+.sf-line + .sf-line { border-block-start: 1px solid var(--hairline); }
+.sf-line-photo { flex: none; inline-size: 40px; block-size: 40px; }
+.sf-line .sf-photo { inline-size: 40px; block-size: 40px; }
+.sf-line .sf-choices { flex-basis: 100%; }
+.lg-phone .sf-drop { padding: var(--space-24); }
+.lg-phone .sf-column { flex-direction: column; gap: 2px; }
+.lg-phone .sf-column-name { flex: none; }
+.lg-phone .sf-after { flex-direction: column; align-items: flex-start; }
+.lg-history-file { inline-size: 100%; min-block-size: 0; padding: 0; cursor: pointer; }
 .lg-parts { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--space-8); }
 .lg-part { display: flex; align-items: center; color: var(--ink); min-inline-size: 0; }

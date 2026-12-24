@@ -8,7 +8,7 @@ use wameedh_supa::loans::{Lines, Loan, Out};
 
 use super::logistics_form::tidy;
 use super::logistics_inventory::{InventoryState, with_n};
-use super::logistics_lend::{ItemLine, Tried, form_page, numbers, with_code, wrong};
+use super::logistics_lend::{ItemLine, Tried, form_page, with_code, wrong};
 use super::logistics_words::{day, inside, list_of, of, own, sentences, to_whom, within};
 use crate::app::Ui;
 use crate::controls::{Button, ButtonKind, TextField};
@@ -190,10 +190,15 @@ pub fn BackView(
             .into_iter()
             .map(|(i, n)| {
                 let has = i.n;
+                // They live with the numbers they say something of.
+                let capped = RwSignal::new(false);
+                let line = Signal::derive(move || {
+                    let key = if capped.get() { "ln-only-lent" } else { "ln-n-lent" };
+                    with_n(ui.lang.get(), key, has)
+                });
                 view! {
                     <ItemLine item=i.item name=i.name photo=i.photo thumbs=thumbs
-                        line=Signal::derive(move || with_n(ui.lang.get(), "ln-n-lent", has))
-                        options=Signal::stored(numbers(from, has)) n=n />
+                        line=line strong=capped n=n from=from most=Signal::stored(Some(has)) capped=capped />
                 }
             })
             .collect_view()
@@ -433,7 +438,11 @@ pub fn BackPreview(state: String) -> impl IntoView {
         _ => {}
     }
     let form = BackForm::new();
-    form.start(sample::volt_loan(lang));
+    form.start(if state == "more" {
+        sample::many_loan(lang)
+    } else {
+        sample::volt_loan(lang)
+    });
     let set = |l: RwSignal<Vec<(Out, RwSignal<String>)>>, to: [&str; 3]| {
         l.with_untracked(|l| {
             for ((_, n), v) in l.iter().zip(to) {
@@ -449,6 +458,8 @@ pub fn BackPreview(state: String) -> impl IntoView {
         "saving" => form.busy.set(true),
         "notsaved" => form.failed.set(Some("D-500".into())),
         "fewer" => form.now(&vec![("SEN-002".into(), 4)]),
+        // 20 typed where 14 are lent.
+        "more" => set(form.lines, ["1", "4", "20"]),
         "pardon" => {
             form.pardon.set(true);
             set(form.gone, ["1", "0", "2"]);
@@ -459,7 +470,7 @@ pub fn BackPreview(state: String) -> impl IntoView {
     }
     let pardons = !matches!(
         state.as_str(),
-        "all" | "part" | "saving" | "notsaved" | "fewer"
+        "all" | "part" | "saving" | "notsaved" | "fewer" | "more"
     );
     let inv = StoredValue::new(sample::inventory(lang, "full"));
     let thumbs = sample::thumbs();

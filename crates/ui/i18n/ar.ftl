@@ -2403,7 +2403,6 @@ inv-pdf = تصدير إلى PDF
 inv-csv = تصدير إلى CSV
 inv-from-file = إضافة من ملف
 inv-template = تنزيل النموذج
-inv-view = قائمة أو شبكة
 inv-list = قائمة
 inv-grid = شبكة
 inv-search = بحث
@@ -2475,6 +2474,12 @@ it-why-missing = اذكر السبب، للسجل
 it-left-after = يبقى { $n } في الخزانة بعد هذا. يبقى في السجل.
 it-written-off = شُطب { $n }. بقي { $left } في الخزانة.
 it-not-written-off = لم يُشطب. أعد المحاولة. الخطأ { $code }
+it-write-off-what = يُخرجها من المخزون نهائيًا: تالفة أو ضائعة أو مستهلكة.
+it-add-more = أضف المزيد
+it-add-n = أضف { $n }
+it-after-adding = يصبح { $n } في الخزانة بعد هذا.
+it-added-more = أُضيف { $n }. في الخزانة الآن { $here }.
+it-not-added = لم يُضف. أعد المحاولة. الخطأ { $code }
 it-ev-added = أُضيف، { $n }
 it-ev-counted = أُعيد العدّ، { $n }
 it-ev-written-off = شُطب، { $n }
@@ -2484,6 +2489,7 @@ it-ev-back = أعاد { $who } { $n }
 it-ev-back-alone = أُعيد، { $n }
 it-ev-pardoned = أُعفي { $who } من { $n }
 it-ev-pardoned-alone = أُعفي من { $n }
+it-ev-undone = أُزيل مع ملفه، { $n }
 it-ev-was = كان العدد { $n }
 it-ev-file = من الملف { $file }
 it-ev-by = { $day }، بواسطة { $by }
@@ -2511,6 +2517,10 @@ itf-field-value = محتواه
 itf-field-remove = احذف { $name }
 itf-field-remove-new = احذف الحقل
 itf-field-no-name = أعطِ الحقل اسمًا
+itf-field-names = أسماء مستعملة في عناصر أخرى
+itf-field-move = انقل { $name }
+itf-field-move-new = انقل الحقل
+itf-cat-taken = { $name } موجودة. اخترها من الفئة.
 itf-add = أضف
 itf-add-to = أضف إلى { $name }
 itf-save = حفظ
@@ -2589,6 +2599,7 @@ ln-people = { $n ->
   }
 ln-items = العناصر
 ln-only-here = { $n } فقط في الخزانة
+ln-only-lent = { $n } فقط مُعارة
 ln-take-off = أزل { $name } من الإعارة
 ln-for = من أجل
 ln-for-none = غير محدد
@@ -2755,3 +2766,171 @@ inv-x-what = ما يظهر
 inv-x-go = تصدير
 inv-x-failed = لم يُنشأ ملف PDF. أعد المحاولة
 inv-x-no-category = دون فئة
+
+# P9.10 إضافة من ملف
+sf-what = يضيف فقط: لا يتغيّر ولا يُحذف شيء موجود في المخزون.
+sf-not-read = تعذّرت قراءة { $file }. استخدم جدول CSV أو Excel. F-415
+sf-no-name = لا يحتوي { $file } على عمود الاسم. صفّه الأول أسماء الأعمدة، كما في النموذج. F-400
+sf-too-many = في { $file } أكثر من { $n } صف. قسّمه إلى جداول أصغر.
+sf-drop = أفلت الجدول هنا، مع صوره أو في ملف ‎.zip
+sf-kinds = CSV أو Excel
+sf-kinds-phone = CSV أو Excel أو ملف ‎.zip مع الصور
+sf-choose = اختر الملف
+sf-columns = الأعمدة
+sf-c-code = SEN-001. إن تُرك فارغًا، يُعطى الرمز التالي في الفئة. الرمز نفسه يضيف إلى العنصر نفسه، مهما كان اسمه.
+sf-c-name = مطلوب.
+sf-c-category = اسمها. اسم جديد ينشئ فئة جديدة.
+sf-c-many = مطلوب. يُضاف إلى الموجود.
+sf-c-photo = رابط، أو اسم ملف صورة مختار مع الجدول. الصورة التي تحمل اسم الرمز (SEN-001.jpg) تُعرف دونه.
+sf-p-code = إن تُرك فارغًا، الرمز التالي في الفئة
+sf-p-needed = مطلوب
+sf-p-photo = رابط، أو اسم ملف صورة
+sf-template-file = نموذج المخزون
+sf-rows = { $n ->
+    [one] صف واحد
+    [two] صفّان
+    [few] { $n } صفوف
+    [many] { $n } صفًا
+   *[other] { $n } صف
+  }
+sf-photos = { $n ->
+    [one] صورة واحدة
+    [two] صورتان
+    [few] { $n } صور
+    [many] { $n } صورة
+   *[other] { $n } صورة
+  }
+sf-and = { $a } و{ $b }
+sf-reading = قراءة { $what }
+sf-reading-file = قراءة الملف
+sf-until = لا يُضاف شيء حتى تضغط إضافة.
+sf-new = جديد، { $n }
+sf-to = أضيف إلى عناصر لديك، { $n }
+sf-to-phone = أضيف إلى، { $n }
+sf-out = لم يُضف، { $n }
+sf-in-file = في الملف
+sf-adds-to = يضيف إلى
+sf-row = الصف
+sf-why = السبب
+sf-note = ملاحظة
+sf-n-category = فئة جديدة، الرمز { $code }
+sf-n-no-photo = لا يوجد ملف صورة باسم { $file }. يُضاف دون صورة.
+sf-n-name = اسم آخر في الملف، يُحتفظ بـ { $name }
+sf-n-description = يُملأ وصفه الفارغ من الملف
+sf-n-photo = تُؤخذ صورته الناقصة من الملف
+sf-n-both = يُؤخذ وصفه وصورته الناقصان من الملف
+sf-n-with-row = يُحسب مع الصف { $row }، العنصر نفسه
+sf-n-new-code = يأخذ الرمز { $code }
+sf-adds = { $code }، يضيف { $n } إلى { $name }
+sf-same = بلا رمز. الاسم نفسه مثل { $code } { $name }
+sf-add-to-it = أضف إليه
+sf-a-new = عنصر جديد
+sf-add = { $n ->
+    [one] إضافة صف واحد
+    [two] إضافة صفّين
+    [few] إضافة { $n } صفوف
+    [many] إضافة { $n } صفًا
+   *[other] إضافة { $n } صف
+  }
+sf-adding = جارٍ الإضافة
+sf-w-name = بلا اسم
+sf-w-many = العدد فارغ
+sf-w-number = العدد ليس رقمًا صحيحًا
+sf-w-nothing = 0، ولا شيء فارغ ليُملأ
+sf-w-long = { $column }: أطول من اللازم، { $n } حرفًا على الأكثر
+sf-none-new = لا عناصر جديدة في هذا الملف
+sf-none-to = لا شيء يُضاف إلى عناصر لديك
+sf-none-out = تُضاف كل الصفوف
+sf-more = { $n ->
+    [one] أظهر صفًا واحدًا
+    [two] أظهر صفّين
+    [few] أظهر { $n } صفوف
+    [many] أظهر { $n } صفًا
+   *[other] أظهر { $n } صف
+  }
+sf-get-these = { $n ->
+    [one] تنزيل هذا الصف
+    [two] تنزيل هذين الصفين
+    [few] تنزيل هذه الصفوف الـ{ $n }
+    [many] تنزيل هذه الصفوف الـ{ $n }
+   *[other] تنزيل هذه الصفوف الـ{ $n }
+  }
+sf-get-out = { $n ->
+    [one] تنزيل الصف غير المضاف
+    [two] تنزيل الصفين غير المضافين
+    [few] تنزيل الصفوف الـ{ $n } غير المضافة
+    [many] تنزيل الصفوف الـ{ $n } غير المضافة
+   *[other] تنزيل الصفوف الـ{ $n } غير المضافة
+  }
+sf-out-file = { $file }، لم يُضف
+sf-added = { $n ->
+    [one] أضيف صف واحد.
+    [two] أضيف صفّان.
+    [few] أضيفت { $n } صفوف.
+    [many] أضيف { $n } صفًا.
+   *[other] أضيف { $n } صف.
+  }
+sf-added-of = { $made ->
+    [one] عنصر جديد واحد
+    [two] عنصران جديدان
+    [few] { $made } عناصر جديدة
+    [many] { $made } عنصرًا جديدًا
+   *[other] { $made } عنصر جديد
+  }، و{ $to } أضيفت إلى عناصر لديك.
+sf-r-new = عناصر جديدة
+sf-r-to = أضيف إلى عناصر لديك
+sf-r-categories = فئات جديدة
+sf-r-out = لم يُضف
+sf-r-photos = الصور
+sf-photos-of = { $n } من { $total }
+sf-photos-failed = { $n ->
+    [one] لم تُرسل صورة { $names }. الخطأ { $code }
+    [two] لم تُرسل صورتان: { $names }. الخطأ { $code }
+    [few] لم تُرسل { $n } صور: { $names }. الخطأ { $code }
+    [many] لم تُرسل { $n } صورة: { $names }. الخطأ { $code }
+   *[other] لم تُرسل { $n } صورة: { $names }. الخطأ { $code }
+  }
+sf-open = فتح المخزون
+sf-undo = التراجع عن هذا الملف
+sf-undo-do = تراجع
+sf-undo-title = التراجع عن { $file }؟
+sf-undo-made = { $n ->
+    [one] العنصر الجديد
+    [two] العنصرين الجديدين
+    [few] العناصر الجديدة الـ{ $n }
+    [many] العناصر الجديدة الـ{ $n }
+   *[other] العناصر الجديدة الـ{ $n }
+  }
+sf-undo-to = { $n ->
+    [one] الكمية المضافة إلى عنصر واحد
+    [two] الكميتين المضافتين إلى عنصرين
+    [few] الكميات المضافة إلى { $n } عناصر
+    [many] الكميات المضافة إلى { $n } عنصرًا
+   *[other] الكميات المضافة إلى { $n } عنصر
+  }
+sf-undo-what = يسترجع { $what }.
+sf-undo-categories = { $n ->
+    [one] وتُحذف فئة { $names } الجديدة إن بقيت فارغة.
+   *[other] وتُحذف الفئات الجديدة { $names } إن بقيت فارغة.
+  }
+sf-stuck = لا يمكن التراجع عن هذا الملف
+sf-stuck-lent = { $n ->
+    [one] عنصر واحد من التي أضافها معار
+    [two] عنصران من التي أضافها معاران
+    [few] { $n } من العناصر التي أضافها معارة
+    [many] { $n } من العناصر التي أضافها معارة
+   *[other] { $n } من العناصر التي أضافها معارة
+  }: { $names }. يمكن التراجع بعد إرجاعها.
+sf-stuck-gone = { $n ->
+    [one] عنصر واحد من التي أضافها لم يعد في الخزانة
+    [two] عنصران من التي أضافها لم يعودا في الخزانة
+    [few] { $n } من العناصر التي أضافها لم تعد في الخزانة
+    [many] { $n } من العناصر التي أضافها لم تعد في الخزانة
+   *[other] { $n } من العناصر التي أضافها لم تعد في الخزانة
+  }: { $names }. يمكن التراجع حين تعود إليها.
+sf-ok = OK
+sf-undone = تم التراجع عن { $file }.
+sf-was-undone = تم التراجع عن هذا الملف واستُرجع ما أضافه.
+sf-not-added = لم يُضف شيء. أعد المحاولة. الخطأ { $code }
+sf-changed = تغيّر المخزون وأنت تتحقق. لم يُضف شيء؛ انظر مجددًا ثم اضغط إضافة.
+sf-page-error = لم يُحمَّل هذا الملف

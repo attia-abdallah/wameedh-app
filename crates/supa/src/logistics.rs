@@ -131,6 +131,8 @@ pub enum Happened {
     Lent,
     Back,
     Pardoned,
+    /// What a file added was taken back (P9.10).
+    Undone,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
@@ -149,6 +151,9 @@ pub struct Event {
     /// Who in logistics did it.
     #[serde(default)]
     pub by: Option<String>,
+    /// The file it came from (P9.10).
+    #[serde(default)]
+    pub file: Option<String>,
     /// "2026-12-12".
     pub on: String,
 }

@@ -23,6 +23,8 @@ pub struct Forms {
     pub save: Callback<()>,
     pub remove: Callback<()>,
     pub save_category: Callback<()>,
+    /// The one made in an item's form.
+    pub save_new_category: Callback<()>,
 }
 
 impl Forms {
@@ -99,6 +101,63 @@ pub fn start<F: Future<Output = ()> + 'static>(
         now
     });
 
+    // `then` is told its id once it is saved, or None when it isn't.
+    let save_in = move |category: CategoryForm, then: Callback<Option<String>>| {
+        if category.busy.get_untracked() {
+            return;
+        }
+        let Some(of) = category.of.get_untracked() else {
+            return;
+        };
+        category.tried.set(true);
+        category.refused.set(None);
+        if untrack(|| category.problems(&ready()).any()) {
+            return then.run(None);
+        }
+        let name = tidy(&category.name.get_untracked());
+        let code = category.code.with_untracked(|c| c.trim().to_uppercase());
+        category.busy.set(true);
+        leptos::task::spawn_local(async move {
+            changes.send_all().await;
+            let id = of.map(|c| c.id);
+            let got = match account.server() {
+                Ok((supa, s)) => {
+                    supa.save_item_category(&s, id.as_deref(), &name, &code)
+                        .await
+                }
+                Err(code) => Err(code.into()),
+            };
+            if !matches!(got, Err(NotSaved::Error(_))) {
+                read().await;
+            }
+            category.busy.set(false);
+            match got {
+                Ok(id) => {
+                    category.of.set(None);
+                    then.run(Some(id));
+                }
+                Err(why) => {
+                    category.refused.set(Some(why));
+                    then.run(None);
+                }
+            }
+        });
+    };
+    let save_category =
+        Callback::new(move |_| save_in(category, Callback::new(|_: Option<String>| ())));
+    // Made in the item's form: it is picked, and Add goes on if it waited for it.
+    let go_on = StoredValue::new(None::<Callback<()>>);
+    let picked = Callback::new(move |id: Option<String>| {
+        let waited = form.queued.get_untracked();
+        form.queued.set(false);
+        let Some(id) = id else { return };
+        form.category.set(id);
+        if let Some(save) = go_on.get_value().filter(|_| waited) {
+            save.run(());
+        }
+    });
+    let save_new_category = Callback::new(move |_| save_in(form.new_category, picked));
+
     let save = Callback::new(move |_| {
         if form.busy.get_untracked() || form.queued.get_untracked() {
             return;
@@ -109,6 +168,16 @@ pub fn start<F: Future<Output = ()> + 'static>(
         let p = untrack(|| form.problems(&inv));
         if p.any() {
             return;
+        }
+        let new = form.new_category;
+        if new.of.with_untracked(Option::is_some) {
+            let empty = |s: RwSignal<String>| s.with_untracked(|s| s.trim().is_empty());
+            if empty(new.name) && empty(new.code) {
+                new.of.set(None);
+            } else {
+                form.queued.set(true);
+                return save_new_category.run(());
+            }
         }
         if form.sending.with_untracked(Option::is_some) {
             form.queued.set(true);
@@ -217,6 +286,7 @@ pub fn start<F: Future<Output = ()> + 'static>(
             }
         });
     });
+    go_on.set_value(Some(save));
     let send_photo = Callback::new(move |_| {
         let Some(file) = form.file.get_value() else {
             return;
@@ -296,42 +366,6 @@ pub fn start<F: Future<Output = ()> + 'static>(
         changes.remove(i.id, i.name);
     });
 
-    let save_category = Callback::new(move |_| {
-        if category.busy.get_untracked() {
-            return;
-        }
-        let Some(of) = category.of.get_untracked() else {
-            return;
-        };
-        category.tried.set(true);
-        category.refused.set(None);
-        if untrack(|| category.problems(&ready()).any()) {
-            return;
-        }
-        let name = tidy(&category.name.get_untracked());
-        let code = category.code.with_untracked(|c| c.trim().to_uppercase());
-        category.busy.set(true);
-        leptos::task::spawn_local(async move {
-            changes.send_all().await;
-            let id = of.map(|c| c.id);
-            let got = match account.server() {
-                Ok((supa, s)) => {
-                    supa.save_item_category(&s, id.as_deref(), &name, &code)
-                        .await
-                }
-                Err(code) => Err(code.into()),
-            };
-            if !matches!(got, Err(NotSaved::Error(_))) {
-                read().await;
-            }
-            match got {
-                Ok(_) => category.of.set(None),
-                Err(why) => category.refused.set(Some(why)),
-            }
-            category.busy.set(false);
-        });
-    });
-
     Forms {
         item: form,
         category,
@@ -340,5 +374,6 @@ pub fn start<F: Future<Output = ()> + 'static>(
         save,
         remove,
         save_category,
+        save_new_category,
     }
 }

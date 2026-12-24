@@ -143,17 +143,21 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
             return Some(account::me(ui, account, state, is_card));
         }
     }
-    // address: #inv-{full,closed,nolent,nophoto,photo,uploading,stopped,big,wrong,removed,notremoved,notsaved,lent,more,grid,search,low,nothing,nomatch,loading,error,offline,none,added,gone,notgone,nophotosent,justlent,pardoned,long,live,view}[-ar|-fr][-day][-phone] | P9.01 Inventory | Figma's sample items in each state; `live` is what the app shows until adding from a file is built, `view` the same for someone who only sees the inventory | lang day phone
+    // address: #inv-{full,closed,nolent,nophoto,photo,uploading,stopped,big,wrong,removed,notremoved,notsaved,lent,more,grid,search,low,nothing,nomatch,loading,error,offline,none,added,gone,notgone,nophotosent,justlent,pardoned,long,fields,live,view}[-ar|-fr][-day][-phone] | P9.01 Inventory | Figma's sample items in each state; `live` is what the app shows until adding from a file is built, `view` the same for someone who only sees the inventory | lang day phone
     if let Some(state) = asked.state("#inv-", "full") {
         return shown(
             view! { <crate::screens::logistics_inventory::InventoryPreview state=state /> },
         );
     }
-    // address: #it-{full,nolent,bare,fields,writeoff,noreason,writtenoff,notsaved,photo,menu,loading,error,gone,historyloading,historyerror,offline,long,live,view}[-ar|-fr][-day][-phone] | P9.02 Item | Figma's sample items on their own page; `live` is without lending and loans, `view` for someone who only sees | lang day phone
+    // address: #it-{full,nolent,bare,fields,writeoff,writefew,writeall,noreason,writtenoff,notsaved,addmore,added,notadded,photo,menu,loading,error,gone,historyloading,historyerror,offline,long,live,view}[-ar|-fr][-day][-phone] | P9.02 Item | Figma's sample items on their own page; `live` is without lending and loans, `view` for someone who only sees | lang day phone
     if let Some(state) = asked.state("#it-", "full") {
         return shown(view! { <crate::screens::logistics_item::ItemPreview state=state /> });
     }
-    // address: #itf-{new,filled,uploading,big,wrong,stopped,noname,there,own,newfield,codetaken,fewer,edit,saving,notsaved,other,remove}[-ar|-fr][-day][-phone] | P9.03 New or edit item | Figma's Arduino Uno in the form, over the inventory on PC | lang day phone
+    // address: #sf-{choose,notread,noname,toomany,reading,new,to,apart,out,full,adding,notsaved,changed,offline,added,photos,notsent,found,undo,stuck,written,undone,long}[-ar|-fr][-day][-phone] | P9.10 Add from a file | Figma's stock-2026.xlsx, checked as a real one is; `full` has all of its rows, `found` is its page from an item's history | lang day phone
+    if let Some(state) = asked.state("#sf-", "choose") {
+        return shown(view! { <crate::screens::logistics_file::FilePreview state=state /> });
+    }
+    // address: #itf-{new,filled,uploading,big,wrong,stopped,noname,there,own,names,order,category,newcategory,categorythere,newfield,codetaken,fewer,edit,saving,notsaved,other,remove}[-ar|-fr][-day][-phone] | P9.03 New or edit item | Figma's Arduino Uno in the form, over the inventory on PC | lang day phone
     if let Some(state) = asked.state("#itf-", "new") {
         return shown(view! { <crate::screens::logistics_form::ItemFormPreview state=state /> });
     }
@@ -167,7 +171,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#le-", "team") {
         return shown(view! { <crate::screens::logistics_lend::LendPreview state=state /> });
     }
-    // address: #ba-{all,part,withpardon,pardon,pardonnone,saving,notsaved,fewer,back,pardoned}[-ar|-fr][-day][-phone] | P9.05 Take back | Team Volt's loan, over the loans on PC; `back` and `pardoned` are after | lang day phone
+    // address: #ba-{all,part,withpardon,pardon,pardonnone,saving,notsaved,fewer,more,back,pardoned}[-ar|-fr][-day][-phone] | P9.05 Take back | Team Volt's loan, over the loans on PC; `back` and `pardoned` are after | lang day phone
     if let Some(state) = asked.state("#ba-", "all") {
         return shown(view! { <crate::screens::logistics_back::BackPreview state=state /> });
     }

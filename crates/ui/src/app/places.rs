@@ -167,6 +167,8 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                         Page::Inventory => Place::Section(key),
                         Page::Item(id) => Place::Item(id),
                         Page::Categories => Place::ItemCategories,
+                        Page::File(None) => Place::StockSheet,
+                        Page::File(Some(id)) => Place::StockFile(id),
                         Page::Loans => Place::Loans,
                         Page::Borrower(id) => Place::Borrower(id),
                     },
@@ -297,6 +299,8 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                                 all.logistics.page.set(match &place {
                                     Place::Item(id) => Page::Item(id.clone()),
                                     Place::ItemCategories => Page::Categories,
+                                    Place::StockSheet => Page::File(None),
+                                    Place::StockFile(id) => Page::File(Some(id.clone())),
                                     Place::Loans => Page::Loans,
                                     Place::Borrower(id) => Page::Borrower(id.clone()),
                                     _ => Page::Inventory,

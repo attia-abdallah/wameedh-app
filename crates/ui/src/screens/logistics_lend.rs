@@ -13,13 +13,13 @@ use wameedh_supa::logistics::{Inventory, Item};
 use super::logistics_form::tidy;
 use super::logistics_group::{GroupFields, GroupForm};
 use super::logistics_inventory::{InventoryState, comma, one_piece, with_n};
+use super::logistics_many::HowMany;
 use super::logistics_photo::ItemPhoto;
 use super::logistics_words::{capital, day, found_line, names};
 use crate::app::Ui;
 use crate::controls::menu::OwnChoice;
 use crate::controls::{
-    Button, ButtonKind, ChoiceMenu, IconButton, ListCard, ListRow, RowEnd, Select, SelectOption,
-    Sheet, TextField,
+    Button, ButtonKind, ChoiceMenu, IconButton, ListCard, ListRow, RowEnd, Sheet, TextField,
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
@@ -36,6 +36,8 @@ pub struct Pick {
     pub n: RwSignal<String>,
     /// The database said there are only this many.
     pub short: RwSignal<Option<u32>>,
+    /// More were asked than are there: it is all of them, and says so.
+    capped: RwSignal<bool>,
 }
 
 /// A press and what it sent: the same again keeps its id, so an answer that got lost never
@@ -148,6 +150,7 @@ impl LendForm {
             item: RwSignal::new(item),
             n: RwSignal::new(n.to_string()),
             short: RwSignal::new(None),
+            capped: RwSignal::new(false),
         };
         let pick = match self.owner.get_value() {
             Some(o) => o.with(make),
@@ -220,16 +223,6 @@ impl Default for LendForm {
     }
 }
 
-/// "1" to `most`, for a Select.
-pub(super) fn numbers(from: u32, most: u32) -> Vec<SelectOption> {
-    (from..=most)
-        .map(|i| SelectOption {
-            value: i.to_string(),
-            label: i.to_string(),
-        })
-        .collect()
-}
-
 /// An item with its photo, a line about it, how many of it, and what ends the row.
 #[component]
 pub(super) fn ItemLine(
@@ -241,8 +234,10 @@ pub(super) fn ItemLine(
     /// The line is what matters now.
     #[prop(optional, into)]
     strong: Signal<bool>,
-    #[prop(into)] options: Signal<Vec<SelectOption>>,
     n: RwSignal<String>,
+    from: u32,
+    #[prop(into)] most: Signal<Option<u32>>,
+    capped: RwSignal<bool>,
     #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let label = Signal::stored(name.clone());
@@ -255,7 +250,7 @@ pub(super) fn ItemLine(
                 <span class="t-body-strong lg-name lg-own">{name}</span>
                 <span class="t-caption lg-copy" class:lg-ink=strong role=move || strong.get().then_some("alert")>{line}</span>
             </span>
-            <div class="ln-many"><Select label=label options=options value=n /></div>
+            <div class="ln-many"><HowMany label=label n=n from=from most=most capped=capped /></div>
             {children.map(|c| c())}
         </div>
     }
@@ -499,25 +494,15 @@ pub fn LendView(
     let line = move |p: Pick| {
         let it = item(&p.item.get_untracked())?;
         let here = Memo::new(move |_| p.item.with(|id| item(id)).map_or(0, |i| i.in_cabinet()));
-        let n = Memo::new(move |_| p.n.with(|n| n.parse::<u32>().unwrap_or(0)));
         // What the database counted is as true as what the page read, whichever is less.
         let most = Memo::new(move |_| p.short.get().map_or(here.get(), |s| s.min(here.get())));
-        let more = Signal::derive(move || n.get() > most.get());
         let words = Signal::derive(move || {
-            let key = if more.get() {
+            let key = if p.capped.get() {
                 "ln-only-here"
             } else {
                 "inv-here"
             };
             with_n(ui.lang.get(), key, most.get())
-        });
-        // A number that is too many stays until it is changed.
-        let options = Signal::derive(move || {
-            let mut l = numbers(1, most.get());
-            if more.get() {
-                l.extend(numbers(n.get(), n.get()));
-            }
-            l
         });
         let off = Signal::derive(move || {
             let mut a = FluentArgs::new();
@@ -528,7 +513,8 @@ pub fn LendView(
             t(ui.lang.get(), "ln-take-off", Some(&a))
         });
         Some(view! {
-            <ItemLine item=it.id name=it.name photo=it.photo thumbs=thumbs line=words strong=more options=options n=p.n>
+            <ItemLine item=it.id name=it.name photo=it.photo thumbs=thumbs line=words strong=p.capped n=p.n from=1
+                most=Signal::derive(move || Some(most.get())) capped=p.capped>
                 <IconButton icon=Icon::Close label=off
                     on_click=Callback::new(move |_| form.lines.update(|l| l.retain(|x| x.item != p.item))) />
             </ItemLine>
