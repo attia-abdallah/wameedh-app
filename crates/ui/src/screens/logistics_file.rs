@@ -449,7 +449,7 @@ fn Choose(form: FileForm, phone: bool, choose: Callback<Vec<web_sys::File>>) -> 
                 choose.run(list(ev.data_transfer().and_then(|d| d.files())));
             }>
             {(!phone).then(|| view! { <p class="t-body-strong lg-ink">{tr("sf-drop")}</p> })}
-            <p class="t-caption lg-copy">{tr(if phone { "sf-kinds-phone" } else { "sf-kinds" })}</p>
+            <p class="t-label-regular lg-copy">{tr(if phone { "sf-kinds-phone" } else { "sf-kinds" })}</p>
             <div class="lg-actions">
                 <Button label=tr("sf-choose") on_click=ask />
                 {(!phone).then(|| view! { <Button label=tr("inv-template") kind=ButtonKind::Secondary on_click=template /> })}
@@ -679,17 +679,25 @@ fn Checked(
             </li>
         }
     };
-    let caption = |first: String, rest: String| {
+    // The code in its own font.
+    let caption = |code: &str, first: String, rest: String| {
         let sep = if first.is_empty() || rest.is_empty() {
             ""
         } else {
             ". "
         };
-        view! { <span class="t-caption lg-copy">{first}{sep}{rest}</span> }.into_any()
+        let (before, code, after) = match first.split_once(code) {
+            Some((a, b)) if !code.is_empty() => (a.to_string(), code.to_string(), b.to_string()),
+            _ => (first, String::new(), String::new()),
+        };
+        view! {
+            <span class="t-caption lg-copy">{before}<span class="mono">{code}</span>{after}{sep}{rest}</span>
+        }
+        .into_any()
     };
     let new_line = move |r: NewRow| {
         let lang = ui.lang.get();
-        let says = [r.code, r.category, r.n.to_string()]
+        let says = [r.code.clone(), r.category, r.n.to_string()]
             .into_iter()
             .filter(|s| !s.is_empty())
             .collect::<Vec<_>>()
@@ -697,7 +705,7 @@ fn Checked(
         line(
             own_photo(&r.photo),
             r.name,
-            caption(says, notes(lang, &r.notes)),
+            caption(&r.code, says, notes(lang, &r.notes)),
             None,
         )
     };
@@ -726,7 +734,7 @@ fn Checked(
         line(
             photo_to(&r),
             title,
-            caption(t(lang, key, Some(&a)), more),
+            caption(&r.to.code, t(lang, key, Some(&a)), more),
             end,
         )
     };
@@ -1079,7 +1087,7 @@ fn Added(
         </Sheet>
         <Sheet open=stuck_open title=tr("sf-stuck") form=true wide=true
             actions=Box::new(move || view! {
-                <Button label=tr("sf-ok") kind=ButtonKind::Secondary on_click=Callback::new(move |_| stuck_open.set(false)) />
+                <Button label=tr("sf-ok") on_click=Callback::new(move |_| stuck_open.set(false)) />
             }.into_any())>
             <p class="t-body">{stuck_words}</p>
         </Sheet>

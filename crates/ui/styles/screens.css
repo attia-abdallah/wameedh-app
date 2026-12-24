@@ -2576,6 +2576,8 @@ button.lg-line:active { background: var(--raised); }
 .sf-line .sf-choices { flex-basis: 100%; }
 .lg-phone .sf-drop { padding: var(--space-24); }
 .lg-phone .sf-column { flex-direction: column; gap: 2px; }
+/* The mono font has no Arabic letters. */
+.sf-column-name:lang(ar) { font-family: var(--f-label-ar); }
 .lg-phone .sf-column-name { flex: none; }
 .lg-phone .sf-after { flex-direction: column; align-items: flex-start; }
 .lg-history-file { inline-size: 100%; min-block-size: 0; padding: 0; cursor: pointer; }
