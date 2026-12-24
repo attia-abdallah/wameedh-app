@@ -4,7 +4,7 @@
 use fluent_bundle::FluentArgs;
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
-use wameedh_supa::loans::{Borrower, Found, Loan, Move, Moved, Out};
+use wameedh_supa::loans::{Borrower, Found, Loan, Member, Move, Moved, Out};
 
 use super::logistics_inventory::{comma, with_n};
 use crate::i18n::t;
@@ -179,9 +179,9 @@ pub fn letters(name: &str) -> String {
 
 /// "Member, L2. ilyes.h"; a team's people and what it is for; someone's phone.
 pub fn found_line(lang: Lang, f: &Found) -> String {
-    if !f.members.is_empty() {
-        let n = with_n(lang, "ln-people", f.members.len() as u32);
-        let parts = std::iter::once(n).chain(f.event.as_deref().map(own));
+    if let Some(members) = &f.members {
+        let n = (!members.is_empty()).then(|| with_n(lang, "ln-people", members.len() as u32));
+        let parts = n.into_iter().chain(f.event.as_deref().map(own));
         return parts.collect::<Vec<_>>().join(comma(lang));
     }
     if f.person.is_none() {
@@ -198,6 +198,12 @@ pub fn found_line(lang: Lang, f: &Found) -> String {
     sentences(std::iter::once(first).chain(f.username.as_deref().map(own)))
 }
 
+/// Who is in a group.
+pub fn names(lang: Lang, members: &[Member]) -> String {
+    let all: Vec<_> = members.iter().map(|m| m.name.as_str()).collect();
+    all.join(comma(lang))
+}
+
 /// "No account. 0555 12 34 56".
 pub fn without_account(lang: Lang, phone: Option<&str>) -> String {
     let phone = phone.map(|p| format!("\u{2066}{p}\u{2069}"));
@@ -206,8 +212,8 @@ pub fn without_account(lang: Lang, phone: Option<&str>) -> String {
 
 /// Under a borrower's name: "L3, group 1. Also in Team Volt", or who is in the team.
 pub fn borrower_line(lang: Lang, b: &Borrower) -> String {
-    if !b.members.is_empty() {
-        return b.members.join(comma(lang));
+    if b.grouped {
+        return names(lang, &b.members);
     }
     if !b.account {
         return without_account(lang, b.phone.as_deref());

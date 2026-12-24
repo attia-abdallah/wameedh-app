@@ -4,19 +4,110 @@
 -- How many are out only changes under a lock on the item's row, taken in the order of the
 -- items' ids: item_save, item_write_off and item_remove count what is lent under the same one.
 
--- Whoever borrows: an account, or someone without one, until it is linked to theirs. A phone
+-- Whoever borrows: an account, someone without one until it is linked to theirs, or a group:
+-- one written in Lend, or a team or project of the app (app.loan_groups below). A phone
 -- number is only for the inventory power, so this table stays out of the audit log.
 create table public.borrowers (
   id uuid primary key default app.uuid_v7(),
   person uuid unique references public.profiles (id) on delete set null,
   name text not null check (btrim(name) <> '' and char_length(name) <= 120),
   phone text check (btrim(phone) <> '' and char_length(phone) <= 40),
-  created_at timestamptz not null default now()
+  grouped boolean not null default false,
+  -- Which team or project of the app it is; empty for a group written in Lend.
+  source text,
+  source_id uuid,
+  created_at timestamptz not null default now(),
+  check ((source is null) = (source_id is null)),
+  check (not grouped or (person is null and phone is null)),
+  check (grouped or source is null),
+  unique (source, source_id)
 );
 comment on table public.borrowers is 'Who borrows from the club: an account, or a name and phone until there is one (P9.04).';
 alter table public.borrowers enable row level security;
 -- No policies: the functions below read it for the inventory power.
 revoke all on public.borrowers from anon, authenticated, service_role;
+
+-- Who is in a group: accounts, or only names. For a team of the app, who was in it when it
+-- last borrowed, kept for when the team is gone.
+create table public.borrower_members (
+  id uuid primary key default app.uuid_v7(),
+  borrower uuid not null references public.borrowers (id) on delete cascade,
+  person uuid references public.profiles (id) on delete set null,
+  name text not null check (btrim(name) <> '' and char_length(name) <= 120),
+  lead boolean not null default false,
+  pos smallint not null,
+  unique (borrower, person)
+);
+create index borrower_members_person on public.borrower_members (person);
+comment on table public.borrower_members is 'Who is in a group that borrows, its lead first (P9.04).';
+alter table public.borrower_members enable row level security;
+-- No policies, as for the borrowers.
+revoke all on public.borrower_members from anon, authenticated, service_role;
+
+-- The teams and projects of the app that can borrow: Lend finds them, shows who is in them and
+-- lends to them, with nothing else to change. None exist yet. Whoever builds workshop teams
+-- (P2.05) and projects (P6.06) replaces this function and adds a `union all` for theirs:
+-- `source` is a word of their own ('team', 'project'), `about` what it is for ("Hack It 2027"),
+-- `members` [{ "person": id or none, "name": text, "lead": true for the lead }].
+create function app.loan_groups()
+returns table (source text, id uuid, name text, about text, members jsonb)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select null::text, null::uuid, null::text, null::text, null::jsonb where false;
+$$;
+comment on function app.loan_groups() is 'The teams and projects of the app that can borrow (P9.04). Phases 2 and 6 add theirs here.';
+revoke all on function app.loan_groups() from public, anon, authenticated;
+
+-- [{ "person", "name", "lead" }] of a group, the lead first: as the team is now, else as kept.
+create function app.group_members(b public.borrowers)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(
+    (select jsonb_agg(m order by coalesce((m ->> 'lead')::boolean, false) desc, at)
+       from app.loan_groups() g, jsonb_array_elements(g.members) with ordinality x (m, at)
+      where b.source is not null and g.source = b.source and g.id = b.source_id),
+    (select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('person', m.person, 'name', coalesce(p.full_name, m.name),
+                        'lead', case when m.lead then true end)) order by m.lead desc, m.pos)
+       from public.borrower_members m left join public.profiles p on p.id = m.person where m.borrower = b.id),
+    '[]'::jsonb);
+$$;
+revoke all on function app.group_members(public.borrowers) from public, anon, authenticated;
+
+-- A borrower's name as it is now.
+create function app.borrower_name(b public.borrowers)
+returns text
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce(
+    (select nullif(btrim(p.full_name), '') from public.profiles p where p.id = b.person),
+    (select nullif(btrim(g.name), '') from app.loan_groups() g where b.source is not null and g.source = b.source and g.id = b.source_id),
+    b.name);
+$$;
+revoke all on function app.borrower_name(public.borrowers) from public, anon, authenticated;
+
+-- The groups someone is in, that ever borrowed.
+create function app.groups_of(person uuid)
+returns setof public.borrowers
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select b.* from public.borrowers b
+   where b.grouped and groups_of.person is not null
+     and exists (select 1 from jsonb_array_elements(app.group_members(b)) m where m ->> 'person' = groups_of.person::text);
+$$;
+revoke all on function app.groups_of(uuid) from public, anon, authenticated;
 
 alter table public.loans
   add column borrower uuid references public.borrowers (id) on delete restrict,
@@ -140,7 +231,41 @@ as $$
 $$;
 revoke all on function app.is_out(uuid) from public, anon, authenticated;
 
--- The borrower's row: { "borrower": id }, { "person": id } or { "name", "phone" }.
+-- Who is in the group from now on: [{ "person": id } or { "name" }, "lead"], each once, one
+-- lead at most. Errors: P0002 (an account that isn't there), 22023.
+create function app.set_members(b uuid, members jsonb)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+begin
+  if jsonb_typeof(members) is distinct from 'array' or jsonb_array_length(members) > 100
+    or (select count(*) from jsonb_array_elements(members) m where (m ->> 'lead')::boolean) > 1 then
+    raise exception 'Who is in it?' using errcode = '22023';
+  end if;
+  if exists (select 1 from jsonb_array_elements(members) m
+              where m ->> 'person' is not null
+                and not exists (select 1 from public.profiles p where p.id = (m ->> 'person')::uuid)) then
+    raise exception 'Nobody is there' using errcode = 'P0002';
+  end if;
+  delete from public.borrower_members m where m.borrower = b;
+  insert into public.borrower_members (borrower, person, name, lead, pos)
+    select b, p.id, coalesce(nullif(left(btrim(p.full_name), 120), ''), p.username,
+                             btrim(regexp_replace(coalesce(x.m ->> 'name', ''), '\s+', ' ', 'g'))),
+           coalesce((x.m ->> 'lead')::boolean, false), x.at
+      from jsonb_array_elements(members) with ordinality x (m, at)
+      left join public.profiles p on p.id = (x.m ->> 'person')::uuid;
+exception
+  when unique_violation or check_violation or not_null_violation then
+    raise exception 'Each person once, with a name' using errcode = '22023';
+end;
+$$;
+revoke all on function app.set_members(uuid, jsonb) from public, anon, authenticated;
+
+-- The borrower's row: { "borrower": id }, { "person": id }, { "name", "phone" }, a new group
+-- { "name", "members" }, or { "source", "id" } of app.loan_groups.
 -- Errors: P0002 (nobody), 22023.
 create function app.borrower_row(who jsonb)
 returns public.borrowers
@@ -152,6 +277,7 @@ as $$
 declare
   b public.borrowers;
   p public.profiles;
+  g record;
   called text := btrim(regexp_replace(coalesce(who ->> 'name', ''), '\s+', ' ', 'g'));
   number text := nullif(btrim(coalesce(who ->> 'phone', '')), '');
 begin
@@ -168,13 +294,24 @@ begin
         values (p.id, coalesce(nullif(left(btrim(p.full_name), 120), ''), p.username, 'Member')) returning * into b;
       end if;
     end if;
+  elsif who ->> 'source' is not null then
+    select * into g from app.loan_groups() x where x.source = who ->> 'source' and x.id = (who ->> 'id')::uuid;
+    if found then
+      insert into public.borrowers (name, grouped, source, source_id) values (left(btrim(g.name), 120), true, g.source, g.id)
+        on conflict (source, source_id) do update set name = excluded.name returning * into b;
+    end if;
   else
     if called = '' or char_length(called) > 120 or char_length(number) > 40 then
       raise exception 'Who is it?' using errcode = '22023';
     end if;
+    if who -> 'members' is not null then
+      insert into public.borrowers (name, grouped) values (called, true) returning * into b;
+      perform app.set_members(b.id, who -> 'members');
+      return b;
+    end if;
     -- The same name and number is the same person.
     select * into b from public.borrowers x
-     where x.person is null and app.plain(x.name) = app.plain(called)
+     where x.person is null and not x.grouped and app.plain(x.name) = app.plain(called)
        and regexp_replace(coalesce(x.phone, ''), '[^0-9]', '', 'g') = regexp_replace(coalesce(number, ''), '[^0-9]', '', 'g')
      order by x.id limit 1;
     if b.id is null then
@@ -183,6 +320,9 @@ begin
   end if;
   if b.id is null then
     raise exception 'Nobody is there' using errcode = 'P0002';
+  end if;
+  if b.source is not null then
+    perform app.set_members(b.id, app.group_members(b));
   end if;
   return b;
 end;
@@ -229,7 +369,7 @@ begin
   end if;
   b := app.borrower_row(loan_lend.borrower);
   insert into public.loans (borrower, name, purpose, workshop, back_by, note, lent_by)
-  values (b.id, coalesce((select nullif(left(btrim(p.full_name), 120), '') from public.profiles p where p.id = b.person), b.name),
+  values (b.id, left(app.borrower_name(b), 120),
           what_for, loan_lend.workshop, loan_lend.back_by, said, me)
   returning * into l;
   insert into public.loan_items (loan, item, lent, pos)
@@ -287,8 +427,7 @@ begin
   end if;
   insert into public.item_events (item, kind, n, who, note, by, move, loan)
     select x.item, loan_ends.kind, x.n,
-           coalesce((select nullif(left(btrim(p.full_name), 120), '') from public.borrowers b join public.profiles p on p.id = b.person
-                      where b.id = l.borrower), l.name),
+           (select left(app.borrower_name(b), 120) from public.borrowers b where b.id = l.borrower),
            said, me, loan_ends.move, l.id
       from app.loan_lines(loan_ends.lines) x order by x.pos;
   return jsonb_build_object('loan', l.id, 'borrower', l.borrower);
@@ -413,7 +552,7 @@ security definer
 set search_path = ''
 as $$
   select jsonb_strip_nulls(jsonb_build_object(
-    'id', l.id, 'borrower', l.borrower, 'name', coalesce(p.full_name, b.name),
+    'id', l.id, 'borrower', l.borrower, 'name', app.borrower_name(b),
     'purpose', l.purpose, 'note', l.note, 'back_by', l.back_by,
     'since', (l.lent_at at time zone 'Africa/Algiers')::date, 'lent_by', by.full_name,
     'items', coalesce((
@@ -422,7 +561,6 @@ as $$
         from public.loan_items li join public.items i on i.id = li.item
        where li.loan = l.id and li.back < li.lent), '[]'::jsonb)))
     from public.borrowers b
-    left join public.profiles p on p.id = b.person
     left join public.profiles by on by.id = l.lent_by
    where b.id = l.borrower;
 $$;
@@ -467,7 +605,7 @@ begin
   return coalesce((
     select jsonb_agg(jsonb_strip_nulls(jsonb_build_object(
         'kind', m.kind, 'on', (m.at at time zone 'Africa/Algiers')::date, 'items', m.items,
-        'borrower', l.borrower, 'who', coalesce(p.full_name, m.who),
+        'borrower', l.borrower, 'who', coalesce(app.borrower_name(b), m.who),
         'note', case when m.kind = 'lent' then l.note else m.note end, 'by', by.full_name)) order by m.at desc, m.move desc)
       from (select e.move, e.kind, max(e.at) as at, (array_agg(e.loan))[1] as loan, (array_agg(e.by))[1] as by,
                    min(e.who) as who, min(e.note) as note,
@@ -479,7 +617,6 @@ begin
              group by e.move, e.kind) m
       left join public.loans l on l.id = m.loan
       left join public.borrowers b on b.id = l.borrower
-      left join public.profiles p on p.id = b.person
       left join public.profiles by on by.id = m.by), '[]'::jsonb);
 end;
 $$;
@@ -502,7 +639,9 @@ revoke all on function app.answer_of(uuid, text) from public, anon, authenticate
 
 -- P9.07: what one borrower holds, the oldest first, and what they gave back: `closed` are the
 -- loans that are over, `back` what came back or was pardoned, the latest first. The phone
--- number is that of someone without an account. Errors: 42501, P0002.
+-- number is that of someone without an account. A group says who is in it, and `fixed` when it
+-- is a team of the app, changed there; a person, the groups that hold something with them.
+-- Errors: 42501, P0002.
 create function public.borrower_page(borrower uuid)
 returns jsonb
 language plpgsql
@@ -512,16 +651,19 @@ set search_path = ''
 as $$
 declare
   b public.borrowers;
-  p public.profiles;
 begin
   perform app.sees_inventory();
   select * into b from public.borrowers x where x.id = borrower_page.borrower;
   if not found then
     raise exception 'No such borrower' using errcode = 'P0002';
   end if;
-  select * into p from public.profiles x where x.id = b.person;
   return jsonb_strip_nulls(jsonb_build_object(
-    'id', b.id, 'name', coalesce(p.full_name, b.name), 'account', b.person is not null,
+    'id', b.id, 'name', app.borrower_name(b), 'account', b.person is not null,
+    'grouped', b.grouped, 'fixed', b.source is not null,
+    'members', case when b.grouped then app.group_members(b) end,
+    'teams', (select jsonb_agg(app.borrower_name(g) order by app.borrower_name(g)) from app.groups_of(b.person) g
+               where exists (select 1 from public.loans l join public.loan_items li on li.loan = l.id
+                              where l.borrower = g.id and li.back < li.lent)),
     'phone', case when b.person is null then b.phone end,
     'level', app.answer_of(b.person, 'level'), 'group', app.answer_of(b.person, 'group'),
     'loans', coalesce((
@@ -548,8 +690,8 @@ comment on function public.borrower_page(uuid) is 'P9.07: everything one borrowe
 revoke all on function public.borrower_page(uuid) from public, anon;
 grant execute on function public.borrower_page(uuid) to authenticated;
 
--- P9.04, choosing who: accounts by name or username, and those without one who borrowed
--- before. From two letters. Errors: 42501.
+-- P9.04, choosing who: accounts by name or username, the teams and projects of the app, and
+-- the groups and those without an account who borrowed before. From two letters. Errors: 42501.
 create function public.borrowers_find(words text)
 returns jsonb
 language plpgsql
@@ -578,10 +720,18 @@ begin
          where p.closed_at is null and btrim(coalesce(p.full_name, '')) <> ''
            and (position(q in app.plain(p.full_name)) > 0 or position(q in lower(coalesce(p.username, ''))) > 0)
         union all
+        select g.id, app.plain(g.name), case when app.plain(g.name) like q || '%' then 0 else 1 end,
+               jsonb_strip_nulls(jsonb_build_object('source', g.source, 'id', g.id, 'name', g.name, 'event', g.about, 'members', g.members))
+          from app.loan_groups() g
+         where position(q in app.plain(g.name)) > 0
+        union all
         select b.id, app.plain(b.name), case when app.plain(b.name) like q || '%' then 0 else 1 end,
-               jsonb_strip_nulls(jsonb_build_object('borrower', b.id, 'name', b.name, 'phone', b.phone))
+               jsonb_strip_nulls(jsonb_build_object('borrower', b.id, 'name', b.name, 'phone', b.phone,
+                 'members', case when b.grouped then app.group_members(b) end))
           from public.borrowers b
-         where b.person is null and position(q in app.plain(b.name)) > 0) x
+         -- A team of the app is found above, while it is there.
+         where b.person is null and position(q in app.plain(b.name)) > 0
+           and not exists (select 1 from app.loan_groups() g where g.source = b.source and g.id = b.source_id)) x
        order by x.rank, x.name, x.id limit 8) f), '[]'::jsonb);
 end;
 $$;
@@ -591,7 +741,7 @@ grant execute on function public.borrowers_find(text) to authenticated;
 
 -- P9.07: whoever had no account has one now. Their loans go to it, and the number that was
 -- written down goes: the account has its own. Answers the borrower they are now.
--- Errors: 42501, P0002, 22023 (this borrower has an account already).
+-- Errors: 42501, P0002, 22023 (this borrower has an account already, or is a group).
 create function public.borrower_link(borrower uuid, person uuid)
 returns uuid
 language plpgsql
@@ -609,7 +759,7 @@ begin
   if not found or not exists (select 1 from public.profiles p where p.id = borrower_link.person and p.closed_at is null) then
     raise exception 'Nobody is there' using errcode = 'P0002';
   end if;
-  if b.person is not null then
+  if b.person is not null or b.grouped then
     raise exception 'It has an account already' using errcode = '22023';
   end if;
   select x.id into kept from public.borrowers x where x.person = borrower_link.person;
@@ -625,6 +775,35 @@ $$;
 comment on function public.borrower_link(uuid, uuid) is 'P9.07: gives the loans of someone without an account to theirs.';
 revoke all on function public.borrower_link(uuid, uuid) from public, anon;
 grant execute on function public.borrower_link(uuid, uuid) to authenticated;
+
+-- P9.07, Edit the group: its name, its lead and its members, for one written in Lend.
+-- Errors: 42501, P0002, 22023 (a team of the app is changed where it is).
+create function public.borrower_group_save(borrower uuid, name text, members jsonb)
+returns void
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  called text := btrim(regexp_replace(coalesce(borrower_group_save.name, ''), '\s+', ' ', 'g'));
+  b public.borrowers;
+begin
+  perform app.needs_inventory();
+  select * into b from public.borrowers x where x.id = borrower_group_save.borrower for update;
+  if not found then
+    raise exception 'No such borrower' using errcode = 'P0002';
+  end if;
+  if not b.grouped or b.source is not null or called = '' or char_length(called) > 120 then
+    raise exception 'Not a group to change here' using errcode = '22023';
+  end if;
+  update public.borrowers x set name = called where x.id = b.id;
+  perform app.set_members(b.id, borrower_group_save.members);
+end;
+$$;
+comment on function public.borrower_group_save(uuid, text, jsonb) is 'P9.07: changes a group written in Lend.';
+revoke all on function public.borrower_group_save(uuid, text, jsonb) from public, anon;
+grant execute on function public.borrower_group_save(uuid, text, jsonb) to authenticated;
 
 -- What a loan can be for (R116): the published workshops and events this person sees, the
 -- next ones first, then those just over. Anything else is typed. Errors: 42501.
@@ -650,7 +829,7 @@ comment on function public.loan_purposes() is 'P9.04: the workshops a loan can b
 revoke all on function public.loan_purposes() from public, anon;
 grant execute on function public.loan_purposes() to authenticated;
 
--- P9.09: what the person asking holds, late first, and whether they ever held anything: Me has
+-- P9.09: what the person asking holds, themselves or with a group (`team`), late first, and whether they ever held anything: Me has
 -- no row for who never did. For any account. Errors: 42501.
 create function public.my_loans()
 returns jsonb
@@ -661,20 +840,20 @@ set search_path = ''
 as $$
 declare
   me uuid := (select auth.uid());
-  mine uuid;
+  mine uuid[];
   today date := (now() at time zone 'Africa/Algiers')::date;
 begin
   if me is null then
     raise exception 'This needs an account' using errcode = '42501';
   end if;
-  select b.id into mine from public.borrowers b where b.person = me;
+  mine := array(select b.id from public.borrowers b where b.person = me union all select g.id from app.groups_of(me) g);
   return jsonb_build_object(
-    'held', exists (select 1 from public.loans l where l.borrower = mine),
+    'held', exists (select 1 from public.loans l where l.borrower = any (mine)),
     -- The note is between those in logistics.
     'loans', coalesce((
-      select jsonb_agg(app.loan_card(l) - 'note' order by case when l.back_by < today then l.back_by end nulls last, l.lent_at, l.id)
-        from public.loans l
-       where l.borrower = mine and exists (select 1 from public.loan_items li where li.loan = l.id and li.back < li.lent)), '[]'::jsonb));
+      select jsonb_agg(app.loan_card(l) - 'note' || case when b.grouped then jsonb_build_object('team', app.borrower_name(b)) else '{}' end order by case when l.back_by < today then l.back_by end nulls last, l.lent_at, l.id)
+        from public.loans l join public.borrowers b on b.id = l.borrower
+       where l.borrower = any (mine) and exists (select 1 from public.loan_items li where li.loan = l.id and li.back < li.lent)), '[]'::jsonb));
 end;
 $$;
 comment on function public.my_loans() is 'P9.09: what someone holds of the club''s.';
@@ -696,7 +875,9 @@ as $$
           or app.holds(item_photo_file.viewer, 'inventory', true, null)
           or exists (select 1 from public.loan_items li join public.loans l on l.id = li.loan
                        join public.borrowers b on b.id = l.borrower
-                      where li.item = i.id and li.back < li.lent and b.person = item_photo_file.viewer));
+                      where li.item = i.id and li.back < li.lent
+                        and (b.person = item_photo_file.viewer
+                             or b.id in (select g.id from app.groups_of(item_photo_file.viewer) g))));
 $$;
 
 -- The same as before, with whom each loan is to.
@@ -728,13 +909,12 @@ begin
         left join lateral (
           select sum(li.lent - li.back)::int as n,
                  jsonb_agg(jsonb_strip_nulls(jsonb_build_object(
-                   'loan', l.id, 'borrower', l.borrower, 'name', coalesce(p.full_name, b.name), 'n', li.lent - li.back,
+                   'loan', l.id, 'borrower', l.borrower, 'name', app.borrower_name(b), 'n', li.lent - li.back,
                    'purpose', nullif(btrim(l.purpose), ''),
                    'since', (l.lent_at at time zone 'Africa/Algiers')::date)) order by l.lent_at desc, l.id) as who
             from public.loan_items li
             join public.loans l on l.id = li.loan
             join public.borrowers b on b.id = l.borrower
-            left join public.profiles p on p.id = b.person
            where li.item = i.id and li.back < li.lent) o on true
        where i.removed_at is null), '[]'::jsonb));
 end;

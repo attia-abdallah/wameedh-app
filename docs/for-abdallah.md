@@ -83,6 +83,12 @@ You: "when i drop a menu and try to scroll down". You were right: on PC a menu o
 - **Offline** the list still shows, but nothing can be changed.
 - Lending, adding and the item's own page come next; until then their buttons are hidden.
 
+## To review: lending to a team or a project, and choosing what a PDF shows (you, 24 Dec; being built, in Figma first)
+
+- **New group, in Lend:** a team or project name, its lead and its members, each an account or just a name. The whole group borrows, counted once; its page lists who is in it, and members with an account see the loan in My loans.
+- **Teams and projects later show up by themselves:** Lend searches one shared list of groups. Workshop teams (phase 2) and projects (phase 6) add theirs to it when they are built, and are then found and lent to with their lead and members, without changing this screen. To check: after phase 2, a workshop team appears in Lend; after phase 6, a project does.
+- **Export as PDF asks first** what appears: which items (category, stock, lent) and which details (photo, description and the others), with the club's logo on top.
+
 ## To review: how Media switches views (you, 23 Dec)
 You said the buttons for To review and Hidden, and the ones inside Review, didn't follow our design. You were right:
 - **Boxes for everything:** a view, a link to another page and a real button all looked the same.
@@ -1191,7 +1197,6 @@ To check in the app (app.wameedh.tech updates by itself a few minutes after CI p
   1. **Research what makes motion read as AI slop**, at every level: first order (what's obviously wrong: generic ease curves, everything fading, bounce for its own sake), second order (things each fine alone but off together: timings that don't share a rhythm, parts that move as if separate), third order (motion that doesn't come from this product: nothing about it says Wameedh).
   2. **Find what good motion does**: the standards and principles (one object keeps its shape and edges while it moves, continuity, how real things speed up and settle, durations by distance, what reduce motion keeps), with sources.
   3. **Curate it for Wameedh.** One AI tell isn't doing something wrong but doing several right things that don't belong together in this project. So pick the few rules that fit Wameedh (the identity's motion section: the light, the PCB trace, no ease-in) and write them into the design rules. Then redo the sidebar against them, in Figma first, and you judge it side by side.
-- **For later (you, 24 Dec): lend to the teams and projects already in the app.** Workshop teams come with phase 2, projects with phase 6. Once they exist, Lend (P9.04) finds them by name, shows the lead and the members, and lends to the whole team or project; its members see it in My loans. Until then, and for a group that isn't in the app, "New group" in Lend (a name, a lead, members) is being built with Loans, in Figma first.
 - **For later (you, 14 Dec): delete someone else's account.** Not designed; for now the app admin closes an account instead (P0.31b: can't sign in, history stays, can be opened again). Drawn in Figma first when you want it.
 
 - People's "Inactive" filter needs attendance (phase 1).

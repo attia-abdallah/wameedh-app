@@ -2,7 +2,7 @@
 //! picture, so Arabic joins and runs from the right exactly as in the app, on every platform.
 
 use wasm_bindgen::{JsCast, JsValue};
-use web_sys::{CanvasRenderingContext2d, HtmlCanvasElement};
+use web_sys::{CanvasRenderingContext2d, HtmlCanvasElement, HtmlImageElement};
 
 /// A4 lying down, in points; a receipt stands.
 const PAGE: (f64, f64) = (842.0, 595.0);
@@ -15,6 +15,7 @@ const GAP: f64 = 12.0;
 /// Pixels in a point: sharp when printed.
 const SHARP: f64 = 2.5;
 
+#[derive(Default)]
 pub struct Table {
     pub title: String,
     pub line: String,
@@ -22,6 +23,11 @@ pub struct Table {
     pub heads: Vec<(String, f64)>,
     pub rows: Vec<Vec<String>>,
     pub rtl: bool,
+    /// The club's logo above the title.
+    pub logo: bool,
+    /// A picture before each row, by its address; empty for a row without. None for a list
+    /// that has no pictures at all.
+    pub photos: Vec<String>,
 }
 
 /// `text` in lines that fit; a word too long for a line is cut.
@@ -81,6 +87,26 @@ impl Pen {
 
     fn fits(&self, s: &str, width: f64) -> bool {
         self.ctx.measure_text(s).is_ok_and(|m| m.width() <= width)
+    }
+
+    /// Fills a box with the middle of a picture, `x` from the side the language starts at.
+    fn picture(&self, img: &HtmlImageElement, x: f64, y: f64, side: f64) {
+        let (w, h) = (img.natural_width() as f64, img.natural_height() as f64);
+        let cut = w.min(h);
+        let x = if self.rtl { self.page.0 - x - side } else { x };
+        let _ = self
+            .ctx
+            .draw_image_with_html_image_element_and_sw_and_sh_and_dx_and_dy_and_dw_and_dh(
+                img,
+                (w - cut) / 2.0,
+                (h - cut) / 2.0,
+                cut,
+                cut,
+                x,
+                y,
+                side,
+                side,
+            );
     }
 
     /// `x` counts from the side the language starts at.
@@ -172,13 +198,42 @@ async fn pen(page: (f64, f64), rtl: bool) -> Option<Pen> {
     Some(pen)
 }
 
+/// A picture ready to draw; None when it can't be had.
+async fn image(url: &str) -> Option<HtmlImageElement> {
+    if url.is_empty() {
+        return None;
+    }
+    let img = HtmlImageElement::new().ok()?;
+    img.set_src(url);
+    wasm_bindgen_futures::JsFuture::from(img.decode())
+        .await
+        .ok()?;
+    Some(img)
+}
+
+/// The logo of the language, on white, and how wide it is beside its height (each file's
+/// viewBox).
+fn logo(rtl: bool) -> (&'static str, f64) {
+    if rtl {
+        ("/wordmark/lockup-arabic-onlight.svg", 416.33 / 160.0)
+    } else {
+        ("/wordmark/lockup-horizontal-onlight.svg", 893.30 / 160.0)
+    }
+}
+
 /// The whole list; None when the browser can't draw it.
 pub async fn table(t: &Table) -> Option<Vec<u8>> {
     let pen = pen(PAGE, t.rtl).await?;
     let shares: f64 = t.heads.iter().map(|h| h.1).sum();
-    let room = PAGE.0 - 2.0 * MARGIN - GAP * (t.heads.len().saturating_sub(1)) as f64;
+    const PHOTO: f64 = 32.0;
+    let start = if t.photos.is_empty() {
+        MARGIN
+    } else {
+        MARGIN + PHOTO + GAP
+    };
+    let room = PAGE.0 - MARGIN - start - GAP * (t.heads.len().saturating_sub(1)) as f64;
     let mut columns = Vec::new();
-    let mut x = MARGIN;
+    let mut x = start;
     for (_, share) in &t.heads {
         let width = room * share / shares;
         columns.push((x, width));
@@ -197,24 +252,46 @@ pub async fn table(t: &Table) -> Option<Vec<u8>> {
         y + LINE + 8.0
     };
     pen.blank();
+    let mut top_of = MARGIN;
+    if t.logo {
+        const TALL: f64 = 26.0;
+        let (file, wide) = logo(t.rtl);
+        let img = image(file).await?;
+        let x = if t.rtl {
+            PAGE.0 - MARGIN - TALL * wide
+        } else {
+            MARGIN
+        };
+        pen.ctx
+            .draw_image_with_html_image_element_and_dw_and_dh(&img, x, MARGIN, TALL * wide, TALL)
+            .ok()?;
+        top_of += TALL + 14.0;
+    }
     pen.font(600, 16.0);
-    pen.text(&t.title, MARGIN, MARGIN + 14.0);
+    pen.text(&t.title, MARGIN, top_of + 14.0);
     pen.font(400, SIZE);
-    pen.text(&t.line, MARGIN, MARGIN + 30.0);
-    let mut y = heads(MARGIN + 44.0);
+    pen.text(&t.line, MARGIN, top_of + 30.0);
+    let mut y = heads(top_of + 44.0);
     let top = MARGIN + LINE + 8.0;
     let number = |n: usize| pen.text(&n.to_string(), MARGIN, PAGE.1 - MARGIN + 4.0);
 
-    for row in &t.rows {
+    for (n, row) in t.rows.iter().enumerate() {
+        let photo = match t.photos.get(n) {
+            Some(url) => image(url).await,
+            None => None,
+        };
         let cells: Vec<Vec<String>> = row
             .iter()
             .zip(&columns)
             .map(|(c, (_, width))| wrap(c, |s| pen.fits(s, *width)))
             .collect();
         let lines = cells.iter().map(Vec::len).max().unwrap_or(0).max(1);
-        let tall = lines as f64 * LINE;
+        let least = if photo.is_some() { PHOTO } else { 0.0 };
+        let tall = (lines as f64 * LINE).max(least);
         // A row stays in one piece, unless a page can't hold it.
         let mut fresh = y + tall > bottom && tall <= bottom - top;
+        // Where the row starts, once its page is known.
+        let mut from = y;
         for i in 0..lines {
             if fresh || y + LINE > bottom {
                 number(pages.len() + 1);
@@ -222,6 +299,12 @@ pub async fn table(t: &Table) -> Option<Vec<u8>> {
                 pen.blank();
                 y = heads(MARGIN);
                 fresh = false;
+                from = y;
+            }
+            if i == 0
+                && let Some(img) = &photo
+            {
+                pen.picture(img, MARGIN, y, PHOTO);
             }
             for (cell, (x, _)) in cells.iter().zip(&columns) {
                 if let Some(s) = cell.get(i) {
@@ -230,6 +313,7 @@ pub async fn table(t: &Table) -> Option<Vec<u8>> {
             }
             y += LINE;
         }
+        y = y.max(from + least);
         pen.rule(y + 2.0);
         y += 7.0;
     }

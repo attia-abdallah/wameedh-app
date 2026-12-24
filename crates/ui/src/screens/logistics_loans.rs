@@ -219,6 +219,7 @@ async fn export(
         heads,
         rows,
         rtl: lang == Lang::Ar,
+        ..Default::default()
     };
     let blob = pdf::table(&table)
         .await

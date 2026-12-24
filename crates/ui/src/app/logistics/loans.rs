@@ -7,6 +7,7 @@ use super::Page;
 use super::changes::Changes;
 use crate::screens::logistics_back::{BackForm, Told, told};
 use crate::screens::logistics_borrower::{BorrowerActions, BorrowerState, LinkForm};
+use crate::screens::logistics_group::GroupForm;
 use crate::screens::logistics_lend::LendForm;
 use crate::screens::logistics_loans::{LoansState, MovesState};
 use crate::screens::logistics_notice::Notice;
@@ -32,6 +33,8 @@ pub struct Section {
     pub lend: LendForm,
     pub back: BackForm,
     pub link: LinkForm,
+    /// Edit the group.
+    pub group: GroupForm,
     pub edits: Signal<bool>,
     pub pardons: Signal<bool>,
     /// Lend an item, or start with nothing.
@@ -40,6 +43,7 @@ pub struct Section {
     pub send_lend: Callback<()>,
     pub send_back: Callback<()>,
     pub send_link: Callback<()>,
+    pub send_group: Callback<()>,
     pub told: Callback<String, Option<String>>,
     pub on_borrower: BorrowerActions,
     pub on_retry: Callback<()>,
@@ -105,6 +109,7 @@ pub fn start(
     let lend = LendForm::new();
     let back = BackForm::new();
     let link = LinkForm::new();
+    let group = GroupForm::new();
     let all_told = RwSignal::new(Vec::<Told>::new());
     let me = move || {
         account
@@ -204,6 +209,10 @@ pub fn start(
     });
     find(nav, lend.open, lend.words, lend.to, lend.found);
     find(nav, link.open, link.words, link.to, link.found);
+    for g in [lend.group, group] {
+        find(nav, g.open, g.lead_words, g.lead, g.lead_found);
+        find(nav, g.open, g.add_words, g.add, g.add_found);
+    }
 
     let power = move |of: fn(&Loans) -> bool| {
         Signal::derive(move || list.with(|l| matches!(l, Load::Ready(l) if of(l))))
@@ -387,6 +396,37 @@ pub fn start(
             }
         });
     });
+    let send_group = Callback::new(move |_: ()| {
+        let Page::Borrower(id) = page.get_untracked() else {
+            return;
+        };
+        if group.busy.get_untracked() {
+            return;
+        }
+        let name = crate::screens::logistics_form::tidy(&group.name.get_untracked());
+        let members = group.members();
+        group.busy.set(true);
+        group.failed.set(None);
+        leptos::task::spawn_local(async move {
+            let was = me();
+            let got = match account.server() {
+                Ok((supa, s)) => supa.save_group(&s, &id, &name, &members).await,
+                Err(code) => Err(code),
+            };
+            if me() != was {
+                return;
+            }
+            group.busy.set(false);
+            match got {
+                Ok(()) => {
+                    group.open.set(false);
+                    changes.said.set(Some((Notice::GroupSaved, None)));
+                    changes.reread().await;
+                }
+                Err(code) => group.failed.set(Some(code.as_str().into())),
+            }
+        });
+    });
     let on_retry = Callback::new(move |_: ()| {
         if show.with_untracked(|s| s == "history") {
             moves.set(Load::Loading);
@@ -398,7 +438,7 @@ pub fn start(
         }
     });
     let forget = Callback::new(move |_: ()| {
-        for open in [lend.open, back.open, link.open, receipt, old] {
+        for open in [lend.open, back.open, link.open, group.open, receipt, old] {
             open.set(false);
         }
         // Names and numbers typed or found belong to the last account.
@@ -406,6 +446,7 @@ pub fn start(
         lend.open.set(false);
         link.start();
         link.open.set(false);
+        group.clear();
         back.loan.set(None);
         back.lines.set(vec![]);
         back.gone.set(vec![]);
@@ -435,6 +476,7 @@ pub fn start(
         lend,
         back,
         link,
+        group,
         edits,
         pardons,
         open_lend: Callback::new(move |item| start_lend(item, None)),
@@ -442,6 +484,7 @@ pub fn start(
         send_lend,
         send_back,
         send_link,
+        send_group,
         told: Callback::new(move |item: String| {
             let undone = changes.undone.get();
             let l: Vec<Told> = all_told
@@ -455,6 +498,13 @@ pub fn start(
             take_back: open_back,
             lend: Callback::new(move |f| start_lend(None, Some(f))),
             link: Callback::new(move |_| link.start()),
+            group: Callback::new(move |_| {
+                one.with_untracked(|(_, b)| {
+                    if let Load::Ready(b) = b {
+                        group.edit(nav.ui.lang.get_untracked(), b);
+                    }
+                });
+            }),
             // It goes through the Inbox (P2.14), which isn't built yet.
             remind: None,
             undo: changes.undo,

@@ -1,5 +1,5 @@
 //! P9.04 Lend (section 336:33632, PC 336:33633, phone 336:38989): to someone with an account,
-//! or without one (336:35678), several items in one loan, for a workshop or anything typed,
+//! to a team or a project (`logistics_group`), or without an account (336:35678), several items in one loan, for a workshop or anything typed,
 //! back by a day or no day. On PC a dialog over the page it was opened from, on a phone a page
 //! of its own. The parts of its form that taking back uses too are here.
 
@@ -11,9 +11,10 @@ use wameedh_supa::loans::{Found, Lines, LoanDraft, Purpose, To};
 use wameedh_supa::logistics::{Inventory, Item};
 
 use super::logistics_form::tidy;
+use super::logistics_group::{GroupFields, GroupForm};
 use super::logistics_inventory::{InventoryState, comma, one_piece, with_n};
 use super::logistics_photo::ItemPhoto;
-use super::logistics_words::{capital, day, found_line};
+use super::logistics_words::{capital, day, found_line, names};
 use crate::app::Ui;
 use crate::controls::menu::OwnChoice;
 use crate::controls::{
@@ -77,6 +78,8 @@ pub struct LendForm {
     pub without: RwSignal<bool>,
     pub name: RwSignal<String>,
     pub phone: RwSignal<String>,
+    /// The step for a new group.
+    pub group: GroupForm,
     pub lines: RwSignal<Vec<Pick>>,
     pub purposes: RwSignal<Vec<Purpose>>,
     pub purpose: RwSignal<String>,
@@ -101,6 +104,7 @@ impl LendForm {
             without: RwSignal::new(false),
             name: text(),
             phone: text(),
+            group: GroupForm::new(),
             lines: RwSignal::new(vec![]),
             purposes: RwSignal::new(vec![]),
             purpose: text(),
@@ -119,6 +123,8 @@ impl LendForm {
         self.to.set(to);
         self.found.set(None);
         self.without.set(false);
+        self.group.clear();
+        self.group.open.set(false);
         for s in [self.name, self.phone, self.purpose, self.back_by, self.note] {
             s.set(String::new());
         }
@@ -156,9 +162,14 @@ impl LendForm {
     /// What to send; None while it says nobody or nothing.
     pub fn draft(&self) -> Option<LoanDraft> {
         let f = self.to.get_untracked()?;
-        let to = match (f.person, f.borrower) {
-            (Some(p), _) => To::Person(p),
-            (_, Some(b)) => To::Borrower(b),
+        let to = match (f.person, f.borrower, f.source.zip(f.id), f.members) {
+            (Some(p), ..) => To::Person(p),
+            (_, Some(b), ..) => To::Borrower(b),
+            (_, _, Some((source, id)), _) => To::Of { source, id },
+            (.., Some(members)) => To::Group {
+                name: f.name,
+                members,
+            },
             _ => To::Without {
                 name: f.name,
                 phone: f.phone.unwrap_or_default(),
@@ -435,9 +446,13 @@ pub fn LendView(
         form.tried.set(false);
         form.without.set(true);
     });
+    let start_group = Callback::new(move |_: ()| {
+        form.group.start(tidy(&form.words.get_untracked()));
+    });
+    let step = Memo::new(move |_| form.without.get() || form.group.open.get());
 
     let who_missing = Signal::derive(move || {
-        (form.tried.get() && !form.without.get() && form.to.with(Option::is_none))
+        (form.tried.get() && !step.get() && form.to.with(Option::is_none))
             .then(|| t(ui.lang.get(), "ln-who-missing", None))
     });
     let results = move || {
@@ -455,17 +470,18 @@ pub fn LendView(
                     }
                 }).collect_view()}
                 <ListRow title=t(lang, "ln-without", Some(&a)) caption=tr("ln-without-line") end=RowEnd::Chevron on_click=start_without />
+                <ListRow title=t(lang, "ln-gr-new", Some(&a)) caption=tr("ln-gr-new-line") end=RowEnd::Chevron on_click=start_group />
             </ListCard>
         })
     };
     let team = move || {
         let lang = ui.lang.get();
         form.to.with(|f| {
-            let f = f.as_ref().filter(|f| !f.members.is_empty())?;
+            let members = f.as_ref()?.members.as_ref().filter(|m| !m.is_empty())?;
             let who = if phone {
-                with_n(lang, "ln-people", f.members.len() as u32)
+                with_n(lang, "ln-people", members.len() as u32)
             } else {
-                f.members.join(comma(lang))
+                names(lang, members)
             };
             let once = t(lang, "ln-once", None);
             Some(view! { <p class="t-caption ln-team">{format!("{who}. {once}")}</p> })
@@ -640,6 +656,17 @@ pub fn LendView(
         form.tried.set(false);
         form.without.set(false);
     });
+    let group_done = Callback::new(move |_: ()| {
+        if !form.group.ready() {
+            return;
+        }
+        pick_who.run(Found {
+            name: tidy(&form.group.name.get_untracked()),
+            members: Some(form.group.members()),
+            ..Default::default()
+        });
+        form.group.open.set(false);
+    });
     let without = move || {
         let later = move || {
             let lang = ui.lang.get();
@@ -662,6 +689,8 @@ pub fn LendView(
         {move || form.failed.get().map(|c| wrong(with_code(ui.lang.get(), "ln-not-lent", &c)))}
         {move || if form.without.get() {
             without().into_any()
+        } else if form.group.open.get() {
+            view! { <GroupFields form=form.group /> }.into_any()
         } else {
             view! {
                 <TextField label=tr("ln-to") value=form.words error=who_missing autocomplete="off" />
@@ -672,7 +701,9 @@ pub fn LendView(
     }
     .into_any();
     let title = Signal::derive(move || {
-        let key = if form.without.get() && !phone {
+        let key = if form.group.open.get() {
+            "ln-gr-title"
+        } else if form.without.get() && !phone {
             "ln-without-title"
         } else {
             "inv-lend"
@@ -683,6 +714,8 @@ pub fn LendView(
         if form.without.get_untracked() {
             form.tried.set(false);
             form.without.set(false);
+        } else if form.group.open.get_untracked() {
+            form.group.open.set(false);
         } else {
             form.open.set(false);
         }
@@ -694,8 +727,13 @@ pub fn LendView(
         }
     });
     let main = move || {
-        if form.without.get() {
-            return view! { <Button label=tr("ln-continue") on_click=go_on /> }.into_any();
+        if step.get() {
+            let next = if form.without.get() {
+                go_on
+            } else {
+                group_done
+            };
+            return view! { <Button label=tr("ln-continue") on_click=next /> }.into_any();
         }
         let word = Signal::derive(move || match form.total() {
             0 => t(ui.lang.get(), "inv-lend", None),
@@ -707,11 +745,7 @@ pub fn LendView(
         .into_any()
     };
     let actions = ViewFn::from(move || {
-        let key = if form.without.get() {
-            "ln-back"
-        } else {
-            "give-cancel"
-        };
+        let key = if step.get() { "ln-back" } else { "give-cancel" };
         view! {
             <Button label=tr(key) kind=ButtonKind::Quiet on_click=step_back />
             {main}
@@ -719,7 +753,7 @@ pub fn LendView(
     });
     let foot = ViewFn::from(move || {
         // On a phone the results have the page to themselves.
-        (form.without.get() || !choosing.get())
+        (step.get() || !choosing.get())
             .then(|| view! { <div class="lg-foot lg-foot-wide">{main}</div> })
     });
     view! {
@@ -767,6 +801,18 @@ pub fn LendPreview(state: String) -> impl IntoView {
             form.name.set(sample::ilyes(lang));
             form.phone.set("0555 12 34 56".into());
             form.without.set(true);
+        }
+        "group" | "groupadd" | "groupnoname" => {
+            sample::fill_group(lang, form.group);
+            if state == "groupadd" {
+                form.group.mates.update(|l| l.truncate(1));
+                form.group.add_words.set(sample::sam(lang));
+                form.group.add_found.set(Some(sample::sams(lang)));
+            }
+            if state == "groupnoname" {
+                form.group.name.set(String::new());
+                form.group.tried.set(true);
+            }
         }
         "noname" => {
             form.without.set(true);

@@ -72,6 +72,8 @@ pub enum Notice {
     Linked {
         who: String,
     },
+    /// The group's name or people changed.
+    GroupSaved,
     NotUndone {
         code: String,
     },
@@ -173,6 +175,7 @@ impl Notice {
                 a.set("who", who.clone());
                 "ln-linked"
             }
+            Notice::GroupSaved => "ln-gr-saved",
             Notice::NotUndone { code } => {
                 code_of(&mut a, code);
                 "ln-not-undone"

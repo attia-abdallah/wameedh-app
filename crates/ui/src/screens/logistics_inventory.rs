@@ -16,7 +16,7 @@ use crate::controls::{
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
-use crate::pdf;
+use crate::screens::logistics_export::save_csv;
 use crate::screens::logistics_notice::{NoticeLine, Said};
 use crate::screens::logistics_photo::{ItemPhoto, PhotoActions, PhotoBlock, PhotoForm};
 use crate::screens::media::Thumbs;
@@ -38,6 +38,8 @@ pub struct InventoryTools {
     pub add: Option<Callback<()>>,
     pub from_file: Option<Callback<()>>,
     pub template: Option<Callback<()>>,
+    /// Export to PDF.
+    pub pdf: Option<Callback<()>>,
     /// With the item's id.
     pub lend: Option<Callback<String>>,
     pub item: Option<Callback<String>>,
@@ -68,6 +70,18 @@ impl Find {
         }
     }
 
+    /// What the other one has.
+    pub fn same_as(&self, other: Find) {
+        for (f, o) in [
+            (self.words, other.words),
+            (self.category, other.category),
+            (self.stock, other.stock),
+            (self.lent, other.lent),
+        ] {
+            f.set(o.get_untracked());
+        }
+    }
+
     pub fn clear(&self) {
         for f in [self.words, self.category, self.stock, self.lent] {
             f.set(String::new());
@@ -83,7 +97,7 @@ impl Default for Find {
 
 /// Which items show.
 #[derive(Debug, Clone, Default, PartialEq)]
-struct Filter {
+pub(super) struct Filter {
     words: String,
     /// A category's id; empty is All.
     category: String,
@@ -94,6 +108,14 @@ struct Filter {
 }
 
 impl Filter {
+    pub(super) fn of(find: Find) -> Self {
+        Self {
+            words: find.words.get(),
+            category: find.category.get(),
+            stock: find.stock.get(),
+            lent: find.lent.get(),
+        }
+    }
     fn picks(&self) -> bool {
         !(self.category.is_empty() && self.stock.is_empty() && self.lent.is_empty())
     }
@@ -104,7 +126,7 @@ impl Filter {
 
 /// The items the filter keeps, in the same order. Every word typed is in the item's code,
 /// name or category, whatever its capitals and accents; the code also without its dash.
-fn matching(inv: &Inventory, f: &Filter) -> Vec<Item> {
+pub(super) fn matching(inv: &Inventory, f: &Filter) -> Vec<Item> {
     use crate::screens::search::plain;
     let words: Vec<String> = f
         .words
@@ -190,92 +212,53 @@ pub(super) fn since_line(lang: Lang, h: &Holder, this_year: i32) -> String {
     super::logistics_words::sentences(purpose.chain(since))
 }
 
-type Heads = Vec<(String, f64)>;
-
-/// The list's headings and rows. The CSV has the columns "Add from a file" reads (R112), so
-/// it can be added again; the PDF says what is in the cabinet and lent.
-fn export_rows(
-    lang: Lang,
-    inv: &Inventory,
-    items: &[Item],
-    as_pdf: bool,
-) -> (Heads, Vec<Vec<String>>) {
-    let heads: &[(&str, f64)] = if as_pdf {
-        &[
-            ("inv-code", 1.1),
-            ("inv-name", 3.0),
-            ("inv-category", 2.0),
-            ("inv-cabinet", 1.2),
-            ("inv-lent", 0.8),
-        ]
-    } else {
-        &[
-            ("inv-code", 1.0),
-            ("inv-name", 1.0),
-            ("inv-category", 1.0),
-            ("inv-how-many", 1.0),
-            ("inv-description", 1.0),
-            ("inv-photo", 1.0),
-        ]
-    };
-    let heads = heads.iter().map(|(k, w)| (t(lang, k, None), *w)).collect();
-    let rows = items
-        .iter()
-        .map(|i| {
-            let category = inv.category_of(i).map_or(String::new(), |c| c.name.clone());
-            let mut row = vec![i.code.clone(), i.name.clone(), category];
-            if as_pdf {
-                row.push(i.in_cabinet().to_string());
-                row.push(if i.lent > 0 {
-                    i.lent.to_string()
-                } else {
-                    String::new()
-                });
-            } else {
-                row.push(i.total.to_string());
-                row.push(i.description.clone().unwrap_or_default());
-                row.push(i.photo_name.clone().unwrap_or_default());
-            }
-            row
+/// Category, Stock and Lent: above the list, and in Export to PDF.
+pub(super) fn filter_picks(find: Find, state: Signal<InventoryState>) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let options = move |all: &'static str, list: &'static [(&'static str, &'static str)]| {
+        Signal::derive(move || {
+            let lang = ui.lang.get();
+            std::iter::once(("", all))
+                .chain(list.iter().copied())
+                .map(|(v, k)| SelectOption {
+                    value: v.into(),
+                    label: t(lang, k, None),
+                })
+                .collect::<Vec<_>>()
         })
-        .collect();
-    (heads, rows)
-}
-
-/// Makes the list and saves it; false when it couldn't be made.
-async fn export(lang: Lang, inv: Inventory, items: Vec<Item>, as_pdf: bool) -> bool {
-    use crate::screens::{media_export, people};
-    let (heads, rows) = export_rows(lang, &inv, &items, as_pdf);
-    let name = t(lang, "inv-title", None);
-    if !as_pdf {
-        people::download(
-            &media_export::csv(&heads, &rows),
-            &format!("{name}.csv"),
-            "text/csv;charset=utf-8",
-        );
-        return true;
-    }
-    let day = Day::parse(&crate::screens::tickets::today()).map(|d| d.format(lang));
-    let line = std::iter::once(with_n(lang, "inv-count", items.len() as u32))
-        .chain(day)
-        .collect::<Vec<_>>()
-        .join(comma(lang));
-    let table = pdf::Table {
-        title: name.clone(),
-        line,
-        heads,
-        rows,
-        rtl: lang == Lang::Ar,
     };
-    let blob = pdf::table(&table)
-        .await
-        .and_then(|b| media_export::made(&b, "application/pdf"));
-    match blob {
-        Some(b) => {
-            people::save_blob(&b, &format!("{name}.pdf"));
-            true
-        }
-        None => false,
+    let categories = Signal::derive(move || {
+        let mut all = vec![SelectOption {
+            value: String::new(),
+            label: t(ui.lang.get(), "inv-all", None),
+        }];
+        state.with(|s| {
+            if let InventoryState::Ready(i) = s {
+                // One without items would only show nothing.
+                all.extend(
+                    i.categories
+                        .iter()
+                        .filter(|c| {
+                            i.items
+                                .iter()
+                                .any(|x| x.category.as_deref() == Some(c.id.as_str()))
+                        })
+                        .map(|c| SelectOption {
+                            value: c.id.clone(),
+                            label: c.name.clone(),
+                        }),
+                );
+            }
+        });
+        all
+    });
+    view! {
+        <div class="lg-pick"><Select label=tr("inv-category") options=categories value=find.category /></div>
+        <div class="lg-pick"><Select label=tr("inv-stock") value=find.stock
+            options=options("inv-any", &[("low", "inv-low"), ("none", "inv-stock-none")]) /></div>
+        <div class="lg-pick"><Select label=tr("inv-lent") value=find.lent
+            options=options("inv-any", &[("out", "inv-lent-out"), ("in", "inv-lent-in")]) /></div>
     }
 }
 
@@ -306,22 +289,11 @@ pub fn InventoryScreen(
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
-    let Find {
-        words,
-        category,
-        stock,
-        lent,
-    } = find;
+    let words = find.words;
     let menu = RwSignal::new(start == "more");
     let photo_menu = RwSignal::new(start == "photo");
-    let export_failed = RwSignal::new(false);
 
-    let filter = Memo::new(move |_| Filter {
-        words: words.get(),
-        category: category.get(),
-        stock: stock.get(),
-        lent: lent.get(),
-    });
+    let filter = Memo::new(move |_| Filter::of(find));
     let shown = Memo::new(move |_| {
         state.with(|s| match s {
             InventoryState::Ready(inv) => filter.with(|f| matching(inv, f)),
@@ -341,19 +313,11 @@ pub fn InventoryScreen(
         // Before it is read, what most people here may do: nothing jumps in or out.
         state.with(|s| !matches!(s, InventoryState::Ready(i) if !i.edits))
     });
-    let export_to = move |as_pdf: bool| {
-        menu.set(false);
-        export_failed.set(false);
-        let InventoryState::Ready(inv) = state.get_untracked() else {
-            return;
-        };
-        let items = shown.get_untracked();
-        leptos::task::spawn_local(async move {
-            if !export(ui.lang.get_untracked(), inv, items, as_pdf).await {
-                let _ = export_failed.try_set(true);
-            }
-        });
-    };
+    let to_csv = Callback::new(move |_: ()| {
+        if let InventoryState::Ready(inv) = state.get_untracked() {
+            save_csv(ui.lang.get_untracked(), &inv, &shown.get_untracked());
+        }
+    });
 
     let out = Signal::derive(move || {
         state.with(|s| match s {
@@ -393,8 +357,8 @@ pub fn InventoryScreen(
                         {move || (phone && full.get() && edits.get() && !offline.get())
                             .then(|| tools.add.map(|go| menu_row("inv-add", go)))}
                         {move || full.get().then(|| view! {
-                            {menu_row("inv-pdf", Callback::new(move |_| export_to(true)))}
-                            {menu_row("inv-csv", Callback::new(move |_| export_to(false)))}
+                            {tools.pdf.map(|go| menu_row("inv-pdf", go))}
+                            {menu_row("inv-csv", to_csv)}
                         })}
                         {move || edits.get().then(|| view! {
                             {(!offline.get()).then(|| tools.from_file.map(|go| menu_row("inv-from-file", go)))}
@@ -435,43 +399,6 @@ pub fn InventoryScreen(
     };
 
     // Search, and on PC the filters and the switch.
-    let options = move |all: &'static str, list: &'static [(&'static str, &'static str)]| {
-        Signal::derive(move || {
-            let lang = ui.lang.get();
-            std::iter::once(("", all))
-                .chain(list.iter().copied())
-                .map(|(v, k)| SelectOption {
-                    value: v.into(),
-                    label: t(lang, k, None),
-                })
-                .collect::<Vec<_>>()
-        })
-    };
-    let categories = Signal::derive(move || {
-        let mut all = vec![SelectOption {
-            value: String::new(),
-            label: t(ui.lang.get(), "inv-all", None),
-        }];
-        state.with(|s| {
-            if let InventoryState::Ready(i) = s {
-                // One without items would only show nothing.
-                all.extend(
-                    i.categories
-                        .iter()
-                        .filter(|c| {
-                            i.items
-                                .iter()
-                                .any(|x| x.category.as_deref() == Some(c.id.as_str()))
-                        })
-                        .map(|c| SelectOption {
-                            value: c.id.clone(),
-                            label: c.name.clone(),
-                        }),
-                );
-            }
-        });
-        all
-    });
     let filters = move || {
         if phone {
             return view! {
@@ -482,11 +409,7 @@ pub fn InventoryScreen(
         view! {
             <div class="lg-filters">
                 <div class="lg-search"><TextField label=tr("inv-search") value=words kind="search" /></div>
-                <div class="lg-pick"><Select label=tr("inv-category") options=categories value=category /></div>
-                <div class="lg-pick"><Select label=tr("inv-stock") value=stock
-                    options=options("inv-any", &[("low", "inv-low"), ("none", "inv-stock-none")]) /></div>
-                <div class="lg-pick"><Select label=tr("inv-lent") value=lent
-                    options=options("inv-any", &[("out", "inv-lent-out"), ("in", "inv-lent-in")]) /></div>
+                {filter_picks(find, state)}
                 {switch()}
             </div>
         }
@@ -703,18 +626,6 @@ pub fn InventoryScreen(
             table().into_any()
         }
     };
-    let export_error = move || {
-        export_failed.get().then(|| {
-            let mut a = FluentArgs::new();
-            a.set("code", "F-500");
-            view! {
-                <p class="form-message form-message-error t-label-regular lg-message" role="alert">
-                    <IconView icon=Icon::Alert size=18 />
-                    <span>{t(ui.lang.get(), "mx-list-failed", Some(&a))}</span>
-                </p>
-            }
-        })
-    };
     let panel = move || {
         beside.get().then(|| {
             view! {
@@ -747,7 +658,7 @@ pub fn InventoryScreen(
                 {head}
                 {offline_line(ui, offline, read_at, full.into(), "inv-offline")}
                 <NoticeLine said=said on_undo=on_undo />
-                {export_error}
+
                 <Show when=move || show_filters.get()>{filters()}</Show>
                 {count}
                 {body}
@@ -931,6 +842,7 @@ fn ItemPanel(
 #[cfg(debug_assertions)]
 #[component]
 pub fn InventoryPreview(state: String) -> impl IntoView {
+    use super::logistics_export::{ExportForm, ExportView};
     use super::logistics_notice::Notice;
     use super::logistics_sample as sample;
     let ui = expect_context::<Ui>();
@@ -1007,6 +919,7 @@ pub fn InventoryPreview(state: String) -> impl IntoView {
     let live = matches!(state.as_str(), "live" | "view");
     let nothing = Callback::new(|_: ()| ());
     let with = Callback::new(|_: String| ());
+    let exporting = ExportForm::new();
     let tools = InventoryTools {
         inventory: Some(nothing),
         loans: Some(nothing),
@@ -1014,6 +927,7 @@ pub fn InventoryPreview(state: String) -> impl IntoView {
         add: Some(nothing),
         from_file: (!live).then_some(nothing),
         template: (!live).then_some(nothing),
+        pdf: Some(Callback::new(move |_| exporting.start(find))),
         lend: Some(with),
         item: Some(with),
         edit: Some(with),
@@ -1084,7 +998,22 @@ pub fn InventoryPreview(state: String) -> impl IntoView {
         }
         .into_any()
     };
-    sample::shell(screen)
+    if state.starts_with("export") {
+        exporting.start(find);
+        exporting.failed.set(state == "exportfailed");
+    }
+    let export = move |phone: bool| {
+        view! { <ExportView form=exporting state=Signal::stored(st.get_value()) phone=phone thumbs=thumbs /> }
+            .into_any()
+    };
+    let pc = crate::screens::shell::use_pc();
+    view! {
+        <Show when=move || pc.get() || !exporting.open.get()
+            fallback=move || view! { <div class="edit-phone">{export(true)}</div> }>
+            {sample::shell(screen)}
+            {move || pc.get().then(|| export(false))}
+        </Show>
+    }
 }
 
 #[cfg(test)]
@@ -1213,38 +1142,5 @@ mod tests {
         );
         h.purpose = None;
         assert_eq!(bare(since_line(Lang::En, &h, 2027)), "Since Mon 7 Dec 2026");
-    }
-
-    #[test]
-    fn the_csv_can_be_added_again_from_a_file() {
-        let mut inv = inventory();
-        inv.items[0].description = Some("5 V".into());
-        inv.items[0].photo_name = Some("MCU-001.jpg".into());
-        let (heads, rows) = export_rows(Lang::En, &inv, &inv.items, false);
-        let heads: Vec<_> = heads.iter().map(|h| h.0.as_str()).collect();
-        assert_eq!(
-            heads,
-            [
-                "Code",
-                "Name",
-                "Category",
-                "How many",
-                "Description",
-                "Photo"
-            ]
-        );
-        assert_eq!(
-            rows[0],
-            [
-                "MCU-001",
-                "Arduino Uno",
-                "Microcontrôleurs",
-                "15",
-                "5 V",
-                "MCU-001.jpg"
-            ]
-        );
-        let (_, rows) = export_rows(Lang::En, &inv, &inv.items, true);
-        assert_eq!(rows[2], ["MOT-001", "Mini servo motor", "Motors", "1", ""]);
     }
 }

@@ -2628,3 +2628,21 @@ ln-with = With { $team }
 ln-mine-none = Nothing borrowed
 ln-mine-none-body = What you borrow from the club shows here.
 ln-lend-something = Lend from the inventory
+
+# New group, and Export to PDF
+ln-gr-name = Team or project *
+ln-gr-name-missing = Write the name of the team or project
+ln-gr-lead = Lead
+ln-gr-members = Members
+ln-gr-add = Add a member
+ln-gr-own = Add { $name } without an account
+ln-gr-own-line = Only the name
+ln-gr-title = New group
+ln-gr-new = New group: { $name }
+ln-gr-new-line = A team or a project, its lead and its members
+ln-gr-edit = Edit the group
+ln-gr-save = Save
+ln-gr-saved = Group saved.
+inv-x-what = What appears
+inv-x-go = Export
+inv-x-failed = The PDF wasn’t made. Try again

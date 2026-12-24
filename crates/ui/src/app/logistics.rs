@@ -1,7 +1,7 @@
 //! Logistics: the inventory (P9.01), read when it opens and kept on the device for offline;
 //! an item's page (P9.02) with its history; the categories (P9.08); an item's photo, changed,
-//! removed or saved; the loans (P9.04 to P9.07) are in `loans`. `changes` writes off, removes and merges, each with its Undo; `forms`
-//! adds and edits.
+//! removed or saved. `loans` has the loans (P9.04 to P9.07); `changes` writes off, removes and
+//! merges, each with its Undo; `forms` adds and edits.
 
 mod changes;
 mod forms;
@@ -13,7 +13,9 @@ use crate::prefs;
 use crate::screens::logistics_back::BackView;
 use crate::screens::logistics_borrower::{BorrowerScreen, LinkView};
 use crate::screens::logistics_categories::{CategoriesScreen, CategoryActions};
+use crate::screens::logistics_export::{ExportForm, ExportView};
 use crate::screens::logistics_form::{FormActions, ItemFormView, RemoveBlocked};
+use crate::screens::logistics_group::GroupEdit;
 use crate::screens::logistics_inventory::{Find, InventoryScreen, InventoryState, InventoryTools};
 use crate::screens::logistics_item::{HistoryState, ItemActions, ItemPage};
 use crate::screens::logistics_lend::LendView;
@@ -204,6 +206,7 @@ pub fn start(nav: Nav) -> Section {
         }),
     };
     let form = PhotoForm::new();
+    let exporting = ExportForm::new();
     let changes = changes::start(nav, state, read);
     let shown = changes.shown;
     // Going somewhere else leaves behind what was said, but not an Undo.
@@ -233,6 +236,7 @@ pub fn start(nav: Nav) -> Section {
             find.clear();
             changes.forget();
             forms.forget();
+            exporting.open.set(false);
             lent.forget.run(());
             history.set((String::new(), HistoryState::Loading));
             form.sending.set(None);
@@ -256,9 +260,14 @@ pub fn start(nav: Nav) -> Section {
     let left_at = StoredValue::new(0);
     Effect::new(move |was: Option<bool>| {
         let on_list = page.with(|p| *p == Page::Inventory)
-            && ![forms.item.open, lent.lend.open, lent.back.open]
-                .iter()
-                .any(|o| o.get());
+            && ![
+                forms.item.open,
+                lent.lend.open,
+                lent.back.open,
+                exporting.open,
+            ]
+            .iter()
+            .any(|o| o.get());
         if !pc.get_untracked()
             && let Some(app) = document().scrolling_element()
         {
@@ -432,6 +441,10 @@ pub fn start(nav: Nav) -> Section {
         })),
         loan: Some(lent.open_back),
         told: Some(lent.told),
+        pdf: Some(Callback::new(move |_| {
+            leave();
+            exporting.start(find);
+        })),
         // A file and its template come with their screen (P9.10).
         ..Default::default()
     };
@@ -538,6 +551,13 @@ pub fn start(nav: Nav) -> Section {
         view! { <LinkView form=lent.link phone=phone offline=loans_wait on_link=lent.send_link /> }
             .into_any()
     };
+    let group_view = move |phone: bool| {
+        view! { <GroupEdit form=lent.group phone=phone offline=loans_wait on_save=lent.send_group /> }
+            .into_any()
+    };
+    let export_view = move |phone: bool| {
+        view! { <ExportView form=exporting state=shown phone=phone thumbs=thumbs /> }.into_any()
+    };
     // On a phone each form is the page.
     let over = Memo::new(move |_| {
         [
@@ -545,6 +565,8 @@ pub fn start(nav: Nav) -> Section {
             (lent.lend.open, "lend"),
             (lent.back.open, "back"),
             (lent.link.open, "link"),
+            (lent.group.open, "group"),
+            (exporting.open, "export"),
         ]
         .into_iter()
         .find(|(o, _)| o.get())
@@ -557,10 +579,12 @@ pub fn start(nav: Nav) -> Section {
                 Some("item") => form_view(true),
                 Some("lend") => lend_view(true),
                 Some("back") => back_view(true),
-                Some(_) => link_view(true),
+                Some("link") => link_view(true),
+                Some("group") => group_view(true),
+                Some(_) => export_view(true),
                 None => one(phone),
             }}
-            {(!phone).then(|| view! { {form_view(false)}{lend_view(false)}{back_view(false)}{link_view(false)} })}
+            {(!phone).then(|| view! { {form_view(false)}{lend_view(false)}{back_view(false)}{link_view(false)}{group_view(false)}{export_view(false)} })}
             <RemoveBlocked blocked=forms.item.blocked on_loans=Some(to_loans) />
         }
     };

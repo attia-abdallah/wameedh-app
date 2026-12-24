@@ -2670,3 +2670,21 @@ ln-with = Avec { $team }
 ln-mine-none = Rien d’emprunté
 ln-mine-none-body = Ce que tu empruntes au club s’affiche ici.
 ln-lend-something = Prêter depuis l’inventaire
+
+# New group, and Export to PDF
+ln-gr-name = Équipe ou projet *
+ln-gr-name-missing = Écris le nom de l’équipe ou du projet
+ln-gr-lead = Responsable
+ln-gr-members = Membres
+ln-gr-add = Ajouter un membre
+ln-gr-own = Ajouter { $name } sans compte
+ln-gr-own-line = Seulement le nom
+ln-gr-title = Nouveau groupe
+ln-gr-new = Nouveau groupe : { $name }
+ln-gr-new-line = Une équipe ou un projet, son responsable et ses membres
+ln-gr-edit = Modifier le groupe
+ln-gr-save = Enregistrer
+ln-gr-saved = Groupe enregistré.
+inv-x-what = Ce qui apparaît
+inv-x-go = Exporter
+inv-x-failed = Le PDF n’a pas été créé. Réessaie

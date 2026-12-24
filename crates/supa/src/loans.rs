@@ -100,6 +100,17 @@ pub struct Closed {
     pub since: String,
 }
 
+/// Someone in a group that borrows.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
+pub struct Member {
+    /// None for someone without an account.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub person: Option<String>,
+    pub name: String,
+    #[serde(default)]
+    pub lead: bool,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
 pub struct Borrower {
     pub id: String,
@@ -113,9 +124,15 @@ pub struct Borrower {
     pub level: Option<String>,
     #[serde(default)]
     pub group: Option<String>,
-    /// Who is in it, for a team.
+    /// A team or a project, not a person.
     #[serde(default)]
-    pub members: Vec<String>,
+    pub grouped: bool,
+    /// A team of the app: its people change there, not here.
+    #[serde(default)]
+    pub fixed: bool,
+    /// Who is in it, for a group, the lead first.
+    #[serde(default)]
+    pub members: Vec<Member>,
     /// The teams that hold something too.
     #[serde(default)]
     pub teams: Vec<String>,
@@ -151,9 +168,14 @@ pub struct Found {
     pub title: Option<TitleOf>,
     #[serde(default)]
     pub phone: Option<String>,
-    /// Who is in it, for a team, and what it is for.
+    /// Which team or project of the app it is: its kind and its id.
     #[serde(default)]
-    pub members: Vec<String>,
+    pub source: Option<String>,
+    #[serde(default)]
+    pub id: Option<String>,
+    /// Who is in it, for a group, and what it is for.
+    #[serde(default)]
+    pub members: Option<Vec<Member>>,
     #[serde(default)]
     pub event: Option<String>,
 }
@@ -162,7 +184,20 @@ pub struct Found {
 pub enum To {
     Person(String),
     Borrower(String),
-    Without { name: String, phone: String },
+    Without {
+        name: String,
+        phone: String,
+    },
+    /// A new group.
+    Group {
+        name: String,
+        members: Vec<Member>,
+    },
+    /// A team or a project of the app.
+    Of {
+        source: String,
+        id: String,
+    },
 }
 
 impl To {
@@ -171,6 +206,8 @@ impl To {
             To::Person(id) => json!({ "person": id }),
             To::Borrower(id) => json!({ "borrower": id }),
             To::Without { name, phone } => json!({ "name": name, "phone": phone }),
+            To::Group { name, members } => json!({ "name": name, "members": members }),
+            To::Of { source, id } => json!({ "source": source, "id": id }),
         }
     }
 }
@@ -333,6 +370,20 @@ impl Supa {
         v.as_str().map(str::to_string).ok_or(ErrorCode::D500)
     }
 
+    /// Changes a group written in Lend.
+    pub async fn save_group(
+        &self,
+        session: &Session,
+        borrower: &str,
+        name: &str,
+        members: &[Member],
+    ) -> Result<(), ErrorCode> {
+        let body = json!({ "borrower": borrower, "name": name, "members": members });
+        self.rpc(session, "borrower_group_save", body)
+            .await
+            .map(|_| ())
+    }
+
     pub async fn my_loans(&self, session: &Session) -> Result<MyLoans, ErrorCode> {
         self.read_loans(session, "my_loans", json!({})).await
     }
@@ -383,5 +434,16 @@ mod tests {
             phone: String::new(),
         };
         assert_eq!(without.json(), json!({ "name": "Ilyes", "phone": "" }));
+        let group = To::Group {
+            name: "Volt".into(),
+            members: vec![Member {
+                name: "Samir".into(),
+                ..Default::default()
+            }],
+        };
+        assert_eq!(
+            group.json(),
+            json!({ "name": "Volt", "members": [{ "name": "Samir", "lead": false }] })
+        );
     }
 }

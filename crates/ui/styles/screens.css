@@ -2466,3 +2466,14 @@ button.lg-line:active { background: var(--raised); }
   .ln-receipts[open] .ln-receipt-actions { display: none; }
   .ln-receipt { min-block-size: 90vh; break-after: page; }
 }
+
+/* Someone in a group being written (P9.04 New group, 1032:388767). */
+.ln-mate { display: flex; align-items: center; gap: var(--space-12); min-block-size: 48px; }
+.ln-mate .icon-btn { flex: none; }
+
+/* Export to PDF (P9.01, 1032:389528). */
+.lg-export-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8); }
+.lg-export-picks .lg-pick { min-inline-size: 0; max-inline-size: none; }
+.lg-phone .lg-export-picks { grid-template-columns: 1fr; gap: var(--space-16); }
+.lg-parts { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--space-8); }
+.lg-part { display: flex; align-items: center; color: var(--ink); min-inline-size: 0; }

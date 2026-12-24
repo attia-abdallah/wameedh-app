@@ -1,9 +1,12 @@
 //! What the debug pages of Logistics show: Figma's sample items (P9.01, P9.02) and the design's
 //! stand-in photos, inside the shell.
 
+use super::logistics_group::{GroupForm, Mate};
 use leptos::prelude::*;
 use wameedh_core::Lang;
-use wameedh_supa::loans::{Borrower, Closed, Count, Found, Loan, Loans, Move, Moved, MyLoans, Out};
+use wameedh_supa::loans::{
+    Borrower, Closed, Count, Found, Loan, Loans, Member, Move, Moved, MyLoans, Out,
+};
 use wameedh_supa::logistics::{Category, Event, Field, Happened, Holder, Inventory, Item};
 
 use crate::screens::media::Thumbs;
@@ -738,10 +741,64 @@ pub fn moves(lang: Lang) -> Vec<Moved> {
     ]
 }
 
-fn members(lang: Lang) -> Vec<String> {
+fn members(lang: Lang) -> Vec<Member> {
     ["yasmine", "karim", "rami", "lina", "sofiane"]
-        .map(|k| w(lang, k))
+        .map(|k| Member {
+            person: Some(k.into()),
+            name: w(lang, k),
+            lead: k == "yasmine",
+        })
         .to_vec()
+}
+
+fn samir(lang: Lang) -> String {
+    say(lang, "Samir Hadj", "Samir Hadj", "سمير حاج")
+}
+
+fn follower(lang: Lang) -> String {
+    say(
+        lang,
+        "Line follower project",
+        "Projet suiveur de ligne",
+        "مشروع متتبع الخط",
+    )
+}
+
+/// The group being written (P9.04 New group).
+pub fn fill_group(lang: Lang, form: GroupForm) {
+    let found = |k: &str| Found {
+        person: Some(k.into()),
+        name: w(lang, k),
+        username: Some(format!("{k}.s")),
+        level: Some("L2".into()),
+        ..Default::default()
+    };
+    let without = Found {
+        name: samir(lang),
+        ..Default::default()
+    };
+    form.start(follower(lang));
+    form.lead_words.set(w(lang, "rami"));
+    form.lead.set(Some(rami(lang)));
+    let mates = [found("lina"), without].map(|who| Mate {
+        line: super::logistics_words::found_line(lang, &who),
+        who,
+    });
+    form.mates.set(mates.to_vec());
+}
+
+pub fn sam(lang: Lang) -> String {
+    say(lang, "Sam", "Sam", "سام")
+}
+
+pub fn sams(lang: Lang) -> Vec<Found> {
+    vec![Found {
+        person: Some("samia".into()),
+        name: say(lang, "Samia Rahal", "Samia Rahal", "سامية رحال"),
+        username: Some("samia.r".into()),
+        level: Some("L3".into()),
+        ..Default::default()
+    }]
 }
 
 /// "team", "person" or "noaccount" (337:38675).
@@ -759,7 +816,8 @@ pub fn borrower(lang: Lang, which: &str) -> Borrower {
         "team" => Borrower {
             id: "volt".into(),
             name: w(lang, "volt"),
-            account: true,
+            grouped: true,
+            fixed: true,
             members: members(lang),
             loans: vec![volt_loan(lang)],
             closed: vec![closed(
@@ -778,6 +836,23 @@ pub fn borrower(lang: Lang, which: &str) -> Borrower {
                 "old",
             )],
             ..Default::default()
+        },
+        "group" => Borrower {
+            id: "follower".into(),
+            name: follower(lang),
+            fixed: false,
+            members: [("rami", true), ("lina", false), ("samir", false)]
+                .map(|(k, lead)| Member {
+                    person: (k != "samir").then(|| k.into()),
+                    name: if k == "samir" {
+                        samir(lang)
+                    } else {
+                        w(lang, k)
+                    },
+                    lead,
+                })
+                .to_vec(),
+            ..borrower(lang, "team")
         },
         "person" => Borrower {
             id: "karim".into(),
@@ -825,7 +900,7 @@ pub fn volt(lang: Lang) -> Found {
     Found {
         borrower: Some("volt".into()),
         name: w(lang, "volt"),
-        members: members(lang),
+        members: Some(members(lang)),
         event: Some(w(lang, "hack")),
         ..Default::default()
     }
@@ -861,7 +936,7 @@ pub fn found(lang: Lang) -> Vec<Found> {
                 "Équipe Ilyes et cie",
                 "فريق Ilyes and co",
             ),
-            members: members(lang)[..4].to_vec(),
+            members: Some(members(lang)[..4].to_vec()),
             event: Some(w(lang, "hack")),
             ..Default::default()
         },

@@ -2605,10 +2605,10 @@ ln-later-they = إن أنشأ المستعير حسابًا لاحقًا، ار�
 ln-back = رجوع
 ln-continue = متابعة
 ln-lent = { $n ->
-    [one] أُعير عنصر واحد لـ { $who }. الوصل في الإعارات.
-    [two] أُعير عنصران لـ { $who }. الوصل في الإعارات.
-    [few] أُعير { $n } عناصر لـ { $who }. الوصل في الإعارات.
-   *[other] أُعير { $n } عنصرًا لـ { $who }. الوصل في الإعارات.
+    [one] أُعير عنصر واحد لـ { $who }. الوصل في إعاراتهم.
+    [two] أُعير عنصران لـ { $who }. الوصل في إعاراتهم.
+    [few] أُعير { $n } عناصر لـ { $who }. الوصل في إعاراتهم.
+   *[other] أُعير { $n } عنصرًا لـ { $who }. الوصل في إعاراتهم.
   }
 ln-not-lent = لم تتم الإعارة. أعد المحاولة. الخطأ { $code }
 ln-take-back = استرجع
@@ -2731,3 +2731,21 @@ ln-with = مع { $team }
 ln-mine-none = لا إعارات
 ln-mine-none-body = ما تستعيره من النادي يظهر هنا.
 ln-lend-something = أعِر من المخزون
+
+# New group, and Export to PDF
+ln-gr-name = الفريق أو المشروع *
+ln-gr-name-missing = اكتب اسم الفريق أو المشروع
+ln-gr-lead = المسؤول
+ln-gr-members = الأعضاء
+ln-gr-add = أضف عضوًا
+ln-gr-own = أضف { $name } دون حساب
+ln-gr-own-line = الاسم فقط
+ln-gr-title = مجموعة جديدة
+ln-gr-new = مجموعة جديدة: { $name }
+ln-gr-new-line = فريق أو مشروع، مع مسؤوله وأعضائه
+ln-gr-edit = تعديل المجموعة
+ln-gr-save = احفظ
+ln-gr-saved = حُفظت المجموعة.
+inv-x-what = ما يظهر
+inv-x-go = تصدير
+inv-x-failed = لم يُنشأ ملف PDF. أعد المحاولة

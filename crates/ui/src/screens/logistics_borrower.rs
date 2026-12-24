@@ -204,10 +204,7 @@ fn receipt_of(lang: Lang, b: &Borrower, l: &Loan, today: &str) -> pdf::Receipt {
     } else {
         let mut a = FluentArgs::new();
         a.set("team", b.name.clone());
-        a.set(
-            "names",
-            b.members.join(super::logistics_inventory::comma(lang)),
-        );
+        a.set("names", super::logistics_words::names(lang, &b.members));
         t(lang, "ln-r-team", Some(&a))
     };
     let lent = {
@@ -355,6 +352,8 @@ pub struct BorrowerActions {
     /// Lend to them again.
     pub lend: Callback<Found>,
     pub link: Callback<()>,
+    /// Edit the group.
+    pub group: Callback<()>,
     /// Write a reminder; not until the Inbox is there (P2.14).
     pub remind: Option<Callback<String>>,
     pub undo: Callback<u32>,
@@ -393,7 +392,7 @@ pub fn BorrowerScreen(
             borrower: Some(b.id),
             name: b.name,
             phone: b.phone,
-            members: b.members,
+            members: b.grouped.then_some(b.members),
             ..Default::default()
         });
     });
@@ -420,10 +419,16 @@ pub fn BorrowerScreen(
                 <p class="t-body lg-copy">{borrower_line(lang, b)}</p>
             </div>
         };
-        let link = (!b.account && b.members.is_empty() && edits.get()).then(|| {
+        // A person without an account gets one; a group written here changes here.
+        let change = match (b.account || b.fixed, b.grouped) {
+            (true, _) => None,
+            (_, true) => Some(("ln-gr-edit", actions.group)),
+            _ => Some(("ln-link", actions.link)),
+        };
+        let link = change.filter(|_| edits.get()).map(|(key, go)| {
             view! {
                 <div class="lg-actions">
-                    <Button label=tr("ln-link") kind=ButtonKind::Secondary disabled=offline on_click=actions.link />
+                    <Button label=tr(key) kind=ButtonKind::Secondary disabled=offline on_click=go />
                 </div>
             }
         });
@@ -531,12 +536,14 @@ pub(crate) fn my_line(lang: Lang, l: &Loan, today: &str) -> String {
 #[cfg(debug_assertions)]
 #[component]
 pub fn BorrowerPreview(state: String) -> impl IntoView {
+    use super::logistics_group::{GroupEdit, GroupForm};
     use super::logistics_sample as sample;
     let ui = expect_context::<Ui>();
     let lang = ui.lang.get_untracked();
     let which = match state.as_str() {
         "person" | "view" | "back" => "person",
         "noaccount" | "link" | "linked" | "linknobody" | "notlinked" => "noaccount",
+        "group" | "editgroup" | "notgrouped" => "group",
         _ => "team",
     };
     let mut b = sample::borrower(lang, which);
@@ -566,6 +573,14 @@ pub fn BorrowerPreview(state: String) -> impl IntoView {
         }
     }
     let linking = link.open.get_untracked();
+    let group = GroupForm::new();
+    if matches!(state.as_str(), "editgroup" | "notgrouped") {
+        sample::fill_group(lang, group);
+        if state == "notgrouped" {
+            group.failed.set(Some("D-500".into()));
+        }
+    }
+    let grouping = group.open.get_untracked();
     let edits = state != "view";
     let receipt = RwSignal::new(state == "receipt");
     let thumbs = sample::thumbs();
@@ -575,6 +590,7 @@ pub fn BorrowerPreview(state: String) -> impl IntoView {
         take_back: with,
         lend: Callback::new(|_| ()),
         link: nothing,
+        group: nothing,
         remind: Some(with),
         undo: Callback::new(|_| ()),
         on_retry: nothing,
@@ -584,10 +600,16 @@ pub fn BorrowerPreview(state: String) -> impl IntoView {
         if phone && linking {
             return view! { <LinkView form=link phone=true offline=Signal::stored(false) on_link=nothing /> }.into_any();
         }
+        if phone && grouping {
+            return view! { <GroupEdit form=group phone=true offline=Signal::stored(false) on_save=nothing /> }.into_any();
+        }
         view! {
             <BorrowerScreen state=Signal::stored(st.get_value()) edits=Signal::stored(edits) phone=phone
                 offline=Signal::stored(false) said=Signal::stored(None) thumbs=thumbs today="2026-12-09" receipt=receipt actions=actions />
-            {(!phone).then(|| view! { <LinkView form=link phone=false offline=Signal::stored(false) on_link=nothing /> })}
+            {(!phone).then(|| view! {
+                <LinkView form=link phone=false offline=Signal::stored(false) on_link=nothing />
+                <GroupEdit form=group phone=false offline=Signal::stored(false) on_save=nothing />
+            })}
         }
         .into_any()
     };
@@ -602,7 +624,13 @@ mod tests {
     fn a_receipt_says_who_what_and_until_when() {
         let b = Borrower {
             name: "Team Volt".into(),
-            members: vec!["Yasmine Kaci".into(), "Karim Bouzid".into()],
+            grouped: true,
+            members: ["Yasmine Kaci", "Karim Bouzid"]
+                .map(|n| wameedh_supa::loans::Member {
+                    name: n.into(),
+                    ..Default::default()
+                })
+                .to_vec(),
             ..Default::default()
         };
         let l = Loan {
