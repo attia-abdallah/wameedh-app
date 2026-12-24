@@ -31,6 +31,8 @@ pub struct GroupForm {
     pub lead_words: RwSignal<String>,
     pub lead: RwSignal<Option<Found>>,
     pub lead_found: RwSignal<Option<Vec<Found>>>,
+    /// The number of a lead without an account.
+    pub lead_phone: RwSignal<String>,
     pub mates: RwSignal<Vec<Mate>>,
     /// What is typed under "Add a member". Whoever is picked goes to `mates`, so `add` stays None.
     pub add_words: RwSignal<String>,
@@ -51,6 +53,7 @@ impl GroupForm {
             lead_words: text(),
             lead: RwSignal::new(None),
             lead_found: RwSignal::new(None),
+            lead_phone: text(),
             mates: RwSignal::new(vec![]),
             add_words: text(),
             add: RwSignal::new(None),
@@ -62,7 +65,7 @@ impl GroupForm {
     }
 
     pub fn clear(&self) {
-        for s in [self.name, self.lead_words, self.add_words] {
+        for s in [self.name, self.lead_words, self.lead_phone, self.add_words] {
             s.set(String::new());
         }
         self.lead.set(None);
@@ -88,9 +91,11 @@ impl GroupForm {
             let who = Found {
                 person: m.person.clone(),
                 name: m.name.clone(),
+                phone: m.phone.clone(),
                 ..Default::default()
             };
             if m.lead {
+                self.lead_phone.set(m.phone.clone().unwrap_or_default());
                 self.lead_words.set(m.name.clone());
                 self.lead.set(Some(who));
             } else {
@@ -110,7 +115,9 @@ impl GroupForm {
                     ..Default::default()
                 })
         };
+        let phone = Some(tidy(&self.lead_phone.get_untracked())).filter(|p| !p.is_empty());
         let lead = self.lead.get_untracked().or_else(|| typed(self.lead_words));
+        let lead = lead.map(|f| Found { phone, ..f });
         let mates = self.mates.get_untracked().into_iter().map(|m| m.who);
         gathered(lead, mates.chain(typed(self.add_words)))
     }
@@ -120,7 +127,10 @@ impl GroupForm {
         self.tried.set(true);
         self.name
             .with_untracked(|n| (1..=120).contains(&n.trim().chars().count()))
-            && self.members().iter().all(|m| m.name.chars().count() <= 120)
+            && self.members().iter().all(|m| {
+                let phone = m.phone.as_deref().unwrap_or_default();
+                m.name.chars().count() <= 120 && phone.chars().count() <= 40
+            })
     }
 }
 
@@ -137,6 +147,7 @@ fn gathered(lead: Option<Found>, mates: impl Iterator<Item = Found>) -> Vec<Memb
         let there = f.person.is_some() && all.iter().any(|m| m.person == f.person);
         if !there {
             all.push(Member {
+                phone: f.phone.filter(|_| f.person.is_none()),
                 person: f.person,
                 name: f.name,
                 lead: is_lead && i == 0,
@@ -257,10 +268,22 @@ pub fn GroupFields(form: GroupForm) -> impl IntoView {
             })
             .collect_view()
     };
+    // Someone without an account has no profile to call them from.
+    let alone = Memo::new(move |_| match form.lead.get() {
+        Some(f) => f.person.is_none(),
+        None => form.lead_words.with(|w| !w.trim().is_empty()),
+    });
+    let phone_long = Signal::derive(move || {
+        let long = form.lead_phone.with(|p| p.trim().chars().count() > 40);
+        long.then(|| with_n(ui.lang.get(), "itf-too-long", 40))
+    });
     view! {
         <TextField label=tr("ln-gr-name") value=form.name error=name_wrong autocomplete="off" />
         <TextField label=tr("ln-gr-lead") value=form.lead_words error=too_long(form.lead_words) autocomplete="off" />
         {move || form.lead.with(Option::is_none).then(|| results(form.lead_words, form.lead_found, pick_lead))}
+        {move || alone.get().then(|| view! {
+            <TextField label=tr("ln-gr-phone") value=form.lead_phone error=phone_long kind="tel" inputmode="tel" autocomplete="off" />
+        })}
         <p class="t-label lg-copy">{tr("ln-gr-members")}</p>
         {mates}
         <TextField label=tr("ln-gr-add") value=form.add_words error=too_long(form.add_words) autocomplete="off" />

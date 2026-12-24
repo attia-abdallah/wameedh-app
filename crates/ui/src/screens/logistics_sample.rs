@@ -746,6 +746,7 @@ fn members(lang: Lang) -> Vec<Member> {
         .map(|k| Member {
             person: Some(k.into()),
             name: w(lang, k),
+            phone: None,
             lead: k == "yasmine",
         })
         .to_vec()
@@ -785,6 +786,18 @@ pub fn fill_group(lang: Lang, form: GroupForm) {
         who,
     });
     form.mates.set(mates.to_vec());
+}
+
+/// Its lead has no account: Samir, with his number.
+pub fn lead_alone(lang: Lang, form: GroupForm) {
+    let who = Found {
+        name: samir(lang),
+        ..Default::default()
+    };
+    form.lead_words.set(who.name.clone());
+    form.lead.set(Some(who));
+    form.lead_phone.set("0555 12 34 56".into());
+    form.mates.update(|l| l.truncate(1));
 }
 
 pub fn sam(lang: Lang) -> String {
@@ -849,10 +862,27 @@ pub fn borrower(lang: Lang, which: &str) -> Borrower {
                     } else {
                         w(lang, k)
                     },
+                    phone: None,
                     lead,
                 })
                 .to_vec(),
             ..borrower(lang, "team")
+        },
+        "groupphone" => Borrower {
+            members: vec![
+                Member {
+                    name: samir(lang),
+                    phone: Some("0555 12 34 56".into()),
+                    lead: true,
+                    ..Default::default()
+                },
+                Member {
+                    person: Some("lina".into()),
+                    name: w(lang, "lina"),
+                    ..Default::default()
+                },
+            ],
+            ..borrower(lang, "group")
         },
         "person" => Borrower {
             id: "karim".into(),

@@ -6,22 +6,21 @@
 // Headless Edge won't make a window narrower than about 490, so the page size is set
 // through the DevTools protocol instead (a 393 phone is drawn 393 wide, nothing around).
 import { spawn } from 'node:child_process';
-import { writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const [hash, out, w, h, click] = process.argv.slice(2);
 const width = +w, height = +h;
-const port = 9300 + Math.floor(Math.random() * 600);
 const profile = mkdtempSync(join(tmpdir(), 'wam-shot-'));
 const edge = spawn('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', [
-  '--headless=new', '--disable-gpu', '--hide-scrollbars', `--remote-debugging-port=${port}`,
+  '--headless=new', '--disable-gpu', '--hide-scrollbars', `--remote-debugging-port=0`,
   `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let target;
 for (let i = 0; i < 50 && !target; i++) {
   await sleep(200);
-  try { target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page'); } catch {}
+  try { const port = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page'); } catch {}
 }
 if (!target) { edge.kill(); throw new Error('Edge did not start'); }
 const ws = new WebSocket(target.webSocketDebuggerUrl);

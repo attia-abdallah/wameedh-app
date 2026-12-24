@@ -1707,7 +1707,9 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .md-head .menu-anchor { position: static; }
 /* Over the search field, which is 45. */
 .md-menu { z-index: 46; inset-block-start: calc(100% - 2px); inset-inline: auto 0; inline-size: 280px; padding: var(--space-8) 0; border-radius: var(--radius-card); }
-.md-menu .menu-row { block-size: 48px; gap: var(--space-12); padding: 0 var(--space-16); border-radius: 0; }
+.md-menu .menu-row { block-size: auto; min-block-size: 48px; padding-block: var(--space-8); gap: var(--space-12); padding-inline: var(--space-16); border-radius: 0; }
+/* A long one goes on to a second line ("Ne veulent pas apparaître dans les publications"). */
+.md-menu .menu-row > span { white-space: normal; }
 .md-menu .menu-row > .md-menu-count { flex: none; color: var(--copy); }
 .md-note { margin: 0; max-inline-size: none; }
 .md-segments { overflow-x: auto; scrollbar-width: none; }
@@ -1864,8 +1866,8 @@ button.fd-card:hover .fd-front { background: color-mix(in srgb, var(--ink) 5%, v
 .mu-row-state.mu-row-bad { color: var(--error); }
 .mu-actions { display: flex; justify-content: flex-end; gap: var(--space-8); }
 .mu-bar { position: fixed; inset-inline: 0; inset-block-end: 0; max-inline-size: none; display: flex; gap: var(--space-12); padding: var(--space-12) var(--space-20) calc(var(--space-8) + 24px); background: var(--page); border-block-start: 1px solid var(--hairline); }
-.mu-bar > .btn { flex: 1 0 auto; }
-.mu-bar > .btn-quiet:not(:last-child) ~ .btn { flex: none; }
+.mu-bar > .btn { flex: none; }
+.mu-bar > .btn:only-child, .mu-bar > .btn-quiet { flex: 1 0 auto; }
 
 /* P5.03 Review: the picture with its keys under it, what goes with it at the side
    (162:3428); Grid rates a selection (162:3934). A phone has one picture a screen. */
@@ -1925,7 +1927,7 @@ button.rv-hint:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .rv-phone .rv-cell { border-radius: 2px; }
 .rv-cell[aria-pressed="true"]::after { border-width: 3px; }
 .rv-selection { display: flex; align-items: center; gap: var(--space-8); }
-.rv-count { flex: 1; color: var(--ink); }
+.rv-count { flex: 1; color: var(--ink); white-space: nowrap; }
 .rv-pc .rv-selection { position: sticky; z-index: 1; inset-block-end: var(--space-16); flex: none; padding: var(--space-12) var(--space-16); border-radius: 10px; background: var(--raised); }
 .rv-phone .rv-selection { position: fixed; z-index: 1; inset-inline: 0; inset-block-end: 0; padding: var(--space-12) var(--space-20) calc(var(--space-8) + 24px); border-block-start: 1px solid var(--hairline); background: var(--page); }
 .rv-rows { border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
@@ -1989,7 +1991,7 @@ button.rv-hint:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .select-bar { z-index: 2; display: flex; align-items: center; gap: var(--space-12); box-sizing: border-box; min-block-size: 72px; }
 .select-bar > :first-child { flex: 1; min-inline-size: 0; margin: 0; }
 .select-bar .btn { flex: none; }
-.select-bar-pc { position: sticky; inset-block-end: var(--space-16); padding: var(--space-12) var(--space-16); border-radius: 10px; background: var(--raised); }
+.select-bar-pc { position: sticky; inset-block-end: var(--space-16); padding: var(--space-12) var(--space-16); border-radius: 12px; background: var(--raised); }
 .select-bar-phone { position: fixed; inset-inline: 0; inset-block-end: 0; padding: var(--space-12) var(--space-20); padding-block-end: calc(var(--space-12) + env(safe-area-inset-bottom)); border-block-start: 1px solid var(--hairline); background: var(--page); }
 .select-bar-tabs { inset-block-end: calc(64px + env(safe-area-inset-bottom)); padding-block-end: var(--space-12); }
 .select-bar-room { flex: none; block-size: 72px; }
@@ -1997,6 +1999,7 @@ button.rv-hint:focus-visible { outline: 2px solid var(--accent); outline-offset:
 /* P5.06 Tag people (phone 170:21898, PC 453:137399), and who is on the picture beside it. */
 .tg { inline-size: 100%; display: flex; flex-direction: column; gap: var(--space-16); }
 .tg-after { margin: 0; align-self: flex-start; }
+.sheet-content .tg-after { max-inline-size: none; color: var(--ink); }
 .sheet-content .tg-none { padding: var(--space-12) var(--space-16) var(--space-24); color: var(--ink); }
 .tg-list, .tg-person { display: flex; flex-direction: column; }
 .tg-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); min-block-size: 40px; }
@@ -2022,7 +2025,7 @@ button.rv-hint:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .gn-text h3, .gn-text p { margin: 0; }
 .gn-text p { color: var(--copy); }
 .gn-banner { margin: 0; }
-.gn-list { display: flex; flex-direction: column; }
+.gn-list { display: flex; flex-direction: column; gap: var(--space-16); }
 .gn-row { display: flex; align-items: center; gap: var(--space-16); padding: var(--space-12) 0; border-block-start: 1px solid var(--hairline); }
 .gn-row > .md-tile { flex: none; inline-size: 120px; block-size: 80px; aspect-ratio: auto; border-radius: var(--radius-tag); }
 .gn-text { display: flex; flex-direction: column; gap: var(--space-4); overflow-wrap: anywhere; }

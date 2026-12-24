@@ -20,7 +20,7 @@ use crate::controls::{
     Button, ButtonKind, IconButton, ListCard, ListRow, RowEnd, SectionHeader, Sheet, SkeletonRow,
     StateBlock, TextField,
 };
-use crate::i18n::t;
+use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
 use crate::screens::workshop_options::{
     Changed, DeleteQuestion, OptionActions, Optioned, WorkshopOptions, changed_note,
@@ -106,7 +106,7 @@ pub fn published_line(lang: Lang, w: &PublishedRow) -> String {
         .into_iter()
         .flatten()
         .collect::<Vec<_>>()
-        .join(". ")
+        .sentences()
 }
 
 /// "Asked by Mahdi Haddad, Fri 4 Dec. Starts Mon 14 Dec".

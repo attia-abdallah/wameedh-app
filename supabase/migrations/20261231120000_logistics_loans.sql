@@ -34,8 +34,11 @@ create table public.borrower_members (
   borrower uuid not null references public.borrowers (id) on delete cascade,
   person uuid references public.profiles (id) on delete set null,
   name text not null check (btrim(name) <> '' and char_length(name) <= 120),
+  -- To call someone without an account, the lead most of all.
+  phone text check (btrim(phone) <> '' and char_length(phone) <= 40),
   lead boolean not null default false,
   pos smallint not null,
+  check (person is null or phone is null),
   unique (borrower, person)
 );
 create index borrower_members_person on public.borrower_members (person);
@@ -43,6 +46,17 @@ comment on table public.borrower_members is 'Who is in a group that borrows, its
 alter table public.borrower_members enable row level security;
 -- No policies, as for the borrowers.
 revoke all on public.borrower_members from anon, authenticated, service_role;
+
+-- A number as it is dialled here: "+213 555 12 34 56" is "0555 12 34 56".
+create function app.phone_digits(phone text)
+returns text
+language sql
+immutable
+set search_path = ''
+as $$
+  select regexp_replace(regexp_replace(coalesce(phone, ''), '[^0-9]', '', 'g'), '^(00)?213', '0');
+$$;
+revoke all on function app.phone_digits(text) from public, anon, authenticated;
 
 -- The teams and projects of the app that can borrow: Lend finds them, shows who is in them and
 -- lends to them, with nothing else to change. None exist yet. Whoever builds workshop teams
@@ -61,7 +75,7 @@ $$;
 comment on function app.loan_groups() is 'The teams and projects of the app that can borrow (P9.04). Phases 2 and 6 add theirs here.';
 revoke all on function app.loan_groups() from public, anon, authenticated;
 
--- [{ "person", "name", "lead" }] of a group, the lead first: as the team is now, else as kept.
+-- [{ "person", "name", "phone", "lead" }] of a group, the lead first: as the team is now, else as kept.
 create function app.group_members(b public.borrowers)
 returns jsonb
 language sql
@@ -73,7 +87,7 @@ as $$
     (select jsonb_agg(m order by coalesce((m ->> 'lead')::boolean, false) desc, at)
        from app.loan_groups() g, jsonb_array_elements(g.members) with ordinality x (m, at)
       where b.source is not null and g.source = b.source and g.id = b.source_id),
-    (select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('person', m.person, 'name', coalesce(p.full_name, m.name),
+    (select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('person', m.person, 'name', coalesce(p.full_name, m.name), 'phone', m.phone,
                         'lead', case when m.lead then true end)) order by m.lead desc, m.pos)
        from public.borrower_members m left join public.profiles p on p.id = m.person where m.borrower = b.id),
     '[]'::jsonb);
@@ -114,13 +128,37 @@ alter table public.loans
   -- The workshop it is for (R116); `purpose` keeps its name.
   add column workshop uuid references public.workshops (id) on delete set null,
   add column note text check (btrim(note) <> '' and char_length(note) <= 500);
-insert into public.borrowers (person, name)
-  select distinct on (l.person) l.person, l.name from public.loans l where l.person is not null order by l.person, l.lent_at desc;
-insert into public.borrowers (name, phone)
-  select distinct l.name, nullif(btrim(l.phone), '') from public.loans l where l.person is null;
-update public.loans l set borrower = b.id from public.borrowers b
- where case when l.person is not null then b.person = l.person
-            else b.person is null and b.name = l.name and b.phone is not distinct from nullif(btrim(l.phone), '') end;
+
+-- The loans written before this. With an account: theirs. "Team of <lead>" in the purpose: a
+-- group called after its project, that lead in it with the number. Everyone else: one borrower
+-- for a number, however their name was spelled, as long as the names share a word; two people
+-- who gave the same number stay two. The newest spelling is kept.
+create temporary table old_loans as
+with l as (
+  select l.id, l.person, l.lent_at, btrim(regexp_replace(l.name, '\s+', ' ', 'g')) as name,
+         nullif(btrim(l.phone), '') as phone, app.phone_digits(l.phone) as digits,
+         case when l.person is null then left(btrim(substring(l.purpose from '(?i)^\s*team of\s+(.*\S)')), 120) end as lead
+    from public.loans l),
+newest as (
+  select l.*, first_value(l.name) over (partition by l.person is null, l.lead is null, l.digits order by l.lent_at desc, l.id desc) as latest from l)
+select n.id as loan, n.person, n.lent_at, n.name, n.phone, n.lead,
+       case when n.person is not null then 'account ' || n.person
+            when n.lead is not null then concat_ws(' ', 'group', app.plain(n.name), coalesce(nullif(n.digits, ''), app.plain(n.lead)))
+            when n.digits <> '' and exists (
+                select 1 from regexp_split_to_table(app.plain(n.name), '[^[:alnum:]]+') a
+                  join regexp_split_to_table(app.plain(n.latest), '[^[:alnum:]]+') b on a = b where char_length(a) > 2)
+              then 'number ' || n.digits
+            else concat_ws(' ', 'name', n.digits, app.plain(n.name)) end as key
+  from newest n;
+create temporary table old_borrowers as
+  select distinct on (o.key) o.key, app.uuid_v7() as id, o.person, o.name, o.phone, o.lead from old_loans o order by o.key, o.lent_at desc, o.loan desc;
+insert into public.borrowers (id, person, name, phone, grouped)
+  select o.id, o.person, o.name, case when o.person is null and o.lead is null then o.phone end, o.lead is not null from old_borrowers o;
+insert into public.borrower_members (borrower, name, phone, lead, pos)
+  select o.id, o.lead, o.phone, true, 1 from old_borrowers o where o.lead is not null;
+update public.loans l set borrower = b.id, purpose = case when o.lead is null then l.purpose end
+  from old_loans o join old_borrowers b using (key) where o.loan = l.id;
+drop table old_loans, old_borrowers;
 alter table public.loans alter column borrower set not null, drop column person, drop column phone;
 create index loans_borrower on public.loans (borrower);
 create index loans_workshop on public.loans (workshop);
@@ -231,7 +269,7 @@ as $$
 $$;
 revoke all on function app.is_out(uuid) from public, anon, authenticated;
 
--- Who is in the group from now on: [{ "person": id } or { "name" }, "lead"], each once, one
+-- Who is in the group from now on: [{ "person": id } or { "name", "phone" }, "lead"], each once, one
 -- lead at most. Errors: P0002 (an account that isn't there), 22023.
 create function app.set_members(b uuid, members jsonb)
 returns void
@@ -251,9 +289,10 @@ begin
     raise exception 'Nobody is there' using errcode = 'P0002';
   end if;
   delete from public.borrower_members m where m.borrower = b;
-  insert into public.borrower_members (borrower, person, name, lead, pos)
+  insert into public.borrower_members (borrower, person, name, phone, lead, pos)
     select b, p.id, coalesce(nullif(left(btrim(p.full_name), 120), ''), p.username,
                              btrim(regexp_replace(coalesce(x.m ->> 'name', ''), '\s+', ' ', 'g'))),
+           case when p.id is null then nullif(btrim(x.m ->> 'phone'), '') end,
            coalesce((x.m ->> 'lead')::boolean, false), x.at
       from jsonb_array_elements(members) with ordinality x (m, at)
       left join public.profiles p on p.id = (x.m ->> 'person')::uuid;
@@ -312,7 +351,7 @@ begin
     -- The same name and number is the same person.
     select * into b from public.borrowers x
      where x.person is null and not x.grouped and app.plain(x.name) = app.plain(called)
-       and regexp_replace(coalesce(x.phone, ''), '[^0-9]', '', 'g') = regexp_replace(coalesce(number, ''), '[^0-9]', '', 'g')
+       and app.phone_digits(x.phone) = app.phone_digits(number)
      order by x.id limit 1;
     if b.id is null then
       insert into public.borrowers (name, phone) values (called, number) returning * into b;

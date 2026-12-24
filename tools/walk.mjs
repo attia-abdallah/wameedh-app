@@ -25,6 +25,9 @@ const w = { id: 'w1', name: 'Embedded Systems', slug: 'embedded-systems', summar
   sessions: [{ day: '2026-12-08', starts: '14:00', title: 'First steps' }, { day: '2026-12-15', starts: '14:00', room: 'B201' }], status: 'open' };
 const tiles = [{ id: 'p1', kind: 'picture', session: 's1', album: 'a1', by: 'Amina Belkacem', size: 2400000, rating: 'love' },
   { id: 'p2', kind: 'video', seconds: 75, session: 's1', album: 'a1' }, { id: 'p3', kind: 'picture', album: 'a1', hidden: true }];
+const loan = { id: 'l1', borrower: 'b1', name: 'Team Volt', purpose: 'Hack It 2027', since: '2026-11-07', back_by: '2026-12-01', lent_by: 'Test Admin',
+  items: [{ item: 'i1', code: 'MCU-001', name: 'Arduino Uno', photo: 'f1', n: 3 }] };
+const back = { kind: 'back', on: '2026-12-02', items: [{ name: 'Ultrasonic sensor', n: 1 }], borrower: 'b1', who: 'Team Volt', by: 'Test Admin', loan: 'l0' };
 const album = { id: 'a1', kind: 'workshop', name: 'Embedded Systems', day: '2026-12-06', pictures: 2, videos: 1, sessions: 1, strip: tiles };
 const card = { id: 'f1', name: 'Visits to companies', folders: 1, pictures: 2, videos: 1, strip: tiles };
 const empty = { id: 'f2', name: 'Condor, Mar 2026', folders: 0, pictures: 0, videos: 0, strip: [] };
@@ -68,9 +71,15 @@ const ANSWERS = {
   media_item: { id: 'p1', kind: 'picture', name: 'IMG_1.jpg', by: 'Amina Belkacem', at: '2026-12-06 18:20', size: 2400000, shared_with: 'everyone', people: [], album: 'a1', album_kind: 'workshop', album_name: w.name, runs: true, edits: true, comments: [] },
   media_upload_form: { albums: [{ ...album, days: [], sessions: [] }], team: [{ id: 'u1', name: 'Test Admin' }], names: ['Amir T.'] },
   logistics_inventory: { edits: true, out: 1, categories: [{ id: 'c1', code: 'MCU', name: 'Microcontrollers' }, { id: 'c2', code: 'SEN', name: 'Sensors' }],
-    items: [{ id: 'i1', code: 'MCU-001', name: 'Arduino Uno', category: 'c1', description: 'ATmega328P board', total: 15, lent: 3, photo: 'f1', photo_name: 'uno.jpg', who: [{ loan: 'l1', name: 'Team Volt', n: 3, purpose: 'Hack It 2027', since: '2026-12-07' }] },
+    items: [{ id: 'i1', code: 'MCU-001', name: 'Arduino Uno', category: 'c1', description: 'ATmega328P board', total: 15, lent: 3, photo: 'f1', photo_name: 'uno.jpg', who: [{ loan: 'l1', borrower: 'b1', name: 'Team Volt', n: 3, purpose: 'Hack It 2027', since: '2026-12-07' }] },
       { id: 'i2', code: 'SEN-001', name: 'Ultrasonic sensor', category: 'c2', total: 1, lent: 0, who: [] }] },
   item_history: [{ kind: 'written_off', n: 1, note: 'Burnt at the open day', by: 'Test Admin', on: '2026-12-06' }, { kind: 'added', n: 16, on: '2026-10-08' }],
+  logistics_loans: { edits: true, pardons: true, loans: [loan, { ...loan, id: 'l2', borrower: 'b2', name: 'Ilyes Hamdi', purpose: null, back_by: null, since: '2026-12-05', items: [{ item: 'i2', code: 'SEN-001', name: 'Ultrasonic sensor', n: 1 }] }] },
+  loans_history: [back, { ...back, kind: 'lent', on: '2026-11-07', loan: 'l1' }], loan_purposes: [{ id: 'w1', name: w.name }],
+  borrower_page: { id: 'b1', name: 'Team Volt', account: false, grouped: true, members: [{ name: 'Samir Hadj', phone: '0555 12 34 56', lead: true }, { person: 'u2', name: 'Amina Belkacem' }], loans: [loan],
+    closed: [{ id: 'l0', purpose: 'Line follower', since: '2026-11-20' }], back: [back] },
+  borrowers_find: [{ person: 'u2', name: 'Amina Belkacem', username: 'amina', level: 'L3' }, { borrower: 'b1', name: 'Team Volt', members: [{ name: 'Samir Hadj', lead: true }] }, { source: 'team', id: 't9', name: 'Team Ampere', event: 'Hack It 2027', members: [] }],
+  loan_lend: { loan: 'l3', borrower: 'b1' }, loan_take_back: { loan: 'l1', borrower: 'b1' }, loan_pardon: { loan: 'l1', borrower: 'b1' }, borrower_link: 'b1', my_loans: { held: true, loans: [{ ...loan, team: 'Team Volt' }] },
   item_save: { id: 'i1' }, item_add_to: { id: 'i2' }, item_category_save: { id: 'c1' },
   upload_limits: {}, audience_subjects: [], audience_count: 12, handover: { year: 2027, on_day: '2027-07-01', titles: [{ title: 't1', name: 'President', builtin: 'president', all_powers: true, now: [{ id: 'u2', full_name: 'Amina Belkacem' }] }] },
   contacts_book: { limited: false, titles: [{ id: 't1', name: 'Media team', builtin: 'media_team' }], groups: [{ id: 'g1', name: 'Sponsoring', builtin: 'sponsoring', read: true, write: true, own: true }, { id: 'g2', name: 'Speakers', builtin: 'speakers', read: true, write: false }],
@@ -82,7 +91,7 @@ const ANSWERS = {
 const SESSION = { access_token: 'sample', refresh_token: 'sample', expires_at: new Date(2026, 11, 7, 11, 0, 0).getTime() / 1000, user: { id: 'u1', email: 'test@example.test' } };
 const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'me', 'me/tickets', 'me/pictures', 'me/pictures/p1', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
   'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
-  'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'logistics', 'logistics/i1', 'logistics/categories', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
+  'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'logistics', 'logistics/i1', 'logistics/categories', 'logistics/loans', 'logistics/borrower/b1', 'me/loans', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 const root = resolve(site);
@@ -132,11 +141,10 @@ let working = 0;
 const edges = few || Math.max(1, cpus().length - 2);
 async function browser(k) {
   const profile = mkdtempSync(join(tmpdir(), 'wam-walk-'));
-  const port = 9900 + k + Math.floor(Math.random() * 40) * 12;
   const edge = spawn('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', ['--headless=new', '--disable-gpu', '--hide-scrollbars',
-    `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
+    `--remote-debugging-port=0`, `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
   let target;
-  for (let i = 0; i < 150 && !target; i++) { await sleep(200); try { target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page'); } catch {} }
+  for (let i = 0; i < 150 && !target; i++) { await sleep(200); try { const port = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page'); } catch {} }
   if (!target) throw new Error('Edge did not start');
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener('open', r, { once: true }));

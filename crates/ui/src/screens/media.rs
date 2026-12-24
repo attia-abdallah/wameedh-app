@@ -552,7 +552,7 @@ pub fn HiddenPictures(
         .into_any(),
         HiddenState::Error(code) => load_error(ui.lang.get(), "md-hidden-error", code, on_retry),
         HiddenState::Ready(g) if g.is_empty() => view! {
-            <div class="state-block"><IconView icon=Icon::Media size=32 /><h2 class="t-headline">{tr("md-hidden-none")}</h2></div>
+            <div class="state-block"><IconView icon=Icon::Workshop size=32 /><h2 class="t-headline">{tr("md-hidden-none")}</h2></div>
         }
         .into_any(),
         HiddenState::Ready(mut groups) => {
@@ -809,6 +809,19 @@ pub fn AllPictures(
         Signal::derive(move || shown.with(|v| v.iter().map(|x| x.id.clone()).collect::<Vec<_>>()));
     let choosing = Choosing::new(ids);
     choosing.on.set(choose);
+    if choose {
+        // The debug address shows three chosen, as drawn (1009:63079).
+        choosing.picked.set(state.with_untracked(|s| {
+            match s {
+                AllState::Ready(v) => [0, 2, 4]
+                    .iter()
+                    .filter_map(|i| v.get(*i))
+                    .map(|x| x.id.clone())
+                    .collect(),
+                _ => Vec::new(),
+            }
+        }));
+    }
     // Hidden ones aren't counted: Hidden has its own count beside it.
     let line = move || {
         all.with(|v| {
@@ -1300,7 +1313,7 @@ pub fn MediaPreview(
     let none = state == "empty" && folders.is_none();
     let home = MediaHome {
         to_review: if none { 0 } else { 43 },
-        hidden: if none { 0 } else { 12 },
+        hidden: if none || state == "hiddennone" { 0 } else { 12 },
         tags: 3,
         folders: if none {
             Vec::new()

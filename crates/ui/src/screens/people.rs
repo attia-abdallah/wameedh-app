@@ -16,7 +16,7 @@ use crate::controls::{
     Button, ButtonKind, ChoiceMenu, ListCard, ListRow, RowEnd, SearchField, SectionHeader,
     SkeletonRow, StateBlock,
 };
-use crate::i18n::t;
+use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
 use crate::screens::shell::InboxBell;
 
@@ -99,7 +99,7 @@ pub fn person_line(lang: Lang, p: &Person, exact: bool) -> String {
             parts.push(t(lang, "people-member-since", Some(&a)));
         }
     }
-    parts.join(". ")
+    parts.sentences()
 }
 
 /// What a search finds: name and username always; email, phone and student ID only

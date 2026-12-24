@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(41);
+select plan(45);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
 select ('00000000-0000-7000-8000-0000000085' || n)::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated',
@@ -74,6 +74,15 @@ select pg_temp.me('05');
 select is(jsonb_array_length(public.my_loans() -> 'loans'), 2, 'who joined does');
 select pg_temp.me('01');
 select is(jsonb_path_query_array(public.borrowers_find('other eightyfive'), '$[*].name'), '["Other Eightyfive"]'::jsonb, 'a member is found as themselves');
+
+-- A number to call for whoever has no account; an account has its own profile.
+select lives_ok($$ select public.borrower_group_save(pg_temp.named('Follower 85'), 'Follower 85',
+  '[{"name": "Samir Hadj", "phone": " 0555 12 34 56 ", "lead": true}, {"person": "00000000-0000-7000-8000-000000008505", "phone": "0555"}]') $$, 'the lead has a number');
+select is(jsonb_path_query_array(public.borrower_page(pg_temp.named('Follower 85')), '$.members[*].phone'), '["0555 12 34 56"]'::jsonb, 'kept for who has no account only');
+select throws_ok($$ select public.borrower_group_save(pg_temp.named('Follower 85'), 'Follower 85', jsonb_build_array(jsonb_build_object('name', 'A', 'phone', repeat('5', 41)))) $$, '22023', null, 'not a story');
+select pg_temp.me('05');
+select ok(public.my_loans()::text not like '%0555%', 'who is in the group doesn''t read it');
+select pg_temp.me('01');
 
 -- What phases 2 and 6 will do: their teams and projects in app.loan_groups, and nothing else.
 reset role;

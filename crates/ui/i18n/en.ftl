@@ -2633,6 +2633,7 @@ ln-lend-something = Lend from the inventory
 ln-gr-name = Team or project *
 ln-gr-name-missing = Write the name of the team or project
 ln-gr-lead = Lead
+ln-gr-phone = Lead’s phone
 ln-gr-members = Members
 ln-gr-add = Add a member
 ln-gr-own = Add { $name } without an account

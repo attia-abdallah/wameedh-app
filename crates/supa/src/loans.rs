@@ -107,6 +107,9 @@ pub struct Member {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub person: Option<String>,
     pub name: String,
+    /// To call someone without an account.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub phone: Option<String>,
     #[serde(default)]
     pub lead: bool,
 }

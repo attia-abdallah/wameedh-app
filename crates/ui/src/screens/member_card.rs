@@ -14,7 +14,7 @@ use wameedh_core::date::Day;
 
 use crate::app::Ui;
 use crate::controls::{Button, ButtonKind, IconButton};
-use crate::i18n::t;
+use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
 use crate::screens::people::title_name;
 use crate::session::Account;
@@ -88,7 +88,7 @@ pub fn my_card_text(
         let lang = ui.lang.get();
         let mut parts = level_parts(account, lang);
         parts.extend(title_parts(account, lang));
-        (!parts.is_empty()).then(|| parts.join(". "))
+        (!parts.is_empty()).then(|| parts.sentences())
     });
     let since = Signal::derive(move || {
         account

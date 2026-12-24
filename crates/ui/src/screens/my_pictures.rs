@@ -213,7 +213,7 @@ pub fn MyPictures(
         }
         // Reached by its address only: Me has no row for it.
         Load::Ready(_) if all.with(Vec::is_empty) => view! {
-            <StateBlock icon=Icon::Media title=tr("mp-none") body="" />
+            <StateBlock icon=Icon::Workshop title=tr("mp-none") body="" />
         }
         .into_any(),
         Load::Ready(_) => {

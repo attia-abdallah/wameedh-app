@@ -46,10 +46,55 @@ pub fn t(lang: Lang, id: &str, args: Option<&FluentArgs>) -> String {
             return id.to_string();
         };
         let mut errors = vec![];
-        bundle
+        let text = bundle
             .format_pattern(pattern, args, &mut errors)
-            .into_owned()
+            .into_owned();
+        // A French day ends with its own full stop ("6 déc.").
+        if lang == Lang::Fr {
+            one_stop(text)
+        } else {
+            text
+        }
     })
+}
+
+/// "6 déc.. 0:42" is "6 déc. 0:42"; three dots stay three.
+fn one_stop(text: String) -> String {
+    if !text.contains("..") {
+        return text;
+    }
+    let chars: Vec<char> = text.chars().collect();
+    let dot = |i: Option<usize>| i.and_then(|i| chars.get(i)) == Some(&'.');
+    (0..chars.len())
+        .filter(|&i| {
+            let second_of_two = dot(Some(i))
+                && dot(i.checked_sub(1))
+                && !dot(i.checked_sub(2))
+                && !dot(Some(i + 1));
+            !second_of_two
+        })
+        .map(|i| chars[i])
+        .collect()
+}
+
+/// The parts of a line, a full stop between them: one, even after a day that has its own.
+/// A name's direction marks can stand after that stop. An empty part is left out.
+pub trait Sentences {
+    fn sentences(&self) -> String;
+}
+
+impl Sentences for [String] {
+    fn sentences(&self) -> String {
+        let mut line = String::new();
+        for part in self.iter().filter(|p| !p.is_empty()) {
+            if !line.is_empty() {
+                let ends = line.trim_end_matches(['\u{2068}', '\u{2069}']);
+                line.push_str(if ends.ends_with('.') { " " } else { ". " });
+            }
+            line.push_str(part);
+        }
+        line
+    }
 }
 
 #[cfg(test)]
@@ -65,6 +110,15 @@ mod tests {
                 _ => None,
             })
             .collect()
+    }
+
+    #[test]
+    fn one_full_stop_after_a_french_day() {
+        let line = |a: &str, b: &str| [a.to_string(), b.to_string()].sentences();
+        assert_eq!(line("dim. 6 déc.", "0:42"), "dim. 6 déc. 0:42");
+        assert_eq!(line("Sun 6 Dec", "0:42"), "Sun 6 Dec. 0:42");
+        assert_eq!(one_stop("Et puis... voilà".into()), "Et puis... voilà");
+        assert_eq!(one_stop("le 6 déc..".into()), "le 6 déc.");
     }
 
     /// The three languages carry exactly the same messages.

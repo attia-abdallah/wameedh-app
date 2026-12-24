@@ -544,6 +544,7 @@ pub fn BorrowerPreview(state: String) -> impl IntoView {
         "person" | "view" | "back" => "person",
         "noaccount" | "link" | "linked" | "linknobody" | "notlinked" => "noaccount",
         "group" | "editgroup" | "notgrouped" => "group",
+        "groupphone" => "groupphone",
         _ => "team",
     };
     let mut b = sample::borrower(lang, which);

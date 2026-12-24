@@ -802,8 +802,11 @@ pub fn LendPreview(state: String) -> impl IntoView {
             form.phone.set("0555 12 34 56".into());
             form.without.set(true);
         }
-        "group" | "groupadd" | "groupnoname" => {
+        "group" | "groupadd" | "groupphone" | "groupnoname" => {
             sample::fill_group(lang, form.group);
+            if state == "groupphone" {
+                sample::lead_alone(lang, form.group);
+            }
             if state == "groupadd" {
                 form.group.mates.update(|l| l.truncate(1));
                 form.group.add_words.set(sample::sam(lang));

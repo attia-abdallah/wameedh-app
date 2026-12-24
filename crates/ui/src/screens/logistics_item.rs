@@ -19,7 +19,7 @@ use crate::controls::{
     Button, ButtonKind, IconButton, Select, SelectOption, Sheet, SkeletonCard, SkeletonRow,
     StateBlock, TextField,
 };
-use crate::i18n::t;
+use crate::i18n::{Sentences, t};
 use crate::icons::Icon;
 use crate::screens::media::Thumbs;
 use crate::screens::unlock::first_name;
@@ -90,7 +90,7 @@ fn event_words(lang: Lang, e: &Event, this_year: i32) -> (String, String) {
         .into_iter()
         .chain([when])
         .collect::<Vec<_>>()
-        .join(". ");
+        .sentences();
     (title, caption)
 }
 

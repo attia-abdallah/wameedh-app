@@ -2736,6 +2736,7 @@ ln-lend-something = أعِر من المخزون
 ln-gr-name = الفريق أو المشروع *
 ln-gr-name-missing = اكتب اسم الفريق أو المشروع
 ln-gr-lead = المسؤول
+ln-gr-phone = هاتف المسؤول
 ln-gr-members = الأعضاء
 ln-gr-add = أضف عضوًا
 ln-gr-own = أضف { $name } دون حساب

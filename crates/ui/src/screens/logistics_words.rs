@@ -7,21 +7,13 @@ use wameedh_core::date::Day;
 use wameedh_supa::loans::{Borrower, Found, Loan, Member, Move, Moved, Out};
 
 use super::logistics_inventory::{comma, with_n};
-use crate::i18n::t;
+use crate::i18n::{Sentences, t};
 use crate::screens::people::title_name;
 use crate::screens::unlock::first_name;
 
-/// One after the other; a part that ends with its own full stop ("7 déc.") keeps only that one.
+/// `Sentences` for parts that aren't in a list yet.
 pub fn sentences(parts: impl IntoIterator<Item = String>) -> String {
-    let mut out = String::new();
-    for p in parts.into_iter().filter(|p| !p.is_empty()) {
-        if !out.is_empty() {
-            let ends = out.trim_end_matches(['\u{2068}', '\u{2069}']);
-            out.push_str(if ends.ends_with('.') { " " } else { ". " });
-        }
-        out.push_str(&p);
-    }
-    out
+    parts.into_iter().collect::<Vec<_>>().sentences()
 }
 
 /// The first letter in capitals: a day starts the sentence in French ("Sam. 12 déc.").
@@ -204,6 +196,19 @@ pub fn names(lang: Lang, members: &[Member]) -> String {
     all.join(comma(lang))
 }
 
+/// The same, with the numbers to call: "Samir Hadj (0555 12 34 56), Lina Saadi".
+fn names_to_call(lang: Lang, members: &[Member]) -> String {
+    let one = |m: &Member| match &m.phone {
+        Some(p) => format!("{} ({})", own(&m.name), own(p)),
+        None => m.name.clone(),
+    };
+    members
+        .iter()
+        .map(one)
+        .collect::<Vec<_>>()
+        .join(comma(lang))
+}
+
 /// "No account. 0555 12 34 56".
 pub fn without_account(lang: Lang, phone: Option<&str>) -> String {
     let phone = phone.map(|p| format!("\u{2066}{p}\u{2069}"));
@@ -213,7 +218,7 @@ pub fn without_account(lang: Lang, phone: Option<&str>) -> String {
 /// Under a borrower's name: "L3, group 1. Also in Team Volt", or who is in the team.
 pub fn borrower_line(lang: Lang, b: &Borrower) -> String {
     if b.grouped {
-        return names(lang, &b.members);
+        return names_to_call(lang, &b.members);
     }
     if !b.account {
         return without_account(lang, b.phone.as_deref());

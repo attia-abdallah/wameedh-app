@@ -2,7 +2,7 @@
 
 Read this first. Short on purpose; the main session updates it at every commit, merge, agent start and agent stop (agents report, they don't edit it). Details: `docs/for-abdallah.md`; every frame: `docs/build-ledger.md`.
 
-**Updated:** 24 Dec 2026, morning.
+**Updated:** 24 Dec 2026, midday.
 
 ## Merged and live
 - Phase 0, and phase 1 except the leftovers below.
@@ -12,20 +12,22 @@ Read this first. Short on purpose; the main session updates it at every commit, 
 - Folders in Media (P5.15): make, edit, delete, one inside another, their people, All's filter, Upload. Replaced, deleted and refused files go to the Drive's trash. A deleted account keeps everything it did.
 - Any member as photographer, and "Specific people" for who can see a picture (P5.02, P5.03, P5.04).
 - A tagged person opens from the picture and from Review (P5.11); Media's ⋯ pages beside the album list; menus inside dialogs show whole.
-- Contacts (P7.04 to P7.06): the list, a contact's page, adding and editing, groups, sharing with people, files.
-- Last migrations applied (24 Dec): up to `media_seen_by` (20261227010000), then `contacts_book`, `contacts_write`, `contacts_files` (20261230120000). Last code pushed and green: `dfa84c0`. Not tried yet: a real file leaving the real Drive, a real account deletion, an upload for specific people, a contact's file.
+- Contacts (P7.04 to P7.06): the list, a contact's page, adding and editing, groups (the app admin writes a new one in the form), sharing with people and with titles, files.
+- Your pictures and videos, from Me (P8.10).
+- Logistics' inventory (P9.01, P9.02, P9.03, P9.08): the list and grid, an item, adding and editing, its photo, writing off, categories.
+- Last migrations applied (24 Dec): main's up to `my_pictures` (20261228010000), agent B's up to `contacts_titles_and_groups` (20261230130000). Agent A's three (`logistics_inventory`, `logistics_items`, `logistics_categories`, 20261231) are in the code and are applied once CI is green. Not tried yet: a real file leaving the real Drive, a real account deletion, an upload for specific people, a contact's file, an item's photo.
 
 ## Being built now
 | Who | Phase, screen | Branch | Folder |
 |---|---|---|---|
-| Main session | Your pictures and videos (P8.10, R127) and agent B's contacts work: being pushed; then migrations `20261228010000_my_pictures` and `20261230130000_contacts_titles_and_groups`, applied once the online checks pass. Next: phase 5's French and Frostlight checks and its Figma leftovers | `main` | the main folder |
-| Agent A | Phase 9, Logistics: started 23 Dec, P9.01 Inventory checked and approved, the item page, adding and editing and categories are built, last checks running; then the inventory is merged | `worktree-agent-a70395a2a8cbb73a7` | `.claude/worktrees/agent-a70395a2a8cbb73a7` |
-| Agent B | Phase 7: Contacts is live; sharing with a title and writing a new group are merged. Now Archive (P7.07, P7.08), then Timetables; tasks, meetings, Inbox (P2.14) last | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
+| Main session | Phase 5's end: every Media state compared with Figma and the differences fixed, Delete pictures (P5.17) drawn in Figma; French and Frostlight checked; agent A's Inventory merged; now phase 5's Figma leftovers (Figma refuses its fonts now and then: retry) | `main` | the main folder |
+| Agent A | Phase 9, Logistics: the Inventory is merged; now Loans (P9.04 onward) | `worktree-agent-a70395a2a8cbb73a7` | `.claude/worktrees/agent-a70395a2a8cbb73a7` |
+| Agent B | Phase 7: Contacts is live, sharing with titles and new groups too. Official papers' list (P7.07) checked and approved, on the branch; now adding a paper, scans and status (P7.08), then the Archive is merged; then Timetables; tasks, meetings, Inbox (P2.14) last | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
 
 Migration dates: main 24 to 29 Dec 2026, agent B 30 Dec, agent A 31 Dec (`2026MMDD…`). Database test numbers: main 100 and up, agent A 80 to 89, agent B 90 to 99. Dev server ports: main 1420, agent A 1430, agent B 1440.
 
 ## Half done
-- **Phase 5, still to do after Folders:** French and Frostlight checks of the whole phase; Figma leftovers.
+- **Phase 5, still to do:** Figma leftovers.
 - **Phase 1 leftovers:** a question's picture, session files, editors for session content and instructors, a few Figma frames.
 
 ## Waits for abdallah

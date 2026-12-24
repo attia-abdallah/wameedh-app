@@ -14,7 +14,7 @@ use crate::controls::{
     Button, ButtonKind, IconButton, ListCard, ListRow, RowEnd, Select, SelectOption, SkeletonRow,
     StateBlock, TextField,
 };
-use crate::i18n::t;
+use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
 use crate::screens::logistics_export::save_csv;
 use crate::screens::logistics_notice::{NoticeLine, Said};
@@ -205,11 +205,12 @@ pub(super) fn since_line(lang: Lang, h: &Holder, this_year: i32) -> String {
         a.set("day", super::logistics_words::first(lang, d, day));
         t(lang, "inv-since", Some(&a))
     });
-    let purpose = h
-        .purpose
+    h.purpose
         .iter()
-        .map(|p| p.trim_end_matches('.').to_string());
-    super::logistics_words::sentences(purpose.chain(since))
+        .map(|p| p.trim_end_matches('.').to_string())
+        .chain(since)
+        .collect::<Vec<_>>()
+        .sentences()
 }
 
 /// Category, Stock and Lent: above the list, and in Export to PDF.
