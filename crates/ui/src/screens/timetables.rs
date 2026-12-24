@@ -1283,7 +1283,7 @@ fn sample(lang: Lang, calendar: bool) -> Book {
         Lang::Ar => format!("المدرج {l}"),
         _ => format!("Amphi {l}"),
     };
-    let lab = |n: u8| {
+    let lab_room = |n: u8| {
         say(
             &format!("Lab {n}"),
             &format!("TP {n}"),
@@ -1324,7 +1324,7 @@ fn sample(lang: Lang, calendar: bool) -> Book {
                 "الإلكترونيك الرقمي",
             ),
             Kind::Lab,
-            lab(3),
+            lab_room(3),
         ),
         class(
             "maths",
@@ -1342,7 +1342,7 @@ fn sample(lang: Lang, calendar: bool) -> Book {
             "12:50",
             say("Microcontrollers", "Microcontrôleurs", "المتحكمات الدقيقة"),
             Kind::Lab,
-            lab(2),
+            lab_room(2),
         ),
         class(
             "english",
