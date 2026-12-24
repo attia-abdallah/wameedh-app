@@ -1707,7 +1707,9 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .md-head .menu-anchor { position: static; }
 /* Over the search field, which is 45. */
 .md-menu { z-index: 46; inset-block-start: calc(100% - 2px); inset-inline: auto 0; inline-size: 280px; padding: var(--space-8) 0; border-radius: var(--radius-card); }
-.md-menu .menu-row { block-size: 48px; gap: var(--space-12); padding: 0 var(--space-16); border-radius: 0; }
+.md-menu .menu-row { block-size: auto; min-block-size: 48px; padding-block: var(--space-8); gap: var(--space-12); padding-inline: var(--space-16); border-radius: 0; }
+/* A long one goes on to a second line ("Ne veulent pas apparaître dans les publications"). */
+.md-menu .menu-row > span { white-space: normal; }
 .md-menu .menu-row > .md-menu-count { flex: none; color: var(--copy); }
 .md-note { margin: 0; max-inline-size: none; }
 .md-segments { overflow-x: auto; scrollbar-width: none; }
@@ -1864,8 +1866,8 @@ button.fd-card:hover .fd-front { background: color-mix(in srgb, var(--ink) 5%, v
 .mu-row-state.mu-row-bad { color: var(--error); }
 .mu-actions { display: flex; justify-content: flex-end; gap: var(--space-8); }
 .mu-bar { position: fixed; inset-inline: 0; inset-block-end: 0; max-inline-size: none; display: flex; gap: var(--space-12); padding: var(--space-12) var(--space-20) calc(var(--space-8) + 24px); background: var(--page); border-block-start: 1px solid var(--hairline); }
-.mu-bar > .btn { flex: 1 0 auto; }
-.mu-bar > .btn-quiet:not(:last-child) ~ .btn { flex: none; }
+.mu-bar > .btn { flex: none; }
+.mu-bar > .btn:only-child, .mu-bar > .btn-quiet { flex: 1 0 auto; }
 
 /* P5.03 Review: the picture with its keys under it, what goes with it at the side
    (162:3428); Grid rates a selection (162:3934). A phone has one picture a screen. */
@@ -1925,7 +1927,7 @@ button.rv-hint:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .rv-phone .rv-cell { border-radius: 2px; }
 .rv-cell[aria-pressed="true"]::after { border-width: 3px; }
 .rv-selection { display: flex; align-items: center; gap: var(--space-8); }
-.rv-count { flex: 1; color: var(--ink); }
+.rv-count { flex: 1; color: var(--ink); white-space: nowrap; }
 .rv-pc .rv-selection { position: sticky; z-index: 1; inset-block-end: var(--space-16); flex: none; padding: var(--space-12) var(--space-16); border-radius: 10px; background: var(--raised); }
 .rv-phone .rv-selection { position: fixed; z-index: 1; inset-inline: 0; inset-block-end: 0; padding: var(--space-12) var(--space-20) calc(var(--space-8) + 24px); border-block-start: 1px solid var(--hairline); background: var(--page); }
 .rv-rows { border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
@@ -1989,7 +1991,7 @@ button.rv-hint:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .select-bar { z-index: 2; display: flex; align-items: center; gap: var(--space-12); box-sizing: border-box; min-block-size: 72px; }
 .select-bar > :first-child { flex: 1; min-inline-size: 0; margin: 0; }
 .select-bar .btn { flex: none; }
-.select-bar-pc { position: sticky; inset-block-end: var(--space-16); padding: var(--space-12) var(--space-16); border-radius: 10px; background: var(--raised); }
+.select-bar-pc { position: sticky; inset-block-end: var(--space-16); padding: var(--space-12) var(--space-16); border-radius: 12px; background: var(--raised); }
 .select-bar-phone { position: fixed; inset-inline: 0; inset-block-end: 0; padding: var(--space-12) var(--space-20); padding-block-end: calc(var(--space-12) + env(safe-area-inset-bottom)); border-block-start: 1px solid var(--hairline); background: var(--page); }
 .select-bar-tabs { inset-block-end: calc(64px + env(safe-area-inset-bottom)); padding-block-end: var(--space-12); }
 .select-bar-room { flex: none; block-size: 72px; }
@@ -1997,6 +1999,7 @@ button.rv-hint:focus-visible { outline: 2px solid var(--accent); outline-offset:
 /* P5.06 Tag people (phone 170:21898, PC 453:137399), and who is on the picture beside it. */
 .tg { inline-size: 100%; display: flex; flex-direction: column; gap: var(--space-16); }
 .tg-after { margin: 0; align-self: flex-start; }
+.sheet-content .tg-after { max-inline-size: none; color: var(--ink); }
 .sheet-content .tg-none { padding: var(--space-12) var(--space-16) var(--space-24); color: var(--ink); }
 .tg-list, .tg-person { display: flex; flex-direction: column; }
 .tg-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); min-block-size: 40px; }
@@ -2022,7 +2025,7 @@ button.rv-hint:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .gn-text h3, .gn-text p { margin: 0; }
 .gn-text p { color: var(--copy); }
 .gn-banner { margin: 0; }
-.gn-list { display: flex; flex-direction: column; }
+.gn-list { display: flex; flex-direction: column; gap: var(--space-16); }
 .gn-row { display: flex; align-items: center; gap: var(--space-16); padding: var(--space-12) 0; border-block-start: 1px solid var(--hairline); }
 .gn-row > .md-tile { flex: none; inline-size: 120px; block-size: 80px; aspect-ratio: auto; border-radius: var(--radius-tag); }
 .gn-text { display: flex; flex-direction: column; gap: var(--space-4); overflow-wrap: anywhere; }
@@ -2232,3 +2235,216 @@ button.ct-value-link:disabled { cursor: default; }
 .of .ct-page:has(.ct-form-bar) { padding-block-end: 72px; }
 .ct-phone .of-scan { inline-size: 150px; block-size: 200px; }
 .of .state-block p:empty { display: none; }
+
+/* Phase 9, Logistics.
+   P9.01 Inventory (334:41932): the heading, the filters and the table on the page, 12
+   between them, the picked item in a 400 panel on Surface; each side scrolls by itself. */
+.lg { flex: 1; min-inline-size: 0; block-size: 100dvh; display: flex; position: relative; }
+.lg-main { flex: 1; min-inline-size: 0; box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-24) var(--space-32) var(--space-32); }
+.lg-main > * { flex: none; }
+.lg-top { display: flex; align-items: center; gap: var(--space-12); min-block-size: 100px; }
+.lg-top .btn { flex: none; }
+.lg-title { margin: 0; color: var(--ink); }
+.lg-top .views { margin-inline-start: var(--space-12); }
+.lg-space { flex: 1; }
+.lg-menu { inset-block-start: calc(100% + 6px); inline-size: 222px; max-inline-size: calc(100vw - 32px); border-radius: 10px; }
+.lg-filters { display: flex; align-items: flex-end; gap: var(--space-8); min-block-size: 100px; }
+.lg-search { flex: 0 1 180px; min-inline-size: 120px; }
+/* As wide as the choice needs, so "1 or fewer" stays on its line. */
+.lg-pick { flex: 0 1 auto; min-inline-size: 120px; max-inline-size: 168px; }
+.lg-switches { display: flex; gap: var(--space-4); margin-inline-start: auto; }
+.lg-switch { display: grid; place-items: center; inline-size: 48px; block-size: 48px; padding: 0; border: 0; border-radius: var(--radius-control); background: none; color: var(--copy); box-shadow: inset 0 0 0 1px var(--stroke); cursor: pointer; }
+.lg-switch[aria-pressed="true"] { background: var(--raised); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.lg-switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lg-count, .lg-copy, .lg-code { margin: 0; color: var(--copy); }
+.lg-code { font-family: var(--f-code); font-size: 16px; line-height: 24px; }
+[lang="ar"] .lg-code { font-family: var(--f-code-ar); }
+/* A name keeps its own direction and still starts where the screen starts. */
+.lg-own { unicode-bidi: plaintext; text-align: left; }
+[dir="rtl"] .lg-own { text-align: right; }
+.lg-message { max-inline-size: none; }
+
+.lg-row { display: grid; grid-template-columns: 52px 84px minmax(0, 226px) minmax(0, 140px) 110px minmax(40px, 1fr); align-items: center; min-block-size: 57px; box-sizing: border-box; padding-block: var(--space-8); padding-inline: var(--space-8) 0; border-block-start: 1px solid var(--hairline); color: var(--ink); cursor: pointer; }
+.lg-row > span { min-inline-size: 0; padding-inline-end: var(--space-8); }
+.lg-head { min-block-size: 36px; border: 0; color: var(--copy); cursor: default; }
+.lg-head > span { white-space: nowrap; }
+.lg-category { color: var(--copy); }
+.lg-name { color: var(--ink); overflow-wrap: anywhere; }
+.lg-row.lg-on { background: var(--raised); }
+@media (hover: hover) { .lg-row:not(.lg-head):not(.lg-on):hover { background: color-mix(in srgb, var(--raised) 50%, transparent); } }
+.lg-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.lg-photo { display: block; overflow: hidden; }
+.lg-photo > img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.lg-photo-row { inline-size: 40px; block-size: 40px; border-radius: 6px; }
+.lg-photo-line { inline-size: 48px; block-size: 48px; border-radius: 6px; }
+.lg-photo-card { inline-size: 100%; block-size: 100%; border-radius: 0; }
+.lg-photo-panel { inline-size: 100%; block-size: 220px; border-radius: 10px; }
+
+/* The grid (365:75993): the photo, then the code, the name and what is here; three beside
+   the panel. No photo: the same empty area, so the rows stay even (R121). */
+.lg-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); align-items: start; gap: var(--space-12); }
+.lg-card { display: flex; flex-direction: column; padding: 0; border: 0; border-radius: var(--radius-card); background: var(--surface); color: var(--ink); font-family: inherit; text-align: start; overflow: hidden; position: relative; }
+.lg-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--hairline); pointer-events: none; }
+button.lg-card { cursor: pointer; }
+.lg-card.lg-on::after { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.lg-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lg-card-photo { block-size: 151px; background: var(--raised); }
+.lg-card-text { display: flex; flex-direction: column; gap: 2px; padding: var(--space-12); }
+.lg-card-code { font-family: var(--f-code); color: var(--copy); }
+
+.lg-panel { flex: none; inline-size: 400px; box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-24); background: var(--surface); }
+.lg-panel > * { flex: none; }
+.lg-panel h2, .lg-panel h3, .lg-panel p { margin: 0; }
+.lg-panel h2, .lg-description { color: var(--ink); overflow-wrap: anywhere; }
+.lg-panel-photo { display: block; }
+.lg-panel-picture { display: block; inline-size: 100%; padding: 0; border: 0; border-radius: 10px; background: none; cursor: pointer; }
+.lg-panel-picture:disabled { cursor: default; }
+.lg-panel-picture:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lg-photo-menu { inline-size: 222px; border-radius: 10px; inset-block-start: 144px; inset-inline: var(--space-16) auto; }
+.lg-undo { align-items: center; justify-content: space-between; padding-block: 0; }
+.lg .state-block-action { margin-block-start: var(--space-12); }
+.lg-actions { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+/* Beside a narrow window's list there is no room: the panel lies over its end. */
+@media (max-width: 1180px) {
+  .lg:not(.lg-phone) > .lg-panel { position: absolute; inset-block: 0; inset-inline-end: 0; border-inline-start: 1px solid var(--hairline); }
+}
+
+/* Phone (334:47948): Back, the switch and the menu in the bar; 16 between blocks. */
+.lg-phone { block-size: auto; }
+.lg-phone .lg-main { overflow: visible; gap: var(--space-16); padding: 0; }
+.lg-nav { display: flex; align-items: center; block-size: 48px; margin-inline: -12px; }
+.lg-nav .lg-switches { margin-inline-end: var(--space-8); }
+.lg-phone .lg-title { margin-block-start: calc(-1 * var(--space-12)); }
+.lg-lines { display: flex; flex-direction: column; }
+.lg-line { display: flex; align-items: center; gap: var(--space-12); min-block-size: 72px; padding: var(--space-12) 0; box-sizing: border-box; border: 0; background: none; color: var(--ink); font-family: inherit; text-align: start; }
+button.lg-line { cursor: pointer; }
+button.lg-line:active { background: var(--raised); }
+.lg-line + .lg-line { border-block-start: 1px solid var(--hairline); }
+.lg-line:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.lg-line-photo { flex: none; inline-size: 48px; block-size: 48px; }
+.lg-line-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; }
+.lg-phone .lg-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lg-phone .lg-card-photo { block-size: 115px; }
+.lg-phone .lg-loading { display: flex; flex-direction: column; gap: var(--space-16); }
+.lg-loading { display: flex; flex-direction: column; gap: var(--space-12); }
+
+/* P9.02 Item (335:32497): Inventory above, then the item in a 520 column and what is known
+   of it beside, 40 between. */
+.lg-back { display: flex; }
+.lg-item { display: flex; align-items: flex-start; gap: var(--space-40); }
+.lg-item-what, .lg-item-more { min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-16); }
+.lg-item-what { flex: 0 1 520px; }
+.lg-item-more { flex: 1 1 320px; }
+.lg-item h1, .lg-item h2, .lg-item h3, .lg-item p, .lg-full h1, .lg-full h2, .lg-full h3, .lg-full p { margin: 0; }
+.lg-item h1, .lg-full h1 { color: var(--ink); overflow-wrap: anywhere; }
+.lg-photo-item { inline-size: 100%; aspect-ratio: 520 / 340; border-radius: var(--radius-control); }
+.lg-item-what .lg-photo-menu { inset-block-start: auto; inset-block-end: var(--space-16); }
+.lg-ink, .sheet-content .lg-ink { color: var(--ink); }
+.lg-fields { display: flex; flex-direction: column; gap: var(--space-12); margin: 0; }
+.lg-fields dt, .lg-fields dd { margin: 0; }
+.lg-fields dd { color: var(--ink); overflow-wrap: anywhere; }
+.lg-link { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--stroke); }
+.lg-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.lg-history { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.lg-history > li { display: flex; flex-direction: column; gap: 2px; padding-block: var(--space-12); color: var(--ink); overflow-wrap: anywhere; }
+.lg-history > li + li { border-block-start: 1px solid var(--hairline); }
+
+/* Phone: the whole screen, the actions in a bar under it. */
+.lg-full { flex: none; block-size: 100dvh; flex-direction: column; }
+.lg-full .lg-main { min-block-size: 0; overflow-y: auto; padding: 0 var(--space-16) var(--space-16); }
+.lg-full .lg-main > div > * { flex: none; }
+.lg-full:not(.lg-form-page) .lg-nav { margin-block-end: calc(-1 * var(--space-12)); }
+.lg-full .lg-photo-item { block-size: 240px; aspect-ratio: auto; }
+.lg-nav-ends { justify-content: space-between; }
+.lg-foot { flex: none; display: flex; gap: var(--space-12); padding: var(--space-12) var(--space-20) calc(var(--space-8) + env(safe-area-inset-bottom)); background: var(--page); box-shadow: inset 0 1px 0 var(--hairline); }
+.lg-foot-wide .btn { flex: 1; }
+
+/* P9.03 New or edit item (339:36821, phone 339:43822): 16 between the fields. */
+.lg-form { display: flex; flex-direction: column; gap: var(--space-16); }
+.lg-form p { margin: 0; }
+.sheet .lg-form { padding-block: 0; }
+.lg-form-photo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); }
+.lg-photo-form { flex: none; inline-size: 120px; block-size: 90px; border-radius: var(--radius-tag); }
+.lg-form-change { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); }
+.lg-form-why, .sheet-content .lg-form-why { color: var(--ink); }
+.lg-form-file { max-inline-size: 240px; overflow-wrap: anywhere; }
+.lg-form-row { display: grid; grid-template-columns: 180fr 150fr 108fr; align-items: start; gap: var(--space-8); }
+.lg-form-row > * { min-inline-size: 0; }
+.lg-f-code input, .lg-cat-code input { font-family: var(--f-code); font-weight: 500; }
+[lang="ar"] .lg-f-code input, [lang="ar"] .lg-cat-code input { font-family: var(--f-code-ar); }
+[dir="rtl"] :is(.lg-form, .lg-cat-name, .lg-cat-code) input { text-align: right; }
+.lg-form-about .field-area { background: var(--raised); min-block-size: 48px; }
+.lg-form-about .field-area textarea { min-block-size: 24px; }
+.lg-form-more { display: flex; justify-content: center; }
+.lg-form-more .btn { flex: 1; }
+.lg-own-field { display: flex; align-items: flex-start; gap: var(--space-8); }
+.lg-own-value { flex: 1; min-inline-size: 0; }
+.lg-own-name { flex: 0 1 150px; min-inline-size: 0; }
+/* On the line of the boxes, under the labels. */
+.lg-own-drop { flex: none; margin-block-start: 28px; }
+.lg-phone .lg-form-row { grid-template-columns: 1fr 120px; row-gap: var(--space-16); }
+.lg-phone .lg-f-code { grid-column: 1 / -1; }
+
+/* P9.08 Categories (339:43930): the letters, the name, how many items, what can be done. */
+.lg-cats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.lg-cat { display: flex; align-items: center; gap: var(--space-12); min-block-size: 72px; box-sizing: border-box; padding-block: var(--space-12); color: var(--ink); }
+.lg-cats > li + li { border-block-start: 1px solid var(--hairline); }
+.lg-cat .btn { flex: none; }
+.lg-cat-letters { flex: 0 0 56px; }
+.lg-cat-title { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.lg-cat-form { display: flex; flex-direction: column; gap: var(--space-12); }
+.lg-cat-open .lg-cat-form { padding-block: var(--space-12); }
+.lg-cat-fields { display: flex; align-items: flex-start; gap: var(--space-8); }
+.lg-cat-name { flex: 1; min-inline-size: 0; }
+.lg-cat-code { flex: 0 0 140px; min-inline-size: 0; }
+.lg-cat-code input { min-inline-size: 0; }
+.lg-cat-buttons { flex: none; display: flex; gap: var(--space-8); margin-block-start: 28px; }
+.sheet .lg-cat-code { flex: none; inline-size: 140px; }
+/* Above the tabs, which stay on this page. */
+.lg-foot-tabs { position: sticky; inset-block-end: calc(64px + env(safe-area-inset-bottom)); z-index: 5; margin-inline: calc(-1 * var(--space-16)); margin-block-end: calc(-1 * var(--space-16)); }
+.lg-with-foot { flex-direction: column; }
+
+/* P7.08 A paper (292:41339): its scans 96 by 128 while they are written, with Remove under
+   each; the camera's frame and an opened scan cover everything, a sheet too. */
+.of-open { padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; }
+.of-open:disabled { cursor: default; }
+.of-open .of-scan { display: block; }
+.of-open:focus-visible, .of-view-scan:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.of-blank { box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: var(--space-8); background: var(--raised); color: var(--copy); text-align: center; overflow-wrap: anywhere; }
+.of-ways { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.of-pages { display: flex; flex-wrap: wrap; gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
+.of-page { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); inline-size: 96px; }
+.of-pages .of-scan, .ct-phone .of-pages .of-scan { inline-size: 96px; block-size: 128px; }
+.of-page-failed .of-scan { opacity: .4; }
+.of-note > span { flex: 1; }
+.of-note-retry { align-items: center; }
+.of-note-retry .icon { margin: 0; }
+.of-form .ct-form-end { margin: 0; }
+.of-answer { display: flex; flex-direction: column; gap: var(--space-16); }
+.ct-phone .of-answer .of-ways:has(> .btn:only-child) .btn { inline-size: 100%; }
+.pc-camera, .of-view { box-sizing: border-box; inset: 0; inline-size: 100%; block-size: 100%; max-inline-size: none; max-block-size: none; margin: 0; padding: 0; border: 0; background: var(--page); color: var(--ink); overflow: auto; }
+.pc-camera::backdrop, .of-view::backdrop { background: var(--page); }
+.pc-camera[open], .of-view[open] { display: flex; flex-direction: column; }
+.pc-camera { padding-block-start: env(safe-area-inset-top); }
+.pc-camera-body { display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-4) var(--space-16) calc(var(--space-16) + env(safe-area-inset-bottom)); }
+.pc-camera-body[hidden] { display: none; }
+.pc-camera-body p { margin: 0; }
+.pc-camera-frame { box-sizing: border-box; inline-size: calc(100% - var(--space-32)); aspect-ratio: 329 / 480; max-block-size: calc(100dvh - 200px); border: 2px solid var(--ink); border-radius: var(--radius-chip); background: var(--raised); object-fit: cover; }
+.pc-camera-actions { display: flex; justify-content: center; gap: var(--space-8); }
+.of-view-bar { flex: none; display: flex; align-items: center; justify-content: space-between; min-block-size: 48px; padding: var(--space-16) var(--space-24) var(--space-12); }
+.of-places { display: flex; align-items: center; justify-content: center; gap: var(--space-16); color: var(--copy); }
+.of-view > .form-message { flex: none; margin: 0 var(--space-24) var(--space-12); }
+.of-view-page { flex: 1; min-block-size: 0; display: flex; justify-content: center; padding: 0 var(--space-24) 36px; }
+.of-view-scan { display: flex; min-block-size: 0; max-inline-size: 100%; padding: 0; border: 0; border-radius: var(--radius-card); background: none; cursor: zoom-in; }
+.of-view-scan img { max-inline-size: 100%; max-block-size: 100%; block-size: 100%; border-radius: var(--radius-card); object-fit: contain; }
+.of-view-near { flex: none; display: block; overflow: auto; }
+.of-view-near .of-view-scan { display: block; max-inline-size: none; inline-size: 100%; cursor: zoom-out; }
+.of-view-near .of-view-scan img { inline-size: 100%; block-size: auto; max-block-size: none; border-radius: 0; }
+.of-view-blank { align-self: center; inline-size: 280px; aspect-ratio: 3 / 4; border-radius: var(--radius-chip); }
+.of-view-phone { padding-block-start: env(safe-area-inset-top); }
+.of-view-phone .of-view-bar { padding: 0 var(--space-4); }
+.of-view-phone .of-view-page { flex: 0 1 auto; padding: var(--space-4) var(--space-16) var(--space-16); }
+.of-view-phone .of-view-scan { inline-size: 100%; }
+.of-view-phone .of-view-scan img { inline-size: 100%; block-size: auto; border-radius: 10px; }
+.of-view-phone .of-view-near { flex: 1; }
+.of-view-phone .of-view-near .of-view-scan { inline-size: 200%; }

@@ -40,6 +40,14 @@ pub(crate) fn workshop_picture_url(workshop: &str, picture: &str) -> String {
     )
 }
 
+/// The address of an item's photo (P9.01); `photo` changes with it.
+pub(crate) fn item_photo_url(item: &str, photo: &str) -> String {
+    format!(
+        "{}/api/photo?item={item}&v={photo}",
+        server_url().trim_end_matches('/')
+    )
+}
+
 pub(crate) async fn code_of(res: reqwest::Response) -> ErrorCode {
     res.json::<Failed>()
         .await
@@ -114,11 +122,7 @@ impl Supa {
 
     /// An address that saves `/api/photo?{of}`, for a few hours; the browser that opens it
     /// can't say who is asking. W-404: gone, or not theirs to open.
-    pub(crate) async fn file_pass(
-        &self,
-        session: &Session,
-        of: &str,
-    ) -> Result<String, ErrorCode> {
+    pub(crate) async fn file_pass(&self, session: &Session, of: &str) -> Result<String, ErrorCode> {
         let url = format!("{}/api/photo?{of}", server_url().trim_end_matches('/'));
         let res = self
             .http

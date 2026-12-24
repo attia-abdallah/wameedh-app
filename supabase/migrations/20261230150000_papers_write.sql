@@ -6,9 +6,18 @@
 alter table public.papers add column parts jsonb not null default '[]' check (jsonb_typeof(parts) = 'array');
 comment on column public.papers.parts is 'P7.08: the writer''s own parts, a link, a date or a field: {kind, label, value}.';
 
-alter table public.files drop constraint files_purpose_check;
-alter table public.files add constraint files_purpose_check
-  check (purpose in ('profile_photo', 'font', 'application_file', 'media', 'workshop_artwork', 'contact_file', 'paper_scan'));
+-- Added to the list of purposes as it stands, whatever other migrations put there.
+do $do$
+declare
+  was text := (select pg_get_constraintdef(c.oid) from pg_constraint c
+                where c.conname = 'files_purpose_check' and c.conrelid = 'public.files'::regclass);
+  now_is text := replace(was, '''profile_photo''::text', '''profile_photo''::text, ''paper_scan''::text');
+begin
+  if was is null or now_is = was then raise exception 'files_purpose_check is not the one expected'; end if;
+  alter table public.files drop constraint files_purpose_check;
+  execute 'alter table public.files add constraint files_purpose_check ' || now_is;
+end;
+$do$;
 
 create table public.paper_scans (
   file uuid primary key references public.files (id) on delete cascade,

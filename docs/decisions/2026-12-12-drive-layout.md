@@ -33,8 +33,14 @@ an account trashes nothing (abdallah, 23 Dec). Deleting a workshop
 (23 Dec) sends its cover, its artwork and the files applicants sent the same way; its pictures
 stay. A contact's file (24 Dec) goes to the trash when it is taken off, when its contact is
 deleted (the files first; if the Drive refuses one, the contact stays, to try again), or
-when it was sent and its contact never saved: at Cancel, else a week later. The rest of the tree (Media, Certificates, Logistics, Teams; plan of 10 Dec) is added
-here as each part is built.
+when it was sent and its contact never saved: at Cancel, else a week later.
+Logistics (P9.01) holds
+each item's photo, named by its code (MCU-001.jpg), and in Small copies the copy the lists
+show, named by the id of the photo it is a copy of; both are found by their id, so changing a
+code doesn't rename them. A photo sent for an item that isn't added yet (P9.03) keeps
+the name "New item.jpg" on the Drive; the app shows it by the item's code. One that is
+refused, or left by closing the form, goes to the trash. The rest of the tree
+(Media, Certificates, Teams; plan of 10 Dec) is added here as each part is built.
 
 Why a root `vercel.json` with Git deploys off: the Vercel project is linked to the repo,
 and without it every push published the raw files. Deploys go through `release.yml`

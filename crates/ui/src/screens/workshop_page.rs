@@ -14,7 +14,7 @@ use wameedh_supa::workshops::{PageSession, WorkshopPage};
 
 use crate::app::Ui;
 use crate::controls::{Button, ButtonKind, IconButton, SectionHeader, StateBlock};
-use crate::i18n::t;
+use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
 use crate::screens::application_status::{StatusForm, StatusPage};
 use crate::screens::apply::{ApplyForm, ApplyPage, OneTapSheet};
@@ -209,7 +209,7 @@ pub fn footer_line(lang: Lang, p: &WorkshopPage) -> String {
         s.set("n", n);
         parts.push(t(lang, "wpg-seats", Some(&s)));
     }
-    parts.join(". ")
+    parts.sentences()
 }
 
 #[component]

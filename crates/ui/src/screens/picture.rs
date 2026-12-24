@@ -15,7 +15,7 @@ use crate::controls::{
     Button, ButtonKind, ChoiceMenu, IconButton, ListRow, RowEnd, Select, SelectOption,
     SkeletonCard, SkeletonRow, StateBlock, TextField,
 };
-use crate::i18n::t;
+use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
 use crate::screens::deleting::Deleting;
 use crate::screens::media::{Thumbs, length};
@@ -121,7 +121,7 @@ fn credit(lang: Lang, p: &Picture) -> String {
         .into_iter()
         .flatten()
         .collect::<Vec<_>>()
-        .join(". ")
+        .sentences()
 }
 
 #[component]
@@ -579,7 +579,7 @@ pub fn PictureScreen(
                 .into_iter()
                 .flatten()
                 .collect::<Vec<_>>()
-                .join(". "),
+                .sentences(),
         )
     };
     let hint = move |k: &'static str, what: &'static str| {

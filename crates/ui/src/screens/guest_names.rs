@@ -150,7 +150,7 @@ pub fn GuestNames(
         NamesState::Error(code) => load_error(ui.lang.get(), "np-error", code, on_retry),
         NamesState::Ready(l) if l.is_empty() => view! {
             <div class="state-block">
-                <IconView icon=Icon::Media size=32 />
+                <IconView icon=Icon::Workshop size=32 />
                 <h2 class="t-headline">{tr("gn-none")}</h2>
             </div>
         }

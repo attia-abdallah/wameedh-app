@@ -145,6 +145,11 @@ impl Form {
         });
     }
 
+    /// It is this paper that is being changed.
+    pub fn changes(&self, id: &str) -> bool {
+        self.id.with(|i| i == id)
+    }
+
     /// Cancelled or saved: nothing of it is kept.
     pub fn end(&self) {
         self.open.set(false);
@@ -369,7 +374,7 @@ pub fn PaperForm(
             <h2 class=if phone { "t-title" } else { "t-title ct-form-title" }>{title}</h2>
             {message}
             <TextArea label=tr("of-title-must") value=form.title error=no_title />
-            <PagesField pages=pages shots=shots phone=phone offline=offline on_send=on_send camera_start=camera_start />
+            <PagesField pages=pages shots=shots phone=phone on_send=on_send camera_start=camera_start />
             {choice}
             <Show when=move || form.followed.get()>
                 <TextField label=tr("of-to") value=form.recipient autocomplete="off" />

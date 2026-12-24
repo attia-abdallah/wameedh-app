@@ -143,6 +143,26 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
             return Some(account::me(ui, account, state, is_card));
         }
     }
+    // address: #inv-{full,closed,nolent,nophoto,photo,uploading,stopped,big,wrong,removed,notremoved,notsaved,lent,more,grid,search,low,nothing,nomatch,loading,error,offline,none,added,gone,notgone,nophotosent,long,live,view}[-ar|-fr][-day][-phone] | P9.01 Inventory | Figma's sample items in each state; `live` is what the app shows until the screens around it are built, `view` the same for someone who only sees the inventory | lang day phone
+    if let Some(state) = asked.state("#inv-", "full") {
+        return shown(
+            view! { <crate::screens::logistics_inventory::InventoryPreview state=state /> },
+        );
+    }
+    // address: #it-{full,nolent,bare,fields,writeoff,noreason,writtenoff,notsaved,photo,menu,loading,error,gone,historyloading,historyerror,offline,long,live,view}[-ar|-fr][-day][-phone] | P9.02 Item | Figma's sample items on their own page; `live` is without lending and loans, `view` for someone who only sees | lang day phone
+    if let Some(state) = asked.state("#it-", "full") {
+        return shown(view! { <crate::screens::logistics_item::ItemPreview state=state /> });
+    }
+    // address: #itf-{new,filled,uploading,big,wrong,stopped,noname,there,own,newfield,codetaken,fewer,edit,saving,notsaved,other,remove}[-ar|-fr][-day][-phone] | P9.03 New or edit item | Figma's Arduino Uno in the form, over the inventory on PC | lang day phone
+    if let Some(state) = asked.state("#itf-", "new") {
+        return shown(view! { <crate::screens::logistics_form::ItemFormPreview state=state /> });
+    }
+    // address: #cat-{full,rename,merge,merged,notmerged,add,noname,nametaken,codetaken,notsaved,empty,options,none,loading,error,offline,live,view}[-ar|-fr][-day][-phone] | P9.08 Categories | Figma's categories; `options` is a phone's sheet, `live` is without the loans | lang day phone
+    if let Some(state) = asked.state("#cat-", "full") {
+        return shown(
+            view! { <crate::screens::logistics_categories::CategoriesPreview state=state /> },
+        );
+    }
     // address: #audit-{full,loading,empty,error,entry}[-ar|-fr][-day][-phone] | P0.39 Audit log | entries like Figma's (34:5068) | lang day phone
     if let Some(state) = asked.state("#audit-", "full") {
         return shown(view! { <crate::screens::audit::AuditPreview state=state /> });
@@ -155,7 +175,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#contacts-", "full") {
         return shown(view! { <crate::screens::contacts::ContactsPreview state=state /> });
     }
-    // address: #papers-{full,kept,options,readonly,limited,empty,nothingkept,noneread,loading,error,offline,blocked,paper,gone}[-ar|-fr][-day][-phone] | P7.07 Official papers | Figma's papers (292:41338); "paper" is one open on a phone | lang day phone
+    // address: #papers-{full,kept,options,readonly,limited,empty,nothingkept,noneread,loading,error,offline,blocked,paper,gone,keptpaper,accepted,refused,more,update,answerscan,notupdated,remind,delete,notdeleted,scan,pdf,nopdf,add,parts,uploading,stopped,toobig,notitle,notsaved,formoffline,edit,camera,nocamera,missingcamera}[-ar|-fr][-day][-phone] | P7.07 Official papers, P7.08 A paper | Figma's papers (292:41338, 292:41339); from "paper" on, one is open, and from "add" on its form; the cameras are only on a phone | lang day phone
     if let Some(state) = asked.state("#papers-", "full") {
         return shown(view! { <crate::screens::papers::PapersPreview state=state /> });
     }

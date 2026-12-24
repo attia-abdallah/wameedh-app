@@ -2479,3 +2479,192 @@ of-reminder =
     سلّمنا يوم { $day } هذا الطلب: { $title }. لم يصلنا رد بعد. هل يمكنكم إخبارنا أين وصل؟
     شكرًا،
     { $name }
+
+
+
+# Phase 9, Logistics
+# P9.01 Inventory
+inv-logistics = اللوجستيك
+inv-title = المخزون
+inv-loans = الإعارات
+inv-loans-out = الإعارات، { $n } خارجًا
+inv-categories = الفئات
+inv-add = أضف عنصرًا
+inv-more = المزيد
+inv-pdf = تصدير إلى PDF
+inv-csv = تصدير إلى CSV
+inv-from-file = إضافة من ملف
+inv-template = تنزيل النموذج
+inv-view = قائمة أو شبكة
+inv-list = قائمة
+inv-grid = شبكة
+inv-search = بحث
+inv-category = الفئة
+inv-all = الكل
+inv-stock = المخزون
+inv-any = الكل
+inv-low = 1 أو أقل
+inv-stock-none = لا شيء في الخزانة
+inv-lent = مُعار
+inv-lent-out = معارة
+inv-lent-in = لا شيء مُعار
+inv-code = الرمز
+inv-name = الاسم
+inv-cabinet = في الخزانة
+inv-how-many = العدد
+inv-description = الوصف
+inv-photo = الصورة
+inv-here = { $n } في الخزانة
+inv-lent-n = { $n ->
+    [one] { $n } مُعار
+   *[other] { $n } مُعارة
+  }
+inv-count = { $n ->
+    [one] عنصر واحد
+    [two] عنصران
+    [few] { $n } عناصر
+    [many] { $n } عنصرًا
+   *[other] { $n } عنصر
+  }
+inv-item = العنصر
+inv-of = { $here } من { $total }
+inv-lent-none = لا شيء
+inv-who = عند من
+inv-holder = { $name }، { $n }
+inv-since = منذ { $day }
+inv-lend = أعِر
+inv-open = فتح
+inv-edit = تعديل
+inv-photo-options = خيارات الصورة
+inv-photo-save = احفظ الصورة
+inv-photo-change = غيّر الصورة
+inv-photo-remove = احذف الصورة
+inv-photo-removed = حُذفت الصورة
+inv-photo-not-removed = لم تُحذف الصورة. أعد المحاولة. الخطأ { $code }
+inv-photo-not-saved = لم تُحفظ الصورة. أعد المحاولة. الخطأ { $code }
+inv-photo-kinds = JPG أو PNG أو HEIC
+inv-nothing = لا عنصر باسم { $q }
+inv-nothing-add = تحقّق من الكتابة، أو أضفه.
+inv-nothing-body = تحقّق من الكتابة، أو ابحث برمزه.
+inv-no-match = لا عناصر مطابقة
+inv-no-match-body = لا يبقى شيء للعرض مع هذه المرشّحات.
+inv-clear = امسح المرشّحات
+inv-error-title = لم يُحمَّل المخزون
+inv-error = تحقّق من اتصالك وأعد المحاولة. الخطأ { $code }
+inv-offline = دون اتصال. هذا المخزون كما كان في { $at }. الإعارة والتعديل ينتظران الاتصال.
+inv-none = لا عناصر بعد
+inv-none-body = أضفها واحدًا تلو الآخر، أو دفعة واحدة من جدول.
+inv-none-here = ستظهر هنا أغراض النادي.
+
+# P9.02 العنصر
+it-history = المسار
+it-write-off = اشطب
+it-write-off-name = اشطب { $name }
+it-write-off-n = اشطب { $n }
+it-how-many = كم
+it-why = لماذا *
+it-why-missing = اذكر السبب، للسجل
+it-left-after = يبقى { $n } في الخزانة بعد هذا. يبقى في السجل.
+it-written-off = شُطب { $n }. بقي { $left } في الخزانة.
+it-not-written-off = لم يُشطب. أعد المحاولة. الخطأ { $code }
+it-ev-added = أُضيف، { $n }
+it-ev-counted = أُعيد العدّ، { $n }
+it-ev-written-off = شُطب، { $n }
+it-ev-lent = أُعير { $n } إلى { $who }
+it-ev-lent-alone = أُعير، { $n }
+it-ev-back = أعاد { $who } { $n }
+it-ev-back-alone = أُعيد، { $n }
+it-ev-pardoned = أُعفي { $who } من { $n }
+it-ev-pardoned-alone = أُعفي من { $n }
+it-ev-was = كان العدد { $n }
+it-ev-file = من الملف { $file }
+it-ev-by = { $day }، بواسطة { $by }
+it-ev-to = { $day }، إلى { $by }
+it-history-error = لم يُحمَّل المسار
+it-gone = لم يعد هذا العنصر في المخزون
+it-gone-body = ربما حذفه أحدهم.
+it-to-inventory = افتح المخزون
+
+# P9.03 إضافة عنصر أو تعديله
+itf-edit = عدّل { $name }
+itf-photo-add = أضف صورة
+itf-photo-take = التقط صورة
+itf-photo-choose = اختر واحدة
+itf-photo-change = غيّر
+itf-photo-remove = إزالة
+itf-photo-big = حجم هذه الصورة { $mb } MB. الصور حتى { $n } MB. الخطأ F-413
+itf-photo-kind = اختر صورة JPG أو PNG أو HEIC. الخطأ F-415
+itf-photo-stopped = لم تصل الصورة. أضفها من جديد. الخطأ { $code }
+itf-name = الاسم *
+itf-no-category = دون فئة
+itf-field-add = إضافة حقل
+itf-field-name = اسم الحقل
+itf-field-value = محتواه
+itf-field-remove = احذف { $name }
+itf-field-remove-new = احذف الحقل
+itf-field-no-name = أعطِ الحقل اسمًا
+itf-add = أضف
+itf-add-to = أضف إلى { $name }
+itf-save = حفظ
+itf-remove = احذف العنصر
+itf-no-name = أعطه اسمًا
+itf-too-long = { $n } حرفًا على الأكثر
+itf-name-taken = { $name } موجود في المخزون. افتحه، أو غيّر عدده هناك.
+itf-code-taken = الرمز { $code } للعنصر { $name }.
+itf-same-code = { $code } هو { $other } مسبقًا. الإضافة تضع هذه الـ{ $n } في { $other } ولا يُحتفظ باسم { $name }.
+itf-same-code-bare = { $code } هو { $other } مسبقًا. الإضافة تضع هذه الـ{ $n } في { $other }.
+itf-not-a-number = رقم فقط
+itf-fewer = المُعار منه { $n }
+itf-failed = لم يُحفظ. حاول مجددًا. الخطأ { $code }
+itf-added-to = { $n ->
+    [one] أُضيف { $n }
+   *[other] أُضيفت { $n }
+  } إلى { $name }، { $code }. لم يُحتفظ باسم { $dropped }.
+itf-added-to-bare = { $n ->
+    [one] أُضيف { $n }
+   *[other] أُضيفت { $n }
+  } إلى { $name }، { $code }.
+itf-without-photo = حُفظ { $name } دون صورته. أضفها من جديد من تعديل. الخطأ { $code }
+itf-remove-title = حذف { $name }؟
+itf-remove-lent = { $n ->
+    [one] { $n } مُعار. استرجعه أولًا، أو اشطبه.
+   *[other] { $n } مُعارة. استرجعها أولًا، أو اشطبها.
+  }
+itf-open-loans = افتح الإعارات
+itf-removed = حُذف { $name }.
+itf-not-removed = لم يُحذف { $name }. أعد المحاولة. الخطأ { $code }
+
+# P9.08 الفئات
+cat-add = أضف فئة
+cat-new = فئة جديدة
+cat-name = الاسم
+cat-rename = أعد التسمية
+cat-rename-name = أعد تسمية { $name }
+cat-merge = ادمج
+cat-merge-name = ادمج { $name }
+cat-into = في
+cat-merge-body = { $n ->
+    [one] ينتقل عنصرها إلى { $into }، وتختفي { $name }.
+    [two] ينتقل عنصراها إلى { $into }، وتختفي { $name }.
+    [few] تنتقل عناصرها الـ{ $n } إلى { $into }، وتختفي { $name }.
+   *[other] ينتقل { $n } عنصرًا منها إلى { $into }، وتختفي { $name }.
+  }
+cat-merged = دُمجت. في { $name } { $n ->
+    [one] عنصر واحد
+    [two] عنصران
+    [few] { $n } عناصر
+    [many] { $n } عنصرًا
+   *[other] { $n } عنصر
+  }.
+cat-not-merged = لم تُدمج { $name }. أعد المحاولة. الخطأ { $code }
+cat-remove = احذف
+cat-removed = حُذفت { $name }.
+cat-empty = لا عناصر
+cat-no-name = أعطها اسمًا
+cat-name-taken = { $name } موجودة. هل تدمج فيها بدلًا من ذلك؟
+cat-code-taken = الرمز { $code } لفئة { $name }.
+cat-code-wrong = من 2 إلى 4 أحرف
+cat-none = لا فئات بعد
+cat-none-body = تجمع الفئة العناصر، وتبدأ رموزها بحروفها، مثل SEN-001 للحساسات.
+cat-none-here = ستظهر هنا المجموعات التي يرتّب فيها النادي عناصره.
+cat-offline = دون اتصال. هذه الفئات كما كانت في { $at }. تعديلها ينتظر الاتصال.

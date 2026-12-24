@@ -201,6 +201,28 @@ impl Pages {
         })
     }
 
+    /// Debug addresses: how Figma's two scans are doing.
+    pub fn show_state(&self, state: &str) {
+        let n = match state {
+            "uploading" | "stopped" | "notsaved" | "formoffline" => 2,
+            "camera" => 1,
+            _ => 0,
+        };
+        for id in ["one", "two"].into_iter().take(n) {
+            let sent = Sent {
+                id: Some(id.into()),
+                going: (state == "uploading").then_some(40),
+                failed: (state == "stopped" && id == "two").then(|| "F-500".into()),
+                ..Sent::default()
+            };
+            self.push(&format!("{id}.jpg"), "image/jpeg", None, sent);
+        }
+        if state == "toobig" {
+            let big = Refused::Large("scan.pdf".into(), 30_400_000.0);
+            self.refused.set(Some(big));
+        }
+    }
+
     /// The code of the first that didn't get there.
     pub fn failed(&self) -> Option<String> {
         self.list
@@ -299,13 +321,13 @@ fn page_of(ui: Ui, i: usize, n: usize) -> String {
     t(ui.lang.get(), "of-page-of", Some(&a))
 }
 
-/// The buttons that add scans, the ones there are with Remove, and how they are doing.
+/// The buttons that add scans, the ones there are with Remove, and how they are doing. Without
+/// a connection pages can still be added: they say they didn't get there, with Retry.
 #[component]
 pub fn PagesField(
     pages: Pages,
     shots: Shots,
     phone: bool,
-    #[prop(into)] offline: Signal<bool>,
     on_send: SendPage,
     /// One button first, "Add the answer's scan"; a phone then has both ways (292:43358).
     #[prop(optional)]
@@ -348,16 +370,16 @@ pub fn PagesField(
                 }
             });
             return view! {
-                <Button label=tr("of-answer-scan") kind=ButtonKind::Secondary disabled=offline on_click=first />
+                <Button label=tr("of-answer-scan") kind=ButtonKind::Secondary on_click=first />
             }
             .into_any();
         }
         view! {
             {phone.then(|| view! {
-                <Button label=tr("of-scan") kind=ButtonKind::Secondary disabled=offline
+                <Button label=tr("of-scan") kind=ButtonKind::Secondary
                     on_click=Callback::new(move |_| camera.set(true)) />
             })}
-            <Button label=tr("of-upload") kind=ButtonKind::Secondary disabled=offline on_click=choose />
+            <Button label=tr("of-upload") kind=ButtonKind::Secondary on_click=choose />
         }
         .into_any()
     };
@@ -365,7 +387,11 @@ pub fn PagesField(
         let (drawn, named) = small(
             shots,
             // Its own file is shown while there is one.
-            move || p.sent.with(|s| s.id.clone()).filter(|_| p.src.get().is_none()),
+            move || {
+                p.sent
+                    .with(|s| s.id.clone())
+                    .filter(|_| p.src.get().is_none())
+            },
             move || p.name.get(),
         );
         let src = Signal::derive(move || p.src.get().or_else(|| drawn.get()));
@@ -402,7 +428,11 @@ pub fn PagesField(
                 a.set("name", name);
                 a.set("size", (size / 1_000_000.0).ceil() as u32);
                 a.set("n", LIMIT_MB);
-                let key = if phone { "of-too-big-phone" } else { "of-too-big" };
+                let key = if phone {
+                    "of-too-big-phone"
+                } else {
+                    "of-too-big"
+                };
                 return Some(line(true, whole(&t(lang, key, Some(&a))), false));
             }
             Some(Refused::Kind) => {

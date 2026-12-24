@@ -10,6 +10,7 @@ use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
+use wameedh_supa::contacts::{Part, PartKind};
 use wameedh_supa::papers::{Paper, Papers as Book, Scan, Status, Step};
 
 use crate::app::Ui;
@@ -539,7 +540,7 @@ pub fn OfficialPapers(
                     <div class="ct-rows">
                         {move || rows.get().into_iter().map(|p| {
                             let id = p.id.clone();
-                            let on = Signal::derive(move || !phone && !form.open.get() && picked.with(|x| x.as_ref() == Some(&id)));
+                            let on = Signal::derive(move || !phone && (!form.open.get() || form.changes(&id)) && picked.with(|x| x.as_ref() == Some(&id)));
                             view! { <PaperRow paper=p today=today on=on on_open=open_row /> }
                         }).collect_view()}
                     </div>
@@ -704,6 +705,14 @@ pub fn OfficialPapers(
     .into_any()
 }
 
+fn book_me(lang: Lang) -> String {
+    match lang {
+        Lang::Ar => "عبد الله عطية",
+        _ => "Abdallah Attia",
+    }
+    .into()
+}
+
 /// The papers Figma draws, on Tue 8 Dec 2026.
 fn sample(lang: Lang) -> Book {
     let n = |en: &str, fr: &str, ar: &str| {
@@ -714,7 +723,7 @@ fn sample(lang: Lang) -> Book {
         }
         .to_string()
     };
-    let me = n("Abdallah Attia", "Abdallah Attia", "عبد الله عطية");
+    let me = book_me(lang);
     let director = || n("The director", "Le directeur", "المدير");
     let paper = |id: &str, title: String, day: &str, to: String, status: Status| Paper {
         id: id.into(),
@@ -725,6 +734,7 @@ fn sample(lang: Lang) -> Book {
         by: Some(me.clone()),
         title_name: Some("President".into()),
         title_builtin: Some("president".into()),
+        scans: vec![sample_page("one")],
         ..Paper::default()
     };
     let kept = |id: &str, title: String, day: &str| Paper {
@@ -734,19 +744,21 @@ fn sample(lang: Lang) -> Book {
         by: Some(n("Lina Saadi", "Lina Saadi", "لينا سعدي")),
         title_name: Some("Secretary".into()),
         title_builtin: Some("secretary".into()),
+        scans: vec![sample_page("one")],
         ..Paper::default()
     };
     let guests = Paper {
+        scans: ["one", "two"].map(sample_page).to_vec(),
         updates: vec![Step {
             by: Some(me.clone()),
             on: "2026-12-07".into(),
             at: "10:20".into(),
-            status: None,
             body: Some(n(
                 "Handed in at the security office, stamped copy scanned.",
                 "Déposé au bureau de la sécurité, copie tamponnée scannée.",
                 "سُلّمت في مكتب الأمن، ومُسحت النسخة المختومة.",
             )),
+            ..Step::default()
         }],
         ..paper(
             "guests",
@@ -852,6 +864,14 @@ fn sample(lang: Lang) -> Book {
     }
 }
 
+fn sample_page(id: &str) -> Scan {
+    Scan {
+        id: id.into(),
+        name: format!("{id}.jpg"),
+        mime: "image/jpeg".into(),
+    }
+}
+
 /// The blank page Figma draws for a scan.
 fn sample_scan(rtl: bool) -> String {
     let lines = [
@@ -881,6 +901,111 @@ fn sample_scan(rtl: bool) -> String {
     )
 }
 
+/// What the guests' paper got: the words in the update, and in the sheet before it.
+fn sample_answer(lang: Lang, status: Status) -> String {
+    match (lang, status) {
+        (Lang::En, Status::Refused) => {
+            "Refused: guests only on weekdays before 17:00. We’ll ask again for Mon 14 Dec."
+        }
+        (Lang::Fr, Status::Refused) => {
+            "Refusé : invités seulement en semaine avant 17:00. Nous redemanderons pour le lun. 14 déc."
+        }
+        (Lang::Ar, Status::Refused) => {
+            "مرفوضة: الضيوف أيام الأسبوع فقط قبل 17:00. سنطلب من جديد ليوم الإثنين 14 ديسمبر."
+        }
+        (Lang::En, _) => "Accepted. The guests give their ID cards at the gate.",
+        (Lang::Fr, _) => "Accepté. Les invités laissent leur carte d’identité à l’entrée.",
+        (Lang::Ar, _) => "مقبولة. يسلّم الضيوف بطاقات هويتهم عند البوابة.",
+    }
+    .into()
+}
+
+/// The states of P7.08, over the guests' paper or the form.
+fn show_doing(lang: Lang, doing: Doing, book: &mut Book, state: &str, this_year: i32) {
+    let Some(guests) = book.papers.iter_mut().find(|p| p.id == "guests") else {
+        return;
+    };
+    let say = |en: &str, fr: &str, ar: &str| {
+        match lang {
+            Lang::En => en,
+            Lang::Fr => fr,
+            Lang::Ar => ar,
+        }
+        .to_string()
+    };
+    let form = doing.form;
+    match state {
+        "accepted" | "refused" => {
+            let status = match state {
+                "accepted" => Status::Accepted,
+                _ => Status::Refused,
+            };
+            guests.status = Some(status);
+            guests.updates.push(Step {
+                by: Some(say("Lina Saadi", "Lina Saadi", "لينا سعدي")),
+                on: "2026-12-09".into(),
+                at: "14:05".into(),
+                status: Some(status),
+                body: Some(sample_answer(lang, status)),
+                scans: Vec::new(),
+            });
+        }
+        "update" | "answerscan" | "notupdated" => {
+            doing.update(guests);
+            doing.status.set(Status::Accepted);
+            doing.said.set(sample_answer(lang, Status::Accepted));
+            if state == "answerscan" {
+                doing.pages.fill(&[sample_page("one")]);
+            }
+            if state == "notupdated" {
+                doing.update_failed.set(Some("D-503".into()));
+            }
+        }
+        "remind" => doing.remind(lang, guests, guests.by.as_deref(), this_year),
+        "delete" | "notdeleted" => {
+            doing.delete(guests);
+            if state == "notdeleted" {
+                doing.delete_failed.set(Some("F-502".into()));
+            }
+        }
+        "scan" => doing.viewer.show(guests.scans.clone(), 0),
+        "pdf" => doing.pdf_going.set(Some(guests.id.clone())),
+        "nopdf" => doing
+            .pdf_failed
+            .set(Some((guests.id.clone(), "D-503".into()))),
+        "edit" => {
+            guests.parts = vec![Part {
+                kind: PartKind::Date,
+                label: say("Guests come", "Arrivée des invités", "قدوم الضيوف"),
+                value: "2026-12-15".into(),
+                ..Part::default()
+            }];
+            form.edit(guests);
+        }
+        "add" | "uploading" | "stopped" | "toobig" | "notitle" | "notsaved" | "formoffline"
+        | "camera" | "nocamera" | "missingcamera" | "parts" => {
+            let mut new = Paper {
+                id: String::new(),
+                scans: Vec::new(),
+                ..guests.clone()
+            };
+            if state == "notitle" {
+                new.title.clear();
+            }
+            form.show(&new);
+            form.pages.show_state(state);
+            match state {
+                "notitle" => form.show_tried(),
+                "notsaved" => form.failed.set(Some("D-500".into())),
+                "uploading" => form.pages.waits.set(true),
+                "parts" => form.show_parts(),
+                _ => {}
+            }
+        }
+        _ => {}
+    }
+}
+
 /// `#papers-<state>`: Figma's official papers.
 #[component]
 pub fn PapersPreview(state: String) -> impl IntoView {
@@ -896,7 +1021,10 @@ pub fn PapersPreview(state: String) -> impl IntoView {
     let mut book = sample(lang);
     let look = Look::new(today);
     let is = |s: &str| state == s;
-    look.kept.set(is("kept") || is("nothingkept"));
+    let kept_one = matches!(state.as_str(), "kept" | "keptpaper");
+    look.kept.set(kept_one || is("nothingkept"));
+    let doing = Doing::new();
+    show_doing(lang, doing, &mut book, &state, today.year);
     match state.as_str() {
         "empty" | "nothingkept" | "noneread" => book.papers.clear(),
         "limited" => {
@@ -911,14 +1039,34 @@ pub fn PapersPreview(state: String) -> impl IntoView {
         look.picked.set(match state.as_str() {
             "empty" | "nothingkept" | "noneread" | "loading" | "error" | "blocked" => None,
             "gone" => Some("gone".into()),
-            "kept" => Some("material".into()),
+            "kept" | "keptpaper" => Some("material".into()),
             _ => Some("guests".into()),
         });
-    } else if matches!(state.as_str(), "paper" | "gone") {
-        look.picked
-            .set(Some(if is("gone") { "gone" } else { "guests" }.to_string()));
+    } else if !matches!(
+        state.as_str(),
+        "full"
+            | "kept"
+            | "options"
+            | "readonly"
+            | "limited"
+            | "empty"
+            | "nothingkept"
+            | "noneread"
+            | "loading"
+            | "error"
+            | "offline"
+            | "blocked"
+    ) {
+        look.picked.set(Some(
+            match state.as_str() {
+                "gone" => "gone",
+                "keptpaper" => "material",
+                _ => "guests",
+            }
+            .to_string(),
+        ));
     }
-    let offline = is("offline");
+    let offline = is("offline") || is("formoffline");
     let options_open = is("options");
     let shown = match state.as_str() {
         "loading" => PapersState::Loading,
@@ -927,17 +1075,36 @@ pub fn PapersPreview(state: String) -> impl IntoView {
         _ => PapersState::Ready(book),
     };
     let nothing = Callback::new(|_: ()| ());
-    let paper = Callback::new(|_: Paper| ());
-    let scans = Callback::new(move |p: Paper| {
-        let n = if p.id == "guests" { 2 } else { 1 };
-        vec![sample_scan(lang == Lang::Ar); n]
-    });
+    let page = Some(sample_scan(lang == Lang::Ar));
+    let urls = ["one", "two", "large one", "large two"]
+        .map(|k| (k.to_string(), page.clone()))
+        .into();
+    let shots = Shots {
+        urls: RwSignal::new(urls),
+        want: Callback::new(|_| ()),
+    };
+    let me = book_me(lang);
+    let acts = Acts {
+        on_save: nothing,
+        on_send: Callback::new(|_| ()),
+        on_update: nothing,
+        on_delete: nothing,
+        on_download: Callback::new(|_| ()),
+        on_pdf: Callback::new(|_| ()),
+        me: Signal::stored(Some(me)),
+    };
+    let camera = match state.as_str() {
+        "camera" => Some(Camera::On),
+        "nocamera" => Some(Camera::Blocked),
+        "missingcamera" => Some(Camera::Missing),
+        _ => None,
+    };
+    let paper_options_open = is("more");
     let screen = view! {
         <OfficialPapers state=Signal::stored(shown) look=look today=today phone=!pc offline=offline
             loaded_at=Signal::stored(offline.then(|| "09:40".to_string()))
-            on_retry=nothing on_back=nothing scans=Some(scans) on_add=Some(nothing)
-            acts=Some(Acts { on_remind: paper, on_update: paper, on_more: paper })
-            options_open=options_open />
+            on_retry=nothing on_back=nothing doing=doing acts=acts shots=shots
+            options_open=options_open paper_options_open=paper_options_open camera_start=camera />
     };
     if !pc {
         return screen.into_any();

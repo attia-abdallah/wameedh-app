@@ -158,7 +158,12 @@ pub fn start(nav: Nav, today: Day) -> Section {
             doing.clear();
             me.set(None);
             asked.set_value(HashSet::new());
-            for u in urls.try_update(std::mem::take).unwrap_or_default().into_values().flatten() {
+            for u in urls
+                .try_update(std::mem::take)
+                .unwrap_or_default()
+                .into_values()
+                .flatten()
+            {
                 let _ = web_sys::Url::revoke_object_url(&u);
             }
         }

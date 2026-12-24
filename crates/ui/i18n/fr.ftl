@@ -1814,7 +1814,7 @@ md-review = Trier
 md-review-n = Trier { $n }
 md-export = Exporter
 md-filter = Filtrer
-md-all = Tous
+md-all = Toutes
 md-all-media = Toutes
 md-session = Séance { $n }
 md-workshop = Atelier
@@ -1936,7 +1936,7 @@ mu-going = Envoi de { $n } sur { $total }
 mu-leave = { $sent } sur { $all }. Tu peux quitter cet écran ; l’envoi continue.
 mu-waiting = En attente
 mu-waiting-tile = en attente
-mu-failed = Non envoyée
+mu-failed = Échec
 mu-stop = Arrêter l’envoi
 mu-waiting-net = En attente d’Internet
 mu-offline-phone = { $n ->
@@ -1955,7 +1955,7 @@ mu-stopped = { $n ->
   }
 mu-drive = { $n ->
     [one] Google Drive a refusé le dernier envoi. Réessaie plus tard ; il reste ici. Erreur F-502
-   *[other] Google Drive a refusé le reste. Réessaie plus tard ; les { $n } qui restent sont gardées ici. Erreur F-502
+   *[other] Google Drive a refusé le reste. Réessaie plus tard ; les { $n } autres restent ici. Erreur F-502
   }
 mu-leave-out = Les laisser
 mu-try = { $n ->
@@ -1970,14 +1970,14 @@ mu-added-files = { $n ->
     [one] { $n } fichier ajouté
    *[other] { $n } fichiers ajoutés
   }
-mu-added-team = { $place }. Elles sont sur Drive et attendent d’être triées.
-mu-added-members = { $place }. Les membres les voient une fois triées et partagées.
+mu-added-team = { $place }. Tout est sur Drive, en attente de tri.
+mu-added-members = { $place }. Les membres les voient après le tri et le partage.
 mu-again = Envoyer d’autres
 mu-review = Les trier
 mu-error = Les albums n’ont pas chargé
 
 # P5.03 Review
-rv-title = Relire
+rv-title = Trier
 rv-at = { $n } sur { $total }
 rv-said = { $at }. Notée { $rating }, ouverture de la suivante
 rv-open = Non notées
@@ -2031,7 +2031,7 @@ rv-hidden-n = { $n ->
    *[other] { $n } cachées.
   }
 rv-comma = {", "}
-rv-nothing = Rien à relire
+rv-nothing = Rien à trier
 rv-back = Retour à l’album
 rv-back-media = Retour aux médias
 rv-none-hidden = Rien de caché dans cet album
@@ -2041,8 +2041,8 @@ rv-not-saved = { $n ->
   }
 rv-offline = Tu es hors ligne. Les notes sont gardées et envoyées à ton retour
 rv-selected = { $n ->
-    [one] { $n } sélectionnée
-   *[other] { $n } sélectionnées
+    [one] { $n } choisie
+   *[other] { $n } choisies
   }
 rv-tip = Appuie longuement pour sélectionner, puis note-les ensemble
 rv-error = Les photos n’ont pas chargé
@@ -2122,13 +2122,13 @@ gn-on = { $name } est maintenant sur la photo
 # P5.12 Filter pictures
 mf-filter-n = Filtrer { $n }
 mf-order = Ordre
-mf-newest = Les plus récentes d’abord
-mf-oldest = Les plus anciennes d’abord
+mf-newest = Plus récentes
+mf-oldest = Plus anciennes
 mf-by-rating = Note, A d’abord
-mf-longest = Les plus longues d’abord
-mf-largest = Les plus lourdes d’abord
+mf-longest = Plus longues
+mf-largest = Plus lourdes
 mf-session = Séance
-mf-all-sessions = Toutes les séances
+mf-all-sessions = Toutes
 mf-type = Type
 mf-pictures = Photos
 mf-videos = Vidéos
@@ -2414,3 +2414,195 @@ of-reminder =
     Le { $day }, nous avons déposé cette demande : { $title }. Nous n’avons pas encore eu de réponse. Pourriez-vous nous dire où elle en est ?
     Merci,
     { $name }
+
+
+# Phase 9, Logistics
+# P9.01 Inventory
+inv-logistics = Logistique
+inv-title = Inventaire
+inv-loans = Prêts
+inv-loans-out = Prêts, { $n } en cours
+inv-categories = Catégories
+inv-add = Ajouter un article
+inv-more = Plus
+inv-pdf = Exporter en PDF
+inv-csv = Exporter en CSV
+inv-from-file = Ajouter depuis un fichier
+inv-template = Télécharger le modèle
+inv-view = Liste ou grille
+inv-list = Liste
+inv-grid = Grille
+inv-search = Rechercher
+inv-category = Catégorie
+inv-all = Tous
+inv-stock = Stock
+inv-any = Tous
+inv-low = 1 ou moins
+inv-stock-none = Aucun dans l’armoire
+inv-lent = Prêtés
+inv-lent-out = Prêtés
+inv-lent-in = Rien de prêté
+inv-code = Code
+inv-name = Nom
+inv-cabinet = Dans l’armoire
+inv-how-many = Quantité
+inv-description = Description
+inv-photo = Photo
+inv-here = { $n } dans l’armoire
+inv-lent-n = { $n ->
+    [one] { $n } prêté
+   *[other] { $n } prêtés
+  }
+inv-count = { $n ->
+    [one] { $n } article
+   *[other] { $n } articles
+  }
+inv-item = Article
+inv-of = { $here } sur { $total }
+inv-lent-none = Aucun
+inv-who = Qui l’a
+inv-holder = { $name }, { $n }
+inv-since = Depuis { $day }
+inv-lend = Prêter
+inv-open = Ouvrir
+inv-edit = Modifier
+inv-photo-options = Options de la photo
+inv-photo-save = Enregistrer la photo
+inv-photo-change = Changer la photo
+inv-photo-remove = Retirer la photo
+inv-photo-removed = Photo retirée
+inv-photo-not-removed = La photo n’a pas été retirée. Réessaie. Erreur { $code }
+inv-photo-not-saved = La photo n’a pas été enregistrée. Réessaie. Erreur { $code }
+inv-photo-kinds = JPG, PNG ou HEIC
+inv-nothing = Aucun article appelé { $q }
+inv-nothing-add = Vérifie l’orthographe, ou ajoute-le.
+inv-nothing-body = Vérifie l’orthographe, ou cherche par son code.
+inv-no-match = Aucun article ne correspond
+inv-no-match-body = Les filtres ne laissent rien à afficher.
+inv-clear = Effacer les filtres
+inv-error-title = L’inventaire ne s’est pas chargé
+inv-error = Vérifie ta connexion et réessaie. Erreur { $code }
+inv-offline = Hors ligne. Voici l’inventaire de { $at }. Les prêts et modifications attendent la connexion.
+inv-none = Pas encore d’articles
+inv-none-body = Ajoute-les un par un, ou plusieurs d’un coup depuis un tableau.
+inv-none-here = Ce que le club possède s’affichera ici.
+
+# P9.02 Article
+it-history = Historique
+it-write-off = Mettre au rebut
+it-write-off-name = Mettre au rebut { $name }
+it-write-off-n = Mettre { $n } au rebut
+it-how-many = Combien
+it-why = Pourquoi *
+it-why-missing = Dis pourquoi, pour l’historique
+it-left-after = Il en restera { $n } dans l’armoire. Ça reste dans l’historique.
+it-written-off = { $n } mis au rebut. { $left ->
+    [one] { $left } reste
+   *[other] { $left } restent
+  } dans l’armoire.
+it-not-written-off = Non mis au rebut. Réessaie. Erreur { $code }
+it-ev-added = { $n ->
+    [one] Ajouté, { $n }
+   *[other] Ajoutés, { $n }
+  }
+it-ev-counted = Recomptés, { $n }
+it-ev-written-off = Mis au rebut, { $n }
+it-ev-lent = { $n ->
+    [one] { $n } prêté à { $who }
+   *[other] { $n } prêtés à { $who }
+  }
+it-ev-lent-alone = Prêtés, { $n }
+it-ev-back = { $who } en a rendu { $n }
+it-ev-back-alone = Rendus, { $n }
+it-ev-pardoned = { $who } n’a plus à en rendre { $n }
+it-ev-pardoned-alone = Excusés, { $n }
+it-ev-was = Il y en avait { $n }
+it-ev-file = Depuis le fichier { $file }
+it-ev-by = { $day }, par { $by }
+it-ev-to = { $day }, à { $by }
+it-history-error = L’historique ne s’est pas chargé
+it-gone = Cet article n’est plus dans l’inventaire
+it-gone-body = Quelqu’un l’a peut-être retiré.
+it-to-inventory = Ouvrir l’inventaire
+
+# P9.03 Ajouter ou modifier un article
+itf-edit = Modifier { $name }
+itf-photo-add = Ajouter une photo
+itf-photo-take = Prendre une photo
+itf-photo-choose = En choisir une
+itf-photo-change = Changer
+itf-photo-remove = Retirer
+itf-photo-big = Cette photo fait { $mb } Mo. Photos jusqu’à { $n } Mo. Erreur F-413
+itf-photo-kind = Choisis une photo JPG, PNG ou HEIC. Erreur F-415
+itf-photo-stopped = La photo n’est pas arrivée. Ajoute-la encore. Erreur { $code }
+itf-name = Nom *
+itf-no-category = Aucune
+itf-field-add = Ajouter un champ
+itf-field-name = Nom du champ
+itf-field-value = Son contenu
+itf-field-remove = Retirer { $name }
+itf-field-remove-new = Retirer le champ
+itf-field-no-name = Donne un nom au champ
+itf-add = Ajouter
+itf-add-to = Ajouter à { $name }
+itf-save = Enregistrer
+itf-remove = Retirer l’article
+itf-no-name = Donne-lui un nom
+itf-too-long = { $n } lettres au plus
+itf-name-taken = { $name } est déjà dans l’inventaire. Ouvre-le, ou change sa quantité là-bas.
+itf-code-taken = { $name } utilise { $code }.
+itf-same-code = { $code } est déjà { $other }. Ajouter met ces { $n } dans { $other } et abandonne le nom { $name }.
+itf-same-code-bare = { $code } est déjà { $other }. Ajouter met ces { $n } dans { $other }.
+itf-not-a-number = Un nombre seulement
+itf-fewer = { $n ->
+    [one] { $n } est prêté
+   *[other] { $n } sont prêtés
+  }
+itf-failed = Non enregistré. Réessaie. Erreur { $code }
+itf-added-to = { $n ->
+    [one] { $n } ajouté
+   *[other] { $n } ajoutés
+  } à { $name }, { $code }. Le nom { $dropped } n’a pas été gardé.
+itf-added-to-bare = { $n ->
+    [one] { $n } ajouté
+   *[other] { $n } ajoutés
+  } à { $name }, { $code }.
+itf-without-photo = { $name } est enregistré, sans sa photo. Ajoute-la encore depuis Modifier. Erreur { $code }
+itf-remove-title = Retirer { $name } ?
+itf-remove-lent = { $n ->
+    [one] { $n } est prêté. Reprends-le d’abord, ou mets-le au rebut.
+   *[other] { $n } sont prêtés. Reprends-les d’abord, ou mets-les au rebut.
+  }
+itf-open-loans = Ouvrir les prêts
+itf-removed = { $name } retiré.
+itf-not-removed = { $name } n’a pas été retiré. Réessaie. Erreur { $code }
+
+# P9.08 Catégories
+cat-add = Ajouter une catégorie
+cat-new = Nouvelle catégorie
+cat-name = Nom
+cat-rename = Renommer
+cat-rename-name = Renommer { $name }
+cat-merge = Fusionner
+cat-merge-name = Fusionner { $name }
+cat-into = Dans
+cat-merge-body = { $n ->
+    [one] Son article passe dans { $into }, et { $name } disparaît.
+   *[other] Ses { $n } articles passent dans { $into }, et { $name } disparaît.
+  }
+cat-merged = Fusionné. { $name } a { $n ->
+    [one] { $n } article
+   *[other] { $n } articles
+  }.
+cat-not-merged = { $name } n’a pas été fusionnée. Réessaie. Erreur { $code }
+cat-remove = Retirer
+cat-removed = { $name } retirée.
+cat-empty = Aucun article
+cat-no-name = Donne-lui un nom
+cat-name-taken = { $name } existe déjà. Fusionner dedans plutôt ?
+cat-code-taken = { $name } utilise { $code }.
+cat-code-wrong = 2 à 4 lettres
+cat-none = Pas encore de catégories
+cat-none-body = Une catégorie regroupe des articles, et ses lettres commencent leurs codes, comme SEN-001 pour Capteurs.
+cat-none-here = Les groupes où le club range ses articles s’afficheront ici.
+cat-offline = Hors ligne. Voici les catégories de { $at }. Les modifications attendent la connexion.

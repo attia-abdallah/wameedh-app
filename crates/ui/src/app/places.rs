@@ -4,6 +4,7 @@ use super::account_pages;
 use super::club;
 use super::contacts;
 use super::editor;
+use super::logistics::Page;
 use super::media;
 use super::people;
 use super::workshops;
@@ -166,6 +167,11 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                             Place::Section(key)
                         }
                     }
+                    "logistics" => match all.logistics.page.get() {
+                        Page::Inventory => Place::Section(key),
+                        Page::Item(id) => Place::Item(id),
+                        Page::Categories => Place::ItemCategories,
+                    },
                     _ => Place::Section(key),
                 }
             }
@@ -293,6 +299,11 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                                     we_open.set(None);
                                     wm_archive.set(place == Place::WorkshopArchive);
                                 }
+                                all.logistics.page.set(match &place {
+                                    Place::Item(id) => Page::Item(id.clone()),
+                                    Place::ItemCategories => Page::Categories,
+                                    _ => Page::Inventory,
+                                });
                                 if place.tool() == Some(Tool::Media) {
                                     mu_open.set(place == Place::Upload);
                                     rv_open.set(None);

@@ -1,0 +1,171 @@
+//! What just happened in Logistics, said at the top of its pages: written off (335:34917) or
+//! not (335:35405), removed, added to another item (386:46052), merged (339:45478). Undo stays
+//! for 6 seconds.
+
+use fluent_bundle::FluentArgs;
+use leptos::prelude::*;
+use wameedh_core::Lang;
+
+use super::logistics_inventory::one_piece;
+use crate::app::Ui;
+use crate::i18n::t;
+use crate::icons::{Icon, IconView};
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Notice {
+    WrittenOff {
+        item: String,
+        name: String,
+        n: u32,
+        left: u32,
+    },
+    NotWrittenOff {
+        item: String,
+        name: String,
+        code: String,
+    },
+    Removed {
+        name: String,
+    },
+    NotRemoved {
+        name: String,
+        code: String,
+    },
+    /// The count went to the item that had the code; the name typed was dropped, when it was
+    /// another one.
+    AddedTo {
+        n: u32,
+        name: String,
+        code: String,
+        dropped: Option<String>,
+    },
+    WithoutPhoto {
+        name: String,
+        code: String,
+    },
+    Merged {
+        into: String,
+        n: u32,
+    },
+    NotMerged {
+        name: String,
+        code: String,
+    },
+    CategoryRemoved {
+        name: String,
+    },
+}
+
+impl Notice {
+    fn failed(&self) -> bool {
+        matches!(
+            self,
+            Notice::NotWrittenOff { .. }
+                | Notice::NotRemoved { .. }
+                | Notice::WithoutPhoto { .. }
+                | Notice::NotMerged { .. }
+        )
+    }
+
+    /// `here` is the item whose page shows it: elsewhere the item is named.
+    fn words(&self, lang: Lang, here: Option<&str>) -> String {
+        let mut a = FluentArgs::new();
+        let code_of = |a: &mut FluentArgs, c: &str| a.set("code", one_piece(c));
+        let key = match self {
+            Notice::WrittenOff { n, left, .. } => {
+                a.set("n", *n);
+                a.set("left", *left);
+                "it-written-off"
+            }
+            Notice::NotWrittenOff { code, .. } => {
+                code_of(&mut a, code);
+                "it-not-written-off"
+            }
+            Notice::Removed { name } => {
+                a.set("name", name.clone());
+                "itf-removed"
+            }
+            Notice::NotRemoved { name, code } => {
+                a.set("name", name.clone());
+                code_of(&mut a, code);
+                "itf-not-removed"
+            }
+            Notice::AddedTo {
+                n,
+                name,
+                code,
+                dropped,
+            } => {
+                a.set("n", *n);
+                a.set("name", name.clone());
+                code_of(&mut a, code);
+                match dropped {
+                    Some(d) => {
+                        a.set("dropped", d.clone());
+                        "itf-added-to"
+                    }
+                    None => "itf-added-to-bare",
+                }
+            }
+            Notice::WithoutPhoto { name, code } => {
+                a.set("name", name.clone());
+                code_of(&mut a, code);
+                "itf-without-photo"
+            }
+            Notice::Merged { into, n } => {
+                a.set("name", into.clone());
+                a.set("n", *n);
+                "cat-merged"
+            }
+            Notice::NotMerged { name, code } => {
+                a.set("name", name.clone());
+                code_of(&mut a, code);
+                "cat-not-merged"
+            }
+            Notice::CategoryRemoved { name } => {
+                a.set("name", name.clone());
+                "cat-removed"
+            }
+        };
+        let words = t(lang, key, Some(&a));
+        match self {
+            Notice::WrittenOff { item, name, .. } | Notice::NotWrittenOff { item, name, .. }
+                if here != Some(item) =>
+            {
+                format!("{name}. {words}")
+            }
+            _ => words,
+        }
+    }
+}
+
+/// The notice and, while it can be undone, its turn.
+pub type Said = Option<(Notice, Option<u32>)>;
+
+#[component]
+pub fn NoticeLine(
+    said: Signal<Said>,
+    on_undo: Callback<u32>,
+    #[prop(optional, into)] here: Signal<Option<String>>,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    move || {
+        let (notice, turn) = said.get()?;
+        let lang = ui.lang.get();
+        let failed = notice.failed();
+        let words = here.with(|h| notice.words(lang, h.as_deref()));
+        Some(view! {
+            <p class="form-message t-label-regular lg-message" class:form-message-error=failed class:form-message-success=!failed
+                role=if failed { "alert" } else { "status" }>
+                <IconView icon=if failed { Icon::Alert } else { Icon::Check } size=18 />
+                <span>
+                    {words}
+                    {turn.map(|n| view! {
+                        " "
+                        <button type="button" class="message-action" on:click=move |_| on_undo.run(n)>{t(lang, "settings-undo", None)}</button>
+                    })}
+                </span>
+            </p>
+        })
+    }
+}

@@ -178,17 +178,14 @@ pub fn PdfLine(doing: Doing, id: String) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let one = id.clone();
     let going = move || {
-        doing
-            .pdf_going
-            .with(|g| g.as_ref() == Some(&one))
-            .then(|| {
-                view! {
-                    <p class="form-message t-label-regular" role="status">
-                        <IconView icon=Icon::Alert size=18 />
-                        <span>{t(ui.lang.get(), "of-pdf-going", None)}</span>
-                    </p>
-                }
-            })
+        doing.pdf_going.with(|g| g.as_ref() == Some(&one)).then(|| {
+            view! {
+                <p class="form-message t-label-regular" role="status">
+                    <IconView icon=Icon::Alert size=18 />
+                    <span>{t(ui.lang.get(), "of-pdf-going", None)}</span>
+                </p>
+            }
+        })
     };
     view! {
         {going}
@@ -232,12 +229,7 @@ pub fn PaperMore(
     .collect();
     let title = paper.title.clone();
     let pick = Callback::new(move |k: String| match k.as_str() {
-        "of-remind" => doing.remind(
-            lang,
-            &paper,
-            acts.me.get_untracked().as_deref(),
-            this_year,
-        ),
+        "of-remind" => doing.remind(lang, &paper, acts.me.get_untracked().as_deref(), this_year),
         "ct-edit" => doing.form.edit(&paper),
         "of-pdf" => acts.on_pdf.run(paper.clone()),
         _ => doing.delete(&paper),
@@ -365,7 +357,7 @@ pub fn PaperSheets(
                 {move || failure(ui.lang.get(), "of-not-saved", doing.update_failed.get())}
                 {statuses}
                 <TextArea label=tr("of-said") value=doing.said />
-                <PagesField pages=pages shots=shots phone=phone offline=offline on_send=acts.on_send one_way=true />
+                <PagesField pages=pages shots=shots phone=phone on_send=acts.on_send one_way=true />
             </div>
         </Sheet>
         <Sheet open=doing.remind_open title=tr("of-remind") form=true wide=true
@@ -410,9 +402,15 @@ mod tests {
         };
         let said = reminder(Lang::Fr, &p, Some("Lina Saadi"), 2026);
         assert!(said.contains("Guests, mar. 15 déc. Nous"), "{said}");
-        assert!(said.ends_with("Lina Saadi, Secrétaire, club scientifique Wameedh"), "{said}");
+        assert!(
+            said.ends_with("Lina Saadi, Secrétaire, club scientifique Wameedh"),
+            "{said}"
+        );
         // Someone else asks: the title is the sender's, not theirs.
         let said = reminder(Lang::En, &p, Some("Rami Ziani"), 2026);
-        assert!(said.ends_with("Rami Ziani, Wameedh Scientific Club"), "{said}");
+        assert!(
+            said.ends_with("Rami Ziani, Wameedh Scientific Club"),
+            "{said}"
+        );
     }
 }

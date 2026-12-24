@@ -97,6 +97,22 @@ pub fn store_sidebar_open(open: bool) {
     }
 }
 
+const INVENTORY_KEY: &str = "wameedh.inventory";
+
+/// Whether this device shows the inventory (P9.01) as a grid; the list until then (R121).
+pub fn inventory_grid() -> bool {
+    storage()
+        .and_then(|s| s.get_item(INVENTORY_KEY).ok().flatten())
+        .as_deref()
+        == Some("grid")
+}
+
+pub fn store_inventory_grid(grid: bool) {
+    if let Some(s) = storage() {
+        let _ = s.set_item(INVENTORY_KEY, if grid { "grid" } else { "list" });
+    }
+}
+
 /// P0.20 notification choices, kept on this device until push arrives (phase 2), when
 /// they move to the account. All on by default, as in Figma.
 pub fn notify(kind: &str) -> bool {
