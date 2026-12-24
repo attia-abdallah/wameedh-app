@@ -37,7 +37,7 @@ Migration dates: main 2 Jan 2027 and on (`20270102…`), agent B 30 Dec, agent A
   3. Certificates (P4.01): Figma and the decisions read, nothing written yet.
   4. Figma: Applications' top row (+, ⋯, one word) to redraw.
   5. Agent A (paused): Loans can be merged alone at `e7c3b8f`; `5489431` adds the small feature and Add from a file, still to walk and compare; `3d9fdfc` (the shared export window) **doesn't compile, don't merge it**. Next for it: finish that window, then those checks, P9.11, the phase's gaps.
-  6. Agent B (paused): the first Timetables screen (P7.09) is committed at `9937d12` and waits for the main session's look before P7.10. Its walk and the web lint were cut off; Frostlight to photograph again.
+  6. Agent B (paused): the first Timetables screen (P7.09) is committed at `9937d12` and was looked at by the main session (week, sheet and phone, beside Figma): good, it can go on to P7.10 (not told yet). One thing to fix first: a long subject breaks in the middle of a word ("Microcontrolle rs"). Its walk and the web lint were cut off; Frostlight to photograph again.
 - **Phase 5, still to do:** Figma leftovers.
 - **Ayoub's data:** once Loans is live, turn the team loans into groups with their members; then one last read of his database for what changed, and it is retired.
 - **Phase 1 leftovers:** session files, editors for session content and instructors (with P2.13), a few Figma frames.
