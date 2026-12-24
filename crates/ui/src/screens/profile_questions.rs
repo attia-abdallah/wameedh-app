@@ -575,7 +575,10 @@ pub fn ProfileQuestions(
                 {body}
             </div>
             <Show when=move || !preview_open.get()>
-                <aside class="pq-preview">{preview}</aside>
+                <aside class="pq-preview panel-closes">
+                    <crate::screens::shell::PanelClose on_close=Callback::new(move |_| preview_open.set(true)) />
+                    {preview}
+                </aside>
             </Show>
             <Sheet open=delete_open title=delete_title body=delete_body form=true confirm_dialog=true actions_start=true
                 actions=Box::new(move || view! {

@@ -18,12 +18,28 @@ His live database was read once, without changing anything in it, and copied to 
 - **Left:** Supabase keeps its own copy, and only you can paste into it. See "Steps only you can do", 0b.
 - **Press to copy the code:** an email can't run anything, so no button in it can copy. What exists: the code leads the subject, so it is in the notification and Gmail and phones can offer to copy it (step 0), and in the email it is alone in its box, so a long press selects it whole. A button could only open a web page that copies; that is one more step, and it teaches people to press links in code emails, which is how accounts get stolen. My advice: don't.
 
+## Phase 2 (you, 24 Dec: "take phase 2 yourself"): what is built, and what waits
+- **I build phase 2, Running workshops,** starting now: applications (review, accept, waitlist, decline, results to send), groups and teams, check-in with the camera or by hand, attendance, messages, reminders and their answers, the workshop team, the workshop's activity, emailing people, notifications.
+- **Not made now, kept here for later:**
+  - **Telegram:** linking your account (P2.16), the club's groups filled by the bot (P2.21), and "also send on Telegram" in a message (P2.09). They need a bot that only you can create (BotFather, free). Until then nothing about Telegram shows in the app.
+  - **Discord:** linking your account (P2.22), and the teams' channels (P6.15, P6.16). They need the club's server and a Discord app, which only you can create (free).
+  - **GitHub:** linking your account (P2.20). It is for projects with a repository, and projects are phase 6.
+- **The Inbox (P2.14)** stays with phase 7. Phase 2 is built without it and connected once it is merged.
+- **The agents get another phase when they finish.** Phases 3 (Learning space), 4 (Certificates) and 8 (People) need phase 2; phase 6 (Club and projects) is the only one that doesn't, and it stays last (you, 24 Dec: "i rather have agents wait then work on phase 6"). **Certificates (phase 4) go to an agent (you, 24 Dec):** the first one to finish. It starts with the certificate design (P4.01), which doesn't rely on phase 2; the certificates themselves come once attendance and the workshop team are merged, and what shows a workshop's tasks (P4.08) once phase 3 is. The next agent to finish gets phase 3, then 8, each once what it needs is merged; until then it waits.
+
+## A close button on the side panels, and Select all for powers (you, 24 Dec): built
+- **You asked if the panel needs something to close it: yes.** Clicking empty space can't be guessed, and can't be done from the keyboard. Now there is an X in the panel's top corner, and Esc; empty space still works. If a menu is open, or you are typing, Esc doesn't close the panel. Written in the design rules (18.2).
+- **Where:** People, Contacts, Audit log, Profile questions' preview, the application form's actions. Logistics' panel gets it with its other changes. While you add or edit a contact there is no X: the form has its own Cancel, so nothing typed is lost by mistake.
+- **Give a title, step 3:** "Select all" at the end of each section ticks every View and Edit in it; once all are ticked it says "Clear all". The same style as "See all" elsewhere.
+- **Not done:** the editor of a title's own powers, which is one list without sections.
+- **Figma:** the X in the panels of P0.30, P0.39, P0.40, P1.19, P7.04, P7.05 and "saved" of P7.06; "Select all" in the ten frames of P0.32, step 3.
+
 ## Logistics: what you asked while looking at it (24 Dec)
 **Being built, after Loans:**
 - **Add more of an item you have:** in the panel and on the item's page. "0 of 1" in the cabinet, add 1, it becomes "1 of 2". The history keeps it, and Undo stays for 6 seconds.
 - **Write off with a lot in the cabinet:** up to 10, the choice stays as you like it. Above 10 you type the number; more than there is becomes what there is, and it says so.
 - **What write off means,** one line in the dialog: "Takes them out of the stock for good: broken, lost or used up."
-- **A close button on the side panel:** yes, it should have one. Clicking empty space can't be guessed, and can't be done from the keyboard. An X in the panel's top corner, and Esc; empty space still works. On every side panel, not only here (design rules 18.2).
+- **The close button** on Logistics' panel (below).
 
 **For later:**
 - **Take the write off explanation out again.** You want it now, to show the app; it reads like an AI wrote it.
@@ -240,7 +256,7 @@ Decisions taken (overrule any):
 - **Their rules:** read the docs, the memory notes and finished screens first; Figma built exactly with every check and comparison; the code structure kept; Figma edited only on their own phase's page, each change reported with its reason; commits on their own branch; never a push to main, never a force push, never a migration on the real database.
 - **I check each agent's first finished screen** before it goes on. If it isn't good enough, I stop that agent and tell you.
 - **One finished feature is merged at a time:** reviewed against the rules, all checks and Figma comparisons run again on the merged code, pushed, its migrations applied once it's green, then the agents update from main.
-- **The first agent to finish gets phase 2** (Running workshops: applications with accept, waitlist and decline, groups and teams, check-in, attendance, messages, reminders, the workshop team), in a fresh worktree from the latest main. The Inbox stays with phase 7; if it isn't there yet, phase 2 is built without it and connected later. If I reach phase 2 before an agent is free, I build it myself and tell you.
+- **Changed 24 Dec: I build phase 2 myself; the agents get another phase (above).** Before that: the first agent to finish gets phase 2 (Running workshops: applications with accept, waitlist and decline, groups and teams, check-in, attendance, messages, reminders, the workshop team), in a fresh worktree from the latest main. The Inbox stays with phase 7; if it isn't there yet, phase 2 is built without it and connected later. If I reach phase 2 before an agent is free, I build it myself and tell you.
 - **The second one to finish** gets a remaining phase that doesn't rely on work still being built. If there is none, it stops, and a new one starts once that work is merged.
 - **Nobody builds on unmerged work,** nobody guesses what it will look like, and never two sessions on one phase. That goes for me too.
 - **Where everything stands:** `docs/status.md`, short and kept up to date.

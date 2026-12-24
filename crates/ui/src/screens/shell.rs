@@ -511,6 +511,50 @@ pub fn on_empty(ev: &web_sys::MouseEvent) -> bool {
             .is_some_and(|el| el.closest(ACTIVE).ok().flatten().is_none())
 }
 
+/// Closes a side panel on PC, from its top corner (abdallah, 24 Dec: "shouldn't the side
+/// thing have a visual thing or button to close it"). Escape closes it too, unless a menu
+/// or a dialog is open, or someone is typing: there it is theirs.
+#[component]
+pub fn PanelClose(on_close: Callback<()>) -> impl IntoView {
+    use wasm_bindgen::{JsCast, closure::Closure};
+    const THEIRS: &str = "input, textarea, select, [contenteditable]";
+    const OPEN: &str = "dialog[open], [role=dialog], [role=menu], .menu";
+    let ui = expect_context::<crate::app::Ui>();
+    let keys =
+        Closure::<dyn FnMut(web_sys::KeyboardEvent)>::new(move |ev: web_sys::KeyboardEvent| {
+            let typing = ev
+                .target()
+                .and_then(|t| t.dyn_into::<web_sys::Element>().ok())
+                .is_some_and(|el| el.closest(THEIRS).ok().flatten().is_some());
+            let covered = document().query_selector(OPEN).ok().flatten().is_some();
+            if ev.key() == "Escape" && !typing && !covered {
+                on_close.run(());
+            }
+        });
+    // Heard on the way down: on the way up, a menu this Escape closes is gone already.
+    let _ = window().add_event_listener_with_callback_and_bool(
+        "keydown",
+        keys.as_ref().unchecked_ref(),
+        true,
+    );
+    let keys = StoredValue::new_local(keys);
+    on_cleanup(move || {
+        let _ = keys.try_with_value(|k| {
+            window().remove_event_listener_with_callback_and_bool(
+                "keydown",
+                k.as_ref().unchecked_ref(),
+                true,
+            )
+        });
+    });
+    view! {
+        <div class="panel-close">
+            <IconButton icon=Icon::Close label=Signal::derive(move || t(ui.lang.get(), "panel-close", None))
+                on_click=on_close />
+        </div>
+    }
+}
+
 /// The detail beside the list on PC.
 #[component]
 pub fn Inspector(children: Children) -> impl IntoView {

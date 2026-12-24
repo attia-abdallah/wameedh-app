@@ -493,7 +493,8 @@ pub fn FormBuilderPage(
         <div class="fb" on:click=close_on_empty>
             {page}
             {move || form.chosen.get().is_some().then(|| view! {
-                <aside class="fb-aside">
+                <aside class="fb-aside panel-closes">
+                    <crate::screens::shell::PanelClose on_close=Callback::new(move |_| form.chosen.set(None)) />
                     <p class="t-label fb-aside-title">{place_label}</p>
                     {actions}
                 </aside>

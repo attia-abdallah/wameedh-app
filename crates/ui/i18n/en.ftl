@@ -429,6 +429,8 @@ give-powers-lead-many = These titles’ powers come ticked. Untick any { $first 
 give-powers-lead-none = Tick the powers to give { $first }.
 give-view-of = View: { $power }
 give-edit-of = Edit: { $power }
+give-select-all = Select all
+give-clear-all = Clear all
 give-where-lead = Where these powers apply.
 give-where-club = The whole club
 give-until = Until
@@ -1082,6 +1084,7 @@ card-door = Show at the door
 card-offline = You’re offline. The card still scans
 card-qr-open = Show the QR full screen
 card-close = Close
+panel-close = Close
 me-card = Member card
 me-attended = Workshops attended
 # P0.31 Person, Log tab (73:14156) and "Doesn't want to appear in posts" (174:79936)

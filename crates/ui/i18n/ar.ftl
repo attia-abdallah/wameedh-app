@@ -439,6 +439,8 @@ give-powers-lead-many = تأتي صلاحيات هذه الألقاب مؤشَّ
 give-powers-lead-none = اختر الصلاحيات لمنحها لـ{ $first }.
 give-view-of = عرض: { $power }
 give-edit-of = تعديل: { $power }
+give-select-all = تحديد الكل
+give-clear-all = إلغاء تحديد الكل
 give-where-lead = أين تُطبَّق هذه الصلاحيات.
 give-where-club = النادي كله
 give-until = حتى
@@ -1084,6 +1086,7 @@ card-door = أظهرها عند الباب
 card-offline = أنت غير متصل. البطاقة تُمسح رغم ذلك
 card-qr-open = عرض رمز QR بملء الشاشة
 card-close = إغلاق
+panel-close = إغلاق
 me-card = بطاقة العضو
 me-attended = الورشات التي حضرتها
 # P0.31 الشخص، تبويب السجل (73:14156) و«لا يريد الظهور في المنشورات» (174:79936)

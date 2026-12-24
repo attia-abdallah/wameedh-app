@@ -426,6 +426,8 @@ give-powers-lead-many = Les pouvoirs de ces titres arrivent cochés. Décoche ce
 give-powers-lead-none = Coche les pouvoirs à donner à { $first }.
 give-view-of = Voir : { $power }
 give-edit-of = Modifier : { $power }
+give-select-all = Tout sélectionner
+give-clear-all = Tout désélectionner
 give-where-lead = Où ces pouvoirs s’appliquent.
 give-where-club = Tout le club
 give-until = Jusqu’à
@@ -1079,6 +1081,7 @@ card-door = À montrer à l’entrée
 card-offline = Tu es hors ligne. La carte se scanne quand même
 card-qr-open = Afficher le QR en plein écran
 card-close = Fermer
+panel-close = Fermer
 me-card = Carte de membre
 me-attended = Ateliers suivis
 # P0.31 Personne, onglet Journal (73:14156) et « Ne veut pas apparaître dans les publications » (174:79936)

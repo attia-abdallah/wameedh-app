@@ -504,7 +504,8 @@ pub fn AuditLog(
         let lang = ui.lang.get();
         entry_by(picked.get()).map(|e| {
             view! {
-                <aside class="audit-entry">
+                <aside class="audit-entry panel-closes">
+                    <crate::screens::shell::PanelClose on_close=Callback::new(move |_| picked.set(None)) />
                     <h2 class="t-title">{kind_name(lang, &e.kind)}</h2>
                     <EntryDetail entry=e catalogue=catalogue />
                 </aside>
