@@ -363,6 +363,9 @@ pub fn start(
     });
     let mu = Uploads::new();
     let mu_open = RwSignal::new(false);
+    answer(account, mu.other, move || {
+        mu.photographer.with(|p| p == "other")
+    });
     let load_mu = move || {
         leptos::task::spawn_local(async move {
             let Ok((supa, s)) = account.server() else {
@@ -406,6 +409,8 @@ pub fn start(
             mu.stop();
             mu.again();
             mu.photographer.set(String::new());
+            mu.member.set(None);
+            mu.other.words.set(String::new());
             mu.album.set(String::new());
             mu_open.set(false);
         }

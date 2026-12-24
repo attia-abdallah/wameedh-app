@@ -66,7 +66,7 @@ const ANSWERS = {
   media_places: { albums: [album], sessions: [], days: [] },
   media_review: { album: 'a1', name: w.name, kind: 'workshop', session: 's1', n: 1, items: [{ id: 'p1', kind: 'picture', name: 'IMG_1.jpg', by: 'Amina Belkacem', at: '2026-12-06 18:20', size: 2400000, shared_with: 'everyone', people: [] }] },
   media_item: { id: 'p1', kind: 'picture', name: 'IMG_1.jpg', by: 'Amina Belkacem', at: '2026-12-06 18:20', size: 2400000, shared_with: 'everyone', people: [], album: 'a1', album_kind: 'workshop', album_name: w.name, runs: true, edits: true, comments: [] },
-  media_upload_form: { albums: [{ ...album, days: [], sessions: [] }], team: [{ id: 'u1', name: 'Test Admin' }] },
+  media_upload_form: { albums: [{ ...album, days: [], sessions: [] }], team: [{ id: 'u1', name: 'Test Admin' }], names: ['Amir T.'] },
   upload_limits: {}, audience_subjects: [], audience_count: 12, handover: { year: 2027, on_day: '2027-07-01', titles: [{ title: 't1', name: 'President', builtin: 'president', all_powers: true, now: [{ id: 'u2', full_name: 'Amina Belkacem' }] }] },
   profiles: { full_name: 'Test Admin', username: 'test.admin', phone: null, photo: null },
 };

@@ -362,6 +362,9 @@ pub struct UploadForm {
     /// The media team for the photographer list, the uploader first.
     #[serde(default)]
     pub team: Vec<TeamMember>,
+    /// Photographers written by name before, the last used first.
+    #[serde(default)]
+    pub names: Vec<String>,
     /// In bytes; none is no limit.
     #[serde(default)]
     pub pictures_limit: Option<u64>,

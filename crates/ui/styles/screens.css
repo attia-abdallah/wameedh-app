@@ -1836,6 +1836,7 @@ button.fd-card:hover .fd-front { background: color-mix(in srgb, var(--ink) 5%, v
 .mu-note { margin: 0; max-inline-size: 720px; }
 .mu-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16); }
 .mu-phone .mu-form { grid-template-columns: minmax(0, 1fr); }
+.mu-other { grid-column: 1 / -1; }
 .mu-drop { box-sizing: border-box; block-size: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-12); border: 2px dashed var(--stroke); border-radius: var(--radius-control); color: var(--ink); transition: background-color var(--t-micro); }
 .mu-drop-over { background: var(--raised); border-color: var(--ink); }
 .mu-tiles, .mu-rows { list-style: none; margin: 0; padding: 0; }

@@ -525,7 +525,8 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.01 Album | offline | phone | 157:1724 | yes | 22 Dec: `#album-offline-phone` |
 | P5.02 Upload | 1 where | phone, pc | 160:1138 / 161:1353 | yes | 22 Dec: `#upload-where`. Who can see them grows to two lines instead of spilling out of its box |
 | P5.02 Upload | 1 photographer list | phone, pc | 171:21089 / 171:21201 | yes | 22 Dec: the usual choice menu; not compared side by side |
-| P5.02 Upload | 1 photographer other | phone, pc | 171:21149 / 171:21354 | yes | 22 Dec: `#upload-other-phone`; PC not compared |
+| P5.02 Upload | 1 photographer other | phone, pc | 171:21149 / 171:21354 | yes | 22 Dec: `#upload-other-phone`; 24 Dec: `#upload-other`, the name now takes the whole row on PC |
+| P5.02 Upload | 1 photographer typing | phone, pc | 979:243369 / 979:243437 (ar 979:243607 / 979:243675, fr 979:243845 / 979:243913) | yes | 24 Dec: `#upload-typing`. Members, then names typed before |
 | P5.02 Upload | error, no album | phone | 160:1411 | yes | 22 Dec: `#upload-noalbum-phone`. Says "Choose an album"; the drawing carried another screen’s words |
 | P5.02 Upload | 2 chosen | phone, pc | 160:1186 / 161:1812 | yes | 22 Dec: `#upload-check` |
 | P5.02 Upload | dragging over | pc | 161:3228 | yes | 22 Dec: `#upload-over` |

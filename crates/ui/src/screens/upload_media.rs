@@ -8,7 +8,8 @@ use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
-use wameedh_supa::media::{UploadForm, UploadPlace};
+use wameedh_supa::media::{TeamMember, UploadForm, UploadPlace};
+use wameedh_supa::people::FoundPerson;
 use wasm_bindgen::JsCast;
 use wasm_bindgen::prelude::wasm_bindgen;
 
@@ -19,6 +20,9 @@ use crate::controls::{
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::media::length;
+use crate::screens::no_posts::Finder;
+use crate::screens::search::plain;
+use crate::screens::tagging::FoundPeople;
 use crate::shared::drive::{percent, send};
 use crate::shared::load::Load;
 
@@ -115,7 +119,10 @@ pub struct Uploads {
     pub shared: RwSignal<String>,
     /// A person's id, or "other".
     pub photographer: RwSignal<String>,
-    pub other: RwSignal<String>,
+    /// Under Other: the name typed, and the members it finds.
+    pub other: Finder,
+    /// A member found that way, who joins the list.
+    pub member: RwSignal<Option<TeamMember>>,
     pub no_album: RwSignal<bool>,
     pub files: RwSignal<Vec<Picked>>,
     pub refused: RwSignal<Vec<Refused>>,
@@ -186,7 +193,8 @@ impl Uploads {
             session: RwSignal::new(String::new()),
             shared: RwSignal::new("album".into()),
             photographer: RwSignal::new(String::new()),
-            other: RwSignal::new(String::new()),
+            other: Finder::new(),
+            member: RwSignal::new(None),
             no_album: RwSignal::new(false),
             files: RwSignal::new(Vec::new()),
             refused: RwSignal::new(Vec::new()),
@@ -223,6 +231,48 @@ impl Uploads {
             FormState::Ready(f) => f.albums.iter().find(|a| a.id == id).cloned(),
             _ => None,
         })
+    }
+
+    /// Under Other: members, then names typed before. Nothing once one of them is written.
+    fn suggested(self) -> Vec<FoundPerson> {
+        let typed = plain(self.other.words.get().trim());
+        if typed.chars().count() < 3 {
+            return Vec::new();
+        }
+        let mut all = self.other.found.get();
+        let names = self.form.with(|f| match f {
+            FormState::Ready(f) => f
+                .names
+                .iter()
+                .filter(|n| plain(n).contains(&typed))
+                .take(5)
+                .cloned()
+                .collect(),
+            _ => Vec::new(),
+        });
+        if names.iter().any(|n| plain(n) == typed) {
+            return Vec::new();
+        }
+        all.extend(names.into_iter().map(|name| FoundPerson {
+            id: String::new(),
+            name,
+            username: None,
+        }));
+        all
+    }
+
+    /// A member is the photographer; a name fills the field.
+    fn suggestion(self, p: FoundPerson) {
+        if p.id.is_empty() {
+            self.other.words.set(p.name);
+            return;
+        }
+        self.photographer.set(p.id.clone());
+        self.member.set(Some(TeamMember {
+            id: p.id,
+            name: p.name,
+        }));
+        self.other.words.set(String::new());
     }
 
     /// Files picked or dropped: each is checked, then shown in step 2.
@@ -304,7 +354,7 @@ impl Uploads {
             shared_with: self.shared.get_untracked(),
             photographer: (by != "other" && !by.is_empty()).then(|| by.clone()),
             photographer_name: (by == "other")
-                .then(|| self.other.get_untracked().trim().to_string())
+                .then(|| self.other.words.get_untracked().trim().to_string())
                 .filter(|n| !n.is_empty()),
         }
     }
@@ -676,6 +726,14 @@ pub fn UploadMedia(
                 .collect(),
             _ => Vec::new(),
         });
+        if let Some(m) = u.member.get()
+            && list.iter().all(|o| o.value != m.id)
+        {
+            list.push(SelectOption {
+                value: m.id,
+                label: m.name,
+            });
+        }
         list.push(SelectOption {
             value: "other".into(),
             label: t(lang, "mu-other", None),
@@ -687,7 +745,8 @@ pub fn UploadMedia(
             .get()
             .then(|| t(ui.lang.get(), "mu-no-album", None))
     });
-    let form = move || match u.form.get() {
+    let form = move || {
+        match u.form.get() {
         FormState::Loading => view! {
             <div role="status" aria-label=tr("md-loading")>
                 {(0..4).map(|_| view! { <SkeletonRow /> }).collect_view()}
@@ -715,11 +774,15 @@ pub fn UploadMedia(
                 <Select label=tr("mu-who") options=who value=u.shared />
                 <Select label=tr("mu-photographer") options=team value=u.photographer />
                 <Show when=move || u.photographer.with(|p| p == "other")>
-                    <TextField label=tr("mu-other-name") value=u.other />
+                    <div class="np-find mu-other">
+                        <TextField label=tr("mu-other-name") value=u.other.words />
+                        <FoundPeople found=Signal::derive(move || u.suggested()) on_pick=Callback::new(move |p| u.suggestion(p)) />
+                    </div>
                 </Show>
             </div>
         }
         .into_any(),
+    }
     };
     let drop_zone = move || {
         let count = move |ev: &web_sys::DragEvent| {
@@ -1071,7 +1134,7 @@ pub fn UploadMedia(
     }
 }
 
-/// Debug pages: `#upload-{where,noalbum,team,other,over,check,big,wrong,going,video,failed,
+/// Debug pages: `#upload-{where,noalbum,team,other,typing,over,check,big,wrong,going,video,failed,
 /// drive,offline,done,member,loading,error}`.
 #[cfg(debug_assertions)]
 #[component]
@@ -1091,6 +1154,7 @@ pub fn UploadPreview(state: String) -> impl IntoView {
         ],
         "team": [ { "id": "me", "name": "Rania Saidi" }, { "id": "n", "name": "Nour Hamidi" },
             { "id": "y", "name": "Yacine Ouali" }, { "id": "m", "name": "Meriem Talbi" } ],
+        "names": [ "Karim T.", "Salim" ],
         "videos_limit": 1_000_000_000u64
     }))
     .unwrap_or_default();
@@ -1099,8 +1163,35 @@ pub fn UploadPreview(state: String) -> impl IntoView {
         "error" => FormState::Error("D-503".into()),
         _ => FormState::Ready(form),
     });
-    u.photographer
-        .set(if state == "other" { "other" } else { "me" }.into());
+    u.photographer.set(
+        if matches!(state.as_str(), "other" | "typing") {
+            "other"
+        } else {
+            "me"
+        }
+        .into(),
+    );
+    if state == "typing" {
+        let arabic = ui.lang.get_untracked() == Lang::Ar;
+        u.other.words.set(if arabic { "كري" } else { "kar" }.into());
+        u.other.found.set(vec![FoundPerson {
+            id: "k".into(),
+            name: if arabic {
+                "كريم زياني"
+            } else {
+                "Karim Ziani"
+            }
+            .into(),
+            username: Some("karim.z".into()),
+        }]);
+        if arabic {
+            u.form.update(|f| {
+                if let FormState::Ready(f) = f {
+                    f.names = vec!["كريم ت.".into()];
+                }
+            });
+        }
+    }
     if state == "noalbum" {
         u.no_album.set(true);
     } else {
@@ -1112,7 +1203,7 @@ pub fn UploadPreview(state: String) -> impl IntoView {
     }
     let where_ = matches!(
         state.as_str(),
-        "where" | "noalbum" | "other" | "over" | "loading" | "error"
+        "where" | "noalbum" | "other" | "typing" | "over" | "loading" | "error"
     );
     let wide = pc.get_untracked();
     if !where_ {

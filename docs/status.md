@@ -15,7 +15,7 @@ Read this first. Short on purpose; the main session updates it at every commit, 
 ## Being built now
 | Who | Phase, screen | Branch | Folder |
 |---|---|---|---|
-| Main session | Phase 5: any member as photographer, then "Specific people" for who can see | `main` | the main folder |
+| Main session | Phase 5: any member as photographer is built and committed, not pushed (migration `media_photographer`, 20261226010000, not applied); now "Specific people" for who can see, then both are pushed together | `main` | the main folder |
 | Agent A | Phase 9, Logistics: started 23 Dec, P9.01 Inventory checked and approved, now P9.02 the item page, adding and editing, categories; then the inventory is merged | `worktree-agent-a70395a2a8cbb73a7` | `.claude/worktrees/agent-a70395a2a8cbb73a7` |
 | Agent B | Phase 7: Contacts (P7.04, P7.05, P7.06) checked and approved; now updating from main and adding "A file", then Contacts is merged. After it: Archive, Timetables; tasks, meetings, Inbox (P2.14) last. Its migration takes the club-wide contacts power from Sponsoring and External relations: nobody held either title on 23 Dec, look again before applying | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
 

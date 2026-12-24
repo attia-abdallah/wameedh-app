@@ -103,6 +103,29 @@ pub(crate) fn OnPicture(
     }
 }
 
+/// The people a search found, to choose one.
+#[component]
+pub(crate) fn FoundPeople(
+    #[prop(into)] found: Signal<Vec<FoundPerson>>,
+    on_pick: Callback<FoundPerson>,
+) -> impl IntoView {
+    let one = move |p: FoundPerson| {
+        let p2 = p.clone();
+        view! {
+            <button type="button" class="np-found" on:click=move |_| on_pick.run(p2.clone())>
+                <span class="t-body-strong">{p.name}</span>
+                {p.username.map(|u| view! { <span class="t-caption np-found-user">{format!("\u{2066}@{u}\u{2069}")}</span> })}
+            </button>
+        }
+    };
+    move || {
+        let found = found.get();
+        (!found.is_empty()).then(
+            || view! { <div class="np-results">{found.into_iter().map(one).collect_view()}</div> },
+        )
+    }
+}
+
 /// The search field and what it finds.
 #[component]
 pub(crate) fn PersonSearch(
@@ -154,19 +177,7 @@ pub(crate) fn PersonSearch(
                 if found.is_empty() || free.get() {
                     return view! { <p class="t-caption np-help">{help}</p> }.into_any();
                 }
-                view! {
-                    <div class="np-results">
-                        {found.into_iter().map(|p| {
-                            let p2 = p.clone();
-                            view! {
-                                <button type="button" class="np-found" on:click=move |_| on_pick.run(p2.clone())>
-                                    <span class="t-body-strong">{p.name}</span>
-                                    {p.username.map(|u| view! { <span class="t-caption np-found-user">{format!("\u{2066}@{u}\u{2069}")}</span> })}
-                                </button>
-                            }
-                        }).collect_view()}
-                    </div>
-                }.into_any()
+                view! { <FoundPeople found=found on_pick=on_pick /> }.into_any()
             }}
         </div>
     }

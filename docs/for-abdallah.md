@@ -235,7 +235,11 @@ Decisions taken (overrule any):
 ## You asked in Media (23 Dec): next after Export, in Figma first
 - **Done, 23 Dec: a back arrow on PC** in Review and on a picture.
 - **Done, 23 Dec: Folders, with folders inside folders,** tied to no workshop. Pick one in Upload pictures, or upload from inside it.
-- **Photographer:** find any member, and names typed before are offered again. Today it's the media team, or Other with a name that isn't kept.
+- **Done, 24 Dec: the photographer can be anyone.** Choose Other and type three letters of a name: members come up first, then names typed before.
+  - Picking a member credits their account, and they stay in the list for that upload.
+  - Picking a name used before writes it the same way again. A new name still works.
+  - A closed account can't be credited, and being credited gives no powers.
+  - Drawn in Figma first, on phone and PC, in the three languages. To see: `#upload-typing` (add `-phone`, `-ar`).
 - **All pictures of the club in one place, filtered** (you, twice on 23 Dec): everything until you filter, then several ratings at once, and several workshops, events and folders at once.
 - **Delete a picture or a video** (you, 23 Dec), one or several; its file goes from the club Drive too. Only Hide was planned. **Built 23 Dec (P5.17):**
   - From a picture: Delete at the end of its top bar. Several: Select in an album or in All (Select all takes what the filter shows), or among the hidden ones.
