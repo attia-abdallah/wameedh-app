@@ -69,6 +69,72 @@ impl Supa {
         res.json().await.map_err(|_| ErrorCode::D500)
     }
 
+    /// A one-time link to send a contact's file or a paper's scan to. Errors: F-413, A-403 (may
+    /// not write there), F-502.
+    pub(crate) async fn file_link(
+        &self,
+        session: &Session,
+        purpose: &str,
+        name: &str,
+        mime: &str,
+        size: u64,
+    ) -> Result<String, ErrorCode> {
+        let body = json!({ "purpose": purpose, "name": name, "mime": mime, "size": size });
+        let v = self.call(session, "drive/upload-session", body).await?;
+        let url = v["upload_url"].as_str();
+        url.map(str::to_string).ok_or(ErrorCode::D500)
+    }
+
+    /// Once that file is sent: the server records it and gives its id.
+    pub(crate) async fn finish_file(
+        &self,
+        session: &Session,
+        purpose: &str,
+        drive_id: &str,
+    ) -> Result<String, ErrorCode> {
+        let body = json!({ "purpose": purpose, "drive_id": drive_id });
+        let v = self.call(session, "drive/complete", body).await?;
+        let id = v["file"].as_str();
+        id.map(str::to_string).ok_or(ErrorCode::D500)
+    }
+
+    /// The server's part of files already there: tidying them, or deleting what they belong
+    /// to. No answer is no connection here: only the upload itself "stops" (F-500).
+    pub(crate) async fn with_files(
+        &self,
+        session: &Session,
+        body: serde_json::Value,
+    ) -> Result<(), ErrorCode> {
+        match self.call(session, "drive/complete", body).await {
+            Ok(_) => Ok(()),
+            Err(ErrorCode::F500) => Err(ErrorCode::D503),
+            Err(c) => Err(c),
+        }
+    }
+
+    /// An address that saves `/api/photo?{of}`, for a few hours; the browser that opens it
+    /// can't say who is asking. W-404: gone, or not theirs to open.
+    pub(crate) async fn file_pass(
+        &self,
+        session: &Session,
+        of: &str,
+    ) -> Result<String, ErrorCode> {
+        let url = format!("{}/api/photo?{of}", server_url().trim_end_matches('/'));
+        let res = self
+            .http
+            .get(&url)
+            .bearer_auth(&session.access_token)
+            .send()
+            .await
+            .map_err(|_| ErrorCode::D503)?;
+        if !res.status().is_success() {
+            return Err(code_of(res).await);
+        }
+        let v: serde_json::Value = res.json().await.map_err(|_| ErrorCode::D500)?;
+        let pass = v["pass"].as_str().ok_or(ErrorCode::D500)?;
+        Ok(format!("{url}&pass={pass}"))
+    }
+
     /// Uploads the profile photo (P0.13, P0.19) and makes it the person's photo.
     /// Errors: F-413, F-415 (checked again by the server), F-500 (the upload stopped),
     /// F-502 (Drive refused), A-401 (signed out).

@@ -3,14 +3,14 @@
 //! the papers only kept for the next boards. PC: the list with the picked one beside it;
 //! phone: the list, and the picked one as a page. The ⋯ beside Add has the exports.
 //!
-//! Adding a paper, its scans, its status and its reminder are P7.08: their buttons show once
-//! `on_add` and `acts` are given.
+//! Adding a paper and changing one are in `paper_form`, its scans in `paper_scans`, and what
+//! its buttons open in `paper_sheets` (P7.08).
 
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
-use wameedh_supa::papers::{Paper, Papers as Book, Status, Step};
+use wameedh_supa::papers::{Paper, Papers as Book, Scan, Status, Step};
 
 use crate::app::Ui;
 use crate::controls::{
@@ -20,9 +20,13 @@ use crate::controls::{
 use crate::i18n::t;
 use crate::icons::Icon;
 use crate::pdf;
-use crate::screens::contact_page::value;
+use crate::screens::contact_page::{said_part, value};
 use crate::screens::contacts::{Avatar, capital, day, joined, not_loaded, offline_line, whole};
 use crate::screens::media_export::save_table;
+use crate::screens::page_camera::Camera;
+use crate::screens::paper_form::PaperForm;
+use crate::screens::paper_scans::{ScanRow, Shots};
+use crate::screens::paper_sheets::{Acts, Doing, PaperMore, PaperSheets, PdfLine};
 use crate::screens::past_years::years_label;
 use crate::screens::people::title_name;
 use crate::screens::shell::{Inspector, on_empty};
@@ -63,14 +67,6 @@ impl Look {
         }
         self.picked.set(Some(id.into()));
     }
-}
-
-/// What a paper's buttons do (P7.08).
-#[derive(Clone, Copy)]
-pub struct Acts {
-    pub on_remind: Callback<Paper>,
-    pub on_update: Callback<Paper>,
-    pub on_more: Callback<Paper>,
 }
 
 /// The university year a day is in, September to August.
@@ -263,12 +259,15 @@ fn export(lang: Lang, kept: bool, year: &str, rows: &[Paper], today: Day, as_pdf
 fn PaperBody(
     paper: Paper,
     today: Day,
-    /// Links to its scans' pictures (P7.08).
-    scans: Vec<String>,
     #[prop(into)] offline: Signal<bool>,
     /// On a phone the ⋯ is in the bar above and updating the status in one below (292:43052).
     phone: bool,
-    #[prop(optional_no_strip)] acts: Option<Acts>,
+    doing: Doing,
+    acts: Acts,
+    shots: Shots,
+    /// It can be changed.
+    edit: bool,
+    #[prop(optional)] options_open: bool,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let lang = ui.lang.get_untracked();
@@ -276,20 +275,30 @@ fn PaperBody(
     let p = paper;
     let on = capital(&day(lang, &p.day, today.year));
 
-    let actions = acts.filter(|_| !phone).map(|acts| {
-        let act = |go: Callback<Paper>| {
-            let p = p.clone();
-            Callback::new(move |_: ()| go.run(p.clone()))
+    let update = {
+        let p = p.clone();
+        Callback::new(move |_: ()| {
+            if !offline.get_untracked() {
+                doing.update(&p);
+            }
+        })
+    };
+    let actions = (edit && !phone).then(|| {
+        let button = |k: &'static str, go: Callback<()>| {
+            view! { <Button label=w(k) kind=ButtonKind::Secondary disabled=offline on_click=go /> }
         };
-        let button = |k: &'static str, go: Callback<Paper>| {
-            view! { <Button label=w(k) kind=ButtonKind::Secondary disabled=offline on_click=act(go) /> }
+        let remind = {
+            let p = p.clone();
+            Callback::new(move |_: ()| {
+                doing.remind(lang, &p, acts.me.get_untracked().as_deref(), today.year)
+            })
         };
         view! {
             <div class="ct-actions of-actions">
-                {(p.status == Some(Status::Waiting)).then(|| button("of-remind", acts.on_remind))}
-                {p.status.map(|_| button("of-update", acts.on_update))}
-                <IconButton icon=Icon::More label=with(lang, "pq-more", "name", p.title.clone())
-                    disabled=offline on_click=act(acts.on_more) />
+                {(p.status == Some(Status::Waiting)).then(|| button("of-remind", remind))}
+                {p.status.map(|_| button("of-update", update))}
+                <PaperMore paper=p.clone() phone=phone doing=doing acts=acts this_year=today.year
+                    offline=offline start=options_open />
             </div>
         }
     });
@@ -301,23 +310,25 @@ fn PaperBody(
         rows.extend(by.map(|b| value(w("of-sent-by"), b)));
         rows.push(value(w("of-sent"), on));
         let word = status_word(lang, s);
-        rows.push(match acts {
-            Some(acts) => {
-                let p = p.clone();
-                let open = Callback::new(move |_| {
-                    if !offline.get_untracked() {
-                        acts.on_update.run(p.clone());
-                    }
-                });
-                view! { <ListRow title=w("of-status") caption=word end=RowEnd::Chevron on_click=open /> }
-                    .into_any()
-            }
-            None => value(w("of-status"), word),
+        rows.push(if edit {
+            view! { <ListRow title=w("of-status") caption=word end=RowEnd::Chevron on_click=update /> }
+                .into_any()
+        } else {
+            value(w("of-status"), word)
         });
     } else {
         rows.extend(by.map(|b| value(w("of-kept-by"), b)));
         rows.push(value(w("of-kept-on"), on));
     }
+    rows.extend(p.parts.iter().map(|x| said_part(lang, x)));
+
+    let on_open = Callback::new(move |(all, i)| doing.viewer.show(all, i));
+    let scans = |all: &[Scan]| {
+        let all = all.to_vec();
+        (!all.is_empty()).then(|| {
+            view! { <ScanRow scans=all shots=shots offline=offline on_open=on_open /> }
+        })
+    };
 
     let happened = (!p.updates.is_empty()).then(|| {
         let all = p
@@ -330,7 +341,8 @@ fn PaperBody(
                         <Avatar name=u.by.clone().unwrap_or_default() class="ct-avatar-small" />
                         <div>
                             <p class="ct-note-by t-caption">{head}</p>
-                            <p class="t-body" dir="auto">{body}</p>
+                            {(!body.is_empty()).then(|| view! { <p class="t-body" dir="auto">{body}</p> })}
+                            {scans(&u.scans)}
                         </div>
                     </li>
                 }
@@ -341,19 +353,13 @@ fn PaperBody(
             <ul class="ct-notes">{all}</ul>
         }
     });
-    let scans = (!scans.is_empty()).then(|| {
-        let all = scans
-            .into_iter()
-            .map(|src| view! { <img class="of-scan" src=src alt="" /> })
-            .collect_view();
-        view! { <div class="of-scans">{all}</div> }
-    });
 
     view! {
         <div class="ct-pane">
             {actions}
+            <PdfLine doing=doing id=p.id.clone() />
             <h2 class="t-title" dir="auto">{p.title.clone()}</h2>
-            {scans}
+            {scans(&p.scans)}
             <ListCard>{rows}</ListCard>
             {happened}
         </div>
@@ -401,19 +407,20 @@ pub fn OfficialPapers(
     loaded_at: Signal<Option<String>>,
     on_retry: Callback<()>,
     on_back: Callback<()>,
-    /// Links to the pictures of a paper's scans (P7.08).
-    #[prop(optional_no_strip)]
-    scans: Option<Callback<Paper, Vec<String>>>,
-    #[prop(optional_no_strip)] on_add: Option<Callback<()>>,
-    #[prop(optional_no_strip)] acts: Option<Acts>,
-    /// The options open (debug page only).
+    doing: Doing,
+    acts: Acts,
+    shots: Shots,
+    /// The options open (debug page only), or a paper's.
     #[prop(optional)]
     options_open: bool,
+    #[prop(optional)] paper_options_open: bool,
+    #[prop(optional_no_strip)] camera_start: Option<Camera>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |id: &'static str| Signal::derive(move || t(ui.lang.get(), id, None));
     let Look { kept, year, picked } = look;
     let options = RwSignal::new(options_open);
+    let form = doing.form;
 
     let book = Memo::new(move |_| match state.get() {
         PapersState::Ready(b) => Some(b),
@@ -428,7 +435,9 @@ pub fn OfficialPapers(
     });
     let edits = Memo::new(move |_| book.with(|b| b.as_ref().is_none_or(|b| b.edit)));
     let blocked = move || matches!(state.get(), PapersState::Error(c) if c == "A-403");
-    let can_add = move || on_add.filter(|_| edits.get() && !blocked());
+    let add = Callback::new(move |_: ()| form.add(kept.get_untracked(), today));
+    // The form has its own Save: one primary at a time.
+    let can_add = move || edits.get() && !blocked() && !form.open.get();
 
     let choices = Signal::derive(move || {
         let lang = ui.lang.get();
@@ -483,7 +492,11 @@ pub fn OfficialPapers(
 
     let open_row = Callback::new(move |id: String| {
         // On PC the picked one again closes the pane.
-        let again = !phone && picked.with_untracked(|p| p.as_ref() == Some(&id));
+        // With the form open it comes back.
+        let again = !phone
+            && !form.open.get_untracked()
+            && picked.with_untracked(|p| p.as_ref() == Some(&id));
+        form.open.set(false);
         picked.set((!again).then_some(id));
     });
     let year_options = Signal::derive(move || {
@@ -508,7 +521,7 @@ pub fn OfficialPapers(
         };
         view! {
             <StateBlock icon=Icon::Workshop title=tr(title) body=body
-                action=Box::new(move || (move || can_add().map(|add| view! {
+                action=Box::new(move || (move || can_add().then(|| view! {
                     <Button label=tr("ct-add") kind=ButtonKind::Secondary disabled=offline on_click=add />
                 })).into_any()) />
         }
@@ -526,7 +539,7 @@ pub fn OfficialPapers(
                     <div class="ct-rows">
                         {move || rows.get().into_iter().map(|p| {
                             let id = p.id.clone();
-                            let on = Signal::derive(move || !phone && picked.with(|x| x.as_ref() == Some(&id)));
+                            let on = Signal::derive(move || !phone && !form.open.get() && picked.with(|x| x.as_ref() == Some(&id)));
                             view! { <PaperRow paper=p today=today on=on on_open=open_row /> }
                         }).collect_view()}
                     </div>
@@ -568,30 +581,48 @@ pub fn OfficialPapers(
             }
             .into_any();
         };
-        let scans = scans.map(|s| s.run(p.clone())).unwrap_or_default();
-        let acts = acts.filter(|_| edits.get());
-        view! { <PaperBody paper=p today=today scans=scans offline=offline phone=phone acts=acts /> }.into_any()
+        view! {
+            <PaperBody paper=p today=today offline=offline phone=phone doing=doing acts=acts shots=shots
+                edit=edits.get() options_open=paper_options_open />
+        }
+        .into_any()
+    };
+    let the_form = move || {
+        view! {
+            <PaperForm form=form phone=phone offline=offline shots=shots on_save=acts.on_save
+                on_send=acts.on_send camera_start=camera_start />
+        }
+    };
+    let sheets = move || {
+        view! { <PaperSheets doing=doing acts=acts shots=shots phone=phone offline=offline /> }
     };
 
     // The one open and what can be done to it, for a phone's bars.
-    let opened = move || Some((open_one.get()??, acts.filter(|_| edits.get())?));
+    let opened = move || open_one.get()?.filter(|_| edits.get());
 
     if phone {
         return view! {
             <div class="ct of ct-phone">
                 {move || {
                     ui.lang.track();
+                    if form.open.get() {
+                        return view! {
+                            <div class="auth-nav give-nav ct-nav">
+                                <IconButton icon=Icon::Back label=tr("go-back")
+                                    on_click=Callback::new(move |_| form.open.set(false)) />
+                            </div>
+                            <div class="ct-page">{the_form()}</div>
+                        }
+                        .into_any();
+                    }
                     if picked.with(Option::is_some) {
                         return view! {
                             <div class="auth-nav give-nav ct-nav">
                                 <IconButton icon=Icon::Back label=tr("go-back")
                                     on_click=Callback::new(move |_| picked.set(None)) />
-                                {move || opened().map(|(p, acts)| {
-                                    let label = with(ui.lang.get(), "pq-more", "name", p.title.clone());
-                                    view! {
-                                        <IconButton icon=Icon::More label=label disabled=offline
-                                            on_click=Callback::new(move |_| acts.on_more.run(p.clone())) />
-                                    }
+                                {move || opened().map(|p| view! {
+                                    <PaperMore paper=p phone=true doing=doing acts=acts this_year=today.year
+                                        offline=offline start=paper_options_open />
                                 })}
                             </div>
                             <div class="ct-page">
@@ -600,10 +631,10 @@ pub fn OfficialPapers(
                                     Some(p) => one(p),
                                     None => list().into_any(),
                                 }}
-                                {move || opened().filter(|(p, _)| p.status.is_some()).map(|(p, acts)| view! {
+                                {move || opened().filter(|p| p.status.is_some()).map(|p| view! {
                                     <div class="ct-form-bar">
                                         <Button label=tr("of-update") disabled=offline
-                                            on_click=Callback::new(move |_| acts.on_update.run(p.clone())) />
+                                            on_click=Callback::new(move |_| doing.update(&p)) />
                                     </div>
                                 })}
                             </div>
@@ -614,7 +645,7 @@ pub fn OfficialPapers(
                         <div class="auth-nav give-nav ct-nav">
                             <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
                             <span class="ct-nav-end">
-                                {move || can_add().map(|add| view! {
+                                {move || can_add().then(|| view! {
                                     <Button label=tr("ct-add") kind=ButtonKind::Quiet disabled=offline on_click=add />
                                 })}
                                 {more}
@@ -629,12 +660,16 @@ pub fn OfficialPapers(
                     }
                     .into_any()
                 }}
+                {sheets()}
             </div>
         }
         .into_any();
     }
     let pane = move || {
         ui.lang.track();
+        if form.open.get() {
+            return Some(view! { <Inspector>{the_form()}</Inspector> }.into_any());
+        }
         if matches!(state.get(), PapersState::Loading) {
             return Some(
                 view! { <Inspector><div class="ct-pane"><SkeletonCard /></div></Inspector> }
@@ -648,20 +683,22 @@ pub fn OfficialPapers(
         }
     };
     view! {
-        <div class="ct of pc-main" on:click=move |ev| if on_empty(&ev) { picked.set(None) }>
+        <div class="ct of pc-main" on:click=move |ev| if on_empty(&ev) && !form.open.get_untracked() { picked.set(None) }>
             <section class="list-pane ct-list">
                 <div class="ct-head">
                     <h1 class="t-title">{tr("tool-papers")}</h1>
-                    {move || can_add().map(|add| view! {
+                    {move || can_add().then(|| view! {
                         <Button label=tr("ct-add") disabled=offline on_click=add />
                     })}
                     {more}
                 </div>
-                {offline_note}
+                // With the form open, it says so itself.
+                {move || (!form.open.get()).then(offline_note)}
                 <Show when=move || !blocked()>{views}</Show>
                 {list}
             </section>
             {pane}
+            {sheets()}
         </div>
     }
     .into_any()

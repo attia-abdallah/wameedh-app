@@ -741,8 +741,12 @@ pub fn DateTimeSheet(
     /// P1.18's closing time (796:586): a date and one time, in `starts`; `ends` is unused.
     #[prop(optional)]
     single: bool,
+    /// Only a date (P7.08): picking it is all there is to do.
+    #[prop(optional)]
+    day_only: bool,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
+    let single = single || day_only;
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
     let d = RwSignal::new(String::new());
     let s = RwSignal::new(String::new());
@@ -838,6 +842,11 @@ pub fn DateTimeSheet(
                             let iso = Day { day: n, ..m }.iso();
                             move |_| {
                                 d.set(iso.clone());
+                                if day_only {
+                                    day.set(iso.clone());
+                                    open.set(false);
+                                    return;
+                                }
                                 focus.set("start");
                                 minutes.set(false);
                             }
@@ -912,6 +921,14 @@ pub fn DateTimeSheet(
         ends.set(b);
         open.set(false);
     });
+    if day_only {
+        return view! {
+            <Sheet open=open title=title form=true tall=true title_end=nav>
+                <div class="dt">{grid}</div>
+            </Sheet>
+        }
+        .into_any();
+    }
     view! {
         <Sheet open=open title=title form=true tall=true title_end=nav
             actions=Box::new(move || view! {
@@ -933,6 +950,7 @@ pub fn DateTimeSheet(
             </div>
         </Sheet>
     }
+    .into_any()
 }
 
 /// The P1.15 pane: the list, the session editor, or a group's editor and its sessions.

@@ -2361,3 +2361,56 @@ of-happened = Ce qui s’est passé
 of-kept-by = Conservé par
 of-kept-on = Conservé le
 of-h-title = Document
+of-add = Ajouter un document
+of-edit = Modifier le document
+of-title-must = Titre *
+of-no-title = Donne-lui un titre
+of-scan = Scanner avec la caméra
+of-upload = Envoyer
+of-follow = Suivre sa réponse
+of-only-keep = Seulement le conserver
+of-said = Ce qu’ils ont dit
+of-answer-scan = Ajouter le scan de la réponse
+of-kinds = une image ou un PDF
+of-too-big = { $name } fait { $size } Mo, la limite est de { $n } Mo. Erreur F-413
+of-too-big-phone = { $name } fait { $size } Mo, la limite est de { $n } Mo. Le scan par la caméra fait des fichiers plus légers. Erreur F-413
+of-not-sent = Non envoyé. Réessaie. Erreur { $code }
+of-uploading = { $n ->
+    [one] Envoi de 1 page sur le Drive du club
+   *[other] Envoi de { $n } pages sur le Drive du club
+}
+of-not-saved = Non enregistré. Tes scans et ton texte sont toujours là. Réessaie. Erreur { $code }
+of-camera-opening = La caméra s’ouvre
+of-camera-page = Page { $n }. Cadre le document
+of-camera-take = Prendre
+of-camera-done = { $n ->
+    [one] Terminé, 1 page
+   *[other] Terminé, { $n } pages
+}
+of-camera-blocked = La caméra est bloquée pour Wameedh
+of-camera-blocked-body = Autorise-la dans les réglages de ton téléphone, puis réessaie. Ou envoie une photo du document.
+of-camera-none = Aucune caméra trouvée
+of-camera-none-body = Une autre application l’utilise peut-être. Réessaie, ou envoie une photo du document. Erreur Q-503
+of-camera-again = Réessayer
+of-page-of = Page { $i } sur { $n }
+of-page-before = Page précédente
+of-page-after = Page suivante
+of-closer = Voir de plus près
+of-pdf = Enregistrer en PDF
+of-pdf-going = Le PDF se prépare
+of-pdf-failed = Le PDF n’a pas été créé. Réessaie. Erreur { $code }
+of-delete-ask = Supprimer ce document ?
+of-delete-all = Ses scans et ce qui s’est passé partent aussi, pour tout le monde. C’est irréversible.
+of-delete-scans = Ses scans partent aussi, pour tout le monde. C’est irréversible.
+of-delete-happened = Ce qui s’est passé part aussi, pour tout le monde. C’est irréversible.
+of-delete-only = Il disparaît pour tout le monde. C’est irréversible.
+of-reminder-label = Rappel
+of-copy = Copier
+of-copied = Copié
+of-mail = Ouvrir dans ta messagerie
+of-club = club scientifique Wameedh
+of-reminder =
+    Bonjour,
+    Le { $day }, nous avons déposé cette demande : { $title }. Nous n’avons pas encore eu de réponse. Pourriez-vous nous dire où elle en est ?
+    Merci,
+    { $name }
