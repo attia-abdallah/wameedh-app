@@ -31,6 +31,11 @@ Read this first. Short on purpose; the main session updates it at every commit, 
 Migration dates: main 2 Jan 2027 and on (`20270102…`), agent B 30 Dec, agent A 31 Dec 2026. Database test numbers: main 100 and up, agent A 80 to 89, agent B 90 to 99. Dev server ports: main 1420, agent A 1430, agent B 1440.
 
 ## Half done
+- **Stopped 24 Dec, about 17:50, at the usage limit. Pick up here:**
+  1. Applications and Results to send: committed on this PC (the commit after 542a6b9), **not pushed**. Lint, design rules and database tests pass; app tests pass (their only failure was Groups' texts, now added; run them again). Still to finish on that code: every page photographed and compared with before, the three workshop pages and Secretary walked, the full walk. Then push, CI green, the seven migrations in order (papers, papers_write, review_applications, application_reviewed, applicant_added, workshop_manage, send_results).
+  2. Groups and teams (P2.05): connected to the app, **not committed**. To do: lint, build, photograph `#groups-*`, compare with Figma, walk, commit, push, migration `groups_and_teams`.
+  3. Certificates (P4.01): Figma and the decisions read, nothing written yet.
+  4. Figma: Applications' top row (+, ⋯, one word) to redraw.
 - **Phase 5, still to do:** Figma leftovers.
 - **Ayoub's data:** once Loans is live, turn the team loans into groups with their members; then one last read of his database for what changed, and it is retired.
 - **Phase 1 leftovers:** session files, editors for session content and instructors (with P2.13), a few Figma frames.
