@@ -10,12 +10,13 @@ Read this first. Short on purpose; the main session updates it at every commit, 
 - The speed cleanup (one module per section, shared pieces); Past keeps finished workshops with their pictures; one ⋯ for a workshop's options; Archive for any posted workshop.
 - Database tests on this PC: `python tools/db-tests.py` (every migration and test, about 20 seconds; the online ones stay).
 - Folders in Media (P5.15): make, edit, delete, one inside another, their people, All's filter, Upload. Replaced, deleted and refused files go to the Drive's trash. A deleted account keeps everything it did.
-- Last migrations applied (24 Dec): `media_folders`, `deleted_accounts_stay`, `server_files` (20261225030000). Last code pushed and green: `792bce3`. Checked in the real database: Folders opens for the club account. Not tried yet: a real file leaving the real Drive, a real account deletion.
+- Any member as photographer, and "Specific people" for who can see a picture (P5.02, P5.03, P5.04).
+- Last migrations applied (24 Dec): `media_folders`, `deleted_accounts_stay`, `server_files`, `media_photographer`, `media_seen_by` (20261227010000). Last code pushed and green: `3aef138`. Not tried yet: a real file leaving the real Drive, a real account deletion, an upload for specific people.
 
 ## Being built now
 | Who | Phase, screen | Branch | Folder |
 |---|---|---|---|
-| Main session | Phase 5: any member as photographer and "Specific people" for who can see are pushed, checks running; migrations `media_photographer` (20261226010000) and `media_seen_by` (20261227010000) to apply once green. Now merging Contacts | `main` | the main folder |
+| Main session | Contacts merged and pushed, checks running; then its migrations, in order: `contacts_book` (20261230100000), `contacts_write` (20261230110000), `contacts_files` (20261230120000). Next: Media's ⋯ pages as redrawn | `main` | the main folder |
 | Agent A | Phase 9, Logistics: started 23 Dec, P9.01 Inventory checked and approved, the item page, adding and editing and categories are built, last checks running; then the inventory is merged | `worktree-agent-a70395a2a8cbb73a7` | `.claude/worktrees/agent-a70395a2a8cbb73a7` |
 | Agent B | Phase 7: Contacts (P7.04, P7.05, P7.06) checked and approved; "A file" done too (5bc4a3b), stopped until Contacts is merged. After it: Archive, Timetables; tasks, meetings, Inbox (P2.14) last. Its migration takes the club-wide contacts power from Sponsoring and External relations: nobody held either title on 23 Dec, look again before applying | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
 

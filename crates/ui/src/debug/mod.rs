@@ -147,6 +147,14 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#audit-", "full") {
         return shown(view! { <crate::screens::audit::AuditPreview state=state /> });
     }
+    // address: #contacts-{full,organisations,writer,none,empty,loading,error,offline,blocked,group,club,options,groups,edit,noname,taken,failed,deleted}[-ar|-fr][-day][-phone] | P7.04 Contacts | Figma's people and organisations (291:37190) | lang day phone
+    // address: #contact-{full,options,company,long,readonly,shared,find,notshared,note,notenotsaved,delete,notdeleted,deletefiles,filenotopened,gone,loading,error,offline,new,filled,addpart,company2,parts,file,filerefused,noname,wrongemail,incomplete,sharewith,saving,notsaved,formoffline,saved,edit}[-ar|-fr][-day][-phone] | P7.05 A contact, P7.06 Add an entry | Samir Haddad and Brandt Algérie as Figma draws them (291:37191, 291:41491); from "new" on, the form | lang day phone
+    if let Some(state) = asked.state("#contact-", "full") {
+        return shown(view! { <crate::screens::contacts::ContactsPreview state=state one=true /> });
+    }
+    if let Some(state) = asked.state("#contacts-", "full") {
+        return shown(view! { <crate::screens::contacts::ContactsPreview state=state /> });
+    }
     // address: #pq-{full,loading,empty,moving,delete,error,unloaded,admins,preview}[-ar|-fr][-day][-phone] | P0.40 Profile questions | Figma's questions (35:4970) | lang day phone
     if let Some(state) = asked.state("#pq-", "full") {
         return shown(

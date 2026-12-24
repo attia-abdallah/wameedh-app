@@ -215,11 +215,11 @@ pub async fn show_large(
 }
 
 /// How long a pass to one file works: a long video, watched with a pause.
-const PASS_SECONDS: u64 = 6 * 3600;
+pub(crate) const PASS_SECONDS: u64 = 6 * 3600;
 /// A player gets a part at a time, so a paused video doesn't hold a function open.
 const PART: u64 = 8_000_000;
 
-fn now() -> u64 {
+pub(crate) fn now() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs())
@@ -233,12 +233,12 @@ fn pass_key(secret: &str) -> ring::hmac::Key {
 }
 
 /// "expiry.signature" for one picture or video.
-fn sign_pass(secret: &str, item: &str, until: u64) -> String {
+pub(crate) fn sign_pass(secret: &str, item: &str, until: u64) -> String {
     let tag = ring::hmac::sign(&pass_key(secret), format!("{item}.{until}").as_bytes());
     format!("{until}.{}", URL_SAFE_NO_PAD.encode(tag))
 }
 
-fn pass_holds(secret: &str, item: &str, pass: &str, now: u64) -> bool {
+pub(crate) fn pass_holds(secret: &str, item: &str, pass: &str, now: u64) -> bool {
     let Some((until, tag)) = pass.split_once('.') else {
         return false;
     };

@@ -2091,3 +2091,113 @@ button.rv-hint:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .mx-message:empty { display: none; }
 .mx-message .tag { align-items: flex-start; }
 .mx-message .tag .icon { flex: none; }
+
+/* P7.04 Contacts (291:37192, phone 291:40587): the list pane 28 from the top, the title
+   beside Add and the ⋯; rows on the page itself, a hairline between them, the picked one
+   Raised. Beside it 736 wide: 28/40 in, 12 between. */
+.ct { min-inline-size: 0; }
+.ct-list { box-sizing: border-box; padding-block: 28px 0; }
+.ct-head { display: flex; align-items: center; gap: var(--space-8); min-block-size: 48px; }
+.ct-head h1 { flex: 1; min-inline-size: 0; margin: 0; }
+.ct-more .menu { inset-block-start: calc(100% + var(--space-4)); }
+.ct-more .menu-row .icon { display: none; }
+.ct-limited, .ct-none, .ct-pane p, .ct-pane h2, .ct-pane h3 { margin: 0; }
+.ct-limited, .ct-none { color: var(--copy); }
+.ct-none { padding-block-start: 112px; }
+.ct-note { margin: 0; }
+.ct-rows { display: flex; flex-direction: column; padding-block-end: var(--space-24); }
+.ct-row {
+  display: flex; align-items: center; gap: var(--space-12); inline-size: 100%; min-block-size: 66px; box-sizing: border-box;
+  padding: var(--space-12) 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: start;
+}
+button.ct-row { cursor: pointer; }
+.ct-row + .ct-row { min-block-size: 67px; border-block-start: 1px solid var(--hairline); }
+.ct-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--radius-chip); }
+.ct-row-on { padding-inline: var(--space-8); border-radius: var(--radius-chip); background: var(--raised); }
+.ct-row-name, .ct-row-line { overflow-wrap: anywhere; }
+/* Many years of help stay on one line; the pane has them all. */
+.ct-row-org .ct-row-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct-row-line, .ct-row-date { color: var(--copy); }
+.ct-row-date { flex: none; }
+.ct-avatar { color: var(--ink); }
+.ct-avatar-big { inline-size: 56px; block-size: 56px; }
+.ct-avatar-small { inline-size: 28px; block-size: 28px; }
+.ct-loading { display: flex; flex-direction: column; gap: var(--space-12); }
+.ct > .inspector { padding: 0; }
+.ct-pane { inline-size: 736px; max-inline-size: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-12); padding: 28px var(--space-40) var(--space-40); }
+.ct-who { display: flex; align-items: center; gap: var(--space-12); }
+.ct-who > div { min-inline-size: 0; }
+.ct-pane h2 { color: var(--ink); overflow-wrap: anywhere; }
+.ct-who p, .ct-about, .ct-label, .ct-note-by { color: var(--copy); }
+.ct-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+.ct-actions a { text-decoration: none; }
+.ct-in > span { color: var(--copy); margin-inline-end: var(--space-4); }
+.ct-pane .ct-how, .ct-notes .t-body { color: var(--ink); }
+.ct-how, .ct-notes p { white-space: pre-line; overflow-wrap: anywhere; }
+.ct-notes { display: flex; flex-direction: column; gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
+.ct-one-note { display: flex; gap: var(--space-8); }
+.ct-one-note > div { flex: 1; min-inline-size: 0; }
+.ct-phone { display: flex; flex-direction: column; }
+.ct-nav { justify-content: space-between; padding-inline-end: var(--space-4); }
+.ct-nav-end { display: flex; align-items: center; }
+.ct-page { display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-4) var(--space-16) 0; }
+.ct-page > h1 { margin: 0; }
+/* The groups' dialogs: 560 wide on PC, the way to delete at the other end. */
+.ct-sheet { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-16); }
+.ct-sheet > .btn { align-self: flex-start; }
+.ct-sheet .list-card { flex: none; }
+.ct-delete { margin-inline-end: auto; }
+@media (min-width: 840px) { .sheet:has(.ct-sheet) { inline-size: 560px; } }
+.ct .state-block-action { margin-block-start: var(--space-12); }
+.ct-phone .state-block-action { margin-block-start: var(--space-16); }
+.ct-phone .ct-loading { gap: var(--space-16); }
+
+/* P7.05 A contact, P7.06 Add an entry (291:40885, 291:41492, PC 291:42421): the page 16 in
+   on a phone, 28/40 on PC; the form's fields 560 wide on PC, one to take off 8 beside it. */
+.ct-page .ct-pane { inline-size: auto; padding: 0 0 var(--space-32); gap: var(--space-16); }
+.ct-value-link { color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+button.ct-value-link { padding: 0; border: 0; background: none; font: inherit; text-align: end; cursor: pointer; }
+button.ct-value-link:disabled { cursor: default; }
+.ct-value-link:hover:not(:disabled) { text-decoration: underline; }
+.ct-value-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-stack); }
+.row:has(.ct-value-link) { position: relative; }
+.ct-value-link::after { content: ""; position: absolute; inset: 0; }
+/* Without Call and Email, Edit starts where the text does. */
+.ct-actions > .btn-quiet:first-child { margin-inline-start: calc(-1 * var(--space-20)); }
+.ct-pane .row-value { max-inline-size: 70%; }
+.ct-gone { display: flex; justify-content: center; }
+.ct-form { display: flex; flex-direction: column; gap: var(--space-16); box-sizing: border-box; inline-size: 640px; max-inline-size: 100%; padding: 28px var(--space-40) var(--space-40); }
+.ct-form h2, .ct-form h3, .ct-form p { margin: 0; }
+.ct-form > .btn { inline-size: 100%; }
+:is(.ct-form, .ct-sheet) .field-area { background: var(--raised); }
+:is(.ct-form, .ct-sheet) .field-area { align-items: center; min-block-size: 50px; }
+:is(.ct-form, .ct-sheet) .field-area textarea { min-block-size: 24px; }
+.ct-form-phone { inline-size: auto; padding: 0 0 calc(96px + env(safe-area-inset-bottom)); }
+.ct-kinds .choice-option { flex: none; }
+.ct-removable { display: grid; grid-template-columns: minmax(0, 1fr) 48px; column-gap: var(--space-8); }
+.ct-removable > .icon-btn { margin-block-start: 25px; }
+.ct-one:empty { display: none; }
+.ct-part { display: flex; flex-direction: column; gap: var(--space-8); }
+.ct-part-head { display: flex; align-items: center; justify-content: space-between; min-block-size: 48px; }
+.ct-part-head h3 { color: var(--copy); }
+.ct-part > .btn { inline-size: 100%; }
+.ct-file { display: flex; flex-direction: column; gap: var(--space-8); }
+.ct-file:focus { outline: none; }
+.ct-form-end { display: flex; justify-content: flex-end; gap: var(--space-8); }
+.ct-form-bar {
+  position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 1;
+  padding: var(--space-12) var(--space-20) calc(var(--space-8) + env(safe-area-inset-bottom));
+  background: var(--page); border-block-start: 1px solid var(--hairline);
+}
+.ct-form-bar .btn, .ct-wide-action, .ct-wide-action .btn { inline-size: 100%; }
+.ct-ticks { display: flex; flex-direction: column; gap: var(--space-16); }
+.ct-tick {
+  display: flex; align-items: center; gap: var(--space-8); min-block-size: 64px; padding: var(--space-8) 0;
+  border: 0; background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer;
+}
+.ct-tick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-chip); }
+.ct-avatar-tick { inline-size: 32px; block-size: 32px; }
+.ct-tick .row-text { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.ct-tick-under { color: var(--copy); }
+.ct-box { flex: none; margin-inline: 13px; }
+.ct-box-on { background: var(--accent); box-shadow: none; color: var(--on-accent); }

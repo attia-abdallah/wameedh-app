@@ -49,7 +49,10 @@ Your words: "deleting an acc should not delete what this acc did or what he uplo
 - **A new contact's group** starts as the one you filtered by, else your department's.
 - **Notes:** each person changes only their own.
 - **Deleting an organisation** keeps its name on its people. Deleting a contact asks first, because its notes go for everyone and can't come back.
-- **Still coming:** a file on a contact, and its tickets (once tickets exist).
+- **A file on a contact:** any type, 25 MB at most, kept in `Contacts` on the club Drive under its own name. It opens as a download, never inside the app. Taken off, never saved, or when its contact is deleted, it goes to the Drive's trash; if the Drive refuses, the contact stays so you can try again.
+- **To see:** `#contacts-full`, `#contact-full`, `#contact-file`, `#contact-deletefiles` (add `-phone`, `-ar`, `-fr`).
+- **To try once on the real Drive:** add a file, open it, take it off, delete the contact. Nobody has done it for real yet, nor on the Android and Windows apps.
+- **Still coming:** a contact's tickets (once tickets exist).
 - **Changed in Figma to match:** "Company" is now "Organisation", an organisation's line shows only its newest year, and the missing states were drawn in the three languages.
 
 ## Logistics: the inventory page (agent's work, checked 23 Dec, not live yet)

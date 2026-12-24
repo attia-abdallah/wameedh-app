@@ -7,13 +7,17 @@
 //! `{ "purpose": "workshop_delete", "workshop" }` deletes a workshop and its files (P1.12).
 //! `{ "purpose": "workshop_artwork", "drive_id" }` records a workshop's picture (P1.13), and
 //! `{ "purpose": "workshop_artwork_remove", "workshop" }` takes it away; both answer `{ "picture" }`.
+//! `{ "purpose": "contact_file", "drive_id" }` records a contact's file (P7.06), answering
+//! `{ "file" }`; `{ "purpose": "contact_files_tidy", "files" }` sends what no contact has any
+//! more to the trash; `{ "purpose": "contact_delete", "contact" }` deletes a contact and its
+//! files (P7.05).
 
 use serde::Deserialize;
 use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
 use wameedh_server::drive::Drive;
 use wameedh_server::{
-    BAD_REQUEST, Fail, Service, application, font, http, json_response, media, origin_of, photo,
-    read_json_of, serve, signed_in, workshop,
+    BAD_REQUEST, Fail, Service, application, contacts, font, http, json_response, media, origin_of,
+    photo, read_json_of, serve, signed_in, workshop,
 };
 
 #[tokio::main]
@@ -69,6 +73,18 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
         let v = workshop::remove(&drive, &db, &person, &d.workshop).await?;
         return json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
     }
+    if body.purpose == "contact_files_tidy" {
+        let t: contacts::Tidy = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
+        let db = Service::new(&client)?;
+        let v = contacts::tidy(&client, &db, &person, &t).await?;
+        return json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
+    }
+    if body.purpose == "contact_delete" {
+        let d: contacts::Delete = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
+        let db = Service::new(&client)?;
+        let v = contacts::delete(&client, &db, &person, &d).await?;
+        return json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
+    }
     let finish: photo::Finish = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
     let drive = Drive::connect(&client).await?;
     let db = Service::new(&client)?;
@@ -82,6 +98,7 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
             font::finish(&drive, &db, &person, &f).await
         }
         "application_file" => application::finish(&drive, &db, &person, id).await,
+        "contact_file" => contacts::finish(&drive, &db, &person, id).await,
         "workshop_artwork" => workshop::finish(&drive, &db, &person, id).await,
         _ => return Err(BAD_REQUEST),
     };
