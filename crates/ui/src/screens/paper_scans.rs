@@ -592,7 +592,7 @@ pub fn ScanView(
             }>
             <div class="of-view-bar">
                 <IconButton icon=Icon::Back label=tr("go-back") on_click=close />
-                {(!phone).then(|| places)}
+                {(!phone).then_some(places)}
                 <Button label=tr("pi-download") kind=ButtonKind::Quiet disabled=offline
                     on_click=Callback::new(move |_| {
                         if let Some(s) = now.get_untracked() {
@@ -617,7 +617,7 @@ pub fn ScanView(
                     }.into_any(),
                 }}
             </div>
-            {phone.then(|| places)}
+            {phone.then_some(places)}
         </dialog>
     }
 }

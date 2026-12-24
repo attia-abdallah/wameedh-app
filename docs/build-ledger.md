@@ -714,9 +714,9 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P7.08 A paper | delete | phone, pc | 1032:92847 / 1032:91853; AR 1032:94323 | yes | 24 Dec: `#papers-delete`, `-ar`; compared. The dialog on PC has the shared 24 around, as every delete |
 | P7.08 A paper | add; add a part | phone, pc | 292:43455 / 1032:91942; AR 294:93341 | yes | 24 Dec: `#papers-add`, `#papers-parts`, `-ar`; compared; the parts reuse the contacts’ sheet |
 | P7.08 A paper | scanning with the camera | phone | 292:43505; AR 294:93440 | yes | 24 Dec: `#papers-camera`, `-ar`; compared; a page is taken with a made-up camera in the click test, not with a real phone |
-| P7.08 A paper | camera blocked or missing | phone | 1032:92971; AR 1032:94447 | yes | 24 Dec: `#papers-nocamera`, `#papers-missingcamera`; compared in English |
+| P7.08 A paper | camera blocked or missing | phone | 1032:92971; AR 1032:94447 | yes | 24 Dec: `#papers-nocamera`, `-ar`; compared. No camera at all (`#papers-missingcamera`) has the same layout with its own words |
 | P7.08 A paper | uploading; stopped; too big | phone, pc | 292:43530, 1032:92945, 292:43587 / 1032:92031, 92120, 92209; AR 294:93504 | yes | 24 Dec: `#papers-uploading`, `-stopped`, `-toobig`, `-ar`; compared; Arabic for uploading |
-| P7.08 A paper | no title; not saved | phone, pc | 292:43643, 292:43697 / 1032:92298, 92387 | yes | 24 Dec: `#papers-notitle`, `#papers-notsaved`; compared on PC |
+| P7.08 A paper | no title; not saved | phone, pc | 292:43643, 292:43697 / 1032:92298, 92387 | yes | 24 Dec: `#papers-notitle`, `#papers-notsaved`; compared |
 | P7.08 A paper | the form offline | phone, pc | 1032:92922 / 1032:92476 | yes | 24 Dec: `#papers-formoffline`; compared. Pages can still be added; they are sent with Retry |
 | P7.08 A paper | edit | phone, pc | 1032:92899 / 1032:92565 | yes | 24 Dec: `#papers-edit`; compared |
 | P7.08 A paper | an opened scan | phone, pc | 1032:92984 / 1032:92654; AR 1032:94460 | yes | 24 Dec: `#papers-scan`, `-ar`; compared. Over the whole window; pressing it brings it closer |
