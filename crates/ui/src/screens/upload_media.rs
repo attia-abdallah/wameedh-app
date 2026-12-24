@@ -1087,7 +1087,7 @@ pub fn UploadMedia(
             Now::Going | Now::Offline => Some(view! {
                 <Button label=tr("mu-stop") kind=quiet on_click=Callback::new(move |_| u.stop()) />
             }.into_any()),
-            Now::Drive => Some(view! { <Button label=tr("me-retry") on_click=on_send /> }.into_any()),
+            Now::Drive => Some(view! { <Button label=tr("me-retry") kind=quiet on_click=on_send /> }.into_any()),
             Now::Failed => Some(view! {
                 <Button label=tr("mu-leave-out") kind=quiet on_click=Callback::new(move |_| {
                     u.files.update(|v| v.retain(|p| p.status.get_untracked() != Status::Failed));

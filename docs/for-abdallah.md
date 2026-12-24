@@ -43,13 +43,13 @@ Your words: "deleting an acc should not delete what this acc did or what he uplo
 - **Speakers:** Learning reads, anyone who writes contacts adds. **Engineers:** the head of projects reads.
 - Only you manage the groups. All of it can be changed in the app.
 
-## Contacts: sharing one with a title (you, 24 Dec; being built)
+## Contacts: sharing one with a title (you, 24 Dec): live
 - You: "i also want to be able to select shared with certain titles (people with certain title) and all ppl who have that title will see it".
 - **Yes, it's worth it.** A group gives a title every contact in it; one contact could only be shared name by name, and again each time a title changed hands.
 - Whoever holds the title for the whole club sees the contact, from the day they get it until they lose it. They read it, they don't change it. A title held for one event only doesn't count.
 - The same could go in Media's "Specific people" for who sees a picture. Not started: say if you want it there too.
 
-## Contacts: writing your own group (you, 24 Dec; being built)
+## Contacts: writing your own group (you, 24 Dec): live
 - You: "i should not only be locked in to those 4 options u made, i should be able to write my own and it gets added to the options".
 - **Already there:** Contacts, Groups, Add a group.
 - **Being added:** while adding a contact, write a new name in the Groups box and pick it. It's made when you save the contact, and it's then an option everywhere.
@@ -82,6 +82,27 @@ You: "when i drop a menu and try to scroll down". You were right: on PC a menu o
 - **Loans stay out of the audit log,** because it would keep borrowers' phone numbers forever. The loan itself says who lent what, and when.
 - **Offline** the list still shows, but nothing can be changed.
 - Lending, adding and the item's own page come next; until then their buttons are hidden.
+
+## Media: every state compared with Figma (24 Dec)
+
+- About 40 states of Upload, Review, a picture, Hidden, Tag people, Tags to confirm, Export and Search had been built but never put side by side with Figma. Now they are, and the differences are fixed:
+  - the button under a message ("Back to the album", "Try again") sits a little lower, as drawn; this is a shared piece, so it moved on every page that has one;
+  - "Try again" when Drive refuses is a plain button, not the blue one;
+  - Tags to confirm has more room between names;
+  - "Nothing hidden" and "No tags waiting" have the drawn icon;
+  - "Upload more" and "Review them" on the phone are as wide as their words.
+- **Changed in Figma (Media page):** Delete pictures is drawn (choosing, deleted with Undo, not deleted; phone and PC, English and Arabic); Select added beside Filter in All (30 frames), Delete on a picture (68) and in Hidden (10); Hidden's bar on the phone is above the tabs, as in the app.
+- **The app is right and Figma's drawing isn't:** who can see a picture shows both lines whole (Figma cuts the second), "and 3 more" wraps instead of being cut, and in Search the chosen one of "All of them" and "Any of them" is lit.
+- **French, phone and PC, about 60 pages:** a few words were cut or wrong, now right in the app and in Figma:
+  - "3 sélectionnées" broke in two lines in Review on the phone: "3 choisies";
+  - "Ne veulent pas apparaître dans les publications" was cut in the ⋯ menu: it goes on to a second line;
+  - "6 déc.." had two full stops, here and in People, Workshops and the management lists;
+  - photos are feminine: "Toutes", not "Tous"; lines said "Elles" for files: they fit both now;
+  - the filter's choices are short enough to show whole ("Plus récentes"); a file that failed says "Échec";
+  - one word for reviewing: "Trier" (the page said "Relire").
+  - Figma's French Media frames still had English words from the components in 148 frames: translated.
+- **Frostlight, phone and PC, about 35 pages:** nothing to fix.
+- **An idea, not done, yours to say:** the line around a chosen picture is white in Night and dark in Frostlight, so it is hard to see on a white picture in Night or a dark one in Frostlight. A thin second line inside it would show on any picture.
 
 ## To review: how Media switches views (you, 23 Dec)
 You said the buttons for To review and Hidden, and the ones inside Review, didn't follow our design. You were right:

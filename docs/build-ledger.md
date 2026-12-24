@@ -524,7 +524,7 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.01 Album | error | phone | 157:1654 | yes | 22 Dec: `#album-error-phone`, without the tools and sessions, as in loading |
 | P5.01 Album | offline | phone | 157:1724 | yes | 22 Dec: `#album-offline-phone` |
 | P5.02 Upload | 1 where | phone, pc | 160:1138 / 161:1353 | yes | 22 Dec: `#upload-where`. Who can see them grows to two lines instead of spilling out of its box |
-| P5.02 Upload | 1 photographer list | phone, pc | 171:21089 / 171:21201 | yes | 22 Dec: the usual choice menu; not compared side by side |
+| P5.02 Upload | 1 photographer list | phone, pc | 171:21089 / 171:21201 | yes | 22 Dec: the usual choice menu. 24 Dec: compared side by side; on the phone it opens as a sheet, as every choice menu |
 | P5.02 Upload | 1 photographer other | phone, pc | 171:21149 / 171:21354 | yes | 22 Dec: `#upload-other-phone`; 24 Dec: `#upload-other`, the name now takes the whole row on PC |
 | P5.02 Upload | 1 photographer typing | phone, pc | 979:243369 / 979:243437 (ar 979:243607 / 979:243675, fr 979:243845 / 979:243913) | yes | 24 Dec: `#upload-typing`. Members, then names typed before |
 | P5.02 Upload | 1 who can see, list | phone | 983:62230 | yes | 24 Dec: "Specific people" is the last answer; pressed through on PC and phone |
@@ -533,56 +533,56 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.02 Upload | error, no album | phone | 160:1411 | yes | 22 Dec: `#upload-noalbum-phone`. Says "Choose an album"; the drawing carried another screen’s words |
 | P5.02 Upload | 2 chosen | phone, pc | 160:1186 / 161:1812 | yes | 22 Dec: `#upload-check` |
 | P5.02 Upload | dragging over | pc | 161:3228 | yes | 22 Dec: `#upload-over` |
-| P5.02 Upload | error, wrong type | phone, pc | 160:1465 / 161:3368 | yes | 22 Dec: `#upload-wrong`; same banner as too big, not compared by itself |
-| P5.02 Upload | error, too big | phone, pc | 160:1525 / 161:3523 | yes | 22 Dec: `#upload-big-phone`; PC not compared |
+| P5.02 Upload | error, wrong type | phone, pc | 160:1465 / 161:3368 | yes | 22 Dec: `#upload-wrong`; same banner as too big. 24 Dec: compared side by side |
+| P5.02 Upload | error, too big | phone, pc | 160:1525 / 161:3523 | yes | 22 Dec: `#upload-big-phone`. 24 Dec: compared side by side |
 | P5.02 Upload | 3 uploading | phone, pc | 160:1240 / 161:2280 | yes | 22 Dec: `#upload-going` |
-| P5.02 Upload | 3 uploading, with a video | phone, pc | 379:30946 / 379:31030 | yes | 22 Dec: `#upload-video-phone`; PC not compared |
+| P5.02 Upload | 3 uploading, with a video | phone, pc | 379:30946 / 379:31030 | yes | 22 Dec: `#upload-video-phone`. 24 Dec: compared side by side |
 | P5.02 Upload | error, some failed | phone, pc | 160:1585 / 161:3678 | yes | 22 Dec: `#upload-failed` |
-| P5.02 Upload | error, Drive refused | phone, pc | 160:1667 / 161:3834 | yes | 22 Dec: `#upload-drive-phone`; PC not compared |
-| P5.02 Upload | offline | phone, pc | 160:1747 / 161:3988 | yes | 22 Dec: `#upload-offline-phone`; PC not compared |
+| P5.02 Upload | error, Drive refused | phone, pc | 160:1667 / 161:3834 | yes | 22 Dec: `#upload-drive-phone`. 24 Dec: compared side by side |
+| P5.02 Upload | offline | phone, pc | 160:1747 / 161:3988 | yes | 22 Dec: `#upload-offline-phone`. 24 Dec: compared side by side |
 | P5.02 Upload | 4 done | phone, pc | 160:1320 / 161:2753 | yes | 22 Dec: `#upload-done` |
-| P5.02 Upload | done, member sees it later | phone | 160:1827 | yes | 22 Dec: `#upload-member-phone`; not compared |
+| P5.02 Upload | done, member sees it later | phone | 160:1827 | yes | 22 Dec: `#upload-member-phone`. 24 Dec: compared side by side |
 | P5.03 Review | full | phone, pc | 162:4417 / 162:3428 | yes | 22 Dec: `#review-full`, `-ar`. Filter added with P5.12; On the picture and Tag people added with P5.06 |
 | P5.03 Review | grid, some selected | phone, pc | 177:22945 / 162:3934 | yes | 22 Dec: `#review-select-phone`, `#review-grid`, `-ar`. The chosen filter is lit; the drawing leaves it plain |
 | P5.03 Review | grid | phone | 177:22853 | yes | 22 Dec: `#review-grid-phone` |
-| P5.03 Review | rated A, opening the next | phone, pc | 162:6047 / 162:4475 | yes | 22 Dec: `#review-rated`; phone not compared |
-| P5.03 Review | hidden | phone, pc | 162:6104 / 162:4662 | yes | 22 Dec: `#review-hidden`; built from the frame’s words and sizes, not compared side by side |
-| P5.03 Review | commenting | pc | 162:4855 | yes | 22 Dec: `#review-comment`; not compared |
-| P5.03 Review | all rated | phone, pc | 162:6167 / 162:5047 | yes | 22 Dec: `#review-done`; not compared side by side |
-| P5.03 Review | nothing hidden | pc | 162:5245 | yes | 22 Dec: `#review-none`; not compared side by side |
+| P5.03 Review | rated A, opening the next | phone, pc | 162:6047 / 162:4475 | yes | 22 Dec: `#review-rated`. 24 Dec: compared side by side |
+| P5.03 Review | hidden | phone, pc | 162:6104 / 162:4662 | yes | 22 Dec: `#review-hidden`; built from the frame’s words and sizes. 24 Dec: compared side by side |
+| P5.03 Review | commenting | pc | 162:4855 | yes | 22 Dec: `#review-comment`. 24 Dec: compared side by side |
+| P5.03 Review | all rated | phone, pc | 162:6167 / 162:5047 | yes | 22 Dec: `#review-done`. 24 Dec: compared side by side |
+| P5.03 Review | nothing hidden | pc | 162:5245 | yes | 22 Dec: `#review-none`. 24 Dec: compared side by side |
 | P5.03 Review | loading | phone, pc | 162:6235 / 162:5450 | yes | 22 Dec: `#review-loading`; the count shows once it is known |
-| P5.03 Review | error, not saved | phone, pc | 162:6308 / 162:5661 | yes | 22 Dec: `#review-unsaved`; not compared side by side |
-| P5.03 Review | offline | phone, pc | 162:6371 / 162:5854 | yes | 22 Dec: `#review-offline`; not compared |
-| P5.03 Review | a video | phone, pc | 379:30854 / 379:30637 | yes | 22 Dec: `#review-video`; the same player as the picture page. Not compared side by side |
+| P5.03 Review | error, not saved | phone, pc | 162:6308 / 162:5661 | yes | 22 Dec: `#review-unsaved`. 24 Dec: compared side by side |
+| P5.03 Review | offline | phone, pc | 162:6371 / 162:5854 | yes | 22 Dec: `#review-offline`. 24 Dec: compared side by side |
+| P5.03 Review | a video | phone, pc | 379:30854 / 379:30637 | yes | 22 Dec: `#review-video`; the same player as the picture page. 24 Dec: compared side by side |
 | P5.04 Picture | full | phone, pc | 163:3703 / 163:3785 | yes | 22 Dec: `#picture-full`, `-ar`. On the picture, its note and Tag people added with P5.06 |
-| P5.04 Picture | a member's view | phone | 163:3757 | yes | 22 Dec: `#picture-member-phone`; not compared side by side |
-| P5.04 Picture | photographer not known | phone | 171:21499 | yes | 22 Dec: `#picture-unknown`; built from the frame’s words, seen, not compared side by side |
+| P5.04 Picture | a member's view | phone | 163:3757 | yes | 22 Dec: `#picture-member-phone`. 24 Dec: compared side by side |
+| P5.04 Picture | photographer not known | phone | 171:21499 | yes | 22 Dec: `#picture-unknown`; built from the frame’s words. 24 Dec: compared side by side |
 | P5.04 Picture | loading | phone, pc | 163:4263 / 163:4641 | yes | 22 Dec: `#picture-loading`; PC compared. The name and count show once they are known |
-| P5.04 Picture | not found | phone, pc | 163:4338 / 163:4823 | yes | 22 Dec: `#picture-gone`; PC seen, not compared side by side |
-| P5.04 Picture | who can see it, saved | phone | 163:4403 | yes | 22 Dec: `#picture-saved`; not compared side by side |
+| P5.04 Picture | not found | phone, pc | 163:4338 / 163:4823 | yes | 22 Dec: `#picture-gone`. 24 Dec: compared side by side |
+| P5.04 Picture | who can see it, saved | phone | 163:4403 | yes | 22 Dec: `#picture-saved`. 24 Dec: compared side by side |
 | P5.04 Picture | specific people, saved | phone | 983:62620 (ar 985:62864, fr 985:62897) | yes | 24 Dec: `#picture-savedpeople`; PC shows the names in the field |
-| P5.04 Picture | error, not saved | phone, pc | 163:4461 / 163:4991 | yes | 22 Dec: `#picture-unsaved`; PC seen, not compared side by side |
-| P5.04 Picture | offline | phone | 163:4521 | yes | 22 Dec: `#picture-offline`; built from the frame’s words, seen, not compared side by side |
-| P5.04 Picture | hidden | phone | 163:4581 | yes | 22 Dec: `#picture-hidden`; not compared side by side |
-| P5.04 Picture | a video | phone | 379:30255 | yes | 22 Dec: `#picture-video-phone`; not compared side by side |
+| P5.04 Picture | error, not saved | phone, pc | 163:4461 / 163:4991 | yes | 22 Dec: `#picture-unsaved`. 24 Dec: compared side by side |
+| P5.04 Picture | offline | phone | 163:4521 | yes | 22 Dec: `#picture-offline`; built from the frame’s words. 24 Dec: compared side by side |
+| P5.04 Picture | hidden | phone | 163:4581 | yes | 22 Dec: `#picture-hidden`. 24 Dec: compared side by side |
+| P5.04 Picture | a video | phone | 379:30255 | yes | 22 Dec: `#picture-video-phone`. 24 Dec: compared side by side |
 | P5.04 Picture | a video playing | phone, pc | 379:30322 / 379:30458 | yes | 22 Dec: `#picture-playing`; phone compared. Played, paused, moved and commented on in a browser with a made-up film; full screen not seen working yet |
 | P5.04 Picture | a video, didn’t load | phone | 379:30391 | yes | 22 Dec: `#picture-lost-phone`; pressing the message tries again |
-| P5.04 Picture | a video, can’t be played | phone | 379:31193 | yes | 22 Dec: `#picture-bad-phone`; not compared side by side |
+| P5.04 Picture | a video, can’t be played | phone | 379:31193 | yes | 22 Dec: `#picture-bad-phone`. 24 Dec: compared side by side |
 | P5.05 Hidden | full | phone, pc | 166:4665 / 453:133859 | yes | 22 Dec: `#media-hidden`, `-ar`; PC without the second Media title and tabs |
-| P5.05 Hidden | empty | phone, pc | 166:4742 / 453:134163 | yes | 22 Dec: `#media-hiddennone`; not compared side by side |
+| P5.05 Hidden | empty | phone, pc | 166:4742 / 453:134163 | yes | 22 Dec: `#media-hiddennone`. 24 Dec: compared side by side |
 | P5.05 Hidden | selected | phone, pc | 166:4830 / 453:134454 | yes | 22 Dec: `#media-hiddenpicked`, `-ar`; the bar is above the tabs, not under them. Choosing and unchoosing tried in a browser |
-| P5.06 Tag people | type a name | phone, pc | 170:21898 / 453:137399 | yes | 22 Dec: `#picture-tagtype`; not compared side by side |
-| P5.06 Tag people | too short | phone, pc | 170:21929 / 453:137605 | yes | 22 Dec: `#picture-tagshort`; not compared side by side |
+| P5.06 Tag people | type a name | phone, pc | 170:21898 / 453:137399 | yes | 22 Dec: `#picture-tagtype`. 24 Dec: compared side by side |
+| P5.06 Tag people | too short | phone, pc | 170:21929 / 453:137605 | yes | 22 Dec: `#picture-tagshort`. 24 Dec: compared side by side |
 | P5.06 Tag people | found, by name, username, ID, email or phone | phone, pc | 170:21960 to 22092 / 453:137809 | yes | 22 Dec: `#picture-tagfound`; one state in the app, the five drawings differ in what is typed |
 | P5.06 Tag people | added | phone, pc | 170:22123 / 453:138877 | yes | 22 Dec: `#picture-tagadded`, `-ar`; phone compared; adding tried in a browser |
 | P5.06 Tag people | no one matches | phone, pc | 170:22161 / 453:139090 | yes | 22 Dec: `#picture-tagnobody`, `-ar`; phone compared |
-| P5.06 Tag people | a guest types a name | phone, pc | 170:22192 / 453:139300 | yes | 22 Dec: `#picture-tagguest`, `-ar`; not compared side by side; tried in a browser |
-| P5.06 Tag people | a guest’s name added | phone, pc | 170:22222 / 453:139508 | yes | 22 Dec: `#picture-tagwaits`; not compared side by side |
+| P5.06 Tag people | a guest types a name | phone, pc | 170:22192 / 453:139300 | yes | 22 Dec: `#picture-tagguest`, `-ar`; tried in a browser. 24 Dec: compared side by side |
+| P5.06 Tag people | a guest’s name added | phone, pc | 170:22222 / 453:139508 | yes | 22 Dec: `#picture-tagwaits`. 24 Dec: compared side by side |
 | P5.06 Tag people | people on the picture | phone, pc | 170:22488 / 453:139704 | yes | 22 Dec: `#picture-tagpeople`, `-ar`; compared |
 | P5.09 Tags to confirm | full | phone, pc | 166:5870 / 166:4914 | yes | 22 Dec: `#names-full`, `-ar`; compared; a back arrow on PC. 24 Dec: rebuilt as redrawn |
-| P5.09 Tags to confirm | empty | pc | 166:5387 | yes | 22 Dec: `#names-empty`; not compared side by side. 24 Dec: rebuilt as redrawn, beside the album list |
-| P5.09 Tags to confirm | confirmed | pc | 166:5552 | yes | 22 Dec: `#names-confirmed`, `-ar`; not compared side by side. 24 Dec: rebuilt as redrawn, beside the album list |
-| P5.09 Tags to confirm | error | pc | 166:5710 | yes | 22 Dec: `#names-error`; not compared side by side. 24 Dec: rebuilt as redrawn, beside the album list |
+| P5.09 Tags to confirm | empty | pc | 166:5387 | yes | 22 Dec: `#names-empty`. 24 Dec: rebuilt as redrawn, beside the album list. 24 Dec: compared side by side |
+| P5.09 Tags to confirm | confirmed | pc | 166:5552 | yes | 22 Dec: `#names-confirmed`, `-ar`. 24 Dec: rebuilt as redrawn, beside the album list. 24 Dec: compared side by side |
+| P5.09 Tags to confirm | error | pc | 166:5710 | yes | 22 Dec: `#names-error`. 24 Dec: rebuilt as redrawn, beside the album list. 24 Dec: compared side by side |
 | P5.11 Don't want to appear in posts | full | phone | 175:101215 | yes | 22 Dec: `#np-full-phone`. 24 Dec: rebuilt as redrawn |
 | P5.11 Don't want to appear in posts | 1 add, find | phone | 175:101269 | yes | 22 Dec: `#np-find-phone` |
 | P5.11 Don't want to appear in posts | 2 add, reason | phone | 175:101317 | yes | 22 Dec: `#np-reason-phone` |
@@ -600,21 +600,21 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.12 Filter | videos over a minute | phone | 380:33532 | yes | 23 Dec: the same sheet with other choices; no address of its own, not compared side by side |
 | P5.12 Filter | Review, filtered | phone, pc | 177:22686 | yes | 23 Dec: `#review-gridfilter`, `#review-filter`; PC compared; the phone isn’t drawn |
 | P5.10 Export an album | list only | pc, phone | 171:21563 / 171:22318 | yes | 23 Dec: `#media-export`, `-phone`, `-ar`; compared. The chosen format is lit; the drawing leaves both plain |
-| P5.10 Export an album | with the pictures | pc | 171:21710 | yes | 23 Dec: `#media-exportpictures`; built from its measures, not compared side by side |
+| P5.10 Export an album | with the pictures | pc | 171:21710 | yes | 23 Dec: `#media-exportpictures`; built from its measures. 24 Dec: compared side by side |
 | P5.10 Export an album | preparing the ZIP | pc, phone | 171:21861 | yes | 23 Dec: `#media-exportzip`, `-ar`; compared. The line wraps; in Figma it runs out of the dialog |
 | P5.10 Export an album | ready | pc, phone | 171:22014 | yes | 23 Dec: `#media-exportready`; compared. The line wraps |
 | P5.10 Export an album | ZIP stopped (F-500) | pc | 171:22167 | yes | 23 Dec: `#media-exporterror`; compared |
 | P5.10 Export an album | the list wasn't made | pc, phone | not drawn | yes | 23 Dec: `#media-exportlist`; same line as the ZIP's error |
 | P5.01, P5.03, P5.05, P5.10, P5.12, P5.13 | the views | pc, phone | 157:425 / 157:204, 162:3428 / 177:22853 | yes | 23 Dec (you): words over a thin line instead of boxes; the chosen one was never marked in Figma, now it is. Redrawn on every frame, all languages and both themes. Also P0.40 (174:80878, 457:492) and P1.01 (826:559, 828:687) |
 | P5.16 All | full, filter, filtered, no match, loading, error | phone, pc | 902:55359 / 902:56047 | yes | 23 Dec (you): `#media-all`, `#media-all{filter,filtered,none,rating,loading,error}`, Arabic main and sheet on phone. Clicked through on PC: albums added and taken off, Clear, all 681 drawn while scrolling. "Add an album" opens a list under it: that open list isn't drawn. Later on 23 Dec (you): the albums are a list to tick (to draw) |
-| P5.17 Delete pictures | from a picture, choosing, deleted with Undo, not deleted | phone, pc | to draw | yes | 23 Dec (you): `#media-all{pick,deleted,kept}`, `#picture-full`, `#media-hiddenpicked`; Arabic on phone. Clicked through on PC: 3 chosen, deleted, Undo, Select all, a filter drops what it hides, Cancel. Figma's fonts didn't load, so its frames come after |
+| P5.17 Delete pictures | from a picture, choosing, deleted with Undo, not deleted | phone, pc | 1009:63079 to 1009:64747 | yes | 23 Dec (you): `#media-all{pick,deleted,kept}`, `#picture-full`, `#media-hiddenpicked`; Arabic on phone. Clicked through on PC: 3 chosen, deleted, Undo, Select all, a filter drops what it hides, Cancel. 24 Dec: drawn in Figma and compared side by side, English and Arabic |
 | P5.01 Media | the list and the wall scroll on their own | pc | 157:425 | yes | 23 Dec: a long wall took the album list away with it; the ⋯ menu now opens over the search field |
 | P5.03 Review, P5.04 Picture | the way back | pc | 162:3428 / 163:3785 | yes | 23 Dec (you): an arrow beside the title; Esc still works |
 | P5.13 Search | typing a workshop | phone | 190:30284 | yes | 23 Dec: `#media-searchworkshop-phone`, `-ar`; compared |
 | P5.13 Search | typing a person | phone, pc | 190:30332 / 190:30664 | yes | 23 Dec: `#media-searchperson`; PC compared. Only with the Search pictures by person power |
-| P5.13 Search | typing a date | phone | 190:30367 | yes | 23 Dec: `#media-searchdate-phone`, `-ar`; seen in Arabic, not compared side by side |
+| P5.13 Search | typing a date | phone | 190:30367 | yes | 23 Dec: `#media-searchdate-phone`, `-ar`; seen in Arabic. 24 Dec: compared side by side |
 | P5.13 Search | two terms, all of them | phone, pc | 190:30398 / 190:30896 | yes | 23 Dec: `#media-searchall`, `-ar`; compared. The chosen mode is lit; the drawing leaves both plain |
-| P5.13 Search | two terms, any of them | phone | 190:30450 | yes | 23 Dec: `#media-searchany-phone`; the same page with the other mode lit, not compared side by side |
+| P5.13 Search | two terms, any of them | phone | 190:30450 | yes | 23 Dec: `#media-searchany-phone`; the same page with the other mode lit. 24 Dec: compared side by side |
 | P5.13 Search | no match | phone | 190:30502 | yes | 23 Dec: `#media-searchnone-phone`; compared |
 | P5.13 Search | nothing found, loading, error | phone, pc | not drawn | yes | 23 Dec: `#media-searchnothing`, `-searchloading`, `-searcherror`; built from the same rules |
 | P5.14 Upload limits | full | phone | 381:33505 | yes | 22 Dec: `#ul-full-phone`. 24 Dec: rebuilt as redrawn |

@@ -20,7 +20,7 @@ use crate::controls::{
     Button, ButtonKind, ChoiceMenu, IconButton, ListRow, RowEnd, Select, SelectOption,
     SkeletonCard, SkeletonRow, StateBlock, TextField,
 };
-use crate::i18n::t;
+use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
 use crate::screens::media::{MediaTile, Thumbs};
 use crate::screens::media_filter::{Chosen, Filter, MediaFilter};
@@ -761,7 +761,7 @@ pub fn ReviewScreen(
     };
     let subtitle = move || {
         let (p, w) = (place(), where_at());
-        let text = [p, w].into_iter().flatten().collect::<Vec<_>>().join(". ");
+        let text = [p, w].into_iter().flatten().collect::<Vec<_>>().sentences();
         view! { <p class="t-label-regular rv-line" role="status">{text}</p> }
     };
     let shows = move || {

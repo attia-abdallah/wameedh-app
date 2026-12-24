@@ -16,7 +16,7 @@ use wameedh_supa::people::{FoundPerson, NoPosts};
 
 use crate::app::Ui;
 use crate::controls::{Button, ButtonKind, ListCard, Sheet, SkeletonRow, Switch, TextField};
-use crate::i18n::t;
+use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
 use crate::screens::media::PaneHead;
 use crate::shared::load::{Load, load_error};
@@ -50,7 +50,7 @@ pub fn row_line(lang: Lang, n: &NoPosts) -> String {
         .into_iter()
         .flatten()
         .collect::<Vec<_>>()
-        .join(". ")
+        .sentences()
 }
 
 /// "Told the media team during session 2. Set by Rania Saidi, Tue 8 Dec".
@@ -72,7 +72,7 @@ pub(crate) fn set_line(lang: Lang, n: &NoPosts) -> String {
         .into_iter()
         .flatten()
         .collect::<Vec<_>>()
-        .join(". ")
+        .sentences()
 }
 
 /// The search and what it found, shared by the phone's first sheet and the PC dialog.

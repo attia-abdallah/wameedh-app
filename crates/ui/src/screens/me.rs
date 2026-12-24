@@ -16,7 +16,7 @@ use crate::app::Ui;
 use crate::controls::{
     Button, ButtonKind, ListCard, ListRow, RowEnd, SectionHeader, SkeletonRow, StateBlock,
 };
-use crate::i18n::t;
+use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
 use crate::screens::member_card::{
     MemberCard, QrFullScreen, level_parts, my_card_text, title_parts,
@@ -120,7 +120,7 @@ pub fn Me(
                 } else {
                     ""
                 };
-                Some(format!("{mark}{}", parts.join(". ")))
+                Some(format!("{mark}{}", parts.sentences()))
             })
         };
         let left = move || account.profile.with(|p| p.as_ref().map_or(0, |p| p.left));

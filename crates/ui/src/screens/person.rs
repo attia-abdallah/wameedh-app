@@ -22,7 +22,7 @@ use crate::controls::{
     Button, ButtonKind, IconButton, ListCard, ListRow, RowEnd, SectionHeader, SkeletonRow,
     StateBlock,
 };
-use crate::i18n::t;
+use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
 use crate::screens::complete_profile::local_phone;
 use crate::screens::people::{CardState, title_name};
@@ -102,7 +102,7 @@ pub fn page_line(lang: Lang, p: &PersonPage) -> String {
     if let Some(card) = p.admin_value("member_card") {
         parts.push(card);
     }
-    parts.join(". ")
+    parts.sentences()
 }
 
 /// A label Figma shortens for the built-in questions ("IGEE student"); any other

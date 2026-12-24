@@ -1814,7 +1814,7 @@ md-review = Trier
 md-review-n = Trier { $n }
 md-export = Exporter
 md-filter = Filtrer
-md-all = Tous
+md-all = Toutes
 md-all-media = Toutes
 md-session = Séance { $n }
 md-workshop = Atelier
@@ -1936,7 +1936,7 @@ mu-going = Envoi de { $n } sur { $total }
 mu-leave = { $sent } sur { $all }. Tu peux quitter cet écran ; l’envoi continue.
 mu-waiting = En attente
 mu-waiting-tile = en attente
-mu-failed = Non envoyée
+mu-failed = Échec
 mu-stop = Arrêter l’envoi
 mu-waiting-net = En attente d’Internet
 mu-offline-phone = { $n ->
@@ -1955,7 +1955,7 @@ mu-stopped = { $n ->
   }
 mu-drive = { $n ->
     [one] Google Drive a refusé le dernier envoi. Réessaie plus tard ; il reste ici. Erreur F-502
-   *[other] Google Drive a refusé le reste. Réessaie plus tard ; les { $n } qui restent sont gardées ici. Erreur F-502
+   *[other] Google Drive a refusé le reste. Réessaie plus tard ; les { $n } autres restent ici. Erreur F-502
   }
 mu-leave-out = Les laisser
 mu-try = { $n ->
@@ -1970,14 +1970,14 @@ mu-added-files = { $n ->
     [one] { $n } fichier ajouté
    *[other] { $n } fichiers ajoutés
   }
-mu-added-team = { $place }. Elles sont sur Drive et attendent d’être triées.
-mu-added-members = { $place }. Les membres les voient une fois triées et partagées.
+mu-added-team = { $place }. Tout est sur Drive, en attente de tri.
+mu-added-members = { $place }. Les membres les voient après le tri et le partage.
 mu-again = Envoyer d’autres
 mu-review = Les trier
 mu-error = Les albums n’ont pas chargé
 
 # P5.03 Review
-rv-title = Relire
+rv-title = Trier
 rv-at = { $n } sur { $total }
 rv-said = { $at }. Notée { $rating }, ouverture de la suivante
 rv-open = Non notées
@@ -2031,7 +2031,7 @@ rv-hidden-n = { $n ->
    *[other] { $n } cachées.
   }
 rv-comma = {", "}
-rv-nothing = Rien à relire
+rv-nothing = Rien à trier
 rv-back = Retour à l’album
 rv-back-media = Retour aux médias
 rv-none-hidden = Rien de caché dans cet album
@@ -2041,8 +2041,8 @@ rv-not-saved = { $n ->
   }
 rv-offline = Tu es hors ligne. Les notes sont gardées et envoyées à ton retour
 rv-selected = { $n ->
-    [one] { $n } sélectionnée
-   *[other] { $n } sélectionnées
+    [one] { $n } choisie
+   *[other] { $n } choisies
   }
 rv-tip = Appuie longuement pour sélectionner, puis note-les ensemble
 rv-error = Les photos n’ont pas chargé
@@ -2122,13 +2122,13 @@ gn-on = { $name } est maintenant sur la photo
 # P5.12 Filter pictures
 mf-filter-n = Filtrer { $n }
 mf-order = Ordre
-mf-newest = Les plus récentes d’abord
-mf-oldest = Les plus anciennes d’abord
+mf-newest = Plus récentes
+mf-oldest = Plus anciennes
 mf-by-rating = Note, A d’abord
-mf-longest = Les plus longues d’abord
-mf-largest = Les plus lourdes d’abord
+mf-longest = Plus longues
+mf-largest = Plus lourdes
 mf-session = Séance
-mf-all-sessions = Toutes les séances
+mf-all-sessions = Toutes
 mf-type = Type
 mf-pictures = Photos
 mf-videos = Vidéos
