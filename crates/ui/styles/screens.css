@@ -2550,6 +2550,7 @@ button.lg-line:active { background: var(--raised); }
 .apl-td, .apl-td-name { min-inline-size: 0; color: var(--copy); overflow-wrap: anywhere; text-align: start; }
 .apl-td-name { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
 .apl-td-note { color: var(--copy); }
+[dir="rtl"] .apl-td[dir="ltr"], [dir="rtl"] .apl-td[dir="auto"] { text-align: right; }
 .apl-td.t-label-regular { color: var(--ink); }
 .apl-name { padding: 0; border: 0; background: none; color: var(--ink); text-align: start; cursor: pointer; }
 .apl-name:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }

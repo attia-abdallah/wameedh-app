@@ -2,7 +2,7 @@
 
 Read this first. Short on purpose; the main session updates it at every commit, merge, agent start and agent stop (agents report, they don't edit it). Details: `docs/for-abdallah.md`; every frame: `docs/build-ledger.md`.
 
-**Updated:** 24 Dec 2026, 17:35.
+**Updated:** 24 Dec 2026, 21:40.
 
 ## Merged and live
 - Phase 0, and phase 1 except the leftovers below.
@@ -24,20 +24,17 @@ Read this first. Short on purpose; the main session updates it at every commit, 
 ## Being built now
 | Who | Phase, screen | Branch | Folder |
 |---|---|---|---|
-| Main session | Phase 4, Certificates, beside phase 2, starting with the design editor (P4.01). Phase 2, Running workshops: Applications (P2.01 to P2.04) and Results to send (P2.19) are committed on this PC; pushed when the last page checks end, then seven migrations; Groups and teams (P2.05) has its database done and its screen started; then check-in, attendance, messages, reminders, the workshop team | `main` | the main folder |
+| Main session | Phases 2 and 4 together. Phase 2, Running workshops: Applications (P2.01 to P2.04), Results to send (P2.19) and Groups and teams (P2.05) are committed on this PC; pushed when the last page checks end, then eight migrations; next check-in, attendance, messages, reminders, the workshop team. Phase 4, Certificates: the design editor (P4.01) started | `main` | the main folder |
 | Agent A | Phase 9, Logistics, **to the very end** (abdallah, 24 Dec): the Inventory is live, Loans (P9.04 to P9.07, P9.09) are finished and wait to be merged; now one export window for every list (rows, what to include, PDF or CSV; abdallah, 24 Dec), Add from a file (P9.10), Public components (P9.11, what stands without phase 6), then every gap of the phase | `worktree-agent-a70395a2a8cbb73a7` | `.claude/worktrees/agent-a70395a2a8cbb73a7` |
 | Agent B | Phase 7: Contacts and Official papers are merged; now Timetables (P7.09 to P7.11), first screen to be checked; then tasks, meetings, Inbox (P2.14), P7.12 | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
 
 Migration dates: main 2 Jan 2027 and on (`20270102…`), agent B 30 Dec, agent A 31 Dec 2026. Database test numbers: main 100 and up, agent A 80 to 89, agent B 90 to 99. Dev server ports: main 1420, agent A 1430, agent B 1440.
 
 ## Half done
-- **Stopped 24 Dec, about 17:50, at the usage limit. Pick up here:**
-  1. Applications and Results to send: committed on this PC (the commit after 542a6b9), **not pushed**. Lint, design rules and database tests pass; app tests pass (their only failure was Groups' texts, now added; run them again). Still to finish on that code: every page photographed and compared with before, the three workshop pages and Secretary walked, the full walk. Then push, CI green, the seven migrations in order (papers, papers_write, review_applications, application_reviewed, applicant_added, workshop_manage, send_results).
-  2. Groups and teams (P2.05): connected to the app, **not committed**. To do: lint, build, photograph `#groups-*`, compare with Figma, walk, commit, push, migration `groups_and_teams`.
-  3. Certificates (P4.01): Figma and the decisions read, nothing written yet.
-  4. Figma: Applications' top row (+, ⋯, one word) to redraw.
-  5. Agent A (paused): Loans can be merged alone at `e7c3b8f`; `5489431` adds the small feature and Add from a file, still to walk and compare; `3d9fdfc` (the shared export window) **doesn't compile, don't merge it**. Next for it: finish that window, then those checks, P9.11, the phase's gaps.
-  6. Agent B (paused): the first Timetables screen (P7.09) is committed at `9937d12` and was looked at by the main session (week, sheet and phone, beside Figma): good, it can go on to P7.10 (not told yet). One thing to fix first: a long subject breaks in the middle of a word ("Microcontrolle rs"). Its walk and the web lint were cut off; Frostlight to photograph again.
+- **Not pushed yet (24 Dec, evening):** Applications, Results to send, Groups and teams, Secretary's new name. Every check passed (lint, design rules, app and database tests, walks of the three workshop pages and Secretary); left: the full photo comparison and the walk of the older pages. Then push, CI green, and in order: papers, papers_write, review_applications, application_reviewed, applicant_added, workshop_manage, send_results, groups_and_teams.
+- **Certificates:** tried and chosen: Typst on the server lays the names over the uploaded design (a PDF stays a PDF, Arabic is shaped) and gives both the PDF and the picture.
+- **Figma, when its fonts load again:** Applications' top row, Groups on a phone.
+- **Agent A:** Loans can be merged alone at `e7c3b8f`; never `3d9fdfc`, which doesn't compile. **Agent B:** the first Timetables screen (`9937d12`) was looked at beside Figma: good.
 - **Phase 5, still to do:** Figma leftovers.
 - **Ayoub's data:** once Loans is live, turn the team loans into groups with their members; then one last read of his database for what changed, and it is retired.
 - **Phase 1 leftovers:** session files, editors for session content and instructors (with P2.13), a few Figma frames.
