@@ -55,6 +55,14 @@ Your words: "deleting an acc should not delete what this acc did or what he uplo
 - **Being added:** while adding a contact, write a new name in the Groups box and pick it. It's made when you save the contact, and it's then an option everywhere.
 - **Only the app admin can,** because a group decides which titles read and write its contacts, and only the app admin gives powers. A new group starts with no titles; you choose them in Groups. If you want others to make groups too, say so.
 
+## Menus inside dialogs (you, 24 Dec): fixed everywhere
+You: "when i drop a menu and try to scroll down". You were right: on PC a menu opened inside the dialog's small scrolling window, so it was cut, and three things scrolled at once.
+- A menu now lies over everything and shows whole. Without room below, it opens upwards. Nothing behind it scrolls.
+- Dragging with the mouse no longer pulls the whole dialog down and closes it. That gesture stays on phones.
+- Esc closes the menu only, not the dialog. Home, End and typing a letter move in the list.
+- The page behind a dialog no longer scrolls, and scrollbars are thin and in the app's colours, not Windows' bright ones.
+- It's in the shared menu, dialog and select, so every form has it. To see: `#contacts-edit`, then open "Who can read".
+
 ## Contacts: a contact's page, adding and editing (agent's work, live since 24 Dec)
 - **Who can change a contact:** whoever added it, or anyone who reads and writes one of its groups. People it is shared with only read it.
 - **Adding someone who is already there** (same name, and same phone or email) completes that contact instead of making a second one. If you can't see the existing one, a second one is made.
@@ -236,6 +244,8 @@ Decisions taken (overrule any):
 - **Who:** whoever sees pictures opens Folders; whoever edits pictures makes, changes and deletes them.
 - **Pictures in a folder** are reviewed, tagged, hidden, searched and exported like any others, and members see them under the same rules.
 - **Its people:** the ones you put on the folder first, then everyone tagged in its pictures, by themselves.
+  - You asked (24 Dec): yes, tagging someone in a picture of the folder puts them in the folder's people, and in those of the folders above it. Taking the tag off takes them out, unless you put them on the folder yourself. Hidden pictures don't count.
+  - You also said choosing the folder's people is a bit hidden, inside its settings: to look at in the review of how options are reached on Media.
 - **A folder counts everything under it,** folders inside included.
 - **Two folders in the same place never share a name.**
 - **Only an empty folder is deleted.** Its pictures are deleted as pictures, so their files leave the club Drive too.
