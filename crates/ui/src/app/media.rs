@@ -14,10 +14,11 @@ use crate::screens::media::{
 };
 use crate::screens::media_export::{ExportOf, Exporting};
 use crate::screens::media_search::{FoundState, PictureResults};
-use crate::screens::no_posts::{Finder, NoPostsNote, NoPostsScreen, NoPostsState};
+use crate::screens::no_posts::{Finder, NoPostsChange, NoPostsNote, NoPostsScreen, NoPostsState};
 use crate::screens::picture::{PictureScreen, PictureState, Pictures, Said, write};
 use crate::screens::review::{Mark, ReviewScreen, ReviewState, Reviews};
 use crate::screens::shell::Tool;
+use crate::screens::tagged_person::Wishes;
 use crate::screens::tagging::{Tag, TagAnswer, Tagging};
 use crate::screens::upload_media::{FormState, Step, UploadMedia, Uploads};
 use crate::screens::video::Originals;
@@ -96,6 +97,16 @@ pub fn start(
     // Tags to confirm, too; and Hidden chosen instead of the albums.
     let gn_open = RwSignal::new(false);
     let md_view = RwSignal::new(crate::screens::media::MediaView::Albums);
+    // One page behind the ⋯ menu at a time; on PC beside the albums, until something in the
+    // list is chosen.
+    let pane_open = Signal::derive(move || np_open.get() || md_limits.get() || gn_open.get());
+    let leave_panes = move || {
+        for open in [np_open, md_limits, gn_open] {
+            if open.get_untracked() {
+                open.set(false);
+            }
+        }
+    };
     let load_np = move || {
         account.read(np_state, async move |supa, s| supa.no_posts_list(&s).await);
     };
@@ -110,35 +121,33 @@ pub fn start(
     answer(account, ms.finder, move || {
         account.powers.with(|p| p.sees("search_by_person"))
     });
-    let np_save = Callback::new(
-        move |(id, on, why): crate::screens::no_posts::NoPostsChange| {
-            np_busy.set(true);
-            np_note.set(None);
-            let name = np_finder
-                .found
-                .get_untracked()
-                .into_iter()
-                .find(|p| p.id == id)
-                .map(|p| p.name);
-            leptos::task::spawn_local(async move {
-                let Ok((supa, s)) = account.server() else {
-                    np_note.set(Some(NoPostsNote::Failed("D-503".into())));
-                    np_busy.set(false);
-                    return;
-                };
-                match supa.set_no_posts(&s, &id, on, &why).await {
-                    Ok(()) => {
-                        np_note.set(name.filter(|_| on).map(NoPostsNote::Added));
-                        if let Ok(list) = supa.no_posts_list(&s).await {
-                            np_state.set(NoPostsState::Ready(list));
-                        }
-                    }
-                    Err(code) => np_note.set(Some(NoPostsNote::Failed(code.as_str().into()))),
-                }
+    let np_save = Callback::new(move |(id, on, why): NoPostsChange| {
+        np_busy.set(true);
+        np_note.set(None);
+        let name = np_finder
+            .found
+            .get_untracked()
+            .into_iter()
+            .find(|p| p.id == id)
+            .map(|p| p.name);
+        leptos::task::spawn_local(async move {
+            let Ok((supa, s)) = account.server() else {
+                np_note.set(Some(NoPostsNote::Failed("D-503".into())));
                 np_busy.set(false);
-            });
-        },
-    );
+                return;
+            };
+            match supa.set_no_posts(&s, &id, on, &why).await {
+                Ok(()) => {
+                    np_note.set(name.filter(|_| on).map(NoPostsNote::Added));
+                    if let Ok(list) = supa.no_posts_list(&s).await {
+                        np_state.set(NoPostsState::Ready(list));
+                    }
+                }
+                Err(code) => np_note.set(Some(NoPostsNote::Failed(code.as_str().into()))),
+            }
+            np_busy.set(false);
+        });
+    });
     let np_opens_pages = Signal::derive(move || account.powers.with(|p| p.sees("people")));
     let np_open_page = Callback::new(move |id: String| {
         if pc.get_untracked() {
@@ -638,6 +647,30 @@ pub fn start(
         }),
         finder: tg_finder,
         guest: Signal::derive(move || account.session.with(Option::is_none)),
+        wishes: Wishes {
+            may: Signal::derive(move || {
+                account
+                    .powers
+                    .with(|p| p.get("pictures").edit || p.get("people").edit)
+            }),
+            list: np_state,
+            load: Callback::new(move |_| load_np()),
+            save: Callback::new(
+                move |(item, (id, on, why), done): (String, NoPostsChange, TagAnswer)| {
+                    leptos::task::spawn_local(async move {
+                        let got = match account.server() {
+                            Ok((supa, s)) => supa.set_no_posts(&s, &id, on, &why).await,
+                            Err(code) => Err(code),
+                        };
+                        if got.is_ok() {
+                            fetch_pi(item);
+                            load_np();
+                        }
+                        done.run(got);
+                    });
+                },
+            ),
+        },
     };
     let pi_screen = move |phone: bool| {
         view! {
@@ -810,6 +843,7 @@ pub fn start(
         });
     };
     let open_gn = Callback::new(move |_: ()| {
+        leave_panes();
         gn_note.set(None);
         gn_state.set(NamesState::Loading);
         gn_open.set(true);
@@ -896,10 +930,12 @@ pub fn start(
             .powers
             .with(|p| p.get("pictures").edit)
             .then_some(open_mu),
-        limits: account
-            .powers
-            .with(|p| p.sees("media_settings"))
-            .then(|| Callback::new(move |_| open_md_limits.run(()))),
+        limits: account.powers.with(|p| p.sees("media_settings")).then(|| {
+            Callback::new(move |_| {
+                leave_panes();
+                open_md_limits.run(())
+            })
+        }),
         ..Default::default()
     };
     let dl_removed = RwSignal::new(std::collections::HashSet::<String>::new());
@@ -1044,6 +1080,7 @@ pub fn start(
         last_picture: pi_last,
     });
     let fd_enter = Callback::new(move |_: ()| {
+        leave_panes();
         ms.clear();
         md_view.set(MediaView::Albums);
         // Already there: back to the outermost.
@@ -1056,11 +1093,11 @@ pub fn start(
     let md_home = move |phone: bool| {
         view! {
             <MediaHomeScreen state=md_state phone=phone offline=offline tools=MediaTools { folders: Some(fd_enter), ..md_tools() }
-                in_folders=Signal::derive(move || fd_open.get() && md_view.get() == MediaView::Albums)
-                open=Signal::derive(move || md_open.with(|o| o.as_ref().map(|o| o.id.clone())).filter(|_| md_view.get() == MediaView::Albums))
+                in_folders=Signal::derive(move || fd_open.get() && md_view.get() == MediaView::Albums && !pane_open.get())
+                open=Signal::derive(move || md_open.with(|o| o.as_ref().map(|o| o.id.clone())).filter(|_| md_view.get() == MediaView::Albums && !pane_open.get()))
                 thumbs=md_thumbs no_posts=md_no_posts view=md_view all_view=ViewFn::from(move || al_screen(true)) hidden_view=ViewFn::from(move || hd_screen(true))
-                today=wh_today.iso() on_album=Callback::new(move |c| { md_view.set(MediaView::Albums); ms.clear(); md_pick.run(c) })
-                on_no_posts=Callback::new(move |_| { np_note.set(None); np_open.set(true) })
+                today=wh_today.iso() on_album=Callback::new(move |c| { leave_panes(); md_view.set(MediaView::Albums); ms.clear(); md_pick.run(c) })
+                on_no_posts=Callback::new(move |_| { leave_panes(); np_note.set(None); np_open.set(true) })
                 on_retry=Callback::new(move |_| { md_state.set(MediaState::Loading); load_md() })
                 inbox=0u32 on_inbox=Callback::new(|_| ()) />
         }
@@ -1150,18 +1187,14 @@ pub fn start(
     let ms_retry = Callback::new(move |_| load_ms());
     let md_phone_open = Memo::new(move |_| {
         phone_tool.get() == Some(Tool::Media)
-            && !np_open.get()
-            && !md_limits.get()
-            && !gn_open.get()
+            && !pane_open.get()
             && (md_open.with(Option::is_some) || fd_open.get() || ms.open.get())
     });
     Effect::new(move |_| {
         if pc_section.get() == "media" || phone_tool.get() == Some(Tool::Media) {
             wpg_album.set(false);
             np_note.set(None);
-            np_open.set(false);
-            md_limits.set(false);
-            gn_open.set(false);
+            leave_panes();
             md_view.set(MediaView::Albums);
             mu_open.set(false);
             rv_open.set(None);
@@ -1174,6 +1207,14 @@ pub fn start(
             ms.places.set(None);
             load_md();
             load_np();
+        }
+    });
+    // Albums, All, Hidden or something searched for, chosen beside one of them.
+    Effect::new(move |was: Option<()>| {
+        md_view.track();
+        ms.terms.track();
+        if was.is_some() {
+            leave_panes();
         }
     });
     // What the phone shows for Media under Manage, and the PC beside the sidebar.
@@ -1192,28 +1233,27 @@ pub fn start(
                                 <Show when=move || pc_section.get() == "media" && rv_open.with(Option::is_some) && !mu_open.get()>{rv_screen(false)}</Show>
                             <Show when=move || pc_section.get() == "media" && pi.open.with(Option::is_some) && !mu_open.get() && rv_open.with(Option::is_none)>{pi_screen(false)}</Show>
                             <Show when=move || pc_section.get() == "media" && !mu_open.get() && rv_open.with(Option::is_none) && pi.open.with(Option::is_none)>
-                                    <Show when=move || np_open.get() fallback=move || view! {
-                                        <Show when=move || md_limits.get() fallback=move || view! {
-                                            <Show when=move || gn_open.get() fallback=move || view! {
-                                                <div class="md">
-                                                    {md_home(false)}
-                                                    <Show when=move || ms.terms.with(Vec::is_empty) fallback=move || view! {
-                                                        <PictureResults search=ms phone=false thumbs=md_thumbs on_open=ms_open on_retry=ms_retry />
-                                                    }>
-                                                    {move || match md_view.get() {
-                                                        MediaView::All => al_screen(false).into_any(),
-                                                        MediaView::Hidden => hd_screen(false).into_any(),
-                                                        MediaView::Albums => view! {
-                                                            <Show when=move || !fd_open.get() fallback=move || fd.screen.run(false)>
-                                                                <Show when=move || md_open.with(Option::is_some)>{md_one(false)}</Show>
-                                                            </Show>
-                                                        }.into_any(),
-                                                    }}
-                                                    </Show>
-                                                </div>
-                                            }>{gn_screen(false)}</Show>
-        }>{ul_screen.run(false)}</Show>
-        }>{np_screen(false)}</Show>
+                                <div class="md">
+                                    {md_home(false)}
+                                    <Show when=move || np_open.get()>{np_screen(false)}</Show>
+                                    <Show when=move || md_limits.get()>{ul_screen.run(false)}</Show>
+                                    <Show when=move || gn_open.get()>{gn_screen(false)}</Show>
+                                    <Show when=move || !pane_open.get()>
+                                        <Show when=move || ms.terms.with(Vec::is_empty) fallback=move || view! {
+                                            <PictureResults search=ms phone=false thumbs=md_thumbs on_open=ms_open on_retry=ms_retry />
+                                        }>
+                                        {move || match md_view.get() {
+                                            MediaView::All => al_screen(false).into_any(),
+                                            MediaView::Hidden => hd_screen(false).into_any(),
+                                            MediaView::Albums => view! {
+                                                <Show when=move || !fd_open.get() fallback=move || fd.screen.run(false)>
+                                                    <Show when=move || md_open.with(Option::is_some)>{md_one(false)}</Show>
+                                                </Show>
+                                            }.into_any(),
+                                        }}
+                                        </Show>
+                                    </Show>
+                                </div>
                                 </Show>
         }
     };

@@ -62,6 +62,7 @@ pub mod sign_in_sheet;
 pub mod standing;
 pub mod stars;
 pub mod suspend;
+pub mod tagged_person;
 pub mod tagging;
 pub mod tickets;
 pub mod titles;

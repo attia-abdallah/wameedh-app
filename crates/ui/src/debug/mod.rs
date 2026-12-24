@@ -213,7 +213,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#np-", "full") {
         return shown(view! { <crate::screens::no_posts::NoPostsPreview state=state /> });
     }
-    // address: #picture-{full,member,unknown,loading,gone,saved,savedpeople,unsaved,offline,hidden,video,playing,lost,bad,tagadded,tagfound,tagguest,tagnobody,tagpeople,tagshort,tagtype,tagwaits}[-ar|-fr][-day][-phone] | P5.04 Picture | Figma's picture, the 18th of 61 (163:3703) | lang day phone
+    // address: #picture-{full,member,unknown,loading,gone,saved,savedpeople,unsaved,offline,hidden,person,video,playing,lost,bad,tagadded,tagfound,tagguest,tagnobody,tagpeople,tagshort,tagtype,tagwaits}[-ar|-fr][-day][-phone] | P5.04 Picture | Figma's picture, the 18th of 61 (163:3703) | lang day phone
     if let Some(state) = asked.state("#picture-", "full") {
         return shown(view! { <crate::screens::picture::PicturePreview state=state /> });
     }

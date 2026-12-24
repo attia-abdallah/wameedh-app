@@ -2083,6 +2083,7 @@ tg-done = Done
 tg-added = { $name } added
 tg-waits = Added. The media team checks the name before it shows
 tg-failed = The tag didn’t save. Try again. Error { $code }
+tg-off-this = Take off this picture
 tg-remove = Take { $name } off the picture
 gn-count = { $n ->
     [one] 1 name typed by guests

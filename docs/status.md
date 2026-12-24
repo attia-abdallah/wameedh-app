@@ -2,7 +2,7 @@
 
 Read this first. Short on purpose; the main session updates it at every commit, merge, agent start and agent stop (agents report, they don't edit it). Details: `docs/for-abdallah.md`; every frame: `docs/build-ledger.md`.
 
-**Updated:** 24 Dec 2026, just after midnight.
+**Updated:** 24 Dec 2026, morning.
 
 ## Merged and live
 - Phase 0, and phase 1 except the leftovers below.
@@ -11,19 +11,20 @@ Read this first. Short on purpose; the main session updates it at every commit, 
 - Database tests on this PC: `python tools/db-tests.py` (every migration and test, about 20 seconds; the online ones stay).
 - Folders in Media (P5.15): make, edit, delete, one inside another, their people, All's filter, Upload. Replaced, deleted and refused files go to the Drive's trash. A deleted account keeps everything it did.
 - Any member as photographer, and "Specific people" for who can see a picture (P5.02, P5.03, P5.04).
-- Last migrations applied (24 Dec): `media_folders`, `deleted_accounts_stay`, `server_files`, `media_photographer`, `media_seen_by` (20261227010000). Last code pushed and green: `3aef138`. Not tried yet: a real file leaving the real Drive, a real account deletion, an upload for specific people.
+- Contacts (P7.04 to P7.06): the list, a contact's page, adding and editing, groups, sharing with people, files.
+- Last migrations applied (24 Dec): up to `media_seen_by` (20261227010000), then `contacts_book`, `contacts_write`, `contacts_files` (20261230120000). Last code pushed and green: `c5a70a8`. Not tried yet: a real file leaving the real Drive, a real account deletion, an upload for specific people, a contact's file.
 
 ## Being built now
 | Who | Phase, screen | Branch | Folder |
 |---|---|---|---|
-| Main session | Contacts merged and pushed, checks running; then its migrations, in order: `contacts_book` (20261230100000), `contacts_write` (20261230110000), `contacts_files` (20261230120000). Next: Media's ⋯ pages as redrawn | `main` | the main folder |
+| Main session | Being pushed: Media's ⋯ pages beside the album list, menus in dialogs fixed everywhere, a tagged person's sheet (P5.11). Next: the pictures someone is tagged in (R127), then phase 5's French and Frostlight checks | `main` | the main folder |
 | Agent A | Phase 9, Logistics: started 23 Dec, P9.01 Inventory checked and approved, the item page, adding and editing and categories are built, last checks running; then the inventory is merged | `worktree-agent-a70395a2a8cbb73a7` | `.claude/worktrees/agent-a70395a2a8cbb73a7` |
-| Agent B | Phase 7: Contacts (P7.04, P7.05, P7.06) checked and approved; "A file" done too (5bc4a3b), stopped until Contacts is merged. After it: Archive, Timetables; tasks, meetings, Inbox (P2.14) last. Its migration takes the club-wide contacts power from Sponsoring and External relations: nobody held either title on 23 Dec, look again before applying | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
+| Agent B | Phase 7: Contacts is live. Now sharing a contact with a title and writing a new group from the form (abdallah, 24 Dec), merged by themselves; then Archive, Timetables; tasks, meetings, Inbox (P2.14) last | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
 
 Migration dates: main 24 to 29 Dec 2026, agent B 30 Dec, agent A 31 Dec (`2026MMDD…`). Database test numbers: main 100 and up, agent A 80 to 89, agent B 90 to 99. Dev server ports: main 1420, agent A 1430, agent B 1440.
 
 ## Half done
-- **Phase 5, still to do after Folders:** Media's ⋯ pages as redrawn (tags to confirm, no posts, upload limits beside the album list on PC); search from a tagged person; French and Frostlight checks of the whole phase; Figma leftovers.
+- **Phase 5, still to do after Folders:** the pictures someone is tagged in (R127); French and Frostlight checks of the whole phase; Figma leftovers.
 - **Phase 1 leftovers:** a question's picture, session files, editors for session content and instructors, a few Figma frames.
 
 ## Waits for abdallah

@@ -1,6 +1,7 @@
 //! P5.09 Tags to confirm (PC 166:4914, phone 166:5870): the names guests typed, each with
 //! its picture. Pick who it is and Confirm, or Drop it. When only one person fits what was
-//! typed, they are already picked. Opens from Media's ⋯ menu.
+//! typed, they are already picked. Opens from Media's ⋯ menu, beside the albums on PC
+//! (24 Dec): what was typed is over the box, so it reads whole.
 
 use std::collections::HashMap;
 
@@ -11,10 +12,10 @@ use wameedh_supa::media::{GuestName, Tile};
 use wameedh_supa::people::FoundPerson;
 
 use crate::app::Ui;
-use crate::controls::{Button, ButtonKind, IconButton, Sheet, SkeletonRow};
+use crate::controls::{Button, ButtonKind, Sheet, SkeletonRow};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
-use crate::screens::media::{MediaTile, Thumbs};
+use crate::screens::media::{MediaTile, PaneHead, Thumbs};
 use crate::screens::no_posts::Finder;
 use crate::screens::tagging::PersonSearch;
 use crate::shared::load::{Load, load_error};
@@ -114,17 +115,19 @@ pub fn GuestNames(
         view! {
             <article class="gn-row">
                 <MediaTile tile=tile thumbs=thumbs />
-                <div class="gn-text">
-                    <h2 class="t-body-strong">{typed}</h2>
-                    <p class="t-caption">{from}</p>
-                </div>
-                <div class="field gn-who">
-                    <span class="field-label t-label">{tr("gn-who")}</span>
-                    <button type="button" class="field-box gn-box t-body"
-                        on:click=move |_| { choosing.set(Some(id.get_value())); open.set(true) }>
-                        <span>{move || who.get().map_or_else(|| t(ui.lang.get(), "gn-choose", None), |p| p.name)}</span>
-                        <IconView icon=Icon::ChevronDown size=20 />
-                    </button>
+                <div class="gn-who">
+                    <div class="gn-text">
+                        <h3 class="t-body-strong">{typed}</h3>
+                        <p class="t-caption">{from}</p>
+                    </div>
+                    <div class="field">
+                        <span class="field-label t-label">{tr("gn-who")}</span>
+                        <button type="button" class="field-box gn-box t-body"
+                            on:click=move |_| { choosing.set(Some(id.get_value())); open.set(true) }>
+                            <span>{move || who.get().map_or_else(|| t(ui.lang.get(), "gn-choose", None), |p| p.name)}</span>
+                            <IconView icon=Icon::ChevronDown size=20 />
+                        </button>
+                    </div>
                 </div>
                 <div class="gn-buttons">
                     <Button label=tr("gn-drop") kind=ButtonKind::Quiet
@@ -158,14 +161,8 @@ pub fn GuestNames(
     }
     };
     view! {
-        <div class="gn" class:gn-phone=phone>
-            <nav class="auth-nav give-nav">
-                <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
-            </nav>
-            <div class="gn-head">
-                <h1 class=if phone { "t-large-title" } else { "t-title" }>{tr("md-tags")}</h1>
-                {move || (!phone).then(count).flatten().map(|c| view! { <p class="t-label-regular">{c}</p> })}
-            </div>
+        <section class=if phone { "gn gn-phone" } else { "gn md-album md-album-pc" }>
+            <PaneHead title=tr("md-tags") phone=phone on_back=on_back line=Signal::derive(count) />
             {banner}
             {list}
             <Sheet open=open title=tr("gn-who") form=true tall=true>
@@ -177,7 +174,7 @@ pub fn GuestNames(
                         open.set(false);
                     }) on_enter=Callback::new(|_| ()) />
             </Sheet>
-        </div>
+        </section>
     }
 }
 
@@ -185,8 +182,6 @@ pub fn GuestNames(
 #[cfg(debug_assertions)]
 #[component]
 pub fn GuestNamesPreview(state: String) -> impl IntoView {
-    use crate::screens::shell::{PcShell, Tool, use_pc};
-    let pc = use_pc();
     let mut list: Vec<GuestName> = serde_json::from_value(serde_json::json!([
         { "id": "a", "typed": "Mehdi from the robotics team", "item": "11.n", "kind": "picture", "album": "Roboko 2026",
           "day": "2026-11-21", "guess": { "id": "m", "name": "Mehdi Saadi" } },
@@ -217,10 +212,7 @@ pub fn GuestNamesPreview(state: String) -> impl IntoView {
         }
     };
     view! {
-        <Show when=move || pc.get() fallback=move || view! { <div class="edit-phone">{screen(true)}</div> }>
-            <PcShell expanded=RwSignal::new(true)
-                tools=Signal::stored(vec![Tool::People, Tool::WorkshopManagement, Tool::CheckIn, Tool::Media, Tool::Logistics])
-                selected=RwSignal::new("media")>{screen(false)}</PcShell>
-        </Show>
+        <crate::screens::media::MediaPreview state="full".into() album=false
+            pane=Some(Callback::new(move |phone| screen(phone).into_any())) />
     }
 }

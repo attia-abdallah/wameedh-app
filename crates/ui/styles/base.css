@@ -4,6 +4,9 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+/* Scrollbars belong to the app: thin, in the stroke colour, no track (abdallah, 24 Dec). */
+* { scrollbar-width: thin; scrollbar-color: var(--stroke) transparent; }
+
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 html, body { min-height: 100%; }
