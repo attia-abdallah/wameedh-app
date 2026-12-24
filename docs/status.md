@@ -2,7 +2,7 @@
 
 Read this first. Short on purpose; the main session updates it at every commit, merge, agent start and agent stop (agents report, they don't edit it). Details: `docs/for-abdallah.md`; every frame: `docs/build-ledger.md`.
 
-**Updated:** 24 Dec 2026, midday.
+**Updated:** 24 Dec 2026, afternoon.
 
 ## Merged and live
 - Phase 0, and phase 1 except the leftovers below.
@@ -17,17 +17,18 @@ Read this first. Short on purpose; the main session updates it at every commit, 
 - Logistics' inventory (P9.01, P9.02, P9.03, P9.08): the list and grid, an item, adding and editing, its photo, writing off, categories.
 - The picture or GIF between a form's questions (P1.20, P1.21): live, migration applied (24 Dec).
 - A close button (X, Esc) on the side panels, Select all for each section of powers, the code emails in white (abdallah pastes them into Supabase: step 0b).
+- Official papers (P7.07, P7.08): the lists, a paper, its scans and camera, what they answered.
 - Ayoub's stock (24 Dec): 136 items, 134 photos (on the Drive) and 25 loans copied from his live database, counts compared, all equal. The loans stay; new ones are entered in the app. Private copy, mapping and photos in `local/ayoub-export-2026-12-24/` (`adapt.py`).
-- Last migrations applied (24 Dec): up to `logistics_categories` (20261231110000), and `question_pictures` (20270101090000). Not tried yet: a real file leaving the real Drive, a real account deletion, an upload for specific people, a contact's file, a question's picture.
+- Last migrations applied (24 Dec): up to `logistics_categories` (20261231110000), and `question_pictures` (20270101090000). Not tried yet: a real file leaving the real Drive, a real account deletion, an upload for specific people, a contact's file, a question's picture, a paper's scan.
 
 ## Being built now
 | Who | Phase, screen | Branch | Folder |
 |---|---|---|---|
 | Main session | Phase 2, Running workshops: starting with Applications (P2.01 to P2.04), then results to send, groups and teams, check-in, attendance, messages, reminders, the workshop team | `main` | the main folder |
 | Agent A | Phase 9, Logistics: the Inventory is live; now Loans (P9.04 to P9.07, P9.09), then your points of 24 Dec (Categories into the ⋯, own fields in the panel, field names offered, Add more, a number to type in Write off and its one-line meaning), then Add from a file (P9.10) | `worktree-agent-a70395a2a8cbb73a7` | `.claude/worktrees/agent-a70395a2a8cbb73a7` |
-| Agent B | Phase 7: Contacts is live, sharing with titles and new groups too. Official papers' list (P7.07) checked and approved, on the branch; now adding a paper, scans and status (P7.08), then the Archive is merged; then Timetables; tasks, meetings, Inbox (P2.14) last | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
+| Agent B | Phase 7: Contacts and Official papers are merged; now Timetables (P7.09 to P7.11), first screen to be checked; then tasks, meetings, Inbox (P2.14), P7.12 | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
 
-Migration dates: main 24 to 29 Dec 2026, agent B 30 Dec, agent A 31 Dec (`2026MMDD…`). Database test numbers: main 100 and up, agent A 80 to 89, agent B 90 to 99. Dev server ports: main 1420, agent A 1430, agent B 1440.
+Migration dates: main 2 Jan 2027 and on (`20270102…`), agent B 30 Dec, agent A 31 Dec 2026. Database test numbers: main 100 and up, agent A 80 to 89, agent B 90 to 99. Dev server ports: main 1420, agent A 1430, agent B 1440.
 
 ## Half done
 - **Phase 5, still to do:** Figma leftovers.

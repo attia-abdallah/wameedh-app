@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(51);
+select plan(54);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
 select ('00000000-0000-7000-8000-0000000095' || n)::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated',
@@ -99,6 +99,19 @@ select is(public.paper_scans_unused('00000000-0000-7000-8000-000000009504'),
   jsonb_build_array(jsonb_build_object('id', pg_temp.file('b95'), 'file', 'b95')), 'the one taken off goes to the trash');
 select is(public.paper_scans_unused('00000000-0000-7000-8000-000000009504', array[pg_temp.file('b95'), pg_temp.file('d95')], true), '[]'::jsonb, 'once there');
 select ok(pg_temp.file('b95') is null and pg_temp.file('d95') is not null, 'it is forgotten, not what someone else just sent');
+
+-- Who added a paper opens its scan while they hold the power, not after.
+select ok(public.paper_scan_add('00000000-0000-7000-8000-000000009504',
+  '{"drive_id": "e95", "name": "e.jpg", "mime": "image/jpeg", "size": 400000}') is not null, 'who only adds sends a scan');
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "00000000-0000-7000-8000-000000009504", "role": "authenticated"}';
+do $$ begin perform pg_temp.saves(null, 'Later 95', true, array['e95']); end $$;
+set local role service_role;
+select ok(public.paper_scan_opens('00000000-0000-7000-8000-000000009504', pg_temp.file('e95')), 'and opens it in the paper they added');
+reset role;
+delete from public.person_powers where person = '00000000-0000-7000-8000-000000009504';
+set local role service_role;
+select ok(not public.paper_scan_opens('00000000-0000-7000-8000-000000009504', pg_temp.file('e95')), 'not once the power is taken away');
 
 -- A deleted account keeps its papers and their scans.
 reset role;

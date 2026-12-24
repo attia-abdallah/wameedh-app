@@ -262,8 +262,8 @@ comment on function public.paper_scan_add(uuid, jsonb) is 'P7.08: records a scan
 revoke all on function public.paper_scan_add(uuid, jsonb) from public, anon, authenticated;
 grant execute on function public.paper_scan_add(uuid, jsonb) to service_role;
 
--- Whether this person may open it: they read the archive, they added its paper, or they just
--- sent it.
+-- Whether this person may open it: they read the archive, they added its paper and still have
+-- the power to, or they just sent it.
 create function public.paper_scan_opens(viewer uuid, file uuid)
 returns boolean
 language sql
@@ -276,7 +276,8 @@ as $$
       left join public.papers p on p.id = s.paper
      where s.file = paper_scan_opens.file and not s.dropped
        and case when s.paper is null then f.owner = paper_scan_opens.viewer
-                else p.added_by = paper_scan_opens.viewer
+                else (p.added_by = paper_scan_opens.viewer
+                      and coalesce(app.holds(paper_scan_opens.viewer, 'archive', true, null), false))
                      or coalesce(app.holds(paper_scan_opens.viewer, 'archive', false, null), false) end);
 $$;
 comment on function public.paper_scan_opens(uuid, uuid) is 'P7.08: whether this person may open a paper''s scan; the server asks.';

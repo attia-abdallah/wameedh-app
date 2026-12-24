@@ -18,14 +18,37 @@ His live database was read once, without changing anything in it, and copied to 
 - **Left:** Supabase keeps its own copy, and only you can paste into it. See "Steps only you can do", 0b.
 - **Press to copy the code:** an email can't run anything, so no button in it can copy. What exists: the code leads the subject, so it is in the notification and Gmail and phones can offer to copy it (step 0), and in the email it is alone in its box, so a long press selects it whole. A button could only open a web page that copies; that is one more step, and it teaches people to press links in code emails, which is how accounts get stolen. My advice: don't.
 
+## Official papers (24 Dec): built, to review
+Manage, Official papers: what the club hands in to the school, and what it answers (P7.07, P7.08).
+- **Two lists:** Followed (it waits, was accepted or refused) and Kept (nothing to wait for), by academic year, September to August. "Waiting 13 days" counts from the day it was handed in.
+- **A paper:** its scans, who it went to, who sent it with the title they held that day, what happened since. Its ⋯ has Edit, Save as PDF and Delete.
+- **Scans:** on a phone with the camera, page by page, or an upload; on PC an upload. They go to the club's Drive. "Save as PDF" joins them into one file, when all of them are pictures.
+- **Write a reminder:** the app writes the text, you copy it or open it in your mail app. The app sends nothing by itself.
+- **Who sees what:** the archive power (view) sees every paper; with edit alone, a person sees only the papers they added. The same goes for opening a scan.
+- **Deleting a paper** sends its scans to the Drive's trash. A paper changed from Followed to Kept loses its status and who it went to.
+- **Figma, P7 page:** the missing frames drawn (PC forms, the ⋯, edit, an opened scan, offline, camera blocked) in the three languages; Arabic and French words corrected; "Secretary" is الأمين العام; Followed and Kept are words over a line, as in Contacts.
+- **Not tried yet:** a real scan on the real Drive, a real phone's camera and its permission, the mail app opening from the installed apps.
+
 ## Phase 2 (you, 24 Dec: "take phase 2 yourself"): what is built, and what waits
 - **I build phase 2, Running workshops,** starting now: applications (review, accept, waitlist, decline, results to send), groups and teams, check-in with the camera or by hand, attendance, messages, reminders and their answers, the workshop team, the workshop's activity, emailing people, notifications.
+- **Two things you asked for on 24 Dec, built together with Applications (Figma first):**
+  - **The status page says clearly that you're waiting.** You: "wdym reviewed by admin, u might think it has been done". You're right: the step not reached yet reads "Reviewed by the organisers", as if it had happened. While nobody has decided, it will read **"Waiting for the organisers to review it"**. Once they have, the line becomes **"Reviewed"** with its day, and the light moves down the trace to it. If results are held, Reviewed shows but not the result: that comes when the results are sent.
+  - **Add someone to the people who applied.** The app admin, or whoever decides on that workshop's applications, opens Applications, Add someone, finds the person, then fills the form for them or skips it. On their side it is as if they had applied: the workshop shows their application and its status. The workshop's Activity says who added them. Skipped, their page says "Added without the form" to the reviewers. It works after applications close too. For someone with an account only.
 - **Not made now, kept here for later:**
   - **Telegram:** linking your account (P2.16), the club's groups filled by the bot (P2.21), and "also send on Telegram" in a message (P2.09). They need a bot that only you can create (BotFather, free). Until then nothing about Telegram shows in the app.
   - **Discord:** linking your account (P2.22), and the teams' channels (P6.15, P6.16). They need the club's server and a Discord app, which only you can create (free).
   - **GitHub:** linking your account (P2.20). It is for projects with a repository, and projects are phase 6.
 - **The Inbox (P2.14)** stays with phase 7. Phase 2 is built without it and connected once it is merged.
 - **The agents get another phase when they finish.** Phases 3 (Learning space), 4 (Certificates) and 8 (People) need phase 2; phase 6 (Club and projects) is the only one that doesn't, and it stays last (you, 24 Dec: "i rather have agents wait then work on phase 6"). **Certificates (phase 4) go to an agent (you, 24 Dec):** the first one to finish. It starts with the certificate design (P4.01), which doesn't rely on phase 2; the certificates themselves come once attendance and the workshop team are merged, and what shows a workshop's tasks (P4.08) once phase 3 is. The next agent to finish gets phase 3, then 8, each once what it needs is merged; until then it waits.
+
+## Your own field: its kind, and text that grows (you, 24 Dec): next, right after this push
+You: "it only is one line, shouldn't it auto transform into a long text field", and "it does not allow me to decide its type". Your own rule R78 already asks for it (a fact, a link, a file, a person, a number, a text block), and each section had made its own smaller version.
+- **The same "Add a field" everywhere:** Official papers, Logistics, Contacts and every form that has it from now on work the same way (drawn once in Figma's components). Only the tool is the same: **a field you add belongs to that one paper, item or contact,** and shows nowhere else.
+- **Text grows by itself:** it starts on one line and gets taller as you write or paste, so a description or a paper's whole transcript fits. There is no "short or long" to choose: the app does it.
+- **You choose the kind when adding it:** Text, Number, Date, Link, Yes or no, One choice (you write the choices), File, Person. The form builder's other kinds (scales, grids) stay in forms people answer: they ask a question, they don't note a fact.
+- **Changing the kind** later keeps what was written when it still makes sense, and asks before dropping it otherwise.
+- File and Person come where that section can already store them; the other kinds come everywhere first.
+- What you added until now stays as it is, as Text, Date or Link.
 
 ## A close button on the side panels, and Select all for powers (you, 24 Dec): built
 - **You asked if the panel needs something to close it: yes.** Clicking empty space can't be guessed, and can't be done from the keyboard. Now there is an X in the panel's top corner, and Esc; empty space still works. If a menu is open, or you are typing, Esc doesn't close the panel. Written in the design rules (18.2).
@@ -833,6 +856,14 @@ To check in the app (app.wameedh.tech updates by itself a few minutes after CI p
 - **Preparation tickets sent by hand:** written into the vision (7.2); drawn in Figma and built 21 Dec (P1.12, P1.22).
 
 ## First to tackle after the plan (you, 15 Dec)
+- **Applying to join the club (you, 24 Dec): missing from the plan.** Your vision speaks of it (6.5, and results held together, R134), but no screen was ever drawn and no phase has it. What you want:
+  - The app admin opens or closes applications to join the club, with a form of their own if they want one (the same form builder as for workshops).
+  - Applications are read and accepted or declined one by one or several at once, like a workshop's. **Accepting gives the Member title.**
+  - In People, you see who has an application waiting, and decide from their page too (the "Waiting on them" section you asked for).
+  - My proposal: it goes in **phase 8 (People)**, not after everything, because it reuses the applications screens of phase 2. Drawn in Figma first.
+- **A media folder for an event (you, 24 Dec).** Making a folder, you can say it is for an event: pick the event or type its name, and give it a date. The folder takes the event's name. Today a folder has only a name and is tied to nothing.
+- **Anything with a date shows in the admins' timetable (you, 24 Dec).** An event's folder, a workshop, and other things given a date appear there on their day, for admins only, and a click opens them. To settle when we get to it: which kinds of things, and whether it is the Workshops week and month or the Timetables of phase 7.
+- **A new title's name in the three languages (you, 24 Dec).** Today a title you create has one name, shown the same in English, French and Arabic; only the built-in ones are translated. It will ask for English (needed), French and Arabic, and show the English one where a language is empty, as for workshops. The same when renaming one, and in the custom titles made while giving a title.
 - **People search: clicking a suggested name fills it in (you, 22 Dec).** "When we write in search a name, and I click on one of the suggested names, it auto fills it (like actually select the person)." Seen in Media, Don't want to appear in posts, Add a person: typing "sli" suggests Slimane. What happens today: the click does select Slimane (Save turns on once a reason is typed), but nothing shows it: the field still says "sli", the list stays open, and the highlight has the same colour as the dialog. How I read it, to confirm: after the click the field shows the full name, the list closes, and typing again starts a new search. The same in every people search that picks one person, including tagging people on pictures when it's built. Drawn in Figma first, then built.
 
 - ~~**Workshops: boxes by default, and a switch to the timetable (you, 21 Dec).**~~ Done 23 Dec, see "Workshops: All, Week or Month".
