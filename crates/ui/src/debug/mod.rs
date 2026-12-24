@@ -168,7 +168,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
         return shown(view! { <crate::screens::audit::AuditPreview state=state /> });
     }
     // address: #contacts-{full,organisations,writer,none,empty,loading,error,offline,blocked,group,club,options,groups,edit,noname,taken,failed,deleted}[-ar|-fr][-day][-phone] | P7.04 Contacts | Figma's people and organisations (291:37190) | lang day phone
-    // address: #contact-{full,options,company,long,readonly,shared,find,notshared,note,notenotsaved,delete,notdeleted,deletefiles,filenotopened,gone,loading,error,offline,new,filled,addpart,company2,parts,file,filerefused,noname,wrongemail,incomplete,sharewith,saving,notsaved,formoffline,saved,edit}[-ar|-fr][-day][-phone] | P7.05 A contact, P7.06 Add an entry | Samir Haddad and Brandt Algérie as Figma draws them (291:37191, 291:41491); from "new" on, the form | lang day phone
+    // address: #contact-{full,options,company,long,readonly,shared,sharedtitle,find,sharetitle,notshared,note,notenotsaved,delete,notdeleted,deletefiles,filenotopened,gone,loading,error,offline,new,filled,addpart,company2,parts,file,filerefused,noname,wrongemail,incomplete,sharewith,groupwritten,groupadded,saving,notsaved,formoffline,saved,edit}[-ar|-fr][-day][-phone] | P7.05 A contact, P7.06 Add an entry | Samir Haddad and Brandt Algérie as Figma draws them (291:37191, 291:41491); from "new" on, the form | lang day phone
     if let Some(state) = asked.state("#contact-", "full") {
         return shown(view! { <crate::screens::contacts::ContactsPreview state=state one=true /> });
     }
@@ -236,6 +236,10 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     // address: #picture-{full,member,unknown,loading,gone,saved,savedpeople,unsaved,offline,hidden,person,video,playing,lost,bad,tagadded,tagfound,tagguest,tagnobody,tagpeople,tagshort,tagtype,tagwaits}[-ar|-fr][-day][-phone] | P5.04 Picture | Figma's picture, the 18th of 61 (163:3703) | lang day phone
     if let Some(state) = asked.state("#picture-", "full") {
         return shown(view! { <crate::screens::picture::PicturePreview state=state /> });
+    }
+    // address: #my-pictures-{full,videos,loading,error,none}[-ar|-fr][-day][-phone] | P8.10 Your pictures and videos | Figma's three albums (375:60514, 375:60698) | lang day phone
+    if let Some(state) = asked.state("#my-pictures-", "full") {
+        return shown(view! { <crate::screens::my_pictures::MyPicturesPreview state=state /> });
     }
     // address: #names-{full,empty,confirmed,error,loading}[-ar|-fr][-day][-phone] | P5.09 Names guests typed | Figma's list | lang day phone
     if let Some(state) = asked.state("#names-", "full") {

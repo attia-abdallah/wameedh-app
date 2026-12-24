@@ -7,7 +7,7 @@ use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
-use wameedh_supa::contacts::{Book, Entry, Kind, Part, PartKind, Reader};
+use wameedh_supa::contacts::{Book, Entry, GroupTitle, Kind, Part, PartKind, Reader};
 
 use crate::app::Ui;
 use crate::controls::{
@@ -16,11 +16,10 @@ use crate::controls::{
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
-use crate::screens::contact_form::{Form, Picker, Sending, ShareSheet};
+use crate::screens::contact_form::{Form, Picker, Sending, ShareSheet, reader_line, reader_name};
 use crate::screens::contacts::{
     Avatar, EntryRow, capital, comma, day, groups_of, is_sponsoring, joined, ltr, whole,
 };
-use crate::screens::people::title_name;
 use crate::screens::public_profile::spaced_phone;
 
 /// What is being done to a contact: its form, and the sheets of its page.
@@ -374,7 +373,7 @@ pub fn ContactBody(
         ));
     }
     if !e.shared.is_empty() {
-        let who: Vec<_> = e.shared.iter().map(|r| r.name.clone()).collect();
+        let who: Vec<_> = e.shared.iter().map(|r| reader_name(lang, r)).collect();
         let who = who.join(comma(lang));
         let one = e.clone();
         around.push(match e.edit {
@@ -476,7 +475,11 @@ pub fn ContactGone(on_back: Callback<()>) -> impl IntoView {
 /// The sheets of a contact's page: who it is shared with, a note, deleting it. The picker is
 /// the form's too.
 #[component]
-pub fn ContactSheets(doing: Doing, acts: Acts) -> impl IntoView {
+pub fn ContactSheets(
+    doing: Doing,
+    acts: Acts,
+    #[prop(into)] titles: Signal<Vec<GroupTitle>>,
+) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |id: &'static str| Signal::derive(move || t(ui.lang.get(), id, None));
     let form = doing.form;
@@ -508,13 +511,7 @@ pub fn ContactSheets(doing: Doing, acts: Acts) -> impl IntoView {
         doing.of.with(|e| {
             e.shared
                 .iter()
-                .map(|r| {
-                    let title = r
-                        .title
-                        .as_ref()
-                        .map(|n| title_name(lang, r.builtin.as_deref(), n));
-                    value(r.name.clone(), title)
-                })
+                .map(|r| value(reader_name(lang, r), reader_line(lang, r)))
                 .collect::<Vec<_>>()
         })
     };
@@ -549,7 +546,7 @@ pub fn ContactSheets(doing: Doing, acts: Acts) -> impl IntoView {
         t(ui.lang.get(), key, None)
     });
     view! {
-        <ShareSheet picker=doing.picker on_done=picked />
+        <ShareSheet picker=doing.picker titles=titles on_done=picked />
         <Sheet open=doing.readers_open title=tr("ct-shared") form=true wide=true>
             <div class="ct-sheet">
                 <p class="t-caption">{who_may}</p>

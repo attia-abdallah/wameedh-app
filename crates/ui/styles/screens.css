@@ -2203,6 +2203,25 @@ button.ct-value-link:disabled { cursor: default; }
 .ct-box { flex: none; margin-inline: 13px; }
 .ct-box-on { background: var(--accent); box-shadow: none; color: var(--on-accent); }
 
+/* P8.10 Your pictures and videos (phone 375:60514, PC 375:60698): albums one under the other,
+   three squares across on a phone, 150 px squares on PC. */
+.mp { display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; min-inline-size: 0; padding: 0 var(--space-16) var(--space-16); }
+.mp > .auth-nav { margin-inline: calc(-1 * var(--space-16)); margin-block-end: -16px; }
+.mp-title, .mp-head h2, .mp-head p, .mp-bar p { margin: 0; }
+.mp-title-row { display: flex; align-items: center; gap: var(--space-8); }
+.mp-title-row > .icon-btn { flex: none; margin-inline-start: -12px; }
+.mp-bar { display: flex; flex-direction: column; gap: var(--space-8); }
+.mp-bar p, .mp-head p { color: var(--copy); }
+.mp-album { display: flex; flex-direction: column; gap: var(--space-8); }
+.mp-head { display: flex; flex-direction: column; gap: 2px; }
+.mp-loading { display: flex; flex-direction: column; gap: 20px; }
+.mp-wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.mp-square { aspect-ratio: 1; background: var(--raised); }
+.mp .md-tile, .mp-square { border-radius: 4px; }
+.mp-pc { flex: 1; overflow-y: auto; padding: var(--space-32) var(--space-40) var(--space-24); }
+.mp-pc .mp-bar { flex-direction: row; align-items: center; gap: var(--space-32); }
+.mp-pc .mp-wall { grid-template-columns: repeat(auto-fill, 150px); }
+
 /* Phase 9, Logistics.
    P9.01 Inventory (334:41932): the heading, the filters and the table on the page, 12
    between them, the picked item in a 400 panel on Surface; each side scrolls by itself. */

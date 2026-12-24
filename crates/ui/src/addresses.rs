@@ -29,6 +29,9 @@ pub enum Place {
     Item(String),
     ItemCategories,
     Tickets,
+    /// Your pictures and videos.
+    MyPictures,
+    MyPicture(String),
     Card,
     EditMe,
     LogIn,
@@ -87,6 +90,8 @@ impl Place {
             ["workshop-management", "archive"] => Place::WorkshopArchive,
             ["workshop-management", w] => Place::Draft(id(w)?),
             ["me", "tickets"] => Place::Tickets,
+            ["me", "pictures"] => Place::MyPictures,
+            ["me", "pictures", p] => Place::MyPicture(id(p)?),
             ["me", "card"] => Place::Card,
             ["me", "edit"] => Place::EditMe,
             ["media", "all"] => Place::AllPictures,
@@ -128,6 +133,8 @@ impl Place {
             Place::Item(id) => format!("/logistics/{id}"),
             Place::ItemCategories => "/logistics/categories".into(),
             Place::Tickets => "/me/tickets".into(),
+            Place::MyPictures => "/me/pictures".into(),
+            Place::MyPicture(id) => format!("/me/pictures/{id}"),
             Place::Card => "/me/card".into(),
             Place::EditMe => "/me/edit".into(),
             Place::LogIn => "/log-in".into(),
@@ -165,6 +172,8 @@ impl Place {
                 self,
                 Place::Profile(_)
                     | Place::Tickets
+                    | Place::MyPictures
+                    | Place::MyPicture(_)
                     | Place::Card
                     | Place::EditMe
                     | Place::DeleteAccount
@@ -211,6 +220,8 @@ mod tests {
             Place::Item(id()),
             Place::ItemCategories,
             Place::Tickets,
+            Place::MyPictures,
+            Place::MyPicture(id()),
             Place::Card,
             Place::EditMe,
             Place::LogIn,

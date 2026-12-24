@@ -10,10 +10,10 @@
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
-use wameedh_supa::contacts::{Book, Entry, Kind, Part, PartKind, Reader, Year};
+use wameedh_supa::contacts::{Book, Entry, GroupTitle, Kind, Part, PartKind, Reader, Year};
 
 use crate::app::Ui;
-use crate::controls::menu::{MANY_SEP, split_many};
+use crate::controls::menu::{MANY_SEP, OwnChoice, plain, split_many};
 use crate::controls::{
     Button, ButtonKind, IconButton, ListCard, ListRow, RowEnd, Select, SelectOption, Sheet,
     TextArea, TextField, UploadRow, UploadState, stopped, too_large,
@@ -158,6 +158,8 @@ pub struct Form {
     name: RwSignal<String>,
     /// Groups' ids, joined.
     groups: RwSignal<String>,
+    /// Names of groups written here, made with the contact; `groups` has them after `NEW`.
+    made: RwSignal<Vec<String>>,
     /// Groups it is in where this person doesn't write: they stay.
     kept: RwSignal<Vec<String>>,
     rows: RwSignal<Vec<Row>>,
@@ -220,6 +222,7 @@ impl Form {
             my_notes: RwSignal::new(Vec::new()),
             note: RwSignal::new(String::new()),
             shared: RwSignal::new(Vec::new()),
+            made: RwSignal::new(Vec::new()),
             tried: RwSignal::new(false),
             saving: RwSignal::new(false),
             failed: RwSignal::new(None),
@@ -292,6 +295,7 @@ impl Form {
         self.note.set(String::new());
         let phone = e.phone.as_deref().map(spaced_phone);
         self.shared.set(e.shared.clone());
+        self.made.set(Vec::new());
         self.tried.set(false);
         self.failed.set(None);
         let said = [
@@ -467,11 +471,17 @@ impl Form {
     /// The contact as written, and this person's notes on it.
     pub fn written(&self) -> Written {
         untrack(|| {
+            let (new, groups): (Vec<_>, Vec<_>) = self
+                .groups
+                .with(|g| split_many(g))
+                .into_iter()
+                .partition(|g| g.starts_with(NEW));
             let mut e = Entry {
                 id: self.id.get(),
                 kind: self.kind.get(),
                 name: self.name.get().trim().into(),
-                groups: self.groups.with(|g| split_many(g)),
+                groups,
+                new_groups: new.iter().map(|g| g[NEW.len()..].into()).collect(),
                 shared: self.shared.get(),
                 ..Entry::default()
             };
@@ -527,6 +537,21 @@ impl Form {
     }
 }
 
+/// Starts a group's name among the ids of groups: it has none yet.
+const NEW: &str = "+";
+
+/// Whether these name the same group, as the database compares them.
+fn same_name(a: &str, b: &str) -> bool {
+    a.trim().to_lowercase() == b.trim().to_lowercase()
+}
+
+/// The name typed for a group, when it can be one and none of these has it.
+fn new_group(typed: &str, there: &[SelectOption]) -> Option<String> {
+    let name = typed.trim();
+    let fits = (1..=80).contains(&name.chars().count());
+    (fits && !there.iter().any(|o| same_name(&o.label, name))).then(|| name.to_string())
+}
+
 /// A field with ✕ beside it.
 #[component]
 fn Removable(name: Signal<String>, on_remove: Callback<()>, children: Children) -> impl IntoView {
@@ -568,7 +593,7 @@ pub fn ContactForm(
     });
     let options = Signal::derive(move || {
         let lang = ui.lang.get();
-        book.with(|b| {
+        let mut all = book.with(|b| {
             b.iter()
                 .flat_map(|b| &b.groups)
                 .filter(|g| g.write)
@@ -577,9 +602,56 @@ pub fn ContactForm(
                     label: group_name(lang, g.builtin.as_deref(), &g.name),
                 })
                 .collect::<Vec<_>>()
-        })
+        });
+        all.extend(form.made.get().into_iter().map(|name| SelectOption {
+            value: format!("{NEW}{name}"),
+            label: name,
+        }));
+        all
     });
     let writes = Memo::new(move |_| !options.with(Vec::is_empty));
+    // A group says who reads and writes, so only the app admin writes a new one here.
+    let admin = Memo::new(move |_| book.with(|b| b.as_ref().is_some_and(|b| b.manage.is_some())));
+    let own_group = OwnChoice {
+        offer: Callback::new(move |typed: String| {
+            let lang = ui.lang.get();
+            if !admin.get() {
+                return None;
+            }
+            let mut a = FluentArgs::new();
+            a.set("name", options.with(|o| new_group(&typed, o))?);
+            let who = t(lang, "ct-new-group-who", None);
+            Some(format!("{}\n{who}", t(lang, "ct-new-group", Some(&a))))
+        }),
+        add: Callback::new(move |typed: String| {
+            let name = typed.trim().to_string();
+            // Its own name, where the list shows it in another language.
+            let there = book.with_untracked(|b| {
+                let mut all = b.iter().flat_map(|b| &b.groups);
+                all.find(|g| g.write && same_name(&g.name, &name))
+                    .map(|g| g.id.clone())
+            });
+            let id = there.unwrap_or_else(|| {
+                form.made.update(|m| m.push(name.clone()));
+                format!("{NEW}{name}")
+            });
+            form.groups.update(|all| {
+                let mut picked = split_many(all);
+                if !picked.contains(&id) {
+                    picked.push(id);
+                }
+                *all = picked.join(MANY_SEP);
+            });
+        }),
+    };
+    let find_group = Signal::derive(move || {
+        let key = if admin.get() {
+            "ct-find-group"
+        } else {
+            "ct-search"
+        };
+        t(ui.lang.get(), key, None)
+    });
     let gives = Memo::new(move |_| {
         let mut ids = form.groups.with(|g| split_many(g));
         ids.extend(form.kept.get());
@@ -786,7 +858,7 @@ pub fn ContactForm(
         let lang = ui.lang.get();
         let names: Vec<_> = form
             .shared
-            .with(|s| s.iter().map(|r| r.name.clone()).collect());
+            .with(|s| s.iter().map(|r| reader_name(lang, r)).collect());
         match names.is_empty() {
             true => t(lang, "ct-nobody", None),
             false => names.join(comma(lang)),
@@ -827,8 +899,9 @@ pub fn ContactForm(
         {message}
         {kinds}
         <TextField label=tr("ct-name-must") value=form.name error=no_name autocomplete="off" />
-        <Show when=move || writes.get()>
-            <Select label=tr("ct-groups") options=options value=form.groups error=no_group many=true />
+        <Show when=move || writes.get() || admin.get()>
+            <Select label=tr("ct-groups") options=options value=form.groups error=no_group many=true
+                search=find_group own=own_group />
         </Show>
         <For each=there key=|r| r.key let:r>{one(r)}</For>
         <Button label=tr("ct-add-part") kind=ButtonKind::Secondary
@@ -1056,9 +1129,43 @@ impl Picker {
     }
 }
 
-/// Shared with (291:41997): people are found by name, username or student ID, and ticked.
+/// What someone it is shared with is called; a title in the person's language.
+pub fn reader_name(lang: Lang, r: &Reader) -> String {
+    match r.everyone {
+        true => title_name(lang, r.builtin.as_deref(), &r.name),
+        false => r.name.clone(),
+    }
+}
+
+/// What tells who that is: a person's title, or that it is everyone who holds this one.
+pub fn reader_line(lang: Lang, r: &Reader) -> Option<String> {
+    if r.everyone {
+        return Some(t(lang, "ct-everyone", None));
+    }
+    let title = r.title.as_ref()?;
+    Some(title_name(lang, r.builtin.as_deref(), title))
+}
+
+/// The titles whose words hold every word typed, in this language or as they were written.
+fn titles_found(lang: Lang, titles: &[GroupTitle], typed: &str) -> Vec<Reader> {
+    let typed = plain(typed);
+    let words: Vec<_> = typed.split_whitespace().collect();
+    let all = titles.iter().cloned().map(Reader::from);
+    all.filter(|r| {
+        let said = [plain(&reader_name(lang, r)), plain(&r.name)];
+        !words.is_empty() && words.iter().all(|w| said.iter().any(|s| s.contains(w)))
+    })
+    .collect()
+}
+
+/// Shared with (291:41997, 994:87125): people are found by name, username or student ID,
+/// titles by their name, and ticked.
 #[component]
-pub fn ShareSheet(picker: Picker, on_done: Callback<Vec<Reader>>) -> impl IntoView {
+pub fn ShareSheet(
+    picker: Picker,
+    #[prop(into)] titles: Signal<Vec<GroupTitle>>,
+    on_done: Callback<Vec<Reader>>,
+) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |id: &'static str| Signal::derive(move || t(ui.lang.get(), id, None));
     let rows = move || {
@@ -1074,18 +1181,21 @@ pub fn ShareSheet(picker: Picker, on_done: Callback<Vec<Reader>>) -> impl IntoVi
                 );
                 all.into_iter()
                     .map(|r| {
-                        let title = r
-                            .title
-                            .as_ref()
-                            .map(|n| title_name(lang, r.builtin.as_deref(), n));
-                        (r, title)
+                        let line = reader_line(lang, &r);
+                        (r, line)
                     })
                     .collect()
             } else {
+                // Titles first: they are here at once, people come a moment later under them.
+                let typed = picker.finder.words.get();
+                let found = titles.with(|all| titles_found(lang, all, &typed));
+                let everyone = found.into_iter().map(|r| {
+                    let line = reader_line(lang, &r);
+                    (r, line)
+                });
                 let found = picker.finder.found.get();
-                found
-                    .into_iter()
-                    .map(|p| {
+                everyone
+                    .chain(found.into_iter().map(|p| {
                         let user = p.username.map(|u| ltr(&format!("@{u}")));
                         let reader = Reader {
                             id: p.id,
@@ -1093,7 +1203,7 @@ pub fn ShareSheet(picker: Picker, on_done: Callback<Vec<Reader>>) -> impl IntoVi
                             ..Reader::default()
                         };
                         (reader, user)
-                    })
+                    }))
                     .collect()
             };
         if all.is_empty() {
@@ -1110,6 +1220,15 @@ pub fn ShareSheet(picker: Picker, on_done: Callback<Vec<Reader>>) -> impl IntoVi
                 let on2 = on.clone();
                 let on3 = on.clone();
                 let who = r.clone();
+                let name = reader_name(lang, &r);
+                let avatar = match r.everyone {
+                    true => view! {
+                        <span class="past-avatar ct-avatar ct-avatar-tick" aria-hidden="true">
+                            <IconView icon=Icon::People size=18 />
+                        </span>
+                    }.into_any(),
+                    false => view! { <Avatar name=name.clone() class="ct-avatar-tick" /> }.into_any(),
+                };
                 view! {
                     <button type="button" role="checkbox" class="ct-tick" aria-checked=move || on().to_string()
                         on:click=move |_| picker.ticked.update(|t| {
@@ -1118,9 +1237,9 @@ pub fn ShareSheet(picker: Picker, on_done: Callback<Vec<Reader>>) -> impl IntoVi
                                 None => t.push(who.clone()),
                             }
                         })>
-                        <Avatar name=r.name.clone() class="ct-avatar-tick" />
+                        {avatar}
                         <span class="row-text">
-                            <span class="t-body">{r.name.clone()}</span>
+                            <span class="t-body">{name}</span>
                             {under.map(|u| view! { <span class="t-caption ct-tick-under">{u}</span> })}
                         </span>
                         <span class="check-box ct-box" class:ct-box-on=on2 aria-hidden="true">
@@ -1152,14 +1271,43 @@ pub fn ShareSheet(picker: Picker, on_done: Callback<Vec<Reader>>) -> impl IntoVi
             }.into_any())>
             <div class="ct-sheet">
                 {failed}
-                <TextField label=tr("past-find") value=picker.finder.words autocomplete="off" />
+                <TextField label=tr("ct-find-reader") value=picker.finder.words autocomplete="off" />
                 {rows}
             </div>
         </Sheet>
     }
 }
 
+/// Debug addresses: everyone in the media team.
+pub fn media_team() -> Reader {
+    Reader {
+        id: "media".into(),
+        name: "Media team".into(),
+        everyone: true,
+        title: None,
+        builtin: Some("media_team".into()),
+    }
+}
+
 impl Picker {
+    /// Debug addresses: a title and a person found, the title ticked (994:87125).
+    pub fn show_title(&self, lang: Lang) {
+        let (typed, name, user) = match lang {
+            Lang::Ar => ("فري", "فريد العربي", "farid.larbi"),
+            Lang::Fr => ("Méd", "Mohamed Larbi", "mohamed.larbi"),
+            Lang::En => ("Med", "Mohamed Larbi", "mohamed.larbi"),
+        };
+        self.finder.words.set(typed.into());
+        self.finder
+            .found
+            .set(vec![wameedh_supa::people::FoundPerson {
+                id: "larbi".into(),
+                name: name.into(),
+                username: Some(user.into()),
+            }]);
+        self.ticked.update(|t| t.push(media_team()));
+    }
+
     /// Debug addresses: two people found.
     pub fn show_found(&self, lang: Lang) {
         let ar = lang == Lang::Ar;
@@ -1203,6 +1351,7 @@ impl Form {
             name: say("Abdallah Attia", "عبد الله عطية"),
             title: Some("President".into()),
             builtin: Some("president".into()),
+            ..Reader::default()
         };
         let note = say(
             "Gives components rather than money. Wants a visit to the club room before saying yes.",
@@ -1344,6 +1493,7 @@ impl Form {
         match state {
             "wrongemail" => self.tried.set(true),
             "addpart" => self.parts_open.set(true),
+            "groupwritten" | "groupadded" => self.groups.set("sponsoring".into()),
             "saving" => self.saving.set(true),
             "notsaved" => self.failed.set(Some("D-500".into())),
             _ => {}
@@ -1474,5 +1624,66 @@ mod tests {
             form.year("26", "Sensors");
             assert!(!untrack(|| form.right(false)));
         });
+    }
+
+    #[test]
+    fn a_group_is_offered_when_none_has_that_name() {
+        let there = ["Sponsoring", "Élèves"].map(|l| SelectOption {
+            value: l.into(),
+            label: l.into(),
+        });
+        assert_eq!(new_group(" Alumni ", &there), Some("Alumni".into()));
+        assert_eq!(new_group("Sponsor", &there), Some("Sponsor".into()));
+        // As the database compares: capitals aside, accents not.
+        assert_eq!(new_group("sponsoring ", &there), None);
+        assert_eq!(new_group("élèves", &there), None);
+        assert_eq!(new_group("Eleves", &there), Some("Eleves".into()));
+        assert_eq!(new_group("  ", &there), None);
+        assert_eq!(new_group(&"a".repeat(81), &there), None);
+    }
+
+    #[test]
+    fn a_new_group_goes_with_the_contact() {
+        Owner::new().with(|| {
+            let form = Form::new();
+            form.add(None, Kind::Person, "");
+            form.made.set(vec!["Alumni".into(), "Unticked".into()]);
+            form.groups
+                .set(["g1".to_string(), format!("{NEW}Alumni")].join(MANY_SEP));
+            let e = form.written().0;
+            assert_eq!(
+                (e.groups, e.new_groups),
+                (vec!["g1".to_string()], vec!["Alumni".to_string()])
+            );
+            // Left without saving: the next one starts without it.
+            form.end();
+            form.add(None, Kind::Person, "");
+            assert!(untrack(|| form.made.get()).is_empty());
+        });
+    }
+
+    #[test]
+    fn titles_are_found_by_their_words() {
+        let titles = [
+            ("m", "Media team", Some("media_team")),
+            ("d", "Drivers", None),
+        ]
+        .map(|(id, name, builtin)| GroupTitle {
+            id: id.into(),
+            name: name.into(),
+            builtin: builtin.map(Into::into),
+        });
+        let found = |lang, typed: &str| -> Vec<String> {
+            let all = titles_found(lang, &titles, typed);
+            all.iter().map(|r| reader_name(lang, r)).collect()
+        };
+        assert_eq!(found(Lang::En, "tea med"), ["Media team"]);
+        assert_eq!(found(Lang::Fr, "equipe"), ["Équipe médias"]);
+        assert_eq!(found(Lang::Fr, "media team"), ["Équipe médias"]);
+        assert_eq!(found(Lang::Ar, "الإعلام"), ["فريق الإعلام"]);
+        assert_eq!(found(Lang::En, "e"), ["Media team", "Drivers"]);
+        assert!(found(Lang::En, " ").is_empty());
+        let line = reader_line(Lang::En, &media_team());
+        assert_eq!(line.as_deref(), Some("Everyone with this title"));
     }
 }

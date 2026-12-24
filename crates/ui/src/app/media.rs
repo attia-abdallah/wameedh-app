@@ -54,6 +54,8 @@ pub struct Section {
     pub open_rv: Callback<(Option<String>, Option<String>)>,
     pub pi: crate::screens::picture::Pictures,
     pub pi_screen: Screen,
+    /// The picture opened from somewhere else, whose way back is its own.
+    pub pi_from: Callback<(bool, Callback<()>), AnyView>,
     pub rv_open: RwSignal<Option<(Option<String>, Option<String>)>>,
     pub rv_screen: Screen,
     pub show_pi: Callback<String>,
@@ -672,15 +674,16 @@ pub fn start(
             ),
         },
     };
-    let pi_screen = move |phone: bool| {
+    let pi_from = move |phone: bool, on_back: Callback<()>| {
         view! {
             <PictureScreen pictures=pi phone=phone offline=offline
                 waiting=Signal::derive(move || rv.queue.with(|q| !q.is_empty()))
                 thumbs=md_thumbs large=rv_large originals=originals tagging=tagging on_change=pi_change on_go=show_pi
                 on_retry=Callback::new(move |_| if let Some(id) = pi.open.get_untracked() { show_pi.run(id) })
-                on_back=close_pi />
+                on_back=on_back />
         }
     };
+    let pi_screen = move |phone: bool| pi_from(phone, close_pi);
     let load_rv = move || {
         let Some((album, of)) = rv_open.get_untracked() else {
             return;
@@ -1285,6 +1288,7 @@ pub fn start(
         open_rv: Callback::new(move |(album, session)| open_rv(album, session)),
         pi,
         pi_screen: Callback::new(move |phone| pi_screen(phone).into_any()),
+        pi_from: Callback::new(move |(phone, back)| pi_from(phone, back).into_any()),
         rv_open,
         rv_screen: Callback::new(move |phone| rv_screen(phone).into_any()),
         show_pi,

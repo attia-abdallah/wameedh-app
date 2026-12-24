@@ -38,6 +38,22 @@ pub struct Tile {
     pub people: Vec<Tagged>,
 }
 
+/// P8.10: an album with the pictures and videos of it someone is tagged in.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct MyAlbum {
+    pub album: String,
+    /// "workshop", "event", "competition", "trip" or "folder".
+    pub kind: String,
+    pub name: String,
+    /// The session's number, when they are all from one.
+    #[serde(default)]
+    pub n: Option<u32>,
+    /// The days of the first and the last of them.
+    pub first: String,
+    pub last: String,
+    pub items: Vec<Tile>,
+}
+
 /// An album on Media: its line and its four newest.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 pub struct AlbumCard {
@@ -421,6 +437,12 @@ impl Supa {
     /// P5.16: every picture of the club this person sees, newest first.
     pub async fn media_all(&self, session: &Session) -> Result<Vec<Tile>, ErrorCode> {
         let v = self.rpc(session, "media_all", json!({})).await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P8.10: what this person is tagged in and may see, by album, newest first.
+    pub async fn my_pictures(&self, session: &Session) -> Result<Vec<MyAlbum>, ErrorCode> {
+        let v = self.rpc(session, "my_pictures", json!({})).await?;
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
     }
 

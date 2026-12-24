@@ -59,7 +59,7 @@ const ANSWERS = {
   workshop_tickets: [{ part: 'artwork', people: [{ id: 'u2', name: 'Amina Belkacem', title: 'Media team' }], sent: [] }], known_rooms: ['A103', 'B201'],
   media_home: { to_review: 1, hidden: 1, tags: 0, folders: [{ id: 'f1', name: card.name }, { id: 'f2', name: empty.name, parent: 'f1' }], albums: [album] },
   media_folders: { edits: true, folders: [card] }, save_folder: 'f3',
-  media_all: tiles, media_hidden: [{ album: 'a1', name: w.name, n: 1, items: tiles.slice(2) }], media_names: [], media_search: [],
+  media_all: tiles, my_pictures: [{ album: 'a1', kind: 'workshop', name: w.name, n: 1, first: '2026-12-06', last: '2026-12-06', items: tiles.slice(0, 2) }], media_hidden: [{ album: 'a1', name: w.name, n: 1, items: tiles.slice(2) }], media_names: [], media_search: [],
   media_album: { ...album, edits: true, to_review: 1, hidden: 1, days: [{ id: 's1', n: 1, day: '2026-12-06' }], items: tiles },
   'media_album f1': { ...album, id: 'f1', kind: 'folder', name: card.name, edits: true, to_review: 1, hidden: 1, days: [], items: tiles, folder: { ...card, path: [{ id: 'f1', name: card.name }], description: 'Every company that opened its doors.', inside: [empty], people: [{ id: 'u2', name: 'Amina Belkacem', tagged: true }] } },
   'media_album f2': { ...album, id: 'f2', kind: 'folder', name: empty.name, pictures: 0, videos: 0, strip: [], edits: true, days: [], items: [], folder: { ...empty, path: [{ id: 'f1', name: card.name }, { id: 'f2', name: empty.name }], inside: [], people: [] } },
@@ -73,14 +73,14 @@ const ANSWERS = {
   item_history: [{ kind: 'written_off', n: 1, note: 'Burnt at the open day', by: 'Test Admin', on: '2026-12-06' }, { kind: 'added', n: 16, on: '2026-10-08' }],
   item_save: { id: 'i1' }, item_add_to: { id: 'i2' }, item_category_save: { id: 'c1' },
   upload_limits: {}, audience_subjects: [], audience_count: 12, handover: { year: 2027, on_day: '2027-07-01', titles: [{ title: 't1', name: 'President', builtin: 'president', all_powers: true, now: [{ id: 'u2', full_name: 'Amina Belkacem' }] }] },
-  contacts_book: { limited: false, groups: [{ id: 'g1', name: 'Sponsoring', builtin: 'sponsoring', read: true, write: true, own: true }, { id: 'g2', name: 'Speakers', builtin: 'speakers', read: true, write: false }],
+  contacts_book: { limited: false, titles: [{ id: 't1', name: 'Media team', builtin: 'media_team' }], groups: [{ id: 'g1', name: 'Sponsoring', builtin: 'sponsoring', read: true, write: true, own: true }, { id: 'g2', name: 'Speakers', builtin: 'speakers', read: true, write: false }],
     entries: [{ id: 'c1', kind: 'person', name: 'Samir Haddad', edit: true, shared: [{id:'u3',name:'Rayan Haddad',title:'Media team',builtin:'media_team'}], role: 'partnerships', organisation: 'c2', organisation_name: 'Brandt', phone: '0661234567', email: 'samir@example.test', added_by: 'Amina Belkacem', added_on: '2026-12-07', groups: ['g1','g2'], notes: [{ id:'n2', mine:true, by:'Test Admin', on:'2026-12-06', body:'Call him' },{ id:'n1', by: 'Amina Belkacem', on: '2026-12-07', body: 'Wants a visit first' }] },
       { id: 'c2', kind: 'organisation', edit: true, name: 'Brandt', added_on: '2026-12-01', groups: ['g1'], years: [{ year: 2025, what: '40 000 DA' }] }],
     manage: { groups: [{ id: 'g1', name: 'Sponsoring', builtin: 'sponsoring', write_all: false, read: ['t2'], write: ['t2'] }], titles: [{ id: 't2', name: 'Robotics lead' }] } },
   profiles: { full_name: 'Test Admin', username: 'test.admin', phone: null, photo: null },
 };
 const SESSION = { access_token: 'sample', refresh_token: 'sample', expires_at: new Date(2026, 11, 7, 11, 0, 0).getTime() / 1000, user: { id: 'u1', email: 'test@example.test' } };
-const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'me', 'me/tickets', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
+const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'me', 'me/tickets', 'me/pictures', 'me/pictures/p1', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
   'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
   'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'logistics', 'logistics/i1', 'logistics/categories', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
 

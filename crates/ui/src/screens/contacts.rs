@@ -22,7 +22,7 @@ use crate::controls::{
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::pdf;
-use crate::screens::contact_form::ContactForm;
+use crate::screens::contact_form::{ContactForm, media_team};
 use crate::screens::contact_page::{Acts, ContactBody, ContactGone, ContactSheets, Doing};
 use crate::screens::media_export::{blob, csv};
 use crate::screens::past_years::initials;
@@ -828,6 +828,9 @@ pub fn Contacts(
         let id = picked.get()?;
         book.with(|b| Some(b.as_ref()?.entries.iter().find(|e| e.id == id).cloned()))
     });
+    let titles = Signal::derive(move || {
+        book.with(|b| b.as_ref().map(|b| b.titles.clone()).unwrap_or_default())
+    });
     let the_form = move || {
         view! {
             <ContactForm form=form book=book picker=doing.picker phone=phone offline=offline
@@ -873,7 +876,7 @@ pub fn Contacts(
         <GroupForm groups=groups
             titles=Signal::derive(move || book.with(|b| b.as_ref().and_then(|b| b.manage.clone())).unwrap_or_default().titles)
             on_save=on_save on_delete=on_delete />
-        <ContactSheets doing=doing acts=acts />
+        <ContactSheets doing=doing acts=acts titles=titles />
     };
 
     if phone {
@@ -1146,6 +1149,7 @@ fn sample(lang: Lang) -> Book {
         name,
         title: Some(title.into()),
         builtin: Some(builtin.into()),
+        everyone: false,
     };
     let yasmine = n("Yasmine Kaci", "ياسمين قاسي");
     let abdallah = n("Abdallah Attia", "عبد الله عطية");
@@ -1241,6 +1245,10 @@ fn sample(lang: Lang) -> Book {
     ];
     Book {
         limited: false,
+        titles: vec![
+            title("media", "Media team", Some("media_team")),
+            title("l", "Learning department", Some("learning")),
+        ],
         groups: all
             .iter()
             .map(|g| wameedh_supa::contacts::Group {
@@ -1465,6 +1473,37 @@ pub fn ContactsPreview(state: String, #[prop(optional)] one: bool) -> impl IntoV
     .into_any()
 }
 
+/// Debug addresses: opens the Groups box and types a name nobody has, `added` picks it.
+fn write_group(lang: Lang, added: bool) {
+    use wasm_bindgen::JsCast;
+    let one = |at: &str| document().query_selector(at).ok().flatten();
+    let press = move |at: &str| {
+        if let Some(e) = one(at).and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok()) {
+            e.click();
+        }
+    };
+    let later = |ms: u64, f: Box<dyn Fn()>| set_timeout(f, std::time::Duration::from_millis(ms));
+    later(100, Box::new(move || press(".ct-form .field-select")));
+    later(
+        300,
+        Box::new(move || {
+            let field = one(".menu-search, .sheet .menu-search");
+            if let Some(i) = field.and_then(|e| e.dyn_into::<web_sys::HtmlInputElement>().ok()) {
+                i.set_value(match lang {
+                    Lang::Ar => "الخريجون",
+                    _ => "Alumni",
+                });
+                if let Ok(typed) = web_sys::Event::new("input") {
+                    let _ = i.dispatch_event(&typed);
+                }
+            }
+        }),
+    );
+    if added {
+        later(400, Box::new(move || press(".menu-row-add")));
+    }
+}
+
 /// A contact's page or its form, in the state asked for.
 fn show_one(lang: Lang, book: &mut Book, look: Look, doing: Doing, state: &str) {
     use wameedh_supa::contacts::{Part, PartKind};
@@ -1530,6 +1569,16 @@ fn show_one(lang: Lang, book: &mut Book, look: Look, doing: Doing, state: &str) 
             look.picked.set(Some("nobody".into()));
             return;
         }
+        "sharetitle" => {
+            doing.share(&samir);
+            doing.picker.show_title(lang);
+        }
+        "sharedtitle" => {
+            let e = &mut book.entries[0];
+            e.shared.truncate(1);
+            e.shared.push(media_team());
+            doing.readers(e);
+        }
         "find" | "notshared" => {
             doing.share(&samir);
             if state == "notshared" {
@@ -1541,6 +1590,9 @@ fn show_one(lang: Lang, book: &mut Book, look: Look, doing: Doing, state: &str) 
         _ => {
             let (book, state) = (book.clone(), state.to_string());
             doing.form.show_state(lang, &book, &state);
+            if state.starts_with("group") {
+                write_group(lang, state == "groupadded");
+            }
             if state == "sharewith" {
                 doing.picker.start(Vec::new());
                 doing.picker.show_found(lang);

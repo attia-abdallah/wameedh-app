@@ -2291,8 +2291,21 @@ ct-a-note = A note
 ct-your-note = Your note, { $day }
 ct-remove = Remove { $name }
 ct-nobody = Nobody
+ct-find-reader = Name, username, student ID or title
+ct-everyone = Everyone with this title
+ct-find-group = Find or add a group
+ct-new-group = Add “{ $name }”
+ct-new-group-who = Who reads it is chosen in Groups
 ct-form-offline = You’re offline. What you write stays here; save it when you’re back
 ct-not-saved = Not saved. Everything you wrote is still here. Try again. Error { $code }
+
+# P8.10 Your pictures and videos
+mp-title = Your pictures and videos
+mp-days = { $from } to { $to }
+mp-error-offline = Your pictures didn’t load. Check your connection and try again. Error { $code }
+mp-error = Your pictures didn’t load. Try again in a moment. Error { $code }
+mp-none = You aren’t on any picture yet
+
 
 # Phase 9, Logistics
 # P9.01 Inventory
