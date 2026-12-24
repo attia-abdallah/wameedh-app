@@ -141,7 +141,7 @@ fn first_name(name: &str) -> &str {
     name.split_whitespace().next().unwrap_or(name)
 }
 
-fn value(label: String, v: impl IntoView + 'static) -> AnyView {
+pub(crate) fn value(label: String, v: impl IntoView + 'static) -> AnyView {
     view! {
         <div class="row">
             <span class="row-text"><span class="row-title t-body">{label}</span></span>

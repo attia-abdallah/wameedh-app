@@ -68,6 +68,10 @@ const ANSWERS = {
   media_item: { id: 'p1', kind: 'picture', name: 'IMG_1.jpg', by: 'Amina Belkacem', at: '2026-12-06 18:20', size: 2400000, shared_with: 'everyone', people: [], album: 'a1', album_kind: 'workshop', album_name: w.name, runs: true, edits: true, comments: [] },
   media_upload_form: { albums: [{ ...album, days: [], sessions: [] }], team: [{ id: 'u1', name: 'Test Admin' }], names: ['Amir T.'] },
   upload_limits: {}, audience_subjects: [], audience_count: 12, handover: { year: 2027, on_day: '2027-07-01', titles: [{ title: 't1', name: 'President', builtin: 'president', all_powers: true, now: [{ id: 'u2', full_name: 'Amina Belkacem' }] }] },
+  papers_book: { edit: true, limited: false, papers: [
+    { id: 'k1', title: 'Let 3 guests into IGEE', followed: true, recipient: 'The head of security', day: '2026-12-04', status: 'waiting', by: 'Amina Belkacem', title_name: 'Secretary', title_builtin: 'secretary', updates: [{ by: 'Amina Belkacem', on: '2026-12-04', at: '10:20', body: 'Handed in' }, { by: 'Amina Belkacem', on: '2026-12-06', at: '09:05', status: 'waiting' }] },
+    { id: 'k2', title: 'Material we asked for', followed: false, day: '2026-10-04', by: 'Amina Belkacem' },
+    { id: 'k3', title: 'Hall for the open day', followed: true, day: '2025-11-10', status: 'accepted' }] },
   contacts_book: { limited: false, titles: [{ id: 't1', name: 'Media team', builtin: 'media_team' }], groups: [{ id: 'g1', name: 'Sponsoring', builtin: 'sponsoring', read: true, write: true, own: true }, { id: 'g2', name: 'Speakers', builtin: 'speakers', read: true, write: false }],
     entries: [{ id: 'c1', kind: 'person', name: 'Samir Haddad', edit: true, shared: [{id:'u3',name:'Rayan Haddad',title:'Media team',builtin:'media_team'}], role: 'partnerships', organisation: 'c2', organisation_name: 'Brandt', phone: '0661234567', email: 'samir@example.test', added_by: 'Amina Belkacem', added_on: '2026-12-07', groups: ['g1','g2'], notes: [{ id:'n2', mine:true, by:'Test Admin', on:'2026-12-06', body:'Call him' },{ id:'n1', by: 'Amina Belkacem', on: '2026-12-07', body: 'Wants a visit first' }] },
       { id: 'c2', kind: 'organisation', edit: true, name: 'Brandt', added_on: '2026-12-01', groups: ['g1'], years: [{ year: 2025, what: '40 000 DA' }] }],
@@ -77,7 +81,7 @@ const ANSWERS = {
 const SESSION = { access_token: 'sample', refresh_token: 'sample', expires_at: new Date(2026, 11, 7, 11, 0, 0).getTime() / 1000, user: { id: 'u1', email: 'test@example.test' } };
 const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'me', 'me/tickets', 'me/pictures', 'me/pictures/p1', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
   'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
-  'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
+  'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'official-papers', 'official-papers/k2', 'official-papers/k3', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 const root = resolve(site);

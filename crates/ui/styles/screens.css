@@ -2221,3 +2221,14 @@ button.ct-value-link:disabled { cursor: default; }
 .mp-pc { flex: 1; overflow-y: auto; padding: var(--space-32) var(--space-40) var(--space-24); }
 .mp-pc .mp-bar { flex-direction: row; align-items: center; gap: var(--space-32); }
 .mp-pc .mp-wall { grid-template-columns: repeat(auto-fill, 150px); }
+
+/* P7.07 Official papers: Contacts' list and page (ct-), and what a paper has of its own. */
+.of-status { flex: none; color: var(--copy); }
+.of-waiting { color: var(--ink); }
+.of-actions { justify-content: flex-end; }
+.of .ct-one-note > div { display: flex; flex-direction: column; gap: var(--space-4); }
+.of-scans { display: flex; flex-wrap: wrap; gap: var(--space-12); }
+.of-scan { inline-size: 200px; block-size: 266px; border-radius: 4px; object-fit: cover; }
+.of .ct-page:has(.ct-form-bar) { padding-block-end: 72px; }
+.ct-phone .of-scan { inline-size: 150px; block-size: 200px; }
+.of .state-block p:empty { display: none; }

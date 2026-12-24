@@ -2326,3 +2326,38 @@ mp-days = du { $from } au { $to }
 mp-error-offline = Tes photos ne se sont pas chargées. Vérifie ta connexion et réessaie. Erreur { $code }
 mp-error = Tes photos ne se sont pas chargées. Réessaie dans un instant. Erreur { $code }
 mp-none = Tu n’es encore sur aucune photo
+
+# Documents officiels (P7.07)
+of-loading = Les documents chargent
+of-options = Options des documents officiels
+of-followed = Suivis
+of-kept = Conservés
+of-year = Année
+of-sent-line = Envoyé le { $day }
+of-kept-line = Conservé le { $day }
+of-waiting = En attente
+of-waiting-days = { $n ->
+    [one] En attente depuis 1 jour
+   *[other] En attente depuis { $n } jours
+}
+of-accepted = Accepté
+of-refused = Refusé
+of-limited = Tu vois les documents que tu as ajoutés.
+of-none = Aucun document cette année
+of-none-body = Scanne une demande quand tu la déposes, et suis sa réponse ici.
+of-none-kept = Rien de conservé cette année
+of-none-kept-body = Garde ici ce qui servira aux prochains bureaux, comme le matériel demandé en début d’année.
+of-error = Les documents n’ont pas chargé
+of-blocked = Documents officiels n’est pas pour toi
+of-gone = Ce document n’est pas là
+of-gone-body = Il a été supprimé, ou tu ne peux pas voir les archives. Erreur W-404
+of-remind = Écrire un rappel
+of-update = Mettre à jour le statut
+of-to = À
+of-sent-by = Envoyé par
+of-sent = Envoyé le
+of-status = Statut
+of-happened = Ce qui s’est passé
+of-kept-by = Conservé par
+of-kept-on = Conservé le
+of-h-title = Document

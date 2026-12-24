@@ -695,6 +695,16 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P7.06 Add an entry | saving; not saved | phone, pc | 291:42123, 291:42220 / 971:75994, 291:44046 | yes | 23 Dec: `#contact-saving`, `#contact-notsaved`; compared |
 | P7.06 Add an entry | saved | phone, pc | 291:42322 / 971:76543 | yes | 23 Dec: `#contact-saved`; compared |
 | P7.06 Add an entry | offline | phone, pc | 971:77959 / 971:77306 | yes | 23 Dec: `#contact-formoffline`; compared |
+| P7.07 Archive | followed | phone, pc | 292:41342 / 292:41572; AR 294:49284 / 294:49475 | yes | 24 Dec: `#papers`, `-ar`; compared. Followed and Kept are words over a line; the ⋯ beside Add has the exports |
+| P7.07 Archive | kept | phone, pc | 292:41400 / 292:42105; AR 294:91563 / 294:91931 | yes | 24 Dec: `#papers-kept`, `-ar`; compared |
+| P7.07 Archive | options | phone, pc | 1012:153172 / 1012:152023; AR 1012:154614 / 1012:153462 | yes | 24 Dec: `#papers-options`, `-ar`; compared, the phone sheet in Arabic too |
+| P7.07 Archive | loading | phone, pc | 292:41488 / 292:42585; AR 294:91745 | yes | 24 Dec: `#papers-loading`, `-ar`; compared. In Arabic the grey lines start from the right, which Figma can’t mirror |
+| P7.07 Archive | empty; nothing kept | phone, pc | 292:41445, 1012:153415 / 1012:152739; AR 294:91659, 1012:154860 | yes | 24 Dec: `#papers-empty`, `#papers-nothingkept`, `-ar`; compared. Who only views gets the title alone (`#papers-noneread`) |
+| P7.07 Archive | not loaded | phone, pc | 292:41538 / 1012:152956; AR 294:91832 | yes | 24 Dec: `#papers-error`, `-ar`; compared |
+| P7.07 Archive | offline | phone, pc | 1012:153231 / 1012:152122; AR 1012:154673 / 1012:153561 | yes | 24 Dec: `#papers-offline`, `-ar`; compared. The last copy this device kept |
+| P7.07 Archive | view only | phone, pc | 1012:153286 / 1012:152321; AR 1012:153760 | yes | 24 Dec: `#papers-readonly`; compared in English |
+| P7.07 Archive | as a writer | pc | 1013:91175; AR 1013:91376; FR 1013:91577 | yes | 24 Dec: `#papers-limited`, `-ar`; compared. Edit without view: only the papers they added |
+| P7.07 Archive | no power | phone, pc | 1012:153345 / 1012:152527; AR 1012:154787 | yes | 24 Dec: `#papers-blocked`, `-ar`; compared |
 
 ## Phase 8 (Figma page 7:92)
 

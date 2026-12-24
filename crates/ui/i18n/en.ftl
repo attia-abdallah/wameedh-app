@@ -2305,3 +2305,38 @@ mp-days = { $from } to { $to }
 mp-error-offline = Your pictures didn’t load. Check your connection and try again. Error { $code }
 mp-error = Your pictures didn’t load. Try again in a moment. Error { $code }
 mp-none = You aren’t on any picture yet
+
+# Official papers (P7.07)
+of-loading = The papers are loading
+of-options = Options for Official papers
+of-followed = Followed
+of-kept = Kept
+of-year = Year
+of-sent-line = Sent { $day }
+of-kept-line = Kept { $day }
+of-waiting = Waiting
+of-waiting-days = { $n ->
+    [one] Waiting 1 day
+   *[other] Waiting { $n } days
+}
+of-accepted = Accepted
+of-refused = Refused
+of-limited = You see the papers you added.
+of-none = No papers this year yet
+of-none-body = Scan a request when you hand it in, and follow its answer here.
+of-none-kept = Nothing kept this year yet
+of-none-kept-body = Keep here what the next boards will need, like the material you ask for at the start of the year.
+of-error = The papers didn’t load
+of-blocked = Official papers aren’t yours
+of-gone = This paper isn’t here
+of-gone-body = It was deleted, or you can’t see the archive. Error W-404
+of-remind = Write a reminder
+of-update = Update the status
+of-to = To
+of-sent-by = Sent by
+of-sent = Sent
+of-status = Status
+of-happened = What happened
+of-kept-by = Kept by
+of-kept-on = Kept on
+of-h-title = Paper

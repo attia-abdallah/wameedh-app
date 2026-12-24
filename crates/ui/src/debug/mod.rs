@@ -155,6 +155,10 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#contacts-", "full") {
         return shown(view! { <crate::screens::contacts::ContactsPreview state=state /> });
     }
+    // address: #papers-{full,kept,options,readonly,limited,empty,nothingkept,noneread,loading,error,offline,blocked,paper,gone}[-ar|-fr][-day][-phone] | P7.07 Official papers | Figma's papers (292:41338); "paper" is one open on a phone | lang day phone
+    if let Some(state) = asked.state("#papers-", "full") {
+        return shown(view! { <crate::screens::papers::PapersPreview state=state /> });
+    }
     // address: #pq-{full,loading,empty,moving,delete,error,unloaded,admins,preview}[-ar|-fr][-day][-phone] | P0.40 Profile questions | Figma's questions (35:4970) | lang day phone
     if let Some(state) = asked.state("#pq-", "full") {
         return shown(

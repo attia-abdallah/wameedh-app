@@ -24,9 +24,9 @@ use crate::icons::{Icon, IconView};
 use crate::pdf;
 use crate::screens::contact_form::{ContactForm, media_team};
 use crate::screens::contact_page::{Acts, ContactBody, ContactGone, ContactSheets, Doing};
-use crate::screens::media_export::{blob, csv};
+use crate::screens::media_export::save_table;
 use crate::screens::past_years::initials;
-use crate::screens::people::{builtin_name, save_blob, title_name};
+use crate::screens::people::{builtin_name, title_name};
 use crate::screens::public_profile::spaced_phone;
 use crate::screens::shell::{Inspector, on_empty};
 use crate::shared::load::{Load, load_error};
@@ -442,28 +442,49 @@ fn export(lang: Lang, book: &Book, kind: Kind, group: &str, rows: Vec<Entry>, as
         .find(|g| g.id == group)
         .map(|g| group_name(lang, g.builtin.as_deref(), &g.name));
     let line = joined(lang, &[Some(view.as_str()), group.as_deref()]);
-    leptos::task::spawn_local(async move {
-        let (bytes, kind, end) = if as_pdf {
-            let table = pdf::Table {
-                title: title.clone(),
-                line: line.clone(),
-                heads,
-                rows: cells,
-                rtl: lang == Lang::Ar,
-            };
-            let Some(bytes) = pdf::table(&table).await else {
-                return;
-            };
-            (bytes, "application/pdf", "pdf")
-        } else {
-            let text = csv(&heads, &cells).into_bytes();
-            (text, "text/csv;charset=utf-8", "csv")
-        };
-        let parts = js_sys::Array::of1(&js_sys::Uint8Array::from(&bytes[..]));
-        if let Some(b) = blob(&parts, kind) {
-            save_blob(&b, &format!("{title}, {line}.{end}"));
+    let table = pdf::Table {
+        title,
+        line,
+        heads,
+        rows: cells,
+        rtl: lang == Lang::Ar,
+    };
+    save_table(table, as_pdf);
+}
+
+/// Without a connection: that it is, and when the shown copy was read ("09:40").
+pub(crate) fn offline_line(lang: Lang, loaded_at: Option<String>) -> impl IntoView {
+    let text = match loaded_at.filter(|at| !at.is_empty()) {
+        Some(at) => {
+            let mut a = FluentArgs::new();
+            a.set("time", at);
+            t(lang, "people-offline", Some(&a))
         }
-    });
+        None => t(lang, "offline-web", None),
+    };
+    view! {
+        <p class="offline-message t-label-regular" role="status">
+            <IconView icon=Icon::Offline size=18 />
+            <span>{text}</span>
+        </p>
+    }
+}
+
+/// `load_error`, which says it is the connection when it is.
+pub(crate) fn not_loaded(lang: Lang, title: &str, code: String, on_retry: Callback<()>) -> AnyView {
+    if code != "D-503" {
+        return load_error(lang, title, code, on_retry);
+    }
+    let mut a = FluentArgs::new();
+    a.set("code", whole(&code));
+    let again = t(lang, "me-retry", None);
+    view! {
+        <StateBlock icon=Icon::Alert title=t(lang, title, None) body=t(lang, "pp-error-body", Some(&a))
+            action=Box::new(move || view! {
+                <Button label=again kind=ButtonKind::Secondary on_click=on_retry />
+            }.into_any()) />
+    }
+    .into_any()
 }
 
 #[component]
@@ -650,24 +671,10 @@ pub fn Contacts(
         }
     };
 
-    let offline_line = move || {
-        offline.get().then(|| {
-            let lang = ui.lang.get();
-            let text = match loaded_at.get().filter(|at| !at.is_empty()) {
-                Some(at) => {
-                    let mut a = FluentArgs::new();
-                    a.set("time", at);
-                    t(lang, "people-offline", Some(&a))
-                }
-                None => t(lang, "offline-web", None),
-            };
-            view! {
-                <p class="offline-message t-label-regular" role="status">
-                    <IconView icon=Icon::Offline size=18 />
-                    <span>{text}</span>
-                </p>
-            }
-        })
+    let offline_note = move || {
+        offline
+            .get()
+            .then(|| offline_line(ui.lang.get(), loaded_at.get()))
     };
 
     // The last group deleted, with Undo; or that it wasn't.
@@ -790,19 +797,7 @@ pub fn Contacts(
                 <StateBlock icon=Icon::Lock title=tr("ct-blocked") body=whole(&t(lang, "people-blocked-body", None)) />
             }
             .into_any(),
-            // Without a connection it says so.
-            BookState::Error(code) if code == "D-503" => {
-                let mut a = FluentArgs::new();
-                a.set("code", whole(&code));
-                view! {
-                    <StateBlock icon=Icon::Alert title=tr("ct-error") body=t(lang, "pp-error-body", Some(&a))
-                        action=Box::new(move || view! {
-                            <Button label=tr("me-retry") kind=ButtonKind::Secondary on_click=on_retry />
-                        }.into_any()) />
-                }
-                .into_any()
-            }
-            BookState::Error(code) => load_error(lang, "ct-error", code, on_retry),
+            BookState::Error(code) => not_loaded(lang, "ct-error", code, on_retry),
             _ => view! {
                 <div class="ct-loading" role="status" aria-label=tr("ct-loading")>
                     {(0..if phone { 6 } else { 7 }).map(|_| view! { <SkeletonRow /> }).collect_view()}
@@ -899,7 +894,7 @@ pub fn Contacts(
                                 {move || if form.open.get() {
                                     the_form().into_any()
                                 } else {
-                                    view! { {offline_line} {page} }.into_any()
+                                    view! { {offline_note} {page} }.into_any()
                                 }}
                             </div>
                         }
@@ -917,7 +912,7 @@ pub fn Contacts(
                         </div>
                         <div class="ct-page">
                             <h1 class="t-large-title">{tr("tool-contacts")}</h1>
-                            {offline_line}
+                            {offline_note}
                             {page_note}
                             <Show when=move || !blocked()>{views}</Show>
                             {list}
@@ -942,7 +937,7 @@ pub fn Contacts(
                         {more}
                     </div>
                     // With the form open, it says so itself.
-                    {move || (!form.open.get()).then(offline_line)}
+                    {move || (!form.open.get()).then(offline_note)}
                     {page_note}
                     <Show when=move || !blocked()>{views}</Show>
                     {list}

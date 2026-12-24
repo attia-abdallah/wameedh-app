@@ -40,6 +40,7 @@ pub mod my_pictures;
 pub mod no_posts;
 pub mod not_found;
 pub mod notify;
+pub mod papers;
 pub mod part_tickets;
 pub mod past_boards;
 pub mod past_years;
