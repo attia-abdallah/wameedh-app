@@ -507,22 +507,22 @@ pub fn Week(
     }
 }
 
-/// The days side by side, as boxes to choose from (a phone).
+/// The days side by side; the one shown has the line under it (a phone).
 #[component]
-pub fn DayBoxes(value: RwSignal<u8>, days: Vec<u8>) -> impl IntoView {
+pub fn DayWords(value: RwSignal<u8>, days: Vec<u8>) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let lang = ui.lang.get_untracked();
-    let boxes = days
+    let words = days
         .into_iter()
         .map(|d| {
             let on = move || value.get() == d;
             view! {
-                <button type="button" class="choice-option t-label" class:choice-chosen=on
+                <button type="button" class="view t-label"
                     aria-pressed=move || on().to_string() on:click=move |_| value.set(d)>{day_name(lang, d)}</button>
             }
         })
         .collect_view();
-    view! { <div class="tt-days">{boxes}</div> }
+    view! { <div class="views tt-days" role="group" aria-label=move || t(ui.lang.get(), "tt-day", None)>{words}</div> }
 }
 
 /// A day's sessions, one under the other (a phone).
@@ -554,31 +554,6 @@ fn DayList(sessions: Vec<Class>, on_open: Option<Callback<Class>>) -> impl IntoV
         })
         .collect_view();
     view! { <div class="tt-slots">{all}</div> }.into_any()
-}
-
-/// Two boxes to switch between views.
-#[component]
-fn Switcher(
-    on: RwSignal<bool>,
-    first: &'static str,
-    second: &'static str,
-    #[prop(into)] label: Signal<String>,
-) -> impl IntoView {
-    let ui = expect_context::<Ui>();
-    let one = move |v: bool, key: &'static str| {
-        let chosen = move || on.get() == v;
-        view! {
-            <button type="button" class="choice-option t-label" class:choice-chosen=chosen
-                aria-pressed=move || chosen().to_string()
-                on:click=move |_| if on.get_untracked() != v { on.set(v) }>{move || t(ui.lang.get(), key, None)}</button>
-        }
-    };
-    view! {
-        <div class="choice ct-kinds" role="group" aria-label=label>
-            {one(false, first)}
-            {one(true, second)}
-        </div>
-    }
 }
 
 fn export_week(lang: Lang, g: &GroupWeek, as_pdf: bool) {
@@ -756,7 +731,7 @@ pub fn Timetables(
         let week = !calendar.get();
         let edit = writes.get();
         [
-            ("tt-copy", phone && week && edit && others.get()),
+            ("tt-copy", week && edit && others.get()),
             ("ct-export-pdf", !week || has),
             ("ct-export-csv", !week || has),
             ("tt-delete", week && edit && has),
@@ -880,7 +855,18 @@ pub fn Timetables(
     };
 
     let switcher = move || {
-        view! { <Switcher on=calendar first="tool-timetables" second="tt-calendar" label=tr("tool-timetables") /> }
+        let one = move |v: bool, key: &'static str| {
+            view! {
+                <button type="button" class="view t-label" aria-pressed=move || (calendar.get() == v).to_string()
+                    on:click=move |_| if calendar.get_untracked() != v { calendar.set(v) }>{tr(key)}</button>
+            }
+        };
+        view! {
+            <div class="views" role="group" aria-label=tr("tool-timetables")>
+                {one(false, "tool-timetables")}
+                {one(true, "tt-calendar")}
+            </div>
+        }
     };
     let list = Memo::new(move |_| {
         let open = level.get();
@@ -1067,7 +1053,7 @@ pub fn Timetables(
                                     let d = on_day.get();
                                     let its = g.sessions.into_iter().filter(|c| c.day == d).collect::<Vec<_>>();
                                     Some(view! {
-                                        <DayBoxes value=on_day days=days />
+                                        <DayWords value=on_day days=days />
                                         <DayList sessions=its on_open=opens() />
                                     }.into_any())
                                 }}
@@ -1180,19 +1166,18 @@ pub fn Timetables(
                     {notes}
                     <div class="tt-top">
                         <h2 class="t-title">{name}</h2>
+                        // One word that changes the layout to the other one, as in the photo review.
+                        <Show when=move || !empty || edits.get()>
+                            <Button label=Signal::derive(move || t(ui.lang.get(), if sheet.get() { "tt-week" } else { "tt-sheet" }, None))
+                                kind=ButtonKind::Quiet on_click=Callback::new(move |_| sheet.update(|s| *s = !*s)) />
+                        </Show>
                         {move || edits.get().then(|| view! {
-                            <Show when=move || others.get()>
-                                <Button label=tr("tt-copy") kind=ButtonKind::Quiet disabled=offline on_click=copy />
-                            </Show>
                             // With nothing yet, adding is the one thing to do.
                             <Button label=tr("tt-add") disabled=offline on_click=add
                                 kind=if empty { ButtonKind::Primary } else { ButtonKind::Secondary } />
                         })}
                         {more}
                     </div>
-                    <Show when=move || !empty || edits.get()>
-                        <Switcher on=sheet first="tt-week" second="tt-sheet" label=tr("tool-timetables") />
-                    </Show>
                     {body}
                 </div>
             </Inspector>
