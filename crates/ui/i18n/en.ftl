@@ -2659,9 +2659,6 @@ ln-gr-new-line = A team or a project, its lead and its members
 ln-gr-edit = Edit the group
 ln-gr-save = Save
 ln-gr-saved = Group saved.
-inv-x-what = What appears
-inv-x-go = Export
-inv-x-failed = The PDF wasn’t made. Try again
 inv-x-no-category = No category
 
 # P9.10 Add from a file
@@ -2792,3 +2789,20 @@ sf-was-undone = This file was undone. What it added was taken back.
 sf-not-added = Nothing was added. Try again. Error { $code }
 sf-changed = The inventory changed while you were checking. Nothing was added; look again, then press Add.
 sf-page-error = This file didn’t load
+
+# The window a list exports from
+xp-export = Export
+xp-file = File
+xp-pdf = PDF
+xp-csv = CSV
+xp-what = What appears
+xp-which = Which rows
+xp-filters = Filters
+xp-chosen = { $n } of { $all } chosen
+xp-all = Select all
+xp-none = None
+xp-nothing = Nothing found
+xp-failed = The PDF wasn’t made. Try again
+xp-leave = Leave without exporting?
+xp-stay = Keep choosing
+leave-leave = Leave

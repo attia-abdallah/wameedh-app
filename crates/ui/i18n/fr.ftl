@@ -2707,9 +2707,6 @@ ln-gr-new-line = Une équipe ou un projet, son responsable et ses membres
 ln-gr-edit = Modifier le groupe
 ln-gr-save = Enregistrer
 ln-gr-saved = Groupe enregistré.
-inv-x-what = Ce qui apparaît
-inv-x-go = Exporter
-inv-x-failed = Le PDF n’a pas été créé. Réessaie
 inv-x-no-category = Sans catégorie
 
 # P9.10 Ajouter depuis un fichier
@@ -2843,3 +2840,20 @@ sf-was-undone = Ce fichier a été annulé. Ce qu’il avait ajouté a été ret
 sf-not-added = Rien n’a été ajouté. Réessaie. Erreur { $code }
 sf-changed = L’inventaire a changé pendant ta vérification. Rien n’a été ajouté ; regarde encore, puis appuie sur Ajouter.
 sf-page-error = Ce fichier ne s’est pas chargé
+
+# The window a list exports from
+xp-export = Exporter
+xp-file = Fichier
+xp-pdf = PDF
+xp-csv = CSV
+xp-what = Ce qui apparaît
+xp-which = Les lignes
+xp-filters = Filtres
+xp-chosen = { $n } sur { $all } choisis
+xp-all = Tout choisir
+xp-none = Aucun
+xp-nothing = Aucun résultat
+xp-failed = Le PDF n’a pas été créé. Réessaie
+xp-leave = Quitter sans exporter ?
+xp-stay = Continuer à choisir
+leave-leave = Quitter

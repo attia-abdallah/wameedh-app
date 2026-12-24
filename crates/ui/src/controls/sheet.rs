@@ -62,10 +62,18 @@ pub fn Sheet(
     /// Beside the title, at its end (P1.16's previous and next month).
     #[prop(optional)]
     title_end: Option<ViewFn>,
+    /// What a click outside it, Esc and pulling it down do, for a window that asks first
+    /// (`shared/leaving`). They close it when nothing is given.
+    #[prop(optional)]
+    on_close: Option<Callback<()>>,
 ) -> impl IntoView {
     let dialog = NodeRef::<html::Dialog>::new();
     let closing = RwSignal::new(false);
     let pc = crate::screens::shell::use_pc();
+    let close = move || match on_close {
+        Some(f) => f.run(()),
+        None => open.set(false),
+    };
     let drag = RwSignal::new(None::<(f64, f64)>); // (start y, current offset)
 
     Effect::new(move |_| {
@@ -108,13 +116,22 @@ pub fn Sheet(
             node_ref=dialog
             aria-labelledby="sheet-title"
             style:transform=offset
-            on:cancel=move |ev: leptos::ev::Event| { ev.prevent_default(); open.set(false); }
+            on:cancel=move |ev: leptos::ev::Event| { ev.prevent_default(); close(); }
+            // The browser may close it without asking, when Esc or Back comes twice.
+            on:close=move |_| {
+                if open.get_untracked()
+                    && let Some(d) = dialog.get_untracked()
+                {
+                    let _ = d.show_modal();
+                    close();
+                }
+            }
             // A click on the dialog itself (not its content) is a click on the scrim.
             on:click=move |ev| {
                 if let Some(d) = dialog.get_untracked()
                     && ev.target().is_some_and(|t| t == ****d)
                 {
-                    open.set(false)
+                    close()
                 }
             }
             // The page behind stays where it is.
@@ -137,7 +154,7 @@ pub fn Sheet(
                 let moved = drag.get_untracked().map_or(0.0, |(_, dy)| dy);
                 let height = dialog.get_untracked().map_or(1.0, |d| d.offset_height() as f64);
                 drag.set(None);
-                if moved > height / 4.0 { open.set(false) }
+                if moved > height / 4.0 { close() }
             }
             on:pointercancel=move |_| drag.set(None)
         >

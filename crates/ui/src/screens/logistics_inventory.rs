@@ -16,7 +16,6 @@ use crate::controls::{
 };
 use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
-use crate::screens::logistics_export::save_csv;
 use crate::screens::logistics_item::own_fields;
 use crate::screens::logistics_many::AddMore;
 use crate::screens::logistics_notice::{NoticeLine, Said};
@@ -326,11 +325,6 @@ pub fn InventoryScreen(
         // Before it is read, what most people here may do: nothing jumps in or out.
         state.with(|s| !matches!(s, InventoryState::Ready(i) if !i.edits))
     });
-    let to_csv = Callback::new(move |_: ()| {
-        if let InventoryState::Ready(inv) = state.get_untracked() {
-            save_csv(ui.lang.get_untracked(), &inv, &shown.get_untracked());
-        }
-    });
 
     let out = Signal::derive(move || {
         state.with(|s| match s {
@@ -375,10 +369,7 @@ pub fn InventoryScreen(
                         // A phone has no room for it above the list.
                         {move || (phone && full.get() && edits.get() && !offline.get())
                             .then(|| tools.add.map(|go| menu_row("inv-add", go)))}
-                        {move || full.get().then(|| view! {
-                            {tools.pdf.map(|go| menu_row("inv-pdf", go))}
-                            {menu_row("inv-csv", to_csv)}
-                        })}
+                        {move || full.get().then(|| tools.export.map(|go| menu_row("xp-export", go)))}
                         {move || edits.get().then(|| view! {
                             {(!offline.get()).then(|| tools.from_file.map(|go| menu_row("inv-from-file", go)))}
                             {tools.template.map(|go| menu_row("inv-template", go))}
@@ -862,7 +853,7 @@ fn ItemPanel(
 #[cfg(debug_assertions)]
 #[component]
 pub fn InventoryPreview(state: String) -> impl IntoView {
-    use super::logistics_export::{ExportForm, ExportView};
+    use super::logistics_export::{ExportView, InventoryExport};
     use super::logistics_notice::Notice;
     use super::logistics_sample as sample;
     let ui = expect_context::<Ui>();
@@ -943,7 +934,7 @@ pub fn InventoryPreview(state: String) -> impl IntoView {
     let live = matches!(state.as_str(), "live" | "view");
     let nothing = Callback::new(|_: ()| ());
     let with = Callback::new(|_: String| ());
-    let exporting = ExportForm::new();
+    let exporting = InventoryExport::new();
     let tools = InventoryTools {
         inventory: Some(nothing),
         loans: Some(nothing),
@@ -951,7 +942,7 @@ pub fn InventoryPreview(state: String) -> impl IntoView {
         add: Some(nothing),
         from_file: (!live).then_some(nothing),
         template: (!live).then_some(nothing),
-        pdf: Some(Callback::new(move |_| exporting.start(find))),
+        export: Some(Callback::new(move |_| exporting.start(find))),
         lend: Some(with),
         item: Some(with),
         edit: Some(with),

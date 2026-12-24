@@ -2762,9 +2762,6 @@ ln-gr-new-line = فريق أو مشروع، مع مسؤوله وأعضائه
 ln-gr-edit = تعديل المجموعة
 ln-gr-save = احفظ
 ln-gr-saved = حُفظت المجموعة.
-inv-x-what = ما يظهر
-inv-x-go = تصدير
-inv-x-failed = لم يُنشأ ملف PDF. أعد المحاولة
 inv-x-no-category = دون فئة
 
 # P9.10 إضافة من ملف
@@ -2934,3 +2931,20 @@ sf-was-undone = تم التراجع عن هذا الملف واستُرجع ما
 sf-not-added = لم يُضف شيء. أعد المحاولة. الخطأ { $code }
 sf-changed = تغيّر المخزون وأنت تتحقق. لم يُضف شيء؛ انظر مجددًا ثم اضغط إضافة.
 sf-page-error = لم يُحمَّل هذا الملف
+
+# The window a list exports from
+xp-export = تصدير
+xp-file = الملف
+xp-pdf = PDF
+xp-csv = CSV
+xp-what = ما يظهر
+xp-which = الصفوف
+xp-filters = التصفية
+xp-chosen = اختير { $n } من { $all }
+xp-all = اختيار الكل
+xp-none = إلغاء الكل
+xp-nothing = لا نتائج
+xp-failed = لم يُنشأ ملف PDF. أعد المحاولة
+xp-leave = المغادرة دون تصدير؟
+xp-stay = متابعة الاختيار
+leave-leave = مغادرة
