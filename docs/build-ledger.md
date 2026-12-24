@@ -618,6 +618,24 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.14 Upload limits | saved | phone | 381:33665 | yes | 22 Dec: `#ul-saved-phone` |
 | P5.14 Upload limits | none limited | phone | 381:33713 | yes | 22 Dec: `#ul-none-phone` |
 | P5.14 Upload limits | full | pc | 381:33745 | yes | 22 Dec: `#ul-full`. Also loading, didn’t load and didn’t save, built from the same rules (not drawn) |
+| P5.15 Folders | full | phone, pc | 906:59899 / 947:59546 | yes | 23 Dec: `#folders-full`, `-phone` |
+| P5.15 Folders | empty | phone, pc | 906:59998 / 947:59833 | yes | 23 Dec: `#folders-empty`, `-phone` |
+| P5.15 Folders | inside | phone, pc | 906:60107 / 947:60097 | yes | 23 Dec: `#folder-full`, `-phone` |
+| P5.15 Folders | inside, empty | phone, pc | 906:60211 / 947:60414 | yes | 23 Dec: `#folder-empty`, `-phone` |
+| P5.15 Folders | loading | phone, pc | 946:59963 / 947:60688 | yes | 23 Dec: `#folders-loading`, `-phone` |
+| P5.15 Folders | error | phone, pc | 946:60027 / 947:60973 | yes | 23 Dec: `#folders-error`, `-phone` |
+| P5.15 Folders | offline | phone, pc | 946:60094 / 947:61235 | yes | 23 Dec: `#folders-offline`, `-phone` |
+| P5.15 Folders | ⋯ | phone, pc | 946:60156 / 947:61526 | yes | 23 Dec: `#folder-menu`, `-phone` |
+| P5.15 Folders | ⋯, empty folder | phone, pc | 946:60235 / 947:61670 | yes | 23 Dec: `#folder-menuempty`, `-phone` |
+| P5.15 Folders | new | phone, pc | 946:60261 / 947:61765 | yes | 23 Dec: `#folders-new`, `-phone` |
+| P5.15 Folders | name taken | phone, pc | 946:60354 / 947:61929 | yes | 23 Dec: `#folders-taken`, `-phone` |
+| P5.15 Folders | edit | phone, pc | 946:60450 / 947:62096 | yes | 23 Dec: `#folder-edit`, `-phone` |
+| P5.15 Folders | deleted, Undo | phone, pc | 946:60578 / 947:62289 | yes | 23 Dec: `#folder-deleted`, `-phone` |
+| P5.15 Folders | the row in Media | phone | 906:59787 | yes | 23 Dec: `#media-full-phone` |
+| P5.15 Folders | Arabic: full, inside, ⋯, new, taken, edit, the row in Media | phone | 947:63343, 63399, 63487, 63580, 63697, 63816, 63970 | yes | 23 Dec: the same addresses with `-ar-phone` |
+| P5.15 Folders | Arabic: full, inside | pc | 947:64097, 947:64374 | yes | 23 Dec: `#folders-full-ar`, `#folder-full-ar` |
+| P0.21 Delete account | what goes and what stays, new words | phone, pc | all P0.21 frames, EN, AR, FR | yes | 23 Dec: `#delete-full` |
+| P1.10 Workshop management | options of a workshop, Arabic; of a done workshop; Archive; hidden from Past | phone, pc | 941:99429 / 941:99534; 942:99650 / 942:99762; 928:97758 / 928:97529; 942:99878 / 942:99909 | yes | 23 Dec |
 
 ## Phase 9. Logistics (Figma page 76:202)
 

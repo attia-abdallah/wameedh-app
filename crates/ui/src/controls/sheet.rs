@@ -56,11 +56,10 @@ pub fn Sheet(
         } else if d.open() {
             closing.set(true);
             set_timeout(
+                // The page behind may have been rebuilt meanwhile, and this sheet with it.
                 move || {
-                    if let Some(d) = dialog.get_untracked() {
-                        d.close();
-                    }
-                    closing.set(false);
+                    d.close();
+                    let _ = closing.try_set(false);
                 },
                 std::time::Duration::from_millis(CLOSE_MS),
             );

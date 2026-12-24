@@ -42,7 +42,7 @@ pub struct Tile {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 pub struct AlbumCard {
     pub id: String,
-    /// "workshop", "event", "competition" or "trip".
+    /// "workshop", "event", "competition", "trip" or "folder".
     pub kind: String,
     pub name: String,
     /// "2026-12-06"; the line shows its month.
@@ -62,7 +62,84 @@ pub struct MediaHome {
     /// Names guests typed that wait (P5.09).
     #[serde(default)]
     pub tags: u32,
+    /// Every folder by name, for All's filter and the count on Folders' row (P5.15).
+    #[serde(default)]
+    pub folders: Vec<FolderName>,
     pub albums: Vec<AlbumCard>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct FolderName {
+    pub id: String,
+    pub name: String,
+    /// The folder it is in; none for the outermost.
+    #[serde(default)]
+    pub parent: Option<String>,
+}
+
+/// P5.15 Folders: the outermost ones.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct Folders {
+    /// May make, change and delete them.
+    pub edits: bool,
+    pub folders: Vec<FolderCard>,
+}
+
+/// A folder as a card: what is straight in it, every picture under it, its three newest.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct FolderCard {
+    pub id: String,
+    pub name: String,
+    pub folders: u32,
+    pub pictures: u32,
+    pub videos: u32,
+    #[serde(default)]
+    pub strip: Vec<Tile>,
+}
+
+/// What a folder adds to its album.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct Folder {
+    pub folders: u32,
+    /// Under it, deeper ones included.
+    pub pictures: u32,
+    pub videos: u32,
+    /// From the outermost down to itself.
+    #[serde(default)]
+    pub path: Vec<Step>,
+    #[serde(default)]
+    pub description: Option<String>,
+    #[serde(default)]
+    pub inside: Vec<FolderCard>,
+    /// Its own people first, then those on its pictures.
+    #[serde(default)]
+    pub people: Vec<FolderPerson>,
+}
+
+/// A folder on the way down to another.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct Step {
+    pub id: String,
+    pub name: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct FolderPerson {
+    pub id: String,
+    pub name: String,
+    /// Chosen for the folder itself, not only on one of its pictures.
+    pub tagged: bool,
+}
+
+/// A folder to make (no `id`) or change.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct FolderChange {
+    pub id: Option<String>,
+    /// Where a new one goes; none is outermost.
+    pub parent: Option<String>,
+    pub name: String,
+    pub description: String,
+    pub people: Vec<String>,
 }
 
 /// What a search can be about, besides people (P5.13).
@@ -118,6 +195,9 @@ pub struct Album {
     pub to_review: Option<u32>,
     #[serde(default)]
     pub days: Vec<AlbumDay>,
+    /// What it is as a folder, for the pictures power.
+    #[serde(default)]
+    pub folder: Option<Folder>,
     pub items: Vec<Tile>,
 }
 
@@ -265,6 +345,9 @@ pub struct UploadAlbum {
     pub day: Option<String>,
     #[serde(default)]
     pub sessions: Vec<AlbumDay>,
+    /// A folder's: the way down to it, itself last.
+    #[serde(default)]
+    pub path: Vec<Step>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
@@ -301,6 +384,30 @@ impl Supa {
     pub async fn media_home(&self, session: &Session) -> Result<MediaHome, ErrorCode> {
         let v = self.rpc(session, "media_home", json!({})).await?;
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P5.15: the outermost folders.
+    pub async fn media_folders(&self, session: &Session) -> Result<Folders, ErrorCode> {
+        let v = self.rpc(session, "media_folders", json!({})).await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// P5.15: makes or changes a folder; its id. D-409: the name is taken there.
+    pub async fn save_folder(
+        &self,
+        session: &Session,
+        folder: &FolderChange,
+    ) -> Result<String, ErrorCode> {
+        let body = json!({ "folder": folder.id, "parent": folder.parent, "name": folder.name,
+            "description": folder.description, "people": folder.people });
+        let v = self.rpc(session, "save_folder", body).await?;
+        v.as_str().map(str::to_string).ok_or(ErrorCode::D500)
+    }
+
+    /// P5.15: deletes an empty folder.
+    pub async fn delete_folder(&self, session: &Session, folder: &str) -> Result<(), ErrorCode> {
+        let body = json!({ "folder": folder });
+        self.rpc(session, "delete_folder", body).await.map(|_| ())
     }
 
     /// P5.16: every picture of the club this person sees, newest first.

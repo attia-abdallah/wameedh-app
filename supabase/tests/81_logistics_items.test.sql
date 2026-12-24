@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(58);
+select plan(64);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
 select ('00000000-0000-7000-8000-0000000081' || n)::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated',
@@ -101,6 +101,12 @@ set local role service_role;
 select is(public.item_photo_place('00000000-0000-7000-8000-000000008101', null), '', 'a photo can be sent before its item is there');
 select is(public.item_photo_place('00000000-0000-7000-8000-000000008102', null), null, 'by who may add it');
 select lives_ok($$ select id from public.files where drive_id = 'T81-none' $$, 'the server can look whether a sent photo is a file of the club');
+select throws_ok($$ select id from public.items $$, '42501', null, 'the server reads no item itself');
+select throws_ok($$ update public.items set photo = null $$, '42501', null, 'nor changes one: item_photo_set does');
+select throws_ok($$ select id from public.item_events $$, '42501', null, 'nor the history');
+select throws_ok($$ select id from public.item_categories $$, '42501', null, 'nor the categories');
+select throws_ok($$ select id from public.loans $$, '42501', null, 'nor the loans');
+select throws_ok($$ select item from public.loan_items $$, '42501', null, 'nor what is lent');
 reset role;
 
 delete from auth.users where id = '00000000-0000-7000-8000-000000008101';

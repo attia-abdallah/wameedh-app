@@ -2,7 +2,8 @@
 //!
 //! 1. `start`: someone who edits pictures asks to upload `name` into an album; the database
 //!    says whether they may, and the club's limits (F-413, F-415), and the server returns a
-//!    one-time Drive link into the album's folder (a workshop's: Media, then its session).
+//!    one-time Drive link into the album's folder (a workshop's: Media, then its session;
+//!    a folder's: Media, Folders, then its way down).
 //! 2. The app sends the file to that link; Drive answers with the file's id.
 //! 3. `finish`: the server checks the file is this person's, for that album, within the
 //!    limits, stores its small copy and adds it to the album.
@@ -45,6 +46,12 @@ pub(crate) fn mime(name: &str) -> &'static str {
     }
 }
 
+#[derive(Deserialize)]
+struct Step {
+    id: String,
+    name: String,
+}
+
 /// The album as the database gives it, when this person may add to it.
 #[derive(Deserialize)]
 struct Place {
@@ -54,6 +61,9 @@ struct Place {
     /// The session's number.
     #[serde(default)]
     n: Option<u32>,
+    /// A folder of Media: from the outermost down to itself.
+    #[serde(default)]
+    path: Vec<Step>,
     #[serde(default)]
     pictures_limit: Option<u64>,
     #[serde(default)]
@@ -86,7 +96,19 @@ impl Place {
                     None => drive.folder_in(&of, &["Media"]).await,
                 }
             }
-            None => drive.folder(&["Wameedh app", "Media", &self.name]).await,
+            None if self.path.is_empty() => {
+                drive.folder(&["Wameedh app", "Media", &self.name]).await
+            }
+            // Each found by its id: a renamed one stays the same folder.
+            None => {
+                let mut at = drive.folder(&["Wameedh app", "Media", "Folders"]).await?;
+                for step in &self.path {
+                    at = drive
+                        .own_folder(&at, "folder", &step.id, &step.name)
+                        .await?;
+                }
+                Ok(at)
+            }
         }
     }
 }
@@ -337,6 +359,7 @@ mod tests {
             n: None,
             pictures_limit: None,
             videos_limit: Some(1_000_000_000),
+            path: Vec::new(),
         };
         assert_eq!(p.accepted("a.jpg", 5_000_000_000).unwrap(), "picture");
         assert_eq!(p.accepted("a.mov", 1_000_000_000).unwrap(), "video");

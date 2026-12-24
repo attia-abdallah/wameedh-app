@@ -5,7 +5,7 @@
 //!    the person's id written on the file.
 //! 2. The app sends the picture to that link; Drive answers with the file's id.
 //! 3. `finish`: the server checks the file carries this person's id, makes the 256 px
-//!    copy, records both, sets the profile's photo and trashes the previous one.
+//!    copy, records both, sets the profile's photo and trashes the ones before.
 //! 4. `show`: the small copy, to a signed-in person (for now their own; others' with
 //!    the People powers, phase 0).
 
@@ -84,19 +84,13 @@ pub async fn finish(drive: &Drive, db: &Service, person: &str, f: &Finish) -> Re
         )
         .await?;
 
-    // The previous photo, to trash once the new one is in place.
-    let before = db
-        .json(db.request(reqwest::Method::GET, &format!(
-            "profiles?id=eq.{person}&select=photo,files!profiles_photo_fkey(id,drive_id,thumb_drive_id)"
-        )))
-        .await?;
     let row = db
         .json(
             db.request(reqwest::Method::POST, "files")
                 .header("Prefer", "return=representation")
                 .json(&json!({
                     "drive_id": file.id,
-                    "thumb_drive_id": thumb,
+                    "thumb_drive_id": &thumb,
                     "name": file.name,
                     "mime": file.mime_type,
                     "size": file.size(),
@@ -106,23 +100,34 @@ pub async fn finish(drive: &Drive, db: &Service, person: &str, f: &Finish) -> Re
         )
         .await?;
     let id = row[0]["id"].as_str().ok_or(SERVER)?.to_string();
-    db.json(
-        db.request(reqwest::Method::PATCH, &format!("profiles?id=eq.{person}"))
-            .json(&json!({ "photo": id })),
-    )
-    .await?;
-
-    let old = &before[0]["files"];
-    if let Some(old_id) = old["id"].as_str() {
-        for key in ["drive_id", "thumb_drive_id"] {
-            if let Some(d) = old[key].as_str() {
-                drive.trash(d).await;
-            }
-        }
+    let set = db
+        .json(
+            db.request(reqwest::Method::PATCH, &format!("profiles?id=eq.{person}"))
+                .json(&json!({ "photo": id })),
+        )
+        .await;
+    if let Err(e) = set {
+        // Not the person's photo after all: forgotten, so the caller clears it off the Drive.
         let _ = db
-            .json(db.request(reqwest::Method::DELETE, &format!("files?id=eq.{old_id}")))
+            .json(db.request(reqwest::Method::DELETE, &format!("files?id=eq.{id}")))
             .await;
+        return Err(e);
     }
+
+    // Every photo of theirs before this one leaves the Drive, also any left there by an
+    // upload that couldn't be saved.
+    let theirs = [("person", person), ("purpose", PURPOSE)];
+    for old in drive.marked(&theirs).await.unwrap_or_default() {
+        if old != file.id && old != thumb {
+            drive.trash(&old).await;
+        }
+    }
+    let _ = db
+        .json(db.request(
+            reqwest::Method::DELETE,
+            &format!("files?owner=eq.{person}&purpose=eq.{PURPOSE}&id=neq.{id}"),
+        ))
+        .await;
     Ok(json!({ "photo": id }))
 }
 

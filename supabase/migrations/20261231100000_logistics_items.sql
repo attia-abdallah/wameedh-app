@@ -29,7 +29,7 @@ create index item_events_by on public.item_events (by);
 comment on table public.item_events is 'An item''s history (P9.02): added, counted again, written off, lent, given back, pardoned. Never deleted.';
 alter table public.item_events enable row level security;
 -- No policies: item_history() reads it for the inventory power.
-revoke all on public.item_events from anon, authenticated;
+revoke all on public.item_events from anon, authenticated, service_role;
 
 -- What is there already was added once.
 insert into public.item_events (item, kind, n, by, at)
@@ -352,7 +352,3 @@ as $$
    where app.holds(item_photo_place.viewer, 'inventory', true, null);
 $$;
 comment on function public.item_photo_place(uuid, uuid) is 'P9.01, P9.03: the item''s code for who may change its photo, empty before there is an item; the server asks.';
-
--- A photo sent and then left (Cancel, or another one picked) goes to the Drive's trash, only when
--- the club holds no file of it: the server looks.
-grant select on public.files to service_role;

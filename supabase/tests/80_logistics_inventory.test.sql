@@ -83,17 +83,17 @@ reset role;
 
 -- An account that goes takes nothing of the club with it.
 delete from auth.users where id = '00000000-0000-7000-8000-000000008004';
-select is((select (person is null)::text || ' ' || name from public.loans where id = '00000000-0000-7000-8000-0000000080b2'), 'true An old name', 'a loan stays when the borrower''s account goes');
+select is((select person::text || ' ' || name from public.loans where id = '00000000-0000-7000-8000-0000000080b2'), '00000000-0000-7000-8000-000000008004 An old name', 'a loan stays when the borrower''s account goes');
 insert into public.items (id, code, name, total, created_by) values
   ('00000000-0000-7000-8000-0000000080a3', 'T80-003', 'Added by 02', 2, '00000000-0000-7000-8000-000000008002');
 delete from auth.users where id = '00000000-0000-7000-8000-000000008002';
-select is((select count(*)::int from public.items where code = 'T80-003' and created_by is null), 1, 'an item stays when who added it goes');
+select is((select count(*)::int from public.items where code = 'T80-003' and created_by = '00000000-0000-7000-8000-000000008002'), 1, 'an item stays when who added it goes');
 insert into public.files (id, drive_id, name, mime, size, purpose, owner) values
   ('00000000-0000-7000-8000-0000000080f1', 'f80', 'T80-003.jpg', 'image/jpeg', 5, 'item_photo', '00000000-0000-7000-8000-000000008003');
 update public.items set photo = '00000000-0000-7000-8000-0000000080f1' where code = 'T80-003';
 delete from auth.users where id = '00000000-0000-7000-8000-000000008003';
 select is((select photo from public.items where code = 'T80-003'), '00000000-0000-7000-8000-0000000080f1'::uuid, 'and so does the photo they sent');
-select is((select owner from public.files where drive_id = 'f80'), null, 'without their name on it');
+select is((select owner from public.files where drive_id = 'f80'), '00000000-0000-7000-8000-000000008003'::uuid, 'which is still theirs');
 
 set local role service_role;
 select is(public.item_photo_set('00000000-0000-7000-8000-000000008001', '00000000-0000-7000-8000-0000000080a1', null),

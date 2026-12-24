@@ -1760,6 +1760,66 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .md-loading .sk-picture { max-inline-size: 313px; }
 .md .state-block, .md-home .state-block, .md-album .state-block { margin-block-start: var(--space-24); }
 
+/* P5.15 Folders (phone 906:59899, PC 947:59546): each folder is its shape, 150 tall: a tab
+   and a back, three pictures standing in it, and its front with the name. */
+.fd-row { display: flex; align-items: center; gap: var(--space-12); inline-size: 100%; block-size: 48px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--ink); font-family: inherit; text-align: start; cursor: pointer; }
+.fd-row > .t-headline { flex: 1; min-inline-size: 0; }
+.fd-row > .icon { flex: none; }
+.fd-row > .icon:last-child { color: var(--muted); margin-inline-start: -4px; }
+.fd-row-n { color: var(--copy); }
+.fd-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.md-home-pc .fd-row { padding: 0 var(--space-12); transition: background-color var(--t-micro); }
+.md-home-pc .fd-row:hover { background: color-mix(in srgb, var(--raised) 50%, transparent); }
+.md-home-pc .fd-row[aria-current="true"] { background: var(--raised); }
+.fd-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 13px; }
+.fd-phone .fd-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-inline: var(--space-16); }
+.fd-card { position: relative; display: block; min-inline-size: 0; block-size: 150px; padding: 0; border: 0; background: none; color: var(--ink); font-family: inherit; text-align: start; }
+button.fd-card { cursor: pointer; }
+.fd-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 12px; }
+.fd-back { position: absolute; inset: 12px 0 0; border: 1px solid var(--stroke); border-radius: 12px; border-start-start-radius: 0; background: var(--raised); }
+.fd-tab { position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 43.7%; block-size: 13px; fill: var(--raised); }
+.fd-tab .fd-edge { fill: none; stroke: var(--stroke); vector-effect: non-scaling-stroke; }
+.fd-card:dir(rtl) .fd-tab { transform: scaleX(-1); }
+.fd-strip { position: absolute; inset-block-start: 22px; inset-inline: 8px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); }
+.fd-strip .md-tile { aspect-ratio: auto; block-size: 62px; border-radius: 4px; }
+.fd-strip .md-length { inset-block-end: auto; inset-block-start: 4px; inset-inline-start: 4px; }
+span.fd-card .fd-strip .md-tile { background: var(--surface); }
+.fd-front { position: absolute; inset: 78px 0 0; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-4); padding: 9px 11px; border: 1px solid var(--stroke); border-radius: 12px; background: var(--raised); transition: background-color var(--t-micro); }
+button.fd-card:hover .fd-front { background: color-mix(in srgb, var(--ink) 5%, var(--raised)); }
+.fd-front > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A Latin name in the Arabic app: from the right like the rest, cut at its own end. */
+.fd-card:dir(rtl) .fd-front > .t-headline, .fd-head:dir(rtl) > h2 { text-align: right; }
+.fd-what { color: var(--copy); }
+.fd-front > .fd-bar { flex: none; inline-size: 104px; block-size: 12px; margin-block: 6px 10px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.fd-front > .fd-bar-short { inline-size: 64px; margin-block: 0; }
+.fd-head { position: relative; display: flex; align-items: center; gap: var(--space-8); min-block-size: 48px; }
+.fd-head > .icon-btn, .fd-head > .menu-anchor > .icon-btn { margin-inline: -12px; }
+.fd-head h2 { flex: 1; min-inline-size: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.fd-head > .btn, .fd-tools > * { flex: none; }
+.fd-tools { display: flex; align-items: center; gap: var(--space-8); }
+/* No room beside the name: under it, the main one first, as on a phone. */
+@media (max-width: 1400px) {
+  .fd-head { flex-wrap: wrap; }
+  .fd-head > .fd-tools { order: 1; flex: 1 0 100%; flex-direction: row-reverse; justify-content: flex-end; }
+  .fd-head > .fd-tools:empty { display: none; }
+}
+.fd-head > .menu-anchor:last-child { position: static; }
+.fd-head .md-menu { inset-block-start: 52px; }
+.md-album-text.fd-about { flex: none; gap: var(--space-4); }
+.md-album-phone .fd-nav { position: relative; z-index: 3; padding-inline-end: var(--space-4); }
+.fd-nav > .icon-btn:first-child { margin-inline-end: auto; }
+.fd-nav .menu-anchor { position: static; }
+.fd-nav .md-menu { inset-block-start: calc(100% - 4px); inset-inline-end: var(--space-16); }
+.fd-phone > h1 { margin: 0; padding: var(--space-8) var(--space-16) var(--space-4); color: var(--ink); }
+.fd-phone .md-bar { inset-block-end: 0; margin: auto 0 calc(-1 * var(--space-16)); padding-block-end: calc(var(--space-8) + env(safe-area-inset-bottom)); }
+.fd-phone { flex: 1; }
+.fd-note { display: flex; align-items: center; min-block-size: 48px; padding-inline-start: var(--space-12); border-radius: 12px; background: var(--raised); color: var(--copy); }
+.fd-note > span { flex: 1; min-inline-size: 0; }
+.fd-phone .fd-note { margin: var(--space-4) var(--space-16) 0; }
+.fd-people { display: flex; flex-direction: column; }
+.fd-people .tg-row { min-block-size: 48px; }
+.fd-people .tg-off { inline-size: 48px; block-size: 48px; margin: 0; }
+
 /* P5.02 Upload pictures: a phone shows the files as tiles of 87 with their state on them
    (160:1240), PC as rows of 58 with a 56 by 40 picture (161:2280). */
 .mu { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-32) var(--space-48) var(--space-24); box-sizing: border-box; overflow-y: auto; }

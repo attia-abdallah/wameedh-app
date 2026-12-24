@@ -243,6 +243,15 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     }
     // address: #media-{full,menu,loading,empty,error,offline,long,searchworkshop,searchperson,searchdate,searchall,searchany,searchnone,searchnothing,searchloading,searcherror,export,exportpictures,exportzip,exportready,exporterror,exportlist,all,alldeleted,allerror,allfilter,allfiltered,allkept,allloading,allnone,allpick,allrating,hidden,hiddennone,hiddenpicked}[-ar|-fr][-day][-phone] | P5.01 Media | Figma's five albums (157:425) | lang day phone
     // address: #album-{full,member,loading,session,error,offline,filter,filtered,filternone,filterrating}[-ar|-fr][-day][-phone] | P5.01 an album | Figma's Embedded Systems (157:313) | lang day phone
+    // address: #folders-{full,empty,loading,error,offline,new,taken}[-ar|-fr][-day][-phone] | P5.15 Folders | Figma's four folders (906:59899, 947:59546) | lang day phone
+    // address: #folder-{full,empty,loading,error,offline,menu,menuempty,edit,deleted}[-ar|-fr][-day][-phone] | P5.15 inside a folder | Figma's Visits to companies (906:60107, 947:60097) | lang day phone
+    for (name, inside) in [("#folders-", false), ("#folder-", true)] {
+        if let Some(state) = asked.state(name, "full") {
+            return shown(
+                view! { <crate::screens::media::MediaPreview state=state album=false folders=Some(inside) /> },
+            );
+        }
+    }
     for (name, album) in [("#media-", false), ("#album-", true)] {
         if let Some(state) = asked.state(name, "full") {
             return shown(

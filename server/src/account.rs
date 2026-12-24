@@ -1,14 +1,12 @@
 //! P0.21 Delete account. The person types their username (or, without one, their email:
 //! decided 12 Dec), gets a 6-digit code by email (abdallah, 12 Dec) and enters it; this
-//! checks both again here, moves their files
-//! on the club Drive to its trash, deletes the Supabase Auth user (the profile, answers,
-//! contacts and the rest go with it: every table points at it `on delete cascade`), then
-//! sends a copy to their email when Gmail is set up (R11: certificates stay, phase 4).
+//! checks both again here, deletes the Supabase Auth user, then sends a copy to their email
+//! when Gmail is set up. Only the login goes: the profile stays, closed, with everything the
+//! person did and uploaded, certificates too (abdallah, 23 Dec; R11).
 
 use serde::Deserialize;
 use serde_json::{Value, json};
 
-use crate::drive::Drive;
 use crate::{BAD_REQUEST, Fail, SERVER, Service, UNREACHABLE};
 
 /// Refusals the app shows on the code field, as P0.12 does.
@@ -95,12 +93,7 @@ pub async fn send_code(db: &Service, person: &str, s: &SendCode) -> Result<Value
     Ok(json!({ "sent": true, "to": masked(&email) }))
 }
 
-pub async fn delete(
-    client: &reqwest::Client,
-    db: &Service,
-    person: &str,
-    d: &Delete,
-) -> Result<Value, Fail> {
+pub async fn delete(db: &Service, person: &str, d: &Delete) -> Result<Value, Fail> {
     let email = check_confirm(db, person, &d.confirm).await?;
     let answer = db
         .json(
@@ -115,29 +108,8 @@ pub async fn delete(
         _ => return Err(CODE_EXPIRED),
     }
 
-    // Their files on the Drive go to its trash (30 days), best effort: a Drive that
-    // isn't reachable must not keep the account alive.
-    let files = db
-        .json(db.request(
-            reqwest::Method::GET,
-            &format!("files?owner=eq.{person}&select=id,drive_id,thumb_drive_id"),
-        ))
-        .await?;
-    if let Some(files) = files.as_array().filter(|f| !f.is_empty())
-        && let Ok(drive) = Drive::connect(client).await
-    {
-        for f in files {
-            for key in ["drive_id", "thumb_drive_id"] {
-                if let Some(id) = f[key].as_str() {
-                    drive.trash(id).await;
-                }
-            }
-        }
-        let _ = db
-            .json(db.request(reqwest::Method::DELETE, &format!("files?owner=eq.{person}")))
-            .await;
-    }
-
+    // Only the login goes. The database keeps the profile, closed, and all they did and
+    // uploaded (abdallah, 23 Dec), so nothing leaves the Drive.
     let res = db
         .admin(reqwest::Method::DELETE, &format!("users/{person}"))
         .send()

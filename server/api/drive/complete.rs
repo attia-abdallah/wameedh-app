@@ -45,7 +45,12 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
         let f: media::Finish = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
         let drive = Drive::connect(&client).await?;
         let db = Service::new(&client)?;
-        let v = media::finish(&drive, &db, &person, &f).await?;
+        let v = media::finish(&drive, &db, &person, &f).await;
+        // Refused for good; the app asks again after any other failure, with the same file.
+        if v.as_ref().is_err_and(|e| (400..500).contains(&e.status)) {
+            drive.discard(&db, &person, &f.drive_id).await;
+        }
+        let v = v?;
         return json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
     }
     if body.purpose == "media_delete" {
@@ -72,15 +77,21 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
         let f: logistics::Finish = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
         let drive = Drive::connect(&client).await?;
         let db = Service::new(&client)?;
-        let v = logistics::finish(&drive, &db, &person, &f).await?;
+        let v = logistics::finish(&drive, &db, &person, &f).await;
+        // As for Media: refused for good, it isn't left on the Drive.
+        if v.as_ref().is_err_and(|e| (400..500).contains(&e.status)) {
+            drive.discard(&db, &person, &f.drive_id).await;
+        }
+        let v = v?;
         return json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
     }
     if body.purpose == "item_photo_leave" {
         let l: logistics::Leave = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
         let drive = Drive::connect(&client).await?;
         let db = Service::new(&client)?;
-        let v = logistics::leave(&drive, &db, &person, &l).await?;
-        return json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
+        // The form was closed without adding the item. One an item has already is left alone.
+        drive.discard(&db, &person, &l.drive_id).await;
+        return json_response(200, serde_json::json!({}), origin.as_deref()).map_err(|_| wameedh_server::SERVER);
     }
     if body.purpose == "item_photo_remove" {
         let r: logistics::Remove = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
@@ -92,17 +103,23 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
     let finish: photo::Finish = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
     let drive = Drive::connect(&client).await?;
     let db = Service::new(&client)?;
+    let id = &finish.drive_id;
     let v = match body.purpose.as_str() {
-        "profile_photo" => photo::finish(&drive, &db, &person, &finish).await?,
+        "profile_photo" => photo::finish(&drive, &db, &person, &finish).await,
         "font" => {
             let f = font::Finish {
-                drive_id: finish.drive_id,
+                drive_id: id.clone(),
             };
-            font::finish(&drive, &db, &person, &f).await?
+            font::finish(&drive, &db, &person, &f).await
         }
-        "application_file" => application::finish(&drive, &db, &person, &finish.drive_id).await?,
-        "workshop_artwork" => workshop::finish(&drive, &db, &person, &finish.drive_id).await?,
+        "application_file" => application::finish(&drive, &db, &person, id).await,
+        "workshop_artwork" => workshop::finish(&drive, &db, &person, id).await,
         _ => return Err(BAD_REQUEST),
     };
+    // Trying again sends the file again: this one isn't left on the Drive.
+    if v.is_err() {
+        drive.discard(&db, &person, id).await;
+    }
+    let v = v?;
     json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER)
 }

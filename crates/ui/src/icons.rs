@@ -68,6 +68,8 @@ pub enum Icon {
     /// The club's certificate mark (10:53); `Certificate` is the one from `1 Components`.
     ClubCertificate,
     Media,
+    /// Folders in Media (906:59787).
+    Folder,
     Member,
     Achievement,
     Lab,
@@ -235,6 +237,9 @@ impl Icon {
             ),
             Icon::Media => format!(
                 r#"<path {C} transform="translate(3 4)" d="M3 0H15C17 0 18 1 18 3V13C18 15 17 16 15 16H3C1 16 0 15 0 13V3C0 1 1 0 3 0Z"/><path {d} transform="translate(4 9)" d="M0 5.5L5 0L9 4L11.5 1.5L16 6"/><circle {dot} cx="16.5" cy="8.5" r="1.5"/>"#
+            ),
+            Icon::Folder => format!(
+                r#"<path {d} transform="translate(1 3)" d="M0 3C0 1.3 1.3 0 3 0H8L11 3H19C20.7 3 22 4.3 22 6V15C22 16.7 20.7 18 19 18H3C1.3 18 0 16.7 0 15V3Z"/>"#
             ),
             Icon::Member => format!(
                 r#"<circle {C} cx="12" cy="8" r="3.5"/><path {C} d="M5 20.5A7 7 0 0 1 19 20.5"/>"#

@@ -1,6 +1,7 @@
 //! Media (phase 5): the albums, All, Hidden, a picture, review, upload, search and export.
 
 use super::finder::answer;
+use super::folders::{self, as_album};
 use super::people;
 use super::settings;
 use super::workshops;
@@ -31,6 +32,9 @@ use leptos::prelude::*;
 pub struct Section {
     pub ex: crate::screens::media_export::Exporting,
     pub ex_start: Callback<()>,
+    pub fd_leave: Callback<()>,
+    /// Folders is open (P5.15): the list, or the folder in `md_open`.
+    pub fd_open: RwSignal<bool>,
     pub md_one: Screen,
     pub md_open: RwSignal<Option<wameedh_supa::media::AlbumCard>>,
     pub md_phone_open: Memo<bool>,
@@ -168,6 +172,7 @@ pub fn start(
             _ => None,
         })
     });
+    let fd_open = RwSignal::new(false);
     let md_asked = StoredValue::new(std::collections::HashSet::<String>::new());
     let md_urls = RwSignal::new(std::collections::HashMap::<String, String>::new());
     let md_thumbs = Thumbs {
@@ -287,6 +292,7 @@ pub fn start(
             md_session.set(None);
             md_filter.clear();
         }
+        fd_open.set(c.kind == "folder");
         md_open.set(Some(c));
         load_album(id);
     });
@@ -306,6 +312,7 @@ pub fn start(
             if let MediaState::Ready(h) = &st
                 && pc.get_untracked()
                 && md_open.with_untracked(Option::is_none)
+                && !fd_open.get_untracked()
                 && let Some(first) = h.albums.first()
             {
                 md_pick.run(first.clone());
@@ -700,7 +707,15 @@ pub fn start(
                 on_leave=Callback::new(move |album: Option<String>| {
                     rv_open.set(None);
                     let card = album.and_then(|id| md_state.with_untracked(|s| match s {
-                        MediaState::Ready(h) => h.albums.iter().find(|a| a.id == id).cloned(),
+                        MediaState::Ready(h) => {
+                            let folder = h.folders.iter().find(|f| f.id == id).map(|f| {
+                                as_album(wameedh_supa::media::Step {
+                                    id: f.id.clone(),
+                                    name: f.name.clone(),
+                                })
+                            });
+                            h.albums.iter().find(|a| a.id == id).cloned().or(folder)
+                        }
                         _ => None,
                     }));
                     load_md();
@@ -857,9 +872,12 @@ pub fn start(
             })
         }),
         tags: reviews_too().then(|| {
-            let n = md_state.with(|s| match s {
-                MediaState::Ready(h) => h.tags,
-                _ => 0,
+            // Live, so new counts never draw the whole page again.
+            let n = Signal::derive(move || {
+                md_state.with(|s| match s {
+                    MediaState::Ready(h) => h.tags,
+                    _ => 0,
+                })
             });
             (n, open_gn)
         }),
@@ -942,7 +960,7 @@ pub fn start(
     let al_screen = move |phone: bool| {
         view! {
             <AllPictures state=al_state phone=phone filter=al_filter
-                albums=Signal::derive(move || md_state.with(album_names)) thumbs=md_thumbs
+                albums=Signal::derive(move || md_state.with(|s| album_names(ui.lang.get(), s))) thumbs=md_thumbs
                 on_open=Callback::new(move |(id, all)| {
                     pi.around.set(all);
                     show_pi.run(id);
@@ -952,9 +970,83 @@ pub fn start(
                 on_retry=Callback::new(move |_| { al_state.set(AllState::Loading); load_al() }) />
         }
     };
+    let to_picture = Callback::new(move |(id, all): (String, Vec<String>)| {
+        pi.around.set(all);
+        show_pi.run(id);
+    });
+    // The open album's own buttons.
+    let one_tools = move || MediaTools {
+        review: reviews_too().then(|| {
+            Callback::new(move |of| {
+                open_rv(
+                    md_open.with_untracked(|o| o.as_ref().map(|o| o.id.clone())),
+                    of,
+                )
+            })
+        }),
+        export: Some(Callback::new(move |_| {
+            md_album.with_untracked(|s| {
+                if let AlbumState::Ready(a) = s {
+                    let c = &a.card;
+                    ex.show(ExportOf {
+                        id: c.id.clone(),
+                        name: c.name.clone(),
+                        what: crate::screens::media::what_in(
+                            ui.lang.get_untracked(),
+                            c.pictures,
+                            c.videos,
+                            c.sessions,
+                        ),
+                        size: a.items.iter().filter_map(|i| i.size).sum(),
+                    });
+                }
+            })
+        })),
+        ..md_tools()
+    };
+    let fd = folders::start(folders::Around {
+        account,
+        offline: Signal::derive(move || offline.get()),
+        pc: Signal::derive(move || pc.get()),
+        open: fd_open,
+        album_open: md_open,
+        album: md_album,
+        pick: md_pick,
+        load_media: Callback::new(move |_| load_md()),
+        load_walls: Callback::new(move |_| load_walls()),
+        thumbs: md_thumbs,
+        tools: Callback::new(move |()| MediaTools {
+            // Into this folder, unless files for somewhere else are already chosen.
+            upload: reviews_too().then(|| {
+                Callback::new(move |_| {
+                    if mu.step.get_untracked() == Step::Where
+                        && let Some(f) = md_open.get_untracked()
+                    {
+                        mu.album.set(f.id);
+                        mu.session.set(String::new());
+                    }
+                    open_mu.run(());
+                })
+            }),
+            ..one_tools()
+        }),
+        on_picture: to_picture,
+        last_picture: pi_last,
+    });
+    let fd_enter = Callback::new(move |_: ()| {
+        ms.clear();
+        md_view.set(MediaView::Albums);
+        // Already there: back to the outermost.
+        if fd_open.get_untracked() {
+            md_open.set(None);
+        } else {
+            fd.enter.run(());
+        }
+    });
     let md_home = move |phone: bool| {
         view! {
-            <MediaHomeScreen state=md_state phone=phone offline=offline tools=md_tools()
+            <MediaHomeScreen state=md_state phone=phone offline=offline tools=MediaTools { folders: Some(fd_enter), ..md_tools() }
+                in_folders=Signal::derive(move || fd_open.get() && md_view.get() == MediaView::Albums)
                 open=Signal::derive(move || md_open.with(|o| o.as_ref().map(|o| o.id.clone())).filter(|_| md_view.get() == MediaView::Albums))
                 thumbs=md_thumbs no_posts=md_no_posts view=md_view all_view=ViewFn::from(move || al_screen(true)) hidden_view=ViewFn::from(move || hd_screen(true))
                 today=wh_today.iso() on_album=Callback::new(move |c| { md_view.set(MediaView::Albums); ms.clear(); md_pick.run(c) })
@@ -966,33 +1058,14 @@ pub fn start(
     let md_one = move |phone: bool| {
         view! {
             <AlbumScreen state=md_album known=md_open phone=phone offline=offline
-                tools=MediaTools {
-                    review: reviews_too().then(|| Callback::new(move |of| {
-                        open_rv(md_open.with_untracked(|o| o.as_ref().map(|o| o.id.clone())), of)
-                    })),
-                    export: Some(Callback::new(move |_| md_album.with_untracked(|s| {
-                        if let AlbumState::Ready(a) = s {
-                            let c = &a.card;
-                            ex.show(ExportOf {
-                                id: c.id.clone(),
-                                name: c.name.clone(),
-                                what: crate::screens::media::what_in(ui.lang.get_untracked(), c.pictures, c.videos, c.sessions),
-                                size: a.items.iter().filter_map(|i| i.size).sum(),
-                            });
-                        }
-                    }))),
-                    ..md_tools()
-                } thumbs=md_thumbs today=wh_today.iso()
+                tools=one_tools() thumbs=md_thumbs today=wh_today.iso()
                 on_retry=Callback::new(move |_| {
                     if let Some(c) = md_open.get_untracked() {
                         md_album.set(AlbumState::Loading);
                         load_album(c.id);
                     }
                 })
-                on_open=Some(Callback::new(move |(id, all)| {
-                    pi.around.set(all);
-                    show_pi.run(id);
-                })) session=Some(md_session)
+                on_open=Some(to_picture) session=Some(md_session)
                 last=pi_last.try_update_untracked(Option::take).flatten()
                 on_back=Callback::new(move |_| md_open.set(None)) />
         }
@@ -1070,7 +1143,7 @@ pub fn start(
             && !np_open.get()
             && !md_limits.get()
             && !gn_open.get()
-            && (md_open.with(Option::is_some) || ms.open.get())
+            && (md_open.with(Option::is_some) || fd_open.get() || ms.open.get())
     });
     Effect::new(move |_| {
         if pc_section.get() == "media" || phone_tool.get() == Some(Tool::Media) {
@@ -1083,6 +1156,10 @@ pub fn start(
             mu_open.set(false);
             rv_open.set(None);
             pi.open.set(None);
+            if fd_open.get_untracked() {
+                fd_open.set(false);
+                md_open.set(None);
+            }
             ms.clear();
             ms.places.set(None);
             load_md();
@@ -1117,7 +1194,9 @@ pub fn start(
                                                         MediaView::All => al_screen(false).into_any(),
                                                         MediaView::Hidden => hd_screen(false).into_any(),
                                                         MediaView::Albums => view! {
-                                                            <Show when=move || md_open.with(Option::is_some)>{md_one(false)}</Show>
+                                                            <Show when=move || !fd_open.get() fallback=move || fd.screen.run(false)>
+                                                                <Show when=move || md_open.with(Option::is_some)>{md_one(false)}</Show>
+                                                            </Show>
                                                         }.into_any(),
                                                     }}
                                                     </Show>
@@ -1131,7 +1210,14 @@ pub fn start(
     Section {
         ex,
         ex_start,
-        md_one: Callback::new(move |phone| md_one(phone).into_any()),
+        fd_leave: fd.leave,
+        fd_open,
+        md_one: Callback::new(move |phone| {
+            view! {
+                <Show when=move || !fd_open.get() fallback=move || fd.screen.run(phone)>{md_one(phone)}</Show>
+            }
+            .into_any()
+        }),
         md_open,
         md_phone_open,
         md_pick,

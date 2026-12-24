@@ -82,7 +82,8 @@ alter table public.items enable row level security;
 alter table public.loans enable row level security;
 alter table public.loan_items enable row level security;
 -- No policies: the functions below read them for whoever has the power.
-revoke all on public.item_categories, public.items, public.loans, public.loan_items from anon, authenticated;
+-- The server reads and changes them through functions alone.
+revoke all on public.item_categories, public.items, public.loans, public.loan_items from anon, authenticated, service_role;
 
 -- The whole inventory with who has what, in the order of the codes: the panel opens at
 -- once, and the copy kept for offline is complete. For the inventory power, view or edit.

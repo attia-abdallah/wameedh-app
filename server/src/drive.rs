@@ -105,8 +105,19 @@ impl Drive {
     /// name: two could share one, and names change. Made when missing.
     pub async fn workshop_folder(&self, workshop: &str, name: &str) -> Result<String, Fail> {
         let parent = self.folder(&["Wameedh app", "Workshops"]).await?;
+        self.own_folder(&parent, "workshop", workshop, name).await
+    }
+
+    /// The folder in `parent` that carries this id under `key`, made when missing.
+    pub async fn own_folder(
+        &self,
+        parent: &str,
+        key: &str,
+        id: &str,
+        name: &str,
+    ) -> Result<String, Fail> {
         let q = format!(
-            "appProperties has {{ key='workshop' and value='{workshop}' }} and mimeType = '{FOLDER}' and '{parent}' in parents and trashed = false"
+            "appProperties has {{ key='{key}' and value='{id}' }} and mimeType = '{FOLDER}' and '{parent}' in parents and trashed = false"
         );
         let found: Value = check(
             self.client
@@ -135,7 +146,7 @@ impl Drive {
                 .query(&[("fields", "id")])
                 .json(&json!({
                     "name": name, "mimeType": FOLDER, "parents": [parent],
-                    "appProperties": { "workshop": workshop },
+                    "appProperties": { key: id },
                 }))
                 .send()
                 .await
@@ -362,15 +373,84 @@ impl Drive {
     /// Moves a file to the Drive's trash (recoverable for 30 days). Whether it isn't there
     /// any more: one already gone counts.
     pub async fn trash(&self, id: &str) -> bool {
-        let sent = self
-            .client
-            .patch(format!("{API}/files/{}", urlencode(id)))
-            .bearer_auth(&self.token)
-            .json(&json!({ "trashed": true }))
-            .send()
-            .await;
-        sent.is_ok_and(|r| r.status().is_success() || r.status().as_u16() == 404)
+        // Drive answers "too many" or stumbles now and then: asked again before giving up.
+        for wait in [0, 400, 1500] {
+            tokio::time::sleep(std::time::Duration::from_millis(wait)).await;
+            let sent = self
+                .client
+                .patch(format!("{API}/files/{}", urlencode(id)))
+                .bearer_auth(&self.token)
+                .json(&json!({ "trashed": true }))
+                .send()
+                .await;
+            match sent {
+                Ok(r) if r.status().is_success() || r.status().as_u16() == 404 => return true,
+                Ok(r) => eprintln!("drive trash: {}", r.status()),
+                Err(_) => eprintln!("drive trash: no answer"),
+            }
+        }
+        false
     }
+
+    /// The files that carry all of these properties, not in the trash (at most 100).
+    pub async fn marked(&self, props: &[(&str, &str)]) -> Result<Vec<String>, Fail> {
+        let res = self
+            .client
+            .get(format!("{API}/files"))
+            .bearer_auth(&self.token)
+            .query(&[
+                ("q", marked_query(props).as_str()),
+                ("fields", "files(id)"),
+                ("pageSize", "100"),
+            ])
+            .send()
+            .await
+            .map_err(|_| UNREACHABLE)?;
+        let v: Value = check(res).await?.json().await.map_err(|_| SERVER)?;
+        let ids = v["files"].as_array().into_iter().flatten();
+        Ok(ids
+            .filter_map(|f| f["id"].as_str().map(str::to_string))
+            .collect())
+    }
+
+    /// An upload that couldn't be recorded doesn't stay on the Drive, nor its small copy.
+    /// Only `person`'s own, and only when the app really has no record of it.
+    pub async fn discard(&self, db: &crate::Service, person: &str, id: &str) {
+        let id = urlencode(id);
+        let Ok(file) = self.describe(&id).await else {
+            return;
+        };
+        if file.prop("person") != Some(person) {
+            return;
+        }
+        let known = db
+            .json(db.request(
+                reqwest::Method::GET,
+                &format!("files?drive_id=eq.{id}&select=id"),
+            ))
+            .await;
+        if !known.is_ok_and(|k| k.as_array().is_some_and(Vec::is_empty)) {
+            return;
+        }
+        for copy in self.marked(&[("copy_of", &id)]).await.unwrap_or_default() {
+            self.trash(&copy).await;
+        }
+        self.trash(&id).await;
+    }
+}
+
+/// Drive's search for files carrying these properties. The values are ids and purposes:
+/// anything else in them is left out, so none can change the search.
+fn marked_query(props: &[(&str, &str)]) -> String {
+    let mut q = String::from("trashed = false");
+    for (key, value) in props {
+        let value: String = value
+            .chars()
+            .filter(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_'))
+            .collect();
+        q += &format!(" and appProperties has {{ key='{key}' and value='{value}' }}");
+    }
+    q
 }
 
 fn urlencode(s: &str) -> String {
@@ -450,6 +530,15 @@ mod tests {
     #[test]
     fn not_a_picture_is_refused() {
         assert!(square_jpeg(b"not a picture", 256).is_err());
+    }
+
+    #[test]
+    fn a_search_cannot_be_changed_by_a_value() {
+        assert_eq!(
+            marked_query(&[("person", "a-1"), ("purpose", "x' or name != '")]),
+            "trashed = false and appProperties has { key='person' and value='a-1' } \
+             and appProperties has { key='purpose' and value='xorname' }"
+        );
     }
 
     #[test]

@@ -578,14 +578,30 @@ pub fn UploadMedia(
                                 "event" => "mu-event",
                                 "competition" => "mu-competition",
                                 "trip" => "mu-trip",
+                                "folder" => "mu-folder",
                                 _ => "mu-workshop",
                             },
                             None,
                         ),
                     );
+                    let parent = a
+                        .path
+                        .len()
+                        .checked_sub(2)
+                        .map(|at| a.path[at].name.clone());
+                    let nested = parent.is_some();
+                    args.set("folder", parent.unwrap_or_default());
                     SelectOption {
                         value: a.id.clone(),
-                        label: t(lang, "mu-album-is", Some(&args)),
+                        label: t(
+                            lang,
+                            if nested {
+                                "mu-folder-is"
+                            } else {
+                                "mu-album-is"
+                            },
+                            Some(&args),
+                        ),
                     }
                 })
                 .collect(),

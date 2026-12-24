@@ -127,29 +127,20 @@ pub struct Finish {
     pub item: Option<String>,
 }
 
-/// The photo this person sent for an item, whatever Drive says of any other file.
-async fn sent(drive: &Drive, person: &str, id: &str) -> Result<crate::drive::DriveFile, Fail> {
-    let file = drive.describe(id).await?;
+/// Records the photo. Refused, the caller takes the file off the Drive; after any other
+/// failure the app asks again with the same file.
+pub async fn finish(drive: &Drive, db: &Service, person: &str, f: &Finish) -> Result<Value, Fail> {
+    let file = drive.describe(&f.drive_id).await?;
     if file.prop("person") != Some(person) || file.prop("purpose") != Some(PURPOSE) {
         return Err(NOT_ALLOWED);
     }
-    Ok(file)
-}
-
-/// Records the photo. Refused for good, the file and its small copy go to the trash; after
-/// any other failure the app asks again with the same file.
-pub async fn finish(drive: &Drive, db: &Service, person: &str, f: &Finish) -> Result<Value, Fail> {
-    let file = sent(drive, person, &f.drive_id).await?;
     let mut copy = None;
     let done = record(drive, db, person, f, &file, &mut copy).await;
-    if let Err(e) = &done {
+    if done.is_err()
+        && let Some(c) = copy
+    {
         // Asked again, the copy is made again.
-        if let Some(c) = copy {
-            drive.trash(&c).await;
-        }
-        if (400..500).contains(&e.status) {
-            let _ = let_go(drive, db, &file.id).await;
-        }
+        drive.trash(&c).await;
     }
     done
 }
@@ -203,28 +194,6 @@ async fn record(
 #[derive(Deserialize)]
 pub struct Leave {
     pub drive_id: String,
-}
-
-/// The form was closed without adding the item: the photo sent for it goes to the trash.
-/// One an item has already is left alone.
-pub async fn leave(drive: &Drive, db: &Service, person: &str, l: &Leave) -> Result<Value, Fail> {
-    let file = sent(drive, person, &l.drive_id).await?;
-    let_go(drive, db, &file.id).await?;
-    Ok(json!({}))
-}
-
-/// To the trash, unless an item has it.
-async fn let_go(drive: &Drive, db: &Service, id: &str) -> Result<(), Fail> {
-    let known = db
-        .json(db.request(
-            reqwest::Method::GET,
-            &format!("files?drive_id=eq.{id}&select=id"),
-        ))
-        .await?;
-    if known.as_array().is_some_and(Vec::is_empty) {
-        drive.trash(id).await;
-    }
-    Ok(())
 }
 
 #[derive(Deserialize)]

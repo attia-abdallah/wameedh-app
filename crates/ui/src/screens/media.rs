@@ -52,21 +52,41 @@ pub struct MediaTools {
     pub filter: Option<Filter>,
     pub export: Option<Callback<()>>,
     /// Tags to confirm, and how many.
-    pub tags: Option<(u32, Callback<()>)>,
+    pub tags: Option<(Signal<u32>, Callback<()>)>,
     /// Upload limits, for the Media settings power (abdallah, 22 Dec).
     pub limits: Option<Callback<()>>,
+    /// P5.15 Folders; the list's row to it is filled while one shows beside it.
+    pub folders: Option<Callback<()>>,
 }
 
-/// What All's filter offers: every album, to tick as many as one wants.
-pub fn album_names(s: &MediaState) -> Vec<(String, String)> {
-    match s {
-        MediaState::Ready(h) => h
-            .albums
-            .iter()
-            .map(|a| (a.id.clone(), a.name.clone()))
-            .collect(),
-        _ => Vec::new(),
-    }
+/// What All's filter offers: every album and folder, to tick as many as one wants. A folder
+/// brings those under it, their ids after its own.
+pub fn album_names(lang: Lang, s: &MediaState) -> Vec<(String, String)> {
+    let MediaState::Ready(h) = s else {
+        return Vec::new();
+    };
+    let folders = h.folders.iter().map(|f| {
+        let mut ids = vec![f.id.as_str()];
+        let mut at = 0;
+        while let Some(id) = ids.get(at).copied() {
+            let under = h.folders.iter().filter(|x| x.parent.as_deref() == Some(id));
+            ids.extend(under.map(|x| x.id.as_str()));
+            at += 1;
+        }
+        let parent = h.folders.iter().find(|x| Some(&x.id) == f.parent.as_ref());
+        let name = match parent {
+            Some(p) => {
+                let mut a = FluentArgs::new();
+                a.set("name", f.name.clone());
+                a.set("folder", p.name.clone());
+                t(lang, "fd-name-in", Some(&a))
+            }
+            None => f.name.clone(),
+        };
+        (ids.join(" "), name)
+    });
+    let albums = h.albums.iter().map(|a| (a.id.clone(), a.name.clone()));
+    albums.chain(folders).collect()
 }
 
 /// "Dec 2026", from "2026-12-06".
@@ -98,6 +118,10 @@ fn kind_args(lang: Lang, kind: &str, day: &str) -> FluentArgs<'static> {
 
 /// "Workshop, Dec 2026".
 pub fn kind_and_month(lang: Lang, kind: &str, day: &str) -> String {
+    // A folder has no day of its own.
+    if kind == "folder" {
+        return t(lang, "md-folder", None);
+    }
     t(lang, "md-line-empty", Some(&kind_args(lang, kind, day)))
 }
 
@@ -161,7 +185,7 @@ pub fn length(seconds: u32) -> String {
     }
 }
 
-fn counted(lang: Lang, key: &str, with_n: &str, n: u32) -> String {
+pub(crate) fn counted(lang: Lang, key: &str, with_n: &str, n: u32) -> String {
     if n == 0 {
         return t(lang, key, None);
     }
@@ -170,7 +194,7 @@ fn counted(lang: Lang, key: &str, with_n: &str, n: u32) -> String {
     t(lang, with_n, Some(&a))
 }
 
-fn offline_note(lang: Lang, key: &str) -> impl IntoView + use<> {
+pub(crate) fn offline_note(lang: Lang, key: &str) -> impl IntoView + use<> {
     view! {
         <p class="form-message t-label-regular md-note" role="status">
             <IconView icon=Icon::Offline size=18 />
@@ -275,6 +299,9 @@ pub fn MediaHomeScreen(
     shows: RwSignal<MediaView>,
     all_view: ViewFn,
     hidden_view: ViewFn,
+    /// Folders shows beside the list.
+    #[prop(optional, into)]
+    in_folders: Signal<bool>,
     /// "2026-12-22": the search leaves out this year.
     #[prop(into)]
     today: String,
@@ -303,7 +330,7 @@ pub fn MediaHomeScreen(
                 <Show when=move || menu.get()>
                     <div class="menu-away" on:click=move |_| menu.set(false)></div>
                     <div class="menu md-menu" role="menu" aria-label=tr("md-more")>
-                        {tools.tags.map(|(n, go)| menu_row("md-tags", Some(n), go))}
+                        {tools.tags.map(|(n, go)| menu_row("md-tags", Some(n.get()), go))}
                         {move || menu_row("np-title", no_posts.get(), on_no_posts)}
                         {tools.limits.map(|go| menu_row("ul-title", None, go))}
                     </div>
@@ -345,6 +372,29 @@ pub fn MediaHomeScreen(
                     })}
                 </div>
             }
+        })
+    };
+    // How many are outermost. Whoever can't make one doesn't see a way to none.
+    let folders = Memo::new(move |_| {
+        state.with(|s| match s {
+            MediaState::Error(_) => None,
+            MediaState::Loading => Some(None),
+            MediaState::Ready(h) => {
+                let n = h.folders.iter().filter(|f| f.parent.is_none()).count();
+                (n > 0 || tools.upload.is_some()).then_some(Some(n).filter(|n| *n > 0))
+            }
+        })
+    });
+    let to_folders = move || {
+        let (go, n) = (tools.folders?, folders.get()?);
+        Some(view! {
+            <button type="button" class="fd-row" on:click=move |_| go.run(())
+                aria-current=move || (!phone && in_folders.get()).then_some("true")>
+                <IconView icon=Icon::Folder size=24 />
+                <span class="t-headline">{tr("fd-title")}</span>
+                {n.map(|n| view! { <span class="t-label-regular fd-row-n">{n.to_string()}</span> })}
+                <IconView icon=Icon::Chevron size=16 />
+            </button>
         })
     };
     let albums = move || match state.get() {
@@ -405,6 +455,7 @@ pub fn MediaHomeScreen(
                 MediaView::All if phone => all_view.run(),
                 MediaView::Hidden if phone => hidden_view.run(),
                 _ => view! {
+                    {to_folders}
                     {albums}
                     {phone.then(|| tools.upload.map(|go| view! {
                         <div class="md-bar"><Button label=tr("md-upload-pictures") on_click=go /></div>
@@ -530,7 +581,7 @@ const BATCH: usize = 240;
 
 /// A wall of squares. By rating, each rating has its heading (177:22103).
 #[component]
-fn Wall(
+pub(crate) fn Wall(
     tiles: Vec<Tile>,
     by_rating: bool,
     thumbs: Thumbs,
@@ -799,7 +850,7 @@ pub fn AllPictures(
 }
 
 /// "Rating A, with Amina Belkacem. 12 of 98", or only the order and what there is.
-fn filter_words(lang: Lang, c: &Chosen, of: &[Tile], shown: &[Tile]) -> String {
+pub(crate) fn filter_words(lang: Lang, c: &Chosen, of: &[Tile], shown: &[Tile]) -> String {
     let mut a = FluentArgs::new();
     a.set("words", c.words(lang, None));
     if c.count() == 0 {
@@ -1137,7 +1188,13 @@ pub(crate) fn debug_thumbs() -> Thumbs {
 /// `#album-{full,member,loading,session,error,offline}`, with the design's stand-in pictures.
 #[cfg(debug_assertions)]
 #[component]
-pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
+pub fn MediaPreview(
+    state: String,
+    album: bool,
+    /// `#folders-` (false) or `#folder-` (true) beside the list.
+    #[prop(optional_no_strip)]
+    folders: Option<bool>,
+) -> impl IntoView {
     use crate::screens::shell::{PcShell, PhoneShell, TabId, Tool, Who, use_pc};
     let thumbs = debug_thumbs();
     let tiles = |of: &str, list: &[(u32, u32)]| -> Vec<Tile> {
@@ -1198,11 +1255,30 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
         },
         &[(1, 0), (6, 0), (2, 0), (9, 0)],
     );
+    let none = state == "empty" && folders.is_none();
     let home = MediaHome {
-        to_review: if state == "empty" { 0 } else { 43 },
-        hidden: if state == "empty" { 0 } else { 12 },
+        to_review: if none { 0 } else { 43 },
+        hidden: if none { 0 } else { 12 },
         tags: 3,
-        albums: if state == "empty" {
+        folders: if none {
+            Vec::new()
+        } else {
+            [
+                ("c", "Club room", None),
+                ("v", "Visits to companies", None),
+                ("l", "Logo and posters", None),
+                ("b", "Before 2024", None),
+                ("o", "Condor, Mar 2026", Some("v")),
+            ]
+            .into_iter()
+            .map(|(id, name, parent)| wameedh_supa::media::FolderName {
+                id: id.into(),
+                name: name.into(),
+                parent: parent.map(str::to_string),
+            })
+            .collect()
+        },
+        albums: if none {
             Vec::new()
         } else {
             vec![
@@ -1254,6 +1330,7 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
                 day: Some(["2026-12-06", "2026-12-08", "2026-12-10"][n as usize - 1].into()),
             })
             .collect(),
+        folder: None,
         items: tiles(
             "x",
             &[
@@ -1279,8 +1356,8 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
         ),
     };
     let home_state = StoredValue::new(match state.as_str() {
-        "loading" if !album => MediaState::Loading,
-        "error" if !album => MediaState::Error("D-503".into()),
+        "loading" if !album && folders.is_none() => MediaState::Loading,
+        "error" if !album && folders.is_none() => MediaState::Error("D-503".into()),
         _ => MediaState::Ready(home),
     });
     let album_state = StoredValue::new(match state.as_str() {
@@ -1292,7 +1369,7 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
     let beside = album || !matches!(state.as_str(), "error" | "empty");
     let known = StoredValue::new((album || state != "loading").then_some(first));
     let offline = state == "offline";
-    let menu = state == "menu";
+    let menu = state == "menu" && folders.is_none();
     let start = StoredValue::new((state == "session").then(|| "s3".to_string()));
     let nothing = Callback::new(|_| ());
     // `#album-filter`, `#album-filtered`, `#album-filternone`, `#album-filterrating`.
@@ -1349,8 +1426,9 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
         search: Some(search),
         filter: Some(filter),
         export: Some(Callback::new(move |_| ex.open.set(true))),
-        tags: Some((3, nothing)),
+        tags: Some((Signal::stored(3), nothing)),
         limits: Some(nothing),
+        folders: Some(nothing),
     };
     // `#media-hidden`, `#media-hiddennone`, `#media-hiddenpicked`, `#media-hiddenerror`.
     // `#media-allpick`, `#media-alldeleted`, `#media-allkept` (P5.17).
@@ -1412,7 +1490,7 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
     let all_view = move |phone: bool| {
         view! {
             <AllPictures state=Signal::derive(move || a_state.get_value()) phone=phone filter=filter
-                albums=Signal::derive(move || home_state.with_value(album_names)) thumbs=thumbs
+                albums=Signal::derive(move || home_state.with_value(|s| album_names(lang.get(), s))) thumbs=thumbs
                 on_open=Callback::new(|_| ()) edits=true choose=choose on_retry=nothing />
         }
     };
@@ -1456,10 +1534,16 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
                 phone=phone offline=offline tools=tools thumbs=thumbs today="2026-12-09" on_retry=nothing on_back=nothing start=start />
         }
     };
+    let of = StoredValue::new(state.clone());
+    let in_folders = move |phone: bool| {
+        folders.map(|inside| view! {
+            <crate::screens::folders::FoldersDebug state=of.get_value() inside=inside phone=phone thumbs=thumbs tools=tools />
+        })
+    };
     let list = move |phone: bool| {
         view! {
-            <MediaHomeScreen state=Signal::derive(move || home_state.get_value()) phone=phone offline=offline && !album
-                tools=tools open=Signal::derive(move || (beside && shows.get() == MediaView::Albums).then(|| "e".to_string())) thumbs=thumbs on_album=Callback::new(|_| ())
+            <MediaHomeScreen in_folders=Signal::stored(folders.is_some()) state=Signal::derive(move || home_state.get_value()) phone=phone offline=offline && !album && folders.is_none()
+                tools=tools open=Signal::derive(move || (beside && folders.is_none() && shows.get() == MediaView::Albums).then(|| "e".to_string())) thumbs=thumbs on_album=Callback::new(|_| ())
                 no_posts=Some(4u32) on_no_posts=nothing on_retry=nothing inbox=3u32 on_inbox=nothing menu_shown=menu
                 view=shows all_view=ViewFn::from(move || all_view(true)) hidden_view=ViewFn::from(move || hidden_view(true)) today="2026-12-09" />
         }
@@ -1468,6 +1552,9 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
     view! {
         <MediaExport ex=ex on_start=ex_start />
         <Show when=move || pc.get() fallback=move || {
+            if folders.is_some() {
+                return view! { <div class="edit-phone">{in_folders(true)}</div> }.into_any();
+            }
             if album {
                 return view! { <div class="edit-phone">{one(true)}</div> }.into_any();
             }
@@ -1495,6 +1582,7 @@ pub fn MediaPreview(state: String, album: bool) -> impl IntoView {
                         {move || match shows.get() {
                             MediaView::Hidden => Some(hidden_view(false).into_any()),
                             MediaView::All => Some(all_view(false).into_any()),
+                            MediaView::Albums if folders.is_some() => Some(in_folders(false).into_any()),
                             MediaView::Albums => beside.then(|| one(false).into_any()),
                         }}
                     </Show>

@@ -12,6 +12,7 @@ mod audit;
 mod club;
 mod editor;
 mod finder;
+mod folders;
 mod logistics;
 mod manage;
 mod media;

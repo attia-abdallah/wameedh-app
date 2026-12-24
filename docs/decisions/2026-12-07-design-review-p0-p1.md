@@ -31,7 +31,7 @@ abdallah reviewed the Phase 0 and Phase 1 screens and the directions.
 | R8 | P0.13 Student ID | The student ID is the bac year followed by the bac number, for example `202431211504`. | That is the real format. |
 | R9 | P0.14 Forgot password, email sent | Show the full address the code was sent to, not "amina.bk's account". | You need to see which inbox to open. A masked form (`am…bk@gmail.com`) was the alternative; the full address is fine for this club. |
 | R10 | P0.20 Settings | Telegram, plus Discord and GitHub with their logos. All are optional links. | The club uses all three. |
-| R11 | P0.21 Delete account | By default, deleting removes the profile and keeps the certificates. The text says exactly that. | |
+| R11 | P0.21 Delete account | By default, deleting removes the profile and keeps the certificates. The text says exactly that. **Changed 23 Dec (abdallah):** only the login goes and other members no longer see the profile; everything the person did or uploaded stays. | |
 | R12 | P0.22 Suspended | **An account is never suspended automatically.** Only the president or the app admin suspends one, and they write two texts: a reason that stays in the log (app admin only), and a message the person sees. The screen has one main button, "Understood". After it is pressed the screen never shows again, and the person continues as a normal member with whatever is left. If even applying is taken away, it is simply gone too. | Suspension is a human decision, and the person reads it once. |
 | R13 | Everywhere | The club's email is **wameedh.sc@gmail.com**. | abdallah gave the wrong one earlier. |
 

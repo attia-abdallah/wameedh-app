@@ -26,7 +26,9 @@ team and whoever holds the workshops power open them, through the app.
 Each file carries `appProperties` (`person`, `purpose`), which the server checks before
 recording an upload, so a file can't be claimed by someone else. Replaced files go to
 Drive's trash (kept 30 days), and so do deleted pictures and videos with their small copy
-(23 Dec): the trash first, then the app forgets them. Deleting a workshop
+(23 Dec): the trash first, then the app forgets them. A new profile photo trashes every
+earlier one of that person, and an upload that can't be recorded is trashed at once. Deleting
+an account trashes nothing (abdallah, 23 Dec). Deleting a workshop
 (23 Dec) sends its cover, its artwork and the files applicants sent the same way; its pictures
 stay. Logistics (P9.01) holds
 each item's photo, named by its code (MCU-001.jpg), and in Small copies the copy the lists

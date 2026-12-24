@@ -23,6 +23,34 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 **Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
 
+## Files stayed on the club Drive (you, 23 Dec): fixed
+You were right. The server had no permission to write in the app's list of files, so the file reached the Drive and then nothing was recorded. A new profile photo, an uploaded font and an applicant's file never finished, and the old photo was never removed. Deleting an account and downloading from Media failed for the same reason.
+- **A new profile photo** now removes every older photo of that person from the Drive, those left behind before included.
+- **A deleted picture or video** leaves with its small copy; if the Drive doesn't answer, the app tries three times.
+- **An upload the app refuses** is removed too, so nothing is left behind.
+- **"Removed" means the Drive's trash:** Google empties it after 30 days, so a mistake can be brought back. If you prefer them gone at once, tell me.
+- **Not covered yet:** old photos stay until that person uploads a new one, and an upload can leave its file behind if the app closes halfway. Idea: a check every night that clears both.
+- **Tested** on the database copy on this PC, not with real files yet.
+
+## Deleting an account keeps everything (you, 23 Dec): done
+Your words: "deleting an acc should not delete what this acc did or what he uploaded".
+- **Only the login goes.** Other members no longer see the profile. What the person did and uploaded, their certificates and their history stay.
+- **In People** they show as Closed, and the account can't be opened again. Their username stays taken; their email isn't kept.
+- The Delete account page and its two emails now say this, in the three languages (Figma P0.21 too).
+
+## Contacts: starting groups (agent's work, checked 23 Dec, not live yet)
+- **Sponsoring** and **External relations** each read and write their own group. They no longer have the power over all contacts, otherwise each would read the other's.
+- **Speakers:** Learning reads, anyone who writes contacts adds. **Engineers:** the head of projects reads.
+- Only you manage the groups. All of it can be changed in the app.
+
+## Logistics: the inventory page (agent's work, checked 23 Dec, not live yet)
+- **Running low** means 1 or fewer in the cabinet. The Stock filter also has "None in the cabinet".
+- **An item's photo** can be saved, changed and removed (6 seconds to undo); the one before goes to the Drive's trash.
+- **Exporting to CSV** uses the import file's columns, so a list can be exported, corrected and added back.
+- **Loans stay out of the audit log,** because it would keep borrowers' phone numbers forever. The loan itself says who lent what, and when.
+- **Offline** the list still shows, but nothing can be changed.
+- Lending, adding and the item's own page come next; until then their buttons are hidden.
+
 ## To review: how Media switches views (you, 23 Dec)
 You said the buttons for To review and Hidden, and the ones inside Review, didn't follow our design. You were right:
 - **Boxes for everything:** a view, a link to another page and a real button all looked the same.
@@ -121,14 +149,14 @@ Decisions taken (overrule any):
 
 **Order after that (you, 23 Dec):** the rest of the phases, 5, 7, 9, 2, 3, 4, 8, then 6. "First to tackle after the plan" really waits until the plan is done.
 
-## The speed cleanup (you, 23 Dec): done, except the database tests on your PC
+## The speed cleanup (you, 23 Dec): done
 Nothing in it changes how the app looks or works.
 - **`app.rs` went from one huge file to one that only connects.** Each section (workshops, editor, media, people, me, settings and so on) has its own file. The debug pages have theirs, opened through one helper; every address still works.
 - **Shared pieces** for what kept coming back: loading, error and ready; Undo for 6 seconds; sending a file to the club Drive; the copy a page keeps for offline. The existing screens use them.
 - **Two tools prove a change moved nothing.** One photographs every debug page of two builds and compares them. The other signs in with sample answers, presses every button it finds, and compares the pages and what was asked of the server.
 - **The proof:** 1,644 pictures of every debug page before and after: none different (11 differ only in how a corner is smoothed). 3,009 steps of pressing buttons while signed in: the same pages and the same requests. 209 of them differed on the first try because the PC was busy; repeated on both versions, none did.
 - **CLAUDE.md and AGENTS.md** describe the structure, so it stays that way.
-- **Waiting for your yes: the database tests on your PC.** They need PostgreSQL, a free program, about 50 MB to download. Until then they run online at each push, as before.
+- **The database tests run on your PC** (you said yes, 23 Dec): 902 tests in about 20 seconds, before each push. PostgreSQL sits in the folder `wameedh-database` in your user folder; nothing is installed, and deleting the folder removes it all. The online tests stay.
 
 ## Workshops: All, Week or Month; deleting a posted one; archived pages (you, 23 Dec): done
 - **Workshops opens on All.** Each workshop is a wide box: name, what it's about, the next session, and where applying stands. Its sessions run along the copper trace, one dot per session, filled once it's over. Tap a box to open it.
@@ -178,9 +206,26 @@ Decisions taken (overrule any):
 - Folders join the same Albums list when they are built.
 - **Tried only with sample data.**
 
+## Folders in Media (P5.15): built 23 Dec, how they work
+**Where:** Media, the Folders row above the albums. To see: `#folders-full`, `#folder-full`, `#folder-menu`, `#folders-new` (add `-phone`, `-ar`).
+Decisions taken (overrule any):
+- **Who:** whoever sees pictures opens Folders; whoever edits pictures makes, changes and deletes them.
+- **Pictures in a folder** are reviewed, tagged, hidden, searched and exported like any others, and members see them under the same rules.
+- **Its people:** the ones you put on the folder first, then everyone tagged in its pictures, by themselves.
+- **A folder counts everything under it,** folders inside included.
+- **Two folders in the same place never share a name.**
+- **Only an empty folder is deleted.** Its pictures are deleted as pictures, so their files leave the club Drive too.
+- **Not linked to an event** for now, and a folder stays where it was made.
+- **Select is in the folder's ⋯** (added in Figma), so several pictures can be picked there as in an album.
+- **Folders in All's filter and in Upload:** choosing a folder in the filter takes the folders inside it too.
+- **On a small PC window** the buttons go under the folder's name, so the name is never cut.
+- **Offline** the folders you opened still show, without their buttons.
+- **"And 12 others" can't be opened yet** to see who they are.
+- On the club Drive: Media, Folders, then the same folders inside each other.
+
 ## You asked in Media (23 Dec): next after Export, in Figma first
 - **Done, 23 Dec: a back arrow on PC** in Review and on a picture.
-- **Folders, with folders inside folders,** tied to no workshop. Pick one in Upload pictures, or upload from inside it.
+- **Done, 23 Dec: Folders, with folders inside folders,** tied to no workshop. Pick one in Upload pictures, or upload from inside it.
 - **Photographer:** find any member, and names typed before are offered again. Today it's the media team, or Other with a name that isn't kept.
 - **All pictures of the club in one place, filtered** (you, twice on 23 Dec): everything until you filter, then several ratings at once, and several workshops, events and folders at once.
 - **Delete a picture or a video** (you, 23 Dec), one or several; its file goes from the club Drive too. Only Hide was planned. **Built 23 Dec (P5.17):**
@@ -642,6 +687,9 @@ To check in the app (app.wameedh.tech updates by itself a few minutes after CI p
 
 - **Give a title says "no title, no powers" for someone who has both (you, 16 Dec).** In People, Open on that person shows their title and powers correctly, but Give a title shows them with none. Both screens must show the same thing: Give a title should start from what the person already holds (their titles ticked, their powers as they are). What I found (16 Dec night): the data is right (Ayoub holds Head of projects); Give a title was drawn to only *add*. Step 2 hides the titles a person holds and names them in one small line ("Ayoub has: Head of projects"); step 3 lists every power unticked, as if they had none. Proposal: step 2 lists the titles they hold first, ticked and greyed with "Has it" (taking one away stays on the Person page), and step 3 shows the powers they already hold as ticked and greyed. It changes the drawn flow, so it goes into Figma first with your yes; not changed yet.
   - **Your answer (23 Dec), which replaces the "greyed" proposal:** opened from the profile's edit, the titles part still shows the title someone holds, and more can be added (several titles at once is normal). The powers part shows what they have ticked, even when it was opened through Give a title, and each can be ticked or unticked there. The same everywhere, for consistency. How I read it: Give a title, Give powers and the profile's edit become one page about what the person holds, with their titles and powers as they are; Save shows what changes before it's done. To settle when drawing: unticking a power that comes from a title (I'd take that power away from this person and leave the title as it is). That is your yes to change the drawn flow; Figma first.
+
+- **Give a title: make a custom title right there (you, 23 Dec).** While giving someone a title you can type one that doesn't exist yet, even several. Each one also appears in Titles, where you change its default powers and give it to others. Today a new title is made only in Titles, before giving it. Figma first (P0.32, the Titles step).
+- **Several titles together tick the powers of all of them (you, 23 Dec): already built (16 Dec).** Tick two titles in Give a title and the Powers step has both titles' powers ticked together: if one can view and the other edit, both are ticked. You can still untick any for that person. The custom titles above must do the same.
 
 - **Signed in, but not really (you, 16 Dec).** Sometimes the app shows the account as signed in while things act as if it isn't (lists don't load, actions refused). To find out properly: when it happens, note the screen, the error code shown, and whether reopening the app fixes it. My first guess: the sign-in token expires (Supabase tokens last an hour) and the app keeps the old one instead of refreshing it, so the database refuses it (A-401). Check how the session is refreshed while the app stays open, and when it wakes up.
 

@@ -21,6 +21,6 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
     let person = signed_in(&req, &client).await?;
     let body: account::Delete = read_json(req).await?;
     let db = Service::new(&client)?;
-    let v = account::delete(&client, &db, &person, &body).await?;
+    let v = account::delete(&db, &person, &body).await?;
     json_response(200, v, origin.as_deref()).map_err(|_| SERVER)
 }
