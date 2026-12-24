@@ -20,6 +20,7 @@ pub mod media;
 pub mod notify;
 pub mod papers;
 pub mod people;
+pub mod places;
 pub mod profile;
 pub mod recover;
 pub mod results;

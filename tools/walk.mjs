@@ -63,6 +63,10 @@ const ANSWERS = {
   results_to_send: { id: 'w1', name: w.name, seats: 1, hold: true, may_send: true, applied: 3, first: { day: '2026-12-08', starts: '14:00', room: 'A103' }, emails: { waiting: 0, later: 0, sent: 0, failed: 0 }, messages: {},
     people: [{ id: 'ap3', name: 'Walid Amrani', status: 'accepted', level: 'L2', told: false }, { id: 'ap4', name: 'Lina Haddad', status: 'waiting', place: 1, told: false, own: { subject: 'Hello Lina', body: 'You are first.' } }] },
   send_results: { sent: 2, emails: { waiting: 2, later: 0, sent: 0, failed: 0 } }, hold_results: null, save_result_message: null, retry_result_emails: { waiting: 0, later: 0, sent: 0, failed: 0 },
+  workshop_people: { id: 'w1', name: w.name, may_edit: true, groups: [{ id: 'ga', name: 'A', room: 'A103', seats: 2 }, { id: 'gb', name: 'B', seats: 2 }],
+    teams: [{ id: 'ta', grp: 'ga', people: 2, mentor: { id: 'u2', name: 'Amina Belkacem' } }],
+    people: [{ id: 'ap3', person: 'u4', name: 'Walid Amrani', level: 'L2', grp: 'ga', grp_locked: true, team: 'ta' }, { id: 'ap4', person: 'u5', name: 'Lina Haddad', level: 'L1', class: '2' }] },
+  place_people: null, shuffle_people: 1, save_workshop_team: 'tb', make_workshop_teams: 2, remove_workshop_teams: null,
   decide_applications: null, save_application_note: null, add_applicant: 'ap4',
   workshop_editor: { id: 'd1', name: 'Python for engineers', summary: 'From zero', default_room: 'A103', seats: 24, seats_public: false, closes: 'date', closes_at: '2026-12-09T23:59', published: false, can_edit: true,
     sessions: [{ id: 's1', day: '2026-12-08', starts: '14:00', ends: '16:00' }], groups: [], questions: [], filled: { basics: true, sessions: true, seats: true } },
@@ -96,7 +100,7 @@ const ANSWERS = {
 };
 const SESSION = { access_token: 'sample', refresh_token: 'sample', expires_at: new Date(2026, 11, 7, 11, 0, 0).getTime() / 1000, user: { id: 'u1', email: 'test@example.test' } };
 const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'me', 'me/tickets', 'me/pictures', 'me/pictures/p1', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
-  'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'workshop-management/w1/manage', 'workshop-management/w1/applications', 'workshop-management/w1/results', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
+  'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'workshop-management/w1/manage', 'workshop-management/w1/applications', 'workshop-management/w1/results', 'workshop-management/w1/groups', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
   'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'secretary', 'secretary/k2', 'secretary/k3', 'logistics', 'logistics/i1', 'logistics/categories', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };

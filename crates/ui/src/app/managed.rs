@@ -1,7 +1,7 @@
 //! A published workshop in Workshop management (P2.01): reading what there is to manage, the
 //! device's copy, and the way to its applications and its editor.
 
-use super::{Nav, Screen, applications, results};
+use super::{Nav, Screen, applications, groups, results};
 use crate::screens::workshop_manage::{ManageState, WorkshopManage};
 use crate::shared::kept::{kept, shown_or_kept};
 use leptos::prelude::*;
@@ -19,7 +19,12 @@ pub struct Section {
     pub screen: Screen,
 }
 
-pub fn start(nav: Nav, applications: applications::Section, results: results::Section) -> Section {
+pub fn start(
+    nav: Nav,
+    applications: applications::Section,
+    results: results::Section,
+    groups: groups::Section,
+) -> Section {
     let Nav {
         account, offline, ..
     } = nav;
@@ -88,6 +93,7 @@ pub fn start(nav: Nav, applications: applications::Section, results: results::Se
             <WorkshopManage state=state offline=offline loaded_at=loaded_at phone=phone
                 name=Signal::derive(move || open.get().map(|o| o.1).unwrap_or_default())
                 on_applications=Callback::new(move |()| applications.open_for.run(opened().map(|o| o.0)))
+                on_groups=Callback::new(move |()| groups.open_for.run(opened().map(|o| o.0)))
                 on_results=Callback::new(move |()| results.open_for.run(opened().map(|o| o.0)))
                 on_edit=Callback::new(move |()| {
                     let name = state.with_untracked(|s| match s {

@@ -2768,3 +2768,71 @@ rs-declined-subject = { $name }
 rs-declined-words = We had { $applied } applications for { $seats } seats, so we couldn’t take you this time. The next workshops appear in the app as they open.
 rs-declined-words-few = We couldn’t take you this time. The next workshops appear in the app as they open.
 apl-add-condition = Add a condition
+
+# P2.05 Groups and teams
+gr-title = Groups
+gr-teams = Teams
+gr-teams-of = Group { $name }, teams
+gr-group = Group { $name }
+gr-group-in = group { $name }
+gr-team = Team { $name }
+gr-class = group { $name }
+gr-line = { $name }. { $n } accepted
+gr-line-left = { $name }. { $n } accepted, { $left } not in a group
+gr-team-line = { $n ->
+    [one] 1 person
+   *[other] { $n } people
+ }
+gr-team-line-left = { $n ->
+    [one] 1 person
+   *[other] { $n } people
+ }, { $left } not in a team
+gr-of = { $n } of { $all }
+gr-mentor-is = Mentor: { $name }
+gr-no-mentor = No mentor yet
+gr-shuffle = Shuffle
+gr-add-group = Add a group
+gr-add-team = Add a team
+gr-remove-teams = Remove teams
+gr-remove-all = Remove all these teams?
+gr-remove-all-body = Their names and mentors go with them. The people stay.
+gr-remove-team = Remove this team
+gr-none = Not in a group
+gr-none-team = Not in a team
+gr-tap = Click a name to put them in { $name }
+gr-tap-phone = Tap a name to put them in { $name }
+gr-choose = Click a group, then the names that go into it
+gr-choose-team = Click a team, then the names that go into it
+gr-choose-phone = Choose a group above, then tap the names that go into it
+gr-choose-team-phone = Choose a team above, then tap the names that go into it
+gr-into = Putting people in
+gr-more = { $n } more
+gr-split = Split into teams
+gr-open-teams = Teams
+gr-lock = Lock in { $name }
+gr-unlock = Unlock from { $name }
+gr-move = Move to { $name }
+gr-put = Put in { $name }
+gr-out = Take out of the group
+gr-out-team = Take out of the team
+gr-locked = Locked: Shuffle leaves them here
+gr-menu = Options for { $name }
+gr-moved = Done.
+gr-left-out = { $n ->
+    [one] 1 person has no place left: every group or team is full.
+   *[other] { $n } people have no place left: every group or team is full.
+ }
+gr-not-saved = That didn’t save. Nothing changed. Try again. Error { $code }
+gr-error = The groups didn’t load
+gr-nobody = Nobody is accepted yet
+gr-nobody-body = Groups fill once you accept people in Applications.
+gr-open-applications = Open applications
+gr-no-teams = No teams
+gr-no-teams-body = Teams are optional. Make them for competitions or team projects, each with a mentor.
+gr-make-teams = Make teams
+gr-per-team = People in each team
+gr-name = Name
+gr-mentor = Mentor
+gr-other-mentor = Someone else
+gr-people = People
+gr-people-help = Shuffle fills it up to this number.

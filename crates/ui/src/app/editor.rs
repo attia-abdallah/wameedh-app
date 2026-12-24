@@ -1,9 +1,9 @@
 //! Workshop management (P1.22) and the workshop editor (P1.11 to P1.23).
 
 use super::finder::answer;
-use super::managed;
 use super::people;
 use super::{Nav, Screen};
+use super::{groups, managed};
 use crate::screens::shell::Tool;
 use crate::screens::workshop_editor::{
     AudienceForm, BasicsForm, BasicsState, WeState, WorkshopEditor,
@@ -26,7 +26,12 @@ pub struct Section {
     pub wm_screen: Screen,
 }
 
-pub fn start(nav: Nav, people: people::Section, managed: managed::Section) -> Section {
+pub fn start(
+    nav: Nav,
+    people: people::Section,
+    managed: managed::Section,
+    groups: groups::Section,
+) -> Section {
     let Nav {
         account,
         offline,
@@ -890,6 +895,20 @@ pub fn start(nav: Nav, people: people::Section, managed: managed::Section) -> Se
             managed.edit.set(None);
             open_editor(id, name);
         }
+    });
+    // "Add a group" (P2.05): its groups are made in the editor, then its page shows them.
+    Effect::new(move |_| {
+        if let Some(id) = groups.edit.get() {
+            groups.edit.set(None);
+            open_editor(id, String::new());
+        }
+    });
+    Effect::new(move |was: Option<bool>| {
+        let open = we_open.with(Option::is_some);
+        if was == Some(true) && !open {
+            groups.reload.run(());
+        }
+        open
     });
     // Opening Workshop management, from the sidebar or the Manage tab, loads it.
     Effect::new(move |_| {

@@ -23,6 +23,8 @@ pub enum Place {
     Applications(String),
     /// Its results to send.
     Results(String),
+    /// Its groups and teams.
+    Groups(String),
     WorkshopArchive,
     Album(String),
     AllPictures,
@@ -99,6 +101,7 @@ impl Place {
             ["workshop-management", w, "manage"] => Place::Managed(id(w)?),
             ["workshop-management", w, "applications"] => Place::Applications(id(w)?),
             ["workshop-management", w, "results"] => Place::Results(id(w)?),
+            ["workshop-management", w, "groups"] => Place::Groups(id(w)?),
             ["me", "tickets"] => Place::Tickets,
             ["me", "pictures"] => Place::MyPictures,
             ["me", "pictures", p] => Place::MyPicture(id(p)?),
@@ -136,6 +139,7 @@ impl Place {
             Place::Managed(id) => format!("/workshop-management/{id}/manage"),
             Place::Applications(id) => format!("/workshop-management/{id}/applications"),
             Place::Results(id) => format!("/workshop-management/{id}/results"),
+            Place::Groups(id) => format!("/workshop-management/{id}/groups"),
             Place::WorkshopArchive => "/workshop-management/archive".into(),
             Place::Album(id) => format!("/media/{id}"),
             Place::AllPictures => "/media/all".into(),
@@ -171,6 +175,7 @@ impl Place {
             | Place::Managed(_)
             | Place::Applications(_)
             | Place::Results(_)
+            | Place::Groups(_)
             | Place::WorkshopArchive => Some(Tool::WorkshopManagement),
             Place::Album(_)
             | Place::AllPictures
@@ -232,6 +237,7 @@ mod tests {
             Place::Managed(id()),
             Place::Applications(id()),
             Place::Results(id()),
+            Place::Groups(id()),
             Place::WorkshopArchive,
             Place::Album(id()),
             Place::AllPictures,

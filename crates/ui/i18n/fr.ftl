@@ -2825,3 +2825,71 @@ rs-declined-subject = { $name }
 rs-declined-words = Nous avions { $applied } candidatures pour { $seats } places, nous n’avons donc pas pu te prendre cette fois. Les prochains ateliers apparaissent dans l’app dès leur ouverture.
 rs-declined-words-few = Nous n’avons pas pu te prendre cette fois. Les prochains ateliers apparaissent dans l’app dès leur ouverture.
 apl-add-condition = Ajouter une condition
+
+# P2.05 Groups and teams
+gr-title = Groupes
+gr-teams = Équipes
+gr-teams-of = Groupe { $name }, équipes
+gr-group = Groupe { $name }
+gr-group-in = groupe { $name }
+gr-team = Équipe { $name }
+gr-class = groupe { $name }
+gr-line = { $name }. Acceptés : { $n }
+gr-line-left = { $name }. Acceptés : { $n }, sans groupe : { $left }
+gr-team-line = { $n ->
+    [one] { $n } personne
+   *[other] { $n } personnes
+ }
+gr-team-line-left = { $n ->
+    [one] { $n } personne
+   *[other] { $n } personnes
+ }, sans équipe : { $left }
+gr-of = { $n } sur { $all }
+gr-mentor-is = Mentor : { $name }
+gr-no-mentor = Pas encore de mentor
+gr-shuffle = Mélanger
+gr-add-group = Ajouter un groupe
+gr-add-team = Ajouter une équipe
+gr-remove-teams = Supprimer les équipes
+gr-remove-all = Supprimer toutes ces équipes ?
+gr-remove-all-body = Leurs noms et leurs mentors partent avec elles. Les personnes restent.
+gr-remove-team = Supprimer cette équipe
+gr-none = Sans groupe
+gr-none-team = Sans équipe
+gr-tap = Clique sur un nom pour le mettre dans : { $name }
+gr-tap-phone = Touche un nom pour le mettre dans : { $name }
+gr-choose = Clique sur un groupe, puis sur les noms à y mettre
+gr-choose-team = Clique sur une équipe, puis sur les noms à y mettre
+gr-choose-phone = Choisis un groupe ci-dessus, puis touche les noms à y mettre
+gr-choose-team-phone = Choisis une équipe ci-dessus, puis touche les noms à y mettre
+gr-into = Mettre des personnes dans
+gr-more = { $n } de plus
+gr-split = Diviser en équipes
+gr-open-teams = Équipes
+gr-lock = Verrouiller dans : { $name }
+gr-unlock = Déverrouiller de : { $name }
+gr-move = Déplacer vers : { $name }
+gr-put = Mettre dans : { $name }
+gr-out = Retirer du groupe
+gr-out-team = Retirer de l’équipe
+gr-locked = Verrouillé : Mélanger laisse cette personne ici
+gr-menu = Options pour { $name }
+gr-moved = C’est fait.
+gr-left-out = { $n ->
+    [one] { $n } personne n’a pas de place : tout est plein.
+   *[other] { $n } personnes n’ont pas de place : tout est plein.
+ }
+gr-not-saved = Ce n’est pas enregistré. Rien n’a changé. Réessaie. Erreur { $code }
+gr-error = Les groupes n’ont pas chargé
+gr-nobody = Personne n’est encore accepté
+gr-nobody-body = Les groupes se remplissent quand tu acceptes des personnes dans Candidatures.
+gr-open-applications = Ouvrir les candidatures
+gr-no-teams = Aucune équipe
+gr-no-teams-body = Les équipes sont facultatives. Fais-en pour des compétitions ou des projets, chacune avec un mentor.
+gr-make-teams = Créer des équipes
+gr-per-team = Personnes par équipe
+gr-name = Nom
+gr-mentor = Mentor
+gr-other-mentor = Quelqu’un d’autre
+gr-people = Personnes
+gr-people-help = Mélanger la remplit jusqu’à ce nombre.

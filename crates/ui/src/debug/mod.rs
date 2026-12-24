@@ -175,6 +175,10 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#results-", "full") {
         return shown(view! { <crate::screens::results::ResultsPreview state=state /> });
     }
+    // address: #groups-{full,menu,moved,leftout,notsaved,readonly,long,nobody,loading,error,offline,teams,teamsreadonly,team,newteam,noteams,split,remove}[-ar|-fr][-day][-phone] | P2.05 Groups and teams | Figma's groups of Embedded Systems (769:792203, 769:792595, 83:11283) | lang day phone
+    if let Some(state) = asked.state("#groups-", "full") {
+        return shown(view! { <crate::screens::groups::GroupsPreview state=state /> });
+    }
     // address: #managed-{full,editonly,none,ended,loading,error,offline}[-ar|-fr][-day][-phone] | P2.01 A published workshop | Figma's Embedded Systems (78:203, 142:52871); the other tools' rows come with them | lang day phone
     if let Some(state) = asked.state("#managed-", "full") {
         return shown(view! { <crate::screens::workshop_manage::ManagePreview state=state /> });

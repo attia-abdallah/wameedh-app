@@ -62,6 +62,16 @@ Workshop management, a published workshop, Applications (P2.01 to P2.04), and th
   - In French, the words no longer guess if someone is "accepté" or "acceptée", and buttons that were still in English are translated.
 - Those words are in Figma too (24 Dec, evening).
 
+## Groups and teams (24 Dec, P2.05): built, to review
+Workshop management, a published workshop, Groups. It works the way you approved on 16 December.
+- **By hand:** click a group's name, then click the people who go into it. You can also drag a name, or open the arrow beside it (move, take out, lock). On a phone you choose the group from a list, then tap the names. Each move can be undone for 6 seconds.
+- **Shuffle** deals out everyone who isn't locked, up to each group's seats. If the seats run out, it says how many people have no place, and they stay under "Not in a group".
+- **"28 of 30" is never a refusal.** Going past the seats by hand is allowed.
+- **Teams** are optional, inside a group, or in the workshop itself when it has no groups. You say how many people in each, and the teams are made; each can have a name and a mentor. "Remove the teams" is behind the three dots and asks first.
+- **Add a group** opens the workshop's editor, where a group's room, seats and times already are.
+- **Someone who is no longer accepted** leaves their group by themselves.
+- **Not there yet:** instructors under each group (their editor comes with the workshop team, P2.13), and people seeing their own group and team in the app.
+
 ## Phase 2 (you, 24 Dec: "take phase 2 yourself"): what is built, and what waits
 - **I build phase 2, Running workshops,** starting now: applications (review, accept, waitlist, decline, results to send), groups and teams, check-in with the camera or by hand, attendance, messages, reminders and their answers, the workshop team, the workshop's activity, emailing people, notifications.
 - **Two things you asked for on 24 Dec, built together with Applications (Figma first):**

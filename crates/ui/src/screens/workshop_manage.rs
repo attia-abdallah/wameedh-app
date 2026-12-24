@@ -101,6 +101,7 @@ pub fn WorkshopManage(
     #[prop(into)] offline: Signal<bool>,
     #[prop(into)] loaded_at: Signal<Option<String>>,
     on_applications: Callback<()>,
+    on_groups: Callback<()>,
     on_results: Callback<()>,
     on_edit: Callback<()>,
     on_retry: Callback<()>,
@@ -131,6 +132,9 @@ pub fn WorkshopManage(
                     {w.applications.filter(|p| p.accepted + p.waiting + p.to_send > 0).map(|p| view! {
                         <ListRow title=t(lang, "rs-title", None) caption=results_line(lang, p)
                             end=RowEnd::Chevron on_click=on_results />
+                    })}
+                    {w.applications.map(|_| view! {
+                        <ListRow title=t(lang, "gr-title", None) end=RowEnd::Chevron on_click=on_groups />
                     })}
                     <ListRow title=t(lang, "mw-edit", None) end=RowEnd::Chevron on_click=on_edit />
                 </ListCard>
@@ -207,7 +211,7 @@ pub fn ManagePreview(state: String) -> impl IntoView {
     let screen = view! {
         <WorkshopManage name=name state=now offline=Signal::stored(offline)
             loaded_at=Signal::stored(Some("09:40".to_string()))
-            on_applications=nothing on_results=nothing on_edit=nothing on_retry=nothing on_back=nothing phone=!pc />
+            on_applications=nothing on_groups=nothing on_results=nothing on_edit=nothing on_retry=nothing on_back=nothing phone=!pc />
     };
     if !pc {
         return screen.into_any();

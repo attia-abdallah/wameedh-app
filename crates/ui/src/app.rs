@@ -16,6 +16,7 @@ mod editor;
 mod finder;
 mod folders;
 mod form_pictures;
+mod groups;
 mod logistics;
 mod manage;
 mod managed;
@@ -57,6 +58,7 @@ struct Sections {
     applications: applications::Section,
     managed: managed::Section,
     results: results::Section,
+    groups: groups::Section,
     people: people::Section,
     club: club::Section,
     contacts: contacts::Section,
@@ -210,8 +212,9 @@ pub fn AppShell(
     let my_pictures = my_pictures::start(nav, workshops, media);
     let results = results::start(nav);
     let applications = applications::start(nav, results);
-    let managed = managed::start(nav, applications, results);
-    let editor = editor::start(nav, people, managed);
+    let groups = groups::start(nav, applications);
+    let managed = managed::start(nav, applications, results, groups);
+    let editor = editor::start(nav, people, managed, groups);
     let powers = powers::start(nav, people);
     let years = years::start(nav, people, powers);
     let questions = questions::start(nav, people, settings, powers);
@@ -235,6 +238,7 @@ pub fn AppShell(
         applications,
         managed,
         results,
+        groups,
         editor,
         powers,
         years,
@@ -345,7 +349,7 @@ pub fn AppShell(
                                 {powers.grant_screen.run(true)}
                             </Show>
                             <Show when=move || nav.tab.get() == TabId::Manage && nav.phone_tool.get() == Some(Tool::WorkshopManagement)>
-                                {workshop_management(applications, managed, results, editor, true)}
+                                {workshop_management(all, true)}
                             </Show>
                             <Show when=move || nav.tab.get() == TabId::Manage && nav.phone_tool.get() == Some(Tool::Media)>
                                 {media.media_phone.run(())}
@@ -386,7 +390,7 @@ pub fn AppShell(
                         <Show when=move || nav.pc_section.get() == "people" && powers.titles_open.get()>
                             {powers.titles_screen.run(false)}
                         </Show>
-                        <Show when=move || nav.pc_section.get() == "workshop-management">{workshop_management(applications, managed, results, editor, false)}</Show>
+                        <Show when=move || nav.pc_section.get() == "workshop-management">{workshop_management(all, false)}</Show>
                         {media.media_pc.run(())}
                         <Show when=move || nav.pc_section.get() == "audit">
                             {audit.audit_screen.run(false)}
@@ -433,19 +437,25 @@ pub fn AppShell(
 
 /// Workshop management: a workshop's applications, its editor, what there is to manage in it,
 /// or the list; each one's Back leads to the next.
-fn workshop_management(
-    applications: applications::Section,
-    managed: managed::Section,
-    results: results::Section,
-    editor: editor::Section,
-    phone: bool,
-) -> impl IntoView {
+fn workshop_management(all: Sections, phone: bool) -> impl IntoView {
+    let Sections {
+        applications,
+        managed,
+        results,
+        groups,
+        editor,
+        ..
+    } = all;
     let shown = Memo::new(move |_| {
         if applications.open.with(Option::is_some) {
             0
         } else if results.open.with(Option::is_some) {
             3
-        } else if editor.we_open.with(Option::is_none) && managed.open.with(Option::is_some) {
+        } else if editor.we_open.with(Option::is_some) {
+            2
+        } else if groups.open.with(Option::is_some) {
+            4
+        } else if managed.open.with(Option::is_some) {
             1
         } else {
             2
@@ -455,6 +465,7 @@ fn workshop_management(
         0 => applications.screen.run(phone),
         1 => managed.screen.run(phone),
         3 => results.screen.run(phone),
+        4 => groups.screen.run(phone),
         _ => editor.wm_screen.run(phone),
     }
 }

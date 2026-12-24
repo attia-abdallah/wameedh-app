@@ -80,7 +80,8 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
         wm_archive,
         ..
     } = all.editor;
-    let (applications, managed, results) = (all.applications, all.managed, all.results);
+    let (applications, managed, results, groups) =
+        (all.applications, all.managed, all.results, all.groups);
     let account_pages::Section { open_edit, .. } = all.account_pages;
     let my_pictures = all.my_pictures;
     let web = is_web();
@@ -150,6 +151,7 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                         .map(Place::Applications)
                         .or_else(|| results.open.get().map(Place::Results))
                         .or_else(|| we_open.get().map(|(id, _)| Place::Draft(id)))
+                        .or_else(|| groups.open.get().map(Place::Groups))
                         .or_else(|| managed.open.get().map(|(id, _)| Place::Managed(id)))
                         .or_else(|| wm_archive.get().then_some(Place::WorkshopArchive))
                         .unwrap_or(Place::Section(key)),
@@ -306,11 +308,15 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                                 if !matches!(place, Place::Results(_)) {
                                     results.open_for.run(None);
                                 }
+                                if !matches!(place, Place::Groups(_)) {
+                                    groups.open_for.run(None);
+                                }
                                 if !matches!(
                                     place,
                                     Place::Draft(_)
                                         | Place::Applications(_)
                                         | Place::Results(_)
+                                        | Place::Groups(_)
                                         | Place::Managed(_)
                                 ) {
                                     managed.open_for.run(None);
@@ -373,6 +379,10 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                                     Place::Results(id) => {
                                         managed.open_for.run(Some((id.clone(), String::new())));
                                         results.open_for.run(Some(id));
+                                    }
+                                    Place::Groups(id) => {
+                                        managed.open_for.run(Some((id.clone(), String::new())));
+                                        groups.open_for.run(Some(id));
                                     }
                                     Place::Tickets => open_tickets.run(()),
                                     Place::MyPictures => my_pictures.open.run(()),

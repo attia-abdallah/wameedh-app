@@ -2574,3 +2574,48 @@ button.lg-line:active { background: var(--raised); }
 .rs-read p { white-space: pre-line; overflow-wrap: anywhere; color: var(--copy); }
 /* Send stays in reach under a long list. */
 .rs-send { position: sticky; inset-block-end: calc(-1 * var(--space-24)); margin-block-end: calc(-1 * var(--space-24)); padding-block: var(--space-4) var(--space-24); background: var(--page); }
+
+/* P2.05 Groups and teams (769:792203): columns side by side, a team's heading inside its card (769:792595). */
+.gr { flex: 1; display: flex; flex-direction: column; }
+.gr-page { flex: 1; min-inline-size: 0; box-sizing: border-box; padding: var(--space-32) var(--space-40); display: flex; flex-direction: column; gap: var(--space-16); }
+.ct-phone .gr-page { padding: var(--space-4) var(--space-16) var(--space-24); }
+/* On a phone the name of the page has its own line, the buttons theirs. */
+.ct-phone .gr-title { flex: 1 0 100%; }
+.gr-page p, .gr-page h1, .gr-page h2 { margin: 0; }
+.gr-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+.gr-title { flex: 1; min-inline-size: 0; }
+.gr-line, .gr-hint, .gr-mentor { color: var(--muted); }
+.gr-line { color: var(--copy); }
+.gr-buttons { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.gr-undo { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); padding: var(--space-4) var(--space-4) var(--space-4) var(--space-16); border-radius: var(--radius-control); background: var(--raised); color: var(--copy); }
+.gr-columns { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-24) var(--space-16); align-items: start; }
+.ct-phone .gr-columns { grid-template-columns: minmax(0, 1fr); }
+.gr-columns.gr-teams { grid-template-columns: 300px minmax(0, 1fr); gap: var(--space-24); }
+.gr-columns.gr-teams > .gr-grid:first-child { grid-column: 1 / -1; }
+.gr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--space-16); align-items: start; }
+.gr-column { min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-8); }
+.gr-heading { display: flex; align-items: baseline; gap: var(--space-12); padding: 0; border: 0; background: none; color: var(--ink); text-align: start; cursor: pointer; }
+.gr-heading > :first-child { flex: 1; min-inline-size: 0; }
+.gr-heading:disabled, .gr-mentor:disabled, .gr-name:disabled { cursor: default; color: inherit; }
+.gr-count { flex: none; color: var(--copy); }
+.gr-people { border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--surface); }
+.gr-chosen .gr-people { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.gr-over .gr-people { background: var(--raised); }
+.gr-person { display: flex; align-items: center; gap: var(--space-4); padding-inline-end: var(--space-4); }
+.gr-person + .gr-person, .gr-team-top + .gr-person { border-block-start: 1px solid var(--hairline); }
+.gr-name { flex: 1; min-inline-size: 0; padding: var(--space-12) var(--space-16); border: 0; background: none; color: var(--ink); text-align: start; cursor: pointer; }
+.gr-name .row-text { display: flex; flex-direction: column; }
+.gr-team .gr-name { padding-block: 10px; }
+.gr-lock { flex: none; display: inline-flex; color: var(--muted); }
+.gr-more-quiet:not(:focus-within) { opacity: 0; }
+.gr-person:hover .gr-more-quiet { opacity: 1; }
+@media (hover: none) { .gr-more-quiet { opacity: 1; } }
+.gr-held { position: relative; z-index: 3; pointer-events: none; border-radius: var(--radius-control); background: var(--raised); box-shadow: 0 0 0 1px var(--stroke); }
+.gr-team-top { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-12) var(--space-16); }
+.gr-mentor { padding: 0; border: 0; background: none; text-align: start; cursor: pointer; }
+.gr-link { align-self: flex-start; padding: 0; border: 0; background: none; color: var(--copy); cursor: pointer; }
+.gr-link:hover { color: var(--ink); }
+.gr-under { display: flex; gap: var(--space-16); }
+.gr-form { display: flex; flex-direction: column; gap: var(--space-16); }
+:is(.gr-heading, .gr-mentor, .gr-link):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.gr-name:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--radius-control); }
