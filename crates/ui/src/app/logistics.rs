@@ -1,18 +1,23 @@
 //! Logistics: the inventory (P9.01), read when it opens and kept on the device for offline;
 //! an item's page (P9.02) with its history; the categories (P9.08); an item's photo, changed,
-//! removed or saved. `changes` writes off, removes and merges, each with its Undo; `forms`
+//! removed or saved; the loans (P9.04 to P9.07) are in `loans`. `changes` writes off, removes and merges, each with its Undo; `forms`
 //! adds and edits.
 
 mod changes;
 mod forms;
+mod loans;
 
 use super::{Nav, Screen};
 use crate::controls::UploadState;
 use crate::prefs;
+use crate::screens::logistics_back::BackView;
+use crate::screens::logistics_borrower::{BorrowerScreen, LinkView};
 use crate::screens::logistics_categories::{CategoriesScreen, CategoryActions};
 use crate::screens::logistics_form::{FormActions, ItemFormView, RemoveBlocked};
 use crate::screens::logistics_inventory::{Find, InventoryScreen, InventoryState, InventoryTools};
 use crate::screens::logistics_item::{HistoryState, ItemActions, ItemPage};
+use crate::screens::logistics_lend::LendView;
+use crate::screens::logistics_loans::{LoansActions, LoansScreen};
 use crate::screens::logistics_photo::{PhotoActions, PhotoForm, refused};
 use crate::screens::media::Thumbs;
 use crate::screens::shell::Tool;
@@ -31,6 +36,10 @@ pub struct Section {
     /// On a phone, an item's page and the form take the whole screen, without the tabs.
     pub full: Signal<bool>,
     pub page: RwSignal<Page>,
+    /// The items' photos, for My loans too.
+    pub thumbs: Thumbs,
+    /// Opens Lend with nothing picked, for Ctrl K.
+    pub lend: Callback<()>,
 }
 
 /// What is open in Logistics.
@@ -40,6 +49,9 @@ pub enum Page {
     /// An item's own page, by its id.
     Item(String),
     Categories,
+    Loans,
+    /// A borrower's page, by its id.
+    Borrower(String),
 }
 
 pub fn start(nav: Nav) -> Section {
@@ -142,7 +154,10 @@ pub fn start(nav: Nav) -> Section {
             Err(code) => state.set(Err(code).into()),
         }
     };
+    // The loans are read with it.
+    let tick = RwSignal::new(0u32);
     let read = move || async move {
+        tick.update(|n| *n += 1);
         read().await;
         history_again.run(());
     };
@@ -203,6 +218,7 @@ pub fn start(nav: Nav) -> Section {
         }
     };
     let forms = forms::start(nav, changes, read, open, page, Callback::new(go));
+    let lent = loans::start(nav, changes, page, tick, Callback::new(go));
     // Another account on this device starts with nothing of the last one's.
     Effect::new(move |was: Option<Option<String>>| {
         let who = who();
@@ -217,6 +233,7 @@ pub fn start(nav: Nav) -> Section {
             find.clear();
             changes.forget();
             forms.forget();
+            lent.forget.run(());
             history.set((String::new(), HistoryState::Loading));
             form.sending.set(None);
             form.file.set_value(None);
@@ -238,7 +255,10 @@ pub fn start(nav: Nav) -> Section {
     // On a phone the list comes back where it was left.
     let left_at = StoredValue::new(0);
     Effect::new(move |was: Option<bool>| {
-        let on_list = page.with(|p| *p == Page::Inventory) && !forms.item.open.get();
+        let on_list = page.with(|p| *p == Page::Inventory)
+            && ![forms.item.open, lent.lend.open, lent.back.open]
+                .iter()
+                .any(|o| o.get());
         if !pc.get_untracked()
             && let Some(app) = document().scrolling_element()
         {
@@ -405,7 +425,14 @@ pub fn start(nav: Nav) -> Section {
                 forms.edit(i);
             }
         })),
-        // Lending and the loans, a file and its template come with their screens.
+        loans: Some(Callback::new(move |_| go(Page::Loans))),
+        lend: Some(Callback::new(move |id: String| {
+            leave();
+            lent.open_lend.run(Some(id));
+        })),
+        loan: Some(lent.open_back),
+        told: Some(lent.told),
+        // A file and its template come with their screen (P9.10).
         ..Default::default()
     };
     let photo = PhotoActions {
@@ -416,6 +443,7 @@ pub fn start(nav: Nav) -> Section {
     };
     let said = Signal::derive(move || changes.said.get());
     let to_list = Callback::new(move |_| go(Page::Inventory));
+    let loans_wait = Signal::derive(move || offline.get() || lent.old.get());
     let one = move |phone: bool| {
         match page.get() {
         Page::Inventory => view! {
@@ -466,6 +494,23 @@ pub fn start(nav: Nav) -> Section {
                 } />
         }
         .into_any(),
+        Page::Loans => view! {
+            <LoansScreen state=lent.list moves=lent.moves show=lent.show words=lent.words phone=phone offline=loans_wait
+                read_at=lent.read_at said=said tools=tools today=crate::screens::tickets::today() actions=LoansActions {
+                    take_back: lent.open_back,
+                    borrower: Callback::new(move |id: String| go(Page::Borrower(id))),
+                    lend: Callback::new(move |_| lent.open_lend.run(None)),
+                    undo: changes.undo,
+                    on_retry: lent.on_retry,
+                    on_back: Callback::new(move |_| phone_tool.set(None)),
+                } />
+        }
+        .into_any(),
+        Page::Borrower(_) => view! {
+            <BorrowerScreen state=lent.borrower edits=lent.edits phone=phone offline=loans_wait said=said thumbs=thumbs
+                today=crate::screens::tickets::today() receipt=lent.receipt actions=lent.on_borrower />
+        }
+        .into_any(),
     }
     };
     let form_view = move |phone: bool| {
@@ -475,17 +520,57 @@ pub fn start(nav: Nav) -> Section {
         }
         .into_any()
     };
-    let form_open = Memo::new(move |_| forms.item.open.get());
+    let lend_view = move |phone: bool| {
+        view! {
+            <LendView form=lent.lend state=shown phone=phone offline=loans_wait today=crate::screens::tickets::today()
+                thumbs=thumbs on_lend=lent.send_lend />
+        }
+        .into_any()
+    };
+    let back_view = move |phone: bool| {
+        view! {
+            <BackView form=lent.back state=shown pardons=lent.pardons phone=phone offline=loans_wait
+                today=crate::screens::tickets::today() thumbs=thumbs on_go=lent.send_back />
+        }
+        .into_any()
+    };
+    let link_view = move |phone: bool| {
+        view! { <LinkView form=lent.link phone=phone offline=loans_wait on_link=lent.send_link /> }
+            .into_any()
+    };
+    // On a phone each form is the page.
+    let over = Memo::new(move |_| {
+        [
+            (forms.item.open, "item"),
+            (lent.lend.open, "lend"),
+            (lent.back.open, "back"),
+            (lent.link.open, "link"),
+        ]
+        .into_iter()
+        .find(|(o, _)| o.get())
+        .map(|(_, k)| k)
+    });
+    let to_loans = Callback::new(move |_: ()| go(Page::Loans));
     let screen = move |phone: bool| {
         view! {
-            {move || if phone && form_open.get() { form_view(true) } else { one(phone) }}
-            {(!phone).then(|| form_view(false))}
-            <RemoveBlocked blocked=forms.item.blocked on_loans=None />
+            {move || match over.get().filter(|_| phone) {
+                Some("item") => form_view(true),
+                Some("lend") => lend_view(true),
+                Some("back") => back_view(true),
+                Some(_) => link_view(true),
+                None => one(phone),
+            }}
+            {(!phone).then(|| view! { {form_view(false)}{lend_view(false)}{back_view(false)}{link_view(false)} })}
+            <RemoveBlocked blocked=forms.item.blocked on_loans=Some(to_loans) />
         }
     };
     Section {
         screen: Callback::new(move |phone| screen(phone).into_any()),
-        full: Signal::derive(move || form_open.get() || page.with(|p| matches!(p, Page::Item(_)))),
+        full: Signal::derive(move || {
+            over.get().is_some() || page.with(|p| matches!(p, Page::Item(_) | Page::Borrower(_)))
+        }),
         page,
+        thumbs,
+        lend: Callback::new(move |_| lent.open_lend.run(None)),
     }
 }

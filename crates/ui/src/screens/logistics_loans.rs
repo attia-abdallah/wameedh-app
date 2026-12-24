@@ -1,0 +1,718 @@
+//! P9.06 Loans (section 336:36467, phone 336:40013): everything that is out, late first, and
+//! what happened. A loan opens its borrower (P9.07).
+
+use fluent_bundle::FluentArgs;
+use leptos::prelude::*;
+use wameedh_core::Lang;
+use wameedh_core::date::Day;
+use wameedh_supa::loans::{Loan, Loans, Moved};
+
+use super::logistics_inventory::{
+    InventoryTools, LogisticsTab, comma, offline_line, one_piece, tabs, with_n,
+};
+use super::logistics_lend::{with_code, wrong};
+use super::logistics_notice::{NoticeLine, Said};
+use super::logistics_words::{back_by, by, day, days_late, letters, moved, out, sentences, since};
+use crate::app::Ui;
+use crate::controls::{
+    Button, ButtonKind, IconButton, ListCard, ListRow, RowEnd, Select, SelectOption, SkeletonRow,
+    StateBlock, TextField,
+};
+use crate::i18n::t;
+use crate::icons::Icon;
+use crate::pdf;
+use crate::screens::search::plain;
+use crate::screens::unlock::first_name;
+use crate::shared::load::{Load, load_error};
+
+pub type LoansState = Load<Loans>;
+pub type MovesState = Load<Vec<Moved>>;
+
+#[derive(Clone, Copy)]
+pub struct LoansActions {
+    /// Take back, with the loan's id.
+    pub take_back: Callback<String>,
+    /// A borrower's page.
+    pub borrower: Callback<String>,
+    pub lend: Callback<()>,
+    pub undo: Callback<u32>,
+    pub on_retry: Callback<()>,
+    pub on_back: Callback<()>,
+}
+
+/// The initials in a circle.
+pub(super) fn avatar(name: &str) -> impl IntoView + use<> {
+    view! { <span class="past-avatar t-caption" aria-hidden="true">{letters(name)}</span> }
+}
+
+/// The loans with every word typed, in who, what or what for.
+fn matching(all: &[Loan], words: &str) -> Vec<Loan> {
+    let words: Vec<String> = words.split_whitespace().map(plain).collect();
+    all.iter()
+        .filter(|l| {
+            let items = l.items.iter().map(|i| format!("{} {}", i.name, i.code));
+            let text = plain(&format!(
+                "{} {} {}",
+                l.name,
+                l.purpose.as_deref().unwrap_or_default(),
+                items.collect::<Vec<_>>().join(" ")
+            ));
+            words.iter().all(|w| text.contains(w.as_str()))
+        })
+        .cloned()
+        .collect()
+}
+
+/// The one item the words name in every loan found: "3 loans with Arduino Uno".
+fn one_item(found: &[Loan], words: &str) -> Option<String> {
+    let words: Vec<String> = words.split_whitespace().map(plain).collect();
+    if words.is_empty() {
+        return None;
+    }
+    let mut name = None;
+    for l in found {
+        let mut hits = l.items.iter().filter(|i| {
+            let n = plain(&i.name);
+            words.iter().all(|w| n.contains(w.as_str()))
+        });
+        let (hit, None) = (hits.next()?, hits.next()) else {
+            return None;
+        };
+        if name.get_or_insert(&hit.name) != &&hit.name {
+            return None;
+        }
+    }
+    name.cloned()
+}
+
+/// "14 loans, 1 late", or what the search found.
+fn count_line(lang: Lang, found: &[Loan], words: &str, today: &str) -> String {
+    let n = found.len() as u32;
+    if let Some(item) = one_item(found, words) {
+        let mut a = FluentArgs::new();
+        a.set("n", n);
+        a.set("item", item);
+        return t(lang, "ln-count-with", Some(&a));
+    }
+    let late = found.iter().filter(|l| days_late(l, today) > 0).count() as u32;
+    let count = with_n(lang, "ln-count", n);
+    if late == 0 || !words.trim().is_empty() {
+        return count;
+    }
+    format!("{count}{}{}", comma(lang), with_n(lang, "ln-n-late", late))
+}
+
+/// The third line: since when and back by when.
+fn dates(lang: Lang, l: &Loan, today: &str) -> String {
+    sentences(std::iter::once(since(lang, l, today)).chain(back_by(lang, l, today)))
+}
+
+/// A phone's one line: what they have, and the day that matters.
+fn short_line(lang: Lang, l: &Loan, today: &str) -> String {
+    let items = out(lang, &l.items);
+    match back_by(lang, l, today) {
+        Some(b) => sentences([items, b]),
+        None => sentences(
+            std::iter::once(items)
+                .chain(l.purpose.clone())
+                .chain([since(lang, l, today)]),
+        ),
+    }
+}
+
+fn moves_matching(all: &[Moved], words: &str) -> Vec<Moved> {
+    let words: Vec<String> = words.split_whitespace().map(plain).collect();
+    all.iter()
+        .filter(|m| {
+            let items = m.items.iter().map(|i| i.name.clone());
+            let text = plain(&format!(
+                "{} {} {} {}",
+                items.collect::<Vec<_>>().join(" "),
+                m.who.as_deref().unwrap_or_default(),
+                m.note.as_deref().unwrap_or_default(),
+                m.by.as_deref().unwrap_or_default()
+            ));
+            words.iter().all(|w| text.contains(w.as_str()))
+        })
+        .cloned()
+        .collect()
+}
+
+type Sheet = (Vec<(String, f64)>, Vec<Vec<String>>);
+
+fn loan_rows(lang: Lang, all: &[Loan], today: &str) -> Sheet {
+    let heads = [
+        ("ln-who", 2.0),
+        ("ln-items", 3.6),
+        ("ln-for", 2.0),
+        ("ln-r-since", 1.4),
+        ("ln-back-by", 1.4),
+        ("ln-r-by", 1.2),
+    ];
+    let heads = heads.map(|(k, w)| (t(lang, k, None), w)).to_vec();
+    let rows = all
+        .iter()
+        .map(|l| {
+            let on = |d: &str| super::logistics_words::capital(&day(lang, d, today));
+            vec![
+                l.name.clone(),
+                unmarked(&out(lang, &l.items)),
+                l.purpose.clone().unwrap_or_default(),
+                on(&l.since),
+                l.back_by.as_deref().map(on).unwrap_or_default(),
+                l.lent_by.clone().unwrap_or_default(),
+            ]
+        })
+        .collect();
+    (heads, rows)
+}
+
+fn move_rows(lang: Lang, all: &[Moved], today: &str) -> Sheet {
+    let heads = [
+        ("ln-when", 1.4),
+        ("ln-what", 4.0),
+        ("ln-who", 2.0),
+        ("ln-by", 1.6),
+    ];
+    let heads = heads.map(|(k, w)| (t(lang, k, None), w)).to_vec();
+    let rows = all
+        .iter()
+        .map(|m| {
+            vec![
+                super::logistics_words::capital(&day(lang, &m.on, today)),
+                unmarked(&moved(lang, m)),
+                m.who.clone().unwrap_or_default(),
+                m.by.clone().unwrap_or_default(),
+            ]
+        })
+        .collect();
+    (heads, rows)
+}
+
+/// Without the marks that keep a name in its own direction: a file has none.
+fn unmarked(s: &str) -> String {
+    s.replace(['\u{2068}', '\u{2069}', '\u{2066}'], "")
+}
+
+async fn export(
+    lang: Lang,
+    (heads, rows): Sheet,
+    count: String,
+    history: bool,
+    as_pdf: bool,
+) -> bool {
+    use crate::screens::{media_export, people};
+    let name = t(lang, if history { "ln-history" } else { "inv-loans" }, None);
+    if !as_pdf {
+        let csv = media_export::csv(&heads, &rows);
+        people::download(&csv, &format!("{name}.csv"), "text/csv;charset=utf-8");
+        return true;
+    }
+    let day = Day::parse(&crate::screens::tickets::today()).map(|d| d.format(lang));
+    let table = pdf::Table {
+        title: name.clone(),
+        line: std::iter::once(count)
+            .filter(|c| !c.is_empty())
+            .chain(day)
+            .collect::<Vec<_>>()
+            .join(comma(lang)),
+        heads,
+        rows,
+        rtl: lang == Lang::Ar,
+    };
+    let blob = pdf::table(&table)
+        .await
+        .and_then(|b| media_export::made(&b, "application/pdf"));
+    blob.map(|b| people::save_blob(&b, &format!("{name}.pdf")))
+        .is_some()
+}
+
+#[component]
+pub fn LoansScreen(
+    #[prop(into)] state: Signal<LoansState>,
+    #[prop(into)] moves: Signal<MovesState>,
+    /// "" is what is out now, "history" what happened.
+    show: RwSignal<String>,
+    words: RwSignal<String>,
+    phone: bool,
+    #[prop(into)] offline: Signal<bool>,
+    #[prop(into)] read_at: Signal<String>,
+    said: Signal<Said>,
+    tools: InventoryTools,
+    #[prop(into)] today: String,
+    actions: LoansActions,
+    /// The debug pages: the menu open.
+    #[prop(optional)]
+    menu_open: bool,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let today = StoredValue::new(today);
+    let menu = RwSignal::new(menu_open);
+    let export_failed = RwSignal::new(false);
+    let history = Memo::new(move |_| show.with(|s| s == "history"));
+    let edits = Memo::new(move |_| state.with(|s| !matches!(s, Load::Ready(l) if !l.edits)));
+    let any =
+        Memo::new(move |_| state.with(|s| matches!(s, Load::Ready(l) if !l.loans.is_empty())));
+    let loading = Memo::new(move |_| state.with(|s| matches!(s, Load::Loading)));
+    let ready = Memo::new(move |_| state.with(|s| matches!(s, Load::Ready(_))));
+    let found = Memo::new(move |_| {
+        state.with(|s| match s {
+            Load::Ready(l) => words.with(|w| matching(&l.loans, w)),
+            _ => vec![],
+        })
+    });
+    let found_moves = Memo::new(move |_| {
+        moves.with(|s| match s {
+            Load::Ready(l) => words.with(|w| moves_matching(l, w)),
+            _ => vec![],
+        })
+    });
+    let count = move || {
+        let n = ui.lang.get();
+        found.with(|f| words.with(|w| count_line(n, f, w, &today.get_value())))
+    };
+
+    let export_to = move |as_pdf: bool| {
+        menu.set(false);
+        export_failed.set(false);
+        let lang = ui.lang.get_untracked();
+        let past = history.get_untracked();
+        let (sheet, line) = untrack(|| {
+            if past {
+                (
+                    found_moves.with(|m| move_rows(lang, m, &today.get_value())),
+                    String::new(),
+                )
+            } else {
+                (
+                    found.with(|l| loan_rows(lang, l, &today.get_value())),
+                    count(),
+                )
+            }
+        });
+        leptos::task::spawn_local(async move {
+            if !export(lang, sheet, line, past, as_pdf).await {
+                let _ = export_failed.try_set(true);
+            }
+        });
+    };
+    let menu_row = move |key: &'static str, go: Callback<()>| {
+        view! {
+            <button type="button" role="menuitem" class="menu-row t-body"
+                on:click=move |_| { menu.set(false); go.run(()) }>
+                <span>{tr(key)}</span>
+            </button>
+        }
+    };
+    let can_export = Memo::new(move |_| {
+        if history.get() {
+            found_moves.with(|m| !m.is_empty())
+        } else {
+            found.with(|l| !l.is_empty())
+        }
+    });
+    let more = move || {
+        (can_export.get() || (phone && ready.get())).then(|| view! {
+            <span class="menu-anchor" on:keydown=move |ev| if ev.key() == "Escape" && menu.get_untracked() { ev.stop_propagation(); menu.set(false) }>
+                <IconButton icon=Icon::More label=tr("inv-more") on_click=Callback::new(move |_| menu.update(|o| *o = !*o)) />
+                <Show when=move || menu.get()>
+                    <div class="menu-away" on:click=move |_| menu.set(false)></div>
+                    <div class="menu md-menu lg-menu" role="menu" aria-label=tr("inv-more")>
+                        // A phone has no room for the filter above the list.
+                        {move || phone.then(|| if history.get() {
+                            menu_row("ln-out-now", Callback::new(move |_| show.set(String::new())))
+                        } else {
+                            menu_row("ln-history", Callback::new(move |_| show.set("history".into())))
+                        })}
+                        {move || can_export.get().then(|| view! {
+                            {menu_row("inv-pdf", Callback::new(move |_| export_to(true)))}
+                            {menu_row("inv-csv", Callback::new(move |_| export_to(false)))}
+                        })}
+                    </div>
+                </Show>
+            </span>
+        })
+    };
+
+    let row = move |l: Loan| {
+        let lang = ui.lang.get();
+        let today = today.get_value();
+        let (id, who) = (StoredValue::new(l.id.clone()), l.borrower.clone());
+        let go = Callback::new(move |_: ()| actions.borrower.run(who.clone()));
+        if phone {
+            return view! { <ListRow title=l.name.clone() caption=short_line(lang, &l, &today) end=RowEnd::Chevron on_click=go /> }
+                .into_any();
+        }
+        view! {
+            <li class="ln-row">
+                <button type="button" class="ln-open" on:click=move |_| go.run(())>
+                    {avatar(&l.name)}
+                    <span class="ln-row-text">
+                        <span class="t-body-strong lg-name lg-own">{l.name.clone()}</span>
+                        <span class="t-body">{sentences(std::iter::once(out(lang, &l.items)).chain(l.purpose.clone()))}</span>
+                        <span class="t-caption lg-copy" class:lg-ink=days_late(&l, &today).gt(&0)>{dates(lang, &l, &today)}</span>
+                    </span>
+                </button>
+                {move || edits.get().then(|| view! {
+                    <Button label=tr("ln-take-back") kind=ButtonKind::Secondary disabled=offline
+                        on_click=Callback::new(move |_| actions.take_back.run(id.get_value())) />
+                })}
+            </li>
+        }
+        .into_any()
+    };
+    let move_row = move |m: Moved| {
+        let lang = ui.lang.get();
+        let on = super::logistics_words::capital(&day(lang, &m.on, &today.get_value()));
+        let by = m.by.as_deref().map(first_name).unwrap_or_default();
+        if phone {
+            let mut a = FluentArgs::new();
+            a.set("by", by.clone());
+            let by = (!by.is_empty()).then(|| t(lang, "ln-r-by-name", Some(&a)));
+            let line = sentences([on].into_iter().chain(m.who.clone()).chain(by));
+            return view! {
+                <div class="row"><span class="row-text">
+                    <span class="row-title t-body">{moved(lang, &m)}</span><span class="row-caption t-caption">{line}</span>
+                </span></div>
+            }
+            .into_any();
+        }
+        let who = match (m.borrower.clone(), m.who.clone().unwrap_or_default()) {
+            (Some(id), who) => view! {
+                <button type="button" class="ln-who lg-own" on:click=move |_| actions.borrower.run(id.clone())>{who}</button>
+            }
+            .into_any(),
+            (None, who) => who.into_any(),
+        };
+        view! {
+            <div class="ln-moves-row t-body" role="row">
+                <span role="cell">{on}</span>
+                <span role="cell" class="lg-ink">{moved(lang, &m)}</span>
+                <span role="cell">{who}</span>
+                <span role="cell">{by}</span>
+            </div>
+        }
+        .into_any()
+    };
+
+    let nothing_for = move |title: &'static str, body: &'static str| {
+        let lang = ui.lang.get();
+        let mut a = FluentArgs::new();
+        a.set("q", words.get().trim().to_string());
+        view! {
+            <StateBlock icon=Icon::Workshop title=t(lang, title, Some(&a)) body=t(lang, body, None)
+                action=Box::new(move || view! {
+                    <Button label=tr("inv-clear") kind=ButtonKind::Secondary on_click=Callback::new(move |_| words.set(String::new())) />
+                }.into_any()) />
+        }
+        .into_any()
+    };
+    let waits = move || {
+        view! {
+            <div class="lg-loading" aria-busy="true">{(0..8).map(|_| view! { <SkeletonRow /> }).collect_view()}</div>
+        }
+        .into_any()
+    };
+    let failed = move |title: &'static str, code: String| {
+        let lang = ui.lang.get();
+        if code != "D-503" {
+            return load_error(lang, title, one_piece(&code), actions.on_retry);
+        }
+        view! {
+            <StateBlock icon=Icon::Alert title=t(lang, title, None) body=with_code(lang, "inv-error", &code)
+                action=Box::new(move || view! {
+                    <Button label=tr("me-retry") kind=ButtonKind::Secondary on_click=actions.on_retry />
+                }.into_any()) />
+        }
+        .into_any()
+    };
+    let past = move || {
+        let lang = ui.lang.get();
+        match moves.get() {
+            Load::Loading => return waits(),
+            Load::Error(code) => return failed("ln-history-error", code),
+            Load::Ready(l) if l.is_empty() => {
+                return view! {
+                    <StateBlock icon=Icon::Workshop title=t(lang, "ln-never", None) body=t(lang, "ln-never-body", None) />
+                }
+                .into_any();
+            }
+            _ => {}
+        }
+        let rows = found_moves.get();
+        if rows.is_empty() {
+            return nothing_for("ln-no-moves", "ln-no-moves-body");
+        }
+        let rows = rows.into_iter().map(move_row).collect_view();
+        if phone {
+            return view! { <ListCard>{rows}</ListCard> }.into_any();
+        }
+        view! {
+            <div class="ln-moves" role="table" aria-label=tr("ln-history")>
+                <div class="ln-moves-row ln-moves-head t-label" role="row">
+                    <span role="columnheader">{tr("ln-when")}</span>
+                    <span role="columnheader">{tr("ln-what")}</span>
+                    <span role="columnheader">{tr("ln-who")}</span>
+                    <span role="columnheader">{tr("ln-by")}</span>
+                </div>
+                {rows}
+            </div>
+        }
+        .into_any()
+    };
+    let body = move || {
+        let lang = ui.lang.get();
+        if history.get() {
+            return past();
+        }
+        if loading.get() {
+            return waits();
+        }
+        if let Load::Error(code) = state.get() {
+            return failed("ln-error", code);
+        }
+        if !any.get() {
+            return if edits.get() {
+                view! {
+                    <StateBlock icon=Icon::Workshop title=t(lang, "ln-none", None) body=t(lang, "ln-none-body", None)
+                        action=Box::new(move || view! {
+                            <Button label=tr("inv-lend") kind=ButtonKind::Secondary disabled=offline on_click=actions.lend />
+                        }.into_any()) />
+                }
+                .into_any()
+            } else {
+                view! { <StateBlock icon=Icon::Workshop title=t(lang, "ln-none", None) body=t(lang, "ln-none-here", None) /> }
+                    .into_any()
+            };
+        }
+        let rows = found.get();
+        if rows.is_empty() {
+            return nothing_for("ln-no-match", "ln-no-match-body");
+        }
+        let rows = rows.into_iter().map(row).collect_view();
+        if phone {
+            view! { <ListCard>{rows}</ListCard> }.into_any()
+        } else {
+            view! { <ul class="ln-rows">{rows}</ul> }.into_any()
+        }
+    };
+    let shows = Signal::derive(move || {
+        let lang = ui.lang.get();
+        [("", "ln-out-now"), ("history", "ln-history")]
+            .map(|(v, k)| SelectOption {
+                value: v.into(),
+                label: t(lang, k, None),
+            })
+            .to_vec()
+    });
+    // Nothing is out and nothing was picked: only what to do about it, as in the frame.
+    let filters = move || {
+        let past = history.get();
+        (!phone && (loading.get() || any.get() || past)).then(|| view! {
+            <div class="lg-filters ln-filters">
+                <div class="ln-search"><TextField label=tr("inv-search") value=words kind="search" /></div>
+                <div class="ln-show"><Select label=tr("ln-show") options=shows value=show /></div>
+            </div>
+        })
+    };
+    // Someone who only wants the history when nothing is out finds it under the block.
+    let to_history = move || {
+        (!phone && ready.get() && !any.get() && !history.get()).then(|| view! {
+            <div class="ln-to-history">
+                <Button label=tr("ln-history") kind=ButtonKind::Quiet on_click=Callback::new(move |_| show.set("history".into())) />
+            </div>
+        })
+    };
+    let how_many = move || {
+        (!history.get() && any.get() && found.with(|f| !f.is_empty()))
+            .then(|| view! { <p class="t-caption lg-count" role="status">{count()}</p> })
+    };
+    let lend = move || {
+        edits.get().then(
+            || view! { <Button label=tr("inv-lend") disabled=offline on_click=actions.lend /> },
+        )
+    };
+    let lent = Signal::derive(move || {
+        state.with(|s| match s {
+            Load::Ready(l) => l.loans.len() as u32,
+            _ => 0,
+        })
+    });
+    let title = view! { <h1 class="t-large-title lg-title">{tr("inv-logistics")}</h1> };
+    let views = move || tabs(ui.lang.get(), lent.get(), phone, LogisticsTab::Loans, tools);
+    let head = if phone {
+        view! {
+            <nav class="lg-nav lg-nav-ends">
+                <IconButton icon=Icon::Back label=tr("go-back") on_click=actions.on_back />
+                {more}
+            </nav>
+            {title}
+            {views}
+        }
+        .into_any()
+    } else {
+        view! { <header class="lg-top">{title}{views}<span class="lg-space"></span>{more}{lend}</header> }
+            .into_any()
+    };
+    view! {
+        <div class="lg" class:lg-phone=phone class:lg-with-foot=phone>
+            <div class="lg-main">
+                {head}
+                {offline_line(ui, offline, read_at, ready.into(), "ln-offline")}
+                <NoticeLine said=said on_undo=actions.undo />
+                {move || export_failed.get().then(|| wrong(with_code(ui.lang.get(), "mx-list-failed", "F-500")))}
+                {filters}
+                {how_many}
+                {body}
+                {to_history}
+            </div>
+            {phone.then_some(move || (any.get() && edits.get() && !history.get())
+                .then(|| view! { <div class="lg-foot lg-foot-wide lg-foot-tabs">{lend}</div> }))}
+        </div>
+    }
+}
+
+/// "Lent by Ayoub", said on a page of one borrower.
+pub(super) fn lent_by(lang: Lang, l: &Loan) -> Option<String> {
+    by(lang, "ln-lent-by", l)
+}
+
+/// Debug pages: `#lo-*`, with Figma's samples (P9.06).
+#[cfg(debug_assertions)]
+#[component]
+pub fn LoansPreview(state: String) -> impl IntoView {
+    use super::logistics_notice::Notice;
+    use super::logistics_sample as sample;
+    let ui = expect_context::<Ui>();
+    let lang = ui.lang.get_untracked();
+    let mut loans = sample::loans(lang);
+    if state == "view" {
+        loans.edits = false;
+    }
+    if matches!(state.as_str(), "none" | "noneview") {
+        loans.edits = state == "none";
+        loans.loans.clear();
+    }
+    let st = StoredValue::new(match state.as_str() {
+        "loading" => Load::Loading,
+        "error" => Load::Error("D-503".into()),
+        _ => Load::Ready(loans),
+    });
+    let moves = StoredValue::new(match state.as_str() {
+        "historyloading" => Load::Loading,
+        "historyerror" => Load::Error("D-500".into()),
+        "never" => Load::Ready(vec![]),
+        _ => Load::Ready(sample::moves(lang)),
+    });
+    let show = RwSignal::new(
+        if state.starts_with("history") || matches!(state.as_str(), "never" | "nomoves") {
+            "history".to_string()
+        } else {
+            String::new()
+        },
+    );
+    let words = RwSignal::new(match state.as_str() {
+        "search" => "Arduino Uno".to_string(),
+        "nothing" | "nomoves" => "raspberry".into(),
+        _ => String::new(),
+    });
+    let said = StoredValue::new((state == "back").then(|| {
+        let n = Notice::TookBack {
+            n: 9,
+            who: sample::volt(lang).name,
+            left: 3,
+        };
+        (n, Some(1))
+    }));
+    let offline = state == "offline";
+    let menu_open = state == "more";
+    let nothing = Callback::new(|_: ()| ());
+    let with = Callback::new(|_: String| ());
+    let tools = InventoryTools {
+        inventory: Some(nothing),
+        loans: Some(nothing),
+        categories: Some(nothing),
+        ..Default::default()
+    };
+    let actions = LoansActions {
+        take_back: with,
+        borrower: with,
+        lend: nothing,
+        undo: Callback::new(|_| ()),
+        on_retry: nothing,
+        on_back: nothing,
+    };
+    let screen = move |phone: bool| {
+        view! {
+            <LoansScreen state=Signal::stored(st.get_value()) moves=Signal::stored(moves.get_value()) show=show words=words
+                phone=phone offline=Signal::stored(offline) read_at=Signal::stored("10:42".to_string())
+                said=Signal::stored(said.get_value()) tools=tools today="2026-12-09" actions=actions menu_open=menu_open />
+        }
+        .into_any()
+    };
+    sample::shell(screen)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use wameedh_supa::loans::Out;
+
+    const TODAY: &str = "2026-12-09";
+
+    fn loan(name: &str, items: &[(&str, u32)], back: Option<&str>) -> Loan {
+        Loan {
+            name: name.into(),
+            since: "2026-11-15".into(),
+            back_by: back.map(Into::into),
+            items: items
+                .iter()
+                .map(|(name, n)| Out {
+                    name: (*name).into(),
+                    n: *n,
+                    ..Default::default()
+                })
+                .collect(),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn the_count_names_the_item_searched() {
+        let all = [
+            loan(
+                "Karim",
+                &[("Ultrasonic sensor", 2), ("Arduino Uno", 1)],
+                Some("2026-11-30"),
+            ),
+            loan("Rami", &[("Arduino Uno", 1)], None),
+            loan("Lina", &[("Arduino Nano", 1)], None),
+        ];
+        let say = |w: &str| {
+            let s = count_line(Lang::En, &matching(&all, w), w, TODAY);
+            s.replace(['\u{2068}', '\u{2069}'], "")
+        };
+        assert_eq!(say(""), "3 loans, 1 late");
+        assert_eq!(say("arduino uno"), "2 loans with Arduino Uno");
+        assert_eq!(say("arduino"), "3 loans", "two different items");
+        assert_eq!(say("rami"), "1 loan");
+        assert!(matching(&all, "raspberry").is_empty());
+    }
+
+    #[test]
+    fn a_phone_says_the_day_that_matters() {
+        let bare = |s: String| s.replace(['\u{2068}', '\u{2069}'], "");
+        let l = loan("Karim", &[("Uno", 1)], Some("2026-11-30"));
+        assert_eq!(
+            bare(short_line(Lang::En, &l, TODAY)),
+            "Uno 1. Back by Mon 30 Nov, 9 days late"
+        );
+        let mut l = loan("Lina", &[("Uno", 1)], None);
+        l.purpose = Some("Line follower".into());
+        assert_eq!(
+            bare(short_line(Lang::En, &l, TODAY)),
+            "Uno 1. Line follower. Since Sun 15 Nov"
+        );
+    }
+}

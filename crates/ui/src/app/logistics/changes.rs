@@ -71,6 +71,10 @@ pub struct Changes {
     pub undo: Callback<u32>,
     pub merge: Callback<(String, String)>,
     pub remove_category: Callback<String>,
+    /// The loans' presses that were undone, by their id.
+    pub undone: RwSignal<Vec<String>>,
+    /// What was lent, taken back or pardoned, by its turn: saved already, undone by asking.
+    moves: RwSignal<Vec<(u32, String)>>,
     waiting: RwSignal<Vec<Waiting>>,
     turn: StoredValue<u32>,
     nav: Nav,
@@ -140,6 +144,47 @@ impl Changes {
             }
         });
         l
+    }
+
+    /// Something of the loans was saved: said, with its Undo for as long as the others.
+    pub fn moved(&self, notice: Notice, mv: String) {
+        self.turn.update_value(|n| *n += 1);
+        let turn = self.turn.get_value();
+        self.moves.update(|l| l.push((turn, mv)));
+        self.said.set(Some((notice, Some(turn))));
+        let said = self.said;
+        after_undo(
+            move || said.with_untracked(|s| s.as_ref().is_some_and(|(_, t)| *t == Some(turn))),
+            move || said.set(None),
+        );
+    }
+
+    /// Reads it all again.
+    pub async fn reread(self) {
+        self.read.run(()).await;
+    }
+
+    async fn undo_move(self, mv: String) {
+        let who = || {
+            let s = self.nav.account.session;
+            s.with_untracked(|s| s.as_ref().map(|s| s.user.id.clone()))
+        };
+        let was = who();
+        let got = match self.nav.account.server() {
+            Ok((supa, s)) => supa.undo_loan(&s, &mv).await,
+            Err(code) => Err(code),
+        };
+        if who() != was {
+            return;
+        }
+        match got {
+            Ok(()) => self.undone.update(|l| l.push(mv)),
+            Err(code) => {
+                let code = code.as_str().to_string();
+                self.said.set(Some((Notice::NotUndone { code }, None)));
+            }
+        }
+        self.read.run(()).await;
     }
 
     fn propose(&self, change: Change, notice: Notice) {
@@ -225,6 +270,8 @@ impl Changes {
     /// Another account is here.
     pub fn forget(&self) {
         self.waiting.set(Vec::new());
+        self.moves.set(Vec::new());
+        self.undone.set(Vec::new());
         self.said.set(None);
     }
 }
@@ -254,14 +301,12 @@ pub fn start<F: Future<Output = ()> + 'static>(
         }
         now
     });
-    let undo = Callback::new(move |turn: u32| {
-        waiting.update(|l| l.retain(|w| w.turn != turn || w.sent));
-        said.set(None);
-    });
     let changes = Changes {
         shown: shown.into(),
         said,
-        undo,
+        undo: Callback::new(|_| ()),
+        undone: RwSignal::new(Vec::new()),
+        moves: RwSignal::new(Vec::new()),
         // Set just below: they need the rest.
         merge: Callback::new(|_| ()),
         remove_category: Callback::new(|_| ()),
@@ -280,6 +325,20 @@ pub fn start<F: Future<Output = ()> + 'static>(
         })
     };
     Changes {
+        undo: Callback::new(move |turn: u32| {
+            waiting.update(|l| l.retain(|w| w.turn != turn || w.sent));
+            said.set(None);
+            let mv = changes
+                .moves
+                .try_update(|l| {
+                    let at = l.iter().position(|(t, _)| *t == turn)?;
+                    Some(l.remove(at).1)
+                })
+                .flatten();
+            if let Some(mv) = mv {
+                leptos::task::spawn_local(changes.undo_move(mv));
+            }
+        }),
         merge: Callback::new(move |(category, into): (String, String)| {
             let (Some((name, n)), Some((to, m))) = (named(&category), named(&into)) else {
                 return;

@@ -3,6 +3,7 @@
 
 use leptos::prelude::*;
 use wameedh_core::Lang;
+use wameedh_supa::loans::{Borrower, Closed, Count, Found, Loan, Loans, Move, Moved, MyLoans, Out};
 use wameedh_supa::logistics::{Category, Event, Field, Happened, Holder, Inventory, Item};
 
 use crate::screens::media::Thumbs;
@@ -151,6 +152,7 @@ pub fn inventory(lang: Lang, state: &str) -> Inventory {
     }
     let holder = |name: String, n: u32, purpose: Option<String>, since: &str| Holder {
         loan: "l".into(),
+        borrower: "b".into(),
         name,
         n,
         purpose,
@@ -462,4 +464,486 @@ pub fn shell(screen: impl Fn(bool) -> AnyView + Copy + Send + Sync + 'static) ->
                 selected=RwSignal::new("logistics")>{screen(false)}</PcShell>
         </Show>
     }
+}
+
+/// Names, purposes and items of the loans' frames, in the language's words.
+fn w(lang: Lang, key: &str) -> String {
+    let (en, fr, ar) = match key {
+        "volt" => ("Team Volt", "Équipe Volt", "فريق Volt"),
+        "karim" => ("Karim Bouzid", "Karim Bouzid", "كريم بوزيد"),
+        "rami" => ("Rami Ziani", "Rami Ziani", "رامي زياني"),
+        "lina" => ("Lina Saadi", "Lina Saadi", "لينا سعدي"),
+        "sofiane" => ("Sofiane Amrani", "Sofiane Amrani", "سفيان عمراني"),
+        "yasmine" => ("Yasmine Kaci", "Yasmine Kaci", "ياسمين قاسي"),
+        "amina" => ("Amina Belkacem", "Amina Belkacem", "أمينة بلقاسم"),
+        "ilyes" => ("Ilyes Hamdi", "Ilyes Hamdi", "إلياس حمدي"),
+        "nassim" => ("Nassim", "Nassim", "نسيم"),
+        "ayoub" => ("Ayoub", "Ayoub", "أيوب"),
+        "embedded" => (
+            "Embedded systems project",
+            "Projet de systèmes embarqués",
+            "مشروع الأنظمة المدمجة",
+        ),
+        "line" => ("Line follower", "Suiveur de ligne", "متتبّع الخط"),
+        "robotics" => (
+            "Robotics workshop",
+            "Atelier de robotique",
+            "ورشة الروبوتات",
+        ),
+        "final" => (
+            "Final year project",
+            "Projet de fin d’études",
+            "مشروع التخرج",
+        ),
+        "sonar" => ("Ultrasonic sensor", "Capteur à ultrasons", "حساس فوق صوتي"),
+        "ir" => (
+            "IR line tracking",
+            "Suivi de ligne IR",
+            "تتبّع الخط بالأشعة تحت الحمراء",
+        ),
+        "wheels" => ("Motors with wheels", "Moteurs avec roues", "محركات بعجلات"),
+        "servo" => ("Mini servo motor", "Mini servomoteur", "محرك سيرفو صغير"),
+        "driver" => ("Motor driver", "Pilote de moteurs", "مشغّل محركات"),
+        "oled" => ("OLED display", "Écran OLED", "شاشة OLED"),
+        "boost" => (
+            "Step-up (boost) converter",
+            "Convertisseur élévateur (boost)",
+            "محوّل رافع (boost)",
+        ),
+        "lcd" => ("LCD 16×2 display", "Écran LCD 16×2", "شاشة LCD 16×2"),
+        "cracked" => ("cracked", "fissuré", "مكسورة"),
+        "pin" => ("One header pin bent", "Une broche tordue", "دبّوس منحنٍ"),
+        "uno" => ("Arduino Uno", "Arduino Uno", "Arduino Uno"),
+        "nano" => ("Arduino Nano", "Arduino Nano", "Arduino Nano"),
+        "esp" => ("ESP32", "ESP32", "ESP32"),
+        "hack" => ("Hack It 2027", "Hack It 2027", "Hack It 2027"),
+        _ => unreachable!("{key}"),
+    };
+    say(lang, en, fr, ar)
+}
+
+fn out(lang: Lang, key: &str, n: u32) -> Out {
+    let (item, photo) = match key {
+        "uno" => ("MCU-001", "4"),
+        "esp" => ("MCU-002", "1"),
+        "sonar" => ("SEN-001", "3"),
+        "ir" => ("SEN-002", "14"),
+        "servo" => ("MOT-001", "15"),
+        "wheels" => ("MOT-003", "15"),
+        "driver" => ("MOT-004", "20"),
+        "nano" => ("MCU-004", ""),
+        "oled" => ("DSP-002", ""),
+        _ => ("PWR-004", ""),
+    };
+    Out {
+        item: item.into(),
+        code: item.into(),
+        name: w(lang, key),
+        photo: (!photo.is_empty()).then(|| photo.into()),
+        n,
+    }
+}
+
+type Row<'a> = (
+    &'a str,
+    &'a [(&'a str, u32)],
+    Option<&'a str>,
+    &'a str,
+    Option<&'a str>,
+    &'a str,
+);
+
+fn loan(lang: Lang, (who, items, purpose, since, back, by): Row) -> Loan {
+    Loan {
+        id: who.into(),
+        borrower: who.into(),
+        name: w(lang, who),
+        purpose: purpose.map(|p| w(lang, p)),
+        note: None,
+        back_by: back.map(Into::into),
+        since: since.into(),
+        lent_by: Some(w(lang, by)),
+        items: items.iter().map(|(k, n)| out(lang, k, *n)).collect(),
+        team: None,
+    }
+}
+
+const VOLT: Row = (
+    "volt",
+    &[("uno", 2), ("wheels", 4), ("ir", 6)],
+    Some("hack"),
+    "2026-12-07",
+    Some("2027-01-23"),
+    "ayoub",
+);
+const KARIM: Row = (
+    "karim",
+    &[("sonar", 2), ("uno", 1)],
+    Some("embedded"),
+    "2026-11-15",
+    Some("2026-11-30"),
+    "ayoub",
+);
+
+pub fn volt_loan(lang: Lang) -> Loan {
+    loan(lang, VOLT)
+}
+
+/// What is out (336:36467); the frame counts 14 and draws six.
+pub fn loans(lang: Lang) -> Loans {
+    let rows: [Row; 6] = [
+        KARIM,
+        VOLT,
+        (
+            "rami",
+            &[("uno", 1)],
+            Some("embedded"),
+            "2026-12-01",
+            Some("2026-12-22"),
+            "ayoub",
+        ),
+        (
+            "lina",
+            &[("esp", 2), ("oled", 1), ("nano", 1)],
+            Some("line"),
+            "2026-12-02",
+            None,
+            "ayoub",
+        ),
+        (
+            "sofiane",
+            &[("boost", 1)],
+            None,
+            "2026-12-03",
+            None,
+            "ayoub",
+        ),
+        (
+            "yasmine",
+            &[("servo", 2), ("driver", 2)],
+            Some("robotics"),
+            "2026-12-04",
+            None,
+            "nassim",
+        ),
+    ];
+    Loans {
+        edits: true,
+        pardons: true,
+        loans: rows.into_iter().map(|r| loan(lang, r)).collect(),
+    }
+}
+
+fn did(
+    lang: Lang,
+    kind: Move,
+    on: &str,
+    items: &[(&str, u32)],
+    who: Option<&str>,
+    note: Option<&str>,
+    by: &str,
+) -> Moved {
+    let count = |(k, n): &(&str, u32)| Count {
+        name: w(lang, k),
+        n: *n,
+    };
+    Moved {
+        kind,
+        on: on.into(),
+        items: items.iter().map(count).collect(),
+        borrower: who.map(Into::into),
+        who: who.map(|k| w(lang, k)),
+        note: note.map(|k| w(lang, k)),
+        by: Some(w(lang, by)),
+        loan: None,
+    }
+}
+
+/// What happened (336:37165).
+pub fn moves(lang: Lang) -> Vec<Moved> {
+    use Move::{Back, Lent, WrittenOff};
+    vec![
+        did(
+            lang,
+            Lent,
+            "2026-12-07",
+            VOLT.1,
+            Some("volt"),
+            None,
+            "ayoub",
+        ),
+        did(
+            lang,
+            Back,
+            "2026-12-06",
+            &[("sonar", 1)],
+            Some("amina"),
+            None,
+            "ayoub",
+        ),
+        did(
+            lang,
+            WrittenOff,
+            "2026-12-05",
+            &[("lcd", 1)],
+            None,
+            Some("cracked"),
+            "nassim",
+        ),
+        did(
+            lang,
+            Lent,
+            "2026-12-04",
+            &[("servo", 2), ("driver", 2)],
+            Some("yasmine"),
+            None,
+            "nassim",
+        ),
+        did(
+            lang,
+            Lent,
+            "2026-12-03",
+            &[("boost", 1)],
+            Some("sofiane"),
+            None,
+            "ayoub",
+        ),
+        did(
+            lang,
+            Lent,
+            "2026-12-02",
+            &[("esp", 2), ("oled", 1), ("nano", 1)],
+            Some("lina"),
+            None,
+            "ayoub",
+        ),
+        did(
+            lang,
+            Lent,
+            "2026-12-01",
+            &[("uno", 1)],
+            Some("rami"),
+            None,
+            "ayoub",
+        ),
+        did(
+            lang,
+            Back,
+            "2026-11-29",
+            &[("uno", 1)],
+            Some("karim"),
+            Some("pin"),
+            "ayoub",
+        ),
+    ]
+}
+
+fn members(lang: Lang) -> Vec<String> {
+    ["yasmine", "karim", "rami", "lina", "sofiane"]
+        .map(|k| w(lang, k))
+        .to_vec()
+}
+
+/// "team", "person" or "noaccount" (337:38675).
+pub fn borrower(lang: Lang, which: &str) -> Borrower {
+    let back = |on: &str, items: &[(&str, u32)], note, of: &str| Moved {
+        loan: Some(of.into()),
+        ..did(lang, Move::Back, on, items, None, note, "ayoub")
+    };
+    let closed = |id: &str, purpose: Option<String>, since: &str| Closed {
+        id: id.into(),
+        purpose,
+        since: since.into(),
+    };
+    match which {
+        "team" => Borrower {
+            id: "volt".into(),
+            name: w(lang, "volt"),
+            account: true,
+            members: members(lang),
+            loans: vec![volt_loan(lang)],
+            closed: vec![closed(
+                "old",
+                Some(format!(
+                    "{}, {}",
+                    w(lang, "line"),
+                    w(lang, "robotics").to_lowercase()
+                )),
+                "2026-11-21",
+            )],
+            back: vec![back(
+                "2026-11-28",
+                &[("sonar", 2), ("driver", 1)],
+                None,
+                "old",
+            )],
+            ..Default::default()
+        },
+        "person" => Borrower {
+            id: "karim".into(),
+            name: w(lang, "karim"),
+            account: true,
+            level: Some("L3".into()),
+            group: Some("1".into()),
+            teams: vec![w(lang, "volt")],
+            loans: vec![loan(lang, KARIM)],
+            back: vec![back("2026-11-29", &[("uno", 1)], Some("pin"), "karim")],
+            ..Default::default()
+        },
+        _ => Borrower {
+            id: "ilyes".into(),
+            name: w(lang, "ilyes"),
+            phone: Some("0555 12 34 56".into()),
+            loans: vec![loan(
+                lang,
+                (
+                    "ilyes",
+                    &[("esp", 1)],
+                    Some("final"),
+                    "2026-12-08",
+                    None,
+                    "nassim",
+                ),
+            )],
+            ..Default::default()
+        },
+    }
+}
+
+pub fn mine(lang: Lang) -> MyLoans {
+    let mut team = volt_loan(lang);
+    team.team = Some(w(lang, "volt"));
+    let mut own = loan(lang, KARIM);
+    own.id = "mine".into();
+    MyLoans {
+        held: true,
+        loans: vec![own, team],
+    }
+}
+
+pub fn volt(lang: Lang) -> Found {
+    Found {
+        borrower: Some("volt".into()),
+        name: w(lang, "volt"),
+        members: members(lang),
+        event: Some(w(lang, "hack")),
+        ..Default::default()
+    }
+}
+
+pub fn rami(lang: Lang) -> Found {
+    Found {
+        person: Some("rami".into()),
+        name: w(lang, "rami"),
+        ..Default::default()
+    }
+}
+
+pub fn ilyes(lang: Lang) -> String {
+    w(lang, "ilyes")
+}
+
+/// Who "Ily" finds (336:35265).
+pub fn found(lang: Lang) -> Vec<Found> {
+    vec![
+        Found {
+            person: Some("ilyes".into()),
+            name: w(lang, "ilyes"),
+            username: Some("ilyes.h".into()),
+            level: Some("L2".into()),
+            ..Default::default()
+        },
+        Found {
+            borrower: Some("team".into()),
+            name: say(
+                lang,
+                "Team Ilyes and co",
+                "Équipe Ilyes et cie",
+                "فريق Ilyes and co",
+            ),
+            members: members(lang)[..4].to_vec(),
+            event: Some(w(lang, "hack")),
+            ..Default::default()
+        },
+    ]
+}
+
+pub fn repaired(lang: Lang) -> String {
+    say(
+        lang,
+        "One motor’s wire cut, repaired",
+        "Le fil d’un moteur coupé, réparé",
+        "انقطع سلك أحد المحركات وأُصلح",
+    )
+}
+
+pub fn burned(lang: Lang) -> String {
+    say(
+        lang,
+        "Burned during the final run",
+        "Grillé pendant la finale",
+        "احترق أثناء الجولة النهائية",
+    )
+}
+
+/// Presses what `of` finds, once it is there.
+pub fn press_soon(of: &'static str) {
+    set_timeout(
+        move || {
+            use wasm_bindgen::JsCast;
+            let found = document().query_selector(of).ok().flatten();
+            if let Some(b) = found.and_then(|b| b.dyn_into::<web_sys::HtmlElement>().ok()) {
+                b.click();
+            }
+        },
+        std::time::Duration::from_millis(300),
+    );
+}
+
+/// Like `full`, with another choice picked in the sidebar.
+pub fn full_in(
+    selected: &'static str,
+    screen: impl Fn(bool) -> AnyView + Copy + Send + Sync + 'static,
+) -> impl IntoView {
+    let pc = use_pc();
+    view! {
+        <Show when=move || pc.get() fallback=move || view! { <div class="edit-phone">{screen(true)}</div> }>
+            <PcShell expanded=RwSignal::new(true) tools=Signal::stored(vec![Tool::People, Tool::Logistics])
+                selected=RwSignal::new(selected)>{screen(false)}</PcShell>
+        </Show>
+    }
+}
+
+/// The inventory after Team Volt gave some back and one was pardoned (429:48182).
+pub fn pardon(inv: &mut Inventory) {
+    for i in &mut inv.items {
+        match i.id.as_str() {
+            "MCU-001" => {
+                (i.total, i.lent) = (14, 1);
+                i.who.remove(0);
+            }
+            "SEN-002" => (i.total, i.lent) = (24, 0),
+            "MOT-003" => i.lent = 0,
+            _ => {}
+        }
+    }
+}
+
+pub fn told(item: String) -> Option<String> {
+    use super::logistics_back::{Told, told};
+    let lang = expect_context::<crate::app::Ui>().lang.get();
+    let of = |pardoned: bool, why: String| Told {
+        mv: String::new(),
+        loan: "volt".into(),
+        who: w(lang, "volt"),
+        pardoned,
+        lines: vec![("MCU-001".into(), 1)],
+        why,
+        on: "2026-12-09".into(),
+    };
+    told(
+        lang,
+        &[of(false, String::new()), of(true, burned(lang))],
+        &item,
+    )
 }

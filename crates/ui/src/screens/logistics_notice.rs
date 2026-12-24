@@ -7,6 +7,7 @@ use leptos::prelude::*;
 use wameedh_core::Lang;
 
 use super::logistics_inventory::one_piece;
+use super::logistics_words::{of, within};
 use crate::app::Ui;
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
@@ -54,6 +55,26 @@ pub enum Notice {
     CategoryRemoved {
         name: String,
     },
+    Lent {
+        n: u32,
+        who: String,
+    },
+    TookBack {
+        n: u32,
+        who: String,
+        left: u32,
+    },
+    Pardoned {
+        n: u32,
+        who: String,
+    },
+    /// The loans of someone without an account are in theirs now.
+    Linked {
+        who: String,
+    },
+    NotUndone {
+        code: String,
+    },
 }
 
 impl Notice {
@@ -64,6 +85,7 @@ impl Notice {
                 | Notice::NotRemoved { .. }
                 | Notice::WithoutPhoto { .. }
                 | Notice::NotMerged { .. }
+                | Notice::NotUndone { .. }
         )
     }
 
@@ -125,6 +147,35 @@ impl Notice {
             Notice::CategoryRemoved { name } => {
                 a.set("name", name.clone());
                 "cat-removed"
+            }
+            Notice::Lent { n, who } => {
+                a.set("n", *n);
+                a.set("who", within(lang, who));
+                "ln-lent"
+            }
+            Notice::TookBack { n, who, left } => {
+                a.set("n", *n);
+                a.set("who", within(lang, who));
+                a.set("left", *left);
+                if *left == 0 {
+                    "ln-took-back-all"
+                } else {
+                    "ln-took-back"
+                }
+            }
+            Notice::Pardoned { n, who } => {
+                a.set("n", *n);
+                a.set("who", within(lang, who));
+                "ln-pardoned-said"
+            }
+            Notice::Linked { who } => {
+                a.set("of", of(lang, who));
+                a.set("who", who.clone());
+                "ln-linked"
+            }
+            Notice::NotUndone { code } => {
+                code_of(&mut a, code);
+                "ln-not-undone"
             }
         };
         let words = t(lang, key, Some(&a));

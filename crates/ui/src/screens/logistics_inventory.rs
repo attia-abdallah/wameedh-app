@@ -44,6 +44,8 @@ pub struct InventoryTools {
     pub edit: Option<Callback<String>>,
     /// With the loan's id.
     pub loan: Option<Callback<String>>,
+    /// What was just pardoned of an item, by its id.
+    pub told: Option<Callback<String, Option<String>>>,
 }
 
 /// What is typed and picked above the list; it stays while an item's page is open.
@@ -172,23 +174,20 @@ fn stock_line(lang: Lang, i: &Item) -> String {
 /// "Hack It 2027. Since Mon 7 Dec"; another year says which.
 pub(super) fn since_line(lang: Lang, h: &Holder, this_year: i32) -> String {
     let since = Day::parse(&h.since).map(|d| {
+        let day = if d.year == this_year {
+            d.short_with_weekday(lang)
+        } else {
+            d.format_with_weekday(lang)
+        };
         let mut a = FluentArgs::new();
-        a.set(
-            "day",
-            if d.year == this_year {
-                d.short_with_weekday(lang)
-            } else {
-                d.format_with_weekday(lang)
-            },
-        );
+        a.set("day", super::logistics_words::first(lang, d, day));
         t(lang, "inv-since", Some(&a))
     });
-    h.purpose
+    let purpose = h
+        .purpose
         .iter()
-        .map(|p| p.trim_end_matches('.').to_string())
-        .chain(since)
-        .collect::<Vec<_>>()
-        .join(". ")
+        .map(|p| p.trim_end_matches('.').to_string());
+    super::logistics_words::sentences(purpose.chain(since))
 }
 
 type Heads = Vec<(String, f64)>;
@@ -762,6 +761,7 @@ pub fn InventoryScreen(
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum LogisticsTab {
     Inventory,
+    Loans,
     Categories,
 }
 
@@ -789,7 +789,7 @@ pub(super) fn tabs(
         view! {
             <div class="views" role="tablist">
                 {word(t(lang, "inv-title", None), on == LogisticsTab::Inventory, tools.inventory)}
-                {tools.loans.map(|go| word(loans, false, Some(go)))}
+                {tools.loans.map(|go| word(loans, on == LogisticsTab::Loans, Some(go)))}
                 {tools.categories.map(|go| word(t(lang, "inv-categories", None), on == LogisticsTab::Categories, Some(go)))}
             </div>
         }
@@ -897,6 +897,12 @@ fn ItemPanel(
             <h2 class="t-title lg-own">{i.name.clone()}</h2>
             {category.get().map(|c| view! { <p class="t-body lg-copy lg-own">{c}</p> })}
             {i.description.clone().map(|d| view! { <p class="t-body lg-description lg-own">{d}</p> })}
+            {tools.told.and_then(|f| f.run(i.id.clone())).map(|words| view! {
+                <p class="form-message t-label-regular lg-message lg-told">
+                    <IconView icon=Icon::Alert size=18 />
+                    <span>{words}</span>
+                </p>
+            })}
             {stock_cards(lang, &i, tools.loan)}
         })
     };
@@ -929,7 +935,10 @@ pub fn InventoryPreview(state: String) -> impl IntoView {
     use super::logistics_sample as sample;
     let ui = expect_context::<Ui>();
     let lang = ui.lang.get_untracked();
-    let inv = sample::inventory(lang, &state);
+    let mut inv = sample::inventory(lang, &state);
+    if state == "pardoned" {
+        sample::pardon(&mut inv);
+    }
     let st = match state.as_str() {
         "loading" => InventoryState::Loading,
         "error" => InventoryState::Error("D-503".into()),
@@ -994,21 +1003,22 @@ pub fn InventoryPreview(state: String) -> impl IntoView {
         find.stock.set("low".into());
     }
     let offline = state == "offline";
-    // What is live before the screens around it are built.
+    // What is live before adding from a file is built (P9.10).
     let live = matches!(state.as_str(), "live" | "view");
     let nothing = Callback::new(|_: ()| ());
     let with = Callback::new(|_: String| ());
     let tools = InventoryTools {
         inventory: Some(nothing),
-        loans: (!live).then_some(nothing),
+        loans: Some(nothing),
         categories: Some(nothing),
         add: Some(nothing),
         from_file: (!live).then_some(nothing),
         template: (!live).then_some(nothing),
-        lend: (!live).then_some(with),
+        lend: Some(with),
         item: Some(with),
         edit: Some(with),
-        loan: (!live).then_some(with),
+        loan: Some(with),
+        told: (state == "pardoned").then(|| Callback::new(sample::told)),
     };
     let thumbs = sample::thumbs();
     let photo = PhotoActions {
@@ -1040,6 +1050,21 @@ pub fn InventoryPreview(state: String) -> impl IntoView {
                 code: "D-500".into(),
             },
             None,
+        )),
+        "justlent" => Some((
+            Notice::Lent {
+                n: 6,
+                who: sample::volt(lang).name,
+            },
+            Some(1),
+        )),
+        "pardoned" => Some((
+            Notice::TookBack {
+                n: 9,
+                who: sample::volt(lang).name,
+                left: 3,
+            },
+            Some(1),
         )),
         "nophotosent" => Some((
             Notice::WithoutPhoto {
@@ -1176,6 +1201,7 @@ mod tests {
     fn who_has_it_says_since_when() {
         let mut h = Holder {
             loan: "l".into(),
+            borrower: "b".into(),
             name: "Team Volt".into(),
             n: 2,
             purpose: Some("Hack It 2027.".into()),

@@ -418,9 +418,7 @@ as $$
     'since', (l.lent_at at time zone 'Africa/Algiers')::date, 'lent_by', by.full_name,
     'items', coalesce((
       select jsonb_agg(jsonb_strip_nulls(jsonb_build_object(
-          'item', i.id, 'code', i.code, 'name', i.name, 'photo', i.photo, 'n', li.lent - li.back,
-          'back', nullif((select sum(e.n) from public.item_events e
-                           where e.loan = l.id and e.item = i.id and e.kind = 'back'), 0))) order by li.pos, li.id)
+          'item', i.id, 'code', i.code, 'name', i.name, 'photo', i.photo, 'n', li.lent - li.back)) order by li.pos, li.id)
         from public.loan_items li join public.items i on i.id = li.item
        where li.loan = l.id and li.back < li.lent), '[]'::jsonb)))
     from public.borrowers b

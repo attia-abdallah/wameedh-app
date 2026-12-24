@@ -4,8 +4,9 @@
 use wasm_bindgen::{JsCast, JsValue};
 use web_sys::{CanvasRenderingContext2d, HtmlCanvasElement};
 
-/// A4 lying down, in points.
+/// A4 lying down, in points; a receipt stands.
 const PAGE: (f64, f64) = (842.0, 595.0);
+const STANDS: (f64, f64) = (595.0, 842.0);
 const MARGIN: f64 = 36.0;
 const LINE: f64 = 13.0;
 const SIZE: f64 = 9.0;
@@ -57,6 +58,7 @@ fn wrap(text: &str, fits: impl Fn(&str) -> bool) -> Vec<String> {
 }
 
 struct Pen {
+    page: (f64, f64),
     canvas: HtmlCanvasElement,
     ctx: CanvasRenderingContext2d,
     font: String,
@@ -92,19 +94,28 @@ impl Pen {
         let _ = js_sys::Reflect::set(&self.ctx, &"direction".into(), &dir.into());
         self.ctx
             .set_text_align(if self.rtl { "right" } else { "left" });
-        let x = if self.rtl { PAGE.0 - x } else { x };
+        let x = if self.rtl { self.page.0 - x } else { x };
         let _ = self.ctx.fill_text(s, x, y);
     }
 
     fn rule(&self, y: f64) {
         self.colour(&self.rule);
-        self.ctx.fill_rect(MARGIN, y, PAGE.0 - 2.0 * MARGIN, 0.5);
+        self.ctx
+            .fill_rect(MARGIN, y, self.page.0 - 2.0 * MARGIN, 0.5);
+        self.colour(&self.ink);
+    }
+
+    /// One of its own length, `x` from the side the language starts at.
+    fn rule_from(&self, x: f64, y: f64, long: f64) {
+        let x = if self.rtl { self.page.0 - x - long } else { x };
+        self.colour(&self.rule);
+        self.ctx.fill_rect(x, y, long, 0.5);
         self.colour(&self.ink);
     }
 
     fn blank(&self) {
         self.colour(&self.paper);
-        self.ctx.fill_rect(0.0, 0.0, PAGE.0, PAGE.1);
+        self.ctx.fill_rect(0.0, 0.0, self.page.0, self.page.1);
         self.colour(&self.ink);
     }
 
@@ -118,12 +129,12 @@ impl Pen {
     }
 }
 
-/// The whole list; None when the browser can't draw it.
-pub async fn table(t: &Table) -> Option<Vec<u8>> {
+/// A blank page to draw on; None when the browser can't.
+async fn pen(page: (f64, f64), rtl: bool) -> Option<Pen> {
     let win = web_sys::window()?;
     let doc = win.document()?;
     let canvas: HtmlCanvasElement = doc.create_element("canvas").ok()?.dyn_into().ok()?;
-    let (w, h) = ((PAGE.0 * SHARP) as u32, (PAGE.1 * SHARP) as u32);
+    let (w, h) = ((page.0 * SHARP) as u32, (page.1 * SHARP) as u32);
     canvas.set_width(w);
     canvas.set_height(h);
     let ctx: CanvasRenderingContext2d = canvas.get_context("2d").ok()??.dyn_into().ok()?;
@@ -142,10 +153,11 @@ pub async fn table(t: &Table) -> Option<Vec<u8>> {
     let (ink, paper, rule) = (token("--ink"), token("--plate"), token("--hairline"));
     day.remove();
     let pen = Pen {
+        page,
         canvas,
         ctx,
         font,
-        rtl: t.rtl,
+        rtl,
         ink,
         paper,
         rule,
@@ -157,7 +169,12 @@ pub async fn table(t: &Table) -> Option<Vec<u8>> {
             .load_with_text(&format!("{weight} {SIZE}px {}", pen.font), "aأ");
         let _ = wasm_bindgen_futures::JsFuture::from(ready).await;
     }
+    Some(pen)
+}
 
+/// The whole list; None when the browser can't draw it.
+pub async fn table(t: &Table) -> Option<Vec<u8>> {
+    let pen = pen(PAGE, t.rtl).await?;
     let shares: f64 = t.heads.iter().map(|h| h.1).sum();
     let room = PAGE.0 - 2.0 * MARGIN - GAP * (t.heads.len().saturating_sub(1)) as f64;
     let mut columns = Vec::new();
@@ -218,11 +235,75 @@ pub async fn table(t: &Table) -> Option<Vec<u8>> {
     }
     number(pages.len() + 1);
     pages.push(pen.jpeg()?);
-    Some(file(&pages, w, h))
+    Some(file(&pages, PAGE))
+}
+
+/// What someone signs when they take things: a page to a loan.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Receipt {
+    pub club: String,
+    pub title: String,
+    pub who: String,
+    pub line: String,
+    /// The code, the name and how many.
+    pub items: Vec<(String, String, u32)>,
+    pub signed: String,
+    pub rtl: bool,
+}
+
+/// The receipts as one PDF; None when the browser can't draw it.
+pub async fn receipts(all: &[Receipt]) -> Option<Vec<u8>> {
+    const EDGE: f64 = 56.0;
+    let pen = pen(STANDS, all.first()?.rtl).await?;
+    let room = STANDS.0 - 2.0 * EDGE;
+    let mut pages = Vec::new();
+    for r in all {
+        pen.blank();
+        let mut y = EDGE + 10.0;
+        // Each line in its size, then down by what it takes.
+        let say = |s: &str, weight: u32, size: f64, y: &mut f64| {
+            pen.font(weight, size);
+            for l in wrap(s, |l| pen.fits(l, room)) {
+                pen.text(&l, EDGE, *y);
+                *y += size * 1.5;
+            }
+        };
+        say(&r.club, 400, 10.0, &mut y);
+        y += 14.0;
+        say(&r.title, 600, 20.0, &mut y);
+        say(&r.who, 400, 12.0, &mut y);
+        say(&r.line, 400, 10.0, &mut y);
+        y += 16.0;
+        for (code, name, n) in &r.items {
+            if y > STANDS.1 - EDGE - 90.0 {
+                pages.push(pen.jpeg()?);
+                pen.blank();
+                y = EDGE + 10.0;
+            }
+            pen.font(400, 10.0);
+            pen.text(code, EDGE, y);
+            pen.font(400, 12.0);
+            pen.text(&n.to_string(), STANDS.0 - EDGE - 28.0, y);
+            for l in wrap(name, |l| pen.fits(l, room - 120.0)) {
+                pen.text(&l, EDGE + 76.0, y);
+                y += 18.0;
+            }
+            pen.rule_from(EDGE, y - 8.0, room);
+            y += 8.0;
+        }
+        // Where to sign stands at the foot, with room above it.
+        let foot = (y + 90.0).max(STANDS.1 - EDGE - 40.0);
+        pen.rule_from(EDGE, foot, 220.0);
+        pen.font(400, 10.0);
+        pen.text(&r.signed, EDGE, foot + 16.0);
+        pages.push(pen.jpeg()?);
+    }
+    Some(file(&pages, STANDS))
 }
 
 /// The pages as one PDF, each a picture that fills its page.
-fn file(pages: &[Vec<u8>], w: u32, h: u32) -> Vec<u8> {
+fn file(pages: &[Vec<u8>], page: (f64, f64)) -> Vec<u8> {
+    let (w, h) = ((page.0 * SHARP) as u32, (page.1 * SHARP) as u32);
     let mut out = b"%PDF-1.4\n%\xE2\xE3\xCF\xD3\n".to_vec();
     let mut places = Vec::new();
     let mut object = |head: String, stream: Option<&[u8]>| {
@@ -249,14 +330,14 @@ fn file(pages: &[Vec<u8>], w: u32, h: u32) -> Vec<u8> {
         object(
             format!(
                 "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {} {}] /Contents {} 0 R /Resources << /XObject << /P {} 0 R >> >> >>",
-                PAGE.0,
-                PAGE.1,
+                page.0,
+                page.1,
                 me + 1,
                 me + 2
             ),
             None,
         );
-        let draw = format!("q {} 0 0 {} 0 0 cm /P Do Q", PAGE.0, PAGE.1);
+        let draw = format!("q {} 0 0 {} 0 0 cm /P Do Q", page.0, page.1);
         object(
             format!("<< /Length {} >>", draw.len()),
             Some(draw.as_bytes()),
@@ -300,7 +381,7 @@ mod tests {
 
     #[test]
     fn every_object_is_where_the_file_says() {
-        let out = file(&[vec![1, 2, 3], vec![4]], 10, 10);
+        let out = file(&[vec![1, 2, 3], vec![4]], PAGE);
         let find = |what: &[u8]| out.windows(what.len()).position(|w| w == what).unwrap();
         let xref = find(b"xref\n");
         let lines: Vec<&[u8]> = out[xref..].split(|b| *b == b'\n').collect();

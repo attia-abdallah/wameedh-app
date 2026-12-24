@@ -14,6 +14,7 @@ pub mod drive;
 pub mod fonts;
 pub mod handover;
 pub mod limits;
+pub mod loans;
 pub mod logistics;
 pub mod media;
 pub mod notify;

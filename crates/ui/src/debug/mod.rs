@@ -143,7 +143,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
             return Some(account::me(ui, account, state, is_card));
         }
     }
-    // address: #inv-{full,closed,nolent,nophoto,photo,uploading,stopped,big,wrong,removed,notremoved,notsaved,lent,more,grid,search,low,nothing,nomatch,loading,error,offline,none,added,gone,notgone,nophotosent,long,live,view}[-ar|-fr][-day][-phone] | P9.01 Inventory | Figma's sample items in each state; `live` is what the app shows until the screens around it are built, `view` the same for someone who only sees the inventory | lang day phone
+    // address: #inv-{full,closed,nolent,nophoto,photo,uploading,stopped,big,wrong,removed,notremoved,notsaved,lent,more,grid,search,low,nothing,nomatch,loading,error,offline,none,added,gone,notgone,nophotosent,justlent,pardoned,long,live,view}[-ar|-fr][-day][-phone] | P9.01 Inventory | Figma's sample items in each state; `live` is what the app shows until adding from a file is built, `view` the same for someone who only sees the inventory | lang day phone
     if let Some(state) = asked.state("#inv-", "full") {
         return shown(
             view! { <crate::screens::logistics_inventory::InventoryPreview state=state /> },
@@ -162,6 +162,28 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
         return shown(
             view! { <crate::screens::logistics_categories::CategoriesPreview state=state /> },
         );
+    }
+    // address: #le-{team,person,who,noaccount,noname,nobody,more,for,day,add,saving,notsaved,lent}[-ar|-fr][-day][-phone] | P9.04 Lend | Figma's loan to Team Volt, over the inventory on PC | lang day phone
+    if let Some(state) = asked.state("#le-", "team") {
+        return shown(view! { <crate::screens::logistics_lend::LendPreview state=state /> });
+    }
+    // address: #ba-{all,part,withpardon,pardon,pardonnone,saving,notsaved,fewer,back,pardoned}[-ar|-fr][-day][-phone] | P9.05 Take back | Team Volt's loan, over the loans on PC; `back` and `pardoned` are after | lang day phone
+    if let Some(state) = asked.state("#ba-", "all") {
+        return shown(view! { <crate::screens::logistics_back::BackPreview state=state /> });
+    }
+    // address: #lo-{out,search,nothing,history,historyloading,historyerror,nomoves,never,more,none,noneview,loading,error,offline,view,back}[-ar|-fr][-day][-phone] | P9.06 Loans | Figma's loans; `view` is for someone who only sees | lang day phone
+    if let Some(state) = asked.state("#lo-", "out") {
+        return shown(view! { <crate::screens::logistics_loans::LoansPreview state=state /> });
+    }
+    // address: #bo-{team,person,noaccount,receipt,link,linked,linknobody,notlinked,back,view,loading,error}[-ar|-fr][-day][-phone] | P9.07 Borrower | Team Volt, Karim Bouzid, or Ilyes Hamdi without an account | lang day phone
+    if let Some(state) = asked.state("#bo-", "team") {
+        return shown(
+            view! { <crate::screens::logistics_borrower::BorrowerPreview state=state /> },
+        );
+    }
+    // address: #ml-{full,none,loading,error}[-ar|-fr][-day][-phone] | P9.09 My loans | one of his own and his team's | lang day phone
+    if let Some(state) = asked.state("#ml-", "full") {
+        return shown(view! { <crate::screens::my_loans::MyLoansPreview state=state /> });
     }
     // address: #audit-{full,loading,empty,error,entry}[-ar|-fr][-day][-phone] | P0.39 Audit log | entries like Figma's (34:5068) | lang day phone
     if let Some(state) = asked.state("#audit-", "full") {

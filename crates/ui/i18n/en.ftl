@@ -2479,3 +2479,152 @@ cat-none = No categories yet
 cat-none-body = A category groups items, and its letters start their codes, like SEN-001 for Sensors.
 cat-none-here = The groups the club sorts its items into will be listed here.
 cat-offline = Offline. These are the categories from { $at }. Changing them waits for the connection.
+
+# P9.04 to P9.07 and P9.09: loans.
+ln-lend-n = Lend { $n }
+ln-to = To
+ln-once = Counted once for the team.
+ln-people = { $n ->
+    [one] { $n } person
+   *[other] { $n } people
+  }
+ln-items = Items
+ln-only-here = Only { $n } in the cabinet
+ln-take-off = Take { $name } off the loan
+ln-for = For
+ln-for-none = Nothing said
+ln-for-search = Search or write
+ln-for-own = For “{ $what }”
+ln-back-by = Back by
+ln-no-date = No date
+ln-note = Note
+ln-who-missing = Choose who takes it
+ln-without = Lend to { $name } without an account
+ln-without-line = Name and phone, for the history
+ln-without-title = Lend to someone without an account
+ln-name = Name *
+ln-name-missing = Write their name
+ln-phone = Phone
+ln-later = If { $name } makes an account later, link the loan to it from the borrower page.
+ln-later-they = If they make an account later, link the loan to it from the borrower page.
+ln-back = Back
+ln-continue = Continue
+ln-lent = { $n ->
+    [one] Lent { $n } item to { $who }. Receipt in their loans.
+   *[other] Lent { $n } items to { $who }. Receipt in their loans.
+  }
+ln-not-lent = Not lent. Try again. Error { $code }
+ln-take-back = Take back
+ln-take-back-n = Take back { $n }
+ln-take-back-from = Take back from { $who }
+ln-lent-on = Lent { $day }
+ln-lent-on-for = Lent { $day } for { $what }
+ln-n-lent = { $n ->
+   *[other] { $n } lent
+  }
+ln-condition = Condition
+ln-stay = { $n ->
+    [one] { $items } stays with { $who }.
+   *[other] { $items } stay with { $who }.
+  }
+ln-and = { $before } and { $last }
+ln-fewer-now = Some came back meanwhile. These are the numbers now.
+ln-took-back = Took back { $n } from { $who }. { $left } still with them.
+ln-took-back-all = Took back { $n } from { $who }. Nothing left with them.
+ln-not-saved = Not saved. Try again. Error { $code }
+ln-pardon = Pardon
+ln-pardon-n = Pardon { $n }
+ln-pardon-title = Pardon part of { $who }’s loan
+ln-pardon-body = Pick how many of each won’t come back. They leave the stock; the rest stays lent.
+ln-why = Why, for the history
+ln-goes = { $name } goes from { $from } to { $to } in all
+ln-goes-next = { $name } from { $from } to { $to }
+ln-rest-stays = Everything else stays with { $who }.
+ln-all-stays = Everything stays with { $who }.
+ln-pardoned-said = { $n ->
+   *[other] Pardoned { $n } for { $who }.
+  }
+ln-told = { $n ->
+   *[other] Pardoned { $n } for { $who }, { $day }
+  }
+ln-told-why = { $what }: { $why }
+ln-told-back = { $n ->
+   *[other] { $n } taken back.
+  }
+ln-not-undone = Not undone. Error { $code }
+ln-show = Show
+ln-out-now = Out now
+ln-history = History
+ln-count = { $n ->
+    [one] { $n } loan
+   *[other] { $n } loans
+  }
+ln-n-late = { $n ->
+   *[other] { $n } late
+  }
+ln-count-with = { $n ->
+    [one] { $n } loan with { $item }
+   *[other] { $n } loans with { $item }
+  }
+ln-when = When
+ln-what = What
+ln-who = Who
+ln-by = By
+ln-since = Since { $day }
+ln-back-by-day = Back by { $day }
+ln-late = { $n ->
+    [one] { $n } day late
+   *[other] { $n } days late
+  }
+ln-lent-by = Lent by { $by }
+ln-from = From { $by }
+ln-moved-lent = Lent { $items }
+ln-moved-back = Took back { $items }
+ln-moved-pardoned = Pardoned { $items }
+ln-moved-written-off = Wrote off { $items }
+ln-pardoned = Pardoned
+ln-days = { $from } to { $to }
+ln-none = Everything is in the cabinet
+ln-none-body = Lend something from the inventory or here.
+ln-none-here = What the club lends will be listed here.
+ln-no-match = Nothing lent for { $q }
+ln-no-match-body = Check the spelling, or look in the history.
+ln-no-moves = Nothing in the history for { $q }
+ln-no-moves-body = Check the spelling.
+ln-never = Nothing lent yet
+ln-never-body = What is lent and given back will be listed here.
+ln-error = The loans didn’t load
+ln-history-error = The history didn’t load
+ln-offline = Offline. These are the loans from { $at }. Lending and taking back wait for the connection.
+ln-no-account = No account
+ln-group = group { $group }
+ln-also-in = Also in { $teams }
+ln-receipt-pdf = Receipt (PDF)
+ln-receipt = Receipt
+ln-reminder = Write a reminder
+ln-given-back = Given back
+ln-nothing-held = Nothing lent to them now
+ln-borrower-error = This page didn’t load
+ln-link = Link to an account
+ln-link-find = Name or username
+ln-link-body = These loans go to { $who }’s account, and the phone number written here is removed.
+ln-link-go = Link
+ln-link-nobody = No account called { $q }
+ln-linked = Linked. These loans are in { $who }’s account now.
+ln-r-club = Wameedh, logistics
+ln-r-title = Loan receipt
+ln-r-team = { $team }: { $names }
+ln-r-lent = Lent { $day } by { $by }
+ln-r-since = Since
+ln-r-by = Lent by
+ln-r-by-name = By { $by }
+ln-r-signed = Signed by the borrower
+ln-close = Close
+ln-print = Print
+ln-download = Download the PDF
+ln-r-failed = The receipt wasn’t made. Try again. Error { $code }
+ln-mine = My loans
+ln-with = With { $team }
+ln-mine-none = Nothing borrowed
+ln-mine-none-body = What you borrow from the club shows here.
+ln-lend-something = Lend from the inventory
