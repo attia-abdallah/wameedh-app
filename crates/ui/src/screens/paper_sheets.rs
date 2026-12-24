@@ -367,7 +367,7 @@ pub fn PaperSheets(
                         on_click=Callback::new(move |_| doing.remind_open.set(false)) />
                 })}
                 <Button label=copy_label kind=ButtonKind::Secondary on_click=copy />
-                <a class="btn btn-primary t-label" href=href><span class="btn-face">{tr("of-mail")}</span></a>
+                <a class="btn btn-primary t-label of-mail" href=href><span class="btn-face">{tr("of-mail")}</span></a>
             }.into_any())>
             <div class="ct-sheet of-reminder">
                 <TextArea label=tr("of-reminder-label") value=doing.reminder />

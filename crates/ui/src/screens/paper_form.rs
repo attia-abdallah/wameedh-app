@@ -373,7 +373,12 @@ pub fn PaperForm(
         <div class="ct-form of-form" class:ct-form-phone=phone node_ref=root>
             <h2 class=if phone { "t-title" } else { "t-title ct-form-title" }>{title}</h2>
             {message}
-            <TextArea label=tr("of-title-must") value=form.title error=no_title />
+            <div class="of-title">
+                <TextArea label=tr("of-title-must") value=form.title error=no_title />
+                <Show when=move || no_title.get().is_some()>
+                    <IconView icon=Icon::Alert size=20 />
+                </Show>
+            </div>
             <PagesField pages=pages shots=shots phone=phone on_send=on_send camera_start=camera_start />
             {choice}
             <Show when=move || form.followed.get()>

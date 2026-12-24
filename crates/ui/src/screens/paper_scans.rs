@@ -401,7 +401,7 @@ pub fn PagesField(
                 .or_else(|| (p.mime.get() == "application/pdf").then(|| p.name.get()))
         });
         view! {
-            <li class="of-page" class:of-page-failed=move || p.sent.with(|s| s.failed.is_some())>
+            <li class="of-page">
                 <Small src=src named=named />
                 <Button label=tr("up-remove") kind=ButtonKind::Quiet on_click=Callback::new(move |_| pages.remove(p)) />
             </li>

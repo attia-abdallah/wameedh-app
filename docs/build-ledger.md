@@ -705,6 +705,19 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P7.07 Archive | view only | phone, pc | 1012:153286 / 1012:152321; AR 1012:153760 | yes | 24 Dec: `#papers-readonly`; compared in English |
 | P7.07 Archive | as a writer | pc | 1013:91175; AR 1013:91376; FR 1013:91577 | yes | 24 Dec: `#papers-limited`, `-ar`; compared. Edit without view: only the papers they added |
 | P7.07 Archive | no power | phone, pc | 1012:153345 / 1012:152527; AR 1012:154787 | yes | 24 Dec: `#papers-blocked`, `-ar`; compared |
+| P7.08 A paper | a paper (waiting, accepted, refused, kept, gone) | phone, pc | 292:43052, 43134, 43222, 43310, 43753; AR 294:92383 | yes | 24 Dec: `#papers-paper`, `-accepted`, `-refused`, `-keptpaper`, `-gone`, `-ar`; compared on the phone, on PC with the options |
+| P7.08 A paper | its options | phone, pc | 1032:92743 / 1032:91586; AR 1032:94219 / 1032:93062 | yes | 24 Dec: `#papers-more`, `-ar`; compared. "Write a reminder" is in the ⋯ on the phone only, and only while it waits |
+| P7.08 A paper | update the status; the answer’s scan | phone, pc | 292:43358, 1032:92997 / 1032:91675; AR 294:93136, 1032:94473 | yes | 24 Dec: `#papers-update`, `#papers-answerscan`, `-ar`; compared; also at 1366 by 560 |
+| P7.08 A paper | write a reminder | phone, pc | 1032:92795 / 1032:91764; AR 1032:94271 | yes | 24 Dec: `#papers-remind`, `-ar`; compared. A text to copy or open in the mail app: the app sends nothing |
+| P7.08 A paper | delete | phone, pc | 1032:92847 / 1032:91853; AR 1032:94323 | yes | 24 Dec: `#papers-delete`, `-ar`; compared. The dialog on PC has the shared 24 around, as every delete |
+| P7.08 A paper | add; add a part | phone, pc | 292:43455 / 1032:91942; AR 294:93341 | yes | 24 Dec: `#papers-add`, `#papers-parts`, `-ar`; compared; the parts reuse the contacts’ sheet |
+| P7.08 A paper | scanning with the camera | phone | 292:43505; AR 294:93440 | yes | 24 Dec: `#papers-camera`, `-ar`; compared; a page is taken with a made-up camera in the click test, not with a real phone |
+| P7.08 A paper | camera blocked or missing | phone | 1032:92971; AR 1032:94447 | yes | 24 Dec: `#papers-nocamera`, `#papers-missingcamera`; compared in English |
+| P7.08 A paper | uploading; stopped; too big | phone, pc | 292:43530, 1032:92945, 292:43587 / 1032:92031, 92120, 92209; AR 294:93504 | yes | 24 Dec: `#papers-uploading`, `-stopped`, `-toobig`, `-ar`; compared; Arabic for uploading |
+| P7.08 A paper | no title; not saved | phone, pc | 292:43643, 292:43697 / 1032:92298, 92387 | yes | 24 Dec: `#papers-notitle`, `#papers-notsaved`; compared on PC |
+| P7.08 A paper | the form offline | phone, pc | 1032:92922 / 1032:92476 | yes | 24 Dec: `#papers-formoffline`; compared. Pages can still be added; they are sent with Retry |
+| P7.08 A paper | edit | phone, pc | 1032:92899 / 1032:92565 | yes | 24 Dec: `#papers-edit`; compared |
+| P7.08 A paper | an opened scan | phone, pc | 1032:92984 / 1032:92654; AR 1032:94460 | yes | 24 Dec: `#papers-scan`, `-ar`; compared. Over the whole window; pressing it brings it closer |
 
 ## Phase 8 (Figma page 7:92)
 

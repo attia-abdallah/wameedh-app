@@ -18,7 +18,7 @@ use crate::controls::{
     Button, ButtonKind, ChoiceMenu, IconButton, ListCard, ListRow, RowEnd, Select, SelectOption,
     SkeletonCard, SkeletonRow, StateBlock,
 };
-use crate::i18n::t;
+use crate::i18n::{Sentences, t};
 use crate::icons::Icon;
 use crate::pdf;
 use crate::screens::contact_page::{said_part, value};
@@ -136,7 +136,7 @@ fn line(lang: Lang, p: &Paper, this_year: i32) -> String {
     }
     let sent = with(lang, "of-sent-line", "day", on);
     match &p.recipient {
-        Some(who) => format!("{}. {sent}", to_whom(lang, who)),
+        Some(who) => [to_whom(lang, who), sent].sentences(),
         None => sent,
     }
 }
