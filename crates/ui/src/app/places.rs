@@ -2,6 +2,7 @@
 
 use super::account_pages;
 use super::club;
+use super::contacts;
 use super::editor;
 use super::logistics::Page;
 use super::media;
@@ -51,6 +52,11 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
         profile_open,
         ..
     } = all.club;
+    let contacts::Section {
+        contact_open,
+        open_contact,
+        ..
+    } = all.contacts;
     let media::Section {
         fd_leave,
         fd_open,
@@ -127,6 +133,9 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                         (Some(id), _) => Place::Workshop(id),
                     },
                     "people" => person_open.get().map_or(Place::Section(key), Place::Person),
+                    "contacts" => contact_open
+                        .get()
+                        .map_or(Place::Section(key), Place::Contact),
                     "workshop-management" => we_open
                         .get()
                         .map(|(id, _)| Place::Draft(id))
@@ -272,6 +281,9 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                                 if !matches!(place, Place::Person(_)) {
                                     person_open.set(None);
                                 }
+                                if !matches!(place, Place::Contact(_)) {
+                                    open_contact.run(None);
+                                }
                                 if !matches!(place, Place::Draft(_)) {
                                     we_open.set(None);
                                     wm_archive.set(place == Place::WorkshopArchive);
@@ -317,6 +329,7 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                                     }
                                     Place::Profile(id) => open_public.run(id),
                                     Place::Person(id) => open_person.run(id),
+                                    Place::Contact(id) => open_contact.run(Some(id)),
                                     Place::Draft(id) => open_editor.run((id, String::new())),
                                     Place::Tickets => open_tickets.run(()),
                                     Place::EditMe => open_edit.run(()),

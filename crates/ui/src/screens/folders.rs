@@ -8,7 +8,6 @@ use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_supa::media::{AlbumCard, Folder, FolderCard, FolderChange, Folders, Step};
-use wameedh_supa::people::FoundPerson;
 
 use crate::app::Ui;
 use crate::controls::{Button, ButtonKind, IconButton, Sheet, SkeletonCard, StateBlock, TextField};
@@ -20,7 +19,7 @@ use crate::screens::media::{
 };
 use crate::screens::media_filter::{Chosen, FilterLine, MediaFilter};
 use crate::screens::no_posts::Finder;
-use crate::screens::tagging::PersonSearch;
+use crate::screens::tagging::PeopleField;
 use crate::screens::workshop_management::DeleteStep;
 use crate::shared::load::{Load, load_error};
 
@@ -639,42 +638,6 @@ pub fn FolderSheet(form: FolderForm, on_save: Callback<()>) -> impl IntoView {
             || form.name.with(|n| n.trim().is_empty())
             || form.description.with(|d| d.trim().chars().count() > 600)
     });
-    let pick = Callback::new(move |p: FoundPerson| {
-        form.people.update(|l| {
-            if !l.iter().any(|x| x.id == p.id) {
-                l.push(Step {
-                    id: p.id,
-                    name: p.name,
-                });
-            }
-        });
-        form.finder.words.set(String::new());
-        form.finder.found.set(Vec::new());
-    });
-    let first = Callback::new(move |_: ()| {
-        if let Some(p) = form.finder.found.get_untracked().into_iter().next() {
-            pick.run(p);
-        }
-    });
-    let people = move || {
-        let list = form.people.get();
-        (!list.is_empty()).then(|| {
-            let rows = list.into_iter().map(|p| {
-                let mut a = FluentArgs::new();
-                a.set("name", p.name.clone());
-                view! {
-                    <div class="tg-row">
-                        <span class="t-body">{p.name}</span>
-                        <button type="button" class="tg-off" aria-label=t(ui.lang.get(), "mf-without", Some(&a))
-                            on:click=move |_| form.people.update(|l| l.retain(|x| x.id != p.id))>
-                            <IconView icon=Icon::Close size=19 />
-                        </button>
-                    </div>
-                }
-            }).collect_view();
-            view! { <div class="fd-people">{rows}</div> }
-        })
-    };
     let long_text = Signal::derive(move || {
         form.description
             .with(|d| d.trim().chars().count() > 600)
@@ -693,9 +656,7 @@ pub fn FolderSheet(form: FolderForm, on_save: Callback<()>) -> impl IntoView {
             }.into_any())>
             <TextField label=tr("fd-name") value=form.name error=wrong autocomplete="off" />
             <TextField label=tr("fd-description") value=form.description error=long_text autocomplete="off" />
-            <PersonSearch finder=form.finder label=tr("fd-people") help=tr("np-find-help") free=false
-                on_pick=pick on_enter=first open=RwSignal::new(false) />
-            {people}
+            <PeopleField finder=form.finder people=form.people />
             {failed}
         </Sheet>
     }

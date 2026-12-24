@@ -8,8 +8,30 @@
 
 use leptos::html;
 use leptos::prelude::*;
+use wasm_bindgen::JsCast;
 
 const CLOSE_MS: u64 = 120;
+
+/// Whether something between what the wheel is over and the sheet itself can scroll.
+fn scrolls_inside(target: Option<web_sys::EventTarget>) -> bool {
+    let mut at = target.and_then(|t| t.dyn_into::<web_sys::Element>().ok());
+    while let Some(el) = at {
+        if el.tag_name() == "DIALOG" {
+            return false;
+        }
+        let may = window()
+            .get_computed_style(&el)
+            .ok()
+            .flatten()
+            .and_then(|s| s.get_property_value("overflow-y").ok())
+            .is_some_and(|o| o == "auto" || o == "scroll");
+        if may && el.scroll_height() > el.client_height() {
+            return true;
+        }
+        at = el.parent_element();
+    }
+    false
+}
 
 #[component]
 pub fn Sheet(
@@ -43,6 +65,7 @@ pub fn Sheet(
 ) -> impl IntoView {
     let dialog = NodeRef::<html::Dialog>::new();
     let closing = RwSignal::new(false);
+    let pc = crate::screens::shell::use_pc();
     let drag = RwSignal::new(None::<(f64, f64)>); // (start y, current offset)
 
     Effect::new(move |_| {
@@ -94,16 +117,18 @@ pub fn Sheet(
                     open.set(false)
                 }
             }
+            // The page behind stays where it is.
+            on:wheel=move |ev| if !scrolls_inside(ev.target()) { ev.prevent_default() }
             // Dragging down closes the sheet, except inside content that scrolls: there it
             // scrolls.
             on:pointerdown=move |ev: leptos::ev::PointerEvent| {
-                use wasm_bindgen::JsCast;
                 let scrolls = ev
                     .target()
                     .and_then(|t| t.dyn_into::<web_sys::Element>().ok())
                     .and_then(|el| el.closest(".sheet-content").ok().flatten())
                     .is_some_and(|c| c.scroll_height() > c.client_height());
-                if !scrolls {
+                // On PC it is a dialog: the mouse selects text and moves scrollbars.
+                if !pc.get_untracked() && !scrolls {
                     drag.set(Some((ev.client_y() as f64, 0.0)))
                 }
             }

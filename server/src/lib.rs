@@ -9,6 +9,7 @@
 
 pub mod account;
 pub mod application;
+pub mod contacts;
 pub mod drive;
 pub mod font;
 pub mod logistics;

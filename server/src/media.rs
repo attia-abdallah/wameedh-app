@@ -182,6 +182,9 @@ pub struct Finish {
     pub photographer_name: Option<String>,
     #[serde(default)]
     pub shared_with: Option<String>,
+    /// The people it is for, when `shared_with` is "people".
+    #[serde(default)]
+    pub seen_by: Vec<String>,
 }
 
 /// The small copy: the device's own, else made from the picture, else Drive's preview (a
@@ -221,8 +224,11 @@ pub async fn finish(drive: &Drive, db: &Service, person: &str, f: &Finish) -> Re
     let kind = p.accepted(&file.name, file.size())?;
     if !matches!(
         f.shared_with.as_deref(),
-        None | Some("album" | "board" | "media" | "admin")
-    ) || f.photographer.as_deref().is_some_and(|x| !is_uuid(x))
+        None | Some("album" | "board" | "media" | "admin" | "people")
+    ) || (f.shared_with.as_deref() == Some("people")) == f.seen_by.is_empty()
+        || f.seen_by.len() > 200
+        || !f.seen_by.iter().all(|p| is_uuid(p))
+        || f.photographer.as_deref().is_some_and(|x| !is_uuid(x))
         || f.photographer_name
             .as_deref()
             .is_some_and(|n| n.chars().count() > 80)
@@ -272,6 +278,7 @@ pub async fn finish(drive: &Drive, db: &Service, person: &str, f: &Finish) -> Re
                     "photographer": f.photographer,
                     "photographer_name": f.photographer_name,
                     "shared_with": f.shared_with,
+                    "seen_by": f.seen_by.iter().map(|p| json!({ "id": p })).collect::<Vec<_>>(),
                 } }),
         ))
         .await?;

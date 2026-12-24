@@ -1,4 +1,4 @@
-// walk.mjs <site folder> <walk.json> [--like other.json] [--deep N] [--most N]
+// walk.mjs <site folder> <walk.json> [--like other.json] [--deep N] [--most N] [--only place] [--browsers N]
 // Walks through a debug build signed in as the app admin: opens every address and presses every
 // button it finds, page by page, on PC and on a phone, with sample answers in place of the
 // server (nothing leaves this PC). For each step it keeps the page as it is and what the app
@@ -17,7 +17,7 @@ import { join, extname, resolve } from 'node:path';
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args.splice(i, 2)[1]; };
 const like = opt('--like'), deep = +opt('--deep', 3), most = +opt('--most', 1500);
-const only = opt('--only');
+const only = opt('--only'), few = +opt('--browsers', 0);
 const [site, out] = args;
 
 const w = { id: 'w1', name: 'Embedded Systems', slug: 'embedded-systems', summary: 'Program an STM32', description: 'Four evenings on one board.',
@@ -66,19 +66,23 @@ const ANSWERS = {
   media_places: { albums: [album], sessions: [], days: [] },
   media_review: { album: 'a1', name: w.name, kind: 'workshop', session: 's1', n: 1, items: [{ id: 'p1', kind: 'picture', name: 'IMG_1.jpg', by: 'Amina Belkacem', at: '2026-12-06 18:20', size: 2400000, shared_with: 'everyone', people: [] }] },
   media_item: { id: 'p1', kind: 'picture', name: 'IMG_1.jpg', by: 'Amina Belkacem', at: '2026-12-06 18:20', size: 2400000, shared_with: 'everyone', people: [], album: 'a1', album_kind: 'workshop', album_name: w.name, runs: true, edits: true, comments: [] },
-  media_upload_form: { albums: [{ ...album, days: [], sessions: [] }], team: [{ id: 'u1', name: 'Test Admin' }] },
+  media_upload_form: { albums: [{ ...album, days: [], sessions: [] }], team: [{ id: 'u1', name: 'Test Admin' }], names: ['Amir T.'] },
   logistics_inventory: { edits: true, out: 1, categories: [{ id: 'c1', code: 'MCU', name: 'Microcontrollers' }, { id: 'c2', code: 'SEN', name: 'Sensors' }],
     items: [{ id: 'i1', code: 'MCU-001', name: 'Arduino Uno', category: 'c1', description: 'ATmega328P board', total: 15, lent: 3, photo: 'f1', photo_name: 'uno.jpg', who: [{ loan: 'l1', name: 'Team Volt', n: 3, purpose: 'Hack It 2027', since: '2026-12-07' }] },
       { id: 'i2', code: 'SEN-001', name: 'Ultrasonic sensor', category: 'c2', total: 1, lent: 0, who: [] }] },
   item_history: [{ kind: 'written_off', n: 1, note: 'Burnt at the open day', by: 'Test Admin', on: '2026-12-06' }, { kind: 'added', n: 16, on: '2026-10-08' }],
   item_save: { id: 'i1' }, item_add_to: { id: 'i2' }, item_category_save: { id: 'c1' },
   upload_limits: {}, audience_subjects: [], audience_count: 12, handover: { year: 2027, on_day: '2027-07-01', titles: [{ title: 't1', name: 'President', builtin: 'president', all_powers: true, now: [{ id: 'u2', full_name: 'Amina Belkacem' }] }] },
+  contacts_book: { limited: false, groups: [{ id: 'g1', name: 'Sponsoring', builtin: 'sponsoring', read: true, write: true, own: true }, { id: 'g2', name: 'Speakers', builtin: 'speakers', read: true, write: false }],
+    entries: [{ id: 'c1', kind: 'person', name: 'Samir Haddad', edit: true, shared: [{id:'u3',name:'Rayan Haddad',title:'Media team',builtin:'media_team'}], role: 'partnerships', organisation: 'c2', organisation_name: 'Brandt', phone: '0661234567', email: 'samir@example.test', added_by: 'Amina Belkacem', added_on: '2026-12-07', groups: ['g1','g2'], notes: [{ id:'n2', mine:true, by:'Test Admin', on:'2026-12-06', body:'Call him' },{ id:'n1', by: 'Amina Belkacem', on: '2026-12-07', body: 'Wants a visit first' }] },
+      { id: 'c2', kind: 'organisation', edit: true, name: 'Brandt', added_on: '2026-12-01', groups: ['g1'], years: [{ year: 2025, what: '40 000 DA' }] }],
+    manage: { groups: [{ id: 'g1', name: 'Sponsoring', builtin: 'sponsoring', write_all: false, read: ['t2'], write: ['t2'] }], titles: [{ id: 't2', name: 'Robotics lead' }] } },
   profiles: { full_name: 'Test Admin', username: 'test.admin', phone: null, photo: null },
 };
 const SESSION = { access_token: 'sample', refresh_token: 'sample', expires_at: new Date(2026, 11, 7, 11, 0, 0).getTime() / 1000, user: { id: 'u1', email: 'test@example.test' } };
 const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'me', 'me/tickets', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
   'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
-  'media/a1', 'media/picture/p1', 'logistics', 'logistics/i1', 'logistics/categories', 'audit-log', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
+  'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'logistics', 'logistics/i1', 'logistics/categories', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 const root = resolve(site);
@@ -125,7 +129,7 @@ const earlier = like && JSON.parse(readFileSync(like, 'utf8'));
 if (earlier) queue.push(...Object.keys(earlier).reverse().filter((k) => !only || k.split(' ')[1] === only));
 else for (const p of [...PLACES].reverse().filter((p) => !only || p === only)) queue.push(`phone ${p}`, `pc ${p}`);
 let working = 0;
-const edges = Math.max(1, cpus().length - 2);
+const edges = few || Math.max(1, cpus().length - 2);
 async function browser(k) {
   const profile = mkdtempSync(join(tmpdir(), 'wam-walk-'));
   const port = 9900 + k + Math.floor(Math.random() * 40) * 12;

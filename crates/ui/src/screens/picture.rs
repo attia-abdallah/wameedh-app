@@ -7,7 +7,7 @@ use leptos::prelude::*;
 use serde_json::{Value, json};
 use wameedh_core::date::Day;
 use wameedh_core::{ErrorCode, Lang};
-use wameedh_supa::media::{Comment, Picture};
+use wameedh_supa::media::{Comment, Picture, Step};
 use wasm_bindgen::JsCast;
 
 use crate::app::Ui;
@@ -19,9 +19,10 @@ use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::deleting::Deleting;
 use crate::screens::media::{Thumbs, length};
-use crate::screens::review::{Mark, RATINGS, apply, local, taken, who_sees};
+use crate::screens::review::{Mark, RATINGS, apply, local, taken};
 use crate::screens::tagging::{NoPostsNotes, OnPicture, TagSheet, Tagging, some_names};
 use crate::screens::video::{Originals, VideoPlayer, save_original};
+use crate::screens::who_sees::{PEOPLE, SeenBy, SeenBySheet, seen_names, who_sees};
 use crate::shared::load::Load;
 
 pub type PictureState = Load<Box<Picture>>;
@@ -43,6 +44,7 @@ pub struct Pictures {
     pub said: RwSignal<Option<Said>>,
     /// What is typed under Add a comment; it comes back if it couldn't be saved.
     pub typed: RwSignal<String>,
+    pub seen: SeenBy,
 }
 
 impl Pictures {
@@ -53,6 +55,7 @@ impl Pictures {
             state: RwSignal::new(PictureState::Loading),
             said: RwSignal::new(None),
             typed: RwSignal::new(String::new()),
+            seen: SeenBy::new(),
         }
     }
 
@@ -181,17 +184,30 @@ pub fn PictureScreen(
         rating.set(of(|p| p.item.rating.clone().unwrap_or_default()));
     });
     let change = move |v: Value| on_change.run(v);
-    // The menus write their signal; only what differs from the picture is a change.
-    Effect::new(move |_| {
-        let v = shared.get();
-        if let Some(p) = pic.get_untracked()
-            && p.edits
-            && !v.is_empty()
-            && v != p.item.shared_with
-        {
+    // The rating menu writes its signal; only what differs from the picture is a change.
+    let pick_who = Callback::new(move |v: String| {
+        let Some(p) = pic.get_untracked().filter(|p| p.edits) else {
+            return;
+        };
+        if v == PEOPLE {
+            pictures.seen.show(p.item.seen_by.clone());
+        } else if v != p.item.shared_with {
             change(json!({ "shared_with": v }));
         }
     });
+    let seen_names = Signal::derive(move || {
+        pic.with(|p| {
+            p.as_ref()
+                .and_then(|p| seen_names(ui.lang.get(), &p.item.shared_with, &p.item.seen_by))
+        })
+    });
+    let seen_sheet = move || {
+        view! {
+            <SeenBySheet seen=pictures.seen title=tr("rv-who") on_save=Callback::new(move |people: Vec<Step>| {
+                change(json!({ "shared_with": PEOPLE, "seen_by": people }));
+            }) />
+        }
+    };
     Effect::new(move |_| {
         let v = rating.get();
         if let Some(p) = pic.get_untracked()
@@ -368,6 +384,7 @@ pub fn PictureScreen(
                     "admin" => "pi-seen-admin",
                     "media" => "pi-seen-media",
                     "board" => "pi-seen-board",
+                    PEOPLE => "pi-seen-people",
                     _ => "pi-seen-album",
                 };
                 Some(line(
@@ -388,6 +405,9 @@ pub fn PictureScreen(
         )
     });
     let who_now = Signal::derive(move || {
+        if let Some(names) = seen_names.get() {
+            return names;
+        }
         let v = shared.get();
         who.get()
             .into_iter()
@@ -514,7 +534,8 @@ pub fn PictureScreen(
                                     <Show when=move || edits.get()>
                                         <ListRow title=tr("rv-who") caption=who_now end=RowEnd::Chevron
                                             on_click=Callback::new(move |_| who_open.set(true)) />
-                                        <ChoiceMenu title=tr("rv-who") options=who value=shared open=who_open phone=true />
+                                        <ChoiceMenu title=tr("rv-who") options=who value=shared open=who_open phone=true on_pick=pick_who />
+                                        {seen_sheet}
                                     </Show>
                                     {move || if people.with(Vec::is_empty) {
                                         view! { <ListRow title=tr("tg-title") end=RowEnd::Chevron on_click=tag_now /> }.into_any()
@@ -525,7 +546,7 @@ pub fn PictureScreen(
                                         }.into_any()
                                     }}
                                 </div>
-                                <NoPostsNotes people=people />
+                                <NoPostsNotes people=people item=pictures.open tagging=tagging />
                             </Show>
                             {tag_sheet}
                             {comments()}
@@ -620,9 +641,10 @@ pub fn PictureScreen(
                                     }
                                 })}
                             </div>
-                            <Select label=tr("rv-who") options=options value=shared />
+                            <Select label=tr("rv-who") options=options value=shared on_pick=pick_who shown=seen_names />
+                            {seen_sheet}
                         </Show>
-                        <OnPicture people=people on_tag=tag_now />
+                        <OnPicture people=people item=pictures.open tagging=tagging on_tag=tag_now />
                         {tag_sheet}
                         {comments()}
                     </aside>
@@ -643,7 +665,7 @@ fn debug_film((_, done): (String, Callback<Result<String, ErrorCode>>)) {
 }
 
 /// Debug pages: `#picture-{full,member,unknown,loading,gone,saved,unsaved,offline,hidden,
-/// video,playing,lost,bad}`, and `#picture-tag{type,short,found,added,nobody,guest,waits,people}`.
+/// video,playing,lost,bad,person}`, and `#picture-tag{type,short,found,added,nobody,guest,waits,people}`.
 #[cfg(debug_assertions)]
 #[component]
 pub fn PicturePreview(state: String) -> impl IntoView {
@@ -674,7 +696,8 @@ pub fn PicturePreview(state: String) -> impl IntoView {
         "by": (state != "unknown").then_some("Rania Saidi"), "at": "2026-12-06T15:42:00",
         "album": "e", "album_kind": "workshop", "album_name": "Embedded Systems", "n": 2,
         "day": "2026-12-06", "runs": runs, "edits": runs, "rating": "A", "hidden": state == "hidden",
-        "shared_with": if state == "saved" { "admin" } else { "album" },
+        "shared_with": match state.as_str() { "saved" => "admin", "savedpeople" => PEOPLE, _ => "album" },
+        "seen_by": if state == "savedpeople" { json!([{ "id": "n", "name": "Nour Haddad" }, { "id": "r", "name": "Rania Saidi" }]) } else { json!([]) },
         "people": if runs { crate::screens::tagging::debug_people() } else { Vec::new() },
         "comments": [
             { "by": "Rania Saidi", "at": "2026-12-06T18:00:00", "body": "Good one for the workshop page" },
@@ -701,10 +724,15 @@ pub fn PicturePreview(state: String) -> impl IntoView {
     });
     p.said.set(match state.as_str() {
         "saved" => Some(Said::Seen("admin".into())),
+        "savedpeople" => Some(Said::Seen(PEOPLE.into())),
         "unsaved" => Some(Said::NotSaved("D-500".into())),
         _ => None,
     });
     let thumbs = crate::screens::media::debug_thumbs();
+    // `#picture-person`: the first of them, opened from the note.
+    let person = RwSignal::new(
+        (state == "person").then(|| crate::screens::tagging::debug_people().remove(0)),
+    );
     let offline = state == "offline";
     let screen = move |phone: bool| {
         view! {
@@ -713,6 +741,7 @@ pub fn PicturePreview(state: String) -> impl IntoView {
                 on_change=Callback::new(move |change| p.write(&Mark { items: vec!["11.r17".into()], change }))
                 on_go=Callback::new(|_| ()) on_retry=Callback::new(|_| ()) on_back=Callback::new(|_| ())
                 video=video />
+            <crate::screens::tagged_person::TaggedSheet person=person item=p.open tagging=tagging />
         }
     };
     view! {

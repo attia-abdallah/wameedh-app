@@ -1639,22 +1639,21 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .se-loading { display: flex; flex-direction: column; }
 .se .state-block { margin-block-start: var(--space-24); }
 
-/* P5.11 Don't want to appear in posts (175:101613, phone 175:101215): rows of a name over
-   its reason and since when, ⋯ at the end, hairlines between; Add a person beside the
-   title on PC, in the bottom bar on a phone. */
-.np { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-24) var(--space-48) var(--space-40); max-inline-size: 856px; box-sizing: border-box; overflow-y: auto; }
-.np-phone { gap: var(--space-16); padding: 0 var(--space-16) 96px; }
-.np:not(.np-phone) > .give-nav, .ul:not(.ul-phone) > .give-nav { margin-inline-start: calc(-1 * var(--space-16)); }
-.np-head { display: flex; align-items: center; gap: var(--space-16); }
-.np-title { flex: 1; min-inline-size: 0; margin: 0; }
-.np-list { display: flex; flex-direction: column; }
-.np-row {
-  display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) 0; border: 0;
-  border-block-start: 1px solid var(--hairline); background: none; color: var(--ink); font-family: inherit; text-align: start; cursor: pointer;
-}
-.np-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.np-row > .icon { flex: none; color: var(--copy); }
-.np-row-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; }
+/* The pages behind Media's ⋯ menu (P5.09, P5.11, P5.14): beside the albums on PC, the way
+   back and the title on one line. */
+.md-pane-head { display: flex; align-items: center; gap: var(--space-16); color: var(--ink); }
+.md-pane-head > .icon-btn { flex: none; margin: -12px; }
+.md-pane-head > .md-album-text { flex: 1; }
+.md-pane-head > .btn { flex: none; }
+.md-pane-nav { margin-inline: calc(-1 * var(--space-16)); margin-block-end: calc(-1 * var(--space-12)); }
+.md-pane-title { margin: 0; }
+
+/* P5.11 Don't want to appear in posts (175:101613, phone 175:101215): one card, a name over
+   its reason and since when; Add a person beside the title on PC, in the bottom bar on a
+   phone. */
+.np.md-album-pc { gap: var(--space-8); }
+.np-phone { display: flex; flex-direction: column; gap: var(--space-16); padding: 0 var(--space-16) 96px; }
+.np-row { font-family: inherit; cursor: pointer; }
 .np-row-line { color: var(--copy); }
 .np-bar, .ul-bar { position: fixed; inset-inline: 0; inset-block-end: 0; padding: var(--space-12) var(--space-20) var(--space-24); background: var(--page); border-block-start: 1px solid var(--hairline); }
 .np-bar .btn, .ul-bar .btn { inline-size: 100%; }
@@ -1669,14 +1668,14 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .np-found-user, .np-help, .np-set { color: var(--copy); margin: 0; }
 .np-switch .row { padding: var(--space-12) var(--space-16); border-radius: 12px; background: var(--surface); }
 
-/* P5.14 Upload limits (381:33745, phone 381:33505): a card for pictures and one for
-   videos, the size and its unit under the switch when it is on. */
-.ul { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; align-items: stretch; gap: var(--space-16); padding: var(--space-24) var(--space-24) var(--space-40); max-inline-size: 600px; box-sizing: border-box; }
-.ul-phone { padding: 0 var(--space-16) 96px; }
-.ul-title, .ul-drive { margin: 0; }
-.ul-drive { color: var(--copy); }
+/* P5.14 Upload limits (381:33745, phone 381:33505): how full the Drive is, then a card with
+   pictures and videos, the size and its unit under the switch when it is on. */
+.ul-phone { display: flex; flex-direction: column; gap: var(--space-16); padding: 0 var(--space-16) 96px; }
+.ul-drive { margin: 0; color: var(--muted); }
+.ul-used { flex: none; block-size: 4px; border-radius: 2px; background: var(--raised); overflow: hidden; }
+.ul-used > span { display: block; block-size: 100%; border-radius: 2px; background: var(--ink); }
 .ul-note { align-self: flex-start; }
-.ul-card { background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius-card); }
+.ul-part + .ul-part { border-block-start: 1px solid var(--hairline); }
 .ul-switch { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); padding: var(--space-12) var(--space-16); }
 .ul-size { display: grid; grid-template-columns: minmax(0, 1fr) 112px; align-items: start; gap: var(--space-12); margin: 0; padding: 0 var(--space-16) var(--space-16); border: 0; min-inline-size: 0; }
 /* ميغابايت is a longer word than MB, and the number starts from the right with the rest. */
@@ -1836,6 +1835,7 @@ button.fd-card:hover .fd-front { background: color-mix(in srgb, var(--ink) 5%, v
 .mu-note { margin: 0; max-inline-size: 720px; }
 .mu-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16); }
 .mu-phone .mu-form { grid-template-columns: minmax(0, 1fr); }
+.mu-other { grid-column: 1 / -1; }
 .mu-drop { box-sizing: border-box; block-size: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-12); border: 2px dashed var(--stroke); border-radius: var(--radius-control); color: var(--ink); transition: background-color var(--t-micro); }
 .mu-drop-over { background: var(--raised); border-color: var(--ink); }
 .mu-tiles, .mu-rows { list-style: none; margin: 0; padding: 0; }
@@ -2005,6 +2005,12 @@ button.rv-hint:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .tg-off:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
 .tg-note { display: flex; align-items: flex-start; gap: var(--space-8); margin: 0; color: var(--copy); }
 .tg-note .icon { flex: none; }
+/* It opens that person: 48 to touch, where the line was. */
+.tg-note-open { align-items: center; align-self: stretch; inline-size: 100%; min-block-size: 48px; margin-block: -14px; padding: 14px 0; border: 0; border-radius: var(--radius-control); background: none; text-align: start; cursor: pointer; }
+.tg-note-open > span { flex: 1; min-inline-size: 0; }
+.tg-who { flex: 1; min-inline-size: 0; min-block-size: 40px; padding: 0; border: 0; border-radius: var(--radius-control); background: none; color: var(--ink); text-align: start; cursor: pointer; }
+.tg-note-open:focus-visible, .tg-who:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+@media (hover: hover) { .tg-note-open:hover, .tg-who:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); } }
 .tg-on { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); }
 .tg-on h2, .tg-on p { margin: 0; }
 .tg-on h2 { color: var(--copy); }
@@ -2012,25 +2018,21 @@ button.rv-hint:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .rv-rows > .row ~ .row { border-block-start: 1px solid var(--hairline); border-start-start-radius: 0; border-start-end-radius: 0; }
 
 /* P5.09 Tags to confirm (PC 166:4914, phone 166:5870): a picture, what was typed, who it is. */
-.gn { flex: 1; min-inline-size: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-24) var(--space-48) var(--space-40); max-inline-size: 976px; }
-.gn-phone { padding: 0 var(--space-16) var(--space-40); }
-.gn:not(.gn-phone) > .give-nav { margin-inline-start: calc(-1 * var(--space-16)); }
-.gn-head { display: flex; flex-direction: column; gap: var(--space-4); }
-.gn-head h1, .gn-head p, .gn-text h2, .gn-text p { margin: 0; }
-.gn-head p, .gn-text p { color: var(--copy); }
+.gn-phone { display: flex; flex-direction: column; gap: var(--space-16); padding: 0 var(--space-16) var(--space-40); }
+.gn-text h3, .gn-text p { margin: 0; }
+.gn-text p { color: var(--copy); }
 .gn-banner { margin: 0; }
 .gn-list { display: flex; flex-direction: column; }
-.gn-row { display: flex; align-items: center; gap: var(--space-16); padding: var(--space-16) 0; border-block-start: 1px solid var(--hairline); }
+.gn-row { display: flex; align-items: center; gap: var(--space-16); padding: var(--space-12) 0; border-block-start: 1px solid var(--hairline); }
 .gn-row > .md-tile { flex: none; inline-size: 120px; block-size: 80px; aspect-ratio: auto; border-radius: var(--radius-tag); }
-.gn-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-8); overflow-wrap: anywhere; }
-.gn-who { flex: none; inline-size: 240px; }
+.gn-text { display: flex; flex-direction: column; gap: var(--space-4); overflow-wrap: anywhere; }
+.gn-who { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-12); }
 .gn-box { inline-size: 100%; border: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); font-family: inherit; color: var(--ink); text-align: start; cursor: pointer; }
 .gn-box:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .gn-buttons { flex: none; display: flex; justify-content: flex-end; gap: var(--space-8); }
 .gn-phone .gn-list { gap: var(--space-12); }
 .gn-phone .gn-row { flex-direction: column; align-items: stretch; gap: var(--space-12); padding: var(--space-12); border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--surface); }
 .gn-phone .gn-row > .md-tile { inline-size: 100%; block-size: 150px; }
-.gn-phone .gn-who { inline-size: 100%; }
 
 /* P5.12 Filter pictures: a sheet on a phone (177:21851), a 380 panel under its button on PC
    (177:22185); the line over the wall says what is chosen (177:21962). */
@@ -2090,6 +2092,116 @@ button.rv-hint:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .mx-message:empty { display: none; }
 .mx-message .tag { align-items: flex-start; }
 .mx-message .tag .icon { flex: none; }
+
+/* P7.04 Contacts (291:37192, phone 291:40587): the list pane 28 from the top, the title
+   beside Add and the ⋯; rows on the page itself, a hairline between them, the picked one
+   Raised. Beside it 736 wide: 28/40 in, 12 between. */
+.ct { min-inline-size: 0; }
+.ct-list { box-sizing: border-box; padding-block: 28px 0; }
+.ct-head { display: flex; align-items: center; gap: var(--space-8); min-block-size: 48px; }
+.ct-head h1 { flex: 1; min-inline-size: 0; margin: 0; }
+.ct-more .menu { inset-block-start: calc(100% + var(--space-4)); }
+.ct-more .menu-row .icon { display: none; }
+.ct-limited, .ct-none, .ct-pane p, .ct-pane h2, .ct-pane h3 { margin: 0; }
+.ct-limited, .ct-none { color: var(--copy); }
+.ct-none { padding-block-start: 112px; }
+.ct-note { margin: 0; }
+.ct-rows { display: flex; flex-direction: column; padding-block-end: var(--space-24); }
+.ct-row {
+  display: flex; align-items: center; gap: var(--space-12); inline-size: 100%; min-block-size: 66px; box-sizing: border-box;
+  padding: var(--space-12) 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: start;
+}
+button.ct-row { cursor: pointer; }
+.ct-row + .ct-row { min-block-size: 67px; border-block-start: 1px solid var(--hairline); }
+.ct-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--radius-chip); }
+.ct-row-on { padding-inline: var(--space-8); border-radius: var(--radius-chip); background: var(--raised); }
+.ct-row-name, .ct-row-line { overflow-wrap: anywhere; }
+/* Many years of help stay on one line; the pane has them all. */
+.ct-row-org .ct-row-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct-row-line, .ct-row-date { color: var(--copy); }
+.ct-row-date { flex: none; }
+.ct-avatar { color: var(--ink); }
+.ct-avatar-big { inline-size: 56px; block-size: 56px; }
+.ct-avatar-small { inline-size: 28px; block-size: 28px; }
+.ct-loading { display: flex; flex-direction: column; gap: var(--space-12); }
+.ct > .inspector { padding: 0; }
+.ct-pane { inline-size: 736px; max-inline-size: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-12); padding: 28px var(--space-40) var(--space-40); }
+.ct-who { display: flex; align-items: center; gap: var(--space-12); }
+.ct-who > div { min-inline-size: 0; }
+.ct-pane h2 { color: var(--ink); overflow-wrap: anywhere; }
+.ct-who p, .ct-about, .ct-label, .ct-note-by { color: var(--copy); }
+.ct-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
+.ct-actions a { text-decoration: none; }
+.ct-in > span { color: var(--copy); margin-inline-end: var(--space-4); }
+.ct-pane .ct-how, .ct-notes .t-body { color: var(--ink); }
+.ct-how, .ct-notes p { white-space: pre-line; overflow-wrap: anywhere; }
+.ct-notes { display: flex; flex-direction: column; gap: var(--space-12); margin: 0; padding: 0; list-style: none; }
+.ct-one-note { display: flex; gap: var(--space-8); }
+.ct-one-note > div { flex: 1; min-inline-size: 0; }
+.ct-phone { display: flex; flex-direction: column; }
+.ct-nav { justify-content: space-between; padding-inline-end: var(--space-4); }
+.ct-nav-end { display: flex; align-items: center; }
+.ct-page { display: flex; flex-direction: column; gap: var(--space-16); padding: var(--space-4) var(--space-16) 0; }
+.ct-page > h1 { margin: 0; }
+/* The groups' dialogs: 560 wide on PC, the way to delete at the other end. */
+.ct-sheet { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-16); }
+.ct-sheet > .btn { align-self: flex-start; }
+.ct-sheet .list-card { flex: none; }
+.ct-delete { margin-inline-end: auto; }
+@media (min-width: 840px) { .sheet:has(.ct-sheet) { inline-size: 560px; } }
+.ct .state-block-action { margin-block-start: var(--space-12); }
+.ct-phone .state-block-action { margin-block-start: var(--space-16); }
+.ct-phone .ct-loading { gap: var(--space-16); }
+
+/* P7.05 A contact, P7.06 Add an entry (291:40885, 291:41492, PC 291:42421): the page 16 in
+   on a phone, 28/40 on PC; the form's fields 560 wide on PC, one to take off 8 beside it. */
+.ct-page .ct-pane { inline-size: auto; padding: 0 0 var(--space-32); gap: var(--space-16); }
+.ct-value-link { color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+button.ct-value-link { padding: 0; border: 0; background: none; font: inherit; text-align: end; cursor: pointer; }
+button.ct-value-link:disabled { cursor: default; }
+.ct-value-link:hover:not(:disabled) { text-decoration: underline; }
+.ct-value-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-stack); }
+.row:has(.ct-value-link) { position: relative; }
+.ct-value-link::after { content: ""; position: absolute; inset: 0; }
+/* Without Call and Email, Edit starts where the text does. */
+.ct-actions > .btn-quiet:first-child { margin-inline-start: calc(-1 * var(--space-20)); }
+.ct-pane .row-value { max-inline-size: 70%; }
+.ct-gone { display: flex; justify-content: center; }
+.ct-form { display: flex; flex-direction: column; gap: var(--space-16); box-sizing: border-box; inline-size: 640px; max-inline-size: 100%; padding: 28px var(--space-40) var(--space-40); }
+.ct-form h2, .ct-form h3, .ct-form p { margin: 0; }
+.ct-form > .btn { inline-size: 100%; }
+:is(.ct-form, .ct-sheet) .field-area { background: var(--raised); }
+:is(.ct-form, .ct-sheet) .field-area { align-items: center; min-block-size: 50px; }
+:is(.ct-form, .ct-sheet) .field-area textarea { min-block-size: 24px; }
+.ct-form-phone { inline-size: auto; padding: 0 0 calc(96px + env(safe-area-inset-bottom)); }
+.ct-kinds .choice-option { flex: none; }
+.ct-removable { display: grid; grid-template-columns: minmax(0, 1fr) 48px; column-gap: var(--space-8); }
+.ct-removable > .icon-btn { margin-block-start: 25px; }
+.ct-one:empty { display: none; }
+.ct-part { display: flex; flex-direction: column; gap: var(--space-8); }
+.ct-part-head { display: flex; align-items: center; justify-content: space-between; min-block-size: 48px; }
+.ct-part-head h3 { color: var(--copy); }
+.ct-part > .btn { inline-size: 100%; }
+.ct-file { display: flex; flex-direction: column; gap: var(--space-8); }
+.ct-file:focus { outline: none; }
+.ct-form-end { display: flex; justify-content: flex-end; gap: var(--space-8); }
+.ct-form-bar {
+  position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 1;
+  padding: var(--space-12) var(--space-20) calc(var(--space-8) + env(safe-area-inset-bottom));
+  background: var(--page); border-block-start: 1px solid var(--hairline);
+}
+.ct-form-bar .btn, .ct-wide-action, .ct-wide-action .btn { inline-size: 100%; }
+.ct-ticks { display: flex; flex-direction: column; gap: var(--space-16); }
+.ct-tick {
+  display: flex; align-items: center; gap: var(--space-8); min-block-size: 64px; padding: var(--space-8) 0;
+  border: 0; background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer;
+}
+.ct-tick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-chip); }
+.ct-avatar-tick { inline-size: 32px; block-size: 32px; }
+.ct-tick .row-text { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.ct-tick-under { color: var(--copy); }
+.ct-box { flex: none; margin-inline: 13px; }
+.ct-box-on { background: var(--accent); box-shadow: none; color: var(--on-accent); }
 
 /* Phase 9, Logistics.
    P9.01 Inventory (334:41932): the heading, the filters and the table on the page, 12

@@ -209,7 +209,7 @@ pub(crate) fn csv(heads: &[(String, f64)], rows: &[Vec<String>]) -> String {
 pub(crate) fn made(bytes: &[u8], kind: &str) -> Option<web_sys::Blob> {
     blob(&js_sys::Array::of1(&js_sys::Uint8Array::from(bytes)), kind)
 }
-fn blob(parts: &js_sys::Array, kind: &str) -> Option<web_sys::Blob> {
+pub(crate) fn blob(parts: &js_sys::Array, kind: &str) -> Option<web_sys::Blob> {
     let opts = web_sys::BlobPropertyBag::new();
     opts.set_type(kind);
     web_sys::Blob::new_with_u8_array_sequence_and_options(parts, &opts).ok()

@@ -4,7 +4,9 @@
 //! the chosen row carries a check at its end. On a phone the same rows, 48 tall, in a
 //! Sheet titled with the control's name. It fades and rises 4 px in 180 ms ease-out
 //! (design-rules: a menu fades and rises from where it opens); Esc and a tap outside
-//! close it; arrow keys move between rows.
+//! close it; arrow keys, Home, End and a letter move between rows. On PC it lies over
+//! everything, a dialog included (abdallah, 24 Dec): nothing cuts it, it opens upwards when
+//! there is no room below, and nothing behind it scrolls while it is open.
 
 use leptos::html;
 use leptos::prelude::*;
@@ -25,7 +27,7 @@ pub fn split_many(all: &str) -> Vec<String> {
 }
 
 /// Lower case without accents, so "Belkacem" finds "belkacem" and "é" finds "e".
-fn plain(s: &str) -> String {
+pub(crate) fn plain(s: &str) -> String {
     s.to_lowercase()
         .chars()
         .map(|c| match c {
@@ -39,6 +41,75 @@ fn plain(s: &str) -> String {
             _ => c,
         })
         .collect()
+}
+
+/// Room kept between a menu and the window's edges.
+const EDGE: f64 = 8.0;
+
+/// Where a menu goes, from its control's top, where it would open below it, how tall it is
+/// and how tall the window is: how far from the top (or, upwards, from the bottom), and how
+/// tall it may be.
+fn placed(control_top: f64, gap: f64, below: f64, tall: f64, window: f64) -> (bool, f64, f64) {
+    let room = window - below - EDGE;
+    let over = control_top - gap - EDGE;
+    if tall <= room || room >= over {
+        (false, below, tall.min(room))
+    } else {
+        (true, window - control_top + gap, tall.min(over))
+    }
+}
+
+/// Lifts an open menu over everything, in the place its styles gave it.
+fn lift(menu: &web_sys::HtmlElement) -> Option<()> {
+    let show = js_sys::Reflect::get(menu, &"showPopover".into())
+        .ok()?
+        .dyn_into::<js_sys::Function>()
+        .ok()?;
+    let from = menu.offset_parent()?.get_bounding_client_rect();
+    let control = menu
+        .closest(".menu-anchor")
+        .ok()??
+        .get_bounding_client_rect();
+    // As wide as its control: in a dialog, a scrollbar may have narrowed it meanwhile.
+    let now = if menu.class_list().contains("menu-wide") {
+        control.clone()
+    } else {
+        menu.get_bounding_client_rect()
+    };
+    let size = |v: Result<wasm_bindgen::JsValue, wasm_bindgen::JsValue>| v.ok()?.as_f64();
+    let (wide, high) = (
+        size(window().inner_width())?,
+        size(window().inner_height())?,
+    );
+    let below = from.top() + f64::from(menu.offset_top());
+    let (up, at, tall) = placed(
+        control.top(),
+        (below - control.bottom()).max(0.0),
+        below,
+        f64::from(menu.offset_height()),
+        high,
+    );
+    let left = now.left().min(wide - now.width() - EDGE).max(EDGE);
+    let style = menu.style();
+    let (side, other) = if up {
+        ("bottom", "top")
+    } else {
+        ("top", "bottom")
+    };
+    for (name, value) in [
+        ("position", "fixed".to_string()),
+        ("margin", "0".into()),
+        ("right", "auto".into()),
+        (other, "auto".into()),
+        (side, format!("{at}px")),
+        ("left", format!("{left}px")),
+        ("width", format!("{}px", now.width())),
+        ("max-height", format!("{tall}px")),
+    ] {
+        style.set_property(name, &value).ok()?;
+    }
+    menu.set_attribute("popover", "manual").ok()?;
+    show.call0(menu).ok().map(|_| ())
 }
 
 #[component]
@@ -81,9 +152,33 @@ pub fn ChoiceMenu(
             query.set(String::new());
         }
     });
+    // Back to what opened it, so the keyboard carries on from there.
+    let leave = move || {
+        if let Some(b) = list
+            .get_untracked()
+            .and_then(|el| el.closest(".menu-anchor").ok().flatten())
+            .and_then(|el| el.query_selector("button").ok().flatten())
+            .and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok())
+        {
+            let _ = b.focus();
+        }
+        open.set(false);
+    };
+    Effect::new(move |_| {
+        if let Some(el) = list.get() {
+            let _ = lift(&el);
+        }
+    });
+    // Its place was measured in the window as it was.
+    let resized = window_event_listener(leptos::ev::resize, move |_| {
+        if !phone.get_untracked() && open.get_untracked() {
+            open.set(false);
+        }
+    });
+    on_cleanup(move || resized.remove());
     let pick = move |v: String| {
         if let Some(run) = on_pick {
-            open.set(false);
+            leave();
             run.run(v);
         } else if many {
             value.update(|all| {
@@ -98,7 +193,7 @@ pub fn ChoiceMenu(
             });
         } else {
             value.set(v);
-            open.set(false);
+            leave();
         }
     };
     let rows = move |tall: bool| {
@@ -182,19 +277,20 @@ pub fn ChoiceMenu(
     let keys = move |ev: leptos::ev::KeyboardEvent| {
         let key = ev.key();
         if key == "Escape" || key == "Tab" {
-            // Back to what opened it, so the keyboard carries on from there.
-            if let Some(b) = list
-                .get_untracked()
-                .and_then(|el| el.closest(".menu-anchor").ok().flatten())
-                .and_then(|el| el.query_selector("button").ok().flatten())
-                .and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok())
-            {
-                let _ = b.focus();
+            if key == "Escape" {
+                // Only the menu: the dialog it is in stays.
+                ev.prevent_default();
+                ev.stop_propagation();
             }
-            open.set(false);
+            leave();
             return;
         }
-        if key != "ArrowDown" && key != "ArrowUp" {
+        let letter = search.is_none()
+            && key.chars().count() == 1
+            && key != " "
+            && !(ev.ctrl_key() || ev.meta_key() || ev.alt_key());
+        let ends = search.is_none() && (key == "Home" || key == "End");
+        if key != "ArrowDown" && key != "ArrowUp" && !ends && !letter {
             return;
         }
         ev.prevent_default();
@@ -217,7 +313,22 @@ pub fn ChoiceMenu(
                 at = Some(i);
             }
         }
+        // A letter goes to the next row that starts with it, as in the system's own lists.
+        let starts = |i: u32| {
+            all.item(i)
+                .and_then(|r| r.text_content())
+                .is_some_and(|l| plain(l.trim()).starts_with(&plain(&key)))
+        };
         let next = match (at, key.as_str()) {
+            (_, "Home") => 0,
+            (_, "End") => n - 1,
+            (at, _) if letter => {
+                let from = at.map_or(0, |i| i + 1);
+                match (0..n).map(|k| (from + k) % n).find(|i| starts(*i)) {
+                    Some(i) => i,
+                    None => return,
+                }
+            }
             (Some(i), "ArrowDown") => (i + 1) % n,
             (Some(i), _) => (i + n - 1) % n,
             (None, _) => 0,
@@ -265,9 +376,10 @@ pub fn ChoiceMenu(
     };
     view! {
         <Show when=move || open.get() && !phone.get()>
-            <div class="menu-away" on:click=move |_| open.set(false)></div>
+            <div class="menu-away" on:click=move |_| leave() on:wheel=move |ev| ev.prevent_default()></div>
             <div class="menu" class:menu-wide=wide class:menu-searching=search.is_some() role="listbox" aria-label=title
-                aria-multiselectable=many.then_some("true") node_ref=list on:keydown=keys>
+                aria-multiselectable=many.then_some("true") node_ref=list on:keydown=keys
+                on:wheel=move |ev| if list.get_untracked().is_some_and(|l| l.scroll_height() <= l.client_height()) { ev.prevent_default() }>
                 {search_box}
                 {move || rows(false)}
                 {foot}
@@ -278,5 +390,33 @@ pub fn ChoiceMenu(
             <div class="menu-sheet" role="listbox" aria-label=title>{move || rows(true)}</div>
             {foot}
         </Sheet>
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::placed;
+
+    #[test]
+    fn a_menu_opens_where_there_is_room() {
+        // Room below: as tall as it is.
+        assert_eq!(
+            placed(300.0, 8.0, 356.0, 208.0, 900.0),
+            (false, 356.0, 208.0)
+        );
+        // None below: upwards, 8 over its control.
+        assert_eq!(
+            placed(700.0, 8.0, 756.0, 208.0, 800.0),
+            (true, 108.0, 208.0)
+        );
+        // Too tall for either: the side with more room, and it scrolls.
+        assert_eq!(
+            placed(200.0, 8.0, 256.0, 328.0, 500.0),
+            (false, 256.0, 236.0)
+        );
+        assert_eq!(
+            placed(300.0, 8.0, 356.0, 328.0, 500.0),
+            (true, 208.0, 284.0)
+        );
     }
 }

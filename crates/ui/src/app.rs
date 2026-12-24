@@ -10,6 +10,7 @@
 mod account_pages;
 mod audit;
 mod club;
+mod contacts;
 mod editor;
 mod finder;
 mod folders;
@@ -49,6 +50,7 @@ struct Sections {
     workshops: workshops::Section,
     people: people::Section,
     club: club::Section,
+    contacts: contacts::Section,
     settings: settings::Section,
     media: media::Section,
     editor: editor::Section,
@@ -197,6 +199,7 @@ pub fn AppShell(
     let years = years::start(nav, people, powers);
     let questions = questions::start(nav, people, settings, powers);
     let audit = audit::start(nav, people);
+    let contacts = contacts::start(nav);
     let logistics = logistics::start(nav);
     let person = person::start(nav, people);
     let people_list = people::list(nav, people, powers, questions);
@@ -206,6 +209,7 @@ pub fn AppShell(
         workshops,
         people,
         club,
+        contacts,
         settings,
         media,
         editor,
@@ -319,6 +323,9 @@ pub fn AppShell(
                             <Show when=move || nav.tab.get() == TabId::Manage && nav.phone_tool.get() == Some(Tool::AuditLog)>
                                 {audit.audit_screen.run(true)}
                             </Show>
+                            <Show when=move || nav.tab.get() == TabId::Manage && nav.phone_tool.get() == Some(Tool::Contacts)>
+                                {contacts.contacts_screen.run(true)}
+                            </Show>
                             <Show when=move || nav.tab.get() == TabId::Manage && nav.phone_tool.get() == Some(Tool::Logistics)>
                                 {logistics.screen.run(true)}
                             </Show>
@@ -350,6 +357,9 @@ pub fn AppShell(
                         {media.media_pc.run(())}
                         <Show when=move || nav.pc_section.get() == "audit">
                             {audit.audit_screen.run(false)}
+                        </Show>
+                        <Show when=move || nav.pc_section.get() == "contacts">
+                            {contacts.contacts_screen.run(false)}
                         </Show>
                         <Show when=move || nav.pc_section.get() == "logistics">
                             {logistics.screen.run(false)}

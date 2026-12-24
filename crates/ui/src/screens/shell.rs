@@ -193,7 +193,7 @@ impl Tool {
                 }
                 Tool::Logistics => p.sees("inventory"),
                 Tool::Tickets => p.sees("tickets"),
-                Tool::Contacts => p.sees("contacts"),
+                Tool::Contacts => p.sees("contacts") || p.contacts,
                 Tool::OfficialPapers => p.sees("archive"),
                 Tool::Timetables => p.sees("schedules"),
                 Tool::AuditLog => p.sees("audit_log"),

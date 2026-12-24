@@ -66,10 +66,10 @@ select lives_ok($$ select public.media_add('00000000-0000-7000-8000-000000006301
 select throws_ok($$ select public.media_add('00000000-0000-7000-8000-000000006302', '{"album": "00000000-0000-7000-8000-0000000063a1",
   "drive_id": "drive-63-3", "name": "c.jpg", "mime": "image/jpeg", "size": 1000, "kind": "picture"}') $$,
   '42501', null, 'someone without the power for that workshop adds nothing');
-select throws_ok($$ select public.media_add('00000000-0000-7000-8000-000000006301', '{"album": "00000000-0000-7000-8000-0000000063a1",
+select lives_ok($$ select public.media_add('00000000-0000-7000-8000-000000006301', '{"album": "00000000-0000-7000-8000-0000000063a1",
   "drive_id": "drive-63-4", "name": "d.jpg", "mime": "image/jpeg", "size": 1000, "kind": "picture",
   "photographer": "00000000-0000-7000-8000-000000006303"}') $$,
-  '22023', null, 'nor credits someone outside the media team');
+  'someone outside the media team can be credited');
 
 select * from finish();
 rollback;

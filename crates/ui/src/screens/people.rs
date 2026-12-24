@@ -42,7 +42,12 @@ pub enum CardState {
 
 /// A builtin title in the person's language; a custom one as the admin wrote it.
 pub fn title_name(lang: Lang, builtin: Option<&str>, name: &str) -> String {
-    let Some(key) = builtin.map(|b| format!("title-{}", b.replace('_', "-"))) else {
+    builtin_name(lang, "title", builtin, name)
+}
+
+/// The same for anything the app comes with and an admin can rename: `kind` starts its key.
+pub(crate) fn builtin_name(lang: Lang, kind: &str, builtin: Option<&str>, name: &str) -> String {
+    let Some(key) = builtin.map(|b| format!("{kind}-{}", b.replace('_', "-"))) else {
         return name.to_string();
     };
     // Renamed by the app admin (P0.34): the new name, in every language.

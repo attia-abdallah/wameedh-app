@@ -6,7 +6,7 @@
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::{ErrorCode, Lang};
-use wameedh_supa::media::Tagged;
+use wameedh_supa::media::{Step, Tagged};
 use wameedh_supa::people::FoundPerson;
 
 use crate::app::Ui;
@@ -14,6 +14,7 @@ use crate::controls::{Button, ButtonKind, Sheet};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::no_posts::Finder;
+use crate::screens::tagged_person::{TaggedSheet, Wishes};
 
 /// One change to who is on a picture.
 #[derive(Debug, Clone, PartialEq)]
@@ -33,44 +34,68 @@ pub struct Tagging {
     pub finder: Finder,
     /// Nobody is signed in: a name is typed, not found.
     pub guest: Signal<bool>,
+    /// "Doesn't want to appear in posts", changed from someone on the picture.
+    pub wishes: Wishes,
 }
 
 /// "Amina Belkacem, Yanis Amrani, Lina Haddad and 3 more".
 /// `keep` names are shown; one more than that is written too, as "and 1 more" is as long.
 pub fn some_names(lang: Lang, people: &[Tagged], keep: usize) -> String {
+    let names: Vec<_> = people.iter().map(|p| p.name.clone()).collect();
+    names_line(lang, &names, keep)
+}
+
+pub fn names_line(lang: Lang, names: &[String], keep: usize) -> String {
     let comma = t(lang, "rv-comma", None);
-    let join = |p: &[Tagged]| {
-        p.iter()
-            .map(|p| p.name.clone())
-            .collect::<Vec<_>>()
-            .join(&comma)
-    };
-    if people.len() <= keep + 1 {
-        return join(people);
+    if names.len() <= keep + 1 {
+        return names.join(&comma);
     }
     let mut a = FluentArgs::new();
-    a.set("names", join(&people[..keep]));
-    a.set("n", (people.len() - keep) as u32);
+    a.set("names", names[..keep].join(&comma));
+    a.set("n", (names.len() - keep) as u32);
     t(lang, "tg-more", Some(&a))
 }
 
-/// One line for each person on the picture who doesn't want to appear in posts.
+/// One line for each person on the picture who doesn't want to appear in posts; whoever may
+/// change it opens that person from it.
 #[component]
-pub(crate) fn NoPostsNotes(#[prop(into)] people: Signal<Vec<Tagged>>) -> impl IntoView {
+pub(crate) fn NoPostsNotes(
+    #[prop(into)] people: Signal<Vec<Tagged>>,
+    /// The picture.
+    #[prop(into)]
+    item: Signal<Option<String>>,
+    tagging: Tagging,
+) -> impl IntoView {
     let ui = expect_context::<Ui>();
-    move || {
+    let one = RwSignal::new(None::<Tagged>);
+    let lines = move || {
         people
             .get()
             .into_iter()
             .filter(|p| p.no_posts)
             .map(|p| {
                 let mut a = FluentArgs::new();
-                a.set("name", p.name);
-                view! {
-                    <p class="t-label-regular tg-note"><IconView icon=Icon::Alert size=18 /><span>{t(ui.lang.get(), "tg-no-posts", Some(&a))}</span></p>
+                a.set("name", p.name.clone());
+                let words = t(ui.lang.get(), "tg-no-posts", Some(&a));
+                if tagging.wishes.may.get() {
+                    view! {
+                        <button type="button" class="t-label-regular tg-note tg-note-open" on:click=move |_| one.set(Some(p.clone()))>
+                            <IconView icon=Icon::Alert size=18 /><span>{words}</span><IconView icon=Icon::Chevron size=20 />
+                        </button>
+                    }
+                    .into_any()
+                } else {
+                    view! {
+                        <p class="t-label-regular tg-note"><IconView icon=Icon::Alert size=18 /><span>{words}</span></p>
+                    }
+                    .into_any()
                 }
             })
             .collect_view()
+    };
+    view! {
+        {lines}
+        <TaggedSheet person=one item=item tagging=tagging />
     }
 }
 
@@ -78,6 +103,10 @@ pub(crate) fn NoPostsNotes(#[prop(into)] people: Signal<Vec<Tagged>>) -> impl In
 #[component]
 pub(crate) fn OnPicture(
     #[prop(into)] people: Signal<Vec<Tagged>>,
+    /// The picture.
+    #[prop(into)]
+    item: Signal<Option<String>>,
+    tagging: Tagging,
     on_tag: Callback<()>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
@@ -96,10 +125,33 @@ pub(crate) fn OnPicture(
             <Show when=move || !people.with(Vec::is_empty)>
                 <h2 class="t-label">{tr("tg-on")}</h2>
                 <p class="t-body">{names}</p>
-                <NoPostsNotes people=people />
+                <NoPostsNotes people=people item=item tagging=tagging />
             </Show>
             <Button label=tr("tg-title") kind=ButtonKind::Quiet on_click=on_tag />
         </section>
+    }
+}
+
+/// The people a search found, to choose one.
+#[component]
+pub(crate) fn FoundPeople(
+    #[prop(into)] found: Signal<Vec<FoundPerson>>,
+    on_pick: Callback<FoundPerson>,
+) -> impl IntoView {
+    let one = move |p: FoundPerson| {
+        let p2 = p.clone();
+        view! {
+            <button type="button" class="np-found" on:click=move |_| on_pick.run(p2.clone())>
+                <span class="t-body-strong">{p.name}</span>
+                {p.username.map(|u| view! { <span class="t-caption np-found-user">{format!("\u{2066}@{u}\u{2069}")}</span> })}
+            </button>
+        }
+    };
+    move || {
+        let found = found.get();
+        (!found.is_empty()).then(
+            || view! { <div class="np-results">{found.into_iter().map(one).collect_view()}</div> },
+        )
     }
 }
 
@@ -154,21 +206,63 @@ pub(crate) fn PersonSearch(
                 if found.is_empty() || free.get() {
                     return view! { <p class="t-caption np-help">{help}</p> }.into_any();
                 }
-                view! {
-                    <div class="np-results">
-                        {found.into_iter().map(|p| {
-                            let p2 = p.clone();
-                            view! {
-                                <button type="button" class="np-found" on:click=move |_| on_pick.run(p2.clone())>
-                                    <span class="t-body-strong">{p.name}</span>
-                                    {p.username.map(|u| view! { <span class="t-caption np-found-user">{format!("\u{2066}@{u}\u{2069}")}</span> })}
-                                </button>
-                            }
-                        }).collect_view()}
-                    </div>
-                }.into_any()
+                view! { <FoundPeople found=found on_pick=on_pick /> }.into_any()
             }}
         </div>
+    }
+}
+
+/// People picked one by one: the search, then each of them with a way to take them off.
+#[component]
+pub(crate) fn PeopleField(
+    finder: Finder,
+    people: RwSignal<Vec<Step>>,
+    /// The sheet it is on, when typing starts here as soon as it opens.
+    #[prop(optional)]
+    focus: Option<RwSignal<bool>>,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let pick = Callback::new(move |p: FoundPerson| {
+        people.update(|l| {
+            if !l.iter().any(|x| x.id == p.id) {
+                l.push(Step {
+                    id: p.id,
+                    name: p.name,
+                });
+            }
+        });
+        finder.words.set(String::new());
+        finder.found.set(Vec::new());
+    });
+    let first = Callback::new(move |_: ()| {
+        if let Some(p) = finder.found.get_untracked().into_iter().next() {
+            pick.run(p);
+        }
+    });
+    let picked = move || {
+        let list = people.get();
+        (!list.is_empty()).then(|| {
+            let rows = list.into_iter().map(|p| {
+                let mut a = FluentArgs::new();
+                a.set("name", p.name.clone());
+                view! {
+                    <div class="tg-row">
+                        <span class="t-body">{p.name}</span>
+                        <button type="button" class="tg-off" aria-label=t(ui.lang.get(), "mf-without", Some(&a))
+                            on:click=move |_| people.update(|l| l.retain(|x| x.id != p.id))>
+                            <IconView icon=Icon::Close size=19 />
+                        </button>
+                    </div>
+                }
+            }).collect_view();
+            view! { <div class="fd-people">{rows}</div> }
+        })
+    };
+    view! {
+        <PersonSearch finder=finder label=tr("fd-people") help=tr("np-find-help") free=false
+            on_pick=pick on_enter=first open=focus.unwrap_or_else(|| RwSignal::new(false)) />
+        {picked}
     }
 }
 
@@ -208,6 +302,8 @@ pub fn TagSheet(
         _ => None,
     });
     let busy = RwSignal::new(false);
+    // Someone chosen in the list: their own sheet takes this one's place.
+    let one = RwSignal::new(None::<Tagged>);
     // Opened again, or on another picture, it starts clean.
     Effect::new(move |was: Option<bool>| {
         let now = open.get();
@@ -318,7 +414,15 @@ pub fn TagSheet(
                             view! {
                                 <div class="tg-person">
                                     <div class="tg-row">
-                                        <span class="t-body">{p.name}</span>
+                                        {if edits.get() && tagging.wishes.may.get() {
+                                            let who = p.clone();
+                                            view! {
+                                                <button type="button" class="t-body tg-who"
+                                                    on:click=move |_| { open.set(false); one.set(Some(who.clone())) }>{p.name.clone()}</button>
+                                            }.into_any()
+                                        } else {
+                                            view! { <span class="t-body">{p.name.clone()}</span> }.into_any()
+                                        }}
                                         {edits.get().then(|| view! {
                                             <button type="button" class="tg-off" aria-label=off on:click=move |_| save(Tag::Remove(id.clone()))>
                                                 <IconView icon=Icon::Close size=19 />
@@ -339,6 +443,7 @@ pub fn TagSheet(
                 </Show>
             </div>
         </Sheet>
+        <TaggedSheet person=one item=item tagging=tagging />
     }
 }
 
@@ -361,6 +466,26 @@ pub(crate) fn debug_people() -> Vec<Tagged> {
         no_posts: n == 0,
     })
     .collect()
+}
+
+/// The first of the six, as in the list behind Media's ⋯.
+#[cfg(debug_assertions)]
+fn debug_wishes() -> Wishes {
+    use crate::screens::no_posts::{NoPostsChange, NoPostsState};
+    use wameedh_supa::people::NoPosts;
+    Wishes {
+        may: Signal::stored(true),
+        list: RwSignal::new(NoPostsState::Ready(vec![NoPosts {
+            id: "0".into(),
+            name: "Amina Belkacem".into(),
+            username: None,
+            reason: Some("Told the media team during session 2 of Embedded Systems".into()),
+            set_by: Some("Rania Saidi".into()),
+            since: Some("2026-12-08".into()),
+        }])),
+        load: Callback::new(|_| ()),
+        save: Callback::new(|(_, _, done): (String, NoPostsChange, TagAnswer)| done.run(Ok(()))),
+    }
 }
 
 #[cfg(debug_assertions)]
@@ -391,6 +516,7 @@ pub(crate) fn debug_tagging(state: &str) -> Tagging {
         save: Callback::new(|(_, _, done): (String, Tag, TagAnswer)| done.run(Ok(()))),
         finder,
         guest: Signal::stored(state == "guest"),
+        wishes: debug_wishes(),
     }
 }
 

@@ -525,7 +525,11 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.01 Album | offline | phone | 157:1724 | yes | 22 Dec: `#album-offline-phone` |
 | P5.02 Upload | 1 where | phone, pc | 160:1138 / 161:1353 | yes | 22 Dec: `#upload-where`. Who can see them grows to two lines instead of spilling out of its box |
 | P5.02 Upload | 1 photographer list | phone, pc | 171:21089 / 171:21201 | yes | 22 Dec: the usual choice menu; not compared side by side |
-| P5.02 Upload | 1 photographer other | phone, pc | 171:21149 / 171:21354 | yes | 22 Dec: `#upload-other-phone`; PC not compared |
+| P5.02 Upload | 1 photographer other | phone, pc | 171:21149 / 171:21354 | yes | 22 Dec: `#upload-other-phone`; 24 Dec: `#upload-other`, the name now takes the whole row on PC |
+| P5.02 Upload | 1 photographer typing | phone, pc | 979:243369 / 979:243437 (ar 979:243607 / 979:243675, fr 979:243845 / 979:243913) | yes | 24 Dec: `#upload-typing`. Members, then names typed before |
+| P5.02 Upload | 1 who can see, list | phone | 983:62230 | yes | 24 Dec: "Specific people" is the last answer; pressed through on PC and phone |
+| P5.02 Upload | 1 specific people | phone, pc | 983:62279 / 983:62483 (ar 983:62371, fr 983:62427 / 983:62571) | yes | 24 Dec: `#upload-people`. The same sheet opens from Review and a picture. The field is lit, as typing starts there |
+| P5.02 Upload | 1 specific people chosen | phone, pc | 983:62335 / 983:62532 | yes | 24 Dec: `#upload-peoplechosen` |
 | P5.02 Upload | error, no album | phone | 160:1411 | yes | 22 Dec: `#upload-noalbum-phone`. Says "Choose an album"; the drawing carried another screen’s words |
 | P5.02 Upload | 2 chosen | phone, pc | 160:1186 / 161:1812 | yes | 22 Dec: `#upload-check` |
 | P5.02 Upload | dragging over | pc | 161:3228 | yes | 22 Dec: `#upload-over` |
@@ -556,6 +560,7 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.04 Picture | loading | phone, pc | 163:4263 / 163:4641 | yes | 22 Dec: `#picture-loading`; PC compared. The name and count show once they are known |
 | P5.04 Picture | not found | phone, pc | 163:4338 / 163:4823 | yes | 22 Dec: `#picture-gone`; PC seen, not compared side by side |
 | P5.04 Picture | who can see it, saved | phone | 163:4403 | yes | 22 Dec: `#picture-saved`; not compared side by side |
+| P5.04 Picture | specific people, saved | phone | 983:62620 (ar 985:62864, fr 985:62897) | yes | 24 Dec: `#picture-savedpeople`; PC shows the names in the field |
 | P5.04 Picture | error, not saved | phone, pc | 163:4461 / 163:4991 | yes | 22 Dec: `#picture-unsaved`; PC seen, not compared side by side |
 | P5.04 Picture | offline | phone | 163:4521 | yes | 22 Dec: `#picture-offline`; built from the frame’s words, seen, not compared side by side |
 | P5.04 Picture | hidden | phone | 163:4581 | yes | 22 Dec: `#picture-hidden`; not compared side by side |
@@ -574,20 +579,20 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.06 Tag people | a guest types a name | phone, pc | 170:22192 / 453:139300 | yes | 22 Dec: `#picture-tagguest`, `-ar`; not compared side by side; tried in a browser |
 | P5.06 Tag people | a guest’s name added | phone, pc | 170:22222 / 453:139508 | yes | 22 Dec: `#picture-tagwaits`; not compared side by side |
 | P5.06 Tag people | people on the picture | phone, pc | 170:22488 / 453:139704 | yes | 22 Dec: `#picture-tagpeople`, `-ar`; compared |
-| P5.09 Tags to confirm | full | phone, pc | 166:5870 / 166:4914 | yes | 22 Dec: `#names-full`, `-ar`; compared; a back arrow on PC |
-| P5.09 Tags to confirm | empty | pc | 166:5387 | yes | 22 Dec: `#names-empty`; not compared side by side |
-| P5.09 Tags to confirm | confirmed | pc | 166:5552 | yes | 22 Dec: `#names-confirmed`, `-ar`; not compared side by side |
-| P5.09 Tags to confirm | error | pc | 166:5710 | yes | 22 Dec: `#names-error`; not compared side by side |
-| P5.11 Don't want to appear in posts | full | phone | 175:101215 | yes | 22 Dec: `#np-full-phone` |
+| P5.09 Tags to confirm | full | phone, pc | 166:5870 / 166:4914 | yes | 22 Dec: `#names-full`, `-ar`; compared; a back arrow on PC. 24 Dec: rebuilt as redrawn |
+| P5.09 Tags to confirm | empty | pc | 166:5387 | yes | 22 Dec: `#names-empty`; not compared side by side. 24 Dec: rebuilt as redrawn, beside the album list |
+| P5.09 Tags to confirm | confirmed | pc | 166:5552 | yes | 22 Dec: `#names-confirmed`, `-ar`; not compared side by side. 24 Dec: rebuilt as redrawn, beside the album list |
+| P5.09 Tags to confirm | error | pc | 166:5710 | yes | 22 Dec: `#names-error`; not compared side by side. 24 Dec: rebuilt as redrawn, beside the album list |
+| P5.11 Don't want to appear in posts | full | phone | 175:101215 | yes | 22 Dec: `#np-full-phone`. 24 Dec: rebuilt as redrawn |
 | P5.11 Don't want to appear in posts | 1 add, find | phone | 175:101269 | yes | 22 Dec: `#np-find-phone` |
 | P5.11 Don't want to appear in posts | 2 add, reason | phone | 175:101317 | yes | 22 Dec: `#np-reason-phone` |
-| P5.11 Don't want to appear in posts | 3 added | phone | 175:101363 | yes | 22 Dec: `#np-added-phone` |
-| P5.11 Don't want to appear in posts | change one | phone | 175:101421 | yes | 22 Dec: `#np-change-phone`. Saving with the switch still on changes nothing, so who set it stays |
+| P5.11 Don't want to appear in posts | 3 added | phone | 175:101363 | yes | 22 Dec: `#np-added-phone`. 24 Dec: rebuilt as redrawn |
+| P5.11 Don't want to appear in posts | change one | phone | 175:101421 | yes | 22 Dec: `#np-change-phone`. Saving with the switch still on changes nothing, so who set it stays. 24 Dec: rebuilt as redrawn |
 | P5.11 Don't want to appear in posts | error | phone | 175:101471 | yes | 22 Dec: `#np-error-phone`. The sheet closes so the message shows; what was typed stays for another try |
 | P5.11 Don't want to appear in posts | empty | phone | 175:101531 | yes | 22 Dec: `#np-empty-phone` |
-| P5.11 Don't want to appear in posts | from a tagged person | phone | 175:101564 | no | waits for the picture page (tags), phase 5 |
-| P5.11 Don't want to appear in posts | full | pc | 175:101613 | yes | 22 Dec: `#np-full` |
-| P5.11 Don't want to appear in posts | add | pc | 175:102073 | yes | 22 Dec: `#np-find`, `#np-reason` |
+| P5.11 Don't want to appear in posts | from a tagged person | phone | 175:101564 | yes, 24 Dec | `#picture-person-phone`, ar and fr; a dialog on PC, `#picture-person`; also from Review |
+| P5.11 Don't want to appear in posts | full | pc | 175:101613 | yes | 22 Dec: `#np-full`. 24 Dec: rebuilt as redrawn, beside the album list |
+| P5.11 Don't want to appear in posts | add | pc | 175:102073 | yes | 22 Dec: `#np-find`, `#np-reason`. 24 Dec: rebuilt as redrawn, beside the album list |
 | P5.12 Filter | choosing | phone, pc | 177:21851 / 177:22185 | yes | 23 Dec: `#album-filter`, `-ar`; compared. Clear and Show stay in sight at the bottom of the phone sheet |
 | P5.12 Filter | filtered | phone, pc | 177:21962 / 177:22464 | yes | 23 Dec: `#album-filtered`; PC compared; tried in a browser |
 | P5.12 Filter | no match | phone | 177:22027 | yes | 23 Dec: `#album-filternone-phone`; compared |
@@ -612,12 +617,12 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.13 Search | two terms, any of them | phone | 190:30450 | yes | 23 Dec: `#media-searchany-phone`; the same page with the other mode lit, not compared side by side |
 | P5.13 Search | no match | phone | 190:30502 | yes | 23 Dec: `#media-searchnone-phone`; compared |
 | P5.13 Search | nothing found, loading, error | phone, pc | not drawn | yes | 23 Dec: `#media-searchnothing`, `-searchloading`, `-searcherror`; built from the same rules |
-| P5.14 Upload limits | full | phone | 381:33505 | yes | 22 Dec: `#ul-full-phone` |
-| P5.14 Upload limits | both limited | phone | 381:33549 | yes | 22 Dec: `#ul-both-phone` |
-| P5.14 Upload limits | error, no size | phone | 381:33605 | yes | 22 Dec: `#ul-nosize-phone` |
-| P5.14 Upload limits | saved | phone | 381:33665 | yes | 22 Dec: `#ul-saved-phone` |
-| P5.14 Upload limits | none limited | phone | 381:33713 | yes | 22 Dec: `#ul-none-phone` |
-| P5.14 Upload limits | full | pc | 381:33745 | yes | 22 Dec: `#ul-full`. Also loading, didn’t load and didn’t save, built from the same rules (not drawn) |
+| P5.14 Upload limits | full | phone | 381:33505 | yes | 22 Dec: `#ul-full-phone`. 24 Dec: rebuilt as redrawn |
+| P5.14 Upload limits | both limited | phone | 381:33549 | yes | 22 Dec: `#ul-both-phone`. 24 Dec: rebuilt as redrawn |
+| P5.14 Upload limits | error, no size | phone | 381:33605 | yes | 22 Dec: `#ul-nosize-phone`. 24 Dec: rebuilt as redrawn |
+| P5.14 Upload limits | saved | phone | 381:33665 | yes | 22 Dec: `#ul-saved-phone`. 24 Dec: rebuilt as redrawn |
+| P5.14 Upload limits | none limited | phone | 381:33713 | yes | 22 Dec: `#ul-none-phone`. 24 Dec: rebuilt as redrawn |
+| P5.14 Upload limits | full | pc | 381:33745 | yes | 22 Dec: `#ul-full`. Also loading, didn’t load and didn’t save, built from the same rules (not drawn). 24 Dec: rebuilt as redrawn, beside the album list |
 | P5.15 Folders | full | phone, pc | 906:59899 / 947:59546 | yes | 23 Dec: `#folders-full`, `-phone` |
 | P5.15 Folders | empty | phone, pc | 906:59998 / 947:59833 | yes | 23 Dec: `#folders-empty`, `-phone` |
 | P5.15 Folders | inside | phone, pc | 906:60107 / 947:60097 | yes | 23 Dec: `#folder-full`, `-phone` |
@@ -636,6 +641,56 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.15 Folders | Arabic: full, inside | pc | 947:64097, 947:64374 | yes | 23 Dec: `#folders-full-ar`, `#folder-full-ar` |
 | P0.21 Delete account | what goes and what stays, new words | phone, pc | all P0.21 frames, EN, AR, FR | yes | 23 Dec: `#delete-full` |
 | P1.10 Workshop management | options of a workshop, Arabic; of a done workshop; Archive; hidden from Past | phone, pc | 941:99429 / 941:99534; 942:99650 / 942:99762; 928:97758 / 928:97529; 942:99878 / 942:99909 | yes | 23 Dec |
+
+## Phase 7. Operations (Figma page 7:91)
+
+23 Dec, all P7.04 frames redrawn first: People and Organisations are words, not boxes (rule 9.3); a ⋯ beside Add for Groups and the exports; “Contacts didn’t load” (R117). Night only; Frostlight and French at the end of the phase. “Company” is “Organisation” everywhere; a contact’s page starts with its groups. Only the Tickets row waits, for P7.12.
+
+| Screen | State | Devices | Figma (phone / pc) | Built | Matched |
+|---|---|---|---|---|---|
+| P7.04 Contacts | full | phone, pc | 291:40587 / 291:37192 | yes | 23 Dec: `#contacts-full`, `-ar`; both compared, English and Arabic. Phone and Email keep the hairline Figma drops after Groups. In Arabic the organisation comes first, from the right; Figma’s text runs put it last |
+| P7.04 Contacts | organisations | phone, pc | 291:40661 / 291:37754 | yes | 23 Dec: `#contacts-organisations`, `-ar`; compared. The line under a name is the newest year only (“Sensors and small motors, list in progress 2026”), in Figma too. A year is a plain row: nothing opens, so no arrow |
+| P7.04 Contacts | an organisation we do things with | pc | 361:79069 | yes | 23 Dec: `#contacts-club`; compared |
+| P7.04 Contacts | one group | pc | 361:78817 | yes | 23 Dec: `#contacts-group`; compared |
+| P7.04 Contacts | writes without reading | phone, pc | 291:40717 / 291:38246 | yes | 23 Dec: `#contacts-writer`; compared |
+| P7.04 Contacts | no match | pc | 291:38781 | yes | 23 Dec: `#contacts-none`; compared |
+| P7.04 Contacts | empty | phone, pc | 291:40764 / 291:39225 | yes | 23 Dec: `#contacts-empty`; compared. The app admin also has the ⋯ there, to make groups first |
+| P7.04 Contacts | loading | phone, pc | 291:40801 / 291:39673 | yes | 23 Dec: `#contacts-loading`; compared |
+| P7.04 Contacts | error | phone, pc | 291:40851 / 291:40138 | yes | 23 Dec: `#contacts-error`; compared |
+| P7.04 Contacts | options | phone, pc | 945:79012 / 945:75979 | yes | 23 Dec: `#contacts-options`, `-ar`; compared, the phone sheet in Arabic too |
+| P7.04 Contacts | groups | phone, pc | 945:79092 / 361:79257 | yes | 23 Dec: `#contacts-groups`, `-ar`; compared, the phone sheet in Arabic too. A long line wraps instead of being cut |
+| P7.04 Contacts | a group open | phone, pc | 945:79194 / 945:76280 | yes | 23 Dec: `#contacts-edit`, `-ar`; compared, the phone sheet in Arabic too |
+| P7.04 Contacts | a new group without a name; name taken | pc | 945:76630, 945:76982 | yes | 23 Dec: `#contacts-noname`, `#contacts-taken`; compared |
+| P7.04 Contacts | a group not saved | pc | 945:77334 | yes | 23 Dec: `#contacts-failed`; compared |
+| P7.04 Contacts | offline | phone, pc | 967:72093 / 967:72362 | yes | 23 Dec: `#contacts-offline`, `-ar`; compared. The line under Contacts goes when the form is open, which says it itself |
+| P7.04 Contacts | blocked | phone, pc | 967:72189 / 967:72604 | yes | 23 Dec: `#contacts-blocked`; compared |
+| P7.04 Contacts | a group deleted, Undo | phone, pc | 967:72237 / 967:72746 | yes | 23 Dec: `#contacts-deleted`; compared |
+| P7.05 Contact | full | phone, pc | 291:40885 / 291:37192 | yes | 23 Dec: `#contact-full`, `-ar`; compared, English and Arabic. A long value wraps instead of pushing its label |
+| P7.05 Contact | long text | phone | 291:40980 | yes | 23 Dec: `#contact-long`, `-ar`; compared |
+| P7.05 Contact | read only | phone | 291:41075 | yes | 23 Dec: `#contact-readonly`; compared |
+| P7.05 Contact | an organisation | phone, pc | 291:41157 / 291:37754 | yes | 23 Dec: `#contact-company`, `-ar`; compared |
+| P7.05 Contact | options | phone, pc | 967:74726 / 967:75451 | yes | 23 Dec: `#contact-options`, `-ar`; compared, the phone sheet in Arabic too |
+| P7.05 Contact | add a note | phone, pc | 967:74862 / 967:75741 | yes | 23 Dec: `#contact-note`, `-ar`; compared, the phone sheet in Arabic too. The box grows with the note |
+| P7.05 Contact | note not saved | phone | 967:74987 | yes | 23 Dec: `#contact-notenotsaved`; compared |
+| P7.05 Contact | empty note | phone | 967:75123 | yes | 23 Dec: Save on an empty note, pressed in the live test; no address of its own |
+| P7.05 Contact | shared with | phone, pc | 291:41200 / 967:76335 | yes | 23 Dec: `#contact-shared`, `-ar`; compared, the phone sheet in Arabic too; `#contact-find` and `#contact-notshared` are the picker and its error |
+| P7.05 Contact | delete; not deleted | phone, pc | 291:41312, 967:75230 / 967:76037 | yes | 23 Dec: `#contact-delete`, `-ar`, `#contact-notdeleted`; compared |
+| P7.05 Contact | a file, not opened; delete, with files | phone, pc | 980:185566, 980:185674 / 980:185003, 980:185288; AR 980:186966, 980:187053 / 980:186533, 980:186690 | yes | 24 Dec: `#contact-filenotopened`, `#contact-deletefiles`, `-ar`; compared, English and Arabic. Its name saves the file on the device |
+| P7.05 Contact | not found; loading; error; offline | phone | 291:41418, 291:41447, 967:75413, 967:75340 | yes | 23 Dec: `#contact-gone`, `#contact-loading`, `#contact-error`, `#contact-offline`; compared |
+| P7.06 Add an entry | new | phone | 291:41492 | yes | 23 Dec: `#contact-new`, `-ar`; compared |
+| P7.06 Add an entry | filled | phone, pc | 291:41538 / 291:42421 | yes | 23 Dec: `#contact-filled`, `-ar`; compared, English and Arabic. The shared text field is 2 px shorter than Figma’s |
+| P7.06 Add an entry | edit | phone, pc | 971:77592 / 971:75464 | yes | 23 Dec: `#contact-edit`; compared |
+| P7.06 Add an entry | add a part | phone, pc | 291:41634 / 971:75726 | yes | 23 Dec: `#contact-addpart`, `-ar`; compared, the phone sheet in Arabic too. “A file” since 24 Dec |
+| P7.06 Add an entry | an organisation | phone, pc | 291:41772 / 291:42985 | yes | 23 Dec: `#contact-company2`, `-ar`; compared |
+| P7.06 Add an entry | a link, a date and your own field | phone, pc | 971:77728 / 971:76768 | yes | 23 Dec: `#contact-parts`, `-ar`; compared. The date field is the shared one, with its calendar |
+| P7.06 Add an entry | a file; a file refused | phone, pc | 980:182966, 980:183097 / 980:182357, 980:182656; AR 980:184730, 980:184861 / 980:184121, 980:184420 | yes | 24 Dec: `#contact-file`, `#contact-filerefused`, `-ar`; compared, English and Arabic, the refused one in French on PC. The rows are the shared ones of P1.24, whose caption is a little lighter and border a little darker than Figma’s |
+| P7.06 Add an entry | no name | phone, pc | 291:41847 / 291:43528 | yes | 23 Dec: `#contact-noname`; compared |
+| P7.06 Add an entry | wrong email | phone, pc | 291:41897 / 971:76276 | yes | 23 Dec: `#contact-wrongemail`; compared. The cross stays beside the field, not beside its error |
+| P7.06 Add an entry | no group, no year | phone, pc | 971:77854 / 971:77047 | yes | 23 Dec: `#contact-incomplete`; compared |
+| P7.06 Add an entry | share with | phone, pc | 291:41997 / 971:75852 | yes | 23 Dec: `#contact-sharewith`, `-ar`; compared, the phone sheet in Arabic too |
+| P7.06 Add an entry | saving; not saved | phone, pc | 291:42123, 291:42220 / 971:75994, 291:44046 | yes | 23 Dec: `#contact-saving`, `#contact-notsaved`; compared |
+| P7.06 Add an entry | saved | phone, pc | 291:42322 / 971:76543 | yes | 23 Dec: `#contact-saved`; compared |
+| P7.06 Add an entry | offline | phone, pc | 971:77959 / 971:77306 | yes | 23 Dec: `#contact-formoffline`; compared |
 
 ## Phase 9. Logistics (Figma page 76:202)
 
