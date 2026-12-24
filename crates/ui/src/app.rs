@@ -28,6 +28,7 @@ mod places;
 mod powers;
 mod questions;
 mod settings;
+mod timetables;
 mod workshops;
 mod years;
 
@@ -55,6 +56,7 @@ struct Sections {
     club: club::Section,
     contacts: contacts::Section,
     papers: papers::Section,
+    timetables: timetables::Section,
     settings: settings::Section,
     media: media::Section,
     my_pictures: my_pictures::Section,
@@ -209,6 +211,7 @@ pub fn AppShell(
     let audit = audit::start(nav, people);
     let contacts = contacts::start(nav);
     let papers = papers::start(nav, workshops.wh_today);
+    let timetables = timetables::start(nav, workshops.wh_today);
     let logistics = logistics::start(nav);
     let person = person::start(nav, people);
     let people_list = people::list(nav, people, powers, questions);
@@ -220,6 +223,7 @@ pub fn AppShell(
         club,
         contacts,
         papers,
+        timetables,
         settings,
         media,
         my_pictures,
@@ -347,6 +351,9 @@ pub fn AppShell(
                             <Show when=move || nav.tab.get() == TabId::Manage && nav.phone_tool.get() == Some(Tool::OfficialPapers)>
                                 {papers.papers_screen.run(true)}
                             </Show>
+                            <Show when=move || nav.tab.get() == TabId::Manage && nav.phone_tool.get() == Some(Tool::Timetables)>
+                                {timetables.screen.run(true)}
+                            </Show>
                             <Show when=move || nav.tab.get() == TabId::Manage && nav.phone_tool.get() == Some(Tool::Logistics)>
                                 {logistics.screen.run(true)}
                             </Show>
@@ -384,6 +391,9 @@ pub fn AppShell(
                         </Show>
                         <Show when=move || nav.pc_section.get() == "papers">
                             {papers.papers_screen.run(false)}
+                        </Show>
+                        <Show when=move || nav.pc_section.get() == "timetables">
+                            {timetables.screen.run(false)}
                         </Show>
                         <Show when=move || nav.pc_section.get() == "logistics">
                             {logistics.screen.run(false)}

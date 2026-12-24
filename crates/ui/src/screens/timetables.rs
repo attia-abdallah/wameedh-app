@@ -1,0 +1,1672 @@
+//! P7.09 Timetables (293:40327): the default week of each level and group, and the university
+//! year's calendar. PC: the groups with the picked one's week beside them, drawn as a week or
+//! typed like a sheet (`timetable_table`), under the year in one strip; phone: the groups, and
+//! the picked one a day at a time. What the buttons open is in `timetable_sheets`.
+
+use fluent_bundle::FluentArgs;
+use leptos::prelude::*;
+use wameedh_core::Lang;
+use wameedh_core::date::Day;
+use wameedh_supa::timetables::{
+    Class, Group, GroupWeek, Kind, Period, PeriodKind, Timetables as Book, Weeks,
+};
+
+use crate::app::Ui;
+use crate::controls::{
+    Button, ButtonKind, ChoiceMenu, IconButton, ListCard, ListRow, RowEnd, Select, SelectOption,
+    SkeletonCard, SkeletonRow, StateBlock,
+};
+use crate::i18n::{Sentences, t};
+use crate::icons::{Icon, IconView};
+use crate::pdf;
+use crate::screens::contacts::{capital, day, joined, not_loaded, offline_line, whole};
+use crate::screens::media_export::save_table;
+use crate::screens::past_years::years_label;
+use crate::screens::shell::{Inspector, on_empty};
+use crate::screens::timetable_sheets::{Acts, Doing, Gone, TimetableSheets, show_sample};
+use crate::screens::timetable_table::Table;
+use crate::shared::load::Load;
+
+pub type TimetablesState = Load<Book>;
+
+/// What is looked at; it stays while another page is open.
+#[derive(Clone, Copy)]
+pub struct Look {
+    /// The year's calendar, not the groups.
+    pub calendar: RwSignal<bool>,
+    pub picked: RwSignal<Option<Group>>,
+    /// The level whose groups show although all are uploaded.
+    pub level: RwSignal<Option<String>>,
+    /// The year it starts, "2026" for 2026–2027.
+    pub year: RwSignal<String>,
+    /// The picked week as a sheet, not as a week.
+    pub sheet: RwSignal<bool>,
+    /// The day a phone shows: 0 is Saturday.
+    pub day: RwSignal<u8>,
+}
+
+impl Look {
+    pub fn new(today: Day) -> Self {
+        Self {
+            calendar: RwSignal::new(false),
+            picked: RwSignal::new(None),
+            level: RwSignal::new(None),
+            year: RwSignal::new(year_of(today).to_string()),
+            sheet: RwSignal::new(false),
+            day: RwSignal::new(0),
+        }
+    }
+    pub fn clear(&self, today: Day) {
+        self.calendar.set(false);
+        self.picked.set(None);
+        self.level.set(None);
+        self.year.set(year_of(today).to_string());
+        self.sheet.set(false);
+    }
+    /// Opens a group's week, on its first day with something.
+    pub fn pick(&self, g: &GroupWeek) {
+        self.day.set(g.sessions.first().map_or(0, |c| c.day));
+        self.calendar.set(false);
+        self.level.set(Some(g.of.level.clone()));
+        self.picked.set(Some(g.of.clone()));
+    }
+}
+
+/// The university year a day is in, September to August.
+pub fn year_of(d: Day) -> i32 {
+    if d.month >= 9 { d.year } else { d.year - 1 }
+}
+
+/// The school days: Saturday to Thursday (R98); Friday only when something is on it.
+pub fn week_days(sessions: &[Class]) -> Vec<u8> {
+    (0..=6)
+        .filter(|d| *d < 6 || sessions.iter().any(|c| c.day == 6))
+        .collect()
+}
+
+/// "Sat" for 0, "Sam.", "السبت".
+pub fn day_name(lang: Lang, day: u8) -> String {
+    // 29 August 2026 is a Saturday.
+    let d = Day {
+        year: 2026,
+        month: 8,
+        day: 29,
+    }
+    .add_days(i32::from(day));
+    let said = d.short_with_weekday(lang);
+    let name = capital(said.split(' ').next().unwrap_or_default());
+    // The week's own names, as Figma writes them.
+    if name == "الاثنين" {
+        "الإثنين".into()
+    } else {
+        name
+    }
+}
+
+/// "L3, group 2"; "M1, automation" for a group with a name; "M2" for a level without groups.
+pub fn place(lang: Lang, g: &Group) -> String {
+    match &g.group {
+        Some(n) if n.chars().all(|c| c.is_ascii_digit()) => {
+            let mut a = FluentArgs::new();
+            a.set("level", g.level.clone());
+            a.set("group", n.clone());
+            t(lang, "me-level-group", Some(&a))
+        }
+        n => joined(lang, &[Some(&g.level), n.as_deref()]),
+    }
+}
+
+/// Its address's end: "l3-2".
+pub fn slug(g: &Group) -> String {
+    let said = match &g.group {
+        Some(n) => format!("{}-{n}", g.level),
+        None => g.level.clone(),
+    };
+    said.to_lowercase()
+        .chars()
+        .map(|c| if c.is_alphanumeric() { c } else { '-' })
+        .collect()
+}
+
+pub fn kind_word(lang: Lang, k: Kind) -> String {
+    let key = match k {
+        Kind::Lecture => "tt-lecture",
+        Kind::Tutorial => "tt-tutorial",
+        Kind::Lab => "tt-lab",
+    };
+    t(lang, key, None)
+}
+
+/// "Lecture, Amphi B"; "Lab 3, odd weeks": a room that says what it is isn't said twice.
+pub fn class_line(lang: Lang, c: &Class) -> String {
+    let room = c.room.as_deref();
+    let says_lab = room.is_some_and(|r| {
+        let r = r.to_lowercase();
+        ["lab", "tp ", "مخبر", "المخبر"]
+            .iter()
+            .any(|w| r.starts_with(w))
+    });
+    let kind = c
+        .kind
+        .filter(|k| !(*k == Kind::Lab && says_lab))
+        .map(|k| kind_word(lang, k));
+    let weeks = match c.weeks {
+        Weeks::Every => None,
+        Weeks::Odd => Some(t(lang, "tt-in-odd", None)),
+        Weeks::Even => Some(t(lang, "tt-in-even", None)),
+    };
+    joined(lang, &[kind.as_deref(), room, weeks.as_deref()])
+}
+
+/// Minutes from midnight of "09:40".
+pub fn minutes(t: &str) -> i32 {
+    let mut p = t.split(':').map(|x| x.parse::<i32>().unwrap_or(0));
+    p.next().unwrap_or(0) * 60 + p.next().unwrap_or(0)
+}
+
+/// "Sun 3 to Thu 7 Jan", "Fri 18 Dec to Sat 2 Jan", "About Mon 8 Feb to Tue 9 Mar".
+fn dates(lang: Lang, p: &Period) -> String {
+    let (Some(a), Some(b)) = (Day::parse(&p.from), Day::parse(&p.to)) else {
+        return String::new();
+    };
+    // Read under its school year, which already says the year.
+    let to = day(lang, &p.to, b.year);
+    let mut from = day(lang, &p.from, a.year);
+    if a == b {
+        let mut x = FluentArgs::new();
+        x.set("day", to.clone());
+        return if p.about {
+            t(lang, "tt-about-day", Some(&x))
+        } else {
+            capital(&to)
+        };
+    }
+    if (a.year, a.month) == (b.year, b.month) {
+        // The month is said once.
+        from = from.split(' ').take(2).collect::<Vec<_>>().join(" ");
+    }
+    let mut x = FluentArgs::new();
+    x.set("from", from);
+    x.set("to", to);
+    let key = if p.about { "tt-about" } else { "tt-from-to" };
+    capital(&t(lang, key, Some(&x)))
+}
+
+/// Who a period is for, when it isn't everyone.
+fn for_whom(lang: Lang, p: &Period) -> Option<String> {
+    p.level.as_ref().map(|l| {
+        place(
+            lang,
+            &Group {
+                level: l.clone(),
+                group: p.group.clone(),
+            },
+        )
+    })
+}
+
+/// Whether this week is an odd one, counted from an odd week's Saturday.
+pub fn odd_week(odd_from: &str, today: Day) -> bool {
+    Day::parse(odd_from).is_none_or(|o| {
+        let saturday = |d: Day| d.add_days(-((d.weekday() as i32 + 2) % 7));
+        (saturday(today).days_since(saturday(o)) / 7) % 2 == 0
+    })
+}
+
+/// The years there are dates in and this one, the latest first.
+fn years(book: &Book, today: Day) -> Vec<i32> {
+    let days = book.periods.iter().filter_map(|p| Day::parse(&p.from));
+    let mut all: Vec<_> = days.chain([today]).map(year_of).collect();
+    all.sort_unstable_by(|a, b| b.cmp(a));
+    all.dedup();
+    all
+}
+
+fn in_year(book: &Book, year: &str) -> Vec<Period> {
+    let its = |p: &&Period| Day::parse(&p.from).is_some_and(|d| year_of(d).to_string() == year);
+    book.periods.iter().filter(its).cloned().collect()
+}
+
+/// The book without what was deleted and can still be undone.
+pub fn without(book: &Book, gone: &[Gone]) -> Book {
+    let mut b = book.clone();
+    for g in gone {
+        match g {
+            Gone::Class(c, _) => {
+                for w in &mut b.groups {
+                    w.sessions.retain(|s| s.id != c.id);
+                }
+            }
+            Gone::Period(p) => b.periods.retain(|x| x.id != p.id),
+            Gone::Week(of) => {
+                if let Some(w) = b.groups.iter_mut().find(|w| w.of == *of) {
+                    w.sessions.clear();
+                }
+            }
+        }
+    }
+    for w in &mut b.groups {
+        if w.sessions.is_empty() {
+            w.changed = None;
+        }
+    }
+    b
+}
+
+/// A row of the list: one group, or a level whose three groups or more are all uploaded.
+#[derive(Debug, Clone, PartialEq)]
+enum Row {
+    One(GroupWeek),
+    Level(String, Vec<GroupWeek>),
+}
+
+fn rows(book: &Book, open: Option<&str>) -> Vec<Row> {
+    let mut all: Vec<Row> = Vec::new();
+    for g in &book.groups {
+        let level = &g.of.level;
+        let its: Vec<_> = book
+            .groups
+            .iter()
+            .filter(|x| x.of.level == *level)
+            .collect();
+        let whole = its.len() > 2
+            && open != Some(level)
+            && its.iter().all(|x| !x.sessions.is_empty() && !x.gone);
+        if !whole {
+            all.push(Row::One(g.clone()));
+        } else if !all
+            .iter()
+            .any(|r| matches!(r, Row::Level(l, _) if l == level))
+        {
+            all.push(Row::Level(
+                level.clone(),
+                its.into_iter().cloned().collect(),
+            ));
+        }
+    }
+    all
+}
+
+/// "L1, groups 1 to 6".
+fn level_name(lang: Lang, level: &str, its: &[GroupWeek]) -> String {
+    let name = |g: Option<&GroupWeek>| g.and_then(|g| g.of.group.clone()).unwrap_or_default();
+    let (first, last) = (name(its.first()), name(its.last()));
+    let digits = [&first, &last]
+        .iter()
+        .all(|n| n.chars().all(|c| c.is_ascii_digit()));
+    let mut a = FluentArgs::new();
+    a.set("level", level.to_string());
+    a.set("first", first);
+    a.set("last", last);
+    let key = if digits {
+        "tt-groups"
+    } else {
+        "tt-groups-named"
+    };
+    t(lang, key, Some(&a))
+}
+
+/// Where a day is in the strip, September to July: 0 at its start, 1 at its end.
+fn along(d: Day, year: i32) -> f64 {
+    let month = (d.year - year) * 12 + i32::from(d.month) - 9;
+    let days = f64::from(wameedh_core::date::days_in_month(d.year, d.month));
+    ((f64::from(month) + f64::from(d.day - 1) / days) / 11.0).clamp(0.0, 1.0)
+}
+
+/// A period in the strip: where it starts and how long it is, and its line.
+#[derive(Debug, Clone, PartialEq)]
+struct Bar {
+    name: String,
+    start: f64,
+    wide: f64,
+    line: usize,
+}
+
+/// Each period on the first line with room for its name, in a strip this many pixels wide.
+fn bars(periods: &[Period], year: i32, width: f64) -> Vec<Bar> {
+    let mut ends: Vec<f64> = Vec::new();
+    periods
+        .iter()
+        .filter_map(|p| {
+            let (a, b) = (Day::parse(&p.from)?, Day::parse(&p.to)?);
+            let (a, b) = (along(a, year), along(b.add_days(1), year));
+            if a >= 1.0 {
+                return None;
+            }
+            // A name takes about 6.8 a letter, and 8 around it.
+            let words = p.name.chars().count() as f64 * 6.8 + 8.0;
+            let wide = ((b - a) * width).max(words).min(width);
+            let start = (a * width).min(width - wide);
+            let line = ends.iter().position(|e| *e <= start).unwrap_or(ends.len());
+            if line == ends.len() {
+                ends.push(0.0);
+            }
+            ends[line] = start + wide + 4.0;
+            Some(Bar {
+                name: p.name.clone(),
+                start: start / width,
+                wide: (b - a).max(0.0),
+                line,
+            })
+        })
+        .collect()
+}
+
+/// The year in one strip (R107): its months, what is on, and where today is.
+#[component]
+fn Strip(periods: Vec<Period>, today: Day) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let lang = ui.lang.get_untracked();
+    let year = year_of(today);
+    let el = NodeRef::<leptos::html::Div>::new();
+    let width = RwSignal::new(756.0_f64);
+    let measure = move || {
+        if let Some(d) = el.get_untracked()
+            && d.offset_width() > 0
+        {
+            width.set(f64::from(d.offset_width()));
+        }
+    };
+    Effect::new(move |_| {
+        el.track();
+        request_animation_frame(measure);
+    });
+    let handle = window_event_listener(leptos::ev::resize, move |_| measure());
+    on_cleanup(move || handle.remove());
+    let months = (0..11)
+        .map(|m| {
+            let d = Day { year, month: 9, day: 1 }.month_shift(m);
+            let short = d.short_with_weekday(lang);
+            let name = capital(short.split(' ').next_back().unwrap_or_default());
+            view! {
+                <span class="tt-month t-caption" style:inset-inline-start=format!("{:.4}%", f64::from(m) * 100.0 / 11.0)>
+                    <span>{name}</span>
+                </span>
+            }
+        })
+        .collect_view();
+    let all = Memo::new(move |_| bars(&periods, year, width.get()));
+    let lines = move || all.with(|a| a.iter().map(|b| b.line + 1).max().unwrap_or(0));
+    let now = along(today, year);
+    view! {
+        <div class="tt-strip" node_ref=el
+            style:block-size=move || (lines() > 0).then(|| format!("{}px", 20 + lines() * 32))>
+            {months}
+            {move || all.get().into_iter().map(|b| view! {
+                <span class="tt-bar t-caption" title=b.name.clone()
+                    style:inset-inline-start=format!("{:.3}%", b.start * 100.0)
+                    style:min-inline-size=format!("{:.3}%", b.wide * 100.0)
+                    style:inset-block-start=format!("{}px", 22 + b.line * 32)>{b.name.clone()}</span>
+            }).collect_view()}
+            {(today.month != 8).then(|| view! {
+                <span class="tt-today" style:inset-inline-start=format!("{:.3}%", now * 100.0)></span>
+            })}
+        </div>
+    }
+}
+
+/// How many are beside each other at the same time, and which of them each one is.
+fn beside(of_day: &[Class]) -> Vec<(usize, usize)> {
+    let over = |a: &Class, b: &Class| a.from < b.to && b.from < a.to;
+    let mut at: Vec<usize> = Vec::new();
+    for (i, c) in of_day.iter().enumerate() {
+        let taken: Vec<_> = (0..i)
+            .filter(|j| over(&of_day[*j], c))
+            .map(|j| at[j])
+            .collect();
+        at.push((0..).find(|n| !taken.contains(n)).unwrap_or(0));
+    }
+    of_day
+        .iter()
+        .enumerate()
+        .map(|(i, c)| {
+            let n = of_day
+                .iter()
+                .zip(&at)
+                .filter(|(o, _)| over(o, c))
+                .map(|(_, n)| n + 1)
+                .max()
+                .unwrap_or(1);
+            (at[i], n)
+        })
+        .collect()
+}
+
+/// The pixels an hour takes in the week.
+const HOUR: f64 = 44.0;
+
+/// The week: a column a day, each session as long as it lasts.
+#[component]
+pub fn Week(
+    sessions: Vec<Class>,
+    /// Pressing one opens it; without it they only read.
+    #[prop(optional_no_strip)]
+    on_open: Option<Callback<Class>>,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let lang = ui.lang.get_untracked();
+    let days = week_days(&sessions);
+    // 8 to 17, or as long as something lasts.
+    let first = sessions.iter().map(|c| minutes(&c.from) / 60).min();
+    let last = sessions.iter().map(|c| (minutes(&c.to) + 59) / 60).max();
+    let (first, last) = (first.unwrap_or(8).min(8), last.unwrap_or(17).max(17));
+    let hours = (first..=last)
+        .map(|h| {
+            let top = 32.0 + f64::from(h - first) * HOUR;
+            view! {
+                <span class="tt-hour t-caption" style:inset-block-start=format!("{top}px")><span>{format!("{h:02}:00")}</span></span>
+            }
+        })
+        .collect_view();
+    let columns = days
+        .iter()
+        .map(|d| {
+            let of_day: Vec<_> = sessions.iter().filter(|c| c.day == *d).cloned().collect();
+            let blocks = beside(&of_day)
+                .into_iter()
+                .zip(of_day)
+                .map(|((at, n), c)| {
+                    let top = 34.0 + f64::from(minutes(&c.from) - first * 60) / 60.0 * HOUR;
+                    let tall = f64::from(minutes(&c.to) - minutes(&c.from)) / 60.0 * HOUR - 4.0;
+                    let style = format!(
+                        "inset-block-start:{top:.1}px;block-size:{:.1}px;inset-inline-start:calc({at} * (100% - 3px) / {n} + 3px);inline-size:calc((100% - 3px) / {n} - 3px)",
+                        tall.max(20.0)
+                    );
+                    let time = format!("\u{2066}{}\u{2013}{}\u{2069}", c.from, c.to);
+                    let said = joined(lang, &[Some(&c.subject), Some(&time), Some(&class_line(lang, &c)).filter(|l| !l.is_empty()).map(|x| x.as_str())]);
+                    let inside = view! {
+                        <span class="t-label tt-subject" dir="auto">{c.subject.clone()}</span>
+                        <span class="t-caption tt-what">{class_line(lang, &c)}</span>
+                    };
+                    match on_open {
+                        Some(open) => view! {
+                            <button type="button" class="tt-block" style=style title=said.clone() aria-label=said
+                                on:click=move |_| open.run(c.clone())>{inside}</button>
+                        }.into_any(),
+                        None => view! { <div class="tt-block" style=style title=said>{inside}</div> }.into_any(),
+                    }
+                })
+                .collect_view();
+            view! {
+                <div class="tt-col" role="group" aria-label=day_name(lang, *d)>
+                    <span class="tt-head t-label">{day_name(lang, *d)}</span>
+                    {blocks}
+                </div>
+            }
+        })
+        .collect_view();
+    view! {
+        <div class="tt-week" style:block-size=format!("{}px", 40.0 + f64::from(last - first) * HOUR)>
+            {hours}
+            <div class="tt-cols">{columns}</div>
+        </div>
+    }
+}
+
+/// The days side by side, as boxes to choose from (a phone).
+#[component]
+pub fn DayBoxes(value: RwSignal<u8>, days: Vec<u8>) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let lang = ui.lang.get_untracked();
+    let boxes = days
+        .into_iter()
+        .map(|d| {
+            let on = move || value.get() == d;
+            view! {
+                <button type="button" class="choice-option t-label" class:choice-chosen=on
+                    aria-pressed=move || on().to_string() on:click=move |_| value.set(d)>{day_name(lang, d)}</button>
+            }
+        })
+        .collect_view();
+    view! { <div class="tt-days">{boxes}</div> }
+}
+
+/// A day's sessions, one under the other (a phone).
+#[component]
+fn DayList(sessions: Vec<Class>, on_open: Option<Callback<Class>>) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let lang = ui.lang.get_untracked();
+    if sessions.is_empty() {
+        return view! { <p class="tt-none t-body">{t(lang, "tt-none-day", None)}</p> }.into_any();
+    }
+    let all = sessions
+        .into_iter()
+        .map(|c| {
+            let line = class_line(lang, &c);
+            let inside = view! {
+                <span class="tt-times t-label-regular"><span>{c.from.clone()}</span><span>{c.to.clone()}</span></span>
+                <span class="row-text">
+                    <span class="t-body-strong" dir="auto">{c.subject.clone()}</span>
+                    {(!line.is_empty()).then(|| view! { <span class="tt-line t-caption">{line}</span> })}
+                </span>
+            };
+            match on_open {
+                Some(open) => view! {
+                    <button type="button" class="tt-slot" on:click=move |_| open.run(c.clone())>{inside}</button>
+                }
+                .into_any(),
+                None => view! { <div class="tt-slot">{inside}</div> }.into_any(),
+            }
+        })
+        .collect_view();
+    view! { <div class="tt-slots">{all}</div> }.into_any()
+}
+
+/// Two boxes to switch between views.
+#[component]
+fn Switcher(
+    on: RwSignal<bool>,
+    first: &'static str,
+    second: &'static str,
+    #[prop(into)] label: Signal<String>,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let one = move |v: bool, key: &'static str| {
+        let chosen = move || on.get() == v;
+        view! {
+            <button type="button" class="choice-option t-label" class:choice-chosen=chosen
+                aria-pressed=move || chosen().to_string()
+                on:click=move |_| if on.get_untracked() != v { on.set(v) }>{move || t(ui.lang.get(), key, None)}</button>
+        }
+    };
+    view! {
+        <div class="choice ct-kinds" role="group" aria-label=label>
+            {one(false, first)}
+            {one(true, second)}
+        </div>
+    }
+}
+
+fn export_week(lang: Lang, g: &GroupWeek, as_pdf: bool) {
+    let head = |k: &str, w: f64| (t(lang, k, None), w);
+    let odd = g.sessions.iter().any(|c| c.weeks != Weeks::Every);
+    let mut heads = vec![
+        head("tt-day", 0.9),
+        head("tt-from", 0.7),
+        head("tt-to", 0.7),
+        head("tt-subject", 2.2),
+        head("tt-kind", 1.1),
+        head("tt-room", 1.1),
+    ];
+    if odd {
+        heads.push(head("tt-weeks", 1.0));
+    }
+    let cells = g
+        .sessions
+        .iter()
+        .map(|c| {
+            let mut r = vec![
+                day_name(lang, c.day),
+                c.from.clone(),
+                c.to.clone(),
+                c.subject.clone(),
+                c.kind.map(|k| kind_word(lang, k)).unwrap_or_default(),
+                c.room.clone().unwrap_or_default(),
+            ];
+            if odd {
+                r.push(weeks_word(lang, c.weeks));
+            }
+            r
+        })
+        .collect();
+    let table = pdf::Table {
+        title: t(lang, "tool-timetables", None),
+        line: place(lang, &g.of).replace(['\u{2068}', '\u{2069}'], ""),
+        heads,
+        rows: cells,
+        rtl: lang == Lang::Ar,
+    };
+    save_table(table, as_pdf);
+}
+
+/// "Odd" in the sheet; nothing for every week.
+pub fn weeks_word(lang: Lang, w: Weeks) -> String {
+    match w {
+        Weeks::Every => String::new(),
+        Weeks::Odd => t(lang, "tt-odd-short", None),
+        Weeks::Even => t(lang, "tt-even-short", None),
+    }
+}
+
+fn kind_key(k: PeriodKind) -> &'static str {
+    match k {
+        PeriodKind::None => "tt-no-classes",
+        PeriodKind::Exams => "tt-exams",
+        PeriodKind::Mark => "tt-mark",
+    }
+}
+
+fn export_year(lang: Lang, year: &str, periods: &[Period], today: Day, as_pdf: bool) {
+    let head = |k: &str, w: f64| (t(lang, k, None), w);
+    let cells = periods
+        .iter()
+        .map(|p| {
+            let on = |iso: &str| match as_pdf {
+                true => day(lang, iso, today.year),
+                false => iso.to_string(),
+            };
+            vec![
+                p.name.clone(),
+                on(&p.from),
+                on(&p.to),
+                t(lang, kind_key(p.kind), None),
+                for_whom(lang, p)
+                    .unwrap_or_else(|| t(lang, "tt-everyone", None))
+                    .replace(['\u{2068}', '\u{2069}'], ""),
+            ]
+        })
+        .collect();
+    let table = pdf::Table {
+        title: t(lang, "tt-calendar", None),
+        line: year.parse().map(years_label).unwrap_or_default(),
+        heads: vec![
+            head("tt-name", 2.0),
+            head("tt-from", 1.0),
+            head("tt-to", 1.0),
+            head("tt-what", 1.2),
+            head("tt-who", 1.0),
+        ],
+        rows: cells,
+        rtl: lang == Lang::Ar,
+    };
+    save_table(table, as_pdf);
+}
+
+#[component]
+pub fn Timetables(
+    #[prop(into)] state: Signal<TimetablesState>,
+    look: Look,
+    today: Day,
+    phone: bool,
+    #[prop(into)] offline: Signal<bool>,
+    /// When the shown copy was read, "09:40"; none when it is from now.
+    #[prop(into)]
+    loaded_at: Signal<Option<String>>,
+    on_retry: Callback<()>,
+    on_back: Callback<()>,
+    doing: Doing,
+    acts: Acts,
+    /// The options open, or a cell of the sheet being typed in (debug page only).
+    #[prop(optional)]
+    options_open: bool,
+    #[prop(optional)] typing: bool,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |id: &'static str| Signal::derive(move || t(ui.lang.get(), id, None));
+    let Look {
+        calendar,
+        picked,
+        level,
+        year,
+        sheet,
+        day: on_day,
+    } = look;
+    let options = RwSignal::new(options_open);
+
+    let book = Memo::new(move |_| match state.get() {
+        TimetablesState::Ready(b) => Some(doing.gone.with(|g| without(&b, g))),
+        _ => None,
+    });
+    let edits = Memo::new(move |_| book.with(|b| b.as_ref().is_some_and(|b| b.edit)));
+    let writes = Signal::derive(move || edits.get() && !offline.get());
+    let blocked = move || matches!(state.get(), TimetablesState::Error(c) if c == "A-403");
+    let open_one = Memo::new(move |_| {
+        let of = picked.get()?;
+        book.with(|b| b.as_ref()?.groups.iter().find(|g| g.of == of).cloned())
+    });
+    let periods = Memo::new(move |_| {
+        book.with(|b| b.as_ref().map(|b| in_year(b, &year.get())))
+            .unwrap_or_default()
+    });
+    let others = Memo::new(move |_| {
+        let of = picked.get();
+        book.with(|b| {
+            b.as_ref().is_some_and(|b| {
+                b.groups
+                    .iter()
+                    .any(|g| !g.sessions.is_empty() && Some(&g.of) != of.as_ref())
+            })
+        })
+    });
+    let add = Callback::new(move |_: ()| {
+        if let Some(g) = open_one.get_untracked() {
+            doing.class.add(&g, phone.then(|| on_day.get_untracked()));
+        }
+    });
+    let copy = Callback::new(move |_: ()| {
+        if let Some(g) = open_one.get_untracked() {
+            doing.copy_into(&g.of);
+        }
+    });
+    let open_class = Callback::new(move |c: Class| {
+        if let Some(g) = open_one.get_untracked() {
+            doing.class.edit(&g.of, &c);
+        }
+    });
+    let opens = move || writes.get().then_some(open_class);
+    let add_period = Callback::new(move |_: ()| doing.period.add(today, &year.get_untracked()));
+
+    let choices = Signal::derive(move || {
+        let lang = ui.lang.get();
+        let has = open_one.with(|g| g.as_ref().is_some_and(|g| !g.sessions.is_empty()));
+        let week = !calendar.get();
+        let edit = writes.get();
+        [
+            ("tt-copy", phone && week && edit && others.get()),
+            ("ct-export-pdf", !week || has),
+            ("ct-export-csv", !week || has),
+            ("tt-delete", week && edit && has),
+        ]
+        .into_iter()
+        .filter(|c| c.1)
+        .map(|(k, _)| (k.to_string(), t(lang, k, None)))
+        .collect::<Vec<_>>()
+    });
+    let choose = Callback::new(move |v: String| {
+        let lang = ui.lang.get_untracked();
+        let as_pdf = v == "ct-export-pdf";
+        match v.as_str() {
+            "tt-copy" => copy.run(()),
+            "tt-delete" => {
+                if let Some(g) = open_one.get_untracked() {
+                    acts.on_gone.run(Gone::Week(g.of));
+                }
+            }
+            _ if calendar.get_untracked() => {
+                periods
+                    .with_untracked(|p| export_year(lang, &year.get_untracked(), p, today, as_pdf));
+            }
+            _ => {
+                if let Some(g) = open_one.get_untracked() {
+                    export_week(lang, &g, as_pdf);
+                }
+            }
+        }
+    });
+    let options_title = Signal::derive(move || {
+        let lang = ui.lang.get();
+        if calendar.get() {
+            return year.get().parse().map(years_label).unwrap_or_default();
+        }
+        open_one.with(|g| g.as_ref().map(|g| place(lang, &g.of)).unwrap_or_default())
+    });
+    let more = move || {
+        let any = Memo::new(move |_| {
+            !choices.with(Vec::is_empty) && !(calendar.get() && periods.with(Vec::is_empty))
+        });
+        view! {
+            <Show when=move || any.get()>
+                <span class="menu-anchor wo-more ct-more">
+                    <IconButton icon=Icon::More label=tr("tt-options")
+                        on_click=Callback::new(move |_| options.update(|o| *o = !*o)) />
+                    <ChoiceMenu title=options_title value=RwSignal::new(String::new()) open=options
+                        phone=Signal::stored(phone) options=choices on_pick=choose />
+                </span>
+            </Show>
+        }
+    };
+    let offline_note = move || {
+        offline
+            .get()
+            .then(|| offline_line(ui.lang.get(), loaded_at.get()))
+    };
+    // What was just deleted, with Undo; or that it wasn't, or that a row isn't saved.
+    let notes = move || {
+        let lang = ui.lang.get();
+        if let Some(code) = doing.table.failed() {
+            let mut a = FluentArgs::new();
+            a.set("code", whole(&code));
+            let again = move |_| doing.table.again(ui.lang.get_untracked(), acts.on_row);
+            return Some(
+                view! {
+                    <p class="form-message form-message-error t-label-regular" role="alert">
+                        <IconView icon=Icon::Alert size=18 />
+                        <span>
+                            {t(lang, "tt-still-here", None)} " "
+                            <button type="button" class="link-button t-label-regular" disabled=offline
+                                on:click=again>{t(lang, "tt-again", None)}</button>
+                            ". " {t(lang, "tt-code", Some(&a))}
+                        </span>
+                    </p>
+                }
+                .into_any(),
+            );
+        }
+        if let Some(code) = doing.delete_failed.get() {
+            let mut a = FluentArgs::new();
+            a.set("code", whole(&code));
+            return Some(
+                view! {
+                    <p class="form-message form-message-error t-label-regular" role="alert">
+                        <IconView icon=Icon::Alert size=18 />
+                        <span>{t(lang, "ct-not-deleted", Some(&a))}</span>
+                    </p>
+                }
+                .into_any(),
+            );
+        }
+        let last = doing.gone.with(|g| g.last().cloned())?;
+        let mut a = FluentArgs::new();
+        a.set(
+            "name",
+            match &last {
+                Gone::Class(c, _) => c.subject.clone(),
+                Gone::Period(p) => p.name.clone(),
+                Gone::Week(g) => place(lang, g),
+            },
+        );
+        let key = match last {
+            Gone::Week(_) => "tt-week-deleted",
+            _ => "tt-deleted",
+        };
+        Some(
+            view! {
+                <p class="form-message form-message-success t-label-regular" role="status">
+                    <IconView icon=Icon::Check size=18 />
+                    <span>
+                        {t(lang, key, Some(&a))}
+                        " "
+                        <button type="button" class="link-button t-label"
+                            on:click=move |_| doing.undo(&last)>{t(lang, "settings-undo", None)}</button>
+                    </span>
+                </p>
+            }
+            .into_any(),
+        )
+    };
+
+    let switcher = move || {
+        view! { <Switcher on=calendar first="tool-timetables" second="tt-calendar" label=tr("tool-timetables") /> }
+    };
+    let list = Memo::new(move |_| {
+        let open = level.get();
+        book.with(|b| {
+            b.as_ref()
+                .map(|b| rows(b, open.as_deref()))
+                .unwrap_or_default()
+        })
+    });
+    let group_rows = move || {
+        let lang = ui.lang.get();
+        let all = list.get();
+        if all.is_empty() {
+            return view! {
+                <StateBlock icon=Icon::Workshop title=tr("tt-no-groups") body=tr("tt-no-groups-body") />
+            }
+            .into_any();
+        }
+        let all = all
+            .into_iter()
+            .map(|r| match r {
+                Row::Level(l, its) => {
+                    let name = level_name(lang, &l, &its);
+                    view! {
+                        <ListRow title=name caption=tr("tt-every-group") end=RowEnd::Chevron
+                            on_click=Callback::new(move |_| level.set(Some(l.clone()))) />
+                    }
+                    .into_any()
+                }
+                Row::One(g) => {
+                    let caption = match &g.changed {
+                        Some(d) => capital(&day(lang, d, today.year)),
+                        None => t(lang, "tt-not-yet", None),
+                    };
+                    let of = g.of.clone();
+                    let on = Signal::derive(move || !phone && picked.with(|p| p.as_ref() == Some(&of)));
+                    view! {
+                        <ListRow title=place(lang, &g.of) caption=caption selected=on end=RowEnd::Chevron
+                            on_click=Callback::new(move |_| look.pick(&g)) />
+                    }
+                    .into_any()
+                }
+            })
+            .collect_view();
+        view! { <ListCard>{all}</ListCard> }.into_any()
+    };
+    let year_options = Memo::new(move |_| {
+        let all = book.with(|b| b.as_ref().map(|b| years(b, today)).unwrap_or_default());
+        all.into_iter()
+            .map(|y| SelectOption {
+                value: y.to_string(),
+                label: years_label(y),
+            })
+            .collect::<Vec<_>>()
+    });
+    let year_rows = move || {
+        let all = year_options
+            .get()
+            .into_iter()
+            .map(|o| {
+                let v = o.value.clone();
+                let on = Signal::derive(move || year.with(|y| *y == v));
+                view! {
+                    <ListRow title=o.label selected=on end=RowEnd::Chevron
+                        on_click=Callback::new(move |_| year.set(o.value.clone())) />
+                }
+            })
+            .collect_view();
+        view! { <ListCard>{all}</ListCard> }
+    };
+    let ready = Memo::new(move |_| book.with(Option::is_some));
+    // While there is nothing to show: loading, or why not.
+    let waiting = move || {
+        let lang = ui.lang.get();
+        match state.get() {
+            TimetablesState::Error(c) if c == "A-403" => view! {
+                <StateBlock icon=Icon::Lock title=tr("tt-blocked") body=whole(&t(lang, "people-blocked-body", None)) />
+            }
+            .into_any(),
+            TimetablesState::Error(code) => not_loaded(lang, "tt-error", code, on_retry),
+            _ => view! {
+                <div class="ct-loading" role="status" aria-label=tr("tt-loading")>
+                    {(0..6).map(|_| view! { <SkeletonRow /> }).collect_view()}
+                </div>
+            }
+            .into_any(),
+        }
+    };
+
+    let empty_week = move |g: &Group| {
+        let lang = ui.lang.get();
+        let mut a = FluentArgs::new();
+        a.set("name", place(lang, g));
+        // How to begin is for whoever can.
+        let body = match (edits.get(), others.get()) {
+            (false, _) => String::new(),
+            (true, true) => t(lang, "tt-none-body", None),
+            (true, false) => t(lang, "tt-none-first", None),
+        };
+        view! { <StateBlock icon=Icon::Workshop title=t(lang, "tt-none", Some(&a)) body=body /> }
+    };
+    // The year's periods, and which weeks are odd.
+    let year_body = move || {
+        let lang = ui.lang.get();
+        let all = periods.get();
+        let odd = book.with(|b| b.as_ref().is_some_and(|b| odd_week(&b.odd_from, today)));
+        let none = all.is_empty().then(|| {
+            let mut a = FluentArgs::new();
+            a.set("years", year.get().parse().map(years_label).unwrap_or_default());
+            let body = if edits.get() { t(lang, "tt-no-dates-body", None) } else { String::new() };
+            view! { <StateBlock icon=Icon::Workshop title=t(lang, "tt-no-dates", Some(&a)) body=body /> }
+        });
+        let press = writes.get();
+        let some = (!all.is_empty()).then(|| {
+            let all = all
+                .into_iter()
+                .map(|p| {
+                    let when = dates(lang, &p);
+                    let line = match for_whom(lang, &p) {
+                        Some(w) => [when, w].sentences(),
+                        None => when,
+                    };
+                    let name = p.name.clone();
+                    if press {
+                        view! {
+                            <ListRow title=name caption=line end=RowEnd::Chevron
+                                on_click=Callback::new(move |_| doing.period.edit(&p)) />
+                        }
+                        .into_any()
+                    } else {
+                        view! { <ReadRow title=name caption=line /> }.into_any()
+                    }
+                })
+                .collect_view();
+            let line = t(lang, if odd { "tt-now-odd" } else { "tt-now-even" }, None);
+            let count = if press {
+                view! {
+                    <ListRow title=tr("tt-odd-even") caption=line end=RowEnd::Chevron
+                        on_click=Callback::new(move |_| doing.count_weeks(odd)) />
+                }
+                .into_any()
+            } else {
+                view! { <ReadRow title=t(lang, "tt-odd-even", None) caption=line /> }.into_any()
+            };
+            view! {
+                <ListCard>{all}</ListCard>
+                <ListCard>{count}</ListCard>
+            }
+        });
+        view! { {none} {some} }
+    };
+    let sheets = move || {
+        view! { <TimetableSheets doing=doing acts=acts book=book phone=phone offline=offline today=today /> }
+    };
+
+    if phone {
+        return view! {
+            <div class="ct tt ct-phone">
+                {move || {
+                    let one = open_one.with(|g| g.as_ref().map(|g| g.of.clone())).filter(|_| !calendar.get());
+                    if let Some(of) = one {
+                        let name = place(ui.lang.get(), &of);
+                        return view! {
+                            <div class="auth-nav give-nav ct-nav">
+                                <IconButton icon=Icon::Back label=tr("go-back")
+                                    on_click=Callback::new(move |_| picked.set(None)) />
+                                <span class="ct-nav-end">
+                                    {move || edits.get().then(|| view! {
+                                        <Button label=tr("ct-add") kind=ButtonKind::Quiet disabled=offline on_click=add />
+                                    })}
+                                    {more}
+                                </span>
+                            </div>
+                            <div class="ct-page">
+                                <h1 class="t-title tt-name">{name}</h1>
+                                {offline_note}
+                                {notes}
+                                {move || {
+                                    let g = open_one.get()?;
+                                    if g.sessions.is_empty() {
+                                        return Some(empty_week(&g.of).into_any());
+                                    }
+                                    let days = week_days(&g.sessions);
+                                    let d = on_day.get();
+                                    let its = g.sessions.into_iter().filter(|c| c.day == d).collect::<Vec<_>>();
+                                    Some(view! {
+                                        <DayBoxes value=on_day days=days />
+                                        <DayList sessions=its on_open=opens() />
+                                    }.into_any())
+                                }}
+                            </div>
+                        }
+                        .into_any();
+                    }
+                    view! {
+                        <div class="auth-nav give-nav ct-nav">
+                            <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
+                            <span class="ct-nav-end">
+                                {move || (calendar.get() && edits.get()).then(|| view! {
+                                    <Button label=tr("ct-add") kind=ButtonKind::Quiet disabled=offline on_click=add_period />
+                                })}
+                                {move || calendar.get().then(more)}
+                            </span>
+                        </div>
+                        <div class="ct-page">
+                            <h1 class="t-large-title">{tr("tool-timetables")}</h1>
+                            {offline_note}
+                            <Show when=move || !blocked()>{switcher}</Show>
+                            {notes}
+                            {move || if !ready.get() {
+                                waiting().into_any()
+                            } else if calendar.get() {
+                                view! {
+                                    <Show when=move || year_options.with(|y| y.len() > 1)>
+                                        <Select label=tr("of-year") options=year_options value=year />
+                                    </Show>
+                                    {year_body}
+                                }.into_any()
+                            } else {
+                                group_rows().into_any()
+                            }}
+                        </div>
+                    }
+                    .into_any()
+                }}
+                {sheets()}
+            </div>
+        }
+        .into_any();
+    }
+
+    let week_of = Memo::new(move |_| {
+        open_one.with(|g| g.as_ref().map(|g| (g.of.clone(), g.sessions.is_empty())))
+    });
+    let pane = move || {
+        ui.lang.track();
+        if matches!(state.get(), TimetablesState::Loading) {
+            return Some(view! {
+                <Inspector><div class="ct-pane"><SkeletonCard /><SkeletonCard /></div></Inspector>
+            }.into_any());
+        }
+        if !ready.get() {
+            return None;
+        }
+        if calendar.get() {
+            return Some(view! {
+                <Inspector>
+                    <div class="ct-pane tt-pane">
+                        {notes}
+                        <div class="tt-top">
+                            <h2 class="t-title">{move || year.get().parse().map(years_label).unwrap_or_default()}</h2>
+                            {move || edits.get().then(|| view! {
+                                <Button label=tr("tt-add-period") kind=ButtonKind::Secondary disabled=offline on_click=add_period />
+                            })}
+                            {more}
+                        </div>
+                        {year_body}
+                    </div>
+                </Inspector>
+            }.into_any());
+        }
+        let (of, empty) = week_of.get()?;
+        let name = place(ui.lang.get_untracked(), &of);
+        let body = if empty && !sheet.get() {
+            empty_week(&of).into_any()
+        } else {
+            let its = Group::clone(&of);
+            view! {
+                {move || {
+                    let mine = |p: &Period| {
+                        p.level.as_ref().is_none_or(|l| *l == its.level) && (p.group.is_none() || p.group == its.group)
+                    };
+                    let now = book.with(|b| b.as_ref().map(|b| in_year(b, &year_of(today).to_string())).unwrap_or_default());
+                    let now: Vec<_> = now.into_iter().filter(mine).collect();
+                    (!now.is_empty()).then(|| view! { <Strip periods=now today=today /> })
+                }}
+                <p class="t-caption tt-about">{tr("tt-about-week")}</p>
+                {move || if sheet.get() {
+                    view! { <Table table=doing.table week=open_one writes=writes acts=acts typing=typing /> }.into_any()
+                } else {
+                    let sessions = open_one.get().map(|g| {
+                        let mut all = g.sessions;
+                        doing.table.over(&g.of, &mut all);
+                        all
+                    }).unwrap_or_default();
+                    view! { <Week sessions=sessions on_open=opens() /> }.into_any()
+                }}
+            }
+            .into_any()
+        };
+        Some(view! {
+            <Inspector>
+                <div class="ct-pane tt-pane">
+                    {notes}
+                    <div class="tt-top">
+                        <h2 class="t-title">{name}</h2>
+                        {move || edits.get().then(|| view! {
+                            <Show when=move || others.get()>
+                                <Button label=tr("tt-copy") kind=ButtonKind::Quiet disabled=offline on_click=copy />
+                            </Show>
+                            // With nothing yet, adding is the one thing to do.
+                            <Button label=tr("tt-add") disabled=offline on_click=add
+                                kind=if empty { ButtonKind::Primary } else { ButtonKind::Secondary } />
+                        })}
+                        {more}
+                    </div>
+                    <Show when=move || !empty || edits.get()>
+                        <Switcher on=sheet first="tt-week" second="tt-sheet" label=tr("tool-timetables") />
+                    </Show>
+                    {body}
+                </div>
+            </Inspector>
+        }.into_any())
+    };
+    view! {
+        <div class="ct tt pc-main" on:click=move |ev| if on_empty(&ev) { options.set(false) }>
+            <section class="list-pane ct-list tt-list">
+                <h1 class="t-title">{tr("tool-timetables")}</h1>
+                {offline_note}
+                <Show when=move || !blocked()>{switcher}</Show>
+                {move || if !ready.get() {
+                    waiting().into_any()
+                } else if calendar.get() {
+                    year_rows().into_any()
+                } else {
+                    group_rows().into_any()
+                }}
+            </section>
+            {pane}
+            {sheets()}
+        </div>
+    }
+    .into_any()
+}
+
+/// A row that only reads: nothing to press.
+#[component]
+fn ReadRow(title: String, caption: String) -> impl IntoView {
+    view! {
+        <div class="row">
+            <span class="row-text">
+                <span class="row-title t-body">{title}</span>
+                <span class="row-caption t-caption">{caption}</span>
+            </span>
+        </div>
+    }
+}
+
+/// The sample week of the debug page: Figma's.
+fn sample(lang: Lang, calendar: bool) -> Book {
+    let say = |en: &str, fr: &str, ar: &str| {
+        match lang {
+            Lang::En => en,
+            Lang::Fr => fr,
+            Lang::Ar => ar,
+        }
+        .to_string()
+    };
+    let class = |id: &str, day, from: &str, to: &str, subject, kind, room: String| Class {
+        id: id.into(),
+        day,
+        from: from.into(),
+        to: to.into(),
+        subject,
+        kind: Some(kind),
+        room: Some(room),
+        weeks: if id == "micro" {
+            Weeks::Odd
+        } else {
+            Weeks::Every
+        },
+    };
+    let amphi = |l: &str| match lang {
+        Lang::Ar => format!("المدرج {l}"),
+        _ => format!("Amphi {l}"),
+    };
+    let lab = |n: u8| {
+        say(
+            &format!("Lab {n}"),
+            &format!("TP {n}"),
+            &format!("المخبر {n}"),
+        )
+    };
+    let week = vec![
+        class(
+            "analog",
+            1,
+            "08:00",
+            "09:30",
+            say(
+                "Analog electronics",
+                "Électronique analogique",
+                "الإلكترونيك التماثلي",
+            ),
+            Kind::Lecture,
+            amphi("B"),
+        ),
+        class(
+            "signals",
+            1,
+            "09:40",
+            "11:10",
+            say("Signals", "Signaux", "الإشارات"),
+            Kind::Tutorial,
+            "A12".into(),
+        ),
+        class(
+            "digital",
+            2,
+            "08:00",
+            "11:00",
+            say(
+                "Digital electronics",
+                "Électronique numérique",
+                "الإلكترونيك الرقمي",
+            ),
+            Kind::Lab,
+            lab(3),
+        ),
+        class(
+            "maths",
+            3,
+            "13:00",
+            "14:30",
+            say("Maths 3", "Maths 3", "رياضيات 3"),
+            Kind::Lecture,
+            amphi("A"),
+        ),
+        class(
+            "micro",
+            4,
+            "09:40",
+            "12:50",
+            say("Microcontrollers", "Microcontrôleurs", "المتحكمات الدقيقة"),
+            Kind::Lab,
+            lab(2),
+        ),
+        class(
+            "english",
+            5,
+            "08:00",
+            "09:30",
+            say("English", "Anglais", "الإنجليزية"),
+            Kind::Tutorial,
+            "B07".into(),
+        ),
+    ];
+    let group = |level: &str, group: &str, changed: Option<&str>| GroupWeek {
+        of: Group {
+            level: level.into(),
+            group: Some(group.into()),
+        },
+        gone: false,
+        changed: changed.map(String::from),
+        sessions: if changed.is_some() {
+            week.clone()
+        } else {
+            Vec::new()
+        },
+    };
+    let mut groups: Vec<_> = (1..=6)
+        .map(|n| group("L1", &n.to_string(), Some("2026-10-04")))
+        .collect();
+    groups.extend([
+        group("L2", "1", Some("2026-10-04")),
+        group("L2", "2", Some("2026-10-04")),
+        group("L3", "2", Some("2026-10-04")),
+        group("L3", "1", None),
+        group(
+            "M1",
+            &say("automation", "automatique", "الآلية"),
+            Some("2026-10-05"),
+        ),
+        group(
+            "M2",
+            &say("electronics", "électronique", "الإلكترونيك"),
+            Some("2026-10-05"),
+        ),
+    ]);
+    let period = |id: &str, name: String, from: &str, to: &str, kind| Period {
+        id: id.into(),
+        name,
+        from: from.into(),
+        to: to.into(),
+        kind,
+        about: id == "ramadan",
+        ..Period::default()
+    };
+    let holiday = PeriodKind::None;
+    let mut periods = vec![
+        period(
+            "autumn",
+            say("Autumn holiday", "Vacances d’automne", "عطلة الخريف"),
+            "2026-10-31",
+            "2026-11-07",
+            holiday,
+        ),
+        period(
+            "winter",
+            say("Winter holidays", "Vacances d’hiver", "عطلة الشتاء"),
+            "2026-12-18",
+            "2027-01-02",
+            holiday,
+        ),
+        period(
+            "tests",
+            say(
+                "Tests, semester 1",
+                "Contrôles, semestre 1",
+                "الفروض، السداسي 1",
+            ),
+            "2027-01-03",
+            "2027-01-07",
+            PeriodKind::Exams,
+        ),
+        period(
+            "exams",
+            say(
+                "Exams, semester 1",
+                "Examens, semestre 1",
+                "امتحانات السداسي 1",
+            ),
+            "2027-01-17",
+            "2027-01-28",
+            PeriodKind::Exams,
+        ),
+        period(
+            "break",
+            say(
+                "Semester break",
+                "Vacances de fin de semestre",
+                "عطلة ما بين السداسيين",
+            ),
+            "2027-01-31",
+            "2027-02-04",
+            holiday,
+        ),
+        period(
+            "ramadan",
+            say("Ramadan", "Ramadan", "رمضان"),
+            "2027-02-08",
+            "2027-03-09",
+            PeriodKind::Mark,
+        ),
+        period(
+            "spring",
+            say("Spring holidays", "Vacances de printemps", "عطلة الربيع"),
+            "2027-03-18",
+            "2027-04-03",
+            holiday,
+        ),
+        period(
+            "exams2",
+            say(
+                "Exams, semester 2",
+                "Examens, semestre 2",
+                "امتحانات السداسي 2",
+            ),
+            "2027-05-23",
+            "2027-06-03",
+            PeriodKind::Exams,
+        ),
+        period(
+            "old",
+            say("Winter holidays", "Vacances d’hiver", "عطلة الشتاء"),
+            "2025-12-18",
+            "2026-01-03",
+            holiday,
+        ),
+    ];
+    // Figma's strip and its calendar don't list the same ones.
+    periods.retain(|p| match calendar {
+        true => p.id != "autumn",
+        false => p.id != "tests" && p.id != "break",
+    });
+    Book {
+        edit: true,
+        odd_from: "2026-08-29".into(),
+        groups,
+        periods,
+    }
+}
+
+/// The debug page `#timetables-…`: every state with samples.
+#[component]
+pub fn TimetablesPreview(state: String) -> impl IntoView {
+    use crate::screens::shell::{PcShell, Tool, use_pc};
+    let ui = expect_context::<Ui>();
+    let lang = ui.lang.get_untracked();
+    let pc = use_pc().get_untracked();
+    let today = Day {
+        year: 2026,
+        month: 12,
+        day: 12,
+    };
+    let is = |all: &[&str]| all.contains(&state.as_str());
+    let calendar = is(&[
+        "year",
+        "yearoptions",
+        "period",
+        "changeperiod",
+        "noname",
+        "oddeven",
+        "nodates",
+        "perioddeleted",
+    ]);
+    let mut book = sample(lang, calendar);
+    let look = Look::new(today);
+    look.calendar.set(calendar);
+    let doing = Doing::new();
+    let of = |n: &str| {
+        let mut all = book.groups.iter();
+        all.find(|g| g.of.level == "L3" && g.of.group.as_deref() == Some(n))
+            .cloned()
+    };
+    let (full, empty) = (of("2"), of("1"));
+    if is(&["nodates"]) {
+        book.periods.retain(|p| p.id == "old");
+    }
+    if is(&["readonly", "readonlysheet"]) {
+        book.edit = false;
+    }
+    if is(&["nogroups"]) {
+        book.groups.clear();
+    }
+    let list = is(&["full", "offline", "readonly"]) && !pc;
+    if !calendar && !list && !is(&["loading", "error", "blocked", "nogroups"]) {
+        let g = if is(&["empty"]) { &empty } else { &full };
+        if let Some(g) = g {
+            look.pick(g);
+            look.level.set(None);
+        }
+    }
+    if let Some(g) = &full {
+        if is(&["sheet", "typing", "badrow", "readonlysheet"]) {
+            look.sheet.set(true);
+        }
+        match state.as_str() {
+            "typing" => doing.table.sample(lang, g, None),
+            "badrow" => doing.table.sample_wrong(lang, g),
+            "notsaved" => doing.table.sample(lang, g, Some("D-500")),
+            "deleted" => {
+                if let Some(c) = g.sessions.iter().find(|c| c.id == "signals") {
+                    doing.gone.set(vec![Gone::Class(c.clone(), g.of.clone())]);
+                }
+            }
+            "weekdeleted" => doing.gone.set(vec![Gone::Week(g.of.clone())]),
+            "notdeleted" => doing.delete_failed.set(Some("D-500".into())),
+            _ => {}
+        }
+    }
+    if is(&["perioddeleted"])
+        && let Some(p) = book.periods.iter().find(|p| p.id == "ramadan")
+    {
+        doing.gone.set(vec![Gone::Period(p.clone())]);
+    }
+    show_sample(lang, doing, &book, &state);
+    let offline = is(&["offline"]);
+    let shown = match state.as_str() {
+        "loading" => TimetablesState::Loading,
+        "error" => TimetablesState::Error("D-503".into()),
+        "blocked" => TimetablesState::Error("A-403".into()),
+        _ => TimetablesState::Ready(book),
+    };
+    let nothing = Callback::new(|_: ()| ());
+    let acts = Acts {
+        on_class: nothing,
+        on_period: nothing,
+        on_copy: Callback::new(|_| ()),
+        on_count: Callback::new(|_| ()),
+        on_gone: Callback::new(|_| ()),
+        on_row: Callback::new(|_| ()),
+    };
+    let screen = view! {
+        <Timetables state=Signal::stored(shown) look=look today=today phone=!pc offline=offline
+            loaded_at=Signal::stored(offline.then(|| "09:40".to_string()))
+            on_retry=nothing on_back=nothing doing=doing acts=acts
+            options_open=is(&["options", "yearoptions"]) typing=is(&["typing"]) />
+    };
+    if !pc {
+        return screen.into_any();
+    }
+    view! {
+        <PcShell expanded=RwSignal::new(true)
+            tools=Signal::stored(vec![Tool::People, Tool::WorkshopManagement, Tool::CheckIn, Tool::Media, Tool::Logistics, Tool::Timetables])
+            selected=RwSignal::new("timetables")>
+            {screen}
+        </PcShell>
+    }
+    .into_any()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn d(s: &str) -> Day {
+        Day::parse(s).unwrap()
+    }
+
+    #[test]
+    fn a_week_starts_on_saturday() {
+        assert_eq!(day_name(Lang::En, 0), "Sat");
+        assert_eq!(day_name(Lang::En, 6), "Fri");
+        assert_eq!(day_name(Lang::Ar, 2), "الإثنين");
+        let week = |day| {
+            week_days(&[Class {
+                day,
+                ..Class::default()
+            }])
+        };
+        assert_eq!(week(1), [0, 1, 2, 3, 4, 5]);
+        assert_eq!(week(6).len(), 7);
+    }
+
+    #[test]
+    fn odd_and_even_weeks_change_on_saturday() {
+        let odd = |day: &str| odd_week("2026-08-29", d(day));
+        assert!(odd("2026-08-29") && odd("2026-09-04"));
+        assert!(!odd("2026-09-05") && !odd("2026-12-12"));
+        // Before it too.
+        assert!(!odd("2026-08-28") && odd("2026-08-21"));
+    }
+
+    #[test]
+    fn a_level_shows_its_groups_until_all_are_uploaded() {
+        let book = sample(Lang::En, false);
+        assert_eq!(rows(&book, None).len(), 1 + 6);
+        // Opened, each of its groups has a row.
+        assert_eq!(rows(&book, Some("L1")).len(), 6 + 6);
+        let name =
+            |lang| level_name(lang, "L1", &book.groups[..6]).replace(['\u{2068}', '\u{2069}'], "");
+        assert_eq!(name(Lang::En), "L1, groups 1 to 6");
+        assert_eq!(name(Lang::Fr), "L1, groupes 1 à 6");
+    }
+
+    #[test]
+    fn dates_say_the_month_once() {
+        let book = sample(Lang::En, true);
+        let says = |id: &str, lang| {
+            let p = book.periods.iter().find(|p| p.id == id).unwrap();
+            dates(lang, p).replace(['\u{2068}', '\u{2069}'], "")
+        };
+        assert_eq!(says("tests", Lang::En), "Sun 3 to Thu 7 Jan");
+        assert_eq!(says("winter", Lang::En), "Fri 18 Dec to Sat 2 Jan");
+        assert_eq!(says("ramadan", Lang::En), "About Mon 8 Feb to Tue 9 Mar");
+    }
+
+    #[test]
+    fn sessions_at_the_same_time_share_the_day() {
+        let c = |from: &str, to: &str| Class {
+            from: from.into(),
+            to: to.into(),
+            ..Class::default()
+        };
+        let day = [
+            c("08:00", "09:30"),
+            c("08:00", "11:00"),
+            c("09:40", "11:10"),
+            c("13:00", "14:30"),
+        ];
+        assert_eq!(beside(&day), [(0, 2), (1, 2), (0, 2), (0, 1)]);
+    }
+
+    #[test]
+    fn periods_go_on_the_first_line_with_room() {
+        let book = sample(Lang::En, false);
+        let all = bars(&in_year(&book, "2026"), 2026, 756.0);
+        let lines: Vec<_> = all.iter().map(|b| b.line).collect();
+        assert_eq!(lines, [0, 0, 1, 0, 0, 0]);
+        assert!(all.iter().all(|b| b.start >= 0.0 && b.start < 1.0));
+    }
+
+    #[test]
+    fn a_room_that_says_it_isn_t_said_twice() {
+        let mut c = Class {
+            kind: Some(Kind::Lab),
+            room: Some("Lab 3".into()),
+            ..Class::default()
+        };
+        assert_eq!(class_line(Lang::En, &c), "Lab 3");
+        c.room = Some("A12".into());
+        c.weeks = Weeks::Odd;
+        assert_eq!(class_line(Lang::En, &c), "Lab, A12, odd weeks");
+        assert_eq!(
+            slug(&Group {
+                level: "L3".into(),
+                group: Some("2".into())
+            }),
+            "l3-2"
+        );
+    }
+}

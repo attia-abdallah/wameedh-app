@@ -16,6 +16,9 @@ pub enum Place {
     Person(String),
     Contact(String),
     Paper(String),
+    /// A group's timetable, by its name: "l3-2".
+    Timetable(String),
+    YearCalendar,
     /// A workshop in Workshop management.
     Draft(String),
     WorkshopArchive,
@@ -89,6 +92,8 @@ impl Place {
             ["people", p] => Place::Person(id(p)?),
             ["contacts", c] => Place::Contact(id(c)?),
             ["official-papers", p] => Place::Paper(id(p)?),
+            ["timetables", "year"] => Place::YearCalendar,
+            ["timetables", g] => Place::Timetable(id(g)?),
             ["workshop-management", "archive"] => Place::WorkshopArchive,
             ["workshop-management", w] => Place::Draft(id(w)?),
             ["me", "tickets"] => Place::Tickets,
@@ -124,6 +129,8 @@ impl Place {
             Place::Person(id) => format!("/people/{id}"),
             Place::Contact(id) => format!("/contacts/{id}"),
             Place::Paper(id) => format!("/official-papers/{id}"),
+            Place::Timetable(g) => format!("/timetables/{g}"),
+            Place::YearCalendar => "/timetables/year".into(),
             Place::Draft(id) => format!("/workshop-management/{id}"),
             Place::WorkshopArchive => "/workshop-management/archive".into(),
             Place::Album(id) => format!("/media/{id}"),
@@ -156,6 +163,7 @@ impl Place {
             Place::Person(_) => Some(Tool::People),
             Place::Contact(_) => Some(Tool::Contacts),
             Place::Paper(_) => Some(Tool::OfficialPapers),
+            Place::Timetable(_) | Place::YearCalendar => Some(Tool::Timetables),
             Place::Draft(_) | Place::WorkshopArchive => Some(Tool::WorkshopManagement),
             Place::Album(_)
             | Place::AllPictures
@@ -213,6 +221,8 @@ mod tests {
             Place::Person(id()),
             Place::Contact(id()),
             Place::Paper(id()),
+            Place::Timetable("l3-2".into()),
+            Place::YearCalendar,
             Place::Draft(id()),
             Place::WorkshopArchive,
             Place::Album(id()),
