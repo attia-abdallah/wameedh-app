@@ -2312,6 +2312,11 @@ ct-a-note = Une note
 ct-your-note = Ta note, { $day }
 ct-remove = Retirer { $name }
 ct-nobody = Personne
+ct-find-reader = Nom, nom d’utilisateur, matricule ou titre
+ct-everyone = Tous les titulaires
+ct-find-group = Trouver ou ajouter un groupe
+ct-new-group = Ajouter « { $name } »
+ct-new-group-who = Qui peut le lire se choisit dans Groupes
 ct-form-offline = Tu es hors ligne. Ce que tu écris reste ici ; enregistre à ton retour en ligne
 ct-not-saved = Non enregistré. Tout ce que tu as écrit est toujours là. Réessaie. Erreur { $code }
 

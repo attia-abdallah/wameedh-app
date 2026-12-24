@@ -18,9 +18,9 @@ Read this first. Short on purpose; the main session updates it at every commit, 
 ## Being built now
 | Who | Phase, screen | Branch | Folder |
 |---|---|---|---|
-| Main session | Your pictures and videos (P8.10, R127), from Me: being checked and pushed, its migration `20261228010000_my_pictures` applied once the online checks pass. Next: phase 5's French and Frostlight checks and its Figma leftovers | `main` | the main folder |
+| Main session | Your pictures and videos (P8.10, R127) and agent B's contacts work: being pushed; then migrations `20261228010000_my_pictures` and `20261230130000_contacts_titles_and_groups`, applied once the online checks pass. Next: phase 5's French and Frostlight checks and its Figma leftovers | `main` | the main folder |
 | Agent A | Phase 9, Logistics: started 23 Dec, P9.01 Inventory checked and approved, the item page, adding and editing and categories are built, last checks running; then the inventory is merged | `worktree-agent-a70395a2a8cbb73a7` | `.claude/worktrees/agent-a70395a2a8cbb73a7` |
-| Agent B | Phase 7: Contacts is live. Now sharing a contact with a title and writing a new group from the form (abdallah, 24 Dec), merged by themselves; then Archive, Timetables; tasks, meetings, Inbox (P2.14) last | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
+| Agent B | Phase 7: Contacts is live; sharing with a title and writing a new group are merged. Now Archive (P7.07, P7.08), then Timetables; tasks, meetings, Inbox (P2.14) last | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
 
 Migration dates: main 24 to 29 Dec 2026, agent B 30 Dec, agent A 31 Dec (`2026MMDD…`). Database test numbers: main 100 and up, agent A 80 to 89, agent B 90 to 99. Dev server ports: main 1420, agent A 1430, agent B 1440.
 

@@ -134,7 +134,11 @@ fn answers(
             .iter()
             .map(|p| {
                 let label = match &p.username {
-                    Some(u) => format!("{}\n@{u}", p.name),
+                    Some(u) => format!(
+                        "{}\n{}",
+                        p.name,
+                        crate::screens::contacts::ltr(&format!("@{u}"))
+                    ),
                     None => p.name.clone(),
                 };
                 (p.id.clone(), label)

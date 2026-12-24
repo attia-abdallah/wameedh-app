@@ -2370,6 +2370,11 @@ ct-a-note = ملاحظة
 ct-your-note = ملاحظتك، { $day }
 ct-remove = إزالة { $name }
 ct-nobody = لا أحد
+ct-find-reader = الاسم أو اسم المستخدم أو رقم التسجيل أو اللقب
+ct-everyone = كل من يحمل هذا اللقب
+ct-find-group = ابحث عن مجموعة أو أضفها
+ct-new-group = أضف «{ $name }»
+ct-new-group-who = من يقرؤها يُحدَّد في المجموعات
 ct-form-offline = أنت غير متصل. ما تكتبه يبقى هنا؛ احفظه حين يعود الاتصال
 ct-not-saved = لم يُحفظ. كل ما كتبته ما زال هنا. حاول مجددًا. الخطأ { $code }
 

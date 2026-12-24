@@ -411,6 +411,14 @@ Forms that open in the middle of the window on PC were smaller than in Figma. Th
 
 **Waiting on Figma:** its IBM Plex Sans font fails to load on and off, so four sets of drawings wait: the clock on PC, groups on the phone and in Arabic, picked people in Arabic and Frostlight, and the ticket in its other languages and theme.
 
+## To review: contacts shared with titles, and your own groups (you, 24 Dec)
+- **Shared with, on a contact, finds titles too** ("Media team, Everyone with this title"). Whoever holds the title reads that contact and its files, from the day they get the title to the day they lose it. Reading only, as with a person. A title held for one workshop doesn't count, and titles with every power aren't listed, since they read everything already.
+- **Groups aren't only the four:** type in the Groups box of the form and the last row is Add "Alumni". It is made when the contact is saved, and nothing is left behind if saving fails. A name that exists already is that group. The four can be renamed and deleted in ⋯, Groups.
+- **Only you (the app admin) can write a new group,** because a group decides who reads its contacts. A new one is read by no title until you choose them in Groups. Say so if others should be able to.
+- **Fixed on the way:** in the phone list where you pick people for an audience, rows are as tall as drawn, and usernames read correctly in Arabic (the @ was on the wrong side).
+- **Not tried yet:** with real accounts, on a real phone.
+- **To decide:** the same choice of titles for Media's "Specific people". Say if you want it.
+
 ## To review: Your pictures and videos, built (P8.10, 24 Dec)
 Me has a new row, "Your pictures and videos", with how many there are. It opens everything you're tagged in, album by album, newest first; All, Pictures or Videos; a picture opens as it does in Media, and going back returns you to where you were.
 - **Only what that person may see.** A hidden picture never shows here, not even to the media team, and one shared with certain people shows only to them.
