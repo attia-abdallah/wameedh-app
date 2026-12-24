@@ -2104,6 +2104,7 @@ tg-done = Terminé
 tg-added = { $name } sur la photo
 tg-waits = Ajouté. L’équipe médias vérifie le nom avant qu’il s’affiche
 tg-failed = L’identification n’a pas été enregistrée. Réessaie. Erreur { $code }
+tg-off-this = Retirer de cette photo
 tg-remove = Retirer { $name } de la photo
 gn-count = { $n ->
     [one] 1 nom tapé par des invités

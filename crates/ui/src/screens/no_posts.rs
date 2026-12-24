@@ -54,7 +54,7 @@ pub fn row_line(lang: Lang, n: &NoPosts) -> String {
 }
 
 /// "Told the media team during session 2. Set by Rania Saidi, Tue 8 Dec".
-fn set_line(lang: Lang, n: &NoPosts) -> String {
+pub(crate) fn set_line(lang: Lang, n: &NoPosts) -> String {
     let by = n.set_by.as_ref().map(|who| {
         let mut a = FluentArgs::new();
         a.set("who", who.clone());

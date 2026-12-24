@@ -419,7 +419,10 @@ The first screen of phase 5 (P5.11): the list of people who don't want to be in 
 - The search shows only names and usernames, never the phone, email or student ID it matched, and needs 3 letters or 4 digits.
 - In Arabic and French, two lines avoid guessing if someone is a man or a woman: "added" (French says "est sur la liste") and "set by" (Arabic says "بواسطة"). Figma's drawings use the feminine for Meriem and Rania.
 
-**Not there yet:** opening it from a tagged person on a picture waits for the picture page.
+**From a picture (24 Dec):** press the note "Amina Belkacem doesn't want to appear in posts", or a name in "People on the picture", and that person's sheet opens: the switch, who said it and when, and "Take off this picture". The same in Review.
+- Turning it on for someone asks for the reason, as in the list. Only those who may change it (the pictures or people edit power) can press; the others see the note as before.
+- Changed in Figma: a small arrow on that note, in every picture and review frame, so it's clear it opens; and the Arabic button says "أزل من هذه الصورة", which fits anyone.
+- To see: `#picture-person`, `#picture-person-phone`, `#picture-person-ar-phone`. Checked with sample answers only, not on a real picture.
 
 ## To review: the application's status, built (21 Dec)
 After applying, **See status** on the workshop page (or **See my application** right after sending) shows where it stands down the copper trace, with Withdraw my application at the foot. Debug pages: `#st-full`, `#st-waiting`, `#st-withdrawing`, `#st-withdrawn`, `#st-accepted`, `#st-declined`, `#st-offline` (add `-phone`).

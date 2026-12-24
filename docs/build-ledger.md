@@ -590,7 +590,7 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.11 Don't want to appear in posts | change one | phone | 175:101421 | yes | 22 Dec: `#np-change-phone`. Saving with the switch still on changes nothing, so who set it stays. 24 Dec: rebuilt as redrawn |
 | P5.11 Don't want to appear in posts | error | phone | 175:101471 | yes | 22 Dec: `#np-error-phone`. The sheet closes so the message shows; what was typed stays for another try |
 | P5.11 Don't want to appear in posts | empty | phone | 175:101531 | yes | 22 Dec: `#np-empty-phone` |
-| P5.11 Don't want to appear in posts | from a tagged person | phone | 175:101564 | no | waits for the picture page (tags), phase 5 |
+| P5.11 Don't want to appear in posts | from a tagged person | phone | 175:101564 | yes, 24 Dec | `#picture-person-phone`, ar and fr; a dialog on PC, `#picture-person`; also from Review |
 | P5.11 Don't want to appear in posts | full | pc | 175:101613 | yes | 22 Dec: `#np-full`. 24 Dec: rebuilt as redrawn, beside the album list |
 | P5.11 Don't want to appear in posts | add | pc | 175:102073 | yes | 22 Dec: `#np-find`, `#np-reason`. 24 Dec: rebuilt as redrawn, beside the album list |
 | P5.12 Filter | choosing | phone, pc | 177:21851 / 177:22185 | yes | 23 Dec: `#album-filter`, `-ar`; compared. Clear and Show stay in sight at the bottom of the phone sheet |

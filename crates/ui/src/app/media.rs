@@ -14,10 +14,11 @@ use crate::screens::media::{
 };
 use crate::screens::media_export::{ExportOf, Exporting};
 use crate::screens::media_search::{FoundState, PictureResults};
-use crate::screens::no_posts::{Finder, NoPostsNote, NoPostsScreen, NoPostsState};
+use crate::screens::no_posts::{Finder, NoPostsChange, NoPostsNote, NoPostsScreen, NoPostsState};
 use crate::screens::picture::{PictureScreen, PictureState, Pictures, Said, write};
 use crate::screens::review::{Mark, ReviewScreen, ReviewState, Reviews};
 use crate::screens::shell::Tool;
+use crate::screens::tagged_person::Wishes;
 use crate::screens::tagging::{Tag, TagAnswer, Tagging};
 use crate::screens::upload_media::{FormState, Step, UploadMedia, Uploads};
 use crate::screens::video::Originals;
@@ -120,35 +121,33 @@ pub fn start(
     answer(account, ms.finder, move || {
         account.powers.with(|p| p.sees("search_by_person"))
     });
-    let np_save = Callback::new(
-        move |(id, on, why): crate::screens::no_posts::NoPostsChange| {
-            np_busy.set(true);
-            np_note.set(None);
-            let name = np_finder
-                .found
-                .get_untracked()
-                .into_iter()
-                .find(|p| p.id == id)
-                .map(|p| p.name);
-            leptos::task::spawn_local(async move {
-                let Ok((supa, s)) = account.server() else {
-                    np_note.set(Some(NoPostsNote::Failed("D-503".into())));
-                    np_busy.set(false);
-                    return;
-                };
-                match supa.set_no_posts(&s, &id, on, &why).await {
-                    Ok(()) => {
-                        np_note.set(name.filter(|_| on).map(NoPostsNote::Added));
-                        if let Ok(list) = supa.no_posts_list(&s).await {
-                            np_state.set(NoPostsState::Ready(list));
-                        }
-                    }
-                    Err(code) => np_note.set(Some(NoPostsNote::Failed(code.as_str().into()))),
-                }
+    let np_save = Callback::new(move |(id, on, why): NoPostsChange| {
+        np_busy.set(true);
+        np_note.set(None);
+        let name = np_finder
+            .found
+            .get_untracked()
+            .into_iter()
+            .find(|p| p.id == id)
+            .map(|p| p.name);
+        leptos::task::spawn_local(async move {
+            let Ok((supa, s)) = account.server() else {
+                np_note.set(Some(NoPostsNote::Failed("D-503".into())));
                 np_busy.set(false);
-            });
-        },
-    );
+                return;
+            };
+            match supa.set_no_posts(&s, &id, on, &why).await {
+                Ok(()) => {
+                    np_note.set(name.filter(|_| on).map(NoPostsNote::Added));
+                    if let Ok(list) = supa.no_posts_list(&s).await {
+                        np_state.set(NoPostsState::Ready(list));
+                    }
+                }
+                Err(code) => np_note.set(Some(NoPostsNote::Failed(code.as_str().into()))),
+            }
+            np_busy.set(false);
+        });
+    });
     let np_opens_pages = Signal::derive(move || account.powers.with(|p| p.sees("people")));
     let np_open_page = Callback::new(move |id: String| {
         if pc.get_untracked() {
@@ -648,6 +647,30 @@ pub fn start(
         }),
         finder: tg_finder,
         guest: Signal::derive(move || account.session.with(Option::is_none)),
+        wishes: Wishes {
+            may: Signal::derive(move || {
+                account
+                    .powers
+                    .with(|p| p.get("pictures").edit || p.get("people").edit)
+            }),
+            list: np_state,
+            load: Callback::new(move |_| load_np()),
+            save: Callback::new(
+                move |(item, (id, on, why), done): (String, NoPostsChange, TagAnswer)| {
+                    leptos::task::spawn_local(async move {
+                        let got = match account.server() {
+                            Ok((supa, s)) => supa.set_no_posts(&s, &id, on, &why).await,
+                            Err(code) => Err(code),
+                        };
+                        if got.is_ok() {
+                            fetch_pi(item);
+                            load_np();
+                        }
+                        done.run(got);
+                    });
+                },
+            ),
+        },
     };
     let pi_screen = move |phone: bool| {
         view! {

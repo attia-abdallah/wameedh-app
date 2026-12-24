@@ -1013,11 +1013,12 @@ pub fn ReviewScreen(
     let people = Signal::derive(move || {
         now.with(|i| i.as_ref().map(|i| i.people.clone()).unwrap_or_default())
     });
+    let at = Signal::derive(move || now.with(|i| i.as_ref().map(|i| i.id.clone())));
     let tag_open = RwSignal::new(false);
     let tag_now = Callback::new(move |_| tag_open.set(true));
     let tag_sheet = move || {
         view! {
-            <TagSheet open=tag_open item=Signal::derive(move || now.with(|i| i.as_ref().map(|i| i.id.clone())))
+            <TagSheet open=tag_open item=at
                 people=people runs=true edits=true tagging=tagging />
         }
     };
@@ -1052,7 +1053,7 @@ pub fn ReviewScreen(
                     })}</p>
                     <Select label=tr("rv-who") options=options value=shared on_pick=pick_who shown=seen_names />
                     {seen_sheet}
-                    <OnPicture people=people on_tag=tag_now />
+                    <OnPicture people=people item=at tagging=tagging on_tag=tag_now />
                     {tag_sheet}
                     {comment_field()}
                 </Show>
@@ -1289,7 +1290,7 @@ pub fn ReviewScreen(
                                     caption=Signal::derive(move || people.with(|p| some_names(ui.lang.get(), p, 2))) />
                             </Show>
                         </div>
-                        <NoPostsNotes people=people />
+                        <NoPostsNotes people=people item=at tagging=tagging />
                         {tag_sheet}
                         {comment_field()}
                     }.into_any(),

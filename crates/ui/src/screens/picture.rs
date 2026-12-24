@@ -546,7 +546,7 @@ pub fn PictureScreen(
                                         }.into_any()
                                     }}
                                 </div>
-                                <NoPostsNotes people=people />
+                                <NoPostsNotes people=people item=pictures.open tagging=tagging />
                             </Show>
                             {tag_sheet}
                             {comments()}
@@ -644,7 +644,7 @@ pub fn PictureScreen(
                             <Select label=tr("rv-who") options=options value=shared on_pick=pick_who shown=seen_names />
                             {seen_sheet}
                         </Show>
-                        <OnPicture people=people on_tag=tag_now />
+                        <OnPicture people=people item=pictures.open tagging=tagging on_tag=tag_now />
                         {tag_sheet}
                         {comments()}
                     </aside>
@@ -665,7 +665,7 @@ fn debug_film((_, done): (String, Callback<Result<String, ErrorCode>>)) {
 }
 
 /// Debug pages: `#picture-{full,member,unknown,loading,gone,saved,unsaved,offline,hidden,
-/// video,playing,lost,bad}`, and `#picture-tag{type,short,found,added,nobody,guest,waits,people}`.
+/// video,playing,lost,bad,person}`, and `#picture-tag{type,short,found,added,nobody,guest,waits,people}`.
 #[cfg(debug_assertions)]
 #[component]
 pub fn PicturePreview(state: String) -> impl IntoView {
@@ -729,6 +729,10 @@ pub fn PicturePreview(state: String) -> impl IntoView {
         _ => None,
     });
     let thumbs = crate::screens::media::debug_thumbs();
+    // `#picture-person`: the first of them, opened from the note.
+    let person = RwSignal::new(
+        (state == "person").then(|| crate::screens::tagging::debug_people().remove(0)),
+    );
     let offline = state == "offline";
     let screen = move |phone: bool| {
         view! {
@@ -737,6 +741,7 @@ pub fn PicturePreview(state: String) -> impl IntoView {
                 on_change=Callback::new(move |change| p.write(&Mark { items: vec!["11.r17".into()], change }))
                 on_go=Callback::new(|_| ()) on_retry=Callback::new(|_| ()) on_back=Callback::new(|_| ())
                 video=video />
+            <crate::screens::tagged_person::TaggedSheet person=person item=p.open tagging=tagging />
         }
     };
     view! {
