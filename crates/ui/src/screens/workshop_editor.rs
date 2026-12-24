@@ -717,6 +717,7 @@ fn Basics(
 pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoView {
     use crate::screens::shell::{PcShell, Tool, use_pc};
     provide_context(crate::screens::artwork::debug_pictures());
+    provide_context(crate::screens::question_picture::debug_pictures());
     let all = state == "allfilled";
     let pictured = screen == "wk"
         && matches!(

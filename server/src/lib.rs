@@ -17,6 +17,7 @@ pub mod mail;
 pub mod media;
 pub mod notify;
 pub mod photo;
+pub mod question;
 pub mod recover;
 pub mod workshop;
 

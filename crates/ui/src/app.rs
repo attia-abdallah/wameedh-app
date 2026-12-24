@@ -14,6 +14,7 @@ mod contacts;
 mod editor;
 mod finder;
 mod folders;
+mod form_pictures;
 mod logistics;
 mod manage;
 mod media;
