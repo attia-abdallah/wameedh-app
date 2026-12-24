@@ -97,21 +97,21 @@ fn month(lang: Lang, iso: &str) -> String {
         .unwrap_or(full)
 }
 
+/// "Workshop", "Event", "Folder".
+pub fn kind_name(lang: Lang, kind: &str) -> String {
+    let key = match kind {
+        "event" => "md-event",
+        "competition" => "md-competition",
+        "trip" => "md-trip",
+        "folder" => "md-folder",
+        _ => "md-workshop",
+    };
+    t(lang, key, None)
+}
+
 fn kind_args(lang: Lang, kind: &str, day: &str) -> FluentArgs<'static> {
     let mut a = FluentArgs::new();
-    a.set(
-        "kind",
-        t(
-            lang,
-            match kind {
-                "event" => "md-event",
-                "competition" => "md-competition",
-                "trip" => "md-trip",
-                _ => "md-workshop",
-            },
-            None,
-        ),
-    );
+    a.set("kind", kind_name(lang, kind));
     a.set("month", month(lang, day));
     a
 }

@@ -79,6 +79,7 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
         ..
     } = all.editor;
     let account_pages::Section { open_edit, .. } = all.account_pages;
+    let my_pictures = all.my_pictures;
     let web = is_web();
     let address = move || window().location().pathname().unwrap_or_default();
     // An address waiting for its account, its powers or Media's albums.
@@ -99,6 +100,7 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
             Route::DeleteAccount => Place::DeleteAccount,
             Route::MemberCard => Place::Card,
             Route::Tickets => Place::Tickets,
+            Route::MyPictures => pi.open.get().map_or(Place::MyPictures, Place::MyPicture),
             Route::Search => Place::Search,
             Route::Tabs => {
                 let on_pc = pc.get();
@@ -190,6 +192,7 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
             || matches!(
                 (&place, Place::at(&now)),
                 (Place::Picture(_), Some(Place::Picture(_)))
+                    | (Place::MyPicture(_), Some(Place::MyPicture(_)))
             );
         write_address(&path, !(same || arriving.get_value()));
     });
@@ -321,6 +324,8 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                                     Place::Contact(id) => open_contact.run(Some(id)),
                                     Place::Draft(id) => open_editor.run((id, String::new())),
                                     Place::Tickets => open_tickets.run(()),
+                                    Place::MyPictures => my_pictures.open.run(()),
+                                    Place::MyPicture(id) => my_pictures.open_one.run(id),
                                     Place::EditMe => open_edit.run(()),
                                     Place::Upload => open_mu.run(()),
                                     Place::Review => open_rv.run((None, None)),

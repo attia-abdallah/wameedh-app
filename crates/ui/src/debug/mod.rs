@@ -217,6 +217,10 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#picture-", "full") {
         return shown(view! { <crate::screens::picture::PicturePreview state=state /> });
     }
+    // address: #my-pictures-{full,videos,loading,error,none}[-ar|-fr][-day][-phone] | P8.10 Your pictures and videos | Figma's three albums (375:60514, 375:60698) | lang day phone
+    if let Some(state) = asked.state("#my-pictures-", "full") {
+        return shown(view! { <crate::screens::my_pictures::MyPicturesPreview state=state /> });
+    }
     // address: #names-{full,empty,confirmed,error,loading}[-ar|-fr][-day][-phone] | P5.09 Names guests typed | Figma's list | lang day phone
     if let Some(state) = asked.state("#names-", "full") {
         return shown(view! { <crate::screens::guest_names::GuestNamesPreview state=state /> });

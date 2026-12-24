@@ -11,20 +11,21 @@ Read this first. Short on purpose; the main session updates it at every commit, 
 - Database tests on this PC: `python tools/db-tests.py` (every migration and test, about 20 seconds; the online ones stay).
 - Folders in Media (P5.15): make, edit, delete, one inside another, their people, All's filter, Upload. Replaced, deleted and refused files go to the Drive's trash. A deleted account keeps everything it did.
 - Any member as photographer, and "Specific people" for who can see a picture (P5.02, P5.03, P5.04).
+- A tagged person opens from the picture and from Review (P5.11); Media's ⋯ pages beside the album list; menus inside dialogs show whole.
 - Contacts (P7.04 to P7.06): the list, a contact's page, adding and editing, groups, sharing with people, files.
-- Last migrations applied (24 Dec): up to `media_seen_by` (20261227010000), then `contacts_book`, `contacts_write`, `contacts_files` (20261230120000). Last code pushed and green: `c5a70a8`. Not tried yet: a real file leaving the real Drive, a real account deletion, an upload for specific people, a contact's file.
+- Last migrations applied (24 Dec): up to `media_seen_by` (20261227010000), then `contacts_book`, `contacts_write`, `contacts_files` (20261230120000). Last code pushed and green: `dfa84c0`. Not tried yet: a real file leaving the real Drive, a real account deletion, an upload for specific people, a contact's file.
 
 ## Being built now
 | Who | Phase, screen | Branch | Folder |
 |---|---|---|---|
-| Main session | Being pushed: Media's ⋯ pages beside the album list, menus in dialogs fixed everywhere, a tagged person's sheet (P5.11). Next: the pictures someone is tagged in (R127), then phase 5's French and Frostlight checks | `main` | the main folder |
+| Main session | Your pictures and videos (P8.10, R127), from Me: being checked and pushed, its migration `20261228010000_my_pictures` applied once the online checks pass. Next: phase 5's French and Frostlight checks and its Figma leftovers | `main` | the main folder |
 | Agent A | Phase 9, Logistics: started 23 Dec, P9.01 Inventory checked and approved, the item page, adding and editing and categories are built, last checks running; then the inventory is merged | `worktree-agent-a70395a2a8cbb73a7` | `.claude/worktrees/agent-a70395a2a8cbb73a7` |
 | Agent B | Phase 7: Contacts is live. Now sharing a contact with a title and writing a new group from the form (abdallah, 24 Dec), merged by themselves; then Archive, Timetables; tasks, meetings, Inbox (P2.14) last | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
 
 Migration dates: main 24 to 29 Dec 2026, agent B 30 Dec, agent A 31 Dec (`2026MMDD…`). Database test numbers: main 100 and up, agent A 80 to 89, agent B 90 to 99. Dev server ports: main 1420, agent A 1430, agent B 1440.
 
 ## Half done
-- **Phase 5, still to do after Folders:** the pictures someone is tagged in (R127); French and Frostlight checks of the whole phase; Figma leftovers.
+- **Phase 5, still to do after Folders:** French and Frostlight checks of the whole phase; Figma leftovers.
 - **Phase 1 leftovers:** a question's picture, session files, editors for session content and instructors, a few Figma frames.
 
 ## Waits for abdallah

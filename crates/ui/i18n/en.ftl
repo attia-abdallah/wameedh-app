@@ -2293,3 +2293,10 @@ ct-remove = Remove { $name }
 ct-nobody = Nobody
 ct-form-offline = You’re offline. What you write stays here; save it when you’re back
 ct-not-saved = Not saved. Everything you wrote is still here. Try again. Error { $code }
+
+# P8.10 Your pictures and videos
+mp-title = Your pictures and videos
+mp-days = { $from } to { $to }
+mp-error-offline = Your pictures didn’t load. Check your connection and try again. Error { $code }
+mp-error = Your pictures didn’t load. Try again in a moment. Error { $code }
+mp-none = You aren’t on any picture yet

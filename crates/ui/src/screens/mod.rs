@@ -36,6 +36,7 @@ pub mod media_export;
 pub mod media_filter;
 pub mod media_search;
 pub mod member_card;
+pub mod my_pictures;
 pub mod no_posts;
 pub mod not_found;
 pub mod notify;

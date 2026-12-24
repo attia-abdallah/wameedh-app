@@ -43,6 +43,10 @@ pub fn Me(
     on_card: Option<Callback<()>>,
     /// The My tickets row: opens P1.06.
     on_tickets: Callback<()>,
+    /// "38 pictures and 3 videos" of theirs (P8.10); no row while there are none.
+    #[prop(into)]
+    pictures: Signal<Option<String>>,
+    on_pictures: Callback<()>,
     #[prop(into)] offline: Signal<bool>,
     /// Extra blocks first in Me (the Add to Home Screen card in iPhone Safari).
     #[prop(optional)]
@@ -158,6 +162,10 @@ pub fn Me(
                         {move || member().then(|| view! {
                             <ListRow title=tr("me-attended") caption=none_yet end=RowEnd::Chevron on_click=nothing />
                         })}
+                        <Show when=move || pictures.with(Option::is_some)>
+                            <ListRow title=tr("mp-title") caption=Signal::derive(move || pictures.get().unwrap_or_default())
+                                end=RowEnd::Chevron on_click=on_pictures />
+                        </Show>
                     </ListCard>
                 </div>
                 <div class="me-group">

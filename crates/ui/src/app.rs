@@ -16,6 +16,7 @@ mod finder;
 mod folders;
 mod manage;
 mod media;
+mod my_pictures;
 mod nav;
 mod palette;
 mod people;
@@ -52,6 +53,7 @@ struct Sections {
     contacts: contacts::Section,
     settings: settings::Section,
     media: media::Section,
+    my_pictures: my_pictures::Section,
     editor: editor::Section,
     powers: powers::Section,
     years: years::Section,
@@ -168,6 +170,8 @@ enum Route {
     MemberCard,
     /// P1.06 and P1.07, from Me or from an accepted application.
     Tickets,
+    /// P8.10, from Me.
+    MyPictures,
     /// P1.02, from the phone's top bar or Ctrl K.
     Search,
 }
@@ -192,6 +196,7 @@ pub fn AppShell(
     let club = club::start(nav, people);
     let settings = settings::start(nav);
     let media = media::start(nav, workshops, people, settings);
+    let my_pictures = my_pictures::start(nav, workshops, media);
     let editor = editor::start(nav, people);
     let powers = powers::start(nav, people);
     let years = years::start(nav, people, powers);
@@ -201,7 +206,7 @@ pub fn AppShell(
     let person = person::start(nav, people);
     let people_list = people::list(nav, people, powers, questions);
     let manage = manage::start(nav, workshops, editor);
-    let account_pages = account_pages::start(nav, workshops, settings);
+    let account_pages = account_pages::start(nav, workshops, settings, my_pictures);
     let all = Sections {
         workshops,
         people,
@@ -209,6 +214,7 @@ pub fn AppShell(
         contacts,
         settings,
         media,
+        my_pictures,
         editor,
         powers,
         years,
@@ -236,6 +242,13 @@ pub fn AppShell(
                 view! {
                     <Show when=move || nav.pc.get() fallback=move || workshops.tickets_screen.run(true)>
                         <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{workshops.tickets_screen.run(false)}</PcShell>
+                    </Show>
+                }.into_any()
+            }
+            Route::MyPictures => {
+                view! {
+                    <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{my_pictures.screen.run(true)}</div> }>
+                        <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{my_pictures.screen.run(false)}</PcShell>
                     </Show>
                 }.into_any()
             }

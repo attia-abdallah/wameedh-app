@@ -59,7 +59,7 @@ const ANSWERS = {
   workshop_tickets: [{ part: 'artwork', people: [{ id: 'u2', name: 'Amina Belkacem', title: 'Media team' }], sent: [] }], known_rooms: ['A103', 'B201'],
   media_home: { to_review: 1, hidden: 1, tags: 0, folders: [{ id: 'f1', name: card.name }, { id: 'f2', name: empty.name, parent: 'f1' }], albums: [album] },
   media_folders: { edits: true, folders: [card] }, save_folder: 'f3',
-  media_all: tiles, media_hidden: [{ album: 'a1', name: w.name, n: 1, items: tiles.slice(2) }], media_names: [], media_search: [],
+  media_all: tiles, my_pictures: [{ album: 'a1', kind: 'workshop', name: w.name, n: 1, first: '2026-12-06', last: '2026-12-06', items: tiles.slice(0, 2) }], media_hidden: [{ album: 'a1', name: w.name, n: 1, items: tiles.slice(2) }], media_names: [], media_search: [],
   media_album: { ...album, edits: true, to_review: 1, hidden: 1, days: [{ id: 's1', n: 1, day: '2026-12-06' }], items: tiles },
   'media_album f1': { ...album, id: 'f1', kind: 'folder', name: card.name, edits: true, to_review: 1, hidden: 1, days: [], items: tiles, folder: { ...card, path: [{ id: 'f1', name: card.name }], description: 'Every company that opened its doors.', inside: [empty], people: [{ id: 'u2', name: 'Amina Belkacem', tagged: true }] } },
   'media_album f2': { ...album, id: 'f2', kind: 'folder', name: empty.name, pictures: 0, videos: 0, strip: [], edits: true, days: [], items: [], folder: { ...empty, path: [{ id: 'f1', name: card.name }, { id: 'f2', name: empty.name }], inside: [], people: [] } },
@@ -75,7 +75,7 @@ const ANSWERS = {
   profiles: { full_name: 'Test Admin', username: 'test.admin', phone: null, photo: null },
 };
 const SESSION = { access_token: 'sample', refresh_token: 'sample', expires_at: new Date(2026, 11, 7, 11, 0, 0).getTime() / 1000, user: { id: 'u1', email: 'test@example.test' } };
-const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'me', 'me/tickets', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
+const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'me', 'me/tickets', 'me/pictures', 'me/pictures/p1', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
   'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
   'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
 

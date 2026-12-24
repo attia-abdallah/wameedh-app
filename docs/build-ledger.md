@@ -691,3 +691,17 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P7.06 Add an entry | saving; not saved | phone, pc | 291:42123, 291:42220 / 971:75994, 291:44046 | yes | 23 Dec: `#contact-saving`, `#contact-notsaved`; compared |
 | P7.06 Add an entry | saved | phone, pc | 291:42322 / 971:76543 | yes | 23 Dec: `#contact-saved`; compared |
 | P7.06 Add an entry | offline | phone, pc | 971:77959 / 971:77306 | yes | 23 Dec: `#contact-formoffline`; compared |
+
+## Phase 8 (Figma page 7:92)
+
+Started 24 Dec with P8.10, which phase 5 needed. The other rows are listed when their screens start.
+
+| Screen | State | Form | Figma | Match | Notes |
+|---|---|---|---|---|---|
+| P8.10 Your pictures and videos | full | phone, pc | 375:60514 / 375:60698 | yes | 24 Dec: `#my-pictures-full`, `-phone`. Figma first: words over a line, newest album on top, a way back on PC. An album of another year says its year |
+| P8.10 Your pictures and videos | videos | phone | 375:60586 | yes | 24 Dec: `#my-pictures-videos-phone` |
+| P8.10 Your pictures and videos | loading | phone | 375:60640 | yes | 24 Dec: `#my-pictures-loading-phone`; the same on PC |
+| P8.10 Your pictures and videos | didn't load | phone | 375:60671 | yes | 24 Dec: `#my-pictures-error-phone`; the same on PC. Says to check the connection only when there is none |
+| P8.10 Your pictures and videos | Arabic: full | phone, pc | 375:63868 / 375:64321 | yes | 24 Dec: `#my-pictures-full-ar`, `-phone`. Figma's month and event words follow the app's (جانفي, حدث) |
+| P8.10 Your pictures and videos | French: full | phone | 471:706933 | yes | 24 Dec: `#my-pictures-full-fr-phone` |
+| P8.10 Your pictures and videos | the row in Me | phone, pc | 32:3992 / 32:4414 | yes | 24 Dec: `#me-full`, `-phone`; no row while nothing is tagged |

@@ -411,6 +411,14 @@ Forms that open in the middle of the window on PC were smaller than in Figma. Th
 
 **Waiting on Figma:** its IBM Plex Sans font fails to load on and off, so four sets of drawings wait: the clock on PC, groups on the phone and in Arabic, picked people in Arabic and Frostlight, and the ticket in its other languages and theme.
 
+## To review: Your pictures and videos, built (P8.10, 24 Dec)
+Me has a new row, "Your pictures and videos", with how many there are. It opens everything you're tagged in, album by album, newest first; All, Pictures or Videos; a picture opens as it does in Media, and going back returns you to where you were.
+- **Only what that person may see.** A hidden picture never shows here, not even to the media team, and one shared with certain people shows only to them.
+- **Nothing tagged: no row on Me**, as your states list says.
+- **One kind only: no All, Pictures, Videos**, since there is nothing to choose between.
+- **Figma changed first:** the choice is words over a line like the rest of Media (it was a boxed control), the newest album is on top (the oldest was), the PC page has a way back, and Me has the row in every member state (25 frames of each).
+- **Added:** when the server fails, the message doesn't tell you to check your connection; that is only said when there is no connection.
+
 ## To review: Don't want to appear in posts, built (22 Dec)
 The first screen of phase 5 (P5.11): the list of people who don't want to be in posts, with why and since when. **Add a person** finds them by name, username, student ID, email or phone and asks for a reason, kept in the log. It is the same switch as on the person's page: change it in either place and both show it. Debug pages: `#np-full`, `#np-find`, `#np-change`, `#np-empty` (add `-phone`).
 

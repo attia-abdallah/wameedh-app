@@ -1,5 +1,6 @@
 //! The reader's own account: Me, the profile, signing up and in, Settings, deleting it.
 
+use super::my_pictures;
 use super::settings;
 use super::workshops;
 use super::{LINKING_KEY, Nav, Route, Screen};
@@ -28,7 +29,12 @@ pub struct Section {
     pub standing_done: Callback<()>,
 }
 
-pub fn start(nav: Nav, workshops: workshops::Section, settings: settings::Section) -> Section {
+pub fn start(
+    nav: Nav,
+    workshops: workshops::Section,
+    settings: settings::Section,
+    my_pictures: my_pictures::Section,
+) -> Section {
     let Nav {
         account,
         manage_tools,
@@ -162,7 +168,10 @@ pub fn start(nav: Nav, workshops: workshops::Section, settings: settings::Sectio
         search_opening.set_value(false);
         if before.is_some()
             && !opening
-            && matches!(route.get_untracked(), Route::Tickets | Route::Search)
+            && matches!(
+                route.get_untracked(),
+                Route::Tickets | Route::MyPictures | Route::Search
+            )
         {
             route.set(Route::Tabs);
         }
@@ -605,7 +614,7 @@ pub fn start(nav: Nav, workshops: workshops::Section, settings: settings::Sectio
         view! {
             <Me phone=phone inbox=0u32 on_inbox=nothing on_log_in=to_log_in on_create=to_create
                 on_finish=Callback::new(move |_| open_profile()) on_edit=edit_from_me on_settings=open_settings offline=offline
-                on_tickets=open_tickets on_card=Callback::new(move |_| route.set(Route::MemberCard))>
+                on_tickets=open_tickets pictures=my_pictures.line on_pictures=my_pictures.open on_card=Callback::new(move |_| route.set(Route::MemberCard))>
                 {card.then(|| view! { <crate::screens::shell::HomeScreenCard /> })}
             </Me>
         }

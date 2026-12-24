@@ -2314,3 +2314,10 @@ ct-remove = Retirer { $name }
 ct-nobody = Personne
 ct-form-offline = Tu es hors ligne. Ce que tu écris reste ici ; enregistre à ton retour en ligne
 ct-not-saved = Non enregistré. Tout ce que tu as écrit est toujours là. Réessaie. Erreur { $code }
+
+# P8.10 Your pictures and videos
+mp-title = Tes photos et vidéos
+mp-days = du { $from } au { $to }
+mp-error-offline = Tes photos ne se sont pas chargées. Vérifie ta connexion et réessaie. Erreur { $code }
+mp-error = Tes photos ne se sont pas chargées. Réessaie dans un instant. Erreur { $code }
+mp-none = Tu n’es encore sur aucune photo
