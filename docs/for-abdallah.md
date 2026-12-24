@@ -43,6 +43,15 @@ Your words: "deleting an acc should not delete what this acc did or what he uplo
 - **Speakers:** Learning reads, anyone who writes contacts adds. **Engineers:** the head of projects reads.
 - Only you manage the groups. All of it can be changed in the app.
 
+## Contacts: a contact's page, adding and editing (agent's work, checked 24 Dec, not live yet)
+- **Who can change a contact:** whoever added it, or anyone who reads and writes one of its groups. People it is shared with only read it.
+- **Adding someone who is already there** (same name, and same phone or email) completes that contact instead of making a second one. If you can't see the existing one, a second one is made.
+- **A new contact's group** starts as the one you filtered by, else your department's.
+- **Notes:** each person changes only their own.
+- **Deleting an organisation** keeps its name on its people. Deleting a contact asks first, because its notes go for everyone and can't come back.
+- **Still coming:** a file on a contact, and its tickets (once tickets exist).
+- **Changed in Figma to match:** "Company" is now "Organisation", an organisation's line shows only its newest year, and the missing states were drawn in the three languages.
+
 ## Logistics: the inventory page (agent's work, checked 23 Dec, not live yet)
 - **Running low** means 1 or fewer in the cabinet. The Stock filter also has "None in the cabinet".
 - **An item's photo** can be saved, changed and removed (6 seconds to undo); the one before goes to the Drive's trash.
@@ -206,7 +215,7 @@ Decisions taken (overrule any):
 - Folders join the same Albums list when they are built.
 - **Tried only with sample data.**
 
-## Folders in Media (P5.15): built 23 Dec, how they work
+## Folders in Media (P5.15): live since 24 Dec, how they work
 **Where:** Media, the Folders row above the albums. To see: `#folders-full`, `#folder-full`, `#folder-menu`, `#folders-new` (add `-phone`, `-ar`).
 Decisions taken (overrule any):
 - **Who:** whoever sees pictures opens Folders; whoever edits pictures makes, changes and deletes them.
