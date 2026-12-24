@@ -409,7 +409,7 @@ fn Strip(periods: Vec<Period>, today: Day) -> impl IntoView {
 }
 
 /// How many are beside each other at the same time, and which of them each one is.
-fn beside(of_day: &[Class]) -> Vec<(usize, usize)> {
+pub fn beside(of_day: &[Class]) -> Vec<(usize, usize)> {
     let over = |a: &Class, b: &Class| a.from < b.to && b.from < a.to;
     let mut at: Vec<usize> = Vec::new();
     for (i, c) in of_day.iter().enumerate() {
@@ -476,6 +476,20 @@ pub fn hyphened(text: &str) -> String {
         .collect()
 }
 
+/// A subject whose long words go to the next line whole; only one wider than its column is cut.
+pub fn whole_words(text: &str) -> impl IntoView + use<> {
+    text.split_inclusive(' ')
+        .map(|w| {
+            let cut = hyphened(w.trim_end());
+            if cut.contains('\u{ad}') {
+                view! { <span class="tt-word">{cut}</span> " " }.into_any()
+            } else {
+                w.to_string().into_any()
+            }
+        })
+        .collect_view()
+}
+
 /// The week: a column a day, each session as long as it lasts.
 #[component]
 pub fn Week(
@@ -516,7 +530,7 @@ pub fn Week(
                     let time = format!("\u{2066}{}\u{2013}{}\u{2069}", c.from, c.to);
                     let said = joined(lang, &[Some(&c.subject), Some(&time), Some(&class_line(lang, &c)).filter(|l| !l.is_empty()).map(|x| x.as_str())]);
                     let inside = view! {
-                        <span class="t-label tt-subject" dir="auto">{hyphened(&c.subject)}</span>
+                        <span class="t-label tt-subject" dir="auto">{whole_words(&c.subject)}</span>
                         <span class="t-caption tt-what">{class_line(lang, &c)}</span>
                     };
                     match on_open {
