@@ -353,9 +353,15 @@ pub fn ComingPage(
         .into_any()
     };
     let open = RwSignal::new(false);
-    Effect::new(move |_| open.set(asked.with(Option::is_some)));
+    // Each follows the other, and only when it differs: a set always tells the other one.
     Effect::new(move |_| {
-        if !open.get() {
+        let is = asked.with(Option::is_some);
+        if open.get_untracked() != is {
+            open.set(is);
+        }
+    });
+    Effect::new(move |_| {
+        if !open.get() && asked.with_untracked(Option::is_some) {
             asked.set(None);
         }
     });

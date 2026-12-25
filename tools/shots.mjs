@@ -48,7 +48,8 @@ const STILL = `(() => { const at = new Date(2026, 11, 7, 10, 0, 0).getTime(); co
   document.addEventListener('DOMContentLoaded', () => document.head.append(s)); })()`;
 
 const edges = Math.max(1, Math.min(6, Math.floor(cpus().length / 2)));
-const failed = [];
+const FROZEN = 30000;
+const failed = [], frozen = [];
 async function browser(k) {
   const profile = mkdtempSync(join(tmpdir(), 'wam-shots-'));
   const edge = spawn('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', ['--headless=new', '--disable-gpu',
@@ -63,12 +64,17 @@ async function browser(k) {
   await new Promise((r) => ws.addEventListener('open', r, { once: true }));
   let id = 0; const waiting = new Map();
   ws.addEventListener('message', (e) => { const m = JSON.parse(e.data); waiting.get(m.id)?.(m.result ?? {}); waiting.delete(m.id); });
-  const send = (method, params = {}) => new Promise((r) => { waiting.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
+  // A page in an endless loop never answers: it is named, and its browser replaced.
+  const send = (method, params = {}) => new Promise((r, no) => {
+    const mine = ++id, late = setTimeout(() => { waiting.delete(mine); no(new Error('frozen')); }, FROZEN);
+    waiting.set(mine, (v) => { clearTimeout(late); r(v); }); ws.send(JSON.stringify({ id: mine, method, params })); });
   const ask = async (expression) => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result?.value;
+  const close = async () => { ws.close(); edge.kill(); await sleep(400); try { rmSync(profile, { recursive: true, force: true }); } catch {} };
   await send('Page.enable');
   await send('Page.addScriptToEvaluateOnNewDocument', { source: STILL });
   for (let job; (job = jobs.pop()); ) {
     const [h, width, height] = job;
+    try {
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
     await send('Page.navigate', { url: `${base}?${encodeURIComponent(h)}#${h}` });
     let shot, same = 0;
@@ -81,11 +87,17 @@ async function browser(k) {
     }
     if (same < 2) failed.push(h);
     if (shot) writeFileSync(join(out, `${h}.png`), Buffer.from(shot, 'base64'));
+    } catch (e) {
+      if (e.message !== 'frozen') throw e;
+      frozen.push(h);
+      await close();
+      return browser(k);
+    }
   }
-  ws.close(); edge.kill(); await sleep(400);
-  try { rmSync(profile, { recursive: true, force: true }); } catch {}
+  await close();
 }
 const total = jobs.length;
 await Promise.all(Array.from({ length: edges }, (_, k) => browser(k)));
 server.close();
-console.log(`${total} pictures in ${out}`, failed.length ? `not settled: ${failed.join(' ')}` : '');
+console.log(`${total} pictures in ${out}`, failed.length ? `not settled: ${failed.join(' ')}` : '', frozen.length ? `frozen (an endless loop): ${frozen.join(' ')}` : '');
+if (frozen.length) process.exitCode = 1;

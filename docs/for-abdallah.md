@@ -45,6 +45,7 @@ You: "honestly the look of how you did things is excellent too it looks amazing 
 - **The receipt gets the club's look** ("not good looking no our logo no identity"): the same page as the new PDFs. It was the only one left out.
 - **A back arrow on someone's loans.** It was missing, against our own rule. The rule now says it for every page, pane, step and menu (design rules, 18.2).
 - **Finding an item, a little better** ("i like it but i feel it can be made a liiiil bit better"): you didn't say what, so this is my guess, tell me what bothers you: the photo, the code and how many are in the cabinet on each row, what was typed in bold, a small typing mistake still finds it, arrows and Enter on PC, and the list stays open to add several.
+- **Shown on the public list, from the item itself** (you, 25 Dec, evening: "from the component when u open it to be able to select on or not the shown on the public list"): a switch on the item's page, for whoever may change the public list. The item keeps its public name and note. It goes out with the Loans points, in the same push.
 - Kept as they are, since you like them: the full history, linking to an account.
 
 **Timetables** (the operations agent, right after the Inbox)
