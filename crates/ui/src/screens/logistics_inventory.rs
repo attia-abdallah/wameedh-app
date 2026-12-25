@@ -996,6 +996,8 @@ pub fn InventoryPreview(state: String) -> impl IntoView {
                 n: 9,
                 who: sample::volt(lang).name,
                 left: 3,
+                broken: 0,
+                gone: 0,
             },
             Some(1),
         )),

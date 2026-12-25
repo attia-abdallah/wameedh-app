@@ -2586,6 +2586,9 @@ it-ev-back = أعاد { $who } { $n }
 it-ev-back-alone = أُعيد، { $n }
 it-ev-pardoned = أُعفي { $who } من { $n }
 it-ev-pardoned-alone = أُعفي من { $n }
+it-ev-corrected = صُحّح: ما زال عند { $who } { $n }
+it-ev-corrected-alone = صُحّح، { $n } ما زالت خارجًا
+it-ev-of = استرجاع { $day }
 it-ev-undone = أُزيل مع ملفه، { $n }
 it-ev-was = كان العدد { $n }
 it-ev-file = من الملف { $file }
@@ -3036,9 +3039,8 @@ ln-n-lent = { $n ->
     [one] { $n } مُعار
    *[other] { $n } مُعارة
   }
-ln-condition = الحالة
 ln-stay = { $n ->
-   *[other] يبقى { $items } عند { $who }.
+   *[other] تبقى { $items } عند { $who }.
   }
 ln-and = { $before } و{ $last }
 ln-fewer-now = عاد بعضها في هذه الأثناء. هذه الأعداد الآن.
@@ -3136,10 +3138,7 @@ ln-link-body = تنتقل هذه الإعارات إلى حساب { $who }، و�
 ln-link-go = اربط
 ln-link-nobody = لا حساب باسم { $q }
 ln-linked = تم الربط. هذه الإعارات الآن في حساب { $who }.
-ln-r-club = وميض، اللوجستيك
 ln-r-title = وصل إعارة
-ln-r-team = { $team }: { $names }
-ln-r-lent = أعارها { $by } { $day }
 ln-r-since = منذ
 ln-r-by = أعارها
 ln-r-by-name = بواسطة { $by }
@@ -3152,6 +3151,31 @@ ln-mine = إعاراتي
 ln-with = مع { $team }
 ln-mine-none = لا إعارات
 ln-mine-none-body = ما تستعيره من النادي يظهر هنا.
+ln-happened = حدث شيء ما
+ln-fine-of = عادت سليمة، من أصل { $n }
+ln-broken-back = عادت مكسورة
+ln-gone = لن تعود
+ln-what-happened = ماذا حدث
+ln-take-back-item = استرجع { $name }
+ln-take-back-pardon = استرجع { $n } واعفُ عن { $gone }
+ln-wrote-off-too = شُطب { $n }.
+ln-moved-broken = مكسورة: { $items }
+ln-moved-corrected = صُحّح استرجاع { $day }. ما زال خارجًا: { $items }
+ln-correct = صحّح
+ln-correct-title = كم عاد فعلًا؟
+ln-marked-by = سجّلها { $by }
+ln-marked = سُجّل أن { $n } عادت
+ln-cant-correct = لم تعد في الخزانة: أُعيرت مجددًا أو شُطبت. لا يمكن تصحيح هذا.
+ln-only-correct = يمكن تصحيح { $n } فقط. الباقي لم يعد في الخزانة.
+ln-with-again = { $items } عند { $who } من جديد.
+ln-corrected-said = تم التصحيح. { $n } عند { $who } من جديد.
+ln-lent-day = أُعير يوم
+ln-today = اليوم
+ln-back-early = لا يمكن أن يسبق يوم الإعارة
+ln-add-items = إضافة قطع
+ln-find-item = الاسم أو الرمز
+ln-none-in = لا شيء في الخزانة
+ln-r-item = القطعة
 ln-lend-something = أعِر من المخزون
 
 # New group, and Export to PDF

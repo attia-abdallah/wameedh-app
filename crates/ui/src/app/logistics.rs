@@ -10,12 +10,13 @@ mod files;
 mod forms;
 mod loans;
 
-use super::{Nav, Screen};
+use super::{Nav, Route, Screen};
 use crate::controls::UploadState;
 use crate::prefs;
 use crate::screens::logistics_back::BackView;
-use crate::screens::logistics_borrower::{BorrowerScreen, LinkView};
+use crate::screens::logistics_borrower::{BorrowerActions, BorrowerScreen, LinkView};
 use crate::screens::logistics_categories::{CategoriesScreen, CategoryActions};
+use crate::screens::logistics_correct::CorrectView;
 use crate::screens::logistics_export::{ExportView, InventoryExport};
 use crate::screens::logistics_file::{FileActions, FileScreen, save_template};
 use crate::screens::logistics_form::{FormActions, ItemFormView, RemoveBlocked};
@@ -26,7 +27,7 @@ use crate::screens::logistics_lend::LendView;
 use crate::screens::logistics_loans::{LoansActions, LoansScreen};
 use crate::screens::logistics_photo::{PhotoActions, PhotoForm, refused};
 use crate::screens::media::Thumbs;
-use crate::screens::shell::Tool;
+use crate::screens::shell::{TabId, Tool};
 use crate::shared::drive::send_percent;
 use crate::shared::kept::{keep, kept, time_now};
 use crate::shared::undo::after_undo;
@@ -46,6 +47,8 @@ pub struct Section {
     pub thumbs: Thumbs,
     /// The public components, in Club too (P9.11).
     pub components: components::PublicList,
+    /// Opens an item from another section, with what its Back does.
+    pub item_from: Callback<(String, Callback<()>)>,
     /// Opens Lend with nothing picked, for Ctrl K.
     pub lend: Callback<()>,
 }
@@ -66,6 +69,23 @@ pub enum Page {
     Borrower(String),
 }
 
+/// Where Back goes: the pages behind the one that is open, the last one the nearest. Going
+/// back to it takes it out; the two lists start again.
+fn step(trail: &mut Vec<Page>, from: Page, to: &Page) {
+    use Page::{Borrower, File, Inventory, Loans};
+    if matches!(to, Inventory | Loans) {
+        trail.clear();
+    } else if trail.last() == Some(to) {
+        trail.pop();
+    } else if !matches!(
+        (&from, to),
+        // The same page with what it became.
+        (File(_), File(_)) | (Borrower(_), Borrower(_))
+    ) {
+        trail.push(from);
+    }
+}
+
 pub fn start(nav: Nav) -> Section {
     let Nav {
         account,
@@ -73,6 +93,8 @@ pub fn start(nav: Nav) -> Section {
         pc_section,
         phone_tool,
         pc,
+        route,
+        tab,
         ui,
         ..
     } = nav;
@@ -230,6 +252,60 @@ pub fn start(nav: Nav) -> Section {
             page.set(to);
         }
     };
+    let trail = StoredValue::new(Vec::<Page>::new());
+    // Who opened an item from another section, for the Back of its first page.
+    let elsewhere = StoredValue::new(None::<Callback<()>>);
+    Effect::new(move |was: Option<Page>| {
+        let now = page.get();
+        if let Some(was) = was.filter(|w| *w != now) {
+            trail.update_value(|t| step(t, was, &now));
+            if matches!(now, Page::Inventory | Page::Loans) {
+                elsewhere.set_value(None);
+            }
+        }
+        now
+    });
+    let back = Callback::new(move |_: ()| {
+        if let Some(to) = trail.with_value(|t| t.last().cloned()) {
+            return go(to);
+        }
+        if let Some(there) = elsewhere.try_update_value(Option::take).flatten() {
+            return there.run(());
+        }
+        go(match page.get_untracked() {
+            Page::Borrower(_) => Page::Loans,
+            _ => Page::Inventory,
+        });
+    });
+    let item_from = Callback::new(move |(id, there): (String, Callback<()>)| {
+        route.set(Route::Tabs);
+        if pc.get_untracked() {
+            pc_section.set("logistics");
+        } else {
+            tab.set(TabId::Manage);
+        }
+        // Choosing a section closes what was open in it: the item opens after that.
+        let next = std::time::Duration::ZERO;
+        set_timeout(
+            move || {
+                if !pc.get_untracked() {
+                    phone_tool.set(Some(Tool::Logistics));
+                }
+                set_timeout(
+                    move || {
+                        go(Page::Item(id));
+                        // After the page's own Effect: there is nothing behind it here.
+                        request_animation_frame(move || {
+                            trail.set_value(vec![]);
+                            elsewhere.set_value(Some(there));
+                        });
+                    },
+                    next,
+                );
+            },
+            next,
+        );
+    });
     let forms = forms::start(nav, changes, read, open, page, Callback::new(go));
     let sheets = files::start(nav, changes, read, page, Callback::new(go));
     let public = components::start(nav, page, thumbs);
@@ -451,7 +527,7 @@ pub fn start(nav: Nav) -> Section {
         add_more: Some(Callback::new(move |(id, n): (String, u32)| {
             changes.add_more(id, n)
         })),
-        loan: Some(lent.open_back),
+        loan: Some(Callback::new(move |id| lent.open_back.run((id, None)))),
         told: Some(lent.told),
         export: Some(Callback::new(move |_| {
             leave();
@@ -499,7 +575,7 @@ pub fn start(nav: Nav) -> Section {
                     history.update(|(_, h)| *h = HistoryState::Loading);
                     history_again.run(());
                 }),
-                on_back: to_list,
+                on_back: back,
                 file: Some(Callback::new(move |id| go(Page::File(Some(id))))),
             };
             let events = Signal::derive(move || {
@@ -525,7 +601,7 @@ pub fn start(nav: Nav) -> Section {
                     remove: changes.remove_category,
                     undo: changes.undo,
                     on_retry,
-                    on_back: to_list,
+                    on_back: back,
                 } />
         }
         .into_any(),
@@ -539,6 +615,7 @@ pub fn start(nav: Nav) -> Section {
                         add: sheets.add,
                         cancel: sheets.cancel,
                         to_inventory: to_list,
+                        on_back: back,
                         undo: sheets.undo,
                         on_retry: Callback::new(move |_| match &id {
                             Some(id) => sheets.load.run(id.clone()),
@@ -554,6 +631,8 @@ pub fn start(nav: Nav) -> Section {
             <LoansScreen state=lent.list moves=lent.moves show=lent.show words=lent.words phone=phone offline=loans_wait
                 read_at=lent.read_at said=said tools=tools today=crate::screens::tickets::today() actions=LoansActions {
                     take_back: lent.open_back,
+                    item: Callback::new(move |id: String| go(Page::Item(id))),
+                    correct: Callback::new(move |m| lent.correct.start(m)),
                     borrower: Callback::new(move |id: String| go(Page::Borrower(id))),
                     lend: Callback::new(move |_| lent.open_lend.run(None)),
                     undo: changes.undo,
@@ -564,7 +643,7 @@ pub fn start(nav: Nav) -> Section {
         .into_any(),
         Page::Borrower(_) => view! {
             <BorrowerScreen state=lent.borrower edits=lent.edits phone=phone offline=loans_wait said=said thumbs=thumbs
-                today=crate::screens::tickets::today() receipt=lent.receipt actions=lent.on_borrower />
+                today=crate::screens::tickets::today() receipt=lent.receipt actions=BorrowerActions { on_back: back, ..lent.on_borrower } />
         }
         .into_any(),
     }
@@ -591,6 +670,13 @@ pub fn start(nav: Nav) -> Section {
         }
         .into_any()
     };
+    let correct_view = move |phone: bool| {
+        view! {
+            <CorrectView form=lent.correct state=shown phone=phone offline=loans_wait today=crate::screens::tickets::today()
+                thumbs=thumbs on_go=lent.send_correct />
+        }
+        .into_any()
+    };
     let link_view = move |phone: bool| {
         view! { <LinkView form=lent.link phone=phone offline=loans_wait on_link=lent.send_link /> }
             .into_any()
@@ -605,6 +691,7 @@ pub fn start(nav: Nav) -> Section {
             (forms.item.open, "item"),
             (lent.lend.open, "lend"),
             (lent.back.open, "back"),
+            (lent.correct.open, "correct"),
             (lent.link.open, "link"),
             (lent.group.open, "group"),
         ]
@@ -619,11 +706,12 @@ pub fn start(nav: Nav) -> Section {
                 Some("item") => form_view(true),
                 Some("lend") => lend_view(true),
                 Some("back") => back_view(true),
+                Some("correct") => correct_view(true),
                 Some("link") => link_view(true),
                 Some(_) => group_view(true),
                 None => one(phone),
             }}
-            {(!phone).then(|| view! { {form_view(false)}{lend_view(false)}{back_view(false)}{link_view(false)}{group_view(false)}})}
+            {(!phone).then(|| view! { {form_view(false)}{lend_view(false)}{back_view(false)}{correct_view(false)}{link_view(false)}{group_view(false)}})}
             <ExportView export=exporting state=shown thumbs=thumbs />
             <RemoveBlocked blocked=forms.item.blocked on_loans=Some(to_loans) />
         }
@@ -637,6 +725,30 @@ pub fn start(nav: Nav) -> Section {
         page,
         thumbs,
         components: public,
+        item_from,
         lend: Callback::new(move |_| lent.open_lend.run(None)),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn back_goes_where_you_came_from() {
+        let item = || Page::Item("i".into());
+        let who = || Page::Borrower("b".into());
+        let mut t = vec![];
+        step(&mut t, Page::Loans, &who());
+        step(&mut t, who(), &item());
+        assert_eq!(t, [Page::Loans, who()]);
+        step(&mut t, item(), &who());
+        assert_eq!(t, [Page::Loans], "back on the borrower, Loans is next");
+        // Linked to an account, a borrower becomes another one.
+        step(&mut t, who(), &Page::Borrower("c".into()));
+        step(&mut t, Page::File(None), &Page::File(Some("f".into())));
+        assert_eq!(t, [Page::Loans]);
+        step(&mut t, who(), &Page::Inventory);
+        assert!(t.is_empty());
     }
 }

@@ -36,6 +36,9 @@ pub fn MyLoansScreen(
     phone: bool,
     thumbs: Thumbs,
     #[prop(into)] today: String,
+    /// Opens an item, for someone who sees the inventory.
+    #[prop(into)]
+    on_item: Signal<Option<Callback<String>>>,
     on_retry: Callback<()>,
     on_back: Callback<()>,
 ) -> impl IntoView {
@@ -72,7 +75,7 @@ pub fn MyLoansScreen(
                     .map(|l| {
                         let today = today.get_value();
                         let line = my_line(lang, &l, &today);
-                        view! { <LoanCard loan=l thumbs=thumbs line=line /> }
+                        view! { <LoanCard loan=l thumbs=thumbs line=line on_item=on_item.get() /> }
                     })
                     .collect_view();
                 let head = team.map(|name| {
@@ -88,9 +91,7 @@ pub fn MyLoansScreen(
     view! {
         <div class="lg ln-mine" class:lg-phone=phone class:lg-full=phone>
             <div class="lg-main">
-                {phone.then(|| view! {
-                    <nav class="lg-nav"><IconButton icon=Icon::Back label=tr("go-back") on_click=on_back /></nav>
-                })}
+                <nav class="lg-nav"><IconButton icon=Icon::Back label=tr("go-back") on_click=on_back /></nav>
                 <h1 class="t-large-title lg-title">{tr("ln-mine")}</h1>
                 {body}
             </div>
@@ -114,12 +115,13 @@ pub fn MyLoansPreview(state: String) -> impl IntoView {
         }),
         _ => Load::Ready(sample::mine(lang)),
     });
+    let sees = state != "nolinks";
     let thumbs = sample::thumbs();
     let nothing = Callback::new(|_: ()| ());
     let screen = move |phone: bool| {
         view! {
             <MyLoansScreen state=Signal::stored(st.get_value()) phone=phone thumbs=thumbs today="2026-12-09"
-                on_retry=nothing on_back=nothing />
+                on_item=Signal::stored(sees.then(|| Callback::new(|_: String| ()))) on_retry=nothing on_back=nothing />
         }
         .into_any()
     };

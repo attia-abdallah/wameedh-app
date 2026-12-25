@@ -35,11 +35,11 @@ create function pg_temp.lend(k int, who jsonb, what jsonb, what_for text default
 $$ select public.loan_lend(pg_temp.mv(k), who, what, what_for, null, back, said) $$;
 
 -- Who may.
-select ok(not has_function_privilege('anon', 'public.loan_lend(uuid, jsonb, jsonb, text, uuid, date, text)', 'execute'), 'a visitor lends nothing');
+select ok(not has_function_privilege('anon', 'public.loan_lend(uuid, jsonb, jsonb, text, uuid, date, text, date)', 'execute'), 'a visitor lends nothing');
 select ok(not has_function_privilege('anon', 'public.loan_take_back(uuid, uuid, jsonb, text)', 'execute'), 'takes nothing back');
 select ok(not has_function_privilege('anon', 'public.loan_pardon(uuid, uuid, jsonb, text)', 'execute'), 'pardons nothing');
 select ok(not has_function_privilege('anon', 'public.loan_undo(uuid)', 'execute'), 'and undoes nothing');
-select ok(not has_function_privilege('authenticated', 'app.loan_ends(uuid, uuid, uuid, jsonb, text, text)', 'execute'), 'the shared part is not for the app');
+select ok(not has_function_privilege('authenticated', 'app.loan_ends(uuid, uuid, uuid, jsonb, text)', 'execute'), 'the shared part is not for the app');
 set local role service_role;
 select throws_ok('select 1 from public.borrowers', '42501', null, 'the server reaches no borrower');
 reset role;
@@ -115,7 +115,7 @@ select is(pg_temp.out(2), 0, 'back in the cabinet');
 reset role;
 select is((select count(*)::int from public.borrowers where name = 'Quick 83'), 0, 'who borrowed nothing isn''t kept');
 select is((select count(*)::int from public.item_events where move = pg_temp.mv(6)), 0, 'nor in the history');
-update public.item_events set at = at - interval '3 minutes' where move = pg_temp.mv(2);
+update public.item_events set made = made - interval '3 minutes' where move = pg_temp.mv(2);
 set local role authenticated;
 select throws_ok($$ select public.loan_undo(pg_temp.mv(2)) $$, 'P0002', null, 'two minutes after, it stays');
 

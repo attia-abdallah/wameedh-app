@@ -100,6 +100,8 @@ struct Pen {
     canvas: HtmlCanvasElement,
     ctx: CanvasRenderingContext2d,
     font: String,
+    /// Codes are written in this one.
+    mono: String,
     rtl: bool,
     /// Frostlight's, whatever the app shows: a page is printed on white.
     ink: String,
@@ -117,6 +119,18 @@ impl Pen {
     fn font(&self, weight: u32, size: f64) {
         self.ctx
             .set_font(&format!("{weight} {size}px {}", self.font));
+    }
+
+    /// Writes like this column from now on; answers the size.
+    fn write(&self, look: Look) -> f64 {
+        let (weight, size) = look.font();
+        if look == Look::Code {
+            self.ctx
+                .set_font(&format!("{weight} {size}px {}", self.mono));
+        } else {
+            self.font(weight, size);
+        }
+        size
     }
 
     fn colour(&self, c: &str) {
@@ -258,6 +272,7 @@ async fn pen(page: (f64, f64), rtl: bool) -> Option<Pen> {
         page,
         canvas,
         ctx,
+        mono: format!("\"IBM Plex Mono\", {font}"),
         font,
         rtl,
         ink,
@@ -276,6 +291,8 @@ async fn pen(page: (f64, f64), rtl: bool) -> Option<Pen> {
             .load_with_text(&format!("{weight} {SIZE}px {}", pen.font), "aأ");
         let _ = wasm_bindgen_futures::JsFuture::from(ready).await;
     }
+    let ready = doc.fonts().load(&format!("500 {SIZE}px {}", pen.mono));
+    let _ = wasm_bindgen_futures::JsFuture::from(ready).await;
     Some(pen)
 }
 
@@ -370,22 +387,7 @@ struct Row {
 /// The whole list; None when the browser can't draw it.
 pub async fn table(t: &Table) -> Option<Vec<u8>> {
     let pen = pen(PAGE, t.rtl).await?;
-    let mono = format!("\"IBM Plex Mono\", {}", pen.font);
-    let ready = web_sys::window()?
-        .document()?
-        .fonts()
-        .load(&format!("500 {SIZE}px {mono}"));
-    let _ = wasm_bindgen_futures::JsFuture::from(ready).await;
     let look = |k: usize| t.looks.get(k).copied().unwrap_or_default();
-    let write = |l: Look| {
-        let (weight, size) = l.font();
-        if l == Look::Code {
-            pen.ctx.set_font(&format!("{weight} {size}px {mono}"));
-        } else {
-            pen.font(weight, size);
-        }
-        size
-    };
     let shares: f64 = t.heads.iter().map(|h| h.1).sum();
     // The headings' strip has round corners: nothing starts against them.
     let start = MARGIN
@@ -416,7 +418,7 @@ pub async fn table(t: &Table) -> Option<Vec<u8>> {
             .zip(&columns)
             .enumerate()
             .map(|(k, (c, (_, width)))| {
-                write(look(k));
+                pen.write(look(k));
                 wrap(c, |s| pen.fits(s, *width))
             })
             .collect();
@@ -454,20 +456,14 @@ pub async fn table(t: &Table) -> Option<Vec<u8>> {
     let starts: Vec<usize> = groups.iter().map(|g| g.0).collect();
     let first = BAND + 18.0 + HEADS;
     let plan = placed(&heights, &starts, first, next);
-    // A line's place from the top of its box, for its letters to stand in the middle.
-    let stand = |size: f64| (tall(size) + size * 0.7) / 2.0;
     let mut pages = Vec::new();
     for (p, page) in plan.iter().enumerate() {
         pen.blank();
         if p == 0 {
-            band(&pen, t).await?;
+            band(&pen, &t.title, &t.line).await?;
         }
         let top = if p == 0 { first } else { next };
-        pen.colour(&pen.raised);
-        pen.round(MARGIN, top - HEADS, (PAGE.0 - 2.0 * MARGIN, HEADS), 6.0);
-        pen.ctx.fill();
-        pen.colour(&pen.copy);
-        pen.font(600, SIZE);
+        strip(&pen, top - HEADS);
         for ((head, _), (x, _)) in t.heads.iter().zip(&columns) {
             pen.text(head, *x, top - HEADS + (HEADS + SIZE * 0.7) / 2.0);
         }
@@ -500,7 +496,7 @@ pub async fn table(t: &Table) -> Option<Vec<u8>> {
             for (k, (cell, (x, _))) in cells.iter().zip(&columns).enumerate() {
                 let named = look(k) == Look::Name;
                 let under = if named { note.len() } else { 0 };
-                let size = write(look(k));
+                let size = pen.write(look(k));
                 let high = cell.len() as f64 * tall(size) + under as f64 * LINE;
                 let mut y = middle - high / 2.0;
                 pen.colour(if look(k) == Look::Code {
@@ -522,31 +518,48 @@ pub async fn table(t: &Table) -> Option<Vec<u8>> {
                 }
             }
         }
-        pen.rule(PAGE.1 - 34.0);
-        pen.colour(&pen.muted);
-        pen.font(400, SIZE);
-        pen.text("wameedh.tech", MARGIN, PAGE.1 - 17.0);
-        // Its own direction: "1 / 12" in Arabic too.
-        pen.text_end(
-            &format!("\u{2066}{} / {}\u{2069}", p + 1, plan.len()),
-            MARGIN,
-            PAGE.1 - 17.0,
-        );
+        foot(&pen, p + 1, plan.len());
         pages.push(pen.jpeg()?);
     }
     Some(filled(&pages, PAGE))
 }
 
-/// The top of the first page: the logo, and what the list is.
-async fn band(pen: &Pen, t: &Table) -> Option<()> {
+/// Where a line's letters stand, from the top of its box: in the middle.
+fn stand(size: f64) -> f64 {
+    (tall(size) + size * 0.7) / 2.0
+}
+
+/// The strip the headings are on, and the pen ready to write them.
+fn strip(pen: &Pen, y: f64) {
+    pen.colour(&pen.raised);
+    pen.round(MARGIN, y, (pen.page.0 - 2.0 * MARGIN, HEADS), 6.0);
+    pen.ctx.fill();
+    pen.colour(&pen.copy);
+    pen.font(600, SIZE);
+}
+
+/// The foot of every page: whose it is, and which page.
+fn foot(pen: &Pen, page: usize, of: usize) {
+    let y = pen.page.1;
+    pen.rule(y - 34.0);
+    pen.colour(&pen.muted);
+    pen.font(400, SIZE);
+    pen.text("wameedh.tech", MARGIN, y - 17.0);
+    // Its own direction: "1 / 12" in Arabic too.
+    let which = format!("\u{2066}{page} / {of}\u{2069}");
+    pen.text_end(&which, MARGIN, y - 17.0);
+}
+
+/// The top of the first page: the logo, and what it is.
+async fn band(pen: &Pen, title: &str, line: &str) -> Option<()> {
     const TALL: f64 = 32.0;
     let [night, ink, copy] = &pen.band;
     pen.colour(night);
-    pen.ctx.fill_rect(0.0, 0.0, PAGE.0, BAND);
-    let (file, wide) = logo(t.rtl);
+    pen.ctx.fill_rect(0.0, 0.0, pen.page.0, BAND);
+    let (file, wide) = logo(pen.rtl);
     let img = image(file).await?;
-    let x = if t.rtl {
-        PAGE.0 - MARGIN - TALL * wide
+    let x = if pen.rtl {
+        pen.page.0 - MARGIN - TALL * wide
     } else {
         MARGIN
     };
@@ -554,14 +567,14 @@ async fn band(pen: &Pen, t: &Table) -> Option<()> {
     pen.ctx
         .draw_image_with_html_image_element_and_dw_and_dh(&img, x, top, TALL * wide, TALL)
         .ok()?;
-    let room = PAGE.0 - 2.0 * MARGIN - TALL * wide - 40.0;
+    let room = pen.page.0 - 2.0 * MARGIN - TALL * wide - 40.0;
     pen.colour(ink);
     pen.font(600, 18.0);
-    let whole = pen.fits(&t.title, room);
+    let whole = pen.fits(title, room);
     if !whole {
         pen.font(600, 13.0);
     }
-    let title = wrap(&t.title, |s| pen.fits(s, room));
+    let title = wrap(title, |s| pen.fits(s, room));
     let mut y = if whole { 40.0 } else { 28.0 };
     for s in title.iter().take(2) {
         pen.text_end(s, MARGIN, y);
@@ -569,73 +582,154 @@ async fn band(pen: &Pen, t: &Table) -> Option<()> {
     }
     pen.colour(copy);
     pen.font(400, 10.0);
-    if let Some(s) = wrap(&t.line, |s| pen.fits(s, room)).first() {
+    if let Some(s) = wrap(line, |s| pen.fits(s, room)).first() {
         pen.text_end(s, MARGIN, y);
     }
     Some(())
 }
 
-/// What someone signs when they take things: a page to a loan.
+/// What someone signs when they take things (Figma 1200:211838): a page to a loan.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Receipt {
-    pub club: String,
     pub title: String,
-    pub who: String,
+    /// The day it is made.
     pub line: String,
+    pub who: String,
+    /// Who is in the team.
+    pub names: String,
+    /// "Lent on", and the day.
+    pub facts: Vec<(String, String)>,
+    pub heads: [String; 3],
     /// The code, the name and how many.
     pub items: Vec<(String, String, u32)>,
     pub signed: String,
     pub rtl: bool,
 }
 
-/// The receipts as one PDF; None when the browser can't draw it.
-pub async fn receipts(all: &[Receipt]) -> Option<Vec<u8>> {
-    const EDGE: f64 = 56.0;
-    let pen = pen(STANDS, all.first()?.rtl).await?;
-    let room = STANDS.0 - 2.0 * EDGE;
-    let mut pages = Vec::new();
-    for r in all {
-        pen.blank();
-        let mut y = EDGE + 10.0;
-        // Each line in its size, then down by what it takes.
-        let say = |s: &str, weight: u32, size: f64, y: &mut f64| {
-            pen.font(weight, size);
-            for l in wrap(s, |l| pen.fits(l, room)) {
-                pen.text(&l, EDGE, *y);
-                *y += size * 1.5;
-            }
+/// Where the borrower signs, and where the items end over it.
+const SIGN: f64 = 740.0;
+const OVER_SIGN: f64 = SIGN - 48.0;
+
+/// Which rows go on each page and how far down; `first` and `next` are where a page's rows
+/// start. The last one always has the place to sign under it.
+fn receipt_plan(rows: &[f64], first: f64, next: f64) -> Vec<Vec<f64>> {
+    let mut pages = vec![vec![]];
+    let mut y = first;
+    for (i, h) in rows.iter().enumerate() {
+        let most = if i + 1 == rows.len() {
+            OVER_SIGN
+        } else {
+            STANDS.1 - 42.0
         };
-        say(&r.club, 400, 10.0, &mut y);
-        y += 14.0;
-        say(&r.title, 600, 20.0, &mut y);
-        say(&r.who, 400, 12.0, &mut y);
-        say(&r.line, 400, 10.0, &mut y);
-        y += 16.0;
-        for (code, name, n) in &r.items {
-            if y > STANDS.1 - EDGE - 90.0 {
-                pages.push(pen.jpeg()?);
-                pen.blank();
-                y = EDGE + 10.0;
-            }
-            pen.font(400, 10.0);
-            pen.text(code, EDGE, y);
-            pen.font(400, 12.0);
-            pen.text(&n.to_string(), STANDS.0 - EDGE - 28.0, y);
-            for l in wrap(name, |l| pen.fits(l, room - 120.0)) {
-                pen.text(&l, EDGE + 76.0, y);
-                y += 18.0;
-            }
-            pen.rule_from(EDGE, y - 8.0, room);
-            y += 8.0;
+        if y + h > most && y > next {
+            pages.push(vec![]);
+            y = next;
         }
-        // Where to sign stands at the foot, with room above it.
-        let foot = (y + 90.0).max(STANDS.1 - EDGE - 40.0);
-        pen.rule_from(EDGE, foot, 220.0);
-        pen.font(400, 10.0);
-        pen.text(&r.signed, EDGE, foot + 16.0);
-        pages.push(pen.jpeg()?);
+        if let Some(p) = pages.last_mut() {
+            p.push(y);
+        }
+        y += h;
     }
-    Some(filled(&pages, STANDS))
+    pages
+}
+
+/// Each receipt's pages as pictures, for the screen and for the PDF; None when the browser
+/// can't draw them.
+pub async fn receipt_pages(all: &[Receipt]) -> Option<Vec<Vec<u8>>> {
+    const EDGE: f64 = MARGIN + 10.0;
+    const NAME: (f64, f64) = (140.0, 300.0);
+    const FACT: (f64, f64) = (132.0, 124.0);
+    let pen = pen(STANDS, all.first()?.rtl).await?;
+    let room = STANDS.0 - 2.0 * MARGIN;
+    let names_of = |r: &Receipt| -> Vec<Vec<String>> {
+        pen.write(Look::Name);
+        let fits = |l: &str| pen.fits(l, NAME.1);
+        r.items.iter().map(|i| wrap(&i.1, fits)).collect()
+    };
+    let height = |l: &Vec<String>| l.len().max(1) as f64 * tall(11.0) + 21.0;
+    // What stands over the items, and where they start; written only the second time.
+    let top = |r: &Receipt, draws: bool| {
+        let mut y = BAND + 24.0;
+        let say = |s: &str, (weight, size): (u32, f64), colour: &str, x: f64, w: f64, y: f64| {
+            pen.font(weight, size);
+            pen.colour(colour);
+            let lines = wrap(s, |l| pen.fits(l, w));
+            for (k, l) in lines.iter().enumerate().filter(|_| draws) {
+                pen.text(l, x, y + k as f64 * tall(size) + stand(size));
+            }
+            lines.len() as f64 * tall(size)
+        };
+        y += say(&r.who, (600, 20.0), &pen.ink, MARGIN, room, y) + 2.0;
+        y += say(&r.names, (400, 10.0), &pen.copy, MARGIN, room, y) + 18.0;
+        let mut deep = 0.0_f64;
+        for (k, (what, value)) in r.facts.iter().enumerate() {
+            let x = MARGIN + k as f64 * FACT.0;
+            say(what, (400, SIZE), &pen.copy, x, FACT.1, y);
+            deep = deep.max(say(value, (600, 11.0), &pen.ink, x, FACT.1, y + 14.0));
+        }
+        y + 14.0 + deep + 23.0 + HEADS
+    };
+    let next = MARGIN + HEADS;
+    let laid: Vec<_> = all
+        .iter()
+        .map(|r| {
+            let names = names_of(r);
+            let rows: Vec<f64> = names.iter().map(height).collect();
+            let plan = receipt_plan(&rows, top(r, false), next);
+            (r, names, plan)
+        })
+        .collect();
+    let total = laid.iter().map(|l| l.2.len()).sum();
+    let mut pages = Vec::new();
+    for (r, names, plan) in &laid {
+        let mut rows = r.items.iter().zip(names);
+        for (p, page) in plan.iter().enumerate() {
+            pen.blank();
+            let start = if p == 0 {
+                band(&pen, &r.title, &r.line).await?;
+                top(r, true)
+            } else {
+                next
+            };
+            strip(&pen, start - HEADS);
+            let y = start - HEADS + (HEADS + SIZE * 0.7) / 2.0;
+            pen.text(&r.heads[0], EDGE, y);
+            pen.text(&r.heads[1], NAME.0, y);
+            pen.text_end(&r.heads[2], EDGE, y);
+            for (k, y) in page.iter().enumerate() {
+                let Some(((code, _, n), name)) = rows.next() else {
+                    break;
+                };
+                if k > 0 {
+                    pen.rule(*y);
+                }
+                pen.write(Look::Code);
+                pen.colour(&pen.copy);
+                let middle = (tall(11.0) - tall(SIZE)) / 2.0;
+                pen.text(code, EDGE, y + 10.5 + middle + stand(SIZE));
+                pen.write(Look::Name);
+                pen.colour(&pen.ink);
+                for (k, l) in name.iter().enumerate() {
+                    pen.text(l, NAME.0, y + 10.5 + k as f64 * tall(11.0) + stand(11.0));
+                }
+                pen.text_end(&n.to_string(), EDGE, y + 10.5 + stand(11.0));
+            }
+            if p + 1 == plan.len() {
+                pen.rule_from(MARGIN, SIGN, 220.0);
+                pen.colour(&pen.copy);
+                pen.font(400, SIZE);
+                pen.text(&r.signed, MARGIN, SIGN + 8.0 + stand(SIZE));
+            }
+            foot(&pen, pages.len() + 1, total);
+            pages.push(pen.jpeg()?);
+        }
+    }
+    Some(pages)
+}
+
+/// Those pages as one PDF.
+pub fn receipts(pages: &[Vec<u8>]) -> Vec<u8> {
+    filled(pages, STANDS)
 }
 
 /// How many pixels a JPEG is across and down, and how many colours it has.
@@ -797,6 +891,18 @@ mod tests {
         assert_eq!(placed(&[], &[], 126.0, 60.0).len(), 1);
         // One taller than any page still goes on one.
         assert_eq!(placed(&[900.0], &[], 126.0, 60.0).len(), 1);
+    }
+
+    #[test]
+    fn the_last_item_of_a_receipt_has_the_place_to_sign_under_it() {
+        assert_eq!(
+            receipt_plan(&[36.0; 3], 246.0, 60.0),
+            [[246.0, 282.0, 318.0]]
+        );
+        // Room for them all, but not for them and a signature: the last goes with it.
+        let plan = receipt_plan(&[36.0; 14], 246.0, 60.0);
+        assert_eq!((plan.len(), plan[0].len(), &plan[1]), (2, 13, &vec![60.0]));
+        assert_eq!(receipt_plan(&[], 246.0, 60.0).len(), 1);
     }
 
     #[test]

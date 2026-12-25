@@ -7,6 +7,7 @@ use super::Page;
 use super::changes::Changes;
 use crate::screens::logistics_back::{BackForm, Told, told};
 use crate::screens::logistics_borrower::{BorrowerActions, BorrowerState, LinkForm};
+use crate::screens::logistics_correct::CorrectForm;
 use crate::screens::logistics_group::GroupForm;
 use crate::screens::logistics_lend::LendForm;
 use crate::screens::logistics_loans::{LoansState, MovesState};
@@ -15,7 +16,7 @@ use crate::shared::kept::{keep, kept, time_now};
 use crate::shared::load::Load;
 use leptos::prelude::*;
 use wameedh_core::ErrorCode;
-use wameedh_supa::loans::{Found, Loan, Loans, NotMoved};
+use wameedh_supa::loans::{BackLine, Found, Lines, Loan, Loans, NotMoved};
 
 #[derive(Clone, Copy)]
 pub struct Section {
@@ -39,7 +40,11 @@ pub struct Section {
     pub pardons: Signal<bool>,
     /// Lend an item, or start with nothing.
     pub open_lend: Callback<Option<String>>,
-    pub open_back: Callback<String>,
+    /// Take back a loan, or one item of it.
+    pub open_back: Callback<(String, Option<String>)>,
+    /// Correct a take back.
+    pub correct: CorrectForm,
+    pub send_correct: Callback<()>,
     pub send_lend: Callback<()>,
     pub send_back: Callback<()>,
     pub send_link: Callback<()>,
@@ -108,6 +113,7 @@ pub fn start(
     let receipt = RwSignal::new(false);
     let lend = LendForm::new();
     let back = BackForm::new();
+    let correct = CorrectForm::new();
     let link = LinkForm::new();
     let group = GroupForm::new();
     let all_told = RwSignal::new(Vec::<Told>::new());
@@ -242,10 +248,10 @@ pub fn start(
             })
         })
     };
-    let open_back = Callback::new(move |id: String| {
+    let open_back = Callback::new(move |(id, item): (String, Option<String>)| {
         let Some(l) = loan_of(&id) else { return };
         if edits.get_untracked() {
-            back.start(l);
+            back.start(l, item.as_deref());
         } else {
             go.run(Page::Borrower(l.borrower));
         }
@@ -299,7 +305,7 @@ pub fn start(
         };
         let sends = back.sends();
         let mv = back.sent.id(&sends);
-        let (pardoned, lines, note) = sends;
+        let (pardoned, lines) = sends;
         back.busy.set(true);
         back.failed.set(None);
         back.fewer.set(false);
@@ -307,8 +313,12 @@ pub fn start(
             let was = me();
             changes.send_all().await;
             let got = match account.server() {
-                Ok((supa, s)) if pardoned => supa.pardon(&s, &mv, &loan.id, &lines, &note).await,
-                Ok((supa, s)) => supa.take_back(&s, &mv, &loan.id, &lines, &note).await,
+                Ok((supa, s)) if pardoned => {
+                    let gone = lines.iter().map(|l| (l.item.clone(), l.gone)).collect();
+                    let why = lines.first().map(|l| l.why.clone()).unwrap_or_default();
+                    supa.pardon(&s, &mv, &loan.id, &gone, &why).await
+                }
+                Ok((supa, s)) => supa.take_back(&s, &mv, &loan.id, &lines).await,
                 Err(code) => Err(code.into()),
             };
             if me() != was {
@@ -317,17 +327,14 @@ pub fn start(
             back.busy.set(false);
             match got {
                 Ok(_) => {
-                    let n: u32 = lines.iter().map(|l| l.1).sum();
-                    let left = loan
-                        .items
-                        .iter()
-                        .map(|i| i.n)
-                        .sum::<u32>()
-                        .saturating_sub(n);
+                    let sum = |f: fn(&BackLine) -> u32| lines.iter().map(f).sum::<u32>();
+                    let (n, broken, gone) = (sum(|l| l.n), sum(|l| l.broken), sum(|l| l.gone));
+                    let out: u32 = loan.items.iter().map(|i| i.n).sum();
+                    let left = out.saturating_sub(n + gone);
                     let who = loan.name;
-                    let notice = if pardoned {
+                    let notice = if n == 0 {
                         Notice::Pardoned {
-                            n,
+                            n: gone,
                             who: who.clone(),
                         }
                     } else {
@@ -335,24 +342,71 @@ pub fn start(
                             n,
                             who: who.clone(),
                             left,
+                            broken,
+                            gone,
                         }
                     };
-                    all_told.update(|l| {
-                        l.push(Told {
-                            mv: mv.clone(),
-                            loan: loan.id,
-                            who,
-                            pardoned,
-                            lines,
-                            why: note,
-                            on: crate::screens::tickets::today(),
-                        })
-                    });
+                    // Each pardoned one with its own reason, and all that came back.
+                    let tell = |pardoned: bool, lines: Lines, why: String| Told {
+                        mv: mv.clone(),
+                        loan: loan.id.clone(),
+                        who: who.clone(),
+                        pardoned,
+                        lines,
+                        why,
+                        on: crate::screens::tickets::today(),
+                    };
+                    let came = lines.iter().filter(|l| l.n > 0);
+                    let came: Lines = came.map(|l| (l.item.clone(), l.n)).collect();
+                    let went = lines.iter().filter(|l| l.gone > 0);
+                    let went = went
+                        .map(|l| tell(true, vec![(l.item.clone(), l.gone)], l.why.clone()))
+                        .collect::<Vec<_>>();
+                    let came = (!came.is_empty()).then(|| tell(false, came, String::new()));
+                    all_told.update(|l| l.extend(came.into_iter().chain(went)));
                     back.open.set(false);
                     changes.moved(notice, mv);
                 }
                 Err(NotMoved::Short(l)) => back.now(&l),
                 Err(NotMoved::Error(code)) => back.failed.set(Some(code.as_str().into())),
+            }
+            changes.reread().await;
+        });
+    });
+    let send_correct = Callback::new(move |_: ()| {
+        let sends = correct.sends();
+        let Some(m) = correct.of.get_untracked() else {
+            return;
+        };
+        let Some(of) = m.mv.filter(|_| !sends.is_empty()) else {
+            return;
+        };
+        if correct.busy.get_untracked() {
+            return;
+        }
+        let mv = correct.sent.id(&sends);
+        let n = correct.total();
+        correct.busy.set(true);
+        correct.failed.set(None);
+        leptos::task::spawn_local(async move {
+            let was = me();
+            changes.send_all().await;
+            let got = match account.server() {
+                Ok((supa, s)) => supa.correct_back(&s, &mv, &of, &sends).await,
+                Err(code) => Err(code.into()),
+            };
+            if me() != was {
+                return;
+            }
+            correct.busy.set(false);
+            match got {
+                Ok(_) => {
+                    let who = m.who.unwrap_or_default();
+                    correct.open.set(false);
+                    changes.moved(Notice::Corrected { n, who }, mv);
+                }
+                Err(NotMoved::Short(l)) => correct.now(&l),
+                Err(NotMoved::Error(code)) => correct.failed.set(Some(code.as_str().into())),
             }
             changes.reread().await;
         });
@@ -438,7 +492,7 @@ pub fn start(
         }
     });
     let forget = Callback::new(move |_: ()| {
-        for open in [lend.open, back.open, link.open, group.open, receipt, old] {
+        for open in [lend.open, link.open, group.open, receipt, old] {
             open.set(false);
         }
         // Names and numbers typed or found belong to the last account.
@@ -447,10 +501,8 @@ pub fn start(
         link.start();
         link.open.set(false);
         group.clear();
-        back.loan.set(None);
-        back.lines.set(vec![]);
-        back.gone.set(vec![]);
-        back.sent.forget();
+        back.forget();
+        correct.forget();
         lend.purposes.set(vec![]);
         list.set(Load::Loading);
         moves.set(Load::Loading);
@@ -481,6 +533,8 @@ pub fn start(
         pardons,
         open_lend: Callback::new(move |item| start_lend(item, None)),
         open_back,
+        correct,
+        send_correct,
         send_lend,
         send_back,
         send_link,
@@ -496,6 +550,7 @@ pub fn start(
         }),
         on_borrower: BorrowerActions {
             take_back: open_back,
+            item: Callback::new(move |id| go.run(Page::Item(id))),
             lend: Callback::new(move |f| start_lend(None, Some(f))),
             link: Callback::new(move |_| link.start()),
             group: Callback::new(move |_| {
