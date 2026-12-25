@@ -45,7 +45,7 @@ const ANSWERS = {
   my_powers: { app_admin: true, asked: true, powers: {} },
   my_card: { member: true, card: 'W-0142', since: '2025-10-01', titles: [{ name: 'Media team', builtin: 'media_team' }] },
   my_tickets: [], my_application: null, my_suspension: null, font_settings: { fonts: [], choices: [] },
-  profile_answers: [], contacts: [], media_mark: null,
+  profile_answers: [], contacts: [], media_mark: null, authorize: {},
   application_form: { questions: [{ id: 'q1', kind: 'choice', label: { en: 'Programmed a microcontroller before?' }, required: true, settings: { choices: [{ value: 'never', words: { en: 'Never' } }, { value: 'once', words: { en: 'Once or twice' } }] } },
     { id: 'q2', kind: 'paragraph', label: { en: 'Why this workshop?' }, required: false }] },
   people_list: [amina, { id: 'u3', full_name: 'Rayan Haddad', titles: [], since: '2026-01-04', closed: true }],
