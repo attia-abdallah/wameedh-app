@@ -229,6 +229,7 @@ pub fn supa() -> Option<Supa> {
 fn tell_signed_out(s: Session) {
     if let Some(supa) = supa() {
         leptos::task::spawn_local(async move {
+            crate::shared::push::forget(&supa, &s).await;
             let _ = supa.auth().sign_out(&s).await;
         });
     }

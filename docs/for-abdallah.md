@@ -1,12 +1,96 @@
-# For abdallah (12 Dec 2026)
+# For abdallah
 
-Everything that waits for you, and every decision taken while you were away. Each decision also sits in its decision note; this page only gathers them. Strike a line when it's done.
+Everything that waits for you, everything you asked for, and every decision taken while you were away. **Read this first page; the rest is the detail behind it.** Change anything: write under the line, or tell me "change X in 3", and I change it in Figma, then in the app.
 
-## Where things stand, and questions for you (25 Dec, evening), to review
-**Questions.** Nothing waits for them: I go with the choice written here until you say otherwise (you, 25 Dec: "go with best what u think according to all rest of the app").
-- **Finding an item to lend:** you said it could be a little better, not what bothers you. Too much typing? Results that look alike? Something else? **My choice:** the same search as the rest of the app, with each result easy to tell from the next one (photo, code, how many are in the cabinet), typing mistakes forgiven, and the list staying open to add several. Details in "Loans and Timetables" below.
-- **Inbox:** do you want to delete a note, or mark everything as read? Figma has neither. **My choice:** not built.
-- **See status:** the 8 cases left and their texts, in the table further down. **My choice:** they stay as written there.
+| Part | What is in it |
+|---|---|
+| **0. Only you can do** | passwords, keys and settings, a few minutes each |
+| **1. To try** | what is live, with what to press |
+| **2. To check** | how each feature was built and what isn't as drawn |
+| **3. To decide** | questions, each with the choice I made meanwhile |
+| **4. Your ideas** | everything you said mid-work, and where it stands |
+| **5. Done** | what you asked for that is finished |
+| **6. Decisions** | every choice taken without you |
+
+# 0. Only you can do
+
+**Still open, as far as I can tell** (strike what you did):
+- Step 0, the code in the email's subject. 2 minutes.
+- Step 0b, the white code emails. 2 minutes.
+- Step 4, linking GitHub, and step 5, the "Change email address" email.
+- Later, for notifications on Android: one file from Firebase. I'll write the clicks here once that part is built.
+
+Steps 1, 2 and 3 are done and stay below for the record.
+
+## Steps only you can do
+
+0. **The code in the email subject (you, 16 Dec; 2 minutes).** So the code shows in the notification and the inbox, and Gmail stops folding it away. Supabase → Authentication → Emails → Templates. In **Confirm signup** and in **Reset password**, replace the Subject with this line (copy it whole), then Save:
+   `{{ $l := or .Data.lang "en" }}{{ if eq $l "ar" }}{{ .Token }} رمز وميض الخاص بك{{ else if eq $l "fr" }}{{ .Token }} est ton code Wameedh{{ else }}{{ .Token }} is your Wameedh code{{ end }}`
+   If the subject then shows the braces as text, tell me and I'll switch to one plain subject: "{{ .Token }} is your Wameedh code".
+0b. **The white code emails (24 Dec; 2 minutes).** Supabase, Authentication, Emails, Templates. In **Confirm signup**, replace the whole body with the file `supabase/templates/confirmation.html`; in **Reset password**, with `supabase/templates/recovery.html`. Save each. To copy a file whole, in Claude Code: `! powershell -c "Get-Content -Raw supabase/templates/confirmation.html | Set-Clipboard"`, then the same with `recovery.html`. The subjects don't change.
+1. ~~Make an account the app admin~~: done 12 Dec, the club account wameedhapp@gmail.com is the app admin (migration `app_admin`).
+2. **Urgent: sign-up emails don't send (found 12 Dec).** Gmail refuses Supabase's login: "534 Application-specific password required". Nobody can create an account or reset a password until this is fixed.
+   - Google Account of wameedhapp@gmail.com → Security → turn on 2-Step Verification (needed for app passwords) → App passwords → make one named "Supabase".
+   - Supabase → Authentication → Emails → SMTP Settings: Username `wameedhapp@gmail.com`, Password = that 16-letter app password (no spaces), host `smtp.gmail.com`, port `465`. Save.
+   - The same app password can go in Vercel for step 3.
+3. **Urgent (found 14 Dec): the server was never put online, so Forgot password, Delete account and photo uploads all fail with D-503.** app.wameedh.tech has no DNS record, the Vercel project has never received the server code (last deploy 11 Dec), and it lacks its keys. I did the parts with no secrets: attached app.wameedh.tech to the Vercel project, and added the public Supabase URL and publishable key to Vercel. Your part:
+   - **DNS** (where wameedh.tech is registered, the .tech registrar's DNS panel; the nameservers are dns.host): add two records.
+     - TXT, host `_vercel`, value `vc-domain-verify=app.wameedh.tech,e43b52b444ed42ccd86d`
+     - CNAME, host `app`, value `68dd22715dc1fe7c.vercel-dns-017.com`
+   - **Vercel** → project wameedh-app → Settings → Environment Variables, add as Sensitive, for Production and Preview:
+     - `SUPABASE_SERVICE_KEY`: Supabase → Project Settings → API Keys → the secret key (sb_secret_…).
+     - `SMTP_USER` = wameedhapp@gmail.com and `SMTP_PASSWORD` = the Gmail app password from step 2 (deleting an account needs it for its code).
+   - **Vercel** → Account Settings → Tokens → Create (scope: the Wameedh team). Then **GitHub** → wameedh-app → Settings → Secrets and variables → Actions → New secret `VERCEL_TOKEN` with it.
+   - Then tell me, and I deploy (Actions → Release → Run workflow with "Deploy the web app" ticked).
+   - **14 Dec, live: the server works** (app.wameedh.tech verified, the reset code email went out). **Urgent fix left:** Supabase sends 8-digit codes and the app takes 6 (Figma draws 6). Supabase → Authentication → Sign In / Providers → Email → "Email OTP Length" = 6 → Save: https://supabase.com/dashboard/project/vnpvsfdzkzgkonntennu/auth/providers . Codes already sent stay 8 digits; ask for a new one after.
+   - 14 Dec, later: all done and deployed (Vercel keys in, VERCEL_TOKEN in, the server deployed from Actions). ~~One fix left~~ (fixed by you 14 Dec): the TXT record read `app.wameedh.t ech` with a space, so Vercel can't verify the domain or give it a certificate, and the app still can't reach its server (D-503). Edit that TXT record so the value is exactly `vc-domain-verify=app.wameedh.tech,e43b52b444ed42ccd86d`, then tell me and I verify it.
+   - 14 Dec: the two public GitHub secrets are in (WAMEEDH_SUPABASE_URL, WAMEEDH_SUPABASE_ANON_KEY). The Supabase dashboard shows "n is not a function" on every page for you, so the Supabase parts (the secret key for Vercel, and step 2's SMTP) wait until it opens again; try another browser or a private window later. Direct links: SMTP https://supabase.com/dashboard/project/vnpvsfdzkzgkonntennu/auth/smtp , keys https://supabase.com/dashboard/project/vnpvsfdzkzgkonntennu/settings/api-keys
+4. **GitHub linking (P0.19).**
+   - GitHub → Settings → Developer settings → OAuth Apps → New. Callback URL: `https://vnpvsfdzkzgkonntennu.supabase.co/auth/v1/callback`.
+   - Paste its client ID and secret in Supabase → Authentication → Providers → GitHub.
+   - Turn on Authentication → Settings → "Allow manual linking".
+   - Add `https://app.wameedh.tech` to Authentication → URL Configuration → Redirect URLs.
+5. **Supabase email template "Change email address"** must show `{{ .Token }}`, the 6-digit code the P0.12 screen asks for.
+6. **Leaked-password protection** (a Supabase advisor warning) is a paid Supabase feature, so it stays off. Nothing to do; noted so the warning doesn't worry you.
+
+# 1. To try
+
+In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.
+
+**Live now**
+
+| Try | What to press | Your change |
+|---|---|---|
+| Inbox | open a note: does each kind lead where you expect? | |
+| My schedule | add a busy time of your own | |
+| Who's free | pick two people, look for a free hour | |
+| Export | in People, Contacts or Logistics: pick who and what, once as PDF, once as CSV | |
+| Applications | open a real workshop in Workshop management, accept, decline, Add someone | |
+| Results to send | write the message, look at the preview before sending | |
+| Groups and teams | put people in a group, make teams | |
+| Lend and take back | type an item, a person or a team; your changes to Loans are being built | |
+| Secretary | add a paper, scan a page | |
+| Media | folders, All with its filters, Review, delete | |
+| Check-in | scan the QR on someone's ticket or card, or check in by hand | |
+| Attendance | mark someone absent with a reason, look at another session | |
+| Message, Reminders | write to the accepted people; turn a reminder off | |
+| Who's coming | answer a reminder as a member, then free the seat and let someone in | |
+| Workshop team | add an instructor, give a power for this workshop only | |
+| Activity | see who did what | |
+| Email people | write to a few people, with a file | |
+| Certificate designs | upload a design, place the name and the QR, try a font | |
+
+**With the next push** (I move these lines up then)
+
+| Try | What to press | Your change |
+|---|---|---|
+| Notifications in a browser | on app.wameedh.tech, in Settings, turn a switch off and on again: the browser asks, say yes. Then have someone send you a message | |
+| "I'll be there" from the notification | send a reminder now, answer from its buttons without opening the page | |
+| Notifications in the Windows app | leave it open, send yourself something from another account | |
+
+**Not tried by anyone yet with the real server:** the camera and the QR on a real phone, a result's email and an email to several people, a real file in Contacts, Secretary and a form's question, deleting an account. If one fails, send me the code it shows.
+
+# Where the build stands (25 Dec, evening)
 
 **Live, with their database changes:** Applications, Results to send, Groups, Secretary, Timetables, Loans and the rest of Logistics. Ayoub's 25 loans came over intact, and the club has added 3 of its own since.
 
@@ -15,24 +99,117 @@ Everything that waits for you, and every decision taken while you were away. Eac
 - Export asks first in every list: who, what appears, PDF or CSV.
 - Workshop teams can borrow in Lend. No team has people in it yet, so none shows for now.
 
-**A rare crash, fixed, live with the next push:** leaving a group's week in Timetables the instant it opened stopped the app. My schedule and the app's menus had the same weakness.
+**Live since 25 Dec, 23:00, after every test passed:**
+- Phase 2: check-in, attendance, messages, reminders, who’s coming, workshop team, activity, emailing people.
+- Certificate designs. Making and giving the certificates themselves is still to build.
+- Its nine database changes are in, each compared with the tested code. The 28 loans and 137 items are the same as before.
+- Reminders now go out by themselves, a day and an hour before each session, to accepted people who were told. Turn them off for a workshop in Manage, Reminders.
 
-**Nearly live:** phase 2 (check-in, attendance, messages, reminders, who’s coming, workshop team, activity, emails) and the certificate designs. Every page is compared with Figma.
+**A rare crash, fixed and live:** leaving a group's week in Timetables the instant it opened stopped the app. My schedule and the app's menus had the same weakness.
 
 **A freeze, found before it reached you:** opening "Who’s coming" stopped the app. The full click test caught it. Fixed, and from now on the test names a frozen page after 30 seconds instead of waiting for it.
 
-**Being built:** your points on Loans and Timetables, each one in "Loans and Timetables" below. You saw no groups under L1 because no level has a group yet: you will add them in Timetables, and they show in the profile too.
+**Being built:** notifications in the browser and in the Windows app (written, being tested), then on Android. And your points on Loans and Timetables, each one in the table of part 4. You saw no groups under L1 because no level has a group yet: you will add them in Timetables, and they show in the profile too.
 
 **Waiting:** a few small Figma drawings, such as the scanner's group choice in Arabic. Figma isn't loading our IBM Plex font right now.
 
-## Learning space (phase 3): decided before it is drawn (25 Dec, change any)
-- **A late hand-in** says "Handed in late" with its date, for the person and for whoever checks it. Plain words, no colour.
-- **A team task:** whoever makes it chooses "One for the team" or "One each". One for the team by default.
-- **Handing in asks once first,** since it can't be undone, and there is a box for a note with it.
-- **Opening a task again** always asks until when, for one person or for everyone.
-- **Who makes and checks tasks:** whoever edits the workshop, an instructor for their group, a mentor for their team. No new power.
-- **Offline:** "hand in when you're back" everywhere, since the app can't promise to send it alone.
-- **File size** follows the app's upload limits, with "Share a Drive link instead" for bigger ones. Tasks without a session come at the end of the trace. A deleted task's files go to the Drive's trash. Signing off a team is kept per person, for certificates.
+# 3. To decide
+
+**Questions.** Nothing waits for them: I go with the choice written here until you say otherwise (you, 25 Dec: "go with best what u think according to all rest of the app").
+- **Finding an item to lend:** you said it could be a little better, not what bothers you. Too much typing? Results that look alike? Something else? **My choice:** the same search as the rest of the app, with each result easy to tell from the next one (photo, code, how many are in the cabinet), typing mistakes forgiven, and the list staying open to add several. Details in "Loans and Timetables" below.
+- **Inbox:** do you want to delete a note, or mark everything as read? Figma has neither. **My choice:** not built.
+- **See status:** the 8 cases left and their texts, in the table further down. **My choice:** they stay as written there.
+
+**Also open, with the choice I made meanwhile**
+
+| Question | My choice until you say otherwise | Your answer |
+|---|---|---|
+| Media's "Specific people": also pick a title, as in Contacts? | not built | |
+| Making contact groups: only the app admin? | yes, only the app admin | |
+| Secretary and the other sections: how far back do the years go? | 2010, as in Past years | |
+| Something added for a past year: does anybody get a note? | no, silent | |
+| "Your seat was freed": softer words? | kept; my idea: "You said you can't come, so your seat went to someone else." | |
+| Learning space (phase 3): late hand-ins, team tasks, reopening | as written in the details | |
+| When does the browser ask to show notifications? | once, after someone sends their first application, and when they turn a switch on in Settings. Never at opening | |
+| Notifications in the Windows app come only while it is open | yes; pressing one doesn’t open its note yet | |
+| Order of the phases | 3 (Learning space), then 8 (People). **Phase 6 (Club and projects) waits for your explicit OK** (you, 25 Dec): tell me "start phase 6" | |
+
+The details of each are in "3. To decide: the details" below.
+
+# 4. Your ideas
+
+Everything you said while something else was being built. The long version of each "after the plan" one is in "4. Your ideas: the details" below. If one is missing, tell me.
+
+**Being built now**
+
+| Your idea | When | Where it stands |
+|---|---|---|
+| Loans: an item opens from its loan | 25 Dec | built, in its tests |
+| Loans: take back chosen items, Select all, then how many of each | 25 Dec | built, in its tests |
+| Loans: condition only when something happened; write off or pardon from there | 25 Dec | built, in its tests |
+| Loans: cancel or correct a take back | 25 Dec | built, in its tests |
+| Loans: an earlier day; the day to give back is optional | 25 Dec | built, in its tests |
+| Loans: a receipt with our logo and identity | 25 Dec | built, in its tests |
+| Loans: finding an item, a bit better | 25 Dec | built, in its tests; my guess of what you meant |
+| A way back from every page and menu | 25 Dec | someone’s loans: in its tests. Now a rule for every new page |
+| "Shown on the public list" from the item itself | 25 Dec | being built, with Loans |
+| Timetables: L1, L2..., the groups of each, chosen by the admin and shown in the profile | 25 Dec | being built |
+| Everyone changes their own timetable | 25 Dec | own busy times are live; taking a subject out is being built |
+| Some people may change the timetable of a group or a whole level | 25 Dec | being built |
+
+**After the plan, or with a later phase**
+
+| Your idea | When | Where it stands |
+|---|---|---|
+| Years before the app, in Secretary and every section | 25 Dec | after the plan |
+| Choose the time the results go out, and show it in See status | 24 Dec | after the plan |
+| Open applications to join the club | 24 Dec | proposed for phase 8 |
+| A media folder for an event, with its date | 24 Dec | after the plan |
+| Anything with a date shows in the admins’ timetable | 24 Dec | after the plan |
+| A new title’s name in the three languages | 24 Dec | after the plan |
+| Clicking a suggested name picks the person | 22 Dec | after the plan |
+| "Doesn’t want to appear in posts": the person sees it too | 21 Dec | after the plan |
+| An event planned ahead, "Details soon" | 17 Dec | after the plan, you skipped it for now |
+| Edit everything about someone from their profile; fields only for them; accept or decline from there | 16, 17, 23 Dec | after the plan |
+| Still see someone’s titles when giving one, and add more | 16, 23 Dec | after the plan |
+| Make a custom title, or several, while giving one | 23 Dec | after the plan |
+| Profile questions inside People, different for some people, in sets | 16 Dec | after the plan, to discuss |
+| Rich text and a picture in a profile question | 16 Dec | after the plan |
+| Signed in, but not really | 16 Dec | to find out: note the screen and the code when it happens |
+| Preview the app as someone else | 16 Dec | to weigh |
+| Open an account for someone; a stricter student ID check | 14 Dec | after the plan |
+| Select many people at once in People; filter by "doesn’t want to appear" | 14 Dec | after the plan |
+| Alumni on a map | 14 Dec | after the plan |
+| The side panel in People closes on an empty click; save at once or after a review | 15 Dec | after the plan |
+| How the sidebar folds: research on motion first | 15 Dec | after the plan |
+| The media team’s posts, reels and guidelines | 15 Dec | to discuss |
+| Telegram, Discord and GitHub linking | 24 Dec | later; needs accounts only you can create |
+
+**Done**
+
+| Your idea | When | Where it stands |
+|---|---|---|
+| Applications: say clearly it’s waiting; add someone yourself | 24 Dec | live |
+| See status: the trace fills as it advances | 25 Dec | live |
+| Free the seat: the organiser chooses who gets in | 25 Dec | live |
+| Exports: choose the rows, what is in them, PDF or CSV, with our look | 24, 25 Dec | live |
+| One same "Add a field", with more kinds | 24 Dec | live |
+| Close button on side panels; Select all for powers | 24 Dec | live |
+| Items: photos, write off, smaller categories, Ayoub’s stock and loans | 24 Dec | live |
+| Official papers renamed Secretary | 24 Dec | live |
+| Contacts: share with titles, write your own group | 24 Dec | live |
+| Media: folders, specific people, add photographers, plain words instead of boxes, filter by rating and several albums, delete also from the Drive, upload limits inside Media | 22 to 24 Dec | live |
+| Workshops: week, month or list; delete or archive a posted one; hide from Past; tickets before posting | 21 to 23 Dec | live |
+| Deleting an account keeps everything it did | 23 Dec | live |
+| Several titles tick the powers of all of them | 23 Dec | live |
+| The week starts on Saturday, only Friday is the weekend | 17 Dec | live |
+| A form written in one language shows in that one | 17 Dec | live |
+| White code emails | 24 Dec | ready; waits for your paste (part 0, step 0b) |
+| Suggesting existing items while adding one | 24 Dec | not built, your choice |
+
+---
+
+# 2. To check: what was built, feature by feature
 
 ## Loans and Timetables: what you asked after trying them (you, 25 Dec), being built
 You: "honestly the look of how you did things is excellent too it looks amazing and accesible and usable with some room for improvement". You left it to me to build now or later: **now**, since both agents still know this code. Figma first, then the app.
@@ -65,17 +242,6 @@ You: "honestly the look of how you did things is excellent too it looks amazing 
 - **Changed in Figma:** My schedule and Who's free had boxes to switch views, now plain words (your rule of 23 Dec); arrows to change week; leftover French corrected. The Secretary panels on PC got their close button, and My schedule on PC its back arrow.
 - **A note asking "are you coming?"** opens the answer itself (goes live with phase 2; until then it opens the workshop).
 - **Not tried yet:** with the real server and real notes.
-
-## Ayoub's stock is in our app (you, 24 Dec: "download it fully adapt it to our app and upload it in our app")
-His live database was read once, without changing anything in it, and copied to `local/ayoub-export-2026-12-24/` on this PC (never on GitHub: the loans have names and phone numbers). It has grown since October: **136 items (82 then), 134 photos, 122 lines of loans**. The version on GitHub is the same as the one in your folder.
-- **In the app now:** the 136 items with their codes, and the 25 loans (168 pieces). His app takes what is lent off the stock, so our total is his stock plus what is out: 766 + 168 = 934. Every item's count in the cabinet was compared with his: all 136 match.
-- **Categories, adapted to what he has:** his ten stay, and "others" had become a mix, so three are new: Tools and supplies (TOL, 10 items), Breadboards and circuit boards (BRD, 6), Cables (CAB, 3). "Resistors and capacitors" is now "Resistors, capacitors and transistors", because he keeps transistors there. A few items moved to where people would look: LED to Output and display, the load cell and the AC voltage sensor to Sensors, the logic level converter to Converters. Others has one item left (SMD shield clips).
-- **Names tidied, not changed:** spelling and capitals ("capasitors" is Capacitors, "motors avec wheels" is Motors with wheels, "etain 100g" is Solder wire). His own names are kept in the private copy.
-- **For Ayoub to look at, maybe the same thing twice** (left apart): Infrared receiver and IR receiver (10 each), Voltage sensor and AC voltage sensor module, ECG sensor and ECG sensor AD8232, Lithium battery charging module and TP4056.
-- **Photos: done (24 Dec), on the club's Google Drive** (`Wameedh app / Logistics`), not in the database, which keeps only the link. 134 sent through the app's own upload from your signed-in window, none failed; every photo's name was compared with its item's code. Two items had none in his app: the desoldering pump and the kit of soldering tips.
-- **Loans stay (you, 24 Dec: "since u did it keep them").** New ones are entered in the app.
-- **Teams' members** go in when Loans is live: it has groups with a lead and members, his app had them as one line of text. Until then a team's loan shows its project and "Team of" its lead. Nobody who borrowed has an account in the app yet, so no loan is tied to one.
-- **Still to do before his app is retired:** the logistics team still uses it, so what they change there from now on isn't in ours. When Loans is live, they stop using it, I read it one last time and bring over what changed, Ayoub checks the counts, then you delete the database, the key and the folder.
 
 ## The code emails in white (you, 24 Dec: "most ppl have there email in white"): one paste left, yours
 - **Done:** the sign-up and password reset emails in Frostlight, the app's light theme, in the three languages. The others (deleting an account, notifications) were light already.
@@ -208,66 +374,6 @@ You make the design in your own software and upload it (PDF, PNG, JPG or SVG, A4
 - Not here yet: the list of certificates themselves, confirming them, giving them out. That is next, on top of attendance.
 - Not tried yet: a real upload to the real Drive.
 
-## See status: every last step and its text, to review and change (you, 25 Dec)
-You: "about last step status write all scenarios and their text in for abdallah so he reviews and changes it, cause alongside the free up a seat mechanic I don't really like it". **Nothing here is final. Write what you want in the last column, or say "drop it", and I change it in Figma, then in the app, in the three languages.** The page is the one behind "See status" on a workshop.
-
-**The steps before the last one**
-
-| Step | Title | Line under it | Your change |
-|---|---|---|---|
-| 1, always | Applied | Fri 4 Dec, 21:14 | |
-| 2, nobody has decided | Waiting for the organisers to review it | nothing | |
-| 2, someone has decided | Reviewed | Mon 7 Dec | |
-
-**The last step, every case**
-
-| # | When | Title | Line under it | Buttons | Your change |
-|---|---|---|---|---|---|
-| 1 | No answer sent yet (reviewed or not) | Answer | You get a note in Inbox and by email | Withdraw my application | |
-| 2 | Accepted | Accepted | Your ticket is ready | Open ticket, Withdraw my application | |
-| 3 | On the waiting list | Waiting list, 2nd | If you get a seat, you get a note in Inbox and by email. | Withdraw my application | |
-| 4 | On the waiting list, place not known | Waiting list | same as 3 | Withdraw my application | |
-| 5 | Declined | Not this time | nothing | none | |
-| 6 | An organiser freed their seat | Your seat was freed | You couldn't come, so it's open to someone else. | none | |
-| 7 | They withdrew, applications still open | Withdrawn | Mon 7 Dec, 10:12. Above the steps: Withdrawn. You can apply again until Thu 10 Dec | none | |
-| 8 | They withdrew, applications closed | Withdrawn | Mon 7 Dec, 10:12. Above the steps: Withdrawn | none | |
-
-**The question before withdrawing:** "Withdraw your application? You lose your place. You can apply again while applications are open."
-
-**You chose B (25 Dec): the organiser chooses who gets in.** Nobody is offered a seat for 12 hours any more, so four of the twelve cases are gone, and someone let in simply becomes case 2. Texts 3 and the withdraw question promised something else and now say what really happens. **The 8 left are for you to review**, some may go.
-- One I'd still change: 6 can sound harsh, and "you couldn't come" may not be the real reason. For example: "You said you can't come, so your seat went to someone else."
-
-**The trace, fixed (you, 25 Dec: "shouldn't the trace fill up"):** you were right, the identity already says a filled via means "here" and an open ring means "next", and this page drew three rings. Now each step reached is a filled via, the copper runs down to where the application stands, and the rest of the line stays grey with open rings. When the page opens, the copper runs down once and each via fills as it arrives (under a second; no movement for people who turned animations off). Changed in all the status frames in Figma first. "Withdrawn" now reads as the current step.
-
-## Free the seat (you, 25 Dec): option B, the organiser chooses
-It is on "Who's coming" (P2.12), the page where organisers read the answers to a reminder: Workshop management, the workshop, Who's coming. Not live yet; it goes out with the push after Applications.
-- **What happens:**
-  1. Mahdi gets the reminder and answers "I can't come", with a note if they want. Nothing happens by itself: Mahdi keeps the seat.
-  2. An organiser presses "Free the seat". It asks first: "They lose their place in all 4 sessions, and get a note in Inbox. You choose who gets it from the waiting list." Undo stays 6 seconds.
-  3. The page says "1 seat is free" over the waiting list. **Everyone on the list has "Let in"**, not only the first.
-  4. The one you let in is accepted and told right away, in Inbox and by email, with the message your accepted people get (the one you wrote in Results to send, or the app's). Undo stays 6 seconds, since an email can't be called back. **It goes out even when "Hold results" is on.**
-- **When someone accepted withdraws by themselves,** the same line shows the free seat and you pick. Nothing is sent to anybody until you do.
-- **More people than seats** is allowed and said: "25 are accepted for 24 seats".
-- **Decided while building:**
-  - Only people who were told they are on the waiting list are in it.
-  - Someone let in after the first session reads the date of the next one in their message.
-  - Someone who only misses one session: leave the seat alone and mark them justified that day.
-  - Freeing a seat and letting someone in show in the workshop's Activity, one line each.
-- **Added beyond Figma, then drawn there:** "1 seat is free", and "Let in" on every row. Figma says "Let her in"; the app says "Let in", since it doesn't know who is a "her". The "Who's coming" row in Manage and the question before freeing aren't drawn yet.
-- **The note that a seat was freed** reaches the Inbox once phase 7's Inbox is live. Until then the person sees it on their application's page.
-
-## Phase 2 (you, 24 Dec: "take phase 2 yourself"): what is built, and what waits
-- **I build phase 2, Running workshops,** starting now: applications (review, accept, waitlist, decline, results to send), groups and teams, check-in with the camera or by hand, attendance, messages, reminders and their answers, the workshop team, the workshop's activity, emailing people, notifications.
-- **Two things you asked for on 24 Dec, built together with Applications (Figma first):**
-  - **The status page says clearly that you're waiting.** You: "wdym reviewed by admin, u might think it has been done". You're right: the step not reached yet reads "Reviewed by the organisers", as if it had happened. While nobody has decided, it will read **"Waiting for the organisers to review it"**. Once they have, the line becomes **"Reviewed"** with its day, and the light moves down the trace to it. If results are held, Reviewed shows but not the result: that comes when the results are sent.
-  - **Add someone to the people who applied.** The app admin, or whoever decides on that workshop's applications, opens Applications, Add someone, finds the person, then fills the form for them or skips it. On their side it is as if they had applied: the workshop shows their application and its status. The workshop's Activity says who added them. Skipped, their page says "Added without the form" to the reviewers. It works after applications close too. For someone with an account only.
-- **Not made now, kept here for later:**
-  - **Telegram:** linking your account (P2.16), the club's groups filled by the bot (P2.21), and "also send on Telegram" in a message (P2.09). They need a bot that only you can create (BotFather, free). Until then nothing about Telegram shows in the app.
-  - **Discord:** linking your account (P2.22), and the teams' channels (P6.15, P6.16). They need the club's server and a Discord app, which only you can create (free).
-  - **GitHub:** linking your account (P2.20). It is for projects with a repository, and projects are phase 6.
-- **The Inbox (P2.14)** stays with phase 7. Phase 2 is built without it and connected once it is merged.
-- **The agents get another phase when they finish.** Phases 3 (Learning space), 4 (Certificates) and 8 (People) need phase 2; phase 6 (Club and projects) is the only one that doesn't, and it stays last (you, 24 Dec: "i rather have agents wait then work on phase 6"). **The main session builds Certificates (phase 4) beside phase 2 (you, 24 Dec, evening).** It starts with the certificate design (P4.01), which doesn’t rely on phase 2; the certificates themselves come once attendance is built, and what shows a workshop’s tasks (P4.08) once phase 3 is. The first agent to finish gets phase 3, then 8, each once what it needs is merged; until then it waits.
-
 ## Your own field: its kind, and text that grows (you, 24 Dec): built, to review
 You: "it only is one line, shouldn't it auto transform into a long text field", and "it does not allow me to decide its type". Your own rule R78 already asks for it (a fact, a link, a file, a person, a number, a text block), and each section had made its own smaller version.
 - **The same "Add a field" everywhere:** Official papers, Logistics, Contacts and every form that has it from now on work the same way (drawn once in Figma's components). Only the tool is the same: **a field you add belongs to that one paper, item or contact,** and shows nowhere else.
@@ -278,31 +384,6 @@ You: "it only is one line, shouldn't it auto transform into a long text field", 
 - File and Person come where that section can already store them; the other kinds come everywhere first.
 - What you added until now stays as it is, as Text, Date or Link.
 
-## A close button on the side panels, and Select all for powers (you, 24 Dec): built
-- **You asked if the panel needs something to close it: yes.** Clicking empty space can't be guessed, and can't be done from the keyboard. Now there is an X in the panel's top corner, and Esc; empty space still works. If a menu is open, or you are typing, Esc doesn't close the panel. Written in the design rules (18.2).
-- **Where:** People, Contacts, Audit log, Profile questions' preview, the application form's actions. Logistics' panel gets it with its other changes. While you add or edit a contact there is no X: the form has its own Cancel, so nothing typed is lost by mistake.
-- **Give a title, step 3:** "Select all" at the end of each section ticks every View and Edit in it; once all are ticked it says "Clear all". The same style as "See all" elsewhere.
-- **Not done:** the editor of a title's own powers, which is one list without sections.
-- **Figma:** the X in the panels of P0.30, P0.39, P0.40, P1.19, P7.04, P7.05 and "saved" of P7.06; "Select all" in the ten frames of P0.32, step 3.
-
-## Logistics: what you asked while looking at it (24 Dec), built
-**Built on 24 Dec:**
-- **Add more of an item you have:** in the panel and on the item's page. "0 of 1" in the cabinet, add 1, it becomes "1 of 2". The history keeps it, and Undo stays for 6 seconds.
-- **Write off with a lot in the cabinet:** up to 10, the choice stays as you like it. Above 10 you type the number; more than there is becomes what there is, and it says so.
-- **What write off means,** one line in the dialog: "Takes them out of the stock for good: broken, lost or used up."
-- **The close button** on Logistics' panel (below).
-
-**For later:**
-- **Take the write off explanation out again.** You want it now, to show the app; it reads like an AI wrote it.
-
-**Not decided, you'll say if it's built:**
-- **Items that exist already, shown while you type a new one's name.** Choose the category, write the name, and matches show under the box; click one and it fills in the code and the rest, so you add to it and don't make a second one. Click elsewhere, or press Esc, and the list goes away and leaves you alone until you type again. What I think: worth it, it stops the doubles we found in Ayoub's list. "Add more" already covers adding to an item you have found.
-
-## Logistics: your three points (24 Dec), built
-- **Categories beside Inventory:** you're right, it is too big for something set up once. A place at the top is for what is opened every day (design rules: one main action, the rest in a menu). Inventory and Loans stay there; Categories is now in the ⋯ menu and opens the same page you like, with a back arrow. "New category" is also offered in the item's form, in the Category menu.
-- **Add a field, where it shows:** only on the item's full page (Open), not in the panel that opens on a click, so it looked lost. It now shows in the panel too, under the description.
-- **More flexible?** A little: the names already used on other items are offered (so "Voltage" isn't written three ways), search finds what fields say, and their order can change. No kinds of fields or templates for each category: a lot to set up for little.
-
 ## To review: the picture or GIF between a form's questions, built (24 Dec, P1.20, P1.21)
 Until now only its caption worked. Choose a picture or GIF, it goes to the Drive, and applicants see it between the questions.
 - **JPG, PNG, WebP or GIF, 10 MB at most.** A GIF moves; for people who asked their device for less motion it stays still. A drawing with a see-through background gets a white one, so a dark circuit can be read in Night.
@@ -312,66 +393,10 @@ Until now only its caption worked. Choose a picture or GIF, it goes to the Drive
 - **Drawn in Figma:** five states that were missing (1035:178028 to 178868).
 - **Not tried:** a real picture on the real Drive (an item's photos went through the same way, and worked).
 
-## ⚠ Alert: the application form's language (you, 17 Dec: "we will have to give them in the right language to be professional")
-The form built on 16 Dec (P1.19) keeps each question in one language only, whatever the organiser typed. Someone reading the app in Arabic would get English questions. Fix, before any real workshop uses a form:
-1. **Each question in English, French and Arabic**, as Profile questions already do (P0.41: English required, French and Arabic optional). The same for help text, choices, scale words, grid rows and columns, and a picture's caption. The applicant sees their own language; a missing one falls back to English.
-2. **The builder warns** when a question is missing a language, quietly above the list: for example "2 questions aren't in Arabic yet. People reading in Arabic see them in English." Figma first (P1.19 and P1.20).
-3. The database's question words become three-language (the table is empty, nothing to move).
-I'm doing this with the question editor (P1.20), which is where the words are typed. Feedback questions (P4.11) use the same builder, so they get it too.
-**Done (17 Dec).** Figma first: the question editor redrawn in three languages (816:501 file, 816:1435 one choice with auto-flag, 817:928 scale, 817:1311 grid, 817:1725 paragraph) and the builder's note (818:203). Then built: Question, Help text, choices, scale ends, grid rows and columns, and a picture's caption each in English, French and Arabic; English is needed, the others fall back to it. The builder says "2 questions aren't in all three languages yet. Where one is missing, people see the English." and ends their captions with "English only". The database stores the three (migration `workshop_form_languages`).
-
-## Sessions, rooms, time and groups: Figma missed parts of your vision (16 Dec, being fixed)
-You asked whether the problem was already in Figma. It was. Checked against your vision 7.3 and 7.9:
-1. **Time:** you asked for the clock and the calendar, with the start shown faintly while picking the end. Figma's variant A (R32) kept the calendar and two typed boxes, and lost the clock; the faint start was only in variant B. Fix: one sheet with both, the calendar for the day, and tapping Start or End shows the dial with the other time faint on it.
-2. **Rooms:** Figma drew the room only as a dropdown, so a new room couldn't be typed ("Default room" felt locked). Fix: a box you type in, with the rooms already used offered under it.
-3. **Groups:** Figma has the list (Group A, 12 seats, A103, same times; Group B, Lab B12, other times) but no group editor: no room per group, no own times, no instructor per group, and Groups isn't one of the parts in the list. Fix: draw the group editor and add the part.
-4. **Delete the session** worked but was a quiet text button beside Save, easy to miss. Fix: clearly a delete.
-5. Assigning accepted people to groups (later, by hand, random with moves and a lock) stays in P2.05; files and content per session in P1.23 and P1.24.
-Order: Figma first, then P1.15 to P1.17 rebuilt to match. Nothing of this was committed before the fix.
-**Built (16 Dec, late), your question "assigning a room for each group is done? and we can change for individual session and individual group":** yes. Every group has its own room (the first group gets the default room). By default a group keeps the sessions' times; choose "Its own times" and each of its sessions opens on its own page (Group B, session 2) where you change that day, time and room only for that group, or press "Use the session's time and room" to undo it. A session can also have its own room. Every slot (each group in each session) is checked against every other workshop, and against this workshop's other groups: two groups of the same workshop can't share a room at the same time. The warning names the workshop and the group that holds the room. The time sheet now has the clock (13 to 23 outside, 00 to 12 inside, the other time's hour faint, "3 hours" under it), and rooms are typed with the rooms already used offered under the box. Group instructors wait for the Instructors part (P2.13); putting people into groups (P2.05) is phase 2.
-Everything decided about workshops, gathered in one place with the fixes: `docs/decisions/2026-12-16-workshops-sessions-groups.md`. Drawn so far in Figma (PC, Night, English, to judge before they go to every language, theme and phone): the time sheet with the clock (756:203, phone), Sessions and rooms with groups (758:1157) and with one group (453:10131, "Split into groups"), the group editor (758:868), typing a room (759:4689). Delete the session is red in all 40 frames.
-
-**Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
-
-## Files stayed on the club Drive (you, 23 Dec): fixed
-You were right. The server had no permission to write in the app's list of files, so the file reached the Drive and then nothing was recorded. A new profile photo, an uploaded font and an applicant's file never finished, and the old photo was never removed. Deleting an account and downloading from Media failed for the same reason.
-- **A new profile photo** now removes every older photo of that person from the Drive, those left behind before included.
-- **A deleted picture or video** leaves with its small copy; if the Drive doesn't answer, the app tries three times.
-- **An upload the app refuses** is removed too, so nothing is left behind.
-- **"Removed" means the Drive's trash:** Google empties it after 30 days, so a mistake can be brought back. If you prefer them gone at once, tell me.
-- **Not covered yet:** old photos stay until that person uploads a new one, and an upload can leave its file behind if the app closes halfway. Idea: a check every night that clears both.
-- **Tested** on the database copy on this PC, not with real files yet.
-
-## Deleting an account keeps everything (you, 23 Dec): done
-Your words: "deleting an acc should not delete what this acc did or what he uploaded".
-- **Only the login goes.** Other members no longer see the profile. What the person did and uploaded, their certificates and their history stay.
-- **In People** they show as Closed, and the account can't be opened again. Their username stays taken; their email isn't kept.
-- The Delete account page and its two emails now say this, in the three languages (Figma P0.21 too).
-
 ## Contacts: starting groups (agent's work, live since 24 Dec)
 - **Sponsoring** and **External relations** each read and write their own group. They no longer have the power over all contacts, otherwise each would read the other's.
 - **Speakers:** Learning reads, anyone who writes contacts adds. **Engineers:** the head of projects reads.
 - Only you manage the groups. All of it can be changed in the app.
-
-## Contacts: sharing one with a title (you, 24 Dec): live
-- You: "i also want to be able to select shared with certain titles (people with certain title) and all ppl who have that title will see it".
-- **Yes, it's worth it.** A group gives a title every contact in it; one contact could only be shared name by name, and again each time a title changed hands.
-- Whoever holds the title for the whole club sees the contact, from the day they get it until they lose it. They read it, they don't change it. A title held for one event only doesn't count.
-- The same could go in Media's "Specific people" for who sees a picture. Not started: say if you want it there too.
-
-## Contacts: writing your own group (you, 24 Dec): live
-- You: "i should not only be locked in to those 4 options u made, i should be able to write my own and it gets added to the options".
-- **Already there:** Contacts, Groups, Add a group.
-- **Being added:** while adding a contact, write a new name in the Groups box and pick it. It's made when you save the contact, and it's then an option everywhere.
-- **Only the app admin can,** because a group decides which titles read and write its contacts, and only the app admin gives powers. A new group starts with no titles; you choose them in Groups. If you want others to make groups too, say so.
-
-## Menus inside dialogs (you, 24 Dec): fixed everywhere
-You: "when i drop a menu and try to scroll down". You were right: on PC a menu opened inside the dialog's small scrolling window, so it was cut, and three things scrolled at once.
-- A menu now lies over everything and shows whole. Without room below, it opens upwards. Nothing behind it scrolls.
-- Dragging with the mouse no longer pulls the whole dialog down and closes it. That gesture stays on phones.
-- Esc closes the menu only, not the dialog. Home, End and typing a letter move in the list.
-- The page behind a dialog no longer scrolls, and scrollbars are thin and in the app's colours, not Windows' bright ones.
-- It's in the shared menu, dialog and select, so every form has it. To see: `#contacts-edit`, then open "Who can read".
 
 ## Contacts: a contact's page, adding and editing (agent's work, live since 24 Dec)
 - **Who can change a contact:** whoever added it, or anyone who reads and writes one of its groups. People it is shared with only read it.
@@ -413,35 +438,11 @@ You get the list and the grid of items, an item's page, adding and editing one, 
 
 **Not tried yet:** a real photo on the real Drive, real accounts, a real phone, the Windows app, keyboard only, a screen reader. French and Frostlight are looked at when the whole phase is built.
 
-## Media: every state compared with Figma (24 Dec)
-
-- About 40 states of Upload, Review, a picture, Hidden, Tag people, Tags to confirm, Export and Search had been built but never put side by side with Figma. Now they are, and the differences are fixed:
-  - the button under a message ("Back to the album", "Try again") sits a little lower, as drawn; this is a shared piece, so it moved on every page that has one;
-  - "Try again" when Drive refuses is a plain button, not the blue one;
-  - Tags to confirm has more room between names;
-  - "Nothing hidden" and "No tags waiting" have the drawn icon;
-  - "Upload more" and "Review them" on the phone are as wide as their words.
-- **Changed in Figma (Media page):** Delete pictures is drawn (choosing, deleted with Undo, not deleted; phone and PC, English and Arabic); Select added beside Filter in All (30 frames), Delete on a picture (68) and in Hidden (10); Hidden's bar on the phone is above the tabs, as in the app.
-- **The app is right and Figma's drawing isn't:** who can see a picture shows both lines whole (Figma cuts the second), "and 3 more" wraps instead of being cut, and in Search the chosen one of "All of them" and "Any of them" is lit.
-- **French, phone and PC, about 60 pages:** a few words were cut or wrong, now right in the app and in Figma:
-  - "3 sélectionnées" broke in two lines in Review on the phone: "3 choisies";
-  - "Ne veulent pas apparaître dans les publications" was cut in the ⋯ menu: it goes on to a second line;
-  - "6 déc.." had two full stops, here and in People, Workshops and the management lists;
-  - photos are feminine: "Toutes", not "Tous"; lines said "Elles" for files: they fit both now;
-  - the filter's choices are short enough to show whole ("Plus récentes"); a file that failed says "Échec";
-  - one word for reviewing: "Trier" (the page said "Relire").
-  - Figma's French Media frames still had English words from the components in 148 frames: translated.
-- **Frostlight, phone and PC, about 35 pages:** nothing to fix.
-- **An idea, not done, yours to say:** the line around a chosen picture is white in Night and dark in Frostlight, so it is hard to see on a white picture in Night or a dark one in Frostlight. A thin second line inside it would show on any picture.
-
 ## How the app is tested now (you, 25 Dec: faster, and no check dropped)
 - **The full click test runs on GitHub**, free: every page opened and every button pressed, in 12 parts at the same time. Two bugs planted on purpose (an error behind the theme buttons, a crash behind Terms) were both found, on the very buttons they were on.
 - **It fails by itself**, nothing waits for your eye: an error in the console, a crash, an address that opens another page, a button that is gone, a page that never settles, a request with no sample answer.
 - **Nothing reaches the app before.** The merged code goes to a test branch; the app and the real database only change once everything passed there.
 - **What it doesn't replace:** comparing the pictures with Figma, still done per feature on the PC.
-
-## Every calendar starts on Saturday (you, 17 Dec; seen on your picture of 25 Dec): fixed
-The calendar that opens to pick a date still started on Sunday, in the workshop editor, Secretary, Loans and every form. It now starts on Saturday everywhere, in the three languages. The 23 date pickers in Figma are changed too (P1.16, P1.18).
 
 ## To review: Timetables and the year's calendar (P7.09, agent's work, 25 Dec)
 - **What it is:** each group's usual week, and the dates of the university year (holidays, exams, Ramadan). A week is drawn as a week or typed as a sheet: "su", "930" and "td" are understood, and a row is saved when you leave it.
@@ -532,167 +533,6 @@ Decisions taken (overrule any):
 - **Closing the dialog doesn't stop the ZIP;** closing the app does. If it fails while closed, the dialog comes back to say so.
 - **The PDF's pages are pictures,** so Arabic is always right, but its text can't be selected. The CSV is for that.
 - **Free plan:** each ZIP passes through Vercel, which has a monthly limit on traffic. For big albums Drive is better, but only whoever is signed in as wameedhapp@gmail.com can open them there.
-
-## You asked while Media was being built (23 Dec, evening)
-- **Done: tickets from a draft.** In Workshop management, each draft has Send tickets under it: the parts still missing and who has each. Nothing has to be published first.
-- **Done: a ticket to anyone in the club.** Choose Send to someone else and find them by name. Without the power, they can edit that part of that workshop and nothing else.
-- **Done: a workshop's link opens the app** (app.wameedh.tech/w/embedded-systems), and a shared profile is app.wameedh.tech/u/….
-- **Done: real addresses in the web version** (/workshops, /media, /people, /me/tickets, /settings…). Back goes back, a reload stays where you were, and an address that doesn't exist says "This page doesn't exist".
-- **Done: your workshop shows in Media by itself,** before any picture, drafts too for whoever works on them. Inside, All shows it as one and each session has its own tab.
-- **Next: creating folders in Media.** You couldn't find it because it isn't built yet: it's the Folders point just below.
-
-To see the tickets: `#wm-full`, `#wm-tickets`, `#we-ticketelse`, `#we-ticketadded` (add `-phone`, `-ar`).
-
-Decisions taken (overrule any):
-- Someone who got a ticket can't publish, delete the draft, or send its tickets on.
-- They keep the part until the ticket goes to someone else, or the workshop is published with that part filled. If they fill it earlier, the draft stays in their list so they can fix it.
-- With a ticket and no power, Manage appears for them with Workshop management only.
-- Artwork, Session content and Instructors can be sent, but have no editor yet, so the person can't fill them until those are built.
-- Opening a private address signed out asks to log in, then goes there. Without the power for it, it says the page doesn't exist.
-- Pages opened inside People, Settings and Club (titles, powers, fonts, past boards) don't have their own address yet.
-- **Tried only with sample data,** not with two real accounts.
-
-## A workshop's picture (23 Dec): done
-- **Artwork opens now** in the workshop editor: Choose a picture, then Change or Remove. It saves by itself. Removing gives 6 seconds of Undo.
-- **The picture shows** on the workshop's box in All, at the top of its page, and in the loading shapes, so loading looks like what comes.
-- JPG or PNG, 10 MB at most. If the upload stops, Retry sends it again.
-
-To see: `#wk-full`, `#wk-empty`, `#wk-uploading`, `#wk-stopped`, `#wk-removed`, `#wh-all`, `#wpg-full` (add `-phone`, `-ar`).
-
-Decisions taken (overrule any):
-- **One picture per workshop,** for its box and its page. The vision names a cover and a background artwork; a second one can come with the certificate, if you want them different.
-- **The media team adds it,** or whoever has the Artwork ticket, as decided before. The workshops power alone sees "The media team adds the picture."
-- **Boxes and pages crop it to fit,** so a wide picture with the subject in the middle works best.
-- A replaced or removed picture goes to the club Drive's trash for 30 days.
-- **Tried only with sample pictures,** not a real upload yet.
-
-## Several sessions at once (you, 23 Dec): how it works
-- **Two background agents at most,** each in its own worktree folder and branch: one builds phase 9 (Logistics), the other phase 7 (Contacts, Archive and Timetables first; tasks, meetings and the Inbox, P2.14, last). I go on with phase 5, then the other phases in order.
-- **Their rules:** read the docs, the memory notes and finished screens first; Figma built exactly with every check and comparison; the code structure kept; Figma edited only on their own phase's page, each change reported with its reason; commits on their own branch; never a push to main, never a force push, never a migration on the real database.
-- **I check each agent's first finished screen** before it goes on. If it isn't good enough, I stop that agent and tell you.
-- **One finished feature is merged at a time:** reviewed against the rules, all checks and Figma comparisons run again on the merged code, pushed, its migrations applied once it's green, then the agents update from main.
-- **Changed 24 Dec: I build phase 2 myself; the agents get another phase (above).** Before that: the first agent to finish gets phase 2 (Running workshops: applications with accept, waitlist and decline, groups and teams, check-in, attendance, messages, reminders, the workshop team), in a fresh worktree from the latest main. The Inbox stays with phase 7; if it isn't there yet, phase 2 is built without it and connected later. If I reach phase 2 before an agent is free, I build it myself and tell you.
-- **The second one to finish** gets a remaining phase that doesn't rely on work still being built. If there is none, it stops, and a new one starts once that work is merged.
-- **Nobody builds on unmerged work,** nobody guesses what it will look like, and never two sessions on one phase. That goes for me too.
-- **Where everything stands:** `docs/status.md`, short and kept up to date.
-
-## Past, and the options of a workshop (you, 23 Dec, evening): done
-- **Past keeps every workshop that is over,** archived or not, in Workshops: the boxes, the week, the month and the search. Its page keeps its sessions and says when it took place.
-- **Pictures on its page:** a workshop with pictures shows the newest ones under its sessions, and "All 42" opens the whole album from there, for whoever the workshop was meant for. No Media power needed; each person sees only the pictures shared with them.
-- **Show in Past** is in the ⋯ of a workshop once it's over, ticked by default. Untick it and the workshop leaves Workshops for everybody but the people who applied; its line in Workshop management says "Hidden from Past". Undo shows right after.
-- **Archiving now only tidies Workshop management.** It no longer hides anything from anybody. Hiding and archiving are two separate choices.
-- **One ⋯ per workshop,** at the end of its row in Workshop management and at the top of its own page: Send tickets (a draft with parts missing), Archive or Bring back (any posted one), Show in Past (once it's over), Delete. On PC a list under it, on a phone a sheet. Before, these were small loose words under each row, some of them missing depending on where you looked. Tapping the row still opens the workshop.
-- **Archive 3 stays beside Published,** now with an arrow. You asked what is best: the ⋯ is for what you *do* to a workshop, and the archive is a *place* you go to, so it's a link, as "To review" in Media.
-- **Upload limits left Settings.** It's only in Media's ⋯ now.
-
-To see: `#wm-options`, `#wm-optionsdraft`, `#wm-optionsarchive`, `#wm-hidden`, `#wm-archive`, `#we-overmore`, `#wpg-pastpictures` (add `-phone`, `-ar`).
-
-Decisions taken (overrule any):
-- A hidden workshop's page still opens from its link, for whoever it was meant for.
-- A new session ahead shows a hidden workshop again, as it already brought an archived one back.
-- Only who can edit a workshop hides, archives or deletes it.
-- Offline, a workshop's page doesn't show its pictures.
-- **Tried only with sample data.**
-
-**Order after that (you, 23 Dec):** the rest of the phases, 5, 7, 9, 2, 3, 4, 8, then 6. "First to tackle after the plan" really waits until the plan is done.
-
-## The speed cleanup (you, 23 Dec): done
-Nothing in it changes how the app looks or works.
-- **`app.rs` went from one huge file to one that only connects.** Each section (workshops, editor, media, people, me, settings and so on) has its own file. The debug pages have theirs, opened through one helper; every address still works.
-- **Shared pieces** for what kept coming back: loading, error and ready; Undo for 6 seconds; sending a file to the club Drive; the copy a page keeps for offline. The existing screens use them.
-- **Two tools prove a change moved nothing.** One photographs every debug page of two builds and compares them. The other signs in with sample answers, presses every button it finds, and compares the pages and what was asked of the server.
-- **The proof:** 1,644 pictures of every debug page before and after: none different (11 differ only in how a corner is smoothed). 3,009 steps of pressing buttons while signed in: the same pages and the same requests. 209 of them differed on the first try because the PC was busy; repeated on both versions, none did.
-- **CLAUDE.md and AGENTS.md** describe the structure, so it stays that way.
-- **The database tests run on your PC** (you said yes, 23 Dec): 902 tests in about 20 seconds, before each push. PostgreSQL sits in the folder `wameedh-database` in your user folder; nothing is installed, and deleting the folder removes it all. The online tests stay.
-
-## Workshops: All, Week or Month; deleting a posted one; archived pages (you, 23 Dec): done
-- **Workshops opens on All.** Each workshop is a wide box: name, what it's about, the next session, and where applying stands. Its sessions run along the copper trace, one dot per session, filled once it's over. Tap a box to open it.
-- **All / Week / Month** at the top. The device remembers your last choice. Each view now loads in its own shape.
-- What comes next is first; workshops that are over sit under **Past** (archived ones too, see above).
-- **Delete a posted workshop:** open it, then ⋯, Delete the workshop. If people applied or it has pictures, it asks first and says how many. Then Undo for 6 seconds, like a draft.
-- **An archived workshop keeps its page** for anyone it was meant for, even if they didn't take part. It says when it took place, with no Apply. (It left the week, the month, the search and All at first; changed the same evening, see "Past" above.) People it was never meant for get "This workshop isn't here anymore".
-- **A ticket can go to one more person at any time:** Send to someone else is now on a ticket already sent too, for every part, whether or not somebody holds the power.
-- **Media, All, Filter:** the albums are now a list with boxes to tick, as many as you want. Albums with nothing in them are listed too.
-
-To see: `#wh-all`, `#wh-allpast`, `#wh-allloading`, `#we-postedmore`, `#we-posteddelete`, `#we-ticketsent`, `#media-allfilter` (add `-phone`, `-ar`).
-
-Decisions taken (overrule any):
-- **Deleting a workshop deletes its applications** and the files people sent with them; those files go to the club Drive's trash for 30 days. The workshop itself can't be brought back after Undo.
-- **Its pictures stay in Media,** in an album with the workshop's name. If the workshop wasn't open to every account, those pictures become visible to the media team only, so nothing opens up by accident.
-- **Nobody is told** when a workshop is deleted. Telling the people who applied can come with the Inbox (P2.14).
-- **Adding someone to a ticket tells only them;** Send again tells everyone who has it.
-- With more than four sessions, a box says "Six sessions, 8 Dec to 13 Dec" instead of the trace.
-- This replaces your 8 Dec pick (the timetable first) as what Workshops opens on.
-- **Tried only with sample data.**
-
-## Published workshops stay in Workshop management (you, 23 Dec): done
-- **Published** lists every posted workshop, with its next session and how many people applied. Tap it to open and edit it.
-- **Archive** is in a posted workshop's ⋯, in the list and inside its edit page, at any time (you, 23 Dec evening; it was only once its last session is over). If nobody archives it, it archives itself 30 days after.
-- **An archived workshop leaves the list here** and nothing else (it left the timetable and the search at first; changed the same evening, see "Past" above). Its page stays for anyone it was meant for (changed later on 23 Dec, just above). Its pictures stay in Media.
-- **Archive 3**, beside Published, opens the archive, with Bring back in each one's ⋯. Undo shows right after either.
-
-To see: `#wm-full`, `#wm-archive`, `#wm-archived`, `#wm-archivefailed`, `#wm-archiveempty` (add `-phone`, `-ar`).
-
-Decisions taken (overrule any):
-- An archived workshop with sessions ahead stays visible and open to apply for everyone; only your list changes. Adding a later session to an archived one brings it back.
-- One you brought back stays until someone archives it.
-- **Tried only with sample data.**
-
-## All: every picture of the club, filtered (you, 23 Dec): done
-- Media has a third word, **All**, between Albums and Hidden. It shows every picture and video, newest first.
-- **Filter** there takes several albums at once (workshops, events, trips), several ratings at once, type, length, size, people on the picture and photographer. Nothing chosen shows everything.
-- A line over the pictures says what is chosen, for example "Rating A, B, from Roboko 2026 and Trip to Tikjda. 48 of 681", with Clear.
-- On PC the album list stays in place while the pictures scroll.
-
-To see: `#media-all`, `#media-allfilter`, `#media-allfiltered`, `#media-allnone` (add `-phone`, `-ar`).
-
-Decisions taken (overrule any):
-- Hidden pictures stay out of All until Hidden is ticked in its filter.
-- Filter's number counts each rating, album and person chosen.
-- Filtering by people needs the "Search pictures by person" power, like the search.
-- Folders join the same Albums list when they are built.
-- **Tried only with sample data.**
-
-## Folders in Media (P5.15): live since 24 Dec, how they work
-**Where:** Media, the Folders row above the albums. To see: `#folders-full`, `#folder-full`, `#folder-menu`, `#folders-new` (add `-phone`, `-ar`).
-Decisions taken (overrule any):
-- **Who:** whoever sees pictures opens Folders; whoever edits pictures makes, changes and deletes them.
-- **Pictures in a folder** are reviewed, tagged, hidden, searched and exported like any others, and members see them under the same rules.
-- **Its people:** the ones you put on the folder first, then everyone tagged in its pictures, by themselves.
-  - You asked (24 Dec): yes, tagging someone in a picture of the folder puts them in the folder's people, and in those of the folders above it. Taking the tag off takes them out, unless you put them on the folder yourself. Hidden pictures don't count.
-  - You also said choosing the folder's people is a bit hidden, inside its settings: to look at in the review of how options are reached on Media.
-- **A folder counts everything under it,** folders inside included.
-- **Two folders in the same place never share a name.**
-- **Only an empty folder is deleted.** Its pictures are deleted as pictures, so their files leave the club Drive too.
-- **Not linked to an event** for now, and a folder stays where it was made.
-- **Select is in the folder's ⋯** (added in Figma), so several pictures can be picked there as in an album.
-- **Folders in All's filter and in Upload:** choosing a folder in the filter takes the folders inside it too.
-- **On a small PC window** the buttons go under the folder's name, so the name is never cut.
-- **Offline** the folders you opened still show, without their buttons.
-- **"And 12 others" can't be opened yet** to see who they are.
-- On the club Drive: Media, Folders, then the same folders inside each other.
-
-## You asked in Media (23 Dec): next after Export, in Figma first
-- **Done, 23 Dec: a back arrow on PC** in Review and on a picture.
-- **Done, 23 Dec: Folders, with folders inside folders,** tied to no workshop. Pick one in Upload pictures, or upload from inside it.
-- **Done, 24 Dec: the photographer can be anyone.** Choose Other and type three letters of a name: members come up first, then names typed before.
-  - Picking a member credits their account, and they stay in the list for that upload.
-  - Picking a name used before writes it the same way again. A new name still works.
-  - A closed account can't be credited, and being credited gives no powers.
-  - Drawn in Figma first, on phone and PC, in the three languages. To see: `#upload-typing` (add `-phone`, `-ar`).
-- **All pictures of the club in one place, filtered** (you, twice on 23 Dec): everything until you filter, then several ratings at once, and several workshops, events and folders at once.
-- **Delete a picture or a video** (you, 23 Dec), one or several; its file goes from the club Drive too. Only Hide was planned. **Built 23 Dec (P5.17):**
-  - From a picture: Delete at the end of its top bar. Several: Select in an album or in All (Select all takes what the filter shows), or among the hidden ones.
-  - They leave at once with "3 deleted. Undo" for 6 seconds, like a draft. After that they are really deleted, with their comments and who is on them; closing the app before that keeps them.
-  - The files go to the club Drive's trash, where Google keeps them 30 days. A file Drive doesn't take stays in its album, with "wasn't deleted. Try again."
-  - Who: whoever can rate and hide it (the pictures power, edit). The audit log says who deleted it.
-  - Not in Figma yet: Figma refused to load its fonts all evening; the frames are to draw. Not tried yet with real files on Drive.
-- **The pages behind the ⋯ menu** (people who don't want to appear, upload limits, tags to confirm): built 24 Dec in the style of the new views (you, 23 Dec). On PC they open beside the album list instead of over it, and choosing an album, All, Hidden, Folders or a search leaves them. Each list is one card, both upload limits sit together under the Drive's bar, and what a guest typed is over the box where you say who it is, so it's never cut. To see: `#np-full`, `#ul-full`, `#names-full` (add `-phone`, `-ar`).
-- **Who can see it: Specific people,** chosen by name (you, 23 Dec). **Built 24 Dec,** in Upload, in Review and on a picture:
-  - It's the last answer of "Who can see it". It opens a small sheet: search a member, add as many as you want, take one off with the cross, Save. Their names then show in the box.
-  - Decided by the agent: the media team still sees the picture, as with the other answers, and the sheet says so once saved. The people you pick see it once it's reviewed and not hidden, even when they couldn't see that workshop. They don't see who else was picked.
-  - At least one person, 200 at most. Choosing another answer empties the list.
-  - Drawn in Figma first (P5.02 and P5.04, three languages). To see: `#upload-people`, `#upload-peoplechosen`, `#picture-savedpeople` (add `-phone`, `-ar`, `-fr`).
 
 ## To review: searching pictures (P5.13, 23 Dec)
 The field at the top of Media finds pictures by workshop, session, date or person. Pick one and its pictures show; pick another and choose All of them or Any of them. Dates work as you'd say them: "6 dec", "6 déc", "6 ديسمبر" or "6/12".
@@ -906,12 +746,6 @@ You were right: a filled red button stood beside Publish, and a second one asked
 - **Published workshops:** taking one down needs its own step (cancel it, tell the people who applied). Not built. Say so if you want a plain "back to draft" before then.
 - Titles and powers given only for that workshop go with the draft.
 
-## New order of the phases (you, 21 Dec)
-
-**1, 5, 7, 9, 2, 3, 4, 8, then 6.** Phases 5 (Media), 7 (Operations) and 9 (Logistics) only need phase 0, so they come before phase 2. Phases 3, 4 and 8 need phase 2, so they come after it.
-- **What it means:** people can apply to workshops, but nobody can accept them until phase 2.
-- **My call:** the Inbox (P2.14) is built with phase 7, because tickets and meetings arrive there.
-
 ## To review: Sessions, session editor, clock and groups checked against Figma (22 Dec)
 
 Built on 16 and 17 Dec, now compared with Figma and ticked in the ledger. They follow your 16 Dec redraw (groups inside Sessions and rooms, the 24-hour clock, Last day), which replaced the first frames. Two parts wait: "The 23 accepted people get a note in Inbox" when a session or group is deleted comes with Inbox (P2.14, phase 7), and "Add a part" with the Drive files in the session editor comes with uploads (P1.24).
@@ -957,25 +791,6 @@ In the workshop editor, each missing part has **Send as a ticket**. It lists onl
 - **My calls:** "Tickets for you" replaces "Tickets for the media team", because you pick people and not teams. Changing who takes the ticket away from the person before, without telling them.
 - **To draw in Figma:** the "wasn't sent" and "nobody can fill this part" messages, and the Arabic, French and Frostlight versions.
 
-## Summary of 17 Dec, the workshop page (what I told you in chat, for review)
-**Planned ahead:** I read your "skip" as "keep it for later": it's under "First to tackle after the plan". If you meant "build it now", say so and it's next.
-
-**Done:** the workshop page (P1.03); pushed, CI passed, its database change (`workshop_page`) is live. Nobody can actually apply yet: that's P1.04, next.
-- Tapping any session in the week or the month opens its page: "Workshop, 3 sessions", the name large, the summary, the room and the description; the sessions down the copper trace (over several days: "Sun 6 Dec to Tue 8 Dec, 09:00"); a share button (shares or copies the wameedh.tech/w/… link).
-- **The bar at the bottom:** open: "Closes tonight at 23:59. 24 seats" with Apply. Members only: a lock note "Members only.", and "For club members" with Apply greyed out. Closed: "Applications closed on Sun 6 Dec", no button. Past: "Took place 8 to 13 Dec".
-- **PC:** the workshops of the week or month you were looking at are listed beside the page; click one to switch.
-- **Visitors:** they open any workshop anyone may see; Apply asks them to sign in or create an account.
-- **Hidden workshops:** a draft, or one not meant for you, says "This workshop isn't here anymore"; a shared link never reveals it exists.
-
-**Decisions taken (overrule any):**
-- Picture: every page uses the version without a picture for now (artwork uploads need the server update that waits for your yes).
-- Instructors: not shown until the Instructors part of the editor is built.
-- Seats: "24 seats" instead of "6 of 24 seats left" until applications can count what's left.
-- Notes: "Members only" and the chosen-people note are general; the app doesn't store the "membership drive in February" news, or which profile rule someone misses.
-- PC: a back arrow above the list to return to the timetable (not in Figma).
-
-**Not built yet:** waiting on Apply and application status (P1.04, P1.05): Apply for signed-in people, and the applied, accepted and waiting-list versions of the page. Offline: the page isn't kept on the phone yet (comes with tickets, P1.07). Competitions with team registration: a later phase.
-
 ## To review: the workshop page, built (17 Dec, late night)
 Tapping or clicking any session in the week or the month opens its workshop page (P1.03), as Figma 55:1796 (phone) and 55:3008 (PC). Debug pages: `#wpg-full`, `#wpg-members`, `#wpg-chosen`, `#wpg-closed`, `#wpg-past`, `#wpg-long`, `#wpg-loading`, `#wpg-error`, `#wpg-gone` (add `-phone`, `-ar`).
 - **What it shows:** "Workshop, 3 sessions", the name large, the summary, the room, the description, the sessions down the copper trace ("Tue 8 Dec, 14:00" and its title; over several days "Sun 6 Dec to Tue 8 Dec, 09:00"), and the bar at the bottom: "Closes tonight at 23:59. 24 seats" with Apply; "For club members" with Apply off and a "Members only." note; "Applications closed on Sun 6 Dec"; "Took place 8 to 13 Dec". Share copies or shares wameedh.tech/w/<name>.
@@ -984,18 +799,6 @@ Tapping or clicking any session in the week or the month opens its workshop page
 - **Privacy:** a draft, or a workshop not meant for you, says "This workshop isn't here anymore" (W-404), so a link never reveals that it exists.
 - **Decisions taken:** every page uses the no-picture version for now (artwork uploads need the server release that waits for your yes); instructors show once their part exists; seats show as "24 seats" until applications can count what's left; the "membership drive in February" sentence and "your profile says you aren't one" need data the app doesn't keep yet, so the notes are general ("Members only.", "Only the people the organisers chose can apply.").
 - **Not yet:** Apply for signed-in people (P1.04, next), applied / accepted / waiting list (P1.05), the page kept offline (with tickets, P1.07), competitions with team registration (later phase).
-
-## Summary of 17 Dec, late night (what I told you in chat, for review)
-**Done:** the month view and events over several days, drawn in Figma first, then built; pushed, CI passed, the database change (`sessions_several_days`) is live.
-- **Week / Month switch:** week stays the default; Previous and Next move by a week or a month.
-- **Events over several days:** "IGEE Robotics Days, Sun 6 to Tue 8" is one bar across those days, in the week and the month. On a phone it comes first in each of its days' lists, under "Days".
-- **Month on PC:** Saturday to Friday, two sessions a day then "1 more"; a hackathon crossing into the next week carries on in the next row. **Month on phone:** a grid of days with dots; tap a day to see its list.
-- **Session editor:** a new **Last day** field after Date, Start and End.
-- **Who sees what:** an event only for the board stays visible only to the board (same audience rules as workshops).
-- **In Figma** (P1.01 page): PC week with the bar, PC month, phone week and month; Last day on the PC session editor. Phone session editor with Last day not drawn yet.
-- **Decisions taken:** picking the first day as Last day makes it one day again (no clear button); "1 more" isn't clickable yet (opens the day once P1.03 exists); room clashes are still checked on a session's first day only.
-- **Not yet:** clicking an item opens nothing yet (workshop page P1.03; your ticket with P1.06, P1.07).
-- **"Planned ahead, details soon":** drawn in the month as "Year-end meeting, Details soon, board", not built; it needs a "planned" step between draft and published. My proposal was: Publish asks only for a name and a date; until the rest is filled it shows "Details soon" and nobody can apply. **Your answer (17 Dec): "nah skip to planned ahead thingy then".** I read it as: skip it for now, keep it for later; it's in "First to tackle after the plan". If you meant "build it now", say so and I'll do it next.
 
 ## To review: month view and events over several days, drawn and built (17 Dec, night)
 You asked for it now. Drawn in Figma first (P1.01 page: PC week 826:405, PC month 827:336, phone month 828:433, phone week 828:631; session editor 829:515), then built. Debug pages: `#wh-several`, `#wh-month`, `#wh-several-phone`, `#wh-month-phone`, `#wse-full`.
@@ -1013,52 +816,10 @@ What you asked (kept for the record):
   - "Planned but not open yet": an event can be published to its audience before its details or applications are ready ("planned, details soon"), so the board sees it months ahead. Draft vs planned vs published to settle together.
   Figma first (the switch, the month, a bar over several days, phone and PC), then built.
 
-## Summary of 17 Dec, night (what I told you in chat, for review)
-**Done:** everything from the evening message is in "Summary of 17 Dec, evening". Then the Workshops home (P1.01) was built; pushed, CI passed, its database change (`workshops_week`) is live. As a visitor it shows an empty week for now, since no workshop is published yet.
-
-**The Workshops tab** shows the week as a timetable ("home B"):
-- **PC:** one column per day ("7 Mon, today"); each session a card ("14:00, Embedded Systems, session 1, A103, open to apply"); Previous week and Next week at the top.
-- **Phone:** the days in a strip with a dot on days that have something; below, the chosen day's sessions grouped by time.
-- **Empty day:** "Nothing on Monday" and the next session ("Next: Tue 8, Embedded Systems at 14:00.").
-- **Visitors** without an account see what anyone may see; their sessions say "open to apply", and applying will ask them to sign in.
-- **Offline:** the week loaded last, with "This week is from 09:40 today". Loading and error as drawn.
-
-**Decisions taken (overrule any):**
-- ~~The week starts Saturday but shows Sunday to Thursday; Friday and Saturday only when something is on.~~ **Corrected by you (17 Dec): Saturday is a normal day, only Friday is the weekend.** The week now shows Saturday to Thursday, and Friday only when something is on it. Figma's Workshops frames (73:27439, 73:26936 and their states) still start on Sunday: to redraw with Saturday.
-- Each session says where applying stands for you: open to apply, closes tonight, members, chosen people, and "applications closed" (not drawn; added so a closed workshop doesn't look open).
-- A long workshop name shows in full instead of being cut after two lines.
-
-**Not done yet:**
-- "You're in" needs applications (Apply P1.04, application status P1.05).
-- Tapping a session opens its workshop page (P1.03), the next screen.
-- Changing weeks on a phone isn't drawn (maybe a swipe): to draw.
-- "See past workshops" has no screen planned yet.
-
 ## To review: the Workshops home, built (17 Dec, night)
 The Workshops tab now shows the week (the timetable you picked, "home B"): on PC a column per day with each session as a card ("14:00, Embedded Systems, session 1, A103, open to apply"), Previous week and Next week; on a phone the days as a strip with a dot on days that have something, then the chosen day's sessions by time. A day with nothing says "Nothing on Monday" and names the next session. Visitors without an account see what anyone can see. Offline, the week loaded last shows with "This week is from 09:40 today". Debug pages: `#wh-full`, `#wh-full-phone`, `#wh-nothing-phone`, `#wh-visitor-phone`, `#wh-offline`, `#wh-loading`, `#wh-error`.
 - **Decisions taken:** the week starts Saturday (R98) and shows Saturday to Thursday, Friday only when something is on it (you, 17 Dec: Saturday is a normal day). Each session says where applying stands for you: open to apply, closes tonight, members, chosen people, applications closed ("closed" isn't drawn; I added it so a closed workshop doesn't look open). A long name shows in full instead of being cut.
 - **Not yet:** "you're in" (needs applications, P1.04 and P1.05); tapping a session opens its workshop page (P1.03, next); changing weeks on a phone (not drawn: to draw, maybe a swipe); "See past workshops" (no screen planned yet).
-
-## Summary of 17 Dec, evening (what I told you in chat, for review)
-**Your People request** is under "First to tackle after the plan" (next to the Edit button you'd already asked for), not built now: new ideas mid-build wait until the plan is done. How I read it:
-1. An Edit button on someone's profile in People; editing covers everything about them, including what they filled in themselves.
-2. Admin fields just for that person: while editing, "Filled by admins" gets Add a field, an entry only on their page, not in the club-wide list.
-3. A "Waiting on them" section on their page: things still open about them ("applied to the Embedded Systems workshop", "asked to join the club"), each with Accept and Decline right there, recorded and announced the same way as from the applications screens; lines leave once decided or no longer relevant. This part needs the applications review screens (phase 2) and club membership requests first.
-All three get drawn in Figma first.
-
-**Built and pushed (CI passed):**
-- **Publish (P1.23):** Preview and Publish in the workshop editor, as drawn. Missing parts are listed, each with what publishing without it means, then Not yet or Publish anyway; it never blocks. Then "Embedded Systems is published", how many people can see it, when applications close, and its address with Share. The database change (`publish_workshop`) is live.
-- **Upload states (P1.24):** the row every upload uses: uploading with its percent, saved with Remove, too large, wrong type, stopped with Retry. The application form's file question already refuses a wrong file before anything is sent.
-
-**Decisions I took (overrule any):**
-- The web address comes from the workshop's name at the first publish (app.wameedh.tech/w/embedded-systems) and never changes, so shared links keep working.
-- A workshop published without an audience set is visible to every account.
-- Preview shows the application form for now; the workshop page itself (P1.03) isn't built yet.
-- The published page has no PC drawing in Figma yet, so on PC it is built like the phone (to draw).
-
-**Needs your yes later:** the actual uploads (workshop artwork, a picture in a question, applicants' files) need a new server part; I write it with Apply (P1.04), and putting it live is a server release, your yes.
-
-**Next:** the workshop editor side of phase 1 is nearly done; the member side starts with the Workshops home (P1.01).
 
 ## To review: upload states, built (17 Dec)
 The row every upload in the app uses, as drawn (debug page `#up-all`): uploading to the club's Drive with its percent; saved, with Remove; too large ("The limit is 10 MB; share a Drive link in the text answer instead"); not an accepted type ("Not a PDF or image. Export it as PDF"); stopped when the connection dropped, with Retry.
@@ -1083,24 +844,6 @@ The workshop editor now has **Preview** and **Publish** (as drawn). Debug pages:
 - It already worked that way; now it's also safe when a translation is only spaces (it counts as missing), and when stored words somehow lack English (the page still opens). Two tests keep it that way.
 - **Fixed on the way:** an English question inside the Arabic app had its "?" on the wrong side ("?Why do you want to join"). Each question now lays out in its own language's direction.
 - English stays required: the editor won't save a question without it, and neither will the database.
-
-## Summary of 17 Dec (what I told you in chat, for review)
-**Done:** the language alert is fixed. Every question on the application form can be written in English, French and Arabic; applicants see their own language, English where one is missing. Built the question editor (P1.20) and the preview as an applicant (P1.21). P1.20 passed CI and its database change (`workshop_form_languages`) is applied.
-
-**The question editor (P1.20).** Redrawn in Figma first (816:501, 816:1435, 817:928, 817:1311, 817:1725), then built to match.
-- The question, its help text and every word inside it are typed in the three languages: choices, a scale's end words, a grid's rows and columns, a picture's caption. Only English is required.
-- When a question is missing a language, the builder shows a quiet note above the list ("2 questions aren't in all three languages yet. Where one is missing, people see the English.") and the row ends with "English only" (Figma 818:203).
-- All 16 types are listed beside the form on PC; each type shows only the settings it needs.
-- **Decision taken:** auto-flag only where the answer is set in advance (one choice, several choices, dropdown, yes or no), with "Flag when the answer is". A paragraph gets "Flag answers that look machine-written" instead, a hint for reviewers, never a decision. Figma's older frames had auto-flag on every type.
-- A choice keeps a hidden name that doesn't change when its words do, so a rule like "flag when Yes" and earlier answers still point at it after you edit or translate the choice.
-
-**The preview (P1.21).** Figma showed only four of the 16 types from the applicant's side, so all of them were drawn first (823:1082), then built. The preview uses the same pieces the real Apply screen (P1.04) will use: what you preview is what applicants get.
-
-**Not done yet:**
-- Pictures: the caption can be written, the picture itself can't be uploaded yet; it comes with the other uploads in P1.24, like the workshop artwork.
-- Date and time questions: in the preview they open the sheet that picks a day and a time together. A date-only and a time-only version are to draw in Figma with P1.04.
-
-Next: P1.22.
 
 ## To review: the form preview, built (17 Dec)
 Application form → Preview as applicant: "Apply to Embedded Systems" as applicants will see it, with "Preview. Nothing is sent" on top and Back to the builder. Debug pages: `#wf-preview`, `#wf-previewall` (every type), `#wf-preview-phone`.
@@ -1146,6 +889,111 @@ To check in the app (app.wameedh.tech updates by itself a few minutes after CI p
 - **The code in emails:** the code now leads the subject, so it shows in the notification without opening the email. Only you can paste it into Supabase: step 0 under "Steps only you can do". A copy button inside the email itself depends on the mail app (Gmail adds one on its own when the code is in the subject).
 - **"Why only Media?" (titles' pre-ticked powers):** Media was only the example I tested with. Every built-in title got its own pre-ticked powers (listed under Calls I made); you change any of them in Titles.
 - **Preparation tickets sent by hand:** written into the vision (7.2); drawn in Figma and built 21 Dec (P1.12, P1.22).
+
+# 3. To decide: the details
+
+## Learning space (phase 3): decided before it is drawn (25 Dec, change any)
+- **A late hand-in** says "Handed in late" with its date, for the person and for whoever checks it. Plain words, no colour.
+- **A team task:** whoever makes it chooses "One for the team" or "One each". One for the team by default.
+- **Handing in asks once first,** since it can't be undone, and there is a box for a note with it.
+- **Opening a task again** always asks until when, for one person or for everyone.
+- **Who makes and checks tasks:** whoever edits the workshop, an instructor for their group, a mentor for their team. No new power.
+- **Offline:** "hand in when you're back" everywhere, since the app can't promise to send it alone.
+- **File size** follows the app's upload limits, with "Share a Drive link instead" for bigger ones. Tasks without a session come at the end of the trace. A deleted task's files go to the Drive's trash. Signing off a team is kept per person, for certificates.
+
+## See status: every last step and its text, to review and change (you, 25 Dec)
+You: "about last step status write all scenarios and their text in for abdallah so he reviews and changes it, cause alongside the free up a seat mechanic I don't really like it". **Nothing here is final. Write what you want in the last column, or say "drop it", and I change it in Figma, then in the app, in the three languages.** The page is the one behind "See status" on a workshop.
+
+**The steps before the last one**
+
+| Step | Title | Line under it | Your change |
+|---|---|---|---|
+| 1, always | Applied | Fri 4 Dec, 21:14 | |
+| 2, nobody has decided | Waiting for the organisers to review it | nothing | |
+| 2, someone has decided | Reviewed | Mon 7 Dec | |
+
+**The last step, every case**
+
+| # | When | Title | Line under it | Buttons | Your change |
+|---|---|---|---|---|---|
+| 1 | No answer sent yet (reviewed or not) | Answer | You get a note in Inbox and by email | Withdraw my application | |
+| 2 | Accepted | Accepted | Your ticket is ready | Open ticket, Withdraw my application | |
+| 3 | On the waiting list | Waiting list, 2nd | If you get a seat, you get a note in Inbox and by email. | Withdraw my application | |
+| 4 | On the waiting list, place not known | Waiting list | same as 3 | Withdraw my application | |
+| 5 | Declined | Not this time | nothing | none | |
+| 6 | An organiser freed their seat | Your seat was freed | You couldn't come, so it's open to someone else. | none | |
+| 7 | They withdrew, applications still open | Withdrawn | Mon 7 Dec, 10:12. Above the steps: Withdrawn. You can apply again until Thu 10 Dec | none | |
+| 8 | They withdrew, applications closed | Withdrawn | Mon 7 Dec, 10:12. Above the steps: Withdrawn | none | |
+
+**The question before withdrawing:** "Withdraw your application? You lose your place. You can apply again while applications are open."
+
+**You chose B (25 Dec): the organiser chooses who gets in.** Nobody is offered a seat for 12 hours any more, so four of the twelve cases are gone, and someone let in simply becomes case 2. Texts 3 and the withdraw question promised something else and now say what really happens. **The 8 left are for you to review**, some may go.
+- One I'd still change: 6 can sound harsh, and "you couldn't come" may not be the real reason. For example: "You said you can't come, so your seat went to someone else."
+
+**The trace, fixed (you, 25 Dec: "shouldn't the trace fill up"):** you were right, the identity already says a filled via means "here" and an open ring means "next", and this page drew three rings. Now each step reached is a filled via, the copper runs down to where the application stands, and the rest of the line stays grey with open rings. When the page opens, the copper runs down once and each via fills as it arrives (under a second; no movement for people who turned animations off). Changed in all the status frames in Figma first. "Withdrawn" now reads as the current step.
+
+## Free the seat (you, 25 Dec): option B, the organiser chooses
+It is on "Who's coming" (P2.12), the page where organisers read the answers to a reminder: Workshop management, the workshop, Who's coming. Not live yet; it goes out with the push after Applications.
+- **What happens:**
+  1. Mahdi gets the reminder and answers "I can't come", with a note if they want. Nothing happens by itself: Mahdi keeps the seat.
+  2. An organiser presses "Free the seat". It asks first: "They lose their place in all 4 sessions, and get a note in Inbox. You choose who gets it from the waiting list." Undo stays 6 seconds.
+  3. The page says "1 seat is free" over the waiting list. **Everyone on the list has "Let in"**, not only the first.
+  4. The one you let in is accepted and told right away, in Inbox and by email, with the message your accepted people get (the one you wrote in Results to send, or the app's). Undo stays 6 seconds, since an email can't be called back. **It goes out even when "Hold results" is on.**
+- **When someone accepted withdraws by themselves,** the same line shows the free seat and you pick. Nothing is sent to anybody until you do.
+- **More people than seats** is allowed and said: "25 are accepted for 24 seats".
+- **Decided while building:**
+  - Only people who were told they are on the waiting list are in it.
+  - Someone let in after the first session reads the date of the next one in their message.
+  - Someone who only misses one session: leave the seat alone and mark them justified that day.
+  - Freeing a seat and letting someone in show in the workshop's Activity, one line each.
+- **Added beyond Figma, then drawn there:** "1 seat is free", and "Let in" on every row. Figma says "Let her in"; the app says "Let in", since it doesn't know who is a "her". The "Who's coming" row in Manage and the question before freeing aren't drawn yet.
+- **The note that a seat was freed** reaches the Inbox once phase 7's Inbox is live. Until then the person sees it on their application's page.
+
+## Phase 2 (you, 24 Dec: "take phase 2 yourself"): what is built, and what waits
+- **I build phase 2, Running workshops,** starting now: applications (review, accept, waitlist, decline, results to send), groups and teams, check-in with the camera or by hand, attendance, messages, reminders and their answers, the workshop team, the workshop's activity, emailing people, notifications.
+- **Two things you asked for on 24 Dec, built together with Applications (Figma first):**
+  - **The status page says clearly that you're waiting.** You: "wdym reviewed by admin, u might think it has been done". You're right: the step not reached yet reads "Reviewed by the organisers", as if it had happened. While nobody has decided, it will read **"Waiting for the organisers to review it"**. Once they have, the line becomes **"Reviewed"** with its day, and the light moves down the trace to it. If results are held, Reviewed shows but not the result: that comes when the results are sent.
+  - **Add someone to the people who applied.** The app admin, or whoever decides on that workshop's applications, opens Applications, Add someone, finds the person, then fills the form for them or skips it. On their side it is as if they had applied: the workshop shows their application and its status. The workshop's Activity says who added them. Skipped, their page says "Added without the form" to the reviewers. It works after applications close too. For someone with an account only.
+- **Not made now, kept here for later:**
+  - **Telegram:** linking your account (P2.16), the club's groups filled by the bot (P2.21), and "also send on Telegram" in a message (P2.09). They need a bot that only you can create (BotFather, free). Until then nothing about Telegram shows in the app.
+  - **Discord:** linking your account (P2.22), and the teams' channels (P6.15, P6.16). They need the club's server and a Discord app, which only you can create (free).
+  - **GitHub:** linking your account (P2.20). It is for projects with a repository, and projects are phase 6.
+- **The Inbox (P2.14)** stays with phase 7. Phase 2 is built without it and connected once it is merged.
+- **The agents get another phase when they finish.** Phases 3 (Learning space), 4 (Certificates) and 8 (People) need phase 2; phase 6 (Club and projects) is the only one that doesn't, and it stays last (you, 24 Dec: "i rather have agents wait then work on phase 6"). **The main session builds Certificates (phase 4) beside phase 2 (you, 24 Dec, evening).** It starts with the certificate design (P4.01), which doesn’t rely on phase 2; the certificates themselves come once attendance is built, and what shows a workshop’s tasks (P4.08) once phase 3 is. The first agent to finish gets phase 3, then 8, each once what it needs is merged; until then it waits.
+
+## ⚠ Alert: the application form's language (you, 17 Dec: "we will have to give them in the right language to be professional")
+The form built on 16 Dec (P1.19) keeps each question in one language only, whatever the organiser typed. Someone reading the app in Arabic would get English questions. Fix, before any real workshop uses a form:
+1. **Each question in English, French and Arabic**, as Profile questions already do (P0.41: English required, French and Arabic optional). The same for help text, choices, scale words, grid rows and columns, and a picture's caption. The applicant sees their own language; a missing one falls back to English.
+2. **The builder warns** when a question is missing a language, quietly above the list: for example "2 questions aren't in Arabic yet. People reading in Arabic see them in English." Figma first (P1.19 and P1.20).
+3. The database's question words become three-language (the table is empty, nothing to move).
+I'm doing this with the question editor (P1.20), which is where the words are typed. Feedback questions (P4.11) use the same builder, so they get it too.
+**Done (17 Dec).** Figma first: the question editor redrawn in three languages (816:501 file, 816:1435 one choice with auto-flag, 817:928 scale, 817:1311 grid, 817:1725 paragraph) and the builder's note (818:203). Then built: Question, Help text, choices, scale ends, grid rows and columns, and a picture's caption each in English, French and Arabic; English is needed, the others fall back to it. The builder says "2 questions aren't in all three languages yet. Where one is missing, people see the English." and ends their captions with "English only". The database stores the three (migration `workshop_form_languages`).
+
+## Sessions, rooms, time and groups: Figma missed parts of your vision (16 Dec, being fixed)
+You asked whether the problem was already in Figma. It was. Checked against your vision 7.3 and 7.9:
+1. **Time:** you asked for the clock and the calendar, with the start shown faintly while picking the end. Figma's variant A (R32) kept the calendar and two typed boxes, and lost the clock; the faint start was only in variant B. Fix: one sheet with both, the calendar for the day, and tapping Start or End shows the dial with the other time faint on it.
+2. **Rooms:** Figma drew the room only as a dropdown, so a new room couldn't be typed ("Default room" felt locked). Fix: a box you type in, with the rooms already used offered under it.
+3. **Groups:** Figma has the list (Group A, 12 seats, A103, same times; Group B, Lab B12, other times) but no group editor: no room per group, no own times, no instructor per group, and Groups isn't one of the parts in the list. Fix: draw the group editor and add the part.
+4. **Delete the session** worked but was a quiet text button beside Save, easy to miss. Fix: clearly a delete.
+5. Assigning accepted people to groups (later, by hand, random with moves and a lock) stays in P2.05; files and content per session in P1.23 and P1.24.
+Order: Figma first, then P1.15 to P1.17 rebuilt to match. Nothing of this was committed before the fix.
+**Built (16 Dec, late), your question "assigning a room for each group is done? and we can change for individual session and individual group":** yes. Every group has its own room (the first group gets the default room). By default a group keeps the sessions' times; choose "Its own times" and each of its sessions opens on its own page (Group B, session 2) where you change that day, time and room only for that group, or press "Use the session's time and room" to undo it. A session can also have its own room. Every slot (each group in each session) is checked against every other workshop, and against this workshop's other groups: two groups of the same workshop can't share a room at the same time. The warning names the workshop and the group that holds the room. The time sheet now has the clock (13 to 23 outside, 00 to 12 inside, the other time's hour faint, "3 hours" under it), and rooms are typed with the rooms already used offered under the box. Group instructors wait for the Instructors part (P2.13); putting people into groups (P2.05) is phase 2.
+Everything decided about workshops, gathered in one place with the fixes: `docs/decisions/2026-12-16-workshops-sessions-groups.md`. Drawn so far in Figma (PC, Night, English, to judge before they go to every language, theme and phone): the time sheet with the clock (756:203, phone), Sessions and rooms with groups (758:1157) and with one group (453:10131, "Split into groups"), the group editor (758:868), typing a room (759:4689). Delete the session is red in all 40 frames.
+
+**Audience rows lined up (you, 16 Dec: "not clean or aligned").** Each group of conditions now has two columns: the leads ("Show to people where", "and") in the first, the conditions in the second, so every condition starts at the same place and the remove buttons line up. When the box is narrow (phone, a small window) each lead takes its own short line and every condition starts at the edge with the whole width. Remove stays at the end of a condition's first line; only the condition's pieces wrap. Debug view: `#wa-and`.
+
+## New order of the phases (you, 21 Dec)
+
+**1, 5, 7, 9, 2, 3, 4, 8, then 6.** Phases 5 (Media), 7 (Operations) and 9 (Logistics) only need phase 0, so they come before phase 2. Phases 3, 4 and 8 need phase 2, so they come after it.
+- **What it means:** people can apply to workshops, but nobody can accept them until phase 2.
+- **My call:** the Inbox (P2.14) is built with phase 7, because tickets and meetings arrive there.
+
+## Questions for you
+
+- **Email change:** it reuses the P0.12 Verify screen with the new address. Keep that, or draw its own frames?
+- **Group:** Me and People show "L3, group 2", but no profile question asks for the group yet (level exists). Add a "Group" question to the default profile questions (P0.40, admin-editable)? My recommendation: yes, after Level.
+
+# 4. Your ideas: the details
 
 ## First to tackle after the plan (you, 15 Dec)
 - **Years before the app, in every section (you, 25 Dec).** You, looking at Secretary's date picker: "here in Secretary I should be able to select the year and go further in the past or even the future, since the app will be introduced this year; not only in this section, we might want to add the information about last years (last years' documents, media, boards and so on)". How I read it, to confirm:
@@ -1204,41 +1052,291 @@ To check in the app (app.wameedh.tech updates by itself a few minutes after CI p
 
 - **Preview as someone else (you, 16 Dec, not sure yet).** The app admin picks a person (or a kind of person: visitor, account, member, a title) and sees a screen as they would: what shows, what's hidden, which powers apply. Read only, with a clear band saying whose view it is, so nothing is done in their name. Why it may be worth it: audience rules, profile questions per person and powers all change what people see, and today checking means asking someone. Cost: every screen must render from another person's powers without their session; the database checks stay on the admin's own account, so it would be a display preview, not a real login. My suggestion if you want it: start with Me, Workshops and a workshop page, then grow. Not drawn, not planned.
 
-## Steps only you can do
+## Waiting on later phases
 
-0. **The code in the email subject (you, 16 Dec; 2 minutes).** So the code shows in the notification and the inbox, and Gmail stops folding it away. Supabase → Authentication → Emails → Templates. In **Confirm signup** and in **Reset password**, replace the Subject with this line (copy it whole), then Save:
-   `{{ $l := or .Data.lang "en" }}{{ if eq $l "ar" }}{{ .Token }} رمز وميض الخاص بك{{ else if eq $l "fr" }}{{ .Token }} est ton code Wameedh{{ else }}{{ .Token }} is your Wameedh code{{ end }}`
-   If the subject then shows the braces as text, tell me and I'll switch to one plain subject: "{{ .Token }} is your Wameedh code".
-0b. **The white code emails (24 Dec; 2 minutes).** Supabase, Authentication, Emails, Templates. In **Confirm signup**, replace the whole body with the file `supabase/templates/confirmation.html`; in **Reset password**, with `supabase/templates/recovery.html`. Save each. To copy a file whole, in Claude Code: `! powershell -c "Get-Content -Raw supabase/templates/confirmation.html | Set-Clipboard"`, then the same with `recovery.html`. The subjects don't change.
-1. ~~Make an account the app admin~~: done 12 Dec, the club account wameedhapp@gmail.com is the app admin (migration `app_admin`).
-2. **Urgent: sign-up emails don't send (found 12 Dec).** Gmail refuses Supabase's login: "534 Application-specific password required". Nobody can create an account or reset a password until this is fixed.
-   - Google Account of wameedhapp@gmail.com → Security → turn on 2-Step Verification (needed for app passwords) → App passwords → make one named "Supabase".
-   - Supabase → Authentication → Emails → SMTP Settings: Username `wameedhapp@gmail.com`, Password = that 16-letter app password (no spaces), host `smtp.gmail.com`, port `465`. Save.
-   - The same app password can go in Vercel for step 3.
-3. **Urgent (found 14 Dec): the server was never put online, so Forgot password, Delete account and photo uploads all fail with D-503.** app.wameedh.tech has no DNS record, the Vercel project has never received the server code (last deploy 11 Dec), and it lacks its keys. I did the parts with no secrets: attached app.wameedh.tech to the Vercel project, and added the public Supabase URL and publishable key to Vercel. Your part:
-   - **DNS** (where wameedh.tech is registered, the .tech registrar's DNS panel; the nameservers are dns.host): add two records.
-     - TXT, host `_vercel`, value `vc-domain-verify=app.wameedh.tech,e43b52b444ed42ccd86d`
-     - CNAME, host `app`, value `68dd22715dc1fe7c.vercel-dns-017.com`
-   - **Vercel** → project wameedh-app → Settings → Environment Variables, add as Sensitive, for Production and Preview:
-     - `SUPABASE_SERVICE_KEY`: Supabase → Project Settings → API Keys → the secret key (sb_secret_…).
-     - `SMTP_USER` = wameedhapp@gmail.com and `SMTP_PASSWORD` = the Gmail app password from step 2 (deleting an account needs it for its code).
-   - **Vercel** → Account Settings → Tokens → Create (scope: the Wameedh team). Then **GitHub** → wameedh-app → Settings → Secrets and variables → Actions → New secret `VERCEL_TOKEN` with it.
-   - Then tell me, and I deploy (Actions → Release → Run workflow with "Deploy the web app" ticked).
-   - **14 Dec, live: the server works** (app.wameedh.tech verified, the reset code email went out). **Urgent fix left:** Supabase sends 8-digit codes and the app takes 6 (Figma draws 6). Supabase → Authentication → Sign In / Providers → Email → "Email OTP Length" = 6 → Save: https://supabase.com/dashboard/project/vnpvsfdzkzgkonntennu/auth/providers . Codes already sent stay 8 digits; ask for a new one after.
-   - 14 Dec, later: all done and deployed (Vercel keys in, VERCEL_TOKEN in, the server deployed from Actions). ~~One fix left~~ (fixed by you 14 Dec): the TXT record read `app.wameedh.t ech` with a space, so Vercel can't verify the domain or give it a certificate, and the app still can't reach its server (D-503). Edit that TXT record so the value is exactly `vc-domain-verify=app.wameedh.tech,e43b52b444ed42ccd86d`, then tell me and I verify it.
-   - 14 Dec: the two public GitHub secrets are in (WAMEEDH_SUPABASE_URL, WAMEEDH_SUPABASE_ANON_KEY). The Supabase dashboard shows "n is not a function" on every page for you, so the Supabase parts (the secret key for Vercel, and step 2's SMTP) wait until it opens again; try another browser or a private window later. Direct links: SMTP https://supabase.com/dashboard/project/vnpvsfdzkzgkonntennu/auth/smtp , keys https://supabase.com/dashboard/project/vnpvsfdzkzgkonntennu/settings/api-keys
-4. **GitHub linking (P0.19).**
-   - GitHub → Settings → Developer settings → OAuth Apps → New. Callback URL: `https://vnpvsfdzkzgkonntennu.supabase.co/auth/v1/callback`.
-   - Paste its client ID and secret in Supabase → Authentication → Providers → GitHub.
-   - Turn on Authentication → Settings → "Allow manual linking".
-   - Add `https://app.wameedh.tech` to Authentication → URL Configuration → Redirect URLs.
-5. **Supabase email template "Change email address"** must show `{{ .Token }}`, the 6-digit code the P0.12 screen asks for.
-6. **Leaked-password protection** (a Supabase advisor warning) is a paid Supabase feature, so it stays off. Nothing to do; noted so the warning doesn't worry you.
+- **Change someone's join date ("Member since"): it is in the design after all.** P0.31's "Filled by admins" has "Joined the club"; Member since follows it (the account's month while it is empty). The database keeps it now; changing it from the page comes with the field editor (P0.40b).
+- **For later (you, 15 Dec): People on PC, the person panel on the right closes when you click an empty place of the main screen.** Opening it by clicking someone stays as it is. Figma draws the panel always open with the first person picked (P0.30), so this changes the design: drawn in Figma first (the closed state, and what fills the right side then), with your yes.
+- **For later, to discuss (you, 15 Dec): the media team's social media posts and reels.** Whether the app should hold this work at all, and if so how. Your first thoughts: a place where the media team shares inspiration and guidelines with each other, and keeps them for the next generations of the media team. Open questions for the discussion: what the team uses today (and whether the app would only duplicate it), who sees it (media team only, or the whole club), and how it sits with the Media library (P5), which already holds the club's pictures and videos.
+- **For later (you, 14 Dec): the app admin opens an account for someone.** Made by an admin, the answers skip the format checks: a few students have 3 letters in their student ID, so there it isn't only digits. Drawn in Figma first.
+- **For later (you, 14 Dec): a stricter student ID check for people signing up themselves.** It starts with two 2-digit years side by side, the second the same as the first or one more: 2424, 2324, 2526 and 2626 pass, 2529 doesn't (it is not the year 2024). Your call before I build it: is "the same year twice" (2424) right, as you wrote, and is the rest still 8 digits (12 in all)?
+- **For later (you, 14 Dec): the app admin changes anyone's information** (name, username, phone, profile answers, locked ones included), from the person's page (P0.31). Every change goes in the log. Drawn in Figma first. You asked again on 16 Dec: as app admin, on someone's profile in People, edit even what they filled in about themselves. Not built yet; after the plan, with the Edit button above.
+- **For later (you, 14 Dec): a back arrow on every page opened inside Manage.** On the phone, People opened from Manage has no way back to the Manage list; every page reached this way (People, a person, Give a title, Titles, Powers...) gets the back arrow, drawn the way the design already does it (the same arrow and place as the other phone pages, Arabic mirrored). Checked page by page, drawn in Figma first where a frame lacks it. You asked again on 14 Dec night: still on the list, dealt with after the plan.
+- **For later (you, 14 Dec night): select many people in People.** Pick several people in the list at once and act on all of them together (for example give a title, send a notification, export). Drawn in Figma first, built after the plan.
+- **For later (you, 14 Dec): filter People by "Doesn't want to appear in posts".** A filter in People (P0.30, next to Level, Titles and the others) that lists only the people who turned on "Doesn't want to appear in posts" (Filled by admins), so the media team can check a picture before posting it. Drawn in Figma first (P0.30 filters, phone and PC).
+- **For later (you, 14 Dec): an Alumni section with a map.** Former members, on a map: where each one is now, in Algeria or abroad, starting from Boumerdès (the university). Tap a place to see everyone there. Needs: where they are now (a profile question or an admin field), who counts as an alumnus, who sees it, and the map drawn in Figma first (phone and PC, Night and Frostlight, Arabic mirrored).
+- **For later (you, 14 Dec): the app admin adds past boards by hand.** Besides the Handover saving the outgoing board at the end of a mandate, you can add a past board yourself (any year, its people and their titles), for example the boards from before the app existed. Not built yet; drawn in Figma first (an "Add a board" way in on Past boards, P0.38).
+- **For later, not decided (you, 14 Dec): maybe keep End of mandate too.** You're not sure yet, but having both ways might be good: End of mandate as it was (P0.37, archived 9 Dec, R138: snapshot the outgoing board, review the powers being lowered, the new board from title defaults) alongside the Handover (P0.48) and adding past boards by hand. To decide later; nothing changes now.
+- **For later, to look at (you, 15 Dec): in People, save as soon as the action is done, or keep the steps to Review?** Today giving a title goes person, titles, powers, where, review, then save (P0.32, as drawn). You'd like to see whether some actions could save straight away (for example giving a title) instead of Next, Next until Review. Not decided; to look at together after the plan, and drawn in Figma first if it changes. My note: the Review step is there because a title brings powers, so one step to check them before they're given is a safety net; a quick way could keep it only when the title brings edit powers.
+- **Already built, check it when you can (you, 15 Dec): create titles that come with pre-ticked powers, and delete titles.** Both are on the Titles page (P0.34, Manage, built 14 Dec): New title, a name, the powers it comes with ticked (view and edit apart); whoever gets the title later has them pre-ticked in Give a title. Delete title asks first and says how many people hold it; they lose it and the powers it gave. President and Member can't be deleted. If you want it to work differently, tell me and it goes here.
+- **For later (you, 15 Dec): look again at how the sidebar folds and unfolds.** Today it doesn't feel like one object doing it: maybe too fast, maybe no physical feel; you can't say exactly yet, and the motion guidelines aren't detailed enough to judge it. Before changing anything, three steps:
+  1. **Research what makes motion read as AI slop**, at every level: first order (what's obviously wrong: generic ease curves, everything fading, bounce for its own sake), second order (things each fine alone but off together: timings that don't share a rhythm, parts that move as if separate), third order (motion that doesn't come from this product: nothing about it says Wameedh).
+  2. **Find what good motion does**: the standards and principles (one object keeps its shape and edges while it moves, continuity, how real things speed up and settle, durations by distance, what reduce motion keeps), with sources.
+  3. **Curate it for Wameedh.** One AI tell isn't doing something wrong but doing several right things that don't belong together in this project. So pick the few rules that fit Wameedh (the identity's motion section: the light, the PCB trace, no ease-in) and write them into the design rules. Then redo the sidebar against them, in Figma first, and you judge it side by side.
+- **For later (you, 14 Dec): delete someone else's account.** Not designed; for now the app admin closes an account instead (P0.31b: can't sign in, history stays, can be opened again). Drawn in Figma first when you want it.
 
-## Questions for you
+- People's "Inactive" filter needs attendance (phase 1).
+- PDF export needs the PDF server function (Typst spike); CSV comes first.
+- The phone's Manage hub (P1.10) is phase 1. Until then the phone reaches People from Manage directly.
 
-- **Email change:** it reuses the P0.12 Verify screen with the new address. Keep that, or draw its own frames?
-- **Group:** Me and People show "L3, group 2", but no profile question asks for the group yet (level exists). Add a "Group" question to the default profile questions (P0.40, admin-editable)? My recommendation: yes, after Level.
+# 5. Done: the details
+
+## Ayoub's stock is in our app (you, 24 Dec: "download it fully adapt it to our app and upload it in our app")
+His live database was read once, without changing anything in it, and copied to `local/ayoub-export-2026-12-24/` on this PC (never on GitHub: the loans have names and phone numbers). It has grown since October: **136 items (82 then), 134 photos, 122 lines of loans**. The version on GitHub is the same as the one in your folder.
+- **In the app now:** the 136 items with their codes, and the 25 loans (168 pieces). His app takes what is lent off the stock, so our total is his stock plus what is out: 766 + 168 = 934. Every item's count in the cabinet was compared with his: all 136 match.
+- **Categories, adapted to what he has:** his ten stay, and "others" had become a mix, so three are new: Tools and supplies (TOL, 10 items), Breadboards and circuit boards (BRD, 6), Cables (CAB, 3). "Resistors and capacitors" is now "Resistors, capacitors and transistors", because he keeps transistors there. A few items moved to where people would look: LED to Output and display, the load cell and the AC voltage sensor to Sensors, the logic level converter to Converters. Others has one item left (SMD shield clips).
+- **Names tidied, not changed:** spelling and capitals ("capasitors" is Capacitors, "motors avec wheels" is Motors with wheels, "etain 100g" is Solder wire). His own names are kept in the private copy.
+- **For Ayoub to look at, maybe the same thing twice** (left apart): Infrared receiver and IR receiver (10 each), Voltage sensor and AC voltage sensor module, ECG sensor and ECG sensor AD8232, Lithium battery charging module and TP4056.
+- **Photos: done (24 Dec), on the club's Google Drive** (`Wameedh app / Logistics`), not in the database, which keeps only the link. 134 sent through the app's own upload from your signed-in window, none failed; every photo's name was compared with its item's code. Two items had none in his app: the desoldering pump and the kit of soldering tips.
+- **Loans stay (you, 24 Dec: "since u did it keep them").** New ones are entered in the app.
+- **Teams' members** go in when Loans is live: it has groups with a lead and members, his app had them as one line of text. Until then a team's loan shows its project and "Team of" its lead. Nobody who borrowed has an account in the app yet, so no loan is tied to one.
+- **Still to do before his app is retired:** the logistics team still uses it, so what they change there from now on isn't in ours. When Loans is live, they stop using it, I read it one last time and bring over what changed, Ayoub checks the counts, then you delete the database, the key and the folder.
+
+## A close button on the side panels, and Select all for powers (you, 24 Dec): built
+- **You asked if the panel needs something to close it: yes.** Clicking empty space can't be guessed, and can't be done from the keyboard. Now there is an X in the panel's top corner, and Esc; empty space still works. If a menu is open, or you are typing, Esc doesn't close the panel. Written in the design rules (18.2).
+- **Where:** People, Contacts, Audit log, Profile questions' preview, the application form's actions. Logistics' panel gets it with its other changes. While you add or edit a contact there is no X: the form has its own Cancel, so nothing typed is lost by mistake.
+- **Give a title, step 3:** "Select all" at the end of each section ticks every View and Edit in it; once all are ticked it says "Clear all". The same style as "See all" elsewhere.
+- **Not done:** the editor of a title's own powers, which is one list without sections.
+- **Figma:** the X in the panels of P0.30, P0.39, P0.40, P1.19, P7.04, P7.05 and "saved" of P7.06; "Select all" in the ten frames of P0.32, step 3.
+
+## Logistics: what you asked while looking at it (24 Dec), built
+**Built on 24 Dec:**
+- **Add more of an item you have:** in the panel and on the item's page. "0 of 1" in the cabinet, add 1, it becomes "1 of 2". The history keeps it, and Undo stays for 6 seconds.
+- **Write off with a lot in the cabinet:** up to 10, the choice stays as you like it. Above 10 you type the number; more than there is becomes what there is, and it says so.
+- **What write off means,** one line in the dialog: "Takes them out of the stock for good: broken, lost or used up."
+- **The close button** on Logistics' panel (below).
+
+**For later:**
+- **Take the write off explanation out again.** You want it now, to show the app; it reads like an AI wrote it.
+
+**Not decided, you'll say if it's built:**
+- **Items that exist already, shown while you type a new one's name.** Choose the category, write the name, and matches show under the box; click one and it fills in the code and the rest, so you add to it and don't make a second one. Click elsewhere, or press Esc, and the list goes away and leaves you alone until you type again. What I think: worth it, it stops the doubles we found in Ayoub's list. "Add more" already covers adding to an item you have found.
+
+## Logistics: your three points (24 Dec), built
+- **Categories beside Inventory:** you're right, it is too big for something set up once. A place at the top is for what is opened every day (design rules: one main action, the rest in a menu). Inventory and Loans stay there; Categories is now in the ⋯ menu and opens the same page you like, with a back arrow. "New category" is also offered in the item's form, in the Category menu.
+- **Add a field, where it shows:** only on the item's full page (Open), not in the panel that opens on a click, so it looked lost. It now shows in the panel too, under the description.
+- **More flexible?** A little: the names already used on other items are offered (so "Voltage" isn't written three ways), search finds what fields say, and their order can change. No kinds of fields or templates for each category: a lot to set up for little.
+
+## Files stayed on the club Drive (you, 23 Dec): fixed
+You were right. The server had no permission to write in the app's list of files, so the file reached the Drive and then nothing was recorded. A new profile photo, an uploaded font and an applicant's file never finished, and the old photo was never removed. Deleting an account and downloading from Media failed for the same reason.
+- **A new profile photo** now removes every older photo of that person from the Drive, those left behind before included.
+- **A deleted picture or video** leaves with its small copy; if the Drive doesn't answer, the app tries three times.
+- **An upload the app refuses** is removed too, so nothing is left behind.
+- **"Removed" means the Drive's trash:** Google empties it after 30 days, so a mistake can be brought back. If you prefer them gone at once, tell me.
+- **Not covered yet:** old photos stay until that person uploads a new one, and an upload can leave its file behind if the app closes halfway. Idea: a check every night that clears both.
+- **Tested** on the database copy on this PC, not with real files yet.
+
+## Deleting an account keeps everything (you, 23 Dec): done
+Your words: "deleting an acc should not delete what this acc did or what he uploaded".
+- **Only the login goes.** Other members no longer see the profile. What the person did and uploaded, their certificates and their history stay.
+- **In People** they show as Closed, and the account can't be opened again. Their username stays taken; their email isn't kept.
+- The Delete account page and its two emails now say this, in the three languages (Figma P0.21 too).
+
+## Contacts: sharing one with a title (you, 24 Dec): live
+- You: "i also want to be able to select shared with certain titles (people with certain title) and all ppl who have that title will see it".
+- **Yes, it's worth it.** A group gives a title every contact in it; one contact could only be shared name by name, and again each time a title changed hands.
+- Whoever holds the title for the whole club sees the contact, from the day they get it until they lose it. They read it, they don't change it. A title held for one event only doesn't count.
+- The same could go in Media's "Specific people" for who sees a picture. Not started: say if you want it there too.
+
+## Contacts: writing your own group (you, 24 Dec): live
+- You: "i should not only be locked in to those 4 options u made, i should be able to write my own and it gets added to the options".
+- **Already there:** Contacts, Groups, Add a group.
+- **Being added:** while adding a contact, write a new name in the Groups box and pick it. It's made when you save the contact, and it's then an option everywhere.
+- **Only the app admin can,** because a group decides which titles read and write its contacts, and only the app admin gives powers. A new group starts with no titles; you choose them in Groups. If you want others to make groups too, say so.
+
+## Menus inside dialogs (you, 24 Dec): fixed everywhere
+You: "when i drop a menu and try to scroll down". You were right: on PC a menu opened inside the dialog's small scrolling window, so it was cut, and three things scrolled at once.
+- A menu now lies over everything and shows whole. Without room below, it opens upwards. Nothing behind it scrolls.
+- Dragging with the mouse no longer pulls the whole dialog down and closes it. That gesture stays on phones.
+- Esc closes the menu only, not the dialog. Home, End and typing a letter move in the list.
+- The page behind a dialog no longer scrolls, and scrollbars are thin and in the app's colours, not Windows' bright ones.
+- It's in the shared menu, dialog and select, so every form has it. To see: `#contacts-edit`, then open "Who can read".
+
+## Media: every state compared with Figma (24 Dec)
+
+- About 40 states of Upload, Review, a picture, Hidden, Tag people, Tags to confirm, Export and Search had been built but never put side by side with Figma. Now they are, and the differences are fixed:
+  - the button under a message ("Back to the album", "Try again") sits a little lower, as drawn; this is a shared piece, so it moved on every page that has one;
+  - "Try again" when Drive refuses is a plain button, not the blue one;
+  - Tags to confirm has more room between names;
+  - "Nothing hidden" and "No tags waiting" have the drawn icon;
+  - "Upload more" and "Review them" on the phone are as wide as their words.
+- **Changed in Figma (Media page):** Delete pictures is drawn (choosing, deleted with Undo, not deleted; phone and PC, English and Arabic); Select added beside Filter in All (30 frames), Delete on a picture (68) and in Hidden (10); Hidden's bar on the phone is above the tabs, as in the app.
+- **The app is right and Figma's drawing isn't:** who can see a picture shows both lines whole (Figma cuts the second), "and 3 more" wraps instead of being cut, and in Search the chosen one of "All of them" and "Any of them" is lit.
+- **French, phone and PC, about 60 pages:** a few words were cut or wrong, now right in the app and in Figma:
+  - "3 sélectionnées" broke in two lines in Review on the phone: "3 choisies";
+  - "Ne veulent pas apparaître dans les publications" was cut in the ⋯ menu: it goes on to a second line;
+  - "6 déc.." had two full stops, here and in People, Workshops and the management lists;
+  - photos are feminine: "Toutes", not "Tous"; lines said "Elles" for files: they fit both now;
+  - the filter's choices are short enough to show whole ("Plus récentes"); a file that failed says "Échec";
+  - one word for reviewing: "Trier" (the page said "Relire").
+  - Figma's French Media frames still had English words from the components in 148 frames: translated.
+- **Frostlight, phone and PC, about 35 pages:** nothing to fix.
+- **An idea, not done, yours to say:** the line around a chosen picture is white in Night and dark in Frostlight, so it is hard to see on a white picture in Night or a dark one in Frostlight. A thin second line inside it would show on any picture.
+
+## Every calendar starts on Saturday (you, 17 Dec; seen on your picture of 25 Dec): fixed
+The calendar that opens to pick a date still started on Sunday, in the workshop editor, Secretary, Loans and every form. It now starts on Saturday everywhere, in the three languages. The 23 date pickers in Figma are changed too (P1.16, P1.18).
+
+## You asked while Media was being built (23 Dec, evening)
+- **Done: tickets from a draft.** In Workshop management, each draft has Send tickets under it: the parts still missing and who has each. Nothing has to be published first.
+- **Done: a ticket to anyone in the club.** Choose Send to someone else and find them by name. Without the power, they can edit that part of that workshop and nothing else.
+- **Done: a workshop's link opens the app** (app.wameedh.tech/w/embedded-systems), and a shared profile is app.wameedh.tech/u/….
+- **Done: real addresses in the web version** (/workshops, /media, /people, /me/tickets, /settings…). Back goes back, a reload stays where you were, and an address that doesn't exist says "This page doesn't exist".
+- **Done: your workshop shows in Media by itself,** before any picture, drafts too for whoever works on them. Inside, All shows it as one and each session has its own tab.
+- **Next: creating folders in Media.** You couldn't find it because it isn't built yet: it's the Folders point just below.
+
+To see the tickets: `#wm-full`, `#wm-tickets`, `#we-ticketelse`, `#we-ticketadded` (add `-phone`, `-ar`).
+
+Decisions taken (overrule any):
+- Someone who got a ticket can't publish, delete the draft, or send its tickets on.
+- They keep the part until the ticket goes to someone else, or the workshop is published with that part filled. If they fill it earlier, the draft stays in their list so they can fix it.
+- With a ticket and no power, Manage appears for them with Workshop management only.
+- Artwork, Session content and Instructors can be sent, but have no editor yet, so the person can't fill them until those are built.
+- Opening a private address signed out asks to log in, then goes there. Without the power for it, it says the page doesn't exist.
+- Pages opened inside People, Settings and Club (titles, powers, fonts, past boards) don't have their own address yet.
+- **Tried only with sample data,** not with two real accounts.
+
+## A workshop's picture (23 Dec): done
+- **Artwork opens now** in the workshop editor: Choose a picture, then Change or Remove. It saves by itself. Removing gives 6 seconds of Undo.
+- **The picture shows** on the workshop's box in All, at the top of its page, and in the loading shapes, so loading looks like what comes.
+- JPG or PNG, 10 MB at most. If the upload stops, Retry sends it again.
+
+To see: `#wk-full`, `#wk-empty`, `#wk-uploading`, `#wk-stopped`, `#wk-removed`, `#wh-all`, `#wpg-full` (add `-phone`, `-ar`).
+
+Decisions taken (overrule any):
+- **One picture per workshop,** for its box and its page. The vision names a cover and a background artwork; a second one can come with the certificate, if you want them different.
+- **The media team adds it,** or whoever has the Artwork ticket, as decided before. The workshops power alone sees "The media team adds the picture."
+- **Boxes and pages crop it to fit,** so a wide picture with the subject in the middle works best.
+- A replaced or removed picture goes to the club Drive's trash for 30 days.
+- **Tried only with sample pictures,** not a real upload yet.
+
+## Several sessions at once (you, 23 Dec): how it works
+- **Two background agents at most,** each in its own worktree folder and branch: one builds phase 9 (Logistics), the other phase 7 (Contacts, Archive and Timetables first; tasks, meetings and the Inbox, P2.14, last). I go on with phase 5, then the other phases in order.
+- **Their rules:** read the docs, the memory notes and finished screens first; Figma built exactly with every check and comparison; the code structure kept; Figma edited only on their own phase's page, each change reported with its reason; commits on their own branch; never a push to main, never a force push, never a migration on the real database.
+- **I check each agent's first finished screen** before it goes on. If it isn't good enough, I stop that agent and tell you.
+- **One finished feature is merged at a time:** reviewed against the rules, all checks and Figma comparisons run again on the merged code, pushed, its migrations applied once it's green, then the agents update from main.
+- **Changed 24 Dec: I build phase 2 myself; the agents get another phase (above).** Before that: the first agent to finish gets phase 2 (Running workshops: applications with accept, waitlist and decline, groups and teams, check-in, attendance, messages, reminders, the workshop team), in a fresh worktree from the latest main. The Inbox stays with phase 7; if it isn't there yet, phase 2 is built without it and connected later. If I reach phase 2 before an agent is free, I build it myself and tell you.
+- **The second one to finish** gets a remaining phase that doesn't rely on work still being built. If there is none, it stops, and a new one starts once that work is merged.
+- **Nobody builds on unmerged work,** nobody guesses what it will look like, and never two sessions on one phase. That goes for me too.
+- **Where everything stands:** `docs/status.md`, short and kept up to date.
+
+## Past, and the options of a workshop (you, 23 Dec, evening): done
+- **Past keeps every workshop that is over,** archived or not, in Workshops: the boxes, the week, the month and the search. Its page keeps its sessions and says when it took place.
+- **Pictures on its page:** a workshop with pictures shows the newest ones under its sessions, and "All 42" opens the whole album from there, for whoever the workshop was meant for. No Media power needed; each person sees only the pictures shared with them.
+- **Show in Past** is in the ⋯ of a workshop once it's over, ticked by default. Untick it and the workshop leaves Workshops for everybody but the people who applied; its line in Workshop management says "Hidden from Past". Undo shows right after.
+- **Archiving now only tidies Workshop management.** It no longer hides anything from anybody. Hiding and archiving are two separate choices.
+- **One ⋯ per workshop,** at the end of its row in Workshop management and at the top of its own page: Send tickets (a draft with parts missing), Archive or Bring back (any posted one), Show in Past (once it's over), Delete. On PC a list under it, on a phone a sheet. Before, these were small loose words under each row, some of them missing depending on where you looked. Tapping the row still opens the workshop.
+- **Archive 3 stays beside Published,** now with an arrow. You asked what is best: the ⋯ is for what you *do* to a workshop, and the archive is a *place* you go to, so it's a link, as "To review" in Media.
+- **Upload limits left Settings.** It's only in Media's ⋯ now.
+
+To see: `#wm-options`, `#wm-optionsdraft`, `#wm-optionsarchive`, `#wm-hidden`, `#wm-archive`, `#we-overmore`, `#wpg-pastpictures` (add `-phone`, `-ar`).
+
+Decisions taken (overrule any):
+- A hidden workshop's page still opens from its link, for whoever it was meant for.
+- A new session ahead shows a hidden workshop again, as it already brought an archived one back.
+- Only who can edit a workshop hides, archives or deletes it.
+- Offline, a workshop's page doesn't show its pictures.
+- **Tried only with sample data.**
+
+**Order after that (you, 23 Dec):** the rest of the phases, 5, 7, 9, 2, 3, 4, 8, then 6. "First to tackle after the plan" really waits until the plan is done.
+
+## The speed cleanup (you, 23 Dec): done
+Nothing in it changes how the app looks or works.
+- **`app.rs` went from one huge file to one that only connects.** Each section (workshops, editor, media, people, me, settings and so on) has its own file. The debug pages have theirs, opened through one helper; every address still works.
+- **Shared pieces** for what kept coming back: loading, error and ready; Undo for 6 seconds; sending a file to the club Drive; the copy a page keeps for offline. The existing screens use them.
+- **Two tools prove a change moved nothing.** One photographs every debug page of two builds and compares them. The other signs in with sample answers, presses every button it finds, and compares the pages and what was asked of the server.
+- **The proof:** 1,644 pictures of every debug page before and after: none different (11 differ only in how a corner is smoothed). 3,009 steps of pressing buttons while signed in: the same pages and the same requests. 209 of them differed on the first try because the PC was busy; repeated on both versions, none did.
+- **CLAUDE.md and AGENTS.md** describe the structure, so it stays that way.
+- **The database tests run on your PC** (you said yes, 23 Dec): 902 tests in about 20 seconds, before each push. PostgreSQL sits in the folder `wameedh-database` in your user folder; nothing is installed, and deleting the folder removes it all. The online tests stay.
+
+## Workshops: All, Week or Month; deleting a posted one; archived pages (you, 23 Dec): done
+- **Workshops opens on All.** Each workshop is a wide box: name, what it's about, the next session, and where applying stands. Its sessions run along the copper trace, one dot per session, filled once it's over. Tap a box to open it.
+- **All / Week / Month** at the top. The device remembers your last choice. Each view now loads in its own shape.
+- What comes next is first; workshops that are over sit under **Past** (archived ones too, see above).
+- **Delete a posted workshop:** open it, then ⋯, Delete the workshop. If people applied or it has pictures, it asks first and says how many. Then Undo for 6 seconds, like a draft.
+- **An archived workshop keeps its page** for anyone it was meant for, even if they didn't take part. It says when it took place, with no Apply. (It left the week, the month, the search and All at first; changed the same evening, see "Past" above.) People it was never meant for get "This workshop isn't here anymore".
+- **A ticket can go to one more person at any time:** Send to someone else is now on a ticket already sent too, for every part, whether or not somebody holds the power.
+- **Media, All, Filter:** the albums are now a list with boxes to tick, as many as you want. Albums with nothing in them are listed too.
+
+To see: `#wh-all`, `#wh-allpast`, `#wh-allloading`, `#we-postedmore`, `#we-posteddelete`, `#we-ticketsent`, `#media-allfilter` (add `-phone`, `-ar`).
+
+Decisions taken (overrule any):
+- **Deleting a workshop deletes its applications** and the files people sent with them; those files go to the club Drive's trash for 30 days. The workshop itself can't be brought back after Undo.
+- **Its pictures stay in Media,** in an album with the workshop's name. If the workshop wasn't open to every account, those pictures become visible to the media team only, so nothing opens up by accident.
+- **Nobody is told** when a workshop is deleted. Telling the people who applied can come with the Inbox (P2.14).
+- **Adding someone to a ticket tells only them;** Send again tells everyone who has it.
+- With more than four sessions, a box says "Six sessions, 8 Dec to 13 Dec" instead of the trace.
+- This replaces your 8 Dec pick (the timetable first) as what Workshops opens on.
+- **Tried only with sample data.**
+
+## Published workshops stay in Workshop management (you, 23 Dec): done
+- **Published** lists every posted workshop, with its next session and how many people applied. Tap it to open and edit it.
+- **Archive** is in a posted workshop's ⋯, in the list and inside its edit page, at any time (you, 23 Dec evening; it was only once its last session is over). If nobody archives it, it archives itself 30 days after.
+- **An archived workshop leaves the list here** and nothing else (it left the timetable and the search at first; changed the same evening, see "Past" above). Its page stays for anyone it was meant for (changed later on 23 Dec, just above). Its pictures stay in Media.
+- **Archive 3**, beside Published, opens the archive, with Bring back in each one's ⋯. Undo shows right after either.
+
+To see: `#wm-full`, `#wm-archive`, `#wm-archived`, `#wm-archivefailed`, `#wm-archiveempty` (add `-phone`, `-ar`).
+
+Decisions taken (overrule any):
+- An archived workshop with sessions ahead stays visible and open to apply for everyone; only your list changes. Adding a later session to an archived one brings it back.
+- One you brought back stays until someone archives it.
+- **Tried only with sample data.**
+
+## All: every picture of the club, filtered (you, 23 Dec): done
+- Media has a third word, **All**, between Albums and Hidden. It shows every picture and video, newest first.
+- **Filter** there takes several albums at once (workshops, events, trips), several ratings at once, type, length, size, people on the picture and photographer. Nothing chosen shows everything.
+- A line over the pictures says what is chosen, for example "Rating A, B, from Roboko 2026 and Trip to Tikjda. 48 of 681", with Clear.
+- On PC the album list stays in place while the pictures scroll.
+
+To see: `#media-all`, `#media-allfilter`, `#media-allfiltered`, `#media-allnone` (add `-phone`, `-ar`).
+
+Decisions taken (overrule any):
+- Hidden pictures stay out of All until Hidden is ticked in its filter.
+- Filter's number counts each rating, album and person chosen.
+- Filtering by people needs the "Search pictures by person" power, like the search.
+- Folders join the same Albums list when they are built.
+- **Tried only with sample data.**
+
+## Folders in Media (P5.15): live since 24 Dec, how they work
+**Where:** Media, the Folders row above the albums. To see: `#folders-full`, `#folder-full`, `#folder-menu`, `#folders-new` (add `-phone`, `-ar`).
+Decisions taken (overrule any):
+- **Who:** whoever sees pictures opens Folders; whoever edits pictures makes, changes and deletes them.
+- **Pictures in a folder** are reviewed, tagged, hidden, searched and exported like any others, and members see them under the same rules.
+- **Its people:** the ones you put on the folder first, then everyone tagged in its pictures, by themselves.
+  - You asked (24 Dec): yes, tagging someone in a picture of the folder puts them in the folder's people, and in those of the folders above it. Taking the tag off takes them out, unless you put them on the folder yourself. Hidden pictures don't count.
+  - You also said choosing the folder's people is a bit hidden, inside its settings: to look at in the review of how options are reached on Media.
+- **A folder counts everything under it,** folders inside included.
+- **Two folders in the same place never share a name.**
+- **Only an empty folder is deleted.** Its pictures are deleted as pictures, so their files leave the club Drive too.
+- **Not linked to an event** for now, and a folder stays where it was made.
+- **Select is in the folder's ⋯** (added in Figma), so several pictures can be picked there as in an album.
+- **Folders in All's filter and in Upload:** choosing a folder in the filter takes the folders inside it too.
+- **On a small PC window** the buttons go under the folder's name, so the name is never cut.
+- **Offline** the folders you opened still show, without their buttons.
+- **"And 12 others" can't be opened yet** to see who they are.
+- On the club Drive: Media, Folders, then the same folders inside each other.
+
+## You asked in Media (23 Dec): next after Export, in Figma first
+- **Done, 23 Dec: a back arrow on PC** in Review and on a picture.
+- **Done, 23 Dec: Folders, with folders inside folders,** tied to no workshop. Pick one in Upload pictures, or upload from inside it.
+- **Done, 24 Dec: the photographer can be anyone.** Choose Other and type three letters of a name: members come up first, then names typed before.
+  - Picking a member credits their account, and they stay in the list for that upload.
+  - Picking a name used before writes it the same way again. A new name still works.
+  - A closed account can't be credited, and being credited gives no powers.
+  - Drawn in Figma first, on phone and PC, in the three languages. To see: `#upload-typing` (add `-phone`, `-ar`).
+- **All pictures of the club in one place, filtered** (you, twice on 23 Dec): everything until you filter, then several ratings at once, and several workshops, events and folders at once.
+- **Delete a picture or a video** (you, 23 Dec), one or several; its file goes from the club Drive too. Only Hide was planned. **Built 23 Dec (P5.17):**
+  - From a picture: Delete at the end of its top bar. Several: Select in an album or in All (Select all takes what the filter shows), or among the hidden ones.
+  - They leave at once with "3 deleted. Undo" for 6 seconds, like a draft. After that they are really deleted, with their comments and who is on them; closing the app before that keeps them.
+  - The files go to the club Drive's trash, where Google keeps them 30 days. A file Drive doesn't take stays in its album, with "wasn't deleted. Try again."
+  - Who: whoever can rate and hide it (the pictures power, edit). The audit log says who deleted it.
+  - Not in Figma yet: Figma refused to load its fonts all evening; the frames are to draw. Not tried yet with real files on Drive.
+- **The pages behind the ⋯ menu** (people who don't want to appear, upload limits, tags to confirm): built 24 Dec in the style of the new views (you, 23 Dec). On PC they open beside the album list instead of over it, and choosing an album, All, Hidden, Folders or a search leaves them. Each list is one card, both upload limits sit together under the Drive's bar, and what a guest typed is over the box where you say who it is, so it's never cut. To see: `#np-full`, `#ul-full`, `#names-full` (add `-phone`, `-ar`).
+- **Who can see it: Specific people,** chosen by name (you, 23 Dec). **Built 24 Dec,** in Upload, in Review and on a picture:
+  - It's the last answer of "Who can see it". It opens a small sheet: search a member, add as many as you want, take one off with the cross, Save. Their names then show in the box.
+  - Decided by the agent: the media team still sees the picture, as with the other answers, and the sheet says so once saved. The people you pick see it once it's reviewed and not hidden, even when they couldn't see that workshop. They don't see who else was picked.
+  - At least one person, 200 at most. Choosing another answer empties the list.
+  - Drawn in Figma first (P5.02 and P5.04, three languages). To see: `#upload-people`, `#upload-peoplechosen`, `#picture-savedpeople` (add `-phone`, `-ar`, `-fr`).
+
+# 6. Every decision taken without you (overrule any)
 
 ## Decisions agents took (overrule any)
 
@@ -1607,28 +1705,95 @@ To check in the app (app.wameedh.tech updates by itself a few minutes after CI p
   - Same pattern as the vision already uses (Upload limits sit in Media's settings, P5.14), and R15: no power, no link.
   - Next: finish Fonts, then draw these in Figma (phone and PC, English and Arabic), show you, then build.
 
-## Waiting on later phases
+# 7. What I told you in chat on 17 December
 
-- **Change someone's join date ("Member since"): it is in the design after all.** P0.31's "Filled by admins" has "Joined the club"; Member since follows it (the account's month while it is empty). The database keeps it now; changing it from the page comes with the field editor (P0.40b).
-- **For later (you, 15 Dec): People on PC, the person panel on the right closes when you click an empty place of the main screen.** Opening it by clicking someone stays as it is. Figma draws the panel always open with the first person picked (P0.30), so this changes the design: drawn in Figma first (the closed state, and what fills the right side then), with your yes.
-- **For later, to discuss (you, 15 Dec): the media team's social media posts and reels.** Whether the app should hold this work at all, and if so how. Your first thoughts: a place where the media team shares inspiration and guidelines with each other, and keeps them for the next generations of the media team. Open questions for the discussion: what the team uses today (and whether the app would only duplicate it), who sees it (media team only, or the whole club), and how it sits with the Media library (P5), which already holds the club's pictures and videos.
-- **For later (you, 14 Dec): the app admin opens an account for someone.** Made by an admin, the answers skip the format checks: a few students have 3 letters in their student ID, so there it isn't only digits. Drawn in Figma first.
-- **For later (you, 14 Dec): a stricter student ID check for people signing up themselves.** It starts with two 2-digit years side by side, the second the same as the first or one more: 2424, 2324, 2526 and 2626 pass, 2529 doesn't (it is not the year 2024). Your call before I build it: is "the same year twice" (2424) right, as you wrote, and is the rest still 8 digits (12 in all)?
-- **For later (you, 14 Dec): the app admin changes anyone's information** (name, username, phone, profile answers, locked ones included), from the person's page (P0.31). Every change goes in the log. Drawn in Figma first. You asked again on 16 Dec: as app admin, on someone's profile in People, edit even what they filled in about themselves. Not built yet; after the plan, with the Edit button above.
-- **For later (you, 14 Dec): a back arrow on every page opened inside Manage.** On the phone, People opened from Manage has no way back to the Manage list; every page reached this way (People, a person, Give a title, Titles, Powers...) gets the back arrow, drawn the way the design already does it (the same arrow and place as the other phone pages, Arabic mirrored). Checked page by page, drawn in Figma first where a frame lacks it. You asked again on 14 Dec night: still on the list, dealt with after the plan.
-- **For later (you, 14 Dec night): select many people in People.** Pick several people in the list at once and act on all of them together (for example give a title, send a notification, export). Drawn in Figma first, built after the plan.
-- **For later (you, 14 Dec): filter People by "Doesn't want to appear in posts".** A filter in People (P0.30, next to Level, Titles and the others) that lists only the people who turned on "Doesn't want to appear in posts" (Filled by admins), so the media team can check a picture before posting it. Drawn in Figma first (P0.30 filters, phone and PC).
-- **For later (you, 14 Dec): an Alumni section with a map.** Former members, on a map: where each one is now, in Algeria or abroad, starting from Boumerdès (the university). Tap a place to see everyone there. Needs: where they are now (a profile question or an admin field), who counts as an alumnus, who sees it, and the map drawn in Figma first (phone and PC, Night and Frostlight, Arabic mirrored).
-- **For later (you, 14 Dec): the app admin adds past boards by hand.** Besides the Handover saving the outgoing board at the end of a mandate, you can add a past board yourself (any year, its people and their titles), for example the boards from before the app existed. Not built yet; drawn in Figma first (an "Add a board" way in on Past boards, P0.38).
-- **For later, not decided (you, 14 Dec): maybe keep End of mandate too.** You're not sure yet, but having both ways might be good: End of mandate as it was (P0.37, archived 9 Dec, R138: snapshot the outgoing board, review the powers being lowered, the new board from title defaults) alongside the Handover (P0.48) and adding past boards by hand. To decide later; nothing changes now.
-- **For later, to look at (you, 15 Dec): in People, save as soon as the action is done, or keep the steps to Review?** Today giving a title goes person, titles, powers, where, review, then save (P0.32, as drawn). You'd like to see whether some actions could save straight away (for example giving a title) instead of Next, Next until Review. Not decided; to look at together after the plan, and drawn in Figma first if it changes. My note: the Review step is there because a title brings powers, so one step to check them before they're given is a safety net; a quick way could keep it only when the title brings edit powers.
-- **Already built, check it when you can (you, 15 Dec): create titles that come with pre-ticked powers, and delete titles.** Both are on the Titles page (P0.34, Manage, built 14 Dec): New title, a name, the powers it comes with ticked (view and edit apart); whoever gets the title later has them pre-ticked in Give a title. Delete title asks first and says how many people hold it; they lose it and the powers it gave. President and Member can't be deleted. If you want it to work differently, tell me and it goes here.
-- **For later (you, 15 Dec): look again at how the sidebar folds and unfolds.** Today it doesn't feel like one object doing it: maybe too fast, maybe no physical feel; you can't say exactly yet, and the motion guidelines aren't detailed enough to judge it. Before changing anything, three steps:
-  1. **Research what makes motion read as AI slop**, at every level: first order (what's obviously wrong: generic ease curves, everything fading, bounce for its own sake), second order (things each fine alone but off together: timings that don't share a rhythm, parts that move as if separate), third order (motion that doesn't come from this product: nothing about it says Wameedh).
-  2. **Find what good motion does**: the standards and principles (one object keeps its shape and edges while it moves, continuity, how real things speed up and settle, durations by distance, what reduce motion keeps), with sources.
-  3. **Curate it for Wameedh.** One AI tell isn't doing something wrong but doing several right things that don't belong together in this project. So pick the few rules that fit Wameedh (the identity's motion section: the light, the PCB trace, no ease-in) and write them into the design rules. Then redo the sidebar against them, in Figma first, and you judge it side by side.
-- **For later (you, 14 Dec): delete someone else's account.** Not designed; for now the app admin closes an account instead (P0.31b: can't sign in, history stays, can be opened again). Drawn in Figma first when you want it.
+## Summary of 17 Dec, the workshop page (what I told you in chat, for review)
+**Planned ahead:** I read your "skip" as "keep it for later": it's under "First to tackle after the plan". If you meant "build it now", say so and it's next.
 
-- People's "Inactive" filter needs attendance (phase 1).
-- PDF export needs the PDF server function (Typst spike); CSV comes first.
-- The phone's Manage hub (P1.10) is phase 1. Until then the phone reaches People from Manage directly.
+**Done:** the workshop page (P1.03); pushed, CI passed, its database change (`workshop_page`) is live. Nobody can actually apply yet: that's P1.04, next.
+- Tapping any session in the week or the month opens its page: "Workshop, 3 sessions", the name large, the summary, the room and the description; the sessions down the copper trace (over several days: "Sun 6 Dec to Tue 8 Dec, 09:00"); a share button (shares or copies the wameedh.tech/w/… link).
+- **The bar at the bottom:** open: "Closes tonight at 23:59. 24 seats" with Apply. Members only: a lock note "Members only.", and "For club members" with Apply greyed out. Closed: "Applications closed on Sun 6 Dec", no button. Past: "Took place 8 to 13 Dec".
+- **PC:** the workshops of the week or month you were looking at are listed beside the page; click one to switch.
+- **Visitors:** they open any workshop anyone may see; Apply asks them to sign in or create an account.
+- **Hidden workshops:** a draft, or one not meant for you, says "This workshop isn't here anymore"; a shared link never reveals it exists.
+
+**Decisions taken (overrule any):**
+- Picture: every page uses the version without a picture for now (artwork uploads need the server update that waits for your yes).
+- Instructors: not shown until the Instructors part of the editor is built.
+- Seats: "24 seats" instead of "6 of 24 seats left" until applications can count what's left.
+- Notes: "Members only" and the chosen-people note are general; the app doesn't store the "membership drive in February" news, or which profile rule someone misses.
+- PC: a back arrow above the list to return to the timetable (not in Figma).
+
+**Not built yet:** waiting on Apply and application status (P1.04, P1.05): Apply for signed-in people, and the applied, accepted and waiting-list versions of the page. Offline: the page isn't kept on the phone yet (comes with tickets, P1.07). Competitions with team registration: a later phase.
+
+## Summary of 17 Dec, late night (what I told you in chat, for review)
+**Done:** the month view and events over several days, drawn in Figma first, then built; pushed, CI passed, the database change (`sessions_several_days`) is live.
+- **Week / Month switch:** week stays the default; Previous and Next move by a week or a month.
+- **Events over several days:** "IGEE Robotics Days, Sun 6 to Tue 8" is one bar across those days, in the week and the month. On a phone it comes first in each of its days' lists, under "Days".
+- **Month on PC:** Saturday to Friday, two sessions a day then "1 more"; a hackathon crossing into the next week carries on in the next row. **Month on phone:** a grid of days with dots; tap a day to see its list.
+- **Session editor:** a new **Last day** field after Date, Start and End.
+- **Who sees what:** an event only for the board stays visible only to the board (same audience rules as workshops).
+- **In Figma** (P1.01 page): PC week with the bar, PC month, phone week and month; Last day on the PC session editor. Phone session editor with Last day not drawn yet.
+- **Decisions taken:** picking the first day as Last day makes it one day again (no clear button); "1 more" isn't clickable yet (opens the day once P1.03 exists); room clashes are still checked on a session's first day only.
+- **Not yet:** clicking an item opens nothing yet (workshop page P1.03; your ticket with P1.06, P1.07).
+- **"Planned ahead, details soon":** drawn in the month as "Year-end meeting, Details soon, board", not built; it needs a "planned" step between draft and published. My proposal was: Publish asks only for a name and a date; until the rest is filled it shows "Details soon" and nobody can apply. **Your answer (17 Dec): "nah skip to planned ahead thingy then".** I read it as: skip it for now, keep it for later; it's in "First to tackle after the plan". If you meant "build it now", say so and I'll do it next.
+
+## Summary of 17 Dec, night (what I told you in chat, for review)
+**Done:** everything from the evening message is in "Summary of 17 Dec, evening". Then the Workshops home (P1.01) was built; pushed, CI passed, its database change (`workshops_week`) is live. As a visitor it shows an empty week for now, since no workshop is published yet.
+
+**The Workshops tab** shows the week as a timetable ("home B"):
+- **PC:** one column per day ("7 Mon, today"); each session a card ("14:00, Embedded Systems, session 1, A103, open to apply"); Previous week and Next week at the top.
+- **Phone:** the days in a strip with a dot on days that have something; below, the chosen day's sessions grouped by time.
+- **Empty day:** "Nothing on Monday" and the next session ("Next: Tue 8, Embedded Systems at 14:00.").
+- **Visitors** without an account see what anyone may see; their sessions say "open to apply", and applying will ask them to sign in.
+- **Offline:** the week loaded last, with "This week is from 09:40 today". Loading and error as drawn.
+
+**Decisions taken (overrule any):**
+- ~~The week starts Saturday but shows Sunday to Thursday; Friday and Saturday only when something is on.~~ **Corrected by you (17 Dec): Saturday is a normal day, only Friday is the weekend.** The week now shows Saturday to Thursday, and Friday only when something is on it. Figma's Workshops frames (73:27439, 73:26936 and their states) still start on Sunday: to redraw with Saturday.
+- Each session says where applying stands for you: open to apply, closes tonight, members, chosen people, and "applications closed" (not drawn; added so a closed workshop doesn't look open).
+- A long workshop name shows in full instead of being cut after two lines.
+
+**Not done yet:**
+- "You're in" needs applications (Apply P1.04, application status P1.05).
+- Tapping a session opens its workshop page (P1.03), the next screen.
+- Changing weeks on a phone isn't drawn (maybe a swipe): to draw.
+- "See past workshops" has no screen planned yet.
+
+## Summary of 17 Dec, evening (what I told you in chat, for review)
+**Your People request** is under "First to tackle after the plan" (next to the Edit button you'd already asked for), not built now: new ideas mid-build wait until the plan is done. How I read it:
+1. An Edit button on someone's profile in People; editing covers everything about them, including what they filled in themselves.
+2. Admin fields just for that person: while editing, "Filled by admins" gets Add a field, an entry only on their page, not in the club-wide list.
+3. A "Waiting on them" section on their page: things still open about them ("applied to the Embedded Systems workshop", "asked to join the club"), each with Accept and Decline right there, recorded and announced the same way as from the applications screens; lines leave once decided or no longer relevant. This part needs the applications review screens (phase 2) and club membership requests first.
+All three get drawn in Figma first.
+
+**Built and pushed (CI passed):**
+- **Publish (P1.23):** Preview and Publish in the workshop editor, as drawn. Missing parts are listed, each with what publishing without it means, then Not yet or Publish anyway; it never blocks. Then "Embedded Systems is published", how many people can see it, when applications close, and its address with Share. The database change (`publish_workshop`) is live.
+- **Upload states (P1.24):** the row every upload uses: uploading with its percent, saved with Remove, too large, wrong type, stopped with Retry. The application form's file question already refuses a wrong file before anything is sent.
+
+**Decisions I took (overrule any):**
+- The web address comes from the workshop's name at the first publish (app.wameedh.tech/w/embedded-systems) and never changes, so shared links keep working.
+- A workshop published without an audience set is visible to every account.
+- Preview shows the application form for now; the workshop page itself (P1.03) isn't built yet.
+- The published page has no PC drawing in Figma yet, so on PC it is built like the phone (to draw).
+
+**Needs your yes later:** the actual uploads (workshop artwork, a picture in a question, applicants' files) need a new server part; I write it with Apply (P1.04), and putting it live is a server release, your yes.
+
+**Next:** the workshop editor side of phase 1 is nearly done; the member side starts with the Workshops home (P1.01).
+
+## Summary of 17 Dec (what I told you in chat, for review)
+**Done:** the language alert is fixed. Every question on the application form can be written in English, French and Arabic; applicants see their own language, English where one is missing. Built the question editor (P1.20) and the preview as an applicant (P1.21). P1.20 passed CI and its database change (`workshop_form_languages`) is applied.
+
+**The question editor (P1.20).** Redrawn in Figma first (816:501, 816:1435, 817:928, 817:1311, 817:1725), then built to match.
+- The question, its help text and every word inside it are typed in the three languages: choices, a scale's end words, a grid's rows and columns, a picture's caption. Only English is required.
+- When a question is missing a language, the builder shows a quiet note above the list ("2 questions aren't in all three languages yet. Where one is missing, people see the English.") and the row ends with "English only" (Figma 818:203).
+- All 16 types are listed beside the form on PC; each type shows only the settings it needs.
+- **Decision taken:** auto-flag only where the answer is set in advance (one choice, several choices, dropdown, yes or no), with "Flag when the answer is". A paragraph gets "Flag answers that look machine-written" instead, a hint for reviewers, never a decision. Figma's older frames had auto-flag on every type.
+- A choice keeps a hidden name that doesn't change when its words do, so a rule like "flag when Yes" and earlier answers still point at it after you edit or translate the choice.
+
+**The preview (P1.21).** Figma showed only four of the 16 types from the applicant's side, so all of them were drawn first (823:1082), then built. The preview uses the same pieces the real Apply screen (P1.04) will use: what you preview is what applicants get.
+
+**Not done yet:**
+- Pictures: the caption can be written, the picture itself can't be uploaded yet; it comes with the other uploads in P1.24, like the workshop artwork.
+- Date and time questions: in the preview they open the sheet that picks a day and a time together. A date-only and a time-only version are to draw in Figma with P1.04.
+
+Next: P1.22.

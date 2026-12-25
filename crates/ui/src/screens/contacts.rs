@@ -217,12 +217,7 @@ pub(crate) fn whole(code: &str) -> String {
     code.replace('-', "-\u{2060}")
 }
 
-pub(crate) fn capital(s: &str) -> String {
-    let mut c = s.chars();
-    c.next()
-        .map(|f| f.to_uppercase().chain(c).collect())
-        .unwrap_or_default()
-}
+pub(crate) use wameedh_words::note::capital;
 
 /// Two letters; in Arabic one, the first of the name itself ("أ. د. مراد" is م).
 fn letters(name: &str) -> String {

@@ -2,26 +2,24 @@
 //! (`public.send_notification`), then, with "Also by email" on, the server emails the
 //! batch (`POST /api/notify-email`). The text travels as pieces, never as HTML.
 
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use serde_json::json;
 use wameedh_core::ErrorCode;
+pub use wameedh_words::note::Piece;
 
 use crate::Supa;
 use crate::auth::Session;
 use crate::drive::{code_of, server_url};
 
-/// One stretch of text with its marks: bold, italic, underline, a link.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
-pub struct Piece {
-    pub t: String,
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub b: bool,
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub i: bool,
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pub u: bool,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub href: Option<String>,
+/// P0.20 the three switches of Settings, by the names the database has for them.
+pub const SWITCHES: [&str; 3] = ["applied", "new", "news"];
+
+/// Where a browser is sent its notifications, and its two keys (P2.15).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Browser {
+    pub address: String,
+    pub p256dh: String,
+    pub auth: String,
 }
 
 /// What is sent.
@@ -41,6 +39,82 @@ pub struct Sent {
 }
 
 impl Supa {
+    /// The notifications this person switched off, of `SWITCHES`.
+    pub async fn my_notify_off(&self, session: &Session) -> Result<Vec<String>, ErrorCode> {
+        let v = self.rpc(session, "my_notify_off", json!({})).await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    pub async fn set_notify(
+        &self,
+        session: &Session,
+        which: &str,
+        wanted: bool,
+    ) -> Result<(), ErrorCode> {
+        self.rpc(
+            session,
+            "set_notify",
+            json!({ "type": which, "wanted": wanted }),
+        )
+        .await
+        .map(|_| ())
+    }
+
+    /// The key a browser subscribes with.
+    pub async fn push_key(&self) -> Result<String, ErrorCode> {
+        #[derive(Deserialize)]
+        struct Key {
+            key: String,
+        }
+        let res = self
+            .http
+            .get(format!("{}/api/push", server_url().trim_end_matches('/')))
+            .send()
+            .await
+            .map_err(|_| ErrorCode::D503)?;
+        if !res.status().is_success() {
+            return Err(code_of(res).await);
+        }
+        Ok(res.json::<Key>().await.map_err(|_| ErrorCode::D500)?.key)
+    }
+
+    /// My notifications come to this browser too, in this language.
+    pub async fn register_device(
+        &self,
+        session: &Session,
+        browser: &Browser,
+        lang: &str,
+    ) -> Result<(), ErrorCode> {
+        self.rpc(
+            session,
+            "register_device",
+            json!({
+                "kind": "web", "address": browser.address,
+                "keys": { "p256dh": browser.p256dh, "auth": browser.auth }, "lang": lang,
+            }),
+        )
+        .await
+        .map(|_| ())
+    }
+
+    pub async fn forget_device(&self, session: &Session, address: &str) -> Result<(), ErrorCode> {
+        self.rpc(session, "forget_device", json!({ "address": address }))
+            .await
+            .map(|_| ())
+    }
+
+    /// How many of these people get no notification on a device.
+    pub async fn without_push(
+        &self,
+        session: &Session,
+        people: &[String],
+    ) -> Result<u32, ErrorCode> {
+        let v = self
+            .rpc(session, "without_push", json!({ "people": people }))
+            .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
     /// Into the Inbox of every open account in `people`. A-403 without the notify power.
     pub async fn send_notification(
         &self,

@@ -199,6 +199,9 @@ pub fn SendNotification(
     /// How many people it goes to.
     #[prop(into)]
     count: Signal<u32>,
+    /// How many of them have no notifications on a device; none while it isn't known.
+    #[prop(optional, into)]
+    without: Signal<Option<u32>>,
     #[prop(into)] state: Signal<NotifyState>,
     phone: bool,
     on_send: Callback<Draft>,
@@ -298,6 +301,8 @@ pub fn SendNotification(
                 a.set("n", n);
                 let key = if emailed {
                     "notify-sent-email"
+                } else if without.get().is_some_and(|w| w < n) {
+                    "notify-sent-push"
                 } else {
                     "notify-sent"
                 };
@@ -329,7 +334,7 @@ pub fn SendNotification(
     });
     let email_caption = Signal::derive(move || {
         let mut a = FluentArgs::new();
-        a.set("n", count.get());
+        a.set("n", without.get().unwrap_or(count.get()));
         t(ui.lang.get(), "notify-email-caption", Some(&a))
     });
     let tone_button = move |value: &'static str, key: &'static str| {

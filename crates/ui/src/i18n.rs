@@ -20,20 +20,13 @@ thread_local! {
 }
 
 fn build(lang: Lang) -> FluentBundle<FluentResource> {
-    let src = match lang {
+    let own = match lang {
         Lang::En => EN,
         Lang::Fr => FR,
         Lang::Ar => AR,
     };
-    let id = lang.tag().parse().expect("valid language tag");
-    let mut bundle = FluentBundle::new(vec![id]);
-    bundle.set_use_isolating(true);
-    let res =
-        FluentResource::try_new(src.to_string()).expect("the .ftl file parses (checked by tests)");
-    bundle
-        .add_resource(res)
-        .expect("no duplicate message ids (checked by tests)");
-    bundle
+    // What a note says is shared with the server (server/words).
+    wameedh_words::bundle(lang, &[own, wameedh_words::source(lang)])
 }
 
 /// The message `id` in `lang`, with optional arguments. A missing message shows its
@@ -42,41 +35,8 @@ pub fn t(lang: Lang, id: &str, args: Option<&FluentArgs>) -> String {
     BUNDLES.with(|b| {
         let mut map = b.borrow_mut();
         let bundle = map.entry(lang).or_insert_with(|| build(lang));
-        let Some(pattern) = bundle.get_message(id).and_then(|m| m.value()) else {
-            return id.to_string();
-        };
-        let mut errors = vec![];
-        let text = bundle
-            .format_pattern(pattern, args, &mut errors)
-            .into_owned();
-        // A French day ends with its own full stop ("6 déc.").
-        if lang == Lang::Fr {
-            one_stop(text)
-        } else {
-            text
-        }
+        wameedh_words::message(bundle, lang, id, args)
     })
-}
-
-/// "6 déc.. 0:42" is "6 déc. 0:42"; three dots stay three.
-/// The day may end inside the marks Fluent puts around it.
-fn one_stop(text: String) -> String {
-    let text = text.replace(".\u{2069}.", ".\u{2069}");
-    if !text.contains("..") {
-        return text;
-    }
-    let chars: Vec<char> = text.chars().collect();
-    let dot = |i: Option<usize>| i.and_then(|i| chars.get(i)) == Some(&'.');
-    (0..chars.len())
-        .filter(|&i| {
-            let second_of_two = dot(Some(i))
-                && dot(i.checked_sub(1))
-                && !dot(i.checked_sub(2))
-                && !dot(Some(i + 1));
-            !second_of_two
-        })
-        .map(|i| chars[i])
-        .collect()
 }
 
 /// The parts of a line, a full stop between them: one, even after a day that has its own.
@@ -119,8 +79,6 @@ mod tests {
         let line = |a: &str, b: &str| [a.to_string(), b.to_string()].sentences();
         assert_eq!(line("dim. 6 déc.", "0:42"), "dim. 6 déc. 0:42");
         assert_eq!(line("Sun 6 Dec", "0:42"), "Sun 6 Dec. 0:42");
-        assert_eq!(one_stop("Et puis... voilà".into()), "Et puis... voilà");
-        assert_eq!(one_stop("le 6 déc..".into()), "le 6 déc.");
         assert_eq!(
             line("\u{2068}6 déc.\u{2069}", "0:42"),
             "\u{2068}6 déc.\u{2069} 0:42"
@@ -142,7 +100,8 @@ mod tests {
     /// showing raw keys).
     #[test]
     fn every_key_used_exists() {
-        let known = ids(EN);
+        let mut known = ids(EN);
+        known.extend(ids(wameedh_words::source(Lang::En)));
         let mut missing = Vec::new();
         let mut stack = vec![std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("src")];
         while let Some(dir) = stack.pop() {

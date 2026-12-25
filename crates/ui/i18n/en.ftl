@@ -219,6 +219,7 @@ settings-notifications = Notifications
 settings-applied = Workshops you applied to
 settings-new = New workshops for you
 settings-news = Club news
+settings-not-saved = That wasn’t saved. Try again. Error { $code }
 settings-link = Link your account
 settings-discord-join = Join the club’s server
 settings-the-app = The app
@@ -329,25 +330,6 @@ people-blocked-body = Ask the app admin if you need it. Error A-403
 people-offline = You’re offline. This list is from { $time } today. Changes wait until you’re back
 
 # Built-in titles (P0.32); titles the admin adds keep their own name.
-title-app-admin = App admin
-title-president = President
-title-vice-president = Vice president
-title-secretary = Secretary
-title-head-of-projects = Head of projects
-title-project-head = Project head
-title-head-of-media = Head of media
-title-media-team = Media team
-title-head-of-logistics = Head of logistics
-title-logistics = Logistics
-title-external-relations = External relations
-title-sponsoring = Sponsoring
-title-events = Events department
-title-learning = Learning department
-title-board-member = Board member
-title-mentor = Mentor
-title-teacher = Teacher
-title-chairman = Chairman
-title-member = Member
 
 ## P0.31 Person
 person-tab-person = Person
@@ -952,6 +934,7 @@ notify-underline = Underline
 notify-link = Link: select an address in the text
 notify-email = Also by email
 notify-email-caption = { $n ->
+    [0] Everyone gets the notification
     [one] Their notifications are off
    *[other] To the { $n } of them with notifications off
 }
@@ -963,6 +946,10 @@ notify-send = { $n ->
 notify-sent = { $n ->
     [one] Sent. It’s in their Inbox
    *[other] Sent to { $n } people. Inbox
+}
+notify-sent-push = { $n ->
+    [one] Sent. Inbox and a push
+   *[other] Sent to { $n } people. Inbox and a push
 }
 notify-sent-email = { $n ->
     [one] Sent. Inbox and an email
@@ -1141,14 +1128,6 @@ fonts-up-none = Tick at least one language and one kind of text.
 wm-new = New workshop
 wm-prep = In preparation
 wm-draft-line = Draft. { $filled } of 8 parts filled
-wm-missing-basics = Basics missing
-wm-missing-artwork = Artwork missing
-wm-missing-audience = Audience missing
-wm-missing-sessions = Sessions missing
-wm-missing-seats = Seats missing
-wm-missing-form = Application form missing
-wm-missing-content = Session content missing
-wm-missing-instructors = Instructors missing
 wm-empty = Nothing in preparation
 wm-empty-body = Drafts and the preparation tickets your powers cover show here.
 wm-error = Workshop management didn’t load
@@ -1623,7 +1602,6 @@ wg-back-to-session = Use the session's time and room
 
 # P1.06 My tickets, P1.07 Ticket
 st-open-ticket = Open ticket
-tk-row = { $name }, session { $n }
 tk-session-of = Session { $n } of { $of }
 tk-ticket = Ticket
 tk-door = At the door, tap the code
@@ -3122,8 +3100,6 @@ rm-sheet = Reminder
 rm-sheet-error = The reminder didn’t load
 rm-title-at = { $name }, { $day } at { $time }
 rm-in = Session { $n } in { $room }.
-rm-coming = I’ll be there
-rm-cant = I can’t come
 rm-note = Note for the organisers, optional
 rm-thanks = Thanks. The organisers see you’re coming.
 rm-sorry = Thanks. The organisers see you can’t come.
@@ -3594,32 +3570,9 @@ inbox-older = Show older notes
 inbox-older-error = The older notes didn’t load. Try again. Error { $code }
 inbox-yesterday = Yesterday
 inbox-from = From { $name }
-inbox-says = { $name }: { $what }
 inbox-open-workshop = Open the workshop
 inbox-open-status = See your application
-inbox-title = You’re now { $titles }
-inbox-title-in = You’re now { $titles } in { $workshop }
-inbox-powers = You have new powers
-inbox-powers-in = You have new powers in { $workshop }
-inbox-powers-body = What they open is under Manage.
-inbox-stars = { $n ->
-    [one] You got a star
-   *[other] You got { $n } stars
-}
-inbox-stars-body = Everyone sees them on your public profile.
-inbox-ticket = Your ticket for { $workshop }
-inbox-handover = Handover { $year }
-inbox-handover-on = Handover on { $day }
-inbox-handover-body = Titles and their powers move to the new people that day.
-inbox-handover-cancelled = The handover is cancelled
-inbox-handover-cancelled-body = Everyone keeps their titles for now.
-inbox-handover-done = The { $year } board has started
-inbox-handover-done-body = Titles and their powers are with the new people.
-inbox-unknown = A note this version can’t show
-inbox-unknown-body = Update the app to read it.
-inbox-reminder = Reminder: { $what }
 inbox-open-answer = Say if you’re coming
-inbox-seat-freed = Your seat in { $workshop } was freed
 
 # P9.04 to P9.07 and P9.09: loans.
 ln-lend-n = Lend { $n }

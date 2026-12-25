@@ -17,9 +17,10 @@ pub struct Section {
     pub open: RwSignal<Option<String>>,
     pub open_for: Callback<Option<String>>,
     pub screen: Screen,
-    /// Opens the sheet of a session's reminder: from the Inbox, later from a push.
-    #[allow(dead_code)] // The Inbox (P2.14) comes with phase 7.
+    /// Opens the sheet of a session's reminder.
     pub answer: Callback<String>,
+    /// The same, already answered from a notification's button (P2.15).
+    pub answer_now: Callback<(String, bool)>,
     pub sheet: Screen,
 }
 
@@ -235,6 +236,9 @@ pub fn start(nav: Nav) -> Section {
                     });
                     keep_waiting();
                     if here {
+                        if mine.with_untracked(|m| !matches!(m, Load::Ready(_))) {
+                            read_mine();
+                        }
                         answered(coming, words);
                     }
                 }
@@ -242,6 +246,10 @@ pub fn start(nav: Nav) -> Section {
                 Err(_) => {}
             }
         });
+    });
+    let answer_now = Callback::new(move |(session, coming): (String, bool)| {
+        answer.run(session);
+        on_answer.run(coming);
     });
     let send_waiting = move || {
         leptos::task::spawn_local(async move {
@@ -308,6 +316,7 @@ pub fn start(nav: Nav) -> Section {
         open_for,
         screen,
         answer,
+        answer_now,
         sheet,
     }
 }

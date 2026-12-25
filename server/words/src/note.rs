@@ -1,0 +1,287 @@
+//! A note of the Inbox (P2.14) as the database hands it over, and what it says in the
+//! reader's language: the same words in Inbox and in the notification on a phone (P2.15).
+
+use fluent_bundle::FluentArgs;
+use serde::de::DeserializeOwned;
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+
+use crate::date::Day;
+use crate::{Lang, builtin_name, t};
+
+/// One stretch of text with its marks: bold, italic, underline, a link.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
+pub struct Piece {
+    pub t: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub b: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub i: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub u: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub href: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Note {
+    pub id: String,
+    /// What it is about: `title_given`, `message`, `result`...
+    pub kind: String,
+    pub read: bool,
+    /// The day and time it came, in Algiers.
+    pub day: String,
+    pub time: String,
+    /// Each kind has its own; a kind this version doesn't know still opens, so it is read
+    /// field by field.
+    pub data: Value,
+}
+
+/// A title given, by its name and, for the app's own, its key.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+#[serde(default)]
+pub struct Given {
+    pub name: String,
+    pub builtin: Option<String>,
+}
+
+impl Note {
+    pub fn get<T: DeserializeOwned>(&self, key: &str) -> Option<T> {
+        serde_json::from_value(self.data.get(key)?.clone()).ok()
+    }
+
+    /// Words, none when empty.
+    pub fn text(&self, key: &str) -> Option<String> {
+        self.get::<String>(key).filter(|s| !s.trim().is_empty())
+    }
+
+    /// What someone wrote, as pieces or as plain text.
+    pub fn body(&self) -> Vec<Piece> {
+        self.get("body").unwrap_or_else(|| {
+            self.text("body")
+                .map(|t| Piece {
+                    t,
+                    ..Piece::default()
+                })
+                .into_iter()
+                .collect()
+        })
+    }
+}
+
+/// Where a note leads.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Opens {
+    Workshop(String),
+    /// The reader's own application to it.
+    Status(String),
+    /// Whether the reader comes to a session (P2.11).
+    Answer {
+        workshop: String,
+        session: String,
+    },
+    /// A part of a draft that is theirs to fill.
+    Part {
+        workshop: String,
+        part: String,
+    },
+}
+
+/// What a note says in the reader's language.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Said {
+    pub title: String,
+    /// In the list; the title, or who writes and what for a workshop's message.
+    pub row: String,
+    pub body: Vec<Piece>,
+    pub from: Option<String>,
+    pub warning: bool,
+    pub opens: Option<Opens>,
+}
+
+pub fn args<const N: usize>(list: [(&'static str, String); N]) -> FluentArgs<'static> {
+    let mut a = FluentArgs::new();
+    for (k, v) in list {
+        a.set(k, v);
+    }
+    a
+}
+
+/// The words alone, on one line.
+pub fn plain(pieces: &[Piece]) -> String {
+    let all: String = pieces.iter().map(|p| p.t.as_str()).collect();
+    all.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// Its first words, whole ones, up to `most` letters.
+pub fn short(text: &str, most: usize) -> String {
+    if text.chars().count() <= most {
+        return text.to_string();
+    }
+    let cut: String = text.chars().take(most).collect();
+    let whole = cut.rsplit_once(' ').map_or(cut.as_str(), |(w, _)| w);
+    format!(
+        "{}…",
+        whole.trim_end_matches(|c: char| c.is_ascii_punctuation() || c == '،')
+    )
+}
+
+/// "I’ll be there" and "I can’t come", the two answers to a reminder.
+pub fn answers(lang: Lang) -> [String; 2] {
+    ["rm-coming", "rm-cant"].map(|k| t(lang, k, None))
+}
+
+pub fn said(lang: Lang, n: &Note) -> Said {
+    let tr = |k: &str| t(lang, k, None);
+    let with = |k: &str, a: FluentArgs| t(lang, k, Some(&a));
+    let text = |s: String| {
+        vec![Piece {
+            t: s,
+            ..Piece::default()
+        }]
+    };
+    let workshop = n.text("workshop");
+    let name = n.text("workshop_name");
+    let from = n.text("by_name").or_else(|| n.text("from_name"));
+    let day = n
+        .text("on_day")
+        .and_then(|d| Day::parse(&d))
+        .map(|d| d.format_with_weekday(lang));
+    let years = |y: i32| format!("{y}/{}", y + 1);
+    let year = n.get::<i32>("year").map(years).unwrap_or_default();
+    let mut s = Said {
+        from,
+        warning: n.text("tone").as_deref() == Some("warning"),
+        opens: workshop.clone().map(Opens::Workshop),
+        ..Said::default()
+    };
+    match n.kind.as_str() {
+        "title_given" => {
+            let titles = n
+                .get::<Vec<Given>>("titles")
+                .unwrap_or_default()
+                .iter()
+                .map(|g| title_name(lang, g.builtin.as_deref(), &g.name))
+                .collect::<Vec<_>>()
+                .join(comma(lang));
+            s.title = match name {
+                Some(w) => with(
+                    "inbox-title-in",
+                    args([("titles", titles), ("workshop", w)]),
+                ),
+                None => with("inbox-title", args([("titles", titles)])),
+            };
+        }
+        "powers_given" => {
+            s.title = match name {
+                Some(w) => with("inbox-powers-in", args([("workshop", w)])),
+                None => tr("inbox-powers"),
+            };
+            s.body = text(tr("inbox-powers-body"));
+        }
+        "star_given" => {
+            let mut a = FluentArgs::new();
+            a.set("n", n.get::<u32>("count").unwrap_or(1));
+            s.title = with("inbox-stars", a);
+            s.body = text(tr("inbox-stars-body"));
+        }
+        "workshop_ticket" => {
+            let part = n.text("part").unwrap_or_default();
+            s.title = with(
+                "inbox-ticket",
+                args([("workshop", name.unwrap_or_default())]),
+            );
+            s.body = text(tr(&format!("wm-missing-{part}")));
+            s.opens = workshop.map(|workshop| Opens::Part { workshop, part });
+        }
+        "handover_set" => {
+            s.title = match day {
+                Some(day) => with("inbox-handover-on", args([("day", day)])),
+                None => with("inbox-handover", args([("year", year)])),
+            };
+            s.body = text(tr("inbox-handover-body"));
+        }
+        "handover_cancelled" => {
+            s.title = tr("inbox-handover-cancelled");
+            s.body = text(tr("inbox-handover-cancelled-body"));
+        }
+        "handover_done" => {
+            s.title = with("inbox-handover-done", args([("year", year)]));
+            s.body = text(tr("inbox-handover-done-body"));
+        }
+        "reminder" if n.text("session").is_some() => {
+            let mut what = n.text("title").or(name).unwrap_or_default();
+            if let Some(k) = n.get::<u32>("n") {
+                let mut a = FluentArgs::new();
+                a.set("name", what);
+                a.set("n", k);
+                what = with("tk-row", a);
+            }
+            s.title = with("inbox-reminder", args([("what", what)]));
+            let day = n.text("day").and_then(|d| Day::parse(&d));
+            let line = [
+                day.map(|d| capital(&d.short_with_weekday(lang))),
+                n.text("starts"),
+                n.text("room"),
+            ];
+            let line = line.into_iter().flatten().collect::<Vec<_>>();
+            if !line.is_empty() {
+                s.body = text(line.join(comma(lang)));
+            }
+            if let (Some(workshop), Some(session)) = (workshop, n.text("session")) {
+                s.opens = Some(Opens::Answer { workshop, session });
+            }
+        }
+        "seat"
+            if let (Some(name), Some("freed")) =
+                (n.text("title").or(name.clone()), n.text("what").as_deref()) =>
+        {
+            s.title = with("inbox-seat-freed", args([("workshop", name)]));
+            s.opens = workshop.map(Opens::Status);
+        }
+        kind => {
+            s.title = n.text("title").or(name).unwrap_or_default();
+            s.body = n.body();
+            if kind == "result" {
+                s.opens = workshop.map(Opens::Status);
+            }
+            if s.title.is_empty() {
+                // What it is about came with a later version.
+                s.title = tr("inbox-unknown");
+                if s.body.is_empty() {
+                    s.body = text(tr("inbox-unknown-body"));
+                }
+            }
+            if kind == "workshop_message"
+                && let Some(who) = &s.from
+            {
+                s.row = with(
+                    "inbox-says",
+                    args([("name", who.clone()), ("what", short(&plain(&s.body), 90))]),
+                );
+            }
+        }
+    }
+    if s.row.is_empty() {
+        s.row = s.title.clone();
+    }
+    s
+}
+
+pub fn comma(lang: Lang) -> &'static str {
+    if lang == Lang::Ar { "، " } else { ", " }
+}
+
+/// A builtin title in the reader's language; a custom one as the admin wrote it.
+pub fn title_name(lang: Lang, builtin: Option<&str>, name: &str) -> String {
+    builtin_name(|l, key| t(l, key, None), lang, "title", builtin, name)
+}
+
+/// A first letter as a line starts with.
+pub fn capital(s: &str) -> String {
+    let mut c = s.chars();
+    c.next()
+        .map(|f| f.to_uppercase().chain(c).collect())
+        .unwrap_or_default()
+}
