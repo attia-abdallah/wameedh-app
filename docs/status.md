@@ -2,7 +2,7 @@
 
 Read this first. Short on purpose; the main session updates it at every commit, merge, agent start and agent stop (agents report, they don't edit it). Details: `docs/for-abdallah.md`; every frame: `docs/build-ledger.md`.
 
-**Updated:** 24 Dec 2026, 21:40.
+**Updated:** 25 Dec 2026, 12:00.
 
 ## Merged and live
 - Phase 0, and phase 1 except the leftovers below.
@@ -24,14 +24,14 @@ Read this first. Short on purpose; the main session updates it at every commit, 
 ## Being built now
 | Who | Phase, screen | Branch | Folder |
 |---|---|---|---|
-| Main session | Phases 2 and 4 together. Phase 2, Running workshops: Applications (P2.01 to P2.04), Results to send (P2.19) and Groups and teams (P2.05) are committed on this PC; pushed when the last page checks end, then eight migrations; next check-in, attendance, messages, reminders, the workshop team. Phase 4, Certificates: the design editor (P4.01) started | `main` | the main folder |
-| Agent A | Phase 9, Logistics, **to the very end** (abdallah, 24 Dec): the Inventory is live, Loans (P9.04 to P9.07, P9.09) are finished and wait to be merged; now one export window for every list (rows, what to include, PDF or CSV; abdallah, 24 Dec), Add from a file (P9.10), Public components (P9.11, what stands without phase 6), then every gap of the phase | `worktree-agent-a70395a2a8cbb73a7` | `.claude/worktrees/agent-a70395a2a8cbb73a7` |
-| Agent B | Phase 7: Contacts and Official papers are merged; now Timetables (P7.09 to P7.11), first screen to be checked; then tasks, meetings, Inbox (P2.14), P7.12 | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
+| Main session | Phases 2 and 4 together. Committed, not pushed: Applications (P2.01 to P2.04), Results to send (P2.19), Groups and teams (P2.05). Written, not committed, being compared with Figma: check-in (P2.06, P2.07), attendance (P2.08), Message (P2.09), Reminders and their answers (P2.10, P2.11), Who’s coming (P2.12), the workshop team (P2.13), Activity (P2.17), Email people (P2.18), the certificate designs (P4.01, P4.10) | `main` | the main folder |
+| Agent A | Phase 9, Logistics, to the very end: Loans wait to be merged (`e7c3b8f`); one export window, Add from a file (P9.10) and Public components (P9.11) are committed and being checked | `worktree-agent-a70395a2a8cbb73a7` | `.claude/worktrees/agent-a70395a2a8cbb73a7` |
+| Agent B | Phase 7: Timetables (P7.09, `9bcb4b9`) finished, its full click test is running, then it is merged; My schedule and Who’s free (P7.10, P7.11) committed; Inbox (P2.14) written, being checked; then tasks, meetings, club tickets | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
 
 Migration dates: main 2 Jan 2027 and on (`20270102…`), agent B 30 Dec, agent A 31 Dec 2026. Database test numbers: main 100 and up, agent A 80 to 89, agent B 90 to 99. Dev server ports: main 1420, agent A 1430, agent B 1440.
 
 ## Half done
-- **Not pushed yet (24 Dec, evening):** Applications, Results to send, Groups and teams, Secretary's new name. Every check passed (lint, design rules, app and database tests, walks of the three workshop pages and Secretary); left: the full photo comparison and the walk of the older pages. Then push, CI green, and in order: papers, papers_write, review_applications, application_reviewed, applicant_added, workshop_manage, send_results, groups_and_teams.
+- **Not pushed yet (24 Dec, evening):** Applications, Results to send, Groups and teams, Secretary's new name. Every check passed (lint, design rules, app and database tests, walks of the three workshop pages and Secretary); the full photo comparison passed too (25 Dec); left: the full click test, stopped at 1200 of 1500 steps on 25 Dec when the PC ran out of memory. It starts again after agent B’s and now goes on from where it stopped. Then push, CI green, and in order: papers, papers_write, review_applications, application_reviewed, applicant_added, workshop_manage, send_results, groups_and_teams.
 - **Certificates:** tried and chosen: Typst on the server lays the names over the uploaded design (a PDF stays a PDF, Arabic is shaped) and gives both the PDF and the picture.
 - **Figma, when its fonts load again:** Applications' top row, Groups on a phone.
 - **Agent A:** Loans can be merged alone at `e7c3b8f`; never `3d9fdfc`, which doesn't compile. **Agent B:** the first Timetables screen (`9937d12`) was looked at beside Figma: good.

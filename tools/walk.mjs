@@ -7,7 +7,8 @@
 //   node tools/walk.mjs after after.json --like before.json
 // The clock and the ids stand still, so the same code gives the same walk. A busy PC can still
 // press before a page is ready: with --like, a step that differs is taken again, up to three
-// times, and counts only if it differs each time.
+// times, and counts only if it differs each time. When over a third differ, something changed
+// everywhere: they aren't taken again.
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
@@ -30,6 +31,9 @@ const card = { id: 'f1', name: 'Visits to companies', folders: 1, pictures: 2, v
 const empty = { id: 'f2', name: 'Condor, Mar 2026', folders: 0, pictures: 0, videos: 0, strip: [] };
 const amina = { id: 'u2', full_name: 'Amina Belkacem', username: 'amina.bk', titles: [{ name: 'Media team', builtin: 'media_team' }], level: 'L3', since: '2025-10-01', email: 'amina@example.test', photo: false };
 const name = (en) => ({ en, fr: en, ar: en });
+const certDesign = { id: 'cd1', name: 'Python', width: 3508, height: 2480, file: 'python.pdf', size: 2400000, mime: 'application/pdf', by: 'Rania Saidi', on: '2026-12-02',
+      layout: { zones: [{ id: 'name', kind: 'name', x: 64, y: 194, w: 440, h: 106, font: 'plex_sans', weight: 600, size: 44, colour: '#0A0F1E', align: 'start', long: 'both', leading: 110, smallest: 32 },
+        { id: 'line', kind: 'text', x: 64, y: 330, w: 440, h: 40, font: 'plex_sans', weight: 400, size: 18, colour: '#0A0F1E', align: 'start', runs: [{ text: 'took part in ' }, { text: '{workshop}', bold: true }] }, { id: 'qr', kind: 'qr', x: 64, y: 480, w: 60, h: 60 }] } };
 const ANSWERS = {
   my_powers: { app_admin: true, asked: true, powers: {} },
   my_card: { member: true, card: 'W-0142', since: '2025-10-01', titles: [{ name: 'Media team', builtin: 'media_team' }] },
@@ -54,7 +58,18 @@ const ANSWERS = {
   manage_today: { today: '2026-12-07', coming: [{ workshop: 'w1', name: w.name, day: '2026-12-08', starts: '14:00', open: true, applied: 3 }], drafts: [], tickets: [] },
   workshop_management: { can_create: true, drafts: [{ id: 'd1', name: 'Python for engineers', missing: ['artwork'], can_send: true }],
     published: [{ id: 'w1', name: w.name, next: '2026-12-08', starts: '14:00', applied: 3, can_archive: true }], archive: [{ id: 'w2', name: 'Git and the terminal', done: true, last: '2026-10-02', can_archive: true }] },
-  workshop_manage: { id: 'w1', name: w.name, today: '2026-12-07', last: '2026-12-10', next: { n: 1, day: '2026-12-08', starts: '14:00', room: 'A103' }, applications: { all: 3, accepted: 1, waiting: 1 } },
+  workshop_manage: { id: 'w1', name: w.name, today: '2026-12-07', last: '2026-12-10', next: { n: 1, day: '2026-12-08', starts: '14:00', room: 'A103' }, applications: { all: 3, accepted: 1, waiting: 1 }, attendance: { n: 1, present: 1 }, messages: true, answers: true, team: 1, activity: true, edits: true, reminders: { day: true, hour: true } },
+  workshop_messages: { id: 'w1', name: w.name, may_send: true, session: { id: 's1', n: 1, day: '2026-12-08', starts: '14:00' }, counts: { accepted: 3, untold: 1, present: 1, not_yet: 2 }, people: [{ id: 'u4', name: 'Amina Belkacem', status: 'accepted' }], sent: [{ id: 'm1', audience: 'accepted', body: 'Bring a laptop.', reached: 3, at: '2026-12-07T18:00', by: 'Rayan Haddad' }] },
+  send_workshop_message: { sent: 2 },
+  workshop_reminders: { id: 'w1', name: w.name, may_edit: true, day: true, hour: true, reaches: 3, next: { session: 's1', n: 1, day: '2026-12-08', starts: '14:00', day_at: '2026-12-07T14:00', hour_at: '2026-12-08T13:00' } },
+  workshop_team: { id: 'w1', name: w.name, may_edit: true, may_empower: true, groups: [{ id: 'g1', name: 'A' }], sessions: [{ id: 's1' }, { id: 's2' }], powers: [{ key: 'attendance', name: { en: 'Attendance', fr: 'Présences', ar: 'الحضور' } }], people: [{ id: 'u4', name: 'Amina Belkacem', role: 'instructor', groups: ['g1'], powers: { attendance: { view: true, edit: true } }, empower: true }] },
+  workshop_answers: { id: 'w1', name: w.name, today: '2026-12-07', seats: 24, may_edit: true, sessions: 2, accepted: 3, session: { id: 's1', n: 1, day: '2026-12-08', starts: '14:00', reminded: true }, coming: 1, silent: 1, cant: [{ application: 'a1', name: 'Mahdi Haddad', note: 'Exam' }], waiting: [{ application: 'a2', name: 'Sara Meziane', place: 1 }, { application: 'a3', name: 'Imane Cherif', place: 2 }] },
+  free_seat: { offered: 'Sara Meziane', until: '2026-12-08T02:00', hours: 12, waiting: true }, let_in: null,
+  workshop_activity: { id: 'w1', name: w.name, today: '2026-12-07', next: null, entries: [{ id: '1', kind: 'published', at: '2026-12-07T10:00', by: 'Rayan Haddad' }] },
+  people_emails_sent: [{ id: 'e1', subject: 'Groups are out', body: 'Group A is in A103.', told: 'accepted (3)', people: 3, by: 'Rayan Haddad', at: '2026-12-07 18:20', emails: { waiting: 0, later: 0, sent: 2, failed: 1 } }],
+  email_people: { id: 'e2', people: 2 }, retry_people_email: null,
+  save_team_member: null, remove_team_member: null,
+  set_reminders: null, remind_now: { sent: 3 },
   workshop_applications_list: { id: 'w1', name: w.name, seats: 1, open: true, closes_at: '2026-12-09T23:59', may_decide: true,
     questions: [{ id: 'q1', kind: 'choice', label: { en: 'Programmed a microcontroller before?' }, required: true, settings: { choices: [{ value: 'never', words: { en: 'Never' } }, { value: 'once', words: { en: 'Once or twice' } }] } }, { id: 'q2', kind: 'paragraph', label: { en: 'Why do you want to join?' } }],
     people: [{ id: 'ap1', person: 'u2', name: 'Amina Belkacem', username: 'amina.b', level: 'L3', group: '2', status: 'sent', sent_at: '2026-12-04T21:14', before: ['Arduino'], notes: [{ by: 'Rayan Haddad', body: 'Knows C well', at: '2026-12-05' }], answers: { q1: 'never', q2: 'I want to build a weather station.' } },
@@ -63,9 +78,21 @@ const ANSWERS = {
   results_to_send: { id: 'w1', name: w.name, seats: 1, hold: true, may_send: true, applied: 3, first: { day: '2026-12-08', starts: '14:00', room: 'A103' }, emails: { waiting: 0, later: 0, sent: 0, failed: 0 }, messages: {},
     people: [{ id: 'ap3', name: 'Walid Amrani', status: 'accepted', level: 'L2', told: false }, { id: 'ap4', name: 'Lina Haddad', status: 'waiting', place: 1, told: false, own: { subject: 'Hello Lina', body: 'You are first.' } }] },
   send_results: { sent: 2, emails: { waiting: 2, later: 0, sent: 0, failed: 0 } }, hold_results: null, save_result_message: null, retry_result_emails: { waiting: 0, later: 0, sent: 0, failed: 0 },
+  certificate_designs: { may_edit: true, standard_uses: 3, designs: [{ ...certDesign, used_by: [w.name] }], fonts: [{ id: 'cf1', family: 'Amiri', weight: 400, italic: false, by: 'Rania Saidi' }] },
+  certificate_editor: { may_edit: true, workshop: { id: 'w1', name: w.name, month: '2026-12' }, longest: 'Abderrahmane Benmohamed-Bouzid El Mokrani', president: 'Yacine Ouali',
+    fonts: [{ id: 'cf1', family: 'Amiri', weight: 400, italic: false, by: 'Rania Saidi' }],
+    design: certDesign },
   workshop_people: { id: 'w1', name: w.name, may_edit: true, groups: [{ id: 'ga', name: 'A', room: 'A103', seats: 2 }, { id: 'gb', name: 'B', seats: 2 }],
     teams: [{ id: 'ta', grp: 'ga', people: 2, mentor: { id: 'u2', name: 'Amina Belkacem' } }],
     people: [{ id: 'ap3', person: 'u4', name: 'Walid Amrani', level: 'L2', grp: 'ga', grp_locked: true, team: 'ta' }, { id: 'ap4', person: 'u5', name: 'Lina Haddad', level: 'L1', class: '2' }] },
+  my_code: 'W-0142.s3cret',
+  door_workshops: [{ id: 'w1', name: w.name, day: '2026-12-07', starts: '09:00', room: 'A103', n: 1 }],
+  workshop_door: { id: 'w1', name: w.name, may_edit: true, today: '2026-12-07', groups: [{ id: 'ga', name: 'A', room: 'A103', seats: 2 }, { id: 'gb', name: 'B', seats: 2 }],
+    sessions: [{ id: 's1', title: 'First steps', day: '2026-12-07', starts: '09:00', ends: '18:00', room: 'A103' }, { id: 's2', day: '2026-12-15', starts: '14:00', ends: '16:00' }],
+    people: [{ id: 'u4', name: 'Walid Amrani', username: 'walid.a', number: 'W-0151', accepted: true, grp: 'ga' }, { id: 'u5', name: 'Lina Haddad', number: 'W-0160', accepted: true }],
+    attendance: [{ session: 's1', person: 'u4', status: 'present', at: '09:04', how: 'scan' }] },
+  door_search: [{ id: 'u5', name: 'Lina Haddad', number: 'W-0160', status: 'accepted' }, { id: 'u3', name: 'Sara Meziane', username: 'sara.m', number: 'W-0099' }],
+  check_in: [{ state: 'in', person: 'u5', name: 'Lina Haddad', at: '09:10' }], mark_attendance: null,
   place_people: null, shuffle_people: 1, save_workshop_team: 'tb', make_workshop_teams: 2, remove_workshop_teams: null,
   decide_applications: null, save_application_note: null, add_applicant: 'ap4',
   workshop_editor: { id: 'd1', name: 'Python for engineers', summary: 'From zero', default_room: 'A103', seats: 24, seats_public: false, closes: 'date', closes_at: '2026-12-09T23:59', published: false, can_edit: true,
@@ -100,7 +127,7 @@ const ANSWERS = {
 };
 const SESSION = { access_token: 'sample', refresh_token: 'sample', expires_at: new Date(2026, 11, 7, 11, 0, 0).getTime() / 1000, user: { id: 'u1', email: 'test@example.test' } };
 const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'me', 'me/tickets', 'me/pictures', 'me/pictures/p1', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
-  'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'workshop-management/w1/manage', 'workshop-management/w1/applications', 'workshop-management/w1/results', 'workshop-management/w1/groups', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
+  'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'workshop-management/w1/manage', 'workshop-management/w1/applications', 'workshop-management/w1/results', 'workshop-management/w1/coming', 'workshop-management/w1/groups', 'workshop-management/w1/certificate', 'workshop-management/w1/check-in', 'workshop-management/w1/scan', 'workshop-management/w1/attendance', 'workshop-management/w1/message', 'workshop-management/w1/reminders', 'workshop-management/w1/team', 'workshop-management/w1/activity', 'workshop-management/w1/email', 'check-in', 'certificates', 'certificates/standard', 'certificates/new', 'certificates/cd1', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
   'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'secretary', 'secretary/k2', 'secretary/k3', 'logistics', 'logistics/i1', 'logistics/categories', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
@@ -148,6 +175,15 @@ const earlier = like && JSON.parse(readFileSync(like, 'utf8'));
 if (earlier) queue.push(...Object.keys(earlier).reverse().filter((k) => !only || k.split(' ')[1] === only));
 else for (const p of [...PLACES].reverse().filter((p) => !only || p === only)) queue.push(`phone ${p}`, `pc ${p}`);
 let working = 0;
+// A long walk stopped in the middle goes on from its last hundred: <walk.json>.part.
+const part = `${out}.part`, doing = new Set();
+if (!earlier && existsSync(part)) {
+  const was = JSON.parse(readFileSync(part, 'utf8'));
+  Object.assign(steps, was.steps); was.seen.forEach((k) => seen.add(k));
+  queue.length = 0; queue.push(...was.queue);
+  process.stderr.write(`going on from ${Object.keys(steps).length} steps\n`);
+}
+const save = () => { if (!earlier) writeFileSync(part, JSON.stringify({ steps, seen: [...seen], queue: [...queue, ...doing] })); };
 const edges = few || Math.max(1, cpus().length - 2);
 async function browser(k) {
   const profile = mkdtempSync(join(tmpdir(), 'wam-walk-'));
@@ -176,7 +212,7 @@ async function browser(k) {
     const key = queue.pop();
     if (!key) { if (!working) break; await sleep(100); continue; }
     if (Object.keys(steps).length >= most && !earlier) break;
-    working++;
+    working++; doing.add(key);
     const [view, place, ...presses] = key.split(' ');
     const phone = view === 'phone';
     await send('Emulation.setDeviceMetricsOverride', { width: phone ? 393 : 1440, height: phone ? 852 : 900, deviceScaleFactor: 1, mobile: false });
@@ -194,22 +230,26 @@ async function browser(k) {
       // Breadth first: what is nearest to an address goes first.
       queue.unshift(...now.things.map((_, i) => `${key} ${i}`).reverse());
     }
-    if (Object.keys(steps).length % 100 === 0) process.stderr.write(`${Object.keys(steps).length} steps\n`);
-    working--;
+    if (Object.keys(steps).length % 100 === 0) { process.stderr.write(`${Object.keys(steps).length} steps\n`); doing.delete(key); save(); }
+    working--; doing.delete(key);
   }
   ws.close(); edge.kill(); await sleep(400);
   try { rmSync(profile, { recursive: true, force: true }); } catch {}
 }
 const walk = (n) => Promise.all(Array.from({ length: n }, (_, k) => browser(k)));
 await walk(edges);
+const earlierSteps = Object.keys(steps).length;
 for (let again = 0; earlier && again < 3; again++) {
   const off = Object.keys(steps).filter((k) => differs(k).length);
-  if (!off.length) break;
+  writeFileSync(out, JSON.stringify(steps));
+  // Most of them: a word or a button changed everywhere, not a busy PC.
+  if (!off.length || off.length > earlierSteps / 3) break;
   console.log(`${off.length} differ: taken again`);
   queue.push(...off.reverse());
   await walk(Math.min(off.length, Math.ceil(edges / 2)));
 }
 server.close();
+if (existsSync(part)) rmSync(part);
 writeFileSync(out, JSON.stringify(steps));
 const all = Object.entries(steps);
 console.log(`${all.length} steps, ${new Set(all.map(([, s]) => s.html)).size} different pages, ${all.filter(([, s]) => !s.calm).length} not settled, ${all.filter(([, s]) => s.panics.length).length} with an error in the console`);
