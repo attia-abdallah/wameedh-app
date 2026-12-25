@@ -27,6 +27,7 @@ mod manage;
 mod managed;
 mod media;
 mod messages;
+mod my_loans;
 mod my_pictures;
 mod nav;
 mod palette;
@@ -40,6 +41,7 @@ mod reminders;
 mod results;
 mod settings;
 mod team;
+mod timetables;
 mod workshops;
 mod years;
 
@@ -79,9 +81,11 @@ struct Sections {
     club: club::Section,
     contacts: contacts::Section,
     papers: papers::Section,
+    timetables: timetables::Section,
     settings: settings::Section,
     media: media::Section,
     my_pictures: my_pictures::Section,
+    my_loans: my_loans::Section,
     editor: editor::Section,
     powers: powers::Section,
     years: years::Section,
@@ -201,6 +205,8 @@ enum Route {
     Tickets,
     /// P8.10, from Me.
     MyPictures,
+    /// P9.09, from Me.
+    MyLoans,
     /// P1.02, from the phone's top bar or Ctrl K.
     Search,
 }
@@ -253,17 +259,20 @@ pub fn AppShell(
     let audit = audit::start(nav, people);
     let contacts = contacts::start(nav);
     let papers = papers::start(nav, workshops.wh_today);
+    let timetables = timetables::start(nav, workshops.wh_today);
     let logistics = logistics::start(nav);
+    let my_loans = my_loans::start(nav, logistics);
     let person = person::start(nav, people);
     let people_list = people::list(nav, people, powers, questions);
     let manage = manage::start(nav, workshops, editor);
-    let account_pages = account_pages::start(nav, workshops, settings, my_pictures);
+    let account_pages = account_pages::start(nav, workshops, settings, my_pictures, my_loans);
     let all = Sections {
         workshops,
         people,
         club,
         contacts,
         papers,
+        timetables,
         settings,
         media,
         my_pictures,
@@ -279,6 +288,7 @@ pub fn AppShell(
         activity,
         coming,
         emails,
+        my_loans,
         editor,
         powers,
         years,
@@ -308,6 +318,13 @@ pub fn AppShell(
                 view! {
                     <Show when=move || nav.pc.get() fallback=move || workshops.tickets_screen.run(true)>
                         <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{workshops.tickets_screen.run(false)}</PcShell>
+                    </Show>
+                }.into_any()
+            }
+            Route::MyLoans => {
+                view! {
+                    <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{my_loans.screen.run(true)}</div> }>
+                        <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{my_loans.screen.run(false)}</PcShell>
                     </Show>
                 }.into_any()
             }
@@ -355,6 +372,8 @@ pub fn AppShell(
                     fallback=move || view! { <div class="edit-phone">{media.rv_screen.run(true)}</div> }>
                     <Show when=move || !(media.mu_open.get() && nav.phone_tool.get() == Some(Tool::Media))
                     fallback=move || view! { <div class="edit-phone">{media.mu_screen.run(true)}</div> }>
+                <Show when=move || !(logistics.components.open.with(Option::is_some) && nav.tab.get() == TabId::Club)
+                    fallback=move || view! { <div class="edit-phone">{logistics.components.screen.run(true)}</div> }>
                 <Show when=move || !(logistics.full.get() && nav.tab.get() == TabId::Manage && nav.phone_tool.get() == Some(Tool::Logistics))
                     fallback=move || view! { <div class="edit-phone">{logistics.screen.run(true)}</div> }>
                 <Show when=move || !(media.wpg_album_open.get() && nav.tab.get() == TabId::Workshops)
@@ -404,6 +423,9 @@ pub fn AppShell(
                             <Show when=move || nav.tab.get() == TabId::Manage && nav.phone_tool.get() == Some(Tool::OfficialPapers)>
                                 {papers.papers_screen.run(true)}
                             </Show>
+                            <Show when=move || nav.tab.get() == TabId::Manage && nav.phone_tool.get() == Some(Tool::Timetables)>
+                                {timetables.screen.run(true)}
+                            </Show>
                             <Show when=move || nav.tab.get() == TabId::Manage && nav.phone_tool.get() == Some(Tool::Logistics)>
                                 {logistics.screen.run(true)}
                             </Show>
@@ -414,6 +436,7 @@ pub fn AppShell(
                                 {door.section.run(true)}
                             </Show>
                         </PhoneShell>
+                </Show>
                 </Show>
                 </Show>
                 </Show>
@@ -448,6 +471,9 @@ pub fn AppShell(
                         <Show when=move || nav.pc_section.get() == "papers">
                             {papers.papers_screen.run(false)}
                         </Show>
+                        <Show when=move || nav.pc_section.get() == "timetables">
+                            {timetables.screen.run(false)}
+                        </Show>
                         <Show when=move || nav.pc_section.get() == "logistics">
                             {logistics.screen.run(false)}
                         </Show>
@@ -459,6 +485,9 @@ pub fn AppShell(
                         </Show>
                         <Show when=move || nav.pc_section.get() == "people" && powers.powers_open.get()>
                             {powers.powers_screen.run(false)}
+                        </Show>
+                        <Show when=move || nav.pc_section.get() == "club" && logistics.components.open.with(Option::is_some) && club.profile_open.get().is_none()>
+                            {logistics.components.screen.run(false)}
                         </Show>
                         <Show when=move || nav.pc_section.get() == "club" && club.boards_open.get() && club.profile_open.get().is_none()>
                             {club.boards_screen.run(false)}

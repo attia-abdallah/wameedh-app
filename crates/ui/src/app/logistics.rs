@@ -1,18 +1,29 @@
 //! Logistics: the inventory (P9.01), read when it opens and kept on the device for offline;
 //! an item's page (P9.02) with its history; the categories (P9.08); an item's photo, changed,
-//! removed or saved. `changes` writes off, removes and merges, each with its Undo; `forms`
-//! adds and edits.
+//! removed or saved. `loans` has the loans (P9.04 to P9.07); `changes` writes off, removes and
+//! merges, each with its Undo; `forms` adds and edits; `files` adds a stock sheet (P9.10);
+//! `components` has the public list (P9.11).
 
 mod changes;
+mod components;
+mod files;
 mod forms;
+mod loans;
 
 use super::{Nav, Screen};
 use crate::controls::UploadState;
 use crate::prefs;
+use crate::screens::logistics_back::BackView;
+use crate::screens::logistics_borrower::{BorrowerScreen, LinkView};
 use crate::screens::logistics_categories::{CategoriesScreen, CategoryActions};
+use crate::screens::logistics_export::{ExportView, InventoryExport};
+use crate::screens::logistics_file::{FileActions, FileScreen, save_template};
 use crate::screens::logistics_form::{FormActions, ItemFormView, RemoveBlocked};
+use crate::screens::logistics_group::GroupEdit;
 use crate::screens::logistics_inventory::{Find, InventoryScreen, InventoryState, InventoryTools};
 use crate::screens::logistics_item::{HistoryState, ItemActions, ItemPage};
+use crate::screens::logistics_lend::LendView;
+use crate::screens::logistics_loans::{LoansActions, LoansScreen};
 use crate::screens::logistics_photo::{PhotoActions, PhotoForm, refused};
 use crate::screens::media::Thumbs;
 use crate::screens::shell::Tool;
@@ -31,6 +42,12 @@ pub struct Section {
     /// On a phone, an item's page and the form take the whole screen, without the tabs.
     pub full: Signal<bool>,
     pub page: RwSignal<Page>,
+    /// The items' photos, for My loans too.
+    pub thumbs: Thumbs,
+    /// The public components, in Club too (P9.11).
+    pub components: components::PublicList,
+    /// Opens Lend with nothing picked, for Ctrl K.
+    pub lend: Callback<()>,
 }
 
 /// What is open in Logistics.
@@ -40,6 +57,13 @@ pub enum Page {
     /// An item's own page, by its id.
     Item(String),
     Categories,
+    /// Adding a stock sheet, or what one added, by its id.
+    File(Option<String>),
+    /// Where the public list is changed (P9.11).
+    Components,
+    Loans,
+    /// A borrower's page, by its id.
+    Borrower(String),
 }
 
 pub fn start(nav: Nav) -> Section {
@@ -142,7 +166,10 @@ pub fn start(nav: Nav) -> Section {
             Err(code) => state.set(Err(code).into()),
         }
     };
+    // The loans are read with it.
+    let tick = RwSignal::new(0u32);
     let read = move || async move {
+        tick.update(|n| *n += 1);
         read().await;
         history_again.run(());
     };
@@ -189,6 +216,7 @@ pub fn start(nav: Nav) -> Section {
         }),
     };
     let form = PhotoForm::new();
+    let exporting = InventoryExport::new();
     let changes = changes::start(nav, state, read);
     let shown = changes.shown;
     // Going somewhere else leaves behind what was said, but not an Undo.
@@ -203,6 +231,9 @@ pub fn start(nav: Nav) -> Section {
         }
     };
     let forms = forms::start(nav, changes, read, open, page, Callback::new(go));
+    let sheets = files::start(nav, changes, read, page, Callback::new(go));
+    let public = components::start(nav, page, thumbs);
+    let lent = loans::start(nav, changes, page, tick, Callback::new(go));
     // Another account on this device starts with nothing of the last one's.
     Effect::new(move |was: Option<Option<String>>| {
         let who = who();
@@ -217,6 +248,10 @@ pub fn start(nav: Nav) -> Section {
             find.clear();
             changes.forget();
             forms.forget();
+            sheets.forget();
+            public.forget.run(());
+            exporting.close();
+            lent.forget.run(());
             history.set((String::new(), HistoryState::Loading));
             form.sending.set(None);
             form.file.set_value(None);
@@ -238,7 +273,10 @@ pub fn start(nav: Nav) -> Section {
     // On a phone the list comes back where it was left.
     let left_at = StoredValue::new(0);
     Effect::new(move |was: Option<bool>| {
-        let on_list = page.with(|p| *p == Page::Inventory) && !forms.item.open.get();
+        let on_list = page.with(|p| *p == Page::Inventory)
+            && ![forms.item.open, lent.lend.open, lent.back.open]
+                .iter()
+                .any(|o| o.get());
         if !pc.get_untracked()
             && let Some(app) = document().scrolling_element()
         {
@@ -253,10 +291,10 @@ pub fn start(nav: Nav) -> Section {
         }
         on_list
     });
-    Effect::new(move |_| {
-        if let Page::Item(id) = page.get() {
-            read_history(id);
-        }
+    Effect::new(move |_| match page.get() {
+        Page::Item(id) => read_history(id),
+        Page::File(Some(id)) => sheets.load.run(id),
+        _ => {}
     });
     // Opening Logistics, from the sidebar, the Manage tab or Ctrl K, reads it; the
     // connection coming back reads it again.
@@ -405,8 +443,31 @@ pub fn start(nav: Nav) -> Section {
                 forms.edit(i);
             }
         })),
-        // Lending and the loans, a file and its template come with their screens.
-        ..Default::default()
+        loans: Some(Callback::new(move |_| go(Page::Loans))),
+        lend: Some(Callback::new(move |id: String| {
+            leave();
+            lent.open_lend.run(Some(id));
+        })),
+        add_more: Some(Callback::new(move |(id, n): (String, u32)| {
+            changes.add_more(id, n)
+        })),
+        loan: Some(lent.open_back),
+        told: Some(lent.told),
+        export: Some(Callback::new(move |_| {
+            leave();
+            exporting.start(find);
+        })),
+        components: {
+            let open = Callback::new(move |_| go(Page::Components));
+            Signal::derive(move || {
+                let may = account.powers.with(|p| p.get("components").edit);
+                may.then_some(open)
+            })
+        },
+        from_file: Some(sheets.open),
+        template: Some(Callback::new(move |_| {
+            save_template(ui.lang.get_untracked())
+        })),
     };
     let photo = PhotoActions {
         save,
@@ -416,6 +477,7 @@ pub fn start(nav: Nav) -> Section {
     };
     let said = Signal::derive(move || changes.said.get());
     let to_list = Callback::new(move |_| go(Page::Inventory));
+    let loans_wait = Signal::derive(move || offline.get() || lent.old.get());
     let one = move |phone: bool| {
         match page.get() {
         Page::Inventory => view! {
@@ -438,6 +500,7 @@ pub fn start(nav: Nav) -> Section {
                     history_again.run(());
                 }),
                 on_back: to_list,
+                file: Some(Callback::new(move |id| go(Page::File(Some(id))))),
             };
             let events = Signal::derive(move || {
                 history.with(|(of, h)| match h {
@@ -455,15 +518,53 @@ pub fn start(nav: Nav) -> Section {
             .into_any()
         }
         Page::Categories => view! {
-            <CategoriesScreen state=shown phone=phone offline=waits read_at=read_at said=said tools=tools
+            <CategoriesScreen state=shown phone=phone offline=waits read_at=read_at said=said
                 form=forms.category actions=CategoryActions {
                     save: forms.save_category,
                     merge: changes.merge,
                     remove: changes.remove_category,
                     undo: changes.undo,
                     on_retry,
+                    on_back: to_list,
+                } />
+        }
+        .into_any(),
+        Page::Components => public.managing.run(phone),
+        Page::File(id) => {
+            let done = id.is_some();
+            view! {
+                <FileScreen form=sheets.form state=shown done=done phone=phone offline=waits read_at=read_at said=said
+                    thumbs=thumbs actions=FileActions {
+                        choose: sheets.choose,
+                        add: sheets.add,
+                        cancel: sheets.cancel,
+                        to_inventory: to_list,
+                        undo: sheets.undo,
+                        on_retry: Callback::new(move |_| match &id {
+                            Some(id) => sheets.load.run(id.clone()),
+                            None => on_retry.run(()),
+                        }),
+                        send_photos: sheets.send_photos,
+                        notice_undo: changes.undo,
+                    } />
+            }
+            .into_any()
+        }
+        Page::Loans => view! {
+            <LoansScreen state=lent.list moves=lent.moves show=lent.show words=lent.words phone=phone offline=loans_wait
+                read_at=lent.read_at said=said tools=tools today=crate::screens::tickets::today() actions=LoansActions {
+                    take_back: lent.open_back,
+                    borrower: Callback::new(move |id: String| go(Page::Borrower(id))),
+                    lend: Callback::new(move |_| lent.open_lend.run(None)),
+                    undo: changes.undo,
+                    on_retry: lent.on_retry,
                     on_back: Callback::new(move |_| phone_tool.set(None)),
                 } />
+        }
+        .into_any(),
+        Page::Borrower(_) => view! {
+            <BorrowerScreen state=lent.borrower edits=lent.edits phone=phone offline=loans_wait said=said thumbs=thumbs
+                today=crate::screens::tickets::today() receipt=lent.receipt actions=lent.on_borrower />
         }
         .into_any(),
     }
@@ -471,21 +572,71 @@ pub fn start(nav: Nav) -> Section {
     let form_view = move |phone: bool| {
         view! {
             <ItemFormView form=forms.item state=shown phone=phone offline=waits thumbs=thumbs
-                actions=FormActions { send: forms.send_photo, drop: forms.drop_photo, save: forms.save, remove: forms.remove } />
+                actions=FormActions { send: forms.send_photo, drop: forms.drop_photo, save: forms.save, save_category: forms.save_new_category,
+                    remove: forms.remove } />
         }
         .into_any()
     };
-    let form_open = Memo::new(move |_| forms.item.open.get());
+    let lend_view = move |phone: bool| {
+        view! {
+            <LendView form=lent.lend state=shown phone=phone offline=loans_wait today=crate::screens::tickets::today()
+                thumbs=thumbs on_lend=lent.send_lend />
+        }
+        .into_any()
+    };
+    let back_view = move |phone: bool| {
+        view! {
+            <BackView form=lent.back state=shown pardons=lent.pardons phone=phone offline=loans_wait
+                today=crate::screens::tickets::today() thumbs=thumbs on_go=lent.send_back />
+        }
+        .into_any()
+    };
+    let link_view = move |phone: bool| {
+        view! { <LinkView form=lent.link phone=phone offline=loans_wait on_link=lent.send_link /> }
+            .into_any()
+    };
+    let group_view = move |phone: bool| {
+        view! { <GroupEdit form=lent.group phone=phone offline=loans_wait on_save=lent.send_group /> }
+            .into_any()
+    };
+    // On a phone each form is the page.
+    let over = Memo::new(move |_| {
+        [
+            (forms.item.open, "item"),
+            (lent.lend.open, "lend"),
+            (lent.back.open, "back"),
+            (lent.link.open, "link"),
+            (lent.group.open, "group"),
+        ]
+        .into_iter()
+        .find(|(o, _)| o.get())
+        .map(|(_, k)| k)
+    });
+    let to_loans = Callback::new(move |_: ()| go(Page::Loans));
     let screen = move |phone: bool| {
         view! {
-            {move || if phone && form_open.get() { form_view(true) } else { one(phone) }}
-            {(!phone).then(|| form_view(false))}
-            <RemoveBlocked blocked=forms.item.blocked on_loans=None />
+            {move || match over.get().filter(|_| phone) {
+                Some("item") => form_view(true),
+                Some("lend") => lend_view(true),
+                Some("back") => back_view(true),
+                Some("link") => link_view(true),
+                Some(_) => group_view(true),
+                None => one(phone),
+            }}
+            {(!phone).then(|| view! { {form_view(false)}{lend_view(false)}{back_view(false)}{link_view(false)}{group_view(false)}})}
+            <ExportView export=exporting state=shown thumbs=thumbs />
+            <RemoveBlocked blocked=forms.item.blocked on_loans=Some(to_loans) />
         }
     };
     Section {
         screen: Callback::new(move |phone| screen(phone).into_any()),
-        full: Signal::derive(move || form_open.get() || page.with(|p| matches!(p, Page::Item(_)))),
+        full: Signal::derive(move || {
+            over.get().is_some()
+                || page.with(|p| matches!(p, Page::Item(_) | Page::File(_) | Page::Borrower(_)))
+        }),
         page,
+        thumbs,
+        components: public,
+        lend: Callback::new(move |_| lent.open_lend.run(None)),
     }
 }

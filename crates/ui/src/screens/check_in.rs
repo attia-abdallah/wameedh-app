@@ -8,13 +8,14 @@ use wameedh_supa::door::{Door, DoorPerson, Entry, Found};
 
 use crate::app::Ui;
 use crate::controls::{
-    Button, ButtonKind, ChoiceMenu, IconButton, SearchField, Sheet, SkeletonRow, StateBlock,
-    TextField,
+    Button, ButtonKind, ChoiceMenu, IconButton, ListCard, SearchField, Sheet, SkeletonRow,
+    StateBlock, TextField,
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
-use crate::screens::attendance::export;
+use crate::screens::attendance::{AttendanceExport, PARTS};
 use crate::screens::door::{Acts, Head, Look, Notes, View, head, person_line};
+use crate::shared::export::ExportForm;
 use crate::shared::load::Load;
 
 /// The list's people, then whoever else the server found.
@@ -172,25 +173,14 @@ pub fn CheckIn(
     let options = Signal::derive(move || {
         let lang = ui.lang.get();
         let one = |v: &str, k: &str| (v.to_string(), t(lang, k, None));
-        [
-            one("scan", "dr-scan-pc"),
-            one("pdf", "ct-export-pdf"),
-            one("csv", "ct-export-csv"),
-        ]
-        .to_vec()
+        [one("scan", "dr-scan-pc"), one("export", "xp-export")].to_vec()
     });
+    let form = ExportForm::new("attendance", &PARTS);
     let pick = Callback::new(move |v: String| {
         if v == "scan" {
             acts.on_view.run(View::Scan);
-        } else if let Load::Ready(d) = look.state.get_untracked() {
-            let s = look.session.get_untracked().unwrap_or_default();
-            export(
-                ui.lang.get_untracked(),
-                &d,
-                &s,
-                &look.now.get_untracked(),
-                v == "pdf",
-            );
+        } else {
+            form.start(String::new());
         }
     });
     let menu = move || {
@@ -211,6 +201,7 @@ pub fn CheckIn(
     });
     view! {
         <div class="wm mw ci" class:wm-phone=phone>
+            {(!phone).then(|| view! { <AttendanceExport form=form look=look /> })}
             <Head title=tr("dr-by-hand") on_back=acts.on_back phone=phone end=Box::new(move || menu().into_any()) />
             {move || look.door().map(|d| view! { <p class="mw-line t-body">{head(ui.lang.get(), &d, &session())}</p> })}
             {done}

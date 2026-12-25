@@ -12,7 +12,7 @@ use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
 use crate::pdf;
 use crate::screens::door::{Acts, Head, Look, Notes, clock, comma, day_words, number};
-use crate::screens::media_export::save_table;
+use crate::shared::export::{Chosen, Column, ExportForm, ExportRow, export_list, list_table};
 use crate::shared::load::Load;
 
 /// What someone is in a session.
@@ -104,30 +104,26 @@ pub fn summary(lang: Lang, d: &Door, session: &str, over: bool) -> String {
         .sentences()
 }
 
-/// The session's list, as a PDF or a CSV.
-pub fn export(lang: Lang, d: &Door, session: &str, now: &(String, String), as_pdf: bool) {
-    let over = d.is_over(session, &now.0, &now.1);
-    let w = |k: &str| t(lang, k, None);
-    let rows = d
-        .people
-        .iter()
-        .map(|p| {
-            let grp = p
-                .grp
-                .as_deref()
-                .and_then(|g| d.groups.iter().find(|x| x.id == g))
-                .map(|g| g.name.clone())
-                .unwrap_or_default();
-            [
-                p.name.clone(),
-                p.number.clone().unwrap_or_default(),
-                grp,
-                standing_line(lang, d.mark(session, &p.id), over),
-            ]
-            .map(|c| c.replace(['\u{2068}', '\u{2069}'], ""))
-            .to_vec()
-        })
-        .collect();
+/// What can be ticked in the export; the name is always there.
+pub const PARTS: [&str; 3] = ["dr-number", "dr-col-group", "dr-attendance"];
+
+/// The session's list.
+fn table(c: &Chosen, d: &Door, session: &str, over: bool, rows: &[&DoorPerson]) -> pdf::Table {
+    use pdf::Look::{Name, Plain};
+    let lang = c.lang;
+    let group = |p: &DoorPerson| {
+        let g = d.groups.iter().find(|x| Some(&x.id) == p.grp.as_ref());
+        g.map(|g| g.name.clone()).unwrap_or_default()
+    };
+    let what = |p: &DoorPerson| standing_line(lang, d.mark(session, &p.id), over);
+    let columns: [Column<DoorPerson>; 4] = [
+        ("dr-col-name", 180.0, Name, &|p| p.name.clone()),
+        ("dr-number", 80.0, Plain, &|p| {
+            p.number.clone().unwrap_or_default()
+        }),
+        ("dr-col-group", 70.0, Plain, &group),
+        ("dr-attendance", 240.0, Plain, &what),
+    ];
     let mut a = FluentArgs::new();
     a.set("n", number(d, session).to_string());
     let line = [
@@ -136,23 +132,34 @@ pub fn export(lang: Lang, d: &Door, session: &str, now: &(String, String), as_pd
         summary(lang, d, session, over),
     ]
     .to_vec()
-    .sentences()
-    .replace(['\u{2068}', '\u{2069}'], "");
-    save_table(
-        pdf::Table {
-            title: w("dr-attendance"),
-            line,
-            heads: vec![
-                (w("dr-col-name"), 180.0),
-                (w("dr-number"), 80.0),
-                (w("dr-col-group"), 70.0),
-                (w("dr-attendance"), 240.0),
-            ],
-            rows,
-            rtl: lang == Lang::Ar,
-        },
-        as_pdf,
-    );
+    .sentences();
+    list_table(c, "dr-attendance", line, "dr-col-name", rows, &columns)
+}
+
+/// The window that exports the session shown.
+#[component]
+pub fn AttendanceExport(form: ExportForm, look: Look) -> impl IntoView {
+    let shown = move || {
+        let session = look.session.get().unwrap_or_default();
+        let (today, time) = look.now.get();
+        look.door().map(|d| {
+            let over = d.is_over(&session, &today, &time);
+            (d, session, over)
+        })
+    };
+    let all = Signal::derive(move || shown().map(|(d, ..)| d.people).unwrap_or_default());
+    let row = move |lang: Lang, p: &DoorPerson| ExportRow {
+        id: p.id.clone(),
+        title: p.name.clone(),
+        line: untrack(shown)
+            .map(|(d, s, over)| standing_line(lang, d.mark(&s, &p.id), over))
+            .unwrap_or_default(),
+    };
+    export_list(form, all, "xp-people", row, move |c, rows| {
+        untrack(shown).map_or_else(pdf::Table::default, |(d, s, over)| {
+            table(c, &d, &s, over, rows)
+        })
+    })
 }
 
 #[component]
@@ -169,7 +176,7 @@ pub fn Attendance(
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
     let open = RwSignal::new(false);
     let choosing = RwSignal::new((start == "menu").then(|| "p1".to_string()));
-    let exporting = RwSignal::new(false);
+    let exporting = ExportForm::new("attendance", &PARTS);
     let why = RwSignal::new(None::<DoorPerson>);
     let sheet = RwSignal::new(false);
     let reason = RwSignal::new(String::new());
@@ -339,23 +346,6 @@ pub fn Attendance(
         }
         .into_any()
     };
-    let exports = Signal::derive(move || {
-        [("pdf", "ct-export-pdf"), ("csv", "ct-export-csv")]
-            .map(|(v, k)| (v.to_string(), t(ui.lang.get(), k, None)))
-            .to_vec()
-    });
-    let on_export = Callback::new(move |v: String| {
-        if let Load::Ready(d) = look.state.get_untracked() {
-            let s = look.session.get_untracked().unwrap_or_default();
-            export(
-                ui.lang.get_untracked(),
-                &d,
-                &s,
-                &look.now.get_untracked(),
-                v == "pdf",
-            );
-        }
-    });
     let there = Memo::new(move |_| {
         look.state
             .with(|s| matches!(s, Load::Ready(d) if !d.people.is_empty() && !d.sessions.is_empty()))
@@ -386,11 +376,10 @@ pub fn Attendance(
             }}
             <Show when=move || there.get()>
                 <div class="at-foot menu-anchor">
-                    <Button label=tr("dr-export") kind=ButtonKind::Secondary disabled=before on_click=Callback::new(move |_| exporting.update(|e| *e = !*e)) />
-                    <ChoiceMenu title=tr("dr-export") value=RwSignal::new(String::new()) open=exporting
-                        phone=Signal::stored(phone) options=exports on_pick=on_export />
+                    <Button label=tr("dr-export") kind=ButtonKind::Secondary disabled=before on_click=Callback::new(move |_| exporting.start(String::new())) />
                 </div>
             </Show>
+            <AttendanceExport form=exporting look=look />
             <Sheet open=sheet title=tr("dr-justified-absence") body=Signal::derive(move || why.get().map(|p| p.name).unwrap_or_default())
                 form=true
                 actions=Box::new(move || view! {

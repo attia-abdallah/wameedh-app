@@ -16,6 +16,9 @@ pub enum Place {
     Person(String),
     Contact(String),
     Paper(String),
+    /// A group's timetable, by its name: "l3-2".
+    Timetable(String),
+    YearCalendar,
     /// A workshop in Workshop management.
     Draft(String),
     /// What there is to manage in a published workshop, and its applications.
@@ -54,9 +57,21 @@ pub enum Place {
     /// An item of the inventory.
     Item(String),
     ItemCategories,
+    /// Adding a stock sheet, and what one added.
+    StockSheet,
+    StockFile(String),
     Tickets,
     /// Your pictures and videos.
     MyPictures,
+    MyLoans,
+    /// What the club has for projects, for members; and where the list is changed.
+    Components,
+    ComponentsManage,
+    /// The same, from Logistics.
+    PublicComponents,
+    /// What is out, in Logistics.
+    Loans,
+    Borrower(String),
     MyPicture(String),
     Card,
     EditMe,
@@ -110,10 +125,14 @@ impl Place {
             [one] => Place::Section(SECTIONS.iter().find(|(_, a)| a == one)?.0),
             ["w" | "workshops", w] => Place::Workshop(id(w)?),
             ["w" | "workshops", w, "pictures"] => Place::WorkshopPictures(id(w)?),
+            ["club", "components"] => Place::Components,
+            ["club", "components", "manage"] => Place::ComponentsManage,
             ["u", u] => Place::Profile(id(u)?),
             ["people", p] => Place::Person(id(p)?),
             ["contacts", c] => Place::Contact(id(c)?),
             ["secretary", p] => Place::Paper(id(p)?),
+            ["timetables", "year"] => Place::YearCalendar,
+            ["timetables", g] => Place::Timetable(id(g)?),
             ["workshop-management", "archive"] => Place::WorkshopArchive,
             ["workshop-management", w] => Place::Draft(id(w)?),
             ["workshop-management", w, "manage"] => Place::Managed(id(w)?),
@@ -134,6 +153,7 @@ impl Place {
             ["certificates", "new"] => Place::NewDesign,
             ["certificates", d] => Place::Design(id(d)?),
             ["me", "tickets"] => Place::Tickets,
+            ["me", "loans"] => Place::MyLoans,
             ["me", "pictures"] => Place::MyPictures,
             ["me", "pictures", p] => Place::MyPicture(id(p)?),
             ["me", "card"] => Place::Card,
@@ -146,6 +166,11 @@ impl Place {
             ["media", "picture", p] => Place::Picture(id(p)?),
             ["media", a] => Place::Album(id(a)?),
             ["logistics", "categories"] => Place::ItemCategories,
+            ["logistics", "file"] => Place::StockSheet,
+            ["logistics", "file", f] => Place::StockFile(id(f)?),
+            ["logistics", "components"] => Place::PublicComponents,
+            ["logistics", "loans"] => Place::Loans,
+            ["logistics", "borrower", b] => Place::Borrower(id(b)?),
             ["logistics", i] => Place::Item(id(i)?),
             _ => return None,
         })
@@ -166,6 +191,8 @@ impl Place {
             Place::Person(id) => format!("/people/{id}"),
             Place::Contact(id) => format!("/contacts/{id}"),
             Place::Paper(id) => format!("/secretary/{id}"),
+            Place::Timetable(g) => format!("/timetables/{g}"),
+            Place::YearCalendar => "/timetables/year".into(),
             Place::Draft(id) => format!("/workshop-management/{id}"),
             Place::Managed(id) => format!("/workshop-management/{id}/manage"),
             Place::Applications(id) => format!("/workshop-management/{id}/applications"),
@@ -194,6 +221,14 @@ impl Place {
             Place::Picture(id) => format!("/media/picture/{id}"),
             Place::Item(id) => format!("/logistics/{id}"),
             Place::ItemCategories => "/logistics/categories".into(),
+            Place::StockSheet => "/logistics/file".into(),
+            Place::StockFile(id) => format!("/logistics/file/{id}"),
+            Place::Components => "/club/components".into(),
+            Place::ComponentsManage => "/club/components/manage".into(),
+            Place::PublicComponents => "/logistics/components".into(),
+            Place::Loans => "/logistics/loans".into(),
+            Place::Borrower(id) => format!("/logistics/borrower/{id}"),
+            Place::MyLoans => "/me/loans".into(),
             Place::Tickets => "/me/tickets".into(),
             Place::MyPictures => "/me/pictures".into(),
             Place::MyPicture(id) => format!("/me/pictures/{id}"),
@@ -232,6 +267,7 @@ impl Place {
             | Place::EmailPeople(_)
             | Place::CertificateDesign(_)
             | Place::WorkshopArchive => Some(Tool::WorkshopManagement),
+            Place::Timetable(_) | Place::YearCalendar => Some(Tool::Timetables),
             Place::Album(_)
             | Place::AllPictures
             | Place::Folders
@@ -239,7 +275,13 @@ impl Place {
             | Place::Review
             | Place::Upload
             | Place::Picture(_) => Some(Tool::Media),
-            Place::Item(_) | Place::ItemCategories => Some(Tool::Logistics),
+            Place::Item(_)
+            | Place::ItemCategories
+            | Place::StockSheet
+            | Place::StockFile(_)
+            | Place::PublicComponents
+            | Place::Loans
+            | Place::Borrower(_) => Some(Tool::Logistics),
             _ => None,
         }
     }
@@ -250,8 +292,11 @@ impl Place {
             || matches!(
                 self,
                 Place::Profile(_)
+                    | Place::Components
+                    | Place::ComponentsManage
                     | Place::Tickets
                     | Place::MyPictures
+                    | Place::MyLoans
                     | Place::MyPicture(_)
                     | Place::Card
                     | Place::EditMe
@@ -288,6 +333,8 @@ mod tests {
             Place::Person(id()),
             Place::Contact(id()),
             Place::Paper(id()),
+            Place::Timetable("l3-2".into()),
+            Place::YearCalendar,
             Place::Draft(id()),
             Place::Managed(id()),
             Place::Applications(id()),
@@ -316,6 +363,14 @@ mod tests {
             Place::Picture(id()),
             Place::Item(id()),
             Place::ItemCategories,
+            Place::Components,
+            Place::ComponentsManage,
+            Place::PublicComponents,
+            Place::Loans,
+            Place::Borrower(id()),
+            Place::StockSheet,
+            Place::StockFile(id()),
+            Place::MyLoans,
             Place::Tickets,
             Place::MyPictures,
             Place::MyPicture(id()),

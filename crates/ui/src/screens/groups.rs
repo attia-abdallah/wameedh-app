@@ -444,8 +444,8 @@ pub fn GroupsPage(
                                 look.form.show(Team { grp, ..Team::default() }, String::new());
                             }) />
                             <span class="menu-anchor">
-                                <IconButton icon=Icon::More label=tr("ct-options") on_click=Callback::new(move |()| more_open.update(|o| *o = !*o)) />
-                                <ChoiceMenu title=tr("ct-options") value=RwSignal::new(String::new()) open=more_open phone=phone
+                                <IconButton icon=Icon::More label=tr("tt-options") on_click=Callback::new(move |()| more_open.update(|o| *o = !*o)) />
+                                <ChoiceMenu title=tr("tt-options") value=RwSignal::new(String::new()) open=more_open phone=phone
                                     options=Signal::derive(move || vec![("remove".to_string(), t(ui.lang.get(), "gr-remove-teams", None))])
                                     on_pick=Callback::new(move |_| look.removing.set(true)) />
                             </span>

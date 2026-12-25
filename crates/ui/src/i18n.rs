@@ -78,13 +78,22 @@ fn one_stop(text: String) -> String {
 }
 
 /// The parts of a line, a full stop between them: one, even after a day that has its own.
+/// A name's direction marks can stand after that stop. An empty part is left out.
 pub trait Sentences {
     fn sentences(&self) -> String;
 }
 
 impl Sentences for [String] {
     fn sentences(&self) -> String {
-        one_stop(self.join(". "))
+        let mut line = String::new();
+        for part in self.iter().filter(|p| !p.is_empty()) {
+            if !line.is_empty() {
+                let ends = line.trim_end_matches(['\u{2068}', '\u{2069}']);
+                line.push_str(if ends.ends_with('.') { " " } else { ". " });
+            }
+            line.push_str(part);
+        }
+        line
     }
 }
 

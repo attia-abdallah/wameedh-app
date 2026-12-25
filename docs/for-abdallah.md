@@ -2,6 +2,57 @@
 
 Everything that waits for you, and every decision taken while you were away. Each decision also sits in its decision note; this page only gathers them. Strike a line when it's done.
 
+## Where things stand, and questions for you (25 Dec, evening), to review
+**Questions.** Nothing waits for them: I go with the choice written here until you say otherwise (you, 25 Dec: "go with best what u think according to all rest of the app").
+- **Finding an item to lend:** you said it could be a little better, not what bothers you. Too much typing? Results that look alike? Something else? **My choice:** the same search as the rest of the app, with each result easy to tell from the next one (photo, code, how many are in the cabinet), typing mistakes forgiven, and the list staying open to add several. Details in "Loans and Timetables" below.
+- **Inbox:** do you want to delete a note, or mark everything as read? Figma has neither. **My choice:** not built.
+- **See status:** the 8 cases left and their texts, in the table further down. **My choice:** they stay as written there.
+
+**Live, with their database changes:** Applications, Results to send, Groups, Secretary, Timetables, Loans and the rest of Logistics. Ayoub's 25 loans came over intact, and the club has added 3 of its own since.
+
+**Live since 25 Dec, evening, after every test passed:**
+- Inbox, My schedule and Who's free.
+- Export asks first in every list: who, what appears, PDF or CSV.
+- Workshop teams can borrow in Lend. No team has people in it yet, so none shows for now.
+
+**A rare crash, fixed, live with the next push:** leaving a group's week in Timetables the instant it opened stopped the app. My schedule and the app's menus had the same weakness.
+
+**Being checked on the PC:** phase 2 (check-in, messages, workshop team, certificate designs).
+
+**Being built:** your points on Loans and Timetables, each one in "Loans and Timetables" below. You saw no groups under L1 because no level has a group yet: you will add them in Timetables, and they show in the profile too.
+
+**Waiting:** a few small Figma drawings, such as the scanner's group choice in Arabic. Figma isn't loading our IBM Plex font right now.
+
+## Learning space (phase 3): decided before it is drawn (25 Dec, change any)
+- **A late hand-in** says "Handed in late" with its date, for the person and for whoever checks it. Plain words, no colour.
+- **A team task:** whoever makes it chooses "One for the team" or "One each". One for the team by default.
+- **Handing in asks once first,** since it can't be undone, and there is a box for a note with it.
+- **Opening a task again** always asks until when, for one person or for everyone.
+- **Who makes and checks tasks:** whoever edits the workshop, an instructor for their group, a mentor for their team. No new power.
+- **Offline:** "hand in when you're back" everywhere, since the app can't promise to send it alone.
+- **File size** follows the app's upload limits, with "Share a Drive link instead" for bigger ones. Tasks without a session come at the end of the trace. A deleted task's files go to the Drive's trash. Signing off a team is kept per person, for certificates.
+
+## Loans and Timetables: what you asked after trying them (you, 25 Dec), being built
+You: "honestly the look of how you did things is excellent too it looks amazing and accesible and usable with some room for improvement". You left it to me to build now or later: **now**, since both agents still know this code. Figma first, then the app.
+
+**Loans** (the logistics agent, before the Learning space)
+- **An item in a loan opens the item** ("when i click on an item it should open the item").
+- **Taking back, in two steps:** tick the items that came back, with Select all, then how many of each ("i want to select which are the items i plan to take back … and then i select how many of each"). Each item can come back on its own.
+- **Condition only when something happened:** nothing to fill when it came back fine.
+- **Write off or pardon from there,** for each item: it came back broken (written off), or it won't come back (pardoned).
+- **Correct a take back later** ("cancel the take back if i want to, like if i marked took back 2 while i took back 1 by mistake"): from the history, on that line, not only during the 6 seconds of Undo. The history keeps both lines, so nothing is hidden.
+- **A loan can start on an earlier day** ("since nov 22 or such"). Today by default, nothing to fill. The day to give it back stays optional.
+- **The receipt gets the club's look** ("not good looking no our logo no identity"): the same page as the new PDFs. It was the only one left out.
+- **A back arrow on someone's loans.** It was missing, against our own rule. The rule now says it for every page, pane, step and menu (design rules, 18.2).
+- **Finding an item, a little better** ("i like it but i feel it can be made a liiiil bit better"): you didn't say what, so this is my guess, tell me what bothers you: the photo, the code and how many are in the cabinet on each row, what was typed in bold, a small typing mistake still finds it, arrows and Enter on PC, and the list stays open to add several.
+- Kept as they are, since you like them: the full history, linking to an account.
+
+**Timetables** (the operations agent, right after the Inbox)
+- **L1, L2, L3, M1, M2 first, then the groups of each.** The levels are in the app already, but no level has a group yet: the Group question in Settings, Profile questions, is empty, so there was nothing to show, and nothing said why.
+- **Groups are added right there,** in Timetables, under each level: add, rename, order, remove. It is the same list as the profile's, so choosing L1 in a profile offers L1's groups at once. The app admin still sees it in Profile questions too.
+- **Everyone's own timetable** ("someone that failed the year so he is still L2 but passes specefic subjects can remove them"): My schedule, written already and coming with the Inbox, lets someone add or change a time of their own. Taking a subject out of their week, every week, and adding a session of another group or level is checked and added if it's missing. It changes only their own week, and Who's free uses it.
+- **Who can change a timetable, given to some people** ("i can give to certain ppl to change the schedule to there whole group or … whole cohart like L1 L2"): for one group, or for a whole level. They see and change only that.
+
 ## Ayoub's stock is in our app (you, 24 Dec: "download it fully adapt it to our app and upload it in our app")
 His live database was read once, without changing anything in it, and copied to `local/ayoub-export-2026-12-24/` on this PC (never on GitHub: the loans have names and phone numbers). It has grown since October: **136 items (82 then), 134 photos, 122 lines of loans**. The version on GitHub is the same as the one in your folder.
 - **In the app now:** the 136 items with their codes, and the 25 loans (168 pieces). His app takes what is lent off the stock, so our total is his stock plus what is out: 766 + 168 = 934. Every item's count in the cabinet was compared with his: all 136 match.
@@ -37,6 +88,8 @@ Manage, Secretary: what the club hands in to the school, and what it answers (P7
 - **Still missing on an application, from the vision (6.4, 6.6, 7.8):** if they're free at that time (comes with Timetables, P7.09).
 - **PDF exports are ugly** ("they don't have the club logo, they don't follow our identity"): one look for every list, on the club's own page (logo, title, aligned columns, page numbers). Drawn and written with Loans; every other export must use it too: applications, contacts, Secretary, media, inventory.
 - **Choosing what a PDF has** (you: "i select which items load, and also which informations to include, like the pic"): yes, one export window for every list. You tick the rows, tick what to include (the picture, numbers, notes), then PDF or CSV. It remembers what you include. The logistics agent makes it from the one it had for the inventory; then Contacts, Secretary, Media and Applications use it. **You, 24 Dec: yes, build it.** It opens over the page, not as a page of its own. A click outside it, Esc and Cancel do the same thing; if you had changed something, it asks before closing.
+- **Export in every list asks first now** (you, 25 Dec: "i just saw export in ppl autmatically do it in csv i don't see option for pdf"): built. People, Past years, Applications, Contacts, Secretary and Timetables open the same window as Logistics: which rows, what appears, PDF or CSV. A long list of columns starts with the ones that fit a page (Contacts: notes, who added them and so on wait to be ticked). In Applications, the answers are one tick for all the questions; ticking them one by one is possible if you want it. The PDF has the club's look everywhere. To see: Export on `#people-full`, `#past-full`, and Export behind ⋯ on `#applications-full`, `#contacts-full`, `#papers-full`, `#timetables-full`.
+- **Workshop teams can borrow:** in Lend, typing a team's name finds it with its workshop, its group and who is in it now. A team without a name is "Team 3", in every language. If the team is deleted later, the loan still says who took the things.
 - **The Windows shortcut** compiled the code being changed each time, in a hidden window, so it seemed not to open. It now opens the last build that worked, at once. `tools/run-desktop.ps1 -Fresh` opens the code as it is now.
 
 ## Applications (24 Dec, phase 2's first part): built, to review
@@ -127,6 +180,12 @@ Workshop management, a published workshop, "Workshop team".
 - Only who applied to that workshop can be emailed from it, never who withdrew or closed their account.
 - Not tried yet: a real email with a real file, and the morning's sending.
 
+**Small differences with Figma, kept on purpose** (Check-in to Email people, compared 25 Dec):
+- Email with nobody picked shows only the note saying so, not an empty form.
+- Workshop team finds people with the app's usual search, the same as everywhere else, and "not saved" shows in the window you're in.
+- Pages that are still loading don't show the workshop's name yet: it isn't known.
+- Attendance's Export opens the same window as every other list: who, what appears, PDF or CSV.
+
 ## To review: certificate designs, built (P4.01, P4.10, 25 Dec)
 
 You make the design in your own software and upload it (PDF, PNG, JPG or SVG, A4 landscape); the app only places what changes: the name, texts, the QR, its code, images. Every design can serve any workshop. A workshop that chose none has the club's standard one.
@@ -196,12 +255,13 @@ It is on "Who's coming" (P2.12), the page where organisers read the answers to a
 - **The Inbox (P2.14)** stays with phase 7. Phase 2 is built without it and connected once it is merged.
 - **The agents get another phase when they finish.** Phases 3 (Learning space), 4 (Certificates) and 8 (People) need phase 2; phase 6 (Club and projects) is the only one that doesn't, and it stays last (you, 24 Dec: "i rather have agents wait then work on phase 6"). **The main session builds Certificates (phase 4) beside phase 2 (you, 24 Dec, evening).** It starts with the certificate design (P4.01), which doesn’t rely on phase 2; the certificates themselves come once attendance is built, and what shows a workshop’s tasks (P4.08) once phase 3 is. The first agent to finish gets phase 3, then 8, each once what it needs is merged; until then it waits.
 
-## Your own field: its kind, and text that grows (you, 24 Dec): next, right after this push
+## Your own field: its kind, and text that grows (you, 24 Dec): built, to review
 You: "it only is one line, shouldn't it auto transform into a long text field", and "it does not allow me to decide its type". Your own rule R78 already asks for it (a fact, a link, a file, a person, a number, a text block), and each section had made its own smaller version.
 - **The same "Add a field" everywhere:** Official papers, Logistics, Contacts and every form that has it from now on work the same way (drawn once in Figma's components). Only the tool is the same: **a field you add belongs to that one paper, item or contact,** and shows nowhere else.
 - **Text grows by itself:** it starts on one line and gets taller as you write or paste, so a description or a paper's whole transcript fits. There is no "short or long" to choose: the app does it.
 - **You choose the kind when adding it:** Text, Number, Date, Link, Yes or no, One choice (you write the choices), File, Person. The form builder's other kinds (scales, grids) stay in forms people answer: they ask a question, they don't note a fact.
-- **Changing the kind** later keeps what was written when it still makes sense, and asks before dropping it otherwise.
+- **Changing the kind** while adding it drops nothing: what you wrote under each kind is still there if you go back to it, so it never has to ask. Once saved, a paper's or a contact's field can still change kind; an item's keeps its own.
+- **Where it is now:** Secretary, Contacts and Logistics' items. An app installed before this update can't read the new kinds until it is updated; the web is always up to date.
 - File and Person come where that section can already store them; the other kinds come everywhere first.
 - What you added until now stays as it is, as Text, Date or Link.
 
@@ -212,8 +272,8 @@ You: "it only is one line, shouldn't it auto transform into a long text field", 
 - **Not done:** the editor of a title's own powers, which is one list without sections.
 - **Figma:** the X in the panels of P0.30, P0.39, P0.40, P1.19, P7.04, P7.05 and "saved" of P7.06; "Select all" in the ten frames of P0.32, step 3.
 
-## Logistics: what you asked while looking at it (24 Dec)
-**Being built, after Loans:**
+## Logistics: what you asked while looking at it (24 Dec), built
+**Built on 24 Dec:**
 - **Add more of an item you have:** in the panel and on the item's page. "0 of 1" in the cabinet, add 1, it becomes "1 of 2". The history keeps it, and Undo stays for 6 seconds.
 - **Write off with a lot in the cabinet:** up to 10, the choice stays as you like it. Above 10 you type the number; more than there is becomes what there is, and it says so.
 - **What write off means,** one line in the dialog: "Takes them out of the stock for good: broken, lost or used up."
@@ -225,9 +285,9 @@ You: "it only is one line, shouldn't it auto transform into a long text field", 
 **Not decided, you'll say if it's built:**
 - **Items that exist already, shown while you type a new one's name.** Choose the category, write the name, and matches show under the box; click one and it fills in the code and the rest, so you add to it and don't make a second one. Click elsewhere, or press Esc, and the list goes away and leaves you alone until you type again. What I think: worth it, it stops the doubles we found in Ayoub's list. "Add more" already covers adding to an item you have found.
 
-## Logistics: your three points (24 Dec), being done after Loans
-- **Categories beside Inventory:** you're right, it is too big for something set up once. A place at the top is for what is opened every day (design rules: one main action, the rest in a menu). Inventory and Loans stay there; Categories moves into the ⋯ menu and opens the same page you like, with a back arrow. "New category" is also offered in the item's form, in the Category menu.
-- **Add a field, where it shows:** only on the item's full page (Open), not in the panel that opens on a click, so it looked lost. It will show in the panel too, under the description.
+## Logistics: your three points (24 Dec), built
+- **Categories beside Inventory:** you're right, it is too big for something set up once. A place at the top is for what is opened every day (design rules: one main action, the rest in a menu). Inventory and Loans stay there; Categories is now in the ⋯ menu and opens the same page you like, with a back arrow. "New category" is also offered in the item's form, in the Category menu.
+- **Add a field, where it shows:** only on the item's full page (Open), not in the panel that opens on a click, so it looked lost. It now shows in the panel too, under the description.
 - **More flexible?** A little: the names already used on other items are offered (so "Voltage" isn't written three ways), search finds what fields say, and their order can change. No kinds of fields or templates for each category: a lot to set up for little.
 
 ## To review: the picture or GIF between a form's questions, built (24 Dec, P1.20, P1.21)
@@ -329,7 +389,7 @@ You get the list and the grid of items, an item's page, adding and editing one, 
 - **On the phone** "Add an item" is first in the ⋯ menu, and writing off is in the item's menu.
 - **Loans stay out of the audit log,** because it would keep borrowers' phone numbers forever. The loan itself says who lent what, and when.
 - **Offline** the list still shows, but nothing can be changed.
-- Lending comes next; until then its buttons, and "Open the loans", are hidden.
+- Lending came after, on 24 Dec: see "To review: Loans" below.
 
 **Changed in Figma (Logistics page only), and why:**
 - An item's history lines, "11 left" and the order after a merge now say what really happens.
@@ -360,6 +420,70 @@ You get the list and the grid of items, an item's page, adding and editing one, 
   - Figma's French Media frames still had English words from the components in 148 frames: translated.
 - **Frostlight, phone and PC, about 35 pages:** nothing to fix.
 - **An idea, not done, yours to say:** the line around a chosen picture is white in Night and dark in Frostlight, so it is hard to see on a white picture in Night or a dark one in Frostlight. A thin second line inside it would show on any picture.
+
+## How the app is tested now (you, 25 Dec: faster, and no check dropped)
+- **The full click test runs on GitHub**, free: every page opened and every button pressed, in 12 parts at the same time. Two bugs planted on purpose (an error behind the theme buttons, a crash behind Terms) were both found, on the very buttons they were on.
+- **It fails by itself**, nothing waits for your eye: an error in the console, a crash, an address that opens another page, a button that is gone, a page that never settles, a request with no sample answer.
+- **Nothing reaches the app before.** The merged code goes to a test branch; the app and the real database only change once everything passed there.
+- **What it doesn't replace:** comparing the pictures with Figma, still done per feature on the PC.
+
+## Every calendar starts on Saturday (you, 17 Dec; seen on your picture of 25 Dec): fixed
+The calendar that opens to pick a date still started on Sunday, in the workshop editor, Secretary, Loans and every form. It now starts on Saturday everywhere, in the three languages. The 23 date pickers in Figma are changed too (P1.16, P1.18).
+
+## To review: Timetables and the year's calendar (P7.09, agent's work, 25 Dec)
+- **What it is:** each group's usual week, and the dates of the university year (holidays, exams, Ramadan). A week is drawn as a week or typed as a sheet: "su", "930" and "td" are understood, and a row is saved when you leave it.
+- **Who sees it:** only people with the schedules power. Members don't see the timetables; they are used to find when people are free.
+- **Beyond the frames, tell me if you want any of it out:** the kind and the room as two fields; "Odd and even weeks", to say which one this week is; "The dates may still move" on a period; Copy from another group, export and delete behind ⋯; choosing the year on a phone.
+- **Changed in Figma:** Timetables and Year calendar are plain words, not boxes, as everywhere else now.
+- **Still a little different from Figma:** the sidebar marks Timetables where the frame marks People, and holiday names may stand on other lines of the strip.
+- **Yours to do:** the real timetables. Only invented ones were tried, so typing one real group is the best test.
+
+## To review: Loans, lending to a team or a project, and the new PDF (24 Dec)
+
+Lend, take back, pardon, the Loans tab, a borrower's page and My loans are built. What you asked for on 24 Dec:
+
+- **New group, in Lend:** type a name and choose "New group". It has a team or project name, its lead and its members, each an account or just a name. A lead without an account can have a phone number. The whole group borrows, counted once; its page lists who is in it, and members with an account see the loan in My loans.
+- **Teams and projects later show up by themselves:** Lend searches one shared list of groups. Workshop teams (phase 2) and projects (phase 6) add theirs to it when they are built, and are then found and lent to with their lead and members, without changing this screen. To check: after phase 2, a workshop team appears in Lend; after phase 6, a project does.
+- **Export asks first,** in a window over the page: which items (search, filters, or ticked one by one), what appears (photo, category, description, in the cabinet, lent, who has it), and PDF or CSV. A click outside, Esc, Cancel and Back do the same thing; if you changed something it asks "Leave without exporting?".
+- **The PDF itself is new:** the logo on a dark band, the items under their categories, photos, descriptions, page numbers. Every list the app exports gets this look (loans, contacts, albums too). There is no copper trace on it, since the identity keeps the trace for things that follow each other in order.
+
+To see: `#le-team`, `#le-who`, `#le-group`, `#ba-part`, `#ba-pardon`, `#lo-out`, `#lo-history`, `#bo-team`, `#bo-group`, `#ml-full`, and `#inv-export` (its Export button makes a real PDF of made-up items). Add `-phone`, `-ar`, `-fr`, `-day`.
+
+Decisions taken (overrule any):
+- **Lending, taking back and pardoning are saved at once,** and Undo shows for 6 seconds.
+- **A phone number is only shown to people who see the inventory,** never to the other members of a group. Linking a borrower to an account removes it.
+- **The receipt has a line to sign on,** at the foot of the page; Figma had only the words.
+- **History and the exports are in the More menu on phone,** which Figma doesn't show.
+
+Not connected yet:
+- **Write a reminder** needs the Inbox (phase 7), so the button is hidden until then. Nothing is sent to a borrower.
+- **Teams and projects of the app** come with phases 2 and 6.
+
+From your remark on the grid (24 Dec), built: cards in a row have the same height, with the count on the bottom line, and the whole photo shows on white instead of being cut. Say so if you prefer photos that fill the box.
+
+## To review: Add from a file (P9.10, 24 Dec)
+⋯, Add from a file, on a PC or a phone. Choose a CSV, an Excel file, or a ZIP with the list and its photos; the page shows what will happen before anything is saved.
+
+To see: `#sf-choose`, `#sf-new`, `#sf-to`, `#sf-out`, `#sf-added`, `#sf-photos` (add `-phone`, `-ar`, `-fr`, `-day`).
+
+Decisions taken (overrule any):
+- **A code the club already has** adds to that item, whatever the name in the file. The same name without a code asks you: the same item, or a new one.
+- **The same new item on two lines** becomes one item, and a note says so.
+- **0 in the file** changes no count; it only fills what was empty.
+- **A photo is only sent for an item that has none.** Photos go after the items, one by one, and can be tried again.
+- **Undo takes the whole file back** while nothing of it is lent.
+- **What couldn't be added** can be downloaded again with the reason on each line, to correct and add.
+
+## To review: the public list of components (P9.11, 25 Dec)
+What the club has, for members who are planning a project. No counts, unless they may see the inventory.
+
+To see: `#pc-member`, `#pc-list`, `#pc-manage`, `#pc-one`, `#pc-add` (add `-phone`, `-ar`, `-fr`, `-day`).
+- **It follows the inventory by itself:** a new item shows at once. An item can be hidden, or given another name and a note for the public, without changing it in the inventory.
+- **One the club doesn't have** can be added: a name, a category, a note, a photo.
+- **A new power, "Public components",** for whoever looks after this list. It can be given to someone who doesn't see the inventory.
+- **Where it is:** Logistics, ⋯, Public components. Members find it with Ctrl K, "Components". On a phone they have no way in yet: that is the Club page, in phase 6.
+- **Waits for the website:** the list on wameedh.tech, with Sync and "Last synced".
+- **Small things found while checking Logistics (25 Dec):** the category menu in the item's form ran to the edge of the window, it's now as wide as its box and a long name goes on a second line. In French, Pardon is now "Excuser": it said "Annuler 3" right beside "Annuler" (Cancel).
 
 ## To review: how Media switches views (you, 23 Dec)
 You said the buttons for To review and Hidden, and the ones inside Review, didn't follow our design. You were right:
@@ -1011,6 +1135,13 @@ To check in the app (app.wameedh.tech updates by itself a few minutes after CI p
 - **Preparation tickets sent by hand:** written into the vision (7.2); drawn in Figma and built 21 Dec (P1.12, P1.22).
 
 ## First to tackle after the plan (you, 15 Dec)
+- **Years before the app, in every section (you, 25 Dec).** You, looking at Secretary's date picker: "here in Secretary I should be able to select the year and go further in the past or even the future, since the app will be introduced this year; not only in this section, we might want to add the information about last years (last years' documents, media, boards and so on)". How I read it, to confirm:
+  - **The date picker, everywhere:** today it only moves one month at a time with the arrows. A click on "December 2026" will open the years, then the months, so any day of any year is two or three clicks away, past or future.
+  - **Secretary:** its list of years shows only this year and the years that already have papers. You'll be able to choose any year, before or after, and add a paper there; the form then starts in that year.
+  - **The same in the other sections**, so the club's past can be put in: Media (an album or a folder of a past year, with its own date), Workshops (one that already took place, added straight to Past), Contacts and sponsors, Logistics' history, certificates given before the app.
+  - **Boards already have it:** Past years (Ctrl K, app admin) takes every title of a year since 2010, also for someone without an account.
+  - To settle with you: how far back (I'd say 2010, as in Past years), and whether something added for a past year stays silent (I'd say yes: no notes in anybody's Inbox, no emails).
+  - Drawn in Figma first (the years in the date picker, the year list), then built.
 - **When the results come, on "See status" of a workshop application (you, 24 Dec).** You: "it shows them that their application has been reviewed but the decision, the trace does not reach it yet; tho we can from admin side select for example a time at which the decisions get sent and it shows them in see status when they will receive the result."
   - **Already written, in the Applications push:** once someone has decided, the trace moves to "Reviewed" with the day. The decision itself isn't told and the trace doesn't reach it until the results are sent from Results to send.
   - **To add, in Results to send:** next to sending now, choose a day and a time. All the held results then go out by themselves at that time, and it can be changed or cancelled before.

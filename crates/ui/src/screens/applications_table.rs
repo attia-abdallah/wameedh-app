@@ -22,7 +22,8 @@ use crate::screens::applications::{
     Acts, Decisions, Look, STANDINGS, answer_text, before_lines, flags, in_order, over, own,
     standing_name,
 };
-use crate::screens::media_export::save_table;
+use crate::screens::contacts::comma;
+use crate::shared::export::{Chosen, ExportForm, ExportRow, export_list};
 
 /// One condition: what it is about (`standing`, `level`, `name` or a question's id), how it
 /// compares, and the answer; several answers are joined by [`MANY_SEP`].
@@ -484,34 +485,60 @@ fn cells(lang: Lang, all: &All, p: &Applicant) -> Vec<String> {
     out
 }
 
-fn export(lang: Lang, all: &All, rows: &[Applicant], as_pdf: bool) {
+/// What can be ticked in the export; the name is always there.
+const PARTS: [&str; 5] = [
+    "of-status",
+    "apl-level",
+    "xp-answers",
+    "apl-before",
+    "apl-applied-on",
+];
+
+/// The applicants with what was ticked: [`columns`], and where each one stands.
+fn table(c: &Chosen, all: &All, rows: &[&Applicant]) -> pdf::Table {
+    let lang = c.lang;
+    // Which part each of the columns belongs to, in their order.
+    let mut parts = vec![None];
+    if !levels(all).is_empty() {
+        parts.push(Some("apl-level"));
+    }
+    parts.extend(all.questions.iter().map(|_| Some("xp-answers")));
+    if all.people.iter().any(|p| !p.before.is_empty()) {
+        parts.push(Some("apl-before"));
+    }
+    parts.push(Some("apl-applied-on"));
+    let mut shown: Vec<bool> = parts.iter().map(|p| p.is_none_or(|p| c.has(p))).collect();
+    shown.insert(1, c.has("of-status"));
+    fn keep<T>(shown: &[bool], l: Vec<T>) -> Vec<T> {
+        let l = l.into_iter().zip(shown);
+        l.filter(|(_, on)| **on).map(|(x, _)| x).collect()
+    }
     let mut heads = columns(lang, all);
-    heads.insert(1, (t(lang, "apl-standing", None), 90.0));
-    let rows_ = rows
-        .iter()
-        .map(|p| {
-            let mut c: Vec<String> = cells(lang, all, p)
-                .into_iter()
-                .map(|c| c.replace(['\u{2068}', '\u{2069}'], ""))
-                .collect();
-            c.insert(1, standing_name(lang, p.status));
-            c
-        })
-        .collect();
-    let heads = heads
-        .into_iter()
-        .map(|(h, w)| (h.replace(['\u{2068}', '\u{2069}'], ""), w))
-        .collect();
-    save_table(
-        pdf::Table {
-            title: t(lang, "apl-title", None),
-            line: all.name.clone(),
-            heads,
-            rows: rows_,
-            rtl: lang == Lang::Ar,
-        },
-        as_pdf,
-    );
+    heads.insert(1, (t(lang, "of-status", None), 90.0));
+    for (h, _) in &mut heads {
+        *h = h.replace(['\u{2068}', '\u{2069}'], "");
+    }
+    let rows = rows.iter().map(|p| {
+        let mut said = cells(lang, all, p);
+        said.insert(1, standing_name(lang, p.status));
+        if !c.pdf
+            && let Some(at) = said.last_mut()
+        {
+            *at = p.sent_at.split('T').next().unwrap_or_default().into();
+        }
+        keep(&shown, said)
+    });
+    let mut looks = vec![pdf::Look::Plain; heads.len()];
+    looks[0] = pdf::Look::Name;
+    pdf::Table {
+        title: t(lang, "apl-title", None),
+        line: all.name.clone(),
+        rows: rows.collect(),
+        looks: keep(&shown, looks),
+        heads: keep(&shown, heads),
+        rtl: lang == Lang::Ar,
+        ..Default::default()
+    }
 }
 
 /// The other way to see the same people, as one word (design rules 9.3, abdallah 23 Dec).
@@ -559,13 +586,11 @@ pub fn Options(
                 a.set("n", rows.with(Vec::len));
                 ("email".to_string(), t(ui.lang.get(), "em-these", Some(&a)))
             }))
-            .chain([
-                choice("pdf", "ct-export-pdf"),
-                choice("csv", "ct-export-csv"),
-            ])
+            .chain([choice("export", "xp-export")])
             .collect()
     });
     let any = Memo::new(move |_| !choices.with(Vec::is_empty));
+    let form = ExportForm::new("applications", &PARTS);
     let choose = Callback::new(move |v: String| {
         if v == "several" {
             look.done.set(None);
@@ -579,9 +604,18 @@ pub fn Options(
             acts.on_email.run((ids, filtered_by(lang, look)));
             return;
         }
-        all.with_untracked(|a| export(lang, a, &rows.get_untracked(), v == "pdf"));
+        form.start(String::new());
     });
-    let title = Signal::derive(move || t(ui.lang.get(), "ct-options", None));
+    let row = |lang: Lang, p: &Applicant| ExportRow {
+        id: p.id.clone(),
+        title: p.name.clone(),
+        line: match &p.level {
+            Some(l) => format!("{}{}{l}", standing_name(lang, p.status), comma(lang)),
+            None => standing_name(lang, p.status),
+        },
+    };
+    let made = move |c: &Chosen, rows: &[&Applicant]| all.with_untracked(|a| table(c, a, rows));
+    let title = Signal::derive(move || t(ui.lang.get(), "tt-options", None));
     view! {
         <Show when=move || any.get()>
             <span class="menu-anchor apl-more">
@@ -590,6 +624,7 @@ pub fn Options(
                     phone=Signal::stored(false) options=choices on_pick=choose />
             </span>
         </Show>
+        {export_list(form, rows, "apl-count", row, made)}
     }
 }
 

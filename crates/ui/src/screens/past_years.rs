@@ -20,11 +20,13 @@ use crate::controls::{
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
-use crate::screens::people::{download, first_title, title_name};
+use crate::pdf;
+use crate::screens::people::{first_title, title_name};
+use crate::shared::export::{Chosen, Column, ExportForm, ExportRow, export_list, list_table};
 use crate::shared::load::{Load, load_error};
 
-/// CSV lines end the way spreadsheets on Windows expect.
-const CRLF: &str = "\r\n";
+/// Someone in the list to export: their place in it, who, and their titles in this view.
+type Listed = (String, PastSomeone, String);
 
 pub type YearState = Load<Vec<PastSomeone>>;
 
@@ -333,50 +335,42 @@ pub fn PastYears(
         save_with(Vec::new());
     });
 
-    let export = Callback::new(move |_| {
-        let lang = ui.lang.get_untracked();
-        let YearState::Ready(list) = state.get_untracked() else {
-            return;
+    // Who shows, with the titles of the view they show in.
+    let exporting = ExportForm::new("past-years", &["past-col-account", "past-col-titles"]);
+    let listed = Signal::derive(move || {
+        let tab = if phone { 0 } else { tab.get() };
+        let YearState::Ready(all) = state.get() else {
+            return vec![];
         };
-        let field = |s: &str| format!("\"{}\"", s.replace('"', "\"\""));
-        let mut out = String::from("\u{feff}");
-        let head = ["past-col-name", "past-col-account", "past-col-titles"]
-            .iter()
-            .map(|k| field(&t(lang, k, None)))
+        let row = |(n, s): (usize, PastSomeone)| {
+            let shown = titles_in_tab(&s, tab);
+            let line =
+                (!shown.is_empty()).then(|| titles_line(ui.lang.get(), shown.into_iter()))?;
+            Some((n.to_string(), s, line))
+        };
+        all.into_iter()
+            .enumerate()
+            .filter_map(row)
             .collect::<Vec<_>>()
-            .join(",");
-        out.push_str(&head);
-        out += CRLF;
-        for s in &list {
-            let shown = titles_in_tab(s, tab.get_untracked());
-            if shown.is_empty() {
-                continue;
-            }
-            let cells = [
-                s.full_name.clone(),
-                t(
-                    lang,
-                    if s.has_account {
-                        "past-has-account"
-                    } else {
-                        "past-no-account"
-                    },
-                    None,
-                ),
-                titles_line(lang, shown.into_iter()),
-            ];
-            out.push_str(&cells.iter().map(|c| field(c)).collect::<Vec<_>>().join(","));
-            out += CRLF;
-        }
-        download(
-            &out,
-            &{
-                let y = y.get_untracked();
-                format!("past-years-{y}-{}.csv", y + 1)
-            },
-            "text/csv;charset=utf-8",
-        );
     });
+    let past_table = move |c: &Chosen, rows: &[&Listed]| {
+        use pdf::Look::{Name, Plain};
+        let account = |x: &Listed| {
+            let key = if x.1.has_account {
+                "past-has-account"
+            } else {
+                "past-no-account"
+            };
+            t(c.lang, key, None)
+        };
+        let columns: [Column<Listed>; 3] = [
+            ("past-col-name", 2.0, Name, &|x| x.1.full_name.clone()),
+            ("past-col-titles", 3.0, Plain, &|x| x.2.clone()),
+            ("past-col-account", 1.2, Plain, &account),
+        ];
+        let years = years_label(y.get_untracked());
+        list_table(c, "past-title", years, "past-col-name", rows, &columns)
+    };
 
     let list = move || {
         let lang = ui.lang.get();
@@ -589,7 +583,8 @@ pub fn PastYears(
             <header class="past-head">
                 <h1 class="t-large-title">{tr("past-title")}</h1>
                 {(!phone).then(|| view! {
-                    <Button label=tr("people-export") kind=ButtonKind::Quiet on_click=export />
+                    <Button label=tr("people-export") kind=ButtonKind::Quiet disabled=Signal::derive(move || listed.with(Vec::is_empty))
+                        on_click=Callback::new(move |_| exporting.start(String::new())) />
                     <Button label=tr("past-add") on_click=Callback::new(move |_| { query.set(String::new()); add_open.set(true) }) />
                 })}
             </header>
@@ -652,6 +647,11 @@ pub fn PastYears(
                     <TextField label=tr("past-link") value=link helper=link_note error=link_error autocomplete="off" />
                 </Show>
             </Sheet>
+            {export_list(exporting, listed, "xp-people", |_, x: &Listed| ExportRow {
+                id: x.0.clone(),
+                title: x.1.full_name.clone(),
+                line: x.2.clone(),
+            }, past_table)}
         </div>
     }
 }

@@ -20,6 +20,7 @@ A code is a letter for the area and three digits. People read it to us; we look 
 | F-413 | Files | Upload larger than the limit (Media: the limit the app admin set for pictures or for videos, P5.14, R130; none if off) | The question's file limit |
 | F-415 | Files | File type not accepted (certificate designs: PDF, PNG, JPG, SVG; stock sheets: CSV, XLSX, or a .zip of them with photos) | The file's real type |
 | F-400 | Files | Stock sheet without a Name column, or its first row isn't the column names (P9.10, R112) | The sheet against the template |
+| F-404 | Files | No photo at the link a stock sheet gives: it is gone, private, or didn't answer (P9.10) | The link, opened in a private window |
 | F-422 | Files | Certificate design isn't A4 | The design's size in pixels |
 | F-406 | Files | A video uploaded but can't be played in the app (damaged, or a format the player can't read); it can still be downloaded (R127) | The file in Drive |
 | F-500 | Files | Upload stopped before the end | Connection, then retry |

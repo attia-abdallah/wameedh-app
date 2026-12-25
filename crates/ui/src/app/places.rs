@@ -25,6 +25,8 @@ pub struct Section {
 }
 
 pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
+    // Before this page's own listener for Back, further down.
+    crate::shared::leaving::hear_back();
     let Nav {
         account,
         manage_tools,
@@ -60,6 +62,7 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
         ..
     } = all.contacts;
     let papers = all.papers;
+    let timetables = all.timetables;
     let media::Section {
         fd_leave,
         fd_open,
@@ -120,6 +123,7 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
             Route::DeleteAccount => Place::DeleteAccount,
             Route::MemberCard => Place::Card,
             Route::Tickets => Place::Tickets,
+            Route::MyLoans => Place::MyLoans,
             Route::MyPictures => pi.open.get().map_or(Place::MyPictures, Place::MyPicture),
             Route::Search => Place::Search,
             Route::Tabs => {
@@ -161,6 +165,7 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                         .paper_open
                         .get()
                         .map_or(Place::Section(key), Place::Paper),
+                    "timetables" => timetables.place.get().unwrap_or(Place::Section(key)),
                     "workshop-management" => emails
                         .open
                         .get()
@@ -212,6 +217,16 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                         Page::Inventory => Place::Section(key),
                         Page::Item(id) => Place::Item(id),
                         Page::Categories => Place::ItemCategories,
+                        Page::File(None) => Place::StockSheet,
+                        Page::File(Some(id)) => Place::StockFile(id),
+                        Page::Components => Place::PublicComponents,
+                        Page::Loans => Place::Loans,
+                        Page::Borrower(id) => Place::Borrower(id),
+                    },
+                    "club" => match all.logistics.components.open.get() {
+                        Some(false) => Place::Components,
+                        Some(true) => Place::ComponentsManage,
+                        None => Place::Section(key),
                     },
                     "certificates" => match certificates.open.get() {
                         Some(About::Design(id)) => Place::Design(id),
@@ -300,7 +315,7 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
         let section = match &place {
             Place::Section(key) => key,
             Place::Workshop(_) | Place::WorkshopPictures(_) => "workshops",
-            Place::Profile(_) => "club",
+            Place::Profile(_) | Place::Components | Place::ComponentsManage => "club",
             p => p.tool().map_or("me", Tool::key),
         };
         let routed = match &place {
@@ -405,13 +420,24 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                                 ) {
                                     managed.open_for.run(None);
                                 }
+                                timetables.go.run(place.clone());
                                 if !matches!(place, Place::Draft(_)) {
                                     we_open.set(None);
                                     wm_archive.set(place == Place::WorkshopArchive);
                                 }
+                                all.logistics.components.open.set(match &place {
+                                    Place::Components => Some(false),
+                                    Place::ComponentsManage => Some(true),
+                                    _ => None,
+                                });
                                 all.logistics.page.set(match &place {
                                     Place::Item(id) => Page::Item(id.clone()),
                                     Place::ItemCategories => Page::Categories,
+                                    Place::StockSheet => Page::File(None),
+                                    Place::StockFile(id) => Page::File(Some(id.clone())),
+                                    Place::PublicComponents => Page::Components,
+                                    Place::Loans => Page::Loans,
+                                    Place::Borrower(id) => Page::Borrower(id.clone()),
                                     _ => Page::Inventory,
                                 });
                                 if place.tool() == Some(Tool::Media) {
@@ -510,6 +536,7 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                                         certificates.open_for.run(Some(About::New));
                                     }
                                     Place::Tickets => open_tickets.run(()),
+                                    Place::MyLoans => all.my_loans.open.run(()),
                                     Place::MyPictures => my_pictures.open.run(()),
                                     Place::MyPicture(id) => my_pictures.open_one.run(id),
                                     Place::EditMe => open_edit.run(()),

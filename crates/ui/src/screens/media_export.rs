@@ -14,7 +14,6 @@ use crate::controls::{Button, ButtonKind, Checkbox, Sheet, StatusTag, Tone};
 use crate::i18n::t;
 use crate::icons::Icon;
 use crate::pdf;
-use crate::screens::people::save_blob;
 use crate::screens::upload_media::size_text;
 use crate::zip::{Crc, Zip, clean, unlike};
 
@@ -206,25 +205,6 @@ pub(crate) fn csv(heads: &[(String, f64)], rows: &[Vec<String>]) -> String {
     out
 }
 
-/// Saves the table as a PDF or a CSV, named by its title and its line.
-pub(crate) fn save_table(table: pdf::Table, as_pdf: bool) {
-    leptos::task::spawn_local(async move {
-        let (bytes, kind, end) = if as_pdf {
-            let Some(bytes) = pdf::table(&table).await else {
-                return;
-            };
-            (bytes, "application/pdf", "pdf")
-        } else {
-            let text = csv(&table.heads, &table.rows).into_bytes();
-            (text, "text/csv;charset=utf-8", "csv")
-        };
-        let parts = js_sys::Array::of1(&js_sys::Uint8Array::from(&bytes[..]));
-        if let Some(b) = blob(&parts, kind) {
-            save_blob(&b, &format!("{}, {}.{end}", table.title, table.line));
-        }
-    });
-}
-
 /// Bytes as a piece the browser keeps, out of the app's own memory.
 pub(crate) fn made(bytes: &[u8], kind: &str) -> Option<web_sys::Blob> {
     blob(&js_sys::Array::of1(&js_sys::Uint8Array::from(bytes)), kind)
@@ -292,7 +272,7 @@ async fn fetch(
     Some((blobs, crc.end()))
 }
 
-async fn pause(ms: i32) {
+pub(crate) async fn pause(ms: i32) {
     let p = js_sys::Promise::new(&mut |ok, _| {
         let _ = window().set_timeout_with_callback_and_timeout_and_arguments_0(&ok, ms);
     });
@@ -440,6 +420,7 @@ async fn make_list(
             heads,
             rows,
             rtl: lang == Lang::Ar,
+            ..Default::default()
         };
         (pdf::table(&table).await?, "application/pdf")
     } else {

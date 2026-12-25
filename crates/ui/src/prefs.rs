@@ -107,6 +107,23 @@ pub fn inventory_grid() -> bool {
         == Some("grid")
 }
 
+const COMPONENTS_KEY: &str = "wameedh.components";
+
+/// Whether this device shows the public components (P9.11) as a grid; so until the list is
+/// chosen, since members look for a part by its look (R120).
+pub fn components_grid() -> bool {
+    storage()
+        .and_then(|s| s.get_item(COMPONENTS_KEY).ok().flatten())
+        .as_deref()
+        != Some("list")
+}
+
+pub fn store_components_grid(grid: bool) {
+    if let Some(s) = storage() {
+        let _ = s.set_item(COMPONENTS_KEY, if grid { "grid" } else { "list" });
+    }
+}
+
 pub fn store_inventory_grid(grid: bool) {
     if let Some(s) = storage() {
         let _ = s.set_item(INVENTORY_KEY, if grid { "grid" } else { "list" });

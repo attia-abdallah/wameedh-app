@@ -24,11 +24,11 @@ use crate::icons::{Icon, IconView};
 use crate::pdf;
 use crate::screens::contact_form::{ContactForm, media_team};
 use crate::screens::contact_page::{Acts, ContactBody, ContactGone, ContactSheets, Doing};
-use crate::screens::media_export::save_table;
 use crate::screens::past_years::initials;
 use crate::screens::people::{builtin_name, title_name};
 use crate::screens::public_profile::spaced_phone;
 use crate::screens::shell::{Inspector, PanelClose, on_empty};
+use crate::shared::export::{Chosen, Column, ExportForm, ExportRow, export_list, list_table};
 use crate::shared::load::{Load, load_error};
 
 pub type BookState = Load<Book>;
@@ -337,119 +337,102 @@ fn who_has(lang: Lang, g: &ManagedGroup, titles: &[GroupTitle]) -> String {
     t(lang, key, Some(&a))
 }
 
-/// What is shown, as a list: a file has every column, a page the ones that fit.
-fn table(
-    lang: Lang,
-    book: &Book,
-    kind: Kind,
-    rows: &[Entry],
-    page: bool,
-) -> (Vec<(String, f64)>, Vec<Vec<String>>) {
-    let head = |k: &str, w: f64| (t(lang, k, None), w);
+/// What can be ticked in the export of the people, and of the organisations; the name is
+/// always there.
+const PEOPLE_PARTS: [&str; 11] = [
+    "ct-organisation",
+    "ct-role",
+    "ct-phone",
+    "ct-email",
+    "ct-groups",
+    "ct-met",
+    "ct-speciality",
+    "ct-interests",
+    "ct-notes",
+    "ct-added-by",
+    "ct-h-added-on",
+];
+const ORG_PARTS: [&str; 7] = [
+    "ct-h-about",
+    "ct-h-years",
+    "ct-groups",
+    "ct-h-how",
+    "ct-notes",
+    "ct-added-by",
+    "ct-h-added-on",
+];
+
+/// What is shown, as a list with the columns ticked.
+fn table(c: &Chosen, book: &Book, kind: Kind, group: &str, rows: &[&Entry]) -> pdf::Table {
+    use pdf::Look::{Name, Plain};
+    let lang = c.lang;
     let some = |v: &Option<String>| v.clone().unwrap_or_default();
-    let sep = comma(lang);
     let years = |e: &Entry| {
-        let y: Vec<_> = e
-            .years
-            .iter()
-            .map(|y| format!("{}: {}", y.year, y.what))
-            .collect();
-        y.join("\n")
+        let y = e.years.iter().map(|y| format!("{}: {}", y.year, y.what));
+        y.collect::<Vec<_>>().join("\n")
     };
     let notes = |e: &Entry| {
-        let n: Vec<_> = e
-            .notes
-            .iter()
-            .map(|n| match &n.by {
-                Some(by) => format!("{by}: {}", n.body),
-                None => n.body.clone(),
-            })
-            .collect();
-        n.join("\n")
+        let n = e.notes.iter().map(|n| match &n.by {
+            Some(by) => format!("{by}: {}", n.body),
+            None => n.body.clone(),
+        });
+        n.collect::<Vec<_>>().join("\n")
     };
-    let person = kind == Kind::Person;
-    let mut heads = vec![head("ct-name", 1.6)];
-    if person {
-        heads.extend([
-            head("ct-organisation", 1.5),
-            head("ct-role", 1.5),
-            head("ct-phone", 1.1),
-            head("ct-email", 1.9),
-        ]);
-    } else {
-        heads.extend([head("ct-h-about", 2.2), head("ct-h-years", 2.2)]);
-    }
-    heads.push(head("ct-groups", 1.3));
-    if !page {
-        if person {
-            heads.extend([
-                head("ct-met", 1.0),
-                head("ct-speciality", 1.0),
-                head("ct-interests", 1.0),
-            ]);
-        } else {
-            heads.push(head("ct-h-how", 1.0));
-        }
-        heads.extend([
-            head("ct-notes", 1.0),
-            head("ct-added-by", 1.0),
-            head("ct-h-added-on", 1.0),
-        ]);
-    }
-    let rows = rows
-        .iter()
-        .map(|e| {
-            let mut c = vec![e.name.clone()];
-            if person {
-                c.extend([
-                    some(&e.organisation_name),
-                    some(&e.role),
-                    e.phone.as_deref().map(spaced_phone).unwrap_or_default(),
-                    some(&e.email),
-                ]);
-            } else {
-                c.extend([some(&e.about), years(e)]);
-            }
-            c.push(groups_of(lang, book, e).join(sep));
-            if !page {
-                if person {
-                    c.extend([some(&e.met), some(&e.speciality), some(&e.interests)]);
-                } else {
-                    c.push(some(&e.how));
-                }
-                c.extend([notes(e), some(&e.added_by), e.added_on.clone()]);
-            }
-            c
-        })
-        .collect();
-    (heads, rows)
-}
-
-fn export(lang: Lang, book: &Book, kind: Kind, group: &str, rows: Vec<Entry>, as_pdf: bool) {
-    let (heads, cells) = table(lang, book, kind, &rows, as_pdf);
-    let title = t(lang, "tool-contacts", None);
-    let view = t(
-        lang,
-        match kind {
-            Kind::Person => "ct-people",
-            Kind::Organisation => "ct-organisations",
-        },
-        None,
-    );
+    let phone = |e: &Entry| e.phone.as_deref().map(spaced_phone).unwrap_or_default();
+    let groups = |e: &Entry| groups_of(lang, book, e).join(comma(lang));
+    let added = |e: &Entry| match Day::parse(&e.added_on) {
+        Some(d) if c.pdf => d.format(lang),
+        _ => e.added_on.clone(),
+    };
     let group = book
         .groups
         .iter()
         .find(|g| g.id == group)
         .map(|g| group_name(lang, g.builtin.as_deref(), &g.name));
-    let line = joined(lang, &[Some(view.as_str()), group.as_deref()]);
-    let table = pdf::Table {
-        title,
-        line,
-        heads,
-        rows: cells,
-        rtl: lang == Lang::Ar,
+    let line = |view: &str| {
+        joined(
+            lang,
+            &[Some(t(lang, view, None).as_str()), group.as_deref()],
+        )
     };
-    save_table(table, as_pdf);
+    if kind == Kind::Person {
+        let columns: [Column<Entry>; 12] = [
+            ("ct-name", 1.6, Name, &|e| e.name.clone()),
+            ("ct-organisation", 1.5, Plain, &|e| {
+                some(&e.organisation_name)
+            }),
+            ("ct-role", 1.5, Plain, &|e| capital(&some(&e.role))),
+            ("ct-phone", 1.1, Plain, &phone),
+            ("ct-email", 1.9, Plain, &|e| some(&e.email)),
+            ("ct-groups", 1.3, Plain, &groups),
+            ("ct-met", 1.3, Plain, &|e| some(&e.met)),
+            ("ct-speciality", 1.3, Plain, &|e| some(&e.speciality)),
+            ("ct-interests", 1.3, Plain, &|e| some(&e.interests)),
+            ("ct-notes", 2.0, Plain, &notes),
+            ("ct-added-by", 1.2, Plain, &|e| some(&e.added_by)),
+            ("ct-h-added-on", 1.1, Plain, &added),
+        ];
+        return list_table(
+            c,
+            "tool-contacts",
+            line("ct-people"),
+            "ct-name",
+            rows,
+            &columns,
+        );
+    }
+    let columns: [Column<Entry>; 8] = [
+        ("ct-name", 1.6, Name, &|e| e.name.clone()),
+        ("ct-h-about", 2.2, Plain, &|e| some(&e.about)),
+        ("ct-h-years", 2.2, Plain, &years),
+        ("ct-groups", 1.3, Plain, &groups),
+        ("ct-h-how", 1.5, Plain, &|e| some(&e.how)),
+        ("ct-notes", 2.0, Plain, &notes),
+        ("ct-added-by", 1.2, Plain, &|e| some(&e.added_by)),
+        ("ct-h-added-on", 1.1, Plain, &added),
+    ];
+    let line = line("ct-organisations");
+    list_table(c, "tool-contacts", line, "ct-name", rows, &columns)
 }
 
 /// Without a connection: that it is, and when the shown copy was read ("09:40").
@@ -611,7 +594,46 @@ pub fn Contacts(
         })
     };
 
-    // The ⋯: Groups for the app admin, the exports when there is something to export.
+    // On a page: what always fits. The rest waits to be ticked.
+    let people_form = ExportForm::new("contacts", &PEOPLE_PARTS).without(&[
+        "ct-met",
+        "ct-speciality",
+        "ct-interests",
+        "ct-notes",
+        "ct-added-by",
+        "ct-h-added-on",
+    ]);
+    let orgs_form = ExportForm::new("organisations", &ORG_PARTS).without(&[
+        "ct-h-how",
+        "ct-notes",
+        "ct-added-by",
+        "ct-h-added-on",
+    ]);
+    let export_of = move |of: Kind, form: ExportForm, count: &'static str| {
+        let listed = Signal::derive(move || {
+            if kind.get() == of {
+                rows.get()
+            } else {
+                Vec::new()
+            }
+        });
+        let row = |lang: Lang, e: &Entry| ExportRow {
+            id: e.id.clone(),
+            title: e.name.clone(),
+            line: capital(&joined(
+                lang,
+                &[e.role.as_deref(), e.organisation_name.as_deref()],
+            )),
+        };
+        export_list(form, listed, count, row, move |c, rows| {
+            book.with_untracked(|b| match b {
+                Some(b) => table(c, b, of, &group.get_untracked(), rows),
+                None => pdf::Table::default(),
+            })
+        })
+    };
+
+    // The ⋯: Groups for the app admin, Export when there is something to export.
     let choices = Signal::derive(move || {
         let lang = ui.lang.get();
         let row = |v: &str, k: &str| (v.to_string(), t(lang, k, None));
@@ -620,8 +642,7 @@ pub fn Contacts(
             all.push(row("groups", "ct-groups"));
         }
         if !rows.with(Vec::is_empty) {
-            all.push(row("pdf", "ct-export-pdf"));
-            all.push(row("csv", "ct-export-csv"));
+            all.push(row("export", "xp-export"));
         }
         all
     });
@@ -630,17 +651,10 @@ pub fn Contacts(
             groups.list.set(true);
             return;
         }
-        let Some(b) = book.get_untracked() else {
-            return;
-        };
-        export(
-            ui.lang.get_untracked(),
-            &b,
-            kind.get_untracked(),
-            &group.get_untracked(),
-            rows.get_untracked(),
-            v == "pdf",
-        );
+        match kind.get_untracked() {
+            Kind::Person => people_form.start(String::new()),
+            Kind::Organisation => orgs_form.start(String::new()),
+        }
     });
     let more = move || {
         let any = Memo::new(move |_| !choices.with(Vec::is_empty));
@@ -873,6 +887,8 @@ pub fn Contacts(
             titles=Signal::derive(move || book.with(|b| b.as_ref().and_then(|b| b.manage.clone())).unwrap_or_default().titles)
             on_save=on_save on_delete=on_delete />
         <ContactSheets doing=doing acts=acts titles=titles />
+        {export_of(Kind::Person, people_form, "xp-people")}
+        {export_of(Kind::Organisation, orgs_form, "xp-orgs")}
     };
 
     if phone {
@@ -1546,6 +1562,7 @@ fn show_one(lang: Lang, book: &mut Book, look: Look, doing: Doing, state: &str) 
                 value: "agreement-2026.pdf".into(),
                 file: Some("agreement".into()),
                 size: Some(2_400_000),
+                choices: Vec::new(),
             });
             if state == "deletefiles" {
                 doing.delete(e);
@@ -1690,11 +1707,19 @@ mod tests {
     fn every_column_has_its_cells() {
         let b = sample(Lang::En);
         for kind in [Kind::Person, Kind::Organisation] {
-            for page in [true, false] {
-                let rows = shown(&b, kind, "", "");
-                let (heads, cells) = table(Lang::En, &b, kind, &rows, page);
-                assert!(cells.iter().all(|c| c.len() == heads.len()));
-            }
+            let rows = shown(&b, kind, "", "");
+            let rows: Vec<_> = rows.iter().collect();
+            let parts: &[&'static str] = match kind {
+                Kind::Person => &PEOPLE_PARTS,
+                Kind::Organisation => &ORG_PARTS,
+            };
+            let all = table(&Chosen::sample(parts), &b, kind, "", &rows);
+            assert_eq!(all.heads.len(), parts.len() + 1);
+            assert!(all.rows.iter().all(|c| c.len() == all.heads.len()));
+            assert_eq!(
+                table(&Chosen::sample(&[]), &b, kind, "", &rows).heads.len(),
+                1
+            );
         }
     }
 }

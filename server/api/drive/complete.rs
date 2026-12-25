@@ -8,7 +8,8 @@
 //! `{ "purpose": "item_photo", "drive_id", "thumb" }` records an item's photo (P9.01), and
 //! `{ "purpose": "item_photo_remove", "item" }` takes it away; both answer `{ "photo" }`. For an
 //! item just added (P9.03) `item` says which one; `{ "purpose": "item_photo_leave", "drive_id" }`
-//! gives up a photo whose item was not added.
+//! gives up a photo whose item was not added. `{ "purpose": "item_photo_link", "item", "url" }`
+//! brings a photo a sheet gives as a link (P9.10), answering `{ "photo" }`.
 //! `{ "purpose": "workshop_artwork", "drive_id" }` records a workshop's picture (P1.13), and
 //! `{ "purpose": "workshop_artwork_remove", "workshop" }` takes it away; both answer `{ "picture" }`.
 //! `{ "purpose": "question_picture", "drive_id" }` records the picture between a form's questions
@@ -110,6 +111,13 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
             drive.discard(&db, &person, &f.drive_id).await;
         }
         let v = v?;
+        return json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
+    }
+    if body.purpose == "item_photo_link" {
+        let l: logistics::FromLink = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
+        let drive = Drive::connect(&client).await?;
+        let db = Service::new(&client)?;
+        let v = logistics::from_link(&drive, &db, &person, &l).await?;
         return json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
     }
     if body.purpose == "item_photo_leave" {

@@ -1,5 +1,6 @@
 //! Logistics: the inventory (P9.01), what is in the cabinet, what is lent and who has it; an
 //! item's history and writing off (P9.02), adding and editing one (P9.03), the categories (P9.08).
+//! Lending and what was lent are in `loans`.
 
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -7,6 +8,7 @@ use wameedh_core::ErrorCode;
 
 use crate::Supa;
 use crate::auth::Session;
+use crate::contacts::PartKind;
 
 /// "SEN", "Sensors": the letters start its items' codes (R114).
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
@@ -20,6 +22,9 @@ pub struct Category {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 pub struct Holder {
     pub loan: String,
+    /// Its page (P9.07); a copy kept before there was one doesn't have it.
+    #[serde(default)]
+    pub borrower: String,
     /// The person's, or the team's.
     pub name: String,
     pub n: u32,
@@ -36,6 +41,11 @@ pub struct Field {
     pub name: String,
     #[serde(default)]
     pub value: String,
+    #[serde(default)]
+    pub kind: PartKind,
+    /// What could be chosen, for a choice.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub choices: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
@@ -127,6 +137,8 @@ pub enum Happened {
     Lent,
     Back,
     Pardoned,
+    /// What a file added was taken back (P9.10).
+    Undone,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
@@ -145,6 +157,9 @@ pub struct Event {
     /// Who in logistics did it.
     #[serde(default)]
     pub by: Option<String>,
+    /// The file it came from (P9.10).
+    #[serde(default)]
+    pub file: Option<String>,
     /// "2026-12-12".
     pub on: String,
 }

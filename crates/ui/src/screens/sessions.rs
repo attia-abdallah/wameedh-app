@@ -744,6 +744,9 @@ pub fn DateTimeSheet(
     /// Only a date (P7.08): picking it is all there is to do.
     #[prop(optional)]
     day_only: bool,
+    /// Only the start and the end (P7.09): the day is chosen elsewhere.
+    #[prop(optional)]
+    times_only: bool,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let single = single || day_only;
@@ -820,7 +823,7 @@ pub fn DateTimeSheet(
     let grid = move || {
         let lang = ui.lang.get();
         let m = month.get();
-        let lead = (m.weekday() + 1) % 7;
+        let lead = (m.weekday() + 2) % 7;
         let heads = week_heads(lang)
             .iter()
             .map(|h| view! { <span class="dt-head t-caption">{*h}</span> })
@@ -938,12 +941,14 @@ pub fn DateTimeSheet(
                 {error}
                 {move || (focus.get() == "date").then(grid)}
                 {clock}
-                <div class="dt-times" class:dt-times-two=single>
-                    <button type="button" class="dt-time" class:dt-time-on=move || focus.get() == "date"
-                        on:click=move |_| focus.set("date")>
-                        <span class="t-caption dt-time-label">{tr("ws-date")}</span>
-                        <span class="dt-time-input t-body">{day_shown}</span>
-                    </button>
+                <div class="dt-times" class:dt-times-two=single || times_only>
+                    {(!times_only).then(|| view! {
+                        <button type="button" class="dt-time" class:dt-time-on=move || focus.get() == "date"
+                            on:click=move |_| focus.set("date")>
+                            <span class="t-caption dt-time-label">{tr("ws-date")}</span>
+                            <span class="dt-time-input t-body">{day_shown}</span>
+                        </button>
+                    })}
                     {time_box("start", if single { "sc-time" } else { "ws-start" }, s)}
                     {(!single).then(|| time_box("end", "ws-end", e))}
                 </div>

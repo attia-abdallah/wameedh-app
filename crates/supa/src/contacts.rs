@@ -114,6 +114,11 @@ pub enum PartKind {
     Date,
     /// Its value is the file's name.
     File,
+    Number,
+    /// Its value is `yes` or `no`.
+    YesNo,
+    /// One of its `choices`.
+    Choice,
 }
 
 /// A part of the writer's own (R78); its label can be empty.
@@ -128,6 +133,9 @@ pub struct Part {
     pub file: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub size: Option<u64>,
+    /// What could be chosen, for a choice.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub choices: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]

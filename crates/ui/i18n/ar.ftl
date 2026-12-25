@@ -2278,8 +2278,6 @@ ct-empty = لا أحد هنا بعد
 ct-empty-body = أضف من تلتقيهم والشركات التي تساعد، للمكاتب القادمة.
 ct-error = لم تُحمَّل جهات الاتصال
 ct-blocked = قسم جهات الاتصال ليس من صلاحياتك
-ct-export-pdf = تصدير PDF
-ct-export-csv = تصدير CSV
 ct-call = اتصل
 ct-email = البريد
 ct-edit = تعديل
@@ -2498,11 +2496,8 @@ inv-loans-out = الإعارات، { $n } خارجًا
 inv-categories = الفئات
 inv-add = أضف عنصرًا
 inv-more = المزيد
-inv-pdf = تصدير إلى PDF
-inv-csv = تصدير إلى CSV
 inv-from-file = إضافة من ملف
 inv-template = تنزيل النموذج
-inv-view = قائمة أو شبكة
 inv-list = قائمة
 inv-grid = شبكة
 inv-search = بحث
@@ -2574,6 +2569,12 @@ it-why-missing = اذكر السبب، للسجل
 it-left-after = يبقى { $n } في الخزانة بعد هذا. يبقى في السجل.
 it-written-off = شُطب { $n }. بقي { $left } في الخزانة.
 it-not-written-off = لم يُشطب. أعد المحاولة. الخطأ { $code }
+it-write-off-what = يُخرجها من المخزون نهائيًا: تالفة أو ضائعة أو مستهلكة.
+it-add-more = أضف المزيد
+it-add-n = أضف { $n }
+it-after-adding = يصبح { $n } في الخزانة بعد هذا.
+it-added-more = أُضيف { $n }. في الخزانة الآن { $here }.
+it-not-added = لم يُضف. أعد المحاولة. الخطأ { $code }
 it-ev-added = أُضيف، { $n }
 it-ev-counted = أُعيد العدّ، { $n }
 it-ev-written-off = شُطب، { $n }
@@ -2583,6 +2584,7 @@ it-ev-back = أعاد { $who } { $n }
 it-ev-back-alone = أُعيد، { $n }
 it-ev-pardoned = أُعفي { $who } من { $n }
 it-ev-pardoned-alone = أُعفي من { $n }
+it-ev-undone = أُزيل مع ملفه، { $n }
 it-ev-was = كان العدد { $n }
 it-ev-file = من الملف { $file }
 it-ev-by = { $day }، بواسطة { $by }
@@ -2610,6 +2612,10 @@ itf-field-value = محتواه
 itf-field-remove = احذف { $name }
 itf-field-remove-new = احذف الحقل
 itf-field-no-name = أعطِ الحقل اسمًا
+itf-field-names = أسماء مستعملة في عناصر أخرى
+itf-field-move = انقل { $name }
+itf-field-move-new = انقل الحقل
+itf-cat-taken = { $name } موجودة. اخترها من الفئة.
 itf-add = أضف
 itf-add-to = أضف إلى { $name }
 itf-save = حفظ
@@ -3187,6 +3193,495 @@ tm-count = { $n ->
     [many] { $n } شخصًا
    *[other] { $n } شخص
 }
+
+# P7.09 Timetables and the year calendar
+tt-calendar = رزنامة السنة
+tt-week = الأسبوع
+tt-sheet = جدول
+tt-options = خيارات
+tt-loading = جداول التوقيت قيد التحميل
+tt-error = لم تُحمَّل جداول التوقيت
+tt-blocked = جداول التوقيت ليست لك
+tt-groups = { $level }، الأفواج من { $first } إلى { $last }
+tt-groups-named = { $level }، من { $first } إلى { $last }
+tt-every-group = كل الأفواج مرفوعة
+tt-not-yet = لم يُضف بعد
+tt-no-groups = لا مستويات بعد
+tt-no-groups-body = تتبع جداول التوقيت المستويات والأفواج الموجودة في الأشخاص، أسئلة الملف الشخصي.
+tt-none = لا جدول لـ { $name }
+tt-none-body = أضف حصصه، أو انسخ جدول فوج آخر وغيّر ما يختلف.
+tt-none-first = أضف أول حصة له.
+tt-none-day = لا شيء في هذا اليوم
+tt-about-week = الأسبوع الافتراضي. يغيّر كل شخص أسبوعه في جدولي؛ هذا لا يتبع التغييرات الأسبوعية.
+tt-add = أضف حصة
+tt-change = عدّل الحصة
+tt-subject = المادة
+tt-subject-must = المادة *
+tt-no-subject = اكتب المادة
+tt-day = اليوم
+tt-from = من
+tt-to = إلى
+tt-kind = النوع
+tt-lecture = محاضرة
+tt-tutorial = أعمال موجهة
+tt-lab = أعمال تطبيقية
+tt-room = القاعة
+tt-weeks = الأسابيع
+tt-every-week = كل أسبوع
+tt-odd-weeks = الأسابيع الفردية
+tt-even-weeks = الأسابيع الزوجية
+tt-in-odd = الأسابيع الفردية
+tt-in-even = الأسابيع الزوجية
+tt-odd-short = الفردية
+tt-even-short = الزوجية
+tt-copy = انسخ من فوج آخر
+tt-copy-into = انسخ جدولًا إلى { $name }
+tt-copy-body = يحلّ محل جدول { $name } الحالي. تبقى تغييرات الأشخاص الخاصة.
+tt-copy-go = انسخ
+tt-delete = احذف جدول التوقيت
+tt-deleted = حُذف: { $name }.
+tt-week-deleted = حُذف جدول { $name }.
+tt-not-saved = لم يُحفظ. تغييراتك ما زالت هنا. حاول مجددًا. الخطأ { $code }
+tt-still-here = لم يُحفظ. تغييراتك ما زالت هنا.
+tt-again = حاول مجددًا
+tt-code = الخطأ { $code }
+tt-new = حصة جديدة
+tt-add-row = أضف سطرًا
+tt-take-off = احذف هذا السطر
+tt-typing = Tab ينقل إلى الخانة التالية، وEnter يضيف سطرًا.
+tt-row-day = اكتب يومًا، مثل الأحد
+tt-row-time = اكتب وقتًا، مثل 08:00
+tt-row-kind = النوع محاضرة أو أعمال موجهة أو أعمال تطبيقية
+tt-row-weeks = الأسابيع فردية أو زوجية؛ وكل أسبوع يبقى فارغًا
+tt-add-period = أضف فترة
+tt-change-period = عدّل الفترة
+tt-name = الاسم
+tt-name-must = الاسم *
+tt-no-name = اكتب اسمها
+tt-may-move = قد تتغير التواريخ
+tt-what = أثرها على الدروس
+tt-no-classes = لا دروس
+tt-exams = امتحانات أو فروض
+tt-mark = علامة فقط
+tt-who = لمن
+tt-everyone = الجميع
+tt-from-to = من { $from } إلى { $to }
+tt-about = تقريبًا من { $from } إلى { $to }
+tt-about-day = تقريبًا { $day }
+tt-no-dates = لا تواريخ لـ { $years } بعد
+tt-no-dates-body = أضف العطل والامتحانات ورمضان.
+tt-odd-even = الأسابيع الفردية والزوجية
+tt-now-odd = هذا الأسبوع فردي
+tt-now-even = هذا الأسبوع زوجي
+tt-this-week = هذا الأسبوع
+tt-odd = فردي
+tt-even = زوجي
+tt-counted = تُحسب الأسابيع الأخرى انطلاقًا منه.
+
+# P9.04 to P9.07 and P9.09: loans.
+ln-lend-n = أعِر { $n }
+ln-to = إلى
+ln-once = تُحسب مرة واحدة للفريق.
+ln-people = { $n ->
+    [one] شخص واحد
+    [two] شخصان
+    [few] { $n } أشخاص
+   *[other] { $n } شخصًا
+  }
+ln-items = العناصر
+ln-only-here = { $n } فقط في الخزانة
+ln-only-lent = { $n } فقط مُعارة
+ln-take-off = أزل { $name } من الإعارة
+ln-for = من أجل
+ln-for-none = غير محدد
+ln-for-search = ابحث أو اكتب
+ln-for-own = من أجل «{ $what }»
+ln-back-by = الإرجاع قبل
+ln-no-date = دون تاريخ
+ln-note = ملاحظة
+ln-who-missing = اختر من يأخذه
+ln-without = أعِر لـ { $name } دون حساب
+ln-without-line = الاسم والهاتف، للسجل
+ln-without-title = أعِر لشخص دون حساب
+ln-name = الاسم *
+ln-name-missing = اكتب اسمه
+ln-phone = الهاتف
+ln-later = إن أنشأ { $name } حسابًا لاحقًا، اربط الإعارة به من صفحة المستعير.
+ln-later-they = إن أنشأ المستعير حسابًا لاحقًا، اربط الإعارة به من صفحته.
+ln-back = رجوع
+ln-continue = متابعة
+ln-lent = { $n ->
+    [one] أُعير عنصر واحد { $who }. الوصل في إعاراتهم.
+    [two] أُعير عنصران { $who }. الوصل في إعاراتهم.
+    [few] أُعير { $n } عناصر { $who }. الوصل في إعاراتهم.
+   *[other] أُعير { $n } عنصرًا { $who }. الوصل في إعاراتهم.
+  }
+ln-not-lent = لم تتم الإعارة. أعد المحاولة. الخطأ { $code }
+ln-take-back = استرجع
+ln-take-back-n = استرجع { $n }
+ln-take-back-from = استرجع من { $who }
+ln-lent-on = أُعير { $day }
+ln-lent-on-for = أُعير { $day } من أجل { $what }
+ln-n-lent = { $n ->
+    [one] { $n } مُعار
+   *[other] { $n } مُعارة
+  }
+ln-condition = الحالة
+ln-stay = { $n ->
+   *[other] يبقى { $items } عند { $who }.
+  }
+ln-and = { $before } و{ $last }
+ln-fewer-now = عاد بعضها في هذه الأثناء. هذه الأعداد الآن.
+ln-took-back = استُرجع { $n } من { $who }. { $left } ما زالت عندهم.
+ln-took-back-all = استُرجع { $n } من { $who }. لم يبقَ عندهم شيء.
+ln-not-saved = لم يُحفظ. حاول مجددًا. الخطأ { $code }
+ln-pardon = العفو
+ln-pardon-n = العفو عن { $n }
+ln-pardon-title = العفو عن جزء من إعارة { $who }
+ln-pardon-body = اختر كم قطعة من كل نوع لن تعود. تخرج من المخزون، ويبقى الباقي مُعارًا.
+ln-why = السبب، للسجل
+ln-goes = المجموع: { $name } من { $from } إلى { $to }
+ln-goes-next = و{ $name } من { $from } إلى { $to }
+ln-rest-stays = كل الباقي يبقى عند { $who }.
+ln-all-stays = كل شيء يبقى عند { $who }.
+ln-pardoned-said = { $n ->
+   *[other] عُفي عن { $n } { $who }.
+  }
+ln-told = { $n ->
+   *[other] عُفي عن { $n } { $who }، { $day }
+  }
+ln-told-why = { $what }: { $why }
+ln-told-back = { $n ->
+   *[other] استُرجع { $n }.
+  }
+ln-not-undone = لم يتم التراجع. الخطأ { $code }
+ln-show = اعرض
+ln-out-now = خارج الآن
+ln-history = السجل
+ln-count = { $n ->
+    [one] إعارة واحدة
+    [two] إعارتان
+    [few] { $n } إعارات
+   *[other] { $n } إعارة
+  }
+ln-moves = { $n ->
+    [one] سطر واحد
+    [two] سطران
+    [few] { $n } أسطر
+   *[other] { $n } سطرًا
+  }
+ln-n-late = { $n ->
+   *[other] { $n } متأخرة
+  }
+ln-count-with = { $n ->
+    [one] إعارة واحدة فيها { $item }
+    [two] إعارتان فيهما { $item }
+    [few] { $n } إعارات فيها { $item }
+   *[other] { $n } إعارة فيها { $item }
+  }
+ln-when = متى
+ln-what = ماذا
+ln-who = المستعير
+ln-by = بواسطة
+ln-since = منذ { $day }
+ln-back-by-day = الإرجاع قبل { $day }
+ln-late = { $n ->
+    [one] متأخرة يومًا واحدًا
+    [two] متأخرة يومين
+    [few] متأخرة { $n } أيام
+   *[other] متأخرة { $n } يومًا
+  }
+ln-lent-by = أعارها { $by }
+ln-from = من { $by }
+ln-moved-lent = أُعير { $items }
+ln-moved-back = استُرجع { $items }
+ln-moved-pardoned = عُفي عن { $items }
+ln-moved-written-off = شُطب { $items }
+ln-pardoned = عُفي عنها
+ln-days = من { $from } إلى { $to }
+ln-none = كل شيء في الخزانة
+ln-none-body = أعِر شيئًا من المخزون أو من هنا.
+ln-none-here = سيظهر هنا ما يعيره النادي.
+ln-no-match = لا إعارات لـ { $q }
+ln-no-match-body = تحقّق من الكتابة، أو ابحث في السجل.
+ln-no-moves = لا شيء في السجل عن { $q }
+ln-no-moves-body = تحقّق من الكتابة.
+ln-never = لم يُعَر شيء بعد
+ln-never-body = سيظهر هنا ما أُعير وما أُعيد.
+ln-error = لم تُحمَّل الإعارات
+ln-history-error = لم يُحمَّل السجل
+ln-offline = دون اتصال. هذه الإعارات كما كانت في { $at }. الإعارة والاسترجاع ينتظران الاتصال.
+ln-no-account = دون حساب
+ln-group = الفوج { $group }
+ln-also-in = أيضًا في { $teams }
+ln-receipt-pdf = الوصل (PDF)
+ln-receipt = الوصل
+ln-reminder = اكتب تذكيرًا
+ln-given-back = ما أُعيد
+ln-nothing-held = لا شيء مُعار لهم الآن
+ln-borrower-error = لم تُحمَّل هذه الصفحة
+ln-link = ربط بحساب
+ln-link-find = الاسم أو اسم المستخدم
+ln-link-body = تنتقل هذه الإعارات إلى حساب { $who }، ويُحذف الرقم المسجّل هنا.
+ln-link-go = اربط
+ln-link-nobody = لا حساب باسم { $q }
+ln-linked = تم الربط. هذه الإعارات الآن في حساب { $who }.
+ln-r-club = وميض، اللوجستيك
+ln-r-title = وصل إعارة
+ln-r-team = { $team }: { $names }
+ln-r-lent = أعارها { $by } { $day }
+ln-r-since = منذ
+ln-r-by = أعارها
+ln-r-by-name = بواسطة { $by }
+ln-r-signed = توقيع المستعير
+ln-close = إغلاق
+ln-print = اطبع
+ln-download = نزّل ملف PDF
+ln-r-failed = لم يُنشأ الوصل. أعد المحاولة. الخطأ { $code }
+ln-mine = إعاراتي
+ln-with = مع { $team }
+ln-mine-none = لا إعارات
+ln-mine-none-body = ما تستعيره من النادي يظهر هنا.
+ln-lend-something = أعِر من المخزون
+
+# New group, and Export to PDF
+ln-gr-name = الفريق أو المشروع *
+ln-gr-name-missing = اكتب اسم الفريق أو المشروع
+ln-gr-lead = المسؤول
+ln-gr-phone = هاتف المسؤول
+ln-gr-members = الأعضاء
+ln-gr-add = أضف عضوًا
+ln-gr-own = أضف { $name } دون حساب
+ln-gr-own-line = الاسم فقط
+ln-gr-title = مجموعة جديدة
+ln-gr-new = مجموعة جديدة: { $name }
+ln-gr-new-line = فريق أو مشروع، مع مسؤوله وأعضائه
+ln-gr-edit = تعديل المجموعة
+ln-gr-save = احفظ
+ln-gr-saved = حُفظت المجموعة.
+inv-x-no-category = دون فئة
+
+# P9.10 إضافة من ملف
+sf-what = يضيف فقط: لا يتغيّر ولا يُحذف شيء موجود في المخزون.
+sf-not-read = تعذّرت قراءة { $file }. استخدم جدول CSV أو Excel. F-415
+sf-no-name = لا يحتوي { $file } على عمود الاسم. صفّه الأول أسماء الأعمدة، كما في النموذج. F-400
+sf-too-many = في { $file } أكثر من { $n } صف. قسّمه إلى جداول أصغر.
+sf-drop = أفلت الجدول هنا، مع صوره أو في ملف ‎.zip
+sf-kinds = CSV أو Excel
+sf-kinds-phone = CSV أو Excel أو ملف ‎.zip مع الصور
+sf-choose = اختر الملف
+sf-columns = الأعمدة
+sf-c-code = SEN-001. إن تُرك فارغًا، يُعطى الرمز التالي في الفئة. الرمز نفسه يضيف إلى العنصر نفسه، مهما كان اسمه.
+sf-c-name = مطلوب.
+sf-c-category = اسمها. اسم جديد ينشئ فئة جديدة.
+sf-c-many = مطلوب. يُضاف إلى الموجود.
+sf-c-photo = رابط، أو اسم ملف صورة مختار مع الجدول. الصورة التي تحمل اسم الرمز (SEN-001.jpg) تُعرف دونه.
+sf-p-code = إن تُرك فارغًا، الرمز التالي في الفئة
+sf-p-needed = مطلوب
+sf-p-photo = رابط، أو اسم ملف صورة
+sf-template-file = نموذج المخزون
+sf-rows = { $n ->
+    [one] صف واحد
+    [two] صفّان
+    [few] { $n } صفوف
+    [many] { $n } صفًا
+   *[other] { $n } صف
+  }
+sf-photos = { $n ->
+    [one] صورة واحدة
+    [two] صورتان
+    [few] { $n } صور
+    [many] { $n } صورة
+   *[other] { $n } صورة
+  }
+sf-and = { $a } و{ $b }
+sf-reading = قراءة { $what }
+sf-reading-file = قراءة الملف
+sf-until = لا يُضاف شيء حتى تضغط إضافة.
+sf-new = جديد، { $n }
+sf-to = أضيف إلى عناصر لديك، { $n }
+sf-to-phone = أضيف إلى، { $n }
+sf-out = لم يُضف، { $n }
+sf-in-file = في الملف
+sf-adds-to = يضيف إلى
+sf-row = الصف
+sf-why = السبب
+sf-note = ملاحظة
+sf-n-category = فئة جديدة، الرمز { $code }
+sf-n-no-photo = لا يوجد ملف صورة باسم { $file }. يُضاف دون صورة.
+sf-n-name = اسم آخر في الملف، يُحتفظ بـ { $name }
+sf-n-description = يُملأ وصفه الفارغ من الملف
+sf-n-photo = تُؤخذ صورته الناقصة من الملف
+sf-n-both = يُؤخذ وصفه وصورته الناقصان من الملف
+sf-n-with-row = يُحسب مع الصف { $row }، العنصر نفسه
+sf-n-new-code = يأخذ الرمز { $code }
+sf-adds = { $code }، يضيف { $n } إلى { $name }
+sf-same = بلا رمز. الاسم نفسه مثل { $code } { $name }
+sf-add-to-it = أضف إليه
+sf-a-new = عنصر جديد
+sf-add = { $n ->
+    [one] إضافة صف واحد
+    [two] إضافة صفّين
+    [few] إضافة { $n } صفوف
+    [many] إضافة { $n } صفًا
+   *[other] إضافة { $n } صف
+  }
+sf-adding = جارٍ الإضافة
+sf-w-name = بلا اسم
+sf-w-many = العدد فارغ
+sf-w-number = العدد ليس رقمًا صحيحًا
+sf-w-nothing = 0، ولا شيء فارغ ليُملأ
+sf-w-long = { $column }: أطول من اللازم، { $n } حرفًا على الأكثر
+sf-none-new = لا عناصر جديدة في هذا الملف
+sf-none-to = لا شيء يُضاف إلى عناصر لديك
+sf-none-out = تُضاف كل الصفوف
+sf-more = { $n ->
+    [one] أظهر صفًا واحدًا
+    [two] أظهر صفّين
+    [few] أظهر { $n } صفوف
+    [many] أظهر { $n } صفًا
+   *[other] أظهر { $n } صف
+  }
+sf-get-these = { $n ->
+    [one] تنزيل هذا الصف
+    [two] تنزيل هذين الصفين
+    [few] تنزيل هذه الصفوف الـ{ $n }
+    [many] تنزيل هذه الصفوف الـ{ $n }
+   *[other] تنزيل هذه الصفوف الـ{ $n }
+  }
+sf-get-out = { $n ->
+    [one] تنزيل الصف غير المضاف
+    [two] تنزيل الصفين غير المضافين
+    [few] تنزيل الصفوف الـ{ $n } غير المضافة
+    [many] تنزيل الصفوف الـ{ $n } غير المضافة
+   *[other] تنزيل الصفوف الـ{ $n } غير المضافة
+  }
+sf-out-file = { $file }، لم يُضف
+sf-added = { $n ->
+    [one] أضيف صف واحد.
+    [two] أضيف صفّان.
+    [few] أضيفت { $n } صفوف.
+    [many] أضيف { $n } صفًا.
+   *[other] أضيف { $n } صف.
+  }
+sf-added-of = { $made ->
+    [one] عنصر جديد واحد
+    [two] عنصران جديدان
+    [few] { $made } عناصر جديدة
+    [many] { $made } عنصرًا جديدًا
+   *[other] { $made } عنصر جديد
+  }، و{ $to } أضيفت إلى عناصر لديك.
+sf-r-new = عناصر جديدة
+sf-r-to = أضيف إلى عناصر لديك
+sf-r-categories = فئات جديدة
+sf-r-out = لم يُضف
+sf-r-photos = الصور
+sf-photos-of = { $n } من { $total }
+sf-photos-failed = { $n ->
+    [one] لم تُرسل صورة { $names }. الخطأ { $code }
+    [two] لم تُرسل صورتان: { $names }. الخطأ { $code }
+    [few] لم تُرسل { $n } صور: { $names }. الخطأ { $code }
+    [many] لم تُرسل { $n } صورة: { $names }. الخطأ { $code }
+   *[other] لم تُرسل { $n } صورة: { $names }. الخطأ { $code }
+  }
+sf-open = فتح المخزون
+sf-undo = التراجع عن هذا الملف
+sf-undo-do = تراجع
+sf-undo-title = التراجع عن { $file }؟
+sf-undo-made = { $n ->
+    [one] العنصر الجديد
+    [two] العنصرين الجديدين
+    [few] العناصر الجديدة الـ{ $n }
+    [many] العناصر الجديدة الـ{ $n }
+   *[other] العناصر الجديدة الـ{ $n }
+  }
+sf-undo-to = { $n ->
+    [one] الكمية المضافة إلى عنصر واحد
+    [two] الكميتين المضافتين إلى عنصرين
+    [few] الكميات المضافة إلى { $n } عناصر
+    [many] الكميات المضافة إلى { $n } عنصرًا
+   *[other] الكميات المضافة إلى { $n } عنصر
+  }
+sf-undo-what = يسترجع { $what }.
+sf-undo-categories = { $n ->
+    [one] وتُحذف فئة { $names } الجديدة إن بقيت فارغة.
+   *[other] وتُحذف الفئات الجديدة { $names } إن بقيت فارغة.
+  }
+sf-stuck = لا يمكن التراجع عن هذا الملف
+sf-stuck-lent = { $n ->
+    [one] عنصر واحد من التي أضافها معار
+    [two] عنصران من التي أضافها معاران
+    [few] { $n } من العناصر التي أضافها معارة
+    [many] { $n } من العناصر التي أضافها معارة
+   *[other] { $n } من العناصر التي أضافها معارة
+  }: { $names }. يمكن التراجع بعد إرجاعها.
+sf-stuck-gone = { $n ->
+    [one] عنصر واحد من التي أضافها لم يعد في الخزانة
+    [two] عنصران من التي أضافها لم يعودا في الخزانة
+    [few] { $n } من العناصر التي أضافها لم تعد في الخزانة
+    [many] { $n } من العناصر التي أضافها لم تعد في الخزانة
+   *[other] { $n } من العناصر التي أضافها لم تعد في الخزانة
+  }: { $names }. يمكن التراجع حين تعود إليها.
+sf-ok = OK
+sf-undone = تم التراجع عن { $file }.
+sf-was-undone = تم التراجع عن هذا الملف واستُرجع ما أضافه.
+sf-not-added = لم يُضف شيء. أعد المحاولة. الخطأ { $code }
+sf-changed = تغيّر المخزون وأنت تتحقق. لم يُضف شيء؛ انظر مجددًا ثم اضغط إضافة.
+sf-page-error = لم يُحمَّل هذا الملف
+
+# The window a list exports from
+xp-export = تصدير
+xp-file = الملف
+xp-pdf = PDF
+xp-csv = CSV
+xp-what = ما يظهر
+xp-which = الصفوف
+xp-filters = التصفية
+xp-chosen = اختير { $n } من { $all }
+xp-all = اختيار الكل
+xp-none = إلغاء الكل
+xp-nothing = لا نتائج
+xp-failed = لم يُنشأ ملف PDF. أعد المحاولة
+xp-leave = المغادرة دون تصدير؟
+xp-stay = متابعة الاختيار
+# How many rows the exports have
+xp-people = { $n ->
+    [one] شخص واحد
+    [two] شخصان
+    [few] { $n } أشخاص
+    [many] { $n } شخصًا
+   *[other] { $n } شخص
+  }
+xp-orgs = { $n ->
+    [one] منظمة واحدة
+    [two] منظمتان
+    [few] { $n } منظمات
+    [many] { $n } منظمة
+   *[other] { $n } منظمة
+  }
+xp-papers = { $n ->
+    [one] وثيقة واحدة
+    [two] وثيقتان
+    [few] { $n } وثائق
+    [many] { $n } وثيقة
+   *[other] { $n } وثيقة
+  }
+xp-classes = { $n ->
+    [one] حصة واحدة
+    [two] حصتان
+    [few] { $n } حصص
+    [many] { $n } حصة
+   *[other] { $n } حصة
+  }
+xp-periods = { $n ->
+    [one] فترة واحدة
+    [two] فترتان
+    [few] { $n } فترات
+    [many] { $n } فترة
+   *[other] { $n } فترة
+  }
+xp-answers = إجاباتهم
+
 tm-lead-in = { $name }. أضف باسم المستخدم أو البريد أو الهاتف.
 tm-lead-in-view = { $name }
 tm-row = { $name }. { $part }
@@ -3390,3 +3885,43 @@ apl-never-came = { $n ->
     [2] قُبل مرتين في { $year } ولم يحضر أيًّا منهما
    *[other] قُبل { $n } مرات في { $year } ولم يحضر أيًّا منها
 }
+leave-leave = مغادرة
+
+# P9.11 Public components
+cp-title = القطع
+cp-manage-title = القطع العامة
+cp-says = ما يملكه النادي لمشاريعك. اطلب من اللوجستيك للاستعارة.
+cp-count = { $n } في النادي
+cp-hidden = مخفية من القائمة العامة
+cp-manage = إدارة
+cp-add = أضف قطعة لا يملكها النادي
+cp-add-it = أضف
+cp-shown = تظهر في القائمة العامة
+cp-name = الاسم العام
+cp-note = ملاحظة عامة
+cp-nothing = لا قطعة باسم { $q }
+cp-nothing-body = اسأل اللوجستيك، قد يحصل النادي على واحدة.
+cp-spelling = تحقّق من الكتابة.
+cp-no-match = لا قطع مطابقة
+cp-error-title = لم تُحمَّل القطع
+cp-none = لا قطع بعد
+cp-none-body = سيظهر هنا ما يملكه النادي للمشاريع.
+cp-none-manage = تظهر عناصر المخزون هنا تلقائيًا.
+cp-offline = دون اتصال. هذه القائمة من { $at }.
+cp-not-saved = لم يُحفظ. كل ما كتبته ما زال هنا. أعد المحاولة. الخطأ { $code }
+
+# A field somebody adds: its kind, and what it says
+own-add = أضف حقلًا
+own-kinds = أنواع الحقول
+own-change = { $kind }، غيّر النوع
+own-text = نص
+own-number = رقم
+own-date = تاريخ
+own-link = رابط
+own-yesno = نعم أو لا
+own-choice = اختيار واحد
+own-day = اليوم
+own-answer = الإجابة
+own-choices = الاختيارات
+own-choice-n = الاختيار { $n }
+own-choice-add = أضف اختيارًا

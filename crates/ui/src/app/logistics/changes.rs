@@ -1,5 +1,5 @@
-//! What can be undone in Logistics: writing off, removing an item or an empty category,
-//! merging categories. Each shows at once, and is sent when its 6 seconds are over, or before
+//! What can be undone in Logistics: writing off, adding more, removing an item or an empty
+//! category, merging categories. Each shows at once, and is sent when its 6 seconds are over, or before
 //! something else is saved.
 
 use super::super::Nav;
@@ -10,7 +10,7 @@ use leptos::prelude::*;
 use std::future::Future;
 use std::pin::Pin;
 use wameedh_core::ErrorCode;
-use wameedh_supa::logistics::{Event, Happened, Inventory};
+use wameedh_supa::logistics::{Event, Happened, Inventory, ItemDraft};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Change {
@@ -19,6 +19,11 @@ enum Change {
         name: String,
         n: u32,
         why: String,
+    },
+    AddMore {
+        item: String,
+        name: String,
+        n: u32,
     },
     Remove {
         item: String,
@@ -41,6 +46,11 @@ fn apply(inv: &mut Inventory, c: &Change) {
         Change::WriteOff { item, n, .. } => {
             if let Some(i) = inv.items.iter_mut().find(|i| i.id == *item) {
                 i.total = i.total.saturating_sub(*n).max(i.lent);
+            }
+        }
+        Change::AddMore { item, n, .. } => {
+            if let Some(i) = inv.items.iter_mut().find(|i| i.id == *item) {
+                i.total += n;
             }
         }
         Change::Remove { item, .. } => inv.items.retain(|i| i.id != *item),
@@ -71,6 +81,10 @@ pub struct Changes {
     pub undo: Callback<u32>,
     pub merge: Callback<(String, String)>,
     pub remove_category: Callback<String>,
+    /// The loans' presses that were undone, by their id.
+    pub undone: RwSignal<Vec<String>>,
+    /// What was lent, taken back or pardoned, by its turn: saved already, undone by asking.
+    moves: RwSignal<Vec<(u32, String)>>,
     waiting: RwSignal<Vec<Waiting>>,
     turn: StoredValue<u32>,
     nav: Nav,
@@ -79,15 +93,19 @@ pub struct Changes {
 
 /// An item's own changes, made on its page and in its form.
 impl Changes {
-    pub fn write_off(&self, item: &str, n: u32, why: String) {
-        let Some((name, left)) = self.shown.with_untracked(|s| match s {
-            InventoryState::Ready(inv) => inv
-                .item(item)
-                .map(|i| (i.name.clone(), i.in_cabinet().saturating_sub(n))),
+    /// Its name, and how many of it are in the cabinet.
+    fn now(&self, item: &str) -> Option<(String, u32)> {
+        self.shown.with_untracked(|s| match s {
+            InventoryState::Ready(inv) => inv.item(item).map(|i| (i.name.clone(), i.in_cabinet())),
             _ => None,
-        }) else {
+        })
+    }
+
+    pub fn write_off(&self, item: &str, n: u32, why: String) {
+        let Some((name, here)) = self.now(item) else {
             return;
         };
+        let left = here.saturating_sub(n);
         let item = item.to_string();
         self.propose(
             Change::WriteOff {
@@ -105,12 +123,25 @@ impl Changes {
         );
     }
 
+    pub fn add_more(&self, item: String, n: u32) {
+        let Some((name, here)) = self.now(&item) else {
+            return;
+        };
+        let said = Notice::Added {
+            item: item.clone(),
+            name: name.clone(),
+            n,
+            here: here + n,
+        };
+        self.propose(Change::AddMore { item, name, n }, said);
+    }
+
     pub fn remove(&self, item: String, name: String) {
         let said = Notice::Removed { name: name.clone() };
         self.propose(Change::Remove { item, name }, said);
     }
 
-    /// The history with what was just written off on top.
+    /// The history with what was just written off or added on top.
     pub fn with_waiting(&self, item: &str, mut l: Vec<Event>) -> Vec<Event> {
         let by = self
             .nav
@@ -119,27 +150,74 @@ impl Changes {
             .with(|p| p.as_ref().map(|p| p.full_name.clone()));
         self.waiting.with(|w| {
             for w in w {
-                if let Change::WriteOff {
-                    item: of, n, why, ..
-                } = &w.change
+                let of_it = match &w.change {
+                    Change::WriteOff {
+                        item: of, n, why, ..
+                    } => Some((of, Happened::WrittenOff, n, Some(why.clone()))),
+                    Change::AddMore { item: of, n, .. } => Some((of, Happened::Added, n, None)),
+                    _ => None,
+                };
+                if let Some((of, kind, n, note)) = of_it
                     && of == item
                 {
                     l.insert(
                         0,
                         Event {
-                            kind: Happened::WrittenOff,
+                            kind,
                             n: *n,
                             was: None,
                             who: None,
-                            note: Some(why.clone()),
+                            note,
                             by: by.clone(),
                             on: crate::screens::tickets::today(),
+                            file: None,
                         },
                     );
                 }
             }
         });
         l
+    }
+
+    /// Something of the loans was saved: said, with its Undo for as long as the others.
+    pub fn moved(&self, notice: Notice, mv: String) {
+        self.turn.update_value(|n| *n += 1);
+        let turn = self.turn.get_value();
+        self.moves.update(|l| l.push((turn, mv)));
+        self.said.set(Some((notice, Some(turn))));
+        let said = self.said;
+        after_undo(
+            move || said.with_untracked(|s| s.as_ref().is_some_and(|(_, t)| *t == Some(turn))),
+            move || said.set(None),
+        );
+    }
+
+    /// Reads it all again.
+    pub async fn reread(self) {
+        self.read.run(()).await;
+    }
+
+    async fn undo_move(self, mv: String) {
+        let who = || {
+            let s = self.nav.account.session;
+            s.with_untracked(|s| s.as_ref().map(|s| s.user.id.clone()))
+        };
+        let was = who();
+        let got = match self.nav.account.server() {
+            Ok((supa, s)) => supa.undo_loan(&s, &mv).await,
+            Err(code) => Err(code),
+        };
+        if who() != was {
+            return;
+        }
+        match got {
+            Ok(()) => self.undone.update(|l| l.push(mv)),
+            Err(code) => {
+                let code = code.as_str().to_string();
+                self.said.set(Some((Notice::NotUndone { code }, None)));
+            }
+        }
+        self.read.run(()).await;
     }
 
     fn propose(&self, change: Change, notice: Notice) {
@@ -198,6 +276,13 @@ impl Changes {
                 Change::WriteOff { item, n, why, .. } => {
                     supa.write_off_item(&s, item, *n, why).await
                 }
+                Change::AddMore { item, n, .. } => {
+                    let more = ItemDraft {
+                        total: Some(*n),
+                        ..Default::default()
+                    };
+                    supa.add_to_item(&s, item, &more).await
+                }
                 Change::Remove { item, .. } => supa.remove_item(&s, item).await,
                 Change::Merge { category, into, .. } => {
                     supa.merge_item_category(&s, category, into).await
@@ -225,6 +310,8 @@ impl Changes {
     /// Another account is here.
     pub fn forget(&self) {
         self.waiting.set(Vec::new());
+        self.moves.set(Vec::new());
+        self.undone.set(Vec::new());
         self.said.set(None);
     }
 }
@@ -233,6 +320,7 @@ fn not_done(change: Change, code: ErrorCode) -> Notice {
     let code = code.as_str().to_string();
     match change {
         Change::WriteOff { item, name, .. } => Notice::NotWrittenOff { item, name, code },
+        Change::AddMore { item, name, .. } => Notice::NotAdded { item, name, code },
         Change::Remove { name, .. } | Change::RemoveCategory { name, .. } => {
             Notice::NotRemoved { name, code }
         }
@@ -254,14 +342,12 @@ pub fn start<F: Future<Output = ()> + 'static>(
         }
         now
     });
-    let undo = Callback::new(move |turn: u32| {
-        waiting.update(|l| l.retain(|w| w.turn != turn || w.sent));
-        said.set(None);
-    });
     let changes = Changes {
         shown: shown.into(),
         said,
-        undo,
+        undo: Callback::new(|_| ()),
+        undone: RwSignal::new(Vec::new()),
+        moves: RwSignal::new(Vec::new()),
         // Set just below: they need the rest.
         merge: Callback::new(|_| ()),
         remove_category: Callback::new(|_| ()),
@@ -280,6 +366,20 @@ pub fn start<F: Future<Output = ()> + 'static>(
         })
     };
     Changes {
+        undo: Callback::new(move |turn: u32| {
+            waiting.update(|l| l.retain(|w| w.turn != turn || w.sent));
+            said.set(None);
+            let mv = changes
+                .moves
+                .try_update(|l| {
+                    let at = l.iter().position(|(t, _)| *t == turn)?;
+                    Some(l.remove(at).1)
+                })
+                .flatten();
+            if let Some(mv) = mv {
+                leptos::task::spawn_local(changes.undo_move(mv));
+            }
+        }),
         merge: Callback::new(move |(category, into): (String, String)| {
             let (Some((name, n)), Some((to, m))) = (named(&category), named(&into)) else {
                 return;
@@ -343,6 +443,13 @@ mod tests {
         assert_eq!((inv.items[0].total, inv.items[0].in_cabinet()), (12, 9));
         apply(&mut inv, &off(50));
         assert_eq!(inv.items[0].in_cabinet(), 0, "never fewer than are lent");
+        let more = Change::AddMore {
+            item: "1".into(),
+            name: String::new(),
+            n: 4,
+        };
+        apply(&mut inv, &more);
+        assert_eq!((inv.items[0].total, inv.items[0].in_cabinet()), (7, 4));
         apply(
             &mut inv,
             &Change::Merge {
