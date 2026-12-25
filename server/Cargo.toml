@@ -22,6 +22,11 @@ base64 = "0.22"
 ring = "0.17"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "webp"] }
 lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "tokio1", "tokio1-rustls", "ring", "webpki-roots", "hostname"] }
+wameedh-draw = { path = "draw" }
+
+# The certificates' drawing is a crate of its own: only api/certificate.rs carries it.
+[workspace]
+members = ["draw"]
 
 [lib]
 name = "wameedh_server"
@@ -67,7 +72,15 @@ path = "api/account/delete-code.rs"
 name = "notify-email"
 path = "api/notify-email.rs"
 
+[[bin]]
+name = "certificate"
+path = "api/certificate.rs"
+
 [profile.release]
 codegen-units = 1
 lto = "fat"
 opt-level = 3
+
+# Typst is large; its own speed doesn't need the slowest build.
+[profile.release.package."*"]
+codegen-units = 16

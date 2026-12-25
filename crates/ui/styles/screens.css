@@ -1212,6 +1212,8 @@ button.handover-body { cursor: pointer; }
 .wm-loading { display: flex; flex-direction: column; }
 .wm-phone { padding: 0 var(--space-16) var(--space-24); }
 .wm-phone > .btn { inline-size: 100%; }
+/* The back arrow stands 28 in, the title 49 under it (79:1065, 80:831, 80:1035). */
+.wm-phone > .give-nav { margin-inline-start: calc(-1 * var(--space-12)); margin-block-end: calc(-1 * var(--space-12)); }
 .nw-form { display: contents; }
 /* P0.49 Give stars (abdallah, 16 Dec): How many, then a stepper of two 48 square
    secondary buttons with the count between them, 16 apart. */
@@ -2554,6 +2556,8 @@ button.lg-line:active { background: var(--raised); }
 .mw:not(.wm-phone) { padding: 28px var(--space-40) var(--space-40); }
 .mw > * { max-inline-size: 720px; }
 .mw-line { margin: 0; color: var(--copy); }
+[dir="rtl"] .mw-line[dir="auto"] { text-align: right; }
+.act-loading { gap: var(--space-16); }
 /* P2.02 the table (84:2753): 28 by 32 in, 16 between; its conditions in a card. */
 .apl-wide { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-16); padding: 28px var(--space-32) 0; box-sizing: border-box; overflow-y: auto; }
 .apl-wide > * { flex: none; }
@@ -2599,7 +2603,7 @@ button.lg-line:active { background: var(--raised); }
 .rs-list > * { flex: none; }
 .rs-top { display: flex; align-items: center; gap: var(--space-4); margin-block: -8px; margin-inline-start: calc(-1 * var(--space-12)); }
 .rs-sub { color: var(--muted); }
-.rs-hold { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
+.rs-hold { display: flex; min-block-size: 44px; align-items: center; justify-content: space-between; gap: var(--space-12); }
 .pc-main > .rs-message { flex: 1; min-inline-size: 0; box-sizing: border-box; padding: var(--space-24); background: var(--surface); display: flex; flex-direction: column; gap: var(--space-16); overflow-y: auto; }
 .pc-main > .rs-message > * { flex: none; }
 .rs-message textarea { min-block-size: 136px; field-sizing: content; }
@@ -2652,6 +2656,176 @@ button.lg-line:active { background: var(--raised); }
 .gr-form { display: flex; flex-direction: column; gap: var(--space-16); }
 :is(.gr-heading, .gr-mentor, .gr-link):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .gr-name:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--radius-control); }
+
+/* The certificate on screen (P4.01, P4.06): one point is --u, whatever its width. */
+.cert { position: relative; container-type: inline-size; aspect-ratio: 842 / 595; inline-size: 100%; }
+.cert-page, .cert-over { position: absolute; inset: 0; --u: calc(100cqw / 842); }
+.cert-page { overflow: hidden; }
+.cert-picture, .cert-paper { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.cert-zone { position: absolute; box-sizing: border-box; white-space: pre-wrap; overflow-wrap: anywhere; font-synthesis: none; }
+.cert-zone svg { display: block; inline-size: 100%; block-size: 100%; }
+.cert-name { display: inline-block; max-inline-size: 100%; overflow-wrap: normal; }
+.cert-image { object-fit: contain; }
+.cert-mark { -webkit-mask: url("logo/mark/wameedh-mark-white.svg") center / contain no-repeat; mask: url("logo/mark/wameedh-mark-white.svg") center / contain no-repeat; }
+
+/* P4.01 Certificate design (113:9895): the page 776 with the certificate 640 wide, the panel
+   400 beside it. */
+.cd { flex: 1; min-inline-size: 0; display: flex; align-items: stretch; }
+.cd p, .cd h1, .cd h2 { margin: 0; }
+.cd-main { flex: 1; min-inline-size: 0; box-sizing: border-box; padding: var(--space-32) var(--space-32) var(--space-24); display: flex; flex-direction: column; gap: var(--space-12); }
+.cd-head { display: flex; align-items: center; gap: var(--space-8); }
+.cd-of { color: var(--copy); }
+.cd-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); max-inline-size: 725px; min-block-size: 48px; }
+.cd-save { margin-inline-start: auto; }
+.cd-paper { inline-size: min(640px, 100%); flex: none; }
+.cd-loading { aspect-ratio: 842 / 595; background: var(--surface); }
+.cd-boxes .field { gap: var(--space-8); }
+.cd-no-label .field-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.cd-uploaded { inline-size: min(640px, 100%); }
+.cd-ways { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+/* As wide as the picture it is about (128:22885). */
+.cd-problem { inline-size: min(640px, 100%); max-inline-size: none; box-sizing: border-box; margin: 0; }
+.cd-failed { color: var(--error); }
+.cd-drop { box-sizing: border-box; flex: 1; max-block-size: 452px; min-block-size: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-12); padding: var(--space-24); border: 2px dashed var(--stroke); border-radius: var(--radius-card); text-align: center; }
+.cd-drop p { color: var(--copy); }
+.cd-over { border-color: var(--ink); background: var(--surface); }
+.cd-progress { inline-size: min(320px, 100%); block-size: 6px; border-radius: 3px; background: var(--raised); overflow: hidden; }
+.cd-progress span { display: block; block-size: 100%; background: var(--ink); }
+
+.cd-panel { flex: none; box-sizing: border-box; inline-size: 400px; padding: var(--space-20) var(--space-24); display: flex; flex-direction: column; gap: var(--space-8); }
+.cd-file { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); padding: var(--space-12) var(--space-16); border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--surface); }
+.cd-file-text { min-inline-size: 0; display: flex; flex-direction: column; }
+.cd-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cd-file-line { color: var(--copy); }
+.cd-part { padding-block: var(--space-24) var(--space-8); }
+/* The answers hug their words (113:9895). */
+.cd .choice { flex-wrap: wrap; }
+.cd .field:has(> .choice) > .field-label { color: var(--copy); }
+.cd .choice-option { flex: none; }
+.cd-panel .list-card .row { min-block-size: 49px; padding-block: var(--space-8); }
+.cd-phone .row-value { max-inline-size: 75%; }
+.cd-phone .give-nav { margin-inline-start: calc(-1 * var(--space-12)); margin-block-end: calc(-1 * var(--space-12)); }
+.cd-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8); }
+.cd-quiet { display: flex; flex-wrap: wrap; justify-self: start; align-self: flex-start; }
+.cd-hint { color: var(--muted); }
+.cd-field { block-size: auto; min-block-size: 48px; }
+.cd-field textarea { field-sizing: content; resize: none; padding-block: var(--space-12); max-block-size: 200px; }
+
+/* The frames over the page: dashed, the picked one in the light of the screen. */
+.cd-frame { position: absolute; box-sizing: border-box; border: 1px dashed var(--frame); --frame: color-mix(in srgb, var(--on-photo) 70%, transparent); }
+.cd-grab { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; padding: 0; border: 0; background: none; cursor: move; touch-action: none; }
+.cd-on { border: 1.5px solid var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); z-index: 1; }
+.cd-label { position: absolute; color: var(--frame); white-space: nowrap; pointer-events: none; max-inline-size: 180px; overflow: hidden; text-overflow: ellipsis; }
+.cd-beside { left: calc(100% + 10px); }
+.cd-above { bottom: calc(100% + 2px); left: 0; }
+.cd-on .cd-label { color: var(--accent); }
+.cd-second { position: absolute; inset-inline: 0; border-top: 1px dashed var(--accent); pointer-events: none; }
+.cd-handle { position: absolute; inline-size: 8px; block-size: 8px; box-sizing: border-box; border: 1.5px solid var(--accent); background: var(--on-photo); translate: -50% -50%; touch-action: none; }
+.cd-handle::after { content: ""; position: absolute; inset: -6px; }
+.cd-nw { left: 0; top: 0; cursor: nwse-resize; }
+.cd-n { left: 50%; top: 0; cursor: ns-resize; }
+.cd-ne { left: 100%; top: 0; cursor: nesw-resize; }
+.cd-w { left: 0; top: 50%; cursor: ew-resize; }
+.cd-e { left: 100%; top: 50%; cursor: ew-resize; }
+.cd-sw { left: 0; top: 100%; cursor: nesw-resize; }
+.cd-s { left: 50%; top: 100%; cursor: ns-resize; }
+.cd-se { left: 100%; top: 100%; cursor: nwse-resize; }
+
+.cd-bar { position: absolute; bottom: calc(100% + 6px); left: 0; display: flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-8); border: 1px solid var(--hairline); border-radius: var(--radius-control); background: var(--raised); color: var(--ink); white-space: nowrap; }
+.cd-tool { min-inline-size: 36px; block-size: 40px; padding: 0 var(--space-12); border: 0; border-radius: var(--radius-tag); background: none; color: var(--ink); cursor: pointer; }
+.cd-letter { padding: 0; font: 500 16px/24px var(--font-latin); }
+.cd-bold { font-weight: 600; }
+.cd-italic { font-style: italic; }
+.cd-underline { text-decoration: underline; }
+.cd-tool-on { background: var(--page); }
+
+.cd-phone { display: block; }
+.cd-phone .cd-main { padding: var(--space-4) var(--space-16) var(--space-24); gap: var(--space-16); }
+.cd-note { color: var(--copy); }
+.cd-name { inline-size: min(640px, 100%); }
+
+/* P4.10 Certificates, designs (124:22427): rows 110 high, the picture 120 wide. */
+.cs-main { gap: var(--space-12); }
+.cs-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); min-block-size: 48px; }
+.cs-list { border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--surface); overflow: hidden; }
+.cs-row { display: flex; align-items: center; gap: var(--space-16); inline-size: 100%; padding: var(--space-12) var(--space-16); border: 0; background: none; color: var(--ink); text-align: start; cursor: pointer; }
+.cs-row + .cs-row { border-block-start: 1px solid var(--hairline); }
+.cs-row:hover { background: var(--raised); }
+.cs-row:focus-visible { outline-offset: -2px; }
+.cs-row > svg { flex: none; color: var(--copy); }
+.cs-picture { flex: none; inline-size: 120px; pointer-events: none; }
+.cs-words { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+/* A name in English keeps its own order, on the page's side. */
+[dir="rtl"] :is(.cs-words > span, .cd-of) { text-align: right; }
+.cs-line { color: var(--copy); }
+.cd-phone .cs-picture { inline-size: 96px; }
+/* P2.06 Scanner (79:770): the camera edge to edge on a phone, 470 high; on PC 720 by 405 in
+   the card's radius (147:17841). Four white corners say where to hold the QR. */
+.sc-phone { padding: 0; gap: 0; }
+.sc-body { display: flex; flex-direction: column; gap: var(--space-16); }
+.sc-phone .sc-body { gap: 0; }
+.sc-body[hidden] { display: none; }
+.sc-phone .sc-body > .form-message { margin: var(--space-8) var(--space-16); }
+.sc-camera { position: relative; block-size: 405px; overflow: hidden; border-radius: var(--radius-control); background: var(--page); color: var(--on-photo); }
+.sc-phone .sc-camera { block-size: min(470px, 56dvh); border-radius: 0; }
+.sc-camera video { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.sc-camera > p { position: absolute; inset-block-start: var(--space-16); inset-inline: var(--space-16); margin: 0; }
+.sc-for { position: absolute; inset-block-start: 36px; inset-inline-start: var(--space-16); display: inline-flex; align-items: center; gap: var(--space-4); min-block-size: 48px; padding: 0; border: 0; border-radius: var(--radius-tag); background: none; color: inherit; font-family: inherit; cursor: pointer; }
+.sc-for:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sc-aim { position: absolute; inset: 0; margin: auto; inline-size: 240px; block-size: 240px; pointer-events: none; }
+.sc-aim i { position: absolute; inline-size: 32px; block-size: 32px; border: 0 solid currentColor; }
+.sc-aim i:nth-child(1) { inset: 0 auto auto 0; border-width: 1.5px 0 0 1.5px; }
+.sc-aim i:nth-child(2) { inset: 0 0 auto auto; border-width: 1.5px 1.5px 0 0; }
+.sc-aim i:nth-child(3) { inset: auto 0 0 auto; border-width: 0 1.5px 1.5px 0; }
+.sc-aim i:nth-child(4) { inset: auto auto 0 0; border-width: 0 0 1.5px 1.5px; }
+.sc-result { display: flex; flex-direction: column; gap: var(--space-8); padding-block-start: var(--space-20, 20px); }
+.sc-phone .sc-result { padding-inline: var(--space-20, 20px); }
+.sc:not(.sc-phone) .sc-result { padding-block-start: var(--space-4); }
+.sc-result p { margin: 0; color: var(--copy); }
+.sc-line { display: flex; align-items: flex-start; gap: var(--space-12); margin: 0; color: var(--ink); }
+.sc-line .icon { flex: none; margin-block-start: var(--space-4); }
+.sc-more, .sc-tools { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.sc-tools { padding-block-start: var(--space-16); }
+.sc-phone .sc-tools { padding-inline: var(--space-20, 20px); padding-block-end: var(--space-24); }
+.sc:not(.sc-phone) .sc-tools { padding-block-start: 0; }
+.sc-groups { display: flex; flex-direction: column; gap: var(--space-16); }
+.sc-groups h2, .sc-wait { margin: 0; }
+.sc-wait { color: var(--copy); }
+.sc-phone > .sc-groups, .sc-phone > .sc-wait, .sc-phone > .state-block { margin-inline: var(--space-16); }
+/* P2.07 (79:995) and P2.08 (79:1065): a person a row, the button or the chevron at its end. */
+.ci-list { margin: 0; padding: 0; list-style: none; }
+.ci-row { cursor: default; }
+.ci-row > .btn { flex: none; }
+.ci-line { color: var(--copy); }
+.dr-note { align-items: center; }
+.dr-note > span { flex: 1; min-inline-size: 0; }
+.at-row { display: block; }
+.at-row > .row { inline-size: 100%; }
+.at-row + .at-row > .row { border-block-start: 1px solid var(--hairline); }
+.at-views { overflow-x: auto; margin-block: calc(-1 * var(--space-8)); }
+.at-foot { align-self: flex-start; }
+.wm-phone:has(> .at-foot) { padding-block-end: 0; }
+.wm-phone > .at-foot { position: sticky; inset-block-end: 0; align-self: stretch; margin: auto calc(-1 * var(--space-16)) 0; padding: var(--space-12) var(--space-20, 20px) calc(var(--space-8) + env(safe-area-inset-bottom)); background: var(--page); border-block-start: 1px solid var(--hairline); }
+.at-foot > .btn { inline-size: 100%; }
+/* P2.09 Message (80:831), P2.10 Reminders (80:882), P2.11 its answer (80:922). */
+.wms-to { display: flex; flex-direction: column; gap: var(--space-8); }
+.wms-about { margin: 0; color: var(--muted); }
+.wms-sent { display: flex; flex-direction: column; gap: var(--space-24); margin-block-start: var(--space-24); }
+.wms-sent > h2 { margin: 0; color: var(--ink); }
+.wms-words { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rm-now > .btn { inline-size: 100%; }
+.rm-answers { display: flex; gap: var(--space-8); }
+.rm-answers > .btn { flex: 1; min-inline-size: 0; }
+.rm-change { display: flex; }
+/* P2.18 Email people (85:3009): the first name's line keeps its caption under it. */
+.em-ends .row-value { max-inline-size: calc(100% - 48px); }
+.em-first { display: flex; flex-direction: column; min-inline-size: 0; }
+.em-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
+.em-foot > .btn-primary { margin-inline-start: auto; }
+.apl-selected-end { display: flex; }
+/* P2.13 Workshop team (80:1035): the powers sit in a dialog, narrower than Give a title. */
+.tm-powers .give-power { grid-template-columns: minmax(0, 1fr) 64px 64px; min-block-size: 56px; }
+.tm-powers .give-power-head { min-block-size: 40px; }
 
 /* P7.09 Timetables: the year's strip, the week, the sheet */
 .tt > .tt-list { inline-size: 340px; }

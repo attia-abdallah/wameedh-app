@@ -83,9 +83,18 @@ set search_path = ''
 as $$
   select jsonb_build_object(
     'app_admin', app.is_app_admin((select auth.uid())),
-    'asked', app.ticket_gives((select auth.uid()), null, null),
+    'asked', app.ticket_gives((select auth.uid()), null, null)
+             or exists (select 1 from public.workshop_team m where m.person = (select auth.uid())),
     'contacts', app.opens_contacts((select auth.uid())),
     'timetables', app.edits_timetable(null, null),
+    'some', coalesce((
+      select jsonb_agg(p.key order by p.sort) from public.powers p
+       where p.per_event and (
+         exists (select 1 from public.person_powers pp
+                  where pp.person = (select auth.uid()) and pp.event is not null and pp.power = p.key)
+         or exists (select 1 from app.title_powers_of((select auth.uid())) x
+                     where x.event is not null and x.power = p.key and (x.can_view or x.can_edit))
+         or exists (select 1 from public.workshop_team m where m.person = (select auth.uid()) and m.lead))), '[]'::jsonb),
     'powers', coalesce(jsonb_object_agg(p.key, jsonb_build_object(
       'view', app.holds((select auth.uid()), p.key, false, null),
       'edit', app.holds((select auth.uid()), p.key, true, null))), '{}'::jsonb))

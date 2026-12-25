@@ -8,11 +8,16 @@
 //! doesn't answer is its own. A section takes only the ones started before it.
 
 mod account_pages;
+mod activity;
 mod applications;
 mod audit;
+mod certificates;
 mod club;
+mod coming;
 mod contacts;
+mod door;
 mod editor;
+mod email_people;
 mod finder;
 mod folders;
 mod form_pictures;
@@ -23,6 +28,7 @@ mod logistics;
 mod manage;
 mod managed;
 mod media;
+mod messages;
 mod my_loans;
 mod my_pictures;
 mod nav;
@@ -33,9 +39,11 @@ mod person;
 mod places;
 mod powers;
 mod questions;
+mod reminders;
 mod results;
 mod schedule;
 mod settings;
+mod team;
 mod timetables;
 mod workshops;
 mod years;
@@ -64,6 +72,14 @@ struct Sections {
     managed: managed::Section,
     results: results::Section,
     groups: groups::Section,
+    certificates: certificates::Section,
+    door: door::Section,
+    messages: messages::Section,
+    reminders: reminders::Section,
+    team: team::Section,
+    activity: activity::Section,
+    coming: coming::Section,
+    emails: email_people::Section,
     people: people::Section,
     club: club::Section,
     contacts: contacts::Section,
@@ -225,9 +241,25 @@ pub fn AppShell(
     let media = media::start(nav, workshops, people, settings);
     let my_pictures = my_pictures::start(nav, workshops, media);
     let results = results::start(nav);
-    let applications = applications::start(nav, results);
+    let emails = email_people::start(nav);
+    let applications = applications::start(nav, results, emails);
     let groups = groups::start(nav, applications);
-    let managed = managed::start(nav, applications, results, groups);
+    let certificates = certificates::start(nav);
+    let door = door::start(nav);
+    let messages = messages::start(nav);
+    let reminders = reminders::start(nav);
+    let team = team::start(nav);
+    let activity = activity::start(nav);
+    let coming = coming::start(nav, results.emails);
+    let managed = managed::start(
+        nav,
+        applications,
+        results,
+        groups,
+        certificates,
+        door,
+        (messages, reminders, coming, team, activity),
+    );
     let editor = editor::start(nav, people, managed, groups);
     let powers = powers::start(nav, people);
     let years = years::start(nav, people, powers);
@@ -261,6 +293,14 @@ pub fn AppShell(
         managed,
         results,
         groups,
+        certificates,
+        door,
+        messages,
+        reminders,
+        team,
+        activity,
+        coming,
+        emails,
         my_loans,
         editor,
         powers,
@@ -275,6 +315,7 @@ pub fn AppShell(
 
     view! {
     <MediaExport ex=media.ex on_start=media.ex_start />
+        {reminders.sheet.run(true)}
         {move || account.standing.get().map(|st| view! {
             <StandingScreen standing=st pc=nav.pc on_done=account_pages.standing_done />
         })}
@@ -416,6 +457,12 @@ pub fn AppShell(
                             <Show when=move || nav.tab.get() == TabId::Manage && nav.phone_tool.get() == Some(Tool::Logistics)>
                                 {logistics.screen.run(true)}
                             </Show>
+                            <Show when=move || nav.tab.get() == TabId::Manage && nav.phone_tool.get() == Some(Tool::Certificates)>
+                                {certificates.section.run(true)}
+                            </Show>
+                            <Show when=move || nav.tab.get() == TabId::Manage && nav.phone_tool.get() == Some(Tool::CheckIn)>
+                                {door.section.run(true)}
+                            </Show>
                         </PhoneShell>
                 </Show>
                 </Show>
@@ -459,6 +506,12 @@ pub fn AppShell(
                         <Show when=move || nav.pc_section.get() == "logistics">
                             {logistics.screen.run(false)}
                         </Show>
+                        <Show when=move || nav.pc_section.get() == "certificates">
+                            {certificates.section.run(false)}
+                        </Show>
+                        <Show when=move || nav.pc_section.get() == "checkin">
+                            {door.section.run(false)}
+                        </Show>
                         <Show when=move || nav.pc_section.get() == "people" && powers.powers_open.get()>
                             {powers.powers_screen.run(false)}
                         </Show>
@@ -501,11 +554,21 @@ fn workshop_management(all: Sections, phone: bool) -> impl IntoView {
         managed,
         results,
         groups,
+        certificates,
+        door,
+        messages,
+        reminders,
+        team,
+        activity,
+        coming,
+        emails,
         editor,
         ..
     } = all;
     let shown = Memo::new(move |_| {
-        if applications.open.with(Option::is_some) {
+        if emails.open.with(Option::is_some) {
+            11
+        } else if applications.open.with(Option::is_some) {
             0
         } else if results.open.with(Option::is_some) {
             3
@@ -513,6 +576,23 @@ fn workshop_management(all: Sections, phone: bool) -> impl IntoView {
             2
         } else if groups.open.with(Option::is_some) {
             4
+        } else if certificates
+            .open
+            .with(|o| matches!(o, Some(certificates::About::Workshop(_))))
+        {
+            5
+        } else if door.open.with(Option::is_some) && !door.from_list.get() {
+            6
+        } else if messages.open.with(Option::is_some) {
+            7
+        } else if reminders.open.with(Option::is_some) {
+            8
+        } else if team.open.with(Option::is_some) {
+            9
+        } else if activity.open.with(Option::is_some) {
+            10
+        } else if coming.open.with(Option::is_some) {
+            12
         } else if managed.open.with(Option::is_some) {
             1
         } else {
@@ -524,6 +604,14 @@ fn workshop_management(all: Sections, phone: bool) -> impl IntoView {
         1 => managed.screen.run(phone),
         3 => results.screen.run(phone),
         4 => groups.screen.run(phone),
+        5 => certificates.screen.run(phone),
+        6 => door.screen.run(phone),
+        7 => messages.screen.run(phone),
+        8 => reminders.screen.run(phone),
+        9 => team.screen.run(phone),
+        10 => activity.screen.run(phone),
+        11 => emails.screen.run(phone),
+        12 => coming.screen.run(phone),
         _ => editor.wm_screen.run(phone),
     }
 }

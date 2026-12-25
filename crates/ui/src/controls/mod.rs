@@ -35,7 +35,7 @@ pub use code_field::{CODE_LENGTH, CodeField};
 pub use icon_button::IconButton;
 pub use list_row::{ListCard, ListRow, RowEnd};
 pub use logo::{Lockup, SmallMark};
-pub use menu::ChoiceMenu;
+pub use menu::{ChoiceMenu, OwnChoice};
 pub use palette::{CommandPalette, PaletteGroup, PaletteItem, use_ctrl_k};
 pub use search_field::SearchField;
 pub use section_header::SectionHeader;

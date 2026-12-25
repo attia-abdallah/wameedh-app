@@ -599,6 +599,9 @@ pub struct MyApplication {
     /// On the waiting list, from 1.
     #[serde(default)]
     pub place: Option<u32>,
+    /// Their own seat went to someone else, since they couldn't come.
+    #[serde(default)]
+    pub freed: bool,
     /// Applications are open.
     #[serde(default)]
     pub open: bool,
@@ -639,6 +642,43 @@ pub struct ManagedWorkshop {
     /// None without the power to see them.
     #[serde(default)]
     pub applications: Option<Applied>,
+    /// Who came last time; none without the power to see it.
+    #[serde(default)]
+    pub attendance: Option<Came>,
+    /// The person may read its messages and its reminders.
+    #[serde(default)]
+    pub messages: bool,
+    #[serde(default)]
+    pub reminders: Option<Reminds>,
+    /// The person may see who comes (P2.12).
+    #[serde(default)]
+    pub answers: bool,
+    /// How many run it (P2.13).
+    #[serde(default)]
+    pub team: Option<u32>,
+    /// The person may read what was done in it (P2.17).
+    #[serde(default)]
+    pub activity: bool,
+    /// The person may edit the workshop.
+    #[serde(default)]
+    pub edits: bool,
+}
+
+/// The reminders that go by themselves.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(default)]
+pub struct Reminds {
+    pub day: bool,
+    pub hour: bool,
+}
+
+/// The last session someone was marked in, and how many came.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(default)]
+pub struct Came {
+    /// 0: nothing yet.
+    pub n: u32,
+    pub present: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]

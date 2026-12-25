@@ -19,11 +19,9 @@ use crate::icons::{Icon, IconView};
 use crate::screens::people::title_name;
 use crate::session::Account;
 
-/// The QR as one SVG path, a unit per module, no quiet zone (the plate is the margin).
-pub fn qr_svg(text: &str) -> String {
-    let Ok(code) = QrCode::new(text.as_bytes()) else {
-        return String::new();
-    };
+/// How many modules wide the QR is, and one SVG path with a unit square per dark one.
+pub fn qr_path(text: &str) -> Option<(usize, String)> {
+    let code = QrCode::new(text.as_bytes()).ok()?;
     let w = code.width();
     let mut d = String::new();
     for (i, c) in code.to_colors().into_iter().enumerate() {
@@ -31,6 +29,14 @@ pub fn qr_svg(text: &str) -> String {
             d.push_str(&format!("M{} {}h1v1h-1z", i % w, i / w));
         }
     }
+    Some((w, d))
+}
+
+/// The same as a picture, no quiet zone (the plate is the margin).
+pub fn qr_svg(text: &str) -> String {
+    let Some((w, d)) = qr_path(text) else {
+        return String::new();
+    };
     format!(
         "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 {w} {w}\" shape-rendering=\"crispEdges\" role=\"img\"><path d=\"{d}\" fill=\"#0b1018\"/></svg>"
     )
@@ -125,7 +131,8 @@ pub fn MemberCard(
     on_qr: Option<Callback<()>>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
-    let qr = move || qr_svg(&number.get());
+    let account = expect_context::<Account>();
+    let qr = move || qr_svg(&account.qr().unwrap_or_else(|| number.get()));
     let plate = move || match on_qr {
         Some(cb) => view! {
             <button type="button" class="card-plate card-plate-button"
@@ -220,6 +227,7 @@ pub fn QrFullScreen(
     #[prop(into)] number: Signal<String>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
+    let account = expect_context::<Account>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
     let _esc = window_event_listener(leptos::ev::keydown, move |e| {
         if e.key() == "Escape" {
@@ -229,7 +237,7 @@ pub fn QrFullScreen(
     view! {
         <Show when=move || open.get()>
             <div class="qr-full" role="dialog" aria-modal="true" aria-label=move || number.get()>
-                <div class="qr-full-plate"><span class="card-qr" inner_html=move || qr_svg(&number.get())></span></div>
+                <div class="qr-full-plate"><span class="card-qr" inner_html=move || qr_svg(&account.qr().unwrap_or_else(|| number.get()))></span></div>
                 <p class="qr-full-number">{number}</p>
                 <p class="qr-full-name t-body">{name}</p>
                 <Button label=tr("card-close") kind=ButtonKind::Secondary

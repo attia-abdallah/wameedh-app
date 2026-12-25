@@ -1,7 +1,12 @@
 //! A published workshop in Workshop management (P2.01): reading what there is to manage, the
 //! device's copy, and the way to its applications and its editor.
 
-use super::{Nav, Screen, applications, groups, results};
+use super::{
+    Nav, Screen, activity, applications, certificates, coming, door, groups, messages, reminders,
+    results, team,
+};
+use crate::screens::door::View;
+use crate::screens::shell::use_pc;
 use crate::screens::workshop_manage::{ManageState, WorkshopManage};
 use crate::shared::kept::{kept, shown_or_kept};
 use leptos::prelude::*;
@@ -24,6 +29,16 @@ pub fn start(
     applications: applications::Section,
     results: results::Section,
     groups: groups::Section,
+    certificates: certificates::Section,
+    door: door::Section,
+    // What goes out to its people.
+    (messages, reminders, coming, team, activity): (
+        messages::Section,
+        reminders::Section,
+        coming::Section,
+        team::Section,
+        activity::Section,
+    ),
 ) -> Section {
     let Nav {
         account, offline, ..
@@ -79,7 +94,12 @@ pub fn start(
     // Back from its applications or results, or online again: the numbers may have changed.
     Effect::new(move |was: Option<(bool, bool)>| {
         let now = (
-            applications.open.with(Option::is_some) || results.open.with(Option::is_some),
+            applications.open.with(Option::is_some)
+                || results.open.with(Option::is_some)
+                || door.open.with(Option::is_some)
+                || reminders.open.with(Option::is_some)
+                || coming.open.with(Option::is_some)
+                || team.open.with(Option::is_some),
             offline.get(),
         );
         if was.is_some_and(|w| w.0 && !now.0 || w.1 && !now.1) {
@@ -88,12 +108,26 @@ pub fn start(
         now
     });
     let opened = move || open.get_untracked();
+    let pc = use_pc();
+    let to_door = move |v: View| {
+        door.from_list.set(false);
+        door.open_for.run(opened().map(|o| (o.0, v)));
+    };
     let screen = Screen::new(move |phone| {
         view! {
             <WorkshopManage state=state offline=offline loaded_at=loaded_at phone=phone
                 name=Signal::derive(move || open.get().map(|o| o.1).unwrap_or_default())
                 on_applications=Callback::new(move |()| applications.open_for.run(opened().map(|o| o.0)))
                 on_groups=Callback::new(move |()| groups.open_for.run(opened().map(|o| o.0)))
+                sees_design=Signal::derive(move || account.powers.with(|p| p.sees("certificate_designs")))
+                on_design=Callback::new(move |()| certificates.open_for.run(opened().map(|o| super::certificates::About::Workshop(o.0))))
+                on_check_in=Callback::new(move |()| to_door(if pc.get_untracked() { View::Hand } else { View::Scan }))
+                on_attendance=Callback::new(move |()| to_door(View::Attendance))
+                on_message=Callback::new(move |()| messages.open_for.run(opened().map(|o| o.0)))
+                on_reminders=Callback::new(move |()| reminders.open_for.run(opened().map(|o| o.0)))
+                on_coming=Callback::new(move |()| coming.open_for.run(opened().map(|o| o.0)))
+                on_team=Callback::new(move |()| team.open_for.run(opened().map(|o| o.0)))
+                on_activity=Callback::new(move |()| activity.open_for.run(opened().map(|o| o.0)))
                 on_results=Callback::new(move |()| results.open_for.run(opened().map(|o| o.0)))
                 on_edit=Callback::new(move |()| {
                     let name = state.with_untracked(|s| match s {

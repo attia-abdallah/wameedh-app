@@ -1,0 +1,12 @@
+{
+  "zones": [
+    { "id": "mark", "kind": "mark", "x": 64, "y": 56, "w": 131.4, "h": 200, "colour": "#0B1422" },
+    { "id": "name", "kind": "name", "inset": 0, "x": 260, "y": 150, "w": 540, "h": 106, "font": "plex_sans", "weight": 500, "size": 48, "colour": "#0B1422", "align": "start", "long": "two", "leading": 110, "smallest": 32 },
+    { "id": "line", "kind": "text", "inset": 0, "x": 260, "y": 219, "w": 540, "h": 64, "font": "plex_sans", "weight": 500, "size": 24, "colour": "#3E4C5E", "align": "start", "leading": 133.3, "follows": true, "runs": [{ "text": "took part in {workshop}, {month}" }] },
+    { "id": "rule", "kind": "rule", "x": 260, "y": 360, "w": 200, "h": 1, "colour": "#DCE1E8" },
+    { "id": "president", "kind": "text", "inset": 0, "x": 260, "y": 368, "w": 400, "h": 24, "font": "plex_sans", "weight": 500, "size": 16, "colour": "#0B1422", "align": "start", "leading": 150, "runs": [{ "text": "{president}" }] },
+    { "id": "of", "kind": "text", "inset": 0, "x": 260, "y": 390, "w": 400, "h": 20, "font": "plex_sans", "weight": 400, "size": 14, "colour": "#3E4C5E", "align": "start", "leading": 142.9, "runs": [{ "text": "President of Wameedh" }] },
+    { "id": "qr", "kind": "qr", "x": 690, "y": 460, "w": 82, "h": 82, "colour": "#0B1422" },
+    { "id": "code", "kind": "code", "inset": 0, "x": 631, "y": 548, "w": 200, "h": 16, "font": "plex_sans", "weight": 400, "size": 12, "colour": "#3E4C5E", "align": "centre", "leading": 133.3 }
+  ]
+}

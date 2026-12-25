@@ -6,7 +6,7 @@ use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
-use wameedh_supa::workshops::{Applied, ManagedWorkshop};
+use wameedh_supa::workshops::{Applied, Came, ManagedWorkshop, Reminds};
 
 use crate::app::Ui;
 use crate::controls::{IconButton, ListCard, ListRow, RowEnd};
@@ -92,6 +92,28 @@ pub fn results_line(lang: Lang, p: Applied) -> String {
     )
 }
 
+/// "A day before and an hour before each session".
+pub fn reminds_line(lang: Lang, r: Reminds) -> String {
+    let key = match (r.day, r.hour) {
+        (true, true) => "rm-line-both",
+        (true, false) => "rm-line-day",
+        (false, true) => "rm-line-hour",
+        (false, false) => "rm-line-none",
+    };
+    t(lang, key, None)
+}
+
+/// "Session 1: 21 present", or that nobody was marked yet.
+pub fn came_line(lang: Lang, c: Came) -> String {
+    if c.n == 0 {
+        return t(lang, "mw-came-none", None);
+    }
+    let mut a = FluentArgs::new();
+    a.set("n", c.n.to_string());
+    a.set("present", c.present);
+    t(lang, "mw-came", Some(&a))
+}
+
 #[component]
 pub fn WorkshopManage(
     /// Known from the list before the rest is read; empty from an address.
@@ -103,6 +125,22 @@ pub fn WorkshopManage(
     on_applications: Callback<()>,
     on_groups: Callback<()>,
     on_results: Callback<()>,
+    /// P2.06 and P2.07, then P2.08.
+    on_check_in: Callback<()>,
+    on_attendance: Callback<()>,
+    /// P2.09 and P2.10.
+    on_message: Callback<()>,
+    on_reminders: Callback<()>,
+    /// P2.12.
+    on_coming: Callback<()>,
+    /// P2.13.
+    on_team: Callback<()>,
+    /// P2.17.
+    on_activity: Callback<()>,
+    /// Its certificate design (P4.01), with the power to see designs.
+    #[prop(into)]
+    sees_design: Signal<bool>,
+    on_design: Callback<()>,
     on_edit: Callback<()>,
     on_retry: Callback<()>,
     on_back: Callback<()>,
@@ -136,7 +174,35 @@ pub fn WorkshopManage(
                     {w.applications.map(|_| view! {
                         <ListRow title=t(lang, "gr-title", None) end=RowEnd::Chevron on_click=on_groups />
                     })}
-                    <ListRow title=t(lang, "mw-edit", None) end=RowEnd::Chevron on_click=on_edit />
+                    {w.attendance.map(|c| view! {
+                        <ListRow title=t(lang, "tool-checkin", None) end=RowEnd::Chevron on_click=on_check_in />
+                        <ListRow title=t(lang, "dr-attendance", None) caption=came_line(lang, c) end=RowEnd::Chevron on_click=on_attendance />
+                    })}
+                    {w.messages.then(|| view! {
+                        <ListRow title=t(lang, "wms-row", None) end=RowEnd::Chevron on_click=on_message />
+                    })}
+                    {w.reminders.map(|r| view! {
+                        <ListRow title=t(lang, "rm-title", None) caption=reminds_line(lang, r) end=RowEnd::Chevron on_click=on_reminders />
+                    })}
+                    {(w.answers && w.next.is_some()).then(|| view! {
+                        <ListRow title=t(lang, "wc-title", None) end=RowEnd::Chevron on_click=on_coming />
+                    })}
+                    {sees_design.get().then(|| view! {
+                        <ListRow title=t(lang, "cd-title", None) end=RowEnd::Chevron on_click=on_design />
+                    })}
+                    {w.team.map(|n| {
+                        let mut a = FluentArgs::new();
+                        a.set("n", n);
+                        view! {
+                            <ListRow title=t(lang, "tm-title", None) caption=t(lang, "tm-count", Some(&a)) end=RowEnd::Chevron on_click=on_team />
+                        }
+                    })}
+                    {w.edits.then(|| view! {
+                        <ListRow title=t(lang, "mw-edit", None) end=RowEnd::Chevron on_click=on_edit />
+                    })}
+                    {w.activity.then(|| view! {
+                        <ListRow title=t(lang, "act-title", None) end=RowEnd::Chevron on_click=on_activity />
+                    })}
                 </ListCard>
             }
             .into_any(),
@@ -188,6 +254,20 @@ pub fn ManagePreview(state: String) -> impl IntoView {
                 room: Some("A103".into()),
             }),
             last: Some("2026-12-22".into()),
+            attendance: match k {
+                "editonly" => None,
+                "none" => Some(Came { n: 0, present: 0 }),
+                _ => Some(Came { n: 1, present: 21 }),
+            },
+            activity: true,
+            answers: k != "editonly",
+            team: Some(if k == "none" { 0 } else { 4 }),
+            edits: true,
+            messages: k != "editonly",
+            reminders: (k != "editonly").then_some(Reminds {
+                day: true,
+                hour: true,
+            }),
             applications: match k {
                 "editonly" => None,
                 "none" => Some(Applied {
@@ -211,7 +291,8 @@ pub fn ManagePreview(state: String) -> impl IntoView {
     let screen = view! {
         <WorkshopManage name=name state=now offline=Signal::stored(offline)
             loaded_at=Signal::stored(Some("09:40".to_string()))
-            on_applications=nothing on_groups=nothing on_results=nothing on_edit=nothing on_retry=nothing on_back=nothing phone=!pc />
+            on_applications=nothing on_groups=nothing on_results=nothing on_check_in=nothing on_attendance=nothing on_message=nothing on_reminders=nothing on_coming=nothing on_team=nothing on_activity=nothing
+            sees_design=Signal::stored(state != "editonly") on_design=nothing on_edit=nothing on_retry=nothing on_back=nothing phone=!pc />
     };
     if !pc {
         return screen.into_any();
@@ -249,6 +330,13 @@ mod tests {
                 waiting: 4,
                 to_send: 28,
             }),
+            attendance: None,
+            messages: false,
+            reminders: None,
+            answers: false,
+            team: None,
+            activity: false,
+            edits: false,
         }
     }
 

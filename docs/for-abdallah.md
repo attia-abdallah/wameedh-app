@@ -2,6 +2,29 @@
 
 Everything that waits for you, and every decision taken while you were away. Each decision also sits in its decision note; this page only gathers them. Strike a line when it's done.
 
+## Where things stand, and questions for you (25 Dec, evening), to review
+**Questions.** Nothing waits for them: I go with the choice written here until you say otherwise (you, 25 Dec: "go with best what u think according to all rest of the app").
+- **Finding an item to lend:** you said it could be a little better, not what bothers you. Too much typing? Results that look alike? Something else? **My choice:** the same search as the rest of the app, with each result easy to tell from the next one (photo, code, how many are in the cabinet), typing mistakes forgiven, and the list staying open to add several. Details in "Loans and Timetables" below.
+- **Inbox:** do you want to delete a note, or mark everything as read? Figma has neither. **My choice:** not built.
+- **See status:** the 8 cases left and their texts, in the table further down. **My choice:** they stay as written there.
+
+**Live, with their database changes:** Applications, Results to send, Groups, Secretary, Timetables, Loans and the rest of Logistics. Ayoub's 25 loans came over intact, and the club has added 3 of its own since.
+
+**Live since 25 Dec, evening, after every test passed:**
+- Inbox, My schedule and Who's free.
+- Export asks first in every list: who, what appears, PDF or CSV.
+- Workshop teams can borrow in Lend. No team has people in it yet, so none shows for now.
+
+**A rare crash, fixed, live with the next push:** leaving a group's week in Timetables the instant it opened stopped the app. My schedule and the app's menus had the same weakness.
+
+**Nearly live:** phase 2 (check-in, attendance, messages, reminders, who’s coming, workshop team, activity, emails) and the certificate designs. Every page is compared with Figma.
+
+**A freeze, found before it reached you:** opening "Who’s coming" stopped the app. The full click test caught it. Fixed, and from now on the test names a frozen page after 30 seconds instead of waiting for it.
+
+**Being built:** your points on Loans and Timetables, each one in "Loans and Timetables" below. You saw no groups under L1 because no level has a group yet: you will add them in Timetables, and they show in the profile too.
+
+**Waiting:** a few small Figma drawings, such as the scanner's group choice in Arabic. Figma isn't loading our IBM Plex font right now.
+
 ## Learning space (phase 3): decided before it is drawn (25 Dec, change any)
 - **A late hand-in** says "Handed in late" with its date, for the person and for whoever checks it. Plain words, no colour.
 - **A team task:** whoever makes it chooses "One for the team" or "One each". One for the team by default.
@@ -24,6 +47,7 @@ You: "honestly the look of how you did things is excellent too it looks amazing 
 - **The receipt gets the club's look** ("not good looking no our logo no identity"): the same page as the new PDFs. It was the only one left out.
 - **A back arrow on someone's loans.** It was missing, against our own rule. The rule now says it for every page, pane, step and menu (design rules, 18.2).
 - **Finding an item, a little better** ("i like it but i feel it can be made a liiiil bit better"): you didn't say what, so this is my guess, tell me what bothers you: the photo, the code and how many are in the cabinet on each row, what was typed in bold, a small typing mistake still finds it, arrows and Enter on PC, and the list stays open to add several.
+- **Shown on the public list, from the item itself** (you, 25 Dec, evening: "from the component when u open it to be able to select on or not the shown on the public list"): a switch on the item's page, for whoever may change the public list. The item keeps its public name and note. It goes out with the Loans points, in the same push.
 - Kept as they are, since you like them: the full history, linking to an account.
 
 **Timetables** (the operations agent, right after the Inbox)
@@ -39,7 +63,7 @@ You: "honestly the look of how you did things is excellent too it looks amazing 
 - **Not built, because Figma doesn't draw it:** deleting a note, and marking everything as read. Tell me if you want them.
 - **Still missing in Figma:** a note open on a phone, the Inbox when signed out, older notes loading or failing, and the words of most kinds of notes. Built with the app's usual states.
 - **Changed in Figma:** My schedule and Who's free had boxes to switch views, now plain words (your rule of 23 Dec); arrows to change week; leftover French corrected. The Secretary panels on PC got their close button, and My schedule on PC its back arrow.
-- **Later, with phase 2:** a note asking "are you coming?" will open the answer itself. For now it opens the workshop.
+- **A note asking "are you coming?"** opens the answer itself (goes live with phase 2; until then it opens the workshop).
 - **Not tried yet:** with the real server and real notes.
 
 ## Ayoub's stock is in our app (you, 24 Dec: "download it fully adapt it to our app and upload it in our app")
@@ -73,7 +97,8 @@ Manage, Secretary: what the club hands in to the school, and what it answers (P7
 
 ## Your review of 24 Dec, evening
 - **Applications and Results to send felt off** ("something feels off abt them"). Two things broke your own rule of 23 Dec (views of one page are plain words, no boxes; the rest goes behind one ⋯). Changed: Applications has Add someone and one ⋯ (Select several, Export); the other layout is one word, Table or One by one; Results' three groups are words with a line under the one shown. Results is redrawn in Figma (24 Dec, all languages and both themes, with the new words). **To redraw in Figma:** Applications, with its + and ⋯.
-- **Still missing on an application, from the vision (6.4, 6.6, 7.8):** if the person came to the workshops they were accepted to (comes with attendance, P2.08), and if they're free at that time (comes with Timetables, P7.09).
+- **If they came before (built 25 Dec, goes out with attendance):** each application says "Arduino first steps: came to 2 of 2", or "accepted, absent". Someone accepted this year who came to none gets a quiet line in the list: "Accepted twice in 2026, came to neither". It never decides anything and doesn't move them in the list. Absences with a reason don't count, nor sessions where nobody took attendance. French is written without "venu" or "venue" (Figma had "venue à aucune").
+- **Still missing on an application, from the vision (6.4, 6.6, 7.8):** if they're free at that time (comes with Timetables, P7.09).
 - **PDF exports are ugly** ("they don't have the club logo, they don't follow our identity"): one look for every list, on the club's own page (logo, title, aligned columns, page numbers). Drawn and written with Loans; every other export must use it too: applications, contacts, Secretary, media, inventory.
 - **Choosing what a PDF has** (you: "i select which items load, and also which informations to include, like the pic"): yes, one export window for every list. You tick the rows, tick what to include (the picture, numbers, notes), then PDF or CSV. It remembers what you include. The logistics agent makes it from the one it had for the inventory; then Contacts, Secretary, Media and Applications use it. **You, 24 Dec: yes, build it.** It opens over the page, not as a page of its own. A click outside it, Esc and Cancel do the same thing; if you had changed something, it asks before closing.
 - **Export in every list asks first now** (you, 25 Dec: "i just saw export in ppl autmatically do it in csv i don't see option for pdf"): built. People, Past years, Applications, Contacts, Secretary and Timetables open the same window as Logistics: which rows, what appears, PDF or CSV. A long list of columns starts with the ones that fit a page (Contacts: notes, who added them and so on wait to be ticked). In Applications, the answers are one tick for all the questions; ticking them one by one is possible if you want it. The PDF has the club's look everywhere. To see: Export on `#people-full`, `#past-full`, and Export behind ⋯ on `#applications-full`, `#contacts-full`, `#papers-full`, `#timetables-full`.
@@ -89,7 +114,7 @@ Workshop management, a published workshop, Applications (P2.01 to P2.04), and th
 - **Accepting more than the seats** is allowed, with a line that says it: "Accepting 6 makes 30 for 24 seats."
 - **Nobody hears of a decision yet.** It is kept, and marked "They don't know yet", until the results are sent. Sending them (P2.19) comes next, so for now a decision changes nothing on the applicant's side except "Reviewed".
 - **Decisions I took, change any:** "To review" where Figma said "Waiting (37)", since "Waiting list" is something else; whoever may edit a workshop's applications decides, and so does who created it; an answer the form flags puts the person last with "One of the answers was flagged by the form"; what a person wrote in a decline's note is for the reviewers only.
-- **Not there yet:** the files people sent with their form show by name but can't be opened by reviewers; "Message" beside the ticked people comes with messages (P2.09); "Workshops before" names the workshops, and how many sessions they attended comes with attendance (P2.08).
+- **Not there yet:** the files people sent with their form show by name but can't be opened by reviewers; "Message" beside the ticked people comes with messages (P2.09).
 
 ## Results to send (24 Dec, P2.19): built, to review
 - **Decisions wait until you send them.** A workshop's page gets "Results to send": who is accepted, on the waiting list and not accepted, with one message for each group. Turn "Hold results" off and each decision is told as soon as it is made.
@@ -113,6 +138,123 @@ Workshop management, a published workshop, Groups. It works the way you approved
 - **Add a group** opens the workshop's editor, where a group's room, seats and times already are.
 - **Someone who is no longer accepted** leaves their group by themselves.
 - **Not there yet:** instructors under each group (their editor comes with the workshop team, P2.13), and people seeing their own group and team in the app.
+
+## Check-in and attendance (25 Dec, P2.06, P2.07, P2.08): built, to review
+Workshop management, a published workshop, Check-in or Attendance; also Check-in in Manage, which lists the workshops.
+- **Scanning** works with no connection, as you wanted for an amphitheatre with dead Wi-Fi. The phone keeps the list, checks the QR itself, and sends the check-ins once it is back online.
+- **The QR changed.** It held only the member number, which anyone can read on a card and copy. It now holds a secret too, one per person. Nobody has to do anything: the card and the tickets show the new one by themselves.
+- **Different from the build decision:** it said the QR would be signed with a key kept on the server. The secret does the same job without a key for you to create or lose.
+- **Groups, as you decided on 16 December:** the scanner first asks which group's door you are at, or everyone. Someone with no group goes into that group. Someone from another group: "Check in here, for today", or "Move to group B".
+- **By hand:** find the name, press Check in, with a reason if you want one. Someone who isn't accepted can still be let in, and Attendance says so.
+- **Attendance:** present, absent, justified with its reason, for each session, and an export to PDF or CSV. Once a session is over, whoever wasn't marked counts as absent.
+- **What I added to Figma or changed, say if you disagree:**
+  - The question about the group and the "another group" answer were never drawn. They are in Figma now (25 Dec, English; Arabic once its font loads).
+  - Check-in's list of workshops in Manage was never drawn. It is a plain list, the nearest session first.
+  - Session 1, 2, 3 are plain words, not boxes, like your other views.
+  - "Try again" replaces "Open settings" when the camera is blocked: the web app can't open a phone's settings.
+  - "Opens tomorrow at 13:30" is not there, because nothing stops an early check-in.
+- **To try on your phone:** a real camera on a real card. I can only test it with a drawn QR here.
+
+## Messages and reminders (25 Dec, P2.09, P2.10, P2.11): built, to review
+Workshop management, a published workshop, "Message the participants" and "Reminders".
+- **Message** goes to all accepted, to those checked in, to those accepted who aren't checked in yet, or to one person. It lands in their Inbox, and the page keeps what was sent, to whom, and by whom.
+- **A new power, "Message participants",** per event. Titles that could edit workshops got it, and whoever created the workshop has it.
+- **Accepted people who don't know it yet are left out** (results not sent): a message would tell them before you do. The page says how many.
+- **Reminders** go by themselves a day before and an hour before each session, each with its own switch, both on by default. "Send a reminder now" sends one at once. Someone in a group is reminded of their own group's time and room; someone excused isn't reminded.
+- **The answer** ("I'll be there", "I can't come", with a note) opens from the reminder in the Inbox. Without a connection the answer waits on the phone and goes later. It can be changed until the session starts.
+- **What I changed from Figma, say if you disagree:**
+  - No Telegram switch yet: it comes with the Telegram bot.
+  - On a phone, the time of the next reminders goes under "Session 1" instead of beside it, where Figma cuts the word.
+  - A sent message opens whole when you press it; Figma draws the arrow but not what it opens.
+- **Not there yet:** reminders and messages reach the Inbox only. The notification on the phone comes with P2.15, and the Inbox page itself is being built now.
+
+## Workshop team (25 Dec, P2.13): built, to review
+Workshop management, a published workshop, "Workshop team".
+- **Who runs the workshop, and as what:** instructor of one or more groups, teacher of some sessions, organiser, volunteer, or your own words ("Photographer"). Mentors of teams show by themselves.
+- **Powers for this workshop only,** view and edit apart, as when you give a title.
+- **The lead** has every power of that workshop and gives them to the others, as you decided on 7 December.
+- **Who may do what:** whoever edits the workshop adds people and says what they are. Only the app admin, someone with the right to give powers, or the lead gives powers, makes someone lead, or removes someone who has powers.
+- **Fixed on the way:** a power given for one workshop opened nothing, because Manage only looked at club-wide powers. Workshop management and Check-in now open for them, showing only their workshops.
+- **What I added to Figma:** the form behind the arrow of each person was never drawn. It holds the part, the groups, the sessions, the lead switch and the powers.
+- **Instructors are no longer "missing"** in a draft once someone teaches. The team opens from a published workshop only for now.
+
+## To review: Activity and Email people, built (25 Dec)
+
+**Activity** (Workshop management, a workshop, the last row): who did what in this workshop, newest first, by day: applications decided, results sent, check-in, messages, emails, reminders, the team, and what was changed in the workshop itself.
+- Added beyond Figma: "Show older" at the end (50 lines at a time).
+- In Arabic each line starts with the name and a noun ("Amina: قبول …"), because Figma's verbs guess whether someone is a man or a woman.
+- Changes to groups aren't in it yet.
+
+**Email people**: one email to each person, on their own, from wameedh.sc@gmail.com. Nobody sees who else got it.
+- Where: in Applications, ⋯ has "Email these 12" for the people the list shows; or tick some and press Email. To write to one person, tick only that one.
+- Added beyond Figma: the emails already sent are under the form, with who got them; the names open from "To"; "Send them again" when Gmail refused some; the first name switch and "Attach a file" on the phone too (Figma has them on PC only).
+- One file, 5 MB at most. If it can't be read from the Drive, the emails are marked not sent (to send again) instead of leaving without it.
+- At most 450 emails go out a day; the rest goes by itself at 08:00 the next morning (Figma said midnight).
+- Only who applied to that workshop can be emailed from it, never who withdrew or closed their account.
+- Not tried yet: a real email with a real file, and the morning's sending.
+
+**Small differences with Figma, kept on purpose** (Check-in to Email people, compared 25 Dec):
+- Email with nobody picked shows only the note saying so, not an empty form.
+- Workshop team finds people with the app's usual search, the same as everywhere else, and "not saved" shows in the window you're in.
+- Pages that are still loading don't show the workshop's name yet: it isn't known.
+- Attendance's Export opens the same window as every other list: who, what appears, PDF or CSV.
+
+## To review: certificate designs, built (P4.01, P4.10, 25 Dec)
+
+You make the design in your own software and upload it (PDF, PNG, JPG or SVG, A4 landscape); the app only places what changes: the name, texts, the QR, its code, images. Every design can serve any workshop. A workshop that chose none has the club's standard one.
+- Where: Certificates, or "Certificate design" in a workshop's management. Its own power: seeing the designs, and changing them.
+- The preview is drawn by the server with the same tool that will make the real certificates, so what you see is what gets printed. A long name goes on a second line, gets smaller, or both, as you choose.
+- Added beyond Figma: a style (Bold, Italic) under the font; "Remove this zone"; the settings of the QR, code and image zones; the president's name; keeping the zones when the page is replaced; the standard design to look at by itself; a back arrow on PC; reusing a design uploaded before; "Also used by" when a change touches other workshops; the list on a phone.
+- Not here yet: the list of certificates themselves, confirming them, giving them out. That is next, on top of attendance.
+- Not tried yet: a real upload to the real Drive.
+
+## See status: every last step and its text, to review and change (you, 25 Dec)
+You: "about last step status write all scenarios and their text in for abdallah so he reviews and changes it, cause alongside the free up a seat mechanic I don't really like it". **Nothing here is final. Write what you want in the last column, or say "drop it", and I change it in Figma, then in the app, in the three languages.** The page is the one behind "See status" on a workshop.
+
+**The steps before the last one**
+
+| Step | Title | Line under it | Your change |
+|---|---|---|---|
+| 1, always | Applied | Fri 4 Dec, 21:14 | |
+| 2, nobody has decided | Waiting for the organisers to review it | nothing | |
+| 2, someone has decided | Reviewed | Mon 7 Dec | |
+
+**The last step, every case**
+
+| # | When | Title | Line under it | Buttons | Your change |
+|---|---|---|---|---|---|
+| 1 | No answer sent yet (reviewed or not) | Answer | You get a note in Inbox and by email | Withdraw my application | |
+| 2 | Accepted | Accepted | Your ticket is ready | Open ticket, Withdraw my application | |
+| 3 | On the waiting list | Waiting list, 2nd | If you get a seat, you get a note in Inbox and by email. | Withdraw my application | |
+| 4 | On the waiting list, place not known | Waiting list | same as 3 | Withdraw my application | |
+| 5 | Declined | Not this time | nothing | none | |
+| 6 | An organiser freed their seat | Your seat was freed | You couldn't come, so it's open to someone else. | none | |
+| 7 | They withdrew, applications still open | Withdrawn | Mon 7 Dec, 10:12. Above the steps: Withdrawn. You can apply again until Thu 10 Dec | none | |
+| 8 | They withdrew, applications closed | Withdrawn | Mon 7 Dec, 10:12. Above the steps: Withdrawn | none | |
+
+**The question before withdrawing:** "Withdraw your application? You lose your place. You can apply again while applications are open."
+
+**You chose B (25 Dec): the organiser chooses who gets in.** Nobody is offered a seat for 12 hours any more, so four of the twelve cases are gone, and someone let in simply becomes case 2. Texts 3 and the withdraw question promised something else and now say what really happens. **The 8 left are for you to review**, some may go.
+- One I'd still change: 6 can sound harsh, and "you couldn't come" may not be the real reason. For example: "You said you can't come, so your seat went to someone else."
+
+**The trace, fixed (you, 25 Dec: "shouldn't the trace fill up"):** you were right, the identity already says a filled via means "here" and an open ring means "next", and this page drew three rings. Now each step reached is a filled via, the copper runs down to where the application stands, and the rest of the line stays grey with open rings. When the page opens, the copper runs down once and each via fills as it arrives (under a second; no movement for people who turned animations off). Changed in all the status frames in Figma first. "Withdrawn" now reads as the current step.
+
+## Free the seat (you, 25 Dec): option B, the organiser chooses
+It is on "Who's coming" (P2.12), the page where organisers read the answers to a reminder: Workshop management, the workshop, Who's coming. Not live yet; it goes out with the push after Applications.
+- **What happens:**
+  1. Mahdi gets the reminder and answers "I can't come", with a note if they want. Nothing happens by itself: Mahdi keeps the seat.
+  2. An organiser presses "Free the seat". It asks first: "They lose their place in all 4 sessions, and get a note in Inbox. You choose who gets it from the waiting list." Undo stays 6 seconds.
+  3. The page says "1 seat is free" over the waiting list. **Everyone on the list has "Let in"**, not only the first.
+  4. The one you let in is accepted and told right away, in Inbox and by email, with the message your accepted people get (the one you wrote in Results to send, or the app's). Undo stays 6 seconds, since an email can't be called back. **It goes out even when "Hold results" is on.**
+- **When someone accepted withdraws by themselves,** the same line shows the free seat and you pick. Nothing is sent to anybody until you do.
+- **More people than seats** is allowed and said: "25 are accepted for 24 seats".
+- **Decided while building:**
+  - Only people who were told they are on the waiting list are in it.
+  - Someone let in after the first session reads the date of the next one in their message.
+  - Someone who only misses one session: leave the seat alone and mark them justified that day.
+  - Freeing a seat and letting someone in show in the workshop's Activity, one line each.
+- **Added beyond Figma, then drawn there:** "1 seat is free", and "Let in" on every row. Figma says "Let her in"; the app says "Let in", since it doesn't know who is a "her". The "Who's coming" row in Manage and the question before freeing aren't drawn yet.
+- **The note that a seat was freed** reaches the Inbox once phase 7's Inbox is live. Until then the person sees it on their application's page.
 
 ## Phase 2 (you, 24 Dec: "take phase 2 yourself"): what is built, and what waits
 - **I build phase 2, Running workshops,** starting now: applications (review, accept, waitlist, decline, results to send), groups and teams, check-in with the camera or by hand, attendance, messages, reminders and their answers, the workshop team, the workshop's activity, emailing people, notifications.

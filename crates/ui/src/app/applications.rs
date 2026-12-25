@@ -1,9 +1,10 @@
 //! Reviewing a workshop's applications (P2.02 to P2.04): reading them, the applicant open,
 //! deciding for one or several, the reviewers' notes, and the device's copy.
 
-use super::{Nav, Screen, results};
+use super::{Nav, Screen, email_people, results};
 use crate::screens::application_add::Added;
 use crate::screens::applications::{Acts, Applications as Page, ApplicationsState, Decide, Look};
+use crate::screens::email_people::To;
 use crate::shared::kept::{kept, shown_or_kept};
 use leptos::prelude::*;
 use wameedh_core::ErrorCode;
@@ -19,7 +20,7 @@ pub struct Section {
     pub screen: Screen,
 }
 
-pub fn start(nav: Nav, results: results::Section) -> Section {
+pub fn start(nav: Nav, results: results::Section, emails: email_people::Section) -> Section {
     let Nav {
         account, offline, ..
     } = nav;
@@ -170,6 +171,22 @@ pub fn start(nav: Nav, results: results::Section) -> Section {
         on_note,
         on_add,
         on_retry: Callback::new(move |_| load()),
+        on_email: Callback::new(move |(ids, filter): (Vec<String>, String)| {
+            let (Some(workshop), ApplicationsState::Ready(all)) =
+                (open.get_untracked(), state.get_untracked())
+            else {
+                return;
+            };
+            emails.write.run(To {
+                workshop,
+                people: ids
+                    .iter()
+                    .filter_map(|id| all.people.iter().find(|p| p.id == *id))
+                    .map(|p| (p.person.clone(), p.name.clone()))
+                    .collect(),
+                filter,
+            });
+        }),
         on_back: Callback::new(move |_| open_for.run(None)),
     };
     let screen = Screen::new(move |phone| {

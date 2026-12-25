@@ -215,6 +215,8 @@ input.field-input, textarea.field-input { unicode-bidi: plaintext; }
 .row-button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .row-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; }
 .row-title { color: var(--ink); }
+/* A name in English, or a number alone, keeps its own order on the page's side. */
+[dir="rtl"] .row-text > [dir="auto"] { text-align: right; }
 .row-destructive { color: var(--error); }
 .row-caption { color: var(--muted); }
 /* A long value wraps under its own end instead of squeezing the title. */
