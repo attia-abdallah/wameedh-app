@@ -456,11 +456,21 @@ pub fn NoteView(
     body: Vec<Piece>,
     /// "Tue 8 Dec, 11:20".
     at: String,
+    /// `from` is the whole line: not someone's message ("From Nour Hamidi", or nothing).
+    #[prop(optional)]
+    told: bool,
+    /// The way to what it is about (P2.14).
+    #[prop(optional_no_strip)]
+    opens: Option<(String, Callback<()>)>,
     #[prop(optional)] on_back: Option<Callback<()>>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let has_from = !from.is_empty();
     let line = Signal::derive(move || {
+        if told {
+            return from.clone();
+        }
         let mut a = FluentArgs::new();
         a.set("name", from.clone());
         t(
@@ -480,13 +490,18 @@ pub fn NoteView(
                     <IconButton icon=Icon::Back label=tr("go-back") on_click=cb />
                 </nav>
             })}
-            <p class="note-from t-label-regular">
-                <IconView icon=if warning { Icon::Alert } else { Icon::Inbox } size=18 />
-                <span>{line}</span>
-            </p>
+            {has_from.then(|| view! {
+                <p class="note-from t-label-regular">
+                    <IconView icon=if warning { Icon::Alert } else { Icon::Inbox } size=18 />
+                    <span>{line}</span>
+                </p>
+            })}
             <h1 class="t-large-title note-title">{title}</h1>
-            <p class="t-body note-body"><Pieces pieces=body /></p>
+            {(!body.is_empty()).then(|| view! { <p class="t-body note-body"><Pieces pieces=body /></p> })}
             <p class="t-caption note-at">{at}</p>
+            {opens.map(|(label, go)| view! {
+                <div class="note-opens"><Button label=label on_click=go /></div>
+            })}
         </article>
     }
 }

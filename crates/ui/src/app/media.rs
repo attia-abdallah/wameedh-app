@@ -1102,7 +1102,7 @@ pub fn start(
                 today=wh_today.iso() on_album=Callback::new(move |c| { leave_panes(); md_view.set(MediaView::Albums); ms.clear(); md_pick.run(c) })
                 on_no_posts=Callback::new(move |_| { leave_panes(); np_note.set(None); np_open.set(true) })
                 on_retry=Callback::new(move |_| { md_state.set(MediaState::Loading); load_md() })
-                inbox=0u32 on_inbox=Callback::new(|_| ()) />
+                inbox=nav.inbox on_inbox=nav.to_inbox />
         }
     };
     let md_one = move |phone: bool| {

@@ -28,6 +28,8 @@ pub struct Section {
     pub wpg_album: RwSignal<bool>,
     pub wpg_from_week: Callback<String>,
     pub wpg_open: RwSignal<Option<String>>,
+    /// Set as a workshop opens: the reader's own application opens over it (P2.14).
+    pub wpg_ask_status: StoredValue<bool>,
     pub wpg_state: RwSignal<crate::screens::workshop_page::PageState>,
 }
 
@@ -317,6 +319,17 @@ pub fn start(nav: Nav) -> Section {
             });
         });
     });
+    let wpg_ask_status = StoredValue::new(false);
+    Effect::new(
+        move |_| match wpg_state.with(|s| matches!(s, WpgState::Loading)) {
+            true => {}
+            false if wpg_ask_status.get_value() => {
+                wpg_ask_status.set_value(false);
+                see_status.run(());
+            }
+            false => {}
+        },
+    );
     let withdraw = Callback::new(move |_| {
         let WpgState::Ready(p) = wpg_state.get_untracked() else {
             return;
@@ -703,6 +716,7 @@ pub fn start(nav: Nav) -> Section {
         wh_today,
         workshops_home: Callback::new(move |phone| workshops_home(phone).into_any()),
         wpg_album,
+        wpg_ask_status,
         wpg_from_week,
         wpg_open,
         wpg_state,

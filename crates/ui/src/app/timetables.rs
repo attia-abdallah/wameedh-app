@@ -1,7 +1,7 @@
 //! Timetables (P7.09): reading each group's default week and the university year, the
 //! device's copy of them, and adding, changing, copying and deleting.
 
-use super::{Nav, Screen};
+use super::{Nav, Screen, free};
 use crate::addresses::Place;
 use crate::screens::shell::Tool;
 use crate::screens::timetable_sheets::{Acts, Doing, Gone, Saving};
@@ -26,7 +26,7 @@ pub struct Section {
     pub screen: Screen,
 }
 
-pub fn start(nav: Nav, today: Day) -> Section {
+pub fn start(nav: Nav, today: Day, free: free::Section) -> Section {
     let Nav {
         account,
         offline,
@@ -110,6 +110,9 @@ pub fn start(nav: Nav, today: Day) -> Section {
         }
     });
     let place = Signal::derive(move || {
+        if free.open.get() {
+            return Some(Place::WhoIsFree);
+        }
         if let Some(s) = coming.get() {
             return Some(Place::Timetable(s));
         }
@@ -124,6 +127,7 @@ pub fn start(nav: Nav, today: Day) -> Section {
         if place.get_untracked().as_ref() == Some(&to) {
             return;
         }
+        free.open.set(to == Place::WhoIsFree);
         look.calendar.set(to == Place::YearCalendar);
         look.picked.set(None);
         coming.set(match to {
@@ -320,17 +324,28 @@ pub fn start(nav: Nav, today: Day) -> Section {
         on_gone,
         on_row,
     };
-    let screen = move |phone: bool| {
+    let timetables = move |phone: bool| {
         view! {
             <Timetables state=state look=look today=today phone=phone offline=offline
                 loaded_at=loaded_at doing=doing acts=acts
                 on_retry=Callback::new(move |_| load())
-                on_back=Callback::new(move |_| phone_tool.set(None)) />
+                on_back=Callback::new(move |_| phone_tool.set(None))
+                on_free=Callback::new(move |_| free.open.set(true)) />
         }
+    };
+    // It follows which of the two is shown.
+    let screen = move |phone: bool| {
+        view! {
+            {move || match free.open.get() {
+                true => free.screen.run(phone),
+                false => timetables(phone).into_any(),
+            }}
+        }
+        .into_any()
     };
     Section {
         place,
         go,
-        screen: Callback::new(move |phone| screen(phone).into_any()),
+        screen: Callback::new(screen),
     }
 }

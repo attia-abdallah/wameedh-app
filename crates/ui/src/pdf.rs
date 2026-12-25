@@ -405,7 +405,22 @@ pub async fn table(t: &Table) -> Option<Vec<u8>> {
         x += width + GAP;
     }
 
-    let next = MARGIN + HEADS;
+    // A long heading (a form's question) takes the lines it needs, up to four.
+    pen.font(600, SIZE);
+    let titles: Vec<Vec<String>> = t
+        .heads
+        .iter()
+        .zip(&columns)
+        .map(|((head, _), (_, width))| {
+            let mut lines = wrap(head, |s| pen.fits(s, *width));
+            lines.truncate(4);
+            lines
+        })
+        .collect();
+    let lines = titles.iter().map(Vec::len).max().unwrap_or(1).max(1);
+    let strip = HEADS + (lines - 1) as f64 * LINE;
+
+    let next = MARGIN + strip;
     let most = ((BOTTOM - next - 2.0 * PAD) / tall(11.0)) as usize;
     let mut rows = Vec::new();
     let mut groups = Vec::new();
@@ -454,7 +469,7 @@ pub async fn table(t: &Table) -> Option<Vec<u8>> {
 
     let heights: Vec<f64> = rows.iter().map(|r| r.tall + 2.0 * PAD).collect();
     let starts: Vec<usize> = groups.iter().map(|g| g.0).collect();
-    let first = BAND + 18.0 + HEADS;
+    let first = BAND + 18.0 + strip;
     let plan = placed(&heights, &starts, first, next);
     let mut pages = Vec::new();
     for (p, page) in plan.iter().enumerate() {
@@ -463,9 +478,13 @@ pub async fn table(t: &Table) -> Option<Vec<u8>> {
             band(&pen, &t.title, &t.line).await?;
         }
         let top = if p == 0 { first } else { next };
-        strip(&pen, top - HEADS);
-        for ((head, _), (x, _)) in t.heads.iter().zip(&columns) {
-            pen.text(head, *x, top - HEADS + (HEADS + SIZE * 0.7) / 2.0);
+        heading(&pen, top - strip, strip);
+        for (head, (x, _)) in titles.iter().zip(&columns) {
+            let mut y = top - strip + (HEADS + SIZE * 0.7) / 2.0;
+            for s in head {
+                pen.text(s, *x, y);
+                y += LINE;
+            }
         }
         for (k, (i, y)) in page.iter().enumerate() {
             if let Some((_, title, beside)) = groups.iter().find(|g| g.0 == *i) {
@@ -530,9 +549,9 @@ fn stand(size: f64) -> f64 {
 }
 
 /// The strip the headings are on, and the pen ready to write them.
-fn strip(pen: &Pen, y: f64) {
+fn heading(pen: &Pen, y: f64, h: f64) {
     pen.colour(&pen.raised);
-    pen.round(MARGIN, y, (pen.page.0 - 2.0 * MARGIN, HEADS), 6.0);
+    pen.round(MARGIN, y, (pen.page.0 - 2.0 * MARGIN, h), 6.0);
     pen.ctx.fill();
     pen.colour(&pen.copy);
     pen.font(600, SIZE);
@@ -691,7 +710,7 @@ pub async fn receipt_pages(all: &[Receipt]) -> Option<Vec<Vec<u8>>> {
             } else {
                 next
             };
-            strip(&pen, start - HEADS);
+            heading(&pen, start - HEADS, HEADS);
             let y = start - HEADS + (HEADS + SIZE * 0.7) / 2.0;
             pen.text(&r.heads[0], EDGE, y);
             pen.text(&r.heads[1], NAME.0, y);

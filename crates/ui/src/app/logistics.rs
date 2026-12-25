@@ -296,8 +296,8 @@ pub fn start(nav: Nav) -> Section {
                         go(Page::Item(id));
                         // After the page's own Effect: there is nothing behind it here.
                         request_animation_frame(move || {
-                            trail.set_value(vec![]);
-                            elsewhere.set_value(Some(there));
+                            trail.try_update_value(Vec::clear);
+                            elsewhere.try_update_value(|e| *e = Some(there));
                         });
                     },
                     next,

@@ -289,7 +289,7 @@ Every workshop has a shareable public link. Every list (applicants, accepted, at
 - [Decided 9 Dec, R146] The whole app also exists in **French** (Night, phone and PC), beside English and Arabic.
 - Tasks count toward the certificate.
 - "Progressive tickets" and course progress are included.
-- Workshop **content lives on GitHub**; link it once the content exists.
+- A workshop's content is written in the app, session by session (text and files); a link to GitHub is optional (R33, R38).
 
 ---
 

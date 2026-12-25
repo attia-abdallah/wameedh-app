@@ -6,7 +6,6 @@
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
-use wameedh_core::date::Day;
 use wameedh_supa::contacts::{Book, Entry, GroupTitle, Kind, Part, PartKind, Reader};
 
 use crate::app::Ui;
@@ -21,6 +20,7 @@ use crate::screens::contacts::{
     Avatar, EntryRow, capital, comma, day, groups_of, is_sponsoring, joined, ltr, whole,
 };
 use crate::screens::public_profile::spaced_phone;
+use crate::shared::own_field;
 
 /// What is being done to a contact: its form, and the sheets of its page.
 #[derive(Clone, Copy)]
@@ -169,12 +169,12 @@ pub(crate) fn said_part(lang: Lang, p: &Part) -> AnyView {
                 view! { <a class="ct-value-link" dir="ltr" href=web(&p.value) target="_blank" rel="noopener noreferrer">{shown}</a> },
             )
         }
-        PartKind::Date => value(
-            named("ct-date"),
-            Day::parse(&p.value).map_or(p.value.clone(), |d| d.format_with_weekday(lang)),
-        ),
         PartKind::Text => value(named("ct-own-field"), p.value.clone()),
         PartKind::File => value(named("ct-file"), p.value.clone()),
+        kind => value(
+            named(own_field::kind_key(kind)),
+            own_field::said(lang, kind, &p.value),
+        ),
     }
 }
 

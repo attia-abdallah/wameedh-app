@@ -20,11 +20,11 @@ use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
 use crate::pdf;
 use crate::screens::contacts::{capital, day, joined, not_loaded, offline_line, whole};
-use crate::screens::media_export::save_table;
 use crate::screens::past_years::years_label;
 use crate::screens::shell::{Inspector, on_empty};
 use crate::screens::timetable_sheets::{Acts, DRAFT, Doing, Gone, TimetableSheets, show_sample};
 use crate::screens::timetable_table::Table;
+use crate::shared::export::{Chosen, Column, ExportForm, ExportRow, export_list, list_table};
 use crate::shared::load::Load;
 
 pub type TimetablesState = Load<Book>;
@@ -608,47 +608,39 @@ fn DayList(sessions: Vec<Class>, on_open: Option<Callback<Class>>) -> impl IntoV
     view! { <div class="tt-slots">{all}</div> }.into_any()
 }
 
-fn export_week(lang: Lang, g: &GroupWeek, as_pdf: bool) {
-    let head = |k: &str, w: f64| (t(lang, k, None), w);
-    let odd = g.sessions.iter().any(|c| c.weeks != Weeks::Every);
-    let mut heads = vec![
-        head("tt-day", 0.9),
-        head("tt-from", 0.7),
-        head("tt-to", 0.7),
-        head("tt-subject", 2.2),
-        head("tt-kind", 1.1),
-        head("tt-room", 1.1),
+/// What can be ticked in the export of a week, and of the year's calendar.
+const WEEK_PARTS: [&str; 6] = [
+    "tt-day", "tt-from", "tt-to", "tt-kind", "tt-room", "tt-weeks",
+];
+const YEAR_PARTS: [&str; 4] = ["tt-from", "tt-to", "tt-what", "tt-who"];
+
+/// The week as a list; the odd and even weeks only when it has some.
+fn week_table(c: &Chosen, g: &GroupWeek, rows: &[&Class]) -> pdf::Table {
+    use pdf::Look::{Name, Plain};
+    let lang = c.lang;
+    let kind = |x: &Class| x.kind.map(|k| kind_word(lang, k)).unwrap_or_default();
+    let mut columns: Vec<Column<Class>> = vec![
+        ("tt-subject", 2.2, Name, &|x| x.subject.clone()),
+        ("tt-kind", 1.1, Plain, &kind),
+        ("tt-room", 1.1, Plain, &|x| {
+            x.room.clone().unwrap_or_default()
+        }),
     ];
-    if odd {
-        heads.push(head("tt-weeks", 1.0));
+    let day = |x: &Class| day_name(lang, x.day);
+    columns.splice(
+        0..0,
+        [
+            ("tt-day", 0.9, Plain, &day as &dyn Fn(&Class) -> String),
+            ("tt-from", 0.7, Plain, &|x: &Class| x.from.clone()),
+            ("tt-to", 0.7, Plain, &|x: &Class| x.to.clone()),
+        ],
+    );
+    let weeks = |x: &Class| weeks_word(lang, x.weeks);
+    if g.sessions.iter().any(|x| x.weeks != Weeks::Every) {
+        columns.push(("tt-weeks", 1.0, Plain, &weeks));
     }
-    let cells = g
-        .sessions
-        .iter()
-        .map(|c| {
-            let mut r = vec![
-                day_name(lang, c.day),
-                c.from.clone(),
-                c.to.clone(),
-                c.subject.clone(),
-                c.kind.map(|k| kind_word(lang, k)).unwrap_or_default(),
-                c.room.clone().unwrap_or_default(),
-            ];
-            if odd {
-                r.push(weeks_word(lang, c.weeks));
-            }
-            r
-        })
-        .collect();
-    let table = pdf::Table {
-        title: t(lang, "tool-timetables", None),
-        line: place(lang, &g.of).replace(['\u{2068}', '\u{2069}'], ""),
-        heads,
-        rows: cells,
-        rtl: lang == Lang::Ar,
-        ..Default::default()
-    };
-    save_table(table, as_pdf);
+    let line = place(lang, &g.of);
+    list_table(c, "tool-timetables", line, "tt-subject", rows, &columns)
 }
 
 /// "Odd" in the sheet; nothing for every week.
@@ -668,41 +660,23 @@ fn kind_key(k: PeriodKind) -> &'static str {
     }
 }
 
-fn export_year(lang: Lang, year: &str, periods: &[Period], today: Day, as_pdf: bool) {
-    let head = |k: &str, w: f64| (t(lang, k, None), w);
-    let cells = periods
-        .iter()
-        .map(|p| {
-            let on = |iso: &str| match as_pdf {
-                true => day(lang, iso, today.year),
-                false => iso.to_string(),
-            };
-            vec![
-                p.name.clone(),
-                on(&p.from),
-                on(&p.to),
-                t(lang, kind_key(p.kind), None),
-                for_whom(lang, p)
-                    .unwrap_or_else(|| t(lang, "tt-everyone", None))
-                    .replace(['\u{2068}', '\u{2069}'], ""),
-            ]
-        })
-        .collect();
-    let table = pdf::Table {
-        title: t(lang, "tt-calendar", None),
-        line: year.parse().map(years_label).unwrap_or_default(),
-        heads: vec![
-            head("tt-name", 2.0),
-            head("tt-from", 1.0),
-            head("tt-to", 1.0),
-            head("tt-what", 1.2),
-            head("tt-who", 1.0),
-        ],
-        rows: cells,
-        rtl: lang == Lang::Ar,
-        ..Default::default()
+fn year_table(c: &Chosen, year: &str, rows: &[&Period], today: Day) -> pdf::Table {
+    use pdf::Look::{Name, Plain};
+    let lang = c.lang;
+    let on = |iso: &str| match c.pdf {
+        true => day(lang, iso, today.year),
+        false => iso.to_string(),
     };
-    save_table(table, as_pdf);
+    let who = |p: &Period| for_whom(lang, p).unwrap_or_else(|| t(lang, "tt-everyone", None));
+    let columns: [Column<Period>; 5] = [
+        ("tt-name", 2.0, Name, &|p| p.name.clone()),
+        ("tt-from", 1.0, Plain, &|p| on(&p.from)),
+        ("tt-to", 1.0, Plain, &|p| on(&p.to)),
+        ("tt-what", 1.2, Plain, &|p| t(lang, kind_key(p.kind), None)),
+        ("tt-who", 1.0, Plain, &who),
+    ];
+    let line = year.parse().map(years_label).unwrap_or_default();
+    list_table(c, "tt-calendar", line, "tt-name", rows, &columns)
 }
 
 #[component]
@@ -717,6 +691,9 @@ pub fn Timetables(
     loaded_at: Signal<Option<String>>,
     on_retry: Callback<()>,
     on_back: Callback<()>,
+    /// Who's free (P7.11), with the same power.
+    #[prop(optional)]
+    on_free: Option<Callback<()>>,
     doing: Doing,
     acts: Acts,
     /// The options open, or a cell of the sheet being typed in (debug page only).
@@ -786,8 +763,7 @@ pub fn Timetables(
         let edit = writes.get();
         [
             ("tt-copy", week && edit && others.get()),
-            ("ct-export-pdf", !week || has),
-            ("ct-export-csv", !week || has),
+            ("xp-export", !week || has),
             ("tt-delete", week && edit && has),
         ]
         .into_iter()
@@ -795,27 +771,56 @@ pub fn Timetables(
         .map(|(k, _)| (k.to_string(), t(lang, k, None)))
         .collect::<Vec<_>>()
     });
-    let choose = Callback::new(move |v: String| {
-        let lang = ui.lang.get_untracked();
-        let as_pdf = v == "ct-export-pdf";
-        match v.as_str() {
-            "tt-copy" => copy.run(()),
-            "tt-delete" => {
-                if let Some(g) = open_one.get_untracked() {
-                    acts.on_gone.run(Gone::Week(g.of));
-                }
-            }
-            _ if calendar.get_untracked() => {
-                periods
-                    .with_untracked(|p| export_year(lang, &year.get_untracked(), p, today, as_pdf));
-            }
-            _ => {
-                if let Some(g) = open_one.get_untracked() {
-                    export_week(lang, &g, as_pdf);
-                }
+    let week_form = ExportForm::new("week", &WEEK_PARTS);
+    let year_form = ExportForm::new("year", &YEAR_PARTS);
+    let choose = Callback::new(move |v: String| match v.as_str() {
+        "tt-copy" => copy.run(()),
+        "tt-delete" => {
+            if let Some(g) = open_one.get_untracked() {
+                acts.on_gone.run(Gone::Week(g.of));
             }
         }
+        _ if calendar.get_untracked() => year_form.start(String::new()),
+        _ => week_form.start(String::new()),
     });
+    let exports = move || {
+        let classes = Signal::derive(move || {
+            open_one.with(|g| g.as_ref().map(|g| g.sessions.clone()).unwrap_or_default())
+        });
+        let class_row = |lang: Lang, x: &Class| {
+            let at = format!("{}\u{2013}{}", x.from, x.to);
+            let day = day_name(lang, x.day);
+            ExportRow {
+                id: x.id.clone(),
+                title: x.subject.clone(),
+                line: joined(lang, &[Some(day.as_str()), Some(&at), x.room.as_deref()]),
+            }
+        };
+        let week = move |c: &Chosen, rows: &[&Class]| {
+            open_one.with_untracked(|g| match g {
+                Some(g) => week_table(c, g, rows),
+                None => pdf::Table::default(),
+            })
+        };
+        let period_row = move |lang: Lang, p: &Period| {
+            let (from, to) = (day(lang, &p.from, today.year), day(lang, &p.to, today.year));
+            ExportRow {
+                id: p.id.clone(),
+                title: p.name.clone(),
+                line: if from == to {
+                    from
+                } else {
+                    format!("{from} \u{2013} {to}")
+                },
+            }
+        };
+        let of_year =
+            move |c: &Chosen, rows: &[&Period]| year_table(c, &year.get_untracked(), rows, today);
+        view! {
+            {export_list(week_form, classes, "xp-classes", class_row, week)}
+            {export_list(year_form, periods.into(), "xp-periods", period_row, of_year)}
+        }
+    };
     let options_title = Signal::derive(move || {
         let lang = ui.lang.get();
         if calendar.get() {
@@ -919,6 +924,9 @@ pub fn Timetables(
             <div class="views" role="group" aria-label=tr("tool-timetables")>
                 {one(false, "tool-timetables")}
                 {one(true, "tt-calendar")}
+                {on_free.map(|go| view! {
+                    <button type="button" class="view t-label" on:click=move |_| go.run(())>{tr("free-title")}</button>
+                })}
             </div>
         }
     };
@@ -1073,7 +1081,10 @@ pub fn Timetables(
         view! { {none} {some} }
     };
     let sheets = move || {
-        view! { <TimetableSheets doing=doing acts=acts book=book phone=phone offline=offline today=today /> }
+        view! {
+            <TimetableSheets doing=doing acts=acts book=book phone=phone offline=offline today=today />
+            {exports()}
+        }
     };
 
     if phone {
@@ -1599,7 +1610,7 @@ pub fn TimetablesPreview(state: String) -> impl IntoView {
     let screen = view! {
         <Timetables state=Signal::stored(shown) look=look today=today phone=!pc offline=offline
             loaded_at=Signal::stored(offline.then(|| "09:40".to_string()))
-            on_retry=nothing on_back=nothing doing=doing acts=acts
+            on_retry=nothing on_back=nothing on_free=nothing doing=doing acts=acts
             options_open=is(&["options", "yearoptions"]) typing=is(&["typing"]) />
     };
     if !pc {

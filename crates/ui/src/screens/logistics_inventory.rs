@@ -819,7 +819,7 @@ fn ItemPanel(
             <h2 class="t-title lg-own">{i.name.clone()}</h2>
             {category.get().map(|c| view! { <p class="t-body lg-copy lg-own">{c}</p> })}
             {i.description.clone().map(|d| view! { <p class="t-body lg-description lg-own">{d}</p> })}
-            {(!i.fields.is_empty()).then(|| own_fields(&i.fields))}
+            {(!i.fields.is_empty()).then(|| own_fields(lang, &i.fields))}
             {tools.told.and_then(|f| f.run(i.id.clone())).map(|words| view! {
                 <p class="form-message t-label-regular lg-message lg-told">
                     <IconView icon=Icon::Alert size=18 />
@@ -1073,6 +1073,7 @@ mod tests {
                     fields: vec![Field {
                         name: "Torque".into(),
                         value: "1.8 kg·cm at 4.8 V".into(),
+                        ..Field::default()
                     }],
                     ..item("MOT-001", "Mini servo motor", 1, 0)
                 },

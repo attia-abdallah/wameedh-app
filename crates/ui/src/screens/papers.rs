@@ -1,7 +1,7 @@
 //! P7.07 Official papers (PC 292:41572, phone 292:41342, and the states beside them in
 //! 292:41338): what the club handed to the administration and how long each has waited, and
 //! the papers only kept for the next boards. PC: the list with the picked one beside it;
-//! phone: the list, and the picked one as a page. The ⋯ beside Add has the exports.
+//! phone: the list, and the picked one as a page. The ⋯ beside Add has Export.
 //!
 //! Adding a paper and changing one are in `paper_form`, its scans in `paper_scans`, and what
 //! its buttons open in `paper_sheets` (P7.08).
@@ -23,14 +23,14 @@ use crate::icons::Icon;
 use crate::pdf;
 use crate::screens::contact_page::{said_part, value};
 use crate::screens::contacts::{Avatar, capital, day, joined, not_loaded, offline_line, whole};
-use crate::screens::media_export::save_table;
 use crate::screens::page_camera::Camera;
 use crate::screens::paper_form::PaperForm;
 use crate::screens::paper_scans::{ScanRow, Shots};
 use crate::screens::paper_sheets::{Acts, Doing, PaperMore, PaperSheets, PdfLine};
 use crate::screens::past_years::years_label;
 use crate::screens::people::title_name;
-use crate::screens::shell::{Inspector, on_empty};
+use crate::screens::shell::{Inspector, PanelClose, on_empty};
+use crate::shared::export::{Chosen, Column, ExportForm, ExportRow, export_list, list_table};
 use crate::shared::load::Load;
 
 pub type PapersState = Load<Book>;
@@ -184,76 +184,49 @@ fn told(lang: Lang, u: &Step, this_year: i32) -> (String, String) {
     (head, body)
 }
 
-/// Without the marks that keep a number or a name in its own order: a file has no use for them.
-fn unmarked(s: String) -> String {
-    s.replace(['\u{2068}', '\u{2069}'], "")
-}
+/// What can be ticked in the export of the followed papers, and of the kept ones; the paper
+/// is always there.
+const FOLLOWED_PARTS: [&str; 5] = ["of-to", "of-sent", "of-status", "of-sent-by", "of-happened"];
+const KEPT_PARTS: [&str; 2] = ["of-kept-on", "of-kept-by"];
 
-fn export(lang: Lang, kept: bool, year: &str, rows: &[Paper], today: Day, as_pdf: bool) {
-    let head = |k: &str, w: f64| (t(lang, k, None), w);
-    let mut heads = vec![head("of-h-title", 2.4)];
-    if kept {
-        heads.extend([head("of-kept-on", 1.0), head("of-kept-by", 1.4)]);
-    } else {
-        heads.extend([
-            head("of-to", 1.6),
-            head("of-sent", 1.0),
-            head("of-status", 1.2),
-            head("of-sent-by", 1.4),
-        ]);
-    }
-    // The CSV has the whole story too.
-    if !as_pdf && !kept {
-        heads.push(head("of-happened", 1.0));
-    }
-    let cells = rows
-        .iter()
-        .map(|p| {
-            let on = match as_pdf {
-                true => day(lang, &p.day, today.year),
-                false => p.day.clone(),
-            };
-            let by = who(lang, p).unwrap_or_default();
-            if kept {
-                return vec![p.title.clone(), on, by];
-            }
-            let mut c = vec![
-                p.title.clone(),
-                p.recipient.clone().unwrap_or_default(),
-                on,
-                status_line(lang, p, today)
-                    .map(unmarked)
-                    .unwrap_or_default(),
-                by,
-            ];
-            if !as_pdf {
-                let all: Vec<_> = p
-                    .updates
-                    .iter()
-                    .map(|u| {
-                        let (head, body) = told(lang, u, today.year);
-                        format!("{head}: {body}")
-                    })
-                    .collect();
-                c.push(all.join("\n"));
-            }
-            c
-        })
-        .collect();
-    let view = t(lang, if kept { "of-kept" } else { "of-followed" }, None);
-    let years = year
-        .parse::<i32>()
-        .map(|y| format!("{y}\u{2013}{}", y + 1))
-        .ok();
-    let table = pdf::Table {
-        title: t(lang, "tool-papers", None),
-        line: joined(lang, &[Some(view.as_str()), years.as_deref()]),
-        heads,
-        rows: cells,
-        rtl: lang == Lang::Ar,
-        ..Default::default()
+fn table(c: &Chosen, kept: bool, year: &str, rows: &[&Paper], today: Day) -> pdf::Table {
+    use pdf::Look::{Name, Plain};
+    let lang = c.lang;
+    let on = |p: &Paper| match c.pdf {
+        true => day(lang, &p.day, today.year),
+        false => p.day.clone(),
     };
-    save_table(table, as_pdf);
+    let by = |p: &Paper| who(lang, p).unwrap_or_default();
+    let status = |p: &Paper| status_line(lang, p, today).unwrap_or_default();
+    let happened = |p: &Paper| {
+        let all = p.updates.iter().map(|u| {
+            let (head, body) = told(lang, u, today.year);
+            format!("{head}: {body}")
+        });
+        all.collect::<Vec<_>>().join("\n")
+    };
+    let years = year.parse().map(years_label).ok();
+    let view = t(lang, if kept { "of-kept" } else { "of-followed" }, None);
+    let line = joined(lang, &[Some(view.as_str()), years.as_deref()]);
+    if kept {
+        let columns: [Column<Paper>; 3] = [
+            ("of-h-title", 2.4, Name, &|p| p.title.clone()),
+            ("of-kept-on", 1.0, Plain, &on),
+            ("of-kept-by", 1.4, Plain, &by),
+        ];
+        return list_table(c, "tool-papers", line, "of-h-title", rows, &columns);
+    }
+    let columns: [Column<Paper>; 6] = [
+        ("of-h-title", 2.4, Name, &|p| p.title.clone()),
+        ("of-to", 1.6, Plain, &|p| {
+            p.recipient.clone().unwrap_or_default()
+        }),
+        ("of-sent", 1.0, Plain, &on),
+        ("of-status", 1.2, Plain, &status),
+        ("of-sent-by", 1.4, Plain, &by),
+        ("of-happened", 2.6, Plain, &happened),
+    ];
+    list_table(c, "tool-papers", line, "of-h-title", rows, &columns)
 }
 
 /// The paper itself, beside the list on PC or as a page on a phone.
@@ -443,22 +416,38 @@ pub fn OfficialPapers(
 
     let choices = Signal::derive(move || {
         let lang = ui.lang.get();
-        ["pdf", "csv"]
-            .map(|v| (v.to_string(), t(lang, &format!("ct-export-{v}"), None)))
-            .to_vec()
+        vec![("export".to_string(), t(lang, "xp-export", None))]
     });
-    let choose = Callback::new(move |v: String| {
-        rows.with_untracked(|r| {
-            export(
-                ui.lang.get_untracked(),
-                kept.get_untracked(),
-                &year.get_untracked(),
-                r,
-                today,
-                v == "pdf",
-            )
+    let followed_form = ExportForm::new("papers", &FOLLOWED_PARTS).without(&["of-happened"]);
+    let kept_form = ExportForm::new("papers-kept", &KEPT_PARTS);
+    let choose = Callback::new(move |_: String| {
+        let form = if kept.get_untracked() {
+            kept_form
+        } else {
+            followed_form
+        };
+        form.start(String::new());
+    });
+    let export_of = move |of_kept: bool, form: ExportForm| {
+        let listed = Signal::derive(move || {
+            if kept.get() == of_kept {
+                rows.get()
+            } else {
+                Vec::new()
+            }
+        });
+        let row = move |lang: Lang, p: &Paper| {
+            let on = day(lang, &p.day, today.year);
+            ExportRow {
+                id: p.id.clone(),
+                title: p.title.clone(),
+                line: joined(lang, &[p.recipient.as_deref(), Some(on.as_str())]),
+            }
+        };
+        export_list(form, listed, "xp-papers", row, move |c, rows| {
+            table(c, of_kept, &year.get_untracked(), rows, today)
         })
-    });
+    };
     let more = move || {
         let any = Memo::new(move |_| !rows.with(Vec::is_empty));
         view! {
@@ -596,7 +585,11 @@ pub fn OfficialPapers(
         }
     };
     let sheets = move || {
-        view! { <PaperSheets doing=doing acts=acts shots=shots phone=phone offline=offline /> }
+        view! {
+            <PaperSheets doing=doing acts=acts shots=shots phone=phone offline=offline />
+            {export_of(false, followed_form)}
+            {export_of(true, kept_form)}
+        }
     };
 
     // The one open and what can be done to it, for a phone's bars.
@@ -681,7 +674,10 @@ pub fn OfficialPapers(
         match open_one.get()? {
             // One of another year has no row to be beside.
             Some(p) if !rows.with(|r| r.iter().any(|x| x.id == p.id)) => None,
-            p => Some(view! { <Inspector>{one(p)}</Inspector> }.into_any()),
+            p => Some(
+                view! { <Inspector><PanelClose on_close=Callback::new(move |_| picked.set(None)) /> {one(p)}</Inspector> }
+                    .into_any(),
+            ),
         }
     };
     view! {
@@ -999,7 +995,7 @@ fn show_doing(lang: Lang, doing: Doing, book: &mut Book, state: &str, this_year:
                 "notitle" => form.show_tried(),
                 "notsaved" => form.failed.set(Some("D-500".into())),
                 "uploading" => form.pages.waits.set(true),
-                "parts" => form.show_parts(),
+                "parts" => form.show_kinds(lang),
                 _ => {}
             }
         }
@@ -1123,6 +1119,7 @@ pub fn PapersPreview(state: String) -> impl IntoView {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::shared::export::unmarked;
 
     fn d(s: &str) -> Day {
         Day::parse(s).unwrap()
@@ -1140,7 +1137,7 @@ mod tests {
 
     #[test]
     fn who_it_went_to_joins_the_sentence() {
-        let to = |lang, who| unmarked(to_whom(lang, who));
+        let to = |lang, who| unmarked(&to_whom(lang, who));
         assert_eq!(
             to(Lang::En, "The head of security"),
             "To the head of security"
@@ -1155,8 +1152,9 @@ mod tests {
     #[test]
     fn it_waits_from_the_day_it_was_handed_in() {
         let book = sample(Lang::En);
-        let says =
-            |i: usize, today: &str| status_line(Lang::En, &book.papers[i], d(today)).map(unmarked);
+        let says = |i: usize, today: &str| {
+            status_line(Lang::En, &book.papers[i], d(today)).map(|s| unmarked(&s))
+        };
         assert_eq!(says(0, "2026-12-08").as_deref(), Some("Waiting 1 day"));
         assert_eq!(says(0, "2026-12-07").as_deref(), Some("Waiting"));
         assert_eq!(says(2, "2026-12-08").as_deref(), Some("Waiting 13 days"));

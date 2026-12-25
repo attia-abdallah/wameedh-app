@@ -18,7 +18,9 @@ use crate::controls::{
 };
 use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
+use crate::pdf;
 use crate::screens::shell::{InboxBell, PanelClose};
+use crate::shared::export::{Chosen, Column, ExportForm, ExportRow, export_list, list_table};
 
 /// What the list has.
 #[derive(Clone, Debug, PartialEq)]
@@ -690,6 +692,15 @@ pub fn People(
         }
         .into_any()
     } else {
+        let exporting = ExportForm::new("people", &PARTS);
+        let listed = Signal::derive(move || {
+            shown.with(|l| l.iter().map(|(p, _)| p.clone()).collect::<Vec<_>>())
+        });
+        let row = |lang: Lang, p: &Person| ExportRow {
+            id: p.id.clone(),
+            title: p.full_name.clone(),
+            line: person_line(lang, p, false),
+        };
         view! {
             <div class="people" on:click=move |ev| if crate::screens::shell::on_empty(&ev) { picked.set(None) }>
                 <section class="people-list">
@@ -699,11 +710,8 @@ pub fn People(
                         <div class="people-toolbar">
                             <SearchField hint=tr("people-search") value=query clear_label=tr("search-clear") />
                             <Button label=tr("people-export") kind=ButtonKind::Secondary
-                                on_click=Callback::new(move |_| {
-                                    if matches!(state.get_untracked(), PeopleState::Ready(_)) {
-                                        export_csv(ui.lang.get_untracked(), &shown.get_untracked())
-                                    }
-                                })/>
+                                disabled=Signal::derive(move || shown.with(Vec::is_empty))
+                                on_click=Callback::new(move |_| exporting.start(String::new())) />
                             <Show when=move || gives_titles.get()>
                                 <Button label=tr("people-give-title") disabled=offline
                                     on_click=Callback::new(move |_| on_give_title.run(None)) />
@@ -714,6 +722,7 @@ pub fn People(
                 </section>
                 {inspector}
             </div>
+            {export_list(exporting, listed, "xp-people", row, people_table)}
         }
         .into_any()
     }
@@ -799,52 +808,52 @@ fn card_rows(lang: Lang, c: &Card, cat: Catalogue) -> impl IntoView {
     view! { {titles} {powers} }.into_any()
 }
 
-const CRLF: &str = "\r\n";
+/// What can be ticked in the export; the name is always there.
+const PARTS: [&str; 8] = [
+    "people-col-username",
+    "people-col-title",
+    "people-col-level",
+    "people-filter-group",
+    "people-col-since",
+    "people-col-email",
+    "people-col-phone",
+    "people-col-student-id",
+];
 
-/// Every list exports to CSV (vision, locked decisions): UTF-8 with a BOM so Excel
-/// opens Arabic, the rows as shown.
-fn export_csv(lang: Lang, rows: &[(Person, Pair)]) {
-    let field = |s: &str| format!("\"{}\"", s.replace('"', "\"\""));
-    let mut out = String::from("\u{feff}");
-    let head = [
-        "people-col-name",
-        "people-col-username",
-        "people-col-title",
-        "people-col-level",
-        "people-filter-group",
-        "people-col-since",
-        "people-col-email",
-        "people-col-phone",
-        "people-col-student-id",
-    ]
-    .iter()
-    .map(|k| field(&t(lang, k, None)))
-    .collect::<Vec<_>>()
-    .join(",");
-    out.push_str(&head);
-    out.push_str(CRLF);
-    for (p, _) in rows {
-        let titles = p
-            .titles
-            .iter()
-            .map(|tn| title_name(lang, tn.builtin.as_deref(), &tn.name))
+fn people_table(c: &Chosen, rows: &[&Person]) -> pdf::Table {
+    use pdf::Look::{Name, Plain};
+    let some = |v: &Option<String>| v.clone().unwrap_or_default();
+    let titles = |p: &Person| {
+        let all = p.titles.iter();
+        all.map(|x| title_name(c.lang, x.builtin.as_deref(), &x.name))
             .collect::<Vec<_>>()
-            .join("; ");
-        let cells = [
-            p.full_name.clone(),
-            p.username.clone().unwrap_or_default(),
-            titles,
-            p.level.clone().unwrap_or_default(),
-            p.group.clone().unwrap_or_default(),
-            p.since.clone(),
-            p.email.clone().unwrap_or_default(),
-            p.phone.clone().unwrap_or_default(),
-            p.student_id.clone().unwrap_or_default(),
-        ];
-        out.push_str(&cells.iter().map(|c| field(c)).collect::<Vec<_>>().join(","));
-        out.push_str(CRLF);
-    }
-    download(&out, "people.csv", "text/csv;charset=utf-8");
+            .join(if c.pdf { "\n" } else { "; " })
+    };
+    let since = |p: &Person| match Day::parse(&p.since) {
+        Some(d) if c.pdf => d.format(c.lang),
+        _ => p.since.clone(),
+    };
+    let columns: [Column<Person>; 9] = [
+        ("people-col-name", 1.8, Name, &|p| p.full_name.clone()),
+        ("people-col-username", 1.3, Plain, &|p| some(&p.username)),
+        ("people-col-title", 1.6, Plain, &titles),
+        ("people-col-level", 0.7, Plain, &|p| some(&p.level)),
+        ("people-filter-group", 0.7, Plain, &|p| some(&p.group)),
+        ("people-col-since", 1.3, Plain, &since),
+        ("people-col-email", 2.2, Plain, &|p| some(&p.email)),
+        ("people-col-phone", 1.3, Plain, &|p| some(&p.phone)),
+        ("people-col-student-id", 1.4, Plain, &|p| {
+            some(&p.student_id)
+        }),
+    ];
+    list_table(
+        c,
+        "tool-people",
+        String::new(),
+        "people-col-name",
+        rows,
+        &columns,
+    )
 }
 
 /// Saves text as a file: the browser's download, or the webview's on PC and phone.

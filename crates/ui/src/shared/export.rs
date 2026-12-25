@@ -5,8 +5,10 @@
 //!    of its parts.
 //! 2. Its rows that match `form.words` (and its own filters), as `ExportRow`s.
 //! 3. `make`: from what was chosen, the table (`pdf::Table`); the same one is the PDF and the
-//!    CSV. Its `title` is the file's name; how many rows and the day are added here.
+//!    CSV. Its `title` and `line` name the file; how many rows and the day are added here.
 //! 4. `form.start(words)` from its ⋯ menu, with what is searched on the page.
+//!
+//! `export_list` does 2 and 3 for a list the page has whole.
 
 use std::collections::HashMap;
 use std::future::Future;
@@ -24,6 +26,7 @@ use crate::controls::{Button, ButtonKind, Checkbox, ChoiceGroup, ChoiceOption, S
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::pdf;
+use crate::screens::search::plain;
 use crate::screens::{media_export, people};
 
 /// A row of the list, to tick.
@@ -81,6 +84,84 @@ pub fn ready(table: pdf::Table) -> Making {
     Box::pin(std::future::ready(table))
 }
 
+/// A column: its word, how wide, how it is written and what a row says.
+pub type Column<'a, T> = (&'static str, f64, pdf::Look, &'a dyn Fn(&T) -> String);
+
+pub fn columns_table<T>(c: &Chosen, title: &str, rows: &[&T], all: &[Column<T>]) -> pdf::Table {
+    pdf::Table {
+        title: t(c.lang, title, None),
+        heads: all.iter().map(|x| (t(c.lang, x.0, None), x.1)).collect(),
+        looks: all.iter().map(|x| x.2).collect(),
+        rows: rows
+            .iter()
+            .map(|r| all.iter().map(|x| x.3(r)).collect())
+            .collect(),
+        rtl: c.lang == Lang::Ar,
+        ..Default::default()
+    }
+}
+
+/// The same with only the columns ticked; `must`, what each row is, is always there.
+pub fn list_table<T>(
+    c: &Chosen,
+    title: &str,
+    line: String,
+    must: &str,
+    rows: &[&T],
+    all: &[Column<T>],
+) -> pdf::Table {
+    let shown: Vec<_> = all
+        .iter()
+        .copied()
+        .filter(|x| x.0 == must || c.has(x.0))
+        .collect();
+    pdf::Table {
+        line,
+        ..columns_table(c, title, rows, &shown)
+    }
+}
+
+/// Whether a row has every word searched for, in its title or under it.
+fn has(r: &ExportRow, words: &str) -> bool {
+    let said = plain(&unmarked(&format!("{} {}", r.title, r.line)));
+    plain(words).split_whitespace().all(|w| said.contains(w))
+}
+
+/// The window for a list the page has already: `all` is what it shows, with its own search
+/// and filters. The window searches in it.
+pub fn export_list<T: Clone + Send + Sync + 'static>(
+    form: ExportForm,
+    all: Signal<Vec<T>>,
+    count: &'static str,
+    row: impl Fn(Lang, &T) -> ExportRow + Send + Sync + 'static,
+    table: impl Fn(&Chosen, &[&T]) -> pdf::Table + Send + Sync + 'static,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let row = StoredValue::new(row);
+    let every = move || {
+        let lang = ui.lang.get();
+        row.with_value(|row| all.with(|l| l.iter().map(|x| row(lang, x)).collect::<Vec<_>>()))
+    };
+    let rows = Memo::new(move |_| {
+        let mut l = every();
+        form.words.with(|w| l.retain(|r| has(r, w)));
+        l
+    });
+    let make = Callback::new(move |c: Chosen| {
+        let ids = untrack(every);
+        ready(all.with_untracked(|l| {
+            let by: HashMap<&str, &T> = ids.iter().map(|r| r.id.as_str()).zip(l).collect();
+            let picked: Vec<&T> = c
+                .ids
+                .iter()
+                .filter_map(|i| by.get(i.as_str()).copied())
+                .collect();
+            table(&c, &picked)
+        }))
+    });
+    view! { <ExportWindow form=form rows=rows count=count make=make /> }
+}
+
 /// The file, the parts, the search and the list's filters.
 type Had = (String, Vec<bool>, String, String);
 type Ticks = HashMap<String, ArcRwSignal<bool>>;
@@ -91,6 +172,8 @@ pub struct ExportForm {
     /// The search, for the list to narrow its rows with.
     pub words: RwSignal<String>,
     list: &'static str,
+    /// The parts not ticked the first time.
+    without: &'static [&'static str],
     parts: StoredValue<Vec<(&'static str, RwSignal<bool>)>>,
     /// "pdf" or "csv".
     file: RwSignal<String>,
@@ -109,6 +192,7 @@ impl ExportForm {
             open: RwSignal::new(false),
             words: RwSignal::new(String::new()),
             list,
+            without: &[],
             parts: StoredValue::new(parts.iter().map(|p| (*p, RwSignal::new(true))).collect()),
             file: RwSignal::new("pdf".into()),
             ticks: StoredValue::new(HashMap::new()),
@@ -118,12 +202,21 @@ impl ExportForm {
         }
     }
 
+    /// Leaves these out until someone ticks them: a page has room for so many columns.
+    pub fn without(self, parts: &'static [&'static str]) -> Self {
+        Self {
+            without: parts,
+            ..self
+        }
+    }
+
     /// Opens it with what the page searches: every row ticked, the parts as last time.
     pub fn start(&self, words: String) {
         self.words.set(words);
         self.file.set("pdf".into());
         self.failed.set(false);
-        let off = remembered(self.list);
+        let off = remembered(self.list)
+            .unwrap_or_else(|| self.without.iter().map(|w| w.to_string()).collect());
         self.parts.with_value(|p| {
             for (word, on) in p {
                 on.set(!off.iter().any(|o| o == word));
@@ -162,12 +255,11 @@ fn key(list: &str) -> String {
     format!("wameedh.export.{list}")
 }
 
-/// The parts left out last time, for this list on this device.
-fn remembered(list: &str) -> Vec<String> {
+/// The parts left out last time, for this list on this device; None before the first.
+fn remembered(list: &str) -> Option<Vec<String>> {
     let kept = window().local_storage().ok().flatten();
     kept.and_then(|s| s.get_item(&key(list)).ok().flatten())
         .map(|s| s.split(' ').map(Into::into).collect())
-        .unwrap_or_default()
 }
 
 fn remember(list: &str, off: &[&str]) {
@@ -184,36 +276,62 @@ fn counted(lang: Lang, word: &str, n: usize, all: usize) -> String {
 }
 
 /// Names keep their own direction by marks a file has no use for.
-fn unmarked(s: &str) -> String {
+pub(crate) fn unmarked(s: &str) -> String {
     s.replace(['\u{2066}', '\u{2067}', '\u{2068}', '\u{2069}'], "")
+}
+
+/// A column nobody has anything in takes no room on a page; the first one stays.
+fn without_empty(table: &mut pdf::Table) {
+    let said = |k: usize| {
+        k == 0
+            || table
+                .rows
+                .iter()
+                .any(|r| r.get(k).is_some_and(|s| !s.is_empty()))
+    };
+    let keep: Vec<bool> = (0..table.heads.len()).map(said).collect();
+    fn only<T>(keep: &[bool], l: &mut Vec<T>) {
+        let mut keep = keep.iter();
+        l.retain(|_| keep.next().is_none_or(|k| *k));
+    }
+    only(&keep, &mut table.heads);
+    only(&keep, &mut table.looks);
+    table.rows.iter_mut().for_each(|r| only(&keep, r));
 }
 
 /// Saves the table; false when it couldn't be made.
 async fn save(lang: Lang, mut table: pdf::Table, count: &str, as_pdf: bool) -> bool {
+    let name = [&table.title, &table.line]
+        .into_iter()
+        .filter(|s| !s.is_empty())
+        .map(|s| unmarked(s))
+        .collect::<Vec<_>>()
+        .join(", ");
     let cells = table.rows.iter_mut().flatten();
     for s in cells.chain(&mut table.notes) {
         *s = unmarked(s);
     }
     if !as_pdf {
         let csv = media_export::csv(&table.heads, &table.rows);
-        let name = format!("{}.csv", table.title);
-        people::download(&csv, &name, "text/csv;charset=utf-8");
+        people::download(&csv, &format!("{name}.csv"), "text/csv;charset=utf-8");
         return true;
     }
-    if table.line.is_empty() {
-        let day = Day::parse(&crate::screens::tickets::today()).map(|d| d.format(lang));
-        let n = counted(lang, count, table.rows.len(), table.rows.len());
-        let comma = if lang == Lang::Ar { "، " } else { ", " };
-        table.line = std::iter::once(n)
-            .chain(day)
-            .collect::<Vec<_>>()
-            .join(comma);
-    }
+    without_empty(&mut table);
+    let day = Day::parse(&crate::screens::tickets::today()).map(|d| d.format(lang));
+    let n = counted(lang, count, table.rows.len(), table.rows.len());
+    let comma = if lang == Lang::Ar { "، " } else { ", " };
+    let about = Some(std::mem::take(&mut table.line)).filter(|l| !l.is_empty());
+    table.line = about
+        .into_iter()
+        .chain([n])
+        .chain(day)
+        .collect::<Vec<_>>()
+        .join(comma);
     table.line = unmarked(&table.line);
     let file = pdf::table(&table)
         .await
         .and_then(|b| media_export::made(&b, "application/pdf"));
-    file.map(|b| people::save_blob(&b, &format!("{}.pdf", table.title)))
+    file.map(|b| people::save_blob(&b, &format!("{name}.pdf")))
         .is_some()
 }
 
@@ -439,6 +557,57 @@ mod tests {
         let all = ["a".to_string(), "b".into(), "c".into()];
         assert_eq!(c.of(&all, |s| s), [&all[1], &all[0]]);
         assert!(c.has("inv-photo") && !c.has("inv-who"));
+    }
+
+    #[test]
+    fn a_search_finds_words_anywhere_in_the_row() {
+        let r = ExportRow {
+            id: "1".into(),
+            title: "Amina Khelifi".into(),
+            line: "@amina, L2, group \u{2068}3\u{2069}".into(),
+        };
+        assert!(has(&r, "khel ami") && has(&r, "group 3") && has(&r, ""));
+        assert!(!has(&r, "amina L3"));
+    }
+
+    #[test]
+    fn only_the_columns_ticked_show_and_what_it_is_always_does() {
+        let c = Chosen::sample(&["people-col-email"]);
+        let cols: [Column<(&str, &str)>; 3] = [
+            ("people-col-name", 1.0, pdf::Look::Name, &|p| p.0.into()),
+            ("people-col-email", 1.0, pdf::Look::Plain, &|p| p.1.into()),
+            ("people-col-phone", 1.0, pdf::Look::Plain, &|_| "0".into()),
+        ];
+        let made = list_table(
+            &c,
+            "tool-people",
+            String::new(),
+            "people-col-name",
+            &[&("A", "a@b")],
+            &cols,
+        );
+        assert_eq!(made.rows, [["A", "a@b"]]);
+        assert_eq!(made.heads.len(), 2);
+    }
+
+    #[test]
+    fn a_column_nobody_has_leaves_the_page() {
+        use pdf::Look::{Code, Name, Plain};
+        let row = |a: &str, b: &str, c: &str| vec![a.to_string(), b.into(), c.into()];
+        let mut made = pdf::Table {
+            heads: vec![
+                ("Name".into(), 1.0),
+                ("Email".into(), 1.0),
+                ("Card".into(), 1.0),
+            ],
+            looks: vec![Name, Plain, Code],
+            rows: vec![row("", "", "W-1"), row("", "", "")],
+            ..Default::default()
+        };
+        without_empty(&mut made);
+        assert_eq!(made.rows, [["", "W-1"], ["", ""]]);
+        assert_eq!(made.looks, [Name, Code]);
+        assert_eq!(made.heads.len(), 2);
     }
 
     #[test]
