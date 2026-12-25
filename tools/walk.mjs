@@ -169,10 +169,13 @@ const again = new Set(), wrong = {};
 async function browser(k) {
   const profile = mkdtempSync(join(tmpdir(), 'wam-walk-'));
   const edge = spawn(process.platform === 'win32' ? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' : 'microsoft-edge', ['--headless=new', '--disable-gpu', '--hide-scrollbars',
-    `--remote-debugging-port=0`, `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
+    `--remote-debugging-port=0`, `--user-data-dir=${profile}`, '--no-first-run',
+    // GitHub's machine lives for this test only, and opens nothing but our own pages.
+    ...(process.platform === 'win32' ? [] : ['--no-sandbox', '--disable-dev-shm-usage']), 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  let words = ''; edge.stderr.on('data', (d) => { if (words.length < 4000) words += d; }); edge.on('error', (e) => { words += e; });
   let target;
   for (let i = 0; i < 150 && !target; i++) { await sleep(200); try { const port = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page'); } catch {} }
-  if (!target) throw new Error('Edge did not start');
+  if (!target) throw new Error(`Edge did not start: ${words}`);
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener('open', r, { once: true }));
   let id = 0; const waiting = new Map(); let panics = [];
