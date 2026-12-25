@@ -287,6 +287,9 @@ pub fn People(
     /// Profile questions (P0.43, for the app admin), moved here from Settings (16 Dec).
     #[prop(optional, into)]
     on_questions: Signal<Option<Callback<()>>>,
+    /// Who can open tickets to whom (P7.13).
+    #[prop(optional, into)]
+    on_ticket_rules: Signal<Option<Callback<()>>>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |id: &'static str| Signal::derive(move || t(ui.lang.get(), id, None));
@@ -502,6 +505,7 @@ pub fn People(
             ("powers-title", on_powers.get()),
             ("grant-title", on_grant.get()),
             ("pq-title", on_questions.get()),
+            ("tkr-title", on_ticket_rules.get()),
         ]
         .into_iter()
         .filter_map(|(k, cb)| {

@@ -31,6 +31,11 @@ pub enum Opens {
         workshop: String,
         session: String,
     },
+    Ticket(String),
+    /// An album in Media.
+    Album(String),
+    /// A contact, from a ticket about them.
+    Contact(String),
     /// A part of a draft that is theirs to fill.
     Part {
         workshop: String,
@@ -184,6 +189,31 @@ pub fn said(lang: Lang, n: &Note) -> Said {
             s.title = with("inbox-seat-freed", args([("workshop", name)]));
             s.opens = workshop.map(Opens::Status);
         }
+        "ticket"
+            if let (Some(title), Some(what)) = (
+                n.text("title"),
+                n.text("what").and_then(|w| match w.as_str() {
+                    "new" => Some("inbox-tkt-new"),
+                    "reply" => Some("inbox-tkt-reply"),
+                    "took" => Some("inbox-tkt-took"),
+                    "offer" => Some("inbox-tkt-offer"),
+                    "done" => Some("inbox-tkt-done"),
+                    "added" => Some("inbox-tkt-added"),
+                    _ => None,
+                }),
+            ) =>
+        {
+            let who = s.from.clone().unwrap_or_else(|| tr("inbox-tkt-app"));
+            let line = n.text("line");
+            s.title = with(what, args([("name", who), ("title", title.clone())]));
+            s.body = match line {
+                Some(l) => text(l),
+                // "opened a ticket for you" doesn't say which.
+                None if what == "inbox-tkt-new" => text(title),
+                None => Vec::new(),
+            };
+            s.opens = n.text("task").map(Opens::Ticket);
+        }
         kind => {
             s.title = n.text("title").or(name).unwrap_or_default();
             s.body = n.body();
@@ -273,6 +303,8 @@ fn opens_label(lang: Lang, o: &Opens) -> String {
     let key = match o {
         Opens::Status(_) => "inbox-open-status",
         Opens::Answer { .. } => "inbox-open-answer",
+        Opens::Ticket(_) => "inbox-open-ticket",
+        Opens::Contact(_) => "tool-contacts",
         _ => "inbox-open-workshop",
     };
     t(lang, key, None)
@@ -795,6 +827,7 @@ mod tests {
                 "result",
                 "workshop_message",
                 "seat",
+                "ticket",
             ] {
                 for data in [json!({}), json!(null), json!({ "title": 3, "body": {} })] {
                     let n = note(kind, "2026-12-08", data);
@@ -804,6 +837,33 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn a_ticket_says_what_happened() {
+        let s = said(
+            Lang::En,
+            &note(
+                "ticket",
+                "2026-12-08",
+                json!({ "task": "k", "title": "Poster", "what": "reply", "by_name": "Sofiane", "line": "Can we use it?" }),
+            ),
+        );
+        assert_eq!(
+            s.title.replace(['\u{2068}', '\u{2069}'], ""),
+            "Sofiane replied on Poster"
+        );
+        assert_eq!(plain(&s.body), "Can we use it?");
+        assert_eq!(s.opens, Some(Opens::Ticket("k".into())));
+        let s = said(
+            Lang::En,
+            &note(
+                "ticket",
+                "2026-12-08",
+                json!({ "task": "k", "title": "Poster", "what": "new" }),
+            ),
+        );
+        assert_eq!(plain(&s.body), "Poster");
     }
 
     #[test]

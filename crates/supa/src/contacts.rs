@@ -86,8 +86,6 @@ pub struct Entry {
     pub shared_titles: Vec<GroupTitle>,
     /// Names of groups to make with it; the app admin's.
     pub new_groups: Vec<String>,
-    /// Comes with club tickets (P7.12).
-    pub tickets: Vec<String>,
 }
 
 /// Someone it is shared with, and their title; or a title, for everyone who holds it.

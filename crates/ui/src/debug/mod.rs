@@ -7,6 +7,7 @@
 //! in a file of their own.
 
 mod account;
+mod tickets;
 
 use leptos::prelude::*;
 use wameedh_core::Lang;
@@ -358,6 +359,14 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     // address: #my-pictures-{full,videos,loading,error,none}[-ar|-fr][-day][-phone] | P8.10 Your pictures and videos | Figma's three albums (375:60514, 375:60698) | lang day phone
     if let Some(state) = asked.state("#my-pictures-", "full") {
         return shown(view! { <crate::screens::my_pictures::MyPicturesPreview state=state /> });
+    }
+    // address: #tasks-{full,opened,due,withoutclub,parts,empty,loading,error,listoffline,listlong,none,took,conversation,writing,sending,notsent,offline,notdone,status,more,addpeople,people,delete,oneloading,gone,oneerror,long,private,note,letter,done,formnew,formself,formwho,formaddpart,formparts,formdue,formnotitle,formtoobig,formsending,formnotsent,formoffline,formedit,club,clubteam,clubempty,clubdone,clubloading,cluberror,noton,offered,joined}[-ar|-fr][-day][-phone] | P7.01, P7.02, P7.03, P7.12 Tasks and tickets | Figma's tickets on Tue 8 Dec (278:31188, 279:31972, 288:33978, 289:35349) | lang day phone
+    if let Some(state) = asked.state("#tasks-", "full") {
+        return shown(view! { <tickets::TasksPreview state=state /> });
+    }
+    // address: #ticketrules-{full,changed,saving,saved,notsaved,loading,error,readonly}[-ar|-fr][-day][-phone] | P7.13 Who can open tickets to whom | Figma's ticks (290:35566) | lang day phone
+    if let Some(state) = asked.state("#ticketrules-", "full") {
+        return shown(view! { <tickets::RulesPreview state=state /> });
     }
     // address: #schedule-{full,week,none,offline,notsaved,loading,error,exams,holiday,notyet,nogroup,removed,time,class,add,times,sheetnotsaved,menu,subject,subjectnone,subjectloading,subjecterror,subjectnotsaved,changed,notchanged,taken,mixed}[-ar|-fr][-day][-phone] | P7.10 My schedule | Figma's week (294:42208), now 13:20 on Tue 15 Dec | lang day phone
     if let Some(state) = asked.state("#schedule-", "full") {

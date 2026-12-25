@@ -78,6 +78,11 @@ pub enum Place {
     /// A note open in Inbox, on a phone.
     Note(String),
     WhoIsFree,
+    /// Tasks and tickets, the club's, and one of them.
+    Tasks,
+    ClubTickets,
+    Task(String),
+    TicketRules,
     Card,
     EditMe,
     LogIn,
@@ -127,12 +132,14 @@ impl Place {
             ["search"] => Place::Search,
             ["terms"] => Place::Terms,
             ["delete-account"] => Place::DeleteAccount,
+            ["tasks"] => Place::Tasks,
             [one] => Place::Section(SECTIONS.iter().find(|(_, a)| a == one)?.0),
             ["w" | "workshops", w] => Place::Workshop(id(w)?),
             ["w" | "workshops", w, "pictures"] => Place::WorkshopPictures(id(w)?),
             ["club", "components"] => Place::Components,
             ["club", "components", "manage"] => Place::ComponentsManage,
             ["u", u] => Place::Profile(id(u)?),
+            ["people", "tickets"] => Place::TicketRules,
             ["people", p] => Place::Person(id(p)?),
             ["contacts", c] => Place::Contact(id(c)?),
             ["secretary", p] => Place::Paper(id(p)?),
@@ -164,6 +171,8 @@ impl Place {
             ["me", "pictures", p] => Place::MyPicture(id(p)?),
             ["me", "schedule"] => Place::MySchedule,
             ["inbox", n] => Place::Note(id(n)?),
+            ["tasks", "club"] => Place::ClubTickets,
+            ["tasks", t] => Place::Task(id(t)?),
             ["me", "card"] => Place::Card,
             ["me", "edit"] => Place::EditMe,
             ["media", "all"] => Place::AllPictures,
@@ -243,6 +252,10 @@ impl Place {
             Place::MyPicture(id) => format!("/me/pictures/{id}"),
             Place::MySchedule => "/me/schedule".into(),
             Place::Note(id) => format!("/inbox/{id}"),
+            Place::TicketRules => "/people/tickets".into(),
+            Place::Tasks => "/tasks".into(),
+            Place::ClubTickets => "/tasks/club".into(),
+            Place::Task(id) => format!("/tasks/{id}"),
             Place::Card => "/me/card".into(),
             Place::EditMe => "/me/edit".into(),
             Place::LogIn => "/log-in".into(),
@@ -258,7 +271,7 @@ impl Place {
     pub fn tool(&self) -> Option<Tool> {
         match self {
             Place::Section(key) => Tool::ALL.into_iter().find(|t| t.key() == *key),
-            Place::Person(_) => Some(Tool::People),
+            Place::Person(_) | Place::TicketRules => Some(Tool::People),
             Place::Contact(_) => Some(Tool::Contacts),
             Place::Paper(_) => Some(Tool::OfficialPapers),
             Place::Design(_) | Place::StandardDesign | Place::NewDesign => Some(Tool::Certificates),
@@ -311,6 +324,9 @@ impl Place {
                     | Place::MyPicture(_)
                     | Place::MySchedule
                     | Place::Note(_)
+                    | Place::Tasks
+                    | Place::ClubTickets
+                    | Place::Task(_)
                     | Place::Card
                     | Place::EditMe
                     | Place::DeleteAccount
@@ -389,6 +405,10 @@ mod tests {
             Place::MyPicture(id()),
             Place::MySchedule,
             Place::Note(id()),
+            Place::Tasks,
+            Place::ClubTickets,
+            Place::Task(id()),
+            Place::TicketRules,
             Place::Card,
             Place::EditMe,
             Place::LogIn,

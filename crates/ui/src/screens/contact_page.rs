@@ -228,6 +228,9 @@ pub fn ContactBody(
     /// Saves one of its files.
     on_file: Callback<String>,
     #[prop(optional_no_strip)] on_ticket: Option<Callback<String>>,
+    /// The tickets about it, by id and title.
+    #[prop(optional, into)]
+    tickets: Signal<Vec<(String, String)>>,
     /// The options open (debug page only).
     #[prop(optional)]
     options_open: bool,
@@ -364,13 +367,28 @@ pub fn ContactBody(
             None => value(w("ct-organisation"), name),
         });
     }
-    if let (Some(open), false) = (on_ticket, e.tickets.is_empty()) {
-        let id = e.id.clone();
-        around.push(opens(
-            w("ct-tickets"),
-            e.tickets.join(comma(lang)),
-            Callback::new(move |_| open.run(id.clone())),
-        ));
+    if let Some(open) = on_ticket {
+        // One opens at once; several are chosen from.
+        let several = RwSignal::new(false);
+        let go = Callback::new(move |_| match tickets.get_untracked().as_slice() {
+            [one] => open.run(one.0.clone()),
+            _ => several.set(true),
+        });
+        let row = move || {
+            let all = tickets.get();
+            (!all.is_empty()).then(|| {
+                let names: Vec<_> = all.iter().map(|x| x.1.as_str()).collect();
+                let names = format!("\u{2068}{}\u{2069}", names.join(comma(lang)));
+                view! {
+                    <div class="menu-anchor menu-anchor-wide">
+                        <ListRow title=w("ct-tickets") caption=names end=RowEnd::Chevron on_click=go />
+                        <ChoiceMenu title=w("ct-tickets") value=RwSignal::new(String::new()) open=several wide=true
+                            phone=Signal::stored(phone) options=Signal::stored(all) on_pick=open />
+                    </div>
+                }
+            })
+        };
+        around.push(row.into_any());
     }
     if let Some(by) = e.added_by.as_deref() {
         let on = day(lang, &e.added_on, this_year);

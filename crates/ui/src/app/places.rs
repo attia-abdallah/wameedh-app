@@ -102,6 +102,7 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
     let my_pictures = all.my_pictures;
     let schedule = all.schedule;
     let inbox = all.inbox;
+    let tasks = all.tasks;
     let web = is_web();
     let address = move || window().location().pathname().unwrap_or_default();
     // An address waiting for its account, its powers or Media's albums.
@@ -130,6 +131,12 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
             Route::MyLoans => Place::MyLoans,
             Route::MyPictures => pi.open.get().map_or(Place::MyPictures, Place::MyPicture),
             Route::MySchedule => Place::MySchedule,
+            Route::TicketRules => Place::TicketRules,
+            Route::Tasks => match tasks.picked.get() {
+                Some(id) => Place::Task(id),
+                None if tasks.club.get() => Place::ClubTickets,
+                None => Place::Tasks,
+            },
             Route::Inbox => match inbox.open.get() {
                 Some(id) if !pc.get() => Place::Note(id),
                 _ => Place::Section("inbox"),
@@ -558,6 +565,10 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                                     Place::MyPicture(id) => my_pictures.open_one.run(id),
                                     Place::MySchedule => schedule.open.run(()),
                                     Place::Note(id) => inbox.pick.run(id),
+                                    Place::TicketRules => all.ticket_rules.open.run(()),
+                                    Place::Tasks => tasks.open.run(()),
+                                    Place::ClubTickets => tasks.open_club.run(()),
+                                    Place::Task(id) => tasks.open_one.run(id),
                                     Place::EditMe => open_edit.run(()),
                                     Place::Upload => open_mu.run(()),
                                     Place::Review => open_rv.run((None, None)),
@@ -580,11 +591,24 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
     };
     // A note's button: its workshop, the reader's own application, or the part to fill. Back
     // comes back to the note.
+    // What a ticket is about, or a draft's part in its list, too.
     Effect::new(move |_| {
-        let Some(to) = inbox.asked.get() else {
+        let to = if let Some(to) = inbox.asked.get() {
+            to
+        } else if let Some((kind, id)) = tasks.about.get() {
+            match kind.as_str() {
+                "workshop" => Opens::Workshop(id),
+                "contact" => Opens::Contact(id),
+                _ => Opens::Album(id),
+            }
+        } else if let Some((workshop, part)) = tasks.part.get() {
+            Opens::Part { workshop, part }
+        } else {
             return;
         };
         inbox.asked.set(None);
+        tasks.about.set(None);
+        tasks.part.set(None);
         let (place, part) = match to {
             Opens::Workshop(id) => (Place::Workshop(id), None),
             Opens::Status(id) => {
@@ -599,6 +623,9 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                 return;
             }
             Opens::Part { workshop, part } => (Place::Draft(workshop), Some(part)),
+            Opens::Ticket(id) => (Place::Task(id), None),
+            Opens::Album(id) => (Place::Album(id), None),
+            Opens::Contact(id) => (Place::Contact(id), None),
         };
         if web {
             write_address(&place.path(), true);

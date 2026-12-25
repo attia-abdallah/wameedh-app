@@ -3,6 +3,7 @@
 //! groups the app admin makes.
 
 use super::finder;
+use super::tasks;
 use super::{Nav, Screen};
 use crate::screens::contact_form::Sending;
 use crate::screens::contact_page::{Acts, Doing};
@@ -26,7 +27,7 @@ pub struct Section {
     pub contacts_screen: Screen,
 }
 
-pub fn start(nav: Nav) -> Section {
+pub fn start(nav: Nav, tasks: tasks::Section) -> Section {
     let Nav {
         account,
         offline,
@@ -409,10 +410,28 @@ pub fn start(nav: Nav) -> Section {
             },
         );
     };
+    // The tickets about the contact open.
+    let tickets = RwSignal::new(Vec::<(String, String)>::new());
+    Effect::new(move |_| {
+        let id = look.picked.get();
+        tickets.set(Vec::new());
+        let Some(id) = id else { return };
+        leptos::task::spawn_local(async move {
+            let Ok((supa, s)) = account.server() else {
+                return;
+            };
+            // Without them the contact is all there: the row only doesn't show.
+            if let Ok(all) = supa.tickets_about(&s, "contact", &id).await
+                && look.picked.get_untracked().as_ref() == Some(&id)
+            {
+                tickets.set(all);
+            }
+        });
+    });
     let contacts_screen = move |phone: bool| {
         view! {
             <Contacts state=state look=look groups=groups phone=phone offline=offline loaded_at=loaded_at
-                doing=doing acts=acts
+                doing=doing acts=acts on_ticket=Some(tasks.open_one) tickets=tickets
                 on_retry=Callback::new(move |_| load())
                 on_back=Callback::new(move |_| phone_tool.set(None))
                 on_save=Callback::new(save)
