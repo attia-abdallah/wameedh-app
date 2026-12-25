@@ -717,13 +717,13 @@ Started 24 Dec with P8.10, which phase 5 needed. The other rows are listed when 
 | Screen | State | Devices | Figma | Built | Matched |
 |---|---|---|---|---|---|
 | P9.01 Inventory | full, an item open | pc | 334:41932 | yes | 23 Dec: `#inv-full`, `-ar` (365:76952), `-day`, `-fr`; English and Arabic compared. The stand-in picture is a smaller cut than Figma's, so its crop differs |
-| P9.01 Inventory | full, no item open | pc | not drawn | yes | 23 Dec: `#inv-closed`; Add an item is the blue button, as in the states without a panel |
+| P9.01 Inventory | full, no item open | pc | 1163:340347 | yes | 23 Dec: `#inv-closed`; Add an item is the blue button, as in the states without a panel. Drawn 25 Dec, Night English |
 | P9.01 Inventory | an item with nothing lent | pc | 334:42565 | yes | 23 Dec: `#inv-nolent`; compared |
 | P9.01 Inventory | an item without a photo | pc | 334:43184 | yes | 23 Dec: `#inv-nophoto`; compared |
 | P9.01 Inventory | photo options | pc | 334:43809 | yes | 23 Dec: `#inv-photo`, `-ar`; English compared |
 | P9.01 Inventory | photo being changed | pc | 948:128091 | yes | 23 Dec: `#inv-uploading`, `-ar` (954:302515); drawn 23 Dec; both compared |
 | P9.01 Inventory | photo stopped, with Retry | pc | 948:128310 | yes | 23 Dec: `#inv-stopped`, `-ar` (954:302734), `-fr` (948:130416); all three compared |
-| P9.01 Inventory | photo too big, not a picture, not saved | pc | not drawn | yes | 23 Dec: `#inv-big` (F-413), `#inv-wrong` (F-415), `#inv-notsaved`; the same row and message with other words |
+| P9.01 Inventory | photo too big, not a picture, not saved | pc | 1163:340674, 1163:341024, 1163:341374 | yes | 23 Dec: `#inv-big` (F-413), `#inv-wrong` (F-415), `#inv-notsaved`; the same row and message with other words. Drawn 25 Dec, Night English |
 | P9.01 Inventory | photo removed, with Undo | pc | 948:128531 | yes | 23 Dec: `#inv-removed`, `-ar` (954:302955); both compared |
 | P9.01 Inventory | photo not removed | pc | 948:128748 | yes | 23 Dec: `#inv-notremoved`, `-ar` (954:303170); both compared |
 | P9.01 Inventory | search | pc | 334:44449 | yes | 23 Dec: `#inv-search`; compared |
@@ -742,12 +742,14 @@ Started 24 Dec with P8.10, which phase 5 needed. The other rows are listed when 
 | P9.01 Inventory | search | phone | 334:48043 | yes | 23 Dec: `#inv-search-phone`; compared |
 | P9.01 Inventory | loading | phone | 334:48090 | yes | 23 Dec: `#inv-loading-phone`; compared |
 | P9.01 Inventory | no items yet | phone | 334:48148 | yes | 23 Dec: `#inv-none-phone`; compared |
-| P9.01 Inventory | long names | phone, pc | not drawn | yes | 23 Dec: `#inv-long`; names wrap, nothing is cut |
-| P9.01 Inventory | may only look | phone, pc | not drawn | yes | 23 Dec: `#inv-view`: no Add an item, Lend, Edit or Categories |
+| P9.01 Inventory | long names | phone, pc | 1163:342443 / 1163:341721 | yes | 23 Dec: `#inv-long`; names wrap, nothing is cut. Drawn 25 Dec, Night English |
+| P9.01 Inventory | may only look | phone, pc | 1163:342082 | yes | 23 Dec: `#inv-view`: no Add an item, Lend, Edit or Categories. Drawn 25 Dec, Night English |
 | P9.01 Inventory | more | phone | 976:73827 | yes | 23 Dec: `#inv-more-phone`, `-ar` (976:73917); drawn 23 Dec: Add an item is its first row, since a phone has no room for the button; both compared |
 | P9.01 Inventory | item removed, with Undo | pc | 971:152560 | yes | 23 Dec: `#inv-gone`, Arabic drawn (971:154181); drawn 23 Dec; English compared |
-| P9.01 Inventory | item not removed | pc | not drawn | yes | 23 Dec: `#inv-notgone`; the same line in red |
+| P9.01 Inventory | item not removed | pc | 1164:96117 | yes | 23 Dec: `#inv-notgone`; the same line in red. Drawn 25 Dec, Night English |
 | P9.01 Inventory | item added | pc | 386:46052 | yes | 23 Dec: `#inv-added`; compared |
+| P9.01 Inventory | own fields in the panel | pc | 1067:493106 | yes | 24 Dec: `#inv-fields`, `-ar` (1067:493431); drawn 24 Dec; both compared |
+| P9.01 Inventory | grid, one height per row, the whole photo on white | phone, pc | 365:75993, 365:76456 | yes | 24 Dec: `#inv-grid`, `-phone`, `-ar`; changed 24 Dec from your remark; compared |
 | P9.02 Item | full | pc | 335:32497 | yes | 23 Dec: `#it-full`, `-ar` (358:78738), `-fr`; all three compared. The stand-in picture is a smaller cut than Figma's, so its crop differs |
 | P9.02 Item | nothing lent | pc | 335:32981 | yes | 23 Dec: `#it-nolent`; compared |
 | P9.02 Item | no photo, no description | pc | 335:33439 | yes | 23 Dec: `#it-bare`; compared. Nothing is in the cabinet, so Write off is not there |
@@ -764,14 +766,17 @@ Started 24 Dec with P8.10, which phase 5 needed. The other rows are listed when 
 | P9.02 Item | write off | phone | 975:72908 | yes | 23 Dec: `#it-writeoff-phone`, `-ar` (975:73450); drawn 23 Dec; both compared |
 | P9.02 Item | written off, with Undo | phone | 975:72977 | yes | 23 Dec: `#it-writtenoff-phone`, `-ar` (975:73519); drawn 23 Dec; both compared |
 | P9.02 Item | own fields | phone | 975:73029 | yes | 23 Dec: `#it-fields-phone`, `-ar` (975:73571); drawn 23 Dec; both compared |
-| P9.02 Item | not loaded, no longer there, offline, history loading and not loaded | phone, pc | not drawn | yes | 23 Dec: `#it-error`, `#it-gone`, `#it-offline`, `#it-historyloading`, `#it-historyerror`; the inventory's own blocks; looked at. PC loading `#it-loading` too |
-| P9.02 Item | long name | phone, pc | not drawn | yes | 23 Dec: `#it-long`; it wraps, nothing is cut |
-| P9.02 Item | may only look | phone, pc | not drawn | yes | 24 Dec: `#it-view` (no buttons; who has it opens the borrower) |
+| P9.02 Item | not loaded, no longer there, offline, history loading and not loaded | phone, pc | 1164:94592, 1164:94756, 1164:94424, 1164:96637, 1164:96823, 1164:96459 | yes | 23 Dec: `#it-error`, `#it-gone`, `#it-offline`, `#it-historyloading`, `#it-historyerror`; the inventory's own blocks; looked at. PC loading `#it-loading` too. Drawn 25 Dec, Night English |
+| P9.02 Item | long name | phone, pc | 1164:94292 / 1164:93963 | yes | 23 Dec: `#it-long`; it wraps, nothing is cut. Drawn 25 Dec, Night English |
+| P9.02 Item | may only look | phone, pc | 1164:94359 / 1164:94138 | yes | 24 Dec: `#it-view` (no buttons; who has it opens the borrower). Drawn 25 Dec, Night English |
+| P9.02 Item | add more | phone, pc | 1067:491594, 1067:491992 | yes | 24 Dec: `#it-addmore`, `-phone`, `-ar` (1067:491793, 1067:492087); drawn 24 Dec; compared |
+| P9.02 Item | added more, with Undo | phone, pc | 1067:492580, 1067:492934 | yes | 24 Dec: `#it-added`, `-phone`; drawn 24 Dec; compared |
+| P9.02 Item | write off: a typed number, more than are there | pc | 1067:492182 | yes | 24 Dec: `#it-writeall`; the number is typed above 10; drawn 24 Dec; compared |
 | P9.03 New or edit item | new | pc | 339:36821 | yes | 23 Dec: `#itf-new`, `-ar` (365:104763); both compared |
 | P9.03 New or edit item | filled | pc | 339:37456 | yes | 23 Dec: `#itf-filled`, `-ar` (365:105591), `-fr`; all three compared |
 | P9.03 New or edit item | photo uploading | pc | 339:38095 | yes | 23 Dec: `#itf-uploading`; compared |
 | P9.03 New or edit item | photo too big, not a photo | pc | 339:38732, 339:39368 | yes | 23 Dec: `#itf-big` (F-413), `#itf-wrong` (F-415); both compared |
-| P9.03 New or edit item | photo stopped | phone, pc | not drawn | yes | 23 Dec: `#itf-stopped` (F-502); the same line with other words |
+| P9.03 New or edit item | photo stopped | phone, pc | 1164:98811 | yes | 23 Dec: `#itf-stopped` (F-502); the same line with other words. Drawn 25 Dec, Night English |
 | P9.03 New or edit item | no name | pc | 339:40004 | yes | 23 Dec: `#itf-noname`; compared |
 | P9.03 New or edit item | already there | pc | 339:40643 | yes | 23 Dec: `#itf-there`; compared |
 | P9.03 New or edit item | same code, other name | pc | 355:73483 | yes | 23 Dec: `#itf-other`; compared |
@@ -783,6 +788,8 @@ Started 24 Dec with P8.10, which phase 5 needed. The other rows are listed when 
 | P9.03 New or edit item | remove blocked while lent | pc | 339:43213 | yes | 23 Dec: `#itf-remove`; compared. Open the loans waits for P9.06 |
 | P9.03 New or edit item | new, filled | phone | 339:43822, 339:43875 | yes | 23 Dec: `#itf-new-phone`, `#itf-filled-phone`, `-ar` (365:118013, 365:118139); all compared |
 | P9.03 New or edit item | edit | phone | 971:152506 | yes | 23 Dec: `#itf-edit-phone`, `-ar` (971:154127); drawn 23 Dec; both compared |
+| P9.03 New or edit item | category menu, new category, already there | phone, pc | 1067:497577, 1067:497849, 1067:498126, 1069:86479, 1069:86546 | yes | 24 Dec: `#itf-category`, `#itf-newcategory`, `#itf-categorythere`, `-phone`, `-ar`; drawn 24 Dec; compared. 25 Dec: the menu ran to the window's edge, now as wide as its box, long names on two lines |
+| P9.03 New or edit item | new field with the names offered, own fields and their order | phone, pc | 1067:498407, 1067:498686, 1069:86627, 1069:86705 | yes | 24 Dec: `#itf-names`, `#itf-order`, `-phone`, `-ar`; drawn 24 Dec; compared. A long value stays on one line in its box until the shared "Add a field" is in |
 | P9.08 Categories | full | pc | 339:43930 | yes | 23 Dec: `#cat-full`, `-ar` (358:114727); both compared |
 | P9.08 Categories | rename | pc | 339:44440 | yes | 23 Dec: `#cat-rename`, `-ar` (358:115083); both compared |
 | P9.08 Categories | merge | pc | 339:44953 | yes | 23 Dec: `#cat-merge`; compared |
@@ -793,7 +800,7 @@ Started 24 Dec with P8.10, which phase 5 needed. The other rows are listed when 
 | P9.08 Categories | not saved | pc | 971:153116 | yes | 23 Dec: `#cat-notsaved`, Arabic drawn (971:154574); drawn 23 Dec; English compared |
 | P9.08 Categories | full | phone | 339:47031 | yes | 23 Dec: `#cat-full-phone`, `-ar` (358:120957); both compared |
 | P9.08 Categories | options, rename, add, merge | phone | 975:73075, 975:73137, 975:73204, 975:73271 | yes | 23 Dec: `#cat-options-phone`, `#cat-rename-phone`, `#cat-add-phone`, `#cat-merge-phone`, `-ar` (975:73617, 975:73679, 975:73746, 975:73813); drawn 23 Dec; all compared |
-| P9.08 Categories | no name or code, not merged, none yet, loading, not loaded, offline, may only look | phone, pc | not drawn | yes | 23 Dec: `#cat-noname`, `#cat-notmerged`, `#cat-none`, `#cat-loading`, `#cat-error`, `#cat-offline`, `#cat-view`; looked at, except loading |
+| P9.08 Categories | no name or code, not merged, none yet, loading, not loaded, offline, may only look | phone, pc | 1164:98557, 1164:97213, 1164:97398, 1164:97590, 1164:97803, 1164:97994, 1164:98223 | yes | 23 Dec: `#cat-noname`, `#cat-notmerged`, `#cat-none`, `#cat-loading`, `#cat-error`, `#cat-offline`, `#cat-view`; looked at, except loading. Drawn 25 Dec, Night English |
 | P9.01 Inventory | export: which rows, what appears, PDF or CSV | pc | 1032:389528 | yes | 24 Dec: `#inv-export`, `-ar` (1034:78271), `-fr` (1034:80739); one window for every list (`shared/export`); compared |
 | P9.01 Inventory | export, not made | pc | 1036:176320 | yes | 24 Dec: `#inv-exportfailed`; drawn 24 Dec; compared |
 | P9.01 Inventory | export | phone | 1032:389860 | yes | 24 Dec: `#inv-export-phone`, `-ar` (1034:78603); drawn 24 Dec; compared |
@@ -820,9 +827,11 @@ Started 24 Dec with P8.10, which phase 5 needed. The other rows are listed when 
 | P9.09 My loans | full, nothing | phone | 337:40571, 337:40625 | yes | 24 Dec: `#ml-full-phone`, `-ar` (340:46433), `#ml-none-phone`; compared |
 | P9.10 Add from a file | choose, not read, no Name column, reading, new, added to, not added, adding, added, undo, can't undo | pc | 356:67200, 356:67658, 356:68122, 356:68586, 356:69041, 356:69566, 356:70085, 356:70567, 356:71087, 356:71545, 356:71993 | yes | 24 Dec: `#sf-choose`, `#sf-notread`, `#sf-noname`, `#sf-reading`, `#sf-new`, `#sf-to`, `#sf-out`, `#sf-adding`, `#sf-added`, `#sf-undo`, `#sf-stuck`; compared. While adding, Cancel is greyed |
 | P9.10 Add from a file | choose, added to, added | phone | 358:68359, 358:68404, 358:68466 | yes | 24 Dec: `#sf-choose-phone`, `#sf-to-phone`, `#sf-added-phone`, `-ar`; compared |
-| P9.10 Add from a file | too many rows, two names apart, the cabinet full, offline, long name | phone, pc | not drawn | yes | 24 Dec: `#sf-toomany`, `#sf-apart`, `#sf-full`, `#sf-offline`, `#sf-long` |
+| P9.10 Add from a file | photos being sent, not sent, undone, not saved, the inventory changed | phone, pc | 1126:191130, 1126:191435, 1126:191758, 1126:192017, 1126:192482 | yes | 25 Dec: `#sf-photos`, `#sf-notsent`, `#sf-undone`, `#sf-notsaved`, `#sf-changed`, `-phone` (1126:191333, 1126:191647, 1126:191938, 1126:192349, 1126:192814), `-ar`; drawn 24 Dec; compared |
+| P9.10 Add from a file | new, not added | phone | 1126:193998, 1126:194182 | yes | 25 Dec: `#sf-new-phone`, `#sf-out-phone`, `-ar`; drawn 24 Dec; compared |
+| P9.10 Add from a file | too many rows, two names apart, the cabinet full, offline, long name | phone, pc | 1164:99157, 1164:99305, 1164:99513, 1164:99732; the cabinet full is `new` with more rows | yes | 24 Dec: `#sf-toomany`, `#sf-apart`, `#sf-full`, `#sf-offline`, `#sf-long`. Drawn 25 Dec, Night English |
 | P9.11 Public components | member, with counts, list, one component, nothing found | pc | 340:42088, 340:42571, 364:74212, 340:44000, 340:44498 | yes | 25 Dec: `#pc-member`, `-ar` (365:119159), `#pc-counts`, `#pc-list`, `#pc-one`, `#pc-nothing`; compared. The public note is the app's long answer box, higher than drawn, as an item's Description; Manage shows at the top for who may |
 | P9.11 Public components | manage, add one, removed, loading, not loaded, none yet | pc | 1138:91219, 1138:91394, 1138:91493, 1138:91665, 1138:91860, 1138:92033 | yes | 25 Dec: `#pc-manage`, `#pc-add`, `-ar` (1138:92206, 1138:92290), `#pc-removed`, `#pc-loading`, `#pc-error`, `#pc-none`; drawn 25 Dec; compared |
 | P9.11 Public components | member, list, manage, one component, add one | phone | 340:44943, 364:74433, 1138:93519, 1138:93574, 1138:93663 | yes | 25 Dec: `#pc-member-phone`, `#pc-list-phone`, `#pc-manage-phone`, `#pc-one-phone`, `#pc-add-phone`, `-ar` (365:120710, 1138:93760, 1138:93815, 1138:93904); compared |
-| P9.11 Public components | a note, no match, offline, an added one, no name, not saved | phone, pc | not drawn | yes | 25 Dec: `#pc-note`, `#pc-nomatch`, `#pc-offline`, `#pc-added`, `#pc-noname`, `#pc-notsaved` |
+| P9.11 Public components | a note, no match, offline, an added one, no name, not saved | phone, pc | 1164:99942, 1164:100121, 1164:100306, 1164:100475, 1164:203123, 1164:203349, 1164:202920 | yes | 25 Dec: `#pc-note`, `#pc-nomatch`, `#pc-offline`, `#pc-added`, `#pc-noname`, `#pc-notsaved`. Drawn 25 Dec, Night English |
 | P9.11 Public components | synced | pc | 340:43522 | no | Sync sends the list to wameedh.tech: with the website |

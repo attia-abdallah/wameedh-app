@@ -827,7 +827,7 @@ fn Checked(
         }
         let rest = n.saturating_sub(most as u32);
         let table = if phone {
-            view! { <ul class="sf-lines">{rows}</ul> }.into_any()
+            view! { <ul class=format!("sf-lines {class}")>{rows}</ul> }.into_any()
         } else {
             let keys: &'static [&'static str] = match tab {
                 Tab::New => &[

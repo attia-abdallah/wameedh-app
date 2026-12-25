@@ -512,14 +512,14 @@ mod tests {
         all.push(x("a", true, 1, "Grillé pendant la finale"));
         assert_eq!(
             bare(told(Lang::Fr, &all, "uno").unwrap()),
-            "1 annulé pour l’équipe Volt, mer. 9 déc. : grillé pendant la finale. 1 repris."
+            "1 excusé pour l’équipe Volt, mer. 9 déc.\u{a0}: grillé pendant la finale. 1 repris."
         );
         assert_eq!(told(Lang::Fr, &all, "servo"), None);
         all[2].why.clear();
         all.remove(0);
         assert_eq!(
             bare(told(Lang::Fr, &all, "uno").unwrap()),
-            "1 annulé pour l’équipe Volt, mer. 9 déc."
+            "1 excusé pour l’équipe Volt, mer. 9 déc."
         );
     }
 }

@@ -702,7 +702,10 @@ pub fn ComponentsPreview(state: String) -> impl IntoView {
     let look = Look::new(!matches!(state.as_str(), "list" | "managelist"));
     match state.as_str() {
         "nothing" => look.words.set("raspberry".into()),
-        "nomatch" => look.category.set("none".into()),
+        "nomatch" => {
+            look.words.set("raspberry".into());
+            look.category.set("SEN".into());
+        }
         _ => {}
     }
     let form = ComponentForm::new();

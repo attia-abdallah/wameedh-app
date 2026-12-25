@@ -212,6 +212,7 @@ To see: `#pc-member`, `#pc-list`, `#pc-manage`, `#pc-one`, `#pc-add` (add `-phon
 - **A new power, "Public components",** for whoever looks after this list. It can be given to someone who doesn't see the inventory.
 - **Where it is:** Logistics, ⋯, Public components. Members find it with Ctrl K, "Components". On a phone they have no way in yet: that is the Club page, in phase 6.
 - **Waits for the website:** the list on wameedh.tech, with Sync and "Last synced".
+- **Small things found while checking Logistics (25 Dec):** the category menu in the item's form ran to the edge of the window, it's now as wide as its box and a long name goes on a second line. In French, Pardon is now "Excuser": it said "Annuler 3" right beside "Annuler" (Cancel).
 
 ## To review: how Media switches views (you, 23 Dec)
 You said the buttons for To review and Hidden, and the ones inside Review, didn't follow our design. You were right:

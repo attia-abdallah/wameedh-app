@@ -2390,7 +2390,8 @@ button.lg-line:active { background: var(--raised); }
 .lg-own-held { position: relative; z-index: 2; opacity: 0.85; }
 .lg-own-held .lg-own-handle { cursor: grabbing; }
 /* Names are read whole. */
-.lg-f-category .menu { inline-size: max-content; min-inline-size: 100%; max-inline-size: 360px; }
+.lg-f-category .menu .menu-row { block-size: auto; min-block-size: 40px; padding-block: var(--space-8); }
+.lg-f-category .menu .menu-row > span { white-space: normal; }
 /* New category: the menu's last row, always in sight, and its boxes in the form (1067:497849). */
 .lg-f-category :is(.menu, .menu-sheet) > .menu-row:last-child { position: sticky; inset-block-end: 0; border-block-start: 1px solid var(--hairline); border-start-start-radius: 0; border-start-end-radius: 0; background: var(--raised); }
 .lg-f-category .menu-sheet > .menu-row:last-child { position: static; background: none; }
@@ -2573,6 +2574,7 @@ button.lg-line:active { background: var(--raised); }
 .sf-line + .sf-line { border-block-start: 1px solid var(--hairline); }
 .sf-line-photo { flex: none; inline-size: 40px; block-size: 40px; }
 .sf-line .sf-photo { inline-size: 40px; block-size: 40px; }
+.sf-out .sf-line-photo { display: none; }
 .sf-line .sf-choices { flex-basis: 100%; }
 .lg-phone .sf-drop { padding: var(--space-24); }
 .lg-phone .sf-column { flex-direction: column; gap: 2px; }
