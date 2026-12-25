@@ -136,7 +136,7 @@ pub fn CheckIn(
             "dr-no-match-body"
         };
         view! {
-            <StateBlock icon=Icon::Search title=t(lang, "dr-no-match", Some(&a)) body=t(lang, help, None) />
+            <ListCard><StateBlock icon=Icon::Workshop title=t(lang, "dr-no-match", Some(&a)) body=t(lang, help, None) /></ListCard>
         }
         .into_any()
     };

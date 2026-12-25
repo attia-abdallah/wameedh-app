@@ -140,7 +140,7 @@ pub fn ActivityPage(
         let lang = ui.lang.get();
         match state.get() {
             Load::Loading => view! {
-                <div class="wm-loading">{(0..6).map(|_| view! { <SkeletonRow /> }).collect_view()}</div>
+                <div class="wm-loading act-loading">{(0..6).map(|_| view! { <SkeletonRow /> }).collect_view()}</div>
             }
             .into_any(),
             Load::Error(code) => not_loaded(lang, "act-error", code, on_retry),
@@ -153,7 +153,7 @@ pub fn ActivityPage(
                     {a.entries.iter().map(|d| view! {
                         <div class="row">
                             <span class="row-text">
-                                <span class="row-title t-body" dir="auto">{sentence(lang, d, &a.today)}</span>
+                                <span class="row-title t-body">{sentence(lang, d, &a.today)}</span>
                                 <span class="row-caption t-label-regular">{at(lang, d, &a.today)}</span>
                             </span>
                         </div>

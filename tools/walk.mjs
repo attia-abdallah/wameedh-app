@@ -163,6 +163,10 @@ const PAGE = `(() => { const A = ${JSON.stringify(ANSWERS)}; const at = new Date
   localStorage.clear(); localStorage.setItem('wameedh.session', ${JSON.stringify(JSON.stringify(SESSION))});
   localStorage.setItem('wameedh.lang', 'en'); localStorage.setItem('wameedh.agreed', 'yes');
   window.__asked = []; window.__unknown = []; window.__busy = 0; window.__last = performance.now(); const real = window.fetch;
+  // A short pause of the app (the next picture after a rating) has to be over too.
+  const later = window.setTimeout, never = window.clearTimeout, soon = new Set(); const over = (id) => { if (soon.delete(id)) { window.__busy--; window.__last = performance.now(); } };
+  window.setTimeout = (f, ms = 0, ...a) => { const id = later(() => { try { typeof f === 'function' ? f(...a) : eval(f); } finally { over(id); } }, ms); if (ms >= 100 && ms <= 1000) { soon.add(id); window.__busy++; } return id; };
+  window.clearTimeout = (id) => { over(id); never(id); };
   window.fetch = async (r, i) => { const url = new URL(r.url ?? r, location.origin).href; if (url.startsWith(location.origin) && !url.includes('/api/')) return real(r, i);
     window.__busy++; try { let body = i?.body ?? ''; if (r instanceof Request && r.method !== 'GET') body = await r.clone().text();
     const u = new URL(url); __asked.push((r.method ?? i?.method ?? 'GET') + ' ' + u.pathname + u.search + ' ' + String(body).slice(0, 2000));

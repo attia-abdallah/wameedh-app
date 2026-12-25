@@ -324,7 +324,8 @@ pub fn Attendance(
             a.set("time", from.unwrap_or_default());
             return view! {
                 <p class="mw-line t-body">{at.as_ref().and_then(|x| day_words(lang, x))}</p>
-                <StateBlock icon=Icon::Calendar title=t(lang, key, Some(&a)) body=t(lang, "dr-starts-body", None) />
+                <Notes look=look acts=acts offline=offline />
+                <StateBlock icon=Icon::Workshop title=t(lang, key, Some(&a)) body=t(lang, "dr-starts-body", None) />
             }
             .into_any();
         }
@@ -333,6 +334,7 @@ pub fn Attendance(
         }
         view! {
             <p class="mw-line t-body">{summary(lang, &d, &s, over(&d))}</p>
+            <Notes look=look acts=acts offline=offline />
             <ul class="list-card ci-list">{d.people.iter().map(|p| row(&d, p)).collect_view()}</ul>
         }
         .into_any()
@@ -358,6 +360,17 @@ pub fn Attendance(
         look.state
             .with(|s| matches!(s, Load::Ready(d) if !d.people.is_empty() && !d.sessions.is_empty()))
     });
+    // Nothing to export from a session that hasn't started.
+    let before = Signal::derive(move || {
+        let s = session();
+        let (today, _) = look.now.get();
+        look.door().is_some_and(|d| {
+            !d.attendance.iter().any(|m| m.session == s)
+                && d.sessions
+                    .iter()
+                    .any(|x| x.id == s && x.day.as_ref().is_some_and(|day| *day > today))
+        })
+    });
     view! {
         <div class="wm mw at" class:wm-phone=phone>
             <Head title=tr("dr-attendance") on_back=acts.on_back phone=phone />
@@ -365,7 +378,7 @@ pub fn Attendance(
                 <p class="mw-line t-body" dir="auto">{d.name.clone()}</p>
                 <div class="views at-views" role="group" aria-label=tr("dr-sessions")>{views(&d)}</div>
             })}
-            <Notes look=look acts=acts offline=offline />
+            {move || (!there.get()).then(|| view! { <Notes look=look acts=acts offline=offline /> })}
             {move || match look.state.get() {
                 Load::Loading => view! { <div class="wm-loading">{(0..6).map(|_| view! { <SkeletonRow /> }).collect_view()}</div> }.into_any(),
                 Load::Error(code) => crate::screens::contacts::not_loaded(ui.lang.get(), "dr-attendance-error", code, acts.on_retry),
@@ -373,7 +386,7 @@ pub fn Attendance(
             }}
             <Show when=move || there.get()>
                 <div class="at-foot menu-anchor">
-                    <Button label=tr("dr-export") kind=ButtonKind::Secondary on_click=Callback::new(move |_| exporting.update(|e| *e = !*e)) />
+                    <Button label=tr("dr-export") kind=ButtonKind::Secondary disabled=before on_click=Callback::new(move |_| exporting.update(|e| *e = !*e)) />
                     <ChoiceMenu title=tr("dr-export") value=RwSignal::new(String::new()) open=exporting
                         phone=Signal::stored(phone) options=exports on_pick=on_export />
                 </div>

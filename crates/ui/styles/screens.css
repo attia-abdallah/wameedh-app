@@ -2524,6 +2524,8 @@ button.lg-line:active { background: var(--raised); }
 .mw:not(.wm-phone) { padding: 28px var(--space-40) var(--space-40); }
 .mw > * { max-inline-size: 720px; }
 .mw-line { margin: 0; color: var(--copy); }
+[dir="rtl"] .mw-line[dir="auto"] { text-align: right; }
+.act-loading { gap: var(--space-16); }
 /* P2.02 the table (84:2753): 28 by 32 in, 16 between; its conditions in a card. */
 .apl-wide { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-16); padding: 28px var(--space-32) 0; box-sizing: border-box; overflow-y: auto; }
 .apl-wide > * { flex: none; }
