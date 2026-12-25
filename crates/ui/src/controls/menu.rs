@@ -70,7 +70,7 @@ fn placed(control_top: f64, gap: f64, below: f64, tall: f64, window: f64) -> (bo
 }
 
 /// Lifts an open menu over everything, in the place its styles gave it.
-fn lift(menu: &web_sys::HtmlElement) -> Option<()> {
+pub(crate) fn lift(menu: &web_sys::HtmlElement) -> Option<()> {
     let show = js_sys::Reflect::get(menu, &"showPopover".into())
         .ok()?
         .dyn_into::<js_sys::Function>()

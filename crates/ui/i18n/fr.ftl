@@ -2432,11 +2432,8 @@ inv-loans-out = Prêts, { $n } en cours
 inv-categories = Catégories
 inv-add = Ajouter un article
 inv-more = Plus
-inv-pdf = Exporter en PDF
-inv-csv = Exporter en CSV
 inv-from-file = Ajouter depuis un fichier
 inv-template = Télécharger le modèle
-inv-view = Liste ou grille
 inv-list = Liste
 inv-grid = Grille
 inv-search = Rechercher
@@ -2508,6 +2505,15 @@ it-written-off = { $n } mis au rebut. { $left ->
    *[other] { $left } restent
   } dans l’armoire.
 it-not-written-off = Non mis au rebut. Réessaie. Erreur { $code }
+it-write-off-what = Les sort du stock pour de bon : cassés, perdus ou épuisés.
+it-add-more = En ajouter
+it-add-n = Ajouter { $n }
+it-after-adding = Il y en aura { $n } dans l’armoire.
+it-added-more = { $n ->
+    [one] { $n } ajouté
+   *[other] { $n } ajoutés
+  }. { $here } dans l’armoire.
+it-not-added = Non ajouté. Réessaie. Erreur { $code }
 it-ev-added = { $n ->
     [one] Ajouté, { $n }
    *[other] Ajoutés, { $n }
@@ -2523,6 +2529,7 @@ it-ev-back = { $who } en a rendu { $n }
 it-ev-back-alone = Rendus, { $n }
 it-ev-pardoned = { $who } n’a plus à en rendre { $n }
 it-ev-pardoned-alone = Excusés, { $n }
+it-ev-undone = Retirés avec leur fichier, { $n }
 it-ev-was = Il y en avait { $n }
 it-ev-file = Depuis le fichier { $file }
 it-ev-by = { $day }, par { $by }
@@ -2550,6 +2557,10 @@ itf-field-value = Son contenu
 itf-field-remove = Retirer { $name }
 itf-field-remove-new = Retirer le champ
 itf-field-no-name = Donne un nom au champ
+itf-field-names = Noms utilisés sur d’autres articles
+itf-field-move = Déplacer { $name }
+itf-field-move-new = Déplacer le champ
+itf-cat-taken = { $name } existe déjà. Choisis-la dans Catégorie.
 itf-add = Ajouter
 itf-add-to = Ajouter à { $name }
 itf-save = Enregistrer
@@ -2575,7 +2586,7 @@ itf-added-to-bare = { $n ->
    *[other] { $n } ajoutés
   } à { $name }, { $code }.
 itf-without-photo = { $name } est enregistré, sans sa photo. Ajoute-la encore depuis Modifier. Erreur { $code }
-itf-remove-title = Retirer { $name } ?
+itf-remove-title = Retirer { $name } ?
 itf-remove-lent = { $n ->
     [one] { $n } est prêté. Reprends-le d’abord, ou mets-le au rebut.
    *[other] { $n } sont prêtés. Reprends-les d’abord, ou mets-les au rebut.
@@ -2606,7 +2617,7 @@ cat-remove = Retirer
 cat-removed = { $name } retirée.
 cat-empty = Aucun article
 cat-no-name = Donne-lui un nom
-cat-name-taken = { $name } existe déjà. Fusionner dedans plutôt ?
+cat-name-taken = { $name } existe déjà. Fusionner dedans plutôt ?
 cat-code-taken = { $name } utilise { $code }.
 cat-code-wrong = 2 à 4 lettres
 cat-none = Pas encore de catégories
@@ -2989,6 +3000,10 @@ ln-people = { $n ->
   }
 ln-items = Articles
 ln-only-here = Seulement { $n } dans l’armoire
+ln-only-lent = { $n ->
+    [one] Seulement { $n } prêté
+   *[other] Seulement { $n } prêtés
+  }
 ln-take-off = Enlever { $name } du prêt
 ln-for = Pour
 ln-for-none = Rien de précisé
@@ -3032,24 +3047,24 @@ ln-fewer-now = Une partie est revenue entre-temps. Voici les nombres à présent
 ln-took-back = { $n } repris à { $who }. { $left } encore chez eux.
 ln-took-back-all = { $n } repris à { $who }. Il ne leur reste rien.
 ln-not-saved = Non enregistré. Réessaie. Erreur { $code }
-ln-pardon = Annuler la dette
-ln-pardon-n = Annuler { $n }
-ln-pardon-title = Annuler une partie du prêt { $of }
-ln-pardon-body = Choisis combien de chaque ne reviendront pas. Ils quittent le stock ; le reste reste prêté.
+ln-pardon = Excuser
+ln-pardon-n = Excuser { $n }
+ln-pardon-title = Excuser une partie du prêt { $of }
+ln-pardon-body = Choisis combien de chaque ne reviendront pas. Ils quittent le stock ; le reste reste prêté.
 ln-why = Pourquoi, pour l’historique
 ln-goes = { $name } passe de { $from } à { $to } au total
 ln-goes-next = { $name } de { $from } à { $to }
 ln-rest-stays = Tout le reste reste à { $who }.
 ln-all-stays = Tout reste à { $who }.
 ln-pardoned-said = { $n ->
-    [one] { $n } annulé pour { $who }.
-   *[other] { $n } annulés pour { $who }.
+    [one] { $n } excusé pour { $who }.
+   *[other] { $n } excusés pour { $who }.
   }
 ln-told = { $n ->
-    [one] { $n } annulé pour { $who }, { $day }
-   *[other] { $n } annulés pour { $who }, { $day }
+    [one] { $n } excusé pour { $who }, { $day }
+   *[other] { $n } excusés pour { $who }, { $day }
   }
-ln-told-why = { $what } : { $why }
+ln-told-why = { $what } : { $why }
 ln-told-back = { $n ->
    *[other] { $n } repris.
   }
@@ -3060,6 +3075,10 @@ ln-history = Historique
 ln-count = { $n ->
     [one] { $n } prêt
    *[other] { $n } prêts
+  }
+ln-moves = { $n ->
+    [one] { $n } ligne
+   *[other] { $n } lignes
   }
 ln-n-late = { $n ->
    *[other] { $n } en retard
@@ -3082,9 +3101,9 @@ ln-lent-by = Prêté par { $by }
 ln-from = De { $by }
 ln-moved-lent = Prêté { $items }
 ln-moved-back = Repris { $items }
-ln-moved-pardoned = Annulé { $items }
+ln-moved-pardoned = Excusé { $items }
 ln-moved-written-off = Mis au rebut { $items }
-ln-pardoned = Annulé
+ln-pardoned = Excusé
 ln-days = Du { $from } au { $to }
 ln-none = Tout est dans l’armoire
 ln-none-body = Prête quelque chose depuis l’inventaire ou ici.
@@ -3115,7 +3134,7 @@ ln-link-nobody = Aucun compte au nom de { $q }
 ln-linked = C’est lié. Ces prêts sont maintenant au compte { $of }.
 ln-r-club = Wameedh, logistique
 ln-r-title = Reçu de prêt
-ln-r-team = { $team } : { $names }
+ln-r-team = { $team } : { $names }
 ln-r-lent = Prêté le { $day } par { $by }
 ln-r-since = Depuis
 ln-r-by = Prêté par
@@ -3141,12 +3160,181 @@ ln-gr-add = Ajouter un membre
 ln-gr-own = Ajouter { $name } sans compte
 ln-gr-own-line = Seulement le nom
 ln-gr-title = Nouveau groupe
-ln-gr-new = Nouveau groupe : { $name }
+ln-gr-new = Nouveau groupe : { $name }
 ln-gr-new-line = Une équipe ou un projet, son responsable et ses membres
 ln-gr-edit = Modifier le groupe
 ln-gr-save = Enregistrer
 ln-gr-saved = Groupe enregistré.
-inv-x-what = Ce qui apparaît
-inv-x-go = Exporter
-inv-x-failed = Le PDF n’a pas été créé. Réessaie
 inv-x-no-category = Sans catégorie
+
+# P9.10 Ajouter depuis un fichier
+sf-what = Ajoute seulement : rien de ce qui est déjà dans l’inventaire n’est modifié ni retiré.
+sf-not-read = { $file } ne peut pas être lu. Utilise un tableau CSV ou Excel. F-415
+sf-no-name = { $file } n’a pas de colonne Nom. Sa première ligne doit contenir les noms de colonnes, comme dans le modèle. F-400
+sf-too-many = { $file } a plus de { $n } lignes. Découpe-le en tableaux plus petits.
+sf-drop = Dépose le tableau ici, avec ses photos ou en .zip
+sf-kinds = CSV ou Excel
+sf-kinds-phone = CSV, Excel, ou un .zip avec photos
+sf-choose = Choisir le fichier
+sf-columns = Colonnes
+sf-c-code = SEN-001. Vide, le code suivant de la catégorie. Le même code ajoute au même article, quel que soit son nom.
+sf-c-name = Obligatoire.
+sf-c-category = Son nom. Un nouveau nom crée une nouvelle catégorie.
+sf-c-many = Obligatoire. S’ajoute à ce qui existe déjà.
+sf-c-photo = Un lien, ou le nom d’une photo choisie avec le tableau. Une photo nommée d’après le code (SEN-001.jpg) est trouvée sans.
+sf-p-code = Vide, le code suivant de la catégorie
+sf-p-needed = Obligatoire
+sf-p-photo = Un lien, ou le nom d’une photo
+sf-template-file = modele-inventaire
+sf-rows = { $n ->
+    [one] { $n } ligne
+   *[other] { $n } lignes
+  }
+sf-photos = { $n ->
+    [one] { $n } photo
+   *[other] { $n } photos
+  }
+sf-and = { $a } et { $b }
+sf-reading = Lecture de { $what }
+sf-reading-file = Lecture du fichier
+sf-until = Rien n’est ajouté avant que tu appuies sur Ajouter.
+sf-new = Nouveaux, { $n }
+sf-to = Ajoutés à des articles existants, { $n }
+sf-to-phone = Ajoutés à, { $n }
+sf-out = Non ajoutés, { $n }
+sf-in-file = Dans le fichier
+sf-adds-to = Ajoute à
+sf-row = Ligne
+sf-why = Pourquoi
+sf-note = Note
+sf-n-category = Nouvelle catégorie, code { $code }
+sf-n-no-photo = Aucune photo nommée { $file }. Ajouté sans photo.
+sf-n-name = Autre nom dans le fichier ; { $name } est gardé
+sf-n-description = Sa description vide est remplie depuis le fichier
+sf-n-photo = Sa photo manquante vient du fichier
+sf-n-both = Sa description et sa photo, vides, viennent du fichier
+sf-n-with-row = Compté avec la ligne { $row }, le même article
+sf-n-new-code = Reçoit le code { $code }
+sf-adds = { $code }, ajoute { $n } à { $name }
+sf-same = Sans code. Même nom que { $code } { $name }
+sf-add-to-it = Y ajouter
+sf-a-new = Un nouvel article
+sf-add = { $n ->
+    [one] Ajouter { $n } ligne
+   *[other] Ajouter { $n } lignes
+  }
+sf-adding = Ajout
+sf-w-name = Sans nom
+sf-w-many = Quantité est vide
+sf-w-number = Quantité n’est pas un nombre entier
+sf-w-nothing = 0, et rien de vide à remplir
+sf-w-long = { $column } : trop long, { $n } lettres au plus
+sf-none-new = Aucun nouvel article dans ce fichier
+sf-none-to = Rien ne va à des articles existants
+sf-none-out = Toutes les lignes sont ajoutées
+sf-more = { $n ->
+    [one] Afficher { $n } ligne de plus
+   *[other] Afficher { $n } lignes de plus
+  }
+sf-get-these = { $n ->
+    [one] Télécharger cette ligne
+   *[other] Télécharger ces { $n } lignes
+  }
+sf-get-out = { $n ->
+    [one] Télécharger la ligne non ajoutée
+   *[other] Télécharger les { $n } lignes non ajoutées
+  }
+sf-out-file = { $file }, non ajoutées
+sf-added = { $n ->
+    [one] { $n } ligne ajoutée.
+   *[other] { $n } lignes ajoutées.
+  }
+sf-added-of = { $made ->
+    [one] { $made } nouvel article
+   *[other] { $made } nouveaux articles
+  }, { $to ->
+    [one] { $to } ajouté
+   *[other] { $to } ajoutés
+  } à des articles existants.
+sf-r-new = Nouveaux articles
+sf-r-to = Ajoutés à des articles existants
+sf-r-categories = Nouvelles catégories
+sf-r-out = Non ajoutés
+sf-r-photos = Photos
+sf-photos-of = { $n } sur { $total }
+sf-photos-failed = { $n ->
+    [one] La photo de { $names } n’a pas été envoyée. Erreur { $code }
+   *[other] { $n } photos n’ont pas été envoyées : { $names }. Erreur { $code }
+  }
+sf-open = Ouvrir l’inventaire
+sf-undo = Annuler ce fichier
+sf-undo-do = Annuler le fichier
+sf-undo-title = Annuler { $file } ?
+sf-undo-made = { $n ->
+    [one] le nouvel article
+   *[other] les { $n } nouveaux articles
+  }
+sf-undo-to = { $n ->
+    [one] la quantité ajoutée à { $n } article
+   *[other] les quantités ajoutées à { $n } articles
+  }
+sf-undo-what = Retire { $what }.
+sf-undo-categories = { $n ->
+    [one] La nouvelle catégorie { $names } disparaît si elle est vide.
+   *[other] Les nouvelles catégories { $names } disparaissent si elles sont vides.
+  }
+sf-stuck = Impossible d’annuler ce fichier
+sf-stuck-lent = { $n ->
+    [one] { $n } des articles ajoutés est prêté
+   *[other] { $n } des articles ajoutés sont prêtés
+  } : { $names }. L’annulation sera possible à leur retour.
+sf-stuck-gone = { $n ->
+    [one] { $n } des articles ajoutés n’est plus dans l’armoire
+   *[other] { $n } des articles ajoutés ne sont plus dans l’armoire
+  } : { $names }. L’annulation sera possible quand ils y seront de nouveau.
+sf-ok = OK
+sf-undone = { $file } est annulé.
+sf-was-undone = Ce fichier a été annulé. Ce qu’il avait ajouté a été retiré.
+sf-not-added = Rien n’a été ajouté. Réessaie. Erreur { $code }
+sf-changed = L’inventaire a changé pendant ta vérification. Rien n’a été ajouté ; regarde encore, puis appuie sur Ajouter.
+sf-page-error = Ce fichier ne s’est pas chargé
+
+# The window a list exports from
+xp-export = Exporter
+xp-file = Fichier
+xp-pdf = PDF
+xp-csv = CSV
+xp-what = Ce qui apparaît
+xp-which = Les lignes
+xp-filters = Filtres
+xp-chosen = { $n } sur { $all } choisis
+xp-all = Tout choisir
+xp-none = Aucun
+xp-nothing = Aucun résultat
+xp-failed = Le PDF n’a pas été créé. Réessaie
+xp-leave = Quitter sans exporter ?
+xp-stay = Continuer à choisir
+leave-leave = Quitter
+
+# P9.11 Public components
+cp-title = Composants
+cp-manage-title = Composants publics
+cp-says = Ce que le club a pour tes projets. Demande à la logistique pour emprunter.
+cp-count = { $n } au club
+cp-hidden = Caché de la liste publique
+cp-manage = Gérer
+cp-add = Ajouter un composant que le club n’a pas
+cp-add-it = Ajouter
+cp-shown = Affiché sur la liste publique
+cp-name = Nom public
+cp-note = Note publique
+cp-nothing = Aucun composant appelé { $q }
+cp-nothing-body = Demande à la logistique, le club peut encore en avoir un.
+cp-spelling = Vérifie l’orthographe.
+cp-no-match = Aucun composant ne correspond
+cp-error-title = Les composants ne se sont pas chargés
+cp-none = Pas encore de composants
+cp-none-body = Ce que le club a pour les projets s’affichera ici.
+cp-none-manage = Les articles de l’inventaire s’affichent ici d’eux-mêmes.
+cp-offline = Hors ligne. Voici la liste de { $at }.
+cp-not-saved = Pas enregistré. Tout ce que tu as écrit est encore là. Réessaie. Erreur { $code }

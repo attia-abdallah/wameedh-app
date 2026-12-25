@@ -39,10 +39,18 @@ pub enum Place {
     /// An item of the inventory.
     Item(String),
     ItemCategories,
+    /// Adding a stock sheet, and what one added.
+    StockSheet,
+    StockFile(String),
     Tickets,
     /// Your pictures and videos.
     MyPictures,
     MyLoans,
+    /// What the club has for projects, for members; and where the list is changed.
+    Components,
+    ComponentsManage,
+    /// The same, from Logistics.
+    PublicComponents,
     /// What is out, in Logistics.
     Loans,
     Borrower(String),
@@ -99,6 +107,8 @@ impl Place {
             [one] => Place::Section(SECTIONS.iter().find(|(_, a)| a == one)?.0),
             ["w" | "workshops", w] => Place::Workshop(id(w)?),
             ["w" | "workshops", w, "pictures"] => Place::WorkshopPictures(id(w)?),
+            ["club", "components"] => Place::Components,
+            ["club", "components", "manage"] => Place::ComponentsManage,
             ["u", u] => Place::Profile(id(u)?),
             ["people", p] => Place::Person(id(p)?),
             ["contacts", c] => Place::Contact(id(c)?),
@@ -125,6 +135,9 @@ impl Place {
             ["media", "picture", p] => Place::Picture(id(p)?),
             ["media", a] => Place::Album(id(a)?),
             ["logistics", "categories"] => Place::ItemCategories,
+            ["logistics", "file"] => Place::StockSheet,
+            ["logistics", "file", f] => Place::StockFile(id(f)?),
+            ["logistics", "components"] => Place::PublicComponents,
             ["logistics", "loans"] => Place::Loans,
             ["logistics", "borrower", b] => Place::Borrower(id(b)?),
             ["logistics", i] => Place::Item(id(i)?),
@@ -164,6 +177,11 @@ impl Place {
             Place::Picture(id) => format!("/media/picture/{id}"),
             Place::Item(id) => format!("/logistics/{id}"),
             Place::ItemCategories => "/logistics/categories".into(),
+            Place::StockSheet => "/logistics/file".into(),
+            Place::StockFile(id) => format!("/logistics/file/{id}"),
+            Place::Components => "/club/components".into(),
+            Place::ComponentsManage => "/club/components/manage".into(),
+            Place::PublicComponents => "/logistics/components".into(),
             Place::Loans => "/logistics/loans".into(),
             Place::Borrower(id) => format!("/logistics/borrower/{id}"),
             Place::MyLoans => "/me/loans".into(),
@@ -202,9 +220,13 @@ impl Place {
             | Place::Review
             | Place::Upload
             | Place::Picture(_) => Some(Tool::Media),
-            Place::Item(_) | Place::ItemCategories | Place::Loans | Place::Borrower(_) => {
-                Some(Tool::Logistics)
-            }
+            Place::Item(_)
+            | Place::ItemCategories
+            | Place::StockSheet
+            | Place::StockFile(_)
+            | Place::PublicComponents
+            | Place::Loans
+            | Place::Borrower(_) => Some(Tool::Logistics),
             _ => None,
         }
     }
@@ -215,6 +237,8 @@ impl Place {
             || matches!(
                 self,
                 Place::Profile(_)
+                    | Place::Components
+                    | Place::ComponentsManage
                     | Place::Tickets
                     | Place::MyPictures
                     | Place::MyLoans
@@ -271,8 +295,13 @@ mod tests {
             Place::Picture(id()),
             Place::Item(id()),
             Place::ItemCategories,
+            Place::Components,
+            Place::ComponentsManage,
+            Place::PublicComponents,
             Place::Loans,
             Place::Borrower(id()),
+            Place::StockSheet,
+            Place::StockFile(id()),
             Place::MyLoans,
             Place::Tickets,
             Place::MyPictures,

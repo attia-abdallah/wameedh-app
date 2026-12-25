@@ -9,7 +9,9 @@ use leptos::wasm_bindgen::JsCast;
 use wameedh_core::Lang;
 use wameedh_supa::logistics::{Field, Inventory, Item, NotSaved, Taken};
 
+use super::logistics_categories::{CategoryFields, CategoryForm};
 use super::logistics_inventory::{InventoryState, one_piece, with_n};
+use super::logistics_own::OwnRows;
 use super::logistics_photo::{ItemPhoto, KINDS, LIMIT, check};
 use crate::app::Ui;
 use crate::controls::{
@@ -22,11 +24,11 @@ use crate::screens::media::Thumbs;
 /// A row of the item's own while the form is open.
 #[derive(Clone, Copy)]
 pub struct OwnField {
-    key: u32,
+    pub(super) key: u32,
     /// Saved before: its name is its label.
-    known: bool,
-    name: RwSignal<String>,
-    value: RwSignal<String>,
+    pub(super) known: bool,
+    pub(super) name: RwSignal<String>,
+    pub(super) value: RwSignal<String>,
 }
 
 /// The photo the item will have.
@@ -58,6 +60,8 @@ pub struct ItemForm {
     pub item: RwSignal<Option<Item>>,
     pub name: RwSignal<String>,
     pub category: RwSignal<String>,
+    /// A category being made without leaving the form.
+    pub new_category: CategoryForm,
     pub code: RwSignal<String>,
     pub total: RwSignal<String>,
     pub description: RwSignal<String>,
@@ -91,6 +95,7 @@ impl ItemForm {
             item: RwSignal::new(None),
             name: text(),
             category: text(),
+            new_category: CategoryForm::new(),
             code: text(),
             total: text(),
             description: text(),
@@ -155,6 +160,7 @@ impl ItemForm {
         });
         self.item.set(item);
         self.category.set(category.unwrap_or_default());
+        self.new_category.of.set(None);
         self.code.set(code);
         self.total.set(total);
         self.sending.set(None);
@@ -368,8 +374,13 @@ pub struct FormActions {
     /// The photo is not wanted any more.
     pub drop: Callback<()>,
     pub save: Callback<()>,
+    /// Saves the category being made, then picks it.
+    pub save_category: Callback<()>,
     pub remove: Callback<()>,
 }
+
+/// The Category menu's last row.
+const NEW: &str = "+";
 
 #[component]
 pub fn ItemFormView(
@@ -432,7 +443,28 @@ pub fn ItemFormView(
                     _ => vec![],
                 }
             }))
+            .chain(std::iter::once(SelectOption {
+                value: NEW.into(),
+                label: t(ui.lang.get(), "cat-new", None),
+            }))
             .collect::<Vec<_>>()
+    });
+    let pick_category = Callback::new(move |v: String| {
+        if v != NEW {
+            form.new_category.of.set(None);
+            form.category.set(v);
+            return;
+        }
+        if form.new_category.of.with_untracked(Option::is_none) {
+            form.new_category.open(None);
+        }
+        request_animation_frame(|| {
+            if let Ok(Some(i)) = document().query_selector(".lg-form .lg-cat-name input")
+                && let Ok(i) = i.dyn_into::<web_sys::HtmlElement>()
+            {
+                let _ = i.focus();
+            }
+        });
     });
 
     // The photo.
@@ -563,41 +595,26 @@ pub fn ItemFormView(
             </p>
         })
     };
-    let own = move || {
-        let lang = ui.lang.get();
-        form.fields.get().into_iter().map(|f| {
-            let drop = Callback::new(move |_| form.fields.update(|l| l.retain(|x| x.key != f.key)));
-            let missing = Signal::derive(move || {
-                (form.tried.get() && wrong.with(|p| p.field == Some(f.key)))
-                    .then(|| t(ui.lang.get(), "itf-field-no-name", None))
-            });
-            let name = f.name.get_untracked();
-            let inputs = if f.known {
-                view! { <div class="lg-own-value"><TextField label=Signal::stored(name.clone()) value=f.value autocomplete="off" /></div> }.into_any()
-            } else {
-                view! {
-                    <div class="lg-own-name"><TextField label=tr("itf-field-name") value=f.name error=missing autocomplete="off" /></div>
-                    <div class="lg-own-value"><TextField label=tr("itf-field-value") value=f.value autocomplete="off" /></div>
-                }
-                .into_any()
-            };
-            let say = if f.known {
-                let mut a = FluentArgs::new();
-                a.set("name", name);
-                t(lang, "itf-field-remove", Some(&a))
-            } else {
-                t(lang, "itf-field-remove-new", None)
-            };
-            view! {
-                <div class="lg-own-field">
-                    {inputs}
-                    <span class="lg-own-drop"><IconButton icon=Icon::Close label=Signal::stored(say) on_click=drop /></span>
-                </div>
-            }
-        }).collect_view()
-    };
+    let nameless = Signal::derive(move || wrong.with(|p| p.field).filter(|_| form.tried.get()));
     let category = move || {
-        view! { <div class="lg-f-category"><Select label=tr("inv-category") options=categories value=form.category /></div> }
+        view! { <div class="lg-f-category"><Select label=tr("inv-category") options=categories value=form.category on_pick=pick_category /></div> }
+    };
+    let making = Memo::new(move |_| form.new_category.of.with(Option::is_some));
+    let new_category = move || {
+        let c = form.new_category;
+        let close = Callback::new(move |_| c.of.set(None));
+        making.get().then(|| view! {
+            <form class="lg-f-new"
+                on:submit=move |ev| { ev.prevent_default(); actions.save_category.run(()) }
+                on:keydown=move |ev| if ev.key() == "Escape" { ev.stop_propagation(); ev.prevent_default(); close.run(()) }>
+                <CategoryFields form=c state=state new=true in_item=true />
+                <div class="lg-f-new-buttons">
+                    <Button label=tr("cat-add") kind=ButtonKind::Secondary busy=Signal::derive(move || c.busy.get()) disabled=offline
+                        on_click=actions.save_category />
+                    <Button label=tr("give-cancel") kind=ButtonKind::Quiet on_click=close />
+                </div>
+            </form>
+        })
     };
     let code = move || {
         view! { <div class="lg-f-code"><TextField label=tr("inv-code") value=form.code error=shown(|p| &p.code, true) autocomplete="off" /></div> }
@@ -617,14 +634,14 @@ pub fn ItemFormView(
         <TextField label=tr("itf-name") value=form.name error=shown(|p| &p.name, false) autocomplete="off" />
         <div class="lg-form-row">
             {if phone {
-                view! { {category()}{total()}{code()} }.into_any()
+                view! { {category()}{total()}{new_category}{code()} }.into_any()
             } else {
-                view! { {category()}{code()}{total()} }.into_any()
+                view! { {category()}{code()}{total()}{new_category} }.into_any()
             }}
         </div>
         {same_line}
         <div class="lg-form-about"><TextArea label=tr("inv-description") value=form.description /></div>
-        {own}
+        <OwnRows form=form state=state nameless=nameless phone=phone />
         {move || (form.fields.with(Vec::len) < 20).then(|| view! {
             <div class="lg-form-more">
                 <Button label=tr("itf-field-add") kind=ButtonKind::Quiet
@@ -771,20 +788,33 @@ pub fn ItemFormPreview(state: String) -> impl IntoView {
         name: "uno-front.jpg".into(),
         url: None,
     });
-    let editing = matches!(
-        state.as_str(),
-        "own" | "codetaken" | "fewer" | "remove" | "edit"
-    );
+    let pc = crate::screens::shell::use_pc();
+    let names = state == "names";
+    if names {
+        sample::with_names(lang, &mut inv);
+    }
+    // Figma opens the names while adding on PC, while editing on a phone.
+    let editing = (names && !pc.get_untracked())
+        || matches!(
+            state.as_str(),
+            "own" | "order" | "codetaken" | "fewer" | "remove" | "edit"
+        );
     if editing {
         let mut u = uno.clone();
-        if state == "own" {
+        if matches!(state.as_str(), "own" | "order") {
             sample::with_fields(lang, &mut inv);
+            if state == "order" {
+                sample::with_voltage(lang, &mut inv);
+            }
             u = inv.item("MCU-001").cloned().unwrap_or_default();
         }
         form.edit(u);
     } else {
         // Figma adds the Arduino Uno: it isn't there yet.
-        if !matches!(state.as_str(), "new" | "there") {
+        if !matches!(
+            state.as_str(),
+            "new" | "there" | "category" | "newcategory" | "categorythere"
+        ) {
             inv.items.retain(|i| i.id != "MCU-001");
         }
         form.add(&inv, Some("MCU".into()));
@@ -844,6 +874,28 @@ pub fn ItemFormPreview(state: String) -> impl IntoView {
             form.fields.update(|l| l.push(f));
             form.tried.set(true);
         }
+        "names" => {
+            if !editing {
+                filled(form);
+                form.code.set("MCU-001".into());
+            }
+            let f = form.row("", "", false);
+            form.fields.update(|l| l.push(f));
+        }
+        "newcategory" | "categorythere" => {
+            let c = form.new_category;
+            c.open(None);
+            if state == "newcategory" {
+                c.name.set(sample::soldering(lang));
+                c.code.set("SOL".into());
+            } else {
+                let sensors = inv.categories.iter().find(|c| c.code == "SEN");
+                c.name
+                    .set(sensors.map(|c| c.name.clone()).unwrap_or_default());
+                c.code.set("SNS".into());
+                c.tried.set(true);
+            }
+        }
         "codetaken" => {
             form.code.set("MCU-002".into());
             form.tried.set(true);
@@ -868,10 +920,28 @@ pub fn ItemFormPreview(state: String) -> impl IntoView {
         send: nothing,
         drop: Callback::new(move |_| form.picture.set(Picture::None)),
         save: Callback::new(move |_| form.tried.set(true)),
+        save_category: Callback::new(move |_| form.new_category.tried.set(true)),
         remove: nothing,
     };
     let thumbs = sample::thumbs();
-    let pc = crate::screens::shell::use_pc();
+    // Pressed once it is drawn.
+    let press = match state.as_str() {
+        "names" => ".lg-own-name input",
+        "order" => ".lg-own-field:nth-child(2) .lg-own-handle",
+        "category" => ".lg-f-category button",
+        _ => "",
+    };
+    if !press.is_empty() {
+        let press = move || {
+            if let Ok(Some(e)) = document().query_selector(press)
+                && let Ok(e) = e.dyn_into::<web_sys::HtmlElement>()
+            {
+                let _ = e.focus();
+                e.click();
+            }
+        };
+        set_timeout(press, std::time::Duration::from_millis(300));
+    }
     let st = StoredValue::new(InventoryState::Ready(inv));
     let blocked = state == "remove";
     let view_form = move |phone: bool| {

@@ -253,6 +253,64 @@ pub fn with_fields(lang: Lang, inv: &mut Inventory) {
     }
 }
 
+/// Its second row, for their order (1067:498686).
+pub fn with_voltage(lang: Lang, inv: &mut Inventory) {
+    if let Some(i) = inv.items.iter_mut().find(|i| i.id == "MCU-001") {
+        i.fields.push(Field {
+            name: voltage(lang),
+            value: say(lang, "5 V", "5 V", "5 فولت"),
+        });
+    }
+}
+
+fn voltage(lang: Lang) -> String {
+    say(lang, "Voltage", "Tension", "الجهد")
+}
+
+/// A second row that takes several lines (1067:493106).
+pub fn with_long_field(lang: Lang, inv: &mut Inventory) {
+    if let Some(i) = inv.items.iter_mut().find(|i| i.id == "MCU-001") {
+        i.fields.push(Field {
+            name: say(lang, "Power", "Alimentation", "التغذية"),
+            value: say(
+                lang,
+                "7 to 12 V on the round plug, or 5 V on USB. Not both with a motor shield on it: the shield sends its own supply back into the board.",
+                "7 à 12 V sur la prise ronde, ou 5 V en USB. Pas les deux avec un shield moteur : il renvoie sa propre alimentation dans la carte.",
+                "من 7 إلى 12 فولت على المقبس الدائري، أو 5 فولت على USB. ليس الاثنان معًا مع درع المحركات: فهو يعيد تغذيته إلى اللوحة.",
+            ),
+        });
+    }
+}
+
+/// The names the other items give their rows (1067:498407).
+pub fn with_names(lang: Lang, inv: &mut Inventory) {
+    let names = [
+        say(lang, "Datasheet", "Fiche technique", "ورقة بيانات"),
+        voltage(lang),
+        say(lang, "Bought from", "Acheté chez", "اشتُري من"),
+    ];
+    for (n, i) in inv
+        .items
+        .iter_mut()
+        .filter(|i| i.id != "MCU-001")
+        .take(3)
+        .enumerate()
+    {
+        i.fields = names[..3 - n]
+            .iter()
+            .map(|n| Field {
+                name: n.clone(),
+                value: "x".into(),
+            })
+            .collect();
+    }
+}
+
+/// The category made in the item's form (1067:497849).
+pub fn soldering(lang: Lang) -> String {
+    say(lang, "Soldering", "Soudure", "اللحام")
+}
+
 /// What happened to each sample item (335:32497, 335:32981, 335:33439).
 pub fn history(lang: Lang, id: &str) -> Vec<Event> {
     let ayoub = say(lang, "Ayoub Bensalem", "Ayoub Bensalem", "أيوب بن سالم");
@@ -264,6 +322,7 @@ pub fn history(lang: Lang, id: &str) -> Vec<Event> {
         note,
         by: (kind != Happened::Added).then(|| ayoub.clone()),
         on: on.into(),
+        file: (kind == Happened::Added).then(|| "f".into()),
     };
     let file = || Some("stock-2026.xlsx".to_string());
     match id {
@@ -504,6 +563,7 @@ fn w(lang: Lang, key: &str) -> String {
             "Suivi de ligne IR",
             "تتبّع الخط بالأشعة تحت الحمراء",
         ),
+        "ldr" => ("LDR sensor", "Capteur LDR", "حساس LDR"),
         "wheels" => ("Motors with wheels", "Moteurs avec roues", "محركات بعجلات"),
         "servo" => ("Mini servo motor", "Mini servomoteur", "محرك سيرفو صغير"),
         "driver" => ("Motor driver", "Pilote de moteurs", "مشغّل محركات"),
@@ -531,6 +591,7 @@ fn out(lang: Lang, key: &str, n: u32) -> Out {
         "esp" => ("MCU-002", "1"),
         "sonar" => ("SEN-001", "3"),
         "ir" => ("SEN-002", "14"),
+        "ldr" => ("SEN-004", "14"),
         "servo" => ("MOT-001", "15"),
         "wheels" => ("MOT-003", "15"),
         "driver" => ("MOT-004", "20"),
@@ -590,6 +651,14 @@ const KARIM: Row = (
 
 pub fn volt_loan(lang: Lang) -> Loan {
     loan(lang, VOLT)
+}
+
+/// The same with 14 of one item, so its number is typed (1070:131681).
+pub fn many_loan(lang: Lang) -> Loan {
+    const LDR: &str = "ldr";
+    let mut l = volt_loan(lang);
+    l.items[2] = out(lang, LDR, 14);
+    l
 }
 
 /// What is out (336:36467); the frame counts 14 and draws six.
@@ -1050,5 +1119,179 @@ pub fn told(item: String) -> Option<String> {
         lang,
         &[of(false, String::new()), of(true, burned(lang))],
         &item,
+    )
+}
+
+/// "Flame sensor".
+pub fn flame(lang: Lang) -> String {
+    say(lang, "Flame sensor", "Capteur de flamme", "حساس لهب")
+}
+
+/// The inventory Figma's sheet is added to (356:69566): the batteries too.
+pub fn inventory_for_sheet(lang: Lang) -> Inventory {
+    let mut inv = inventory(lang, "full");
+    inv.categories.push(Category {
+        id: "OTH".into(),
+        code: "OTH".into(),
+        name: say(lang, "Others", "Autres", "أخرى"),
+    });
+    inv.items.push(Item {
+        id: "PWR-001".into(),
+        code: "PWR-001".into(),
+        name: say(lang, "Batteries", "Batteries", "بطاريات"),
+        category: Some("PWR".into()),
+        total: 8,
+        photo: Some("20".into()),
+        ..Default::default()
+    });
+    // Only the batteries have an empty description to fill.
+    for i in &mut inv.items {
+        if i.id != "PWR-001" && i.description.is_none() {
+            i.description = Some("5 V".into());
+        }
+    }
+    inv
+}
+
+/// Figma's stock-2026.xlsx, and its photos with the stand-in each shows; `whole` with all of
+/// its 45 rows.
+pub fn sheet(
+    lang: Lang,
+    whole: bool,
+) -> (
+    crate::shared::sheet::Table,
+    Vec<(&'static str, &'static str)>,
+) {
+    use super::logistics_check::COLUMNS;
+    let s = |en, fr, ar| say(lang, en, fr, ar);
+    let sensors = s("Sensors", "Capteurs", "الحساسات");
+    let print = printing(lang);
+    let none = String::new;
+    let row = |c: &str, name: String, cat: String, n: &str, about: &str, photo: &str| {
+        vec![c.into(), name, cat, n.into(), about.into(), photo.into()]
+    };
+    let mcu = s("Microcontrollers", "Microcontrôleurs", "المتحكمات الدقيقة");
+    let mut rows: Vec<Vec<String>> = vec![
+        COLUMNS.map(|k| crate::i18n::t(lang, k, None)).to_vec(),
+        row("", "Raspberry Pi Pico".into(), mcu, "6", "", ""),
+        row(
+            "",
+            s(
+                "Soil moisture sensor",
+                "Capteur d’humidité du sol",
+                "حساس رطوبة التربة",
+            ),
+            sensors.clone(),
+            "10",
+            "",
+            "soil.jpg",
+        ),
+        row(
+            "",
+            s(
+                "PLA filament 1 kg",
+                "Filament PLA 1 kg",
+                "خيط PLA بوزن 1 كغ",
+            ),
+            print.clone(),
+            "4",
+            "",
+            "",
+        ),
+        row(
+            "",
+            s("Nozzle 0.4 mm", "Buse 0,4 mm", "فوهة 0.4 مم"),
+            print,
+            "20",
+            "",
+            "",
+        ),
+        row(
+            "",
+            s(
+                "Stepper motor NEMA 17",
+                "Moteur pas à pas NEMA 17",
+                "محرك خطوي NEMA 17",
+            ),
+            s("Motors", "Moteurs", "المحركات"),
+            "3",
+            "",
+            "nema17.jpg",
+        ),
+        row("SEN-006", flame(lang), sensors, "8", "", ""),
+        row(
+            "SEN-001",
+            s(
+                "HC-SR04 ultrasonic",
+                "Ultrasons HC-SR04",
+                "HC-SR04 ultrasonic",
+            ),
+            none(),
+            "10",
+            "",
+            "",
+        ),
+        row("MCU-001", "arduino UNO R3".into(), none(), "5", "", ""),
+        row(
+            "MOT-004",
+            s("L298N driver", "Pilote L298N", "L298N driver"),
+            none(),
+            "4",
+            "",
+            "",
+        ),
+        row(
+            "PWR-001",
+            "Batteries 18650".into(),
+            none(),
+            "12",
+            "3.7 V",
+            "",
+        ),
+        row("", "Arduino nano".into(), none(), "2", "", ""),
+        row(
+            "",
+            s("Jumper wires", "Fils de liaison", "أسلاك توصيل"),
+            s("Others", "Autres", "أخرى"),
+            "",
+            "",
+            "",
+        ),
+        row(
+            "PWR-009",
+            none(),
+            s("Power", "Alimentation", "التغذية"),
+            "2",
+            "",
+            "",
+        ),
+    ];
+    if whole {
+        for n in 1..=6 {
+            let c = format!("SEN-{:03}", 20 + n);
+            rows.push(row(&c, format!("{} {n}", flame(lang)), none(), "1", "", ""));
+        }
+        rows.extend((0..26).map(|n| {
+            row(
+                &format!("SEN-{:03}", n % 4 + 1),
+                none(),
+                none(),
+                "1",
+                "",
+                "",
+            )
+        }));
+    }
+    // The number of each row in the sheet, as Figma says it.
+    let at = |i: usize| match i {
+        12 => 18,
+        13 => 33,
+        i if i > 13 => i as u32 + 40,
+        i => i as u32 + 1,
+    };
+    let table = rows.into_iter().enumerate().map(|(i, r)| (at(i), r));
+    (
+        table.collect(),
+        vec![("soil.jpg", "20"), ("SEN-006.jpg", "3")],
     )
 }

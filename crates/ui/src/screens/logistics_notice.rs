@@ -25,6 +25,17 @@ pub enum Notice {
         name: String,
         code: String,
     },
+    Added {
+        item: String,
+        name: String,
+        n: u32,
+        here: u32,
+    },
+    NotAdded {
+        item: String,
+        name: String,
+        code: String,
+    },
     Removed {
         name: String,
     },
@@ -74,6 +85,10 @@ pub enum Notice {
     },
     /// The group's name or people changed.
     GroupSaved,
+    /// A file was taken back.
+    FileUndone {
+        name: String,
+    },
     NotUndone {
         code: String,
     },
@@ -84,6 +99,7 @@ impl Notice {
         matches!(
             self,
             Notice::NotWrittenOff { .. }
+                | Notice::NotAdded { .. }
                 | Notice::NotRemoved { .. }
                 | Notice::WithoutPhoto { .. }
                 | Notice::NotMerged { .. }
@@ -104,6 +120,15 @@ impl Notice {
             Notice::NotWrittenOff { code, .. } => {
                 code_of(&mut a, code);
                 "it-not-written-off"
+            }
+            Notice::Added { n, here, .. } => {
+                a.set("n", *n);
+                a.set("here", *here);
+                "it-added-more"
+            }
+            Notice::NotAdded { code, .. } => {
+                code_of(&mut a, code);
+                "it-not-added"
             }
             Notice::Removed { name } => {
                 a.set("name", name.clone());
@@ -176,6 +201,10 @@ impl Notice {
                 "ln-linked"
             }
             Notice::GroupSaved => "ln-gr-saved",
+            Notice::FileUndone { name } => {
+                a.set("file", name.clone());
+                "sf-undone"
+            }
             Notice::NotUndone { code } => {
                 code_of(&mut a, code);
                 "ln-not-undone"
@@ -183,7 +212,10 @@ impl Notice {
         };
         let words = t(lang, key, Some(&a));
         match self {
-            Notice::WrittenOff { item, name, .. } | Notice::NotWrittenOff { item, name, .. }
+            Notice::WrittenOff { item, name, .. }
+            | Notice::NotWrittenOff { item, name, .. }
+            | Notice::Added { item, name, .. }
+            | Notice::NotAdded { item, name, .. }
                 if here != Some(item) =>
             {
                 format!("{name}. {words}")

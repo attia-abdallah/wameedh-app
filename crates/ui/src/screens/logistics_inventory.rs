@@ -16,7 +16,8 @@ use crate::controls::{
 };
 use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
-use crate::screens::logistics_export::save_csv;
+use crate::screens::logistics_item::own_fields;
+use crate::screens::logistics_many::AddMore;
 use crate::screens::logistics_notice::{NoticeLine, Said};
 use crate::screens::logistics_photo::{ItemPhoto, PhotoActions, PhotoBlock, PhotoForm};
 use crate::screens::media::Thumbs;
@@ -34,16 +35,21 @@ pub struct InventoryTools {
     /// Back to the inventory from another tab.
     pub inventory: Option<Callback<()>>,
     pub loans: Option<Callback<()>>,
+    /// From the ⋯ menu: they are set up once.
     pub categories: Option<Callback<()>>,
+    /// From the ⋯ menu, for who may change the public list (P9.11).
+    pub components: Signal<Option<Callback<()>>>,
     pub add: Option<Callback<()>>,
     pub from_file: Option<Callback<()>>,
     pub template: Option<Callback<()>>,
-    /// Export to PDF.
-    pub pdf: Option<Callback<()>>,
+    /// Export.
+    pub export: Option<Callback<()>>,
     /// With the item's id.
     pub lend: Option<Callback<String>>,
     pub item: Option<Callback<String>>,
     pub edit: Option<Callback<String>>,
+    /// With the item's id, and how many came.
+    pub add_more: Option<Callback<(String, u32)>>,
     /// With the loan's id.
     pub loan: Option<Callback<String>>,
     /// What was just pardoned of an item, by its id.
@@ -125,7 +131,8 @@ impl Filter {
 }
 
 /// The items the filter keeps, in the same order. Every word typed is in the item's code,
-/// name or category, whatever its capitals and accents; the code also without its dash.
+/// name or category, or in what its own rows say, whatever its capitals and accents; the code
+/// also without its dash.
 pub(super) fn matching(inv: &Inventory, f: &Filter) -> Vec<Item> {
     use crate::screens::search::plain;
     let words: Vec<String> = f
@@ -152,12 +159,17 @@ pub(super) fn matching(inv: &Inventory, f: &Filter) -> Vec<Item> {
                 return kept;
             }
             let category = inv.category_of(i).map_or("", |c| c.name.as_str());
-            let text = plain(&format!(
+            let mut text = format!(
                 "{} {} {} {category}",
                 i.code,
                 i.code.replace('-', ""),
                 i.name
-            ));
+            );
+            for f in &i.fields {
+                text.push(' ');
+                text.push_str(&f.value);
+            }
+            let text = plain(&text);
             words.iter().all(|w| text.contains(w.as_str()))
         })
         .cloned()
@@ -213,7 +225,7 @@ pub(super) fn since_line(lang: Lang, h: &Holder, this_year: i32) -> String {
         .sentences()
 }
 
-/// Category, Stock and Lent: above the list, and in Export to PDF.
+/// Category, Stock and Lent: above the list, and in Export.
 pub(super) fn filter_picks(find: Find, state: Signal<InventoryState>) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
@@ -293,6 +305,7 @@ pub fn InventoryScreen(
     let words = find.words;
     let menu = RwSignal::new(start == "more");
     let photo_menu = RwSignal::new(start == "photo");
+    let adding = RwSignal::new(false);
 
     let filter = Memo::new(move |_| Filter::of(find));
     let shown = Memo::new(move |_| {
@@ -313,11 +326,6 @@ pub fn InventoryScreen(
     let edits = Memo::new(move |_| {
         // Before it is read, what most people here may do: nothing jumps in or out.
         state.with(|s| !matches!(s, InventoryState::Ready(i) if !i.edits))
-    });
-    let to_csv = Callback::new(move |_: ()| {
-        if let InventoryState::Ready(inv) = state.get_untracked() {
-            save_csv(ui.lang.get_untracked(), &inv, &shown.get_untracked());
-        }
     });
 
     let out = Signal::derive(move || {
@@ -343,9 +351,16 @@ pub fn InventoryScreen(
             </button>
         }
     };
-    // Nothing to export and nothing to add: no menu.
+    let to_categories = Signal::derive(move || {
+        let may = state.with(|s| matches!(s, InventoryState::Ready(i) if i.edits));
+        tools.categories.filter(|_| may)
+    });
+    // Nothing to export, to add or to set up: no menu.
     let has_menu = Memo::new(move |_| {
-        full.get() || (edits.get() && (tools.from_file.is_some() || tools.template.is_some()))
+        full.get()
+            || to_categories.get().is_some()
+            || tools.components.get().is_some()
+            || (edits.get() && (tools.from_file.is_some() || tools.template.is_some()))
     });
     let more = move || {
         has_menu.get().then(|| view! {
@@ -357,14 +372,13 @@ pub fn InventoryScreen(
                         // A phone has no room for it above the list.
                         {move || (phone && full.get() && edits.get() && !offline.get())
                             .then(|| tools.add.map(|go| menu_row("inv-add", go)))}
-                        {move || full.get().then(|| view! {
-                            {tools.pdf.map(|go| menu_row("inv-pdf", go))}
-                            {menu_row("inv-csv", to_csv)}
-                        })}
+                        {move || full.get().then(|| tools.export.map(|go| menu_row("xp-export", go)))}
                         {move || edits.get().then(|| view! {
                             {(!offline.get()).then(|| tools.from_file.map(|go| menu_row("inv-from-file", go)))}
                             {tools.template.map(|go| menu_row("inv-template", go))}
                         })}
+                        {move || tools.components.get().map(|go| menu_row("cp-manage-title", go))}
+                        {move || to_categories.get().map(|go| menu_row("inv-categories", go))}
                     </div>
                 </Show>
             </span>
@@ -381,24 +395,19 @@ pub fn InventoryScreen(
             view! { <Button label=tr("inv-add") kind=kind disabled=offline on_click=go /> }
         })
     };
+    // Two layouts: the word names the other one (design rules 9.3).
     let switch = move || {
-        let half = move |key: &'static str, icon: Icon, is_grid: bool| {
-            view! {
-                <button type="button" class="lg-switch" aria-label=tr(key)
-                    aria-pressed=move || (grid.get() == is_grid).to_string()
-                    on:click=move |_| grid.set(is_grid)>
-                    <IconView icon=icon size=20 />
-                </button>
-            }
+        let other = move || {
+            t(
+                ui.lang.get(),
+                if grid.get() { "inv-list" } else { "inv-grid" },
+                None,
+            )
         };
         view! {
-            <div class="lg-switches" role="group" aria-label=tr("inv-view")>
-                {half("inv-grid", Icon::Cards, true)}
-                {half("inv-list", Icon::List, false)}
-            </div>
+            <button type="button" class="view view-link t-label lg-layout" on:click=move |_| grid.update(|g| *g = !*g)>{other}</button>
         }
     };
-
     // Search, and on PC the filters and the switch.
     let filters = move || {
         if phone {
@@ -631,7 +640,7 @@ pub fn InventoryScreen(
         beside.get().then(|| {
             view! {
                 <ItemPanel item=Signal::derive(move || picked.get()) category=Signal::derive(move || picked.get().and_then(|i| category_name(&i)))
-                    edits=edits offline=offline tools=tools thumbs=thumbs form=form photo=photo menu=photo_menu />
+                    edits=edits offline=offline tools=tools thumbs=thumbs form=form photo=photo menu=photo_menu adding=adding />
             }
         })
     };
@@ -666,6 +675,8 @@ pub fn InventoryScreen(
             </div>
             {panel}
         </div>
+        // Beside the page, so what is pressed in it closes nothing there.
+        {tools.add_more.map(|go| view! { <AddMore item=picked open=adding on_add=go /> })}
     }
 }
 
@@ -674,11 +685,9 @@ pub fn InventoryScreen(
 pub(super) enum LogisticsTab {
     Inventory,
     Loans,
-    Categories,
 }
 
-/// Inventory, Loans, Categories: those that are built. "Inventory" alone would be a choice of
-/// one, so then there are none.
+/// Inventory and Loans.
 pub(super) fn tabs(
     lang: Lang,
     out: u32,
@@ -697,12 +706,11 @@ pub(super) fn tabs(
                 on:click=move |_| if let Some(go) = go.filter(|_| !is_on) { go.run(()) }>{label}</button>
         }
     };
-    (tools.loans.is_some() || tools.categories.is_some()).then(|| {
+    tools.loans.map(|go| {
         view! {
             <div class="views" role="tablist">
                 {word(t(lang, "inv-title", None), on == LogisticsTab::Inventory, tools.inventory)}
-                {tools.loans.map(|go| word(loans, on == LogisticsTab::Loans, Some(go)))}
-                {tools.categories.map(|go| word(t(lang, "inv-categories", None), on == LogisticsTab::Categories, Some(go)))}
+                {word(loans, on == LogisticsTab::Loans, Some(go))}
             </div>
         }
     })
@@ -796,6 +804,8 @@ fn ItemPanel(
     photo: PhotoActions,
     /// The photo's menu.
     menu: RwSignal<bool>,
+    /// Add more's dialog.
+    adding: RwSignal<bool>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
@@ -809,6 +819,7 @@ fn ItemPanel(
             <h2 class="t-title lg-own">{i.name.clone()}</h2>
             {category.get().map(|c| view! { <p class="t-body lg-copy lg-own">{c}</p> })}
             {i.description.clone().map(|d| view! { <p class="t-body lg-description lg-own">{d}</p> })}
+            {(!i.fields.is_empty()).then(|| own_fields(&i.fields))}
             {tools.told.and_then(|f| f.run(i.id.clone())).map(|words| view! {
                 <p class="form-message t-label-regular lg-message lg-told">
                     <IconView icon=Icon::Alert size=18 />
@@ -827,6 +838,9 @@ fn ItemPanel(
                 {lend.map(|go| view! { <Button label=tr("inv-lend") disabled=offline on_click=on_item(go) /> })}
                 {tools.item.map(|go| view! { <Button label=tr("inv-open") kind=ButtonKind::Secondary on_click=on_item(go) /> })}
                 {edit.map(|go| view! { <Button label=tr("inv-edit") kind=ButtonKind::Quiet disabled=offline on_click=on_item(go) /> })}
+                {tools.add_more.filter(|_| e).map(|_| view! {
+                    <Button label=tr("it-add-more") kind=ButtonKind::Quiet disabled=offline on_click=Callback::new(move |_| adding.set(true)) />
+                })}
             </div>
         })
     };
@@ -843,7 +857,7 @@ fn ItemPanel(
 #[cfg(debug_assertions)]
 #[component]
 pub fn InventoryPreview(state: String) -> impl IntoView {
-    use super::logistics_export::{ExportForm, ExportView};
+    use super::logistics_export::{ExportView, InventoryExport};
     use super::logistics_notice::Notice;
     use super::logistics_sample as sample;
     let ui = expect_context::<Ui>();
@@ -851,6 +865,10 @@ pub fn InventoryPreview(state: String) -> impl IntoView {
     let mut inv = sample::inventory(lang, &state);
     if state == "pardoned" {
         sample::pardon(&mut inv);
+    }
+    if state == "fields" {
+        sample::with_fields(lang, &mut inv);
+        sample::with_long_field(lang, &mut inv);
     }
     let st = match state.as_str() {
         "loading" => InventoryState::Loading,
@@ -916,22 +934,22 @@ pub fn InventoryPreview(state: String) -> impl IntoView {
         find.stock.set("low".into());
     }
     let offline = state == "offline";
-    // What is live before adding from a file is built (P9.10).
-    let live = matches!(state.as_str(), "live" | "view");
     let nothing = Callback::new(|_: ()| ());
     let with = Callback::new(|_: String| ());
-    let exporting = ExportForm::new();
+    let exporting = InventoryExport::new();
     let tools = InventoryTools {
         inventory: Some(nothing),
         loans: Some(nothing),
         categories: Some(nothing),
         add: Some(nothing),
-        from_file: (!live).then_some(nothing),
-        template: (!live).then_some(nothing),
-        pdf: Some(Callback::new(move |_| exporting.start(find))),
+        components: Signal::stored(Some(nothing)),
+        from_file: Some(nothing),
+        template: Some(nothing),
+        export: Some(Callback::new(move |_| exporting.start(find))),
         lend: Some(with),
         item: Some(with),
         edit: Some(with),
+        add_more: Some(Callback::new(|_| ())),
         loan: Some(with),
         told: (state == "pardoned").then(|| Callback::new(sample::told)),
     };
@@ -1001,26 +1019,19 @@ pub fn InventoryPreview(state: String) -> impl IntoView {
     };
     if state.starts_with("export") {
         exporting.start(find);
-        exporting.failed.set(state == "exportfailed");
+        exporting.failed(state == "exportfailed");
     }
-    let export = move |phone: bool| {
-        view! { <ExportView form=exporting state=Signal::stored(st.get_value()) phone=phone thumbs=thumbs /> }
-            .into_any()
-    };
-    let pc = crate::screens::shell::use_pc();
+    let asks = state == "exportleave";
     view! {
-        <Show when=move || pc.get() || !exporting.open.get()
-            fallback=move || view! { <div class="edit-phone">{export(true)}</div> }>
-            {sample::shell(screen)}
-            {move || pc.get().then(|| export(false))}
-        </Show>
+        {sample::shell(screen)}
+        <ExportView export=exporting state=Signal::stored(st.get_value()) thumbs=thumbs asks=asks />
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use wameedh_supa::logistics::Category;
+    use wameedh_supa::logistics::{Category, Field};
 
     fn item(code: &str, name: &str, total: u32, lent: u32) -> Item {
         Item {
@@ -1056,7 +1067,13 @@ mod tests {
             items: vec![
                 item("MCU-001", "Arduino Uno", 15, 3),
                 item("MCU-004", "Arduino Nano", 1, 1),
-                item("MOT-001", "Mini servo motor", 1, 0),
+                Item {
+                    fields: vec![Field {
+                        name: "Torque".into(),
+                        value: "1.8 kg·cm at 4.8 V".into(),
+                    }],
+                    ..item("MOT-001", "Mini servo motor", 1, 0)
+                },
             ],
         }
     }
@@ -1080,6 +1097,8 @@ mod tests {
         assert_eq!(words("mcu001"), ["MCU-001"]);
         assert_eq!(words("nano arduino"), ["MCU-004"], "every word, any order");
         assert_eq!(words("microcontroleurs"), ["MCU-001", "MCU-004"]);
+        assert_eq!(words("servo 1.8"), ["MOT-001"], "what its own rows say");
+        assert!(words("torque").is_empty(), "not what they are called");
         assert!(words("raspberry").is_empty());
     }
 

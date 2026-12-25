@@ -200,19 +200,19 @@ pub fn days_in_month(year: i32, month: u8) -> u8 {
     }
 }
 
-/// A calendar's column heads, Sunday first (P1.16 "Sun Mon … Sat", "Dim. Lun. …", "الأحد …").
+/// A calendar's column heads: the week starts on Saturday (abdallah, 17 Dec).
 pub fn week_heads(lang: Lang) -> [&'static str; 7] {
     match lang {
-        Lang::En => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-        Lang::Fr => ["Dim.", "Lun.", "Mar.", "Mer.", "Jeu.", "Ven.", "Sam."],
+        Lang::En => ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"],
+        Lang::Fr => ["Sam.", "Dim.", "Lun.", "Mar.", "Mer.", "Jeu.", "Ven."],
         Lang::Ar => [
+            "السبت",
             "الأحد",
             "الإثنين",
             "الثلاثاء",
             "الأربعاء",
             "الخميس",
             "الجمعة",
-            "السبت",
         ],
     }
 }

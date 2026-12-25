@@ -67,6 +67,10 @@ def main():
         got = re.search(r'"loan": "([^"]+)"', out)
         return move, got and got[1], out, err
 
+    def add_file(file, some, hold=0):
+        """A stock sheet that adds to what is there (P9.10)."""
+        return call(f"select public.stock_file_add('{file}', 'race.csv', {lines(some)}, '[]', 0);", hold)
+
     wrong = []
 
     def check(what, ok, more=""):
@@ -123,15 +127,24 @@ def main():
                 check("lending and removing an item: only one does", left == "1", left)
 
             # Everything at once on the same items, in every order.
+            file = uuid.uuid4()
+            before = sure(f"select total from public.items where id = '{ITEMS[0]}'")
+            list(pool.map(lambda _: add_file(file, [(ITEMS[0], 2)], 0.1), range(6)))
+            now = sure(f"select total from public.items where id = '{ITEMS[0]}'")
+            check("the same sheet added six times at once adds once", int(now) == int(before) + 2, (before, now))
+            list(pool.map(lambda _: call(f"select public.stock_file_undo('{file}');", 0.1), range(6)))
+            now = sure(f"select total from public.items where id = '{ITEMS[0]}'")
+            check("undone six times at once, it is taken back once", now == before, (before, now))
             sure(f"update public.items set total = 5 where code like 'RACE-%'; update public.loan_items set back = lent")
             since = sure("select clock_timestamp()")
             moves = []
+            files = []
             errors = []
 
             def anything(n):
                 r = random.Random(n)
                 some = [(i, r.randint(1, 3)) for i in r.sample(ITEMS, r.randint(1, 4))]
-                kind = r.choice(["lend", "lend", "back", "pardon", "undo", "off", "save", "merge", "read"])
+                kind = r.choice(["lend", "lend", "back", "pardon", "undo", "off", "save", "merge", "read", "file", "fileback"])
                 open_loans = [m for m in moves if m[1]]
                 if kind == "lend" or (kind in ("back", "pardon", "undo") and not open_loans):
                     m = lend(some)
@@ -155,6 +168,13 @@ def main():
                 elif kind == "merge":
                     one, two = r.sample(["RAA", "RAB"], 2)
                     err = call(f"select public.item_category_merge(a.id, b.id) from public.item_categories a, public.item_categories b where a.code = '{one}' and b.code = '{two}';")[1]
+                elif kind == "file":
+                    files.append(uuid.uuid4())
+                    err = add_file(files[-1], some)[1]
+                elif kind == "fileback":
+                    if not files:
+                        return
+                    err = call(f"select public.stock_file_undo('{r.choice(files)}');")[1]
                 else:
                     err = call("select public.logistics_loans(), public.loans_history();")[1]
                 if err:
@@ -167,7 +187,7 @@ def main():
             list(pool.map(anything, range(400)))
         check("400 at once: never more out than there are", sure(WELL) == "", sure(WELL))
         # What an Undo or a write-off is told when it comes too late is an answer, not a problem.
-        fine = ("Nothing to undo", "Some came back already", "not in the cabinet any more", "No such loan", "Only what is in the cabinet")
+        fine = ("Nothing to undo", "Some came back already", "not in the cabinet any more", "No such loan", "No such file", "Only what is in the cabinet")
         odd = [e for e in errors if not any(f in e for f in fine)]
         check(f"no deadlock among them ({len(errors)} refused, {len(moves)} loans and returns)", not odd, sorted(set(odd)))
         off = sure(f"""select jsonb_agg(jsonb_build_array(i.code, app.is_out(i.id), e.n)) from public.items i,

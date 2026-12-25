@@ -192,6 +192,156 @@ async fn record(
 }
 
 #[derive(Deserialize)]
+pub struct FromLink {
+    pub item: String,
+    /// "https://…/uno.jpg", or a file shared on Google Drive.
+    pub url: String,
+}
+
+/// The photo a sheet gives as a link (P9.10): brought here, kept on the club's Drive as if it
+/// had been sent, and recorded.
+pub async fn from_link(
+    drive: &Drive,
+    db: &Service,
+    person: &str,
+    l: &FromLink,
+) -> Result<Value, Fail> {
+    let code = place(db, person, Some(&l.item)).await?;
+    let (bytes, ending, mime) = picture(fetch(&l.url).await?)?;
+    let name = file_name(&code, &format!("x.{ending}"));
+    let folder = drive.folder(&["Wameedh app", "Logistics"]).await?;
+    let props = json!({ "person": person, "purpose": PURPOSE, "item": l.item });
+    let id = drive
+        .upload_small(&name, mime, &folder, props, bytes)
+        .await?;
+    let sent = Finish {
+        drive_id: id.clone(),
+        thumb: None,
+        item: None,
+    };
+    let done = finish(drive, db, person, &sent).await;
+    if done.is_err() {
+        drive.discard(db, person, &id).await;
+    }
+    done
+}
+
+/// The bytes at a public address: https only, 25 MB at most, never this network's own.
+async fn fetch(url: &str) -> Result<Vec<u8>, Fail> {
+    let first = shared_file(reqwest::Url::parse(url).map_err(|_| BAD_REQUEST)?);
+    if !public(&first) {
+        return Err(BAD_REQUEST);
+    }
+    let client = reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::custom(|a| {
+            if a.previous().len() < 5 && public(a.url()) {
+                a.follow()
+            } else {
+                a.stop()
+            }
+        }))
+        .timeout(std::time::Duration::from_secs(20))
+        .build()
+        .map_err(|_| crate::SERVER)?;
+    let mut res = client.get(first).send().await.map_err(|_| NO_PHOTO)?;
+    if !res.status().is_success() {
+        return Err(NO_PHOTO);
+    }
+    let mut bytes = Vec::new();
+    while let Some(part) = res.chunk().await.map_err(|_| NO_PHOTO)? {
+        if (bytes.len() + part.len()) as u64 > LIMIT {
+            return Err(TOO_BIG);
+        }
+        bytes.extend_from_slice(&part);
+    }
+    Ok(bytes)
+}
+
+/// Nothing at the link: gone, private, or not answering.
+const NO_PHOTO: Fail = Fail::new(422, "F-404");
+
+/// A Google Drive link opens a page around the file; this is the file.
+fn shared_file(url: reqwest::Url) -> reqwest::Url {
+    if url.host_str() != Some("drive.google.com") {
+        return url;
+    }
+    let in_path = url
+        .path()
+        .split_once("/d/")
+        .and_then(|(_, r)| r.split('/').next())
+        .map(str::to_string);
+    let in_query = || {
+        url.query_pairs()
+            .find(|(k, _)| k == "id")
+            .map(|(_, v)| v.into_owned())
+    };
+    in_path
+        .or_else(in_query)
+        .and_then(|id| {
+            reqwest::Url::parse_with_params(
+                "https://drive.google.com/uc",
+                [("export", "download"), ("id", &id)],
+            )
+            .ok()
+        })
+        .unwrap_or(url)
+}
+
+fn public(url: &reqwest::Url) -> bool {
+    use std::net::{IpAddr, ToSocketAddrs};
+    let outside = |ip: IpAddr| match ip.to_canonical() {
+        IpAddr::V4(v) => {
+            let [a, b, ..] = v.octets();
+            !(v.is_private()
+                || v.is_loopback()
+                || v.is_link_local()
+                || v.is_unspecified()
+                || v.is_broadcast()
+                || v.is_multicast()
+                || a == 0
+                || (a == 100 && (64..128).contains(&b)))
+        }
+        IpAddr::V6(v) => {
+            !(v.is_loopback()
+                || v.is_unspecified()
+                || v.is_multicast()
+                || (v.segments()[0] & 0xfe00) == 0xfc00
+                || (v.segments()[0] & 0xffc0) == 0xfe80)
+        }
+    };
+    // A name, not a number: a sheet's links are web pages.
+    url.scheme() == "https"
+        && url.port_or_known_default() == Some(443)
+        && url
+            .domain()
+            .and_then(|d| (d, 443).to_socket_addrs().ok())
+            .is_some_and(|mut all| all.all(|a| outside(a.ip())))
+}
+
+/// What the bytes are, by themselves. The web's own WebP is kept as a JPEG, as the app
+/// takes JPG, PNG and HEIC.
+fn picture(bytes: Vec<u8>) -> Result<(Vec<u8>, &'static str, &'static str), Fail> {
+    if bytes.starts_with(&[0xff, 0xd8, 0xff]) {
+        return Ok((bytes, "jpg", "image/jpeg"));
+    }
+    if bytes.starts_with(b"\x89PNG\r\n") {
+        return Ok((bytes, "png", "image/png"));
+    }
+    if bytes.get(4..8) == Some(b"ftyp")
+        && matches!(
+            bytes.get(8..12),
+            Some(b"heic" | b"heix" | b"mif1" | b"msf1")
+        )
+    {
+        return Ok((bytes, "heic", "image/heic"));
+    }
+    if bytes.starts_with(b"RIFF") && bytes.get(8..12) == Some(b"WEBP") {
+        return Ok((crate::drive::small_jpeg(&bytes, 2000)?, "jpg", "image/jpeg"));
+    }
+    Err(WRONG_TYPE)
+}
+
+#[derive(Deserialize)]
 pub struct Leave {
     pub drive_id: String,
 }
@@ -260,6 +410,39 @@ mod tests {
         assert_eq!(accepted("uno.png", 0), Err(TOO_BIG));
         assert_eq!(accepted("uno.pdf", 5), Err(WRONG_TYPE));
         assert_eq!(accepted("uno.mp4", 5), Err(WRONG_TYPE));
+    }
+
+    #[test]
+    fn a_link_leads_outside_and_to_a_picture() {
+        let url = |s: &str| reqwest::Url::parse(s).unwrap();
+        for no in [
+            "http://example.com/uno.jpg",
+            "https://127.0.0.1/uno.jpg",
+            "https://localhost/uno.jpg",
+            "https://[::1]/uno.jpg",
+            "https://example.com:8443/uno.jpg",
+            "file:///etc/passwd",
+        ] {
+            assert!(!public(&url(no)), "{no}");
+        }
+        let id = "https://drive.google.com/uc?export=download&id=1aB_c";
+        assert_eq!(
+            shared_file(url(
+                "https://drive.google.com/file/d/1aB_c/view?usp=sharing"
+            ))
+            .as_str(),
+            id
+        );
+        assert_eq!(
+            shared_file(url("https://drive.google.com/open?id=1aB_c")).as_str(),
+            id
+        );
+        assert_eq!(
+            shared_file(url("https://example.com/d/x")).as_str(),
+            "https://example.com/d/x"
+        );
+        assert_eq!(picture(vec![0xff, 0xd8, 0xff, 0]).unwrap().1, "jpg");
+        assert_eq!(picture(b"<html>".to_vec()).unwrap_err(), WRONG_TYPE);
     }
 
     #[test]

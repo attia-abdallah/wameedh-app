@@ -59,7 +59,7 @@ const ANSWERS = {
   standing_of: { may: true }, account_closing: { may: true }, person_log: [], person_stars: [],
   power_groups: [{ key: 'workshops', sort: 10, name: name('Workshops') }],
   powers: [{ key: 'workshops', sort: 10, per_event: true, grp: 'workshops', name: name('Workshops') }],
-  powers_list: [], grant_right_list: [], audit_entries: [], past_boards: [{ start_year: 2025, people: [] }], no_posts_list: [],
+  powers_list: [], grant_right_list: [], audit_entries: [], past_boards: [{ start_year: 2025, people: [] }], past_year: [], no_posts_list: [],
   titles_overview: [{ id: 't1', name: 'President', builtin: 'president', on_board: true, all_powers: true, protected: true, holders: 1, holder: 'Amina Belkacem' }, { id: 't2', name: 'Robotics lead', holders: 0, powers: [{ key: 'workshops', view: true, edit: true }] }],
   titles_to_give: [{ id: 't2', name: 'Robotics lead', allowed: true, powers: [] }],
   profile_questions: [{ id: 'q1', key: 'phone', kind: 'phone', label: name('Phone'), required: true, locks: false }, { id: 'q2', key: 'level', kind: 'dropdown', label: name('Level'), options: [{ value: 'L3', ...name('L3') }], required: true, locks: true }],
@@ -121,6 +121,9 @@ const ANSWERS = {
   media_review: { album: 'a1', name: w.name, kind: 'workshop', session: 's1', n: 1, items: [{ id: 'p1', kind: 'picture', name: 'IMG_1.jpg', by: 'Amina Belkacem', at: '2026-12-06 18:20', size: 2400000, shared_with: 'everyone', people: [] }] },
   media_item: { id: 'p1', kind: 'picture', name: 'IMG_1.jpg', by: 'Amina Belkacem', at: '2026-12-06 18:20', size: 2400000, shared_with: 'everyone', people: [], album: 'a1', album_kind: 'workshop', album_name: w.name, runs: true, edits: true, comments: [] },
   media_upload_form: { albums: [{ ...album, days: [], sessions: [] }], team: [{ id: 'u1', name: 'Test Admin' }], names: ['Amir T.'] },
+  public_components: { edits: true, categories: [{ id: 'c1', name: 'Microcontrollers' }, { id: 'c2', name: 'Sensors' }],
+    components: [{ id: 'i1', name: 'Arduino Uno', category: 'c1', n: 15, own_name: 'Arduino Uno' }, { id: 'i2', name: 'Ultrasonic sensor', category: 'c2', n: 1, own_name: 'Ultrasonic sensor', hidden: true },
+      { id: 'x1', name: 'Raspberry Pi 4', category: 'c1', note: 'For projects that need Linux' }] },
   logistics_inventory: { edits: true, out: 1, categories: [{ id: 'c1', code: 'MCU', name: 'Microcontrollers' }, { id: 'c2', code: 'SEN', name: 'Sensors' }],
     items: [{ id: 'i1', code: 'MCU-001', name: 'Arduino Uno', category: 'c1', description: 'ATmega328P board', total: 15, lent: 3, photo: 'f1', photo_name: 'uno.jpg', who: [{ loan: 'l1', borrower: 'b1', name: 'Team Volt', n: 3, purpose: 'Hack It 2027', since: '2026-12-07' }] },
       { id: 'i2', code: 'SEN-001', name: 'Ultrasonic sensor', category: 'c2', total: 1, lent: 0, who: [] }] },
@@ -131,6 +134,7 @@ const ANSWERS = {
     closed: [{ id: 'l0', purpose: 'Line follower', since: '2026-11-20' }], back: [back] },
   borrowers_find: [{ person: 'u2', name: 'Amina Belkacem', username: 'amina', level: 'L3' }, { borrower: 'b1', name: 'Team Volt', members: [{ name: 'Samir Hadj', lead: true }] }, { source: 'team', id: 't9', name: 'Team Ampere', event: 'Hack It 2027', members: [] }],
   loan_lend: { loan: 'l3', borrower: 'b1' }, loan_take_back: { loan: 'l1', borrower: 'b1' }, loan_pardon: { loan: 'l1', borrower: 'b1' }, borrower_link: 'b1', my_loans: { held: true, loans: [{ ...loan, team: 'Team Volt' }] },
+  item_remove: null, item_write_off: null, item_category_remove: null, item_category_merge: null, component_save: null, component_add: null, component_remove: null, loan_undo: null, borrower_group_save: null,
   item_save: { id: 'i1' }, item_add_to: { id: 'i2' }, item_category_save: { id: 'c1' },
   upload_limits: {}, audience_subjects: [], audience_count: 12, handover: { year: 2027, on_day: '2027-07-01', titles: [{ title: 't1', name: 'President', builtin: 'president', all_powers: true, now: [{ id: 'u2', full_name: 'Amina Belkacem' }] }] },
   papers_book: { edit: true, limited: false, papers: [
@@ -152,7 +156,7 @@ const ANSWERS = {
 const SESSION = { access_token: 'sample', refresh_token: 'sample', expires_at: new Date(2026, 11, 7, 11, 0, 0).getTime() / 1000, user: { id: 'u1', email: 'test@example.test' } };
 const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'me', 'me/tickets', 'me/pictures', 'me/pictures/p1', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
   'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'workshop-management/w1/manage', 'workshop-management/w1/applications', 'workshop-management/w1/results', 'workshop-management/w1/groups', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
-  'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'secretary', 'secretary/k2', 'secretary/k3', 'timetables', 'timetables/l3-1', 'timetables/l3-2', 'timetables/year', 'logistics', 'logistics/i1', 'logistics/categories', 'logistics/loans', 'logistics/borrower/b1', 'me/loans', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
+  'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'secretary', 'secretary/k2', 'secretary/k3', 'timetables', 'timetables/l3-1', 'timetables/l3-2', 'timetables/year', 'logistics', 'logistics/i1', 'logistics/categories', 'logistics/loans', 'logistics/file', 'logistics/components', 'club/components', 'club/components/manage', 'logistics/borrower/b1', 'me/loans', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
 
 // The addresses that open another page on purpose. Any other that does fails the test: signed
 // out by mistake, every address shows Workshops and nothing looks wrong.
@@ -177,6 +181,10 @@ const PAGE = `(() => { const A = ${JSON.stringify(ANSWERS)}; const at = new Date
   localStorage.clear(); localStorage.setItem('wameedh.session', ${JSON.stringify(JSON.stringify(SESSION))});
   localStorage.setItem('wameedh.lang', 'en'); localStorage.setItem('wameedh.agreed', 'yes');
   window.__asked = []; window.__unknown = []; window.__busy = 0; window.__last = performance.now(); const real = window.fetch;
+  // A short pause of the app (the next picture after a rating) has to be over too.
+  const later = window.setTimeout, never = window.clearTimeout, soon = new Set(); const over = (id) => { if (soon.delete(id)) { window.__busy--; window.__last = performance.now(); } };
+  window.setTimeout = (f, ms = 0, ...a) => { const id = later(() => { try { typeof f === 'function' ? f(...a) : eval(f); } finally { over(id); } }, ms); if (ms >= 100 && ms <= 1000) { soon.add(id); window.__busy++; } return id; };
+  window.clearTimeout = (id) => { over(id); never(id); };
   window.fetch = async (r, i) => { const url = new URL(r.url ?? r, location.origin).href; if (url.startsWith(location.origin) && !url.includes('/api/')) return real(r, i);
     window.__busy++; try { let body = i?.body ?? ''; if (r instanceof Request && r.method !== 'GET') body = await r.clone().text();
     const u = new URL(url); __asked.push((r.method ?? i?.method ?? 'GET') + ' ' + u.pathname + u.search + ' ' + String(body).slice(0, 2000));

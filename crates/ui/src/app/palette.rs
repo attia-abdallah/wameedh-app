@@ -68,7 +68,19 @@ pub fn start(nav: Nav, all: Sections) -> Section {
                     pc_section.set("club");
                     boards_open.set(true);
                     profile_open.set(None);
+                    all.logistics.components.open.set(None);
                     load_boards.run(());
+                }),
+            },
+            crate::controls::PaletteItem {
+                icon: crate::icons::Icon::Club,
+                title: crate::i18n::t(ui.lang.get(), "cp-title", None),
+                meta: None,
+                run: Callback::new(move |_| {
+                    pc_section.set("club");
+                    boards_open.set(false);
+                    profile_open.set(None);
+                    all.logistics.components.open.set(Some(false));
                 }),
             },
         ];

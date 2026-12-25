@@ -2411,11 +2411,8 @@ inv-loans-out = Loans, { $n } out
 inv-categories = Categories
 inv-add = Add an item
 inv-more = More
-inv-pdf = Export to PDF
-inv-csv = Export to CSV
 inv-from-file = Add from a file
 inv-template = Download the template
-inv-view = List or grid
 inv-list = List
 inv-grid = Grid
 inv-search = Search
@@ -2481,6 +2478,12 @@ it-why-missing = Say why, for the history
 it-left-after = { $n } left in the cabinet after this. It stays in the history.
 it-written-off = { $n } written off. { $left } left in the cabinet.
 it-not-written-off = Not written off. Try again. Error { $code }
+it-write-off-what = Takes them out of the stock for good: broken, lost or used up.
+it-add-more = Add more
+it-add-n = Add { $n }
+it-after-adding = { $n } in the cabinet after this.
+it-added-more = { $n } added. { $here } in the cabinet.
+it-not-added = Not added. Try again. Error { $code }
 it-ev-added = Added, { $n }
 it-ev-counted = Counted again, { $n }
 it-ev-written-off = Written off, { $n }
@@ -2490,6 +2493,7 @@ it-ev-back = { $who } gave back { $n }
 it-ev-back-alone = Given back, { $n }
 it-ev-pardoned = { $n } pardoned to { $who }
 it-ev-pardoned-alone = Pardoned, { $n }
+it-ev-undone = Taken out again with its file, { $n }
 it-ev-was = There were { $n }
 it-ev-file = From the file { $file }
 it-ev-by = { $day }, by { $by }
@@ -2517,6 +2521,10 @@ itf-field-value = What it says
 itf-field-remove = Remove { $name }
 itf-field-remove-new = Remove the field
 itf-field-no-name = Give the field a name
+itf-field-names = Names used on other items
+itf-field-move = Move { $name }
+itf-field-move-new = Move the field
+itf-cat-taken = { $name } already exists. Pick it under Category.
 itf-add = Add
 itf-add-to = Add to { $name }
 itf-save = Save
@@ -2931,6 +2939,7 @@ ln-people = { $n ->
   }
 ln-items = Items
 ln-only-here = Only { $n } in the cabinet
+ln-only-lent = Only { $n } lent
 ln-take-off = Take { $name } off the loan
 ln-for = For
 ln-for-none = Nothing said
@@ -2999,6 +3008,10 @@ ln-history = History
 ln-count = { $n ->
     [one] { $n } loan
    *[other] { $n } loans
+  }
+ln-moves = { $n ->
+    [one] { $n } line
+   *[other] { $n } lines
   }
 ln-n-late = { $n ->
    *[other] { $n } late
@@ -3085,7 +3098,173 @@ ln-gr-new-line = A team or a project, its lead and its members
 ln-gr-edit = Edit the group
 ln-gr-save = Save
 ln-gr-saved = Group saved.
-inv-x-what = What appears
-inv-x-go = Export
-inv-x-failed = The PDF wasn’t made. Try again
 inv-x-no-category = No category
+
+# P9.10 Add from a file
+sf-what = Only adds: nothing already in the inventory is changed or removed.
+sf-not-read = { $file } can’t be read. Use a CSV or Excel sheet. F-415
+sf-no-name = { $file } has no Name column. Its first row should be the column names, as in the template. F-400
+sf-too-many = { $file } has more than { $n } rows. Cut it into smaller sheets.
+sf-drop = Drop the sheet here, with its photos or as a .zip
+sf-kinds = CSV or Excel
+sf-kinds-phone = CSV, Excel, or a .zip with photos
+sf-choose = Choose the file
+sf-columns = Columns
+sf-c-code = SEN-001. Left empty, the next code of the category. The same code adds to the same item, whatever its name.
+sf-c-name = Needed.
+sf-c-category = Its name. A new name makes a new category.
+sf-c-many = Needed. Added to what is already there.
+sf-c-photo = A link, or the name of a photo file chosen with the sheet. A photo named after the code (SEN-001.jpg) is found without it.
+sf-p-code = Left empty, the next code of the category
+sf-p-needed = Needed
+sf-p-photo = A link, or the name of a photo file
+sf-template-file = inventory-template
+sf-rows = { $n ->
+    [one] 1 row
+   *[other] { $n } rows
+  }
+sf-photos = { $n ->
+    [one] 1 photo
+   *[other] { $n } photos
+  }
+sf-and = { $a } and { $b }
+sf-reading = Reading { $what }
+sf-reading-file = Reading the file
+sf-until = Nothing is added until you press Add.
+sf-new = New, { $n }
+sf-to = Added to items you have, { $n }
+sf-to-phone = Added to, { $n }
+sf-out = Not added, { $n }
+sf-in-file = In the file
+sf-adds-to = Adds to
+sf-row = Row
+sf-why = Why
+sf-note = Note
+sf-n-category = New category, code { $code }
+sf-n-no-photo = No photo file named { $file }. Added without a photo.
+sf-n-name = Another name in the file; { $name } is kept
+sf-n-description = Its empty description is filled from the file
+sf-n-photo = Its missing photo is filled from the file
+sf-n-both = Its empty description and photo are filled from the file
+sf-n-with-row = Counted with row { $row }, the same item
+sf-n-new-code = Gets the code { $code }
+sf-adds = { $code }, adds { $n } to { $name }
+sf-same = No code. Same name as { $code } { $name }
+sf-add-to-it = Add to it
+sf-a-new = A new item
+sf-add = { $n ->
+    [one] Add 1 row
+   *[other] Add { $n } rows
+  }
+sf-adding = Adding
+sf-w-name = No name
+sf-w-many = How many is empty
+sf-w-number = How many isn’t a whole number
+sf-w-nothing = 0, and nothing empty to fill
+sf-w-long = { $column } is too long, at most { $n } letters
+sf-none-new = No new items in this file
+sf-none-to = Nothing goes to items you have
+sf-none-out = Every row is added
+sf-more = { $n ->
+    [one] Show 1 more row
+   *[other] Show { $n } more rows
+  }
+sf-get-these = { $n ->
+    [one] Download this row
+   *[other] Download these { $n } rows
+  }
+sf-get-out = { $n ->
+    [one] Download the row not added
+   *[other] Download the { $n } rows not added
+  }
+sf-out-file = { $file }, not added
+sf-added = { $n ->
+    [one] 1 row added.
+   *[other] { $n } rows added.
+  }
+sf-added-of = { $made ->
+    [one] 1 new item
+   *[other] { $made } new items
+  }, { $to } added to items you have.
+sf-r-new = New items
+sf-r-to = Added to items you have
+sf-r-categories = New categories
+sf-r-out = Not added
+sf-r-photos = Photos
+sf-photos-of = { $n } of { $total }
+sf-photos-failed = { $n ->
+    [one] The photo of { $names } wasn’t sent. Error { $code }
+   *[other] { $n } photos weren’t sent: { $names }. Error { $code }
+  }
+sf-open = Open Inventory
+sf-undo = Undo this file
+sf-undo-do = Undo
+sf-undo-title = Undo { $file }?
+sf-undo-made = { $n ->
+    [one] the new item
+   *[other] the { $n } new items
+  }
+sf-undo-to = { $n ->
+    [one] the count added to 1 item
+   *[other] the counts added to { $n } items
+  }
+sf-undo-what = Takes back { $what }.
+sf-undo-categories = { $n ->
+    [one] The new category { $names } goes if it is empty.
+   *[other] The new categories { $names } go if they are empty.
+  }
+sf-stuck = Can’t undo this file
+sf-stuck-lent = { $n ->
+    [one] 1 of the items it added is lent
+   *[other] { $n } of the items it added are lent
+  }: { $names }. Undo is possible once they are back.
+sf-stuck-gone = { $n ->
+    [one] 1 of the items it added isn’t in the cabinet any more
+   *[other] { $n } of the items it added aren’t in the cabinet any more
+  }: { $names }. Undo is possible once they are there again.
+sf-ok = OK
+sf-undone = { $file } is undone.
+sf-was-undone = This file was undone. What it added was taken back.
+sf-not-added = Nothing was added. Try again. Error { $code }
+sf-changed = The inventory changed while you were checking. Nothing was added; look again, then press Add.
+sf-page-error = This file didn’t load
+
+# The window a list exports from
+xp-export = Export
+xp-file = File
+xp-pdf = PDF
+xp-csv = CSV
+xp-what = What appears
+xp-which = Which rows
+xp-filters = Filters
+xp-chosen = { $n } of { $all } chosen
+xp-all = Select all
+xp-none = None
+xp-nothing = Nothing found
+xp-failed = The PDF wasn’t made. Try again
+xp-leave = Leave without exporting?
+xp-stay = Keep choosing
+leave-leave = Leave
+
+# P9.11 Public components
+cp-title = Components
+cp-manage-title = Public components
+cp-says = What the club has for your projects. Ask logistics to borrow.
+cp-count = { $n } in the club
+cp-hidden = Hidden from the public list
+cp-manage = Manage
+cp-add = Add one the club doesn’t have
+cp-add-it = Add
+cp-shown = Shown on the public list
+cp-name = Public name
+cp-note = Public note
+cp-nothing = No component called { $q }
+cp-nothing-body = Ask logistics, the club may still get one.
+cp-spelling = Check the spelling.
+cp-no-match = No components match
+cp-error-title = The components didn’t load
+cp-none = No components yet
+cp-none-body = What the club has for projects will be listed here.
+cp-none-manage = Items in the inventory show here by themselves.
+cp-offline = Offline. This is the list from { $at }.
+cp-not-saved = Not saved. Everything you wrote is still here. Try again. Error { $code }

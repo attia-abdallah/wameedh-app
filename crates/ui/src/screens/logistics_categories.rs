@@ -1,5 +1,5 @@
 //! P9.08 Categories (section 339:43929, PC 339:43930, phone 339:47031): the groups the items
-//! are in, the fullest first. On PC one is added or renamed in the list itself (339:45985,
+//! are in, the fullest first, opened from the inventory's ⋯ menu. On PC one is added or renamed in the list itself (339:45985,
 //! 339:44440); on a phone in a sheet. Merge moves its items into another (339:44953); an
 //! empty one is removed. Both can be undone for 6 seconds.
 
@@ -9,9 +9,7 @@ use wameedh_core::{ErrorCode, Lang};
 use wameedh_supa::logistics::{Category, Inventory, NotSaved, Taken};
 
 use super::logistics_form::tidy;
-use super::logistics_inventory::{
-    InventoryState, InventoryTools, LogisticsTab, offline_line, one_piece, tabs, with_n,
-};
+use super::logistics_inventory::{InventoryState, offline_line, one_piece, with_n};
 use super::logistics_notice::{NoticeLine, Said};
 use crate::app::Ui;
 use crate::controls::{
@@ -136,7 +134,7 @@ fn problems(inv: &Inventory, id: Option<&str>, name: &str, code: &str) -> Proble
     }
 }
 
-fn say(lang: Lang, why: &Why, of_code: bool) -> String {
+fn say(lang: Lang, why: &Why, of_code: bool, in_item: bool) -> String {
     match why {
         Why::Missing => t(lang, "cat-no-name", None),
         Why::TooLong => with_n(lang, "itf-too-long", 60),
@@ -147,11 +145,65 @@ fn say(lang: Lang, why: &Why, of_code: bool) -> String {
             a.set("code", x.code.clone());
             let key = if of_code {
                 "cat-code-taken"
+            } else if in_item {
+                "itf-cat-taken"
             } else {
                 "cat-name-taken"
             };
             t(lang, key, Some(&a))
         }
+    }
+}
+
+/// The two boxes of a category, and over them why it wasn't saved.
+#[component]
+pub(super) fn CategoryFields(
+    form: CategoryForm,
+    state: Signal<InventoryState>,
+    new: bool,
+    /// In an item's form, where one that exists can be picked instead.
+    #[prop(optional)]
+    in_item: bool,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let wrong = Memo::new(move |_| {
+        state.with(|s| match s {
+            InventoryState::Ready(inv) => form.problems(inv),
+            _ => Problems::default(),
+        })
+    });
+    let shown = move |of: fn(&Problems) -> &Option<Why>, of_code: bool| {
+        Signal::derive(move || {
+            wrong.with(|p| {
+                of(p)
+                    .as_ref()
+                    .filter(|_| form.tried.get())
+                    .map(|w| say(ui.lang.get(), w, of_code, in_item))
+            })
+        })
+    };
+    let not_saved = move || {
+        let code = form.refused.with(|r| match r {
+            Some(NotSaved::Error(c)) => Some(c.as_str().to_string()),
+            _ => None,
+        })?;
+        let mut a = FluentArgs::new();
+        a.set("code", one_piece(&code));
+        Some(view! {
+            <p class="form-message form-message-error t-label-regular lg-message" role="alert">
+                <IconView icon=Icon::Alert size=18 />
+                <span>{t(ui.lang.get(), "itf-failed", Some(&a))}</span>
+            </p>
+        })
+    };
+    let name = if new { "cat-new" } else { "cat-name" };
+    view! {
+        {not_saved}
+        <div class="lg-cat-fields">
+            <div class="lg-cat-name"><TextField label=tr(name) value=form.name error=shown(|p| &p.name, false) autocomplete="off" /></div>
+            <div class="lg-cat-code"><TextField label=tr("inv-code") value=form.code error=shown(|p| &p.code, true) autocomplete="off" /></div>
+        </div>
     }
 }
 
@@ -184,7 +236,6 @@ pub fn CategoriesScreen(
     #[prop(into)] offline: Signal<bool>,
     #[prop(into)] read_at: Signal<String>,
     said: Signal<Said>,
-    tools: InventoryTools,
     form: CategoryForm,
     actions: CategoryActions,
     /// The debug pages: "merge" or "options" opens that on the category named after it.
@@ -213,43 +264,7 @@ pub fn CategoriesScreen(
     let find = move |id: &str| all.with(|l| l.iter().find(|(c, _)| c.id == id).cloned());
 
     let add = Callback::new(move |_| form.open(None));
-    let inputs = move |new: bool| {
-        let wrong = Memo::new(move |_| {
-            state.with(|s| match s {
-                InventoryState::Ready(inv) => form.problems(inv),
-                _ => Problems::default(),
-            })
-        });
-        let shown = move |of: fn(&Problems) -> &Option<Why>, of_code: bool| {
-            Signal::derive(move || {
-                wrong.with(|p| {
-                    of(p)
-                        .as_ref()
-                        .filter(|_| form.tried.get())
-                        .map(|w| say(ui.lang.get(), w, of_code))
-                })
-            })
-        };
-        let name = if new { "cat-new" } else { "cat-name" };
-        view! {
-            <div class="lg-cat-name"><TextField label=tr(name) value=form.name error=shown(|p| &p.name, false) autocomplete="off" /></div>
-            <div class="lg-cat-code"><TextField label=tr("inv-code") value=form.code error=shown(|p| &p.code, true) autocomplete="off" /></div>
-        }
-    };
-    let not_saved = move || {
-        let code = form.refused.with(|r| match r {
-            Some(NotSaved::Error(c)) => Some(c.as_str().to_string()),
-            _ => None,
-        })?;
-        let mut a = FluentArgs::new();
-        a.set("code", one_piece(&code));
-        Some(view! {
-            <p class="form-message form-message-error t-label-regular lg-message" role="alert">
-                <IconView icon=Icon::Alert size=18 />
-                <span>{t(ui.lang.get(), "itf-failed", Some(&a))}</span>
-            </p>
-        })
-    };
+    let inputs = move |new: bool| view! { <CategoryFields form=form state=state new=new /> };
     let busy = Signal::derive(move || form.busy.get());
     let save = move |new: bool| {
         view! { <Button label=tr(if new { "itf-add" } else { "itf-save" }) busy=busy disabled=offline on_click=actions.save /> }
@@ -260,8 +275,7 @@ pub fn CategoriesScreen(
             <form class="lg-cat-form" class:lg-cat-new=new
                 on:submit=move |ev| { ev.prevent_default(); actions.save.run(()) }
                 on:keydown=move |ev| if ev.key() == "Escape" { ev.stop_propagation(); form.of.set(None) }>
-                {not_saved}
-                <div class="lg-cat-fields">
+                <div class="lg-cat-line">
                     {inputs(new)}
                     <div class="lg-cat-buttons">
                         {save(new)}
@@ -359,26 +373,9 @@ pub fn CategoriesScreen(
         }
     };
     let new_line = move || (!phone && editing.get() == Some(None)).then(|| line(true));
-    let out = Signal::derive(move || {
-        state.with(|s| {
-            matches!(s, InventoryState::Ready(_))
-                .then(|| match s {
-                    InventoryState::Ready(i) => i.out,
-                    _ => 0,
-                })
-                .unwrap_or(0)
-        })
-    });
-    let views = move || {
-        tabs(
-            ui.lang.get(),
-            out.get(),
-            phone,
-            LogisticsTab::Categories,
-            tools,
-        )
-    };
-    let title = view! { <h1 class="t-large-title lg-title">{tr("inv-logistics")}</h1> };
+    let back =
+        view! { <IconButton icon=Icon::Back label=tr("go-back") on_click=actions.on_back /> };
+    let title = view! { <h1 class="t-large-title lg-title">{tr("inv-categories")}</h1> };
     // One blue action: Add or Save, while a line is open (R144).
     let add_button = move || {
         edits.get().then(|| {
@@ -392,19 +389,18 @@ pub fn CategoriesScreen(
     };
     let head = if phone {
         view! {
-            <nav class="lg-nav"><IconButton icon=Icon::Back label=tr("go-back") on_click=actions.on_back /></nav>
+            <nav class="lg-nav">{back}</nav>
             {title}
-            {views}
         }
         .into_any()
     } else {
-        view! { <header class="lg-top">{title}{views}<span class="lg-space"></span>{add_button}</header> }
+        view! { <header class="lg-top">{back}{title}<span class="lg-space"></span>{add_button}</header> }
             .into_any()
     };
     let sheets = phone.then(|| {
         view! { <PhoneSheets form=form options=options merging=merging find=Callback::new(move |id: String| find(&id))
             alone=Signal::derive(move || all.with(|l| l.len() < 2))
-            inputs=Callback::new(move |new| view! { {not_saved}{inputs(new)} }.into_any())
+            inputs=Callback::new(move |new| inputs(new).into_any())
             save=Callback::new(move |new| save(new).into_any())
             on_remove=actions.remove on_rename=Callback::new(rename) /> }
     });
@@ -687,13 +683,6 @@ pub fn CategoriesPreview(state: String) -> impl IntoView {
         _ => InventoryState::Ready(inv),
     };
     let nothing = Callback::new(|_: ()| ());
-    let live = matches!(state.as_str(), "live" | "view");
-    let tools = InventoryTools {
-        inventory: Some(nothing),
-        loans: (!live).then_some(nothing),
-        categories: Some(nothing),
-        ..Default::default()
-    };
     let actions = CategoryActions {
         save: Callback::new(move |_| form.tried.set(true)),
         merge: Callback::new(|_| ()),
@@ -707,7 +696,7 @@ pub fn CategoriesPreview(state: String) -> impl IntoView {
     sample::shell(move |phone| {
         view! {
             <CategoriesScreen state=Signal::stored(st.get_value()) phone=phone offline=Signal::stored(offline)
-                read_at=Signal::stored("10:42".to_string()) said=Signal::stored(said.get_value()) tools=tools
+                read_at=Signal::stored("10:42".to_string()) said=Signal::stored(said.get_value())
                 form=form actions=actions start=start />
         }
         .into_any()

@@ -58,7 +58,11 @@ select is((select count(*)::int from public.files where drive_id in ('d80', 'e80
 set local role service_role;
 select is(public.item_photo_file('00000000-0000-7000-8000-000000008002', '00000000-0000-7000-8000-0000000080a1'),
   '{"file": "e80", "thumb": "v80", "name": "T80-001.png"}'::jsonb, 'who sees the inventory sees the photo');
-select is(public.item_photo_file('00000000-0000-7000-8000-000000008003', '00000000-0000-7000-8000-0000000080a1'), null, 'nobody else');
+-- Everyone with an account sees it while the public list shows the item (P9.11).
+reset role;
+insert into public.components (item, hidden) values ('00000000-0000-7000-8000-0000000080a1', true);
+set local role service_role;
+select is(public.item_photo_file('00000000-0000-7000-8000-000000008003', '00000000-0000-7000-8000-0000000080a1'), null, 'nobody else, once it is off the public list');
 reset role;
 select ok(not has_function_privilege('authenticated', 'public.item_photo_file(uuid, uuid)', 'execute'), 'the app can''t ask for a Drive id');
 select ok(not has_function_privilege('authenticated', 'public.item_photo_set(uuid, uuid, jsonb)', 'execute'), 'nor set a photo');

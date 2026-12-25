@@ -331,6 +331,8 @@ pub fn AppShell(
                     fallback=move || view! { <div class="edit-phone">{media.rv_screen.run(true)}</div> }>
                     <Show when=move || !(media.mu_open.get() && nav.phone_tool.get() == Some(Tool::Media))
                     fallback=move || view! { <div class="edit-phone">{media.mu_screen.run(true)}</div> }>
+                <Show when=move || !(logistics.components.open.with(Option::is_some) && nav.tab.get() == TabId::Club)
+                    fallback=move || view! { <div class="edit-phone">{logistics.components.screen.run(true)}</div> }>
                 <Show when=move || !(logistics.full.get() && nav.tab.get() == TabId::Manage && nav.phone_tool.get() == Some(Tool::Logistics))
                     fallback=move || view! { <div class="edit-phone">{logistics.screen.run(true)}</div> }>
                 <Show when=move || !(media.wpg_album_open.get() && nav.tab.get() == TabId::Workshops)
@@ -392,6 +394,7 @@ pub fn AppShell(
                 </Show>
                 </Show>
                 </Show>
+                </Show>
                     </Show>
                     </Show>
                     </Show>
@@ -429,6 +432,9 @@ pub fn AppShell(
                         </Show>
                         <Show when=move || nav.pc_section.get() == "people" && powers.powers_open.get()>
                             {powers.powers_screen.run(false)}
+                        </Show>
+                        <Show when=move || nav.pc_section.get() == "club" && logistics.components.open.with(Option::is_some) && club.profile_open.get().is_none()>
+                            {logistics.components.screen.run(false)}
                         </Show>
                         <Show when=move || nav.pc_section.get() == "club" && club.boards_open.get() && club.profile_open.get().is_none()>
                             {club.boards_screen.run(false)}

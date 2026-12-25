@@ -81,7 +81,7 @@ fn day_month(lang: Lang, d: Day) -> String {
 
 /// "Sun", "Dim.", "الأحد".
 fn short_day(lang: Lang, d: Day) -> &'static str {
-    week_heads(lang)[(d.weekday() + 1) % 7]
+    week_heads(lang)[(d.weekday() + 2) % 7]
 }
 
 /// The days a session covers: its day, to its last day when it lasts several.

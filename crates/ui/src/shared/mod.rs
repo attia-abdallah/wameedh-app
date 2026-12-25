@@ -5,8 +5,14 @@
 //! - `undo`: what waits while its Undo shows, for 6 seconds.
 //! - `drive`: a file on its way to the club's Drive, with its progress.
 //! - `kept`: the copy a page keeps on the device, to show offline.
+//! - `export`: the window a list exports from: which rows, what is said of each, PDF or CSV.
+//! - `leaving`: a window that asks before it closes, once something in it was changed.
+//! - `sheet`: a CSV, an Excel sheet or a .zip, read on the device.
 
 pub mod drive;
+pub mod export;
 pub mod kept;
+pub mod leaving;
 pub mod load;
+pub mod sheet;
 pub mod undo;
