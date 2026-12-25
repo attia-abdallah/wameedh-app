@@ -1400,7 +1400,8 @@ mod sample {
                 .retain(|b| !(b.person == "1" && (b.day.ends_with("14") || b.day.ends_with("17"))));
             all.busy
                 .retain(|b| !(b.person == "9" && b.day.ends_with("17")));
-            all.busy.push(busy(8, &week(2), "08:00", "16:00", practical()));
+            all.busy
+                .push(busy(8, &week(2), "08:00", "16:00", practical()));
             all.busy.push(busy(10, &week(5), "08:00", "20:00", None));
             return all;
         }
