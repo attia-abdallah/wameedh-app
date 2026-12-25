@@ -2979,3 +2979,182 @@ tt-this-week = هذا الأسبوع
 tt-odd = فردي
 tt-even = زوجي
 tt-counted = تُحسب الأسابيع الأخرى انطلاقًا منه.
+
+# P9.04 to P9.07 and P9.09: loans.
+ln-lend-n = أعِر { $n }
+ln-to = إلى
+ln-once = تُحسب مرة واحدة للفريق.
+ln-people = { $n ->
+    [one] شخص واحد
+    [two] شخصان
+    [few] { $n } أشخاص
+   *[other] { $n } شخصًا
+  }
+ln-items = العناصر
+ln-only-here = { $n } فقط في الخزانة
+ln-take-off = أزل { $name } من الإعارة
+ln-for = من أجل
+ln-for-none = غير محدد
+ln-for-search = ابحث أو اكتب
+ln-for-own = من أجل «{ $what }»
+ln-back-by = الإرجاع قبل
+ln-no-date = دون تاريخ
+ln-note = ملاحظة
+ln-who-missing = اختر من يأخذه
+ln-without = أعِر لـ { $name } دون حساب
+ln-without-line = الاسم والهاتف، للسجل
+ln-without-title = أعِر لشخص دون حساب
+ln-name = الاسم *
+ln-name-missing = اكتب اسمه
+ln-phone = الهاتف
+ln-later = إن أنشأ { $name } حسابًا لاحقًا، اربط الإعارة به من صفحة المستعير.
+ln-later-they = إن أنشأ المستعير حسابًا لاحقًا، اربط الإعارة به من صفحته.
+ln-back = رجوع
+ln-continue = متابعة
+ln-lent = { $n ->
+    [one] أُعير عنصر واحد { $who }. الوصل في إعاراتهم.
+    [two] أُعير عنصران { $who }. الوصل في إعاراتهم.
+    [few] أُعير { $n } عناصر { $who }. الوصل في إعاراتهم.
+   *[other] أُعير { $n } عنصرًا { $who }. الوصل في إعاراتهم.
+  }
+ln-not-lent = لم تتم الإعارة. أعد المحاولة. الخطأ { $code }
+ln-take-back = استرجع
+ln-take-back-n = استرجع { $n }
+ln-take-back-from = استرجع من { $who }
+ln-lent-on = أُعير { $day }
+ln-lent-on-for = أُعير { $day } من أجل { $what }
+ln-n-lent = { $n ->
+    [one] { $n } مُعار
+   *[other] { $n } مُعارة
+  }
+ln-condition = الحالة
+ln-stay = { $n ->
+   *[other] يبقى { $items } عند { $who }.
+  }
+ln-and = { $before } و{ $last }
+ln-fewer-now = عاد بعضها في هذه الأثناء. هذه الأعداد الآن.
+ln-took-back = استُرجع { $n } من { $who }. { $left } ما زالت عندهم.
+ln-took-back-all = استُرجع { $n } من { $who }. لم يبقَ عندهم شيء.
+ln-not-saved = لم يُحفظ. حاول مجددًا. الخطأ { $code }
+ln-pardon = العفو
+ln-pardon-n = العفو عن { $n }
+ln-pardon-title = العفو عن جزء من إعارة { $who }
+ln-pardon-body = اختر كم قطعة من كل نوع لن تعود. تخرج من المخزون، ويبقى الباقي مُعارًا.
+ln-why = السبب، للسجل
+ln-goes = المجموع: { $name } من { $from } إلى { $to }
+ln-goes-next = و{ $name } من { $from } إلى { $to }
+ln-rest-stays = كل الباقي يبقى عند { $who }.
+ln-all-stays = كل شيء يبقى عند { $who }.
+ln-pardoned-said = { $n ->
+   *[other] عُفي عن { $n } { $who }.
+  }
+ln-told = { $n ->
+   *[other] عُفي عن { $n } { $who }، { $day }
+  }
+ln-told-why = { $what }: { $why }
+ln-told-back = { $n ->
+   *[other] استُرجع { $n }.
+  }
+ln-not-undone = لم يتم التراجع. الخطأ { $code }
+ln-show = اعرض
+ln-out-now = خارج الآن
+ln-history = السجل
+ln-count = { $n ->
+    [one] إعارة واحدة
+    [two] إعارتان
+    [few] { $n } إعارات
+   *[other] { $n } إعارة
+  }
+ln-n-late = { $n ->
+   *[other] { $n } متأخرة
+  }
+ln-count-with = { $n ->
+    [one] إعارة واحدة فيها { $item }
+    [two] إعارتان فيهما { $item }
+    [few] { $n } إعارات فيها { $item }
+   *[other] { $n } إعارة فيها { $item }
+  }
+ln-when = متى
+ln-what = ماذا
+ln-who = المستعير
+ln-by = بواسطة
+ln-since = منذ { $day }
+ln-back-by-day = الإرجاع قبل { $day }
+ln-late = { $n ->
+    [one] متأخرة يومًا واحدًا
+    [two] متأخرة يومين
+    [few] متأخرة { $n } أيام
+   *[other] متأخرة { $n } يومًا
+  }
+ln-lent-by = أعارها { $by }
+ln-from = من { $by }
+ln-moved-lent = أُعير { $items }
+ln-moved-back = استُرجع { $items }
+ln-moved-pardoned = عُفي عن { $items }
+ln-moved-written-off = شُطب { $items }
+ln-pardoned = عُفي عنها
+ln-days = من { $from } إلى { $to }
+ln-none = كل شيء في الخزانة
+ln-none-body = أعِر شيئًا من المخزون أو من هنا.
+ln-none-here = سيظهر هنا ما يعيره النادي.
+ln-no-match = لا إعارات لـ { $q }
+ln-no-match-body = تحقّق من الكتابة، أو ابحث في السجل.
+ln-no-moves = لا شيء في السجل عن { $q }
+ln-no-moves-body = تحقّق من الكتابة.
+ln-never = لم يُعَر شيء بعد
+ln-never-body = سيظهر هنا ما أُعير وما أُعيد.
+ln-error = لم تُحمَّل الإعارات
+ln-history-error = لم يُحمَّل السجل
+ln-offline = دون اتصال. هذه الإعارات كما كانت في { $at }. الإعارة والاسترجاع ينتظران الاتصال.
+ln-no-account = دون حساب
+ln-group = الفوج { $group }
+ln-also-in = أيضًا في { $teams }
+ln-receipt-pdf = الوصل (PDF)
+ln-receipt = الوصل
+ln-reminder = اكتب تذكيرًا
+ln-given-back = ما أُعيد
+ln-nothing-held = لا شيء مُعار لهم الآن
+ln-borrower-error = لم تُحمَّل هذه الصفحة
+ln-link = ربط بحساب
+ln-link-find = الاسم أو اسم المستخدم
+ln-link-body = تنتقل هذه الإعارات إلى حساب { $who }، ويُحذف الرقم المسجّل هنا.
+ln-link-go = اربط
+ln-link-nobody = لا حساب باسم { $q }
+ln-linked = تم الربط. هذه الإعارات الآن في حساب { $who }.
+ln-r-club = وميض، اللوجستيك
+ln-r-title = وصل إعارة
+ln-r-team = { $team }: { $names }
+ln-r-lent = أعارها { $by } { $day }
+ln-r-since = منذ
+ln-r-by = أعارها
+ln-r-by-name = بواسطة { $by }
+ln-r-signed = توقيع المستعير
+ln-close = إغلاق
+ln-print = اطبع
+ln-download = نزّل ملف PDF
+ln-r-failed = لم يُنشأ الوصل. أعد المحاولة. الخطأ { $code }
+ln-mine = إعاراتي
+ln-with = مع { $team }
+ln-mine-none = لا إعارات
+ln-mine-none-body = ما تستعيره من النادي يظهر هنا.
+ln-lend-something = أعِر من المخزون
+
+# New group, and Export to PDF
+ln-gr-name = الفريق أو المشروع *
+ln-gr-name-missing = اكتب اسم الفريق أو المشروع
+ln-gr-lead = المسؤول
+ln-gr-phone = هاتف المسؤول
+ln-gr-members = الأعضاء
+ln-gr-add = أضف عضوًا
+ln-gr-own = أضف { $name } دون حساب
+ln-gr-own-line = الاسم فقط
+ln-gr-title = مجموعة جديدة
+ln-gr-new = مجموعة جديدة: { $name }
+ln-gr-new-line = فريق أو مشروع، مع مسؤوله وأعضائه
+ln-gr-edit = تعديل المجموعة
+ln-gr-save = احفظ
+ln-gr-saved = حُفظت المجموعة.
+inv-x-what = ما يظهر
+inv-x-go = تصدير
+inv-x-failed = لم يُنشأ ملف PDF. أعد المحاولة
+inv-x-no-category = دون فئة

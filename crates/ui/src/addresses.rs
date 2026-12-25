@@ -42,6 +42,10 @@ pub enum Place {
     Tickets,
     /// Your pictures and videos.
     MyPictures,
+    MyLoans,
+    /// What is out, in Logistics.
+    Loans,
+    Borrower(String),
     MyPicture(String),
     Card,
     EditMe,
@@ -108,6 +112,7 @@ impl Place {
             ["workshop-management", w, "results"] => Place::Results(id(w)?),
             ["workshop-management", w, "groups"] => Place::Groups(id(w)?),
             ["me", "tickets"] => Place::Tickets,
+            ["me", "loans"] => Place::MyLoans,
             ["me", "pictures"] => Place::MyPictures,
             ["me", "pictures", p] => Place::MyPicture(id(p)?),
             ["me", "card"] => Place::Card,
@@ -120,6 +125,8 @@ impl Place {
             ["media", "picture", p] => Place::Picture(id(p)?),
             ["media", a] => Place::Album(id(a)?),
             ["logistics", "categories"] => Place::ItemCategories,
+            ["logistics", "loans"] => Place::Loans,
+            ["logistics", "borrower", b] => Place::Borrower(id(b)?),
             ["logistics", i] => Place::Item(id(i)?),
             _ => return None,
         })
@@ -157,6 +164,9 @@ impl Place {
             Place::Picture(id) => format!("/media/picture/{id}"),
             Place::Item(id) => format!("/logistics/{id}"),
             Place::ItemCategories => "/logistics/categories".into(),
+            Place::Loans => "/logistics/loans".into(),
+            Place::Borrower(id) => format!("/logistics/borrower/{id}"),
+            Place::MyLoans => "/me/loans".into(),
             Place::Tickets => "/me/tickets".into(),
             Place::MyPictures => "/me/pictures".into(),
             Place::MyPicture(id) => format!("/me/pictures/{id}"),
@@ -192,7 +202,9 @@ impl Place {
             | Place::Review
             | Place::Upload
             | Place::Picture(_) => Some(Tool::Media),
-            Place::Item(_) | Place::ItemCategories => Some(Tool::Logistics),
+            Place::Item(_) | Place::ItemCategories | Place::Loans | Place::Borrower(_) => {
+                Some(Tool::Logistics)
+            }
             _ => None,
         }
     }
@@ -205,6 +217,7 @@ impl Place {
                 Place::Profile(_)
                     | Place::Tickets
                     | Place::MyPictures
+                    | Place::MyLoans
                     | Place::MyPicture(_)
                     | Place::Card
                     | Place::EditMe
@@ -258,6 +271,9 @@ mod tests {
             Place::Picture(id()),
             Place::Item(id()),
             Place::ItemCategories,
+            Place::Loans,
+            Place::Borrower(id()),
+            Place::MyLoans,
             Place::Tickets,
             Place::MyPictures,
             Place::MyPicture(id()),

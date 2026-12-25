@@ -249,6 +249,43 @@ You get the list and the grid of items, an item's page, adding and editing one, 
 - **Frostlight, phone and PC, about 35 pages:** nothing to fix.
 - **An idea, not done, yours to say:** the line around a chosen picture is white in Night and dark in Frostlight, so it is hard to see on a white picture in Night or a dark one in Frostlight. A thin second line inside it would show on any picture.
 
+## How the app is tested now (you, 25 Dec: faster, and no check dropped)
+- **The full click test runs on GitHub**, free: every page opened and every button pressed, in 12 parts at the same time. Two bugs planted on purpose (an error behind the theme buttons, a crash behind Terms) were both found, on the very buttons they were on.
+- **It fails by itself**, nothing waits for your eye: an error in the console, a crash, an address that opens another page, a button that is gone, a page that never settles, a request with no sample answer.
+- **Nothing reaches the app before.** The merged code goes to a test branch; the app and the real database only change once everything passed there.
+- **What it doesn't replace:** comparing the pictures with Figma, still done per feature on the PC.
+
+## To review: Timetables and the year's calendar (P7.09, agent's work, 25 Dec)
+- **What it is:** each group's usual week, and the dates of the university year (holidays, exams, Ramadan). A week is drawn as a week or typed as a sheet: "su", "930" and "td" are understood, and a row is saved when you leave it.
+- **Who sees it:** only people with the schedules power. Members don't see the timetables; they are used to find when people are free.
+- **Beyond the frames, tell me if you want any of it out:** the kind and the room as two fields; "Odd and even weeks", to say which one this week is; "The dates may still move" on a period; Copy from another group, export and delete behind ⋯; choosing the year on a phone.
+- **Changed in Figma:** Timetables and Year calendar are plain words, not boxes, as everywhere else now.
+- **Still a little different from Figma:** the sidebar marks Timetables where the frame marks People, and holiday names may stand on other lines of the strip.
+- **Yours to do:** the real timetables. Only invented ones were tried, so typing one real group is the best test.
+
+## To review: Loans, lending to a team or a project, and the new PDF (24 Dec)
+
+Lend, take back, pardon, the Loans tab, a borrower's page and My loans are built. What you asked for on 24 Dec:
+
+- **New group, in Lend:** type a name and choose "New group". It has a team or project name, its lead and its members, each an account or just a name. A lead without an account can have a phone number. The whole group borrows, counted once; its page lists who is in it, and members with an account see the loan in My loans.
+- **Teams and projects later show up by themselves:** Lend searches one shared list of groups. Workshop teams (phase 2) and projects (phase 6) add theirs to it when they are built, and are then found and lent to with their lead and members, without changing this screen. To check: after phase 2, a workshop team appears in Lend; after phase 6, a project does.
+- **Export to PDF asks first:** which items (search, category, stock, lent) and what appears (photo, category, description, in the cabinet, lent, who has it).
+- **The PDF itself is new:** the logo on a dark band, the items under their categories, photos, descriptions, page numbers. Every list the app exports gets this look (loans, contacts, albums too). There is no copper trace on it, since the identity keeps the trace for things that follow each other in order.
+
+To see: `#le-team`, `#le-who`, `#le-group`, `#ba-part`, `#ba-pardon`, `#lo-out`, `#lo-history`, `#bo-team`, `#bo-group`, `#ml-full`, and `#inv-export` (its Export button makes a real PDF of made-up items). Add `-phone`, `-ar`, `-fr`, `-day`.
+
+Decisions taken (overrule any):
+- **Lending, taking back and pardoning are saved at once,** and Undo shows for 6 seconds.
+- **A phone number is only shown to people who see the inventory,** never to the other members of a group. Linking a borrower to an account removes it.
+- **The receipt has a line to sign on,** at the foot of the page; Figma had only the words.
+- **History and the exports are in the More menu on phone,** which Figma doesn't show.
+
+Not connected yet:
+- **Write a reminder** needs the Inbox (phase 7), so the button is hidden until then. Nothing is sent to a borrower.
+- **Teams and projects of the app** come with phases 2 and 6.
+
+Next, from your remark on the grid (24 Dec): cards in a row get the same height, with the count on the bottom line, and the whole photo shows on white instead of being cut. Say so if you prefer photos that fill the box.
+
 ## To review: how Media switches views (you, 23 Dec)
 You said the buttons for To review and Hidden, and the ones inside Review, didn't follow our design. You were right:
 - **Boxes for everything:** a view, a link to another page and a real button all looked the same.

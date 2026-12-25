@@ -646,6 +646,7 @@ fn export_week(lang: Lang, g: &GroupWeek, as_pdf: bool) {
         heads,
         rows: cells,
         rtl: lang == Lang::Ar,
+        ..Default::default()
     };
     save_table(table, as_pdf);
 }
@@ -699,6 +700,7 @@ fn export_year(lang: Lang, year: &str, periods: &[Period], today: Day, as_pdf: b
         ],
         rows: cells,
         rtl: lang == Lang::Ar,
+        ..Default::default()
     };
     save_table(table, as_pdf);
 }

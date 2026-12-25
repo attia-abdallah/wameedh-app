@@ -448,6 +448,7 @@ fn export(lang: Lang, book: &Book, kind: Kind, group: &str, rows: Vec<Entry>, as
         heads,
         rows: cells,
         rtl: lang == Lang::Ar,
+        ..Default::default()
     };
     save_table(table, as_pdf);
 }

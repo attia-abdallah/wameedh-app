@@ -292,7 +292,7 @@ async fn fetch(
     Some((blobs, crc.end()))
 }
 
-async fn pause(ms: i32) {
+pub(crate) async fn pause(ms: i32) {
     let p = js_sys::Promise::new(&mut |ok, _| {
         let _ = window().set_timeout_with_callback_and_timeout_and_arguments_0(&ok, ms);
     });
@@ -440,6 +440,7 @@ async fn make_list(
             heads,
             rows,
             rtl: lang == Lang::Ar,
+            ..Default::default()
         };
         (pdf::table(&table).await?, "application/pdf")
     } else {

@@ -2978,3 +2978,175 @@ tt-this-week = Cette semaine est
 tt-odd = Impaire
 tt-even = Paire
 tt-counted = Les autres semaines sont comptées à partir d’elle.
+
+# P9.04 to P9.07 and P9.09: loans.
+ln-lend-n = Prêter { $n }
+ln-to = À
+ln-once = Compté une fois pour l’équipe.
+ln-people = { $n ->
+    [one] { $n } personne
+   *[other] { $n } personnes
+  }
+ln-items = Articles
+ln-only-here = Seulement { $n } dans l’armoire
+ln-take-off = Enlever { $name } du prêt
+ln-for = Pour
+ln-for-none = Rien de précisé
+ln-for-search = Chercher ou écrire
+ln-for-own = Pour « { $what } »
+ln-back-by = Retour avant le
+ln-no-date = Sans date
+ln-note = Note
+ln-who-missing = Choisis qui le prend
+ln-without = Prêter à { $name } sans compte
+ln-without-line = Nom et téléphone, pour l’historique
+ln-without-title = Prêter à quelqu’un sans compte
+ln-name = Nom *
+ln-name-missing = Écris son nom
+ln-phone = Téléphone
+ln-later = Si { $name } crée un compte plus tard, lie le prêt depuis la page de l’emprunteur.
+ln-later-they = Si cette personne crée un compte plus tard, lie le prêt depuis la page de l’emprunteur.
+ln-back = Retour
+ln-continue = Continuer
+ln-lent = { $n ->
+    [one] { $n } article prêté à { $who }. Reçu dans leurs prêts.
+   *[other] { $n } articles prêtés à { $who }. Reçu dans leurs prêts.
+  }
+ln-not-lent = Non prêté. Réessaie. Erreur { $code }
+ln-take-back = Reprendre
+ln-take-back-n = Reprendre { $n }
+ln-take-back-from = Reprendre à { $who }
+ln-lent-on = Prêté le { $day }
+ln-lent-on-for = Prêté le { $day } pour { $what }
+ln-n-lent = { $n ->
+    [one] { $n } prêté
+   *[other] { $n } prêtés
+  }
+ln-condition = État
+ln-stay = { $n ->
+    [one] { $items } reste à { $who }.
+   *[other] { $items } restent à { $who }.
+  }
+ln-and = { $before } et { $last }
+ln-fewer-now = Une partie est revenue entre-temps. Voici les nombres à présent.
+ln-took-back = { $n } repris à { $who }. { $left } encore chez eux.
+ln-took-back-all = { $n } repris à { $who }. Il ne leur reste rien.
+ln-not-saved = Non enregistré. Réessaie. Erreur { $code }
+ln-pardon = Annuler la dette
+ln-pardon-n = Annuler { $n }
+ln-pardon-title = Annuler une partie du prêt { $of }
+ln-pardon-body = Choisis combien de chaque ne reviendront pas. Ils quittent le stock ; le reste reste prêté.
+ln-why = Pourquoi, pour l’historique
+ln-goes = { $name } passe de { $from } à { $to } au total
+ln-goes-next = { $name } de { $from } à { $to }
+ln-rest-stays = Tout le reste reste à { $who }.
+ln-all-stays = Tout reste à { $who }.
+ln-pardoned-said = { $n ->
+    [one] { $n } annulé pour { $who }.
+   *[other] { $n } annulés pour { $who }.
+  }
+ln-told = { $n ->
+    [one] { $n } annulé pour { $who }, { $day }
+   *[other] { $n } annulés pour { $who }, { $day }
+  }
+ln-told-why = { $what } : { $why }
+ln-told-back = { $n ->
+   *[other] { $n } repris.
+  }
+ln-not-undone = L’annulation n’a pas marché. Erreur { $code }
+ln-show = Afficher
+ln-out-now = Sortis maintenant
+ln-history = Historique
+ln-count = { $n ->
+    [one] { $n } prêt
+   *[other] { $n } prêts
+  }
+ln-n-late = { $n ->
+   *[other] { $n } en retard
+  }
+ln-count-with = { $n ->
+    [one] { $n } prêt avec { $item }
+   *[other] { $n } prêts avec { $item }
+  }
+ln-when = Quand
+ln-what = Quoi
+ln-who = Qui
+ln-by = Par
+ln-since = Depuis le { $day }
+ln-back-by-day = Retour avant le { $day }
+ln-late = { $n ->
+    [one] { $n } jour de retard
+   *[other] { $n } jours de retard
+  }
+ln-lent-by = Prêté par { $by }
+ln-from = De { $by }
+ln-moved-lent = Prêté { $items }
+ln-moved-back = Repris { $items }
+ln-moved-pardoned = Annulé { $items }
+ln-moved-written-off = Mis au rebut { $items }
+ln-pardoned = Annulé
+ln-days = Du { $from } au { $to }
+ln-none = Tout est dans l’armoire
+ln-none-body = Prête quelque chose depuis l’inventaire ou ici.
+ln-none-here = Ce que le club prête s’affichera ici.
+ln-no-match = Rien de prêté pour { $q }
+ln-no-match-body = Vérifie l’orthographe, ou cherche dans l’historique.
+ln-no-moves = Rien dans l’historique pour { $q }
+ln-no-moves-body = Vérifie l’orthographe.
+ln-never = Rien de prêté pour l’instant
+ln-never-body = Ce qui est prêté et rendu s’affichera ici.
+ln-error = Les prêts ne se sont pas chargés
+ln-history-error = L’historique ne s’est pas chargé
+ln-offline = Hors ligne. Voici les prêts de { $at }. Prêter et reprendre attendent la connexion.
+ln-no-account = Sans compte
+ln-group = groupe { $group }
+ln-also-in = Aussi dans { $teams }
+ln-receipt-pdf = Reçu (PDF)
+ln-receipt = Reçu
+ln-reminder = Écrire un rappel
+ln-given-back = Rendus
+ln-nothing-held = Rien ne leur est prêté en ce moment
+ln-borrower-error = Cette page ne s’est pas chargée
+ln-link = Lier à un compte
+ln-link-find = Nom ou nom d’utilisateur
+ln-link-body = Ces prêts passent au compte { $of }, et le numéro noté ici est supprimé.
+ln-link-go = Lier
+ln-link-nobody = Aucun compte au nom de { $q }
+ln-linked = C’est lié. Ces prêts sont maintenant au compte { $of }.
+ln-r-club = Wameedh, logistique
+ln-r-title = Reçu de prêt
+ln-r-team = { $team } : { $names }
+ln-r-lent = Prêté le { $day } par { $by }
+ln-r-since = Depuis
+ln-r-by = Prêté par
+ln-r-by-name = Par { $by }
+ln-r-signed = Signé par l’emprunteur
+ln-close = Fermer
+ln-print = Imprimer
+ln-download = Télécharger le PDF
+ln-r-failed = Le reçu n’a pas été créé. Réessaie. Erreur { $code }
+ln-mine = Mes prêts
+ln-with = Avec { $team }
+ln-mine-none = Rien d’emprunté
+ln-mine-none-body = Ce que tu empruntes au club s’affiche ici.
+ln-lend-something = Prêter depuis l’inventaire
+
+# New group, and Export to PDF
+ln-gr-name = Équipe ou projet *
+ln-gr-name-missing = Écris le nom de l’équipe ou du projet
+ln-gr-lead = Responsable
+ln-gr-phone = Téléphone du responsable
+ln-gr-members = Membres
+ln-gr-add = Ajouter un membre
+ln-gr-own = Ajouter { $name } sans compte
+ln-gr-own-line = Seulement le nom
+ln-gr-title = Nouveau groupe
+ln-gr-new = Nouveau groupe : { $name }
+ln-gr-new-line = Une équipe ou un projet, son responsable et ses membres
+ln-gr-edit = Modifier le groupe
+ln-gr-save = Enregistrer
+ln-gr-saved = Groupe enregistré.
+inv-x-what = Ce qui apparaît
+inv-x-go = Exporter
+inv-x-failed = Le PDF n’a pas été créé. Réessaie
+inv-x-no-category = Sans catégorie

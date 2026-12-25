@@ -132,6 +132,17 @@ pub fn start(nav: Nav, all: Sections) -> Section {
                 }),
             });
         }
+        if account.powers.with(|p| p.get("inventory").edit) {
+            pages.push(crate::controls::PaletteItem {
+                icon: crate::icons::Icon::Manage,
+                title: crate::i18n::t(ui.lang.get(), "ln-lend-something", None),
+                meta: None,
+                run: Callback::new(move |_| {
+                    pc_section.set("logistics");
+                    all.logistics.lend.run(());
+                }),
+            });
+        }
         if !account.powers.with(|p| p.sees("titles")) {
             return pages;
         }

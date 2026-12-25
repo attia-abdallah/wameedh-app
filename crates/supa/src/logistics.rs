@@ -1,5 +1,6 @@
 //! Logistics: the inventory (P9.01), what is in the cabinet, what is lent and who has it; an
 //! item's history and writing off (P9.02), adding and editing one (P9.03), the categories (P9.08).
+//! Lending and what was lent are in `loans`.
 
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -20,6 +21,9 @@ pub struct Category {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
 pub struct Holder {
     pub loan: String,
+    /// Its page (P9.07); a copy kept before there was one doesn't have it.
+    #[serde(default)]
+    pub borrower: String,
     /// The person's, or the team's.
     pub name: String,
     pub n: u32,

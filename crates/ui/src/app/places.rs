@@ -105,6 +105,7 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
             Route::DeleteAccount => Place::DeleteAccount,
             Route::MemberCard => Place::Card,
             Route::Tickets => Place::Tickets,
+            Route::MyLoans => Place::MyLoans,
             Route::MyPictures => pi.open.get().map_or(Place::MyPictures, Place::MyPicture),
             Route::Search => Place::Search,
             Route::Tabs => {
@@ -180,6 +181,8 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                         Page::Inventory => Place::Section(key),
                         Page::Item(id) => Place::Item(id),
                         Page::Categories => Place::ItemCategories,
+                        Page::Loans => Place::Loans,
+                        Page::Borrower(id) => Place::Borrower(id),
                     },
                     _ => Place::Section(key),
                 }
@@ -331,6 +334,8 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                                 all.logistics.page.set(match &place {
                                     Place::Item(id) => Page::Item(id.clone()),
                                     Place::ItemCategories => Page::Categories,
+                                    Place::Loans => Page::Loans,
+                                    Place::Borrower(id) => Page::Borrower(id.clone()),
                                     _ => Page::Inventory,
                                 });
                                 if place.tool() == Some(Tool::Media) {
@@ -388,6 +393,7 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                                         groups.open_for.run(Some(id));
                                     }
                                     Place::Tickets => open_tickets.run(()),
+                                    Place::MyLoans => all.my_loans.open.run(()),
                                     Place::MyPictures => my_pictures.open.run(()),
                                     Place::MyPicture(id) => my_pictures.open_one.run(id),
                                     Place::EditMe => open_edit.run(()),

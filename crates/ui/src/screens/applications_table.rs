@@ -500,6 +500,7 @@ fn export(lang: Lang, all: &All, rows: &[Applicant], as_pdf: bool) {
             heads,
             rows: rows_,
             rtl: lang == Lang::Ar,
+            ..Default::default()
         },
         as_pdf,
     );

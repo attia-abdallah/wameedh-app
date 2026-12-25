@@ -251,6 +251,7 @@ fn export(lang: Lang, kept: bool, year: &str, rows: &[Paper], today: Day, as_pdf
         heads,
         rows: cells,
         rtl: lang == Lang::Ar,
+        ..Default::default()
     };
     save_table(table, as_pdf);
 }

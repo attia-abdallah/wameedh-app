@@ -60,7 +60,8 @@ select is(pg_temp.saved('T81-002', 'ESP32 81', 'T81-001', null) ->> 'taken', 'co
 select throws_ok($$ select public.item_save(gen_random_uuid(), 'Gone 81', null, null, 1, null, null) $$, 'P0002', null, 'one that isn''t there can''t change');
 
 reset role;
-insert into public.loans (id, name) values ('00000000-0000-7000-8000-0000000081b1', 'Team Volt');
+insert into public.borrowers (id, name) values ('00000000-0000-7000-8000-0000000081c1', 'Team Volt');
+insert into public.loans (id, borrower, name) values ('00000000-0000-7000-8000-0000000081b1', '00000000-0000-7000-8000-0000000081c1', 'Team Volt');
 insert into public.loan_items (loan, item, lent, back) select '00000000-0000-7000-8000-0000000081b1', id, 4, 1 from public.items where code = 'T81-001';
 set local role authenticated;
 select is(pg_temp.saved('T81-001', 'Arduino Uno 81', null, 2), '{"lent": 3}'::jsonb, 'never fewer than are lent');

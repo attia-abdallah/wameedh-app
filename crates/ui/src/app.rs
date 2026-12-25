@@ -21,6 +21,7 @@ mod logistics;
 mod manage;
 mod managed;
 mod media;
+mod my_loans;
 mod my_pictures;
 mod nav;
 mod palette;
@@ -68,6 +69,7 @@ struct Sections {
     settings: settings::Section,
     media: media::Section,
     my_pictures: my_pictures::Section,
+    my_loans: my_loans::Section,
     editor: editor::Section,
     powers: powers::Section,
     years: years::Section,
@@ -187,6 +189,8 @@ enum Route {
     Tickets,
     /// P8.10, from Me.
     MyPictures,
+    /// P9.09, from Me.
+    MyLoans,
     /// P1.02, from the phone's top bar or Ctrl K.
     Search,
 }
@@ -225,10 +229,11 @@ pub fn AppShell(
     let papers = papers::start(nav, workshops.wh_today);
     let timetables = timetables::start(nav, workshops.wh_today);
     let logistics = logistics::start(nav);
+    let my_loans = my_loans::start(nav, logistics);
     let person = person::start(nav, people);
     let people_list = people::list(nav, people, powers, questions);
     let manage = manage::start(nav, workshops, editor);
-    let account_pages = account_pages::start(nav, workshops, settings, my_pictures);
+    let account_pages = account_pages::start(nav, workshops, settings, my_pictures, my_loans);
     let all = Sections {
         workshops,
         people,
@@ -243,6 +248,7 @@ pub fn AppShell(
         managed,
         results,
         groups,
+        my_loans,
         editor,
         powers,
         years,
@@ -271,6 +277,13 @@ pub fn AppShell(
                 view! {
                     <Show when=move || nav.pc.get() fallback=move || workshops.tickets_screen.run(true)>
                         <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{workshops.tickets_screen.run(false)}</PcShell>
+                    </Show>
+                }.into_any()
+            }
+            Route::MyLoans => {
+                view! {
+                    <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{my_loans.screen.run(true)}</div> }>
+                        <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{my_loans.screen.run(false)}</PcShell>
                     </Show>
                 }.into_any()
             }
