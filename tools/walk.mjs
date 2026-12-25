@@ -1,4 +1,4 @@
-// walk.mjs <site folder> <walk.json> [--like other.json] [--deep N] [--most N] [--only place] [--browsers N]
+// walk.mjs <site folder> <walk.json> [--like other.json] [--deep N] [--most N] [--only place,place] [--browsers N] [--part 1/12]
 // Walks through a debug build signed in as the app admin: opens every address and presses every
 // button it finds, page by page, on PC and on a phone, with sample answers in place of the
 // server (nothing leaves this PC). For each step it keeps the page as it is and what the app
@@ -7,7 +7,14 @@
 //   node tools/walk.mjs after after.json --like before.json
 // The clock and the ids stand still, so the same code gives the same walk. A busy PC can still
 // press before a page is ready: with --like, a step that differs is taken again, up to three
-// times, and counts only if it differs each time.
+// times, and counts only if it differs each time. When over a third differ, something changed
+// everywhere: they aren't taken again.
+// It fails (exit code 1) when a page has an error in the console, doesn't settle, loses a button
+// it had, or asks the server something ANSWERS has no sample for; each is listed. Pages that
+// don't settle or lose a button are taken again on a quiet machine first; an error counts even
+// if it comes once.
+// --part takes one share of the buttons: the full test runs as many parts at the same time
+// (.github/workflows/clicks.yml). Every part opens every address, so all share them alike.
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
@@ -17,7 +24,8 @@ import { join, extname, resolve } from 'node:path';
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args.splice(i, 2)[1]; };
 const like = opt('--like'), deep = +opt('--deep', 3), most = +opt('--most', 1500);
-const only = opt('--only'), few = +opt('--browsers', 0);
+const only = opt('--only')?.split(','), few = +opt('--browsers', 0);
+const [share, shares] = (opt('--part') ?? '1/1').split('/').map(Number);
 const [site, out] = args;
 
 const w = { id: 'w1', name: 'Embedded Systems', slug: 'embedded-systems', summary: 'Program an STM32', description: 'Four evenings on one board.',
@@ -112,11 +120,11 @@ const PAGE = `(() => { const A = ${JSON.stringify(ANSWERS)}; const at = new Date
   window.WebSocket = class { addEventListener() {} send() {} close() {} };
   localStorage.clear(); localStorage.setItem('wameedh.session', ${JSON.stringify(JSON.stringify(SESSION))});
   localStorage.setItem('wameedh.lang', 'en'); localStorage.setItem('wameedh.agreed', 'yes');
-  window.__asked = []; window.__busy = 0; window.__last = performance.now(); const real = window.fetch;
+  window.__asked = []; window.__unknown = []; window.__busy = 0; window.__last = performance.now(); const real = window.fetch;
   window.fetch = async (r, i) => { const url = new URL(r.url ?? r, location.origin).href; if (url.startsWith(location.origin) && !url.includes('/api/')) return real(r, i);
     window.__busy++; try { let body = i?.body ?? ''; if (r instanceof Request && r.method !== 'GET') body = await r.clone().text();
     const u = new URL(url); __asked.push((r.method ?? i?.method ?? 'GET') + ' ' + u.pathname + u.search + ' ' + String(body).slice(0, 2000));
-    let key = u.pathname.split('/').pop(); const one = String(body).match(/"(f\\d)"/)?.[1]; if (one && key + ' ' + one in A) key += ' ' + one; const known = key in A; await null;
+    let key = u.pathname.split('/').pop(); const one = String(body).match(/"(f\\d)"/)?.[1]; if (one && key + ' ' + one in A) key += ' ' + one; const known = key in A; if (!known) __unknown.push(key); await null;
     const said = (t, status) => Object.defineProperty(new Response(t, { status, headers: { 'content-type': 'application/json' } }), 'url', { value: url });
     if (u.pathname.startsWith('/api/')) return said('{}', 503);
     return said(JSON.stringify(u.search.includes('username%2Cphone') ? [A.profiles] : known ? A[key] : u.pathname.includes('/rpc/') ? null : []), 200); }
@@ -136,13 +144,31 @@ const FIELDS = ['html', 'at', 'asked', 'panics', 'reached'];
 const plain = (v) => JSON.stringify(v)?.replace(/127\.0\.0\.1(:|%3A)\d+/g, 'here');
 const differs = (key) => FIELDS.filter((f) => plain(earlier[key][f]) !== plain(steps[key]?.[f]));
 const earlier = like && JSON.parse(readFileSync(like, 'utf8'));
-if (earlier) queue.push(...Object.keys(earlier).reverse().filter((k) => !only || k.split(' ')[1] === only));
-else for (const p of [...PLACES].reverse().filter((p) => !only || p === only)) queue.push(`phone ${p}`, `pc ${p}`);
+if (earlier) queue.push(...Object.keys(earlier).reverse().filter((k) => !only || only.includes(k.split(' ')[1])));
+// An address that isn't among PLACES can be asked for too.
+const first = (only ?? PLACES).flatMap((p) => [`pc ${p}`, `phone ${p}`]);
+if (!earlier) queue.push(...[...first].reverse());
+let spread = !!earlier, left = 0;
+// Once every address is open: their buttons, the same list in every part, one share taken here.
+const spreadOut = () => { spread = true; const buttons = [];
+  for (const key of first) { const s = steps[key]; const same = `${key.split(' ')[0]} ${s.at} ${s.html}`;
+    if (s.calm && !seen.has(same)) { seen.add(same); if (deep > 0) buttons.push(...s.things.map((_, i) => `${key} ${i}`)); } }
+  queue.unshift(...buttons.filter((_, i) => i % shares === share - 1).reverse()); };
 let working = 0;
+// A long walk stopped in the middle goes on from its last hundred: <walk.json>.part.
+const part = `${out}.part`, doing = new Set();
+if (!earlier && existsSync(part)) {
+  const was = JSON.parse(readFileSync(part, 'utf8'));
+  Object.assign(steps, was.steps); was.seen.forEach((k) => seen.add(k)); spread = was.spread;
+  queue.length = 0; queue.push(...was.queue);
+  process.stderr.write(`going on from ${Object.keys(steps).length} steps\n`);
+}
+const save = () => { if (!earlier) writeFileSync(part, JSON.stringify({ steps, spread, seen: [...seen], queue: [...queue, ...doing] })); };
 const edges = few || Math.max(1, cpus().length - 2);
+const again = new Set(), wrong = {};
 async function browser(k) {
   const profile = mkdtempSync(join(tmpdir(), 'wam-walk-'));
-  const edge = spawn('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', ['--headless=new', '--disable-gpu', '--hide-scrollbars',
+  const edge = spawn(process.platform === 'win32' ? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' : 'microsoft-edge', ['--headless=new', '--disable-gpu', '--hide-scrollbars',
     `--remote-debugging-port=0`, `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
   let target;
   for (let i = 0; i < 150 && !target; i++) { await sleep(200); try { const port = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page'); } catch {} }
@@ -165,9 +191,9 @@ async function browser(k) {
     return same >= 4; };
   for (;;) {
     const key = queue.pop();
-    if (!key) { if (!working) break; await sleep(100); continue; }
-    if (Object.keys(steps).length >= most && !earlier) break;
-    working++;
+    if (!key) { if (!working) { if (spread) break; spreadOut(); continue; } await sleep(100); continue; }
+    if (Object.keys(steps).length >= most && !earlier && !again.has(key)) { queue.push(key); left = queue.length; break; }
+    working++; doing.add(key);
     const [view, place, ...presses] = key.split(' ');
     const phone = view === 'phone';
     await send('Emulation.setDeviceMetricsOverride', { width: phone ? 393 : 1440, height: phone ? 852 : 900, deviceScaleFactor: 1, mobile: false });
@@ -175,35 +201,57 @@ async function browser(k) {
     await send('Page.navigate', { url: base + place });
     let calm = await settled(), reached = true;
     for (const p of presses) { reached = reached && !!(await ask(`__press(${+p})`)); calm = await settled() && calm; }
-    const now = await ask(`({ html: document.querySelector('#app')?.outerHTML, at: location.pathname, asked: __asked, things: __things().map((e) => (e.getAttribute('aria-label') || e.innerText || e.type || '').trim().slice(0, 40)) })`) ?? {};
+    const now = await ask(`({ html: document.querySelector('#app')?.outerHTML, at: location.pathname, asked: __asked, unknown: __unknown, things: __things().map((e) => (e.getAttribute('aria-label') || e.innerText || e.type || '').trim().slice(0, 40)) })`) ?? {};
     // Reads that start together may leave in either order.
     now.asked = now.asked?.map((q) => q.replace(/127\.0\.0\.1(:|%3A)\d+/g, 'here')).sort();
     steps[key] = { calm, reached, panics, ...now };
+    if (panics.length) wrong[key] = panics;
     const same = `${view} ${now.at} ${now.html}`;
-    if (!earlier && calm && !seen.has(same) && presses.length < deep) {
+    if (!earlier && calm && presses.length && !again.has(key) && !seen.has(same) && presses.length < deep) {
       seen.add(same);
       // Breadth first: what is nearest to an address goes first.
       queue.unshift(...now.things.map((_, i) => `${key} ${i}`).reverse());
     }
-    if (Object.keys(steps).length % 100 === 0) process.stderr.write(`${Object.keys(steps).length} steps\n`);
-    working--;
+    if (Object.keys(steps).length % 100 === 0) { process.stderr.write(`${Object.keys(steps).length} steps\n`); doing.delete(key); save(); }
+    working--; doing.delete(key);
   }
   ws.close(); edge.kill(); await sleep(400);
   try { rmSync(profile, { recursive: true, force: true }); } catch {}
 }
 const walk = (n) => Promise.all(Array.from({ length: n }, (_, k) => browser(k)));
 await walk(edges);
+for (let turn = 0; !earlier && turn < 2; turn++) {
+  const off = Object.keys(steps).filter((k) => !steps[k].calm || !steps[k].reached);
+  if (!off.length) break;
+  console.log(`${off.length} not settled or without their button: taken again`);
+  off.forEach((k) => again.add(k)); queue.length = 0; queue.push(...off);
+  await walk(Math.min(off.length, 2));
+}
+const earlierSteps = Object.keys(steps).length;
 for (let again = 0; earlier && again < 3; again++) {
   const off = Object.keys(steps).filter((k) => differs(k).length);
-  if (!off.length) break;
+  writeFileSync(out, JSON.stringify(steps));
+  // Most of them: a word or a button changed everywhere, not a busy PC.
+  if (!off.length || off.length > earlierSteps / 3) break;
   console.log(`${off.length} differ: taken again`);
   queue.push(...off.reverse());
   await walk(Math.min(off.length, Math.ceil(edges / 2)));
 }
 server.close();
+if (existsSync(part)) rmSync(part);
 writeFileSync(out, JSON.stringify(steps));
 const all = Object.entries(steps);
 console.log(`${all.length} steps, ${new Set(all.map(([, s]) => s.html)).size} different pages, ${all.filter(([, s]) => !s.calm).length} not settled, ${all.filter(([, s]) => s.panics.length).length} with an error in the console`);
+if (left) console.log(`${left} buttons not pressed: --most ${most} came first`);
+if (!earlier) {
+  const list = (what, of) => { if (of.length) { console.log(`\n${what}: ${of.length}`); of.slice(0, 60).forEach((l) => console.log(`  ${l}`)); process.exitCode = 1; } };
+  const errors = new Map();
+  for (const [key, said] of Object.entries(wrong)) for (const e of new Set(said)) errors.set(e, [...(errors.get(e) ?? []), key]);
+  list('Errors in the console', [...errors].map(([e, keys]) => `${e}  <- ${keys.length} times, first ${keys[0]}`));
+  list('Never settled', all.filter(([, s]) => !s.calm).map(([k]) => k));
+  list('A button that was there is gone', all.filter(([, s]) => s.calm && !s.reached).map(([k]) => k));
+  list('No sample answer for (add it to ANSWERS)', [...new Set(all.flatMap(([, s]) => s.unknown ?? []))]);
+}
 if (earlier) {
   let bad = 0;
   for (const key of Object.keys(steps)) {
