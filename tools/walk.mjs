@@ -98,7 +98,7 @@ const ANSWERS = {
   workshop_people: { id: 'w1', name: w.name, may_edit: true, groups: [{ id: 'ga', name: 'A', room: 'A103', seats: 2 }, { id: 'gb', name: 'B', seats: 2 }],
     teams: [{ id: 'ta', grp: 'ga', people: 2, mentor: { id: 'u2', name: 'Amina Belkacem' } }],
     people: [{ id: 'ap3', person: 'u4', name: 'Walid Amrani', level: 'L2', grp: 'ga', grp_locked: true, team: 'ta' }, { id: 'ap4', person: 'u5', name: 'Lina Haddad', level: 'L1', class: '2' }] },
-  my_code: 'W-0142.s3cret',
+  my_code: 'W-0142.s3cret', my_notify_off: ['reminders'], set_notify: null, without_push: 2, register_device: null, forget_device: null,
   door_workshops: [{ id: 'w1', name: w.name, day: '2026-12-07', starts: '09:00', room: 'A103', n: 1 }],
   workshop_door: { id: 'w1', name: w.name, may_edit: true, today: '2026-12-07', groups: [{ id: 'ga', name: 'A', room: 'A103', seats: 2 }, { id: 'gb', name: 'B', seats: 2 }],
     sessions: [{ id: 's1', title: 'First steps', day: '2026-12-07', starts: '09:00', ends: '18:00', room: 'A103' }, { id: 's2', day: '2026-12-15', starts: '14:00', ends: '16:00' }],

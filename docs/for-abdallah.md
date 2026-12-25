@@ -87,6 +87,9 @@ In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is 
 | Notifications in a browser | on app.wameedh.tech, in Settings, turn a switch off and on again: the browser asks, say yes. Then have someone send you a message | |
 | "I'll be there" from the notification | send a reminder now, answer from its buttons without opening the page | |
 | Notifications in the Windows app | leave it open, send yourself something from another account | |
+| Timetables by level | open L1, press Edit the groups, add Group 1 and Group 2, then look at the group question in your profile | |
+| Who can change a timetable | on a group or a level: the ⋯, Who can change it, pick someone | |
+| Your own week | My schedule, Change: add a subject from another group; open a class and take it out for good, then What I changed | |
 
 **Not tried by anyone yet with the real server:** the camera and the QR on a real phone, a result's email and an email to several people, a real file in Contacts, Secretary and a form's question, deleting an account. If one fails, send me the code it shows.
 
@@ -109,7 +112,7 @@ In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is 
 
 **A freeze, found before it reached you:** opening "Who’s coming" stopped the app. The full click test caught it. Fixed, and from now on the test names a frozen page after 30 seconds instead of waiting for it.
 
-**Being built:** notifications in the browser and in the Windows app (written, being tested), then on Android. And your points on Loans and Timetables, each one in the table of part 4. You saw no groups under L1 because no level has a group yet: you will add them in Timetables, and they show in the profile too.
+**Being built:** notifications in the browser and in the Windows app (written, being tested), then on Android. Your points on Timetables are built and go out with it. Your points on Loans are in their tests. Club tickets have started. You saw no groups under L1 because no level has a group yet: you will add them in Timetables, and they show in the profile too.
 
 **Waiting:** a few small Figma drawings, such as the scanner's group choice in Arabic. Figma isn't loading our IBM Plex font right now.
 
@@ -130,6 +133,10 @@ In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is 
 | Something added for a past year: does anybody get a note? | no, silent | |
 | "Your seat was freed": softer words? | kept; my idea: "You said you can't come, so your seat went to someone else." | |
 | Learning space (phase 3): late hand-ins, team tasks, reopening | as written in the details | |
+| You remove a group that has people in it | it asks first and says how many; their answer is cleared and their profile asks them again | |
+| You rename a group that an audience rule names | the rule keeps the old name, since two levels can have the same group name: change that rule by hand | |
+| Who may read the groups' weeks? | anyone signed in, because adding a subject from another group needs them. Nobody's own changes are in there | |
+| Someone allowed to change one group only | they open straight on that group, without the year calendar or Who’s free | |
 | When does the browser ask to show notifications? | once, after someone sends their first application, and when they turn a switch on in Settings. Never at opening | |
 | Notifications in the Windows app come only while it is open | yes; pressing one doesn’t open its note yet | |
 | Order of the phases | 3 (Learning space), then 8 (People). **Phase 6 (Club and projects) waits for your explicit OK** (you, 25 Dec): tell me "start phase 6" | |
@@ -153,9 +160,9 @@ Everything you said while something else was being built. The long version of ea
 | Loans: finding an item, a bit better | 25 Dec | built, in its tests; my guess of what you meant |
 | A way back from every page and menu | 25 Dec | someone’s loans: in its tests. Now a rule for every new page |
 | "Shown on the public list" from the item itself | 25 Dec | being built, with Loans |
-| Timetables: L1, L2..., the groups of each, chosen by the admin and shown in the profile | 25 Dec | being built |
-| Everyone changes their own timetable | 25 Dec | own busy times are live; taking a subject out is being built |
-| Some people may change the timetable of a group or a whole level | 25 Dec | being built |
+| Timetables: L1, L2..., the groups of each, chosen by the admin and shown in the profile | 25 Dec | built, live with the next push |
+| Everyone changes their own timetable | 25 Dec | own busy times are live; taking a subject out and adding one: built, live with the next push |
+| Some people may change the timetable of a group or a whole level | 25 Dec | built, live with the next push |
 
 **After the plan, or with a later phase**
 
@@ -450,6 +457,7 @@ You get the list and the grid of items, an item's page, adding and editing one, 
 - **Beyond the frames, tell me if you want any of it out:** the kind and the room as two fields; "Odd and even weeks", to say which one this week is; "The dates may still move" on a period; Copy from another group, export and delete behind ⋯; choosing the year on a phone.
 - **Changed in Figma:** Timetables and Year calendar are plain words, not boxes, as everywhere else now.
 - **Still a little different from Figma:** the sidebar marks Timetables where the frame marks People, and holiday names may stand on other lines of the strip.
+- **Changed in Figma for the levels (25 Dec):** a new section with 23 English and 23 Arabic frames; the older Timetables frames list levels; one Export row in place of PDF and CSV; a back arrow on Who’s free and My schedule on PC; the close X on Secretary's side panels.
 - **Yours to do:** the real timetables. Only invented ones were tried, so typing one real group is the best test.
 
 ## To review: Loans, lending to a team or a project, and the new PDF (24 Dec)
