@@ -2620,3 +2620,78 @@ button.lg-line:active { background: var(--raised); }
 .gr-form { display: flex; flex-direction: column; gap: var(--space-16); }
 :is(.gr-heading, .gr-mentor, .gr-link):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 .gr-name:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--radius-control); }
+
+/* P7.09 Timetables: the year's strip, the week, the sheet */
+.tt > .tt-list { inline-size: 340px; }
+.tt-pane { inline-size: 836px; }
+@media (min-width: 840px) { .sheet:has(.tt-form) { inline-size: 520px; } }
+.tt-top { display: flex; align-items: center; gap: var(--space-8); min-block-size: 48px; }
+.tt-top h2 { flex: 1; min-inline-size: 0; }
+.tt-about { color: var(--copy); }
+.tt-strip { position: relative; }
+.tt-month { position: absolute; inset-block: 0; border-inline-start: 0; color: var(--copy); }
+.tt-month::before { content: ""; position: absolute; inset-inline-start: 0; inset-block: 18px 2px; inline-size: 1px; background: var(--hairline); }
+.tt-month span { display: block; padding-inline-start: var(--space-4); }
+.tt-bar { position: absolute; box-sizing: border-box; block-size: 26px; padding: 5px var(--space-4); border-radius: 4px; background: var(--raised); color: var(--ink); white-space: nowrap; }
+.tt-today { position: absolute; inset-block: 16px 2px; inline-size: 2px; background: var(--accent); }
+.tt-week { position: relative; }
+.tt-hour { position: absolute; inset-inline: 0; display: flex; color: var(--copy); }
+.tt-hour span { inline-size: 56px; margin-block-start: -2px; }
+.tt-hour::after { content: ""; flex: 1; block-size: 1px; background: var(--hairline); }
+.tt-cols { position: absolute; inset-block: 0; inset-inline: 56px 0; display: flex; }
+.tt-col { position: relative; flex: 1 1 0; min-inline-size: 0; }
+.tt-head { position: absolute; inset-block-start: 4px; inset-inline-start: var(--space-8); color: var(--copy); }
+.tt-block {
+  position: absolute; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-start; gap: 2px; overflow: hidden;
+  padding: var(--space-4) var(--space-8) 0; border: 0; border-radius: 6px; background: var(--raised); color: var(--ink); text-align: start;
+}
+.tt-new { border: 2px solid var(--ink); }
+button.tt-block { cursor: pointer; }
+button.tt-block:hover { box-shadow: inset 0 0 0 1px var(--stroke); }
+.tt-block:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tt-subject { flex: none; max-inline-size: 100%; overflow-wrap: anywhere; text-align: start; }
+.tt-what { color: var(--copy); overflow-wrap: anywhere; }
+/* A long word goes to the next line whole; only one wider than its column takes a hyphen. */
+.tt-word { display: inline-block; max-inline-size: 100%; }
+/* Arabic lines are taller: two lines of a name and its room fit in an hour and a half. */
+.tt-subject:lang(ar) { line-height: 20px; }
+.tt-what:lang(ar) { line-height: 16px; }
+.tt-table { inline-size: 100%; table-layout: fixed; border-collapse: collapse; }
+.tt-table th { box-sizing: border-box; block-size: 36px; padding: var(--space-8) var(--space-8) 0; text-align: start; vertical-align: top; color: var(--copy); }
+.tt-table th:nth-child(-n + 3) { inline-size: 72px; }
+.tt-table th:nth-child(5) { inline-size: 116px; }
+.tt-table th:nth-child(6) { inline-size: 92px; }
+.tt-table th:nth-child(7) { inline-size: 80px; }
+.tt-table thead td { inline-size: 48px; }
+.tt-row { border-block-start: 1px solid var(--hairline); }
+.tt-row td { padding: 0; block-size: 48px; }
+.tt-cell { box-sizing: border-box; display: block; inline-size: 100%; block-size: 48px; padding: 0 var(--space-8); border: 0; border-radius: 4px; background: none; color: var(--ink); }
+[dir="rtl"] :is(.tt-cell, .tt-form input) { text-align: right; }
+.tt-row td:nth-child(n + 5) .tt-cell { color: var(--copy); }
+.tt-cell:focus { outline: 2px solid var(--ink); outline-offset: -2px; }
+.tt-cell:read-only:focus { outline: none; }
+.tt-cell[aria-invalid="true"] { box-shadow: inset 0 0 0 1.5px var(--error); }
+.tt-off .icon-btn { opacity: 0; }
+.tt-row:hover .tt-off .icon-btn, .tt-row:focus-within .tt-off .icon-btn { opacity: 1; }
+@media (hover: none) { .tt-off .icon-btn { opacity: 1; } }
+.ct-pane .tt-foot { margin-block-start: var(--space-12); color: var(--copy); }
+.ct-pane .tt-foot-bad { color: var(--error); }
+.tt-add-row { margin-block-start: var(--space-12); }
+.tt-add-row .btn { inline-size: 100%; }
+[dir="rtl"] .tt-days { gap: var(--space-16); }
+.tt-slots { display: flex; flex-direction: column; }
+.tt-slot { display: flex; gap: var(--space-12); inline-size: 100%; padding: var(--space-12) 0; border: 0; background: none; color: var(--ink); text-align: start; }
+button.tt-slot { cursor: pointer; }
+.tt-slot + .tt-slot { border-block-start: 1px solid var(--hairline); }
+.tt-slot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-chip); }
+.tt-times { flex: none; display: flex; flex-direction: column; inline-size: 48px; color: var(--copy); }
+.tt-slot .row-text { min-inline-size: 0; overflow-wrap: anywhere; }
+.tt-line, .tt-none { color: var(--copy); }
+.tt-none { margin: 0; }
+.tt-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-12); }
+.tt-choice { flex-wrap: wrap; }
+.tt-moves { display: flex; align-items: center; }
+.tt-moves > span { cursor: pointer; }
+.tt-says { margin: 0; color: var(--copy); }
+.tt-ends { display: flex; flex-direction: column; gap: var(--space-8); }
+.tt-ends .ct-delete { margin: 0; }

@@ -26,6 +26,7 @@ pub mod recover;
 pub mod results;
 pub mod stars;
 pub mod tickets;
+pub mod timetables;
 pub mod workshops;
 
 use postgrest::Postgrest;

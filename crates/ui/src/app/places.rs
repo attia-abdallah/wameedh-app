@@ -58,6 +58,7 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
         ..
     } = all.contacts;
     let papers = all.papers;
+    let timetables = all.timetables;
     let media::Section {
         fd_leave,
         fd_open,
@@ -145,6 +146,7 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                         .paper_open
                         .get()
                         .map_or(Place::Section(key), Place::Paper),
+                    "timetables" => timetables.place.get().unwrap_or(Place::Section(key)),
                     "workshop-management" => applications
                         .open
                         .get()
@@ -321,6 +323,7 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                                 ) {
                                     managed.open_for.run(None);
                                 }
+                                timetables.go.run(place.clone());
                                 if !matches!(place, Place::Draft(_)) {
                                     we_open.set(None);
                                     wm_archive.set(place == Place::WorkshopArchive);

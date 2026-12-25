@@ -16,6 +16,9 @@ pub enum Place {
     Person(String),
     Contact(String),
     Paper(String),
+    /// A group's timetable, by its name: "l3-2".
+    Timetable(String),
+    YearCalendar,
     /// A workshop in Workshop management.
     Draft(String),
     /// What there is to manage in a published workshop, and its applications.
@@ -96,6 +99,8 @@ impl Place {
             ["people", p] => Place::Person(id(p)?),
             ["contacts", c] => Place::Contact(id(c)?),
             ["secretary", p] => Place::Paper(id(p)?),
+            ["timetables", "year"] => Place::YearCalendar,
+            ["timetables", g] => Place::Timetable(id(g)?),
             ["workshop-management", "archive"] => Place::WorkshopArchive,
             ["workshop-management", w] => Place::Draft(id(w)?),
             ["workshop-management", w, "manage"] => Place::Managed(id(w)?),
@@ -135,6 +140,8 @@ impl Place {
             Place::Person(id) => format!("/people/{id}"),
             Place::Contact(id) => format!("/contacts/{id}"),
             Place::Paper(id) => format!("/secretary/{id}"),
+            Place::Timetable(g) => format!("/timetables/{g}"),
+            Place::YearCalendar => "/timetables/year".into(),
             Place::Draft(id) => format!("/workshop-management/{id}"),
             Place::Managed(id) => format!("/workshop-management/{id}/manage"),
             Place::Applications(id) => format!("/workshop-management/{id}/applications"),
@@ -177,6 +184,7 @@ impl Place {
             | Place::Results(_)
             | Place::Groups(_)
             | Place::WorkshopArchive => Some(Tool::WorkshopManagement),
+            Place::Timetable(_) | Place::YearCalendar => Some(Tool::Timetables),
             Place::Album(_)
             | Place::AllPictures
             | Place::Folders
@@ -233,6 +241,8 @@ mod tests {
             Place::Person(id()),
             Place::Contact(id()),
             Place::Paper(id()),
+            Place::Timetable("l3-2".into()),
+            Place::YearCalendar,
             Place::Draft(id()),
             Place::Managed(id()),
             Place::Applications(id()),
