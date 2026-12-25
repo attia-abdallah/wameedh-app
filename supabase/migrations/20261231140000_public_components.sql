@@ -155,7 +155,7 @@ revoke all on function public.component_save(uuid, boolean, text, text, uuid) fr
 grant execute on function public.component_save(uuid, boolean, text, text, uuid) to authenticated;
 
 -- One the club doesn't have. Its id is made on the device: asked twice, it is added once.
-create function public.component_add(component uuid, name text, note text, category uuid)
+create function public.component_add(component uuid, shown boolean, name text, note text, category uuid)
 returns void
 language plpgsql
 volatile
@@ -173,14 +173,14 @@ begin
   if exists (select 1 from public.items i where i.id = component) then
     raise exception 'It is an item' using errcode = '22023';
   end if;
-  insert into public.components (id, name, note, category, created_by)
-  values (component, called, says, component_add.category, me)
+  insert into public.components (id, name, note, category, hidden, created_by)
+  values (component, called, says, component_add.category, not coalesce(shown, true), me)
   on conflict (id) do nothing;
 end;
 $$;
-comment on function public.component_add(uuid, text, text, uuid) is 'P9.11: shows a component the club doesn''t have.';
-revoke all on function public.component_add(uuid, text, text, uuid) from public, anon;
-grant execute on function public.component_add(uuid, text, text, uuid) to authenticated;
+comment on function public.component_add(uuid, boolean, text, text, uuid) is 'P9.11: shows a component the club doesn''t have.';
+revoke all on function public.component_add(uuid, boolean, text, text, uuid) from public, anon;
+grant execute on function public.component_add(uuid, boolean, text, text, uuid) to authenticated;
 
 create function public.component_remove(component uuid)
 returns void

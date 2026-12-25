@@ -2581,3 +2581,36 @@ button.lg-line:active { background: var(--raised); }
 .lg-phone .sf-column-name { flex: none; }
 .lg-phone .sf-after { flex-direction: column; align-items: flex-start; }
 .lg-history-file { inline-size: 100%; min-block-size: 0; padding: 0; cursor: pointer; }
+
+/* P9.11 Public components (340:42088): cards 200 wide with no box, the photo on top; rows with
+   a 56 photo in the list (364:74212). A photo shows whole, on white, as in the inventory. */
+.cp-top { display: flex; align-items: center; gap: var(--space-8); min-block-size: 40px; }
+.cp-top .btn { flex: none; }
+.cp-search { flex: 0 1 340px; min-inline-size: 160px; }
+.cp-pick { flex: 0 1 200px; min-inline-size: 140px; }
+.cp-cards { display: grid; grid-template-columns: repeat(auto-fill, 200px); gap: var(--space-16) var(--space-12); }
+.cp-card, .cp-line { padding: 0; border: 0; background: none; color: var(--ink); font-family: inherit; text-align: start; }
+.cp-card { display: flex; flex-direction: column; gap: var(--space-8); min-inline-size: 0; }
+.cp-photo { flex: none; overflow: hidden; border-radius: 10px; background: var(--raised); }
+.cp-card .cp-photo { block-size: 140px; }
+.cp-line .cp-photo { inline-size: 56px; block-size: 56px; }
+.cp-photo-card, .cp-photo-line { inline-size: 100%; block-size: 100%; }
+.cp-photo .lg-photo > img { object-fit: contain; }
+.cp-photo .lg-photo:has(img) { background: var(--plate); }
+.cp-text { min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-8); }
+.cp-line .cp-text { flex: 1; gap: 2px; }
+.cp-text .cp-note { white-space: pre-line; overflow-wrap: anywhere; }
+.cp-card .cp-text .cp-note { margin-block-start: calc(-1 * var(--space-8) + 2px); }
+.cp-lines { display: flex; flex-direction: column; }
+.cp-line { display: flex; align-items: center; gap: var(--space-12); min-block-size: 73px; box-sizing: border-box; padding-block: var(--space-8); border-block-start: 1px solid var(--hairline); }
+button.cp-card, button.cp-line { cursor: pointer; }
+button.cp-card:disabled, button.cp-line:disabled { cursor: default; }
+button.cp-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 10px; }
+button.cp-line:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.cp-hidden > span { opacity: .45; }
+.lg-phone .cp-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16) var(--space-12); }
+.lg-phone .cp-card .cp-photo { block-size: 122px; }
+.lg-phone .cp-line { min-block-size: 65px; }
+.lg-phone .cp-line .cp-photo { inline-size: 48px; block-size: 48px; }
+.cp-switch { display: flex; }
+.cp .cp-switch .lg-layout { margin: 0; }

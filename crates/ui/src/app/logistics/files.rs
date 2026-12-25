@@ -405,7 +405,7 @@ async fn find_sheet(files: Vec<web_sys::File>, arabic: bool) -> Option<Found> {
     let mut table = None;
     for f in rest {
         let Some(inside) = zipped(&f).await else {
-            if table.is_none() {
+            if table.is_none() && is_text_name(&f.name()) {
                 table = as_text(&f, arabic).await.map(|t| (f.name(), t));
             }
             continue;

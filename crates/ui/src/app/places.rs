@@ -171,8 +171,14 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                         Page::Categories => Place::ItemCategories,
                         Page::File(None) => Place::StockSheet,
                         Page::File(Some(id)) => Place::StockFile(id),
+                        Page::Components => Place::PublicComponents,
                         Page::Loans => Place::Loans,
                         Page::Borrower(id) => Place::Borrower(id),
+                    },
+                    "club" => match all.logistics.components.open.get() {
+                        Some(false) => Place::Components,
+                        Some(true) => Place::ComponentsManage,
+                        None => Place::Section(key),
                     },
                     _ => Place::Section(key),
                 }
@@ -255,7 +261,7 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
         let section = match &place {
             Place::Section(key) => key,
             Place::Workshop(_) | Place::WorkshopPictures(_) => "workshops",
-            Place::Profile(_) => "club",
+            Place::Profile(_) | Place::Components | Place::ComponentsManage => "club",
             p => p.tool().map_or("me", Tool::key),
         };
         let routed = match &place {
@@ -298,11 +304,17 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                                     we_open.set(None);
                                     wm_archive.set(place == Place::WorkshopArchive);
                                 }
+                                all.logistics.components.open.set(match &place {
+                                    Place::Components => Some(false),
+                                    Place::ComponentsManage => Some(true),
+                                    _ => None,
+                                });
                                 all.logistics.page.set(match &place {
                                     Place::Item(id) => Page::Item(id.clone()),
                                     Place::ItemCategories => Page::Categories,
                                     Place::StockSheet => Page::File(None),
                                     Place::StockFile(id) => Page::File(Some(id.clone())),
+                                    Place::PublicComponents => Page::Components,
                                     Place::Loans => Page::Loans,
                                     Place::Borrower(id) => Page::Borrower(id.clone()),
                                     _ => Page::Inventory,

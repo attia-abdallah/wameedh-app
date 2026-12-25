@@ -37,6 +37,8 @@ pub struct InventoryTools {
     pub loans: Option<Callback<()>>,
     /// From the ⋯ menu: they are set up once.
     pub categories: Option<Callback<()>>,
+    /// From the ⋯ menu, for who may change the public list (P9.11).
+    pub components: Signal<Option<Callback<()>>>,
     pub add: Option<Callback<()>>,
     pub from_file: Option<Callback<()>>,
     pub template: Option<Callback<()>>,
@@ -357,6 +359,7 @@ pub fn InventoryScreen(
     let has_menu = Memo::new(move |_| {
         full.get()
             || to_categories.get().is_some()
+            || tools.components.get().is_some()
             || (edits.get() && (tools.from_file.is_some() || tools.template.is_some()))
     });
     let more = move || {
@@ -374,6 +377,7 @@ pub fn InventoryScreen(
                             {(!offline.get()).then(|| tools.from_file.map(|go| menu_row("inv-from-file", go)))}
                             {tools.template.map(|go| menu_row("inv-template", go))}
                         })}
+                        {move || tools.components.get().map(|go| menu_row("cp-manage-title", go))}
                         {move || to_categories.get().map(|go| menu_row("inv-categories", go))}
                     </div>
                 </Show>
@@ -938,6 +942,7 @@ pub fn InventoryPreview(state: String) -> impl IntoView {
         loans: Some(nothing),
         categories: Some(nothing),
         add: Some(nothing),
+        components: Signal::stored(Some(nothing)),
         from_file: Some(nothing),
         template: Some(nothing),
         export: Some(Callback::new(move |_| exporting.start(find))),

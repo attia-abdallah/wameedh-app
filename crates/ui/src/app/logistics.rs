@@ -1,9 +1,11 @@
 //! Logistics: the inventory (P9.01), read when it opens and kept on the device for offline;
 //! an item's page (P9.02) with its history; the categories (P9.08); an item's photo, changed,
 //! removed or saved. `loans` has the loans (P9.04 to P9.07); `changes` writes off, removes and
-//! merges, each with its Undo; `forms` adds and edits; `files` adds a stock sheet (P9.10).
+//! merges, each with its Undo; `forms` adds and edits; `files` adds a stock sheet (P9.10);
+//! `components` has the public list (P9.11).
 
 mod changes;
+mod components;
 mod files;
 mod forms;
 mod loans;
@@ -42,6 +44,8 @@ pub struct Section {
     pub page: RwSignal<Page>,
     /// The items' photos, for My loans too.
     pub thumbs: Thumbs,
+    /// The public components, in Club too (P9.11).
+    pub components: components::PublicList,
     /// Opens Lend with nothing picked, for Ctrl K.
     pub lend: Callback<()>,
 }
@@ -55,6 +59,8 @@ pub enum Page {
     Categories,
     /// Adding a stock sheet, or what one added, by its id.
     File(Option<String>),
+    /// Where the public list is changed (P9.11).
+    Components,
     Loans,
     /// A borrower's page, by its id.
     Borrower(String),
@@ -226,6 +232,7 @@ pub fn start(nav: Nav) -> Section {
     };
     let forms = forms::start(nav, changes, read, open, page, Callback::new(go));
     let sheets = files::start(nav, changes, read, page, Callback::new(go));
+    let public = components::start(nav, page, thumbs);
     let lent = loans::start(nav, changes, page, tick, Callback::new(go));
     // Another account on this device starts with nothing of the last one's.
     Effect::new(move |was: Option<Option<String>>| {
@@ -242,6 +249,7 @@ pub fn start(nav: Nav) -> Section {
             changes.forget();
             forms.forget();
             sheets.forget();
+            public.forget.run(());
             exporting.close();
             lent.forget.run(());
             history.set((String::new(), HistoryState::Loading));
@@ -449,6 +457,13 @@ pub fn start(nav: Nav) -> Section {
             leave();
             exporting.start(find);
         })),
+        components: {
+            let open = Callback::new(move |_| go(Page::Components));
+            Signal::derive(move || {
+                let may = account.powers.with(|p| p.get("components").edit);
+                may.then_some(open)
+            })
+        },
         from_file: Some(sheets.open),
         template: Some(Callback::new(move |_| {
             save_template(ui.lang.get_untracked())
@@ -514,6 +529,7 @@ pub fn start(nav: Nav) -> Section {
                 } />
         }
         .into_any(),
+        Page::Components => public.managing.run(phone),
         Page::File(id) => {
             let done = id.is_some();
             view! {
@@ -620,6 +636,7 @@ pub fn start(nav: Nav) -> Section {
         }),
         page,
         thumbs,
+        components: public,
         lend: Callback::new(move |_| lent.open_lend.run(None)),
     }
 }

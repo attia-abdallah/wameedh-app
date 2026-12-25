@@ -18,8 +18,8 @@ His live database was read once, without changing anything in it, and copied to 
 - **Left:** Supabase keeps its own copy, and only you can paste into it. See "Steps only you can do", 0b.
 - **Press to copy the code:** an email can't run anything, so no button in it can copy. What exists: the code leads the subject, so it is in the notification and Gmail and phones can offer to copy it (step 0), and in the email it is alone in its box, so a long press selects it whole. A button could only open a web page that copies; that is one more step, and it teaches people to press links in code emails, which is how accounts get stolen. My advice: don't.
 
-## Logistics: what you asked while looking at it (24 Dec)
-**Being built, after Loans:**
+## Logistics: what you asked while looking at it (24 Dec), built
+**Built on 24 Dec:**
 - **Add more of an item you have:** in the panel and on the item's page. "0 of 1" in the cabinet, add 1, it becomes "1 of 2". The history keeps it, and Undo stays for 6 seconds.
 - **Write off with a lot in the cabinet:** up to 10, the choice stays as you like it. Above 10 you type the number; more than there is becomes what there is, and it says so.
 - **What write off means,** one line in the dialog: "Takes them out of the stock for good: broken, lost or used up."
@@ -31,9 +31,9 @@ His live database was read once, without changing anything in it, and copied to 
 **Not decided, you'll say if it's built:**
 - **Items that exist already, shown while you type a new one's name.** Choose the category, write the name, and matches show under the box; click one and it fills in the code and the rest, so you add to it and don't make a second one. Click elsewhere, or press Esc, and the list goes away and leaves you alone until you type again. What I think: worth it, it stops the doubles we found in Ayoub's list. "Add more" already covers adding to an item you have found.
 
-## Logistics: your three points (24 Dec), being done after Loans
-- **Categories beside Inventory:** you're right, it is too big for something set up once. A place at the top is for what is opened every day (design rules: one main action, the rest in a menu). Inventory and Loans stay there; Categories moves into the ⋯ menu and opens the same page you like, with a back arrow. "New category" is also offered in the item's form, in the Category menu.
-- **Add a field, where it shows:** only on the item's full page (Open), not in the panel that opens on a click, so it looked lost. It will show in the panel too, under the description.
+## Logistics: your three points (24 Dec), built
+- **Categories beside Inventory:** you're right, it is too big for something set up once. A place at the top is for what is opened every day (design rules: one main action, the rest in a menu). Inventory and Loans stay there; Categories is now in the ⋯ menu and opens the same page you like, with a back arrow. "New category" is also offered in the item's form, in the Category menu.
+- **Add a field, where it shows:** only on the item's full page (Open), not in the panel that opens on a click, so it looked lost. It now shows in the panel too, under the description.
 - **More flexible?** A little: the names already used on other items are offered (so "Voltage" isn't written three ways), search finds what fields say, and their order can change. No kinds of fields or templates for each category: a lot to set up for little.
 
 ## To review: the picture or GIF between a form's questions, built (24 Dec, P1.20, P1.21)
@@ -135,7 +135,7 @@ You get the list and the grid of items, an item's page, adding and editing one, 
 - **On the phone** "Add an item" is first in the ⋯ menu, and writing off is in the item's menu.
 - **Loans stay out of the audit log,** because it would keep borrowers' phone numbers forever. The loan itself says who lent what, and when.
 - **Offline** the list still shows, but nothing can be changed.
-- Lending comes next; until then its buttons, and "Open the loans", are hidden.
+- Lending came after, on 24 Dec: see "To review: Loans" below.
 
 **Changed in Figma (Logistics page only), and why:**
 - An item's history lines, "11 left" and the order after a merge now say what really happens.
@@ -173,7 +173,7 @@ Lend, take back, pardon, the Loans tab, a borrower's page and My loans are built
 
 - **New group, in Lend:** type a name and choose "New group". It has a team or project name, its lead and its members, each an account or just a name. A lead without an account can have a phone number. The whole group borrows, counted once; its page lists who is in it, and members with an account see the loan in My loans.
 - **Teams and projects later show up by themselves:** Lend searches one shared list of groups. Workshop teams (phase 2) and projects (phase 6) add theirs to it when they are built, and are then found and lent to with their lead and members, without changing this screen. To check: after phase 2, a workshop team appears in Lend; after phase 6, a project does.
-- **Export to PDF asks first:** which items (search, category, stock, lent) and what appears (photo, category, description, in the cabinet, lent, who has it).
+- **Export asks first,** in a window over the page: which items (search, filters, or ticked one by one), what appears (photo, category, description, in the cabinet, lent, who has it), and PDF or CSV. A click outside, Esc, Cancel and Back do the same thing; if you changed something it asks "Leave without exporting?".
 - **The PDF itself is new:** the logo on a dark band, the items under their categories, photos, descriptions, page numbers. Every list the app exports gets this look (loans, contacts, albums too). There is no copper trace on it, since the identity keeps the trace for things that follow each other in order.
 
 To see: `#le-team`, `#le-who`, `#le-group`, `#ba-part`, `#ba-pardon`, `#lo-out`, `#lo-history`, `#bo-team`, `#bo-group`, `#ml-full`, and `#inv-export` (its Export button makes a real PDF of made-up items). Add `-phone`, `-ar`, `-fr`, `-day`.
@@ -188,7 +188,30 @@ Not connected yet:
 - **Write a reminder** needs the Inbox (phase 7), so the button is hidden until then. Nothing is sent to a borrower.
 - **Teams and projects of the app** come with phases 2 and 6.
 
-Next, from your remark on the grid (24 Dec): cards in a row get the same height, with the count on the bottom line, and the whole photo shows on white instead of being cut. Say so if you prefer photos that fill the box.
+From your remark on the grid (24 Dec), built: cards in a row have the same height, with the count on the bottom line, and the whole photo shows on white instead of being cut. Say so if you prefer photos that fill the box.
+
+## To review: Add from a file (P9.10, 24 Dec)
+⋯, Add from a file, on a PC or a phone. Choose a CSV, an Excel file, or a ZIP with the list and its photos; the page shows what will happen before anything is saved.
+
+To see: `#sf-choose`, `#sf-new`, `#sf-to`, `#sf-out`, `#sf-added`, `#sf-photos` (add `-phone`, `-ar`, `-fr`, `-day`).
+
+Decisions taken (overrule any):
+- **A code the club already has** adds to that item, whatever the name in the file. The same name without a code asks you: the same item, or a new one.
+- **The same new item on two lines** becomes one item, and a note says so.
+- **0 in the file** changes no count; it only fills what was empty.
+- **A photo is only sent for an item that has none.** Photos go after the items, one by one, and can be tried again.
+- **Undo takes the whole file back** while nothing of it is lent.
+- **What couldn't be added** can be downloaded again with the reason on each line, to correct and add.
+
+## To review: the public list of components (P9.11, 25 Dec)
+What the club has, for members who are planning a project. No counts, unless they may see the inventory.
+
+To see: `#pc-member`, `#pc-list`, `#pc-manage`, `#pc-one`, `#pc-add` (add `-phone`, `-ar`, `-fr`, `-day`).
+- **It follows the inventory by itself:** a new item shows at once. An item can be hidden, or given another name and a note for the public, without changing it in the inventory.
+- **One the club doesn't have** can be added: a name, a category, a note, a photo.
+- **A new power, "Public components",** for whoever looks after this list. It can be given to someone who doesn't see the inventory.
+- **Where it is:** Logistics, ⋯, Public components. Members find it with Ctrl K, "Components". On a phone they have no way in yet: that is the Club page, in phase 6.
+- **Waits for the website:** the list on wameedh.tech, with Sync and "Last synced".
 
 ## To review: how Media switches views (you, 23 Dec)
 You said the buttons for To review and Hidden, and the ones inside Review, didn't follow our design. You were right:

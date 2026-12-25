@@ -2952,3 +2952,26 @@ xp-failed = لم يُنشأ ملف PDF. أعد المحاولة
 xp-leave = المغادرة دون تصدير؟
 xp-stay = متابعة الاختيار
 leave-leave = مغادرة
+
+# P9.11 Public components
+cp-title = القطع
+cp-manage-title = القطع العامة
+cp-says = ما يملكه النادي لمشاريعك. اطلب من اللوجستيك للاستعارة.
+cp-count = { $n } في النادي
+cp-hidden = مخفية من القائمة العامة
+cp-manage = إدارة
+cp-add = أضف قطعة لا يملكها النادي
+cp-add-it = أضف
+cp-shown = تظهر في القائمة العامة
+cp-name = الاسم العام
+cp-note = ملاحظة عامة
+cp-nothing = لا قطعة باسم { $q }
+cp-nothing-body = اسأل اللوجستيك، قد يحصل النادي على واحدة.
+cp-spelling = تحقّق من الكتابة.
+cp-no-match = لا قطع مطابقة
+cp-error-title = لم تُحمَّل القطع
+cp-none = لا قطع بعد
+cp-none-body = سيظهر هنا ما يملكه النادي للمشاريع.
+cp-none-manage = تظهر عناصر المخزون هنا تلقائيًا.
+cp-offline = دون اتصال. هذه القائمة من { $at }.
+cp-not-saved = لم يُحفظ. كل ما كتبته ما زال هنا. أعد المحاولة. الخطأ { $code }

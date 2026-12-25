@@ -2859,3 +2859,26 @@ xp-failed = Le PDF n’a pas été créé. Réessaie
 xp-leave = Quitter sans exporter ?
 xp-stay = Continuer à choisir
 leave-leave = Quitter
+
+# P9.11 Public components
+cp-title = Composants
+cp-manage-title = Composants publics
+cp-says = Ce que le club a pour tes projets. Demande à la logistique pour emprunter.
+cp-count = { $n } au club
+cp-hidden = Caché de la liste publique
+cp-manage = Gérer
+cp-add = Ajouter un composant que le club n’a pas
+cp-add-it = Ajouter
+cp-shown = Affiché sur la liste publique
+cp-name = Nom public
+cp-note = Note publique
+cp-nothing = Aucun composant appelé { $q }
+cp-nothing-body = Demande à la logistique, le club peut encore en avoir un.
+cp-spelling = Vérifie l’orthographe.
+cp-no-match = Aucun composant ne correspond
+cp-error-title = Les composants ne se sont pas chargés
+cp-none = Pas encore de composants
+cp-none-body = Ce que le club a pour les projets s’affichera ici.
+cp-none-manage = Les articles de l’inventaire s’affichent ici d’eux-mêmes.
+cp-offline = Hors ligne. Voici la liste de { $at }.
+cp-not-saved = Pas enregistré. Tout ce que tu as écrit est encore là. Réessaie. Erreur { $code }

@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(41);
+select plan(43);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
 select ('00000000-0000-7000-8000-0000000087' || n)::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated',
@@ -41,7 +41,7 @@ select ok(not (public.public_components()::text like '%A87-00%'), 'nor codes');
 select is(public.public_components() ->> 'edits', 'false', 'nor may they change it');
 select throws_ok($$ select public.public_components(true) $$, '42501', null, 'nor manage it');
 select throws_ok($$ select public.component_save('00000000-0000-7000-8000-0000000087a1', false, null, null) $$, '42501', null, 'nor hide one');
-select throws_ok($$ select public.component_add(gen_random_uuid(), 'X', null, null) $$, '42501', null, 'nor add one');
+select throws_ok($$ select public.component_add(gen_random_uuid(), true, 'X', null, null) $$, '42501', null, 'nor add one');
 select throws_ok($$ select public.component_remove(gen_random_uuid()) $$, '42501', null, 'nor remove one');
 select throws_ok($$ select * from public.components $$, '42501', null, 'the table is closed');
 
@@ -67,10 +67,12 @@ select throws_ok($$ select public.component_save('00000000-0000-7000-8000-000000
 select throws_ok($$ select public.component_save(gen_random_uuid(), true, 'X', null) $$, 'P0002', null, 'nor one that isn''t there');
 select throws_ok($$ select public.component_save('00000000-0000-7000-8000-0000000087a1', true, repeat('x', 121), null) $$, '22023', null, 'nor a very long name');
 
-select lives_ok($$ select public.component_add('00000000-0000-7000-8000-0000000087b1', 'Jetson Nano 87', 'On its way', '00000000-0000-7000-8000-0000000087c2') $$, 'one the club doesn''t have');
-select lives_ok($$ select public.component_add('00000000-0000-7000-8000-0000000087b1', 'Jetson Nano 87', 'On its way', '00000000-0000-7000-8000-0000000087c2') $$, 'asked twice');
+select lives_ok($$ select public.component_add('00000000-0000-7000-8000-0000000087b1', true, 'Jetson Nano 87', 'On its way', '00000000-0000-7000-8000-0000000087c2') $$, 'one the club doesn''t have');
+select lives_ok($$ select public.component_add('00000000-0000-7000-8000-0000000087b1', true, 'Jetson Nano 87', 'On its way', '00000000-0000-7000-8000-0000000087c2') $$, 'asked twice');
 select is((select count(*)::int from jsonb_array_elements(public.public_components() -> 'components') c where c ->> 'name' = 'Jetson Nano 87' and not c ? 'n'), 1, 'is there once, with no count');
-select throws_ok($$ select public.component_add(gen_random_uuid(), '  ', null, null) $$, '22023', null, 'a name is needed');
+select lives_ok($$ select public.component_add('00000000-0000-7000-8000-0000000087b2', false, 'Lidar 87', null, null) $$, 'one added hidden');
+select ok(not (public.public_components()::text like '%Lidar 87%') and public.public_components(true)::text like '%Lidar 87%', 'is only there for who manages');
+select throws_ok($$ select public.component_add(gen_random_uuid(), true, '  ', null, null) $$, '22023', null, 'a name is needed');
 select throws_ok($$ select public.component_save('00000000-0000-7000-8000-0000000087b1', true, ' ', null) $$, '22023', null, 'and stays needed');
 
 -- What the server asks.

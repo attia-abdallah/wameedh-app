@@ -2808,3 +2808,26 @@ xp-failed = The PDF wasn’t made. Try again
 xp-leave = Leave without exporting?
 xp-stay = Keep choosing
 leave-leave = Leave
+
+# P9.11 Public components
+cp-title = Components
+cp-manage-title = Public components
+cp-says = What the club has for your projects. Ask logistics to borrow.
+cp-count = { $n } in the club
+cp-hidden = Hidden from the public list
+cp-manage = Manage
+cp-add = Add one the club doesn’t have
+cp-add-it = Add
+cp-shown = Shown on the public list
+cp-name = Public name
+cp-note = Public note
+cp-nothing = No component called { $q }
+cp-nothing-body = Ask logistics, the club may still get one.
+cp-spelling = Check the spelling.
+cp-no-match = No components match
+cp-error-title = The components didn’t load
+cp-none = No components yet
+cp-none-body = What the club has for projects will be listed here.
+cp-none-manage = Items in the inventory show here by themselves.
+cp-offline = Offline. This is the list from { $at }.
+cp-not-saved = Not saved. Everything you wrote is still here. Try again. Error { $code }

@@ -743,7 +743,7 @@ Started 24 Dec with P8.10, which phase 5 needed. The other rows are listed when 
 | P9.01 Inventory | loading | phone | 334:48090 | yes | 23 Dec: `#inv-loading-phone`; compared |
 | P9.01 Inventory | no items yet | phone | 334:48148 | yes | 23 Dec: `#inv-none-phone`; compared |
 | P9.01 Inventory | long names | phone, pc | not drawn | yes | 23 Dec: `#inv-long`; names wrap, nothing is cut |
-| P9.01 Inventory | live until P9.04 to P9.10 are built | phone, pc | not drawn | yes | 23 Dec: `#inv-live`, `#inv-view` (may look, not change): only what works shows, so no Loans, Lend or Add from a file yet |
+| P9.01 Inventory | may only look | phone, pc | not drawn | yes | 23 Dec: `#inv-view`: no Add an item, Lend, Edit or Categories |
 | P9.01 Inventory | more | phone | 976:73827 | yes | 23 Dec: `#inv-more-phone`, `-ar` (976:73917); drawn 23 Dec: Add an item is its first row, since a phone has no room for the button; both compared |
 | P9.01 Inventory | item removed, with Undo | pc | 971:152560 | yes | 23 Dec: `#inv-gone`, Arabic drawn (971:154181); drawn 23 Dec; English compared |
 | P9.01 Inventory | item not removed | pc | not drawn | yes | 23 Dec: `#inv-notgone`; the same line in red |
@@ -794,9 +794,10 @@ Started 24 Dec with P8.10, which phase 5 needed. The other rows are listed when 
 | P9.08 Categories | full | phone | 339:47031 | yes | 23 Dec: `#cat-full-phone`, `-ar` (358:120957); both compared |
 | P9.08 Categories | options, rename, add, merge | phone | 975:73075, 975:73137, 975:73204, 975:73271 | yes | 23 Dec: `#cat-options-phone`, `#cat-rename-phone`, `#cat-add-phone`, `#cat-merge-phone`, `-ar` (975:73617, 975:73679, 975:73746, 975:73813); drawn 23 Dec; all compared |
 | P9.08 Categories | no name or code, not merged, none yet, loading, not loaded, offline, may only look | phone, pc | not drawn | yes | 23 Dec: `#cat-noname`, `#cat-notmerged`, `#cat-none`, `#cat-loading`, `#cat-error`, `#cat-offline`, `#cat-view`; looked at, except loading |
-| P9.01 Inventory | export to PDF | pc | 1032:389528 | yes | 24 Dec: `#inv-export`, `-ar` (1034:78271), `-fr`; drawn 24 Dec; compared |
-| P9.01 Inventory | export to PDF, not made | pc | 1036:176320 | yes | 24 Dec: `#inv-exportfailed`; drawn 24 Dec; compared |
-| P9.01 Inventory | export to PDF | phone | 1032:389860 | yes | 24 Dec: `#inv-export-phone`, `-ar` (1034:78603); drawn 24 Dec; compared |
+| P9.01 Inventory | export: which rows, what appears, PDF or CSV | pc | 1032:389528 | yes | 24 Dec: `#inv-export`, `-ar` (1034:78271), `-fr` (1034:80739); one window for every list (`shared/export`); compared |
+| P9.01 Inventory | export, not made | pc | 1036:176320 | yes | 24 Dec: `#inv-exportfailed`; drawn 24 Dec; compared |
+| P9.01 Inventory | export | phone | 1032:389860 | yes | 24 Dec: `#inv-export-phone`, `-ar` (1034:78603); drawn 24 Dec; compared |
+| P9.01 Inventory | export: "Leave without exporting?" | phone, pc | 1101:88373, 1101:87227 | yes | 24 Dec: `#inv-exportleave`, `-phone`, `-ar` (1101:87609, 1101:88621); a click outside, Esc, Cancel, Back and pulling down ask it once something is changed; drawn 24 Dec; compared |
 | P9.01 Inventory | the PDF's own page | file | 1042:342411 | yes | 24 Dec: Export on `#inv-export`, `-ar` (1042:342465), `-fr`; every exported list has this page; drawn 24 Dec; both compared |
 | P9.04 Lend | to a team | pc | 336:33633 | yes | 24 Dec: `#le-team`, `-ar` (365:88795), `-fr`, `-day`; compared |
 | P9.04 Lend | to a person, choose who, without an account, more than in the cabinet, saving, lent, not saved | pc | 336:34331, 336:35013, 336:35678, 336:36330, 336:37012, 336:37711, 336:38348 | yes | 24 Dec: `#le-person`, `#le-who`, `#le-noaccount`, `#le-more`, `#le-saving`, `#le-lent`, `#le-notsaved`; the "New group" row drawn 24 Dec; compared |
@@ -808,7 +809,8 @@ Started 24 Dec with P8.10, which phase 5 needed. The other rows are listed when 
 | P9.05 Take back | part of it, with Pardon, pardon | phone | 336:42423, 429:48722, 434:49042 | yes | 24 Dec: `#ba-part-phone`, `#ba-withpardon-phone`, `#ba-pardon-phone`, `-ar` (365:104442, 429:52254, 434:51451); compared |
 | P9.06 Loans | out now | pc | 337:35663 | yes | 24 Dec: `#lo-out`, `-ar` (358:99251), `-fr`; compared |
 | P9.06 Loans | search, history, nothing out, loading, not loaded | pc | 337:36172, 337:36654, 337:37188, 337:37640, 337:38125 | yes | 24 Dec: `#lo-search`, `#lo-history`, `#lo-none`, `#lo-loading`, `#lo-error`; compared; with nothing out, a quiet History button is not in Figma |
-| P9.06 Loans | out now, nothing out | phone | 337:38578, 337:38637 | yes | 24 Dec: `#lo-out-phone`, `-ar` (358:100832), `#lo-none-phone`; compared; More (History, the two exports) is not in Figma |
+| P9.06 Loans | out now, nothing out | phone | 337:38578, 337:38637 | yes | 24 Dec: `#lo-out-phone`, `-ar` (358:100832), `#lo-none-phone`; compared; More (History, Export) is not in Figma |
+| P9.06 Loans | export what is out, and the history | phone, pc | 1108:88725, 1108:88946, 1108:89198 | yes | 24 Dec: `#lo-export`, `-ar`, `-phone`, `#lo-historyexport`; the same window; drawn 24 Dec; compared, the history in Arabic and French on PC only looked at |
 | P9.07 Borrower | a team | pc | 337:38676 | yes | 24 Dec: `#bo-team`, `-ar` (340:66086), `-fr`; compared |
 | P9.07 Borrower | a person, without an account, receipt | pc | 337:39140, 337:39603, 337:40056 | yes | 24 Dec: `#bo-person`, `#bo-noaccount`, `#bo-receipt`; compared; the receipt's line to sign on was drawn first (337:40514); a reminder is hidden live until the Inbox |
 | P9.07 Borrower | link to an account, choose and picked | pc, phone | 1023:74472, 1023:74533, 1023:74583, 1023:74626 | yes | 24 Dec: `#bo-link`, `#bo-linked`, `-phone`, `-ar` (1023:74955, 1023:74998); drawn 24 Dec; compared |
@@ -816,3 +818,11 @@ Started 24 Dec with P8.10, which phase 5 needed. The other rows are listed when 
 | P9.07 Borrower | a team | phone | 337:40527 | yes | 24 Dec: `#bo-team-phone`, `-ar` (340:66956); compared; on phone what was given back keeps its two lines |
 | P9.09 My loans | full | pc | 337:40655 | yes | 24 Dec: `#ml-full`, `-ar` (340:46561), `-fr`; compared |
 | P9.09 My loans | full, nothing | phone | 337:40571, 337:40625 | yes | 24 Dec: `#ml-full-phone`, `-ar` (340:46433), `#ml-none-phone`; compared |
+| P9.10 Add from a file | choose, not read, no Name column, reading, new, added to, not added, adding, added, undo, can't undo | pc | 356:67200, 356:67658, 356:68122, 356:68586, 356:69041, 356:69566, 356:70085, 356:70567, 356:71087, 356:71545, 356:71993 | yes | 24 Dec: `#sf-choose`, `#sf-notread`, `#sf-noname`, `#sf-reading`, `#sf-new`, `#sf-to`, `#sf-out`, `#sf-adding`, `#sf-added`, `#sf-undo`, `#sf-stuck`; compared. While adding, Cancel is greyed |
+| P9.10 Add from a file | choose, added to, added | phone | 358:68359, 358:68404, 358:68466 | yes | 24 Dec: `#sf-choose-phone`, `#sf-to-phone`, `#sf-added-phone`, `-ar`; compared |
+| P9.10 Add from a file | too many rows, two names apart, the cabinet full, offline, long name | phone, pc | not drawn | yes | 24 Dec: `#sf-toomany`, `#sf-apart`, `#sf-full`, `#sf-offline`, `#sf-long` |
+| P9.11 Public components | member, with counts, list, one component, nothing found | pc | 340:42088, 340:42571, 364:74212, 340:44000, 340:44498 | yes | 25 Dec: `#pc-member`, `-ar` (365:119159), `#pc-counts`, `#pc-list`, `#pc-one`, `#pc-nothing`; compared. The public note is the app's long answer box, higher than drawn, as an item's Description; Manage shows at the top for who may |
+| P9.11 Public components | manage, add one, removed, loading, not loaded, none yet | pc | 1138:91219, 1138:91394, 1138:91493, 1138:91665, 1138:91860, 1138:92033 | yes | 25 Dec: `#pc-manage`, `#pc-add`, `-ar` (1138:92206, 1138:92290), `#pc-removed`, `#pc-loading`, `#pc-error`, `#pc-none`; drawn 25 Dec; compared |
+| P9.11 Public components | member, list, manage, one component, add one | phone | 340:44943, 364:74433, 1138:93519, 1138:93574, 1138:93663 | yes | 25 Dec: `#pc-member-phone`, `#pc-list-phone`, `#pc-manage-phone`, `#pc-one-phone`, `#pc-add-phone`, `-ar` (365:120710, 1138:93760, 1138:93815, 1138:93904); compared |
+| P9.11 Public components | a note, no match, offline, an added one, no name, not saved | phone, pc | not drawn | yes | 25 Dec: `#pc-note`, `#pc-nomatch`, `#pc-offline`, `#pc-added`, `#pc-noname`, `#pc-notsaved` |
+| P9.11 Public components | synced | pc | 340:43522 | no | Sync sends the list to wameedh.tech: with the website |
