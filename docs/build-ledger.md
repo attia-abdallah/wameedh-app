@@ -524,26 +524,26 @@ Started 24 Dec. The other rows are listed when their screens start. French and F
 | P2.05 Groups and teams | putting people in a group, a person's menu, teams, a team's sheet | pc; phone | 769:792203, 769:792389, 769:792595, 798:539; phone 83:11283, ar 85:13595 | yes | 24 Dec: `#groups-full`, `-menu`, `-teams`, `-team`; phone and Arabic phone. "Groups" until instructors have their editor (P2.13), then their names under each group. Figma's phone frames (Teams without the boxed People and Teams, and Groups itself, which was never drawn) still to draw: Figma couldn't load IBM Plex on 24 Dec |
 | P2.05 Groups and teams | nobody accepted yet, not saved, no teams | phone, pc | 142:49921, 142:50102, 142:50289 | yes | 24 Dec: `#groups-nobody`, `-notsaved`, `-noteams` |
 | P2.05 Groups and teams | loading, not loaded, offline, moved (Undo), no place left, view only, long text, make teams, add a team, remove the teams | phone, pc | not drawn | yes | 24 Dec: `#groups-loading`, `-error`, `-offline`, `-moved`, `-leftout`, `-readonly`, `-long`, `-split`, `-newteam`, `-remove`; looked at |
-| P2.06 Scanner | full, in, already in, not accepted, unknown code, saved offline, starting, blocked, no camera | phone, pc | 79:770, 79:804, 79:840, 79:876, 79:917, 79:955, 142:50338, 142:50372; pc 147:17841, 147:17979, 147:18117, 147:18257, 147:18397, 147:18542, 147:18684, 147:18826, 147:18966; ar 81:2373, 147:172787 | yes | |
+| P2.06 Scanner | full, in, already in, not accepted, unknown code, saved offline, starting, blocked, no camera | phone, pc | 79:770, 79:804, 79:840, 79:876, 79:917, 79:955, 142:50338, 142:50372; pc 147:17841, 147:17979, 147:18117, 147:18257, 147:18397, 147:18542, 147:18684, 147:18826, 147:18966; ar 81:2373, 147:172787 | yes | 25 Dec: `#scan-*`. "Accepted list" and "Check in by hand" open the same page, so one button |
 | P2.06 Scanner | which group, for a group, another group (drawn 25 Dec); not on the list, not sent, loading, not loaded, no session | phone, pc | 1141:137845, 1141:137811, 1141:137766; the others not drawn | yes | |
-| P2.07 Check in by hand | full, reason, no match, in, offline, more menu | phone, pc | 79:995, 79:1032, 142:50408, 142:50454, 142:50494; pc 142:53018, 147:17696; ar 81:2449, 143:7256, 143:13601 | yes | |
+| P2.07 Check in by hand | full, reason, no match, in, offline, more menu | phone, pc | 79:995, 79:1032, 142:50408, 142:50454, 142:50494; pc 142:53018, 147:17696; ar 81:2449, 143:7256, 143:13601 | yes | 25 Dec: `#hand-*` |
 | P2.07 Check in by hand | before typing, looking, nobody accepted, loading, not loaded; Check-in's list of workshops | phone, pc | not drawn | yes | |
-| P2.08 Attendance | full, waiting to sync, loading, before the session, not loaded | phone, pc | 79:1065, 79:1126, 142:50535, 142:50624, 142:50696; pc 142:53169; ar 81:2555, 143:7445 | yes | |
+| P2.08 Attendance | full, waiting to sync, loading, before the session, not loaded | phone, pc | 79:1065, 79:1126, 142:50535, 142:50624, 142:50696; pc 142:53169; ar 81:2555, 143:7445 | yes | 25 Dec: `#attendance-*`. The sessions are plain words (rule 9.3) |
 | P2.08 Attendance | during, menu, reason, view only, nobody, no session | phone, pc | not drawn | yes | |
-| P2.09 Message | full, sending, sent, not sent, nobody, empty | phone, pc | 80:831, 142:50781, 142:50832, 142:50885, 142:50940, 142:50996; pc 142:53342; ar 81:2682, 143:7657 | yes | |
+| P2.09 Message | full, sending, sent, not sent, nobody, empty | phone, pc | 80:831, 142:50781, 142:50832, 142:50885, 142:50940, 142:50996; pc 142:53342; ar 81:2682, 143:7657 | yes | 25 Dec: `#message-*`. No Telegram until it exists |
 | P2.09 Message | one person, some not told yet, view only, offline, loading, not loaded | phone, pc | not drawn | yes | |
-| P2.10 Reminders | full, sending, sent, not sent | phone, pc | 80:882, 142:51053, 142:51094, 142:51137; pc 142:53502; ar 81:3488, 143:7849 | yes | |
+| P2.10 Reminders | full, sending, sent, not sent | phone, pc | 80:882, 142:51053, 142:51094, 142:51137; pc 142:53502; ar 81:3488, 143:7849 | yes | 25 Dec: `#reminders-*`. On a phone the times stand under the session, which Figma cuts |
 | P2.10 Reminders | both off, view only, nobody expected, no session left, offline, loading, not loaded | phone, pc | not drawn | yes | |
-| P2.11 Reminder | full, answered, offline | phone, pc | 80:922, 142:51182, 142:51246; pc 453:275653, 453:276456, 453:276615; ar 81:3569, 453:276032 | yes | |
+| P2.11 Reminder | full, answered, offline | phone, pc | 80:922, 142:51182, 142:51246; pc 453:275653, 453:276456, 453:276615; ar 81:3569, 453:276032 | yes | 25 Dec: `#reminder-*` |
 | P2.11 Reminder | can't come, answer kept, not saved, too late, loading, not loaded | phone, pc | not drawn | yes | |
-| P2.12 Who's coming | full, loading, nobody's answer yet, seat freed | phone, pc | 80:985, 142:51313, 142:51386, 142:51446; pc 142:53653; ar 81:3713, 143:8031 | yes | |
+| P2.12 Who's coming | full, loading, nobody's answer yet, seat freed | phone, pc | 80:985, 142:51313, 142:51386, 142:51446; pc 142:53653; ar 81:3713, 143:8031 | yes | 25 Dec: `#coming-*`. "Let in" for everyone on the list |
 | P2.12 Who's coming | the question before freeing, undo, nobody waiting, a seat free, letting in with its undo, let in, more than the seats, not freed, not let in, no session left, only looking, offline, not loaded | phone, pc | not drawn | yes | |
 | P1.05 Application status | my seat freed | phone, pc | 1163:101565; pc 1163:101604 (new 25 Dec, English only) | yes | |
-| P2.13 Workshop team | full, not found, remove, not saved | phone, pc | 457:37716, 457:38396, 457:38593, 457:38774; pc 80:1035, 142:51499, 142:51548, 142:51589; ar 457:38056, 85:13693 | yes | |
+| P2.13 Workshop team | full, not found, remove, not saved | phone, pc | 457:37716, 457:38396, 457:38593, 457:38774; pc 80:1035, 142:51499, 142:51548, 142:51589; ar 457:38056, 85:13693 | yes | 25 Dec: `#wteam-*` |
 | P2.13 Workshop team | someone's part and powers, own words, lead, powers not yours to give, nobody yet, view only, offline, loading, not loaded | phone, pc | not drawn | yes | |
-| P2.17 Activity | full, loading, nothing yet, not loaded | phone, pc | 80:1540; pc 142:53956, 142:52357, 142:52418, 142:52466; ar 81:4441, 143:8360 | yes | |
+| P2.17 Activity | full, loading, nothing yet, not loaded | phone, pc | 80:1540; pc 142:53956, 142:52357, 142:52418, 142:52466; ar 81:4441, 143:8360 | yes | 25 Dec: `#activity-*` |
 | P2.17 Activity | older ones, being read, not loaded, every kind of line, offline | phone, pc | not drawn | yes | |
-| P2.18 Email people | full, sent, daily limit, sending, not sent, nobody picked, no subject | phone, pc | 85:3144, 85:3182, 85:3212, 142:52513, 142:52553, 142:52597, 142:52642; pc 85:3009; ar 85:14057, 85:13876; fr 471:278643 | yes | |
+| P2.18 Email people | full, sent, daily limit, sending, not sent, nobody picked, no subject | phone, pc | 85:3144, 85:3182, 85:3212, 142:52513, 142:52553, 142:52597, 142:52642; pc 85:3009; ar 85:14057, 85:13876; fr 471:278643 | yes | 25 Dec: `#email-*` |
 | P2.18 Email people | by filter on PC, a file (going, there, too big, stopped), what was sent before, some refused, offline, loading, not loaded | phone, pc | not drawn | yes | |
 | P2.19 Results to send | accepted, waiting list, not accepted, own message, sending, sent, some not sent, over the limit | pc; phone main | 391:56228, 391:56723, 391:57200, 391:57677, 391:58174, 391:58668, 391:59167, 391:59668; phone 391:60170 | yes | 24 Dec: `#results-full`, `-waiting`, `-declined`, `-own`, `-sending`, `-sent`, `-failed`, `-limit`. Figma redrawn 24 Dec: the groups are words, no boxes, and the app's words in the three languages, both themes. Send stays in sight under a long list |
 | P2.19 Results to send | a message | phone | 391:60228 | yes | 24 Dec: `#results-message-phone`, `-ar-phone` |
@@ -553,10 +553,10 @@ Started 24 Dec. The other rows are listed when their screens start. French and F
 
 | Screen | State | Size | Figma | Built | Matched |
 |---|---|---|---|---|---|
-| P4.01 Certificate design | our own design, a text picked, a file uploaded, uploading, wrong kind, not A4, stopped | pc | 113:9895, 119:20557, 119:21084, 113:10356, 128:24410, 125:23429, 113:11616; ar 120:22144; fr 471:396579 | yes | |
-| P4.01 Certificate design | main | phone | 145:41442 (ar) | yes | |
+| P4.01 Certificate design | our own design, a text picked, a file uploaded, uploading, wrong kind, not A4, stopped | pc | 113:9895, 119:20557, 119:21084, 113:10356, 128:24410, 125:23429, 113:11616; ar 120:22144; fr 471:396579 | yes | 25 Dec: `#certdesign-*` |
+| P4.01 Certificate design | main | phone | 145:41442 (ar) | yes | 25 Dec: `#certdesign-*` |
 | P4.01 Certificate design | the standard one, view only, not saved, used by others too, nothing yet, offline, loading, not loaded | phone, pc | not drawn | yes | |
-| P4.10 Designs | the designs, a new one, uploading, uploaded, wrong kind, too big, not A4, failed | pc | 124:22427, 126:23532, 128:22628, 128:22751, 128:22885, 128:23006, 128:23127, 128:23253; ar 145:80358 | yes | |
+| P4.10 Designs | the designs, a new one, uploading, uploaded, wrong kind, too big, not A4, failed | pc | 124:22427, 126:23532, 128:22628, 128:22751, 128:22885, 128:23006, 128:23127, 128:23253; ar 145:80358 | yes | 25 Dec: `#certs-*`, `#certdesign-new`. The list of certificates comes next |
 | P4.10 Designs | first time, long names, view only, offline, loading, not loaded; the list on a phone | phone, pc | not drawn | yes | |
 
 ## Phase 5. Media library (Figma page 7:89)

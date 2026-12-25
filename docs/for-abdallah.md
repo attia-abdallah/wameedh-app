@@ -17,7 +17,9 @@ Everything that waits for you, and every decision taken while you were away. Eac
 
 **A rare crash, fixed, live with the next push:** leaving a group's week in Timetables the instant it opened stopped the app. My schedule and the app's menus had the same weakness.
 
-**Being checked on the PC:** phase 2 (check-in, messages, workshop team, certificate designs).
+**Nearly live:** phase 2 (check-in, attendance, messages, reminders, who’s coming, workshop team, activity, emails) and the certificate designs. Every page is compared with Figma.
+
+**A freeze, found before it reached you:** opening "Who’s coming" stopped the app. The full click test caught it. Fixed, and from now on the test names a frozen page after 30 seconds instead of waiting for it.
 
 **Being built:** your points on Loans and Timetables, each one in "Loans and Timetables" below. You saw no groups under L1 because no level has a group yet: you will add them in Timetables, and they show in the profile too.
 

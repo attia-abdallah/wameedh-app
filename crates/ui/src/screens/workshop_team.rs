@@ -588,16 +588,14 @@ fn RemoveSheet(team: Memo<Team>, look: Look, on_remove: Callback<String>) -> imp
         )
     });
     view! {
-        <Sheet open=look.removing title=title body=body confirm_dialog=true
+        <Sheet open=look.removing title=title body=body form=true confirm_dialog=true actions_start=true
             actions=Box::new(move || view! {
-                <div class="close-actions">
-                    <Button label=tr("profile-cancel") kind=ButtonKind::Quiet disabled=look.busy
-                        on_click=Callback::new(move |()| look.removing.set(false)) />
-                    <Button label=tr("tm-remove-yes") kind=ButtonKind::Destructive busy=look.busy
-                        on_click=Callback::new(move |()| {
-                            if let Some(m) = look.who.get_untracked() { on_remove.run(m.id) }
-                        }) />
-                </div>
+                <Button label=tr("profile-cancel") kind=ButtonKind::Quiet disabled=look.busy
+                    on_click=Callback::new(move |()| look.removing.set(false)) />
+                <Button label=tr("tm-remove-yes") kind=ButtonKind::Destructive busy=look.busy
+                    on_click=Callback::new(move |()| {
+                        if let Some(m) = look.who.get_untracked() { on_remove.run(m.id) }
+                    }) />
             }.into_any()) />
     }
 }

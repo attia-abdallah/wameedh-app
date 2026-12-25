@@ -931,11 +931,13 @@ fn FontPick(desk: Desk, fonts: Signal<Vec<Font>>, on_font: Callback<()>) -> impl
     });
     let shown = Signal::derive(move || {
         Some(zone.with(|z| {
-            format!(
-                "{} {}",
-                fonts.with(|f| font_words(f, &z.font)),
-                style_words(z.weight, z.italic)
-            )
+            let name = fonts.with(|f| font_words(f, &z.font));
+            // With several styles, Style under it says which one.
+            if fonts.with(|f| styles(f, &z.font).len() > 1) {
+                name
+            } else {
+                format!("{name} {}", style_words(z.weight, z.italic))
+            }
         }))
     });
     let pick = Callback::new(move |v: String| {
@@ -1368,10 +1370,9 @@ pub fn DropPage(
                 ),
             };
             view! {
-                <div class="cd-problem" role="alert">
-                    <IconView icon=Icon::Alert size=20 />
-                    <span class="t-body">{words}</span>
-                </div>
+                <p class="form-message form-message-error t-label-regular cd-problem" role="alert">
+                    <IconView icon=Icon::Alert size=18 /><span>{words}</span>
+                </p>
                 {one.map(|(k, cb)| view! {
                     <div class="cd-ways">
                         <Button label=tr(k) kind=ButtonKind::Secondary on_click=cb />

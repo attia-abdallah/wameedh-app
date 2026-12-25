@@ -2,7 +2,7 @@
 
 Read this first. Short on purpose; the main session updates it at every commit, merge, agent start and agent stop (agents report, they don't edit it). Details: `docs/for-abdallah.md`; every frame: `docs/build-ledger.md`.
 
-**Updated:** 25 Dec 2026, 18:10.
+**Updated:** 25 Dec 2026, 22:15.
 
 ## Merged and live
 - Phase 0, and phase 1 except the leftovers below.
@@ -27,7 +27,7 @@ Read this first. Short on purpose; the main session updates it at every commit, 
 ## Being built now
 | Who | Phase, screen | Branch | Folder |
 |---|---|---|---|
-| Main session | On `next`: a crash fix (reads after a page is gone, in Timetables, My schedule, menus), for the next push. On `phase-2`, written, being compared with Figma: check-in (P2.06, P2.07), attendance (P2.08), Message (P2.09), Reminders (P2.10, P2.11), Who’s coming (P2.12), the workshop team (P2.13), Activity (P2.17), Email people (P2.18), the certificate designs (P4.01, P4.10) | `phase-2` (local), merges on `next` | the main folder; merges in `.claude/worktrees/next` |
+| Main session | On `next`: a crash fix (reads after a page is gone, in Timetables, My schedule, menus), for the next push. On `phase-2` (on GitHub as `test/phase-2`), compared with Figma, in its last full test before going live: check-in (P2.06, P2.07), attendance (P2.08), Message (P2.09), Reminders (P2.10, P2.11), Who’s coming (P2.12), the workshop team (P2.13), Activity (P2.17), Email people (P2.18), the certificate designs (P4.01, P4.10) | `phase-2` (local), merges on `next` | the main folder; merges in `.claude/worktrees/next` |
 | Agent A | Phase 9 is live. Now what abdallah asked after trying Loans (`docs/for-abdallah.md`), then phase 3's Figma, and a session's text and files with the formatted text editor. The rest of phase 3 waits for attendance and the team | `loans-2` | `.claude/worktrees/agent-a70395a2a8cbb73a7` |
 | Agent B | Phase 7: Timetables by level, with who may change which; then club tickets, tasks, meetings | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
 

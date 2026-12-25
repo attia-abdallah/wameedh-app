@@ -2683,8 +2683,8 @@ button.lg-line:active { background: var(--raised); }
 .cd-no-label .field-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
 .cd-uploaded { inline-size: min(640px, 100%); }
 .cd-ways { display: flex; flex-wrap: wrap; gap: var(--space-8); }
-.cd-problem { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-16); border-radius: var(--radius-control); background: var(--error-tint); color: var(--error); }
-.cd-problem svg { flex: none; }
+/* As wide as the picture it is about (128:22885). */
+.cd-problem { inline-size: min(640px, 100%); max-inline-size: none; box-sizing: border-box; margin: 0; }
 .cd-failed { color: var(--error); }
 .cd-drop { box-sizing: border-box; flex: 1; max-block-size: 452px; min-block-size: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-12); padding: var(--space-24); border: 2px dashed var(--stroke); border-radius: var(--radius-card); text-align: center; }
 .cd-drop p { color: var(--copy); }
@@ -2755,6 +2755,8 @@ button.lg-line:active { background: var(--raised); }
 .cs-row > svg { flex: none; color: var(--copy); }
 .cs-picture { flex: none; inline-size: 120px; pointer-events: none; }
 .cs-words { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+/* A name in English keeps its own order, on the page's side. */
+[dir="rtl"] :is(.cs-words > span, .cd-of) { text-align: right; }
 .cs-line { color: var(--copy); }
 .cd-phone .cs-picture { inline-size: 96px; }
 /* P2.06 Scanner (79:770): the camera edge to edge on a phone, 470 high; on PC 720 by 405 in
@@ -2816,7 +2818,7 @@ button.lg-line:active { background: var(--raised); }
 .rm-answers > .btn { flex: 1; min-inline-size: 0; }
 .rm-change { display: flex; }
 /* P2.18 Email people (85:3009): the first name's line keeps its caption under it. */
-.em-ends .row-value { max-inline-size: 85%; }
+.em-ends .row-value { max-inline-size: calc(100% - 48px); }
 .em-first { display: flex; flex-direction: column; min-inline-size: 0; }
 .em-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
 .em-foot > .btn-primary { margin-inline-start: auto; }
