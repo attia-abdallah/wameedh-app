@@ -31,6 +31,11 @@ jobs:
         with:
           tool: trunk
       - working-directory: crates/ui
+        env:
+          # Public by design (release.yml says so). The test answers in the server's place; without
+          # an address the app thinks it has no server and nobody is signed in.
+          WAMEEDH_SUPABASE_URL: ${{ secrets.WAMEEDH_SUPABASE_URL }}
+          WAMEEDH_SUPABASE_ANON_KEY: ${{ secrets.WAMEEDH_SUPABASE_ANON_KEY }}
         run: trunk build
       - uses: actions/upload-artifact@v7
         with:
