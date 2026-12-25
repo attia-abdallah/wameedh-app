@@ -733,7 +733,8 @@ pub fn BackPreview(state: String) -> impl IntoView {
             form.items.with_untracked(|l| {
                 if let Some(i) = l.last() {
                     i.more.set(true);
-                    // What is fine follows by itself.
+                    i.fine.set("4".into());
+                    i.room.set(4);
                     i.broken.set("1".into());
                     i.gone.set("1".into());
                     i.why.set(sample::burned(lang));

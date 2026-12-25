@@ -1704,6 +1704,8 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .sheet:has(.suspend-kind) { --sheet-top: 148px; }
 .sheet:has(.unlock) { --sheet-top: 168px; }
 .sheet:has(.wt) { --sheet-top: 188px; }
+/* Lend, with all it asks (1200:205166), needs the height. */
+.sheet:has(.ln-two) { --sheet-top: 24px; }
 @media (min-width: 840px) { .sheet-wide:has(.stars-take) { inline-size: 400px; } }
 
 /* P5.01 Media (phone 157:204, PC 157:425) and an album (157:313): each album is its name,

@@ -701,9 +701,8 @@ pub fn LoansPreview(state: String) -> impl IntoView {
     let correct = CorrectForm::new();
     if state.starts_with("correct") {
         let mut m = sample::moves_corrected(lang).swap_remove(2);
-        if state == "correctgone" {
-            m.items[0].can = Some(0);
-        }
+        m.items[0].now = Some(2);
+        m.items[0].can = Some(if state == "correctgone" { 0 } else { 2 });
         correct.start(m);
         match state.as_str() {
             "correct" => correct.pick(1),
