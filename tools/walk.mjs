@@ -102,6 +102,10 @@ const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'me', 'me/ti
   'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
   'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'official-papers', 'official-papers/k2', 'official-papers/k3', 'timetables', 'timetables/l3-1', 'timetables/l3-2', 'timetables/year', 'logistics', 'logistics/i1', 'logistics/categories', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
 
+// The addresses that open another page on purpose. Any other that does fails the test: signed
+// out by mistake, every address shows Workshops and nothing looks wrong.
+const MOVES = { 'phone inbox': '/me', 'pc manage': '/workshops', 'pc media': '/media/a1' };
+
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 const root = resolve(site);
 const server = createServer((q, r) => {
@@ -135,6 +139,9 @@ const PAGE = `(() => { const A = ${JSON.stringify(ANSWERS)}; const at = new Date
     if ((t === 'INPUT' && !['checkbox', 'radio', 'button'].includes(e.type)) || t === 'TEXTAREA') { e.focus(); const p = t === 'INPUT' ? HTMLInputElement : HTMLTextAreaElement;
       Object.getOwnPropertyDescriptor(p.prototype, 'value').set.call(e, e.type === 'date' ? '2026-12-20' : e.type === 'time' ? '15:30' : e.type === 'number' ? '12' : 'amina');
       e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } else { e.focus(); e.click(); } return true; };
+  // A real click opens these; one made by a script isn't allowed to.
+  Object.defineProperty(navigator, 'share', { value: async (d) => { __asked.push('SHARE ' + JSON.stringify(d)); } });
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { __asked.push('COPY ' + t); } } });
   window.open = (u) => { __asked.push('OPEN ' + u); return null; };
   const s = document.createElement('style'); s.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}';
   document.addEventListener('DOMContentLoaded', () => document.head.append(s)); })()`;
@@ -166,7 +173,7 @@ if (!earlier && existsSync(part)) {
 const save = () => { if (!earlier) writeFileSync(part, JSON.stringify({ steps, spread, seen: [...seen], queue: [...queue, ...doing] })); };
 const edges = few || Math.max(1, cpus().length - 2);
 const again = new Set(), wrong = {};
-async function browser(k) {
+async function browser(k, tries = 3) {
   const profile = mkdtempSync(join(tmpdir(), 'wam-walk-'));
   const edge = spawn(process.platform === 'win32' ? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' : 'microsoft-edge', ['--headless=new', '--disable-gpu', '--hide-scrollbars',
     `--remote-debugging-port=0`, `--user-data-dir=${profile}`, '--no-first-run',
@@ -175,6 +182,7 @@ async function browser(k) {
   let words = ''; edge.stderr.on('data', (d) => { if (words.length < 4000) words += d; }); edge.on('error', (e) => { words += e; });
   let target;
   for (let i = 0; i < 150 && !target; i++) { await sleep(200); try { const port = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page'); } catch {} }
+  if (!target && tries > 1) { edge.kill(); return browser(k, tries - 1); }
   if (!target) throw new Error(`Edge did not start: ${words}`);
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener('open', r, { once: true }));
@@ -251,6 +259,8 @@ if (!earlier) {
   const errors = new Map();
   for (const [key, said] of Object.entries(wrong)) for (const e of new Set(said)) errors.set(e, [...(errors.get(e) ?? []), key]);
   list('Errors in the console', [...errors].map(([e, keys]) => `${e}  <- ${keys.length} times, first ${keys[0]}`));
+  list('An address opened another page', first.filter((k) => steps[k] && steps[k].at !== (MOVES[k] ?? `/${k.split(' ')[1]}`)).map((k) => `${k} -> ${steps[k].at}`));
+  if (!all.some(([, s]) => s.asked?.length)) list('The server was never asked anything', ['is the app signed in, and built with WAMEEDH_SUPABASE_URL?']);
   list('Never settled', all.filter(([, s]) => !s.calm).map(([k]) => k));
   list('A button that was there is gone', all.filter(([, s]) => s.calm && !s.reached).map(([k]) => k));
   list('No sample answer for (add it to ANSWERS)', [...new Set(all.flatMap(([, s]) => s.unknown ?? []))]);
