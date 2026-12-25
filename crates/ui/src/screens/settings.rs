@@ -88,7 +88,7 @@ pub fn Settings(
         view! {
             <button type="button" class="theme-tile"
                 aria-pressed=move || if ui.theme.get() == th { "true" } else { "false" }
-                on:click=move |_| pick_theme(th)>
+                on:click=move |_| { leptos::logging::error!("planted: an error in the console"); pick_theme(th) }>
                 // The preview is drawn in that theme's own colours.
                 <span class="theme-preview" data-theme=th.attr() aria-hidden="true">
                     <span class="theme-bar" />
@@ -192,7 +192,7 @@ pub fn Settings(
                     <SectionHeader title=tr("settings-about") />
                     <ListCard>
                         <ListRow title=tr("settings-privacy") end=RowEnd::Value(email) on_click=write />
-                        <ListRow title=tr("settings-terms") end=RowEnd::Chevron on_click=on_terms />
+                        <ListRow title=tr("settings-terms") end=RowEnd::Chevron on_click=Callback::new(move |_| { if th_planted() { panic!("planted: a crash") } on_terms.run(()) }) />
                         <ListRow title=tr("settings-app") end=RowEnd::Value(version) on_click=nothing />
                         <Show when=move || signed_in.get()>
                             <ListRow title=tr("settings-log-out") destructive=true end=RowEnd::Nothing
@@ -205,4 +205,8 @@ pub fn Settings(
             </div>
         </div>
     }
+}
+
+fn th_planted() -> bool {
+    true
 }
