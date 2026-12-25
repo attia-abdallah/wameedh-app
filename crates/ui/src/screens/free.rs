@@ -637,7 +637,7 @@ pub fn Free(
                         person_day(&w)
                     } else {
                         let first = look.person_week.get_untracked();
-                        view! { <Grid week=w first_day=first today=today form=nothing on_open=None on_drag=None /> }.into_any()
+                        view! { <Grid week=w first_day=first today=today form=nothing on_open=None on_drag=None another=true /> }.into_any()
                     };
                     view! { {unknown} {year} {body} }.into_any()
                 }
@@ -1174,6 +1174,7 @@ pub fn Free(
     view! {
         <div class="ct fr pc-main">
             <section class="list-pane ct-list fr-list">
+                <nav class="auth-nav give-nav"><IconButton icon=Icon::Back label=tr("go-back") on_click=on_back /></nav>
                 <h1 class="t-title">{tr("free-title")}</h1>
                 {words()}
                 <Show when=ready><div class="fr-form">{form}</div></Show>

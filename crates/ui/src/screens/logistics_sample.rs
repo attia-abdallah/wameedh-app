@@ -249,6 +249,7 @@ pub fn with_fields(lang: Lang, inv: &mut Inventory) {
         i.fields = vec![Field {
             name: say(lang, "Datasheet", "Fiche technique", "ورقة بيانات"),
             value: "ww1.microchip.com/downloads/ATmega328P.pdf".into(),
+            ..Field::default()
         }];
     }
 }
@@ -259,6 +260,7 @@ pub fn with_voltage(lang: Lang, inv: &mut Inventory) {
         i.fields.push(Field {
             name: voltage(lang),
             value: say(lang, "5 V", "5 V", "5 فولت"),
+            ..Field::default()
         });
     }
 }
@@ -278,6 +280,7 @@ pub fn with_long_field(lang: Lang, inv: &mut Inventory) {
                 "7 à 12 V sur la prise ronde, ou 5 V en USB. Pas les deux avec un shield moteur : il renvoie sa propre alimentation dans la carte.",
                 "من 7 إلى 12 فولت على المقبس الدائري، أو 5 فولت على USB. ليس الاثنان معًا مع درع المحركات: فهو يعيد تغذيته إلى اللوحة.",
             ),
+            ..Field::default()
         });
     }
 }
@@ -301,6 +304,7 @@ pub fn with_names(lang: Lang, inv: &mut Inventory) {
             .map(|n| Field {
                 name: n.clone(),
                 value: "x".into(),
+                ..Field::default()
             })
             .collect();
     }

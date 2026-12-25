@@ -24,6 +24,7 @@ use crate::icons::{Icon, IconView};
 use crate::screens::media::Thumbs;
 use crate::screens::unlock::first_name;
 use crate::shared::load::{Load, load_error};
+use crate::shared::own_field;
 
 pub type HistoryState = Load<Vec<Event>>;
 
@@ -117,12 +118,12 @@ fn link(value: &str) -> Option<String> {
 }
 
 /// The item's own rows (R78), here and in the panel beside the list; an address opens.
-pub(super) fn own_fields(fields: &[Field]) -> Option<impl IntoView + use<>> {
+pub(super) fn own_fields(lang: Lang, fields: &[Field]) -> Option<impl IntoView + use<>> {
     let rows: Vec<_> = fields
         .iter()
         .filter(|f| !f.value.is_empty())
         .map(|f| {
-            let value = f.value.clone();
+            let value = own_field::said(lang, f.kind, &f.value);
             let shown = match link(&value) {
                 Some(href) => {
                     // A long address breaks after a slash, not inside a name.
@@ -266,7 +267,7 @@ pub fn ItemPage(
             <h1 class="t-large-title lg-own">{i.name.clone()}</h1>
             {category().map(|c| view! { <p class="t-body lg-copy lg-own">{c}</p> })}
             {i.description.clone().map(|d| view! { <p class="t-body lg-description lg-own">{d}</p> })}
-            {own_fields(&i.fields)}
+            {own_fields(ui.lang.get(), &i.fields)}
         })
     };
     let stock = move || {

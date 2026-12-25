@@ -349,6 +349,9 @@ pub fn Grid(
     /// None: it only reads.
     on_open: Option<Callback<(Piece, At)>>,
     on_drag: Option<Callback<(u8, i32, i32, At)>>,
+    /// Someone else's: what they changed only says its state.
+    #[prop(optional)]
+    another: bool,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let lang = ui.lang.get_untracked();
@@ -389,7 +392,11 @@ pub fn Grid(
                         top(minutes(&p.from)),
                         tall(minutes(&p.from), minutes(&p.to))
                     );
-                    let (name, what) = (title(lang, &p), line(lang, &p));
+                    let name = title(lang, &p);
+                    let what = match another && p.own.is_some() {
+                        true => String::new(),
+                        false => line(lang, &p),
+                    };
                     let time = format!("\u{2066}{}\u{2013}{}\u{2069}", p.from, p.to);
                     let said = [name.clone(), time, what.clone()]
                         .into_iter()

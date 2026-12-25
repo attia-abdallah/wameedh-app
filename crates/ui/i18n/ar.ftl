@@ -2278,8 +2278,6 @@ ct-empty = لا أحد هنا بعد
 ct-empty-body = أضف من تلتقيهم والشركات التي تساعد، للمكاتب القادمة.
 ct-error = لم تُحمَّل جهات الاتصال
 ct-blocked = قسم جهات الاتصال ليس من صلاحياتك
-ct-export-pdf = تصدير PDF
-ct-export-csv = تصدير CSV
 ct-call = اتصل
 ct-email = البريد
 ct-edit = تعديل
@@ -3006,13 +3004,6 @@ tt-people =
         [few] { $n } أشخاص
        *[other] { $n } شخصًا
     }
-tt-periods =
-    { $n ->
-        [one] تاريخ واحد
-        [two] تاريخان
-        [few] { $n } تواريخ
-       *[other] { $n } تاريخًا
-    }
 tt-no-sessions = لا حصص
 tt-edit-groups = تعديل الأفواج
 tt-add-groups = أضف أفواجًا
@@ -3563,6 +3554,43 @@ xp-nothing = لا نتائج
 xp-failed = لم يُنشأ ملف PDF. أعد المحاولة
 xp-leave = المغادرة دون تصدير؟
 xp-stay = متابعة الاختيار
+# How many rows the exports have
+xp-people = { $n ->
+    [one] شخص واحد
+    [two] شخصان
+    [few] { $n } أشخاص
+    [many] { $n } شخصًا
+   *[other] { $n } شخص
+  }
+xp-orgs = { $n ->
+    [one] منظمة واحدة
+    [two] منظمتان
+    [few] { $n } منظمات
+    [many] { $n } منظمة
+   *[other] { $n } منظمة
+  }
+xp-papers = { $n ->
+    [one] وثيقة واحدة
+    [two] وثيقتان
+    [few] { $n } وثائق
+    [many] { $n } وثيقة
+   *[other] { $n } وثيقة
+  }
+xp-classes = { $n ->
+    [one] حصة واحدة
+    [two] حصتان
+    [few] { $n } حصص
+    [many] { $n } حصة
+   *[other] { $n } حصة
+  }
+xp-periods = { $n ->
+    [one] فترة واحدة
+    [two] فترتان
+    [few] { $n } فترات
+    [many] { $n } فترة
+   *[other] { $n } فترة
+  }
+xp-answers = إجاباتهم
 leave-leave = مغادرة
 
 # P9.11 Public components
@@ -3587,3 +3615,19 @@ cp-none-body = سيظهر هنا ما يملكه النادي للمشاريع.
 cp-none-manage = تظهر عناصر المخزون هنا تلقائيًا.
 cp-offline = دون اتصال. هذه القائمة من { $at }.
 cp-not-saved = لم يُحفظ. كل ما كتبته ما زال هنا. أعد المحاولة. الخطأ { $code }
+
+# A field somebody adds: its kind, and what it says
+own-add = أضف حقلًا
+own-kinds = أنواع الحقول
+own-change = { $kind }، غيّر النوع
+own-text = نص
+own-number = رقم
+own-date = تاريخ
+own-link = رابط
+own-yesno = نعم أو لا
+own-choice = اختيار واحد
+own-day = اليوم
+own-answer = الإجابة
+own-choices = الاختيارات
+own-choice-n = الاختيار { $n }
+own-choice-add = أضف اختيارًا

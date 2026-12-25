@@ -22,7 +22,9 @@ use crate::icons::Icon;
 use crate::pdf;
 use crate::screens::search::plain;
 use crate::screens::unlock::first_name;
-use crate::shared::export::{self, Chosen, ExportForm, ExportRow, ExportWindow};
+use crate::shared::export::{
+    self, Chosen, Column, ExportForm, ExportRow, ExportWindow, columns_table,
+};
 use crate::shared::load::{Load, load_error};
 
 pub type LoansState = Load<Loans>;
@@ -162,23 +164,6 @@ fn day_in(c: &Chosen, on: &str, today: &str) -> String {
         super::logistics_words::capital(&day(c.lang, on, today))
     } else {
         on.to_string()
-    }
-}
-
-/// A column: its word, how wide, how it is written and what a row says.
-type Column<'a, T> = (&'static str, f64, pdf::Look, &'a dyn Fn(&T) -> String);
-
-fn columns_table<T>(c: &Chosen, title: &str, rows: &[&T], all: &[Column<T>]) -> pdf::Table {
-    pdf::Table {
-        title: t(c.lang, title, None),
-        heads: all.iter().map(|x| (t(c.lang, x.0, None), x.1)).collect(),
-        looks: all.iter().map(|x| x.2).collect(),
-        rows: rows
-            .iter()
-            .map(|r| all.iter().map(|x| x.3(r)).collect())
-            .collect(),
-        rtl: c.lang == Lang::Ar,
-        ..Default::default()
     }
 }
 

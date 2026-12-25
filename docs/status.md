@@ -2,7 +2,7 @@
 
 Read this first. Short on purpose; the main session updates it at every commit, merge, agent start and agent stop (agents report, they don't edit it). Details: `docs/for-abdallah.md`; every frame: `docs/build-ledger.md`.
 
-**Updated:** 25 Dec 2026, 14:20.
+**Updated:** 25 Dec 2026, 18:00.
 
 ## Merged and live
 - Phase 0, and phase 1 except the leftovers below.
@@ -19,22 +19,22 @@ Read this first. Short on purpose; the main session updates it at every commit, 
 - A close button (X, Esc) on the side panels, Select all for each section of powers, the code emails in white (abdallah pastes them into Supabase: step 0b).
 - Secretary, the official papers (P7.07, P7.08): the lists, a paper, its scans and camera, what they answered.
 - Ayoub's stock (24 Dec): 136 items, 134 photos (on the Drive) and 25 loans copied from his live database, counts compared, all equal. The loans stay; new ones are entered in the app. Private copy, mapping and photos in `local/ayoub-export-2026-12-24/` (`adapt.py`).
+- Timetables and the year's calendar (P7.09), Loans (P9.04 to P9.07, P9.09), Add from a file (P9.10), the public list of components (P9.11), the new PDF and export window (Logistics): live since 25 Dec. The 25 real loans, 122 lines and every count are the same after as before.
 - Applications (P2.01 to P2.04), Results to send (P2.19), Groups and teams (P2.05): live since 25 Dec.
-- Last migrations applied (25 Dec): up to `groups_and_teams` (20270102140000); every function compared with its file, all equal. Not tried yet: a real file leaving the real Drive, a real account deletion, an upload for specific people, a contact's file, a question's picture, a paper's scan, a result's email.
+- Last migrations applied (25 Dec): every one on main up to `groups_and_teams` (20270102140000); every function compared with its file, all equal. Not tried yet: a real file leaving the real Drive, a real account deletion, an upload for specific people, a contact's file, a question's picture, a paper's scan, a result's email.
 
 ## Being built now
 | Who | Phase, screen | Branch | Folder |
 |---|---|---|---|
-| Main session | Merging Timetables, Loans and the rest of Logistics together on `next`, for one push. Written, being compared with Figma: check-in (P2.06, P2.07), attendance (P2.08), Message (P2.09), Reminders (P2.10, P2.11), Who’s coming (P2.12), the workshop team (P2.13), Activity (P2.17), Email people (P2.18), the certificate designs (P4.01, P4.10) | `phase-2` (local), merges on `next` | the main folder; merges in `.claude/worktrees/next` |
-| Agent A | Phase 9, Logistics: finished (`07364bc`), being merged. Finishing one proof, then waits for phase 3 (Learning space) | `worktree-agent-a70395a2a8cbb73a7` | `.claude/worktrees/agent-a70395a2a8cbb73a7` |
-| Agent B | Phase 7: Timetables (P7.09) being merged; My schedule and Who’s free (P7.10, P7.11) committed; Inbox (P2.14) being checked; then club tickets, tasks, meetings (with an editor for formatted text, a shared control) | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
+| Main session | On `next`, being tested: the one "Add a field" (Secretary, Contacts, Logistics), the export window for every list, workshop teams found in Lend. On `phase-2`, written, being compared with Figma: check-in (P2.06, P2.07), attendance (P2.08), Message (P2.09), Reminders (P2.10, P2.11), Who’s coming (P2.12), the workshop team (P2.13), Activity (P2.17), Email people (P2.18), the certificate designs (P4.01, P4.10) | `phase-2` (local), merges on `next` | the main folder; merges in `.claude/worktrees/next` |
+| Agent A | Phase 9 is live. Now what abdallah asked after trying Loans (`docs/for-abdallah.md`), then phase 3's Figma, and a session's text and files with the formatted text editor. The rest of phase 3 waits for attendance and the team | `worktree-agent-a70395a2a8cbb73a7` | `.claude/worktrees/agent-a70395a2a8cbb73a7` |
+| Agent B | Phase 7: Timetables by level, with who may change which (the Inbox, My schedule and Who’s free are merged on `next`, being tested); then club tickets, tasks, meetings | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
 
-Migration dates: main 2 Jan 2027 and on (`20270102…`), agent B 30 Dec, agent A 31 Dec 2026. Database test numbers: main 100 and up, agent A 80 to 89, agent B 90 to 99. Dev server ports: main 1420, agent A 1430, agent B 1440.
+Migration dates: main 2 to 9 Jan 2027 (`20270102…` to `20270109…`), agent A from 10 Jan, agent B from 20 Jan. Database test numbers: main 100 to 119 and 160 and up, agent A 120 to 139, agent B 90 to 99 and 140 to 159. Dev server ports: main 1420, agent A 1430, agent B 1440.
 
 ## Half done
 - **How code reaches the app since 25 Dec:** `test/next` first (every check and the full click test, on GitHub), then the same commit to `main`, then its migrations. Rules in `CLAUDE.md`, "When each check runs".
-- **Migrations waiting, in order, once this push is live:** timetables, own_times, logistics_loans (compare the counts of the 25 real loans before and after), logistics_files, public_components.
-- **To connect once Loans is merged:** workshop teams in `app.loan_groups()`, so Lend finds them.
+- **Migrations waiting, once the next push is live:** busy_at_once, who_is_free, inbox, own_fields, teams_borrow.
 - **Certificates:** tried and chosen: Typst on the server lays the names over the uploaded design (a PDF stays a PDF, Arabic is shaped) and gives both the PDF and the picture.
 - **Figma, when its fonts load again:** Applications' top row, Groups on a phone.
 - **Phase 5, still to do:** Figma leftovers.

@@ -20,6 +20,7 @@ use crate::controls::{
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::media::Thumbs;
+use crate::shared::own_field::{self, AddField, OwnValue};
 
 /// A row of the item's own while the form is open.
 #[derive(Clone, Copy)]
@@ -28,7 +29,7 @@ pub struct OwnField {
     /// Saved before: its name is its label.
     pub(super) known: bool,
     pub(super) name: RwSignal<String>,
-    pub(super) value: RwSignal<String>,
+    pub(super) says: OwnValue,
 }
 
 /// The photo the item will have.
@@ -115,13 +116,13 @@ impl ItemForm {
         }
     }
 
-    fn row(&self, name: &str, value: &str, known: bool) -> OwnField {
+    fn row(&self, f: &Field, known: bool) -> OwnField {
         self.next.update_value(|n| *n += 1);
         let make = || OwnField {
             key: self.next.get_value(),
             known,
-            name: RwSignal::new(name.into()),
-            value: RwSignal::new(value.into()),
+            name: RwSignal::new(f.name.clone()),
+            says: OwnValue::new(f.kind, &f.value, &f.choices),
         };
         // They live as long as the form, not as the button that added them.
         match self.owner.get_value() {
@@ -143,12 +144,8 @@ impl ItemForm {
 
     fn start(&self, item: Option<Item>, category: Option<String>, code: String, total: String) {
         let old = item.clone().unwrap_or_default();
-        self.fields.set(
-            old.fields
-                .iter()
-                .map(|f| self.row(&f.name, &f.value, true))
-                .collect(),
-        );
+        self.fields
+            .set(old.fields.iter().map(|f| self.row(f, true)).collect());
         self.name.set(old.name);
         self.description.set(old.description.unwrap_or_default());
         self.picture
@@ -198,7 +195,9 @@ impl ItemForm {
             l.iter()
                 .map(|f| Field {
                     name: tidy(&f.name.get_untracked()),
-                    value: f.value.get_untracked().trim().to_string(),
+                    value: untrack(|| f.says.value()),
+                    kind: f.says.kind.get_untracked(),
+                    choices: untrack(|| f.says.options()),
                 })
                 .filter(|f| !f.name.is_empty())
                 .collect()
@@ -235,9 +234,7 @@ impl ItemForm {
         });
         p.field = self.fields.with(|l| {
             l.iter()
-                .find(|f| {
-                    f.name.with(|n| n.trim().is_empty()) && f.value.with(|v| !v.trim().is_empty())
-                })
+                .find(|f| f.name.with(|n| n.trim().is_empty()) && !f.says.value().is_empty())
                 .map(|f| f.key)
         });
         p
@@ -644,9 +641,9 @@ pub fn ItemFormView(
         <OwnRows form=form state=state nameless=nameless phone=phone />
         {move || (form.fields.with(Vec::len) < 20).then(|| view! {
             <div class="lg-form-more">
-                <Button label=tr("itf-field-add") kind=ButtonKind::Quiet
-                    on_click=Callback::new(move |_| {
-                        let f = form.row("", "", false);
+                <AddField kind=ButtonKind::Quiet
+                    on_pick=Callback::new(move |kind| {
+                        let f = form.row(&Field { kind, ..Field::default() }, false);
                         form.fields.update(|l| l.push(f));
                         // On to its name, which may be under what shows of the form.
                         request_animation_frame(|| {
@@ -870,7 +867,13 @@ pub fn ItemFormPreview(state: String) -> impl IntoView {
         "newfield" => {
             filled(form);
             form.code.set("MCU-001".into());
-            let f = form.row("", "5 V", false);
+            let f = form.row(
+                &Field {
+                    value: "5 V".into(),
+                    ..Field::default()
+                },
+                false,
+            );
             form.fields.update(|l| l.push(f));
             form.tried.set(true);
         }
@@ -879,8 +882,22 @@ pub fn ItemFormPreview(state: String) -> impl IntoView {
                 filled(form);
                 form.code.set("MCU-001".into());
             }
-            let f = form.row("", "", false);
+            let f = form.row(&Field::default(), false);
             form.fields.update(|l| l.push(f));
+        }
+        "kinds" => {
+            filled(form);
+            form.code.set("MCU-001".into());
+            for f in own_field::sample(lang) {
+                let f = Field {
+                    name: f.0,
+                    kind: f.1,
+                    value: f.2,
+                    choices: f.3,
+                };
+                let f = form.row(&f, false);
+                form.fields.update(|l| l.push(f));
+            }
         }
         "newcategory" | "categorythere" => {
             let c = form.new_category;

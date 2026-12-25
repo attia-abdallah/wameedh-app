@@ -338,6 +338,12 @@ pub fn GroupSheets(
         };
         if line.people + line.sessions > 0 {
             form.asking.set(Some(line));
+            // It is above the groups: a long list may have scrolled it away.
+            request_animation_frame(|| {
+                if let Ok(Some(e)) = document().query_selector("dialog[open] .tg-asks") {
+                    e.scroll_into_view_with_bool(false);
+                }
+            });
         } else {
             form.remove(&line);
         }

@@ -59,7 +59,8 @@ pub fn subject_name(
 ) -> String {
     let kind = kind.map(|k| {
         let word = kind_word(lang, k);
-        if lang == Lang::Ar {
+        // French says TD and TP, always in capitals.
+        if lang == Lang::Ar || word == word.to_uppercase() {
             word
         } else {
             word.to_lowercase()
@@ -118,6 +119,19 @@ fn chosen<'a>(all: &'a [GroupWeek], level: &str, group: &str) -> Option<&'a Grou
         .find(|g| g.of.group.as_deref().unwrap_or_default() == group)
 }
 
+/// Where a level opens: its first group with something, or its first. A level nobody has opens
+/// the first with something of them all.
+fn first_of<'a>(all: &'a [GroupWeek], level: &str) -> Option<&'a GroupWeek> {
+    let its = of_level(all, level);
+    let filled = |g: &&'a GroupWeek| !g.sessions.is_empty();
+    its.iter()
+        .copied()
+        .find(filled)
+        .or(its.first().copied())
+        .or_else(|| all.iter().find(filled))
+        .or(all.first())
+}
+
 /// The groups to choose from: all but one's own.
 fn others(all: &[GroupWeek], mine: &Group) -> Vec<GroupWeek> {
     all.iter().filter(|g| g.of != *mine).cloned().collect()
@@ -136,7 +150,20 @@ fn subjects(g: &GroupWeek) -> Vec<(Subject, Vec<Class>)> {
             None => all.push((s, vec![c.clone()])),
         }
     }
-    all.sort_by_key(|(s, _)| s.subject.to_lowercase());
+    // An accent doesn't move a subject: Électronique is beside Embedded.
+    let plain = |c: char| match c {
+        'é' | 'è' | 'ê' | 'ë' => 'e',
+        'à' | 'â' => 'a',
+        'î' | 'ï' => 'i',
+        'ô' => 'o',
+        'ù' | 'û' => 'u',
+        'ç' => 'c',
+        c => c,
+    };
+    all.sort_by_cached_key(|(s, _)| {
+        let name = s.subject.to_lowercase();
+        name.chars().map(plain).collect::<String>()
+    });
     all
 }
 
@@ -254,7 +281,8 @@ pub fn SubjectSheets(
             let there = form
                 .level
                 .with(|l| form.group.with(|g| chosen(all, l, g).is_some()));
-            if !there && let Some(g) = all.iter().find(|g| !g.sessions.is_empty()).or(all.first()) {
+            let first = || form.level.with(|l| first_of(all, l));
+            if !there && let Some(g) = first() {
                 form.level.set(g.of.level.clone());
                 form.group.set(g.of.group.clone().unwrap_or_default());
             }
@@ -614,6 +642,19 @@ mod tests {
                 "Physics, lab"
             ]
         );
+        let fr: Vec<_> = subjects(&sample_groups(Lang::Fr)[0])
+            .iter()
+            .map(|(s, _)| subject_name(Lang::Fr, &s.subject, s.kind))
+            .collect();
+        assert_eq!(
+            fr,
+            [
+                "Électromagnétisme, cours",
+                "Électromagnétisme, TD",
+                "Maths 2, cours",
+                "Physique, TP"
+            ]
+        );
         let mut w = ScheduleWeek {
             level: Some("L3".into()),
             group: Some("2".into()),
@@ -643,6 +684,29 @@ mod tests {
             group: Some("2".into()),
         };
         assert_eq!(others(&all, &mine).len(), 2);
+    }
+
+    #[test]
+    fn another_level_opens_one_of_its_own_groups() {
+        let at = |level: &str, group: Option<&str>, n: usize| GroupWeek {
+            of: Group {
+                level: level.into(),
+                group: group.map(Into::into),
+            },
+            sessions: vec![Class::default(); n],
+            ..GroupWeek::default()
+        };
+        let all = [
+            at("L1", Some("1"), 2),
+            at("L2", Some("A"), 0),
+            at("L2", Some("B"), 1),
+            at("M1", None, 0),
+        ];
+        let of = |l: &str| first_of(&all, l).map(|g| (g.of.level.as_str(), g.of.group.as_deref()));
+        assert_eq!(of("L2"), Some(("L2", Some("B"))));
+        assert_eq!(of("M1"), Some(("M1", None)));
+        assert_eq!(of(""), Some(("L1", Some("1"))));
+        assert_eq!(first_of(&[], "L1"), None);
     }
 
     #[test]

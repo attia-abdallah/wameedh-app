@@ -2398,11 +2398,20 @@ button.lg-line:active { background: var(--raised); }
 .lg-own-rows { display: flex; flex-direction: column; gap: var(--space-16); }
 .lg-own-field { display: flex; align-items: flex-start; gap: var(--space-8); }
 .lg-own-value { flex: 1; min-inline-size: 0; }
+.lg-own-new { flex: 1; min-inline-size: 0; }
+.lg-own-pair { display: flex; align-items: flex-start; gap: var(--space-8); }
+.lg-own-value { display: flex; flex-direction: column; gap: var(--space-8); }
 /* A row just added is brought above the bar with Save, with room for the names under it. */
 .lg-own-field input { scroll-margin-block: 96px 240px; }
 .lg-own-name { flex: 0 1 150px; min-inline-size: 0; }
 /* On the line of the boxes, under the labels. */
 .lg-own-drop { flex: none; margin-block-start: 28px; }
+.lg-own-field:has(.lg-own-new) :is(.lg-own-drop, .lg-own-order) { margin-block-start: 0; }
+/* Yes and No have no label: beside the name's box, not its label. */
+.lg-own-value:has(.own-yes) { margin-block-start: 28px; }
+.lg-phone .lg-own-value:has(.own-yes) { margin-block-start: 0; }
+.lg-phone .lg-own-pair { flex-direction: column; }
+.lg-phone .lg-own-pair > * { flex: none; inline-size: 100%; }
 /* Drags the row, or opens Move up and Move down (1067:498686). */
 .lg-own-order { flex: none; margin-block-start: 28px; }
 .lg-own-handle { display: grid; place-items: center; inline-size: 32px; block-size: 48px; padding: 0; border: 0; border-radius: var(--radius-chip); background: none; color: var(--copy); cursor: grab; touch-action: none; }
@@ -2732,13 +2741,18 @@ button.tt-slot { cursor: pointer; }
 .sch-own { background: none; border: 1px dashed var(--stroke); }
 .sch-hidden { visibility: hidden; }
 /* Levels and their groups (P7.09): a group sits under its level. */
-.tt-under { border-block-start: 1px solid var(--hairline); }
+.tt-under, .tt-under + .row { border-block-start: 1px solid var(--hairline); }
 .tt-under .row { padding-inline-start: var(--space-32); }
 .tg-form .pq-rows { inline-size: 100%; }
 .tg-asks .link-button + .link-button { margin-inline-start: var(--space-8); }
 .tg-add { display: flex; }
+@media (max-width: 839px) { .tg-add .btn { inline-size: 100%; } }
+/* Six groups and more: it starts near the top of the window (1200:202680). */
+.sheet:has(.tg-form) { --sheet-top: 32px; }
 /* One's own subjects (P7.10). */
 .sch-take .btn { inline-size: 100%; block-size: auto; min-block-size: 48px; white-space: normal; }
+.sch-change .menu { inline-size: 288px; }
+@media (min-width: 840px) { .sheet:has(.os-list) .ct-wide-action { inline-size: auto; flex: none; } }
 .os-list { display: flex; flex-direction: column; gap: var(--space-8); }
 .os-row { display: flex; align-items: center; gap: var(--space-12); padding-block: var(--space-8); padding-inline: var(--space-16) var(--space-4); border: 1px solid var(--hairline); border-radius: var(--radius-control); }
 .os-row .row-text { flex: 1; min-inline-size: 0; }
@@ -2945,7 +2959,7 @@ button.tt-slot { cursor: pointer; }
   .xp-parts { grid-template-columns: 1fr; }
   .xp-more { display: none; }
   .xp-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8); }
-  .xp-rows { block-size: clamp(170px, calc(100dvh - 638px), 420px); overflow-y: auto; overscroll-behavior: contain; }
+  .xp-rows { flex: 1 0 clamp(170px, calc(100dvh - 638px), 420px); overflow-y: auto; overscroll-behavior: contain; }
 }
 /* P9.10 Add from a file (356:67200): the zone, the columns, the rows of the check. */
 .sf .lg-main { gap: var(--space-16); }

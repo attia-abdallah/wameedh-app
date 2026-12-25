@@ -157,7 +157,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#sf-", "choose") {
         return shown(view! { <crate::screens::logistics_file::FilePreview state=state /> });
     }
-    // address: #itf-{new,filled,uploading,big,wrong,stopped,noname,there,own,names,order,category,newcategory,categorythere,newfield,codetaken,fewer,edit,saving,notsaved,other,remove}[-ar|-fr][-day][-phone] | P9.03 New or edit item | Figma's Arduino Uno in the form, over the inventory on PC | lang day phone
+    // address: #itf-{new,filled,uploading,big,wrong,stopped,noname,there,own,kinds,names,order,category,newcategory,categorythere,newfield,codetaken,fewer,edit,saving,notsaved,other,remove}[-ar|-fr][-day][-phone] | P9.03 New or edit item | Figma's Arduino Uno in the form, over the inventory on PC | lang day phone
     if let Some(state) = asked.state("#itf-", "new") {
         return shown(view! { <crate::screens::logistics_form::ItemFormPreview state=state /> });
     }

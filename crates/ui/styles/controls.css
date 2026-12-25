@@ -643,3 +643,16 @@ input.field-input, textarea.field-input { unicode-bidi: plaintext; }
 .upload-row .btn { padding-inline: 0; min-inline-size: 0; block-size: auto; min-block-size: 44px; }
 .upload-row:not(.upload-failed) .btn { color: var(--copy); }
 [dir="rtl"] .upload-name { text-align: right; }
+
+/* A field somebody adds (Own field 1186:1628): its kind is a quiet word that opens the kinds,
+   the text grows from one line, a choice has its choices under the answer. */
+.own-kind-button { display: inline-flex; align-items: center; gap: var(--space-4); min-block-size: 48px; padding: 0; border: 0; background: none; color: var(--copy); cursor: pointer; font-family: inherit; }
+.own-kind-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-chip); }
+.own-add > .btn { align-self: stretch; }
+.own-long .field-area { min-block-size: 48px; align-items: center; background: var(--raised); }
+.own-long .field-area textarea { min-block-size: 24px; }
+.own-yes .choice-option { flex: none; }
+.own-choices { display: flex; flex-direction: column; gap: var(--space-8); }
+.own-choices > .btn { align-self: flex-start; }
+.own-choice { display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: var(--space-8); align-items: center; }
+.own-choice .field-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }

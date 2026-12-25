@@ -24,6 +24,7 @@ use crate::screens::contacts::{Avatar, comma, day, group_name, is_sponsoring, lt
 use crate::screens::no_posts::Finder;
 use crate::screens::people::title_name;
 use crate::screens::public_profile::spaced_phone;
+use crate::shared::own_field::{KINDS, OwnAnswer, OwnKind, OwnValue, kind_key};
 
 /// What Add a part adds.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -38,11 +39,20 @@ pub enum What {
     About,
     Years,
     How,
-    Link,
     File,
-    Date,
-    Own,
+    /// A field of the writer's own, of this kind.
+    Own(PartKind),
 }
+
+/// The writer's own fields come after everything else.
+const OWN: [What; 6] = [
+    What::Own(KINDS[0]),
+    What::Own(KINDS[1]),
+    What::Own(KINDS[2]),
+    What::Own(KINDS[3]),
+    What::Own(KINDS[4]),
+    What::Own(KINDS[5]),
+];
 
 impl What {
     fn of(kind: Kind) -> &'static [What] {
@@ -56,21 +66,16 @@ impl What {
                 Met,
                 Speciality,
                 Interests,
-                Link,
                 File,
-                Date,
-                Own,
             ],
-            Kind::Organisation => &[About, Years, How, Phone, Email, Link, File, Date, Own],
+            Kind::Organisation => &[About, Years, How, Phone, Email, File],
         }
     }
     /// The writer's own parts, as many as they want.
     fn part(self) -> Option<PartKind> {
         match self {
-            What::Link => Some(PartKind::Link),
             What::File => Some(PartKind::File),
-            What::Date => Some(PartKind::Date),
-            What::Own => Some(PartKind::Text),
+            What::Own(kind) => Some(kind),
             _ => None,
         }
     }
@@ -89,10 +94,8 @@ impl What {
             What::Years => "ct-together",
             What::How if gives => "ct-yes",
             What::How => "ct-ask",
-            What::Link => "ct-a-link",
             What::File => "ct-a-file",
-            What::Date => "ct-a-date",
-            What::Own => "ct-own-field",
+            What::Own(kind) => kind_key(kind),
         }
     }
 }
@@ -122,6 +125,8 @@ struct Row {
     label: RwSignal<String>,
     /// A file's name, for a file.
     value: RwSignal<String>,
+    /// What a field of the writer's own says.
+    says: Option<OwnValue>,
     sent: RwSignal<Sent>,
 }
 
@@ -260,7 +265,24 @@ impl Form {
             what,
             label: self.text(label),
             value: self.text(value),
+            says: None,
             sent: self.signal(sent),
+        };
+        self.rows.update(|r| r.push(row));
+    }
+
+    fn own(&self, kind: PartKind, label: &str, value: &str, choices: &[String]) {
+        let make = || OwnValue::new(kind, value, choices);
+        let row = Row {
+            key: self.key(),
+            what: What::Own(kind),
+            label: self.text(label),
+            value: self.text(""),
+            says: Some(match self.owner.get_value() {
+                Some(o) => o.with(make),
+                None => make(),
+            }),
+            sent: self.signal(Sent::default()),
         };
         self.rows.update(|r| r.push(row));
     }
@@ -323,18 +345,16 @@ impl Form {
             self.row(What::How, "", how);
         }
         for p in &e.parts {
-            let what = match p.kind {
-                PartKind::Link => What::Link,
-                PartKind::Date => What::Date,
-                PartKind::Text => What::Own,
-                PartKind::File => What::File,
-            };
+            if p.kind != PartKind::File {
+                self.own(p.kind, &p.label, &p.value, &p.choices);
+                continue;
+            }
             let sent = Sent {
                 id: p.file.clone(),
                 size: p.size.unwrap_or_default(),
                 ..Sent::default()
             };
-            self.file(what, &p.label, &p.value, sent);
+            self.file(What::File, &p.label, &p.value, sent);
         }
     }
 
@@ -419,7 +439,7 @@ impl Form {
     }
 
     fn fits(&self, what: What) -> bool {
-        What::of(self.kind.get()).contains(&what)
+        matches!(what, What::Own(_)) || What::of(self.kind.get()).contains(&what)
     }
 
     /// What is wrong with a year being written; one with nothing in it is left out.
@@ -487,10 +507,23 @@ impl Form {
             };
             e.groups.extend(self.kept.get());
             for r in self.rows.get().into_iter().filter(|r| self.fits(r.what)) {
+                if let Some(says) = r.says {
+                    let value = says.value();
+                    if !value.is_empty() {
+                        e.parts.push(Part {
+                            kind: says.kind.get(),
+                            label: r.label.get().trim().into(),
+                            value,
+                            choices: says.options(),
+                            ..Part::default()
+                        });
+                    }
+                    continue;
+                }
                 let v = r.value.get().trim().to_string();
                 if let Some(kind) = r.what.part() {
                     let sent = r.sent.get();
-                    if !v.is_empty() && (kind != PartKind::File || sent.id.is_some()) {
+                    if !v.is_empty() && sent.id.is_some() {
                         let label = r.label.get().trim().into();
                         let size = sent.id.is_some().then_some(sent.size);
                         e.parts.push(Part {
@@ -499,6 +532,7 @@ impl Form {
                             value: v,
                             file: sent.id,
                             size,
+                            ..Part::default()
                         });
                     }
                     continue;
@@ -521,7 +555,7 @@ impl Form {
                             ticket: None,
                         })
                     })),
-                    What::Link | What::File | What::Date | What::Own => {}
+                    What::File | What::Own(_) => {}
                 }
             }
             let mut notes: Vec<_> = self
@@ -753,7 +787,10 @@ pub fn ContactForm(
             view! {
                 <div class="ct-part">
                     <div class="ct-part-head">
-                        <h3 class="t-label">{name}</h3>
+                        {match r.says {
+                            Some(says) => view! { <OwnKind of=says /> }.into_any(),
+                            None => view! { <h3 class="t-label">{name}</h3> }.into_any(),
+                        }}
                         <Button label=tr("up-remove") kind=ButtonKind::Quiet on_click=remove />
                     </div>
                     {fields}
@@ -775,13 +812,6 @@ pub fn ContactForm(
                 }
                 .into_any(),
             ),
-            What::Link => part(
-                view! {
-                    {what_it_is()}
-                    <TextField label=tr("ct-link") value=r.value kind="url" inputmode="url" autocomplete="off" />
-                }
-                .into_any(),
-            ),
             What::File => part(
                 view! {
                     {what_it_is()}
@@ -789,20 +819,10 @@ pub fn ContactForm(
                 }
                 .into_any(),
             ),
-            What::Own => part(
-                view! {
-                    {what_it_is()}
-                    <TextField label=tr("ct-own-value") value=r.value autocomplete="off" />
-                }
+            What::Own(_) => r
+                .says
+                .map(|says| part(view! { {what_it_is()}<OwnAnswer of=says /> }.into_any()))
                 .into_any(),
-            ),
-            What::Date => part(
-                view! {
-                    {what_it_is()}
-                    <TextField label=tr("ct-date") value=r.value kind="date" />
-                }
-                .into_any(),
-            ),
             What::About | What::How => view! {
                 <Removable name=name on_remove=remove>
                     <TextArea label=name value=r.value />
@@ -918,7 +938,10 @@ pub fn ContactForm(
     };
     let added = Callback::new(move |what: What| {
         form.parts_open.set(false);
-        form.row(what, "", "");
+        match what {
+            What::Own(kind) => form.own(kind, "", "", &[]),
+            _ => form.row(what, "", ""),
+        }
         if what == What::Years {
             form.year("", "");
         }
@@ -1080,6 +1103,7 @@ fn PartsSheet(
         let rows = What::of(form.kind.get())
             .iter()
             .copied()
+            .chain(OWN)
             .filter(|w| w.part().is_some() || !there.contains(w))
             .map(|w| {
                 view! {
@@ -1442,20 +1466,23 @@ impl Form {
                     self.year("", &say("Sensors and small motors", "حسّاسات ومحركات صغيرة"));
                     if state == "parts" {
                         self.rows.set(Vec::new());
-                        self.row(
-                            What::Link,
+                        self.own(
+                            PartKind::Link,
                             &say("Their catalogue", "دليل منتجاتهم"),
                             "brandt.dz/catalogue",
+                            &[],
                         );
-                        self.row(
-                            What::Date,
+                        self.own(
+                            PartKind::Date,
                             &say("Next visit", "الزيارة القادمة"),
                             "2027-01-12",
+                            &[],
                         );
-                        self.row(
-                            What::Own,
+                        self.own(
+                            PartKind::Text,
                             &say("Best time to call", "أفضل وقت للاتصال"),
                             &say("Mornings, before 11:00", "صباحًا، قبل 11:00"),
+                            &[],
                         );
                     }
                     self.tried.set(state == "incomplete");
@@ -1619,7 +1646,7 @@ mod tests {
             form.add(None, Kind::Organisation, "");
             form.name.set("Brandt".into());
             form.row(What::Phone, "", "  ");
-            form.row(What::Own, "Speaks", "");
+            form.own(PartKind::Text, "Speaks", "", &[]);
             // A person's part, hidden for an organisation.
             form.row(What::Role, "", "HR");
             form.row(What::Years, "", "");

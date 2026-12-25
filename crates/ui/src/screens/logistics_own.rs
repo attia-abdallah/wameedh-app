@@ -19,6 +19,7 @@ use crate::controls::{ChoiceMenu, IconButton, TextField};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::search::plain;
+use crate::shared::own_field::{OwnAnswer, OwnKind};
 
 /// How many names are offered at once.
 const OFFERED: usize = 5;
@@ -75,7 +76,6 @@ pub(super) fn OwnRows(
     phone: bool,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
-    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
     let list = NodeRef::<leptos::html::Div>::new();
     // Dragging: the row held and how far it moved; every row's middle when it was picked up.
     let held = RwSignal::new(None::<usize>);
@@ -219,14 +219,19 @@ pub(super) fn OwnRows(
                         .then(|| t(ui.lang.get(), "itf-field-no-name", None))
                 });
                 let to_value = Callback::new(move |_| {
-                    focus_soon(".lg-own-field > .lg-own-value input", i)
+                    focus_soon(".lg-own-field .lg-own-value :is(input, textarea, button)", i)
                 });
                 let inputs = if f.known {
-                    view! { <div class="lg-own-value"><TextField label=f.name value=f.value autocomplete="off" /></div> }.into_any()
+                    view! { <div class="lg-own-value"><OwnAnswer of=f.says label=f.name /></div> }.into_any()
                 } else {
                     view! {
-                        <FieldName value=f.name names=names(f) error=missing on_pick=to_value />
-                        <div class="lg-own-value"><TextField label=tr("itf-field-value") value=f.value autocomplete="off" /></div>
+                        <div class="lg-own-new">
+                            <OwnKind of=f.says />
+                            <div class="lg-own-pair">
+                                <FieldName value=f.name names=names(f) error=missing on_pick=to_value />
+                                <div class="lg-own-value"><OwnAnswer of=f.says /></div>
+                            </div>
+                        </div>
                     }
                     .into_any()
                 };
@@ -339,6 +344,7 @@ mod tests {
                 .map(|n| Field {
                     name: n.to_string(),
                     value: "x".into(),
+                    ..Field::default()
                 })
                 .collect(),
             ..Default::default()
