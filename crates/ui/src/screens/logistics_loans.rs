@@ -726,7 +726,11 @@ pub fn LoansPreview(state: String) -> impl IntoView {
         }
         view! { {screen(phone)}{(!phone).then(|| correcting(false))} }.into_any()
     };
-    sample::shell(both)
+    // A form is the page on a phone, without the tabs under it.
+    if state.starts_with("correct") {
+        return sample::full(both).into_any();
+    }
+    sample::shell(both).into_any()
 }
 
 #[cfg(test)]

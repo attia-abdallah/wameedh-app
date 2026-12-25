@@ -476,7 +476,7 @@ Verification and password reset (section 4), through Google SMTP. Other email us
 
 - Built from **Ayoub's app and database**, already used by the logistics team, merged into the Wameedh app so they switch to it (by importing its data or another route).
 - **Public components list** is separate from the logistics data. Counts are hidden from anyone outside the logistics team and the project department, which is a power, pre-ticked for those two departments' board members and changeable.
-- The admin can override almost anything: hide a component the club owns from the public list, or show a component the club doesn't have.
+- The admin can override almost anything: hide a component the club owns from the public list, or show a component the club doesn't have. Since 25 Dec an item also has the switch "Shown on the public list" where it is opened in Logistics (abdallah).
 - A **Sync** button pushes logistics data onto the public list after many changes, still with counts hidden.
 - **Component borrowing [Later, undecided].**
 - Component write-offs are logged (17.4).

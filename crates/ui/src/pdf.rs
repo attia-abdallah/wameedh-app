@@ -205,11 +205,11 @@ impl Pen {
         self.colour(&self.ink);
     }
 
-    /// One of its own length, `x` from the side the language starts at.
-    fn rule_from(&self, x: f64, y: f64, long: f64) {
+    /// A line to write on, `x` from the side the language starts at.
+    fn line_to_sign(&self, x: f64, y: f64, long: f64) {
         let x = if self.rtl { self.page.0 - x - long } else { x };
-        self.colour(&self.rule);
-        self.ctx.fill_rect(x, y, long, 0.5);
+        self.colour(&self.copy);
+        self.ctx.fill_rect(x, y, long, 1.0);
         self.colour(&self.ink);
     }
 
@@ -734,7 +734,7 @@ pub async fn receipt_pages(all: &[Receipt]) -> Option<Vec<Vec<u8>>> {
                 pen.text_end(&n.to_string(), EDGE, y + 10.5 + stand(11.0));
             }
             if p + 1 == plan.len() {
-                pen.rule_from(MARGIN, SIGN, 220.0);
+                pen.line_to_sign(MARGIN, SIGN, 220.0);
                 pen.colour(&pen.copy);
                 pen.font(400, SIZE);
                 pen.text(&r.signed, MARGIN, SIGN + 8.0 + stand(SIZE));
