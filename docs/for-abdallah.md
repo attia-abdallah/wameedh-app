@@ -71,11 +71,6 @@ In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is 
 | Lend and take back | type an item, a person or a team; your changes to Loans are being built | |
 | Secretary | add a paper, scan a page | |
 | Media | folders, All with its filters, Review, delete | |
-
-**As soon as phase 2 is live** (I move these lines up then)
-
-| Try | What to press | Your change |
-|---|---|---|
 | Check-in | scan the QR on someone's ticket or card, or check in by hand | |
 | Attendance | mark someone absent with a reason, look at another session | |
 | Message, Reminders | write to the accepted people; turn a reminder off | |
@@ -84,6 +79,14 @@ In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is 
 | Activity | see who did what | |
 | Email people | write to a few people, with a file | |
 | Certificate designs | upload a design, place the name and the QR, try a font | |
+
+**With the next push** (I move these lines up then)
+
+| Try | What to press | Your change |
+|---|---|---|
+| Notifications in a browser | on app.wameedh.tech, in Settings, turn a switch off and on again: the browser asks, say yes. Then have someone send you a message | |
+| "I'll be there" from the notification | send a reminder now, answer from its buttons without opening the page | |
+| Notifications in the Windows app | leave it open, send yourself something from another account | |
 
 **Not tried by anyone yet with the real server:** the camera and the QR on a real phone, a result's email and an email to several people, a real file in Contacts, Secretary and a form's question, deleting an account. If one fails, send me the code it shows.
 
@@ -96,13 +99,17 @@ In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is 
 - Export asks first in every list: who, what appears, PDF or CSV.
 - Workshop teams can borrow in Lend. No team has people in it yet, so none shows for now.
 
-**A rare crash, fixed, live with the next push:** leaving a group's week in Timetables the instant it opened stopped the app. My schedule and the app's menus had the same weakness.
+**Live since 25 Dec, 23:00, after every test passed:**
+- Phase 2: check-in, attendance, messages, reminders, who’s coming, workshop team, activity, emailing people.
+- Certificate designs. Making and giving the certificates themselves is still to build.
+- Its nine database changes are in, each compared with the tested code. The 28 loans and 137 items are the same as before.
+- Reminders now go out by themselves, a day and an hour before each session, to accepted people who were told. Turn them off for a workshop in Manage, Reminders.
 
-**Nearly live:** phase 2 (check-in, attendance, messages, reminders, who’s coming, workshop team, activity, emails) and the certificate designs. Every page is compared with Figma.
+**A rare crash, fixed and live:** leaving a group's week in Timetables the instant it opened stopped the app. My schedule and the app's menus had the same weakness.
 
 **A freeze, found before it reached you:** opening "Who’s coming" stopped the app. The full click test caught it. Fixed, and from now on the test names a frozen page after 30 seconds instead of waiting for it.
 
-**Being built:** your points on Loans and Timetables, each one in the table of part 4. You saw no groups under L1 because no level has a group yet: you will add them in Timetables, and they show in the profile too.
+**Being built:** notifications in the browser and in the Windows app (written, being tested), then on Android. And your points on Loans and Timetables, each one in the table of part 4. You saw no groups under L1 because no level has a group yet: you will add them in Timetables, and they show in the profile too.
 
 **Waiting:** a few small Figma drawings, such as the scanner's group choice in Arabic. Figma isn't loading our IBM Plex font right now.
 
@@ -123,6 +130,8 @@ In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is 
 | Something added for a past year: does anybody get a note? | no, silent | |
 | "Your seat was freed": softer words? | kept; my idea: "You said you can't come, so your seat went to someone else." | |
 | Learning space (phase 3): late hand-ins, team tasks, reopening | as written in the details | |
+| When does the browser ask to show notifications? | once, after someone sends their first application, and when they turn a switch on in Settings. Never at opening | |
+| Notifications in the Windows app come only while it is open | yes; pressing one doesn’t open its note yet | |
 | Order of the phases | 3 (Learning space), then 8 (People). **Phase 6 (Club and projects) waits for your explicit OK** (you, 25 Dec): tell me "start phase 6" | |
 
 The details of each are in "3. To decide: the details" below.
@@ -182,7 +191,7 @@ Everything you said while something else was being built. The long version of ea
 |---|---|---|
 | Applications: say clearly it’s waiting; add someone yourself | 24 Dec | live |
 | See status: the trace fills as it advances | 25 Dec | live |
-| Free the seat: the organiser chooses who gets in | 25 Dec | goes live with phase 2 |
+| Free the seat: the organiser chooses who gets in | 25 Dec | live |
 | Exports: choose the rows, what is in them, PDF or CSV, with our look | 24, 25 Dec | live |
 | One same "Add a field", with more kinds | 24 Dec | live |
 | Close button on side panels; Select all for powers | 24 Dec | live |
