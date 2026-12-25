@@ -8,7 +8,7 @@ use wameedh_core::ErrorCode;
 
 use crate::Supa;
 use crate::auth::Session;
-use crate::timetables::{Kind, PeriodKind};
+use crate::timetables::{GroupWeek, Kind, PeriodKind};
 
 /// What someone is at a time.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -38,6 +38,10 @@ pub struct ScheduleWeek {
     pub pieces: Vec<Piece>,
     /// What the person wrote, whole, to change it.
     pub times: Vec<OwnTime>,
+    /// The subjects of their group they don't take.
+    pub out: Vec<OutSubject>,
+    /// Those they take with another group.
+    pub added: Vec<AddedSubject>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -50,6 +54,31 @@ pub struct WeekPeriod {
     pub to: String,
 }
 
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct OutSubject {
+    pub id: String,
+    pub subject: String,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct AddedSubject {
+    pub id: String,
+    pub level: String,
+    pub group: Option<String>,
+    pub subject: String,
+    pub kind: Option<Kind>,
+}
+
+/// A subject of a group's timetable: its lecture, tutorial or lab.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Subject {
+    pub subject: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub kind: Option<Kind>,
+}
+
 /// A stretch of a day: a class, or a time of one's own.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -60,6 +89,9 @@ pub struct Piece {
     pub from: String,
     pub to: String,
     pub state: State,
+    /// The group it is taken with, when it isn't their own.
+    pub level: Option<String>,
+    pub group: Option<String>,
     pub subject: Option<String>,
     pub kind: Option<Kind>,
     pub room: Option<String>,
@@ -110,6 +142,41 @@ impl Supa {
             .rpc(session, "save_own_time", json!({ "entry": entry }))
             .await?;
         v.as_str().map(str::to_string).ok_or(ErrorCode::D500)
+    }
+
+    /// Every group's default week, to take a subject from.
+    pub async fn group_subjects(&self, session: &Session) -> Result<Vec<GroupWeek>, ErrorCode> {
+        let v = self.rpc(session, "group_subjects", json!({})).await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// A subject of their group leaves their week for good; answers its id, to put it back.
+    pub async fn take_out_subject(
+        &self,
+        session: &Session,
+        subject: &str,
+    ) -> Result<String, ErrorCode> {
+        let body = json!({ "subject": subject });
+        let v = self.rpc(session, "take_out_subject", body).await?;
+        v.as_str().map(str::to_string).ok_or(ErrorCode::D500)
+    }
+
+    /// Subjects of another group come into their week.
+    pub async fn add_subjects(
+        &self,
+        session: &Session,
+        of: &crate::timetables::Group,
+        subjects: &[Subject],
+    ) -> Result<(), ErrorCode> {
+        let body = json!({ "level": of.level, "grp": of.group, "subjects": subjects });
+        self.rpc(session, "add_subjects", body).await.map(|_| ())
+    }
+
+    /// One taken out comes back, or one added goes.
+    pub async fn undo_own_subject(&self, session: &Session, id: &str) -> Result<(), ErrorCode> {
+        self.rpc(session, "undo_own_subject", json!({ "own": id }))
+            .await
+            .map(|_| ())
     }
 
     pub async fn delete_own_time(&self, session: &Session, id: &str) -> Result<(), ErrorCode> {

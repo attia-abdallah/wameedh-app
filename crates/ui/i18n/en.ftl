@@ -2299,6 +2299,7 @@ ct-your-note = Your note, { $day }
 ct-remove = Remove { $name }
 ct-nobody = Nobody
 ct-find-reader = Name, username, student ID or title
+ct-find-person = Name, username or student ID
 ct-everyone = Everyone with this title
 ct-find-group = Find or add a group
 ct-new-group = Add “{ $name }”
@@ -2853,9 +2854,6 @@ tt-options = Options
 tt-loading = The timetables are loading
 tt-error = The timetables didn’t load
 tt-blocked = Timetables aren’t yours
-tt-groups = { $level }, groups { $first } to { $last }
-tt-groups-named = { $level }, { $first } to { $last }
-tt-every-group = Every group uploaded
 tt-not-yet = Not added yet
 tt-no-groups = No levels yet
 tt-no-groups-body = Timetables follow the levels and groups in People, Profile questions.
@@ -2928,6 +2926,56 @@ tt-this-week = This week is
 tt-odd = Odd
 tt-even = Even
 tt-counted = The other weeks are counted from it.
+tt-level-none = No groups yet
+tt-level-none-body = Everyone in { $level } has the same timetable. Once it has groups, people say which one is theirs in their profile.
+tt-level-none-read = Everyone in { $level } has the same timetable.
+tt-level-filled = 
+    { $all ->
+        [one] { $n } of 1 group filled
+       *[other] { $n } of { $all } groups filled
+    }
+tt-group-n = Group { $group }
+tt-everyone-in = Everyone in { $level }
+tt-sessions = 
+    { $n ->
+        [one] { $n } session
+       *[other] { $n } sessions
+    }
+tt-people = 
+    { $n ->
+        [0] nobody yet
+        [one] { $n } person
+       *[other] { $n } people
+    }
+tt-periods =
+    { $n ->
+        [one] { $n } date
+       *[other] { $n } dates
+    }
+tt-no-sessions = no sessions
+tt-edit-groups = Edit the groups
+tt-add-groups = Add groups
+tt-groups-of = Groups of { $level }
+tt-groups-same = People choose from the same list in their profile.
+tt-add-group = Add a group
+tt-group-new = New
+tt-group-name = Name the group
+tt-name-taken = Another group has this name
+tt-name-long = 40 letters at most
+tt-remove-group = Remove { $name }
+tt-remove-people = { $people } in { $name }. They will be asked for their group again.
+tt-remove-sessions = The timetable of { $name } goes with it, { $sessions }.
+tt-remove-both = { $people } in { $name }, and { $sessions }. They will be asked for their group again, and its timetable goes.
+tt-remove-it = Remove it
+tt-keep-it = Keep it
+tt-groups-moved = The groups changed meanwhile, or people joined one you remove. Close this and open it again.
+tt-groups-leave = Leave without saving the groups?
+tt-groups-stay = Keep editing
+tt-who-changes = Who can change it
+tt-who-group = Only the timetable of { $name }, for people without the power.
+tt-who-level = Every group of { $level }, for people without the power.
+tt-who-inherited = Already for all of { $level }: { $names }.
+tt-who-failed = Who can change it didn’t load. Try again. Error { $code }
 
 # P7.10 My schedule
 sch-title = My schedule
@@ -2962,6 +3010,24 @@ sch-not-saved = Not saved.
 sch-again = Try again
 sch-loading = Your schedule is loading
 sch-error = Your schedule didn’t load
+sch-my-time = A time of mine
+sch-add-subject = A subject from another group
+sch-add-subject-body = For a subject you repeat, or take with another group. Only your week changes.
+sch-changed = What I changed
+sch-level = Level
+sch-group = Group
+sch-meets = At the same time as { $names }
+sch-all-added = Every subject of { $name } is in your week
+sch-with = With { $name }
+sch-take-for-good = Take { $name } out for good
+sch-taken = { $name } is out of your week.
+sch-is-out = Taken out of your week
+sch-is-from = From { $name }
+sch-put-back = Put back
+sch-take-out = Take out
+sch-not-changed = Not changed. Try again. Error { $code }
+sch-subjects-loading = The subjects are loading
+sch-subjects-error = The subjects didn’t load
 
 # P7.11 Who’s free
 free-title = Who’s free

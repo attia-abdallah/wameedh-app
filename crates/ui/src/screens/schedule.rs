@@ -6,17 +6,19 @@ use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
-use wameedh_supa::schedule::{OwnTime, Piece, ScheduleWeek, State};
+use wameedh_supa::schedule::{OutSubject, OwnTime, Piece, ScheduleWeek, State};
 use wameedh_supa::timetables::{Class, Group, PeriodKind};
 use wasm_bindgen::JsCast;
 
 use crate::app::Ui;
 use crate::controls::{
-    Button, ButtonKind, IconButton, Select, SelectOption, Sheet, SkeletonRow, StateBlock, TextField,
+    Button, ButtonKind, ChoiceMenu, IconButton, Select, SelectOption, Sheet, SkeletonRow,
+    StateBlock, TextField,
 };
 use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
 use crate::screens::contacts::{capital, day as said_day, not_loaded, offline_line, whole};
+use crate::screens::own_subjects::{SubjectActs, SubjectSheets, SubjectsForm, Took};
 use crate::screens::sessions::{DateTimeSheet, PickBox, clean_time, ends_after};
 use crate::screens::timetable_sheets::{Choose, Saving, end_before, failure};
 use crate::screens::timetables::{
@@ -86,7 +88,28 @@ fn title(lang: Lang, p: &Piece) -> String {
 /// "Lecture, Amphi A"; "Every week, your change"; with a name of their own, what it is first.
 fn line(lang: Lang, p: &Piece) -> String {
     if p.own.is_none() {
-        return class_line(lang, &as_class(p));
+        let what = class_line(lang, &as_class(p));
+        // Taken with another group: which one.
+        let Some(level) = p.level.clone() else {
+            return what;
+        };
+        let mut a = FluentArgs::new();
+        a.set(
+            "name",
+            place(
+                lang,
+                &Group {
+                    level,
+                    group: p.group.clone(),
+                },
+            ),
+        );
+        let with = t(lang, "sch-with", Some(&a));
+        return [what, with]
+            .into_iter()
+            .filter(|x| !x.is_empty())
+            .collect::<Vec<_>>()
+            .sentences();
     }
     let key = if p.every {
         "sch-your-every"
@@ -217,6 +240,8 @@ pub struct TimeForm {
     kind: RwSignal<State>,
     every: RwSignal<bool>,
     label: RwSignal<String>,
+    /// The class pressed: its subject can leave the week for good.
+    class: RwSignal<Option<Piece>>,
     at: RwSignal<Option<At>>,
 }
 
@@ -232,6 +257,7 @@ impl TimeForm {
             kind: RwSignal::new(State::Away),
             every: RwSignal::new(false),
             label: RwSignal::new(String::new()),
+            class: RwSignal::new(None),
             at: RwSignal::new(None),
         }
     }
@@ -244,6 +270,7 @@ impl TimeForm {
         self.kind.set(o.kind);
         self.every.set(o.every);
         self.label.set(o.label.clone().unwrap_or_default());
+        self.class.set(None);
         self.at.set(at);
         self.saving.show();
     }
@@ -542,10 +569,30 @@ fn TimeSheet(
     #[prop(into)] offline: Signal<bool>,
     #[prop(into)] week: Signal<Day>,
     today: Day,
+    /// The class pressed leaves the week for good.
+    on_take: Callback<Piece>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |id: &'static str| Signal::derive(move || t(ui.lang.get(), id, None));
     let open = form.saving.open;
+    let take = move || {
+        form.class.get().filter(|p| p.subject.is_some()).map(|p| {
+            let mut a = FluentArgs::new();
+            a.set("name", p.subject.clone().unwrap_or_default());
+            let word = t(ui.lang.get(), "sch-take-for-good", Some(&a));
+            let kind = if phone {
+                ButtonKind::Quiet
+            } else {
+                ButtonKind::Secondary
+            };
+            view! {
+                <Button label=word kind=kind disabled=offline on_click=Callback::new(move |_| {
+                    open.set(false);
+                    on_take.run(p.clone());
+                }) />
+            }
+        })
+    };
     let sheet_title = Signal::derive(move || {
         let d = form.day.get().parse().unwrap_or(0);
         dated(ui.lang.get(), week.get().add_days(d), today)
@@ -597,7 +644,8 @@ fn TimeSheet(
             };
             request_animation_frame(move || {
                 let Some(d) = el
-                    .get_untracked()
+                    .try_get_untracked()
+                    .flatten()
                     .and_then(|e| e.closest("dialog").ok().flatten())
                     .and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok())
                 else {
@@ -633,7 +681,7 @@ fn TimeSheet(
             </Show>
         };
         if phone {
-            view! { <span class="ct-wide-action tt-ends">{save} {off}</span> }.into_any()
+            view! { <span class="ct-wide-action tt-ends">{save} {off} {take}</span> }.into_any()
         } else {
             view! { {off} {save} }.into_any()
         }
@@ -653,6 +701,7 @@ fn TimeSheet(
                 <Choose label=tr("sch-you-are") value=form.kind options=kinds />
                 <TextField label=tr("sch-label") value=form.label autocomplete="off" />
                 <Choose label=tr("tt-weeks") value=form.every options=weeks />
+                {(!phone).then(|| view! { <span class="sch-take">{take}</span> })}
             </div>
         </Sheet>
         <DateTimeSheet open=clock_open day=no_day starts=form.from ends=form.to
@@ -708,6 +757,14 @@ pub fn Schedule(
     /// What was just removed, while it can come back.
     #[prop(into)]
     gone: Signal<Option<OwnTime>>,
+    subjects: SubjectsForm,
+    subject_acts: SubjectActs,
+    /// The subject that just left their week.
+    #[prop(into)]
+    took: Signal<Option<Took>>,
+    /// The debug page: the menu open.
+    #[prop(optional)]
+    menu_open: bool,
     #[prop(into)] remove_failed: Signal<Option<String>>,
     on_retry: Callback<()>,
     on_back: Callback<()>,
@@ -752,17 +809,20 @@ pub fn Schedule(
         match own {
             Some(o) => form.fill(&o, false, at),
             // A class: what changes is mostly that they won't be in it.
-            None => form.fill(
-                &OwnTime {
-                    day: p.day,
-                    from: p.from.clone(),
-                    to: p.to.clone(),
-                    kind: State::Free,
-                    ..OwnTime::default()
-                },
-                false,
-                at,
-            ),
+            None => {
+                form.fill(
+                    &OwnTime {
+                        day: p.day,
+                        from: p.from.clone(),
+                        to: p.to.clone(),
+                        kind: State::Free,
+                        ..OwnTime::default()
+                    },
+                    false,
+                    at,
+                );
+                form.class.set(Some(p));
+            }
         }
     });
     let on_drag = Callback::new(move |(d, from, to, at): (u8, i32, i32, At)| {
@@ -849,6 +909,20 @@ pub fn Schedule(
                 t(lang, "ct-not-deleted", Some(&coded(&code))).into_any()
             ));
         }
+        if let Some(what) = took.get() {
+            let mut a = FluentArgs::new();
+            a.set("name", what.name(lang));
+            return Some(view! {
+                <p class="form-message form-message-success t-label-regular" role="status">
+                    <IconView icon=Icon::Check size=18 />
+                    <span>
+                        {t(lang, "sch-taken", Some(&a))} " "
+                        <button type="button" class="link-button t-label"
+                            on:click=move |_| subject_acts.on_back.run(what.clone())>{t(lang, "settings-undo", None)}</button>
+                    </span>
+                </p>
+            }.into_any());
+        }
         let o = gone.get()?;
         let mut a = FluentArgs::new();
         a.set(
@@ -886,14 +960,68 @@ pub fn Schedule(
         }
         .into_any(),
     };
+    // One of their group's, or one they added.
+    let on_take = Callback::new(move |p: Piece| {
+        let Some(subject) = p.subject.clone() else {
+            return;
+        };
+        let what = match &p.level {
+            None => Some(Took::Out(OutSubject {
+                id: String::new(),
+                subject,
+            })),
+            Some(level) => ready.with_untracked(|w| {
+                let all = &w.as_ref()?.added;
+                all.iter()
+                    .find(|a| {
+                        a.level == *level
+                            && a.group == p.group
+                            && a.subject == subject
+                            && a.kind == p.kind
+                    })
+                    .cloned()
+                    .map(Took::Added)
+            }),
+        };
+        if let Some(what) = what {
+            subject_acts.on_take.run(what);
+        }
+    });
     let sheet = move || {
-        view! { <TimeSheet form=form acts=acts phone=phone offline=offline week=week today=today /> }
+        view! {
+            <TimeSheet form=form acts=acts phone=phone offline=offline week=week today=today on_take=on_take />
+            <SubjectSheets form=subjects acts=subject_acts week=ready phone=phone offline=offline />
+        }
     };
+    let menu = RwSignal::new(menu_open);
+    let choices = Signal::derive(move || {
+        let lang = ui.lang.get();
+        let changed = ready.with(|w| {
+            w.as_ref()
+                .is_some_and(|w| !w.out.is_empty() || !w.added.is_empty())
+        });
+        ["sch-my-time", "sch-add-subject", "sch-changed"]
+            .into_iter()
+            .filter(|k| *k != "sch-changed" || changed)
+            .map(|k| (k.to_string(), t(lang, k, None)))
+            .collect::<Vec<_>>()
+    });
+    let choose = Callback::new(move |v: String| match v.as_str() {
+        "sch-my-time" => change.run(()),
+        "sch-add-subject" => subject_acts.on_open.run(()),
+        _ => {
+            subjects.failed.set(None);
+            subjects.list.set(true);
+        }
+    });
     let changes = move || {
         view! {
-            <span class="sch-change">
+            <span class="sch-change menu-anchor">
                 <Button label=tr("sch-change") kind=ButtonKind::Quiet
-                    disabled=Signal::derive(move || !writes.get()) on_click=change />
+                    disabled=Signal::derive(move || !writes.get())
+                    on_click=Callback::new(move |_| menu.update(|m| *m = !*m)) />
+                <ChoiceMenu title=tr("sch-change") value=RwSignal::new(String::new()) open=menu
+                    phone=Signal::stored(phone) options=choices on_pick=choose />
             </span>
         }
     };
@@ -907,6 +1035,7 @@ pub fn Schedule(
     if !phone {
         return view! {
             <div class="sch">
+                <nav class="auth-nav give-nav"><IconButton icon=Icon::Back label=tr("go-back") on_click=on_back /></nav>
                 <header class="sch-head">
                     <h1 class="t-large-title">{tr("sch-title")}</h1>
                     {changes}
@@ -1289,7 +1418,33 @@ pub fn SchedulePreview(#[prop(into)] state: String) -> impl IntoView {
     };
     let look = Look::new(today);
     let form = TimeForm::new();
-    let week = sample(lang, &state);
+    let subjects = SubjectsForm::new();
+    let mut week = sample(lang, &state);
+    if matches!(state.as_str(), "menu" | "changed" | "notchanged" | "mixed") {
+        let first = crate::screens::own_subjects::sample_groups(lang);
+        let lecture = first[0].sessions[0].clone();
+        week.out = vec![OutSubject {
+            id: "o".into(),
+            subject: week.pieces[1].subject.clone().unwrap_or_default(),
+        }];
+        week.added = vec![wameedh_supa::schedule::AddedSubject {
+            id: "a".into(),
+            level: "L2".into(),
+            group: Some("1".into()),
+            subject: lecture.subject.clone(),
+            kind: lecture.kind,
+        }];
+        week.pieces[1] = Piece {
+            from: lecture.from,
+            to: lecture.to,
+            level: Some("L2".into()),
+            group: Some("1".into()),
+            subject: Some(lecture.subject),
+            kind: lecture.kind,
+            room: None,
+            ..week.pieces[1].clone()
+        };
+    }
     if state == "exams" {
         look.week.set(today.add_days(-3 + 35));
         look.day.set(1);
@@ -1298,11 +1453,6 @@ pub fn SchedulePreview(#[prop(into)] state: String) -> impl IntoView {
         look.day.set(0);
     }
     look.grid.set(state == "week");
-    let shown = match state.as_str() {
-        "loading" => ScheduleState::Loading,
-        "error" => ScheduleState::Error("D-500".into()),
-        _ => ScheduleState::Ready(week.clone()),
-    };
     // Once the page is drawn: the forms open beside something of it.
     let (asked, one) = (state.clone(), week.clone());
     set_timeout(
@@ -1314,20 +1464,32 @@ pub fn SchedulePreview(#[prop(into)] state: String) -> impl IntoView {
             };
             match asked.as_str() {
                 "time" | "sheetnotsaved" => form.fill(&one.times[0], false, at(4)),
-                "class" => form.fill(
-                    &OwnTime {
-                        day: 3,
-                        from: "13:00".into(),
-                        to: "14:30".into(),
-                        kind: State::Free,
-                        ..OwnTime::default()
-                    },
-                    false,
-                    at(3),
-                ),
+                "class" => {
+                    form.fill(
+                        &OwnTime {
+                            day: 1,
+                            from: "09:40".into(),
+                            to: "11:10".into(),
+                            kind: State::Free,
+                            ..OwnTime::default()
+                        },
+                        false,
+                        at(1),
+                    );
+                    form.class.set(one.pieces.get(1).cloned());
+                }
+                "subject" | "subjectnone" | "subjectloading" | "subjecterror"
+                | "subjectnotsaved" => {
+                    subjects.show(lang, &asked);
+                }
+                "changed" => subjects.list.set(true),
+                "notchanged" => {
+                    subjects.list.set(true);
+                    subjects.failed.set(Some("D-500".into()));
+                }
                 "add" => {
                     if let Some(b) = document()
-                        .query_selector(".sch-change button")
+                        .query_selector(".sch-change .menu-row")
                         .ok()
                         .flatten()
                         .and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok())
@@ -1354,12 +1516,34 @@ pub fn SchedulePreview(#[prop(into)] state: String) -> impl IntoView {
         on_undo: nothing,
         on_group: nothing,
     };
+    let subject_acts = SubjectActs {
+        on_open: nothing,
+        on_add: nothing,
+        on_take: Callback::new(|_| ()),
+        on_undo: Callback::new(|_| ()),
+        on_back: Callback::new(|_| ()),
+    };
+    let took = is(&["taken"]).then(|| {
+        Took::Out(OutSubject {
+            id: "o".into(),
+            subject: week.pieces[1].subject.clone().unwrap_or_default(),
+        })
+    });
+    if state == "taken" {
+        week.pieces.remove(1);
+    }
+    let shown = match state.as_str() {
+        "loading" => ScheduleState::Loading,
+        "error" => ScheduleState::Error("D-500".into()),
+        _ => ScheduleState::Ready(week.clone()),
+    };
     let offline = is(&["offline"]);
     let gone = is(&["removed"]).then(OwnTime::default);
     let no_code: Option<String> = None;
     let screen = view! {
         <Schedule state=Signal::stored(shown) look=look today=today now=Signal::stored("13:20".to_string()) phone=!pc
             offline=offline loaded_at=Signal::stored(offline.then(|| "09:40".to_string())) form=form acts=acts
+            subjects=subjects subject_acts=subject_acts took=Signal::stored(took) menu_open=is(&["menu", "add"])
             gone=Signal::stored(gone) remove_failed=Signal::stored(no_code) on_retry=nothing on_back=nothing />
     };
     if !pc {

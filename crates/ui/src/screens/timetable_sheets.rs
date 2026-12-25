@@ -7,6 +7,7 @@ use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
+use wameedh_supa::contacts::Reader;
 use wameedh_supa::timetables::{
     Class, Group, GroupWeek, Kind, Period, PeriodKind, Timetables as Book, Weeks,
 };
@@ -15,8 +16,10 @@ use crate::app::Ui;
 use crate::controls::{Button, ButtonKind, Checkbox, Select, SelectOption, Sheet, TextField};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
+use crate::screens::contact_form::Picker;
 use crate::screens::contacts::{capital, day as said_day, whole};
 use crate::screens::sessions::{DateTimeSheet, PickBox, clean_time, ends_after};
+use crate::screens::timetable_groups::{EditorsForm, GroupsForm};
 use crate::screens::timetable_table::{RowSent, TableState};
 use crate::screens::timetables::{day_name, minutes, place, year_of};
 
@@ -273,8 +276,12 @@ pub struct Doing {
     copy_from: RwSignal<String>,
     pub count: Saving,
     pub odd: RwSignal<bool>,
+    pub groups: GroupsForm,
+    pub editors: EditorsForm,
     pub gone: RwSignal<Vec<Gone>>,
     pub delete_failed: RwSignal<Option<String>>,
+    /// Who may change one didn't load.
+    pub who_failed: RwSignal<Option<String>>,
 }
 
 impl Doing {
@@ -288,18 +295,30 @@ impl Doing {
             copy_from: RwSignal::new(String::new()),
             count: Saving::new(),
             odd: RwSignal::new(true),
+            groups: GroupsForm::new(),
+            editors: EditorsForm::new(),
             gone: RwSignal::new(Vec::new()),
             delete_failed: RwSignal::new(None),
+            who_failed: RwSignal::new(None),
         }
     }
     /// Another account signed in: nothing of the last one stays.
     pub fn clear(&self) {
-        for s in [self.class.saving, self.period.saving, self.copy, self.count] {
+        let Picker { open, .. } = self.editors.picker;
+        open.set(false);
+        for s in [
+            self.class.saving,
+            self.period.saving,
+            self.copy,
+            self.count,
+            self.groups.saving,
+        ] {
             s.done(None);
         }
         self.table.clear();
         self.gone.set(Vec::new());
         self.delete_failed.set(None);
+        self.who_failed.set(None);
     }
     pub fn copy_into(&self, of: &Group) {
         self.copy_to.set(of.clone());
@@ -327,6 +346,12 @@ pub struct Acts {
     pub on_count: Callback<bool>,
     /// Deletes it, once the time to undo is over.
     pub on_gone: Callback<Gone>,
+    /// The groups' window, as written.
+    pub on_groups: Callback<()>,
+    /// Asks who may change it, and opens the window.
+    pub on_who: Callback<Group>,
+    /// Those picked, and nobody else, may change it.
+    pub on_editors: Callback<Vec<Reader>>,
     /// A row of the sheet, as typed.
     pub on_row: Callback<RowSent>,
 }

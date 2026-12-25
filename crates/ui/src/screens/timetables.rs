@@ -20,11 +20,14 @@ use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
 use crate::pdf;
 use crate::screens::contacts::{capital, day, joined, not_loaded, offline_line, whole};
-use crate::screens::media_export::save_table;
 use crate::screens::past_years::years_label;
 use crate::screens::shell::{Inspector, on_empty};
+use crate::screens::timetable_groups::{
+    self, GroupSheets, LevelRows, changed_line, group_name, level_line, real,
+};
 use crate::screens::timetable_sheets::{Acts, DRAFT, Doing, Gone, TimetableSheets, show_sample};
 use crate::screens::timetable_table::Table;
+use crate::shared::export::{self, Chosen, ExportForm, ExportRow, ExportWindow};
 use crate::shared::load::Load;
 
 pub type TimetablesState = Load<Book>;
@@ -35,7 +38,7 @@ pub struct Look {
     /// The year's calendar, not the groups.
     pub calendar: RwSignal<bool>,
     pub picked: RwSignal<Option<Group>>,
-    /// The level whose groups show although all are uploaded.
+    /// The level open: its groups show under it, and beside the list while none is picked.
     pub level: RwSignal<Option<String>>,
     /// The year it starts, "2026" for 2026–2027.
     pub year: RwSignal<String>,
@@ -69,6 +72,12 @@ impl Look {
         self.calendar.set(false);
         self.level.set(Some(g.of.level.clone()));
         self.picked.set(Some(g.of.clone()));
+    }
+    /// Opens a level: its groups, and how far each is filled.
+    pub fn open(&self, level: &str) {
+        self.calendar.set(false);
+        self.picked.set(None);
+        self.level.set(Some(level.to_string()));
     }
 }
 
@@ -116,12 +125,16 @@ pub fn place(lang: Lang, g: &Group) -> String {
     }
 }
 
-/// Its address's end: "l3-2".
+/// Its address's end: "l3-2"; "m2-all" for a level without groups.
 pub fn slug(g: &Group) -> String {
-    let said = match &g.group {
+    slugged(&match &g.group {
         Some(n) => format!("{}-{n}", g.level),
-        None => g.level.clone(),
-    };
+        None => format!("{}-all", g.level),
+    })
+}
+
+/// A level's: "l3".
+pub fn slugged(said: &str) -> String {
     said.to_lowercase()
         .chars()
         .map(|c| if c.is_alphanumeric() { c } else { '-' })
@@ -256,57 +269,16 @@ pub fn without(book: &Book, gone: &[Gone]) -> Book {
     b
 }
 
-/// A row of the list: one group, or a level whose three groups or more are all uploaded.
-#[derive(Debug, Clone, PartialEq)]
-enum Row {
-    One(GroupWeek),
-    Level(String, Vec<GroupWeek>),
-}
-
-fn rows(book: &Book, open: Option<&str>) -> Vec<Row> {
-    let mut all: Vec<Row> = Vec::new();
+/// The levels in order, each with its groups.
+fn levels(book: &Book) -> Vec<(String, Vec<GroupWeek>)> {
+    let mut all: Vec<(String, Vec<GroupWeek>)> = Vec::new();
     for g in &book.groups {
-        let level = &g.of.level;
-        let its: Vec<_> = book
-            .groups
-            .iter()
-            .filter(|x| x.of.level == *level)
-            .collect();
-        let whole = its.len() > 2
-            && open != Some(level)
-            && its.iter().all(|x| !x.sessions.is_empty() && !x.gone);
-        if !whole {
-            all.push(Row::One(g.clone()));
-        } else if !all
-            .iter()
-            .any(|r| matches!(r, Row::Level(l, _) if l == level))
-        {
-            all.push(Row::Level(
-                level.clone(),
-                its.into_iter().cloned().collect(),
-            ));
+        match all.iter_mut().find(|(l, _)| *l == g.of.level) {
+            Some((_, its)) => its.push(g.clone()),
+            None => all.push((g.of.level.clone(), vec![g.clone()])),
         }
     }
     all
-}
-
-/// "L1, groups 1 to 6".
-fn level_name(lang: Lang, level: &str, its: &[GroupWeek]) -> String {
-    let name = |g: Option<&GroupWeek>| g.and_then(|g| g.of.group.clone()).unwrap_or_default();
-    let (first, last) = (name(its.first()), name(its.last()));
-    let digits = [&first, &last]
-        .iter()
-        .all(|n| n.chars().all(|c| c.is_ascii_digit()));
-    let mut a = FluentArgs::new();
-    a.set("level", level.to_string());
-    a.set("first", first);
-    a.set("last", last);
-    let key = if digits {
-        "tt-groups"
-    } else {
-        "tt-groups-named"
-    };
-    t(lang, key, Some(&a))
 }
 
 /// Where a day is in the strip, September to July: 0 at its start, 1 at its end.
@@ -364,10 +336,11 @@ fn Strip(periods: Vec<Period>, today: Day) -> impl IntoView {
     let el = NodeRef::<leptos::html::Div>::new();
     let width = RwSignal::new(756.0_f64);
     let measure = move || {
-        if let Some(d) = el.get_untracked()
+        // The frame it waits for may come after the page is left.
+        if let Some(d) = el.try_get_untracked().flatten()
             && d.offset_width() > 0
         {
-            width.set(f64::from(d.offset_width()));
+            let _ = width.try_set(f64::from(d.offset_width()));
         }
     };
     Effect::new(move |_| {
@@ -608,47 +581,73 @@ fn DayList(sessions: Vec<Class>, on_open: Option<Callback<Class>>) -> impl IntoV
     view! { <div class="tt-slots">{all}</div> }.into_any()
 }
 
-fn export_week(lang: Lang, g: &GroupWeek, as_pdf: bool) {
-    let head = |k: &str, w: f64| (t(lang, k, None), w);
-    let odd = g.sessions.iter().any(|c| c.weeks != Weeks::Every);
-    let mut heads = vec![
-        head("tt-day", 0.9),
-        head("tt-from", 0.7),
-        head("tt-to", 0.7),
-        head("tt-subject", 2.2),
-        head("tt-kind", 1.1),
-        head("tt-room", 1.1),
-    ];
-    if odd {
-        heads.push(head("tt-weeks", 1.0));
+/// What can be left out of a week's file, and of the year's.
+const WEEK_PARTS: [&str; 3] = ["tt-kind", "tt-room", "tt-weeks"];
+const YEAR_PARTS: [&str; 2] = ["tt-what", "tt-who"];
+
+fn found(row: &ExportRow, words: &str) -> bool {
+    let text = format!("{} {}", row.title, row.line).to_lowercase();
+    words
+        .to_lowercase()
+        .split_whitespace()
+        .all(|w| text.contains(w))
+}
+
+/// "Sun 08:00 to 09:30, lecture, Amphi B".
+fn session_row(lang: Lang, c: &Class) -> ExportRow {
+    let mut a = FluentArgs::new();
+    a.set("from", c.from.clone());
+    a.set("to", c.to.clone());
+    let when = format!(
+        "{} {}",
+        day_name(lang, c.day),
+        t(lang, "tt-from-to", Some(&a))
+    );
+    let line = class_line(lang, c);
+    ExportRow {
+        id: c.id.clone(),
+        title: c.subject.clone(),
+        line: joined(
+            lang,
+            &[
+                Some(&when),
+                Some(&line).filter(|l| !l.is_empty()).map(|l| l.as_str()),
+            ],
+        ),
     }
-    let cells = g
-        .sessions
-        .iter()
-        .map(|c| {
-            let mut r = vec![
-                day_name(lang, c.day),
-                c.from.clone(),
-                c.to.clone(),
-                c.subject.clone(),
-                c.kind.map(|k| kind_word(lang, k)).unwrap_or_default(),
-                c.room.clone().unwrap_or_default(),
-            ];
-            if odd {
-                r.push(weeks_word(lang, c.weeks));
-            }
-            r
-        })
-        .collect();
-    let table = pdf::Table {
+}
+
+fn week_table(g: &GroupWeek, chosen: &Chosen) -> pdf::Table {
+    let lang = chosen.lang;
+    let its = chosen.of(&g.sessions, |c| c.id.as_str());
+    // Odd or even only where a class is one of them.
+    let odd = chosen.has("tt-weeks") && its.iter().any(|c| c.weeks != Weeks::Every);
+    type Cell = fn(Lang, &Class) -> String;
+    let all: [(bool, &str, f64, Cell); 7] = [
+        (true, "tt-day", 0.9, |l, c| day_name(l, c.day)),
+        (true, "tt-from", 0.7, |_, c| c.from.clone()),
+        (true, "tt-to", 0.7, |_, c| c.to.clone()),
+        (true, "tt-subject", 2.2, |_, c| c.subject.clone()),
+        (chosen.has("tt-kind"), "tt-kind", 1.1, |l, c| {
+            c.kind.map(|k| kind_word(l, k)).unwrap_or_default()
+        }),
+        (chosen.has("tt-room"), "tt-room", 1.1, |_, c| {
+            c.room.clone().unwrap_or_default()
+        }),
+        (odd, "tt-weeks", 1.0, |l, c| weeks_word(l, c.weeks)),
+    ];
+    let on: Vec<_> = all.into_iter().filter(|c| c.0).collect();
+    pdf::Table {
         title: t(lang, "tool-timetables", None),
-        line: place(lang, &g.of).replace(['\u{2068}', '\u{2069}'], ""),
-        heads,
-        rows: cells,
+        line: place(lang, &g.of),
+        heads: on.iter().map(|c| (t(lang, c.1, None), c.2)).collect(),
+        rows: its
+            .iter()
+            .map(|c| on.iter().map(|h| h.3(lang, c)).collect())
+            .collect(),
         rtl: lang == Lang::Ar,
         ..Default::default()
-    };
-    save_table(table, as_pdf);
+    }
 }
 
 /// "Odd" in the sheet; nothing for every week.
@@ -668,41 +667,63 @@ fn kind_key(k: PeriodKind) -> &'static str {
     }
 }
 
-fn export_year(lang: Lang, year: &str, periods: &[Period], today: Day, as_pdf: bool) {
-    let head = |k: &str, w: f64| (t(lang, k, None), w);
-    let cells = periods
-        .iter()
-        .map(|p| {
-            let on = |iso: &str| match as_pdf {
-                true => day(lang, iso, today.year),
-                false => iso.to_string(),
-            };
-            vec![
-                p.name.clone(),
-                on(&p.from),
-                on(&p.to),
-                t(lang, kind_key(p.kind), None),
-                for_whom(lang, p)
-                    .unwrap_or_else(|| t(lang, "tt-everyone", None))
-                    .replace(['\u{2068}', '\u{2069}'], ""),
-            ]
-        })
-        .collect();
-    let table = pdf::Table {
+fn period_row(lang: Lang, p: &Period, today: Day) -> ExportRow {
+    let when = match p.to == p.from {
+        true => day(lang, &p.from, today.year),
+        false => {
+            let mut a = FluentArgs::new();
+            a.set("from", day(lang, &p.from, today.year));
+            a.set("to", day(lang, &p.to, today.year));
+            t(lang, "tt-from-to", Some(&a))
+        }
+    };
+    ExportRow {
+        id: p.id.clone(),
+        title: p.name.clone(),
+        line: joined(lang, &[Some(&when), for_whom(lang, p).as_deref()]),
+    }
+}
+
+fn year_table(year: &str, periods: &[Period], today: Day, chosen: &Chosen) -> pdf::Table {
+    let lang = chosen.lang;
+    let (what, who) = (chosen.has("tt-what"), chosen.has("tt-who"));
+    let on = |iso: &str| match chosen.pdf {
+        true => day(lang, iso, today.year),
+        false => iso.to_string(),
+    };
+    let rows = chosen.of(periods, |p| p.id.as_str()).into_iter().map(|p| {
+        let kind = what.then(|| t(lang, kind_key(p.kind), None));
+        let of = who.then(|| for_whom(lang, p).unwrap_or_else(|| t(lang, "tt-everyone", None)));
+        [
+            Some(p.name.clone()),
+            Some(on(&p.from)),
+            Some(on(&p.to)),
+            kind,
+            of,
+        ]
+        .into_iter()
+        .flatten()
+        .collect()
+    });
+    let heads = [
+        (true, "tt-name", 2.0),
+        (true, "tt-from", 1.0),
+        (true, "tt-to", 1.0),
+        (what, "tt-what", 1.2),
+        (who, "tt-who", 1.0),
+    ];
+    pdf::Table {
         title: t(lang, "tt-calendar", None),
         line: year.parse().map(years_label).unwrap_or_default(),
-        heads: vec![
-            head("tt-name", 2.0),
-            head("tt-from", 1.0),
-            head("tt-to", 1.0),
-            head("tt-what", 1.2),
-            head("tt-who", 1.0),
-        ],
-        rows: cells,
+        heads: heads
+            .iter()
+            .filter(|h| h.0)
+            .map(|h| (t(lang, h.1, None), h.2))
+            .collect(),
+        rows: rows.collect(),
         rtl: lang == Lang::Ar,
         ..Default::default()
-    };
-    save_table(table, as_pdf);
+    }
 }
 
 #[component]
@@ -744,11 +765,30 @@ pub fn Timetables(
         _ => None,
     });
     let edits = Memo::new(move |_| book.with(|b| b.as_ref().is_some_and(|b| b.edit)));
-    let writes = Signal::derive(move || edits.get() && !offline.get());
+    let limited = Memo::new(move |_| book.with(|b| b.as_ref().is_some_and(|b| b.limited)));
     let blocked = move || matches!(state.get(), TimetablesState::Error(c) if c == "A-403");
     let open_one = Memo::new(move |_| {
         let of = picked.get()?;
         book.with(|b| b.as_ref()?.groups.iter().find(|g| g.of == of).cloned())
+    });
+    // This group's week, which someone may have been given alone.
+    let its_edit = Memo::new(move |_| open_one.with(|g| g.as_ref().is_some_and(|g| g.edit)));
+    let writes = Signal::derive(move || {
+        let may = if calendar.get() {
+            edits.get()
+        } else {
+            its_edit.get()
+        };
+        may && !offline.get()
+    });
+    let levels_list = Memo::new(move |_| book.with(|b| b.as_ref().map(levels).unwrap_or_default()));
+    // The level open, while none of its groups is.
+    let open_level = Memo::new(move |_| {
+        if picked.with(Option::is_some) || calendar.get() {
+            return None;
+        }
+        let l = level.get()?;
+        levels_list.with(|all| all.iter().find(|x| x.0 == l).cloned())
     });
     let periods = Memo::new(move |_| {
         book.with(|b| b.as_ref().map(|b| in_year(b, &year.get())))
@@ -787,10 +827,26 @@ pub fn Timetables(
         let has = open_one.with(|g| g.as_ref().is_some_and(|g| !g.sessions.is_empty()));
         let week = !calendar.get();
         let edit = writes.get();
+        if open_level.with(Option::is_some) {
+            return vec![(
+                "tt-who-changes".to_string(),
+                t(lang, "tt-who-changes", None),
+            )];
+        }
+        // Only who changes them all gives one to somebody.
+        let gives =
+            edits.get() && !offline.get() && !open_one.with(|g| g.as_ref().is_none_or(|g| g.gone));
         [
             ("tt-copy", week && edit && others.get()),
-            ("ct-export-pdf", !week || has),
-            ("ct-export-csv", !week || has),
+            ("tt-who-changes", week && gives),
+            (
+                "xp-export",
+                if week {
+                    has
+                } else {
+                    periods.with(|p| !p.is_empty())
+                },
+            ),
             ("tt-delete", week && edit && has),
         ]
         .into_iter()
@@ -798,31 +854,59 @@ pub fn Timetables(
         .map(|(k, _)| (k.to_string(), t(lang, k, None)))
         .collect::<Vec<_>>()
     });
-    let choose = Callback::new(move |v: String| {
-        let lang = ui.lang.get_untracked();
-        let as_pdf = v == "ct-export-pdf";
-        match v.as_str() {
-            "tt-copy" => copy.run(()),
-            "tt-delete" => {
-                if let Some(g) = open_one.get_untracked() {
-                    acts.on_gone.run(Gone::Week(g.of));
-                }
-            }
-            _ if calendar.get_untracked() => {
-                periods
-                    .with_untracked(|p| export_year(lang, &year.get_untracked(), p, today, as_pdf));
-            }
-            _ => {
-                if let Some(g) = open_one.get_untracked() {
-                    export_week(lang, &g, as_pdf);
-                }
+    let export_classes = ExportForm::new("timetable", &WEEK_PARTS);
+    let export_periods = ExportForm::new("year-calendar", &YEAR_PARTS);
+    let class_rows = Signal::derive(move || {
+        let lang = ui.lang.get();
+        let words = export_classes.words.get();
+        open_one.with(|g| {
+            let all = g
+                .iter()
+                .flat_map(|g| &g.sessions)
+                .map(|c| session_row(lang, c));
+            all.filter(|r| found(r, &words)).collect::<Vec<_>>()
+        })
+    });
+    let period_rows = Signal::derive(move || {
+        let lang = ui.lang.get();
+        let words = export_periods.words.get();
+        periods.with(|p| {
+            let all = p.iter().map(|p| period_row(lang, p, today));
+            all.filter(|r| found(r, &words)).collect::<Vec<_>>()
+        })
+    });
+    let make_week = Callback::new(move |c: Chosen| {
+        export::ready(
+            open_one.with_untracked(|g| g.as_ref().map(|g| week_table(g, &c)).unwrap_or_default()),
+        )
+    });
+    let make_year = Callback::new(move |c: Chosen| {
+        export::ready(periods.with_untracked(|p| year_table(&year.get_untracked(), p, today, &c)))
+    });
+    let choose = Callback::new(move |v: String| match v.as_str() {
+        "tt-copy" => copy.run(()),
+        "tt-who-changes" => {
+            let of = open_one.with_untracked(|g| g.as_ref().map(|g| g.of.clone()));
+            let level = || open_level.with_untracked(|l| l.as_ref().map(|l| l.0.clone()));
+            if let Some(of) = of.or_else(|| level().map(|level| Group { level, group: None })) {
+                acts.on_who.run(of);
             }
         }
+        "tt-delete" => {
+            if let Some(g) = open_one.get_untracked() {
+                acts.on_gone.run(Gone::Week(g.of));
+            }
+        }
+        _ if calendar.get_untracked() => export_periods.start(String::new()),
+        _ => export_classes.start(String::new()),
     });
     let options_title = Signal::derive(move || {
         let lang = ui.lang.get();
         if calendar.get() {
             return year.get().parse().map(years_label).unwrap_or_default();
+        }
+        if let Some((l, _)) = open_level.get() {
+            return l;
         }
         open_one.with(|g| g.as_ref().map(|g| place(lang, &g.of)).unwrap_or_default())
     });
@@ -881,6 +965,19 @@ pub fn Timetables(
                 .into_any(),
             );
         }
+        if let Some(code) = doing.who_failed.get() {
+            let mut a = FluentArgs::new();
+            a.set("code", whole(&code));
+            return Some(
+                view! {
+                    <p class="form-message form-message-error t-label-regular" role="alert">
+                        <IconView icon=Icon::Alert size=18 />
+                        <span>{t(lang, "tt-who-failed", Some(&a))}</span>
+                    </p>
+                }
+                .into_any(),
+            );
+        }
         let last = doing.gone.with(|g| g.last().cloned())?;
         let mut a = FluentArgs::new();
         a.set(
@@ -928,17 +1025,15 @@ pub fn Timetables(
             </div>
         }
     };
-    let list = Memo::new(move |_| {
-        let open = level.get();
-        book.with(|b| {
-            b.as_ref()
-                .map(|b| rows(b, open.as_deref()))
-                .unwrap_or_default()
-        })
+    let start_groups = Callback::new(move |_: ()| {
+        if let Some((l, its)) = open_level.get_untracked() {
+            doing.groups.start(&l, &its);
+        }
     });
+    let pick = Callback::new(move |g: GroupWeek| look.pick(&g));
     let group_rows = move || {
         let lang = ui.lang.get();
-        let all = list.get();
+        let all = levels_list.get();
         if all.is_empty() {
             return view! {
                 <StateBlock icon=Icon::Workshop title=tr("tt-no-groups") body=tr("tt-no-groups-body") />
@@ -947,31 +1042,43 @@ pub fn Timetables(
         }
         let all = all
             .into_iter()
-            .map(|r| match r {
-                Row::Level(l, its) => {
-                    let name = level_name(lang, &l, &its);
-                    view! {
-                        <ListRow title=name caption=tr("tt-every-group") end=RowEnd::Chevron
-                            on_click=Callback::new(move |_| level.set(Some(l.clone()))) />
-                    }
-                    .into_any()
-                }
-                Row::One(g) => {
-                    let caption = match &g.changed {
-                        Some(d) => capital(&day(lang, d, today.year)),
-                        None => t(lang, "tt-not-yet", None),
-                    };
-                    let of = g.of.clone();
-                    let on = Signal::derive(move || !phone && picked.with(|p| p.as_ref() == Some(&of)));
-                    view! {
-                        <ListRow title=place(lang, &g.of) caption=caption selected=on end=RowEnd::Chevron
-                            on_click=Callback::new(move |_| look.pick(&g)) />
-                    }
-                    .into_any()
+            .map(|(l, its)| {
+                let line = level_line(lang, &its);
+                let name = l.clone();
+                let on = {
+                    let l = l.clone();
+                    Signal::derive(move || !phone && open_level.with(|o| o.as_ref().is_some_and(|o| o.0 == l)))
+                };
+                // A phone opens the level; the PC has room for its groups under it.
+                let open = !phone && level.with(|o| o.as_ref() == Some(&l)) && real(&its).next().is_some();
+                let under = open.then(|| {
+                    its.into_iter()
+                        .map(|g| {
+                            let of = g.of.clone();
+                            let on = Signal::derive(move || picked.with(|p| p.as_ref() == Some(&of)));
+                            view! {
+                                <div class="tt-under" role="none">
+                                    <ListRow title=group_name(lang, &g.of) caption=changed_line(lang, &g, today) selected=on end=RowEnd::Chevron
+                                        on_click=Callback::new(move |_| pick.run(g.clone())) />
+                                </div>
+                            }
+                        })
+                        .collect_view()
+                });
+                view! {
+                    <ListRow title=name caption=line selected=on end=RowEnd::Chevron
+                        on_click=Callback::new(move |_| look.open(&l)) />
+                    {under}
                 }
             })
             .collect_view();
         view! { <ListCard>{all}</ListCard> }.into_any()
+    };
+    let level_rows = move |level: String, its: Vec<GroupWeek>| {
+        view! {
+            <LevelRows level=level its=its today=today edits=edits.get() offline=offline
+                on_pick=pick on_groups=start_groups />
+        }
     };
     let year_options = Memo::new(move |_| {
         let all = book.with(|b| b.as_ref().map(|b| years(b, today)).unwrap_or_default());
@@ -1021,7 +1128,7 @@ pub fn Timetables(
         let mut a = FluentArgs::new();
         a.set("name", place(lang, g));
         // How to begin is for whoever can.
-        let body = match (edits.get(), others.get()) {
+        let body = match (its_edit.get(), others.get()) {
             (false, _) => String::new(),
             (true, true) => t(lang, "tt-none-body", None),
             (true, false) => t(lang, "tt-none-first", None),
@@ -1079,7 +1186,13 @@ pub fn Timetables(
         view! { {none} {some} }
     };
     let sheets = move || {
-        view! { <TimetableSheets doing=doing acts=acts book=book phone=phone offline=offline today=today /> }
+        view! {
+            <TimetableSheets doing=doing acts=acts book=book phone=phone offline=offline today=today />
+            <ExportWindow form=export_classes rows=class_rows count="tt-sessions" make=make_week />
+            <ExportWindow form=export_periods rows=period_rows count="tt-periods" make=make_year />
+            <GroupSheets form=doing.groups editors=doing.editors phone=phone offline=offline
+                on_save=acts.on_groups on_editors=acts.on_editors />
+        }
     };
 
     if phone {
@@ -1094,7 +1207,7 @@ pub fn Timetables(
                                 <IconButton icon=Icon::Back label=tr("go-back")
                                     on_click=Callback::new(move |_| picked.set(None)) />
                                 <span class="ct-nav-end">
-                                    {move || edits.get().then(|| view! {
+                                    {move || its_edit.get().then(|| view! {
                                         <Button label=tr("ct-add") kind=ButtonKind::Quiet disabled=offline on_click=add />
                                     })}
                                     {more}
@@ -1121,6 +1234,28 @@ pub fn Timetables(
                         }
                         .into_any();
                     }
+                    if let Some((l, its)) = open_level.get() {
+                        let has = real(&its).next().is_some();
+                        return view! {
+                            <div class="auth-nav give-nav ct-nav">
+                                <IconButton icon=Icon::Back label=tr("go-back")
+                                    on_click=Callback::new(move |_| level.set(None)) />
+                                <span class="ct-nav-end">
+                                    {move || (has && edits.get()).then(|| view! {
+                                        <Button label=tr("tt-edit-groups") kind=ButtonKind::Quiet disabled=offline on_click=start_groups />
+                                    })}
+                                    {move || (edits.get() && !offline.get()).then(more)}
+                                </span>
+                            </div>
+                            <div class="ct-page">
+                                <h1 class="t-title tt-name">{l.clone()}</h1>
+                                {offline_note}
+                                {notes}
+                                {level_rows(l, its)}
+                            </div>
+                        }
+                        .into_any();
+                    }
                     view! {
                         <div class="auth-nav give-nav ct-nav">
                             <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
@@ -1134,7 +1269,7 @@ pub fn Timetables(
                         <div class="ct-page">
                             <h1 class="t-large-title">{tr("tool-timetables")}</h1>
                             {offline_note}
-                            <Show when=move || !blocked()>{switcher}</Show>
+                            <Show when=move || !blocked() && !limited.get()>{switcher}</Show>
                             {notes}
                             {move || if !ready.get() {
                                 waiting().into_any()
@@ -1190,6 +1325,24 @@ pub fn Timetables(
                 </Inspector>
             }.into_any());
         }
+        if let Some((l, its)) = open_level.get() {
+            let has = real(&its).next().is_some();
+            return Some(view! {
+                <Inspector>
+                    <div class="ct-pane tt-pane">
+                        {notes}
+                        <div class="tt-top">
+                            <h2 class="t-title">{l.clone()}</h2>
+                            {move || (has && edits.get()).then(|| view! {
+                                <Button label=tr("tt-edit-groups") kind=ButtonKind::Secondary disabled=offline on_click=start_groups />
+                            })}
+                            {move || (edits.get() && !offline.get()).then(more)}
+                        </div>
+                        {level_rows(l, its)}
+                    </div>
+                </Inspector>
+            }.into_any());
+        }
         let (of, empty) = week_of.get()?;
         let name = place(ui.lang.get_untracked(), &of);
         let body = if empty && !sheet.get() {
@@ -1227,11 +1380,11 @@ pub fn Timetables(
                     <div class="tt-top">
                         <h2 class="t-title">{name}</h2>
                         // One word that changes the layout to the other one, as in the photo review.
-                        <Show when=move || !empty || edits.get()>
+                        <Show when=move || !empty || its_edit.get()>
                             <Button label=Signal::derive(move || t(ui.lang.get(), if sheet.get() { "tt-week" } else { "tt-sheet" }, None))
                                 kind=ButtonKind::Quiet on_click=Callback::new(move |_| sheet.update(|s| *s = !*s)) />
                         </Show>
-                        {move || edits.get().then(|| view! {
+                        {move || its_edit.get().then(|| view! {
                             // With nothing yet, adding is the one thing to do.
                             <Button label=tr("tt-add") disabled=offline on_click=add
                                 kind=if empty { ButtonKind::Primary } else { ButtonKind::Secondary } />
@@ -1248,7 +1401,7 @@ pub fn Timetables(
             <section class="list-pane ct-list tt-list">
                 <h1 class="t-title">{tr("tool-timetables")}</h1>
                 {offline_note}
-                <Show when=move || !blocked()>{switcher}</Show>
+                <Show when=move || !blocked() && !limited.get()>{switcher}</Show>
                 {move || if !ready.get() {
                     waiting().into_any()
                 } else if calendar.get() {
@@ -1382,6 +1535,8 @@ fn sample(lang: Lang, calendar: bool) -> Book {
             group: Some(group.into()),
         },
         gone: false,
+        edit: true,
+        people: Some(23),
         changed: changed.map(String::from),
         sessions: if changed.is_some() {
             week.clone()
@@ -1506,6 +1661,7 @@ fn sample(lang: Lang, calendar: bool) -> Book {
     });
     Book {
         edit: true,
+        limited: false,
         odd_from: "2026-08-29".into(),
         groups,
         periods,
@@ -1550,16 +1706,74 @@ pub fn TimetablesPreview(state: String) -> impl IntoView {
     }
     if is(&["readonly", "readonlysheet"]) {
         book.edit = false;
+        book.groups.iter_mut().for_each(|g| g.edit = false);
+    }
+    if is(&["limited"]) {
+        book.edit = false;
+        book.limited = true;
+        book.groups.retain(|g| g.of.level == "L3");
+        for g in &mut book.groups {
+            g.people = None;
+        }
+    }
+    let levels_shown = is(&[
+        "level",
+        "leveloptions",
+        "nolevelgroups",
+        "groups",
+        "groupsfirst",
+        "groupsremove",
+        "groupsnotsaved",
+        "groupname",
+        "grouptaken",
+        "editors",
+        "editorslevel",
+    ]);
+    if levels_shown {
+        // Two of L1's six aren't filled, and L2 has no groups (1200:102483, 1200:202424).
+        for (i, g) in book
+            .groups
+            .iter_mut()
+            .filter(|g| g.of.level == "L1")
+            .enumerate()
+        {
+            g.people = Some([23, 25, 24, 22, 24, 0][i % 6]);
+            if i > 3 {
+                g.changed = None;
+                g.sessions.clear();
+            }
+        }
+        let mut l2 = book
+            .groups
+            .iter()
+            .position(|g| g.of.level == "L2")
+            .map(|i| book.groups[i].clone());
+        if let Some(g) = &mut l2 {
+            g.of.group = None;
+            g.people = Some(48);
+        }
+        let at = book
+            .groups
+            .iter()
+            .position(|g| g.of.level == "L2")
+            .unwrap_or(0);
+        book.groups.retain(|g| g.of.level != "L2");
+        book.groups.splice(at..at, l2);
     }
     if is(&["nogroups"]) {
         book.groups.clear();
     }
     let list = is(&["full", "offline", "readonly"]) && !pc;
-    if !calendar && !list && !is(&["loading", "error", "blocked", "nogroups"]) {
+    if levels_shown {
+        look.open(if is(&["nolevelgroups", "groupsfirst"]) {
+            "L2"
+        } else {
+            "L1"
+        });
+    } else if !calendar && !list && !is(&["loading", "error", "blocked", "nogroups"]) {
         let g = if is(&["empty"]) { &empty } else { &full };
         if let Some(g) = g {
             look.pick(g);
-            look.level.set(None);
         }
     }
     if let Some(g) = &full {
@@ -1586,6 +1800,13 @@ pub fn TimetablesPreview(state: String) -> impl IntoView {
         doing.gone.set(vec![Gone::Period(p.clone())]);
     }
     show_sample(lang, doing, &book, &state);
+    let l1: Vec<_> = book
+        .groups
+        .iter()
+        .filter(|g| g.of.level == "L1")
+        .cloned()
+        .collect();
+    timetable_groups::show_sample(doing.groups, doing.editors, lang, &l1, &state);
     let offline = is(&["offline"]);
     let shown = match state.as_str() {
         "loading" => TimetablesState::Loading,
@@ -1597,6 +1818,9 @@ pub fn TimetablesPreview(state: String) -> impl IntoView {
     let acts = Acts {
         on_class: nothing,
         on_period: nothing,
+        on_groups: nothing,
+        on_who: Callback::new(|_| ()),
+        on_editors: Callback::new(|_| ()),
         on_copy: Callback::new(|_| ()),
         on_count: Callback::new(|_| ()),
         on_gone: Callback::new(|_| ()),
@@ -1654,15 +1878,46 @@ mod tests {
     }
 
     #[test]
-    fn a_level_shows_its_groups_until_all_are_uploaded() {
+    fn groups_are_under_their_level() {
         let book = sample(Lang::En, false);
-        assert_eq!(rows(&book, None).len(), 1 + 6);
-        // Opened, each of its groups has a row.
-        assert_eq!(rows(&book, Some("L1")).len(), 6 + 6);
-        let name =
-            |lang| level_name(lang, "L1", &book.groups[..6]).replace(['\u{2068}', '\u{2069}'], "");
-        assert_eq!(name(Lang::En), "L1, groups 1 to 6");
-        assert_eq!(name(Lang::Fr), "L1, groupes 1 à 6");
+        let all = levels(&book);
+        let names: Vec<_> = all.iter().map(|l| (l.0.as_str(), l.1.len())).collect();
+        assert_eq!(names[0], ("L1", 6));
+        assert_eq!(names.iter().map(|l| l.1).sum::<usize>(), book.groups.len());
+        assert_eq!(slug(&book.groups[1].of), "l1-2");
+        let everyone = Group {
+            level: "M2".into(),
+            group: None,
+        };
+        // A level's own page and its one week don't share an address.
+        assert_eq!(
+            (slugged("M2"), slug(&everyone)),
+            ("m2".into(), "m2-all".into())
+        );
+    }
+
+    #[test]
+    fn the_file_has_what_is_ticked() {
+        let book = sample(Lang::En, true);
+        let g = book.groups.iter().find(|g| !g.sessions.is_empty()).unwrap();
+        let mut some = Chosen::sample(&["tt-room", "tt-weeks"]);
+        some.ids = g.sessions.iter().map(|c| c.id.clone()).collect();
+        let table = week_table(g, &some);
+        assert_eq!(table.rows.len(), g.sessions.len());
+        let heads: Vec<_> = table.heads.iter().map(|h| h.0.as_str()).collect();
+        assert!(!heads.contains(&"Kind") && heads.contains(&"Room"));
+        assert!(table.rows.iter().all(|r| r.len() == heads.len()));
+        some.ids.truncate(1);
+        assert_eq!(week_table(g, &some).rows.len(), 1);
+        let mut year = Chosen::sample(&["tt-who"]);
+        year.ids = vec!["winter".into()];
+        let table = year_table("2026", &book.periods, d("2026-12-15"), &year);
+        assert_eq!(
+            (table.rows.len(), table.heads.len(), table.rows[0].len()),
+            (1, 4, 4)
+        );
+        let row = session_row(Lang::En, &g.sessions[0]);
+        assert!(found(&row, "") && found(&row, &row.title.to_uppercase()) && !found(&row, "zzz"));
     }
 
     #[test]

@@ -471,7 +471,8 @@ pub fn Table(
             move || {
                 use wasm_bindgen::JsCast;
                 if let Some(el) = root
-                    .get_untracked()
+                    .try_get_untracked()
+                    .flatten()
                     .and_then(|r| {
                         r.query_selector(&format!("[data-row=\"{key}\"] [data-cell=\"{cell}\"]"))
                             .ok()

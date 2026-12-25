@@ -1168,6 +1168,12 @@ pub fn ShareSheet(
     /// What they are picked for, when it isn't sharing (P7.11).
     #[prop(default = "ct-shared")]
     heading: &'static str,
+    /// Under the heading: what it is for, and who has it another way (P7.09).
+    #[prop(optional, into)]
+    note: Signal<Option<String>>,
+    /// That it wasn't saved, with `$code`.
+    #[prop(default = "ct-not-shared")]
+    not_done: &'static str,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |id: &'static str| Signal::derive(move || t(ui.lang.get(), id, None));
@@ -1260,7 +1266,7 @@ pub fn ShareSheet(
         Some(view! {
             <p class="form-message form-message-error t-label-regular" role="alert">
                 <IconView icon=Icon::Alert size=18 />
-                <span>{t(ui.lang.get(), "ct-not-shared", Some(&a))}</span>
+                <span>{t(ui.lang.get(), not_done, Some(&a))}</span>
             </p>
         })
     };
@@ -1274,7 +1280,8 @@ pub fn ShareSheet(
             }.into_any())>
             <div class="ct-sheet">
                 {failed}
-                <TextField label=tr("ct-find-reader") value=picker.finder.words autocomplete="off" />
+                {move || note.get().map(|n| view! { <p class="tt-says t-body">{n}</p> })}
+                <TextField label=Signal::derive(move || t(ui.lang.get(), if titles.with(Vec::is_empty) { "ct-find-person" } else { "ct-find-reader" }, None)) value=picker.finder.words autocomplete="off" />
                 {rows}
             </div>
         </Sheet>

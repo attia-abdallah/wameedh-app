@@ -142,13 +142,16 @@ const ANSWERS = {
     { id: 'k2', title: 'Material we asked for', followed: false, day: '2026-10-04', by: 'Amina Belkacem' },
     { id: 'k3', title: 'Hall for the open day', followed: true, day: '2025-11-10', status: 'accepted', updates: [{ by: 'Test Admin', on: '2025-11-12', at: '10:00', status: 'accepted', body: 'Until 18:00', scans: [{ id: 's3', name: 'answer.jpg', mime: 'image/jpeg' }] }] }] },
   save_paper: 'k1', update_paper: null,
-  timetables_book: { edit: true, odd_from: '2026-08-29', groups: [
-    { level: 'L3', group: '1', changed: '2026-10-04', sessions: [{ id: 't1', day: 1, from: '08:00', to: '09:30', subject: 'Signals', kind: 'tutorial', room: 'A12', weeks: 'every' }, { id: 't2', day: 2, from: '09:40', to: '12:50', subject: 'Microcontrollers', kind: 'lab', room: 'Lab 2', weeks: 'odd' }] },
-    { level: 'L3', group: '2', sessions: [] }, { level: 'M1', group: 'automation', changed: '2026-10-05', sessions: [{ id: 't3', day: 3, from: '13:00', to: '14:30', subject: 'Maths 3', weeks: 'every' }] }],
+  timetables_book: { edit: true, odd_from: '2026-08-29', groups: [{ level: 'L1', edit: true, people: 40, sessions: [] },
+    { level: 'L3', group: '1', edit: true, people: 23, changed: '2026-10-04', sessions: [{ id: 't1', day: 1, from: '08:00', to: '09:30', subject: 'Signals', kind: 'tutorial', room: 'A12', weeks: 'every' }, { id: 't2', day: 2, from: '09:40', to: '12:50', subject: 'Microcontrollers', kind: 'lab', room: 'Lab 2', weeks: 'odd' }] },
+    { level: 'L3', group: '2', edit: true, people: 0, sessions: [] }, { level: 'M1', group: 'automation', edit: true, people: 9, changed: '2026-10-05', sessions: [{ id: 't3', day: 3, from: '13:00', to: '14:30', subject: 'Maths 3', weeks: 'every' }] }],
     periods: [{ id: 'y1', name: 'Winter holidays', from: '2026-12-18', to: '2027-01-02', kind: 'none' }, { id: 'y2', name: 'Ramadan', from: '2027-02-08', to: '2027-03-09', kind: 'mark', about: true, level: 'L3' }] },
   save_timetable_session: 't9', delete_timetable_session: null, copy_timetable: null, save_year_period: 'y9', delete_year_period: null, set_week_odd: null,
+  save_level_groups: null, timetable_editors_of: [{ id: 'u2', name: 'Amina Belkacem', username: 'amina' }, { id: 'u3', name: 'Rayan Haddad', level: true }], set_timetable_editors: null,
+  group_subjects: [{ level: 'L2', group: '1', sessions: [{ id: 't8', day: 1, from: '13:00', to: '14:30', subject: 'Electromagnetism', kind: 'lecture', weeks: 'every' }] }], take_out_subject: 's9', add_subjects: null, undo_own_subject: null,
   schedule_week: { week: '2026-12-05', level: 'L3', group: '2', edit: true, known: true, periods: [],
-    pieces: [{ day: 1, from: '08:00', to: '09:30', state: 'class', subject: 'Signals', kind: 'lecture', room: 'Amphi B' },
+    out: [{ id: 's1', subject: 'Circuits' }], added: [{ id: 's2', level: 'L2', group: '1', subject: 'Maths 2', kind: 'lecture' }],
+    pieces: [{ day: 2, from: '08:00', to: '09:30', state: 'class', subject: 'Maths 2', kind: 'lecture', level: 'L2', group: '1' }, { day: 1, from: '08:00', to: '09:30', state: 'class', subject: 'Signals', kind: 'lecture', room: 'Amphi B' },
       { day: 3, from: '15:00', to: '17:00', state: 'away', label: 'Driving lessons', own: 'o1', every: true }],
     times: [{ id: 'o1', day: 3, from: '15:00', to: '17:00', kind: 'away', every: true, label: 'Driving lessons' }] },
   save_own_time: 'o9', delete_own_time: null,
@@ -170,7 +173,7 @@ const ANSWERS = {
 const SESSION = { access_token: 'sample', refresh_token: 'sample', expires_at: new Date(2026, 11, 7, 11, 0, 0).getTime() / 1000, user: { id: 'u1', email: 'test@example.test' } };
 const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'inbox/n1', 'inbox/n3', 'me', 'me/tickets', 'me/pictures', 'me/pictures/p1', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
   'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'workshop-management/w1/manage', 'workshop-management/w1/applications', 'workshop-management/w1/results', 'workshop-management/w1/groups', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
-  'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'secretary', 'secretary/k2', 'secretary/k3', 'timetables', 'timetables/l3-1', 'timetables/l3-2', 'timetables/year', 'timetables/free', 'me/schedule', 'logistics', 'logistics/i1', 'logistics/categories', 'logistics/loans', 'logistics/file', 'logistics/components', 'club/components', 'club/components/manage', 'logistics/borrower/b1', 'me/loans', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
+  'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'secretary', 'secretary/k2', 'secretary/k3', 'timetables', 'timetables/l1', 'timetables/l1-all', 'timetables/l3', 'timetables/l3-1', 'timetables/l3-2', 'timetables/year', 'timetables/free', 'me/schedule', 'logistics', 'logistics/i1', 'logistics/categories', 'logistics/loans', 'logistics/file', 'logistics/components', 'club/components', 'club/components/manage', 'logistics/borrower/b1', 'me/loans', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
 
 // The addresses that open another page on purpose. Any other that does fails the test: signed
 // out by mistake, every address shows Workshops and nothing looks wrong.

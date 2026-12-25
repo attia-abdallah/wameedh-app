@@ -221,7 +221,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#contacts-", "full") {
         return shown(view! { <crate::screens::contacts::ContactsPreview state=state /> });
     }
-    // address: #timetables-{full,sheet,typing,badrow,options,readonly,readonlysheet,offline,empty,nogroups,loading,error,blocked,notsaved,deleted,weekdeleted,notdeleted,session,nosubject,sessionend,sessionnotsaved,change,copy,year,yearoptions,nodates,perioddeleted,period,noname,changeperiod,oddeven,group}[-ar|-fr][-day][-phone] | P7.09 Timetables and year calendar | Figma's group and year (293:40327); on a phone the first ones are the list | lang day phone
+    // address: #timetables-{full,sheet,typing,badrow,options,readonly,readonlysheet,offline,empty,nogroups,loading,error,blocked,notsaved,deleted,weekdeleted,notdeleted,session,nosubject,sessionend,sessionnotsaved,change,copy,year,yearoptions,nodates,perioddeleted,period,noname,changeperiod,oddeven,group,level,leveloptions,nolevelgroups,groups,groupsfirst,groupsremove,groupsnotsaved,groupname,grouptaken,editors,editorslevel,limited}[-ar|-fr][-day][-phone] | P7.09 Timetables and year calendar | Figma's group and year (293:40327); on a phone the first ones are the list | lang day phone
     if let Some(state) = asked.state("#timetables-", "full") {
         return shown(view! { <crate::screens::timetables::TimetablesPreview state=state /> });
     }
@@ -303,7 +303,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#my-pictures-", "full") {
         return shown(view! { <crate::screens::my_pictures::MyPicturesPreview state=state /> });
     }
-    // address: #schedule-{full,week,none,offline,notsaved,loading,error,exams,holiday,notyet,nogroup,removed,time,class,add,times,sheetnotsaved}[-ar|-fr][-day][-phone] | P7.10 My schedule | Figma's week (294:42208), now 13:20 on Tue 15 Dec | lang day phone
+    // address: #schedule-{full,week,none,offline,notsaved,loading,error,exams,holiday,notyet,nogroup,removed,time,class,add,times,sheetnotsaved,menu,subject,subjectnone,subjectloading,subjecterror,subjectnotsaved,changed,notchanged,taken,mixed}[-ar|-fr][-day][-phone] | P7.10 My schedule | Figma's week (294:42208), now 13:20 on Tue 15 Dec | lang day phone
     if let Some(state) = asked.state("#schedule-", "full") {
         return shown(view! { <crate::screens::schedule::SchedulePreview state=state /> });
     }

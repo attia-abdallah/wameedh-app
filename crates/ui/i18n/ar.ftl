@@ -2378,6 +2378,7 @@ ct-your-note = ملاحظتك، { $day }
 ct-remove = إزالة { $name }
 ct-nobody = لا أحد
 ct-find-reader = الاسم أو اسم المستخدم أو رقم التسجيل أو اللقب
+ct-find-person = الاسم أو اسم المستخدم أو رقم الطالب
 ct-everyone = كل من يحمل هذا اللقب
 ct-find-group = ابحث عن مجموعة أو أضفها
 ct-new-group = أضف «{ $name }»
@@ -2912,9 +2913,6 @@ tt-options = خيارات
 tt-loading = جداول التوقيت قيد التحميل
 tt-error = لم تُحمَّل جداول التوقيت
 tt-blocked = جداول التوقيت ليست لك
-tt-groups = { $level }، الأفواج من { $first } إلى { $last }
-tt-groups-named = { $level }، من { $first } إلى { $last }
-tt-every-group = كل الأفواج مرفوعة
 tt-not-yet = لم يُضف بعد
 tt-no-groups = لا مستويات بعد
 tt-no-groups-body = تتبع جداول التوقيت المستويات والأفواج الموجودة في الأشخاص، أسئلة الملف الشخصي.
@@ -2987,6 +2985,58 @@ tt-this-week = هذا الأسبوع
 tt-odd = فردي
 tt-even = زوجي
 tt-counted = تُحسب الأسابيع الأخرى انطلاقًا منه.
+tt-level-none = لا أفواج بعد
+tt-level-none-body = لكل من في { $level } الجدول نفسه. عندما تضيف الأفواج، يحدد كل شخص فوجه في ملفه.
+tt-level-none-read = لكل من في { $level } الجدول نفسه.
+tt-level-filled = الأفواج المملوءة: { $n } من { $all }
+tt-group-n = الفوج { $group }
+tt-everyone-in = كل من في { $level }
+tt-sessions = 
+    { $n ->
+        [one] حصة واحدة
+        [two] حصتان
+        [few] { $n } حصص
+       *[other] { $n } حصة
+    }
+tt-people = 
+    { $n ->
+        [0] لا أحد بعد
+        [one] شخص واحد
+        [two] شخصان
+        [few] { $n } أشخاص
+       *[other] { $n } شخصًا
+    }
+tt-periods =
+    { $n ->
+        [one] تاريخ واحد
+        [two] تاريخان
+        [few] { $n } تواريخ
+       *[other] { $n } تاريخًا
+    }
+tt-no-sessions = لا حصص
+tt-edit-groups = تعديل الأفواج
+tt-add-groups = أضف أفواجًا
+tt-groups-of = أفواج { $level }
+tt-groups-same = يختار الناس من هذه القائمة نفسها في ملفاتهم.
+tt-add-group = أضف فوجًا
+tt-group-new = جديد
+tt-group-name = سمِّ الفوج
+tt-name-taken = لفوج آخر هذا الاسم
+tt-name-long = 40 حرفًا على الأكثر
+tt-remove-group = إزالة { $name }
+tt-remove-people = في { $name } { $people }. سيُطلب منهم تحديد فوجهم من جديد.
+tt-remove-sessions = يذهب معه جدول { $name }، { $sessions }.
+tt-remove-both = في { $name } { $people }، و{ $sessions }. سيُطلب منهم تحديد فوجهم من جديد، ويذهب جدوله.
+tt-remove-it = أزله
+tt-keep-it = أبقه
+tt-groups-moved = تغيّرت الأفواج في الأثناء، أو انضم أشخاص إلى فوج تزيله. أغلق النافذة وافتحها من جديد.
+tt-groups-leave = المغادرة دون حفظ الأفواج؟
+tt-groups-stay = متابعة التعديل
+tt-who-changes = من يمكنه تعديله
+tt-who-group = جدول { $name } فقط، لمن ليست لديهم الصلاحية.
+tt-who-level = كل أفواج { $level }، لمن ليست لديهم الصلاحية.
+tt-who-inherited = لكل { $level } أصلًا: { $names }.
+tt-who-failed = لم تُحمَّل القائمة. أعد المحاولة. الخطأ { $code }
 
 # P7.10 جدولي
 sch-title = جدولي
@@ -3021,6 +3071,24 @@ sch-not-saved = لم يُحفظ.
 sch-again = حاول مجددًا
 sch-loading = جدولك قيد التحميل
 sch-error = لم يُحمّل جدولك
+sch-my-time = وقت خاص بي
+sch-add-subject = مادة من فوج آخر
+sch-add-subject-body = لمادة تعيدها أو تدرسها مع فوج آخر. لا يتغيّر إلا أسبوعك.
+sch-changed = ما غيّرته
+sch-level = المستوى
+sch-group = الفوج
+sch-meets = في وقت { $names }
+sch-all-added = كل مواد { $name } في أسبوعك
+sch-with = مع { $name }
+sch-take-for-good = أزل { $name } نهائيًا
+sch-taken = خرجت { $name } من أسبوعك.
+sch-is-out = أزيلت من أسبوعك
+sch-is-from = من { $name }
+sch-put-back = أعدها
+sch-take-out = أزلها
+sch-not-changed = لم يتغيّر شيء. أعد المحاولة. الخطأ { $code }
+sch-subjects-loading = المواد قيد التحميل
+sch-subjects-error = لم تُحمَّل المواد
 
 # P7.11 Who’s free
 free-title = من المتاح

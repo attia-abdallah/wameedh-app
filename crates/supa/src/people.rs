@@ -28,6 +28,9 @@ pub struct MyPowers {
     /// Reads or writes a group of contacts, or was shared one: Contacts shows, power or not.
     #[serde(default)]
     pub contacts: bool,
+    /// Changes some of the timetables: Timetables shows, power or not.
+    #[serde(default)]
+    pub timetables: bool,
     #[serde(default)]
     pub powers: BTreeMap<String, Parts>,
 }
@@ -54,6 +57,7 @@ impl MyPowers {
         self.app_admin
             || self.asked
             || self.contacts
+            || self.timetables
             || self.powers.values().any(|p| p.view || p.edit)
     }
     /// May open People: sees people, or gives titles and powers (same rule as the

@@ -2320,6 +2320,7 @@ ct-your-note = Ta note, { $day }
 ct-remove = Retirer { $name }
 ct-nobody = Personne
 ct-find-reader = Nom, nom d’utilisateur, matricule ou titre
+ct-find-person = Nom, nom d’utilisateur ou numéro d’étudiant
 ct-everyone = Tous les titulaires
 ct-find-group = Trouver ou ajouter un groupe
 ct-new-group = Ajouter « { $name } »
@@ -2914,9 +2915,6 @@ tt-options = Options
 tt-loading = Les emplois du temps se chargent
 tt-error = Les emplois du temps ne se sont pas chargés
 tt-blocked = Les emplois du temps ne sont pas pour toi
-tt-groups = { $level }, groupes { $first } à { $last }
-tt-groups-named = { $level }, de { $first } à { $last }
-tt-every-group = Tous les groupes ajoutés
 tt-not-yet = Pas encore ajouté
 tt-no-groups = Pas encore de niveaux
 tt-no-groups-body = Les emplois du temps suivent les niveaux et les groupes de Personnes, Questions du profil.
@@ -2989,6 +2987,56 @@ tt-this-week = Cette semaine est
 tt-odd = Impaire
 tt-even = Paire
 tt-counted = Les autres semaines sont comptées à partir d’elle.
+tt-level-none = Pas encore de groupes
+tt-level-none-body = Tout le monde en { $level } a le même emploi du temps. Quand il y aura des groupes, chacun dira le sien dans son profil.
+tt-level-none-read = Tout le monde en { $level } a le même emploi du temps.
+tt-level-filled = 
+    { $n ->
+        [one] { $n } groupe sur { $all } rempli
+       *[other] { $n } groupes sur { $all } remplis
+    }
+tt-group-n = Groupe { $group }
+tt-everyone-in = Tout le monde en { $level }
+tt-sessions = 
+    { $n ->
+        [one] { $n } séance
+       *[other] { $n } séances
+    }
+tt-people = 
+    { $n ->
+        [0] personne pour l’instant
+        [one] { $n } personne
+       *[other] { $n } personnes
+    }
+tt-periods =
+    { $n ->
+        [one] { $n } date
+       *[other] { $n } dates
+    }
+tt-no-sessions = aucune séance
+tt-edit-groups = Modifier les groupes
+tt-add-groups = Ajouter des groupes
+tt-groups-of = Groupes de { $level }
+tt-groups-same = Chacun choisit dans cette même liste dans son profil.
+tt-add-group = Ajouter un groupe
+tt-group-new = Nouveau
+tt-group-name = Nommer le groupe
+tt-name-taken = Un autre groupe porte ce nom
+tt-name-long = 40 lettres au plus
+tt-remove-group = Retirer { $name }
+tt-remove-people = { $people } dans { $name }. On leur redemandera leur groupe.
+tt-remove-sessions = L’emploi du temps de { $name } part avec, { $sessions }.
+tt-remove-both = { $people } dans { $name }, et { $sessions }. On leur redemandera leur groupe, et son emploi du temps part.
+tt-remove-it = Le retirer
+tt-keep-it = Le garder
+tt-groups-moved = Les groupes ont changé entre-temps, ou des personnes ont rejoint un groupe retiré. Fermez et rouvrez.
+tt-groups-leave = Quitter sans enregistrer les groupes ?
+tt-groups-stay = Continuer
+tt-who-changes = Qui peut le modifier
+tt-who-group = Seulement l’emploi du temps de { $name }, pour ceux qui n’ont pas ce pouvoir.
+tt-who-level = Tous les groupes de { $level }, pour ceux qui n’ont pas ce pouvoir.
+tt-who-inherited = Déjà pour tout { $level } : { $names }.
+tt-who-failed = La liste n’a pas chargé. Réessayez. Erreur { $code }
 
 # P7.10 Mon emploi du temps
 sch-title = Mon emploi du temps
@@ -3023,6 +3071,24 @@ sch-not-saved = Non enregistré.
 sch-again = Réessaie
 sch-loading = Ton emploi du temps se charge
 sch-error = Ton emploi du temps ne s’est pas chargé
+sch-my-time = Un moment à moi
+sch-add-subject = Une matière d’un autre groupe
+sch-add-subject-body = Pour une matière à refaire, ou suivie avec un autre groupe. Seule votre semaine change.
+sch-changed = Ce que j’ai changé
+sch-level = Niveau
+sch-group = Groupe
+sch-meets = En même temps que { $names }
+sch-all-added = Toutes les matières de { $name } sont dans votre semaine
+sch-with = Avec { $name }
+sch-take-for-good = Retirer { $name } pour de bon
+sch-taken = { $name } n’est plus dans votre semaine.
+sch-is-out = Retirée de votre semaine
+sch-is-from = De { $name }
+sch-put-back = Remettre
+sch-take-out = Retirer
+sch-not-changed = Rien n’a changé. Réessayez. Erreur { $code }
+sch-subjects-loading = Les matières se chargent
+sch-subjects-error = Les matières n’ont pas chargé
 
 # P7.11 Who’s free
 free-title = Qui est libre
