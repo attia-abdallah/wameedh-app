@@ -10,6 +10,7 @@ use super::people;
 use super::workshops;
 use super::{Nav, Route, Sections};
 use crate::addresses::Place;
+use crate::screens::inbox::Opens;
 use crate::screens::media::{MediaState, MediaView};
 use crate::screens::shell::{TabId, Tool, is_web};
 use crate::screens::workshop_page::PageState as WpgState;
@@ -80,6 +81,7 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
     let editor::Section {
         open_editor,
         we_open,
+        we_first,
         wm_archive,
         ..
     } = all.editor;
@@ -87,6 +89,8 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
         (all.applications, all.managed, all.results, all.groups);
     let account_pages::Section { open_edit, .. } = all.account_pages;
     let my_pictures = all.my_pictures;
+    let schedule = all.schedule;
+    let inbox = all.inbox;
     let web = is_web();
     let address = move || window().location().pathname().unwrap_or_default();
     // An address waiting for its account, its powers or Media's albums.
@@ -109,6 +113,11 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
             Route::Tickets => Place::Tickets,
             Route::MyLoans => Place::MyLoans,
             Route::MyPictures => pi.open.get().map_or(Place::MyPictures, Place::MyPicture),
+            Route::MySchedule => Place::MySchedule,
+            Route::Inbox => match inbox.open.get() {
+                Some(id) if !pc.get() => Place::Note(id),
+                _ => Place::Section("inbox"),
+            },
             Route::Search => Place::Search,
             Route::Tabs => {
                 let on_pc = pc.get();
@@ -243,7 +252,11 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
             "workshops" => (TabId::Workshops, None),
             "projects" => (TabId::Projects, None),
             "club" => (TabId::Club, None),
-            "me" | "inbox" => (TabId::Me, None),
+            "me" => (TabId::Me, None),
+            "inbox" => {
+                route.set(Route::Inbox);
+                return None;
+            }
             "settings" => {
                 route.set(Route::Settings);
                 return None;
@@ -276,6 +289,7 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
             Place::Section(key) => key,
             Place::Workshop(_) | Place::WorkshopPictures(_) => "workshops",
             Place::Profile(_) | Place::Components | Place::ComponentsManage => "club",
+            Place::Note(_) => "inbox",
             p => p.tool().map_or("me", Tool::key),
         };
         let routed = match &place {
@@ -337,6 +351,9 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                                     managed.open_for.run(None);
                                 }
                                 timetables.go.run(place.clone());
+                                if place == Place::Section("inbox") {
+                                    inbox.close.run(());
+                                }
                                 if !matches!(place, Place::Draft(_)) {
                                     we_open.set(None);
                                     wm_archive.set(place == Place::WorkshopArchive);
@@ -414,6 +431,8 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                                     Place::MyLoans => all.my_loans.open.run(()),
                                     Place::MyPictures => my_pictures.open.run(()),
                                     Place::MyPicture(id) => my_pictures.open_one.run(id),
+                                    Place::MySchedule => schedule.open.run(()),
+                                    Place::Note(id) => inbox.pick.run(id),
                                     Place::EditMe => open_edit.run(()),
                                     Place::Upload => open_mu.run(()),
                                     Place::Review => open_rv.run((None, None)),
@@ -434,6 +453,41 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
             std::time::Duration::from_millis(300),
         );
     };
+    // A note's button: its workshop, the reader's own application, or the part to fill. Back
+    // comes back to the note.
+    Effect::new(move |_| {
+        let Some(to) = inbox.asked.get() else {
+            return;
+        };
+        inbox.asked.set(None);
+        let (place, part) = match to {
+            Opens::Workshop(id) => (Place::Workshop(id), None),
+            Opens::Status(id) => {
+                all.workshops.wpg_ask_status.set_value(true);
+                // Read again: the answer is newer than the page.
+                wpg_open.set(None);
+                (Place::Workshop(id), None)
+            }
+            // To connect once merged with phase 2: `reminders.answer.run(session)`, the
+            // answer sheet (P2.11), instead of the workshop.
+            Opens::Answer { workshop, .. } => (Place::Workshop(workshop), None),
+            Opens::Part { workshop, part } => (Place::Draft(workshop), Some(part)),
+        };
+        if web {
+            write_address(&place.path(), true);
+        }
+        if let Some(tool) = place.tool()
+            && !manage_tools.with_untracked(|l| l.contains(&tool))
+        {
+            lost.set(true);
+            return;
+        }
+        we_first.set_value(
+            part.as_deref()
+                .and_then(crate::screens::workshop_editor::opening),
+        );
+        open_place(place);
+    });
     let go_to = move |path: &str| {
         lost.set(false);
         wanted.set(None);

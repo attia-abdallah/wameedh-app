@@ -2927,6 +2927,151 @@ tt-odd = Odd
 tt-even = Even
 tt-counted = The other weeks are counted from it.
 
+# P7.10 My schedule
+sch-title = My schedule
+sch-change = Change
+sch-day = Day
+sch-week = Week
+sch-now-week = This week
+sch-week-of = Week of { $day }
+sch-drag = Drag on an empty time to add one of yours.
+sch-away = Not available
+sch-in-class = In class
+sch-free = Free
+sch-your-every = Every week, your change
+sch-your-week = This week, your change
+sch-now-until = Now, until { $to }
+sch-now = Now
+sch-next = Next, { $from } to { $to }
+sch-next-from = Next, from { $from }
+sch-rest = Nothing else today
+sch-dashed = Dashed: your own times.
+sch-until = { $name }, until { $day }
+sch-not-yet = The timetable of { $name } isn’t in the app yet
+sch-no-group = We don’t know your group yet
+sch-no-group-body = Add your level and group to your profile and your class timetable appears here. You can also add your own times.
+sch-add-group = Add my group
+sch-you-are = You are
+sch-label = What it is, only you see it
+sch-this-week = Only this week
+sch-remove = Remove
+sch-removed = { $name } removed.
+sch-not-saved = Not saved.
+sch-again = Try again
+sch-loading = Your schedule is loading
+sch-error = Your schedule didn’t load
+
+# P7.11 Who’s free
+free-title = Who’s free
+free-time = A time
+free-person = A person
+free-find = Find a time
+free-week = The week
+free-week-field = Week
+free-now = Now
+free-who = Who
+free-everyone = Everyone with a title
+free-free = Free, { $n }
+free-in-class = In class, { $n }
+free-away = Not available, { $n }
+free-unknown = No timetable, { $n }
+free-until = Until { $to }
+free-in-a-class = In class
+free-not-available = not available
+free-exams = { $name }. Exam times aren’t in the timetables.
+free-exams-away = { $name }. Most people marked themselves not available.
+free-nobody = Nobody has a title yet.
+free-name = Name, username or student ID
+free-pick-person = Find someone to see their week
+free-no-group = Their profile has no group yet, so there is no timetable to show.
+free-add = Add people or a team
+free-pick-people = Add people to find when they are all free
+free-remove = Remove { $name }
+free-long = How long
+free-long-30 = 30 minutes
+free-long-60 = 1 hour
+free-long-90 = 1 hour 30
+free-long-120 = 2 hours
+free-long-180 = 3 hours
+free-long-240 = 4 hours
+free-between = Between
+free-and = { $from } and { $to }
+free-when = { $day }, { $from } to { $to }
+free-all-when = { $n ->
+    [2] When both are free
+   *[other] When all { $n } are free
+}
+free-all-none = { $n ->
+    [2] No time when both are free
+   *[other] No time when all { $n } are free
+}
+free-one-when = When { $name } is free
+free-one-none = No time when { $name } is free
+free-closest = The closest times, with who can’t come and why.
+free-all = { $n ->
+    [2] Both
+   *[other] All { $n }
+}
+free-some = { $k } of { $n }
+free-reason = { $name }: { $why }
+free-others = { $n ->
+    [one] 1 other
+   *[other] { $n } others
+}
+free-not-counted = Not counted, their timetable isn’t in the app: { $names }
+free-show-all = Show all the times
+free-people = { $n ->
+    [one] 1 person
+   *[other] { $n } people
+}
+free-who-count = { $who }, { $people }
+free-number = Number of people free. Select an hour for the names.
+free-uncounted = { $n ->
+    [one] 1 person without a timetable isn’t counted.
+   *[other] { $n } people without a timetable aren’t counted.
+}
+free-loading = Schedules are loading
+free-error = Schedules didn’t load
+
+# P2.14 Inbox
+inbox-unread = Unread: { $note }
+inbox-loading = Your notes are loading
+inbox-empty = Nothing here yet
+inbox-empty-body = Decisions, reminders and messages from workshops land here.
+inbox-error = Inbox didn’t load
+inbox-offline = You’re offline. These are the notes from { $time } today
+inbox-log-in = Log in to read your notes
+inbox-older = Show older notes
+inbox-older-error = The older notes didn’t load. Try again. Error { $code }
+inbox-yesterday = Yesterday
+inbox-from = From { $name }
+inbox-says = { $name }: { $what }
+inbox-open-workshop = Open the workshop
+inbox-open-status = See your application
+inbox-title = You’re now { $titles }
+inbox-title-in = You’re now { $titles } in { $workshop }
+inbox-powers = You have new powers
+inbox-powers-in = You have new powers in { $workshop }
+inbox-powers-body = What they open is under Manage.
+inbox-stars = { $n ->
+    [one] You got a star
+   *[other] You got { $n } stars
+}
+inbox-stars-body = Everyone sees them on your public profile.
+inbox-ticket = Your ticket for { $workshop }
+inbox-handover = Handover { $year }
+inbox-handover-on = Handover on { $day }
+inbox-handover-body = Titles and their powers move to the new people that day.
+inbox-handover-cancelled = The handover is cancelled
+inbox-handover-cancelled-body = Everyone keeps their titles for now.
+inbox-handover-done = The { $year } board has started
+inbox-handover-done-body = Titles and their powers are with the new people.
+inbox-unknown = A note this version can’t show
+inbox-unknown-body = Update the app to read it.
+inbox-reminder = Reminder: { $what }
+inbox-open-answer = Say if you’re coming
+inbox-seat-freed = Your seat in { $workshop } was freed
+
 # P9.04 to P9.07 and P9.09: loans.
 ln-lend-n = Lend { $n }
 ln-to = To

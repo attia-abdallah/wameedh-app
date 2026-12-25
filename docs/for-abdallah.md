@@ -32,6 +32,16 @@ You: "honestly the look of how you did things is excellent too it looks amazing 
 - **Everyone's own timetable** ("someone that failed the year so he is still L2 but passes specefic subjects can remove them"): My schedule, written already and coming with the Inbox, lets someone add or change a time of their own. Taking a subject out of their week, every week, and adding a session of another group or level is checked and added if it's missing. It changes only their own week, and Who's free uses it.
 - **Who can change a timetable, given to some people** ("i can give to certain ppl to change the schedule to there whole group or … whole cohart like L1 L2"): for one group, or for a whole level. They see and change only that.
 
+## Inbox, My schedule and Who's free (25 Dec): built, to review
+- **My schedule:** your group's classes, with your own busy times added on top. They are dashed, and only you see what they are.
+- **Who's free:** pick people and see when they are all free. It says who is busy and when, never why.
+- **Inbox:** the bell counts what is new, looked up every minute. On PC the first note opens by itself, so it counts as read. Notes come 50 at a time.
+- **Not built, because Figma doesn't draw it:** deleting a note, and marking everything as read. Tell me if you want them.
+- **Still missing in Figma:** a note open on a phone, the Inbox when signed out, older notes loading or failing, and the words of most kinds of notes. Built with the app's usual states.
+- **Changed in Figma:** My schedule and Who's free had boxes to switch views, now plain words (your rule of 23 Dec); arrows to change week; leftover French corrected. The Secretary panels on PC got their close button, and My schedule on PC its back arrow.
+- **Later, with phase 2:** a note asking "are you coming?" will open the answer itself. For now it opens the workshop.
+- **Not tried yet:** with the real server and real notes.
+
 ## Ayoub's stock is in our app (you, 24 Dec: "download it fully adapt it to our app and upload it in our app")
 His live database was read once, without changing anything in it, and copied to `local/ayoub-export-2026-12-24/` on this PC (never on GitHub: the loans have names and phone numbers). It has grown since October: **136 items (82 then), 134 photos, 122 lines of loans**. The version on GitHub is the same as the one in your folder.
 - **In the app now:** the 136 items with their codes, and the 25 loans (168 pieces). His app takes what is lent off the stock, so our total is his stock plus what is out: 766 + 168 = 934. Every item's count in the cabinet was compared with his: all 136 match.

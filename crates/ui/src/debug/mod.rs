@@ -225,6 +225,14 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#timetables-", "full") {
         return shown(view! { <crate::screens::timetables::TimetablesPreview state=state /> });
     }
+    // address: #inbox-{full,kinds,note,message,warning,empty,loading,error,offline,olderloading,olderfailed,visitor}[-ar|-fr][-day][-phone] | P2.14 Inbox | Figma's five notes (80:1171); "kinds" has every kind the app writes; "note", "message" and "warning" open one on a phone | lang day phone
+    if let Some(state) = asked.state("#inbox-", "full") {
+        return shown(view! { <crate::screens::inbox::InboxPreview state=state /> });
+    }
+    // address: #free-{full,unknown,nobody,exams,empty,asking,loading,error,person,personnone,personsearch,personloading,personexams,persononly,find,findnone,findempty,findadd,findpick,findunknown,findexams,week,weekunknown,hour}[-ar|-fr][-day][-phone] | P7.11 Who's free | Figma's Tuesday 15 December (294:41823) | lang day phone
+    if let Some(state) = asked.state("#free-", "full") {
+        return shown(view! { <crate::screens::free::FreePreview state=state /> });
+    }
     // address: #papers-{full,kept,options,readonly,limited,empty,nothingkept,noneread,loading,error,offline,blocked,paper,gone,keptpaper,accepted,refused,more,update,answerscan,notupdated,remind,delete,notdeleted,scan,pdf,nopdf,add,parts,uploading,stopped,toobig,notitle,notsaved,formoffline,edit,camera,nocamera,missingcamera}[-ar|-fr][-day][-phone] | P7.07 Secretary, P7.08 A paper | Figma's papers (292:41338, 292:41339); from "paper" on, one is open, and from "add" on its form; the cameras are only on a phone | lang day phone
     if let Some(state) = asked.state("#papers-", "full") {
         return shown(view! { <crate::screens::papers::PapersPreview state=state /> });
@@ -294,6 +302,10 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     // address: #my-pictures-{full,videos,loading,error,none}[-ar|-fr][-day][-phone] | P8.10 Your pictures and videos | Figma's three albums (375:60514, 375:60698) | lang day phone
     if let Some(state) = asked.state("#my-pictures-", "full") {
         return shown(view! { <crate::screens::my_pictures::MyPicturesPreview state=state /> });
+    }
+    // address: #schedule-{full,week,none,offline,notsaved,loading,error,exams,holiday,notyet,nogroup,removed,time,class,add,times,sheetnotsaved}[-ar|-fr][-day][-phone] | P7.10 My schedule | Figma's week (294:42208), now 13:20 on Tue 15 Dec | lang day phone
+    if let Some(state) = asked.state("#schedule-", "full") {
+        return shown(view! { <crate::screens::schedule::SchedulePreview state=state /> });
     }
     // address: #names-{full,empty,confirmed,error,loading}[-ar|-fr][-day][-phone] | P5.09 Names guests typed | Figma's list | lang day phone
     if let Some(state) = asked.state("#names-", "full") {

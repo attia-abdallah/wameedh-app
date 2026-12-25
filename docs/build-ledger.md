@@ -756,6 +756,18 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P7.09 Timetables | the year calendar; no dates yet | phone, pc | 293:44590 / 293:42452, 1054:148678; AR 294:96634 / 294:95162, 1054:149020 | yes | 24 Dec: `#timetables-year`, `-nodates`, `-ar`, `-fr`; compared |
 | P7.09 Timetables | add or change a period | phone, pc | 1054:149969 / 293:42947, 1054:148496; AR 1054:150326 / 294:95452, 1054:148838 | yes | 24 Dec: `#timetables-period`, `-changeperiod`, `-noname`, `-ar`; compared; also at 1366 by 560 |
 | P7.09 Timetables | odd or even | pc | 1054:148590; AR 1054:148932 | yes | 24 Dec: `#timetables-oddeven`; compared |
+| P7.10 My schedule | now and next over a day; the group’s week | phone, pc | 294:41826 / 294:42208; AR 329:85792 / 294:50349 | yes | 24 Dec: `#schedule-full`, `-none`, `-ar`, `-fr`, `-day`; compared. The club session under the free time waits for phase 2 |
+| P7.10 My schedule | the whole week, small | phone | 329:85655; AR 329:85945 | yes | 24 Dec: `#schedule-week`, `-ar`, `-day`; compared |
+| P7.10 My schedule | add or change a time of one’s own | phone, pc | 294:41909 / 294:42692; AR 294:97058 / 294:97776 | yes | 24 Dec: `#schedule-time`, `-class`, `-add`, `-times`, `-sheetnotsaved`, `-ar`; compared; also at 1366 by 560 |
+| P7.10 My schedule | no group yet; the group’s timetable isn’t in the app | phone, pc | 294:41985, 1106:296222; AR 294:97209 | yes | 24 Dec: `#schedule-nogroup`, `-notyet`, `-ar`; compared |
+| P7.10 My schedule | exams, holidays | phone, pc | 294:42165; AR 294:97625 | yes | 24 Dec: `#schedule-exams`, `-holiday`; compared |
+| P7.10 My schedule | loading; error; offline; not saved; removed, with Undo | phone, pc | 294:42017, 294:42065, 294:42115, 1106:296279 | yes | 24 Dec: `#schedule-loading`, `-error`, `-offline`, `-notsaved`, `-removed`; compared; offline has the club’s shared line |
+| P7.11 Who’s free | a time: everyone by Free, In class, Not available, No timetable | phone, pc | 294:43194 / 294:43567, 1126:193554; AR 294:98104 / 294:98982, 1126:193776 | yes | 24 Dec: `#free-full`, `-unknown`, `-ar`, `-fr`, `-day`; compared. In the sidebar it is under Timetables, not People as drawn |
+| P7.11 Who’s free | nobody free; during exams; nobody has a title | phone, pc | 294:43346, 294:43416 | yes | 24 Dec: `#free-nobody`, `-exams`, `-empty`; compared |
+| P7.11 Who’s free | loading; error | phone, pc | 294:43485, 294:43533 | yes | 24 Dec: `#free-loading`, `-asking`, `-error`; compared |
+| P7.11 Who’s free | a person’s week; looking for them; their exams; no group | phone, pc | 294:43295 / 294:44077; AR 294:98333 / 294:99326 | yes | 24 Dec: `#free-person`, `-personnone`, `-personsearch`, `-personexams`, `-persononly`, `-ar`; compared |
+| P7.11 Who’s free | find a time; no common time; adding people or a title; someone without a timetable | phone, pc | 329:76962 / 329:75805, 329:76085; AR 329:78904 / 329:77359 | yes | 24 Dec: `#free-find`, `-findnone`, `-findempty`, `-findadd`, `-findpick`, `-findunknown`, `-findexams`, `-ar`; compared. “Open a ticket for it” waits for P7.02 |
+| P7.11 Who’s free | the week; an hour’s names | phone, pc | 329:77092 / 329:76354, 329:76651; AR 329:79100 / 329:78054, 329:78507 | yes | 24 Dec: `#free-week`, `-weekunknown`, `-hour`, `-ar`; compared |
 
 ## Phase 8 (Figma page 7:92)
 
@@ -898,3 +910,8 @@ Started 24 Dec with P8.10, which phase 5 needed. The other rows are listed when 
 | P9.01 to P9.11 | Frostlight, once for the phase | phone, pc | the Frostlight frames | yes | 25 Dec: every Logistics address in Frostlight, PC and phone, 400 pictures looked at: nothing to fix |
 | Every list, Export | People, Past years, Applications, Contacts, Secretary, Timetables, the year calendar: the shared window | phone, pc | 1032:389528 (Loans' window, the same component) | yes | 25 Dec: Export on `#people-full`, `#past-full`, behind ⋯ on `#applications-full`, `#contacts-full`, `#papers-full`, `#timetables-full`, `#timetables-year`; Contacts on a phone, People in Arabic; a real PDF made from each and looked at. A long heading takes several lines; a column empty for everyone isn't on the page |
 | Add a field | one of each kind, and the kinds offered | phone, pc | 1186:1628, 1188:1480, 1188:1530 | yes | 25 Dec: `#itf-kinds`, `#papers-parts`, `#contact-parts`, `#contact-addpart`, `-phone`, `-ar`; compared. File is offered only in Contacts, Person nowhere yet; the older frames of P7 and P9 still draw the earlier rows |
+| P2.14 Inbox | full; a note open | phone, pc | 80:1172 / 80:1299; AR 244:370028 / 244:370145; FR 471:277378 / 471:277450 | yes | 25 Dec: `#inbox-full`, `-ar`, `-fr`, `-day`; Figma’s five notes. `#inbox-note`, `-message`, `-warning` on a phone: the note as it arrives (P0.46), with the way to what it is about |
+| P2.14 Inbox | empty | phone | 80:1243, 244:375242 | yes | 25 Dec: `#inbox-empty`; the Inbox’s own mark in place of the workshop one drawn |
+| P2.14 Inbox | loading; error | phone, pc | 142:51730, 142:51829 / 142:51987, 142:52157 | yes | 25 Dec: `#inbox-loading`, `-error` |
+| P2.14 Inbox | offline | phone | 142:51910 | yes | 25 Dec: `#inbox-offline` |
+| P2.14 Inbox | every kind the app writes; older notes, on their way, not loaded; signed out | phone, pc | not drawn | yes | 25 Dec: `#inbox-kinds`, `-olderloading`, `-olderfailed`, `-visitor`. 50 notes at a time |

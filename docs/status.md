@@ -28,13 +28,13 @@ Read this first. Short on purpose; the main session updates it at every commit, 
 |---|---|---|---|
 | Main session | On `next`, being tested: the one "Add a field" (Secretary, Contacts, Logistics), the export window for every list, workshop teams found in Lend. On `phase-2`, written, being compared with Figma: check-in (P2.06, P2.07), attendance (P2.08), Message (P2.09), Reminders (P2.10, P2.11), Who’s coming (P2.12), the workshop team (P2.13), Activity (P2.17), Email people (P2.18), the certificate designs (P4.01, P4.10) | `phase-2` (local), merges on `next` | the main folder; merges in `.claude/worktrees/next` |
 | Agent A | Phase 9 is live. Now what abdallah asked after trying Loans (`docs/for-abdallah.md`), then phase 3's Figma, and a session's text and files with the formatted text editor. The rest of phase 3 waits for attendance and the team | `worktree-agent-a70395a2a8cbb73a7` | `.claude/worktrees/agent-a70395a2a8cbb73a7` |
-| Agent B | Phase 7: Timetables is live; My schedule and Who’s free (P7.10, P7.11) committed; Inbox (P2.14) being checked; then Timetables by level, with who may change which; then club tickets, tasks, meetings | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
+| Agent B | Phase 7: Timetables by level, with who may change which (the Inbox, My schedule and Who’s free are merged on `next`, being tested); then club tickets, tasks, meetings | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
 
 Migration dates: main 2 to 9 Jan 2027 (`20270102…` to `20270109…`), agent A from 10 Jan, agent B from 20 Jan. Database test numbers: main 100 to 119 and 160 and up, agent A 120 to 139, agent B 90 to 99 and 140 to 159. Dev server ports: main 1420, agent A 1430, agent B 1440.
 
 ## Half done
 - **How code reaches the app since 25 Dec:** `test/next` first (every check and the full click test, on GitHub), then the same commit to `main`, then its migrations. Rules in `CLAUDE.md`, "When each check runs".
-- **Migrations waiting, once the next push is live:** own_fields, teams_borrow.
+- **Migrations waiting, once the next push is live:** busy_at_once, who_is_free, inbox, own_fields, teams_borrow.
 - **Certificates:** tried and chosen: Typst on the server lays the names over the uploaded design (a PDF stays a PDF, Arabic is shaped) and gives both the PDF and the picture.
 - **Figma, when its fonts load again:** Applications' top row, Groups on a phone.
 - **Phase 5, still to do:** Figma leftovers.

@@ -691,6 +691,9 @@ pub fn Timetables(
     loaded_at: Signal<Option<String>>,
     on_retry: Callback<()>,
     on_back: Callback<()>,
+    /// Who's free (P7.11), with the same power.
+    #[prop(optional)]
+    on_free: Option<Callback<()>>,
     doing: Doing,
     acts: Acts,
     /// The options open, or a cell of the sheet being typed in (debug page only).
@@ -921,6 +924,9 @@ pub fn Timetables(
             <div class="views" role="group" aria-label=tr("tool-timetables")>
                 {one(false, "tool-timetables")}
                 {one(true, "tt-calendar")}
+                {on_free.map(|go| view! {
+                    <button type="button" class="view t-label" on:click=move |_| go.run(())>{tr("free-title")}</button>
+                })}
             </div>
         }
     };
@@ -1604,7 +1610,7 @@ pub fn TimetablesPreview(state: String) -> impl IntoView {
     let screen = view! {
         <Timetables state=Signal::stored(shown) look=look today=today phone=!pc offline=offline
             loaded_at=Signal::stored(offline.then(|| "09:40".to_string()))
-            on_retry=nothing on_back=nothing doing=doing acts=acts
+            on_retry=nothing on_back=nothing on_free=nothing doing=doing acts=acts
             options_open=is(&["options", "yearoptions"]) typing=is(&["typing"]) />
     };
     if !pc {
