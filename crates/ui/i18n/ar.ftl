@@ -2790,3 +2790,69 @@ sch-not-saved = لم يُحفظ.
 sch-again = حاول مجددًا
 sch-loading = جدولك قيد التحميل
 sch-error = لم يُحمّل جدولك
+
+# P7.11 Who’s free
+free-title = من المتاح
+free-time = وقت
+free-person = شخص
+free-find = ابحث عن وقت
+free-week = الأسبوع
+free-week-field = الأسبوع
+free-now = الآن
+free-who = الأشخاص
+free-everyone = كل من له صفة
+free-free = متاح، { $n }
+free-in-class = في الدرس، { $n }
+free-away = غير متاح، { $n }
+free-unknown = بلا جدول، { $n }
+free-until = حتى { $to }
+free-in-a-class = في الدرس
+free-not-available = غير متاح
+free-exams = { $name }. أوقات الامتحانات ليست في الجداول.
+free-exams-away = { $name }. أغلب الناس أشاروا أنهم غير متاحين.
+free-nobody = لا أحد له صفة بعد.
+free-name = الاسم أو اسم المستخدم أو رقم الطالب
+free-pick-person = ابحث عن شخص لترى أسبوعه
+free-no-group = لا فوج في ملفه بعد، فلا جدول لعرضه.
+free-add = أضف أشخاصًا أو فريقًا
+free-pick-people = أضف أشخاصًا لتجد متى يكونون كلهم متاحين
+free-remove = إزالة { $name }
+free-long = المدة
+free-long-30 = 30 دقيقة
+free-long-60 = ساعة
+free-long-90 = ساعة و30 دقيقة
+free-long-120 = ساعتان
+free-long-180 = 3 ساعات
+free-long-240 = 4 ساعات
+free-between = بين
+free-and = { $from } و{ $to }
+free-when = { $day }، من { $from } إلى { $to }
+free-all-when = حين يكون الجميع متاحين
+free-all-none = لا وقت يكون فيه الجميع متاحين
+free-one-when = أوقات { $name } المتاحة
+free-one-none = لا وقت متاح لدى { $name }
+free-closest = أقرب الأوقات، مع من لا يستطيع الحضور ولماذا.
+free-all = الجميع
+free-some = { $k } من { $n }
+free-reason = { $name }: { $why }
+free-others = و{ $n } غيرهم
+free-not-counted = لم يُحسبوا لأن جداولهم ليست في التطبيق: { $names }
+free-show-all = كل الأوقات
+free-people = { $n ->
+    [one] شخص واحد
+    [two] شخصان
+    [few] { $n } أشخاص
+    [many] { $n } شخصًا
+   *[other] { $n } شخص
+}
+free-who-count = { $who }، { $people }
+free-number = عدد المتاحين. اختر ساعة لترى الأسماء.
+free-uncounted = { $n ->
+    [one] شخص واحد بلا جدول لم يُحسب.
+    [two] شخصان بلا جدول لم يُحسبا.
+    [few] { $n } أشخاص بلا جدول لم يُحسبوا.
+    [many] { $n } شخصًا بلا جدول لم يُحسبوا.
+   *[other] { $n } شخص بلا جدول لم يُحسبوا.
+}
+free-loading = الجداول قيد التحميل
+free-error = لم تُحمَّل الجداول

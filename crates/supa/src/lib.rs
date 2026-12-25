@@ -8,6 +8,7 @@
 pub mod account;
 pub mod audience;
 pub mod auth;
+pub mod availability;
 pub mod card;
 pub mod contacts;
 pub mod drive;

@@ -87,7 +87,11 @@ const ANSWERS = {
     pieces: [{ day: 1, from: '08:00', to: '09:30', state: 'class', subject: 'Signals', kind: 'lecture', room: 'Amphi B' },
       { day: 3, from: '15:00', to: '17:00', state: 'away', label: 'Driving lessons', own: 'o1', every: true }],
     times: [{ id: 'o1', day: 3, from: '15:00', to: '17:00', kind: 'away', every: true, label: 'Driving lessons' }] },
-  save_own_time: 'o9', delete_own_time: null, who_is_busy: [],
+  save_own_time: 'o9', delete_own_time: null,
+  who_is_busy: [{ person: 'u2', state: 'free' }, { person: 'u3', state: 'class', subject: 'Signals', kind: 'tutorial', room: 'A12', until: '12:30' }, { person: 'u4', state: 'away' }, { person: 'u5', state: 'unknown' }],
+  schedule_people: { titles: [{ id: 't1', name: 'Media team', builtin: 'media_team', people: ['u2', 'u3', 'u4', 'u5'] }, { id: 't2', name: 'Robotics lead', people: ['u2', 'u3'] }],
+    people: [{ id: 'u2', name: 'Amina Belkacem', username: 'amina.bk' }, { id: 'u3', name: 'Omar Benali' }, { id: 'u4', name: 'Lina Saadi' }, { id: 'u5', name: 'Sara Meziane' }] },
+  busy_times: { busy: [{ person: 'u3', day: '2026-12-08', from: '09:40', to: '11:10', state: 'class', subject: 'Signals', kind: 'tutorial', room: 'A12' }, { person: 'u4', day: '2026-12-09', from: '08:00', to: '20:00', state: 'away' }], unknown: ['u5'], exams: [] },
   contacts_book: { limited: false, titles: [{ id: 't1', name: 'Media team', builtin: 'media_team' }], groups: [{ id: 'g1', name: 'Sponsoring', builtin: 'sponsoring', read: true, write: true, own: true }, { id: 'g2', name: 'Speakers', builtin: 'speakers', read: true, write: false }],
     entries: [{ id: 'c1', kind: 'person', name: 'Samir Haddad', edit: true, shared: [{id:'u3',name:'Rayan Haddad',title:'Media team',builtin:'media_team'}], role: 'partnerships', organisation: 'c2', organisation_name: 'Brandt', phone: '0661234567', email: 'samir@example.test', added_by: 'Amina Belkacem', added_on: '2026-12-07', groups: ['g1','g2'], notes: [{ id:'n2', mine:true, by:'Test Admin', on:'2026-12-06', body:'Call him' },{ id:'n1', by: 'Amina Belkacem', on: '2026-12-07', body: 'Wants a visit first' }] },
       { id: 'c2', kind: 'organisation', edit: true, name: 'Brandt', added_on: '2026-12-01', groups: ['g1'], years: [{ year: 2025, what: '40 000 DA' }] }],
@@ -97,7 +101,7 @@ const ANSWERS = {
 const SESSION = { access_token: 'sample', refresh_token: 'sample', expires_at: new Date(2026, 11, 7, 11, 0, 0).getTime() / 1000, user: { id: 'u1', email: 'test@example.test' } };
 const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'me', 'me/tickets', 'me/pictures', 'me/pictures/p1', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
   'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
-  'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'official-papers', 'official-papers/k2', 'official-papers/k3', 'timetables', 'timetables/l3-1', 'timetables/l3-2', 'timetables/year', 'me/schedule', 'logistics', 'logistics/i1', 'logistics/categories', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
+  'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'official-papers', 'official-papers/k2', 'official-papers/k3', 'timetables', 'timetables/l3-1', 'timetables/l3-2', 'timetables/year', 'timetables/free', 'me/schedule', 'logistics', 'logistics/i1', 'logistics/categories', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 const root = resolve(site);

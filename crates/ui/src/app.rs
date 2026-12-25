@@ -15,6 +15,7 @@ mod editor;
 mod finder;
 mod folders;
 mod form_pictures;
+mod free;
 mod logistics;
 mod manage;
 mod media;
@@ -214,7 +215,8 @@ pub fn AppShell(
     let audit = audit::start(nav, people);
     let contacts = contacts::start(nav);
     let papers = papers::start(nav, workshops.wh_today);
-    let timetables = timetables::start(nav, workshops.wh_today);
+    let free = free::start(nav, workshops.wh_today);
+    let timetables = timetables::start(nav, workshops.wh_today, free);
     let logistics = logistics::start(nav);
     let person = person::start(nav, people);
     let people_list = people::list(nav, people, powers, questions);

@@ -179,6 +179,10 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#timetables-", "full") {
         return shown(view! { <crate::screens::timetables::TimetablesPreview state=state /> });
     }
+    // address: #free-{full,unknown,nobody,exams,empty,asking,loading,error,person,personnone,personsearch,personloading,personexams,persononly,find,findnone,findempty,findadd,findpick,findunknown,findexams,week,weekunknown,hour}[-ar|-fr][-day][-phone] | P7.11 Who's free | Figma's Tuesday 15 December (294:41823) | lang day phone
+    if let Some(state) = asked.state("#free-", "full") {
+        return shown(view! { <crate::screens::free::FreePreview state=state /> });
+    }
     // address: #papers-{full,kept,options,readonly,limited,empty,nothingkept,noneread,loading,error,offline,blocked,paper,gone,keptpaper,accepted,refused,more,update,answerscan,notupdated,remind,delete,notdeleted,scan,pdf,nopdf,add,parts,uploading,stopped,toobig,notitle,notsaved,formoffline,edit,camera,nocamera,missingcamera}[-ar|-fr][-day][-phone] | P7.07 Official papers, P7.08 A paper | Figma's papers (292:41338, 292:41339); from "paper" on, one is open, and from "add" on its form; the cameras are only on a phone | lang day phone
     if let Some(state) = asked.state("#papers-", "full") {
         return shown(view! { <crate::screens::papers::PapersPreview state=state /> });

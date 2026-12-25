@@ -2728,3 +2728,72 @@ sch-not-saved = Non enregistré.
 sch-again = Réessaie
 sch-loading = Ton emploi du temps se charge
 sch-error = Ton emploi du temps ne s’est pas chargé
+
+# P7.11 Who’s free
+free-title = Qui est libre
+free-time = Un créneau
+free-person = Une personne
+free-find = Trouver un créneau
+free-week = La semaine
+free-week-field = Semaine
+free-now = Maintenant
+free-who = Qui
+free-everyone = Tous ceux qui ont un titre
+free-free = Libres, { $n }
+free-in-class = En cours, { $n }
+free-away = Indisponibles, { $n }
+free-unknown = Sans emploi du temps, { $n }
+free-until = Jusqu’à { $to }
+free-in-a-class = En cours
+free-not-available = indisponible
+free-exams = { $name }. Les horaires d’examen ne sont pas dans les emplois du temps.
+free-exams-away = { $name }. La plupart se sont marqués indisponibles.
+free-nobody = Personne n’a encore de titre.
+free-name = Nom, nom d’utilisateur ou matricule
+free-pick-person = Cherche une personne pour voir sa semaine
+free-no-group = Son profil n’a pas encore de groupe : pas d’emploi du temps à montrer.
+free-add = Ajoute des personnes ou une équipe
+free-pick-people = Ajoute des personnes pour trouver quand elles sont toutes libres
+free-remove = Retirer { $name }
+free-long = Durée
+free-long-30 = 30 minutes
+free-long-60 = 1 heure
+free-long-90 = 1 h 30
+free-long-120 = 2 heures
+free-long-180 = 3 heures
+free-long-240 = 4 heures
+free-between = Entre
+free-and = { $from } et { $to }
+free-when = { $day }, de { $from } à { $to }
+free-all-when = { $n ->
+    [2] Quand les deux sont libres
+   *[other] Quand les { $n } sont libres
+}
+free-all-none = { $n ->
+    [2] Aucun créneau où les deux sont libres
+   *[other] Aucun créneau où les { $n } sont libres
+}
+free-one-when = Quand { $name } est libre
+free-one-none = Aucun créneau où { $name } est libre
+free-closest = Les créneaux les plus proches, avec qui ne peut pas venir et pourquoi.
+free-all = Les { $n }
+free-some = { $k } sur { $n }
+free-reason = { $name } : { $why }
+free-others = { $n ->
+    [one] 1 autre
+   *[other] { $n } autres
+}
+free-not-counted = Pas comptés, leur emploi du temps n’est pas dans l’app : { $names }
+free-show-all = Montrer tous les créneaux
+free-people = { $n ->
+    [one] { $n } personne
+   *[other] { $n } personnes
+}
+free-who-count = { $who }, { $people }
+free-number = Nombre de personnes libres. Choisis une heure pour voir les noms.
+free-uncounted = { $n ->
+    [one] { $n } personne sans emploi du temps n’est pas comptée.
+   *[other] { $n } personnes sans emploi du temps ne sont pas comptées.
+}
+free-loading = Les emplois du temps se chargent
+free-error = Les emplois du temps ne se sont pas chargés

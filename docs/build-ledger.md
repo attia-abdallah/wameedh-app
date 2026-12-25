@@ -739,6 +739,12 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P7.10 My schedule | no group yet; the group’s timetable isn’t in the app | phone, pc | 294:41985, 1106:296222; AR 294:97209 | yes | 24 Dec: `#schedule-nogroup`, `-notyet`, `-ar`; compared |
 | P7.10 My schedule | exams, holidays | phone, pc | 294:42165; AR 294:97625 | yes | 24 Dec: `#schedule-exams`, `-holiday`; compared |
 | P7.10 My schedule | loading; error; offline; not saved; removed, with Undo | phone, pc | 294:42017, 294:42065, 294:42115, 1106:296279 | yes | 24 Dec: `#schedule-loading`, `-error`, `-offline`, `-notsaved`, `-removed`; compared; offline has the club’s shared line |
+| P7.11 Who’s free | a time: everyone by Free, In class, Not available, No timetable | phone, pc | 294:43194 / 294:43567, 1126:193554; AR 294:98104 / 294:98982, 1126:193776 | yes | 24 Dec: `#free-full`, `-unknown`, `-ar`, `-fr`, `-day`; compared. In the sidebar it is under Timetables, not People as drawn |
+| P7.11 Who’s free | nobody free; during exams; nobody has a title | phone, pc | 294:43346, 294:43416 | yes | 24 Dec: `#free-nobody`, `-exams`, `-empty`; compared |
+| P7.11 Who’s free | loading; error | phone, pc | 294:43485, 294:43533 | yes | 24 Dec: `#free-loading`, `-asking`, `-error`; compared |
+| P7.11 Who’s free | a person’s week; looking for them; their exams; no group | phone, pc | 294:43295 / 294:44077; AR 294:98333 / 294:99326 | yes | 24 Dec: `#free-person`, `-personnone`, `-personsearch`, `-personexams`, `-persononly`, `-ar`; compared |
+| P7.11 Who’s free | find a time; no common time; adding people or a title; someone without a timetable | phone, pc | 329:76962 / 329:75805, 329:76085; AR 329:78904 / 329:77359 | yes | 24 Dec: `#free-find`, `-findnone`, `-findempty`, `-findadd`, `-findpick`, `-findunknown`, `-findexams`, `-ar`; compared. “Open a ticket for it” waits for P7.02 |
+| P7.11 Who’s free | the week; an hour’s names | phone, pc | 329:77092 / 329:76354, 329:76651; AR 329:79100 / 329:78054, 329:78507 | yes | 24 Dec: `#free-week`, `-weekunknown`, `-hour`, `-ar`; compared |
 
 ## Phase 8 (Figma page 7:92)
 

@@ -37,7 +37,7 @@ pub fn day_of(d: Day) -> u8 {
 }
 
 /// "09:05" for 545.
-fn clock(m: i32) -> String {
+pub fn clock(m: i32) -> String {
     format!("{:02}:{:02}", m / 60, m % 60)
 }
 
@@ -314,7 +314,7 @@ fn hours(pieces: &[Piece], end: i32) -> (i32, i32) {
 
 /// The week on PC: pressing something changes it, dragging on an empty time adds one.
 #[component]
-fn Grid(
+pub fn Grid(
     week: ScheduleWeek,
     first_day: Day,
     today: Day,
@@ -660,6 +660,38 @@ fn TimeSheet(
     }
 }
 
+/// Holidays and exams, and what they stop; a group whose timetable isn't there yet.
+pub fn year_note(lang: Lang, w: &ScheduleWeek, this_year: i32) -> Option<impl IntoView + use<>> {
+    let mut lines: Vec<String> = w
+        .periods
+        .iter()
+        .filter(|p| p.kind != PeriodKind::Mark)
+        .map(|p| {
+            let mut a = FluentArgs::new();
+            a.set("name", p.name.clone());
+            a.set("day", said_day(lang, &p.to, this_year));
+            t(lang, "sch-until", Some(&a))
+        })
+        .collect();
+    if lines.is_empty()
+        && !w.known
+        && let Some(level) = w.level.clone().filter(|l| l != "Other")
+    {
+        let mut a = FluentArgs::new();
+        let group = w.group.clone();
+        a.set("name", place(lang, &Group { level, group }));
+        lines.push(t(lang, "sch-not-yet", Some(&a)));
+    }
+    (!lines.is_empty()).then(|| {
+        view! {
+            <p class="form-message t-label-regular" role="status">
+                <IconView icon=Icon::Alert size=18 />
+                <span>{lines.sentences()}</span>
+            </p>
+        }
+    })
+}
+
 #[component]
 pub fn Schedule(
     #[prop(into)] state: Signal<ScheduleState>,
@@ -781,42 +813,7 @@ pub fn Schedule(
         }
         all.sentences()
     };
-    // Holidays and exams, and what they stop; a group whose timetable isn't there yet.
-    let banner = move || {
-        let lang = ui.lang.get();
-        let w = ready.get()?;
-        let mut lines: Vec<String> = w
-            .periods
-            .iter()
-            .filter(|p| p.kind != PeriodKind::Mark)
-            .map(|p| {
-                let mut a = FluentArgs::new();
-                a.set("name", p.name.clone());
-                a.set("day", said_day(lang, &p.to, today.year));
-                t(lang, "sch-until", Some(&a))
-            })
-            .collect();
-        if lines.is_empty()
-            && !w.known
-            && let Some(level) = w.level.clone().filter(|l| l != "Other")
-        {
-            let mut a = FluentArgs::new();
-            let of = Group {
-                level,
-                group: w.group.clone(),
-            };
-            a.set("name", place(lang, &of));
-            lines.push(t(lang, "sch-not-yet", Some(&a)));
-        }
-        (!lines.is_empty()).then(|| {
-            view! {
-                <p class="form-message t-label-regular" role="status">
-                    <IconView icon=Icon::Alert size=18 />
-                    <span>{lines.sentences()}</span>
-                </p>
-            }
-        })
-    };
+    let banner = move || year_note(ui.lang.get(), &ready.get()?, today.year);
     let offline_note = move || {
         offline
             .get()
@@ -1113,7 +1110,7 @@ pub fn Schedule(
 
 /// Figma's week (294:42208), and what its states need.
 #[cfg(debug_assertions)]
-fn sample(lang: Lang, state: &str) -> ScheduleWeek {
+pub fn sample(lang: Lang, state: &str) -> ScheduleWeek {
     use wameedh_supa::schedule::WeekPeriod;
     use wameedh_supa::timetables::Kind;
     let own = |label: Option<&str>| OwnTime {

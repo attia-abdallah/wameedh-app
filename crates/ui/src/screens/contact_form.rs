@@ -1165,6 +1165,9 @@ pub fn ShareSheet(
     picker: Picker,
     #[prop(into)] titles: Signal<Vec<GroupTitle>>,
     on_done: Callback<Vec<Reader>>,
+    /// What they are picked for, when it isn't sharing (P7.11).
+    #[prop(default = "ct-shared")]
+    heading: &'static str,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |id: &'static str| Signal::derive(move || t(ui.lang.get(), id, None));
@@ -1262,7 +1265,7 @@ pub fn ShareSheet(
         })
     };
     view! {
-        <Sheet open=picker.open title=tr("ct-shared") form=true wide=true
+        <Sheet open=picker.open title=tr(heading) form=true wide=true
             actions=Box::new(move || view! {
                 <span class="ct-wide-action">
                     <Button label=tr("mu-done") busy=picker.saving

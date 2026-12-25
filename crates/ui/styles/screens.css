@@ -2467,6 +2467,7 @@ button.lg-line:active { background: var(--raised); }
 
 /* P7.09 Timetables: the year's strip, the week, the sheet */
 .tt > .tt-list { inline-size: 340px; }
+:lang(fr) .tt-list .views { gap: var(--space-12); }
 .tt-pane { inline-size: 836px; }
 @media (min-width: 840px) { .sheet:has(.tt-form) { inline-size: 520px; } }
 .tt-top { display: flex; align-items: center; gap: var(--space-8); min-block-size: 48px; }
@@ -2577,3 +2578,40 @@ button.tt-slot { cursor: pointer; }
   .sheet-form:has(.sch-form) :is(.sheet-content, .sch-form) { gap: var(--space-12); }
   .sheet-form:has(.sch-form) h2 { font-size: 14px; line-height: 20px; font-weight: 500; }
 }
+
+/* P7.11 Who's free (294:41823): four ways of asking, and their answers beside them. */
+.fr > .fr-list { inline-size: 380px; padding-inline: var(--space-24); }
+.fr-list > h1, .fr-list > .fr-views { margin-inline: 0; }
+.fr-views { flex-wrap: wrap; column-gap: var(--space-24); }
+.fr-form, .fr-search { display: flex; flex-direction: column; gap: var(--space-12); }
+.fr-list > .fr-form { margin-block-start: var(--space-12); }
+.fr-day { display: flex; align-items: flex-end; gap: var(--space-8); }
+.fr-day > .field { flex: 1; min-inline-size: 0; }
+.fr-pane { flex: 1; align-self: stretch; inline-size: auto; }
+.fr-pane .sch-week-row { display: flex; align-items: center; min-block-size: 48px; }
+.fr-all { display: flex; flex-direction: column; gap: var(--space-12); }
+.fr-line, .fr-none, .fr-part > h2, .fr-hour > h3 { color: var(--copy); }
+.fr :is(.fr-part > h2, .fr-hour > h3, .fr-hour > p), .fr-page h2 { margin: 0; }
+.fr-hour > p { color: var(--ink); }
+.fr-part { display: flex; flex-direction: column; gap: var(--space-12); }
+.fr-person { box-sizing: border-box; display: flex; align-items: center; gap: var(--space-12); min-block-size: 48px; padding-block: var(--space-8); }
+.fr-person + .fr-person { border-block-start: 1px solid var(--hairline); }
+.fr-chosen { display: flex; align-items: center; gap: var(--space-8); min-block-size: 56px; }
+.fr-chosen > .t-body { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.fr-times { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.fr-found { display: flex; flex-direction: column; gap: 2px; padding-block: 15px; }
+.fr-found + .fr-found { border-block-start: 1px solid var(--hairline); }
+.fr-heat { inline-size: 100%; table-layout: fixed; border-spacing: 4px; margin-inline: -4px; }
+.fr-heat :is(td, th) { padding: 0; }
+.fr-heat thead th { padding-inline-start: var(--space-4); text-align: start; color: var(--copy); }
+.fr-heat tr > :first-child { inline-size: 42px; color: var(--copy); font-weight: 400; text-align: start; }
+.fr-cell { inline-size: 100%; block-size: 56px; padding: 0; border: 0; border-radius: var(--radius-tag); background: color-mix(in srgb, var(--ink) var(--fr-n), transparent); color: var(--ink); font-family: inherit; cursor: pointer; }
+.fr-cell-on { box-shadow: inset 0 0 0 2px var(--accent); }
+.fr-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.fr-page .fr-heat thead th { padding: 0; font-size: 12px; line-height: 20px; white-space: nowrap; }
+.fr-page .fr-heat { border-spacing: 3px; margin-inline: -3px; }
+.fr-page .fr-cell { block-size: 40px; }
+.fr-page .fr-heat tr > :first-child { inline-size: 40px; }
+.fr-page :is(.fr-line, .fr-none, .sch-week-line) { margin: 0; }
+.fr-names { display: flex; flex-direction: column; gap: var(--space-16); }
+.fr-hour { display: flex; flex-direction: column; gap: var(--space-8); }

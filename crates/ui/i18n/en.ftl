@@ -2689,3 +2689,75 @@ sch-not-saved = Not saved.
 sch-again = Try again
 sch-loading = Your schedule is loading
 sch-error = Your schedule didn’t load
+
+# P7.11 Who’s free
+free-title = Who’s free
+free-time = A time
+free-person = A person
+free-find = Find a time
+free-week = The week
+free-week-field = Week
+free-now = Now
+free-who = Who
+free-everyone = Everyone with a title
+free-free = Free, { $n }
+free-in-class = In class, { $n }
+free-away = Not available, { $n }
+free-unknown = No timetable, { $n }
+free-until = Until { $to }
+free-in-a-class = In class
+free-not-available = not available
+free-exams = { $name }. Exam times aren’t in the timetables.
+free-exams-away = { $name }. Most people marked themselves not available.
+free-nobody = Nobody has a title yet.
+free-name = Name, username or student ID
+free-pick-person = Find someone to see their week
+free-no-group = Their profile has no group yet, so there is no timetable to show.
+free-add = Add people or a team
+free-pick-people = Add people to find when they are all free
+free-remove = Remove { $name }
+free-long = How long
+free-long-30 = 30 minutes
+free-long-60 = 1 hour
+free-long-90 = 1 hour 30
+free-long-120 = 2 hours
+free-long-180 = 3 hours
+free-long-240 = 4 hours
+free-between = Between
+free-and = { $from } and { $to }
+free-when = { $day }, { $from } to { $to }
+free-all-when = { $n ->
+    [2] When both are free
+   *[other] When all { $n } are free
+}
+free-all-none = { $n ->
+    [2] No time when both are free
+   *[other] No time when all { $n } are free
+}
+free-one-when = When { $name } is free
+free-one-none = No time when { $name } is free
+free-closest = The closest times, with who can’t come and why.
+free-all = { $n ->
+    [2] Both
+   *[other] All { $n }
+}
+free-some = { $k } of { $n }
+free-reason = { $name }: { $why }
+free-others = { $n ->
+    [one] 1 other
+   *[other] { $n } others
+}
+free-not-counted = Not counted, their timetable isn’t in the app: { $names }
+free-show-all = Show all the times
+free-people = { $n ->
+    [one] 1 person
+   *[other] { $n } people
+}
+free-who-count = { $who }, { $people }
+free-number = Number of people free. Select an hour for the names.
+free-uncounted = { $n ->
+    [one] 1 person without a timetable isn’t counted.
+   *[other] { $n } people without a timetable aren’t counted.
+}
+free-loading = Schedules are loading
+free-error = Schedules didn’t load
