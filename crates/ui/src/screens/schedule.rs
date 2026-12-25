@@ -597,7 +597,8 @@ fn TimeSheet(
             };
             request_animation_frame(move || {
                 let Some(d) = el
-                    .get_untracked()
+                    .try_get_untracked()
+                    .flatten()
                     .and_then(|e| e.closest("dialog").ok().flatten())
                     .and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok())
                 else {
