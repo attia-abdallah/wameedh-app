@@ -46,10 +46,10 @@ Migration dates: main 2 to 9 Jan 2027 (`20270102…` to `20270109…`), agent A 
 - The steps in "Steps only you can do" of `docs/for-abdallah.md`.
 
 ## Next, in order
-1. Phases: 5, 7, 9, 2, 3, 4, 8, 6. Then "First to tackle after the plan".
+1. Phases: 5, 7, 9, 2, 3, 4, 8. **Phase 6 starts only once abdallah gives an explicit OK for it** (25 Dec); nobody prepares, draws or builds any of it before. The others go to the main session or the agents, and are pushed once done and checked.
 2. **Phase 2, Running workshops: the main session builds it** (abdallah, 24 Dec). Not made now, listed in `docs/for-abdallah.md`: Telegram (P2.16, P2.21, its part of P2.09), Discord (P2.22), GitHub (P2.20). The Inbox (P2.14) stays with phase 7 and is connected once merged.
 3. **Certificates (phase 4): the main session builds them too, beside phase 2** (abdallah, 24 Dec, evening: "the main can work on both phase 2 and certificates in the meanwhile"). The design editor (P4.01) first, which needs nothing from phase 2; confirming (P4.02) once attendance is built; the tasks on the check page (P4.08) once phase 3 is.
-4. **An agent that finishes its phase** (merged, pushed, green) gets phase 3, the next one phase 8, each once what it needs is merged, in a fresh worktree from the latest main. Until then it waits: phase 6 is last, nobody starts it early (abdallah, 24 Dec).
+4. **An agent that finishes its phase** (merged, pushed, green) gets phase 3, the next one phase 8, each once what it needs is merged, in a fresh worktree from the latest main. Until then it waits: phase 6 waits for abdallah’s explicit OK (25 Dec).
 
 ## Rules for several sessions
 - What an agent reads first: `docs/agents-brief.md`.

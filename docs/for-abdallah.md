@@ -123,7 +123,7 @@ In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is 
 | Something added for a past year: does anybody get a note? | no, silent | |
 | "Your seat was freed": softer words? | kept; my idea: "You said you can't come, so your seat went to someone else." | |
 | Learning space (phase 3): late hand-ins, team tasks, reopening | as written in the details | |
-| Order of the phases | 3 (Learning space), then 8 (People), 6 (Club and projects) last | |
+| Order of the phases | 3 (Learning space), then 8 (People). **Phase 6 (Club and projects) waits for your explicit OK** (you, 25 Dec): tell me "start phase 6" | |
 
 The details of each are in "3. To decide: the details" below.
 
