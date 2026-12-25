@@ -35,7 +35,7 @@ Migration dates: main 2 to 9 Jan 2027 (`20270102…` to `20270109…`), agent A 
 
 ## Half done
 - **How code reaches the app since 25 Dec:** `test/next` first (every check and the full click test, on GitHub), then the same commit to `main`, then its migrations. Rules in `CLAUDE.md`, "When each check runs".
-- **Migrations waiting:** those of phases 2 and 4, with their own push. `Opens::Answer` in `app/places.rs` still has to open the reminder's answer.
+- **Migrations waiting:** those of phases 2 and 4, with their own push.
 - **Certificates:** tried and chosen: Typst on the server lays the names over the uploaded design (a PDF stays a PDF, Arabic is shaped) and gives both the PDF and the picture.
 - **Figma, when its fonts load again:** Applications' top row, Groups on a phone.
 - **Phase 5, still to do:** Figma leftovers.

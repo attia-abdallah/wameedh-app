@@ -59,7 +59,9 @@ pub fn t(lang: Lang, id: &str, args: Option<&FluentArgs>) -> String {
 }
 
 /// "6 déc.. 0:42" is "6 déc. 0:42"; three dots stay three.
+/// The day may end inside the marks Fluent puts around it.
 fn one_stop(text: String) -> String {
+    let text = text.replace(".\u{2069}.", ".\u{2069}");
     if !text.contains("..") {
         return text;
     }
@@ -119,6 +121,10 @@ mod tests {
         assert_eq!(line("Sun 6 Dec", "0:42"), "Sun 6 Dec. 0:42");
         assert_eq!(one_stop("Et puis... voilà".into()), "Et puis... voilà");
         assert_eq!(one_stop("le 6 déc..".into()), "le 6 déc.");
+        assert_eq!(
+            line("\u{2068}6 déc.\u{2069}", "0:42"),
+            "\u{2068}6 déc.\u{2069} 0:42"
+        );
     }
 
     /// The three languages carry exactly the same messages.

@@ -38,14 +38,14 @@ pub struct Saving {
 }
 
 impl Saving {
-    fn new() -> Self {
+    pub fn new() -> Self {
         Self {
             open: RwSignal::new(false),
             going: RwSignal::new(false),
             failed: RwSignal::new(None),
         }
     }
-    fn show(&self) {
+    pub fn show(&self) {
         self.failed.set(None);
         self.open.set(true);
     }
@@ -331,7 +331,7 @@ pub struct Acts {
     pub on_row: Callback<RowSent>,
 }
 
-fn failure(lang: Lang, code: Option<String>) -> Option<impl IntoView> {
+pub fn failure(lang: Lang, code: Option<String>) -> Option<impl IntoView> {
     let mut a = FluentArgs::new();
     a.set("code", whole(&code?));
     Some(view! {
@@ -342,7 +342,7 @@ fn failure(lang: Lang, code: Option<String>) -> Option<impl IntoView> {
     })
 }
 
-fn end_before(lang: Lang, start: String) -> impl IntoView {
+pub fn end_before(lang: Lang, start: String) -> impl IntoView {
     let mut a = FluentArgs::new();
     a.set("start", start);
     view! {
@@ -355,7 +355,7 @@ fn end_before(lang: Lang, start: String) -> impl IntoView {
 
 /// Boxes to choose one from; pressing the chosen one takes it off when none is possible.
 #[component]
-fn Choose<T: Copy + PartialEq + Send + Sync + 'static>(
+pub fn Choose<T: Copy + PartialEq + Send + Sync + 'static>(
     #[prop(into)] label: Signal<String>,
     value: RwSignal<T>,
     options: Vec<(T, &'static str)>,

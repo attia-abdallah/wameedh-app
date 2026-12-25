@@ -21,7 +21,9 @@ mod email_people;
 mod finder;
 mod folders;
 mod form_pictures;
+mod free;
 mod groups;
+mod inbox;
 mod logistics;
 mod manage;
 mod managed;
@@ -39,6 +41,7 @@ mod powers;
 mod questions;
 mod reminders;
 mod results;
+mod schedule;
 mod settings;
 mod team;
 mod timetables;
@@ -82,6 +85,7 @@ struct Sections {
     contacts: contacts::Section,
     papers: papers::Section,
     timetables: timetables::Section,
+    schedule: schedule::Section,
     settings: settings::Section,
     media: media::Section,
     my_pictures: my_pictures::Section,
@@ -92,6 +96,7 @@ struct Sections {
     questions: questions::Section,
     account_pages: account_pages::Section,
     logistics: logistics::Section,
+    inbox: inbox::Section,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -205,6 +210,9 @@ enum Route {
     Tickets,
     /// P8.10, from Me.
     MyPictures,
+    MySchedule,
+    /// P2.14 on phone, from the bell (PC shows it from the sidebar).
+    Inbox,
     /// P9.09, from Me.
     MyLoans,
     /// P1.02, from the phone's top bar or Ctrl K.
@@ -259,13 +267,17 @@ pub fn AppShell(
     let audit = audit::start(nav, people);
     let contacts = contacts::start(nav);
     let papers = papers::start(nav, workshops.wh_today);
-    let timetables = timetables::start(nav, workshops.wh_today);
+    let free = free::start(nav, workshops.wh_today);
+    let timetables = timetables::start(nav, workshops.wh_today, free);
     let logistics = logistics::start(nav);
     let my_loans = my_loans::start(nav, logistics);
     let person = person::start(nav, people);
     let people_list = people::list(nav, people, powers, questions);
     let manage = manage::start(nav, workshops, editor);
-    let account_pages = account_pages::start(nav, workshops, settings, my_pictures, my_loans);
+    let schedule = schedule::start(nav, workshops.wh_today);
+    let inbox = inbox::start(nav, workshops.wh_today);
+    let account_pages =
+        account_pages::start(nav, workshops, settings, my_pictures, schedule, my_loans);
     let all = Sections {
         workshops,
         people,
@@ -273,6 +285,7 @@ pub fn AppShell(
         contacts,
         papers,
         timetables,
+        schedule,
         settings,
         media,
         my_pictures,
@@ -295,6 +308,7 @@ pub fn AppShell(
         questions,
         account_pages,
         logistics,
+        inbox,
     };
     let palette = palette::start(nav, all);
     let places = places::start(nav, all, start_on_me);
@@ -332,6 +346,20 @@ pub fn AppShell(
                 view! {
                     <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{my_pictures.screen.run(true)}</div> }>
                         <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{my_pictures.screen.run(false)}</PcShell>
+                    </Show>
+                }.into_any()
+            }
+            Route::MySchedule => {
+                view! {
+                    <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{schedule.screen.run(true)}</div> }>
+                        <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{schedule.screen.run(false)}</PcShell>
+                    </Show>
+                }.into_any()
+            }
+            Route::Inbox => {
+                view! {
+                    <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{inbox.screen.run(true)}</div> }>
+                        <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{inbox.screen.run(false)}</PcShell>
                     </Show>
                 }.into_any()
             }
@@ -386,7 +414,7 @@ pub fn AppShell(
                         </div> }>
                         <PhoneShell who=nav.who selected=nav.tab
                             bare=Signal::derive(move || nav.tab.get() == TabId::Me || nav.phone_tool.get().is_some())
-                            inbox=0u32 offline=false on_inbox=account_pages.nothing on_search=workshops.open_search>
+                            inbox=nav.inbox offline=false on_inbox=nav.to_inbox on_search=workshops.open_search>
                             <Show when=move || nav.tab.get() == TabId::Workshops>{workshops.workshops_home.run(true)}</Show>
                             <Show when=move || nav.tab.get() == TabId::Me>{account_pages.me.run(true)}</Show>
                             <Show when=move || nav.tab.get() == TabId::Manage && nav.phone_tool.get().is_none()>
@@ -453,6 +481,7 @@ pub fn AppShell(
                     <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section pages=palette.palette_pages>
                         <Show when=move || nav.pc_section.get() == "workshops" && !media.wpg_album_open.get()>{workshops.workshops_home.run(false)}</Show>
                         <Show when=move || nav.pc_section.get() == "workshops" && media.wpg_album_open.get()>{media.wpg_album_screen.run(false)}</Show>
+                        <Show when=move || nav.pc_section.get() == "inbox">{inbox.screen.run(false)}</Show>
                         <Show when=move || nav.pc_section.get() == "me">{account_pages.me.run(false)}</Show>
                         <Show when=move || nav.pc_section.get() == "people" && powers.grant_open.get()>
                             {powers.grant_screen.run(false)}

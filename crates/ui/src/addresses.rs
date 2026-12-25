@@ -73,6 +73,11 @@ pub enum Place {
     Loans,
     Borrower(String),
     MyPicture(String),
+    /// Your own week.
+    MySchedule,
+    /// A note open in Inbox, on a phone.
+    Note(String),
+    WhoIsFree,
     Card,
     EditMe,
     LogIn,
@@ -132,6 +137,7 @@ impl Place {
             ["contacts", c] => Place::Contact(id(c)?),
             ["secretary", p] => Place::Paper(id(p)?),
             ["timetables", "year"] => Place::YearCalendar,
+            ["timetables", "free"] => Place::WhoIsFree,
             ["timetables", g] => Place::Timetable(id(g)?),
             ["workshop-management", "archive"] => Place::WorkshopArchive,
             ["workshop-management", w] => Place::Draft(id(w)?),
@@ -156,6 +162,8 @@ impl Place {
             ["me", "loans"] => Place::MyLoans,
             ["me", "pictures"] => Place::MyPictures,
             ["me", "pictures", p] => Place::MyPicture(id(p)?),
+            ["me", "schedule"] => Place::MySchedule,
+            ["inbox", n] => Place::Note(id(n)?),
             ["me", "card"] => Place::Card,
             ["me", "edit"] => Place::EditMe,
             ["media", "all"] => Place::AllPictures,
@@ -193,6 +201,7 @@ impl Place {
             Place::Paper(id) => format!("/secretary/{id}"),
             Place::Timetable(g) => format!("/timetables/{g}"),
             Place::YearCalendar => "/timetables/year".into(),
+            Place::WhoIsFree => "/timetables/free".into(),
             Place::Draft(id) => format!("/workshop-management/{id}"),
             Place::Managed(id) => format!("/workshop-management/{id}/manage"),
             Place::Applications(id) => format!("/workshop-management/{id}/applications"),
@@ -232,6 +241,8 @@ impl Place {
             Place::Tickets => "/me/tickets".into(),
             Place::MyPictures => "/me/pictures".into(),
             Place::MyPicture(id) => format!("/me/pictures/{id}"),
+            Place::MySchedule => "/me/schedule".into(),
+            Place::Note(id) => format!("/inbox/{id}"),
             Place::Card => "/me/card".into(),
             Place::EditMe => "/me/edit".into(),
             Place::LogIn => "/log-in".into(),
@@ -267,7 +278,7 @@ impl Place {
             | Place::EmailPeople(_)
             | Place::CertificateDesign(_)
             | Place::WorkshopArchive => Some(Tool::WorkshopManagement),
-            Place::Timetable(_) | Place::YearCalendar => Some(Tool::Timetables),
+            Place::Timetable(_) | Place::YearCalendar | Place::WhoIsFree => Some(Tool::Timetables),
             Place::Album(_)
             | Place::AllPictures
             | Place::Folders
@@ -298,6 +309,8 @@ impl Place {
                     | Place::MyPictures
                     | Place::MyLoans
                     | Place::MyPicture(_)
+                    | Place::MySchedule
+                    | Place::Note(_)
                     | Place::Card
                     | Place::EditMe
                     | Place::DeleteAccount
@@ -374,6 +387,8 @@ mod tests {
             Place::Tickets,
             Place::MyPictures,
             Place::MyPicture(id()),
+            Place::MySchedule,
+            Place::Note(id()),
             Place::Card,
             Place::EditMe,
             Place::LogIn,

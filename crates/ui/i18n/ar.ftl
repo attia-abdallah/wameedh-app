@@ -3278,6 +3278,147 @@ tt-odd = فردي
 tt-even = زوجي
 tt-counted = تُحسب الأسابيع الأخرى انطلاقًا منه.
 
+# P7.10 جدولي
+sch-title = جدولي
+sch-change = غيّر
+sch-day = اليوم
+sch-week = الأسبوع
+sch-now-week = هذا الأسبوع
+sch-week-of = أسبوع { $day }
+sch-drag = اسحب على وقت فارغ لتضيف وقتًا لك.
+sch-away = غير متاح
+sch-in-class = في الدرس
+sch-free = متاح
+sch-your-every = كل أسبوع، تغيير منك
+sch-your-week = هذا الأسبوع، تغيير منك
+sch-now-until = الآن، حتى { $to }
+sch-now = الآن
+sch-next = التالي، من { $from } إلى { $to }
+sch-next-from = التالي، ابتداءً من { $from }
+sch-rest = لا شيء آخر اليوم
+sch-dashed = المتقطّع: أوقاتك الخاصة.
+sch-until = { $name }، حتى { $day }
+sch-not-yet = جدول { $name } ليس في التطبيق بعد
+sch-no-group = لا نعرف فوجك بعد
+sch-no-group-body = أضف مستواك وفوجك إلى ملفك فيظهر جدول دروسك هنا. يمكنك أيضًا إضافة أوقاتك الخاصة.
+sch-add-group = أضف فوجي
+sch-you-are = أنت
+sch-label = ما هو، لا يراه غيرك
+sch-this-week = هذا الأسبوع فقط
+sch-remove = إزالة
+sch-removed = أُزيل: { $name }.
+sch-not-saved = لم يُحفظ.
+sch-again = حاول مجددًا
+sch-loading = جدولك قيد التحميل
+sch-error = لم يُحمّل جدولك
+
+# P7.11 Who’s free
+free-title = من المتاح
+free-time = وقت
+free-person = شخص
+free-find = ابحث عن وقت
+free-week = الأسبوع
+free-week-field = الأسبوع
+free-now = الآن
+free-who = الأشخاص
+free-everyone = كل من له صفة
+free-free = متاح، { $n }
+free-in-class = في الدرس، { $n }
+free-away = غير متاح، { $n }
+free-unknown = بلا جدول، { $n }
+free-until = حتى { $to }
+free-in-a-class = في الدرس
+free-not-available = غير متاح
+free-exams = { $name }. أوقات الامتحانات ليست في الجداول.
+free-exams-away = { $name }. أغلب الناس أشاروا أنهم غير متاحين.
+free-nobody = لا أحد له صفة بعد.
+free-name = الاسم أو اسم المستخدم أو رقم الطالب
+free-pick-person = ابحث عن شخص لترى أسبوعه
+free-no-group = لا فوج في ملفه بعد، فلا جدول لعرضه.
+free-add = أضف أشخاصًا أو فريقًا
+free-pick-people = أضف أشخاصًا لتجد متى يكونون كلهم متاحين
+free-remove = إزالة { $name }
+free-long = المدة
+free-long-30 = 30 دقيقة
+free-long-60 = ساعة
+free-long-90 = ساعة و30 دقيقة
+free-long-120 = ساعتان
+free-long-180 = 3 ساعات
+free-long-240 = 4 ساعات
+free-between = بين
+free-and = { $from } و{ $to }
+free-when = { $day }، من { $from } إلى { $to }
+free-all-when = حين يكون الجميع متاحين
+free-all-none = لا وقت يكون فيه الجميع متاحين
+free-one-when = أوقات { $name } المتاحة
+free-one-none = لا وقت متاح لدى { $name }
+free-closest = أقرب الأوقات، مع من لا يستطيع الحضور ولماذا.
+free-all = الجميع
+free-some = { $k } من { $n }
+free-reason = { $name }: { $why }
+free-others = و{ $n } غيرهم
+free-not-counted = لم يُحسبوا لأن جداولهم ليست في التطبيق: { $names }
+free-show-all = كل الأوقات
+free-people = { $n ->
+    [one] شخص واحد
+    [two] شخصان
+    [few] { $n } أشخاص
+    [many] { $n } شخصًا
+   *[other] { $n } شخص
+}
+free-who-count = { $who }، { $people }
+free-number = عدد المتاحين. اختر ساعة لترى الأسماء.
+free-uncounted = { $n ->
+    [one] شخص واحد بلا جدول لم يُحسب.
+    [two] شخصان بلا جدول لم يُحسبا.
+    [few] { $n } أشخاص بلا جدول لم يُحسبوا.
+    [many] { $n } شخصًا بلا جدول لم يُحسبوا.
+   *[other] { $n } شخص بلا جدول لم يُحسبوا.
+}
+free-loading = الجداول قيد التحميل
+free-error = لم تُحمَّل الجداول
+
+# P2.14 Inbox
+inbox-unread = غير مقروءة: { $note }
+inbox-loading = ملاحظاتك قيد التحميل
+inbox-empty = لا شيء هنا بعد
+inbox-empty-body = تصل هنا القرارات والتذكيرات والرسائل من الورشات.
+inbox-error = لم يُحمَّل البريد الوارد
+inbox-offline = أنت دون اتصال. هذه الملاحظات من { $time } اليوم
+inbox-log-in = سجّل الدخول لقراءة ملاحظاتك
+inbox-older = أظهر الملاحظات الأقدم
+inbox-older-error = لم تُحمَّل الملاحظات الأقدم. حاول مجددًا. الخطأ { $code }
+inbox-yesterday = أمس
+inbox-from = من { $name }
+inbox-says = { $name }: { $what }
+inbox-open-workshop = افتح الورشة
+inbox-open-status = اطّلع على طلبك
+inbox-title = لقبك الجديد: { $titles }
+inbox-title-in = لقبك الجديد في { $workshop }: { $titles }
+inbox-powers = لديك صلاحيات جديدة
+inbox-powers-in = لديك صلاحيات جديدة في { $workshop }
+inbox-powers-body = ما تفتحه موجود في الإدارة.
+inbox-stars = { $n ->
+    [one] حصلت على نجمة
+    [two] حصلت على نجمتين
+    [few] حصلت على { $n } نجوم
+   *[other] حصلت على { $n } نجمة
+}
+inbox-stars-body = يراها الجميع في ملفك العام.
+inbox-ticket = تذكرتك في { $workshop }
+inbox-handover = تسليم المهام { $year }
+inbox-handover-on = تسليم المهام يوم { $day }
+inbox-handover-body = تنتقل الألقاب وصلاحياتها إلى أصحابها الجدد في ذلك اليوم.
+inbox-handover-cancelled = أُلغي تسليم المهام
+inbox-handover-cancelled-body = يحتفظ كل واحد بألقابه الآن.
+inbox-handover-done = بدأ مكتب { $year }
+inbox-handover-done-body = صارت الألقاب وصلاحياتها عند أصحابها الجدد.
+inbox-unknown = ملاحظة لا يستطيع هذا الإصدار عرضها
+inbox-unknown-body = حدّث التطبيق لقراءتها.
+inbox-reminder = تذكير: { $what }
+inbox-open-answer = أخبرنا إن كنت ستحضر
+inbox-seat-freed = أُخلي مقعدك في { $workshop }
+
 # P9.04 to P9.07 and P9.09: loans.
 ln-lend-n = أعِر { $n }
 ln-to = إلى

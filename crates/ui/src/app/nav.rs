@@ -11,6 +11,8 @@ use leptos::prelude::*;
 #[derive(Clone, Copy)]
 pub struct Nav {
     pub account: Account,
+    /// Unread notes, for the bell; Inbox (P2.14) keeps it.
+    pub inbox: RwSignal<u32>,
     pub manage_tools: Signal<Vec<crate::screens::shell::Tool>>,
     pub offline: Signal<bool>,
     pub pc: Signal<bool>,
@@ -19,6 +21,7 @@ pub struct Nav {
     pub route: RwSignal<Route>,
     pub sidebar: RwSignal<bool>,
     pub tab: RwSignal<crate::screens::shell::TabId>,
+    pub to_inbox: Callback<()>,
     pub to_tabs: Callback<()>,
     pub ui: Ui,
     pub who: Signal<crate::screens::shell::Who>,
@@ -51,11 +54,13 @@ pub fn start(account: Account, start_on_me: bool, offline_sample: bool) -> Nav {
         }
     });
     let phone_tool = RwSignal::new(None::<Tool>);
+    let to_inbox = Callback::new(move |_| route.set(Route::Inbox));
     let to_tabs = Callback::new(move |_| route.set(Route::Tabs));
     let manage_tools =
         Signal::derive(move || crate::screens::shell::Tool::for_powers(&account.powers.get()));
     Nav {
         account,
+        inbox: RwSignal::new(0),
         manage_tools,
         offline,
         pc,
@@ -64,6 +69,7 @@ pub fn start(account: Account, start_on_me: bool, offline_sample: bool) -> Nav {
         route,
         sidebar,
         tab,
+        to_inbox,
         to_tabs,
         ui,
         who,

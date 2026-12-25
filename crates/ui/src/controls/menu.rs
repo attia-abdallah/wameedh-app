@@ -311,7 +311,7 @@ pub fn ChoiceMenu(
             return;
         }
         request_animation_frame(move || {
-            let Some(el) = list.get_untracked() else {
+            let Some(el) = list.try_get_untracked().flatten() else {
                 return;
             };
             if search.is_some()

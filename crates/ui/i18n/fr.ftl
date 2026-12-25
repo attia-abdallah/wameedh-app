@@ -3494,6 +3494,148 @@ tt-odd = Impaire
 tt-even = Paire
 tt-counted = Les autres semaines sont comptées à partir d’elle.
 
+# P7.10 Mon emploi du temps
+sch-title = Mon emploi du temps
+sch-change = Changer
+sch-day = Jour
+sch-week = Semaine
+sch-now-week = Cette semaine
+sch-week-of = Semaine du { $day }
+sch-drag = Fais glisser sur un créneau vide pour ajouter le tien.
+sch-away = Indisponible
+sch-in-class = En cours
+sch-free = Libre
+sch-your-every = Chaque semaine, ton changement
+sch-your-week = Cette semaine, ton changement
+sch-now-until = Maintenant, jusqu’à { $to }
+sch-now = Maintenant
+sch-next = Ensuite, de { $from } à { $to }
+sch-next-from = Ensuite, à partir de { $from }
+sch-rest = Plus rien aujourd’hui
+sch-dashed = En pointillé : tes propres créneaux.
+sch-until = { $name }, jusqu’au { $day }
+sch-not-yet = L’emploi du temps de { $name } n’est pas encore dans l’application
+sch-no-group = On ne connaît pas encore ton groupe
+sch-no-group-body = Ajoute ton niveau et ton groupe à ton profil et ton emploi du temps apparaîtra ici. Tu peux aussi ajouter tes propres créneaux.
+sch-add-group = Ajouter mon groupe
+sch-you-are = Tu es
+sch-label = Ce que c’est, toi seul le vois
+sch-this-week = Seulement cette semaine
+sch-remove = Retirer
+sch-removed = Retiré : { $name }.
+sch-not-saved = Non enregistré.
+sch-again = Réessaie
+sch-loading = Ton emploi du temps se charge
+sch-error = Ton emploi du temps ne s’est pas chargé
+
+# P7.11 Who’s free
+free-title = Qui est libre
+free-time = Un créneau
+free-person = Une personne
+free-find = Trouver un créneau
+free-week = La semaine
+free-week-field = Semaine
+free-now = Maintenant
+free-who = Qui
+free-everyone = Tous ceux qui ont un titre
+free-free = Libres, { $n }
+free-in-class = En cours, { $n }
+free-away = Indisponibles, { $n }
+free-unknown = Sans emploi du temps, { $n }
+free-until = Jusqu’à { $to }
+free-in-a-class = En cours
+free-not-available = indisponible
+free-exams = { $name }. Les horaires d’examen ne sont pas dans les emplois du temps.
+free-exams-away = { $name }. La plupart se sont marqués indisponibles.
+free-nobody = Personne n’a encore de titre.
+free-name = Nom, nom d’utilisateur ou matricule
+free-pick-person = Cherche une personne pour voir sa semaine
+free-no-group = Son profil n’a pas encore de groupe : pas d’emploi du temps à montrer.
+free-add = Ajoute des personnes ou une équipe
+free-pick-people = Ajoute des personnes pour trouver quand elles sont toutes libres
+free-remove = Retirer { $name }
+free-long = Durée
+free-long-30 = 30 minutes
+free-long-60 = 1 heure
+free-long-90 = 1 h 30
+free-long-120 = 2 heures
+free-long-180 = 3 heures
+free-long-240 = 4 heures
+free-between = Entre
+free-and = { $from } et { $to }
+free-when = { $day }, de { $from } à { $to }
+free-all-when = { $n ->
+    [2] Quand les deux sont libres
+   *[other] Quand les { $n } sont libres
+}
+free-all-none = { $n ->
+    [2] Aucun créneau où les deux sont libres
+   *[other] Aucun créneau où les { $n } sont libres
+}
+free-one-when = Quand { $name } est libre
+free-one-none = Aucun créneau où { $name } est libre
+free-closest = Les créneaux les plus proches, avec qui ne peut pas venir et pourquoi.
+free-all = Les { $n }
+free-some = { $k } sur { $n }
+free-reason = { $name } : { $why }
+free-others = { $n ->
+    [one] 1 autre
+   *[other] { $n } autres
+}
+free-not-counted = Pas comptés, leur emploi du temps n’est pas dans l’app : { $names }
+free-show-all = Montrer tous les créneaux
+free-people = { $n ->
+    [one] { $n } personne
+   *[other] { $n } personnes
+}
+free-who-count = { $who }, { $people }
+free-number = Nombre de personnes libres. Choisis une heure pour voir les noms.
+free-uncounted = { $n ->
+    [one] { $n } personne sans emploi du temps n’est pas comptée.
+   *[other] { $n } personnes sans emploi du temps ne sont pas comptées.
+}
+free-loading = Les emplois du temps se chargent
+free-error = Les emplois du temps ne se sont pas chargés
+
+# P2.14 Inbox
+inbox-unread = Non lu : { $note }
+inbox-loading = Tes notes se chargent
+inbox-empty = Rien ici pour l’instant
+inbox-empty-body = Les décisions, les rappels et les messages des ateliers arrivent ici.
+inbox-error = La boîte de réception ne s’est pas chargée
+inbox-offline = Tu es hors ligne. Voici les notes de { $time } aujourd’hui
+inbox-log-in = Connecte-toi pour lire tes notes
+inbox-older = Voir les notes plus anciennes
+inbox-older-error = Les notes plus anciennes ne se sont pas chargées. Réessaie. Erreur { $code }
+inbox-yesterday = Hier
+inbox-from = De { $name }
+inbox-says = { $name } : { $what }
+inbox-open-workshop = Ouvrir l’atelier
+inbox-open-status = Voir ta candidature
+inbox-title = Ton nouveau titre : { $titles }
+inbox-title-in = Ton nouveau titre dans { $workshop } : { $titles }
+inbox-powers = Tu as de nouveaux pouvoirs
+inbox-powers-in = Tu as de nouveaux pouvoirs dans { $workshop }
+inbox-powers-body = Ce qu’ils ouvrent est sous Gérer.
+inbox-stars = { $n ->
+    [one] Tu as reçu une étoile
+   *[other] Tu as reçu { $n } étoiles
+}
+inbox-stars-body = Tout le monde les voit sur ton profil public.
+inbox-ticket = Ton ticket pour { $workshop }
+inbox-handover = Passation { $year }
+inbox-handover-on = Passation le { $day }
+inbox-handover-body = Les titres et leurs pouvoirs passent aux nouvelles personnes ce jour-là.
+inbox-handover-cancelled = La passation est annulée
+inbox-handover-cancelled-body = Chacun garde ses titres pour l’instant.
+inbox-handover-done = Le bureau { $year } a commencé
+inbox-handover-done-body = Les titres et leurs pouvoirs sont aux nouvelles personnes.
+inbox-unknown = Cette version ne peut pas afficher cette note
+inbox-unknown-body = Mets l’application à jour pour la lire.
+inbox-reminder = Rappel : { $what }
+inbox-open-answer = Dire si tu viens
+inbox-seat-freed = Ta place dans { $workshop } a été libérée
+
 # P9.04 to P9.07 and P9.09: loans.
 ln-lend-n = Prêter { $n }
 ln-to = À

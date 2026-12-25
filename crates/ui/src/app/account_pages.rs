@@ -2,6 +2,7 @@
 
 use super::my_loans;
 use super::my_pictures;
+use super::schedule;
 use super::settings;
 use super::workshops;
 use super::{LINKING_KEY, Nav, Route, Screen};
@@ -24,7 +25,6 @@ use leptos::prelude::*;
 pub struct Section {
     pub account_screen: Callback<Route, AnyView>,
     pub me: Screen,
-    pub nothing: Callback<()>,
     pub open_edit: Callback<()>,
     pub settings_screen: Callback<(), AnyView>,
     pub standing_done: Callback<()>,
@@ -35,6 +35,7 @@ pub fn start(
     workshops: workshops::Section,
     settings: settings::Section,
     my_pictures: my_pictures::Section,
+    schedule: schedule::Section,
     my_loans: my_loans::Section,
 ) -> Section {
     let Nav {
@@ -56,7 +57,6 @@ pub fn start(
         ..
     } = workshops;
     let settings::Section { open_fonts, .. } = settings;
-    let nothing = Callback::new(|_| ());
 
     // Complete your profile (P0.13): the questions and answers are read when it opens;
     // if they can't be read the account is still usable, so the app opens instead.
@@ -156,6 +156,14 @@ pub fn start(
         linked.set(Linked::None);
         open_edit();
     });
+    // My schedule asks for the group it doesn't know.
+    Effect::new(move |was: Option<u32>| {
+        let n = schedule.asks_group.get();
+        if was.is_some_and(|w| w != n) {
+            edit_from_me.run(());
+        }
+        n
+    });
     // Leaving Me on PC (the sidebar) leaves Edit profile too.
     Effect::new(move |_| {
         if pc_section.get() != "me" && route.get_untracked() == Route::EditProfile {
@@ -172,7 +180,11 @@ pub fn start(
             && !opening
             && matches!(
                 route.get_untracked(),
-                Route::Tickets | Route::MyPictures | Route::MyLoans | Route::Search
+                Route::Tickets
+                    | Route::MyPictures
+                    | Route::MySchedule
+                    | Route::MyLoans
+                    | Route::Search
             )
         {
             route.set(Route::Tabs);
@@ -614,9 +626,9 @@ pub fn start(
         // In iOS Safari, Me starts with the Add to Home Screen card (P0.07).
         let card = phone && crate::screens::shell::needs_home_screen();
         view! {
-            <Me phone=phone inbox=0u32 on_inbox=nothing on_log_in=to_log_in on_create=to_create
+            <Me phone=phone inbox=nav.inbox on_inbox=nav.to_inbox on_log_in=to_log_in on_create=to_create
                 on_finish=Callback::new(move |_| open_profile()) on_edit=edit_from_me on_settings=open_settings offline=offline
-                on_tickets=open_tickets pictures=my_pictures.line on_pictures=my_pictures.open loans=my_loans.line on_loans=my_loans.open on_card=Callback::new(move |_| route.set(Route::MemberCard))>
+                on_tickets=open_tickets on_schedule=schedule.open pictures=my_pictures.line on_pictures=my_pictures.open loans=my_loans.line on_loans=my_loans.open on_card=Callback::new(move |_| route.set(Route::MemberCard))>
                 {card.then(|| view! { <crate::screens::shell::HomeScreenCard /> })}
             </Me>
         }
@@ -694,7 +706,6 @@ pub fn start(
     Section {
         account_screen: Callback::new(move |step| account_screen(step).into_any()),
         me: Callback::new(move |phone| me(phone).into_any()),
-        nothing,
         open_edit: Callback::new(move |()| open_edit()),
         settings_screen: Callback::new(move |()| settings_screen().into_any()),
         standing_done,

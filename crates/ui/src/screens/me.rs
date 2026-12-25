@@ -43,6 +43,8 @@ pub fn Me(
     on_card: Option<Callback<()>>,
     /// The My tickets row: opens P1.06.
     on_tickets: Callback<()>,
+    /// The My schedule row: opens P7.10.
+    on_schedule: Callback<()>,
     /// "38 pictures and 3 videos" of theirs (P8.10); no row while there are none.
     #[prop(into)]
     pictures: Signal<Option<String>>,
@@ -162,6 +164,7 @@ pub fn Me(
                     <SectionHeader title=tr("me-yours") />
                     <ListCard>
                         <ListRow title=tr("me-tickets") caption=tickets_line end=RowEnd::Chevron on_click=on_tickets />
+                        <ListRow title=tr("sch-title") end=RowEnd::Chevron on_click=on_schedule />
                         <ListRow title=tr("me-certificates") caption=none_yet end=RowEnd::Chevron on_click=nothing />
                         {move || member().then(|| view! {
                             <ListRow title=tr("me-attended") caption=none_yet end=RowEnd::Chevron on_click=nothing />
