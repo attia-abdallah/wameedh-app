@@ -74,7 +74,7 @@ const ANSWERS = {
   workshop_reminders: { id: 'w1', name: w.name, may_edit: true, day: true, hour: true, reaches: 3, next: { session: 's1', n: 1, day: '2026-12-08', starts: '14:00', day_at: '2026-12-07T14:00', hour_at: '2026-12-08T13:00' } },
   workshop_team: { id: 'w1', name: w.name, may_edit: true, may_empower: true, groups: [{ id: 'g1', name: 'A' }], sessions: [{ id: 's1' }, { id: 's2' }], powers: [{ key: 'attendance', name: { en: 'Attendance', fr: 'Présences', ar: 'الحضور' } }], people: [{ id: 'u4', name: 'Amina Belkacem', role: 'instructor', groups: ['g1'], powers: { attendance: { view: true, edit: true } }, empower: true }] },
   workshop_answers: { id: 'w1', name: w.name, today: '2026-12-07', seats: 24, may_edit: true, sessions: 2, accepted: 3, session: { id: 's1', n: 1, day: '2026-12-08', starts: '14:00', reminded: true }, coming: 1, silent: 1, cant: [{ application: 'a1', name: 'Mahdi Haddad', note: 'Exam' }], waiting: [{ application: 'a2', name: 'Sara Meziane', place: 1 }, { application: 'a3', name: 'Imane Cherif', place: 2 }] },
-  free_seat: { offered: 'Sara Meziane', until: '2026-12-08T02:00', hours: 12, waiting: true }, let_in: null,
+  free_seat: { waiting: true }, let_in: { accepted: 4, seats: 24, emails: { waiting: 0, later: 0, sent: 1, failed: 0 } },
   workshop_activity: { id: 'w1', name: w.name, today: '2026-12-07', next: null, entries: [{ id: '1', kind: 'published', at: '2026-12-07T10:00', by: 'Rayan Haddad' }] },
   people_emails_sent: [{ id: 'e1', subject: 'Groups are out', body: 'Group A is in A103.', told: 'accepted (3)', people: 3, by: 'Rayan Haddad', at: '2026-12-07 18:20', emails: { waiting: 0, later: 0, sent: 2, failed: 1 } }],
   email_people: { id: 'e2', people: 2 }, retry_people_email: null,

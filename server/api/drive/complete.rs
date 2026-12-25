@@ -18,14 +18,15 @@
 //! `{ "file" }`; `{ "purpose": "contact_files_tidy", "files" }` sends what no contact has any
 //! more to the trash; `{ "purpose": "contact_delete", "contact" }` deletes a contact and its
 //! files (P7.05). For papers (P7.08) alike: `paper_scan`, `paper_scans_tidy`, and
-//! `{ "purpose": "paper_delete", "paper" }` (`papers::complete`).
+//! `{ "purpose": "paper_delete", "paper" }` (`papers::complete`). For an email's file (P2.18):
+//! `email_file` and `email_files_tidy` (`emails::complete`).
 
 use serde::Deserialize;
 use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
 use wameedh_server::drive::Drive;
 use wameedh_server::{
-    BAD_REQUEST, Fail, Service, application, contacts, font, http, json_response, logistics, media,
-    origin_of, papers, photo, question, read_json_of, serve, signed_in, workshop,
+    BAD_REQUEST, Fail, Service, application, contacts, emails, font, http, json_response,
+    logistics, media, origin_of, papers, photo, question, read_json_of, serve, signed_in, workshop,
 };
 
 #[tokio::main]
@@ -130,6 +131,11 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
     if body.purpose.starts_with("paper_") {
         let db = Service::new(&client)?;
         let v = papers::complete(&client, &db, &person, &body.purpose, body.rest).await?;
+        return json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
+    }
+    if body.purpose.starts_with("email_file") {
+        let db = Service::new(&client)?;
+        let v = emails::complete(&client, &db, &person, &body.purpose, body.rest).await?;
         return json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
     }
     let finish: photo::Finish = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;

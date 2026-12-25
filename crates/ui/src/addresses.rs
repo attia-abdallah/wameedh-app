@@ -23,8 +23,26 @@ pub enum Place {
     Applications(String),
     /// Its results to send.
     Results(String),
+    /// Its door: by hand, with the camera, and who came.
+    CheckIn(String),
+    Scan(String),
+    Attendance(String),
+    /// What is written to its people, and what reminds them.
+    Message(String),
+    Reminders(String),
+    /// Who runs it.
+    Team(String),
+    Activity(String),
+    /// Who comes to its next session.
+    Coming(String),
+    EmailPeople(String),
     /// Its groups and teams.
     Groups(String),
+    CertificateDesign(String),
+    /// A design from the list, the standard one, or a new one (P4.10).
+    Design(String),
+    StandardDesign,
+    NewDesign,
     WorkshopArchive,
     Album(String),
     AllPictures,
@@ -102,6 +120,19 @@ impl Place {
             ["workshop-management", w, "applications"] => Place::Applications(id(w)?),
             ["workshop-management", w, "results"] => Place::Results(id(w)?),
             ["workshop-management", w, "groups"] => Place::Groups(id(w)?),
+            ["workshop-management", w, "check-in"] => Place::CheckIn(id(w)?),
+            ["workshop-management", w, "scan"] => Place::Scan(id(w)?),
+            ["workshop-management", w, "attendance"] => Place::Attendance(id(w)?),
+            ["workshop-management", w, "message"] => Place::Message(id(w)?),
+            ["workshop-management", w, "reminders"] => Place::Reminders(id(w)?),
+            ["workshop-management", w, "team"] => Place::Team(id(w)?),
+            ["workshop-management", w, "activity"] => Place::Activity(id(w)?),
+            ["workshop-management", w, "coming"] => Place::Coming(id(w)?),
+            ["workshop-management", w, "email"] => Place::EmailPeople(id(w)?),
+            ["workshop-management", w, "certificate"] => Place::CertificateDesign(id(w)?),
+            ["certificates", "standard"] => Place::StandardDesign,
+            ["certificates", "new"] => Place::NewDesign,
+            ["certificates", d] => Place::Design(id(d)?),
             ["me", "tickets"] => Place::Tickets,
             ["me", "pictures"] => Place::MyPictures,
             ["me", "pictures", p] => Place::MyPicture(id(p)?),
@@ -138,8 +169,21 @@ impl Place {
             Place::Draft(id) => format!("/workshop-management/{id}"),
             Place::Managed(id) => format!("/workshop-management/{id}/manage"),
             Place::Applications(id) => format!("/workshop-management/{id}/applications"),
+            Place::CheckIn(id) => format!("/workshop-management/{id}/check-in"),
+            Place::Scan(id) => format!("/workshop-management/{id}/scan"),
+            Place::Attendance(id) => format!("/workshop-management/{id}/attendance"),
+            Place::Message(id) => format!("/workshop-management/{id}/message"),
+            Place::Reminders(id) => format!("/workshop-management/{id}/reminders"),
+            Place::Team(id) => format!("/workshop-management/{id}/team"),
+            Place::Activity(id) => format!("/workshop-management/{id}/activity"),
+            Place::Coming(id) => format!("/workshop-management/{id}/coming"),
+            Place::EmailPeople(id) => format!("/workshop-management/{id}/email"),
             Place::Results(id) => format!("/workshop-management/{id}/results"),
             Place::Groups(id) => format!("/workshop-management/{id}/groups"),
+            Place::CertificateDesign(id) => format!("/workshop-management/{id}/certificate"),
+            Place::Design(id) => format!("/certificates/{id}"),
+            Place::StandardDesign => "/certificates/standard".into(),
+            Place::NewDesign => "/certificates/new".into(),
             Place::WorkshopArchive => "/workshop-management/archive".into(),
             Place::Album(id) => format!("/media/{id}"),
             Place::AllPictures => "/media/all".into(),
@@ -171,11 +215,22 @@ impl Place {
             Place::Person(_) => Some(Tool::People),
             Place::Contact(_) => Some(Tool::Contacts),
             Place::Paper(_) => Some(Tool::OfficialPapers),
+            Place::Design(_) | Place::StandardDesign | Place::NewDesign => Some(Tool::Certificates),
             Place::Draft(_)
             | Place::Managed(_)
             | Place::Applications(_)
             | Place::Results(_)
             | Place::Groups(_)
+            | Place::CheckIn(_)
+            | Place::Scan(_)
+            | Place::Attendance(_)
+            | Place::Message(_)
+            | Place::Reminders(_)
+            | Place::Team(_)
+            | Place::Activity(_)
+            | Place::Coming(_)
+            | Place::EmailPeople(_)
+            | Place::CertificateDesign(_)
             | Place::WorkshopArchive => Some(Tool::WorkshopManagement),
             Place::Album(_)
             | Place::AllPictures
@@ -238,6 +293,19 @@ mod tests {
             Place::Applications(id()),
             Place::Results(id()),
             Place::Groups(id()),
+            Place::CheckIn(id()),
+            Place::Scan(id()),
+            Place::Attendance(id()),
+            Place::Message(id()),
+            Place::Reminders(id()),
+            Place::Team(id()),
+            Place::Activity(id()),
+            Place::Coming(id()),
+            Place::EmailPeople(id()),
+            Place::CertificateDesign(id()),
+            Place::Design(id()),
+            Place::StandardDesign,
+            Place::NewDesign,
             Place::WorkshopArchive,
             Place::Album(id()),
             Place::AllPictures,

@@ -1,7 +1,8 @@
 //! P1.05 Application status (phone 56:2500, PC 453:33172 in the pane beside the list): the
 //! application down the copper trace. Sent, accepted (56:2539), waiting list (56:2578),
 //! not this time (56:2617), withdraw (138:104682) and withdrawn (138:104721), loading,
-//! offline (138:104819: the last status seen, Withdraw waits).
+//! offline (138:104819: the last status seen, Withdraw waits), and a seat an organiser freed
+//! (1163:101565).
 
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
@@ -62,7 +63,7 @@ pub fn moment(lang: Lang, at: &str) -> String {
 }
 
 /// "2nd", "2e", "2".
-fn ordinal(lang: Lang, n: u32) -> String {
+pub(crate) fn ordinal(lang: Lang, n: u32) -> String {
     match lang {
         Lang::En => {
             let end = match (n % 10, n % 100) {
@@ -88,11 +89,11 @@ fn steps(lang: Lang, a: &MyApplication) -> Vec<(String, Option<String>, Step)> {
         .map(|at| (w("st-reviewed"), Some(moment(lang, at)), Step::Done));
     match a.status.as_str() {
         "withdrawn" => vec![
-            applied(Step::Now),
+            applied(Step::Done),
             (
                 w("st-withdrawn"),
                 a.withdrawn_at.as_deref().map(|at| moment(lang, at)),
-                Step::Next,
+                Step::Now,
             ),
         ],
         "waiting" => {
@@ -113,6 +114,8 @@ fn steps(lang: Lang, a: &MyApplication) -> Vec<(String, Option<String>, Step)> {
         "accepted" | "declined" => {
             let (title, body) = if a.status == "accepted" {
                 (w("st-accepted"), Some(w("st-accepted-body")))
+            } else if a.freed {
+                (w("st-freed"), Some(w("st-freed-body")))
             } else {
                 (w("st-declined"), None)
             };
@@ -205,9 +208,10 @@ pub fn StatusPage(
             StatusState::Ready(a) => {
                 let list = steps(lang, &a)
                     .into_iter()
-                    .map(|(title, line, step)| {
+                    .enumerate()
+                    .map(|(n, (title, line, step))| {
                         view! {
-                            <li class="wpg-step" class:st-now=step == Step::Now class:st-next=step == Step::Next>
+                            <li class="wpg-step" style=format!("--n: {n}") class:st-now=step == Step::Now class:st-next=step == Step::Next>
                                 <span class="wpg-via" aria-hidden="true"></span>
                                 <span class="t-label wpg-when">{title}</span>
                                 {line.map(|l| view! { <span class="t-body wpg-step-title">{l}</span> })}
@@ -283,9 +287,10 @@ pub fn StatusPage(
 pub fn sample(form: &StatusForm, state: &str) {
     let status = match state {
         "accepted" | "waiting" | "declined" | "withdrawn" => state,
+        "freed" => "declined",
         _ => "sent",
     };
-    let answered = matches!(state, "accepted" | "declined" | "waiting");
+    let answered = matches!(status, "accepted" | "declined" | "waiting");
     form.state.set(match state {
         "loading" => StatusState::Loading,
         "error" => StatusState::Error("D-503".into()),
@@ -296,6 +301,7 @@ pub fn sample(form: &StatusForm, state: &str) {
             reviewed_on: (state == "reviewed").then(|| "2026-12-07".into()),
             withdrawn_at: (state == "withdrawn").then(|| "2026-12-07T10:12".into()),
             place: (state == "waiting").then_some(2),
+            freed: state == "freed",
             open: true,
             closes_on: Some("2026-12-10".into()),
         }),

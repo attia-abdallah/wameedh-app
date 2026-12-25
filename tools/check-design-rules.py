@@ -30,6 +30,12 @@ COPPER = re.compile(r"--copper")
 ARABIC_DIGITS = re.compile(r"[٠-٩۰-۹]")
 
 
+PRINTED = (
+    "crates/ui/src/screens/certificate_design.rs",
+    "crates/ui/src/screens/certificate_sheet.rs",
+)
+
+
 def check(path: pathlib.Path) -> list[str]:
     text = path.read_text(encoding="utf-8")
     if path.suffix == ".css":
@@ -39,6 +45,10 @@ def check(path: pathlib.Path) -> list[str]:
     out: list[str] = []
     for n, line in enumerate(text.splitlines(), 1):
         code = line.split("//")[0] if path.suffix == ".rs" else line
+        # What is printed on a certificate (P4.01) has the ink and the weight its designer
+        # chose, not the app's: only on lines marked so, in the two files that draw it.
+        if rel in PRINTED and line.rstrip().endswith("// printed"):
+            continue
         if path.suffix in (".css", ".rs") and RAW_COLOUR.search(code):
             out.append(f"{rel}:{n}: raw colour; use a token (var(--...))")
         if EASE_IN.search(code):

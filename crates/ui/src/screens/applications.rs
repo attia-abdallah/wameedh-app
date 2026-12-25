@@ -8,7 +8,7 @@ use leptos::prelude::*;
 use serde_json::Value;
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
-use wameedh_supa::applications::{Applicant, Applications as All, Standing};
+use wameedh_supa::applications::{Applicant, Applications as All, Past, Standing};
 use wameedh_supa::profile::Words;
 use wameedh_supa::workshops::FormQuestion;
 
@@ -49,6 +49,8 @@ pub struct Acts {
     pub on_note: Callback<(String, String)>,
     pub on_add: Callback<Added>,
     pub on_retry: Callback<()>,
+    /// Write to these applications, and what the list was filtered by (P2.18).
+    pub on_email: Callback<(Vec<String>, String)>,
     pub on_back: Callback<()>,
 }
 
@@ -466,6 +468,69 @@ fn DeclineSheet(state: Signal<ApplicationsState>, look: Look, acts: Acts) -> imp
     }
 }
 
+/// "Arduino first steps: came to 2 of 2", one for each workshop they were accepted to.
+pub(crate) fn before_lines(lang: Lang, p: &Applicant) -> Vec<String> {
+    if p.past.is_empty() {
+        return p
+            .before
+            .iter()
+            .map(|n| format!("\u{2068}{n}\u{2069}"))
+            .collect();
+    }
+    p.past
+        .iter()
+        .map(|w| {
+            let mut a = FluentArgs::new();
+            a.set("name", w.name.clone());
+            a.set("came", w.came);
+            a.set("held", w.held);
+            let key = match w {
+                Past { held: 0, .. } => return format!("\u{2068}{}\u{2069}", w.name),
+                Past { came: 1.., .. } => "apl-past-came",
+                Past {
+                    held, justified, ..
+                } if held == justified => "apl-past-justified",
+                _ => "apl-past-absent",
+            };
+            t(lang, key, Some(&a))
+        })
+        .collect()
+}
+
+/// "Accepted twice in 2026, came to neither": the year they applied in, workshops whose
+/// attendance was taken, and none of them attended nor excused.
+pub(crate) fn never_came(lang: Lang, p: &Applicant) -> Option<String> {
+    let year: i32 = p.sent_at.get(..4)?.parse().ok()?;
+    let counted: Vec<_> = p
+        .past
+        .iter()
+        .filter(|w| w.year == Some(year) && w.held > w.justified)
+        .collect();
+    if counted.is_empty() || counted.iter().any(|w| w.came > 0) {
+        return None;
+    }
+    let mut a = FluentArgs::new();
+    a.set("n", counted.len());
+    a.set("year", year.to_string());
+    Some(t(lang, "apl-never-came", Some(&a)))
+}
+
+/// Why the row carries the quiet marker: the form's rule, or workshops they didn't come to.
+pub(crate) fn flags(lang: Lang, p: &Applicant) -> impl IntoView + use<> {
+    [
+        p.flagged.then(|| t(lang, "apl-flagged", None)),
+        never_came(lang, p),
+    ]
+    .into_iter()
+    .flatten()
+    .map(|words| {
+        view! {
+            <span class="apl-row-flag t-caption"><IconView icon=Icon::Alert size=14 /><span>{words}</span></span>
+        }
+    })
+    .collect_view()
+}
+
 /// The answers, what they came to before, and the reviewers' notes.
 #[component]
 fn ApplicantBody(
@@ -479,17 +544,14 @@ fn ApplicantBody(
     let ui = expect_context::<Ui>();
     let lang = ui.lang.get();
     let tr = move |key: &'static str| Signal::derive(move || t(ui.lang.get(), key, None));
+    let never = never_came(lang, &person);
     let mut rows: Vec<(String, String)> = questions
         .iter()
         .filter_map(|q| Some((own(lang, &q.label), answer_text(lang, q, &person)?)))
         .collect();
-    if !person.before.is_empty() {
-        let names: Vec<_> = person
-            .before
-            .iter()
-            .map(|n| format!("\u{2068}{n}\u{2069}"))
-            .collect();
-        rows.push((t(lang, "apl-before", None), names.join("\n")));
+    let before = before_lines(lang, &person);
+    if !before.is_empty() {
+        rows.push((t(lang, "apl-before", None), before.join("\n")));
     }
     let others: Vec<_> = person.notes.iter().filter(|n| !n.mine).cloned().collect();
     let mine = person
@@ -516,6 +578,9 @@ fn ApplicantBody(
         })}
         {person.flagged.then(|| view! {
             <p class="apl-flag t-body"><IconView icon=Icon::Alert size=18 /><span>{t(lang, "apl-flagged", None)}</span></p>
+        })}
+        {never.map(|words| view! {
+            <p class="apl-flag t-body"><IconView icon=Icon::Alert size=18 /><span>{words}</span></p>
         })}
         {(!rows.is_empty()).then(|| view! {
             <dl class="apl-answers list-card">
@@ -712,9 +777,7 @@ pub fn Applications(
                     <span class="row-text">
                         <span class="row-title t-body">{p.name.clone()}</span>
                         <span class="row-caption t-label-regular">{line(lang, &p, false)}</span>
-                        {p.flagged.then(|| view! {
-                            <span class="apl-row-flag t-caption"><IconView icon=Icon::Alert size=14 /><span>{t(lang, "apl-flagged", None)}</span></span>
-                        })}
+                        {flags(lang, &p)}
                     </span>
                     <IconView icon=Icon::Chevron size=20 />
                 </button>
@@ -796,6 +859,17 @@ pub fn Applications(
             (!ids.is_empty())
                 .then(|| over(ui.lang.get(), &all, &ids))
                 .flatten()
+        })
+    };
+    // One email each, to the ones ticked.
+    let email_ticked = move || {
+        (!ticked().is_empty()).then(|| {
+            view! {
+                <Button label=tr("em-title") kind=ButtonKind::Quiet disabled=offline
+                    on_click=Callback::new(move |()| {
+                        acts.on_email.run((look.several.get_untracked().unwrap_or_default(), String::new()));
+                    }) />
+            }
         })
     };
     let several_buttons = move || {
@@ -886,6 +960,7 @@ pub fn Applications(
                             <div class="auth-nav give-nav ct-nav">
                                 <IconButton icon=Icon::Back label=tr("go-back")
                                     on_click=Callback::new(move |_| { look.failed.set(None); look.several.set(None); }) />
+                                <span class="ct-nav-end">{email_ticked}</span>
                             </div>
                             <div class="ct-page">
                                 <h1 class="t-large-title">{several_title}</h1>
@@ -959,7 +1034,7 @@ pub fn Applications(
         });
         has_people
             .get()
-            .then(|| view! { <Options all=everyone look=look rows=rows.into() several=several /> })
+            .then(|| view! { <Options all=everyone look=look rows=rows.into() several=several acts=acts offline=offline /> })
     };
     let one_by_one = move || {
         view! {
@@ -983,8 +1058,11 @@ pub fn Applications(
                         <div class="apl-selection">
                             <span class="apl-selected">
                                 <span class="t-body-strong">{several_title}</span>
-                                <Button label=tr("profile-cancel") kind=ButtonKind::Quiet
-                                    on_click=Callback::new(move |()| { look.failed.set(None); look.several.set(None); }) />
+                                <span class="apl-selected-end">
+                                    {email_ticked}
+                                    <Button label=tr("profile-cancel") kind=ButtonKind::Quiet
+                                        on_click=Callback::new(move |()| { look.failed.set(None); look.several.set(None); }) />
+                                </span>
                             </span>
                             <span class="apl-actions">{several_buttons}</span>
                             {several_over}
@@ -1138,8 +1216,32 @@ fn sample(lang: Lang) -> All {
         "Premiers pas avec Arduino",
         "الخطوات الأولى مع Arduino",
     )];
+    amina.past = vec![Past {
+        name: amina.before[0].clone(),
+        year: Some(2026),
+        held: 2,
+        came: 2,
+        justified: 0,
+    }];
     let karim = &mut people[5];
-    karim.flagged = true;
+    let missed = |name: String| Past {
+        name,
+        year: Some(2026),
+        held: 1,
+        ..Past::default()
+    };
+    karim.past = vec![
+        missed(n(
+            "PCB design in KiCad",
+            "Conception de PCB avec KiCad",
+            "تصميم الدارات في KiCad",
+        )),
+        missed(n(
+            "Python for engineers",
+            "Python pour ingénieurs",
+            "Python للمهندسين",
+        )),
+    ];
     karim.answers.insert(
         "why".into(),
         json!(n(
@@ -1385,6 +1487,7 @@ pub fn ApplicationsPreview(state: String) -> impl IntoView {
         on_note: Callback::new(|_| ()),
         on_add: Callback::new(|_| ()),
         on_retry: nothing,
+        on_email: Callback::new(|_| ()),
         on_back: nothing,
     };
     let offline = is("offline");
@@ -1420,6 +1523,41 @@ mod tests {
             flagged,
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn says_if_they_came_before() {
+        let plain = |s: String| s.replace(['\u{2068}', '\u{2069}'], "");
+        let past = |name: &str, held, came, justified| Past {
+            name: name.into(),
+            year: Some(2026),
+            held,
+            came,
+            justified,
+        };
+        let mut p = who("K", "L2", "2026-12-06T19:40", Standing::Sent, false);
+        p.past = vec![past("Arduino", 2, 2, 0), past("Old", 0, 0, 0)];
+        assert_eq!(
+            before_lines(Lang::En, &p)
+                .into_iter()
+                .map(plain)
+                .collect::<Vec<_>>(),
+            ["Arduino: came to 2 of 2", "Old"]
+        );
+        assert_eq!(never_came(Lang::En, &p), None);
+        p.past = vec![past("PCB", 1, 0, 0), past("Python", 3, 0, 1)];
+        assert_eq!(
+            never_came(Lang::En, &p).map(plain).as_deref(),
+            Some("Accepted twice in 2026, came to neither")
+        );
+        // With a reason each time, or another year: nothing to say.
+        p.past = vec![past("PCB", 1, 0, 1)];
+        assert_eq!(never_came(Lang::En, &p), None);
+        p.past = vec![Past {
+            year: Some(2025),
+            ..past("PCB", 1, 0, 0)
+        }];
+        assert_eq!(never_came(Lang::En, &p), None);
     }
 
     #[test]

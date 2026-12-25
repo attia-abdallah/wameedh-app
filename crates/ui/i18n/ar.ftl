@@ -1492,7 +1492,7 @@ ap-error = لم تُحمّل الأسئلة
 ap-sent = أُرسل الطلب
 ap-sent-body = يقرأ المنظمون كل طلب. تصلك رسالة في الوارد وبالبريد عندما يجيبون.
 ap-waiting = أنت في قائمة الانتظار
-ap-waiting-body = إذا شغر مقعد، تصلك رسالة في الوارد وبالبريد.
+ap-waiting-body = إذا حصلت على مقعد، تصلك رسالة في الوارد وبالبريد.
 ap-see = اعرض طلبي
 ap-one-tap = لا أسئلة لهذه الورشة. يقرأ المنظمون كل طلب.
 ap-sessions = الحصص
@@ -1514,7 +1514,7 @@ st-declined = ليس هذه المرة
 st-withdrawn = سُحب
 st-withdraw = اسحب طلبي
 st-withdraw-title = تسحب طلبك؟
-st-withdraw-body = ينتقل مقعدك إلى الشخص التالي. يمكنك التقديم مجددًا ما دام التقديم مفتوحًا.
+st-withdraw-body = تفقد مكانك. يمكنك التقديم مجددًا ما دام التقديم مفتوحًا.
 st-withdraw-yes = اسحب
 st-withdraw-failed = لم يُسحب الطلب، وما زال قائمًا. الخطأ { $code }
 st-withdrawn-until = سُحب الطلب. يمكنك التقديم مجددًا حتى { $day }
@@ -2895,3 +2895,498 @@ gr-mentor = المرشد
 gr-other-mentor = شخص آخر
 gr-people = الأشخاص
 gr-people-help = يملؤه التوزيع حتى هذا العدد.
+
+## P4.01 Certificate design
+cd-title = تصميم الشهادة
+cd-standard = الأساسي
+cd-own = تصميمنا الخاص
+cd-save = حفظ
+cd-preview = معاينة باسم
+cd-longest = أطول اسم
+cd-arabic = بالعربية
+cd-picture = شهادة باسم { $name }
+cd-replace = استبدال
+cd-keep = إبقاء الحالي
+cd-a4 = A4
+cd-mb = { $n } MB
+cd-kb = { $n } KB
+cd-name = خانة الاسم
+cd-text = خانة نص
+cd-image = خانة صورة
+cd-code = الرمز
+cd-workshop-line = سطر الورشة
+cd-line-1 = السطر 1
+cd-line-2 = السطر 2، للأسماء الطويلة فقط
+cd-font = الخط
+cd-font-style = النمط
+cd-upload-font = رفع خط
+cd-upload-font-line = TTF أو OTF أو WOFF. يُحفظ لكل الشهادات
+cd-bundled = مع التطبيق
+cd-font-by = رفعه { $by }، الأنماط: { $n }
+cd-font-styles = الأنماط: { $n }
+cd-size = الحجم
+cd-colour = اللون
+cd-type-size = اكتب حجمًا
+cd-type-percent = اكتب رقمًا
+cd-type-colour = اكتب لونًا، #F4F4EF
+cd-align = مكان الكلمات
+cd-start = البداية
+cd-centre = الوسط
+cd-end = النهاية
+cd-long = عندما يكون الاسم طويلًا
+cd-long-two = السطر 2
+cd-long-shrink = تصغير
+cd-long-both = السطر 2 ثم تصغير
+cd-between-lines = المسافة بين السطور
+cd-smallest = أصغر حجم
+cd-others = خانات أخرى
+cd-add-text = إضافة خانة نص
+cd-add-image = إضافة خانة صورة
+cd-remove = إزالة هذه الخانة
+cd-new-text = نصك
+cd-text-label = النص
+cd-insert = إدراج حقل
+cd-fields = الحقول: {"{first name}، {name}، {workshop}، {month}، {role}، {team}، {president}"}. حدد كلمات لتغيير نمطها
+cd-field-first-name = الاسم الأول
+cd-field-name = الاسم
+cd-field-workshop = الورشة
+cd-field-month = الشهر
+cd-field-role = الدور
+cd-field-team = الفريق
+cd-field-president = رئاسة النادي
+cd-spacing = المسافة بين الحروف
+cd-spacing-short = المسافة
+cd-line-height = ارتفاع السطر
+cd-style = نمط الكلمات
+cd-bold = عريض
+cd-italic = مائل
+cd-underline = تحته خط
+cd-drop = أفلت التصميم هنا
+cd-drop-line = PDF أو PNG أو JPG أو SVG، بقياس A4، حتى 20 MB
+cd-choose = اختيار ملف
+cd-uploading = جارٍ رفع { $name }
+cd-of = { $done } من { $all }
+cd-wrong-kind = لا يمكن استعمال { $name }. صدّره بصيغة PDF أو PNG أو JPG أو SVG. الخطأ F-415
+cd-too-large = حجم هذا الملف { $size }. الحد 20 MB. الخطأ F-413
+cd-not-a4 = قياس هذا التصميم { $w } × { $h } وليس A4. سيتمدد. الخطأ F-422
+cd-stopped = توقف الرفع. تحقق من اتصالك وحاول مجددًا. الخطأ F-500
+cd-fit = وضعه كاملًا داخل A4
+cd-upload-another = رفع ملف آخر
+cd-place = وضع الاسم ورمز QR
+cd-landscape = A4 أفقي، { $w } × { $h } px، { $size }
+cd-inside-a4 = كامل داخل A4، { $w } × { $h } px، { $size }
+cd-not-saved = لم ينجح ذلك. تغييراتك ما زالت هنا. الخطأ { $code }
+cd-error = لم يُحمّل تصميم الشهادة
+cd-none = لا يوجد تصميم بعد
+cd-none-line = لم يُرفع تصميم خاص بهذه الورشة.
+cd-p-name = الاسم
+cd-p-file = ملف التصميم
+cd-p-long = الأسماء الطويلة
+cd-p-two = سطران
+cd-p-both = سطران ثم تصغير
+cd-p-zones = الخانات
+cd-before = استعمال تصميم رُفع من قبل
+cd-also = تستعمله أيضًا { $what }. ما يتغير هنا يتغير هناك أيضًا
+cd-on-pc = التعديل من الحاسوب
+
+## P4.10 Certificates, designs
+cs-upload = رفع تصميم
+cs-new = تصميم جديد
+cs-name = اسم التصميم
+cs-by = رفعه { $by }، { $day }
+cs-uploaded = رُفع في { $day }
+cs-used-one = تستعمله { $what }
+cs-used = الورشات التي تستعمله: { $n }
+cs-error = لم تُحمّل التصاميم
+
+## P2.06 Scanner, P2.07 Check in by hand, P2.08 Attendance
+dr-head = { $name }، الحصة { $n }. حضر { $in } من { $all }
+dr-of = { $n } من { $seats }
+dr-accepted = ضمن المقبولين
+dr-not-accepted = ليس ضمن المقبولين
+dr-in = سُجّل الحضور، { $time }
+dr-already = سُجّل الحضور مسبقًا على { $time }
+dr-not-in-workshop = ليس ضمن المقبولين في هذه الورشة.
+dr-place = الرقم { $place } في قائمة الانتظار.
+dr-other-group = في { $group }، وليس في هذا الفوج.
+dr-saved = حُفظ على هذا الهاتف. عدد التسجيلات التي تنتظر الإرسال: { $n }.
+dr-saved-pc = حُفظ على هذا الحاسوب. عدد التسجيلات التي تنتظر الإرسال: { $n }.
+dr-unknown = ليس رمز QR لعضو في وميض
+dr-unknown-body = الخطأ Q-400
+dr-member = عضو في وميض
+dr-not-listed = ليس في قائمة المقبولين المحفوظة على هذا الجهاز. لا يمكن التحقق من الاسم دون اتصال.
+dr-not-listed-at = ليس في قائمة المقبولين المحفوظة على { $time }. لا يمكن التحقق من الاسم دون اتصال.
+dr-anyway = السماح بالدخول على أي حال
+dr-here-today = تسجيل الحضور هنا، لليوم فقط
+dr-move = نقل إلى الفوج { $name }
+dr-point = وجّه الكاميرا إلى رمز QR لعضو
+dr-hold = اعرض رمز QR للعضو أمام الكاميرا
+dr-or-type = يمكنك أيضًا كتابة رمز أو الاختيار من القائمة.
+dr-or-hand = أو سجّل الحضور يدويًا.
+dr-blocked-phone = اسمح بها في إعدادات هاتفك، ثم حاول مجددًا. أو اكتب رمزًا، أو اختر من القائمة.
+dr-blocked-pc = اسمح بها في إعدادات الكاميرا على هذا الحاسوب، ثم حاول مجددًا. أو سجّل الحضور يدويًا.
+dr-missing-phone = ربما يستعملها تطبيق آخر. اكتب رمزًا، أو اختر من القائمة. الخطأ Q-503
+dr-missing-pc = صِل كاميرا ويب، أو سجّل الحضور يدويًا. الخطأ Q-503
+dr-type = اكتب رمزًا
+dr-list = قائمة المقبولين
+dr-by-hand = تسجيل الحضور يدويًا
+dr-scan-title = امسح بالكاميرا
+dr-scan-pc = امسح بكاميرا هذا الحاسوب
+dr-options = المزيد لتسجيل الحضور
+dr-number = رقم العضو
+dr-number-help = على البطاقة، تحت رمز QR: W-0142
+dr-check-in = تسجيل الحضور
+dr-check-in-who = تسجيل حضور { $name }
+dr-reason = السبب، اختياري
+dr-reason-sample = بطارية الهاتف فارغة
+dr-done = سُجّل حضور { $name }، { $time }
+dr-search = الاسم أو رقم العضو أو رقم الطالب أو الهاتف
+dr-no-match = لا أحد يطابق “{ $words }”
+dr-no-match-body = تحقق من الكتابة، أو ابحث برقم الطالب أو الهاتف.
+dr-no-match-offline = تحقق من الكتابة. دون اتصال، يشمل البحث قائمة المقبولين فقط، بالاسم أو اسم المستخدم أو رقم العضو.
+dr-offline-at = أنت دون اتصال. البحث في قائمة المقبولين المحفوظة على { $time }. يُزامن الحضور عند عودتك
+dr-offline = أنت دون اتصال. البحث في قائمة المقبولين. يُزامن الحضور عند عودتك
+dr-nobody = لا مقبولين بعد
+dr-nobody-body = يظهر هنا من تُقبل طلباتهم.
+dr-loading = تُقرأ قائمة المقبولين
+dr-error = لم تُحمَّل قائمة المقبولين
+dr-no-session = لا حصص بعد
+dr-no-session-body = أضف حصة من تعديل الورشة، ثم سجّل الحضور هنا.
+dr-which-group = عند باب أي فوج أنت؟
+dr-any-group = الجميع
+dr-any-group-body = باب واحد لكل الأفواج
+dr-change-group = تغيير الفوج
+dr-to-sync = عدد التعديلات التي تنتظر المزامنة: { $n }. تُرسل عند عودة الاتصال.
+dr-not-sent = عدد التعديلات التي لم تُحفظ بعد: { $n }. تبقى على هذا الجهاز. الخطأ { $code }
+dr-attendance = الحضور
+dr-attendance-error = لم يُحمَّل الحضور
+dr-session = الحصة { $n }
+dr-sessions = الحصص
+dr-present = حضور
+dr-absent = غياب
+dr-justified = غياب مبرَّر
+dr-justified-absence = غياب مبرَّر
+dr-awaited = لم يُسجَّل الحضور بعد
+dr-let-in = سُمح بالدخول عند الباب
+dr-because = { $what }: { $reason }
+dr-clear = التراجع عما سُجِّل
+dr-n-present = الحضور: { $n }
+dr-n-absent = الغياب: { $n }
+dr-n-justified = المبرَّر: { $n }
+dr-n-awaited = لم يصل بعد: { $n }
+dr-starts-at = تبدأ الحصة { $n } { $day } على { $time }
+dr-starts = الحصة { $n }: { $day }
+dr-starts-body = يمتلئ الحضور من تسجيلات الدخول عند وصول الناس.
+dr-export = تصدير PDF أو CSV
+dr-col-name = الاسم
+dr-col-group = الفوج
+dr-today = اليوم
+dr-tomorrow = غدًا
+dr-list-error = لم يُحمَّل تسجيل الحضور
+dr-list-none = لا ورشة لتسجيل الحضور فيها
+dr-list-none-body = تظهر هنا كل ورشة منشورة لها تاريخ.
+mw-came = الحصة { $n }، الحضور: { $present }
+mw-came-none = لا شيء بعد
+
+# P2.09 رسالة إلى أشخاص الورشة
+wms-title = رسالة
+wms-row = مراسلة المشاركين
+wms-to = إلى
+wms-accepted = كل المقبولين ({ $n })
+wms-present = سُجّل حضورهم ({ $n })
+wms-not-yet = مقبولون لم يصلوا بعد ({ $n })
+wms-person = شخص واحد
+wms-who = من
+wms-find = الاسم
+wms-body = الرسالة
+wms-write = اكتب الرسالة
+wms-send = إرسال
+wms-send-n = { $n ->
+    [one] إرسال إلى شخص واحد
+    [two] إرسال إلى شخصين
+    [few] إرسال إلى { $n } أشخاص
+    [many] إرسال إلى { $n } شخصًا
+   *[other] إرسال إلى { $n } شخص
+}
+wms-sent-n = { $n ->
+    [one] أُرسلت إلى شخص واحد، في صندوق الوارد
+    [two] أُرسلت إلى شخصين، في صندوق الوارد
+    [few] أُرسلت إلى { $n } أشخاص، في صندوق الوارد
+    [many] أُرسلت إلى { $n } شخصًا، في صندوق الوارد
+   *[other] أُرسلت إلى { $n } شخص، في صندوق الوارد
+}
+wms-not-sent = لم تُرسل الرسالة. ما زالت هنا. حاول مجددًا. الخطأ { $code }
+wms-nobody = لا أحد في هذه المجموعة الآن. اختر غيرها
+wms-untold = { $n ->
+    [one] شخص مقبول واحد غير محسوب: لم تُرسل نتيجته بعد
+    [two] شخصان مقبولان غير محسوبين: لم تُرسل نتيجتاهما بعد
+    [few] { $n } أشخاص مقبولين غير محسوبين: لم تُرسل نتائجهم بعد
+    [many] { $n } شخصًا مقبولًا غير محسوبين: لم تُرسل نتائجهم بعد
+   *[other] { $n } شخص مقبول غير محسوبين: لم تُرسل نتائجهم بعد
+}
+wms-sent = المرسلة
+wms-none = لم تُرسل أي رسالة بعد.
+wms-to-accepted = إلى كل المقبولين
+wms-to-present = إلى من سُجّل حضورهم
+wms-to-not-yet = إلى من لم يصلوا بعد
+wms-to-one = إلى { $name }
+wms-to-gone = إلى شخص واحد
+wms-reached = { $n ->
+    [one] وصلت إلى شخص واحد
+    [two] وصلت إلى شخصين
+    [few] وصلت إلى { $n } أشخاص
+    [many] وصلت إلى { $n } شخصًا
+   *[other] وصلت إلى { $n } شخص
+}
+wms-by = أرسلها { $name }
+wms-error = لم تُحمّل الرسائل
+
+rm-title = التذكيرات
+rm-day = قبل كل حصة بيوم
+rm-hour = قبل كل حصة بساعة
+rm-line-both = قبل كل حصة بيوم وبساعة
+rm-line-day = قبل كل حصة بيوم
+rm-line-hour = قبل كل حصة بساعة
+rm-line-none = لا تذكير تلقائي
+rm-next = التالي
+rm-both = { $first } و{ $second }
+rm-none = لم يبق تذكير قبلها
+rm-now = إرسال تذكير الآن
+rm-over = لم تبق أي حصة.
+rm-nobody = لا أحد منتظر في هذه الحصة بعد.
+rm-sent = { $n ->
+    [one] أُرسل التذكير إلى شخص واحد للحصة { $session }
+    [two] أُرسل التذكير إلى شخصين للحصة { $session }
+    [few] أُرسل التذكير إلى { $n } أشخاص للحصة { $session }
+    [many] أُرسل التذكير إلى { $n } شخصًا للحصة { $session }
+   *[other] أُرسل التذكير إلى { $n } شخص للحصة { $session }
+}
+rm-not-sent = لم يُرسل التذكير. حاول مجددًا. الخطأ { $code }
+rm-not-changed = لم يُحفظ ذلك. حاول مجددًا. الخطأ { $code }
+rm-error = لم تُحمّل التذكيرات
+rm-sheet = تذكير
+rm-sheet-error = لم يُحمّل التذكير
+rm-title-at = { $name }، { $day } على { $time }
+rm-in = الحصة { $n } في { $room }.
+rm-coming = سأحضر
+rm-cant = لا أستطيع الحضور
+rm-note = ملاحظة للمنظمين، اختيارية
+rm-thanks = شكرًا. يرى المنظمون أنك ستحضر.
+rm-sorry = شكرًا. يرى المنظمون أنك لا تستطيع الحضور.
+rm-change = تغيير إجابتي
+rm-waits = أنت غير متصل. تُرسل إجابتك عند عودة الاتصال
+rm-not-saved = لم تُحفظ إجابتك. حاول مجددًا. الخطأ { $code }
+rm-too-late = بدأت هذه الحصة.
+
+tm-title = فريق الورشة
+tm-count = { $n ->
+    [0] لا أحد بعد
+    [one] شخص واحد
+    [two] شخصان
+    [few] { $n } أشخاص
+    [many] { $n } شخصًا
+   *[other] { $n } شخص
+}
+tm-lead-in = { $name }. أضف باسم المستخدم أو البريد أو الهاتف.
+tm-lead-in-view = { $name }
+tm-row = { $name }. { $part }
+tm-and = { $first } و{ $last }
+tm-lead = قيادة الورشة
+tm-lead-line = له كل صلاحيات هذه الورشة ويمنحها للآخرين
+tm-instructor = تأطير
+tm-instructor-in = تأطير
+tm-instructor-of = { $n ->
+    [one] تأطير الفوج { $groups }
+   *[other] تأطير الأفواج { $groups }
+}
+tm-instructor-of-in = { $n ->
+    [one] تأطير الفوج { $groups }
+   *[other] تأطير الأفواج { $groups }
+}
+tm-teacher = تدريس
+tm-teacher-in = تدريس
+tm-organiser = تنظيم
+tm-organiser-in = تنظيم
+tm-volunteer = تطوع
+tm-volunteer-in = تطوع
+tm-sessions = { $n ->
+    [one] الحصة { $sessions }
+   *[other] الحصص { $sessions }
+}
+tm-mentor = { $n ->
+    [one] إرشاد الفريق { $teams }
+   *[other] إرشاد الفرق { $teams }
+}
+tm-mentor-in = { $n ->
+    [one] إرشاد الفريق { $teams }
+   *[other] إرشاد الفرق { $teams }
+}
+tm-all-powers = كل صلاحيات الورشة
+tm-view-only = { $power } (عرض فقط)
+tm-add = أضف شخصًا
+tm-add-yes = أضف
+tm-who = اسم المستخدم أو البريد أو الهاتف
+tm-part = الدور
+tm-no-part = لا دور محدد
+tm-own = شيء آخر
+tm-own-words = بكلماتك
+tm-groups = الأفواج
+tm-all-groups = كل الأفواج
+tm-all-sessions = كل الحصص
+tm-powers = الصلاحيات في هذه الورشة
+tm-no-empower = يمنح الصلاحيات قائد الورشة أو مدير التطبيق.
+tm-remove = إزالة من الفريق
+tm-remove-ask = إزالة { $name } من الفريق؟
+tm-remove-body = تُزال صلاحيات { $name } في { $workshop }.
+tm-remove-mentor = تُزال صلاحيات { $name } في { $workshop }. يبقى فريقه دون مرشد حتى تختار شخصًا.
+tm-remove-yes = إزالة
+tm-not-saved = لم يُحفظ ذلك. لم يتغير شيء. حاول مجددًا. الخطأ { $code }
+tm-error = لم يُحمّل الفريق
+tm-none = لا أحد في الفريق بعد
+tm-none-body = أضف من يدرّس أو ينظّم أو يساعد عند الباب.
+
+act-title = النشاط
+act-none = لا شيء بعد
+act-none-body = تظهر هنا تغييرات هذه الورشة: القرارات، الحضور، الفريق والشهادات.
+act-error = لم يُحمَّل النشاط
+act-older = عرض الأقدم
+act-older-error = لم يُحمَّل الأقدم. حاول مجددًا. الخطأ { $code }
+act-app = التطبيق
+act-people = { $n ->
+    [one] شخص واحد
+    [two] شخصين
+    [few] { $n } أشخاص
+    [many] { $n } شخصًا
+   *[other] { $n } شخص
+}
+act-published = { $by }: نشر الورشة
+act-archived = { $by }: أرشفة الورشة
+act-unarchived = { $by }: إعادة الورشة من الأرشيف
+act-changed = { $by }: تغيير { $parts }
+act-part-name = الاسم
+act-part-words = الوصف
+act-part-picture = الصورة
+act-part-audience = الجمهور
+act-part-room = القاعة المعتادة
+act-part-seats = المقاعد
+act-part-closing = موعد إغلاق الطلبات
+act-part-reminders = التذكيرات
+act-part-other = الورشة
+act-session-added = { $by }: إضافة الحصة { $n }
+act-session-removed = { $by }: حذف الحصة { $n }
+act-session-moved = { $by }: نقل الحصة { $n } إلى { $place }
+act-session-changed = { $by }: تغيير الحصة { $n }
+act-accepted = { $by }: قبول { $who }
+act-waiting = { $by }: وضع { $who } في قائمة الانتظار
+act-declined = { $by }: رفض { $who }
+act-applicant-added = { $by }: إضافة { $who } إلى الطلبات
+act-results-sent = { $by }: إرسال النتائج إلى { $who }
+act-present = { $by }: تسجيل حضور { $who } في الحصة { $n }
+act-absent = { $by }: تسجيل غياب { $who } في الحصة { $n }
+act-justified = { $by }: تسجيل غياب { $who } بعذر في الحصة { $n }
+act-unmarked = { $by }: محو حضور { $who } في الحصة { $n }
+act-message = { $by }: إرسال رسالة إلى { $who }
+act-reminder = { $by }: إرسال تذكير بالحصة { $n } إلى { $who }
+act-design = { $by }: تغيير تصميم الشهادة
+act-team-added = { $by }: إضافة { $who } إلى الفريق
+act-team-removed = { $by }: إزالة { $who } من الفريق
+act-team-leads = { $by }: جعل { $who } على رأس الورشة
+act-team-led = { $by }: إنهاء قيادة { $who } للورشة
+act-team-changed = { $by }: تغيير دور { $who } في الفريق
+act-team-powers = { $by }: تغيير صلاحيات { $who }
+act-email = { $by }: إرسال بريد إلى { $who }
+
+em-title = البريد
+em-from = من
+em-by-filter = حسب التصفية: { $filter } ({ $n })
+em-selected = { $n } محددون في الطلبات
+em-selected-names = { $n } محددون في الطلبات: { $names }
+em-first-name = ابدأ باسم كل شخص
+em-first-name-line = «مرحبًا أمينة،» بدل «مرحبًا،»
+em-no-subject = اكتب موضوعًا
+em-nobody = لم يُحدد أحد. اختر أشخاصًا أو مرشحًا في القائمة أولًا
+em-send = أرسل
+em-send-n = { $n ->
+    [one] أرسل رسالة واحدة
+    [two] أرسل رسالتين
+    [few] أرسل { $n } رسائل
+   *[other] أرسل { $n } رسالة
+}
+em-sent-n = { $n ->
+    [one] أُرسلت إلى شخص واحد.
+    [two] أُرسلت إلى شخصين، رسالة لكل واحد.
+    [few] أُرسلت إلى { $n } أشخاص، رسالة لكل واحد.
+   *[other] أُرسلت إلى { $n } شخصًا، رسالة لكل واحد.
+}
+em-going = يجري الإرسال: { $n } من { $all }. مغادرة هذه الصفحة لا توقفه
+em-to-line = إلى: { $to }
+em-refused = { $n ->
+    [one] لم تُرسل رسالة واحدة. الخطأ N-500
+    [two] لم تُرسل رسالتان. الخطأ N-500
+    [few] لم تُرسل { $n } رسائل. الخطأ N-500
+   *[other] لم تُرسل { $n } رسالة. الخطأ N-500
+}
+em-later = { $n ->
+    [one] بلغ Gmail حده اليومي. رسالة واحدة تنتظر وتُرسل صباحًا. الخطأ N-500
+    [two] بلغ Gmail حده اليومي. رسالتان تنتظران وتُرسلان صباحًا. الخطأ N-500
+    [few] بلغ Gmail حده اليومي. { $n } رسائل تنتظر وتُرسل صباحًا. الخطأ N-500
+   *[other] بلغ Gmail حده اليومي. { $n } رسالة تنتظر وتُرسل صباحًا. الخطأ N-500
+}
+em-waiting = { $n ->
+    [one] بقيت رسالة واحدة
+    [two] بقيت رسالتان
+    [few] بقيت { $n } رسائل
+   *[other] بقيت { $n } رسالة
+}
+em-again = أرسلها مجددًا
+em-not-sent = لم تُرسل الرسائل. حاول مجددًا. الخطأ { $code }
+em-stopped = بعض الرسائل لم تخرج بعد. تُرسل صباحًا. الخطأ { $code }
+em-error = لم يُحمَّل ما أُرسل
+em-these = أرسل بريدًا إلى هؤلاء ({ $n })
+em-attach = إرفاق ملف
+em-file-wait = ما زال الملف يُرفع. أرسل بعد وصوله
+em-with-file = الملف: { $name }
+# P2.12 Who's coming
+wc-title = من سيحضر
+wc-cant = لا يستطيعون الحضور
+wc-waiting = قائمة الانتظار
+wc-free = تحرير المقعد
+wc-let-in = إدخال
+wc-n-coming = سيحضر { $n }
+wc-n-cant = لا يستطيع { $n }
+wc-n-silent = لم يجب { $n }
+wc-goes-today = تُرسل التذكيرات اليوم على { $time }
+wc-goes = تُرسل التذكيرات { $day } على { $time }
+wc-no-reminder = لم يبق تذكير قبل الحصة القادمة
+wc-none = لا إجابات بعد
+wc-none-body = تصل بعد التذكير، قبل الحصة بيوم.
+wc-none-any = تصل بعد التذكير.
+wc-free-title = تحرير مقعد { $name }؟
+wc-free-body = { $n ->
+    [one] يفقد هذا الشخص مكانه في الورشة، وتصله رسالة في الوارد.
+   *[other] يفقد هذا الشخص مكانه في كل الحصص ({ $n })، وتصله رسالة في الوارد.
+}
+wc-free-next = تختار من يأخذه من قائمة الانتظار.
+wc-free-nobody = لا أحد في قائمة الانتظار.
+wc-freed = شغر المقعد. اختر من يأخذه من قائمة الانتظار
+wc-freeing = مقعد { $name } شاغر.
+wc-letting = مقعد لـ { $name }.
+wc-seats-free = المقاعد الشاغرة: { $n }
+wc-freed-nobody = شغر المقعد. لا أحد في قائمة الانتظار
+wc-in = دخل { $name }، ووصلته رسالة في الوارد وبالبريد
+wc-in-over = دخل { $name }، ووصلته رسالة في الوارد وبالبريد. المقبولون { $accepted } والمقاعد { $seats }
+wc-not-freed = لم يُحرر مقعد { $name }. حاول مجددًا. الخطأ { $code }
+wc-not-in = لم يدخل { $name }. حاول مجددًا. الخطأ { $code }
+wc-error = لم تُحمّل الإجابات
+st-freed = حُرر مقعدك
+st-freed-body = لم تستطع الحضور، فأصبح متاحًا لشخص آخر.
+act-seat-freed = { $by }: تحرير مقعد { $who }
+act-let-in = { $by }: إدخال { $who } من قائمة الانتظار
+apl-past-came = { $name }: حضور { $came } من { $held }
+apl-past-absent = { $name }: قبول ثم غياب
+apl-past-justified = { $name }: قبول ثم غياب مبرر
+apl-never-came = { $n ->
+    [one] قُبل مرة في { $year } ولم يحضر
+    [2] قُبل مرتين في { $year } ولم يحضر أيًّا منهما
+   *[other] قُبل { $n } مرات في { $year } ولم يحضر أيًّا منها
+}

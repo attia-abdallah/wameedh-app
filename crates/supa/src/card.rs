@@ -22,11 +22,22 @@ pub struct MyCard {
     /// W-0142.
     #[serde(default)]
     pub card: Option<String>,
+    /// What the QR holds: the number and this person's own secret (`my_code`), so that
+    /// a number read off a card doesn't get anyone in.
+    #[serde(default)]
+    pub code: Option<String>,
     /// YYYY-MM-DD: Joined the club, or the account's day.
     pub since: String,
     /// Me's line: the titles held club-wide, not Member or App admin.
     #[serde(default)]
     pub titles: Vec<CardTitle>,
+}
+
+impl MyCard {
+    /// What the QR says; the number alone until the code was read once.
+    pub fn qr(&self) -> Option<&str> {
+        self.code.as_deref().or(self.card.as_deref())
+    }
 }
 
 impl Supa {
@@ -48,6 +59,12 @@ mod tests {
         }))
         .unwrap();
         assert_eq!(c.card.as_deref(), Some("W-0142"));
+        assert_eq!(c.qr(), Some("W-0142"));
+        let with = MyCard {
+            code: Some("W-0142.s3cret".into()),
+            ..c
+        };
+        assert_eq!(with.qr(), Some("W-0142.s3cret"));
         let none: MyCard =
             serde_json::from_value(json!({ "member": false, "since": "2026-12-01" })).unwrap();
         assert!(!none.member && none.titles.is_empty());

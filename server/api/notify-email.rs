@@ -19,7 +19,7 @@ async fn main() -> Result<(), Error> {
 async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
     if req.method() == "GET" {
         let client = http();
-        let v = notify::send_due(&Service::new(&client)?).await?;
+        let v = notify::send_due(&client, &Service::new(&client)?).await?;
         return json_response(200, v, None).map_err(|_| SERVER);
     }
     if req.method() != "POST" {
@@ -31,7 +31,7 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
     let body: notify::Ask = read_json(req).await?;
     let db = Service::new(&client)?;
     let v = if body.queued {
-        notify::send_queued(&db, Some(&person)).await?
+        notify::send_queued(&client, &db, Some(&person)).await?
     } else {
         notify::email(&db, &person, &body).await?
     };

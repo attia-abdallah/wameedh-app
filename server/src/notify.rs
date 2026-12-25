@@ -4,12 +4,15 @@
 //! 15 minutes; the text arrives as pieces (bold, italic, underline, links), drawn here
 //! with everything escaped, so nothing a sender typed becomes markup.
 
+use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
 use futures_util::future::join_all;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
+use crate::drive::Drive;
+use crate::mail::Attached;
 use crate::{Fail, SERVER, Service, mail};
 
 /// Gmail didn't take every email (or isn't set up): the notes are in the Inbox anyway.
@@ -155,10 +158,38 @@ pub fn draw_queued(body: &str, lang: &str) -> String {
     )
 }
 
+/// The files these emails carry, each read once from the Drive.
+async fn files_of(client: &reqwest::Client, rows: &[Value]) -> HashMap<String, Attached> {
+    let mut files = HashMap::new();
+    for f in rows.iter().map(|r| &r["file"]) {
+        let Some(id) = f["drive_id"].as_str().filter(|id| !files.contains_key(*id)) else {
+            continue;
+        };
+        let Ok(drive) = Drive::connect(client).await else {
+            break;
+        };
+        if let Ok(bytes) = drive.download(id).await {
+            files.insert(
+                id.to_string(),
+                Attached {
+                    name: f["name"].as_str().unwrap_or("File").to_string(),
+                    mime: f["mime"].as_str().unwrap_or_default().to_string(),
+                    bytes,
+                },
+            );
+        }
+    }
+    files
+}
+
 /// Sends the next few emails of the queue, side by side: one person's, or everyone's
 /// (the morning's call). The database hands each out once and keeps to Gmail's day.
 /// Answers how many it took; none means nothing is left for now.
-pub async fn send_queued(db: &Service, sender: Option<&str>) -> Result<Value, Fail> {
+pub async fn send_queued(
+    client: &reqwest::Client,
+    db: &Service,
+    sender: Option<&str>,
+) -> Result<Value, Fail> {
     let rows = db
         .json(
             db.request(reqwest::Method::POST, "rpc/take_emails")
@@ -166,18 +197,24 @@ pub async fn send_queued(db: &Service, sender: Option<&str>) -> Result<Value, Fa
         )
         .await?;
     let rows = rows.as_array().ok_or(SERVER)?;
+    let files = &files_of(client, rows).await;
     let each = rows.iter().map(|r| async move {
         let (body, lang) = (
             r["body"].as_str().unwrap_or_default(),
             r["lang"].as_str().unwrap_or("en"),
         );
-        let ok = mail::send_note(
-            r["email"].as_str().unwrap_or_default(),
-            r["subject"].as_str().unwrap_or_default(),
-            &format!("{body}\n\nwameedh.sc@gmail.com"),
-            &draw_queued(body, lang),
-        )
-        .await;
+        let asked = r["file"]["drive_id"].as_str();
+        let file = asked.and_then(|id| files.get(id));
+        // Never without the file its writer attached: it can be sent again.
+        let ok = (asked.is_none() || file.is_some())
+            && mail::send_with(
+                r["email"].as_str().unwrap_or_default(),
+                r["subject"].as_str().unwrap_or_default(),
+                &format!("{body}\n\nwameedh.sc@gmail.com"),
+                &draw_queued(body, lang),
+                file,
+            )
+            .await;
         db.json(
             db.request(reqwest::Method::POST, "rpc/email_done")
                 .json(&json!({ "email": r["id"], "ok": ok })),
@@ -194,11 +231,11 @@ pub async fn send_queued(db: &Service, sender: Option<&str>) -> Result<Value, Fa
 
 /// 08:00: what Gmail's day left over. Stops before the function's own time runs out;
 /// whatever still waits is due and goes with the next call.
-pub async fn send_due(db: &Service) -> Result<Value, Fail> {
+pub async fn send_due(client: &reqwest::Client, db: &Service) -> Result<Value, Fail> {
     let start = Instant::now();
     let mut all = 0;
     while start.elapsed() < Duration::from_secs(40) {
-        let v = send_queued(db, None).await?;
+        let v = send_queued(client, db, None).await?;
         if v["taken"] == 0 {
             break;
         }
