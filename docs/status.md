@@ -34,7 +34,7 @@ Read this first. Short on purpose; the main session updates it at every commit, 
 Migration dates: main 2 to 9 Jan 2027 (`20270102…` to `20270109…`), agent A from 10 Jan, agent B from 20 Jan. Database test numbers: main 100 to 119 and 160 and up, agent A 120 to 139, agent B 90 to 99 and 140 to 159. Dev server ports: main 1420, agent A 1430, agent B 1440.
 
 ## Half done
-- **How code reaches the app since 25 Dec:** `test/next` first (every check and the full click test, on GitHub), then the same commit to `main`, then its migrations. Rules in `CLAUDE.md`, "When each check runs".
+- **How code reaches the app since 25 Dec:** `test/next` first (every check and the full click test, on GitHub), then the same commit to `main`, then its migrations, then `python tools/update-desktop.py` (the Windows icon abdallah opens keeps a build of its own; this gives it the live one). Rules in `CLAUDE.md`, "When each check runs".
 - **Migrations waiting:** those of phases 2 and 4, with their own push.
 - **Certificates:** tried and chosen: Typst on the server lays the names over the uploaded design (a PDF stays a PDF, Arabic is shaped) and gives both the PDF and the picture.
 - **Figma, when its fonts load again:** Applications' top row, Groups on a phone.

@@ -15,6 +15,14 @@ Everything that waits for you, and every decision taken while you were away. Eac
 - Export asks first in every list: who, what appears, PDF or CSV.
 - Workshop teams can borrow in Lend. No team has people in it yet, so none shows for now.
 
+**The Windows app you open from the desktop icon** was still the build of 24 December, so nothing of the 25th showed there. It now opens what is live, and I update it at every push. If it is open, close it and open it again.
+
+**To try, in the Windows app or on app.wameedh.tech, and tell me what to change:**
+- Inbox: open a note; does each one lead where you expect?
+- My schedule and Who’s free: add a time of your own, then look for a free hour for two people.
+- Export in People, Contacts or Logistics: pick who and what, once as PDF and once as CSV.
+- Lend, and Applications of a real workshop.
+
 **A rare crash, fixed, live with the next push:** leaving a group's week in Timetables the instant it opened stopped the app. My schedule and the app's menus had the same weakness.
 
 **Nearly live:** phase 2 (check-in, attendance, messages, reminders, who’s coming, workshop team, activity, emails) and the certificate designs. Every page is compared with Figma.
