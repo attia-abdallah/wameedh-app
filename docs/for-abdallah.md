@@ -89,6 +89,11 @@ In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is 
 | Notifications in the Windows app | leave it open, send yourself something from another account | |
 | Timetables by level | open L1, press Edit the groups, add Group 1 and Group 2, then look at the group question in your profile | |
 | Who can change a timetable | on a group or a level: the ⋯, Who can change it, pick someone | |
+| Loans: take back | a loan with several items: Take back, tick some, then how many of each; try "Something happened" on one | |
+| Loans: correct a mistake | History: on a take back's line, Correct, and lower the number | |
+| Loans: an earlier day | Lend, "Lent on": pick a day last month | |
+| Loans: the receipt | on a person's loans, Receipt: look at the PDF, print one | |
+| Shown on the public list | open an item, turn the switch on, then look at Club's public list | |
 | Your own week | My schedule, Change: add a subject from another group; open a class and take it out for good, then What I changed | |
 
 **Not tried by anyone yet with the real server:** the camera and the QR on a real phone, a result's email and an email to several people, a real file in Contacts, Secretary and a form's question, deleting an account. If one fails, send me the code it shows.
@@ -112,7 +117,7 @@ In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is 
 
 **A freeze, found before it reached you:** opening "Who’s coming" stopped the app. The full click test caught it. Fixed, and from now on the test names a frozen page after 30 seconds instead of waiting for it.
 
-**Being built:** notifications in the browser and in the Windows app (written, being tested), then on Android. Your points on Timetables are built and go out with it. Your points on Loans are in their tests. Club tickets have started. You saw no groups under L1 because no level has a group yet: you will add them in Timetables, and they show in the profile too.
+**Being built:** notifications in the browser and in the Windows app (written, being tested), then on Android. Your points on Timetables are built and go out with it. So do your points on Loans. Club tickets and the drawings of the Learning space have started. You saw no groups under L1 because no level has a group yet: you will add them in Timetables, and they show in the profile too.
 
 **Waiting:** a few small Figma drawings, such as the scanner's group choice in Arabic. Figma isn't loading our IBM Plex font right now.
 
@@ -133,6 +138,9 @@ In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is 
 | Something added for a past year: does anybody get a note? | no, silent | |
 | "Your seat was freed": softer words? | kept; my idea: "You said you can't come, so your seat went to someone else." | |
 | Learning space (phase 3): late hand-ins, team tasks, reopening | as written in the details | |
+| Take back: what is ticked at first? | nothing, so nobody gives everything back by accident | |
+| Where can a take back be corrected? | only in the History, on its line; both lines stay | |
+| Who sees the "Shown on the public list" switch? | whoever may change the public list | |
 | You remove a group that has people in it | it asks first and says how many; their answer is cleared and their profile asks them again | |
 | You rename a group that an audience rule names | the rule keeps the old name, since two levels can have the same group name: change that rule by hand | |
 | Who may read the groups' weeks? | anyone signed in, because adding a subject from another group needs them. Nobody's own changes are in there | |
@@ -151,15 +159,15 @@ Everything you said while something else was being built. The long version of ea
 
 | Your idea | When | Where it stands |
 |---|---|---|
-| Loans: an item opens from its loan | 25 Dec | built, in its tests |
-| Loans: take back chosen items, Select all, then how many of each | 25 Dec | built, in its tests |
-| Loans: condition only when something happened; write off or pardon from there | 25 Dec | built, in its tests |
-| Loans: cancel or correct a take back | 25 Dec | built, in its tests |
-| Loans: an earlier day; the day to give back is optional | 25 Dec | built, in its tests |
-| Loans: a receipt with our logo and identity | 25 Dec | built, in its tests |
-| Loans: finding an item, a bit better | 25 Dec | built, in its tests; my guess of what you meant |
-| A way back from every page and menu | 25 Dec | someone’s loans: in its tests. Now a rule for every new page |
-| "Shown on the public list" from the item itself | 25 Dec | being built, with Loans |
+| Loans: an item opens from its loan | 25 Dec | built, live with the next push |
+| Loans: take back chosen items, Select all, then how many of each | 25 Dec | built, live with the next push |
+| Loans: condition only when something happened; write off or pardon from there | 25 Dec | built, live with the next push |
+| Loans: cancel or correct a take back | 25 Dec | built, live with the next push |
+| Loans: an earlier day; the day to give back is optional | 25 Dec | built, live with the next push |
+| Loans: a receipt with our logo and identity | 25 Dec | built, live with the next push |
+| Loans: finding an item, a bit better | 25 Dec | built, live with the next push; my guess of what you meant |
+| A way back from every page and menu | 25 Dec | built, live with the next push. Now a rule for every new page |
+| "Shown on the public list" from the item itself | 25 Dec | built, live with the next push |
 | Timetables: L1, L2..., the groups of each, chosen by the admin and shown in the profile | 25 Dec | built, live with the next push |
 | Everyone changes their own timetable | 25 Dec | own busy times are live; taking a subject out and adding one: built, live with the next push |
 | Some people may change the timetable of a group or a whole level | 25 Dec | built, live with the next push |
@@ -218,7 +226,7 @@ Everything you said while something else was being built. The long version of ea
 
 # 2. To check: what was built, feature by feature
 
-## Loans and Timetables: what you asked after trying them (you, 25 Dec), being built
+## Loans and Timetables: what you asked after trying them (you, 25 Dec), built, live with the next push
 You: "honestly the look of how you did things is excellent too it looks amazing and accesible and usable with some room for improvement". You left it to me to build now or later: **now**, since both agents still know this code. Figma first, then the app.
 
 **Loans** (the logistics agent, before the Learning space)
