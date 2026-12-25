@@ -437,9 +437,11 @@ pub fn settings(state: String) -> AnyView {
     let signed_in = Signal::stored(!matches!(state.as_str(), "visitor" | "signing" | "undo"));
     let offline = Signal::stored(state == "offline");
     let admin = Signal::stored(state == "admin");
+    let switches = [true, state != "not-saved", true].map(RwSignal::new);
+    let failed = Signal::stored((state == "not-saved").then(|| "D-503".to_string()));
     let screen = move || {
         view! {
-            <Settings signed_in=signed_in offline=offline logged_out=logged_out on_undo=nothing
+            <Settings switches=switches failed=failed signed_in=signed_in offline=offline logged_out=logged_out on_undo=nothing
                 on_back=nothing on_terms=nothing on_github=nothing
                 on_sign_out=nothing on_delete=nothing
                 app_admin=admin

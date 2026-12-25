@@ -218,6 +218,7 @@ settings-notifications = Notifications
 settings-applied = Ateliers où tu as candidaté
 settings-new = Nouveaux ateliers pour toi
 settings-news = Actualités du club
+settings-not-saved = Ce n’est pas enregistré. Réessaie. Erreur { $code }
 settings-link = Lier ton compte
 settings-discord-join = Rejoindre le serveur du club
 settings-the-app = L’application
@@ -327,25 +328,6 @@ people-blocked = Personnes n’est pas pour toi
 people-blocked-body = Demande à l’admin de l’app si tu en as besoin. Erreur A-403
 people-offline = Tu es hors ligne. Cette liste date de { $time } aujourd’hui. Les modifications attendent ton retour
 
-title-app-admin = Admin de l’app
-title-president = Président
-title-vice-president = Vice-président
-title-secretary = Secrétaire
-title-head-of-projects = Responsable des projets
-title-project-head = Chef de projet
-title-head-of-media = Responsable médias
-title-media-team = Équipe médias
-title-head-of-logistics = Responsable logistique
-title-logistics = Logistique
-title-external-relations = Relations extérieures
-title-sponsoring = Sponsoring
-title-events = Département événements
-title-learning = Département formation
-title-board-member = Membre du bureau
-title-mentor = Mentor
-title-teacher = Enseignant
-title-chairman = Président du conseil
-title-member = Membre
 
 ## P0.31 Person
 person-tab-person = Personne
@@ -949,6 +931,7 @@ notify-underline = Souligné
 notify-link = Lien : sélectionne une adresse dans le texte
 notify-email = Aussi par e-mail
 notify-email-caption = { $n ->
+    [0] Tout le monde reçoit la notification
     [one] Ses notifications sont désactivées
    *[other] Aux { $n } qui ont désactivé les notifications
 }
@@ -960,6 +943,10 @@ notify-send = { $n ->
 notify-sent = { $n ->
     [one] Envoyé. C’est dans sa boîte
    *[other] Envoyé à { $n } personnes. Boîte de réception
+}
+notify-sent-push = { $n ->
+    [one] Envoyé. Boîte de réception et notification
+   *[other] Envoyé à { $n } personnes. Boîte de réception et notification
 }
 notify-sent-email = { $n ->
     [one] Envoyé. Boîte de réception et un e-mail
@@ -1138,14 +1125,6 @@ fonts-up-none = Coche au moins une langue et un type de texte.
 wm-new = Nouvel atelier
 wm-prep = En préparation
 wm-draft-line = Brouillon. { $filled } parties sur 8 remplies
-wm-missing-basics = L’essentiel manquant
-wm-missing-artwork = Visuel manquant
-wm-missing-audience = Public manquant
-wm-missing-sessions = Séances manquantes
-wm-missing-seats = Places manquantes
-wm-missing-form = Formulaire de candidature manquant
-wm-missing-content = Contenu des séances manquant
-wm-missing-instructors = Formateurs manquants
 wm-empty = Rien en préparation
 wm-empty-body = Les brouillons et les tickets de préparation de tes pouvoirs s’affichent ici.
 wm-error = La gestion des ateliers n’a pas chargé
@@ -1620,7 +1599,6 @@ wg-back-to-session = Reprendre l'horaire et la salle de la séance
 
 # P1.06 My tickets, P1.07 Ticket
 st-open-ticket = Ouvrir le ticket
-tk-row = { $name }, séance { $n }
 tk-session-of = Séance { $n } sur { $of }
 tk-ticket = Ticket
 tk-door = À l’entrée, touche le code
@@ -3193,8 +3171,6 @@ rm-sheet = Rappel
 rm-sheet-error = Le rappel n’a pas été chargé
 rm-title-at = { $name }, { $day } à { $time }
 rm-in = Séance { $n } en { $room }.
-rm-coming = Je serai là
-rm-cant = Je ne peux pas venir
 rm-note = Mot pour les organisateurs, facultatif
 rm-thanks = Merci. Les organisateurs voient que tu viens.
 rm-sorry = Merci. Les organisateurs voient que tu ne peux pas venir.
@@ -3609,32 +3585,9 @@ inbox-older = Voir les notes plus anciennes
 inbox-older-error = Les notes plus anciennes ne se sont pas chargées. Réessaie. Erreur { $code }
 inbox-yesterday = Hier
 inbox-from = De { $name }
-inbox-says = { $name } : { $what }
 inbox-open-workshop = Ouvrir l’atelier
 inbox-open-status = Voir ta candidature
-inbox-title = Ton nouveau titre : { $titles }
-inbox-title-in = Ton nouveau titre dans { $workshop } : { $titles }
-inbox-powers = Tu as de nouveaux pouvoirs
-inbox-powers-in = Tu as de nouveaux pouvoirs dans { $workshop }
-inbox-powers-body = Ce qu’ils ouvrent est sous Gérer.
-inbox-stars = { $n ->
-    [one] Tu as reçu une étoile
-   *[other] Tu as reçu { $n } étoiles
-}
-inbox-stars-body = Tout le monde les voit sur ton profil public.
-inbox-ticket = Ton ticket pour { $workshop }
-inbox-handover = Passation { $year }
-inbox-handover-on = Passation le { $day }
-inbox-handover-body = Les titres et leurs pouvoirs passent aux nouvelles personnes ce jour-là.
-inbox-handover-cancelled = La passation est annulée
-inbox-handover-cancelled-body = Chacun garde ses titres pour l’instant.
-inbox-handover-done = Le bureau { $year } a commencé
-inbox-handover-done-body = Les titres et leurs pouvoirs sont aux nouvelles personnes.
-inbox-unknown = Cette version ne peut pas afficher cette note
-inbox-unknown-body = Mets l’application à jour pour la lire.
-inbox-reminder = Rappel : { $what }
 inbox-open-answer = Dire si tu viens
-inbox-seat-freed = Ta place dans { $workshop } a été libérée
 
 # P9.04 to P9.07 and P9.09: loans.
 ln-lend-n = Prêter { $n }

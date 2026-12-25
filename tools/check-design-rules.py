@@ -21,6 +21,8 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 UI = ROOT / "crates" / "ui"
+# What a note says, shared with the server.
+WORDS = ROOT / "server" / "words"
 
 RAW_COLOUR = re.compile(r"#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(")
 EASE_IN = re.compile(r"\bease-in\b(?!-out)|\bease-in-out\b")
@@ -66,7 +68,7 @@ def check(path: pathlib.Path) -> list[str]:
 
 def main() -> int:
     findings: list[str] = []
-    for path in sorted(UI.rglob("*")):
+    for path in sorted([*UI.rglob("*"), *WORDS.rglob("*")]):
         if path.suffix in (".css", ".rs", ".ftl") and "dist" not in path.parts and "target" not in path.parts:
             findings += check(path)
     for f in findings:

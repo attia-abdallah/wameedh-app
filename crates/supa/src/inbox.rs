@@ -1,14 +1,13 @@
 //! Inbox (P2.14): the notes the app leaves for a person, newest first, and marking one
 //! read. Only the person they are for reads them.
 
-use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
+use serde_json::json;
 use wameedh_core::ErrorCode;
+pub use wameedh_words::note::{Given, Note};
 
 use crate::Supa;
 use crate::auth::Session;
-use crate::notify::Piece;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -18,53 +17,6 @@ pub struct Inbox {
     /// There are notes before the last of these.
     pub older: bool,
     pub notes: Vec<Note>,
-}
-
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct Note {
-    pub id: String,
-    /// What it is about: `title_given`, `message`, `result`...
-    pub kind: String,
-    pub read: bool,
-    /// The day and time it came, in Algiers.
-    pub day: String,
-    pub time: String,
-    /// Each kind has its own; a kind this version doesn't know still opens, so it is read
-    /// field by field.
-    pub data: Value,
-}
-
-/// A title given, by its name and, for the app's own, its key.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
-#[serde(default)]
-pub struct Given {
-    pub name: String,
-    pub builtin: Option<String>,
-}
-
-impl Note {
-    pub fn get<T: DeserializeOwned>(&self, key: &str) -> Option<T> {
-        serde_json::from_value(self.data.get(key)?.clone()).ok()
-    }
-
-    /// Words, none when empty.
-    pub fn text(&self, key: &str) -> Option<String> {
-        self.get::<String>(key).filter(|s| !s.trim().is_empty())
-    }
-
-    /// What someone wrote, as pieces or as plain text.
-    pub fn body(&self) -> Vec<Piece> {
-        self.get("body").unwrap_or_else(|| {
-            self.text("body")
-                .map(|t| Piece {
-                    t,
-                    ..Piece::default()
-                })
-                .into_iter()
-                .collect()
-        })
-    }
 }
 
 impl Supa {

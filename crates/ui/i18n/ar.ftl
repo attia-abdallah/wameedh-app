@@ -223,6 +223,7 @@ settings-notifications = الإشعارات
 settings-applied = الورشات التي قدّمت إليها
 settings-new = ورشات جديدة لك
 settings-news = أخبار النادي
+settings-not-saved = لم يُحفظ ذلك. أعد المحاولة. الخطأ { $code }
 settings-link = اربط حسابك
 settings-discord-join = انضم إلى خادم النادي
 settings-the-app = التطبيق
@@ -340,25 +341,6 @@ people-blocked = قسم الأشخاص ليس من صلاحياتك
 people-blocked-body = اطلب ذلك من مسؤول التطبيق إن احتجت إليه. خطأ A-403
 people-offline = أنت دون اتصال. هذه القائمة من { $time } اليوم. تنتظر التعديلات عودتك
 
-title-app-admin = مسؤول التطبيق
-title-president = الرئيس
-title-vice-president = نائب الرئيس
-title-secretary = الأمين العام
-title-head-of-projects = مسؤول المشاريع
-title-project-head = رئيس مشروع
-title-head-of-media = مسؤول الإعلام
-title-media-team = فريق الإعلام
-title-head-of-logistics = مسؤول اللوجستيك
-title-logistics = اللوجستيك
-title-external-relations = العلاقات الخارجية
-title-sponsoring = الرعاية
-title-events = قسم الفعاليات
-title-learning = قسم التعلّم
-title-board-member = عضو المكتب
-title-mentor = مؤطر
-title-teacher = أستاذ
-title-chairman = رئيس المجلس
-title-member = عضو
 
 ## P0.31 Person
 person-tab-person = الشخص
@@ -945,6 +927,7 @@ notify-underline = تسطير
 notify-link = رابط: حدّد عنوانًا في النص
 notify-email = بالبريد أيضًا
 notify-email-caption = { $n ->
+    [0] الجميع يصلهم الإشعار
     [one] إشعاراته متوقفة
    *[other] إلى { $n } ممن أوقفوا الإشعارات
 }
@@ -956,6 +939,10 @@ notify-send = { $n ->
 notify-sent = { $n ->
     [one] أُرسل. إنه في صندوق الوارد
    *[other] أُرسل إلى { $n } شخصًا. صندوق الوارد
+}
+notify-sent-push = { $n ->
+    [one] أُرسل. صندوق الوارد وإشعار
+   *[other] أُرسل إلى { $n } شخصًا. صندوق الوارد وإشعار
 }
 notify-sent-email = { $n ->
     [one] أُرسل. صندوق الوارد وبريد إلكتروني
@@ -1143,14 +1130,6 @@ fonts-up-none = حدّد لغة واحدة ونوع نص واحدًا على ا�
 wm-new = ورشة جديدة
 wm-prep = قيد التحضير
 wm-draft-line = مسودة. { $filled } من 8 أجزاء مكتملة
-wm-missing-basics = الأساسيات ناقصة
-wm-missing-artwork = الصورة ناقصة
-wm-missing-audience = الجمهور ناقص
-wm-missing-sessions = الحصص ناقصة
-wm-missing-seats = المقاعد ناقصة
-wm-missing-form = استمارة التسجيل ناقصة
-wm-missing-content = محتوى الحصص ناقص
-wm-missing-instructors = المكوّنون ناقصون
 wm-empty = لا شيء قيد التحضير
 wm-empty-body = تظهر هنا المسودات وتذاكر التحضير التي تغطيها صلاحياتك.
 wm-error = لم تُحمَّل إدارة الورشات
@@ -1649,7 +1628,6 @@ wg-back-to-session = اعتماد وقت الحصة وقاعتها
 
 # P1.06 My tickets, P1.07 Ticket
 st-open-ticket = افتح التذكرة
-tk-row = { $name }، الحصة { $n }
 tk-session-of = الحصة { $n } من { $of }
 tk-ticket = تذكرة
 tk-door = عند الباب، المس الرمز
@@ -3174,8 +3152,6 @@ rm-sheet = تذكير
 rm-sheet-error = لم يُحمّل التذكير
 rm-title-at = { $name }، { $day } على { $time }
 rm-in = الحصة { $n } في { $room }.
-rm-coming = سأحضر
-rm-cant = لا أستطيع الحضور
 rm-note = ملاحظة للمنظمين، اختيارية
 rm-thanks = شكرًا. يرى المنظمون أنك ستحضر.
 rm-sorry = شكرًا. يرى المنظمون أنك لا تستطيع الحضور.
@@ -3390,34 +3366,9 @@ inbox-older = أظهر الملاحظات الأقدم
 inbox-older-error = لم تُحمَّل الملاحظات الأقدم. حاول مجددًا. الخطأ { $code }
 inbox-yesterday = أمس
 inbox-from = من { $name }
-inbox-says = { $name }: { $what }
 inbox-open-workshop = افتح الورشة
 inbox-open-status = اطّلع على طلبك
-inbox-title = لقبك الجديد: { $titles }
-inbox-title-in = لقبك الجديد في { $workshop }: { $titles }
-inbox-powers = لديك صلاحيات جديدة
-inbox-powers-in = لديك صلاحيات جديدة في { $workshop }
-inbox-powers-body = ما تفتحه موجود في الإدارة.
-inbox-stars = { $n ->
-    [one] حصلت على نجمة
-    [two] حصلت على نجمتين
-    [few] حصلت على { $n } نجوم
-   *[other] حصلت على { $n } نجمة
-}
-inbox-stars-body = يراها الجميع في ملفك العام.
-inbox-ticket = تذكرتك في { $workshop }
-inbox-handover = تسليم المهام { $year }
-inbox-handover-on = تسليم المهام يوم { $day }
-inbox-handover-body = تنتقل الألقاب وصلاحياتها إلى أصحابها الجدد في ذلك اليوم.
-inbox-handover-cancelled = أُلغي تسليم المهام
-inbox-handover-cancelled-body = يحتفظ كل واحد بألقابه الآن.
-inbox-handover-done = بدأ مكتب { $year }
-inbox-handover-done-body = صارت الألقاب وصلاحياتها عند أصحابها الجدد.
-inbox-unknown = ملاحظة لا يستطيع هذا الإصدار عرضها
-inbox-unknown-body = حدّث التطبيق لقراءتها.
-inbox-reminder = تذكير: { $what }
 inbox-open-answer = أخبرنا إن كنت ستحضر
-inbox-seat-freed = أُخلي مقعدك في { $workshop }
 
 # P9.04 to P9.07 and P9.09: loans.
 ln-lend-n = أعِر { $n }
