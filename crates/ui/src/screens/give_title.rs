@@ -375,6 +375,7 @@ pub fn GiveTitle(
             .grouped()
             .into_iter()
             .map(|(g, powers)| {
+                let ticks = StoredValue::new(Vec::<(RwSignal<bool>, RwSignal<bool>)>::new());
                 let rows = powers
                     .into_iter()
                     .map(|pw| {
@@ -384,6 +385,7 @@ pub fn GiveTitle(
                         let (cv, ce) = cuts.get_untracked().get(&key).copied().unwrap_or((false, false));
                         let v = RwSignal::new((dv && !cv) || xv);
                         let e = RwSignal::new((de && !ce) || xe);
+                        ticks.update_value(|l| l.push((v, e)));
                         let k2 = key.clone();
                         Effect::new(move |_| {
                             let (vv, ee) = (v.get(), e.get());
@@ -409,9 +411,27 @@ pub fn GiveTitle(
                         }
                     })
                     .collect_view();
+                // A section in one press (abdallah, 24 Dec): every View and Edit, or none.
+                let every = Memo::new(move |_| ticks.with_value(|l| l.iter().all(|(v, e)| v.get() && e.get())));
+                let all_label = Signal::derive(move || {
+                    let key = if every.get() { "give-clear-all" } else { "give-select-all" };
+                    t(lang, key, None)
+                });
+                let press = move |_| {
+                    let to = !every.get_untracked();
+                    ticks.with_value(|l| {
+                        for (v, e) in l {
+                            v.set(to);
+                            e.set(to);
+                        }
+                    });
+                };
                 view! {
                     <section class="give-group">
-                        <h2 class="give-group-name t-headline">{g.name.pick(lang.tag()).to_string()}</h2>
+                        <div class="give-group-head">
+                            <h2 class="give-group-name t-headline">{g.name.pick(lang.tag()).to_string()}</h2>
+                            <button type="button" class="section-action t-label" on:click=press>{all_label}</button>
+                        </div>
                         <div class="give-powers" role="table">
                             <div class="give-power give-power-head t-caption" role="row">
                                 <span role="columnheader">{t(lang, "person-col-power", None)}</span>

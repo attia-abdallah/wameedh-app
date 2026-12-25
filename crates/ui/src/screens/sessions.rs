@@ -823,7 +823,7 @@ pub fn DateTimeSheet(
     let grid = move || {
         let lang = ui.lang.get();
         let m = month.get();
-        let lead = (m.weekday() + 1) % 7;
+        let lead = (m.weekday() + 2) % 7;
         let heads = week_heads(lang)
             .iter()
             .map(|h| view! { <span class="dt-head t-caption">{*h}</span> })

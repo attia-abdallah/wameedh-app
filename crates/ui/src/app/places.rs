@@ -24,6 +24,8 @@ pub struct Section {
 }
 
 pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
+    // Before this page's own listener for Back, further down.
+    crate::shared::leaving::hear_back();
     let Nav {
         account,
         manage_tools,
@@ -83,6 +85,8 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
         wm_archive,
         ..
     } = all.editor;
+    let (applications, managed, results, groups) =
+        (all.applications, all.managed, all.results, all.groups);
     let account_pages::Section { open_edit, .. } = all.account_pages;
     let my_pictures = all.my_pictures;
     let schedule = all.schedule;
@@ -107,6 +111,7 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
             Route::DeleteAccount => Place::DeleteAccount,
             Route::MemberCard => Place::Card,
             Route::Tickets => Place::Tickets,
+            Route::MyLoans => Place::MyLoans,
             Route::MyPictures => pi.open.get().map_or(Place::MyPictures, Place::MyPicture),
             Route::MySchedule => Place::MySchedule,
             Route::Inbox => match inbox.open.get() {
@@ -154,9 +159,14 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                         .get()
                         .map_or(Place::Section(key), Place::Paper),
                     "timetables" => timetables.place.get().unwrap_or(Place::Section(key)),
-                    "workshop-management" => we_open
+                    "workshop-management" => applications
+                        .open
                         .get()
-                        .map(|(id, _)| Place::Draft(id))
+                        .map(Place::Applications)
+                        .or_else(|| results.open.get().map(Place::Results))
+                        .or_else(|| we_open.get().map(|(id, _)| Place::Draft(id)))
+                        .or_else(|| groups.open.get().map(Place::Groups))
+                        .or_else(|| managed.open.get().map(|(id, _)| Place::Managed(id)))
                         .or_else(|| wm_archive.get().then_some(Place::WorkshopArchive))
                         .unwrap_or(Place::Section(key)),
                     "media" => {
@@ -182,6 +192,16 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                         Page::Inventory => Place::Section(key),
                         Page::Item(id) => Place::Item(id),
                         Page::Categories => Place::ItemCategories,
+                        Page::File(None) => Place::StockSheet,
+                        Page::File(Some(id)) => Place::StockFile(id),
+                        Page::Components => Place::PublicComponents,
+                        Page::Loans => Place::Loans,
+                        Page::Borrower(id) => Place::Borrower(id),
+                    },
+                    "club" => match all.logistics.components.open.get() {
+                        Some(false) => Place::Components,
+                        Some(true) => Place::ComponentsManage,
+                        None => Place::Section(key),
                     },
                     _ => Place::Section(key),
                 }
@@ -268,7 +288,7 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
         let section = match &place {
             Place::Section(key) => key,
             Place::Workshop(_) | Place::WorkshopPictures(_) => "workshops",
-            Place::Profile(_) => "club",
+            Place::Profile(_) | Place::Components | Place::ComponentsManage => "club",
             Place::Note(_) => "inbox",
             p => p.tool().map_or("me", Tool::key),
         };
@@ -311,6 +331,25 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                                 if !matches!(place, Place::Paper(_)) {
                                     papers.open_paper.run(None);
                                 }
+                                if !matches!(place, Place::Applications(_)) {
+                                    applications.open_for.run(None);
+                                }
+                                if !matches!(place, Place::Results(_)) {
+                                    results.open_for.run(None);
+                                }
+                                if !matches!(place, Place::Groups(_)) {
+                                    groups.open_for.run(None);
+                                }
+                                if !matches!(
+                                    place,
+                                    Place::Draft(_)
+                                        | Place::Applications(_)
+                                        | Place::Results(_)
+                                        | Place::Groups(_)
+                                        | Place::Managed(_)
+                                ) {
+                                    managed.open_for.run(None);
+                                }
                                 timetables.go.run(place.clone());
                                 if place == Place::Section("inbox") {
                                     inbox.close.run(());
@@ -319,9 +358,19 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                                     we_open.set(None);
                                     wm_archive.set(place == Place::WorkshopArchive);
                                 }
+                                all.logistics.components.open.set(match &place {
+                                    Place::Components => Some(false),
+                                    Place::ComponentsManage => Some(true),
+                                    _ => None,
+                                });
                                 all.logistics.page.set(match &place {
                                     Place::Item(id) => Page::Item(id.clone()),
                                     Place::ItemCategories => Page::Categories,
+                                    Place::StockSheet => Page::File(None),
+                                    Place::StockFile(id) => Page::File(Some(id.clone())),
+                                    Place::PublicComponents => Page::Components,
+                                    Place::Loans => Page::Loans,
+                                    Place::Borrower(id) => Page::Borrower(id.clone()),
                                     _ => Page::Inventory,
                                 });
                                 if place.tool() == Some(Tool::Media) {
@@ -363,7 +412,23 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                                     Place::Contact(id) => open_contact.run(Some(id)),
                                     Place::Paper(id) => papers.open_paper.run(Some(id)),
                                     Place::Draft(id) => open_editor.run((id, String::new())),
+                                    Place::Managed(id) => {
+                                        managed.open_for.run(Some((id, String::new())));
+                                    }
+                                    Place::Applications(id) => {
+                                        managed.open_for.run(Some((id.clone(), String::new())));
+                                        applications.open_for.run(Some(id));
+                                    }
+                                    Place::Results(id) => {
+                                        managed.open_for.run(Some((id.clone(), String::new())));
+                                        results.open_for.run(Some(id));
+                                    }
+                                    Place::Groups(id) => {
+                                        managed.open_for.run(Some((id.clone(), String::new())));
+                                        groups.open_for.run(Some(id));
+                                    }
                                     Place::Tickets => open_tickets.run(()),
+                                    Place::MyLoans => all.my_loans.open.run(()),
                                     Place::MyPictures => my_pictures.open.run(()),
                                     Place::MyPicture(id) => my_pictures.open_one.run(id),
                                     Place::MySchedule => schedule.open.run(()),

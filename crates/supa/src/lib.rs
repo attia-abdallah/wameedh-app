@@ -6,25 +6,31 @@
 //! near this crate: it lives only in the Vercel server functions.
 
 pub mod account;
+pub mod applications;
 pub mod audience;
 pub mod auth;
 pub mod availability;
 pub mod card;
+pub mod components;
 pub mod contacts;
 pub mod drive;
 pub mod fonts;
 pub mod handover;
 pub mod inbox;
 pub mod limits;
+pub mod loans;
 pub mod logistics;
 pub mod media;
 pub mod notify;
 pub mod papers;
 pub mod people;
+pub mod places;
 pub mod profile;
 pub mod recover;
+pub mod results;
 pub mod schedule;
 pub mod stars;
+pub mod stock_files;
 pub mod tickets;
 pub mod timetables;
 pub mod workshops;

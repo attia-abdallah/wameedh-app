@@ -49,6 +49,10 @@ pub fn Me(
     #[prop(into)]
     pictures: Signal<Option<String>>,
     on_pictures: Callback<()>,
+    /// "3 loans" from the club (P9.09); no row while there are none.
+    #[prop(into)]
+    loans: Signal<Option<String>>,
+    on_loans: Callback<()>,
     #[prop(into)] offline: Signal<bool>,
     /// Extra blocks first in Me (the Add to Home Screen card in iPhone Safari).
     #[prop(optional)]
@@ -168,6 +172,10 @@ pub fn Me(
                         <Show when=move || pictures.with(Option::is_some)>
                             <ListRow title=tr("mp-title") caption=Signal::derive(move || pictures.get().unwrap_or_default())
                                 end=RowEnd::Chevron on_click=on_pictures />
+                        </Show>
+                        <Show when=move || loans.with(Option::is_some)>
+                            <ListRow title=tr("ln-mine") caption=Signal::derive(move || loans.get().unwrap_or_default())
+                                end=RowEnd::Chevron on_click=on_loans />
                         </Show>
                     </ListCard>
                 </div>

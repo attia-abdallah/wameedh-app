@@ -16,7 +16,8 @@ use crate::controls::{
 };
 use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
-use crate::pdf;
+use crate::screens::logistics_item::own_fields;
+use crate::screens::logistics_many::AddMore;
 use crate::screens::logistics_notice::{NoticeLine, Said};
 use crate::screens::logistics_photo::{ItemPhoto, PhotoActions, PhotoBlock, PhotoForm};
 use crate::screens::media::Thumbs;
@@ -34,16 +35,25 @@ pub struct InventoryTools {
     /// Back to the inventory from another tab.
     pub inventory: Option<Callback<()>>,
     pub loans: Option<Callback<()>>,
+    /// From the ⋯ menu: they are set up once.
     pub categories: Option<Callback<()>>,
+    /// From the ⋯ menu, for who may change the public list (P9.11).
+    pub components: Signal<Option<Callback<()>>>,
     pub add: Option<Callback<()>>,
     pub from_file: Option<Callback<()>>,
     pub template: Option<Callback<()>>,
+    /// Export.
+    pub export: Option<Callback<()>>,
     /// With the item's id.
     pub lend: Option<Callback<String>>,
     pub item: Option<Callback<String>>,
     pub edit: Option<Callback<String>>,
+    /// With the item's id, and how many came.
+    pub add_more: Option<Callback<(String, u32)>>,
     /// With the loan's id.
     pub loan: Option<Callback<String>>,
+    /// What was just pardoned of an item, by its id.
+    pub told: Option<Callback<String, Option<String>>>,
 }
 
 /// What is typed and picked above the list; it stays while an item's page is open.
@@ -66,6 +76,18 @@ impl Find {
         }
     }
 
+    /// What the other one has.
+    pub fn same_as(&self, other: Find) {
+        for (f, o) in [
+            (self.words, other.words),
+            (self.category, other.category),
+            (self.stock, other.stock),
+            (self.lent, other.lent),
+        ] {
+            f.set(o.get_untracked());
+        }
+    }
+
     pub fn clear(&self) {
         for f in [self.words, self.category, self.stock, self.lent] {
             f.set(String::new());
@@ -81,7 +103,7 @@ impl Default for Find {
 
 /// Which items show.
 #[derive(Debug, Clone, Default, PartialEq)]
-struct Filter {
+pub(super) struct Filter {
     words: String,
     /// A category's id; empty is All.
     category: String,
@@ -92,6 +114,14 @@ struct Filter {
 }
 
 impl Filter {
+    pub(super) fn of(find: Find) -> Self {
+        Self {
+            words: find.words.get(),
+            category: find.category.get(),
+            stock: find.stock.get(),
+            lent: find.lent.get(),
+        }
+    }
     fn picks(&self) -> bool {
         !(self.category.is_empty() && self.stock.is_empty() && self.lent.is_empty())
     }
@@ -101,8 +131,9 @@ impl Filter {
 }
 
 /// The items the filter keeps, in the same order. Every word typed is in the item's code,
-/// name or category, whatever its capitals and accents; the code also without its dash.
-fn matching(inv: &Inventory, f: &Filter) -> Vec<Item> {
+/// name or category, or in what its own rows say, whatever its capitals and accents; the code
+/// also without its dash.
+pub(super) fn matching(inv: &Inventory, f: &Filter) -> Vec<Item> {
     use crate::screens::search::plain;
     let words: Vec<String> = f
         .words
@@ -128,12 +159,17 @@ fn matching(inv: &Inventory, f: &Filter) -> Vec<Item> {
                 return kept;
             }
             let category = inv.category_of(i).map_or("", |c| c.name.as_str());
-            let text = plain(&format!(
+            let mut text = format!(
                 "{} {} {} {category}",
                 i.code,
                 i.code.replace('-', ""),
                 i.name
-            ));
+            );
+            for f in &i.fields {
+                text.push(' ');
+                text.push_str(&f.value);
+            }
+            let text = plain(&text);
             words.iter().all(|w| text.contains(w.as_str()))
         })
         .cloned()
@@ -172,15 +208,13 @@ fn stock_line(lang: Lang, i: &Item) -> String {
 /// "Hack It 2027. Since Mon 7 Dec"; another year says which.
 pub(super) fn since_line(lang: Lang, h: &Holder, this_year: i32) -> String {
     let since = Day::parse(&h.since).map(|d| {
+        let day = if d.year == this_year {
+            d.short_with_weekday(lang)
+        } else {
+            d.format_with_weekday(lang)
+        };
         let mut a = FluentArgs::new();
-        a.set(
-            "day",
-            if d.year == this_year {
-                d.short_with_weekday(lang)
-            } else {
-                d.format_with_weekday(lang)
-            },
-        );
+        a.set("day", super::logistics_words::first(lang, d, day));
         t(lang, "inv-since", Some(&a))
     });
     h.purpose
@@ -191,251 +225,10 @@ pub(super) fn since_line(lang: Lang, h: &Holder, this_year: i32) -> String {
         .sentences()
 }
 
-type Heads = Vec<(String, f64)>;
-
-/// The list's headings and rows. The CSV has the columns "Add from a file" reads (R112), so
-/// it can be added again; the PDF says what is in the cabinet and lent.
-fn export_rows(
-    lang: Lang,
-    inv: &Inventory,
-    items: &[Item],
-    as_pdf: bool,
-) -> (Heads, Vec<Vec<String>>) {
-    let heads: &[(&str, f64)] = if as_pdf {
-        &[
-            ("inv-code", 1.1),
-            ("inv-name", 3.0),
-            ("inv-category", 2.0),
-            ("inv-cabinet", 1.2),
-            ("inv-lent", 0.8),
-        ]
-    } else {
-        &[
-            ("inv-code", 1.0),
-            ("inv-name", 1.0),
-            ("inv-category", 1.0),
-            ("inv-how-many", 1.0),
-            ("inv-description", 1.0),
-            ("inv-photo", 1.0),
-        ]
-    };
-    let heads = heads.iter().map(|(k, w)| (t(lang, k, None), *w)).collect();
-    let rows = items
-        .iter()
-        .map(|i| {
-            let category = inv.category_of(i).map_or(String::new(), |c| c.name.clone());
-            let mut row = vec![i.code.clone(), i.name.clone(), category];
-            if as_pdf {
-                row.push(i.in_cabinet().to_string());
-                row.push(if i.lent > 0 {
-                    i.lent.to_string()
-                } else {
-                    String::new()
-                });
-            } else {
-                row.push(i.total.to_string());
-                row.push(i.description.clone().unwrap_or_default());
-                row.push(i.photo_name.clone().unwrap_or_default());
-            }
-            row
-        })
-        .collect();
-    (heads, rows)
-}
-
-/// Makes the list and saves it; false when it couldn't be made.
-async fn export(lang: Lang, inv: Inventory, items: Vec<Item>, as_pdf: bool) -> bool {
-    use crate::screens::{media_export, people};
-    let (heads, rows) = export_rows(lang, &inv, &items, as_pdf);
-    let name = t(lang, "inv-title", None);
-    if !as_pdf {
-        people::download(
-            &media_export::csv(&heads, &rows),
-            &format!("{name}.csv"),
-            "text/csv;charset=utf-8",
-        );
-        return true;
-    }
-    let day = Day::parse(&crate::screens::tickets::today()).map(|d| d.format(lang));
-    let line = std::iter::once(with_n(lang, "inv-count", items.len() as u32))
-        .chain(day)
-        .collect::<Vec<_>>()
-        .join(comma(lang));
-    let table = pdf::Table {
-        title: name.clone(),
-        line,
-        heads,
-        rows,
-        rtl: lang == Lang::Ar,
-    };
-    let blob = pdf::table(&table)
-        .await
-        .and_then(|b| media_export::made(&b, "application/pdf"));
-    match blob {
-        Some(b) => {
-            people::save_blob(&b, &format!("{name}.pdf"));
-            true
-        }
-        None => false,
-    }
-}
-
-#[component]
-pub fn InventoryScreen(
-    #[prop(into)] state: Signal<InventoryState>,
-    phone: bool,
-    #[prop(into)] offline: Signal<bool>,
-    /// When what shows was read ("10:42").
-    #[prop(into)]
-    read_at: Signal<String>,
-    /// The item picked, on PC.
-    open: RwSignal<Option<String>>,
-    /// The grid instead of the list; the device remembers it.
-    grid: RwSignal<bool>,
-    find: Find,
-    tools: InventoryTools,
-    thumbs: Thumbs,
-    form: PhotoForm,
-    photo: PhotoActions,
-    said: Signal<Said>,
-    on_undo: Callback<u32>,
-    on_retry: Callback<()>,
-    on_back: Callback<()>,
-    /// The debug pages: the menu that is open.
-    #[prop(optional)]
-    start: &'static str,
-) -> impl IntoView {
+/// Category, Stock and Lent: above the list, and in Export.
+pub(super) fn filter_picks(find: Find, state: Signal<InventoryState>) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
-    let Find {
-        words,
-        category,
-        stock,
-        lent,
-    } = find;
-    let menu = RwSignal::new(start == "more");
-    let photo_menu = RwSignal::new(start == "photo");
-    let export_failed = RwSignal::new(false);
-
-    let filter = Memo::new(move |_| Filter {
-        words: words.get(),
-        category: category.get(),
-        stock: stock.get(),
-        lent: lent.get(),
-    });
-    let shown = Memo::new(move |_| {
-        state.with(|s| match s {
-            InventoryState::Ready(inv) => filter.with(|f| matching(inv, f)),
-            _ => Vec::new(),
-        })
-    });
-    let picked = Memo::new(move |_| {
-        let id = open.get().filter(|_| !phone)?;
-        shown.with(|l| l.iter().find(|i| i.id == id).cloned())
-    });
-    let beside = Memo::new(move |_| picked.with(Option::is_some));
-    let loading = Memo::new(move |_| state.with(|s| matches!(s, InventoryState::Loading)));
-    let full = Memo::new(move |_| {
-        state.with(|s| matches!(s, InventoryState::Ready(i) if !i.items.is_empty()))
-    });
-    let edits = Memo::new(move |_| {
-        // Before it is read, what most people here may do: nothing jumps in or out.
-        state.with(|s| !matches!(s, InventoryState::Ready(i) if !i.edits))
-    });
-    let export_to = move |as_pdf: bool| {
-        menu.set(false);
-        export_failed.set(false);
-        let InventoryState::Ready(inv) = state.get_untracked() else {
-            return;
-        };
-        let items = shown.get_untracked();
-        leptos::task::spawn_local(async move {
-            if !export(ui.lang.get_untracked(), inv, items, as_pdf).await {
-                let _ = export_failed.try_set(true);
-            }
-        });
-    };
-
-    let out = Signal::derive(move || {
-        state.with(|s| match s {
-            InventoryState::Ready(i) => i.out,
-            _ => 0,
-        })
-    });
-    let views = move || {
-        tabs(
-            ui.lang.get(),
-            out.get(),
-            phone,
-            LogisticsTab::Inventory,
-            tools,
-        )
-    };
-    let menu_row = move |key: &'static str, go: Callback<()>| {
-        view! {
-            <button type="button" role="menuitem" class="menu-row t-body"
-                on:click=move |_| { menu.set(false); go.run(()) }>
-                <span>{tr(key)}</span>
-            </button>
-        }
-    };
-    // Nothing to export and nothing to add: no menu.
-    let has_menu = Memo::new(move |_| {
-        full.get() || (edits.get() && (tools.from_file.is_some() || tools.template.is_some()))
-    });
-    let more = move || {
-        has_menu.get().then(|| view! {
-            <span class="menu-anchor" on:keydown=move |ev| if ev.key() == "Escape" && menu.get_untracked() { ev.stop_propagation(); menu.set(false) }>
-                <IconButton icon=Icon::More label=tr("inv-more") on_click=Callback::new(move |_| menu.update(|o| *o = !*o)) />
-                <Show when=move || menu.get()>
-                    <div class="menu-away" on:click=move |_| menu.set(false)></div>
-                    <div class="menu md-menu lg-menu" role="menu" aria-label=tr("inv-more")>
-                        // A phone has no room for it above the list.
-                        {move || (phone && full.get() && edits.get() && !offline.get())
-                            .then(|| tools.add.map(|go| menu_row("inv-add", go)))}
-                        {move || full.get().then(|| view! {
-                            {menu_row("inv-pdf", Callback::new(move |_| export_to(true)))}
-                            {menu_row("inv-csv", Callback::new(move |_| export_to(false)))}
-                        })}
-                        {move || edits.get().then(|| view! {
-                            {(!offline.get()).then(|| tools.from_file.map(|go| menu_row("inv-from-file", go)))}
-                            {tools.template.map(|go| menu_row("inv-template", go))}
-                        })}
-                    </div>
-                </Show>
-            </span>
-        })
-    };
-    // One blue action: Lend, while an item is open (R144).
-    let add = move || {
-        tools.add.filter(|_| !phone && edits.get()).map(|go| {
-            let kind = if beside.get() {
-                ButtonKind::Secondary
-            } else {
-                ButtonKind::Primary
-            };
-            view! { <Button label=tr("inv-add") kind=kind disabled=offline on_click=go /> }
-        })
-    };
-    let switch = move || {
-        let half = move |key: &'static str, icon: Icon, is_grid: bool| {
-            view! {
-                <button type="button" class="lg-switch" aria-label=tr(key)
-                    aria-pressed=move || (grid.get() == is_grid).to_string()
-                    on:click=move |_| grid.set(is_grid)>
-                    <IconView icon=icon size=20 />
-                </button>
-            }
-        };
-        view! {
-            <div class="lg-switches" role="group" aria-label=tr("inv-view")>
-                {half("inv-grid", Icon::Cards, true)}
-                {half("inv-list", Icon::List, false)}
-            </div>
-        }
-    };
-
-    // Search, and on PC the filters and the switch.
     let options = move |all: &'static str, list: &'static [(&'static str, &'static str)]| {
         Signal::derive(move || {
             let lang = ui.lang.get();
@@ -473,6 +266,149 @@ pub fn InventoryScreen(
         });
         all
     });
+    view! {
+        <div class="lg-pick"><Select label=tr("inv-category") options=categories value=find.category /></div>
+        <div class="lg-pick"><Select label=tr("inv-stock") value=find.stock
+            options=options("inv-any", &[("low", "inv-low"), ("none", "inv-stock-none")]) /></div>
+        <div class="lg-pick"><Select label=tr("inv-lent") value=find.lent
+            options=options("inv-any", &[("out", "inv-lent-out"), ("in", "inv-lent-in")]) /></div>
+    }
+}
+
+#[component]
+pub fn InventoryScreen(
+    #[prop(into)] state: Signal<InventoryState>,
+    phone: bool,
+    #[prop(into)] offline: Signal<bool>,
+    /// When what shows was read ("10:42").
+    #[prop(into)]
+    read_at: Signal<String>,
+    /// The item picked, on PC.
+    open: RwSignal<Option<String>>,
+    /// The grid instead of the list; the device remembers it.
+    grid: RwSignal<bool>,
+    find: Find,
+    tools: InventoryTools,
+    thumbs: Thumbs,
+    form: PhotoForm,
+    photo: PhotoActions,
+    said: Signal<Said>,
+    on_undo: Callback<u32>,
+    on_retry: Callback<()>,
+    on_back: Callback<()>,
+    /// The debug pages: the menu that is open.
+    #[prop(optional)]
+    start: &'static str,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let words = find.words;
+    let menu = RwSignal::new(start == "more");
+    let photo_menu = RwSignal::new(start == "photo");
+    let adding = RwSignal::new(false);
+
+    let filter = Memo::new(move |_| Filter::of(find));
+    let shown = Memo::new(move |_| {
+        state.with(|s| match s {
+            InventoryState::Ready(inv) => filter.with(|f| matching(inv, f)),
+            _ => Vec::new(),
+        })
+    });
+    let picked = Memo::new(move |_| {
+        let id = open.get().filter(|_| !phone)?;
+        shown.with(|l| l.iter().find(|i| i.id == id).cloned())
+    });
+    let beside = Memo::new(move |_| picked.with(Option::is_some));
+    let loading = Memo::new(move |_| state.with(|s| matches!(s, InventoryState::Loading)));
+    let full = Memo::new(move |_| {
+        state.with(|s| matches!(s, InventoryState::Ready(i) if !i.items.is_empty()))
+    });
+    let edits = Memo::new(move |_| {
+        // Before it is read, what most people here may do: nothing jumps in or out.
+        state.with(|s| !matches!(s, InventoryState::Ready(i) if !i.edits))
+    });
+
+    let out = Signal::derive(move || {
+        state.with(|s| match s {
+            InventoryState::Ready(i) => i.out,
+            _ => 0,
+        })
+    });
+    let views = move || {
+        tabs(
+            ui.lang.get(),
+            out.get(),
+            phone,
+            LogisticsTab::Inventory,
+            tools,
+        )
+    };
+    let menu_row = move |key: &'static str, go: Callback<()>| {
+        view! {
+            <button type="button" role="menuitem" class="menu-row t-body"
+                on:click=move |_| { menu.set(false); go.run(()) }>
+                <span>{tr(key)}</span>
+            </button>
+        }
+    };
+    let to_categories = Signal::derive(move || {
+        let may = state.with(|s| matches!(s, InventoryState::Ready(i) if i.edits));
+        tools.categories.filter(|_| may)
+    });
+    // Nothing to export, to add or to set up: no menu.
+    let has_menu = Memo::new(move |_| {
+        full.get()
+            || to_categories.get().is_some()
+            || tools.components.get().is_some()
+            || (edits.get() && (tools.from_file.is_some() || tools.template.is_some()))
+    });
+    let more = move || {
+        has_menu.get().then(|| view! {
+            <span class="menu-anchor" on:keydown=move |ev| if ev.key() == "Escape" && menu.get_untracked() { ev.stop_propagation(); menu.set(false) }>
+                <IconButton icon=Icon::More label=tr("inv-more") on_click=Callback::new(move |_| menu.update(|o| *o = !*o)) />
+                <Show when=move || menu.get()>
+                    <div class="menu-away" on:click=move |_| menu.set(false)></div>
+                    <div class="menu md-menu lg-menu" role="menu" aria-label=tr("inv-more")>
+                        // A phone has no room for it above the list.
+                        {move || (phone && full.get() && edits.get() && !offline.get())
+                            .then(|| tools.add.map(|go| menu_row("inv-add", go)))}
+                        {move || full.get().then(|| tools.export.map(|go| menu_row("xp-export", go)))}
+                        {move || edits.get().then(|| view! {
+                            {(!offline.get()).then(|| tools.from_file.map(|go| menu_row("inv-from-file", go)))}
+                            {tools.template.map(|go| menu_row("inv-template", go))}
+                        })}
+                        {move || tools.components.get().map(|go| menu_row("cp-manage-title", go))}
+                        {move || to_categories.get().map(|go| menu_row("inv-categories", go))}
+                    </div>
+                </Show>
+            </span>
+        })
+    };
+    // One blue action: Lend, while an item is open (R144).
+    let add = move || {
+        tools.add.filter(|_| !phone && edits.get()).map(|go| {
+            let kind = if beside.get() {
+                ButtonKind::Secondary
+            } else {
+                ButtonKind::Primary
+            };
+            view! { <Button label=tr("inv-add") kind=kind disabled=offline on_click=go /> }
+        })
+    };
+    // Two layouts: the word names the other one (design rules 9.3).
+    let switch = move || {
+        let other = move || {
+            t(
+                ui.lang.get(),
+                if grid.get() { "inv-list" } else { "inv-grid" },
+                None,
+            )
+        };
+        view! {
+            <button type="button" class="view view-link t-label lg-layout" on:click=move |_| grid.update(|g| *g = !*g)>{other}</button>
+        }
+    };
+    // Search, and on PC the filters and the switch.
     let filters = move || {
         if phone {
             return view! {
@@ -483,11 +419,7 @@ pub fn InventoryScreen(
         view! {
             <div class="lg-filters">
                 <div class="lg-search"><TextField label=tr("inv-search") value=words kind="search" /></div>
-                <div class="lg-pick"><Select label=tr("inv-category") options=categories value=category /></div>
-                <div class="lg-pick"><Select label=tr("inv-stock") value=stock
-                    options=options("inv-any", &[("low", "inv-low"), ("none", "inv-stock-none")]) /></div>
-                <div class="lg-pick"><Select label=tr("inv-lent") value=lent
-                    options=options("inv-any", &[("out", "inv-lent-out"), ("in", "inv-lent-in")]) /></div>
+                {filter_picks(find, state)}
                 {switch()}
             </div>
         }
@@ -704,23 +636,11 @@ pub fn InventoryScreen(
             table().into_any()
         }
     };
-    let export_error = move || {
-        export_failed.get().then(|| {
-            let mut a = FluentArgs::new();
-            a.set("code", "F-500");
-            view! {
-                <p class="form-message form-message-error t-label-regular lg-message" role="alert">
-                    <IconView icon=Icon::Alert size=18 />
-                    <span>{t(ui.lang.get(), "mx-list-failed", Some(&a))}</span>
-                </p>
-            }
-        })
-    };
     let panel = move || {
         beside.get().then(|| {
             view! {
                 <ItemPanel item=Signal::derive(move || picked.get()) category=Signal::derive(move || picked.get().and_then(|i| category_name(&i)))
-                    edits=edits offline=offline tools=tools thumbs=thumbs form=form photo=photo menu=photo_menu />
+                    edits=edits offline=offline tools=tools thumbs=thumbs form=form photo=photo menu=photo_menu adding=adding />
             }
         })
     };
@@ -748,13 +668,15 @@ pub fn InventoryScreen(
                 {head}
                 {offline_line(ui, offline, read_at, full.into(), "inv-offline")}
                 <NoticeLine said=said on_undo=on_undo />
-                {export_error}
+
                 <Show when=move || show_filters.get()>{filters()}</Show>
                 {count}
                 {body}
             </div>
             {panel}
         </div>
+        // Beside the page, so what is pressed in it closes nothing there.
+        {tools.add_more.map(|go| view! { <AddMore item=picked open=adding on_add=go /> })}
     }
 }
 
@@ -762,11 +684,10 @@ pub fn InventoryScreen(
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum LogisticsTab {
     Inventory,
-    Categories,
+    Loans,
 }
 
-/// Inventory, Loans, Categories: those that are built. "Inventory" alone would be a choice of
-/// one, so then there are none.
+/// Inventory and Loans.
 pub(super) fn tabs(
     lang: Lang,
     out: u32,
@@ -785,12 +706,11 @@ pub(super) fn tabs(
                 on:click=move |_| if let Some(go) = go.filter(|_| !is_on) { go.run(()) }>{label}</button>
         }
     };
-    (tools.loans.is_some() || tools.categories.is_some()).then(|| {
+    tools.loans.map(|go| {
         view! {
             <div class="views" role="tablist">
                 {word(t(lang, "inv-title", None), on == LogisticsTab::Inventory, tools.inventory)}
-                {tools.loans.map(|go| word(loans, false, Some(go)))}
-                {tools.categories.map(|go| word(t(lang, "inv-categories", None), on == LogisticsTab::Categories, Some(go)))}
+                {word(loans, on == LogisticsTab::Loans, Some(go))}
             </div>
         }
     })
@@ -884,6 +804,8 @@ fn ItemPanel(
     photo: PhotoActions,
     /// The photo's menu.
     menu: RwSignal<bool>,
+    /// Add more's dialog.
+    adding: RwSignal<bool>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
@@ -897,6 +819,13 @@ fn ItemPanel(
             <h2 class="t-title lg-own">{i.name.clone()}</h2>
             {category.get().map(|c| view! { <p class="t-body lg-copy lg-own">{c}</p> })}
             {i.description.clone().map(|d| view! { <p class="t-body lg-description lg-own">{d}</p> })}
+            {(!i.fields.is_empty()).then(|| own_fields(&i.fields))}
+            {tools.told.and_then(|f| f.run(i.id.clone())).map(|words| view! {
+                <p class="form-message t-label-regular lg-message lg-told">
+                    <IconView icon=Icon::Alert size=18 />
+                    <span>{words}</span>
+                </p>
+            })}
             {stock_cards(lang, &i, tools.loan)}
         })
     };
@@ -909,6 +838,9 @@ fn ItemPanel(
                 {lend.map(|go| view! { <Button label=tr("inv-lend") disabled=offline on_click=on_item(go) /> })}
                 {tools.item.map(|go| view! { <Button label=tr("inv-open") kind=ButtonKind::Secondary on_click=on_item(go) /> })}
                 {edit.map(|go| view! { <Button label=tr("inv-edit") kind=ButtonKind::Quiet disabled=offline on_click=on_item(go) /> })}
+                {tools.add_more.filter(|_| e).map(|_| view! {
+                    <Button label=tr("it-add-more") kind=ButtonKind::Quiet disabled=offline on_click=Callback::new(move |_| adding.set(true)) />
+                })}
             </div>
         })
     };
@@ -925,11 +857,19 @@ fn ItemPanel(
 #[cfg(debug_assertions)]
 #[component]
 pub fn InventoryPreview(state: String) -> impl IntoView {
+    use super::logistics_export::{ExportView, InventoryExport};
     use super::logistics_notice::Notice;
     use super::logistics_sample as sample;
     let ui = expect_context::<Ui>();
     let lang = ui.lang.get_untracked();
-    let inv = sample::inventory(lang, &state);
+    let mut inv = sample::inventory(lang, &state);
+    if state == "pardoned" {
+        sample::pardon(&mut inv);
+    }
+    if state == "fields" {
+        sample::with_fields(lang, &mut inv);
+        sample::with_long_field(lang, &mut inv);
+    }
     let st = match state.as_str() {
         "loading" => InventoryState::Loading,
         "error" => InventoryState::Error("D-503".into()),
@@ -994,21 +934,24 @@ pub fn InventoryPreview(state: String) -> impl IntoView {
         find.stock.set("low".into());
     }
     let offline = state == "offline";
-    // What is live before the screens around it are built.
-    let live = matches!(state.as_str(), "live" | "view");
     let nothing = Callback::new(|_: ()| ());
     let with = Callback::new(|_: String| ());
+    let exporting = InventoryExport::new();
     let tools = InventoryTools {
         inventory: Some(nothing),
-        loans: (!live).then_some(nothing),
+        loans: Some(nothing),
         categories: Some(nothing),
         add: Some(nothing),
-        from_file: (!live).then_some(nothing),
-        template: (!live).then_some(nothing),
-        lend: (!live).then_some(with),
+        components: Signal::stored(Some(nothing)),
+        from_file: Some(nothing),
+        template: Some(nothing),
+        export: Some(Callback::new(move |_| exporting.start(find))),
+        lend: Some(with),
         item: Some(with),
         edit: Some(with),
-        loan: (!live).then_some(with),
+        add_more: Some(Callback::new(|_| ())),
+        loan: Some(with),
+        told: (state == "pardoned").then(|| Callback::new(sample::told)),
     };
     let thumbs = sample::thumbs();
     let photo = PhotoActions {
@@ -1041,6 +984,21 @@ pub fn InventoryPreview(state: String) -> impl IntoView {
             },
             None,
         )),
+        "justlent" => Some((
+            Notice::Lent {
+                n: 6,
+                who: sample::volt(lang).name,
+            },
+            Some(1),
+        )),
+        "pardoned" => Some((
+            Notice::TookBack {
+                n: 9,
+                who: sample::volt(lang).name,
+                left: 3,
+            },
+            Some(1),
+        )),
         "nophotosent" => Some((
             Notice::WithoutPhoto {
                 name: "Arduino Uno".into(),
@@ -1059,13 +1017,21 @@ pub fn InventoryPreview(state: String) -> impl IntoView {
         }
         .into_any()
     };
-    sample::shell(screen)
+    if state.starts_with("export") {
+        exporting.start(find);
+        exporting.failed(state == "exportfailed");
+    }
+    let asks = state == "exportleave";
+    view! {
+        {sample::shell(screen)}
+        <ExportView export=exporting state=Signal::stored(st.get_value()) thumbs=thumbs asks=asks />
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use wameedh_supa::logistics::Category;
+    use wameedh_supa::logistics::{Category, Field};
 
     fn item(code: &str, name: &str, total: u32, lent: u32) -> Item {
         Item {
@@ -1101,7 +1067,13 @@ mod tests {
             items: vec![
                 item("MCU-001", "Arduino Uno", 15, 3),
                 item("MCU-004", "Arduino Nano", 1, 1),
-                item("MOT-001", "Mini servo motor", 1, 0),
+                Item {
+                    fields: vec![Field {
+                        name: "Torque".into(),
+                        value: "1.8 kg·cm at 4.8 V".into(),
+                    }],
+                    ..item("MOT-001", "Mini servo motor", 1, 0)
+                },
             ],
         }
     }
@@ -1125,6 +1097,8 @@ mod tests {
         assert_eq!(words("mcu001"), ["MCU-001"]);
         assert_eq!(words("nano arduino"), ["MCU-004"], "every word, any order");
         assert_eq!(words("microcontroleurs"), ["MCU-001", "MCU-004"]);
+        assert_eq!(words("servo 1.8"), ["MOT-001"], "what its own rows say");
+        assert!(words("torque").is_empty(), "not what they are called");
         assert!(words("raspberry").is_empty());
     }
 
@@ -1176,6 +1150,7 @@ mod tests {
     fn who_has_it_says_since_when() {
         let mut h = Holder {
             loan: "l".into(),
+            borrower: "b".into(),
             name: "Team Volt".into(),
             n: 2,
             purpose: Some("Hack It 2027.".into()),
@@ -1187,38 +1162,5 @@ mod tests {
         );
         h.purpose = None;
         assert_eq!(bare(since_line(Lang::En, &h, 2027)), "Since Mon 7 Dec 2026");
-    }
-
-    #[test]
-    fn the_csv_can_be_added_again_from_a_file() {
-        let mut inv = inventory();
-        inv.items[0].description = Some("5 V".into());
-        inv.items[0].photo_name = Some("MCU-001.jpg".into());
-        let (heads, rows) = export_rows(Lang::En, &inv, &inv.items, false);
-        let heads: Vec<_> = heads.iter().map(|h| h.0.as_str()).collect();
-        assert_eq!(
-            heads,
-            [
-                "Code",
-                "Name",
-                "Category",
-                "How many",
-                "Description",
-                "Photo"
-            ]
-        );
-        assert_eq!(
-            rows[0],
-            [
-                "MCU-001",
-                "Arduino Uno",
-                "Microcontrôleurs",
-                "15",
-                "5 V",
-                "MCU-001.jpg"
-            ]
-        );
-        let (_, rows) = export_rows(Lang::En, &inv, &inv.items, true);
-        assert_eq!(rows[2], ["MOT-001", "Mini servo motor", "Motors", "1", ""]);
     }
 }

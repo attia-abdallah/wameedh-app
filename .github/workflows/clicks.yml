@@ -1,0 +1,75 @@
+# The full click test (tools/walk.mjs): every address opened and every button pressed, on PC
+# and on a phone, with sample answers in place of the server. Runs on the test branches only
+# (abdallah, 25 Dec): the merged code goes to test/next, and to main once everything passed.
+# Free: the repo is public, so GitHub's own machines cost nothing.
+name: Clicks
+
+on:
+  push:
+    branches: ["test/**"]
+
+concurrency:
+  group: clicks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  site:
+    name: Debug build of the web app
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Rust (from rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: trunk
+      - working-directory: crates/ui
+        env:
+          # Public by design (release.yml says so). The test answers in the server's place; without
+          # an address the app thinks it has no server and nobody is signed in.
+          WAMEEDH_SUPABASE_URL: ${{ secrets.WAMEEDH_SUPABASE_URL }}
+          WAMEEDH_SUPABASE_ANON_KEY: ${{ secrets.WAMEEDH_SUPABASE_ANON_KEY }}
+        run: trunk build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: crates/ui/dist
+          retention-days: 3
+          if-no-files-found: error
+
+  walk:
+    name: Buttons ${{ matrix.part }} of 12
+    needs: site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    env:
+      # The club's own clock, as on the PCs that use the app.
+      TZ: Africa/Algiers
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: site
+      - name: Press them
+        run: |
+          microsoft-edge --version
+          node --version
+          time node tools/walk.mjs site walk-${{ matrix.part }}.json --part ${{ matrix.part }}/12 --deep 1 --most 5000 --browsers 4
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: walk-${{ matrix.part }}
+          path: walk-${{ matrix.part }}.json
+          retention-days: 3

@@ -1,5 +1,5 @@
 //! The scans of official papers (P7.08), sent, kept and deleted as contacts' files are
-//! (`contacts`): 25 MB at most, into the Official papers folder; what no paper has any more
+//! (`contacts`): 25 MB at most, into the Secretary folder; what no paper has any more
 //! goes to the Drive's trash, a deleted paper's scans before the paper itself.
 //!
 //! A scan is seen as a picture the Drive draws, a PDF's first page too, or saved with a pass:
@@ -46,7 +46,7 @@ pub async fn start(
     }
     is_scan(&s.mime)?;
     accepted(s.size)?;
-    let folder = drive.folder(&["Wameedh app", "Official papers"]).await?;
+    let folder = drive.folder(&["Wameedh app", "Secretary"]).await?;
     let link = drive
         .upload_link(
             &file_name(&s.name),

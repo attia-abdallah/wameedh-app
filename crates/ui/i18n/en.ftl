@@ -43,7 +43,7 @@ tool-certificates = Certificates
 tool-logistics = Logistics
 tool-tickets = Tickets
 tool-contacts = Contacts
-tool-papers = Official papers
+tool-papers = Secretary
 tool-timetables = Timetables
 tool-audit = Audit log
 offline-pc = You’re offline. Your tickets and the workshops you opened still show
@@ -429,6 +429,8 @@ give-powers-lead-many = These titles’ powers come ticked. Untick any { $first 
 give-powers-lead-none = Tick the powers to give { $first }.
 give-view-of = View: { $power }
 give-edit-of = Edit: { $power }
+give-select-all = Select all
+give-clear-all = Clear all
 give-where-lead = Where these powers apply.
 give-where-club = The whole club
 give-until = Until
@@ -1082,6 +1084,7 @@ card-door = Show at the door
 card-offline = You’re offline. The card still scans
 card-qr-open = Show the QR full screen
 card-close = Close
+panel-close = Close
 me-card = Member card
 me-attended = Workshops attended
 # P0.31 Person, Log tab (73:14156) and "Doesn't want to appear in posts" (174:79936)
@@ -1485,7 +1488,7 @@ ap-and = { $a } and { $b }
 wpg-see-status = See status
 st-yours = Your application
 st-applied = Applied
-st-to-review = Reviewed by the organisers
+st-to-review = Waiting for the organisers to review it
 st-reviewed = Reviewed
 st-answer = Answer
 st-answer-body = You get a note in Inbox and by email
@@ -2310,9 +2313,9 @@ mp-error-offline = Your pictures didn’t load. Check your connection and try ag
 mp-error = Your pictures didn’t load. Try again in a moment. Error { $code }
 mp-none = You aren’t on any picture yet
 
-# Official papers (P7.07)
+# Secretary: official papers (P7.07)
 of-loading = The papers are loading
-of-options = Options for Official papers
+of-options = Options for Secretary
 of-followed = Followed
 of-kept = Kept
 of-year = Year
@@ -2331,7 +2334,7 @@ of-none-body = Scan a request when you hand it in, and follow its answer here.
 of-none-kept = Nothing kept this year yet
 of-none-kept-body = Keep here what the next boards will need, like the material you ask for at the start of the year.
 of-error = The papers didn’t load
-of-blocked = Official papers aren’t yours
+of-blocked = Secretary isn’t open to you
 of-gone = This paper isn’t here
 of-gone-body = It was deleted, or you can’t see the archive. Error W-404
 of-remind = Write a reminder
@@ -2408,11 +2411,8 @@ inv-loans-out = Loans, { $n } out
 inv-categories = Categories
 inv-add = Add an item
 inv-more = More
-inv-pdf = Export to PDF
-inv-csv = Export to CSV
 inv-from-file = Add from a file
 inv-template = Download the template
-inv-view = List or grid
 inv-list = List
 inv-grid = Grid
 inv-search = Search
@@ -2478,6 +2478,12 @@ it-why-missing = Say why, for the history
 it-left-after = { $n } left in the cabinet after this. It stays in the history.
 it-written-off = { $n } written off. { $left } left in the cabinet.
 it-not-written-off = Not written off. Try again. Error { $code }
+it-write-off-what = Takes them out of the stock for good: broken, lost or used up.
+it-add-more = Add more
+it-add-n = Add { $n }
+it-after-adding = { $n } in the cabinet after this.
+it-added-more = { $n } added. { $here } in the cabinet.
+it-not-added = Not added. Try again. Error { $code }
 it-ev-added = Added, { $n }
 it-ev-counted = Counted again, { $n }
 it-ev-written-off = Written off, { $n }
@@ -2487,6 +2493,7 @@ it-ev-back = { $who } gave back { $n }
 it-ev-back-alone = Given back, { $n }
 it-ev-pardoned = { $n } pardoned to { $who }
 it-ev-pardoned-alone = Pardoned, { $n }
+it-ev-undone = Taken out again with its file, { $n }
 it-ev-was = There were { $n }
 it-ev-file = From the file { $file }
 it-ev-by = { $day }, by { $by }
@@ -2514,6 +2521,10 @@ itf-field-value = What it says
 itf-field-remove = Remove { $name }
 itf-field-remove-new = Remove the field
 itf-field-no-name = Give the field a name
+itf-field-names = Names used on other items
+itf-field-move = Move { $name }
+itf-field-move-new = Move the field
+itf-cat-taken = { $name } already exists. Pick it under Category.
 itf-add = Add
 itf-add-to = Add to { $name }
 itf-save = Save
@@ -2571,6 +2582,268 @@ cat-none = No categories yet
 cat-none-body = A category groups items, and its letters start their codes, like SEN-001 for Sensors.
 cat-none-here = The groups the club sorts its items into will be listed here.
 cat-offline = Offline. These are the categories from { $at }. Changing them waits for the connection.
+
+# P2.02 to P2.04 Reviewing applications
+apl-title = Applications
+apl-count = { $n } applied
+apl-seats = { $n ->
+    [one] { $n } seat
+   *[other] { $n } seats
+}
+apl-accepted = { $n } accepted
+apl-applied = Applied { $at }
+apl-standing = Everyone
+apl-is-sent = To review
+apl-is-waiting = Waiting list
+apl-is-accepted = Accepted
+apl-is-declined = Declined
+apl-level = Level
+apl-sort = Sort
+apl-sort-oldest = Oldest first
+apl-sort-newest = Newest first
+apl-sort-name = By name
+apl-flagged = One of the answers was flagged by the form
+apl-several = Select several
+apl-selected = { $n } selected
+apl-accept = Accept
+apl-accept-n = Accept { $n }
+apl-waiting = Waiting list
+apl-decline = Decline
+apl-over = Accepting { $n } makes { $total } for { $seats } seats.
+apl-decline-one = Decline { $name }
+apl-decline-many = Decline { $n } people
+apl-log-note = Note for the log
+apl-add-message = Add a message for them
+apl-message = Message they see
+apl-before = Workshops before
+apl-note = Note for the other reviewers
+apl-note-save = Save note
+apl-note-failed = The note didn’t save. Error { $code }
+apl-told = They know
+apl-not-told = They don’t know yet
+apl-done-accepted = { $n ->
+    [one] { $n } person accepted. They hear nothing yet: their result waits in Results to send.
+   *[other] { $n } people accepted. They hear nothing yet: their results wait in Results to send.
+}
+apl-done-waiting = { $n ->
+    [one] { $n } person on the waiting list. They hear nothing yet: their result waits in Results to send.
+   *[other] { $n } people on the waiting list. They hear nothing yet: their results wait in Results to send.
+}
+apl-done-declined = { $n ->
+    [one] { $n } person declined. They hear nothing yet: their result waits in Results to send.
+   *[other] { $n } people declined. They hear nothing yet: their results wait in Results to send.
+}
+apl-nobody-accepted = Nobody was accepted. Nothing changed. Try again. Error { $code }
+apl-not-saved = It didn’t save. Nothing changed. Try again. Error { $code }
+apl-error = Applications didn’t load
+apl-none = No applications yet
+apl-closes = Applications close { $day } at { $time }. The first ones show here as they come.
+apl-come-here = The first ones show here as they come.
+apl-closed = Applications are closed.
+apl-none-here = Nobody matches these filters
+apl-offline = You’re offline. This list is from { $time } today. Decisions wait until you’re back
+apl-offline-now = You’re offline. Decisions wait until you’re back
+apl-add = Add someone
+apl-add-who = Who
+apl-add-other = Someone else
+apl-add-for = The form, for { $name }
+apl-add-fill = Fill in the form
+apl-add-skip = Add without the form
+apl-add-yes = Add
+apl-add-already = { $name } is in the list already.
+apl-add-failed = { $name } wasn’t added. Try again. Error { $code }
+apl-added = { $name } is in the list, as if they had applied.
+apl-by = Added by { $name }
+apl-by-without = Added by { $name }, without the form
+mw-next = Session { $n } { $day }
+mw-accepted = { $accepted } accepted of { $all }
+mw-applications = Applications
+mw-applied = { $n }
+mw-n-accepted = { $n } accepted
+mw-n-waiting = { $n } on the waiting list
+mw-nobody = Nobody yet
+mw-edit = Edit the workshop
+mw-error = This workshop didn’t load
+apl-op-has = contains
+apl-where = Show where
+apl-question = Question
+apl-name = Name
+apl-applied-on = Applied
+apl-match = { $n } of { $all } match
+apl-show = Show { $n } of { $all }
+apl-filter-sort = Filter and sort
+apl-sort-by = Sort by
+apl-by-oldest = Applied, oldest first
+apl-by-newest = Applied, newest first
+apl-by-name = Name
+apl-by-answers = { $n ->
+    [0] By answers
+   *[other] By answers ({ $n })
+ }
+apl-table = Table
+apl-one-by-one = One by one
+apl-none-match = Nobody matches these conditions.
+apl-pick = Select
+apl-done-told = { $n ->
+    [one] { $n } person decided. The result is in their Inbox, and goes by email.
+   *[other] { $n } people decided. The results are in their Inbox, and go by email.
+ }
+
+# P2.19 Results to send
+rs-title = Results to send
+rs-hold = Hold results until we send them
+rs-accepted = Accepted, { $n }
+rs-waiting = Waiting list, { $n }
+rs-declined = Not accepted, { $n }
+rs-accepted-short = Accepted, { $n }
+rs-waiting-short = Waiting, { $n }
+rs-declined-short = Not, { $n }
+rs-to-accepted = Message to accepted
+rs-to-waiting = Message to waiting list
+rs-to-declined = Message to not accepted
+rs-only-accepted = Send only accepted
+rs-only-waiting = Send only waiting list
+rs-only-declined = Send only not accepted
+rs-line = Sent to their Inbox and by email. {"{"}first name{"}"} and the other fields fill in for each person.
+rs-line-short = Sent to their Inbox and by email.
+rs-ones = { $name }’s message
+rs-ones-line = Only { $name } gets this one. Sent to their Inbox and by email.
+rs-own = Own message
+rs-place = { $n } on the waiting list
+rs-subject = Subject
+rs-message = Message
+rs-insert = Insert a field
+rs-field-first-name = first name
+rs-field-full-name = full name
+rs-field-place = place
+rs-name-first-name = First name
+rs-name-full-name = Full name
+rs-name-place = Place on the waiting list
+rs-preview = Preview for { $name }
+rs-preview-short = Preview
+rs-write = Back to writing
+rs-use-group = Use the group message
+rs-save = Save
+rs-none-sent = { $n } decided, none sent yet
+rs-to-send = { $n } to send
+rs-sending = Sending { $n } of { $all }; you can leave this screen
+rs-nothing-left = Nothing left to send
+rs-emails-again = { $n ->
+    [one] 1 email to send again
+   *[other] { $n } emails to send again
+ }
+rs-emails-later = { $n } emails sent, { $later } tomorrow
+rs-emails-left = { $n ->
+    [one] 1 email left to send
+   *[other] { $n } emails left to send
+ }
+rs-send = { $n ->
+    [one] Send 1 result
+   *[other] Send { $n } results
+ }
+rs-send-again = Send the { $n } again
+rs-send-rest = { $n ->
+    [one] Send the last email
+   *[other] Send the { $n } emails left
+ }
+rs-sent = { $n ->
+    [one] 1 result sent to Inbox and by email.
+   *[other] { $n } results sent to Inbox and by email.
+ }
+rs-not-emailed = { $n ->
+    [one] 1 email wasn’t sent. Everyone got the result in Inbox. Error N-500
+   *[other] { $n } emails weren’t sent. Everyone got the result in Inbox. Error N-500
+ }
+rs-limit = Gmail sends up to 500 emails a day. The last { $n } go out in the morning; everyone already has the result in Inbox.
+rs-not-sent = The results weren’t sent. Nobody was told. Error { $code }
+rs-emails-stopped = Some emails haven’t gone yet. Everyone got the result in Inbox. Error { $code }
+rs-not-saved = This wasn’t saved. Error { $code }
+rs-error = The results didn’t load
+rs-empty = Nothing to send yet
+rs-empty-body = Decisions made in Applications wait here.
+rs-none-here = Nobody in this group.
+rs-hello = Hello {"{"}first name{"}"},
+rs-room = room { $room }
+rs-the-team = The Wameedh workshops team
+rs-see-you = See you there,
+    The Wameedh workshops team
+rs-accepted-subject = You’re in: { $name }
+rs-accepted-words = You’re accepted to { $name }. Your ticket is in the app; show it at the door on { $first }.
+rs-accepted-words-soon = You’re accepted to { $name }. Your ticket is in the app; show it at the door.
+rs-waiting-subject = { $name }: you’re on the waiting list
+rs-waiting-words = The seats are full for now. You’re number {"{"}place{"}"} on the waiting list; if a seat opens for you, we tell you right away.
+rs-declined-subject = { $name }
+rs-declined-words = We had { $applied } applications for { $seats } seats, so we couldn’t take you this time. The next workshops appear in the app as they open.
+rs-declined-words-few = We couldn’t take you this time. The next workshops appear in the app as they open.
+apl-add-condition = Add a condition
+
+# P2.05 Groups and teams
+gr-title = Groups
+gr-teams = Teams
+gr-teams-of = Group { $name }, teams
+gr-group = Group { $name }
+gr-group-in = group { $name }
+gr-team = Team { $name }
+gr-class = group { $name }
+gr-line = { $name }. { $n } accepted
+gr-line-left = { $name }. { $n } accepted, { $left } not in a group
+gr-team-line = { $n ->
+    [one] 1 person
+   *[other] { $n } people
+ }
+gr-team-line-left = { $n ->
+    [one] 1 person
+   *[other] { $n } people
+ }, { $left } not in a team
+gr-of = { $n } of { $all }
+gr-mentor-is = Mentor: { $name }
+gr-no-mentor = No mentor yet
+gr-shuffle = Shuffle
+gr-add-group = Add a group
+gr-add-team = Add a team
+gr-remove-teams = Remove teams
+gr-remove-all = Remove all these teams?
+gr-remove-all-body = Their names and mentors go with them. The people stay.
+gr-remove-team = Remove this team
+gr-none = Not in a group
+gr-none-team = Not in a team
+gr-tap = Click a name to put them in { $name }
+gr-tap-phone = Tap a name to put them in { $name }
+gr-choose = Click a group, then the names that go into it
+gr-choose-team = Click a team, then the names that go into it
+gr-choose-phone = Choose a group above, then tap the names that go into it
+gr-choose-team-phone = Choose a team above, then tap the names that go into it
+gr-into = Putting people in
+gr-more = { $n } more
+gr-split = Split into teams
+gr-open-teams = Teams
+gr-lock = Lock in { $name }
+gr-unlock = Unlock from { $name }
+gr-move = Move to { $name }
+gr-put = Put in { $name }
+gr-out = Take out of the group
+gr-out-team = Take out of the team
+gr-locked = Locked: Shuffle leaves them here
+gr-menu = Options for { $name }
+gr-moved = Done.
+gr-left-out = { $n ->
+    [one] 1 person has no place left: every group or team is full.
+   *[other] { $n } people have no place left: every group or team is full.
+ }
+gr-not-saved = That didn’t save. Nothing changed. Try again. Error { $code }
+gr-error = The groups didn’t load
+gr-nobody = Nobody is accepted yet
+gr-nobody-body = Groups fill once you accept people in Applications.
+gr-open-applications = Open applications
+gr-no-teams = No teams
+gr-no-teams-body = Teams are optional. Make them for competitions or team projects, each with a mentor.
+gr-make-teams = Make teams
+gr-per-team = People in each team
+gr-name = Name
+gr-mentor = Mentor
+gr-other-mentor = Someone else
+gr-people = People
+gr-people-help = Shuffle fills it up to this number.
 
 # P7.09 Timetables and the year calendar
 tt-calendar = Year calendar
@@ -2800,3 +3073,343 @@ inbox-unknown-body = Update the app to read it.
 inbox-reminder = Reminder: { $what }
 inbox-open-answer = Say if you’re coming
 inbox-seat-freed = Your seat in { $workshop } was freed
+
+# P9.04 to P9.07 and P9.09: loans.
+ln-lend-n = Lend { $n }
+ln-to = To
+ln-once = Counted once for the team.
+ln-people = { $n ->
+    [one] { $n } person
+   *[other] { $n } people
+  }
+ln-items = Items
+ln-only-here = Only { $n } in the cabinet
+ln-only-lent = Only { $n } lent
+ln-take-off = Take { $name } off the loan
+ln-for = For
+ln-for-none = Nothing said
+ln-for-search = Search or write
+ln-for-own = For “{ $what }”
+ln-back-by = Back by
+ln-no-date = No date
+ln-note = Note
+ln-who-missing = Choose who takes it
+ln-without = Lend to { $name } without an account
+ln-without-line = Name and phone, for the history
+ln-without-title = Lend to someone without an account
+ln-name = Name *
+ln-name-missing = Write their name
+ln-phone = Phone
+ln-later = If { $name } makes an account later, link the loan to it from the borrower page.
+ln-later-they = If they make an account later, link the loan to it from the borrower page.
+ln-back = Back
+ln-continue = Continue
+ln-lent = { $n ->
+    [one] Lent { $n } item to { $who }. Receipt in their loans.
+   *[other] Lent { $n } items to { $who }. Receipt in their loans.
+  }
+ln-not-lent = Not lent. Try again. Error { $code }
+ln-take-back = Take back
+ln-take-back-n = Take back { $n }
+ln-take-back-from = Take back from { $who }
+ln-lent-on = Lent { $day }
+ln-lent-on-for = Lent { $day } for { $what }
+ln-n-lent = { $n ->
+   *[other] { $n } lent
+  }
+ln-condition = Condition
+ln-stay = { $n ->
+    [one] { $items } stays with { $who }.
+   *[other] { $items } stay with { $who }.
+  }
+ln-and = { $before } and { $last }
+ln-fewer-now = Some came back meanwhile. These are the numbers now.
+ln-took-back = Took back { $n } from { $who }. { $left } still with them.
+ln-took-back-all = Took back { $n } from { $who }. Nothing left with them.
+ln-not-saved = Not saved. Try again. Error { $code }
+ln-pardon = Pardon
+ln-pardon-n = Pardon { $n }
+ln-pardon-title = Pardon part of { $who }’s loan
+ln-pardon-body = Pick how many of each won’t come back. They leave the stock; the rest stays lent.
+ln-why = Why, for the history
+ln-goes = { $name } goes from { $from } to { $to } in all
+ln-goes-next = { $name } from { $from } to { $to }
+ln-rest-stays = Everything else stays with { $who }.
+ln-all-stays = Everything stays with { $who }.
+ln-pardoned-said = { $n ->
+   *[other] Pardoned { $n } for { $who }.
+  }
+ln-told = { $n ->
+   *[other] Pardoned { $n } for { $who }, { $day }
+  }
+ln-told-why = { $what }: { $why }
+ln-told-back = { $n ->
+   *[other] { $n } taken back.
+  }
+ln-not-undone = Not undone. Error { $code }
+ln-show = Show
+ln-out-now = Out now
+ln-history = History
+ln-count = { $n ->
+    [one] { $n } loan
+   *[other] { $n } loans
+  }
+ln-moves = { $n ->
+    [one] { $n } line
+   *[other] { $n } lines
+  }
+ln-n-late = { $n ->
+   *[other] { $n } late
+  }
+ln-count-with = { $n ->
+    [one] { $n } loan with { $item }
+   *[other] { $n } loans with { $item }
+  }
+ln-when = When
+ln-what = What
+ln-who = Who
+ln-by = By
+ln-since = Since { $day }
+ln-back-by-day = Back by { $day }
+ln-late = { $n ->
+    [one] { $n } day late
+   *[other] { $n } days late
+  }
+ln-lent-by = Lent by { $by }
+ln-from = From { $by }
+ln-moved-lent = Lent { $items }
+ln-moved-back = Took back { $items }
+ln-moved-pardoned = Pardoned { $items }
+ln-moved-written-off = Wrote off { $items }
+ln-pardoned = Pardoned
+ln-days = { $from } to { $to }
+ln-none = Everything is in the cabinet
+ln-none-body = Lend something from the inventory or here.
+ln-none-here = What the club lends will be listed here.
+ln-no-match = Nothing lent for { $q }
+ln-no-match-body = Check the spelling, or look in the history.
+ln-no-moves = Nothing in the history for { $q }
+ln-no-moves-body = Check the spelling.
+ln-never = Nothing lent yet
+ln-never-body = What is lent and given back will be listed here.
+ln-error = The loans didn’t load
+ln-history-error = The history didn’t load
+ln-offline = Offline. These are the loans from { $at }. Lending and taking back wait for the connection.
+ln-no-account = No account
+ln-group = group { $group }
+ln-also-in = Also in { $teams }
+ln-receipt-pdf = Receipt (PDF)
+ln-receipt = Receipt
+ln-reminder = Write a reminder
+ln-given-back = Given back
+ln-nothing-held = Nothing lent to them now
+ln-borrower-error = This page didn’t load
+ln-link = Link to an account
+ln-link-find = Name or username
+ln-link-body = These loans go to { $who }’s account, and the phone number written here is removed.
+ln-link-go = Link
+ln-link-nobody = No account called { $q }
+ln-linked = Linked. These loans are in { $who }’s account now.
+ln-r-club = Wameedh, logistics
+ln-r-title = Loan receipt
+ln-r-team = { $team }: { $names }
+ln-r-lent = Lent { $day } by { $by }
+ln-r-since = Since
+ln-r-by = Lent by
+ln-r-by-name = By { $by }
+ln-r-signed = Signed by the borrower
+ln-close = Close
+ln-print = Print
+ln-download = Download the PDF
+ln-r-failed = The receipt wasn’t made. Try again. Error { $code }
+ln-mine = My loans
+ln-with = With { $team }
+ln-mine-none = Nothing borrowed
+ln-mine-none-body = What you borrow from the club shows here.
+ln-lend-something = Lend from the inventory
+
+# New group, and Export to PDF
+ln-gr-name = Team or project *
+ln-gr-name-missing = Write the name of the team or project
+ln-gr-lead = Lead
+ln-gr-phone = Lead’s phone
+ln-gr-members = Members
+ln-gr-add = Add a member
+ln-gr-own = Add { $name } without an account
+ln-gr-own-line = Only the name
+ln-gr-title = New group
+ln-gr-new = New group: { $name }
+ln-gr-new-line = A team or a project, its lead and its members
+ln-gr-edit = Edit the group
+ln-gr-save = Save
+ln-gr-saved = Group saved.
+inv-x-no-category = No category
+
+# P9.10 Add from a file
+sf-what = Only adds: nothing already in the inventory is changed or removed.
+sf-not-read = { $file } can’t be read. Use a CSV or Excel sheet. F-415
+sf-no-name = { $file } has no Name column. Its first row should be the column names, as in the template. F-400
+sf-too-many = { $file } has more than { $n } rows. Cut it into smaller sheets.
+sf-drop = Drop the sheet here, with its photos or as a .zip
+sf-kinds = CSV or Excel
+sf-kinds-phone = CSV, Excel, or a .zip with photos
+sf-choose = Choose the file
+sf-columns = Columns
+sf-c-code = SEN-001. Left empty, the next code of the category. The same code adds to the same item, whatever its name.
+sf-c-name = Needed.
+sf-c-category = Its name. A new name makes a new category.
+sf-c-many = Needed. Added to what is already there.
+sf-c-photo = A link, or the name of a photo file chosen with the sheet. A photo named after the code (SEN-001.jpg) is found without it.
+sf-p-code = Left empty, the next code of the category
+sf-p-needed = Needed
+sf-p-photo = A link, or the name of a photo file
+sf-template-file = inventory-template
+sf-rows = { $n ->
+    [one] 1 row
+   *[other] { $n } rows
+  }
+sf-photos = { $n ->
+    [one] 1 photo
+   *[other] { $n } photos
+  }
+sf-and = { $a } and { $b }
+sf-reading = Reading { $what }
+sf-reading-file = Reading the file
+sf-until = Nothing is added until you press Add.
+sf-new = New, { $n }
+sf-to = Added to items you have, { $n }
+sf-to-phone = Added to, { $n }
+sf-out = Not added, { $n }
+sf-in-file = In the file
+sf-adds-to = Adds to
+sf-row = Row
+sf-why = Why
+sf-note = Note
+sf-n-category = New category, code { $code }
+sf-n-no-photo = No photo file named { $file }. Added without a photo.
+sf-n-name = Another name in the file; { $name } is kept
+sf-n-description = Its empty description is filled from the file
+sf-n-photo = Its missing photo is filled from the file
+sf-n-both = Its empty description and photo are filled from the file
+sf-n-with-row = Counted with row { $row }, the same item
+sf-n-new-code = Gets the code { $code }
+sf-adds = { $code }, adds { $n } to { $name }
+sf-same = No code. Same name as { $code } { $name }
+sf-add-to-it = Add to it
+sf-a-new = A new item
+sf-add = { $n ->
+    [one] Add 1 row
+   *[other] Add { $n } rows
+  }
+sf-adding = Adding
+sf-w-name = No name
+sf-w-many = How many is empty
+sf-w-number = How many isn’t a whole number
+sf-w-nothing = 0, and nothing empty to fill
+sf-w-long = { $column } is too long, at most { $n } letters
+sf-none-new = No new items in this file
+sf-none-to = Nothing goes to items you have
+sf-none-out = Every row is added
+sf-more = { $n ->
+    [one] Show 1 more row
+   *[other] Show { $n } more rows
+  }
+sf-get-these = { $n ->
+    [one] Download this row
+   *[other] Download these { $n } rows
+  }
+sf-get-out = { $n ->
+    [one] Download the row not added
+   *[other] Download the { $n } rows not added
+  }
+sf-out-file = { $file }, not added
+sf-added = { $n ->
+    [one] 1 row added.
+   *[other] { $n } rows added.
+  }
+sf-added-of = { $made ->
+    [one] 1 new item
+   *[other] { $made } new items
+  }, { $to } added to items you have.
+sf-r-new = New items
+sf-r-to = Added to items you have
+sf-r-categories = New categories
+sf-r-out = Not added
+sf-r-photos = Photos
+sf-photos-of = { $n } of { $total }
+sf-photos-failed = { $n ->
+    [one] The photo of { $names } wasn’t sent. Error { $code }
+   *[other] { $n } photos weren’t sent: { $names }. Error { $code }
+  }
+sf-open = Open Inventory
+sf-undo = Undo this file
+sf-undo-do = Undo
+sf-undo-title = Undo { $file }?
+sf-undo-made = { $n ->
+    [one] the new item
+   *[other] the { $n } new items
+  }
+sf-undo-to = { $n ->
+    [one] the count added to 1 item
+   *[other] the counts added to { $n } items
+  }
+sf-undo-what = Takes back { $what }.
+sf-undo-categories = { $n ->
+    [one] The new category { $names } goes if it is empty.
+   *[other] The new categories { $names } go if they are empty.
+  }
+sf-stuck = Can’t undo this file
+sf-stuck-lent = { $n ->
+    [one] 1 of the items it added is lent
+   *[other] { $n } of the items it added are lent
+  }: { $names }. Undo is possible once they are back.
+sf-stuck-gone = { $n ->
+    [one] 1 of the items it added isn’t in the cabinet any more
+   *[other] { $n } of the items it added aren’t in the cabinet any more
+  }: { $names }. Undo is possible once they are there again.
+sf-ok = OK
+sf-undone = { $file } is undone.
+sf-was-undone = This file was undone. What it added was taken back.
+sf-not-added = Nothing was added. Try again. Error { $code }
+sf-changed = The inventory changed while you were checking. Nothing was added; look again, then press Add.
+sf-page-error = This file didn’t load
+
+# The window a list exports from
+xp-export = Export
+xp-file = File
+xp-pdf = PDF
+xp-csv = CSV
+xp-what = What appears
+xp-which = Which rows
+xp-filters = Filters
+xp-chosen = { $n } of { $all } chosen
+xp-all = Select all
+xp-none = None
+xp-nothing = Nothing found
+xp-failed = The PDF wasn’t made. Try again
+xp-leave = Leave without exporting?
+xp-stay = Keep choosing
+leave-leave = Leave
+
+# P9.11 Public components
+cp-title = Components
+cp-manage-title = Public components
+cp-says = What the club has for your projects. Ask logistics to borrow.
+cp-count = { $n } in the club
+cp-hidden = Hidden from the public list
+cp-manage = Manage
+cp-add = Add one the club doesn’t have
+cp-add-it = Add
+cp-shown = Shown on the public list
+cp-name = Public name
+cp-note = Public note
+cp-nothing = No component called { $q }
+cp-nothing-body = Ask logistics, the club may still get one.
+cp-spelling = Check the spelling.
+cp-no-match = No components match
+cp-error-title = The components didn’t load
+cp-none = No components yet
+cp-none-body = What the club has for projects will be listed here.
+cp-none-manage = Items in the inventory show here by themselves.
+cp-offline = Offline. This is the list from { $at }.
+cp-not-saved = Not saved. Everything you wrote is still here. Try again. Error { $code }

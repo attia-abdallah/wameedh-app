@@ -1,0 +1,296 @@
+//! P2.01 A published workshop in Workshop management (78:203, PC 142:52871): its next session,
+//! then what this person's powers open in it, a row each (R15). A tool not built yet has no
+//! row; each comes with its feature.
+
+use fluent_bundle::FluentArgs;
+use leptos::prelude::*;
+use wameedh_core::Lang;
+use wameedh_core::date::Day;
+use wameedh_supa::workshops::{Applied, ManagedWorkshop};
+
+use crate::app::Ui;
+use crate::controls::{IconButton, ListCard, ListRow, RowEnd};
+use crate::i18n::{Sentences, t};
+use crate::icons::Icon;
+use crate::screens::contacts::{not_loaded, offline_line};
+use crate::shared::load::Load;
+
+pub type ManageState = Load<ManagedWorkshop>;
+
+fn comma(lang: Lang) -> &'static str {
+    if lang == Lang::Ar { "، " } else { ", " }
+}
+
+/// "Session 1 tomorrow, 14:00, A103. 24 accepted of 61", or "Ended Sat 28 Nov. …".
+pub fn manage_line(lang: Lang, w: &ManagedWorkshop) -> Option<String> {
+    let mut a = FluentArgs::new();
+    let short = |d: &str| Day::parse(d).map(|d| d.short_with_weekday(lang));
+    let when = match &w.next {
+        Some(s) => {
+            let today = Day::parse(&w.today);
+            let day = match (Day::parse(&s.day), today) {
+                (Some(d), Some(t_)) if d <= t_ => t(lang, "wpg-in-today", None),
+                (Some(d), Some(t_)) if d == t_.add_days(1) => t(lang, "wpg-in-tomorrow", None),
+                _ => short(&s.day).unwrap_or_default(),
+            };
+            let parts: Vec<String> = [Some(day), s.starts.clone(), s.room.clone()]
+                .into_iter()
+                .flatten()
+                .collect();
+            a.set("n", s.n);
+            a.set("day", parts.join(comma(lang)));
+            Some(t(lang, "mw-next", Some(&a)))
+        }
+        None => w.last.as_deref().and_then(short).map(|d| {
+            a.set("day", d);
+            t(lang, "wm-ended", Some(&a))
+        }),
+    };
+    let accepted = w.applications.filter(|p| p.all > 0).map(|p| {
+        let mut a = FluentArgs::new();
+        a.set("accepted", p.accepted);
+        a.set("all", p.all);
+        t(lang, "mw-accepted", Some(&a))
+    });
+    let parts: Vec<String> = [when, accepted].into_iter().flatten().collect();
+    (!parts.is_empty()).then(|| parts.sentences())
+}
+
+/// "61, 24 accepted, 4 on the waiting list"; what is none isn't said.
+pub fn applied_line(lang: Lang, p: Applied) -> String {
+    if p.all == 0 {
+        return t(lang, "mw-nobody", None);
+    }
+    [
+        ("mw-applied", p.all),
+        ("mw-n-accepted", p.accepted),
+        ("mw-n-waiting", p.waiting),
+    ]
+    .into_iter()
+    .filter(|(_, n)| *n > 0)
+    .map(|(key, n)| {
+        let mut a = FluentArgs::new();
+        a.set("n", n);
+        t(lang, key, Some(&a))
+    })
+    .collect::<Vec<_>>()
+    .join(comma(lang))
+}
+
+/// "45 to send", or that everyone knows.
+pub fn results_line(lang: Lang, p: Applied) -> String {
+    let mut a = FluentArgs::new();
+    a.set("n", p.to_send);
+    t(
+        lang,
+        if p.to_send > 0 {
+            "rs-to-send"
+        } else {
+            "rs-nothing-left"
+        },
+        Some(&a),
+    )
+}
+
+#[component]
+pub fn WorkshopManage(
+    /// Known from the list before the rest is read; empty from an address.
+    #[prop(into)]
+    name: Signal<String>,
+    #[prop(into)] state: Signal<ManageState>,
+    #[prop(into)] offline: Signal<bool>,
+    #[prop(into)] loaded_at: Signal<Option<String>>,
+    on_applications: Callback<()>,
+    on_groups: Callback<()>,
+    on_results: Callback<()>,
+    on_edit: Callback<()>,
+    on_retry: Callback<()>,
+    on_back: Callback<()>,
+    phone: bool,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let title = move || match state.get() {
+        Load::Ready(w) => w.name,
+        _ => name.get(),
+    };
+    let body = move || {
+        let lang = ui.lang.get();
+        match state.get() {
+            Load::Loading => view! {
+                <div class="wm-loading">{(0..5).map(|_| view! { <crate::controls::SkeletonRow /> }).collect_view()}</div>
+            }
+            .into_any(),
+            Load::Error(code) => not_loaded(lang, "mw-error", code, on_retry),
+            Load::Ready(w) => view! {
+                {manage_line(lang, &w).map(|l| view! { <p class="mw-line t-body">{l}</p> })}
+                <ListCard>
+                    {w.applications.map(|p| view! {
+                        <ListRow title=t(lang, "mw-applications", None) caption=applied_line(lang, p)
+                            end=RowEnd::Chevron on_click=on_applications />
+                    })}
+                    {w.applications.filter(|p| p.accepted + p.waiting + p.to_send > 0).map(|p| view! {
+                        <ListRow title=t(lang, "rs-title", None) caption=results_line(lang, p)
+                            end=RowEnd::Chevron on_click=on_results />
+                    })}
+                    {w.applications.map(|_| view! {
+                        <ListRow title=t(lang, "gr-title", None) end=RowEnd::Chevron on_click=on_groups />
+                    })}
+                    <ListRow title=t(lang, "mw-edit", None) end=RowEnd::Chevron on_click=on_edit />
+                </ListCard>
+            }
+            .into_any(),
+        }
+    };
+    let ready = move || state.with(|s| matches!(s, Load::Ready(_)));
+    let offline_note =
+        move || (offline.get() && ready()).then(|| offline_line(ui.lang.get(), loaded_at.get()));
+    let back =
+        move || view! { <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back /> };
+    view! {
+        <div class="wm mw" class:wm-phone=phone>
+            {phone.then(|| view! { <nav class="auth-nav give-nav">{back()}</nav> })}
+            <div class="wm-head">
+                {(!phone).then(back)}
+                <h1 class="t-large-title" dir="auto">{title}</h1>
+            </div>
+            {offline_note}
+            {body}
+        </div>
+    }
+}
+
+/// `#managed-*`.
+#[cfg(debug_assertions)]
+#[component]
+pub fn ManagePreview(state: String) -> impl IntoView {
+    use crate::screens::shell::{PcShell, Tool, use_pc};
+    use wameedh_supa::workshops::NextSession;
+    let ui = expect_context::<Ui>();
+    let pc = use_pc().get_untracked();
+    let title = move || match ui.lang.get() {
+        Lang::En => "Embedded Systems",
+        Lang::Fr => "Systèmes embarqués",
+        Lang::Ar => "الأنظمة المدمجة",
+    };
+    let kind = state.clone();
+    let now = Signal::derive(move || match kind.as_str() {
+        "loading" => Load::Loading,
+        "error" => Load::Error("D-503".into()),
+        k => Load::Ready(ManagedWorkshop {
+            id: "embedded".into(),
+            name: title().into(),
+            today: "2026-12-07".into(),
+            next: (k != "ended").then(|| NextSession {
+                n: 1,
+                day: "2026-12-08".into(),
+                starts: Some("14:00".into()),
+                room: Some("A103".into()),
+            }),
+            last: Some("2026-12-22".into()),
+            applications: match k {
+                "editonly" => None,
+                "none" => Some(Applied {
+                    all: 0,
+                    accepted: 0,
+                    waiting: 0,
+                    to_send: 0,
+                }),
+                _ => Some(Applied {
+                    all: 61,
+                    accepted: 24,
+                    waiting: 4,
+                    to_send: if k == "ended" { 0 } else { 28 },
+                }),
+            },
+        }),
+    });
+    let name = Signal::derive(move || title().to_string());
+    let nothing = Callback::new(|()| ());
+    let offline = state == "offline";
+    let screen = view! {
+        <WorkshopManage name=name state=now offline=Signal::stored(offline)
+            loaded_at=Signal::stored(Some("09:40".to_string()))
+            on_applications=nothing on_groups=nothing on_results=nothing on_edit=nothing on_retry=nothing on_back=nothing phone=!pc />
+    };
+    if !pc {
+        return screen.into_any();
+    }
+    view! {
+        <PcShell expanded=RwSignal::new(true)
+            tools=Signal::stored(vec![Tool::WorkshopManagement, Tool::CheckIn])
+            selected=RwSignal::new("workshop-management")>
+            {screen}
+        </PcShell>
+    }
+    .into_any()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use wameedh_supa::workshops::NextSession;
+
+    fn sample() -> ManagedWorkshop {
+        ManagedWorkshop {
+            id: "x".into(),
+            name: "Embedded Systems".into(),
+            today: "2026-12-07".into(),
+            next: Some(NextSession {
+                n: 1,
+                day: "2026-12-08".into(),
+                starts: Some("14:00".into()),
+                room: Some("A103".into()),
+            }),
+            last: Some("2026-11-28".into()),
+            applications: Some(Applied {
+                all: 61,
+                accepted: 24,
+                waiting: 4,
+                to_send: 28,
+            }),
+        }
+    }
+
+    /// Without the marks that keep a number in its place in Arabic.
+    fn plain(said: &str) -> String {
+        said.replace(['\u{2068}', '\u{2069}'], "")
+    }
+
+    #[test]
+    fn the_line_under_its_name() {
+        let mut w = sample();
+        assert_eq!(
+            manage_line(Lang::En, &w).map(|l| plain(&l)).as_deref(),
+            Some("Session 1 tomorrow, 14:00, A103. 24 accepted of 61")
+        );
+        w.next = None;
+        w.applications = None;
+        assert_eq!(
+            manage_line(Lang::En, &w).map(|l| plain(&l)).as_deref(),
+            Some("Ended Sat 28 Nov")
+        );
+        w.last = None;
+        assert_eq!(manage_line(Lang::En, &w), None);
+    }
+
+    #[test]
+    fn its_applications() {
+        let p = sample().applications.unwrap();
+        assert_eq!(
+            plain(&applied_line(Lang::En, p)),
+            "61, 24 accepted, 4 on the waiting list"
+        );
+        assert_eq!(plain(&results_line(Lang::En, p)), "28 to send");
+        let few = Applied {
+            accepted: 0,
+            waiting: 0,
+            ..p
+        };
+        assert_eq!(applied_line(Lang::En, few), "61");
+        assert_eq!(
+            applied_line(Lang::En, Applied { all: 0, ..few }),
+            "Nobody yet"
+        );
+    }
+}

@@ -143,17 +143,21 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
             return Some(account::me(ui, account, state, is_card));
         }
     }
-    // address: #inv-{full,closed,nolent,nophoto,photo,uploading,stopped,big,wrong,removed,notremoved,notsaved,lent,more,grid,search,low,nothing,nomatch,loading,error,offline,none,added,gone,notgone,nophotosent,long,live,view}[-ar|-fr][-day][-phone] | P9.01 Inventory | Figma's sample items in each state; `live` is what the app shows until the screens around it are built, `view` the same for someone who only sees the inventory | lang day phone
+    // address: #inv-{full,closed,nolent,nophoto,photo,uploading,stopped,big,wrong,removed,notremoved,notsaved,lent,more,grid,search,low,nothing,nomatch,loading,error,offline,none,added,gone,notgone,nophotosent,justlent,pardoned,long,fields,export,exportfailed,exportleave,view}[-ar|-fr][-day][-phone] | P9.01 Inventory | Figma's sample items in each state; `view` is for someone who only sees the inventory | lang day phone
     if let Some(state) = asked.state("#inv-", "full") {
         return shown(
             view! { <crate::screens::logistics_inventory::InventoryPreview state=state /> },
         );
     }
-    // address: #it-{full,nolent,bare,fields,writeoff,noreason,writtenoff,notsaved,photo,menu,loading,error,gone,historyloading,historyerror,offline,long,live,view}[-ar|-fr][-day][-phone] | P9.02 Item | Figma's sample items on their own page; `live` is without lending and loans, `view` for someone who only sees | lang day phone
+    // address: #it-{full,nolent,bare,fields,writeoff,writefew,writeall,noreason,writtenoff,notsaved,addmore,added,notadded,photo,menu,loading,error,gone,historyloading,historyerror,offline,long,live,view}[-ar|-fr][-day][-phone] | P9.02 Item | Figma's sample items on their own page; `live` is without lending and loans, `view` for someone who only sees | lang day phone
     if let Some(state) = asked.state("#it-", "full") {
         return shown(view! { <crate::screens::logistics_item::ItemPreview state=state /> });
     }
-    // address: #itf-{new,filled,uploading,big,wrong,stopped,noname,there,own,newfield,codetaken,fewer,edit,saving,notsaved,other,remove}[-ar|-fr][-day][-phone] | P9.03 New or edit item | Figma's Arduino Uno in the form, over the inventory on PC | lang day phone
+    // address: #sf-{choose,notread,noname,toomany,reading,new,to,apart,out,full,adding,notsaved,changed,offline,added,photos,notsent,found,undo,stuck,written,undone,long}[-ar|-fr][-day][-phone] | P9.10 Add from a file | Figma's stock-2026.xlsx, checked as a real one is; `full` has all of its rows, `found` is its page from an item's history | lang day phone
+    if let Some(state) = asked.state("#sf-", "choose") {
+        return shown(view! { <crate::screens::logistics_file::FilePreview state=state /> });
+    }
+    // address: #itf-{new,filled,uploading,big,wrong,stopped,noname,there,own,names,order,category,newcategory,categorythere,newfield,codetaken,fewer,edit,saving,notsaved,other,remove}[-ar|-fr][-day][-phone] | P9.03 New or edit item | Figma's Arduino Uno in the form, over the inventory on PC | lang day phone
     if let Some(state) = asked.state("#itf-", "new") {
         return shown(view! { <crate::screens::logistics_form::ItemFormPreview state=state /> });
     }
@@ -163,9 +167,51 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
             view! { <crate::screens::logistics_categories::CategoriesPreview state=state /> },
         );
     }
+    // address: #le-{team,person,who,noaccount,noname,nobody,more,for,day,add,saving,notsaved,lent}[-ar|-fr][-day][-phone] | P9.04 Lend | Figma's loan to Team Volt, over the inventory on PC | lang day phone
+    if let Some(state) = asked.state("#le-", "team") {
+        return shown(view! { <crate::screens::logistics_lend::LendPreview state=state /> });
+    }
+    // address: #ba-{all,part,withpardon,pardon,pardonnone,saving,notsaved,fewer,more,back,pardoned}[-ar|-fr][-day][-phone] | P9.05 Take back | Team Volt's loan, over the loans on PC; `back` and `pardoned` are after | lang day phone
+    if let Some(state) = asked.state("#ba-", "all") {
+        return shown(view! { <crate::screens::logistics_back::BackPreview state=state /> });
+    }
+    // address: #lo-{out,search,nothing,history,historyloading,historyerror,nomoves,never,more,none,noneview,loading,error,offline,view,back,export,historyexport}[-ar|-fr][-day][-phone] | P9.06 Loans | Figma's loans; `view` is for someone who only sees | lang day phone
+    if let Some(state) = asked.state("#lo-", "out") {
+        return shown(view! { <crate::screens::logistics_loans::LoansPreview state=state /> });
+    }
+    // address: #bo-{team,person,noaccount,receipt,link,linked,linknobody,notlinked,back,view,loading,error}[-ar|-fr][-day][-phone] | P9.07 Borrower | Team Volt, Karim Bouzid, or Ilyes Hamdi without an account | lang day phone
+    if let Some(state) = asked.state("#bo-", "team") {
+        return shown(
+            view! { <crate::screens::logistics_borrower::BorrowerPreview state=state /> },
+        );
+    }
+    // address: #pc-{member,counts,list,note,nothing,nomatch,loading,error,offline,none,manage,managelist,managenone,manageoffline,one,add,added,noname,notsaved,removed}[-ar|-fr][-day][-phone] | P9.11 Public components | Figma's ten; `counts` is with the power, `manage` where the list is changed | lang day phone
+    if let Some(state) = asked.state("#pc-", "member") {
+        return shown(view! { <crate::screens::components::ComponentsPreview state=state /> });
+    }
+    // address: #ml-{full,none,loading,error}[-ar|-fr][-day][-phone] | P9.09 My loans | one of his own and his team's | lang day phone
+    if let Some(state) = asked.state("#ml-", "full") {
+        return shown(view! { <crate::screens::my_loans::MyLoansPreview state=state /> });
+    }
     // address: #audit-{full,loading,empty,error,entry}[-ar|-fr][-day][-phone] | P0.39 Audit log | entries like Figma's (34:5068) | lang day phone
     if let Some(state) = asked.state("#audit-", "full") {
         return shown(view! { <crate::screens::audit::AuditPreview state=state /> });
+    }
+    // address: #applications-{full,empty,nomatch,loading,error,offline,readonly,long,one,flagged,decided,notes,notsaved,several,none,accepting,notaccepted,done,decline,add,addfound,addpicked,addform,addalready,added,addedone,table,tablenone,tableempty,filter,filtered}[-ar|-fr][-day][-phone] | P2.02 Applications, P2.03 An applicant, P2.04 Accept, waiting list, decline | Figma's 61 for Embedded Systems (78:320, 78:508) | lang day phone
+    if let Some(state) = asked.state("#applications-", "full") {
+        return shown(view! { <crate::screens::applications::ApplicationsPreview state=state /> });
+    }
+    // address: #results-{full,waiting,declined,own,message,preview,sending,sent,failed,limit,rest,nothold,view,notsent,notsaved,empty,loading,error,offline}[-ar|-fr][-day][-phone] | P2.19 Results to send | Figma's 45 decided for Embedded Systems (391:56228, 391:60170) | lang day phone
+    if let Some(state) = asked.state("#results-", "full") {
+        return shown(view! { <crate::screens::results::ResultsPreview state=state /> });
+    }
+    // address: #groups-{full,menu,moved,leftout,notsaved,readonly,long,nobody,loading,error,offline,teams,teamsreadonly,team,newteam,noteams,split,remove}[-ar|-fr][-day][-phone] | P2.05 Groups and teams | Figma's groups of Embedded Systems (769:792203, 769:792595, 83:11283) | lang day phone
+    if let Some(state) = asked.state("#groups-", "full") {
+        return shown(view! { <crate::screens::groups::GroupsPreview state=state /> });
+    }
+    // address: #managed-{full,editonly,none,ended,loading,error,offline}[-ar|-fr][-day][-phone] | P2.01 A published workshop | Figma's Embedded Systems (78:203, 142:52871); the other tools' rows come with them | lang day phone
+    if let Some(state) = asked.state("#managed-", "full") {
+        return shown(view! { <crate::screens::workshop_manage::ManagePreview state=state /> });
     }
     // address: #contacts-{full,organisations,writer,none,empty,loading,error,offline,blocked,group,club,options,groups,edit,noname,taken,failed,deleted}[-ar|-fr][-day][-phone] | P7.04 Contacts | Figma's people and organisations (291:37190) | lang day phone
     // address: #contact-{full,options,company,long,readonly,shared,sharedtitle,find,sharetitle,notshared,note,notenotsaved,delete,notdeleted,deletefiles,filenotopened,gone,loading,error,offline,new,filled,addpart,company2,parts,file,filerefused,noname,wrongemail,incomplete,sharewith,groupwritten,groupadded,saving,notsaved,formoffline,saved,edit}[-ar|-fr][-day][-phone] | P7.05 A contact, P7.06 Add an entry | Samir Haddad and Brandt Algérie as Figma draws them (291:37191, 291:41491); from "new" on, the form | lang day phone
@@ -187,7 +233,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#free-", "full") {
         return shown(view! { <crate::screens::free::FreePreview state=state /> });
     }
-    // address: #papers-{full,kept,options,readonly,limited,empty,nothingkept,noneread,loading,error,offline,blocked,paper,gone,keptpaper,accepted,refused,more,update,answerscan,notupdated,remind,delete,notdeleted,scan,pdf,nopdf,add,parts,uploading,stopped,toobig,notitle,notsaved,formoffline,edit,camera,nocamera,missingcamera}[-ar|-fr][-day][-phone] | P7.07 Official papers, P7.08 A paper | Figma's papers (292:41338, 292:41339); from "paper" on, one is open, and from "add" on its form; the cameras are only on a phone | lang day phone
+    // address: #papers-{full,kept,options,readonly,limited,empty,nothingkept,noneread,loading,error,offline,blocked,paper,gone,keptpaper,accepted,refused,more,update,answerscan,notupdated,remind,delete,notdeleted,scan,pdf,nopdf,add,parts,uploading,stopped,toobig,notitle,notsaved,formoffline,edit,camera,nocamera,missingcamera}[-ar|-fr][-day][-phone] | P7.07 Secretary, P7.08 A paper | Figma's papers (292:41338, 292:41339); from "paper" on, one is open, and from "add" on its form; the cameras are only on a phone | lang day phone
     if let Some(state) = asked.state("#papers-", "full") {
         return shown(view! { <crate::screens::papers::PapersPreview state=state /> });
     }
@@ -407,7 +453,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
             view! { <crate::screens::workshop_page::WorkshopPagePreview state=state apply=true /> },
         );
     }
-    // address: #st-{full,accepted,waiting,declined,withdrawing,withdrawingfailed,withdrawn,loading,error,offline}[-ar|-fr][-day][-phone] | P1.05 Application status | Figma's Embedded Systems (56:2500, 453:33172) | lang day phone
+    // address: #st-{full,reviewed,accepted,waiting,declined,withdrawing,withdrawingfailed,withdrawn,loading,error,offline}[-ar|-fr][-day][-phone] | P1.05 Application status | Figma's Embedded Systems (56:2500, 453:33172) | lang day phone
     if let Some(state) = asked.state("#st-", "full") {
         return shown(
             view! { <crate::screens::workshop_page::WorkshopPagePreview state=format!("status:{state}") apply=true /> },

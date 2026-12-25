@@ -4,6 +4,9 @@
 //! 15 minutes; the text arrives as pieces (bold, italic, underline, links), drawn here
 //! with everything escaped, so nothing a sender typed becomes markup.
 
+use std::time::{Duration, Instant};
+
+use futures_util::future::join_all;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -14,7 +17,11 @@ pub const NOT_SENT: Fail = Fail::new(502, "N-500");
 
 #[derive(Deserialize)]
 pub struct Ask {
+    #[serde(default)]
     pub batch: String,
+    /// Not a batch: the next few emails this person's sending left in the queue (P2.19).
+    #[serde(default)]
+    pub queued: bool,
     /// en, fr or ar: the language of the email's own words (the sender's).
     #[serde(default)]
     pub lang: String,
@@ -133,9 +140,83 @@ pub async fn email(db: &Service, sender: &str, ask: &Ask) -> Result<Value, Fail>
     Ok(json!({ "emailed": sent }))
 }
 
+/// An email from the queue: its text as typed, escaped, in its own direction.
+pub fn draw_queued(body: &str, lang: &str) -> String {
+    let (dir, side) = if lang == "ar" {
+        ("rtl", "right")
+    } else {
+        ("ltr", "left")
+    };
+    let words = escape(body).replace('\n', "<br>");
+    format!(
+        "<div dir=\"{dir}\" style=\"font-family:'IBM Plex Sans',Arial,sans-serif;color:#0B1422;max-width:520px;text-align:{side}\">\
+         <p style=\"font-size:16px;line-height:24px;margin:0 0 16px\">{words}</p>\
+         <p style=\"font-size:14px;color:#566578;margin:0\">wameedh.sc@gmail.com</p></div>"
+    )
+}
+
+/// Sends the next few emails of the queue, side by side: one person's, or everyone's
+/// (the morning's call). The database hands each out once and keeps to Gmail's day.
+/// Answers how many it took; none means nothing is left for now.
+pub async fn send_queued(db: &Service, sender: Option<&str>) -> Result<Value, Fail> {
+    let rows = db
+        .json(
+            db.request(reqwest::Method::POST, "rpc/take_emails")
+                .json(&json!({ "sender": sender, "how_many": 5 })),
+        )
+        .await?;
+    let rows = rows.as_array().ok_or(SERVER)?;
+    let each = rows.iter().map(|r| async move {
+        let (body, lang) = (
+            r["body"].as_str().unwrap_or_default(),
+            r["lang"].as_str().unwrap_or("en"),
+        );
+        let ok = mail::send_note(
+            r["email"].as_str().unwrap_or_default(),
+            r["subject"].as_str().unwrap_or_default(),
+            &format!("{body}\n\nwameedh.sc@gmail.com"),
+            &draw_queued(body, lang),
+        )
+        .await;
+        db.json(
+            db.request(reqwest::Method::POST, "rpc/email_done")
+                .json(&json!({ "email": r["id"], "ok": ok })),
+        )
+        .await?;
+        Ok::<bool, Fail>(ok)
+    });
+    let mut sent = 0;
+    for went in join_all(each).await {
+        sent += usize::from(went?);
+    }
+    Ok(json!({ "taken": rows.len(), "sent": sent }))
+}
+
+/// 08:00: what Gmail's day left over. Stops before the function's own time runs out;
+/// whatever still waits is due and goes with the next call.
+pub async fn send_due(db: &Service) -> Result<Value, Fail> {
+    let start = Instant::now();
+    let mut all = 0;
+    while start.elapsed() < Duration::from_secs(40) {
+        let v = send_queued(db, None).await?;
+        if v["taken"] == 0 {
+            break;
+        }
+        all += v["sent"].as_u64().unwrap_or(0);
+    }
+    Ok(json!({ "sent": all }))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_queued_email_is_escaped() {
+        let html = draw_queued("Hello <b>\nthere", "ar");
+        assert!(html.contains("Hello &lt;b&gt;<br>there"));
+        assert!(html.contains("dir=\"rtl\""));
+    }
 
     #[test]
     fn draws_pieces_escaped() {

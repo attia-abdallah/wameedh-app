@@ -8,6 +8,7 @@
 //! doesn't answer is its own. A section takes only the ones started before it.
 
 mod account_pages;
+mod applications;
 mod audit;
 mod club;
 mod contacts;
@@ -16,10 +17,13 @@ mod finder;
 mod folders;
 mod form_pictures;
 mod free;
+mod groups;
 mod inbox;
 mod logistics;
 mod manage;
+mod managed;
 mod media;
+mod my_loans;
 mod my_pictures;
 mod nav;
 mod palette;
@@ -29,6 +33,7 @@ mod person;
 mod places;
 mod powers;
 mod questions;
+mod results;
 mod schedule;
 mod settings;
 mod timetables;
@@ -55,6 +60,10 @@ type Screen = Callback<bool, AnyView>;
 #[derive(Clone, Copy)]
 struct Sections {
     workshops: workshops::Section,
+    applications: applications::Section,
+    managed: managed::Section,
+    results: results::Section,
+    groups: groups::Section,
     people: people::Section,
     club: club::Section,
     contacts: contacts::Section,
@@ -64,6 +73,7 @@ struct Sections {
     settings: settings::Section,
     media: media::Section,
     my_pictures: my_pictures::Section,
+    my_loans: my_loans::Section,
     editor: editor::Section,
     powers: powers::Section,
     years: years::Section,
@@ -187,6 +197,8 @@ enum Route {
     MySchedule,
     /// P2.14 on phone, from the bell (PC shows it from the sidebar).
     Inbox,
+    /// P9.09, from Me.
+    MyLoans,
     /// P1.02, from the phone's top bar or Ctrl K.
     Search,
 }
@@ -212,7 +224,11 @@ pub fn AppShell(
     let settings = settings::start(nav);
     let media = media::start(nav, workshops, people, settings);
     let my_pictures = my_pictures::start(nav, workshops, media);
-    let editor = editor::start(nav, people);
+    let results = results::start(nav);
+    let applications = applications::start(nav, results);
+    let groups = groups::start(nav, applications);
+    let managed = managed::start(nav, applications, results, groups);
+    let editor = editor::start(nav, people, managed, groups);
     let powers = powers::start(nav, people);
     let years = years::start(nav, people, powers);
     let questions = questions::start(nav, people, settings, powers);
@@ -222,12 +238,14 @@ pub fn AppShell(
     let free = free::start(nav, workshops.wh_today);
     let timetables = timetables::start(nav, workshops.wh_today, free);
     let logistics = logistics::start(nav);
+    let my_loans = my_loans::start(nav, logistics);
     let person = person::start(nav, people);
     let people_list = people::list(nav, people, powers, questions);
     let manage = manage::start(nav, workshops, editor);
     let schedule = schedule::start(nav, workshops.wh_today);
     let inbox = inbox::start(nav, workshops.wh_today);
-    let account_pages = account_pages::start(nav, workshops, settings, my_pictures, schedule);
+    let account_pages =
+        account_pages::start(nav, workshops, settings, my_pictures, schedule, my_loans);
     let all = Sections {
         workshops,
         people,
@@ -239,6 +257,11 @@ pub fn AppShell(
         settings,
         media,
         my_pictures,
+        applications,
+        managed,
+        results,
+        groups,
+        my_loans,
         editor,
         powers,
         years,
@@ -268,6 +291,13 @@ pub fn AppShell(
                 view! {
                     <Show when=move || nav.pc.get() fallback=move || workshops.tickets_screen.run(true)>
                         <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{workshops.tickets_screen.run(false)}</PcShell>
+                    </Show>
+                }.into_any()
+            }
+            Route::MyLoans => {
+                view! {
+                    <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{my_loans.screen.run(true)}</div> }>
+                        <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{my_loans.screen.run(false)}</PcShell>
                     </Show>
                 }.into_any()
             }
@@ -329,6 +359,8 @@ pub fn AppShell(
                     fallback=move || view! { <div class="edit-phone">{media.rv_screen.run(true)}</div> }>
                     <Show when=move || !(media.mu_open.get() && nav.phone_tool.get() == Some(Tool::Media))
                     fallback=move || view! { <div class="edit-phone">{media.mu_screen.run(true)}</div> }>
+                <Show when=move || !(logistics.components.open.with(Option::is_some) && nav.tab.get() == TabId::Club)
+                    fallback=move || view! { <div class="edit-phone">{logistics.components.screen.run(true)}</div> }>
                 <Show when=move || !(logistics.full.get() && nav.tab.get() == TabId::Manage && nav.phone_tool.get() == Some(Tool::Logistics))
                     fallback=move || view! { <div class="edit-phone">{logistics.screen.run(true)}</div> }>
                 <Show when=move || !(media.wpg_album_open.get() && nav.tab.get() == TabId::Workshops)
@@ -364,7 +396,7 @@ pub fn AppShell(
                                 {powers.grant_screen.run(true)}
                             </Show>
                             <Show when=move || nav.tab.get() == TabId::Manage && nav.phone_tool.get() == Some(Tool::WorkshopManagement)>
-                                {editor.wm_screen.run(true)}
+                                {workshop_management(all, true)}
                             </Show>
                             <Show when=move || nav.tab.get() == TabId::Manage && nav.phone_tool.get() == Some(Tool::Media)>
                                 {media.media_phone.run(())}
@@ -390,6 +422,7 @@ pub fn AppShell(
                 </Show>
                 </Show>
                 </Show>
+                </Show>
                     </Show>
                     </Show>
                     </Show>
@@ -409,7 +442,7 @@ pub fn AppShell(
                         <Show when=move || nav.pc_section.get() == "people" && powers.titles_open.get()>
                             {powers.titles_screen.run(false)}
                         </Show>
-                        <Show when=move || nav.pc_section.get() == "workshop-management">{editor.wm_screen.run(false)}</Show>
+                        <Show when=move || nav.pc_section.get() == "workshop-management">{workshop_management(all, false)}</Show>
                         {media.media_pc.run(())}
                         <Show when=move || nav.pc_section.get() == "audit">
                             {audit.audit_screen.run(false)}
@@ -428,6 +461,9 @@ pub fn AppShell(
                         </Show>
                         <Show when=move || nav.pc_section.get() == "people" && powers.powers_open.get()>
                             {powers.powers_screen.run(false)}
+                        </Show>
+                        <Show when=move || nav.pc_section.get() == "club" && logistics.components.open.with(Option::is_some) && club.profile_open.get().is_none()>
+                            {logistics.components.screen.run(false)}
                         </Show>
                         <Show when=move || nav.pc_section.get() == "club" && club.boards_open.get() && club.profile_open.get().is_none()>
                             {club.boards_screen.run(false)}
@@ -454,5 +490,40 @@ pub fn AppShell(
             }.into_any(),
             step => account_pages.account_screen.run(step),
         })}
+    }
+}
+
+/// Workshop management: a workshop's applications, its editor, what there is to manage in it,
+/// or the list; each one's Back leads to the next.
+fn workshop_management(all: Sections, phone: bool) -> impl IntoView {
+    let Sections {
+        applications,
+        managed,
+        results,
+        groups,
+        editor,
+        ..
+    } = all;
+    let shown = Memo::new(move |_| {
+        if applications.open.with(Option::is_some) {
+            0
+        } else if results.open.with(Option::is_some) {
+            3
+        } else if editor.we_open.with(Option::is_some) {
+            2
+        } else if groups.open.with(Option::is_some) {
+            4
+        } else if managed.open.with(Option::is_some) {
+            1
+        } else {
+            2
+        }
+    });
+    move || match shown.get() {
+        0 => applications.screen.run(phone),
+        1 => managed.screen.run(phone),
+        3 => results.screen.run(phone),
+        4 => groups.screen.run(phone),
+        _ => editor.wm_screen.run(phone),
     }
 }

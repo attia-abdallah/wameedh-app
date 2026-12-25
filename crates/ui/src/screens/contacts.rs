@@ -28,7 +28,7 @@ use crate::screens::media_export::save_table;
 use crate::screens::past_years::initials;
 use crate::screens::people::{builtin_name, title_name};
 use crate::screens::public_profile::spaced_phone;
-use crate::screens::shell::{Inspector, on_empty};
+use crate::screens::shell::{Inspector, PanelClose, on_empty};
 use crate::shared::load::{Load, load_error};
 
 pub type BookState = Load<Book>;
@@ -448,6 +448,7 @@ fn export(lang: Lang, book: &Book, kind: Kind, group: &str, rows: Vec<Entry>, as
         heads,
         rows: cells,
         rtl: lang == Lang::Ar,
+        ..Default::default()
     };
     save_table(table, as_pdf);
 }
@@ -833,17 +834,18 @@ pub fn Contacts(
         }
     };
     let gone = move || view! { <ContactGone on_back=Callback::new(move |_| look.back()) /> };
+    let close = move || view! { <PanelClose on_close=Callback::new(move |_| look.pick(None)) /> };
     let pane = move || {
         if form.open.get() {
             return Some(view! { <Inspector>{the_form()}</Inspector> }.into_any());
         }
         ui.lang.track();
         match open_one.get()? {
-            None => Some(view! { <Inspector>{gone()}</Inspector> }.into_any()),
+            None => Some(view! { <Inspector>{close()} {gone()}</Inspector> }.into_any()),
             // One the search or the group hides has no row to be beside.
             Some(e) => rows
                 .with(|r| r.iter().any(|x| x.id == e.id))
-                .then(|| view! { <Inspector>{one(e)}</Inspector> }.into_any()),
+                .then(|| view! { <Inspector>{close()} {one(e)}</Inspector> }.into_any()),
         }
     };
     // On a phone, a contact's page: its nav, and the contact, its bars or what went wrong.

@@ -30,7 +30,7 @@ use crate::screens::paper_scans::{ScanRow, Shots};
 use crate::screens::paper_sheets::{Acts, Doing, PaperMore, PaperSheets, PdfLine};
 use crate::screens::past_years::years_label;
 use crate::screens::people::title_name;
-use crate::screens::shell::{Inspector, on_empty};
+use crate::screens::shell::{Inspector, PanelClose, on_empty};
 use crate::shared::load::Load;
 
 pub type PapersState = Load<Book>;
@@ -251,6 +251,7 @@ fn export(lang: Lang, kept: bool, year: &str, rows: &[Paper], today: Day, as_pdf
         heads,
         rows: cells,
         rtl: lang == Lang::Ar,
+        ..Default::default()
     };
     save_table(table, as_pdf);
 }
@@ -680,7 +681,10 @@ pub fn OfficialPapers(
         match open_one.get()? {
             // One of another year has no row to be beside.
             Some(p) if !rows.with(|r| r.iter().any(|x| x.id == p.id)) => None,
-            p => Some(view! { <Inspector>{one(p)}</Inspector> }.into_any()),
+            p => Some(
+                view! { <Inspector><PanelClose on_close=Callback::new(move |_| picked.set(None)) /> {one(p)}</Inspector> }
+                    .into_any(),
+            ),
         }
     };
     view! {

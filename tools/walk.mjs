@@ -1,4 +1,4 @@
-// walk.mjs <site folder> <walk.json> [--like other.json] [--deep N] [--most N] [--only place] [--browsers N]
+// walk.mjs <site folder> <walk.json> [--like other.json] [--deep N] [--most N] [--only place,place] [--browsers N] [--part 1/12]
 // Walks through a debug build signed in as the app admin: opens every address and presses every
 // button it finds, page by page, on PC and on a phone, with sample answers in place of the
 // server (nothing leaves this PC). For each step it keeps the page as it is and what the app
@@ -7,7 +7,14 @@
 //   node tools/walk.mjs after after.json --like before.json
 // The clock and the ids stand still, so the same code gives the same walk. A busy PC can still
 // press before a page is ready: with --like, a step that differs is taken again, up to three
-// times, and counts only if it differs each time.
+// times, and counts only if it differs each time. When over a third differ, something changed
+// everywhere: they aren't taken again.
+// It fails (exit code 1) when a page has an error in the console, doesn't settle, loses a button
+// it had, or asks the server something ANSWERS has no sample for; each is listed. Pages that
+// don't settle or lose a button are taken again on a quiet machine first; an error counts even
+// if it comes once.
+// --part takes one share of the buttons: the full test runs as many parts at the same time
+// (.github/workflows/clicks.yml). Every part opens every address, so all share them alike.
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
@@ -17,7 +24,8 @@ import { join, extname, resolve } from 'node:path';
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args.splice(i, 2)[1]; };
 const like = opt('--like'), deep = +opt('--deep', 3), most = +opt('--most', 1500);
-const only = opt('--only'), few = +opt('--browsers', 0);
+const only = opt('--only')?.split(','), few = +opt('--browsers', 0);
+const [share, shares] = (opt('--part') ?? '1/1').split('/').map(Number);
 const [site, out] = args;
 
 const w = { id: 'w1', name: 'Embedded Systems', slug: 'embedded-systems', summary: 'Program an STM32', description: 'Four evenings on one board.',
@@ -25,15 +33,24 @@ const w = { id: 'w1', name: 'Embedded Systems', slug: 'embedded-systems', summar
   sessions: [{ day: '2026-12-08', starts: '14:00', title: 'First steps' }, { day: '2026-12-15', starts: '14:00', room: 'B201' }], status: 'open' };
 const tiles = [{ id: 'p1', kind: 'picture', session: 's1', album: 'a1', by: 'Amina Belkacem', size: 2400000, rating: 'love' },
   { id: 'p2', kind: 'video', seconds: 75, session: 's1', album: 'a1' }, { id: 'p3', kind: 'picture', album: 'a1', hidden: true }];
+const loan = { id: 'l1', borrower: 'b1', name: 'Team Volt', purpose: 'Hack It 2027', since: '2026-11-07', back_by: '2026-12-01', lent_by: 'Test Admin',
+  items: [{ item: 'i1', code: 'MCU-001', name: 'Arduino Uno', photo: 'f1', n: 3 }] };
+const back = { kind: 'back', on: '2026-12-02', items: [{ name: 'Ultrasonic sensor', n: 1 }], borrower: 'b1', who: 'Team Volt', by: 'Test Admin', loan: 'l0' };
 const album = { id: 'a1', kind: 'workshop', name: 'Embedded Systems', day: '2026-12-06', pictures: 2, videos: 1, sessions: 1, strip: tiles };
 const card = { id: 'f1', name: 'Visits to companies', folders: 1, pictures: 2, videos: 1, strip: tiles };
 const empty = { id: 'f2', name: 'Condor, Mar 2026', folders: 0, pictures: 0, videos: 0, strip: [] };
 const amina = { id: 'u2', full_name: 'Amina Belkacem', username: 'amina.bk', titles: [{ name: 'Media team', builtin: 'media_team' }], level: 'L3', since: '2025-10-01', email: 'amina@example.test', photo: false };
 const name = (en) => ({ en, fr: en, ar: en });
+const certDesign = { id: 'cd1', name: 'Python', width: 3508, height: 2480, file: 'python.pdf', size: 2400000, mime: 'application/pdf', by: 'Rania Saidi', on: '2026-12-02',
+      layout: { zones: [{ id: 'name', kind: 'name', x: 64, y: 194, w: 440, h: 106, font: 'plex_sans', weight: 600, size: 44, colour: '#0A0F1E', align: 'start', long: 'both', leading: 110, smallest: 32 },
+        { id: 'line', kind: 'text', x: 64, y: 330, w: 440, h: 40, font: 'plex_sans', weight: 400, size: 18, colour: '#0A0F1E', align: 'start', runs: [{ text: 'took part in ' }, { text: '{workshop}', bold: true }] }, { id: 'qr', kind: 'qr', x: 64, y: 480, w: 60, h: 60 }] } };
 const ANSWERS = {
   my_powers: { app_admin: true, asked: true, powers: {} },
   my_card: { member: true, card: 'W-0142', since: '2025-10-01', titles: [{ name: 'Media team', builtin: 'media_team' }] },
-  my_tickets: [], my_application: null,
+  my_tickets: [], my_application: null, my_suspension: null, font_settings: { fonts: [], choices: [] },
+  profile_answers: [], contacts: [], media_mark: null, authorize: {},
+  application_form: { questions: [{ id: 'q1', kind: 'choice', label: { en: 'Programmed a microcontroller before?' }, required: true, settings: { choices: [{ value: 'never', words: { en: 'Never' } }, { value: 'once', words: { en: 'Once or twice' } }] } },
+    { id: 'q2', kind: 'paragraph', label: { en: 'Why this workshop?' }, required: false }] },
   people_list: [amina, { id: 'u3', full_name: 'Rayan Haddad', titles: [], since: '2026-01-04', closed: true }],
   find_people: [{ id: 'u2', name: 'Amina Belkacem', username: 'amina.bk' }],
   person_card: { titles: [{ name: 'Media team', builtin: 'media_team', since: '2026-10-01' }], powers: [{ key: 'workshops', view: true, edit: false }] },
@@ -42,7 +59,7 @@ const ANSWERS = {
   standing_of: { may: true }, account_closing: { may: true }, person_log: [], person_stars: [],
   power_groups: [{ key: 'workshops', sort: 10, name: name('Workshops') }],
   powers: [{ key: 'workshops', sort: 10, per_event: true, grp: 'workshops', name: name('Workshops') }],
-  powers_list: [], grant_right_list: [], audit_entries: [], past_boards: [{ start_year: 2025, people: [] }], no_posts_list: [],
+  powers_list: [], grant_right_list: [], audit_entries: [], past_boards: [{ start_year: 2025, people: [] }], past_year: [], no_posts_list: [],
   titles_overview: [{ id: 't1', name: 'President', builtin: 'president', on_board: true, all_powers: true, protected: true, holders: 1, holder: 'Amina Belkacem' }, { id: 't2', name: 'Robotics lead', holders: 0, powers: [{ key: 'workshops', view: true, edit: true }] }],
   titles_to_give: [{ id: 't2', name: 'Robotics lead', allowed: true, powers: [] }],
   profile_questions: [{ id: 'q1', key: 'phone', kind: 'phone', label: name('Phone'), required: true, locks: false }, { id: 'q2', key: 'level', kind: 'dropdown', label: name('Level'), options: [{ value: 'L3', ...name('L3') }], required: true, locks: true }],
@@ -54,6 +71,43 @@ const ANSWERS = {
   manage_today: { today: '2026-12-07', coming: [{ workshop: 'w1', name: w.name, day: '2026-12-08', starts: '14:00', open: true, applied: 3 }], drafts: [], tickets: [] },
   workshop_management: { can_create: true, drafts: [{ id: 'd1', name: 'Python for engineers', missing: ['artwork'], can_send: true }],
     published: [{ id: 'w1', name: w.name, next: '2026-12-08', starts: '14:00', applied: 3, can_archive: true }], archive: [{ id: 'w2', name: 'Git and the terminal', done: true, last: '2026-10-02', can_archive: true }] },
+  workshop_manage: { id: 'w1', name: w.name, today: '2026-12-07', last: '2026-12-10', next: { n: 1, day: '2026-12-08', starts: '14:00', room: 'A103' }, applications: { all: 3, accepted: 1, waiting: 1 }, attendance: { n: 1, present: 1 }, messages: true, answers: true, team: 1, activity: true, edits: true, reminders: { day: true, hour: true } },
+  workshop_messages: { id: 'w1', name: w.name, may_send: true, session: { id: 's1', n: 1, day: '2026-12-08', starts: '14:00' }, counts: { accepted: 3, untold: 1, present: 1, not_yet: 2 }, people: [{ id: 'u4', name: 'Amina Belkacem', status: 'accepted' }], sent: [{ id: 'm1', audience: 'accepted', body: 'Bring a laptop.', reached: 3, at: '2026-12-07T18:00', by: 'Rayan Haddad' }] },
+  send_workshop_message: { sent: 2 },
+  workshop_reminders: { id: 'w1', name: w.name, may_edit: true, day: true, hour: true, reaches: 3, next: { session: 's1', n: 1, day: '2026-12-08', starts: '14:00', day_at: '2026-12-07T14:00', hour_at: '2026-12-08T13:00' } },
+  workshop_team: { id: 'w1', name: w.name, may_edit: true, may_empower: true, groups: [{ id: 'g1', name: 'A' }], sessions: [{ id: 's1' }, { id: 's2' }], powers: [{ key: 'attendance', name: { en: 'Attendance', fr: 'Présences', ar: 'الحضور' } }], people: [{ id: 'u4', name: 'Amina Belkacem', role: 'instructor', groups: ['g1'], powers: { attendance: { view: true, edit: true } }, empower: true }] },
+  workshop_answers: { id: 'w1', name: w.name, today: '2026-12-07', seats: 24, may_edit: true, sessions: 2, accepted: 3, session: { id: 's1', n: 1, day: '2026-12-08', starts: '14:00', reminded: true }, coming: 1, silent: 1, cant: [{ application: 'a1', name: 'Mahdi Haddad', note: 'Exam' }], waiting: [{ application: 'a2', name: 'Sara Meziane', place: 1 }, { application: 'a3', name: 'Imane Cherif', place: 2 }] },
+  free_seat: { offered: 'Sara Meziane', until: '2026-12-08T02:00', hours: 12, waiting: true }, let_in: null,
+  workshop_activity: { id: 'w1', name: w.name, today: '2026-12-07', next: null, entries: [{ id: '1', kind: 'published', at: '2026-12-07T10:00', by: 'Rayan Haddad' }] },
+  people_emails_sent: [{ id: 'e1', subject: 'Groups are out', body: 'Group A is in A103.', told: 'accepted (3)', people: 3, by: 'Rayan Haddad', at: '2026-12-07 18:20', emails: { waiting: 0, later: 0, sent: 2, failed: 1 } }],
+  email_people: { id: 'e2', people: 2 }, retry_people_email: null,
+  save_team_member: null, remove_team_member: null,
+  set_reminders: null, remind_now: { sent: 3 },
+  workshop_applications_list: { id: 'w1', name: w.name, seats: 1, open: true, closes_at: '2026-12-09T23:59', may_decide: true,
+    questions: [{ id: 'q1', kind: 'choice', label: { en: 'Programmed a microcontroller before?' }, required: true, settings: { choices: [{ value: 'never', words: { en: 'Never' } }, { value: 'once', words: { en: 'Once or twice' } }] } }, { id: 'q2', kind: 'paragraph', label: { en: 'Why do you want to join?' } }],
+    people: [{ id: 'ap1', person: 'u2', name: 'Amina Belkacem', username: 'amina.b', level: 'L3', group: '2', status: 'sent', sent_at: '2026-12-04T21:14', before: ['Arduino'], notes: [{ by: 'Rayan Haddad', body: 'Knows C well', at: '2026-12-05' }], answers: { q1: 'never', q2: 'I want to build a weather station.' } },
+      { id: 'ap2', person: 'u3', name: 'Sara Meziane', level: 'L1', status: 'sent', flagged: true, sent_at: '2026-12-05T09:02', answers: { q1: 'once' } },
+      { id: 'ap3', person: 'u4', name: 'Walid Amrani', level: 'L2', status: 'accepted', sent_at: '2026-12-03T18:40', added_by: 'Test Admin', without_form: true }] },
+  results_to_send: { id: 'w1', name: w.name, seats: 1, hold: true, may_send: true, applied: 3, first: { day: '2026-12-08', starts: '14:00', room: 'A103' }, emails: { waiting: 0, later: 0, sent: 0, failed: 0 }, messages: {},
+    people: [{ id: 'ap3', name: 'Walid Amrani', status: 'accepted', level: 'L2', told: false }, { id: 'ap4', name: 'Lina Haddad', status: 'waiting', place: 1, told: false, own: { subject: 'Hello Lina', body: 'You are first.' } }] },
+  send_results: { sent: 2, emails: { waiting: 2, later: 0, sent: 0, failed: 0 } }, hold_results: null, save_result_message: null, retry_result_emails: { waiting: 0, later: 0, sent: 0, failed: 0 },
+  certificate_designs: { may_edit: true, standard_uses: 3, designs: [{ ...certDesign, used_by: [w.name] }], fonts: [{ id: 'cf1', family: 'Amiri', weight: 400, italic: false, by: 'Rania Saidi' }] },
+  certificate_editor: { may_edit: true, workshop: { id: 'w1', name: w.name, month: '2026-12' }, longest: 'Abderrahmane Benmohamed-Bouzid El Mokrani', president: 'Yacine Ouali',
+    fonts: [{ id: 'cf1', family: 'Amiri', weight: 400, italic: false, by: 'Rania Saidi' }],
+    design: certDesign },
+  workshop_people: { id: 'w1', name: w.name, may_edit: true, groups: [{ id: 'ga', name: 'A', room: 'A103', seats: 2 }, { id: 'gb', name: 'B', seats: 2 }],
+    teams: [{ id: 'ta', grp: 'ga', people: 2, mentor: { id: 'u2', name: 'Amina Belkacem' } }],
+    people: [{ id: 'ap3', person: 'u4', name: 'Walid Amrani', level: 'L2', grp: 'ga', grp_locked: true, team: 'ta' }, { id: 'ap4', person: 'u5', name: 'Lina Haddad', level: 'L1', class: '2' }] },
+  my_code: 'W-0142.s3cret',
+  door_workshops: [{ id: 'w1', name: w.name, day: '2026-12-07', starts: '09:00', room: 'A103', n: 1 }],
+  workshop_door: { id: 'w1', name: w.name, may_edit: true, today: '2026-12-07', groups: [{ id: 'ga', name: 'A', room: 'A103', seats: 2 }, { id: 'gb', name: 'B', seats: 2 }],
+    sessions: [{ id: 's1', title: 'First steps', day: '2026-12-07', starts: '09:00', ends: '18:00', room: 'A103' }, { id: 's2', day: '2026-12-15', starts: '14:00', ends: '16:00' }],
+    people: [{ id: 'u4', name: 'Walid Amrani', username: 'walid.a', number: 'W-0151', accepted: true, grp: 'ga' }, { id: 'u5', name: 'Lina Haddad', number: 'W-0160', accepted: true }],
+    attendance: [{ session: 's1', person: 'u4', status: 'present', at: '09:04', how: 'scan' }] },
+  door_search: [{ id: 'u5', name: 'Lina Haddad', number: 'W-0160', status: 'accepted' }, { id: 'u3', name: 'Sara Meziane', username: 'sara.m', number: 'W-0099' }],
+  check_in: [{ state: 'in', person: 'u5', name: 'Lina Haddad', at: '09:10' }], mark_attendance: null,
+  place_people: null, shuffle_people: 1, save_workshop_team: 'tb', make_workshop_teams: 2, remove_workshop_teams: null,
+  decide_applications: null, save_application_note: null, add_applicant: 'ap4',
   workshop_editor: { id: 'd1', name: 'Python for engineers', summary: 'From zero', default_room: 'A103', seats: 24, seats_public: false, closes: 'date', closes_at: '2026-12-09T23:59', published: false, can_edit: true,
     sessions: [{ id: 's1', day: '2026-12-08', starts: '14:00', ends: '16:00' }], groups: [], questions: [], filled: { basics: true, sessions: true, seats: true } },
   workshop_tickets: [{ part: 'artwork', people: [{ id: 'u2', name: 'Amina Belkacem', title: 'Media team' }], sent: [] }], known_rooms: ['A103', 'B201'],
@@ -67,10 +121,20 @@ const ANSWERS = {
   media_review: { album: 'a1', name: w.name, kind: 'workshop', session: 's1', n: 1, items: [{ id: 'p1', kind: 'picture', name: 'IMG_1.jpg', by: 'Amina Belkacem', at: '2026-12-06 18:20', size: 2400000, shared_with: 'everyone', people: [] }] },
   media_item: { id: 'p1', kind: 'picture', name: 'IMG_1.jpg', by: 'Amina Belkacem', at: '2026-12-06 18:20', size: 2400000, shared_with: 'everyone', people: [], album: 'a1', album_kind: 'workshop', album_name: w.name, runs: true, edits: true, comments: [] },
   media_upload_form: { albums: [{ ...album, days: [], sessions: [] }], team: [{ id: 'u1', name: 'Test Admin' }], names: ['Amir T.'] },
+  public_components: { edits: true, categories: [{ id: 'c1', name: 'Microcontrollers' }, { id: 'c2', name: 'Sensors' }],
+    components: [{ id: 'i1', name: 'Arduino Uno', category: 'c1', n: 15, own_name: 'Arduino Uno' }, { id: 'i2', name: 'Ultrasonic sensor', category: 'c2', n: 1, own_name: 'Ultrasonic sensor', hidden: true },
+      { id: 'x1', name: 'Raspberry Pi 4', category: 'c1', note: 'For projects that need Linux' }] },
   logistics_inventory: { edits: true, out: 1, categories: [{ id: 'c1', code: 'MCU', name: 'Microcontrollers' }, { id: 'c2', code: 'SEN', name: 'Sensors' }],
-    items: [{ id: 'i1', code: 'MCU-001', name: 'Arduino Uno', category: 'c1', description: 'ATmega328P board', total: 15, lent: 3, photo: 'f1', photo_name: 'uno.jpg', who: [{ loan: 'l1', name: 'Team Volt', n: 3, purpose: 'Hack It 2027', since: '2026-12-07' }] },
+    items: [{ id: 'i1', code: 'MCU-001', name: 'Arduino Uno', category: 'c1', description: 'ATmega328P board', total: 15, lent: 3, photo: 'f1', photo_name: 'uno.jpg', who: [{ loan: 'l1', borrower: 'b1', name: 'Team Volt', n: 3, purpose: 'Hack It 2027', since: '2026-12-07' }] },
       { id: 'i2', code: 'SEN-001', name: 'Ultrasonic sensor', category: 'c2', total: 1, lent: 0, who: [] }] },
   item_history: [{ kind: 'written_off', n: 1, note: 'Burnt at the open day', by: 'Test Admin', on: '2026-12-06' }, { kind: 'added', n: 16, on: '2026-10-08' }],
+  logistics_loans: { edits: true, pardons: true, loans: [loan, { ...loan, id: 'l2', borrower: 'b2', name: 'Ilyes Hamdi', purpose: null, back_by: null, since: '2026-12-05', items: [{ item: 'i2', code: 'SEN-001', name: 'Ultrasonic sensor', n: 1 }] }] },
+  loans_history: [back, { ...back, kind: 'lent', on: '2026-11-07', loan: 'l1' }], loan_purposes: [{ id: 'w1', name: w.name }],
+  borrower_page: { id: 'b1', name: 'Team Volt', account: false, grouped: true, members: [{ name: 'Samir Hadj', phone: '0555 12 34 56', lead: true }, { person: 'u2', name: 'Amina Belkacem' }], loans: [loan],
+    closed: [{ id: 'l0', purpose: 'Line follower', since: '2026-11-20' }], back: [back] },
+  borrowers_find: [{ person: 'u2', name: 'Amina Belkacem', username: 'amina', level: 'L3' }, { borrower: 'b1', name: 'Team Volt', members: [{ name: 'Samir Hadj', lead: true }] }, { source: 'team', id: 't9', name: 'Team Ampere', event: 'Hack It 2027', members: [] }],
+  loan_lend: { loan: 'l3', borrower: 'b1' }, loan_take_back: { loan: 'l1', borrower: 'b1' }, loan_pardon: { loan: 'l1', borrower: 'b1' }, borrower_link: 'b1', my_loans: { held: true, loans: [{ ...loan, team: 'Team Volt' }] },
+  item_remove: null, item_write_off: null, item_category_remove: null, item_category_merge: null, component_save: null, component_add: null, component_remove: null, loan_undo: null, borrower_group_save: null,
   item_save: { id: 'i1' }, item_add_to: { id: 'i2' }, item_category_save: { id: 'c1' },
   upload_limits: {}, audience_subjects: [], audience_count: 12, handover: { year: 2027, on_day: '2027-07-01', titles: [{ title: 't1', name: 'President', builtin: 'president', all_powers: true, now: [{ id: 'u2', full_name: 'Amina Belkacem' }] }] },
   papers_book: { edit: true, limited: false, papers: [
@@ -105,8 +169,14 @@ const ANSWERS = {
 };
 const SESSION = { access_token: 'sample', refresh_token: 'sample', expires_at: new Date(2026, 11, 7, 11, 0, 0).getTime() / 1000, user: { id: 'u1', email: 'test@example.test' } };
 const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'inbox/n1', 'inbox/n3', 'me', 'me/tickets', 'me/pictures', 'me/pictures/p1', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
-  'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
-  'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'official-papers', 'official-papers/k2', 'official-papers/k3', 'timetables', 'timetables/l3-1', 'timetables/l3-2', 'timetables/year', 'timetables/free', 'me/schedule', 'logistics', 'logistics/i1', 'logistics/categories', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
+  'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'workshop-management/w1/manage', 'workshop-management/w1/applications', 'workshop-management/w1/results', 'workshop-management/w1/groups', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
+  'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'secretary', 'secretary/k2', 'secretary/k3', 'timetables', 'timetables/l3-1', 'timetables/l3-2', 'timetables/year', 'timetables/free', 'me/schedule', 'logistics', 'logistics/i1', 'logistics/categories', 'logistics/loans', 'logistics/file', 'logistics/components', 'club/components', 'club/components/manage', 'logistics/borrower/b1', 'me/loans', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
+
+// The addresses that open another page on purpose. Any other that does fails the test: signed
+// out by mistake, every address shows Workshops and nothing looks wrong.
+// Inbox on PC shows the list and a note side by side, the first one from the start: its address
+// stays /inbox, and one's address opens that one.
+const MOVES = { 'pc manage': '/workshops', 'pc media': '/media/a1', 'pc inbox/n1': '/inbox', 'pc inbox/n3': '/inbox' };
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 const root = resolve(site);
@@ -126,11 +196,15 @@ const PAGE = `(() => { const A = ${JSON.stringify(ANSWERS)}; const at = new Date
   window.WebSocket = class { addEventListener() {} send() {} close() {} };
   localStorage.clear(); localStorage.setItem('wameedh.session', ${JSON.stringify(JSON.stringify(SESSION))});
   localStorage.setItem('wameedh.lang', 'en'); localStorage.setItem('wameedh.agreed', 'yes');
-  window.__asked = []; window.__busy = 0; window.__last = performance.now(); const real = window.fetch;
+  window.__asked = []; window.__unknown = []; window.__busy = 0; window.__last = performance.now(); const real = window.fetch;
+  // A short pause of the app (the next picture after a rating) has to be over too.
+  const later = window.setTimeout, never = window.clearTimeout, soon = new Set(); const over = (id) => { if (soon.delete(id)) { window.__busy--; window.__last = performance.now(); } };
+  window.setTimeout = (f, ms = 0, ...a) => { const id = later(() => { try { typeof f === 'function' ? f(...a) : eval(f); } finally { over(id); } }, ms); if (ms >= 100 && ms <= 1000) { soon.add(id); window.__busy++; } return id; };
+  window.clearTimeout = (id) => { over(id); never(id); };
   window.fetch = async (r, i) => { const url = new URL(r.url ?? r, location.origin).href; if (url.startsWith(location.origin) && !url.includes('/api/')) return real(r, i);
     window.__busy++; try { let body = i?.body ?? ''; if (r instanceof Request && r.method !== 'GET') body = await r.clone().text();
     const u = new URL(url); __asked.push((r.method ?? i?.method ?? 'GET') + ' ' + u.pathname + u.search + ' ' + String(body).slice(0, 2000));
-    let key = u.pathname.split('/').pop(); const one = String(body).match(/"(f\\d)"/)?.[1]; if (one && key + ' ' + one in A) key += ' ' + one; const known = key in A; await null;
+    let key = u.pathname.split('/').pop(); const one = String(body).match(/"(f\\d)"/)?.[1]; if (one && key + ' ' + one in A) key += ' ' + one; const known = key in A; if (!known && !u.pathname.startsWith('/api/')) __unknown.push(key); await null;
     const said = (t, status) => Object.defineProperty(new Response(t, { status, headers: { 'content-type': 'application/json' } }), 'url', { value: url });
     if (u.pathname.startsWith('/api/')) return said('{}', 503);
     return said(JSON.stringify(u.search.includes('username%2Cphone') ? [A.profiles] : known ? A[key] : u.pathname.includes('/rpc/') ? null : []), 200); }
@@ -141,6 +215,9 @@ const PAGE = `(() => { const A = ${JSON.stringify(ANSWERS)}; const at = new Date
     if ((t === 'INPUT' && !['checkbox', 'radio', 'button'].includes(e.type)) || t === 'TEXTAREA') { e.focus(); const p = t === 'INPUT' ? HTMLInputElement : HTMLTextAreaElement;
       Object.getOwnPropertyDescriptor(p.prototype, 'value').set.call(e, e.type === 'date' ? '2026-12-20' : e.type === 'time' ? '15:30' : e.type === 'number' ? '12' : 'amina');
       e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } else { e.focus(); e.click(); } return true; };
+  // A real click opens these; one made by a script isn't allowed to.
+  Object.defineProperty(navigator, 'share', { value: async (d) => { __asked.push('SHARE ' + JSON.stringify(d)); } });
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { __asked.push('COPY ' + t); } } });
   window.open = (u) => { __asked.push('OPEN ' + u); return null; };
   const s = document.createElement('style'); s.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}';
   document.addEventListener('DOMContentLoaded', () => document.head.append(s)); })()`;
@@ -150,17 +227,39 @@ const FIELDS = ['html', 'at', 'asked', 'panics', 'reached'];
 const plain = (v) => JSON.stringify(v)?.replace(/127\.0\.0\.1(:|%3A)\d+/g, 'here');
 const differs = (key) => FIELDS.filter((f) => plain(earlier[key][f]) !== plain(steps[key]?.[f]));
 const earlier = like && JSON.parse(readFileSync(like, 'utf8'));
-if (earlier) queue.push(...Object.keys(earlier).reverse().filter((k) => !only || k.split(' ')[1] === only));
-else for (const p of [...PLACES].reverse().filter((p) => !only || p === only)) queue.push(`phone ${p}`, `pc ${p}`);
+if (earlier) queue.push(...Object.keys(earlier).reverse().filter((k) => !only || only.includes(k.split(' ')[1])));
+// An address that isn't among PLACES can be asked for too.
+const first = (only ?? PLACES).flatMap((p) => [`pc ${p}`, `phone ${p}`]);
+if (!earlier) queue.push(...[...first].reverse());
+let spread = !!earlier, left = 0;
+// Once every address is open: their buttons, the same list in every part, one share taken here.
+const spreadOut = () => { spread = true; const buttons = [];
+  for (const key of first) { const s = steps[key]; const same = `${key.split(' ')[0]} ${s.at} ${s.html}`;
+    if (s.calm && !seen.has(same)) { seen.add(same); if (deep > 0) buttons.push(...s.things.map((_, i) => `${key} ${i}`)); } }
+  queue.unshift(...buttons.filter((_, i) => i % shares === share - 1).reverse()); };
 let working = 0;
+// A long walk stopped in the middle goes on from its last hundred: <walk.json>.part.
+const part = `${out}.part`, doing = new Set();
+if (!earlier && existsSync(part)) {
+  const was = JSON.parse(readFileSync(part, 'utf8'));
+  Object.assign(steps, was.steps); was.seen.forEach((k) => seen.add(k)); spread = was.spread;
+  queue.length = 0; queue.push(...was.queue);
+  process.stderr.write(`going on from ${Object.keys(steps).length} steps\n`);
+}
+const save = () => { if (!earlier) writeFileSync(part, JSON.stringify({ steps, spread, seen: [...seen], queue: [...queue, ...doing] })); };
 const edges = few || Math.max(1, cpus().length - 2);
-async function browser(k) {
+const again = new Set(), wrong = {};
+async function browser(k, tries = 3) {
   const profile = mkdtempSync(join(tmpdir(), 'wam-walk-'));
-  const edge = spawn('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', ['--headless=new', '--disable-gpu', '--hide-scrollbars',
-    `--remote-debugging-port=0`, `--user-data-dir=${profile}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
+  const edge = spawn(process.platform === 'win32' ? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' : 'microsoft-edge', ['--headless=new', '--disable-gpu', '--hide-scrollbars',
+    `--remote-debugging-port=0`, `--user-data-dir=${profile}`, '--no-first-run',
+    // GitHub's machine lives for this test only, and opens nothing but our own pages.
+    ...(process.platform === 'win32' ? [] : ['--no-sandbox', '--disable-dev-shm-usage']), 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  let words = ''; edge.stderr.on('data', (d) => { if (words.length < 4000) words += d; }); edge.on('error', (e) => { words += e; });
   let target;
   for (let i = 0; i < 150 && !target; i++) { await sleep(200); try { const port = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page'); } catch {} }
-  if (!target) throw new Error('Edge did not start');
+  if (!target && tries > 1) { edge.kill(); return browser(k, tries - 1); }
+  if (!target) throw new Error(`Edge did not start: ${words}`);
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener('open', r, { once: true }));
   let id = 0; const waiting = new Map(); let panics = [];
@@ -179,9 +278,9 @@ async function browser(k) {
     return same >= 4; };
   for (;;) {
     const key = queue.pop();
-    if (!key) { if (!working) break; await sleep(100); continue; }
-    if (Object.keys(steps).length >= most && !earlier) break;
-    working++;
+    if (!key) { if (!working) { if (spread) break; spreadOut(); continue; } await sleep(100); continue; }
+    if (Object.keys(steps).length >= most && !earlier && !again.has(key)) { queue.push(key); left = queue.length; break; }
+    working++; doing.add(key);
     const [view, place, ...presses] = key.split(' ');
     const phone = view === 'phone';
     await send('Emulation.setDeviceMetricsOverride', { width: phone ? 393 : 1440, height: phone ? 852 : 900, deviceScaleFactor: 1, mobile: false });
@@ -189,35 +288,59 @@ async function browser(k) {
     await send('Page.navigate', { url: base + place });
     let calm = await settled(), reached = true;
     for (const p of presses) { reached = reached && !!(await ask(`__press(${+p})`)); calm = await settled() && calm; }
-    const now = await ask(`({ html: document.querySelector('#app')?.outerHTML, at: location.pathname, asked: __asked, things: __things().map((e) => (e.getAttribute('aria-label') || e.innerText || e.type || '').trim().slice(0, 40)) })`) ?? {};
+    const now = await ask(`({ html: document.querySelector('#app')?.outerHTML, at: location.pathname, asked: __asked, unknown: __unknown, things: __things().map((e) => (e.getAttribute('aria-label') || e.innerText || e.type || '').trim().slice(0, 40)) })`) ?? {};
     // Reads that start together may leave in either order.
     now.asked = now.asked?.map((q) => q.replace(/127\.0\.0\.1(:|%3A)\d+/g, 'here')).sort();
     steps[key] = { calm, reached, panics, ...now };
+    if (panics.length) wrong[key] = panics;
     const same = `${view} ${now.at} ${now.html}`;
-    if (!earlier && calm && !seen.has(same) && presses.length < deep) {
+    if (!earlier && calm && presses.length && !again.has(key) && !seen.has(same) && presses.length < deep) {
       seen.add(same);
       // Breadth first: what is nearest to an address goes first.
       queue.unshift(...now.things.map((_, i) => `${key} ${i}`).reverse());
     }
-    if (Object.keys(steps).length % 100 === 0) process.stderr.write(`${Object.keys(steps).length} steps\n`);
-    working--;
+    if (Object.keys(steps).length % 100 === 0) { process.stderr.write(`${Object.keys(steps).length} steps\n`); doing.delete(key); save(); }
+    working--; doing.delete(key);
   }
   ws.close(); edge.kill(); await sleep(400);
   try { rmSync(profile, { recursive: true, force: true }); } catch {}
 }
 const walk = (n) => Promise.all(Array.from({ length: n }, (_, k) => browser(k)));
 await walk(edges);
+for (let turn = 0; !earlier && turn < 2; turn++) {
+  const off = Object.keys(steps).filter((k) => !steps[k].calm || !steps[k].reached);
+  if (!off.length) break;
+  console.log(`${off.length} not settled or without their button: taken again`);
+  off.forEach((k) => again.add(k)); queue.length = 0; queue.push(...off);
+  await walk(Math.min(off.length, 2));
+}
+const earlierSteps = Object.keys(steps).length;
 for (let again = 0; earlier && again < 3; again++) {
   const off = Object.keys(steps).filter((k) => differs(k).length);
-  if (!off.length) break;
+  writeFileSync(out, JSON.stringify(steps));
+  // Most of them: a word or a button changed everywhere, not a busy PC.
+  if (!off.length || off.length > earlierSteps / 3) break;
   console.log(`${off.length} differ: taken again`);
   queue.push(...off.reverse());
   await walk(Math.min(off.length, Math.ceil(edges / 2)));
 }
 server.close();
+if (existsSync(part)) rmSync(part);
 writeFileSync(out, JSON.stringify(steps));
 const all = Object.entries(steps);
 console.log(`${all.length} steps, ${new Set(all.map(([, s]) => s.html)).size} different pages, ${all.filter(([, s]) => !s.calm).length} not settled, ${all.filter(([, s]) => s.panics.length).length} with an error in the console`);
+if (left) console.log(`${left} buttons not pressed: --most ${most} came first`);
+if (!earlier) {
+  const list = (what, of) => { if (of.length) { console.log(`\n${what}: ${of.length}`); of.slice(0, 60).forEach((l) => console.log(`  ${l}`)); process.exitCode = 1; } };
+  const errors = new Map();
+  for (const [key, said] of Object.entries(wrong)) for (const e of new Set(said)) errors.set(e, [...(errors.get(e) ?? []), key]);
+  list('Errors in the console', [...errors].map(([e, keys]) => `${e}  <- ${keys.length} times, first ${keys[0]}`));
+  list('An address opened another page', first.filter((k) => steps[k] && steps[k].at !== (MOVES[k] ?? `/${k.split(' ')[1]}`)).map((k) => `${k} -> ${steps[k].at}`));
+  if (!all.some(([, s]) => s.asked?.length)) list('The server was never asked anything', ['is the app signed in, and built with WAMEEDH_SUPABASE_URL?']);
+  list('Never settled', all.filter(([, s]) => !s.calm).map(([k]) => k));
+  list('A button that was there is gone', all.filter(([, s]) => s.calm && !s.reached).map(([k]) => k));
+  list('No sample answer for (add it to ANSWERS)', [...new Set(all.flatMap(([, s]) => s.unknown ?? []))]);
+}
 if (earlier) {
   let bad = 0;
   for (const key of Object.keys(steps)) {

@@ -7,6 +7,7 @@ use leptos::prelude::*;
 use wameedh_core::Lang;
 
 use super::logistics_inventory::one_piece;
+use super::logistics_words::{of, to_whom, within};
 use crate::app::Ui;
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
@@ -20,6 +21,17 @@ pub enum Notice {
         left: u32,
     },
     NotWrittenOff {
+        item: String,
+        name: String,
+        code: String,
+    },
+    Added {
+        item: String,
+        name: String,
+        n: u32,
+        here: u32,
+    },
+    NotAdded {
         item: String,
         name: String,
         code: String,
@@ -54,6 +66,32 @@ pub enum Notice {
     CategoryRemoved {
         name: String,
     },
+    Lent {
+        n: u32,
+        who: String,
+    },
+    TookBack {
+        n: u32,
+        who: String,
+        left: u32,
+    },
+    Pardoned {
+        n: u32,
+        who: String,
+    },
+    /// The loans of someone without an account are in theirs now.
+    Linked {
+        who: String,
+    },
+    /// The group's name or people changed.
+    GroupSaved,
+    /// A file was taken back.
+    FileUndone {
+        name: String,
+    },
+    NotUndone {
+        code: String,
+    },
 }
 
 impl Notice {
@@ -61,9 +99,11 @@ impl Notice {
         matches!(
             self,
             Notice::NotWrittenOff { .. }
+                | Notice::NotAdded { .. }
                 | Notice::NotRemoved { .. }
                 | Notice::WithoutPhoto { .. }
                 | Notice::NotMerged { .. }
+                | Notice::NotUndone { .. }
         )
     }
 
@@ -80,6 +120,15 @@ impl Notice {
             Notice::NotWrittenOff { code, .. } => {
                 code_of(&mut a, code);
                 "it-not-written-off"
+            }
+            Notice::Added { n, here, .. } => {
+                a.set("n", *n);
+                a.set("here", *here);
+                "it-added-more"
+            }
+            Notice::NotAdded { code, .. } => {
+                code_of(&mut a, code);
+                "it-not-added"
             }
             Notice::Removed { name } => {
                 a.set("name", name.clone());
@@ -126,10 +175,47 @@ impl Notice {
                 a.set("name", name.clone());
                 "cat-removed"
             }
+            Notice::Lent { n, who } => {
+                a.set("n", *n);
+                a.set("who", to_whom(lang, who));
+                "ln-lent"
+            }
+            Notice::TookBack { n, who, left } => {
+                a.set("n", *n);
+                a.set("who", within(lang, who));
+                a.set("left", *left);
+                if *left == 0 {
+                    "ln-took-back-all"
+                } else {
+                    "ln-took-back"
+                }
+            }
+            Notice::Pardoned { n, who } => {
+                a.set("n", *n);
+                a.set("who", to_whom(lang, who));
+                "ln-pardoned-said"
+            }
+            Notice::Linked { who } => {
+                a.set("of", of(lang, who));
+                a.set("who", who.clone());
+                "ln-linked"
+            }
+            Notice::GroupSaved => "ln-gr-saved",
+            Notice::FileUndone { name } => {
+                a.set("file", name.clone());
+                "sf-undone"
+            }
+            Notice::NotUndone { code } => {
+                code_of(&mut a, code);
+                "ln-not-undone"
+            }
         };
         let words = t(lang, key, Some(&a));
         match self {
-            Notice::WrittenOff { item, name, .. } | Notice::NotWrittenOff { item, name, .. }
+            Notice::WrittenOff { item, name, .. }
+            | Notice::NotWrittenOff { item, name, .. }
+            | Notice::Added { item, name, .. }
+            | Notice::NotAdded { item, name, .. }
                 if here != Some(item) =>
             {
                 format!("{name}. {words}")

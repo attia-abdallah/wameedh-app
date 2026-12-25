@@ -43,7 +43,7 @@ tool-certificates = الشهادات
 tool-logistics = اللوجستيك
 tool-tickets = التذاكر
 tool-contacts = جهات الاتصال
-tool-papers = الوثائق الرسمية
+tool-papers = الأمانة العامة
 tool-timetables = جداول التوقيت
 tool-audit = سجل التدقيق
 offline-pc = أنت دون اتصال. تذاكرك والورشات التي فتحتها ما زالت تظهر
@@ -439,6 +439,8 @@ give-powers-lead-many = تأتي صلاحيات هذه الألقاب مؤشَّ
 give-powers-lead-none = اختر الصلاحيات لمنحها لـ{ $first }.
 give-view-of = عرض: { $power }
 give-edit-of = تعديل: { $power }
+give-select-all = تحديد الكل
+give-clear-all = إلغاء تحديد الكل
 give-where-lead = أين تُطبَّق هذه الصلاحيات.
 give-where-club = النادي كله
 give-until = حتى
@@ -1084,6 +1086,7 @@ card-door = أظهرها عند الباب
 card-offline = أنت غير متصل. البطاقة تُمسح رغم ذلك
 card-qr-open = عرض رمز QR بملء الشاشة
 card-close = إغلاق
+panel-close = إغلاق
 me-card = بطاقة العضو
 me-attended = الورشات التي حضرتها
 # P0.31 الشخص، تبويب السجل (73:14156) و«لا يريد الظهور في المنشورات» (174:79936)
@@ -1499,7 +1502,7 @@ ap-and = { $a } و{ $b }
 wpg-see-status = اعرض الحالة
 st-yours = طلبك
 st-applied = أُرسل
-st-to-review = مراجعة المنظمين
+st-to-review = في انتظار مراجعة المنظمين
 st-reviewed = رُوجع
 st-answer = الجواب
 st-answer-body = تصلك رسالة في الوارد وبالبريد
@@ -2389,9 +2392,9 @@ mp-error-offline = لم تُحمَّل صورك. تحقّق من اتصالك و
 mp-error = لم تُحمَّل صورك. حاول بعد لحظة. الخطأ { $code }
 mp-none = لا تظهر في أي صورة بعد
 
-# الوثائق الرسمية (P7.07)
+# الأمانة العامة: الوثائق الرسمية (P7.07)
 of-loading = تُحمَّل الوثائق
-of-options = خيارات الوثائق الرسمية
+of-options = خيارات الأمانة العامة
 of-followed = المتابَعة
 of-kept = المحفوظة
 of-year = السنة
@@ -2413,7 +2416,7 @@ of-none-body = امسح الطلب حين تسلّمه، وتابع الرد ع�
 of-none-kept = لا شيء محفوظ هذه السنة بعد
 of-none-kept-body = احفظ هنا ما ستحتاج إليه المكاتب القادمة، مثل العتاد الذي تطلبونه بداية السنة.
 of-error = لم تُحمَّل الوثائق
-of-blocked = قسم الوثائق الرسمية ليس من صلاحياتك
+of-blocked = قسم الأمانة العامة ليس من صلاحياتك
 of-gone = هذه الوثيقة غير موجودة
 of-gone-body = حُذفت، أو لا يمكنك رؤية الأرشيف. الخطأ W-404
 of-remind = اكتب تذكيرًا
@@ -2495,11 +2498,8 @@ inv-loans-out = الإعارات، { $n } خارجًا
 inv-categories = الفئات
 inv-add = أضف عنصرًا
 inv-more = المزيد
-inv-pdf = تصدير إلى PDF
-inv-csv = تصدير إلى CSV
 inv-from-file = إضافة من ملف
 inv-template = تنزيل النموذج
-inv-view = قائمة أو شبكة
 inv-list = قائمة
 inv-grid = شبكة
 inv-search = بحث
@@ -2571,6 +2571,12 @@ it-why-missing = اذكر السبب، للسجل
 it-left-after = يبقى { $n } في الخزانة بعد هذا. يبقى في السجل.
 it-written-off = شُطب { $n }. بقي { $left } في الخزانة.
 it-not-written-off = لم يُشطب. أعد المحاولة. الخطأ { $code }
+it-write-off-what = يُخرجها من المخزون نهائيًا: تالفة أو ضائعة أو مستهلكة.
+it-add-more = أضف المزيد
+it-add-n = أضف { $n }
+it-after-adding = يصبح { $n } في الخزانة بعد هذا.
+it-added-more = أُضيف { $n }. في الخزانة الآن { $here }.
+it-not-added = لم يُضف. أعد المحاولة. الخطأ { $code }
 it-ev-added = أُضيف، { $n }
 it-ev-counted = أُعيد العدّ، { $n }
 it-ev-written-off = شُطب، { $n }
@@ -2580,6 +2586,7 @@ it-ev-back = أعاد { $who } { $n }
 it-ev-back-alone = أُعيد، { $n }
 it-ev-pardoned = أُعفي { $who } من { $n }
 it-ev-pardoned-alone = أُعفي من { $n }
+it-ev-undone = أُزيل مع ملفه، { $n }
 it-ev-was = كان العدد { $n }
 it-ev-file = من الملف { $file }
 it-ev-by = { $day }، بواسطة { $by }
@@ -2607,6 +2614,10 @@ itf-field-value = محتواه
 itf-field-remove = احذف { $name }
 itf-field-remove-new = احذف الحقل
 itf-field-no-name = أعطِ الحقل اسمًا
+itf-field-names = أسماء مستعملة في عناصر أخرى
+itf-field-move = انقل { $name }
+itf-field-move-new = انقل الحقل
+itf-cat-taken = { $name } موجودة. اخترها من الفئة.
 itf-add = أضف
 itf-add-to = أضف إلى { $name }
 itf-save = حفظ
@@ -2672,6 +2683,226 @@ cat-none = لا فئات بعد
 cat-none-body = تجمع الفئة العناصر، وتبدأ رموزها بحروفها، مثل SEN-001 للحساسات.
 cat-none-here = ستظهر هنا المجموعات التي يرتّب فيها النادي عناصره.
 cat-offline = دون اتصال. هذه الفئات كما كانت في { $at }. تعديلها ينتظر الاتصال.
+
+# P2.02 to P2.04 Reviewing applications
+apl-title = الطلبات
+apl-count = { $n } مسجّلًا
+apl-seats = { $n } مقعدًا
+apl-accepted = { $n } مقبولًا
+apl-applied = التسجيل: { $at }
+apl-standing = الجميع
+apl-is-sent = للمراجعة
+apl-is-waiting = قائمة الانتظار
+apl-is-accepted = المقبولون
+apl-is-declined = المرفوضون
+apl-level = المستوى
+apl-sort = الترتيب
+apl-sort-oldest = الأقدم أولًا
+apl-sort-newest = الأحدث أولًا
+apl-sort-name = حسب الاسم
+apl-flagged = وضع النموذج علامة على إحدى الإجابات
+apl-several = تحديد عدة
+apl-selected = { $n } محددين
+apl-accept = قبول
+apl-accept-n = قبول { $n }
+apl-waiting = قائمة الانتظار
+apl-decline = رفض
+apl-over = قبول { $n } يجعلهم { $total } لـ { $seats } مقعدًا.
+apl-decline-one = رفض { $name }
+apl-decline-many = رفض { $n } أشخاص
+apl-log-note = ملاحظة للسجل
+apl-add-message = أضف رسالة
+apl-message = الرسالة التي ستظهر
+apl-before = ورشات سابقة
+apl-note = ملاحظة لباقي المراجعين
+apl-note-save = حفظ الملاحظة
+apl-note-failed = لم تُحفظ الملاحظة. الخطأ { $code }
+apl-told = وصلت النتيجة
+apl-not-told = لم تُرسل النتيجة بعد
+apl-done-accepted = قُبل { $n } أشخاص. لا يصلهم شيء بعد: نتائجهم تنتظر في نتائج للإرسال.
+apl-done-waiting = { $n } أشخاص في قائمة الانتظار. لا يصلهم شيء بعد: نتائجهم تنتظر في نتائج للإرسال.
+apl-done-declined = رُفض { $n } أشخاص. لا يصلهم شيء بعد: نتائجهم تنتظر في نتائج للإرسال.
+apl-nobody-accepted = لم يُقبل أحد. لم يتغير شيء. حاول مجددًا. الخطأ { $code }
+apl-not-saved = لم يُحفظ. لم يتغير شيء. حاول مجددًا. الخطأ { $code }
+apl-error = لم تُحمَّل الطلبات
+apl-none = لا طلبات بعد
+apl-closes = تُغلق الطلبات { $day } على { $time }. تظهر الأولى هنا عند وصولها.
+apl-come-here = تظهر الأولى هنا عند وصولها.
+apl-closed = الطلبات مغلقة.
+apl-none-here = لا أحد يطابق هذه التصفية
+apl-offline = أنت دون اتصال. هذه القائمة من { $time } اليوم. تنتظر القرارات عودتك
+apl-offline-now = أنت دون اتصال. تنتظر القرارات عودتك
+apl-add = أضف شخصًا
+apl-add-who = من
+apl-add-other = شخص آخر
+apl-add-for = النموذج، نيابة عن { $name }
+apl-add-fill = املأ النموذج
+apl-add-skip = أضف دون النموذج
+apl-add-yes = أضف
+apl-add-already = { $name } في القائمة من قبل.
+apl-add-failed = لم تتم إضافة { $name }. حاول مجددًا. الخطأ { $code }
+apl-added = { $name } في القائمة، كأي طلب آخر.
+apl-by = الإضافة من { $name }
+apl-by-without = الإضافة من { $name }، دون النموذج
+mw-next = الحصة { $n } { $day }
+mw-accepted = { $accepted } مقبولًا من { $all }
+mw-applications = الطلبات
+mw-applied = { $n }
+mw-n-accepted = { $n } مقبولًا
+mw-n-waiting = { $n } في قائمة الانتظار
+mw-nobody = لا أحد بعد
+mw-edit = تعديل الورشة
+mw-error = لم تُحمَّل هذه الورشة
+apl-op-has = يحتوي على
+apl-where = أظهر حيث
+apl-question = السؤال
+apl-name = الاسم
+apl-applied-on = التسجيل
+apl-match = { $n } من { $all } تطابق
+apl-show = أظهر { $n } من { $all }
+apl-filter-sort = التصفية والترتيب
+apl-sort-by = رتّب حسب
+apl-by-oldest = التسجيل، الأقدم أولًا
+apl-by-newest = التسجيل، الأحدث أولًا
+apl-by-name = الاسم
+apl-by-answers = { $n ->
+    [0] حسب الإجابات
+   *[other] حسب الإجابات ({ $n })
+ }
+apl-table = جدول
+apl-one-by-one = واحدًا واحدًا
+apl-none-match = لا أحد يطابق هذه الشروط.
+apl-pick = اختيار
+apl-done-told = القرارات: { $n }. النتائج في صندوق الوارد، وتُرسل بالبريد.
+
+# P2.19 Results to send
+rs-title = نتائج للإرسال
+rs-hold = احتفظ بالنتائج حتى نرسلها
+rs-accepted = مقبولون، { $n }
+rs-waiting = قائمة الانتظار، { $n }
+rs-declined = غير مقبولين، { $n }
+rs-accepted-short = مقبولون، { $n }
+rs-waiting-short = انتظار، { $n }
+rs-declined-short = لا، { $n }
+rs-to-accepted = رسالة إلى المقبولين
+rs-to-waiting = رسالة إلى قائمة الانتظار
+rs-to-declined = رسالة إلى غير المقبولين
+rs-only-accepted = أرسل للمقبولين فقط
+rs-only-waiting = أرسل لقائمة الانتظار فقط
+rs-only-declined = أرسل لغير المقبولين فقط
+rs-line = تُرسل إلى صندوق الوارد وبالبريد. يُملأ {"{"}الاسم{"}"} وباقي الحقول لكل شخص.
+rs-line-short = تُرسل إلى صندوق الوارد وبالبريد.
+rs-ones = رسالة { $name }
+rs-ones-line = تصل هذه إلى { $name } فقط، في صندوق الوارد وبالبريد.
+rs-own = رسالة خاصة
+rs-place = { $n } في قائمة الانتظار
+rs-subject = الموضوع
+rs-message = الرسالة
+rs-insert = أدرج حقلًا
+rs-field-first-name = الاسم
+rs-field-full-name = الاسم الكامل
+rs-field-place = المرتبة
+rs-name-first-name = الاسم الأول
+rs-name-full-name = الاسم الكامل
+rs-name-place = المرتبة في قائمة الانتظار
+rs-preview = معاينة لـ { $name }
+rs-preview-short = معاينة
+rs-write = العودة إلى الكتابة
+rs-use-group = استعمل رسالة المجموعة
+rs-save = حفظ
+rs-none-sent = القرارات: { $n }، لم يُرسل شيء بعد
+rs-to-send = نتائج لم تُرسل: { $n }
+rs-sending = إرسال { $n } من { $all }؛ يمكنك مغادرة هذه الشاشة
+rs-nothing-left = لم يبق شيء للإرسال
+rs-emails-again = رسائل بريد لإعادة الإرسال: { $n }
+rs-emails-later = رسائل أُرسلت: { $n }، وغدًا: { $later }
+rs-emails-left = رسائل بريد لم تخرج بعد: { $n }
+rs-send = أرسل النتائج ({ $n })
+rs-send-again = أعد الإرسال ({ $n })
+rs-send-rest = أرسل الرسائل الباقية ({ $n })
+rs-sent = أُرسلت النتائج ({ $n }) إلى صندوق الوارد وبالبريد.
+rs-not-emailed = رسائل بريد لم تُرسل: { $n }. وصلت النتيجة إلى الجميع في صندوق الوارد. الخطأ N-500
+rs-limit = يرسل Gmail حتى 500 رسالة يوميًا. تخرج الرسائل الباقية ({ $n }) في الصباح؛ والنتيجة عند الجميع في صندوق الوارد.
+rs-not-sent = لم تُرسل النتائج ولم يُخبَر أحد. الخطأ { $code }
+rs-emails-stopped = بعض رسائل البريد لم تخرج بعد. وصلت النتيجة إلى الجميع في صندوق الوارد. الخطأ { $code }
+rs-not-saved = لم يُحفظ هذا. الخطأ { $code }
+rs-error = لم تُحمّل النتائج
+rs-empty = لا شيء للإرسال بعد
+rs-empty-body = تنتظر هنا القرارات المتخذة في الطلبات.
+rs-none-here = لا أحد في هذه المجموعة.
+rs-hello = مرحبًا {"{"}الاسم{"}"}،
+rs-room = القاعة { $room }
+rs-the-team = فريق ورشات وميض
+rs-see-you = نراك هناك،
+    فريق ورشات وميض
+rs-accepted-subject = قُبل طلبك: { $name }
+rs-accepted-words = قُبل طلبك في { $name }. تذكرتك في التطبيق، ويكفي إظهارها عند الباب: { $first }.
+rs-accepted-words-soon = قُبل طلبك في { $name }. تذكرتك في التطبيق، ويكفي إظهارها عند الباب.
+rs-waiting-subject = { $name }: قائمة الانتظار
+rs-waiting-words = المقاعد ممتلئة حاليًا. ترتيبك {"{"}المرتبة{"}"} في قائمة الانتظار؛ إن شغر مقعد لك نخبرك فورًا.
+rs-declined-subject = { $name }
+rs-declined-words = وصلنا { $applied } طلبًا، والمقاعد { $seats }، فلم نستطع قبول طلبك هذه المرة. تظهر الورشات القادمة في التطبيق عند فتحها.
+rs-declined-words-few = لم نستطع قبول طلبك هذه المرة. تظهر الورشات القادمة في التطبيق عند فتحها.
+apl-add-condition = إضافة شرط
+
+# P2.05 Groups and teams
+gr-title = الأفواج
+gr-teams = الفرق
+gr-teams-of = الفوج { $name }، الفرق
+gr-group = الفوج { $name }
+gr-group-in = الفوج { $name }
+gr-team = الفريق { $name }
+gr-class = الفوج { $name }
+gr-line = { $name }. المقبولون: { $n }
+gr-line-left = { $name }. المقبولون: { $n }، بلا فوج: { $left }
+gr-team-line = الأشخاص: { $n }
+gr-team-line-left = الأشخاص: { $n }، بلا فريق: { $left }
+gr-of = { $n } من { $all }
+gr-mentor-is = المرشد: { $name }
+gr-no-mentor = بلا مرشد بعد
+gr-shuffle = وزّع عشوائيًا
+gr-add-group = أضف فوجًا
+gr-add-team = أضف فريقًا
+gr-remove-teams = احذف الفرق
+gr-remove-all = حذف كل هذه الفرق؟
+gr-remove-all-body = تُحذف أسماؤها ومرشدوها معها. ويبقى الأشخاص.
+gr-remove-team = احذف هذا الفريق
+gr-none = بلا فوج
+gr-none-team = بلا فريق
+gr-tap = انقر على اسم لوضعه في { $name }
+gr-tap-phone = المس اسمًا لوضعه في { $name }
+gr-choose = انقر على فوج، ثم على الأسماء التي تدخله
+gr-choose-team = انقر على فريق، ثم على الأسماء التي تدخله
+gr-choose-phone = اختر فوجًا أعلاه، ثم المس الأسماء التي تدخله
+gr-choose-team-phone = اختر فريقًا أعلاه، ثم المس الأسماء التي تدخله
+gr-into = وضع الأشخاص في
+gr-more = { $n } آخرون
+gr-split = قسّم إلى فرق
+gr-open-teams = الفرق
+gr-lock = ثبّت في { $name }
+gr-unlock = ألغِ التثبيت من { $name }
+gr-move = انقل إلى { $name }
+gr-put = ضع في { $name }
+gr-out = أخرج من الفوج
+gr-out-team = أخرج من الفريق
+gr-locked = مثبّت: يبقى هنا عند التوزيع
+gr-menu = خيارات { $name }
+gr-moved = تم.
+gr-left-out = بقوا بلا مكان: { $n }. كل الأماكن ممتلئة.
+gr-not-saved = لم يُحفظ ولم يتغيّر شيء. حاول مجددًا. الخطأ { $code }
+gr-error = لم تُحمّل الأفواج
+gr-nobody = لم يُقبل أحد بعد
+gr-nobody-body = تمتلئ الأفواج عندما تقبل أشخاصًا في الطلبات.
+gr-open-applications = افتح الطلبات
+gr-no-teams = لا فرق
+gr-no-teams-body = الفرق اختيارية. أنشئها للمسابقات أو المشاريع الجماعية، ولكل منها مرشد.
+gr-make-teams = أنشئ فرقًا
+gr-per-team = عدد الأشخاص في كل فريق
+gr-name = الاسم
+gr-mentor = المرشد
+gr-other-mentor = شخص آخر
+gr-people = الأشخاص
+gr-people-help = يملؤه التوزيع حتى هذا العدد.
 
 # P7.09 Timetables and the year calendar
 tt-calendar = رزنامة السنة
@@ -2897,3 +3128,394 @@ inbox-unknown-body = حدّث التطبيق لقراءتها.
 inbox-reminder = تذكير: { $what }
 inbox-open-answer = أخبرنا إن كنت ستحضر
 inbox-seat-freed = أُخلي مقعدك في { $workshop }
+
+# P9.04 to P9.07 and P9.09: loans.
+ln-lend-n = أعِر { $n }
+ln-to = إلى
+ln-once = تُحسب مرة واحدة للفريق.
+ln-people = { $n ->
+    [one] شخص واحد
+    [two] شخصان
+    [few] { $n } أشخاص
+   *[other] { $n } شخصًا
+  }
+ln-items = العناصر
+ln-only-here = { $n } فقط في الخزانة
+ln-only-lent = { $n } فقط مُعارة
+ln-take-off = أزل { $name } من الإعارة
+ln-for = من أجل
+ln-for-none = غير محدد
+ln-for-search = ابحث أو اكتب
+ln-for-own = من أجل «{ $what }»
+ln-back-by = الإرجاع قبل
+ln-no-date = دون تاريخ
+ln-note = ملاحظة
+ln-who-missing = اختر من يأخذه
+ln-without = أعِر لـ { $name } دون حساب
+ln-without-line = الاسم والهاتف، للسجل
+ln-without-title = أعِر لشخص دون حساب
+ln-name = الاسم *
+ln-name-missing = اكتب اسمه
+ln-phone = الهاتف
+ln-later = إن أنشأ { $name } حسابًا لاحقًا، اربط الإعارة به من صفحة المستعير.
+ln-later-they = إن أنشأ المستعير حسابًا لاحقًا، اربط الإعارة به من صفحته.
+ln-back = رجوع
+ln-continue = متابعة
+ln-lent = { $n ->
+    [one] أُعير عنصر واحد { $who }. الوصل في إعاراتهم.
+    [two] أُعير عنصران { $who }. الوصل في إعاراتهم.
+    [few] أُعير { $n } عناصر { $who }. الوصل في إعاراتهم.
+   *[other] أُعير { $n } عنصرًا { $who }. الوصل في إعاراتهم.
+  }
+ln-not-lent = لم تتم الإعارة. أعد المحاولة. الخطأ { $code }
+ln-take-back = استرجع
+ln-take-back-n = استرجع { $n }
+ln-take-back-from = استرجع من { $who }
+ln-lent-on = أُعير { $day }
+ln-lent-on-for = أُعير { $day } من أجل { $what }
+ln-n-lent = { $n ->
+    [one] { $n } مُعار
+   *[other] { $n } مُعارة
+  }
+ln-condition = الحالة
+ln-stay = { $n ->
+   *[other] يبقى { $items } عند { $who }.
+  }
+ln-and = { $before } و{ $last }
+ln-fewer-now = عاد بعضها في هذه الأثناء. هذه الأعداد الآن.
+ln-took-back = استُرجع { $n } من { $who }. { $left } ما زالت عندهم.
+ln-took-back-all = استُرجع { $n } من { $who }. لم يبقَ عندهم شيء.
+ln-not-saved = لم يُحفظ. حاول مجددًا. الخطأ { $code }
+ln-pardon = العفو
+ln-pardon-n = العفو عن { $n }
+ln-pardon-title = العفو عن جزء من إعارة { $who }
+ln-pardon-body = اختر كم قطعة من كل نوع لن تعود. تخرج من المخزون، ويبقى الباقي مُعارًا.
+ln-why = السبب، للسجل
+ln-goes = المجموع: { $name } من { $from } إلى { $to }
+ln-goes-next = و{ $name } من { $from } إلى { $to }
+ln-rest-stays = كل الباقي يبقى عند { $who }.
+ln-all-stays = كل شيء يبقى عند { $who }.
+ln-pardoned-said = { $n ->
+   *[other] عُفي عن { $n } { $who }.
+  }
+ln-told = { $n ->
+   *[other] عُفي عن { $n } { $who }، { $day }
+  }
+ln-told-why = { $what }: { $why }
+ln-told-back = { $n ->
+   *[other] استُرجع { $n }.
+  }
+ln-not-undone = لم يتم التراجع. الخطأ { $code }
+ln-show = اعرض
+ln-out-now = خارج الآن
+ln-history = السجل
+ln-count = { $n ->
+    [one] إعارة واحدة
+    [two] إعارتان
+    [few] { $n } إعارات
+   *[other] { $n } إعارة
+  }
+ln-moves = { $n ->
+    [one] سطر واحد
+    [two] سطران
+    [few] { $n } أسطر
+   *[other] { $n } سطرًا
+  }
+ln-n-late = { $n ->
+   *[other] { $n } متأخرة
+  }
+ln-count-with = { $n ->
+    [one] إعارة واحدة فيها { $item }
+    [two] إعارتان فيهما { $item }
+    [few] { $n } إعارات فيها { $item }
+   *[other] { $n } إعارة فيها { $item }
+  }
+ln-when = متى
+ln-what = ماذا
+ln-who = المستعير
+ln-by = بواسطة
+ln-since = منذ { $day }
+ln-back-by-day = الإرجاع قبل { $day }
+ln-late = { $n ->
+    [one] متأخرة يومًا واحدًا
+    [two] متأخرة يومين
+    [few] متأخرة { $n } أيام
+   *[other] متأخرة { $n } يومًا
+  }
+ln-lent-by = أعارها { $by }
+ln-from = من { $by }
+ln-moved-lent = أُعير { $items }
+ln-moved-back = استُرجع { $items }
+ln-moved-pardoned = عُفي عن { $items }
+ln-moved-written-off = شُطب { $items }
+ln-pardoned = عُفي عنها
+ln-days = من { $from } إلى { $to }
+ln-none = كل شيء في الخزانة
+ln-none-body = أعِر شيئًا من المخزون أو من هنا.
+ln-none-here = سيظهر هنا ما يعيره النادي.
+ln-no-match = لا إعارات لـ { $q }
+ln-no-match-body = تحقّق من الكتابة، أو ابحث في السجل.
+ln-no-moves = لا شيء في السجل عن { $q }
+ln-no-moves-body = تحقّق من الكتابة.
+ln-never = لم يُعَر شيء بعد
+ln-never-body = سيظهر هنا ما أُعير وما أُعيد.
+ln-error = لم تُحمَّل الإعارات
+ln-history-error = لم يُحمَّل السجل
+ln-offline = دون اتصال. هذه الإعارات كما كانت في { $at }. الإعارة والاسترجاع ينتظران الاتصال.
+ln-no-account = دون حساب
+ln-group = الفوج { $group }
+ln-also-in = أيضًا في { $teams }
+ln-receipt-pdf = الوصل (PDF)
+ln-receipt = الوصل
+ln-reminder = اكتب تذكيرًا
+ln-given-back = ما أُعيد
+ln-nothing-held = لا شيء مُعار لهم الآن
+ln-borrower-error = لم تُحمَّل هذه الصفحة
+ln-link = ربط بحساب
+ln-link-find = الاسم أو اسم المستخدم
+ln-link-body = تنتقل هذه الإعارات إلى حساب { $who }، ويُحذف الرقم المسجّل هنا.
+ln-link-go = اربط
+ln-link-nobody = لا حساب باسم { $q }
+ln-linked = تم الربط. هذه الإعارات الآن في حساب { $who }.
+ln-r-club = وميض، اللوجستيك
+ln-r-title = وصل إعارة
+ln-r-team = { $team }: { $names }
+ln-r-lent = أعارها { $by } { $day }
+ln-r-since = منذ
+ln-r-by = أعارها
+ln-r-by-name = بواسطة { $by }
+ln-r-signed = توقيع المستعير
+ln-close = إغلاق
+ln-print = اطبع
+ln-download = نزّل ملف PDF
+ln-r-failed = لم يُنشأ الوصل. أعد المحاولة. الخطأ { $code }
+ln-mine = إعاراتي
+ln-with = مع { $team }
+ln-mine-none = لا إعارات
+ln-mine-none-body = ما تستعيره من النادي يظهر هنا.
+ln-lend-something = أعِر من المخزون
+
+# New group, and Export to PDF
+ln-gr-name = الفريق أو المشروع *
+ln-gr-name-missing = اكتب اسم الفريق أو المشروع
+ln-gr-lead = المسؤول
+ln-gr-phone = هاتف المسؤول
+ln-gr-members = الأعضاء
+ln-gr-add = أضف عضوًا
+ln-gr-own = أضف { $name } دون حساب
+ln-gr-own-line = الاسم فقط
+ln-gr-title = مجموعة جديدة
+ln-gr-new = مجموعة جديدة: { $name }
+ln-gr-new-line = فريق أو مشروع، مع مسؤوله وأعضائه
+ln-gr-edit = تعديل المجموعة
+ln-gr-save = احفظ
+ln-gr-saved = حُفظت المجموعة.
+inv-x-no-category = دون فئة
+
+# P9.10 إضافة من ملف
+sf-what = يضيف فقط: لا يتغيّر ولا يُحذف شيء موجود في المخزون.
+sf-not-read = تعذّرت قراءة { $file }. استخدم جدول CSV أو Excel. F-415
+sf-no-name = لا يحتوي { $file } على عمود الاسم. صفّه الأول أسماء الأعمدة، كما في النموذج. F-400
+sf-too-many = في { $file } أكثر من { $n } صف. قسّمه إلى جداول أصغر.
+sf-drop = أفلت الجدول هنا، مع صوره أو في ملف ‎.zip
+sf-kinds = CSV أو Excel
+sf-kinds-phone = CSV أو Excel أو ملف ‎.zip مع الصور
+sf-choose = اختر الملف
+sf-columns = الأعمدة
+sf-c-code = SEN-001. إن تُرك فارغًا، يُعطى الرمز التالي في الفئة. الرمز نفسه يضيف إلى العنصر نفسه، مهما كان اسمه.
+sf-c-name = مطلوب.
+sf-c-category = اسمها. اسم جديد ينشئ فئة جديدة.
+sf-c-many = مطلوب. يُضاف إلى الموجود.
+sf-c-photo = رابط، أو اسم ملف صورة مختار مع الجدول. الصورة التي تحمل اسم الرمز (SEN-001.jpg) تُعرف دونه.
+sf-p-code = إن تُرك فارغًا، الرمز التالي في الفئة
+sf-p-needed = مطلوب
+sf-p-photo = رابط، أو اسم ملف صورة
+sf-template-file = نموذج المخزون
+sf-rows = { $n ->
+    [one] صف واحد
+    [two] صفّان
+    [few] { $n } صفوف
+    [many] { $n } صفًا
+   *[other] { $n } صف
+  }
+sf-photos = { $n ->
+    [one] صورة واحدة
+    [two] صورتان
+    [few] { $n } صور
+    [many] { $n } صورة
+   *[other] { $n } صورة
+  }
+sf-and = { $a } و{ $b }
+sf-reading = قراءة { $what }
+sf-reading-file = قراءة الملف
+sf-until = لا يُضاف شيء حتى تضغط إضافة.
+sf-new = جديد، { $n }
+sf-to = أضيف إلى عناصر لديك، { $n }
+sf-to-phone = أضيف إلى، { $n }
+sf-out = لم يُضف، { $n }
+sf-in-file = في الملف
+sf-adds-to = يضيف إلى
+sf-row = الصف
+sf-why = السبب
+sf-note = ملاحظة
+sf-n-category = فئة جديدة، الرمز { $code }
+sf-n-no-photo = لا يوجد ملف صورة باسم { $file }. يُضاف دون صورة.
+sf-n-name = اسم آخر في الملف، يُحتفظ بـ { $name }
+sf-n-description = يُملأ وصفه الفارغ من الملف
+sf-n-photo = تُؤخذ صورته الناقصة من الملف
+sf-n-both = يُؤخذ وصفه وصورته الناقصان من الملف
+sf-n-with-row = يُحسب مع الصف { $row }، العنصر نفسه
+sf-n-new-code = يأخذ الرمز { $code }
+sf-adds = { $code }، يضيف { $n } إلى { $name }
+sf-same = بلا رمز. الاسم نفسه مثل { $code } { $name }
+sf-add-to-it = أضف إليه
+sf-a-new = عنصر جديد
+sf-add = { $n ->
+    [one] إضافة صف واحد
+    [two] إضافة صفّين
+    [few] إضافة { $n } صفوف
+    [many] إضافة { $n } صفًا
+   *[other] إضافة { $n } صف
+  }
+sf-adding = جارٍ الإضافة
+sf-w-name = بلا اسم
+sf-w-many = العدد فارغ
+sf-w-number = العدد ليس رقمًا صحيحًا
+sf-w-nothing = 0، ولا شيء فارغ ليُملأ
+sf-w-long = { $column }: أطول من اللازم، { $n } حرفًا على الأكثر
+sf-none-new = لا عناصر جديدة في هذا الملف
+sf-none-to = لا شيء يُضاف إلى عناصر لديك
+sf-none-out = تُضاف كل الصفوف
+sf-more = { $n ->
+    [one] أظهر صفًا واحدًا
+    [two] أظهر صفّين
+    [few] أظهر { $n } صفوف
+    [many] أظهر { $n } صفًا
+   *[other] أظهر { $n } صف
+  }
+sf-get-these = { $n ->
+    [one] تنزيل هذا الصف
+    [two] تنزيل هذين الصفين
+    [few] تنزيل هذه الصفوف الـ{ $n }
+    [many] تنزيل هذه الصفوف الـ{ $n }
+   *[other] تنزيل هذه الصفوف الـ{ $n }
+  }
+sf-get-out = { $n ->
+    [one] تنزيل الصف غير المضاف
+    [two] تنزيل الصفين غير المضافين
+    [few] تنزيل الصفوف الـ{ $n } غير المضافة
+    [many] تنزيل الصفوف الـ{ $n } غير المضافة
+   *[other] تنزيل الصفوف الـ{ $n } غير المضافة
+  }
+sf-out-file = { $file }، لم يُضف
+sf-added = { $n ->
+    [one] أضيف صف واحد.
+    [two] أضيف صفّان.
+    [few] أضيفت { $n } صفوف.
+    [many] أضيف { $n } صفًا.
+   *[other] أضيف { $n } صف.
+  }
+sf-added-of = { $made ->
+    [one] عنصر جديد واحد
+    [two] عنصران جديدان
+    [few] { $made } عناصر جديدة
+    [many] { $made } عنصرًا جديدًا
+   *[other] { $made } عنصر جديد
+  }، و{ $to } أضيفت إلى عناصر لديك.
+sf-r-new = عناصر جديدة
+sf-r-to = أضيف إلى عناصر لديك
+sf-r-categories = فئات جديدة
+sf-r-out = لم يُضف
+sf-r-photos = الصور
+sf-photos-of = { $n } من { $total }
+sf-photos-failed = { $n ->
+    [one] لم تُرسل صورة { $names }. الخطأ { $code }
+    [two] لم تُرسل صورتان: { $names }. الخطأ { $code }
+    [few] لم تُرسل { $n } صور: { $names }. الخطأ { $code }
+    [many] لم تُرسل { $n } صورة: { $names }. الخطأ { $code }
+   *[other] لم تُرسل { $n } صورة: { $names }. الخطأ { $code }
+  }
+sf-open = فتح المخزون
+sf-undo = التراجع عن هذا الملف
+sf-undo-do = تراجع
+sf-undo-title = التراجع عن { $file }؟
+sf-undo-made = { $n ->
+    [one] العنصر الجديد
+    [two] العنصرين الجديدين
+    [few] العناصر الجديدة الـ{ $n }
+    [many] العناصر الجديدة الـ{ $n }
+   *[other] العناصر الجديدة الـ{ $n }
+  }
+sf-undo-to = { $n ->
+    [one] الكمية المضافة إلى عنصر واحد
+    [two] الكميتين المضافتين إلى عنصرين
+    [few] الكميات المضافة إلى { $n } عناصر
+    [many] الكميات المضافة إلى { $n } عنصرًا
+   *[other] الكميات المضافة إلى { $n } عنصر
+  }
+sf-undo-what = يسترجع { $what }.
+sf-undo-categories = { $n ->
+    [one] وتُحذف فئة { $names } الجديدة إن بقيت فارغة.
+   *[other] وتُحذف الفئات الجديدة { $names } إن بقيت فارغة.
+  }
+sf-stuck = لا يمكن التراجع عن هذا الملف
+sf-stuck-lent = { $n ->
+    [one] عنصر واحد من التي أضافها معار
+    [two] عنصران من التي أضافها معاران
+    [few] { $n } من العناصر التي أضافها معارة
+    [many] { $n } من العناصر التي أضافها معارة
+   *[other] { $n } من العناصر التي أضافها معارة
+  }: { $names }. يمكن التراجع بعد إرجاعها.
+sf-stuck-gone = { $n ->
+    [one] عنصر واحد من التي أضافها لم يعد في الخزانة
+    [two] عنصران من التي أضافها لم يعودا في الخزانة
+    [few] { $n } من العناصر التي أضافها لم تعد في الخزانة
+    [many] { $n } من العناصر التي أضافها لم تعد في الخزانة
+   *[other] { $n } من العناصر التي أضافها لم تعد في الخزانة
+  }: { $names }. يمكن التراجع حين تعود إليها.
+sf-ok = OK
+sf-undone = تم التراجع عن { $file }.
+sf-was-undone = تم التراجع عن هذا الملف واستُرجع ما أضافه.
+sf-not-added = لم يُضف شيء. أعد المحاولة. الخطأ { $code }
+sf-changed = تغيّر المخزون وأنت تتحقق. لم يُضف شيء؛ انظر مجددًا ثم اضغط إضافة.
+sf-page-error = لم يُحمَّل هذا الملف
+
+# The window a list exports from
+xp-export = تصدير
+xp-file = الملف
+xp-pdf = PDF
+xp-csv = CSV
+xp-what = ما يظهر
+xp-which = الصفوف
+xp-filters = التصفية
+xp-chosen = اختير { $n } من { $all }
+xp-all = اختيار الكل
+xp-none = إلغاء الكل
+xp-nothing = لا نتائج
+xp-failed = لم يُنشأ ملف PDF. أعد المحاولة
+xp-leave = المغادرة دون تصدير؟
+xp-stay = متابعة الاختيار
+leave-leave = مغادرة
+
+# P9.11 Public components
+cp-title = القطع
+cp-manage-title = القطع العامة
+cp-says = ما يملكه النادي لمشاريعك. اطلب من اللوجستيك للاستعارة.
+cp-count = { $n } في النادي
+cp-hidden = مخفية من القائمة العامة
+cp-manage = إدارة
+cp-add = أضف قطعة لا يملكها النادي
+cp-add-it = أضف
+cp-shown = تظهر في القائمة العامة
+cp-name = الاسم العام
+cp-note = ملاحظة عامة
+cp-nothing = لا قطعة باسم { $q }
+cp-nothing-body = اسأل اللوجستيك، قد يحصل النادي على واحدة.
+cp-spelling = تحقّق من الكتابة.
+cp-no-match = لا قطع مطابقة
+cp-error-title = لم تُحمَّل القطع
+cp-none = لا قطع بعد
+cp-none-body = سيظهر هنا ما يملكه النادي للمشاريع.
+cp-none-manage = تظهر عناصر المخزون هنا تلقائيًا.
+cp-offline = دون اتصال. هذه القائمة من { $at }.
+cp-not-saved = لم يُحفظ. كل ما كتبته ما زال هنا. أعد المحاولة. الخطأ { $code }

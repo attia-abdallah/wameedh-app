@@ -12,15 +12,15 @@ use wameedh_supa::logistics::{Event, Field, Happened, Item};
 use super::logistics_inventory::{
     InventoryState, InventoryTools, offline_line, one_piece, stock_cards, with_n,
 };
+use super::logistics_many::{AddMore, HowMany, count};
 use super::logistics_notice::{NoticeLine, Said};
 use super::logistics_photo::{PhotoActions, PhotoBlock, PhotoForm};
 use crate::app::Ui;
 use crate::controls::{
-    Button, ButtonKind, IconButton, Select, SelectOption, Sheet, SkeletonCard, SkeletonRow,
-    StateBlock, TextField,
+    Button, ButtonKind, IconButton, Sheet, SkeletonCard, SkeletonRow, StateBlock, TextField,
 };
 use crate::i18n::{Sentences, t};
-use crate::icons::Icon;
+use crate::icons::{Icon, IconView};
 use crate::screens::media::Thumbs;
 use crate::screens::unlock::first_name;
 use crate::shared::load::{Load, load_error};
@@ -52,6 +52,7 @@ fn event_words(lang: Lang, e: &Event, this_year: i32) -> (String, String) {
         (Happened::Back, false) => "it-ev-back-alone",
         (Happened::Pardoned, true) => "it-ev-pardoned",
         (Happened::Pardoned, false) => "it-ev-pardoned-alone",
+        (Happened::Undone, _) => "it-ev-undone",
     };
     let title = t(lang, key, Some(&a));
     let day = Day::parse(&e.on).map_or(String::new(), |d| {
@@ -76,7 +77,7 @@ fn event_words(lang: Lang, e: &Event, this_year: i32) -> (String, String) {
         None => day,
     };
     let note = match (e.kind, &e.note, e.was) {
-        (Happened::Added, Some(file), _) => {
+        (Happened::Added | Happened::Undone, Some(file), _) => {
             let mut a = FluentArgs::new();
             a.set("file", file.clone());
             Some(t(lang, "it-ev-file", Some(&a)))
@@ -115,18 +116,25 @@ fn link(value: &str) -> Option<String> {
     })
 }
 
-/// The item's own rows (R78); an address opens.
-fn own_fields(fields: &[Field]) -> Option<impl IntoView + use<>> {
+/// The item's own rows (R78), here and in the panel beside the list; an address opens.
+pub(super) fn own_fields(fields: &[Field]) -> Option<impl IntoView + use<>> {
     let rows: Vec<_> = fields
         .iter()
         .filter(|f| !f.value.is_empty())
         .map(|f| {
             let value = f.value.clone();
             let shown = match link(&value) {
-                Some(href) => view! {
-                    <a class="lg-link" href=href target="_blank" rel="noopener noreferrer"><bdi dir="ltr">{value}</bdi></a>
+                Some(href) => {
+                    // A long address breaks after a slash, not inside a name.
+                    let parts: Vec<_> = value
+                        .split_inclusive('/')
+                        .map(|p| view! { {p.to_string()}<wbr /> })
+                        .collect();
+                    view! {
+                        <a class="lg-link" href=href target="_blank" rel="noopener noreferrer"><bdi dir="ltr">{parts}</bdi></a>
+                    }
+                    .into_any()
                 }
-                .into_any(),
                 None => value.into_any(),
             };
             view! {
@@ -149,6 +157,8 @@ pub struct ItemActions {
     pub on_retry: Callback<()>,
     pub history_retry: Callback<()>,
     pub on_back: Callback<()>,
+    /// Opens the file a line of the history came from.
+    pub file: Option<Callback<String>>,
 }
 
 #[component]
@@ -165,7 +175,7 @@ pub fn ItemPage(
     form: PhotoForm,
     photo: PhotoActions,
     actions: ItemActions,
-    /// The debug pages: "photo", "menu", "writeoff" or "noreason".
+    /// The debug pages: "photo", "menu", "addmore", or the write off's ("writeoff" and on).
     #[prop(optional)]
     start: &'static str,
 ) -> impl IntoView {
@@ -193,7 +203,8 @@ pub fn ItemPage(
     let id = move || item.get_untracked();
     let photo_menu = RwSignal::new(start == "photo");
     let menu = RwSignal::new(start == "menu");
-    let writing = RwSignal::new(matches!(start, "writeoff" | "noreason"));
+    let writing = RwSignal::new(matches!(start, "writeoff" | "writeall" | "noreason"));
+    let adding = RwSignal::new(start == "addmore");
     // Only what is in the cabinet can be written off.
     let can_write = Memo::new(move |_| {
         edits.get() && found.with(|i| i.as_ref().is_some_and(|i| i.in_cabinet() > 0))
@@ -201,6 +212,12 @@ pub fn ItemPage(
     let write = Callback::new(move |_| {
         menu.set(false);
         writing.set(true);
+    });
+    let can_add =
+        Memo::new(move |_| edits.get() && tools.add_more.is_some() && found.with(Option::is_some));
+    let more = Callback::new(move |_| {
+        menu.set(false);
+        adding.set(true);
     });
     let on_item = move |go: Callback<String>| Callback::new(move |_| go.run(id()));
 
@@ -228,7 +245,16 @@ pub fn ItemPage(
             .iter()
             .map(|e| {
                 let (title, caption) = event_words(lang, e, year);
-                view! { <li><span class="t-body">{title}</span><span class="t-caption lg-copy">{caption}</span></li> }
+                let words = view! { <span class="t-body">{title}</span><span class="t-caption lg-copy">{caption}</span> };
+                match e.file.clone().zip(actions.file) {
+                    Some((file, go)) => view! {
+                        <li><button type="button" class="lg-line lg-history-file" on:click=move |_| go.run(file.clone())>
+                            <span class="lg-line-text">{words}</span><IconView icon=Icon::Chevron size=24 />
+                        </button></li>
+                    }
+                    .into_any(),
+                    None => view! { <li>{words}</li> }.into_any(),
+                }
             })
             .collect_view();
         view! { <ol class="lg-history">{rows}</ol> }.into_any()
@@ -281,6 +307,9 @@ pub fn ItemPage(
                             <div class="lg-actions">
                                 {lend}
                                 {edit}
+                                {move || can_add.get().then(|| view! {
+                                    <Button label=tr("it-add-more") kind=ButtonKind::Quiet disabled=offline on_click=more />
+                                })}
                                 {move || can_write.get().then(|| view! {
                                     <Button label=tr("it-write-off") kind=ButtonKind::Quiet disabled=offline on_click=write />
                                 })}
@@ -321,19 +350,25 @@ pub fn ItemPage(
             .into_any(),
         })
     };
+    let menu_row = move |key: &'static str, go: Callback<()>| {
+        view! {
+            <button type="button" role="menuitem" class="menu-row t-body" on:click=move |_| go.run(())>
+                <span>{tr(key)}</span>
+            </button>
+        }
+    };
     let head = if phone {
         view! {
             <nav class="lg-nav lg-nav-ends">
                 <IconButton icon=Icon::Back label=tr("go-back") on_click=actions.on_back />
-                {move || (can_write.get() && !offline.get()).then(|| view! {
+                {move || ((can_write.get() || can_add.get()) && !offline.get()).then(|| view! {
                     <span class="menu-anchor" on:keydown=move |ev| if ev.key() == "Escape" && menu.get_untracked() { ev.stop_propagation(); menu.set(false) }>
                         <IconButton icon=Icon::More label=tr("inv-more") on_click=Callback::new(move |_| menu.update(|o| *o = !*o)) />
                         <Show when=move || menu.get()>
                             <div class="menu-away" on:click=move |_| menu.set(false)></div>
                             <div class="menu md-menu lg-menu" role="menu" aria-label=tr("inv-more")>
-                                <button type="button" role="menuitem" class="menu-row t-body" on:click=move |_| write.run(())>
-                                    <span>{tr("it-write-off")}</span>
-                                </button>
+                                {move || can_add.get().then(|| menu_row("it-add-more", more))}
+                                {move || can_write.get().then(|| menu_row("it-write-off", write))}
                             </div>
                         </Show>
                     </span>
@@ -363,6 +398,7 @@ pub fn ItemPage(
             {foot}
         </div>
         <WriteOff item=found.into() open=writing on_write=actions.write_off start=start />
+        {tools.add_more.map(|go| view! { <AddMore item=found open=adding on_add=go /> })}
     }
 }
 
@@ -372,14 +408,16 @@ fn WriteOff(
     item: Signal<Option<Item>>,
     open: RwSignal<bool>,
     on_write: Callback<(u32, String)>,
-    /// The debug pages: "writeoff" has a reason typed, "noreason" was pressed without one.
+    /// The debug pages: "writeoff" has a reason typed, "writeall" asked for more than there
+    /// are too, "noreason" was pressed without one.
     start: &'static str,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
-    let n = RwSignal::new("1".to_string());
+    let n = RwSignal::new(if start == "writeall" { "30" } else { "1" }.to_string());
+    let capped = RwSignal::new(false);
     #[cfg(debug_assertions)]
-    let typed = if start == "writeoff" {
+    let typed = if matches!(start, "writeoff" | "writeall") {
         super::logistics_sample::burnt(ui.lang.get_untracked())
     } else {
         String::new()
@@ -392,20 +430,20 @@ fn WriteOff(
         let now = open.get();
         if now && was == Some(false) {
             n.set("1".into());
+            capped.set(false);
             why.set(String::new());
             tried.set(false);
         }
         now
     });
     let here = Memo::new(move |_| item.with(|i| i.as_ref().map_or(0, Item::in_cabinet)));
-    let many = Signal::derive(move || n.with(|n| n.parse::<u32>().unwrap_or(1)));
-    let options = Signal::derive(move || {
-        (1..=here.get())
-            .map(|i| SelectOption {
-                value: i.to_string(),
-                label: i.to_string(),
-            })
-            .collect::<Vec<_>>()
+    let many = Signal::derive(move || count(n));
+    let only = Signal::derive(move || {
+        if capped.get() {
+            with_n(ui.lang.get(), "ln-only-here", here.get())
+        } else {
+            String::new()
+        }
     });
     let missing = Signal::derive(move || {
         let lang = ui.lang.get();
@@ -429,7 +467,7 @@ fn WriteOff(
     });
     let go = Callback::new(move |_| {
         tried.set(true);
-        if missing.with_untracked(Option::is_none) {
+        if missing.with_untracked(Option::is_none) && many.get_untracked() > 0 {
             open.set(false);
             on_write.run((many.get_untracked(), why.get_untracked().trim().to_string()));
         }
@@ -438,10 +476,15 @@ fn WriteOff(
         <Sheet open=open title=title form=true wide=true
             actions=Box::new(move || view! {
                 <Button label=tr("give-cancel") kind=ButtonKind::Quiet on_click=Callback::new(move |_| open.set(false)) />
-                <Button label=Signal::derive(move || with_n(ui.lang.get(), "it-write-off-n", many.get()))
-                    kind=ButtonKind::Destructive on_click=go />
+                <Button label=Signal::derive(move || match many.get() {
+                    0 => t(ui.lang.get(), "it-write-off", None),
+                    n => with_n(ui.lang.get(), "it-write-off-n", n),
+                }) kind=ButtonKind::Destructive disabled=Signal::derive(move || many.get() == 0) on_click=go />
             }.into_any())>
-            <Select label=tr("it-how-many") options=options value=n />
+            <p class="t-caption">{tr("it-write-off-what")}</p>
+            <form on:submit=move |ev| { ev.prevent_default(); go.run(()) }>
+                <HowMany label=tr("it-how-many") n=n most=Signal::derive(move || Some(here.get())) capped=capped says=only />
+            </form>
             <form on:submit=move |ev| { ev.prevent_default(); go.run(()) }>
                 <TextField label=tr("it-why") value=why error=missing autocomplete="off" />
             </form>
@@ -464,6 +507,8 @@ pub fn ItemPreview(state: String) -> impl IntoView {
     let id = match state.as_str() {
         "nolent" => "MCU-003",
         "bare" => "MCU-004",
+        // Few enough to pick from a menu.
+        "writefew" => "MCU-002",
         _ => "MCU-001",
     };
     // P9.01 draws this loan without its reason; its own page has it.
@@ -485,6 +530,28 @@ pub fn ItemPreview(state: String) -> impl IntoView {
                 Some(1),
             ))
         }
+        "added" => {
+            for i in inv.items.iter_mut().filter(|i| i.id == id) {
+                i.total += 1;
+            }
+            Some((
+                Notice::Added {
+                    item: id.into(),
+                    name: "Arduino Uno".into(),
+                    n: 1,
+                    here: 13,
+                },
+                Some(1),
+            ))
+        }
+        "notadded" => Some((
+            Notice::NotAdded {
+                item: id.into(),
+                name: "Arduino Uno".into(),
+                code: "D-500".into(),
+            },
+            None,
+        )),
         "notsaved" => Some((
             Notice::NotWrittenOff {
                 item: id.into(),
@@ -508,22 +575,30 @@ pub fn ItemPreview(state: String) -> impl IntoView {
     let history = match state.as_str() {
         "historyloading" => Load::Loading,
         "historyerror" => Load::Error("D-503".into()),
+        "added" => {
+            let mut l = sample::history(lang, id);
+            l[0].kind = Happened::Added;
+            l[0].note = None;
+            Load::Ready(l)
+        }
         _ => Load::Ready(sample::history(lang, id)),
     };
     let start: &'static str = match state.as_str() {
         "photo" => "photo",
         "menu" => "menu",
-        "writeoff" => "writeoff",
+        "writeoff" | "writefew" => "writeoff",
+        "writeall" => "writeall",
+        "addmore" => "addmore",
         "noreason" => "noreason",
         _ => "",
     };
     let nothing = Callback::new(|_: ()| ());
     let with = Callback::new(|_: String| ());
-    let live = matches!(state.as_str(), "live" | "view");
     let tools = InventoryTools {
-        lend: (!live).then_some(with),
+        lend: (state != "view").then_some(with),
         edit: Some(with),
-        loan: (!live).then_some(with),
+        loan: Some(with),
+        add_more: Some(Callback::new(|_| ())),
         ..Default::default()
     };
     let photo = PhotoActions {
@@ -538,6 +613,7 @@ pub fn ItemPreview(state: String) -> impl IntoView {
         on_retry: nothing,
         history_retry: nothing,
         on_back: nothing,
+        file: Some(with),
     };
     let form = PhotoForm::new();
     let thumbs = sample::thumbs();
@@ -581,6 +657,7 @@ mod tests {
             note: Some("Burnt at the open day.".into()),
             by: Some("Ayoub Bensalem".into()),
             on: "2026-12-12".into(),
+            file: None,
         };
         let say = |a: &str, b: &str| (a.to_string(), b.to_string());
         assert_eq!(
@@ -608,6 +685,8 @@ mod tests {
             words(Lang::En, &e),
             say("Added, 1", "From the file stock-2026.xlsx. Sat 12 Dec")
         );
+        e.kind = Happened::Undone;
+        assert_eq!(words(Lang::En, &e).0, "Taken out again with its file, 1");
         e.kind = Happened::Counted;
         e.note = None;
         e.was = Some(3);

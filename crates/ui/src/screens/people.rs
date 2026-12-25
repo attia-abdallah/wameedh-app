@@ -18,7 +18,7 @@ use crate::controls::{
 };
 use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
-use crate::screens::shell::InboxBell;
+use crate::screens::shell::{InboxBell, PanelClose};
 
 /// What the list has.
 #[derive(Clone, Debug, PartialEq)]
@@ -644,7 +644,8 @@ pub fn People(
         // A same-ID account shows the message and its actions first (415:92930).
         if pair {
             view! {
-                <aside class="people-inspector">
+                <aside class="people-inspector panel-closes">
+                    <PanelClose on_close=Callback::new(move |_| picked.set(None)) />
                     <h2 class="people-who t-title">{p.full_name.clone()}</h2>
                     <p class="people-line t-body">{line}</p>
                     {pair_message}
@@ -655,7 +656,8 @@ pub fn People(
             .into_any()
         } else {
             view! {
-                <aside class="people-inspector">
+                <aside class="people-inspector panel-closes">
+                    <PanelClose on_close=Callback::new(move |_| picked.set(None)) />
                     <h2 class="people-who t-title">{p.full_name.clone()}</h2>
                     <p class="people-line t-body">{line}</p>
                     {card_view}

@@ -13,6 +13,14 @@ You are working with abdallah on **Wameedh**, the app of the Wameedh Scientific 
 - **Themes:** Night per screen; Frostlight once per phase.
 - Screenshots come from `tools/shot.mjs`, which draws the page at exactly the asked size (a phone at 393 wide, nothing around it; headless Edge alone can't go under about 490 wide, which shifted right-to-left sheets).
 
+**When each check runs (abdallah, 25 Dec: faster, and no check dropped; a check fails by itself, nothing waits for somebody's eye):**
+- **While building:** lint, app tests, design rules, and only the database tests about the change (`python tools/db-tests.py <words>`).
+- **Per feature:** the click test on the pages that changed (`node tools/walk.mjs <site> <out> --only place,place`), and a few pages that use whatever shared code changed (`controls/`, `shared/`, common styles, `app.rs`). Collect all the fixes first, then photograph the changed pages once and compare them with Figma.
+- **Once per push, on the merged code:** the full click test and every database test. Never the same test twice on the same code: after a fix, rerun what failed and what the fix touches. Agents don't run the full ones on their branches.
+- **GitHub:** the merged code goes to the branch `test/next` first. Nothing reaches main, goes live or changes the real database until everything passed there. Two finished features that don't touch each other are merged and tested together.
+- **The PC:** one heavy job at a time over all sessions (a build, a photo run, a click test), through the build lock.
+- **Agents** merge the latest main into their branch after every merge.
+
 - `design/`: the signed-off Figma design. `design/README.md` has the file link, how it is organised, and how to export it; `design/figma/Wameedh app.fig` is the whole file (29 MB, saved 9 Dec; open it in Figma with Import); `design/screens/` holds the exported screens; `design/stand-in-photos/` holds the generated pictures used only in the mockups.
 
 - `docs/your-vision.md`: what the app does. Every feature, every decision, the open questions (section 20), abdallah's original draft and the external review word for word.
