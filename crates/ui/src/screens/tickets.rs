@@ -142,7 +142,7 @@ fn TicketCard(
                     touched.set(true);
                     large.update(|l| *l = !*l);
                 }>
-                <span class="card-qr" inner_html=move || number.with(|n| qr_svg(n))></span>
+                <span class="card-qr" inner_html=move || qr_svg(&account.qr().unwrap_or_else(|| number.get()))></span>
             </button>
         }
     };
@@ -384,6 +384,7 @@ pub fn TicketsPreview(one: bool, state: String) -> impl IntoView {
         account.card.set(Some(wameedh_supa::card::MyCard {
             member: true,
             card: Some("W-0142".into()),
+            code: None,
             since: "2025-10-01".into(),
             titles: vec![],
         }));

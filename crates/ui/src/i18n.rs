@@ -160,6 +160,10 @@ mod tests {
                     "t(lang, \"",
                 ] {
                     for (at, _) in text.match_indices(opener) {
+                        // The end of another name, as in push_str(.
+                        if text[..at].ends_with(|c: char| c.is_alphanumeric() || c == '_') {
+                            continue;
+                        }
                         let rest = &text[at + opener.len()..];
                         let key = &rest[..rest.find('"').unwrap_or(0)];
                         if !key.is_empty() && !known.contains(key) {

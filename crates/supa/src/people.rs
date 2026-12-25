@@ -28,6 +28,9 @@ pub struct MyPowers {
     /// Reads or writes a group of contacts, or was shared one: Contacts shows, power or not.
     #[serde(default)]
     pub contacts: bool,
+    /// Powers held for some workshop only: what they open shows too, with that workshop in it.
+    #[serde(default)]
+    pub some: Vec<String>,
     #[serde(default)]
     pub powers: BTreeMap<String, Parts>,
 }
@@ -49,11 +52,16 @@ impl MyPowers {
         let p = self.get(key);
         p.view || p.edit
     }
+    /// Holds it club-wide or for some workshop.
+    pub fn sees_somewhere(&self, key: &str) -> bool {
+        self.sees(key) || self.some.iter().any(|k| k == key)
+    }
     /// Holds at least one part of one power, or a ticket: Manage appears.
     pub fn any(&self) -> bool {
         self.app_admin
             || self.asked
             || self.contacts
+            || !self.some.is_empty()
             || self.powers.values().any(|p| p.view || p.edit)
     }
     /// May open People: sees people, or gives titles and powers (same rule as the

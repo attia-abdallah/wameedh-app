@@ -487,6 +487,7 @@ pub fn me(ui: Ui, account: Account, state: String, is_card: bool) -> AnyView {
                 .set((state != "loading").then(|| wameedh_supa::card::MyCard {
                     member: true,
                     card: Some("W-0142".into()),
+                    code: None,
                     since: "2025-10-01".into(),
                     titles: vec![wameedh_supa::card::CardTitle {
                         name: "Media team".into(),

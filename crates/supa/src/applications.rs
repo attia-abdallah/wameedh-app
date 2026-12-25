@@ -80,6 +80,9 @@ pub struct Applicant {
     /// Finished workshops they were accepted to, latest first.
     #[serde(default)]
     pub before: Vec<String>,
+    /// The same, with whether they came. Empty from a server that doesn't say it yet.
+    #[serde(default)]
+    pub past: Vec<Past>,
     /// The files among the answers: id, then name.
     #[serde(default)]
     pub files: HashMap<String, String>,
@@ -88,6 +91,19 @@ pub struct Applicant {
     /// Question id, then the answer as the form saved it.
     #[serde(default)]
     pub answers: HashMap<String, Value>,
+}
+
+/// A finished workshop someone was accepted to.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Past {
+    pub name: String,
+    pub year: Option<i32>,
+    /// Sessions where attendance was taken; 0 when nobody can say if they came.
+    pub held: u32,
+    pub came: u32,
+    /// Absent with a reason.
+    pub justified: u32,
 }
 
 fn held() -> bool {

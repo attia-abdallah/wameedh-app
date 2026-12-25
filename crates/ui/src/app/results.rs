@@ -23,6 +23,8 @@ pub struct Section {
     pub open_for: Callback<Option<String>>,
     /// Decisions were made in a workshop: told at once when its results aren't held.
     pub decided: Callback<(String, Vec<String>)>,
+    /// Sends the emails that wait: whose workshop, and how many.
+    pub emails: Callback<(String, u32)>,
     pub screen: Screen,
 }
 
@@ -400,6 +402,7 @@ pub fn start(nav: Nav) -> Section {
         open,
         open_for,
         decided,
+        emails: Callback::new(move |(w, n)| empty_queue(w, n)),
         screen,
     }
 }

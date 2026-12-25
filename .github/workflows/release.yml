@@ -92,6 +92,8 @@ jobs:
         run: cargo tauri android init --ci
       - name: App icons from the identity
         run: python3 tools/android-icons.py src-tauri/gen/android
+      - name: The camera, for the scanner
+        run: python3 tools/android-camera.py src-tauri/gen/android
       - name: Build the APK (64-bit phones)
         run: cargo tauri android build --apk --target aarch64 --ci
       - name: Sign the APK

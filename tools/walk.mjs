@@ -77,7 +77,7 @@ const ANSWERS = {
   workshop_reminders: { id: 'w1', name: w.name, may_edit: true, day: true, hour: true, reaches: 3, next: { session: 's1', n: 1, day: '2026-12-08', starts: '14:00', day_at: '2026-12-07T14:00', hour_at: '2026-12-08T13:00' } },
   workshop_team: { id: 'w1', name: w.name, may_edit: true, may_empower: true, groups: [{ id: 'g1', name: 'A' }], sessions: [{ id: 's1' }, { id: 's2' }], powers: [{ key: 'attendance', name: { en: 'Attendance', fr: 'Présences', ar: 'الحضور' } }], people: [{ id: 'u4', name: 'Amina Belkacem', role: 'instructor', groups: ['g1'], powers: { attendance: { view: true, edit: true } }, empower: true }] },
   workshop_answers: { id: 'w1', name: w.name, today: '2026-12-07', seats: 24, may_edit: true, sessions: 2, accepted: 3, session: { id: 's1', n: 1, day: '2026-12-08', starts: '14:00', reminded: true }, coming: 1, silent: 1, cant: [{ application: 'a1', name: 'Mahdi Haddad', note: 'Exam' }], waiting: [{ application: 'a2', name: 'Sara Meziane', place: 1 }, { application: 'a3', name: 'Imane Cherif', place: 2 }] },
-  free_seat: { offered: 'Sara Meziane', until: '2026-12-08T02:00', hours: 12, waiting: true }, let_in: null,
+  free_seat: { waiting: true }, let_in: { accepted: 4, seats: 24, emails: { waiting: 0, later: 0, sent: 1, failed: 0 } },
   workshop_activity: { id: 'w1', name: w.name, today: '2026-12-07', next: null, entries: [{ id: '1', kind: 'published', at: '2026-12-07T10:00', by: 'Rayan Haddad' }] },
   people_emails_sent: [{ id: 'e1', subject: 'Groups are out', body: 'Group A is in A103.', told: 'accepted (3)', people: 3, by: 'Rayan Haddad', at: '2026-12-07 18:20', emails: { waiting: 0, later: 0, sent: 2, failed: 1 } }],
   email_people: { id: 'e2', people: 2 }, retry_people_email: null,
@@ -249,6 +249,7 @@ if (!earlier && existsSync(part)) {
 const save = () => { if (!earlier) writeFileSync(part, JSON.stringify({ steps, spread, seen: [...seen], queue: [...queue, ...doing] })); };
 const edges = few || Math.max(1, cpus().length - 2);
 const again = new Set(), wrong = {};
+const FROZEN = 30000;
 async function browser(k, tries = 3) {
   const profile = mkdtempSync(join(tmpdir(), 'wam-walk-'));
   const edge = spawn(process.platform === 'win32' ? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' : 'microsoft-edge', ['--headless=new', '--disable-gpu', '--hide-scrollbars',
@@ -267,8 +268,12 @@ async function browser(k, tries = 3) {
     if (m.method === 'Runtime.exceptionThrown') panics.push(String(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text).split('\n')[0]);
     if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') panics.push(String(m.params.args[0]?.value).split('\n')[0].replace(/[\w\\/.-]+\.rs:\d+:\d+/g, '(code)'));
     waiting.get(m.id)?.(m.result ?? {}); waiting.delete(m.id); });
-  const send = (method, params = {}) => new Promise((r) => { waiting.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
+  // A page in an endless loop never answers: it is named, and its browser replaced.
+  const send = (method, params = {}) => new Promise((r, no) => {
+    const mine = ++id, late = setTimeout(() => { waiting.delete(mine); no(new Error('frozen')); }, FROZEN);
+    waiting.set(mine, (v) => { clearTimeout(late); r(v); }); ws.send(JSON.stringify({ id: mine, method, params })); });
   const ask = async (expression) => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result?.value;
+  const close = async () => { ws.close(); edge.kill(); await sleep(400); try { rmSync(profile, { recursive: true, force: true }); } catch {} };
   await send('Page.enable'); await send('Runtime.enable');
   await send('Page.addScriptToEvaluateOnNewDocument', { source: PAGE });
   const settled = async () => { let was, same = 0;
@@ -283,6 +288,7 @@ async function browser(k, tries = 3) {
     working++; doing.add(key);
     const [view, place, ...presses] = key.split(' ');
     const phone = view === 'phone';
+    try {
     await send('Emulation.setDeviceMetricsOverride', { width: phone ? 393 : 1440, height: phone ? 852 : 900, deviceScaleFactor: 1, mobile: false });
     panics = [];
     await send('Page.navigate', { url: base + place });
@@ -300,10 +306,17 @@ async function browser(k, tries = 3) {
       queue.unshift(...now.things.map((_, i) => `${key} ${i}`).reverse());
     }
     if (Object.keys(steps).length % 100 === 0) { process.stderr.write(`${Object.keys(steps).length} steps\n`); doing.delete(key); save(); }
+    } catch (e) {
+      if (e.message !== 'frozen') throw e;
+      steps[key] = { calm: false, reached: true, frozen: true, panics: [] };
+      process.stderr.write(`frozen: ${key}\n`);
+      working--; doing.delete(key);
+      await close();
+      return browser(k);
+    }
     working--; doing.delete(key);
   }
-  ws.close(); edge.kill(); await sleep(400);
-  try { rmSync(profile, { recursive: true, force: true }); } catch {}
+  await close();
 }
 const walk = (n) => Promise.all(Array.from({ length: n }, (_, k) => browser(k)));
 await walk(edges);
@@ -337,7 +350,8 @@ if (!earlier) {
   list('Errors in the console', [...errors].map(([e, keys]) => `${e}  <- ${keys.length} times, first ${keys[0]}`));
   list('An address opened another page', first.filter((k) => steps[k] && steps[k].at !== (MOVES[k] ?? `/${k.split(' ')[1]}`)).map((k) => `${k} -> ${steps[k].at}`));
   if (!all.some(([, s]) => s.asked?.length)) list('The server was never asked anything', ['is the app signed in, and built with WAMEEDH_SUPABASE_URL?']);
-  list('Never settled', all.filter(([, s]) => !s.calm).map(([k]) => k));
+  list('The page froze (an endless loop)', all.filter(([, s]) => s.frozen).map(([k]) => k));
+  list('Never settled', all.filter(([, s]) => !s.calm && !s.frozen).map(([k]) => k));
   list('A button that was there is gone', all.filter(([, s]) => s.calm && !s.reached).map(([k]) => k));
   list('No sample answer for (add it to ANSWERS)', [...new Set(all.flatMap(([, s]) => s.unknown ?? []))]);
 }

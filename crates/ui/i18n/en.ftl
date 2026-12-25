@@ -1478,7 +1478,7 @@ ap-error = The questions didn’t load
 ap-sent = Application sent
 ap-sent-body = The organisers read every application. You get a note in Inbox and by email when they answer.
 ap-waiting = You’re on the waiting list
-ap-waiting-body = If a seat frees up, you get a note in Inbox and by email.
+ap-waiting-body = If you get a seat, you get a note in Inbox and by email.
 ap-see = See my application
 ap-one-tap = No questions for this one. The organisers read every application.
 ap-sessions = Sessions
@@ -1500,7 +1500,7 @@ st-declined = Not this time
 st-withdrawn = Withdrawn
 st-withdraw = Withdraw my application
 st-withdraw-title = Withdraw your application?
-st-withdraw-body = Your seat goes to the next person. You can apply again while applications are open.
+st-withdraw-body = You lose your place. You can apply again while applications are open.
 st-withdraw-yes = Withdraw
 st-withdraw-failed = It didn’t withdraw. Your application is still in. Error { $code }
 st-withdrawn-until = Withdrawn. You can apply again until { $day }
@@ -2845,6 +2845,494 @@ gr-mentor = Mentor
 gr-other-mentor = Someone else
 gr-people = People
 gr-people-help = Shuffle fills it up to this number.
+
+## P4.01 Certificate design
+cd-title = Certificate design
+cd-standard = Standard
+cd-own = Our own design
+cd-save = Save
+cd-preview = Preview with
+cd-longest = The longest name
+cd-arabic = In Arabic
+cd-picture = A certificate for { $name }
+cd-replace = Replace
+cd-keep = Keep the one there
+cd-a4 = A4
+cd-mb = { $n } MB
+cd-kb = { $n } KB
+cd-name = Name field
+cd-text = Text zone
+cd-image = Image zone
+cd-code = Code
+cd-workshop-line = Workshop line
+cd-line-1 = Line 1
+cd-line-2 = Line 2, only when long
+cd-font = Font
+cd-font-style = Style
+cd-upload-font = Upload a font
+cd-upload-font-line = TTF, OTF or WOFF. Saved for every certificate
+cd-bundled = Bundled
+cd-font-by = Uploaded by { $by }, { $n ->
+    [one] 1 style
+   *[other] { $n } styles
+}
+cd-font-styles = { $n ->
+    [one] 1 style
+   *[other] { $n } styles
+}
+cd-size = Size
+cd-colour = Colour
+cd-type-size = Type a size
+cd-type-percent = Type a number
+cd-type-colour = Type a colour, #F4F4EF
+cd-align = Where the words stand
+cd-start = Start
+cd-centre = Centre
+cd-end = End
+cd-long = When the name is too long
+cd-long-two = Line 2
+cd-long-shrink = Shrink
+cd-long-both = Line 2, then shrink
+cd-between-lines = Space between lines
+cd-smallest = Smallest size
+cd-others = Other zones
+cd-add-text = Add a text zone
+cd-add-image = Add an image zone
+cd-remove = Remove this zone
+cd-new-text = Your text
+cd-text-label = Text
+cd-insert = Insert a field
+cd-fields = Fields: {"{first name}, {name}, {workshop}, {month}, {role}, {team}, {president}"}. Select words to style them
+cd-field-first-name = First name
+cd-field-name = Name
+cd-field-workshop = Workshop
+cd-field-month = Month
+cd-field-role = Role
+cd-field-team = Team
+cd-field-president = President
+cd-spacing = Letter spacing
+cd-spacing-short = Spacing
+cd-line-height = Line height
+cd-style = Style of the words
+cd-bold = Bold
+cd-italic = Italic
+cd-underline = Underline
+cd-drop = Drop the design here
+cd-drop-line = PDF, PNG, JPG or SVG, A4, up to 20 MB
+cd-choose = Choose a file
+cd-uploading = Uploading { $name }
+cd-of = { $done } of { $all }
+cd-wrong-kind = { $name } can’t be used. Export it as PDF, PNG, JPG or SVG. Error F-415
+cd-too-large = This file is { $size }. The limit is 20 MB. Error F-413
+cd-not-a4 = This design is { $w } × { $h }, not A4. It would be stretched. Error F-422
+cd-stopped = The upload stopped. Check your connection and try again. Error F-500
+cd-fit = Fit it inside A4
+cd-upload-another = Upload another
+cd-place = Place the name and QR
+cd-landscape = A4 landscape, { $w } × { $h } px, { $size }
+cd-inside-a4 = Whole inside A4, { $w } × { $h } px, { $size }
+cd-not-saved = That didn’t work. Your changes are still here. Error { $code }
+cd-error = The certificate design didn’t load
+cd-none = No design yet
+cd-none-line = This workshop’s own design hasn’t been uploaded.
+cd-p-name = Name
+cd-p-file = Design file
+cd-p-long = Long names
+cd-p-two = Two lines
+cd-p-both = Two lines, then shrink
+cd-p-zones = Zones
+cd-before = Use one uploaded before
+cd-also = Also used by { $what }. What changes here changes there too
+cd-on-pc = Edit on a computer
+
+## P4.10 Certificates, designs
+cs-upload = Upload a design
+cs-new = New design
+cs-name = Name of the design
+cs-by = Uploaded by { $by }, { $day }
+cs-uploaded = Uploaded { $day }
+cs-used-one = Used by { $what }
+cs-used = Used by { $n ->
+    [one] 1 workshop
+   *[other] { $n } workshops
+}
+cs-error = The designs didn’t load
+
+## P2.06 Scanner, P2.07 Check in by hand, P2.08 Attendance
+dr-head = { $name }, session { $n }. { $in } of { $all } in
+dr-of = { $n } of { $seats }
+dr-accepted = Accepted
+dr-not-accepted = Not accepted
+dr-in = Checked in, { $time }
+dr-already = Already checked in at { $time }
+dr-not-in-workshop = Not accepted to this workshop.
+dr-place = They’re { $place } on the waiting list.
+dr-other-group = In { $group }, not this one.
+dr-saved = Saved on this phone. { $n ->
+    [one] 1 check-in
+   *[other] { $n } check-ins
+} waiting to send.
+dr-saved-pc = Saved on this computer. { $n ->
+    [one] 1 check-in
+   *[other] { $n } check-ins
+} waiting to send.
+dr-unknown = Not a Wameedh member QR
+dr-unknown-body = Error Q-400
+dr-member = A Wameedh member
+dr-not-listed = Not on the accepted list this device has. Without a connection, their name can’t be checked.
+dr-not-listed-at = Not on the accepted list saved at { $time }. Without a connection, their name can’t be checked.
+dr-anyway = Let them in anyway
+dr-here-today = Check in here, for today
+dr-move = Move to group { $name }
+dr-point = Point at a member QR
+dr-hold = Hold a member QR up to the camera
+dr-or-type = You can also type a code or pick from the list.
+dr-or-hand = Or check in by hand.
+dr-blocked-phone = Allow it in your phone’s settings, then try again. Or type a code, or pick from the list.
+dr-blocked-pc = Allow it in this computer’s camera settings, then try again. Or check in by hand.
+dr-missing-phone = Another app may be using it. Type a code, or pick from the list. Error Q-503
+dr-missing-pc = Connect a webcam, or check in by hand. Error Q-503
+dr-type = Type a code
+dr-list = Accepted list
+dr-by-hand = Check in by hand
+dr-scan-title = Scan with the camera
+dr-scan-pc = Scan with this computer’s camera
+dr-options = More for check-in
+dr-number = Member number
+dr-number-help = On their card, under the QR: W-0142
+dr-check-in = Check in
+dr-check-in-who = Check in { $name }
+dr-reason = Reason, optional
+dr-reason-sample = Phone battery dead
+dr-done = { $name } is checked in, { $time }
+dr-search = Name, member number, student ID or phone
+dr-no-match = No one matches “{ $words }”
+dr-no-match-body = Check the spelling, or search by student ID or phone.
+dr-no-match-offline = Check the spelling. Offline, only the accepted list is searched, by name, username or member number.
+dr-offline-at = You’re offline. Searching the accepted list saved at { $time }. Check-ins sync when you’re back
+dr-offline = You’re offline. Searching the accepted list. Check-ins sync when you’re back
+dr-nobody = Nobody is accepted yet
+dr-nobody-body = The people you accept in Applications show here.
+dr-loading = Reading the accepted list
+dr-error = The accepted list didn’t load
+dr-no-session = No session yet
+dr-no-session-body = Add one in Edit the workshop, then check people in here.
+dr-which-group = Which group are you at the door of?
+dr-any-group = Everyone
+dr-any-group-body = One door for all the groups
+dr-change-group = Change the group
+dr-to-sync = { $n ->
+    [one] 1 change waiting to sync. It sends
+   *[other] { $n } changes waiting to sync. They send
+} when you’re back online.
+dr-not-sent = { $n ->
+    [one] 1 change isn’t saved yet. It’s
+   *[other] { $n } changes aren’t saved yet. They’re
+} kept on this device. Error { $code }
+dr-attendance = Attendance
+dr-attendance-error = Attendance didn’t load
+dr-session = Session { $n }
+dr-sessions = Sessions
+dr-present = Present
+dr-absent = Absent
+dr-justified = Justified
+dr-justified-absence = Justified absence
+dr-awaited = Not in yet
+dr-let-in = Let in at the door
+dr-because = { $what }: { $reason }
+dr-clear = Take back what’s marked
+dr-n-present = { $n } present
+dr-n-absent = { $n } absent
+dr-n-justified = { $n } justified
+dr-n-awaited = { $n } not in yet
+dr-starts-at = Session { $n } starts { $day } at { $time }
+dr-starts = Session { $n } is on { $day }
+dr-starts-body = Attendance fills in from check-ins as people arrive.
+dr-export = Export PDF or CSV
+dr-col-name = Name
+dr-col-group = Group
+dr-today = today
+dr-tomorrow = tomorrow
+dr-list-error = Check-in didn’t load
+dr-list-none = No workshop to check people in to
+dr-list-none-body = A posted workshop with a date shows here.
+mw-came = Session { $n }: { $present } present
+mw-came-none = Nothing yet
+
+# P2.09 Message to the people of a workshop
+wms-title = Message
+wms-row = Message the participants
+wms-to = To
+wms-accepted = All accepted ({ $n })
+wms-present = Checked in ({ $n })
+wms-not-yet = Accepted, not checked in yet ({ $n })
+wms-person = One person
+wms-who = Who
+wms-find = Name
+wms-body = Message
+wms-write = Write the message
+wms-send = Send
+wms-send-n = { $n ->
+    [one] Send to 1 person
+   *[other] Send to { $n } people
+}
+wms-sent-n = { $n ->
+    [one] Sent to 1 person, in their Inbox
+   *[other] Sent to { $n } people, in their Inbox
+}
+wms-not-sent = The message wasn’t sent. It’s still here. Try again. Error { $code }
+wms-nobody = Nobody is in this group right now. Pick another
+wms-untold = { $n ->
+    [one] 1 accepted person isn’t counted: their result wasn’t sent yet
+   *[other] { $n } accepted people aren’t counted: their results weren’t sent yet
+}
+wms-sent = Sent
+wms-none = No message was sent yet.
+wms-to-accepted = To all accepted
+wms-to-present = To those checked in
+wms-to-not-yet = To those not checked in yet
+wms-to-one = To { $name }
+wms-to-gone = To one person
+wms-reached = { $n ->
+    [one] Reached 1 person
+   *[other] Reached { $n } people
+}
+wms-by = Sent by { $name }
+wms-error = The messages didn’t load
+
+rm-title = Reminders
+rm-day = A day before each session
+rm-hour = An hour before each session
+rm-line-both = A day and an hour before each session
+rm-line-day = A day before each session
+rm-line-hour = An hour before each session
+rm-line-none = None by itself
+rm-next = Next
+rm-both = { $first } and { $second }
+rm-none = No reminder left before it
+rm-now = Send a reminder now
+rm-over = No session is left.
+rm-nobody = Nobody is expected at this session yet.
+rm-sent = { $n ->
+    [one] Reminder sent to 1 person for session { $session }
+   *[other] Reminder sent to { $n } people for session { $session }
+}
+rm-not-sent = The reminder wasn’t sent. Try again. Error { $code }
+rm-not-changed = That wasn’t saved. Try again. Error { $code }
+rm-error = The reminders didn’t load
+rm-sheet = Reminder
+rm-sheet-error = The reminder didn’t load
+rm-title-at = { $name }, { $day } at { $time }
+rm-in = Session { $n } in { $room }.
+rm-coming = I’ll be there
+rm-cant = I can’t come
+rm-note = Note for the organisers, optional
+rm-thanks = Thanks. The organisers see you’re coming.
+rm-sorry = Thanks. The organisers see you can’t come.
+rm-change = Change my answer
+rm-waits = You’re offline. Your answer sends when you’re back
+rm-not-saved = Your answer wasn’t saved. Try again. Error { $code }
+rm-too-late = This session has started.
+
+tm-title = Workshop team
+tm-count = { $n ->
+    [0] Nobody yet
+    [one] 1 person
+   *[other] { $n } people
+}
+tm-lead-in = { $name }. Add by username, email or phone.
+tm-lead-in-view = { $name }
+tm-row = { $name }. { $part }
+tm-and = { $first } and { $last }
+tm-lead = Lead
+tm-lead-line = Has every power of this workshop, and gives them to the others
+tm-instructor = Instructor
+tm-instructor-in = instructor
+tm-instructor-of = { $n ->
+    [one] Instructor of group { $groups }
+   *[other] Instructor of groups { $groups }
+}
+tm-instructor-of-in = { $n ->
+    [one] instructor of group { $groups }
+   *[other] instructor of groups { $groups }
+}
+tm-teacher = Teacher
+tm-teacher-in = teacher
+tm-organiser = Organiser
+tm-organiser-in = organiser
+tm-volunteer = Volunteer
+tm-volunteer-in = volunteer
+tm-sessions = { $n ->
+    [one] session { $sessions }
+   *[other] sessions { $sessions }
+}
+tm-mentor = { $n ->
+    [one] Mentor of team { $teams }
+   *[other] Mentor of teams { $teams }
+}
+tm-mentor-in = { $n ->
+    [one] mentor of team { $teams }
+   *[other] mentor of teams { $teams }
+}
+tm-all-powers = All workshop powers
+tm-view-only = { $power } (view only)
+tm-add = Add someone
+tm-add-yes = Add
+tm-who = Username, email or phone
+tm-part = What they are
+tm-no-part = Nothing in particular
+tm-own = Something else
+tm-own-words = In your words
+tm-groups = Groups
+tm-all-groups = All the groups
+tm-all-sessions = All the sessions
+tm-powers = Powers for this workshop
+tm-no-empower = Their powers are given by the workshop’s lead or the app admin.
+tm-remove = Remove from the team
+tm-remove-ask = Remove { $name } from the team?
+tm-remove-body = { $name } loses their powers for { $workshop }.
+tm-remove-mentor = { $name } loses their powers for { $workshop }. The team they mentor has no mentor until you pick someone.
+tm-remove-yes = Remove
+tm-not-saved = That didn’t save. Nothing changed. Try again. Error { $code }
+tm-error = The team didn’t load
+tm-none = Nobody is on the team yet
+tm-none-body = Add who teaches, organises or helps at the door.
+
+act-title = Activity
+act-none = Nothing yet
+act-none-body = Changes to this workshop show here: decisions, attendance, team and certificates.
+act-error = Activity didn’t load
+act-older = Show older
+act-older-error = The older ones didn’t load. Try again. Error { $code }
+act-app = The app
+act-people = { $n ->
+    [one] 1 person
+   *[other] { $n } people
+}
+act-published = { $by } published the workshop
+act-archived = { $by } archived the workshop
+act-unarchived = { $by } brought the workshop back from the archive
+act-changed = { $by } changed { $parts }
+act-part-name = the name
+act-part-words = the description
+act-part-picture = the picture
+act-part-audience = the audience
+act-part-room = the usual room
+act-part-seats = the seats
+act-part-closing = when applications close
+act-part-reminders = the reminders
+act-part-other = the workshop
+act-session-added = { $by } added session { $n }
+act-session-removed = { $by } removed session { $n }
+act-session-moved = { $by } moved session { $n } to { $place }
+act-session-changed = { $by } changed session { $n }
+act-accepted = { $by } accepted { $who }
+act-waiting = { $by } put { $who } on the waiting list
+act-declined = { $by } declined { $who }
+act-applicant-added = { $by } added { $who } to the applications
+act-results-sent = { $by } sent the results to { $who }
+act-present = { $by } marked { $who } present in session { $n }
+act-absent = { $by } marked { $who } absent in session { $n }
+act-justified = { $by } marked { $who } absent with a reason in session { $n }
+act-unmarked = { $by } cleared the attendance of { $who } in session { $n }
+act-message = { $by } sent a message to { $who }
+act-reminder = { $by } sent a reminder of session { $n } to { $who }
+act-design = { $by } changed the certificate design
+act-team-added = { $by } added { $who } to the team
+act-team-removed = { $by } removed { $who } from the team
+act-team-leads = { $by } made { $who } the lead
+act-team-led = { $by } took the lead from { $who }
+act-team-changed = { $by } changed what { $who } does in the team
+act-team-powers = { $by } changed the powers of { $who }
+act-email = { $by } sent an email to { $who }
+
+em-title = Email
+em-from = From
+em-by-filter = By filter: { $filter } ({ $n })
+em-selected = { $n } selected in Applications
+em-selected-names = { $n } selected in Applications: { $names }
+em-first-name = Start with each person’s first name
+em-first-name-line = “Hello Amina,” instead of “Hello,”
+em-no-subject = Write a subject
+em-nobody = Nobody is selected. Pick people or a filter in the list first
+em-send = Send
+em-send-n = { $n ->
+    [one] Send 1 email
+   *[other] Send { $n } emails
+}
+em-sent-n = { $n ->
+    [one] Sent to 1 person.
+   *[other] Sent to { $n } people, one email each.
+}
+em-going = Sending: { $n } of { $all }. Leaving this page doesn’t stop them
+em-to-line = To: { $to }
+em-refused = { $n ->
+    [one] 1 email wasn’t sent. Error N-500
+   *[other] { $n } emails weren’t sent. Error N-500
+}
+em-later = { $n ->
+    [one] Gmail’s daily limit is reached. 1 email is waiting and goes out in the morning. Error N-500
+   *[other] Gmail’s daily limit is reached. { $n } emails are waiting and go out in the morning. Error N-500
+}
+em-waiting = { $n ->
+    [one] 1 email left to send
+   *[other] { $n } emails left to send
+}
+em-again = Send them again
+em-not-sent = The emails weren’t sent. Try again. Error { $code }
+em-stopped = Some emails haven’t gone yet. They go out in the morning. Error { $code }
+em-error = What was sent didn’t load
+em-these = Email these { $n }
+em-attach = Attach a file
+em-file-wait = The file is still uploading. Send once it’s there
+em-with-file = File: { $name }
+# P2.12 Who's coming
+wc-title = Who’s coming
+wc-cant = Can’t come
+wc-waiting = Waiting list
+wc-free = Free the seat
+wc-let-in = Let in
+wc-n-coming = { $n } coming
+wc-n-cant = { $n } can’t
+wc-n-silent = { $n } didn’t answer
+wc-goes-today = Reminders go out at { $time } today
+wc-goes = Reminders go out { $day } at { $time }
+wc-no-reminder = No reminder is left before the next session
+wc-none = No answers yet
+wc-none-body = They come in after the reminder, one day before.
+wc-none-any = They come in after a reminder.
+wc-free-title = Free the seat of { $name }?
+wc-free-body = { $n ->
+    [one] They lose their place in the workshop, and get a note in Inbox.
+   *[other] They lose their place in all { $n } sessions, and get a note in Inbox.
+}
+wc-free-next = You choose who gets it from the waiting list.
+wc-free-nobody = Nobody is on the waiting list.
+wc-freed = Seat freed. Choose who gets it from the waiting list
+wc-freeing = The seat of { $name } is free.
+wc-letting = { $name } gets a seat.
+wc-seats-free = { $n ->
+    [one] 1 seat is free
+   *[other] { $n } seats are free
+}
+wc-freed-nobody = Seat freed. Nobody is on the waiting list
+wc-in = { $name } is in, and got a note in Inbox and an email
+wc-in-over = { $name } is in, and got a note in Inbox and an email. { $accepted } are accepted for { $seats } seats
+wc-not-freed = The seat of { $name } wasn’t freed. Try again. Error { $code }
+wc-not-in = { $name } wasn’t let in. Try again. Error { $code }
+wc-error = The answers didn’t load
+st-freed = Your seat was freed
+st-freed-body = You couldn’t come, so it’s open to someone else.
+act-seat-freed = { $by } freed the seat of { $who }
+act-let-in = { $by } let { $who } in from the waiting list
+apl-past-came = { $name }: came to { $came } of { $held }
+apl-past-absent = { $name }: accepted, absent
+apl-past-justified = { $name }: accepted, absent with a reason
+apl-never-came = { $n ->
+    [one] Accepted once in { $year }, didn’t come
+    [2] Accepted twice in { $year }, came to neither
+   *[other] Accepted { $n } times in { $year }, came to none
+}
 
 # P7.09 Timetables and the year calendar
 tt-calendar = Year calendar

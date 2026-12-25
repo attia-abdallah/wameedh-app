@@ -2,7 +2,7 @@
 //! address and its app password live only in Vercel's environment as `SMTP_USER` and
 //! `SMTP_PASSWORD`, pasted there by abdallah; without them nothing is sent.
 
-use lettre::message::{Mailbox, MultiPart, header::ContentType};
+use lettre::message::{Attachment, Mailbox, MultiPart, header::ContentType};
 use lettre::transport::smtp::authentication::Credentials;
 use lettre::{AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor};
 
@@ -27,7 +27,7 @@ pub fn deleted_text(lang: &str) -> (&'static str, &'static str) {
 /// Sends the P0.21 copy; false when Gmail isn't set up or the send failed.
 pub async fn send_deleted(to: &str, lang: &str) -> bool {
     let (subject, body) = deleted_text(lang);
-    send(to, subject, body, None).await
+    send(to, subject, body, None, None).await
 }
 
 /// The P0.21 code email (abdallah, 12 Dec): its heading in the error colour says the
@@ -70,16 +70,54 @@ pub async fn send_delete_code(to: &str, lang: &str, code: &str) -> bool {
          <p style=\"font-size:16px;line-height:24px;margin:0 0 16px\">{after}</p>\
          <p style=\"font-size:14px;color:#566578;margin:0\">wameedh.sc@gmail.com</p></div>"
     );
-    send(to, subject, &text, Some(&html)).await
+    send(to, subject, &text, Some(&html), None).await
 }
 
 /// A P0.46 notification, already drawn (server/src/notify.rs); false when Gmail isn't
 /// set up or the send failed.
 pub async fn send_note(to: &str, subject: &str, text: &str, html: &str) -> bool {
-    send(to, subject, text, Some(html)).await
+    send(to, subject, text, Some(html), None).await
 }
 
-async fn send(to: &str, subject: &str, body: &str, html: Option<&str>) -> bool {
+/// A file that goes with an email.
+pub struct Attached {
+    pub name: String,
+    pub mime: String,
+    pub bytes: Vec<u8>,
+}
+
+/// The same, with a file.
+pub async fn send_with(
+    to: &str,
+    subject: &str,
+    text: &str,
+    html: &str,
+    file: Option<&Attached>,
+) -> bool {
+    send(to, subject, text, Some(html), file).await
+}
+
+/// The words, as text and as a page, and the file after them when there is one.
+fn parts(text: &str, html: &str, file: Option<&Attached>) -> MultiPart {
+    let words = MultiPart::alternative_plain_html(text.to_string(), html.to_string());
+    let Some(f) = file else {
+        return words;
+    };
+    let kind = ContentType::parse(&f.mime)
+        .or_else(|_| ContentType::parse("application/octet-stream"))
+        .unwrap_or(ContentType::TEXT_PLAIN);
+    MultiPart::mixed()
+        .multipart(words)
+        .singlepart(Attachment::new(f.name.clone()).body(f.bytes.clone(), kind))
+}
+
+async fn send(
+    to: &str,
+    subject: &str,
+    body: &str,
+    html: Option<&str>,
+    file: Option<&Attached>,
+) -> bool {
     let (Ok(user), Ok(pass)) = (std::env::var("SMTP_USER"), std::env::var("SMTP_PASSWORD")) else {
         return false;
     };
@@ -91,10 +129,7 @@ async fn send(to: &str, subject: &str, body: &str, html: Option<&str>) -> bool {
     };
     let builder = Message::builder().from(from).to(to).subject(subject);
     let built = match html {
-        Some(h) => builder.multipart(MultiPart::alternative_plain_html(
-            body.to_string(),
-            h.to_string(),
-        )),
+        Some(h) => builder.multipart(parts(body, h, file)),
         None => builder
             .header(ContentType::TEXT_PLAIN)
             .body(body.to_string()),
@@ -111,4 +146,27 @@ async fn send(to: &str, subject: &str, body: &str, html: Option<&str>) -> bool {
         .send(message)
         .await
         .is_ok()
+}
+
+#[cfg(test)]
+mod attached_tests {
+    use super::*;
+
+    #[test]
+    fn a_file_goes_after_the_words() {
+        let file = Attached {
+            name: "Plan.pdf".into(),
+            mime: "application/pdf".into(),
+            bytes: b"%PDF-1.7".to_vec(),
+        };
+        let with =
+            String::from_utf8_lossy(&parts("Hello", "<p>Hello</p>", Some(&file)).formatted())
+                .into_owned();
+        assert!(with.contains("multipart/mixed"));
+        assert!(with.contains("Plan.pdf"));
+        assert!(with.contains("application/pdf"));
+        let without =
+            String::from_utf8_lossy(&parts("Hello", "<p>Hello</p>", None).formatted()).into_owned();
+        assert!(!without.contains("mixed"));
+    }
 }

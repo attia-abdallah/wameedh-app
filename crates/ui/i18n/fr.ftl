@@ -398,7 +398,7 @@ tool-contacts-line = Entreprises, clubs, institutions
 tool-papers-line = En attente, acceptés, refusés
 tool-timetables-line = Emplois du temps des groupes et l’année
 tool-audit-line = Chaque changement, qui et quand
-manage-your-tools = Vos outils
+manage-your-tools = Tes outils
 
 ## P0.32 Give a title
 give-title = Donner un titre
@@ -1475,7 +1475,7 @@ ap-error = Les questions n’ont pas chargé
 ap-sent = Candidature envoyée
 ap-sent-body = Les organisateurs lisent chaque candidature. Tu reçois un mot dans ta boîte de réception et par e-mail quand ils répondent.
 ap-waiting = Tu es sur la liste d’attente
-ap-waiting-body = Si une place se libère, tu reçois un mot dans ta boîte de réception et par e-mail.
+ap-waiting-body = Si tu obtiens une place, tu reçois un mot dans ta boîte de réception et par e-mail.
 ap-see = Voir ma candidature
 ap-one-tap = Pas de questions pour celui-ci. Les organisateurs lisent chaque candidature.
 ap-sessions = Séances
@@ -1497,7 +1497,7 @@ st-declined = Pas cette fois
 st-withdrawn = Retirée
 st-withdraw = Retirer ma candidature
 st-withdraw-title = Retirer ta candidature ?
-st-withdraw-body = Ta place passe à la personne suivante. Tu peux postuler à nouveau tant que les candidatures sont ouvertes.
+st-withdraw-body = Tu perds ta place. Tu peux postuler à nouveau tant que les candidatures sont ouvertes.
 st-withdraw-yes = Retirer
 st-withdraw-failed = Elle n’a pas été retirée. Ta candidature est toujours là. Erreur { $code }
 st-withdrawn-until = Retirée. Tu peux postuler à nouveau jusqu’au { $day }
@@ -1672,11 +1672,11 @@ wm-bring-back = Remettre
 wm-archive = Archives
 wm-archive-n = Archives { $n }
 wm-archive-empty = Rien dans les archives
-wm-archive-empty-body = Un atelier arrive ici 30 jours après sa dernière séance, ou dès que vous l’archivez.
+wm-archive-empty-body = Un atelier arrive ici 30 jours après sa dernière séance, ou dès que tu l’archives.
 wm-archived = { $name } archivé.
 wm-back = { $name } est de nouveau dans Publiés.
-wm-archive-failed = { $name } n’a pas été archivé. Réessayez. Erreur { $code }
-wm-back-failed = { $name } n’a pas été remis. Réessayez. Erreur { $code }
+wm-archive-failed = { $name } n’a pas été archivé. Réessaie. Erreur { $code }
+wm-back-failed = { $name } n’a pas été remis. Réessaie. Erreur { $code }
 wm-send = Envoyer des tickets
 wm-in-past = Afficher dans Passé
 wm-hidden = Masqué de Passé
@@ -1885,9 +1885,9 @@ fd-empty = Aucun dossier pour l’instant
 fd-empty-body = Pour les photos et vidéos qui ne viennent ni d’un atelier, ni d’un événement, ni d’une compétition, ni d’une sortie.
 fd-error = Les dossiers n’ont pas chargé
 fd-one-error = Ce dossier n’a pas chargé
-fd-offline = Vous êtes hors ligne. Les dossiers déjà ouverts s’affichent encore
+fd-offline = Tu es hors ligne. Les dossiers déjà ouverts s’affichent encore
 fd-deleted = { $name } supprimé
-fd-not-deleted = { $name } n’a pas été supprimé. Réessayez. Erreur { $code }
+fd-not-deleted = { $name } n’a pas été supprimé. Réessaie. Erreur { $code }
 
 # P5.02 Upload pictures
 mu-title = Envoyer des photos
@@ -2905,6 +2905,512 @@ gr-mentor = Mentor
 gr-other-mentor = Quelqu’un d’autre
 gr-people = Personnes
 gr-people-help = Mélanger la remplit jusqu’à ce nombre.
+
+## P4.01 Certificate design
+cd-title = Modèle de certificat
+cd-standard = Standard
+cd-own = Notre modèle
+cd-save = Enregistrer
+cd-preview = Aperçu avec
+cd-longest = Le nom le plus long
+cd-arabic = En arabe
+cd-picture = Un certificat pour { $name }
+cd-replace = Remplacer
+cd-keep = Garder l’actuel
+cd-a4 = A4
+cd-mb = { $n } Mo
+cd-kb = { $n } Ko
+cd-name = Champ du nom
+cd-text = Zone de texte
+cd-image = Zone d’image
+cd-code = Code
+cd-workshop-line = Ligne de l’atelier
+cd-line-1 = Ligne 1
+cd-line-2 = Ligne 2, si le nom est long
+cd-font = Police
+cd-font-style = Style
+cd-upload-font = Importer une police
+cd-upload-font-line = TTF, OTF ou WOFF. Gardée pour tous les certificats
+cd-bundled = Incluse
+cd-font-by = Importée par { $by }, { $n ->
+    [one] 1 style
+   *[other] { $n } styles
+}
+cd-font-styles = { $n ->
+    [one] 1 style
+   *[other] { $n } styles
+}
+cd-size = Taille
+cd-colour = Couleur
+cd-type-size = Écrire une taille
+cd-type-percent = Écrire un nombre
+cd-type-colour = Écrire une couleur, #F4F4EF
+cd-align = Place des mots
+cd-start = Début
+cd-centre = Centre
+cd-end = Fin
+cd-long = Quand le nom est trop long
+cd-long-two = Ligne 2
+cd-long-shrink = Réduire
+cd-long-both = Ligne 2, puis réduire
+cd-between-lines = Interligne
+cd-smallest = Taille minimale
+cd-others = Autres zones
+cd-add-text = Ajouter un texte
+cd-add-image = Ajouter une image
+cd-remove = Retirer cette zone
+cd-new-text = Ton texte
+cd-text-label = Texte
+cd-insert = Insérer un champ
+cd-fields = Champs : {"{first name}, {name}, {workshop}, {month}, {role}, {team}, {president}"}. Sélectionne des mots pour changer leur style
+cd-field-first-name = Prénom
+cd-field-name = Nom
+cd-field-workshop = Atelier
+cd-field-month = Mois
+cd-field-role = Rôle
+cd-field-team = Équipe
+cd-field-president = Présidence
+cd-spacing = Espace des lettres
+cd-spacing-short = Espacement
+cd-line-height = Interligne
+cd-style = Style des mots
+cd-bold = Gras
+cd-italic = Italique
+cd-underline = Souligné
+cd-drop = Dépose le modèle ici
+cd-drop-line = PDF, PNG, JPG ou SVG, A4, 20 Mo au plus
+cd-choose = Choisir un fichier
+cd-uploading = Envoi de { $name }
+cd-of = { $done } sur { $all }
+cd-wrong-kind = { $name } ne convient pas. Exporte-le en PDF, PNG, JPG ou SVG. Erreur F-415
+cd-too-large = Ce fichier fait { $size }. La limite est de 20 Mo. Erreur F-413
+cd-not-a4 = Ce modèle fait { $w } × { $h }, pas A4. Il serait étiré. Erreur F-422
+cd-stopped = L’envoi s’est arrêté. Vérifie ta connexion et réessaie. Erreur F-500
+cd-fit = L’adapter à l’A4
+cd-upload-another = En envoyer un autre
+cd-place = Placer le nom et le QR
+cd-landscape = A4 paysage, { $w } × { $h } px, { $size }
+cd-inside-a4 = Entier dans l’A4, { $w } × { $h } px, { $size }
+cd-not-saved = Cela n’a pas marché. Tes changements sont toujours là. Erreur { $code }
+cd-error = Le modèle de certificat ne s’est pas chargé
+cd-none = Pas encore de modèle
+cd-none-line = Le modèle de cet atelier n’a pas été envoyé.
+cd-p-name = Nom
+cd-p-file = Fichier du modèle
+cd-p-long = Noms longs
+cd-p-two = Deux lignes
+cd-p-both = Deux lignes, puis réduire
+cd-p-zones = Zones
+cd-before = Reprendre un modèle existant
+cd-also = Aussi utilisé par { $what }. Ce qui change ici change là aussi
+cd-on-pc = À modifier sur un ordinateur
+
+## P4.10 Certificates, designs
+cs-upload = Importer un modèle
+cs-new = Nouveau modèle
+cs-name = Nom du modèle
+cs-by = Envoyé par { $by }, { $day }
+cs-uploaded = Envoyé le { $day }
+cs-used-one = Utilisé par { $what }
+cs-used = Utilisé par { $n ->
+    [one] 1 atelier
+   *[other] { $n } ateliers
+}
+cs-error = Les modèles ne se sont pas chargés
+
+## P2.06 Scanner, P2.07 Check in by hand, P2.08 Attendance
+dr-head = { $name }, séance { $n }. { $in } sur { $all } présents
+dr-of = { $n } sur { $seats }
+dr-accepted = Candidature acceptée
+dr-not-accepted = Candidature non acceptée
+dr-in = Pointage fait, { $time }
+dr-already = Pointage déjà fait à { $time }
+dr-not-in-workshop = Pas de candidature acceptée à cet atelier.
+dr-place = { $place } sur la liste d’attente.
+dr-other-group = Dans { $group }, pas celui-ci.
+dr-saved = Enregistré sur ce téléphone. { $n ->
+    [one] 1 pointage
+   *[other] { $n } pointages
+} en attente d’envoi.
+dr-saved-pc = Enregistré sur cet ordinateur. { $n ->
+    [one] 1 pointage
+   *[other] { $n } pointages
+} en attente d’envoi.
+dr-unknown = Ce n’est pas un QR de membre Wameedh
+dr-unknown-body = Erreur Q-400
+dr-member = Un membre Wameedh
+dr-not-listed = Absent de la liste des acceptés de cet appareil. Sans connexion, impossible de vérifier le nom.
+dr-not-listed-at = Absent de la liste des acceptés enregistrée à { $time }. Sans connexion, impossible de vérifier le nom.
+dr-anyway = Laisser entrer quand même
+dr-here-today = Pointer ici, pour aujourd’hui
+dr-move = Déplacer vers le groupe { $name }
+dr-point = Vise un QR de membre
+dr-hold = Présente un QR de membre à la caméra
+dr-or-type = Tu peux aussi taper un code ou choisir dans la liste.
+dr-or-hand = Ou pointe à la main.
+dr-blocked-phone = Autorise-la dans les réglages de ton téléphone, puis réessaie. Ou tape un code, ou choisis dans la liste.
+dr-blocked-pc = Autorise-la dans les réglages de caméra de cet ordinateur, puis réessaie. Ou pointe à la main.
+dr-missing-phone = Une autre application l’utilise peut-être. Tape un code, ou choisis dans la liste. Erreur Q-503
+dr-missing-pc = Branche une webcam, ou pointe à la main. Erreur Q-503
+dr-type = Taper un code
+dr-list = Liste des acceptés
+dr-by-hand = Pointer à la main
+dr-scan-title = Scanner avec la caméra
+dr-scan-pc = Scanner avec la caméra de cet ordinateur
+dr-options = Plus pour le pointage
+dr-number = Numéro de membre
+dr-number-help = Sur sa carte, sous le QR : W-0142
+dr-check-in = Pointer
+dr-check-in-who = Pointer { $name }
+dr-reason = Raison, facultative
+dr-reason-sample = Téléphone déchargé
+dr-done = { $name } : pointage fait, { $time }
+dr-search = Nom, numéro de membre, carte d’étudiant ou téléphone
+dr-no-match = Personne ne correspond à « { $words } »
+dr-no-match-body = Vérifie l’orthographe, ou cherche par carte d’étudiant ou téléphone.
+dr-no-match-offline = Vérifie l’orthographe. Hors ligne, seule la liste des acceptés est cherchée, par nom, nom d’utilisateur ou numéro de membre.
+dr-offline-at = Tu es hors ligne. Recherche dans la liste des acceptés enregistrée à { $time }. Les pointages se synchronisent à ton retour
+dr-offline = Tu es hors ligne. Recherche dans la liste des acceptés. Les pointages se synchronisent à ton retour
+dr-nobody = Personne n’est encore accepté
+dr-nobody-body = Les candidatures acceptées s’affichent ici.
+dr-loading = Lecture de la liste des acceptés
+dr-error = La liste des acceptés n’a pas chargé
+dr-no-session = Pas encore de séance
+dr-no-session-body = Ajoute-en une dans Modifier l’atelier, puis pointe ici.
+dr-which-group = À la porte de quel groupe es-tu ?
+dr-any-group = Tout le monde
+dr-any-group-body = Une seule porte pour tous les groupes
+dr-change-group = Changer de groupe
+dr-to-sync = { $n ->
+    [one] 1 modification en attente de synchronisation. Elle part
+   *[other] { $n } modifications en attente de synchronisation. Elles partent
+} à ton retour en ligne.
+dr-not-sent = { $n ->
+    [one] 1 modification n’est pas encore enregistrée. Elle reste
+   *[other] { $n } modifications ne sont pas encore enregistrées. Elles restent
+} sur cet appareil. Erreur { $code }
+dr-attendance = Présences
+dr-attendance-error = Les présences n’ont pas chargé
+dr-session = Séance { $n }
+dr-sessions = Séances
+dr-present = Présence
+dr-absent = Absence
+dr-justified = Absence justifiée
+dr-justified-absence = Absence justifiée
+dr-awaited = Pas encore de pointage
+dr-let-in = Entrée acceptée à la porte
+dr-because = { $what } : { $reason }
+dr-clear = Annuler ce qui est noté
+dr-n-present = { $n ->
+    [one] { $n } présent
+   *[other] { $n } présents
+}
+dr-n-absent = { $n ->
+    [one] { $n } absent
+   *[other] { $n } absents
+}
+dr-n-justified = { $n ->
+    [one] { $n } justifié
+   *[other] { $n } justifiés
+}
+dr-n-awaited = { $n } pas encore là
+dr-starts-at = La séance { $n } commence { $day } à { $time }
+dr-starts = La séance { $n } a lieu { $day }
+dr-starts-body = Les présences se remplissent avec les pointages, à l’arrivée.
+dr-export = Exporter en PDF ou CSV
+dr-col-name = Nom
+dr-col-group = Groupe
+dr-today = aujourd’hui
+dr-tomorrow = demain
+dr-list-error = Le pointage n’a pas chargé
+dr-list-none = Aucun atelier où pointer
+dr-list-none-body = Un atelier publié avec une date s’affiche ici.
+mw-came = Séance { $n } : { $present ->
+    [one] { $present } présent
+   *[other] { $present } présents
+}
+mw-came-none = Rien pour l’instant
+
+# P2.09 Message aux personnes d’un atelier
+wms-title = Message
+wms-row = Écrire aux participants
+wms-to = À
+wms-accepted = Toutes les personnes acceptées ({ $n })
+wms-present = Présence enregistrée ({ $n })
+wms-not-yet = Acceptées, pas encore arrivées ({ $n })
+wms-person = Une personne
+wms-who = Qui
+wms-find = Nom
+wms-body = Message
+wms-write = Écris le message
+wms-send = Envoyer
+wms-send-n = { $n ->
+    [one] Envoyer à 1 personne
+   *[other] Envoyer à { $n } personnes
+}
+wms-sent-n = { $n ->
+    [one] Envoyé à 1 personne, dans sa boîte
+   *[other] Envoyé à { $n } personnes, dans leur boîte
+}
+wms-not-sent = Le message n’est pas parti. Il est toujours là. Réessaie. Erreur { $code }
+wms-nobody = Il n’y a personne dans ce groupe pour l’instant. Choisis-en un autre
+wms-untold = { $n ->
+    [one] 1 personne acceptée n’est pas comptée : son résultat n’est pas encore envoyé
+   *[other] { $n } personnes acceptées ne sont pas comptées : leurs résultats ne sont pas encore envoyés
+}
+wms-sent = Envoyés
+wms-none = Aucun message envoyé pour l’instant.
+wms-to-accepted = À toutes les personnes acceptées
+wms-to-present = Aux personnes présentes
+wms-to-not-yet = Aux personnes pas encore arrivées
+wms-to-one = À { $name }
+wms-to-gone = À une personne
+wms-reached = { $n ->
+    [one] Reçu par 1 personne
+   *[other] Reçu par { $n } personnes
+}
+wms-by = Envoyé par { $name }
+wms-error = Les messages n’ont pas chargé
+
+rm-title = Rappels
+rm-day = Un jour avant chaque séance
+rm-hour = Une heure avant chaque séance
+rm-line-both = Un jour et une heure avant chaque séance
+rm-line-day = Un jour avant chaque séance
+rm-line-hour = Une heure avant chaque séance
+rm-line-none = Aucun automatique
+rm-next = Prochain
+rm-both = { $first } et { $second }
+rm-none = Plus de rappel avant elle
+rm-now = Envoyer un rappel maintenant
+rm-over = Il ne reste aucune séance.
+rm-nobody = Personne n’est encore attendu à cette séance.
+rm-sent = { $n ->
+    [one] Rappel envoyé à { $n } personne pour la séance { $session }
+   *[other] Rappel envoyé à { $n } personnes pour la séance { $session }
+}
+rm-not-sent = Le rappel n’a pas été envoyé. Réessaie. Erreur { $code }
+rm-not-changed = Ce n’est pas enregistré. Réessaie. Erreur { $code }
+rm-error = Les rappels n’ont pas été chargés
+rm-sheet = Rappel
+rm-sheet-error = Le rappel n’a pas été chargé
+rm-title-at = { $name }, { $day } à { $time }
+rm-in = Séance { $n } en { $room }.
+rm-coming = Je serai là
+rm-cant = Je ne peux pas venir
+rm-note = Mot pour les organisateurs, facultatif
+rm-thanks = Merci. Les organisateurs voient que tu viens.
+rm-sorry = Merci. Les organisateurs voient que tu ne peux pas venir.
+rm-change = Changer ma réponse
+rm-waits = Tu es hors ligne. Ta réponse partira à ton retour
+rm-not-saved = Ta réponse n’est pas enregistrée. Réessaie. Erreur { $code }
+rm-too-late = Cette séance a commencé.
+
+tm-title = Équipe de l’atelier
+tm-count = { $n ->
+    [0] Personne encore
+    [one] { $n } personne
+   *[other] { $n } personnes
+}
+tm-lead-in = { $name }. Ajoute par nom d’utilisateur, e-mail ou téléphone.
+tm-lead-in-view = { $name }
+tm-row = { $name }. { $part }
+tm-and = { $first } et { $last }
+tm-lead = Responsable
+tm-lead-line = A tous les pouvoirs de cet atelier et les donne aux autres
+tm-instructor = Encadrement
+tm-instructor-in = encadrement
+tm-instructor-of = { $n ->
+    [one] Encadre le groupe { $groups }
+   *[other] Encadre les groupes { $groups }
+}
+tm-instructor-of-in = { $n ->
+    [one] encadre le groupe { $groups }
+   *[other] encadre les groupes { $groups }
+}
+tm-teacher = Enseignement
+tm-teacher-in = enseignement
+tm-organiser = Organisation
+tm-organiser-in = organisation
+tm-volunteer = Bénévole
+tm-volunteer-in = bénévole
+tm-sessions = { $n ->
+    [one] séance { $sessions }
+   *[other] séances { $sessions }
+}
+tm-mentor = { $n ->
+    [one] Mentor de l’équipe { $teams }
+   *[other] Mentor des équipes { $teams }
+}
+tm-mentor-in = { $n ->
+    [one] mentor de l’équipe { $teams }
+   *[other] mentor des équipes { $teams }
+}
+tm-all-powers = Tous les pouvoirs de l’atelier
+tm-view-only = { $power } (voir seulement)
+tm-add = Ajouter quelqu’un
+tm-add-yes = Ajouter
+tm-who = Nom d’utilisateur, e-mail ou téléphone
+tm-part = Son rôle
+tm-no-part = Rien de particulier
+tm-own = Autre chose
+tm-own-words = Avec tes mots
+tm-groups = Groupes
+tm-all-groups = Tous les groupes
+tm-all-sessions = Toutes les séances
+tm-powers = Pouvoirs pour cet atelier
+tm-no-empower = Ses pouvoirs sont donnés par le responsable de l’atelier ou l’admin de l’app.
+tm-remove = Retirer de l’équipe
+tm-remove-ask = Retirer { $name } de l’équipe ?
+tm-remove-body = { $name } perd ses pouvoirs pour { $workshop }.
+tm-remove-mentor = { $name } perd ses pouvoirs pour { $workshop }. Son équipe n’a plus de mentor tant que tu n’en choisis pas un.
+tm-remove-yes = Retirer
+tm-not-saved = Ce n’est pas enregistré. Rien n’a changé. Réessaie. Erreur { $code }
+tm-error = L’équipe n’a pas été chargée
+tm-none = Personne dans l’équipe pour l’instant
+tm-none-body = Ajoute qui enseigne, organise ou aide à l’entrée.
+
+act-title = Activité
+act-none = Rien pour l’instant
+act-none-body = Les changements de cet atelier s’affichent ici : décisions, présences, équipe et certificats.
+act-error = L’activité n’a pas été chargée
+act-older = Afficher les plus anciens
+act-older-error = Les plus anciens n’ont pas été chargés. Réessaie. Erreur { $code }
+act-app = L’app
+act-people = { $n ->
+    [one] 1 personne
+   *[other] { $n } personnes
+}
+act-published = { $by } a publié l’atelier
+act-archived = { $by } a archivé l’atelier
+act-unarchived = { $by } a sorti l’atelier des archives
+act-changed = { $by } a modifié { $parts }
+act-part-name = le nom
+act-part-words = la description
+act-part-picture = l’image
+act-part-audience = le public
+act-part-room = la salle habituelle
+act-part-seats = les places
+act-part-closing = la clôture des candidatures
+act-part-reminders = les rappels
+act-part-other = l’atelier
+act-session-added = { $by } a ajouté la séance { $n }
+act-session-removed = { $by } a supprimé la séance { $n }
+act-session-moved = { $by } a déplacé la séance { $n } : { $place }
+act-session-changed = { $by } a modifié la séance { $n }
+act-accepted = { $by } a accepté { $who }
+act-waiting = { $by } a mis { $who } sur la liste d’attente
+act-declined = { $by } a refusé { $who }
+act-applicant-added = { $by } a ajouté { $who } aux candidatures
+act-results-sent = { $by } a envoyé les résultats à { $who }
+act-present = { $by } a noté la présence de { $who } à la séance { $n }
+act-absent = { $by } a noté l’absence de { $who } à la séance { $n }
+act-justified = { $by } a noté l’absence justifiée de { $who } à la séance { $n }
+act-unmarked = { $by } a effacé la présence de { $who } à la séance { $n }
+act-message = { $by } a envoyé un message à { $who }
+act-reminder = { $by } a envoyé un rappel de la séance { $n } à { $who }
+act-design = { $by } a changé le modèle de certificat
+act-team-added = { $by } a ajouté { $who } à l’équipe
+act-team-removed = { $by } a retiré { $who } de l’équipe
+act-team-leads = { $by } a confié l’atelier à { $who }
+act-team-led = { $by } a retiré la responsabilité de l’atelier à { $who }
+act-team-changed = { $by } a changé le rôle de { $who } dans l’équipe
+act-team-powers = { $by } a changé les pouvoirs de { $who }
+act-email = { $by } a envoyé un e-mail à { $who }
+
+em-title = E-mail
+em-from = De
+em-by-filter = Par filtre : { $filter } ({ $n })
+em-selected = { $n } choisis dans Candidatures
+em-selected-names = { $n } choisis dans Candidatures : { $names }
+em-first-name = Commencer par le prénom de chacun
+em-first-name-line = « Bonjour Amina, » au lieu de « Bonjour, »
+em-no-subject = Écris un objet
+em-nobody = Personne n’est sélectionné. Choisis d’abord des personnes ou un filtre dans la liste
+em-send = Envoyer
+em-send-n = { $n ->
+    [one] Envoyer 1 e-mail
+   *[other] Envoyer { $n } e-mails
+}
+em-sent-n = { $n ->
+    [one] Envoyé à 1 personne.
+   *[other] Envoyé à { $n } personnes, un e-mail chacune.
+}
+em-going = Envoi : { $n } sur { $all }. Quitter cette page ne les arrête pas
+em-to-line = À : { $to }
+em-refused = { $n ->
+    [one] 1 e-mail n’est pas parti. Erreur N-500
+   *[other] { $n } e-mails ne sont pas partis. Erreur N-500
+}
+em-later = { $n ->
+    [one] La limite quotidienne de Gmail est atteinte. 1 e-mail attend et part demain matin. Erreur N-500
+   *[other] La limite quotidienne de Gmail est atteinte. { $n } e-mails attendent et partent demain matin. Erreur N-500
+}
+em-waiting = { $n ->
+    [one] 1 e-mail reste à envoyer
+   *[other] { $n } e-mails restent à envoyer
+}
+em-again = Les renvoyer
+em-not-sent = Les e-mails ne sont pas partis. Réessaie. Erreur { $code }
+em-stopped = Des e-mails ne sont pas encore partis. Ils partent demain matin. Erreur { $code }
+em-error = Les envois précédents n’ont pas été chargés
+em-these = Écrire à ces { $n } personnes
+em-attach = Joindre un fichier
+em-file-wait = Le fichier est encore en cours d’envoi. Envoie l’e-mail une fois qu’il est là
+em-with-file = Fichier : { $name }
+# P2.12 Who's coming
+wc-title = Qui vient
+wc-cant = Ne peuvent pas venir
+wc-waiting = Liste d’attente
+wc-free = Libérer la place
+wc-let-in = Faire entrer
+wc-n-coming = { $n ->
+    [one] { $n } vient
+   *[other] { $n } viennent
+}
+wc-n-cant = { $n ->
+    [one] { $n } ne peut pas
+   *[other] { $n } ne peuvent pas
+}
+wc-n-silent = { $n } sans réponse
+wc-goes-today = Les rappels partent à { $time } aujourd’hui
+wc-goes = Les rappels partent { $day } à { $time }
+wc-no-reminder = Plus de rappel avant la prochaine séance
+wc-none = Pas encore de réponse
+wc-none-body = Elles arrivent après le rappel, un jour avant.
+wc-none-any = Elles arrivent après un rappel.
+wc-free-title = Libérer la place de { $name } ?
+wc-free-body = { $n ->
+    [one] Cette personne perd sa place dans l’atelier et reçoit un mot dans sa boîte de réception.
+   *[other] Cette personne perd sa place dans les { $n } séances et reçoit un mot dans sa boîte de réception.
+}
+wc-free-next = Tu choisis qui la prend dans la liste d’attente.
+wc-free-nobody = Personne n’est sur la liste d’attente.
+wc-freed = Place libérée. Choisis qui la prend dans la liste d’attente
+wc-freeing = La place de { $name } est libre.
+wc-letting = { $name } reçoit une place.
+wc-seats-free = { $n ->
+    [one] 1 place est libre
+   *[other] { $n } places sont libres
+}
+wc-freed-nobody = Place libérée. Personne n’est sur la liste d’attente
+wc-in = { $name } a une place, avec un mot dans sa boîte de réception et un e-mail
+wc-in-over = { $name } a une place, avec un mot dans sa boîte de réception et un e-mail. { $accepted } personnes acceptées pour { $seats } places
+wc-not-freed = La place de { $name } n’a pas été libérée. Réessaie. Erreur { $code }
+wc-not-in = { $name } n’a pas eu la place. Réessaie. Erreur { $code }
+wc-error = Les réponses n’ont pas été chargées
+st-freed = Ta place a été libérée
+st-freed-body = Tu ne pouvais pas venir, elle est libre pour quelqu’un d’autre.
+act-seat-freed = { $by } a libéré la place de { $who }
+act-let-in = { $by } a fait entrer { $who } depuis la liste d’attente
+apl-past-came = { $name } : présence { $came } sur { $held }
+apl-past-absent = { $name } : place obtenue, absence
+apl-past-justified = { $name } : place obtenue, absence justifiée
+apl-never-came = { $n ->
+    [one] Une place obtenue en { $year }, sans venir
+    [2] Deux places obtenues en { $year }, sans venir
+   *[other] { $n } places obtenues en { $year }, sans venir
+}
 
 
 # P7.09 Timetables and the year calendar

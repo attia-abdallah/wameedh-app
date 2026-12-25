@@ -16,10 +16,11 @@ use crate::controls::{
     Button, ButtonKind, Checkbox, ChoiceMenu, IconButton, Select, Sheet, TextField,
 };
 use crate::i18n::t;
-use crate::icons::{Icon, IconView};
+use crate::icons::Icon;
 use crate::pdf;
 use crate::screens::applications::{
-    Acts, Decisions, Look, STANDINGS, answer_text, in_order, over, own, standing_name,
+    Acts, Decisions, Look, STANDINGS, answer_text, before_lines, flags, in_order, over, own,
+    standing_name,
 };
 use crate::screens::contacts::comma;
 use crate::shared::export::{Chosen, ExportForm, ExportRow, export_list};
@@ -444,7 +445,11 @@ fn columns(lang: Lang, all: &All) -> Vec<(String, f64)> {
         };
         (format!("{}{star}", own(lang, &q.label)), wide)
     }));
-    if all.people.iter().any(|p| !p.before.is_empty()) {
+    if all
+        .people
+        .iter()
+        .any(|p| !p.before.is_empty() || !p.past.is_empty())
+    {
         out.push((t(lang, "apl-before", None), 150.0));
     }
     out.push((t(lang, "apl-applied-on", None), 110.0));
@@ -469,8 +474,12 @@ fn cells(lang: Lang, all: &All, p: &Applicant) -> Vec<String> {
             .iter()
             .map(|q| answer_text(lang, q, p).unwrap_or_default()),
     );
-    if all.people.iter().any(|p| !p.before.is_empty()) {
-        out.push(p.before.join("\n"));
+    if all
+        .people
+        .iter()
+        .any(|p| !p.before.is_empty() || !p.past.is_empty())
+    {
+        out.push(before_lines(lang, p).join("\n"));
     }
     out.push(applied_on(lang, p));
     out
@@ -558,6 +567,8 @@ pub fn Options(
     look: Look,
     rows: Signal<Vec<Applicant>>,
     several: Signal<bool>,
+    acts: Acts,
+    offline: Signal<bool>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let open = RwSignal::new(false);
@@ -570,6 +581,11 @@ pub fn Options(
             .get()
             .then(|| choice("several", "apl-several"))
             .into_iter()
+            .chain((all.with(|a| a.may_decide) && !offline.get()).then(|| {
+                let mut a = FluentArgs::new();
+                a.set("n", rows.with(Vec::len));
+                ("email".to_string(), t(ui.lang.get(), "em-these", Some(&a)))
+            }))
             .chain([choice("export", "xp-export")])
             .collect()
     });
@@ -580,6 +596,12 @@ pub fn Options(
             look.done.set(None);
             look.failed.set(None);
             look.several.set(Some(Vec::new()));
+            return;
+        }
+        let lang = ui.lang.get_untracked();
+        if v == "email" {
+            let ids = rows.with_untracked(|r| r.iter().map(|p| p.id.clone()).collect());
+            acts.on_email.run((ids, filtered_by(lang, look)));
             return;
         }
         form.start(String::new());
@@ -667,9 +689,7 @@ pub fn TableView(
                     {(p.status != Standing::Sent).then(|| view! {
                         <span class="t-caption apl-td-note">{standing_name(lang, p.status)}</span>
                     })}
-                    {p.flagged.then(|| view! {
-                        <span class="apl-row-flag t-caption"><IconView icon=Icon::Alert size=14 /><span>{t(lang, "apl-flagged", None)}</span></span>
-                    })}
+                    {flags(lang, &p)}
                 </span>
                 {rest.into_iter().enumerate().map(|(i, c)| {
                     let long = c.chars().count() > 40;
@@ -728,6 +748,10 @@ pub fn TableView(
                     <div class="apl-picked-row">
                         <span class="t-body-strong">{t(lang, "apl-selected", Some(&a))}</span>
                         <span class="apl-actions">
+                            <Button label=t(lang, "em-title", None) kind=ButtonKind::Quiet disabled=offline
+                                on_click=Callback::new(move |()| {
+                                    acts.on_email.run((look.several.get_untracked().unwrap_or_default(), String::new()));
+                                }) />
                             <Decisions ids=ids.clone() now=None look=look acts=acts offline=offline.get() />
                         </span>
                     </div>
@@ -743,6 +767,23 @@ pub fn TableView(
         {table}
         {bar}
     }
+}
+
+/// "accepted, L3": what the list one by one is filtered by. The table's conditions are too
+/// many to say in a line: its people are counted instead.
+fn filtered_by(lang: Lang, look: Look) -> String {
+    if look.table.get_untracked() {
+        return String::new();
+    }
+    let standing = look.standing.get_untracked();
+    let standing = STANDINGS
+        .into_iter()
+        .find(|s| s.key() == standing)
+        .map(|s| standing_name(lang, s).to_lowercase());
+    let level = Some(look.level.get_untracked()).filter(|l| !l.is_empty());
+    let sep = if lang == Lang::Ar { "، " } else { ", " };
+    let said: Vec<String> = [standing, level].into_iter().flatten().collect();
+    said.join(sep)
 }
 
 /// Who the table lists: everyone meeting the conditions, in the order chosen.

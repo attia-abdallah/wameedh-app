@@ -50,6 +50,12 @@ impl Account {
         self.session.with(Option::is_some)
     }
 
+    /// What the QR on the card and the tickets holds.
+    pub fn qr(&self) -> Option<String> {
+        self.card
+            .with(|c| c.as_ref().and_then(|c| c.qr().map(str::to_string)))
+    }
+
     /// Keeps a new session (after Log in, a verified code or a new password) and
     /// reads the profile that goes with it.
     pub fn sign_in(&self, session: Session) {
@@ -161,7 +167,12 @@ impl Account {
                         powers.set(mine);
                     }
                     read.set(true);
-                    if let Ok(c) = supa.my_card(&s).await {
+                    if let Ok(mut c) = supa.my_card(&s).await {
+                        c.code = match supa.my_code(&s).await {
+                            Ok(code) => code,
+                            // Not read this time: the one the device keeps still works.
+                            Err(_) => recalled::<MyCard>(CARD_KEY, &s.user.id).and_then(|k| k.code),
+                        };
                         remember(CARD_KEY, &s.user.id, &c);
                         card.set(Some(c));
                     }

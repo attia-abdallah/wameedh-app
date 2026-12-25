@@ -2,6 +2,7 @@
 //!
 //! - `load`: a list or page being read (`Load`), reading it (`Account::read`), the database
 //!   to ask (`Account::server`) and the error with Try again (`load_error`).
+//! - `camera`: the camera, and reading a QR in front of it.
 //! - `undo`: what waits while its Undo shows, for 6 seconds.
 //! - `drive`: a file on its way to the club's Drive, with its progress.
 //! - `kept`: the copy a page keeps on the device, to show offline.
@@ -10,6 +11,7 @@
 //! - `own_field`: a field somebody adds: its kind, its value, and the button that adds one.
 //! - `sheet`: a CSV, an Excel sheet or a .zip, read on the device.
 
+pub mod camera;
 pub mod drive;
 pub mod export;
 pub mod kept;

@@ -185,8 +185,8 @@ impl Tool {
             .into_iter()
             .filter(|t| match t {
                 Tool::People => p.people() || p.sees("change_email"),
-                Tool::WorkshopManagement => p.sees("workshops") || p.asked,
-                Tool::CheckIn => p.sees("attendance"),
+                Tool::WorkshopManagement => p.sees("workshops") || p.asked || !p.some.is_empty(),
+                Tool::CheckIn => p.sees_somewhere("attendance"),
                 Tool::Media => p.sees("pictures"),
                 Tool::Certificates => {
                     p.sees("certificates") || p.sees("certificate_designs") || p.sees("feedback")

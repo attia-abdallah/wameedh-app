@@ -23,6 +23,16 @@
 .wpg-via { position: absolute; inset-inline-start: 1px; inset-block-start: 4px; inline-size: 12px; block-size: 12px; border-radius: 50%; border: 2.5px solid var(--copper); box-sizing: border-box; background: var(--page); z-index: 1; }
 .wpg-step:not(:last-child)::before { content: ""; position: absolute; inset-inline-start: 6px; inset-block: 16px -4px; inline-size: 2px; background: var(--copper); }
 
+/* P1.05 where an application stands (56:2500): the steps reached are filled vias with copper
+   between them; from there on the line is grey and the vias open (abdallah, 25 Dec). On
+   opening, the copper runs down and each via fills as it arrives, once. */
+.st .wpg-step:not(:last-child)::before { background: var(--stroke); }
+.st .wpg-step:not(.st-now, .st-next, :last-child)::after { content: ""; position: absolute; inset-inline-start: 6px; inset-block: 16px -4px; inline-size: 2px; background: var(--copper); transform-origin: top; animation: st-run 260ms cubic-bezier(.2,.8,.2,1) calc(150ms + var(--n) * 260ms) backwards; }
+.st .wpg-step:not(.st-next) .wpg-via::after { content: ""; position: absolute; inset: -2.5px; border-radius: 50%; background: var(--copper); animation: st-arrive 150ms cubic-bezier(.2,.8,.2,1) calc(var(--n) * 260ms + 60ms) backwards; }
+@keyframes st-run { from { transform: scaleY(0); } }
+@keyframes st-arrive { from { opacity: 0; transform: scale(.5); } }
+@media (prefers-reduced-motion: reduce) { .st .wpg-step::after, .st .wpg-step .wpg-via::after { animation: none; } }
+
 /* P1.01 All: a workshop's sessions along the trace (924:97082), a 12 via per session, filled
    once it's over, a 2 line between them. */
 .wh-via { position: absolute; inset-inline-start: 0; inset-block-start: 2px; inline-size: 12px; block-size: 12px; border-radius: 50%; border: 2.5px solid var(--copper); box-sizing: border-box; }

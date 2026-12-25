@@ -6,71 +6,18 @@ use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wasm_bindgen::{JsCast, JsValue};
 use wasm_bindgen_futures::JsFuture;
-use web_sys::{HtmlCanvasElement, HtmlVideoElement, MediaStream, MediaStreamTrack};
+use web_sys::{HtmlCanvasElement, HtmlVideoElement, MediaStream};
 
 use crate::app::Ui;
 use crate::controls::{Button, ButtonKind, IconButton, StateBlock};
 use crate::i18n::t;
 use crate::icons::Icon;
 use crate::screens::contacts::whole;
+pub use crate::shared::camera::Camera;
+use crate::shared::camera::{stop, stream};
 
 /// A page's longest side: small print reads, and it stays well under the limit.
 const LONGEST: f64 = 2400.0;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Camera {
-    Opening,
-    On,
-    /// Not allowed for this app.
-    Blocked,
-    /// None there, or another app has it (Q-503).
-    Missing,
-}
-
-fn stop(stream: &MediaStream) {
-    for track in stream.get_tracks() {
-        if let Ok(t) = track.dyn_into::<MediaStreamTrack>() {
-            t.stop();
-        }
-    }
-}
-
-/// The camera behind the phone; Err says why not.
-async fn stream() -> Result<MediaStream, Camera> {
-    let devices = window()
-        .navigator()
-        .media_devices()
-        .map_err(|_| Camera::Missing)?;
-    let of = |pairs: &[(&str, JsValue)]| {
-        let o = js_sys::Object::new();
-        for (k, v) in pairs {
-            let _ = js_sys::Reflect::set(&o, &JsValue::from_str(k), v);
-        }
-        o
-    };
-    let video = of(&[
-        ("facingMode", "environment".into()),
-        ("width", of(&[("ideal", 2560.into())]).into()),
-        ("height", of(&[("ideal", 1920.into())]).into()),
-    ]);
-    let wants = web_sys::MediaStreamConstraints::new();
-    wants.set_video(&video);
-    let asked = devices
-        .get_user_media_with_constraints(&wants)
-        .map_err(|_| Camera::Missing)?;
-    match JsFuture::from(asked).await {
-        Ok(s) => s.dyn_into().map_err(|_| Camera::Missing),
-        Err(e) => {
-            let name = js_sys::Reflect::get(&e, &"name".into())
-                .ok()
-                .and_then(|n| n.as_string());
-            Err(match name.as_deref() {
-                Some("NotAllowedError" | "SecurityError") => Camera::Blocked,
-                _ => Camera::Missing,
-            })
-        }
-    }
-}
 
 /// The part of a `w` by `h` picture a `box_w` by `box_h` frame shows when it is filled:
 /// where it starts, and how large it is.
@@ -174,7 +121,7 @@ pub fn PageCamera(
         let mine = turn.get_value();
         camera.set(Camera::Opening);
         leptos::task::spawn_local(async move {
-            let got = stream().await;
+            let got = stream(2560, 1920).await;
             if turn.try_get_value() != Some(mine) {
                 if let Ok(s) = got {
                     stop(&s);

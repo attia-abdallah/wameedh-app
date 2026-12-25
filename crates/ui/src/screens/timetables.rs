@@ -364,10 +364,11 @@ fn Strip(periods: Vec<Period>, today: Day) -> impl IntoView {
     let el = NodeRef::<leptos::html::Div>::new();
     let width = RwSignal::new(756.0_f64);
     let measure = move || {
-        if let Some(d) = el.get_untracked()
+        // The page can be gone before the next frame.
+        if let Some(d) = el.try_get_untracked().flatten()
             && d.offset_width() > 0
         {
-            width.set(f64::from(d.offset_width()));
+            let _ = width.try_set(f64::from(d.offset_width()));
         }
     };
     Effect::new(move |_| {
