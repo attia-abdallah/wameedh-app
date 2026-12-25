@@ -55,6 +55,7 @@ pub mod logistics_notice;
 mod logistics_own;
 pub mod logistics_photo;
 pub mod logistics_pick;
+pub mod logistics_public;
 #[cfg(debug_assertions)]
 mod logistics_sample;
 pub(crate) mod logistics_words;

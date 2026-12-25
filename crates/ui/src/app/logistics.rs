@@ -308,7 +308,7 @@ pub fn start(nav: Nav) -> Section {
     });
     let forms = forms::start(nav, changes, read, open, page, Callback::new(go));
     let sheets = files::start(nav, changes, read, page, Callback::new(go));
-    let public = components::start(nav, page, thumbs);
+    let public = components::start(nav, page, open, thumbs);
     let lent = loans::start(nav, changes, page, tick, Callback::new(go));
     // Another account on this device starts with nothing of the last one's.
     Effect::new(move |was: Option<Option<String>>| {
@@ -529,6 +529,7 @@ pub fn start(nav: Nav) -> Section {
         })),
         loan: Some(Callback::new(move |id| lent.open_back.run((id, None)))),
         told: Some(lent.told),
+        public: Some(public.of_item),
         export: Some(Callback::new(move |_| {
             leave();
             exporting.start(find);

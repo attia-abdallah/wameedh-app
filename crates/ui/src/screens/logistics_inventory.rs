@@ -20,6 +20,7 @@ use crate::screens::logistics_item::own_fields;
 use crate::screens::logistics_many::AddMore;
 use crate::screens::logistics_notice::{NoticeLine, Said};
 use crate::screens::logistics_photo::{ItemPhoto, PhotoActions, PhotoBlock, PhotoForm};
+use crate::screens::logistics_public::{OnPublicList, PublicRow};
 use crate::screens::media::Thumbs;
 use crate::shared::load::Load;
 
@@ -54,6 +55,8 @@ pub struct InventoryTools {
     pub loan: Option<Callback<String>>,
     /// What was just pardoned of an item, by its id.
     pub told: Option<Callback<String, Option<String>>>,
+    /// How it stands on the public list, for who may change that.
+    pub public: Option<OnPublicList>,
 }
 
 /// What is typed and picked above the list; it stays while an item's page is open.
@@ -849,6 +852,7 @@ fn ItemPanel(
             <PhotoBlock item=item edits=edits offline=offline phone=false thumbs=thumbs form=form photo=photo menu=menu class="lg-photo-panel" />
             {facts}
             {actions}
+            {tools.public.map(|list| view! { <PublicRow list=list item=id offline=offline /> })}
         </aside>
     }
 }
@@ -952,6 +956,7 @@ pub fn InventoryPreview(state: String) -> impl IntoView {
         add_more: Some(Callback::new(|_| ())),
         loan: Some(with),
         told: (state == "pardoned").then(|| Callback::new(sample::told)),
+        public: super::logistics_public::sample(&state),
     };
     let thumbs = sample::thumbs();
     let photo = PhotoActions {

@@ -40,6 +40,15 @@ impl Component {
     pub fn added(&self) -> bool {
         self.own_name.is_none()
     }
+    /// What it says already, shown or not.
+    pub fn saying(&self, shown: bool) -> Saying {
+        Saying {
+            shown,
+            name: self.name.clone(),
+            note: self.note.clone().unwrap_or_default(),
+            category: self.category.clone(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
@@ -135,6 +144,23 @@ impl Supa {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn showing_or_hiding_one_keeps_what_it_says() {
+        let c = Component {
+            id: "i1".into(),
+            name: "Arduino".into(),
+            note: Some("Ask first".into()),
+            category: Some("c1".into()),
+            own_name: Some("Arduino Uno".into()),
+            hidden: true,
+            ..Default::default()
+        };
+        let s = c.saying(true);
+        assert!(s.shown);
+        assert_eq!((s.name.as_str(), s.note.as_str()), ("Arduino", "Ask first"));
+        assert_eq!(s.category.as_deref(), Some("c1"));
+    }
 
     #[test]
     fn reads_the_list_the_database_answers() {

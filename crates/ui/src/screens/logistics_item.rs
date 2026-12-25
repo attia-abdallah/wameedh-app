@@ -15,6 +15,7 @@ use super::logistics_inventory::{
 use super::logistics_many::{AddMore, HowMany, count};
 use super::logistics_notice::{NoticeLine, Said};
 use super::logistics_photo::{PhotoActions, PhotoBlock, PhotoForm};
+use super::logistics_public::PublicRow;
 use crate::app::Ui;
 use crate::controls::{
     Button, ButtonKind, IconButton, Sheet, SkeletonCard, SkeletonRow, StateBlock, TextField,
@@ -285,6 +286,9 @@ pub fn ItemPage(
             .get()
             .map(|i| stock_cards(ui.lang.get(), &i, tools.loan))
     };
+    let public = tools
+        .public
+        .map(|list| view! { <PublicRow list=list item=item offline=offline /> });
     let lend = move || {
         tools.lend.filter(|_| edits.get()).map(
             |go| view! { <Button label=tr("inv-lend") disabled=offline on_click=on_item(go) /> },
@@ -304,6 +308,7 @@ pub fn ItemPage(
             {picture}
             {words}
             {stock}
+            {public}
             <h2 class="t-label lg-copy">{tr("it-history")}</h2>
             {events}
         }
@@ -329,6 +334,7 @@ pub fn ItemPage(
                     </div>
                     <div class="lg-item-more">
                         {stock}
+                        {public}
                         <h2 class="t-label lg-copy">{tr("it-history")}</h2>
                         {events}
                     </div>
@@ -610,6 +616,7 @@ pub fn ItemPreview(state: String) -> impl IntoView {
         edit: Some(with),
         loan: Some(with),
         add_more: Some(Callback::new(|_| ())),
+        public: super::logistics_public::sample(&state),
         ..Default::default()
     };
     let photo = PhotoActions {
