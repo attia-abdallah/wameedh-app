@@ -2856,3 +2856,44 @@ free-uncounted = { $n ->
 }
 free-loading = الجداول قيد التحميل
 free-error = لم تُحمَّل الجداول
+
+# P2.14 Inbox
+inbox-unread = غير مقروءة: { $note }
+inbox-loading = ملاحظاتك قيد التحميل
+inbox-empty = لا شيء هنا بعد
+inbox-empty-body = تصل هنا القرارات والتذكيرات والرسائل من الورشات.
+inbox-error = لم يُحمَّل البريد الوارد
+inbox-offline = أنت دون اتصال. هذه الملاحظات من { $time } اليوم
+inbox-log-in = سجّل الدخول لقراءة ملاحظاتك
+inbox-older = أظهر الملاحظات الأقدم
+inbox-older-error = لم تُحمَّل الملاحظات الأقدم. حاول مجددًا. الخطأ { $code }
+inbox-yesterday = أمس
+inbox-from = من { $name }
+inbox-says = { $name }: { $what }
+inbox-open-workshop = افتح الورشة
+inbox-open-status = اطّلع على طلبك
+inbox-title = لقبك الجديد: { $titles }
+inbox-title-in = لقبك الجديد في { $workshop }: { $titles }
+inbox-powers = لديك صلاحيات جديدة
+inbox-powers-in = لديك صلاحيات جديدة في { $workshop }
+inbox-powers-body = ما تفتحه موجود في الإدارة.
+inbox-stars = { $n ->
+    [one] حصلت على نجمة
+    [two] حصلت على نجمتين
+    [few] حصلت على { $n } نجوم
+   *[other] حصلت على { $n } نجمة
+}
+inbox-stars-body = يراها الجميع في ملفك العام.
+inbox-ticket = تذكرتك في { $workshop }
+inbox-handover = تسليم المهام { $year }
+inbox-handover-on = تسليم المهام يوم { $day }
+inbox-handover-body = تنتقل الألقاب وصلاحياتها إلى أصحابها الجدد في ذلك اليوم.
+inbox-handover-cancelled = أُلغي تسليم المهام
+inbox-handover-cancelled-body = يحتفظ كل واحد بألقابه الآن.
+inbox-handover-done = بدأ مكتب { $year }
+inbox-handover-done-body = صارت الألقاب وصلاحياتها عند أصحابها الجدد.
+inbox-unknown = ملاحظة لا يستطيع هذا الإصدار عرضها
+inbox-unknown-body = حدّث التطبيق لقراءتها.
+inbox-reminder = تذكير: { $what }
+inbox-open-answer = أخبرنا إن كنت ستحضر
+inbox-seat-freed = أُخلي مقعدك في { $workshop }

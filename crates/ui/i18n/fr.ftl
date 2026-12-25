@@ -2797,3 +2797,42 @@ free-uncounted = { $n ->
 }
 free-loading = Les emplois du temps se chargent
 free-error = Les emplois du temps ne se sont pas chargés
+
+# P2.14 Inbox
+inbox-unread = Non lu : { $note }
+inbox-loading = Tes notes se chargent
+inbox-empty = Rien ici pour l’instant
+inbox-empty-body = Les décisions, les rappels et les messages des ateliers arrivent ici.
+inbox-error = La boîte de réception ne s’est pas chargée
+inbox-offline = Tu es hors ligne. Voici les notes de { $time } aujourd’hui
+inbox-log-in = Connecte-toi pour lire tes notes
+inbox-older = Voir les notes plus anciennes
+inbox-older-error = Les notes plus anciennes ne se sont pas chargées. Réessaie. Erreur { $code }
+inbox-yesterday = Hier
+inbox-from = De { $name }
+inbox-says = { $name } : { $what }
+inbox-open-workshop = Ouvrir l’atelier
+inbox-open-status = Voir ta candidature
+inbox-title = Ton nouveau titre : { $titles }
+inbox-title-in = Ton nouveau titre dans { $workshop } : { $titles }
+inbox-powers = Tu as de nouveaux pouvoirs
+inbox-powers-in = Tu as de nouveaux pouvoirs dans { $workshop }
+inbox-powers-body = Ce qu’ils ouvrent est sous Gérer.
+inbox-stars = { $n ->
+    [one] Tu as reçu une étoile
+   *[other] Tu as reçu { $n } étoiles
+}
+inbox-stars-body = Tout le monde les voit sur ton profil public.
+inbox-ticket = Ton ticket pour { $workshop }
+inbox-handover = Passation { $year }
+inbox-handover-on = Passation le { $day }
+inbox-handover-body = Les titres et leurs pouvoirs passent aux nouvelles personnes ce jour-là.
+inbox-handover-cancelled = La passation est annulée
+inbox-handover-cancelled-body = Chacun garde ses titres pour l’instant.
+inbox-handover-done = Le bureau { $year } a commencé
+inbox-handover-done-body = Les titres et leurs pouvoirs sont aux nouvelles personnes.
+inbox-unknown = Cette version ne peut pas afficher cette note
+inbox-unknown-body = Mets l’application à jour pour la lire.
+inbox-reminder = Rappel : { $what }
+inbox-open-answer = Dire si tu viens
+inbox-seat-freed = Ta place dans { $workshop } a été libérée

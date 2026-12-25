@@ -842,3 +842,8 @@ Started 24 Dec with P8.10, which phase 5 needed. The other rows are listed when 
 | P9.08 Categories | full | phone | 339:47031 | yes | 23 Dec: `#cat-full-phone`, `-ar` (358:120957); both compared |
 | P9.08 Categories | options, rename, add, merge | phone | 975:73075, 975:73137, 975:73204, 975:73271 | yes | 23 Dec: `#cat-options-phone`, `#cat-rename-phone`, `#cat-add-phone`, `#cat-merge-phone`, `-ar` (975:73617, 975:73679, 975:73746, 975:73813); drawn 23 Dec; all compared |
 | P9.08 Categories | no name or code, not merged, none yet, loading, not loaded, offline, may only look | phone, pc | not drawn | yes | 23 Dec: `#cat-noname`, `#cat-notmerged`, `#cat-none`, `#cat-loading`, `#cat-error`, `#cat-offline`, `#cat-view`; looked at, except loading |
+| P2.14 Inbox | full; a note open | phone, pc | 80:1172 / 80:1299; AR 244:370028 / 244:370145; FR 471:277378 / 471:277450 | yes | 25 Dec: `#inbox-full`, `-ar`, `-fr`, `-day`; Figma’s five notes. `#inbox-note`, `-message`, `-warning` on a phone: the note as it arrives (P0.46), with the way to what it is about |
+| P2.14 Inbox | empty | phone | 80:1243, 244:375242 | yes | 25 Dec: `#inbox-empty`; the Inbox’s own mark in place of the workshop one drawn |
+| P2.14 Inbox | loading; error | phone, pc | 142:51730, 142:51829 / 142:51987, 142:52157 | yes | 25 Dec: `#inbox-loading`, `-error` |
+| P2.14 Inbox | offline | phone | 142:51910 | yes | 25 Dec: `#inbox-offline` |
+| P2.14 Inbox | every kind the app writes; older notes, on their way, not loaded; signed out | phone, pc | not drawn | yes | 25 Dec: `#inbox-kinds`, `-olderloading`, `-olderfailed`, `-visitor`. 50 notes at a time |

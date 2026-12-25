@@ -29,6 +29,7 @@ pub mod give_title;
 pub mod grant_right;
 pub mod guest_names;
 pub mod handover;
+pub mod inbox;
 pub mod launch;
 pub mod log_in;
 pub mod logistics_categories;

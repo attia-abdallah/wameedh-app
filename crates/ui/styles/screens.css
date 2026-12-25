@@ -2615,3 +2615,29 @@ button.tt-slot { cursor: pointer; }
 .fr-page :is(.fr-line, .fr-none, .sch-week-line) { margin: 0; }
 .fr-names { display: flex; flex-direction: column; gap: var(--space-16); }
 .fr-hour { display: flex; flex-direction: column; gap: var(--space-8); }
+
+/* P2.14 Inbox (80:1171): rows of 12 by 16 in one card, 8 for the dot and 12 beside it; on
+   PC the note opens beside the list, its column 560 wide. */
+.ib > .ib-pane { box-sizing: border-box; inline-size: 460px; gap: var(--space-16); padding: 28px var(--space-32) var(--space-24); }
+.ib-list { margin: 0; padding: 0; list-style: none; background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius-card); overflow: hidden; }
+.ib-list > li + li { border-block-start: 1px solid var(--hairline); }
+.ib-row { display: flex; align-items: center; gap: var(--space-12); inline-size: 100%; box-sizing: border-box; min-block-size: 48px; padding: var(--space-12) var(--space-16); border: 0; background: none; color: var(--copy); font: inherit; text-align: start; cursor: pointer; }
+@media (hover: hover) { .ib-row:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); } }
+.ib-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--radius-card); }
+.ib-row.ib-on { background: var(--raised); }
+.ib-dot { flex: none; inline-size: 8px; block-size: 8px; border-radius: 50%; }
+.ib-unread .ib-dot { background: var(--ink); }
+.ib-text { flex: 1; min-inline-size: 0; max-inline-size: 280px; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.ib-unread .ib-title { color: var(--ink); font-weight: 500; }
+.ib-foot { display: flex; flex-direction: column; align-items: center; gap: var(--space-8); }
+.ib-loading { display: flex; flex-direction: column; gap: var(--space-16); }
+.ib > .ib-note { padding: 28px var(--space-48) var(--space-24); }
+.ib-note > * { box-sizing: border-box; inline-size: 560px; max-inline-size: 100%; margin: 0; overflow-wrap: anywhere; }
+.ib-note > h2 { color: var(--ink); }
+.ib-note > .ib-when { color: var(--muted); }
+.ib-note > .note-body { color: var(--copy); }
+.ib-phone { display: flex; flex-direction: column; gap: var(--space-16); padding: 0 var(--space-16) var(--space-24); }
+.ib-phone > .give-nav { margin-block-end: calc(-1 * var(--space-8)); margin-inline-start: calc(-1 * var(--space-12)); }
+.ib-phone > h1 { margin: 0; color: var(--ink); }
+.ib-phone .state-block { margin-block-start: var(--space-32); }
+.note-opens { margin-block-start: var(--space-24); display: grid; }

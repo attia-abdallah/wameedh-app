@@ -14,6 +14,7 @@ pub mod contacts;
 pub mod drive;
 pub mod fonts;
 pub mod handover;
+pub mod inbox;
 pub mod limits;
 pub mod logistics;
 pub mod media;

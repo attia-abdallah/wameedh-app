@@ -2761,3 +2761,42 @@ free-uncounted = { $n ->
 }
 free-loading = Schedules are loading
 free-error = Schedules didn’t load
+
+# P2.14 Inbox
+inbox-unread = Unread: { $note }
+inbox-loading = Your notes are loading
+inbox-empty = Nothing here yet
+inbox-empty-body = Decisions, reminders and messages from workshops land here.
+inbox-error = Inbox didn’t load
+inbox-offline = You’re offline. These are the notes from { $time } today
+inbox-log-in = Log in to read your notes
+inbox-older = Show older notes
+inbox-older-error = The older notes didn’t load. Try again. Error { $code }
+inbox-yesterday = Yesterday
+inbox-from = From { $name }
+inbox-says = { $name }: { $what }
+inbox-open-workshop = Open the workshop
+inbox-open-status = See your application
+inbox-title = You’re now { $titles }
+inbox-title-in = You’re now { $titles } in { $workshop }
+inbox-powers = You have new powers
+inbox-powers-in = You have new powers in { $workshop }
+inbox-powers-body = What they open is under Manage.
+inbox-stars = { $n ->
+    [one] You got a star
+   *[other] You got { $n } stars
+}
+inbox-stars-body = Everyone sees them on your public profile.
+inbox-ticket = Your ticket for { $workshop }
+inbox-handover = Handover { $year }
+inbox-handover-on = Handover on { $day }
+inbox-handover-body = Titles and their powers move to the new people that day.
+inbox-handover-cancelled = The handover is cancelled
+inbox-handover-cancelled-body = Everyone keeps their titles for now.
+inbox-handover-done = The { $year } board has started
+inbox-handover-done-body = Titles and their powers are with the new people.
+inbox-unknown = A note this version can’t show
+inbox-unknown-body = Update the app to read it.
+inbox-reminder = Reminder: { $what }
+inbox-open-answer = Say if you’re coming
+inbox-seat-freed = Your seat in { $workshop } was freed

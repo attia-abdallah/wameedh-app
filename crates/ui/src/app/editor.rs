@@ -21,6 +21,8 @@ pub struct Section {
     pub open_editor: Callback<(String, String)>,
     pub we_open: RwSignal<Option<(String, String)>>,
     pub we_part: RwSignal<Option<&'static str>>,
+    /// The part the next draft opens on, in place of its first.
+    pub we_first: StoredValue<Option<&'static str>>,
     pub wm_archive: RwSignal<bool>,
     pub wm_screen: Screen,
 }
@@ -53,6 +55,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
     let we_open = RwSignal::new(None::<(String, String)>);
     let we_state = RwSignal::new(WeState::Loading);
     let we_part = RwSignal::new(None::<&'static str>);
+    let we_first = StoredValue::new(None::<&'static str>);
     let basics = BasicsForm::new();
     let audience = AudienceForm::new();
     let sessions = crate::screens::sessions::SessionsForm::new();
@@ -575,7 +578,8 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         publish
             .state
             .set(crate::screens::publish::PublishState::Ready);
-        we_part.set(pc.get_untracked().then_some("basics"));
+        let first = we_first.try_update_value(Option::take).flatten();
+        we_part.set(first.or(pc.get_untracked().then_some("basics")));
         we_open.set(Some((id.clone(), name)));
         load_we(id);
     };
@@ -889,6 +893,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         open_editor: Callback::new(move |(id, name)| open_editor(id, name)),
         we_open,
         we_part,
+        we_first,
         wm_archive,
         wm_screen: Callback::new(move |phone| wm_screen(phone).into_any()),
     }

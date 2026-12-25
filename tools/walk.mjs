@@ -89,6 +89,11 @@ const ANSWERS = {
     times: [{ id: 'o1', day: 3, from: '15:00', to: '17:00', kind: 'away', every: true, label: 'Driving lessons' }] },
   save_own_time: 'o9', delete_own_time: null,
   who_is_busy: [{ person: 'u2', state: 'free' }, { person: 'u3', state: 'class', subject: 'Signals', kind: 'tutorial', room: 'A12', until: '12:30' }, { person: 'u4', state: 'away' }, { person: 'u5', state: 'unknown' }],
+  my_inbox: { unread: 2, older: true, notes: [{ id: 'n1', kind: 'result', read: false, day: '2026-12-07', time: '09:12', data: { workshop: 'w1', title: 'You are accepted to Embedded Systems', body: [{ t: 'Session 1 is Tue 8 Dec.' }], by_name: 'Lina Kaci' } },
+    { id: 'n2', kind: 'message', read: false, day: '2026-12-06', time: '18:00', data: { tone: 'warning', title: 'You missed 3 sessions', body: [{ t: 'One more', b: true }], by_name: 'Nour Hamidi' } },
+    { id: 'n3', kind: 'workshop_ticket', read: true, day: '2026-12-05', time: '11:00', data: { workshop: 'd1', workshop_name: 'PCB design', part: 'artwork', by_name: 'Nour Hamidi' } },
+    { id: 'n4', kind: 'star_given', read: true, day: '2026-11-20', time: '11:00', data: { count: 2, by_name: 'Nour Hamidi' } }, { id: 'n5', kind: 'from_later', read: true, day: '2025-11-20', time: '11:00', data: {} }] },
+  inbox_unread: 2, read_note: 1,
   schedule_people: { titles: [{ id: 't1', name: 'Media team', builtin: 'media_team', people: ['u2', 'u3', 'u4', 'u5'] }, { id: 't2', name: 'Robotics lead', people: ['u2', 'u3'] }],
     people: [{ id: 'u2', name: 'Amina Belkacem', username: 'amina.bk' }, { id: 'u3', name: 'Omar Benali' }, { id: 'u4', name: 'Lina Saadi' }, { id: 'u5', name: 'Sara Meziane' }] },
   busy_times: { busy: [{ person: 'u3', day: '2026-12-08', from: '09:40', to: '11:10', state: 'class', subject: 'Signals', kind: 'tutorial', room: 'A12' }, { person: 'u4', day: '2026-12-09', from: '08:00', to: '20:00', state: 'away' }], unknown: ['u5'], exams: [] },
@@ -99,7 +104,7 @@ const ANSWERS = {
   profiles: { full_name: 'Test Admin', username: 'test.admin', phone: null, photo: null },
 };
 const SESSION = { access_token: 'sample', refresh_token: 'sample', expires_at: new Date(2026, 11, 7, 11, 0, 0).getTime() / 1000, user: { id: 'u1', email: 'test@example.test' } };
-const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'me', 'me/tickets', 'me/pictures', 'me/pictures/p1', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
+const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'inbox/n1', 'inbox/n3', 'me', 'me/tickets', 'me/pictures', 'me/pictures/p1', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
   'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
   'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'official-papers', 'official-papers/k2', 'official-papers/k3', 'timetables', 'timetables/l3-1', 'timetables/l3-2', 'timetables/year', 'timetables/free', 'me/schedule', 'logistics', 'logistics/i1', 'logistics/categories', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
 

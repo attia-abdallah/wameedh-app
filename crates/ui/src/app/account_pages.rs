@@ -24,7 +24,6 @@ use leptos::prelude::*;
 pub struct Section {
     pub account_screen: Callback<Route, AnyView>,
     pub me: Screen,
-    pub nothing: Callback<()>,
     pub open_edit: Callback<()>,
     pub settings_screen: Callback<(), AnyView>,
     pub standing_done: Callback<()>,
@@ -56,7 +55,6 @@ pub fn start(
         ..
     } = workshops;
     let settings::Section { open_fonts, .. } = settings;
-    let nothing = Callback::new(|_| ());
 
     // Complete your profile (P0.13): the questions and answers are read when it opens;
     // if they can't be read the account is still usable, so the app opens instead.
@@ -622,7 +620,7 @@ pub fn start(
         // In iOS Safari, Me starts with the Add to Home Screen card (P0.07).
         let card = phone && crate::screens::shell::needs_home_screen();
         view! {
-            <Me phone=phone inbox=0u32 on_inbox=nothing on_log_in=to_log_in on_create=to_create
+            <Me phone=phone inbox=nav.inbox on_inbox=nav.to_inbox on_log_in=to_log_in on_create=to_create
                 on_finish=Callback::new(move |_| open_profile()) on_edit=edit_from_me on_settings=open_settings offline=offline
                 on_tickets=open_tickets on_schedule=schedule.open pictures=my_pictures.line on_pictures=my_pictures.open on_card=Callback::new(move |_| route.set(Route::MemberCard))>
                 {card.then(|| view! { <crate::screens::shell::HomeScreenCard /> })}
@@ -702,7 +700,6 @@ pub fn start(
     Section {
         account_screen: Callback::new(move |step| account_screen(step).into_any()),
         me: Callback::new(move |phone| me(phone).into_any()),
-        nothing,
         open_edit: Callback::new(move |()| open_edit()),
         settings_screen: Callback::new(move |()| settings_screen().into_any()),
         standing_done,

@@ -179,6 +179,10 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#timetables-", "full") {
         return shown(view! { <crate::screens::timetables::TimetablesPreview state=state /> });
     }
+    // address: #inbox-{full,kinds,note,message,warning,empty,loading,error,offline,olderloading,olderfailed,visitor}[-ar|-fr][-day][-phone] | P2.14 Inbox | Figma's five notes (80:1171); "kinds" has every kind the app writes; "note", "message" and "warning" open one on a phone | lang day phone
+    if let Some(state) = asked.state("#inbox-", "full") {
+        return shown(view! { <crate::screens::inbox::InboxPreview state=state /> });
+    }
     // address: #free-{full,unknown,nobody,exams,empty,asking,loading,error,person,personnone,personsearch,personloading,personexams,persononly,find,findnone,findempty,findadd,findpick,findunknown,findexams,week,weekunknown,hour}[-ar|-fr][-day][-phone] | P7.11 Who's free | Figma's Tuesday 15 December (294:41823) | lang day phone
     if let Some(state) = asked.state("#free-", "full") {
         return shown(view! { <crate::screens::free::FreePreview state=state /> });
