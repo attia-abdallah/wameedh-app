@@ -2398,11 +2398,20 @@ button.lg-line:active { background: var(--raised); }
 .lg-own-rows { display: flex; flex-direction: column; gap: var(--space-16); }
 .lg-own-field { display: flex; align-items: flex-start; gap: var(--space-8); }
 .lg-own-value { flex: 1; min-inline-size: 0; }
+.lg-own-new { flex: 1; min-inline-size: 0; }
+.lg-own-pair { display: flex; align-items: flex-start; gap: var(--space-8); }
+.lg-own-value { display: flex; flex-direction: column; gap: var(--space-8); }
 /* A row just added is brought above the bar with Save, with room for the names under it. */
 .lg-own-field input { scroll-margin-block: 96px 240px; }
 .lg-own-name { flex: 0 1 150px; min-inline-size: 0; }
 /* On the line of the boxes, under the labels. */
 .lg-own-drop { flex: none; margin-block-start: 28px; }
+.lg-own-field:has(.lg-own-new) :is(.lg-own-drop, .lg-own-order) { margin-block-start: 0; }
+/* Yes and No have no label: beside the name's box, not its label. */
+.lg-own-value:has(.own-yes) { margin-block-start: 28px; }
+.lg-phone .lg-own-value:has(.own-yes) { margin-block-start: 0; }
+.lg-phone .lg-own-pair { flex-direction: column; }
+.lg-phone .lg-own-pair > * { flex: none; inline-size: 100%; }
 /* Drags the row, or opens Move up and Move down (1067:498686). */
 .lg-own-order { flex: none; margin-block-start: 28px; }
 .lg-own-handle { display: grid; place-items: center; inline-size: 32px; block-size: 48px; padding: 0; border: 0; border-radius: var(--radius-chip); background: none; color: var(--copy); cursor: grab; touch-action: none; }
@@ -2833,7 +2842,7 @@ button.tt-slot { cursor: pointer; }
   .xp-parts { grid-template-columns: 1fr; }
   .xp-more { display: none; }
   .xp-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8); }
-  .xp-rows { block-size: clamp(170px, calc(100dvh - 638px), 420px); overflow-y: auto; overscroll-behavior: contain; }
+  .xp-rows { flex: 1 0 clamp(170px, calc(100dvh - 638px), 420px); overflow-y: auto; overscroll-behavior: contain; }
 }
 /* P9.10 Add from a file (356:67200): the zone, the columns, the rows of the check. */
 .sf .lg-main { gap: var(--space-16); }

@@ -2,6 +2,36 @@
 
 Everything that waits for you, and every decision taken while you were away. Each decision also sits in its decision note; this page only gathers them. Strike a line when it's done.
 
+## Learning space (phase 3): decided before it is drawn (25 Dec, change any)
+- **A late hand-in** says "Handed in late" with its date, for the person and for whoever checks it. Plain words, no colour.
+- **A team task:** whoever makes it chooses "One for the team" or "One each". One for the team by default.
+- **Handing in asks once first,** since it can't be undone, and there is a box for a note with it.
+- **Opening a task again** always asks until when, for one person or for everyone.
+- **Who makes and checks tasks:** whoever edits the workshop, an instructor for their group, a mentor for their team. No new power.
+- **Offline:** "hand in when you're back" everywhere, since the app can't promise to send it alone.
+- **File size** follows the app's upload limits, with "Share a Drive link instead" for bigger ones. Tasks without a session come at the end of the trace. A deleted task's files go to the Drive's trash. Signing off a team is kept per person, for certificates.
+
+## Loans and Timetables: what you asked after trying them (you, 25 Dec), being built
+You: "honestly the look of how you did things is excellent too it looks amazing and accesible and usable with some room for improvement". You left it to me to build now or later: **now**, since both agents still know this code. Figma first, then the app.
+
+**Loans** (the logistics agent, before the Learning space)
+- **An item in a loan opens the item** ("when i click on an item it should open the item").
+- **Taking back, in two steps:** tick the items that came back, with Select all, then how many of each ("i want to select which are the items i plan to take back … and then i select how many of each"). Each item can come back on its own.
+- **Condition only when something happened:** nothing to fill when it came back fine.
+- **Write off or pardon from there,** for each item: it came back broken (written off), or it won't come back (pardoned).
+- **Correct a take back later** ("cancel the take back if i want to, like if i marked took back 2 while i took back 1 by mistake"): from the history, on that line, not only during the 6 seconds of Undo. The history keeps both lines, so nothing is hidden.
+- **A loan can start on an earlier day** ("since nov 22 or such"). Today by default, nothing to fill. The day to give it back stays optional.
+- **The receipt gets the club's look** ("not good looking no our logo no identity"): the same page as the new PDFs. It was the only one left out.
+- **A back arrow on someone's loans.** It was missing, against our own rule. The rule now says it for every page, pane, step and menu (design rules, 18.2).
+- **Finding an item, a little better** ("i like it but i feel it can be made a liiiil bit better"): you didn't say what, so this is my guess, tell me what bothers you: the photo, the code and how many are in the cabinet on each row, what was typed in bold, a small typing mistake still finds it, arrows and Enter on PC, and the list stays open to add several.
+- Kept as they are, since you like them: the full history, linking to an account.
+
+**Timetables** (the operations agent, right after the Inbox)
+- **L1, L2, L3, M1, M2 first, then the groups of each.** The levels are in the app already, but no level has a group yet: the Group question in Settings, Profile questions, is empty, so there was nothing to show, and nothing said why.
+- **Groups are added right there,** in Timetables, under each level: add, rename, order, remove. It is the same list as the profile's, so choosing L1 in a profile offers L1's groups at once. The app admin still sees it in Profile questions too.
+- **Everyone's own timetable** ("someone that failed the year so he is still L2 but passes specefic subjects can remove them"): My schedule, written already and coming with the Inbox, lets someone add or change a time of their own. Taking a subject out of their week, every week, and adding a session of another group or level is checked and added if it's missing. It changes only their own week, and Who's free uses it.
+- **Who can change a timetable, given to some people** ("i can give to certain ppl to change the schedule to there whole group or … whole cohart like L1 L2"): for one group, or for a whole level. They see and change only that.
+
 ## Ayoub's stock is in our app (you, 24 Dec: "download it fully adapt it to our app and upload it in our app")
 His live database was read once, without changing anything in it, and copied to `local/ayoub-export-2026-12-24/` on this PC (never on GitHub: the loans have names and phone numbers). It has grown since October: **136 items (82 then), 134 photos, 122 lines of loans**. The version on GitHub is the same as the one in your folder.
 - **In the app now:** the 136 items with their codes, and the 25 loans (168 pieces). His app takes what is lent off the stock, so our total is his stock plus what is out: 766 + 168 = 934. Every item's count in the cabinet was compared with his: all 136 match.
@@ -36,6 +66,8 @@ Manage, Secretary: what the club hands in to the school, and what it answers (P7
 - **Still missing on an application, from the vision (6.4, 6.6, 7.8):** if the person came to the workshops they were accepted to (comes with attendance, P2.08), and if they're free at that time (comes with Timetables, P7.09).
 - **PDF exports are ugly** ("they don't have the club logo, they don't follow our identity"): one look for every list, on the club's own page (logo, title, aligned columns, page numbers). Drawn and written with Loans; every other export must use it too: applications, contacts, Secretary, media, inventory.
 - **Choosing what a PDF has** (you: "i select which items load, and also which informations to include, like the pic"): yes, one export window for every list. You tick the rows, tick what to include (the picture, numbers, notes), then PDF or CSV. It remembers what you include. The logistics agent makes it from the one it had for the inventory; then Contacts, Secretary, Media and Applications use it. **You, 24 Dec: yes, build it.** It opens over the page, not as a page of its own. A click outside it, Esc and Cancel do the same thing; if you had changed something, it asks before closing.
+- **Export in every list asks first now** (you, 25 Dec: "i just saw export in ppl autmatically do it in csv i don't see option for pdf"): built. People, Past years, Applications, Contacts, Secretary and Timetables open the same window as Logistics: which rows, what appears, PDF or CSV. A long list of columns starts with the ones that fit a page (Contacts: notes, who added them and so on wait to be ticked). In Applications, the answers are one tick for all the questions; ticking them one by one is possible if you want it. The PDF has the club's look everywhere. To see: Export on `#people-full`, `#past-full`, and Export behind ⋯ on `#applications-full`, `#contacts-full`, `#papers-full`, `#timetables-full`.
+- **Workshop teams can borrow:** in Lend, typing a team's name finds it with its workshop, its group and who is in it now. A team without a name is "Team 3", in every language. If the team is deleted later, the loan still says who took the things.
 - **The Windows shortcut** compiled the code being changed each time, in a hidden window, so it seemed not to open. It now opens the last build that worked, at once. `tools/run-desktop.ps1 -Fresh` opens the code as it is now.
 
 ## Applications (24 Dec, phase 2's first part): built, to review
@@ -84,12 +116,13 @@ Workshop management, a published workshop, Groups. It works the way you approved
 - **The Inbox (P2.14)** stays with phase 7. Phase 2 is built without it and connected once it is merged.
 - **The agents get another phase when they finish.** Phases 3 (Learning space), 4 (Certificates) and 8 (People) need phase 2; phase 6 (Club and projects) is the only one that doesn't, and it stays last (you, 24 Dec: "i rather have agents wait then work on phase 6"). **The main session builds Certificates (phase 4) beside phase 2 (you, 24 Dec, evening).** It starts with the certificate design (P4.01), which doesn’t rely on phase 2; the certificates themselves come once attendance is built, and what shows a workshop’s tasks (P4.08) once phase 3 is. The first agent to finish gets phase 3, then 8, each once what it needs is merged; until then it waits.
 
-## Your own field: its kind, and text that grows (you, 24 Dec): next, right after this push
+## Your own field: its kind, and text that grows (you, 24 Dec): built, to review
 You: "it only is one line, shouldn't it auto transform into a long text field", and "it does not allow me to decide its type". Your own rule R78 already asks for it (a fact, a link, a file, a person, a number, a text block), and each section had made its own smaller version.
 - **The same "Add a field" everywhere:** Official papers, Logistics, Contacts and every form that has it from now on work the same way (drawn once in Figma's components). Only the tool is the same: **a field you add belongs to that one paper, item or contact,** and shows nowhere else.
 - **Text grows by itself:** it starts on one line and gets taller as you write or paste, so a description or a paper's whole transcript fits. There is no "short or long" to choose: the app does it.
 - **You choose the kind when adding it:** Text, Number, Date, Link, Yes or no, One choice (you write the choices), File, Person. The form builder's other kinds (scales, grids) stay in forms people answer: they ask a question, they don't note a fact.
-- **Changing the kind** later keeps what was written when it still makes sense, and asks before dropping it otherwise.
+- **Changing the kind** while adding it drops nothing: what you wrote under each kind is still there if you go back to it, so it never has to ask. Once saved, a paper's or a contact's field can still change kind; an item's keeps its own.
+- **Where it is now:** Secretary, Contacts and Logistics' items. An app installed before this update can't read the new kinds until it is updated; the web is always up to date.
 - File and Person come where that section can already store them; the other kinds come everywhere first.
 - What you added until now stays as it is, as Text, Date or Link.
 

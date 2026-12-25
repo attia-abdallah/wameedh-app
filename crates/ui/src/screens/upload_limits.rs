@@ -290,7 +290,7 @@ mod tests {
         assert_eq!(percent(DriveSpace { total: None, ..d }), None);
         assert_eq!(
             plain(drive_line(Lang::Fr, d)),
-            "Drive du club : 38,4 sur 100 Go utilisés"
+            "Drive du club\u{a0}: 38,4 sur 100 Go utilisés"
         );
     }
 }

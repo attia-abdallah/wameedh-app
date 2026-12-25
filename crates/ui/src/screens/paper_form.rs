@@ -5,25 +5,26 @@
 
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
+use wameedh_core::Lang;
 use wameedh_core::date::Day;
 use wameedh_supa::contacts::{Part, PartKind};
 use wameedh_supa::papers::{Paper, Status};
 
 use crate::app::Ui;
-use crate::controls::{Button, ButtonKind, ListCard, ListRow, RowEnd, Sheet, TextArea, TextField};
+use crate::controls::{Button, ButtonKind, TextArea, TextField};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::contacts::{capital, whole};
 use crate::screens::page_camera::Camera;
 use crate::screens::paper_scans::{Pages, PagesField, SendPage, Shots};
 use crate::screens::sessions::{DateTimeSheet, PickBox};
+use crate::shared::own_field::{self, AddField, OwnAnswer, OwnKind, OwnValue};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Row {
     key: u32,
-    kind: PartKind,
     label: RwSignal<String>,
-    value: RwSignal<String>,
+    says: OwnValue,
 }
 
 #[derive(Clone, Copy)]
@@ -47,7 +48,6 @@ pub struct Form {
     pub saving: RwSignal<bool>,
     /// The code of a save that failed.
     pub failed: RwSignal<Option<String>>,
-    parts_open: RwSignal<bool>,
     next: StoredValue<u32>,
     /// Where it was made: its rows live as long as it does, not as long as what is drawn.
     owner: StoredValue<Option<Owner>>,
@@ -69,20 +69,18 @@ impl Form {
             tried: RwSignal::new(false),
             saving: RwSignal::new(false),
             failed: RwSignal::new(None),
-            parts_open: RwSignal::new(false),
             next: StoredValue::new(0),
             owner: StoredValue::new(Owner::current()),
         }
     }
 
-    fn row(&self, kind: PartKind, label: &str, value: &str) -> u32 {
+    fn row(&self, kind: PartKind, label: &str, value: &str, choices: &[String]) -> u32 {
         self.next.update_value(|n| *n += 1);
         let key = self.next.get_value();
         let make = || Row {
             key,
-            kind,
             label: RwSignal::new(label.into()),
-            value: RwSignal::new(value.into()),
+            says: OwnValue::new(kind, value, choices),
         };
         let row = match self.owner.get_value() {
             Some(o) => o.with(make),
@@ -101,7 +99,7 @@ impl Form {
         self.day.set(p.day.clone());
         self.rows.set(Vec::new());
         for x in &p.parts {
-            self.row(x.kind, &x.label, &x.value);
+            self.row(x.kind, &x.label, &x.value, &x.choices);
         }
         self.pages.fill(&p.scans);
         self.tried.set(false);
@@ -192,9 +190,10 @@ impl Form {
                     .into_iter()
                     .filter_map(|r| {
                         Some(Part {
-                            kind: r.kind,
+                            kind: r.says.kind.get(),
                             label: r.label.get().trim().into(),
-                            value: typed(r.value.get())?,
+                            value: typed(r.says.value())?,
+                            choices: r.says.options(),
                             ..Part::default()
                         })
                     })
@@ -203,14 +202,6 @@ impl Form {
                 ..Paper::default()
             }
         })
-    }
-}
-
-fn kind_key(kind: PartKind) -> &'static str {
-    match kind {
-        PartKind::Link => "ct-a-link",
-        PartKind::Date => "ct-a-date",
-        _ => "ct-own-field",
     }
 }
 
@@ -308,25 +299,14 @@ pub fn PaperForm(
         let remove = Callback::new(move |_| {
             form.rows.update(|all| all.retain(|x| x.key != r.key));
         });
-        let field = match r.kind {
-            PartKind::Link => view! {
-                <TextField label=tr("ct-link") value=r.value kind="url" inputmode="url" autocomplete="off" />
-            }
-            .into_any(),
-            PartKind::Date => {
-                view! { <TextField label=tr("ct-date") value=r.value kind="date" /> }.into_any()
-            }
-            _ => view! { <TextField label=tr("ct-own-value") value=r.value autocomplete="off" /> }
-                .into_any(),
-        };
         view! {
             <div class="ct-part" data-row=r.key>
                 <div class="ct-part-head">
-                    <h3 class="t-label">{tr(kind_key(r.kind))}</h3>
+                    <OwnKind of=r.says />
                     <Button label=tr("up-remove") kind=ButtonKind::Quiet on_click=remove />
                 </div>
                 <TextField label=tr("ct-what-it-is") value=r.label autocomplete="off" />
-                {field}
+                <OwnAnswer of=r.says />
             </div>
         }
     };
@@ -359,9 +339,8 @@ pub fn PaperForm(
         view! { <Button label=tr("profile-save") busy=busy disabled=offline on_click=save /> }
     };
     let add_part = Callback::new(move |kind: PartKind| {
-        form.parts_open.set(false);
-        let key = form.row(kind, "", "");
-        // Once the sheet is gone.
+        let key = form.row(kind, "", "", &[]);
+        // Once the list of kinds is gone.
         focus(format!("[data-row=\"{key}\"] input"), 200);
     });
     let unused = (
@@ -386,8 +365,7 @@ pub fn PaperForm(
             </Show>
             <PickBox label=day_label shown=day_shown on_click=Callback::new(move |_| day_open.set(true)) />
             <For each=move || form.rows.get() key=|r| r.key let:r>{part(r)}</For>
-            <Button label=tr("ct-add-part") kind=ButtonKind::Secondary
-                on_click=Callback::new(move |_| form.parts_open.set(true)) />
+            <AddField kind=ButtonKind::Secondary on_pick=add_part />
             {if phone {
                 view! { <div class="ct-form-bar">{save_button()}</div> }.into_any()
             } else {
@@ -405,16 +383,6 @@ pub fn PaperForm(
             }}
             <DateTimeSheet open=day_open day=form.day starts=unused.0 ends=unused.1
                 marked=Signal::stored(Vec::new()) focus=unused.2 day_only=true />
-            <Sheet open=form.parts_open title=tr("ct-add-part") form=true wide=true>
-                <div class="ct-sheet">
-                    <ListCard>
-                        {[PartKind::Link, PartKind::Date, PartKind::Text].map(|k| view! {
-                            <ListRow title=tr(kind_key(k)) end=RowEnd::Chevron
-                                on_click=Callback::new(move |_| add_part.run(k)) />
-                        }).collect_view()}
-                    </ListCard>
-                </div>
-            </Sheet>
         </div>
     }
 }
@@ -429,8 +397,11 @@ impl Form {
         }
         self.status.set(Some(Status::Waiting));
     }
-    pub fn show_parts(&self) {
-        self.parts_open.set(true);
+    /// One field of each kind.
+    pub fn show_kinds(&self, lang: Lang) {
+        for (label, kind, value, choices) in own_field::sample(lang) {
+            self.row(kind, &label, &value, &choices);
+        }
     }
     pub fn show_tried(&self) {
         self.tried.set(true);
@@ -451,8 +422,8 @@ mod tests {
                 status: Some(Status::Waiting),
                 ..Paper::default()
             });
-            form.row(PartKind::Link, "Form", "  ");
-            form.row(PartKind::Text, "", "Room 3");
+            form.row(PartKind::Link, "Form", "  ", &[]);
+            form.row(PartKind::Text, "", "Room 3", &[]);
             let p = form.written();
             assert_eq!(
                 (p.title.as_str(), p.status),

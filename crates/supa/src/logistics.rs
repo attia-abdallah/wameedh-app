@@ -8,6 +8,7 @@ use wameedh_core::ErrorCode;
 
 use crate::Supa;
 use crate::auth::Session;
+use crate::contacts::PartKind;
 
 /// "SEN", "Sensors": the letters start its items' codes (R114).
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
@@ -40,6 +41,11 @@ pub struct Field {
     pub name: String,
     #[serde(default)]
     pub value: String,
+    #[serde(default)]
+    pub kind: PartKind,
+    /// What could be chosen, for a choice.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub choices: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]

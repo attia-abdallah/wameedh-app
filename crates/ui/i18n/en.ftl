@@ -2199,8 +2199,6 @@ ct-empty = Nobody here yet
 ct-empty-body = Add the people you meet and the companies that help, for the next boards.
 ct-error = Contacts didn’t load
 ct-blocked = Contacts isn’t yours
-ct-export-pdf = Export to PDF
-ct-export-csv = Export to CSV
 ct-call = Call
 ct-email = Email
 ct-edit = Edit
@@ -3244,6 +3242,28 @@ xp-nothing = Nothing found
 xp-failed = The PDF wasn’t made. Try again
 xp-leave = Leave without exporting?
 xp-stay = Keep choosing
+# How many rows the exports have
+xp-people = { $n ->
+    [one] 1 person
+   *[other] { $n } people
+  }
+xp-orgs = { $n ->
+    [one] 1 organisation
+   *[other] { $n } organisations
+  }
+xp-papers = { $n ->
+    [one] 1 paper
+   *[other] { $n } papers
+  }
+xp-classes = { $n ->
+    [one] 1 class
+   *[other] { $n } classes
+  }
+xp-periods = { $n ->
+    [one] 1 period
+   *[other] { $n } periods
+  }
+xp-answers = Their answers
 leave-leave = Leave
 
 # P9.11 Public components
@@ -3268,3 +3288,19 @@ cp-none-body = What the club has for projects will be listed here.
 cp-none-manage = Items in the inventory show here by themselves.
 cp-offline = Offline. This is the list from { $at }.
 cp-not-saved = Not saved. Everything you wrote is still here. Try again. Error { $code }
+
+# A field somebody adds: its kind, and what it says
+own-add = Add a field
+own-kinds = Kinds of field
+own-change = { $kind }, change the kind
+own-text = Text
+own-number = Number
+own-date = Date
+own-link = Link
+own-yesno = Yes or no
+own-choice = One choice
+own-day = Day
+own-answer = Answer
+own-choices = Choices
+own-choice-n = Choice { $n }
+own-choice-add = Add a choice
