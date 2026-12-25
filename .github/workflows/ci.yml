@@ -1,22 +1,55 @@
 # Checks on every push and pull request (decided 10 Dec 2026: all builds and tests run
 # here, nothing heavy on abdallah's PC). Free and unlimited once the repo is public.
+#
+# The merged code goes to test/next first: these checks and the full click test (clicks.yml).
+# main takes only a commit that passed both there, and doesn't run them a second time on the
+# same code (abdallah, 25 Dec). So nothing goes live (release.yml waits for main) before.
 name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "test/**"]
   pull_request:
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+  actions: read
+
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  passed:
+    name: Passed on test/next
+    runs-on: ubuntu-24.04
+    outputs:
+      already: ${{ steps.look.outputs.already }}
+    steps:
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$GITHUB_REF" != refs/heads/main ]; then echo "already=no" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # The last run of each on this very commit.
+          for name in CI Clicks; do
+            how=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&branch=test/next&event=push&per_page=100" \
+              --jq "[.workflow_runs[] | select(.name == \"$name\")] | sort_by(.run_number) | last | .conclusion // \"none\"")
+            echo "$name on test/next: $how"
+            if [ "$how" != success ]; then
+              echo "::error::This commit has to pass $name on test/next before it goes to main"
+              exit 1
+            fi
+          done
+          echo "already=yes" >> "$GITHUB_OUTPUT"
+
   rust:
     name: Rust (format, lints, tests, web build)
+    needs: passed
+    if: needs.passed.outputs.already == 'no'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -44,6 +77,8 @@ jobs:
 
   server:
     name: Server functions
+    needs: passed
+    if: needs.passed.outputs.already == 'no'
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -53,12 +88,14 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: server
-      - run: cargo fmt --check
-      - run: cargo clippy --all-targets -- -D warnings
-      - run: cargo test
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace
 
   design-rules:
     name: Design rules
+    needs: passed
+    if: needs.passed.outputs.already == 'no'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -66,6 +103,8 @@ jobs:
 
   database:
     name: Database (migrations and permission tests)
+    needs: passed
+    if: needs.passed.outputs.already == 'no'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -79,6 +118,8 @@ jobs:
 
   secrets:
     name: No secrets in the history
+    needs: passed
+    if: needs.passed.outputs.already == 'no'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
