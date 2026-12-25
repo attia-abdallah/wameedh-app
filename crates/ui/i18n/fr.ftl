@@ -2506,6 +2506,9 @@ it-ev-back = { $who } en a rendu { $n }
 it-ev-back-alone = Rendus, { $n }
 it-ev-pardoned = { $who } n’a plus à en rendre { $n }
 it-ev-pardoned-alone = Excusés, { $n }
+it-ev-corrected = Corrigé : { $who } en a encore { $n }
+it-ev-corrected-alone = Corrigé, { $n } encore dehors
+it-ev-of = Reprise du { $day }
 it-ev-undone = Retirés avec leur fichier, { $n }
 it-ev-was = Il y en avait { $n }
 it-ev-file = Depuis le fichier { $file }
@@ -3697,7 +3700,6 @@ ln-n-lent = { $n ->
     [one] { $n } prêté
    *[other] { $n } prêtés
   }
-ln-condition = État
 ln-stay = { $n ->
     [one] { $items } reste à { $who }.
    *[other] { $items } restent à { $who }.
@@ -3792,10 +3794,7 @@ ln-link-body = Ces prêts passent au compte { $of }, et le numéro noté ici est
 ln-link-go = Lier
 ln-link-nobody = Aucun compte au nom de { $q }
 ln-linked = C’est lié. Ces prêts sont maintenant au compte { $of }.
-ln-r-club = Wameedh, logistique
 ln-r-title = Reçu de prêt
-ln-r-team = { $team } : { $names }
-ln-r-lent = Prêté le { $day } par { $by }
 ln-r-since = Depuis
 ln-r-by = Prêté par
 ln-r-by-name = Par { $by }
@@ -3808,6 +3807,37 @@ ln-mine = Mes prêts
 ln-with = Avec { $team }
 ln-mine-none = Rien d’emprunté
 ln-mine-none-body = Ce que tu empruntes au club s’affiche ici.
+ln-happened = Un souci à noter
+ln-fine-of = Revenus en bon état, sur { $n }
+ln-broken-back = Revenu cassé
+ln-gone = Ne reviendra pas
+ln-what-happened = Ce qui s’est passé
+ln-take-back-item = Reprendre { $name }
+ln-take-back-pardon = Reprendre { $n }, excuser { $gone }
+ln-wrote-off-too = { $n } mis au rebut.
+ln-moved-broken = Cassé : { $items }
+ln-moved-corrected = Reprise du { $day } corrigée. Encore dehors : { $items }
+ln-correct = Corriger
+ln-correct-title = Combien sont vraiment revenus ?
+ln-marked-by = Noté par { $by }
+ln-marked = { $n ->
+    [one] { $n } noté comme revenu
+   *[other] { $n } notés comme revenus
+  }
+ln-cant-correct = Plus dans l’armoire : reprêté ou mis au rebut. Ce n’est plus corrigeable.
+ln-only-correct = Seulement { $n } corrigeable. Le reste n’est plus dans l’armoire.
+ln-with-again = { $n ->
+    [one] { $items } est de nouveau chez { $who }.
+   *[other] { $items } sont de nouveau chez { $who }.
+  }
+ln-corrected-said = Corrigé. { $n } de nouveau chez { $who }.
+ln-lent-day = Prêté le
+ln-today = Aujourd’hui
+ln-back-early = Pas avant le jour du prêt
+ln-add-items = Ajouter des articles
+ln-find-item = Nom ou code
+ln-none-in = aucun dans l’armoire
+ln-r-item = Article
 ln-lend-something = Prêter depuis l’inventaire
 
 # New group, and Export to PDF

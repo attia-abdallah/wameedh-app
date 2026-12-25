@@ -50,6 +50,7 @@ pub mod logistics_back;
 pub mod logistics_borrower;
 pub mod logistics_categories;
 pub mod logistics_check;
+pub mod logistics_correct;
 pub mod logistics_export;
 pub mod logistics_file;
 pub mod logistics_form;
@@ -62,6 +63,8 @@ mod logistics_many;
 pub mod logistics_notice;
 mod logistics_own;
 pub mod logistics_photo;
+pub mod logistics_pick;
+pub mod logistics_public;
 #[cfg(debug_assertions)]
 mod logistics_sample;
 pub(crate) mod logistics_words;

@@ -21,6 +21,7 @@ pub struct Section {
 pub fn start(nav: Nav, logistics: logistics::Section) -> Section {
     let Nav {
         account,
+        pc,
         pc_section,
         route,
         tab,
@@ -71,9 +72,24 @@ pub fn start(nav: Nav, logistics: logistics::Section) -> Section {
         load();
         route.set(Route::MyLoans);
     });
+    let sees = Memo::new(move |_| {
+        let p = account.powers.with(|p| p.get("inventory"));
+        p.view || p.edit
+    });
+    // An item opens in Logistics; its Back comes here again.
+    let back = Callback::new(move |_: ()| {
+        if pc.get_untracked() {
+            pc_section.set("me");
+        } else {
+            tab.set(TabId::Me);
+        }
+        set_timeout(move || open.run(()), std::time::Duration::ZERO);
+    });
+    let to_item = Callback::new(move |id: String| logistics.item_from.run((id, back)));
     let screen = move |phone: bool| {
         view! {
             <MyLoansScreen state=state phone=phone thumbs=logistics.thumbs today=crate::screens::tickets::today()
+                on_item=Signal::derive(move || sees.get().then_some(to_item))
                 on_retry=Callback::new(move |_| { state.set(MyLoansState::Loading); load() }) on_back=to_tabs />
         }
         .into_any()

@@ -453,6 +453,8 @@ Verification and password reset (section 4), through Google SMTP. Other email us
 ### 13.3 Logistics and components
 **[Decided 9 Dec, R141]** A loan can be **pardoned**, in any number of any of its components (a part burned or lost): those leave the stock and the borrower no longer holds them, the rest stays lent; the reason goes to the history (R143). Only with the **Pardon a loan** power (Head of logistics by default). A late loan gets a reminder, then a ticket from logistics.
 
+**[Decided 25 Dec, after abdallah tried Loans]** An item in a loan opens its page (in My loans, only for whoever sees the inventory). Taking back is two steps: which items came back, then how many of each, starting at all; each can also be taken back on its own. Condition isn't asked: "Something happened" under an item says how many **came back broken** (back, then written off) or **won't come back** (pardoned, with that power), all in one save with one Undo. A take back can be **corrected** later from its line in the history, by whoever may edit the inventory, for as long as the pieces are in the cabinet: the first line stays and the correction is a line of its own. A loan can start on an **earlier day**, never a future one. The receipt has the club's identity. Pages reached from another page have a back arrow, on PC too.
+
 
 **What Ayoub's app is today (read on 6 Dec 2026 from abdallah's PC):**
 - **Stack:** a Flutter app (v1.2.0, Android, Windows and Linux builds released through GitHub Actions) that talks **straight to a Neon Postgres database** (US East) with the database owner's login. There's also an unused Go backend (`wameedh_backend/main.go`, a small REST API over the same tables), an old PyQt desktop prototype on SQLite (`logistics_app.py`), and a leftover delivery-time C++ demo (`routing_engine.cpp`) that the club doesn't need.
@@ -474,7 +476,7 @@ Verification and password reset (section 4), through Google SMTP. Other email us
 
 - Built from **Ayoub's app and database**, already used by the logistics team, merged into the Wameedh app so they switch to it (by importing its data or another route).
 - **Public components list** is separate from the logistics data. Counts are hidden from anyone outside the logistics team and the project department, which is a power, pre-ticked for those two departments' board members and changeable.
-- The admin can override almost anything: hide a component the club owns from the public list, or show a component the club doesn't have.
+- The admin can override almost anything: hide a component the club owns from the public list, or show a component the club doesn't have. Since 25 Dec an item also has the switch "Shown on the public list" where it is opened in Logistics (abdallah).
 - A **Sync** button pushes logistics data onto the public list after many changes, still with counts hidden.
 - **Component borrowing [Later, undecided].**
 - Component write-offs are logged (17.4).

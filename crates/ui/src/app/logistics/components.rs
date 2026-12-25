@@ -9,6 +9,7 @@ use crate::screens::components::{
     Pick,
 };
 use crate::screens::logistics_notice::{Notice, Said};
+use crate::screens::logistics_public::OnPublicList;
 use crate::screens::logistics_words::new_id;
 use crate::screens::media::Thumbs;
 use crate::screens::shell::TabId;
@@ -27,6 +28,8 @@ pub struct PublicList {
     pub screen: Screen,
     /// Where it is changed, in Logistics.
     pub managing: Screen,
+    /// The switch on an item.
+    pub of_item: OnPublicList,
     /// Another account is here.
     pub forget: Callback<()>,
 }
@@ -54,7 +57,13 @@ impl List {
     }
 }
 
-pub fn start(nav: Nav, page: RwSignal<Page>, thumbs: Thumbs) -> PublicList {
+/// `picked` is the item open beside the inventory.
+pub fn start(
+    nav: Nav,
+    page: RwSignal<Page>,
+    picked: RwSignal<Option<String>>,
+    thumbs: Thumbs,
+) -> PublicList {
     let Nav {
         account,
         offline,
@@ -86,8 +95,11 @@ pub fn start(nav: Nav, page: RwSignal<Page>, thumbs: Thumbs) -> PublicList {
             .with(|s| s.as_ref().map(|s| s.user.id.clone()))
     };
     let still = move |id: &str| untrack(who).as_deref() == Some(id);
+    // How many switches were saved: a list asked for before one is older than it.
+    let switched = StoredValue::new(0u32);
     let read = move |managing: bool| async move {
         let list = if managing { all } else { members };
+        let before = switched.get_value();
         let (supa, s) = match account.server() {
             Ok(x) => x,
             Err(code) => return list.state.set(Err(code).into()),
@@ -95,7 +107,7 @@ pub fn start(nav: Nav, page: RwSignal<Page>, thumbs: Thumbs) -> PublicList {
         let part = if managing { "all" } else { "public" };
         let key = format!("wameedh.components.{part}.{}", s.user.id);
         let got = supa.public_components(&s, managing).await;
-        if !still(&s.user.id) {
+        if !still(&s.user.id) || (managing && switched.get_value() != before) {
             return;
         }
         match got {
@@ -282,6 +294,101 @@ pub fn start(nav: Nav, page: RwSignal<Page>, thumbs: Thumbs) -> PublicList {
         );
     });
 
+    // The switch on an item. What was asked for shows until the database has it.
+    let switching = RwSignal::new(Vec::<(String, bool)>::new());
+    let not_switched = RwSignal::new(None::<(String, String)>);
+    let may = Memo::new(move |_| account.powers.with(|p| p.get("components").edit));
+    let looked_at = Memo::new(move |_| match page.get() {
+        Page::Item(id) => Some(id),
+        Page::Inventory => picked.get(),
+        _ => None,
+    });
+    Effect::new(move |_| {
+        let id = looked_at.get();
+        not_switched.update(|f| {
+            if f.as_ref().is_some_and(|(of, _)| Some(of) != id.as_ref()) {
+                *f = None;
+            }
+        });
+        let Some(id) = id.filter(|_| may.get() && !offline.get() && who().is_some()) else {
+            return;
+        };
+        // Opened as a page it is read again; picked in the list, only when it isn't known yet.
+        let known = all
+            .state
+            .with_untracked(|s| matches!(s, Load::Ready(l) if l.get(&id).is_some()));
+        if !known || matches!(page.get_untracked(), Page::Item(_)) {
+            load(true);
+        }
+    });
+    let asked = move |id: &str| {
+        switching.with_untracked(|l| l.iter().find(|(of, _)| of == id).map(|(_, now)| *now))
+    };
+    // From the list as it is now, so what others wrote about it stays.
+    let switch = move |id: String, now: bool| async move {
+        let (supa, s) = account.server()?;
+        let mut list = supa.public_components(&s, true).await?;
+        let c = list
+            .components
+            .iter_mut()
+            .find(|c| c.id == id)
+            .ok_or(ErrorCode::D500)?;
+        supa.component_save(&s, &id, &c.saying(now)).await?;
+        c.hidden = !now;
+        switched.update_value(|n| *n += 1);
+        if still(&s.user.id) {
+            keep(&format!("wameedh.components.all.{}", s.user.id), &list);
+            all.read_at.set(time_now());
+            all.old.set(false);
+            all.state.set(Load::Ready(list));
+            if members
+                .state
+                .with_untracked(|s| matches!(s, Load::Ready(_)))
+            {
+                load(false);
+            }
+        }
+        Ok::<(), ErrorCode>(())
+    };
+    let of_item = OnPublicList {
+        shown: Callback::new(move |id: String| {
+            if !may.get() {
+                return None;
+            }
+            let wants = switching.with(|l| l.iter().find(|(of, _)| *of == id).map(|(_, now)| *now));
+            all.state.with(|s| match s {
+                Load::Ready(l) => l.get(&id).map(|c| wants.unwrap_or(!c.hidden)),
+                _ => None,
+            })
+        }),
+        set: Callback::new(move |(id, now): (String, bool)| {
+            not_switched.set(None);
+            let busy = asked(&id).is_some();
+            switching.update(|l| {
+                l.retain(|(of, _)| *of != id);
+                l.push((id.clone(), now));
+            });
+            if busy {
+                return;
+            }
+            leptos::task::spawn_local(async move {
+                // Pressed again meanwhile, the last one is what counts.
+                while let Some(now) = asked(&id) {
+                    let got = switch(id.clone(), now).await;
+                    if let Err(code) = &got {
+                        not_switched.set(Some((id.clone(), code.as_str().into())));
+                    }
+                    if got.is_err() || asked(&id) == Some(now) {
+                        switching.update(|l| l.retain(|(of, _)| *of != id));
+                    }
+                }
+            });
+        }),
+        failed: Callback::new(move |id: String| {
+            not_switched.with(|f| f.clone().filter(|(of, _)| *of == id).map(|(_, code)| code))
+        }),
+    };
+
     // Without the ones just removed.
     let all_shown = Signal::derive(move || {
         let mut s = all.state.get();
@@ -328,6 +435,7 @@ pub fn start(nav: Nav, page: RwSignal<Page>, thumbs: Thumbs) -> PublicList {
     };
     PublicList {
         open,
+        of_item,
         screen: Callback::new(move |phone| {
             view! {
                 {move || if open.get() == Some(true) {
@@ -349,6 +457,8 @@ pub fn start(nav: Nav, page: RwSignal<Page>, thumbs: Thumbs) -> PublicList {
             members.forget();
             all.forget();
             removed.set(Vec::new());
+            switching.set(Vec::new());
+            not_switched.set(None);
             said.set(None);
             form.open.set(false);
             open.set(None);

@@ -176,6 +176,7 @@ pub struct FileActions {
     /// Leaves the check without adding.
     pub cancel: Callback<()>,
     pub to_inventory: Callback<()>,
+    pub on_back: Callback<()>,
     pub undo: Callback<()>,
     pub on_retry: Callback<()>,
     pub send_photos: Callback<()>,
@@ -320,16 +321,8 @@ pub fn FileScreen(
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
     let ready = Memo::new(move |_| state.with(|s| matches!(s, InventoryState::Ready(_))));
-    let head = if phone {
-        view! {
-            <nav class="lg-nav"><IconButton icon=Icon::Back label=tr("go-back") on_click=actions.to_inventory /></nav>
-        }
-        .into_any()
-    } else {
-        view! {
-            <div class="lg-back"><Button label=tr("inv-title") kind=ButtonKind::Quiet on_click=actions.to_inventory /></div>
-        }
-        .into_any()
+    let head = view! {
+        <nav class="lg-nav"><IconButton icon=Icon::Back label=tr("go-back") on_click=actions.on_back /></nav>
     };
     let foot = move || {
         let checks = matches!(form.step.get(), Step::Check | Step::Adding);
@@ -1220,6 +1213,7 @@ pub fn FilePreview(state: String) -> impl IntoView {
         add: nothing,
         cancel: nothing,
         to_inventory: nothing,
+        on_back: nothing,
         undo: nothing,
         on_retry: nothing,
         send_photos: nothing,

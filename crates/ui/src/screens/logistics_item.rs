@@ -15,6 +15,7 @@ use super::logistics_inventory::{
 use super::logistics_many::{AddMore, HowMany, count};
 use super::logistics_notice::{NoticeLine, Said};
 use super::logistics_photo::{PhotoActions, PhotoBlock, PhotoForm};
+use super::logistics_public::PublicRow;
 use crate::app::Ui;
 use crate::controls::{
     Button, ButtonKind, IconButton, Sheet, SkeletonCard, SkeletonRow, StateBlock, TextField,
@@ -53,16 +54,21 @@ fn event_words(lang: Lang, e: &Event, this_year: i32) -> (String, String) {
         (Happened::Back, false) => "it-ev-back-alone",
         (Happened::Pardoned, true) => "it-ev-pardoned",
         (Happened::Pardoned, false) => "it-ev-pardoned-alone",
+        (Happened::Corrected, true) => "it-ev-corrected",
+        (Happened::Corrected, false) => "it-ev-corrected-alone",
         (Happened::Undone, _) => "it-ev-undone",
     };
     let title = t(lang, key, Some(&a));
-    let day = Day::parse(&e.on).map_or(String::new(), |d| {
-        capital(&if d.year == this_year {
-            d.short_with_weekday(lang)
-        } else {
-            d.format_with_weekday(lang)
+    let said = |on: &str| {
+        Day::parse(on).map_or(String::new(), |d| {
+            if d.year == this_year {
+                d.short_with_weekday(lang)
+            } else {
+                d.format_with_weekday(lang)
+            }
         })
-    });
+    };
+    let day = capital(&said(&e.on));
     let when = match &e.by {
         Some(by) => {
             let mut a = FluentArgs::new();
@@ -85,6 +91,11 @@ fn event_words(lang: Lang, e: &Event, this_year: i32) -> (String, String) {
         }
         // In its own direction, inside the line.
         (_, Some(n), _) => Some(format!("\u{2068}{}\u{2069}", n.trim_end_matches('.'))),
+        (Happened::Corrected, None, _) => e.of.as_deref().map(|of| {
+            let mut a = FluentArgs::new();
+            a.set("day", said(of));
+            t(lang, "it-ev-of", Some(&a))
+        }),
         (Happened::Counted, None, Some(was)) => Some(with_n(lang, "it-ev-was", was)),
         _ => None,
     };
@@ -275,6 +286,9 @@ pub fn ItemPage(
             .get()
             .map(|i| stock_cards(ui.lang.get(), &i, tools.loan))
     };
+    let public = tools
+        .public
+        .map(|list| view! { <PublicRow list=list item=item offline=offline /> });
     let lend = move || {
         tools.lend.filter(|_| edits.get()).map(
             |go| view! { <Button label=tr("inv-lend") disabled=offline on_click=on_item(go) /> },
@@ -294,6 +308,7 @@ pub fn ItemPage(
             {picture}
             {words}
             {stock}
+            {public}
             <h2 class="t-label lg-copy">{tr("it-history")}</h2>
             {events}
         }
@@ -319,6 +334,7 @@ pub fn ItemPage(
                     </div>
                     <div class="lg-item-more">
                         {stock}
+                        {public}
                         <h2 class="t-label lg-copy">{tr("it-history")}</h2>
                         {events}
                     </div>
@@ -379,7 +395,7 @@ pub fn ItemPage(
         .into_any()
     } else {
         view! {
-            <div class="lg-back"><Button label=tr("inv-title") kind=ButtonKind::Quiet on_click=actions.on_back /></div>
+            <nav class="lg-nav"><IconButton icon=Icon::Back label=tr("go-back") on_click=actions.on_back /></nav>
         }
         .into_any()
     };
@@ -600,6 +616,7 @@ pub fn ItemPreview(state: String) -> impl IntoView {
         edit: Some(with),
         loan: Some(with),
         add_more: Some(Callback::new(|_| ())),
+        public: super::logistics_public::sample(&state),
         ..Default::default()
     };
     let photo = PhotoActions {
@@ -659,6 +676,7 @@ mod tests {
             by: Some("Ayoub Bensalem".into()),
             on: "2026-12-12".into(),
             file: None,
+            of: None,
         };
         let say = |a: &str, b: &str| (a.to_string(), b.to_string());
         assert_eq!(
@@ -688,8 +706,18 @@ mod tests {
         );
         e.kind = Happened::Undone;
         assert_eq!(words(Lang::En, &e).0, "Taken out again with its file, 1");
-        e.kind = Happened::Counted;
+        e.kind = Happened::Corrected;
         e.note = None;
+        e.who = Some("Amina Belkacem".into());
+        e.of = Some("2026-12-06".into());
+        assert_eq!(
+            words(Lang::En, &e),
+            say(
+                "Corrected: Amina Belkacem still has 1",
+                "Take back of Sun 6 Dec. Sat 12 Dec"
+            )
+        );
+        e.kind = Happened::Counted;
         e.was = Some(3);
         assert_eq!(words(Lang::En, &e).1, "There were 3. Sat 12 Dec");
     }

@@ -113,6 +113,24 @@ def main():
                 list(pool.map(lambda f: f(), order))
                 check("lending four and writing off four of five: only one does", sure(WELL) == "", sure(WELL))
 
+            # A take back of five corrected to two, by three people at once, and against a loan of four.
+            sure(f"update public.items set total = 5 where id = '{a}'; update public.loan_items set back = lent where item = '{a}'")
+            loan, took = lend([(a, 5)])[1], uuid.uuid4()
+            call(f"select public.loan_take_back('{took}', '{loan}', {lines([(a, 5)])}, null);")
+
+            def correct(_=0):
+                return call(f"select public.loan_correct('{uuid.uuid4()}', '{took}', {lines([(a, 2)])});", 0.2)
+            got = list(pool.map(correct, range(3)))
+            check("three correct the same take back at once: once", sum('"loan"' in g[0] for g in got) == 1 and sure(f"select app.is_out('{a}')") == "3", got)
+            jobs = [lambda: lend([(a, 4)], 0.2), correct]
+            for order in (jobs, jobs[::-1]):
+                sure(f"update public.loan_items set back = lent where item = '{a}'")
+                loan, took = lend([(a, 5)])[1], uuid.uuid4()
+                call(f"select public.loan_take_back('{took}', '{loan}', {lines([(a, 5)])}, null);")
+                list(pool.map(lambda f: f(), order))
+                left = sure(f"select app.is_out('{a}')")
+                check("lending four and correcting three of five: only one does", left in ("3", "4"), left)
+
             count = f"select public.item_save('{a}', 'Race 0', null, 'RACE-0', 1, null, '[]');"
             jobs = [lambda: lend([(a, 4)], 0.2), lambda: call(count, 0.2)]
             for order in (jobs, jobs[::-1]):
@@ -144,7 +162,7 @@ def main():
             def anything(n):
                 r = random.Random(n)
                 some = [(i, r.randint(1, 3)) for i in r.sample(ITEMS, r.randint(1, 4))]
-                kind = r.choice(["lend", "lend", "back", "pardon", "undo", "off", "save", "merge", "read", "file", "fileback"])
+                kind = r.choice(["lend", "lend", "back", "pardon", "undo", "correct", "off", "save", "merge", "read", "file", "fileback"])
                 open_loans = [m for m in moves if m[1]]
                 if kind == "lend" or (kind in ("back", "pardon", "undo") and not open_loans):
                     m = lend(some)
@@ -160,6 +178,13 @@ def main():
                     moves.append((move, None))
                 elif kind == "undo":
                     err = call(f"select public.loan_undo('{r.choice(moves)[0]}');")[1]
+                elif kind == "correct":
+                    took = sure("select e.move || ' ' || e.item from public.item_events e, app.back_counts(e.move) c"
+                                " where e.kind = 'back' and e.move is not null and c.item = e.item and c.now > 0 order by random() limit 1")
+                    if not took:
+                        return
+                    of, item = took.split()
+                    err = call(f"select public.loan_correct('{uuid.uuid4()}', '{of}', {lines([(item, 0)])});")[1]
                 elif kind == "off":
                     err = call(f"select public.item_write_off('{some[0][0]}', 1, 'broken');")[1]
                 elif kind == "save":
@@ -187,12 +212,12 @@ def main():
             list(pool.map(anything, range(400)))
         check("400 at once: never more out than there are", sure(WELL) == "", sure(WELL))
         # What an Undo or a write-off is told when it comes too late is an answer, not a problem.
-        fine = ("Nothing to undo", "Some came back already", "not in the cabinet any more", "No such loan", "No such file", "Only what is in the cabinet")
+        fine = ("Nothing to undo", "Some came back already", "not in the cabinet any more", "No such loan", "No such file", "Only what is in the cabinet", "Fewer than were marked", "It was corrected since", "They are not there any more")
         odd = [e for e in errors if not any(f in e for f in fine)]
         check(f"no deadlock among them ({len(errors)} refused, {len(moves)} loans and returns)", not odd, sorted(set(odd)))
         off = sure(f"""select jsonb_agg(jsonb_build_array(i.code, app.is_out(i.id), e.n)) from public.items i,
-          lateral (select coalesce(sum(case kind when 'lent' then n else -n end), 0) as n from public.item_events
-                    where item = i.id and kind in ('lent', 'back', 'pardoned') and at > '{since}') e
+          lateral (select coalesce(sum(case when kind in ('lent', 'corrected') then n else -n end), 0) as n from public.item_events
+                    where item = i.id and kind in ('lent', 'corrected', 'back', 'pardoned') and at > '{since}') e
           where i.code like 'RACE-%' and e.n <> app.is_out(i.id);""")
         check("the history says what is out", off == "", off)
     finally:

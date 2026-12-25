@@ -42,6 +42,7 @@ pub fn Select(
     /// What the box says instead of the chosen row's words.
     #[prop(optional, into)]
     shown: Signal<Option<String>>,
+    #[prop(optional, into)] disabled: Signal<bool>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let id = next_id("select");
@@ -91,6 +92,7 @@ pub fn Select(
                     id=id
                     class="field-box field-select t-body"
                     class:field-error=has_error
+                    disabled=disabled
                     aria-haspopup="listbox"
                     aria-expanded=move || if open.get() { "true" } else { "false" }
                     aria-invalid=move || has_error().then_some("true")

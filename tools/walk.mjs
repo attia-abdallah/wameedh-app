@@ -34,8 +34,8 @@ const w = { id: 'w1', name: 'Embedded Systems', slug: 'embedded-systems', summar
 const tiles = [{ id: 'p1', kind: 'picture', session: 's1', album: 'a1', by: 'Amina Belkacem', size: 2400000, rating: 'love' },
   { id: 'p2', kind: 'video', seconds: 75, session: 's1', album: 'a1' }, { id: 'p3', kind: 'picture', album: 'a1', hidden: true }];
 const loan = { id: 'l1', borrower: 'b1', name: 'Team Volt', purpose: 'Hack It 2027', since: '2026-11-07', back_by: '2026-12-01', lent_by: 'Test Admin',
-  items: [{ item: 'i1', code: 'MCU-001', name: 'Arduino Uno', photo: 'f1', n: 3 }] };
-const back = { kind: 'back', on: '2026-12-02', items: [{ name: 'Ultrasonic sensor', n: 1 }], borrower: 'b1', who: 'Team Volt', by: 'Test Admin', loan: 'l0' };
+  items: [{ item: 'i1', code: 'MCU-001', name: 'Arduino Uno', photo: 'f1', n: 3 }, { item: 'i2', code: 'SEN-001', name: 'Ultrasonic sensor', n: 1 }] };
+const back = { kind: 'back', move: 'm1', on: '2026-12-02', items: [{ item: 'i2', name: 'Ultrasonic sensor', n: 2, now: 2, can: 2 }], borrower: 'b1', who: 'Team Volt', by: 'Test Admin', loan: 'l0' };
 const album = { id: 'a1', kind: 'workshop', name: 'Embedded Systems', day: '2026-12-06', pictures: 2, videos: 1, sessions: 1, strip: tiles };
 const card = { id: 'f1', name: 'Visits to companies', folders: 1, pictures: 2, videos: 1, strip: tiles };
 const empty = { id: 'f2', name: 'Condor, Mar 2026', folders: 0, pictures: 0, videos: 0, strip: [] };
@@ -129,11 +129,11 @@ const ANSWERS = {
       { id: 'i2', code: 'SEN-001', name: 'Ultrasonic sensor', category: 'c2', total: 1, lent: 0, who: [] }] },
   item_history: [{ kind: 'written_off', n: 1, note: 'Burnt at the open day', by: 'Test Admin', on: '2026-12-06' }, { kind: 'added', n: 16, on: '2026-10-08' }],
   logistics_loans: { edits: true, pardons: true, loans: [loan, { ...loan, id: 'l2', borrower: 'b2', name: 'Ilyes Hamdi', purpose: null, back_by: null, since: '2026-12-05', items: [{ item: 'i2', code: 'SEN-001', name: 'Ultrasonic sensor', n: 1 }] }] },
-  loans_history: [back, { ...back, kind: 'lent', on: '2026-11-07', loan: 'l1' }], loan_purposes: [{ id: 'w1', name: w.name }],
+  loans_history: [{ ...back, kind: 'corrected', move: null, on: '2026-12-03', of: '2026-12-02', items: [{ item: 'i2', name: 'Ultrasonic sensor', n: 1 }] }, back, { ...back, kind: 'lent', move: null, on: '2026-11-07', loan: 'l1' }], loan_purposes: [{ id: 'w1', name: w.name }],
   borrower_page: { id: 'b1', name: 'Team Volt', account: false, grouped: true, members: [{ name: 'Samir Hadj', phone: '0555 12 34 56', lead: true }, { person: 'u2', name: 'Amina Belkacem' }], loans: [loan],
     closed: [{ id: 'l0', purpose: 'Line follower', since: '2026-11-20' }], back: [back] },
   borrowers_find: [{ person: 'u2', name: 'Amina Belkacem', username: 'amina', level: 'L3' }, { borrower: 'b1', name: 'Team Volt', members: [{ name: 'Samir Hadj', lead: true }] }, { source: 'team', id: 't9', name: 'Team Ampere', event: 'Hack It 2027', members: [] }],
-  loan_lend: { loan: 'l3', borrower: 'b1' }, loan_take_back: { loan: 'l1', borrower: 'b1' }, loan_pardon: { loan: 'l1', borrower: 'b1' }, borrower_link: 'b1', my_loans: { held: true, loans: [{ ...loan, team: 'Team Volt' }] },
+  loan_lend: { loan: 'l3', borrower: 'b1' }, loan_take_back: { loan: 'l1', borrower: 'b1' }, loan_pardon: { loan: 'l1', borrower: 'b1' }, loan_correct: { loan: 'l0', borrower: 'b1' }, borrower_link: 'b1', my_loans: { held: true, loans: [{ ...loan, team: 'Team Volt' }] },
   item_remove: null, item_write_off: null, item_category_remove: null, item_category_merge: null, component_save: null, component_add: null, component_remove: null, loan_undo: null, borrower_group_save: null,
   item_save: { id: 'i1' }, item_add_to: { id: 'i2' }, item_category_save: { id: 'c1' },
   upload_limits: {}, audience_subjects: [], audience_count: 12, handover: { year: 2027, on_day: '2027-07-01', titles: [{ title: 't1', name: 'President', builtin: 'president', all_powers: true, now: [{ id: 'u2', full_name: 'Amina Belkacem' }] }] },

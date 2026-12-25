@@ -2470,6 +2470,9 @@ it-ev-back = { $who } gave back { $n }
 it-ev-back-alone = Given back, { $n }
 it-ev-pardoned = { $n } pardoned to { $who }
 it-ev-pardoned-alone = Pardoned, { $n }
+it-ev-corrected = Corrected: { $who } still has { $n }
+it-ev-corrected-alone = Corrected, { $n } still out
+it-ev-of = Take back of { $day }
 it-ev-undone = Taken out again with its file, { $n }
 it-ev-was = There were { $n }
 it-ev-file = From the file { $file }
@@ -3617,7 +3620,6 @@ ln-lent-on-for = Lent { $day } for { $what }
 ln-n-lent = { $n ->
    *[other] { $n } lent
   }
-ln-condition = Condition
 ln-stay = { $n ->
     [one] { $items } stays with { $who }.
    *[other] { $items } stay with { $who }.
@@ -3710,10 +3712,7 @@ ln-link-body = These loans go to { $who }’s account, and the phone number writ
 ln-link-go = Link
 ln-link-nobody = No account called { $q }
 ln-linked = Linked. These loans are in { $who }’s account now.
-ln-r-club = Wameedh, logistics
 ln-r-title = Loan receipt
-ln-r-team = { $team }: { $names }
-ln-r-lent = Lent { $day } by { $by }
 ln-r-since = Since
 ln-r-by = Lent by
 ln-r-by-name = By { $by }
@@ -3726,6 +3725,34 @@ ln-mine = My loans
 ln-with = With { $team }
 ln-mine-none = Nothing borrowed
 ln-mine-none-body = What you borrow from the club shows here.
+ln-happened = Something happened
+ln-fine-of = Came back fine, out of { $n }
+ln-broken-back = Came back broken
+ln-gone = Won’t come back
+ln-what-happened = What happened
+ln-take-back-item = Take back { $name }
+ln-take-back-pardon = Take back { $n }, pardon { $gone }
+ln-wrote-off-too = Wrote off { $n }.
+ln-moved-broken = Broken: { $items }
+ln-moved-corrected = Corrected the take back of { $day }. Still out: { $items }
+ln-correct = Correct
+ln-correct-title = How many really came back?
+ln-marked-by = Marked by { $by }
+ln-marked = { $n } marked as back
+ln-cant-correct = Not in the cabinet any more: lent again or written off. This can’t be corrected.
+ln-only-correct = Only { $n } can be corrected. The rest isn’t in the cabinet any more.
+ln-with-again = { $n ->
+    [one] { $items } is with { $who } again.
+   *[other] { $items } are with { $who } again.
+  }
+ln-corrected-said = Corrected. { $n } with { $who } again.
+ln-lent-day = Lent on
+ln-today = Today
+ln-back-early = Can’t be before the day lent
+ln-add-items = Add items
+ln-find-item = Name or code
+ln-none-in = none in the cabinet
+ln-r-item = Item
 ln-lend-something = Lend from the inventory
 
 # New group, and Export to PDF

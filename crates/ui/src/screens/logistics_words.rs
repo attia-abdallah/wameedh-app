@@ -2,9 +2,10 @@
 //! late, who lent it.
 
 use fluent_bundle::FluentArgs;
+use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
-use wameedh_supa::loans::{Borrower, Found, Loan, Member, Move, Moved, Out};
+use wameedh_supa::loans::{Borrower, Count, Found, Loan, Member, Move, Moved, Out};
 
 use super::logistics_inventory::{comma, with_n};
 use crate::i18n::{Sentences, t};
@@ -259,30 +260,126 @@ pub fn borrower_line(lang: Lang, b: &Borrower) -> String {
     sentences(std::iter::once(studies).chain(teams))
 }
 
+/// Words with items in them, each its count behind it: as text for a file or a search, or on
+/// a page, where an item opens. Each list has a mark in the words, by its place.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Said {
+    words: String,
+    lists: Vec<Vec<Count>>,
+}
+
+const MARK: u32 = 0xE000;
+
+fn marked(c: char) -> Option<usize> {
+    (c as u32)
+        .checked_sub(MARK)
+        .filter(|n| *n < 16)
+        .map(|n| n as usize)
+}
+
+impl Said {
+    /// Keeps a list; answers what stands for it in the words.
+    fn list(&mut self, items: Vec<Count>) -> String {
+        self.lists.push(items);
+        char::from_u32(MARK + self.lists.len() as u32 - 1).map_or(String::new(), String::from)
+    }
+
+    fn of(&self, c: char) -> Option<&Vec<Count>> {
+        self.lists.get(marked(c)?)
+    }
+
+    pub fn text(&self, lang: Lang) -> String {
+        let mut s = String::new();
+        for c in self.words.chars() {
+            match self.of(c) {
+                Some(l) => s += &counts(lang, l.iter().map(|i| (i.name.as_str(), i.n))),
+                None => s.push(c),
+            }
+        }
+        s
+    }
+
+    pub fn view(&self, lang: Lang, on_item: Option<Callback<String>>) -> AnyView {
+        let mut parts = Vec::new();
+        let mut words = String::new();
+        for c in self.words.chars() {
+            if let Some(l) = self.of(c) {
+                parts.push(std::mem::take(&mut words).into_any());
+                parts.push(items_view(lang, l, on_item));
+            } else {
+                words.push(c);
+            }
+        }
+        parts.push(words.into_any());
+        parts.into_any()
+    }
+}
+
+/// "Arduino Uno 2, Motors with wheels 4" on a page: each opens its item.
+pub fn items_view(lang: Lang, items: &[Count], on_item: Option<Callback<String>>) -> AnyView {
+    let last = items.len().saturating_sub(1);
+    let one = |(at, i): (usize, &Count)| {
+        let name = item_name(i.name.clone(), &i.item, on_item.filter(|_| !i.removed));
+        let after = if at < last { comma(lang) } else { "" };
+        view! { {name}{format!(" {}{after}", i.n)} }
+    };
+    items.iter().enumerate().map(one).collect_view().into_any()
+}
+
+/// What is out, the same way.
+pub fn out_view(lang: Lang, items: &[Out], on_item: Option<Callback<String>>) -> AnyView {
+    let count = |i: &Out| Count {
+        item: i.item.clone(),
+        name: i.name.clone(),
+        n: i.n,
+        ..Default::default()
+    };
+    items_view(lang, &items.iter().map(count).collect::<Vec<_>>(), on_item)
+}
+
+/// An item's name, a link to its page; only the name when it has none to open.
+pub fn item_name(name: String, item: &str, on_item: Option<Callback<String>>) -> AnyView {
+    let Some(go) = on_item.filter(|_| !item.is_empty()) else {
+        return view! { <bdi>{name}</bdi> }.into_any();
+    };
+    let href = crate::addresses::Place::Item(item.to_string()).path();
+    let item = item.to_string();
+    let open = move |ev: leptos::ev::MouseEvent| {
+        // Another tab, when it is asked for.
+        if ev.ctrl_key() || ev.meta_key() || ev.shift_key() {
+            return;
+        }
+        ev.prevent_default();
+        go.run(item.clone());
+    };
+    view! { <bdi><a class="ln-item-link" href=href on:click=open>{name}</a></bdi> }.into_any()
+}
+
 /// "Lent Arduino Uno 2", "Took back Arduino Uno 1. One header pin bent", "Wrote off LCD 1,
 /// cracked".
-pub fn moved(lang: Lang, m: &Moved) -> String {
+pub fn moved(lang: Lang, m: &Moved, today: &str) -> Said {
+    let mut said = Said::default();
     let mut a = FluentArgs::new();
-    a.set(
-        "items",
-        inside(
-            lang,
-            counts(lang, m.items.iter().map(|i| (i.name.as_str(), i.n))),
-        ),
-    );
+    a.set("items", inside(lang, said.list(m.items.clone())));
     let key = match m.kind {
         Move::Lent => "ln-moved-lent",
         Move::Back => "ln-moved-back",
         Move::Pardoned => "ln-moved-pardoned",
         Move::WrittenOff => "ln-moved-written-off",
+        Move::Corrected => {
+            let of = m.of.as_deref().unwrap_or_default();
+            a.set("day", day(lang, of, today));
+            "ln-moved-corrected"
+        }
     };
     let what = t(lang, key, Some(&a));
-    match m.note.as_deref() {
+    said.words = match m.note.as_deref() {
         Some(n) if m.kind == Move::WrittenOff => {
             format!("{what}{}{}", comma(lang), own(&small(n)))
         }
         n => sentences(std::iter::once(what).chain(n.map(own))),
-    }
+    };
+    said
 }
 
 /// Said on inside a sentence: "Burned" becomes "burned", "LCD" stays.
@@ -299,7 +396,7 @@ pub fn small(s: &str) -> String {
 
 /// What someone gave back, each with its line at the end: a whole loan by what it was for, with
 /// its days; part of one still open, or one lent for nothing said, by what came back.
-pub fn given_back(lang: Lang, b: &Borrower, today: &str) -> Vec<(String, String)> {
+pub fn given_back(lang: Lang, b: &Borrower, today: &str) -> Vec<(Said, Said)> {
     let mut told: Vec<&str> = Vec::new();
     let mut rows = Vec::new();
     for m in &b.back {
@@ -311,48 +408,73 @@ pub fn given_back(lang: Lang, b: &Borrower, today: &str) -> Vec<(String, String)
         if let Some((c, purpose)) = whole.and_then(|c| Some((c, c.purpose.as_deref()?))) {
             told.push(id);
             let all = |kind: Move| {
-                let mut sum: Vec<(&str, u32)> = Vec::new();
+                let mut sum: Vec<Count> = Vec::new();
                 let of = b.back.iter().rev();
                 for i in of
                     .filter(|x| x.kind == kind && x.loan.as_deref() == Some(id))
                     .flat_map(|x| &x.items)
                 {
-                    match sum.iter_mut().find(|s| s.0 == i.name) {
-                        Some(s) => s.1 += i.n,
-                        None => sum.push((&i.name, i.n)),
+                    match sum
+                        .iter_mut()
+                        .find(|s| (&s.item, &s.name) == (&i.item, &i.name))
+                    {
+                        Some(s) => s.n += i.n,
+                        None => sum.push(i.clone()),
                     }
                 }
                 sum
             };
-            let pardoned = all(Move::Pardoned);
-            let pardoned = (!pardoned.is_empty()).then(|| {
-                let mut a = FluentArgs::new();
-                a.set("items", inside(lang, counts(lang, pardoned)));
-                t(lang, "ln-moved-pardoned", Some(&a))
-            });
+            let mut line = Said::default();
+            let mut parts = Vec::new();
+            let came = all(Move::Back);
+            if !came.is_empty() {
+                parts.push(line.list(came));
+            }
+            for (kind, key) in [
+                (Move::WrittenOff, "ln-moved-broken"),
+                (Move::Pardoned, "ln-moved-pardoned"),
+            ] {
+                let some = all(kind);
+                if !some.is_empty() {
+                    let mut a = FluentArgs::new();
+                    a.set("items", inside(lang, line.list(some)));
+                    parts.push(t(lang, key, Some(&a)));
+                }
+            }
             let (from, to) = (day(lang, &c.since, today), day(lang, &m.on, today));
-            let days = if from == to {
+            parts.push(if from == to {
                 capital(&to)
             } else {
                 let mut a = FluentArgs::new();
                 a.set("from", from);
                 a.set("to", to);
                 t(lang, "ln-days", Some(&a))
+            });
+            line.words = sentences(parts);
+            let title = Said {
+                words: purpose.to_string(),
+                lists: vec![],
             };
-            let line = std::iter::once(counts(lang, all(Move::Back)))
-                .chain(pardoned)
-                .chain([days]);
-            rows.push((purpose.to_string(), sentences(line)));
+            rows.push((title, line));
             continue;
         }
-        let items = counts(lang, m.items.iter().map(|i| (i.name.as_str(), i.n)));
-        let pardoned = (m.kind == Move::Pardoned).then(|| t(lang, "ln-pardoned", None));
+        let mut title = Said::default();
+        title.words = title.list(m.items.clone());
+        let what = match m.kind {
+            Move::Pardoned => Some(t(lang, "ln-pardoned", None)),
+            Move::WrittenOff => Some(t(lang, "ln-broken-back", None)),
+            _ => None,
+        };
         let note = m.note.as_deref().map(own);
-        let line = pardoned
-            .into_iter()
-            .chain(note)
-            .chain([capital(&day(lang, &m.on, today))]);
-        rows.push((items, sentences(line)));
+        let line = Said {
+            words: sentences(
+                what.into_iter()
+                    .chain(note)
+                    .chain([capital(&day(lang, &m.on, today))]),
+            ),
+            lists: vec![],
+        };
+        rows.push((title, line));
     }
     rows
 }
@@ -378,7 +500,7 @@ pub fn list_of(lang: Lang, parts: &[(String, u32)]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use wameedh_supa::loans::{Closed, Count};
+    use wameedh_supa::loans::Closed;
 
     const TODAY: &str = "2026-12-09";
 
@@ -464,6 +586,7 @@ mod tests {
         let c = |name: &str, n| Count {
             name: name.into(),
             n,
+            ..Default::default()
         };
         let m = |loan: &str, kind, items, on: &str, note: Option<&str>| Moved {
             kind,
@@ -474,6 +597,8 @@ mod tests {
             note: note.map(Into::into),
             by: None,
             loan: Some(loan.into()),
+            mv: None,
+            of: None,
         };
         let b = Borrower {
             closed: vec![Closed {
@@ -498,20 +623,53 @@ mod tests {
                     None,
                 ),
                 m("a", Move::Back, vec![c("Sensor", 1)], "2026-11-26", None),
+                m(
+                    "a",
+                    Move::WrittenOff,
+                    vec![c("Sensor", 1)],
+                    "2026-11-26",
+                    Some("Wire cut"),
+                ),
             ],
             ..Default::default()
         };
         let rows = given_back(Lang::En, &b, TODAY);
-        let rows: Vec<_> = rows.into_iter().map(|(a, b)| (bare(a), bare(b))).collect();
+        let text = |s: Said| bare(s.text(Lang::En));
+        let rows: Vec<_> = rows.into_iter().map(|(a, b)| (text(a), text(b))).collect();
         assert_eq!(
             rows,
             [
                 ("Uno 1".to_string(), "One pin bent. Sun 29 Nov".to_string()),
                 (
                     "Line follower".to_string(),
-                    "Sensor 2. Pardoned Driver 1. Sat 21 Nov to Sat 28 Nov".to_string()
+                    "Sensor 2. Broken: Sensor 1. Pardoned Driver 1. Sat 21 Nov to Sat 28 Nov"
+                        .to_string()
                 ),
             ]
+        );
+    }
+
+    #[test]
+    fn a_correction_says_which_take_back() {
+        let m = Moved {
+            kind: Move::Corrected,
+            on: TODAY.into(),
+            items: vec![Count {
+                name: "Ultrasonic sensor".into(),
+                n: 1,
+                ..Default::default()
+            }],
+            borrower: None,
+            who: None,
+            note: None,
+            by: None,
+            loan: None,
+            mv: None,
+            of: Some("2026-12-06".into()),
+        };
+        assert_eq!(
+            bare(moved(Lang::En, &m, TODAY).text(Lang::En)),
+            "Corrected the take back of Sun 6 Dec. Still out: Ultrasonic sensor 1"
         );
     }
 

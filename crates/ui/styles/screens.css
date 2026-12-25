@@ -1269,6 +1269,7 @@ button.handover-body { cursor: pointer; }
 .dt-day:hover { background: var(--raised); }
 .dt-day:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .dt-day-faint { color: var(--muted); }
+.dt-day:disabled { background: none; opacity: .4; cursor: default; }
 .dt-day-on, .dt-day-on:hover { background: var(--ink); color: var(--page); }
 .dt-times { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-8); margin-block-start: var(--space-4); }
 .dt-time { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-8) var(--space-12) var(--space-12); border-radius: var(--radius-control); box-shadow: inset 0 0 0 1px var(--stroke); cursor: text; }
@@ -1706,6 +1707,8 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .sheet:has(.suspend-kind) { --sheet-top: 148px; }
 .sheet:has(.unlock) { --sheet-top: 168px; }
 .sheet:has(.wt) { --sheet-top: 188px; }
+/* Lend, with all it asks (1200:205166), needs the height. */
+.sheet:has(.ln-two) { --sheet-top: 24px; }
 @media (min-width: 840px) { .sheet-wide:has(.stars-take) { inline-size: 400px; } }
 
 /* P5.01 Media (phone 157:204, PC 157:425) and an album (157:313): each album is its name,
@@ -3033,8 +3036,26 @@ button.tt-slot { cursor: pointer; }
 .lg-form .btn { flex: none; }
 .lg-form .ln-says { color: var(--copy); }
 .ln-team, .ln-lent { margin-block-start: calc(-1 * var(--space-8)) !important; }
-.lg-phone .ln-two { grid-template-columns: 1fr; gap: var(--space-16); }
 /* Pardon stays quiet above the button most people press. */
+/* Which items (1193:199230): the whole row ticks, 48 high. */
+.ln-picks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-8); }
+.ln-pick { display: flex; align-items: center; gap: var(--space-12); min-block-size: 48px; border-radius: var(--radius-control); cursor: pointer; }
+.ln-pick > .check { flex: none; }
+.ln-pick-all { flex: 1; }
+/* Lend's "Add items" (1200:205513): the list scrolls under its search. */
+.ln-add { display: flex; flex-direction: column; gap: var(--space-16); min-block-size: 0; }
+.sheet .ln-add-list { max-block-size: min(392px, 46vh); overflow-y: auto; }
+.ln-add-on { outline: 2px solid var(--accent); outline-offset: -2px; }
+.ln-add-off { cursor: default; opacity: .4; }
+.ln-typed-out { font-weight: 400; color: var(--copy); }
+.ln-typed-in { font-weight: 600; color: var(--ink); }
+/* What happened to an item (1193:199802): under it, in line with its name. */
+.ln-ask { align-self: flex-start; padding: 0; border: 0; background: none; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ln-ask:focus-visible, .ln-item-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.ln-happened { display: flex; flex-direction: column; gap: var(--space-16); }
+.ln-line-more { min-block-size: 48px; padding-inline-start: 52px; }
+/* An item in a loan opens it. */
+.ln-item-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .ln-foot { flex-direction: column; gap: var(--space-4); }
 .ln-foot .btn { flex: none; inline-size: 100%; }
 
@@ -3045,17 +3066,26 @@ button.tt-slot { cursor: pointer; }
 .ln-row { display: flex; align-items: center; gap: var(--space-12); padding-block: var(--space-12); }
 .ln-row + .ln-row { border-block-start: 1px solid var(--hairline); }
 .ln-row > .btn { flex: none; }
-.ln-open { flex: 1; min-inline-size: 0; display: flex; align-items: center; gap: var(--space-12); padding: 0; border: 0; background: none; color: var(--ink); font-family: inherit; text-align: start; cursor: pointer; border-radius: var(--radius-control); }
-.ln-open:focus-visible, .ln-who:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* The whole row opens who has it; an item and Take back stand over that. */
+.ln-row, .ln-loan { position: relative; }
+.ln-open { flex: 1; min-inline-size: 0; display: flex; align-items: center; gap: var(--space-12); color: var(--ink); }
+.ln-open p { margin: 0; }
+.ln-name { align-self: flex-start; padding: 0; border: 0; background: none; color: inherit; text-align: start; cursor: pointer; }
+.ln-name::after { content: ""; position: absolute; inset: 0; }
+.ln-open .ln-item-link, .ln-row > .btn { position: relative; z-index: 1; }
+.ln-name:focus-visible::after, .ln-who:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .ln-row-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
-@media (hover: hover) { .ln-open:hover .lg-name, .ln-who:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--stroke); } }
+@media (hover: hover) { .ln-row:hover .ln-name, .ln-loan:hover .ln-name, .ln-who:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--stroke); } }
 .ln-moves { display: flex; flex-direction: column; }
-.ln-moves-row { display: grid; grid-template-columns: 150px 380px 220px 160px; color: var(--copy); border-block-start: 1px solid var(--hairline); }
+.ln-moves-row { display: grid; grid-template-columns: 150px 380px 220px 160px 1fr; color: var(--copy); border-block-start: 1px solid var(--hairline); }
 .ln-moves-row > span { min-inline-size: 0; padding-block: var(--space-12); padding-inline-end: var(--space-12); overflow-wrap: anywhere; }
 .ln-moves-head { border: 0; }
+/* As high as the line it is on. */
+.lg-phone .row-text > .btn { align-self: flex-start; }
+.ln-moves-do .btn { margin-block: -12px; }
 .ln-who { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .ln-to-history { display: flex; justify-content: center; }
-@media (max-width: 1240px) { .ln-moves-row { grid-template-columns: 130px minmax(0, 1fr) 180px 100px; } }
+@media (max-width: 1240px) { .ln-moves-row { grid-template-columns: 130px minmax(0, 1fr) 180px 100px 104px; } }
 
 /* P9.07 A borrower (337:38675) and P9.09 My loans (337:36611). */
 .ln-head { display: flex; align-items: center; gap: var(--space-12); }
@@ -3080,22 +3110,20 @@ button.tt-slot { cursor: pointer; }
 .ln-item-name { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
 .ln-borrower h2, .ln-mine h2 { margin: 0; }
 
-/* The receipt (337:37895): the page as it is printed, always on white. */
-.ln-receipts { inline-size: 452px; max-inline-size: 100vw; max-block-size: 100dvh; box-sizing: border-box; padding: var(--space-16); border: 0; background: none; color: var(--ink); overflow-y: auto; }
+/* The receipt (1200:211877): the PDF's own pages, 490 wide; on a phone as wide as it is. */
+.ln-receipts { inline-size: 522px; max-inline-size: 100vw; max-block-size: 100dvh; box-sizing: border-box; padding: var(--space-16); border: 0; background: none; color: var(--ink); overflow-y: auto; }
 .ln-receipts::backdrop { background: color-mix(in srgb, var(--page) 60%, transparent); }
 .ln-pages { display: flex; flex-direction: column; gap: var(--space-16); }
-.ln-receipt { display: flex; flex-direction: column; gap: var(--space-8); box-sizing: border-box; min-block-size: 520px; padding: 36px; border-radius: 4px; background: var(--plate); color: var(--ink); }
-.ln-receipt > * { margin: 0; }
-.ln-receipt > .t-body { color: var(--ink); }
-.ln-receipt ul { list-style: none; padding: 0; margin-block-start: var(--space-8); display: flex; flex-direction: column; gap: var(--space-8); }
-.ln-sign { margin-block-start: auto !important; padding-block-start: var(--space-8); border-block-start: 1px solid var(--stroke); inline-size: 200px; }
+.ln-receipt { display: block; inline-size: 100%; aspect-ratio: 595 / 842; border-radius: 4px; }
+.ln-receipt-waits { background: var(--surface); }
 .ln-receipt-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-8); margin-block-start: var(--space-16); }
+@page { margin: 0; }
 @media print {
   body:has(.ln-receipts[open]) * { visibility: hidden; }
-  .ln-receipts[open] .ln-receipt, .ln-receipts[open] .ln-receipt * { visibility: visible; }
+  .ln-receipts[open] .ln-receipt { visibility: visible; border-radius: 0; break-after: page; }
   .ln-receipts[open] { position: absolute; inset: 0; inline-size: 100%; max-block-size: none; padding: 0; overflow: visible; }
+  .ln-receipts[open] .ln-pages { gap: 0; }
   .ln-receipts[open] .ln-receipt-actions { display: none; }
-  .ln-receipt { min-block-size: 90vh; break-after: page; }
 }
 
 /* Someone in a group being written (P9.04 New group, 1032:388767). */
