@@ -1427,6 +1427,7 @@ wpg-closes-tonight = Ferme ce soir à { $time }
 wpg-closes-date = Ferme le { $day } à { $time }
 wpg-closes-before = Ferme { $h } heures avant la séance 1
 wpg-closes-last = Ouvert jusqu’à la dernière séance
+wpg-instructors = Encadrement : { $names }
 wpg-seats = { $n } places
 wpg-apply = Postuler
 wpg-applied-on = Candidature envoyée le { $day }
@@ -2692,6 +2693,11 @@ mw-accepted = { $accepted ->
    *[other] { $accepted } admissions sur { $all }
  }
 mw-applications = Candidatures
+mw-n-groups = { $n ->
+    [one] { $n } groupe
+   *[other] { $n } groupes
+}
+mw-n-instructors = { $n } pour l’encadrement
 mw-applied = { $n }
 mw-n-accepted = { $n ->
     [one] { $n } admission
@@ -2818,7 +2824,7 @@ rs-declined-words-few = Nous n’avons pas pu te prendre cette fois. Les prochai
 apl-add-condition = Ajouter une condition
 
 # P2.05 Groups and teams
-gr-title = Groupes
+gr-title = Groupes et encadrement
 gr-teams = Équipes
 gr-teams-of = Groupe { $name }, équipes
 gr-group = Groupe { $name }

@@ -89,6 +89,7 @@ In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is 
 | Notifications in the Windows app | leave it open, send yourself something from another account | |
 | Timetables by level | open L1, press Edit the groups, add Group 1 and Group 2, then look at the group question in your profile | |
 | Who can change a timetable | on a group or a level: the ⋯, Who can change it, pick someone | |
+| Who teaches a workshop | in Workshop team make someone instructor of group A, then open the workshop's page, and Groups and instructors | |
 | Loans: take back | a loan with several items: Take back, tick some, then how many of each; try "Something happened" on one | |
 | Loans: correct a mistake | History: on a take back's line, Correct, and lower the number | |
 | Loans: an earlier day | Lend, "Lent on": pick a day last month | |
@@ -98,7 +99,7 @@ In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is 
 
 **Not tried by anyone yet with the real server:** the camera and the QR on a real phone, a result's email and an email to several people, a real file in Contacts, Secretary and a form's question, deleting an account. If one fails, send me the code it shows.
 
-# Where the build stands (25 Dec, evening)
+# Where the build stands (26 Dec, morning)
 
 **Live, with their database changes:** Applications, Results to send, Groups, Secretary, Timetables, Loans and the rest of Logistics. Ayoub's 25 loans came over intact, and the club has added 3 of its own since.
 
@@ -117,9 +118,9 @@ In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is 
 
 **A freeze, found before it reached you:** opening "Who’s coming" stopped the app. The full click test caught it. Fixed, and from now on the test names a frozen page after 30 seconds instead of waiting for it.
 
-**Being built:** notifications in the browser and in the Windows app (written, being tested), then on Android. Your points on Timetables are built and go out with it. So do your points on Loans. Club tickets and the drawings of the Learning space have started. You saw no groups under L1 because no level has a group yet: you will add them in Timetables, and they show in the profile too.
+**Being built:** notifications in the browser and in the Windows app (written, being tested), then on Android. Your points on Timetables are built and go out with it. So do your points on Loans. Club tickets are being built. The Learning space is drawn (258 frames for the states that were missing, page P3 in Figma) and its first part has started: a session's text and files. You saw no groups under L1 because no level has a group yet: you will add them in Timetables, and they show in the profile too.
 
-**Waiting:** a few small Figma drawings, such as the scanner's group choice in Arabic. Figma isn't loading our IBM Plex font right now.
+**Figma, catching up since 26 Dec** (our font loads again): the scanner's group choice in Arabic is drawn. The camera's corners were in the wrong place in 32 Arabic frames; fixed. Groups on a phone and the top row of Applications come next.
 
 # 3. To decide
 
@@ -138,6 +139,13 @@ In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is 
 | Something added for a past year: does anybody get a note? | no, silent | |
 | "Your seat was freed": softer words? | kept; my idea: "You said you can't come, so your seat went to someone else." | |
 | Learning space (phase 3): late hand-ins, team tasks, reopening | as written in the details | |
+| Whose name is on a workshop's page? | instructors and teachers of sessions, the lead first; organisers and volunteers aren't named. Everybody who sees the page sees the names | |
+| Learning space: what opens when an organiser presses a task? | its hand-ins; "Edit the task" is behind the three dots | |
+| Learning space: closing the hand-ins, signing someone off | closing asks first; signing off doesn't ask, it has Undo, and later "Take back the sign-off" | |
+| Learning space: who can a task be for? | everyone, groups, teams (one hand-in for the team, or one each) or chosen people. A new task has no end date | |
+| Learning space: reopening hand-ins | always asks until when | |
+| Long texts can hold a block of code | yes, in every formatted text; it reads left to right, and readers get Copy | |
+| Instructor of no group in particular? | counts for every group, so they show under each one | |
 | Take back: what is ticked at first? | nothing, so nobody gives everything back by accident | |
 | Where can a take back be corrected? | only in the History, on its line; both lines stay | |
 | Who sees the "Shown on the public list" switch? | whoever may change the public list | |
@@ -318,7 +326,8 @@ Workshop management, a published workshop, Groups. It works the way you approved
 - **Teams** are optional, inside a group, or in the workshop itself when it has no groups. You say how many people in each, and the teams are made; each can have a name and a mentor. "Remove the teams" is behind the three dots and asks first.
 - **Add a group** opens the workshop's editor, where a group's room, seats and times already are.
 - **Someone who is no longer accepted** leaves their group by themselves.
-- **Not there yet:** instructors under each group (their editor comes with the workshop team, P2.13), and people seeing their own group and team in the app.
+- **Instructors (26 Dec):** each group says who teaches it, from Workshop team. In French and Arabic the words are "Encadrement" and "التأطير", where Figma has "Formateurs" and "المكوّنون": they fit one or several people, women and men, and match Workshop team.
+- **Not there yet:** people seeing their own group and team in the app.
 
 ## Check-in and attendance (25 Dec, P2.06, P2.07, P2.08): built, to review
 Workshop management, a published workshop, Check-in or Attendance; also Check-in in Manage, which lists the workshops.
