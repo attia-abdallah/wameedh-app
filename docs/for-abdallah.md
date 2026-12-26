@@ -186,7 +186,8 @@ Everything you said while something else was being built. The long version of ea
 | Your idea | When | Where it stands |
 |---|---|---|
 | A certificate design in another size than A4, moved and resized on the sheet | 26 Dec | to decide, in part 3; A4 only meanwhile |
-| Certificates: delete any element (name, QR, code, a text), for everyone or for one person only, whose certificate stays theirs | 26 Dec | noted. Details in "Your ideas: the details" |
+| Certificates: delete any element (name, QR, code, the description, any text), for everyone or for one person only, whose certificate stays theirs | 26 Dec | noted. Details in "Your ideas: the details" |
+| Certificates: a colour picker beside the typed colour, for the QR code and everything else with a colour | 26 Dec | noted. Details in "Your ideas: the details" |
 | Years before the app, in Secretary and every section | 25 Dec | after the plan |
 | Choose the time the results go out, and show it in See status | 24 Dec | after the plan |
 | Open applications to join the club | 24 Dec | proposed for phase 8 |
@@ -1053,14 +1054,26 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 ## Certificates: delete an element, for everyone or for one person (you, 26 Dec)
 You: "when placing name and qr code and so on, i want to have the option to delete an element (either for all or for a specefic person) ex delete the code (so we only have the qr code) or delete the name case for someoen specefic because his name is made in the disagn of the pic i am uploading and so on u get me, but it stays linked to the name of that person if i deleted the element in his specefic certificate say cause i uploaded a different pic for him or something".
 
-**Today:** only a text or an image can be removed. The name, the QR and the code can only be moved.
+**Today:** in a design you uploaded, press a text (the description is one) or an image and "Remove this zone" is at the end of its settings, or press Delete on the keyboard. The name, the QR and the code can only be moved. On the club's standard design nothing can be removed.
 
 **How I read it, to confirm**
+- **The description too** (you, the same day: "i meant begin able to remove zones like for certificate description"): the text under the name, "took part in Embedded Systems, December 2026". Every zone has the same "Remove this zone", so none is an exception.
 - **For everyone:** in the design, "Remove this zone" also on the name, the QR and the code. What is removed can be added back, like "Add a text zone".
 - **For one person:** the same in "Edit this certificate" (P4.09, not built yet). Only theirs changes, the others keep the workshop's design.
 - **Another picture for one person:** upload one for them in the same place, and remove the name since the picture has it.
 - **It stays theirs:** the person, their name, student ID and number are saved with the certificate, not read from the drawing. So lists, exports, My certificates and the check page still say whose it is, whatever is removed.
+- **The description removed for one person:** what they did stays saved with the certificate too, for lists and exports.
 - **Both the QR and the code removed:** nothing on the paper leads to the check page any more. **My choice:** allowed, with one line that says so before saving.
+
+**Your answer:**
+
+## Certificates: a colour picker (you, 26 Dec)
+You: "in qr code i like ability to type the color but maybe also having a selector for colors is good the thing where u select forgot what its called". It is called a **colour picker**.
+- **Typing the colour stays.** Beside it, a square showing the colour; pressing it opens the picker.
+- **How I'd make it:** a square to choose light or dark, a bar for the colour, the colours already used in this design first, and a way to take a colour from the design itself where the device allows it (Windows does, most phones don't).
+- **Everywhere a colour is typed**, not only the QR: the name, the texts, the code.
+- For the QR, one line warns when the colour is too close to the page behind it, since phones then can't scan it.
+- To draw in Figma first, then build.
 
 **Your answer:**
 
