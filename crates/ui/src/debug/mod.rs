@@ -364,7 +364,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#tasks-", "full") {
         return shown(view! { <tickets::TasksPreview state=state /> });
     }
-    // address: #ticketrules-{full,changed,saving,saved,notsaved,loading,error,readonly}[-ar|-fr][-day][-phone] | P7.13 Who can open tickets to whom | Figma's ticks (290:35566) | lang day phone
+    // address: #ticketrules-{full,one,changed,saving,saved,notsaved,loading,error,readonly}[-ar|-fr][-day][-phone] | P7.13 Who can open tickets to whom | Figma's ticks (290:35566) | lang day phone
     if let Some(state) = asked.state("#ticketrules-", "full") {
         return shown(view! { <tickets::RulesPreview state=state /> });
     }

@@ -28,8 +28,6 @@ pub struct Section {
     pub open_club: Callback<()>,
     pub picked: RwSignal<Option<String>>,
     pub club: RwSignal<bool>,
-    /// How many wait for the reader, for Me's row.
-    pub waiting: Signal<Option<u32>>,
     /// What a ticket is about, and the draft parts: the addresses open them.
     pub about: RwSignal<Option<(String, String)>>,
     pub part: RwSignal<Option<(String, String)>>,
@@ -548,17 +546,6 @@ pub fn start(nav: Nav, today: Day) -> Section {
         open_club: Callback::new(move |_| go(None, true)),
         picked: look.picked,
         club: look.club,
-        waiting: Signal::derive(move || {
-            state.with(|s| match s {
-                Load::Ready(l) => Some(
-                    l.mine
-                        .iter()
-                        .filter(|r| r.status != Status::Done && (r.unseen || r.new > 0))
-                        .count() as u32,
-                ),
-                _ => None,
-            })
-        }),
         about,
         part,
         for_a_time: Callback::new(move |time| {

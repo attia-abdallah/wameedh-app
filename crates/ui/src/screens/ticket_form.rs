@@ -17,7 +17,7 @@ use crate::controls::{
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::contact_form::Sent;
-use crate::screens::contacts::{capital, comma};
+use crate::screens::contacts::comma;
 use crate::screens::no_posts::Finder;
 use crate::screens::sessions::{DateTimeSheet, PickBox};
 use crate::screens::ticket::failure;
@@ -1129,6 +1129,7 @@ mod tests {
                     kind: "workshop".into(),
                     id: "w".into(),
                     name: "Arduino".into(),
+                    closed: false,
                 }),
                 ..Page::default()
             };
@@ -1145,6 +1146,5 @@ mod tests {
     fn finds_by_every_word() {
         assert!(holds("Head of media", "med hea"));
         assert!(!holds("Head of media", "logistics"));
-        assert_eq!(capital("board"), "Board");
     }
 }

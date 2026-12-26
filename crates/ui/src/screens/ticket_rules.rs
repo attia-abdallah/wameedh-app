@@ -13,7 +13,7 @@ use crate::controls::{
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
-use crate::screens::contacts::{capital, comma, not_loaded};
+use crate::screens::contacts::{comma, not_loaded};
 use crate::screens::ticket::failure;
 use crate::screens::ticket_words::{args, target_name};
 use crate::shared::load::Load;
@@ -467,6 +467,5 @@ mod tests {
             line(Lang::En, &all).replace(['\u{2068}', '\u{2069}'], ""),
             "A person, Board, Media team and 1 more"
         );
-        assert_eq!(capital("a"), "A");
     }
 }

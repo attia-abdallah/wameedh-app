@@ -525,7 +525,7 @@ pub fn Tickets(
                     <IconButton icon=Icon::Back label=tr("go-back") on_click=back />
                     <h1 class="t-title">{title}</h1>
                     {move || (!look.club.get()).then(|| view! {
-                        <Button label=tr("tkt-add") kind=Signal::derive(move || if writing.get() { ButtonKind::Secondary } else { ButtonKind::Primary }) on_click=acts.add />
+                        <Button label=tr("tkt-add") kind=if writing.get() { ButtonKind::Secondary } else { ButtonKind::Primary } on_click=acts.add />
                     })}
                 </div>
                 {offline_note}

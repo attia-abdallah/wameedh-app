@@ -250,7 +250,6 @@ mod tests {
         let s = |l, n| {
             size(l, n)
                 .replace(['\u{2068}', '\u{2069}', '\u{a0}', '\u{202f}'], " ")
-                .trim()
                 .split_whitespace()
                 .collect::<Vec<_>>()
                 .join(" ")

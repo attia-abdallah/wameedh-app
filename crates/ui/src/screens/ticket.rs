@@ -16,7 +16,7 @@ use crate::controls::{
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::contact_form::{Picker, ShareSheet};
-use crate::screens::contacts::{Avatar, capital, comma, not_loaded, whole};
+use crate::screens::contacts::{Avatar, comma, not_loaded, whole};
 use crate::screens::ticket_files::{FileNote, FileRows, Files, SendFile, size};
 use crate::screens::ticket_words::{args, day_said, event, first_name, is_note, opener, to_phrase};
 use crate::shared::load::Load;
@@ -175,12 +175,10 @@ fn part(
     let label = (!p.label.trim().is_empty())
         .then(|| view! { <h2 class="t-label tkt-part-name"><bdi>{p.label.clone()}</bdi></h2> });
     let row = |title: String, caption: Option<String>, go: Option<Callback<()>>| {
-        let end = || {
-            if go.is_some() {
-                RowEnd::Chevron
-            } else {
-                RowEnd::Nothing
-            }
+        let opens = go.is_some();
+        let end = move || match opens {
+            true => RowEnd::Chevron,
+            false => RowEnd::Nothing,
         };
         let go = go.unwrap_or_else(|| Callback::new(|_| {}));
         match caption {
@@ -773,7 +771,6 @@ mod tests {
         ];
         assert_eq!(names(Lang::En, &all, "me"), "Abdallah, You, Rami");
         assert_eq!(names(Lang::En, &all[2..], "me"), "Rami Ziani");
-        assert_eq!(capital("to do"), "To do");
     }
 
     #[test]

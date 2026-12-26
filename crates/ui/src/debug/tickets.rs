@@ -694,7 +694,6 @@ pub fn TasksPreview(#[prop(into)] state: String) -> impl IntoView {
                 id: id.into(),
                 name: w.n(en, en, ar),
                 username: Some(u.into()),
-                ..FoundPerson::default()
             })
             .to_vec(),
         );
@@ -702,6 +701,7 @@ pub fn TasksPreview(#[prop(into)] state: String) -> impl IntoView {
     let form = Form::new();
     if let Some(s) = &form_state {
         form.known.set(Known {
+            contacts: Vec::new(),
             targets: w.targets(),
             workshops: vec![(
                 "w".into(),

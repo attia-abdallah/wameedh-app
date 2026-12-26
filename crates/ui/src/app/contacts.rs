@@ -171,7 +171,6 @@ pub fn start(nav: Nav, tasks: tasks::Section) -> Section {
                             added_by: old.added_by,
                             added_on: old.added_on,
                             notes: old.notes,
-                            tickets: old.tickets,
                             ..entry.clone()
                         };
                         b.entries.insert(0, now);
