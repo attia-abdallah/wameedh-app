@@ -9,7 +9,8 @@
 // press before a page is ready: with --like, a step that differs is taken again, up to three
 // times, and counts only if it differs each time. When over a third differ, something changed
 // everywhere: they aren't taken again.
-// It fails (exit code 1) when a page has an error in the console, doesn't settle, loses a button
+// It fails (exit code 1) when a page has an error in the console, doesn't settle, still loads
+// once every answer came, loses a button
 // it had, or asks the server something ANSWERS has no sample for; each is listed. Pages that
 // don't settle or lose a button are taken again on a quiet machine first; an error counts even
 // if it comes once.
@@ -356,6 +357,8 @@ if (!earlier) {
   if (!all.some(([, s]) => s.asked?.length)) list('The server was never asked anything', ['is the app signed in, and built with WAMEEDH_SUPABASE_URL?']);
   list('The page froze (an endless loop)', all.filter(([, s]) => s.frozen).map(([k]) => k));
   list('Never settled', all.filter(([, s]) => !s.calm && !s.frozen).map(([k]) => k));
+  // Every answer came, and the page still says it loads.
+  list('Loads for ever', all.filter(([, s]) => s.calm && /aria-busy="true"/.test(s.html ?? '')).map(([k]) => k));
   list('A button that was there is gone', all.filter(([, s]) => s.calm && !s.reached).map(([k]) => k));
   list('No sample answer for (add it to ANSWERS)', [...new Set(all.flatMap(([, s]) => s.unknown ?? []))]);
 }

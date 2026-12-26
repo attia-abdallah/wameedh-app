@@ -1736,7 +1736,8 @@ pub fn CertificateDesign(
             }
         })
     };
-    // Rebuilt only when what is read arrives, not at every change.
+    // Rebuilt only when what is read arrives, not at every change. It is read with `get`:
+    // `track` on a memo nobody has read yet hears nothing, and the page loaded for ever.
     let stage = Memo::new(move |_| {
         ready.get();
         desk.state.with(|s| match s {
@@ -1757,7 +1758,7 @@ pub fn CertificateDesign(
                     <h1 class="t-large-title">{move || t(ui.lang.get(), if naming.get() && ready.get() { "cs-new" } else { "cd-title" }, None)}</h1>
                 </div>
                 {move || (!naming.get()).then(|| view! { <p class="cd-of t-body" dir="auto">{title}</p> })}
-                {move || { stage.track(); untrack(main) }}
+                {move || { let _ = stage.get(); untrack(main) }}
             </div>
             {move || (may_edit.get() && ready.get() && view_now.get() == View::Zones).then(|| view! {
                 <Panel desk=desk acts=acts fonts=fonts words=words_picked on_replace=replace />
