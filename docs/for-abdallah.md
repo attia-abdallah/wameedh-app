@@ -186,6 +186,7 @@ Everything you said while something else was being built. The long version of ea
 | Your idea | When | Where it stands |
 |---|---|---|
 | A certificate design in another size than A4, moved and resized on the sheet | 26 Dec | to decide, in part 3; A4 only meanwhile |
+| Certificates: delete any element (name, QR, code, a text), for everyone or for one person only, whose certificate stays theirs | 26 Dec | noted. Details in "Your ideas: the details" |
 | Years before the app, in Secretary and every section | 25 Dec | after the plan |
 | Choose the time the results go out, and show it in See status | 24 Dec | after the plan |
 | Open applications to join the club | 24 Dec | proposed for phase 8 |
@@ -1048,6 +1049,20 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 - **Group:** Me and People show "L3, group 2", but no profile question asks for the group yet (level exists). Add a "Group" question to the default profile questions (P0.40, admin-editable)? My recommendation: yes, after Level.
 
 # 4. Your ideas: the details
+
+## Certificates: delete an element, for everyone or for one person (you, 26 Dec)
+You: "when placing name and qr code and so on, i want to have the option to delete an element (either for all or for a specefic person) ex delete the code (so we only have the qr code) or delete the name case for someoen specefic because his name is made in the disagn of the pic i am uploading and so on u get me, but it stays linked to the name of that person if i deleted the element in his specefic certificate say cause i uploaded a different pic for him or something".
+
+**Today:** only a text or an image can be removed. The name, the QR and the code can only be moved.
+
+**How I read it, to confirm**
+- **For everyone:** in the design, "Remove this zone" also on the name, the QR and the code. What is removed can be added back, like "Add a text zone".
+- **For one person:** the same in "Edit this certificate" (P4.09, not built yet). Only theirs changes, the others keep the workshop's design.
+- **Another picture for one person:** upload one for them in the same place, and remove the name since the picture has it.
+- **It stays theirs:** the person, their name, student ID and number are saved with the certificate, not read from the drawing. So lists, exports, My certificates and the check page still say whose it is, whatever is removed.
+- **Both the QR and the code removed:** nothing on the paper leads to the check page any more. **My choice:** allowed, with one line that says so before saving.
+
+**Your answer:**
 
 ## First to tackle after the plan (you, 15 Dec)
 - **Years before the app, in every section (you, 25 Dec).** You, looking at Secretary's date picker: "here in Secretary I should be able to select the year and go further in the past or even the future, since the app will be introduced this year; not only in this section, we might want to add the information about last years (last years' documents, media, boards and so on)". How I read it, to confirm:
