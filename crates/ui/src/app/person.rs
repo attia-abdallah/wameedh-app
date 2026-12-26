@@ -179,6 +179,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
     });
     let notify_to = RwSignal::new(None::<(Vec<String>, String)>);
     let notify_state = RwSignal::new(NotifyState::Editing);
+    let notify_without = RwSignal::new(None::<u32>);
     let notifies = Signal::derive(move || account.powers.with(|p| p.get("notify").edit));
     // From the Person page on PC it's a dialog (242:112870), closing onto a line under the
     // tabs once sent (242:113261).
@@ -219,7 +220,16 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
             notify_dialog_open.set(dialog);
             person_done.set(None);
             notify_state.set(NotifyState::Editing);
-            notify_to.set(Some((vec![id], p.full_name.clone())));
+            notify_to.set(Some((vec![id.clone()], p.full_name.clone())));
+            notify_without.set(None);
+            leptos::task::spawn_local(async move {
+                if let Ok((supa, s)) = account.server()
+                    && let Ok(n) = supa.without_push(&s, std::slice::from_ref(&id)).await
+                    && notify_to.with_untracked(|t| t.as_ref().is_some_and(|t| t.0[0] == id))
+                {
+                    notify_without.set(Some(n));
+                }
+            });
         }
     });
     let send_notify = Callback::new(move |draft: wameedh_supa::notify::Draft| {
@@ -260,7 +270,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
             <SendNotification
                 to=Signal::derive(move || notify_to.with(|t| t.as_ref().map(|t| t.1.clone()).unwrap_or_default()))
                 count=Signal::derive(move || notify_to.with(|t| t.as_ref().map_or(0, |t| t.0.len() as u32)))
-                state=notify_state phone=phone on_send=send_notify
+                without=notify_without state=notify_state phone=phone on_send=send_notify
                 on_back=Callback::new(move |_| notify_to.set(None)) />
         }
     };

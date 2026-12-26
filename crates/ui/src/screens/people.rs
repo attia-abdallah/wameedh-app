@@ -42,22 +42,11 @@ pub enum CardState {
     Failed,
 }
 
-/// A builtin title in the person's language; a custom one as the admin wrote it.
-pub fn title_name(lang: Lang, builtin: Option<&str>, name: &str) -> String {
-    builtin_name(lang, "title", builtin, name)
-}
+pub use wameedh_words::note::title_name;
 
-/// The same for anything the app comes with and an admin can rename: `kind` starts its key.
+/// Anything the app comes with and an admin can rename, in the person's language.
 pub(crate) fn builtin_name(lang: Lang, kind: &str, builtin: Option<&str>, name: &str) -> String {
-    let Some(key) = builtin.map(|b| format!("{kind}-{}", b.replace('_', "-"))) else {
-        return name.to_string();
-    };
-    // Renamed by the app admin (P0.34): the new name, in every language.
-    let english = t(Lang::En, &key, None);
-    if english == key || !english.eq_ignore_ascii_case(name.trim()) {
-        return name.to_string();
-    }
-    t(lang, &key, None)
+    wameedh_words::builtin_name(|l, key| t(l, key, None), lang, kind, builtin, name)
 }
 
 pub(crate) fn first_title(lang: Lang, p: &Person) -> Option<String> {

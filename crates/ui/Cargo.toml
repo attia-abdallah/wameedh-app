@@ -10,6 +10,7 @@ rust-version.workspace = true
 [dependencies]
 wameedh-core.workspace = true
 wameedh-supa.workspace = true
+wameedh-words.workspace = true
 leptos.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -17,7 +18,7 @@ wasm-bindgen.workspace = true
 wasm-bindgen-futures.workspace = true
 js-sys.workspace = true
 futures-util.workspace = true
-web-sys = { workspace = true, features = ["Window", "Document", "Element", "HtmlElement", "Storage", "Navigator", "MediaQueryList", "Location", "History", "DomRect", "HtmlDialogElement", "HtmlImageElement", "HtmlInputElement", "File", "FileList", "Blob", "BlobPropertyBag", "Url", "HtmlAnchorElement", "HtmlMediaElement", "HtmlVideoElement", "MediaError", "NodeList", "Node", "KeyboardEvent", "DragEvent", "DataTransfer", "PointerEvent", "CssStyleDeclaration", "console", "XmlHttpRequest", "XmlHttpRequestUpload", "XmlHttpRequestEventTarget", "ProgressEvent", "EventTarget", "ShareData", "Clipboard", "HtmlDocument", "ClipboardEvent", "Selection", "IntersectionObserver", "IntersectionObserverEntry", "HtmlCanvasElement", "CanvasRenderingContext2d", "TextMetrics", "FontFaceSet", "FilePropertyBag", "MediaDevices", "MediaStream", "MediaStreamConstraints", "MediaStreamTrack", "TextDecoder", "DomParser", "SupportedType", "HtmlCollection", "Attr", "NamedNodeMap", "ImageData", "HtmlTextAreaElement"] }
+web-sys = { workspace = true, features = ["Window", "Document", "Element", "HtmlElement", "Storage", "Navigator", "MediaQueryList", "Location", "History", "DomRect", "HtmlDialogElement", "HtmlImageElement", "HtmlInputElement", "File", "FileList", "Blob", "BlobPropertyBag", "Url", "HtmlAnchorElement", "HtmlMediaElement", "HtmlVideoElement", "MediaError", "NodeList", "Node", "KeyboardEvent", "DragEvent", "DataTransfer", "PointerEvent", "CssStyleDeclaration", "console", "XmlHttpRequest", "XmlHttpRequestUpload", "XmlHttpRequestEventTarget", "ProgressEvent", "EventTarget", "ShareData", "Clipboard", "HtmlDocument", "ClipboardEvent", "Selection", "IntersectionObserver", "IntersectionObserverEntry", "HtmlCanvasElement", "CanvasRenderingContext2d", "TextMetrics", "FontFaceSet", "FilePropertyBag", "MediaDevices", "MediaStream", "MediaStreamConstraints", "MediaStreamTrack", "TextDecoder", "DomParser", "SupportedType", "HtmlCollection", "Attr", "NamedNodeMap", "ImageData", "HtmlTextAreaElement", "Notification", "NotificationPermission", "ServiceWorkerContainer", "ServiceWorkerRegistration", "PushManager", "PushSubscription", "PushSubscriptionJson", "PushSubscriptionKeys", "PushSubscriptionOptionsInit", "MessageEvent", "UrlSearchParams"] }
 fluent-bundle.workspace = true
 unic-langid.workspace = true
 console_error_panic_hook = "0.1"

@@ -2,6 +2,7 @@
 
 use super::my_loans;
 use super::my_pictures;
+use super::push;
 use super::schedule;
 use super::settings;
 use super::tasks;
@@ -39,6 +40,7 @@ pub fn start(
     schedule: schedule::Section,
     tasks: tasks::Section,
     my_loans: my_loans::Section,
+    push: push::Section,
 ) -> Section {
     let Nav {
         account,
@@ -606,7 +608,7 @@ pub fn start(
     let settings_screen = move || {
         use crate::screens::settings::Settings;
         view! {
-            <Settings signed_in=Signal::derive(move || account.signed_in()) offline=offline logged_out=Signal::derive(move || account.logging_out.with(Option::is_some)) on_undo=undo_log_out on_back=to_me on_terms=Callback::new(move |_| route.set(Route::Terms))
+            <Settings switches=push.switches failed=push.failed signed_in=Signal::derive(move || account.signed_in()) offline=offline logged_out=Signal::derive(move || account.logging_out.with(Option::is_some)) on_undo=undo_log_out on_back=to_me on_terms=Callback::new(move |_| route.set(Route::Terms))
                 on_github=link_github on_sign_out=sign_out
                 on_delete=Callback::new(move |_| route.set(Route::DeleteAccount))
                 app_admin=Signal::derive(move || account.powers.with(|p| p.app_admin))

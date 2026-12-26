@@ -8,6 +8,7 @@ use super::editor;
 use super::logistics::Page;
 use super::media;
 use super::people;
+use super::push;
 use super::workshops;
 use super::{Nav, Route, Sections};
 use crate::addresses::Place;
@@ -25,7 +26,7 @@ pub struct Section {
     pub lost: RwSignal<bool>,
 }
 
-pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
+pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) -> Section {
     // Before this page's own listener for Back, further down.
     crate::shared::leaving::hear_back();
     let Nav {
@@ -593,40 +594,39 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
     // comes back to the note.
     // What a ticket is about, or a draft's part in its list, too.
     Effect::new(move |_| {
-        let to = if let Some(to) = inbox.asked.get() {
-            to
-        } else if let Some((kind, id)) = tasks.about.get() {
-            match kind.as_str() {
-                "workshop" => Opens::Workshop(id),
-                "contact" => Opens::Contact(id),
-                _ => Opens::Album(id),
+        let (place, part) = if let Some(to) = inbox.asked.get() {
+            match to {
+                Opens::Workshop(id) => (Place::Workshop(id), None),
+                Opens::Status(id) => {
+                    all.workshops.wpg_ask_status.set_value(true);
+                    // Read again: the answer is newer than the page.
+                    wpg_open.set(None);
+                    (Place::Workshop(id), None)
+                }
+                // The answer opens over the note (P2.11).
+                Opens::Answer { session, .. } => {
+                    inbox.asked.set(None);
+                    all.reminders.answer.run(session);
+                    return;
+                }
+                Opens::Part { workshop, part } => (Place::Draft(workshop), Some(part)),
+                Opens::Ticket(id) => (Place::Task(id), None),
             }
+        } else if let Some((kind, id)) = tasks.about.get() {
+            let place = match kind.as_str() {
+                "workshop" => Place::Workshop(id),
+                "contact" => Place::Contact(id),
+                _ => Place::Album(id),
+            };
+            (place, None)
         } else if let Some((workshop, part)) = tasks.part.get() {
-            Opens::Part { workshop, part }
+            (Place::Draft(workshop), Some(part))
         } else {
             return;
         };
         inbox.asked.set(None);
         tasks.about.set(None);
         tasks.part.set(None);
-        let (place, part) = match to {
-            Opens::Workshop(id) => (Place::Workshop(id), None),
-            Opens::Status(id) => {
-                all.workshops.wpg_ask_status.set_value(true);
-                // Read again: the answer is newer than the page.
-                wpg_open.set(None);
-                (Place::Workshop(id), None)
-            }
-            // The answer opens over the note (P2.11).
-            Opens::Answer { session, .. } => {
-                all.reminders.answer.run(session);
-                return;
-            }
-            Opens::Part { workshop, part } => (Place::Draft(workshop), Some(part)),
-            Opens::Ticket(id) => (Place::Task(id), None),
-            Opens::Album(id) => (Place::Album(id), None),
-            Opens::Contact(id) => (Place::Contact(id), None),
-        };
         if web {
             write_address(&place.path(), true);
         }
@@ -641,6 +641,22 @@ pub fn start(nav: Nav, all: Sections, start_on_me: bool) -> Section {
                 .and_then(crate::screens::workshop_editor::opening),
         );
         open_place(place);
+    });
+    // A pressed notification (P2.15): its note, and its answer over it.
+    Effect::new(move |_| {
+        let Some(p) = push.pressed.get().filter(|_| account.signed_in()) else {
+            return;
+        };
+        push.pressed.set(None);
+        lost.set(false);
+        let place = Place::Note(p.note);
+        if web {
+            write_address(&place.path(), true);
+        }
+        open_place(place);
+        if let Some(answer) = p.answer {
+            all.reminders.answer_now.run(answer);
+        }
     });
     let go_to = move |path: &str| {
         lost.set(false);

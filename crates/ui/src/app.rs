@@ -38,6 +38,7 @@ mod people;
 mod person;
 mod places;
 mod powers;
+mod push;
 mod questions;
 mod reminders;
 mod results;
@@ -285,7 +286,8 @@ pub fn AppShell(
     let people_list = people::list(nav, people, powers, questions, ticket_rules);
     let manage = manage::start(nav, workshops, editor);
     let schedule = schedule::start(nav, workshops.wh_today);
-    let inbox = inbox::start(nav, workshops.wh_today);
+    let push = push::start(nav);
+    let inbox = inbox::start(nav, workshops.wh_today, push);
     let account_pages = account_pages::start(
         nav,
         workshops,
@@ -294,6 +296,7 @@ pub fn AppShell(
         schedule,
         tasks,
         my_loans,
+        push,
     );
     let all = Sections {
         workshops,
@@ -330,7 +333,7 @@ pub fn AppShell(
         ticket_rules,
     };
     let palette = palette::start(nav, all);
-    let places = places::start(nav, all, start_on_me);
+    let places = places::start(nav, all, push, start_on_me);
 
     view! {
     <MediaExport ex=media.ex on_start=media.ex_start />

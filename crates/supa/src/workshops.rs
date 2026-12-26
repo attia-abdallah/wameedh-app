@@ -533,6 +533,9 @@ pub struct WorkshopPage {
     pub description: Option<String>,
     #[serde(default)]
     pub room: Option<String>,
+    /// Who teaches it, the lead first (P2.13).
+    #[serde(default)]
+    pub instructors: Vec<String>,
     /// Only when the organisers show it.
     #[serde(default)]
     pub seats: Option<u32>,
@@ -653,6 +656,11 @@ pub struct ManagedWorkshop {
     /// The person may see who comes (P2.12).
     #[serde(default)]
     pub answers: bool,
+    /// How many groups it has (P2.05), and how many teach it.
+    #[serde(default)]
+    pub groups: u32,
+    #[serde(default)]
+    pub instructors: u32,
     /// How many run it (P2.13).
     #[serde(default)]
     pub team: Option<u32>,

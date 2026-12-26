@@ -8,13 +8,14 @@ use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_core::date::{Day, calendar_title, days_in_month, week_heads};
 use wameedh_supa::loans::{Found, Lines, LoanDraft, Purpose, To};
-use wameedh_supa::logistics::{Inventory, Item};
+use wameedh_supa::logistics::Item;
 
 use super::logistics_form::tidy;
 use super::logistics_group::{GroupFields, GroupForm};
-use super::logistics_inventory::{InventoryState, comma, one_piece, with_n};
+use super::logistics_inventory::{InventoryState, one_piece, with_n};
 use super::logistics_many::HowMany;
 use super::logistics_photo::ItemPhoto;
+use super::logistics_pick::AddItems;
 use super::logistics_words::{capital, day, found_line, names};
 use crate::app::Ui;
 use crate::controls::menu::OwnChoice;
@@ -86,6 +87,11 @@ pub struct LendForm {
     pub purposes: RwSignal<Vec<Purpose>>,
     pub purpose: RwSignal<String>,
     pub back_by: RwSignal<String>,
+    /// "" is today.
+    pub lent_on: RwSignal<String>,
+    /// The step that adds items, and what is typed in it.
+    pub adding: RwSignal<bool>,
+    pub add_words: RwSignal<String>,
     pub note: RwSignal<String>,
     /// Lend was pressed: what is missing says so.
     pub tried: RwSignal<bool>,
@@ -114,6 +120,9 @@ impl LendForm {
             purposes: RwSignal::new(vec![]),
             purpose: text(),
             back_by: text(),
+            lent_on: text(),
+            adding: RwSignal::new(false),
+            add_words: text(),
             note: text(),
             tried: RwSignal::new(false),
             busy: RwSignal::new(false),
@@ -131,7 +140,16 @@ impl LendForm {
         self.without.set(false);
         self.group.clear();
         self.group.open.set(false);
-        for s in [self.name, self.phone, self.purpose, self.back_by, self.note] {
+        self.adding.set(false);
+        for s in [
+            self.name,
+            self.phone,
+            self.purpose,
+            self.back_by,
+            self.lent_on,
+            self.add_words,
+            self.note,
+        ] {
             s.set(String::new());
         }
         self.lines.set(vec![]);
@@ -157,6 +175,19 @@ impl LendForm {
             None => make(),
         };
         self.lines.update(|l| l.push(pick));
+    }
+
+    /// The items picked, by their ids.
+    fn picked(&self) -> Vec<String> {
+        self.lines
+            .with(|l| l.iter().map(|p| p.item.get()).collect())
+    }
+
+    /// Back before it was lent.
+    fn too_early(&self) -> bool {
+        let day = self.lent_on.get();
+        self.back_by
+            .with(|b| !b.is_empty() && !day.is_empty() && *b < day)
     }
 
     /// How many pieces in all.
@@ -213,6 +244,7 @@ impl LendForm {
             workshop,
             back_by: some(self.back_by.get_untracked()),
             note: some(self.note.get_untracked()),
+            lent_on: some(self.lent_on.get_untracked()),
         })
     }
 }
@@ -238,6 +270,12 @@ pub(super) fn ItemLine(
     from: u32,
     #[prop(into)] most: Signal<Option<u32>>,
     capped: RwSignal<bool>,
+    /// Under the line.
+    #[prop(optional, into)]
+    under: ViewFn,
+    /// The number can't change.
+    #[prop(optional)]
+    fixed: bool,
     #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let label = Signal::stored(name.clone());
@@ -249,8 +287,9 @@ pub(super) fn ItemLine(
             <span class="ln-line-text">
                 <span class="t-body-strong lg-name lg-own">{name}</span>
                 <span class="t-caption lg-copy" class:lg-ink=strong role=move || strong.get().then_some("alert")>{line}</span>
+                {move || under.run()}
             </span>
-            <div class="ln-many"><HowMany label=label n=n from=from most=most capped=capped /></div>
+            <div class="ln-many"><HowMany label=label n=n from=from most=most capped=capped fixed=fixed /></div>
             {children.map(|c| c())}
         </div>
     }
@@ -310,10 +349,12 @@ pub(super) fn form_page(
 fn OpensField(
     #[prop(into)] label: Signal<String>,
     #[prop(into)] shown: Signal<String>,
+    #[prop(optional, into)] wrong: Signal<bool>,
     on_click: Callback<()>,
 ) -> impl IntoView {
     view! {
-        <button type="button" class="field-box field-select t-body" aria-haspopup="dialog"
+        <button type="button" class="field-box field-select t-body" class:field-error=wrong aria-haspopup="dialog"
+            aria-invalid=move || wrong.get().then_some("true")
             aria-label=move || format!("{}: {}", label.get(), shown.get()) on:click=move |_| on_click.run(())>
             <span class="field-input">{shown}</span>
             <IconView icon=Icon::ChevronDown size=20 />
@@ -321,9 +362,18 @@ fn OpensField(
     }
 }
 
-/// "Back by": a month to pick a day in, from today on, or no date.
+/// "Lent on" and "Back by": a month to pick a day in, or none.
 #[component]
-fn DaySheet(open: RwSignal<bool>, day: RwSignal<String>, today: String) -> impl IntoView {
+fn DaySheet(
+    open: RwSignal<bool>,
+    day: RwSignal<String>,
+    today: String,
+    /// The first day and the last that can be picked, "" for no such day.
+    #[prop(into)]
+    within: Signal<(String, String)>,
+    /// What no day is called.
+    none: &'static str,
+) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
     let now = Day::parse(&today).unwrap_or(Day {
@@ -345,16 +395,18 @@ fn DaySheet(open: RwSignal<bool>, day: RwSignal<String>, today: String) -> impl 
         day.set(d);
         open.set(false);
     };
-    let first = Signal::derive(move || {
-        let m = month.get();
-        (m.year, m.month) <= (now.year, now.month)
-    });
+    let edge = move |of: fn(&(String, String)) -> &String| {
+        within.with(|w| Day::parse(of(w)).map(|d| (d.year, d.month)))
+    };
+    let at = move || month.with(|m| (m.year, m.month));
+    let first = Signal::derive(move || edge(|w| &w.0).is_some_and(|e| at() <= e));
+    let last = Signal::derive(move || edge(|w| &w.1).is_some_and(|e| at() >= e));
     let nav = ViewFn::from(move || {
         view! {
             <span class="dt-nav">
                 <IconButton icon=Icon::ChevronStart label=tr("dt-prev") disabled=first
                     on_click=Callback::new(move |_| month.update(|m| *m = m.month_shift(-1))) />
-                <IconButton icon=Icon::Chevron label=tr("dt-next")
+                <IconButton icon=Icon::Chevron label=tr("dt-next") disabled=last
                     on_click=Callback::new(move |_| month.update(|m| *m = m.month_shift(1))) />
             </span>
         }
@@ -362,7 +414,7 @@ fn DaySheet(open: RwSignal<bool>, day: RwSignal<String>, today: String) -> impl 
     let grid = move || {
         let lang = ui.lang.get();
         let m = month.get();
-        let today = now.iso();
+        let (from, to) = within.get();
         let blanks = (m.weekday() + 2) % 7;
         view! {
             <div class="dt-grid">
@@ -374,9 +426,9 @@ fn DaySheet(open: RwSignal<bool>, day: RwSignal<String>, today: String) -> impl 
                         let iso = iso.clone();
                         Memo::new(move |_| day.with(|d| *d == iso))
                     };
-                    let past = iso < today;
+                    let off = iso < from || (!to.is_empty() && iso > to);
                     view! {
-                        <button type="button" class="dt-day t-body" class:dt-day-on=on disabled=past
+                        <button type="button" class="dt-day t-body" class:dt-day-on=on disabled=off
                             aria-pressed=move || on.get().to_string() on:click=move |_| pick(iso.clone())>{n}</button>
                     }
                 }).collect_view()}
@@ -387,26 +439,11 @@ fn DaySheet(open: RwSignal<bool>, day: RwSignal<String>, today: String) -> impl 
     view! {
         <Sheet open=open title=title form=true wide=true title_end=nav
             actions=Box::new(move || view! {
-                <Button label=tr("ln-no-date") kind=ButtonKind::Quiet on_click=Callback::new(move |_| pick(String::new())) />
+                <Button label=tr(none) kind=ButtonKind::Quiet on_click=Callback::new(move |_| pick(String::new())) />
             }.into_any())>
             {grid}
         </Sheet>
     }
-}
-
-/// Everything that can be lent and isn't on the list yet.
-fn to_add(inv: &Inventory, picked: &[String], lang: Lang) -> Vec<(String, String)> {
-    inv.items
-        .iter()
-        .filter(|i| i.in_cabinet() > 0 && !picked.contains(&i.id))
-        .map(|i| {
-            let here = with_n(lang, "inv-here", i.in_cabinet());
-            (
-                i.id.clone(),
-                format!("{}\n{}{}{here}", i.name, i.code, comma(lang)),
-            )
-        })
-        .collect()
 }
 
 #[component]
@@ -453,6 +490,7 @@ pub fn LendView(
         form.group.start(tidy(&form.words.get_untracked()));
     });
     let step = Memo::new(move |_| form.without.get() || form.group.open.get());
+    let adding = form.adding;
 
     let who_missing = Signal::derive(move || {
         (form.tried.get() && !step.get() && form.to.with(Option::is_none))
@@ -528,27 +566,34 @@ pub fn LendView(
             .map(|p| untrack(|| line(p)))
             .collect_view()
     };
-    let adding = RwSignal::new(false);
-    let rest = Signal::derive(move || {
-        let picked: Vec<String> = form
-            .lines
-            .with(|l| l.iter().map(|p| p.item.get()).collect());
+    let all = Signal::derive(move || {
         state.with(|s| match s {
-            InventoryState::Ready(inv) => to_add(inv, &picked, ui.lang.get()),
-            _ => vec![],
+            InventoryState::Ready(inv) => Some(inv.clone()),
+            _ => None,
+        })
+    });
+    let none_there = Signal::derive(move || {
+        all.with(|inv| {
+            inv.as_ref()
+                .is_none_or(|inv| inv.items.iter().all(|i| i.in_cabinet() == 0))
         })
     });
     let add = move || {
-        view! {
-            <div class="menu-anchor menu-anchor-wide">
-                <Button label=tr("inv-add") kind=ButtonKind::Secondary disabled=Signal::derive(move || rest.with(Vec::is_empty))
-                    on_click=Callback::new(move |_| adding.update(|o| *o = !*o)) />
-                <ChoiceMenu title=tr("inv-add") options=rest value=RwSignal::new(String::new()) open=adding
-                    phone=Signal::stored(phone) wide=true search=tr("inv-search") still=true
-                    on_pick=Callback::new(move |id: String| form.add(id, 1)) />
-            </div>
-        }
+        let open = Callback::new(move |_| {
+            form.add_words.set(String::new());
+            adding.set(true);
+        });
+        view! { <Button label=tr("inv-add") kind=ButtonKind::Secondary disabled=none_there on_click=open /> }
     };
+    let picked = Signal::derive(move || form.picked());
+    let pick_item = Callback::new(move |id: String| {
+        if form.picked().contains(&id) {
+            form.lines
+                .update(|l| l.retain(|p| p.item.with_untracked(|i| *i != id)));
+        } else {
+            form.add(id, 1);
+        }
+    });
 
     let choosing_for = RwSignal::new(false);
     let reasons = Signal::derive(move || {
@@ -590,8 +635,20 @@ pub fn LendView(
     let picking_day = RwSignal::new(false);
     let back = Signal::derive(move || {
         let d = form.back_by.get();
+        if d.is_empty() {
+            return t(ui.lang.get(), "ln-no-date", None);
+        }
         capital(&day(ui.lang.get(), &d, &today.get_value()))
     });
+    let picking_lent = RwSignal::new(false);
+    let lent = Signal::derive(move || {
+        let (lang, d) = (ui.lang.get(), form.lent_on.get());
+        if d.is_empty() || d == today.get_value() {
+            return t(lang, "ln-today", None);
+        }
+        capital(&day(lang, &d, &today.get_value()))
+    });
+    let early = Signal::derive(move || form.too_early());
     let note_long = Signal::derive(move || {
         form.note.with(|n| {
             (n.trim().chars().count() > 500).then(|| with_n(ui.lang.get(), "itf-too-long", 500))
@@ -603,18 +660,23 @@ pub fn LendView(
             <p class="t-label lg-copy">{tr("ln-items")}</p>
             {lines}
             {add()}
+            <div class="field ln-reason">
+                <span class="field-label t-label">{tr("ln-for")}</span>
+                <div class="menu-anchor menu-anchor-wide">
+                    <OpensField label=tr("ln-for") shown=reason on_click=Callback::new(move |_| choosing_for.update(|o| *o = !*o)) />
+                    <ChoiceMenu title=tr("ln-for") options=reasons value=form.purpose open=choosing_for
+                        phone=Signal::stored(phone) wide=true search=tr("ln-for-search") still=true own=Some(own_reason) />
+                </div>
+            </div>
             <div class="ln-two">
                 <div class="field">
-                    <span class="field-label t-label">{tr("ln-for")}</span>
-                    <div class="menu-anchor menu-anchor-wide">
-                        <OpensField label=tr("ln-for") shown=reason on_click=Callback::new(move |_| choosing_for.update(|o| *o = !*o)) />
-                        <ChoiceMenu title=tr("ln-for") options=reasons value=form.purpose open=choosing_for
-                            phone=Signal::stored(phone) wide=true search=tr("ln-for-search") still=true own=Some(own_reason) />
-                    </div>
+                    <span class="field-label t-label">{tr("ln-lent-day")}</span>
+                    <OpensField label=tr("ln-lent-day") shown=lent on_click=Callback::new(move |_| picking_lent.set(true)) />
                 </div>
                 <div class="field">
                     <span class="field-label t-label">{tr("ln-back-by")}</span>
-                    <OpensField label=tr("ln-back-by") shown=back on_click=Callback::new(move |_| picking_day.set(true)) />
+                    <OpensField label=tr("ln-back-by") shown=back wrong=early on_click=Callback::new(move |_| picking_day.set(true)) />
+                    {move || early.get().then(|| view! { <p class="field-note t-caption field-note-error" role="alert">{tr("ln-back-early")}</p> })}
                 </div>
             </div>
             <TextField label=tr("ln-note") value=form.note error=note_long autocomplete="off" />
@@ -685,6 +747,8 @@ pub fn LendView(
             without().into_any()
         } else if form.group.open.get() {
             view! { <GroupFields form=form.group /> }.into_any()
+        } else if adding.get() {
+            view! { <AddItems items=all words=form.add_words picked=picked on_pick=pick_item phone=phone thumbs=thumbs /> }.into_any()
         } else {
             view! {
                 <TextField label=tr("ln-to") value=form.words error=who_missing autocomplete="off" />
@@ -694,9 +758,22 @@ pub fn LendView(
         }}
     }
     .into_any();
+    // Never lent in the future, never back before it was lent.
+    let lent_within = Signal::derive(move || (String::new(), today.get_value()));
+    let back_within = Signal::derive(move || {
+        let from = form.lent_on.get();
+        let from = if from.is_empty() {
+            today.get_value()
+        } else {
+            from
+        };
+        (from, String::new())
+    });
     let title = Signal::derive(move || {
         let key = if form.group.open.get() {
             "ln-gr-title"
+        } else if adding.get() {
+            "ln-add-items"
         } else if form.without.get() && !phone {
             "ln-without-title"
         } else {
@@ -710,13 +787,18 @@ pub fn LendView(
             form.without.set(false);
         } else if form.group.open.get_untracked() {
             form.group.open.set(false);
+        } else if adding.get_untracked() {
+            adding.set(false);
         } else {
             form.open.set(false);
         }
     });
     let lend = Callback::new(move |_: ()| {
         form.tried.set(true);
-        if form.to.with_untracked(Option::is_some) && note_long.with_untracked(Option::is_none) {
+        if form.to.with_untracked(Option::is_some)
+            && note_long.with_untracked(Option::is_none)
+            && !early.get_untracked()
+        {
             on_lend.run(());
         }
     });
@@ -728,6 +810,10 @@ pub fn LendView(
                 group_done
             };
             return view! { <Button label=tr("ln-continue") on_click=next /> }.into_any();
+        }
+        if adding.get() {
+            let done = Callback::new(move |_| adding.set(false));
+            return view! { <Button label=tr("close-done") on_click=done /> }.into_any();
         }
         let word = Signal::derive(move || match form.total() {
             0 => t(ui.lang.get(), "inv-lend", None),
@@ -741,18 +827,20 @@ pub fn LendView(
     let actions = ViewFn::from(move || {
         let key = if step.get() { "ln-back" } else { "give-cancel" };
         view! {
-            <Button label=tr(key) kind=ButtonKind::Quiet on_click=step_back />
+            // What is ticked is in the loan already: there is only Done.
+            {move || (!adding.get()).then(|| view! { <Button label=tr(key) kind=ButtonKind::Quiet on_click=step_back /> })}
             {main}
         }
     });
     let foot = ViewFn::from(move || {
         // On a phone the results have the page to themselves.
-        (step.get() || !choosing.get())
+        (step.get() || adding.get() || !choosing.get())
             .then(|| view! { <div class="lg-foot lg-foot-wide">{main}</div> })
     });
     view! {
         {form_page(phone, form.open, title, step_back, body, actions, foot)}
-        <DaySheet open=picking_day day=form.back_by today=today.get_value() />
+        <DaySheet open=picking_lent day=form.lent_on today=today.get_value() within=lent_within none="ln-today" />
+        <DaySheet open=picking_day day=form.back_by today=today.get_value() within=back_within none="ln-no-date" />
     }
 }
 
@@ -772,7 +860,10 @@ pub fn LendPreview(state: String) -> impl IntoView {
         id: "h".into(),
         name: "Hack It 2027".into(),
     }]);
-    let person = matches!(state.as_str(), "person" | "nobody" | "for" | "day" | "add");
+    let person = matches!(
+        state.as_str(),
+        "person" | "nobody" | "for" | "day" | "lentday"
+    );
     let to = match state.as_str() {
         "nobody" => None,
         _ if person => Some(sample::rami(lang)),
@@ -816,6 +907,22 @@ pub fn LendPreview(state: String) -> impl IntoView {
             form.tried.set(true);
         }
         "nobody" => form.tried.set(true),
+        "lenton" => form.lent_on.set("2026-12-02".into()),
+        "early" => {
+            form.lent_on.set("2026-12-02".into());
+            form.back_by.set("2026-12-01".into());
+        }
+        "add" | "addwrong" | "addnothing" => {
+            form.adding.set(true);
+            form.add_words.set(
+                match state.as_str() {
+                    "addwrong" => "ardiuno",
+                    "addnothing" => "raspberry",
+                    _ => "",
+                }
+                .into(),
+            );
+        }
         "saving" => form.busy.set(true),
         "notsaved" => form.failed.set(Some("D-500".into())),
         _ => {}
@@ -831,10 +938,10 @@ pub fn LendPreview(state: String) -> impl IntoView {
         }
     };
     // The menus and the days open like a press would.
-    if matches!(state.as_str(), "for" | "day" | "add") {
+    if matches!(state.as_str(), "for" | "day" | "lentday") {
         let of = match state.as_str() {
-            "add" => ".lg-form .menu-anchor-wide > button",
-            "for" => ".ln-two > .field:first-child button",
+            "for" => ".ln-reason button",
+            "lentday" => ".ln-two > .field:first-child button",
             _ => ".ln-two > .field:last-child button",
         };
         crate::screens::logistics_sample::press_soon(of);

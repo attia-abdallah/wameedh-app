@@ -1,8 +1,10 @@
 //! Inbox (P2.14): reading the notes, the bell's count, opening one, which marks it read,
 //! and the copy the device keeps to show offline.
 
+use super::push;
 use super::{Nav, Route, Screen};
 use crate::screens::inbox::{Acts, InboxScreen, InboxState, Older, Opens};
+use crate::screens::shell::is_web;
 use crate::shared::kept::{kept, shown_or_kept};
 use crate::shared::load::Load;
 use leptos::prelude::*;
@@ -21,7 +23,7 @@ pub struct Section {
     pub screen: Screen,
 }
 
-pub fn start(nav: Nav, today: Day) -> Section {
+pub fn start(nav: Nav, today: Day, push: push::Section) -> Section {
     let Nav {
         account,
         inbox: unread,
@@ -30,6 +32,7 @@ pub fn start(nav: Nav, today: Day) -> Section {
         pc_section,
         route,
         to_tabs,
+        ui,
         ..
     } = nav;
     let state = RwSignal::new(InboxState::Loading);
@@ -93,7 +96,8 @@ pub fn start(nav: Nav, today: Day) -> Section {
     // The bell: how many are unread, asked again now and then while the app is looked at.
     let count = move || {
         let Some(me) = untrack(user) else { return };
-        if offline.get_untracked() || document().hidden() {
+        // The Windows and Linux apps say it themselves, also from behind another window.
+        if offline.get_untracked() || (is_web() && document().hidden()) {
             return;
         }
         leptos::task::spawn_local(async move {
@@ -105,8 +109,21 @@ pub fn start(nav: Nav, today: Day) -> Section {
                 && unread.get_untracked() != n
             {
                 // A title, a power or a ticket may have come with it: what it opens, too.
-                if counted.get_value() && n > unread.get_untracked() {
+                let more = n.saturating_sub(unread.get_untracked());
+                if counted.get_value() && more > 0 {
                     account.load_profile();
+                    if !is_web()
+                        && let Ok(i) = supa.my_inbox(&s, None).await
+                    {
+                        let lang = ui.lang.get_untracked();
+                        for n in i.notes.iter().filter(|n| !n.read).take(more as usize) {
+                            let on = crate::shared::push::switch_of(&n.kind)
+                                .is_none_or(crate::prefs::notify);
+                            if on {
+                                crate::shared::push::toast(lang, n);
+                            }
+                        }
+                    }
                 }
                 counted.set_value(true);
                 unread.set(n);
@@ -144,6 +161,19 @@ pub fn start(nav: Nav, today: Day) -> Section {
     }
     let back = window_event_listener(leptos::ev::visibilitychange, move |_| count());
     on_cleanup(move || back.remove());
+
+    // The browser was told of a note while the app is open.
+    Effect::new(move |was: Option<u32>| {
+        let n = push.came.get();
+        if was.is_some_and(|w| w != n) {
+            if here.get_untracked() {
+                load();
+            } else {
+                count();
+            }
+        }
+        n
+    });
 
     let pick = Callback::new(move |id: String| {
         let was_unread = state.with_untracked(|s| match s {

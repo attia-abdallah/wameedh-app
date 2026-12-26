@@ -6,7 +6,7 @@ use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
 
-use super::logistics_inventory::one_piece;
+use super::logistics_inventory::{one_piece, with_n};
 use super::logistics_words::{of, to_whom, within};
 use crate::app::Ui;
 use crate::i18n::t;
@@ -74,6 +74,14 @@ pub enum Notice {
         n: u32,
         who: String,
         left: u32,
+        /// Of those, how many came back broken; and how many won't come back.
+        broken: u32,
+        gone: u32,
+    },
+    /// Fewer came back than was marked: `n` are with them again.
+    Corrected {
+        n: u32,
+        who: String,
     },
     Pardoned {
         n: u32,
@@ -180,7 +188,7 @@ impl Notice {
                 a.set("who", to_whom(lang, who));
                 "ln-lent"
             }
-            Notice::TookBack { n, who, left } => {
+            Notice::TookBack { n, who, left, .. } => {
                 a.set("n", *n);
                 a.set("who", within(lang, who));
                 a.set("left", *left);
@@ -194,6 +202,11 @@ impl Notice {
                 a.set("n", *n);
                 a.set("who", to_whom(lang, who));
                 "ln-pardoned-said"
+            }
+            Notice::Corrected { n, who } => {
+                a.set("n", *n);
+                a.set("who", within(lang, who));
+                "ln-corrected-said"
             }
             Notice::Linked { who } => {
                 a.set("of", of(lang, who));
@@ -219,6 +232,23 @@ impl Notice {
                 if here != Some(item) =>
             {
                 format!("{name}. {words}")
+            }
+            Notice::TookBack {
+                n,
+                who,
+                broken,
+                gone,
+                ..
+            } => {
+                let gone = (*gone > 0).then(|| {
+                    let (n, who) = (*gone, who.clone());
+                    Notice::Pardoned { n, who }.words(lang, here)
+                });
+                let broken = (*broken > 0).then(|| with_n(lang, "ln-wrote-off-too", *broken));
+                // Nothing came back: only what was pardoned.
+                let back = (*n > 0).then_some(words);
+                let all: Vec<_> = back.into_iter().chain(gone).chain(broken).collect();
+                all.join(" ")
             }
             _ => words,
         }

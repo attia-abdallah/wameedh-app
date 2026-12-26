@@ -6,16 +6,19 @@ use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_supa::loans::{Loan, Loans, Moved};
 
+use super::logistics_correct::correctable;
 use super::logistics_inventory::{
     InventoryTools, LogisticsTab, comma, offline_line, one_piece, tabs, with_n,
 };
 use super::logistics_lend::with_code;
 use super::logistics_notice::{NoticeLine, Said};
-use super::logistics_words::{back_by, by, day, days_late, letters, moved, out, sentences, since};
+use super::logistics_words::{
+    back_by, by, day, days_late, letters, moved, out, out_view, sentences, since,
+};
 use crate::app::Ui;
 use crate::controls::{
-    Button, ButtonKind, IconButton, ListCard, ListRow, RowEnd, Select, SelectOption, SkeletonRow,
-    StateBlock, TextField,
+    Button, ButtonKind, IconButton, ListCard, Select, SelectOption, SkeletonRow, StateBlock,
+    TextField,
 };
 use crate::i18n::t;
 use crate::icons::Icon;
@@ -32,8 +35,12 @@ pub type MovesState = Load<Vec<Moved>>;
 
 #[derive(Clone, Copy)]
 pub struct LoansActions {
-    /// Take back, with the loan's id.
-    pub take_back: Callback<String>,
+    /// Take back, with the loan's id, and the item's when it is only that one.
+    pub take_back: Callback<(String, Option<String>)>,
+    /// An item's page.
+    pub item: Callback<String>,
+    /// Correct a take back.
+    pub correct: Callback<Moved>,
     /// A borrower's page.
     pub borrower: Callback<String>,
     pub lend: Callback<()>,
@@ -116,19 +123,6 @@ fn dates(lang: Lang, l: &Loan, today: &str) -> String {
     )
 }
 
-/// A phone's one line: what they have, and the day that matters.
-fn short_line(lang: Lang, l: &Loan, today: &str) -> String {
-    let items = out(lang, &l.items);
-    match back_by(lang, l, today) {
-        Some(b) => sentences([items, b]),
-        None => sentences(
-            std::iter::once(items)
-                .chain(l.purpose.clone())
-                .chain([since(lang, l, today)]),
-        ),
-    }
-}
-
 /// Whether every word searched is in what happened.
 fn move_has(m: &Moved, words: &[String]) -> bool {
     let items = m.items.iter().map(|i| i.name.clone());
@@ -196,7 +190,9 @@ fn moves_table(c: &Chosen, all: &[Moved], today: &str) -> pdf::Table {
     use pdf::Look::Plain;
     let columns: [Column<Moved>; 4] = [
         ("ln-when", 1.4, Plain, &|m| day_in(c, &m.on, today)),
-        ("ln-what", 4.0, Plain, &|m| moved(c.lang, m)),
+        ("ln-what", 4.0, Plain, &|m| {
+            moved(c.lang, m, today).text(c.lang)
+        }),
         ("ln-who", 2.0, Plain, &|m| m.who.clone().unwrap_or_default()),
         ("ln-by", 1.6, Plain, &|m| m.by.clone().unwrap_or_default()),
     ];
@@ -301,7 +297,7 @@ pub fn LoansScreen(
                 .filter(|(_, m)| move_has(m, &words))
                 .map(|(i, m)| ExportRow {
                     id: i.to_string(),
-                    title: moved(lang, m),
+                    title: moved(lang, m, &today.get_value()).text(lang),
                     line: line(m),
                 })
                 .collect(),
@@ -363,23 +359,26 @@ pub fn LoansScreen(
         let today = today.get_value();
         let (id, who) = (StoredValue::new(l.id.clone()), l.borrower.clone());
         let go = Callback::new(move |_: ()| actions.borrower.run(who.clone()));
+        // The whole row opens who has it; an item in it opens itself.
+        let words = view! {
+            <div class="ln-open">
+                {(!phone).then(|| avatar(&l.name))}
+                <div class="ln-row-text">
+                    <button type="button" class="ln-name t-body-strong lg-name lg-own" on:click=move |_| go.run(())>{l.name.clone()}</button>
+                    <p class="t-body">{out_view(lang, &l.items, Some(actions.item))}</p>
+                    <p class="t-caption lg-copy" class:lg-ink=days_late(&l, &today).gt(&0)>{dates(lang, &l, &today)}</p>
+                </div>
+            </div>
+        };
         if phone {
-            return view! { <ListRow title=l.name.clone() caption=short_line(lang, &l, &today) end=RowEnd::Chevron on_click=go /> }
-                .into_any();
+            return view! { <div class="row ln-loan">{words}</div> }.into_any();
         }
         view! {
             <li class="ln-row">
-                <button type="button" class="ln-open" on:click=move |_| go.run(())>
-                    {avatar(&l.name)}
-                    <span class="ln-row-text">
-                        <span class="t-body-strong lg-name lg-own">{l.name.clone()}</span>
-                        <span class="t-body">{out(lang, &l.items)}</span>
-                        <span class="t-caption lg-copy" class:lg-ink=days_late(&l, &today).gt(&0)>{dates(lang, &l, &today)}</span>
-                    </span>
-                </button>
+                {words}
                 {move || edits.get().then(|| view! {
                     <Button label=tr("ln-take-back") kind=ButtonKind::Secondary disabled=offline
-                        on_click=Callback::new(move |_| actions.take_back.run(id.get_value())) />
+                        on_click=Callback::new(move |_| actions.take_back.run((id.get_value(), None))) />
                 })}
             </li>
         }
@@ -389,6 +388,17 @@ pub fn LoansScreen(
         let lang = ui.lang.get();
         let on = super::logistics_words::capital(&day(lang, &m.on, &today.get_value()));
         let by = m.by.as_deref().map(first_name).unwrap_or_default();
+        let what = moved(lang, &m, &today.get_value()).view(lang, Some(actions.item));
+        let correct = correctable(&m).then(|| {
+            let m = m.clone();
+            move || {
+                let m = m.clone();
+                edits.get().then(|| {
+                    let go = Callback::new(move |_| actions.correct.run(m.clone()));
+                    view! { <Button label=tr("ln-correct") kind=ButtonKind::Quiet disabled=offline on_click=go /> }
+                })
+            }
+        });
         if phone {
             let mut a = FluentArgs::new();
             a.set("by", by.clone());
@@ -396,7 +406,8 @@ pub fn LoansScreen(
             let line = sentences([on].into_iter().chain(m.who.clone()).chain(by));
             return view! {
                 <div class="row"><span class="row-text">
-                    <span class="row-title t-body">{moved(lang, &m)}</span><span class="row-caption t-caption">{line}</span>
+                    <span class="row-title t-body">{what}</span><span class="row-caption t-caption">{line}</span>
+                    {correct}
                 </span></div>
             }
             .into_any();
@@ -411,9 +422,10 @@ pub fn LoansScreen(
         view! {
             <div class="ln-moves-row t-body" role="row">
                 <span role="cell">{on}</span>
-                <span role="cell" class="lg-ink">{moved(lang, &m)}</span>
+                <span role="cell" class="lg-ink">{what}</span>
                 <span role="cell">{who}</span>
                 <span role="cell">{by}</span>
+                <span role="cell" class="ln-moves-do">{correct}</span>
             </div>
         }
         .into_any()
@@ -478,6 +490,7 @@ pub fn LoansScreen(
                     <span role="columnheader">{tr("ln-what")}</span>
                     <span role="columnheader">{tr("ln-who")}</span>
                     <span role="columnheader">{tr("ln-by")}</span>
+                    <span role="columnheader" aria-label=tr("ln-correct")></span>
                 </div>
                 {rows}
             </div>
@@ -606,6 +619,7 @@ pub(super) fn lent_by(lang: Lang, l: &Loan) -> Option<String> {
 #[cfg(debug_assertions)]
 #[component]
 pub fn LoansPreview(state: String) -> impl IntoView {
+    use super::logistics_correct::{CorrectForm, CorrectView};
     use super::logistics_notice::Notice;
     use super::logistics_sample as sample;
     let ui = expect_context::<Ui>();
@@ -627,10 +641,14 @@ pub fn LoansPreview(state: String) -> impl IntoView {
         "historyloading" => Load::Loading,
         "historyerror" => Load::Error("D-500".into()),
         "never" => Load::Ready(vec![]),
+        "historycorrected" => Load::Ready(sample::moves_corrected(lang)),
         _ => Load::Ready(sample::moves(lang)),
     });
     let show = RwSignal::new(
-        if state.starts_with("history") || matches!(state.as_str(), "never" | "nomoves") {
+        if state.starts_with("history")
+            || state.starts_with("correct")
+            || matches!(state.as_str(), "never" | "nomoves")
+        {
             "history".to_string()
         } else {
             String::new()
@@ -645,7 +663,9 @@ pub fn LoansPreview(state: String) -> impl IntoView {
         let n = Notice::TookBack {
             n: 9,
             who: sample::volt(lang).name,
-            left: 3,
+            left: 2,
+            broken: 1,
+            gone: 1,
         };
         (n, Some(1))
     }));
@@ -661,7 +681,9 @@ pub fn LoansPreview(state: String) -> impl IntoView {
         ..Default::default()
     };
     let actions = LoansActions {
-        take_back: with,
+        take_back: Callback::new(|_| ()),
+        item: with,
+        correct: Callback::new(|_| ()),
         borrower: with,
         lend: nothing,
         undo: Callback::new(|_| ()),
@@ -676,7 +698,39 @@ pub fn LoansPreview(state: String) -> impl IntoView {
         }
         .into_any()
     };
-    sample::shell(screen)
+    let correct = CorrectForm::new();
+    if state.starts_with("correct") {
+        let mut m = sample::moves_corrected(lang).swap_remove(2);
+        m.items[0].now = Some(2);
+        m.items[0].can = Some(if state == "correctgone" { 0 } else { 2 });
+        correct.start(m);
+        match state.as_str() {
+            "correct" => correct.pick(1),
+            "correctnot" => {
+                correct.pick(1);
+                correct.failed.set(Some("D-500".into()));
+            }
+            _ => {}
+        }
+    }
+    let inv = StoredValue::new(sample::inventory(lang, "full"));
+    let correcting = move |phone: bool| {
+        view! {
+            <CorrectView form=correct state=Signal::stored(Load::Ready(inv.get_value())) phone=phone offline=Signal::stored(false)
+                today="2026-12-09" thumbs=sample::thumbs() on_go=nothing />
+        }
+    };
+    let both = move |phone: bool| {
+        if phone && correct.open.get() {
+            return correcting(true).into_any();
+        }
+        view! { {screen(phone)}{(!phone).then(|| correcting(false))} }.into_any()
+    };
+    // A form is the page on a phone, without the tabs under it.
+    if state.starts_with("correct") {
+        return sample::full(both).into_any();
+    }
+    sample::shell(both).into_any()
 }
 
 #[cfg(test)]
@@ -735,21 +789,5 @@ mod tests {
         let table = loans_table(&c, &[l], TODAY);
         assert_eq!(table.rows, [["Karim", "2026-11-30"]]);
         assert_eq!(table.heads.len(), 2);
-    }
-
-    #[test]
-    fn a_phone_says_the_day_that_matters() {
-        let bare = |s: String| s.replace(['\u{2068}', '\u{2069}'], "");
-        let l = loan("Karim", &[("Uno", 1)], Some("2026-11-30"));
-        assert_eq!(
-            bare(short_line(Lang::En, &l, TODAY)),
-            "Uno 1. Back by Mon 30 Nov, 9 days late"
-        );
-        let mut l = loan("Lina", &[("Uno", 1)], None);
-        l.purpose = Some("Line follower".into());
-        assert_eq!(
-            bare(short_line(Lang::En, &l, TODAY)),
-            "Uno 1. Line follower. Since Sun 15 Nov"
-        );
     }
 }

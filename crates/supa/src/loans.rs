@@ -56,10 +56,22 @@ pub struct Loans {
 }
 
 /// "Arduino Uno 2", in the history.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
 pub struct Count {
+    /// The item's id.
+    #[serde(default)]
+    pub item: String,
     pub name: String,
     pub n: u32,
+    /// It isn't in the inventory any more: there is no page to open.
+    #[serde(default)]
+    pub removed: bool,
+    /// Of a take back: how many still count, after a correction.
+    #[serde(default)]
+    pub now: Option<u32>,
+    /// And how many of those can still be corrected.
+    #[serde(default)]
+    pub can: Option<u32>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
@@ -69,6 +81,8 @@ pub enum Move {
     Back,
     Pardoned,
     WrittenOff,
+    /// Fewer came back than was marked.
+    Corrected,
 }
 
 /// What was done at once.
@@ -89,6 +103,12 @@ pub struct Moved {
     /// The loan, on a borrower's page.
     #[serde(default)]
     pub loan: Option<String>,
+    /// Of a take back: what a correction names.
+    #[serde(default, rename = "move")]
+    pub mv: Option<String>,
+    /// Of a correction: the day of the take back it corrects.
+    #[serde(default)]
+    pub of: Option<String>,
 }
 
 /// A loan with nothing out any more.
@@ -224,6 +244,19 @@ fn lines_json(l: &Lines) -> Value {
         .collect()
 }
 
+/// What happened to one item of a loan.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub struct BackLine {
+    pub item: String,
+    /// How many came back, the broken ones too.
+    pub n: u32,
+    /// Of those, how many are broken: they leave the stock.
+    pub broken: u32,
+    /// How many won't come back: pardoned.
+    pub gone: u32,
+    pub why: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LoanDraft {
     pub to: To,
@@ -233,6 +266,8 @@ pub struct LoanDraft {
     pub workshop: Option<String>,
     pub back_by: Option<String>,
     pub note: Option<String>,
+    /// The day it was lent; None is today.
+    pub lent_on: Option<String>,
 }
 
 /// The loan, and whose it is.
@@ -325,7 +360,8 @@ impl Supa {
     /// Lends; `mv` is this press's own id, so that sending it again lends once.
     pub async fn lend(&self, session: &Session, mv: &str, d: &LoanDraft) -> Result<Done, NotMoved> {
         let body = json!({ "move": mv, "borrower": d.to.json(), "lines": lines_json(&d.lines),
-            "purpose": d.purpose, "workshop": d.workshop, "back_by": d.back_by, "note": d.note });
+            "purpose": d.purpose, "workshop": d.workshop, "back_by": d.back_by, "note": d.note,
+            "lent_on": d.lent_on });
         moved(self.rpc(session, "loan_lend", body).await?)
     }
 
@@ -334,10 +370,9 @@ impl Supa {
         session: &Session,
         mv: &str,
         loan: &str,
-        lines: &Lines,
-        note: &str,
+        lines: &[BackLine],
     ) -> Result<Done, NotMoved> {
-        let body = json!({ "move": mv, "loan": loan, "lines": lines_json(lines), "note": note });
+        let body = json!({ "move": mv, "loan": loan, "lines": lines, "note": null });
         moved(self.rpc(session, "loan_take_back", body).await?)
     }
 
@@ -352,6 +387,19 @@ impl Supa {
     ) -> Result<Done, NotMoved> {
         let body = json!({ "move": mv, "loan": loan, "lines": lines_json(lines), "note": note });
         moved(self.rpc(session, "loan_pardon", body).await?)
+    }
+
+    /// Fewer came back than the take back `back` marked: `lines` says how many really did.
+    /// `Short` is how many can be corrected still.
+    pub async fn correct_back(
+        &self,
+        session: &Session,
+        mv: &str,
+        back: &str,
+        lines: &Lines,
+    ) -> Result<Done, NotMoved> {
+        let body = json!({ "move": mv, "back": back, "lines": lines_json(lines) });
+        moved(self.rpc(session, "loan_correct", body).await?)
     }
 
     /// As if it never was, for two minutes.
@@ -408,6 +456,17 @@ mod tests {
         ]))
         .unwrap();
         assert_eq!((h[0].kind, h[0].who.as_deref()), (Move::WrittenOff, None));
+        let c: Moved =
+            serde_json::from_value(json!({ "kind": "back", "on": "2026-12-06", "move": "m",
+            "items": [{ "item": "i", "name": "Sensor", "n": 2, "now": 1, "can": 0 }] }))
+            .unwrap();
+        assert_eq!((c.mv.as_deref(), c.items[0].can), (Some("m"), Some(0)));
+        let c: Moved = serde_json::from_value(
+            json!({ "kind": "corrected", "on": "2026-12-09", "of": "2026-12-06",
+            "items": [{ "item": "i", "name": "Sensor", "n": 1, "removed": true }] }),
+        )
+        .unwrap();
+        assert!(c.kind == Move::Corrected && c.items[0].removed && c.of.is_some());
         let b: Borrower =
             serde_json::from_value(json!({ "id": "b", "name": "Ilyes", "account": false,
             "phone": "0555", "loans": [], "closed": [], "back": [] }))

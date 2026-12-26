@@ -5,6 +5,7 @@
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
+use wameedh_core::date::Day;
 use wameedh_supa::loans::{Borrower, Found, Loan};
 
 use super::logistics_lend::{form_page, with_code, wrong};
@@ -12,7 +13,8 @@ use super::logistics_loans::{avatar, lent_by};
 use super::logistics_notice::{NoticeLine, Said};
 use super::logistics_photo::ItemPhoto;
 use super::logistics_words::{
-    back_by, borrower_line, by, day, days_late, found_line, given_back, of, sentences, since,
+    back_by, borrower_line, by, capital, days_late, first, found_line, given_back, item_name, of,
+    sentences, since,
 };
 use crate::app::Ui;
 use crate::controls::{
@@ -22,6 +24,7 @@ use crate::i18n::t;
 use crate::icons::Icon;
 use crate::pdf;
 use crate::screens::media::Thumbs;
+use crate::screens::unlock::first_name;
 use crate::shared::load::{Load, load_error};
 
 pub type BorrowerState = Load<Borrower>;
@@ -32,6 +35,12 @@ pub(crate) fn LoanCard(
     loan: Loan,
     thumbs: Thumbs,
     line: String,
+    /// Opens an item; None and its name is only a name.
+    #[prop(optional_no_strip)]
+    on_item: Option<Callback<String>>,
+    /// What each item can have done to it, by its id and name.
+    #[prop(optional, into)]
+    each: Option<Callback<(String, String), AnyView>>,
     #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     // Lent for nothing said: the items are its title already.
@@ -42,13 +51,15 @@ pub(crate) fn LoanCard(
         .items
         .into_iter()
         .map(|i| {
+            let act = each.map(|f| f.run((i.item.clone(), i.name.clone())));
             view! {
                 <li class="ln-item">
                     <span class="ln-item-photo">
                         {i.photo.clone().map(|p| view! { <ItemPhoto item=i.item.clone() photo=p thumbs=thumbs class="ln-photo" /> })}
                     </span>
-                    <span class="t-body ln-item-name lg-own">{i.name}</span>
+                    <span class="t-body ln-item-name">{item_name(i.name, &i.item, on_item)}</span>
                     <span class="t-body">{i.n}</span>
+                    {act}
                 </li>
             }
         })
@@ -194,43 +205,40 @@ pub fn LinkView(
     form_page(phone, form.open, tr("ln-link"), close, body, actions, foot)
 }
 
-/// What a receipt says of one loan, a line to a line: its title, who, what for and when, the
-/// items, where to sign.
+/// What a receipt says of one loan (1200:211838).
 fn receipt_of(lang: Lang, b: &Borrower, l: &Loan, today: &str) -> pdf::Receipt {
-    let who = if b.members.is_empty() {
-        b.name.clone()
-    } else {
-        let mut a = FluentArgs::new();
-        a.set("team", b.name.clone());
-        a.set("names", super::logistics_words::names(lang, &b.members));
-        t(lang, "ln-r-team", Some(&a))
+    // It is kept for longer than the year it is written in.
+    let on = |iso: &str| {
+        Day::parse(iso).map_or(String::new(), |d| {
+            capital(&first(lang, d, d.format_with_weekday(lang)))
+        })
     };
-    let lent = {
-        let day = day(lang, &l.since, today);
-        let mut a = FluentArgs::new();
-        a.set("day", day);
-        match l.lent_by.as_deref() {
-            Some(by) => {
-                a.set("by", crate::screens::unlock::first_name(by));
-                t(lang, "ln-r-lent", Some(&a))
-            }
-            None => t(lang, "ln-lent-on", Some(&a)),
-        }
+    // "9 December 2026".
+    let long = |d: Day| {
+        let n = match (lang, d.day) {
+            (Lang::Fr, 1) => "1er".to_string(),
+            (_, n) => n.to_string(),
+        };
+        format!("{n} {}", d.month_year(lang))
     };
-    // Late or not, a receipt only says the day.
-    let back = l.back_by.as_deref().map(|d| {
-        let mut a = FluentArgs::new();
-        a.set("day", day(lang, d, today));
-        t(lang, "ln-back-by-day", Some(&a))
-    });
+    let fact = |key: &str, value: Option<String>| Some((t(lang, key, None), value?));
+    let lender = l.lent_by.as_deref().map(first_name);
     let bare = |s: String| s.replace(['\u{2068}', '\u{2069}', '\u{2066}'], "");
     pdf::Receipt {
-        club: t(lang, "ln-r-club", None),
         title: t(lang, "ln-r-title", None),
-        who: bare(who),
-        line: bare(sentences(
-            l.purpose.clone().into_iter().chain([lent]).chain(back),
-        )),
+        line: Day::parse(today).map_or(String::new(), long),
+        who: b.name.clone(),
+        names: bare(super::logistics_words::names(lang, &b.members)),
+        facts: [
+            fact("ln-for", l.purpose.clone()),
+            fact("ln-lent-day", Some(on(&l.since))),
+            fact("ln-back-by", l.back_by.as_deref().map(on)),
+            fact("ln-r-by", lender),
+        ]
+        .into_iter()
+        .flatten()
+        .collect(),
+        heads: ["inv-code", "ln-r-item", "it-how-many"].map(|k| t(lang, k, None)),
         items: l
             .items
             .iter()
@@ -241,17 +249,21 @@ fn receipt_of(lang: Lang, b: &Borrower, l: &Loan, today: &str) -> pdf::Receipt {
     }
 }
 
-async fn save_receipt(lang: Lang, all: Vec<pdf::Receipt>, name: String) -> bool {
-    use crate::screens::{media_export, people};
-    let blob = pdf::receipts(&all)
-        .await
-        .and_then(|b| media_export::made(&b, "application/pdf"));
-    let title = t(lang, "ln-r-title", None);
-    blob.map(|b| people::save_blob(&b, &format!("{title}, {name}.pdf")))
-        .is_some()
+/// What a page says, for someone who can't see the picture.
+fn read_out(r: &pdf::Receipt) -> String {
+    let facts = r.facts.iter().map(|(a, b)| format!("{a}: {b}"));
+    let items = r.items.iter().map(|(_, name, n)| format!("{name}, {n}"));
+    std::iter::once(format!("{}: {}", r.title, r.who))
+        .chain(facts)
+        .chain(items)
+        .collect::<Vec<_>>()
+        .join(". ")
 }
 
-/// The receipt as it will be printed, a page to a loan.
+/// The pages drawn: the pictures themselves, and an address for each to show it.
+type Drawn = (Vec<Vec<u8>>, Vec<String>);
+
+/// The receipt: the PDF's own pages, a loan to a page.
 #[component]
 fn ReceiptSheet(
     open: RwSignal<bool>,
@@ -263,70 +275,102 @@ fn ReceiptSheet(
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
     let dialog = NodeRef::<leptos::html::Dialog>::new();
     let failed = RwSignal::new(false);
-    let busy = RwSignal::new(false);
+    let drawn = RwSignal::new(None::<Drawn>);
+    let turn = StoredValue::new(0u32);
+    let drop_drawn = move || {
+        if let Some(Some((_, urls))) = drawn.try_update(Option::take) {
+            for u in urls {
+                let _ = web_sys::Url::revoke_object_url(&u);
+            }
+        }
+    };
+    on_cleanup(drop_drawn);
     Effect::new(move |_| {
         let Some(d) = dialog.get() else { return };
         match (open.get(), d.open()) {
             (true, false) => {
-                failed.set(false);
                 let _ = d.show_modal();
             }
             (false, true) => d.close(),
             _ => {}
         }
     });
-    let all = move || {
+    let all = Memo::new(move |_| {
+        if !open.get() {
+            return vec![];
+        }
         let lang = ui.lang.get();
         borrower.with(|b| {
             b.as_ref().map_or(vec![], |b| {
-                b.loans
-                    .iter()
-                    .map(|l| receipt_of(lang, b, l, &today.get_value()))
-                    .collect::<Vec<_>>()
+                let of = |l| receipt_of(lang, b, l, &today.get_value());
+                b.loans.iter().map(of).collect::<Vec<_>>()
             })
         })
-    };
+    });
+    Effect::new(move |_| {
+        let all = all.get();
+        turn.update_value(|n| *n += 1);
+        let mine = turn.get_value();
+        drop_drawn();
+        failed.set(false);
+        if all.is_empty() {
+            return;
+        }
+        leptos::task::spawn_local(async move {
+            let pages = pdf::receipt_pages(&all).await;
+            // Closed, or in another language since.
+            if turn.try_get_value() != Some(mine) {
+                return;
+            }
+            let shown = pages.and_then(|p| {
+                let urls: Option<Vec<_>> = p
+                    .iter()
+                    .map(|b| crate::screens::public_profile::bytes_url(b))
+                    .collect();
+                Some((p, urls?))
+            });
+            failed.set(shown.is_none());
+            drawn.set(shown);
+        });
+    });
     let pages = move || {
-        all()
-            .into_iter()
-            .map(|r| {
-                let items = r
-                    .items
-                    .into_iter()
-                    .map(|(_, name, n)| {
-                        view! { <li class="t-body"><bdi>{name}</bdi>", "{n}</li> }
-                    })
-                    .collect_view();
-                view! {
-                    <article class="ln-receipt" data-theme="day">
-                        <p class="t-caption">{r.club}</p>
-                        <h2 class="t-title">{r.title}</h2>
-                        <p class="t-body">{r.who}</p>
-                        <p class="t-caption">{r.line}</p>
-                        <ul>{items}</ul>
-                        <p class="ln-sign t-caption">{r.signed}</p>
-                    </article>
-                }
-            })
-            .collect_view()
+        let said = all.with(|l| l.iter().map(read_out).collect::<Vec<_>>());
+        drawn.with(|d| {
+            let Some((_, urls)) = d else {
+                return (!failed.get()).then(|| {
+                    view! { <div class="ln-receipt ln-receipt-waits" aria-busy="true"></div> }
+                        .into_any()
+                });
+            };
+            // A loan over two pages is read out on the first.
+            let one = |(i, u): (usize, &String)| {
+                let alt = said.get(i).cloned().unwrap_or_default();
+                view! { <img class="ln-receipt" src=u.clone() alt=alt /> }
+            };
+            Some(urls.iter().enumerate().map(one).collect_view().into_any())
+        })
     };
     let save = Callback::new(move |_: ()| {
-        let (lang, pages) = (ui.lang.get_untracked(), untrack(all));
+        use crate::screens::{media_export, people};
+        let lang = ui.lang.get_untracked();
+        let made = drawn.with_untracked(|d| {
+            let (pages, _) = d.as_ref()?;
+            media_export::made(&pdf::receipts(pages), "application/pdf")
+        });
         let name =
             borrower.with_untracked(|b| b.as_ref().map_or(String::new(), |b| b.name.clone()));
-        failed.set(false);
-        busy.set(true);
-        leptos::task::spawn_local(async move {
-            let ok = save_receipt(lang, pages, name).await;
-            let _ = busy.try_set(false);
-            let _ = failed.try_set(!ok);
-        });
+        failed.set(made.is_none());
+        if let Some(b) = made {
+            let title = t(lang, "ln-r-title", None);
+            people::save_blob(&b, &format!("{title}, {name}.pdf"));
+        }
     });
     let print = Callback::new(move |_: ()| {
         if let Some(w) = web_sys::window() {
             let _ = w.print();
         }
     });
+    let waits = Signal::derive(move || drawn.with(Option::is_none));
     view! {
         <dialog class="ln-receipts" aria-label=tr("ln-r-title") node_ref=dialog on:close=move |_| open.set(false)>
             {move || open.get().then(|| view! {
@@ -335,8 +379,8 @@ fn ReceiptSheet(
                 <div class="ln-receipt-actions">
                     <Button label=tr("ln-close") kind=ButtonKind::Quiet on_click=Callback::new(move |_| open.set(false)) />
                     // A phone hands the PDF to whatever prints.
-                    {(!phone).then(|| view! { <Button label=tr("ln-print") kind=ButtonKind::Secondary on_click=print /> })}
-                    <Button label=tr("ln-download") busy=busy on_click=save />
+                    {(!phone).then(|| view! { <Button label=tr("ln-print") kind=ButtonKind::Secondary disabled=waits on_click=print /> })}
+                    <Button label=tr("ln-download") disabled=waits on_click=save />
                 </div>
             })}
         </dialog>
@@ -345,8 +389,10 @@ fn ReceiptSheet(
 
 #[derive(Clone, Copy)]
 pub struct BorrowerActions {
-    /// Take back, with the loan's id.
-    pub take_back: Callback<String>,
+    /// Take back, with the loan's id, and the item's when it is only that one.
+    pub take_back: Callback<(String, Option<String>)>,
+    /// An item's page.
+    pub item: Callback<String>,
     /// Lend to them again.
     pub lend: Callback<Found>,
     pub link: Callback<()>,
@@ -446,11 +492,25 @@ pub fn BorrowerScreen(
                 .chain(lender),
         );
         let id = StoredValue::new(l.id.clone());
+        // One item alone has the loan's own button.
+        let several = l.items.len() > 1;
+        let each = Callback::new(move |(item, name): (String, String)| {
+            let item = StoredValue::new(item);
+            let label = Signal::derive(move || {
+                let mut a = FluentArgs::new();
+                a.set("name", name.clone());
+                t(ui.lang.get(), "ln-take-back-item", Some(&a))
+            });
+            (move || (several && edits.get()).then(|| view! {
+                <button type="button" class="btn btn-quiet t-label ln-item-back" aria-label=label disabled=offline
+                    on:click=move |_| actions.take_back.run((id.get_value(), Some(item.get_value())))>{tr("ln-take-back")}</button>
+            })).into_any()
+        });
         view! {
-            <LoanCard loan=l thumbs=thumbs line=line>
+            <LoanCard loan=l thumbs=thumbs line=line on_item=Some(actions.item) each=each>
                 {move || edits.get().then(|| view! {
                     <Button label=tr("ln-take-back") kind=ButtonKind::Secondary disabled=offline
-                        on_click=Callback::new(move |_| actions.take_back.run(id.get_value())) />
+                        on_click=Callback::new(move |_| actions.take_back.run((id.get_value(), None))) />
                 })}
             </LoanCard>
             {actions.remind.filter(|_| late && edits.get_untracked()).map(|go| view! {
@@ -493,13 +553,13 @@ pub fn BorrowerScreen(
                     {back.into_iter().map(|(title, line)| if phone {
                         view! {
                             <div class="row"><span class="row-text">
-                                <span class="row-title t-body">{title}</span><span class="row-caption t-caption">{line}</span>
+                                <span class="row-title t-body">{title.view(lang, Some(actions.item))}</span><span class="row-caption t-caption">{line.view(lang, Some(actions.item))}</span>
                             </span></div>
                         }.into_any()
                     } else {
                         view! {
                             <div class="row">
-                                <span class="row-text t-body lg-own">{title}</span><span class="row-value t-body lg-own">{line}</span>
+                                <span class="row-text t-body lg-own">{title.view(lang, Some(actions.item))}</span><span class="row-value t-body lg-own">{line.view(lang, Some(actions.item))}</span>
                             </div>
                         }.into_any()
                     }).collect_view()}
@@ -508,13 +568,7 @@ pub fn BorrowerScreen(
         }
         .into_any()
     };
-    let on_top = if phone {
-        view! { <nav class="lg-nav"><IconButton icon=Icon::Back label=tr("go-back") on_click=actions.on_back /></nav> }
-            .into_any()
-    } else {
-        view! { <div class="lg-back"><Button label=tr("inv-loans") kind=ButtonKind::Quiet on_click=actions.on_back /></div> }
-            .into_any()
-    };
+    let on_top = view! { <nav class="lg-nav"><IconButton icon=Icon::Back label=tr("go-back") on_click=actions.on_back /></nav> };
     view! {
         <div class="lg ln-borrower" class:lg-phone=phone class:lg-full=phone>
             <div class="lg-main">
@@ -594,7 +648,8 @@ pub fn BorrowerPreview(state: String) -> impl IntoView {
     let nothing = Callback::new(|_: ()| ());
     let with = Callback::new(|_: String| ());
     let actions = BorrowerActions {
-        take_back: with,
+        take_back: Callback::new(|_| ()),
+        item: with,
         lend: Callback::new(|_| ()),
         link: nothing,
         group: nothing,
@@ -653,11 +708,24 @@ mod tests {
             ..Default::default()
         };
         let r = receipt_of(Lang::En, &b, &l, "2026-12-09");
-        assert_eq!(r.who, "Team Volt: Yasmine Kaci, Karim Bouzid");
         assert_eq!(
-            r.line,
-            "Hack It 2027. Lent Mon 7 Dec by Ayoub. Back by Sat 23 Jan"
+            (&*r.who, &*r.names),
+            ("Team Volt", "Yasmine Kaci, Karim Bouzid")
         );
+        let facts: Vec<&str> = r.facts.iter().map(|f| f.1.as_str()).collect();
+        assert_eq!(
+            facts,
+            ["Hack It 2027", "Mon 7 Dec 2026", "Sat 23 Jan 2027", "Ayoub"]
+        );
+        assert_eq!(r.line, "9 December 2026");
+        assert!(read_out(&r).ends_with("Arduino Uno, 2"));
+        let l = Loan {
+            purpose: None,
+            back_by: None,
+            ..l
+        };
+        let r = receipt_of(Lang::En, &b, &l, "2026-12-09");
+        assert_eq!(r.facts.len(), 2, "what isn't said isn't there");
         assert_eq!(r.items, [(String::new(), "Arduino Uno".to_string(), 2)]);
     }
 }
