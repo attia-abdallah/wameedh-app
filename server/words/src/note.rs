@@ -234,9 +234,10 @@ pub fn said(lang: Lang, n: &Note) -> Said {
             }
         }
         "seat"
-            if let (Some(name), Some("freed")) =
-                (n.text("title").or(name.clone()), n.text("what").as_deref()) =>
+            if n.text("what").as_deref() == Some("freed")
+                && n.text("title").or(name.clone()).is_some() =>
         {
+            let name = n.text("title").or(name).unwrap_or_default();
             s.title = with("inbox-seat-freed", args([("workshop", name)]));
             s.opens = workshop.map(Opens::Status);
         }
