@@ -360,6 +360,8 @@ mod tests {
             messages: false,
             reminders: None,
             answers: false,
+            groups: 0,
+            instructors: 0,
             team: None,
             activity: false,
             edits: false,
