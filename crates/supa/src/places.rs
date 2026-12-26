@@ -15,6 +15,9 @@ pub struct Group {
     pub room: Option<String>,
     #[serde(default)]
     pub seats: Option<u32>,
+    /// Who teaches it, the lead first (P2.13).
+    #[serde(default)]
+    pub instructors: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]

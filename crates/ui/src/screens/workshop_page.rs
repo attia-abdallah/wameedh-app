@@ -19,6 +19,7 @@ use crate::icons::{Icon, IconView};
 use crate::screens::application_status::{StatusForm, StatusPage};
 use crate::screens::apply::{ApplyForm, ApplyPage, OneTapSheet};
 use crate::screens::artwork::WorkshopPicture;
+use crate::screens::contacts::comma;
 use crate::screens::media::{MediaTile, Thumbs};
 use crate::shared::load::load_error;
 
@@ -103,6 +104,14 @@ fn in_line(lang: Lang, p: &WorkshopPage) -> String {
 
 fn t_(lang: Lang, key: &str) -> String {
     t(lang, key, None)
+}
+
+/// "Instructors: Ayoub Bensalem, Lina Kaci"; nothing when nobody is named.
+pub fn instructors_line(lang: Lang, names: &[String]) -> Option<String> {
+    let mut a = FluentArgs::new();
+    a.set("n", names.len());
+    a.set("names", names.join(comma(lang)));
+    (!names.is_empty()).then(|| t(lang, "wpg-instructors", Some(&a)))
 }
 
 /// What the bar at the bottom says.
@@ -262,6 +271,7 @@ fn Page(
     let joins = !applied && !accepted && !saved && p.status == "full";
     let line = footer_line(lang, &p);
     let room = p.room.clone();
+    let instructors = instructors_line(lang, &p.instructors);
     let steps = p
         .sessions
         .iter()
@@ -319,9 +329,14 @@ fn Page(
             {note.map(|x| view! {
                 <p class="t-label-regular wpg-note"><IconView icon=Icon::Lock size=18 /><span>{x}</span></p>
             })}
-            {room.map(|r| view! {
+            {(room.is_some() || instructors.is_some()).then(|| view! {
                 <div class="wpg-facts">
-                    <p class="t-body wpg-fact"><IconView icon=Icon::Room size=20 /><span>{r}</span></p>
+                    {room.map(|r| view! {
+                        <p class="t-body wpg-fact"><IconView icon=Icon::Room size=20 /><span>{r}</span></p>
+                    })}
+                    {instructors.map(|x| view! {
+                        <p class="t-body wpg-fact"><IconView icon=Icon::Me size=20 /><span>{x}</span></p>
+                    })}
                 </div>
             })}
             {p.description.clone().map(|s| view! { <p class="t-body wpg-description" dir="auto">{s}</p> })}
@@ -542,7 +557,7 @@ pub fn WorkshopPagePreview(state: String, #[prop(optional)] apply: bool) -> impl
         "picture": matches!(state.as_str(), "full" | "long" | "offline").then_some("1"),
         "summary": "Program an STM32 from blinking an LED to reading sensors over I2C.",
         "description": if long { Some("Three evenings in A103. Bring a laptop with STM32CubeIDE installed; boards are lent at the door and come back at the end of each session. The last session is a small project of your own, shown to the others, and it earns the certificate.") } else { None },
-        "room": "A103", "seats": 24, "closes": "date", "closes_at": "2026-12-07T23:59",
+        "room": "A103", "instructors": if long { vec!["Ayoub Bensalem", "Lina Kaci", "Dr. Samir Belaid", "Yasmine Ait Ahmed"] } else { vec!["Ayoub Bensalem", "Lina Kaci"] }, "seats": 24, "closes": "date", "closes_at": "2026-12-07T23:59",
         "closed_on": "2026-12-06", "first_day": "2026-12-08", "last_day": "2026-12-13",
         "today": "2026-12-07", "status": status, "waiting": 4, "picked": 24,
         "applied": match state.as_str() { "applied" => Some("sent"), "waitlist" => Some("waiting"), "accepted" => Some("accepted"), _ => None },
@@ -666,6 +681,22 @@ mod tests {
         assert_eq!(
             plain(footer_line(Lang::En, &page("past"))),
             "Took place 8 to 13 Dec"
+        );
+    }
+
+    #[test]
+    fn who_teaches_is_named_when_somebody_does() {
+        let names = |n: &[&str]| n.iter().map(|x| x.to_string()).collect::<Vec<_>>();
+        let line = |l, n: &[&str]| instructors_line(l, &names(n)).map(plain);
+        assert_eq!(line(Lang::En, &[]), None);
+        assert_eq!(line(Lang::En, &["Lina"]).unwrap(), "Instructor: Lina");
+        assert_eq!(
+            line(Lang::En, &["Ayoub", "Lina"]).unwrap(),
+            "Instructors: Ayoub, Lina"
+        );
+        assert_eq!(
+            line(Lang::Ar, &["أيوب", "لينا"]).unwrap(),
+            "التأطير: أيوب، لينا"
         );
     }
 

@@ -1430,6 +1430,10 @@ wpg-closes-tonight = Closes tonight at { $time }
 wpg-closes-date = Closes { $day } at { $time }
 wpg-closes-before = Closes { $h } hours before session 1
 wpg-closes-last = Open until the last session
+wpg-instructors = { $n ->
+    [one] Instructor: { $names }
+   *[other] Instructors: { $names }
+ }
 wpg-seats = { $n } seats
 wpg-apply = Apply
 wpg-applied-on = Applied { $day }
@@ -2638,6 +2642,14 @@ apl-by-without = Added by { $name }, without the form
 mw-next = Session { $n } { $day }
 mw-accepted = { $accepted } accepted of { $all }
 mw-applications = Applications
+mw-n-groups = { $n ->
+    [one] 1 group
+   *[other] { $n } groups
+}
+mw-n-instructors = { $n ->
+    [one] 1 instructor
+   *[other] { $n } instructors
+}
 mw-applied = { $n }
 mw-n-accepted = { $n } accepted
 mw-n-waiting = { $n } on the waiting list
@@ -2758,7 +2770,7 @@ rs-declined-words-few = We couldn’t take you this time. The next workshops app
 apl-add-condition = Add a condition
 
 # P2.05 Groups and teams
-gr-title = Groups
+gr-title = Groups and instructors
 gr-teams = Teams
 gr-teams-of = Group { $name }, teams
 gr-group = Group { $name }

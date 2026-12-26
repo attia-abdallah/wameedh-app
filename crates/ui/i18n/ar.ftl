@@ -1443,6 +1443,7 @@ wpg-closes-tonight = يُغلق الليلة على { $time }
 wpg-closes-date = يُغلق يوم { $day } على { $time }
 wpg-closes-before = يُغلق قبل الحصة 1 بـ { $h } ساعة
 wpg-closes-last = مفتوح حتى آخر حصة
+wpg-instructors = التأطير: { $names }
 wpg-seats = { $n } مقعدًا
 wpg-apply = تقدّم
 wpg-applied-on = قدّمت يوم { $day }
@@ -2727,6 +2728,13 @@ apl-by-without = الإضافة من { $name }، دون النموذج
 mw-next = الحصة { $n } { $day }
 mw-accepted = { $accepted } مقبولًا من { $all }
 mw-applications = الطلبات
+mw-n-groups = { $n ->
+    [one] فوج واحد
+    [two] فوجان
+    [few] { $n } أفواج
+   *[other] { $n } فوجًا
+}
+mw-n-instructors = { $n } للتأطير
 mw-applied = { $n }
 mw-n-accepted = { $n } مقبولًا
 mw-n-waiting = { $n } في قائمة الانتظار
@@ -2826,7 +2834,7 @@ rs-declined-words-few = لم نستطع قبول طلبك هذه المرة. ت�
 apl-add-condition = إضافة شرط
 
 # P2.05 Groups and teams
-gr-title = الأفواج
+gr-title = الأفواج والتأطير
 gr-teams = الفرق
 gr-teams-of = الفوج { $name }، الفرق
 gr-group = الفوج { $name }

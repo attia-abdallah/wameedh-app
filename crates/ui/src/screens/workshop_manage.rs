@@ -92,6 +92,23 @@ pub fn results_line(lang: Lang, p: Applied) -> String {
     )
 }
 
+/// "2 groups, 3 instructors", without what there is none of.
+pub fn groups_line(lang: Lang, w: &ManagedWorkshop) -> Option<String> {
+    let said: Vec<String> = [
+        ("mw-n-groups", w.groups),
+        ("mw-n-instructors", w.instructors),
+    ]
+    .into_iter()
+    .filter(|(_, n)| *n > 0)
+    .map(|(key, n)| {
+        let mut a = FluentArgs::new();
+        a.set("n", n);
+        t(lang, key, Some(&a))
+    })
+    .collect();
+    (!said.is_empty()).then(|| said.join(comma(lang)))
+}
+
 /// "A day before and an hour before each session".
 pub fn reminds_line(lang: Lang, r: Reminds) -> String {
     let key = match (r.day, r.hour) {
@@ -171,8 +188,15 @@ pub fn WorkshopManage(
                         <ListRow title=t(lang, "rs-title", None) caption=results_line(lang, p)
                             end=RowEnd::Chevron on_click=on_results />
                     })}
-                    {w.applications.map(|_| view! {
-                        <ListRow title=t(lang, "gr-title", None) end=RowEnd::Chevron on_click=on_groups />
+                    {w.applications.map(|_| match groups_line(lang, &w) {
+                        Some(line) => view! {
+                            <ListRow title=t(lang, "gr-title", None) caption=line end=RowEnd::Chevron on_click=on_groups />
+                        }
+                        .into_any(),
+                        None => view! {
+                            <ListRow title=t(lang, "gr-title", None) end=RowEnd::Chevron on_click=on_groups />
+                        }
+                        .into_any(),
                     })}
                     {w.attendance.map(|c| view! {
                         <ListRow title=t(lang, "tool-checkin", None) end=RowEnd::Chevron on_click=on_check_in />
@@ -261,6 +285,8 @@ pub fn ManagePreview(state: String) -> impl IntoView {
             },
             activity: true,
             answers: k != "editonly",
+            groups: if k == "none" { 0 } else { 2 },
+            instructors: if k == "none" { 0 } else { 3 },
             team: Some(if k == "none" { 0 } else { 4 }),
             edits: true,
             messages: k != "editonly",
