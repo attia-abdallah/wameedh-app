@@ -134,6 +134,7 @@ In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is 
 | Question | My choice until you say otherwise | Your answer |
 |---|---|---|
 | Media's "Specific people": also pick a title, as in Contacts? | not built | |
+| **A certificate design that isn't A4** (yours is 1920 × 1440, error F-422): keep A4 only, or place it by hand on the sheet? | A4 only, as now, with "Fit it inside A4" on the error. Details below | |
 | Making contact groups: only the app admin? | yes, only the app admin | |
 | Secretary and the other sections: how far back do the years go? | 2010, as in Past years | |
 | Something added for a past year: does anybody get a note? | no, silent | |
@@ -184,6 +185,7 @@ Everything you said while something else was being built. The long version of ea
 
 | Your idea | When | Where it stands |
 |---|---|---|
+| A certificate design in another size than A4, moved and resized on the sheet | 26 Dec | to decide, in part 3; A4 only meanwhile |
 | Years before the app, in Secretary and every section | 25 Dec | after the plan |
 | Choose the time the results go out, and show it in See status | 24 Dec | after the plan |
 | Open applications to join the club | 24 Dec | proposed for phase 8 |
@@ -924,6 +926,25 @@ To check in the app (app.wameedh.tech updates by itself a few minutes after CI p
 - **Preparation tickets sent by hand:** written into the vision (7.2); drawn in Figma and built 21 Dec (P1.12, P1.22).
 
 # 3. To decide: the details
+
+## A certificate design that isn't A4 (you, 26 Dec)
+You: "certificate show me the error F-422 constantly, the disagn is 1920*1440 not A4, i want to either activate the mode that makes it force me to make it like that A4 or idk it uploads the pic and i move it and resize it like i want with other dimatntion, or nah i shouldn't do that? and leaving it like that making sure its A4 is better eummm maybe it is tbh". **You decide later; nothing changes meanwhile.**
+
+**Why it comes every time:** 1920 × 1440 is a 4:3 shape and A4 is longer, so that file always gets F-422. The upload itself works.
+
+**What you can do today**
+- Press **Fit it inside A4** on the error: the whole design stays, with a band of about 8 mm on the left and on the right, in the colour of the design's own edge.
+- Or export it again in A4 landscape: **3508 × 2480** (sharp when printed), or 1920 × 1358 at the least. A PDF in A4 is best.
+
+| Choice | What it gives | What it costs |
+|---|---|---|
+| **A. A4 only, as now (my advice)** | every certificate prints full page, without bands or cut edges, and all look alike | the design has to be made in A4 |
+| B. Place it by hand: move it and make it bigger or smaller on the A4 sheet | any picture can be used | filling the sheet with yours cuts about 6% of its height; to draw in Figma, then build |
+| C. The page takes the design's own size | nothing is cut and no bands on a screen | a printer adds white margins, and certificates come in different sizes |
+
+With A, the error could also say the size to export, "Export it at 3508 × 2480", so nobody has to search. Say if you want that line.
+
+**Your answer:**
 
 ## Learning space (phase 3): decided before it is drawn (25 Dec, change any)
 - **A late hand-in** says "Handed in late" with its date, for the person and for whoever checks it. Plain words, no colour.
