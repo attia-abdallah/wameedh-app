@@ -63,6 +63,9 @@ pub(super) fn HowMany(
     /// Under the box.
     #[prop(optional, into)]
     says: Signal<String>,
+    /// It can't change.
+    #[prop(optional)]
+    fixed: bool,
 ) -> impl IntoView {
     let limit = Memo::new(move |_| most.get().unwrap_or(LIMIT));
     let settle = move |typed: &str| {
@@ -83,11 +86,11 @@ pub(super) fn HowMany(
         settle(&typed);
     });
     let options = Signal::derive(move || numbers(from, limit.get()));
-    let types = Memo::new(move |_| most.get().is_none_or(|m| m > MENU));
+    let types = Memo::new(move |_| !fixed && most.get().is_none_or(|m| m > MENU));
     move || {
         if !types.get() {
             return view! {
-                <Select label=label options=options value=n />
+                <Select label=label options=options value=n disabled=fixed />
                 {move || says.with(|s| !s.is_empty()).then(|| view! { <p class="t-caption" role="status">{says}</p> })}
             }
             .into_any();

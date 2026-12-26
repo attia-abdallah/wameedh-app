@@ -49,6 +49,9 @@ pub fn Settings(
     /// Just logged out: "You're logged out. Undo" shows.
     #[prop(into)]
     logged_out: Signal<bool>,
+    /// Workshops you applied to, new ones, club news; and why one went back.
+    switches: [RwSignal<bool>; 3],
+    #[prop(into)] failed: Signal<Option<String>>,
     on_undo: Callback<()>,
     on_back: Callback<()>,
     on_terms: Callback<()>,
@@ -105,17 +108,19 @@ pub fn Settings(
         }
     };
 
-    let notify = |kind: &'static str| {
-        let on = RwSignal::new(prefs::notify(kind));
-        Effect::new(move |first: Option<()>| {
-            let v = on.get();
-            if first.is_some() {
-                prefs::store_notify(kind, v);
+    let [applied, fresh, news] = switches;
+    let not_saved = move || {
+        failed.get().map(|code| {
+            let mut a = fluent_bundle::FluentArgs::new();
+            a.set("code", code);
+            view! {
+                <p class="form-message form-message-error t-label-regular" role="alert">
+                    <IconView icon=Icon::Alert size=18 />
+                    <span>{t(ui.lang.get(), "settings-not-saved", Some(&a))}</span>
+                </p>
             }
-        });
-        on
+        })
     };
-    let (applied, fresh, news) = (notify("applied"), notify("new"), notify("news"));
     let version = Signal::derive(move || {
         let mut a = fluent_bundle::FluentArgs::new();
         a.set("v", env!("CARGO_PKG_VERSION"));
@@ -173,6 +178,7 @@ pub fn Settings(
                     </div>
                     <Show when=move || signed_in.get()>
                         <SectionHeader title=tr("settings-notifications") />
+                        {not_saved}
                         <ListCard>
                             <ListRow title=tr("settings-applied") end=RowEnd::Switch(applied) />
                             <ListRow title=tr("settings-new") end=RowEnd::Switch(fresh) />

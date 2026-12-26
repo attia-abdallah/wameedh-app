@@ -29,13 +29,13 @@ const [share, shares] = (opt('--part') ?? '1/1').split('/').map(Number);
 const [site, out] = args;
 
 const w = { id: 'w1', name: 'Embedded Systems', slug: 'embedded-systems', summary: 'Program an STM32', description: 'Four evenings on one board.',
-  room: 'A103', seats: 24, closes: 'date', closes_at: '2026-12-09T23:59', first_day: '2026-12-08', last_day: '2026-12-15', today: '2026-12-07',
+  room: 'A103', instructors: ['Rayan Haddad', 'Amina Belkacem'], seats: 24, closes: 'date', closes_at: '2026-12-09T23:59', first_day: '2026-12-08', last_day: '2026-12-15', today: '2026-12-07',
   sessions: [{ day: '2026-12-08', starts: '14:00', title: 'First steps' }, { day: '2026-12-15', starts: '14:00', room: 'B201' }], status: 'open' };
 const tiles = [{ id: 'p1', kind: 'picture', session: 's1', album: 'a1', by: 'Amina Belkacem', size: 2400000, rating: 'love' },
   { id: 'p2', kind: 'video', seconds: 75, session: 's1', album: 'a1' }, { id: 'p3', kind: 'picture', album: 'a1', hidden: true }];
 const loan = { id: 'l1', borrower: 'b1', name: 'Team Volt', purpose: 'Hack It 2027', since: '2026-11-07', back_by: '2026-12-01', lent_by: 'Test Admin',
-  items: [{ item: 'i1', code: 'MCU-001', name: 'Arduino Uno', photo: 'f1', n: 3 }] };
-const back = { kind: 'back', on: '2026-12-02', items: [{ name: 'Ultrasonic sensor', n: 1 }], borrower: 'b1', who: 'Team Volt', by: 'Test Admin', loan: 'l0' };
+  items: [{ item: 'i1', code: 'MCU-001', name: 'Arduino Uno', photo: 'f1', n: 3 }, { item: 'i2', code: 'SEN-001', name: 'Ultrasonic sensor', n: 1 }] };
+const back = { kind: 'back', move: 'm1', on: '2026-12-02', items: [{ item: 'i2', name: 'Ultrasonic sensor', n: 2, now: 2, can: 2 }], borrower: 'b1', who: 'Team Volt', by: 'Test Admin', loan: 'l0' };
 const album = { id: 'a1', kind: 'workshop', name: 'Embedded Systems', day: '2026-12-06', pictures: 2, videos: 1, sessions: 1, strip: tiles };
 const card = { id: 'f1', name: 'Visits to companies', folders: 1, pictures: 2, videos: 1, strip: tiles };
 const empty = { id: 'f2', name: 'Condor, Mar 2026', folders: 0, pictures: 0, videos: 0, strip: [] };
@@ -71,7 +71,7 @@ const ANSWERS = {
   manage_today: { today: '2026-12-07', coming: [{ workshop: 'w1', name: w.name, day: '2026-12-08', starts: '14:00', open: true, applied: 3 }], drafts: [], tickets: [] },
   workshop_management: { can_create: true, drafts: [{ id: 'd1', name: 'Python for engineers', missing: ['artwork'], can_send: true }],
     published: [{ id: 'w1', name: w.name, next: '2026-12-08', starts: '14:00', applied: 3, can_archive: true }], archive: [{ id: 'w2', name: 'Git and the terminal', done: true, last: '2026-10-02', can_archive: true }] },
-  workshop_manage: { id: 'w1', name: w.name, today: '2026-12-07', last: '2026-12-10', next: { n: 1, day: '2026-12-08', starts: '14:00', room: 'A103' }, applications: { all: 3, accepted: 1, waiting: 1 }, attendance: { n: 1, present: 1 }, messages: true, answers: true, team: 1, activity: true, edits: true, reminders: { day: true, hour: true } },
+  workshop_manage: { id: 'w1', name: w.name, today: '2026-12-07', last: '2026-12-10', next: { n: 1, day: '2026-12-08', starts: '14:00', room: 'A103' }, applications: { all: 3, accepted: 1, waiting: 1 }, attendance: { n: 1, present: 1 }, messages: true, answers: true, groups: 1, instructors: 1, team: 1, activity: true, edits: true, reminders: { day: true, hour: true } },
   workshop_messages: { id: 'w1', name: w.name, may_send: true, session: { id: 's1', n: 1, day: '2026-12-08', starts: '14:00' }, counts: { accepted: 3, untold: 1, present: 1, not_yet: 2 }, people: [{ id: 'u4', name: 'Amina Belkacem', status: 'accepted' }], sent: [{ id: 'm1', audience: 'accepted', body: 'Bring a laptop.', reached: 3, at: '2026-12-07T18:00', by: 'Rayan Haddad' }] },
   send_workshop_message: { sent: 2 },
   workshop_reminders: { id: 'w1', name: w.name, may_edit: true, day: true, hour: true, reaches: 3, next: { session: 's1', n: 1, day: '2026-12-08', starts: '14:00', day_at: '2026-12-07T14:00', hour_at: '2026-12-08T13:00' } },
@@ -95,10 +95,10 @@ const ANSWERS = {
   certificate_editor: { may_edit: true, workshop: { id: 'w1', name: w.name, month: '2026-12' }, longest: 'Abderrahmane Benmohamed-Bouzid El Mokrani', president: 'Yacine Ouali',
     fonts: [{ id: 'cf1', family: 'Amiri', weight: 400, italic: false, by: 'Rania Saidi' }],
     design: certDesign },
-  workshop_people: { id: 'w1', name: w.name, may_edit: true, groups: [{ id: 'ga', name: 'A', room: 'A103', seats: 2 }, { id: 'gb', name: 'B', seats: 2 }],
+  workshop_people: { id: 'w1', name: w.name, may_edit: true, groups: [{ id: 'ga', name: 'A', room: 'A103', seats: 2, instructors: ['Rayan Haddad'] }, { id: 'gb', name: 'B', seats: 2 }],
     teams: [{ id: 'ta', grp: 'ga', people: 2, mentor: { id: 'u2', name: 'Amina Belkacem' } }],
     people: [{ id: 'ap3', person: 'u4', name: 'Walid Amrani', level: 'L2', grp: 'ga', grp_locked: true, team: 'ta' }, { id: 'ap4', person: 'u5', name: 'Lina Haddad', level: 'L1', class: '2' }] },
-  my_code: 'W-0142.s3cret',
+  my_code: 'W-0142.s3cret', my_notify_off: ['reminders'], set_notify: null, without_push: 2, register_device: null, forget_device: null,
   door_workshops: [{ id: 'w1', name: w.name, day: '2026-12-07', starts: '09:00', room: 'A103', n: 1 }],
   workshop_door: { id: 'w1', name: w.name, may_edit: true, today: '2026-12-07', groups: [{ id: 'ga', name: 'A', room: 'A103', seats: 2 }, { id: 'gb', name: 'B', seats: 2 }],
     sessions: [{ id: 's1', title: 'First steps', day: '2026-12-07', starts: '09:00', ends: '18:00', room: 'A103' }, { id: 's2', day: '2026-12-15', starts: '14:00', ends: '16:00' }],
@@ -132,11 +132,11 @@ const ANSWERS = {
       { id: 'i2', code: 'SEN-001', name: 'Ultrasonic sensor', category: 'c2', total: 1, lent: 0, who: [] }] },
   item_history: [{ kind: 'written_off', n: 1, note: 'Burnt at the open day', by: 'Test Admin', on: '2026-12-06' }, { kind: 'added', n: 16, on: '2026-10-08' }],
   logistics_loans: { edits: true, pardons: true, loans: [loan, { ...loan, id: 'l2', borrower: 'b2', name: 'Ilyes Hamdi', purpose: null, back_by: null, since: '2026-12-05', items: [{ item: 'i2', code: 'SEN-001', name: 'Ultrasonic sensor', n: 1 }] }] },
-  loans_history: [back, { ...back, kind: 'lent', on: '2026-11-07', loan: 'l1' }], loan_purposes: [{ id: 'w1', name: w.name }],
+  loans_history: [{ ...back, kind: 'corrected', move: null, on: '2026-12-03', of: '2026-12-02', items: [{ item: 'i2', name: 'Ultrasonic sensor', n: 1 }] }, back, { ...back, kind: 'lent', move: null, on: '2026-11-07', loan: 'l1' }], loan_purposes: [{ id: 'w1', name: w.name }],
   borrower_page: { id: 'b1', name: 'Team Volt', account: false, grouped: true, members: [{ name: 'Samir Hadj', phone: '0555 12 34 56', lead: true }, { person: 'u2', name: 'Amina Belkacem' }], loans: [loan],
     closed: [{ id: 'l0', purpose: 'Line follower', since: '2026-11-20' }], back: [back] },
   borrowers_find: [{ person: 'u2', name: 'Amina Belkacem', username: 'amina', level: 'L3' }, { borrower: 'b1', name: 'Team Volt', members: [{ name: 'Samir Hadj', lead: true }] }, { source: 'team', id: 't9', name: 'Team Ampere', event: 'Hack It 2027', members: [] }],
-  loan_lend: { loan: 'l3', borrower: 'b1' }, loan_take_back: { loan: 'l1', borrower: 'b1' }, loan_pardon: { loan: 'l1', borrower: 'b1' }, borrower_link: 'b1', my_loans: { held: true, loans: [{ ...loan, team: 'Team Volt' }] },
+  loan_lend: { loan: 'l3', borrower: 'b1' }, loan_take_back: { loan: 'l1', borrower: 'b1' }, loan_pardon: { loan: 'l1', borrower: 'b1' }, loan_correct: { loan: 'l0', borrower: 'b1' }, borrower_link: 'b1', my_loans: { held: true, loans: [{ ...loan, team: 'Team Volt' }] },
   item_remove: null, item_write_off: null, item_category_remove: null, item_category_merge: null, component_save: null, component_add: null, component_remove: null, loan_undo: null, borrower_group_save: null,
   item_save: { id: 'i1' }, item_add_to: { id: 'i2' }, item_category_save: { id: 'c1' },
   upload_limits: {}, audience_subjects: [], audience_count: 12, handover: { year: 2027, on_day: '2027-07-01', titles: [{ title: 't1', name: 'President', builtin: 'president', all_powers: true, now: [{ id: 'u2', full_name: 'Amina Belkacem' }] }] },
@@ -145,13 +145,16 @@ const ANSWERS = {
     { id: 'k2', title: 'Material we asked for', followed: false, day: '2026-10-04', by: 'Amina Belkacem' },
     { id: 'k3', title: 'Hall for the open day', followed: true, day: '2025-11-10', status: 'accepted', updates: [{ by: 'Test Admin', on: '2025-11-12', at: '10:00', status: 'accepted', body: 'Until 18:00', scans: [{ id: 's3', name: 'answer.jpg', mime: 'image/jpeg' }] }] }] },
   save_paper: 'k1', update_paper: null,
-  timetables_book: { edit: true, odd_from: '2026-08-29', groups: [
-    { level: 'L3', group: '1', changed: '2026-10-04', sessions: [{ id: 't1', day: 1, from: '08:00', to: '09:30', subject: 'Signals', kind: 'tutorial', room: 'A12', weeks: 'every' }, { id: 't2', day: 2, from: '09:40', to: '12:50', subject: 'Microcontrollers', kind: 'lab', room: 'Lab 2', weeks: 'odd' }] },
-    { level: 'L3', group: '2', sessions: [] }, { level: 'M1', group: 'automation', changed: '2026-10-05', sessions: [{ id: 't3', day: 3, from: '13:00', to: '14:30', subject: 'Maths 3', weeks: 'every' }] }],
+  timetables_book: { edit: true, odd_from: '2026-08-29', groups: [{ level: 'L1', edit: true, people: 40, sessions: [] },
+    { level: 'L3', group: '1', edit: true, people: 23, changed: '2026-10-04', sessions: [{ id: 't1', day: 1, from: '08:00', to: '09:30', subject: 'Signals', kind: 'tutorial', room: 'A12', weeks: 'every' }, { id: 't2', day: 2, from: '09:40', to: '12:50', subject: 'Microcontrollers', kind: 'lab', room: 'Lab 2', weeks: 'odd' }] },
+    { level: 'L3', group: '2', edit: true, people: 0, sessions: [] }, { level: 'M1', group: 'automation', edit: true, people: 9, changed: '2026-10-05', sessions: [{ id: 't3', day: 3, from: '13:00', to: '14:30', subject: 'Maths 3', weeks: 'every' }] }],
     periods: [{ id: 'y1', name: 'Winter holidays', from: '2026-12-18', to: '2027-01-02', kind: 'none' }, { id: 'y2', name: 'Ramadan', from: '2027-02-08', to: '2027-03-09', kind: 'mark', about: true, level: 'L3' }] },
   save_timetable_session: 't9', delete_timetable_session: null, copy_timetable: null, save_year_period: 'y9', delete_year_period: null, set_week_odd: null,
+  save_level_groups: null, timetable_editors_of: [{ id: 'u2', name: 'Amina Belkacem', username: 'amina' }, { id: 'u3', name: 'Rayan Haddad', level: true }], set_timetable_editors: null,
+  group_subjects: [{ level: 'L2', group: '1', sessions: [{ id: 't8', day: 1, from: '13:00', to: '14:30', subject: 'Electromagnetism', kind: 'lecture', weeks: 'every' }] }], take_out_subject: 's9', add_subjects: null, undo_own_subject: null,
   schedule_week: { week: '2026-12-05', level: 'L3', group: '2', edit: true, known: true, periods: [],
-    pieces: [{ day: 1, from: '08:00', to: '09:30', state: 'class', subject: 'Signals', kind: 'lecture', room: 'Amphi B' },
+    out: [{ id: 's1', subject: 'Circuits' }], added: [{ id: 's2', level: 'L2', group: '1', subject: 'Maths 2', kind: 'lecture' }],
+    pieces: [{ day: 2, from: '08:00', to: '09:30', state: 'class', subject: 'Maths 2', kind: 'lecture', level: 'L2', group: '1' }, { day: 1, from: '08:00', to: '09:30', state: 'class', subject: 'Signals', kind: 'lecture', room: 'Amphi B' },
       { day: 3, from: '15:00', to: '17:00', state: 'away', label: 'Driving lessons', own: 'o1', every: true }],
     times: [{ id: 'o1', day: 3, from: '15:00', to: '17:00', kind: 'away', every: true, label: 'Driving lessons' }] },
   save_own_time: 'o9', delete_own_time: null,
@@ -173,7 +176,7 @@ const ANSWERS = {
 const SESSION = { access_token: 'sample', refresh_token: 'sample', expires_at: new Date(2026, 11, 7, 11, 0, 0).getTime() / 1000, user: { id: 'u1', email: 'test@example.test' } };
 const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'inbox/n1', 'inbox/n3', 'me', 'me/tickets', 'me/pictures', 'me/pictures/p1', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
   'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'workshop-management/w1/manage', 'workshop-management/w1/applications', 'workshop-management/w1/results', 'workshop-management/w1/groups', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
-  'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'secretary', 'secretary/k2', 'secretary/k3', 'timetables', 'timetables/l3-1', 'timetables/l3-2', 'timetables/year', 'timetables/free', 'me/schedule', 'logistics', 'logistics/i1', 'logistics/categories', 'logistics/loans', 'logistics/file', 'logistics/components', 'club/components', 'club/components/manage', 'logistics/borrower/b1', 'me/loans', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
+  'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'secretary', 'secretary/k2', 'secretary/k3', 'timetables', 'timetables/l1', 'timetables/l1-all', 'timetables/l3', 'timetables/l3-1', 'timetables/l3-2', 'timetables/year', 'timetables/free', 'me/schedule', 'logistics', 'logistics/i1', 'logistics/categories', 'logistics/loans', 'logistics/file', 'logistics/components', 'club/components', 'club/components/manage', 'logistics/borrower/b1', 'me/loans', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
 
 // The addresses that open another page on purpose. Any other that does fails the test: signed
 // out by mistake, every address shows Workshops and nothing looks wrong.

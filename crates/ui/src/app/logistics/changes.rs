@@ -171,6 +171,7 @@ impl Changes {
                             by: by.clone(),
                             on: crate::screens::tickets::today(),
                             file: None,
+                            of: None,
                         },
                     );
                 }

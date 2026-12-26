@@ -22,6 +22,7 @@ use crate::screens::applications::message;
 use crate::screens::contacts::{not_loaded, offline_line};
 use crate::screens::no_posts::Finder;
 use crate::screens::tagging::PersonSearch;
+use crate::screens::workshop_page::instructors_line;
 use crate::shared::load::Load;
 
 pub type GroupsState = Load<Places>;
@@ -149,7 +150,7 @@ fn columns(lang: Lang, all: &Places, level: &Level) -> Vec<Column> {
                     .flatten()
                     .collect::<Vec<_>>()
                     .join(if lang == Lang::Ar { "، " } else { ", " }),
-                line: None,
+                line: instructors_line(lang, &g.instructors),
                 room_for: g.seats,
                 people: all.in_group(Some(&g.id)).cloned().collect(),
             })
@@ -721,6 +722,7 @@ pub fn GroupsPage(
                 } else {
                     view! {
                         {heading}
+                        {c.line.map(|x| view! { <p class="gr-line t-label-regular" dir="auto">{x}</p> })}
                         <div class="gr-people">{rows}</div>
                         <div class="gr-under">{more}{split}</div>
                     }.into_any()
@@ -1214,17 +1216,37 @@ fn sample(lang: Lang, state: &str) -> Places {
         Lang::Fr => "Systèmes embarqués",
         Lang::Ar => "الأنظمة المدمجة",
     };
-    let group = |id: &str, name: &str, room: &str| wameedh_supa::places::Group {
+    let ar = |x: &'static [&'static str], y: &'static [&'static str]| {
+        if lang == Lang::Ar { y } else { x }
+    };
+    let group = |id: &str, name: &str, room: &str, who: &[&str]| wameedh_supa::places::Group {
         id: id.into(),
         name: name.into(),
         room: Some(room.into()),
         seats: Some(30),
+        instructors: who.iter().map(|x| x.to_string()).collect(),
     };
     Places {
         id: "embedded".into(),
         name: title.into(),
         may_edit: !state.ends_with("readonly"),
-        groups: vec![group("a", "A", "A103"), group("b", "B", "Lab B12")],
+        groups: vec![
+            group(
+                "a",
+                "A",
+                "A103",
+                ar(
+                    &["Lina Kaci", "Dr. Samir Belaid"],
+                    &["لينا قاسي", "د. سمير بلعيد"],
+                ),
+            ),
+            group(
+                "b",
+                "B",
+                "Lab B12",
+                ar(&["Ayoub Bensalem"], &["أيوب بن سالم"]),
+            ),
+        ],
         teams,
         people,
     }

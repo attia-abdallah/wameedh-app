@@ -327,6 +327,7 @@ pub fn history(lang: Lang, id: &str) -> Vec<Event> {
         by: (kind != Happened::Added).then(|| ayoub.clone()),
         on: on.into(),
         file: (kind == Happened::Added).then(|| "f".into()),
+        of: None,
     };
     let file = || Some("stock-2026.xlsx".to_string());
     match id {
@@ -719,9 +720,16 @@ fn did(
     note: Option<&str>,
     by: &str,
 ) -> Moved {
-    let count = |(k, n): &(&str, u32)| Count {
-        name: w(lang, k),
-        n: *n,
+    let count = |(k, n): &(&str, u32)| {
+        let i = out(lang, k, *n);
+        Count {
+            item: i.item,
+            name: i.name,
+            n: i.n,
+            now: (kind == Move::Back).then_some(i.n),
+            can: (kind == Move::Back).then_some(i.n),
+            removed: false,
+        }
     };
     Moved {
         kind,
@@ -731,8 +739,32 @@ fn did(
         who: who.map(|k| w(lang, k)),
         note: note.map(|k| w(lang, k)),
         by: Some(w(lang, by)),
-        loan: None,
+        loan: (kind == Move::Back).then(|| "l".into()),
+        mv: (kind == Move::Back).then(|| on.into()),
+        of: None,
     }
+}
+
+/// The same with Amina's take back corrected: 2 were marked and 1 came back (1200).
+pub fn moves_corrected(lang: Lang) -> Vec<Moved> {
+    let mut all = moves(lang);
+    all[1].items[0].n = 2;
+    all.insert(
+        0,
+        Moved {
+            of: Some("2026-12-06".into()),
+            ..did(
+                lang,
+                Move::Corrected,
+                "2026-12-09",
+                &[("sonar", 1)],
+                Some("amina"),
+                None,
+                "ayoub",
+            )
+        },
+    );
+    all
 }
 
 /// What happened (336:37165).
@@ -1044,15 +1076,6 @@ pub fn found(lang: Lang) -> Vec<Found> {
             ..Default::default()
         },
     ]
-}
-
-pub fn repaired(lang: Lang) -> String {
-    say(
-        lang,
-        "One motor’s wire cut, repaired",
-        "Le fil d’un moteur coupé, réparé",
-        "انقطع سلك أحد المحركات وأُصلح",
-    )
 }
 
 pub fn burned(lang: Lang) -> String {

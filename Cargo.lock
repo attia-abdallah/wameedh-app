@@ -5905,6 +5905,7 @@ dependencies = [
  "serde",
  "thiserror 2.0.21",
  "uuid",
+ "wameedh-words",
 ]
 
 [[package]]
@@ -5918,6 +5919,7 @@ dependencies = [
  "sha2 0.10.9",
  "thiserror 2.0.21",
  "wameedh-core",
+ "wameedh-words",
 ]
 
 [[package]]
@@ -5937,9 +5939,19 @@ dependencies = [
  "unic-langid",
  "wameedh-core",
  "wameedh-supa",
+ "wameedh-words",
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",
+]
+
+[[package]]
+name = "wameedh-words"
+version = "0.0.1"
+dependencies = [
+ "fluent-bundle",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

@@ -218,6 +218,7 @@ settings-notifications = Notifications
 settings-applied = Ateliers où tu as candidaté
 settings-new = Nouveaux ateliers pour toi
 settings-news = Actualités du club
+settings-not-saved = Ce n’est pas enregistré. Réessaie. Erreur { $code }
 settings-link = Lier ton compte
 settings-discord-join = Rejoindre le serveur du club
 settings-the-app = L’application
@@ -327,25 +328,6 @@ people-blocked = Personnes n’est pas pour toi
 people-blocked-body = Demande à l’admin de l’app si tu en as besoin. Erreur A-403
 people-offline = Tu es hors ligne. Cette liste date de { $time } aujourd’hui. Les modifications attendent ton retour
 
-title-app-admin = Admin de l’app
-title-president = Président
-title-vice-president = Vice-président
-title-secretary = Secrétaire
-title-head-of-projects = Responsable des projets
-title-project-head = Chef de projet
-title-head-of-media = Responsable médias
-title-media-team = Équipe médias
-title-head-of-logistics = Responsable logistique
-title-logistics = Logistique
-title-external-relations = Relations extérieures
-title-sponsoring = Sponsoring
-title-events = Département événements
-title-learning = Département formation
-title-board-member = Membre du bureau
-title-mentor = Mentor
-title-teacher = Enseignant
-title-chairman = Président du conseil
-title-member = Membre
 
 ## P0.31 Person
 person-tab-person = Personne
@@ -949,6 +931,7 @@ notify-underline = Souligné
 notify-link = Lien : sélectionne une adresse dans le texte
 notify-email = Aussi par e-mail
 notify-email-caption = { $n ->
+    [0] Tout le monde reçoit la notification
     [one] Ses notifications sont désactivées
    *[other] Aux { $n } qui ont désactivé les notifications
 }
@@ -960,6 +943,10 @@ notify-send = { $n ->
 notify-sent = { $n ->
     [one] Envoyé. C’est dans sa boîte
    *[other] Envoyé à { $n } personnes. Boîte de réception
+}
+notify-sent-push = { $n ->
+    [one] Envoyé. Boîte de réception et notification
+   *[other] Envoyé à { $n } personnes. Boîte de réception et notification
 }
 notify-sent-email = { $n ->
     [one] Envoyé. Boîte de réception et un e-mail
@@ -1138,14 +1125,6 @@ fonts-up-none = Coche au moins une langue et un type de texte.
 wm-new = Nouvel atelier
 wm-prep = En préparation
 wm-draft-line = Brouillon. { $filled } parties sur 8 remplies
-wm-missing-basics = L’essentiel manquant
-wm-missing-artwork = Visuel manquant
-wm-missing-audience = Public manquant
-wm-missing-sessions = Séances manquantes
-wm-missing-seats = Places manquantes
-wm-missing-form = Formulaire de candidature manquant
-wm-missing-content = Contenu des séances manquant
-wm-missing-instructors = Formateurs manquants
 wm-empty = Rien en préparation
 wm-empty-body = Les brouillons et les tickets de préparation de tes pouvoirs s’affichent ici.
 wm-error = La gestion des ateliers n’a pas chargé
@@ -1448,6 +1427,7 @@ wpg-closes-tonight = Ferme ce soir à { $time }
 wpg-closes-date = Ferme le { $day } à { $time }
 wpg-closes-before = Ferme { $h } heures avant la séance 1
 wpg-closes-last = Ouvert jusqu’à la dernière séance
+wpg-instructors = Encadrement : { $names }
 wpg-seats = { $n } places
 wpg-apply = Postuler
 wpg-applied-on = Candidature envoyée le { $day }
@@ -1620,7 +1600,6 @@ wg-back-to-session = Reprendre l'horaire et la salle de la séance
 
 # P1.06 My tickets, P1.07 Ticket
 st-open-ticket = Ouvrir le ticket
-tk-row = { $name }, séance { $n }
 tk-session-of = Séance { $n } sur { $of }
 tk-ticket = Ticket
 tk-door = À l’entrée, touche le code
@@ -2318,6 +2297,7 @@ ct-your-note = Ta note, { $day }
 ct-remove = Retirer { $name }
 ct-nobody = Personne
 ct-find-reader = Nom, nom d’utilisateur, matricule ou titre
+ct-find-person = Nom, nom d’utilisateur ou numéro d’étudiant
 ct-everyone = Tous les titulaires
 ct-find-group = Trouver ou ajouter un groupe
 ct-new-group = Ajouter « { $name } »
@@ -2527,6 +2507,9 @@ it-ev-back = { $who } en a rendu { $n }
 it-ev-back-alone = Rendus, { $n }
 it-ev-pardoned = { $who } n’a plus à en rendre { $n }
 it-ev-pardoned-alone = Excusés, { $n }
+it-ev-corrected = Corrigé : { $who } en a encore { $n }
+it-ev-corrected-alone = Corrigé, { $n } encore dehors
+it-ev-of = Reprise du { $day }
 it-ev-undone = Retirés avec leur fichier, { $n }
 it-ev-was = Il y en avait { $n }
 it-ev-file = Depuis le fichier { $file }
@@ -2710,6 +2693,11 @@ mw-accepted = { $accepted ->
    *[other] { $accepted } admissions sur { $all }
  }
 mw-applications = Candidatures
+mw-n-groups = { $n ->
+    [one] { $n } groupe
+   *[other] { $n } groupes
+}
+mw-n-instructors = { $n } pour l’encadrement
 mw-applied = { $n }
 mw-n-accepted = { $n ->
     [one] { $n } admission
@@ -2836,7 +2824,7 @@ rs-declined-words-few = Nous n’avons pas pu te prendre cette fois. Les prochai
 apl-add-condition = Ajouter une condition
 
 # P2.05 Groups and teams
-gr-title = Groupes
+gr-title = Groupes et encadrement
 gr-teams = Équipes
 gr-teams-of = Groupe { $name }, équipes
 gr-group = Groupe { $name }
@@ -3193,8 +3181,6 @@ rm-sheet = Rappel
 rm-sheet-error = Le rappel n’a pas été chargé
 rm-title-at = { $name }, { $day } à { $time }
 rm-in = Séance { $n } en { $room }.
-rm-coming = Je serai là
-rm-cant = Je ne peux pas venir
 rm-note = Mot pour les organisateurs, facultatif
 rm-thanks = Merci. Les organisateurs voient que tu viens.
 rm-sorry = Merci. Les organisateurs voient que tu ne peux pas venir.
@@ -3418,9 +3404,6 @@ tt-options = Options
 tt-loading = Les emplois du temps se chargent
 tt-error = Les emplois du temps ne se sont pas chargés
 tt-blocked = Les emplois du temps ne sont pas pour toi
-tt-groups = { $level }, groupes { $first } à { $last }
-tt-groups-named = { $level }, de { $first } à { $last }
-tt-every-group = Tous les groupes ajoutés
 tt-not-yet = Pas encore ajouté
 tt-no-groups = Pas encore de niveaux
 tt-no-groups-body = Les emplois du temps suivent les niveaux et les groupes de Personnes, Questions du profil.
@@ -3493,6 +3476,51 @@ tt-this-week = Cette semaine est
 tt-odd = Impaire
 tt-even = Paire
 tt-counted = Les autres semaines sont comptées à partir d’elle.
+tt-level-none = Pas encore de groupes
+tt-level-none-body = Tout le monde en { $level } a le même emploi du temps. Quand il y aura des groupes, chacun dira le sien dans son profil.
+tt-level-none-read = Tout le monde en { $level } a le même emploi du temps.
+tt-level-filled = 
+    { $n ->
+        [one] { $n } groupe sur { $all } rempli
+       *[other] { $n } groupes sur { $all } remplis
+    }
+tt-group-n = Groupe { $group }
+tt-everyone-in = Tout le monde en { $level }
+tt-sessions = 
+    { $n ->
+        [one] { $n } séance
+       *[other] { $n } séances
+    }
+tt-people = 
+    { $n ->
+        [0] personne pour l’instant
+        [one] { $n } personne
+       *[other] { $n } personnes
+    }
+tt-no-sessions = aucune séance
+tt-edit-groups = Modifier les groupes
+tt-add-groups = Ajouter des groupes
+tt-groups-of = Groupes de { $level }
+tt-groups-same = Chacun choisit dans cette même liste dans son profil.
+tt-add-group = Ajouter un groupe
+tt-group-new = Nouveau
+tt-group-name = Nommer le groupe
+tt-name-taken = Un autre groupe porte ce nom
+tt-name-long = 40 lettres au plus
+tt-remove-group = Retirer { $name }
+tt-remove-people = { $people } dans { $name }. On leur redemandera leur groupe.
+tt-remove-sessions = L’emploi du temps de { $name } part avec, { $sessions }.
+tt-remove-both = { $people } dans { $name }, et { $sessions }. On leur redemandera leur groupe, et son emploi du temps part.
+tt-remove-it = Le retirer
+tt-keep-it = Le garder
+tt-groups-moved = Les groupes ont changé entre-temps, ou des personnes ont rejoint un groupe retiré. Ferme et rouvre.
+tt-groups-leave = Quitter sans enregistrer les groupes ?
+tt-groups-stay = Continuer
+tt-who-changes = Qui peut le modifier
+tt-who-group = Seulement l’emploi du temps de { $name }, pour ceux qui n’ont pas ce pouvoir.
+tt-who-level = Tous les groupes de { $level }, pour ceux qui n’ont pas ce pouvoir.
+tt-who-inherited = Déjà pour tout { $level } : { $names }.
+tt-who-failed = La liste n’a pas chargé. Réessaie. Erreur { $code }
 
 # P7.10 Mon emploi du temps
 sch-title = Mon emploi du temps
@@ -3527,6 +3555,24 @@ sch-not-saved = Non enregistré.
 sch-again = Réessaie
 sch-loading = Ton emploi du temps se charge
 sch-error = Ton emploi du temps ne s’est pas chargé
+sch-my-time = Un moment à moi
+sch-add-subject = Une matière d’un autre groupe
+sch-add-subject-body = Pour une matière à refaire, ou suivie avec un autre groupe. Seule ta semaine change.
+sch-changed = Ce que j’ai changé
+sch-level = Niveau
+sch-group = Groupe
+sch-meets = En même temps que { $names }
+sch-all-added = Toutes les matières de { $name } sont dans ta semaine
+sch-with = Avec { $name }
+sch-take-for-good = Retirer { $name } pour de bon
+sch-taken = { $name } n’est plus dans ta semaine.
+sch-is-out = Retirée de ta semaine
+sch-is-from = De { $name }
+sch-put-back = Remettre
+sch-take-out = Retirer
+sch-not-changed = Rien n’a changé. Réessaie. Erreur { $code }
+sch-subjects-loading = Les matières se chargent
+sch-subjects-error = Les matières n’ont pas chargé
 
 # P7.11 Who’s free
 free-title = Qui est libre
@@ -3609,32 +3655,9 @@ inbox-older = Voir les notes plus anciennes
 inbox-older-error = Les notes plus anciennes ne se sont pas chargées. Réessaie. Erreur { $code }
 inbox-yesterday = Hier
 inbox-from = De { $name }
-inbox-says = { $name } : { $what }
 inbox-open-workshop = Ouvrir l’atelier
 inbox-open-status = Voir ta candidature
-inbox-title = Ton nouveau titre : { $titles }
-inbox-title-in = Ton nouveau titre dans { $workshop } : { $titles }
-inbox-powers = Tu as de nouveaux pouvoirs
-inbox-powers-in = Tu as de nouveaux pouvoirs dans { $workshop }
-inbox-powers-body = Ce qu’ils ouvrent est sous Gérer.
-inbox-stars = { $n ->
-    [one] Tu as reçu une étoile
-   *[other] Tu as reçu { $n } étoiles
-}
-inbox-stars-body = Tout le monde les voit sur ton profil public.
-inbox-ticket = Ton ticket pour { $workshop }
-inbox-handover = Passation { $year }
-inbox-handover-on = Passation le { $day }
-inbox-handover-body = Les titres et leurs pouvoirs passent aux nouvelles personnes ce jour-là.
-inbox-handover-cancelled = La passation est annulée
-inbox-handover-cancelled-body = Chacun garde ses titres pour l’instant.
-inbox-handover-done = Le bureau { $year } a commencé
-inbox-handover-done-body = Les titres et leurs pouvoirs sont aux nouvelles personnes.
-inbox-unknown = Cette version ne peut pas afficher cette note
-inbox-unknown-body = Mets l’application à jour pour la lire.
-inbox-reminder = Rappel : { $what }
 inbox-open-answer = Dire si tu viens
-inbox-seat-freed = Ta place dans { $workshop } a été libérée
 
 # P9.04 to P9.07 and P9.09: loans.
 ln-lend-n = Prêter { $n }
@@ -3683,7 +3706,6 @@ ln-n-lent = { $n ->
     [one] { $n } prêté
    *[other] { $n } prêtés
   }
-ln-condition = État
 ln-stay = { $n ->
     [one] { $items } reste à { $who }.
    *[other] { $items } restent à { $who }.
@@ -3778,10 +3800,7 @@ ln-link-body = Ces prêts passent au compte { $of }, et le numéro noté ici est
 ln-link-go = Lier
 ln-link-nobody = Aucun compte au nom de { $q }
 ln-linked = C’est lié. Ces prêts sont maintenant au compte { $of }.
-ln-r-club = Wameedh, logistique
 ln-r-title = Reçu de prêt
-ln-r-team = { $team } : { $names }
-ln-r-lent = Prêté le { $day } par { $by }
 ln-r-since = Depuis
 ln-r-by = Prêté par
 ln-r-by-name = Par { $by }
@@ -3794,6 +3813,37 @@ ln-mine = Mes prêts
 ln-with = Avec { $team }
 ln-mine-none = Rien d’emprunté
 ln-mine-none-body = Ce que tu empruntes au club s’affiche ici.
+ln-happened = Un souci à noter
+ln-fine-of = Revenus en bon état, sur { $n }
+ln-broken-back = Revenu cassé
+ln-gone = Ne reviendra pas
+ln-what-happened = Ce qui s’est passé
+ln-take-back-item = Reprendre { $name }
+ln-take-back-pardon = Reprendre { $n }, excuser { $gone }
+ln-wrote-off-too = { $n } mis au rebut.
+ln-moved-broken = Cassé : { $items }
+ln-moved-corrected = Reprise du { $day } corrigée. Encore dehors : { $items }
+ln-correct = Corriger
+ln-correct-title = Combien sont vraiment revenus ?
+ln-marked-by = Noté par { $by }
+ln-marked = { $n ->
+    [one] { $n } noté comme revenu
+   *[other] { $n } notés comme revenus
+  }
+ln-cant-correct = Plus dans l’armoire : reprêté ou mis au rebut. Ce n’est plus corrigeable.
+ln-only-correct = Seulement { $n } corrigeable. Le reste n’est plus dans l’armoire.
+ln-with-again = { $n ->
+    [one] { $items } est de nouveau chez { $who }.
+   *[other] { $items } sont de nouveau chez { $who }.
+  }
+ln-corrected-said = Corrigé. { $n } de nouveau chez { $who }.
+ln-lent-day = Prêté le
+ln-today = Aujourd’hui
+ln-back-early = Pas avant le jour du prêt
+ln-add-items = Ajouter des articles
+ln-find-item = Nom ou code
+ln-none-in = aucun dans l’armoire
+ln-r-item = Article
 ln-lend-something = Prêter depuis l’inventaire
 
 # New group, and Export to PDF

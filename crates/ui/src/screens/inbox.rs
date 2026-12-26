@@ -2,12 +2,12 @@
 //! newest first. An unread note is bold with a dot. On PC the note opens beside the list;
 //! on a phone it opens as it arrives (P0.46), with the way to what it is about.
 
-use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
-use wameedh_supa::inbox::{Given, Inbox, Note};
-use wameedh_supa::notify::Piece;
+use wameedh_supa::inbox::{Inbox, Note};
+pub use wameedh_words::note::Opens;
+use wameedh_words::note::{Said, args, comma, plain, said, short};
 
 use crate::app::Ui;
 use crate::controls::{Button, ButtonKind, IconButton, SkeletonRow, StateBlock};
@@ -15,207 +15,9 @@ use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::contacts::{capital, not_loaded};
 use crate::screens::notify::{NoteView, Pieces};
-use crate::screens::people::title_name;
 use crate::shared::load::Load;
 
 pub type InboxState = Load<Inbox>;
-
-/// Where a note leads.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Opens {
-    Workshop(String),
-    /// The reader's own application to it.
-    Status(String),
-    /// Whether the reader comes to a session (P2.11).
-    Answer {
-        workshop: String,
-        session: String,
-    },
-    /// A part of a draft that is theirs to fill.
-    Part {
-        workshop: String,
-        part: String,
-    },
-}
-
-/// What a note says in the reader's language.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct Said {
-    pub title: String,
-    /// In the list; the title, or who writes and what for a workshop's message.
-    pub row: String,
-    pub body: Vec<Piece>,
-    pub from: Option<String>,
-    pub warning: bool,
-    pub opens: Option<Opens>,
-}
-
-fn args<const N: usize>(list: [(&'static str, String); N]) -> FluentArgs<'static> {
-    let mut a = FluentArgs::new();
-    for (k, v) in list {
-        a.set(k, v);
-    }
-    a
-}
-
-fn plain(pieces: &[Piece]) -> String {
-    let all: String = pieces.iter().map(|p| p.t.as_str()).collect();
-    all.split_whitespace().collect::<Vec<_>>().join(" ")
-}
-
-/// Its first words, whole ones, up to `most` letters.
-fn short(text: &str, most: usize) -> String {
-    if text.chars().count() <= most {
-        return text.to_string();
-    }
-    let cut: String = text.chars().take(most).collect();
-    let whole = cut.rsplit_once(' ').map_or(cut.as_str(), |(w, _)| w);
-    format!(
-        "{}…",
-        whole.trim_end_matches(|c: char| c.is_ascii_punctuation() || c == '،')
-    )
-}
-
-pub fn said(lang: Lang, n: &Note) -> Said {
-    let tr = |k: &str| t(lang, k, None);
-    let with = |k: &str, a: FluentArgs| t(lang, k, Some(&a));
-    let text = |s: String| {
-        vec![Piece {
-            t: s,
-            ..Piece::default()
-        }]
-    };
-    let workshop = n.text("workshop");
-    let name = n.text("workshop_name");
-    let from = n.text("by_name").or_else(|| n.text("from_name"));
-    let day = n
-        .text("on_day")
-        .and_then(|d| Day::parse(&d))
-        .map(|d| d.format_with_weekday(lang));
-    let years = |y: i32| format!("{y}/{}", y + 1);
-    let year = n.get::<i32>("year").map(years).unwrap_or_default();
-    let mut s = Said {
-        from,
-        warning: n.text("tone").as_deref() == Some("warning"),
-        opens: workshop.clone().map(Opens::Workshop),
-        ..Said::default()
-    };
-    match n.kind.as_str() {
-        "title_given" => {
-            let titles = n
-                .get::<Vec<Given>>("titles")
-                .unwrap_or_default()
-                .iter()
-                .map(|g| title_name(lang, g.builtin.as_deref(), &g.name))
-                .collect::<Vec<_>>()
-                .join(comma(lang));
-            s.title = match name {
-                Some(w) => with(
-                    "inbox-title-in",
-                    args([("titles", titles), ("workshop", w)]),
-                ),
-                None => with("inbox-title", args([("titles", titles)])),
-            };
-        }
-        "powers_given" => {
-            s.title = match name {
-                Some(w) => with("inbox-powers-in", args([("workshop", w)])),
-                None => tr("inbox-powers"),
-            };
-            s.body = text(tr("inbox-powers-body"));
-        }
-        "star_given" => {
-            let mut a = FluentArgs::new();
-            a.set("n", n.get::<u32>("count").unwrap_or(1));
-            s.title = with("inbox-stars", a);
-            s.body = text(tr("inbox-stars-body"));
-        }
-        "workshop_ticket" => {
-            let part = n.text("part").unwrap_or_default();
-            s.title = with(
-                "inbox-ticket",
-                args([("workshop", name.unwrap_or_default())]),
-            );
-            s.body = text(tr(&format!("wm-missing-{part}")));
-            s.opens = workshop.map(|workshop| Opens::Part { workshop, part });
-        }
-        "handover_set" => {
-            s.title = match day {
-                Some(day) => with("inbox-handover-on", args([("day", day)])),
-                None => with("inbox-handover", args([("year", year)])),
-            };
-            s.body = text(tr("inbox-handover-body"));
-        }
-        "handover_cancelled" => {
-            s.title = tr("inbox-handover-cancelled");
-            s.body = text(tr("inbox-handover-cancelled-body"));
-        }
-        "handover_done" => {
-            s.title = with("inbox-handover-done", args([("year", year)]));
-            s.body = text(tr("inbox-handover-done-body"));
-        }
-        "reminder" if n.text("session").is_some() => {
-            let mut what = n.text("title").or(name).unwrap_or_default();
-            if let Some(k) = n.get::<u32>("n") {
-                let mut a = FluentArgs::new();
-                a.set("name", what);
-                a.set("n", k);
-                what = with("tk-row", a);
-            }
-            s.title = with("inbox-reminder", args([("what", what)]));
-            let day = n.text("day").and_then(|d| Day::parse(&d));
-            let line = [
-                day.map(|d| capital(&d.short_with_weekday(lang))),
-                n.text("starts"),
-                n.text("room"),
-            ];
-            let line = line.into_iter().flatten().collect::<Vec<_>>();
-            if !line.is_empty() {
-                s.body = text(line.join(comma(lang)));
-            }
-            if let (Some(workshop), Some(session)) = (workshop, n.text("session")) {
-                s.opens = Some(Opens::Answer { workshop, session });
-            }
-        }
-        "seat"
-            if let (Some(name), Some("freed")) =
-                (n.text("title").or(name.clone()), n.text("what").as_deref()) =>
-        {
-            s.title = with("inbox-seat-freed", args([("workshop", name)]));
-            s.opens = workshop.map(Opens::Status);
-        }
-        kind => {
-            s.title = n.text("title").or(name).unwrap_or_default();
-            s.body = n.body();
-            if kind == "result" {
-                s.opens = workshop.map(Opens::Status);
-            }
-            if s.title.is_empty() {
-                // What it is about came with a later version.
-                s.title = tr("inbox-unknown");
-                if s.body.is_empty() {
-                    s.body = text(tr("inbox-unknown-body"));
-                }
-            }
-            if kind == "workshop_message"
-                && let Some(who) = &s.from
-            {
-                s.row = with(
-                    "inbox-says",
-                    args([("name", who.clone()), ("what", short(&plain(&s.body), 90))]),
-                );
-            }
-        }
-    }
-    if s.row.is_empty() {
-        s.row = s.title.clone();
-    }
-    s
-}
-
-fn comma(lang: Lang) -> &'static str {
-    if lang == Lang::Ar { "، " } else { ", " }
-}
 
 /// In the list: "Today, 09:12", "Yesterday", "Mon 7 Dec, 18:00", "28 Nov". `whole` is the
 /// open note's, always with its time.

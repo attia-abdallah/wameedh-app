@@ -6,7 +6,7 @@ use crate::addresses::Place;
 use crate::screens::shell::Tool;
 use crate::screens::timetable_sheets::{Acts, Doing, Gone, Saving};
 use crate::screens::timetable_table::RowSent;
-use crate::screens::timetables::{Look, Timetables, TimetablesState, slug};
+use crate::screens::timetables::{Look, Timetables, TimetablesState, slug, slugged};
 use crate::shared::kept::{kept, shown_or_kept};
 use crate::shared::undo::after_undo;
 use leptos::prelude::*;
@@ -14,6 +14,7 @@ use wameedh_core::ErrorCode;
 use wameedh_core::date::Day;
 use wameedh_supa::Supa;
 use wameedh_supa::auth::Session;
+use wameedh_supa::contacts::Reader;
 use wameedh_supa::timetables::{Class, Group, Timetables as Book};
 
 /// What the other sections use of it.
@@ -45,6 +46,10 @@ pub fn start(nav: Nav, today: Day, free: free::Section) -> Section {
             .session
             .with(|s| s.as_ref().map(|s| s.user.id.clone()))
     };
+
+    super::finder::answer(account, doing.editors.picker.finder, move || {
+        doing.editors.picker.open.get()
+    });
 
     // The last asked is the one shown: rows are saved one after the other.
     let asked = StoredValue::new(0_u32);
@@ -101,12 +106,33 @@ pub fn start(nav: Nav, today: Day, free: free::Section) -> Section {
         {
             coming.set(None);
             state.with_untracked(|b| {
-                if let TimetablesState::Ready(b) = b
-                    && let Some(g) = b.groups.iter().find(|g| slug(&g.of) == at)
-                {
+                let TimetablesState::Ready(b) = b else { return };
+                let level = b.groups.iter().find(|g| slugged(&g.of.level) == at);
+                if let Some(g) = b.groups.iter().find(|g| slug(&g.of) == at) {
                     look.pick(g);
+                } else if let Some(g) = level {
+                    look.open(&g.of.level);
                 }
             });
+        }
+    });
+    // Given one group's timetable and no other: it is what they came for.
+    let greeted = StoredValue::new(None::<String>);
+    Effect::new(move |_| {
+        let me = user();
+        let only = state.with(|b| match b {
+            TimetablesState::Ready(b) if b.limited && b.groups.len() == 1 => {
+                b.groups.first().cloned()
+            }
+            _ => None,
+        });
+        if let Some(g) = only
+            && greeted.get_value() != me
+        {
+            greeted.set_value(me);
+            if coming.with_untracked(Option::is_none) {
+                look.pick(&g);
+            }
         }
     });
     let place = Signal::derive(move || {
@@ -119,8 +145,11 @@ pub fn start(nav: Nav, today: Day, free: free::Section) -> Section {
         if look.calendar.get() {
             return Some(Place::YearCalendar);
         }
-        look.picked
-            .with(|p| p.as_ref().map(|g| Place::Timetable(slug(g))))
+        let of = look
+            .picked
+            .with(|p| p.as_ref().map(slug))
+            .or_else(|| look.level.with(|l| l.as_deref().map(slugged)));
+        of.map(Place::Timetable)
     });
     let go = Callback::new(move |to: Place| {
         // Already there: the day and the list stay as they are.
@@ -130,6 +159,7 @@ pub fn start(nav: Nav, today: Day, free: free::Section) -> Section {
         free.open.set(to == Place::WhoIsFree);
         look.calendar.set(to == Place::YearCalendar);
         look.picked.set(None);
+        look.level.set(None);
         coming.set(match to {
             Place::Timetable(s) => Some(s),
             _ => None,
@@ -145,6 +175,7 @@ pub fn start(nav: Nav, today: Day, free: free::Section) -> Section {
         })
     };
     let say = |code: ErrorCode| code.as_str().to_string();
+    let who_failed = doing.who_failed;
 
     let remove = move |what: Gone| async move {
         let (supa, s): (Supa, Session) = account.server()?;
@@ -316,7 +347,61 @@ pub fn start(nav: Nav, today: Day, free: free::Section) -> Section {
             doing.count.done(sent.await.err().map(say));
         });
     });
+    let on_groups = Callback::new(move |_: ()| {
+        let form = doing.groups;
+        if !begin(form.saving) {
+            return;
+        }
+        let (level, groups, sure) = form.written();
+        leptos::task::spawn_local(async move {
+            let sent = async {
+                let (supa, s) = account.server()?;
+                supa.save_groups(&s, &level, &groups, &sure).await?;
+                read().await;
+                Ok::<(), ErrorCode>(())
+            };
+            form.saving.done(sent.await.err().map(say));
+        });
+    });
+    let on_who = Callback::new(move |of: Group| {
+        doing.delete_failed.set(None);
+        who_failed.set(None);
+        leptos::task::spawn_local(async move {
+            let got = match account.server() {
+                Ok((supa, s)) => supa.timetable_editors(&s, &of).await,
+                Err(code) => Err(code),
+            };
+            match got {
+                Ok(all) => doing.editors.start(&of, all),
+                Err(code) => who_failed.set(Some(say(code))),
+            }
+        });
+    });
+    let on_editors = Callback::new(move |picked: Vec<Reader>| {
+        let picker = doing.editors.picker;
+        if picker.saving.get_untracked() {
+            return;
+        }
+        picker.saving.set(true);
+        picker.failed.set(None);
+        let of = doing.editors.of.get_untracked();
+        let ids: Vec<_> = picked.into_iter().map(|r| r.id).collect();
+        leptos::task::spawn_local(async move {
+            let got = match account.server() {
+                Ok((supa, s)) => supa.set_timetable_editors(&s, &of, &ids).await,
+                Err(code) => Err(code),
+            };
+            picker.saving.set(false);
+            match got {
+                Ok(()) => picker.open.set(false),
+                Err(code) => picker.failed.set(Some(say(code))),
+            }
+        });
+    });
     let acts = Acts {
+        on_groups,
+        on_who,
+        on_editors,
         on_class,
         on_period,
         on_copy,

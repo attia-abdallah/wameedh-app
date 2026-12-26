@@ -223,6 +223,7 @@ settings-notifications = الإشعارات
 settings-applied = الورشات التي قدّمت إليها
 settings-new = ورشات جديدة لك
 settings-news = أخبار النادي
+settings-not-saved = لم يُحفظ ذلك. أعد المحاولة. الخطأ { $code }
 settings-link = اربط حسابك
 settings-discord-join = انضم إلى خادم النادي
 settings-the-app = التطبيق
@@ -340,25 +341,6 @@ people-blocked = قسم الأشخاص ليس من صلاحياتك
 people-blocked-body = اطلب ذلك من مسؤول التطبيق إن احتجت إليه. خطأ A-403
 people-offline = أنت دون اتصال. هذه القائمة من { $time } اليوم. تنتظر التعديلات عودتك
 
-title-app-admin = مسؤول التطبيق
-title-president = الرئيس
-title-vice-president = نائب الرئيس
-title-secretary = الأمين العام
-title-head-of-projects = مسؤول المشاريع
-title-project-head = رئيس مشروع
-title-head-of-media = مسؤول الإعلام
-title-media-team = فريق الإعلام
-title-head-of-logistics = مسؤول اللوجستيك
-title-logistics = اللوجستيك
-title-external-relations = العلاقات الخارجية
-title-sponsoring = الرعاية
-title-events = قسم الفعاليات
-title-learning = قسم التعلّم
-title-board-member = عضو المكتب
-title-mentor = مؤطر
-title-teacher = أستاذ
-title-chairman = رئيس المجلس
-title-member = عضو
 
 ## P0.31 Person
 person-tab-person = الشخص
@@ -945,6 +927,7 @@ notify-underline = تسطير
 notify-link = رابط: حدّد عنوانًا في النص
 notify-email = بالبريد أيضًا
 notify-email-caption = { $n ->
+    [0] الجميع يصلهم الإشعار
     [one] إشعاراته متوقفة
    *[other] إلى { $n } ممن أوقفوا الإشعارات
 }
@@ -956,6 +939,10 @@ notify-send = { $n ->
 notify-sent = { $n ->
     [one] أُرسل. إنه في صندوق الوارد
    *[other] أُرسل إلى { $n } شخصًا. صندوق الوارد
+}
+notify-sent-push = { $n ->
+    [one] أُرسل. صندوق الوارد وإشعار
+   *[other] أُرسل إلى { $n } شخصًا. صندوق الوارد وإشعار
 }
 notify-sent-email = { $n ->
     [one] أُرسل. صندوق الوارد وبريد إلكتروني
@@ -1143,14 +1130,6 @@ fonts-up-none = حدّد لغة واحدة ونوع نص واحدًا على ا�
 wm-new = ورشة جديدة
 wm-prep = قيد التحضير
 wm-draft-line = مسودة. { $filled } من 8 أجزاء مكتملة
-wm-missing-basics = الأساسيات ناقصة
-wm-missing-artwork = الصورة ناقصة
-wm-missing-audience = الجمهور ناقص
-wm-missing-sessions = الحصص ناقصة
-wm-missing-seats = المقاعد ناقصة
-wm-missing-form = استمارة التسجيل ناقصة
-wm-missing-content = محتوى الحصص ناقص
-wm-missing-instructors = المكوّنون ناقصون
 wm-empty = لا شيء قيد التحضير
 wm-empty-body = تظهر هنا المسودات وتذاكر التحضير التي تغطيها صلاحياتك.
 wm-error = لم تُحمَّل إدارة الورشات
@@ -1464,6 +1443,7 @@ wpg-closes-tonight = يُغلق الليلة على { $time }
 wpg-closes-date = يُغلق يوم { $day } على { $time }
 wpg-closes-before = يُغلق قبل الحصة 1 بـ { $h } ساعة
 wpg-closes-last = مفتوح حتى آخر حصة
+wpg-instructors = التأطير: { $names }
 wpg-seats = { $n } مقعدًا
 wpg-apply = تقدّم
 wpg-applied-on = قدّمت يوم { $day }
@@ -1649,7 +1629,6 @@ wg-back-to-session = اعتماد وقت الحصة وقاعتها
 
 # P1.06 My tickets, P1.07 Ticket
 st-open-ticket = افتح التذكرة
-tk-row = { $name }، الحصة { $n }
 tk-session-of = الحصة { $n } من { $of }
 tk-ticket = تذكرة
 tk-door = عند الباب، المس الرمز
@@ -2376,6 +2355,7 @@ ct-your-note = ملاحظتك، { $day }
 ct-remove = إزالة { $name }
 ct-nobody = لا أحد
 ct-find-reader = الاسم أو اسم المستخدم أو رقم التسجيل أو اللقب
+ct-find-person = الاسم أو اسم المستخدم أو رقم الطالب
 ct-everyone = كل من يحمل هذا اللقب
 ct-find-group = ابحث عن مجموعة أو أضفها
 ct-new-group = أضف «{ $name }»
@@ -2584,6 +2564,9 @@ it-ev-back = أعاد { $who } { $n }
 it-ev-back-alone = أُعيد، { $n }
 it-ev-pardoned = أُعفي { $who } من { $n }
 it-ev-pardoned-alone = أُعفي من { $n }
+it-ev-corrected = صُحّح: ما زال عند { $who } { $n }
+it-ev-corrected-alone = صُحّح، { $n } ما زالت خارجًا
+it-ev-of = استرجاع { $day }
 it-ev-undone = أُزيل مع ملفه، { $n }
 it-ev-was = كان العدد { $n }
 it-ev-file = من الملف { $file }
@@ -2745,6 +2728,13 @@ apl-by-without = الإضافة من { $name }، دون النموذج
 mw-next = الحصة { $n } { $day }
 mw-accepted = { $accepted } مقبولًا من { $all }
 mw-applications = الطلبات
+mw-n-groups = { $n ->
+    [one] فوج واحد
+    [two] فوجان
+    [few] { $n } أفواج
+   *[other] { $n } فوجًا
+}
+mw-n-instructors = { $n } للتأطير
 mw-applied = { $n }
 mw-n-accepted = { $n } مقبولًا
 mw-n-waiting = { $n } في قائمة الانتظار
@@ -2844,7 +2834,7 @@ rs-declined-words-few = لم نستطع قبول طلبك هذه المرة. ت�
 apl-add-condition = إضافة شرط
 
 # P2.05 Groups and teams
-gr-title = الأفواج
+gr-title = الأفواج والتأطير
 gr-teams = الفرق
 gr-teams-of = الفوج { $name }، الفرق
 gr-group = الفوج { $name }
@@ -3174,8 +3164,6 @@ rm-sheet = تذكير
 rm-sheet-error = لم يُحمّل التذكير
 rm-title-at = { $name }، { $day } على { $time }
 rm-in = الحصة { $n } في { $room }.
-rm-coming = سأحضر
-rm-cant = لا أستطيع الحضور
 rm-note = ملاحظة للمنظمين، اختيارية
 rm-thanks = شكرًا. يرى المنظمون أنك ستحضر.
 rm-sorry = شكرًا. يرى المنظمون أنك لا تستطيع الحضور.
@@ -3202,9 +3190,6 @@ tt-options = خيارات
 tt-loading = جداول التوقيت قيد التحميل
 tt-error = لم تُحمَّل جداول التوقيت
 tt-blocked = جداول التوقيت ليست لك
-tt-groups = { $level }، الأفواج من { $first } إلى { $last }
-tt-groups-named = { $level }، من { $first } إلى { $last }
-tt-every-group = كل الأفواج مرفوعة
 tt-not-yet = لم يُضف بعد
 tt-no-groups = لا مستويات بعد
 tt-no-groups-body = تتبع جداول التوقيت المستويات والأفواج الموجودة في الأشخاص، أسئلة الملف الشخصي.
@@ -3277,6 +3262,51 @@ tt-this-week = هذا الأسبوع
 tt-odd = فردي
 tt-even = زوجي
 tt-counted = تُحسب الأسابيع الأخرى انطلاقًا منه.
+tt-level-none = لا أفواج بعد
+tt-level-none-body = لكل من في { $level } الجدول نفسه. عندما تضيف الأفواج، يحدد كل شخص فوجه في ملفه.
+tt-level-none-read = لكل من في { $level } الجدول نفسه.
+tt-level-filled = الأفواج المملوءة: { $n } من { $all }
+tt-group-n = الفوج { $group }
+tt-everyone-in = كل من في { $level }
+tt-sessions = 
+    { $n ->
+        [one] حصة واحدة
+        [two] حصتان
+        [few] { $n } حصص
+       *[other] { $n } حصة
+    }
+tt-people = 
+    { $n ->
+        [0] لا أحد بعد
+        [one] شخص واحد
+        [two] شخصان
+        [few] { $n } أشخاص
+       *[other] { $n } شخصًا
+    }
+tt-no-sessions = لا حصص
+tt-edit-groups = تعديل الأفواج
+tt-add-groups = أضف أفواجًا
+tt-groups-of = أفواج { $level }
+tt-groups-same = يختار الناس من هذه القائمة نفسها في ملفاتهم.
+tt-add-group = أضف فوجًا
+tt-group-new = جديد
+tt-group-name = سمِّ الفوج
+tt-name-taken = لفوج آخر هذا الاسم
+tt-name-long = 40 حرفًا على الأكثر
+tt-remove-group = إزالة { $name }
+tt-remove-people = في { $name } { $people }. سيُطلب منهم تحديد فوجهم من جديد.
+tt-remove-sessions = يذهب معه جدول { $name }، { $sessions }.
+tt-remove-both = في { $name } { $people }، و{ $sessions }. سيُطلب منهم تحديد فوجهم من جديد، ويذهب جدوله.
+tt-remove-it = أزله
+tt-keep-it = أبقه
+tt-groups-moved = تغيّرت الأفواج في الأثناء، أو انضم أشخاص إلى فوج تزيله. أغلق النافذة وافتحها من جديد.
+tt-groups-leave = المغادرة دون حفظ الأفواج؟
+tt-groups-stay = متابعة التعديل
+tt-who-changes = من يمكنه تعديله
+tt-who-group = جدول { $name } فقط، لمن ليست لديهم الصلاحية.
+tt-who-level = كل أفواج { $level }، لمن ليست لديهم الصلاحية.
+tt-who-inherited = لكل { $level } أصلًا: { $names }.
+tt-who-failed = لم تُحمَّل القائمة. أعد المحاولة. الخطأ { $code }
 
 # P7.10 جدولي
 sch-title = جدولي
@@ -3311,6 +3341,24 @@ sch-not-saved = لم يُحفظ.
 sch-again = حاول مجددًا
 sch-loading = جدولك قيد التحميل
 sch-error = لم يُحمّل جدولك
+sch-my-time = وقت خاص بي
+sch-add-subject = مادة من فوج آخر
+sch-add-subject-body = لمادة تعيدها أو تدرسها مع فوج آخر. لا يتغيّر إلا أسبوعك.
+sch-changed = ما غيّرته
+sch-level = المستوى
+sch-group = الفوج
+sch-meets = في وقت { $names }
+sch-all-added = كل مواد { $name } في أسبوعك
+sch-with = مع { $name }
+sch-take-for-good = أزل { $name } نهائيًا
+sch-taken = خرجت { $name } من أسبوعك.
+sch-is-out = أزيلت من أسبوعك
+sch-is-from = من { $name }
+sch-put-back = أعدها
+sch-take-out = أزلها
+sch-not-changed = لم يتغيّر شيء. أعد المحاولة. الخطأ { $code }
+sch-subjects-loading = المواد قيد التحميل
+sch-subjects-error = لم تُحمَّل المواد
 
 # P7.11 Who’s free
 free-title = من المتاح
@@ -3390,34 +3438,9 @@ inbox-older = أظهر الملاحظات الأقدم
 inbox-older-error = لم تُحمَّل الملاحظات الأقدم. حاول مجددًا. الخطأ { $code }
 inbox-yesterday = أمس
 inbox-from = من { $name }
-inbox-says = { $name }: { $what }
 inbox-open-workshop = افتح الورشة
 inbox-open-status = اطّلع على طلبك
-inbox-title = لقبك الجديد: { $titles }
-inbox-title-in = لقبك الجديد في { $workshop }: { $titles }
-inbox-powers = لديك صلاحيات جديدة
-inbox-powers-in = لديك صلاحيات جديدة في { $workshop }
-inbox-powers-body = ما تفتحه موجود في الإدارة.
-inbox-stars = { $n ->
-    [one] حصلت على نجمة
-    [two] حصلت على نجمتين
-    [few] حصلت على { $n } نجوم
-   *[other] حصلت على { $n } نجمة
-}
-inbox-stars-body = يراها الجميع في ملفك العام.
-inbox-ticket = تذكرتك في { $workshop }
-inbox-handover = تسليم المهام { $year }
-inbox-handover-on = تسليم المهام يوم { $day }
-inbox-handover-body = تنتقل الألقاب وصلاحياتها إلى أصحابها الجدد في ذلك اليوم.
-inbox-handover-cancelled = أُلغي تسليم المهام
-inbox-handover-cancelled-body = يحتفظ كل واحد بألقابه الآن.
-inbox-handover-done = بدأ مكتب { $year }
-inbox-handover-done-body = صارت الألقاب وصلاحياتها عند أصحابها الجدد.
-inbox-unknown = ملاحظة لا يستطيع هذا الإصدار عرضها
-inbox-unknown-body = حدّث التطبيق لقراءتها.
-inbox-reminder = تذكير: { $what }
 inbox-open-answer = أخبرنا إن كنت ستحضر
-inbox-seat-freed = أُخلي مقعدك في { $workshop }
 
 # P9.04 to P9.07 and P9.09: loans.
 ln-lend-n = أعِر { $n }
@@ -3467,9 +3490,8 @@ ln-n-lent = { $n ->
     [one] { $n } مُعار
    *[other] { $n } مُعارة
   }
-ln-condition = الحالة
 ln-stay = { $n ->
-   *[other] يبقى { $items } عند { $who }.
+   *[other] تبقى { $items } عند { $who }.
   }
 ln-and = { $before } و{ $last }
 ln-fewer-now = عاد بعضها في هذه الأثناء. هذه الأعداد الآن.
@@ -3567,10 +3589,7 @@ ln-link-body = تنتقل هذه الإعارات إلى حساب { $who }، و�
 ln-link-go = اربط
 ln-link-nobody = لا حساب باسم { $q }
 ln-linked = تم الربط. هذه الإعارات الآن في حساب { $who }.
-ln-r-club = وميض، اللوجستيك
 ln-r-title = وصل إعارة
-ln-r-team = { $team }: { $names }
-ln-r-lent = أعارها { $by } { $day }
 ln-r-since = منذ
 ln-r-by = أعارها
 ln-r-by-name = بواسطة { $by }
@@ -3583,6 +3602,31 @@ ln-mine = إعاراتي
 ln-with = مع { $team }
 ln-mine-none = لا إعارات
 ln-mine-none-body = ما تستعيره من النادي يظهر هنا.
+ln-happened = حدث شيء ما
+ln-fine-of = عادت سليمة، من أصل { $n }
+ln-broken-back = عادت مكسورة
+ln-gone = لن تعود
+ln-what-happened = ماذا حدث
+ln-take-back-item = استرجع { $name }
+ln-take-back-pardon = استرجع { $n } واعفُ عن { $gone }
+ln-wrote-off-too = شُطب { $n }.
+ln-moved-broken = مكسورة: { $items }
+ln-moved-corrected = صُحّح استرجاع { $day }. ما زال خارجًا: { $items }
+ln-correct = صحّح
+ln-correct-title = كم عاد فعلًا؟
+ln-marked-by = سجّلها { $by }
+ln-marked = سُجّل أن { $n } عادت
+ln-cant-correct = لم تعد في الخزانة: أُعيرت مجددًا أو شُطبت. لا يمكن تصحيح هذا.
+ln-only-correct = يمكن تصحيح { $n } فقط. الباقي لم يعد في الخزانة.
+ln-with-again = { $items } عند { $who } من جديد.
+ln-corrected-said = تم التصحيح. { $n } عند { $who } من جديد.
+ln-lent-day = أُعير يوم
+ln-today = اليوم
+ln-back-early = لا يمكن أن يسبق يوم الإعارة
+ln-add-items = إضافة قطع
+ln-find-item = الاسم أو الرمز
+ln-none-in = لا شيء في الخزانة
+ln-r-item = القطعة
 ln-lend-something = أعِر من المخزون
 
 # New group, and Export to PDF

@@ -195,7 +195,7 @@ impl Tool {
                 Tool::Tickets => p.sees("tickets"),
                 Tool::Contacts => p.sees("contacts") || p.contacts,
                 Tool::OfficialPapers => p.sees("archive"),
-                Tool::Timetables => p.sees("schedules"),
+                Tool::Timetables => p.sees("schedules") || p.timetables,
                 Tool::AuditLog => p.sees("audit_log"),
             })
             .collect()

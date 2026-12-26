@@ -1,0 +1,63 @@
+# What a note says, English: read in Inbox (P2.14) and sent to a phone or browser (P2.15).
+# The app adds these to its own texts.
+
+## Notes
+inbox-says = { $name }: { $what }
+inbox-title = You’re now { $titles }
+inbox-title-in = You’re now { $titles } in { $workshop }
+inbox-powers = You have new powers
+inbox-powers-in = You have new powers in { $workshop }
+inbox-powers-body = What they open is under Manage.
+inbox-stars = { $n ->
+    [one] You got a star
+   *[other] You got { $n } stars
+}
+inbox-stars-body = Everyone sees them on your public profile.
+inbox-ticket = Your ticket for { $workshop }
+inbox-handover = Handover { $year }
+inbox-handover-on = Handover on { $day }
+inbox-handover-body = Titles and their powers move to the new people that day.
+inbox-handover-cancelled = The handover is cancelled
+inbox-handover-cancelled-body = Everyone keeps their titles for now.
+inbox-handover-done = The { $year } board has started
+inbox-handover-done-body = Titles and their powers are with the new people.
+inbox-unknown = A note this version can’t show
+inbox-unknown-body = Update the app to read it.
+inbox-reminder = Reminder: { $what }
+inbox-seat-freed = Your seat in { $workshop } was freed
+
+## Titles
+title-app-admin = App admin
+title-president = President
+title-vice-president = Vice president
+title-secretary = Secretary
+title-head-of-projects = Head of projects
+title-project-head = Project head
+title-head-of-media = Head of media
+title-media-team = Media team
+title-head-of-logistics = Head of logistics
+title-logistics = Logistics
+title-external-relations = External relations
+title-sponsoring = Sponsoring
+title-events = Events department
+title-learning = Learning department
+title-board-member = Board member
+title-mentor = Mentor
+title-teacher = Teacher
+title-chairman = Chairman
+title-member = Member
+
+## Parts of a workshop, and a session's name
+wm-missing-basics = Basics missing
+wm-missing-artwork = Artwork missing
+wm-missing-audience = Audience missing
+wm-missing-sessions = Sessions missing
+wm-missing-seats = Seats missing
+wm-missing-form = Application form missing
+wm-missing-content = Session content missing
+wm-missing-instructors = Instructors missing
+tk-row = { $name }, session { $n }
+
+## The two answers to a reminder
+rm-coming = I’ll be there
+rm-cant = I can’t come

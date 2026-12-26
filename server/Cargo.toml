@@ -20,13 +20,15 @@ http-body-util = "0.1"
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 base64 = "0.22"
 ring = "0.17"
+p256 = { version = "0.13", features = ["ecdh", "ecdsa"] }
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "webp"] }
 lettre = { version = "0.11", default-features = false, features = ["builder", "smtp-transport", "tokio1", "tokio1-rustls", "ring", "webpki-roots", "hostname"] }
 wameedh-draw = { path = "draw" }
+wameedh-words = { path = "words" }
 
 # The certificates' drawing is a crate of its own: only api/certificate.rs carries it.
 [workspace]
-members = ["draw"]
+members = ["draw", "words"]
 
 [lib]
 name = "wameedh_server"
@@ -71,6 +73,10 @@ path = "api/account/delete-code.rs"
 [[bin]]
 name = "notify-email"
 path = "api/notify-email.rs"
+
+[[bin]]
+name = "push"
+path = "api/push.rs"
 
 [[bin]]
 name = "certificate"

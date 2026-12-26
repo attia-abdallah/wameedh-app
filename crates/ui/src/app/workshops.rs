@@ -619,6 +619,8 @@ pub fn start(nav: Nav) -> Section {
                         ApplyState::Sent
                     });
                     apply.answers.clear();
+                    // From here on there is something to be told (design-rules 18.2).
+                    crate::shared::push::ask(account, ui.lang.get_untracked());
                     // The page behind says "Applied".
                     if let Ok(p) = supa.workshop_page(Some(&s), &p.id).await
                         && wpg_open.get_untracked().is_some()

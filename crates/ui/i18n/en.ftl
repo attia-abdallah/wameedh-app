@@ -219,6 +219,7 @@ settings-notifications = Notifications
 settings-applied = Workshops you applied to
 settings-new = New workshops for you
 settings-news = Club news
+settings-not-saved = That wasn’t saved. Try again. Error { $code }
 settings-link = Link your account
 settings-discord-join = Join the club’s server
 settings-the-app = The app
@@ -329,25 +330,6 @@ people-blocked-body = Ask the app admin if you need it. Error A-403
 people-offline = You’re offline. This list is from { $time } today. Changes wait until you’re back
 
 # Built-in titles (P0.32); titles the admin adds keep their own name.
-title-app-admin = App admin
-title-president = President
-title-vice-president = Vice president
-title-secretary = Secretary
-title-head-of-projects = Head of projects
-title-project-head = Project head
-title-head-of-media = Head of media
-title-media-team = Media team
-title-head-of-logistics = Head of logistics
-title-logistics = Logistics
-title-external-relations = External relations
-title-sponsoring = Sponsoring
-title-events = Events department
-title-learning = Learning department
-title-board-member = Board member
-title-mentor = Mentor
-title-teacher = Teacher
-title-chairman = Chairman
-title-member = Member
 
 ## P0.31 Person
 person-tab-person = Person
@@ -952,6 +934,7 @@ notify-underline = Underline
 notify-link = Link: select an address in the text
 notify-email = Also by email
 notify-email-caption = { $n ->
+    [0] Everyone gets the notification
     [one] Their notifications are off
    *[other] To the { $n } of them with notifications off
 }
@@ -963,6 +946,10 @@ notify-send = { $n ->
 notify-sent = { $n ->
     [one] Sent. It’s in their Inbox
    *[other] Sent to { $n } people. Inbox
+}
+notify-sent-push = { $n ->
+    [one] Sent. Inbox and a push
+   *[other] Sent to { $n } people. Inbox and a push
 }
 notify-sent-email = { $n ->
     [one] Sent. Inbox and an email
@@ -1141,14 +1128,6 @@ fonts-up-none = Tick at least one language and one kind of text.
 wm-new = New workshop
 wm-prep = In preparation
 wm-draft-line = Draft. { $filled } of 8 parts filled
-wm-missing-basics = Basics missing
-wm-missing-artwork = Artwork missing
-wm-missing-audience = Audience missing
-wm-missing-sessions = Sessions missing
-wm-missing-seats = Seats missing
-wm-missing-form = Application form missing
-wm-missing-content = Session content missing
-wm-missing-instructors = Instructors missing
 wm-empty = Nothing in preparation
 wm-empty-body = Drafts and the preparation tickets your powers cover show here.
 wm-error = Workshop management didn’t load
@@ -1451,6 +1430,10 @@ wpg-closes-tonight = Closes tonight at { $time }
 wpg-closes-date = Closes { $day } at { $time }
 wpg-closes-before = Closes { $h } hours before session 1
 wpg-closes-last = Open until the last session
+wpg-instructors = { $n ->
+    [one] Instructor: { $names }
+   *[other] Instructors: { $names }
+ }
 wpg-seats = { $n } seats
 wpg-apply = Apply
 wpg-applied-on = Applied { $day }
@@ -1623,7 +1606,6 @@ wg-back-to-session = Use the session's time and room
 
 # P1.06 My tickets, P1.07 Ticket
 st-open-ticket = Open ticket
-tk-row = { $name }, session { $n }
 tk-session-of = Session { $n } of { $of }
 tk-ticket = Ticket
 tk-door = At the door, tap the code
@@ -2297,6 +2279,7 @@ ct-your-note = Your note, { $day }
 ct-remove = Remove { $name }
 ct-nobody = Nobody
 ct-find-reader = Name, username, student ID or title
+ct-find-person = Name, username or student ID
 ct-everyone = Everyone with this title
 ct-find-group = Find or add a group
 ct-new-group = Add “{ $name }”
@@ -2491,6 +2474,9 @@ it-ev-back = { $who } gave back { $n }
 it-ev-back-alone = Given back, { $n }
 it-ev-pardoned = { $n } pardoned to { $who }
 it-ev-pardoned-alone = Pardoned, { $n }
+it-ev-corrected = Corrected: { $who } still has { $n }
+it-ev-corrected-alone = Corrected, { $n } still out
+it-ev-of = Take back of { $day }
 it-ev-undone = Taken out again with its file, { $n }
 it-ev-was = There were { $n }
 it-ev-file = From the file { $file }
@@ -2656,6 +2642,14 @@ apl-by-without = Added by { $name }, without the form
 mw-next = Session { $n } { $day }
 mw-accepted = { $accepted } accepted of { $all }
 mw-applications = Applications
+mw-n-groups = { $n ->
+    [one] 1 group
+   *[other] { $n } groups
+}
+mw-n-instructors = { $n ->
+    [one] 1 instructor
+   *[other] { $n } instructors
+}
 mw-applied = { $n }
 mw-n-accepted = { $n } accepted
 mw-n-waiting = { $n } on the waiting list
@@ -2776,7 +2770,7 @@ rs-declined-words-few = We couldn’t take you this time. The next workshops app
 apl-add-condition = Add a condition
 
 # P2.05 Groups and teams
-gr-title = Groups
+gr-title = Groups and instructors
 gr-teams = Teams
 gr-teams-of = Group { $name }, teams
 gr-group = Group { $name }
@@ -3121,8 +3115,6 @@ rm-sheet = Reminder
 rm-sheet-error = The reminder didn’t load
 rm-title-at = { $name }, { $day } at { $time }
 rm-in = Session { $n } in { $room }.
-rm-coming = I’ll be there
-rm-cant = I can’t come
 rm-note = Note for the organisers, optional
 rm-thanks = Thanks. The organisers see you’re coming.
 rm-sorry = Thanks. The organisers see you can’t come.
@@ -3339,9 +3331,6 @@ tt-options = Options
 tt-loading = The timetables are loading
 tt-error = The timetables didn’t load
 tt-blocked = Timetables aren’t yours
-tt-groups = { $level }, groups { $first } to { $last }
-tt-groups-named = { $level }, { $first } to { $last }
-tt-every-group = Every group uploaded
 tt-not-yet = Not added yet
 tt-no-groups = No levels yet
 tt-no-groups-body = Timetables follow the levels and groups in People, Profile questions.
@@ -3414,6 +3403,51 @@ tt-this-week = This week is
 tt-odd = Odd
 tt-even = Even
 tt-counted = The other weeks are counted from it.
+tt-level-none = No groups yet
+tt-level-none-body = Everyone in { $level } has the same timetable. Once it has groups, people say which one is theirs in their profile.
+tt-level-none-read = Everyone in { $level } has the same timetable.
+tt-level-filled = 
+    { $all ->
+        [one] { $n } of 1 group filled
+       *[other] { $n } of { $all } groups filled
+    }
+tt-group-n = Group { $group }
+tt-everyone-in = Everyone in { $level }
+tt-sessions = 
+    { $n ->
+        [one] { $n } session
+       *[other] { $n } sessions
+    }
+tt-people = 
+    { $n ->
+        [0] nobody yet
+        [one] { $n } person
+       *[other] { $n } people
+    }
+tt-no-sessions = no sessions
+tt-edit-groups = Edit the groups
+tt-add-groups = Add groups
+tt-groups-of = Groups of { $level }
+tt-groups-same = People choose from the same list in their profile.
+tt-add-group = Add a group
+tt-group-new = New
+tt-group-name = Name the group
+tt-name-taken = Another group has this name
+tt-name-long = 40 letters at most
+tt-remove-group = Remove { $name }
+tt-remove-people = { $people } in { $name }. They will be asked for their group again.
+tt-remove-sessions = The timetable of { $name } goes with it, { $sessions }.
+tt-remove-both = { $people } in { $name }, and { $sessions }. They will be asked for their group again, and its timetable goes.
+tt-remove-it = Remove it
+tt-keep-it = Keep it
+tt-groups-moved = The groups changed meanwhile, or people joined one you remove. Close this and open it again.
+tt-groups-leave = Leave without saving the groups?
+tt-groups-stay = Keep editing
+tt-who-changes = Who can change it
+tt-who-group = Only the timetable of { $name }, for people without the power.
+tt-who-level = Every group of { $level }, for people without the power.
+tt-who-inherited = Already for all of { $level }: { $names }.
+tt-who-failed = Who can change it didn’t load. Try again. Error { $code }
 
 # P7.10 My schedule
 sch-title = My schedule
@@ -3448,6 +3482,24 @@ sch-not-saved = Not saved.
 sch-again = Try again
 sch-loading = Your schedule is loading
 sch-error = Your schedule didn’t load
+sch-my-time = A time of mine
+sch-add-subject = A subject from another group
+sch-add-subject-body = For a subject you repeat, or take with another group. Only your week changes.
+sch-changed = What I changed
+sch-level = Level
+sch-group = Group
+sch-meets = At the same time as { $names }
+sch-all-added = Every subject of { $name } is in your week
+sch-with = With { $name }
+sch-take-for-good = Take { $name } out for good
+sch-taken = { $name } is out of your week.
+sch-is-out = Taken out of your week
+sch-is-from = From { $name }
+sch-put-back = Put back
+sch-take-out = Take out
+sch-not-changed = Not changed. Try again. Error { $code }
+sch-subjects-loading = The subjects are loading
+sch-subjects-error = The subjects didn’t load
 
 # P7.11 Who’s free
 free-title = Who’s free
@@ -3533,32 +3585,9 @@ inbox-older = Show older notes
 inbox-older-error = The older notes didn’t load. Try again. Error { $code }
 inbox-yesterday = Yesterday
 inbox-from = From { $name }
-inbox-says = { $name }: { $what }
 inbox-open-workshop = Open the workshop
 inbox-open-status = See your application
-inbox-title = You’re now { $titles }
-inbox-title-in = You’re now { $titles } in { $workshop }
-inbox-powers = You have new powers
-inbox-powers-in = You have new powers in { $workshop }
-inbox-powers-body = What they open is under Manage.
-inbox-stars = { $n ->
-    [one] You got a star
-   *[other] You got { $n } stars
-}
-inbox-stars-body = Everyone sees them on your public profile.
-inbox-ticket = Your ticket for { $workshop }
-inbox-handover = Handover { $year }
-inbox-handover-on = Handover on { $day }
-inbox-handover-body = Titles and their powers move to the new people that day.
-inbox-handover-cancelled = The handover is cancelled
-inbox-handover-cancelled-body = Everyone keeps their titles for now.
-inbox-handover-done = The { $year } board has started
-inbox-handover-done-body = Titles and their powers are with the new people.
-inbox-unknown = A note this version can’t show
-inbox-unknown-body = Update the app to read it.
-inbox-reminder = Reminder: { $what }
 inbox-open-answer = Say if you’re coming
-inbox-seat-freed = Your seat in { $workshop } was freed
 
 # P9.04 to P9.07 and P9.09: loans.
 ln-lend-n = Lend { $n }
@@ -3603,7 +3632,6 @@ ln-lent-on-for = Lent { $day } for { $what }
 ln-n-lent = { $n ->
    *[other] { $n } lent
   }
-ln-condition = Condition
 ln-stay = { $n ->
     [one] { $items } stays with { $who }.
    *[other] { $items } stay with { $who }.
@@ -3696,10 +3724,7 @@ ln-link-body = These loans go to { $who }’s account, and the phone number writ
 ln-link-go = Link
 ln-link-nobody = No account called { $q }
 ln-linked = Linked. These loans are in { $who }’s account now.
-ln-r-club = Wameedh, logistics
 ln-r-title = Loan receipt
-ln-r-team = { $team }: { $names }
-ln-r-lent = Lent { $day } by { $by }
 ln-r-since = Since
 ln-r-by = Lent by
 ln-r-by-name = By { $by }
@@ -3712,6 +3737,34 @@ ln-mine = My loans
 ln-with = With { $team }
 ln-mine-none = Nothing borrowed
 ln-mine-none-body = What you borrow from the club shows here.
+ln-happened = Something happened
+ln-fine-of = Came back fine, out of { $n }
+ln-broken-back = Came back broken
+ln-gone = Won’t come back
+ln-what-happened = What happened
+ln-take-back-item = Take back { $name }
+ln-take-back-pardon = Take back { $n }, pardon { $gone }
+ln-wrote-off-too = Wrote off { $n }.
+ln-moved-broken = Broken: { $items }
+ln-moved-corrected = Corrected the take back of { $day }. Still out: { $items }
+ln-correct = Correct
+ln-correct-title = How many really came back?
+ln-marked-by = Marked by { $by }
+ln-marked = { $n } marked as back
+ln-cant-correct = Not in the cabinet any more: lent again or written off. This can’t be corrected.
+ln-only-correct = Only { $n } can be corrected. The rest isn’t in the cabinet any more.
+ln-with-again = { $n ->
+    [one] { $items } is with { $who } again.
+   *[other] { $items } are with { $who } again.
+  }
+ln-corrected-said = Corrected. { $n } with { $who } again.
+ln-lent-day = Lent on
+ln-today = Today
+ln-back-early = Can’t be before the day lent
+ln-add-items = Add items
+ln-find-item = Name or code
+ln-none-in = none in the cabinet
+ln-r-item = Item
 ln-lend-something = Lend from the inventory
 
 # New group, and Export to PDF

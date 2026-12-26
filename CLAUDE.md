@@ -33,7 +33,7 @@ You are working with abdallah on **Wameedh**, the app of the Wameedh Scientific 
 - `docs/decisions/2026-12-07-design-review-p0-p1.md`: every design decision R1 onward, with dates and abdallah's words. `docs/screen-map.md`, `docs/states-audit.md`, `docs/error-codes.md`, `docs/not-yet-tackled.txt` complete the plan.
 
 ## How we work (decided, don't change)
-1. **Order: planning → refinement → design in Figma → build decisions → build.** Design signed off 9 Dec, build decisions made 10 and 11 Dec; we are building, phase by phase (order since 21 Dec: 0, 1, 5, 7, 9, 2, 3, 4, 8, 6), each phase signed off by abdallah on a pre-release build.
+1. **Order: planning → refinement → design in Figma → build decisions → build.** Design signed off 9 Dec, build decisions made 10 and 11 Dec; we are building, phase by phase (order since 21 Dec: 0, 1, 5, 7, 9, 2, 3, 4, 8, 6; **phase 6 starts only once abdallah says so explicitly**, 25 Dec), each phase signed off by abdallah on a pre-release build.
 2. **Quality over token savings.** Never cut corners to save tokens. Only save by avoiding waste (reading the same thing twice, duplicate work).
 3. **One thing at a time.** New ideas mid-work go on a list for the next phase. Write down each decision with its reason.
 4. **Nothing that can't be undone without abdallah's yes:** production database, releases, messages to members, anything paid.

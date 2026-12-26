@@ -137,6 +137,8 @@ pub enum Happened {
     Lent,
     Back,
     Pardoned,
+    /// Fewer came back than was marked: these are still out.
+    Corrected,
     /// What a file added was taken back (P9.10).
     Undone,
 }
@@ -160,6 +162,9 @@ pub struct Event {
     /// The file it came from (P9.10).
     #[serde(default)]
     pub file: Option<String>,
+    /// Of a correction: the day of the take back it corrects.
+    #[serde(default)]
+    pub of: Option<String>,
     /// "2026-12-12".
     pub on: String,
 }

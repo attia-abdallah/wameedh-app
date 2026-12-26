@@ -28,6 +28,9 @@ pub struct MyPowers {
     /// Reads or writes a group of contacts, or was shared one: Contacts shows, power or not.
     #[serde(default)]
     pub contacts: bool,
+    /// Changes some of the timetables: Timetables shows, power or not.
+    #[serde(default)]
+    pub timetables: bool,
     /// Powers held for some workshop only: what they open shows too, with that workshop in it.
     #[serde(default)]
     pub some: Vec<String>,
@@ -61,6 +64,7 @@ impl MyPowers {
         self.app_admin
             || self.asked
             || self.contacts
+            || self.timetables
             || !self.some.is_empty()
             || self.powers.values().any(|p| p.view || p.edit)
     }

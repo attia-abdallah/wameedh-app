@@ -130,8 +130,8 @@ pub fn store_inventory_grid(grid: bool) {
     }
 }
 
-/// P0.20 notification choices, kept on this device until push arrives (phase 2), when
-/// they move to the account. All on by default, as in Figma.
+/// P0.20 the account's notification choices as this device last knew them, to show before
+/// they are read. All on by default, as in Figma.
 pub fn notify(kind: &str) -> bool {
     storage()
         .and_then(|s| s.get_item(&format!("wameedh.notify.{kind}")).ok().flatten())

@@ -3,10 +3,9 @@
 //!
 //! Nothing here touches the network or the screen.
 
-pub mod date;
 pub mod error;
 pub mod id;
-pub mod lang;
 
 pub use error::ErrorCode;
-pub use lang::{Dir, Lang};
+// Shared with the server functions, which can only see their own folder (server/words).
+pub use wameedh_words::{Dir, Lang, date, lang};
