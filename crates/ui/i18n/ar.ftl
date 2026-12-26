@@ -4066,3 +4066,47 @@ own-answer = الإجابة
 own-choices = الاختيارات
 own-choice-n = الاختيار { $n }
 own-choice-add = أضف اختيارًا
+
+# The formatted text editor, and a session's text and files
+rt-bullets = قائمة منقّطة
+rt-numbers = قائمة مرقّمة
+rt-picture = صورة
+rt-video = فيديو
+rt-table = جدول
+rt-code = شيفرة
+rt-add = أضف
+rt-add-row = أضف سطرًا
+rt-add-column = أضف عمودًا
+rt-remove-table = احذف الجدول
+rt-remove-picture = احذف الصورة
+rt-remove-video = احذف الفيديو
+rt-caption = التعليق
+rt-add-picture = أضف صورة
+rt-picture-kinds = JPG أو PNG أو WebP أو GIF. يبقى GIF متحركًا.
+rt-from-phone = من هاتفك
+rt-from-pc = من حاسوبك
+rt-from-link = من رابط
+rt-add-table = أضف جدولًا
+rt-rows = الصفوف
+rt-columns = الأعمدة
+rt-sending = يُرسَل، { $n }%
+rt-this-picture = هذه الصورة
+rt-not-read = تعذّرت قراءة { $name }. استعمل JPG أو PNG أو WebP أو GIF. الخطأ F-415
+rt-too-big = حجم { $name } هو { $size }. الحد { $limit }. شارك رابط Drive بدلًا منه. الخطأ F-413
+rt-picture-big = حجم { $name } كبير جدًا. استعمل ملفًا أصغر. الخطأ F-413
+rt-no-picture = لا توجد صورة في هذا الرابط. الخطأ F-404
+rt-not-sent = لم يُضَف { $name }. تحقق من اتصالك وأضفه من جديد. الخطأ { $code }
+rt-link-wrong = اكتب عنوان موقع أو بريدًا إلكترونيًا
+rt-picture-lost = لم تُحمَّل هذه الصورة
+rt-newer = كُتب بإصدار أحدث من التطبيق. حدّث تطبيقك لتعديله.
+sf-attach = أرفق ملفًا أو رابط GitHub
+sf-file-kind = ملف { $kind }
+sf-not-sent = لم يُرسَل { $name }. تحقق من اتصالك وأرفقه من جديد. الخطأ { $code }
+sf-row-not-sent = لم يُرسَل
+sf-take-off = احذف { $name }
+sf-pages = { $n ->
+    [one] صفحة واحدة
+    [two] صفحتان
+    [few] { $n } صفحات
+   *[other] { $n } صفحة
+}

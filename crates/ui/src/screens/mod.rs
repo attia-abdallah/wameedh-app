@@ -104,6 +104,7 @@ pub mod scanner;
 pub mod schedule;
 pub mod search;
 pub mod seats;
+pub mod session_files;
 pub mod sessions;
 pub mod settings;
 pub mod shell;

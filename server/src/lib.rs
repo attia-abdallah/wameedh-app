@@ -21,6 +21,7 @@ pub mod papers;
 pub mod photo;
 pub mod question;
 pub mod recover;
+pub mod sessions;
 pub mod workshop;
 
 use http_body_util::BodyExt;

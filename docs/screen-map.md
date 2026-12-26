@@ -160,7 +160,7 @@ The vision's phase table doesn't place the attendee screens (home, workshop page
 | P1.12 | Workshop editor | O | Edit | Parts with filled / missing; each missing part is a preparation ticket for the right power; who can see the draft |
 | P1.13 | Basics | O | Edit, media, learning | Name, one-line summary, description, cover, background artwork |
 | P1.14 | Audience | O | Edit | Who can see and who can apply, with the audience rule editor (P0.43): public, anyone with an account, members only, set list, or conditions on profile answers |
-| P1.15 | Sessions and rooms | O | Edit | Default room; session list; session editor (title, date, start, end, room override, content, things to prepare, files) |
+| P1.15 | Sessions and rooms | O | Edit | Default room; session list; session editor (title, date, start, end, room override, things to prepare, its text in the formatted text editor, files and links; built 26 Dec). Session content opens the same page: who was only asked for the content changes the text and files alone |
 | P1.16 | Date and time picker | O | Edit | Calendar + clock with the faint start time while picking the end; 2 variants to judge (experimental) |
 | P1.17 | Groups | O | Edit | Groups with their room and, rarely, their own times |
 | P1.18 | Seats and closing | O | Edit | Seat count, private (default) / public; the 5 closing options |

@@ -84,7 +84,7 @@ R15 replaces §16.7: a section with no power is hidden. The "no power" state is 
 | P1.12 Workshop editor | full | ✓ loading, not saved, all parts filled; phone loading, error |
 | P1.13 Basics | full | ✓ saving, saved, not saved, offline (cover upload states: P1.24) |
 | P1.14 Audience | full | ✓ nobody matches, saving, not saved |
-| P1.15 Sessions and rooms | full | ✓ empty, delete, saving, not saved; session editor: room taken, end before start, saving |
+| P1.15 Sessions and rooms | full | ✓ empty, delete, saving, not saved; session editor: room taken, end before start, saving; drawn 26 Dec: no text and no files, text and files, bold, a link in the text, a file being sent, not sent (F-500), too big (F-413) |
 | P1.16 Date and time | A, B (EN Night) | ✓ A end before start; A and B in all versions |
 | P1.17 Groups | full | ✓ delete, saving, not saved (empty n/a: always one group) |
 | P1.18 Seats and closing | full | ✓ no seats, fewer than accepted, saving, not saved |
@@ -197,7 +197,7 @@ New error code: G-502, an outside service (Discord, Instagram, Telegram, GitHub,
 
 Editors are flexible (R78): Add a part on P1.12, P1.15 session editor, P6.05, P6.06 editor, P6.10, P6.21; the menu and a removable fact drawn in P6.05. P4.09 already adds zones.
 
-Formatted text (R69): one field with bold, italic, underline, link and, where allowed, video; drawn in P6.17, P6.21 and P0.46 (Formatted text helper `rtf` in the P6 kit). **9 Dec (R136):** adds bulleted and numbered lists, pictures (JPG, PNG, WebP, GIF), tables; drawn on page 2 Patterns, section "Formatted text: lists, tables, pictures": lists, table and picture, add a picture, a GIF, add a table, editing a table, a link, picture not read (F-415).
+Formatted text (R69): one field with bold, italic, underline, link and, where allowed, video; drawn in P6.17, P6.21 and P0.46 (Formatted text helper `rtf` in the P6 kit). **9 Dec (R136):** adds bulleted and numbered lists, pictures (JPG, PNG, WebP, GIF), tables; drawn on page 2 Patterns, section "Formatted text: lists, tables, pictures": lists, table and picture, add a picture, a GIF, add a table, editing a table, a link, picture not read (F-415). **26 Dec:** code (R34, always left to right, Copy for readers) joins the tools. Built once, `controls/rich_text.rs` (the editor), `rich_read.rs` (the reader) and `rich_dom.rs` (blocks to nodes and back); saved as blocks, `wameedh_supa::text`, which the database checks (`app.valid_blocks`). Not drawn, built the way a table's actions are: a chosen picture's Caption box and Remove the picture; a video in the text; the address box after From a link.
 
 ## P7 Operations (drawn 8 Dec 2026, all four versions)
 

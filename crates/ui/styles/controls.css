@@ -658,3 +658,63 @@ input.field-input, textarea.field-input { unicode-bidi: plaintext; }
 .own-choices > .btn { align-self: flex-start; }
 .own-choice { display: grid; grid-template-columns: minmax(0, 1fr) 48px; gap: var(--space-8); align-items: center; }
 .own-choice .field-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Formatted text (Patterns 406:34859): the one editor of long texts and its reader. The box
+   and the letter tools began with P0.46 (`.rt-*` in screens.css). */
+.rt > .field-label { margin: 0; }
+.rt .rt-tool { flex: 0 1 32px; min-inline-size: 28px; transition: background-color var(--t-micro); }
+.rt .rt-tool.rt-b { font-weight: 500; }
+.rt .rt-tool.rt-i { font-weight: 400; }
+.rt .rt-tool.rt-icon { flex-basis: 34px; block-size: 34px; }
+.rt .rt-tool.rt-mono { flex-basis: 33px; font: 500 14px/24px var(--f-code); }
+.rt .rt-tool.rt-on { background: var(--raised); border-radius: var(--radius-chip); }
+.rt .rt-tool:disabled { color: var(--muted); cursor: default; background: none; }
+.rt-off .rt-tools { display: none; }
+.rt .rt-text { min-block-size: 48px; }
+/* Nothing written yet: room that says a text goes here. */
+.rt .rt-text:has(> p:only-child > br:only-child) { min-block-size: 120px; }
+.rt-text > * { margin: 0; }
+.rt .rt-text > * + *, .rt-read > * + * { margin-block-start: var(--space-12); }
+.rt .rt-text a, .rt-read a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.rt-text :is(ul, ol) { list-style: none; padding: 0; counter-reset: rt; display: flex; flex-direction: column; gap: var(--space-8); }
+.rt-text li { position: relative; padding-inline-start: var(--space-24); counter-increment: rt; }
+.rt-text li::before { position: absolute; inset-inline-start: 0; color: var(--copy); }
+.rt-text ol > li::before { content: counter(rt) "."; }
+.rt-text ul > li::before { content: ""; inline-size: 5px; block-size: 5px; margin-block-start: 10px; border-radius: 50%; background: var(--copy); }
+/* A line kept for what comes after a table or a picture: there while somebody writes. */
+.rt-text > p[data-end] { display: none; }
+.rt-box:focus-within .rt-text > p[data-end], .rt-text > p[data-end]:only-child { display: block; }
+.rt-code { padding: var(--space-12); border-radius: var(--radius-chip); background: var(--page); color: var(--ink); font-size: 14px; line-height: 22px; font-weight: 400; direction: ltr; text-align: left; white-space: pre; overflow-x: auto; tab-size: 4; }
+.rt-code-box { display: flex; align-items: flex-start; gap: var(--space-12); padding: var(--space-12); border: 1px solid var(--hairline); border-radius: var(--radius-chip); background: var(--surface); }
+.rt-code-box .rt-code { flex: 1; min-inline-size: 0; margin: 0; padding: 0; background: none; border-radius: 0; }
+.rt-code:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.rt-text .rt-code:focus-visible { outline: none; }
+.rt-code-box .rt-code:focus-visible { outline: 2px solid var(--accent); }
+.rt-copy { position: relative; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.rt-copy::before { content: ""; position: absolute; inset: -12px; }
+.rt-copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
+.rt-table { inline-size: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; border: 1px solid var(--stroke); border-radius: var(--radius-chip); color: var(--ink); overflow: hidden; }
+.rt-table :is(td, th) { padding: var(--space-8); font-weight: 400; text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+.rt-table tr + tr > td, .rt-table tbody > tr:first-child:not(:only-child) + tr > td, .rt-table thead + tbody > tr > td { border-block-start: 1px solid var(--hairline); }
+.rt-table th, .rt-text:not(.rt-read) .rt-table tr:first-child > td { background: var(--raised); font-weight: 500; }
+.rt-table td[data-here] { outline: 2px solid var(--accent); outline-offset: -2px; }
+.rt-figure { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-12); }
+.rt-figure img, .rt-shown { display: block; inline-size: 100%; border-radius: var(--radius-chip); }
+.rt-shown.sk { aspect-ratio: 16 / 9; }
+.rt-shown img { block-size: auto; }
+.rt-figure img:not([src]) { display: block; aspect-ratio: 16 / 9; background: var(--raised); }
+.rt-figure:has(.rt-lost) img { display: none; }
+.rt-lost { display: flex; align-items: center; gap: var(--space-8); color: var(--copy); }
+.rt-film { display: grid; place-items: center; inline-size: 100%; block-size: 96px; border-radius: var(--radius-chip); background: var(--raised); color: var(--copy); }
+.rt-video { position: relative; inline-size: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius-chip); overflow: hidden; background: var(--raised); }
+.rt-gif { padding: 2px var(--space-8); border-radius: var(--radius-tag); background: var(--page); color: var(--ink); font: 400 12px/16px var(--f-code); }
+.rt-read .rt-gif { background: var(--surface); }
+.rt-figure figcaption { color: var(--muted); }
+.rt-figure figcaption:empty { display: none; }
+.rt-figure[data-here], .rt-figure:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-chip); }
+.rt-actions { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); padding: 0 var(--space-12) var(--space-12); }
+.rt-size { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-12); }
+.rt-link .field-input { direction: ltr; }
+[dir="rtl"] .rt-link .field-input { text-align: right; }
+.rt-text.rt-read { padding: 0; min-block-size: 0; }
+.rt .rt-text :is(p, div), .rt-text.rt-read p { color: inherit; }

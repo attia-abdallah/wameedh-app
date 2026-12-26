@@ -14,14 +14,16 @@ Wameedh app/
       Artwork.{ext}, Artwork-1280.jpg          P1.13 its picture and the copy the app shows (23 Dec)
       Form/{question}.{ext}                    P1.20 a Picture or GIF shown in the form
       Sessions/Session {n}/{file name}         P1.15 session files, the uploader's name kept
+      In a text-1600.jpg                       P1.15 the copy shown of a picture in a session's text
       Applications/{person} - {question}.{ext} P1.04 files answered in the form
   Contacts/{file name}                         P7.06 files added to a contact, the uploader's name kept (24 Dec)
 ```
 
 Workshop folders carry `appProperties` (`workshop`); the server finds a folder by that
 id, never by its name, so renaming a workshop only renames its folder. Session files keep
-the name they were uploaded with (people look for "Datasheet STM32.pdf"), with " (2)" added
-when two share a name. Application files are named by the server; only the workshop's
+the name they were uploaded with (people look for "Datasheet STM32.pdf"); two may share
+one, the app tells them apart by their ids. One taken off its session, or sent and never
+saved with one, goes to the trash (26 Dec). Application files are named by the server; only the workshop's
 team and whoever holds the workshops power open them, through the app.
 
 Each file carries `appProperties` (`person`, `purpose`), which the server checks before

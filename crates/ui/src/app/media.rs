@@ -471,7 +471,7 @@ pub fn start(
         url: Callback::new(
             move |(id, done): (String, Callback<Result<String, wameedh_core::ErrorCode>>)| {
                 leptos::task::spawn_local(async move {
-                    done.run(match account.server() {
+                    done.try_run(match account.server() {
                         Ok((supa, s)) => supa.media_original(&s, &id).await,
                         Err(code) => Err(code),
                     });
@@ -644,7 +644,7 @@ pub fn start(
                 if got.is_ok() && account.powers.with_untracked(|p| p.sees("pictures")) {
                     fetch_pi(id);
                 }
-                done.run(got);
+                done.try_run(got);
             });
         }),
         finder: tg_finder,
@@ -668,7 +668,7 @@ pub fn start(
                             fetch_pi(item);
                             load_np();
                         }
-                        done.run(got);
+                        done.try_run(got);
                     });
                 },
             ),

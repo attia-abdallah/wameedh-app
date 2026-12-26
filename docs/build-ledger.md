@@ -443,7 +443,7 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.15 Sessions and rooms | delete session | phone, pc | 140:12209 / 453:10900 | yes | 22 Dec: `#ws-delete`. "The 23 accepted people get a note in Inbox" joins with Inbox (P2.14) |
 | P1.15 Sessions and rooms | saving | phone, pc | 140:12237 / 453:11160 | yes | 22 Dec: `#ws-saving` |
 | P1.15 Sessions and rooms | error, not saved | phone, pc | 140:12289 / 453:11409 | yes | 22 Dec: `#ws-notsaved` |
-| P1.15 Session editor | full | phone, pc | 58:3692 / 453:10378 | yes | 22 Dec: `#wse-full`. The room is typed (759:4689); "Add a part" and the Drive files join with session content and uploads (P1.24) |
+| P1.15 Session editor | full | phone, pc | 58:3692 / 453:10378 | yes | 22 Dec: `#wse-full`. The room is typed (759:4689). 26 Dec: its text and files are here (rows below); "Add a part" isn't yet |
 | P1.15 Session editor | room taken | phone, pc | 140:12345 / 453:11662 | yes | 22 Dec: `#wse-taken` |
 | P1.15 Session editor | end before start | phone, pc | 140:12413 / 453:11936 | yes | 22 Dec: `#wse-endbefore` |
 | P1.15 Session editor | last day | pc | 829:515 | yes | 17 Dec: `#wse-full`. Last day after Date, Start, End; its own calendar with the first day faint; picking the first day again makes it one day. Over several days the end time is on the last day, so it may be before the start. Phone puts the four boxes two by two (no phone frame drawn yet) |
@@ -456,6 +456,21 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.17 Groups | saving | phone, pc | 140:12690 / 453:25182 | yes | 22 Dec: saves with the sessions: `#ws-saving` |
 | P1.17 Groups | error, not saved | phone, pc | 140:12730 / 453:25413 | yes | 22 Dec: saves with the sessions: `#ws-notsaved` |
 | P1.15 Sessions and rooms | with groups (16 Dec redraw) | pc | 758:1157 | yes | 16 Dec: `#ws-groups` (pc, phone, ar); phone and Arabic frames still to draw |
+| P1.15 Session editor | no text, no files | phone, pc | 1238:58375 / 1238:60415 | yes | 26 Dec: `#wse-text` |
+| P1.15 Session editor | text and files | phone, pc | 1238:58488 / 1238:60682 | yes | 26 Dec: `#wse-full` |
+| P1.15 Session editor | bold | phone, pc | 1238:58634 / 1238:60982 | yes | 26 Dec: `#wse-bold` |
+| P1.15 Session editor | a link in the text | phone, pc | 1238:58780 / 1238:61282 | yes | 26 Dec: `#wse-link` |
+| P1.15 Session editor | a file being sent | phone, pc | 1238:58933 / 1238:61589 | yes | 26 Dec: `#wse-sending` |
+| P1.15 Session editor | a file not sent | phone, pc | 1238:59085 / 1238:61895 | yes | 26 Dec: `#wse-notsent` |
+| P1.15 Session editor | a file too big | phone, pc | 1238:59243 / 1238:62207 | yes | 26 Dec: `#wse-toobig` |
+| Formatted text | lists, a table and a picture | phone | 406:34860 | yes | 26 Dec: `#rt-lists` |
+| Formatted text | add a picture | phone | 406:34933 | partly | 26 Dec: `#rt-addpicture`. From Media waits for its picker, which isn't drawn |
+| Formatted text | a GIF in the text | phone | 406:35007 | yes | 26 Dec: `#rt-gif` |
+| Formatted text | add a table | phone | 406:35056 | yes | 26 Dec: `#rt-addtable` |
+| Formatted text | editing a table | phone | 406:35118 | yes | 26 Dec: `#rt-table`. While somebody writes there is an empty line under the table: without it nothing could be written after it |
+| Formatted text | a link | phone | 406:35186 | yes | 26 Dec: `#rt-link` |
+| Formatted text | picture not read | phone | 406:35236 | yes | 26 Dec: `#rt-notread` |
+| P3.07 Session | formatted text, as readers see it | phone, pc | 1238:65035 / 1238:65161 | partly | 26 Dec: the text alone, `#rt-read`; the rest of the page comes with the learning space |
 | P1.15 Session editor | typing a room | pc | 759:4689 | yes | 16 Dec: `#wse-room` |
 | P1.16 Date and time | clock, end with start faint | phone, pc | 756:203 / 861:95964 | yes | 16 Dec: `#wdt-full`; PC drawn 22 Dec |
 | P1.17 Group editor | same times / own times | pc | 758:868 | yes | 16 Dec: `#ws-group`, `#ws-groupown`; instructor per group waits for P2.13 |

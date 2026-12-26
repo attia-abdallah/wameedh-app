@@ -227,7 +227,7 @@ pub async fn from_link(
 }
 
 /// The bytes at a public address: https only, 25 MB at most, never this network's own.
-async fn fetch(url: &str) -> Result<Vec<u8>, Fail> {
+pub(crate) async fn fetch(url: &str) -> Result<Vec<u8>, Fail> {
     let first = shared_file(reqwest::Url::parse(url).map_err(|_| BAD_REQUEST)?);
     if !public(&first) {
         return Err(BAD_REQUEST);

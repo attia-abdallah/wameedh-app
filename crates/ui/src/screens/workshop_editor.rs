@@ -13,7 +13,7 @@
 //! 453:2099). Figma's older stacked form was redrawn as the P0.43 editor first (16 Dec).
 //!
 //! The application form (P1.19) opens as its own page, on PC too: Figma draws it with its
-//! own panel beside. Content and instructors show what they hold but don't open yet. Preview
+//! own panel beside. Instructors show what they hold but don't open yet. Preview
 //! and Publish come with P1.23; a missing part names its preparation ticket once tickets
 //! exist (P1.22).
 
@@ -256,7 +256,7 @@ pub fn opening(part: &str) -> Option<&'static str> {
 fn opens(part: &str) -> bool {
     matches!(
         part,
-        "basics" | "artwork" | "audience" | "sessions" | "seats" | "form"
+        "basics" | "artwork" | "audience" | "sessions" | "seats" | "form" | "content"
     )
 }
 
@@ -389,8 +389,10 @@ pub fn WorkshopEditor(
                     on_back=Callback::new(move |_| part.set(None)) />
             }
             .into_any(),
-            Some("sessions") => view! {
+            // The content is written in the sessions themselves.
+            Some("sessions" | "content") => view! {
                 <crate::screens::sessions::Sessions form=sessions phone=phone can_edit=e.may_edit("sessions")
+                    can_content=e.may_edit("content") || e.may_edit("sessions")
                     on_save=on_save_sessions on_save_session=on_save_session on_delete=on_delete_session
                     on_save_group=on_save_group on_delete_group=on_delete_group
                     on_back=Callback::new(move |_| part.set(None)) />

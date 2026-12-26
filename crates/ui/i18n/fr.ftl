@@ -4022,3 +4022,45 @@ own-answer = Réponse
 own-choices = Choix
 own-choice-n = Choix { $n }
 own-choice-add = Ajouter un choix
+
+# The formatted text editor, and a session's text and files
+rt-bullets = Liste à puces
+rt-numbers = Liste numérotée
+rt-picture = Image
+rt-video = Vidéo
+rt-table = Tableau
+rt-code = Code
+rt-add = Ajouter
+rt-add-row = Ajouter une ligne
+rt-add-column = Ajouter une colonne
+rt-remove-table = Retirer le tableau
+rt-remove-picture = Retirer l’image
+rt-remove-video = Retirer la vidéo
+rt-caption = Légende
+rt-add-picture = Ajouter une image
+rt-picture-kinds = JPG, PNG, WebP ou GIF. Un GIF reste animé.
+rt-from-phone = Depuis ton téléphone
+rt-from-pc = Depuis ton PC
+rt-from-link = Depuis un lien
+rt-add-table = Ajouter un tableau
+rt-rows = Lignes
+rt-columns = Colonnes
+rt-sending = Envoi, { $n } %
+rt-this-picture = Cette image
+rt-not-read = { $name } n’a pas pu être lu. Utilise JPG, PNG, WebP ou GIF. Erreur F-415
+rt-too-big = { $name } fait { $size }. La limite est de { $limit }. Partage plutôt un lien Drive. Erreur F-413
+rt-picture-big = { $name } : fichier trop lourd. Prends-en un plus léger. Erreur F-413
+rt-no-picture = Il n’y a pas d’image à ce lien. Erreur F-404
+rt-not-sent = { $name } n’a pas été ajouté. Vérifie ta connexion et ajoute-le encore. Erreur { $code }
+rt-link-wrong = Écris une adresse web ou un e-mail
+rt-picture-lost = Cette image n’a pas chargé
+rt-newer = Écrit avec une version plus récente de l’app. Mets la tienne à jour pour le modifier.
+sf-attach = Joindre un fichier ou un lien GitHub
+sf-file-kind = Fichier { $kind }
+sf-not-sent = { $name } n’a pas été envoyé. Vérifie ta connexion et joins-le encore. Erreur { $code }
+sf-row-not-sent = Pas envoyé
+sf-take-off = Retirer { $name }
+sf-pages = { $n ->
+    [one] { $n } page
+   *[other] { $n } pages
+}

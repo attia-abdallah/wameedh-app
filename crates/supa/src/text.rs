@@ -1,0 +1,290 @@
+//! Formatted text (R69, R136, R34): what the app's one text editor writes and its reader
+//! shows. It is a list of blocks, never HTML; the database keeps only the kinds below and
+//! safe links (`app.valid_blocks`). A kind a newer app added reads as `Unknown`: the reader
+//! leaves it out, and the editor doesn't open a text that has one, so nothing is lost.
+
+use serde::{Deserialize, Serialize};
+
+pub use crate::notify::Piece;
+
+/// What a stretch of text may hold in the database, its pieces together.
+pub const LONGEST: usize = 4000;
+/// What a piece of code may.
+pub const LONGEST_CODE: usize = 20_000;
+/// A table's most rows and columns.
+pub const ROWS: usize = 50;
+pub const COLUMNS: usize = 10;
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "k", rename_all = "lowercase")]
+pub enum Block {
+    /// A paragraph.
+    P { c: Vec<Piece> },
+    /// A bulleted list.
+    Ul { items: Vec<Vec<Piece>> },
+    /// A numbered one.
+    Ol { items: Vec<Vec<Piece>> },
+    /// Code, left to right in every language.
+    Code { t: String },
+    /// Rows of cells; the first row is the heads.
+    Table { rows: Vec<Vec<Vec<Piece>>> },
+    /// A picture or GIF by its file's id; `name` is its caption.
+    Picture {
+        file: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        name: Option<String>,
+        #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+        gif: bool,
+    },
+    /// A video by its file's id; `name` is its file's.
+    Video {
+        file: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        name: Option<String>,
+    },
+    #[serde(other)]
+    Unknown,
+}
+
+impl Block {
+    /// The file it shows.
+    pub fn file(&self) -> Option<&str> {
+        match self {
+            Block::Picture { file, .. } | Block::Video { file, .. } => Some(file),
+            _ => None,
+        }
+    }
+}
+
+/// A link a text may carry: https, http or mailto, as the database takes it.
+pub fn is_safe_link(href: &str) -> bool {
+    let rest = ["https://", "http://", "mailto:"]
+        .iter()
+        .find_map(|s| href.strip_prefix(s));
+    rest.is_some_and(|r| {
+        !r.is_empty() && !r.contains(|c: char| c.is_whitespace() || "\"<>".contains(c))
+    })
+}
+
+/// Neighbours with the same marks as one piece; no empty pieces, no blank at the end, and no
+/// link that isn't safe.
+pub fn tidy(pieces: Vec<Piece>) -> Vec<Piece> {
+    let mut out: Vec<Piece> = Vec::new();
+    for mut p in pieces.into_iter().filter(|p| !p.t.is_empty()) {
+        p.href = p.href.filter(|h| is_safe_link(h));
+        match out.last_mut() {
+            Some(last) if (last.b, last.i, last.u, &last.href) == (p.b, p.i, p.u, &p.href) => {
+                last.t.push_str(&p.t)
+            }
+            _ => out.push(p),
+        }
+    }
+    while let Some(last) = out.last_mut() {
+        let kept = last.t.trim_end_matches(['\n', ' ']).len();
+        if kept > 0 {
+            last.t.truncate(kept);
+            break;
+        }
+        out.pop();
+    }
+    out
+}
+
+/// Pieces cut where one stretch would be longer than the database keeps.
+fn fit(pieces: Vec<Piece>) -> Vec<Vec<Piece>> {
+    let mut out = vec![Vec::new()];
+    let mut room = LONGEST;
+    for p in pieces {
+        let mut left: Vec<char> = p.t.chars().collect();
+        while !left.is_empty() {
+            if room == 0 || out.last().is_some_and(|l| l.len() == 300) {
+                out.push(Vec::new());
+                room = LONGEST;
+            }
+            let rest = left.split_off(left.len().min(room));
+            room -= left.len();
+            if let Some(l) = out.last_mut() {
+                l.push(Piece {
+                    t: left.into_iter().collect(),
+                    ..p.clone()
+                });
+            }
+            left = rest;
+        }
+    }
+    out
+}
+
+/// A text ready to keep: no empty paragraph or list at its ends, none longer than the database
+/// takes. An empty line between two paragraphs stays.
+pub fn ready(blocks: Vec<Block>) -> Vec<Block> {
+    let items = |items: Vec<Vec<Piece>>| -> Vec<Vec<Piece>> {
+        items
+            .into_iter()
+            .flat_map(|i| fit(tidy(i)))
+            .filter(|i| !i.is_empty())
+            .take(200)
+            .collect()
+    };
+    let mut out: Vec<Block> = Vec::new();
+    for b in blocks {
+        match b {
+            Block::P { c } => {
+                for c in fit(tidy(c)) {
+                    if !(c.is_empty() && out.is_empty()) {
+                        out.push(Block::P { c });
+                    }
+                }
+            }
+            Block::Ul { items: i } => {
+                let i = items(i);
+                if !i.is_empty() {
+                    out.push(Block::Ul { items: i });
+                }
+            }
+            Block::Ol { items: i } => {
+                let i = items(i);
+                if !i.is_empty() {
+                    out.push(Block::Ol { items: i });
+                }
+            }
+            Block::Code { t } => {
+                let t: String = t.trim_end().chars().take(LONGEST_CODE).collect();
+                if !t.is_empty() {
+                    out.push(Block::Code { t });
+                }
+            }
+            Block::Table { mut rows } => {
+                let wide = rows.iter().map(Vec::len).max().unwrap_or(0).min(COLUMNS);
+                rows.truncate(ROWS);
+                for r in &mut rows {
+                    r.resize(wide, Vec::new());
+                    for c in r.iter_mut() {
+                        *c = fit(tidy(std::mem::take(c))).swap_remove(0);
+                    }
+                }
+                if rows.iter().flatten().any(|c| !c.is_empty()) {
+                    out.push(Block::Table { rows });
+                }
+            }
+            b => out.push(b),
+        }
+    }
+    while matches!(out.last(), Some(Block::P { c }) if c.is_empty()) {
+        out.pop();
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn p(t: &str) -> Piece {
+        Piece {
+            t: t.into(),
+            ..Piece::default()
+        }
+    }
+
+    #[test]
+    fn a_text_travels_as_blocks() {
+        let text = vec![
+            Block::P { c: vec![p("Hi")] },
+            Block::Picture {
+                file: "a".into(),
+                name: None,
+                gif: true,
+            },
+        ];
+        let v = serde_json::to_value(&text).unwrap();
+        assert_eq!(
+            v,
+            serde_json::json!([{"k":"p","c":[{"t":"Hi"}]},{"k":"picture","file":"a","gif":true}])
+        );
+        assert_eq!(serde_json::from_value::<Vec<Block>>(v).unwrap(), text);
+    }
+
+    #[test]
+    fn a_kind_nobody_knows_doesnt_stop_the_text() {
+        let v = serde_json::json!([{"k":"html","t":"<script>"},{"k":"p","c":[]}]);
+        let b: Vec<Block> = serde_json::from_value(v).unwrap();
+        assert_eq!(b, vec![Block::Unknown, Block::P { c: vec![] }]);
+    }
+
+    #[test]
+    fn only_web_addresses_and_emails_are_links() {
+        for yes in ["https://a.dz/b", "http://a.dz", "mailto:a@b.dz"] {
+            assert!(is_safe_link(yes), "{yes}");
+        }
+        for no in [
+            "javascript:alert(1)",
+            "data:text/html,x",
+            "https://",
+            "https://a b",
+            "https://a\"b",
+            " https://a.dz",
+        ] {
+            assert!(!is_safe_link(no), "{no}");
+        }
+        let bad = Piece {
+            href: Some("javascript:x".into()),
+            ..p("click")
+        };
+        assert_eq!(tidy(vec![p("a "), bad]), vec![p("a click")]);
+    }
+
+    #[test]
+    fn what_is_empty_isnt_kept() {
+        let empty = Block::P { c: vec![] };
+        let text = ready(vec![
+            empty.clone(),
+            Block::P { c: vec![p("a")] },
+            empty.clone(),
+            Block::P {
+                c: vec![p("b\n "), p("")],
+            },
+            Block::Ul {
+                items: vec![vec![p(" ")], vec![]],
+            },
+            Block::Code { t: "\n".into() },
+            Block::Table {
+                rows: vec![vec![vec![], vec![]]],
+            },
+            empty.clone(),
+        ]);
+        assert_eq!(
+            text,
+            vec![
+                Block::P { c: vec![p("a")] },
+                empty,
+                Block::P { c: vec![p("b")] }
+            ]
+        );
+    }
+
+    #[test]
+    fn a_table_is_as_wide_everywhere() {
+        let t = ready(vec![Block::Table {
+            rows: vec![vec![vec![p("Who")]], vec![vec![], vec![p("x")]]],
+        }]);
+        let Block::Table { rows } = &t[0] else {
+            panic!()
+        };
+        assert!(rows.iter().all(|r| r.len() == 2));
+    }
+
+    #[test]
+    fn a_very_long_paragraph_is_cut() {
+        let t = ready(vec![Block::P {
+            c: vec![p(&"é".repeat(LONGEST + 5))],
+        }]);
+        assert_eq!(t.len(), 2);
+        assert_eq!(
+            t[1],
+            Block::P {
+                c: vec![p("ééééé")]
+            }
+        );
+    }
+}

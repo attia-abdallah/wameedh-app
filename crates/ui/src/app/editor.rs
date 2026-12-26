@@ -28,6 +28,10 @@ pub struct Section {
     pub wm_screen: Screen,
 }
 
+/// What follows a save. Not a `Callback`: that one goes with the list whose button was
+/// pressed, and the list is drawn again before the save is over.
+type Done = Box<dyn FnOnce(Result<(), wameedh_core::ErrorCode>)>;
+
 pub fn start(
     nav: Nav,
     people: people::Section,
@@ -68,6 +72,7 @@ pub fn start(
     let seats = crate::screens::seats::SeatsForm::new();
     let form = crate::screens::form_builder::FormBuilder::new();
     super::form_pictures::start(nav, form, we_open);
+    super::session_files::start(nav, sessions, we_open);
     let publish = crate::screens::publish::PublishForm::new();
     let deleted_draft = RwSignal::new(None::<DeletedDraft>);
     // Who can fill the missing parts and who was asked; a failure just shows no tickets.
@@ -187,32 +192,31 @@ pub fn start(
     });
     // P1.15: the whole list is saved each time (the default room, the sessions in order);
     // the draft reloads so the parts list follows.
-    let save_sessions_list =
-        move |list: Vec<wameedh_supa::workshops::WorkshopSession>,
-              done: Callback<Result<(), wameedh_core::ErrorCode>>| {
-            let Some((id, _)) = we_open.get_untracked() else {
+    let save_sessions_list = move |list: Vec<wameedh_supa::workshops::WorkshopSession>,
+                                   done: Done| {
+        let Some((id, _)) = we_open.get_untracked() else {
+            return;
+        };
+        let room = sessions.default_room.get_untracked().trim().to_string();
+        leptos::task::spawn_local(async move {
+            let Ok((supa, s)) = account.server() else {
+                done(Err(wameedh_core::ErrorCode::D503));
                 return;
             };
-            let room = sessions.default_room.get_untracked().trim().to_string();
-            leptos::task::spawn_local(async move {
-                let Ok((supa, s)) = account.server() else {
-                    done.run(Err(wameedh_core::ErrorCode::D503));
-                    return;
-                };
-                let got = supa.save_workshop_sessions(&s, &id, &room, &list).await;
-                if got.is_ok()
-                    && let Ok(e) = supa.workshop_editor(&s, &id).await
-                {
-                    basics.fill(&e);
-                    sessions.fill(&e);
-                    we_state.set(WeState::Ready(Box::new(e)));
-                    if let Ok(rooms) = supa.known_rooms(&s).await {
-                        sessions.rooms.set(rooms);
-                    }
+            let got = supa.save_workshop_sessions(&s, &id, &room, &list).await;
+            if got.is_ok()
+                && let Ok(e) = supa.workshop_editor(&s, &id).await
+            {
+                basics.fill(&e);
+                sessions.fill(&e);
+                we_state.set(WeState::Ready(Box::new(e)));
+                if let Ok(rooms) = supa.known_rooms(&s).await {
+                    sessions.rooms.set(rooms);
                 }
-                done.run(got);
-            });
-        };
+            }
+            done(got);
+        });
+    };
     let save_sessions = Callback::new(move |_| {
         use crate::screens::sessions::ListState;
         if sessions.state.get_untracked() == ListState::Saving {
@@ -220,8 +224,8 @@ pub fn start(
         }
         sessions.state.set(ListState::Saving);
         save_sessions_list(
-            sessions.sessions.get_untracked(),
-            Callback::new(move |got: Result<(), wameedh_core::ErrorCode>| {
+            sessions.bare(),
+            Box::new(move |got: Result<(), wameedh_core::ErrorCode>| {
                 sessions.state.set(match got {
                     Ok(()) => ListState::Idle,
                     Err(code) => ListState::Failed(code),
@@ -238,6 +242,29 @@ pub fn start(
         };
         sessions.edit_state.set(EditState::Saving);
         let edited = sessions.edited();
+        // Asked for the session content alone: only that is saved.
+        let whole =
+            we_state.with_untracked(|s| matches!(s, WeState::Ready(e) if e.may_edit("sessions")));
+        if !whole {
+            leptos::task::spawn_local(async move {
+                let got = async {
+                    let (supa, s) = account.server()?;
+                    supa.save_session_content(&s, &id, &edited.id, &edited.body, &edited.files)
+                        .await?;
+                    supa.workshop_editor(&s, &id).await
+                };
+                match got.await {
+                    Ok(e) => {
+                        sessions.fill(&e);
+                        we_state.set(WeState::Ready(Box::new(e)));
+                        sessions.edit_state.set(EditState::Idle);
+                        sessions.editing.set(None);
+                    }
+                    Err(code) => sessions.edit_state.set(EditState::Failed(code)),
+                }
+            });
+            return;
+        }
         let room = sessions.effective_room();
         leptos::task::spawn_local(async move {
             let Ok((supa, s)) = account.server() else {
@@ -268,7 +295,7 @@ pub fn start(
             }
             save_sessions_list(
                 sessions.with_edited(),
-                Callback::new(move |got: Result<(), wameedh_core::ErrorCode>| match got {
+                Box::new(move |got: Result<(), wameedh_core::ErrorCode>| match got {
                     Ok(()) => {
                         sessions.edit_state.set(EditState::Idle);
                         sessions.editing.set(None);
@@ -283,14 +310,14 @@ pub fn start(
         let Some(i) = sessions.deleting.get_untracked() else {
             return;
         };
-        let mut list = sessions.sessions.get_untracked();
+        let mut list = sessions.bare();
         if i < list.len() {
             list.remove(i);
         }
         sessions.state.set(ListState::Saving);
         save_sessions_list(
             list,
-            Callback::new(move |got: Result<(), wameedh_core::ErrorCode>| {
+            Box::new(move |got: Result<(), wameedh_core::ErrorCode>| {
                 sessions.deleting.set(None);
                 match got {
                     Ok(()) => {
@@ -303,31 +330,29 @@ pub fn start(
         );
     });
     // P1.17: the groups are saved whole; the draft reloads so the list and parts follow.
-    let save_groups_list =
-        move |list: Vec<wameedh_supa::workshops::WorkshopGroup>,
-              done: Callback<Result<(), wameedh_core::ErrorCode>>| {
-            let Some((id, _)) = we_open.get_untracked() else {
+    let save_groups_list = move |list: Vec<wameedh_supa::workshops::WorkshopGroup>, done: Done| {
+        let Some((id, _)) = we_open.get_untracked() else {
+            return;
+        };
+        leptos::task::spawn_local(async move {
+            let Ok((supa, s)) = account.server() else {
+                done(Err(wameedh_core::ErrorCode::D503));
                 return;
             };
-            leptos::task::spawn_local(async move {
-                let Ok((supa, s)) = account.server() else {
-                    done.run(Err(wameedh_core::ErrorCode::D503));
-                    return;
-                };
-                let got = supa.save_workshop_groups(&s, &id, &list).await;
-                if got.is_ok()
-                    && let Ok(e) = supa.workshop_editor(&s, &id).await
-                {
-                    basics.fill(&e);
-                    sessions.fill(&e);
-                    we_state.set(WeState::Ready(Box::new(e)));
-                    if let Ok(rooms) = supa.known_rooms(&s).await {
-                        sessions.rooms.set(rooms);
-                    }
+            let got = supa.save_workshop_groups(&s, &id, &list).await;
+            if got.is_ok()
+                && let Ok(e) = supa.workshop_editor(&s, &id).await
+            {
+                basics.fill(&e);
+                sessions.fill(&e);
+                we_state.set(WeState::Ready(Box::new(e)));
+                if let Ok(rooms) = supa.known_rooms(&s).await {
+                    sessions.rooms.set(rooms);
                 }
-                done.run(got);
-            });
-        };
+            }
+            done(got);
+        });
+    };
     // A group (or one of its sessions): its rooms are checked against this workshop's other
     // groups, then against everything else, before it is saved. Saved from a group's
     // session, the group editor stays open on it.
@@ -388,7 +413,7 @@ pub fn start(
             }
             save_groups_list(
                 list,
-                Callback::new(move |got: Result<(), wameedh_core::ErrorCode>| match got {
+                Box::new(move |got: Result<(), wameedh_core::ErrorCode>| match got {
                     Ok(()) => {
                         sessions.g_state.set(EditState::Idle);
                         if sessions.g_session.get_untracked().is_some() {
@@ -415,7 +440,7 @@ pub fn start(
         sessions.g_state.set(EditState::Saving);
         save_groups_list(
             list,
-            Callback::new(move |got: Result<(), wameedh_core::ErrorCode>| {
+            Box::new(move |got: Result<(), wameedh_core::ErrorCode>| {
                 sessions.g_deleting.set(false);
                 match got {
                     Ok(()) => {

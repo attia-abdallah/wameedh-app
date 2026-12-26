@@ -42,6 +42,7 @@ mod questions;
 mod reminders;
 mod results;
 mod schedule;
+mod session_files;
 mod settings;
 mod team;
 mod timetables;

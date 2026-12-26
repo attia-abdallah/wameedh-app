@@ -18,7 +18,8 @@
 //! the sessions or its own; a group's session (792:461): its own day, time and room, or
 //! back to the session's. Rooms are checked for every group's every session.
 //!
-//! Files come with uploads (P1.24) and Add a part with P1.23, as on the workshop editor.
+//! Under its fields, a session's text and files (`session_files`), which who was only asked
+//! for the session content edits alone.
 
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
@@ -33,6 +34,7 @@ use crate::controls::{
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
+use crate::screens::session_files::{ContentForm, SessionContent, SessionFiles};
 
 /// Saving the list (default room and sessions).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -76,6 +78,8 @@ pub struct SessionsForm {
     pub deleting: RwSignal<Option<usize>>,
     /// The date and time sheet (P1.16).
     pub picker: RwSignal<bool>,
+    /// Its text and files.
+    pub content: ContentForm,
     /// P1.17: the groups, and the one open in the group editor (`Some(None)` a new one).
     pub groups: RwSignal<Vec<WorkshopGroup>>,
     pub group: RwSignal<Option<Option<usize>>>,
@@ -114,6 +118,7 @@ impl SessionsForm {
             edit_state: RwSignal::new(EditState::Idle),
             deleting: RwSignal::new(None),
             picker: RwSignal::new(false),
+            content: ContentForm::new(),
             groups: RwSignal::new(Vec::new()),
             group: RwSignal::new(None),
             g_name: RwSignal::new(String::new()),
@@ -137,6 +142,7 @@ impl SessionsForm {
             .set(e.default_room.clone().unwrap_or_default());
         self.sessions.set(e.sessions.clone());
         self.groups.set(e.groups.clone());
+        self.content.limits.set(e.limits);
         self.state.set(ListState::Idle);
     }
 
@@ -155,6 +161,7 @@ impl SessionsForm {
                 .unwrap_or_else(|| self.default_room.get_untracked().trim().to_string()),
         );
         self.prepare.set(s.prepare.unwrap_or_default());
+        self.content.fill(s.body, s.files);
         self.edit_state.set(EditState::Idle);
         self.editing.set(Some(which));
     }
@@ -193,12 +200,25 @@ impl SessionsForm {
             room: opt(self.room)
                 .filter(|r| !r.eq_ignore_ascii_case(self.default_room.get_untracked().trim())),
             prepare: opt(self.prepare),
+            body: self.content.text(),
+            files: Some(self.content.attached()),
         }
+    }
+
+    /// The sessions as they are saved when none is edited: their texts and files stay what
+    /// they are, whoever wrote them meanwhile.
+    pub fn bare(&self) -> Vec<WorkshopSession> {
+        let mut v = self.sessions.get_untracked();
+        for s in &mut v {
+            s.body = None;
+            s.files = None;
+        }
+        v
     }
 
     /// The list with the edited session in its place (or added at the end).
     pub fn with_edited(&self) -> Vec<WorkshopSession> {
-        let mut v = self.sessions.get_untracked();
+        let mut v = self.bare();
         let s = self.edited();
         match self.editing.get_untracked().flatten() {
             Some(i) if i < v.len() => v[i] = s,
@@ -322,6 +342,8 @@ impl SessionsForm {
                 .or_else(|| s.room.clone())
                 .or_else(|| (!default.is_empty()).then_some(default)),
             prepare: None,
+            body: None,
+            files: None,
         }
     }
 
@@ -575,12 +597,13 @@ fn RoomField(
 pub(crate) fn PickBox(
     #[prop(into)] label: Signal<String>,
     #[prop(into)] shown: Signal<String>,
+    #[prop(optional, into)] disabled: Signal<bool>,
     on_click: Callback<()>,
 ) -> impl IntoView {
     view! {
         <div class="field">
             <span class="field-label t-label">{label}</span>
-            <button type="button" class="field-box field-select t-body" aria-label=label
+            <button type="button" class="field-box field-select t-body" aria-label=label disabled=disabled
                 on:click=move |_| on_click.run(())>
                 <span class="field-input">{shown}</span>
                 <IconView icon=Icon::ChevronDown size=20 />
@@ -965,6 +988,8 @@ pub fn Sessions(
     form: SessionsForm,
     phone: bool,
     can_edit: bool,
+    /// Whether they write the sessions' text and files.
+    can_content: bool,
     on_save: Callback<()>,
     on_save_session: Callback<()>,
     on_delete: Callback<()>,
@@ -995,7 +1020,7 @@ pub fn Sessions(
                 <GroupEditor form=form phone=phone can_edit=can_edit on_save=on_save_group />
             }.into_any(),
             "session" => view! {
-                <SessionEditor form=form phone=phone can_edit=can_edit on_save=on_save_session />
+                <SessionEditor form=form phone=phone can_edit=can_edit can_content=can_content on_save=on_save_session />
             }.into_any(),
             _ => view! {
                 <SessionList form=form phone=phone can_edit=can_edit on_save=on_save on_back=on_back />
@@ -1204,6 +1229,7 @@ fn SessionEditor(
     form: SessionsForm,
     phone: bool,
     can_edit: bool,
+    can_content: bool,
     on_save: Callback<()>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
@@ -1273,8 +1299,28 @@ fn SessionEditor(
         now
     });
     let banner = move || edit_banner(ui.lang.get(), form.edit_state.get(), form.starts.get());
+    let content = form.content;
+    let text_files = use_context::<SessionFiles>().map(|f| f.text);
+    // Another session's trouble isn't this one's.
+    if let Some(f) = text_files
+        && f.failed.with_untracked(Option::is_some)
+    {
+        f.failed.set(None);
+    }
+    let on_the_way =
+        Memo::new(move |_| content.is_sending() || text_files.is_some_and(|f| f.going.get() > 0));
+    // Save was pressed while a file was on its way: it saves once the file is there.
+    let waits = RwSignal::new(false);
     let save = Callback::new(move |_| {
         if form.edit_state.get_untracked() == EditState::Saving {
+            return;
+        }
+        if on_the_way.get_untracked() {
+            waits.set(true);
+            return;
+        }
+        if !can_edit {
+            on_save.run(());
             return;
         }
         // Over several days the end is on the last day, so it may be before the start.
@@ -1286,8 +1332,27 @@ fn SessionEditor(
         }
         on_save.run(());
     });
-    let busy = Signal::derive(move || form.edit_state.get() == EditState::Saving);
+    Effect::new(move |_| {
+        if waits.get() && !on_the_way.get() {
+            waits.set(false);
+            let lost = content.failed.with_untracked(Option::is_some)
+                || text_files.is_some_and(|f| f.failed.with_untracked(Option::is_some));
+            // One didn't get there: it says so, and saving waits for them.
+            if !lost {
+                save.run(());
+            }
+        }
+    });
+    let busy = Signal::derive(move || form.edit_state.get() == EditState::Saving || waits.get());
     let disabled = Signal::stored(!can_edit);
+    let delete = move || {
+        which.filter(|_| can_edit).map(|i| {
+            view! {
+                <Button label=tr("ws-delete") kind=ButtonKind::Destructive
+                    on_click=Callback::new(move |_| form.deleting.set(Some(i))) />
+            }
+        })
+    };
     view! {
         <div class="wb ws" class:wb-phone=phone>
             {phone.then(|| view! {
@@ -1301,10 +1366,10 @@ fn SessionEditor(
             <form class="wb-form" on:submit=move |ev| { ev.prevent_default(); save.run(()) }>
                 <TextField label=tr("ws-title-field") value=form.title disabled=disabled autocomplete="off" />
                 <div class="ws-when">
-                    <PickBox label=tr("ws-date") shown=day_shown on_click=open_picker("date") />
-                    <PickBox label=tr("ws-start") shown=form.starts on_click=open_picker("start") />
-                    <PickBox label=tr("ws-end") shown=form.ends on_click=open_picker("end") />
-                    <PickBox label=tr("ws-last-day") shown=last_shown
+                    <PickBox label=tr("ws-date") shown=day_shown disabled=disabled on_click=open_picker("date") />
+                    <PickBox label=tr("ws-start") shown=form.starts disabled=disabled on_click=open_picker("start") />
+                    <PickBox label=tr("ws-end") shown=form.ends disabled=disabled on_click=open_picker("end") />
+                    <PickBox label=tr("ws-last-day") shown=last_shown disabled=disabled
                         on_click=Callback::new(move |_| {
                             last_focus.set("date");
                             last_picker.set(true)
@@ -1313,13 +1378,13 @@ fn SessionEditor(
                 <RoomField label=tr("ws-room") value=form.room rooms=form.rooms disabled=disabled />
                 <TextField label=tr("ws-prepare") value=form.prepare disabled=disabled autocomplete="off" />
             </form>
-            {can_edit.then(|| view! {
+            <SessionContent form=content can_edit=can_content />
+            // On a phone Save stays in its bar and the delete ends the page.
+            {phone.then(|| view! { <div class="ws-split">{delete()}</div> })}
+            {(can_edit || can_content).then(|| view! {
                 <div class:wb-save=!phone class:ws-actions=!phone class:wb-bar=phone>
                     <Button label=tr("wb-save") busy=busy on_click=save />
-                    {which.map(|i| view! {
-                        <Button label=tr("ws-delete") kind=ButtonKind::Destructive
-                            on_click=Callback::new(move |_| form.deleting.set(Some(i))) />
-                    })}
+                    {(!phone).then(delete)}
                 </div>
             })}
             <DateTimeSheet open=picker day=form.day starts=form.starts ends=form.ends
@@ -1627,6 +1692,8 @@ pub fn sample(form: &SessionsForm, state: &str) {
             ends: Some(ends.into()),
             room: room.map(str::to_string),
             prepare: None,
+            body: None,
+            files: None,
         };
     let mut third = s(
         "A small project, then your certificate",
@@ -1735,6 +1802,7 @@ pub fn sample(form: &SessionsForm, state: &str) {
 pub fn sample_editor(form: &SessionsForm, state: &str) {
     sample(form, "full");
     form.open(Some(2));
+    crate::screens::session_files::sample(&form.content, state);
     match state {
         "taken" => form.edit_state.set(EditState::Taken(
             "A103".into(),

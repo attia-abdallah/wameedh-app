@@ -134,11 +134,11 @@ pub fn start<F: Future<Output = ()> + 'static>(
             match got {
                 Ok(id) => {
                     category.of.set(None);
-                    then.run(Some(id));
+                    then.try_run(Some(id));
                 }
                 Err(why) => {
                     category.refused.set(Some(why));
-                    then.run(None);
+                    then.try_run(None);
                 }
             }
         });
