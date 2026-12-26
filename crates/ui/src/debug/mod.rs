@@ -132,7 +132,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#delete-", "full") {
         return Some(account::delete_account(state));
     }
-    // address: #settings-{full,signing,offline,visitor,undo,not-saved}[-ar|-fr][-day][-phone] | P0.20 Settings | Signed in as Figma's sample (visitor: without Notifications and Log out); signing opens the Log out sheet | lang day phone
+    // address: #settings-{full,signing,offline,visitor,undo,notsaved}[-ar|-fr][-day][-phone] | P0.20 Settings | Signed in as Figma's sample (visitor: without Notifications and Log out); signing opens the Log out sheet | lang day phone
     if let Some(state) = asked.state("#settings-", "full") {
         return Some(account::settings(state));
     }
