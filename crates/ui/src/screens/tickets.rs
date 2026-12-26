@@ -8,7 +8,7 @@ use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
-use wameedh_supa::tickets::{Ticket, TicketSession, sort_tickets};
+use wameedh_supa::tickets::{OwnPlace, Ticket, TicketSession, sort_tickets};
 
 use crate::app::Ui;
 use crate::controls::{
@@ -17,6 +17,8 @@ use crate::controls::{
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
+use crate::screens::contacts::comma;
+use crate::screens::groups::named;
 use crate::screens::member_card::qr_svg;
 use crate::session::Account;
 
@@ -94,6 +96,23 @@ fn card_line(lang: Lang, t0: &Ticket, s: &TicketSession) -> String {
     } else {
         format!("{first}. {at}")
     }
+}
+
+/// "Group A, team 3", for whoever is at the door.
+fn place_line(lang: Lang, place: &OwnPlace) -> Option<String> {
+    let team = place.team.as_ref().map(|team| {
+        let n = team.n.to_string();
+        let alone = place.group.is_none();
+        team.name
+            .clone()
+            .unwrap_or_else(|| named(lang, if alone { "gr-team" } else { "tk-team-in" }, &n))
+    });
+    let group = place.group.as_ref();
+    let parts: Vec<String> = [group.map(|g| named(lang, "gr-group", &g.name)), team]
+        .into_iter()
+        .flatten()
+        .collect();
+    (!parts.is_empty()).then(|| parts.join(comma(lang)))
 }
 
 #[component]
@@ -195,6 +214,11 @@ fn TicketCard(
                             Some(card_line(lang, w, s.as_ref()?))
                         })
                         .filter(|l| !l.is_empty())
+                        .map(|l| view! { <p class="card-line t-body">{l}</p> })
+                }}
+                {move || {
+                    ticket
+                        .with(|t| place_line(ui.lang.get(), &t.as_ref()?.0.place))
                         .map(|l| view! { <p class="card-line t-body">{l}</p> })
                 }}
                 <Trace />
@@ -355,6 +379,11 @@ pub fn sample(state: &str) -> Vec<Ticket> {
         { "workshop": "pcb", "name": "PCB design in KiCad 2025", "sessions": [s(1, "2025-12-02", "Lab B12")] }
     ]))
     .unwrap();
+    if state == "group" {
+        list[0].place = serde_json::from_value(serde_json::json!({
+            "group": { "name": "A", "room": "A103" }, "team": { "n": 3 } }))
+        .unwrap();
+    }
     if state == "checked" {
         list[0].sessions[0].checked_in = Some("13:56".into());
     }

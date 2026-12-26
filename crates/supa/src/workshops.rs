@@ -602,6 +602,9 @@ pub struct MyApplication {
     /// On the waiting list, from 1.
     #[serde(default)]
     pub place: Option<u32>,
+    /// Accepted: their group and team.
+    #[serde(default)]
+    pub place_in: crate::tickets::OwnPlace,
     /// Their own seat went to someone else, since they couldn't come.
     #[serde(default)]
     pub freed: bool,

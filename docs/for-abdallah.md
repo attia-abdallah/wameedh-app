@@ -120,7 +120,7 @@ In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is 
 
 **Being built:** notifications in the browser and in the Windows app (written, being tested), then on Android. Your points on Timetables are built and go out with it. So do your points on Loans. Club tickets are being built. The Learning space is drawn (258 frames for the states that were missing, page P3 in Figma) and its first part has started: a session's text and files. You saw no groups under L1 because no level has a group yet: you will add them in Timetables, and they show in the profile too.
 
-**Figma, catching up since 26 Dec** (our font loads again): the scanner's group choice in Arabic is drawn. The camera's corners were in the wrong place in 32 Arabic frames; fixed. Groups on a phone and the top row of Applications come next.
+**Figma, catching up since 26 Dec** (our font loads again): the scanner's group choice in Arabic is drawn. The camera's corners were in the wrong place in 32 Arabic frames; fixed. The top row of Applications on PC is drawn as the app has it (back arrow, add, ⋯, the filter words, Table, a close button on the applicant): English, French, Arabic, Frostlight and both "Add someone" frames, 7 in all. The arrow before a sent file's name is in 17 frames. Groups on a phone, Message beside Email, and the Message page for the people you selected are drawn too. In the table of Applications, the bar with Accept and Decline was under the edge of the window in Figma; it is inside now, as in the app.
 
 # 3. To decide
 
@@ -303,7 +303,15 @@ Workshop management, a published workshop, Applications (P2.01 to P2.04), and th
 - **Accepting more than the seats** is allowed, with a line that says it: "Accepting 6 makes 30 for 24 seats."
 - **Nobody hears of a decision yet.** It is kept, and marked "They don't know yet", until the results are sent. Sending them (P2.19) comes next, so for now a decision changes nothing on the applicant's side except "Reviewed".
 - **Decisions I took, change any:** "To review" where Figma said "Waiting (37)", since "Waiting list" is something else; whoever may edit a workshop's applications decides, and so does who created it; an answer the form flags puts the person last with "One of the answers was flagged by the form"; what a person wrote in a decline's note is for the reviewers only.
-- **Not there yet:** the files people sent with their form show by name but can't be opened by reviewers; "Message" beside the ticked people comes with messages (P2.09).
+- **The files people sent with their form open from the application (26 Dec, coming with a push after this one):** press the file's name and it is saved to the device, with a small arrow before the name to say so (added in Figma too). Who can: whoever sees that workshop's applications, and the person who sent it. When it can't be opened, the reason shows under the name.
+- **People see their own group and team (26 Dec, vision 7.3, coming with a push after this one):** once accepted and told, their application says "Group A, A103", who teaches it, "Team 3" and its mentor; the ticket says "Group A, team 3" for the door. Before the answer is sent, nothing shows.
+  - **A mistake this fixes:** the ticket and the workshop's page gave the workshop's own time and room, even to someone whose group meets at another time or in another room. The reminders were already right.
+  - The ticket now also says when you were checked in; Figma had it and the app never received the time.
+- **"Free on Tue 8 Dec, 14:00" in an application (26 Dec, coming with a push after this one):** under the answers, whether the person is free at the workshop's coming sessions, from the timetables and from what they wrote in My schedule. With several sessions it names only the ones they can't come to ("Thu 10 Dec, 14:00: class until 15:30").
+  - Only reviewers who may see when people are free (the schedules power) read it, and it never says which class. **To decide:** should every reviewer see it?
+  - Someone without a timetable: no line at all. So it shows little until the groups of each level are filled in Timetables.
+- **Message, beside Email, for the people you ticked in Applications (26 Dec, coming with a push after this one):** it opens Message with "The 5 you selected" already chosen, and Back returns to the applications with the ticks kept. It goes to their Inbox at once, whatever was decided about them; people who withdrew are left out. Only who may message participants sees the button.
+- **The release of 26 Dec, 08:09 stopped (nothing broke, the app stayed on the version of 25 Dec):** Vercel builds the server with an older Rust than GitHub's checks and refused one line. Rewritten, and GitHub now also builds the server with an older Rust before anything reaches the app. (That new check first asked for a Rust too old for the certificates' library; corrected at 08:35.)
 
 ## Results to send (24 Dec, P2.19): built, to review
 - **Decisions wait until you send them.** A workshop's page gets "Results to send": who is accepted, on the waiting list and not accepted, with one message for each group. Turn "Hold results" off and each decision is told as soon as it is made.
@@ -366,7 +374,7 @@ Workshop management, a published workshop, "Workshop team".
 - **Who may do what:** whoever edits the workshop adds people and says what they are. Only the app admin, someone with the right to give powers, or the lead gives powers, makes someone lead, or removes someone who has powers.
 - **Fixed on the way:** a power given for one workshop opened nothing, because Manage only looked at club-wide powers. Workshop management and Check-in now open for them, showing only their workshops.
 - **What I added to Figma:** the form behind the arrow of each person was never drawn. It holds the part, the groups, the sessions, the lead switch and the powers.
-- **Instructors are no longer "missing"** in a draft once someone teaches. The team opens from a published workshop only for now.
+- **Instructors are no longer "missing"** in a draft once someone teaches. The team opens from a draft too: press Instructors in the editor (26 Dec, coming with a push after this one). Whoever you send the Instructors ticket to can name who teaches; giving powers and choosing the lead stay with who may give them.
 
 ## To review: Activity and Email people, built (25 Dec)
 

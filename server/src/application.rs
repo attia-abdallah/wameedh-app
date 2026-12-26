@@ -10,11 +10,17 @@
 use serde::Deserialize;
 use serde_json::{Value, json};
 
+use crate::contacts::Opened;
 use crate::drive::Drive;
 use crate::photo::is_uuid;
 use crate::{BAD_REQUEST, Fail, NOT_ALLOWED, SERVER, Service, TOO_BIG, WRONG_TYPE};
 
 const PURPOSE: &str = "application_file";
+/// Opened by whoever reviews the application, or sent it (P2.03).
+pub const OPENED: Opened = Opened {
+    purpose: PURPOSE,
+    asks: "application_file_opens",
+};
 
 fn ending(name: &str) -> String {
     name.rsplit_once('.')

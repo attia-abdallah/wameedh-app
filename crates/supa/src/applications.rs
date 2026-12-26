@@ -46,6 +46,19 @@ pub struct Note {
     pub at: String,
 }
 
+/// A session still to come, and whether the applicant is free then.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+pub struct FreeAt {
+    /// `2026-12-08`.
+    pub day: String,
+    pub starts: String,
+    /// `class` or `away`; empty when they are free.
+    #[serde(default)]
+    pub busy: Option<String>,
+    #[serde(default)]
+    pub until: Option<String>,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Applicant {
     /// The application's id.
@@ -83,6 +96,9 @@ pub struct Applicant {
     /// The same, with whether they came. Empty from a server that doesn't say it yet.
     #[serde(default)]
     pub past: Vec<Past>,
+    /// The sessions still to come, for a reviewer who sees when people are free.
+    #[serde(default)]
+    pub free: Vec<FreeAt>,
     /// The files among the answers: id, then name.
     #[serde(default)]
     pub files: HashMap<String, String>,
@@ -126,6 +142,9 @@ pub struct Applications {
     pub hold: bool,
     #[serde(default)]
     pub may_decide: bool,
+    /// Holds "Message participants" for it.
+    #[serde(default)]
+    pub may_message: bool,
     #[serde(default)]
     pub questions: Vec<FormQuestion>,
     #[serde(default)]
@@ -206,6 +225,17 @@ impl Supa {
         )
         .await
         .map(|_| ())
+    }
+
+    /// P2.03: an address that saves this file, for a few hours. W-404: gone, or not one they
+    /// review.
+    pub async fn application_file(
+        &self,
+        session: &Session,
+        file: &str,
+    ) -> Result<String, ErrorCode> {
+        self.file_pass(session, &format!("application_file={file}"))
+            .await
     }
 
     /// The reader's own note; an empty one is removed.

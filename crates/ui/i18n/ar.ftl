@@ -1631,6 +1631,7 @@ wg-back-to-session = اعتماد وقت الحصة وقاعتها
 st-open-ticket = افتح التذكرة
 tk-session-of = الحصة { $n } من { $of }
 tk-ticket = تذكرة
+tk-team-in = الفريق { $name }
 tk-door = عند الباب، المس الرمز
 tk-offline = لا اتصال. هذه التذكرة ما زالت تُمسح.
 tk-list-offline = أنت دون اتصال. تذاكرك ما زالت تفتح وتُمسح
@@ -2695,6 +2696,17 @@ apl-log-note = ملاحظة للسجل
 apl-add-message = أضف رسالة
 apl-message = الرسالة التي ستظهر
 apl-before = ورشات سابقة
+apl-free-on = متاح { $day }
+apl-free-all = متاح للحصص، وعددها { $n }
+apl-free-yes = نعم، لا دروس حينها
+apl-class-until = { $alone ->
+    [yes] لا، درس حتى { $until }
+   *[other] { $day }: درس حتى { $until }
+ }
+apl-away-until = { $alone ->
+    [yes] لا، غير متاح حتى { $until }
+   *[other] { $day }: غير متاح حتى { $until }
+ }
 apl-note = ملاحظة لباقي المراجعين
 apl-note-save = حفظ الملاحظة
 apl-note-failed = لم تُحفظ الملاحظة. الخطأ { $code }
@@ -3092,6 +3104,12 @@ wms-accepted = كل المقبولين ({ $n })
 wms-present = سُجّل حضورهم ({ $n })
 wms-not-yet = مقبولون لم يصلوا بعد ({ $n })
 wms-person = شخص واحد
+wms-picked = { $n ->
+    [one] الشخص المحدد
+    [two] الشخصان المحددان
+    [few] الأشخاص المحددون ({ $n })
+   *[other] المحددون ({ $n })
+ }
 wms-who = من
 wms-find = الاسم
 wms-body = الرسالة
@@ -3126,6 +3144,7 @@ wms-to-accepted = إلى كل المقبولين
 wms-to-present = إلى من سُجّل حضورهم
 wms-to-not-yet = إلى من لم يصلوا بعد
 wms-to-one = إلى { $name }
+wms-to-picked = إلى المحددين
 wms-to-gone = إلى شخص واحد
 wms-reached = { $n ->
     [one] وصلت إلى شخص واحد

@@ -16,6 +16,8 @@ pub enum Audience {
     Present,
     NotYet,
     Person,
+    /// The applicants ticked in the applications.
+    Picked,
 }
 
 impl Audience {
@@ -25,6 +27,7 @@ impl Audience {
             Audience::Present => "present",
             Audience::NotYet => "not_yet",
             Audience::Person => "person",
+            Audience::Picked => "picked",
         }
     }
 }
@@ -93,6 +96,8 @@ impl Messages {
             Audience::Present => self.counts.present,
             Audience::NotYet => self.counts.not_yet,
             Audience::Person => 1,
+            // The page knows who was ticked.
+            Audience::Picked => 0,
         }
     }
 }
@@ -131,11 +136,27 @@ impl Supa {
                         "session": about, "person": person }),
             )
             .await?;
-        v["sent"]
-            .as_u64()
-            .and_then(|n| u32::try_from(n).ok())
-            .ok_or(ErrorCode::D500)
+        reached(&v)
     }
+
+    /// The same words to the applicants ticked; how many it reached.
+    pub async fn message_picked(
+        &self,
+        session: &Session,
+        workshop: &str,
+        people: &[String],
+        body: &str,
+    ) -> Result<u32, ErrorCode> {
+        let what = json!({ "workshop": workshop, "people": people, "body": body });
+        reached(&self.rpc(session, "message_picked", what).await?)
+    }
+}
+
+fn reached(v: &serde_json::Value) -> Result<u32, ErrorCode> {
+    v["sent"]
+        .as_u64()
+        .and_then(|n| u32::try_from(n).ok())
+        .ok_or(ErrorCode::D500)
 }
 
 #[cfg(test)]

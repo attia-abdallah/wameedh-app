@@ -2,7 +2,7 @@
 
 Read this first. Short on purpose; the main session updates it at every commit, merge, agent start and agent stop (agents report, they don't edit it). Details: `docs/for-abdallah.md`; every frame: `docs/build-ledger.md`.
 
-**Updated:** 26 Dec 2026, 06:42.
+**Updated:** 26 Dec 2026, 08:45.
 
 ## Merged and live
 - Phase 0, and phase 1 except the leftovers below.
@@ -28,7 +28,7 @@ Read this first. Short on purpose; the main session updates it at every commit, 
 ## Being built now
 | Who | Phase, screen | Branch | Folder |
 |---|---|---|---|
-| Main session | Notifications (P2.15): the browser and the Windows app are merged on `next`; Android after, with a Firebase step of abdallah's. Instructors on the workshop page and under each group: written, in their checks. Then the rest of phase 2 (a team for drafts, opening an application's files) and of phase 4 (confirming, the certificates themselves) | `phase-2` (local), merges on `next` | the main folder; merges in `.claude/worktrees/next` |
+| Main session | Notifications (P2.15): the browser and the Windows app are merged on `next`; Android after, with a Firebase step of abdallah's. Instructors on the workshop page and under each group: merged on `next`. The release of 4345009 stopped at Vercel (its Rust is older); fixed in ef5bc83 and 2ed9cb5, on `test/next`, then `main`. Opening the files sent with an application, people seeing their own group and team (vision 7.3), "Free on" in an application, and Message for the people ticked: written, in their checks on `phase-2`, for the push after. The team opens from a draft (Instructors in the editor): written, in the same checks. Then phase 4 (confirming, the certificates themselves) | `phase-2` (local), merges on `next` | the main folder; merges in `.claude/worktrees/next` |
 | Agent A | Loans after trying them: finished, reviewed and merged on `next`. Now phase 3: drawn (258 frames on 7:87, reviewed 26 Dec); building a session's text and files with the shared text editor, then the rest | `phase-3-learning` | `.claude/worktrees/agent-a70395a2a8cbb73a7` |
 | Agent B | Phase 7: Timetables by level is finished, reviewed and merged on `next` with the notifications, in its checks for the next push. Now club tickets; tasks and meetings after agent A's text editor | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
 

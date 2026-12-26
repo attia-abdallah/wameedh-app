@@ -100,7 +100,7 @@ struct Column {
     people: Vec<Placed>,
 }
 
-fn named(lang: Lang, key: &str, name: &str) -> String {
+pub fn named(lang: Lang, key: &str, name: &str) -> String {
     let mut a = FluentArgs::new();
     a.set("name", name.to_string());
     t(lang, key, Some(&a))

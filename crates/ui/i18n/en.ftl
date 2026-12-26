@@ -1608,6 +1608,7 @@ wg-back-to-session = Use the session's time and room
 st-open-ticket = Open ticket
 tk-session-of = Session { $n } of { $of }
 tk-ticket = Ticket
+tk-team-in = team { $name }
 tk-door = At the door, tap the code
 tk-offline = No connection. This ticket still scans.
 tk-list-offline = You’re offline. Your tickets still open and scan
@@ -2600,6 +2601,17 @@ apl-log-note = Note for the log
 apl-add-message = Add a message for them
 apl-message = Message they see
 apl-before = Workshops before
+apl-free-on = Free on { $day }
+apl-free-all = Free for the { $n } sessions
+apl-free-yes = Yes, no class then
+apl-class-until = { $alone ->
+    [yes] No, class until { $until }
+   *[other] { $day }: class until { $until }
+ }
+apl-away-until = { $alone ->
+    [yes] No, away until { $until }
+   *[other] { $day }: away until { $until }
+ }
 apl-note = Note for the other reviewers
 apl-note-save = Save note
 apl-note-failed = The note didn’t save. Error { $code }
@@ -3058,6 +3070,10 @@ wms-accepted = All accepted ({ $n })
 wms-present = Checked in ({ $n })
 wms-not-yet = Accepted, not checked in yet ({ $n })
 wms-person = One person
+wms-picked = { $n ->
+    [one] The one you selected
+   *[other] The { $n } you selected
+ }
 wms-who = Who
 wms-find = Name
 wms-body = Message
@@ -3083,6 +3099,7 @@ wms-to-accepted = To all accepted
 wms-to-present = To those checked in
 wms-to-not-yet = To those not checked in yet
 wms-to-one = To { $name }
+wms-to-picked = To those selected
 wms-to-gone = To one person
 wms-reached = { $n ->
     [one] Reached 1 person

@@ -13,8 +13,8 @@
 //! 453:2099). Figma's older stacked form was redrawn as the P0.43 editor first (16 Dec).
 //!
 //! The application form (P1.19) opens as its own page, on PC too: Figma draws it with its
-//! own panel beside. Content and instructors show what they hold but don't open yet. Preview
-//! and Publish come with P1.23; a missing part names its preparation ticket once tickets
+//! own panel beside. Instructors open the workshop's team (P2.13), a page of its own; content
+//! shows what it holds but doesn't open yet. Preview and Publish come with P1.23; a missing part names its preparation ticket once tickets
 //! exist (P1.22).
 
 use fluent_bundle::FluentArgs;
@@ -256,7 +256,7 @@ pub fn opening(part: &str) -> Option<&'static str> {
 fn opens(part: &str) -> bool {
     matches!(
         part,
-        "basics" | "artwork" | "audience" | "sessions" | "seats" | "form"
+        "basics" | "artwork" | "audience" | "sessions" | "seats" | "form" | "instructors"
     )
 }
 

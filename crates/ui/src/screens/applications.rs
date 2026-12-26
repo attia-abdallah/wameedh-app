@@ -8,7 +8,7 @@ use leptos::prelude::*;
 use serde_json::Value;
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
-use wameedh_supa::applications::{Applicant, Applications as All, Past, Standing};
+use wameedh_supa::applications::{Applicant, Applications as All, FreeAt, Past, Standing};
 use wameedh_supa::profile::Words;
 use wameedh_supa::workshops::FormQuestion;
 
@@ -47,10 +47,14 @@ pub struct Acts {
     pub on_decide: Callback<Decide>,
     /// The application, and the reader's own note.
     pub on_note: Callback<(String, String)>,
+    /// Saves a file sent with an application.
+    pub on_file: Callback<String>,
     pub on_add: Callback<Added>,
     pub on_retry: Callback<()>,
     /// Write to these applications, and what the list was filtered by (P2.18).
     pub on_email: Callback<(Vec<String>, String)>,
+    /// A message into the Inbox of these applications' people (P2.09).
+    pub on_message: Callback<Vec<String>>,
     pub on_back: Callback<()>,
 }
 
@@ -77,6 +81,9 @@ pub struct Look {
     pub failed: RwSignal<Option<(Standing, String)>>,
     pub note_busy: RwSignal<bool>,
     pub note_failed: RwSignal<Option<String>>,
+    /// The file being asked for; and the one that didn't open, with the error's code.
+    pub opening: RwSignal<Option<String>>,
+    pub unopened: RwSignal<Option<(String, String)>>,
     /// "6 people accepted": how many, and to what.
     pub done: RwSignal<Option<(usize, Standing)>>,
     /// Add someone, and who was just added.
@@ -101,6 +108,8 @@ impl Look {
             failed: RwSignal::new(None),
             note_busy: RwSignal::new(false),
             note_failed: RwSignal::new(None),
+            opening: RwSignal::new(None),
+            unopened: RwSignal::new(None),
             done: RwSignal::new(None),
             add: AddForm::new(),
             added: RwSignal::new(None),
@@ -121,6 +130,7 @@ impl Look {
         self.failed.set(None);
         self.note_busy.set(false);
         self.note_failed.set(None);
+        self.unopened.set(None);
         self.done.set(None);
         self.add.clear();
         self.added.set(None);
@@ -497,6 +507,49 @@ pub(crate) fn before_lines(lang: Lang, p: &Applicant) -> Vec<String> {
         .collect()
 }
 
+/// "Free on Tue 8 Dec, 14:00" with "Yes, no class then"; with several sessions, only those
+/// they can't come to. Nothing when no timetable says.
+pub(crate) fn free_row(lang: Lang, p: &Applicant) -> Option<(String, String)> {
+    let at = |f: &FreeAt| moment(lang, &format!("{}T{}", f.day, f.starts));
+    let busy = |f: &FreeAt, alone: bool| {
+        let mut a = FluentArgs::new();
+        a.set("day", at(f));
+        a.set("until", f.until.clone().unwrap_or_default());
+        a.set("alone", if alone { "yes" } else { "no" });
+        let class = f.busy.as_deref() == Some("class");
+        t(
+            lang,
+            if class {
+                "apl-class-until"
+            } else {
+                "apl-away-until"
+            },
+            Some(&a),
+        )
+    };
+    let yes = || t(lang, "apl-free-yes", None);
+    if let [f] = p.free.as_slice() {
+        let mut a = FluentArgs::new();
+        a.set("day", at(f));
+        let said = if f.busy.is_some() {
+            busy(f, true)
+        } else {
+            yes()
+        };
+        return Some((t(lang, "apl-free-on", Some(&a)), said));
+    }
+    let taken: Vec<_> = p.free.iter().filter(|f| f.busy.is_some()).collect();
+    let said = if taken.is_empty() {
+        yes()
+    } else {
+        let lines: Vec<_> = taken.into_iter().map(|f| busy(f, false)).collect();
+        lines.join("\n")
+    };
+    let mut a = FluentArgs::new();
+    a.set("n", p.free.len());
+    (!p.free.is_empty()).then(|| (t(lang, "apl-free-all", Some(&a)), said))
+}
+
 /// "Accepted twice in 2026, came to neither": the year they applied in, workshops whose
 /// attendance was taken, and none of them attended nor excused.
 pub(crate) fn never_came(lang: Lang, p: &Applicant) -> Option<String> {
@@ -531,6 +584,61 @@ pub(crate) fn flags(lang: Lang, p: &Applicant) -> impl IntoView + use<> {
     .collect_view()
 }
 
+/// Message, beside Email, for the ones ticked.
+pub(crate) fn message_button(look: Look, acts: Acts, offline: Signal<bool>) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    view! {
+        <Button label=Signal::derive(move || t(ui.lang.get(), "wms-title", None)) kind=ButtonKind::Quiet disabled=offline
+            on_click=Callback::new(move |()| {
+                acts.on_message.run(look.several.get_untracked().unwrap_or_default());
+            }) />
+    }
+}
+
+/// The files answered to a question: each one's id and name.
+fn files_of(q: &FormQuestion, p: &Applicant) -> Vec<(String, String)> {
+    let sent = p.answers.get(&q.id).and_then(Value::as_array);
+    let sent = sent.filter(|_| q.kind == "file").into_iter().flatten();
+    sent.filter_map(|v| {
+        let id = v.as_str()?;
+        Some((id.to_string(), p.files.get(id)?.clone()))
+    })
+    .collect()
+}
+
+/// A file sent with the application: pressed, it is saved to the device.
+fn file_line(
+    look: Look,
+    on_file: Callback<String>,
+    offline: bool,
+    (id, name): (String, String),
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let (one, not) = (id.clone(), id.clone());
+    let failed = move || {
+        let (of, code) = look.unopened.get()?;
+        let mut a = FluentArgs::new();
+        a.set("code", code);
+        (of == not).then(|| {
+            view! {
+                <span class="form-message form-message-error t-label-regular" role="alert">
+                    <IconView icon=Icon::Alert size=18 />
+                    <span>{t(ui.lang.get(), "ct-file-not-opened", Some(&a))}</span>
+                </span>
+            }
+        })
+    };
+    view! {
+        <button type="button" class="apl-file" disabled=offline
+            aria-busy=move || look.opening.with(|o| o.as_ref() == Some(&one)).to_string()
+            on:click=move |_| on_file.run(id.clone())>
+            <IconView icon=Icon::Export size=18 />
+            <span dir="auto">{name}</span>
+        </button>
+        {failed}
+    }
+}
+
 /// The answers, what they came to before, and the reviewers' notes.
 #[component]
 fn ApplicantBody(
@@ -545,13 +653,25 @@ fn ApplicantBody(
     let lang = ui.lang.get();
     let tr = move |key: &'static str| Signal::derive(move || t(ui.lang.get(), key, None));
     let never = never_came(lang, &person);
-    let mut rows: Vec<(String, String)> = questions
+    let mut rows: Vec<(String, AnyView)> = questions
         .iter()
-        .filter_map(|q| Some((own(lang, &q.label), answer_text(lang, q, &person)?)))
+        .filter_map(|q| {
+            let files = files_of(q, &person);
+            let said = if files.is_empty() {
+                answer_text(lang, q, &person)?.into_any()
+            } else {
+                let line = |f| file_line(look, acts.on_file, offline, f);
+                files.into_iter().map(line).collect_view().into_any()
+            };
+            Some((own(lang, &q.label), said))
+        })
         .collect();
     let before = before_lines(lang, &person);
     if !before.is_empty() {
-        rows.push((t(lang, "apl-before", None), before.join("\n")));
+        rows.push((t(lang, "apl-before", None), before.join("\n").into_any()));
+    }
+    if let Some((asked, said)) = free_row(lang, &person) {
+        rows.push((asked, said.into_any()));
     }
     let others: Vec<_> = person.notes.iter().filter(|n| !n.mine).cloned().collect();
     let mine = person
@@ -636,6 +756,8 @@ pub fn Applications(
     };
     let may_decide =
         Memo::new(move |_| state.with(|s| matches!(s, Load::Ready(a) if a.may_decide)));
+    let may_message =
+        Memo::new(move |_| state.with(|s| matches!(s, Load::Ready(a) if a.may_message)));
     let held = Memo::new(move |_| state.with(|s| !matches!(s, Load::Ready(a) if !a.hold)));
     let rows = Memo::new(move |_| {
         state.with(|s| match s {
@@ -865,6 +987,7 @@ pub fn Applications(
     let email_ticked = move || {
         (!ticked().is_empty()).then(|| {
             view! {
+                {may_message.get().then(|| message_button(look, acts, offline))}
                 <Button label=tr("em-title") kind=ButtonKind::Quiet disabled=offline
                     on_click=Callback::new(move |()| {
                         acts.on_email.run((look.several.get_untracked().unwrap_or_default(), String::new()));
@@ -1223,6 +1346,12 @@ fn sample(lang: Lang) -> All {
         came: 2,
         justified: 0,
     }];
+    amina.free = vec![FreeAt {
+        day: "2026-12-08".into(),
+        starts: "14:00".into(),
+        busy: None,
+        until: None,
+    }];
     let karim = &mut people[5];
     let missed = |name: String| Past {
         name,
@@ -1276,6 +1405,7 @@ fn sample(lang: Lang) -> All {
         closes_at: Some("2026-12-07T23:59".into()),
         hold: true,
         may_decide: true,
+        may_message: true,
         questions: vec![
             q(
                 "why",
@@ -1356,6 +1486,7 @@ pub fn ApplicationsPreview(state: String) -> impl IntoView {
             all.people[0].name = "Mohamed El Amine Abderrahmane Benabdelmoumene".into();
             all.people[0].answers.insert("why".into(), serde_json::json!("I started with an Arduino kit my cousin left at home, then built a weather station that sends readings to my phone over Bluetooth. Last semester I tried to port it to an STM32 Blue Pill and got stuck on the clock configuration and the I2C driver, so I want to learn it properly. I would also like to build a small data logger for the lab power supplies, which our group needs for the measurement module next semester."));
         }
+        "filenotopened" => look.unopened.set(Some(("f1".into(), "D-503".into()))),
         "notes" => {
             all.people[0].notes = vec![
                 wameedh_supa::applications::Note {
@@ -1485,9 +1616,11 @@ pub fn ApplicationsPreview(state: String) -> impl IntoView {
     let acts = Acts {
         on_decide: Callback::new(|_| ()),
         on_note: Callback::new(|_| ()),
+        on_file: Callback::new(|_| ()),
         on_add: Callback::new(|_| ()),
         on_retry: nothing,
         on_email: Callback::new(|_| ()),
+        on_message: Callback::new(|_| ()),
         on_back: nothing,
     };
     let offline = is("offline");
@@ -1523,6 +1656,27 @@ mod tests {
             flagged,
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn says_if_they_are_free() {
+        let person = |free: Value| -> Applicant {
+            serde_json::from_value(json!({
+                "id": "a", "person": "p", "name": "Amina", "sent_at": "2026-12-04T21:14", "free": free }))
+            .unwrap()
+        };
+        let said = |free| free_row(Lang::En, &person(free));
+        let plain = |s: String| s.replace(['\u{2068}', '\u{2069}'], "");
+        let one = said(json!([{ "day": "2026-12-08", "starts": "14:00" }])).unwrap();
+        assert_eq!(plain(one.0), "Free on Tue 8 Dec, 14:00");
+        assert_eq!(plain(one.1), "Yes, no class then");
+        let two = json!([
+            { "day": "2026-12-08", "starts": "14:00", "busy": "class", "until": "15:30" },
+            { "day": "2026-12-10", "starts": "14:00" }]);
+        let two = said(two).unwrap();
+        assert_eq!(plain(two.0), "Free for the 2 sessions");
+        assert_eq!(plain(two.1), "Tue 8 Dec, 14:00: class until 15:30");
+        assert_eq!(said(json!([])), None);
     }
 
     #[test]

@@ -243,11 +243,11 @@ pub fn AppShell(
     let my_pictures = my_pictures::start(nav, workshops, media);
     let results = results::start(nav);
     let emails = email_people::start(nav);
-    let applications = applications::start(nav, results, emails);
+    let messages = messages::start(nav);
+    let applications = applications::start(nav, results, emails, messages);
     let groups = groups::start(nav, applications);
     let certificates = certificates::start(nav);
     let door = door::start(nav);
-    let messages = messages::start(nav);
     let reminders = reminders::start(nav);
     let team = team::start(nav);
     let activity = activity::start(nav);
@@ -261,7 +261,7 @@ pub fn AppShell(
         door,
         (messages, reminders, coming, team, activity),
     );
-    let editor = editor::start(nav, people, managed, groups);
+    let editor = editor::start(nav, people, managed, groups, team);
     let powers = powers::start(nav, people);
     let years = years::start(nav, people, powers);
     let questions = questions::start(nav, people, settings, powers);
@@ -577,12 +577,16 @@ fn workshop_management(all: Sections, phone: bool) -> impl IntoView {
     let shown = Memo::new(move |_| {
         if emails.open.with(Option::is_some) {
             11
+        } else if messages.over.get() {
+            7
         } else if applications.open.with(Option::is_some) {
             0
         } else if results.open.with(Option::is_some) {
             3
-        } else if editor.we_open.with(Option::is_some) {
+        } else if editor.we_open.with(Option::is_some) && !editor.we_team.get() {
             2
+        } else if editor.we_team.get() {
+            9
         } else if groups.open.with(Option::is_some) {
             4
         } else if certificates

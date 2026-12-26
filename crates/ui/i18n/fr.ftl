@@ -1602,6 +1602,7 @@ wg-back-to-session = Reprendre l'horaire et la salle de la séance
 st-open-ticket = Ouvrir le ticket
 tk-session-of = Séance { $n } sur { $of }
 tk-ticket = Ticket
+tk-team-in = équipe { $name }
 tk-door = À l’entrée, touche le code
 tk-offline = Pas de connexion. Ce ticket se scanne quand même.
 tk-list-offline = Tu es hors ligne. Tes tickets s’ouvrent et se scannent quand même
@@ -2648,6 +2649,17 @@ apl-log-note = Note pour le journal
 apl-add-message = Ajouter un message pour la personne
 apl-message = Message que la personne voit
 apl-before = Ateliers précédents
+apl-free-on = Libre le { $day }
+apl-free-all = Libre pour les { $n } séances
+apl-free-yes = Oui, pas de cours à ce moment
+apl-class-until = { $alone ->
+    [yes] Non, cours jusqu’à { $until }
+   *[other] { $day } : cours jusqu’à { $until }
+ }
+apl-away-until = { $alone ->
+    [yes] Non, pas disponible jusqu’à { $until }
+   *[other] { $day } : pas disponible jusqu’à { $until }
+ }
 apl-note = Note pour les autres personnes qui lisent
 apl-note-save = Enregistrer la note
 apl-note-failed = La note n’est pas enregistrée. Erreur { $code }
@@ -3124,6 +3136,10 @@ wms-accepted = Toutes les personnes acceptées ({ $n })
 wms-present = Présence enregistrée ({ $n })
 wms-not-yet = Acceptées, pas encore arrivées ({ $n })
 wms-person = Une personne
+wms-picked = { $n ->
+    [one] La personne sélectionnée
+   *[other] Les { $n } personnes sélectionnées
+ }
 wms-who = Qui
 wms-find = Nom
 wms-body = Message
@@ -3149,6 +3165,7 @@ wms-to-accepted = À toutes les personnes acceptées
 wms-to-present = Aux personnes présentes
 wms-to-not-yet = Aux personnes pas encore arrivées
 wms-to-one = À { $name }
+wms-to-picked = Aux personnes sélectionnées
 wms-to-gone = À une personne
 wms-reached = { $n ->
     [one] Reçu par 1 personne

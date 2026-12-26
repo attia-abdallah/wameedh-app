@@ -1571,6 +1571,9 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .st .wpg-steps { margin-block-start: -4px; }
 .st-now .wpg-when { color: var(--ink); }
 .st-next .wpg-step-title { color: var(--muted); }
+/* Their group and team, under the trace (vision 7.3). */
+.st-place { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-16); }
+.st-place li { display: flex; flex-direction: column; gap: 2px; padding-inline-start: 30px; color: var(--copy); }
 .st-withdraw { margin-block-start: auto; display: flex; flex-wrap: wrap; gap: var(--space-8); justify-content: center; }
 .st.af-phone { padding-block-end: var(--space-24); min-block-size: 100dvh; }
 .st.af-phone .st-withdraw > * { flex: 1 0 100%; }
@@ -2544,6 +2547,12 @@ button.lg-line:active { background: var(--raised); }
 .apl-answer + .apl-answer { border-block-start: 1px solid var(--hairline); }
 .apl-answer dt { color: var(--muted); }
 .apl-answer dd { color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; text-align: start; }
+.apl-file { display: flex; align-items: center; gap: var(--space-8); inline-size: fit-content; max-inline-size: 100%; min-block-size: 48px; margin-block: -12px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; overflow-wrap: anywhere; cursor: pointer; }
+.apl-file + .apl-file { margin-block-start: 0; }
+.apl-file > svg { flex: none; color: var(--copy); }
+.apl-file:disabled { cursor: default; }
+.apl-file:hover:not(:disabled) > span { text-decoration: underline; }
+.apl-file:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-stack); }
 .apl-note { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); }
 .apl-note > .field { align-self: stretch; }
 .apl-switch { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }

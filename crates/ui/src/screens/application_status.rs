@@ -8,12 +8,16 @@ use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
+use wameedh_supa::tickets::OwnPlace;
 use wameedh_supa::workshops::MyApplication;
 
 use crate::app::Ui;
 use crate::controls::{Button, ButtonKind, IconButton, Sheet, SkeletonRow};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
+use crate::screens::contacts::comma;
+use crate::screens::groups::named;
+use crate::screens::workshop_page::instructors_line;
 use crate::shared::load::{Load, load_error};
 
 pub type StatusState = Load<MyApplication>;
@@ -78,6 +82,39 @@ pub(crate) fn ordinal(lang: Lang, n: u32) -> String {
         Lang::Fr => format!("{n}{}", if n == 1 { "re" } else { "e" }),
         Lang::Ar => n.to_string(),
     }
+}
+
+/// Accepted: "Group A, A103" and who teaches it, "Team 3" and its mentor (vision 7.3).
+fn own_place(lang: Lang, place: &OwnPlace) -> Option<AnyView> {
+    let group = place.group.as_ref().map(|g| {
+        let title = [Some(named(lang, "gr-group", &g.name)), g.room.clone()]
+            .into_iter()
+            .flatten()
+            .collect::<Vec<_>>()
+            .join(comma(lang));
+        (title, instructors_line(lang, &g.instructors))
+    });
+    let team = place.team.as_ref().map(|team| {
+        let title = team
+            .name
+            .clone()
+            .unwrap_or_else(|| named(lang, "gr-team", &team.n.to_string()));
+        let mentor = team.mentor.as_deref();
+        (title, mentor.map(|m| named(lang, "gr-mentor-is", m)))
+    });
+    let list: Vec<_> = [group, team]
+        .into_iter()
+        .flatten()
+        .map(|(title, line)| {
+            view! {
+                <li>
+                    <span class="t-body wpg-step-title">{title}</span>
+                    {line.map(|l| view! { <span class="t-label-regular">{l}</span> })}
+                </li>
+            }
+        })
+        .collect();
+    (!list.is_empty()).then(|| view! { <ul class="st-place">{list}</ul> }.into_any())
 }
 
 fn steps(lang: Lang, a: &MyApplication) -> Vec<(String, Option<String>, Step)> {
@@ -222,6 +259,7 @@ pub fn StatusPage(
                 view! {
                     <p class="t-label wpg-kind">{t(lang, "st-yours", None)}</p>
                     <ol class="wpg-steps">{list}</ol>
+                    {own_place(lang, &a.place_in)}
                 }
                 .into_any()
             }
@@ -288,6 +326,7 @@ pub fn sample(form: &StatusForm, state: &str) {
     let status = match state {
         "accepted" | "waiting" | "declined" | "withdrawn" => state,
         "freed" => "declined",
+        "group" => "accepted",
         _ => "sent",
     };
     let answered = matches!(status, "accepted" | "declined" | "waiting");
@@ -301,6 +340,14 @@ pub fn sample(form: &StatusForm, state: &str) {
             reviewed_on: (state == "reviewed").then(|| "2026-12-07".into()),
             withdrawn_at: (state == "withdrawn").then(|| "2026-12-07T10:12".into()),
             place: (state == "waiting").then_some(2),
+            place_in: if state == "group" {
+                serde_json::from_value(serde_json::json!({
+                    "group": { "name": "A", "room": "A103", "instructors": ["Lina Kaci", "Dr. Samir Belaid"] },
+                    "team": { "n": 3, "mentor": "Yacine Boudiaf" } }))
+                .unwrap()
+            } else {
+                OwnPlace::default()
+            },
             freed: state == "freed",
             open: true,
             closes_on: Some("2026-12-10".into()),
