@@ -564,13 +564,13 @@ pub fn LearnPreview(#[prop(into)] state: String) -> impl IntoView {
         "teamerror" => Load::Error("D-503".into()),
         _ => {
             let none = s == "teamnojob";
-            let mut v = json!({
-                "team": w.team(json!({})), "workshop": "w", "body": w.job(), "files": w.team_files(),
+            let mut v = with(w.team(json!({})), json!({
+                "workshop": "w", "body": w.job(), "files": w.team_files(),
                 "people": [w.named("amina"), w.named("sara"), w.named("imane")],
                 "tasks": [with(w.team_line("5"), json!({ "for_team": true })), w.team_line("6")],
-            });
+            }));
             if none {
-                v = with(v, json!({ "team": w.team(json!({ "job": null })), "body": [], "files": [], "tasks": [] }));
+                v = with(v, json!({ "job": null, "body": [], "files": [], "tasks": [] }));
             }
             Load::Ready(of(v))
         }
@@ -875,7 +875,7 @@ pub fn HandsPreview(#[prop(into)] state: String) -> impl IntoView {
         .iter()
         .map(|t| SelectOption {
             value: t.id.clone(),
-            label: crate::screens::task_words::named(lang, t.n, &t.title),
+            label: crate::screens::task_words::short(lang, t.n, &t.title),
         })
         .collect();
     let names = Signal::stored(names);

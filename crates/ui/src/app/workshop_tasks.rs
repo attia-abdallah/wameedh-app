@@ -7,7 +7,7 @@ use super::{Nav, Route, Screen, checks, email_people, task_editor};
 use crate::controls::SelectOption;
 use crate::screens::email_people::To;
 use crate::screens::hand_ins::HandsScreen;
-use crate::screens::task_words::{named, say};
+use crate::screens::task_words::{say, short};
 use crate::screens::workshop_tasks::{TasksActs, TasksScreen, TasksState};
 use crate::shared::kept::time_now;
 use crate::shared::load::Load;
@@ -216,7 +216,7 @@ pub fn start(
                 .iter()
                 .map(|x| SelectOption {
                     value: x.id.clone(),
-                    label: named(lang, x.n, &x.title),
+                    label: short(lang, x.n, &x.title),
                 })
                 .collect::<Vec<_>>(),
             _ => Vec::new(),

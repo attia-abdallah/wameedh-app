@@ -144,7 +144,7 @@ pub struct TeamActs {
 fn undo_bar(lang: Lang, s: &Signing, undo: Callback<()>) -> impl IntoView + use<> {
     let said = say(lang, "mt-signed", [("name", s.name.clone())]);
     view! {
-        <div class="gr-undo t-label-regular" role="status">
+        <div class="gr-undo mt-undo t-label-regular" role="status">
             <span>{said}</span>
             <Button label=t(lang, "past-undo", None) kind=ButtonKind::Quiet on_click=undo />
         </div>
@@ -346,8 +346,8 @@ pub fn MyTeamView(
                 }.into_any()
             }}
             {move || failed.get().map(failed_note)}
-            <div class="hi-foot" class:at-foot=phone>
-                {move || signing.get().map(|s| undo_bar(ui.lang.get(), &s, acts.undo))}
+            {move || signing.get().map(|s| undo_bar(ui.lang.get(), &s, acts.undo))}
+            <div class="hi-foot hi-foot-wide" class:at-foot=phone>
                 {(!phone).then_some(pencil)}
                 <Button label=t(lang, key, None) kind=ButtonKind::Secondary
                     disabled=Signal::derive(move || nobody || offline.get()) on_click=email />
@@ -436,8 +436,8 @@ pub fn PersonView(
             <p class="t-body ls-line">{sentences(place.into_iter().chain(how))}</p>
             {any.then(|| view! { <ListCard>{rows}</ListCard> })}
             {line.map(|l| view! { <p class="t-body ls-line">{l}</p> })}
-            <div class="hi-foot" class:at-foot=phone>
-                {move || mine().map(|s| undo_bar(ui.lang.get(), &s, acts.undo))}
+            {move || mine().map(|s| undo_bar(ui.lang.get(), &s, acts.undo))}
+            <div class="hi-foot hi-foot-last" class:at-foot=phone>
                 <Button label=tr("hi-email") kind=ButtonKind::Secondary disabled=offline
                     on_click=Callback::new(move |()| acts.email.run((vec![(id.get_value(), person.get_value())], String::new()))) />
                 {acts_view}

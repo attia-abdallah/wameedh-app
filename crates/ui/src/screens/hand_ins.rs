@@ -449,7 +449,7 @@ pub fn HandList(
         let nobody = Signal::derive(move || offline.get() || form.picked.with(Vec::is_empty));
         let reopen = say(lang, "hi-reopen-for", [("who", n.to_string())]);
         view! {
-            <div class="hi-foot" class:at-foot=phone>
+            <div class="hi-foot hi-foot-short" class:at-foot=phone>
                 <Button label=tr("hi-email") kind=ButtonKind::Secondary disabled=nobody
                     on_click=Callback::new(move |()| acts.email.run(mail_of(lang, &untrack(picked_rows)))) />
                 <Button label=reopen disabled=nobody on_click=Callback::new(move |()| {
@@ -493,7 +493,7 @@ pub fn HandList(
                     (t(lang, "hi-none", None), body.unwrap_or_default())
                 }
             };
-            return view! { <StateBlock icon=Icon::Inbox title=title body=body /> }.into_any();
+            return view! { <StateBlock icon=Icon::Workshop title=title body=body /> }.into_any();
         }
         let missing = shown.clone();
         let mail = (!team && tab == "missing" && missing.len() > 1).then(|| {
@@ -503,7 +503,7 @@ pub fn HandList(
                 t(lang, "ls-not-handed", None),
             ]);
             view! {
-                <div class="hi-foot" class:at-foot=phone>
+                <div class="hi-foot hi-foot-wide" class:at-foot=phone>
                     <Button label=label kind=ButtonKind::Secondary disabled=offline
                         on_click=Callback::new(move |()| acts.email.run((mail_of(lang, &missing).0, said.clone()))) />
                 </div>
@@ -761,7 +761,7 @@ pub fn HandInView(
         let comment = match l.state {
             State::Handed => Some(
                 view! {
-                    <TextArea label=say(lang, "hi-comment-for", [("who", called)]) value=form.comment disabled=form.saving />
+                    <div class="hi-comment"><TextArea label=say(lang, "hi-comment-for", [("who", called)]) value=form.comment disabled=form.saving /></div>
                 }
                 .into_any(),
             ),
@@ -782,7 +782,7 @@ pub fn HandInView(
             <h1 class="t-large-title" dir="auto">{name}</h1>
             <p class="t-body ls-line">{line}</p>
             {has.then(|| view! {
-                {work.note.clone().map(|n| view! { <p class="t-body ls-ink" dir="auto">{n}</p> })}
+                {work.note.clone().map(|n| view! { <p class="t-body" class:ls-line=phone class:ls-ink=!phone dir="auto">{n}</p> })}
                 <FileRows files=files on_open=acts.open handed=true />
             })}
             {comment}

@@ -35,7 +35,13 @@ pub fn t(lang: Lang, id: &str, args: Option<&FluentArgs>) -> String {
     BUNDLES.with(|b| {
         let mut map = b.borrow_mut();
         let bundle = map.entry(lang).or_insert_with(|| build(lang));
-        whole_code(wameedh_words::message(bundle, lang, id, args))
+        let text = wameedh_words::message(bundle, lang, id, args);
+        // A text that was never written shows its own name on the page. The click test fails on
+        // it (29 Dec: "hi-tab-check" stood where "To check" belongs, and only a photo showed it).
+        if cfg!(debug_assertions) && text == id && id.contains('-') {
+            leptos::logging::error!("no text called {id}");
+        }
+        whole_code(text)
     })
 }
 

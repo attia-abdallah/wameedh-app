@@ -163,11 +163,18 @@ pub fn TasksScreen(
         let lang = ui.lang.get();
         let l = match state.get() {
             Load::Loading => return skeleton(5).into_any(),
-            Load::Error(code) => return not_loaded(lang, "te-error", code, acts.retry),
+            Load::Error(code) => {
+                let new = view! {
+                    <div class="hi-foot hi-foot-wide" class:at-foot=phone>
+                        <Button label=tr("te-new") disabled=true on_click=acts.new />
+                    </div>
+                };
+                return view! { {not_loaded(lang, "te-error", code, acts.retry)}{new} }.into_any();
+            }
             Load::Ready(l) => l,
         };
         let button = move |key: &'static str, go: Callback<()>, off: Signal<bool>| {
-            view! { <div class="hi-foot" class:at-foot=phone><Button label=tr(key) disabled=off on_click=go /></div> }
+            view! { <div class="hi-foot hi-foot-wide" class:at-foot=phone><Button label=tr(key) disabled=off on_click=go /></div> }
         };
         let new = button("te-new", acts.new, offline);
         if l.tasks.is_empty() {

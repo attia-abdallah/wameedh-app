@@ -205,7 +205,7 @@ const ANSWERS = {
     learning_space: { id: 'w1', name: w.name, slug: w.slug, now: of.now, repo: files[1].link, team, mentors: [{ ...team, to_check: 2 }], sessions: [s1, s2], tasks: [line, { ...mine, for_team: true }] },
     learning_session: { ...s1, ...of, body, files, tasks: [line] },
     workshop_task_page: page, change_work: page, hand_in: { ...page, state: 'handed', may: false, at: of.now, draft: null, work },
-    team_page: { team, workshop: 'w1', body, files, people: [nobody, { id: 'u2', name: 'Amina Belkacem' }], tasks: [mine] },
+    team_page: { ...team, workshop: 'w1', body, files, people: [nobody, { id: 'u2', name: 'Amina Belkacem' }], tasks: [mine] },
     my_people: { ...of, team, body, files, tasks: [{ ...mine, of: 2, handed: 1, to_check: 1, may_edit: true }],
       people: [{ ...nobody, tasks: 2, did: 1, missed: [1] }, { id: 'u2', name: 'Amina Belkacem', tasks: 2, did: 2, signed_at: '2026-12-06T18:20', signed_by: 'Nour Hamidi' }] },
     person_work: { workshop: 'w1', name: w.name, id: 'u5', person: 'Sara Meziane', team, tasks_n: 2, did: 1, missed: [1], tasks: [{ ...line, state: 'handed', at: '2026-12-06T21:05', who: 'u5' }, { ...mine, who: 'u5' }] },

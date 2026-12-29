@@ -282,7 +282,7 @@ fn HandedIn(work: Work, for_team: bool, done: bool, on_open: Opens) -> impl Into
         <div class="ls-items">{files}</div>
         {work.note.map(|n| view! { <p class="t-body ls-line ls-work-line" dir="auto">{n}</p> })}
         {by.map(|b| view! { <p class="t-body ls-line ls-work-line">{b}</p> })}
-        {comment.map(|c| view! { <div class="ls-work-acts">{c}</div> })}
+        {comment}
         {(!done).then(|| view! {
             <div class="ls-work-acts"><Button label=t(lang, "ls-hand-in", None) disabled=true /></div>
         })}
@@ -357,7 +357,7 @@ fn Putting(
                     on_click=Callback::new(move |()| form.adding.set(true)) />
                 {(!phone).then(|| view! { <AddMenu form=form acts=acts /> })}
             </div>
-            <TextArea label=tr("ls-note") value=form.note disabled=form.handing />
+            <div class="hi-comment"><TextArea label=tr("ls-note") value=form.note disabled=form.handing /></div>
             <Button label=tr("ls-hand-in") disabled=waits busy=form.handing on_click=Callback::new(move |()| form.asking.set(true)) />
             <p class="t-caption">{tr(once)}</p>
         </div>

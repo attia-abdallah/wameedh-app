@@ -777,6 +777,13 @@
    and follows the finger; the others slide apart with --t-ui, and the slot shows how
    it will sit once dropped: a faded copy (40%) in a dashed outline. */
 .pq-rows { position: relative; }
+/* The rows of one card, their handle at the end (P3.04). */
+.pq-rows.pq-joined { gap: 0; background: var(--surface); border: 1px solid var(--hairline); border-radius: var(--radius-card); }
+.pq-joined > .pq-row { padding: 10px var(--space-16); border: 0; border-radius: 0; background: none; }
+.pq-joined > .pq-row + .pq-row { box-shadow: inset 0 1px 0 var(--hairline); }
+.pq-joined > .pq-row .pq-handle { order: 1; }
+.pq-joined > .pq-row .pq-more { display: none; }
+.pq-joined > .pq-row.pq-row-lifted { background: var(--raised); border-radius: var(--radius-control); box-shadow: none; }
 .pq-rows-moving { transition: transform var(--t-ui); }
 .pq-row-lifted { z-index: 2; transition: none; background: var(--raised); border-color: var(--stroke); }
 .pq-row-lifted > * { opacity: 0.85; }
@@ -3460,7 +3467,9 @@ button.cp-line:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .ls-stop-open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-tag); }
 .ls-hub, .ls-hub .icon { color: var(--ink); }
 .ls-words { color: var(--ink); }
-.ls-words.ls-quiet { color: var(--copy); }
+.ls-words.ls-quiet, .ls .ls-words.ls-quiet p { color: var(--copy); }
+[dir="rtl"] .ls-stop-open [dir="auto"] { text-align: right; }
+.ls.wm-phone > .give-nav { margin-inline-end: calc(-1 * var(--space-12)); }
 .ls-files { display: flex; flex-direction: column; gap: var(--space-8); }
 .ls .ls-files h2 { color: var(--copy); }
 
@@ -3475,20 +3484,37 @@ button.cp-line:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .ls-item + .ls-item { border-block-start: 1px solid var(--hairline); }
 .ls-item-open { cursor: pointer; }
 .ls-item-open:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--radius-tag); }
-.ls-comment { display: flex; flex-direction: column; gap: var(--space-4); margin: var(--space-12) var(--space-16) 0; padding-block-start: var(--space-12); border-block-start: 1px solid var(--hairline); }
+.ls-comment { display: flex; flex-direction: column; gap: var(--space-4); }
+.ls-work > .ls-comment { margin: var(--space-16) var(--space-16) 0; }
 .ls-comment p { color: var(--ink); }
 .ls-comment .ls-line { color: var(--copy); }
-.ls-going { display: flex; align-items: center; gap: var(--space-8); color: var(--copy); }
+.ls-going { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-8) var(--space-16); color: var(--copy); }
+.ls-item .icon-btn, .te-person .icon-btn { margin: -8px; margin-inline-end: -14px; color: var(--muted); }
+.ls-item .icon-btn .icon, .te-person .icon-btn .icon { inline-size: 18px; block-size: 18px; }
 
 /* Hand-ins (P3.05 92:968) and a mentor's people (P3.06): the list beside one of them on PC. */
 .hi-side { inline-size: 520px; gap: var(--space-12); }
 @media (max-width: 1300px) { .hi-side { inline-size: 380px; padding-inline: var(--space-24); } }
-.hi-title { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); }
+.hi-title { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); }
 .hi-tick { cursor: pointer; }
 .hi-foot { display: flex; gap: var(--space-12); }
 .wm-phone > .hi-foot.at-foot { box-sizing: border-box; }
-.wm-phone > .hi-foot.at-foot > .btn:last-child { flex: 1; }
+/* On a phone the last button takes the room (P3.05, P3.06); alone, only Save, New task and the emails to all do. */
+.wm-phone > .hi-foot.at-foot > .btn { inline-size: auto; }
+.wm-phone > .hi-foot.at-foot:not(.hi-foot-short) > .btn:last-child:not(:only-child), .wm-phone > .hi-foot-wide.at-foot > .btn:last-child { flex: 1; }
+/* The comment and the note are one line high and grow with the text. */
+.hi-comment .field-area { min-block-size: 48px; background: var(--raised); }
+.ls-work .hi-comment .field-area { background: transparent; }
+.hi-comment .field-area textarea { min-block-size: 24px; }
+.hi-task .field-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+.hi-task { position: relative; }
+/* Undo of a sign-off: over the buttons on a phone, at the bottom of the window on PC. */
+.wm-phone > .mt-undo { margin-block-start: auto; }
+.wm-phone > .mt-undo + .at-foot { margin-block-start: 0; }
+.ls-pane > .mt-undo { order: 1; position: sticky; inset-block-end: 0; align-self: center; inline-size: min(440px, 100%); box-sizing: border-box; margin-block-start: auto; }
 .hi-how { flex-wrap: wrap; }
+.hi-how > .choice-option { flex: none; }
+.sheet:has(.hi-how) .sheet-actions > .btn:only-child { flex: 1; }
 .hi-people { max-block-size: 320px; overflow-y: auto; }
 
 /* A task's editor (P3.04 96:2025). */

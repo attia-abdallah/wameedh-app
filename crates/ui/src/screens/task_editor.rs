@@ -531,7 +531,7 @@ fn Fields(
             })}
             <Button label=tr("te-delete") kind=ButtonKind::Secondary disabled=offline on_click=Callback::new(move |()| form.deleting.set(true)) />
         })}
-        <div class="hi-foot" class:at-foot=phone>
+        <div class="hi-foot hi-foot-wide" class:at-foot=phone>
             <Button label=tr("wb-save") disabled=waits busy=form.saving on_click=acts.save />
         </div>
         <DateTimeSheet open=picker day=form.day starts=form.time ends=ends marked=Signal::stored(Vec::<String>::new())

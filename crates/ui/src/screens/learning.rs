@@ -565,7 +565,10 @@ pub fn LearningScreen(
     view! {
         <div class="ls-split">
             <SpaceView name=name pages=pages acts=acts offline=offline phone=false />
-            {move || over.run(false).or_else(|| top.get().map(one))}
+            {move || over.run(false).or_else(|| top.get().map(one)).or_else(|| {
+                pages.space.with(|s| matches!(s, Load::Loading))
+                    .then(|| view! { <div class="ls ls-pane">{skeleton(5)}</div> }.into_any())
+            })}
         </div>
     }
     .into_any()
