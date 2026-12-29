@@ -604,7 +604,7 @@ pub fn HandList(
     let tail = view! { <CloseQuestion form=form acts=acts />{window} };
     if team || phone {
         return view! {
-            <Page phone=phone on_back=back end=view! { {more} }.into_any()>
+            <Page phone=phone on_back=back end=Some(view! { {more} }.into_any())>
                 {(!phone).then(|| view! {
                     <div class="hi-title">
                         {head()}{more}

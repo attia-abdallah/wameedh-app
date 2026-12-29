@@ -1,8 +1,22 @@
 # Where the work stands
 
-Read this first. Short on purpose; the main session updates it at every commit, merge, agent start and agent stop (agents report, they don't edit it). Details: `docs/for-abdallah.md`; every frame: `docs/build-ledger.md`.
+Read this first, then `docs/handbook.md`. Short on purpose; brought up to date each time a feature goes live or the work is left. Details: `docs/for-abdallah.md`; every frame: `docs/build-ledger.md`.
 
-**Updated:** 26 Dec 2026, 06:42.
+**Updated:** 29 Dec 2026, night.
+
+## Pick up here (29 Dec, night)
+**0. First: automatic database updates from GitHub** (abdallah, 29 Dec; branch `database-updates`; how it works: handbook, "Database updates"). Then the certificates below. Where it stands: script, its tests, the workflow, the two GitHub environments and the documents are done. Left, in order: put it live; abdallah pastes the database's password (the handbook says where); a run that only reads (Actions, Database, Run workflow); its result shown to abdallah; **their yes**; only then the variable `DATABASE_UPDATES` = `on`. Until that, updates go in the old way.
+
+**1. Work on the branch `phase-4`** (saved on GitHub too, 29 Dec; not live) (folder `.claude/worktrees/phase-4`). `a83c83b` is live since 29 Dec, evening, with its seven migrations (up to `20270110100000_session_content`): every function compared, all equal; 28 loans, 137 items as before.
+
+**2. Certificates, second part (P4.03, P4.09, P4.10 with Create).** The database is written and tested, not applied (`20270123090000_certificates_all.sql`, test 168). No screen code yet. Figma's frames are in `target/fig/p4/` of the main folder (`s2-pc.png`, `s2-ph.png`). What reading the code showed, and the way I meant to build it:
+- **Missing in that migration:** `app.is_certificate_layout` refuses the zones `mark` and `rule`, so a standard certificate can't have zones of its own (Fit the name on the standard one fails). It must accept them, and `Zone` in `crates/supa` must send `inset` and `follows`, which it leaves out today. `all_certificates` also needs what the person's panel shows (`changed`, `auto`, made and decided by whom, `may_withdraw`, may edit per row) and the fonts.
+- **The list:** its own section and screen; the person's panel and its acts come out of `certificates_confirm.rs` and `app/confirming.rs`, to be used by both. `CertificateDesigns` becomes the Designs view.
+- **Fit the name, Edit this certificate:** `About::One` in `app/certificates.rs`, on the same `Desk`, `Frames` and pickers as P4.01; saved with `save_certificate` (null zones: they follow the design). Confirming and the list read again when it closes.
+- **Not in the database yet, though decided:** a certificate for a whole team with its members on the check page (R45, R47), the parts the check page shows, written in Create (R47), and the four separate powers Create, Edit, Confirm, Design (R46): today one power, `certificates`, covers the first three. An image zone needs the designs power on the server.
+- Addresses, debug states, `tools/walk.mjs`, three languages, photos and ledger rows as in the handbook.
+
+**3. Then** the small one: an empty click closes the side panel on every page that has one, with a check in the click test.
 
 ## Merged and live
 - Phase 0, and phase 1 except the leftovers below.
@@ -24,36 +38,38 @@ Read this first. Short on purpose; the main session updates it at every commit, 
 - Inbox (P2.14), My schedule (P7.10), Who’s free (P7.11), the export window for every list, the one "Add a field", workshop teams found in Lend: live since 25 Dec (0bc59bb), migrations applied and compared.
 - Phase 2: check-in (P2.06, P2.07), attendance (P2.08), Message (P2.09), Reminders (P2.10, P2.11), Who’s coming (P2.12), the workshop team (P2.13), Activity (P2.17), Email people (P2.18). Phase 4: the certificate designs (P4.01, P4.10). The crash fix for reads after a page is gone. Live since 25 Dec, 23:00 (ceba439).
 - Last migrations applied (25 Dec): every one on main; every function compared with its file, all equal. Not tried yet: a real file leaving the real Drive, a real account deletion, an upload for specific people, a contact's file, a question's picture, a paper's scan, a result's email.
+- Notifications in the browser and the Windows app (P2.15), who teaches, Loans after trying them, Timetables by level: live since 26 Dec (2ed9cb5), migrations applied and compared.
+- Certificates: confirming, My certificates, the check page (P4.02, P4.04, P4.06, P4.07); an application's files, own group and team, "Free on", Message for the people ticked, a draft's team; the text editor with a session's text and files (P1.07, P1.15). Live since 29 Dec (a83c83b), migrations applied and compared. Not tried: a certificate drawn on a design from the real Drive, a session file sent to it.
 
 ## Being built now
-| Who | Phase, screen | Branch | Folder |
-|---|---|---|---|
-| Main session | Notifications (P2.15): the browser and the Windows app are merged on `next`; Android after, with a Firebase step of abdallah's. Instructors on the workshop page and under each group: written, in their checks. Then the rest of phase 2 (a team for drafts, opening an application's files) and of phase 4 (confirming, the certificates themselves) | `phase-2` (local), merges on `next` | the main folder; merges in `.claude/worktrees/next` |
-| Agent A | Loans after trying them: finished, reviewed and merged on `next`. Now phase 3: drawn (258 frames on 7:87, reviewed 26 Dec); building a session's text and files with the shared text editor, then the rest | `phase-3-learning` | `.claude/worktrees/agent-a70395a2a8cbb73a7` |
-| Agent B | Phase 7: Timetables by level is finished, reviewed and merged on `next` with the notifications, in its checks for the next push. Now club tickets; tasks and meetings after agent A's text editor | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
+**On `phase-4`:** the second part of certificates, see "Pick up here".
 
-Migration dates: main 2 to 9 Jan 2027 (`20270102…` to `20270109…`), agent A from 10 Jan, agent B from 20 Jan. Database test numbers: main 100 to 119 and 160 and up, agent A 120 to 139, agent B 90 to 99 and 140 to 159. Dev server ports: main 1420, agent A 1430, agent B 1440.
+**Left by the two agents** (stopped 29 Dec, everything committed, nothing pushed; taken over one at a time, in "Next"):
+
+| What | State | Branch and commit | Hand-over |
+|---|---|---|---|
+| Club tickets and tasks (P7.01, P7.02, P7.03, P7.12, P7.13) | written; the last commit was never compiled, clicked or photographed; formatted text and albums in a reply missing | `worktree-agent-ae72058b56e9f32f0`, 9186dd1 | `docs/handover-phase-7.md` there |
+| Meetings (P7.14) | only the database and its tests (leave it out when merging tickets) | same branch, 8276492 | same |
+| Tasks and hand-ins of a workshop, learning space (P3.01 to P3.07) | database and server built and tested; the seven screens written but never compiled, without texts, styles, addresses | `phase-3-learning`, a73c2f9 | `docs/handover-phase-3.md` there |
+
+New migrations: a date after the last one on any branch (`git log --all --name-only -- supabase/migrations`). `20270120100000_mentors_manage` replaces `my_powers`: check no newer one exists before merging it. Database tests used: up to 167.
 
 ## Half done
-- **How code reaches the app since 25 Dec:** `test/next` first (every check and the full click test, on GitHub), then the same commit to `main`, then its migrations, then `python tools/update-desktop.py` (the Windows icon abdallah opens keeps a build of its own; this gives it the live one). Rules in `CLAUDE.md`, "When each check runs".
-- **Migrations waiting, for the next push:** `20270109090000_push`, `20270109100000_instructors_shown`, `20270110090000_loans_after_trying`, `20270120090000_timetables_by_level`. Count the loans, lines and items before and after.
+- **How code reaches the app since 25 Dec:** `test/next` first (every check and the full click test, on GitHub), then the same commit to `main`, then its migrations (by themselves once item 0 is done), then `python tools/update-desktop.py` (the Windows icon abdallah opens keeps a build of its own; this gives it the live one). Rules in `CLAUDE.md`, "When each check runs".
+- **Migration waiting:** `20270123090000_certificates_all`, not finished (see "Pick up here"); it goes in with its screens.
 - **Certificates:** tried and chosen: Typst on the server lays the names over the uploaded design (a PDF stays a PDF, Arabic is shaped) and gives both the PDF and the picture.
 - **Figma:** its fonts load again since 26 Dec; the Arabic scanner frames are drawn. Left: Applications' top row, Groups on a phone, and the smaller ones in the ledger.
 - **Phase 5, still to do:** Figma leftovers.
 - **Ayoub's data:** once Loans is live, turn the team loans into groups with their members; then one last read of his database for what changed, and it is retired.
-- **Phase 1 leftovers:** session files, editors for session content and instructors (with P2.13), a few Figma frames.
+- **Phase 1 leftovers:** a few Figma frames.
 
 ## Waits for abdallah
 - The steps in "Steps only you can do" of `docs/for-abdallah.md`.
 
-## Next, in order
-1. Phases: 5, 7, 9, 2, 3, 4, 8. **Phase 6 starts only once abdallah gives an explicit OK for it** (25 Dec); nobody prepares, draws or builds any of it before. The others go to the main session or the agents, and are pushed once done and checked.
-2. **Phase 2, Running workshops: the main session builds it** (abdallah, 24 Dec). Not made now, listed in `docs/for-abdallah.md`: Telegram (P2.16, P2.21, its part of P2.09), Discord (P2.22), GitHub (P2.20). The Inbox (P2.14) stays with phase 7 and is connected once merged.
-3. **Certificates (phase 4): the main session builds them too, beside phase 2** (abdallah, 24 Dec, evening: "the main can work on both phase 2 and certificates in the meanwhile"). The design editor (P4.01) first, which needs nothing from phase 2; confirming (P4.02) once attendance is built; the tasks on the check page (P4.08) once phase 3 is.
-4. **An agent that finishes its phase** (merged, pushed, green) gets phase 3, the next one phase 8, each once what it needs is merged, in a fresh worktree from the latest main. Until then it waits: phase 6 waits for abdallah’s explicit OK (25 Dec).
-
-## Rules for several sessions
-- What an agent reads first: `docs/agents-brief.md`.
-- Two agents at most; never two sessions on one phase; nobody builds on, or guesses, unmerged work. The main session too: if its next phase needs phase 2, it takes another first.
-- Agents: own worktree and branch, own phase's Figma page only, no push, no migration on the real database. Their first finished screen is checked before they go on; not good enough, they're stopped and abdallah is told.
-- Merging: review, quick checks and the changed pages; two features together when they don't touch each other; then `test/next`, `main`, the migrations, and the agents update from main.
+## Next, in order (one session, one feature at a time, each up to live)
+1. The rest of phase 4: fitting a name (P4.03), editing one certificate (P4.09), the list of all and Create (P4.10), the reveal (P4.05), feedback (P4.11, P4.12). P4.08 needs phase 3's tasks.
+2. What the two agents finished: club tickets, then tasks (phase 7), then session content and hand-ins (phase 3). Their hand-overs: `docs/handover-phase-7.md` and `docs/handover-phase-3.md`, on their branches until merged.
+3. The rest of phase 7 (meetings), then phase 3, then phase 8, then the leftovers of phases 2 and 9 (Android notifications wait for a file from Firebase).
+4. **Then abdallah's ideas** in for-abdallah, "First to tackle after the plan" first (29 Dec: "so we finish the phases and tackle the for abdallah too"), and Alumni.
+5. **Phase 6 starts only once abdallah gives an explicit OK for it** (25 Dec); nothing of it is prepared, drawn or built before.
+Not made now (abdallah, 24 Dec): Telegram (P2.16, P2.21), Discord (P2.22), GitHub (P2.20).

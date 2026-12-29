@@ -1,6 +1,6 @@
 # For abdallah
 
-Everything that waits for you, everything you asked for, and every decision taken while you were away. **Read this first page; the rest is the detail behind it.** Change anything: write under the line, or tell me "change X in 3", and I change it in Figma, then in the app.
+Everything that waits for you, everything you asked for, and every decision taken while you were away. **Read this first page; the rest is the detail behind it.** **To sign something off, write "ok" beside its title or tell me "ok for …":** it moves to `docs/for-abdallah-done.md`. Everything without your clear yes stays here, live or not. Change anything: write under the line, or tell me "change X in 3", and I change it in Figma, then in the app.
 
 | Part | What is in it |
 |---|---|
@@ -11,116 +11,6 @@ Everything that waits for you, everything you asked for, and every decision take
 | **4. Your ideas** | everything you said mid-work, and where it stands |
 | **5. Done** | what you asked for that is finished |
 | **6. Decisions** | every choice taken without you |
-
-# 0. Only you can do
-
-**Still open, as far as I can tell** (strike what you did):
-- Step 0, the code in the email's subject. 2 minutes.
-- Step 0b, the white code emails. 2 minutes.
-- Step 4, linking GitHub, and step 5, the "Change email address" email.
-- Later, for notifications on Android: one file from Firebase. I'll write the clicks here once that part is built.
-
-Steps 1, 2 and 3 are done and stay below for the record.
-
-## Steps only you can do
-
-0. **The code in the email subject (you, 16 Dec; 2 minutes).** So the code shows in the notification and the inbox, and Gmail stops folding it away. Supabase → Authentication → Emails → Templates. In **Confirm signup** and in **Reset password**, replace the Subject with this line (copy it whole), then Save:
-   `{{ $l := or .Data.lang "en" }}{{ if eq $l "ar" }}{{ .Token }} رمز وميض الخاص بك{{ else if eq $l "fr" }}{{ .Token }} est ton code Wameedh{{ else }}{{ .Token }} is your Wameedh code{{ end }}`
-   If the subject then shows the braces as text, tell me and I'll switch to one plain subject: "{{ .Token }} is your Wameedh code".
-0b. **The white code emails (24 Dec; 2 minutes).** Supabase, Authentication, Emails, Templates. In **Confirm signup**, replace the whole body with the file `supabase/templates/confirmation.html`; in **Reset password**, with `supabase/templates/recovery.html`. Save each. To copy a file whole, in Claude Code: `! powershell -c "Get-Content -Raw supabase/templates/confirmation.html | Set-Clipboard"`, then the same with `recovery.html`. The subjects don't change.
-1. ~~Make an account the app admin~~: done 12 Dec, the club account wameedhapp@gmail.com is the app admin (migration `app_admin`).
-2. **Urgent: sign-up emails don't send (found 12 Dec).** Gmail refuses Supabase's login: "534 Application-specific password required". Nobody can create an account or reset a password until this is fixed.
-   - Google Account of wameedhapp@gmail.com → Security → turn on 2-Step Verification (needed for app passwords) → App passwords → make one named "Supabase".
-   - Supabase → Authentication → Emails → SMTP Settings: Username `wameedhapp@gmail.com`, Password = that 16-letter app password (no spaces), host `smtp.gmail.com`, port `465`. Save.
-   - The same app password can go in Vercel for step 3.
-3. **Urgent (found 14 Dec): the server was never put online, so Forgot password, Delete account and photo uploads all fail with D-503.** app.wameedh.tech has no DNS record, the Vercel project has never received the server code (last deploy 11 Dec), and it lacks its keys. I did the parts with no secrets: attached app.wameedh.tech to the Vercel project, and added the public Supabase URL and publishable key to Vercel. Your part:
-   - **DNS** (where wameedh.tech is registered, the .tech registrar's DNS panel; the nameservers are dns.host): add two records.
-     - TXT, host `_vercel`, value `vc-domain-verify=app.wameedh.tech,e43b52b444ed42ccd86d`
-     - CNAME, host `app`, value `68dd22715dc1fe7c.vercel-dns-017.com`
-   - **Vercel** → project wameedh-app → Settings → Environment Variables, add as Sensitive, for Production and Preview:
-     - `SUPABASE_SERVICE_KEY`: Supabase → Project Settings → API Keys → the secret key (sb_secret_…).
-     - `SMTP_USER` = wameedhapp@gmail.com and `SMTP_PASSWORD` = the Gmail app password from step 2 (deleting an account needs it for its code).
-   - **Vercel** → Account Settings → Tokens → Create (scope: the Wameedh team). Then **GitHub** → wameedh-app → Settings → Secrets and variables → Actions → New secret `VERCEL_TOKEN` with it.
-   - Then tell me, and I deploy (Actions → Release → Run workflow with "Deploy the web app" ticked).
-   - **14 Dec, live: the server works** (app.wameedh.tech verified, the reset code email went out). **Urgent fix left:** Supabase sends 8-digit codes and the app takes 6 (Figma draws 6). Supabase → Authentication → Sign In / Providers → Email → "Email OTP Length" = 6 → Save: https://supabase.com/dashboard/project/vnpvsfdzkzgkonntennu/auth/providers . Codes already sent stay 8 digits; ask for a new one after.
-   - 14 Dec, later: all done and deployed (Vercel keys in, VERCEL_TOKEN in, the server deployed from Actions). ~~One fix left~~ (fixed by you 14 Dec): the TXT record read `app.wameedh.t ech` with a space, so Vercel can't verify the domain or give it a certificate, and the app still can't reach its server (D-503). Edit that TXT record so the value is exactly `vc-domain-verify=app.wameedh.tech,e43b52b444ed42ccd86d`, then tell me and I verify it.
-   - 14 Dec: the two public GitHub secrets are in (WAMEEDH_SUPABASE_URL, WAMEEDH_SUPABASE_ANON_KEY). The Supabase dashboard shows "n is not a function" on every page for you, so the Supabase parts (the secret key for Vercel, and step 2's SMTP) wait until it opens again; try another browser or a private window later. Direct links: SMTP https://supabase.com/dashboard/project/vnpvsfdzkzgkonntennu/auth/smtp , keys https://supabase.com/dashboard/project/vnpvsfdzkzgkonntennu/settings/api-keys
-4. **GitHub linking (P0.19).**
-   - GitHub → Settings → Developer settings → OAuth Apps → New. Callback URL: `https://vnpvsfdzkzgkonntennu.supabase.co/auth/v1/callback`.
-   - Paste its client ID and secret in Supabase → Authentication → Providers → GitHub.
-   - Turn on Authentication → Settings → "Allow manual linking".
-   - Add `https://app.wameedh.tech` to Authentication → URL Configuration → Redirect URLs.
-5. **Supabase email template "Change email address"** must show `{{ .Token }}`, the 6-digit code the P0.12 screen asks for.
-6. **Leaked-password protection** (a Supabase advisor warning) is a paid Supabase feature, so it stays off. Nothing to do; noted so the warning doesn't worry you.
-
-# 1. To try
-
-In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.
-
-**Live now**
-
-| Try | What to press | Your change |
-|---|---|---|
-| Inbox | open a note: does each kind lead where you expect? | |
-| My schedule | add a busy time of your own | |
-| Who's free | pick two people, look for a free hour | |
-| Export | in People, Contacts or Logistics: pick who and what, once as PDF, once as CSV | |
-| Applications | open a real workshop in Workshop management, accept, decline, Add someone | |
-| Results to send | write the message, look at the preview before sending | |
-| Groups and teams | put people in a group, make teams | |
-| Lend and take back | type an item, a person or a team; your changes to Loans are being built | |
-| Secretary | add a paper, scan a page | |
-| Media | folders, All with its filters, Review, delete | |
-| Check-in | scan the QR on someone's ticket or card, or check in by hand | |
-| Attendance | mark someone absent with a reason, look at another session | |
-| Message, Reminders | write to the accepted people; turn a reminder off | |
-| Who's coming | answer a reminder as a member, then free the seat and let someone in | |
-| Workshop team | add an instructor, give a power for this workshop only | |
-| Activity | see who did what | |
-| Email people | write to a few people, with a file | |
-| Certificate designs | upload a design, place the name and the QR, try a font | |
-
-**With the next push** (I move these lines up then)
-
-| Try | What to press | Your change |
-|---|---|---|
-| Notifications in a browser | on app.wameedh.tech, in Settings, turn a switch off and on again: the browser asks, say yes. Then have someone send you a message | |
-| "I'll be there" from the notification | send a reminder now, answer from its buttons without opening the page | |
-| Notifications in the Windows app | leave it open, send yourself something from another account | |
-| Timetables by level | open L1, press Edit the groups, add Group 1 and Group 2, then look at the group question in your profile | |
-| Who can change a timetable | on a group or a level: the ⋯, Who can change it, pick someone | |
-| Who teaches a workshop | in Workshop team make someone instructor of group A, then open the workshop's page, and Groups and instructors | |
-| Loans: take back | a loan with several items: Take back, tick some, then how many of each; try "Something happened" on one | |
-| Loans: correct a mistake | History: on a take back's line, Correct, and lower the number | |
-| Loans: an earlier day | Lend, "Lent on": pick a day last month | |
-| Loans: the receipt | on a person's loans, Receipt: look at the PDF, print one | |
-| Shown on the public list | open an item, turn the switch on, then look at Club's public list | |
-| Your own week | My schedule, Change: add a subject from another group; open a class and take it out for good, then What I changed | |
-
-**Not tried by anyone yet with the real server:** the camera and the QR on a real phone, a result's email and an email to several people, a real file in Contacts, Secretary and a form's question, deleting an account. If one fails, send me the code it shows.
-
-# Where the build stands (26 Dec, morning)
-
-**Live, with their database changes:** Applications, Results to send, Groups, Secretary, Timetables, Loans and the rest of Logistics. Ayoub's 25 loans came over intact, and the club has added 3 of its own since.
-
-**Live since 25 Dec, evening, after every test passed:**
-- Inbox, My schedule and Who's free.
-- Export asks first in every list: who, what appears, PDF or CSV.
-- Workshop teams can borrow in Lend. No team has people in it yet, so none shows for now.
-
-**Live since 25 Dec, 23:00, after every test passed:**
-- Phase 2: check-in, attendance, messages, reminders, who’s coming, workshop team, activity, emailing people.
-- Certificate designs. Making and giving the certificates themselves is still to build.
-- Its nine database changes are in, each compared with the tested code. The 28 loans and 137 items are the same as before.
-- Reminders now go out by themselves, a day and an hour before each session, to accepted people who were told. Turn them off for a workshop in Manage, Reminders.
-
-**A rare crash, fixed and live:** leaving a group's week in Timetables the instant it opened stopped the app. My schedule and the app's menus had the same weakness.
-
-**A freeze, found before it reached you:** opening "Who’s coming" stopped the app. The full click test caught it. Fixed, and from now on the test names a frozen page after 30 seconds instead of waiting for it.
-
-**Being built:** notifications in the browser and in the Windows app (written, being tested), then on Android. Your points on Timetables are built and go out with it. So do your points on Loans. Club tickets are being built. The Learning space is drawn (258 frames for the states that were missing, page P3 in Figma) and its first part has started: a session's text and files. You saw no groups under L1 because no level has a group yet: you will add them in Timetables, and they show in the profile too.
-
-**Figma, catching up since 26 Dec** (our font loads again): the scanner's group choice in Arabic is drawn. The camera's corners were in the wrong place in 32 Arabic frames; fixed. Groups on a phone and the top row of Applications come next.
 
 # 3. To decide
 
@@ -133,7 +23,12 @@ In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is 
 
 | Question | My choice until you say otherwise | Your answer |
 |---|---|---|
+| **Which address does a certificate's QR open?** You had decided wameedh.tech/verify. That site has no such page yet, and I can't change it from here, so a printed QR would lead nowhere | app.wameedh.tech/verify, which works now and stays working for good. When the site can send /verify there, I switch new certificates to the short address | |
+| Certificate numbers follow each other (W-2026-0142, then 0143): someone can go through them on the check page and read names and student IDs | kept, since you said the student ID isn't private. If you mind: a few random letters at the end of the number. Better decided before the first one is confirmed | |
+| Certificates to confirm: who is ticked at first? | whoever came at least once and missed nothing without a reason, everyone of the team, and whoever was added by hand. Nobody is ticked in Held | |
+| Someone added without an account | they get no message: the app asks you to download the PDF and send it. Emailing it from the app can come later | |
 | Media's "Specific people": also pick a title, as in Contacts? | not built | |
+| **A certificate design that isn't A4** (yours is 1920 × 1440, error F-422): keep A4 only, or place it by hand on the sheet? | A4 only, as now, with "Fit it inside A4" on the error. Details below | |
 | Making contact groups: only the app admin? | yes, only the app admin | |
 | Secretary and the other sections: how far back do the years go? | 2010, as in Past years | |
 | Something added for a past year: does anybody get a note? | no, silent | |
@@ -163,27 +58,46 @@ The details of each are in "3. To decide: the details" below.
 
 Everything you said while something else was being built. The long version of each "after the plan" one is in "4. Your ideas: the details" below. If one is missing, tell me.
 
-**Being built now**
+**Live since 26 Dec, for you to try**
 
 | Your idea | When | Where it stands |
 |---|---|---|
-| Loans: an item opens from its loan | 25 Dec | built, live with the next push |
-| Loans: take back chosen items, Select all, then how many of each | 25 Dec | built, live with the next push |
-| Loans: condition only when something happened; write off or pardon from there | 25 Dec | built, live with the next push |
-| Loans: cancel or correct a take back | 25 Dec | built, live with the next push |
-| Loans: an earlier day; the day to give back is optional | 25 Dec | built, live with the next push |
-| Loans: a receipt with our logo and identity | 25 Dec | built, live with the next push |
-| Loans: finding an item, a bit better | 25 Dec | built, live with the next push; my guess of what you meant |
-| A way back from every page and menu | 25 Dec | built, live with the next push. Now a rule for every new page |
-| "Shown on the public list" from the item itself | 25 Dec | built, live with the next push |
-| Timetables: L1, L2..., the groups of each, chosen by the admin and shown in the profile | 25 Dec | built, live with the next push |
-| Everyone changes their own timetable | 25 Dec | own busy times are live; taking a subject out and adding one: built, live with the next push |
-| Some people may change the timetable of a group or a whole level | 25 Dec | built, live with the next push |
+| Loans: an item opens from its loan | 25 Dec | live |
+| Loans: take back chosen items, Select all, then how many of each | 25 Dec | live |
+| Loans: condition only when something happened; write off or pardon from there | 25 Dec | live |
+| Loans: cancel or correct a take back | 25 Dec | live |
+| Loans: an earlier day; the day to give back is optional | 25 Dec | live |
+| Loans: a receipt with our logo and identity | 25 Dec | live |
+| Loans: finding an item, a bit better | 25 Dec | live; my guess of what you meant |
+| A way back from every page and menu | 25 Dec | live. Now a rule for every new page |
+| "Shown on the public list" from the item itself | 25 Dec | live |
+| Timetables: L1, L2..., the groups of each, chosen by the admin and shown in the profile | 25 Dec | live |
+| Everyone changes their own timetable | 25 Dec | own busy times are live; taking a subject out and adding one: live |
+| Some people may change the timetable of a group or a whole level | 25 Dec | live |
 
 **After the plan, or with a later phase**
 
 | Your idea | When | Where it stands |
 |---|---|---|
+| A person’s name opens their profile, and an item’s name opens the item, wherever they show; back returns where you were | 29 Dec | noted, after the plan. Details in "Your ideas: the details" |
+| Timetables: upload a file that fills a whole schedule, with an empty CSV to download and fill | 29 Dec | noted, after the plan. Details in "Your ideas: the details" |
+| Timetables: add your own fields to an event (the teacher's name...), for a person, a group or a title | 29 Dec | noted, after the plan. Same place |
+| Who’s free: "X isn't a priority", so people with a lecture still show as free, with what they'd miss | 29 Dec | noted, after the plan. Same place |
+| Everyone's own schedule fills itself: accepted in a workshop, organiser of something, what is added for their group or title | 29 Dec | noted, after the plan. Same place, point 5 |
+| Schedules of people: an admin, or whoever the admin chose, adds, changes and deletes; for a group, a title, one person | 29 Dec | groups and levels are live, the rest noted. Same place, point 6 |
+| Find a time: between the dates it offers today, or custom dates you pick | 29 Dec | noted, after the plan. Same place, point 7 |
+| Side panels: a click on empty space closes them on every page, not only some | 29 Dec | a rule since 16 Dec that isn't followed everywhere: small, right after certificates |
+| Emails to accepted people: more fields (workshop name...), a different text from the app's, written and formatted in the app | 29 Dec | decided in part (own text for the email, the club's theme, HTML too), the rest to discuss. "Your ideas: the details" |
+| Applications: open Results to send from the first section too, where the people who applied are | 29 Dec | noted. Details in "Your ideas: the details" |
+| Export schedules, and the schedule of chosen people (whoever was accepted in a workshop...) | 29 Dec | noted, after the plan. Same place |
+| A certificate design in another size than A4, moved and resized on the sheet | 26 Dec | to decide, in part 3; A4 only meanwhile |
+| Certificates: delete any element (name, QR, code, the description, any text), for everyone or for one person only, whose certificate stays theirs | 26 Dec | noted. Details in "Your ideas: the details" |
+| Certificates: make a design with code, with a guide to download and give to an AI | 29 Dec | the code is SVG (decided, 29 Dec). Details in "Your ideas: the details" |
+| Public components: choose who sees the list, and a way for members to open it | 29 Dec | noted. Details in "Your ideas: the details" |
+| Anything deleted in the app goes to a "Deleted media" folder on the Drive, and you empty it yourself | 29 Dec | noted. Details in "Your ideas: the details" |
+| Titles: where are Save and Delete? | 29 Dec | checked: they exist, too far down to be seen. Details in "Your ideas: the details" |
+| Picking a date: press the year to choose the year, the month to choose the month; arrows and days stay | 29 Dec | noted. Details in "Your ideas: the details" |
+| Certificates: a colour picker beside the typed colour, for the QR code and everything else with a colour | 26 Dec | noted. Details in "Your ideas: the details" |
 | Years before the app, in Secretary and every section | 25 Dec | after the plan |
 | Choose the time the results go out, and show it in See status | 24 Dec | after the plan |
 | Open applications to join the club | 24 Dec | proposed for phase 8 |
@@ -232,9 +146,116 @@ Everything you said while something else was being built. The long version of ea
 
 ---
 
+# 0. Only you can do
+
+**Still open, as far as I can tell** (strike what you did):
+- Step 0, the code in the email's subject. 2 minutes.
+- Step 0b, the white code emails. 2 minutes.
+- Step 4, linking GitHub, and step 5, the "Change email address" email.
+- Later, for notifications on Android: one file from Firebase. I'll write the clicks here once that part is built.
+
+Steps 1, 2 and 3 are done: they are in `docs/for-abdallah-done.md`.
+
+## Steps only you can do
+
+0. **The code in the email subject (you, 16 Dec; 2 minutes).** So the code shows in the notification and the inbox, and Gmail stops folding it away. Supabase → Authentication → Emails → Templates. In **Confirm signup** and in **Reset password**, replace the Subject with this line (copy it whole), then Save:
+   `{{ $l := or .Data.lang "en" }}{{ if eq $l "ar" }}{{ .Token }} رمز وميض الخاص بك{{ else if eq $l "fr" }}{{ .Token }} est ton code Wameedh{{ else }}{{ .Token }} is your Wameedh code{{ end }}`
+   If the subject then shows the braces as text, tell me and I'll switch to one plain subject: "{{ .Token }} is your Wameedh code".
+0b. **The white code emails (24 Dec; 2 minutes).** Supabase, Authentication, Emails, Templates. In **Confirm signup**, replace the whole body with the file `supabase/templates/confirmation.html`; in **Reset password**, with `supabase/templates/recovery.html`. Save each. To copy a file whole, in Claude Code: `! powershell -c "Get-Content -Raw supabase/templates/confirmation.html | Set-Clipboard"`, then the same with `recovery.html`. The subjects don't change.
+4. **GitHub linking (P0.19).**
+   - GitHub → Settings → Developer settings → OAuth Apps → New. Callback URL: `https://vnpvsfdzkzgkonntennu.supabase.co/auth/v1/callback`.
+   - Paste its client ID and secret in Supabase → Authentication → Providers → GitHub.
+   - Turn on Authentication → Settings → "Allow manual linking".
+   - Add `https://app.wameedh.tech` to Authentication → URL Configuration → Redirect URLs.
+5. **Supabase email template "Change email address"** must show `{{ .Token }}`, the 6-digit code the P0.12 screen asks for.
+6. **Leaked-password protection** (a Supabase advisor warning) is a paid Supabase feature, so it stays off. Nothing to do; noted so the warning doesn't worry you.
+
+# 1. To try
+
+In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.
+
+**Live now**
+
+| Try | What to press | Your change |
+|---|---|---|
+| Inbox | open a note: does each kind lead where you expect? | |
+| My schedule | add a busy time of your own | |
+| Who's free | pick two people, look for a free hour | |
+| Export | in People, Contacts or Logistics: pick who and what, once as PDF, once as CSV | |
+| Applications | open a real workshop in Workshop management, accept, decline, Add someone | |
+| Results to send | write the message, look at the preview before sending | |
+| Groups and teams | put people in a group, make teams | |
+| Lend and take back | type an item, a person or a team; your changes to Loans are being built | |
+| Secretary | add a paper, scan a page | |
+| Media | folders, All with its filters, Review, delete | |
+| Check-in | scan the QR on someone's ticket or card, or check in by hand | |
+| Attendance | mark someone absent with a reason, look at another session | |
+| Message, Reminders | write to the accepted people; turn a reminder off | |
+| Who's coming | answer a reminder as a member, then free the seat and let someone in | |
+| Workshop team | add an instructor, give a power for this workshop only | |
+| Activity | see who did what | |
+| Email people | write to a few people, with a file | |
+| Certificate designs | upload a design, place the name and the QR, try a font | |
+| Notifications in a browser | on app.wameedh.tech, in Settings, turn a switch off and on again: the browser asks, say yes. Then have someone send you a message | |
+| "I'll be there" from the notification | send a reminder now, answer from its buttons without opening the page | |
+| Notifications in the Windows app | leave it open, send yourself something from another account | |
+| Timetables by level | open L1, press Edit the groups, add Group 1 and Group 2, then look at the group question in your profile | |
+| Who can change a timetable | on a group or a level: the ⋯, Who can change it, pick someone | |
+| Who teaches a workshop | in Workshop team make someone instructor of group A, then open the workshop's page, and Groups and instructors | |
+| Loans: take back | a loan with several items: Take back, tick some, then how many of each; try "Something happened" on one | |
+| Loans: correct a mistake | History: on a take back's line, Correct, and lower the number | |
+| Loans: an earlier day | Lend, "Lent on": pick a day last month | |
+| Loans: the receipt | on a person's loans, Receipt: look at the PDF, print one | |
+| Shown on the public list | open an item, turn the switch on, then look at Club's public list | |
+| Your own week | My schedule, Change: add a subject from another group; open a class and take it out for good, then What I changed | |
+
+**New, live since 29 Dec, evening**
+
+| Try | What to press | Your change |
+|---|---|---|
+| A workshop's certificates open at once | the glitch you found: press Certificate design in a workshop, no detour by Media needed | |
+| Certificates to confirm | Workshop management, a finished workshop, Certificates: tick and untick, Hold one, confirm the others | |
+| Someone added by hand | Add someone, once with an account, once without | |
+| Your own certificates | Me, Certificates: Download PDF, Copy the check link, open that link signed out | |
+| The check page | scan the QR of a downloaded PDF with your phone; then app.wameedh.tech/verify and type a wrong code | |
+| An application's files | open an application that has a file, press its name | |
+| Your group and team | as an accepted member, open See status and the ticket | |
+| "Free on" in an application | open an application from someone whose timetable is in | |
+| Message the people ticked | Applications: tick a few, Message | |
+| A session's text | edit a workshop, Sessions, open one: write a list, a table, a block of code, add a picture; then read it on your phone. **Please try typing in Arabic on the S24+**, a real phone keyboard is the one thing I can't test | |
+| A session's files | the same page, Attach: a file from the phone, one from the PC, a link | |
+
+**Not tried by anyone yet with the real server:** the camera and the QR on a real phone, a result's email and an email to several people, a real file in Contacts, Secretary and a form's question, deleting an account. If one fails, send me the code it shows.
+
+# Where the build stands (29 Dec)
+
+**29 Dec:** work stopped from 26 to 29 December because the weekly limit was reached. Certificates are written and in their checks. The Learning space's text editor, with a session's text and files, is finished. Club tickets are in their checks.
+
+
+**Live, with their database changes:** Applications, Results to send, Groups, Secretary, Timetables, Loans and the rest of Logistics. Ayoub's 25 loans came over intact, and the club has added 3 of its own since.
+
+**Live since 25 Dec, evening, after every test passed:**
+- Inbox, My schedule and Who's free.
+- Export asks first in every list: who, what appears, PDF or CSV.
+- Workshop teams can borrow in Lend. No team has people in it yet, so none shows for now.
+
+**Live since 25 Dec, 23:00, after every test passed:**
+- Phase 2: check-in, attendance, messages, reminders, who’s coming, workshop team, activity, emailing people.
+- Certificate designs. Making and giving the certificates themselves is still to build.
+- Its nine database changes are in, each compared with the tested code. The 28 loans and 137 items are the same as before.
+- Reminders now go out by themselves, a day and an hour before each session, to accepted people who were told. Turn them off for a workshop in Manage, Reminders.
+
+**A rare crash, fixed and live:** leaving a group's week in Timetables the instant it opened stopped the app. My schedule and the app's menus had the same weakness.
+
+**A freeze, found before it reached you:** opening "Who’s coming" stopped the app. The full click test caught it. Fixed, and from now on the test names a frozen page after 30 seconds instead of waiting for it.
+
+**Being built:** notifications in the browser and in the Windows app (written, being tested), then on Android. Your points on Timetables are built and go out with it. So do your points on Loans. Club tickets are being built. The Learning space is drawn (258 frames for the states that were missing, page P3 in Figma) and its first part has started: a session's text and files. You saw no groups under L1 because no level has a group yet: you will add them in Timetables, and they show in the profile too.
+
+**Figma, catching up since 26 Dec** (our font loads again): the scanner's group choice in Arabic is drawn. The camera's corners were in the wrong place in 32 Arabic frames; fixed. The top row of Applications on PC is drawn as the app has it (back arrow, add, ⋯, the filter words, Table, a close button on the applicant): English, French, Arabic, Frostlight and both "Add someone" frames, 7 in all. The arrow before a sent file's name is in 17 frames. Groups on a phone, Message beside Email, and the Message page for the people you selected are drawn too. In the table of Applications, the bar with Accept and Decline was under the edge of the window in Figma; it is inside now, as in the app.
+
 # 2. To check: what was built, feature by feature
 
-## Loans and Timetables: what you asked after trying them (you, 25 Dec), built, live with the next push
+## Loans and Timetables: what you asked after trying them (you, 25 Dec), built, live since 26 Dec
 You: "honestly the look of how you did things is excellent too it looks amazing and accesible and usable with some room for improvement". You left it to me to build now or later: **now**, since both agents still know this code. Figma first, then the app.
 
 **Loans** (the logistics agent, before the Learning space)
@@ -303,7 +324,15 @@ Workshop management, a published workshop, Applications (P2.01 to P2.04), and th
 - **Accepting more than the seats** is allowed, with a line that says it: "Accepting 6 makes 30 for 24 seats."
 - **Nobody hears of a decision yet.** It is kept, and marked "They don't know yet", until the results are sent. Sending them (P2.19) comes next, so for now a decision changes nothing on the applicant's side except "Reviewed".
 - **Decisions I took, change any:** "To review" where Figma said "Waiting (37)", since "Waiting list" is something else; whoever may edit a workshop's applications decides, and so does who created it; an answer the form flags puts the person last with "One of the answers was flagged by the form"; what a person wrote in a decline's note is for the reviewers only.
-- **Not there yet:** the files people sent with their form show by name but can't be opened by reviewers; "Message" beside the ticked people comes with messages (P2.09).
+- **The files people sent with their form open from the application (26 Dec, coming with a push after this one):** press the file's name and it is saved to the device, with a small arrow before the name to say so (added in Figma too). Who can: whoever sees that workshop's applications, and the person who sent it. When it can't be opened, the reason shows under the name.
+- **People see their own group and team (26 Dec, vision 7.3, coming with a push after this one):** once accepted and told, their application says "Group A, A103", who teaches it, "Team 3" and its mentor; the ticket says "Group A, team 3" for the door. Before the answer is sent, nothing shows.
+  - **A mistake this fixes:** the ticket and the workshop's page gave the workshop's own time and room, even to someone whose group meets at another time or in another room. The reminders were already right.
+  - The ticket now also says when you were checked in; Figma had it and the app never received the time.
+- **"Free on Tue 8 Dec, 14:00" in an application (26 Dec, coming with a push after this one):** under the answers, whether the person is free at the workshop's coming sessions, from the timetables and from what they wrote in My schedule. With several sessions it names only the ones they can't come to ("Thu 10 Dec, 14:00: class until 15:30").
+  - Only reviewers who may see when people are free (the schedules power) read it, and it never says which class. **To decide:** should every reviewer see it?
+  - Someone without a timetable: no line at all. So it shows little until the groups of each level are filled in Timetables.
+- **Message, beside Email, for the people you ticked in Applications (26 Dec, coming with a push after this one):** it opens Message with "The 5 you selected" already chosen, and Back returns to the applications with the ticks kept. It goes to their Inbox at once, whatever was decided about them; people who withdrew are left out. Only who may message participants sees the button.
+- **The release of 26 Dec, 08:09 stopped (nothing broke, the app stayed on the version of 25 Dec):** Vercel builds the server with an older Rust than GitHub's checks and refused one line. Rewritten, and GitHub now also builds the server with an older Rust before anything reaches the app. (That new check first asked for a Rust too old for the certificates' library; corrected at 08:35.)
 
 ## Results to send (24 Dec, P2.19): built, to review
 - **Decisions wait until you send them.** A workshop's page gets "Results to send": who is accepted, on the waiting list and not accepted, with one message for each group. Turn "Hold results" off and each decision is told as soon as it is made.
@@ -366,7 +395,7 @@ Workshop management, a published workshop, "Workshop team".
 - **Who may do what:** whoever edits the workshop adds people and says what they are. Only the app admin, someone with the right to give powers, or the lead gives powers, makes someone lead, or removes someone who has powers.
 - **Fixed on the way:** a power given for one workshop opened nothing, because Manage only looked at club-wide powers. Workshop management and Check-in now open for them, showing only their workshops.
 - **What I added to Figma:** the form behind the arrow of each person was never drawn. It holds the part, the groups, the sessions, the lead switch and the powers.
-- **Instructors are no longer "missing"** in a draft once someone teaches. The team opens from a published workshop only for now.
+- **Instructors are no longer "missing"** in a draft once someone teaches. The team opens from a draft too: press Instructors in the editor (26 Dec, coming with a push after this one). Whoever you send the Instructors ticket to can name who teaches; giving powers and choosing the lead stay with who may give them.
 
 ## To review: Activity and Email people, built (25 Dec)
 
@@ -388,6 +417,26 @@ Workshop management, a published workshop, "Workshop team".
 - Workshop team finds people with the app's usual search, the same as everywhere else, and "not saved" shows in the window you're in.
 - Pages that are still loading don't show the workshop's name yet: it isn't known.
 - Attendance's Export opens the same window as every other list: who, what appears, PDF or CSV.
+
+## To review: certificates, confirming, my certificates, the check page (P4.02, P4.04, P4.06, P4.07, 29 Dec): live since 29 Dec
+
+- **They make themselves** when a workshop's last session ends: one for each person accepted or let in at the door, one for each person of the team. Nobody sees theirs before someone confirms it.
+- **Where:** Workshop management, a workshop, Certificates. It needs the certificates power, for the whole club or for that workshop; seeing and confirming are separate.
+- **Beside each name:** the sessions they came to, with the reason of an absence, and the history of the certificate. Tick, then Confirm or Hold. Each confirmed person gets a note in Inbox that opens theirs.
+- **Organisers** have their own list, with what each one did. On a phone it is a row under the list, since the four words don't fit on one line.
+- **Withdraw** is the app admin's alone, with a reason for the log, and you choose whether the person is told. Withdrawn ones stay at the end of Confirmed.
+- **If a name is corrected after it was given,** the certificate says so and offers Send again.
+- **Download all PDFs** makes one ZIP; **Export** gives the list as PDF or CSV, as everywhere.
+- **Being built now:** fitting a long name by hand, editing one person's certificate, the list of all certificates of the club, the small reveal the first time it opens. The columns Tasks and Sign-off come with the Learning space. Your three ideas (delete an element, colour picker, not A4) wait for your answers.
+- **Not tried yet:** a certificate drawn by the real server with a design on the real Drive.
+
+## To review: a session's text and files (P1.15, P1.07, agent's work, reviewed 29 Dec): live since 29 Dec
+- **The text editor:** headings, bold, lists inside lists, tables, links, blocks of code, pictures and videos. It is made once and will be the same in tickets, tasks and the learning space.
+- **Files of a session:** Attach asks where from: the phone, this PC, or a link. A file being sent, not sent or too big says so on its row.
+- **Accepted people read it** from their ticket.
+- **A crash fixed:** saving a session could stop the app.
+- **Choices taken, overrule any:** no "From Media" in Attach (a picture goes in with the text); no "Add a part": the headings do that job; an empty line under a table so you can go on writing; numbers of an Arabic list are written ".1".
+- **To draw in Figma still:** the caption and Remove of a chosen picture, the Attach window, the line under a table.
 
 ## To review: certificate designs, built (P4.01, P4.10, 25 Dec)
 
@@ -917,6 +966,25 @@ To check in the app (app.wameedh.tech updates by itself a few minutes after CI p
 
 # 3. To decide: the details
 
+## A certificate design that isn't A4 (you, 26 Dec)
+You: "certificate show me the error F-422 constantly, the disagn is 1920*1440 not A4, i want to either activate the mode that makes it force me to make it like that A4 or idk it uploads the pic and i move it and resize it like i want with other dimatntion, or nah i shouldn't do that? and leaving it like that making sure its A4 is better eummm maybe it is tbh". **You decide later; nothing changes meanwhile.**
+
+**Why it comes every time:** 1920 × 1440 is a 4:3 shape and A4 is longer, so that file always gets F-422. The upload itself works.
+
+**What you can do today**
+- Press **Fit it inside A4** on the error: the whole design stays, with a band of about 8 mm on the left and on the right, in the colour of the design's own edge.
+- Or export it again in A4 landscape: **3508 × 2480** (sharp when printed), or 1920 × 1358 at the least. A PDF in A4 is best.
+
+| Choice | What it gives | What it costs |
+|---|---|---|
+| **A. A4 only, as now (my advice)** | every certificate prints full page, without bands or cut edges, and all look alike | the design has to be made in A4 |
+| B. Place it by hand: move it and make it bigger or smaller on the A4 sheet | any picture can be used | filling the sheet with yours cuts about 6% of its height; to draw in Figma, then build |
+| C. The page takes the design's own size | nothing is cut and no bands on a screen | a printer adds white margins, and certificates come in different sizes |
+
+With A, the error could also say the size to export, "Export it at 3508 × 2480", so nobody has to search. Say if you want that line.
+
+**Your answer:**
+
 ## Learning space (phase 3): decided before it is drawn (25 Dec, change any)
 - **A late hand-in** says "Handed in late" with its date, for the person and for whoever checks it. Plain words, no colour.
 - **A team task:** whoever makes it chooses "One for the team" or "One each". One for the team by default.
@@ -1020,7 +1088,167 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 # 4. Your ideas: the details
 
+## Certificates: a design made with code (you, 29 Dec): SVG decided, the rest to discuss
+You: "maybe we should also be able to create certificates disagn with code? (and u put there a file i can download with doc to give ai when i create the certificates code with ai) idk if html or other cause it should be fully customisable".
+- **Which code: SVG** (decided, you, 29 Dec: "for certificates make it use svg when i make certificates disagn though code"). SVG is a drawing written as text: every AI writes it well, it is sharp at any size, it stays a real PDF when printed, and our server already reads it. HTML needs a whole browser on the server to become a PDF, which the free plan doesn't fit, and it moves things around by itself.
+- **Works already, by hand:** ask an AI for an SVG in A4 landscape, upload it as a design, then place the name and the QR on it in the editor.
+- **What would be new:** a "Write the code" choice beside Upload, with the certificate beside it as you type, and **fields inside the code**: {name}, {workshop}, {date}, {what they did}, {code}, {president}, and a place marked for the QR. The app fills them for each person, so nothing has to be placed by hand.
+- **The guide to download, for the AI:** the size, every field with an example, the fonts there are, how a long name shrinks or takes two lines, what isn't allowed (scripts, pictures from the internet), our colours and logo, and a full example. Made from the app's own list, so it is always right.
+- **Checked before saving:** a field that doesn't exist or a missing QR is named, and it is tried with the longest name of the club.
+- **The same page and guide style as the emails' HTML** (above), so there is one way to do it.
+
+## Emails: fields, formatting, and a text of their own (you, 29 Dec): to discuss
+You: "when writing message of acceptation in the fields i can write i also have the workshop name", "i don't see the thing to send emails to ppl from inside the app that they got accepted (or in ppl send emails to specefic ppl or in batch)", "maybe the emails msg should be different from the in app msg", "i have a thing where i write and format directly and it give it in the right format to email".
+
+**What is there today**
+- **The acceptance email goes out by itself** when you press Send in Results to send: the same text goes to the Inbox and by email. The page is hard to find, which is your other idea of today (open it from Applications).
+- **Email people** writes to chosen applicants of one workshop, plain text with a file. From People, for the whole club, there is nothing yet.
+- **Fields today:** first name, full name, place on the waiting list.
+
+**1. More fields.** Workshop name, first session (day, time, room), all the sessions, their group, their team, who teaches, seats, the link to their ticket, the last day to say they can't come. For emails from People: level, group, member card number. A field with nothing in it for someone is shown before sending ("3 people have no group"), so no email leaves with a hole.
+
+**2. Writing it: you write and format, the app makes the email.** It is the text editor just built for sessions (bold, titles, lists, links, tables, pictures), with "Insert a field" in it. The app turns it into what email programs understand, with our logo and look around it, fills the fields for each person, and sends one email to each.
+- **What email allows:** pictures, a background colour, buttons, tables. **What it doesn't:** our own fonts in most programs, animations; and Gmail or Outlook may change colours in dark mode. So the design stays simple and is tried in Gmail on phone and PC.
+- **Pictures** travel inside the email, so they show without a public address. **My choice:** up to 3 pictures and 5 MB in all.
+
+**Or write the HTML yourself** (you, 29 Dec, second message: "have the option to write in html directly"). **You never choose the kind** (you, 29 Dec: "when i switch to markdown or html the app automatically know what i wrote (so i don't switch between many kinds)").
+- **There is one place to write.** Paste or type HTML, Markdown or plain text: the app recognises it and shows the finished email beside it. It says what it took it for ("Read as HTML"), and one press changes that if it guessed wrong, for example when you want to show code as text.
+- **How it tells:** HTML when there are real tags that open and close; Markdown when there are its signs (# titles, **bold**, lists, links); otherwise plain text. Pasting from Word or a site keeps its formatting.
+- **A guide to download** ("a file i can download there for doc so example i give ai so it knows how to write it and include the right fields"): every field with its exact name and an example, what email programs accept and refuse, the club's colours and logo, and a full example to start from. Give it to an AI, paste back what it writes. It is made from the app's own list of fields, so it is never out of date.
+- **What you paste is checked:** a field that doesn't exist is named ("{workshp} isn't a field"), and what email programs drop or what is unsafe (scripts, forms) is taken out and said.
+- "Show the HTML" gives the HTML of what you wrote. Going back only keeps what the editor knows, so the app asks first.
+
+**3. The email and the app's message are two texts** (decided, you, 29 Dec: "for acceptance we should have separate msg for in app or for email").
+- Each result has both: accepted, waiting list, not accepted. The app's is short and opens the ticket or the status; the email's has its formatting.
+- **Different for certain events or people:** each workshop can have its own; without one it takes the club's. "Own message" stays for one person.
+
+**The look: the club's theme by default.** When you just write and send, it goes out in the club's theme, with nothing to choose (you, 29 Dec: "when i just write and send it uses our default them (with ability to change of course through our html thingy or things u judge appropriate)"). To change it: pick another theme for this email, change the theme's logo, colour and footer from a small form, or write a theme in HTML. (Decided, you, 29 Dec: "a default theme which is our club theme with the logo and all, kind of like what we do for reset code and confirmation"), the white one of the code emails. You can also make other themes in HTML from the app: a theme is the page around the text, with the place where the text goes. Saved with a name, chosen per email, and one can be the default.
+
+**4. One text for everybody you select,** with the fields making it personal, and "Own message" for one person when needed (it exists in Results to send).
+
+**5. Before sending:** see it as a chosen person will read it, phone and PC, and "Send me a test" to your own address.
+
+**6. Templates:** save a text to use again (Accepted, Waiting list, Reminder, Welcome), per language, changed by whoever has the power.
+
+**7. From People too:** tick people, or everyone a filter shows, and Email. Same editor, same fields.
+
+**To decide with you**
+- Who may write HTML and make themes? **My choice:** whoever may send emails writes; only the app admin, and who they choose, makes themes.
+- Gmail gives 500 emails a day for free. A batch to the whole club can take more than a day: is that fine? **My choice:** yes, and results always go before other emails.
+
+## Applications: Results to send from the list of who applied (you, 29 Dec)
+You: "i think results to send should be accesible from the first section of applied".
+- **Today** it opens only from the workshop's page in Workshop management, so after accepting people you go back to find it.
+- **How I'd make it:** in Applications, where the count of who applied is, a line appears once somebody's result waits: "3 results to send", which opens the page. Nothing waiting, no line. The message shown right after accepting ("their results wait in Results to send") opens it too.
+- **Back** returns to Applications, as you left it. The row in the workshop's page stays.
+- Drawn in Figma first, phone and PC.
+
+## Public components: who sees them, and how members get there (you, 29 Dec)
+You: "i realized i did not make a way of chosing who can see public components (maybe everyone or titles or ppl specefic , or ppl in workshos or registred to a project making or idk) and did not build a way for users to acces it (non admins)".
+- **Today:** anyone signed in may see the list, but only Ctrl K, "Components" leads there. On a phone a member has no way in. Whoever may change it opens it from Logistics.
+- **Who sees it, how I'd make it:** a "Who can see it" setting on the list's managing page, with the same audience choice as workshops: everyone signed in, levels and groups, titles, chosen people, whoever was accepted in a workshop (any, or a chosen one). "People making a project" joins it with phase 6, since projects don't exist before. Several can be combined.
+- **For one component too:** an item can have its own choice (an expensive board only for project teams). Without one it follows the list.
+- **The way in:** "Components" in the Club tab, on phone and PC, shown only to those who may see it. The Club page is phase 6, so until then: a row in Me. **To decide:** is Me fine meanwhile, or wait?
+- **Also:** a line on a workshop's page for the people accepted ("What the club has"), if you want it.
+- Everyone without an account: only with the website's list (vision, wameedh.tech).
+
+## Deleting: a "Deleted media" folder on the Drive (you, 29 Dec)
+You: "when we delete smth in the app , it should move in the drive to a folder called deleted media (and i do the cleaning up myself there deleing stuff )".
+- **Today** a deleted, replaced or refused file goes to the Drive's own trash, which Google empties by itself after 30 days.
+- **How I'd make it:** the file moves to "Deleted media", at the top of the club's Drive, and stays until you delete it there. All deletions of the app go through one place in the code, so this covers pictures, videos, contacts' files, scans, session files and item photos together.
+- **So you can recognise things:** inside, a folder per section and month (Media, 2026-12), and the file keeps its name. The app never shows what is in there.
+- **To know:** it counts in the Drive's 15 GB until you empty it. The app could tell you how much it holds, beside the upload limits.
+- **To decide:** also when someone asks for their own picture to go, or for everything of a kind? **My choice:** everything, no exception, since you do the cleaning.
+
+## Titles: Save and Delete are out of sight (you, 29 Dec)
+You: "in managing titles where is the ability to save it when u add it xd , or delete one once created put in abdallah we check later if its built and see".
+- **Checked, 29 Dec:** both are built. They come after the list of powers. The drawing had 4 powers, the app has 28 today, so on a PC they are about two screens lower. On a phone they stay at the bottom of the screen.
+- **How I'd fix it:** Save and Delete title stay in view at the bottom of the panel while the powers scroll, as on the phone.
+- **Also seen:** a new title shows "Delete title", which there only closes it: it should say Cancel. And President, Member and App admin can't be deleted, on purpose.
+- **Not tried by me on the real app:** making and deleting a title there. None made by hand exists in it today. **To check with you:** once you find Save, does it work?
+
+## Picking a date: year and month (you, 29 Dec)
+You: "in the date selector , i want when i click in year i can chose the year and when i click on the month i chose it , i still have the arrow as we have and the days as calandar to select from as currently is".
+- **Press the month** in the title ("December 2026"): the twelve months show in place of the days. Pick one, the days come back.
+- **Press the year:** the years show, the present one in view, and scroll. Pick one, then the days again.
+- **The arrows and the days stay as they are.** Months or years that can't be picked (before a loan's earliest day, for example) are greyed out.
+- **Where:** the calendar exists twice in the code today (sessions and applications; Lend). I'd make it one, used everywhere, then add this once. The date in the profile (birthday) uses the browser's own: it would take ours too, where the year matters most.
+- Drawn in Figma first, phone and PC.
+
+## Names that open what they name (you, 29 Dec)
+You: "where ever name of someone show up if i click on it it opens there profil (ability to go back is kept), wherever i have a component name i click on it it opens that compoenent".
+- **A person's name** opens their profile from every page: applications, groups, check-in, who's coming, the workshop team, loans, pictures, activity, certificates, Who's free, contacts. A name with an account opens it; a borrower or instructor without one stays plain text.
+- **An item's name** opens the item: in a loan (done since 26 Dec), the history, a take back, a write off, a receipt on screen, search.
+- **Back returns exactly where you were:** the same page, list, filter and place in it.
+- **My choices:** in a list where a click already does something (tick, open the application), the row keeps doing that, and the name inside the open page is what opens the profile, so nobody leaves a list by accident. Names look like names, underlined only under the pointer. What you see on the profile still follows your powers.
+- **How:** one shared "name" piece used everywhere, and a check in the click test that every name shown opens something, so new pages get it by themselves.
+
+## Timetables and Who's free: files, own fields, what can be missed (you, 29 Dec)
+**Find a time stays as it is.** You: "i had not tried it correctly now i find its a peak feature". You asked to remove a note calling it redundant: no such note was in this file.
+
+**1. Upload a file that fills a schedule** ("esspecially class ones since a lot of events would be added and i have them as file")
+- **An empty CSV to download,** filled in Excel or Google Sheets, then uploaded. It has everything the form asks: level, group, day, from, to, subject, kind (lecture, TD, lab), room, and every week or every other week. One file can hold several groups and levels.
+- **How I'd make it:** like Logistics' "Add from a file". You see everything that will be added first, with the lines that have a mistake named and corrected there; nothing is saved before you say so. Then you choose: add to what is there, or replace that group's week.
+- **To decide:** the files you already have, are they Excel, PDF or pictures? CSV and Excel are sure to work. A PDF or a picture has to be read by guesswork: send me one and I'll see.
+
+**2. Your own fields on an event** (the teacher's name and so on), when adding to a person, a group, a title...
+- The same "Add a field" as everywhere in the app. **My choice:** the teacher gets a field of its own, in the form and in the CSV, since Who's free would use it (point 3); the rest are own fields, which become extra columns in the CSV.
+- **To check with you:** today an event belongs to a group's week or to one person. Adding one to everyone with a title is new.
+
+**3. Some things aren't a priority in Who's free** ("in general we consider that ppl are free when they have a lecture cause most of us miss lectures")
+- A choice in Who's free of what counts as busy: lectures, TDs, labs, exams, own busy times. Lectures can be set to not count.
+- People who'd only miss something like that show as free, with what it is: "Free, would miss Signals, lecture, the teacher's name". So you decide knowing it.
+- **The admin chooses what doesn't count as busy** (you, 29 Dec). **My choice to start with:** lectures don't count; labs, TDs and exams do. One event can also be marked "doesn't count as busy" by itself. Whoever searches can change it for that one search. Times where nobody misses anything still come first.
+
+**4. Export schedules, and the schedule of chosen people**
+- PDF and CSV with our look, as every list: a group, a level, one person. The CSV has the same columns as the upload, so an exported one can be corrected and put back.
+- Chosen people: everyone accepted in a workshop, a team, a title, or names you pick. You get their weeks together, who is busy when, and the hours when all are free.
+- **My choice:** it follows today's rule: only people with the schedules power see it, and someone's own busy times say "busy", never why.
+
+**5. Every person has their own schedule, and it fills itself** (you, 29 Dec, explaining it better)
+- **What lands in it:** their group's classes (live today); the sessions of a workshop once they're accepted; what they organise, teach or mentor; meetings they're invited to; anything added for their group, level or title.
+- **It follows the source:** a session moved in the workshop moves in everyone's schedule; someone who withdraws loses it. Nothing is copied by hand.
+- **Each one opens what it is about:** the workshop, the meeting.
+- **What is missing today:** My schedule shows classes and own busy times only. Workshops and roles don't show there yet, and Who's free doesn't count them as busy.
+
+**6. Who may change a schedule** (you, 29 Dec)
+- **Everyone changes their own.** What came from a group can be taken out or changed for that person alone, and the group's stays as it is (live for classes).
+- **An admin adds, changes and deletes in anyone's schedule:** one person, a group, a level, a title, people picked by name.
+- **The admin gives that right to others,** from the schedule itself: open L1, "Who can change it", then add a person, a title, or everyone of L1. Today it takes only people picked by name, on a group or a level. New: a title, or everyone of the group, and the same on a title's or a person's schedule.
+- **My choice:** the person sees what someone else added in their schedule and by whom, and gets a note in Inbox when it changes something in the coming week. **To decide:** may they take out what an admin added, or only ask?
+
+**7. Find a time between the dates you want** (you, 29 Dec)
+- The choices that are there stay, with one more: **Pick dates**, which opens the app's calendar for a first and a last day. One day alone works too.
+- **My choice:** up to two months at once, so the answer stays quick and readable; the dates picked stay when you change the people.
+
+## Certificates: delete an element, for everyone or for one person (you, 26 Dec)
+You: "when placing name and qr code and so on, i want to have the option to delete an element (either for all or for a specefic person) ex delete the code (so we only have the qr code) or delete the name case for someoen specefic because his name is made in the disagn of the pic i am uploading and so on u get me, but it stays linked to the name of that person if i deleted the element in his specefic certificate say cause i uploaded a different pic for him or something".
+
+**Today:** in a design you uploaded, press a text (the description is one) or an image and "Remove this zone" is at the end of its settings, or press Delete on the keyboard. The name, the QR and the code can only be moved. On the club's standard design nothing can be removed.
+
+**How I read it, to confirm**
+- **The description too** (you, the same day: "i meant begin able to remove zones like for certificate description"): the text under the name, "took part in Embedded Systems, December 2026". Every zone has the same "Remove this zone", so none is an exception.
+- **For everyone:** in the design, "Remove this zone" also on the name, the QR and the code. What is removed can be added back, like "Add a text zone".
+- **For one person:** the same in "Edit this certificate" (P4.09, not built yet). Only theirs changes, the others keep the workshop's design.
+- **Another picture for one person:** upload one for them in the same place, and remove the name since the picture has it.
+- **It stays theirs:** the person, their name, student ID and number are saved with the certificate, not read from the drawing. So lists, exports, My certificates and the check page still say whose it is, whatever is removed.
+- **The description removed for one person:** what they did stays saved with the certificate too, for lists and exports.
+- **Both the QR and the code removed:** nothing on the paper leads to the check page any more. **My choice:** allowed, with one line that says so before saving.
+
+**Your answer:**
+
+## Certificates: a colour picker (you, 26 Dec)
+You: "in qr code i like ability to type the color but maybe also having a selector for colors is good the thing where u select forgot what its called". It is called a **colour picker**.
+- **Typing the colour stays.** Beside it, a square showing the colour; pressing it opens the picker.
+- **How I'd make it:** a square to choose light or dark, a bar for the colour, the colours already used in this design first, and a way to take a colour from the design itself where the device allows it (Windows does, most phones don't).
+- **Everywhere a colour is typed**, not only the QR: the name, the texts, the code.
+- For the QR, one line warns when the colour is too close to the page behind it, since phones then can't scan it.
+- To draw in Figma first, then build.
+
+**Your answer:**
+
 ## First to tackle after the plan (you, 15 Dec)
+**When (you, 29 Dec, not decided):** maybe everything in this file, and the Alumni part, just before phase 6. I ask you when phases 3, 4, 7 and 8 are finished.
 - **Years before the app, in every section (you, 25 Dec).** You, looking at Secretary's date picker: "here in Secretary I should be able to select the year and go further in the past or even the future, since the app will be introduced this year; not only in this section, we might want to add the information about last years (last years' documents, media, boards and so on)". How I read it, to confirm:
   - **The date picker, everywhere:** today it only moves one month at a time with the arrows. A click on "December 2026" will open the years, then the months, so any day of any year is two or three clicks away, past or future.
   - **Secretary:** its list of years shows only this year and the years that already have papers. You'll be able to choose any year, before or after, and add a paper there; the form then starts in that year.
@@ -1270,7 +1498,6 @@ Nothing in it changes how the app looks or works.
 - **Two tools prove a change moved nothing.** One photographs every debug page of two builds and compares them. The other signs in with sample answers, presses every button it finds, and compares the pages and what was asked of the server.
 - **The proof:** 1,644 pictures of every debug page before and after: none different (11 differ only in how a corner is smoothed). 3,009 steps of pressing buttons while signed in: the same pages and the same requests. 209 of them differed on the first try because the PC was busy; repeated on both versions, none did.
 - **CLAUDE.md and AGENTS.md** describe the structure, so it stays that way.
-- **The database tests run on your PC** (you said yes, 23 Dec): 902 tests in about 20 seconds, before each push. PostgreSQL sits in the folder `wameedh-database` in your user folder; nothing is installed, and deleting the folder removes it all. The online tests stay.
 
 ## Workshops: All, Week or Month; deleting a posted one; archived pages (you, 23 Dec): done
 - **Workshops opens on All.** Each workshop is a wide box: name, what it's about, the next session, and where applying stands. Its sessions run along the copper trace, one dot per session, filled once it's over. Tap a box to open it.
@@ -1706,11 +1933,7 @@ Decisions taken (overrule any):
   - **Nobody matches** says "No account matches these conditions. Check them, or join them with “or”." (Figma's wording named the two conditions; this works for any rule).
   - **The back arrow on PC too**, like the question editor.
   - Who may use it: anyone with an edit power (the plan says "Admin, edit powers").
-- **How screens are checked against Figma, changed 15 Dec (your friend's prompt, with my two changes, you said yes):**
-  - English: every state on PC; on phone the main state and every state with its own phone layout (a sheet, a bottom bar, a banner that moves). That last part is my change: otherwise a phone-only layout could break unseen.
-  - Arabic: the main state on PC and phone, and every sheet or bottom bar on phone.
-  - French once per phase (for text that's too long), Frostlight once per phase.
-  - My other change: the rule is written in CLAUDE.md and the build plan too, not only the ledger and my memory, so the next session and Antigravity don't read two rules that disagree.
+- **How screens are checked against Figma, 15 Dec:** the rule itself, to which you said yes, is in for-abdallah-done.md. With it came two fixes:
   - **The screenshot tool is fixed:** headless Edge can't draw a window narrower than about 490, so the 393 phone sat inside a wider page and Arabic sheets came out pushed sideways. The new tool (`tools/shot.mjs`) sets the page size directly. Unlock and Suspend in Arabic on phone are now shot right.
   - **A real bug the old shots hid, fixed:** English typed into a field in the Arabic app put its full stop at the start (".She wrote it…"). Every text field now takes the direction of what's typed in it.
 - **P0.44 Fonts built (15 Dec).** The app admin uploads a TTF, OTF, WOFF or WOFF2 (up to 10 MB) to the club Drive with real progress, picks one Latin and one Arabic font per kind of text, and applies them; everyone's app loads them at the next opening (kept on the device, then fresh). Reset all goes back to IBM Plex; uploaded fonts stay. Calls I made (overrule any):

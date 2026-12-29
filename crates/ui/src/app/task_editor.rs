@@ -52,8 +52,9 @@ pub fn start(nav: Nav, checks: checks::Section) -> Section {
     let saved = RwSignal::new(0u32);
     let deleted = RwSignal::new(None::<String>);
     let sent = workshop_task_files::SentNow::new();
-    let is_open =
-        move |w: &str| form.open.get_untracked() && workshop.with_untracked(|o| o.as_deref() == Some(w));
+    let is_open = move |w: &str| {
+        form.open.get_untracked() && workshop.with_untracked(|o| o.as_deref() == Some(w))
+    };
     // What it says when it opens; read again after closing or reopening, what is written stays.
     let load = move |keeps: bool| {
         let Some(w) = workshop.get_untracked() else {
@@ -81,7 +82,9 @@ pub fn start(nav: Nav, checks: checks::Section) -> Section {
                                 // Reopening sets another end.
                                 if x.due != now.due {
                                     x.due = now.due.clone();
-                                    if let Some((d, t)) = now.due.as_deref().and_then(|d| d.split_once('T')) {
+                                    if let Some((d, t)) =
+                                        now.due.as_deref().and_then(|d| d.split_once('T'))
+                                    {
                                         form.day.set(d.into());
                                         form.time.set(t.into());
                                     }
@@ -204,7 +207,7 @@ pub fn start(nav: Nav, checks: checks::Section) -> Section {
         form.failed.set(None);
         leptos::task::spawn_local(async move {
             let got = match account.server() {
-                Ok((supa, s)) => supa.delete_task(&s, &task).await,
+                Ok((supa, s)) => supa.delete_workshop_task(&s, &task).await,
                 Err(code) => Err(code),
             };
             let here = is_open(&w);
@@ -249,7 +252,11 @@ pub fn start(nav: Nav, checks: checks::Section) -> Section {
         attach: workshop_task_files::attach(
             account,
             form.content,
-            move || workshop.get_untracked().filter(|_| form.open.get_untracked()),
+            move || {
+                workshop
+                    .get_untracked()
+                    .filter(|_| form.open.get_untracked())
+            },
             sent,
         ),
         save,

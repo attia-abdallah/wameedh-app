@@ -11,7 +11,7 @@ use super::people;
 use super::push;
 use super::workshops;
 use super::{Nav, Route, Sections};
-use crate::addresses::Place;
+use crate::addresses::{Learn, Place};
 use crate::screens::door::View;
 use crate::screens::inbox::Opens;
 use crate::screens::media::{MediaState, MediaView};
@@ -90,10 +90,11 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
     } = all.editor;
     let (applications, managed, results, groups) =
         (all.applications, all.managed, all.results, all.groups);
-    let certificates = all.certificates;
+    let (certificates, confirming) = (all.certificates, all.confirming);
     let door = all.door;
     let (messages, reminders, team) = (all.messages, all.reminders, all.team);
     let (activity, emails, coming) = (all.activity, all.emails, all.coming);
+    let (learning, workshop_tasks) = (all.learning, all.workshop_tasks);
     let at_door = |(id, v): (String, View)| match v {
         View::Scan => Place::Scan(id),
         View::Hand => Place::CheckIn(id),
@@ -103,6 +104,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
     let my_pictures = all.my_pictures;
     let schedule = all.schedule;
     let inbox = all.inbox;
+    let tasks = all.tasks;
     let web = is_web();
     let address = move || window().location().pathname().unwrap_or_default();
     // An address waiting for its account, its powers or Media's albums.
@@ -129,8 +131,31 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
             Route::MemberCard => Place::Card,
             Route::Tickets => Place::Tickets,
             Route::MyLoans => Place::MyLoans,
+            Route::Learning => {
+                let Some(w) = learning.open.get() else {
+                    return None;
+                };
+                Place::Learning(
+                    w,
+                    learning
+                        .path
+                        .with(|p| p.last().cloned())
+                        .unwrap_or(Learn::Space),
+                )
+            }
+            Route::MyCertificates => all
+                .my_certificates
+                .picked
+                .get()
+                .map_or(Place::MyCertificates, Place::MyCertificate),
             Route::MyPictures => pi.open.get().map_or(Place::MyPictures, Place::MyPicture),
             Route::MySchedule => Place::MySchedule,
+            Route::TicketRules => Place::TicketRules,
+            Route::Tasks => match tasks.picked.get() {
+                Some(id) => Place::Task(id),
+                None if tasks.club.get() => Place::ClubTickets,
+                None => Place::Tasks,
+            },
             Route::Inbox => match inbox.open.get() {
                 Some(id) if !pc.get() => Place::Note(id),
                 _ => Place::Section("inbox"),
@@ -180,6 +205,15 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                         .open
                         .get()
                         .map(Place::EmailPeople)
+                        .or_else(|| {
+                            workshop_tasks
+                                .open
+                                .get()
+                                .map(|w| match workshop_tasks.task.get() {
+                                    Some(t) => Place::HandIns(w, t),
+                                    None => Place::WorkshopTasks(w),
+                                })
+                        })
                         .or_else(|| applications.open.get().map(Place::Applications))
                         .or_else(|| results.open.get().map(Place::Results))
                         .or_else(|| we_open.get().map(|(id, _)| Place::Draft(id)))
@@ -196,6 +230,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                 .filter(|_| !door.from_list.get())
                                 .map(at_door)
                         })
+                        .or_else(|| confirming.open.get().map(Place::Certificates))
                         .or_else(|| messages.open.get().map(Place::Message))
                         .or_else(|| reminders.open.get().map(Place::Reminders))
                         .or_else(|| team.open.get().map(Place::Team))
@@ -276,6 +311,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                 (&place, Place::at(&now)),
                 (Place::Picture(_), Some(Place::Picture(_)))
                     | (Place::MyPicture(_), Some(Place::MyPicture(_)))
+                    | (Place::MyCertificate(_), Some(Place::MyCertificate(_)))
             );
         write_address(&path, !(same || arriving.get_value()));
     });
@@ -328,7 +364,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
         arriving.set_value(true);
         let section = match &place {
             Place::Section(key) => key,
-            Place::Workshop(_) | Place::WorkshopPictures(_) => "workshops",
+            Place::Workshop(_) | Place::WorkshopPictures(_) | Place::Learning(..) => "workshops",
             Place::Profile(_) | Place::Components | Place::ComponentsManage => "club",
             Place::Note(_) => "inbox",
             p => p.tool().map_or("me", Tool::key),
@@ -375,6 +411,9 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                 if !matches!(place, Place::EmailPeople(_)) {
                                     emails.open_for.run(None);
                                 }
+                                if !matches!(place, Place::WorkshopTasks(_) | Place::HandIns(..)) {
+                                    workshop_tasks.open_for.run(None);
+                                }
                                 if !matches!(place, Place::Activity(_)) {
                                     activity.open_for.run(None);
                                 }
@@ -393,6 +432,9 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                 }
                                 if !matches!(place, Place::Message(_)) {
                                     messages.open_for.run(None);
+                                }
+                                if !matches!(place, Place::Certificates(_)) {
+                                    confirming.open_for.run(None);
                                 }
                                 if !matches!(place, Place::Team(_)) {
                                     team.open_for.run(None);
@@ -431,6 +473,9 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                         | Place::Coming(_)
                                         | Place::EmailPeople(_)
                                         | Place::CertificateDesign(_)
+                                        | Place::Certificates(_)
+                                        | Place::WorkshopTasks(_)
+                                        | Place::HandIns(..)
                                         | Place::Managed(_)
                                 ) {
                                     managed.open_for.run(None);
@@ -524,6 +569,15 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                         managed.open_for.run(Some((id.clone(), String::new())));
                                         activity.open_for.run(Some(id));
                                     }
+                                    Place::WorkshopTasks(id) => {
+                                        managed.open_for.run(Some((id.clone(), String::new())));
+                                        workshop_tasks.open_for.run(Some(id));
+                                    }
+                                    Place::HandIns(id, task) => {
+                                        managed.open_for.run(Some((id.clone(), String::new())));
+                                        workshop_tasks.hand_ins.run((id, task));
+                                    }
+                                    Place::Learning(id, at) => learning.at.run((id, at)),
                                     Place::Coming(id) => {
                                         managed.open_for.run(Some((id.clone(), String::new())));
                                         coming.open_for.run(Some(id));
@@ -544,6 +598,10 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                         managed.open_for.run(Some((id.clone(), String::new())));
                                         certificates.open_for.run(Some(About::Workshop(id)));
                                     }
+                                    Place::Certificates(id) => {
+                                        managed.open_for.run(Some((id.clone(), String::new())));
+                                        confirming.open_for.run(Some(id));
+                                    }
                                     Place::Design(id) => {
                                         certificates.open_for.run(Some(About::Design(id)));
                                     }
@@ -555,10 +613,18 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                     }
                                     Place::Tickets => open_tickets.run(()),
                                     Place::MyLoans => all.my_loans.open.run(()),
+                                    Place::MyCertificates => all.my_certificates.open.run(()),
+                                    Place::MyCertificate(id) => {
+                                        all.my_certificates.open_one.run(id)
+                                    }
                                     Place::MyPictures => my_pictures.open.run(()),
                                     Place::MyPicture(id) => my_pictures.open_one.run(id),
                                     Place::MySchedule => schedule.open.run(()),
                                     Place::Note(id) => inbox.pick.run(id),
+                                    Place::TicketRules => all.ticket_rules.open.run(()),
+                                    Place::Tasks => tasks.open.run(()),
+                                    Place::ClubTickets => tasks.open_club.run(()),
+                                    Place::Task(id) => tasks.open_one.run(id),
                                     Place::EditMe => open_edit.run(()),
                                     Place::Upload => open_mu.run(()),
                                     Place::Review => open_rv.run((None, None)),
@@ -581,26 +647,48 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
     };
     // A note's button: its workshop, the reader's own application, or the part to fill. Back
     // comes back to the note.
+    // What a ticket is about, or a draft's part in its list, too.
     Effect::new(move |_| {
-        let Some(to) = inbox.asked.get() else {
+        let (place, part) = if let Some(to) = inbox.asked.get() {
+            match to {
+                Opens::Workshop(id) => (Place::Workshop(id), None),
+                Opens::Status(id) => {
+                    all.workshops.wpg_ask_status.set_value(true);
+                    // Read again: the answer is newer than the page.
+                    wpg_open.set(None);
+                    (Place::Workshop(id), None)
+                }
+                // The answer opens over the note (P2.11).
+                Opens::Answer { session, .. } => {
+                    inbox.asked.set(None);
+                    all.reminders.answer.run(session);
+                    return;
+                }
+                Opens::Part { workshop, part } => (Place::Draft(workshop), Some(part)),
+                Opens::Certificate(id) => (Place::MyCertificate(id), None),
+                Opens::Task { workshop, task } => {
+                    (Place::Learning(workshop, Learn::Task(task)), None)
+                }
+                Opens::Team { workshop, team } => {
+                    (Place::Learning(workshop, Learn::Team(team)), None)
+                }
+                Opens::Ticket(id) => (Place::Task(id), None),
+            }
+        } else if let Some((kind, id)) = tasks.about.get() {
+            let place = match kind.as_str() {
+                "workshop" => Place::Workshop(id),
+                "contact" => Place::Contact(id),
+                _ => Place::Album(id),
+            };
+            (place, None)
+        } else if let Some((workshop, part)) = tasks.part.get() {
+            (Place::Draft(workshop), Some(part))
+        } else {
             return;
         };
         inbox.asked.set(None);
-        let (place, part) = match to {
-            Opens::Workshop(id) => (Place::Workshop(id), None),
-            Opens::Status(id) => {
-                all.workshops.wpg_ask_status.set_value(true);
-                // Read again: the answer is newer than the page.
-                wpg_open.set(None);
-                (Place::Workshop(id), None)
-            }
-            // The answer opens over the note (P2.11).
-            Opens::Answer { session, .. } => {
-                all.reminders.answer.run(session);
-                return;
-            }
-            Opens::Part { workshop, part } => (Place::Draft(workshop), Some(part)),
-        };
+        tasks.about.set(None);
+        tasks.part.set(None);
         if web {
             write_address(&place.path(), true);
         }

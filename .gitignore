@@ -32,5 +32,8 @@ src-tauri/gen/
 .vercel/
 __pycache__/
 
-# The agents' own working copies (docs/agents-brief.md)
+# Working copies of other branches (see docs/handbook.md)
 .claude/worktrees/
+
+# Screens exported from Figma for a moment, never kept: Figma online is the only design
+design/screens/

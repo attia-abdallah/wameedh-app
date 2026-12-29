@@ -141,7 +141,7 @@ pub struct TeamActs {
     pub save_job: Callback<()>,
 }
 
-fn undo_bar(lang: Lang, s: &Signing, undo: Callback<()>) -> impl IntoView {
+fn undo_bar(lang: Lang, s: &Signing, undo: Callback<()>) -> impl IntoView + use<> {
     let said = say(lang, "mt-signed", [("name", s.name.clone())]);
     view! {
         <div class="gr-undo t-label-regular" role="status">
@@ -355,7 +355,7 @@ pub fn MyTeamView(
         }
         .into_any()
     };
-    view! { <Page phone=phone on_back=acts.back end=view! { {pencil} }.into_any()>{body}</Page> }
+    view! { <Page phone=phone on_back=acts.back end=Some(view! { {pencil} }.into_any())>{body}</Page> }
 }
 
 /// One of them: their tasks, and the sign-off.

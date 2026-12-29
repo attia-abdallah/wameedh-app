@@ -209,28 +209,38 @@ pub async fn delete(
     Ok(json!({ "deleted": true }))
 }
 
+/// A kind of file that is opened with a pass, and what the database is asked first.
+pub struct Opened {
+    pub purpose: &'static str,
+    pub asks: &'static str,
+}
+pub const CONTACT: Opened = Opened {
+    purpose: PURPOSE,
+    asks: "contact_file_opens",
+};
+
 /// What a pass is signed for: never the same as a picture's.
-fn signed_for(file: &str) -> String {
-    format!("{PURPOSE} {file}")
+fn signed_for(kind: &Opened, file: &str) -> String {
+    format!("{} {file}", kind.purpose)
 }
 
-/// A pass to the file, for a download, which can't send who is asking: given to whoever sees
-/// its contact now, for this one file, for a few hours.
-pub async fn give_pass(db: &Service, person: &str, file: &str) -> Result<Value, Fail> {
+/// A pass to the file, for a download, which can't send who is asking: given to whoever may
+/// open it now (sees its contact, reviews its application), for this one file, for a few hours.
+pub async fn give_pass(
+    db: &Service,
+    kind: &Opened,
+    person: &str,
+    file: &str,
+) -> Result<Value, Fail> {
     if !is_uuid(file) {
         return Err(BAD_REQUEST);
     }
-    let opens = ask(
-        db,
-        "contact_file_opens",
-        json!({ "viewer": person, "file": file }),
-    )
-    .await?;
+    let opens = ask(db, kind.asks, json!({ "viewer": person, "file": file })).await?;
     if opens != Value::Bool(true) {
         return Err(GONE);
     }
     let secret = env("SUPABASE_SERVICE_KEY")?;
-    Ok(json!({ "pass": sign_pass(&secret, &signed_for(file), now() + PASS_SECONDS) }))
+    Ok(json!({ "pass": sign_pass(&secret, &signed_for(kind, file), now() + PASS_SECONDS) }))
 }
 
 /// The file with a pass, and its name to save it under. It is only ever saved, never shown
@@ -238,18 +248,22 @@ pub async fn give_pass(db: &Service, person: &str, file: &str) -> Result<Value, 
 pub async fn open(
     client: &reqwest::Client,
     db: &Service,
+    kind: &Opened,
     file: &str,
     pass: &str,
     range: Option<&str>,
 ) -> Result<(reqwest::Response, String), Fail> {
     let secret = env("SUPABASE_SERVICE_KEY")?;
-    if !is_uuid(file) || !pass_holds(&secret, &signed_for(file), pass, now()) {
+    if !is_uuid(file) || !pass_holds(&secret, &signed_for(kind, file), pass, now()) {
         return Err(NOT_ALLOWED);
     }
     let v = db
         .json(db.request(
             reqwest::Method::GET,
-            &format!("files?id=eq.{file}&purpose=eq.{PURPOSE}&select=drive_id,name"),
+            &format!(
+                "files?id=eq.{file}&purpose=eq.{}&select=drive_id,name",
+                kind.purpose
+            ),
         ))
         .await?;
     let id = v[0]["drive_id"].as_str().ok_or(GONE)?;
@@ -281,6 +295,6 @@ mod tests {
     #[test]
     fn a_pictures_pass_opens_no_contacts_file() {
         let pass = sign_pass("key", "a", 100);
-        assert!(!pass_holds("key", &signed_for("a"), &pass, 50));
+        assert!(!pass_holds("key", &signed_for(&CONTACT, "a"), &pass, 50));
     }
 }

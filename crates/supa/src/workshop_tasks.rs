@@ -254,7 +254,11 @@ impl Supa {
     }
 
     /// Its files go to the Drive's trash, then the task, its hand-ins and its marks.
-    pub async fn delete_task(&self, session: &Session, task: &str) -> Result<(), ErrorCode> {
+    pub async fn delete_workshop_task(
+        &self,
+        session: &Session,
+        task: &str,
+    ) -> Result<(), ErrorCode> {
         self.with_files(
             session,
             json!({ "purpose": "workshop_task_delete", "task": task }),

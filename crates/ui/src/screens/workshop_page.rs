@@ -13,10 +13,12 @@ use wameedh_core::date::Day;
 use wameedh_supa::workshops::{PageSession, WorkshopPage};
 
 use crate::app::Ui;
-use crate::controls::{Button, ButtonKind, IconButton, SectionHeader, StateBlock};
+use crate::controls::{
+    Button, ButtonKind, IconButton, ListCard, ListRow, RowEnd, SectionHeader, StateBlock,
+};
 use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
-use crate::screens::application_status::{StatusForm, StatusPage};
+use crate::screens::application_status::{StatusForm, StatusPage, moment};
 use crate::screens::apply::{ApplyForm, ApplyPage, OneTapSheet};
 use crate::screens::artwork::WorkshopPicture;
 use crate::screens::contacts::comma;
@@ -230,6 +232,7 @@ fn Page(
     on_ticket: Callback<()>,
     /// Shown from the device, loaded at this time ("08:40"): Apply waits for a connection.
     saved_at: Option<String>,
+    on_learning: Callback<(String, String)>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let lang = ui.lang.get_untracked();
@@ -260,6 +263,34 @@ fn Page(
         }
         _ => None,
     };
+    // Its learning space, for who takes part or helps (P1.03, 94:2063), and the next task due.
+    let learning = p.learning.clone().map(|l| {
+        let of = (p.id.clone(), p.name.clone());
+        let task = match (l.n, l.title.clone()) {
+            (Some(n), _) => {
+                let mut a = FluentArgs::new();
+                a.set("n", n);
+                Some(t(lang, "ls-task-n", Some(&a)))
+            }
+            (None, title) => title,
+        };
+        let due = task.zip(l.due.as_deref()).map(|(task, at)| {
+            let mut a = FluentArgs::new();
+            a.set("task", task);
+            a.set("when", moment(lang, at));
+            t(lang, "wpg-task-due", Some(&a))
+        });
+        let open = Callback::new(move |()| on_learning.run(of.clone()));
+        let title = t(lang, "wpg-learning", None);
+        view! {
+            <ListCard>
+                {match due {
+                    Some(d) => view! { <ListRow title=title caption=Signal::stored(d) end=RowEnd::Chevron on_click=open /> }.into_any(),
+                    None => view! { <ListRow title=title end=RowEnd::Chevron on_click=open /> }.into_any(),
+                }}
+            </ListCard>
+        }
+    });
     let can_apply = !saved && matches!(p.status.as_str(), "open" | "tonight");
     let accepted = p.applied.as_deref() == Some("accepted") && p.status != "past";
     let applied = p.applied.is_some() && !accepted;
@@ -340,6 +371,7 @@ fn Page(
                 </div>
             })}
             {p.description.clone().map(|s| view! { <p class="t-body wpg-description" dir="auto">{s}</p> })}
+            {learning}
             {(n > 0).then(|| view! {
                 <h2 class="t-headline wpg-sessions">{sessions_title}</h2>
                 <ol class="wpg-steps">{steps}</ol>
@@ -391,6 +423,8 @@ pub fn WorkshopPageScreen(
     /// The page shown is the one kept on the device, from this time.
     #[prop(optional, into)]
     saved_at: Signal<Option<String>>,
+    /// P3.01: the workshop and its name.
+    on_learning: Callback<(String, String)>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
@@ -422,7 +456,7 @@ pub fn WorkshopPageScreen(
             PageState::Ready(p) => {
                 let id = p.id.clone();
                 view! {
-                    <Page p=*p phone=phone on_apply=on_apply on_see=on_see saved_at=saved_at.get()
+                    <Page p=*p phone=phone on_apply=on_apply on_see=on_see saved_at=saved_at.get() on_learning=on_learning
                         on_ticket=Callback::new(move |_| on_ticket.run(id.clone())) />
                 }
                 .into_any()
@@ -618,7 +652,7 @@ pub fn WorkshopPagePreview(state: String, #[prop(optional)] apply: bool) -> impl
     let none = Callback::new(|_| ());
     let page = move |phone: bool| {
         view! {
-            <WorkshopPageScreen state=Signal::stored(st.get_value()) phone=phone
+            <WorkshopPageScreen state=Signal::stored(st.get_value()) phone=phone on_learning=Callback::new(|_| ())
                 listed=listed.get_value() on_open=Callback::new(|_| ()) on_back=none on_apply=none
                 on_retry=none on_week=none apply=form offline=offline
                 on_send=Callback::new(|_| ()) on_apply_retry=none

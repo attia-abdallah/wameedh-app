@@ -1,10 +1,11 @@
 //! Reviewing a workshop's applications (P2.02 to P2.04): reading them, the applicant open,
 //! deciding for one or several, the reviewers' notes, and the device's copy.
 
-use super::{Nav, Screen, email_people, results};
+use super::{Nav, Screen, email_people, messages, results};
 use crate::screens::application_add::Added;
 use crate::screens::applications::{Acts, Applications as Page, ApplicationsState, Decide, Look};
 use crate::screens::email_people::To;
+use crate::screens::video::save_original;
 use crate::shared::kept::{kept, shown_or_kept};
 use leptos::prelude::*;
 use wameedh_core::ErrorCode;
@@ -20,7 +21,12 @@ pub struct Section {
     pub screen: Screen,
 }
 
-pub fn start(nav: Nav, results: results::Section, emails: email_people::Section) -> Section {
+pub fn start(
+    nav: Nav,
+    results: results::Section,
+    emails: email_people::Section,
+    messages: messages::Section,
+) -> Section {
     let Nav {
         account, offline, ..
     } = nav;
@@ -64,6 +70,9 @@ pub fn start(nav: Nav, results: results::Section, emails: email_people::Section)
         }
     };
     let open_for = Callback::new(move |w: Option<String>| {
+        if messages.over.get_untracked() {
+            messages.open_for.run(None);
+        }
         look.clear();
         state.set(ApplicationsState::Loading);
         loaded_at.set(None);
@@ -138,6 +147,25 @@ pub fn start(nav: Nav, results: results::Section, emails: email_people::Section)
         });
     });
 
+    let on_file = Callback::new(move |file: String| {
+        if look.opening.with_untracked(Option::is_some) {
+            return;
+        }
+        look.opening.set(Some(file.clone()));
+        look.unopened.set(None);
+        leptos::task::spawn_local(async move {
+            let got = match account.server() {
+                Ok((supa, s)) => supa.application_file(&s, &file).await,
+                Err(code) => Err(code),
+            };
+            look.opening.set(None);
+            match got {
+                Ok(url) => save_original(&url),
+                Err(code) => look.unopened.set(Some((file, code.as_str().to_string()))),
+            }
+        });
+    });
+
     let on_add = Callback::new(move |(person, answers): Added| {
         let Some(w) = open.get_untracked() else {
             return;
@@ -169,6 +197,7 @@ pub fn start(nav: Nav, results: results::Section, emails: email_people::Section)
     let acts = Acts {
         on_decide,
         on_note,
+        on_file,
         on_add,
         on_retry: Callback::new(move |_| load()),
         on_email: Callback::new(move |(ids, filter): (Vec<String>, String)| {
@@ -186,6 +215,17 @@ pub fn start(nav: Nav, results: results::Section, emails: email_people::Section)
                     .collect(),
                 filter,
             });
+        }),
+        on_message: Callback::new(move |ids: Vec<String>| {
+            let (Some(workshop), ApplicationsState::Ready(all)) =
+                (open.get_untracked(), state.get_untracked())
+            else {
+                return;
+            };
+            let ticked = all.people.into_iter().filter(|p| ids.contains(&p.id));
+            messages
+                .write_to
+                .run((workshop, ticked.map(|p| p.person).collect()));
         }),
         on_back: Callback::new(move |_| open_for.run(None)),
     };

@@ -16,6 +16,12 @@ inbox-stars = { $n ->
 }
 inbox-stars-body = يراها الجميع في ملفك العام.
 inbox-ticket = تذكرتك في { $workshop }
+inbox-certificate = شهادتك في { $workshop } جاهزة
+inbox-certificate-body = افتحها، أو نزّل ملف PDF، أو شارك رابط التحقق منها.
+inbox-certificate-again = تم تحديث شهادتك في { $workshop }
+inbox-certificate-again-body = نزّلها من جديد للحصول على النسخة الجديدة.
+inbox-certificate-withdrawn = سُحبت شهادتك في { $workshop }
+inbox-certificate-withdrawn-body = لم تعد صالحة. للأسئلة: wameedh.sc@gmail.com
 inbox-handover = تسليم المهام { $year }
 inbox-handover-on = تسليم المهام يوم { $day }
 inbox-handover-body = تنتقل الألقاب وصلاحياتها إلى أصحابها الجدد في ذلك اليوم.
@@ -34,6 +40,13 @@ inbox-task-reopened = أُعيد فتحها لك: { $task }
 inbox-task-until = حتى { $when }
 inbox-task-done = أُنجزت: { $task }
 inbox-team-job = عمل فريقك: { $title }
+inbox-tkt-new = فتح لك { $name } تذكرة
+inbox-tkt-reply = رد { $name } على { $title }
+inbox-tkt-took = تكفّل { $name } بـ { $title }
+inbox-tkt-offer = يعرض { $name } المساعدة في { $title }
+inbox-tkt-done = اكتمل: { $title }
+inbox-tkt-added = أضافك { $name } إلى { $title }
+inbox-tkt-app = وميض
 
 ## Titles
 title-app-admin = مسؤول التطبيق

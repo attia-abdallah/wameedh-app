@@ -9,18 +9,21 @@
 //! the workshop or edits its form; `&still=1` a GIF that doesn't move.
 //! `?contact_file=<id>`: a pass to a contact's file (P7.05), to whoever sees the contact, and
 //! `&pass=...` the file itself, to save.
+//! `?application_file=<id>`: the same for a file sent with an application (P2.03), to whoever
+//! reviews it or sent it.
 //! `?paper_scan=<id>`: an official paper's scan (P7.08, `papers::show`).
 //! `?session_file=<id>`: a session's file or a picture in its text (P1.15, `sessions::show`).
 //! `?workshop_task_file=<id>`: a task's file, or one handed in (P3.02, `workshop_tasks::show`).
+//! `?task_file=<id>`: a ticket's file (P7.03, `tasks::show`).
 //! `?item=<id>`: an item's photo (P9.01), to whoever has the inventory power, and
 //! `&size=original` the photo as it was sent, to keep.
 
 use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
 use wameedh_server::drive::Drive;
 use wameedh_server::{
-    BAD_REQUEST, Fail, Service, bytes_response, contacts, http, json_response, logistics,
-    origin_of, papers, photo, query_param, question, serve, sessions, signed_in, stream_response,
-    workshop, workshop_tasks,
+    BAD_REQUEST, Fail, Service, application, bytes_response, contacts, http, json_response,
+    logistics, origin_of, papers, photo, query_param, question, serve, sessions, signed_in,
+    stream_response, tasks, workshop, workshop_tasks,
 };
 
 #[tokio::main]
@@ -84,16 +87,22 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
         let from = question::show(&drive, &db, &viewer, &id, still).await?;
         return stream_response(from, None, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
     }
-    if let Some(file) = query_param(&req, "contact_file") {
+    let opened = [
+        ("contact_file", contacts::CONTACT),
+        ("application_file", application::OPENED),
+    ]
+    .into_iter()
+    .find_map(|(name, kind)| Some((query_param(&req, name)?, kind)));
+    if let Some((file, kind)) = opened {
         let db = Service::new(&client)?;
         if let Some(pass) = query_param(&req, "pass") {
             let range = req.headers().get("range").and_then(|v| v.to_str().ok());
-            let (from, name) = contacts::open(&client, &db, &file, &pass, range).await?;
+            let (from, name) = contacts::open(&client, &db, &kind, &file, &pass, range).await?;
             return stream_response(from, Some(&name), origin.as_deref())
                 .map_err(|_| wameedh_server::SERVER);
         }
         let person = signed_in(&req, &client).await?;
-        let pass = contacts::give_pass(&db, &person, &file).await?;
+        let pass = contacts::give_pass(&db, &kind, &person, &file).await?;
         return json_response(200, pass, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
     }
     if let Some(scan) = query_param(&req, "paper_scan") {
@@ -104,6 +113,9 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
     }
     if let Some(file) = query_param(&req, "workshop_task_file") {
         return workshop_tasks::show(&req, &client, &Service::new(&client)?, &file).await;
+    }
+    if let Some(file) = query_param(&req, "task_file") {
+        return tasks::show(&req, &client, &Service::new(&client)?, &file).await;
     }
     if let Some(item) = query_param(&req, "item") {
         let viewer = signed_in(&req, &client).await?;

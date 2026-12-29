@@ -38,3 +38,11 @@
 .wh-via { position: absolute; inset-inline-start: 0; inset-block-start: 2px; inline-size: 12px; block-size: 12px; border-radius: 50%; border: 2.5px solid var(--copper); box-sizing: border-box; }
 .wh-via-over { background: var(--copper); }
 .wh-stop:not(:last-child)::before { content: ""; position: absolute; inset-inline: 12px 0; inset-block-start: 7px; block-size: 2px; background: var(--copper); }
+
+/* P3.01 the learning space (94:2063): a 14 via at each session, a 10 one at each task, filled
+   once it began or is done, a 2 line between them. */
+.ls-stop::before { content: ""; position: absolute; inset-inline-start: 0; inset-block-start: 3px; inline-size: 14px; block-size: 14px; border-radius: 50%; border: 3px solid var(--copper); box-sizing: border-box; background: var(--page); z-index: 1; }
+.ls-stop-task::before { inset-inline-start: 2px; inset-block-start: 5px; inline-size: 10px; block-size: 10px; border-width: 2px; }
+.ls-stop.ls-over::before { background: var(--copper); }
+.ls-stop:not(:last-child)::after { content: ""; position: absolute; inset-inline-start: 6px; inset-block: 17px -3px; inline-size: 2px; background: var(--copper); }
+.ls-stop-task:not(:last-child)::after { inset-block-start: 15px; }

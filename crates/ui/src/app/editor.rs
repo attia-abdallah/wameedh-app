@@ -3,7 +3,7 @@
 use super::finder::answer;
 use super::people;
 use super::{Nav, Screen};
-use super::{groups, managed};
+use super::{groups, managed, team};
 use crate::screens::shell::Tool;
 use crate::screens::workshop_editor::{
     AudienceForm, BasicsForm, BasicsState, WeState, WorkshopEditor,
@@ -24,6 +24,8 @@ pub struct Section {
     pub we_part: RwSignal<Option<&'static str>>,
     /// The part the next draft opens on, in place of its first.
     pub we_first: StoredValue<Option<&'static str>>,
+    /// The team is open from the Instructors part, over the editor.
+    pub we_team: Memo<bool>,
     pub wm_archive: RwSignal<bool>,
     pub wm_screen: Screen,
 }
@@ -37,6 +39,7 @@ pub fn start(
     people: people::Section,
     managed: managed::Section,
     groups: groups::Section,
+    team: team::Section,
 ) -> Section {
     let Nav {
         account,
@@ -600,6 +603,7 @@ pub fn start(
     });
     let open_editor = move |id: String, name: String| {
         we_state.set(WeState::Loading);
+        team.open_for.run(None);
         wm_changed.set(None);
         we_tickets.parts.set(Vec::new());
         we_tickets.open.set(false);
@@ -939,6 +943,37 @@ pub fn start(
         }
         open
     });
+    // Instructors (P1.12) are the workshop's team, a page of its own (P2.13): it opens over the
+    // editor, which keeps the part it showed. Back, the part may be filled, so it's read again.
+    Effect::new(move |last: Option<Option<&'static str>>| {
+        let part = we_part.get();
+        if part != Some("instructors") {
+            return part;
+        }
+        let last = pc
+            .get_untracked()
+            .then(|| last.flatten().unwrap_or("basics"));
+        we_part.set(last);
+        team.open_for
+            .run(we_open.with_untracked(|o| o.as_ref().map(|o| o.0.clone())));
+        last
+    });
+    let we_team = Memo::new(move |_| {
+        we_open.with(|w| {
+            w.as_ref()
+                .is_some_and(|w| team.open.with(|t| t.as_ref() == Some(&w.0)))
+        })
+    });
+    Effect::new(move |was: Option<bool>| {
+        let now = we_team.get();
+        if was == Some(true)
+            && !now
+            && let Some((id, _)) = we_open.get_untracked()
+        {
+            leptos::task::spawn_local(reload_we(id));
+        }
+        now
+    });
     // Opening Workshop management, from the sidebar or the Manage tab, loads it.
     Effect::new(move |_| {
         if pc_section.get() == "workshop-management"
@@ -952,6 +987,7 @@ pub fn start(
         we_open,
         we_part,
         we_first,
+        we_team,
         wm_archive,
         wm_screen: Callback::new(move |phone| wm_screen(phone).into_any()),
     }

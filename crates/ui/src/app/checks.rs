@@ -219,9 +219,8 @@ pub fn start(nav: Nav) -> Section {
         retry,
         back: h.back,
     });
-    let sheet = Screen::new(move |_| {
-        view! { <ReopenSheet form=reopen on_reopen=do_reopen /> }.into_any()
-    });
+    let sheet =
+        Screen::new(move |_| view! { <ReopenSheet form=reopen on_reopen=do_reopen /> }.into_any());
     Section {
         form,
         task,

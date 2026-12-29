@@ -5,7 +5,8 @@
 use super::checks::Host;
 use super::task_editor::Host as EditorOn;
 use super::{
-    Nav, Route, Screen, checks, email_people, session_files, task_editor, workshop_task_files, workshops,
+    Nav, Route, Screen, checks, email_people, managed, session_files, task_editor,
+    workshop_task_files, workshops,
 };
 use crate::addresses::Learn;
 use crate::screens::email_people::To;
@@ -13,8 +14,8 @@ use crate::screens::hand_ins::{HandInView, HandList};
 use crate::screens::learning::{Acts, LearningScreen, Pages};
 use crate::screens::my_team::{JobEditor, JobForm, MyTeamView, PersonView, Signing, TeamActs};
 use crate::screens::session_files::Going;
-use crate::screens::workshop_task_page::{WorkActs, stopped};
 use crate::screens::task_words::say;
+use crate::screens::workshop_task_page::{WorkActs, stopped};
 use crate::shared::leaving::Leaving;
 use crate::shared::load::Load;
 use crate::shared::undo::after_undo;
@@ -49,6 +50,7 @@ fn key_of(f: &Attached) -> Option<String> {
 pub fn start(
     nav: Nav,
     workshops: workshops::Section,
+    managed: managed::Section,
     emails: email_people::Section,
     checks: checks::Section,
     editor: task_editor::Section,
@@ -316,9 +318,7 @@ pub fn start(
         // After the editor's own step in the history is gone.
         set_timeout(
             move || {
-                let of = |l: &Learn| {
-                    matches!(l, Learn::HandIns(t) | Learn::HandIn(t, _) | Learn::Task(t) if *t == gone)
-                };
+                let of = |l: &Learn| matches!(l, Learn::HandIns(t) | Learn::HandIn(t, _) | Learn::Task(t) if *t == gone);
                 if path.with_untracked(|p| p.iter().any(of)) {
                     path.update(|p| p.retain(|l| !of(l)));
                 }
@@ -360,6 +360,19 @@ pub fn start(
         }
         from_address.set_value(false);
         route.set(Route::Learning);
+    });
+    // Asked for on a workshop's page, or in Manage.
+    Effect::new(move |_| {
+        if let Some((id, name)) = workshops.learn.get() {
+            workshops.learn.set(None);
+            open_for.run((id, name, Learn::Space));
+        }
+    });
+    Effect::new(move |_| {
+        if let Some(of) = managed.learn.get() {
+            managed.learn.set(None);
+            open_for.run(of);
+        }
     });
     let at = Callback::new(move |(w, at): (String, Learn)| {
         let same = is_open(&w)
@@ -482,7 +495,8 @@ pub fn start(
                 work.files.say(key, |r| r.going = Going::Sending(p));
             };
             let got =
-                workshop_task_files::send(account, w.clone(), Some(task.clone()), &file, progress).await;
+                workshop_task_files::send(account, w.clone(), Some(task.clone()), &file, progress)
+                    .await;
             match got {
                 Ok(of) => {
                     let row = of.clone();
@@ -565,7 +579,9 @@ pub fn start(
                 work.failed.set(Some(said));
             }
         }),
-        open_session: workshop_task_files::opener(account, true, move |said| pages.failed.set(said)),
+        open_session: workshop_task_files::opener(account, true, move |said| {
+            pages.failed.set(said)
+        }),
         work: WorkActs {
             attach,
             link,
@@ -744,7 +760,8 @@ pub fn start(
         email,
         back,
     });
-    let others = Callback::new(move |(at, phone): (Learn, bool)| match at {
+    let others = Callback::new(move |(at, phone): (Learn, bool)| {
+        match at {
         Learn::MyTeam(_) | Learn::MyGroup(_) => view! {
             <MyTeamView state=pages.people signing=signing failed=team_failed acts=team offline=offline phone=phone />
         }
@@ -761,6 +778,7 @@ pub fn start(
             view! { <HandInView form=checks.form acts=hands task=true offline=offline phone=phone /> }.into_any()
         }
         _ => ().into_any(),
+    }
     });
     let job_changed = job.changed();
     let over = Callback::new(move |phone: bool| {
@@ -773,8 +791,7 @@ pub fn start(
                 .into_any()
         })
     });
-    let mail_open =
-        Memo::new(move |_| mailing.get() && emails.open.with(Option::is_some));
+    let mail_open = Memo::new(move |_| mailing.get() && emails.open.with(Option::is_some));
     let screen = Screen::new(move |phone| {
         (move || {
             if mail_open.get() {

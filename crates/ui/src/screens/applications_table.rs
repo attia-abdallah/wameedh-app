@@ -19,8 +19,8 @@ use crate::i18n::t;
 use crate::icons::Icon;
 use crate::pdf;
 use crate::screens::applications::{
-    Acts, Decisions, Look, STANDINGS, answer_text, before_lines, flags, in_order, over, own,
-    standing_name,
+    Acts, Decisions, Look, STANDINGS, answer_text, before_lines, flags, in_order, message_button,
+    over, own, standing_name,
 };
 use crate::screens::contacts::comma;
 use crate::shared::export::{Chosen, ExportForm, ExportRow, export_list};
@@ -748,6 +748,7 @@ pub fn TableView(
                     <div class="apl-picked-row">
                         <span class="t-body-strong">{t(lang, "apl-selected", Some(&a))}</span>
                         <span class="apl-actions">
+                            {all.with(|a| a.may_message).then(|| message_button(look, acts, offline))}
                             <Button label=t(lang, "em-title", None) kind=ButtonKind::Quiet disabled=offline
                                 on_click=Callback::new(move |()| {
                                     acts.on_email.run((look.several.get_untracked().unwrap_or_default(), String::new()));

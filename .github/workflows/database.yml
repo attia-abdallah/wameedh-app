@@ -1,0 +1,143 @@
+# The real database follows the code (abdallah, 29 Dec 2026). After a Release is live, the updates
+# of supabase/migrations that the real database doesn't have go in by themselves, with
+# tools/db-update.py; how it works and what to do when it stops: docs/handbook.md, "Database updates".
+#
+# Only main, only a commit that passed every test and is live, one run at a time. An update that
+# could lose data waits for abdallah's click (the environment "database-click"). Nothing at all is
+# applied until the repo's variable DATABASE_UPDATES is "on"; without it, this only reads.
+#
+# The database's password is WAMEEDH_DATABASE_PASSWORD in the environment "database", which only main can
+# use. Only the two steps that need it get it.
+name: Database
+
+run-name: Database ${{ github.event.workflow_run.display_title || github.sha }}
+
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+# Never two at once, and never one stopped halfway.
+concurrency:
+  group: database
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  commit:
+    name: The commit is tested and live
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-24.04
+    outputs:
+      sha: ${{ steps.look.outputs.sha }}
+    steps:
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ github.event.workflow_run.display_title }}
+        run: |
+          set -euo pipefail
+          stop() { echo "::error::$1"; exit 1; }
+          api() { gh api "repos/$GITHUB_REPOSITORY/$1" --jq "$2"; }
+          c=$GITHUB_SHA
+          if [ "$GITHUB_EVENT_NAME" = workflow_run ]; then c=${TITLE#Release }; fi
+          [[ "$c" =~ ^[0-9a-f]{40}$ ]] || stop "The Release doesn't say which commit it put live"
+          case "$(api "compare/main...$c" .status)" in identical|behind) ;; *) stop "$c isn't on main";; esac
+          for name in CI Clicks; do
+            how=$(api "actions/runs?head_sha=$c&branch=test/next&event=push&per_page=100" \
+              "[.workflow_runs[] | select(.name == \"$name\")] | sort_by(.run_number) | last | .conclusion // \"none\"")
+            [ "$how" = success ] || stop "$name on test/next: $how"
+          done
+          # The Release of this very commit, and its web part done: a run by hand can leave it out.
+          live=no
+          for run in $(api "actions/workflows/release.yml/runs?per_page=50" ".workflow_runs[] | select(.display_title == \"Release $c\" and .head_branch == \"main\" and .conclusion == \"success\") | .id"); do
+            if [ "$(api "actions/runs/$run/jobs" '[.jobs[] | select(.name | startswith("Web app")) | .conclusion] | first // "none"')" = success ]; then live=yes; fi
+          done
+          [ $live = yes ] || stop "$c isn't live"
+          echo "$c passed CI and Clicks, and is live"
+          echo "sha=$c" >> "$GITHUB_OUTPUT"
+
+  tested:
+    name: The tested database, to compare with
+    needs: commit
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.commit.outputs.sha }}
+          persist-credentials: false
+      - uses: supabase/setup-cli@v3
+        with:
+          version: latest
+      - run: supabase db start
+      - env:
+          WAMEEDH_TRY_DATABASE: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: python3 tools/db-update.py shape > tested.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tested
+          path: tested.txt
+          retention-days: 7
+          if-no-files-found: error
+
+  look:
+    name: What waits
+    needs: [commit, tested]
+    runs-on: ubuntu-24.04
+    environment: database
+    outputs:
+      waiting: ${{ steps.look.outputs.waiting }}
+      click: ${{ steps.look.outputs.click }}
+      risky: ${{ steps.look.outputs.risky }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.commit.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: tested
+      - id: look
+        env:
+          WAMEEDH_DATABASE_PASSWORD: ${{ secrets.WAMEEDH_DATABASE_PASSWORD }}
+        run: python3 tools/db-update.py look --tested tested.txt
+
+  click:
+    name: Waits for abdallah's click
+    needs: look
+    if: needs.look.outputs.click == 'yes' && vars.DATABASE_UPDATES == 'on'
+    runs-on: ubuntu-24.04
+    environment: database-click
+    steps:
+      - env:
+          RISKY: ${{ needs.look.outputs.risky }}
+        run: echo "Approved $RISKY"
+
+  apply:
+    name: Apply
+    needs: [commit, look, click]
+    if: >-
+      !cancelled() && needs.look.result == 'success' && needs.look.outputs.waiting != '0' &&
+      vars.DATABASE_UPDATES == 'on' &&
+      (needs.click.result == 'success' || (needs.click.result == 'skipped' && needs.look.outputs.click == 'no'))
+    runs-on: ubuntu-24.04
+    environment: database
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.commit.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: tested
+      - env:
+          WAMEEDH_DATABASE_PASSWORD: ${{ secrets.WAMEEDH_DATABASE_PASSWORD }}
+          APPROVED: ${{ needs.click.result == 'success' && needs.look.outputs.risky || '' }}
+        run: python3 tools/db-update.py apply --tested tested.txt --approved "$APPROVED"

@@ -1,10 +1,8 @@
 # The Wameedh design
 
-Signed off by abdallah on 9 Dec 2026. Figma is the source; this folder holds what can live outside it.
+Signed off by abdallah on 9 Dec 2026. Changed and added to since, while building. **Figma, online, is the only design.** The copy saved on 9 Dec was deleted on 29 Dec (abdallah: "so it does not lead to mistake"): it no longer matched.
 
 - **Figma file:** https://www.figma.com/design/3uarixcxdouE5SGY4vUOf7 (abdallah's Education team; file key `3uarixcxdouE5SGY4vUOf7`).
-- **`screens/`:** every screen exported as an image, one folder per Figma page, plus `screens/index.csv` (page, screen, device, theme, language, state, file, Figma link). Made with `tools/export-figma.ps1`.
-- **The whole file as `.fig`:** `design/figma/Wameedh app.fig`, 29 MB, saved 9 Dec and checked complete. To open it: Figma > Import. After changes in Figma, save a new local copy over it. Figma: main menu > File > Save local copy.
 - **`stand-in-photos/`:** generated pictures used only in the mockups (`make_photos.py`). Never shipped: the app shows only real photos from the club Drive.
 
 ## How the file is organised
@@ -42,6 +40,6 @@ Screen codes (P1.03 and so on) match `docs/screen-map.md`. Each phase page has o
 
 About 9,250 screen frames in all: around 1,850 per theme and language, for about 170 screens.
 
-## Exporting the screens again
+## Exporting screens as images
 
-After any change in Figma, run `tools/export-figma.ps1` (instructions at its top; you paste your own Figma token in your terminal, it is never saved). Default: Night English, every screen and state. `-Scope Night` adds Arabic and French.
+Only for a need of the moment, never kept: `design/screens/` is ignored by git, and is deleted after use. Run `tools/export-figma.ps1` (instructions at its top; you paste your own Figma token in your terminal, it is never saved). Default: Night English, every screen and state. `-Scope Night` adds Arabic and French.

@@ -20,6 +20,8 @@ body {
 /* Right to left: layouts use logical properties only (design-rules 17). Latin words,
    numbers and codes inside Arabic keep their own direction. */
 bdi, .ltr-isolate { unicode-bidi: isolate; }
+/* A Latin name as a title still starts on the right in Arabic (P4.02 114:9925). */
+[dir="rtl"] :is(h1, h2)[dir="auto"] { text-align: right; }
 input[type="email"], input[type="tel"], input[type="url"], .code { direction: ltr; text-align: left; }
 [dir="rtl"] :is(input[type="email"], input[type="tel"], input[type="url"], .code) { text-align: right; }
 

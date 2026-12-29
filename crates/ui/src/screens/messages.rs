@@ -20,7 +20,8 @@ use crate::shared::load::Load;
 
 pub type MessagesState = Load<Messages>;
 
-const CHOICES: [Audience; 4] = [
+const CHOICES: [Audience; 5] = [
+    Audience::Picked,
     Audience::Accepted,
     Audience::Present,
     Audience::NotYet,
@@ -32,6 +33,8 @@ const CHOICES: [Audience; 4] = [
 pub struct Look {
     pub to: RwSignal<String>,
     pub person: RwSignal<String>,
+    /// The people ticked in the applications, when it opened from there.
+    pub picked: RwSignal<Vec<String>>,
     pub body: RwSignal<String>,
     /// Send was pressed with nothing written.
     pub unwritten: RwSignal<bool>,
@@ -46,6 +49,7 @@ impl Look {
         Look {
             to: RwSignal::new(Audience::Accepted.key().into()),
             person: RwSignal::new(String::new()),
+            picked: RwSignal::new(Vec::new()),
             body: RwSignal::new(String::new()),
             unwritten: RwSignal::new(false),
             sending: RwSignal::new(false),
@@ -57,6 +61,7 @@ impl Look {
     pub fn clear(&self) {
         self.to.set(Audience::Accepted.key().into());
         self.person.set(String::new());
+        self.picked.set(Vec::new());
         self.body.set(String::new());
         self.unwritten.set(false);
         self.sending.set(false);
@@ -82,12 +87,17 @@ fn with(pairs: &[(&'static str, String)]) -> FluentArgs<'static> {
 }
 
 /// "Accepted, not checked in yet (3)".
-pub fn choice(lang: Lang, m: &Messages, to: Audience) -> String {
+pub fn choice(lang: Lang, m: &Messages, to: Audience, picked: usize) -> String {
     let key = match to {
         Audience::Accepted => "wms-accepted",
         Audience::Present => "wms-present",
         Audience::NotYet => "wms-not-yet",
         Audience::Person => return t(lang, "wms-person", None),
+        Audience::Picked => {
+            let mut a = FluentArgs::new();
+            a.set("n", picked);
+            return t(lang, "wms-picked", Some(&a));
+        }
     };
     t(lang, key, Some(&with(&[("n", m.reaches(to).to_string())])))
 }
@@ -135,6 +145,7 @@ pub fn sent_title(lang: Lang, m: &SentMessage) -> String {
         Audience::Accepted => t(lang, "wms-to-accepted", None),
         Audience::Present => t(lang, "wms-to-present", None),
         Audience::NotYet => t(lang, "wms-to-not-yet", None),
+        Audience::Picked => t(lang, "wms-to-picked", None),
         Audience::Person => match &m.to {
             Some(name) => t(lang, "wms-to-one", Some(&with(&[("name", name.clone())]))),
             None => t(lang, "wms-to-gone", None),
@@ -172,13 +183,15 @@ pub fn MessagesPage(
     let ready = Memo::new(move |_| state.with(|s| matches!(s, Load::Ready(_))));
     let options = Signal::derive(move || {
         let lang = ui.lang.get();
+        let picked = look.picked.with(Vec::len);
         all.with(|m| {
             CHOICES
                 .into_iter()
                 .filter(|c| *c != Audience::Person || !m.people.is_empty())
+                .filter(|c| *c != Audience::Picked || picked > 0)
                 .map(|c| SelectOption {
                     value: c.key().into(),
-                    label: choice(lang, m, c),
+                    label: choice(lang, m, c, picked),
                 })
                 .collect::<Vec<_>>()
         })
@@ -198,6 +211,8 @@ pub fn MessagesPage(
     let reaches = Memo::new(move |_| {
         if one.get() {
             u32::from(!look.person.with(String::is_empty))
+        } else if look.audience() == Audience::Picked {
+            look.picked.with(Vec::len) as u32
         } else {
             all.with(|m| m.reaches(look.audience()))
         }
@@ -359,6 +374,7 @@ pub fn MessagesPreview(state: String) -> impl IntoView {
     look.to.set(
         match state.as_str() {
             "one" => Audience::Person,
+            "picked" => Audience::Picked,
             "untold" => Audience::Accepted,
             _ => Audience::NotYet,
         }
@@ -370,6 +386,9 @@ pub fn MessagesPreview(state: String) -> impl IntoView {
     look.sent.set((state == "sent").then_some(3));
     look.failed
         .set((state == "notsent").then(|| "D-503".into()));
+    if state == "picked" {
+        look.picked.set(vec![String::new(); 5]);
+    }
     if state == "one" {
         look.person.set("u1".into());
     }
@@ -462,7 +481,7 @@ mod tests {
     fn who_it_goes_to() {
         let m = some();
         assert_eq!(
-            plain(choice(Lang::En, &m, Audience::NotYet)),
+            plain(choice(Lang::En, &m, Audience::NotYet, 0)),
             "Accepted, not checked in yet (3)"
         );
         assert_eq!(
@@ -473,6 +492,10 @@ mod tests {
             plain(about(Lang::En, &m, Audience::Accepted).unwrap_or_default()).starts_with("5 ")
         );
         assert_eq!(about(Lang::En, &m, Audience::Person), None);
+        assert_eq!(
+            plain(choice(Lang::En, &m, Audience::Picked, 5)),
+            "The 5 you selected"
+        );
     }
 
     #[test]

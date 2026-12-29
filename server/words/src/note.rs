@@ -81,6 +81,10 @@ pub enum Opens {
         workshop: String,
         session: String,
     },
+    /// One of the reader's own certificates (P4.06).
+    Certificate(String),
+    /// A task or ticket (P7.03).
+    Ticket(String),
     /// A part of a draft that is theirs to fill.
     Part {
         workshop: String,
@@ -205,6 +209,29 @@ pub fn said(lang: Lang, n: &Note) -> Said {
             s.body = text(tr(&format!("wm-missing-{part}")));
             s.opens = workshop.map(|workshop| Opens::Part { workshop, part });
         }
+        "certificate" | "certificate_again" => {
+            let again = n.kind == "certificate_again";
+            let about = args([("workshop", n.text("name").unwrap_or_default())]);
+            s.title = with(
+                if again {
+                    "inbox-certificate-again"
+                } else {
+                    "inbox-certificate"
+                },
+                about,
+            );
+            s.body = text(tr(if again {
+                "inbox-certificate-again-body"
+            } else {
+                "inbox-certificate-body"
+            }));
+            s.opens = n.text("certificate").map(Opens::Certificate);
+        }
+        "certificate_withdrawn" => {
+            let about = args([("workshop", n.text("name").unwrap_or_default())]);
+            s.title = with("inbox-certificate-withdrawn", about);
+            s.body = text(tr("inbox-certificate-withdrawn-body"));
+        }
         "handover_set" => {
             s.title = match day {
                 Some(day) => with("inbox-handover-on", args([("day", day)])),
@@ -284,6 +311,19 @@ pub fn said(lang: Lang, n: &Note) -> Said {
                 (workshop, ..) => workshop.map(Opens::Workshop),
             };
         }
+        "ticket" if n.text("title").is_some() && ticket_words(n).is_some() => {
+            let title = n.text("title").unwrap_or_default();
+            let what = ticket_words(n).unwrap_or_default();
+            let who = s.from.clone().unwrap_or_else(|| tr("inbox-tkt-app"));
+            s.title = with(what, args([("name", who), ("title", title.clone())]));
+            s.body = match n.text("line") {
+                Some(l) => text(l),
+                // "opened a ticket for you" doesn't say which.
+                None if what == "inbox-tkt-new" => text(title),
+                None => Vec::new(),
+            };
+            s.opens = n.text("task").map(Opens::Ticket);
+        }
         kind => {
             s.title = n.text("title").or(name).unwrap_or_default();
             s.body = n.body();
@@ -322,6 +362,19 @@ pub fn moment(lang: Lang, at: &str) -> Option<String> {
         day
     } else {
         format!("{day}{}{time}", comma(lang))
+    })
+}
+
+/// What happened to a ticket, as Inbox says it.
+fn ticket_words(n: &Note) -> Option<&'static str> {
+    Some(match n.text("what")?.as_str() {
+        "new" => "inbox-tkt-new",
+        "reply" => "inbox-tkt-reply",
+        "took" => "inbox-tkt-took",
+        "offer" => "inbox-tkt-offer",
+        "done" => "inbox-tkt-done",
+        "added" => "inbox-tkt-added",
+        _ => return None,
     })
 }
 

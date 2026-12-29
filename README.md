@@ -2,12 +2,17 @@
 
 The app of the Wameedh Scientific Club (وميض) at IGEE, University of Boumerdès: workshops, learning space, certificates, media, club pages, operations, people and logistics, for Android, Windows, Linux and the web, in English, Arabic and French.
 
-**Status, 11 Dec 2026:** planning and design are signed off (9 Dec), the build decisions are made (10 and 11 Dec, `docs/decisions/2026-12-10-build-decisions.md`), and building has started.
+**Status:** being built, phase by phase, and used by the club at app.wameedh.tech while it grows. `docs/status.md` says what is live and what comes next.
 
 ## Where things are
 
 | Folder | What |
 |---|---|
+| `docs/status.md` | **Start here:** what is live, what is being built, the next step |
+| `docs/handbook.md` | How a feature is built, from start to live, and the traps already met |
+| `docs/for-abdallah.md` | What waits for abdallah: to try, to check, to decide, ideas |
+| `docs/build-ledger.md` | Every Figma frame, and whether it is built and compared |
+| `crates/`, `src-tauri/`, `server/`, `supabase/` | The code: the app, its desktop and phone shell, the server functions, the database |
 | `docs/your-vision.md` | What the app does: every feature and decision, with dates |
 | `docs/screen-map.md` | Every screen (P0.01 to P9.xx) and its states |
 | `docs/decisions/` | The decision log (R1 onward), the stack decision, the choices settled before building |
@@ -17,9 +22,9 @@ The app of the Wameedh Scientific Club (وميض) at IGEE, University of Boumerd
 | `docs/design-history/` | What was tried and why it changed |
 | `docs/logistics/` | Notes on the old logistics app and its inventory export |
 | `identity/` | The visual identity: guide, sheet, tokens, logo, wordmark, copper texture |
-| `design/` | The signed-off Figma design: link, exported screens, how the file is organised |
+| `design/` | The Figma design: its link and how the file is organised (the design itself is only in Figma) |
 | `local/` | Not in the repo (git-ignored): kept on abdallah's PC only, see `CLAUDE.md` |
-| `tools/` | `export-figma.ps1`, which exports the design into `design/screens/` |
+| `tools/` | Checks, photos, the click test, publishing. Each file says at its top how to run it |
 
 Rules for anyone working here (people or AI): `CLAUDE.md`. Antigravity reads `AGENTS.md`, which points to the same rules.
 

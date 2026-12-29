@@ -2,8 +2,8 @@
 //! device's copy, and the way to its applications and its editor.
 
 use super::{
-    Nav, Route, Screen, activity, applications, certificates, coming, door, groups, messages,
-    reminders, results, team, workshop_tasks,
+    Nav, Route, Screen, activity, applications, certificates, coming, confirming, door, groups,
+    messages, reminders, results, team, workshop_tasks,
 };
 use crate::addresses::Learn;
 use crate::screens::door::View;
@@ -32,7 +32,7 @@ pub fn start(
     applications: applications::Section,
     results: results::Section,
     groups: groups::Section,
-    certificates: certificates::Section,
+    (certificates, confirming): (certificates::Section, confirming::Section),
     door: door::Section,
     // What goes out to its people.
     (messages, reminders, coming, team, activity, tasks): (
@@ -105,6 +105,7 @@ pub fn start(
         let now = (
             applications.open.with(Option::is_some)
                 || results.open.with(Option::is_some)
+                || confirming.open.with(Option::is_some)
                 || door.open.with(Option::is_some)
                 || reminders.open.with(Option::is_some)
                 || coming.open.with(Option::is_some)
@@ -141,6 +142,8 @@ pub fn start(
                 on_groups=Callback::new(move |()| groups.open_for.run(opened().map(|o| o.0)))
                 sees_design=Signal::derive(move || account.powers.with(|p| p.sees("certificate_designs")))
                 on_design=Callback::new(move |()| certificates.open_for.run(opened().map(|o| super::certificates::About::Workshop(o.0))))
+                sees_certificates=Signal::derive(move || account.powers.with(|p| p.sees_somewhere("certificates")))
+                on_certificates=Callback::new(move |()| confirming.open_for.run(opened().map(|o| o.0)))
                 on_check_in=Callback::new(move |()| to_door(if pc.get_untracked() { View::Hand } else { View::Scan }))
                 on_attendance=Callback::new(move |()| to_door(View::Attendance))
                 on_message=Callback::new(move |()| messages.open_for.run(opened().map(|o| o.0)))

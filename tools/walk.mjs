@@ -9,7 +9,8 @@
 // press before a page is ready: with --like, a step that differs is taken again, up to three
 // times, and counts only if it differs each time. When over a third differ, something changed
 // everywhere: they aren't taken again.
-// It fails (exit code 1) when a page has an error in the console, doesn't settle, loses a button
+// It fails (exit code 1) when a page has an error in the console, doesn't settle, still loads
+// once every answer came, loses a button
 // it had, or asks the server something ANSWERS has no sample for; each is listed. Pages that
 // don't settle or lose a button are taken again on a quiet machine first; an error counts even
 // if it comes once.
@@ -44,10 +45,13 @@ const name = (en) => ({ en, fr: en, ar: en });
 const certDesign = { id: 'cd1', name: 'Python', width: 3508, height: 2480, file: 'python.pdf', size: 2400000, mime: 'application/pdf', by: 'Rania Saidi', on: '2026-12-02',
       layout: { zones: [{ id: 'name', kind: 'name', x: 64, y: 194, w: 440, h: 106, font: 'plex_sans', weight: 600, size: 44, colour: '#0A0F1E', align: 'start', long: 'both', leading: 110, smallest: 32 },
         { id: 'line', kind: 'text', x: 64, y: 330, w: 440, h: 40, font: 'plex_sans', weight: 400, size: 18, colour: '#0A0F1E', align: 'start', runs: [{ text: 'took part in ' }, { text: '{workshop}', bold: true }] }, { id: 'qr', kind: 'qr', x: 64, y: 480, w: 60, h: 60 }] } };
+const ticket = { id: 'k1', title: 'Pictures for Roboko', status: 'todo', by: { id: 'u2', name: 'Amina Belkacem' }, to: [{ title: 't1', name: 'Media team', builtin: 'media_team' }], due: '2026-12-12', day: '2026-12-06', time: '10:12', new: 1,
+  last: { id: 'e1', kind: 'reply', by: { id: 'u2', name: 'Amina Belkacem' }, body: 'No rush.', day: '2026-12-06', time: '10:12' } };
 const ANSWERS = {
   my_powers: { app_admin: true, asked: true, powers: {} },
   my_card: { member: true, card: 'W-0142', since: '2025-10-01', titles: [{ name: 'Media team', builtin: 'media_team' }] },
-  my_tickets: [], my_application: null, my_suspension: null, font_settings: { fonts: [], choices: [] },
+  my_tickets: [{ workshop: 'w1', name: 'Embedded Systems', place: { group: { name: 'A', room: 'A103', instructors: ['Lina Kaci'] }, team: { n: 3, mentor: 'Yacine Boudiaf' } },
+    sessions: [{ n: 1, day: '2027-02-08', starts: '14:00', room: 'A103' }] }], my_application: null, my_suspension: null, font_settings: { fonts: [], choices: [] },
   profile_answers: [], contacts: [], media_mark: null, authorize: {},
   application_form: { questions: [{ id: 'q1', kind: 'choice', label: { en: 'Programmed a microcontroller before?' }, required: true, settings: { choices: [{ value: 'never', words: { en: 'Never' } }, { value: 'once', words: { en: 'Once or twice' } }] } },
     { id: 'q2', kind: 'paragraph', label: { en: 'Why this workshop?' }, required: false }] },
@@ -73,7 +77,7 @@ const ANSWERS = {
     published: [{ id: 'w1', name: w.name, next: '2026-12-08', starts: '14:00', applied: 3, can_archive: true }], archive: [{ id: 'w2', name: 'Git and the terminal', done: true, last: '2026-10-02', can_archive: true }] },
   workshop_manage: { id: 'w1', name: w.name, today: '2026-12-07', last: '2026-12-10', next: { n: 1, day: '2026-12-08', starts: '14:00', room: 'A103' }, applications: { all: 3, accepted: 1, waiting: 1 }, attendance: { n: 1, present: 1 }, messages: true, answers: true, groups: 1, instructors: 1, team: 1, activity: true, edits: true, reminders: { day: true, hour: true } },
   workshop_messages: { id: 'w1', name: w.name, may_send: true, session: { id: 's1', n: 1, day: '2026-12-08', starts: '14:00' }, counts: { accepted: 3, untold: 1, present: 1, not_yet: 2 }, people: [{ id: 'u4', name: 'Amina Belkacem', status: 'accepted' }], sent: [{ id: 'm1', audience: 'accepted', body: 'Bring a laptop.', reached: 3, at: '2026-12-07T18:00', by: 'Rayan Haddad' }] },
-  send_workshop_message: { sent: 2 },
+  send_workshop_message: { sent: 2 }, message_picked: { sent: 1 },
   workshop_reminders: { id: 'w1', name: w.name, may_edit: true, day: true, hour: true, reaches: 3, next: { session: 's1', n: 1, day: '2026-12-08', starts: '14:00', day_at: '2026-12-07T14:00', hour_at: '2026-12-08T13:00' } },
   workshop_team: { id: 'w1', name: w.name, may_edit: true, may_empower: true, groups: [{ id: 'g1', name: 'A' }], sessions: [{ id: 's1' }, { id: 's2' }], powers: [{ key: 'attendance', name: { en: 'Attendance', fr: 'Présences', ar: 'الحضور' } }], people: [{ id: 'u4', name: 'Amina Belkacem', role: 'instructor', groups: ['g1'], powers: { attendance: { view: true, edit: true } }, empower: true }] },
   workshop_answers: { id: 'w1', name: w.name, today: '2026-12-07', seats: 24, may_edit: true, sessions: 2, accepted: 3, session: { id: 's1', n: 1, day: '2026-12-08', starts: '14:00', reminded: true }, coming: 1, silent: 1, cant: [{ application: 'a1', name: 'Mahdi Haddad', note: 'Exam' }], waiting: [{ application: 'a2', name: 'Sara Meziane', place: 1 }, { application: 'a3', name: 'Imane Cherif', place: 2 }] },
@@ -83,14 +87,18 @@ const ANSWERS = {
   email_people: { id: 'e2', people: 2 }, retry_people_email: null,
   save_team_member: null, remove_team_member: null,
   set_reminders: null, remind_now: { sent: 3 },
-  workshop_applications_list: { id: 'w1', name: w.name, seats: 1, open: true, closes_at: '2026-12-09T23:59', may_decide: true,
-    questions: [{ id: 'q1', kind: 'choice', label: { en: 'Programmed a microcontroller before?' }, required: true, settings: { choices: [{ value: 'never', words: { en: 'Never' } }, { value: 'once', words: { en: 'Once or twice' } }] } }, { id: 'q2', kind: 'paragraph', label: { en: 'Why do you want to join?' } }],
-    people: [{ id: 'ap1', person: 'u2', name: 'Amina Belkacem', username: 'amina.b', level: 'L3', group: '2', status: 'sent', sent_at: '2026-12-04T21:14', before: ['Arduino'], notes: [{ by: 'Rayan Haddad', body: 'Knows C well', at: '2026-12-05' }], answers: { q1: 'never', q2: 'I want to build a weather station.' } },
+  workshop_applications_list: { id: 'w1', name: w.name, seats: 1, open: true, closes_at: '2026-12-09T23:59', may_decide: true, may_message: true,
+    questions: [{ id: 'q1', kind: 'choice', label: { en: 'Programmed a microcontroller before?' }, required: true, settings: { choices: [{ value: 'never', words: { en: 'Never' } }, { value: 'once', words: { en: 'Once or twice' } }] } }, { id: 'q2', kind: 'paragraph', label: { en: 'Why do you want to join?' } }, { id: 'q3', kind: 'file', label: { en: 'Your CV' } }],
+    people: [{ id: 'ap1', person: 'u2', name: 'Amina Belkacem', username: 'amina.b', level: 'L3', group: '2', status: 'sent', sent_at: '2026-12-04T21:14', before: ['Arduino'], free: [{ day: '2027-02-08', starts: '14:00' }, { day: '2027-02-10', starts: '14:00', busy: 'class', until: '15:30' }], notes: [{ by: 'Rayan Haddad', body: 'Knows C well', at: '2026-12-05' }], files: { cv1: 'Amina Belkacem - Your CV.pdf' }, answers: { q1: 'never', q2: 'I want to build a weather station.', q3: ['cv1'] } },
       { id: 'ap2', person: 'u3', name: 'Sara Meziane', level: 'L1', status: 'sent', flagged: true, sent_at: '2026-12-05T09:02', answers: { q1: 'once' } },
       { id: 'ap3', person: 'u4', name: 'Walid Amrani', level: 'L2', status: 'accepted', sent_at: '2026-12-03T18:40', added_by: 'Test Admin', without_form: true }] },
   results_to_send: { id: 'w1', name: w.name, seats: 1, hold: true, may_send: true, applied: 3, first: { day: '2026-12-08', starts: '14:00', room: 'A103' }, emails: { waiting: 0, later: 0, sent: 0, failed: 0 }, messages: {},
     people: [{ id: 'ap3', name: 'Walid Amrani', status: 'accepted', level: 'L2', told: false }, { id: 'ap4', name: 'Lina Haddad', status: 'waiting', place: 1, told: false, own: { subject: 'Hello Lina', body: 'You are first.' } }] },
   send_results: { sent: 2, emails: { waiting: 2, later: 0, sent: 0, failed: 0 } }, hold_results: null, save_result_message: null, retry_result_emails: { waiting: 0, later: 0, sent: 0, failed: 0 },
+  workshop_certificates: { id: 'w1', name: w.name, may_edit: true, may_withdraw: true, ends: '2026-12-13', made: '2026-12-13', sessions: [{ id: 's1', day: '2026-12-13' }], certificates: [['c1', 'to_confirm', 'attendee'], ['c2', 'held', 'attendee'], ['c3', 'confirmed', 'attendee'], ['c4', 'to_confirm', 'organiser']].map(([id, state, side], i) => ({ id, code: `W-2026-014${i}`, person: `u${i + 2}`, side, role: side, state, auto: true, changed: id === 'c3', made: '2026-12-13T17:00', profile_name: 'Sara Meziane', now: { name: 'Sara Meziane', about: w.name, month: '2026-12', role: side }, attendance: { s1: { status: 'present', time: '13:58' } } })) },
+  my_certificates: [{ id: 'c1', code: 'W-2026-0142', workshop: 'w1', on: '2026-12-14', updated: '2026-12-15', now: { name: 'Sara Meziane', about: w.name, month: '2026-12', role: 'attendee' } }, { id: 'c2', code: 'W-2026-0088', on: '2026-11-20', now: { name: 'Sara Meziane', about: 'Arduino first steps', month: '2026-11', role: 'attendee' } }],
+  check_certificate: { code: 'W-2026-0142', name: 'Sara Meziane', student_id: '202331207718', about: w.name, month: '2026-12', role: 'attendee', plain: true },
+  decide_certificates: 1, add_certificate: null, withdraw_certificate: null, send_certificate_again: null,
   certificate_designs: { may_edit: true, standard_uses: 3, designs: [{ ...certDesign, used_by: [w.name] }], fonts: [{ id: 'cf1', family: 'Amiri', weight: 400, italic: false, by: 'Rania Saidi' }] },
   certificate_editor: { may_edit: true, workshop: { id: 'w1', name: w.name, month: '2026-12' }, longest: 'Abderrahmane Benmohamed-Bouzid El Mokrani', president: 'Yacine Ouali',
     fonts: [{ id: 'cf1', family: 'Amiri', weight: 400, italic: false, by: 'Rania Saidi' }],
@@ -164,6 +172,15 @@ const ANSWERS = {
     { id: 'n3', kind: 'workshop_ticket', read: true, day: '2026-12-05', time: '11:00', data: { workshop: 'd1', workshop_name: 'PCB design', part: 'artwork', by_name: 'Nour Hamidi' } },
     { id: 'n4', kind: 'star_given', read: true, day: '2026-11-20', time: '11:00', data: { count: 2, by_name: 'Nour Hamidi' } }, { id: 'n5', kind: 'from_later', read: true, day: '2025-11-20', time: '11:00', data: {} }] },
   inbox_unread: 2, read_note: 1,
+  tasks_list: { club: 2, parts: [{ workshop: 'd1', name: 'PCB design', part: 'artwork', by: { id: 'u2', name: 'Amina Belkacem' }, day: '2026-12-05', time: '11:00' }], mine: [ticket], opened: [{ ...ticket, id: 'k2', title: 'Room A103 on Tuesday', status: 'done', done: '2026-12-02', to: [{ id: 'u2', name: 'Amina Belkacem' }], by: { id: 'u1', name: 'Test Admin' }, new: 0 }] },
+  club_tickets: [ticket, { ...ticket, id: 'k3', title: 'Chairs for the open day', new: 0 }],
+  tickets_about: [{ id: 'k1', title: 'Pictures for Roboko' }],
+  task_page: { ...ticket, body: 'The podium and the team.', parts: [{ id: 'p1', kind: 'checklist', label: 'Shot list', items: [{ text: 'The podium', on: false }, { text: 'The team', on: true }] }, { id: 'p2', kind: 'link', url: 'https://example.test/x' }],
+    about: { kind: 'workshop', id: 'w1', name: w.name }, shown: true, opened_on: '2026-12-06', on: true, runs: true, follows: true, may_take: true, taken: [], people: [{ id: 'u2', name: 'Amina Belkacem' }], offers: [],
+    entries: [{ id: 'e1', kind: 'reply', by: { id: 'u2', name: 'Amina Belkacem' }, body: 'No rush.', day: '2026-12-06', time: '10:12' }] },
+  save_task: 'k9', task_seen: null, delete_task: null, save_ticket_rules: null,
+  ticket_targets: { person: true, titles: [{ id: 't1', name: 'Media team', builtin: 'media_team', people: 8 }, { id: 't2', name: 'Robotics lead', people: 1, only: 'Amina Belkacem' }] },
+  ticket_rules: { edit: true, titles: [{ id: 't1', name: 'Media team', builtin: 'media_team', people: 8 }, { id: 't2', name: 'Robotics lead', people: 1 }], targets: ['t1'], rules: [{ target: 't1' }, { opener: 't1' }] },
   schedule_people: { titles: [{ id: 't1', name: 'Media team', builtin: 'media_team', people: ['u2', 'u3', 'u4', 'u5'] }, { id: 't2', name: 'Robotics lead', people: ['u2', 'u3'] }],
     people: [{ id: 'u2', name: 'Amina Belkacem', username: 'amina.bk' }, { id: 'u3', name: 'Omar Benali' }, { id: 'u4', name: 'Lina Saadi' }, { id: 'u5', name: 'Sara Meziane' }] },
   busy_times: { busy: [{ person: 'u3', day: '2026-12-08', from: '09:40', to: '11:10', state: 'class', subject: 'Signals', kind: 'tutorial', room: 'A12' }, { person: 'u4', day: '2026-12-09', from: '08:00', to: '20:00', state: 'away' }], unknown: ['u5'], exams: [] },
@@ -174,8 +191,8 @@ const ANSWERS = {
   profiles: { full_name: 'Test Admin', username: 'test.admin', phone: null, photo: null },
 };
 const SESSION = { access_token: 'sample', refresh_token: 'sample', expires_at: new Date(2026, 11, 7, 11, 0, 0).getTime() / 1000, user: { id: 'u1', email: 'test@example.test' } };
-const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'inbox/n1', 'inbox/n3', 'me', 'me/tickets', 'me/pictures', 'me/pictures/p1', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
-  'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'workshop-management/w1/manage', 'workshop-management/w1/applications', 'workshop-management/w1/results', 'workshop-management/w1/groups', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
+const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'inbox/n1', 'inbox/n3', 'me', 'me/tickets', 'tasks', 'tasks/club', 'tasks/k1', 'people/tickets', 'me/pictures', 'me/pictures/p1', 'me/certificates', 'me/certificates/c1', 'verify', 'verify/W-2026-0142', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
+  'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'workshop-management/w1/manage', 'workshop-management/w1/applications', 'workshop-management/w1/certificates', 'workshop-management/w1/results', 'workshop-management/w1/groups', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
   'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'secretary', 'secretary/k2', 'secretary/k3', 'timetables', 'timetables/l1', 'timetables/l1-all', 'timetables/l3', 'timetables/l3-1', 'timetables/l3-2', 'timetables/year', 'timetables/free', 'me/schedule', 'logistics', 'logistics/i1', 'logistics/categories', 'logistics/loans', 'logistics/file', 'logistics/components', 'club/components', 'club/components/manage', 'logistics/borrower/b1', 'me/loans', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
 
 // The addresses that open another page on purpose. Any other that does fails the test: signed
@@ -215,6 +232,8 @@ const PAGE = `(() => { const A = ${JSON.stringify(ANSWERS)}; const at = new Date
     if (u.pathname.startsWith('/api/')) return said('{}', 503);
     return said(JSON.stringify(u.search.includes('username%2Cphone') ? [A.profiles] : known ? A[key] : u.pathname.includes('/rpc/') ? null : []), 200); }
     finally { window.__busy--; window.__last = performance.now(); } };
+  // A link out of the app (the club's website) isn't followed: the test opens nothing of anyone's.
+  window.addEventListener('click', (e) => { const l = e.target.closest?.('a[href]'); if (l && l.origin !== location.origin) { e.preventDefault(); __asked.push('LINK ' + l.href); } }, true);
   window.__things = () => [...document.querySelectorAll('#app button, #app a, #app input, #app select, #app textarea, #app summary, #app [role=button], #app [role=tab], #app [role=option], #app [role=menuitem], #app [tabindex="0"]')]
     .filter((e) => { const b = e.getBoundingClientRect(); return b.width && b.height && !e.disabled && getComputedStyle(e).visibility !== 'hidden' && !(e.type === 'file'); });
   window.__press = (k) => { const e = __things()[k]; if (!e) return false; const t = e.tagName;
@@ -350,7 +369,7 @@ const all = Object.entries(steps);
 console.log(`${all.length} steps, ${new Set(all.map(([, s]) => s.html)).size} different pages, ${all.filter(([, s]) => !s.calm).length} not settled, ${all.filter(([, s]) => s.panics.length).length} with an error in the console`);
 if (left) console.log(`${left} buttons not pressed: --most ${most} came first`);
 if (!earlier) {
-  const list = (what, of) => { if (of.length) { console.log(`\n${what}: ${of.length}`); of.slice(0, 60).forEach((l) => console.log(`  ${l}`)); process.exitCode = 1; } };
+  const list = (what, of) => { if (of.length) { console.log(`\n${what}: ${of.length}`); of.forEach((l) => console.log(`  ${l}`)); process.exitCode = 1; } };
   const errors = new Map();
   for (const [key, said] of Object.entries(wrong)) for (const e of new Set(said)) errors.set(e, [...(errors.get(e) ?? []), key]);
   list('Errors in the console', [...errors].map(([e, keys]) => `${e}  <- ${keys.length} times, first ${keys[0]}`));
@@ -358,6 +377,8 @@ if (!earlier) {
   if (!all.some(([, s]) => s.asked?.length)) list('The server was never asked anything', ['is the app signed in, and built with WAMEEDH_SUPABASE_URL?']);
   list('The page froze (an endless loop)', all.filter(([, s]) => s.frozen).map(([k]) => k));
   list('Never settled', all.filter(([, s]) => !s.calm && !s.frozen).map(([k]) => k));
+  // Every answer came, and the page still says it loads.
+  list('Loads for ever', all.filter(([, s]) => s.calm && /aria-busy="true"/.test(s.html ?? '')).map(([k]) => k));
   list('A button that was there is gone', all.filter(([, s]) => s.calm && !s.reached).map(([k]) => k));
   list('No sample answer for (add it to ANSWERS)', [...new Set(all.flatMap(([, s]) => s.unknown ?? []))]);
 }

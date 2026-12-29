@@ -1631,6 +1631,7 @@ wg-back-to-session = اعتماد وقت الحصة وقاعتها
 st-open-ticket = افتح التذكرة
 tk-session-of = الحصة { $n } من { $of }
 tk-ticket = تذكرة
+tk-team-in = الفريق { $name }
 tk-door = عند الباب، المس الرمز
 tk-offline = لا اتصال. هذه التذكرة ما زالت تُمسح.
 tk-list-offline = أنت دون اتصال. تذاكرك ما زالت تفتح وتُمسح
@@ -2695,6 +2696,17 @@ apl-log-note = ملاحظة للسجل
 apl-add-message = أضف رسالة
 apl-message = الرسالة التي ستظهر
 apl-before = ورشات سابقة
+apl-free-on = متاح { $day }
+apl-free-all = متاح للحصص، وعددها { $n }
+apl-free-yes = نعم، لا دروس حينها
+apl-class-until = { $alone ->
+    [yes] لا، درس حتى { $until }
+   *[other] { $day }: درس حتى { $until }
+ }
+apl-away-until = { $alone ->
+    [yes] لا، غير متاح حتى { $until }
+   *[other] { $day }: غير متاح حتى { $until }
+ }
 apl-note = ملاحظة لباقي المراجعين
 apl-note-save = حفظ الملاحظة
 apl-note-failed = لم تُحفظ الملاحظة. الخطأ { $code }
@@ -3092,6 +3104,12 @@ wms-accepted = كل المقبولين ({ $n })
 wms-present = سُجّل حضورهم ({ $n })
 wms-not-yet = مقبولون لم يصلوا بعد ({ $n })
 wms-person = شخص واحد
+wms-picked = { $n ->
+    [one] الشخص المحدد
+    [two] الشخصان المحددان
+    [few] الأشخاص المحددون ({ $n })
+   *[other] المحددون ({ $n })
+ }
 wms-who = من
 wms-find = الاسم
 wms-body = الرسالة
@@ -3126,6 +3144,7 @@ wms-to-accepted = إلى كل المقبولين
 wms-to-present = إلى من سُجّل حضورهم
 wms-to-not-yet = إلى من لم يصلوا بعد
 wms-to-one = إلى { $name }
+wms-to-picked = إلى المحددين
 wms-to-gone = إلى شخص واحد
 wms-reached = { $n ->
     [one] وصلت إلى شخص واحد
@@ -4111,6 +4130,167 @@ own-choices = الاختيارات
 own-choice-n = الاختيار { $n }
 own-choice-add = أضف اختيارًا
 
+# P4.02, P4.04: a workshop's certificates to confirm
+cc-title = شهادات للتأكيد
+cc-organisers-title = شهادات المنظمين
+cc-organisers = المنظمون
+cc-made = أُنشئت { $n } يوم { $day }
+cc-came = { $n } من { $all }
+cc-n-justified = { $n } بعذر
+cc-n-absent = { $n } غياب
+cc-sessions-of = الحصص { $n }
+cc-is-to-confirm = للتأكيد
+cc-is-held = معلّقة
+cc-is-confirmed = مؤكدة
+cc-is-withdrawn = مسحوبة
+cc-justified-why = بعذر: { $reason }
+cc-not-marked = لم يُسجَّل
+cc-made-auto = أنشأها التطبيق
+cc-added = أضيفت يدويًا
+cc-added-by = أضافها { $name }
+cc-name-checked = الاسم
+cc-name-matches = كما في الملف الشخصي
+cc-name-differs = في الملف الشخصي { $name }
+cc-confirmed = تأكدت
+cc-confirmed-by = أكدها { $name }
+cc-held = عُلّقت
+cc-held-by = علّقها { $name }
+cc-withdrawn = سُحبت
+cc-withdrawn-by = سحبها { $name }
+cc-put-back = أعيدت للتأكيد
+cc-put-back-by = أعادها للتأكيد { $name }
+cc-reason = السبب، للسجل
+cc-name = الاسم
+cc-student-id = رقم الطالب
+cc-state = الحالة
+cc-sessions = الحصص
+cc-as = بصفة
+cc-code = الرمز
+cc-email = البريد الإلكتروني
+cc-account = حساب وميض
+cc-export-title = الشهادات
+cc-export = تصدير
+cc-offline = التأكيد ينتظر عودة الاتصال
+cc-making-pdfs = { $n } من { $all } ملفات PDF جاهزة
+cc-all-pdfs = تنزيل كل ملفات PDF
+cc-view-to-confirm = للتأكيد { $n }
+cc-view-held = معلّقة { $n }
+cc-view-confirmed = مؤكدة { $n }
+cc-view-organisers = المنظمون { $n }
+cc-n-certificates = { $n ->
+    [zero] لا شهادات
+    [one] شهادة واحدة
+    [two] شهادتان
+    [few] { $n } شهادات
+    [many] { $n } شهادة
+   *[other] { $n } شهادة
+}
+cc-no-organisers = لا شهادات للمنظمين بعد
+cc-no-organisers-body = تُنشأ لفريق الورشة عند انتهاء آخر حصة.
+cc-none-here = لا أحد هنا
+cc-none = لا شهادات بعد
+cc-none-until = تُنشأ عند انتهاء آخر حصة، يوم { $day }.
+cc-none-no-session = تُنشأ عند انتهاء آخر حصة. لا حصة بتاريخ في هذه الورشة.
+cc-error = لم تُحمَّل الشهادات
+cc-two-lines = الاسم على سطرين
+cc-tick-all = تحديد الكل
+cc-confirm-n = تأكيد { $n }
+cc-hold = تعليق
+cc-confirm = تأكيد
+cc-select = تحديد
+cc-pdf = تنزيل PDF
+cc-changed = تغيّرت منذ تسليمها. ما زالت النسخة القديمة عند صاحبها.
+cc-send-yourself = لا حساب. نزّل ملف PDF وسلّمه.
+cc-send-yourself-to = لا حساب. نزّل ملف PDF وأرسله إلى { $email }.
+cc-withdraw = سحب
+cc-again = إرسال من جديد
+cc-history = السجل
+cc-of = شهادة { $name }
+cc-picture-failed = لم تُحمَّل هذه الشهادة. الخطأ { $code }
+cc-has-account = لديه حساب
+cc-without-account = دون حساب
+cc-full-name = الاسم الكامل
+cc-needs-name = اكتب الاسم
+cc-needs-person = اختر شخصًا
+cc-needs-role = حدّد الصفة
+cc-needs-reason = اكتب سببًا
+cc-bad-number = رقم الطالب 12 رقمًا
+cc-bad-email = هذا البريد غير مكتمل
+cc-own-role = الصفة
+cc-line = النص على الشهادة
+cc-line-help = يبدأ مثل السبب. تعديله لا يغيّر السبب
+cc-already = لدى { $name } شهادة من { $workshop } بصفة { $role }. الإضافة تنشئ شهادة ثانية.
+cc-not-added = لم تتم إضافة { $name }. حاول من جديد. الخطأ { $code }
+cc-withdraw-title = سحب شهادة { $name }؟
+cc-withdraw-line = ستقول صفحة التحقق إنها لم تعد صالحة. لا يمكن إعادتها.
+cc-tell = إبلاغ صاحبها في الوارد
+cc-not-withdrawn = لم تُسحب. حاول من جديد. الخطأ { $code }
+cc-done-confirmed = { $n ->
+    [zero] لم يتغير شيء.
+    [one] تأكدت شهادة واحدة. وصل إشعار إلى صاحبها ويمكنه فتحها الآن.
+    [two] تأكدت شهادتان. وصل إشعار إلى صاحبيهما ويمكنهما فتحهما الآن.
+    [few] تأكدت { $n } شهادات. وصل إشعار إلى كل صاحب شهادة ويمكنه فتحها الآن.
+    [many] تأكدت { $n } شهادة. وصل إشعار إلى كل صاحب شهادة ويمكنه فتحها الآن.
+   *[other] تأكدت { $n } شهادة. وصل إشعار إلى كل صاحب شهادة ويمكنه فتحها الآن.
+}
+cc-done-organisers = { $n ->
+    [zero] لم يتغير شيء.
+    [one] تأكدت شهادة منظم واحدة. وصل إشعار إلى صاحبها ويمكنه فتحها الآن.
+    [two] تأكدت شهادتان لمنظمين. وصل إشعار إلى صاحبيهما ويمكنهما فتحهما الآن.
+    [few] تأكدت { $n } شهادات للمنظمين. وصل إشعار إلى كل صاحب شهادة ويمكنه فتحها الآن.
+    [many] تأكدت { $n } شهادة للمنظمين. وصل إشعار إلى كل صاحب شهادة ويمكنه فتحها الآن.
+   *[other] تأكدت { $n } شهادة للمنظمين. وصل إشعار إلى كل صاحب شهادة ويمكنه فتحها الآن.
+}
+cc-done-held = { $n ->
+    [zero] لم يتغير شيء.
+    [one] عُلّقت شهادة واحدة. لا يراها أحد حتى تُؤكَّد.
+    [two] عُلّقت شهادتان. لا يراهما أحد حتى تُؤكَّدا.
+    [few] عُلّقت { $n } شهادات. لا يراها أحد حتى تُؤكَّد.
+    [many] عُلّقت { $n } شهادة. لا يراها أحد حتى تُؤكَّد.
+   *[other] عُلّقت { $n } شهادة. لا يراها أحد حتى تُؤكَّد.
+}
+cc-done-again = أُرسلت من جديد. النسخة الجديدة عند { $name }.
+cc-done-withdrawn = سُحبت شهادة { $name }.
+cc-done-added = أضيف { $name } إلى قائمة التأكيد.
+cc-done-added-organisers = أضيف { $name } إلى المنظمين، للتأكيد.
+cc-not-confirmed = لم تُؤكَّد أي شهادة. لم يتغير شيء. حاول من جديد. الخطأ { $code }
+cc-not-saved = لم يُحفظ ذلك. لم يتغير شيء. حاول من جديد. الخطأ { $code }
+cc-not-sent = لم تُرسل من جديد. ما زالت النسخة القديمة عند صاحبها. الخطأ { $code }
+cc-pdf-failed = لم يُنزَّل ملف PDF. حاول من جديد. الخطأ { $code }
+cc-pdfs-failed = لم تُنزَّل ملفات PDF. حاول من جديد. الخطأ { $code }
+cc-role-attendee = مشارك
+cc-role-instructor = مدرّب
+cc-role-teacher = أستاذ
+cc-role-mentor = مرشد
+cc-role-organiser = منظم
+cc-role-volunteer = متطوع
+cc-role-speaker = متحدث
+cc-role-other = صفة أخرى
+
+# P4.06 My certificates, P4.07 The check page
+inbox-open-certificate = فتح الشهادة
+mc-copy = نسخ رابط التحقق
+mc-copied = نُسخ الرابط. من يفتحه يرى أن الشهادة من وميض.
+mc-share = مشاركة رابط التحقق
+mc-shows = تعرض صفحة التحقق
+mc-shows-what = اسمك ورقم الطالب، والورشة
+mc-offline = أنت دون اتصال. ملف PDF الذي نزّلته ما زال يُفتح.
+mc-updated = حُدّثت يوم { $day }. نزّلها من جديد للحصول على النسخة الجديدة.
+mc-error = لم تُحمَّل شهاداتك
+mc-none = لا شهادات بعد
+mc-none-body = تصلك شهادة عند انتهاء ورشة شاركت فيها.
+chk-title = التحقق من شهادة
+chk-code = الرمز على الشهادة
+chk-check = تحقق
+chk-from = الشهادة { $code } من وميض
+chk-workshop = الورشة
+chk-issued = صدرت
+chk-unknown = لا توجد شهادة بالرمز { $code }
+chk-unknown-body = تحقق من الرمز على الورقة، أو راسل { $email }. الخطأ C-404
+chk-withdrawn = سُحبت الشهادة { $code }
+chk-withdrawn-body = لم تعد صالحة. للأسئلة: { $email }
+chk-error = لم تُحمَّل صفحة التحقق
+
 # The formatted text editor, and a session's text and files
 rt-bullets = قائمة منقّطة
 rt-numbers = قائمة مرقّمة
@@ -4153,4 +4333,443 @@ sf-pages = { $n ->
     [two] صفحتان
     [few] { $n } صفحات
    *[other] { $n } صفحة
+}
+
+# Tasks and tickets (P7.01 to P7.03, P7.12)
+tkt-title = المهام والتذاكر
+tkt-add = جديد
+tkt-mine = لي
+tkt-opened-view = فتحتها أنا
+tkt-due = الموعد
+tkt-club = تذاكر النادي
+tkt-club-open = { $n } مفتوحة
+tkt-new = { $n } جديدة
+tkt-late = متأخرة
+tkt-this-week = هذا الأسبوع
+tkt-next-week = الأسبوع القادم
+tkt-later = لاحقًا
+tkt-was-due = متأخرة، كانت ليوم { $day }
+tkt-due-on = ليوم { $day }
+tkt-opened-stay = التذاكر التي فتحتها تبقى هنا حتى إن لم تتابعها.
+tkt-none = لا شيء لك الآن
+tkt-none-body = تظهر هنا المهام والتذاكر الموجهة إليك وإلى فرقك والتي تتابعها.
+tkt-none-opened = لم تفتح أي تذكرة
+tkt-none-due = لا مواعيد
+tkt-none-due-body = تظهر هنا المفتوحة التي لها موعد، الأقرب أولًا.
+tkt-loading = تُحمَّل تذاكرك
+tkt-error = لم تُحمَّل تذاكرك
+tkt-choose = اختر تذكرة لقراءتها هنا.
+tkt-club-loading = تُحمَّل تذاكر النادي
+tkt-club-error = لم تُحمَّل تذاكر النادي
+tkt-club-none = لا تذاكر مفتوحة في النادي
+tkt-club-none-body = حين يفتح أحدهم تذكرة ويختار إظهارها هنا، تظهر.
+tkt-club-none-done = لا تذاكر منجزة في النادي
+tkt-club-none-done-body = ما يظهر هنا يبقى بعد إنجازه.
+tkt-open = مفتوحة
+tkt-open-n = مفتوحة، { $n }
+tkt-team = الفريق
+tkt-every-team = كل الفرق
+tkt-board = المكتب
+tkt-note = ملاحظة لنفسك
+tkt-note-on = ملاحظة لنفسك. { $day }
+tkt-from-to = من { $name } { $to }. فُتحت { $day }
+tkt-letter-to = من صفحة الرعاة { $to }. { $day }
+tkt-letter-line = من صفحة الرعاة. { $name }
+tkt-to = إلى { $name }
+tkt-to-app-admin = إلى مسؤول التطبيق
+tkt-to-president = إلى الرئيس
+tkt-to-vice-president = إلى نائب الرئيس
+tkt-to-secretary = إلى الأمين العام
+tkt-to-head-of-projects = إلى مسؤول المشاريع
+tkt-to-project-head = إلى رؤساء المشاريع
+tkt-to-head-of-media = إلى مسؤول الإعلام
+tkt-to-media-team = إلى فريق الإعلام
+tkt-to-head-of-logistics = إلى مسؤول اللوجستيك
+tkt-to-logistics = إلى اللوجستيك
+tkt-to-external-relations = إلى العلاقات الخارجية
+tkt-to-sponsoring = إلى الرعاية
+tkt-to-events = إلى قسم الفعاليات
+tkt-to-learning = إلى قسم التعلّم
+tkt-to-board-member = إلى المكتب
+tkt-to-mentor = إلى المؤطرين
+tkt-to-teacher = إلى الأساتذة
+tkt-to-chairman = إلى رئيس المجلس
+tkt-to-member = إلى الأعضاء
+tkt-someone = شخص ما
+tkt-you = أنت
+tkt-you-object = أنت
+tkt-says = { $name }: { $what }
+tkt-opened = فتحها { $name }.
+tkt-opened-you = فتحتَها أنت.
+tkt-opened-app = فتحها التطبيق.
+tkt-took = تولّاها { $name }
+tkt-took-you = توليتَها
+tkt-left = تخلّى عنها { $name }
+tkt-left-you = تخلّيت عنها
+tkt-joined = انضم { $name } إلى المحادثة
+tkt-joined-you = انضممت إلى المحادثة
+tkt-offered = عرض { $name } المساعدة
+tkt-offered-you = عرضت المساعدة
+tkt-added = أضاف { $name } { $person }
+tkt-added-you = أضفت { $person }
+tkt-did = أشار { $name } أنها تمّت
+tkt-did-you = أشرت أنها تمّت
+tkt-started = جعلها { $name } قيد الإنجاز
+tkt-started-you = جعلتها قيد الإنجاز
+tkt-reopened = أعادها { $name } للإنجاز
+tkt-reopened-you = أعدتها للإنجاز
+tkt-status = الحالة
+tkt-todo = للإنجاز
+tkt-doing = قيد الإنجاز
+tkt-done = تمّت
+tkt-done-on = تمّت. { $day }
+tkt-done-closes = تمّت تغلقها للجميع. يمكن لأي مشارك فتحها من جديد.
+tkt-mark = أشر أنها تمّت
+tkt-again = افتحها من جديد
+tkt-taken = يتولّاها
+tkt-nobody = لا أحد بعد
+tkt-take = سأتولّاها
+tkt-leave = تخلَّ عنها
+tkt-following = أتابعها
+tkt-follow = متابعة
+tkt-unfollow = إلغاء المتابعة
+tkt-shown = تظهر في تذاكر النادي
+tkt-people = المشاركون فيها
+tkt-offers = عرضوا المساعدة
+tkt-add-people = أضف أشخاصًا
+tkt-about = حول
+tkt-about-search = اسم الورشة أو الألبوم أو جهة الاتصال
+free-ticket = افتح تذكرة لذلك
+tkt-from = من
+tkt-email = البريد
+tkt-answer = أجب { $name } بالبريد
+tkt-no-account = ليس لـ{ $name } حساب، فالردود هنا تبقى داخل النادي.
+tkt-private = خاصة. لا يراها إلا المشاركون فيها.
+tkt-conversation = المحادثة
+tkt-album = ألبوم في الإعلام
+tkt-kb = { $n } ك.ب
+tkt-mb = { $n } م.ب
+tkt-too-big = حجم { $name } هو { $size } م.ب. الحد هنا { $n } م.ب؛ ضع الملفات الأكبر على Drive وأضف رابطًا. الخطأ F-413
+tkt-add-file = أضف ملفًا
+tkt-reply = ردّ
+tkt-send = أرسل
+tkt-reply-waits = أنت دون اتصال. يُرسل ردّك حين تعود.
+tkt-reply-failed = لم يُرسل. ردّك ما زال هنا. الخطأ { $code }
+tkt-not-done = لم ينجح ذلك. حاول مجددًا. الخطأ { $code }
+tkt-file-failed = لم يُفتح الملف. حاول مجددًا. الخطأ { $code }
+tkt-offered-line = عرضت المساعدة. يضيفك { $name } عند الحاجة.
+tkt-offered-app = عرضت المساعدة.
+tkt-withdraw = اسحب العرض
+tkt-join = انضم إلى المحادثة
+tkt-offer = اعرض المساعدة
+tkt-delete-ask = حذف هذه التذكرة؟
+tkt-delete-body = تُحذف المحادثة وملفاتها لكل المشاركين. لا يمكن التراجع.
+tkt-gone = هذه التذكرة غير موجودة
+tkt-gone-body = حُذفت، أو هي خاصة ولست مشاركًا فيها. الخطأ W-404
+tkt-gone-back = العودة إلى تذاكرك
+tkt-one-loading = تُحمَّل التذكرة
+tkt-one-error = لم تُحمَّل التذكرة
+tkt-form-new = مهمة أو تذكرة جديدة
+tkt-form-edit = تعديل التذكرة
+tkt-form-to = إلى
+tkt-form-to-must = إلى *
+tkt-form-title-must = العنوان *
+tkt-form-no-title = أعطه عنوانًا
+tkt-form-no-to = اختر لمن هي
+tkt-form-text = نص
+tkt-form-add-part = أضف جزءًا
+tkt-part-text = نص
+tkt-part-checklist = قائمة تحقق
+tkt-part-choices = اختيارات
+tkt-part-date = تاريخ
+tkt-part-file = ملف
+tkt-part-link = رابط
+tkt-part-person = شخص
+tkt-part-pictures = صور من الإعلام
+tkt-head-date = تاريخ
+tkt-head-file = ملف
+tkt-head-link = رابط
+tkt-head-person = شخص
+tkt-who-edits = التعديل والحذف لمن فتحها وللمكتب.
+tkt-part-name = اسم هذا الجزء
+tkt-part-item = العنصر { $n }
+tkt-part-add-item = أضف عنصرًا
+tkt-part-remove-item = إزالة العنصر { $n }
+tkt-part-url = العنوان، يبدأ بـ https://
+tkt-part-bad-url = اكتب العنوان كاملًا، مع https://
+tkt-part-move = انقل { $kind } بمفاتيح الأسهم
+tkt-form-due = موعد التسليم
+tkt-form-time = الوقت
+tkt-form-no-time = دون وقت
+tkt-form-nothing = لا شيء
+tkt-form-follow = تابعها
+tkt-form-search = ابحث عن اسم أو صفة أو فريق
+tkt-form-yourself = نفسك
+tkt-form-titles = الفرق والصفات
+tkt-form-people = الأشخاص
+tkt-people-n = { $n ->
+    [one] شخص واحد
+    [two] شخصان
+    [few] { $n } أشخاص
+   *[other] { $n } شخصًا
+}
+tkt-form-failed = لم تُرسل. كل ما كتبته ما زال هنا. حاول مجددًا. الخطأ { $code }
+tkt-form-not-saved = لم يُحفظ. تعديلاتك ما زالت هنا. حاول مجددًا. الخطأ { $code }
+tkt-form-waits = أنت دون اتصال. تُرسل حين تعود.
+tkr-title = من يمكنه فتح تذاكر إلى من
+tkr-always = يمكن للجميع دائمًا كتابة ملاحظة لأنفسهم والرد على التذاكر التي هم فيها.
+tkr-opens = من يفتح
+tkr-everyone = كل من له حساب
+tkr-members = الأعضاء
+tkr-board = أعضاء المكتب
+tkr-nobody = لا أحد
+tkr-more = { $names } و{ $n } أخرى
+tkr-can-open = { $name }: يمكنهم فتح تذاكر إلى
+tkr-cell = { $opener }، إلى { $target }
+tkr-yes = نعم
+tkr-no = لا
+tkr-add-title = أضف صفة
+tkr-add-target = أضف من تُفتح إليه التذاكر
+tkr-undo = تراجع
+tkr-saved = حُفظ
+tkr-not-saved = لم يُحفظ. تعديلاتك ما زالت هنا. حاول مجددًا. الخطأ { $code }
+tkr-loading = يُحمَّل من يمكنه فتح التذاكر
+tkr-error = لم يُحمَّل هذا
+inbox-open-ticket = افتح التذكرة
+
+# P1.03, P3.01 to P3.07: a workshop's learning space, tasks and hand-ins
+wpg-learning = فضاء التعلم
+wpg-task-due = { $task }، آخر أجل { $when }
+inbox-open-task = افتح المهمة
+inbox-open-team = افتح فريقك
+ls-mentor = المرشد: { $name }
+ls-you-mentor = أنت المرشد
+ls-task-n = المهمة { $n }
+ls-task-title = المهمة { $n }. { $title }
+ls-session-n = الحصة { $n }
+ls-due = آخر أجل: { $when }
+ls-was-due = كان آخر أجل: { $when }
+ls-no-end = بلا آخر أجل
+ls-open = افتح
+ls-done = أُنجزت
+ls-done-at = أُنجزت، { $when }
+ls-handed = سُلّمت
+ls-handed-at = سُلّمت { $when }
+ls-late-at = سُلّمت متأخرة، { $when }
+ls-not-handed = لم تُسلَّم
+ls-closed = مغلقة
+ls-closed-at = أُغلقت { $when }
+ls-closed-by = أغلقها { $name }، { $when }
+ls-reopened = أُعيد فتحها
+ls-reopened-you = أُعيد فتحها لك
+ls-reopened-by = أعاد { $name } فتحها لك
+ls-reopened-until = أُعيد فتحها حتى { $when }
+ls-error = لم يُحمَّل فضاء التعلم
+ls-none = لا حصص بعد
+ls-none-body = تظهر هنا مع ملفاتها ومهامها حين يضيفها المنظمون.
+ls-offline = أنت دون اتصال
+ls-offline-pc = أنت دون اتصال. الحصص والملفات التي فتحتها ما زالت تظهر. سلّم عملك عند عودتك
+ls-github = افتح على GitHub
+ls-task-files = ملفات هذه المهمة
+ls-your-work = عملك
+ls-team-work = عمل فريقك
+ls-add = أضف ملفًا أو صورة أو رابطًا
+ls-add-title = أضف إلى عملك
+ls-take-photo = التقط صورة
+ls-choose-photo = اختر صورة
+ls-choose-file = اختر ملفًا
+ls-add-link = أضف رابطًا
+ls-link-wrong = ألصق العنوان كاملًا. يبدأ بـ https://
+ls-note = ملاحظة
+ls-hand-in = سلّم
+ls-once = يمكنك التسليم مرة واحدة
+ls-once-late = يمكنك التسليم مرة واحدة. سيظهر أنه متأخر
+ls-once-team = تسليم واحد للفريق كله
+ls-by = { $name }
+ls-ask = هل تسلّم الآن؟
+ls-ask-body = يمكنك التسليم مرة واحدة. بعدها لا يعيد فتحها لك إلا أحد المنظمين.
+ls-not-yet = ليس الآن
+ls-hand-failed = لم يُسلَّم عملك. ما زال هنا. حاول مجددًا. خطأ { $code }
+ls-not-changed = لم يُحفظ ذلك. حاول مجددًا. خطأ { $code }
+ls-stopped = توقف رفع { $name }. تحقق من اتصالك وحاول مجددًا. خطأ { $code }
+ls-uploading = يُرفع { $name }، { $far }
+ls-so-far = { $at } من { $size } ميغابايت
+ls-so-far-kb = { $at } من { $size } كيلوبايت
+ls-too-big = يتجاوز { $name } { $limit } ميغابايت. شارك رابط Drive بدلًا منه. خطأ F-413
+ls-task-offline = أنت دون اتصال. تبقى ملفاتك هنا؛ سلّمها عند عودتك
+ls-task-error = لم تُحمَّل هذه المهمة
+ls-session-error = لم تُحمَّل هذه الحصة
+ls-session-offline = أنت دون اتصال. يظهر النص؛ وتُفتح الملفات حين تُحفظ على هذا الهاتف
+ls-session-offline-pc = أنت دون اتصال. يظهر النص؛ وتُفتح الملفات عند عودتك
+ls-team-files = ملفات فريقك
+ls-with = مع { $names }
+ls-and = { $names } و{ $last }
+ls-no-job = لا عمل للفريق بعد
+ls-no-job-by = يكتبه مرشدك { $name }. يصلك إشعار حين يجهز.
+ls-no-job-body = يكتبه مرشدك. يصلك إشعار حين يجهز.
+ls-team-error = لم يُحمَّل فريقك
+ls-code = خطأ { $code }
+ls-missed = غاب عن الحصة { $n }
+ls-missed-more = غاب عن الحصص { $names } و{ $last }
+ls-n-of-tasks = { $n } من { $of } مهام
+hi-title = التسليمات
+hi-n-of = سلّم { $n } من { $of }
+hi-n-of-teams = سلّم { $n } من { $of } فرق
+hi-closes = تُغلق { $when }
+hi-task = المهمة
+hi-team-in = الفريق { $n }
+hi-late = سُلّمت متأخرة
+hi-by = { $name }، { $when }
+hi-late-by = { $name }، متأخرة، { $when }
+hi-email = أرسل بريدًا
+hi-email-n = راسل الـ { $n }
+hi-edit = عدّل المهمة
+hi-open-again = أعد فتح التسليم
+hi-reopen-some = أعد الفتح لبعض الأشخاص
+hi-select = حدّد أشخاصًا
+hi-n-selected = المحددون: { $n }
+hi-close = هل تغلق التسليم الآن؟
+hi-close-left = { $n ->
+    [one] شخص واحد لم يسلّم بعد.
+    [two] شخصان لم يسلّما بعد.
+    [few] { $n } أشخاص لم يسلّموا بعد.
+   *[other] { $n } شخصًا لم يسلّموا بعد.
+}
+hi-close-body = تظهر لهم مغلقة. يمكنك فتحها مجددًا.
+hi-close-now = أغلق الآن
+hi-close-failed = لم يُغلق التسليم. حاول مجددًا. خطأ { $code }
+hi-comment-for = تعليق لـ { $who }
+hi-reopen = أعد الفتح
+hi-reopen-for = أعد الفتح لـ { $who }
+hi-reopen-title = أعد فتح التسليم لـ
+hi-everyone = الجميع
+hi-choose = اختر أشخاصًا
+hi-reopen-all = أعد الفتح للجميع
+hi-until = حتى *
+hi-reopen-failed = لم يُعد الفتح. حاول مجددًا. خطأ { $code }
+hi-none = لا تسليمات بعد
+hi-none-body = { $task }، آخر أجل { $day } على { $time }.
+hi-none-left = لا شيء للمراجعة
+hi-none-left-body = تظهر التسليمات الجديدة هنا.
+hi-none-done = لم يُنجز شيء بعد
+hi-none-missing = لا أحد ناقص
+hi-done-failed = لم يُحفظ الإنجاز. ما زال تعليقك هنا. حاول مجددًا. خطأ { $code }
+hi-file-gone = لم يُفتح { $name }. قد لا يكون في Drive بعد الآن. حاول مجددًا. خطأ { $code }
+hi-file-not = لم يُفتح { $name }. حاول مجددًا. خطأ { $code }
+hi-offline = أنت دون اتصال. ما فتحته ما زال يظهر. راجع الأعمال عند عودتك
+hi-error = لم تُحمَّل التسليمات
+hi-one-error = لم يُحمَّل هذا التسليم
+hi-who = الاسم
+hi-how = الحالة
+hi-handed-on = تاريخ التسليم
+hi-done-on = تاريخ الإنجاز
+te-title = المهام
+te-new = مهمة جديدة
+te-task = المهمة
+te-all = الجميع
+te-everyone = الجميع
+te-groups = الأفواج
+te-teams = الفرق
+te-choose = اختر أشخاصًا
+te-specific = أشخاص محددون
+te-add-people = أضف أشخاصًا
+te-search = ابحث بالاسم
+te-take-off = أزل { $name }
+te-every-team = كل الفرق
+te-n-done = أُنجز { $n } من { $of }
+te-n-of = { $n } من { $of }
+te-closed-n = مغلقة، سُلّم { $n }
+te-by = { $name }
+te-name = العنوان *
+te-for = إلى
+te-for-must = إلى *
+te-which-groups = أي أفواج *
+te-which-teams = أي فرق *
+te-one = التسليمات
+te-one-team = واحد للفريق
+te-one-each = واحد لكل شخص
+te-session = الحصة
+te-no-session = بلا حصة
+te-text = التعليمات
+te-close = إغلاق التسليم
+te-no-end = بلا آخر أجل
+te-pick-end = اختر تاريخًا
+te-counts = تُحتسب للشهادة
+te-late = اقبل التسليم المتأخر
+te-close-now = أغلق التسليم الآن
+te-reopen = أعد فتح التسليم
+te-delete = احذف المهمة
+te-order = غيّر الترتيب
+te-order-failed = لم يُحفظ الترتيب. حاول مجددًا. خطأ { $code }
+te-no-title = أعطِ المهمة عنوانًا
+te-no-groups = اختر فوجًا واحدًا على الأقل
+te-no-teams = اختر فريقًا واحدًا على الأقل
+te-no-people = اختر شخصًا واحدًا على الأقل
+te-failed = لم تُحفظ تعديلاتك. ما زالت هنا. حاول مجددًا. خطأ { $code }
+te-leave = هل تغادر دون حفظ؟
+te-leave-body = ستضيع تعديلاتك على { $task }.
+te-leave-new = ستضيع المهمة الجديدة.
+te-stay = واصل التعديل
+te-delete-n = هل تحذف المهمة { $n }؟
+te-delete-title = هل تحذف { $title }؟
+te-delete-people = { $n ->
+    [one] سلّمها شخص واحد.
+    [two] سلّمها شخصان.
+    [few] سلّمها { $n } أشخاص.
+   *[other] سلّمها { $n } شخصًا.
+}
+te-delete-teams = { $n ->
+    [one] سلّمها فريق واحد.
+    [two] سلّمها فريقان.
+    [few] سلّمتها { $n } فرق.
+   *[other] سلّمها { $n } فريقًا.
+}
+te-delete-body = تنتقل ملفاتهم إلى سلة Drive، وتُحذف المهمة وما سُجّل عليها.
+te-delete-none = لم يسلّمها أحد بعد.
+te-delete-failed = لم تُحذف المهمة. حاول مجددًا. خطأ { $code }
+te-keep = أبقها
+te-none = لا مهام بعد
+te-none-body = المهام اختيارية. أضف مهمة لتطلب تسليمًا بعد حصة.
+te-error = لم تُحمَّل المهام
+mt-group-tasks = مهام فوجك
+mt-team-tasks = مهام فريقك
+mt-people = الأشخاص
+mt-nobody = لا أحد بعد
+mt-for = من أجل الشهادات
+mt-sign-team = اعتمد الفريق
+mt-sign-group = اعتمد الفوج
+mt-signed-off = معتمد
+mt-by = { $name }، { $when }
+mt-signed = اعتُمد { $name }
+mt-signed-by = اعتمده { $name }، { $when }
+mt-sign = اعتمد { $name }
+mt-take-back = اسحب الاعتماد
+mt-sign-failed = لم يُحفظ الاعتماد. حاول مجددًا. خطأ { $code }
+mt-email-team = راسل الفريق
+mt-email-group = راسل الفوج
+mt-job = عمل { $name }
+mt-does = ما يقوم به الفريق
+mt-add = أضف
+mt-edit = عدّل عمل الفريق
+mt-no-job = لا عمل للفريق بعد
+mt-no-title = أعطِ العمل عنوانًا
+mt-job-failed = لم يُحفظ عمل الفريق. ما كتبته ما زال هنا. حاول مجددًا. خطأ { $code }
+mt-none = لا فريق لديك لترشده بعد
+mt-none-body = يعيّن مسؤول الورشة المرشدين في الأفواج والفرق.
+mt-person-error = لم يُحمَّل عمل هذا الشخص
+mt-offline = أنت دون اتصال. اعتمد عند عودتك
+mw-my-team = فريقي
+mw-my-group = فوجي
+mw-n-check = { $n ->
+    [one] تسليم واحد للمراجعة
+    [two] تسليمان للمراجعة
+    [few] { $n } تسليمات للمراجعة
+   *[other] { $n } تسليمًا للمراجعة
+}
+mw-n-people = الأشخاص: { $n }
+mw-n-tasks = { $n ->
+    [one] مهمة واحدة
+    [two] مهمتان
+    [few] { $n } مهام
+   *[other] { $n } مهمة
 }

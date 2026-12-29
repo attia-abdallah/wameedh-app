@@ -79,7 +79,7 @@ pub enum Place {
     /// Its results to send.
     Results(String),
     /// Its tasks, and one's hand-ins.
-    Tasks(String),
+    WorkshopTasks(String),
     HandIns(String, String),
     /// Its door: by hand, with the camera, and who came.
     CheckIn(String),
@@ -97,6 +97,8 @@ pub enum Place {
     /// Its groups and teams.
     Groups(String),
     CertificateDesign(String),
+    /// Its certificates to confirm (P4.02).
+    Certificates(String),
     /// A design from the list, the standard one, or a new one (P4.10).
     Design(String),
     StandardDesign,
@@ -119,6 +121,9 @@ pub enum Place {
     /// Your pictures and videos.
     MyPictures,
     MyLoans,
+    /// P4.06, and one of them.
+    MyCertificates,
+    MyCertificate(String),
     /// What the club has for projects, for members; and where the list is changed.
     Components,
     ComponentsManage,
@@ -133,6 +138,11 @@ pub enum Place {
     /// A note open in Inbox, on a phone.
     Note(String),
     WhoIsFree,
+    /// Tasks and tickets, the club's, and one of them.
+    Tasks,
+    ClubTickets,
+    Task(String),
+    TicketRules,
     Card,
     EditMe,
     LogIn,
@@ -182,6 +192,7 @@ impl Place {
             ["search"] => Place::Search,
             ["terms"] => Place::Terms,
             ["delete-account"] => Place::DeleteAccount,
+            ["tasks"] => Place::Tasks,
             [one] => Place::Section(SECTIONS.iter().find(|(_, a)| a == one)?.0),
             ["w" | "workshops", w] => Place::Workshop(id(w)?),
             ["w" | "workshops", w, "pictures"] => Place::WorkshopPictures(id(w)?),
@@ -191,6 +202,7 @@ impl Place {
             ["club", "components"] => Place::Components,
             ["club", "components", "manage"] => Place::ComponentsManage,
             ["u", u] => Place::Profile(id(u)?),
+            ["people", "tickets"] => Place::TicketRules,
             ["people", p] => Place::Person(id(p)?),
             ["contacts", c] => Place::Contact(id(c)?),
             ["secretary", p] => Place::Paper(id(p)?),
@@ -203,7 +215,7 @@ impl Place {
             ["workshop-management", w, "applications"] => Place::Applications(id(w)?),
             ["workshop-management", w, "results"] => Place::Results(id(w)?),
             ["workshop-management", w, "groups"] => Place::Groups(id(w)?),
-            ["workshop-management", w, "tasks"] => Place::Tasks(id(w)?),
+            ["workshop-management", w, "tasks"] => Place::WorkshopTasks(id(w)?),
             ["workshop-management", w, "tasks", t] => Place::HandIns(id(w)?, id(t)?),
             ["workshop-management", w, "check-in"] => Place::CheckIn(id(w)?),
             ["workshop-management", w, "scan"] => Place::Scan(id(w)?),
@@ -215,15 +227,20 @@ impl Place {
             ["workshop-management", w, "coming"] => Place::Coming(id(w)?),
             ["workshop-management", w, "email"] => Place::EmailPeople(id(w)?),
             ["workshop-management", w, "certificate"] => Place::CertificateDesign(id(w)?),
+            ["workshop-management", w, "certificates"] => Place::Certificates(id(w)?),
             ["certificates", "standard"] => Place::StandardDesign,
             ["certificates", "new"] => Place::NewDesign,
             ["certificates", d] => Place::Design(id(d)?),
             ["me", "tickets"] => Place::Tickets,
             ["me", "loans"] => Place::MyLoans,
+            ["me", "certificates"] => Place::MyCertificates,
+            ["me", "certificates", c] => Place::MyCertificate(id(c)?),
             ["me", "pictures"] => Place::MyPictures,
             ["me", "pictures", p] => Place::MyPicture(id(p)?),
             ["me", "schedule"] => Place::MySchedule,
             ["inbox", n] => Place::Note(id(n)?),
+            ["tasks", "club"] => Place::ClubTickets,
+            ["tasks", t] => Place::Task(id(t)?),
             ["me", "card"] => Place::Card,
             ["me", "edit"] => Place::EditMe,
             ["media", "all"] => Place::AllPictures,
@@ -277,9 +294,10 @@ impl Place {
             Place::EmailPeople(id) => format!("/workshop-management/{id}/email"),
             Place::Results(id) => format!("/workshop-management/{id}/results"),
             Place::Groups(id) => format!("/workshop-management/{id}/groups"),
-            Place::Tasks(id) => format!("/workshop-management/{id}/tasks"),
+            Place::WorkshopTasks(id) => format!("/workshop-management/{id}/tasks"),
             Place::HandIns(id, t) => format!("/workshop-management/{id}/tasks/{t}"),
             Place::CertificateDesign(id) => format!("/workshop-management/{id}/certificate"),
+            Place::Certificates(id) => format!("/workshop-management/{id}/certificates"),
             Place::Design(id) => format!("/certificates/{id}"),
             Place::StandardDesign => "/certificates/standard".into(),
             Place::NewDesign => "/certificates/new".into(),
@@ -301,11 +319,17 @@ impl Place {
             Place::Loans => "/logistics/loans".into(),
             Place::Borrower(id) => format!("/logistics/borrower/{id}"),
             Place::MyLoans => "/me/loans".into(),
+            Place::MyCertificates => "/me/certificates".into(),
+            Place::MyCertificate(id) => format!("/me/certificates/{id}"),
             Place::Tickets => "/me/tickets".into(),
             Place::MyPictures => "/me/pictures".into(),
             Place::MyPicture(id) => format!("/me/pictures/{id}"),
             Place::MySchedule => "/me/schedule".into(),
             Place::Note(id) => format!("/inbox/{id}"),
+            Place::TicketRules => "/people/tickets".into(),
+            Place::Tasks => "/tasks".into(),
+            Place::ClubTickets => "/tasks/club".into(),
+            Place::Task(id) => format!("/tasks/{id}"),
             Place::Card => "/me/card".into(),
             Place::EditMe => "/me/edit".into(),
             Place::LogIn => "/log-in".into(),
@@ -321,7 +345,7 @@ impl Place {
     pub fn tool(&self) -> Option<Tool> {
         match self {
             Place::Section(key) => Tool::ALL.into_iter().find(|t| t.key() == *key),
-            Place::Person(_) => Some(Tool::People),
+            Place::Person(_) | Place::TicketRules => Some(Tool::People),
             Place::Contact(_) => Some(Tool::Contacts),
             Place::Paper(_) => Some(Tool::OfficialPapers),
             Place::Design(_) | Place::StandardDesign | Place::NewDesign => Some(Tool::Certificates),
@@ -330,7 +354,7 @@ impl Place {
             | Place::Applications(_)
             | Place::Results(_)
             | Place::Groups(_)
-            | Place::Tasks(_)
+            | Place::WorkshopTasks(_)
             | Place::HandIns(..)
             | Place::CheckIn(_)
             | Place::Scan(_)
@@ -342,6 +366,7 @@ impl Place {
             | Place::Coming(_)
             | Place::EmailPeople(_)
             | Place::CertificateDesign(_)
+            | Place::Certificates(_)
             | Place::WorkshopArchive => Some(Tool::WorkshopManagement),
             Place::Timetable(_) | Place::YearCalendar | Place::WhoIsFree => Some(Tool::Timetables),
             Place::Album(_)
@@ -374,9 +399,14 @@ impl Place {
                     | Place::Tickets
                     | Place::MyPictures
                     | Place::MyLoans
+                    | Place::MyCertificates
+                    | Place::MyCertificate(_)
                     | Place::MyPicture(_)
                     | Place::MySchedule
                     | Place::Note(_)
+                    | Place::Tasks
+                    | Place::ClubTickets
+                    | Place::Task(_)
                     | Place::Card
                     | Place::EditMe
                     | Place::DeleteAccount
@@ -440,6 +470,7 @@ mod tests {
             Place::Coming(id()),
             Place::EmailPeople(id()),
             Place::CertificateDesign(id()),
+            Place::Certificates(id()),
             Place::Design(id()),
             Place::StandardDesign,
             Place::NewDesign,
@@ -461,11 +492,17 @@ mod tests {
             Place::StockSheet,
             Place::StockFile(id()),
             Place::MyLoans,
+            Place::MyCertificates,
+            Place::MyCertificate(id()),
             Place::Tickets,
             Place::MyPictures,
             Place::MyPicture(id()),
             Place::MySchedule,
             Place::Note(id()),
+            Place::Tasks,
+            Place::ClubTickets,
+            Place::Task(id()),
+            Place::TicketRules,
             Place::Card,
             Place::EditMe,
             Place::LogIn,

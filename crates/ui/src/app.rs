@@ -12,8 +12,10 @@ mod activity;
 mod applications;
 mod audit;
 mod certificates;
+mod checks;
 mod club;
 mod coming;
+mod confirming;
 mod contacts;
 mod door;
 mod editor;
@@ -24,11 +26,13 @@ mod form_pictures;
 mod free;
 mod groups;
 mod inbox;
+mod learning;
 mod logistics;
 mod manage;
 mod managed;
 mod media;
 mod messages;
+mod my_certificates;
 mod my_loans;
 mod my_pictures;
 mod nav;
@@ -45,12 +49,18 @@ mod results;
 mod schedule;
 mod session_files;
 mod settings;
+mod task_editor;
+mod tasks;
 mod team;
+mod ticket_rules;
 mod timetables;
+mod workshop_task_files;
+mod workshop_tasks;
 mod workshops;
 mod years;
 
 use crate::prefs::{self, Theme};
+use crate::screens::check_page;
 use crate::screens::first_opening::FirstOpening;
 use crate::screens::launch::Launch;
 use crate::screens::media_export::MediaExport;
@@ -75,6 +85,7 @@ struct Sections {
     results: results::Section,
     groups: groups::Section,
     certificates: certificates::Section,
+    confirming: confirming::Section,
     door: door::Section,
     messages: messages::Section,
     reminders: reminders::Section,
@@ -91,6 +102,7 @@ struct Sections {
     settings: settings::Section,
     media: media::Section,
     my_pictures: my_pictures::Section,
+    my_certificates: my_certificates::Section,
     my_loans: my_loans::Section,
     editor: editor::Section,
     powers: powers::Section,
@@ -99,6 +111,10 @@ struct Sections {
     account_pages: account_pages::Section,
     logistics: logistics::Section,
     inbox: inbox::Section,
+    tasks: tasks::Section,
+    ticket_rules: ticket_rules::Section,
+    learning: learning::Section,
+    workshop_tasks: workshop_tasks::Section,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -143,6 +159,16 @@ pub fn App() -> impl IntoView {
     #[cfg(debug_assertions)]
     if let Some(page) = crate::debug::page(ui, account) {
         return page;
+    }
+
+    // P4.07: the check page is for anyone, with nothing to agree to and nobody to sign in.
+    if let Some(code) = window()
+        .location()
+        .pathname()
+        .ok()
+        .and_then(|p| check_page::asked(&p))
+    {
+        return view! { <main id="app"><check_page::CheckAt code=code /></main> }.into_any();
     }
 
     // P0.01 first; P0.02 until the terms are agreed on this device; then the app
@@ -213,10 +239,18 @@ enum Route {
     /// P8.10, from Me.
     MyPictures,
     MySchedule,
+    /// P7.01, from Me.
+    Tasks,
+    /// P7.13, from People.
+    TicketRules,
     /// P2.14 on phone, from the bell (PC shows it from the sidebar).
     Inbox,
+    /// P3.01, from a workshop's page or Manage.
+    Learning,
     /// P9.09, from Me.
     MyLoans,
+    /// P4.06, from Me.
+    MyCertificates,
     /// P1.02, from the phone's top bar or Ctrl K.
     Search,
 }
@@ -244,37 +278,45 @@ pub fn AppShell(
     let my_pictures = my_pictures::start(nav, workshops, media);
     let results = results::start(nav);
     let emails = email_people::start(nav);
-    let applications = applications::start(nav, results, emails);
+    let messages = messages::start(nav);
+    let applications = applications::start(nav, results, emails, messages);
     let groups = groups::start(nav, applications);
     let certificates = certificates::start(nav);
+    let confirming = confirming::start(nav);
     let door = door::start(nav);
-    let messages = messages::start(nav);
     let reminders = reminders::start(nav);
     let team = team::start(nav);
     let activity = activity::start(nav);
     let coming = coming::start(nav, results.emails);
+    let checks = checks::start(nav);
+    let task_editor = task_editor::start(nav, checks);
+    let workshop_tasks = workshop_tasks::start(nav, emails, checks, task_editor);
     let managed = managed::start(
         nav,
         applications,
         results,
         groups,
-        certificates,
+        (certificates, confirming),
         door,
-        (messages, reminders, coming, team, activity),
+        (messages, reminders, coming, team, activity, workshop_tasks),
     );
-    let editor = editor::start(nav, people, managed, groups);
+    let learning = learning::start(nav, workshops, managed, emails, checks, task_editor);
+    let editor = editor::start(nav, people, managed, groups, team);
     let powers = powers::start(nav, people);
     let years = years::start(nav, people, powers);
     let questions = questions::start(nav, people, settings, powers);
     let audit = audit::start(nav, people);
-    let contacts = contacts::start(nav);
+    let tasks = tasks::start(nav, workshops.wh_today);
+    let contacts = contacts::start(nav, tasks);
     let papers = papers::start(nav, workshops.wh_today);
-    let free = free::start(nav, workshops.wh_today);
+    let free = free::start(nav, workshops.wh_today, tasks);
     let timetables = timetables::start(nav, workshops.wh_today, free);
     let logistics = logistics::start(nav);
     let my_loans = my_loans::start(nav, logistics);
+    let my_certificates = my_certificates::start(nav);
     let person = person::start(nav, people);
-    let people_list = people::list(nav, people, powers, questions);
+    let ticket_rules = ticket_rules::start(nav);
+    let people_list = people::list(nav, people, powers, questions, ticket_rules);
     let manage = manage::start(nav, workshops, editor);
     let schedule = schedule::start(nav, workshops.wh_today);
     let push = push::start(nav);
@@ -283,9 +325,13 @@ pub fn AppShell(
         nav,
         workshops,
         settings,
-        my_pictures,
-        schedule,
-        my_loans,
+        account_pages::Mine {
+            pictures: my_pictures,
+            schedule,
+            tasks,
+            loans: my_loans,
+            certificates: my_certificates,
+        },
         push,
     );
     let all = Sections {
@@ -304,6 +350,7 @@ pub fn AppShell(
         results,
         groups,
         certificates,
+        confirming,
         door,
         messages,
         reminders,
@@ -311,6 +358,7 @@ pub fn AppShell(
         activity,
         coming,
         emails,
+        my_certificates,
         my_loans,
         editor,
         powers,
@@ -319,6 +367,10 @@ pub fn AppShell(
         account_pages,
         logistics,
         inbox,
+        tasks,
+        ticket_rules,
+        learning,
+        workshop_tasks,
     };
     let palette = palette::start(nav, all);
     let places = places::start(nav, all, push, start_on_me);
@@ -326,6 +378,7 @@ pub fn AppShell(
     view! {
     <MediaExport ex=media.ex on_start=media.ex_start />
         {reminders.sheet.run(true)}
+        {checks.sheet.run(true)}
         {move || account.standing.get().map(|st| view! {
             <StandingScreen standing=st pc=nav.pc on_done=account_pages.standing_done />
         })}
@@ -352,6 +405,20 @@ pub fn AppShell(
                     </Show>
                 }.into_any()
             }
+            Route::Learning => {
+                view! {
+                    <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{learning.screen.run(true)}</div> }>
+                        <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{learning.screen.run(false)}</PcShell>
+                    </Show>
+                }.into_any()
+            }
+            Route::MyCertificates => {
+                view! {
+                    <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{my_certificates.screen.run(true)}</div> }>
+                        <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{my_certificates.screen.run(false)}</PcShell>
+                    </Show>
+                }.into_any()
+            }
             Route::MyPictures => {
                 view! {
                     <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{my_pictures.screen.run(true)}</div> }>
@@ -363,6 +430,20 @@ pub fn AppShell(
                 view! {
                     <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{schedule.screen.run(true)}</div> }>
                         <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{schedule.screen.run(false)}</PcShell>
+                    </Show>
+                }.into_any()
+            }
+            Route::TicketRules => {
+                view! {
+                    <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{ticket_rules.screen.run(true)}</div> }>
+                        <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{ticket_rules.screen.run(false)}</PcShell>
+                    </Show>
+                }.into_any()
+            }
+            Route::Tasks => {
+                view! {
+                    <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{tasks.screen.run(true)}</div> }>
+                        <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{tasks.screen.run(false)}</PcShell>
                     </Show>
                 }.into_any()
             }
@@ -565,6 +646,7 @@ fn workshop_management(all: Sections, phone: bool) -> impl IntoView {
         results,
         groups,
         certificates,
+        confirming,
         door,
         messages,
         reminders,
@@ -573,17 +655,24 @@ fn workshop_management(all: Sections, phone: bool) -> impl IntoView {
         coming,
         emails,
         editor,
+        workshop_tasks,
         ..
     } = all;
     let shown = Memo::new(move |_| {
         if emails.open.with(Option::is_some) {
             11
+        } else if workshop_tasks.open.with(Option::is_some) {
+            14
+        } else if messages.over.get() {
+            7
         } else if applications.open.with(Option::is_some) {
             0
         } else if results.open.with(Option::is_some) {
             3
-        } else if editor.we_open.with(Option::is_some) {
+        } else if editor.we_open.with(Option::is_some) && !editor.we_team.get() {
             2
+        } else if editor.we_team.get() {
+            9
         } else if groups.open.with(Option::is_some) {
             4
         } else if certificates
@@ -591,6 +680,8 @@ fn workshop_management(all: Sections, phone: bool) -> impl IntoView {
             .with(|o| matches!(o, Some(certificates::About::Workshop(_))))
         {
             5
+        } else if confirming.open.with(Option::is_some) {
+            13
         } else if door.open.with(Option::is_some) && !door.from_list.get() {
             6
         } else if messages.open.with(Option::is_some) {
@@ -622,6 +713,8 @@ fn workshop_management(all: Sections, phone: bool) -> impl IntoView {
         10 => activity.screen.run(phone),
         11 => emails.screen.run(phone),
         12 => coming.screen.run(phone),
+        13 => confirming.screen.run(phone),
+        14 => workshop_tasks.screen.run(phone),
         _ => editor.wm_screen.run(phone),
     }
 }

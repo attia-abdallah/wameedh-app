@@ -1,10 +1,12 @@
 //! The reader's own account: Me, the profile, signing up and in, Settings, deleting it.
 
+use super::my_certificates;
 use super::my_loans;
 use super::my_pictures;
 use super::push;
 use super::schedule;
 use super::settings;
+use super::tasks;
 use super::workshops;
 use super::{LINKING_KEY, Nav, Route, Screen};
 use crate::screens::complete_profile::{
@@ -31,13 +33,21 @@ pub struct Section {
     pub standing_done: Callback<()>,
 }
 
+/// What Me's rows open.
+#[derive(Clone, Copy)]
+pub struct Mine {
+    pub pictures: my_pictures::Section,
+    pub schedule: schedule::Section,
+    pub tasks: tasks::Section,
+    pub loans: my_loans::Section,
+    pub certificates: my_certificates::Section,
+}
+
 pub fn start(
     nav: Nav,
     workshops: workshops::Section,
     settings: settings::Section,
-    my_pictures: my_pictures::Section,
-    schedule: schedule::Section,
-    my_loans: my_loans::Section,
+    mine: Mine,
     push: push::Section,
 ) -> Section {
     let Nav {
@@ -160,7 +170,7 @@ pub fn start(
     });
     // My schedule asks for the group it doesn't know.
     Effect::new(move |was: Option<u32>| {
-        let n = schedule.asks_group.get();
+        let n = mine.schedule.asks_group.get();
         if was.is_some_and(|w| w != n) {
             edit_from_me.run(());
         }
@@ -185,8 +195,11 @@ pub fn start(
                 Route::Tickets
                     | Route::MyPictures
                     | Route::MySchedule
+                    | Route::Tasks
+                    | Route::TicketRules
                     | Route::MyLoans
                     | Route::Learning
+                    | Route::MyCertificates
                     | Route::Search
             )
         {
@@ -631,7 +644,7 @@ pub fn start(
         view! {
             <Me phone=phone inbox=nav.inbox on_inbox=nav.to_inbox on_log_in=to_log_in on_create=to_create
                 on_finish=Callback::new(move |_| open_profile()) on_edit=edit_from_me on_settings=open_settings offline=offline
-                on_tickets=open_tickets on_schedule=schedule.open pictures=my_pictures.line on_pictures=my_pictures.open loans=my_loans.line on_loans=my_loans.open on_card=Callback::new(move |_| route.set(Route::MemberCard))>
+                on_tickets=open_tickets on_schedule=mine.schedule.open on_tasks=mine.tasks.open pictures=mine.pictures.line on_pictures=mine.pictures.open certificates=mine.certificates.line on_certificates=mine.certificates.open loans=mine.loans.line on_loans=mine.loans.open on_card=Callback::new(move |_| route.set(Route::MemberCard))>
                 {card.then(|| view! { <crate::screens::shell::HomeScreenCard /> })}
             </Me>
         }

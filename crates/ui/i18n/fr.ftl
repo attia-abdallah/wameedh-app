@@ -1602,6 +1602,7 @@ wg-back-to-session = Reprendre l'horaire et la salle de la séance
 st-open-ticket = Ouvrir le ticket
 tk-session-of = Séance { $n } sur { $of }
 tk-ticket = Ticket
+tk-team-in = équipe { $name }
 tk-door = À l’entrée, touche le code
 tk-offline = Pas de connexion. Ce ticket se scanne quand même.
 tk-list-offline = Tu es hors ligne. Tes tickets s’ouvrent et se scannent quand même
@@ -2648,6 +2649,17 @@ apl-log-note = Note pour le journal
 apl-add-message = Ajouter un message pour la personne
 apl-message = Message que la personne voit
 apl-before = Ateliers précédents
+apl-free-on = Libre le { $day }
+apl-free-all = Libre pour les { $n } séances
+apl-free-yes = Oui, pas de cours à ce moment
+apl-class-until = { $alone ->
+    [yes] Non, cours jusqu’à { $until }
+   *[other] { $day } : cours jusqu’à { $until }
+ }
+apl-away-until = { $alone ->
+    [yes] Non, pas disponible jusqu’à { $until }
+   *[other] { $day } : pas disponible jusqu’à { $until }
+ }
 apl-note = Note pour les autres personnes qui lisent
 apl-note-save = Enregistrer la note
 apl-note-failed = La note n’est pas enregistrée. Erreur { $code }
@@ -3124,6 +3136,10 @@ wms-accepted = Toutes les personnes acceptées ({ $n })
 wms-present = Présence enregistrée ({ $n })
 wms-not-yet = Acceptées, pas encore arrivées ({ $n })
 wms-person = Une personne
+wms-picked = { $n ->
+    [one] La personne sélectionnée
+   *[other] Les { $n } personnes sélectionnées
+ }
 wms-who = Qui
 wms-find = Nom
 wms-body = Message
@@ -3149,6 +3165,7 @@ wms-to-accepted = À toutes les personnes acceptées
 wms-to-present = Aux personnes présentes
 wms-to-not-yet = Aux personnes pas encore arrivées
 wms-to-one = À { $name }
+wms-to-picked = Aux personnes sélectionnées
 wms-to-gone = À une personne
 wms-reached = { $n ->
     [one] Reçu par 1 personne
@@ -4073,6 +4090,160 @@ own-choices = Choix
 own-choice-n = Choix { $n }
 own-choice-add = Ajouter un choix
 
+# P4.02, P4.04: a workshop's certificates to confirm
+cc-title = Certificats à confirmer
+cc-organisers-title = Certificats des organisateurs
+cc-organisers = Organisateurs
+cc-made = { $n ->
+    [one] { $n } créé le { $day }
+   *[other] { $n } créés le { $day }
+}
+cc-came = { $n } sur { $all }
+cc-n-justified = { $n ->
+    [one] { $n } justifiée
+   *[other] { $n } justifiées
+}
+cc-n-absent = { $n ->
+    [one] { $n } absence
+   *[other] { $n } absences
+}
+cc-sessions-of = Séances : { $n }
+cc-is-to-confirm = À confirmer
+cc-is-held = En attente
+cc-is-confirmed = Confirmé
+cc-is-withdrawn = Retiré
+cc-justified-why = Justifiée : { $reason }
+cc-not-marked = Non pointée
+cc-made-auto = Créé par l’app
+cc-added = Ajouté à la main
+cc-added-by = Ajouté par { $name }
+cc-name-checked = Nom
+cc-name-matches = Le même que le profil
+cc-name-differs = Le profil dit { $name }
+cc-confirmed = Confirmé
+cc-confirmed-by = Confirmé par { $name }
+cc-held = Mis en attente
+cc-held-by = Mis en attente par { $name }
+cc-withdrawn = Retiré
+cc-withdrawn-by = Retiré par { $name }
+cc-put-back = Remis à confirmer
+cc-put-back-by = Remis à confirmer par { $name }
+cc-reason = Raison, pour le journal
+cc-name = Nom
+cc-student-id = Numéro d’étudiant
+cc-state = État
+cc-sessions = Séances
+cc-as = En tant que
+cc-code = Code
+cc-email = E-mail
+cc-account = Compte Wameedh
+cc-export-title = Certificats
+cc-export = Exporter
+cc-offline = La confirmation attend ton retour en ligne
+cc-making-pdfs = { $n } PDF prêts sur { $all }
+cc-all-pdfs = Télécharger tous les PDF
+cc-view-to-confirm = À confirmer { $n }
+cc-view-held = En attente { $n }
+cc-view-confirmed = Confirmés { $n }
+cc-view-organisers = Organisateurs { $n }
+cc-n-certificates = { $n ->
+    [one] { $n } certificat
+   *[other] { $n } certificats
+}
+cc-no-organisers = Pas encore de certificats d’organisateurs
+cc-no-organisers-body = Ils sont créés pour l’équipe de l’atelier à la fin de la dernière séance.
+cc-none-here = Personne ici
+cc-none = Pas encore de certificats
+cc-none-until = Ils sont créés à la fin de la dernière séance, le { $day }.
+cc-none-no-session = Ils sont créés à la fin de la dernière séance. Cet atelier n’a aucune séance datée.
+cc-error = Les certificats n’ont pas chargé
+cc-two-lines = Nom sur deux lignes
+cc-tick-all = Tout sélectionner
+cc-confirm-n = En confirmer { $n }
+cc-hold = Mettre en attente
+cc-confirm = Confirmer
+cc-select = Sélectionner
+cc-pdf = Télécharger le PDF
+cc-changed = Modifié depuis son envoi. Cette personne a encore l’ancienne version.
+cc-send-yourself = Pas de compte. Télécharge le PDF et transmets-le.
+cc-send-yourself-to = Pas de compte. Télécharge le PDF et envoie-le à { $email }.
+cc-withdraw = Retirer
+cc-again = Renvoyer
+cc-history = Historique
+cc-of = Certificat de { $name }
+cc-picture-failed = Ce certificat n’a pas chargé. Erreur { $code }
+cc-has-account = A un compte
+cc-without-account = Pas de compte
+cc-full-name = Nom complet
+cc-needs-name = Écris son nom
+cc-needs-person = Choisis quelqu’un
+cc-needs-role = Dis ce que cette personne a fait
+cc-needs-reason = Écris une raison
+cc-bad-number = Un numéro d’étudiant a 12 chiffres
+cc-bad-email = Cet e-mail est incomplet
+cc-own-role = Ce que cette personne a fait
+cc-line = Texte sur le certificat
+cc-line-help = Reprend la raison au départ. Le modifier ne change pas la raison
+cc-already = { $name } a déjà un certificat pour { $workshop }, en tant que { $role }. L’ajout en crée un deuxième.
+cc-not-added = { $name } n’a pas été ajouté. Réessaie. Erreur { $code }
+cc-withdraw-title = Retirer le certificat de { $name } ?
+cc-withdraw-line = La page de vérification dira qu’il n’est plus valide. Il ne pourra pas être rendu.
+cc-tell = Prévenir dans la boîte de réception
+cc-not-withdrawn = Il n’a pas été retiré. Réessaie. Erreur { $code }
+cc-done-confirmed = { $n ->
+    [one] { $n } certificat confirmé. Sa personne a reçu une note et peut l’ouvrir.
+   *[other] { $n } certificats confirmés. Chaque personne a reçu une note et peut ouvrir le sien.
+}
+cc-done-organisers = { $n ->
+    [one] { $n } certificat d’organisateur confirmé. Sa personne a reçu une note et peut l’ouvrir.
+   *[other] { $n } certificats d’organisateurs confirmés. Chaque personne a reçu une note et peut ouvrir le sien.
+}
+cc-done-held = { $n ->
+    [one] { $n } certificat mis en attente. Personne ne le voit avant sa confirmation.
+   *[other] { $n } certificats mis en attente. Personne ne les voit avant leur confirmation.
+}
+cc-done-again = Renvoyé. { $name } a la nouvelle version.
+cc-done-withdrawn = Le certificat de { $name } est retiré.
+cc-done-added = { $name } est dans À confirmer.
+cc-done-added-organisers = { $name } est dans Organisateurs, à confirmer.
+cc-not-confirmed = Aucun certificat n’a été confirmé. Rien n’a changé. Réessaie. Erreur { $code }
+cc-not-saved = Ce n’est pas enregistré. Rien n’a changé. Réessaie. Erreur { $code }
+cc-not-sent = Il n’a pas été renvoyé. Cette personne a encore l’ancienne version. Erreur { $code }
+cc-pdf-failed = Le PDF ne s’est pas téléchargé. Réessaie. Erreur { $code }
+cc-pdfs-failed = Les PDF ne se sont pas téléchargés. Réessaie. Erreur { $code }
+cc-role-attendee = Participation
+cc-role-instructor = Formation
+cc-role-teacher = Enseignement
+cc-role-mentor = Mentorat
+cc-role-organiser = Organisation
+cc-role-volunteer = Bénévolat
+cc-role-speaker = Conférence
+cc-role-other = Autre chose
+
+# P4.06 My certificates, P4.07 The check page
+inbox-open-certificate = Ouvrir le certificat
+mc-copy = Copier le lien de vérification
+mc-copied = Lien copié. Toute personne qui l’ouvre voit que le certificat vient de Wameedh.
+mc-share = Partager le lien de vérification
+mc-shows = La page de vérification montre
+mc-shows-what = Ton nom et ton numéro d’étudiant, l’atelier
+mc-offline = Tu es hors ligne. Le PDF déjà téléchargé s’ouvre toujours.
+mc-updated = Mis à jour le { $day }. Télécharge-le à nouveau pour avoir la nouvelle version.
+mc-error = Tes certificats n’ont pas chargé
+mc-none = Pas encore de certificats
+mc-none-body = Tu en reçois un à la fin d’un atelier auquel tu as participé.
+chk-title = Vérifier un certificat
+chk-code = Code sur le certificat
+chk-check = Vérifier
+chk-from = Le certificat { $code } vient de Wameedh
+chk-workshop = Atelier
+chk-issued = Délivré
+chk-unknown = Aucun certificat n’a le code { $code }
+chk-unknown-body = Vérifie le code sur le papier, ou écris à { $email }. Erreur C-404
+chk-withdrawn = Le certificat { $code } a été retiré
+chk-withdrawn-body = Il n’est plus valide. Des questions : { $email }
+chk-error = La page de vérification n’a pas chargé
+
 # The formatted text editor, and a session's text and files
 rt-bullets = Liste à puces
 rt-numbers = Liste numérotée
@@ -4113,4 +4284,437 @@ sf-take-off = Retirer { $name }
 sf-pages = { $n ->
     [one] { $n } page
    *[other] { $n } pages
+}
+
+# Tasks and tickets (P7.01 to P7.03, P7.12)
+tkt-title = Tâches et tickets
+tkt-add = Nouveau
+tkt-mine = Pour moi
+tkt-opened-view = Ouverts par moi
+tkt-due = Échéance
+tkt-club = Tickets du club
+tkt-club-open = { $n } ouverts
+tkt-new = { $n ->
+    [one] { $n } nouveau
+   *[other] { $n } nouveaux
+}
+tkt-late = En retard
+tkt-this-week = Cette semaine
+tkt-next-week = Semaine prochaine
+tkt-later = Plus tard
+tkt-was-due = En retard, prévu le { $day }
+tkt-due-on = Pour le { $day }
+tkt-opened-stay = Les tickets que tu as ouverts restent ici même si tu ne les suis pas.
+tkt-none = Rien pour toi en ce moment
+tkt-none-body = Les tâches et tickets pour toi, tes équipes et ceux que tu suis apparaissent ici.
+tkt-none-opened = Tu n’en as ouvert aucun
+tkt-none-due = Aucune échéance
+tkt-none-due-body = Ceux ouverts qui ont une échéance sont listés ici, le plus proche d’abord.
+tkt-loading = Tes tickets se chargent
+tkt-error = Tes tickets n’ont pas pu se charger
+tkt-choose = Choisis un ticket pour le lire ici.
+tkt-club-loading = Les tickets du club se chargent
+tkt-club-error = Les tickets du club n’ont pas pu se charger
+tkt-club-none = Aucun ticket ouvert dans le club
+tkt-club-none-body = Quand quelqu’un en ouvre un et le montre ici, il apparaît.
+tkt-club-none-done = Aucun ticket terminé dans le club
+tkt-club-none-done-body = Ceux montrés ici y restent une fois terminés.
+tkt-open = Ouverts
+tkt-open-n = Ouverts, { $n }
+tkt-team = Équipe
+tkt-every-team = Toutes les équipes
+tkt-board = Bureau
+tkt-note = Note pour toi
+tkt-note-on = Note pour toi. { $day }
+tkt-from-to = { $name } { $to }. Ouvert le { $day }
+tkt-letter-to = De la page sponsors { $to }. { $day }
+tkt-letter-line = De la page sponsors. { $name }
+tkt-to = à { $name }
+tkt-to-app-admin = à l’admin de l’app
+tkt-to-president = au président
+tkt-to-vice-president = au vice-président
+tkt-to-secretary = au secrétaire
+tkt-to-head-of-projects = au responsable des projets
+tkt-to-project-head = aux chefs de projet
+tkt-to-head-of-media = au responsable médias
+tkt-to-media-team = à l’équipe médias
+tkt-to-head-of-logistics = au responsable logistique
+tkt-to-logistics = à la logistique
+tkt-to-external-relations = aux relations extérieures
+tkt-to-sponsoring = au sponsoring
+tkt-to-events = au département événements
+tkt-to-learning = au département formation
+tkt-to-board-member = au bureau
+tkt-to-mentor = aux mentors
+tkt-to-teacher = aux enseignants
+tkt-to-chairman = au président du conseil
+tkt-to-member = aux membres
+tkt-someone = Quelqu’un
+tkt-you = Toi
+tkt-you-object = toi
+tkt-says = { $name } : { $what }
+tkt-opened = { $name } l’a ouvert.
+tkt-opened-you = Tu l’as ouvert.
+tkt-opened-app = L’app l’a ouvert.
+tkt-took = { $name } l’a pris
+tkt-took-you = Tu l’as pris
+tkt-left = { $name } l’a rendu
+tkt-left-you = Tu l’as rendu
+tkt-joined = { $name } a rejoint la conversation
+tkt-joined-you = Tu as rejoint la conversation
+tkt-offered = { $name } a proposé son aide
+tkt-offered-you = Tu as proposé ton aide
+tkt-added = { $name } a ajouté { $person }
+tkt-added-you = Tu as ajouté { $person }
+tkt-did = { $name } l’a marqué terminé
+tkt-did-you = Tu l’as marqué terminé
+tkt-started = { $name } l’a passé en cours
+tkt-started-you = Tu l’as passé en cours
+tkt-reopened = { $name } l’a remis à faire
+tkt-reopened-you = Tu l’as remis à faire
+tkt-status = Statut
+tkt-todo = À faire
+tkt-doing = En cours
+tkt-done = Terminé
+tkt-done-on = Terminé. { $day }
+tkt-done-closes = Terminé le ferme pour tout le monde. Chaque participant peut le rouvrir.
+tkt-mark = Marquer terminé
+tkt-again = Le rouvrir
+tkt-taken = Pris par
+tkt-nobody = Personne encore
+tkt-take = Je m’en occupe
+tkt-leave = Le rendre
+tkt-following = Suivi
+tkt-follow = Suivre
+tkt-unfollow = Ne plus suivre
+tkt-shown = Visible dans Tickets du club
+tkt-people = Participants
+tkt-offers = Ont proposé leur aide
+tkt-add-people = Ajouter des personnes
+tkt-about = À propos
+tkt-about-search = Nom de l’atelier, de l’album ou du contact
+free-ticket = Ouvrir un ticket
+tkt-from = De
+tkt-email = E-mail
+tkt-answer = Répondre à { $name } par e-mail
+tkt-no-account = { $name } n’a pas de compte, donc les réponses ici restent dans le club.
+tkt-private = Privé. Seuls les participants le voient.
+tkt-conversation = Conversation
+tkt-album = Album dans Médias
+tkt-kb = { $n } Ko
+tkt-mb = { $n } Mo
+tkt-too-big = { $name } fait { $size } Mo. Un fichier peut faire jusqu’à { $n } Mo ici ; mets les plus gros sur Drive et ajoute un lien. Erreur F-413
+tkt-add-file = Ajouter un fichier
+tkt-reply = Répondre
+tkt-send = Envoyer
+tkt-reply-waits = Tu es hors ligne. Ta réponse part à ton retour.
+tkt-reply-failed = Non envoyé. Ta réponse est toujours là. Erreur { $code }
+tkt-not-done = Ça n’a pas marché. Réessaie. Erreur { $code }
+tkt-file-failed = Le fichier ne s’est pas ouvert. Réessaie. Erreur { $code }
+tkt-offered-line = Tu as proposé ton aide. { $name } t’ajoutera si besoin.
+tkt-offered-app = Tu as proposé ton aide.
+tkt-withdraw = Retirer la proposition
+tkt-join = Rejoindre la conversation
+tkt-offer = Proposer mon aide
+tkt-delete-ask = Supprimer ce ticket ?
+tkt-delete-body = La conversation et ses fichiers disparaissent pour tous les participants. C’est irréversible.
+tkt-gone = Ce ticket n’est pas ici
+tkt-gone-body = Il a été supprimé, ou il est privé et tu n’y participes pas. Erreur W-404
+tkt-gone-back = Retour à tes tickets
+tkt-one-loading = Le ticket se charge
+tkt-one-error = Le ticket n’a pas pu se charger
+tkt-form-new = Nouvelle tâche ou nouveau ticket
+tkt-form-edit = Modifier le ticket
+tkt-form-to = À
+tkt-form-to-must = À *
+tkt-form-title-must = Titre *
+tkt-form-no-title = Donne-lui un titre
+tkt-form-no-to = Choisis pour qui il est
+tkt-form-text = Texte
+tkt-form-add-part = Ajouter une partie
+tkt-part-text = Texte
+tkt-part-checklist = Liste à cocher
+tkt-part-choices = Choix
+tkt-part-date = Une date
+tkt-part-file = Un fichier
+tkt-part-link = Un lien
+tkt-part-person = Une personne
+tkt-part-pictures = Photos de Médias
+tkt-head-date = Date
+tkt-head-file = Fichier
+tkt-head-link = Lien
+tkt-head-person = Personne
+tkt-who-edits = Modifier et Supprimer sont pour qui l’a ouvert, et pour le bureau.
+tkt-part-name = Nom de cette partie
+tkt-part-item = Élément { $n }
+tkt-part-add-item = Ajouter un élément
+tkt-part-remove-item = Retirer l’élément { $n }
+tkt-part-url = Adresse, commençant par https://
+tkt-part-bad-url = Écris l’adresse entière, avec https://
+tkt-part-move = Déplacer { $kind } avec les flèches
+tkt-form-due = Échéance
+tkt-form-time = Heure
+tkt-form-no-time = Pas d’heure
+tkt-form-nothing = Rien
+tkt-form-follow = Le suivre
+tkt-form-search = Chercher un nom, un titre ou une équipe
+tkt-form-yourself = Toi-même
+tkt-form-titles = Équipes et titres
+tkt-form-people = Personnes
+tkt-people-n = { $n ->
+    [one] { $n } personne
+   *[other] { $n } personnes
+}
+tkt-form-failed = Ce n’est pas parti. Tout ce que tu as écrit est toujours là. Réessaie. Erreur { $code }
+tkt-form-not-saved = Non enregistré. Tes modifications sont toujours là. Réessaie. Erreur { $code }
+tkt-form-waits = Tu es hors ligne. Ça part à ton retour.
+tkr-title = Qui peut ouvrir des tickets à qui
+tkr-always = Chacun peut toujours s’écrire une note et répondre aux tickets où il est.
+tkr-opens = Qui ouvre
+tkr-everyone = Tous ceux qui ont un compte
+tkr-members = Membres
+tkr-board = Membres du bureau
+tkr-nobody = Personne
+tkr-more = { $names } et { $n } de plus
+tkr-can-open = { $name } : peuvent ouvrir des tickets à
+tkr-cell = { $opener }, à { $target }
+tkr-yes = Oui
+tkr-no = Non
+tkr-add-title = Ajouter un titre
+tkr-add-target = Ajouter un destinataire
+tkr-undo = Annuler
+tkr-saved = Enregistré
+tkr-not-saved = Non enregistré. Tes modifications sont toujours là. Réessaie. Erreur { $code }
+tkr-loading = Chargement de qui peut ouvrir des tickets
+tkr-error = Ça n’a pas pu se charger
+inbox-open-ticket = Ouvrir le ticket
+
+# P1.03, P3.01 to P3.07: a workshop's learning space, tasks and hand-ins
+wpg-learning = Espace d’apprentissage
+wpg-task-due = { $task } est à rendre { $when }
+inbox-open-task = Ouvrir la tâche
+inbox-open-team = Ouvrir ton équipe
+ls-mentor = Mentor : { $name }
+ls-you-mentor = C’est ton équipe à suivre
+ls-task-n = Tâche { $n }
+ls-task-title = Tâche { $n }. { $title }
+ls-session-n = Séance { $n }
+ls-due = À rendre { $when }
+ls-was-due = Était à rendre { $when }
+ls-no-end = Sans date limite
+ls-open = Ouvrir
+ls-done = Validé
+ls-done-at = Validé, { $when }
+ls-handed = Rendu
+ls-handed-at = Rendu { $when }
+ls-late-at = Rendu en retard, { $when }
+ls-not-handed = Non rendu
+ls-closed = Fermé
+ls-closed-at = Fermé { $when }
+ls-closed-by = Fermé par { $name }, { $when }
+ls-reopened = Rouvert
+ls-reopened-you = Rouvert pour toi
+ls-reopened-by = { $name } l’a rouvert pour toi
+ls-reopened-until = Rouvert jusqu’à { $when }
+ls-error = L’espace d’apprentissage n’a pas chargé
+ls-none = Pas encore de séances
+ls-none-body = Elles apparaîtront ici avec leurs fichiers et leurs tâches, dès que l’organisation les ajoutera.
+ls-offline = Tu es hors ligne
+ls-offline-pc = Tu es hors ligne. Les séances et les fichiers déjà ouverts restent visibles. Rends ton travail à ton retour
+ls-github = Ouvrir sur GitHub
+ls-task-files = Fichiers de cette tâche
+ls-your-work = Ton travail
+ls-team-work = Le travail de ton équipe
+ls-add = Ajouter un fichier, une photo ou un lien
+ls-add-title = Ajouter à ton travail
+ls-take-photo = Prendre une photo
+ls-choose-photo = Choisir une photo
+ls-choose-file = Choisir un fichier
+ls-add-link = Ajouter un lien
+ls-link-wrong = Colle l’adresse entière. Elle commence par https://
+ls-note = Note
+ls-hand-in = Rendre
+ls-once = Tu ne peux rendre qu’une fois
+ls-once-late = Tu ne peux rendre qu’une fois. Ce sera marqué en retard
+ls-once-team = Un seul rendu pour toute l’équipe
+ls-by = Par { $name }
+ls-ask = Rendre maintenant ?
+ls-ask-body = Tu ne peux rendre qu’une fois. Ensuite, seule l’organisation peut le rouvrir pour toi.
+ls-not-yet = Pas encore
+ls-hand-failed = Ton travail n’a pas été rendu. Il est toujours là. Réessaie. Erreur { $code }
+ls-not-changed = Ça n’a pas été enregistré. Réessaie. Erreur { $code }
+ls-stopped = L’envoi de { $name } s’est arrêté. Vérifie ta connexion et réessaie. Erreur { $code }
+ls-uploading = Envoi de { $name }, { $far }
+ls-so-far = { $at } sur { $size } Mo
+ls-so-far-kb = { $at } sur { $size } Ko
+ls-too-big = { $name } dépasse { $limit } Mo. Partage plutôt un lien Drive. Erreur F-413
+ls-task-offline = Tu es hors ligne. Tes fichiers restent ici ; rends-les à ton retour
+ls-task-error = Cette tâche n’a pas chargé
+ls-session-error = Cette séance n’a pas chargé
+ls-session-offline = Tu es hors ligne. Le texte s’affiche ; les fichiers s’ouvrent une fois enregistrés sur ce téléphone
+ls-session-offline-pc = Tu es hors ligne. Le texte s’affiche ; les fichiers s’ouvriront à ton retour
+ls-team-files = Fichiers de ton équipe
+ls-with = Avec { $names }
+ls-and = { $names } et { $last }
+ls-no-job = Pas encore de travail d’équipe
+ls-no-job-by = { $name }, qui suit ton équipe, l’écrit. Tu reçois une note dès qu’il est là.
+ls-no-job-body = La personne qui suit ton équipe l’écrit. Tu reçois une note dès qu’il est là.
+ls-team-error = Ton équipe n’a pas chargé
+ls-code = Erreur { $code }
+ls-missed = séance { $n } manquée
+ls-missed-more = séances { $names } et { $last } manquées
+ls-n-of-tasks = { $n } sur { $of } tâches
+hi-title = Rendus
+hi-n-of = { $n } sur { $of } rendus
+hi-n-of-teams = { $n } équipes sur { $of } ont rendu
+hi-closes = Ferme { $when }
+hi-task = Tâche
+hi-team-in = Équipe { $n }
+hi-late = Rendu en retard
+hi-by = Par { $name }, { $when }
+hi-late-by = Par { $name }, en retard, { $when }
+hi-email = Envoyer un e-mail
+hi-email-n = Écrire aux { $n }
+hi-edit = Modifier la tâche
+hi-open-again = Rouvrir les rendus
+hi-reopen-some = Rouvrir pour certaines personnes
+hi-select = Sélectionner des personnes
+hi-n-selected = Sélection : { $n }
+hi-close = Fermer les rendus maintenant ?
+hi-close-left = { $n ->
+    [one] { $n } personne n’a pas encore rendu.
+   *[other] { $n } personnes n’ont pas encore rendu.
+}
+hi-close-body = C’est affiché comme fermé. Tu peux le rouvrir.
+hi-close-now = Fermer maintenant
+hi-close-failed = Les rendus n’ont pas été fermés. Réessaie. Erreur { $code }
+hi-comment-for = Commentaire pour { $who }
+hi-reopen = Rouvrir
+hi-reopen-for = Rouvrir pour { $who }
+hi-reopen-title = Rouvrir les rendus pour
+hi-everyone = Tout le monde
+hi-choose = Choisir des personnes
+hi-reopen-all = Rouvrir pour tout le monde
+hi-until = Jusqu’à *
+hi-reopen-failed = Ça n’a pas été rouvert. Réessaie. Erreur { $code }
+hi-none = Rien de rendu pour l’instant
+hi-none-body = { $task } est à rendre { $day } à { $time }.
+hi-none-left = Plus rien à vérifier
+hi-none-left-body = Les nouveaux rendus apparaissent ici.
+hi-none-done = Rien de validé pour l’instant
+hi-none-missing = Il ne manque personne
+hi-done-failed = La validation n’a pas été enregistrée. Ton commentaire est toujours là. Réessaie. Erreur { $code }
+hi-file-gone = { $name } ne s’est pas ouvert. Il n’est peut-être plus dans le Drive. Réessaie. Erreur { $code }
+hi-file-not = { $name } ne s’est pas ouvert. Réessaie. Erreur { $code }
+hi-offline = Tu es hors ligne. Ce que tu as ouvert reste visible. Vérifie les travaux à ton retour
+hi-error = Les rendus n’ont pas chargé
+hi-one-error = Ce rendu n’a pas chargé
+hi-who = Nom
+hi-how = État
+hi-handed-on = Rendu le
+hi-done-on = Validé le
+te-title = Tâches
+te-new = Nouvelle tâche
+te-task = Tâche
+te-all = Tout le monde
+te-everyone = Tout le monde
+te-groups = Groupes
+te-teams = Équipes
+te-choose = Choisir des personnes
+te-specific = Certaines personnes
+te-add-people = Ajouter des personnes
+te-search = Chercher par nom
+te-take-off = Retirer { $name }
+te-every-team = Toutes les équipes
+te-n-done = { $n } sur { $of } validés
+te-n-of = { $n } sur { $of }
+te-closed-n = Fermé, rendus : { $n }
+te-by = par { $name }
+te-name = Titre *
+te-for = Pour
+te-for-must = Pour *
+te-which-groups = Quels groupes *
+te-which-teams = Quelles équipes *
+te-one = Rendus
+te-one-team = Un pour l’équipe
+te-one-each = Un par personne
+te-session = Séance
+te-no-session = Aucune séance
+te-text = Consignes
+te-close = Fermeture des rendus
+te-no-end = Sans date limite
+te-pick-end = Choisir une date
+te-counts = Compte pour le certificat
+te-late = Accepter les rendus en retard
+te-close-now = Fermer les rendus maintenant
+te-reopen = Rouvrir les rendus
+te-delete = Supprimer la tâche
+te-order = Changer l’ordre
+te-order-failed = L’ordre n’a pas été enregistré. Réessaie. Erreur { $code }
+te-no-title = Donne un titre à la tâche
+te-no-groups = Choisis au moins un groupe
+te-no-teams = Choisis au moins une équipe
+te-no-people = Choisis au moins une personne
+te-failed = Tes modifications n’ont pas été enregistrées. Elles sont toujours là. Réessaie. Erreur { $code }
+te-leave = Quitter sans enregistrer ?
+te-leave-body = Tes modifications de { $task } seront perdues.
+te-leave-new = La nouvelle tâche sera perdue.
+te-stay = Continuer
+te-delete-n = Supprimer la tâche { $n } ?
+te-delete-title = Supprimer { $title } ?
+te-delete-people = { $n ->
+    [one] { $n } personne l’a déjà rendue.
+   *[other] { $n } personnes l’ont déjà rendue.
+}
+te-delete-teams = { $n ->
+    [one] { $n } équipe l’a déjà rendue.
+   *[other] { $n } équipes l’ont déjà rendue.
+}
+te-delete-body = Leurs fichiers vont dans la corbeille du Drive, et la tâche disparaît avec son suivi.
+te-delete-none = Personne ne l’a encore rendue.
+te-delete-failed = La tâche n’a pas été supprimée. Réessaie. Erreur { $code }
+te-keep = La garder
+te-none = Pas encore de tâches
+te-none-body = Les tâches sont facultatives. Ajoutes-en une pour demander un rendu après une séance.
+te-error = Les tâches n’ont pas chargé
+mt-group-tasks = Tâches de ton groupe
+mt-team-tasks = Tâches de ton équipe
+mt-people = Personnes
+mt-nobody = Personne pour l’instant
+mt-for = Pour les certificats
+mt-sign-team = Valider l’équipe
+mt-sign-group = Valider le groupe
+mt-signed-off = Validé
+mt-by = Par { $name }, { $when }
+mt-signed = { $name } : validé
+mt-signed-by = Validé par { $name }, { $when }
+mt-sign = Valider { $name }
+mt-take-back = Annuler la validation
+mt-sign-failed = La validation n’a pas été enregistrée. Réessaie. Erreur { $code }
+mt-email-team = Écrire à l’équipe
+mt-email-group = Écrire au groupe
+mt-job = Le travail de { $name }
+mt-does = Ce que fait l’équipe
+mt-add = Ajouter
+mt-edit = Modifier le travail de l’équipe
+mt-no-job = Pas encore de travail d’équipe
+mt-no-title = Donne un titre au travail
+mt-job-failed = Le travail de l’équipe n’a pas été enregistré. Ton texte est toujours là. Réessaie. Erreur { $code }
+mt-none = Tu ne suis pas encore d’équipe
+mt-none-body = Les mentors se choisissent dans Groupes et équipes.
+mt-person-error = Le travail de cette personne n’a pas chargé
+mt-offline = Tu es hors ligne. Valide à ton retour
+mw-my-team = Mon équipe
+mw-my-group = Mon groupe
+mw-n-check = { $n ->
+    [one] { $n } rendu à vérifier
+   *[other] { $n } rendus à vérifier
+}
+mw-n-people = { $n ->
+    [one] { $n } personne
+   *[other] { $n } personnes
+}
+mw-n-tasks = { $n ->
+    [one] { $n } tâche
+   *[other] { $n } tâches
 }

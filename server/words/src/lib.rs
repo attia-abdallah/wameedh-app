@@ -4,6 +4,7 @@
 //!
 //! Nothing here touches the network or the screen.
 
+pub mod certificate;
 pub mod date;
 pub mod lang;
 pub mod note;

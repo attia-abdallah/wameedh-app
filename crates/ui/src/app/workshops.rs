@@ -31,6 +31,8 @@ pub struct Section {
     /// Set as a workshop opens: the reader's own application opens over it (P2.14).
     pub wpg_ask_status: StoredValue<bool>,
     pub wpg_state: RwSignal<crate::screens::workshop_page::PageState>,
+    /// The learning space asked for from a workshop's page: the workshop and its name.
+    pub learn: RwSignal<Option<(String, String)>>,
 }
 
 pub fn start(nav: Nav) -> Section {
@@ -55,6 +57,7 @@ pub fn start(nav: Nav) -> Section {
     };
     let wh_around = RwSignal::new(wh_today.iso());
     let wh_state = RwSignal::new(WeekState::Loading);
+    let learn = RwSignal::new(None::<(String, String)>);
     let wh_chosen = RwSignal::new(None::<String>);
     let wh_loaded_at = RwSignal::new(None::<String>);
     let wh_store = move || window().local_storage().ok().flatten();
@@ -685,7 +688,7 @@ pub fn start(nav: Nav) -> Section {
                     on_back=wpg_back on_apply=wpg_apply on_retry=wpg_retry on_week=wpg_week
                     apply=apply offline=offline on_send=send_application on_apply_retry=load_apply
                     status=status on_see=see_status on_withdraw=withdraw on_ticket=open_ticket
-                    saved_at=wpg_saved_at />
+                    saved_at=wpg_saved_at on_learning=Callback::new(move |of| learn.set(Some(of))) />
             </Show>
             <SignInSheet open=wpg_sign_in action=NeedsAccount::Apply
                 on_log_in=Callback::new(move |_| route.set(Route::LogIn))
@@ -710,6 +713,7 @@ pub fn start(nav: Nav) -> Section {
         }
     };
     Section {
+        learn,
         open_search,
         open_tickets,
         search_opening,

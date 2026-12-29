@@ -14,6 +14,10 @@ pub struct Section {
     /// The workshop whose people are written to.
     pub open: RwSignal<Option<String>>,
     pub open_for: Callback<Option<String>>,
+    /// Write to these people of a workshop, ticked in its applications.
+    pub write_to: Callback<(String, Vec<String>)>,
+    /// It was opened that way: it shows over the applications.
+    pub over: Signal<bool>,
     pub screen: Screen,
 }
 
@@ -63,6 +67,12 @@ pub fn start(nav: Nav) -> Section {
         open.set(w);
         load();
     });
+    let write_to = Callback::new(move |(w, people): (String, Vec<String>)| {
+        open_for.run(Some(w));
+        look.picked.set(people);
+        look.to.set(Audience::Picked.key().into());
+    });
+    let over = Signal::derive(move || !look.picked.with(Vec::is_empty));
     Effect::new(move |was: Option<Option<String>>| {
         let who = user();
         if was.is_some_and(|w| w != who) {
@@ -87,6 +97,7 @@ pub fn start(nav: Nav) -> Section {
             return;
         }
         let to = untrack(move || look.audience());
+        let picked = look.picked.get_untracked();
         let person = (to == Audience::Person).then(|| look.person.get_untracked());
         let body = look.body.get_untracked();
         let about = all.session.map(|s| s.id);
@@ -95,6 +106,9 @@ pub fn start(nav: Nav) -> Section {
         look.sent.set(None);
         leptos::task::spawn_local(async move {
             let got = match account.server() {
+                Ok((supa, s)) if to == Audience::Picked => {
+                    supa.message_picked(&s, &w, &picked, &body).await
+                }
                 Ok((supa, s)) => {
                     supa.send_workshop_message(
                         &s,
@@ -135,6 +149,8 @@ pub fn start(nav: Nav) -> Section {
     Section {
         open,
         open_for,
+        write_to,
+        over,
         screen,
     }
 }

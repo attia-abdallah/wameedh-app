@@ -28,6 +28,7 @@ use crate::screens::schedule::{Grid, ScheduleState, TimeForm, clock, day_of, sat
 use crate::screens::search::plain;
 use crate::screens::sessions::{DateTimeSheet, PickBox};
 use crate::screens::shell::{Inspector, InspectorEmpty};
+use crate::screens::ticket_form::ATime;
 use crate::screens::timetables::{DayWords, class_line, day_name, kind_word, minutes, place};
 use crate::shared::load::Load;
 
@@ -446,6 +447,8 @@ pub fn Free(
     phone: bool,
     on_retry: Callback<()>,
     on_back: Callback<()>,
+    /// Opens a ticket to those chosen, for a time found.
+    on_ticket: Callback<ATime>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |id: &'static str| Signal::derive(move || t(ui.lang.get(), id, None));
@@ -917,10 +920,24 @@ pub fn Free(
                         ("to", clock(c.to)),
                     ],
                 );
+                let time = ATime {
+                    people: chosen.clone(),
+                    said: when.clone(),
+                    day: c.day.iso(),
+                    from: clock(c.from),
+                };
+                let ticket = Callback::new(move |_| on_ticket.run(time.clone()));
                 view! {
                     <li class="fr-found">
-                        <span class="t-body-strong">{when}</span>
-                        {line(c).map(|l| view! { <span class="t-caption fr-line">{l}</span> })}
+                        <div class="fr-found-said">
+                            <span class="t-body-strong">{when}</span>
+                            {line(c).map(|l| view! { <span class="t-caption fr-line">{l}</span> })}
+                        </div>
+                        {if phone {
+                            view! { <IconButton icon=Icon::Chevron label=tr("free-ticket") on_click=ticket /> }.into_any()
+                        } else {
+                            view! { <Button label=tr("free-ticket") kind=ButtonKind::Secondary on_click=ticket /> }.into_any()
+                        }}
                     </li>
                 }
             })
@@ -1540,7 +1557,7 @@ pub fn FreePreview(#[prop(into)] state: String) -> impl IntoView {
     };
     let nothing = Callback::new(|_: ()| ());
     let screen = view! {
-        <Free look=look answers=answers today=today now=Signal::stored("17:20".to_string()) phone=!pc
+        <Free look=look answers=answers today=today now=Signal::stored("17:20".to_string()) phone=!pc on_ticket=Callback::new(|_| ())
             on_retry=nothing on_back=nothing />
     };
     if !pc {

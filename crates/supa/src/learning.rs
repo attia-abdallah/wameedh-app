@@ -270,7 +270,7 @@ impl Supa {
     }
 
     /// Once it is sent: the server records it and gives its id.
-    pub async fn finish_task_file(
+    pub async fn finish_workshop_task_file(
         &self,
         session: &Session,
         drive_id: &str,
@@ -280,7 +280,7 @@ impl Supa {
     }
 
     /// Those of `files` nothing has any more go to the Drive's trash.
-    pub async fn tidy_task_files(
+    pub async fn tidy_workshop_task_files(
         &self,
         session: &Session,
         workshop: &str,

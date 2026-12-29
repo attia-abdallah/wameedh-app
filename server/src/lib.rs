@@ -23,6 +23,7 @@ pub mod push;
 pub mod question;
 pub mod recover;
 pub mod sessions;
+pub mod tasks;
 pub mod workshop;
 pub mod workshop_tasks;
 
@@ -122,6 +123,25 @@ pub fn bytes_response(
         .status(200)
         .header("Content-Type", mime)
         .header("Cache-Control", "private, max-age=3600")
+        .body(ResponseBody::from(bytes))?)
+}
+
+/// A file made here, saved under its name. Not kept: a certificate can be fixed.
+pub fn file_response(
+    bytes: Vec<u8>,
+    mime: &str,
+    name: &str,
+    origin: Option<&str>,
+) -> Result<Response<ResponseBody>, Error> {
+    Ok(with_cors(Response::builder(), origin)
+        .status(200)
+        .header("Content-Type", mime)
+        .header("Cache-Control", "private, no-store")
+        .header("X-Content-Type-Options", "nosniff")
+        .header(
+            "Content-Disposition",
+            format!("attachment; filename*=UTF-8''{}", percent(name)),
+        )
         .body(ResponseBody::from(bytes))?)
 }
 

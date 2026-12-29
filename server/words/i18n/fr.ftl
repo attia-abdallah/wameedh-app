@@ -14,6 +14,12 @@ inbox-stars = { $n ->
 }
 inbox-stars-body = Tout le monde les voit sur ton profil public.
 inbox-ticket = Ton ticket pour { $workshop }
+inbox-certificate = Ton certificat pour { $workshop } est prêt
+inbox-certificate-body = Ouvre-le, télécharge le PDF ou partage le lien qui le vérifie.
+inbox-certificate-again = Ton certificat pour { $workshop } a été mis à jour
+inbox-certificate-again-body = Télécharge-le à nouveau pour avoir la nouvelle version.
+inbox-certificate-withdrawn = Ton certificat pour { $workshop } a été retiré
+inbox-certificate-withdrawn-body = Il n’est plus valide. Des questions : wameedh.sc@gmail.com
 inbox-handover = Passation { $year }
 inbox-handover-on = Passation le { $day }
 inbox-handover-body = Les titres et leurs pouvoirs passent aux nouvelles personnes ce jour-là.
@@ -26,12 +32,19 @@ inbox-unknown-body = Mets l’application à jour pour la lire.
 inbox-reminder = Rappel : { $what }
 inbox-seat-freed = Ta place dans { $workshop } a été libérée
 inbox-task-n = Tâche { $n }. { $title }
-inbox-task-new = Nouvelle tâche : { $task }
+inbox-task-new = Nouvelle tâche : { $task }
 inbox-task-due = À rendre { $when }
-inbox-task-reopened = Rouverte pour toi : { $task }
+inbox-task-reopened = Rouverte pour toi : { $task }
 inbox-task-until = Jusqu’à { $when }
-inbox-task-done = Validée : { $task }
-inbox-team-job = Le travail de ton équipe : { $title }
+inbox-task-done = Validée : { $task }
+inbox-team-job = Le travail de ton équipe : { $title }
+inbox-tkt-new = { $name } t’a ouvert un ticket
+inbox-tkt-reply = { $name } a répondu sur { $title }
+inbox-tkt-took = { $name } s’occupe de { $title }
+inbox-tkt-offer = { $name } propose son aide sur { $title }
+inbox-tkt-done = { $title } est terminé
+inbox-tkt-added = { $name } t’a ajouté à { $title }
+inbox-tkt-app = Wameedh
 
 ## Titles
 title-app-admin = Admin de l’app

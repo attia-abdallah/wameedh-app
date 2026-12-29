@@ -22,9 +22,38 @@ pub struct TicketSession {
     pub starts: Option<String>,
     #[serde(default)]
     pub room: Option<String>,
-    /// 13:56, once scanned at the door (comes with check-in, phase 2).
+    /// 13:56, once checked in at the door.
     #[serde(default)]
     pub checked_in: Option<String>,
+}
+
+/// The reader's own group (vision 7.3).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct OwnGroup {
+    pub name: String,
+    #[serde(default)]
+    pub room: Option<String>,
+    #[serde(default)]
+    pub instructors: Vec<String>,
+}
+
+/// The reader's own team; without a name it goes by its number.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct OwnTeam {
+    pub n: u32,
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub mentor: Option<String>,
+}
+
+/// Where the organisers put the reader, once accepted and told.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct OwnPlace {
+    #[serde(default)]
+    pub group: Option<OwnGroup>,
+    #[serde(default)]
+    pub team: Option<OwnTeam>,
 }
 
 /// One workshop the reader was accepted to.
@@ -32,6 +61,8 @@ pub struct TicketSession {
 pub struct Ticket {
     pub workshop: String,
     pub name: String,
+    #[serde(default)]
+    pub place: OwnPlace,
     #[serde(default)]
     pub sessions: Vec<TicketSession>,
 }

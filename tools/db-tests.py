@@ -2,6 +2,11 @@
 
     python tools/db-tests.py              every test
     python tools/db-tests.py media 72     only the test files whose name has "media" or "72"
+    python tools/db-tests.py --live       no test: a short query for the real database, that names
+                                          the groups (functions, columns, policies...) that aren't
+                                          what these migrations make (no row: all are equal). The
+                                          backup of tools/db-update.py, which compares by itself.
+    python tools/db-tests.py --live columns "function app.a"    the same, naming what differs in them
 
 It needs one folder, made once (abdallah said yes, 23 Dec 2026): C:/Users/<you>/wameedh-database,
 or the folder in WAMEEDH_DATABASE, with postgres/ (PostgreSQL 17, the portable zip of
@@ -140,8 +145,33 @@ def one_test(file, port, database):
     return file, passed, wrong + errors, time.time() - began
 
 
+# A group: "function app.a" (its schema and first letter), "columns", "policies" and so on.
+SHAPE = (ROOT / "tools" / "db" / "shape.sql").read_text(encoding="utf-8")
+SHAPE = re.sub(r"^--.*\n", "", SHAPE, flags=re.M)
+GROUPS = f"""select grp as name, left(md5(string_agg(name || '=' || body, '|' order by name collate "C")), 10) as body
+ from ({SHAPE}) x group by grp"""
+
+
+def live_query(port, groups):
+    """What the migrations make, as a query to run on the real database: a line for each group
+    that differs, or for each thing of `groups` that does."""
+    these = f"select name, body from ({SHAPE}) x where grp in ({', '.join(repr(g) for g in groups)})" if groups else GROUPS
+    r = run("psql", "-X", "-q", "-A", "-t", "-F", "=", "-h", "127.0.0.1", "-p", port, "-U", "postgres", "-d", "wameedh",
+            "-c", f"select name, body from ({these}) x order by 1")
+    must(r, "The comparison")
+    made = "|".join(line for line in r.stdout.splitlines() if line)
+    print(f"with made as (select split_part(x, '=', 1) as name, split_part(x, '=', 2) as body from unnest(string_to_array('{made}', '|')) x),\n"
+          f"live as ({these})\n"
+          "select name, case when l.name is null then 'missing on the real one' when m.name is null then 'only on the real one' "
+          "else 'different' end as what\nfrom made m full join live l using (name) where l.body is distinct from m.body order by 1;")
+
+
 def main():
     words = sys.argv[1:]
+    live = "--live" in words
+    groups = [w for w in words if w != "--live"] if live else []
+    if live:
+        words = []
     tests = sorted((ROOT / "supabase" / "tests").glob("*.sql"))
     tests = [t for t in tests if not words or any(w in t.name for w in words)]
     if not tests:
@@ -158,7 +188,9 @@ def main():
         files = [x for m in migrations for x in ("-f", m)]
         must(run("psql", "-X", "-q", "-v", "ON_ERROR_STOP=1", "-h", "127.0.0.1", "-p", port,
                  "-U", "postgres", "-d", "wameedh", *files), "A migration")
-        print(f"{len(migrations)} migrations applied, {time.time() - began:.0f} s", flush=True)
+        print(f"{'-- ' if live else ''}{len(migrations)} migrations applied, {time.time() - began:.0f} s", flush=True)
+        if live:
+            return live_query(port, groups)
         workers = min(len(tests), max(2, (os.cpu_count() or 4) - 2))
         for n in range(workers):
             must(run("createdb", "-h", "127.0.0.1", "-p", port, "-U", "postgres", "-T", "wameedh", f"t{n}"), "createdb")

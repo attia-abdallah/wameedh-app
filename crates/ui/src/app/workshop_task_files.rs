@@ -8,8 +8,8 @@ use wameedh_supa::session_content::Attached;
 
 use super::session_files::pages_of;
 use crate::screens::session_files::{ContentForm, Going, not_sent};
-use crate::screens::workshop_task_files::name_of;
 use crate::screens::task_words::say;
+use crate::screens::workshop_task_files::name_of;
 use crate::session::Account;
 use crate::shared::drive::{open_file, open_link, send_percent};
 
@@ -33,7 +33,10 @@ pub async fn send(
     };
     let url = supa.workshop_task_file_link(&s, &of).await.map_err(words)?;
     let sent = send_percent(&url, file, progress).await?;
-    let id = supa.finish_task_file(&s, &sent).await.map_err(words)?;
+    let id = supa
+        .finish_workshop_task_file(&s, &sent)
+        .await
+        .map_err(words)?;
     Ok(Attached {
         file: Some(id),
         name: Some(of.name),
@@ -51,7 +54,7 @@ pub fn tidy(account: Account, workshop: String, files: Vec<String>) {
     }
     leptos::task::spawn_local(async move {
         if let Ok((supa, s)) = account.server() {
-            let _ = supa.tidy_task_files(&s, &workshop, &files).await;
+            let _ = supa.tidy_workshop_task_files(&s, &workshop, &files).await;
         }
     });
 }

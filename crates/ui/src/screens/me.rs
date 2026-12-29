@@ -45,10 +45,16 @@ pub fn Me(
     on_tickets: Callback<()>,
     /// The My schedule row: opens P7.10.
     on_schedule: Callback<()>,
+    /// The Tasks and tickets row: opens P7.01.
+    on_tasks: Callback<()>,
     /// "38 pictures and 3 videos" of theirs (P8.10); no row while there are none.
     #[prop(into)]
     pictures: Signal<Option<String>>,
     on_pictures: Callback<()>,
+    /// "2 certificates" of theirs (P4.06).
+    #[prop(into)]
+    certificates: Signal<Option<String>>,
+    on_certificates: Callback<()>,
     /// "3 loans" from the club (P9.09); no row while there are none.
     #[prop(into)]
     loans: Signal<Option<String>>,
@@ -164,8 +170,10 @@ pub fn Me(
                     <SectionHeader title=tr("me-yours") />
                     <ListCard>
                         <ListRow title=tr("me-tickets") caption=tickets_line end=RowEnd::Chevron on_click=on_tickets />
+                        <ListRow title=tr("tkt-title") end=RowEnd::Chevron on_click=on_tasks />
                         <ListRow title=tr("sch-title") end=RowEnd::Chevron on_click=on_schedule />
-                        <ListRow title=tr("me-certificates") caption=none_yet end=RowEnd::Chevron on_click=nothing />
+                        <ListRow title=tr("me-certificates") caption=Signal::derive(move || certificates.get().unwrap_or_else(|| none_yet.get()))
+                            end=RowEnd::Chevron on_click=on_certificates />
                         {move || member().then(|| view! {
                             <ListRow title=tr("me-attended") caption=none_yet end=RowEnd::Chevron on_click=nothing />
                         })}

@@ -14,6 +14,12 @@ inbox-stars = { $n ->
 }
 inbox-stars-body = Everyone sees them on your public profile.
 inbox-ticket = Your ticket for { $workshop }
+inbox-certificate = Your certificate for { $workshop } is ready
+inbox-certificate-body = Open it, download the PDF, or share the link that checks it.
+inbox-certificate-again = Your certificate for { $workshop } was updated
+inbox-certificate-again-body = Download it again for the new version.
+inbox-certificate-withdrawn = Your certificate for { $workshop } was withdrawn
+inbox-certificate-withdrawn-body = It is no longer valid. Questions: wameedh.sc@gmail.com
 inbox-handover = Handover { $year }
 inbox-handover-on = Handover on { $day }
 inbox-handover-body = Titles and their powers move to the new people that day.
@@ -32,6 +38,13 @@ inbox-task-reopened = Reopened for you: { $task }
 inbox-task-until = Until { $when }
 inbox-task-done = Done: { $task }
 inbox-team-job = Your team’s job: { $title }
+inbox-tkt-new = { $name } opened a ticket for you
+inbox-tkt-reply = { $name } replied on { $title }
+inbox-tkt-took = { $name } took { $title }
+inbox-tkt-offer = { $name } offers to help on { $title }
+inbox-tkt-done = { $title } is done
+inbox-tkt-added = { $name } added you to { $title }
+inbox-tkt-app = Wameedh
 
 ## Titles
 title-app-admin = App admin

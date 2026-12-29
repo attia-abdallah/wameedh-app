@@ -14,21 +14,27 @@
 //! - `{ "do": "leave", "drive_id" }`: an upload given up goes to the trash.
 //!
 //! GET, signed in and seeing designs: `?design=<id>` the picture of a design's page,
-//! `?image=<id>` an image zone's picture, `?font=<id>` a font's file.
+//! `?image=<id>` an image zone's picture, `?font=<id>` a font's file. For whoever confirms a
+//! certificate, and for its own person once they were given it: `?certificate=<id>` its PDF
+//! (P4.02, P4.06), `?picture=<id>` the same page as a picture.
 
 use serde::Deserialize;
 use serde_json::{Value, json};
 use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
 use wameedh_draw::{
-    Kind, Page, Picture, edge_colour, is_a4, page_picture, read_font, size_of, small_picture,
+    Certificate, Kind, Page, Picture, STANDARD, Words, edge_colour, is_a4, page_picture, read_font,
+    size_of, small_picture,
 };
 use wameedh_server::contacts::file_name;
 use wameedh_server::drive::Drive;
 use wameedh_server::photo::is_uuid;
 use wameedh_server::{
-    BAD_REQUEST, Fail, NOT_ALLOWED, SERVER, Service, TOO_BIG, WRONG_TYPE, http, json_response,
-    origin_of, query_param, read_json, serve, signed_in, stream_response,
+    BAD_REQUEST, Fail, NOT_ALLOWED, SERVER, Service, TOO_BIG, WRONG_TYPE, bytes_response,
+    file_response, http, json_response, origin_of, query_param, read_json, serve, signed_in,
+    stream_response,
 };
+use wameedh_words::certificate::say;
+use wameedh_words::{Lang, date::Day};
 
 const PURPOSE: &str = "certificate";
 /// The app counts a megabyte as 1,000,000 bytes, as phones show it.
@@ -142,6 +148,31 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
     let person = signed_in(&req, &client).await?;
     let db = Service::new(&client)?;
     if req.method() == "GET" {
+        for as_pdf in [true, false] {
+            let key = if as_pdf { "certificate" } else { "picture" };
+            let Some(id) = query_param(&req, key) else {
+                continue;
+            };
+            if !is_uuid(&id) {
+                return Err(BAD_REQUEST);
+            }
+            let of = json!({ "viewer": person, "certificate": id });
+            let told = ask(&db, "certificate_to_draw", of).await?;
+            if told.is_null() {
+                return Err(GONE);
+            }
+            let drive = Drive::connect(&client).await?;
+            let one = one_certificate(&drive, &told).await?;
+            let answer = if as_pdf {
+                let name = file_name(&format!("{} {}.pdf", one.words.name, one.words.code));
+                let bytes = draw(move || one.pdf()).await?;
+                file_response(bytes, "application/pdf", &name, origin.as_deref())
+            } else {
+                let bytes = draw(move || one.picture(WIDE)).await?;
+                bytes_response(bytes, "image/jpeg", origin.as_deref())
+            };
+            return answer.map_err(|_| SERVER);
+        }
         let of = ["design", "font", "image"]
             .into_iter()
             .find_map(|k| query_param(&req, k).map(|id| (k, id)));
@@ -182,6 +213,70 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
         }
     };
     json_response(200, v, origin.as_deref()).map_err(|_| SERVER)
+}
+
+/// One person's certificate, with the files it is drawn from. A font or a picture that can't
+/// be read stops it: a certificate isn't printed without a part of itself.
+async fn one_certificate(drive: &Drive, told: &Value) -> Result<Certificate, Fail> {
+    let shown = &told["shown"];
+    let word = |k: &str| shown[k].as_str().unwrap_or_default().to_string();
+    let page = async {
+        let Some(file) = told["page"]["file"].as_str() else {
+            return Ok(None);
+        };
+        let kind = told["page"]["mime"].as_str().and_then(Kind::of);
+        Ok::<_, Fail>(Some(Page {
+            picture: Picture {
+                kind: kind.ok_or(WRONG_TYPE)?,
+                bytes: drive.download(file).await?,
+            },
+            fitted: told["page"]["fitted"] == true,
+            paper: told["page"]["paper"].as_str().map(str::to_string),
+        }))
+    };
+    let each = |key: &str| told[key].as_array().cloned().unwrap_or_default();
+    let fonts = futures_util::future::try_join_all(each("fonts").into_iter().map(|f| async move {
+        let bytes = drive.download(f["file"].as_str().ok_or(GONE)?).await?;
+        let font = read_font(&bytes).map_err(|_| WRONG_TYPE)?;
+        Ok::<_, Fail>((f["id"].as_str().unwrap_or_default().to_string(), font))
+    }));
+    let images =
+        futures_util::future::try_join_all(each("images").into_iter().map(|f| async move {
+            let picture = Picture {
+                kind: f["mime"].as_str().and_then(Kind::of).ok_or(WRONG_TYPE)?,
+                bytes: drive.download(f["file"].as_str().ok_or(GONE)?).await?,
+            };
+            Ok::<_, Fail>((f["id"].as_str().unwrap_or_default().to_string(), picture))
+        }));
+    let (page, fonts, images) = futures_util::try_join!(page, fonts, images)?;
+    // A design whose zones aren't placed yet has none: the page goes out as it was uploaded.
+    let mut layout = match &shown["layout"] {
+        Value::Null => serde_json::from_str::<Value>(STANDARD).map_err(|_| SERVER)?,
+        l => l.clone(),
+    };
+    if let Some(line) = shown["line"].as_str() {
+        say(&mut layout, line);
+    }
+    let name = word("name");
+    let code = told["code"].as_str().unwrap_or_default().to_string();
+    let month = Day::parse(&format!("{}-01", word("month")));
+    Ok(Certificate {
+        page,
+        layout: serde_json::from_value(layout).map_err(|_| SERVER)?,
+        words: Words {
+            first_name: name.split(' ').next().unwrap_or_default().to_string(),
+            name,
+            workshop: word("about"),
+            month: month.map_or_else(String::new, |d| d.month_year(Lang::En)),
+            role: word("role"),
+            team: String::new(),
+            president: word("president"),
+            link: wameedh_words::certificate::check_link(&code),
+            code,
+        },
+        fonts,
+        images,
+    })
 }
 
 async fn start(
