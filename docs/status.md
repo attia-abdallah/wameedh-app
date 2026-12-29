@@ -4,8 +4,10 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 
 **Updated:** 29 Dec 2026, night.
 
-## Pick up here (29 Dec, evening)
-**1. Work on the branch `phase-4`** (folder `.claude/worktrees/phase-4`). `a83c83b` is live since 29 Dec, evening, with its seven migrations (up to `20270110100000_session_content`): every function compared, all equal; 28 loans, 137 items as before.
+## Pick up here (29 Dec, night)
+**0. First: automatic database updates from GitHub** (abdallah, 29 Dec; branch `database-updates`; how it works: handbook, "Database updates"). Then the certificates below. Where it stands: script, its tests, the workflow, the two GitHub environments and the documents are done. Left, in order: put it live; abdallah pastes the database's password (the handbook says where); a run that only reads (Actions, Database, Run workflow); its result shown to abdallah; **their yes**; only then the variable `DATABASE_UPDATES` = `on`. Until that, updates go in the old way.
+
+**1. Work on the branch `phase-4`** (saved on GitHub too, 29 Dec; not live) (folder `.claude/worktrees/phase-4`). `a83c83b` is live since 29 Dec, evening, with its seven migrations (up to `20270110100000_session_content`): every function compared, all equal; 28 loans, 137 items as before.
 
 **2. Certificates, second part (P4.03, P4.09, P4.10 with Create).** The database is written and tested, not applied (`20270123090000_certificates_all.sql`, test 168). No screen code yet. Figma's frames are in `target/fig/p4/` of the main folder (`s2-pc.png`, `s2-ph.png`). What reading the code showed, and the way I meant to build it:
 - **Missing in that migration:** `app.is_certificate_layout` refuses the zones `mark` and `rule`, so a standard certificate can't have zones of its own (Fit the name on the standard one fails). It must accept them, and `Zone` in `crates/supa` must send `inset` and `follows`, which it leaves out today. `all_certificates` also needs what the person's panel shows (`changed`, `auto`, made and decided by whom, `may_withdraw`, may edit per row) and the fonts.
@@ -53,7 +55,7 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 New migrations: a date after the last one on any branch (`git log --all --name-only -- supabase/migrations`). `20270120100000_mentors_manage` replaces `my_powers`: check no newer one exists before merging it. Database tests used: up to 167.
 
 ## Half done
-- **How code reaches the app since 25 Dec:** `test/next` first (every check and the full click test, on GitHub), then the same commit to `main`, then its migrations, then `python tools/update-desktop.py` (the Windows icon abdallah opens keeps a build of its own; this gives it the live one). Rules in `CLAUDE.md`, "When each check runs".
+- **How code reaches the app since 25 Dec:** `test/next` first (every check and the full click test, on GitHub), then the same commit to `main`, then its migrations (by themselves once item 0 is done), then `python tools/update-desktop.py` (the Windows icon abdallah opens keeps a build of its own; this gives it the live one). Rules in `CLAUDE.md`, "When each check runs".
 - **Migration waiting:** `20270123090000_certificates_all`, not finished (see "Pick up here"); it goes in with its screens.
 - **Certificates:** tried and chosen: Typst on the server lays the names over the uploaded design (a PDF stays a PDF, Arabic is shaped) and gives both the PDF and the picture.
 - **Figma:** its fonts load again since 26 Dec; the Arabic scanner frames are drawn. Left: Applications' top row, Groups on a phone, and the smaller ones in the ledger.

@@ -114,6 +114,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
+      - name: No two updates with one name, none that could stop halfway
+        run: python3 tools/db-update.py check
       - uses: supabase/setup-cli@v3
         with:
           version: latest
@@ -121,6 +123,19 @@ jobs:
         run: supabase db start
       - name: pgTAP tests (every blocked action tried as the wrong role)
         run: supabase test db
+      - name: What it is made of, as the real one is compared with (database.yml)
+        env:
+          WAMEEDH_TRY_DATABASE: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: python3 tools/db-update.py shape > tested.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: tested
+          path: tested.txt
+          retention-days: 3
+      - name: The tool that updates the real one, tried here
+        env:
+          WAMEEDH_TRY_DATABASE: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: python3 tools/db-update-tests.py --here
 
   secrets:
     name: No secrets in the history

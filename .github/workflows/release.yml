@@ -10,6 +10,9 @@
 #   VERCEL_TOKEN (the team and project ids are written in the web job)
 name: Release
 
+# The commit it puts live: database.yml reads it.
+run-name: Release ${{ github.event.workflow_run.head_sha || github.sha }}
+
 on:
   push:
     tags: ["v*"]
@@ -127,8 +130,11 @@ jobs:
     name: Web app and server functions (Vercel)
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.deploy-web) ||
-      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
+    # A push to main here, never a pull request: somebody's copy of the repo has a "main" too.
     # A newer push replaces a deploy still running.
     concurrency:
       group: deploy-web

@@ -21,17 +21,18 @@ You are working with abdallah on **Wameedh**, the app of the Wameedh Scientific 
 5. **The photos are opened and compared with Figma** as set out above. A screen is skipped only when nothing that affects it changed.
 6. **A bug that got past the tests** is fixed with a check that would have caught it.
 7. **After each merge, clean up** (`python tools/clean-up.py`): test sites, photos, logs, servers this session started. A working copy goes only once merged with nothing uncommitted in it. Never abdallah's files, `local/`, or anything not made here, without asking.
-8. **Once a feature is live**, `docs/status.md` is enough for a new session to continue from it alone, and `docs/handbook.md` has what was learnt. Then tell abdallah whether this is a good moment for a fresh session (yes when this one is long or the next feature is another area; no for a small next slice, since every start reads the documents again), with the exact message to paste.
+8. **Once a feature is live**, `docs/status.md` is enough for a new session to continue from it alone, and `docs/handbook.md` has what was learnt. `python tools/said.py` keeps every message of abdallah's in `local/what-abdallah-said.md`, and each wish or correction in it is in the documents (handbook, "Before leaving"). Then tell abdallah whether this is a good moment for a fresh session (yes when this one is long or the next feature is another area; no for a small next slice, since every start reads the documents again), with the exact message to paste.
 
 **When each check runs (abdallah, 25 Dec; a check fails by itself, nothing waits for somebody's eye):**
 - **While building:** lint, app tests, design rules, and only the database tests about the change.
 - **The heavy work runs on GitHub** (abdallah, 29 Dec: the repo is public, so its machines are free): `bash tools/on-github.sh` sends the branch to `test/<branch>` for lint, every test, the build and the click test, and brings the build back for the photos. The PC keeps the quick checks while writing, the database tests and the photos.
 - **Per feature:** `tools/on-github.sh`, or `tools/check.py` when it is quicker, with the pages that changed, and a few that use whatever shared code changed (`controls/`, `shared/`, common styles, `app.rs`). Collect all the fixes first, then photograph once.
 - **Once per push, on GitHub:** the full click test and every database test, on the branch `test/next`. Nothing reaches main, goes live or changes the real database until everything passed there: `bash tools/go-live.sh <commit>`.
+- **The real database updates itself after each release** (abdallah, 29 Dec; `docs/handbook.md`, "Database updates"): only what is on main, tested and live. An update that could lose data waits for abdallah's own click on GitHub; an AI never gives it. Never `supabase db push`, never repair the history, never two files with one name.
 - **Never the same test twice on the same code:** after a fix, rerun what failed and what the fix touches.
 - **The PC:** one heavy job at a time over all sessions, through the build lock `tools/check.py` takes.
 
-- `design/`: the signed-off Figma design. `design/README.md` has the file link, how it is organised, and how to export it; `design/figma/Wameedh app.fig` is the whole file (29 MB, saved 9 Dec; open it in Figma with Import); `design/screens/` holds the exported screens; `design/stand-in-photos/` holds the generated pictures used only in the mockups.
+- `design/`: `design/README.md` has the Figma file's link and how it is organised; `design/stand-in-photos/` the generated pictures used only in the mockups. **The design is only in Figma, online:** the copy of 9 Dec was deleted on 29 Dec (abdallah: "so it does not lead to mistake"), much has been drawn since. Never compare with an exported or remembered copy.
 
 - `docs/your-vision.md`: what the app does. Every feature, every decision, the open questions (section 20), abdallah's original draft and the external review word for word.
 - `identity/wameedh-identity-guide.md` (+ `identity-sheet.html`, `tokens/`, `logo/`, `texture/`, `wordmark/`): the approved visual identity. It wins on logo, colour, type, shape, trace, warmth, imagery, voice and motion.
@@ -39,6 +40,7 @@ You are working with abdallah on **Wameedh**, the app of the Wameedh Scientific 
 - `docs/design-rules-source/`: abdallah's concentric border radius rule and the unslop skill (credit Damir Sokolovsky, CC BY 4.0).
 - `docs/design-history/`: what was tried (v1 to v4, unslop pass, anti-slop pass) and why it changed, with screenshots.
 - `local/` (abdallah's PC only, git-ignored, never pushed; see `local/README.md`): Ayoub's logistics app `material_managment/` (code, data, an SSH key: its stock is migrated into Supabase when building, R149, then the key is deleted), and the current workshops app v1.3 source and screenshots (**read-only**; its real home is the private repo `attia-abdallah/wameedh-workshops-app`; its DESIGN.md, `.agents/rules/` and `tokens.dart` are older than the identity, which wins).
+  `what-abdallah-said.md` there is every message abdallah wrote, word for word: search it when a decision's exact words matter.
 - `docs/logistics/`: notes on Ayoub's logistics app and its inventory export.
 - `docs/decisions/2026-12-07-design-review-p0-p1.md`: every design decision R1 onward, with dates and abdallah's words. `docs/screen-map.md`, `docs/states-audit.md`, `docs/error-codes.md`, `docs/not-yet-tackled.txt` complete the plan.
 
@@ -70,7 +72,7 @@ You are working with abdallah on **Wameedh**, the app of the Wameedh Scientific 
 - **Ayoub**: logistics team, owner of the logistics app.
 
 ## Figma
-The design lives in Figma (file key `3uarixcxdouE5SGY4vUOf7`, abdallah's Education team), built on the identity tokens as variables (`identity/tokens/figma/`). Every screen exists in Night and Frostlight, English and Arabic, and French (Night only: Frostlight only changes colours), phone and PC, with all its states (full, loading, empty, error, long text, offline, blocked). Changes found while building go back into Figma first, then `design/screens/` is exported again.
+The design lives in Figma (file key `3uarixcxdouE5SGY4vUOf7`, abdallah's Education team), built on the identity tokens as variables (`identity/tokens/figma/`). Every screen exists in Night and Frostlight, English and Arabic, and French (Night only: Frostlight only changes colours), phone and PC, with all its states (full, loading, empty, error, long text, offline, blocked). Changes found while building go back into Figma first.
 
 ## Working in this folder
 - This repo holds the plan, the design and the code. Code layout (decided 11 Dec): `crates/core`, `crates/supa`, `crates/ui` (Leptos), `src-tauri/`, `server/` (Vercel Rust functions), `supabase/` (migrations and pgTAP tests), `.github/workflows/`. Details in `docs/decisions/2026-12-10-build-decisions.md`.

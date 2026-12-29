@@ -18,9 +18,9 @@ Search the long files (`grep -n`), don't read them whole: for-abdallah, the ledg
 4. While writing: `python tools/check.py --only fmt,rules,spaces,db,lint --db <words>`. Then commit and `bash tools/on-github.sh` in the background: GitHub's free machines do the build, every test and the full click test, and the build comes back for the photos (`tools/check.py --no-build --only photos --photos "<regex>"`). All of it on this PC instead: `python tools/check.py --db <words> --pages <places> --photos "<regex>" [--server]`. Read every line it prints; read the whole log when a step fails or looks odd. After a fix: `--only <steps>` for what failed and what the fix touches.
 5. Open the contact sheets, and compare with Figma as CLAUDE.md says (which states, which languages). At full size where something looks off. A screen is skipped only when nothing that affects it changed.
 6. Commit; `bash tools/go-live.sh <commit>` in the background (test/next, then main, then the release).
-7. Its migrations on the real database, in order, one at a time, exactly as committed (`git show origin/main:<path> | tr -d '\r'`). Then `python tools/db-tests.py --live` prints a short query: run on the real one, no row means every function is the tested one (comments and spacing don't count, since some older ones went in without their comments). A row names a group: `--live <group>` names its functions. Count what matters (loans, items, members) before and after.
+7. The real database follows by itself ("Database updates" below); go-live prints its one line. Read what it says when it stops, and never approve its click for abdallah.
 8. `python tools/update-desktop.py`, so the icon on the desktop opens the new version.
-9. `docs/status.md`, `docs/for-abdallah.md` (To try, To check, decisions, ideas), the ledger; `python tools/clean-up.py`.
+9. `docs/status.md`, `docs/for-abdallah.md` (To try, To check, decisions, ideas), the ledger; `python tools/clean-up.py`; then "Before leaving" below.
 
 ## The code
 - `crates/core` what needs no screen; `crates/supa` talks to the server; `crates/ui` the app; `server/` Rust functions on Vercel (its own workspace; `server/words` is shared with the app, `server/draw` draws certificates).
@@ -32,6 +32,7 @@ Search the long files (`grep -n`), don't read them whole: for-abdallah, the ledg
 - `// address:` line beside each debug address; a state's name has no hyphen.
 
 ## Traps, each one met
+- **Long output** goes to a file, and only what matters is read from it (abdallah, 29 Dec, a friend's suggestion); the whole log when something fails or looks odd.
 - **Leptos:** what runs later (a timer, a frame, an answer) uses `try_get_untracked().flatten()`, `try_set`, `try_run`: the page may be gone. A `Callback` made inside a list dies when the list is drawn again; pass a `Box<dyn FnOnce>` for what follows a save. Never `.track()` a `Memo` that may not have been read: `let _ = memo.get();` (that was the certificate page loading for ever). Two effects that follow each other set only when the value differs, or the page freezes.
 - **Vercel builds with Rust 1.92:** in `server/`, nothing newer. CI checks it.
 - **Clippy** without `--all-targets` doesn't compile tests; a new field in a struct breaks samples in tests.
@@ -52,7 +53,7 @@ Search the long files (`grep -n`), don't read them whole: for-abdallah, the ledg
 
 - **Which size:** phones 384 to 393 wide (abdallah's S24+), PC 1280. New frames need Night and Frostlight, English and Arabic, and French in Night only.
 - **Scripts kept inside the file**, as text on the page "3 Flow map" in the hidden holder "Flow map data" (read `.characters`, run it): phone to PC `453:197`, PC to phone `455:197`, English to Arabic words `36:202`, to French `462:197`, spacing `465:197`, a check of a page `467:97461`, French copies `470:197` then `471:143690`, `471:782608`, `472:197`. Ids of everything else: `docs/decisions/figma-state.json`. Search one page or section at a time; a whole page runs out of time.
-- **Without Figma's connection:** `design/figma/Wameedh app.fig` and `design/screens/` are the design of 9 Dec. Frames drawn since are only in the file online; the ledger names each. Then say what can't be compared instead of guessing.
+- **Without Figma's connection there is no design to compare with** (the copy of 9 Dec was deleted, it had become wrong). Go on with what needs no frame, write which screens wait to be compared, and say so. Never guess a frame, never rebuild one from memory.
 
 ## What abdallah expects, beyond the rules
 - **Show, don't explain.** Short plain words, a picture or what to press. Options come with a recommendation. A page made only to show finished work is waste: Figma is where the design is looked at; pictures side by side only when there is a choice to make.
@@ -66,9 +67,72 @@ Search the long files (`grep -n`), don't read them whole: for-abdallah, the ledg
 - **The week** runs Saturday to Thursday; only Friday is the weekend.
 - An idea shown as a screenshot is taken for its idea, never for its style.
 
+## Corrections abdallah already made: never again
+Each was said at least once while looking at a built or drawn screen. They hold for every screen.
+
+**Finding things**
+- Every feature has a way in on screen, at its logical place. Ctrl K is only a shortcut (15 Dec).
+- A setting sits in the section it is about: upload limits in Media, profile questions in People, not in Settings.
+- What is done rarely (categories, limits, settings of a list) goes behind ⋯, never beside the title as if it mattered daily.
+- Every page has a way back. A side panel closes with its X, Esc and a click on empty space.
+- What can be done from one place about a thing can be done from the others that show it, and both say the same (Open and Give a title once disagreed about a person's titles).
+- Archive and Delete are offered both in the list and inside the thing. Whatever can be made or uploaded can be deleted.
+
+**Controls**
+- Our own menus, never the browser's list. A menu inside a dialog scrolls and is never cut.
+- A dialog or menu fits a small window: its buttons can always be reached.
+- Changing view is plain words, not boxes or pills.
+- A choice question lets its choices be written there and then. "Add a field" offers its kinds, and text that grows gets room.
+- Fixed lists that people could want to extend take a new entry of their own (groups, titles, kinds).
+- A number up to 10 is picked, above 10 it is typed; typing more than there is becomes what there is, and says so.
+- Dragging works from the whole row, a plain click still opens it, the row stays visible while moving and shows where it lands. Up and down buttons stay too.
+- A lock on something still to fill looks open; it closes once saved.
+- A filter takes several values, and lists can be filtered by what people answered.
+
+**Behaviour**
+- Limits of people (a workshop's seats, a group, a team) are recommendations: say it is over, never block. Shuffle respects them.
+- A reason is for the log, unless it is a badge's. The person sees only what was written for them. A reason is never forced when declining.
+- An application's step never reads as done before it is ("Reviewed by an admin" did). Decisions reach nobody until sent.
+- Deleting something also removes its file from the club's Drive. Deleting an account keeps everything it did.
+- A language left empty shows the English text, never an error or a hole.
+- A window with unfinished changes asks before closing; one without closes at once.
+
+**Look**
+- The loading state has the shape of what replaces it, in every view of the page.
+- One thing that changes shape stays one object, moving: folding must not look like one thing swapped for another.
+- PDFs and emails carry the club's logo, colours and layout, like the app. Never a bare table. Emails are white.
+- Nothing cut, overlapping or breaking in the middle of a condition; Arabic is checked for it too.
+- Mono type only for codes and IDs, never for dates or headings.
+
+**Reading abdallah's messages:** fast, in English with some French and Darja ("3adi": it's fine, normal; "bsa7": but; "ya3ni", "za3ma": like, meaning; "du coup": so). "land" and "load" often mean lend and loan, "disagn" design. "What do you think?" asks for a clear opinion, then to act on it. "Continue according to plan" after an idea means: note the idea, go on with the plan.
+
+## Before leaving (a feature live, or the end of a session)
+1. `python tools/said.py --since <the day of the last run>` prints what abdallah wrote and keeps every message word for word in `local/what-abdallah-said.md` (this PC only: the repo is public). Search there for the exact words behind any decision.
+2. Each wish, decision or correction in it must be somewhere in the documents: a wish in for-abdallah, a decision in `docs/decisions/` or the vision, a correction in the list above, the state of the work in `docs/status.md`. Last checked in full: 29 Dec, 502 messages.
+
+## Database updates
+Since 29 Dec 2026 (abdallah asked for it). `.github/workflows/database.yml` runs after each Release from main and applies the files of `supabase/migrations` that the real database doesn't have, with `tools/db-update.py`. It starts applying once the repo's variable `DATABASE_UPDATES` is `on`; without it, it only reads.
+- **Names, not numbers.** The real history numbers an update by the moment it went in, not as its file. An update is known by its name (the file's without its number), so two files never have the same name (CI checks). Never `supabase db push`, never edit or repair that history, never rename a file that went in.
+- **What it does:** proves that the commit passed CI and Clicks on test/next and is live; makes the tested database from the same files; lists what is missing; applies it in file order. Each update and its line in the history go in together or not at all; the first error stops the rest.
+- **It applies nothing** when more than 15 are missing, or the database has a name with no file. No file may hold `begin` or `commit` (CI checks).
+- **A click:** an update that isn't made only of statements that can't lose data (the list `SAFE` in the script) waits for abdallah on GitHub: an email comes, then Review deployments, `database-click`, Approve. That includes every `do $$` and `update`: 37 of the first 133 would have waited. **Only abdallah clicks:** `gh` here is signed in as them, so an AI could; it never does.
+- **Counts:** loans, loan items, items, profiles and files are counted inside each update. If one goes down in an update that wasn't approved, that update is undone and the job fails; GitHub emails it.
+- **Then it compares** the real database with the tested one (functions, tables, columns, rules, policies, triggers, permissions, scheduled jobs: `tools/db/shape.sql`) and says one line, `RESULT:`.
+- **The logs are public:** no row of a table may ever be printed.
+- **The password** of the database is the secret `WAMEEDH_DATABASE_PASSWORD` of the GitHub environment `database`, which only main can use. abdallah pastes it, and nothing else uses it. A new one: Supabase, Database, Settings, Reset database password, then the same place on GitHub. The rest of the address isn't secret and is in the script (the session pooler: GitHub's machines have no IPv6, and the free plan's direct address is only that).
+- **Not Supabase's own GitHub connection** (abdallah asked, 29 Dec): it knows updates by number, and ours have other numbers in the real history, so it could try old ones again; it also doesn't wait for our tests, the click or the counts. It was disconnected on 11 Dec for that.
+- **When it stops:** `RESULT: STOPPED.` says why. Mend the file if it never went in, else write a new one; push again. A run by hand: Actions, Database, Run workflow, on main.
+- **Tried by** `python tools/db-update-tests.py` (here, and in CI on Supabase's own image). A change to the script goes with a case there.
+- **The old way, as a backup** (GitHub down, or the job can't go): with Supabase's connection, each waiting file in order, one at a time, exactly as committed (`git show origin/main:<path> | tr -d '\r'`), its name without the number. Then `python tools/db-tests.py --live` prints a short query: run on the real one, no row means equal; a row names a group, `--live "<group>"` names what differs in it. Count loans, items and members before and after. Both ways write the same names, so they can be mixed.
+
+## Coming moves
+- With another Supabase project: `REAL` in `tools/db-update.py`, and the password in the environment `database`. In another GitHub organisation: check that both environments, their rule (only main), the click and the variable came along.
+- Around March 2027 the app moves to a new Supabase project and a new Vercel account (the repo stays): nothing may depend on this project's id or address in the code, and `docs/decisions/2026-12-12-drive-layout.md` says what the Drive needs.
+- The repo moves into the GitHub organisation `wameeedh` when abdallah says so. The website is a separate repo with the same backend.
+
 ## What a session needs besides this folder
 - **On this PC:** Rust, trunk, Node, Python, `gh` signed in, Edge for the photos, and `C:/Users/<name>/wameedh-database` for the database tests (made as `tools/db-tests.py` says). Without them, GitHub runs everything (`tools/on-github.sh`).
-- **Connections:** Figma (drawing), Supabase (applying migrations), both signed in by abdallah. Without Supabase's, stop before the migrations and say which wait: a page that needs one shows errors until it is applied.
+- **Connections:** Figma (drawing), Supabase (looking at the real database, and the backup way of updating it), both signed in by abdallah.
 
 ## When a bug gets through
 Fix it, then add the check that would have caught it, in the same commit: a line in `tools/walk.mjs` (what a page must never do), a database test, a unit test, a design rule. Note it in for-abdallah with its cause.

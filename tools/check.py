@@ -189,7 +189,7 @@ def main():
             c.step("fmt", [["cargo", "fmt", "--all", "--check"]])
             c.step("fmt-server", [["cargo", "fmt", "--all", "--check"]], cwd=ROOT / "server")
         if "rules" in only:
-            c.step("rules", [[py, "tools/check-design-rules.py"]], env=env)
+            c.step("rules", [[py, "tools/check-design-rules.py"], [py, "tools/db-update.py", "check"]], env=env)
         if "spaces" in only:
             c.step("spaces", [[py, "tools/fr-spaces.py", "--check"]], env=env)
         if "db" in only and a.db:

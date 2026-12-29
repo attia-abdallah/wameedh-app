@@ -22,7 +22,7 @@ The app of the Wameedh Scientific Club (وميض) at IGEE, University of Boumerd
 | `docs/design-history/` | What was tried and why it changed |
 | `docs/logistics/` | Notes on the old logistics app and its inventory export |
 | `identity/` | The visual identity: guide, sheet, tokens, logo, wordmark, copper texture |
-| `design/` | The signed-off Figma design: link, exported screens, how the file is organised |
+| `design/` | The Figma design: its link and how the file is organised (the design itself is only in Figma) |
 | `local/` | Not in the repo (git-ignored): kept on abdallah's PC only, see `CLAUDE.md` |
 | `tools/` | Checks, photos, the click test, publishing. Each file says at its top how to run it |
 
