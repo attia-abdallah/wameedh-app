@@ -12,6 +12,8 @@
 //! For a paper's scan (P7.08): `{ "purpose": "paper_scan", "name", "mime", "size" }`.
 //! For the file of an email to several people (P2.18): `{ "purpose": "email_file", "name",
 //! "mime", "size" }`.
+//! For a session's file, or a picture or video in its text (P1.15): `{ "purpose": "session_file",
+//! "workshop", "n", "name", "mime", "size", "in_text" }`.
 //! For an item's photo (P9.01): `{ "purpose": "item_photo", "item", "name", "size" }`;
 //! without `item` for one being added (P9.03).
 //! Before setting the upload limits (P5.14): `{ "purpose": "storage" }` answers how full
@@ -25,7 +27,7 @@ use wameedh_server::drive::Drive;
 use wameedh_server::{
     BAD_REQUEST, Fail, NOT_ALLOWED, Service, application, contacts, emails, font, http,
     json_response, logistics, media, origin_of, papers, photo, question, read_json, serve,
-    signed_in, workshop,
+    sessions, signed_in, workshop,
 };
 
 #[tokio::main]
@@ -94,6 +96,11 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
             let s: contacts::Start = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
             let db = Service::new(&client)?;
             emails::start(&drive, &db, &person, &s, origin.as_deref()).await?
+        }
+        "session_file" => {
+            let s: sessions::Start = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
+            let db = Service::new(&client)?;
+            sessions::start(&drive, &db, &person, &s, origin.as_deref()).await?
         }
         "item_photo" => {
             let s: logistics::Start = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;

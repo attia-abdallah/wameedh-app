@@ -4152,3 +4152,45 @@ chk-unknown-body = Check the code on the paper, or email { $email }. Error C-404
 chk-withdrawn = Certificate { $code } was withdrawn
 chk-withdrawn-body = It is no longer valid. Questions: { $email }
 chk-error = The check page didn’t load
+
+# The formatted text editor, and a session's text and files
+rt-bullets = Bulleted list
+rt-numbers = Numbered list
+rt-picture = Picture
+rt-video = Video
+rt-table = Table
+rt-code = Code
+rt-add = Add
+rt-add-row = Add a row
+rt-add-column = Add a column
+rt-remove-table = Remove the table
+rt-remove-picture = Remove the picture
+rt-remove-video = Remove the video
+rt-caption = Caption
+rt-add-picture = Add a picture
+rt-picture-kinds = JPG, PNG, WebP or GIF. A GIF keeps moving.
+rt-from-phone = From your phone
+rt-from-pc = From your PC
+rt-from-link = From a link
+rt-add-table = Add a table
+rt-rows = Rows
+rt-columns = Columns
+rt-sending = Sending, { $n }%
+rt-this-picture = This picture
+rt-not-read = { $name } couldn’t be read. Use JPG, PNG, WebP or GIF. Error F-415
+rt-too-big = { $name } is { $size }. The limit is { $limit }. Share a Drive link instead. Error F-413
+rt-picture-big = { $name } is too big. Use a smaller one. Error F-413
+rt-no-picture = There is no picture at this link. Error F-404
+rt-not-sent = { $name } wasn’t added. Check your connection and add it again. Error { $code }
+rt-link-wrong = Write a web address or an email
+rt-picture-lost = This picture didn’t load
+rt-newer = Written with a newer version of the app. Update yours to change it.
+sf-attach = Attach a file or a GitHub link
+sf-file-kind = { $kind } file
+sf-not-sent = { $name } wasn’t sent. Check your connection and attach it again. Error { $code }
+sf-row-not-sent = Not sent
+sf-take-off = Remove { $name }
+sf-pages = { $n ->
+    [one] 1 page
+   *[other] { $n } pages
+}

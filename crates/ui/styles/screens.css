@@ -1296,6 +1296,10 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .dt-length, .sheet .dt-length { margin: 0; max-inline-size: none; text-align: center; color: var(--copy); }
 .ws-rooms { margin-block-start: calc(-1 * var(--space-8)); }
 .ws-split > * { inline-size: 100%; }
+.ws-file .row-caption { color: var(--copy); }
+.ws-file .icon-btn { margin: -10px; }
+.ws-file .icon-btn .icon { inline-size: 20px; block-size: 20px; }
+.ws-file .icon-btn:not(:hover, :focus-visible) { color: var(--copy); }
 .ws-caption { margin: calc(-1 * var(--space-8)) 0 0; color: var(--copy); }
 .dt-times-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* P1.18 (453:27772): the five ways applications close, one chosen. */

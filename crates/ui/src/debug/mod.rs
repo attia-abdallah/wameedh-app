@@ -7,6 +7,7 @@
 //! in a file of their own.
 
 mod account;
+pub mod rich_text;
 
 use leptos::prelude::*;
 use wameedh_core::Lang;
@@ -475,7 +476,11 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
             view! { <crate::screens::workshop_editor::WorkshopEditorPreview screen="ws" state=state /> },
         );
     }
-    // address: #wse-{full,taken,endbefore,saving,room}[-ar|-fr][-day][-phone] | P1.15 Session editor | Figma's Embedded Systems (453:10378) | lang day phone
+    // address: #rt-{lists,gif,addpicture,addtable,table,link,notread,read,readall}[-ar|-fr][-day][-phone] | Formatted text | the board meeting's programme (406:34859); read: a session's text (1238:65035) | lang day phone
+    if let Some(state) = asked.state("#rt-", "lists") {
+        return shown(view! { <rich_text::RichTextPreview state=state /> });
+    }
+    // address: #wse-{full,text,bold,link,sending,notsent,toobig,taken,endbefore,saving,room}[-ar|-fr][-day][-phone] | P1.15 Session editor | Figma's Embedded Systems (453:10378) | lang day phone
     if let Some(state) = asked.state("#wse-", "full") {
         return shown(
             view! { <crate::screens::workshop_editor::WorkshopEditorPreview screen="wse" state=state /> },

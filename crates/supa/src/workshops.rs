@@ -11,6 +11,8 @@ use wameedh_core::ErrorCode;
 use crate::Supa;
 use crate::auth::Session;
 use crate::profile::{Choice, Words};
+use crate::session_content::{Attached, Limits};
+use crate::text::Block;
 
 /// The editor's 8 parts, in P1.12's order.
 pub const PARTS: [&str; 8] = [
@@ -203,6 +205,11 @@ pub struct WorkshopSession {
     pub room: Option<String>,
     #[serde(default)]
     pub prepare: Option<String>,
+    /// Its text and what is attached; left out when saving, they stay as they are.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub body: Option<Vec<Block>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub files: Option<Vec<Attached>>,
 }
 
 /// Who has a room then (P1.15 "A103 is taken on Sun 13 Dec from 14:00 to 16:00 by …").
@@ -394,6 +401,9 @@ pub struct Editor {
     pub edits: Vec<String>,
     #[serde(default)]
     pub sessions: Vec<WorkshopSession>,
+    /// How big a session's pictures and videos may be.
+    #[serde(default)]
+    pub limits: Limits,
     #[serde(default)]
     pub groups: Vec<WorkshopGroup>,
     /// P1.19: one-tap apply, or the form's questions in order.
@@ -411,8 +421,7 @@ impl Editor {
     pub fn may_edit(&self, part: &str) -> bool {
         self.can_edit || self.edits.iter().any(|p| p == part)
     }
-    /// A part is filled when the database says so; session content and instructors come
-    /// with their screens and count as missing until then.
+    /// A part is filled when the database says so.
     pub fn is_filled(&self, part: &str) -> bool {
         self.filled.get(part).copied().unwrap_or(false)
     }

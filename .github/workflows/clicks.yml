@@ -67,6 +67,9 @@ jobs:
           microsoft-edge --version
           node --version
           time node tools/walk.mjs site walk-${{ matrix.part }}.json --part ${{ matrix.part }}/12 --deep 1 --most 5000 --browsers 4
+      - name: Write in the text editor
+        if: matrix.part == 1
+        run: node tools/editor.mjs site
       - uses: actions/upload-artifact@v7
         if: always()
         with:

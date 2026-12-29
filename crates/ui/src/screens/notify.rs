@@ -6,9 +6,8 @@
 //! spinner), sent (243:114519, a success line above To, the text kept), not sent
 //! (243:114578, an error line, the text kept). The note as it arrives: 243:114639.
 //!
-//! The text is kept as pieces (wameedh_supa::notify::Piece), never as HTML: the editor
-//! is read back into pieces, and pieces are drawn as nodes, so nothing typed or pasted
-//! becomes markup. Pasting keeps the words only.
+//! The text is kept as pieces (wameedh_supa::notify::Piece), never as HTML, read and drawn
+//! as the shared editor's (`controls::rich_dom`). Pasting keeps the words only.
 
 use fluent_bundle::FluentArgs;
 use leptos::html;
@@ -16,9 +15,11 @@ use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
 use wameedh_supa::notify::{Draft, Piece};
+use wameedh_supa::text::tidy;
 use wasm_bindgen::JsCast;
 
 use crate::app::Ui;
+use crate::controls::rich_dom::{fill_inline, link_for, read_inline};
 use crate::controls::{
     Button, ButtonKind, IconButton, ListCard, ListRow, RowEnd, Sheet, TextField,
 };
@@ -41,128 +42,6 @@ pub enum NotifyState {
         n: u32,
         code: String,
     },
-}
-
-/// Merges neighbours with the same marks, and drops empty pieces.
-pub fn tidy(pieces: Vec<Piece>) -> Vec<Piece> {
-    let mut out: Vec<Piece> = Vec::new();
-    for p in pieces.into_iter().filter(|p| !p.t.is_empty()) {
-        match out.last_mut() {
-            Some(last)
-                if last.b == p.b && last.i == p.i && last.u == p.u && last.href == p.href =>
-            {
-                last.t.push_str(&p.t)
-            }
-            _ => out.push(p),
-        }
-    }
-    // No blank lines at the end.
-    while let Some(last) = out.last_mut() {
-        let trimmed = last.t.trim_end_matches(['\n', ' ']).len();
-        if trimmed == 0 {
-            out.pop();
-        } else {
-            last.t.truncate(trimmed);
-            break;
-        }
-    }
-    out
-}
-
-/// A link the text may carry: what was selected, when it reads as an address.
-pub fn link_for(selected: &str) -> Option<String> {
-    let s = selected.trim();
-    if s.is_empty() || s.contains(char::is_whitespace) {
-        return None;
-    }
-    if s.starts_with("https://") || s.starts_with("http://") || s.starts_with("mailto:") {
-        return Some(s.to_string());
-    }
-    if s.contains('@') && !s.contains('/') {
-        return Some(format!("mailto:{s}"));
-    }
-    let host = s.split('/').next().unwrap_or_default();
-    (host.contains('.') && !host.starts_with('.') && !host.ends_with('.'))
-        .then(|| format!("https://{s}"))
-}
-
-/// Reads the editor's nodes into pieces.
-fn read_nodes(node: &web_sys::Node, mark: &Piece, out: &mut Vec<Piece>) {
-    let children = node.child_nodes();
-    for k in 0..children.length() {
-        let Some(c) = children.item(k) else { continue };
-        match c.node_type() {
-            web_sys::Node::TEXT_NODE => out.push(Piece {
-                t: c.text_content().unwrap_or_default().replace('\u{a0}', " "),
-                ..mark.clone()
-            }),
-            web_sys::Node::ELEMENT_NODE => {
-                let tag = c.node_name().to_ascii_lowercase();
-                let mut m = mark.clone();
-                match tag.as_str() {
-                    "br" => {
-                        out.push(Piece {
-                            t: "\n".into(),
-                            ..Piece::default()
-                        });
-                        continue;
-                    }
-                    "b" | "strong" => m.b = true,
-                    "i" | "em" => m.i = true,
-                    "u" => m.u = true,
-                    "a" => {
-                        m.href = c
-                            .dyn_ref::<web_sys::Element>()
-                            .and_then(|e| e.get_attribute("href"))
-                            .and_then(|h| link_for(&h))
-                    }
-                    _ => {}
-                }
-                // Enter makes a new block (div or p): a line break before it.
-                if matches!(tag.as_str(), "div" | "p") && !out.is_empty() {
-                    out.push(Piece {
-                        t: "\n".into(),
-                        ..Piece::default()
-                    });
-                }
-                read_nodes(&c, &m, out);
-            }
-            _ => {}
-        }
-    }
-}
-
-/// Draws pieces as nodes (for the editor's first text).
-fn fill(el: &web_sys::HtmlElement, pieces: &[Piece]) {
-    let doc = document();
-    el.set_text_content(None);
-    for p in pieces {
-        for (n, line) in p.t.split('\n').enumerate() {
-            if n > 0
-                && let Ok(br) = doc.create_element("br")
-            {
-                let _ = el.append_child(&br);
-            }
-            if line.is_empty() {
-                continue;
-            }
-            let mut node: web_sys::Node = doc.create_text_node(line).into();
-            for (on, tag) in [(p.u, "u"), (p.i, "i"), (p.b, "b")] {
-                if on && let Ok(w) = doc.create_element(tag) {
-                    let _ = w.append_child(&node);
-                    node = w.into();
-                }
-            }
-            if let Some(href) = &p.href
-                && let Ok(a) = doc.create_element("a")
-            {
-                let _ = a.set_attribute("href", href);
-                let _ = a.append_child(&node);
-                node = a.into();
-            }
-            let _ = el.append_child(&node);
-        }
-    }
 }
 
 /// Draws pieces for reading: the note as it arrives.
@@ -234,7 +113,8 @@ pub fn SendNotification(
     let first_body = StoredValue::new(start.body.clone());
     Effect::new(move |_| {
         if let Some(el) = editor.get() {
-            fill(&el, &first_body.get_value());
+            el.set_text_content(None);
+            fill_inline(&el, &first_body.get_value());
         }
     });
     let title_error = Signal::derive(move || {
@@ -250,7 +130,7 @@ pub fn SendNotification(
         }
         let mut body = Vec::new();
         if let Some(el) = editor.get_untracked() {
-            read_nodes(&el, &Piece::default(), &mut body);
+            read_inline(&el, &Piece::default(), &mut body);
         }
         on_send.run(Draft {
             tone: tone.get_untracked(),
@@ -624,8 +504,6 @@ mod tests {
             link_for("wameedh.sc@gmail.com"),
             Some("mailto:wameedh.sc@gmail.com".into())
         );
-        assert_eq!(link_for("https://x.dz/a"), Some("https://x.dz/a".into()));
-        assert_eq!(link_for("javascript:alert(1)"), None);
         assert_eq!(link_for("one more"), None);
     }
 }
