@@ -4007,3 +4007,148 @@ own-answer = Answer
 own-choices = Choices
 own-choice-n = Choice { $n }
 own-choice-add = Add a choice
+
+# P4.02, P4.04: a workshop's certificates to confirm
+cc-title = Certificates to confirm
+cc-organisers-title = Organiser certificates
+cc-organisers = Organisers
+cc-made = { $n } made on { $day }
+cc-came = { $n } of { $all }
+cc-n-justified = { $n } justified
+cc-n-absent = { $n } absent
+cc-sessions-of = Sessions { $n }
+cc-is-to-confirm = To confirm
+cc-is-held = Held
+cc-is-confirmed = Confirmed
+cc-is-withdrawn = Withdrawn
+cc-justified-why = Justified: { $reason }
+cc-not-marked = Not marked
+cc-made-auto = Made by the app
+cc-added = Added by hand
+cc-added-by = Added by { $name }
+cc-name-checked = Name
+cc-name-matches = Same as the profile
+cc-name-differs = The profile says { $name }
+cc-confirmed = Confirmed
+cc-confirmed-by = Confirmed by { $name }
+cc-held = Held
+cc-held-by = Held by { $name }
+cc-withdrawn = Withdrawn
+cc-withdrawn-by = Withdrawn by { $name }
+cc-put-back = Put back to confirm
+cc-put-back-by = Put back by { $name }
+cc-reason = Reason, for the log
+cc-name = Name
+cc-student-id = Student ID
+cc-state = State
+cc-sessions = Sessions
+cc-as = As
+cc-code = Code
+cc-email = Email
+cc-account = Wameedh account
+cc-export-title = Certificates
+cc-export = Export
+cc-offline = Confirming waits until you’re back
+cc-making-pdfs = { $n } of { $all } PDFs ready
+cc-all-pdfs = Download all PDFs
+cc-view-to-confirm = To confirm { $n }
+cc-view-held = Held { $n }
+cc-view-confirmed = Confirmed { $n }
+cc-view-organisers = Organisers { $n }
+cc-n-certificates = { $n ->
+    [one] { $n } certificate
+   *[other] { $n } certificates
+}
+cc-no-organisers = No organiser certificates yet
+cc-no-organisers-body = They are made for the workshop’s team when its last session ends.
+cc-none-here = Nobody here
+cc-none = No certificates yet
+cc-none-until = They are made when the last session ends, on { $day }.
+cc-none-no-session = They are made when the last session ends. This workshop has no session with a date.
+cc-error = The certificates didn’t load
+cc-two-lines = Name on two lines
+cc-tick-all = Select everyone
+cc-confirm-n = Confirm { $n }
+cc-hold = Hold
+cc-confirm = Confirm
+cc-select = Select
+cc-pdf = Download PDF
+cc-changed = Changed since it was given. They still have the old version.
+cc-send-yourself = No account. Download the PDF and give it to them.
+cc-send-yourself-to = No account. Download the PDF and send it to { $email }.
+cc-withdraw = Withdraw
+cc-again = Send again
+cc-history = History
+cc-of = Certificate of { $name }
+cc-picture-failed = This certificate didn’t load. Error { $code }
+cc-has-account = Has an account
+cc-without-account = No account
+cc-full-name = Full name
+cc-needs-name = Write their name
+cc-needs-person = Choose someone
+cc-needs-role = Say what they did
+cc-needs-reason = Write a reason
+cc-bad-number = A student ID has 12 digits
+cc-bad-email = This email isn’t complete
+cc-own-role = What they did
+cc-line = Text on the certificate
+cc-line-help = Starts as the reason. Editing it leaves the reason as it is
+cc-already = { $name } already has a certificate for { $workshop }, as { $role }. Adding makes a second one.
+cc-not-added = { $name } wasn’t added. Try again. Error { $code }
+cc-withdraw-title = Withdraw { $name }’s certificate?
+cc-withdraw-line = The check page will say it is no longer valid. It can’t be given back.
+cc-tell = Tell them in Inbox
+cc-not-withdrawn = It wasn’t withdrawn. Try again. Error { $code }
+cc-done-confirmed = { $n ->
+    [one] { $n } certificate confirmed. Its person got a note in Inbox and can open it now.
+   *[other] { $n } certificates confirmed. Each person got a note in Inbox and can open theirs now.
+}
+cc-done-organisers = { $n ->
+    [one] { $n } organiser certificate confirmed. Its person got a note in Inbox and can open it now.
+   *[other] { $n } organiser certificates confirmed. Each person got a note in Inbox and can open theirs now.
+}
+cc-done-held = { $n ->
+    [one] { $n } certificate held. Nobody sees it until it is confirmed.
+   *[other] { $n } certificates held. Nobody sees them until they are confirmed.
+}
+cc-done-again = Sent again. { $name } has the new version.
+cc-done-withdrawn = { $name }’s certificate is withdrawn.
+cc-done-added = { $name } is in To confirm.
+cc-done-added-organisers = { $name } is in Organisers, to confirm.
+cc-not-confirmed = No certificate was confirmed. Nothing changed. Try again. Error { $code }
+cc-not-saved = That wasn’t saved. Nothing changed. Try again. Error { $code }
+cc-not-sent = It wasn’t sent again. They still have the old version. Error { $code }
+cc-pdf-failed = The PDF didn’t download. Try again. Error { $code }
+cc-pdfs-failed = The PDFs didn’t download. Try again. Error { $code }
+cc-role-attendee = Attendee
+cc-role-instructor = Instructor
+cc-role-teacher = Teacher
+cc-role-mentor = Mentor
+cc-role-organiser = Organiser
+cc-role-volunteer = Volunteer
+cc-role-speaker = Speaker
+cc-role-other = Something else
+
+# P4.06 My certificates, P4.07 The check page
+inbox-open-certificate = Open the certificate
+mc-copy = Copy the check link
+mc-copied = Link copied. Whoever opens it sees that the certificate is from Wameedh.
+mc-share = Share the check link
+mc-shows = The check page shows
+mc-shows-what = Your name and student ID, the workshop
+mc-offline = You’re offline. The PDF you downloaded still opens.
+mc-updated = Updated { $day }. Download it again for the new version.
+mc-error = Your certificates didn’t load
+mc-none = No certificates yet
+mc-none-body = You get one when a workshop you took part in ends.
+chk-title = Check a certificate
+chk-code = Code on the certificate
+chk-check = Check
+chk-from = Certificate { $code } is from Wameedh
+chk-workshop = Workshop
+chk-issued = Issued
+chk-unknown = No certificate has the code { $code }
+chk-unknown-body = Check the code on the paper, or email { $email }. Error C-404
+chk-withdrawn = Certificate { $code } was withdrawn
+chk-withdrawn-body = It is no longer valid. Questions: { $email }
+chk-error = The check page didn’t load

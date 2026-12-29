@@ -75,6 +75,7 @@ fn opens_label(lang: Lang, o: &Opens) -> String {
     let key = match o {
         Opens::Status(_) => "inbox-open-status",
         Opens::Answer { .. } => "inbox-open-answer",
+        Opens::Certificate(_) => "inbox-open-certificate",
         _ => "inbox-open-workshop",
     };
     t(lang, key, None)

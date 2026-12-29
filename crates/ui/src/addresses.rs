@@ -42,6 +42,8 @@ pub enum Place {
     /// Its groups and teams.
     Groups(String),
     CertificateDesign(String),
+    /// Its certificates to confirm (P4.02).
+    Certificates(String),
     /// A design from the list, the standard one, or a new one (P4.10).
     Design(String),
     StandardDesign,
@@ -64,6 +66,9 @@ pub enum Place {
     /// Your pictures and videos.
     MyPictures,
     MyLoans,
+    /// P4.06, and one of them.
+    MyCertificates,
+    MyCertificate(String),
     /// What the club has for projects, for members; and where the list is changed.
     Components,
     ComponentsManage,
@@ -155,11 +160,14 @@ impl Place {
             ["workshop-management", w, "coming"] => Place::Coming(id(w)?),
             ["workshop-management", w, "email"] => Place::EmailPeople(id(w)?),
             ["workshop-management", w, "certificate"] => Place::CertificateDesign(id(w)?),
+            ["workshop-management", w, "certificates"] => Place::Certificates(id(w)?),
             ["certificates", "standard"] => Place::StandardDesign,
             ["certificates", "new"] => Place::NewDesign,
             ["certificates", d] => Place::Design(id(d)?),
             ["me", "tickets"] => Place::Tickets,
             ["me", "loans"] => Place::MyLoans,
+            ["me", "certificates"] => Place::MyCertificates,
+            ["me", "certificates", c] => Place::MyCertificate(id(c)?),
             ["me", "pictures"] => Place::MyPictures,
             ["me", "pictures", p] => Place::MyPicture(id(p)?),
             ["me", "schedule"] => Place::MySchedule,
@@ -217,6 +225,7 @@ impl Place {
             Place::Results(id) => format!("/workshop-management/{id}/results"),
             Place::Groups(id) => format!("/workshop-management/{id}/groups"),
             Place::CertificateDesign(id) => format!("/workshop-management/{id}/certificate"),
+            Place::Certificates(id) => format!("/workshop-management/{id}/certificates"),
             Place::Design(id) => format!("/certificates/{id}"),
             Place::StandardDesign => "/certificates/standard".into(),
             Place::NewDesign => "/certificates/new".into(),
@@ -238,6 +247,8 @@ impl Place {
             Place::Loans => "/logistics/loans".into(),
             Place::Borrower(id) => format!("/logistics/borrower/{id}"),
             Place::MyLoans => "/me/loans".into(),
+            Place::MyCertificates => "/me/certificates".into(),
+            Place::MyCertificate(id) => format!("/me/certificates/{id}"),
             Place::Tickets => "/me/tickets".into(),
             Place::MyPictures => "/me/pictures".into(),
             Place::MyPicture(id) => format!("/me/pictures/{id}"),
@@ -277,6 +288,7 @@ impl Place {
             | Place::Coming(_)
             | Place::EmailPeople(_)
             | Place::CertificateDesign(_)
+            | Place::Certificates(_)
             | Place::WorkshopArchive => Some(Tool::WorkshopManagement),
             Place::Timetable(_) | Place::YearCalendar | Place::WhoIsFree => Some(Tool::Timetables),
             Place::Album(_)
@@ -308,6 +320,8 @@ impl Place {
                     | Place::Tickets
                     | Place::MyPictures
                     | Place::MyLoans
+                    | Place::MyCertificates
+                    | Place::MyCertificate(_)
                     | Place::MyPicture(_)
                     | Place::MySchedule
                     | Place::Note(_)
@@ -363,6 +377,7 @@ mod tests {
             Place::Coming(id()),
             Place::EmailPeople(id()),
             Place::CertificateDesign(id()),
+            Place::Certificates(id()),
             Place::Design(id()),
             Place::StandardDesign,
             Place::NewDesign,
@@ -384,6 +399,8 @@ mod tests {
             Place::StockSheet,
             Place::StockFile(id()),
             Place::MyLoans,
+            Place::MyCertificates,
+            Place::MyCertificate(id()),
             Place::Tickets,
             Place::MyPictures,
             Place::MyPicture(id()),

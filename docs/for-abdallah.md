@@ -79,11 +79,6 @@ In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is 
 | Activity | see who did what | |
 | Email people | write to a few people, with a file | |
 | Certificate designs | upload a design, place the name and the QR, try a font | |
-
-**With the next push** (I move these lines up then)
-
-| Try | What to press | Your change |
-|---|---|---|
 | Notifications in a browser | on app.wameedh.tech, in Settings, turn a switch off and on again: the browser asks, say yes. Then have someone send you a message | |
 | "I'll be there" from the notification | send a reminder now, answer from its buttons without opening the page | |
 | Notifications in the Windows app | leave it open, send yourself something from another account | |
@@ -97,9 +92,26 @@ In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is 
 | Shown on the public list | open an item, turn the switch on, then look at Club's public list | |
 | Your own week | My schedule, Change: add a subject from another group; open a class and take it out for good, then What I changed | |
 
+**With the next push** (I move these lines up then)
+
+| Try | What to press | Your change |
+|---|---|---|
+| A workshop's certificates open at once | the glitch you found: press Certificate design in a workshop, no detour by Media needed | |
+| Certificates to confirm | Workshop management, a finished workshop, Certificates: tick and untick, Hold one, confirm the others | |
+| Someone added by hand | Add someone, once with an account, once without | |
+| Your own certificates | Me, Certificates: Download PDF, Copy the check link, open that link signed out | |
+| The check page | scan the QR of a downloaded PDF with your phone; then app.wameedh.tech/verify and type a wrong code | |
+| An application's files | open an application that has a file, press its name | |
+| Your group and team | as an accepted member, open See status and the ticket | |
+| "Free on" in an application | open an application from someone whose timetable is in | |
+| Message the people ticked | Applications: tick a few, Message | |
+
 **Not tried by anyone yet with the real server:** the camera and the QR on a real phone, a result's email and an email to several people, a real file in Contacts, Secretary and a form's question, deleting an account. If one fails, send me the code it shows.
 
-# Where the build stands (26 Dec, morning)
+# Where the build stands (29 Dec)
+
+**29 Dec:** work stopped from 26 to 29 December because the weekly limit was reached. Certificates are written and in their checks. The Learning space's text editor, with a session's text and files, is finished. Club tickets are in their checks.
+
 
 **Live, with their database changes:** Applications, Results to send, Groups, Secretary, Timetables, Loans and the rest of Logistics. Ayoub's 25 loans came over intact, and the club has added 3 of its own since.
 
@@ -133,6 +145,10 @@ In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is 
 
 | Question | My choice until you say otherwise | Your answer |
 |---|---|---|
+| **Which address does a certificate's QR open?** You had decided wameedh.tech/verify. That site has no such page yet, and I can't change it from here, so a printed QR would lead nowhere | app.wameedh.tech/verify, which works now and stays working for good. When the site can send /verify there, I switch new certificates to the short address | |
+| Certificate numbers follow each other (W-2026-0142, then 0143): someone can go through them on the check page and read names and student IDs | kept, since you said the student ID isn't private. If you mind: a few random letters at the end of the number. Better decided before the first one is confirmed | |
+| Certificates to confirm: who is ticked at first? | whoever came at least once and missed nothing without a reason, everyone of the team, and whoever was added by hand. Nobody is ticked in Held | |
+| Someone added without an account | they get no message: the app asks you to download the PDF and send it. Emailing it from the app can come later | |
 | Media's "Specific people": also pick a title, as in Contacts? | not built | |
 | **A certificate design that isn't A4** (yours is 1920 × 1440, error F-422): keep A4 only, or place it by hand on the sheet? | A4 only, as now, with "Fit it inside A4" on the error. Details below | |
 | Making contact groups: only the app admin? | yes, only the app admin | |
@@ -400,6 +416,18 @@ Workshop management, a published workshop, "Workshop team".
 - Workshop team finds people with the app's usual search, the same as everywhere else, and "not saved" shows in the window you're in.
 - Pages that are still loading don't show the workshop's name yet: it isn't known.
 - Attendance's Export opens the same window as every other list: who, what appears, PDF or CSV.
+
+## To review: certificates, confirming, my certificates, the check page (P4.02, P4.04, P4.06, P4.07, 29 Dec): built, with the next push
+
+- **They make themselves** when a workshop's last session ends: one for each person accepted or let in at the door, one for each person of the team. Nobody sees theirs before someone confirms it.
+- **Where:** Workshop management, a workshop, Certificates. It needs the certificates power, for the whole club or for that workshop; seeing and confirming are separate.
+- **Beside each name:** the sessions they came to, with the reason of an absence, and the history of the certificate. Tick, then Confirm or Hold. Each confirmed person gets a note in Inbox that opens theirs.
+- **Organisers** have their own list, with what each one did. On a phone it is a row under the list, since the four words don't fit on one line.
+- **Withdraw** is the app admin's alone, with a reason for the log, and you choose whether the person is told. Withdrawn ones stay at the end of Confirmed.
+- **If a name is corrected after it was given,** the certificate says so and offers Send again.
+- **Download all PDFs** makes one ZIP; **Export** gives the list as PDF or CSV, as everywhere.
+- **Not here yet:** fitting a long name by hand, editing one person's certificate, the list of all certificates of the club, the small reveal the first time it opens. The columns Tasks and Sign-off come with the Learning space. Your three ideas (delete an element, colour picker, not A4) wait for your answers.
+- **Not tried yet:** a certificate drawn by the real server with a design on the real Drive.
 
 ## To review: certificate designs, built (P4.01, P4.10, 25 Dec)
 

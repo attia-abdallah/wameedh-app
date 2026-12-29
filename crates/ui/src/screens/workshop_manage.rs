@@ -158,6 +158,10 @@ pub fn WorkshopManage(
     #[prop(into)]
     sees_design: Signal<bool>,
     on_design: Callback<()>,
+    /// P4.02, with the power to see certificates.
+    #[prop(into)]
+    sees_certificates: Signal<bool>,
+    on_certificates: Callback<()>,
     on_edit: Callback<()>,
     on_retry: Callback<()>,
     on_back: Callback<()>,
@@ -210,6 +214,9 @@ pub fn WorkshopManage(
                     })}
                     {(w.answers && w.next.is_some()).then(|| view! {
                         <ListRow title=t(lang, "wc-title", None) end=RowEnd::Chevron on_click=on_coming />
+                    })}
+                    {sees_certificates.get().then(|| view! {
+                        <ListRow title=t(lang, "tool-certificates", None) end=RowEnd::Chevron on_click=on_certificates />
                     })}
                     {sees_design.get().then(|| view! {
                         <ListRow title=t(lang, "cd-title", None) end=RowEnd::Chevron on_click=on_design />
@@ -318,7 +325,7 @@ pub fn ManagePreview(state: String) -> impl IntoView {
         <WorkshopManage name=name state=now offline=Signal::stored(offline)
             loaded_at=Signal::stored(Some("09:40".to_string()))
             on_applications=nothing on_groups=nothing on_results=nothing on_check_in=nothing on_attendance=nothing on_message=nothing on_reminders=nothing on_coming=nothing on_team=nothing on_activity=nothing
-            sees_design=Signal::stored(state != "editonly") on_design=nothing on_edit=nothing on_retry=nothing on_back=nothing phone=!pc />
+            sees_design=Signal::stored(state != "editonly") on_design=nothing sees_certificates=Signal::stored(state != "editonly") on_certificates=nothing on_edit=nothing on_retry=nothing on_back=nothing phone=!pc />
     };
     if !pc {
         return screen.into_any();

@@ -263,6 +263,22 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
             <crate::screens::certificate_design::CertificateDesignPreview state=state />
         });
     }
+    // address: #cc-{full,one,held,confirmed,changed,withdraw,select,confirming,done,notconfirmed,pdfs,organisers,organisersdone,nobody,nothing,readonly,add,addno,addalready,loading,error,offline}[-ar|-fr][-day][-phone] | P4.02 Certificates to confirm, P4.04 Organiser certificates | Figma's Embedded Systems (106:774, 113:13047, 114:8093, 106:1299, 108:3312) | lang day phone
+    if let Some(state) = asked.state("#cc-", "full") {
+        return shown(view! {
+            <crate::screens::certificates_confirm_sample::Preview state=state />
+        });
+    }
+    // address: #mc-{full,list,updated,downloading,notdownloaded,copied,none,loading,error,offline}[-ar|-fr][-day][-phone] | P4.06 My certificates | Figma's two (114:7024, 108:3009) | lang day phone
+    if let Some(state) = asked.state("#mc-", "full") {
+        return shown(
+            view! { <crate::screens::my_certificates::MyCertificatesPreview state=state /> },
+        );
+    }
+    // address: #check-{full,owndesign,ask,unknown,withdrawn,loading,error}[-ar|-fr][-day][-phone] | P4.07 The check page | Figma's certificate (104:4623, 113:17699) | lang day phone
+    if let Some(state) = asked.state("#check-", "full") {
+        return shown(view! { <crate::screens::check_page::CheckPreview state=state /> });
+    }
     // address: #certs-{designs,first,long,readonly,loading,error,offline}[-ar|-fr][-day][-phone] | P4.10 Certificates, designs | Figma's list (124:22427) | lang day phone
     if let Some(state) = asked.state("#certs-", "designs") {
         return shown(view! {

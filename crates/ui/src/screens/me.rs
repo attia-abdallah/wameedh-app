@@ -49,6 +49,10 @@ pub fn Me(
     #[prop(into)]
     pictures: Signal<Option<String>>,
     on_pictures: Callback<()>,
+    /// "2 certificates" of theirs (P4.06).
+    #[prop(into)]
+    certificates: Signal<Option<String>>,
+    on_certificates: Callback<()>,
     /// "3 loans" from the club (P9.09); no row while there are none.
     #[prop(into)]
     loans: Signal<Option<String>>,
@@ -165,7 +169,8 @@ pub fn Me(
                     <ListCard>
                         <ListRow title=tr("me-tickets") caption=tickets_line end=RowEnd::Chevron on_click=on_tickets />
                         <ListRow title=tr("sch-title") end=RowEnd::Chevron on_click=on_schedule />
-                        <ListRow title=tr("me-certificates") caption=none_yet end=RowEnd::Chevron on_click=nothing />
+                        <ListRow title=tr("me-certificates") caption=Signal::derive(move || certificates.get().unwrap_or_else(|| none_yet.get()))
+                            end=RowEnd::Chevron on_click=on_certificates />
                         {move || member().then(|| view! {
                             <ListRow title=tr("me-attended") caption=none_yet end=RowEnd::Chevron on_click=nothing />
                         })}

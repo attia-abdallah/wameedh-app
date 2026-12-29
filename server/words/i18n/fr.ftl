@@ -14,6 +14,12 @@ inbox-stars = { $n ->
 }
 inbox-stars-body = Tout le monde les voit sur ton profil public.
 inbox-ticket = Ton ticket pour { $workshop }
+inbox-certificate = Ton certificat pour { $workshop } est prêt
+inbox-certificate-body = Ouvre-le, télécharge le PDF ou partage le lien qui le vérifie.
+inbox-certificate-again = Ton certificat pour { $workshop } a été mis à jour
+inbox-certificate-again-body = Télécharge-le à nouveau pour avoir la nouvelle version.
+inbox-certificate-withdrawn = Ton certificat pour { $workshop } a été retiré
+inbox-certificate-withdrawn-body = Il n’est plus valide. Des questions : wameedh.sc@gmail.com
 inbox-handover = Passation { $year }
 inbox-handover-on = Passation le { $day }
 inbox-handover-body = Les titres et leurs pouvoirs passent aux nouvelles personnes ce jour-là.

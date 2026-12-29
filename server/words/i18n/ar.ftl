@@ -16,6 +16,12 @@ inbox-stars = { $n ->
 }
 inbox-stars-body = يراها الجميع في ملفك العام.
 inbox-ticket = تذكرتك في { $workshop }
+inbox-certificate = شهادتك في { $workshop } جاهزة
+inbox-certificate-body = افتحها، أو نزّل ملف PDF، أو شارك رابط التحقق منها.
+inbox-certificate-again = تم تحديث شهادتك في { $workshop }
+inbox-certificate-again-body = نزّلها من جديد للحصول على النسخة الجديدة.
+inbox-certificate-withdrawn = سُحبت شهادتك في { $workshop }
+inbox-certificate-withdrawn-body = لم تعد صالحة. للأسئلة: wameedh.sc@gmail.com
 inbox-handover = تسليم المهام { $year }
 inbox-handover-on = تسليم المهام يوم { $day }
 inbox-handover-body = تنتقل الألقاب وصلاحياتها إلى أصحابها الجدد في ذلك اليوم.

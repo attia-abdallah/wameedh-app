@@ -4089,3 +4089,157 @@ own-answer = Réponse
 own-choices = Choix
 own-choice-n = Choix { $n }
 own-choice-add = Ajouter un choix
+
+# P4.02, P4.04: a workshop's certificates to confirm
+cc-title = Certificats à confirmer
+cc-organisers-title = Certificats des organisateurs
+cc-organisers = Organisateurs
+cc-made = { $n ->
+    [one] { $n } créé le { $day }
+   *[other] { $n } créés le { $day }
+}
+cc-came = { $n } sur { $all }
+cc-n-justified = { $n ->
+    [one] { $n } justifiée
+   *[other] { $n } justifiées
+}
+cc-n-absent = { $n ->
+    [one] { $n } absence
+   *[other] { $n } absences
+}
+cc-sessions-of = Séances : { $n }
+cc-is-to-confirm = À confirmer
+cc-is-held = En attente
+cc-is-confirmed = Confirmé
+cc-is-withdrawn = Retiré
+cc-justified-why = Justifiée : { $reason }
+cc-not-marked = Non pointée
+cc-made-auto = Créé par l’app
+cc-added = Ajouté à la main
+cc-added-by = Ajouté par { $name }
+cc-name-checked = Nom
+cc-name-matches = Le même que le profil
+cc-name-differs = Le profil dit { $name }
+cc-confirmed = Confirmé
+cc-confirmed-by = Confirmé par { $name }
+cc-held = Mis en attente
+cc-held-by = Mis en attente par { $name }
+cc-withdrawn = Retiré
+cc-withdrawn-by = Retiré par { $name }
+cc-put-back = Remis à confirmer
+cc-put-back-by = Remis à confirmer par { $name }
+cc-reason = Raison, pour le journal
+cc-name = Nom
+cc-student-id = Numéro d’étudiant
+cc-state = État
+cc-sessions = Séances
+cc-as = En tant que
+cc-code = Code
+cc-email = E-mail
+cc-account = Compte Wameedh
+cc-export-title = Certificats
+cc-export = Exporter
+cc-offline = La confirmation attend ton retour en ligne
+cc-making-pdfs = { $n } PDF prêts sur { $all }
+cc-all-pdfs = Télécharger tous les PDF
+cc-view-to-confirm = À confirmer { $n }
+cc-view-held = En attente { $n }
+cc-view-confirmed = Confirmés { $n }
+cc-view-organisers = Organisateurs { $n }
+cc-n-certificates = { $n ->
+    [one] { $n } certificat
+   *[other] { $n } certificats
+}
+cc-no-organisers = Pas encore de certificats d’organisateurs
+cc-no-organisers-body = Ils sont créés pour l’équipe de l’atelier à la fin de la dernière séance.
+cc-none-here = Personne ici
+cc-none = Pas encore de certificats
+cc-none-until = Ils sont créés à la fin de la dernière séance, le { $day }.
+cc-none-no-session = Ils sont créés à la fin de la dernière séance. Cet atelier n’a aucune séance datée.
+cc-error = Les certificats n’ont pas chargé
+cc-two-lines = Nom sur deux lignes
+cc-tick-all = Tout sélectionner
+cc-confirm-n = En confirmer { $n }
+cc-hold = Mettre en attente
+cc-confirm = Confirmer
+cc-select = Sélectionner
+cc-pdf = Télécharger le PDF
+cc-changed = Modifié depuis son envoi. Cette personne a encore l’ancienne version.
+cc-send-yourself = Pas de compte. Télécharge le PDF et transmets-le.
+cc-send-yourself-to = Pas de compte. Télécharge le PDF et envoie-le à { $email }.
+cc-withdraw = Retirer
+cc-again = Renvoyer
+cc-history = Historique
+cc-of = Certificat de { $name }
+cc-picture-failed = Ce certificat n’a pas chargé. Erreur { $code }
+cc-has-account = A un compte
+cc-without-account = Pas de compte
+cc-full-name = Nom complet
+cc-needs-name = Écris son nom
+cc-needs-person = Choisis quelqu’un
+cc-needs-role = Dis ce que cette personne a fait
+cc-needs-reason = Écris une raison
+cc-bad-number = Un numéro d’étudiant a 12 chiffres
+cc-bad-email = Cet e-mail est incomplet
+cc-own-role = Ce que cette personne a fait
+cc-line = Texte sur le certificat
+cc-line-help = Reprend la raison au départ. Le modifier ne change pas la raison
+cc-already = { $name } a déjà un certificat pour { $workshop }, en tant que { $role }. L’ajout en crée un deuxième.
+cc-not-added = { $name } n’a pas été ajouté. Réessaie. Erreur { $code }
+cc-withdraw-title = Retirer le certificat de { $name } ?
+cc-withdraw-line = La page de vérification dira qu’il n’est plus valide. Il ne pourra pas être rendu.
+cc-tell = Prévenir dans la boîte de réception
+cc-not-withdrawn = Il n’a pas été retiré. Réessaie. Erreur { $code }
+cc-done-confirmed = { $n ->
+    [one] { $n } certificat confirmé. Sa personne a reçu une note et peut l’ouvrir.
+   *[other] { $n } certificats confirmés. Chaque personne a reçu une note et peut ouvrir le sien.
+}
+cc-done-organisers = { $n ->
+    [one] { $n } certificat d’organisateur confirmé. Sa personne a reçu une note et peut l’ouvrir.
+   *[other] { $n } certificats d’organisateurs confirmés. Chaque personne a reçu une note et peut ouvrir le sien.
+}
+cc-done-held = { $n ->
+    [one] { $n } certificat mis en attente. Personne ne le voit avant sa confirmation.
+   *[other] { $n } certificats mis en attente. Personne ne les voit avant leur confirmation.
+}
+cc-done-again = Renvoyé. { $name } a la nouvelle version.
+cc-done-withdrawn = Le certificat de { $name } est retiré.
+cc-done-added = { $name } est dans À confirmer.
+cc-done-added-organisers = { $name } est dans Organisateurs, à confirmer.
+cc-not-confirmed = Aucun certificat n’a été confirmé. Rien n’a changé. Réessaie. Erreur { $code }
+cc-not-saved = Ce n’est pas enregistré. Rien n’a changé. Réessaie. Erreur { $code }
+cc-not-sent = Il n’a pas été renvoyé. Cette personne a encore l’ancienne version. Erreur { $code }
+cc-pdf-failed = Le PDF ne s’est pas téléchargé. Réessaie. Erreur { $code }
+cc-pdfs-failed = Les PDF ne se sont pas téléchargés. Réessaie. Erreur { $code }
+cc-role-attendee = Participation
+cc-role-instructor = Formation
+cc-role-teacher = Enseignement
+cc-role-mentor = Mentorat
+cc-role-organiser = Organisation
+cc-role-volunteer = Bénévolat
+cc-role-speaker = Conférence
+cc-role-other = Autre chose
+
+# P4.06 My certificates, P4.07 The check page
+inbox-open-certificate = Ouvrir le certificat
+mc-copy = Copier le lien de vérification
+mc-copied = Lien copié. Toute personne qui l’ouvre voit que le certificat vient de Wameedh.
+mc-share = Partager le lien de vérification
+mc-shows = La page de vérification montre
+mc-shows-what = Ton nom et ton numéro d’étudiant, l’atelier
+mc-offline = Tu es hors ligne. Le PDF déjà téléchargé s’ouvre toujours.
+mc-updated = Mis à jour le { $day }. Télécharge-le à nouveau pour avoir la nouvelle version.
+mc-error = Tes certificats n’ont pas chargé
+mc-none = Pas encore de certificats
+mc-none-body = Tu en reçois un à la fin d’un atelier auquel tu as participé.
+chk-title = Vérifier un certificat
+chk-code = Code sur le certificat
+chk-check = Vérifier
+chk-from = Le certificat { $code } vient de Wameedh
+chk-workshop = Atelier
+chk-issued = Délivré
+chk-unknown = Aucun certificat n’a le code { $code }
+chk-unknown-body = Vérifie le code sur le papier, ou écris à { $email }. Erreur C-404
+chk-withdrawn = Le certificat { $code } a été retiré
+chk-withdrawn-body = Il n’est plus valide. Des questions : { $email }
+chk-error = La page de vérification n’a pas chargé

@@ -81,6 +81,8 @@ pub enum Opens {
         workshop: String,
         session: String,
     },
+    /// One of the reader's own certificates (P4.06).
+    Certificate(String),
     /// A part of a draft that is theirs to fill.
     Part {
         workshop: String,
@@ -194,6 +196,29 @@ pub fn said(lang: Lang, n: &Note) -> Said {
             );
             s.body = text(tr(&format!("wm-missing-{part}")));
             s.opens = workshop.map(|workshop| Opens::Part { workshop, part });
+        }
+        "certificate" | "certificate_again" => {
+            let again = n.kind == "certificate_again";
+            let about = args([("workshop", n.text("name").unwrap_or_default())]);
+            s.title = with(
+                if again {
+                    "inbox-certificate-again"
+                } else {
+                    "inbox-certificate"
+                },
+                about,
+            );
+            s.body = text(tr(if again {
+                "inbox-certificate-again-body"
+            } else {
+                "inbox-certificate-body"
+            }));
+            s.opens = n.text("certificate").map(Opens::Certificate);
+        }
+        "certificate_withdrawn" => {
+            let about = args([("workshop", n.text("name").unwrap_or_default())]);
+            s.title = with("inbox-certificate-withdrawn", about);
+            s.body = text(tr("inbox-certificate-withdrawn-body"));
         }
         "handover_set" => {
             s.title = match day {

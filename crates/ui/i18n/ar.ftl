@@ -4129,3 +4129,164 @@ own-answer = الإجابة
 own-choices = الاختيارات
 own-choice-n = الاختيار { $n }
 own-choice-add = أضف اختيارًا
+
+# P4.02, P4.04: a workshop's certificates to confirm
+cc-title = شهادات للتأكيد
+cc-organisers-title = شهادات المنظمين
+cc-organisers = المنظمون
+cc-made = أُنشئت { $n } يوم { $day }
+cc-came = { $n } من { $all }
+cc-n-justified = { $n } بعذر
+cc-n-absent = { $n } غياب
+cc-sessions-of = الحصص { $n }
+cc-is-to-confirm = للتأكيد
+cc-is-held = معلّقة
+cc-is-confirmed = مؤكدة
+cc-is-withdrawn = مسحوبة
+cc-justified-why = بعذر: { $reason }
+cc-not-marked = لم يُسجَّل
+cc-made-auto = أنشأها التطبيق
+cc-added = أضيفت يدويًا
+cc-added-by = أضافها { $name }
+cc-name-checked = الاسم
+cc-name-matches = كما في الملف الشخصي
+cc-name-differs = في الملف الشخصي { $name }
+cc-confirmed = تأكدت
+cc-confirmed-by = أكدها { $name }
+cc-held = عُلّقت
+cc-held-by = علّقها { $name }
+cc-withdrawn = سُحبت
+cc-withdrawn-by = سحبها { $name }
+cc-put-back = أعيدت للتأكيد
+cc-put-back-by = أعادها للتأكيد { $name }
+cc-reason = السبب، للسجل
+cc-name = الاسم
+cc-student-id = رقم الطالب
+cc-state = الحالة
+cc-sessions = الحصص
+cc-as = بصفة
+cc-code = الرمز
+cc-email = البريد الإلكتروني
+cc-account = حساب وميض
+cc-export-title = الشهادات
+cc-export = تصدير
+cc-offline = التأكيد ينتظر عودة الاتصال
+cc-making-pdfs = { $n } من { $all } ملفات PDF جاهزة
+cc-all-pdfs = تنزيل كل ملفات PDF
+cc-view-to-confirm = للتأكيد { $n }
+cc-view-held = معلّقة { $n }
+cc-view-confirmed = مؤكدة { $n }
+cc-view-organisers = المنظمون { $n }
+cc-n-certificates = { $n ->
+    [zero] لا شهادات
+    [one] شهادة واحدة
+    [two] شهادتان
+    [few] { $n } شهادات
+    [many] { $n } شهادة
+   *[other] { $n } شهادة
+}
+cc-no-organisers = لا شهادات للمنظمين بعد
+cc-no-organisers-body = تُنشأ لفريق الورشة عند انتهاء آخر حصة.
+cc-none-here = لا أحد هنا
+cc-none = لا شهادات بعد
+cc-none-until = تُنشأ عند انتهاء آخر حصة، يوم { $day }.
+cc-none-no-session = تُنشأ عند انتهاء آخر حصة. لا حصة بتاريخ في هذه الورشة.
+cc-error = لم تُحمَّل الشهادات
+cc-two-lines = الاسم على سطرين
+cc-tick-all = تحديد الكل
+cc-confirm-n = تأكيد { $n }
+cc-hold = تعليق
+cc-confirm = تأكيد
+cc-select = تحديد
+cc-pdf = تنزيل PDF
+cc-changed = تغيّرت منذ تسليمها. ما زالت النسخة القديمة عند صاحبها.
+cc-send-yourself = لا حساب. نزّل ملف PDF وسلّمه.
+cc-send-yourself-to = لا حساب. نزّل ملف PDF وأرسله إلى { $email }.
+cc-withdraw = سحب
+cc-again = إرسال من جديد
+cc-history = السجل
+cc-of = شهادة { $name }
+cc-picture-failed = لم تُحمَّل هذه الشهادة. الخطأ { $code }
+cc-has-account = لديه حساب
+cc-without-account = دون حساب
+cc-full-name = الاسم الكامل
+cc-needs-name = اكتب الاسم
+cc-needs-person = اختر شخصًا
+cc-needs-role = حدّد الصفة
+cc-needs-reason = اكتب سببًا
+cc-bad-number = رقم الطالب 12 رقمًا
+cc-bad-email = هذا البريد غير مكتمل
+cc-own-role = الصفة
+cc-line = النص على الشهادة
+cc-line-help = يبدأ مثل السبب. تعديله لا يغيّر السبب
+cc-already = لدى { $name } شهادة من { $workshop } بصفة { $role }. الإضافة تنشئ شهادة ثانية.
+cc-not-added = لم تتم إضافة { $name }. حاول من جديد. الخطأ { $code }
+cc-withdraw-title = سحب شهادة { $name }؟
+cc-withdraw-line = ستقول صفحة التحقق إنها لم تعد صالحة. لا يمكن إعادتها.
+cc-tell = إبلاغ صاحبها في الوارد
+cc-not-withdrawn = لم تُسحب. حاول من جديد. الخطأ { $code }
+cc-done-confirmed = { $n ->
+    [zero] لم يتغير شيء.
+    [one] تأكدت شهادة واحدة. وصل إشعار إلى صاحبها ويمكنه فتحها الآن.
+    [two] تأكدت شهادتان. وصل إشعار إلى صاحبيهما ويمكنهما فتحهما الآن.
+    [few] تأكدت { $n } شهادات. وصل إشعار إلى كل صاحب شهادة ويمكنه فتحها الآن.
+    [many] تأكدت { $n } شهادة. وصل إشعار إلى كل صاحب شهادة ويمكنه فتحها الآن.
+   *[other] تأكدت { $n } شهادة. وصل إشعار إلى كل صاحب شهادة ويمكنه فتحها الآن.
+}
+cc-done-organisers = { $n ->
+    [zero] لم يتغير شيء.
+    [one] تأكدت شهادة منظم واحدة. وصل إشعار إلى صاحبها ويمكنه فتحها الآن.
+    [two] تأكدت شهادتان لمنظمين. وصل إشعار إلى صاحبيهما ويمكنهما فتحهما الآن.
+    [few] تأكدت { $n } شهادات للمنظمين. وصل إشعار إلى كل صاحب شهادة ويمكنه فتحها الآن.
+    [many] تأكدت { $n } شهادة للمنظمين. وصل إشعار إلى كل صاحب شهادة ويمكنه فتحها الآن.
+   *[other] تأكدت { $n } شهادة للمنظمين. وصل إشعار إلى كل صاحب شهادة ويمكنه فتحها الآن.
+}
+cc-done-held = { $n ->
+    [zero] لم يتغير شيء.
+    [one] عُلّقت شهادة واحدة. لا يراها أحد حتى تُؤكَّد.
+    [two] عُلّقت شهادتان. لا يراهما أحد حتى تُؤكَّدا.
+    [few] عُلّقت { $n } شهادات. لا يراها أحد حتى تُؤكَّد.
+    [many] عُلّقت { $n } شهادة. لا يراها أحد حتى تُؤكَّد.
+   *[other] عُلّقت { $n } شهادة. لا يراها أحد حتى تُؤكَّد.
+}
+cc-done-again = أُرسلت من جديد. النسخة الجديدة عند { $name }.
+cc-done-withdrawn = سُحبت شهادة { $name }.
+cc-done-added = أضيف { $name } إلى قائمة التأكيد.
+cc-done-added-organisers = أضيف { $name } إلى المنظمين، للتأكيد.
+cc-not-confirmed = لم تُؤكَّد أي شهادة. لم يتغير شيء. حاول من جديد. الخطأ { $code }
+cc-not-saved = لم يُحفظ ذلك. لم يتغير شيء. حاول من جديد. الخطأ { $code }
+cc-not-sent = لم تُرسل من جديد. ما زالت النسخة القديمة عند صاحبها. الخطأ { $code }
+cc-pdf-failed = لم يُنزَّل ملف PDF. حاول من جديد. الخطأ { $code }
+cc-pdfs-failed = لم تُنزَّل ملفات PDF. حاول من جديد. الخطأ { $code }
+cc-role-attendee = مشارك
+cc-role-instructor = مدرّب
+cc-role-teacher = أستاذ
+cc-role-mentor = مرشد
+cc-role-organiser = منظم
+cc-role-volunteer = متطوع
+cc-role-speaker = متحدث
+cc-role-other = صفة أخرى
+
+# P4.06 My certificates, P4.07 The check page
+inbox-open-certificate = فتح الشهادة
+mc-copy = نسخ رابط التحقق
+mc-copied = نُسخ الرابط. من يفتحه يرى أن الشهادة من وميض.
+mc-share = مشاركة رابط التحقق
+mc-shows = تعرض صفحة التحقق
+mc-shows-what = اسمك ورقم الطالب، والورشة
+mc-offline = أنت دون اتصال. ملف PDF الذي نزّلته ما زال يُفتح.
+mc-updated = حُدّثت يوم { $day }. نزّلها من جديد للحصول على النسخة الجديدة.
+mc-error = لم تُحمَّل شهاداتك
+mc-none = لا شهادات بعد
+mc-none-body = تصلك شهادة عند انتهاء ورشة شاركت فيها.
+chk-title = التحقق من شهادة
+chk-code = الرمز على الشهادة
+chk-check = تحقق
+chk-from = الشهادة { $code } من وميض
+chk-workshop = الورشة
+chk-issued = صدرت
+chk-unknown = لا توجد شهادة بالرمز { $code }
+chk-unknown-body = تحقق من الرمز على الورقة، أو راسل { $email }. الخطأ C-404
+chk-withdrawn = سُحبت الشهادة { $code }
+chk-withdrawn-body = لم تعد صالحة. للأسئلة: { $email }
+chk-error = لم تُحمَّل صفحة التحقق

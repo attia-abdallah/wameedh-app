@@ -150,7 +150,7 @@ fn run_dress(r: &Run, fonts: &[Font]) -> String {
 
 /// The QR as squares of ink with nothing behind (R41).
 fn qr(code: &str, ink: &str) -> AnyView {
-    let link = format!("https://wameedh.tech/verify/{code}");
+    let link = wameedh_words::certificate::check_link(&code);
     let Some((wide, path)) = qr_path(&link) else {
         return ().into_any();
     };

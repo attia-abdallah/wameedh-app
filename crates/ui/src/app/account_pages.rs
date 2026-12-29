@@ -1,5 +1,6 @@
 //! The reader's own account: Me, the profile, signing up and in, Settings, deleting it.
 
+use super::my_certificates;
 use super::my_loans;
 use super::my_pictures;
 use super::push;
@@ -37,7 +38,7 @@ pub fn start(
     settings: settings::Section,
     my_pictures: my_pictures::Section,
     schedule: schedule::Section,
-    my_loans: my_loans::Section,
+    (my_loans, my_certificates): (my_loans::Section, my_certificates::Section),
     push: push::Section,
 ) -> Section {
     let Nav {
@@ -186,6 +187,7 @@ pub fn start(
                     | Route::MyPictures
                     | Route::MySchedule
                     | Route::MyLoans
+                    | Route::MyCertificates
                     | Route::Search
             )
         {
@@ -630,7 +632,7 @@ pub fn start(
         view! {
             <Me phone=phone inbox=nav.inbox on_inbox=nav.to_inbox on_log_in=to_log_in on_create=to_create
                 on_finish=Callback::new(move |_| open_profile()) on_edit=edit_from_me on_settings=open_settings offline=offline
-                on_tickets=open_tickets on_schedule=schedule.open pictures=my_pictures.line on_pictures=my_pictures.open loans=my_loans.line on_loans=my_loans.open on_card=Callback::new(move |_| route.set(Route::MemberCard))>
+                on_tickets=open_tickets on_schedule=schedule.open pictures=my_pictures.line on_pictures=my_pictures.open certificates=my_certificates.line on_certificates=my_certificates.open loans=my_loans.line on_loans=my_loans.open on_card=Callback::new(move |_| route.set(Route::MemberCard))>
                 {card.then(|| view! { <crate::screens::shell::HomeScreenCard /> })}
             </Me>
         }

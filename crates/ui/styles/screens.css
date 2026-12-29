@@ -3247,3 +3247,61 @@ button.cp-line:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .lg-phone .cp-line .cp-photo { inline-size: 48px; block-size: 48px; }
 .cp-switch { display: flex; }
 .cp .cp-switch .lg-layout { margin: 0; }
+
+/* P4.02 (106:774): the people 576 wide with their sessions, the bar under them; beside, one
+   person's certificate and what they did. No line between the two. */
+.cc-list { inline-size: 640px; gap: var(--space-12); padding: 28px var(--space-32) var(--space-24); border-inline-end: 0; }
+.cc .apl-top + .apl-sub { margin: 0; }
+.cc-list > .apl-actions > .btn-quiet:first-child, .cc-first { margin-inline-start: calc(-1 * var(--space-20)); }
+.cc-head { display: flex; align-items: center; min-block-size: 44px; border-block-end: 1px solid var(--hairline); color: var(--muted); }
+.cc-head > .check { flex: none; margin-inline-start: var(--space-16); }
+.cc-head-name { flex: 1; padding-inline-start: var(--space-12); }
+.cc-head > .cc-head-name:first-child { padding-inline-start: var(--space-16); }
+.cc-col { flex: none; inline-size: 200px; color: var(--copy); }
+.cc-head > .cc-col { color: var(--muted); padding-inline-end: var(--space-16); }
+.cc-no-tick { flex: none; inline-size: 48px; margin-inline-start: var(--space-16); }
+.cc-row .row-text { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.cc-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); padding: var(--space-12) var(--space-16); border-radius: var(--radius-card); background: var(--raised); color: var(--ink); }
+.cc-bar-end { display: flex; gap: var(--space-8); }
+.cc-paper { inline-size: 360px; max-inline-size: 100%; }
+.cc-pane-wide .cc-paper { inline-size: 560px; }
+.ct-phone .cc-paper { inline-size: 100%; }
+.cc-pane h3 { margin: var(--space-16) 0 0; color: var(--ink); }
+.cc .ct-page h3 { margin: var(--space-12) 0 0; color: var(--ink); }
+.cc-facts { margin: 0; }
+.cc-fact { display: flex; justify-content: space-between; gap: var(--space-16); padding: var(--space-16); }
+.cc-fact + .cc-fact { border-block-start: 1px solid var(--hairline); }
+.cc-fact dt { color: var(--ink); }
+.cc-fact dd { margin: 0; color: var(--copy); text-align: end; min-inline-size: 0; overflow-wrap: anywhere; }
+.cc-paper-waits { background: var(--raised); }
+.cc-paper-none { display: flex; align-items: center; justify-content: center; margin: 0; box-sizing: border-box; padding: var(--space-16); text-align: center; background: var(--raised); color: var(--copy); }
+
+/* P4.06 (114:7024): the list 356 wide, the certificate 620 beside it; no line between. */
+.mc-list { inline-size: 420px; gap: var(--space-12); padding: 28px var(--space-32) var(--space-24); border-inline-end: 0; }
+.mc-paper { inline-size: 100%; max-inline-size: 620px; }
+.mc-month { margin: 0; color: var(--copy); }
+.mc-shows { display: flex; flex-direction: column; gap: var(--space-4); }
+.mc-shows p { margin: 0; }
+.mc-shows p:first-child { color: var(--copy); }
+.mc-shows p:last-child { color: var(--ink); }
+
+/* P4.07 (104:4623, 113:17699): the lockup, then what the code says; 520 wide on a PC, the
+   form and what went wrong in the middle. */
+.chk { flex: 1; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-12); inline-size: 100%; padding: var(--space-12) var(--space-16) var(--space-40); background: var(--page); color: var(--ink); }
+.chk-logo { align-self: flex-start; display: flex; align-items: center; min-block-size: 48px; }
+.chk-logo .lockup { block-size: 27px; inline-size: auto; }
+.chk-main { display: flex; flex-direction: column; }
+.chk h1, .chk p { margin: 0; overflow-wrap: anywhere; }
+.chk-found, .chk-said, .chk-ask { display: flex; flex-direction: column; gap: var(--space-12); }
+.chk-ask { gap: var(--space-16); }
+.chk-from { display: flex; align-items: center; gap: var(--space-8); }
+.chk-line { color: var(--copy); }
+.chk-line a { color: var(--ink); text-decoration: underline; text-underline-position: from-font; }
+.chk-paper { display: none; }
+@media (min-width: 840px) {
+  .chk { padding: var(--space-12) 80px var(--space-48); gap: var(--space-32); }
+  .chk-found { inline-size: 520px; }
+  .chk-paper { display: block; margin-block-start: var(--space-4); }
+  .chk-name { font-size: 48px; line-height: 56px; }
+  .chk-said, .chk-ask { inline-size: 560px; max-inline-size: 100%; margin-inline: auto; margin-block-start: var(--space-24); }
+}

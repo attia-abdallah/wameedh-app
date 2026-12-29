@@ -90,7 +90,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
     } = all.editor;
     let (applications, managed, results, groups) =
         (all.applications, all.managed, all.results, all.groups);
-    let certificates = all.certificates;
+    let (certificates, confirming) = (all.certificates, all.confirming);
     let door = all.door;
     let (messages, reminders, team) = (all.messages, all.reminders, all.team);
     let (activity, emails, coming) = (all.activity, all.emails, all.coming);
@@ -129,6 +129,11 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
             Route::MemberCard => Place::Card,
             Route::Tickets => Place::Tickets,
             Route::MyLoans => Place::MyLoans,
+            Route::MyCertificates => all
+                .my_certificates
+                .picked
+                .get()
+                .map_or(Place::MyCertificates, Place::MyCertificate),
             Route::MyPictures => pi.open.get().map_or(Place::MyPictures, Place::MyPicture),
             Route::MySchedule => Place::MySchedule,
             Route::Inbox => match inbox.open.get() {
@@ -196,6 +201,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                 .filter(|_| !door.from_list.get())
                                 .map(at_door)
                         })
+                        .or_else(|| confirming.open.get().map(Place::Certificates))
                         .or_else(|| messages.open.get().map(Place::Message))
                         .or_else(|| reminders.open.get().map(Place::Reminders))
                         .or_else(|| team.open.get().map(Place::Team))
@@ -276,6 +282,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                 (&place, Place::at(&now)),
                 (Place::Picture(_), Some(Place::Picture(_)))
                     | (Place::MyPicture(_), Some(Place::MyPicture(_)))
+                    | (Place::MyCertificate(_), Some(Place::MyCertificate(_)))
             );
         write_address(&path, !(same || arriving.get_value()));
     });
@@ -394,6 +401,9 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                 if !matches!(place, Place::Message(_)) {
                                     messages.open_for.run(None);
                                 }
+                                if !matches!(place, Place::Certificates(_)) {
+                                    confirming.open_for.run(None);
+                                }
                                 if !matches!(place, Place::Team(_)) {
                                     team.open_for.run(None);
                                 }
@@ -431,6 +441,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                         | Place::Coming(_)
                                         | Place::EmailPeople(_)
                                         | Place::CertificateDesign(_)
+                                        | Place::Certificates(_)
                                         | Place::Managed(_)
                                 ) {
                                     managed.open_for.run(None);
@@ -544,6 +555,10 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                         managed.open_for.run(Some((id.clone(), String::new())));
                                         certificates.open_for.run(Some(About::Workshop(id)));
                                     }
+                                    Place::Certificates(id) => {
+                                        managed.open_for.run(Some((id.clone(), String::new())));
+                                        confirming.open_for.run(Some(id));
+                                    }
                                     Place::Design(id) => {
                                         certificates.open_for.run(Some(About::Design(id)));
                                     }
@@ -555,6 +570,10 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                     }
                                     Place::Tickets => open_tickets.run(()),
                                     Place::MyLoans => all.my_loans.open.run(()),
+                                    Place::MyCertificates => all.my_certificates.open.run(()),
+                                    Place::MyCertificate(id) => {
+                                        all.my_certificates.open_one.run(id)
+                                    }
                                     Place::MyPictures => my_pictures.open.run(()),
                                     Place::MyPicture(id) => my_pictures.open_one.run(id),
                                     Place::MySchedule => schedule.open.run(()),
@@ -599,6 +618,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                 all.reminders.answer.run(session);
                 return;
             }
+            Opens::Certificate(id) => (Place::MyCertificate(id), None),
             Opens::Part { workshop, part } => (Place::Draft(workshop), Some(part)),
         };
         if web {

@@ -14,6 +14,7 @@ mod audit;
 mod certificates;
 mod club;
 mod coming;
+mod confirming;
 mod contacts;
 mod door;
 mod editor;
@@ -29,6 +30,7 @@ mod manage;
 mod managed;
 mod media;
 mod messages;
+mod my_certificates;
 mod my_loans;
 mod my_pictures;
 mod nav;
@@ -50,6 +52,7 @@ mod workshops;
 mod years;
 
 use crate::prefs::{self, Theme};
+use crate::screens::check_page;
 use crate::screens::first_opening::FirstOpening;
 use crate::screens::launch::Launch;
 use crate::screens::media_export::MediaExport;
@@ -74,6 +77,7 @@ struct Sections {
     results: results::Section,
     groups: groups::Section,
     certificates: certificates::Section,
+    confirming: confirming::Section,
     door: door::Section,
     messages: messages::Section,
     reminders: reminders::Section,
@@ -90,6 +94,7 @@ struct Sections {
     settings: settings::Section,
     media: media::Section,
     my_pictures: my_pictures::Section,
+    my_certificates: my_certificates::Section,
     my_loans: my_loans::Section,
     editor: editor::Section,
     powers: powers::Section,
@@ -142,6 +147,16 @@ pub fn App() -> impl IntoView {
     #[cfg(debug_assertions)]
     if let Some(page) = crate::debug::page(ui, account) {
         return page;
+    }
+
+    // P4.07: the check page is for anyone, with nothing to agree to and nobody to sign in.
+    if let Some(code) = window()
+        .location()
+        .pathname()
+        .ok()
+        .and_then(|p| check_page::asked(&p))
+    {
+        return view! { <main id="app"><check_page::CheckAt code=code /></main> }.into_any();
     }
 
     // P0.01 first; P0.02 until the terms are agreed on this device; then the app
@@ -216,6 +231,8 @@ enum Route {
     Inbox,
     /// P9.09, from Me.
     MyLoans,
+    /// P4.06, from Me.
+    MyCertificates,
     /// P1.02, from the phone's top bar or Ctrl K.
     Search,
 }
@@ -247,6 +264,7 @@ pub fn AppShell(
     let applications = applications::start(nav, results, emails, messages);
     let groups = groups::start(nav, applications);
     let certificates = certificates::start(nav);
+    let confirming = confirming::start(nav);
     let door = door::start(nav);
     let reminders = reminders::start(nav);
     let team = team::start(nav);
@@ -257,7 +275,7 @@ pub fn AppShell(
         applications,
         results,
         groups,
-        certificates,
+        (certificates, confirming),
         door,
         (messages, reminders, coming, team, activity),
     );
@@ -272,6 +290,7 @@ pub fn AppShell(
     let timetables = timetables::start(nav, workshops.wh_today, free);
     let logistics = logistics::start(nav);
     let my_loans = my_loans::start(nav, logistics);
+    let my_certificates = my_certificates::start(nav);
     let person = person::start(nav, people);
     let people_list = people::list(nav, people, powers, questions);
     let manage = manage::start(nav, workshops, editor);
@@ -284,7 +303,7 @@ pub fn AppShell(
         settings,
         my_pictures,
         schedule,
-        my_loans,
+        (my_loans, my_certificates),
         push,
     );
     let all = Sections {
@@ -303,6 +322,7 @@ pub fn AppShell(
         results,
         groups,
         certificates,
+        confirming,
         door,
         messages,
         reminders,
@@ -310,6 +330,7 @@ pub fn AppShell(
         activity,
         coming,
         emails,
+        my_certificates,
         my_loans,
         editor,
         powers,
@@ -348,6 +369,13 @@ pub fn AppShell(
                 view! {
                     <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{my_loans.screen.run(true)}</div> }>
                         <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{my_loans.screen.run(false)}</PcShell>
+                    </Show>
+                }.into_any()
+            }
+            Route::MyCertificates => {
+                view! {
+                    <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{my_certificates.screen.run(true)}</div> }>
+                        <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{my_certificates.screen.run(false)}</PcShell>
                     </Show>
                 }.into_any()
             }
@@ -564,6 +592,7 @@ fn workshop_management(all: Sections, phone: bool) -> impl IntoView {
         results,
         groups,
         certificates,
+        confirming,
         door,
         messages,
         reminders,
@@ -594,6 +623,8 @@ fn workshop_management(all: Sections, phone: bool) -> impl IntoView {
             .with(|o| matches!(o, Some(certificates::About::Workshop(_))))
         {
             5
+        } else if confirming.open.with(Option::is_some) {
+            13
         } else if door.open.with(Option::is_some) && !door.from_list.get() {
             6
         } else if messages.open.with(Option::is_some) {
@@ -625,6 +656,7 @@ fn workshop_management(all: Sections, phone: bool) -> impl IntoView {
         10 => activity.screen.run(phone),
         11 => emails.screen.run(phone),
         12 => coming.screen.run(phone),
+        13 => confirming.screen.run(phone),
         _ => editor.wm_screen.run(phone),
     }
 }

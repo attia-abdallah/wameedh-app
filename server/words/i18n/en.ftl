@@ -14,6 +14,12 @@ inbox-stars = { $n ->
 }
 inbox-stars-body = Everyone sees them on your public profile.
 inbox-ticket = Your ticket for { $workshop }
+inbox-certificate = Your certificate for { $workshop } is ready
+inbox-certificate-body = Open it, download the PDF, or share the link that checks it.
+inbox-certificate-again = Your certificate for { $workshop } was updated
+inbox-certificate-again-body = Download it again for the new version.
+inbox-certificate-withdrawn = Your certificate for { $workshop } was withdrawn
+inbox-certificate-withdrawn-body = It is no longer valid. Questions: wameedh.sc@gmail.com
 inbox-handover = Handover { $year }
 inbox-handover-on = Handover on { $day }
 inbox-handover-body = Titles and their powers move to the new people that day.

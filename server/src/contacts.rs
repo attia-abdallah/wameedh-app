@@ -295,6 +295,6 @@ mod tests {
     #[test]
     fn a_pictures_pass_opens_no_contacts_file() {
         let pass = sign_pass("key", "a", 100);
-        assert!(!pass_holds("key", &signed_for("a"), &pass, 50));
+        assert!(!pass_holds("key", &signed_for(&CONTACT, "a"), &pass, 50));
     }
 }

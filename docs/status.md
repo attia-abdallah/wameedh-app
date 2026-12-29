@@ -2,7 +2,7 @@
 
 Read this first. Short on purpose; the main session updates it at every commit, merge, agent start and agent stop (agents report, they don't edit it). Details: `docs/for-abdallah.md`; every frame: `docs/build-ledger.md`.
 
-**Updated:** 26 Dec 2026, 08:45.
+**Updated:** 29 Dec 2026, 16:45. (Stopped from 26 to 29 Dec: weekly limit.)
 
 ## Merged and live
 - Phase 0, and phase 1 except the leftovers below.
@@ -24,19 +24,20 @@ Read this first. Short on purpose; the main session updates it at every commit, 
 - Inbox (P2.14), My schedule (P7.10), Who’s free (P7.11), the export window for every list, the one "Add a field", workshop teams found in Lend: live since 25 Dec (0bc59bb), migrations applied and compared.
 - Phase 2: check-in (P2.06, P2.07), attendance (P2.08), Message (P2.09), Reminders (P2.10, P2.11), Who’s coming (P2.12), the workshop team (P2.13), Activity (P2.17), Email people (P2.18). Phase 4: the certificate designs (P4.01, P4.10). The crash fix for reads after a page is gone. Live since 25 Dec, 23:00 (ceba439).
 - Last migrations applied (25 Dec): every one on main; every function compared with its file, all equal. Not tried yet: a real file leaving the real Drive, a real account deletion, an upload for specific people, a contact's file, a question's picture, a paper's scan, a result's email.
+- Notifications in the browser and the Windows app (P2.15), who teaches, Loans after trying them, Timetables by level: live since 26 Dec (2ed9cb5), migrations applied and compared.
 
 ## Being built now
 | Who | Phase, screen | Branch | Folder |
 |---|---|---|---|
-| Main session | Notifications (P2.15): the browser and the Windows app are merged on `next`; Android after, with a Firebase step of abdallah's. Instructors on the workshop page and under each group: merged on `next`. The release of 4345009 stopped at Vercel (its Rust is older); fixed in ef5bc83 and 2ed9cb5, on `test/next`, then `main`. Opening the files sent with an application, people seeing their own group and team (vision 7.3), "Free on" in an application, and Message for the people ticked: written, in their checks on `phase-2`, for the push after. The team opens from a draft (Instructors in the editor): written, in the same checks. Then phase 4 (confirming, the certificates themselves) | `phase-2` (local), merges on `next` | the main folder; merges in `.claude/worktrees/next` |
-| Agent A | Loans after trying them: finished, reviewed and merged on `next`. Now phase 3: drawn (258 frames on 7:87, reviewed 26 Dec); building a session's text and files with the shared text editor, then the rest | `phase-3-learning` | `.claude/worktrees/agent-a70395a2a8cbb73a7` |
-| Agent B | Phase 7: Timetables by level is finished, reviewed and merged on `next` with the notifications, in its checks for the next push. Now club tickets; tasks and meetings after agent A's text editor | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
+| Main session | Certificates: confirming (P4.02, P4.04), My certificates (P4.06), the check page (P4.07): written, in their checks. With them, for the same push: the loading fix of the design page, an application's files, own group and team, "Free on", Message for the people ticked, a draft's team. Then the rest of phase 4 (P4.03, P4.05, P4.09, P4.10's list) and Android notifications (Firebase step of abdallah's) | `phase-4` (holds `phase-2`), merges on `next` | `.claude/worktrees/phase-4` |
+| Agent A | Phase 3. The shared text editor with a session's text and files, and a crash fix in Sessions: finished (744cd6e), waits for review and merge. Now tasks and hand-ins | `phase-3-learning` | `.claude/worktrees/agent-a70395a2a8cbb73a7` |
+| Agent B | Phase 7: club tickets, in their checks; then tasks and meetings | `worktree-agent-ae72058b56e9f32f0` | `.claude/worktrees/agent-ae72058b56e9f32f0` |
 
 Migration dates: main 2 to 9 Jan 2027 (`20270102…` to `20270109…`), agent A from 10 Jan, agent B from 20 Jan. Database test numbers: main 100 to 119 and 160 and up, agent A 120 to 139, agent B 90 to 99 and 140 to 159. Dev server ports: main 1420, agent A 1430, agent B 1440.
 
 ## Half done
 - **How code reaches the app since 25 Dec:** `test/next` first (every check and the full click test, on GitHub), then the same commit to `main`, then its migrations, then `python tools/update-desktop.py` (the Windows icon abdallah opens keeps a build of its own; this gives it the live one). Rules in `CLAUDE.md`, "When each check runs".
-- **Migrations waiting, for the next push:** `20270109090000_push`, `20270109100000_instructors_shown`, `20270110090000_loans_after_trying`, `20270120090000_timetables_by_level`. Count the loans, lines and items before and after.
+- **Migrations waiting, for the next push:** `20270109110000` to `20270109160000` (six, main session). Later: agent A's `20270110100000_session_content`, out of order on purpose.
 - **Certificates:** tried and chosen: Typst on the server lays the names over the uploaded design (a PDF stays a PDF, Arabic is shaped) and gives both the PDF and the picture.
 - **Figma:** its fonts load again since 26 Dec; the Arabic scanner frames are drawn. Left: Applications' top row, Groups on a phone, and the smaller ones in the ledger.
 - **Phase 5, still to do:** Figma leftovers.
