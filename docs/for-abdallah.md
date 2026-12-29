@@ -92,6 +92,7 @@ Everything you said while something else was being built. The long version of ea
 | Export schedules, and the schedule of chosen people (whoever was accepted in a workshop...) | 29 Dec | noted, after the plan. Same place |
 | A certificate design in another size than A4, moved and resized on the sheet | 26 Dec | to decide, in part 3; A4 only meanwhile |
 | Certificates: delete any element (name, QR, code, the description, any text), for everyone or for one person only, whose certificate stays theirs | 26 Dec | noted. Details in "Your ideas: the details" |
+| Certificates: make a design with code, with a guide to download and give to an AI | 29 Dec | to discuss. Details in "Your ideas: the details" |
 | Certificates: a colour picker beside the typed colour, for the QR code and everything else with a colour | 26 Dec | noted. Details in "Your ideas: the details" |
 | Years before the app, in Secretary and every section | 25 Dec | after the plan |
 | Choose the time the results go out, and show it in See status | 24 Dec | after the plan |
@@ -1082,6 +1083,15 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 - **Group:** Me and People show "L3, group 2", but no profile question asks for the group yet (level exists). Add a "Group" question to the default profile questions (P0.40, admin-editable)? My recommendation: yes, after Level.
 
 # 4. Your ideas: the details
+
+## Certificates: a design made with code (you, 29 Dec): to discuss
+You: "maybe we should also be able to create certificates disagn with code? (and u put there a file i can download with doc to give ai when i create the certificates code with ai) idk if html or other cause it should be fully customisable".
+- **Which code:** I recommend **SVG**, not HTML. SVG is a drawing written as text: every AI writes it well, it is sharp at any size, it stays a real PDF when printed, and our server already reads it. HTML needs a whole browser on the server to become a PDF, which the free plan doesn't fit, and it moves things around by itself.
+- **Works already, by hand:** ask an AI for an SVG in A4 landscape, upload it as a design, then place the name and the QR on it in the editor.
+- **What would be new:** a "Write the code" choice beside Upload, with the certificate beside it as you type, and **fields inside the code**: {name}, {workshop}, {date}, {what they did}, {code}, {president}, and a place marked for the QR. The app fills them for each person, so nothing has to be placed by hand.
+- **The guide to download, for the AI:** the size, every field with an example, the fonts there are, how a long name shrinks or takes two lines, what isn't allowed (scripts, pictures from the internet), our colours and logo, and a full example. Made from the app's own list, so it is always right.
+- **Checked before saving:** a field that doesn't exist or a missing QR is named, and it is tried with the longest name of the club.
+- **The same page and guide style as the emails' HTML** (above), so there is one way to do it.
 
 ## Emails: fields, formatting, and a text of their own (you, 29 Dec): to discuss
 You: "when writing message of acceptation in the fields i can write i also have the workshop name", "i don't see the thing to send emails to ppl from inside the app that they got accepted (or in ppl send emails to specefic ppl or in batch)", "maybe the emails msg should be different from the in app msg", "i have a thing where i write and format directly and it give it in the right format to email".

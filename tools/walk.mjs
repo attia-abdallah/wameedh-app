@@ -221,6 +221,8 @@ const PAGE = `(() => { const A = ${JSON.stringify(ANSWERS)}; const at = new Date
     if (u.pathname.startsWith('/api/')) return said('{}', 503);
     return said(JSON.stringify(u.search.includes('username%2Cphone') ? [A.profiles] : known ? A[key] : u.pathname.includes('/rpc/') ? null : []), 200); }
     finally { window.__busy--; window.__last = performance.now(); } };
+  // A link out of the app (the club's website) isn't followed: the test opens nothing of anyone's.
+  window.addEventListener('click', (e) => { const l = e.target.closest?.('a[href]'); if (l && l.origin !== location.origin) { e.preventDefault(); __asked.push('LINK ' + l.href); } }, true);
   window.__things = () => [...document.querySelectorAll('#app button, #app a, #app input, #app select, #app textarea, #app summary, #app [role=button], #app [role=tab], #app [role=option], #app [role=menuitem], #app [tabindex="0"]')]
     .filter((e) => { const b = e.getBoundingClientRect(); return b.width && b.height && !e.disabled && getComputedStyle(e).visibility !== 'hidden' && !(e.type === 'file'); });
   window.__press = (k) => { const e = __things()[k]; if (!e) return false; const t = e.tagName;
