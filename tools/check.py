@@ -85,6 +85,22 @@ class Lock:
             pass
 
 
+def built_from_here():
+    """The working copies share one build folder, and cargo tells the club's own crates apart by
+    their place in the repository and by their files' dates: after a build in another copy, it can
+    take that copy's for ours (29 Dec: the tickets were compiled with the workshop tasks' notes).
+    So when another copy built last, ours count as changed."""
+    last = TARGET / "built-from"
+    if last.is_file() and last.read_text(encoding="utf-8") == str(ROOT):
+        return
+    for f in said("git", "ls-files", "crates", "server", "src-tauri").splitlines():
+        try:
+            os.utime(ROOT / f)
+        except OSError:
+            pass
+    last.write_text(str(ROOT), encoding="utf-8")
+
+
 def worth_saying(text, failed):
     """The parts of a log that name a failure or a warning, each to its end; the end of the log
     when it failed and no part does."""
@@ -198,7 +214,12 @@ def main():
     # The quick ones run beside the first compile.
     beside = threading.Thread(target=quick)
     beside.start()
+    # Without anything heavy there is nothing to wait for.
+    if not set(only) - {"fmt", "rules", "spaces", "db"}:
+        beside.join()
+        done(c)
     with Lock():
+        built_from_here()
         if "lint" in only:
             c.step("lint", [["cargo", "clippy", "-q", "-p", "wameedh-ui", "-p", "wameedh-supa", *WASM, "--", "-D", "warnings"]], env=env)
         built = True
@@ -226,6 +247,10 @@ def main():
             c.step("photos", [["node", "tools/shots.mjs", site, photos, a.photos]], env=env)
             sheets(photos)
     beside.join()
+    done(c)
+
+
+def done(c):
     print(f"\n{'FAILED: ' + ', '.join(c.bad) if c.bad else 'everything asked passed'}")
     sys.exit(1 if c.bad else 0)
 

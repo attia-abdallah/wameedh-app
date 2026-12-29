@@ -239,6 +239,8 @@ await new Promise((r) => server.once('listening', r));
 const base = `http://127.0.0.1:${server.address().port}/`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// What changes a ticket answers with the ticket as it is now.
+for (const f of ['task_do', 'task_status', 'task_tick', 'task_reply', 'task_add_people']) ANSWERS[f] = ANSWERS.task_page;
 const PAGE = `(() => { const A = ${JSON.stringify(ANSWERS)}; const at = new Date(2026, 11, 7, 10, 0, 0).getTime(); const D = Date;
   class F extends D { constructor(...a) { a.length ? super(...a) : super(at); } static now() { return at; } } window.Date = F;
   let n = 1; Math.random = () => (n = (n * 16807) % 2147483647) / 2147483647; crypto.randomUUID = () => 'id-' + n++;

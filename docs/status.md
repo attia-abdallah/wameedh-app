@@ -5,9 +5,9 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 **Updated:** 29 Dec 2026, night.
 
 ## Pick up here (29 Dec, night)
-**0. First: automatic database updates from GitHub** (abdallah, 29 Dec; branch `database-updates`; how it works: handbook, "Database updates"). Then the certificates below. Where it stands: script, its tests, the workflow, the two GitHub environments and the documents are done. Left, in order: put it live; abdallah pastes the database's password (the handbook says where); a run that only reads (Actions, Database, Run workflow); its result shown to abdallah; **their yes**; only then the variable `DATABASE_UPDATES` = `on`. Until that, updates go in the old way.
+**0. Automatic database updates from GitHub** (how it works: handbook, "Database updates"). Live, and only reading. Its first run (29 Dec, 23:02) stopped by itself: GitHub's test image gave visitors more rights than the real database, which is right (compared, all equal). Mended in `supabase/roles.sql`. Left: the next run shows nothing wrong; its result shown to abdallah; **their yes**; only then the variable `DATABASE_UPDATES` = `on`. Until that, updates go in the old way (abdallah's yes of 29 Dec, 23:06, for the tickets' and the three of the workshop tasks).
 
-**1. Work on the branch `phase-4`** (saved on GitHub too, 29 Dec; not live) (folder `.claude/worktrees/phase-4`). `a83c83b` is live since 29 Dec, evening, with its seven migrations (up to `20270110100000_session_content`): every function compared, all equal; 28 loans, 137 items as before.
+**1. Then the workshop tasks and the learning space** (branch `learning`), **then abdallah tests**: at that point only `main` is left, on GitHub and on this PC, with what isn't finished kept in `docs/drafts/`.
 
 **2. Certificates, second part (P4.03, P4.09, P4.10 with Create).** The database is written and tested, not applied (`20270123090000_certificates_all.sql`, test 168). No screen code yet. Figma's frames are in `target/fig/p4/` of the main folder (`s2-pc.png`, `s2-ph.png`). What reading the code showed, and the way I meant to build it:
 - **Missing in that migration:** `app.is_certificate_layout` refuses the zones `mark` and `rule`, so a standard certificate can't have zones of its own (Fit the name on the standard one fails). It must accept them, and `Zone` in `crates/supa` must send `inset` and `follows`, which it leaves out today. `all_certificates` also needs what the person's panel shows (`changed`, `auto`, made and decided by whom, `may_withdraw`, may edit per row) and the fonts.
@@ -41,6 +41,8 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 - Notifications in the browser and the Windows app (P2.15), who teaches, Loans after trying them, Timetables by level: live since 26 Dec (2ed9cb5), migrations applied and compared.
 - Certificates: confirming, My certificates, the check page (P4.02, P4.04, P4.06, P4.07); an application's files, own group and team, "Free on", Message for the people ticked, a draft's team; the text editor with a session's text and files (P1.07, P1.15). Live since 29 Dec (a83c83b), migrations applied and compared. Not tried: a certificate drawn on a design from the real Drive, a session file sent to it.
 
+- Club tickets and tasks (P7.01, P7.02, P7.03, P7.12, P7.13): the list, a ticket and its conversation, the form with its parts, Club tickets, who can open tickets to whom. Live since 29 Dec. Left out: formatted text in a ticket (the editor exists now), an album in a reply, titles beside people found; seven additions to draw in Figma (`docs/handover-phase-7.md`).
+
 ## Being built now
 **On `phase-4`:** the second part of certificates, see "Pick up here".
 
@@ -48,8 +50,7 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 
 | What | State | Branch and commit | Hand-over |
 |---|---|---|---|
-| Club tickets and tasks (P7.01, P7.02, P7.03, P7.12, P7.13) | written; the last commit was never compiled, clicked or photographed; formatted text and albums in a reply missing | `worktree-agent-ae72058b56e9f32f0`, 9186dd1 | `docs/handover-phase-7.md` there |
-| Meetings (P7.14) | only the database and its tests (leave it out when merging tickets) | same branch, 8276492 | same |
+| Meetings (P7.14) | only the database and its tests, no screen | `worktree-agent-ae72058b56e9f32f0`, 8276492 | `docs/handover-phase-7.md` |
 | Tasks and hand-ins of a workshop, learning space (P3.01 to P3.07) | database and server built and tested; the seven screens written but never compiled, without texts, styles, addresses | `phase-3-learning`, a73c2f9 | `docs/handover-phase-3.md` there |
 
 New migrations: a date after the last one on any branch (`git log --all --name-only -- supabase/migrations`). `20270120100000_mentors_manage` replaces `my_powers`: check no newer one exists before merging it. Database tests used: up to 167.

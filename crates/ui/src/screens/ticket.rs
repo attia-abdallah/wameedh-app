@@ -354,11 +354,6 @@ fn Foot(
             // Done, a phone only reads it (286:32786), a PC has room to answer (286:34758).
             return (!done || !phone).then(|| view! {
                 <div class="tkt-foot-bar">
-                    {move || (offline.get() && talk.waits.get()).then(|| view! {
-                        <p class="offline-message t-label-regular" role="status">
-                            <IconView icon=Icon::Offline size=18 /><span>{tr("tkt-reply-waits")}</span>
-                        </p>
-                    })}
                     {move || failure(ui.lang.get(), "tkt-reply-failed", talk.failed.get())}
                     <FileNote files=talk.files on_send=acts.send_file />
                     <FileRows files=talk.files />
@@ -818,13 +813,23 @@ pub fn Ticket(
         }
         .into_any()
     };
+    // The reply waits for the connection (279:32576).
+    let waits = move || {
+        (offline.get() && talk.waits.get()).then(|| {
+            view! {
+                <p class="offline-message t-label-regular" role="status">
+                    <IconView icon=Icon::Offline size=18 /><span>{tr("tkt-reply-waits")}</span>
+                </p>
+            }
+        })
+    };
     if phone {
         return view! {
             <div class="auth-nav give-nav ct-nav">
                 <IconButton icon=Icon::Back label=tr("go-back") on_click=acts.back />
                 {more}
             </div>
-            <div class="ct-page tkt-page">{body}</div>
+            <div class="ct-page tkt-page">{waits}{body}</div>
             <Foot page=page talk=talk acts=acts phone=true offline=offline />
             {sheets}
         }
@@ -847,7 +852,7 @@ pub fn Ticket(
     };
     view! {
         <div class="tkt-pane-top">{mark}{more}</div>
-        <div class="tkt-page">{body}</div>
+        <div class="tkt-page">{waits}{body}</div>
         <Foot page=page talk=talk acts=acts phone=false offline=offline />
         {sheets}
     }

@@ -974,7 +974,9 @@ pub fn TicketForm(
     let heading = Signal::derive(move || {
         t(
             ui.lang.get(),
-            if new() {
+            if new() && mine() {
+                "tkt-note"
+            } else if new() {
                 "tkt-form-new"
             } else {
                 "tkt-form-edit"

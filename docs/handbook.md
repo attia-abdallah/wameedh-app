@@ -44,6 +44,7 @@ Search the long files (`grep -n`), don't read them whole: for-abdallah, the ledg
 - **Bash on Windows:** no `/tmp` paths inside programs; `git grep` options before the pattern; never a command that waits for typing.
 - **Real borrowers' names, emails and phones never enter the repo**, which is public. Samples use Figma's people.
 - gitleaks reads the whole history: a checked false alarm goes in `.gitleaksignore`.
+- **Two working copies, one build folder:** cargo can take the other copy's compiled crates for this one's, and the errors then name types this branch doesn't have. `tools/check.py` guards against it (`built_from_here`); a cargo command run by hand doesn't.
 
 ## Figma
 - File `3uarixcxdouE5SGY4vUOf7`. Pages: 7:80 components, 7:81 patterns, 7:84 P0, 7:85 P1, 7:86 P2, 7:87 P3, 7:88 P4, 7:89 P5, 7:90 P6, 7:91 P7, 7:92 P8, 76:202 P9.
@@ -124,6 +125,7 @@ Since 29 Dec 2026 (abdallah asked for it). `.github/workflows/database.yml` runs
 - **When it stops:** `RESULT: STOPPED.` says why. Mend the file if it never went in, else write a new one; push again. A run by hand: Actions, Database, Run workflow, on main.
 - **Tried by** `python tools/db-update-tests.py` (here, and in CI on Supabase's own image). A change to the script goes with a case there.
 - **The old way, as a backup** (GitHub down, or the job can't go): with Supabase's connection, each waiting file in order, one at a time, exactly as committed (`git show origin/main:<path> | tr -d '\r'`), its name without the number. Then `python tools/db-tests.py --live` prints a short query: run on the real one, no row means equal; a row names a group, `--live "<group>"` names what differs in it. Count loans, items and members before and after. Both ways write the same names, so they can be mixed.
+- **"The real database is not the tested one":** nothing was applied. First `python tools/db-tests.py --live`, whose query is run on the real one: no line back means the real one is right and GitHub's throwaway one differs. It happened on the first run (29 Dec, 55 things): the CLI's image gives visitors more rights by default; `supabase/roles.sql` takes them away and `00_default_rights.test.sql` watches it.
 
 ## Coming moves
 - With another Supabase project: `REAL` in `tools/db-update.py`, and the password in the environment `database`. In another GitHub organisation: check that both environments, their rule (only main), the click and the variable came along.
