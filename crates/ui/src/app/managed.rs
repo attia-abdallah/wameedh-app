@@ -3,7 +3,7 @@
 
 use super::{
     Nav, Route, Screen, activity, applications, certificates, coming, door, groups, messages,
-    reminders, results, tasks, team,
+    reminders, results, team, workshop_tasks,
 };
 use crate::addresses::Learn;
 use crate::screens::door::View;
@@ -41,7 +41,7 @@ pub fn start(
         coming::Section,
         team::Section,
         activity::Section,
-        tasks::Section,
+        workshop_tasks::Section,
     ),
 ) -> Section {
     let Nav {

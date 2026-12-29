@@ -223,9 +223,13 @@ impl Supa {
         read(self.rpc(session, "learning_session", of).await?)
     }
 
-    pub async fn task_page(&self, session: &Session, task: &str) -> Result<TaskPage, ErrorCode> {
+    pub async fn workshop_task_page(
+        &self,
+        session: &Session,
+        task: &str,
+    ) -> Result<TaskPage, ErrorCode> {
         let of = json!({ "task": task });
-        read(self.rpc(session, "task_page", of).await?)
+        read(self.rpc(session, "workshop_task_page", of).await?)
     }
 
     /// Adds to what is put together and takes off it; `note` none leaves the note. The page
@@ -253,13 +257,13 @@ impl Supa {
     }
 
     /// A one-time link to send it to. Errors: F-413, A-403, F-502.
-    pub async fn task_file_link(
+    pub async fn workshop_task_file_link(
         &self,
         session: &Session,
         f: &TaskFile,
     ) -> Result<String, ErrorCode> {
         let mut body = serde_json::to_value(f).map_err(|_| ErrorCode::D500)?;
-        body["purpose"] = json!("task_file");
+        body["purpose"] = json!("workshop_task_file");
         let v = self.call(session, "drive/upload-session", body).await?;
         let url = v["upload_url"].as_str();
         url.map(str::to_string).ok_or(ErrorCode::D500)
@@ -271,7 +275,8 @@ impl Supa {
         session: &Session,
         drive_id: &str,
     ) -> Result<String, ErrorCode> {
-        self.finish_file(session, "task_file", drive_id).await
+        self.finish_file(session, "workshop_task_file", drive_id)
+            .await
     }
 
     /// Those of `files` nothing has any more go to the Drive's trash.
@@ -283,14 +288,19 @@ impl Supa {
     ) -> Result<(), ErrorCode> {
         self.with_files(
             session,
-            json!({ "purpose": "task_files_tidy", "workshop": workshop, "files": files }),
+            json!({ "purpose": "workshop_task_files_tidy", "workshop": workshop, "files": files }),
         )
         .await
     }
 
     /// An address that opens it, for a few hours. F-404: gone, or not theirs to open.
-    pub async fn task_file(&self, session: &Session, file: &str) -> Result<String, ErrorCode> {
-        self.file_pass(session, &format!("task_file={file}")).await
+    pub async fn workshop_task_file(
+        &self,
+        session: &Session,
+        file: &str,
+    ) -> Result<String, ErrorCode> {
+        self.file_pass(session, &format!("workshop_task_file={file}"))
+            .await
     }
 }
 

@@ -5,7 +5,7 @@
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_supa::learning::State;
-use wameedh_supa::tasks::{HandIn, HandInPage, HandIns};
+use wameedh_supa::workshop_tasks::{HandIn, HandInPage, HandIns};
 use wasm_bindgen::JsCast;
 
 use crate::app::Ui;
@@ -19,12 +19,12 @@ use crate::pdf;
 use crate::screens::contacts::not_loaded;
 use crate::screens::learning::{Page, failed_note, offline_note, skeleton};
 use crate::screens::sessions::{DateTimeSheet, PickBox};
-use crate::screens::task_files::{FileRows, Opens};
-use crate::screens::task_page::over_work;
 use crate::screens::task_words::{
     closed, done, handed, listed, moment, n_of, named, say, sentences, short, team_name,
 };
 use crate::screens::unlock::first_name;
+use crate::screens::workshop_task_files::{FileRows, Opens};
+use crate::screens::workshop_task_page::over_work;
 use crate::shared::export::{Column, ExportForm, ExportRow, export_list, list_table};
 use crate::shared::load::Load;
 

@@ -2,7 +2,7 @@
 //! Workshop management and the learning space show the same one; each says where Back, Edit
 //! and a person opened lead (`Host`).
 
-use super::{Nav, Screen, task_files};
+use super::{Nav, Screen, workshop_task_files};
 use crate::screens::hand_ins::{Ask, Email, HandActs, HandsForm, ReopenForm, ReopenSheet};
 use crate::screens::task_words::say;
 use crate::shared::load::Load;
@@ -204,7 +204,7 @@ pub fn start(nav: Nav) -> Section {
             }
         });
     });
-    let open = task_files::opener(account, false, move |said| form.failed.set(said));
+    let open = workshop_task_files::opener(account, false, move |said| form.failed.set(said));
     let retry = Callback::new(move |()| again());
     let acts = Callback::new(move |h: Host| HandActs {
         open_one: h.open_one,

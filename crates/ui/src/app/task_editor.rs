@@ -1,7 +1,7 @@
 //! A task's editor (P3.04), opened from Workshop management and from a mentor's team: what
 //! there is to choose from, saving, closing, reopening and deleting.
 
-use super::{Nav, Screen, checks, task_files};
+use super::{Nav, Screen, checks, workshop_task_files};
 use crate::screens::hand_ins::Ask;
 use crate::screens::task_editor::{EditorActs, TaskEditor, TaskForm};
 use crate::screens::task_words::say;
@@ -10,7 +10,7 @@ use crate::shared::load::Load;
 use leptos::prelude::*;
 use wameedh_core::ErrorCode;
 use wameedh_supa::session_content::Attached;
-use wameedh_supa::tasks::Task;
+use wameedh_supa::workshop_tasks::Task;
 
 /// What the other sections use of it.
 #[derive(Clone, Copy)]
@@ -51,7 +51,7 @@ pub fn start(nav: Nav, checks: checks::Section) -> Section {
     let asked = StoredValue::new(Task::default());
     let saved = RwSignal::new(0u32);
     let deleted = RwSignal::new(None::<String>);
-    let sent = task_files::SentNow::new();
+    let sent = workshop_task_files::SentNow::new();
     let is_open =
         move |w: &str| form.open.get_untracked() && workshop.with_untracked(|o| o.as_deref() == Some(w));
     // What it says when it opens; read again after closing or reopening, what is written stays.
@@ -110,7 +110,7 @@ pub fn start(nav: Nav, checks: checks::Section) -> Section {
             .filter(|id| !kept.contains(id))
             .collect();
         if let Some(w) = workshop.get_untracked() {
-            task_files::tidy(account, w, unused);
+            workshop_task_files::tidy(account, w, unused);
         }
     };
     let edit = Callback::new(move |(host, w, of): (Host, String, Task)| {
@@ -172,7 +172,7 @@ pub fn start(nav: Nav, checks: checks::Section) -> Section {
         form.saving.set(true);
         leptos::task::spawn_local(async move {
             let got = match account.server() {
-                Ok((supa, s)) => supa.save_task(&s, &w, &task).await,
+                Ok((supa, s)) => supa.save_workshop_task(&s, &w, &task).await,
                 Err(code) => Err(code),
             };
             if !is_open(&w) {
@@ -186,7 +186,7 @@ pub fn start(nav: Nav, checks: checks::Section) -> Section {
                     let before = form.was.with_untracked(|x| ids(&x.files));
                     let now = ids(&task.files);
                     let gone = before.into_iter().filter(|f| !now.contains(f)).collect();
-                    task_files::tidy(account, w, gone);
+                    workshop_task_files::tidy(account, w, gone);
                     form.was.set(task);
                     form.open.set(false);
                     saved.update(|n| *n += 1);
@@ -246,7 +246,7 @@ pub fn start(nav: Nav, checks: checks::Section) -> Section {
         });
     });
     let acts = EditorActs {
-        attach: task_files::attach(
+        attach: workshop_task_files::attach(
             account,
             form.content,
             move || workshop.get_untracked().filter(|_| form.open.get_untracked()),

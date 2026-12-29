@@ -8,11 +8,11 @@ use crate::controls::SelectOption;
 use crate::screens::email_people::To;
 use crate::screens::hand_ins::HandsScreen;
 use crate::screens::task_words::{named, say};
-use crate::screens::tasks::{TasksActs, TasksScreen, TasksState};
+use crate::screens::workshop_tasks::{TasksActs, TasksScreen, TasksState};
 use crate::shared::kept::time_now;
 use crate::shared::load::Load;
 use leptos::prelude::*;
-use wameedh_supa::tasks::Task;
+use wameedh_supa::workshop_tasks::Task;
 
 /// What the other sections use of it.
 #[derive(Clone, Copy)]

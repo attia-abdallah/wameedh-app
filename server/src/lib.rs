@@ -23,8 +23,8 @@ pub mod push;
 pub mod question;
 pub mod recover;
 pub mod sessions;
-pub mod tasks;
 pub mod workshop;
+pub mod workshop_tasks;
 
 use http_body_util::BodyExt;
 use serde::Deserialize;

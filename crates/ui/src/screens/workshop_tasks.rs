@@ -4,7 +4,7 @@
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_supa::learning::State;
-use wameedh_supa::tasks::{Scope, Task, Tasks};
+use wameedh_supa::workshop_tasks::{Scope, Task, Tasks};
 
 use crate::app::Ui;
 use crate::controls::{Button, IconButton, ListCard, ListRow, RowEnd, StateBlock};

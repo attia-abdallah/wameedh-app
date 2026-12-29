@@ -41,10 +41,10 @@ create function pg_temp.soon(n int) returns text language sql stable as
 $$ select to_char(now() at time zone 'Africa/Algiers' + make_interval(hours => n), 'YYYY-MM-DD"T"HH24:MI') $$;
 -- Makes a task as whoever is signed in, and keeps its id under its title.
 create function pg_temp.make(title text, more jsonb default '{}', w text default 'a1') returns uuid language plpgsql as $$
-declare i uuid := public.save_task(pg_temp.who(w), jsonb_build_object('title', title) || more);
+declare i uuid := public.save_workshop_task(pg_temp.who(w), jsonb_build_object('title', title) || more);
 begin insert into made values (make.title, i) on conflict (name) do update set id = excluded.id; return i; end $$;
 create function pg_temp.link(l text default 'https://github.com/wameedh/x') returns jsonb language sql as $$ select jsonb_build_array(jsonb_build_object('link', l)) $$;
-create function pg_temp.state(t text) returns text language sql stable as $$ select public.task_page(pg_temp.t(t)) ->> 'state' $$;
+create function pg_temp.state(t text) returns text language sql stable as $$ select public.workshop_task_page(pg_temp.t(t)) ->> 'state' $$;
 create function pg_temp.notes(p text, what text) returns bigint language sql stable security definer as
 $$ select count(*) from public.inbox_notes n where n.person = pg_temp.who(p) and n.kind = 'task' and n.data ->> 'what' = notes.what $$;
 
@@ -82,7 +82,7 @@ select throws_ok($$ select pg_temp.make('x', '{"scope":"teams","every_team":true
 select throws_ok($$ select pg_temp.make('x', jsonb_build_object('scope', 'people', 'to', jsonb_build_array(pg_temp.who('04'), pg_temp.who('06')))) $$, '42501', null, 'nor for people of another');
 select lives_ok($$ select pg_temp.make('Pick a sensor', jsonb_build_object('scope', 'teams', 'to', jsonb_build_array(pg_temp.who('d1')))) $$, 'but for their own team');
 select lives_ok($$ select pg_temp.make('For one', jsonb_build_object('scope', 'people', 'to', jsonb_build_array(pg_temp.who('04')))) $$, 'or some of it');
-select throws_ok($$ select public.save_task(pg_temp.who('a1'), jsonb_build_object('id', pg_temp.t('Blink the LED'), 'title', 'Mine')) $$, '42501', null, 'they don''t change a task of everyone''s');
+select throws_ok($$ select public.save_workshop_task(pg_temp.who('a1'), jsonb_build_object('id', pg_temp.t('Blink the LED'), 'title', 'Mine')) $$, '42501', null, 'they don''t change a task of everyone''s');
 select throws_ok($$ select public.order_tasks(pg_temp.who('a1'), '{}') $$, '42501', null, 'nor the order');
 select throws_ok($$ select pg_temp.make('x', '{}', 'a2') $$, '42501', null, 'nor anything in another workshop');
 
@@ -101,7 +101,7 @@ select throws_ok($$ select public.task_hand_ins(pg_temp.t('Blink the LED')) $$, 
 select is((select string_agg(coalesce(x ->> 'n', '-') || ' ' || (x ->> 'title') || ' ' || (x ->> 'state'), ', ' order by o)
              from jsonb_array_elements(public.learning_space(pg_temp.who('a1')) -> 'tasks') with ordinality j (x, o)),
   '1 Blink the LED open, 2 Read it open, - Pick a sensor open, - For one open', 'the learning space lists my tasks, numbered when they are everyone''s');
-select throws_ok($$ select public.task_page(pg_temp.t('Extra pin')) $$, '42501', null, 'a task for someone else isn''t mine');
+select throws_ok($$ select public.workshop_task_page(pg_temp.t('Extra pin')) $$, '42501', null, 'a task for someone else isn''t mine');
 select is(public.learning_space(pg_temp.who('a1')) #>> '{team,mentor,name}', 'Person 2', 'and says who mentors my team');
 select ok((public.learning_space(pg_temp.who('a1')) #> '{sessions,0}') ? 'begun' and not (public.learning_space(pg_temp.who('a1')) #> '{sessions,1}') ? 'begun', 'which sessions began');
 select is(public.workshop_page(pg_temp.who('a1')::text) #>> '{learning,title}', 'Blink the LED', 'the workshop''s page says what is due next');
@@ -123,7 +123,7 @@ select is(jsonb_array_length(public.change_work(pg_temp.t('Blink the LED'), pg_t
 select is(public.change_work(pg_temp.t('Blink the LED'), '[]', array['https://a.dz']) #>> '{draft,files,0,link}', 'https://b.dz', 'one is taken off');
 select throws_ok($$ select public.change_work(pg_temp.t('Blink the LED'), '[{"link":"javascript:x"}]') $$, '22023', null, 'only web addresses');
 select is(public.hand_in(pg_temp.t('Blink the LED')) ->> 'state', 'handed', 'handed in');
-select ok(not public.task_page(pg_temp.t('Blink the LED')) ? 'late' and not public.task_page(pg_temp.t('Blink the LED')) ? 'may', 'in time, and no more');
+select ok(not public.workshop_task_page(pg_temp.t('Blink the LED')) ? 'late' and not public.workshop_task_page(pg_temp.t('Blink the LED')) ? 'may', 'in time, and no more');
 select throws_ok($$ select public.hand_in(pg_temp.t('Blink the LED')) $$, '55000', null, 'once (R147)');
 select throws_ok($$ select public.change_work(pg_temp.t('Blink the LED'), pg_temp.link()) $$, '55000', null, 'and nothing is added to it');
 select is(pg_temp.record('04'), '0 of 3', 'handed in isn''t done; one that doesn''t count isn''t counted');
@@ -134,7 +134,7 @@ select pg_temp.be('05');
 select is(pg_temp.state('Blink the LED'), 'closed', 'past its end it is closed');
 select throws_ok($$ select public.change_work(pg_temp.t('Blink the LED'), pg_temp.link()) $$, '55000', null, 'nothing more goes in');
 select pg_temp.be('01');
-select public.save_task(pg_temp.who('a1'), jsonb_build_object('id', pg_temp.t('Blink the LED'), 'title', 'Blink the LED', 'due', pg_temp.soon(-1), 'late', true));
+select public.save_workshop_task(pg_temp.who('a1'), jsonb_build_object('id', pg_temp.t('Blink the LED'), 'title', 'Blink the LED', 'due', pg_temp.soon(-1), 'late', true));
 select is(pg_temp.notes('05', 'new'), 3::bigint, 'changing a task tells nobody again');
 select pg_temp.be('05');
 select is(pg_temp.state('Blink the LED'), 'overdue', 'unless late ones are taken');
@@ -154,7 +154,7 @@ select is(pg_temp.record('04'), '1 of 3', 'which counts');
 select throws_ok($$ select public.close_task(pg_temp.t('Blink the LED')) $$, '42501', null, 'closing it is for who made it for everyone');
 select throws_ok($$ select public.reopen_task(pg_temp.t('Blink the LED'), pg_temp.soon(9)) $$, '42501', null, 'opening it for everyone too');
 select pg_temp.be('04');
-select is(public.task_page(pg_temp.t('Blink the LED')) #>> '{work,comment}', 'Clean', 'the comment reaches who made it');
+select is(public.workshop_task_page(pg_temp.t('Blink the LED')) #>> '{work,comment}', 'Clean', 'the comment reaches who made it');
 select is(pg_temp.notes('04', 'done'), 1::bigint, 'with a note');
 select throws_ok($$ select public.check_work(pg_temp.t('Blink the LED'), pg_temp.who('05')) $$, '42501', null, 'nobody checks a friend''s');
 
@@ -167,7 +167,7 @@ select lives_ok($$ select public.reopen_task(pg_temp.t('Blink the LED'), pg_temp
 select is(pg_temp.record('04'), '0 of 3', 'while it is open again it isn''t done');
 select pg_temp.be('04');
 select is(pg_temp.state('Blink the LED'), 'reopened', 'they see it');
-select is(public.task_page(pg_temp.t('Blink the LED')) #>> '{draft,files,0,link}', 'https://b.dz', 'with what they had handed in');
+select is(public.workshop_task_page(pg_temp.t('Blink the LED')) #>> '{draft,files,0,link}', 'https://b.dz', 'with what they had handed in');
 select is(pg_temp.notes('04', 'reopened'), 1::bigint, 'and a note');
 reset role;
 update public.task_work set reopened_until = now() - interval '1 hour' where task = pg_temp.t('Blink the LED') and person = pg_temp.who('04');
@@ -196,7 +196,7 @@ select pg_temp.be('05');
 select is(jsonb_array_length(public.change_work(pg_temp.t('Pick a sensor'), pg_temp.link('https://five.dz')) #> '{draft,files}'), 2, 'a team puts it together');
 select public.hand_in(pg_temp.t('Pick a sensor'));
 select pg_temp.be('04');
-select is(public.task_page(pg_temp.t('Pick a sensor')) #>> '{work,by}', 'Person 5', 'handed in by one, it is everyone''s');
+select is(public.workshop_task_page(pg_temp.t('Pick a sensor')) #>> '{work,by}', 'Person 5', 'handed in by one, it is everyone''s');
 select throws_ok($$ select public.hand_in(pg_temp.t('Pick a sensor')) $$, '55000', null, 'and only once');
 select pg_temp.be('02');
 select is((select jsonb_build_object('of', x -> 'of', 'who', x #> '{list,0,who}', 'n', jsonb_array_length(x #> '{list,0,people}')) from public.task_hand_ins(pg_temp.t('Pick a sensor')) x),

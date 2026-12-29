@@ -16,7 +16,7 @@ use crate::{
     signed_in, stream_response,
 };
 
-const PURPOSE: &str = "task_file";
+const PURPOSE: &str = "workshop_task_file";
 const GONE: Fail = Fail::new(404, "F-404");
 
 #[derive(Deserialize)]
@@ -43,7 +43,7 @@ async fn place(
     }
     let v = ask(
         db,
-        "task_file_place",
+        "workshop_task_file_place",
         json!({ "viewer": person, "workshop": workshop, "task": task }),
     )
     .await?;
@@ -124,11 +124,11 @@ pub async fn complete(
             }
             v
         }
-        "task_files_tidy" => {
+        "workshop_task_files_tidy" => {
             let t: Tidy = serde_json::from_value(rest).map_err(|_| BAD_REQUEST)?;
             tidy(client, db, person, &t).await
         }
-        "task_delete" => {
+        "workshop_task_delete" => {
             let d: Delete = serde_json::from_value(rest).map_err(|_| BAD_REQUEST)?;
             delete(client, db, person, &d.task).await
         }
@@ -147,7 +147,7 @@ async fn finish(drive: &Drive, db: &Service, person: &str, drive_id: &str) -> Re
     accepted(&file.mime_type, file.size(), false, &most)?;
     let v = ask(
         db,
-        "task_file_add",
+        "workshop_task_file_add",
         json!({ "viewer": person, "workshop": workshop, "task": task, "file": {
             "drive_id": file.id, "name": file.name, "mime": file.mime_type, "size": file.size() } }),
     )
@@ -192,7 +192,7 @@ async fn tidy(
     let step = async |files: &[String], gone: bool| {
         let v = ask(
             db,
-            "task_files_unused",
+            "workshop_task_files_unused",
             json!({ "viewer": person, "workshop": t.workshop, "files": files, "gone": gone }),
         )
         .await?;
@@ -221,7 +221,7 @@ async fn delete(
     let step = async |gone: bool| {
         let v = ask(
             db,
-            "task_delete",
+            "workshop_task_delete",
             json!({ "viewer": person, "task": task, "gone": gone }),
         )
         .await?;
@@ -240,7 +240,7 @@ fn signed_for(file: &str) -> String {
     format!("{PURPOSE} {file}")
 }
 
-/// `/api/photo?task_file=<id>`: a pass, and with `&pass=...` the file. A picture, a video or
+/// `/api/photo?workshop_task_file=<id>`: a pass, and with `&pass=...` the file. A picture, a video or
 /// a PDF opens in its own tab; anything else is saved, never shown inside the app's address.
 pub async fn show(
     req: &Request,
@@ -274,7 +274,7 @@ pub async fn show(
     let person = signed_in(req, client).await?;
     let v = ask(
         db,
-        "task_file_opens",
+        "workshop_task_file_opens",
         json!({ "viewer": person, "file": file }),
     )
     .await?;

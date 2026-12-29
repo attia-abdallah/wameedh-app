@@ -7,7 +7,7 @@ use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_supa::learning::{SessionPage, Space, State, TaskLine, TaskPage, TeamPage, TeamWords};
 use wameedh_supa::session_content::Attached;
-use wameedh_supa::tasks::{MyPeople, PersonWork};
+use wameedh_supa::workshop_tasks::{MyPeople, PersonWork};
 
 use crate::addresses::Learn;
 use crate::app::Ui;
@@ -18,12 +18,12 @@ use crate::controls::{
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::contacts::not_loaded;
-use crate::screens::task_files::{FileRows, Words};
-use crate::screens::task_page::{TaskView, WorkActs, WorkForm};
 use crate::screens::task_words::{
     count, due, named, names, say, sentences, session_name, session_when, short, standing,
     team_line, team_name,
 };
+use crate::screens::workshop_task_files::{FileRows, Words};
+use crate::screens::workshop_task_page::{TaskView, WorkActs, WorkForm};
 use crate::shared::load::Load;
 
 /// What the pages of the space show.

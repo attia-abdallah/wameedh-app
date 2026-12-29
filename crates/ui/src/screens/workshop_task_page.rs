@@ -20,8 +20,8 @@ use crate::icons::{Icon, IconView};
 use crate::screens::contacts::not_loaded;
 use crate::screens::learning::{Page, failed_note, offline_note, skeleton};
 use crate::screens::session_files::{ContentForm, Going, link_name};
-use crate::screens::task_files::{FileRows, Opens, Words, name_of};
 use crate::screens::task_words::{done, due, handed, say, sentences, team_name};
+use crate::screens::workshop_task_files::{FileRows, Opens, Words, name_of};
 use crate::shared::load::Load;
 
 /// What is put together before it is handed in.

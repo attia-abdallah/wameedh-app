@@ -4,7 +4,7 @@
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_supa::learning::{Named, State};
-use wameedh_supa::tasks::{Scope, Task, Tasks};
+use wameedh_supa::workshop_tasks::{Scope, Task, Tasks};
 
 use crate::app::Ui;
 use crate::controls::menu::{MANY_SEP, split_many};
@@ -390,7 +390,7 @@ fn Fields(
                 to: has,
                 ..Task::default()
             };
-            all.with_value(|a| super::tasks::who_for(lang, a, &x))
+            all.with_value(|a| super::workshop_tasks::who_for(lang, a, &x))
         })
     });
     let teams = Signal::derive(move || {

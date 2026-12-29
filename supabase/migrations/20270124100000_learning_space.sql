@@ -185,7 +185,7 @@ $$;
 comment on function public.learning_session(uuid) is 'P3.07: one session: its text, its files and its tasks.';
 
 -- P3.02. `may` is whether something can be handed in now; `draft` what is there to hand in.
-create function public.task_page(task uuid)
+create function public.workshop_task_page(task uuid)
 returns jsonb
 language plpgsql
 stable
@@ -194,7 +194,7 @@ set search_path = ''
 as $$
 declare
   me uuid := (select auth.uid());
-  t public.workshop_tasks := app.task_must(task_page.task);
+  t public.workshop_tasks := app.task_must(workshop_task_page.task);
   w public.workshops := app.must_learn(t.workshop);
   standing text;
   in_team uuid;
@@ -226,7 +226,7 @@ begin
     'limits', jsonb_strip_nulls(jsonb_build_object('pictures', app.upload_limit('pictures'), 'videos', app.upload_limit('videos')))));
 end;
 $$;
-comment on function public.task_page(uuid) is 'P3.02: a task as the person asking has it, with their work or their team''s.';
+comment on function public.workshop_task_page(uuid) is 'P3.02: a task as the person asking has it, with their work or their team''s.';
 
 -- The row their work is in, made when it isn't there yet, locked. Refuses when nothing can
 -- be handed in.
@@ -284,7 +284,7 @@ declare
 begin
   if not app.valid_attached(coalesce(change_work.add, '[]')) or length(change_work.note) > 4000 or exists (
       select 1 from jsonb_array_elements(change_work.add) b
-       where b ? 'file' and not exists (select 1 from public.task_files p join public.files f on f.id = p.file
+       where b ? 'file' and not exists (select 1 from public.workshop_task_files p join public.files f on f.id = p.file
                                          where p.task = t.id and p.file = (b ->> 'file')::uuid and f.owner = me)) then
     raise exception 'Not files sent for this task' using errcode = '22023';
   end if;
@@ -301,7 +301,7 @@ begin
   update public.task_work x
      set draft_files = now_is, draft_note = case when change_work.note is null then x.draft_note else nullif(btrim(change_work.note), '') end
    where x.id = k.id;
-  return public.task_page(t.id);
+  return public.workshop_task_page(t.id);
 end;
 $$;
 comment on function public.change_work(uuid, jsonb, text[], text) is 'P3.02: what I, or my team, put together for a task before handing it in.';
@@ -330,7 +330,7 @@ begin
             where l.team = k.team and a.status = 'accepted') end,
          reopened_until = null, reopened_by = null, done_at = null, done_by = null, comment = null
    where x.id = k.id;
-  return public.task_page(t.id);
+  return public.workshop_task_page(t.id);
 end;
 $$;
 comment on function public.hand_in(uuid) is 'P3.02: hands my work in, or my team''s. Once (R147).';
@@ -513,7 +513,7 @@ $$;
 comment on function public.workshop_tasks(uuid) is 'P3.04: the tasks of a workshop, for who makes them or checks them.';
 
 -- { id?, title, body, files, scope, to, every_team, one_each, session, due, late, counts }.
-create function public.save_task(workshop uuid, task jsonb)
+create function public.save_workshop_task(workshop uuid, task jsonb)
 returns uuid
 language plpgsql
 volatile
@@ -523,17 +523,17 @@ as $$
 #variable_conflict use_column
 declare
   me uuid := (select auth.uid());
-  w public.workshops := app.must_check(save_task.workshop);
-  known uuid := nullif(save_task.task ->> 'id', '')::uuid;
-  kind text := coalesce(save_task.task ->> 'scope', 'all');
-  every_one boolean := kind = 'teams' and coalesce((save_task.task ->> 'every_team')::boolean, false);
-  on_session uuid := nullif(save_task.task ->> 'session', '')::uuid;
-  ids uuid[] := array(select distinct x::uuid from jsonb_array_elements_text(case when jsonb_typeof(save_task.task -> 'to') = 'array' then save_task.task -> 'to' else '[]' end) x);
-  ends timestamptz := app.from_clock(save_task.task ->> 'due');
+  w public.workshops := app.must_check(save_workshop_task.workshop);
+  known uuid := nullif(save_workshop_task.task ->> 'id', '')::uuid;
+  kind text := coalesce(save_workshop_task.task ->> 'scope', 'all');
+  every_one boolean := kind = 'teams' and coalesce((save_workshop_task.task ->> 'every_team')::boolean, false);
+  on_session uuid := nullif(save_workshop_task.task ->> 'session', '')::uuid;
+  ids uuid[] := array(select distinct x::uuid from jsonb_array_elements_text(case when jsonb_typeof(save_workshop_task.task -> 'to') = 'array' then save_workshop_task.task -> 'to' else '[]' end) x);
+  ends timestamptz := app.from_clock(save_workshop_task.task ->> 'due');
   before uuid[] := '{}';
   made uuid;
 begin
-  if length(btrim(coalesce(save_task.task ->> 'title', ''))) not between 1 and 160 or kind not in ('all', 'groups', 'teams', 'people') then
+  if length(btrim(coalesce(save_workshop_task.task ->> 'title', ''))) not between 1 and 160 or kind not in ('all', 'groups', 'teams', 'people') then
     raise exception 'A task needs a title, and who it is for' using errcode = '22023';
   end if;
   if (kind <> 'all' and not every_one and cardinality(ids) not between 1 and 500)
@@ -549,7 +549,7 @@ begin
   perform 1 from public.workshops x where x.id = w.id for update;
   if known is null then
     insert into public.workshop_tasks (workshop, position, title, made_by)
-    select w.id, coalesce(max(t.position) + 1, 0), btrim(save_task.task ->> 'title'), me from public.workshop_tasks t where t.workshop = w.id
+    select w.id, coalesce(max(t.position) + 1, 0), btrim(save_workshop_task.task ->> 'title'), me from public.workshop_tasks t where t.workshop = w.id
     returning id into made;
   else
     select t.id into made from public.workshop_tasks t where t.id = known and t.workshop = w.id;
@@ -562,11 +562,11 @@ begin
     before := array(select s.person from app.task_standing(w.id, made) s);
   end if;
   update public.workshop_tasks t
-     set title = btrim(save_task.task ->> 'title'), body = app.task_body(save_task.task -> 'body'),
-         files = app.task_attached(w.id, save_task.task -> 'files'),
-         scope = kind, every_team = every_one, one_each = kind = 'teams' and coalesce((save_task.task ->> 'one_each')::boolean, false),
-         session = on_session, closes_at = ends, late = coalesce((save_task.task ->> 'late')::boolean, false),
-         counts = coalesce((save_task.task ->> 'counts')::boolean, true)
+     set title = btrim(save_workshop_task.task ->> 'title'), body = app.task_body(save_workshop_task.task -> 'body'),
+         files = app.task_attached(w.id, save_workshop_task.task -> 'files'),
+         scope = kind, every_team = every_one, one_each = kind = 'teams' and coalesce((save_workshop_task.task ->> 'one_each')::boolean, false),
+         session = on_session, closes_at = ends, late = coalesce((save_workshop_task.task ->> 'late')::boolean, false),
+         counts = coalesce((save_workshop_task.task ->> 'counts')::boolean, true)
    where t.id = made;
   delete from public.workshop_task_for f where f.task = made;
   if kind <> 'all' and not every_one then
@@ -583,7 +583,7 @@ begin
   return made;
 end;
 $$;
-comment on function public.save_task(uuid, jsonb) is 'P3.04: makes a task or changes one; who it is new for gets a note.';
+comment on function public.save_workshop_task(uuid, jsonb) is 'P3.04: makes a task or changes one; who it is new for gets a note.';
 
 create function public.order_tasks(workshop uuid, tasks uuid[])
 returns void
@@ -920,8 +920,8 @@ begin
     execute format('revoke all on function %s from public, anon, authenticated', f);
   end loop;
   for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-            where n.nspname = 'public' and p.proname in ('learning_space', 'learning_session', 'task_page', 'change_work', 'hand_in',
-              'team_page', 'my_people', 'save_team_job', 'workshop_tasks', 'save_task', 'order_tasks', 'close_task', 'reopen_task',
+            where n.nspname = 'public' and p.proname in ('learning_space', 'learning_session', 'workshop_task_page', 'change_work', 'hand_in',
+              'team_page', 'my_people', 'save_team_job', 'workshop_tasks', 'save_workshop_task', 'order_tasks', 'close_task', 'reopen_task',
               'task_hand_ins', 'hand_in_page', 'check_work', 'person_work', 'sign_off') loop
     execute format('revoke all on function %s from public, anon', f);
     execute format('grant execute on function %s to authenticated', f);
@@ -932,20 +932,20 @@ $do$;
 -- The functions below are the server's: it says who is asking ------------------------------
 
 -- Whether a task, a team's job or a hand-in has it.
-create function app.task_file_kept(file uuid, w uuid)
+create function app.workshop_task_file_kept(file uuid, w uuid)
 returns boolean
 language sql
 stable
 security definer
 set search_path = ''
 as $$
-  select exists (select 1 from public.workshop_tasks t where t.workshop = w and t.files @> jsonb_build_array(jsonb_build_object('file', task_file_kept.file)))
-      or exists (select 1 from public.workshop_teams t where t.workshop = w and t.job_files @> jsonb_build_array(jsonb_build_object('file', task_file_kept.file)))
+  select exists (select 1 from public.workshop_tasks t where t.workshop = w and t.files @> jsonb_build_array(jsonb_build_object('file', workshop_task_file_kept.file)))
+      or exists (select 1 from public.workshop_teams t where t.workshop = w and t.job_files @> jsonb_build_array(jsonb_build_object('file', workshop_task_file_kept.file)))
       or exists (select 1 from public.task_work k join public.workshop_tasks t on t.id = k.task
-                  where t.workshop = w and (k.files @> jsonb_build_array(jsonb_build_object('file', task_file_kept.file))
-                                            or k.draft_files @> jsonb_build_array(jsonb_build_object('file', task_file_kept.file))));
+                  where t.workshop = w and (k.files @> jsonb_build_array(jsonb_build_object('file', workshop_task_file_kept.file))
+                                            or k.draft_files @> jsonb_build_array(jsonb_build_object('file', workshop_task_file_kept.file))));
 $$;
-revoke all on function app.task_file_kept(uuid, uuid) from public, anon, authenticated;
+revoke all on function app.workshop_task_file_kept(uuid, uuid) from public, anon, authenticated;
 
 -- May this person send a file: for a task or a team's job (no task), or as their work.
 create function app.sends_task_file(viewer uuid, w uuid, task uuid)
@@ -963,7 +963,7 @@ as $$
 $$;
 revoke all on function app.sends_task_file(uuid, uuid, uuid) from public, anon, authenticated;
 
-create function public.task_file_place(viewer uuid, workshop uuid, task uuid default null)
+create function public.workshop_task_file_place(viewer uuid, workshop uuid, task uuid default null)
 returns jsonb
 language sql
 stable
@@ -971,14 +971,14 @@ security definer
 set search_path = ''
 as $$
   select jsonb_strip_nulls(jsonb_build_object('name', w.name,
-           'title', (select t.title from public.workshop_tasks t where t.id = task_file_place.task and t.workshop = w.id),
+           'title', (select t.title from public.workshop_tasks t where t.id = workshop_task_file_place.task and t.workshop = w.id),
            'pictures', app.upload_limit('pictures'), 'videos', app.upload_limit('videos')))
     from public.workshops w
-   where w.id = task_file_place.workshop and app.sends_task_file(task_file_place.viewer, w.id, task_file_place.task);
+   where w.id = workshop_task_file_place.workshop and app.sends_task_file(workshop_task_file_place.viewer, w.id, workshop_task_file_place.task);
 $$;
-comment on function public.task_file_place(uuid, uuid, uuid) is 'P3.02, P3.04: where a file goes and how big it may be; the server asks.';
+comment on function public.workshop_task_file_place(uuid, uuid, uuid) is 'P3.02, P3.04: where a file goes and how big it may be; the server asks.';
 
-create function public.task_file_add(viewer uuid, workshop uuid, task uuid, file jsonb)
+create function public.workshop_task_file_add(viewer uuid, workshop uuid, task uuid, file jsonb)
 returns uuid
 language plpgsql
 volatile
@@ -988,22 +988,22 @@ as $$
 declare
   made uuid;
 begin
-  if not coalesce(app.sends_task_file(viewer, task_file_add.workshop, task_file_add.task), false) then
+  if not coalesce(app.sends_task_file(viewer, workshop_task_file_add.workshop, workshop_task_file_add.task), false) then
     return null;
   end if;
   insert into public.files (drive_id, name, mime, size, purpose, owner)
-  values (task_file_add.file ->> 'drive_id', task_file_add.file ->> 'name', task_file_add.file ->> 'mime',
-          (task_file_add.file ->> 'size')::bigint, 'task_file', viewer)
+  values (workshop_task_file_add.file ->> 'drive_id', workshop_task_file_add.file ->> 'name', workshop_task_file_add.file ->> 'mime',
+          (workshop_task_file_add.file ->> 'size')::bigint, 'workshop_task_file', viewer)
   returning id into made;
-  insert into public.task_files (file, workshop, task) values (made, task_file_add.workshop, task_file_add.task);
+  insert into public.workshop_task_files (file, workshop, task) values (made, workshop_task_file_add.workshop, workshop_task_file_add.task);
   return made;
 end;
 $$;
-comment on function public.task_file_add(uuid, uuid, uuid, jsonb) is 'P3.02, P3.04: records a file that was sent; the server asks.';
+comment on function public.workshop_task_file_add(uuid, uuid, uuid, jsonb) is 'P3.02, P3.04: records a file that was sent; the server asks.';
 
 -- Where a file is on the Drive. One that nothing has yet is its sender's; a task's is for
 -- who has the task, a job's for its team, and work for who made it and who checks it.
-create function public.task_file_opens(viewer uuid, file uuid)
+create function public.workshop_task_file_opens(viewer uuid, file uuid)
 returns jsonb
 language sql
 stable
@@ -1011,40 +1011,40 @@ security definer
 set search_path = ''
 as $$
   select jsonb_strip_nulls(jsonb_build_object('file', f.drive_id, 'mime', f.mime, 'name', f.name))
-    from public.task_files p
+    from public.workshop_task_files p
     join public.files f on f.id = p.file
     join public.workshops w on w.id = p.workshop
     cross join lateral (select jsonb_build_array(jsonb_build_object('file', p.file)) as v) one
-   where p.file = task_file_opens.file and task_file_opens.viewer is not null
-     and (f.owner = task_file_opens.viewer
-       or coalesce(app.edits_workshop(task_file_opens.viewer, w.id), false)
+   where p.file = workshop_task_file_opens.file and workshop_task_file_opens.viewer is not null
+     and (f.owner = workshop_task_file_opens.viewer
+       or coalesce(app.edits_workshop(workshop_task_file_opens.viewer, w.id), false)
        or (p.task is null and (
             exists (select 1 from public.workshop_tasks t where t.workshop = w.id and t.files @> one.v
-                     and (app.manages_task(task_file_opens.viewer, t.id)
-                          or exists (select 1 from app.task_units(t.id, task_file_opens.viewer))
-                          or (app.learns(task_file_opens.viewer, w.id)
-                              and exists (select 1 from app.task_standing(w.id, t.id, task_file_opens.viewer)))))
+                     and (app.manages_task(workshop_task_file_opens.viewer, t.id)
+                          or exists (select 1 from app.task_units(t.id, workshop_task_file_opens.viewer))
+                          or (app.learns(workshop_task_file_opens.viewer, w.id)
+                              and exists (select 1 from app.task_standing(w.id, t.id, workshop_task_file_opens.viewer)))))
             or exists (select 1 from public.workshop_teams t where t.workshop = w.id and t.job_files @> one.v
-                     and (app.checks_team(task_file_opens.viewer, t.id)
+                     and (app.checks_team(workshop_task_file_opens.viewer, t.id)
                           or exists (select 1 from public.workshop_places l join public.workshop_applications a on a.id = l.application
-                                      where l.team = t.id and a.person = task_file_opens.viewer and app.learns(a.person, w.id))))))
+                                      where l.team = t.id and a.person = workshop_task_file_opens.viewer and app.learns(a.person, w.id))))))
        or (p.task is not null and exists (
             select 1 from public.task_work k
              where k.task = p.task and (k.files @> one.v or k.draft_files @> one.v)
-               and (k.person = task_file_opens.viewer
-                    or task_file_opens.viewer = any (k.people)
+               and (k.person = workshop_task_file_opens.viewer
+                    or workshop_task_file_opens.viewer = any (k.people)
                     or (k.team is not null and exists (
                           select 1 from public.workshop_places l join public.workshop_applications a on a.id = l.application
-                           where l.team = k.team and a.person = task_file_opens.viewer and app.learns(a.person, w.id)))
+                           where l.team = k.team and a.person = workshop_task_file_opens.viewer and app.learns(a.person, w.id)))
                     -- What is being put together isn't for the organisers yet.
                     or (k.files @> one.v and exists (
-                          select 1 from app.task_units(p.task, task_file_opens.viewer) u where u.work = k.id))))));
+                          select 1 from app.task_units(p.task, workshop_task_file_opens.viewer) u where u.work = k.id))))));
 $$;
-comment on function public.task_file_opens(uuid, uuid) is 'P3.01 to P3.06: where a file is, for who may open it; the server asks.';
+comment on function public.workshop_task_file_opens(uuid, uuid) is 'P3.01 to P3.06: where a file is, for who may open it; the server asks.';
 
 -- Files nothing has, for the trash: those of `files` they sent, and any of a week ago.
 -- `gone`: the Drive has them in its trash, and the app forgets them. Null: nothing of theirs.
-create function public.task_files_unused(viewer uuid, workshop uuid, files uuid[] default '{}', gone boolean default false)
+create function public.workshop_task_files_unused(viewer uuid, workshop uuid, files uuid[] default '{}', gone boolean default false)
 returns jsonb
 language plpgsql
 volatile
@@ -1052,32 +1052,32 @@ security definer
 set search_path = ''
 as $$
 declare
-  asked uuid[] := coalesce(task_files_unused.files, '{}');
+  asked uuid[] := coalesce(workshop_task_files_unused.files, '{}');
 begin
-  if not (app.checks_some(viewer, task_files_unused.workshop) or app.learns(viewer, task_files_unused.workshop)) then
+  if not (app.checks_some(viewer, workshop_task_files_unused.workshop) or app.learns(viewer, workshop_task_files_unused.workshop)) then
     return null;
   end if;
-  if task_files_unused.gone then
-    delete from public.files f using public.task_files p
-     where p.file = f.id and p.workshop = task_files_unused.workshop and f.id = any (asked)
+  if workshop_task_files_unused.gone then
+    delete from public.files f using public.workshop_task_files p
+     where p.file = f.id and p.workshop = workshop_task_files_unused.workshop and f.id = any (asked)
        and (f.owner = viewer or p.sent_at < now() - interval '7 days' or app.checks_some(viewer, p.workshop))
-       and not app.task_file_kept(f.id, p.workshop);
+       and not app.workshop_task_file_kept(f.id, p.workshop);
     return '[]'::jsonb;
   end if;
   return coalesce((
     select jsonb_agg(jsonb_build_object('id', u.id, 'file', u.drive_id))
-      from (select f.id, f.drive_id from public.task_files p join public.files f on f.id = p.file
-             where p.workshop = task_files_unused.workshop
+      from (select f.id, f.drive_id from public.workshop_task_files p join public.files f on f.id = p.file
+             where p.workshop = workshop_task_files_unused.workshop
                and ((f.id = any (asked) and (f.owner = viewer or app.checks_some(viewer, p.workshop))) or p.sent_at < now() - interval '7 days')
-               and not app.task_file_kept(f.id, p.workshop)
+               and not app.workshop_task_file_kept(f.id, p.workshop)
              order by p.sent_at limit 50) u), '[]'::jsonb);
 end;
 $$;
-comment on function public.task_files_unused(uuid, uuid, uuid[], boolean) is 'P3.02, P3.04: files that go to the Drive''s trash; the server asks.';
+comment on function public.workshop_task_files_unused(uuid, uuid, uuid[], boolean) is 'P3.02, P3.04: files that go to the Drive''s trash; the server asks.';
 
 -- P3.04 Delete the task: its files first, then `gone`: the task, its hand-ins and marks.
 -- Null: not theirs to delete.
-create function public.task_delete(viewer uuid, task uuid, gone boolean default false)
+create function public.workshop_task_delete(viewer uuid, task uuid, gone boolean default false)
 returns jsonb
 language plpgsql
 volatile
@@ -1088,7 +1088,7 @@ declare
   t public.workshop_tasks;
   sent uuid[];
 begin
-  select * into t from public.workshop_tasks x where x.id = task_delete.task for update;
+  select * into t from public.workshop_tasks x where x.id = workshop_task_delete.task for update;
   if not found then
     return '[]'::jsonb;
   end if;
@@ -1097,7 +1097,7 @@ begin
   end if;
   -- One that another task or a job has too stays.
   select coalesce(array_agg(p.file), '{}') into sent
-    from public.task_files p
+    from public.workshop_task_files p
    where p.workshop = t.workshop
      and (p.task = t.id
           or (t.files @> jsonb_build_array(jsonb_build_object('file', p.file))
@@ -1105,7 +1105,7 @@ begin
                                 and x.files @> jsonb_build_array(jsonb_build_object('file', p.file)))
               and not exists (select 1 from public.workshop_teams x where x.workshop = t.workshop
                                 and x.job_files @> jsonb_build_array(jsonb_build_object('file', p.file)))));
-  if not task_delete.gone then
+  if not workshop_task_delete.gone then
     return coalesce((select jsonb_agg(jsonb_build_object('file', f.drive_id)) from public.files f where f.id = any (sent)), '[]'::jsonb);
   end if;
   perform set_config('request.jwt.claims', jsonb_build_object('sub', viewer, 'role', 'service_role')::text, true);
@@ -1114,19 +1114,19 @@ begin
   return '[]'::jsonb;
 end;
 $$;
-comment on function public.task_delete(uuid, uuid, boolean) is 'P3.04: deletes a task once its files are in the Drive''s trash; the server asks.';
+comment on function public.workshop_task_delete(uuid, uuid, boolean) is 'P3.04: deletes a task once its files are in the Drive''s trash; the server asks.';
 
 do $do$
 declare
   f regprocedure;
   was text := pg_get_functiondef('public.workshop_delete(uuid, uuid, boolean)'::regprocedure);
   old text := 'or f.id in (select p.file from public.session_files p where p.workshop = w.id)';
-  now_is text := replace(was, old, old || E'\n      or f.id in (select p.file from public.task_files p where p.workshop = w.id)');
+  now_is text := replace(was, old, old || E'\n      or f.id in (select p.file from public.workshop_task_files p where p.workshop = w.id)');
 begin
   if now_is = was then raise exception 'workshop_delete isn''t as expected'; end if;
   execute now_is;
   for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-            where n.nspname = 'public' and p.proname in ('task_file_place', 'task_file_add', 'task_file_opens', 'task_files_unused', 'task_delete') loop
+            where n.nspname = 'public' and p.proname in ('workshop_task_file_place', 'workshop_task_file_add', 'workshop_task_file_opens', 'workshop_task_files_unused', 'workshop_task_delete') loop
     execute format('revoke all on function %s from public, anon, authenticated', f);
     execute format('grant execute on function %s to service_role', f);
   end loop;

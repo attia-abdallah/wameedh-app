@@ -5,7 +5,7 @@
 use super::checks::Host;
 use super::task_editor::Host as EditorOn;
 use super::{
-    Nav, Route, Screen, checks, email_people, session_files, task_editor, task_files, workshops,
+    Nav, Route, Screen, checks, email_people, session_files, task_editor, workshop_task_files, workshops,
 };
 use crate::addresses::Learn;
 use crate::screens::email_people::To;
@@ -13,7 +13,7 @@ use crate::screens::hand_ins::{HandInView, HandList};
 use crate::screens::learning::{Acts, LearningScreen, Pages};
 use crate::screens::my_team::{JobEditor, JobForm, MyTeamView, PersonView, Signing, TeamActs};
 use crate::screens::session_files::Going;
-use crate::screens::task_page::{WorkActs, stopped};
+use crate::screens::workshop_task_page::{WorkActs, stopped};
 use crate::screens::task_words::say;
 use crate::shared::leaving::Leaving;
 use crate::shared::load::Load;
@@ -22,7 +22,7 @@ use leptos::prelude::*;
 use wameedh_core::ErrorCode;
 use wameedh_supa::learning::TaskPage;
 use wameedh_supa::session_content::Attached;
-use wameedh_supa::tasks::{Of, Scope, Task};
+use wameedh_supa::workshop_tasks::{Of, Scope, Task};
 
 /// What the other sections use of it.
 #[derive(Clone, Copy)]
@@ -196,7 +196,7 @@ pub fn start(
                 }
                 let key = format!("learn-task.{id}");
                 account.read_kept(pages.task, key, here, async move |supa, s| {
-                    supa.task_page(&s, &id).await
+                    supa.workshop_task_page(&s, &id).await
                 });
             }
             Learn::Team(id) => {
@@ -328,7 +328,7 @@ pub fn start(
     });
 
     let job = JobForm::new();
-    let job_sent = task_files::SentNow::new();
+    let job_sent = workshop_task_files::SentNow::new();
     let reset = move |w: Option<String>| {
         save_note();
         form_of.set_value(None);
@@ -482,7 +482,7 @@ pub fn start(
                 work.files.say(key, |r| r.going = Going::Sending(p));
             };
             let got =
-                task_files::send(account, w.clone(), Some(task.clone()), &file, progress).await;
+                workshop_task_files::send(account, w.clone(), Some(task.clone()), &file, progress).await;
             match got {
                 Ok(of) => {
                     let row = of.clone();
@@ -494,7 +494,7 @@ pub fn start(
                     if took {
                         change(vec![of], Vec::new(), Some(key));
                     } else {
-                        task_files::tidy(account, w, of.file.into_iter().collect());
+                        workshop_task_files::tidy(account, w, of.file.into_iter().collect());
                     }
                 }
                 Err(code) => {
@@ -560,12 +560,12 @@ pub fn start(
         pick: Callback::new(move |to: Learn| path.set(vec![to])),
         back,
         retry: Callback::new(move |()| reload()),
-        open: task_files::opener(account, false, move |said| {
+        open: workshop_task_files::opener(account, false, move |said| {
             if let Some(said) = said {
                 work.failed.set(Some(said));
             }
         }),
-        open_session: task_files::opener(account, true, move |said| pages.failed.set(said)),
+        open_session: workshop_task_files::opener(account, true, move |said| pages.failed.set(said)),
         work: WorkActs {
             attach,
             link,
@@ -664,7 +664,7 @@ pub fn start(
                 .filter(|f| !kept.contains(f))
                 .collect();
             if let Some(w) = workshop() {
-                task_files::tidy(account, w, unused);
+                workshop_task_files::tidy(account, w, unused);
             }
         }
         now
@@ -693,7 +693,7 @@ pub fn start(
                     let has = ids(&now.2);
                     let gone = before.into_iter().filter(|f| !has.contains(f)).collect();
                     if let Some(w) = workshop() {
-                        task_files::tidy(account, w, gone);
+                        workshop_task_files::tidy(account, w, gone);
                     }
                     job.was.set(now);
                     job.open.set(false);
@@ -717,10 +717,10 @@ pub fn start(
             send_sign(vec![p], false);
         }),
         email,
-        open: task_files::opener(account, false, move |said| team_failed.set(said)),
+        open: workshop_task_files::opener(account, false, move |said| team_failed.set(said)),
         retry: Callback::new(move |()| reload()),
         back,
-        attach: task_files::attach(
+        attach: workshop_task_files::attach(
             account,
             job.content,
             move || workshop().filter(|_| job.open.get_untracked()),

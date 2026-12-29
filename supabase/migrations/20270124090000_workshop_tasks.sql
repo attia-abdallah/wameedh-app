@@ -105,7 +105,7 @@ do $do$
 declare
   was text := (select pg_get_constraintdef(c.oid) from pg_constraint c
                 where c.conname = 'files_purpose_check' and c.conrelid = 'public.files'::regclass);
-  now_is text := replace(was, '''profile_photo''::text', '''profile_photo''::text, ''task_file''::text');
+  now_is text := replace(was, '''profile_photo''::text', '''profile_photo''::text, ''workshop_task_file''::text');
 begin
   if was is null or now_is = was then raise exception 'files_purpose_check is not the one expected'; end if;
   alter table public.files drop constraint files_purpose_check;
@@ -113,23 +113,23 @@ begin
 end;
 $do$;
 
-create table public.task_files (
+create table public.workshop_task_files (
   file uuid primary key references public.files (id) on delete cascade,
   workshop uuid not null references public.workshops (id) on delete cascade,
   -- The task it is work for; none: it goes with a task or a team's job.
   task uuid references public.workshop_tasks (id) on delete cascade,
   sent_at timestamptz not null default now()
 );
-create index task_files_workshop on public.task_files (workshop);
-create index task_files_task on public.task_files (task);
-comment on table public.task_files is 'P3.02, P3.04: the files sent for a workshop''s tasks, its teams'' jobs and the hand-ins.';
+create index workshop_task_files_workshop on public.workshop_task_files (workshop);
+create index workshop_task_files_task on public.workshop_task_files (task);
+comment on table public.workshop_task_files is 'P3.02, P3.04: the files sent for a workshop''s tasks, its teams'' jobs and the hand-ins.';
 
 alter table public.workshop_tasks enable row level security;
 alter table public.workshop_task_for enable row level security;
 alter table public.task_work enable row level security;
 alter table public.workshop_sign_offs enable row level security;
-alter table public.task_files enable row level security;
-revoke all on public.workshop_tasks, public.workshop_task_for, public.task_work, public.workshop_sign_offs, public.task_files
+alter table public.workshop_task_files enable row level security;
+revoke all on public.workshop_tasks, public.workshop_task_for, public.task_work, public.workshop_sign_offs, public.workshop_task_files
   from public, anon, authenticated, service_role;
 
 create trigger workshop_tasks_audit after insert or update or delete on public.workshop_tasks
@@ -479,7 +479,7 @@ begin
   end if;
   if not app.valid_attached(task_attached.files) or exists (
       select 1 from jsonb_array_elements(task_attached.files) b
-       where b ? 'file' and not exists (select 1 from public.task_files f
+       where b ? 'file' and not exists (select 1 from public.workshop_task_files f
                                          where f.workshop = task_attached.w and f.task is null and f.file = (b ->> 'file')::uuid)) then
     raise exception 'Files that were not sent for this workshop' using errcode = '22023';
   end if;

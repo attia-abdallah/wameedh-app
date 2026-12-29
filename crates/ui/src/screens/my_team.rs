@@ -5,7 +5,7 @@
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_supa::learning::TeamWords;
-use wameedh_supa::tasks::{Follows, MyPeople, PersonWork};
+use wameedh_supa::workshop_tasks::{Follows, MyPeople, PersonWork};
 
 use crate::app::Ui;
 use crate::controls::{
@@ -18,11 +18,11 @@ use crate::screens::contacts::not_loaded;
 use crate::screens::hand_ins::Email;
 use crate::screens::learning::{Page, failed_note, offline_note, skeleton};
 use crate::screens::session_files::{AttachFiles, ContentForm};
-use crate::screens::task_files::{FileRows, Opens, Words};
 use crate::screens::task_words::{
     day, follows, group_named, listed, moment, n_of, named, say, sentences, standing_of, team_name,
 };
 use crate::screens::unlock::first_name;
+use crate::screens::workshop_task_files::{FileRows, Opens, Words};
 use crate::shared::leaving::{LeaveQuestion, Leaving};
 use crate::shared::load::Load;
 

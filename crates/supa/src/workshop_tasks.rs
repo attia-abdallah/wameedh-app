@@ -206,7 +206,7 @@ impl Supa {
     }
 
     /// Makes it, or changes it when it has an id; its id. Who it is new for gets a note.
-    pub async fn save_task(
+    pub async fn save_workshop_task(
         &self,
         session: &Session,
         workshop: &str,
@@ -215,7 +215,7 @@ impl Supa {
         let v = self
             .rpc(
                 session,
-                "save_task",
+                "save_workshop_task",
                 json!({ "workshop": workshop, "task": {
                     "id": t.id, "title": t.title, "body": t.body, "files": t.files,
                     "scope": t.scope, "to": t.to, "every_team": t.every_team,
@@ -255,8 +255,11 @@ impl Supa {
 
     /// Its files go to the Drive's trash, then the task, its hand-ins and its marks.
     pub async fn delete_task(&self, session: &Session, task: &str) -> Result<(), ErrorCode> {
-        self.with_files(session, json!({ "purpose": "task_delete", "task": task }))
-            .await
+        self.with_files(
+            session,
+            json!({ "purpose": "workshop_task_delete", "task": task }),
+        )
+        .await
     }
 
     pub async fn task_hand_ins(&self, session: &Session, task: &str) -> Result<HandIns, ErrorCode> {
