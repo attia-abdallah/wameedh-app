@@ -79,6 +79,10 @@ Everything you said while something else was being built. The long version of ea
 
 | Your idea | When | Where it stands |
 |---|---|---|
+| Timetables: upload a file that fills a whole schedule, with an empty CSV to download and fill | 29 Dec | noted, after the plan. Details in "Your ideas: the details" |
+| Timetables: add your own fields to an event (the teacher's name...), for a person, a group or a title | 29 Dec | noted, after the plan. Same place |
+| Who’s free: "X isn't a priority", so people with a lecture still show as free, with what they'd miss | 29 Dec | noted, after the plan. Same place |
+| Export schedules, and the schedule of chosen people (whoever was accepted in a workshop...) | 29 Dec | noted, after the plan. Same place |
 | A certificate design in another size than A4, moved and resized on the sheet | 26 Dec | to decide, in part 3; A4 only meanwhile |
 | Certificates: delete any element (name, QR, code, the description, any text), for everyone or for one person only, whose certificate stays theirs | 26 Dec | noted. Details in "Your ideas: the details" |
 | Certificates: a colour picker beside the typed colour, for the QR code and everything else with a colour | 26 Dec | noted. Details in "Your ideas: the details" |
@@ -1061,6 +1065,28 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 - **Group:** Me and People show "L3, group 2", but no profile question asks for the group yet (level exists). Add a "Group" question to the default profile questions (P0.40, admin-editable)? My recommendation: yes, after Level.
 
 # 4. Your ideas: the details
+
+## Timetables and Who's free: files, own fields, what can be missed (you, 29 Dec)
+**Find a time stays as it is.** You: "i had not tried it correctly now i find its a peak feature". You asked to remove a note calling it redundant: no such note was in this file.
+
+**1. Upload a file that fills a schedule** ("esspecially class ones since a lot of events would be added and i have them as file")
+- **An empty CSV to download,** filled in Excel or Google Sheets, then uploaded. It has everything the form asks: level, group, day, from, to, subject, kind (lecture, TD, lab), room, and every week or every other week. One file can hold several groups and levels.
+- **How I'd make it:** like Logistics' "Add from a file". You see everything that will be added first, with the lines that have a mistake named and corrected there; nothing is saved before you say so. Then you choose: add to what is there, or replace that group's week.
+- **To decide:** the files you already have, are they Excel, PDF or pictures? CSV and Excel are sure to work. A PDF or a picture has to be read by guesswork: send me one and I'll see.
+
+**2. Your own fields on an event** (the teacher's name and so on), when adding to a person, a group, a title...
+- The same "Add a field" as everywhere in the app. **My choice:** the teacher gets a field of its own, in the form and in the CSV, since Who's free would use it (point 3); the rest are own fields, which become extra columns in the CSV.
+- **To check with you:** today an event belongs to a group's week or to one person. Adding one to everyone with a title is new.
+
+**3. Some things aren't a priority in Who's free** ("in general we consider that ppl are free when they have a lecture cause most of us miss lectures")
+- A choice in Who's free of what counts as busy: lectures, TDs, labs, exams, own busy times. Lectures can be set to not count.
+- People who'd only miss something like that show as free, with what it is: "Free, would miss Signals, lecture, the teacher's name". So you decide knowing it.
+- **My choice:** lectures count as free by default, labs, TDs and exams as busy; the app admin changes that default, and anyone changes it for one search. Times where nobody misses anything still come first.
+
+**4. Export schedules, and the schedule of chosen people**
+- PDF and CSV with our look, as every list: a group, a level, one person. The CSV has the same columns as the upload, so an exported one can be corrected and put back.
+- Chosen people: everyone accepted in a workshop, a team, a title, or names you pick. You get their weeks together, who is busy when, and the hours when all are free.
+- **My choice:** it follows today's rule: only people with the schedules power see it, and someone's own busy times say "busy", never why.
 
 ## Certificates: delete an element, for everyone or for one person (you, 26 Dec)
 You: "when placing name and qr code and so on, i want to have the option to delete an element (either for all or for a specefic person) ex delete the code (so we only have the qr code) or delete the name case for someoen specefic because his name is made in the disagn of the pic i am uploading and so on u get me, but it stays linked to the name of that person if i deleted the element in his specefic certificate say cause i uploaded a different pic for him or something".

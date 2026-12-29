@@ -1,5 +1,5 @@
 // shots.mjs <site folder> <out folder> [filter] : a picture of every debug address of a
-// debug build, on PC, on a phone and in Arabic on a phone, to compare two builds with
+// debug build, on PC, on a phone and in Arabic on a phone (its first state in Arabic on PC too), to compare two builds with
 // tools/compare-shots.py (a change that must not change how the app looks).
 //   cp -r crates/ui/dist before      (then change the code, build, and again as after)
 //   node tools/shots.mjs before shots-before
@@ -21,6 +21,8 @@ for (const a of list)
     const h = (a.base + s).slice(1);
     if (filter && !h.match(filter)) continue;
     jobs.push([h, 1440, 900]);
+    // The main state in Arabic on PC too.
+    if (a.mods.includes('lang') && s === a.states[0]) jobs.push([`${h}-ar`, 1440, 900]);
     if (a.mods.includes('phone')) {
       jobs.push([`${h}-phone`, 393, 852]);
       if (a.mods.includes('lang')) jobs.push([`${h}-ar-phone`, 393, 852]);
