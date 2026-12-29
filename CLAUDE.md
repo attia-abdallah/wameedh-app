@@ -25,7 +25,8 @@ You are working with abdallah on **Wameedh**, the app of the Wameedh Scientific 
 
 **When each check runs (abdallah, 25 Dec; a check fails by itself, nothing waits for somebody's eye):**
 - **While building:** lint, app tests, design rules, and only the database tests about the change.
-- **Per feature:** `tools/check.py` with the pages that changed, and a few that use whatever shared code changed (`controls/`, `shared/`, common styles, `app.rs`). Collect all the fixes first, then photograph once.
+- **The heavy work runs on GitHub** (abdallah, 29 Dec: the repo is public, so its machines are free): `bash tools/on-github.sh` sends the branch to `test/<branch>` for lint, every test, the build and the click test, and brings the build back for the photos. The PC keeps the quick checks while writing, the database tests and the photos.
+- **Per feature:** `tools/on-github.sh`, or `tools/check.py` when it is quicker, with the pages that changed, and a few that use whatever shared code changed (`controls/`, `shared/`, common styles, `app.rs`). Collect all the fixes first, then photograph once.
 - **Once per push, on GitHub:** the full click test and every database test, on the branch `test/next`. Nothing reaches main, goes live or changes the real database until everything passed there: `bash tools/go-live.sh <commit>`.
 - **Never the same test twice on the same code:** after a fix, rerun what failed and what the fix touches.
 - **The PC:** one heavy job at a time over all sessions, through the build lock `tools/check.py` takes.

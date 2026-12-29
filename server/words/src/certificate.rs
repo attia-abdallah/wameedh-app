@@ -32,6 +32,12 @@ pub fn say(layout: &mut Value, line: &str) {
     zone["runs"] = json!([run]);
 }
 
+/// Where a certificate's QR leads: the page that checks it, for anyone. The website's own
+/// address can send there later; this one works today.
+pub fn check_link(code: &str) -> String {
+    format!("https://app.wameedh.tech/verify/{code}")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -59,10 +65,4 @@ mod tests {
         say(&mut drawn, "taught");
         assert_eq!(drawn, before);
     }
-}
-
-/// Where a certificate's QR leads: the page that checks it, for anyone. The website's own
-/// address can send there later; this one works today.
-pub fn check_link(code: &str) -> String {
-    format!("https://app.wameedh.tech/verify/{code}")
 }

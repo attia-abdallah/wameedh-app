@@ -9,8 +9,9 @@ Always: formatting, design rules, French spaces, lint, app tests. With
     --deep, --most   as tools/walk.mjs takes them
     --photos REGEX   a picture of every debug address that matches (without -ar and -phone), and
                      contact sheets of them, PC apart from phone, to open and compare with Figma
+    --editor         writes in the formatted text editor as a person does (tools/editor.mjs)
     --no-build       the site built the last time, for photos or clicks taken again
-    --only STEPS     only these steps, after a fix: fmt,rules,spaces,db,lint,build,tests,server,clicks,photos
+    --only STEPS     only these steps, after a fix: fmt,rules,spaces,db,lint,build,tests,server,clicks,editor,photos
 
 Every log is whole in target/check/<branch>/. Here: a line for each step, and every failure and
 warning in full. When a step fails or looks odd, read its log. It fails (exit code 1) when a
@@ -34,7 +35,7 @@ MAIN = Path(subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git
 TARGET = MAIN / "target"
 LOCK = Path(os.environ.get("TEMP", "/tmp")) / "wameedh-build-lock"
 WASM = ["--target", "wasm32-unknown-unknown"]
-STEPS = ["fmt", "rules", "spaces", "db", "lint", "build", "tests", "server", "clicks", "photos"]
+STEPS = ["fmt", "rules", "spaces", "db", "lint", "build", "tests", "server", "clicks", "editor", "photos"]
 # What says nothing is wrong, though it has a word that would.
 FINE = re.compile(r"\b0 (findings?|finding\(s\)|failed|files with a problem|with an error|not settled|wrong|lines changed)"
                   r"|^test .*\.\.\. ok$|\bINFO\b|-D warnings", re.I)
@@ -165,6 +166,7 @@ def main():
     ask.add_argument("--deep")
     ask.add_argument("--most")
     ask.add_argument("--photos")
+    ask.add_argument("--editor", action="store_true")
     ask.add_argument("--no-build", action="store_true")
     ask.add_argument("--only")
     ask.add_argument("--browsers", default="4")
@@ -200,7 +202,7 @@ def main():
         if "lint" in only:
             c.step("lint", [["cargo", "clippy", "-q", "-p", "wameedh-ui", "-p", "wameedh-supa", *WASM, "--", "-D", "warnings"]], env=env)
         built = True
-        if "build" in only and not a.no_build and (a.pages or a.photos or a.only):
+        if "build" in only and not a.no_build and (a.pages or a.photos or a.editor or a.only):
             ui = ROOT / "crates" / "ui"
             built = c.step("build", [["trunk", "build", "--config", ui / "Trunk.toml", "--dist", site]], cwd=ui, env=env)
         if "tests" in only:
@@ -208,7 +210,7 @@ def main():
         if "server" in only and a.server:
             c.step("server", [["cargo", "clippy", "-q", "--workspace", "--all-targets", "--", "-D", "warnings"],
                               ["cargo", "test", "-q", "--workspace"]], cwd=ROOT / "server", env=server)
-        looks = [x for x in ("clicks", "photos") if x in only and (a.pages if x == "clicks" else a.photos)]
+        looks = [x for x, asked in (("clicks", a.pages), ("editor", a.editor), ("photos", a.photos)) if x in only and asked]
         if looks and not (built and (site / "index.html").is_file()):
             print(f"not run, there is no build: {', '.join(looks)}")
             c.bad += looks
@@ -216,6 +218,8 @@ def main():
         if "clicks" in looks:
             more = [x for k in ("deep", "most") if getattr(a, k) for x in (f"--{k}", getattr(a, k))]
             c.step("clicks", [["node", "tools/walk.mjs", site, logs / "walk.json", "--only", a.pages, "--browsers", a.browsers, *more]], env=env)
+        if "editor" in looks:
+            c.step("editor", [["node", "tools/editor.mjs", site]], env=env)
         if "photos" in looks:
             for old in photos.glob("*.png"):
                 old.unlink()

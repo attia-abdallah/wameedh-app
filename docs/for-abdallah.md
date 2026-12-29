@@ -83,6 +83,8 @@ Everything you said while something else was being built. The long version of ea
 | Timetables: upload a file that fills a whole schedule, with an empty CSV to download and fill | 29 Dec | noted, after the plan. Details in "Your ideas: the details" |
 | Timetables: add your own fields to an event (the teacher's name...), for a person, a group or a title | 29 Dec | noted, after the plan. Same place |
 | Who’s free: "X isn't a priority", so people with a lecture still show as free, with what they'd miss | 29 Dec | noted, after the plan. Same place |
+| Everyone's own schedule fills itself: accepted in a workshop, organiser of something, what is added for their group or title | 29 Dec | noted, after the plan. Same place, point 5 |
+| Schedules of people: an admin, or whoever the admin chose, adds, changes and deletes; for a group, a title, one person | 29 Dec | groups and levels are live, the rest noted. Same place, point 6 |
 | Export schedules, and the schedule of chosen people (whoever was accepted in a workshop...) | 29 Dec | noted, after the plan. Same place |
 | A certificate design in another size than A4, moved and resized on the sheet | 26 Dec | to decide, in part 3; A4 only meanwhile |
 | Certificates: delete any element (name, QR, code, the description, any text), for everyone or for one person only, whose certificate stays theirs | 26 Dec | noted. Details in "Your ideas: the details" |
@@ -211,6 +213,8 @@ In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is 
 | Your group and team | as an accepted member, open See status and the ticket | |
 | "Free on" in an application | open an application from someone whose timetable is in | |
 | Message the people ticked | Applications: tick a few, Message | |
+| A session's text | edit a workshop, Sessions, open one: write a list, a table, a block of code, add a picture; then read it on your phone. **Please try typing in Arabic on the S24+**, a real phone keyboard is the one thing I can't test | |
+| A session's files | the same page, Attach: a file from the phone, one from the PC, a link | |
 
 **Not tried by anyone yet with the real server:** the camera and the QR on a real phone, a result's email and an email to several people, a real file in Contacts, Secretary and a form's question, deleting an account. If one fails, send me the code it shows.
 
@@ -416,6 +420,14 @@ Workshop management, a published workshop, "Workshop team".
 - **Download all PDFs** makes one ZIP; **Export** gives the list as PDF or CSV, as everywhere.
 - **Not here yet:** fitting a long name by hand, editing one person's certificate, the list of all certificates of the club, the small reveal the first time it opens. The columns Tasks and Sign-off come with the Learning space. Your three ideas (delete an element, colour picker, not A4) wait for your answers.
 - **Not tried yet:** a certificate drawn by the real server with a design on the real Drive.
+
+## To review: a session's text and files (P1.15, P1.07, agent's work, reviewed 29 Dec): built, with the next push
+- **The text editor:** headings, bold, lists inside lists, tables, links, blocks of code, pictures and videos. It is made once and will be the same in tickets, tasks and the learning space.
+- **Files of a session:** Attach asks where from: the phone, this PC, or a link. A file being sent, not sent or too big says so on its row.
+- **Accepted people read it** from their ticket.
+- **A crash fixed:** saving a session could stop the app.
+- **Choices taken, overrule any:** no "From Media" in Attach (a picture goes in with the text); no "Add a part": the headings do that job; an empty line under a table so you can go on writing; numbers of an Arabic list are written ".1".
+- **To draw in Figma still:** the caption and Remove of a chosen picture, the Attach window, the line under a table.
 
 ## To review: certificate designs, built (P4.01, P4.10, 25 Dec)
 
@@ -1090,12 +1102,24 @@ You: "where ever name of someone show up if i click on it it opens there profil 
 **3. Some things aren't a priority in Who's free** ("in general we consider that ppl are free when they have a lecture cause most of us miss lectures")
 - A choice in Who's free of what counts as busy: lectures, TDs, labs, exams, own busy times. Lectures can be set to not count.
 - People who'd only miss something like that show as free, with what it is: "Free, would miss Signals, lecture, the teacher's name". So you decide knowing it.
-- **My choice:** lectures count as free by default, labs, TDs and exams as busy; the app admin changes that default, and anyone changes it for one search. Times where nobody misses anything still come first.
+- **The admin chooses what doesn't count as busy** (you, 29 Dec). **My choice to start with:** lectures don't count; labs, TDs and exams do. One event can also be marked "doesn't count as busy" by itself. Whoever searches can change it for that one search. Times where nobody misses anything still come first.
 
 **4. Export schedules, and the schedule of chosen people**
 - PDF and CSV with our look, as every list: a group, a level, one person. The CSV has the same columns as the upload, so an exported one can be corrected and put back.
 - Chosen people: everyone accepted in a workshop, a team, a title, or names you pick. You get their weeks together, who is busy when, and the hours when all are free.
 - **My choice:** it follows today's rule: only people with the schedules power see it, and someone's own busy times say "busy", never why.
+
+**5. Every person has their own schedule, and it fills itself** (you, 29 Dec, explaining it better)
+- **What lands in it:** their group's classes (live today); the sessions of a workshop once they're accepted; what they organise, teach or mentor; meetings they're invited to; anything added for their group, level or title.
+- **It follows the source:** a session moved in the workshop moves in everyone's schedule; someone who withdraws loses it. Nothing is copied by hand.
+- **Each one opens what it is about:** the workshop, the meeting.
+- **What is missing today:** My schedule shows classes and own busy times only. Workshops and roles don't show there yet, and Who's free doesn't count them as busy.
+
+**6. Who may change a schedule** (you, 29 Dec)
+- **Everyone changes their own.** What came from a group can be taken out or changed for that person alone, and the group's stays as it is (live for classes).
+- **An admin adds, changes and deletes in anyone's schedule:** one person, a group, a level, a title, people picked by name.
+- **The admin gives that right to others,** from the schedule itself: open L1, "Who can change it", then add a person, a title, or everyone of L1. Today it takes only people picked by name, on a group or a level. New: a title, or everyone of the group, and the same on a title's or a person's schedule.
+- **My choice:** the person sees what someone else added in their schedule and by whom, and gets a note in Inbox when it changes something in the coming week. **To decide:** may they take out what an admin added, or only ask?
 
 ## Certificates: delete an element, for everyone or for one person (you, 26 Dec)
 You: "when placing name and qr code and so on, i want to have the option to delete an element (either for all or for a specefic person) ex delete the code (so we only have the qr code) or delete the name case for someoen specefic because his name is made in the disagn of the pic i am uploading and so on u get me, but it stays linked to the name of that person if i deleted the element in his specefic certificate say cause i uploaded a different pic for him or something".
