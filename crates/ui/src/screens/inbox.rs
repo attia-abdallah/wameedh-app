@@ -75,6 +75,8 @@ fn opens_label(lang: Lang, o: &Opens) -> String {
     let key = match o {
         Opens::Status(_) => "inbox-open-status",
         Opens::Answer { .. } => "inbox-open-answer",
+        Opens::Task { .. } => "inbox-open-task",
+        Opens::Team { .. } => "inbox-open-team",
         _ => "inbox-open-workshop",
     };
     t(lang, key, None)
@@ -597,6 +599,7 @@ mod tests {
                 "result",
                 "workshop_message",
                 "seat",
+                "task",
             ] {
                 for data in [json!({}), json!(null), json!({ "title": 3, "body": {} })] {
                     let n = note(kind, "2026-12-08", data);
@@ -637,6 +640,19 @@ mod tests {
             "Your seat in PCB was freed"
         );
         assert_eq!(s.opens, Some(Opens::Status("w".into())));
+        let task = json!({ "workshop": "w", "task": "t", "n": 3, "title": "Read it",
+            "what": "reopened", "until": "2026-12-14T23:59" });
+        let s = said(Lang::En, &note("task", "2026-12-12", task));
+        let bare = |s: &str| s.replace(['\u{2068}', '\u{2069}'], "");
+        assert_eq!(bare(&s.title), "Reopened for you: Task 3. Read it");
+        assert_eq!(bare(&plain(&s.body)), "Until Mon 14 Dec, 23:59");
+        assert_eq!(
+            s.opens,
+            Some(Opens::Task {
+                workshop: "w".into(),
+                task: "t".into()
+            })
+        );
         // One the app doesn't know yet still names the workshop.
         let later = json!({ "workshop": "w", "title": "PCB", "what": "moved" });
         assert_eq!(

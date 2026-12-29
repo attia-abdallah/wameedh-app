@@ -181,7 +181,11 @@ pub async fn forget(supa: &Supa, s: &Session) {
 
 /// The switch a note goes with (`app.note_type` in the database); none: always shown.
 pub fn switch_of(kind: &str) -> Option<&'static str> {
-    matches!(kind, "result" | "reminder" | "seat" | "workshop_message").then_some("applied")
+    matches!(
+        kind,
+        "result" | "reminder" | "seat" | "task" | "workshop_message"
+    )
+    .then_some("applied")
 }
 
 /// In the Windows and Linux apps: a new note as the system's own notification.

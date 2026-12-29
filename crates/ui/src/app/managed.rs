@@ -2,9 +2,10 @@
 //! device's copy, and the way to its applications and its editor.
 
 use super::{
-    Nav, Screen, activity, applications, certificates, coming, door, groups, messages, reminders,
-    results, team,
+    Nav, Route, Screen, activity, applications, certificates, coming, door, groups, messages,
+    reminders, results, tasks, team,
 };
+use crate::addresses::Learn;
 use crate::screens::door::View;
 use crate::screens::shell::use_pc;
 use crate::screens::workshop_manage::{ManageState, WorkshopManage};
@@ -21,6 +22,8 @@ pub struct Section {
     pub open_for: Callback<Option<(String, String)>>,
     /// The workshop whose editor is asked for.
     pub edit: RwSignal<Option<(String, String)>>,
+    /// What of its learning space is asked for: the workshop, its name, the team or the group.
+    pub learn: RwSignal<Option<(String, String, Learn)>>,
     pub screen: Screen,
 }
 
@@ -32,19 +35,25 @@ pub fn start(
     certificates: certificates::Section,
     door: door::Section,
     // What goes out to its people.
-    (messages, reminders, coming, team, activity): (
+    (messages, reminders, coming, team, activity, tasks): (
         messages::Section,
         reminders::Section,
         coming::Section,
         team::Section,
         activity::Section,
+        tasks::Section,
     ),
 ) -> Section {
     let Nav {
-        account, offline, ..
+        account,
+        offline,
+        route,
+        ..
     } = nav;
     let open = RwSignal::new(None::<(String, String)>);
     let edit = RwSignal::new(None::<(String, String)>);
+    let learn = RwSignal::new(None::<(String, String, Learn)>);
+    let learns = Memo::new(move |_| route.get() == Route::Learning);
     let state = RwSignal::new(ManageState::Loading);
     let loaded_at = RwSignal::new(None::<String>);
     let user = move || {
@@ -99,7 +108,9 @@ pub fn start(
                 || door.open.with(Option::is_some)
                 || reminders.open.with(Option::is_some)
                 || coming.open.with(Option::is_some)
-                || team.open.with(Option::is_some),
+                || team.open.with(Option::is_some)
+                || tasks.open.with(Option::is_some)
+                || learns.get(),
             offline.get(),
         );
         if was.is_some_and(|w| w.0 && !now.0 || w.1 && !now.1) {
@@ -112,6 +123,15 @@ pub fn start(
     let to_door = move |v: View| {
         door.from_list.set(false);
         door.open_for.run(opened().map(|o| (o.0, v)));
+    };
+    let known = move || {
+        state.with_untracked(|s| match s {
+            ManageState::Ready(w) => Some(w.name.clone()),
+            _ => None,
+        })
+    };
+    let to_space = move |at: Learn| {
+        learn.set(opened().map(|(id, name)| (id, known().unwrap_or(name), at)));
     };
     let screen = Screen::new(move |phone| {
         view! {
@@ -128,13 +148,12 @@ pub fn start(
                 on_coming=Callback::new(move |()| coming.open_for.run(opened().map(|o| o.0)))
                 on_team=Callback::new(move |()| team.open_for.run(opened().map(|o| o.0)))
                 on_activity=Callback::new(move |()| activity.open_for.run(opened().map(|o| o.0)))
+                on_tasks=Callback::new(move |()| tasks.open_for.run(opened().map(|o| o.0)))
+                on_my_group=Callback::new(move |g: String| to_space(Learn::MyGroup(g)))
+                on_my_team=Callback::new(move |t: String| to_space(Learn::MyTeam(t)))
                 on_results=Callback::new(move |()| results.open_for.run(opened().map(|o| o.0)))
                 on_edit=Callback::new(move |()| {
-                    let name = state.with_untracked(|s| match s {
-                        ManageState::Ready(w) => Some(w.name.clone()),
-                        _ => None,
-                    });
-                    edit.set(opened().map(|(id, known)| (id, name.unwrap_or(known))));
+                    edit.set(opened().map(|(id, name)| (id, known().unwrap_or(name))));
                 })
                 on_retry=Callback::new(move |()| { state.set(ManageState::Loading); load(); })
                 on_back=Callback::new(move |()| open_for.run(None)) />
@@ -145,6 +164,7 @@ pub fn start(
         open,
         open_for,
         edit,
+        learn,
         screen,
     }
 }

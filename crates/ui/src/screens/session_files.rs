@@ -162,11 +162,18 @@ pub fn link_name(link: &str) -> String {
     }
 }
 
+/// A repository, or anything else on GitHub.
+pub fn is_github(f: &Attached) -> bool {
+    f.link
+        .as_ref()
+        .is_some_and(|l| l.contains("://github.com/") || l.contains("://www.github.com/"))
+}
+
 /// What the line under a name says: "PDF, 31 pages", "ZIP, 2.1 MB", "GitHub".
 pub fn caption(lang: Lang, f: &Attached) -> String {
     let sep = if lang == Lang::Ar { "، " } else { ", " };
-    if let Some(l) = &f.link {
-        return if l.contains("://github.com/") || l.contains("://www.github.com/") {
+    if f.link.is_some() {
+        return if is_github(f) {
             "GitHub".into()
         } else {
             t(lang, "own-link", None)
@@ -233,9 +240,26 @@ pub fn not_sent(lang: Lang, name: &str, code: &str) -> String {
 #[component]
 pub fn SessionContent(form: ContentForm, can_edit: bool) -> impl IntoView {
     let ui = expect_context::<Ui>();
+    let files = use_context::<SessionFiles>();
+    view! {
+        <RichText label=Signal::derive(move || t(ui.lang.get(), "notify-text", None)) value=form.body
+            disabled=Signal::stored(!can_edit) files=files.map(|f| f.text) start=form.start.get_value() />
+        <AttachFiles form=form can_edit=can_edit attach=files.map(|f| f.attach) />
+    }
+}
+
+/// The files and links attached, and the way to attach another: a session's, a task's or a
+/// team's job's (P3.04, P3.06).
+#[component]
+pub fn AttachFiles(
+    form: ContentForm,
+    can_edit: bool,
+    /// Sends one: the row it has in the form, and the file.
+    attach: Option<Callback<(u32, web_sys::File)>>,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
     let pc = use_pc();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
-    let files = use_context::<SessionFiles>();
     let input = NodeRef::<html::Input>::new();
     let open = RwSignal::new(false);
     let link_step = RwSignal::new(false);
@@ -248,7 +272,7 @@ pub fn SessionContent(form: ContentForm, can_edit: bool) -> impl IntoView {
         let file = i.files().and_then(|f| f.get(0));
         // The same file can be chosen again.
         i.set_value("");
-        let (Some(f), Some(to)) = (file, files) else {
+        let (Some(f), Some(to)) = (file, attach) else {
             return;
         };
         open.set(false);
@@ -270,7 +294,7 @@ pub fn SessionContent(form: ContentForm, can_edit: bool) -> impl IntoView {
             mime: Some(f.type_()),
             ..Attached::default()
         };
-        to.attach.run((form.add(of, Going::Sending(0)), f));
+        to.run((form.add(of, Going::Sending(0)), f));
     };
     let add_link = Callback::new(move |_| {
         let to = link_for(&link.get_untracked())
@@ -307,8 +331,10 @@ pub fn SessionContent(form: ContentForm, can_edit: bool) -> impl IntoView {
                     a.set("name", name.clone());
                     let take_off = t(lang, "sf-take-off", Some(&a));
                     let key = r.key;
+                    let hub = is_github(&r.of);
                     view! {
                         <div class="row ws-file">
+                            {hub.then(|| view! { <span class="row-lead ls-hub"><IconView icon=Icon::GitHub size=20 /></span> })}
                             <span class="row-text">
                                 <span class="row-title t-body" dir="auto">{name}</span>
                                 {(!line.is_empty()).then(|| view! { <span class="row-caption t-label-regular">{line}</span> })}
@@ -331,8 +357,6 @@ pub fn SessionContent(form: ContentForm, can_edit: bool) -> impl IntoView {
     };
     let full = move || form.files.with(|v| v.len() >= 50);
     view! {
-        <RichText label=tr("notify-text") value=form.body disabled=Signal::stored(!can_edit)
-            files=files.map(|f| f.text) start=form.start.get_value() />
         {rows}
         {move || form.failed.get().map(|m| view! {
             <p class="form-message form-message-error t-label-regular" role="alert">

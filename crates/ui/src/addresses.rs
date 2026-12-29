@@ -4,6 +4,56 @@
 
 use crate::screens::shell::Tool;
 
+/// What is open in a workshop's learning space (P3.01); the space itself is `Space`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Learn {
+    Space,
+    Session(String),
+    Task(String),
+    /// The reader's team (P3.03).
+    Team(String),
+    /// The team someone mentors, or the group they teach (P3.06).
+    MyTeam(String),
+    MyGroup(String),
+    /// Somebody of it.
+    Person(String),
+    /// A task's hand-ins, and one of them: whose.
+    HandIns(String),
+    HandIn(String, String),
+}
+
+impl Learn {
+    /// After "/w/embedded-systems/learn/"; none when nothing is there.
+    fn at(parts: &[&str], id: impl Fn(&str) -> Option<String>) -> Option<Learn> {
+        Some(match parts {
+            [] => Learn::Space,
+            ["session", s] => Learn::Session(id(s)?),
+            ["task", t] => Learn::Task(id(t)?),
+            ["task", t, "hand-ins"] => Learn::HandIns(id(t)?),
+            ["task", t, "hand-ins", who] => Learn::HandIn(id(t)?, id(who)?),
+            ["team", t] => Learn::Team(id(t)?),
+            ["my-team", t] => Learn::MyTeam(id(t)?),
+            ["my-group", g] => Learn::MyGroup(id(g)?),
+            ["person", p] => Learn::Person(id(p)?),
+            _ => return None,
+        })
+    }
+
+    fn path(&self) -> String {
+        match self {
+            Learn::Space => String::new(),
+            Learn::Session(s) => format!("/session/{s}"),
+            Learn::Task(t) => format!("/task/{t}"),
+            Learn::HandIns(t) => format!("/task/{t}/hand-ins"),
+            Learn::HandIn(t, who) => format!("/task/{t}/hand-ins/{who}"),
+            Learn::Team(t) => format!("/team/{t}"),
+            Learn::MyTeam(t) => format!("/my-team/{t}"),
+            Learn::MyGroup(g) => format!("/my-group/{g}"),
+            Learn::Person(p) => format!("/person/{p}"),
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Place {
     /// A sidebar section or a tab, by its key: "workshops", "me", "media"…
@@ -12,6 +62,8 @@ pub enum Place {
     Workshop(String),
     /// Its pictures.
     WorkshopPictures(String),
+    /// Its learning space, for who takes part and who runs it.
+    Learning(String, Learn),
     Profile(String),
     Person(String),
     Contact(String),
@@ -26,6 +78,9 @@ pub enum Place {
     Applications(String),
     /// Its results to send.
     Results(String),
+    /// Its tasks, and one's hand-ins.
+    Tasks(String),
+    HandIns(String, String),
     /// Its door: by hand, with the camera, and who came.
     CheckIn(String),
     Scan(String),
@@ -130,6 +185,9 @@ impl Place {
             [one] => Place::Section(SECTIONS.iter().find(|(_, a)| a == one)?.0),
             ["w" | "workshops", w] => Place::Workshop(id(w)?),
             ["w" | "workshops", w, "pictures"] => Place::WorkshopPictures(id(w)?),
+            ["w" | "workshops", w, "learn", rest @ ..] => {
+                Place::Learning(id(w)?, Learn::at(rest, id)?)
+            }
             ["club", "components"] => Place::Components,
             ["club", "components", "manage"] => Place::ComponentsManage,
             ["u", u] => Place::Profile(id(u)?),
@@ -145,6 +203,8 @@ impl Place {
             ["workshop-management", w, "applications"] => Place::Applications(id(w)?),
             ["workshop-management", w, "results"] => Place::Results(id(w)?),
             ["workshop-management", w, "groups"] => Place::Groups(id(w)?),
+            ["workshop-management", w, "tasks"] => Place::Tasks(id(w)?),
+            ["workshop-management", w, "tasks", t] => Place::HandIns(id(w)?, id(t)?),
             ["workshop-management", w, "check-in"] => Place::CheckIn(id(w)?),
             ["workshop-management", w, "scan"] => Place::Scan(id(w)?),
             ["workshop-management", w, "attendance"] => Place::Attendance(id(w)?),
@@ -195,6 +255,7 @@ impl Place {
             }
             Place::Workshop(w) => format!("/w/{w}"),
             Place::WorkshopPictures(w) => format!("/w/{w}/pictures"),
+            Place::Learning(w, at) => format!("/w/{w}/learn{}", at.path()),
             Place::Profile(id) => format!("/u/{id}"),
             Place::Person(id) => format!("/people/{id}"),
             Place::Contact(id) => format!("/contacts/{id}"),
@@ -216,6 +277,8 @@ impl Place {
             Place::EmailPeople(id) => format!("/workshop-management/{id}/email"),
             Place::Results(id) => format!("/workshop-management/{id}/results"),
             Place::Groups(id) => format!("/workshop-management/{id}/groups"),
+            Place::Tasks(id) => format!("/workshop-management/{id}/tasks"),
+            Place::HandIns(id, t) => format!("/workshop-management/{id}/tasks/{t}"),
             Place::CertificateDesign(id) => format!("/workshop-management/{id}/certificate"),
             Place::Design(id) => format!("/certificates/{id}"),
             Place::StandardDesign => "/certificates/standard".into(),
@@ -267,6 +330,8 @@ impl Place {
             | Place::Applications(_)
             | Place::Results(_)
             | Place::Groups(_)
+            | Place::Tasks(_)
+            | Place::HandIns(..)
             | Place::CheckIn(_)
             | Place::Scan(_)
             | Place::Attendance(_)
@@ -303,6 +368,7 @@ impl Place {
             || matches!(
                 self,
                 Place::Profile(_)
+                    | Place::Learning(..)
                     | Place::Components
                     | Place::ComponentsManage
                     | Place::Tickets
@@ -342,6 +408,15 @@ mod tests {
         all.extend([
             Place::Workshop("embedded-systems".into()),
             Place::WorkshopPictures("embedded-systems".into()),
+            Place::Learning(id(), Learn::Space),
+            Place::Learning(id(), Learn::Session(id())),
+            Place::Learning(id(), Learn::Task(id())),
+            Place::Learning(id(), Learn::HandIns(id())),
+            Place::Learning(id(), Learn::HandIn(id(), id())),
+            Place::Learning(id(), Learn::Team(id())),
+            Place::Learning(id(), Learn::MyTeam(id())),
+            Place::Learning(id(), Learn::MyGroup(id())),
+            Place::Learning(id(), Learn::Person(id())),
             Place::Profile(id()),
             Place::Person(id()),
             Place::Contact(id()),
@@ -353,6 +428,8 @@ mod tests {
             Place::Applications(id()),
             Place::Results(id()),
             Place::Groups(id()),
+            Place::Tasks(id()),
+            Place::HandIns(id(), id()),
             Place::CheckIn(id()),
             Place::Scan(id()),
             Place::Attendance(id()),

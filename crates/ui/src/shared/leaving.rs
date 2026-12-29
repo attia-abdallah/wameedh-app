@@ -50,7 +50,20 @@ impl Leaving {
             changed,
             busy,
         };
-        me.on_back();
+        me.on_back(false);
+        me
+    }
+
+    /// A page's, made where the page is drawn. While another section shows, Back isn't the
+    /// page's to answer, and what was written waits for it.
+    pub fn page(open: RwSignal<bool>, changed: Signal<bool>, busy: Signal<bool>) -> Self {
+        let me = Self {
+            open,
+            asking: RwSignal::new(false),
+            changed,
+            busy,
+        };
+        me.on_back(true);
         me
     }
 
@@ -78,7 +91,7 @@ impl Leaving {
 
     /// Back closes the window and stays on the page: an open window is a step of its own in
     /// the history, taken away again when it closes another way.
-    fn on_back(self) {
+    fn on_back(self, page: bool) {
         hear_back();
         let me = NEXT.with(|n| n.replace(n.get() + 1));
         Effect::new(move |_| {
@@ -92,7 +105,13 @@ impl Leaving {
                 step_back(me);
             }
         });
-        on_cleanup(move || step_back(me));
+        on_cleanup(move || {
+            if page && self.open.try_get_untracked() == Some(true) {
+                WINDOWS.with_borrow_mut(|w| w.retain(|(id, _)| *id != me));
+            } else {
+                step_back(me);
+            }
+        });
     }
 }
 
@@ -167,6 +186,9 @@ pub fn LeaveQuestion(
     leaving: Leaving,
     #[prop(into)] title: Signal<String>,
     #[prop(into)] stay: Signal<String>,
+    /// What would be lost. A page's question (P3.04): staying comes first, leaving in red.
+    #[prop(optional, into)]
+    lost: Option<Signal<String>>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let leave = Signal::derive(move || t(ui.lang.get(), "leave-leave", None));
@@ -175,12 +197,24 @@ pub fn LeaveQuestion(
         leaving.asking.set(false);
         leaving.open.set(false);
     });
+    if let Some(lost) = lost {
+        return view! {
+            <Sheet open=leaving.asking title=title body=lost form=true confirm_dialog=true actions_start=true on_close=keep actions=Box::new(move || view! {
+                <Button label=stay kind=ButtonKind::Quiet on_click=keep />
+                <Button label=leave kind=ButtonKind::Destructive on_click=go />
+            }.into_any())>
+                ""
+            </Sheet>
+        }
+        .into_any();
+    }
     view! {
         <Sheet open=leaving.asking title=title form=true confirm_dialog=true on_close=keep actions=Box::new(move || view! {
             <Button label=leave kind=ButtonKind::Quiet on_click=go />
             <Button label=stay on_click=keep />
         }.into_any()) />
     }
+    .into_any()
 }
 
 #[cfg(test)]

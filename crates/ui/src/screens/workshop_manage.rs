@@ -6,13 +6,14 @@ use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
-use wameedh_supa::workshops::{Applied, Came, ManagedWorkshop, Reminds};
+use wameedh_supa::workshops::{Applied, Came, ManagedWorkshop, Reminds, TaskCount};
 
 use crate::app::Ui;
 use crate::controls::{IconButton, ListCard, ListRow, RowEnd};
 use crate::i18n::{Sentences, t};
 use crate::icons::Icon;
 use crate::screens::contacts::{not_loaded, offline_line};
+use crate::screens::task_words::{count, group_named, sentences, team_line};
 use crate::shared::load::Load;
 
 pub type ManageState = Load<ManagedWorkshop>;
@@ -131,6 +132,19 @@ pub fn came_line(lang: Lang, c: Came) -> String {
     t(lang, "mw-came", Some(&a))
 }
 
+/// "5 tasks, 9 hand-ins to check".
+fn tasks_line(lang: Lang, n: TaskCount) -> String {
+    if n.all == 0 {
+        return t(lang, "te-none", None);
+    }
+    let check = (n.to_check > 0).then(|| count(lang, "mw-n-check", n.to_check));
+    let said: Vec<String> = [count(lang, "mw-n-tasks", n.all)]
+        .into_iter()
+        .chain(check)
+        .collect();
+    said.join(comma(lang))
+}
+
 #[component]
 pub fn WorkshopManage(
     /// Known from the list before the rest is read; empty from an address.
@@ -154,6 +168,10 @@ pub fn WorkshopManage(
     on_team: Callback<()>,
     /// P2.17.
     on_activity: Callback<()>,
+    /// P3.04, then the group someone teaches and the team they mentor (P3.06).
+    on_tasks: Callback<()>,
+    on_my_group: Callback<String>,
+    on_my_team: Callback<String>,
     /// Its certificate design (P4.01), with the power to see designs.
     #[prop(into)]
     sees_design: Signal<bool>,
@@ -202,6 +220,25 @@ pub fn WorkshopManage(
                         <ListRow title=t(lang, "tool-checkin", None) end=RowEnd::Chevron on_click=on_check_in />
                         <ListRow title=t(lang, "dr-attendance", None) caption=came_line(lang, c) end=RowEnd::Chevron on_click=on_attendance />
                     })}
+                    {w.tasks.map(|n| view! {
+                        <ListRow title=t(lang, "te-title", None) caption=tasks_line(lang, n) end=RowEnd::Chevron on_click=on_tasks />
+                    })}
+                    {w.my_groups.iter().map(|g| {
+                        let id = g.id.clone();
+                        let people = count(lang, "mw-n-people", g.people);
+                        view! {
+                            <ListRow title=t(lang, "mw-my-group", None) caption=[group_named(lang, &g.name), people].join(comma(lang))
+                                end=RowEnd::Chevron on_click=Callback::new(move |()| on_my_group.run(id.clone())) />
+                        }
+                    }).collect_view()}
+                    {w.my_teams.iter().map(|m| {
+                        let id = m.id.clone();
+                        let left = (m.to_check > 0).then(|| count(lang, "mw-n-check", m.to_check));
+                        view! {
+                            <ListRow title=t(lang, "mw-my-team", None) caption=sentences([team_line(lang, m)].into_iter().chain(left))
+                                end=RowEnd::Chevron on_click=Callback::new(move |()| on_my_team.run(id.clone())) />
+                        }
+                    }).collect_view()}
                     {w.messages.then(|| view! {
                         <ListRow title=t(lang, "wms-row", None) end=RowEnd::Chevron on_click=on_message />
                     })}
@@ -255,7 +292,13 @@ pub fn WorkshopManage(
 #[component]
 pub fn ManagePreview(state: String) -> impl IntoView {
     use crate::screens::shell::{PcShell, Tool, use_pc};
-    use wameedh_supa::workshops::NextSession;
+    use wameedh_supa::learning::TeamWords;
+    use wameedh_supa::workshops::{MyGroup, NextSession};
+    let alert_system = |lang| match lang {
+        Lang::En => "The alert system",
+        Lang::Fr => "Le système d’alerte",
+        Lang::Ar => "نظام الإنذار",
+    };
     let ui = expect_context::<Ui>();
     let pc = use_pc().get_untracked();
     let title = move || match ui.lang.get() {
@@ -283,19 +326,19 @@ pub fn ManagePreview(state: String) -> impl IntoView {
                 "none" => Some(Came { n: 0, present: 0 }),
                 _ => Some(Came { n: 1, present: 21 }),
             },
-            activity: true,
-            answers: k != "editonly",
+            activity: k != "mentor",
+            answers: !matches!(k, "editonly" | "mentor"),
             groups: if k == "none" { 0 } else { 2 },
             instructors: if k == "none" { 0 } else { 3 },
-            team: Some(if k == "none" { 0 } else { 4 }),
-            edits: true,
-            messages: k != "editonly",
-            reminders: (k != "editonly").then_some(Reminds {
+            team: (k != "mentor").then_some(if k == "none" { 0 } else { 4 }),
+            edits: k != "mentor",
+            messages: !matches!(k, "editonly" | "mentor"),
+            reminders: (!matches!(k, "editonly" | "mentor")).then_some(Reminds {
                 day: true,
                 hour: true,
             }),
             applications: match k {
-                "editonly" => None,
+                "editonly" | "mentor" => None,
                 "none" => Some(Applied {
                     all: 0,
                     accepted: 0,
@@ -309,6 +352,33 @@ pub fn ManagePreview(state: String) -> impl IntoView {
                     to_send: if k == "ended" { 0 } else { 28 },
                 }),
             },
+            tasks: (!matches!(k, "editonly" | "mentor")).then_some(match k {
+                "none" => TaskCount::default(),
+                _ => TaskCount {
+                    all: 5,
+                    to_check: 9,
+                },
+            }),
+            my_groups: if k == "mentor" {
+                vec![MyGroup {
+                    id: "a".into(),
+                    name: "A".into(),
+                    people: 12,
+                }]
+            } else {
+                Vec::new()
+            },
+            my_teams: if k == "mentor" {
+                vec![TeamWords {
+                    id: "t4".into(),
+                    n: 4,
+                    job: Some(alert_system(ui.lang.get()).into()),
+                    to_check: 2,
+                    ..TeamWords::default()
+                }]
+            } else {
+                Vec::new()
+            },
         }),
     });
     let name = Signal::derive(move || title().to_string());
@@ -318,7 +388,8 @@ pub fn ManagePreview(state: String) -> impl IntoView {
         <WorkshopManage name=name state=now offline=Signal::stored(offline)
             loaded_at=Signal::stored(Some("09:40".to_string()))
             on_applications=nothing on_groups=nothing on_results=nothing on_check_in=nothing on_attendance=nothing on_message=nothing on_reminders=nothing on_coming=nothing on_team=nothing on_activity=nothing
-            sees_design=Signal::stored(state != "editonly") on_design=nothing on_edit=nothing on_retry=nothing on_back=nothing phone=!pc />
+            on_tasks=nothing on_my_group=Callback::new(|_| ()) on_my_team=Callback::new(|_| ())
+            sees_design=Signal::stored(state != "editonly" && state != "mentor") on_design=nothing on_edit=nothing on_retry=nothing on_back=nothing phone=!pc />
     };
     if !pc {
         return screen.into_any();
@@ -365,6 +436,9 @@ mod tests {
             team: None,
             activity: false,
             edits: false,
+            tasks: None,
+            my_teams: Vec::new(),
+            my_groups: Vec::new(),
         }
     }
 

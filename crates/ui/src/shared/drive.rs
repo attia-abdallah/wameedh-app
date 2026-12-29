@@ -65,6 +65,29 @@ pub async fn send_percent(
     send(url, file, Some(&mime), sent, |_| {}).await
 }
 
+/// Opens a file the server lets this person open (its address, with its pass): in its own tab
+/// what a browser shows, saved otherwise or where a new tab isn't allowed.
+pub fn open_file(url: &str, mime: Option<&str>) {
+    let shown = mime.is_some_and(|m| {
+        m.starts_with("video/")
+            || matches!(
+                m,
+                "application/pdf" | "image/jpeg" | "image/png" | "image/webp" | "image/gif"
+            )
+    });
+    if !(shown && open_link(url)) {
+        crate::screens::video::save_original(url);
+    }
+}
+
+/// Opens an address outside the app. Whether it did: a browser may refuse a new tab.
+pub fn open_link(url: &str) -> bool {
+    crate::screens::video::in_browser(url)
+        || leptos::prelude::window()
+            .open_with_url_and_target_and_features(url, "_blank", "noopener")
+            .is_ok()
+}
+
 /// How far `sent` bytes of `total` are, 0 to 100.
 pub fn percent(sent: f64, total: f64) -> u8 {
     (sent / total.max(1.0) * 100.0).clamp(0.0, 100.0) as u8

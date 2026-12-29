@@ -23,20 +23,8 @@ pub struct Originals {
 /// app hands it to the device's browser, which has the downloads folder.
 pub(crate) fn save_original(url: &str) {
     let url = format!("{url}&save=1");
-    if !crate::screens::shell::is_web() {
-        let w = window();
-        let opened = js_sys::Reflect::get(&w, &"__TAURI_INTERNALS__".into())
-            .and_then(|i| js_sys::Reflect::get(&i, &"invoke".into()).map(|f| (i, f)))
-            .ok()
-            .and_then(|(i, f)| Some((i, f.dyn_into::<js_sys::Function>().ok()?)))
-            .and_then(|(i, f)| {
-                let args = js_sys::Object::new();
-                js_sys::Reflect::set(&args, &"url".into(), &url.as_str().into()).ok()?;
-                f.call2(&i, &"plugin:opener|open_url".into(), &args).ok()
-            });
-        if opened.is_some() {
-            return;
-        }
+    if in_browser(&url) {
+        return;
     }
     if let Some(a) = document()
         .create_element("a")
@@ -46,6 +34,23 @@ pub(crate) fn save_original(url: &str) {
         a.set_href(&url);
         a.click();
     }
+}
+
+/// The installed app hands an address to the device's browser. Whether it did.
+pub(crate) fn in_browser(url: &str) -> bool {
+    if crate::screens::shell::is_web() {
+        return false;
+    }
+    js_sys::Reflect::get(&window(), &"__TAURI_INTERNALS__".into())
+        .and_then(|i| js_sys::Reflect::get(&i, &"invoke".into()).map(|f| (i, f)))
+        .ok()
+        .and_then(|(i, f)| Some((i, f.dyn_into::<js_sys::Function>().ok()?)))
+        .and_then(|(i, f)| {
+            let args = js_sys::Object::new();
+            js_sys::Reflect::set(&args, &"url".into(), &url.into()).ok()?;
+            f.call2(&i, &"plugin:opener|open_url".into(), &args).ok()
+        })
+        .is_some()
 }
 
 #[derive(Clone, PartialEq)]

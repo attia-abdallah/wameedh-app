@@ -1,9 +1,11 @@
 //! A session's files (P1.15): sent to the club's Drive from the session's editor, shown and
 //! played in its text, and to the Drive's trash once no session has them.
 
+use std::collections::{HashMap, HashSet};
+
 use leptos::prelude::*;
 use wameedh_core::ErrorCode;
-use wameedh_supa::session_content::Sending;
+use wameedh_supa::session_content::{Limits, Sending};
 
 use super::Nav;
 use crate::controls::{Got, Sent, TextFiles};
@@ -11,16 +13,16 @@ use crate::screens::media::Thumbs;
 use crate::screens::session_files::{Going, SessionFiles, not_sent, pdf_pages};
 use crate::screens::sessions::{EditState, ListState, SessionsForm};
 use crate::screens::video::Originals;
+use crate::session::Account;
 use crate::shared::drive::send_percent;
 
 /// Bigger than this, a PDF isn't read for its pages.
 const READ: f64 = 30_000_000.0;
 
-pub fn start(nav: Nav, sessions: SessionsForm, open: RwSignal<Option<(String, String)>>) {
-    let Nav { account, ui, .. } = nav;
-    let form = sessions.content;
-    let urls = RwSignal::new(std::collections::HashMap::<String, String>::new());
-    let asked = StoredValue::new(std::collections::HashSet::<String>::new());
+/// The pictures of sessions' texts, each asked for once.
+fn pictures(account: Account) -> (Thumbs, StoredValue<HashSet<String>>) {
+    let urls = RwSignal::new(HashMap::<String, String>::new());
+    let asked = StoredValue::new(HashSet::<String>::new());
     let want = Callback::new(move |id: String| {
         if !asked
             .try_update_value(|a| a.insert(id.clone()))
@@ -46,6 +48,42 @@ pub fn start(nav: Nav, sessions: SessionsForm, open: RwSignal<Option<(String, St
             });
         });
     });
+    (Thumbs { urls, want }, asked)
+}
+
+fn originals(account: Account) -> Originals {
+    Originals {
+        url: Callback::new(
+            move |(id, then): (String, Callback<Result<String, ErrorCode>>)| {
+                leptos::task::spawn_local(async move {
+                    then.try_run(match account.server() {
+                        Ok((supa, s)) => supa.session_file(&s, &id).await,
+                        Err(code) => Err(code),
+                    });
+                });
+            },
+        ),
+    }
+}
+
+/// What a session's text needs where it is only read (P3.07).
+pub(super) fn reader(account: Account) -> TextFiles {
+    TextFiles {
+        shown: pictures(account).0,
+        originals: originals(account),
+        send: Callback::new(|_| ()),
+        from_link: Callback::new(|_| ()),
+        limits: Signal::stored(Limits::default()),
+        going: RwSignal::new(0),
+        failed: RwSignal::new(None),
+    }
+}
+
+pub fn start(nav: Nav, sessions: SessionsForm, open: RwSignal<Option<(String, String)>>) {
+    let Nav { account, ui, .. } = nav;
+    let form = sessions.content;
+    let (shown, asked) = pictures(account);
+    let urls = shown.urls;
     // One that couldn't be had is asked for again when a session opens again.
     Effect::new(move |_| {
         sessions.editing.track();
@@ -138,18 +176,6 @@ pub fn start(nav: Nav, sessions: SessionsForm, open: RwSignal<Option<(String, St
             done.try_run(got.map_err(|c| c.as_str().to_string()));
         });
     });
-    let originals = Originals {
-        url: Callback::new(
-            move |(id, then): (String, Callback<Result<String, ErrorCode>>)| {
-                leptos::task::spawn_local(async move {
-                    then.try_run(match account.server() {
-                        Ok((supa, s)) => supa.session_file(&s, &id).await,
-                        Err(code) => Err(code),
-                    });
-                });
-            },
-        ),
-    };
     let attach = Callback::new(move |(key, file): (u32, web_sys::File)| {
         leptos::task::spawn_local(async move {
             let name = file.name();
@@ -176,8 +202,8 @@ pub fn start(nav: Nav, sessions: SessionsForm, open: RwSignal<Option<(String, St
     });
     provide_context(SessionFiles {
         text: TextFiles {
-            shown: Thumbs { urls, want },
-            originals,
+            shown,
+            originals: originals(account),
             send,
             from_link,
             limits: form.limits.into(),
@@ -237,7 +263,7 @@ pub fn start(nav: Nav, sessions: SessionsForm, open: RwSignal<Option<(String, St
     });
 }
 
-async fn pages_of(file: &web_sys::File) -> Option<u32> {
+pub(super) async fn pages_of(file: &web_sys::File) -> Option<u32> {
     if file.type_() != "application/pdf" || file.size() > READ {
         return None;
     }

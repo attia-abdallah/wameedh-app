@@ -30,6 +30,9 @@ pub fn ReorderList(
     on_open: Callback<String>,
     /// Row `i`'s More button (and its menu).
     more: Callback<usize, AnyView>,
+    /// The rows joined in one card, the handle at their end (P3.04).
+    #[prop(optional)]
+    joined: bool,
 ) -> impl IntoView {
     // The row being dragged and the gap it would land in (0 is before the first row).
     let dragging = RwSignal::new(None::<usize>);
@@ -175,7 +178,7 @@ pub fn ReorderList(
                         if dragging.get_untracked().is_some() || pending.get_value().is_some() { ev.prevent_default(); }
                     }>
                     <span class="pq-handle" aria-hidden="true">
-                        <IconView icon=Icon::Menu size=20 />
+                        <IconView icon=if joined { Icon::Drag } else { Icon::Menu } size=20 />
                     </span>
                     <button type="button" class="pq-text" on:click={
                         let k = row.key.clone();
@@ -197,7 +200,7 @@ pub fn ReorderList(
         })
         .collect_view();
     view! {
-        <div class="pq-rows">
+        <div class="pq-rows" class:pq-joined=joined>
             {move || slot().and_then(|(st, from)| {
                 let (label, caption) = texts.get(from)?.clone();
                 Some(view! {
@@ -255,10 +258,14 @@ fn measure(y: f64, held: usize) -> (Vec<f64>, f64, f64, Vec<(f64, f64)>) {
                 mids.push(b.top() - top + b.height() / 2.0);
                 boxes.push((b.top() - top, b.height()));
                 if n as usize == held {
-                    step = b.height() + 8.0;
+                    step = b.height();
                 }
             }
         }
+    }
+    // And what is between two of them: 8, or nothing when they are joined.
+    if let [(a, height), (b, _), ..] = boxes[..] {
+        step += b - a - height;
     }
     (mids, y - top, step, boxes)
 }

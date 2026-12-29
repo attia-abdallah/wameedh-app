@@ -186,6 +186,7 @@ pub fn start(
                     | Route::MyPictures
                     | Route::MySchedule
                     | Route::MyLoans
+                    | Route::Learning
                     | Route::Search
             )
         {

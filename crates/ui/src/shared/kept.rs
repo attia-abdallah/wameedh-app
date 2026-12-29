@@ -3,8 +3,11 @@
 
 use leptos::prelude::*;
 use wameedh_core::ErrorCode;
+use wameedh_supa::Supa;
+use wameedh_supa::auth::Session;
 
 use super::load::Load;
+use crate::session::Account;
 
 fn store() -> Option<web_sys::Storage> {
     window().local_storage().ok().flatten()
@@ -30,6 +33,41 @@ pub fn kept<T: serde::de::DeserializeOwned>(key: &str) -> Option<(T, String)> {
     let v = serde_json::from_str(&st.get_item(key).ok()??).ok()?;
     let at = st.get_item(&format!("{key}.at")).ok().flatten();
     Some((v, at.unwrap_or_default()))
+}
+
+impl Account {
+    /// Reads a page into `into`, with the copy the device keeps under `key` (its account's).
+    /// What already shows stays when it can't be read again; `still` says no when the page
+    /// it was read for isn't open any more.
+    pub fn read_kept<T>(
+        self,
+        into: RwSignal<Load<T>>,
+        key: String,
+        still: impl Fn() -> bool + 'static,
+        ask: impl AsyncFnOnce(Supa, Session) -> Result<T, ErrorCode> + 'static,
+    ) where
+        T: serde::Serialize + serde::de::DeserializeOwned + Send + Sync + 'static,
+    {
+        let who = move || {
+            self.session
+                .with_untracked(|s| Some(s.as_ref()?.user.id.clone()))
+        };
+        let Some(me) = who() else { return };
+        leptos::task::spawn_local(async move {
+            let got = match self.server() {
+                Ok((supa, s)) => ask(supa, s).await,
+                Err(code) => Err(code),
+            };
+            if who().as_ref() != Some(&me) || !still() {
+                return;
+            }
+            let new = shown_or_kept(got, &format!("wameedh.{key}.{me}"));
+            let ready = |l: &Load<T>| matches!(l, Load::Ready(_));
+            if ready(&new) || !into.with_untracked(ready) {
+                into.set(new);
+            }
+        });
+    }
 }
 
 /// Keeps what was read; without a connection, shows what was kept.
