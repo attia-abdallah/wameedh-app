@@ -292,10 +292,12 @@ pub fn AppShell(
         nav,
         workshops,
         settings,
-        my_pictures,
-        schedule,
-        tasks,
-        my_loans,
+        account_pages::Mine {
+            pictures: my_pictures,
+            schedule,
+            tasks,
+            loans: my_loans,
+        },
         push,
     );
     let all = Sections {
