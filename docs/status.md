@@ -7,9 +7,9 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 ## Pick up here (29 Dec, night)
 **0. Automatic database updates from GitHub** (how it works: handbook, "Database updates"). Live, and only reading. Its first run (29 Dec, 23:02) stopped by itself: GitHub's test image gave visitors more rights than the real database, which is right (compared, all equal). Mended in `supabase/roles.sql`. Left: the next run shows nothing wrong; its result shown to abdallah; **their yes**; only then the variable `DATABASE_UPDATES` = `on`. Until that, updates go in the old way (abdallah's yes of 29 Dec, 23:06, for the tickets' and the three of the workshop tasks).
 
-**1. Then the workshop tasks and the learning space** (branch `learning`), **then abdallah tests**: at that point only `main` is left, on GitHub and on this PC, with what isn't finished kept in `docs/drafts/`.
+**1. abdallah tests** what went live on 29 and 30 Dec: tickets, a workshop's tasks and the learning space. Their remarks first. Only `main` is left, on GitHub and on this PC.
 
-**2. Certificates, second part (P4.03, P4.09, P4.10 with Create).** The database is written and tested, not applied (`20270123090000_certificates_all.sql`, test 168). No screen code yet. Figma's frames are in `target/fig/p4/` of the main folder (`s2-pc.png`, `s2-ph.png`). What reading the code showed, and the way I meant to build it:
+**2. Certificates, second part (P4.03, P4.09, P4.10 with Create).** The database is written and tested, not applied (`docs/drafts/certificates_all.sql` and its test). No screen code yet. Figma's frames are in `target/fig/p4/` of the main folder (`s2-pc.png`, `s2-ph.png`). What reading the code showed, and the way I meant to build it:
 - **Missing in that migration:** `app.is_certificate_layout` refuses the zones `mark` and `rule`, so a standard certificate can't have zones of its own (Fit the name on the standard one fails). It must accept them, and `Zone` in `crates/supa` must send `inset` and `follows`, which it leaves out today. `all_certificates` also needs what the person's panel shows (`changed`, `auto`, made and decided by whom, `may_withdraw`, may edit per row) and the fonts.
 - **The list:** its own section and screen; the person's panel and its acts come out of `certificates_confirm.rs` and `app/confirming.rs`, to be used by both. `CertificateDesigns` becomes the Designs view.
 - **Fit the name, Edit this certificate:** `About::One` in `app/certificates.rs`, on the same `Desk`, `Frames` and pickers as P4.01; saved with `save_certificate` (null zones: they follow the design). Confirming and the list read again when it closes.
@@ -42,22 +42,15 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 - Certificates: confirming, My certificates, the check page (P4.02, P4.04, P4.06, P4.07); an application's files, own group and team, "Free on", Message for the people ticked, a draft's team; the text editor with a session's text and files (P1.07, P1.15). Live since 29 Dec (a83c83b), migrations applied and compared. Not tried: a certificate drawn on a design from the real Drive, a session file sent to it.
 
 - Club tickets and tasks (P7.01, P7.02, P7.03, P7.12, P7.13): the list, a ticket and its conversation, the form with its parts, Club tickets, who can open tickets to whom. Live since 29 Dec. Left out: formatted text in a ticket (the editor exists now), an album in a reply, titles beside people found; seven additions to draw in Figma (`docs/handover-phase-7.md`).
+- A workshop's tasks, hand-ins and the learning space (P3.01 to P3.07): the space with its trace, a task and handing in, a team's job, the organisers' tasks and their editor, checking and reopening, a mentor's team and sign-off. Live since 30 Dec. Never tried: a real file handed in on the real Drive, a real phone's camera. Eight additions to draw in Figma (`docs/handover-phase-3.md`).
 
 ## Being built now
-**On `phase-4`:** the second part of certificates, see "Pick up here".
+Nothing: abdallah tests what is live. **Written and not live**, in `docs/drafts/` (its README says what each needs): the second part of certificates, and meetings (P7.14), both only their database.
 
-**Left by the two agents** (stopped 29 Dec, everything committed, nothing pushed; taken over one at a time, in "Next"):
-
-| What | State | Branch and commit | Hand-over |
-|---|---|---|---|
-| Meetings (P7.14) | only the database and its tests, no screen | `worktree-agent-ae72058b56e9f32f0`, 8276492 | `docs/handover-phase-7.md` |
-| Tasks and hand-ins of a workshop, learning space (P3.01 to P3.07) | database and server built and tested; the seven screens written but never compiled, without texts, styles, addresses | `phase-3-learning`, a73c2f9 | `docs/handover-phase-3.md` there |
-
-New migrations: a date after the last one on any branch (`git log --all --name-only -- supabase/migrations`). `20270120100000_mentors_manage` replaces `my_powers`: check no newer one exists before merging it. Database tests used: up to 167.
+New migrations: a date after the last one (`20270124110000`). Database tests used: up to 168.
 
 ## Half done
 - **How code reaches the app since 25 Dec:** `test/next` first (every check and the full click test, on GitHub), then the same commit to `main`, then its migrations (by themselves once item 0 is done), then `python tools/update-desktop.py` (the Windows icon abdallah opens keeps a build of its own; this gives it the live one). Rules in `CLAUDE.md`, "When each check runs".
-- **Migration waiting:** `20270123090000_certificates_all`, not finished (see "Pick up here"); it goes in with its screens.
 - **Certificates:** tried and chosen: Typst on the server lays the names over the uploaded design (a PDF stays a PDF, Arabic is shaped) and gives both the PDF and the picture.
 - **Figma:** its fonts load again since 26 Dec; the Arabic scanner frames are drawn. Left: Applications' top row, Groups on a phone, and the smaller ones in the ledger.
 - **Phase 5, still to do:** Figma leftovers.
@@ -69,8 +62,7 @@ New migrations: a date after the last one on any branch (`git log --all --name-o
 
 ## Next, in order (one session, one feature at a time, each up to live)
 1. The rest of phase 4: fitting a name (P4.03), editing one certificate (P4.09), the list of all and Create (P4.10), the reveal (P4.05), feedback (P4.11, P4.12). P4.08 needs phase 3's tasks.
-2. What the two agents finished: club tickets, then tasks (phase 7), then session content and hand-ins (phase 3). Their hand-overs: `docs/handover-phase-7.md` and `docs/handover-phase-3.md`, on their branches until merged.
-3. The rest of phase 7 (meetings), then phase 3, then phase 8, then the leftovers of phases 2 and 9 (Android notifications wait for a file from Firebase).
+2. The rest of phase 7 (meetings, from `docs/drafts/meetings.sql`), then what is left of phase 3, then phase 8, then the leftovers of phases 2 and 9 (Android notifications wait for a file from Firebase).
 4. **Then abdallah's ideas** in for-abdallah, "First to tackle after the plan" first (29 Dec: "so we finish the phases and tackle the for abdallah too"), and Alumni.
 5. **Phase 6 starts only once abdallah gives an explicit OK for it** (25 Dec); nothing of it is prepared, drawn or built before.
 Not made now (abdallah, 24 Dec): Telegram (P2.16, P2.21), Discord (P2.22), GitHub (P2.20).

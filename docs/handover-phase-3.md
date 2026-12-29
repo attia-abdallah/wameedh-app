@@ -1,6 +1,6 @@
-# Phase 3 handover (29 Dec 2026)
+# Phase 3 handover
 
-Branch `phase-3-learning`, worktree `.claude/worktrees/agent-a70395a2a8cbb73a7`. It holds main up to 2ed9cb5. Nothing was pushed, and no migration was applied to the real database.
+**30 Dec 2026: finished and live.** Everything below up to "Figma: to draw or settle" is how it was left on 29 Dec, kept for its decisions. The migrations are `20270124090000`, `20270124100000` and `20270124110000`; the tests 122 and 123.
 
 | Commit | What | State |
 | --- | --- | --- |
