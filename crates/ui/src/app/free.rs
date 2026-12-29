@@ -1,7 +1,7 @@
 //! Who's free (P7.11), opened from Timetables: the club's titles, who is busy at a time,
 //! someone's week, and the busy times a common time and the week's map are reckoned from.
 
-use super::{Nav, finder};
+use super::{Nav, finder, tasks};
 use crate::screens::free::{Answers, Free, Look, View};
 use crate::screens::schedule::ScheduleState;
 use crate::shared::kept::time_now;
@@ -31,7 +31,7 @@ enum Asked {
     Times(Vec<String>, Day, Day),
 }
 
-pub fn start(nav: Nav, today: Day) -> Section {
+pub fn start(nav: Nav, today: Day, tasks: tasks::Section) -> Section {
     let Nav { account, .. } = nav;
     let open = RwSignal::new(false);
     let look = Look::new(today, &time_now());
@@ -187,7 +187,7 @@ pub fn start(nav: Nav, today: Day) -> Section {
     };
     let screen = move |phone: bool| {
         view! {
-            <Free look=look answers=answers today=today now=now phone=phone
+            <Free look=look answers=answers today=today now=now phone=phone on_ticket=tasks.for_a_time
                 on_retry=Callback::new(move |_| again.update(|n| *n += 1))
                 on_back=Callback::new(move |_| open.set(false)) />
         }

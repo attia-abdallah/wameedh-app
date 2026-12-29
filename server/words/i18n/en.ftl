@@ -31,6 +31,13 @@ inbox-unknown = A note this version can’t show
 inbox-unknown-body = Update the app to read it.
 inbox-reminder = Reminder: { $what }
 inbox-seat-freed = Your seat in { $workshop } was freed
+inbox-tkt-new = { $name } opened a ticket for you
+inbox-tkt-reply = { $name } replied on { $title }
+inbox-tkt-took = { $name } took { $title }
+inbox-tkt-offer = { $name } offers to help on { $title }
+inbox-tkt-done = { $title } is done
+inbox-tkt-added = { $name } added you to { $title }
+inbox-tkt-app = Wameedh
 
 ## Titles
 title-app-admin = App admin

@@ -47,7 +47,9 @@ mod results;
 mod schedule;
 mod session_files;
 mod settings;
+mod tasks;
 mod team;
+mod ticket_rules;
 mod timetables;
 mod workshops;
 mod years;
@@ -104,6 +106,8 @@ struct Sections {
     account_pages: account_pages::Section,
     logistics: logistics::Section,
     inbox: inbox::Section,
+    tasks: tasks::Section,
+    ticket_rules: ticket_rules::Section,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -228,6 +232,10 @@ enum Route {
     /// P8.10, from Me.
     MyPictures,
     MySchedule,
+    /// P7.01, from Me.
+    Tasks,
+    /// P7.13, from People.
+    TicketRules,
     /// P2.14 on phone, from the bell (PC shows it from the sidebar).
     Inbox,
     /// P9.09, from Me.
@@ -285,15 +293,17 @@ pub fn AppShell(
     let years = years::start(nav, people, powers);
     let questions = questions::start(nav, people, settings, powers);
     let audit = audit::start(nav, people);
-    let contacts = contacts::start(nav);
+    let tasks = tasks::start(nav, workshops.wh_today);
+    let contacts = contacts::start(nav, tasks);
     let papers = papers::start(nav, workshops.wh_today);
-    let free = free::start(nav, workshops.wh_today);
+    let free = free::start(nav, workshops.wh_today, tasks);
     let timetables = timetables::start(nav, workshops.wh_today, free);
     let logistics = logistics::start(nav);
     let my_loans = my_loans::start(nav, logistics);
     let my_certificates = my_certificates::start(nav);
     let person = person::start(nav, people);
-    let people_list = people::list(nav, people, powers, questions);
+    let ticket_rules = ticket_rules::start(nav);
+    let people_list = people::list(nav, people, powers, questions, ticket_rules);
     let manage = manage::start(nav, workshops, editor);
     let schedule = schedule::start(nav, workshops.wh_today);
     let push = push::start(nav);
@@ -302,9 +312,13 @@ pub fn AppShell(
         nav,
         workshops,
         settings,
-        my_pictures,
-        schedule,
-        (my_loans, my_certificates),
+        account_pages::Mine {
+            pictures: my_pictures,
+            schedule,
+            tasks,
+            loans: my_loans,
+            certificates: my_certificates,
+        },
         push,
     );
     let all = Sections {
@@ -340,6 +354,8 @@ pub fn AppShell(
         account_pages,
         logistics,
         inbox,
+        tasks,
+        ticket_rules,
     };
     let palette = palette::start(nav, all);
     let places = places::start(nav, all, push, start_on_me);
@@ -391,6 +407,20 @@ pub fn AppShell(
                 view! {
                     <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{schedule.screen.run(true)}</div> }>
                         <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{schedule.screen.run(false)}</PcShell>
+                    </Show>
+                }.into_any()
+            }
+            Route::TicketRules => {
+                view! {
+                    <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{ticket_rules.screen.run(true)}</div> }>
+                        <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{ticket_rules.screen.run(false)}</PcShell>
+                    </Show>
+                }.into_any()
+            }
+            Route::Tasks => {
+                view! {
+                    <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{tasks.screen.run(true)}</div> }>
+                        <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{tasks.screen.run(false)}</PcShell>
                     </Show>
                 }.into_any()
             }

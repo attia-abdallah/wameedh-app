@@ -45,6 +45,8 @@ const name = (en) => ({ en, fr: en, ar: en });
 const certDesign = { id: 'cd1', name: 'Python', width: 3508, height: 2480, file: 'python.pdf', size: 2400000, mime: 'application/pdf', by: 'Rania Saidi', on: '2026-12-02',
       layout: { zones: [{ id: 'name', kind: 'name', x: 64, y: 194, w: 440, h: 106, font: 'plex_sans', weight: 600, size: 44, colour: '#0A0F1E', align: 'start', long: 'both', leading: 110, smallest: 32 },
         { id: 'line', kind: 'text', x: 64, y: 330, w: 440, h: 40, font: 'plex_sans', weight: 400, size: 18, colour: '#0A0F1E', align: 'start', runs: [{ text: 'took part in ' }, { text: '{workshop}', bold: true }] }, { id: 'qr', kind: 'qr', x: 64, y: 480, w: 60, h: 60 }] } };
+const ticket = { id: 'k1', title: 'Pictures for Roboko', status: 'todo', by: { id: 'u2', name: 'Amina Belkacem' }, to: [{ title: 't1', name: 'Media team', builtin: 'media_team' }], due: '2026-12-12', day: '2026-12-06', time: '10:12', new: 1,
+  last: { id: 'e1', kind: 'reply', by: { id: 'u2', name: 'Amina Belkacem' }, body: 'No rush.', day: '2026-12-06', time: '10:12' } };
 const ANSWERS = {
   my_powers: { app_admin: true, asked: true, powers: {} },
   my_card: { member: true, card: 'W-0142', since: '2025-10-01', titles: [{ name: 'Media team', builtin: 'media_team' }] },
@@ -170,6 +172,15 @@ const ANSWERS = {
     { id: 'n3', kind: 'workshop_ticket', read: true, day: '2026-12-05', time: '11:00', data: { workshop: 'd1', workshop_name: 'PCB design', part: 'artwork', by_name: 'Nour Hamidi' } },
     { id: 'n4', kind: 'star_given', read: true, day: '2026-11-20', time: '11:00', data: { count: 2, by_name: 'Nour Hamidi' } }, { id: 'n5', kind: 'from_later', read: true, day: '2025-11-20', time: '11:00', data: {} }] },
   inbox_unread: 2, read_note: 1,
+  tasks_list: { club: 2, parts: [{ workshop: 'd1', name: 'PCB design', part: 'artwork', by: { id: 'u2', name: 'Amina Belkacem' }, day: '2026-12-05', time: '11:00' }], mine: [ticket], opened: [{ ...ticket, id: 'k2', title: 'Room A103 on Tuesday', status: 'done', done: '2026-12-02', to: [{ id: 'u2', name: 'Amina Belkacem' }], by: { id: 'u1', name: 'Test Admin' }, new: 0 }] },
+  club_tickets: [ticket, { ...ticket, id: 'k3', title: 'Chairs for the open day', new: 0 }],
+  tickets_about: [{ id: 'k1', title: 'Pictures for Roboko' }],
+  task_page: { ...ticket, body: 'The podium and the team.', parts: [{ id: 'p1', kind: 'checklist', label: 'Shot list', items: [{ text: 'The podium', on: false }, { text: 'The team', on: true }] }, { id: 'p2', kind: 'link', url: 'https://example.test/x' }],
+    about: { kind: 'workshop', id: 'w1', name: w.name }, shown: true, opened_on: '2026-12-06', on: true, runs: true, follows: true, may_take: true, taken: [], people: [{ id: 'u2', name: 'Amina Belkacem' }], offers: [],
+    entries: [{ id: 'e1', kind: 'reply', by: { id: 'u2', name: 'Amina Belkacem' }, body: 'No rush.', day: '2026-12-06', time: '10:12' }] },
+  save_task: 'k9', task_seen: null, delete_task: null, save_ticket_rules: null,
+  ticket_targets: { person: true, titles: [{ id: 't1', name: 'Media team', builtin: 'media_team', people: 8 }, { id: 't2', name: 'Robotics lead', people: 1, only: 'Amina Belkacem' }] },
+  ticket_rules: { edit: true, titles: [{ id: 't1', name: 'Media team', builtin: 'media_team', people: 8 }, { id: 't2', name: 'Robotics lead', people: 1 }], targets: ['t1'], rules: [{ target: 't1' }, { opener: 't1' }] },
   schedule_people: { titles: [{ id: 't1', name: 'Media team', builtin: 'media_team', people: ['u2', 'u3', 'u4', 'u5'] }, { id: 't2', name: 'Robotics lead', people: ['u2', 'u3'] }],
     people: [{ id: 'u2', name: 'Amina Belkacem', username: 'amina.bk' }, { id: 'u3', name: 'Omar Benali' }, { id: 'u4', name: 'Lina Saadi' }, { id: 'u5', name: 'Sara Meziane' }] },
   busy_times: { busy: [{ person: 'u3', day: '2026-12-08', from: '09:40', to: '11:10', state: 'class', subject: 'Signals', kind: 'tutorial', room: 'A12' }, { person: 'u4', day: '2026-12-09', from: '08:00', to: '20:00', state: 'away' }], unknown: ['u5'], exams: [] },
@@ -180,7 +191,7 @@ const ANSWERS = {
   profiles: { full_name: 'Test Admin', username: 'test.admin', phone: null, photo: null },
 };
 const SESSION = { access_token: 'sample', refresh_token: 'sample', expires_at: new Date(2026, 11, 7, 11, 0, 0).getTime() / 1000, user: { id: 'u1', email: 'test@example.test' } };
-const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'inbox/n1', 'inbox/n3', 'me', 'me/tickets', 'me/pictures', 'me/pictures/p1', 'me/certificates', 'me/certificates/c1', 'verify', 'verify/W-2026-0142', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
+const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'inbox/n1', 'inbox/n3', 'me', 'me/tickets', 'tasks', 'tasks/club', 'tasks/k1', 'people/tickets', 'me/pictures', 'me/pictures/p1', 'me/certificates', 'me/certificates/c1', 'verify', 'verify/W-2026-0142', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
   'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'workshop-management/w1/manage', 'workshop-management/w1/applications', 'workshop-management/w1/certificates', 'workshop-management/w1/results', 'workshop-management/w1/groups', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
   'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'secretary', 'secretary/k2', 'secretary/k3', 'timetables', 'timetables/l1', 'timetables/l1-all', 'timetables/l3', 'timetables/l3-1', 'timetables/l3-2', 'timetables/year', 'timetables/free', 'me/schedule', 'logistics', 'logistics/i1', 'logistics/categories', 'logistics/loans', 'logistics/file', 'logistics/components', 'club/components', 'club/components/manage', 'logistics/borrower/b1', 'me/loans', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
 

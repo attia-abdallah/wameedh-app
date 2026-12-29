@@ -40,6 +40,7 @@ pub mod schedule;
 pub mod session_content;
 pub mod stars;
 pub mod stock_files;
+pub mod tasks;
 pub mod team;
 pub mod text;
 pub mod tickets;

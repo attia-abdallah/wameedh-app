@@ -83,6 +83,8 @@ pub enum Opens {
     },
     /// One of the reader's own certificates (P4.06).
     Certificate(String),
+    /// A task or ticket (P7.03).
+    Ticket(String),
     /// A part of a draft that is theirs to fill.
     Part {
         workshop: String,
@@ -266,6 +268,19 @@ pub fn said(lang: Lang, n: &Note) -> Said {
             s.title = with("inbox-seat-freed", args([("workshop", name)]));
             s.opens = workshop.map(Opens::Status);
         }
+        "ticket" if n.text("title").is_some() && ticket_words(n).is_some() => {
+            let title = n.text("title").unwrap_or_default();
+            let what = ticket_words(n).unwrap_or_default();
+            let who = s.from.clone().unwrap_or_else(|| tr("inbox-tkt-app"));
+            s.title = with(what, args([("name", who), ("title", title.clone())]));
+            s.body = match n.text("line") {
+                Some(l) => text(l),
+                // "opened a ticket for you" doesn't say which.
+                None if what == "inbox-tkt-new" => text(title),
+                None => Vec::new(),
+            };
+            s.opens = n.text("task").map(Opens::Ticket);
+        }
         kind => {
             s.title = n.text("title").or(name).unwrap_or_default();
             s.body = n.body();
@@ -293,6 +308,19 @@ pub fn said(lang: Lang, n: &Note) -> Said {
         s.row = s.title.clone();
     }
     s
+}
+
+/// What happened to a ticket, as Inbox says it.
+fn ticket_words(n: &Note) -> Option<&'static str> {
+    Some(match n.text("what")?.as_str() {
+        "new" => "inbox-tkt-new",
+        "reply" => "inbox-tkt-reply",
+        "took" => "inbox-tkt-took",
+        "offer" => "inbox-tkt-offer",
+        "done" => "inbox-tkt-done",
+        "added" => "inbox-tkt-added",
+        _ => return None,
+    })
 }
 
 pub fn comma(lang: Lang) -> &'static str {

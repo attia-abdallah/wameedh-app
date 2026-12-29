@@ -103,6 +103,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
     let my_pictures = all.my_pictures;
     let schedule = all.schedule;
     let inbox = all.inbox;
+    let tasks = all.tasks;
     let web = is_web();
     let address = move || window().location().pathname().unwrap_or_default();
     // An address waiting for its account, its powers or Media's albums.
@@ -136,6 +137,12 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                 .map_or(Place::MyCertificates, Place::MyCertificate),
             Route::MyPictures => pi.open.get().map_or(Place::MyPictures, Place::MyPicture),
             Route::MySchedule => Place::MySchedule,
+            Route::TicketRules => Place::TicketRules,
+            Route::Tasks => match tasks.picked.get() {
+                Some(id) => Place::Task(id),
+                None if tasks.club.get() => Place::ClubTickets,
+                None => Place::Tasks,
+            },
             Route::Inbox => match inbox.open.get() {
                 Some(id) if !pc.get() => Place::Note(id),
                 _ => Place::Section("inbox"),
@@ -578,6 +585,10 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                     Place::MyPicture(id) => my_pictures.open_one.run(id),
                                     Place::MySchedule => schedule.open.run(()),
                                     Place::Note(id) => inbox.pick.run(id),
+                                    Place::TicketRules => all.ticket_rules.open.run(()),
+                                    Place::Tasks => tasks.open.run(()),
+                                    Place::ClubTickets => tasks.open_club.run(()),
+                                    Place::Task(id) => tasks.open_one.run(id),
                                     Place::EditMe => open_edit.run(()),
                                     Place::Upload => open_mu.run(()),
                                     Place::Review => open_rv.run((None, None)),
@@ -600,27 +611,42 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
     };
     // A note's button: its workshop, the reader's own application, or the part to fill. Back
     // comes back to the note.
+    // What a ticket is about, or a draft's part in its list, too.
     Effect::new(move |_| {
-        let Some(to) = inbox.asked.get() else {
+        let (place, part) = if let Some(to) = inbox.asked.get() {
+            match to {
+                Opens::Workshop(id) => (Place::Workshop(id), None),
+                Opens::Status(id) => {
+                    all.workshops.wpg_ask_status.set_value(true);
+                    // Read again: the answer is newer than the page.
+                    wpg_open.set(None);
+                    (Place::Workshop(id), None)
+                }
+                // The answer opens over the note (P2.11).
+                Opens::Answer { session, .. } => {
+                    inbox.asked.set(None);
+                    all.reminders.answer.run(session);
+                    return;
+                }
+                Opens::Part { workshop, part } => (Place::Draft(workshop), Some(part)),
+                Opens::Certificate(id) => (Place::MyCertificate(id), None),
+                Opens::Ticket(id) => (Place::Task(id), None),
+            }
+        } else if let Some((kind, id)) = tasks.about.get() {
+            let place = match kind.as_str() {
+                "workshop" => Place::Workshop(id),
+                "contact" => Place::Contact(id),
+                _ => Place::Album(id),
+            };
+            (place, None)
+        } else if let Some((workshop, part)) = tasks.part.get() {
+            (Place::Draft(workshop), Some(part))
+        } else {
             return;
         };
         inbox.asked.set(None);
-        let (place, part) = match to {
-            Opens::Workshop(id) => (Place::Workshop(id), None),
-            Opens::Status(id) => {
-                all.workshops.wpg_ask_status.set_value(true);
-                // Read again: the answer is newer than the page.
-                wpg_open.set(None);
-                (Place::Workshop(id), None)
-            }
-            // The answer opens over the note (P2.11).
-            Opens::Answer { session, .. } => {
-                all.reminders.answer.run(session);
-                return;
-            }
-            Opens::Certificate(id) => (Place::MyCertificate(id), None),
-            Opens::Part { workshop, part } => (Place::Draft(workshop), Some(part)),
-        };
+        tasks.about.set(None);
+        tasks.part.set(None);
         if web {
             write_address(&place.path(), true);
         }

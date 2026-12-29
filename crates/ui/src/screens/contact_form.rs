@@ -1198,6 +1198,9 @@ pub fn ShareSheet(
     /// That it wasn't saved, with `$code`.
     #[prop(default = "ct-not-shared")]
     not_done: &'static str,
+    /// The ticked are added to who is there: "Add 2", and on PC a way out (286:34106).
+    #[prop(optional)]
+    adds: bool,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |id: &'static str| Signal::derive(move || t(ui.lang.get(), id, None));
@@ -1294,11 +1297,30 @@ pub fn ShareSheet(
             </p>
         })
     };
+    let none = Signal::derive(move || adds && picker.ticked.with(Vec::is_empty));
+    let done = Signal::derive(move || {
+        let lang = ui.lang.get();
+        if !adds {
+            return t(lang, "mu-done", None);
+        }
+        if none.get() {
+            return t(lang, "ct-add", None);
+        }
+        let mut a = FluentArgs::new();
+        a.set("n", picker.ticked.with(Vec::len));
+        t(lang, "it-add-n", Some(&a))
+    });
     view! {
         <Sheet open=picker.open title=tr(heading) form=true wide=true
             actions=Box::new(move || view! {
-                <span class="ct-wide-action">
-                    <Button label=tr("mu-done") busy=picker.saving
+                {adds.then(|| view! {
+                    <span class="ct-add-cancel">
+                        <Button label=tr("profile-cancel") kind=ButtonKind::Quiet disabled=picker.saving
+                            on_click=Callback::new(move |_| picker.open.set(false)) />
+                    </span>
+                })}
+                <span class="ct-wide-action" class:ct-add-go=adds>
+                    <Button label=done busy=picker.saving disabled=none
                         on_click=Callback::new(move |_| on_done.run(picker.ticked.get_untracked())) />
                 </span>
             }.into_any())>

@@ -4,8 +4,7 @@
 //! and the exports of what is shown.
 //!
 //! A contact itself, its page on a phone and its sheets are in `contact_page` (P7.05),
-//! adding and changing one in `contact_form` (P7.06). Club tickets (P7.12) aren't built:
-//! what leads there shows once its callback is given.
+//! adding and changing one in `contact_form` (P7.06).
 
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
@@ -524,6 +523,9 @@ pub fn Contacts(
     /// A club ticket (P7.12).
     #[prop(optional_no_strip)]
     on_ticket: Option<Callback<String>>,
+    /// The tickets about the contact open, by id and title.
+    #[prop(optional, into)]
+    tickets: Signal<Vec<(String, String)>>,
     /// The options open (debug page only).
     #[prop(optional)]
     options_open: bool,
@@ -822,7 +824,7 @@ pub fn Contacts(
         book.get().map(|b| {
             view! {
                 <ContactBody entry=e book=b this_year=this_year doing=doing phone=phone offline=offline
-                    saved=look.saved on_ticket=on_ticket options_open=contact_options_open
+                    saved=look.saved on_ticket=on_ticket tickets=tickets options_open=contact_options_open
                     on_file=acts.on_file on_go=Callback::new(move |(k, id)| look.go(phone, k, id)) />
             }
         })
@@ -1190,10 +1192,6 @@ fn sample(lang: Lang) -> Book {
                 ),
             ),
         ],
-        tickets: vec![n(
-            "Components list for Brandt Algérie",
-            "قائمة المكونات لـ Brandt Algérie",
-        )],
         shared: vec![
             reader("abdallah", abdallah, "President", "president"),
             reader(
@@ -1453,6 +1451,11 @@ pub fn ContactsPreview(state: String, #[prop(optional)] one: bool) -> impl IntoV
     };
     let nothing = Callback::new(|_: ()| ());
     let group = Callback::new(|_: ManagedGroup| ());
+    let sample_ticket = if ui.lang.get_untracked() == Lang::Ar {
+        "قائمة المكونات لـ Brandt Algérie"
+    } else {
+        "Components list for Brandt Algérie"
+    };
     let screen = view! {
         <Contacts state=Signal::stored(shown) look=look groups=groups phone=!pc offline=offline
             loaded_at=Signal::stored(offline.then(|| "09:40".to_string()))
@@ -1465,6 +1468,10 @@ pub fn ContactsPreview(state: String, #[prop(optional)] one: bool) -> impl IntoV
                 on_send: Callback::new(|_| ()),
                 on_file: Callback::new(|_| ()),
             }
+            on_ticket=Some(Callback::new(|_: String| ())) tickets=Signal::stored(vec![(
+                "t1".to_string(),
+                sample_ticket.to_string(),
+            )])
             options_open=options_open contact_options_open=own_options />
     };
     if !pc {

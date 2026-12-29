@@ -33,6 +33,13 @@ inbox-unknown = ملاحظة لا يستطيع هذا الإصدار عرضها
 inbox-unknown-body = حدّث التطبيق لقراءتها.
 inbox-reminder = تذكير: { $what }
 inbox-seat-freed = أُخلي مقعدك في { $workshop }
+inbox-tkt-new = فتح لك { $name } تذكرة
+inbox-tkt-reply = رد { $name } على { $title }
+inbox-tkt-took = تكفّل { $name } بـ { $title }
+inbox-tkt-offer = يعرض { $name } المساعدة في { $title }
+inbox-tkt-done = اكتمل: { $title }
+inbox-tkt-added = أضافك { $name } إلى { $title }
+inbox-tkt-app = وميض
 
 ## Titles
 title-app-admin = مسؤول التطبيق

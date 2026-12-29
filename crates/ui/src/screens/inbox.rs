@@ -76,6 +76,7 @@ fn opens_label(lang: Lang, o: &Opens) -> String {
         Opens::Status(_) => "inbox-open-status",
         Opens::Answer { .. } => "inbox-open-answer",
         Opens::Certificate(_) => "inbox-open-certificate",
+        Opens::Ticket(_) => "inbox-open-ticket",
         _ => "inbox-open-workshop",
     };
     t(lang, key, None)
@@ -598,6 +599,7 @@ mod tests {
                 "result",
                 "workshop_message",
                 "seat",
+                "ticket",
             ] {
                 for data in [json!({}), json!(null), json!({ "title": 3, "body": {} })] {
                     let n = note(kind, "2026-12-08", data);
@@ -607,6 +609,33 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn a_ticket_says_what_happened() {
+        let s = said(
+            Lang::En,
+            &note(
+                "ticket",
+                "2026-12-08",
+                json!({ "task": "k", "title": "Poster", "what": "reply", "by_name": "Sofiane", "line": "Can we use it?" }),
+            ),
+        );
+        assert_eq!(
+            s.title.replace(['\u{2068}', '\u{2069}'], ""),
+            "Sofiane replied on Poster"
+        );
+        assert_eq!(plain(&s.body), "Can we use it?");
+        assert_eq!(s.opens, Some(Opens::Ticket("k".into())));
+        let s = said(
+            Lang::En,
+            &note(
+                "ticket",
+                "2026-12-08",
+                json!({ "task": "k", "title": "Poster", "what": "new" }),
+            ),
+        );
+        assert_eq!(plain(&s.body), "Poster");
     }
 
     #[test]
