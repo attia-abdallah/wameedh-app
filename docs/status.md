@@ -5,7 +5,7 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 **Updated:** 29 Dec 2026, night.
 
 ## Pick up here (29 Dec, night)
-**0. Automatic database updates from GitHub** (how it works: handbook, "Database updates"). Live, and only reading. Its first run (29 Dec, 23:02) stopped by itself: GitHub's test image gave visitors more rights than the real database, which is right (compared, all equal). Mended in `supabase/roles.sql`. Left: the next run shows nothing wrong; its result shown to abdallah; **their yes**; only then the variable `DATABASE_UPDATES` = `on`. Until that, updates go in the old way (abdallah's yes of 29 Dec, 23:06, for the tickets' and the three of the workshop tasks).
+**0. The real database updates itself** after each release since 30 Dec (abdallah's yes; handbook, "Database updates"). Nothing to do by hand any more; go-live prints its one line.
 
 **1. abdallah tests** what went live on 29 and 30 Dec: tickets, a workshop's tasks and the learning space. Their remarks first. Only `main` is left, on GitHub and on this PC.
 
@@ -50,7 +50,7 @@ Nothing: abdallah tests what is live. **Written and not live**, in `docs/drafts/
 New migrations: a date after the last one (`20270124110000`). Database tests used: up to 168.
 
 ## Half done
-- **How code reaches the app since 25 Dec:** `test/next` first (every check and the full click test, on GitHub), then the same commit to `main`, then its migrations (by themselves once item 0 is done), then `python tools/update-desktop.py` (the Windows icon abdallah opens keeps a build of its own; this gives it the live one). Rules in `CLAUDE.md`, "When each check runs".
+- **How code reaches the app since 25 Dec:** `test/next` first (every check and the full click test, on GitHub), then the same commit to `main`, then its migrations (by themselves), then `python tools/update-desktop.py` (the Windows icon abdallah opens keeps a build of its own; this gives it the live one). Rules in `CLAUDE.md`, "When each check runs".
 - **Certificates:** tried and chosen: Typst on the server lays the names over the uploaded design (a PDF stays a PDF, Arabic is shaped) and gives both the PDF and the picture.
 - **Figma:** its fonts load again since 26 Dec; the Arabic scanner frames are drawn. Left: Applications' top row, Groups on a phone, and the smaller ones in the ledger.
 - **Phase 5, still to do:** Figma leftovers.

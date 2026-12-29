@@ -1,8 +1,8 @@
 """Bring the real database to the files of supabase/migrations (.github/workflows/database.yml).
 
     python tools/db-update.py check              no database: the files' names and what's in them
-    python tools/db-update.py look  [--tested F] reads the database only: what waits, and what needs a click
-    python tools/db-update.py apply [--tested F] [--approved "a_file.sql other.sql"]
+    python tools/db-update.py look  [--tested F] reads the database only: what waits
+    python tools/db-update.py apply [--tested F]
     python tools/db-update.py shape              what the database is made of (tools/db/shape.sql), for F
 
 The real one's password is in WAMEEDH_DATABASE_PASSWORD, never on the command line and never printed;
@@ -12,6 +12,10 @@ functions, and counts.
 An update is recognised by its name, the file's without its number: the real history numbers them
 by the moment they went in. That history is never repaired; `supabase db push` is never used.
 Each update and its line in the history go in together or not at all, and the first error stops.
+
+No update waits for a click (abdallah, 30 Dec 2026). One that leaves fewer loans, items, members
+or files than before is undone, as a mistake, unless its file says it is meant, on a line of its
+own: "-- Deletes on purpose: why".
 """
 
 import os
@@ -30,6 +34,7 @@ REAL = {"PGHOST": "aws-1-eu-west-1.pooler.supabase.com", "PGPORT": "5432",
         "PGUSER": "postgres.vnpvsfdzkzgkonntennu", "PGDATABASE": "postgres"}
 COUNTED = ["loans", "loan_items", "items", "profiles", "files"]
 MOST = 15
+ON_PURPOSE = re.compile(r"^-- Deletes on purpose: \S", re.M)
 LOCK = 20261229
 
 
@@ -92,7 +97,7 @@ def statements(sql):
     return [s for s in (re.sub(r"\s+", " ", s).strip().lower() for s in out) if s]
 
 
-# What can't lose anything. Whatever isn't here waits for a click: better one too many.
+# What only adds. Whatever isn't here is said in the job's lines, to be read.
 SAFE = [re.compile(p) for p in (
     r"create (or replace )?(function|procedure|view|trigger|constraint trigger)\b",
     r"create (unique )?index\b", r"create (temp |temporary )?(table|type|policy|schema|sequence|domain|extension)\b",
@@ -120,7 +125,7 @@ def split_commas(s):
 
 
 def doubt(s):
-    """Why a statement waits for a click; none when it can't lose anything."""
+    """What in a statement could change what is there already; none when it can't."""
     if any(p.match(s) for p in SAFE):
         return None
     if m := re.match(r"alter table (if exists )?(only )?\S+ (.*)", s):
@@ -136,7 +141,7 @@ TRANSACTION = re.compile(r"(begin|start transaction|commit|rollback|end|abort|sa
 
 
 def read(file):
-    """The text of a file as it is committed, and what in it waits for a click."""
+    """The text of a file as it is committed, and what in it could change what is there already."""
     text = file.read_text(encoding="utf-8").replace("\r\n", "\n")
     found = statements(text)
     for s in found:
@@ -300,12 +305,12 @@ def main(words):
     tested = after(words, "--tested")
     if what == "check":
         all_ = files()
-        clicks = [f.name for f in all_.values() if read(f)[1]]
+        touch = [f.name for f in all_.values() if read(f)[1]]
         if "-v" in words:
             for f in all_.values():
                 for w in read(f)[1]:
                     print(f"{f.name}: {w}")
-        print(f"{len(all_)} updates, every name once; {len(clicks)} of them would wait for a click.")
+        print(f"{len(all_)} updates, every name once; {len(touch)} of them could change what is there already.")
         return
     if what not in ("look", "apply", "shape"):
         raise Stop(__doc__)
@@ -316,28 +321,26 @@ def main(words):
     all_ = files()
     missing = waiting(env, all_)
     texts = {f: read(f) for f in missing}
-    risky = [f.name for f in missing if texts[f][1]]
     before = counts(env)
     if what == "look" or not missing:
         for f in missing:
-            say(f"{f.name}: " + ("waits for a click: " + "; ".join(texts[f][1][:5]) if texts[f][1] else "can go by itself"))
-        tell(waiting=len(missing), click="yes" if risky else "no", risky=" ".join(risky))
+            say(f"{f.name}: " + ("deletes on purpose" if ON_PURPOSE.search(texts[f][0]) else
+                                "could change what is there already: " + "; ".join(texts[f][1][:5]) if texts[f][1] else "only adds"))
+        tell(waiting=len(missing))
         same = compare(env, tested) if tested and not missing else ""
         result((f"{len(missing)} wait" if missing else "nothing waits") + f". {numbers(before)}" + (f"; {same}" if same else ""))
         return
-    approved = (after(words, "--approved") or "").split()
-    if left := [f for f in risky if f not in approved]:
-        raise Stop(f"Not approved: {', '.join(left)}. Nothing was applied.")
+    meant = [f for f in missing if ON_PURPOSE.search(texts[f][0])]
     for n, f in all_.items():
         if f in missing:
-            apply_one(env, n, f, texts[f][0], f.name in risky)
+            apply_one(env, n, f, texts[f][0], f in meant)
             say(f"applied {f.name}")
     now = counts(env)
     fewer = [f"{t} {before[t]} to {now[t]}" for t in COUNTED if now[t] < before[t]]
-    if fewer and not risky:
+    if fewer and not meant:
         raise Stop("Rows were lost: " + ", ".join(fewer))
     same = compare(env, tested) if tested else "not compared"
-    result(f"{len(missing)} applied; {numbers(now)}" + (f" (fewer, as approved: {', '.join(fewer)})" if fewer else "") + f"; {same}")
+    result(f"{len(missing)} applied; {numbers(now)}" + (f" (fewer, on purpose: {', '.join(fewer)})" if fewer else "") + f"; {same}")
 
 
 if __name__ == "__main__":

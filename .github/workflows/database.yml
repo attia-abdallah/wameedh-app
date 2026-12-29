@@ -2,9 +2,9 @@
 # of supabase/migrations that the real database doesn't have go in by themselves, with
 # tools/db-update.py; how it works and what to do when it stops: docs/handbook.md, "Database updates".
 #
-# Only main, only a commit that passed every test and is live, one run at a time. An update that
-# could lose data waits for abdallah's click (the environment "database-click"). Nothing at all is
-# applied until the repo's variable DATABASE_UPDATES is "on"; without it, this only reads.
+# Only main, only a commit that passed every test and is live, one run at a time. No update waits
+# for a click (abdallah, 30 Dec 2026). Nothing is applied unless the repo's variable
+# DATABASE_UPDATES is "on" (since 30 Dec); without it, this only reads.
 #
 # The database's password is WAMEEDH_DATABASE_PASSWORD in the environment "database", which only main can
 # use. Only the two steps that need it get it.
@@ -94,8 +94,6 @@ jobs:
     environment: database
     outputs:
       waiting: ${{ steps.look.outputs.waiting }}
-      click: ${{ steps.look.outputs.click }}
-      risky: ${{ steps.look.outputs.risky }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -109,24 +107,11 @@ jobs:
           WAMEEDH_DATABASE_PASSWORD: ${{ secrets.WAMEEDH_DATABASE_PASSWORD }}
         run: python3 tools/db-update.py look --tested tested.txt
 
-  click:
-    name: Waits for abdallah's click
-    needs: look
-    if: needs.look.outputs.click == 'yes' && vars.DATABASE_UPDATES == 'on'
-    runs-on: ubuntu-24.04
-    environment: database-click
-    steps:
-      - env:
-          RISKY: ${{ needs.look.outputs.risky }}
-        run: echo "Approved $RISKY"
-
   apply:
     name: Apply
-    needs: [commit, look, click]
+    needs: [commit, look]
     if: >-
-      !cancelled() && needs.look.result == 'success' && needs.look.outputs.waiting != '0' &&
-      vars.DATABASE_UPDATES == 'on' &&
-      (needs.click.result == 'success' || (needs.click.result == 'skipped' && needs.look.outputs.click == 'no'))
+      needs.look.outputs.waiting != '0' && vars.DATABASE_UPDATES == 'on'
     runs-on: ubuntu-24.04
     environment: database
     steps:
@@ -139,5 +124,4 @@ jobs:
           name: tested
       - env:
           WAMEEDH_DATABASE_PASSWORD: ${{ secrets.WAMEEDH_DATABASE_PASSWORD }}
-          APPROVED: ${{ needs.click.result == 'success' && needs.look.outputs.risky || '' }}
-        run: python3 tools/db-update.py apply --tested tested.txt --approved "$APPROVED"
+        run: python3 tools/db-update.py apply --tested tested.txt

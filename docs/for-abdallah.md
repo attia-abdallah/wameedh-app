@@ -103,6 +103,7 @@ Everything you said while something else was being built. The long version of ea
 | Inventory: select many items at once, to change who sees them or delete them together | 29 Dec | noted, how it goes still to detail together. Details in "Your ideas: the details" |
 | Who's free: people without a timetable also show in the list of free people, in a section of their own under it | 29 Dec | noted, after the plan. Details in "Your ideas: the details" |
 | Components' pictures: send many at once from the app, copy each one's link for the CSV; once linked to a component, the picture belongs to it | 29 Dec | noted, a complicated one: to study together. Details in "Your ideas: the details" |
+| The club name's font (the name beside the light): changing it changes it everywhere, the PDFs too | 30 Dec | noted, after the plan. Details in "Your ideas: the details" |
 | Certificates: a colour picker beside the typed colour, for the QR code and everything else with a colour | 26 Dec | noted. Details in "Your ideas: the details" |
 | Years before the app, in Secretary and every section | 25 Dec | after the plan |
 | Choose the time the results go out, and show it in See status | 24 Dec | after the plan |
@@ -1332,6 +1333,7 @@ You: "in qr code i like ability to type the color but maybe also having a select
     2. What happens with a locked answer?
     3. Which profile questions does the form's maker see in the list?
   - To study with them: when the two kinds of answer differ (a choice against free text); the caption "When a workshop asks the same question", which would say "linked"; the window of point 4 (when it shows, and whether it asks again after a no). Drawn in Figma first, built after the plan.
+- **For later (you, 30 Dec): the club name's font, everywhere at once.** Your words: "when i update the font of the club name (one next to the light) it updates almost everywhere including the pdf's generations (if not everywhere)". Today Fonts already has the club name, and choosing another font there changes the logo in the app; the exported PDFs still take the drawn letters, whatever is chosen. To go through one by one: the PDFs of every list, certificates (the standard design), the member card, tickets, emails (most mail programs refuse our fonts, so there the name would be a picture), the website later, the opening screen. The Windows and phone icons only have the light, so nothing changes there. To settle: whether documents already given out, certificates above all, keep the look they had. Built after the plan.
 - **For later (you, 29 Dec): components' pictures sent in bulk, then linked through the CSV.** "Seems complicated", so to study together first. How you see it:
   1. In the app, send many pictures of components at once, and give each its file name. They go to the components' pictures folder on the Drive and show in a section made for it.
   2. Each one has a button that copies its link, to paste in the Photo column of the CSV.

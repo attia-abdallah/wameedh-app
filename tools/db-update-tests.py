@@ -76,7 +76,7 @@ def trials(url, tool):
             "create function public.try_two() returns int language sql set search_path = '' as $f$ select 2; $f$;\n")
         code, said = update("look")
         check("two missing: look lists both, by themselves, and writes nothing",
-              code == 0 and "RESULT: 2 wait" in said and "waits for a click" not in said and not exists("try_one"), said)
+              code == 0 and "RESULT: 2 wait" in said and said.count("only adds") == 2 and not exists("try_one"), said)
         code, said = update("apply")
         check("two missing: both go in, in order", code == 0 and history().endswith("try_one try_two")
               and sql("select count(*) from public.try_one") == "2", said)
@@ -101,7 +101,7 @@ def trials(url, tool):
 
         put("20990106000000_try_data.sql", "do $$ begin perform 1; end $$;\ncreate table public.try_data (mail text not null check (mail = 'x'));\n"
             "insert into public.try_data values ('someone@example.org');\n")
-        code, said = update("apply", "--approved", "20990106000000_try_data.sql")
+        code, said = update("apply")
         check("an error shows nobody's data", code == 1 and "someone@" not in said and not exists("try_data"), said)
 
         # A file loses rows without looking as if it did: through a trigger.
@@ -112,15 +112,16 @@ def trials(url, tool):
             "create trigger try_eats after insert on public.try_one for each row execute function public.try_eats();\n"
             "insert into public.try_one (id) values (3);\n")
         code, said = update("apply")
-        check("rows lost without a click: undone, and it fails", code == 1 and "items would go from" in said
+        check("rows lost by mistake: undone, and it fails", code == 1 and "items would go from" in said
               and before == sql("select count(*) from public.items") and not history().endswith("try_data"), said)
         put("20990106000000_try_data.sql", "delete from public.items where code = '99001';\n")
         code, said = update("look")
-        check("a deletion waits for a click", code == 0 and "try_data.sql: waits for a click: delete from public.items" in said, said)
+        check("a deletion is said", code == 0 and "try_data.sql: could change what is there already: delete from public.items" in said, said)
         code, said = update("apply")
-        check("without the click nothing goes", code == 1 and "Not approved" in said and before == sql("select count(*) from public.items"), said)
-        code, said = update("apply", "--approved", "20990106000000_try_data.sql")
-        check("with it, it goes, and says what is fewer", code == 0 and "fewer, as approved" in said
+        check("one that doesn't say it is meant is undone", code == 1 and "items would go from" in said and before == sql("select count(*) from public.items"), said)
+        put("20990106000000_try_data.sql", "-- Deletes on purpose: a try\ndelete from public.items where code = '99001';\n")
+        code, said = update("apply")
+        check("one that says it goes in by itself, and what is fewer is said", code == 0 and "fewer, on purpose" in said
               and int(before) - 1 == int(sql("select count(*) from public.items")), said)
 
         for text in ("commit;", "begin;\ncreate table public.x (id int);\nend;", "/* a /* b */ */ ROLLBACK ;"):
