@@ -3,7 +3,7 @@
 What was learnt while building and isn't visible in the code. CLAUDE.md has the rules, `docs/status.md` where the work stands; this says how to do it the same way every time. **When something surprises you, or a bug costs you time, add a line here in the same commit** (and take out what stopped being true).
 
 ## Starting a session
-0. Be on the newest code: `git fetch`, then compare `origin/main` with the branch `docs/status.md` names under "Pick up here". The main folder follows main after each push; unfinished work is in `.claude/worktrees/`.
+0. Be on the newest code: `git fetch`, then compare `origin/main` with the branch `docs/status.md` names under "Pick up here", if it names one. The main folder follows main after each push; unfinished work is in `.claude/worktrees/`.
 1. `docs/status.md`: what is live, what is being built, the very next step.
 2. This file.
 3. Only what the feature needs: its rows in `docs/screen-map.md`, `docs/states-audit.md` and `docs/build-ledger.md` (its frames), its part of `docs/your-vision.md` with the decisions it names, and the table "To decide" of `docs/for-abdallah.md`. `docs/design-rules.md`: sections 9, 18 and 25 always, the others when the feature touches them.
@@ -45,6 +45,8 @@ Search the long files (`grep -n`), don't read them whole: for-abdallah, the ledg
 - **Real borrowers' names, emails and phones never enter the repo**, which is public. Samples use Figma's people.
 - gitleaks reads the whole history: a checked false alarm goes in `.gitleaksignore`.
 - **Two working copies, one build folder:** cargo can take the other copy's compiled crates for this one's, and the errors then name types this branch doesn't have. `tools/check.py` guards against it (`built_from_here`); a cargo command run by hand doesn't.
+- **A page of two columns on PC is `100dvh` high** (`.md`, `.lg`, `.ls-split`), never `100%`: the window has no fixed height, so a long column pushed the whole page down, the sidebar with it. The click test tries each with something long in it.
+- **A text never written shows its own name** ("hi-tab-check"). In a debug build that is an error in the console, and the click test fails.
 
 ## Figma
 - File `3uarixcxdouE5SGY4vUOf7`. Pages: 7:80 components, 7:81 patterns, 7:84 P0, 7:85 P1, 7:86 P2, 7:87 P3, 7:88 P4, 7:89 P5, 7:90 P6, 7:91 P7, 7:92 P8, 76:202 P9.
