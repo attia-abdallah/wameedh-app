@@ -85,6 +85,7 @@ Everything you said while something else was being built. The long version of ea
 | Who’s free: "X isn't a priority", so people with a lecture still show as free, with what they'd miss | 29 Dec | noted, after the plan. Same place |
 | Everyone's own schedule fills itself: accepted in a workshop, organiser of something, what is added for their group or title | 29 Dec | noted, after the plan. Same place, point 5 |
 | Schedules of people: an admin, or whoever the admin chose, adds, changes and deletes; for a group, a title, one person | 29 Dec | groups and levels are live, the rest noted. Same place, point 6 |
+| Find a time: between the dates it offers today, or custom dates you pick | 29 Dec | noted, after the plan. Same place, point 7 |
 | Export schedules, and the schedule of chosen people (whoever was accepted in a workshop...) | 29 Dec | noted, after the plan. Same place |
 | A certificate design in another size than A4, moved and resized on the sheet | 26 Dec | to decide, in part 3; A4 only meanwhile |
 | Certificates: delete any element (name, QR, code, the description, any text), for everyone or for one person only, whose certificate stays theirs | 26 Dec | noted. Details in "Your ideas: the details" |
@@ -1120,6 +1121,10 @@ You: "where ever name of someone show up if i click on it it opens there profil 
 - **An admin adds, changes and deletes in anyone's schedule:** one person, a group, a level, a title, people picked by name.
 - **The admin gives that right to others,** from the schedule itself: open L1, "Who can change it", then add a person, a title, or everyone of L1. Today it takes only people picked by name, on a group or a level. New: a title, or everyone of the group, and the same on a title's or a person's schedule.
 - **My choice:** the person sees what someone else added in their schedule and by whom, and gets a note in Inbox when it changes something in the coming week. **To decide:** may they take out what an admin added, or only ask?
+
+**7. Find a time between the dates you want** (you, 29 Dec)
+- The choices that are there stay, with one more: **Pick dates**, which opens the app's calendar for a first and a last day. One day alone works too.
+- **My choice:** up to two months at once, so the answer stays quick and readable; the dates picked stay when you change the people.
 
 ## Certificates: delete an element, for everyone or for one person (you, 26 Dec)
 You: "when placing name and qr code and so on, i want to have the option to delete an element (either for all or for a specefic person) ex delete the code (so we only have the qr code) or delete the name case for someoen specefic because his name is made in the disagn of the pic i am uploading and so on u get me, but it stays linked to the name of that person if i deleted the element in his specefic certificate say cause i uploaded a different pic for him or something".
