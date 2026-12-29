@@ -356,7 +356,7 @@ const all = Object.entries(steps);
 console.log(`${all.length} steps, ${new Set(all.map(([, s]) => s.html)).size} different pages, ${all.filter(([, s]) => !s.calm).length} not settled, ${all.filter(([, s]) => s.panics.length).length} with an error in the console`);
 if (left) console.log(`${left} buttons not pressed: --most ${most} came first`);
 if (!earlier) {
-  const list = (what, of) => { if (of.length) { console.log(`\n${what}: ${of.length}`); of.slice(0, 60).forEach((l) => console.log(`  ${l}`)); process.exitCode = 1; } };
+  const list = (what, of) => { if (of.length) { console.log(`\n${what}: ${of.length}`); of.forEach((l) => console.log(`  ${l}`)); process.exitCode = 1; } };
   const errors = new Map();
   for (const [key, said] of Object.entries(wrong)) for (const e of new Set(said)) errors.set(e, [...(errors.get(e) ?? []), key]);
   list('Errors in the console', [...errors].map(([e, keys]) => `${e}  <- ${keys.length} times, first ${keys[0]}`));

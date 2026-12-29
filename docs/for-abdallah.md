@@ -1,6 +1,6 @@
 # For abdallah
 
-Everything that waits for you, everything you asked for, and every decision taken while you were away. **Read this first page; the rest is the detail behind it.** Change anything: write under the line, or tell me "change X in 3", and I change it in Figma, then in the app.
+Everything that waits for you, everything you asked for, and every decision taken while you were away. **Read this first page; the rest is the detail behind it.** **To sign something off, write "ok" beside its title or tell me "ok for …":** it moves to `docs/for-abdallah-done.md`. Everything without your clear yes stays here, live or not. Change anything: write under the line, or tell me "change X in 3", and I change it in Figma, then in the app.
 
 | Part | What is in it |
 |---|---|
@@ -12,6 +12,124 @@ Everything that waits for you, everything you asked for, and every decision take
 | **5. Done** | what you asked for that is finished |
 | **6. Decisions** | every choice taken without you |
 
+# 3. To decide
+
+**Questions.** Nothing waits for them: I go with the choice written here until you say otherwise (you, 25 Dec: "go with best what u think according to all rest of the app").
+- **Finding an item to lend:** you said it could be a little better, not what bothers you. Too much typing? Results that look alike? Something else? **My choice:** the same search as the rest of the app, with each result easy to tell from the next one (photo, code, how many are in the cabinet), typing mistakes forgiven, and the list staying open to add several. Details in "Loans and Timetables" below.
+- **Inbox:** do you want to delete a note, or mark everything as read? Figma has neither. **My choice:** not built.
+- **See status:** the 8 cases left and their texts, in the table further down. **My choice:** they stay as written there.
+
+**Also open, with the choice I made meanwhile**
+
+| Question | My choice until you say otherwise | Your answer |
+|---|---|---|
+| **Which address does a certificate's QR open?** You had decided wameedh.tech/verify. That site has no such page yet, and I can't change it from here, so a printed QR would lead nowhere | app.wameedh.tech/verify, which works now and stays working for good. When the site can send /verify there, I switch new certificates to the short address | |
+| Certificate numbers follow each other (W-2026-0142, then 0143): someone can go through them on the check page and read names and student IDs | kept, since you said the student ID isn't private. If you mind: a few random letters at the end of the number. Better decided before the first one is confirmed | |
+| Certificates to confirm: who is ticked at first? | whoever came at least once and missed nothing without a reason, everyone of the team, and whoever was added by hand. Nobody is ticked in Held | |
+| Someone added without an account | they get no message: the app asks you to download the PDF and send it. Emailing it from the app can come later | |
+| Media's "Specific people": also pick a title, as in Contacts? | not built | |
+| **A certificate design that isn't A4** (yours is 1920 × 1440, error F-422): keep A4 only, or place it by hand on the sheet? | A4 only, as now, with "Fit it inside A4" on the error. Details below | |
+| Making contact groups: only the app admin? | yes, only the app admin | |
+| Secretary and the other sections: how far back do the years go? | 2010, as in Past years | |
+| Something added for a past year: does anybody get a note? | no, silent | |
+| "Your seat was freed": softer words? | kept; my idea: "You said you can't come, so your seat went to someone else." | |
+| Learning space (phase 3): late hand-ins, team tasks, reopening | as written in the details | |
+| Whose name is on a workshop's page? | instructors and teachers of sessions, the lead first; organisers and volunteers aren't named. Everybody who sees the page sees the names | |
+| Learning space: what opens when an organiser presses a task? | its hand-ins; "Edit the task" is behind the three dots | |
+| Learning space: closing the hand-ins, signing someone off | closing asks first; signing off doesn't ask, it has Undo, and later "Take back the sign-off" | |
+| Learning space: who can a task be for? | everyone, groups, teams (one hand-in for the team, or one each) or chosen people. A new task has no end date | |
+| Learning space: reopening hand-ins | always asks until when | |
+| Long texts can hold a block of code | yes, in every formatted text; it reads left to right, and readers get Copy | |
+| Instructor of no group in particular? | counts for every group, so they show under each one | |
+| Take back: what is ticked at first? | nothing, so nobody gives everything back by accident | |
+| Where can a take back be corrected? | only in the History, on its line; both lines stay | |
+| Who sees the "Shown on the public list" switch? | whoever may change the public list | |
+| You remove a group that has people in it | it asks first and says how many; their answer is cleared and their profile asks them again | |
+| You rename a group that an audience rule names | the rule keeps the old name, since two levels can have the same group name: change that rule by hand | |
+| Who may read the groups' weeks? | anyone signed in, because adding a subject from another group needs them. Nobody's own changes are in there | |
+| Someone allowed to change one group only | they open straight on that group, without the year calendar or Who’s free | |
+| When does the browser ask to show notifications? | once, after someone sends their first application, and when they turn a switch on in Settings. Never at opening | |
+| Notifications in the Windows app come only while it is open | yes; pressing one doesn’t open its note yet | |
+| Order of the phases | 3 (Learning space), then 8 (People). **Phase 6 (Club and projects) waits for your explicit OK** (you, 25 Dec): tell me "start phase 6" | |
+
+The details of each are in "3. To decide: the details" below.
+
+# 4. Your ideas
+
+Everything you said while something else was being built. The long version of each "after the plan" one is in "4. Your ideas: the details" below. If one is missing, tell me.
+
+**Live since 26 Dec, for you to try**
+
+| Your idea | When | Where it stands |
+|---|---|---|
+| Loans: an item opens from its loan | 25 Dec | live |
+| Loans: take back chosen items, Select all, then how many of each | 25 Dec | live |
+| Loans: condition only when something happened; write off or pardon from there | 25 Dec | live |
+| Loans: cancel or correct a take back | 25 Dec | live |
+| Loans: an earlier day; the day to give back is optional | 25 Dec | live |
+| Loans: a receipt with our logo and identity | 25 Dec | live |
+| Loans: finding an item, a bit better | 25 Dec | live; my guess of what you meant |
+| A way back from every page and menu | 25 Dec | live. Now a rule for every new page |
+| "Shown on the public list" from the item itself | 25 Dec | live |
+| Timetables: L1, L2..., the groups of each, chosen by the admin and shown in the profile | 25 Dec | live |
+| Everyone changes their own timetable | 25 Dec | own busy times are live; taking a subject out and adding one: live |
+| Some people may change the timetable of a group or a whole level | 25 Dec | live |
+
+**After the plan, or with a later phase**
+
+| Your idea | When | Where it stands |
+|---|---|---|
+| A certificate design in another size than A4, moved and resized on the sheet | 26 Dec | to decide, in part 3; A4 only meanwhile |
+| Certificates: delete any element (name, QR, code, the description, any text), for everyone or for one person only, whose certificate stays theirs | 26 Dec | noted. Details in "Your ideas: the details" |
+| Certificates: a colour picker beside the typed colour, for the QR code and everything else with a colour | 26 Dec | noted. Details in "Your ideas: the details" |
+| Years before the app, in Secretary and every section | 25 Dec | after the plan |
+| Choose the time the results go out, and show it in See status | 24 Dec | after the plan |
+| Open applications to join the club | 24 Dec | proposed for phase 8 |
+| A media folder for an event, with its date | 24 Dec | after the plan |
+| Anything with a date shows in the admins’ timetable | 24 Dec | after the plan |
+| A new title’s name in the three languages | 24 Dec | after the plan |
+| Clicking a suggested name picks the person | 22 Dec | after the plan |
+| "Doesn’t want to appear in posts": the person sees it too | 21 Dec | after the plan |
+| An event planned ahead, "Details soon" | 17 Dec | after the plan, you skipped it for now |
+| Edit everything about someone from their profile; fields only for them; accept or decline from there | 16, 17, 23 Dec | after the plan |
+| Still see someone’s titles when giving one, and add more | 16, 23 Dec | after the plan |
+| Make a custom title, or several, while giving one | 23 Dec | after the plan |
+| Profile questions inside People, different for some people, in sets | 16 Dec | after the plan, to discuss |
+| Rich text and a picture in a profile question | 16 Dec | after the plan |
+| Signed in, but not really | 16 Dec | to find out: note the screen and the code when it happens |
+| Preview the app as someone else | 16 Dec | to weigh |
+| Open an account for someone; a stricter student ID check | 14 Dec | after the plan |
+| Select many people at once in People; filter by "doesn’t want to appear" | 14 Dec | after the plan |
+| Alumni on a map | 14 Dec | after the plan |
+| The side panel in People closes on an empty click; save at once or after a review | 15 Dec | after the plan |
+| How the sidebar folds: research on motion first | 15 Dec | after the plan |
+| The media team’s posts, reels and guidelines | 15 Dec | to discuss |
+| Telegram, Discord and GitHub linking | 24 Dec | later; needs accounts only you can create |
+
+**Done**
+
+| Your idea | When | Where it stands |
+|---|---|---|
+| Applications: say clearly it’s waiting; add someone yourself | 24 Dec | live |
+| See status: the trace fills as it advances | 25 Dec | live |
+| Free the seat: the organiser chooses who gets in | 25 Dec | live |
+| Exports: choose the rows, what is in them, PDF or CSV, with our look | 24, 25 Dec | live |
+| One same "Add a field", with more kinds | 24 Dec | live |
+| Close button on side panels; Select all for powers | 24 Dec | live |
+| Items: photos, write off, smaller categories, Ayoub’s stock and loans | 24 Dec | live |
+| Official papers renamed Secretary | 24 Dec | live |
+| Contacts: share with titles, write your own group | 24 Dec | live |
+| Media: folders, specific people, add photographers, plain words instead of boxes, filter by rating and several albums, delete also from the Drive, upload limits inside Media | 22 to 24 Dec | live |
+| Workshops: week, month or list; delete or archive a posted one; hide from Past; tickets before posting | 21 to 23 Dec | live |
+| Deleting an account keeps everything it did | 23 Dec | live |
+| Several titles tick the powers of all of them | 23 Dec | live |
+| The week starts on Saturday, only Friday is the weekend | 17 Dec | live |
+| A form written in one language shows in that one | 17 Dec | live |
+| White code emails | 24 Dec | ready; waits for your paste (part 0, step 0b) |
+| Suggesting existing items while adding one | 24 Dec | not built, your choice |
+
+---
+
 # 0. Only you can do
 
 **Still open, as far as I can tell** (strike what you did):
@@ -20,7 +138,7 @@ Everything that waits for you, everything you asked for, and every decision take
 - Step 4, linking GitHub, and step 5, the "Change email address" email.
 - Later, for notifications on Android: one file from Firebase. I'll write the clicks here once that part is built.
 
-Steps 1, 2 and 3 are done and stay below for the record.
+Steps 1, 2 and 3 are done: they are in `docs/for-abdallah-done.md`.
 
 ## Steps only you can do
 
@@ -28,23 +146,6 @@ Steps 1, 2 and 3 are done and stay below for the record.
    `{{ $l := or .Data.lang "en" }}{{ if eq $l "ar" }}{{ .Token }} رمز وميض الخاص بك{{ else if eq $l "fr" }}{{ .Token }} est ton code Wameedh{{ else }}{{ .Token }} is your Wameedh code{{ end }}`
    If the subject then shows the braces as text, tell me and I'll switch to one plain subject: "{{ .Token }} is your Wameedh code".
 0b. **The white code emails (24 Dec; 2 minutes).** Supabase, Authentication, Emails, Templates. In **Confirm signup**, replace the whole body with the file `supabase/templates/confirmation.html`; in **Reset password**, with `supabase/templates/recovery.html`. Save each. To copy a file whole, in Claude Code: `! powershell -c "Get-Content -Raw supabase/templates/confirmation.html | Set-Clipboard"`, then the same with `recovery.html`. The subjects don't change.
-1. ~~Make an account the app admin~~: done 12 Dec, the club account wameedhapp@gmail.com is the app admin (migration `app_admin`).
-2. **Urgent: sign-up emails don't send (found 12 Dec).** Gmail refuses Supabase's login: "534 Application-specific password required". Nobody can create an account or reset a password until this is fixed.
-   - Google Account of wameedhapp@gmail.com → Security → turn on 2-Step Verification (needed for app passwords) → App passwords → make one named "Supabase".
-   - Supabase → Authentication → Emails → SMTP Settings: Username `wameedhapp@gmail.com`, Password = that 16-letter app password (no spaces), host `smtp.gmail.com`, port `465`. Save.
-   - The same app password can go in Vercel for step 3.
-3. **Urgent (found 14 Dec): the server was never put online, so Forgot password, Delete account and photo uploads all fail with D-503.** app.wameedh.tech has no DNS record, the Vercel project has never received the server code (last deploy 11 Dec), and it lacks its keys. I did the parts with no secrets: attached app.wameedh.tech to the Vercel project, and added the public Supabase URL and publishable key to Vercel. Your part:
-   - **DNS** (where wameedh.tech is registered, the .tech registrar's DNS panel; the nameservers are dns.host): add two records.
-     - TXT, host `_vercel`, value `vc-domain-verify=app.wameedh.tech,e43b52b444ed42ccd86d`
-     - CNAME, host `app`, value `68dd22715dc1fe7c.vercel-dns-017.com`
-   - **Vercel** → project wameedh-app → Settings → Environment Variables, add as Sensitive, for Production and Preview:
-     - `SUPABASE_SERVICE_KEY`: Supabase → Project Settings → API Keys → the secret key (sb_secret_…).
-     - `SMTP_USER` = wameedhapp@gmail.com and `SMTP_PASSWORD` = the Gmail app password from step 2 (deleting an account needs it for its code).
-   - **Vercel** → Account Settings → Tokens → Create (scope: the Wameedh team). Then **GitHub** → wameedh-app → Settings → Secrets and variables → Actions → New secret `VERCEL_TOKEN` with it.
-   - Then tell me, and I deploy (Actions → Release → Run workflow with "Deploy the web app" ticked).
-   - **14 Dec, live: the server works** (app.wameedh.tech verified, the reset code email went out). **Urgent fix left:** Supabase sends 8-digit codes and the app takes 6 (Figma draws 6). Supabase → Authentication → Sign In / Providers → Email → "Email OTP Length" = 6 → Save: https://supabase.com/dashboard/project/vnpvsfdzkzgkonntennu/auth/providers . Codes already sent stay 8 digits; ask for a new one after.
-   - 14 Dec, later: all done and deployed (Vercel keys in, VERCEL_TOKEN in, the server deployed from Actions). ~~One fix left~~ (fixed by you 14 Dec): the TXT record read `app.wameedh.t ech` with a space, so Vercel can't verify the domain or give it a certificate, and the app still can't reach its server (D-503). Edit that TXT record so the value is exactly `vc-domain-verify=app.wameedh.tech,e43b52b444ed42ccd86d`, then tell me and I verify it.
-   - 14 Dec: the two public GitHub secrets are in (WAMEEDH_SUPABASE_URL, WAMEEDH_SUPABASE_ANON_KEY). The Supabase dashboard shows "n is not a function" on every page for you, so the Supabase parts (the secret key for Vercel, and step 2's SMTP) wait until it opens again; try another browser or a private window later. Direct links: SMTP https://supabase.com/dashboard/project/vnpvsfdzkzgkonntennu/auth/smtp , keys https://supabase.com/dashboard/project/vnpvsfdzkzgkonntennu/settings/api-keys
 4. **GitHub linking (P0.19).**
    - GitHub → Settings → Developer settings → OAuth Apps → New. Callback URL: `https://vnpvsfdzkzgkonntennu.supabase.co/auth/v1/callback`.
    - Paste its client ID and secret in Supabase → Authentication → Providers → GitHub.
@@ -133,124 +234,6 @@ In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is 
 **Being built:** notifications in the browser and in the Windows app (written, being tested), then on Android. Your points on Timetables are built and go out with it. So do your points on Loans. Club tickets are being built. The Learning space is drawn (258 frames for the states that were missing, page P3 in Figma) and its first part has started: a session's text and files. You saw no groups under L1 because no level has a group yet: you will add them in Timetables, and they show in the profile too.
 
 **Figma, catching up since 26 Dec** (our font loads again): the scanner's group choice in Arabic is drawn. The camera's corners were in the wrong place in 32 Arabic frames; fixed. The top row of Applications on PC is drawn as the app has it (back arrow, add, ⋯, the filter words, Table, a close button on the applicant): English, French, Arabic, Frostlight and both "Add someone" frames, 7 in all. The arrow before a sent file's name is in 17 frames. Groups on a phone, Message beside Email, and the Message page for the people you selected are drawn too. In the table of Applications, the bar with Accept and Decline was under the edge of the window in Figma; it is inside now, as in the app.
-
-# 3. To decide
-
-**Questions.** Nothing waits for them: I go with the choice written here until you say otherwise (you, 25 Dec: "go with best what u think according to all rest of the app").
-- **Finding an item to lend:** you said it could be a little better, not what bothers you. Too much typing? Results that look alike? Something else? **My choice:** the same search as the rest of the app, with each result easy to tell from the next one (photo, code, how many are in the cabinet), typing mistakes forgiven, and the list staying open to add several. Details in "Loans and Timetables" below.
-- **Inbox:** do you want to delete a note, or mark everything as read? Figma has neither. **My choice:** not built.
-- **See status:** the 8 cases left and their texts, in the table further down. **My choice:** they stay as written there.
-
-**Also open, with the choice I made meanwhile**
-
-| Question | My choice until you say otherwise | Your answer |
-|---|---|---|
-| **Which address does a certificate's QR open?** You had decided wameedh.tech/verify. That site has no such page yet, and I can't change it from here, so a printed QR would lead nowhere | app.wameedh.tech/verify, which works now and stays working for good. When the site can send /verify there, I switch new certificates to the short address | |
-| Certificate numbers follow each other (W-2026-0142, then 0143): someone can go through them on the check page and read names and student IDs | kept, since you said the student ID isn't private. If you mind: a few random letters at the end of the number. Better decided before the first one is confirmed | |
-| Certificates to confirm: who is ticked at first? | whoever came at least once and missed nothing without a reason, everyone of the team, and whoever was added by hand. Nobody is ticked in Held | |
-| Someone added without an account | they get no message: the app asks you to download the PDF and send it. Emailing it from the app can come later | |
-| Media's "Specific people": also pick a title, as in Contacts? | not built | |
-| **A certificate design that isn't A4** (yours is 1920 × 1440, error F-422): keep A4 only, or place it by hand on the sheet? | A4 only, as now, with "Fit it inside A4" on the error. Details below | |
-| Making contact groups: only the app admin? | yes, only the app admin | |
-| Secretary and the other sections: how far back do the years go? | 2010, as in Past years | |
-| Something added for a past year: does anybody get a note? | no, silent | |
-| "Your seat was freed": softer words? | kept; my idea: "You said you can't come, so your seat went to someone else." | |
-| Learning space (phase 3): late hand-ins, team tasks, reopening | as written in the details | |
-| Whose name is on a workshop's page? | instructors and teachers of sessions, the lead first; organisers and volunteers aren't named. Everybody who sees the page sees the names | |
-| Learning space: what opens when an organiser presses a task? | its hand-ins; "Edit the task" is behind the three dots | |
-| Learning space: closing the hand-ins, signing someone off | closing asks first; signing off doesn't ask, it has Undo, and later "Take back the sign-off" | |
-| Learning space: who can a task be for? | everyone, groups, teams (one hand-in for the team, or one each) or chosen people. A new task has no end date | |
-| Learning space: reopening hand-ins | always asks until when | |
-| Long texts can hold a block of code | yes, in every formatted text; it reads left to right, and readers get Copy | |
-| Instructor of no group in particular? | counts for every group, so they show under each one | |
-| Take back: what is ticked at first? | nothing, so nobody gives everything back by accident | |
-| Where can a take back be corrected? | only in the History, on its line; both lines stay | |
-| Who sees the "Shown on the public list" switch? | whoever may change the public list | |
-| You remove a group that has people in it | it asks first and says how many; their answer is cleared and their profile asks them again | |
-| You rename a group that an audience rule names | the rule keeps the old name, since two levels can have the same group name: change that rule by hand | |
-| Who may read the groups' weeks? | anyone signed in, because adding a subject from another group needs them. Nobody's own changes are in there | |
-| Someone allowed to change one group only | they open straight on that group, without the year calendar or Who’s free | |
-| When does the browser ask to show notifications? | once, after someone sends their first application, and when they turn a switch on in Settings. Never at opening | |
-| Notifications in the Windows app come only while it is open | yes; pressing one doesn’t open its note yet | |
-| Order of the phases | 3 (Learning space), then 8 (People). **Phase 6 (Club and projects) waits for your explicit OK** (you, 25 Dec): tell me "start phase 6" | |
-
-The details of each are in "3. To decide: the details" below.
-
-# 4. Your ideas
-
-Everything you said while something else was being built. The long version of each "after the plan" one is in "4. Your ideas: the details" below. If one is missing, tell me.
-
-**Being built now**
-
-| Your idea | When | Where it stands |
-|---|---|---|
-| Loans: an item opens from its loan | 25 Dec | built, live with the next push |
-| Loans: take back chosen items, Select all, then how many of each | 25 Dec | built, live with the next push |
-| Loans: condition only when something happened; write off or pardon from there | 25 Dec | built, live with the next push |
-| Loans: cancel or correct a take back | 25 Dec | built, live with the next push |
-| Loans: an earlier day; the day to give back is optional | 25 Dec | built, live with the next push |
-| Loans: a receipt with our logo and identity | 25 Dec | built, live with the next push |
-| Loans: finding an item, a bit better | 25 Dec | built, live with the next push; my guess of what you meant |
-| A way back from every page and menu | 25 Dec | built, live with the next push. Now a rule for every new page |
-| "Shown on the public list" from the item itself | 25 Dec | built, live with the next push |
-| Timetables: L1, L2..., the groups of each, chosen by the admin and shown in the profile | 25 Dec | built, live with the next push |
-| Everyone changes their own timetable | 25 Dec | own busy times are live; taking a subject out and adding one: built, live with the next push |
-| Some people may change the timetable of a group or a whole level | 25 Dec | built, live with the next push |
-
-**After the plan, or with a later phase**
-
-| Your idea | When | Where it stands |
-|---|---|---|
-| A certificate design in another size than A4, moved and resized on the sheet | 26 Dec | to decide, in part 3; A4 only meanwhile |
-| Certificates: delete any element (name, QR, code, the description, any text), for everyone or for one person only, whose certificate stays theirs | 26 Dec | noted. Details in "Your ideas: the details" |
-| Certificates: a colour picker beside the typed colour, for the QR code and everything else with a colour | 26 Dec | noted. Details in "Your ideas: the details" |
-| Years before the app, in Secretary and every section | 25 Dec | after the plan |
-| Choose the time the results go out, and show it in See status | 24 Dec | after the plan |
-| Open applications to join the club | 24 Dec | proposed for phase 8 |
-| A media folder for an event, with its date | 24 Dec | after the plan |
-| Anything with a date shows in the admins’ timetable | 24 Dec | after the plan |
-| A new title’s name in the three languages | 24 Dec | after the plan |
-| Clicking a suggested name picks the person | 22 Dec | after the plan |
-| "Doesn’t want to appear in posts": the person sees it too | 21 Dec | after the plan |
-| An event planned ahead, "Details soon" | 17 Dec | after the plan, you skipped it for now |
-| Edit everything about someone from their profile; fields only for them; accept or decline from there | 16, 17, 23 Dec | after the plan |
-| Still see someone’s titles when giving one, and add more | 16, 23 Dec | after the plan |
-| Make a custom title, or several, while giving one | 23 Dec | after the plan |
-| Profile questions inside People, different for some people, in sets | 16 Dec | after the plan, to discuss |
-| Rich text and a picture in a profile question | 16 Dec | after the plan |
-| Signed in, but not really | 16 Dec | to find out: note the screen and the code when it happens |
-| Preview the app as someone else | 16 Dec | to weigh |
-| Open an account for someone; a stricter student ID check | 14 Dec | after the plan |
-| Select many people at once in People; filter by "doesn’t want to appear" | 14 Dec | after the plan |
-| Alumni on a map | 14 Dec | after the plan |
-| The side panel in People closes on an empty click; save at once or after a review | 15 Dec | after the plan |
-| How the sidebar folds: research on motion first | 15 Dec | after the plan |
-| The media team’s posts, reels and guidelines | 15 Dec | to discuss |
-| Telegram, Discord and GitHub linking | 24 Dec | later; needs accounts only you can create |
-
-**Done**
-
-| Your idea | When | Where it stands |
-|---|---|---|
-| Applications: say clearly it’s waiting; add someone yourself | 24 Dec | live |
-| See status: the trace fills as it advances | 25 Dec | live |
-| Free the seat: the organiser chooses who gets in | 25 Dec | live |
-| Exports: choose the rows, what is in them, PDF or CSV, with our look | 24, 25 Dec | live |
-| One same "Add a field", with more kinds | 24 Dec | live |
-| Close button on side panels; Select all for powers | 24 Dec | live |
-| Items: photos, write off, smaller categories, Ayoub’s stock and loans | 24 Dec | live |
-| Official papers renamed Secretary | 24 Dec | live |
-| Contacts: share with titles, write your own group | 24 Dec | live |
-| Media: folders, specific people, add photographers, plain words instead of boxes, filter by rating and several albums, delete also from the Drive, upload limits inside Media | 22 to 24 Dec | live |
-| Workshops: week, month or list; delete or archive a posted one; hide from Past; tickets before posting | 21 to 23 Dec | live |
-| Deleting an account keeps everything it did | 23 Dec | live |
-| Several titles tick the powers of all of them | 23 Dec | live |
-| The week starts on Saturday, only Friday is the weekend | 17 Dec | live |
-| A form written in one language shows in that one | 17 Dec | live |
-| White code emails | 24 Dec | ready; waits for your paste (part 0, step 0b) |
-| Suggesting existing items while adding one | 24 Dec | not built, your choice |
-
----
 
 # 2. To check: what was built, feature by feature
 
@@ -1355,7 +1338,6 @@ Nothing in it changes how the app looks or works.
 - **Two tools prove a change moved nothing.** One photographs every debug page of two builds and compares them. The other signs in with sample answers, presses every button it finds, and compares the pages and what was asked of the server.
 - **The proof:** 1,644 pictures of every debug page before and after: none different (11 differ only in how a corner is smoothed). 3,009 steps of pressing buttons while signed in: the same pages and the same requests. 209 of them differed on the first try because the PC was busy; repeated on both versions, none did.
 - **CLAUDE.md and AGENTS.md** describe the structure, so it stays that way.
-- **The database tests run on your PC** (you said yes, 23 Dec): 902 tests in about 20 seconds, before each push. PostgreSQL sits in the folder `wameedh-database` in your user folder; nothing is installed, and deleting the folder removes it all. The online tests stay.
 
 ## Workshops: All, Week or Month; deleting a posted one; archived pages (you, 23 Dec): done
 - **Workshops opens on All.** Each workshop is a wide box: name, what it's about, the next session, and where applying stands. Its sessions run along the copper trace, one dot per session, filled once it's over. Tap a box to open it.
@@ -1791,11 +1773,7 @@ Decisions taken (overrule any):
   - **Nobody matches** says "No account matches these conditions. Check them, or join them with “or”." (Figma's wording named the two conditions; this works for any rule).
   - **The back arrow on PC too**, like the question editor.
   - Who may use it: anyone with an edit power (the plan says "Admin, edit powers").
-- **How screens are checked against Figma, changed 15 Dec (your friend's prompt, with my two changes, you said yes):**
-  - English: every state on PC; on phone the main state and every state with its own phone layout (a sheet, a bottom bar, a banner that moves). That last part is my change: otherwise a phone-only layout could break unseen.
-  - Arabic: the main state on PC and phone, and every sheet or bottom bar on phone.
-  - French once per phase (for text that's too long), Frostlight once per phase.
-  - My other change: the rule is written in CLAUDE.md and the build plan too, not only the ledger and my memory, so the next session and Antigravity don't read two rules that disagree.
+- **How screens are checked against Figma, 15 Dec:** the rule itself, to which you said yes, is in for-abdallah-done.md. With it came two fixes:
   - **The screenshot tool is fixed:** headless Edge can't draw a window narrower than about 490, so the 393 phone sat inside a wider page and Arabic sheets came out pushed sideways. The new tool (`tools/shot.mjs`) sets the page size directly. Unlock and Suspend in Arabic on phone are now shot right.
   - **A real bug the old shots hid, fixed:** English typed into a field in the Arabic app put its full stop at the start (".She wrote it…"). Every text field now takes the direction of what's typed in it.
 - **P0.44 Fonts built (15 Dec).** The app admin uploads a TTF, OTF, WOFF or WOFF2 (up to 10 MB) to the club Drive with real progress, picks one Latin and one Arabic font per kind of text, and applies them; everyone's app loads them at the next opening (kept on the device, then fresh). Reset all goes back to IBM Plex; uploaded fonts stay. Calls I made (overrule any):

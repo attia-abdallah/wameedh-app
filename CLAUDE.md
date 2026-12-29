@@ -1,6 +1,6 @@
 # Wameedh: instructions for Claude Code
 
-You are working with abdallah on **Wameedh**, the app of the Wameedh Scientific Club (وميض) at IGEE (ex INELEC), University of Boumerdès, Algeria. This folder is the repo `github.com/attia-abdallah/wameedh-app` (public since 11 Dec, after the secrets scan; it moves into the GitHub org `wameeedh` later, when abdallah says so). **Read `docs/status.md` first**: what is live, who is building what, what is half done and what comes next (updated at every commit, merge, agent start and agent stop). This folder holds everything decided so far. Read it before doing anything, and treat it as the source of truth. `README.md` maps the folders.
+You are working with abdallah on **Wameedh**, the app of the Wameedh Scientific Club (وميض) at IGEE (ex INELEC), University of Boumerdès, Algeria. This folder is the repo `github.com/attia-abdallah/wameedh-app` (public since 11 Dec, after the secrets scan; it moves into the GitHub org `wameeedh` later, when abdallah says so). **Read `docs/status.md` first**: what is live, who is building what, what is half done and what comes next (updated at every feature that goes live and whenever the work is left). **Then `docs/handbook.md`**: how a feature is built from start to live, and the traps already met. This folder holds everything decided so far. Read it before doing anything, and treat it as the source of truth. `README.md` maps the folders.
 
 **Where we are (11 Dec 2026):** the design is signed off (9 Dec) and the build decisions are made (10 and 11 Dec): **building has started**. The plan, the stack details and the order of work are in `docs/decisions/2026-12-10-build-decisions.md`. The app is published only when the whole app is done.
 
@@ -13,13 +13,22 @@ You are working with abdallah on **Wameedh**, the app of the Wameedh Scientific 
 - **Themes:** Night per screen; Frostlight once per phase.
 - Screenshots come from `tools/shot.mjs`, which draws the page at exactly the asked size (a phone at 393 wide, nothing around it; headless Edge alone can't go under about 490 wide, which shifted right-to-left sheets).
 
-**When each check runs (abdallah, 25 Dec: faster, and no check dropped; a check fails by itself, nothing waits for somebody's eye):**
-- **While building:** lint, app tests, design rules, and only the database tests about the change (`python tools/db-tests.py <words>`).
-- **Per feature:** the click test on the pages that changed (`node tools/walk.mjs <site> <out> --only place,place`), and a few pages that use whatever shared code changed (`controls/`, `shared/`, common styles, `app.rs`). Collect all the fixes first, then photograph the changed pages once and compare them with Figma.
-- **Once per push, on the merged code:** the full click test and every database test. Never the same test twice on the same code: after a fix, rerun what failed and what the fix touches. Agents don't run the full ones on their branches.
-- **GitHub:** the merged code goes to the branch `test/next` first. Nothing reaches main, goes live or changes the real database until everything passed there. Two finished features that don't touch each other are merged and tested together.
-- **The PC:** one heavy job at a time over all sessions (a build, a photo run, a click test), through the build lock.
-- **Agents** merge the latest main into their branch after every merge.
+**How the work goes (abdallah, 29 Dec: less of the limit used, faster, same quality or better; no check, test or Figma comparison dropped).** These are aims, not absolute: "if u don't like smth or don't belive its a good idea don't do it or change it".
+1. **No background agents.** One session builds, one phase at a time.
+2. **One feature at a time, up to live**: build, check, push, migrations, Windows app updated, then the next. Small slices. Every feature gets built; what is left out of a slice is written in `docs/status.md`.
+3. **`docs/for-abdallah.md`** has their questions and ideas at the top. Only what abdallah clearly signed off moves to `docs/for-abdallah-done.md`; live or liked in passing isn't enough, and when unsure it stays. No text is lost.
+4. **`python tools/check.py`** runs a feature's routine checks (lint, app tests, design rules, related database tests, build, click test on the changed pages, photos) and prints every failure and warning in full. The whole log is read whenever something fails or looks odd.
+5. **The photos are opened and compared with Figma** as set out above. A screen is skipped only when nothing that affects it changed.
+6. **A bug that got past the tests** is fixed with a check that would have caught it.
+7. **After each merge, clean up** (`python tools/clean-up.py`): test sites, photos, logs, servers this session started. A working copy goes only once merged with nothing uncommitted in it. Never abdallah's files, `local/`, or anything not made here, without asking.
+8. **Once a feature is live**, `docs/status.md` is enough for a new session to continue from it alone, and `docs/handbook.md` has what was learnt. Then tell abdallah whether this is a good moment for a fresh session (yes when this one is long or the next feature is another area; no for a small next slice, since every start reads the documents again), with the exact message to paste.
+
+**When each check runs (abdallah, 25 Dec; a check fails by itself, nothing waits for somebody's eye):**
+- **While building:** lint, app tests, design rules, and only the database tests about the change.
+- **Per feature:** `tools/check.py` with the pages that changed, and a few that use whatever shared code changed (`controls/`, `shared/`, common styles, `app.rs`). Collect all the fixes first, then photograph once.
+- **Once per push, on GitHub:** the full click test and every database test, on the branch `test/next`. Nothing reaches main, goes live or changes the real database until everything passed there: `bash tools/go-live.sh <commit>`.
+- **Never the same test twice on the same code:** after a fix, rerun what failed and what the fix touches.
+- **The PC:** one heavy job at a time over all sessions, through the build lock `tools/check.py` takes.
 
 - `design/`: the signed-off Figma design. `design/README.md` has the file link, how it is organised, and how to export it; `design/figma/Wameedh app.fig` is the whole file (29 MB, saved 9 Dec; open it in Figma with Import); `design/screens/` holds the exported screens; `design/stand-in-photos/` holds the generated pictures used only in the mockups.
 
@@ -33,7 +42,7 @@ You are working with abdallah on **Wameedh**, the app of the Wameedh Scientific 
 - `docs/decisions/2026-12-07-design-review-p0-p1.md`: every design decision R1 onward, with dates and abdallah's words. `docs/screen-map.md`, `docs/states-audit.md`, `docs/error-codes.md`, `docs/not-yet-tackled.txt` complete the plan.
 
 ## How we work (decided, don't change)
-1. **Order: planning → refinement → design in Figma → build decisions → build.** Design signed off 9 Dec, build decisions made 10 and 11 Dec; we are building, phase by phase (order since 21 Dec: 0, 1, 5, 7, 9, 2, 3, 4, 8, 6; **phase 6 starts only once abdallah says so explicitly**, 25 Dec), each phase signed off by abdallah on a pre-release build.
+1. **Order: planning → refinement → design in Figma → build decisions → build.** Design signed off 9 Dec, build decisions made 10 and 11 Dec; we are building, phase by phase (order since 29 Dec: finish 4, then 7, 3, 8, and the leftovers of 2 and 9; **phase 6 starts only once abdallah says so explicitly**, 25 Dec), each phase signed off by abdallah on a pre-release build.
 2. **Quality over token savings.** Never cut corners to save tokens. Only save by avoiding waste (reading the same thing twice, duplicate work).
 3. **One thing at a time.** New ideas mid-work go on a list for the next phase. Write down each decision with its reason.
 4. **Nothing that can't be undone without abdallah's yes:** production database, releases, messages to members, anything paid.

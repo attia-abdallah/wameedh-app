@@ -47,7 +47,8 @@ const STILL = `(() => { const at = new Date(2026, 11, 7, 10, 0, 0).getTime(); co
   const s = document.createElement('style'); s.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';
   document.addEventListener('DOMContentLoaded', () => document.head.append(s)); })()`;
 
-const edges = Math.max(1, Math.min(6, Math.floor(cpus().length / 2)));
+// WAMEEDH_BROWSERS: fewer when the PC is short of memory.
+const edges = +process.env.WAMEEDH_BROWSERS || Math.max(1, Math.min(6, Math.floor(cpus().length / 2)));
 const FROZEN = 30000;
 const failed = [], frozen = [];
 async function browser(k) {

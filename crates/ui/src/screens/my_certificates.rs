@@ -8,8 +8,8 @@ use wameedh_supa::given::MyCertificate;
 use wameedh_words::certificate::check_link;
 
 use super::certificate_paper::{CertificatePaper, Pictures};
-use super::contacts::{Inspector, not_loaded};
-use super::people::on_empty;
+use super::contacts::not_loaded;
+use super::shell::{Inspector, on_empty};
 use crate::app::Ui;
 use crate::controls::{
     Button, ButtonKind, IconButton, ListCard, ListRow, RowEnd, SkeletonCard, SkeletonRow,

@@ -1,0 +1,53 @@
+# Handbook: how Wameedh is built, for any AI session
+
+What was learnt while building and isn't visible in the code. CLAUDE.md has the rules, `docs/status.md` where the work stands; this says how to do it the same way every time. **When something surprises you, or a bug costs you time, add a line here in the same commit** (and take out what stopped being true).
+
+## Starting a session
+1. `docs/status.md`: what is live, what is being built, the very next step.
+2. This file.
+3. Only what the feature needs: its rows in `docs/screen-map.md`, `docs/states-audit.md` and `docs/build-ledger.md` (its frames), its part of `docs/your-vision.md` with the decisions it names, and the table "To decide" of `docs/for-abdallah.md`. `docs/design-rules.md`: sections 9, 18 and 25 always, the others when the feature touches them.
+4. Two finished screens near yours: their code and their photos. New screens must look as if the same hand made them.
+
+Search the long files (`grep -n`), don't read them whole: for-abdallah, the ledger and the vision are over a thousand lines each.
+
+## One feature, from start to live
+1. Understand it (vision, decisions), list its frames and states, get its frames as pictures into `target/fig/<phase>/`.
+2. What Figma lacks is drawn there first, the whole feature in one go, with a reason for each change.
+3. Database (migration and pgTAP test), then `crates/supa`, then the screen, then its section, words in three languages, css, debug addresses, a sample answer and a page in `tools/walk.mjs`, the ledger rows.
+4. `python tools/check.py --db <words> --pages <places> --photos "<regex>" [--server]`. Read every line it prints; read the whole log when a step fails or looks odd. After a fix: `--only <steps>` for what failed and what the fix touches.
+5. Open the contact sheets, and compare with Figma as CLAUDE.md says (which states, which languages). At full size where something looks off. A screen is skipped only when nothing that affects it changed.
+6. Commit; `bash tools/go-live.sh <commit>` in the background (test/next, then main, then the release).
+7. Its migrations on the real database, in order, one at a time, exactly as committed (`git show origin/main:<path> | tr -d '\r'`). Then `python tools/db-tests.py --live` prints a query: run on the real one, no row means every function is the tested one. Count what matters (loans, items, members) before and after.
+8. `python tools/update-desktop.py`, so the icon on the desktop opens the new version.
+9. `docs/status.md`, `docs/for-abdallah.md` (To try, To check, decisions, ideas), the ledger; `python tools/clean-up.py`.
+
+## The code
+- `crates/core` what needs no screen; `crates/supa` talks to the server; `crates/ui` the app; `server/` Rust functions on Vercel (its own workspace; `server/words` is shared with the app, `server/draw` draws certificates).
+- A section (`app/<name>.rs`) has `start(nav, ...) -> Section`; `Screen::new(move |phone| ...into_any())`. A page needs: a `Route` or a place in its parent, a `Place` in `addresses.rs` (at, path, needs an account, tests), `app/places.rs` (here, open), and for a page of Manage its row there.
+- Reading: `account.server()` then the call, `Load<T>`, `load_error`, `shared/kept` for offline (key `wameedh.<what>.{me}...`). Before showing an answer, check that the account and the page are still the same ones.
+- Reuse before writing: `ListRow`, `ListCard`, `SectionHeader`, `Sheet`, `ChoiceMenu`, `ChoiceGroup`, `StateBlock`, `Inspector`, `PanelClose`, `PersonSearch` with `app/finder.rs`, `ExportForm` with `export_list`, `own_field`, `undo`, `drive`, `RichText` and its reader for long text.
+- Views of one page are words 24 apart, the shown one in Ink over a 2 px line (`.views`, `.view`). Secondary actions behind one ⋯. Every page, step and menu has a way back.
+- Words: all three languages in the same commit. French says "tu" and avoids gendered forms; Arabic needs every plural form. Never explain the obvious.
+- `// address:` line beside each debug address; a state's name has no hyphen.
+
+## Traps, each one met
+- **Leptos:** what runs later (a timer, a frame, an answer) uses `try_get_untracked().flatten()`, `try_set`, `try_run`: the page may be gone. A `Callback` made inside a list dies when the list is drawn again; pass a `Box<dyn FnOnce>` for what follows a save. Never `.track()` a `Memo` that may not have been read: `let _ = memo.get();` (that was the certificate page loading for ever). Two effects that follow each other set only when the value differs, or the page freezes.
+- **Vercel builds with Rust 1.92:** in `server/`, nothing newer. CI checks it.
+- **Clippy** without `--all-targets` doesn't compile tests; a new field in a struct breaks samples in tests.
+- **SQL:** `set search_path = ''` and `security definer`; revoke then grant; `#variable_conflict use_column` when an argument has a column's name; errors 42501 (A403), P0002 (W404), 23505 (D409), 22023. `service_role` has no right on a table unless a migration gives it: online tests give it everything by default, so revoke first, then grant. To change a big function, replace a piece of its text and raise an exception when the piece isn't found. Nothing of the club's is deleted with an account.
+- **Line endings:** some files are CRLF. `python tools/line-endings.py <files>` before a commit, or the whole file shows as changed.
+- **`trunk build`** needs `--config` with a Windows path in a working copy; `tools/check.py` does it.
+- **Don't edit `crates/` or styles while that working copy compiles.** Docs and SQL are fine.
+- **The PC** has 16 GB, shared with abdallah's programs: one heavy job at a time (the lock in `tools/check.py`), 4 compile jobs, 2 to 4 browsers.
+- **Bash on Windows:** no `/tmp` paths inside programs; `git grep` options before the pattern; never a command that waits for typing.
+- **Real borrowers' names, emails and phones never enter the repo**, which is public. Samples use Figma's people.
+- gitleaks reads the whole history: a checked false alarm goes in `.gitleaksignore`.
+
+## Figma
+- File `3uarixcxdouE5SGY4vUOf7`. Pages: 7:80 components, 7:81 patterns, 7:84 P0, 7:85 P1, 7:86 P2, 7:87 P3, 7:88 P4, 7:89 P5, 7:90 P6, 7:91 P7, 7:92 P8, 76:202 P9.
+- Fonts load unreliably: load all of them first, trying up to 20 times 1.5 s apart. Switch page once per call. Texts of a fresh copy are only found in the next call. Latin text inside Arabic frames needs IBM Plex Sans set on its range.
+- `get_screenshot` gives an address that lives shortly: download it at once.
+- Shared components and variables change only with abdallah's yes.
+
+## When a bug gets through
+Fix it, then add the check that would have caught it, in the same commit: a line in `tools/walk.mjs` (what a page must never do), a database test, a unit test, a design rule. Note it in for-abdallah with its cause.

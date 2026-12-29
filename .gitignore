@@ -32,5 +32,5 @@ src-tauri/gen/
 .vercel/
 __pycache__/
 
-# The agents' own working copies (docs/agents-brief.md)
+# Working copies of other branches (see docs/handbook.md)
 .claude/worktrees/
