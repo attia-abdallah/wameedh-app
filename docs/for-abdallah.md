@@ -87,7 +87,7 @@ Everything you said while something else was being built. The long version of ea
 | Schedules of people: an admin, or whoever the admin chose, adds, changes and deletes; for a group, a title, one person | 29 Dec | groups and levels are live, the rest noted. Same place, point 6 |
 | Find a time: between the dates it offers today, or custom dates you pick | 29 Dec | noted, after the plan. Same place, point 7 |
 | Side panels: a click on empty space closes them on every page, not only some | 29 Dec | a rule since 16 Dec that isn't followed everywhere: small, right after certificates |
-| Emails to accepted people: more fields (workshop name...), a different text from the app's, written and formatted in the app | 29 Dec | to discuss, my proposal is in "Your ideas: the details" |
+| Emails to accepted people: more fields (workshop name...), a different text from the app's, written and formatted in the app | 29 Dec | decided in part (own text for the email, the club's theme, HTML too), the rest to discuss. "Your ideas: the details" |
 | Applications: open Results to send from the first section too, where the people who applied are | 29 Dec | noted. Details in "Your ideas: the details" |
 | Export schedules, and the schedule of chosen people (whoever was accepted in a workshop...) | 29 Dec | noted, after the plan. Same place |
 | A certificate design in another size than A4, moved and resized on the sheet | 26 Dec | to decide, in part 3; A4 only meanwhile |
@@ -1093,11 +1093,20 @@ You: "when writing message of acceptation in the fields i can write i also have 
 
 **1. More fields.** Workshop name, first session (day, time, room), all the sessions, their group, their team, who teaches, seats, the link to their ticket, the last day to say they can't come. For emails from People: level, group, member card number. A field with nothing in it for someone is shown before sending ("3 people have no group"), so no email leaves with a hole.
 
-**2. Writing it: you write and format, the app makes the email.** No markdown, no HTML to learn. It is the text editor just built for sessions (bold, titles, lists, links, tables, pictures), with "Insert a field" in it. The app turns it into what email programs understand, with our logo and look around it, fills the fields for each person, and sends one email to each.
+**2. Writing it: you write and format, the app makes the email.** It is the text editor just built for sessions (bold, titles, lists, links, tables, pictures), with "Insert a field" in it. The app turns it into what email programs understand, with our logo and look around it, fills the fields for each person, and sends one email to each.
 - **What email allows:** pictures, a background colour, buttons, tables. **What it doesn't:** our own fonts in most programs, animations; and Gmail or Outlook may change colours in dark mode. So the design stays simple and is tried in Gmail on phone and PC.
 - **Pictures** travel inside the email, so they show without a public address. **My choice:** up to 3 pictures and 5 MB in all.
 
-**3. The email different from the message in the app.** One text to begin with, used for both; a switch "Write the email separately" gives the email its own. **My choice** for the app's: short, "You're accepted in Embedded Systems", and it opens the ticket.
+**Or write the HTML yourself** (you, 29 Dec, second message: "have the option to write in html directly"). The page has three words to switch: Write, Markdown, HTML, with the preview beside.
+- **A guide to download** ("a file i can download there for doc so example i give ai so it knows how to write it and include the right fields"): every field with its exact name and an example, what email programs accept and refuse, the club's colours and logo, and a full example to start from. Give it to an AI, paste back what it writes. It is made from the app's own list of fields, so it is never out of date.
+- **What you paste is checked:** a field that doesn't exist is named ("{workshp} isn't a field"), and what email programs drop or what is unsafe (scripts, forms) is taken out and said.
+- Going from Write to HTML shows the HTML of what you wrote. Going back only keeps what the editor knows, so the app asks first.
+
+**3. The email and the app's message are two texts** (decided, you, 29 Dec: "for acceptance we should have separate msg for in app or for email").
+- Each result has both: accepted, waiting list, not accepted. The app's is short and opens the ticket or the status; the email's has its formatting.
+- **Different for certain events or people:** each workshop can have its own; without one it takes the club's. "Own message" stays for one person.
+
+**The look: the club's theme by default** (decided, you, 29 Dec: "a default theme which is our club theme with the logo and all, kind of like what we do for reset code and confirmation"), the white one of the code emails. You can also make other themes in HTML from the app: a theme is the page around the text, with the place where the text goes. Saved with a name, chosen per email, and one can be the default.
 
 **4. One text for everybody you select,** with the fields making it personal, and "Own message" for one person when needed (it exists in Results to send).
 
@@ -1108,8 +1117,7 @@ You: "when writing message of acceptation in the fields i can write i also have 
 **7. From People too:** tick people, or everyone a filter shows, and Email. Same editor, same fields.
 
 **To decide with you**
-- Separate email text: off at first (my choice), or always two texts?
-- A background colour of your choice for each email, or always the club's look? **My choice:** the club's look, light, with one picture at the top if you want.
+- Who may write HTML and make themes? **My choice:** whoever may send emails writes; only the app admin, and who they choose, makes themes.
 - Gmail gives 500 emails a day for free. A batch to the whole club can take more than a day: is that fine? **My choice:** yes, and results always go before other emails.
 
 ## Applications: Results to send from the list of who applied (you, 29 Dec)
@@ -1192,6 +1200,7 @@ You: "in qr code i like ability to type the color but maybe also having a select
 **Your answer:**
 
 ## First to tackle after the plan (you, 15 Dec)
+**When (you, 29 Dec, not decided):** maybe everything in this file, and the Alumni part, just before phase 6. I ask you when phases 3, 4, 7 and 8 are finished.
 - **Years before the app, in every section (you, 25 Dec).** You, looking at Secretary's date picker: "here in Secretary I should be able to select the year and go further in the past or even the future, since the app will be introduced this year; not only in this section, we might want to add the information about last years (last years' documents, media, boards and so on)". How I read it, to confirm:
   - **The date picker, everywhere:** today it only moves one month at a time with the arrows. A click on "December 2026" will open the years, then the months, so any day of any year is two or three clicks away, past or future.
   - **Secretary:** its list of years shows only this year and the years that already have papers. You'll be able to choose any year, before or after, and add a paper there; the form then starts in that year.
