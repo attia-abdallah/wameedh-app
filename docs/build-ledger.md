@@ -385,7 +385,7 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.05 Application status | full | phone, pc | 56:2500 / 453:33172 | yes | 21 Dec: `#st-full`, `#st-full-phone`. No "By Mon 7 Dec" (no answer date is stored). Opens from See status and See my application |
 | P1.05 Application status | accepted | phone, pc | 56:2539 / 453:33393 | yes | 21 Dec: `#st-accepted`. Shows only once the organisers send the answers (P2). Open ticket joins with P1.07 |
 | P1.05 Application status | waiting list | phone, pc | 56:2578 / 453:33614 | yes | 21 Dec: `#st-waiting`. The 12-hour offer isn't promised until it exists (P2) |
-| P1.05 Application status | accepted, with their group and team | phone, pc | 1249:101459 / 1249:101515; ar 1249:101487 (new 26 Dec) | in checks | 26 Dec: `#st-group`. Group and room, who teaches it, team and mentor (vision 7.3). Nothing before the answer is sent |
+| P1.05 Application status | accepted, with their group and team | phone, pc | 1249:101459 / 1249:101515; ar 1249:101487 (new 26 Dec) | yes | 26 Dec: `#st-group`. Group and room, who teaches it, team and mentor (vision 7.3). Nothing before the answer is sent |
 | P1.05 Application status | declined | phone, pc | 56:2617 / 453:33835 | yes | 21 Dec: `#st-declined`. "24 seats for 61 applications…" joins with the review of applications (P2) |
 | P1.05 Application status | withdraw | phone, pc | 138:104682 / 453:34716 | yes | 21 Dec: `#st-withdrawing`, `#st-withdrawingfailed` |
 | P1.05 Application status | withdrawn | phone, pc | 138:104721 / 453:34950 | yes | 21 Dec: `#st-withdrawn` |
@@ -397,7 +397,7 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.06 My tickets | offline | phone, pc | 138:104937 / 453:74052 | yes | 21 Dec: `#tickets-offline`. The list is kept on the device |
 | P1.06 My tickets | error | phone, pc | 138:104995 / 453:74529 | yes | 21 Dec: `#tickets-error`, only when the device keeps none |
 | P1.07 Ticket | full | phone, pc | 377:103089 / 453:80554 | yes | 21 Dec: `#ticket-full`. The member card’s code (R21) |
-| P1.07 Ticket | with their group and team | phone, pc | 1249:101548 / 1249:101588; ar 1249:101568 (new 26 Dec) | in checks | 26 Dec: `#ticket-group`. The group's own day, time and room replace the workshop's. The Arabic frames' trace now joins its vias in Figma, as the app already drew it |
+| P1.07 Ticket | with their group and team | phone, pc | 1249:101548 / 1249:101588; ar 1249:101568 (new 26 Dec) | yes | 26 Dec: `#ticket-group`. The group's own day, time and room replace the workshop's. The Arabic frames' trace now joins its vias in Figma, as the app already drew it |
 | P1.07 Ticket | code open | phone, pc | 377:103380 / 453:81261 | yes | 21 Dec: `#ticket-open`. Brightness needs the Android app |
 | P1.07 Ticket | offline | phone, pc | 377:103673 / 453:81967 | yes | 21 Dec: `#ticket-offline` |
 | P1.07 Ticket | checked in | phone, pc | 377:103972 / 453:82679 | yes | 21 Dec: `#ticket-checked`. Shows for real with check-in (phase 2) |
@@ -536,8 +536,8 @@ Started 24 Dec. The other rows are listed when their screens start. French and F
 | P2.02 Applications | table and its filters | pc; filters on phone | 84:2753, 84:3015; ar 143:9193, 143:9622 | yes | 24 Dec: `#applications-table`, `-filter-phone`, `-filtered`; the Arabic table on PC not photographed |
 | P2.02 Applications | Add someone: find, picked, note | phone, pc | 1067:493852, 1067:494048, 1067:494243, 1067:494295, 1067:494346 | yes | 24 Dec: `#applications-add`, `-addpicked`, `-addedone`; drawn 24 Dec, Arabic not drawn yet |
 | P2.02 Applications | Add someone: found, the form, already there, added; nobody matches; view only | phone, pc | not drawn | yes | 24 Dec: `#applications-addfound`, `-addform`, `-addalready`, `-added`, `-nomatch`, `-tablenone`, `-readonly`; looked at |
-| P2.02 Applications | Message for the people ticked, beside Email | pc | 84:2753, 143:9087, 143:9193, 143:9492, 471:270558 (drawn 26 Dec; the selection bar was under the window's edge there, now inside) | in checks | `#applications-table`, `-several` |
-| P2.02 Applications | "Free on" in an application | phone, pc | not drawn | in checks | `#applications-full`; only for people with the power to see schedules |
+| P2.02 Applications | Message for the people ticked, beside Email | pc | 84:2753, 143:9087, 143:9193, 143:9492, 471:270558 (drawn 26 Dec; the selection bar was under the window's edge there, now inside) | yes | `#applications-table`, `-several` |
+| P2.02 Applications | "Free on" in an application | phone, pc | not drawn | yes | `#applications-full`; only for people with the power to see schedules |
 | P2.03 An application | full, flagged, loading, not loaded, long answers | phone, pc | 78:736, 78:786, 142:49449, 142:49519, 142:49572; ar 81:1965 | yes | 24 Dec: `#applications-one`, `-flagged`, `-notes`, `-long`; 26 Dec: a sent file is pressed to save it, `-filenotopened` (its arrow added in 17 Figma frames) |
 | P2.04 Deciding | several over the seats, decline, with a message, accepting, done, not saved | phone, pc | 78:874, 85:2929, 85:2966, 142:49615, 142:49715, 391:60266, 142:49817; ar 143:11539, 143:11623 | yes | 24 Dec: `#applications-several`, `-decline`, `-accepting`, `-done`, `-notsaved` |
 | P2.05 Groups and teams | putting people in a group, a person's menu, teams, a team's sheet | pc; phone | 769:792203, 769:792389, 769:792595, 798:539; phone 83:11283, ar 85:13595 | yes | 24 Dec: `#groups-full`, `-menu`, `-teams`, `-team`; phone and Arabic phone. 26 Dec: "Groups and instructors", with who teaches each group under its name; French and Arabic say "encadrement" and "التأطير", as the workshop team does. Figma's phone frames (Teams without the boxed People and Teams, and Groups itself, which was never drawn) still to draw: Figma couldn't load IBM Plex on 24 Dec |
@@ -552,7 +552,7 @@ Started 24 Dec. The other rows are listed when their screens start. French and F
 | P2.08 Attendance | during, menu, reason, view only, nobody, no session | phone, pc | not drawn | yes | |
 | P2.09 Message | full, sending, sent, not sent, nobody, empty | phone, pc | 80:831, 142:50781, 142:50832, 142:50885, 142:50940, 142:50996; pc 142:53342; ar 81:2682, 143:7657 | yes | 25 Dec: `#message-*`. No Telegram until it exists |
 | P2.09 Message | one person, some not told yet, view only, offline, loading, not loaded | phone, pc | not drawn | yes | |
-| P2.09 Message | the people selected in the applications | phone | 1252:46017, ar 1252:46038 | in checks | `#message-picked` |
+| P2.09 Message | the people selected in the applications | phone | 1252:46017, ar 1252:46038 | yes | `#message-picked` |
 | P2.10 Reminders | full, sending, sent, not sent | phone, pc | 80:882, 142:51053, 142:51094, 142:51137; pc 142:53502; ar 81:3488, 143:7849 | yes | 25 Dec: `#reminders-*`. On a phone the times stand under the session, which Figma cuts |
 | P2.10 Reminders | both off, view only, nobody expected, no session left, offline, loading, not loaded | phone, pc | not drawn | yes | |
 | P2.11 Reminder | full, answered, offline | phone, pc | 80:922, 142:51182, 142:51246; pc 453:275653, 453:276456, 453:276615; ar 81:3569, 453:276032 | yes | 25 Dec: `#reminder-*` |
@@ -579,13 +579,13 @@ Started 24 Dec. The other rows are listed when their screens start. French and F
 | P4.01 Certificate design | the standard one, view only, not saved, used by others too, nothing yet, offline, loading, not loaded | phone, pc | not drawn | yes | |
 | P4.10 Designs | the designs, a new one, uploading, uploaded, wrong kind, too big, not A4, failed | pc | 124:22427, 126:23532, 128:22628, 128:22751, 128:22885, 128:23006, 128:23127, 128:23253; ar 145:80358 | yes | 25 Dec: `#certs-*`, `#certdesign-new`. The list of certificates comes next |
 | P4.10 Designs | first time, long names, view only, offline, loading, not loaded; the list on a phone | phone, pc | not drawn | yes | |
-| P4.02 To confirm | the list with one open, confirmed with a name corrected, withdraw, add with and without an account, already has one, nothing yet, loading, offline, not loaded, confirming, confirmed, not confirmed | pc | 106:774, 113:13047, 113:13591, 113:14134, 113:14261, 128:25121, 113:14393, 113:14906, 113:15439, 144:24272, 144:24804, 144:25324, 144:25846; ar 114:9925 | in checks | 29 Dec: `#cc-*`. Tasks and Sign-off wait for the Learning space |
-| P4.02 To confirm | the list, one person, loading, not loaded, offline | phone | 106:1299, 106:1363, 144:26370, 144:26457, 144:26530; ar 114:10594, 145:31075 | in checks | Organisers is a row of its own: four words don't fit on one line |
-| P4.02 To confirm | held, making the PDFs, ticking on a phone, view only | phone, pc | not drawn | in checks | |
-| P4.04 Organisers | whole team, nobody, confirmed | phone, pc | 108:3312; pc 114:8093, 119:21588, 144:27808, 144:28246, 144:28670 | in checks | `#cc-organisers`, `-organisersdone`, `-nobody` |
-| P4.06 My certificates | main, offline, updated, loading, downloading, not loaded, none; Me's row | phone, pc | 108:2941, 108:3009, 114:7487, 114:7790, 144:29096, 144:29409, 144:29712, 144:30019; pc 114:7024, 144:30087, 144:30519, 147:171567 | in checks | `#mc-*` |
-| P4.06 My certificates | several on a phone, link copied, not downloaded | phone, pc | not drawn | in checks | |
-| P4.07 Check page | from the club, no such code, withdrawn, type a code, loading, not loaded | phone, pc | 104:4623, 104:4690, 113:17657, 113:17675, 144:30921, 144:31021; pc 113:17699, 467:197, 467:259, 467:317, 467:557, 467:655; ar 120:21227, 120:21401 | in checks | `#check-*`, `/verify/<code>` |
+| P4.02 To confirm | the list with one open, confirmed with a name corrected, withdraw, add with and without an account, already has one, nothing yet, loading, offline, not loaded, confirming, confirmed, not confirmed | pc | 106:774, 113:13047, 113:13591, 113:14134, 113:14261, 128:25121, 113:14393, 113:14906, 113:15439, 144:24272, 144:24804, 144:25324, 144:25846; ar 114:9925 | yes | 29 Dec: `#cc-*`. Tasks and Sign-off wait for the Learning space |
+| P4.02 To confirm | the list, one person, loading, not loaded, offline | phone | 106:1299, 106:1363, 144:26370, 144:26457, 144:26530; ar 114:10594, 145:31075 | yes | Organisers is a row of its own: four words don't fit on one line |
+| P4.02 To confirm | held, making the PDFs, ticking on a phone, view only | phone, pc | not drawn | yes | |
+| P4.04 Organisers | whole team, nobody, confirmed | phone, pc | 108:3312; pc 114:8093, 119:21588, 144:27808, 144:28246, 144:28670 | yes | `#cc-organisers`, `-organisersdone`, `-nobody` |
+| P4.06 My certificates | main, offline, updated, loading, downloading, not loaded, none; Me's row | phone, pc | 108:2941, 108:3009, 114:7487, 114:7790, 144:29096, 144:29409, 144:29712, 144:30019; pc 114:7024, 144:30087, 144:30519, 147:171567 | yes | `#mc-*` |
+| P4.06 My certificates | several on a phone, link copied, not downloaded | phone, pc | not drawn | yes | |
+| P4.07 Check page | from the club, no such code, withdrawn, type a code, loading, not loaded | phone, pc | 104:4623, 104:4690, 113:17657, 113:17675, 144:30921, 144:31021; pc 113:17699, 467:197, 467:259, 467:317, 467:557, 467:655; ar 120:21227, 120:21401 | yes | `#check-*`, `/verify/<code>` |
 
 ## Phase 5. Media library (Figma page 7:89)
 

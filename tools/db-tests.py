@@ -2,9 +2,11 @@
 
     python tools/db-tests.py              every test
     python tools/db-tests.py media 72     only the test files whose name has "media" or "72"
-    python tools/db-tests.py --live       no test: a query that names every function of the real
-                                          database that isn't the one these migrations make (no
-                                          row: all are equal). For after migrations are applied.
+    python tools/db-tests.py --live       no test: a short query for the real database, that names
+                                          the groups of functions that aren't the ones these
+                                          migrations make (no row: all are equal). For after
+                                          migrations are applied. Comments and spacing don't count.
+    python tools/db-tests.py --live app.a public.s    the same, naming the functions of those groups
 
 It needs one folder, made once (abdallah said yes, 23 Dec 2026): C:/Users/<you>/wameedh-database,
 or the folder in WAMEEDH_DATABASE, with postgres/ (PostgreSQL 17, the portable zip of
@@ -143,28 +145,34 @@ def one_test(file, port, database):
     return file, passed, wrong + errors, time.time() - began
 
 
-FUNCTIONS = """select n.nspname || '.' || p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')' as name,
- md5(replace(p.prosrc, chr(13), '')) as body from pg_proc p join pg_namespace n on n.oid = p.pronamespace
- where n.nspname in ('public', 'app') and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')"""
+# A function's group is its schema and first letter: "app.a".
+FUNCTIONS = r"""select left(f.name, strpos(f.name, '.') + 1) as grp, f.* from (
+ select n.nspname || '.' || p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')' as name,
+ left(md5(regexp_replace(regexp_replace(p.prosrc, '--[^\n\r]*', '', 'g'), '\s+', '', 'g')), 10) as body
+ from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname in ('public', 'app') and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e')) f"""
+GROUPS = f"""select grp as name, left(md5(string_agg(name || '=' || body, '|' order by name collate "C")), 10) as body
+ from ({FUNCTIONS}) x group by grp"""
 
 
-def live_query(port):
-    """Every function's name with a short print of its body, as a query to run on the real one."""
+def live_query(port, groups):
+    """What the migrations make, as a query to run on the real database: a line for each group
+    that differs, or for each function of `groups` that does."""
+    these = f"select name, body from ({FUNCTIONS}) x where grp in ({', '.join(repr(g) for g in groups)})" if groups else GROUPS
     r = run("psql", "-X", "-q", "-A", "-t", "-F", "=", "-h", "127.0.0.1", "-p", port, "-U", "postgres", "-d", "wameedh",
-            "-c", f"select name, left(body, 10) from ({FUNCTIONS}) x order by 1")
+            "-c", f"select name, body from ({these}) x order by 1")
     must(r, "The functions")
-    made = [line.rsplit("=", 1) for line in r.stdout.splitlines() if line]
-    print(f"-- {len(made)} functions\nwith made (name, body) as (select split_part(x, '=', 1), split_part(x, '=', 2) from unnest(string_to_array($q$")
-    print("|".join("=".join(m) for m in made))
-    print(f"$q$, '|')) x), clean as (select btrim(name, chr(10)) as name, btrim(body, chr(10)) as body from made),\nlive as ({FUNCTIONS})")
-    print("select coalesce(c.name, l.name) as name, case when l.name is null then 'missing on the real one' "
-          "when c.name is null then 'only on the real one' else 'another body' end as what\n"
-          "from clean c full join live l on l.name = c.name where l.name is null or c.name is null or left(l.body, 10) <> c.body order by 1;")
+    made = "|".join(line for line in r.stdout.splitlines() if line)
+    print(f"with made as (select split_part(x, '=', 1) as name, split_part(x, '=', 2) as body from unnest(string_to_array('{made}', '|')) x),\n"
+          f"live as ({these})\n"
+          "select name, case when l.name is null then 'missing on the real one' when m.name is null then 'only on the real one' "
+          "else 'different' end as what\nfrom made m full join live l using (name) where l.body is distinct from m.body order by 1;")
 
 
 def main():
     words = sys.argv[1:]
     live = "--live" in words
+    groups = [w for w in words if w != "--live"] if live else []
     if live:
         words = []
     tests = sorted((ROOT / "supabase" / "tests").glob("*.sql"))
@@ -185,7 +193,7 @@ def main():
                  "-U", "postgres", "-d", "wameedh", *files), "A migration")
         print(f"{'-- ' if live else ''}{len(migrations)} migrations applied, {time.time() - began:.0f} s", flush=True)
         if live:
-            return live_query(port)
+            return live_query(port, groups)
         workers = min(len(tests), max(2, (os.cpu_count() or 4) - 2))
         for n in range(workers):
             must(run("createdb", "-h", "127.0.0.1", "-p", port, "-U", "postgres", "-T", "wameedh", f"t{n}"), "createdb")

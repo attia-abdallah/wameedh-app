@@ -92,7 +92,11 @@ Everything you said while something else was being built. The long version of ea
 | Export schedules, and the schedule of chosen people (whoever was accepted in a workshop...) | 29 Dec | noted, after the plan. Same place |
 | A certificate design in another size than A4, moved and resized on the sheet | 26 Dec | to decide, in part 3; A4 only meanwhile |
 | Certificates: delete any element (name, QR, code, the description, any text), for everyone or for one person only, whose certificate stays theirs | 26 Dec | noted. Details in "Your ideas: the details" |
-| Certificates: make a design with code, with a guide to download and give to an AI | 29 Dec | to discuss. Details in "Your ideas: the details" |
+| Certificates: make a design with code, with a guide to download and give to an AI | 29 Dec | the code is SVG (decided, 29 Dec). Details in "Your ideas: the details" |
+| Public components: choose who sees the list, and a way for members to open it | 29 Dec | noted. Details in "Your ideas: the details" |
+| Anything deleted in the app goes to a "Deleted media" folder on the Drive, and you empty it yourself | 29 Dec | noted. Details in "Your ideas: the details" |
+| Titles: where are Save and Delete? | 29 Dec | checked: they exist, too far down to be seen. Details in "Your ideas: the details" |
+| Picking a date: press the year to choose the year, the month to choose the month; arrows and days stay | 29 Dec | noted. Details in "Your ideas: the details" |
 | Certificates: a colour picker beside the typed colour, for the QR code and everything else with a colour | 26 Dec | noted. Details in "Your ideas: the details" |
 | Years before the app, in Secretary and every section | 25 Dec | after the plan |
 | Choose the time the results go out, and show it in See status | 24 Dec | after the plan |
@@ -205,7 +209,7 @@ In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is 
 | Shown on the public list | open an item, turn the switch on, then look at Club's public list | |
 | Your own week | My schedule, Change: add a subject from another group; open a class and take it out for good, then What I changed | |
 
-**With the next push** (I move these lines up then)
+**New, live since 29 Dec, evening**
 
 | Try | What to press | Your change |
 |---|---|---|
@@ -251,7 +255,7 @@ In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is 
 
 # 2. To check: what was built, feature by feature
 
-## Loans and Timetables: what you asked after trying them (you, 25 Dec), built, live with the next push
+## Loans and Timetables: what you asked after trying them (you, 25 Dec), built, live since 26 Dec
 You: "honestly the look of how you did things is excellent too it looks amazing and accesible and usable with some room for improvement". You left it to me to build now or later: **now**, since both agents still know this code. Figma first, then the app.
 
 **Loans** (the logistics agent, before the Learning space)
@@ -414,7 +418,7 @@ Workshop management, a published workshop, "Workshop team".
 - Pages that are still loading don't show the workshop's name yet: it isn't known.
 - Attendance's Export opens the same window as every other list: who, what appears, PDF or CSV.
 
-## To review: certificates, confirming, my certificates, the check page (P4.02, P4.04, P4.06, P4.07, 29 Dec): built, with the next push
+## To review: certificates, confirming, my certificates, the check page (P4.02, P4.04, P4.06, P4.07, 29 Dec): live since 29 Dec
 
 - **They make themselves** when a workshop's last session ends: one for each person accepted or let in at the door, one for each person of the team. Nobody sees theirs before someone confirms it.
 - **Where:** Workshop management, a workshop, Certificates. It needs the certificates power, for the whole club or for that workshop; seeing and confirming are separate.
@@ -423,10 +427,10 @@ Workshop management, a published workshop, "Workshop team".
 - **Withdraw** is the app admin's alone, with a reason for the log, and you choose whether the person is told. Withdrawn ones stay at the end of Confirmed.
 - **If a name is corrected after it was given,** the certificate says so and offers Send again.
 - **Download all PDFs** makes one ZIP; **Export** gives the list as PDF or CSV, as everywhere.
-- **Not here yet:** fitting a long name by hand, editing one person's certificate, the list of all certificates of the club, the small reveal the first time it opens. The columns Tasks and Sign-off come with the Learning space. Your three ideas (delete an element, colour picker, not A4) wait for your answers.
+- **Being built now:** fitting a long name by hand, editing one person's certificate, the list of all certificates of the club, the small reveal the first time it opens. The columns Tasks and Sign-off come with the Learning space. Your three ideas (delete an element, colour picker, not A4) wait for your answers.
 - **Not tried yet:** a certificate drawn by the real server with a design on the real Drive.
 
-## To review: a session's text and files (P1.15, P1.07, agent's work, reviewed 29 Dec): built, with the next push
+## To review: a session's text and files (P1.15, P1.07, agent's work, reviewed 29 Dec): live since 29 Dec
 - **The text editor:** headings, bold, lists inside lists, tables, links, blocks of code, pictures and videos. It is made once and will be the same in tickets, tasks and the learning space.
 - **Files of a session:** Attach asks where from: the phone, this PC, or a link. A file being sent, not sent or too big says so on its row.
 - **Accepted people read it** from their ticket.
@@ -1084,9 +1088,9 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 # 4. Your ideas: the details
 
-## Certificates: a design made with code (you, 29 Dec): to discuss
+## Certificates: a design made with code (you, 29 Dec): SVG decided, the rest to discuss
 You: "maybe we should also be able to create certificates disagn with code? (and u put there a file i can download with doc to give ai when i create the certificates code with ai) idk if html or other cause it should be fully customisable".
-- **Which code:** I recommend **SVG**, not HTML. SVG is a drawing written as text: every AI writes it well, it is sharp at any size, it stays a real PDF when printed, and our server already reads it. HTML needs a whole browser on the server to become a PDF, which the free plan doesn't fit, and it moves things around by itself.
+- **Which code: SVG** (decided, you, 29 Dec: "for certificates make it use svg when i make certificates disagn though code"). SVG is a drawing written as text: every AI writes it well, it is sharp at any size, it stays a real PDF when printed, and our server already reads it. HTML needs a whole browser on the server to become a PDF, which the free plan doesn't fit, and it moves things around by itself.
 - **Works already, by hand:** ask an AI for an SVG in A4 landscape, upload it as a design, then place the name and the QR on it in the editor.
 - **What would be new:** a "Write the code" choice beside Upload, with the certificate beside it as you type, and **fields inside the code**: {name}, {workshop}, {date}, {what they did}, {code}, {president}, and a place marked for the QR. The app fills them for each person, so nothing has to be placed by hand.
 - **The guide to download, for the AI:** the size, every field with an example, the fonts there are, how a long name shrinks or takes two lines, what isn't allowed (scripts, pictures from the internet), our colours and logo, and a full example. Made from the app's own list, so it is always right.
@@ -1107,16 +1111,18 @@ You: "when writing message of acceptation in the fields i can write i also have 
 - **What email allows:** pictures, a background colour, buttons, tables. **What it doesn't:** our own fonts in most programs, animations; and Gmail or Outlook may change colours in dark mode. So the design stays simple and is tried in Gmail on phone and PC.
 - **Pictures** travel inside the email, so they show without a public address. **My choice:** up to 3 pictures and 5 MB in all.
 
-**Or write the HTML yourself** (you, 29 Dec, second message: "have the option to write in html directly"). The page has three words to switch: Write, Markdown, HTML, with the preview beside.
+**Or write the HTML yourself** (you, 29 Dec, second message: "have the option to write in html directly"). **You never choose the kind** (you, 29 Dec: "when i switch to markdown or html the app automatically know what i wrote (so i don't switch between many kinds)").
+- **There is one place to write.** Paste or type HTML, Markdown or plain text: the app recognises it and shows the finished email beside it. It says what it took it for ("Read as HTML"), and one press changes that if it guessed wrong, for example when you want to show code as text.
+- **How it tells:** HTML when there are real tags that open and close; Markdown when there are its signs (# titles, **bold**, lists, links); otherwise plain text. Pasting from Word or a site keeps its formatting.
 - **A guide to download** ("a file i can download there for doc so example i give ai so it knows how to write it and include the right fields"): every field with its exact name and an example, what email programs accept and refuse, the club's colours and logo, and a full example to start from. Give it to an AI, paste back what it writes. It is made from the app's own list of fields, so it is never out of date.
 - **What you paste is checked:** a field that doesn't exist is named ("{workshp} isn't a field"), and what email programs drop or what is unsafe (scripts, forms) is taken out and said.
-- Going from Write to HTML shows the HTML of what you wrote. Going back only keeps what the editor knows, so the app asks first.
+- "Show the HTML" gives the HTML of what you wrote. Going back only keeps what the editor knows, so the app asks first.
 
 **3. The email and the app's message are two texts** (decided, you, 29 Dec: "for acceptance we should have separate msg for in app or for email").
 - Each result has both: accepted, waiting list, not accepted. The app's is short and opens the ticket or the status; the email's has its formatting.
 - **Different for certain events or people:** each workshop can have its own; without one it takes the club's. "Own message" stays for one person.
 
-**The look: the club's theme by default** (decided, you, 29 Dec: "a default theme which is our club theme with the logo and all, kind of like what we do for reset code and confirmation"), the white one of the code emails. You can also make other themes in HTML from the app: a theme is the page around the text, with the place where the text goes. Saved with a name, chosen per email, and one can be the default.
+**The look: the club's theme by default.** When you just write and send, it goes out in the club's theme, with nothing to choose (you, 29 Dec: "when i just write and send it uses our default them (with ability to change of course through our html thingy or things u judge appropriate)"). To change it: pick another theme for this email, change the theme's logo, colour and footer from a small form, or write a theme in HTML. (Decided, you, 29 Dec: "a default theme which is our club theme with the logo and all, kind of like what we do for reset code and confirmation"), the white one of the code emails. You can also make other themes in HTML from the app: a theme is the page around the text, with the place where the text goes. Saved with a name, chosen per email, and one can be the default.
 
 **4. One text for everybody you select,** with the fields making it personal, and "Own message" for one person when needed (it exists in Results to send).
 
@@ -1135,6 +1141,38 @@ You: "i think results to send should be accesible from the first section of appl
 - **Today** it opens only from the workshop's page in Workshop management, so after accepting people you go back to find it.
 - **How I'd make it:** in Applications, where the count of who applied is, a line appears once somebody's result waits: "3 results to send", which opens the page. Nothing waiting, no line. The message shown right after accepting ("their results wait in Results to send") opens it too.
 - **Back** returns to Applications, as you left it. The row in the workshop's page stays.
+- Drawn in Figma first, phone and PC.
+
+## Public components: who sees them, and how members get there (you, 29 Dec)
+You: "i realized i did not make a way of chosing who can see public components (maybe everyone or titles or ppl specefic , or ppl in workshos or registred to a project making or idk) and did not build a way for users to acces it (non admins)".
+- **Today:** anyone signed in may see the list, but only Ctrl K, "Components" leads there. On a phone a member has no way in. Whoever may change it opens it from Logistics.
+- **Who sees it, how I'd make it:** a "Who can see it" setting on the list's managing page, with the same audience choice as workshops: everyone signed in, levels and groups, titles, chosen people, whoever was accepted in a workshop (any, or a chosen one). "People making a project" joins it with phase 6, since projects don't exist before. Several can be combined.
+- **For one component too:** an item can have its own choice (an expensive board only for project teams). Without one it follows the list.
+- **The way in:** "Components" in the Club tab, on phone and PC, shown only to those who may see it. The Club page is phase 6, so until then: a row in Me. **To decide:** is Me fine meanwhile, or wait?
+- **Also:** a line on a workshop's page for the people accepted ("What the club has"), if you want it.
+- Everyone without an account: only with the website's list (vision, wameedh.tech).
+
+## Deleting: a "Deleted media" folder on the Drive (you, 29 Dec)
+You: "when we delete smth in the app , it should move in the drive to a folder called deleted media (and i do the cleaning up myself there deleing stuff )".
+- **Today** a deleted, replaced or refused file goes to the Drive's own trash, which Google empties by itself after 30 days.
+- **How I'd make it:** the file moves to "Deleted media", at the top of the club's Drive, and stays until you delete it there. All deletions of the app go through one place in the code, so this covers pictures, videos, contacts' files, scans, session files and item photos together.
+- **So you can recognise things:** inside, a folder per section and month (Media, 2026-12), and the file keeps its name. The app never shows what is in there.
+- **To know:** it counts in the Drive's 15 GB until you empty it. The app could tell you how much it holds, beside the upload limits.
+- **To decide:** also when someone asks for their own picture to go, or for everything of a kind? **My choice:** everything, no exception, since you do the cleaning.
+
+## Titles: Save and Delete are out of sight (you, 29 Dec)
+You: "in managing titles where is the ability to save it when u add it xd , or delete one once created put in abdallah we check later if its built and see".
+- **Checked, 29 Dec:** both are built. They come after the list of powers. The drawing had 4 powers, the app has 28 today, so on a PC they are about two screens lower. On a phone they stay at the bottom of the screen.
+- **How I'd fix it:** Save and Delete title stay in view at the bottom of the panel while the powers scroll, as on the phone.
+- **Also seen:** a new title shows "Delete title", which there only closes it: it should say Cancel. And President, Member and App admin can't be deleted, on purpose.
+- **Not tried by me on the real app:** making and deleting a title there. None made by hand exists in it today. **To check with you:** once you find Save, does it work?
+
+## Picking a date: year and month (you, 29 Dec)
+You: "in the date selector , i want when i click in year i can chose the year and when i click on the month i chose it , i still have the arrow as we have and the days as calandar to select from as currently is".
+- **Press the month** in the title ("December 2026"): the twelve months show in place of the days. Pick one, the days come back.
+- **Press the year:** the years show, the present one in view, and scroll. Pick one, then the days again.
+- **The arrows and the days stay as they are.** Months or years that can't be picked (before a loan's earliest day, for example) are greyed out.
+- **Where:** the calendar exists twice in the code today (sessions and applications; Lend). I'd make it one, used everywhere, then add this once. The date in the profile (birthday) uses the browser's own: it would take ours too, where the year matters most.
 - Drawn in Figma first, phone and PC.
 
 ## Names that open what they name (you, 29 Dec)

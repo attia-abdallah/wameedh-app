@@ -8,6 +8,14 @@ R=attia-abdallah/wameedh-app
 C=$(git rev-parse --verify "$1^{commit}") || exit 1
 of() { gh run list -R $R --commit "$C" --workflow "$1" --branch "$2" --json status,conclusion,databaseId -q '.[0]|"\(.status) \(.conclusion) \(.databaseId)"' 2>/dev/null; }
 why() { gh run view -R $R "${1##* }" --log-failed 2>/dev/null | cut -f1,3- | grep -vE '^\S+\s+\S+Z\s*$' | tail -120; }
+# The main folder follows main, so whoever opens it (another AI too) reads today's documents.
+# Only forward, and never over a change somebody made there.
+follow() {
+  local top; top=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+  git -C "$top" fetch -q origin main
+  if [ -z "$(git -C "$top" status --porcelain)" ] && git -C "$top" merge -q --ff-only origin/main; then echo "the main folder is on it too"
+  else echo "the main folder was NOT moved to it: look at git -C \"$top\" status"; fi
+}
 git fetch -q origin main && git merge-base --is-ancestor origin/main "$C" || { echo "main has commits this one doesn't: merge it first"; exit 1; }
 git push origin "$C:refs/heads/test/next" || exit 1
 sleep 90
@@ -24,7 +32,7 @@ git push origin "$C:main" || exit 1
 sleep 60
 while :; do
   r=$(of Release main); m=$(of CI main)
-  case "$r" in "completed success"*) echo "live: ${C:0:7}"; exit 0;; completed*) echo "Release: ${r% *}"; why "$r"; exit 1;; esac
+  case "$r" in "completed success"*) echo "live: ${C:0:7}"; follow; exit 0;; completed*) echo "Release: ${r% *}"; why "$r"; exit 1;; esac
   case "$m" in "completed success"*|queued*|in_progress*|waiting*|pending*|"") ;; *) echo "CI on main: ${m% *}"; why "$m"; exit 1;; esac
   sleep 30
 done

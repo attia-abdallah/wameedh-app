@@ -66,7 +66,7 @@ You are working with abdallah on **Wameedh**, the app of the Wameedh Scientific 
 
 ## People
 - **abdallah**: owns scope, approves each phase, tests on a Samsung S24+. Writes casually and fast; read for intent. Likes being shown things visually and judging between options.
-- **A friend** maintains the app with Antigravity (AGENTS.md, .agents/rules/, DESIGN.md must stay clear enough for it).
+- **A friend** maintains the app with Antigravity (it reads `AGENTS.md`, which leads to `docs/status.md`, `docs/handbook.md` and this file: they must stay enough for any AI to go on from the folder alone).
 - **Ayoub**: logistics team, owner of the logistics app.
 
 ## Figma
