@@ -579,6 +579,13 @@ Started 24 Dec. The other rows are listed when their screens start. French and F
 | P4.01 Certificate design | the standard one, view only, not saved, used by others too, nothing yet, offline, loading, not loaded | phone, pc | not drawn | yes | |
 | P4.10 Designs | the designs, a new one, uploading, uploaded, wrong kind, too big, not A4, failed | pc | 124:22427, 126:23532, 128:22628, 128:22751, 128:22885, 128:23006, 128:23127, 128:23253; ar 145:80358 | yes | 25 Dec: `#certs-*`, `#certdesign-new`. The list of certificates comes next |
 | P4.10 Designs | first time, long names, view only, offline, loading, not loaded; the list on a phone | phone, pc | not drawn | yes | |
+| P4.02 To confirm | the list with one open, confirmed with a name corrected, withdraw, add with and without an account, already has one, nothing yet, loading, offline, not loaded, confirming, confirmed, not confirmed | pc | 106:774, 113:13047, 113:13591, 113:14134, 113:14261, 128:25121, 113:14393, 113:14906, 113:15439, 144:24272, 144:24804, 144:25324, 144:25846; ar 114:9925 | in checks | 29 Dec: `#cc-*`. Tasks and Sign-off wait for the Learning space |
+| P4.02 To confirm | the list, one person, loading, not loaded, offline | phone | 106:1299, 106:1363, 144:26370, 144:26457, 144:26530; ar 114:10594, 145:31075 | in checks | Organisers is a row of its own: four words don't fit on one line |
+| P4.02 To confirm | held, making the PDFs, ticking on a phone, view only | phone, pc | not drawn | in checks | |
+| P4.04 Organisers | whole team, nobody, confirmed | phone, pc | 108:3312; pc 114:8093, 119:21588, 144:27808, 144:28246, 144:28670 | in checks | `#cc-organisers`, `-organisersdone`, `-nobody` |
+| P4.06 My certificates | main, offline, updated, loading, downloading, not loaded, none; Me's row | phone, pc | 108:2941, 108:3009, 114:7487, 114:7790, 144:29096, 144:29409, 144:29712, 144:30019; pc 114:7024, 144:30087, 144:30519, 147:171567 | in checks | `#mc-*` |
+| P4.06 My certificates | several on a phone, link copied, not downloaded | phone, pc | not drawn | in checks | |
+| P4.07 Check page | from the club, no such code, withdrawn, type a code, loading, not loaded | phone, pc | 104:4623, 104:4690, 113:17657, 113:17675, 144:30921, 144:31021; pc 113:17699, 467:197, 467:259, 467:317, 467:557, 467:655; ar 120:21227, 120:21401 | in checks | `#check-*`, `/verify/<code>` |
 
 ## Phase 5. Media library (Figma page 7:89)
 
