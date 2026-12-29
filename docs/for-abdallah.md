@@ -86,6 +86,7 @@ Everything you said while something else was being built. The long version of ea
 | Everyone's own schedule fills itself: accepted in a workshop, organiser of something, what is added for their group or title | 29 Dec | noted, after the plan. Same place, point 5 |
 | Schedules of people: an admin, or whoever the admin chose, adds, changes and deletes; for a group, a title, one person | 29 Dec | groups and levels are live, the rest noted. Same place, point 6 |
 | Find a time: between the dates it offers today, or custom dates you pick | 29 Dec | noted, after the plan. Same place, point 7 |
+| Applications: open Results to send from the first section too, where the people who applied are | 29 Dec | noted. Details in "Your ideas: the details" |
 | Export schedules, and the schedule of chosen people (whoever was accepted in a workshop...) | 29 Dec | noted, after the plan. Same place |
 | A certificate design in another size than A4, moved and resized on the sheet | 26 Dec | to decide, in part 3; A4 only meanwhile |
 | Certificates: delete any element (name, QR, code, the description, any text), for everyone or for one person only, whose certificate stays theirs | 26 Dec | noted. Details in "Your ideas: the details" |
@@ -1079,6 +1080,13 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 - **Group:** Me and People show "L3, group 2", but no profile question asks for the group yet (level exists). Add a "Group" question to the default profile questions (P0.40, admin-editable)? My recommendation: yes, after Level.
 
 # 4. Your ideas: the details
+
+## Applications: Results to send from the list of who applied (you, 29 Dec)
+You: "i think results to send should be accesible from the first section of applied".
+- **Today** it opens only from the workshop's page in Workshop management, so after accepting people you go back to find it.
+- **How I'd make it:** in Applications, where the count of who applied is, a line appears once somebody's result waits: "3 results to send", which opens the page. Nothing waiting, no line. The message shown right after accepting ("their results wait in Results to send") opens it too.
+- **Back** returns to Applications, as you left it. The row in the workshop's page stays.
+- Drawn in Figma first, phone and PC.
 
 ## Names that open what they name (you, 29 Dec)
 You: "where ever name of someone show up if i click on it it opens there profil (ability to go back is kept), wherever i have a component name i click on it it opens that compoenent".
