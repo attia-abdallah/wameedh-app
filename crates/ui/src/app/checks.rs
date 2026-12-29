@@ -210,7 +210,6 @@ pub fn start(nav: Nav) -> Section {
         open_one: h.open_one,
         done,
         ask,
-        reopen: do_reopen,
         close,
         edit: h.edit,
         email: h.email,

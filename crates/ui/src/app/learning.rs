@@ -31,8 +31,6 @@ pub struct Section {
     /// The workshop's id or its address's end.
     pub open: RwSignal<Option<String>>,
     pub path: RwSignal<Vec<Learn>>,
-    /// From one of its ways in: the workshop, its name, and what opens in it.
-    pub open_for: Callback<(String, String, Learn)>,
     /// From an address: Back leads to the workshop's page.
     pub at: Callback<(String, Learn)>,
     pub screen: Screen,
@@ -807,7 +805,6 @@ pub fn start(
     Section {
         open,
         path,
-        open_for,
         at,
         screen,
     }

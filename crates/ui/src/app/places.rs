@@ -132,9 +132,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
             Route::Tickets => Place::Tickets,
             Route::MyLoans => Place::MyLoans,
             Route::Learning => {
-                let Some(w) = learning.open.get() else {
-                    return None;
-                };
+                let w = learning.open.get()?;
                 Place::Learning(
                     w,
                     learning

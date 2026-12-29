@@ -7,6 +7,7 @@
 //! in a file of their own.
 
 mod account;
+mod learning;
 pub mod rich_text;
 mod tickets;
 
@@ -380,6 +381,18 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     // address: #tasks-{full,opened,due,withoutclub,parts,empty,loading,error,listoffline,listlong,none,took,conversation,writing,sending,notsent,offline,notdone,status,more,addpeople,people,delete,oneloading,gone,oneerror,long,private,note,letter,done,formnew,formself,formwho,formaddpart,formparts,formdue,formnotitle,formtoobig,formsending,formnotsent,formoffline,formedit,club,clubteam,clubempty,clubdone,clubloading,cluberror,noton,offered,joined}[-ar|-fr][-day][-phone] | P7.01, P7.02, P7.03, P7.12 Tasks and tickets | Figma's tickets on Tue 8 Dec (278:31188, 279:31972, 288:33978, 289:35349) | lang day phone
     if let Some(state) = asked.state("#tasks-", "full") {
         return shown(view! { <tickets::TasksPreview state=state /> });
+    }
+    // address: #learn-{full,mentorspace,runs,reopened,allin,overdue,nosessions,loading,error,offline,long,session,sessionempty,sessionloading,sessionerror,sessionoffline,task,taskfiles,tasksending,taskstopped,tasktoobig,taskask,taskhanding,tasknotsent,taskadd,tasklink,tasklinkbad,taskhanded,tasklate,taskdone,taskclosed,taskoverdue,taskreopened,taskoffline,taskloading,taskerror,taskteam,taskteamfiles,taskteamhanded,team,teamnojob,teamloading,teamerror,teamoffline,mentor,mentorgroup,mentornone,mentornojob,mentorsigning,mentorsigned,mentornotsigned,mentorloading,mentorerror,mentoroffline,mentorhands,checkone,checkdone,person,personsigned,personsigning,personnotsigned,personloading,personerror,personoffline,job,jobsaving,jobnotsaved,jobnotitle}[-ar|-fr][-day][-phone] | P3.01, P3.02, P3.03, P3.06, P3.07 Learning space | Figma's Embedded Systems (94:2063, 94:2643, 99:2356, 99:2178) | lang day phone
+    if let Some(state) = asked.state("#learn-", "full") {
+        return shown(view! { <learning::LearnPreview state=state /> });
+    }
+    // address: #wtasks-{full,empty,loading,error,offline,menu,order,notordered,edit,new,newteams,groups,nogroups,people,addpeople,closed,notitle,notsaved,saving,delete,editloading,editerror,editoffline}[-ar|-fr][-day][-phone] | P3.04 Tasks and a task's editor | Figma's five tasks (96:2025) | lang day phone
+    if let Some(state) = asked.state("#wtasks-", "full") {
+        return shown(view! { <learning::WorkshopTasksPreview state=state /> });
+    }
+    // address: #hands-{full,done,missing,teams,empty,checked,loading,error,closed,menu,menuclosed,close,select,one,late,comment,saving,notdone,onedone,notin,notopened,offline,reopen,reopenall,reopensome,reopennotsaved}[-ar|-fr][-day][-phone] | P3.05 Hand-ins | Figma's Task 3 (92:968) | lang day phone
+    if let Some(state) = asked.state("#hands-", "full") {
+        return shown(view! { <learning::HandsPreview state=state /> });
     }
     // address: #ticketrules-{full,one,changed,saving,saved,notsaved,loading,error,readonly}[-ar|-fr][-day][-phone] | P7.13 Who can open tickets to whom | Figma's ticks (290:35566) | lang day phone
     if let Some(state) = asked.state("#ticketrules-", "full") {

@@ -190,10 +190,36 @@ const ANSWERS = {
     manage: { groups: [{ id: 'g1', name: 'Sponsoring', builtin: 'sponsoring', write_all: false, read: ['t2'], write: ['t2'] }], titles: [{ id: 't2', name: 'Robotics lead' }] } },
   profiles: { full_name: 'Test Admin', username: 'test.admin', phone: null, photo: null },
 };
+// A workshop's tasks, their hand-ins and the learning space.
+{
+  const nour = { id: 'u3', name: 'Nour Hamidi' }, team = { id: 'm4', n: 4, grp: 'A', job: 'The alert system', mentor: nour };
+  const of = { workshop: 'w1', name: w.name, now: '2026-12-07T10:00' }, body = [{ k: 'p', c: [{ t: 'Print the temperature once a second.' }] }];
+  const files = [{ file: 'f1', name: 'main.c', mime: 'text/x-csrc', size: 2000 }, { link: 'https://github.com/wameedh/embedded-systems', name: 'wameedh/embedded-systems' }];
+  const line = { id: 'k5', n: 1, title: 'Read the TMP102', session: 's1', due: '2026-12-12T23:59', state: 'open' };
+  const mine = { id: 'k6', title: 'Pick a buzzer', team, state: 'open', due: '2026-12-18T23:59' };
+  const s1 = { id: 's1', n: 1, title: 'First steps', day: '2026-12-06', starts: '14:00', begun: true }, s2 = { id: 's2', n: 2, day: '2026-12-15', starts: '14:00', room: 'B201' };
+  const work = { files, note: 'Works at 100 kHz.' }, page = { ...line, ...of, session_n: 1, body, files, may: true, draft: work };
+  const task = { ...line, scope: 'all', counts: true, may_edit: true, of: 24, handed: 9, to_check: 2, done: 7, body, files };
+  const nobody = { id: 'u5', name: 'Sara Meziane' };
+  Object.assign(ANSWERS, {
+    learning_space: { id: 'w1', name: w.name, slug: w.slug, now: of.now, repo: files[1].link, team, mentors: [{ ...team, to_check: 2 }], sessions: [s1, s2], tasks: [line, { ...mine, for_team: true }] },
+    learning_session: { ...s1, ...of, body, files, tasks: [line] },
+    workshop_task_page: page, change_work: page, hand_in: { ...page, state: 'handed', may: false, at: of.now, draft: null, work },
+    team_page: { team, workshop: 'w1', body, files, people: [nobody, { id: 'u2', name: 'Amina Belkacem' }], tasks: [mine] },
+    my_people: { ...of, team, body, files, tasks: [{ ...mine, of: 2, handed: 1, to_check: 1, may_edit: true }],
+      people: [{ ...nobody, tasks: 2, did: 1, missed: [1] }, { id: 'u2', name: 'Amina Belkacem', tasks: 2, did: 2, signed_at: '2026-12-06T18:20', signed_by: 'Nour Hamidi' }] },
+    person_work: { workshop: 'w1', name: w.name, id: 'u5', person: 'Sara Meziane', team, tasks_n: 2, did: 1, missed: [1], tasks: [{ ...line, state: 'handed', at: '2026-12-06T21:05', who: 'u5' }, { ...mine, who: 'u5' }] },
+    workshop_tasks: { id: 'w1', name: w.name, now: of.now, may_all: true, groups: [{ id: 'g1', name: 'A' }], teams: [team], sessions: [s1, s2], people: [nobody, nour], tasks: [task, { ...mine, scope: 'teams', to: ['m4'], by: 'Nour Hamidi', may_edit: true, of: 1 }] },
+    task_hand_ins: { ...line, ...of, may_edit: true, of: 3, handed: 2, to_check: 1, done: 1, list: [{ who: 'u5', name: 'Sara Meziane', people: ['u5'], state: 'handed', at: '2026-12-06T21:05' },
+      { who: 'u2', name: 'Amina Belkacem', people: ['u2'], state: 'done', at: '2026-12-05T20:00' }, { who: 'u3', name: 'Nour Hamidi', people: ['u3'], state: 'open' }] },
+    hand_in_page: { ...line, state: 'handed', at: '2026-12-06T21:05', workshop: 'w1', name: w.name, who: 'u5', person: 'Sara Meziane', people: ['u5'], work },
+    save_workshop_task: 'k9', order_tasks: null, close_task: null, reopen_task: null, check_work: null, sign_off: null, save_team_job: null,
+  });
+}
 const SESSION = { access_token: 'sample', refresh_token: 'sample', expires_at: new Date(2026, 11, 7, 11, 0, 0).getTime() / 1000, user: { id: 'u1', email: 'test@example.test' } };
 const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'inbox/n1', 'inbox/n3', 'me', 'me/tickets', 'tasks', 'tasks/club', 'tasks/k1', 'people/tickets', 'me/pictures', 'me/pictures/p1', 'me/certificates', 'me/certificates/c1', 'verify', 'verify/W-2026-0142', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
   'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'workshop-management/w1/manage', 'workshop-management/w1/applications', 'workshop-management/w1/certificates', 'workshop-management/w1/results', 'workshop-management/w1/groups', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
-  'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'secretary', 'secretary/k2', 'secretary/k3', 'timetables', 'timetables/l1', 'timetables/l1-all', 'timetables/l3', 'timetables/l3-1', 'timetables/l3-2', 'timetables/year', 'timetables/free', 'me/schedule', 'logistics', 'logistics/i1', 'logistics/categories', 'logistics/loans', 'logistics/file', 'logistics/components', 'club/components', 'club/components/manage', 'logistics/borrower/b1', 'me/loans', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
+  'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'secretary', 'secretary/k2', 'secretary/k3', 'timetables', 'timetables/l1', 'timetables/l1-all', 'timetables/l3', 'timetables/l3-1', 'timetables/l3-2', 'timetables/year', 'timetables/free', 'me/schedule', 'logistics', 'logistics/i1', 'logistics/categories', 'logistics/loans', 'logistics/file', 'w/embedded-systems/learn', 'w/embedded-systems/learn/session/s1', 'w/embedded-systems/learn/task/k5', 'w/embedded-systems/learn/team/m4', 'w/embedded-systems/learn/my-team/m4', 'w/embedded-systems/learn/person/u5', 'w/embedded-systems/learn/task/k6/hand-ins', 'w/embedded-systems/learn/task/k6/hand-ins/u5', 'workshop-management/w1/tasks', 'workshop-management/w1/tasks/k5', 'logistics/components', 'club/components', 'club/components/manage', 'logistics/borrower/b1', 'me/loans', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
 
 // The addresses that open another page on purpose. Any other that does fails the test: signed
 // out by mistake, every address shows Workshops and nothing looks wrong.

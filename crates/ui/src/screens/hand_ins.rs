@@ -164,8 +164,6 @@ pub struct HandActs {
     pub open_one: Callback<String>,
     pub done: Callback<()>,
     pub ask: Callback<Ask>,
-    /// What its window chose.
-    pub reopen: Callback<()>,
     pub close: Callback<()>,
     pub edit: Callback<String>,
     pub email: Email,

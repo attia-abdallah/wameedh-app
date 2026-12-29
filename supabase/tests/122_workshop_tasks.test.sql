@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(116);
+select plan(117);
 
 -- 01 made the workshop, 02 mentors team 1, 03 teaches group B; 04 and 05 are team 1 (group A),
 -- 06 is team 2 (group B), 07 is in neither, 08 was accepted and not told, 09 is nobody.
@@ -256,6 +256,13 @@ select is(jsonb_array_length(public.people_emails_sent(pg_temp.who('a1'))), 1, '
 select public.order_tasks(pg_temp.who('a1'), array[pg_temp.t('Read it'), pg_temp.t('Blink the LED')]);
 select is(public.workshop_tasks(pg_temp.who('a1')) #>> '{tasks,0,title}', 'Read it', 'the order is theirs');
 select is(public.workshop_tasks(pg_temp.who('a1')) #>> '{tasks,1,n}', '2', 'and the numbers follow');
+
+-- A team's number starts again in each group, whatever its position says.
+reset role;
+insert into public.workshop_teams (id, workshop, grp, position) values (pg_temp.who('d3'), pg_temp.who('a1'), pg_temp.who('c2'), 5), (pg_temp.who('d4'), pg_temp.who('a1'), pg_temp.who('c1'), 3);
+select is((select string_agg(g.name || ' ' || (app.team_words(t.id) ->> 'n'), ', ' order by g.position, t.position)
+  from public.workshop_teams t join public.workshop_groups g on g.id = t.grp where t.workshop = pg_temp.who('a1')),
+  'Group A 1, Group B 1, Group B 2', 'each group counts its teams from 1');
 
 select * from finish();
 rollback;
