@@ -86,6 +86,8 @@ Everything you said while something else was being built. The long version of ea
 | Everyone's own schedule fills itself: accepted in a workshop, organiser of something, what is added for their group or title | 29 Dec | noted, after the plan. Same place, point 5 |
 | Schedules of people: an admin, or whoever the admin chose, adds, changes and deletes; for a group, a title, one person | 29 Dec | groups and levels are live, the rest noted. Same place, point 6 |
 | Find a time: between the dates it offers today, or custom dates you pick | 29 Dec | noted, after the plan. Same place, point 7 |
+| Side panels: a click on empty space closes them on every page, not only some | 29 Dec | a rule since 16 Dec that isn't followed everywhere: small, right after certificates |
+| Emails to accepted people: more fields (workshop name...), a different text from the app's, written and formatted in the app | 29 Dec | to discuss, my proposal is in "Your ideas: the details" |
 | Applications: open Results to send from the first section too, where the people who applied are | 29 Dec | noted. Details in "Your ideas: the details" |
 | Export schedules, and the schedule of chosen people (whoever was accepted in a workshop...) | 29 Dec | noted, after the plan. Same place |
 | A certificate design in another size than A4, moved and resized on the sheet | 26 Dec | to decide, in part 3; A4 only meanwhile |
@@ -1080,6 +1082,35 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 - **Group:** Me and People show "L3, group 2", but no profile question asks for the group yet (level exists). Add a "Group" question to the default profile questions (P0.40, admin-editable)? My recommendation: yes, after Level.
 
 # 4. Your ideas: the details
+
+## Emails: fields, formatting, and a text of their own (you, 29 Dec): to discuss
+You: "when writing message of acceptation in the fields i can write i also have the workshop name", "i don't see the thing to send emails to ppl from inside the app that they got accepted (or in ppl send emails to specefic ppl or in batch)", "maybe the emails msg should be different from the in app msg", "i have a thing where i write and format directly and it give it in the right format to email".
+
+**What is there today**
+- **The acceptance email goes out by itself** when you press Send in Results to send: the same text goes to the Inbox and by email. The page is hard to find, which is your other idea of today (open it from Applications).
+- **Email people** writes to chosen applicants of one workshop, plain text with a file. From People, for the whole club, there is nothing yet.
+- **Fields today:** first name, full name, place on the waiting list.
+
+**1. More fields.** Workshop name, first session (day, time, room), all the sessions, their group, their team, who teaches, seats, the link to their ticket, the last day to say they can't come. For emails from People: level, group, member card number. A field with nothing in it for someone is shown before sending ("3 people have no group"), so no email leaves with a hole.
+
+**2. Writing it: you write and format, the app makes the email.** No markdown, no HTML to learn. It is the text editor just built for sessions (bold, titles, lists, links, tables, pictures), with "Insert a field" in it. The app turns it into what email programs understand, with our logo and look around it, fills the fields for each person, and sends one email to each.
+- **What email allows:** pictures, a background colour, buttons, tables. **What it doesn't:** our own fonts in most programs, animations; and Gmail or Outlook may change colours in dark mode. So the design stays simple and is tried in Gmail on phone and PC.
+- **Pictures** travel inside the email, so they show without a public address. **My choice:** up to 3 pictures and 5 MB in all.
+
+**3. The email different from the message in the app.** One text to begin with, used for both; a switch "Write the email separately" gives the email its own. **My choice** for the app's: short, "You're accepted in Embedded Systems", and it opens the ticket.
+
+**4. One text for everybody you select,** with the fields making it personal, and "Own message" for one person when needed (it exists in Results to send).
+
+**5. Before sending:** see it as a chosen person will read it, phone and PC, and "Send me a test" to your own address.
+
+**6. Templates:** save a text to use again (Accepted, Waiting list, Reminder, Welcome), per language, changed by whoever has the power.
+
+**7. From People too:** tick people, or everyone a filter shows, and Email. Same editor, same fields.
+
+**To decide with you**
+- Separate email text: off at first (my choice), or always two texts?
+- A background colour of your choice for each email, or always the club's look? **My choice:** the club's look, light, with one picture at the top if you want.
+- Gmail gives 500 emails a day for free. A batch to the whole club can take more than a day: is that fine? **My choice:** yes, and results always go before other emails.
 
 ## Applications: Results to send from the list of who applied (you, 29 Dec)
 You: "i think results to send should be accesible from the first section of applied".
