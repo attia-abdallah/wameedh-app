@@ -27,6 +27,13 @@ inbox-unknown = ملاحظة لا يستطيع هذا الإصدار عرضها
 inbox-unknown-body = حدّث التطبيق لقراءتها.
 inbox-reminder = تذكير: { $what }
 inbox-seat-freed = أُخلي مقعدك في { $workshop }
+inbox-task-n = المهمة { $n }. { $title }
+inbox-task-new = مهمة جديدة: { $task }
+inbox-task-due = آخر أجل: { $when }
+inbox-task-reopened = أُعيد فتحها لك: { $task }
+inbox-task-until = حتى { $when }
+inbox-task-done = أُنجزت: { $task }
+inbox-team-job = عمل فريقك: { $title }
 
 ## Titles
 title-app-admin = مسؤول التطبيق

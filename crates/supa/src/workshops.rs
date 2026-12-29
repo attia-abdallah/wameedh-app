@@ -581,6 +581,19 @@ pub struct WorkshopPage {
     /// Its pictures and videos this reader may see; none when there are none.
     #[serde(default)]
     pub pictures: Option<PagePictures>,
+    /// The reader takes part or helps to run it: its learning space opens from here.
+    #[serde(default)]
+    pub learning: Option<Learning>,
+}
+
+/// The next task due in the learning space (P3.01); nothing in it when nothing is due.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(default)]
+pub struct Learning {
+    /// "Task 3": only those for everyone are numbered.
+    pub n: Option<u32>,
+    pub title: Option<String>,
+    pub due: Option<String>,
 }
 
 /// The pictures of a workshop on its page: how many, and the newest six.
@@ -679,6 +692,29 @@ pub struct ManagedWorkshop {
     /// The person may edit the workshop.
     #[serde(default)]
     pub edits: bool,
+    /// Its tasks (P3.04), for who makes some for everyone.
+    #[serde(default)]
+    pub tasks: Option<TaskCount>,
+    /// The teams the person mentors, and the groups they teach (P3.06).
+    #[serde(default)]
+    pub my_teams: Vec<crate::learning::TeamWords>,
+    #[serde(default)]
+    pub my_groups: Vec<MyGroup>,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(default)]
+pub struct TaskCount {
+    pub all: u32,
+    pub to_check: u32,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(default)]
+pub struct MyGroup {
+    pub id: String,
+    pub name: String,
+    pub people: u32,
 }
 
 /// The reminders that go by themselves.

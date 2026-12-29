@@ -11,6 +11,7 @@
 //! `&pass=...` the file itself, to save.
 //! `?paper_scan=<id>`: an official paper's scan (P7.08, `papers::show`).
 //! `?session_file=<id>`: a session's file or a picture in its text (P1.15, `sessions::show`).
+//! `?task_file=<id>`: a task's file, or one handed in (P3.02, `tasks::show`).
 //! `?item=<id>`: an item's photo (P9.01), to whoever has the inventory power, and
 //! `&size=original` the photo as it was sent, to keep.
 
@@ -19,7 +20,7 @@ use wameedh_server::drive::Drive;
 use wameedh_server::{
     BAD_REQUEST, Fail, Service, bytes_response, contacts, http, json_response, logistics,
     origin_of, papers, photo, query_param, question, serve, sessions, signed_in, stream_response,
-    workshop,
+    tasks, workshop,
 };
 
 #[tokio::main]
@@ -100,6 +101,9 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
     }
     if let Some(file) = query_param(&req, "session_file") {
         return sessions::show(&req, &client, &Service::new(&client)?, &file).await;
+    }
+    if let Some(file) = query_param(&req, "task_file") {
+        return tasks::show(&req, &client, &Service::new(&client)?, &file).await;
     }
     if let Some(item) = query_param(&req, "item") {
         let viewer = signed_in(&req, &client).await?;

@@ -25,6 +25,13 @@ inbox-unknown = Cette version ne peut pas afficher cette note
 inbox-unknown-body = Mets l’application à jour pour la lire.
 inbox-reminder = Rappel : { $what }
 inbox-seat-freed = Ta place dans { $workshop } a été libérée
+inbox-task-n = Tâche { $n }. { $title }
+inbox-task-new = Nouvelle tâche : { $task }
+inbox-task-due = À rendre { $when }
+inbox-task-reopened = Rouverte pour toi : { $task }
+inbox-task-until = Jusqu’à { $when }
+inbox-task-done = Validée : { $task }
+inbox-team-job = Le travail de ton équipe : { $title }
 
 ## Titles
 title-app-admin = Admin de l’app

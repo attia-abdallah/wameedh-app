@@ -28,7 +28,7 @@ const PICTURE: u64 = 25_000_000;
 const COPY: u32 = 1600;
 
 /// Whether a file may be sent. `most`: what the app admin allows for pictures and for videos.
-fn accepted(mime: &str, size: u64, in_text: bool, most: &Value) -> Result<(), Fail> {
+pub(crate) fn accepted(mime: &str, size: u64, in_text: bool, most: &Value) -> Result<(), Fail> {
     let picture = mime.starts_with("image/");
     let video = mime.starts_with("video/");
     if in_text && !video && !is_shown(mime) {

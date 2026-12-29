@@ -86,6 +86,16 @@ pub enum Opens {
         workshop: String,
         part: String,
     },
+    /// A task of the learning space (P3.02).
+    Task {
+        workshop: String,
+        task: String,
+    },
+    /// The reader's team there, and its job (P3.03).
+    Team {
+        workshop: String,
+        team: String,
+    },
 }
 
 /// What a note says in the reader's language.
@@ -241,6 +251,39 @@ pub fn said(lang: Lang, n: &Note) -> Said {
             s.title = with("inbox-seat-freed", args([("workshop", name)]));
             s.opens = workshop.map(Opens::Status);
         }
+        "task" if n.text("title").is_some() => {
+            let title = n.text("title").unwrap_or_default();
+            let task = match n.get::<u32>("n") {
+                Some(k) => with(
+                    "inbox-task-n",
+                    args([("n", k.to_string()), ("title", title)]),
+                ),
+                None => title,
+            };
+            let at = |key| n.text(key).and_then(|at| moment(lang, &at));
+            let what = n.text("what").unwrap_or_default();
+            s.title = match what.as_str() {
+                "job" => with("inbox-team-job", args([("title", task)])),
+                "done" => with("inbox-task-done", args([("task", task)])),
+                "reopened" => with("inbox-task-reopened", args([("task", task)])),
+                _ => with("inbox-task-new", args([("task", task)])),
+            };
+            s.body = match what.as_str() {
+                "done" => n.text("comment"),
+                "reopened" => at("until").map(|at| with("inbox-task-until", args([("when", at)]))),
+                "new" => at("due").map(|at| with("inbox-task-due", args([("when", at)]))),
+                _ => None,
+            }
+            .map(text)
+            .unwrap_or_default();
+            s.opens = match (workshop, n.text("task"), n.text("team")) {
+                (Some(workshop), _, Some(team)) if what == "job" => {
+                    Some(Opens::Team { workshop, team })
+                }
+                (Some(workshop), Some(task), _) => Some(Opens::Task { workshop, task }),
+                (workshop, ..) => workshop.map(Opens::Workshop),
+            };
+        }
         kind => {
             s.title = n.text("title").or(name).unwrap_or_default();
             s.body = n.body();
@@ -268,6 +311,18 @@ pub fn said(lang: Lang, n: &Note) -> Said {
         s.row = s.title.clone();
     }
     s
+}
+
+/// "Sat 12 Dec, 23:59", from the club's clock ("2026-12-12T23:59").
+pub fn moment(lang: Lang, at: &str) -> Option<String> {
+    let (day, time) = at.split_once('T').unwrap_or((at, ""));
+    let day = Day::parse(day)?.short_with_weekday(lang);
+    let time: String = time.chars().take(5).collect();
+    Some(if time.is_empty() {
+        day
+    } else {
+        format!("{day}{}{time}", comma(lang))
+    })
 }
 
 pub fn comma(lang: Lang) -> &'static str {

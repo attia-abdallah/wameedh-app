@@ -359,7 +359,10 @@ stable
 security definer
 set search_path = ''
 as $$
-  select jsonb_strip_nulls(jsonb_build_object('id', t.id, 'name', t.name, 'n', t.position,
+  select jsonb_strip_nulls(jsonb_build_object('id', t.id, 'name', t.name,
+           -- Its place among its group's, as Groups and teams counts them.
+           'n', (select count(*) from public.workshop_teams o
+                  where o.workshop = t.workshop and o.grp is not distinct from t.grp and (o.position, o.id) <= (t.position, t.id)),
            'grp', (select g.name from public.workshop_groups g where g.id = t.grp), 'job', t.job_title,
            'mentor', (select jsonb_build_object('id', m.id, 'name', m.full_name)
                         from public.profiles m where m.id = t.mentor and m.closed_at is null)))
