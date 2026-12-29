@@ -11,7 +11,7 @@ use wameedh_supa::tasks::{Entry, Page, Part, Status, TaskFile, Who};
 use crate::app::Ui;
 use crate::controls::{
     Button, ButtonKind, Checkbox, ChoiceMenu, IconButton, ListCard, ListRow, RowEnd, Sheet,
-    SkeletonCard, StateBlock,
+    SkeletonCard, SkeletonRow, StateBlock,
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
@@ -163,6 +163,55 @@ fn file_row(lang: Lang, f: TaskFile, acts: Acts) -> impl IntoView {
     }
 }
 
+/// A file or an album of Media as one row: what it is, and how much of it there is.
+fn opened_row(lang: Lang, p: Part, acts: Acts) -> Option<AnyView> {
+    if p.kind == "file" {
+        return Some(file_row(lang, p.of?, acts).into_any());
+    }
+    let caption = match p.pictures {
+        Some(n) if n > 0 => t(lang, "md-pictures", Some(&args([("n", n.into())]))),
+        _ => t(lang, "tkt-album", None),
+    };
+    let id = p.album;
+    Some(
+        view! {
+            <ListRow title=p.name caption=caption end=RowEnd::Chevron
+                on_click=Callback::new(move |_| acts.about.run(("album".into(), id.clone()))) />
+        }
+        .into_any(),
+    )
+}
+
+/// Every part in order; files and albums one after the other share a card (279:31972).
+fn parts(
+    lang: Lang,
+    all: &[Part],
+    on: bool,
+    offline: Signal<bool>,
+    today: Day,
+    acts: Acts,
+) -> Vec<AnyView> {
+    let joins = |p: &Part| p.label.trim().is_empty() && (p.kind == "file" || p.kind == "pictures");
+    let mut out = Vec::new();
+    for run in all.chunk_by(|a, b| joins(a) && joins(b)) {
+        if joins(&run[0]) {
+            let rows: Vec<_> = run
+                .iter()
+                .filter_map(|p| opened_row(lang, p.clone(), acts))
+                .collect();
+            if !rows.is_empty() {
+                out.push(view! { <ListCard>{rows}</ListCard> }.into_any());
+            }
+        } else {
+            out.extend(
+                run.iter()
+                    .filter_map(|p| part(lang, p.clone(), on, offline, today, acts)),
+            );
+        }
+    }
+    out
+}
+
 /// A part as whoever wrote it added it; one left empty shows nothing.
 fn part(
     lang: Lang,
@@ -174,18 +223,6 @@ fn part(
 ) -> Option<AnyView> {
     let label = (!p.label.trim().is_empty())
         .then(|| view! { <h2 class="t-label tkt-part-name"><bdi>{p.label.clone()}</bdi></h2> });
-    let row = |title: String, caption: Option<String>, go: Option<Callback<()>>| {
-        let opens = go.is_some();
-        let end = move || match opens {
-            true => RowEnd::Chevron,
-            false => RowEnd::Nothing,
-        };
-        let go = go.unwrap_or_else(|| Callback::new(|_| {}));
-        match caption {
-            Some(c) => view! { <ListCard><ListRow title=title caption=c end=end() on_click=go /></ListCard> }.into_any(),
-            None => view! { <ListCard><ListRow title=title end=end() on_click=go /></ListCard> }.into_any(),
-        }
-    };
     let body = match p.kind.as_str() {
         "text" if p.text.trim().is_empty() => return None,
         "text" => view! { <p class="t-body tkt-said">{p.text}</p> }.into_any(),
@@ -228,12 +265,11 @@ fn part(
         }
         .into_any(),
         "pictures" => {
-            let id = p.album.clone();
-            row(p.name, Some(t(lang, "tkt-album", None)), Some(Callback::new(move |_| acts.about.run(("album".into(), id.clone())))))
+            view! { <ListCard>{opened_row(lang, p, acts)}</ListCard> }.into_any()
         }
         "file" => {
-            let f = p.of?;
-            view! { <ListCard>{file_row(lang, f, acts)}</ListCard> }.into_any()
+            let row = opened_row(lang, p, acts)?;
+            view! { <ListCard>{row}</ListCard> }.into_any()
         }
         _ => return None,
     };
@@ -281,6 +317,7 @@ fn Foot(
     #[prop(into)] page: Signal<Option<Page>>,
     talk: Talk,
     acts: Acts,
+    phone: bool,
     #[prop(into)] offline: Signal<bool>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
@@ -314,8 +351,8 @@ fn Foot(
     move || {
         let (on, offered, done) = kind.get()?;
         if on {
-            // Done, it is read (286:32786); opened again, it is answered.
-            return (!done).then(|| view! {
+            // Done, a phone only reads it (286:32786), a PC has room to answer (286:34758).
+            return (!done || !phone).then(|| view! {
                 <div class="tkt-foot-bar">
                     {move || (offline.get() && talk.waits.get()).then(|| view! {
                         <p class="offline-message t-label-regular" role="status">
@@ -407,48 +444,14 @@ pub fn Ticket(
         })
     });
     let options = RwSignal::new(more_start);
-    let busy = move |what: &'static str| Signal::derive(move || talk.busy.get() == Some(what));
-
-    let more = move || {
-        let p = page.get()?;
-        let lang = ui.lang.get();
-        let note = is_note(&p.row);
-        let choices: Vec<_> = [
-            ("ct-edit", p.runs),
-            ("tkt-add-people", p.on && !note),
-            (
-                if p.shown { "tkt-hide" } else { "tkt-show" },
-                phone && p.runs && !note,
-            ),
-            (
-                if p.follows {
-                    "tkt-unfollow"
-                } else {
-                    "tkt-follow"
-                },
-                !note,
-            ),
-            ("tkt-leave", p.taken.iter().any(|w| w.id == me.get())),
-            ("ct-delete", p.runs),
-        ]
-        .into_iter()
-        .filter(|c| c.1)
-        .map(|(k, _)| (k.to_string(), t(lang, k, None)))
-        .collect();
-        if choices.is_empty() {
-            return None;
-        }
-        let title = p.row.title.clone();
-        let label = t(
-            lang,
-            "pq-more",
-            Some(&args([("name", title.clone().into())])),
-        );
-        let pick = Callback::new(move |k: String| match k.as_str() {
-            "ct-edit" => acts.edit.run(p.clone()),
+    let picked = Callback::new(move |k: &'static str| {
+        let Some(p) = page.get_untracked() else {
+            return;
+        };
+        match k {
+            "ct-edit" => acts.edit.run(p),
             "tkt-add-people" => talk.picker.start(Vec::new()),
-            "tkt-show" => acts.does.run("show"),
-            "tkt-hide" => acts.does.run("hide"),
+            "tkt-take" => acts.does.run("take"),
             "tkt-follow" => acts.does.run("follow"),
             "tkt-unfollow" => acts.does.run("unfollow"),
             "tkt-leave" => acts.does.run("leave"),
@@ -456,16 +459,9 @@ pub fn Ticket(
                 talk.act_failed.set(None);
                 talk.delete_open.set(true);
             }
-        });
-        Some(view! {
-            <span class="menu-anchor wo-more ct-more">
-                <IconButton icon=Icon::More label=label disabled=offline
-                    on_click=Callback::new(move |_| options.update(|o| *o = !*o)) />
-                <ChoiceMenu title=title value=RwSignal::new(String::new()) open=options
-                    phone=Signal::stored(phone) options=Signal::stored(choices) on_pick=pick />
-            </span>
-        })
-    };
+        }
+    });
+    let busy = move |what: &'static str| Signal::derive(move || talk.busy.get() == Some(what));
 
     // Following and Shown in Club tickets: a switch that asks the server.
     let switch = move |is: bool, label: &'static str, on: &'static str, off: &'static str| {
@@ -480,9 +476,111 @@ pub fn Ticket(
         });
         view! { <ListRow title=tr(label) end=RowEnd::Switch(value) /> }
     };
+
+    let more = move || {
+        let p = page.get()?;
+        let lang = ui.lang.get();
+        let note = is_note(&p.row);
+        let mine = p.taken.iter().any(|w| w.id == me.get());
+        let done = p.row.status == Status::Done;
+        let choices: Vec<&'static str> = [
+            ("ct-edit", p.runs),
+            ("tkt-add-people", p.on && !note),
+            // Somebody has it already: another can still take it with them.
+            (
+                "tkt-take",
+                p.may_take && !mine && !done && !p.taken.is_empty(),
+            ),
+            (
+                if p.follows {
+                    "tkt-unfollow"
+                } else {
+                    "tkt-follow"
+                },
+                !note,
+            ),
+            ("tkt-leave", mine),
+            ("ct-delete", p.runs),
+        ]
+        .into_iter()
+        .filter(|c| c.1)
+        .map(|(k, _)| k)
+        .collect();
+        if choices.is_empty() {
+            return None;
+        }
+        let title = p.row.title.clone();
+        let label = t(
+            lang,
+            "pq-more",
+            Some(&args([("name", title.clone().into())])),
+        );
+        let runs = p.runs;
+        let button = view! {
+            <IconButton icon=Icon::More label=label disabled=offline
+                on_click=Callback::new(move |_| options.update(|o| *o = !*o)) />
+        };
+        if phone {
+            // Rows in cards, Delete in its own (279:32801).
+            let line = move |k: &'static str| {
+                view! {
+                    <ListRow title=tr(k) end=RowEnd::Chevron on_click=Callback::new(move |_| { options.set(false); picked.run(k); }) />
+                }
+            };
+            let shown = StoredValue::new((runs && !note).then_some(p.shown));
+            let first = StoredValue::new(
+                choices
+                    .iter()
+                    .copied()
+                    .filter(|k| *k != "ct-delete")
+                    .collect::<Vec<_>>(),
+            );
+            return Some(
+                view! {
+                    {button}
+                    <Sheet open=options title=Signal::stored(title) form=true>
+                        <div class="ct-sheet">
+                            <ListCard>
+                                {first.get_value().into_iter().map(|k| view! {
+                                    // After the people, as on PC.
+                                    {(matches!(k, "tkt-follow" | "tkt-unfollow")).then(|| shown.get_value().map(|is| switch(is, "tkt-shown", "show", "hide")))}
+                                    {line(k)}
+                                }).collect_view()}
+                            </ListCard>
+                            {runs.then(|| view! {
+                                <ListCard>
+                                    <ListRow title=tr("ct-delete") destructive=true end=RowEnd::Nothing
+                                        on_click=Callback::new(move |_| { options.set(false); picked.run("ct-delete"); }) />
+                                </ListCard>
+                                <p class="t-caption tkt-quiet">{tr("tkt-who-edits")}</p>
+                            })}
+                        </div>
+                    </Sheet>
+                }
+                .into_any(),
+            );
+        }
+        let said = choices.iter().map(|k| (k.to_string(), t(lang, k, None)));
+        let said = Signal::stored(said.collect::<Vec<_>>());
+        let pick = Callback::new(move |k: String| {
+            if let Some(k) = choices.iter().find(|c| **c == k) {
+                picked.run(k);
+            }
+        });
+        Some(
+            view! {
+                <span class="menu-anchor wo-more ct-more" class:tkt-more-runs=runs>
+                    {button}
+                    <ChoiceMenu title=title value=RwSignal::new(String::new()) open=options
+                        phone=Signal::stored(false) options=said on_pick=pick />
+                </span>
+            }
+            .into_any(),
+        )
+    };
+
     let facts = move |p: &Page| {
         let lang = ui.lang.get();
-        let done = p.row.status == Status::Done;
         let note = is_note(&p.row);
         let value = |k: &'static str, v: String| view! { <ListRow title=tr(k) end=RowEnd::Value(Signal::stored(v)) /> };
         let from = p.letter.as_ref().map(|l| {
@@ -521,8 +619,8 @@ pub fn Ticket(
             };
             value("tkt-taken", who)
         });
-        let follows = (p.on && !note && !done)
-            .then(|| switch(p.follows, "tkt-following", "follow", "unfollow"));
+        let follows =
+            (p.on && !note).then(|| switch(p.follows, "tkt-following", "follow", "unfollow"));
         let about = p.about.clone().map(|a| {
             if a.closed {
                 return value("tkt-about", a.name).into_any();
@@ -537,8 +635,7 @@ pub fn Ticket(
         view! { <ListCard>{from}{due}{status}{taken}{about}{follows}</ListCard> }
     };
     let take = move |p: &Page| {
-        let mine = p.taken.iter().any(|w| w.id == me.get());
-        (p.may_take && !mine && p.row.status != Status::Done).then(|| view! {
+        (p.may_take && p.taken.is_empty() && p.row.status != Status::Done).then(|| view! {
             <Button label=tr("tkt-take") kind=ButtonKind::Secondary disabled=offline busy=busy("take")
                 on_click=Callback::new(move |_| acts.does.run("take")) />
         })
@@ -547,7 +644,7 @@ pub fn Ticket(
         let lang = ui.lang.get();
         let note = is_note(&p.row);
         (p.on && !note).then(|| {
-            let who = names(lang, &p.people, &me.get());
+            let who = names(lang, &p.people, "");
             let shown = (p.runs && !phone).then(|| switch(p.shown, "tkt-shown", "show", "hide"));
             view! {
                 <ListCard>
@@ -560,11 +657,7 @@ pub fn Ticket(
     };
     let asks = move |p: &Page| {
         let lang = ui.lang.get();
-        let parts = p
-            .parts
-            .iter()
-            .filter_map(|x| part(lang, x.clone(), p.on, offline, today, acts))
-            .collect_view();
+        let parts = parts(lang, &p.parts, p.on, offline, today, acts);
         let letter = p.letter.clone().map(|l| {
             let name = first_name(&l.name);
             let title = p.row.title.clone();
@@ -626,7 +719,7 @@ pub fn Ticket(
     let sheets = view! {
         <Sheet open=talk.status_open title=tr("tkt-status") form=true confirm_dialog=true>
             <div class="ct-sheet">
-                <ListCard>
+                <div class="tkt-options" role="radiogroup" aria-label=tr("tkt-status")>
                     {[Status::Todo, Status::Doing, Status::Done].into_iter().map(|s| {
                         let on = Signal::derive(move || page.with(|p| p.as_ref().is_some_and(|p| p.row.status == s)));
                         view! {
@@ -637,7 +730,7 @@ pub fn Ticket(
                             </button>
                         }
                     }).collect_view()}
-                </ListCard>
+                </div>
                 <p class="t-caption tkt-quiet">{tr("tkt-done-closes")}</p>
             </div>
         </Sheet>
@@ -670,10 +763,10 @@ pub fn Ticket(
                     on_click=Callback::new(move |_| { talk.people_open.set(false); talk.picker.start(Vec::new()); }) />
             </div>
         </Sheet>
-        <ShareSheet picker=talk.picker titles=Signal::stored(Vec::new()) on_done=acts.add_people heading="tkt-add-people" />
+        <ShareSheet picker=talk.picker titles=Signal::stored(Vec::new()) on_done=acts.add_people heading="tkt-add-people" adds=true />
         <Sheet open=talk.delete_open title=tr("tkt-delete-ask") body=tr("tkt-delete-body") form=true confirm_dialog=true
             actions=Box::new(move || view! {
-                <Button label=tr("ct-keep") kind=ButtonKind::Quiet disabled=busy("delete")
+                <Button label=tr("tt-keep-it") kind=ButtonKind::Quiet disabled=busy("delete")
                     on_click=Callback::new(move |_| talk.delete_open.set(false)) />
                 <Button label=tr("pq-delete") kind=ButtonKind::Destructive busy=busy("delete") on_click=acts.delete />
             }.into_any())>
@@ -688,7 +781,7 @@ pub fn Ticket(
             Load::Ready(_) => Ok(()),
         }) {
             Err(None) => {
-                return view! { <div class="tkt-loading" role="status" aria-label=tr("tkt-one-loading")><SkeletonCard /><SkeletonCard /></div> }
+                return view! { <div class="tkt-loading" role="status" aria-label=tr("tkt-one-loading")><SkeletonCard />{(0..5).map(|_| view! { <SkeletonRow /> }).collect_view()}</div> }
                     .into_any();
             }
             Err(Some(code)) if code == "W-404" => {
@@ -718,7 +811,6 @@ pub fn Ticket(
         }
         view! {
             {top(&p)}
-            {done_line(&p)}
             <div class="tkt-two">
                 <div class="tkt-asks">{asks(&p)}{talked(&p)}</div>
                 <div class="tkt-side">{facts(&p)}{take(&p)}{people(&p)}</div>
@@ -733,21 +825,30 @@ pub fn Ticket(
                 {more}
             </div>
             <div class="ct-page tkt-page">{body}</div>
-            <Foot page=page talk=talk acts=acts offline=offline />
+            <Foot page=page talk=talk acts=acts phone=true offline=offline />
             {sheets}
         }
         .into_any();
     }
     let mark = move || {
-        page.with(|p| p.as_ref().is_some_and(|p| p.on && p.row.status != Status::Done)).then(|| view! {
-            <Button label=tr("tkt-mark") kind=ButtonKind::Secondary disabled=offline busy=busy("status")
-                on_click=Callback::new(move |_| acts.status.run(Status::Done)) />
+        let done = page.with(|p| {
+            p.as_ref()
+                .filter(|p| p.on)
+                .map(|p| p.row.status == Status::Done)
+        })?;
+        let (label, to) = match done {
+            true => ("tkt-again", Status::Todo),
+            false => ("tkt-mark", Status::Done),
+        };
+        Some(view! {
+            <Button label=tr(label) kind=ButtonKind::Secondary disabled=offline busy=busy("status")
+                on_click=Callback::new(move |_| acts.status.run(to)) />
         })
     };
     view! {
         <div class="tkt-pane-top">{mark}{more}</div>
         <div class="tkt-page">{body}</div>
-        <Foot page=page talk=talk acts=acts offline=offline />
+        <Foot page=page talk=talk acts=acts phone=false offline=offline />
         {sheets}
     }
     .into_any()

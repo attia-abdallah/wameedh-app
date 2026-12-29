@@ -256,7 +256,10 @@ impl Words {
 
     fn lists(&self, state: &str) -> Lists {
         if state == "empty" {
-            return Lists::default();
+            return Lists {
+                club: Some(9),
+                ..Lists::default()
+            };
         }
         let mut mine = self.mine();
         if state == "long" {
@@ -421,7 +424,7 @@ impl Words {
                     ..Part::default()
                 },
                 Part { id: "p2".into(), kind: "file".into(), file: "f".into(), of: Some(file("Shot list.pdf", 180_000)), ..Part::default() },
-                Part { id: "p3".into(), kind: "pictures".into(), album: "a".into(), name: self.n("Roboko 2026 album", "Album Roboko 2026", "ألبوم Roboko 2026"), ..Part::default() },
+                Part { id: "p3".into(), kind: "pictures".into(), album: "a".into(), name: self.n("Roboko 2026 album", "Album Roboko 2026", "ألبوم Roboko 2026"), pictures: Some(58), ..Part::default() },
             ],
             shown: true,
             opened_on: "2026-12-08".into(),
@@ -697,6 +700,11 @@ pub fn TasksPreview(#[prop(into)] state: String) -> impl IntoView {
             })
             .to_vec(),
         );
+        talk.picker.ticked.set(vec![wameedh_supa::contacts::Reader {
+            id: "r".into(),
+            name: w.n("Rami Ziani", "Rami Ziani", "رامي زياني"),
+            ..Default::default()
+        }]);
     }
     let form = Form::new();
     if let Some(s) = &form_state {

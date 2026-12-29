@@ -146,7 +146,7 @@ fn TicketRow(
                 {(due_line.is_some() || fresh.is_some() || done).then(|| view! {
                     <span class="tkt-marks t-caption">
                         {due_line.map(|(line, late)| view! {
-                            <span class="tkt-mark">{late.then(|| view! { <IconView icon=Icon::Alert size=14 /> })}{line}</span>
+                            <span class="tkt-mark" class:tkt-late=late>{late.then(|| view! { <IconView icon=Icon::Alert size=14 /> })}{line}</span>
                         })}
                         {done.then(|| view! { <span class="tkt-mark">{t(lang, "tkt-done", None)}</span> })}
                         {fresh.map(|f| view! { <span class="tkt-mark tkt-fresh">{f}</span> })}
@@ -249,7 +249,7 @@ pub fn Tickets(
     let empty = move |title: &'static str, body: &'static str, add: bool| {
         let action = add.then(|| {
             let b = move || {
-                view! { <Button label=tr("tkt-add") disabled=offline on_click=acts.add /> }
+                view! { <Button label=tr("tkt-add") kind=ButtonKind::Secondary disabled=offline on_click=acts.add /> }
                     .into_any()
             };
             Box::new(b) as Children
@@ -268,7 +268,7 @@ pub fn Tickets(
         let lang = ui.lang.get();
         let from =
             p.by.as_ref()
-                .map_or_else(|| t(lang, "of-club", None), |b| b.name.clone());
+                .map_or_else(|| t(lang, "app-name", None), |b| b.name.clone());
         let to = (p.workshop.clone(), p.part.clone());
         view! {
             <li>

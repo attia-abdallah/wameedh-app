@@ -40,6 +40,14 @@ fn kind_key(kind: &str) -> String {
     format!("tkt-part-{kind}")
 }
 
+/// Over the part itself: "File", where the list to add from says "A file" (288:34334).
+fn head_key(kind: &str) -> String {
+    match kind {
+        "date" | "file" | "link" | "person" => format!("tkt-head-{kind}"),
+        _ => kind_key(kind),
+    }
+}
+
 /// A line of a checklist or of the choices.
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Line {
@@ -132,7 +140,7 @@ impl Form {
             about: RwSignal::new(String::new()),
             about_was: RwSignal::new(None),
             shown: RwSignal::new(true),
-            follow: RwSignal::new(true),
+            follow: RwSignal::new(false),
             tried: RwSignal::new(false),
             saving: RwSignal::new(false),
             failed: RwSignal::new(None),
@@ -203,7 +211,7 @@ impl Form {
         }
         self.about_was.set(None);
         self.shown.set(true);
-        self.follow.set(true);
+        self.follow.set(false);
         for s in [
             self.dated,
             self.tried,
@@ -774,7 +782,7 @@ pub fn TicketForm(
         });
     };
     let piece = move |p: Piece| {
-        let kind = Signal::derive(move || t(ui.lang.get(), &kind_key(p.kind), None));
+        let kind = Signal::derive(move || t(ui.lang.get(), &head_key(p.kind), None));
         let field = match p.kind {
             "text" => view! { <TextArea label=tr("tkt-form-text") value=p.value /> }.into_any(),
             "date" => {
@@ -976,8 +984,9 @@ pub fn TicketForm(
     });
     view! {
         <div class="ct-form tkt-form" class:ct-form-phone=phone node_ref=root>
-            <h2 class=if phone { "t-title" } else { "t-title ct-form-title" }>{heading}</h2>
+            // What went wrong comes first (288:34762).
             {message}
+            <h2 class=if phone { "t-title" } else { "t-title ct-form-title" }>{heading}</h2>
             <div class="tkt-to">
                 <div class="menu-anchor menu-anchor-wide">
                     <PickBox label=tr("tkt-form-to-must") shown=to_shown on_click=Callback::new(move |_| choose_person(None)) />

@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(71);
+select plan(73);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
 select ('00000000-0000-7000-8000-0000000991' || n)::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated',
@@ -157,6 +157,23 @@ select lives_ok(format($$ select public.save_ticket_rules(array['%s']::uuid[], '
 select is(jsonb_array_length(public.ticket_rules() -> 'rules'), 2, 'and only these are left');
 select pg_temp.i_am('05');
 select is(public.ticket_targets() ->> 'person', 'true', 'at once');
+reset role;
+
+-- An album in a ticket says how many of its pictures the reader sees, not how many there are.
+insert into public.person_powers (person, power, can_view, can_edit) values (pg_temp.id('02'), 'pictures', true, true);
+insert into public.files (id, drive_id, name, mime, size, purpose) values
+  (pg_temp.id('a1'), 'drive-99a1', '1.jpg', 'image/jpeg', 10, 'media'), (pg_temp.id('a2'), 'drive-99a2', '2.jpg', 'image/jpeg', 10, 'media');
+insert into public.media_albums (id, kind, name, day) values (pg_temp.id('b1'), 'event', 'Roboko', '2026-12-01');
+insert into public.media_items (album, file, kind, shared_with, rating) values
+  (pg_temp.id('b1'), pg_temp.id('a1'), 'picture', 'album', 'A'), (pg_temp.id('b1'), pg_temp.id('a2'), 'picture', 'media', 'A');
+set local role authenticated;
+select pg_temp.i_am('02');
+insert into pg_temp.made select 'album', public.save_task(jsonb_build_object('title', 'Captions', 'shown', false, 'to', jsonb_build_array(jsonb_build_object('person', pg_temp.id('02'))),
+  'parts', jsonb_build_array(jsonb_build_object('id', 'a', 'kind', 'pictures', 'album', pg_temp.id('b1'), 'name', 'Roboko'))));
+select is(public.task_page(pg_temp.it('album')) #>> '{parts,0,pictures}', '2', 'the media team sees both');
+select public.task_add_people(pg_temp.it('album'), array[pg_temp.id('01')]);
+select pg_temp.i_am('01');
+select is(public.task_page(pg_temp.it('album')) #>> '{parts,0,pictures}', '1', 'another only the one shared with everyone');
 reset role;
 
 select * from finish();

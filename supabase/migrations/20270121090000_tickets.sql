@@ -433,7 +433,12 @@ begin
   return app.task_row(me, t) || jsonb_strip_nulls(jsonb_build_object(
     'body', t.body,
     -- A file with its name and size; one whose file is gone isn't shown.
-    'parts', (select coalesce(jsonb_agg(case when p.v ->> 'kind' = 'file' then p.v || jsonb_build_object('of', app.task_file((p.v ->> 'file')::uuid)) else p.v end order by p.n), '[]'::jsonb)
+    -- An album with how many of its pictures the reader sees.
+    'parts', (select coalesce(jsonb_agg(p.v || case p.v ->> 'kind'
+                       when 'file' then jsonb_build_object('of', app.task_file((p.v ->> 'file')::uuid))
+                       when 'pictures' then jsonb_build_object('pictures', (select count(*) from public.media_items i
+                         where i.album::text = p.v ->> 'album' and i.kind = 'picture' and not i.hidden and app.sees_media(me, i)))
+                       else '{}'::jsonb end order by p.n), '[]'::jsonb)
                 from jsonb_array_elements(t.parts) with ordinality as p (v, n)
                where p.v ->> 'kind' <> 'file' or app.task_file((p.v ->> 'file')::uuid) is not null),
     -- A contact is named to everyone on it; `closed` when the reader can't open it.

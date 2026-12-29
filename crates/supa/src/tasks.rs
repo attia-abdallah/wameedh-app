@@ -108,6 +108,9 @@ pub struct Part {
     pub file: String,
     #[serde(skip_serializing)]
     pub of: Option<TaskFile>,
+    /// How many pictures of the album the reader sees.
+    #[serde(skip_serializing)]
+    pub pictures: Option<u32>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]

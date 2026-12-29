@@ -76,7 +76,7 @@ pub fn opener(lang: Lang, r: &Row) -> String {
     match (&r.from, &r.by) {
         (Some(name), _) => name.clone(),
         (None, Some(by)) => by.name.clone(),
-        (None, None) => t(lang, "of-club", None),
+        (None, None) => t(lang, "app-name", None),
     }
 }
 
