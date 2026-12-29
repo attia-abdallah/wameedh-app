@@ -79,6 +79,7 @@ Everything you said while something else was being built. The long version of ea
 
 | Your idea | When | Where it stands |
 |---|---|---|
+| A person’s name opens their profile, and an item’s name opens the item, wherever they show; back returns where you were | 29 Dec | noted, after the plan. Details in "Your ideas: the details" |
 | Timetables: upload a file that fills a whole schedule, with an empty CSV to download and fill | 29 Dec | noted, after the plan. Details in "Your ideas: the details" |
 | Timetables: add your own fields to an event (the teacher's name...), for a person, a group or a title | 29 Dec | noted, after the plan. Same place |
 | Who’s free: "X isn't a priority", so people with a lecture still show as free, with what they'd miss | 29 Dec | noted, after the plan. Same place |
@@ -1065,6 +1066,14 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 - **Group:** Me and People show "L3, group 2", but no profile question asks for the group yet (level exists). Add a "Group" question to the default profile questions (P0.40, admin-editable)? My recommendation: yes, after Level.
 
 # 4. Your ideas: the details
+
+## Names that open what they name (you, 29 Dec)
+You: "where ever name of someone show up if i click on it it opens there profil (ability to go back is kept), wherever i have a component name i click on it it opens that compoenent".
+- **A person's name** opens their profile from every page: applications, groups, check-in, who's coming, the workshop team, loans, pictures, activity, certificates, Who's free, contacts. A name with an account opens it; a borrower or instructor without one stays plain text.
+- **An item's name** opens the item: in a loan (done since 26 Dec), the history, a take back, a write off, a receipt on screen, search.
+- **Back returns exactly where you were:** the same page, list, filter and place in it.
+- **My choices:** in a list where a click already does something (tick, open the application), the row keeps doing that, and the name inside the open page is what opens the profile, so nobody leaves a list by accident. Names look like names, underlined only under the pointer. What you see on the profile still follows your powers.
+- **How:** one shared "name" piece used everywhere, and a check in the click test that every name shown opens something, so new pages get it by themselves.
 
 ## Timetables and Who's free: files, own fields, what can be missed (you, 29 Dec)
 **Find a time stays as it is.** You: "i had not tried it correctly now i find its a peak feature". You asked to remove a note calling it redundant: no such note was in this file.
