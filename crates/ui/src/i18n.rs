@@ -35,7 +35,27 @@ pub fn t(lang: Lang, id: &str, args: Option<&FluentArgs>) -> String {
     BUNDLES.with(|b| {
         let mut map = b.borrow_mut();
         let bundle = map.entry(lang).or_insert_with(|| build(lang));
-        wameedh_words::message(bundle, lang, id, args)
+        whole_code(wameedh_words::message(bundle, lang, id, args))
+    })
+}
+
+/// An error code stays on one line: "D-503" never ends a line at its hyphen. The word
+/// joiner after the hyphen has no width.
+fn whole_code(text: String) -> String {
+    let codes: Vec<String> = text
+        .split('\u{2068}')
+        .filter_map(|part| part.split('\u{2069}').next())
+        .filter(|code| {
+            let b = code.as_bytes();
+            b.len() == 5
+                && b[0].is_ascii_uppercase()
+                && b[1] == b'-'
+                && b[2..].iter().all(u8::is_ascii_digit)
+        })
+        .map(str::to_string)
+        .collect();
+    codes.iter().fold(text, |text, code| {
+        text.replace(code.as_str(), &code.replace('-', "-\u{2060}"))
     })
 }
 
@@ -63,6 +83,17 @@ impl Sentences for [String] {
 mod tests {
     use super::*;
     use std::collections::BTreeSet;
+
+    #[test]
+    fn an_error_code_never_breaks() {
+        assert_eq!(
+            whole_code("Error \u{2068}D-503\u{2069}".into()),
+            "Error \u{2068}D-\u{2060}503\u{2069}"
+        );
+        // A member's or a certificate's code is copied and typed: it stays as it is.
+        let code = "\u{2068}W-2026-0142\u{2069}, \u{2068}W-0142\u{2069}";
+        assert_eq!(whole_code(code.into()), code);
+    }
 
     fn ids(src: &str) -> BTreeSet<String> {
         let res = FluentResource::try_new(src.to_string()).expect("parses");

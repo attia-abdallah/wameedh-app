@@ -402,7 +402,7 @@ pub fn WithdrawSheet(form: WithdrawForm, on_withdraw: Callback<()>) -> impl Into
         }
     });
     view! {
-        <Sheet open=form.open title=title form=true
+        <Sheet open=form.open title=title form=true confirm_dialog=true
             actions=Box::new(move || view! {
                 <div class="close-actions">
                     <Button label=tr("profile-cancel") kind=ButtonKind::Quiet on_click=Callback::new(move |()| form.open.set(false)) />
