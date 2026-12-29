@@ -458,7 +458,7 @@ mod tests {
             Place::Applications(id()),
             Place::Results(id()),
             Place::Groups(id()),
-            Place::Tasks(id()),
+            Place::WorkshopTasks(id()),
             Place::HandIns(id(), id()),
             Place::CheckIn(id()),
             Place::Scan(id()),
