@@ -11,8 +11,8 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 **Everything left before that point, in order** (30 Dec, the screen map against the ledger; `CLAUDE.md`'s order: finish 4, then 7, 3, 8, then what is left of 2 and 9):
 1. What the check page shows (P4.08), a certificate for a whole team, the parts written in Create, the four powers.
 2. Feedback (P4.11, P4.12) and its form before the reveal.
-4. Meetings (P7.14; its database is in `docs/drafts/`), then what tickets left out.
-5. Phase 8: badges and stars (P8.01), inactive and active again (P8.02, P8.03), the reliability record (P8.04), the year recap (P8.05, P8.06, P8.09, P8.11), Alumni's page (P8.08).
+3. Meetings (P7.14; its database is in `docs/drafts/`), then what tickets left out.
+4. Phase 8: badges and stars (P8.01), inactive and active again (P8.02, P8.03), the reliability record (P8.04), the year recap (P8.05, P8.06, P8.09, P8.11), Alumni's page (P8.08).
 5. Telegram: linking (P2.16) and groups (P2.21); the notifications' Android side (P2.15).
 6. The additions still to draw in Figma, French and Frostlight once per phase.
 
