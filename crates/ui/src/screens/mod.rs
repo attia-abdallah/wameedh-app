@@ -16,6 +16,7 @@ pub mod certificate_design;
 pub mod certificate_designs;
 pub mod certificate_forms;
 pub mod certificate_paper;
+pub mod certificate_reveal;
 pub mod certificate_sheet;
 pub mod certificates_confirm;
 #[cfg(debug_assertions)]

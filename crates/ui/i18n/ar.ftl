@@ -4269,6 +4269,8 @@ cc-role-other = صفة أخرى
 
 # P4.06 My certificates, P4.07 The check page
 inbox-open-certificate = فتح الشهادة
+mc-yours = شهادتك
+mc-share-link = مشاركة الرابط
 mc-copy = نسخ رابط التحقق
 mc-copied = نُسخ الرابط. من يفتحه يرى أن الشهادة من وميض.
 mc-share = مشاركة رابط التحقق

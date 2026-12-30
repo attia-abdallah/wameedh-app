@@ -8,6 +8,7 @@ use wameedh_supa::given::MyCertificate;
 use wameedh_words::certificate::check_link;
 
 use super::certificate_paper::{CertificatePaper, Pictures};
+use super::certificate_reveal::Flash;
 use super::contacts::not_loaded;
 use super::shell::{Inspector, on_empty};
 use crate::app::Ui;
@@ -38,6 +39,9 @@ pub struct Look {
     pub failed: RwSignal<Option<String>>,
     pub copied: RwSignal<bool>,
     pub pictures: Pictures,
+    /// The one being revealed (P4.05), and whether its light has gone by.
+    pub reveal: RwSignal<Option<String>>,
+    pub lit: RwSignal<bool>,
 }
 
 impl Look {
@@ -48,12 +52,15 @@ impl Look {
             failed: RwSignal::new(None),
             copied: RwSignal::new(false),
             pictures: RwSignal::new(Default::default()),
+            reveal: RwSignal::new(None),
+            lit: RwSignal::new(false),
         }
     }
 
     pub fn pick(&self, id: Option<String>) {
         self.failed.set(None);
         self.copied.set(false);
+        self.reveal.set(None);
         self.picked.set(id);
     }
 }
@@ -62,6 +69,8 @@ impl Look {
 pub struct Acts {
     pub on_pdf: Callback<String>,
     pub on_picture: Callback<(String, String)>,
+    /// Shown for the first time.
+    pub on_opened: Callback<String>,
     pub on_retry: Callback<()>,
     pub on_back: Callback<()>,
 }
@@ -92,6 +101,20 @@ pub fn MyCertificates(
                 .cloned()
         })
     });
+    // The first time one is opened it is revealed, whichever way it was opened. Offline it
+    // waits: its picture couldn't show, nor the server know.
+    Effect::new(move |_| {
+        if offline.get() {
+            return;
+        }
+        if let Some(c) = open.get().filter(|c| c.new)
+            && look.reveal.with_untracked(|r| r.as_ref() != Some(&c.id))
+        {
+            look.lit.set(false);
+            look.reveal.set(Some(c.id.clone()));
+            acts.on_opened.run(c.id);
+        }
+    });
     let copy = move |code: String| {
         Callback::new(move |()| {
             let _ = window()
@@ -102,7 +125,7 @@ pub fn MyCertificates(
         })
     };
     let share = move |code: String| {
-        Callback::new(move |_| {
+        Callback::new(move |()| {
             let nav = window().navigator();
             if js_sys::Reflect::has(&nav, &"share".into()).unwrap_or(false) {
                 let data = web_sys::ShareData::new();
@@ -170,6 +193,40 @@ pub fn MyCertificates(
             </div>
         }
     };
+    let reveal = move |c: MyCertificate| {
+        let id = c.id.clone();
+        let link = share(c.code.clone());
+        let about = {
+            let about = c.now.about.clone();
+            let when = c.now.month.clone();
+            move || {
+                let lang = ui.lang.get();
+                super::contacts::joined(lang, &[Some(&about), Some(&month(lang, &when))])
+            }
+        };
+        let buttons = view! {
+            <Button label=tr("mc-share-link") kind=ButtonKind::Secondary on_click=Callback::new(move |()| link.run(())) />
+            <Button label=tr("cc-pdf") busy=look.saving disabled=offline on_click=Callback::new(move |()| acts.on_pdf.run(id.clone())) />
+        };
+        view! {
+            <div class="ct mc reveal" class:ct-phone=phone class:pc-main=!phone>
+                <div class="auth-nav give-nav ct-nav">
+                    <IconButton icon=Icon::Back label=tr("go-back") on_click=Callback::new(move |_| look.reveal.set(None)) />
+                </div>
+                <div class="ct-page">
+                    <p class="mc-month t-label-regular" dir="auto">{about}</p>
+                    <h1 class="t-large-title">{tr("mc-yours")}</h1>
+                    {notes(&c)}
+                    {paper(&c)}
+                    <div class=if phone { "ct-form-bar apl-bar" } else { "apl-actions" }>{buttons}</div>
+                </div>
+            </div>
+        }
+    };
+    let revealed = Memo::new(move |_| {
+        let id = look.reveal.get()?;
+        all.with(|l| l.iter().find(|c| c.id == id).cloned())
+    });
     let list = move || match state.get() {
         Load::Loading => view! {
             <ListCard>{(0..2).map(|_| view! { <SkeletonRow /> }).collect_view()}</ListCard>
@@ -198,74 +255,84 @@ pub fn MyCertificates(
         }
     };
 
-    if phone {
-        return view! {
-            <div class="ct ct-phone mc">
-                {move || match open.get() {
-                    Some(c) => {
-                        let alone = all.with_untracked(|l| l.len() == 1);
-                        let back = Callback::new(move |_| if alone { acts.on_back.run(()) } else { look.pick(None) });
-                        view! {
+    let usual = move || {
+        if phone {
+            return view! {
+                <div class="ct ct-phone mc">
+                    {move || match open.get() {
+                        Some(c) => {
+                            let alone = all.with_untracked(|l| l.len() == 1);
+                            let back = Callback::new(move |_| if alone { acts.on_back.run(()) } else { look.pick(None) });
+                            view! {
+                                <div class="auth-nav give-nav ct-nav">
+                                    <IconButton icon=Icon::Back label=tr("go-back") on_click=back />
+                                    <span class="ct-nav-end"><IconButton icon=Icon::Share label=tr("mc-share") on_click={ let share = share(c.code.clone()); Callback::new(move |_| share.run(())) } /></span>
+                                </div>
+                                <div class="ct-page">
+                                    <p class="mc-month t-label-regular">{month(ui.lang.get(), &c.now.month)}</p>
+                                    <h1 class="t-large-title" dir="auto">{c.now.about.clone()}</h1>
+                                    {notes(&c)}
+                                    {paper(&c)}
+                                    {shows()}
+                                    <div class="ct-form-bar apl-bar">{buttons(&c)}</div>
+                                </div>
+                            }
+                            .into_any()
+                        }
+                        None => view! {
                             <div class="auth-nav give-nav ct-nav">
-                                <IconButton icon=Icon::Back label=tr("go-back") on_click=back />
-                                <span class="ct-nav-end"><IconButton icon=Icon::Share label=tr("mc-share") on_click=share(c.code.clone()) /></span>
+                                <IconButton icon=Icon::Back label=tr("go-back") on_click=Callback::new(move |_| acts.on_back.run(())) />
                             </div>
                             <div class="ct-page">
-                                <p class="mc-month t-label-regular">{month(ui.lang.get(), &c.now.month)}</p>
-                                <h1 class="t-large-title" dir="auto">{c.now.about.clone()}</h1>
-                                {notes(&c)}
-                                {paper(&c)}
-                                {shows()}
-                                <div class="ct-form-bar apl-bar">{buttons(&c)}</div>
+                                <h1 class="t-large-title">{tr("me-certificates")}</h1>
+                                {move || offline.get().then(|| message("", Icon::Offline, t(ui.lang.get(), "mc-offline", None)))}
+                                {list}
                             </div>
                         }
-                        .into_any()
+                        .into_any(),
+                    }}
+                </div>
+            }
+            .into_any();
+        }
+        view! {
+            <div class="ct mc pc-main" on:click=move |ev| if on_empty(&ev) { look.pick(None) }>
+                <section class="list-pane ct-list mc-list">
+                    <div class="apl-top">
+                        <IconButton icon=Icon::Back label=tr("go-back") on_click=Callback::new(move |_| acts.on_back.run(())) />
+                        <h1 class="t-large-title">{tr("me-certificates")}</h1>
+                    </div>
+                    {list}
+                </section>
+                {move || {
+                    if matches!(state.get(), Load::Loading) {
+                        return Some(view! { <Inspector><div class="ct-pane"><SkeletonCard /></div></Inspector> }.into_any());
                     }
-                    None => view! {
-                        <div class="auth-nav give-nav ct-nav">
-                            <IconButton icon=Icon::Back label=tr("go-back") on_click=Callback::new(move |_| acts.on_back.run(())) />
-                        </div>
-                        <div class="ct-page">
-                            <h1 class="t-large-title">{tr("me-certificates")}</h1>
-                            {move || offline.get().then(|| message("", Icon::Offline, t(ui.lang.get(), "mc-offline", None)))}
-                            {list}
-                        </div>
-                    }
-                    .into_any(),
+                    let c = open.get()?;
+                    Some(view! {
+                        <Inspector>
+                            <div class="ct-pane mc-pane">
+                                <h2 class="t-title" dir="auto">{c.now.about.clone()}</h2>
+                                {notes(&c)}
+                                {paper(&c)}
+                                <div class="apl-actions">{buttons(&c)}</div>
+                                {shows()}
+                            </div>
+                        </Inspector>
+                    }.into_any())
                 }}
             </div>
         }
-        .into_any();
+        .into_any()
+    };
+    move || match revealed.get() {
+        Some(_) if !look.lit.get() => {
+            view! { <Flash on_done=Callback::new(move |()| { let _ = look.lit.try_set(true); }) /> }
+                .into_any()
+        }
+        Some(c) => reveal(c).into_any(),
+        None => usual(),
     }
-    view! {
-        <div class="ct mc pc-main" on:click=move |ev| if on_empty(&ev) { look.pick(None) }>
-            <section class="list-pane ct-list mc-list">
-                <div class="apl-top">
-                    <IconButton icon=Icon::Back label=tr("go-back") on_click=Callback::new(move |_| acts.on_back.run(())) />
-                    <h1 class="t-large-title">{tr("me-certificates")}</h1>
-                </div>
-                {list}
-            </section>
-            {move || {
-                if matches!(state.get(), Load::Loading) {
-                    return Some(view! { <Inspector><div class="ct-pane"><SkeletonCard /></div></Inspector> }.into_any());
-                }
-                let c = open.get()?;
-                Some(view! {
-                    <Inspector>
-                        <div class="ct-pane mc-pane">
-                            <h2 class="t-title" dir="auto">{c.now.about.clone()}</h2>
-                            {notes(&c)}
-                            {paper(&c)}
-                            <div class="apl-actions">{buttons(&c)}</div>
-                            {shows()}
-                        </div>
-                    </Inspector>
-                }.into_any())
-            }}
-        </div>
-    }
-    .into_any()
 }
 
 /// `#mc-*`: P4.06 with Figma's two (114:7024, 108:3009).
@@ -288,6 +355,7 @@ pub fn MyCertificatesPreview(state: String) -> impl IntoView {
         },
         on: "2026-12-14".into(),
         updated: None,
+        new: false,
     };
     let mut all = vec![
         one("c1", "W-2026-0142", "Embedded Systems", "2026-12"),
@@ -299,6 +367,11 @@ pub fn MyCertificatesPreview(state: String) -> impl IntoView {
         "notdownloaded" => look.failed.set(Some("F-500".into())),
         "copied" => look.copied.set(true),
         "none" => all.clear(),
+        "flash" | "reveal" | "revealcopied" | "revealoffline" => {
+            look.reveal.set(Some("c1".into()));
+            look.lit.set(state != "flash");
+            look.copied.set(state == "revealcopied");
+        }
         _ => {}
     }
     if !matches!(state.as_str(), "list" | "none") {
@@ -313,10 +386,11 @@ pub fn MyCertificatesPreview(state: String) -> impl IntoView {
     let acts = Acts {
         on_pdf: Callback::new(|_| ()),
         on_picture: Callback::new(|_| ()),
+        on_opened: Callback::new(|_| ()),
         on_retry: nothing,
         on_back: nothing,
     };
-    let offline = Signal::stored(state == "offline");
+    let offline = Signal::stored(state.ends_with("offline"));
     super::door::sample::framed("me", move |phone| {
         view! { <MyCertificates state=now look=look acts=acts offline=offline phone=phone /> }
             .into_any()

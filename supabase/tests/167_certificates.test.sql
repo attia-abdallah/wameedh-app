@@ -1,7 +1,7 @@
 -- pgTAP tests for the certificates (P4.02 to P4.07, P4.09).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(55);
+select plan(59);
 
 -- 1 confirms, 2 only looks, 3 is the app admin, 4 and 5 were accepted, 6 was let in at the door,
 -- 7 teaches, 8 was declined, 9 mentors a team.
@@ -76,6 +76,15 @@ select ok(not pg_temp.c(4) ? 'changed', 'they have this version');
 select pg_temp.me(4);
 select is(jsonb_array_length(public.my_certificates()), 1, 'theirs now');
 select is(public.my_certificates() #>> '{0,now,name}', 'Guest 4', 'with their name');
+select is(public.my_certificates() #>> '{0,new}', 'true', 'to be revealed');
+select set_config('t.mine', public.my_certificates() #>> '{0,id}', true);
+select pg_temp.me(5);
+select lives_ok($$select public.open_certificate(current_setting('t.mine')::uuid)$$, 'someone else opening it changes nothing');
+select pg_temp.me(4);
+select is(public.my_certificates() #>> '{0,new}', 'true', 'still to be revealed');
+select public.open_certificate((public.my_certificates() #>> '{0,id}')::uuid);
+select public.open_certificate((public.my_certificates() #>> '{0,id}')::uuid);
+select is(public.my_certificates() #>> '{0,new}', null, 'revealed once, however often it is opened');
 select is((select count(*)::int from public.inbox_notes where kind = 'certificate'), 1, 'told once');
 select pg_temp.me(5);
 select is(public.my_certificates(), '[]'::jsonb, 'the held one is nowhere');

@@ -12,13 +12,13 @@
 }
 .launch-stage { --k: 1; position: relative; }
 .launch-mark { position: relative; inline-size: 81.6px; block-size: 124.2px; }
-.launch-mark > .mark-base, .launch-mark > .mark-lit {
+:is(.launch-mark, .reveal-mark) > :is(.mark-base, .mark-lit) {
   position: absolute; inset: 0;
   background: currentColor;
   -webkit-mask: url("logo/mark/wameedh-mark-white.svg") center / contain no-repeat;
   mask: url("logo/mark/wameedh-mark-white.svg") center / contain no-repeat;
 }
-.launch-mark > .spark {
+:is(.launch-mark, .reveal-mark) > .spark {
   position: absolute; inset-block-start: 34%; left: 50%;
   inline-size: 18px; block-size: 18px; margin: -9px 0 0 -9px;
   border-radius: 50%;
@@ -3301,6 +3301,15 @@ button.cp-line:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .mc-shows p { margin: 0; }
 .mc-shows p:first-child { color: var(--copy); }
 .mc-shows p:last-child { color: var(--ink); }
+/* P4.05 Reveal: the light alone over the whole window (108:2640, 118 by 180), then the
+   certificate (108:2655; PC 114:8821: one centred column, 720 wide). */
+.reveal-flash { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: var(--page); }
+.reveal-mark { position: relative; inline-size: 118px; block-size: 180px; }
+.reveal.pc-main { display: block; overflow-y: auto; }
+.reveal.pc-main > .ct-nav { position: absolute; }
+.reveal.pc-main > .ct-page { inline-size: min(720px, 100% - 2 * var(--space-32)); margin-inline: auto; padding: 28px 0 var(--space-32); display: flex; flex-direction: column; gap: var(--space-16); }
+.reveal.pc-main .mc-month, .reveal.pc-main h1 { text-align: center; }
+.reveal.pc-main .mc-paper { max-inline-size: none; }
 
 /* P4.07 (104:4623, 113:17699): the lockup, then what the code says; 520 wide on a PC, the
    form and what went wrong in the middle. */

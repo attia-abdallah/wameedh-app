@@ -37,6 +37,8 @@ pub fn start(nav: Nav) -> Section {
     } = nav;
     let state = RwSignal::new(MyCertificatesState::Loading);
     let look = Look::new();
+    // Revealed since the app opened: a list read in between doesn't show them as new.
+    let shown = StoredValue::new(std::collections::HashSet::<String>::new());
     let who = move || {
         account
             .session
@@ -54,6 +56,12 @@ pub fn start(nav: Nav) -> Section {
             if untrack(who).as_ref() != Some(&me) {
                 return;
             }
+            let got = got.map(|mut l| {
+                l.iter_mut()
+                    .filter(|c| shown.with_value(|s| s.contains(&c.id)))
+                    .for_each(|c| c.new = false);
+                l
+            });
             let new = shown_or_kept(got, &format!("wameedh.my-certificates.{me}"));
             let ready = |s: &MyCertificatesState| matches!(s, Load::Ready(_));
             if ready(&new) || !state.with_untracked(ready) {
@@ -123,6 +131,24 @@ pub fn start(nav: Nav) -> Section {
                 pictures.update(|p| {
                     p.insert(key, shown.into());
                 });
+            });
+        }),
+        on_opened: Callback::new(move |id: String| {
+            // Not revealed again, even before the server answers or when it can't be reached.
+            state.update(|s| {
+                if let Load::Ready(l) = s
+                    && let Some(c) = l.iter_mut().find(|c| c.id == id)
+                {
+                    c.new = false;
+                }
+            });
+            shown.update_value(|s| {
+                s.insert(id.clone());
+            });
+            leptos::task::spawn_local(async move {
+                if let Ok((supa, s)) = account.server() {
+                    let _ = supa.open_certificate(&s, &id).await;
+                }
             });
         }),
         on_retry: Callback::new(move |()| {

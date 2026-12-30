@@ -594,6 +594,10 @@ Started 24 Dec. The other rows are listed when their screens start. French and F
 | P4.04 Organisers | whole team, nobody, confirmed | phone, pc | 108:3312; pc 114:8093, 119:21588, 144:27808, 144:28246, 144:28670 | yes | `#cc-organisers`, `-organisersdone`, `-nobody` |
 | P4.06 My certificates | main, offline, updated, loading, downloading, not loaded, none; Me's row | phone, pc | 108:2941, 108:3009, 114:7487, 114:7790, 144:29096, 144:29409, 144:29712, 144:30019; pc 114:7024, 144:30087, 144:30519, 147:171567 | yes | `#mc-*` |
 | P4.06 My certificates | several on a phone, link copied, not downloaded | phone, pc | not drawn | yes | |
+| P4.05 Reveal | the flash, full | phone | 108:2640, 108:2655; ar 145:58800, 114:12687; fr 471:401781, 471:401796 | to compare | `#mc-flash`, `#mc-reveal`. Once per certificate, the first time it is opened; offline it waits |
+| P4.05 Reveal | full | pc | 114:8821; ar 114:12995; fr 471:402081 | to compare | A way back is added: Figma draws none |
+| P4.05 Reveal | link copied | phone, pc | not drawn | to compare | On a PC "Share the link" copies it |
+| P4.05 Reveal | 0 feedback, every state | phone, pc | 316:192590 and the others | no | With Feedback (P4.11, P4.12) |
 | P4.07 Check page | from the club, no such code, withdrawn, type a code, loading, not loaded | phone, pc | 104:4623, 104:4690, 113:17657, 113:17675, 144:30921, 144:31021; pc 113:17699, 467:197, 467:259, 467:317, 467:557, 467:655; ar 120:21227, 120:21401 | yes | `#check-*`, `/verify/<code>` |
 
 ## Phase 5. Media library (Figma page 7:89)

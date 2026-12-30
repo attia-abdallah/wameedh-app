@@ -4222,6 +4222,8 @@ cc-role-other = Autre chose
 
 # P4.06 My certificates, P4.07 The check page
 inbox-open-certificate = Ouvrir le certificat
+mc-yours = Ton certificat
+mc-share-link = Partager le lien
 mc-copy = Copier le lien de vérification
 mc-copied = Lien copié. Toute personne qui l’ouvre voit que le certificat vient de Wameedh.
 mc-share = Partager le lien de vérification

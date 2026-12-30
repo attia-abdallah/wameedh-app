@@ -191,6 +191,8 @@ pub struct MyCertificate {
     pub on: String,
     /// Given again after a fix, that day.
     pub updated: Option<String>,
+    /// Not revealed yet (P4.05).
+    pub new: bool,
 }
 
 /// What the check page says of a code (P4.07).
@@ -294,6 +296,21 @@ impl Supa {
     ) -> Result<Vec<MyCertificate>, ErrorCode> {
         let v = self.rpc(session, "my_certificates", json!({})).await?;
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// It was revealed: never again (P4.05).
+    pub async fn open_certificate(
+        &self,
+        session: &Session,
+        certificate: &str,
+    ) -> Result<(), ErrorCode> {
+        self.rpc(
+            session,
+            "open_certificate",
+            json!({ "certificate": certificate }),
+        )
+        .await
+        .map(|_| ())
     }
 
     /// Its page as a picture, or its PDF.

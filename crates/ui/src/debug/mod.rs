@@ -272,7 +272,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
             <crate::screens::certificates_confirm_sample::Preview state=state />
         });
     }
-    // address: #mc-{full,list,updated,downloading,notdownloaded,copied,none,loading,error,offline}[-ar|-fr][-day][-phone] | P4.06 My certificates | Figma's two (114:7024, 108:3009) | lang day phone
+    // address: #mc-{full,flash,reveal,revealcopied,revealoffline,list,updated,downloading,notdownloaded,copied,none,loading,error,offline}[-ar|-fr][-day][-phone] | P4.06 My certificates, P4.05 Reveal | Figma's two (114:7024, 108:3009), the reveal (108:2640, 108:2655, 114:8821) | lang day phone
     if let Some(state) = asked.state("#mc-", "full") {
         return shown(
             view! { <crate::screens::my_certificates::MyCertificatesPreview state=state /> },
