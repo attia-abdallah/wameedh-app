@@ -4627,3 +4627,67 @@ mw-n-tasks = { $n ->
     [one] 1 task
    *[other] { $n } tasks
 }
+
+## P4.03 Fit the name, P4.09 Edit one certificate
+
+ce-fit = Fit the name
+ce-edit = Edit this certificate
+ce-title = { $name }’s certificate
+ce-only = Only this certificate changes
+ce-name-on = Name on the certificate
+ce-smaller = Smaller
+ce-bigger = Bigger
+ce-two = On two lines
+ce-shrink = Shrink to fit
+ce-two-long = Two lines when long
+ce-shrink-zone = Shrink to fit the zone
+ce-drag-name = Drag the name to move it. Only this certificate changes.
+ce-drag = Drag a zone to move it
+ce-reset = Reset
+ce-for = For { $name } only
+ce-another = Use another design
+ce-by = Uploaded by { $by }
+ce-saved = Saved
+ce-saved-name = Saved. The log keeps the old and the new name
+ce-old-version = Its owner still has the version from before. To give them this one, press Send again beside it
+ce-not-saved = Your changes didn’t save. They’re still here. Try again. Error { $code }
+ce-error = The certificate didn’t load
+
+## P4.10 Every certificate, and Create
+
+ca-tabs = What to show
+ca-tab-all = Certificates
+ca-tab-designs = Designs
+ca-pdfs = Download PDFs
+ca-create = Create a certificate
+ca-create-yes = Create
+ca-from-label = Workshop or event
+ca-search = Search workshops and events
+ca-kind = Kind
+ca-all = All
+ca-attendees = Attendees
+ca-created-kind = Created by hand
+ca-certificate = Certificate
+ca-from = From
+ca-date = Date
+ca-no-event = No event
+ca-no-event-line = Created on their own
+ca-workshop-in = Workshop, { $month }
+ca-none-body = They’re made for everyone when a workshop’s last session ends.
+ca-none-create = They’re made for everyone when a workshop’s last session ends. You can also create one.
+ca-no-match = No certificates match these filters
+ca-no-match-body = { $what } has { $state ->
+    [to-confirm] no certificates to confirm.
+    [held] no held certificates.
+    [confirmed] no confirmed certificates yet.
+    [withdrawn] no withdrawn certificates.
+   *[other] no certificates.
+}
+ca-clear = Clear the filters
+ca-error = Certificates didn’t load
+ca-needs-line = Write the text
+ca-preview = Preview
+ca-back-to-form = Back to the form
+ca-created = Created. { $name } got a note in Inbox; the check page is live
+ca-created-alone = Created. The check page is live. Download the PDF and give it to { $name }
+ca-not-created = The certificate wasn’t created. Your answers are still here. Try again. Error { $code }

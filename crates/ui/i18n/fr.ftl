@@ -4721,3 +4721,67 @@ mw-n-tasks = { $n ->
     [one] { $n } tâche
    *[other] { $n } tâches
 }
+
+## P4.03 Fit the name, P4.09 Edit one certificate
+
+ce-fit = Ajuster le nom
+ce-edit = Modifier ce certificat
+ce-title = Certificat de { $name }
+ce-only = Seul ce certificat change
+ce-name-on = Nom sur le certificat
+ce-smaller = Plus petit
+ce-bigger = Plus grand
+ce-two = Sur deux lignes
+ce-shrink = Réduire si besoin
+ce-two-long = Deux lignes si le nom est long
+ce-shrink-zone = Réduire à la zone
+ce-drag-name = Fais glisser le nom pour le déplacer. Seul ce certificat change.
+ce-drag = Fais glisser une zone pour la déplacer
+ce-reset = Réinitialiser
+ce-for = Pour { $name } seulement
+ce-another = Utiliser un autre modèle
+ce-by = Importé par { $by }
+ce-saved = Enregistré
+ce-saved-name = Enregistré. Le journal garde l’ancien et le nouveau nom
+ce-old-version = Cette personne a encore la version d’avant. Pour lui donner celle-ci, appuie sur Renvoyer à côté du certificat
+ce-not-saved = Tes changements ne sont pas enregistrés. Ils sont toujours là. Réessaie. Erreur { $code }
+ce-error = Le certificat ne s’est pas chargé
+
+## P4.10 Every certificate, and Create
+
+ca-tabs = Quoi afficher
+ca-tab-all = Certificats
+ca-tab-designs = Modèles
+ca-pdfs = Télécharger les PDF
+ca-create = Créer un certificat
+ca-create-yes = Créer
+ca-from-label = Atelier ou événement
+ca-search = Chercher un atelier ou un événement
+ca-kind = Type
+ca-all = Tous
+ca-attendees = Participants
+ca-created-kind = Créés à la main
+ca-certificate = Certificat
+ca-from = Origine
+ca-date = Date
+ca-no-event = Aucun événement
+ca-no-event-line = Créés à part
+ca-workshop-in = Atelier, { $month }
+ca-none-body = Ils sont faits pour tout le monde à la fin de la dernière séance d’un atelier.
+ca-none-create = Ils sont faits pour tout le monde à la fin de la dernière séance d’un atelier. Tu peux aussi en créer un.
+ca-no-match = Aucun certificat ne correspond à ces filtres
+ca-no-match-body = { $what } n’a { $state ->
+    [to-confirm] aucun certificat à confirmer.
+    [held] aucun certificat en attente.
+    [confirmed] pas encore de certificat confirmé.
+    [withdrawn] aucun certificat retiré.
+   *[other] aucun certificat.
+}
+ca-clear = Effacer les filtres
+ca-error = Les certificats ne se sont pas chargés
+ca-needs-line = Écris le texte
+ca-preview = Aperçu
+ca-back-to-form = Retour au formulaire
+ca-created = Créé. { $name } a reçu une note dans Boîte de réception ; la page de vérification est en ligne
+ca-created-alone = Créé. La page de vérification est en ligne. Télécharge le PDF et donne-le à { $name }
+ca-not-created = Le certificat n’a pas été créé. Tes réponses sont toujours là. Réessaie. Erreur { $code }

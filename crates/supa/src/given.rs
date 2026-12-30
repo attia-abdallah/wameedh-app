@@ -171,14 +171,6 @@ impl Certificates {
     }
 }
 
-/// A workshop one can be made for.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct Place {
-    pub id: String,
-    pub name: String,
-}
-
 /// Every certificate the reader may see (P4.10), and what a new one is made from.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -187,7 +179,8 @@ pub struct AllCertificates {
     /// The app admin's alone.
     pub may_withdraw: bool,
     pub certificates: Vec<Certificate>,
-    pub workshops: Vec<Place>,
+    /// Those one can be made for.
+    pub workshops: Vec<ForWorkshop>,
     pub designs: Vec<Design>,
     pub fonts: Vec<Font>,
     pub president: Option<String>,
@@ -205,6 +198,16 @@ pub struct OneCertificate {
     pub now: Shown,
 }
 
+/// What it would be with nothing of its own.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Usual {
+    /// None: the standard one.
+    pub design: Option<String>,
+    /// None: what the design says.
+    pub line: Option<String>,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct OneEditor {
@@ -214,6 +217,7 @@ pub struct OneEditor {
     /// The design it is on; none is the standard one.
     pub design: Option<Design>,
     pub certificate: OneCertificate,
+    pub usual: Usual,
     /// Those it could have instead.
     pub designs: Vec<Design>,
     pub president: Option<String>,
@@ -221,7 +225,7 @@ pub struct OneEditor {
 }
 
 /// One made by hand, for a workshop or for no event (P4.10 Create).
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub struct MadeByHand {
     pub workshop: Option<String>,
     /// None: the standard one.
@@ -233,6 +237,8 @@ pub struct MadeByHand {
     pub email: String,
     pub line: String,
     pub reason: String,
+    /// The standard page itself, for a workshop that has a design of its own.
+    pub layout: Option<Layout>,
 }
 
 /// Someone added by hand (P4.02 Add someone).
@@ -372,7 +378,7 @@ impl Supa {
             .rpc(
                 session,
                 "create_certificate",
-                json!({ "line": new.line, "reason": new.reason, "workshop": new.workshop, "design": new.design,
+                json!({ "line": new.line, "reason": new.reason, "workshop": new.workshop, "design": new.design, "layout": new.layout,
                         "person": new.person, "name": new.name, "student_id": new.student_id, "email": new.email }),
             )
             .await?;

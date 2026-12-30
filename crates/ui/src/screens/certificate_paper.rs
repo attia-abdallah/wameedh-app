@@ -5,8 +5,7 @@ use std::collections::HashMap;
 
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
-use serde_json::Value;
-use wameedh_supa::certificates::{Layout, STANDARD};
+use wameedh_supa::certificates::{Layout, Zone};
 use wameedh_supa::given::Shown;
 
 use crate::app::Ui;
@@ -32,12 +31,23 @@ pub fn picture_key(id: &str, now: &Shown) -> String {
 
 /// The standard page, saying what this person did.
 pub fn layout_of(now: &Shown) -> Layout {
-    let Some(line) = &now.line else {
-        return Layout::standard();
-    };
-    let mut v: Value = serde_json::from_str(STANDARD).unwrap_or_default();
+    match &now.line {
+        Some(line) => saying(&Layout::standard(), line),
+        None => Layout::standard(),
+    }
+}
+
+/// A page with its line saying this, as the server prints it.
+pub fn saying(layout: &Layout, line: &str) -> Layout {
+    let mut v = serde_json::to_value(layout).unwrap_or_default();
     wameedh_words::certificate::say(&mut v, line);
-    serde_json::from_value(v).unwrap_or_default()
+    serde_json::from_value(v).unwrap_or_else(|_| layout.clone())
+}
+
+/// The zone that says what the person did.
+pub fn line_zone(layout: &Layout) -> Option<&Zone> {
+    let v = serde_json::to_value(layout).ok()?;
+    layout.zones.get(wameedh_words::certificate::line_at(&v)?)
 }
 
 pub fn words_of(code: &str, now: &Shown) -> Words {

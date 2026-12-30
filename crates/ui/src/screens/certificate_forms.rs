@@ -4,7 +4,7 @@
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
-use wameedh_supa::given::{Certificates, NewCertificate, Standing};
+use wameedh_supa::given::{Certificates, MadeByHand, NewCertificate, Standing};
 use wameedh_supa::people::FoundPerson;
 
 use crate::app::Ui;
@@ -55,7 +55,7 @@ pub struct AddForm {
     /// The text was changed by hand: it no longer follows the reason.
     apart: RwSignal<bool>,
     /// Add was pressed: what is missing says so.
-    pressed: RwSignal<bool>,
+    pub pressed: RwSignal<bool>,
     pub busy: RwSignal<bool>,
     pub failed: RwSignal<Option<String>>,
 }
@@ -115,7 +115,7 @@ impl AddForm {
         self.open.set(true);
     }
 
-    fn with_account(&self) -> bool {
+    pub fn with_account(&self) -> bool {
         self.account.with(|a| a == "yes")
     }
 
@@ -153,6 +153,54 @@ impl AddForm {
         (m.is_empty() || ok).then_some(m)
     }
 
+    /// The text starts as the reason, and follows it until it is changed itself.
+    pub fn follow(self) {
+        let form = self;
+        Effect::new(move |_| {
+            let reason = form.reason.get();
+            if !form.apart.get_untracked() && form.line.with_untracked(|l| *l != reason) {
+                form.line.set(reason);
+            }
+        });
+        Effect::new(move |_| {
+            let line = form.line.get();
+            if form.open.get_untracked() && form.reason.with_untracked(|r| *r != line) {
+                form.apart.set(true);
+            }
+        });
+    }
+
+    /// One made by hand (P4.10), for this workshop or for no event; none while something is
+    /// missing.
+    pub fn by_hand(&self, workshop: Option<String>, design: Option<String>) -> Option<MadeByHand> {
+        let whose = self.whose();
+        let reason = self.reason.with(|r| r.trim().to_string());
+        let line = self.line.with(|l| l.trim().to_string());
+        if whose.is_empty() || reason.is_empty() || line.is_empty() {
+            return None;
+        }
+        let account = self.with_account();
+        let (number, mail) = if account {
+            Default::default()
+        } else {
+            (self.number()?, self.mail()?)
+        };
+        Some(MadeByHand {
+            workshop,
+            design,
+            person: self
+                .person
+                .with(|p| p.as_ref().map(|p| p.id.clone()))
+                .filter(|_| account),
+            name: if account { String::new() } else { whose },
+            student_id: number,
+            email: mail,
+            line,
+            reason,
+            layout: None,
+        })
+    }
+
     /// What is sent; none while something is missing.
     fn filled(&self) -> Option<NewCertificate> {
         let (whose, role) = (self.whose(), self.role());
@@ -181,27 +229,11 @@ impl AddForm {
     }
 }
 
+/// With an account or without one, and who.
 #[component]
-pub fn AddSheet(
-    form: AddForm,
-    all: Signal<Certificates>,
-    on_add: Callback<NewCertificate>,
-) -> impl IntoView {
+pub fn WhoseFields(form: AddForm) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |key: &'static str| Signal::derive(move || t(ui.lang.get(), key, None));
-    // The text starts as the reason, and follows it until it is changed itself.
-    Effect::new(move |_| {
-        let reason = form.reason.get();
-        if !form.apart.get_untracked() && form.line.with_untracked(|l| *l != reason) {
-            form.line.set(reason);
-        }
-    });
-    Effect::new(move |_| {
-        let line = form.line.get();
-        if form.open.get_untracked() && form.reason.with_untracked(|r| *r != line) {
-            form.apart.set(true);
-        }
-    });
     let accounts = Signal::derive(move || {
         [("yes", "cc-has-account"), ("no", "cc-without-account")]
             .map(|(v, k)| ChoiceOption {
@@ -210,6 +242,59 @@ pub fn AddSheet(
             })
             .to_vec()
     });
+    let wrong = move |bad: Signal<bool>, key: &'static str| {
+        Signal::derive(move || {
+            (form.pressed.get() && bad.get()).then(|| t(ui.lang.get(), key, None))
+        })
+    };
+    let no_name = Signal::derive(move || form.whose().is_empty());
+    let bad_number = Signal::derive(move || form.number().is_none());
+    let bad_mail = Signal::derive(move || form.mail().is_none());
+    let who = move || {
+        if !form.with_account() {
+            return view! {
+                <TextField label=tr("cc-full-name") value=form.name error=wrong(no_name, "cc-needs-name") autocomplete="off" />
+                <TextField label=tr("cc-student-id") value=form.student_id error=wrong(bad_number, "cc-bad-number")
+                    inputmode="numeric" autocomplete="off" />
+                <TextField label=tr("cc-email") value=form.email kind="email" error=wrong(bad_mail, "cc-bad-email") autocomplete="off" />
+            }
+            .into_any();
+        }
+        match form.person.get() {
+            Some(p) => view! {
+                <div class="apl-who">
+                    <span class="row-text">
+                        <span class="t-body-strong">{p.name}</span>
+                        {p.username.map(|u| view! { <span class="row-caption t-label-regular" dir="ltr">{format!("@{u}")}</span> })}
+                    </span>
+                    <Button label=tr("apl-add-other") kind=ButtonKind::Quiet disabled=form.busy
+                        on_click=Callback::new(move |()| form.other_person()) />
+                </div>
+            }
+            .into_any(),
+            None => view! {
+                <PersonSearch finder=form.finder label=tr("apl-add-who") help=tr("np-find-help") free=false open=form.open
+                    on_pick=Callback::new(move |p: FoundPerson| form.person.set(Some(p))) on_enter=Callback::new(|_| ()) />
+                {move || wrong(no_name, "cc-needs-person").get().map(|w| message("form-message-error", Icon::Alert, w))}
+            }
+            .into_any(),
+        }
+    };
+    view! {
+        <ChoiceGroup label=tr("cc-account") options=accounts value=form.account />
+        {who}
+    }
+}
+
+#[component]
+pub fn AddSheet(
+    form: AddForm,
+    all: Signal<Certificates>,
+    on_add: Callback<NewCertificate>,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |key: &'static str| Signal::derive(move || t(ui.lang.get(), key, None));
+    form.follow();
     let roles = Signal::derive(move || {
         let lang = ui.lang.get();
         ROLES
@@ -224,12 +309,9 @@ pub fn AddSheet(
             (form.pressed.get() && bad.get()).then(|| t(ui.lang.get(), key, None))
         })
     };
-    let no_name = Signal::derive(move || form.whose().is_empty());
     let no_role = Signal::derive(move || form.role.with(String::is_empty));
     let no_own = Signal::derive(move || form.own_role.with(|r| r.trim().is_empty()));
     let no_reason = Signal::derive(move || form.reason.with(|r| r.trim().is_empty()));
-    let bad_number = Signal::derive(move || form.number().is_none());
-    let bad_mail = Signal::derive(move || form.mail().is_none());
     // Someone who has one here already gets a second one: said, not refused.
     let already = move || {
         let lang = ui.lang.get();
@@ -277,36 +359,6 @@ pub fn AddSheet(
             on_add.run(new);
         }
     });
-    let who = move || {
-        if !form.with_account() {
-            return view! {
-                <TextField label=tr("cc-full-name") value=form.name error=wrong(no_name, "cc-needs-name") autocomplete="off" />
-                <TextField label=tr("cc-student-id") value=form.student_id error=wrong(bad_number, "cc-bad-number")
-                    inputmode="numeric" autocomplete="off" />
-                <TextField label=tr("cc-email") value=form.email kind="email" error=wrong(bad_mail, "cc-bad-email") autocomplete="off" />
-            }
-            .into_any();
-        }
-        match form.person.get() {
-            Some(p) => view! {
-                <div class="apl-who">
-                    <span class="row-text">
-                        <span class="t-body-strong">{p.name}</span>
-                        {p.username.map(|u| view! { <span class="row-caption t-label-regular" dir="ltr">{format!("@{u}")}</span> })}
-                    </span>
-                    <Button label=tr("apl-add-other") kind=ButtonKind::Quiet disabled=form.busy
-                        on_click=Callback::new(move |()| form.other_person()) />
-                </div>
-            }
-            .into_any(),
-            None => view! {
-                <PersonSearch finder=form.finder label=tr("apl-add-who") help=tr("np-find-help") free=false open=form.open
-                    on_pick=Callback::new(move |p: FoundPerson| form.person.set(Some(p))) on_enter=Callback::new(|_| ()) />
-                {move || wrong(no_name, "cc-needs-person").get().map(|w| message("form-message-error", Icon::Alert, w))}
-            }
-            .into_any(),
-        }
-    };
     view! {
         <Sheet open=form.open title=tr("apl-add") form=true wide=true
             actions=Box::new(move || view! {
@@ -317,8 +369,7 @@ pub fn AddSheet(
             }.into_any())>
             <div class="wp apl-add">
                 {failed}
-                <ChoiceGroup label=tr("cc-account") options=accounts value=form.account />
-                {who}
+                <WhoseFields form=form />
                 {already}
                 <Select label=tr("cc-as") options=roles value=form.role error=wrong(no_role, "cc-needs-role") />
                 <Show when=move || form.role.with(|r| r == "other")>

@@ -57,6 +57,10 @@ begin
     'design', case when shown.id is not null then app.certificate_design_json(shown) end,
     'certificate', jsonb_build_object('id', c.id, 'code', c.code, 'state', c.state, 'own_layout', c.layout is not null, 'own_line', c.line,
       'now', app.certificate_now(c)),
+    -- What it would be with nothing of its own: Reset. One made by hand has only its own words.
+    'usual', jsonb_build_object(
+      'design', (select u.design from public.workshop_certificate_designs u where u.workshop = c.workshop),
+      'line', case c.role when 'attendee' then null when 'special' then c.line else app.certificate_line(c.role, c.about, c.month) end),
     'designs', coalesce((select jsonb_agg(app.certificate_design_json(d) order by lower(d.name), d.id) from public.certificate_designs d), '[]'::jsonb),
     'president', app.certificate_now(c) ->> 'president',
     'fonts', app.certificate_fonts_json()));
@@ -108,7 +112,9 @@ begin
        where wide or c.workshop = any (mine)), '[]'::jsonb),
     -- What one can be made for.
     'workshops', case when edits then coalesce((
-      select jsonb_agg(jsonb_build_object('id', w.id, 'name', w.name) order by app.last_day(w.id) desc nulls last, w.id)
+      select jsonb_agg(jsonb_build_object('id', w.id, 'name', w.name,
+               'month', to_char(coalesce(app.last_day(w.id), (now() at time zone 'Africa/Algiers')::date), 'YYYY-MM'),
+               'design', (select u.design from public.workshop_certificate_designs u where u.workshop = w.id)) order by app.last_day(w.id) desc nulls last, w.id)
         from public.workshops w where w.published_at is not null), '[]'::jsonb) else '[]'::jsonb end,
     'designs', case when edits then coalesce((
       select jsonb_agg(app.certificate_design_json(d) order by lower(d.name), d.id) from public.certificate_designs d), '[]'::jsonb) else '[]'::jsonb end,
@@ -126,7 +132,7 @@ comment on function public.all_certificates() is 'P4.10: every certificate the r
 -- has a page to confirm it on, so it is given at once. `line` is what it says; a certificate
 -- for no event is called by it (`about`), and its role says "special".
 create function public.create_certificate(line text, reason text, workshop uuid default null, design uuid default null,
-  person uuid default null, name text default null, student_id text default null, email text default null)
+  person uuid default null, name text default null, student_id text default null, email text default null, layout jsonb default null)
 returns uuid
 language plpgsql
 volatile
@@ -167,6 +173,12 @@ begin
     if exists (select 1 from public.workshop_certificate_designs u where u.workshop = w.id and u.design = create_certificate.design) then
       zones := null;
     end if;
+  elsif exists (select 1 from public.workshop_certificate_designs u where u.workshop = w.id) then
+    -- The standard page, for one of a workshop that has its own: it has to be written.
+    zones := create_certificate.layout;
+    if zones is not null and not app.is_certificate_layout(zones) then
+      raise exception 'Not a page' using errcode = '22023';
+    end if;
   end if;
   day := coalesce(case when w.id is not null then app.last_day(w.id) end, today);
   insert into public.certificates (code, workshop, person, side, role, name, student_id, email, about, month, line, reason,
@@ -192,7 +204,7 @@ exception
   when check_violation then raise exception 'Not a certificate' using errcode = '22023';
 end;
 $$;
-comment on function public.create_certificate(text, text, uuid, uuid, uuid, text, text, text) is 'P4.10: a certificate made by hand, for a workshop or for no event.';
+comment on function public.create_certificate(text, text, uuid, uuid, uuid, text, text, text, jsonb) is 'P4.10: a certificate made by hand, for a workshop or for no event.';
 
 -- The page, fonts and pictures under a certificate, for whoever confirms them too.
 create or replace function public.certificate_part(viewer uuid, part text, id uuid)
@@ -216,6 +228,6 @@ as $$
 $$;
 
 revoke all on function public.certificate_one(uuid), public.all_certificates(),
-  public.create_certificate(text, text, uuid, uuid, uuid, text, text, text) from public, anon, authenticated, service_role;
+  public.create_certificate(text, text, uuid, uuid, uuid, text, text, text, jsonb) from public, anon, authenticated, service_role;
 grant execute on function public.certificate_one(uuid), public.all_certificates(),
-  public.create_certificate(text, text, uuid, uuid, uuid, text, text, text) to authenticated;
+  public.create_certificate(text, text, uuid, uuid, uuid, text, text, text, jsonb) to authenticated;

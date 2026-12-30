@@ -124,6 +124,11 @@ pub enum Place {
     /// P4.06, and one of them.
     MyCertificates,
     MyCertificate(String),
+    /// P4.10, the designs beside the list.
+    Designs,
+    /// One certificate changed alone: from its workshop's or from the list of all, and
+    /// whether only its name is (P4.03, else P4.09).
+    OneCertificate(Option<String>, String, bool),
     /// What the club has for projects, for members; and where the list is changed.
     Components,
     ComponentsManage,
@@ -228,6 +233,17 @@ impl Place {
             ["workshop-management", w, "email"] => Place::EmailPeople(id(w)?),
             ["workshop-management", w, "certificate"] => Place::CertificateDesign(id(w)?),
             ["workshop-management", w, "certificates"] => Place::Certificates(id(w)?),
+            [
+                "workshop-management",
+                w,
+                "certificates",
+                c,
+                how @ ("name" | "edit"),
+            ] => Place::OneCertificate(Some(id(w)?), id(c)?, *how == "name"),
+            ["certificates", c, how @ ("name" | "edit")] => {
+                Place::OneCertificate(None, id(c)?, *how == "name")
+            }
+            ["certificates", "designs"] => Place::Designs,
             ["certificates", "standard"] => Place::StandardDesign,
             ["certificates", "new"] => Place::NewDesign,
             ["certificates", d] => Place::Design(id(d)?),
@@ -299,6 +315,14 @@ impl Place {
             Place::CertificateDesign(id) => format!("/workshop-management/{id}/certificate"),
             Place::Certificates(id) => format!("/workshop-management/{id}/certificates"),
             Place::Design(id) => format!("/certificates/{id}"),
+            Place::OneCertificate(w, c, fit) => {
+                let how = if *fit { "name" } else { "edit" };
+                match w {
+                    Some(w) => format!("/workshop-management/{w}/certificates/{c}/{how}"),
+                    None => format!("/certificates/{c}/{how}"),
+                }
+            }
+            Place::Designs => "/certificates/designs".into(),
             Place::StandardDesign => "/certificates/standard".into(),
             Place::NewDesign => "/certificates/new".into(),
             Place::WorkshopArchive => "/workshop-management/archive".into(),
@@ -348,7 +372,11 @@ impl Place {
             Place::Person(_) | Place::TicketRules => Some(Tool::People),
             Place::Contact(_) => Some(Tool::Contacts),
             Place::Paper(_) => Some(Tool::OfficialPapers),
-            Place::Design(_) | Place::StandardDesign | Place::NewDesign => Some(Tool::Certificates),
+            Place::Design(_)
+            | Place::StandardDesign
+            | Place::NewDesign
+            | Place::Designs
+            | Place::OneCertificate(None, ..) => Some(Tool::Certificates),
             Place::Draft(_)
             | Place::Managed(_)
             | Place::Applications(_)
@@ -367,6 +395,7 @@ impl Place {
             | Place::EmailPeople(_)
             | Place::CertificateDesign(_)
             | Place::Certificates(_)
+            | Place::OneCertificate(Some(_), ..)
             | Place::WorkshopArchive => Some(Tool::WorkshopManagement),
             Place::Timetable(_) | Place::YearCalendar | Place::WhoIsFree => Some(Tool::Timetables),
             Place::Album(_)
@@ -471,6 +500,9 @@ mod tests {
             Place::EmailPeople(id()),
             Place::CertificateDesign(id()),
             Place::Certificates(id()),
+            Place::OneCertificate(Some(id()), id(), true),
+            Place::OneCertificate(None, id(), false),
+            Place::Designs,
             Place::Design(id()),
             Place::StandardDesign,
             Place::NewDesign,

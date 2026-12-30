@@ -7,7 +7,7 @@ use wameedh_core::ErrorCode;
 use wameedh_supa::given::{Checked, Shown};
 
 use super::certificate_paper::CertificatePaper;
-use super::certificates_confirm::facts;
+use super::certificate_person::facts;
 use super::my_certificates::month;
 use crate::app::Ui;
 use crate::controls::{Button, Lockup, SkeletonRow, TextField};

@@ -339,6 +339,9 @@ pub struct ForWorkshop {
     pub name: String,
     /// "2026-12": the last session's.
     pub month: Option<String>,
+    /// Its own design, where a certificate can be made for it (P4.10).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub design: Option<String>,
 }
 
 /// What the editor opens.

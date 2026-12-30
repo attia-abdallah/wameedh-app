@@ -1,7 +1,7 @@
 -- pgTAP tests for the list of all certificates, one made by hand and one edited alone (P4.03, P4.09, P4.10).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(40);
+select plan(44);
 
 -- 1 has the power for the whole club, 2 for one workshop, 3 only looks at everything, 4 has nothing, 5 gets one.
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
@@ -55,6 +55,16 @@ select is(pg_temp.c('Team Ohm') ->> 'state', 'to_confirm', 'for a workshop it wa
 select is(pg_temp.c('Team Ohm') #>> '{now,month}', '2026-02', 'dated as the workshop');
 select ok(public.workshop_certificates(pg_temp.w(1)) -> 'certificates' @> '[{"now": {"name": "Team Ohm"}}]', 'and shows on its page');
 select is(jsonb_array_length(public.all_certificates() -> 'workshops') >= 2, true, 'the workshops to choose from');
+-- A workshop with a design of its own.
+reset role;
+insert into public.workshop_certificate_designs (workshop, design) values (pg_temp.w(2), '00000000-0000-7000-8000-0000000168d1');
+set local role authenticated;
+select ok(public.all_certificates() -> 'workshops' @> '[{"name": "Robots 168", "design": "00000000-0000-7000-8000-0000000168d1"}]', 'a workshop says which design it has');
+select public.create_certificate('won', 'won', pg_temp.w(2), '00000000-0000-7000-8000-0000000168d1', name => 'On its design');
+select is(pg_temp.c('On its design') ->> 'own_layout', 'false', 'on its workshop''s design it follows it');
+select public.create_certificate('won', 'won', pg_temp.w(2), name => 'On the standard one', layout => '{"zones": [{"id": "name", "kind": "name", "x": 10, "y": 10, "w": 300, "h": 60}, {"id": "mark", "kind": "mark", "x": 10, "y": 90, "w": 60, "h": 90}]}');
+select ok((pg_temp.c('On the standard one') ->> 'own_layout')::boolean and pg_temp.c('On the standard one') #> '{now,design}' is null, 'the standard one can be chosen instead');
+select throws_ok($$select public.create_certificate('won', 'won', pg_temp.w(2), name => 'Bad', layout => '{"zones": 3}')$$, '22023', null, 'a page that is none');
 
 select is(public.certificate_one((pg_temp.c('Guest 5') ->> 'id')::uuid) #>> '{design,name}', 'Contest', 'the editor opens its design');
 select is(public.certificate_one((pg_temp.c('Guest 5') ->> 'id')::uuid) #>> '{certificate,now,name}', 'Guest 5', 'and its name');

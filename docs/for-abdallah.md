@@ -93,6 +93,7 @@ Everything you said while something else was being built. The long version of ea
 | A certificate design in another size than A4, moved and resized on the sheet | 26 Dec | to decide, in part 3; A4 only meanwhile |
 | Certificates: delete any element (name, QR, code, the description, any text), for everyone or for one person only, whose certificate stays theirs | 26 Dec | noted. Details in "Your ideas: the details" |
 | Certificates: make a design with code, with a guide to download and give to an AI | 29 Dec | the code is SVG (decided, 29 Dec). Details in "Your ideas: the details" |
+| Certificates: see them by workshop, event, project and so on, like Media's albums and folders | 30 Dec | noted, after the list being built now. That list has a menu "Workshop or event" that filters it; your idea goes further. Details in "Your ideas: the details" |
 | Public components: choose who sees the list, and a way for members to open it | 29 Dec | noted. Details in "Your ideas: the details" |
 | Anything deleted in the app goes to a "Deleted media" folder on the Drive, and you empty it yourself | 29 Dec | noted. Details in "Your ideas: the details" |
 | Titles: where are Save and Delete? | 29 Dec | checked: they exist, too far down to be seen. Details in "Your ideas: the details" |
@@ -1094,6 +1095,13 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 - **Group:** Me and People show "L3, group 2", but no profile question asks for the group yet (level exists). Add a "Group" question to the default profile questions (P0.40, admin-editable)? My recommendation: yes, after Level.
 
 # 4. Your ideas: the details
+
+## Certificates seen by workshop, event, project and so on (you, 30 Dec): to discuss
+You: "Also in certificates i should be able to see by event / workshop/ project and so on ( kind of the idea of media idk if we did a version proper for workshop) put that in for abdallah".
+- **What there is:** in Workshop management, each workshop has its own page, Certificates to confirm, with only its people. Being built now: the list of every certificate of the club, with a menu "Workshop or event" (searchable), a Kind and a State. Choosing a workshop there also gives the way to its page.
+- **What your idea adds:** opening Certificates on the places first, as Media opens on its albums: one row or picture for each workshop, event, competition or project, with its date, its design and how many are confirmed or waiting, and those made for no event on their own. Pressing one shows its certificates. "All" stays, with the filters.
+- **What it needs:** events and projects aren't in the app yet (phase 6 waits for your OK), so today it could only show workshops and "No event". My idea: draw it in Figma for workshops first, with room for the others, so they join by themselves when they exist.
+- **To choose:** whether Certificates opens on the places or on All.
 
 ## Certificates: a design made with code (you, 29 Dec): SVG decided, the rest to discuss
 You: "maybe we should also be able to create certificates disagn with code? (and u put there a file i can download with doc to give ai when i create the certificates code with ai) idk if html or other cause it should be fully customisable".

@@ -12,11 +12,15 @@ pub mod artwork;
 pub mod attendance;
 pub mod audience;
 pub mod audit;
+pub mod certificate_create;
 pub mod certificate_design;
 pub mod certificate_designs;
 pub mod certificate_forms;
+pub mod certificate_one;
 pub mod certificate_paper;
+pub mod certificate_person;
 pub mod certificate_sheet;
+pub mod certificates_all;
 pub mod certificates_confirm;
 #[cfg(debug_assertions)]
 pub mod certificates_confirm_sample;

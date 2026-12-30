@@ -2786,6 +2786,40 @@ button.lg-line:active { background: var(--raised); }
 [dir="rtl"] :is(.cs-words > span, .cd-of) { text-align: right; }
 .cs-line { color: var(--copy); }
 .cd-phone .cs-picture { inline-size: 96px; }
+/* P4.03 (107:2340) and P4.09 (113:16798): the page 640 or 700 wide, the fields beside it. */
+.ce-wide { inline-size: min(700px, 100%); }
+.ce-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
+.ce-head-pc { max-inline-size: 700px; }
+.ce-head-pc h1 { min-inline-size: 0; overflow-wrap: anywhere; }
+.ce-end { display: flex; align-items: center; gap: var(--space-8); margin-inline-start: auto; }
+.ce-panel { gap: var(--space-12); padding-block-start: var(--space-32); }
+.ce-panel .form-message, .ce .cd-main > .form-message { margin: 0; }
+.ce-switch { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); min-block-size: 48px; }
+.ce-only { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); }
+/* One person's page shows only the frame that is picked, without its handles (113:16798). */
+.cd-quietly { border-color: transparent; }
+.cd-quietly.cd-on { border-color: var(--accent); }
+.cd-quietly .cd-handle { opacity: 0; }
+.ce .cd-main:has(.ct-form-bar) { padding-block-end: calc(96px + env(safe-area-inset-bottom)); }
+
+/* P4.10 (122:19796): every certificate in one table; one picked shows beside it. */
+.ca-main { flex: 1; min-inline-size: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-12); padding: 28px var(--space-32) var(--space-24); }
+.ca-main h1 { margin: 0; }
+.ca-main > .form-message, .ca-page > .form-message { margin: 0; }
+.ca-acts { display: flex; align-items: center; gap: var(--space-8); }
+.ca-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-8); }
+.ca-from { inline-size: 300px; }
+.ca-filter { inline-size: 180px; }
+.ca-tr { grid-template-columns: minmax(0, 204fr) minmax(0, 304fr) minmax(0, 184fr) 94px minmax(90px, 246fr); cursor: pointer; }
+.ca-tr.apl-th { cursor: default; }
+.ca-beside .ca-more { display: none; }
+.ca-beside .ca-tr { grid-template-columns: minmax(0, 200fr) minmax(0, 300fr) 100px; }
+.ca-beside .inspector { flex: none; inline-size: 440px; }
+.ca-form { display: flex; flex-direction: column; gap: var(--space-16); }
+.ca-form[hidden] { display: none; }
+.ca-form > .cd-no-label { display: contents; }
+.ca-page:has(.ct-form-bar) { padding-block-end: calc(96px + env(safe-area-inset-bottom)); }
+
 /* P2.06 Scanner (79:770): the camera edge to edge on a phone, 470 high; on PC 720 by 405 in
    the card's radius (147:17841). Four white corners say where to hold the QR. */
 .sc-phone { padding: 0; gap: 0; }

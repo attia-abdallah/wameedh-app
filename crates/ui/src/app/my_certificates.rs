@@ -91,7 +91,7 @@ pub fn start(nav: Nav) -> Section {
                 Load::Ready(l) => l
                     .iter()
                     .find(|c| c.id == id)
-                    .map(|c| super::confirming::pdf_name(&c.now.name, &c.code)),
+                    .map(|c| super::given::pdf_name(&c.now.name, &c.code)),
                 _ => None,
             });
             let Some(name) = name else { return };
