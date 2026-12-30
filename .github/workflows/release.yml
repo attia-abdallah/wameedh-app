@@ -6,7 +6,8 @@
 #
 # Secrets (pasted by abdallah in GitHub, Settings, Secrets and variables, Actions):
 #   WAMEEDH_SUPABASE_URL, WAMEEDH_SUPABASE_ANON_KEY   public by design, baked into the app
-#   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+#   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD,
+#   FIREBASE_ANDROID (notifications on Android)
 #   VERCEL_TOKEN (the team and project ids are written in the web job)
 name: Release
 
@@ -97,6 +98,11 @@ jobs:
         run: python3 tools/android-icons.py src-tauri/gen/android
       - name: The camera, for the scanner
         run: python3 tools/android-camera.py src-tauri/gen/android
+      # The file Firebase gives (google-services.json), pasted whole as a GitHub secret.
+      - name: Notifications
+        env:
+          FIREBASE_ANDROID: ${{ secrets.FIREBASE_ANDROID }}
+        run: python3 tools/android-notes.py src-tauri/gen/android
       - name: Build the APK (64-bit phones)
         run: cargo tauri android build --apk --target aarch64 --ci
       - name: Sign the APK

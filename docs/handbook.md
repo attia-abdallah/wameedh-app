@@ -62,6 +62,7 @@ Never end the turn only to wait: the rule is in `CLAUDE.md`, "How the work goes"
 - **Two working copies, one build folder:** cargo can take the other copy's compiled crates for this one's, and the errors then name types this branch doesn't have. `tools/check.py` guards against it (`built_from_here`); a cargo command run by hand doesn't.
 - **A page of two columns on PC is `100dvh` high** (`.md`, `.lg`, `.ls-split`), never `100%`: the window has no fixed height, so a long column pushed the whole page down, the sidebar with it. The click test tries each with something long in it.
 - **A text never written shows its own name** ("hi-tab-check"). In a debug build that is an error in the console, and the click test fails.
+- **The Android app is made on GitHub only** (no Android tools on this PC). `cargo tauri android init` generates the project each time, then the `tools/android-*.py` change it: icons, camera, notifications (the Kotlin of `src-tauri/android`). Nothing is edited in `src-tauri/gen`. The job "Android app" of `ci.yml` builds it when `src-tauri`, those tools or a workflow changed; the page speaks to it through `native()` in `crates/ui/src/shared/push.rs`. A command of a plugin of ours is refused until it is named in `src-tauri/build.rs` and allowed in `src-tauri/capabilities`.
 
 ## Figma
 - File `3uarixcxdouE5SGY4vUOf7`. Pages: 7:80 components, 7:81 patterns, 7:84 P0, 7:85 P1, 7:86 P2, 7:87 P3, 7:88 P4, 7:89 P5, 7:90 P6, 7:91 P7, 7:92 P8, 76:202 P9.

@@ -1,6 +1,7 @@
 //! P2.15 This browser's notifications: asking for them, telling the server where to send them
 //! (`register_device`), and stopping them when the account leaves. The service worker
-//! (assets/push.js) shows them. In the Windows and Linux apps, one shows while the app runs.
+//! (assets/push.js) shows them. In the Android app, src-tauri/android does. In the Windows and
+//! Linux apps, one shows while the app runs.
 
 use js_sys::{Promise, Reflect};
 use leptos::prelude::*;
@@ -18,7 +19,7 @@ use super::kept::{keep, kept};
 use crate::screens::shell::is_web;
 use crate::session::Account;
 
-/// What the server was told about this browser.
+/// What the server was told about this browser or phone.
 const KEY: &str = "wameedh.push";
 /// The address an account left behind, for the server to forget.
 const LEFT: &str = "wameedh.push-left";
@@ -44,6 +45,39 @@ fn able() -> bool {
         && has(&w, "Notification")
 }
 
+/// The Android app.
+pub fn phone() -> bool {
+    !is_web()
+        && window()
+            .navigator()
+            .user_agent()
+            .is_ok_and(|a| a.contains("Android"))
+}
+
+/// Asks the app around the page (src-tauri).
+async fn native(command: &str, with: JsValue) -> Result<JsValue, JsValue> {
+    let app = Reflect::get(&window(), &"__TAURI_INTERNALS__".into())?;
+    let invoke: js_sys::Function = Reflect::get(&app, &"invoke".into())?.dyn_into()?;
+    JsFuture::from(
+        invoke
+            .call2(&JsValue::NULL, &command.into(), &with)?
+            .dyn_into::<Promise>()?,
+    )
+    .await
+}
+
+fn field(of: &JsValue, name: &str) -> Option<String> {
+    Reflect::get(of, &name.into()).ok()?.as_string()
+}
+
+/// The note that was pressed on this phone, its session and the answer, once.
+pub async fn pressed_here() -> [Option<String>; 3] {
+    match native("plugin:notes|pressed", JsValue::UNDEFINED).await {
+        Ok(p) => ["note", "session", "answer"].map(|k| field(&p, k)),
+        Err(_) => [None, None, None],
+    }
+}
+
 fn allowed() -> bool {
     able() && web_sys::Notification::permission() == web_sys::NotificationPermission::Granted
 }
@@ -66,9 +100,16 @@ async fn done<T: JsCast>(p: Result<Promise, JsValue>) -> Result<T, JsValue> {
     JsFuture::from(p?).await?.dyn_into()
 }
 
-/// The browser asks its question, once: after an application is sent, and when a switch in
-/// Settings is turned on. A browser that was answered doesn't ask again.
+/// The browser or the phone asks its question, once: after an application is sent, and when a
+/// switch in Settings is turned on. Once answered, it doesn't ask again.
 pub fn ask(account: Account, lang: Lang) {
+    if phone() {
+        leptos::task::spawn_local(async move {
+            let _ = native("plugin:notification|request_permission", JsValue::UNDEFINED).await;
+            renew(account, lang);
+        });
+        return;
+    }
     if !able() || web_sys::Notification::permission() == web_sys::NotificationPermission::Denied {
         return;
     }
@@ -84,6 +125,10 @@ pub fn ask(account: Account, lang: Lang) {
 /// Tells the server where this browser is, when it may show notifications: at the first
 /// time, in another account or language, and once a day, since a browser's address changes.
 pub fn renew(account: Account, lang: Lang) {
+    if phone() {
+        leptos::task::spawn_local(renew_phone(account, lang));
+        return;
+    }
     if !allowed() {
         return;
     }
@@ -120,6 +165,47 @@ pub fn renew(account: Account, lang: Lang) {
     });
 }
 
+/// The phone's address costs nothing to ask, so a new one is told at once.
+async fn renew_phone(account: Account, lang: Lang) {
+    let allowed = native(
+        "plugin:notification|is_permission_granted",
+        JsValue::UNDEFINED,
+    )
+    .await;
+    if !allowed.is_ok_and(|a| a.is_truthy()) {
+        return;
+    }
+    let Ok((supa, s)) = account.server() else {
+        return;
+    };
+    // None: a build without Firebase, or Google can't be reached.
+    let Some(address) = native("plugin:notes|address", JsValue::UNDEFINED)
+        .await
+        .ok()
+        .and_then(|a| field(&a, "address"))
+    else {
+        return;
+    };
+    let told = Told {
+        user: s.user.id.clone(),
+        lang,
+        address,
+        day: today(),
+    };
+    let here = account
+        .session
+        .with_untracked(|n| n.as_ref().is_some_and(|n| n.user.id == s.user.id));
+    if here
+        && kept::<Told>(KEY).is_none_or(|(t, _)| t != told)
+        && supa
+            .register_phone(&s, &told.address, lang.tag())
+            .await
+            .is_ok()
+    {
+        keep(KEY, &told);
+    }
+}
+
 async fn subscribed(key: &str) -> Result<Browser, JsValue> {
     let worker = window().navigator().service_worker();
     let _: web_sys::ServiceWorkerRegistration = done(Ok(worker.register("/push.js"))).await?;
@@ -148,8 +234,14 @@ async fn subscribed(key: &str) -> Result<Browser, JsValue> {
     })
 }
 
-/// Nobody is signed in here any more: this browser stops at once, also without a connection.
+/// Nobody is signed in here any more: this browser or phone stops at once, also without a
+/// connection.
 pub fn leave() {
+    if phone() {
+        leptos::task::spawn_local(async {
+            let _ = native("plugin:notes|leave", JsValue::UNDEFINED).await;
+        });
+    }
     let Some((told, _)) = kept::<Told>(KEY) else {
         return;
     };
@@ -190,12 +282,7 @@ pub fn switch_of(kind: &str) -> Option<&'static str> {
 
 /// In the Windows and Linux apps: a new note as the system's own notification.
 pub fn toast(lang: Lang, note: &Note) {
-    let w = window();
-    let phone = w
-        .navigator()
-        .user_agent()
-        .is_ok_and(|a| a.contains("Android"));
-    if is_web() || phone {
+    if is_web() || phone() {
         return;
     }
     let s = said(lang, note);
@@ -203,19 +290,9 @@ pub fn toast(lang: Lang, note: &Note) {
         "title": short(&s.title, 200),
         "body": short(&plain(&s.body), 400),
     }});
-    let sent = Reflect::get(&w, &"__TAURI_INTERNALS__".into())
-        .and_then(|t| Reflect::get(&t, &"invoke".into()))
-        .and_then(|f| f.dyn_into::<js_sys::Function>())
-        .and_then(|f| {
-            f.call2(
-                &JsValue::NULL,
-                &"plugin:notification|notify".into(),
-                &js_sys::JSON::parse(&what.to_string())?,
-            )
-        });
-    if let Ok(p) = sent.and_then(|p| p.dyn_into::<Promise>()) {
+    if let Ok(what) = js_sys::JSON::parse(&what.to_string()) {
         leptos::task::spawn_local(async move {
-            let _ = JsFuture::from(p).await;
+            let _ = native("plugin:notification|notify", what).await;
         });
     }
 }

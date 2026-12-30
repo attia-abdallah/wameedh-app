@@ -18,6 +18,17 @@ pub fn run() {
     #[cfg(mobile)]
     let builder = builder.plugin(tauri_plugin_barcode_scanner::init());
 
+    // P2.15: src-tauri/android, put into the project by tools/android-notes.py.
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(
+        tauri::plugin::Builder::<tauri::Wry>::new("notes")
+            .setup(|_, api| {
+                api.register_android_plugin("tech.wameedh.app", "NotesPlugin")?;
+                Ok(())
+            })
+            .build(),
+    );
+
     // tools/run-desktop.ps1 (the desktop icon) sets WAMEEDH_FRESH: each opening
     // forgets the language, theme, terms and sign-in, as on a first install. The
     // script runs before the page's own code, once per opening (reloads keep state).

@@ -122,6 +122,59 @@ jobs:
       - name: Tests
         run: cargo test --workspace
 
+  # The Android app, only when its own part changed: what is generated and compiled there is seen
+  # nowhere else before a release. A debug build, unsigned, that nobody gets.
+  android:
+    name: Android app
+    needs: passed
+    if: needs.passed.outputs.already == 'no'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: changed
+        run: |
+          git fetch -q origin main
+          if git diff --quiet "$(git merge-base origin/main HEAD)" -- src-tauri 'tools/android-*' .github/workflows; then
+            echo "Nothing of the Android app changed"; echo "any=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "any=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-java@v6
+        if: steps.changed.outputs.any == 'yes'
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v4
+        if: steps.changed.outputs.any == 'yes'
+      - uses: Swatinem/rust-cache@v2
+        if: steps.changed.outputs.any == 'yes'
+      - uses: taiki-e/install-action@v2
+        if: steps.changed.outputs.any == 'yes'
+        with:
+          tool: tauri-cli
+      - name: Build it
+        if: steps.changed.outputs.any == 'yes'
+        run: |
+          sdkmanager --install "ndk;27.2.12479018" "platforms;android-35" "build-tools;35.0.0"
+          export NDK_HOME="$ANDROID_SDK_ROOT/ndk/27.2.12479018"
+          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android
+          mkdir -p crates/ui/dist && echo '<!doctype html>' > crates/ui/dist/index.html
+          cargo tauri android init --ci
+          python3 tools/android-icons.py src-tauri/gen/android
+          python3 tools/android-camera.py src-tauri/gen/android
+          python3 tools/android-notes.py src-tauri/gen/android
+          # The interface is built and checked in the job "web".
+          cargo tauri android build --apk --target aarch64 --ci --config '{"build":{"beforeBuildCommand":""}}'
+          # What the phone looks for by name is still there after the release build's shrinking.
+          APK=$(find src-tauri/gen/android -name "*-release-unsigned.apk" | head -1)
+          "$ANDROID_SDK_ROOT/build-tools/35.0.0/dexdump" "$APK" > "$RUNNER_TEMP/classes.txt"
+          for name in NotesPlugin NotesService; do
+            grep -q "Class descriptor  : 'Ltech/wameedh/app/$name;'" "$RUNNER_TEMP/classes.txt" \
+              || { echo "::error::$name isn't in the app"; exit 1; }
+          done
+
   server:
     name: Server functions
     needs: passed

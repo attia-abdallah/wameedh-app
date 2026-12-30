@@ -70,6 +70,9 @@ jobs:
       - name: Write in the text editor
         if: matrix.part == 1
         run: node tools/editor.mjs site
+      - name: The Android app's part of the page
+        if: matrix.part == 1
+        run: node tools/walk.mjs site android.json --android --only me --deep 0 --browsers 1
       - uses: actions/upload-artifact@v7
         if: always()
         with:

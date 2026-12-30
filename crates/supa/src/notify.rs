@@ -78,6 +78,22 @@ impl Supa {
         Ok(res.json::<Key>().await.map_err(|_| ErrorCode::D500)?.key)
     }
 
+    /// My notifications come to this phone too (the Android app), in this language.
+    pub async fn register_phone(
+        &self,
+        session: &Session,
+        address: &str,
+        lang: &str,
+    ) -> Result<(), ErrorCode> {
+        self.rpc(
+            session,
+            "register_device",
+            json!({ "kind": "android", "address": address, "lang": lang }),
+        )
+        .await
+        .map(|_| ())
+    }
+
     /// My notifications come to this browser too, in this language.
     pub async fn register_device(
         &self,

@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "android",
+  "description": "This phone's address for notifications, and the one that was pressed (P2.15).",
+  "platforms": ["android"],
+  "windows": ["main"],
+  "permissions": ["notes:default"]
+}

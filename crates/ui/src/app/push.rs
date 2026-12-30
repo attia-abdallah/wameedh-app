@@ -164,6 +164,27 @@ pub fn start(nav: Nav) -> Section {
         }
         pressed.set(Some(p));
     }
+    // In the Android app: pressed while it was closed, then whatever comes or is pressed while
+    // it is open (src-tauri/android/NotesPlugin.kt).
+    if push::phone() {
+        let look = move || {
+            leptos::task::spawn_local(async move {
+                let [note, session, answer] = push::pressed_here().await;
+                if let Some(p) = Pressed::new(note, session, answer) {
+                    pressed.set(Some(p));
+                }
+            });
+        };
+        look();
+        let heard = Closure::<dyn Fn()>::new(move || {
+            came.update(|n| *n += 1);
+            look();
+        });
+        // For as long as the page is.
+        let _ = window()
+            .add_event_listener_with_callback("wameedh-note", heard.as_ref().unchecked_ref());
+        heard.forget();
+    }
     // Pressed, or come, while it is open: the service worker says so.
     let navigator = window().navigator();
     if js_sys::Reflect::has(&navigator, &"serviceWorker".into()).unwrap_or(false) {

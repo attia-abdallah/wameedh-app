@@ -174,7 +174,7 @@ Everything you said while something else was being built. The long version of ea
 - Step 0, the code in the email's subject. 2 minutes.
 - Step 0b, the white code emails. 2 minutes.
 - Step 4, linking GitHub, and step 5, the "Change email address" email.
-- Later, for notifications on Android: one file from Firebase. I'll write the clicks here once that part is built.
+- Step 7, notifications on Android (10 minutes), and step 8, the key that signs the Android app (5 minutes). Both only for the Android app: before its first test build.
 
 Steps 1, 2 and 3 are done: they are in `docs/for-abdallah-done.md`.
 
@@ -193,6 +193,18 @@ Steps 1, 2 and 3 are done: they are in `docs/for-abdallah-done.md`.
    - Add `https://app.wameedh.tech` to Authentication → URL Configuration → Redirect URLs.
 5. **Supabase email template "Change email address"** must show `{{ .Token }}`, the 6-digit code the P0.12 screen asks for.
 6. **Leaked-password protection** (a Supabase advisor warning) is a paid Supabase feature, so it stays off. Nothing to do; noted so the warning doesn't worry you.
+
+7. **Notifications on Android (30 Dec; 10 minutes; free).** The app's part is written and waits for two things from Firebase. Never send me either file.
+   - console.firebase.google.com, with the club's account (wameedhapp@gmail.com): your project, or "Create a project" named Wameedh, without Google Analytics.
+   - In the project: Add app, **Android**. Package name: `tech.wameedh.app`. Register, then "Download google-services.json". Skip the other steps.
+   - Open that file with Notepad and copy it whole. GitHub, the repo wameedh-app, Settings, Secrets and variables, Actions, New repository secret. Name: `FIREBASE_ANDROID`. Paste, Add secret.
+   - Firebase again: the wheel, Project settings, **Service accounts**, "Generate new private key". Open the file, copy it whole. Vercel, the project, Settings, Environment Variables: name `FIREBASE_SERVICE_ACCOUNT`, paste, Production, Save.
+   - Delete both files from your PC, and tell me "firebase done".
+8. **The key that signs the Android app (5 minutes, once for good).** A phone only installs a signed app, and every later version must have the same key: **keep a copy of it and of its password somewhere safe** (losing it means everybody reinstalls).
+   - In Claude Code, type: `! keytool -genkeypair -v -keystore "$HOME/wameedh.jks" -alias wameedh -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Wameedh Scientific Club"`. If it can't ask you for a password there, run the same line in PowerShell. Choose one password.
+   - In PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\wameedh.jks")) | Set-Clipboard`
+   - GitHub, the same Secrets page, four secrets: `ANDROID_KEYSTORE_BASE64` (paste), `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_PASSWORD` (the same password), `ANDROID_KEY_ALIAS` (`wameedh`).
+   - Tell me "key done": I make the first Android test build for your phone.
 
 # 1. To try
 

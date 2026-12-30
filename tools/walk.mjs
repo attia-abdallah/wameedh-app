@@ -14,6 +14,8 @@
 // it had, or asks the server something ANSWERS has no sample for; each is listed. Pages that
 // don't settle or lose a button are taken again on a quiet machine first; an error counts even
 // if it comes once.
+// --android stands in for the Android app around the page (src-tauri/android): the page has to give
+// the server the phone's address, and open the note that was pressed with its answer (P2.15).
 // --part takes one share of the buttons: the full test runs as many parts at the same time
 // (.github/workflows/clicks.yml). Every part opens every address, so all share them alike.
 import { spawn } from 'node:child_process';
@@ -26,6 +28,7 @@ const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args.splice(i, 2)[1]; };
 const like = opt('--like'), deep = +opt('--deep', 3), most = +opt('--most', 1500);
 const only = opt('--only')?.split(','), few = +opt('--browsers', 0);
+const android = args.includes('--android') && !!args.splice(args.indexOf('--android'), 1);
 const [share, shares] = (opt('--part') ?? '1/1').split('/').map(Number);
 const [site, out] = args;
 
@@ -129,7 +132,7 @@ const ANSWERS = {
   workshop_people: { id: 'w1', name: w.name, may_edit: true, groups: [{ id: 'ga', name: 'A', room: 'A103', seats: 2, instructors: ['Rayan Haddad'] }, { id: 'gb', name: 'B', seats: 2 }],
     teams: [{ id: 'ta', grp: 'ga', people: 2, mentor: { id: 'u2', name: 'Amina Belkacem' } }],
     people: [{ id: 'ap3', person: 'u4', name: 'Walid Amrani', level: 'L2', grp: 'ga', grp_locked: true, team: 'ta' }, { id: 'ap4', person: 'u5', name: 'Lina Haddad', level: 'L1', class: '2' }] },
-  my_code: 'W-0142.s3cret', my_notify_off: ['reminders'], set_notify: null, without_push: 2, register_device: null, forget_device: null,
+  my_code: 'W-0142.s3cret', my_notify_off: ['reminders'], set_notify: null, without_push: 2, register_device: null, forget_device: null, answer_reminder: null,
   door_workshops: [{ id: 'w1', name: w.name, day: '2026-12-07', starts: '09:00', room: 'A103', n: 1 }],
   workshop_door: { id: 'w1', name: w.name, may_edit: true, today: '2026-12-07', groups: [{ id: 'ga', name: 'A', room: 'A103', seats: 2 }, { id: 'gb', name: 'B', seats: 2 }],
     sessions: [{ id: 's1', title: 'First steps', day: '2026-12-07', starts: '09:00', ends: '18:00', room: 'A103' }, { id: 's2', day: '2026-12-15', starts: '14:00', ends: '16:00' }],
@@ -341,6 +344,15 @@ const PAGE = `(() => { const A = ${JSON.stringify(ANSWERS)}; const at = new Date
   const s = document.createElement('style'); s.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}';
   document.addEventListener('DOMContentLoaded', () => document.head.append(s)); })()`;
 
+const ANDROID = `(() => { const ua = navigator.userAgent + ' Android 16';
+  Object.defineProperty(navigator, 'userAgent', { get: () => ua });
+  let pressed = { note: 'n1', session: 's1', answer: 'yes' };
+  window.__TAURI_INTERNALS__ = { invoke: async (what) => { __asked.push('APP ' + what);
+    if (what === 'plugin:notification|is_permission_granted') return true;
+    if (what === 'plugin:notes|address') return { address: 'the-address-of-this-phone' };
+    if (what === 'plugin:notes|pressed') { const p = pressed; pressed = {}; return p; }
+    return null; } }; })()`;
+
 const steps = {}, queue = [], seen = new Set();
 const FIELDS = ['html', 'at', 'asked', 'panics', 'reached'];
 const plain = (v) => JSON.stringify(v)?.replace(/127\.0\.0\.1(:|%3A)\d+/g, 'here');
@@ -395,6 +407,7 @@ async function browser(k, tries = 3) {
   const close = async () => { ws.close(); edge.kill(); await sleep(400); try { rmSync(profile, { recursive: true, force: true }); } catch {} };
   await send('Page.enable'); await send('Runtime.enable');
   await send('Page.addScriptToEvaluateOnNewDocument', { source: PAGE });
+  if (android) await send('Page.addScriptToEvaluateOnNewDocument', { source: ANDROID });
   const settled = async () => { let was, same = 0;
     for (let i = 0; i < 400 && same < 4; i++) { await sleep(40);
       const now = await ask(`(document.querySelector('#app') && !document.querySelector('.launch, .reveal-flash') && document.fonts.status === 'loaded' && window.__busy === 0 && performance.now() - window.__last > 120) ? document.querySelector('#app').outerHTML + location.pathname : ''`);
@@ -482,6 +495,10 @@ if (!earlier) {
   list('Errors in the console', [...errors].map(([e, keys]) => `${e}  <- ${keys.length} times, first ${keys[0]}`));
   list('An address opened another page', first.filter((k) => steps[k] && steps[k].at !== (MOVES[k] ?? `/${k.split(' ')[1]}`)).map((k) => `${k} -> ${steps[k].at}`));
   if (!all.some(([, s]) => s.asked?.length)) list('The server was never asked anything', ['is the app signed in, and built with WAMEEDH_SUPABASE_URL?']);
+  if (android) { const asked = all.flatMap(([, s]) => s.asked ?? []);
+    const needs = { 'the address given to the server': (q) => /register_device .*"the-address-of-this-phone"/.test(q) && /"kind":"android"/.test(q),
+      'the pressed answer sent': (q) => /answer_reminder .*"s1"/.test(q) && /"coming":true/.test(q) };
+    list('The Android app misses', Object.entries(needs).filter(([, of]) => !asked.some(of)).map(([n]) => n)); }
   list('The page froze (an endless loop)', all.filter(([, s]) => s.frozen).map(([k]) => k));
   list('Never settled', all.filter(([, s]) => !s.calm && !s.frozen).map(([k]) => k));
   // Every answer came, and the page still says it loads.
