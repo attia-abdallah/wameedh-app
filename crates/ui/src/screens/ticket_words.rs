@@ -4,6 +4,7 @@
 use fluent_bundle::{FluentArgs, FluentValue};
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
+use wameedh_supa::people::FoundPerson;
 use wameedh_supa::tasks::{Entry, Row, Status, To, Who};
 
 use crate::i18n::t;
@@ -37,6 +38,14 @@ pub fn target_name(lang: Lang, builtin: Option<&str>, name: &str) -> String {
     match ours(builtin, name).as_deref() {
         Some("board-member") => t(lang, "tkt-board", None),
         _ => title_name(lang, builtin, name),
+    }
+}
+
+/// Under the name of someone found: their title in the club (285:32424), or "@amina.bk".
+pub fn found_under(lang: Lang, p: &FoundPerson) -> Option<String> {
+    match &p.title {
+        Some(x) => Some(target_name(lang, p.builtin.as_deref(), x)),
+        None => p.username.as_ref().map(|u| format!("\u{2066}@{u}\u{2069}")),
     }
 }
 
@@ -149,6 +158,7 @@ pub fn last_line(lang: Lang, me: &str, r: &Row) -> String {
     let said = body.split_whitespace().collect::<Vec<_>>().join(" ");
     let said = match e.files.first() {
         Some(f) if said.is_empty() => f.name.clone(),
+        None if said.is_empty() => e.album.as_ref().map(|a| a.name.clone()).unwrap_or(said),
         _ => said,
     };
     t(

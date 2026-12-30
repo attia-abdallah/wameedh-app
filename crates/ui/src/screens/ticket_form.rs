@@ -7,12 +7,13 @@ use wameedh_core::Lang;
 use wameedh_core::date::Day;
 use wameedh_supa::people::FoundPerson;
 use wameedh_supa::tasks::{About, Draft, Item, Page, Part, TargetTitle, Targets, To};
+use wameedh_supa::text::{Block, from_plain, plain, ready};
 
 use crate::app::Ui;
 use crate::controls::menu::{ChoiceMenu, lift};
 use crate::controls::{
-    Button, ButtonKind, IconButton, ListCard, ListRow, RowEnd, Select, SelectOption, Sheet,
-    TextArea, TextField,
+    Button, ButtonKind, IconButton, ListCard, ListRow, RichText, RowEnd, Select, SelectOption,
+    Sheet, TextField,
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
@@ -22,7 +23,7 @@ use crate::screens::no_posts::Finder;
 use crate::screens::sessions::{DateTimeSheet, PickBox};
 use crate::screens::ticket::failure;
 use crate::screens::ticket_files::{FileNote, FileRows, Files, SendFile};
-use crate::screens::ticket_words::{args, day_said, target_name};
+use crate::screens::ticket_words::{args, day_said, found_under, target_name};
 
 /// The kinds a part can be, in the menu's order.
 pub const KINDS: [&str; 8] = [
@@ -61,8 +62,9 @@ struct Piece {
     key: u32,
     kind: &'static str,
     label: RwSignal<String>,
-    /// The text, the day, the address, or who or which album by its id.
+    /// The day, the address, or who or which album by its id.
     value: RwSignal<String>,
+    said: RwSignal<Vec<Block>>,
     /// A person's or an album's name.
     name: RwSignal<String>,
     lines: RwSignal<Vec<Line>>,
@@ -98,7 +100,9 @@ pub struct Form {
     /// Usually one; several from Who's free.
     pub to: RwSignal<Vec<To>>,
     title: RwSignal<String>,
-    body: RwSignal<String>,
+    said: RwSignal<Vec<Block>>,
+    /// The words it had when it was opened.
+    body_was: RwSignal<String>,
     pieces: RwSignal<Vec<Piece>>,
     dated: RwSignal<bool>,
     due: RwSignal<String>,
@@ -132,7 +136,8 @@ impl Form {
             known: RwSignal::new(Known::default()),
             to: RwSignal::new(Vec::new()),
             title: RwSignal::new(String::new()),
-            body: RwSignal::new(String::new()),
+            said: RwSignal::new(Vec::new()),
+            body_was: RwSignal::new(String::new()),
             pieces: RwSignal::new(Vec::new()),
             dated: RwSignal::new(false),
             due: RwSignal::new(String::new()),
@@ -184,6 +189,7 @@ impl Form {
             kind,
             label: RwSignal::new(String::new()),
             value: RwSignal::new(String::new()),
+            said: RwSignal::new(Vec::new()),
             name: RwSignal::new(String::new()),
             lines: RwSignal::new(Vec::new()),
             files: Files::new(),
@@ -206,7 +212,14 @@ impl Form {
         self.open.set(false);
         self.id.set(String::new());
         self.to.set(Vec::new());
-        for s in [self.title, self.body, self.due, self.due_time, self.about] {
+        self.said.set(Vec::new());
+        for s in [
+            self.title,
+            self.body_was,
+            self.due,
+            self.due_time,
+            self.about,
+        ] {
             s.set(String::new());
         }
         self.about_was.set(None);
@@ -238,7 +251,8 @@ impl Form {
         self.id.set(p.row.id.clone());
         self.to.set(p.row.to.clone());
         self.title.set(p.row.title.clone());
-        self.body.set(p.body.clone().unwrap_or_default());
+        self.said.set(p.blocks());
+        self.body_was.set(p.body.clone().unwrap_or_default());
         self.dated.set(p.row.due.is_some());
         self.due.set(p.row.due.clone().unwrap_or_default());
         self.due_time
@@ -260,13 +274,15 @@ impl Form {
             piece.label.set(x.label.clone());
             piece.name.set(x.name.clone());
             piece.value.set(match kind {
-                "text" => x.text.clone(),
                 "date" => x.day.clone(),
                 "link" => x.url.clone(),
                 "person" => x.person.clone(),
                 "pictures" => x.album.clone(),
                 _ => String::new(),
             });
+            if kind == "text" {
+                piece.said.set(x.blocks());
+            }
             if !x.items.is_empty() {
                 piece
                     .lines
@@ -298,7 +314,7 @@ impl Form {
                 })
                 .collect(),
         );
-        self.body.set(t.said);
+        self.said.set(from_plain(&t.said));
         self.due.set(t.day);
         self.due_time.set(t.from);
         self.dated.set(true);
@@ -314,7 +330,7 @@ impl Form {
         }
         self.to.set(p.row.to.clone());
         self.title.set(p.row.title.clone());
-        self.body.set(p.body.clone().unwrap_or_default());
+        self.said.set(p.blocks());
         self.about.set("album a".into());
         self.follow.set(false);
         match state {
@@ -382,7 +398,17 @@ impl Form {
                 let v = p.value.get().trim().to_string();
                 let empty = v.is_empty();
                 match p.kind {
-                    "text" => x.text = v,
+                    "text" => {
+                        x.said = ready(p.said.get());
+                        // One this app can't show has nothing to keep it by.
+                        x.said.retain(|b| *b != Block::Unknown);
+                        if !x.said.is_empty() {
+                            // For an app that isn't up to date.
+                            x.text = plain(&x.said).chars().take(4000).collect();
+                            parts.push(x);
+                        }
+                        continue;
+                    }
                     "date" => x.day = v,
                     "link" => x.url = v,
                     "person" => {
@@ -443,10 +469,18 @@ impl Form {
                     closed: false,
                 })
             });
+            let said = ready(self.said.get());
+            // A newer app's text isn't written over: its words go back as they came.
+            let newer = said.contains(&Block::Unknown);
             Draft {
                 id: self.id.get(),
                 title: self.title.get().trim().into(),
-                body: self.body.get().trim().into(),
+                body: if newer {
+                    self.body_was.get()
+                } else {
+                    plain(&said).chars().take(8000).collect()
+                },
+                said: (!newer).then_some(said),
                 parts,
                 due: if dated { self.due.get() } else { String::new() },
                 due_time: if dated {
@@ -661,7 +695,7 @@ pub fn TicketForm(
             view! {
                 <h3 class="t-label">{tr("tkt-form-people")}</h3>
                 <ListCard>{found.into_iter().map(|p| {
-                    let user = p.username.clone().map(|u| format!("\u{2066}@{u}\u{2069}"));
+                    let user = found_under(lang, &p);
                     row(p.name.clone(), user, To { id: Some(p.id), name: p.name, ..To::default() })
                 }).collect_view()}</ListCard>
             }
@@ -784,7 +818,7 @@ pub fn TicketForm(
     let piece = move |p: Piece| {
         let kind = Signal::derive(move || t(ui.lang.get(), &head_key(p.kind), None));
         let field = match p.kind {
-            "text" => view! { <TextArea label=tr("tkt-form-text") value=p.value /> }.into_any(),
+            "text" => view! { <RichText label=tr("tkt-form-text") value=p.said files=None /> }.into_any(),
             "date" => {
                 let open = RwSignal::new(false);
                 let (a, b, c) = (RwSignal::new(String::new()), RwSignal::new(String::new()), RwSignal::new("date"));
@@ -997,7 +1031,7 @@ pub fn TicketForm(
                 {move || no_to().map(|e| view! { <p class="field-note field-note-error t-caption" role="alert">{e}</p> })}
             </div>
             <TextField label=tr("tkt-form-title-must") value=form.title error=no_title autocomplete="off" />
-            <TextArea label=tr("tkt-form-text") value=form.body />
+            <RichText label=tr("tkt-form-text") value=form.said files=None />
             <For each=move || form.pieces.get() key=|p| p.key let:p>{piece(p)}</For>
             <Button label=tr("tkt-form-add-part") kind=ButtonKind::Secondary on_click=Callback::new(move |_| form.parts_open.set(true)) />
             <ListCard><ListRow title=tr("tkt-form-due") end=RowEnd::Switch(form.dated) /></ListCard>
@@ -1085,6 +1119,28 @@ mod tests {
     }
 
     #[test]
+    fn text_goes_formatted_with_its_words() {
+        Owner::new().with(|| {
+            let form = Form::new();
+            let page = Page {
+                body: Some("One\nTwo".into()),
+                ..Page::default()
+            };
+            form.edit(&page);
+            form.piece("text");
+            form.piece("text").said.set(from_plain("Three"));
+            let d = form.written();
+            assert_eq!(d.said, Some(from_plain("One\nTwo")));
+            assert_eq!(d.body, "One\nTwo");
+            assert_eq!(d.parts.len(), 1, "an empty one isn't there");
+            assert_eq!(d.parts[0].text, "Three");
+            form.said.set(vec![Block::Unknown]);
+            let d = form.written();
+            assert_eq!((d.said, d.body.as_str()), (None, "One\nTwo"));
+        });
+    }
+
+    #[test]
     fn a_time_found_goes_to_everyone_it_suits() {
         Owner::new().with(|| {
             let form = Form::new();
@@ -1092,6 +1148,7 @@ mod tests {
                 id: id.into(),
                 name: id.into(),
                 username: None,
+                ..Default::default()
             };
             form.for_a_time(ATime {
                 people: vec![one("a"), one("b"), one("c")],

@@ -468,6 +468,7 @@ fn Fields(
                     id: p.id.clone(),
                     name: p.name.clone(),
                     username: None,
+                    ..Default::default()
                 })
                 .collect()
         });

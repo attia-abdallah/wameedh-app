@@ -310,6 +310,7 @@ pub fn Preview(state: String) -> impl IntoView {
                     id: who.as_ref().map_or("x".into(), |_| "p1".into()),
                     name: who.map_or("Nassim Belaid".into(), |c| c.now.name),
                     username: Some("nassim.b".into()),
+                    ..Default::default()
                 }));
             }
             look.add

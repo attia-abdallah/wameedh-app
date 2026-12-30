@@ -558,6 +558,7 @@ pub(crate) fn debug_search(state: &str, tiles: Vec<Tile>) -> PictureSearch {
                     id: id.into(),
                     name: name.into(),
                     username: Some(user.into()),
+                    ..Default::default()
                 })
                 .to_vec(),
             );

@@ -729,6 +729,7 @@ pub fn Free(
                     id: r.id,
                     name: r.name,
                     username: None,
+                    ..Default::default()
                 }],
             });
         }
@@ -1233,6 +1234,7 @@ mod sample {
             id: n.to_string(),
             name: if lang == Lang::Ar { ar } else { en }.into(),
             username: Some(en.to_lowercase().replace(' ', ".")),
+            ..Default::default()
         }
     }
 

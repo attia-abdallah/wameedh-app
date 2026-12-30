@@ -20,7 +20,7 @@ use crate::controls::{
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
-use crate::screens::contacts::{Avatar, comma, day, group_name, is_sponsoring, ltr, whole};
+use crate::screens::contacts::{Avatar, comma, day, group_name, is_sponsoring, whole};
 use crate::screens::no_posts::Finder;
 use crate::screens::people::title_name;
 use crate::screens::public_profile::spaced_phone;
@@ -1232,7 +1232,7 @@ pub fn ShareSheet(
                 let found = picker.finder.found.get();
                 everyone
                     .chain(found.into_iter().map(|p| {
-                        let user = p.username.map(|u| ltr(&format!("@{u}")));
+                        let user = crate::screens::ticket_words::found_under(lang, &p);
                         let reader = Reader {
                             id: p.id,
                             name: p.name,
@@ -1360,6 +1360,7 @@ impl Picker {
                 id: "larbi".into(),
                 name: name.into(),
                 username: Some(user.into()),
+                ..Default::default()
             }]);
         self.ticked.update(|t| t.push(media_team()));
     }
@@ -1372,6 +1373,7 @@ impl Picker {
                 id: id.into(),
                 name: if ar { arabic } else { en }.into(),
                 username: Some(user.into()),
+                ..Default::default()
             };
         let found = vec![
             one("rami", "Rami Ziani", "رامي زياني", "rami.ziani"),

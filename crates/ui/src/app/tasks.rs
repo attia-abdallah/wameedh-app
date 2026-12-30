@@ -355,11 +355,15 @@ pub fn start(nav: Nav, today: Day) -> Section {
         };
         let body = talk.body.get_untracked().trim().to_string();
         let files = talk.files.ids();
+        let album = Some(talk.album.get_untracked()).filter(|a| !a.is_empty());
         talk.sending.set(true);
         talk.failed.set(None);
         leptos::task::spawn_local(async move {
             let got = match account.server() {
-                Ok((supa, s)) => supa.task_reply(&s, &id, &body, &files).await,
+                Ok((supa, s)) => {
+                    supa.task_reply(&s, &id, &body, &files, album.as_deref())
+                        .await
+                }
                 Err(code) => Err(code),
             };
             if look.picked.get_untracked().as_ref() != Some(&id) {
@@ -370,6 +374,7 @@ pub fn start(nav: Nav, today: Day) -> Section {
                 Err(code) => talk.failed.set(Some(code.as_str().into())),
                 Ok(p) => {
                     talk.body.set(String::new());
+                    talk.album.set(String::new());
                     talk.files.empty(true);
                     landed(&id, Ok(p));
                 }
@@ -422,6 +427,31 @@ pub fn start(nav: Nav, today: Day) -> Section {
             know();
         }
     });
+    // A reply can carry an album: read once, with the first ticket opened.
+    let asked = StoredValue::new(None::<String>);
+    Effect::new(move |_| {
+        let Some(who) = user() else { return };
+        if look.picked.with(Option::is_none)
+            || offline.get()
+            || asked.with_value(|a| a.as_ref() == Some(&who))
+        {
+            return;
+        }
+        asked.set_value(Some(who.clone()));
+        leptos::task::spawn_local(async move {
+            let Ok((supa, s)) = account.server() else {
+                return;
+            };
+            if let Ok(home) = supa.media_home(&s).await
+                && untrack(user).as_ref() == Some(&who)
+            {
+                form.known.update(|k| {
+                    k.albums = home.albums.into_iter().map(|a| (a.id, a.name)).collect();
+                });
+            }
+        });
+    });
+    let albums = Signal::derive(move || form.known.with(|k| k.albums.clone()));
     finder::answer(account, form.finder, || true);
     finder::answer(account, talk.picker.finder, || true);
     let save = Callback::new(move |_: ()| {
@@ -510,7 +540,7 @@ pub fn start(nav: Nav, today: Day) -> Section {
             }
         });
         let the_one = ViewFn::from(move || {
-            view! { <Ticket state=one talk=talk acts=ticket_acts today=today phone=phone me=me offline=offline /> }
+            view! { <Ticket state=one talk=talk acts=ticket_acts today=today phone=phone me=me offline=offline albums=albums /> }
         });
         view! {
             <Tickets state=state club=club look=look acts=acts now=now phone=phone me=me offline=offline

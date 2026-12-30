@@ -391,6 +391,7 @@ pub fn NoPostsPreview(state: String) -> impl IntoView {
                 id: "m".into(),
                 name: "Meriem Kaci".into(),
                 username: Some("meriem.k".into()),
+                ..Default::default()
             }]);
         }
         let n = RwSignal::new(note.get_value());

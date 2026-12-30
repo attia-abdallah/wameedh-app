@@ -793,6 +793,7 @@ pub fn Preview(state: String) -> impl IntoView {
                     id: "p1".into(),
                     name: "Yanis Amrani".into(),
                     username: Some("yanis.a".into()),
+                    ..Default::default()
                 }));
                 f.add
                     .reason

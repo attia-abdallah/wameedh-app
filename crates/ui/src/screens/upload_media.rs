@@ -271,6 +271,7 @@ impl Uploads {
             id: String::new(),
             name,
             username: None,
+            ..Default::default()
         }));
         all
     }
@@ -1203,6 +1204,7 @@ pub fn UploadPreview(state: String) -> impl IntoView {
             }
             .into(),
             username: Some("karim.z".into()),
+            ..Default::default()
         }]);
         if arabic {
             u.form.update(|f| {

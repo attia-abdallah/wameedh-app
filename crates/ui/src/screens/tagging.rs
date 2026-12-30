@@ -495,6 +495,7 @@ pub(crate) fn debug_tagging(state: &str) -> Tagging {
         id: user.into(),
         name: name.into(),
         username: Some(user.into()),
+        ..Default::default()
     };
     match state {
         "short" => finder.words.set("am".into()),

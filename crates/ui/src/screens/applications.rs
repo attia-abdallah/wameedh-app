@@ -1562,6 +1562,7 @@ pub fn ApplicationsPreview(state: String) -> impl IntoView {
         id: "nassim".into(),
         name: "Nassim Brahimi".into(),
         username: Some("nassim.b".into()),
+        ..Default::default()
     };
     if is("added") {
         look.added.set(Some(nassim().name));

@@ -7,6 +7,7 @@ use wameedh_core::ErrorCode;
 
 use crate::Supa;
 use crate::auth::Session;
+use crate::text::{Block, from_plain};
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -56,6 +57,15 @@ pub struct TaskFile {
     pub size: u64,
 }
 
+/// An album of Media in a reply, with how many of its pictures the reader sees.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Album {
+    pub id: String,
+    pub name: String,
+    pub pictures: Option<u32>,
+}
+
 /// One thing in the conversation: a `reply`, or `took`, `left`, `added`, `joined`,
 /// `offered`, `status`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -69,6 +79,7 @@ pub struct Entry {
     pub status: Option<Status>,
     pub body: Option<String>,
     pub files: Vec<TaskFile>,
+    pub album: Option<Album>,
     pub day: String,
     pub time: String,
 }
@@ -90,6 +101,9 @@ pub struct Part {
     pub label: String,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub text: String,
+    /// The text, formatted; `text` has its plain words.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub said: Vec<Block>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub items: Vec<Item>,
     #[serde(skip_serializing_if = "String::is_empty")]
@@ -111,6 +125,17 @@ pub struct Part {
     /// How many pictures of the album the reader sees.
     #[serde(skip_serializing)]
     pub pictures: Option<u32>,
+}
+
+impl Part {
+    /// Its text to read or change, formatted or not.
+    pub fn blocks(&self) -> Vec<Block> {
+        if self.said.is_empty() {
+            from_plain(&self.text)
+        } else {
+            self.said.clone()
+        }
+    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -183,7 +208,10 @@ pub struct Lists {
 pub struct Page {
     #[serde(flatten)]
     pub row: Row,
+    /// The plain words of its text.
     pub body: Option<String>,
+    /// The text formatted; empty for one written plain.
+    pub said: Vec<Block>,
     pub parts: Vec<Part>,
     pub about: Option<About>,
     pub shown: bool,
@@ -200,6 +228,17 @@ pub struct Page {
     pub people: Vec<Who>,
     pub offers: Vec<Who>,
     pub entries: Vec<Entry>,
+}
+
+impl Page {
+    /// Its text to read or change, formatted or not.
+    pub fn blocks(&self) -> Vec<Block> {
+        if self.said.is_empty() {
+            from_plain(self.body.as_deref().unwrap_or_default())
+        } else {
+            self.said.clone()
+        }
+    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -229,6 +268,10 @@ pub struct Draft {
     pub id: String,
     pub title: String,
     pub body: String,
+    /// The text formatted. None: `body` only, and the formatting stays as it was while the
+    /// words are the same.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub said: Option<Vec<Block>>,
     pub parts: Vec<Part>,
     pub due: String,
     pub due_time: String,
@@ -336,13 +379,13 @@ impl Supa {
         id: &str,
         body: &str,
         files: &[String],
+        album: Option<&str>,
     ) -> Result<Page, ErrorCode> {
-        self.task_call(
-            session,
-            "task_reply",
-            json!({ "task": id, "body": body, "files": files }),
-        )
-        .await
+        let mut args = json!({ "task": id, "body": body, "files": files });
+        if let Some(a) = album {
+            args["album"] = json!(a);
+        }
+        self.task_call(session, "task_reply", args).await
     }
 
     /// `take`, `leave`, `follow`, `unfollow`, `join`, `offer`, `withdraw`, `show`, `hide`.

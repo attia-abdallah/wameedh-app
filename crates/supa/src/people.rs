@@ -1280,11 +1280,16 @@ pub struct NoPosts {
     pub since: Option<String>,
 }
 
-/// A person found by the people search: the name and username only (P5.06).
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+/// A person found by the people search: the name, the username and a title only (P5.06, P7.03).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
 pub struct FoundPerson {
     pub id: String,
     pub name: String,
     #[serde(default)]
     pub username: Option<String>,
+    /// Their first title in the club, and which of the app's own it is.
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub builtin: Option<String>,
 }

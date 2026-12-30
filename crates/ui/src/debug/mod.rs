@@ -391,7 +391,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#my-pictures-", "full") {
         return shown(view! { <crate::screens::my_pictures::MyPicturesPreview state=state /> });
     }
-    // address: #tasks-{full,opened,due,withoutclub,parts,empty,loading,error,listoffline,listlong,none,took,conversation,writing,sending,notsent,offline,notdone,status,more,addpeople,people,delete,oneloading,gone,oneerror,long,private,note,letter,done,formnew,formself,formwho,formaddpart,formparts,formdue,formnotitle,formtoobig,formsending,formnotsent,formoffline,formedit,club,clubteam,clubempty,clubdone,clubloading,cluberror,noton,offered,joined}[-ar|-fr][-day][-phone] | P7.01, P7.02, P7.03, P7.12 Tasks and tickets | Figma's tickets on Tue 8 Dec (278:31188, 279:31972, 288:33978, 289:35349) | lang day phone
+    // address: #tasks-{full,opened,due,withoutclub,parts,empty,loading,error,listoffline,listlong,none,took,formatted,conversation,replyadd,replychosen,replyalbum,writing,sending,notsent,offline,notdone,status,more,addpeople,people,delete,oneloading,gone,oneerror,long,private,note,letter,done,formnew,formtext,formself,formwho,formaddpart,formparts,formdue,formnotitle,formtoobig,formsending,formnotsent,formoffline,formedit,club,clubteam,clubempty,clubdone,clubloading,cluberror,noton,offered,joined}[-ar|-fr][-day][-phone] | P7.01, P7.02, P7.03, P7.12 Tasks and tickets | Figma's tickets on Tue 8 Dec (278:31188, 279:31972, 288:33978, 289:35349) | lang day phone
     if let Some(state) = asked.state("#tasks-", "full") {
         return shown(view! { <tickets::TasksPreview state=state /> });
     }

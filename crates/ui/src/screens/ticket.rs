@@ -10,8 +10,8 @@ use wameedh_supa::tasks::{Entry, Page, Part, Status, TaskFile, Who};
 
 use crate::app::Ui;
 use crate::controls::{
-    Button, ButtonKind, Checkbox, ChoiceMenu, IconButton, ListCard, ListRow, RowEnd, Sheet,
-    SkeletonCard, SkeletonRow, StateBlock,
+    Button, ButtonKind, Checkbox, ChoiceMenu, IconButton, ListCard, ListRow, RichRead, RowEnd,
+    Sheet, SkeletonCard, SkeletonRow, StateBlock,
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
@@ -28,6 +28,8 @@ pub type TicketState = Load<Page>;
 pub struct Talk {
     pub body: RwSignal<String>,
     pub files: Files,
+    /// The album of Media that goes with it, by its id.
+    pub album: RwSignal<String>,
     pub sending: RwSignal<bool>,
     pub failed: RwSignal<Option<String>>,
     /// Send was pressed with no connection, or a file still going: it goes once it can.
@@ -46,6 +48,7 @@ impl Talk {
         Self {
             body: RwSignal::new(String::new()),
             files: Files::new(),
+            album: RwSignal::new(String::new()),
             sending: RwSignal::new(false),
             failed: RwSignal::new(None),
             waits: RwSignal::new(false),
@@ -61,6 +64,7 @@ impl Talk {
     /// Another ticket is open: nothing written for the last one stays.
     pub fn clear(&self) {
         self.body.set(String::new());
+        self.album.set(String::new());
         self.files.empty(false);
         for s in [
             self.sending,
@@ -168,18 +172,24 @@ fn opened_row(lang: Lang, p: Part, acts: Acts) -> Option<AnyView> {
     if p.kind == "file" {
         return Some(file_row(lang, p.of?, acts).into_any());
     }
-    let caption = match p.pictures {
+    Some(album_row(lang, p.album, p.name, p.pictures, acts).into_any())
+}
+
+fn album_row(
+    lang: Lang,
+    id: String,
+    name: String,
+    pictures: Option<u32>,
+    acts: Acts,
+) -> impl IntoView {
+    let caption = match pictures {
         Some(n) if n > 0 => t(lang, "md-pictures", Some(&args([("n", n.into())]))),
         _ => t(lang, "tkt-album", None),
     };
-    let id = p.album;
-    Some(
-        view! {
-            <ListRow title=p.name caption=caption end=RowEnd::Chevron
-                on_click=Callback::new(move |_| acts.about.run(("album".into(), id.clone()))) />
-        }
-        .into_any(),
-    )
+    view! {
+        <ListRow title=name caption=caption end=RowEnd::Chevron
+            on_click=Callback::new(move |_| acts.about.run(("album".into(), id.clone()))) />
+    }
 }
 
 /// Every part in order; files and albums one after the other share a card (279:31972).
@@ -224,8 +234,13 @@ fn part(
     let label = (!p.label.trim().is_empty())
         .then(|| view! { <h2 class="t-label tkt-part-name"><bdi>{p.label.clone()}</bdi></h2> });
     let body = match p.kind.as_str() {
-        "text" if p.text.trim().is_empty() => return None,
-        "text" => view! { <p class="t-body tkt-said">{p.text}</p> }.into_any(),
+        "text" => {
+            let said = p.blocks();
+            if said.is_empty() {
+                return None;
+            }
+            view! { <div class="tkt-words"><RichRead blocks=said files=None /></div> }.into_any()
+        }
         "checklist" | "choices" => {
             let one = p.kind == "choices";
             let id = p.id.clone();
@@ -296,14 +311,18 @@ fn entry(lang: Lang, me: &str, e: Entry, today: Day, acts: Acts) -> AnyView {
         _ => who.clone(),
     };
     let files = e.files.clone();
+    let album = e.album.clone();
     view! {
         <li class="tkt-entry">
             <Avatar name=who class="tkt-small-face" />
             <div class="tkt-entry-text">
                 <span class="t-caption tkt-entry-who"><bdi>{said}</bdi>{comma(lang)}{stamp(lang, &e, today)}</span>
                 {e.body.map(|b| view! { <p class="t-body tkt-said" dir="auto">{b}</p> })}
-                {(!files.is_empty()).then(|| view! {
-                    <ListCard>{files.into_iter().map(|f| file_row(lang, f, acts)).collect_view()}</ListCard>
+                {(!files.is_empty() || album.is_some()).then(|| view! {
+                    <ListCard>
+                        {files.into_iter().map(|f| file_row(lang, f, acts)).collect_view()}
+                        {album.map(|a| album_row(lang, a.id, a.name, a.pictures, acts))}
+                    </ListCard>
                 })}
             </div>
         </li>
@@ -319,9 +338,22 @@ fn Foot(
     acts: Acts,
     phone: bool,
     #[prop(into)] offline: Signal<bool>,
+    #[prop(into)] albums: Signal<Vec<(String, String)>>,
+    adding: RwSignal<bool>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    // What the + adds, once there is more than files to choose from.
+    let choosing = RwSignal::new(false);
+    let kinds = Signal::derive(move || {
+        ["tkt-part-file", "tkt-part-pictures"]
+            .map(|k| (k.to_string(), t(ui.lang.get(), k, None)))
+            .to_vec()
+    });
+    let album_name = move || {
+        let id = talk.album.get();
+        albums.with(|l| l.iter().find(|(i, _)| *i == id).map(|(_, n)| n.clone()))
+    };
     let input = NodeRef::<leptos::html::Input>::new();
     let pick = move |_| {
         let Some(i) = input.get_untracked() else {
@@ -335,8 +367,11 @@ fn Foot(
         // Picking the same file again must count as a change.
         i.set_value("");
     };
-    let nothing =
-        move || talk.body.with(|b| b.trim().is_empty()) && talk.files.list.with(Vec::is_empty);
+    let nothing = move || {
+        talk.body.with(|b| b.trim().is_empty())
+            && talk.files.list.with(Vec::is_empty)
+            && talk.album.with(String::is_empty)
+    };
     let send = Callback::new(move |_: ()| {
         if !untrack(nothing) && !talk.sending.get_untracked() {
             acts.reply.run(());
@@ -357,9 +392,32 @@ fn Foot(
                     {move || failure(ui.lang.get(), "tkt-reply-failed", talk.failed.get())}
                     <FileNote files=talk.files on_send=acts.send_file />
                     <FileRows files=talk.files />
+                    {move || album_name().map(|name| view! {
+                        <ul class="tkt-files">
+                            <li class="tkt-file">
+                                <span class="t-body tkt-file-name"><bdi>{name}</bdi></span>
+                                <Button label=tr("up-remove") kind=ButtonKind::Quiet on_click=Callback::new(move |_| talk.album.set(String::new())) />
+                            </li>
+                        </ul>
+                    })}
                     <div class="tkt-write">
-                        <IconButton icon=Icon::Plus label=tr("tkt-add-file")
-                            on_click=Callback::new(move |_| if let Some(i) = input.get_untracked() { i.click() }) />
+                        <span class="menu-anchor tkt-adds">
+                            <IconButton icon=Icon::Plus label=tr("tkt-add-file")
+                                on_click=Callback::new(move |_| if !albums.with_untracked(Vec::is_empty) {
+                                    adding.update(|o| *o = !*o);
+                                } else if let Some(i) = input.get_untracked() {
+                                    i.click();
+                                }) />
+                            <ChoiceMenu title=tr("tkt-add-file") value=RwSignal::new(String::new()) open=adding
+                                phone=Signal::stored(phone) options=kinds
+                                on_pick=Callback::new(move |k: String| if k == "tkt-part-pictures" {
+                                    choosing.set(true);
+                                } else if let Some(i) = input.get_untracked() {
+                                    i.click();
+                                }) />
+                            <ChoiceMenu title=tr("tkt-album") value=talk.album open=choosing phone=Signal::stored(phone)
+                                options=albums search=tr("tkt-about-search") still=true />
+                        </span>
                         <input type="file" hidden multiple node_ref=input on:change=pick />
                         <textarea class="tkt-reply t-body" rows="1" dir="auto" aria-label=tr("tkt-reply") placeholder=tr("tkt-reply")
                             prop:value=move || talk.body.get()
@@ -426,9 +484,15 @@ pub fn Ticket(
     phone: bool,
     #[prop(into)] me: Signal<String>,
     #[prop(into)] offline: Signal<bool>,
+    /// (id, name) of Media's albums the reader can put in a reply.
+    #[prop(into)]
+    albums: Signal<Vec<(String, String)>>,
     /// The options open (debug addresses).
     #[prop(optional)]
     more_start: bool,
+    /// What a reply can add, open (debug addresses).
+    #[prop(optional)]
+    add_start: bool,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
@@ -439,6 +503,7 @@ pub fn Ticket(
         })
     });
     let options = RwSignal::new(more_start);
+    let adding = RwSignal::new(add_start);
     let picked = Callback::new(move |k: &'static str| {
         let Some(p) = page.get_untracked() else {
             return;
@@ -665,7 +730,7 @@ pub fn Ticket(
             }
         });
         view! {
-            {p.body.clone().map(|b| view! { <p class="t-body tkt-said" dir="auto">{b}</p> })}
+            {(!p.blocks().is_empty()).then(|| view! { <div class="tkt-words"><RichRead blocks=p.blocks() files=None /></div> })}
             {parts}
             {letter}
         }
@@ -830,7 +895,7 @@ pub fn Ticket(
                 {more}
             </div>
             <div class="ct-page tkt-page">{waits}{body}</div>
-            <Foot page=page talk=talk acts=acts phone=true offline=offline />
+            <Foot page=page talk=talk acts=acts phone=true offline=offline albums=albums adding=adding />
             {sheets}
         }
         .into_any();
@@ -853,7 +918,7 @@ pub fn Ticket(
     view! {
         <div class="tkt-pane-top">{mark}{more}</div>
         <div class="tkt-page">{waits}{body}</div>
-        <Foot page=page talk=talk acts=acts phone=false offline=offline />
+        <Foot page=page talk=talk acts=acts phone=false offline=offline albums=albums adding=adding />
         {sheets}
     }
     .into_any()

@@ -176,9 +176,67 @@ pub fn ready(blocks: Vec<Block>) -> Vec<Block> {
     out
 }
 
+/// Words kept before they could be formatted: a paragraph for each line.
+pub fn from_plain(words: &str) -> Vec<Block> {
+    if words.trim().is_empty() {
+        return Vec::new();
+    }
+    words
+        .lines()
+        .map(|l| Block::P {
+            c: tidy(vec![Piece {
+                t: l.into(),
+                ..Piece::default()
+            }]),
+        })
+        .collect()
+}
+
+/// The words of a text, a line for each paragraph, item and row, as `app.blocks_text` says.
+pub fn plain(blocks: &[Block]) -> String {
+    let words = |c: &[Piece]| c.iter().map(|p| p.t.as_str()).collect::<String>();
+    let mut lines = Vec::new();
+    for b in blocks {
+        match b {
+            Block::P { c } => lines.push(words(c)),
+            Block::Code { t } => lines.push(t.clone()),
+            Block::Ul { items } | Block::Ol { items } => {
+                lines.extend(items.iter().map(|i| words(i)))
+            }
+            Block::Table { rows } => lines.extend(rows.iter().map(|r| {
+                r.iter()
+                    .filter(|c| !c.is_empty())
+                    .map(|c| words(c))
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            })),
+            Block::Picture { .. } | Block::Video { .. } | Block::Unknown => {}
+        }
+    }
+    lines.join("\n").trim_matches([' ', '\n']).to_string()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn words_become_a_text_and_back() {
+        let said = "The podium.\n\nThe team";
+        let text = from_plain(said);
+        assert_eq!(text.len(), 3);
+        assert_eq!(plain(&text), said);
+        assert_eq!(from_plain(" \n"), vec![]);
+        let more = [
+            Block::Ol {
+                items: vec![vec![p("One "), p("two")], vec![p("Three")]],
+            },
+            Block::Table {
+                rows: vec![vec![vec![p("Who")], vec![], vec![p("When")]]],
+            },
+        ];
+        assert_eq!(plain(&more), "One two\nThree\nWho, When");
+    }
 
     fn p(t: &str) -> Piece {
         Piece {

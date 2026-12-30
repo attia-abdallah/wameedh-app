@@ -347,6 +347,7 @@ pub fn MeetingsPreview(#[prop(into)] state: String) -> impl IntoView {
                     id: "8".into(),
                     name: w.name(8),
                     username: Some("rami.ziani".into()),
+                    ..Default::default()
                 }]);
             }
             _ => {}

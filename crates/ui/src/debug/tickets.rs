@@ -6,6 +6,7 @@ use wameedh_core::Lang;
 use wameedh_core::date::Day;
 use wameedh_supa::people::FoundPerson;
 use wameedh_supa::tasks::*;
+use wameedh_supa::text::{Block, Piece};
 
 use crate::app::Ui;
 use crate::screens::contact_form::Sent;
@@ -396,6 +397,40 @@ impl Words {
         ]
     }
 
+    /// What Text can hold.
+    fn asked(&self) -> Vec<Block> {
+        let p = |t: String| Piece {
+            t,
+            ..Piece::default()
+        };
+        vec![
+            Block::P {
+                c: vec![
+                    p(self.n(
+                        "Put them in the album ",
+                        "Mets-les dans l’album ",
+                        "ضعها في الألبوم ",
+                    )),
+                    Piece {
+                        b: true,
+                        ..p(self.n("before Thursday", "avant jeudi", "قبل الخميس"))
+                    },
+                    p(".".into()),
+                ],
+            },
+            Block::Ul {
+                items: vec![
+                    vec![p(self.n("The podium", "Le podium", "المنصّة"))],
+                    vec![p(self.n(
+                        "The team with the medal",
+                        "L’équipe avec la médaille",
+                        "الفريق مع الميدالية",
+                    ))],
+                ],
+            },
+        ]
+    }
+
     fn page(&self, state: &str) -> Page {
         let item = |text: String| Item { text, on: false };
         let file = |name: &str, size: u64| TaskFile {
@@ -406,6 +441,7 @@ impl Words {
         };
         let base = Page {
             row: self.mine()[3].clone(),
+            said: if state == "formatted" { self.asked() } else { Vec::new() },
             body: Some(self.n(
                 "The podium, the team with the medal, and the final run on video. Put them in the Roboko 2026 album and tag the team.",
                 "Le podium, l’équipe avec la médaille, et la manche finale en vidéo. Mets-les dans l’album Roboko 2026 et identifie l’équipe.",
@@ -461,7 +497,7 @@ impl Words {
         };
         match state {
             "took" | "writing" | "sending" | "notsent" | "offline" => taken,
-            "conversation" => Page {
+            "conversation" | "replyalbum" => Page {
                 body: None,
                 parts: Vec::new(),
                 entries: vec![
@@ -471,6 +507,7 @@ impl Words {
                     Entry { person: Some(self.who("rami")), ..self.did("added", "abdallah", "2026-12-08", "13:55") },
                     Entry {
                         files: vec![file("final-run.mp4", 24_000_000)],
+                        album: state.ends_with("album").then(|| Album { id: "a".into(), name: self.n("Roboko 2026 album", "Album Roboko 2026", "ألبوم Roboko 2026"), pictures: Some(58) }),
                         ..self.says("rami", self.n("I filmed the final run, sending it to you.", "J’ai filmé la manche finale, je te l’envoie.", "صوّرت المحاولة النهائية، سأرسلها لك."), "2026-12-08", "14:02")
                     },
                     self.says("abdallah", self.n("Perfect, thank you both.", "Parfait, merci à vous deux.", "ممتاز، شكرًا لكما."), "2026-12-08", "14:10"),
@@ -676,6 +713,9 @@ pub fn TasksPreview(#[prop(into)] state: String) -> impl IntoView {
         talk.files.push("podium-12.jpg", sent);
     }
     talk.sending.set(state == "sending");
+    if state == "replychosen" {
+        talk.album.set("a".into());
+    }
     talk.waits.set(state == "offline");
     talk.failed
         .set((state == "notsent").then(|| "D-500".into()));
@@ -693,10 +733,15 @@ pub fn TasksPreview(#[prop(into)] state: String) -> impl IntoView {
                 ("b", "Rania Belaid", "رانية بلعيد", "rania.b"),
                 ("m", "Rabah Merzouk", "رابح مرزوق", "rabah.m"),
             ]
-            .map(|(id, en, ar, u)| FoundPerson {
-                id: id.into(),
-                name: w.n(en, en, ar),
-                username: Some(u.into()),
+            .map(|(id, en, ar, u)| {
+                let title = w.to(if id == "r" { "media" } else { "logistics" });
+                FoundPerson {
+                    id: id.into(),
+                    name: w.n(en, en, ar),
+                    username: Some(u.into()),
+                    title: (id != "m").then_some(title.name),
+                    builtin: title.builtin,
+                }
             })
             .to_vec(),
         );
@@ -721,7 +766,11 @@ pub fn TasksPreview(#[prop(into)] state: String) -> impl IntoView {
             )],
             albums: vec![("a".into(), "Roboko 2026".into())],
         });
-        form.show(s, &w.page("full"), "me");
+        form.show(
+            s,
+            &w.page(if s == "text" { "formatted" } else { "full" }),
+            "me",
+        );
     }
     let offline = is(&["offline", "listoffline", "formoffline"]);
     let now = Signal::stored((TODAY, "10:30".to_string()));
@@ -751,6 +800,13 @@ pub fn TasksPreview(#[prop(into)] state: String) -> impl IntoView {
     let on = RwSignal::new(one);
     let at = Signal::stored(offline.then(|| "09:40".to_string()));
     let more = state == "more";
+    let add = state == "replyadd";
+    let album = w.n(
+        "Roboko 2026 album",
+        "Album Roboko 2026",
+        "ألبوم Roboko 2026",
+    );
+    let albums = Signal::stored(vec![("a".to_string(), album)]);
     let screen = move |phone: bool| {
         let the_form = ViewFn::from(move || {
             let inside = move || {
@@ -766,7 +822,8 @@ pub fn TasksPreview(#[prop(into)] state: String) -> impl IntoView {
         });
         let the_one = ViewFn::from(move || {
             view! {
-                <Ticket state=on talk=talk acts=ticket_acts today=TODAY phone=phone me=Signal::stored("me".to_string()) offline=offline more_start=more />
+                <Ticket state=on talk=talk acts=ticket_acts today=TODAY phone=phone me=Signal::stored("me".to_string()) offline=offline more_start=more add_start=add
+                    albums=albums />
             }
         });
         view! {
