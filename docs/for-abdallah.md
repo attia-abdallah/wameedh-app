@@ -35,6 +35,7 @@ Everything that waits for you, everything you asked for, and every decision take
 | Badges: “On a team” and “Builder” | they come with phase 6, since they need projects and competitions. “Anything at the club” means workshops until then | |
 | Badges: can somebody confirm or give one to themselves? | no, nor a star; tickets you give yourself make no points | |
 | Stars: “At most 3 a year” | counts only the stars the rule suggested or gave; you can still give more by hand | |
+| A person's page on a phone: show Points and stars too? The PC has it, and Figma's phone page doesn't. I drew it (Figma, P0.31, frame 1356:162770) and the page fits a phone | not shown on a phone, as in Figma. My idea: show it, so you can give stars from the phone | |
 | Badges: a badge turned off | nobody gets it any more; whoever has it keeps it. It can be deleted only when nobody has it | |
 | Certificates to confirm: who is ticked at first? | whoever came at least once and missed nothing without a reason, everyone of the team, and whoever was added by hand. Nobody is ticked in Held | |
 | Someone added without an account | they get no message: the app asks you to download the PDF and send it. Emailing it from the app can come later | |
@@ -319,7 +320,7 @@ Not like the drawing, tell me if you mind: a batch is the year of the student ID
 13. In French on the phone: Settings, Delete your account, up to the code (stop there): both buttons are whole, side by side.
 14. Any error: its code ("D-503") is never cut in two at the end of a line.
 15. In French on the phone: Applications, Accept several: the button is whole. In French on the PC: Applications, the number of people is on one line.
-16. On the phone: Manage, People, a person, Points and stars: Points, then Stars under it, each as wide as the screen (they were crushed side by side).
+16. Nothing to try: a person's Points and stars is ready for a phone, but the phone has no such tab yet. It's a question in part 3.
 17. On the PC: Logistics, an item with a photo, remove the photo, then Undo at once: the cross no longer covers Undo.
 18. In Arabic: People, a person, send a notification, and type in English: the text goes from left to right. An Arabic paragraph still goes from right to left. The same in a session's text and a ticket.
 19. In Arabic on the phone: a session's end time: the date is written whole.
