@@ -337,6 +337,7 @@ Not like the drawing, tell me if you mind: a batch is the year of the student ID
 4. Workshops, the week or the month, as someone accepted: their sessions say "you’re in", and stand out as drawn. The app never told them before.
 5. Workshop editor, Sessions and rooms, open a session to come, Delete the session: it says how many accepted people get a note. Delete it: they get "Cancelled: Embedded Systems, session 3" in Inbox. Nobody is told for a draft or a session already over.
 6. Same page, Groups, open a group with people in it, Delete the group: it says where its people go (the group with the most seats left). They get "Embedded Systems: you’re now in Group A" with the room. Before this, they were left without a group and not told.
+7. People, a person, Give a title, step 4 (Where): choose "One workshop or event", pick a workshop, Next. The review says "Embedded Systems, until it ends" and only lists the powers that work for one workshop. Give it: their page says "Embedded Systems only", and they show in Workshop management, that workshop, Team, with the title. It goes by itself the night after the last session; taking them off the team takes it now.
 
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.

@@ -56,10 +56,20 @@ pub struct Member {
     pub groups: Vec<String>,
     pub sessions: Vec<String>,
     pub mentors: Vec<Mentors>,
+    /// Titles given for this workshop only (P0.32).
+    pub titles: Vec<HeldHere>,
     /// What they hold for this workshop only.
     pub powers: BTreeMap<String, Parts>,
     /// The person signed in may change those, and make them lead.
     pub empower: bool,
+}
+
+/// A title held for one workshop.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct HeldHere {
+    pub name: String,
+    pub builtin: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]

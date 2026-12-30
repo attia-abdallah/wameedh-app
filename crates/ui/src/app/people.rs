@@ -154,6 +154,7 @@ pub fn start(nav: Nav) -> Section {
     let giving = RwSignal::new(None::<Option<String>>);
     let give_state = RwSignal::new(GiveState::Idle);
     let givable = RwSignal::new(None::<Vec<wameedh_supa::people::GivableTitle>>);
+    let places = RwSignal::new(Vec::<wameedh_supa::people::GivePlace>::new());
     let gives_titles = Signal::derive(move || account.powers.with(|p| p.get("titles").edit));
     // Step 3 lists the powers from the catalogue: Give a title fetches it too, in case
     // People's own load didn't bring it, and says so when it can't.
@@ -188,6 +189,9 @@ pub fn start(nav: Nav) -> Section {
             if let Ok(list) = supa.titles_to_give(&s).await {
                 givable.set(Some(list));
             }
+            if let Ok(list) = supa.workshops_to_give_in(&s).await {
+                places.set(list);
+            }
         });
     });
     Effect::new(move |_| {
@@ -203,7 +207,15 @@ pub fn start(nav: Nav) -> Section {
                 return;
             };
             match supa
-                .give_titles(&s, &r.person, &r.titles, &r.extras, &r.cuts, None, r.lasts)
+                .give_titles(
+                    &s,
+                    &r.person,
+                    &r.titles,
+                    &r.extras,
+                    &r.cuts,
+                    r.event.as_deref(),
+                    r.lasts,
+                )
                 .await
             {
                 Ok(()) => {
@@ -226,13 +238,13 @@ pub fn start(nav: Nav) -> Section {
         let today = (d.get_full_year() as i32, d.get_month() + 1);
         match start {
             Some(id) => view! {
-                <GiveTitle people=people_now titles=givable catalogue=catalogue start_person=id today=today
+                <GiveTitle people=people_now titles=givable places=places catalogue=catalogue start_person=id today=today
                     state=give_state phone=phone on_give=give_now catalogue_error=catalogue_error on_retry_catalogue=Callback::new(move |_| fetch_catalogue())
                     on_cancel=Callback::new(move |_| giving.set(None))
                     on_open_profile=Callback::new(move |id: String| { giving.set(None); open_person.run(id) }) />
             }.into_any(),
             None => view! {
-                <GiveTitle people=people_now titles=givable catalogue=catalogue today=today
+                <GiveTitle people=people_now titles=givable places=places catalogue=catalogue today=today
                     state=give_state phone=phone on_give=give_now catalogue_error=catalogue_error on_retry_catalogue=Callback::new(move |_| fetch_catalogue())
                     on_cancel=Callback::new(move |_| giving.set(None))
                     on_open_profile=Callback::new(move |id: String| { giving.set(None); open_person.run(id) }) />

@@ -587,7 +587,10 @@ pub fn Person(
                         .map(|d| d.format(lang))
                         .unwrap_or_default(),
                 );
-                let key = if h.event.is_some() {
+                a.set("place", h.place.clone().unwrap_or_default());
+                let key = if h.place.is_some() {
+                    "people-title-since-place"
+                } else if h.event.is_some() {
                     "people-title-since-event"
                 } else {
                     "people-title-since"
@@ -627,6 +630,9 @@ pub fn Person(
                 let (view_on, edit_on) = any.map(|h| (h.view, h.edit)).unwrap_or((false, false));
                 let place = match (club, held.first()) {
                     (Some(_), _) => t(lang, "person-where-club", None),
+                    (None, Some(h)) if held.len() == 1 && h.place.is_some() => {
+                        h.place.clone().unwrap_or_default()
+                    }
                     (None, Some(_)) => t(lang, "person-where-event", None),
                     _ => String::new(),
                 };
@@ -860,8 +866,8 @@ pub fn PersonPreview(state: String) -> impl IntoView {
         "titles": [{ "name": "Media team", "builtin": "media_team", "since": "2026-10-01" }],
         "powers": [
             { "key": "media_upload", "view": true, "edit": true },
-            { "key": "workshops", "event": "e1", "view": true, "edit": false },
-            { "key": "check_in", "event": "e1", "view": true, "edit": true }
+            { "key": "workshops", "event": "e1", "place": "Embedded Systems", "view": true, "edit": false },
+            { "key": "check_in", "event": "e1", "place": "Embedded Systems", "view": true, "edit": true }
         ]
     }))
     .unwrap();

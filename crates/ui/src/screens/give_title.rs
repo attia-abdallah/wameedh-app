@@ -14,7 +14,7 @@ use std::collections::BTreeMap;
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
-use wameedh_supa::people::{Catalogue, GivableTitle, GivenPower, Lasts, Person};
+use wameedh_supa::people::{Catalogue, GivableTitle, GivePlace, GivenPower, Lasts, Person};
 
 use crate::app::Ui;
 use crate::controls::{
@@ -41,6 +41,8 @@ pub struct GiveRequest {
     pub extras: Vec<GivenPower>,
     /// Parts of the titles' powers unticked: `view`/`edit` true is the part taken off.
     pub cuts: Vec<GivenPower>,
+    /// The one workshop it is for; none is the whole club.
+    pub event: Option<String>,
     pub lasts: Lasts,
 }
 
@@ -85,6 +87,9 @@ pub fn GiveTitle(
     #[prop(into)]
     titles: Signal<Option<Vec<GivableTitle>>>,
     #[prop(into)] catalogue: Signal<Catalogue>,
+    /// The workshops a title can be given for.
+    #[prop(into)]
+    places: Signal<Vec<GivePlace>>,
     /// Opened from a person (People, Person): step 2 with them picked.
     #[prop(optional)]
     start_person: Option<String>,
@@ -99,6 +104,9 @@ pub fn GiveTitle(
     #[prop(optional)]
     start_step: Option<u8>,
     #[prop(optional)] start_ticked: Option<Vec<String>>,
+    /// The workshop already chosen (debug page only).
+    #[prop(optional)]
+    start_place: Option<String>,
     /// The catalogue didn't load: its error code, for step 3.
     #[prop(optional, into)]
     catalogue_error: Option<Signal<Option<String>>>,
@@ -118,6 +126,10 @@ pub fn GiveTitle(
     let cuts = RwSignal::new(BTreeMap::<String, (bool, bool)>::new());
     let until = RwSignal::new("mandate".to_string());
     let mandate = mandate_years(today.0, today.1);
+    // For one workshop: which, and whether it ends with it.
+    let in_one = RwSignal::new(start_place.as_ref().is_some_and(|p| !p.is_empty()));
+    let place = RwSignal::new(start_place.unwrap_or_default());
+    let place_until = RwSignal::new("event".to_string());
 
     let person = Memo::new(move |_| {
         let id = picked.get()?;
@@ -155,6 +167,22 @@ pub fn GiveTitle(
         }
         m.retain(|_, (v, e)| *v || *e);
         m
+    });
+
+    // Only what can be given for one workshop counts there.
+    let per_event =
+        move |k: &str| catalogue.with(|c| c.powers.iter().any(|p| p.key == k && p.per_event));
+    let one_offered = Memo::new(move |_| {
+        places.with(|l| !l.is_empty())
+            && (!ticked.with(Vec::is_empty) || given.get().keys().any(|k| per_event(k)))
+    });
+    let one = Memo::new(move |_| in_one.get() && one_offered.get());
+    let place_name = Memo::new(move |_| {
+        places.with(|l| {
+            l.iter()
+                .find(|w| w.id == place.get())
+                .map(|w| w.name.clone())
+        })
     });
 
     let heading = move || {
@@ -465,16 +493,55 @@ pub fn GiveTitle(
             },
         ]
     });
+    let place_options = Signal::derive(move || {
+        places.with(|l| {
+            l.iter()
+                .map(|w| SelectOption {
+                    value: w.id.clone(),
+                    label: w.name.clone(),
+                })
+                .collect::<Vec<_>>()
+        })
+    });
+    let place_until_options = Signal::derive(move || {
+        let lang = ui.lang.get();
+        let mut a = FluentArgs::new();
+        a.set("name", place_name.get().unwrap_or_default());
+        vec![
+            SelectOption {
+                value: "event".into(),
+                label: t(lang, "give-until-place", Some(&a)),
+            },
+            SelectOption {
+                value: "always".into(),
+                label: t(lang, "give-until-always", None),
+            },
+        ]
+    });
+    let choice = move |to_one: bool, key: &'static str| {
+        view! {
+            <button type="button" role="radio" class="choice-option t-label"
+                aria-checked=move || (one.get() == to_one).to_string()
+                class:choice-chosen=move || one.get() == to_one
+                on:click=move |_| in_one.set(to_one)>
+                {tr(key)}
+            </button>
+        }
+    };
     let step_where = move || {
         view! {
             <p class="give-lead t-body">{tr("give-where-lead")}</p>
-            // One workshop or event comes with workshops (phase 1).
-            <div class="give-where" role="radiogroup">
-                <button type="button" role="radio" aria-checked="true" class="choice-option choice-chosen t-label">
-                    {tr("give-where-club")}
-                </button>
+            <div class="give-where" role="radiogroup" aria-label=tr("give-step-where")>
+                {choice(false, "give-where-club")}
+                <Show when=move || one_offered.get()>{choice(true, "give-where-one")}</Show>
             </div>
-            <Select label=tr("give-until") options=until_options value=until />
+            <Show when=move || one.get()
+                fallback=move || view! { <Select label=tr("give-until") options=until_options value=until /> }>
+                <Select label=tr("give-place") options=place_options value=place />
+                <Show when=move || place_name.with(Option::is_some)>
+                    <Select label=tr("give-until") options=place_until_options value=place_until />
+                </Show>
+            </Show>
         }
     };
 
@@ -488,13 +555,23 @@ pub fn GiveTitle(
         let names = ticked_names(lang);
         let mut a = FluentArgs::new();
         a.set("years", mandate3.clone());
-        let place = if until.get() == "always" {
+        a.set("name", place_name.get().unwrap_or_default());
+        let only_there = one.get();
+        let place = if only_there && place_until.get() == "always" {
+            t(lang, "give-where-place-always", Some(&a))
+        } else if only_there {
+            t(lang, "give-where-place", Some(&a))
+        } else if until.get() == "always" {
             t(lang, "give-where-club-always", None)
         } else {
             t(lang, "give-where-club-mandate", Some(&a))
         };
         let cat = catalogue.get();
-        let mut in_order: Vec<(String, (bool, bool))> = given.get().into_iter().collect();
+        let mut in_order: Vec<(String, (bool, bool))> = given
+            .get()
+            .into_iter()
+            .filter(|(k, _)| !only_there || per_event(k))
+            .collect();
         let sort_of = |k: &str| {
             cat.powers
                 .iter()
@@ -505,6 +582,7 @@ pub fn GiveTitle(
         // The title's own powers first, as Figma lists them, then the extras.
         let base = defaults_now.get();
         in_order.sort_by_key(|(k, _)| (!base.contains_key(k), sort_of(k)));
+        let any_power = !in_order.is_empty();
         let powers = in_order
             .into_iter()
             .map(|(k, (v, e))| {
@@ -522,7 +600,6 @@ pub fn GiveTitle(
                 view! { <ListRow title=name end=RowEnd::Value(Signal::stored(how)) /> }
             })
             .collect_view();
-        let any_power = !given.get().is_empty();
         let mut b = FluentArgs::new();
         b.set("first", first_name(&p.full_name));
         b.set("gender", p.gender.clone().unwrap_or_else(|| "other".into()));
@@ -585,6 +662,7 @@ pub fn GiveTitle(
         1 => person.get().is_some(),
         2 => titles.get().is_some(),
         3 => !given.get().is_empty(),
+        4 => !one.get() || place_name.with(Option::is_some),
         _ => true,
     };
     let give = move || {
@@ -592,9 +670,12 @@ pub fn GiveTitle(
             return;
         };
         let defaults = defaults_now.get_untracked();
+        let only_there = one.get_untracked();
+        let counts = |k: &str| !only_there || untrack(|| per_event(k));
         let extras = extras
             .get_untracked()
             .into_iter()
+            .filter(|(k, _)| counts(k))
             .filter(|(k, (v, e))| {
                 let (dv, de) = defaults.get(k).copied().unwrap_or((false, false));
                 (*v && !dv) || (*e && !de)
@@ -605,6 +686,7 @@ pub fn GiveTitle(
         let cuts = cuts
             .get_untracked()
             .into_iter()
+            .filter(|(k, _)| counts(k))
             .filter_map(|(key, (cv, ce))| {
                 let (dv, de) = defaults.get(&key).copied().unwrap_or((false, false));
                 let (view, edit) = (cv && dv, ce && de);
@@ -616,7 +698,10 @@ pub fn GiveTitle(
             titles: ticked.get_untracked(),
             extras,
             cuts,
-            lasts: if until.get_untracked() == "always" {
+            event: only_there.then(|| place.get_untracked()),
+            lasts: if only_there && place_until.get_untracked() == "event" {
+                Lasts::Event
+            } else if only_there || until.get_untracked() == "always" {
                 Lasts::Always
             } else {
                 Lasts::Mandate
@@ -711,7 +796,7 @@ pub fn GiveTitle(
     }
 }
 
-/// The debug page `#give-<step>`: person, titles, powers, where, review, giving, error,
+/// The debug page `#give-<step>`: person, titles, powers, where, where-one, review, review-one, giving, error,
 /// done; Figma's Amina Belkacem and Media team (134:19832 to 134:21745).
 #[cfg(debug_assertions)]
 #[component]
@@ -757,7 +842,7 @@ pub fn GiveTitlePreview(state: String) -> impl IntoView {
         "person" => (1, GiveState::Idle),
         "titles" => (2, GiveState::Idle),
         "powers" => (3, GiveState::Idle),
-        "where" => (4, GiveState::Idle),
+        "where" | "where-one" => (4, GiveState::Idle),
         "giving" => (5, GiveState::Giving),
         "error" => (5, GiveState::Failed("D-500".into())),
         "done" => (5, GiveState::Done),
@@ -769,6 +854,7 @@ pub fn GiveTitlePreview(state: String) -> impl IntoView {
     let titles = StoredValue::new(titles);
     let catalogue = StoredValue::new(catalogue);
     let nothing = Callback::new(|_| ());
+    let one = matches!(state.as_str(), "where-one" | "review-one");
     let give = StoredValue::new(give);
     let start = StoredValue::new(start);
     let ticked = StoredValue::new(ticked);
@@ -778,6 +864,8 @@ pub fn GiveTitlePreview(state: String) -> impl IntoView {
         let ticked = ticked.get_value();
         view! {
             <GiveTitle people=Some(people.get_value()) titles=Some(titles.get_value())
+                places=vec![GivePlace { id: "w1".into(), name: "Roboko 2027".into() }]
+                start_place=if one { "w1".to_string() } else { String::new() }
                 catalogue=catalogue.get_value() today=(2026, 12) state=st phone=phone
                 on_give=Callback::new(move |_| st.set(GiveState::Done)) on_cancel=nothing
                 on_open_profile=Callback::new(|_| ())

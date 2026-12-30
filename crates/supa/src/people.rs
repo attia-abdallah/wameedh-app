@@ -371,6 +371,8 @@ pub enum Lasts {
     Mandate,
     /// Across mandates, like Member.
     Always,
+    /// Until the workshop it is for ends.
+    Event,
 }
 
 impl Supa {
@@ -570,9 +572,18 @@ impl Supa {
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
     }
 
+    /// P0.32 step 4: the workshops a title can be given for, the soonest over first.
+    pub async fn workshops_to_give_in(
+        &self,
+        session: &Session,
+    ) -> Result<Vec<GivePlace>, ErrorCode> {
+        let v = self.rpc(session, "workshops_to_give_in", json!({})).await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
     /// P0.32 step 5: the titles, the parts of their powers unticked (`cuts`) and the extra
-    /// powers, at once; the person gets a note in Inbox. `event` is for one workshop or
-    /// event (phase 1).
+    /// powers, at once; the person gets a note in Inbox. `event` is for one workshop
+    /// only.
     #[allow(clippy::too_many_arguments)]
     pub async fn give_titles(
         &self,
@@ -587,6 +598,7 @@ impl Supa {
         let lasts = match lasts {
             Lasts::Mandate => "mandate",
             Lasts::Always => "always",
+            Lasts::Event => "event",
         };
         self.rpc(
             session,
@@ -906,6 +918,13 @@ impl Supa {
     }
 }
 
+/// A workshop a title can be given for (P0.32 step 4).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct GivePlace {
+    pub id: String,
+    pub name: String,
+}
+
 /// A title someone holds (P0.30 inspector).
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct HeldTitle {
@@ -917,6 +936,9 @@ pub struct HeldTitle {
     /// Set when held for one workshop or event only.
     #[serde(default)]
     pub event: Option<String>,
+    /// That workshop's name.
+    #[serde(default)]
+    pub place: Option<String>,
 }
 
 /// A power someone holds, from a title or given to them alone.
@@ -925,6 +947,9 @@ pub struct HeldPower {
     pub key: String,
     #[serde(default)]
     pub event: Option<String>,
+    /// The name of the workshop it is for.
+    #[serde(default)]
+    pub place: Option<String>,
     pub view: bool,
     pub edit: bool,
 }

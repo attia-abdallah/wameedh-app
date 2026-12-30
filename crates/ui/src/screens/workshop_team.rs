@@ -110,6 +110,11 @@ pub fn part(lang: Lang, team: &Team, m: &Member) -> String {
         let inside = if said.is_empty() { "" } else { "-in" };
         said.push(t(lang, &format!("tm-mentor{inside}"), Some(&a)));
     }
+    said.extend(
+        m.titles
+            .iter()
+            .map(|x| crate::screens::people::title_name(lang, x.builtin.as_deref(), &x.name)),
+    );
     said.join(comma(lang))
 }
 

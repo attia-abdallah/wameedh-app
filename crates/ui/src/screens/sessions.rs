@@ -1707,7 +1707,11 @@ fn DeleteGroupSheet(form: SessionsForm, on_delete: Callback<()>) -> impl IntoVie
             }
             None => (t(lang, "wg-delete-alone", None), "wg-delete-note-alone"),
         };
-        let note = told.then(|| t(lang, note, None)).unwrap_or_default();
+        let note = if told {
+            t(lang, note, None)
+        } else {
+            String::new()
+        };
         [moves, note].sentences()
     });
     let busy = Signal::derive(move || form.g_state.get() == EditState::Saving);

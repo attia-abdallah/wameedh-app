@@ -765,7 +765,10 @@ fn card_rows(lang: Lang, c: &Card, cat: Catalogue) -> impl IntoView {
                         .map(|d| d.format(lang))
                         .unwrap_or_default(),
                 );
-                let key = if h.event.is_some() {
+                a.set("place", h.place.clone().unwrap_or_default());
+                let key = if h.place.is_some() {
+                    "people-title-since-place"
+                } else if h.event.is_some() {
                     "people-title-since-event"
                 } else {
                     "people-title-since"
@@ -803,7 +806,10 @@ fn card_rows(lang: Lang, c: &Card, cat: Catalogue) -> impl IntoView {
                 );
                 let mut a = FluentArgs::new();
                 a.set("what", what);
-                let key = if p.event.is_some() {
+                a.set("place", p.place.clone().unwrap_or_default());
+                let key = if p.place.is_some() {
+                    "people-power-place"
+                } else if p.event.is_some() {
                     "people-power-event"
                 } else {
                     "people-power-club"
@@ -1098,7 +1104,7 @@ pub fn PeoplePreview(state: String) -> impl IntoView {
             "titles": [{ "name": "Media team", "builtin": "media_team", "since": "2026-10-01" }],
             "powers": [
                 { "key": "pictures", "view": true, "edit": true },
-                { "key": "workshops", "event": "e1", "view": true, "edit": false }
+                { "key": "workshops", "event": "e1", "place": "Embedded Systems", "view": true, "edit": false }
             ]
         }))
         .unwrap()
