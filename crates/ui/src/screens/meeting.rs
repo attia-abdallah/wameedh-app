@@ -181,7 +181,7 @@ fn facts(lang: Lang, p: &Page, today: Day) -> Vec<(&'static str, String)> {
     ];
     if came > 0 {
         all.push(("mee-came", came_line(lang, came, p.people.len())));
-    } else if !p.to.is_empty() {
+    } else if !p.to.is_empty() && !p.row.closed {
         all.push(("mee-invited", invited_line(lang, &p.to)));
     }
     if let Some(by) = &p.called_by {
@@ -560,12 +560,14 @@ pub fn Meeting(
         <AddSheet desk=desk acts=acts offline=offline />
         <Sheet open=desk.see_open title=tr("mee-see") form=true confirm_dialog=true
             actions=Box::new(move || view! {
-                <Button label=tr("give-cancel") kind=ButtonKind::Quiet on_click=Callback::new(move |()| desk.see_open.set(false)) />
+                <span class="ct-add-cancel">
+                    <Button label=tr("give-cancel") kind=ButtonKind::Quiet on_click=Callback::new(move |()| desk.see_open.set(false)) />
+                </span>
                 <Button label=tr("mee-save") busy=busy("shown") disabled=offline
                     on_click=Callback::new(move |()| acts.shown_to.run(desk.see.get_untracked())) />
             }.into_any())>
             <div class="ct-sheet">
-                <div class="tkt-options" role="radiogroup" aria-label=tr("mee-see")>
+                <div class="list-card mee-seen" role="radiogroup" aria-label=tr("mee-see")>
                     {SeenBy::ALL.into_iter().map(|s| {
                         let on = Signal::derive(move || desk.see.get() == s);
                         let label = match s {
@@ -581,7 +583,9 @@ pub fn Meeting(
                                     <span class="row-title t-body">{tr(label)}</span>
                                     {(s == SeenBy::Nobody).then(|| view! { <span class="row-caption t-caption">{tr("mee-see-nobody-body")}</span> })}
                                 </span>
-                                {move || on.get().then(|| view! { <IconView icon=Icon::Check size=20 /> })}
+                                <span class="check-box ct-box" class:ct-box-on=on aria-hidden="true">
+                                    {move || on.get().then(|| view! { <IconView icon=Icon::Check size=18 /> })}
+                                </span>
                             </button>
                         }
                     }).collect_view()}
@@ -777,6 +781,7 @@ fn Report(
             <ListCard>
                 {all.into_iter().map(|x| {
                     let id = StoredValue::new(x.id);
+                    let name = x.name.clone();
                     let on = RwSignal::new(desk.came.with_untracked(|c| c.contains(&id.get_value())));
                     Effect::new(move |_| {
                         let is = on.get();
@@ -784,6 +789,7 @@ fn Report(
                     });
                     view! {
                         <div class="row mee-tick">
+                            <span class="row-text t-body" aria-hidden="true"><bdi>{name}</bdi></span>
                             <Checkbox checked=on label=x.name />
                         </div>
                     }

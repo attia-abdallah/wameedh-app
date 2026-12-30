@@ -4959,6 +4959,7 @@ mee-gone = Cette réunion n’est pas là
 mee-gone-body = Elle a été annulée, ou elle ne t’est pas ouverte.
 mee-gone-back = Retour aux réunions
 mee-search = Titre, personne ou mot d’un compte rendu
+mee-no-match = Aucune réunion ne correspond
 mee-report-by = Compte rendu de { $name }
 mee-no-report = Pas encore de compte rendu
 mee-row-closed = Fermée à tous

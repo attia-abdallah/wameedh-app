@@ -4862,6 +4862,7 @@ mee-gone = This meeting isn’t there
 mee-gone-body = It was cancelled, or it isn’t open to you.
 mee-gone-back = Back to the meetings
 mee-search = Title, person or word in a report
+mee-no-match = No meeting matches
 mee-report-by = Report by { $name }
 mee-no-report = No report yet
 mee-row-closed = Closed to everyone

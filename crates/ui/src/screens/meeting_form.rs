@@ -441,11 +441,16 @@ fn ChoosePeople(form: MeetingForm) -> impl IntoView {
                     .then_some((said, one))
             })
             .map(|(said, one)| {
-                let n = people_n(lang, one.people as usize);
-                view! {
-                    <ListRow title=said caption=n end=RowEnd::Chevron
-                        on_click=Callback::new(move |_| add(one.clone())) />
+                let n = one.people as usize;
+                let pick = Callback::new(move |_| add(one.clone()));
+                // A title held by one says enough.
+                if n == 1 {
+                    return view! { <ListRow title=said end=RowEnd::Chevron on_click=pick /> }
+                        .into_any();
                 }
+                let n = people_n(lang, n);
+                view! { <ListRow title=said caption=n end=RowEnd::Chevron on_click=pick /> }
+                    .into_any()
             })
             .collect();
         (!rows.is_empty()).then(|| {

@@ -3670,7 +3670,7 @@ a.row { color: inherit; text-decoration: none; }
 .mee-files { position: sticky; inset-block-end: 0; display: flex; gap: var(--space-8); margin-block-start: auto; }
 .mee-files:empty { display: none; }
 .mee-month { display: flex; flex-direction: column; gap: var(--space-12); }
-.mee-month h2, .mee-none { margin: 0; color: var(--copy); }
+.mee-month > h2.t-label, .mee-none { margin: 0; color: var(--copy); }
 .mee-page { padding-block-end: calc(96px + env(safe-area-inset-bottom)); gap: var(--space-12); }
 .mee-bar { display: flex; gap: var(--space-12); }
 .mee-bar .btn { flex: 1; inline-size: auto; min-inline-size: 0; }
@@ -3694,11 +3694,21 @@ a.row { color: inherit; text-decoration: none; }
 .mee-fields { display: flex; flex-direction: column; gap: var(--space-12); }
 .mee-form .mee-fields { max-inline-size: 640px; inline-size: 100%; }
 .mee-when { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-12); align-items: start; }
-.mee-missing .field-box, .mee-missing .rt, .mee-missing .list-card { border-color: var(--error); }
+.mee-missing .field-box { box-shadow: inset 0 0 0 2px var(--error); }
+.mee-missing .rt, .mee-missing .list-card { border-color: var(--error); }
 .mee-wrong { margin: var(--space-4) 0 0; color: var(--error); }
 .mee-end { display: flex; justify-content: flex-start; }
-.mee-tick { padding-block: 0; }
-.mee-tick .check { flex: 1; flex-direction: row-reverse; justify-content: space-between; min-block-size: 72px; }
+/* The whole row ticks. */
+.mee-tick { position: relative; min-block-size: 73px; padding-block: 0; }
+.mee-tick .check { position: static; flex: none; }
+.mee-tick .check-input { cursor: pointer; }
+.mee-seen > .row { align-items: flex-start; min-block-size: 73px; padding-block: var(--space-16); }
+.mee-seen .ct-box { margin-block-start: var(--space-8); }
+@media (max-width: 839px) { .sheet:has(.mee-seen) .sheet-actions > .btn { flex: 1; } }
+.ct-sheet > .form-message { color: var(--ink); }
+/* On PC a meeting is read on Surface (408:85024). */
+.ct > .inspector.mee-one { background: var(--surface); }
+.mee-one .mee-facts { background: none; }
 .mee-print { display: none; }
 @media print {
   body:has(.mee-print) > *:not(:has(.mee-print)) { display: none; }

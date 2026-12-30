@@ -5047,6 +5047,7 @@ mee-gone = هذا الاجتماع غير موجود
 mee-gone-body = أُلغي، أو ليس مفتوحًا لك.
 mee-gone-back = عد إلى الاجتماعات
 mee-search = عنوان أو شخص أو كلمة في محضر
+mee-no-match = لا اجتماع يطابق
 mee-report-by = محضر { $name }
 mee-no-report = لا محضر بعد
 mee-row-closed = مغلق أمام الجميع
