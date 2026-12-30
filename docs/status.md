@@ -2,21 +2,19 @@
 
 Read this first, then `docs/handbook.md`. Short on purpose; brought up to date each time a feature goes live or the work is left. Details: `docs/for-abdallah.md`; every frame: `docs/build-ledger.md`.
 
-**Updated:** 29 Dec 2026, night.
+**Updated:** 30 Dec 2026.
 
-## Pick up here (29 Dec, night)
+## Pick up here (30 Dec)
+**How to go on:** never stop just to wait for GitHub or a release (`CLAUDE.md`, "How the work goes", 2; handbook, "While something runs").
+
 **0. The real database updates itself** after each release since 30 Dec (abdallah's yes; handbook, "Database updates"). Nothing to do by hand any more; go-live prints its one line.
 
 **1. abdallah tests** what went live on 29 and 30 Dec: tickets, a workshop's tasks and the learning space. Their remarks first. Only `main` is left, on GitHub and on this PC.
 
-**2. Certificates, second part (P4.03, P4.09, P4.10 with Create).** The database is written and tested, not applied (`docs/drafts/certificates_all.sql` and its test). No screen code yet. Figma's frames are in `target/fig/p4/` of the main folder (`s2-pc.png`, `s2-ph.png`). What reading the code showed, and the way I meant to build it:
-- **Missing in that migration:** `app.is_certificate_layout` refuses the zones `mark` and `rule`, so a standard certificate can't have zones of its own (Fit the name on the standard one fails). It must accept them, and `Zone` in `crates/supa` must send `inset` and `follows`, which it leaves out today. `all_certificates` also needs what the person's panel shows (`changed`, `auto`, made and decided by whom, `may_withdraw`, may edit per row) and the fonts.
-- **The list:** its own section and screen; the person's panel and its acts come out of `certificates_confirm.rs` and `app/confirming.rs`, to be used by both. `CertificateDesigns` becomes the Designs view.
-- **Fit the name, Edit this certificate:** `About::One` in `app/certificates.rs`, on the same `Desk`, `Frames` and pickers as P4.01; saved with `save_certificate` (null zones: they follow the design). Confirming and the list read again when it closes.
-- **Not in the database yet, though decided:** a certificate for a whole team with its members on the check page (R45, R47), the parts the check page shows, written in Create (R47), and the four separate powers Create, Edit, Confirm, Design (R46): today one power, `certificates`, covers the first three. An image zone needs the designs power on the server.
-- Addresses, debug states, `tools/walk.mjs`, three languages, photos and ledger rows as in the handbook.
+**2. Certificates, second part (P4.03, P4.09, P4.10 with Create): being built** in `.claude/worktrees/certificates-all`, branch `certificates-all`. Written: the database (`20270125090000_certificates_all.sql`, not applied; tests in `168_certificates_all`), Fit the name and Edit this certificate (`screens/certificate_one.rs`, `app/certificate_one.rs`), the list of all with the designs beside it (`screens/certificates_all.rs`, `app/all_certificates.rs`), Create (`screens/certificate_create.rs`). One person's certificate and its acts are shared with Certificates to confirm (`screens/certificate_person.rs`, `app/given.rs`). Debug states: `#one-*`, `#certall-*`. Left: what its checks and the comparison with Figma find, the ledger's rows, going live.
+**Later slice, decided and not in the database yet:** a certificate for a whole team with its members on the check page (R45, R47), the parts the check page shows, written in Create (R47), the four separate powers Create, Edit, Confirm, Design (R46; today one power, `certificates`, covers the first three), an image zone needing the designs power on the server too. And abdallah's idea of 30 Dec, certificates seen by workshop, event and project (`docs/for-abdallah.md`).
 
-**3. Then** the small one: an empty click closes the side panel on every page that has one, with a check in the click test.
+**3. Then** the small one: an empty click closes the side panel on every page that has one, with a check in the click test (written, in the same branch as the certificates; `tools/walk.mjs`, "A click on empty space leaves the side panel open").
 
 ## Merged and live
 - Phase 0, and phase 1 except the leftovers below.
@@ -45,9 +43,9 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 - A workshop's tasks, hand-ins and the learning space (P3.01 to P3.07): the space with its trace, a task and handing in, a team's job, the organisers' tasks and their editor, checking and reopening, a mentor's team and sign-off. Live since 30 Dec. Never tried: a real file handed in on the real Drive, a real phone's camera. Eight additions to draw in Figma (`docs/handover-phase-3.md`).
 
 ## Being built now
-Nothing: abdallah tests what is live. **Written and not live**, in `docs/drafts/` (its README says what each needs): the second part of certificates, and meetings (P7.14), both only their database.
+Certificates, second part (above), and the faster release (branch `fast-release`: the server functions are built and started on GitHub, and the release hands them to Vercel). **Written and not live**, in `docs/drafts/` (its README says what it needs): meetings (P7.14), only its database.
 
-New migrations: a date after the last one (`20270124110000`). Database tests used: up to 168.
+New migrations: a date after the last one (`20270125090000`). Database tests used: up to 168.
 
 ## Half done
 - **How code reaches the app since 25 Dec:** `test/next` first (every check and the full click test, on GitHub), then the same commit to `main`, then its migrations (by themselves), then `python tools/update-desktop.py` (the Windows icon abdallah opens keeps a build of its own; this gives it the live one). Rules in `CLAUDE.md`, "When each check runs".

@@ -81,6 +81,8 @@ pub struct Acts {
     pub person: PersonActs,
     pub on_withdraw: Callback<()>,
     pub on_create: Callback<MadeByHand>,
+    /// A new design, from Create.
+    pub on_upload: Callback<()>,
     /// The PDFs of the rows shown.
     pub on_zip: Callback<Vec<Certificate>>,
     /// To a workshop's certificates to confirm.
@@ -188,6 +190,7 @@ pub fn CertificatesAll(
     /// "all" or "designs"; the tabs show for whoever has both powers.
     view: RwSignal<String>,
     #[prop(into)] has_designs: Signal<bool>,
+    #[prop(into)] can_upload: Signal<bool>,
     phone: bool,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
@@ -327,18 +330,18 @@ pub fn CertificatesAll(
             .into_any();
         }
         // "Roboko 2027 has no confirmed certificates yet": only when that is all that is asked.
-        let body = (!look.from.with(String::is_empty) && look.kind.with(String::is_empty))
-            .then(|| {
-                with(
-                    lang,
-                    "ca-no-match-body",
-                    &[
-                        ("what", place.get()),
-                        ("state", look.state.get().replace('_', "-")),
-                    ],
-                )
-            })
-            .unwrap_or_default();
+        let body = if !look.from.with(String::is_empty) && look.kind.with(String::is_empty) {
+            with(
+                lang,
+                "ca-no-match-body",
+                &[
+                    ("what", place.get()),
+                    ("state", look.state.get().replace('_', "-")),
+                ],
+            )
+        } else {
+            String::new()
+        };
         view! {
             <StateBlock icon=Icon::Workshop title=t(lang, "ca-no-match", None) body=body
                 action=Box::new(move || view! {
@@ -461,7 +464,7 @@ pub fn CertificatesAll(
             {move || {
                 if look.create.add.open.get() {
                     return view! {
-                        <CreateCertificate form=look.create all=all.into() on_create=acts.on_create offline=offline phone=true />
+                        <CreateCertificate form=look.create all=all.into() on_create=acts.on_create on_upload=acts.on_upload can_upload=can_upload offline=offline phone=true />
                     }.into_any();
                 }
                 if let Some(c) = open_one.get() {
@@ -539,34 +542,47 @@ pub fn CertificatesAll(
             </Inspector>
         })
     };
-    view! {
-        <div class="ct apl cc ca pc-main" class:ca-beside=move || open_one.with(Option::is_some)
-            on:click=move |ev| if on_empty(&ev) { one.pick(None) }>
-            <section class="ca-main">
-                <div class="cs-head">
-                    <h1 class="t-large-title">{tr("tool-certificates")}</h1>
-                    <div class="ca-acts">
-                        <Button label=tr("cc-export") kind=ButtonKind::Quiet disabled=no_rows
-                            on_click=Callback::new(move |()| export.start(String::new())) />
-                        <Button label=zip_label kind=ButtonKind::Quiet
-                            disabled=Signal::derive(move || offline.get() || no_rows.get() || one.zipping.with(Option::is_some))
-                            on_click=Callback::new(move |()| acts.on_zip.run(rows.get_untracked())) />
-                        {move || may_create.get().then(|| view! {
-                            <Button label=tr("ca-create") disabled=offline on_click=start />
-                        })}
+    let list_page = move || {
+        view! {
+            <div class="ct apl cc ca pc-main" class:ca-beside=move || open_one.with(Option::is_some)
+                on:click=move |ev| if on_empty(&ev) { one.pick(None) }>
+                <section class="ca-main">
+                    <div class="cs-head">
+                        <h1 class="t-large-title">{tr("tool-certificates")}</h1>
+                        <div class="ca-acts">
+                            <Button label=tr("cc-export") kind=ButtonKind::Quiet disabled=no_rows
+                                on_click=Callback::new(move |()| export.start(String::new())) />
+                            <Button label=zip_label kind=ButtonKind::Quiet
+                                disabled=Signal::derive(move || offline.get() || no_rows.get() || one.zipping.with(Option::is_some))
+                                on_click=Callback::new(move |()| acts.on_zip.run(rows.get_untracked())) />
+                            {move || may_create.get().then(|| view! {
+                                <Button label=tr("ca-create") disabled=offline on_click=start />
+                            })}
+                        </div>
                     </div>
-                </div>
-                {move || has_designs.get().then(|| tabs(view))}
-                {offline_note}
-                {said}
-                {filters()}
-                {list}
-            </section>
-            {pane}
-        </div>
-        <CreateCertificate form=look.create all=all.into() on_create=acts.on_create offline=offline phone=false />
-        {sheets()}
-    }
+                    {move || has_designs.get().then(|| tabs(view))}
+                    {offline_note}
+                    {said}
+                    {filters()}
+                    {list}
+                </section>
+                {pane}
+            </div>
+            {sheets()}
+        }
+        .into_any()
+    };
+    // Create is a page over the list.
+    (move || {
+        if look.create.add.open.get() {
+            return view! {
+                <CreateCertificate form=look.create all=all.into() on_create=acts.on_create on_upload=acts.on_upload
+                    can_upload=can_upload offline=offline phone=false />
+            }
+            .into_any();
+        }
+        list_page()
+    })
     .into_any()
 }
 
@@ -761,6 +777,7 @@ pub fn Preview(state: String) -> impl IntoView {
         person: super::certificates_confirm_sample::person_acts(),
         on_withdraw: nothing,
         on_create: Callback::new(|_| ()),
+        on_upload: nothing,
         on_zip: Callback::new(|_| ()),
         on_confirm: Callback::new(|_| ()),
         on_retry: nothing,
@@ -769,7 +786,7 @@ pub fn Preview(state: String) -> impl IntoView {
     let offline = kind == "offline";
     super::door::sample::framed("certificates", move |phone| {
         view! {
-            <CertificatesAll state=now look=look acts=acts offline=Signal::stored(offline) view=view has_designs=Signal::stored(true)
+            <CertificatesAll state=now look=look acts=acts offline=Signal::stored(offline) view=view has_designs=Signal::stored(true) can_upload=Signal::stored(true)
                 loaded_at=Signal::stored(offline.then(|| "09:40".to_string())) phone=phone />
         }
         .into_any()

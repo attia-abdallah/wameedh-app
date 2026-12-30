@@ -2,7 +2,7 @@
 //! beside it, and the editors over both.
 
 use super::certificate_one::{self, One};
-use super::certificates::Dresser;
+use super::certificates::{About, Dresser};
 use super::given::Work;
 use super::{Nav, Screen, certificates, confirming, managed};
 use crate::screens::certificates_all::{Acts, AllLook, CertificatesAll};
@@ -53,6 +53,8 @@ pub fn start(
     let has_all = certificates.has_all;
     let has_designs =
         Signal::derive(move || account.powers.with(|p| p.sees("certificate_designs")));
+    let can_upload =
+        Signal::derive(move || account.powers.with(|p| p.get("certificate_designs").edit));
     let list_shows =
         Memo::new(move |_| has_all.get() && !(has_designs.get() && view.with(|v| v == "designs")));
 
@@ -98,7 +100,10 @@ pub fn start(
             tab.get() == TabId::Manage && phone_tool.get() == Some(Tool::Certificates)
         };
         (
-            here && list_shows.get() && one.open.with(Option::is_none) && user().is_some(),
+            here && list_shows.get()
+                && one.open.with(Option::is_none)
+                && certificates.open.with(Option::is_none)
+                && user().is_some(),
             offline.get(),
             one.changes.get(),
         )
@@ -134,9 +139,7 @@ pub fn start(
     let create = look.create;
     let dresser = Dresser::new(account, create.desk);
     let drawn = Memo::new(move |_| {
-        create
-            .previewing
-            .get()
+        (create.previewing.get() || pc.get())
             .then(|| create.design.get())
             .filter(|_| create.add.open.get())
     });
@@ -212,6 +215,7 @@ pub fn start(
         ),
         on_withdraw: work.withdraw(),
         on_create,
+        on_upload: Callback::new(move |()| certificates.open_for.run(Some(About::New))),
         on_zip: Callback::new(move |rows: Vec<Certificate>| {
             let name = crate::i18n::t(nav.ui.lang.get_untracked(), "tool-certificates", None);
             work.zip(rows, name);
@@ -239,7 +243,7 @@ pub fn start(
                 0 => one.screen.run(phone),
                 1 => view! {
                     <CertificatesAll state=state look=look acts=acts offline=offline loaded_at=loaded_at.into()
-                        view=view has_designs=has_designs phone=phone />
+                        view=view has_designs=has_designs can_upload=can_upload phone=phone />
                 }
                 .into_any(),
                 _ => certificates.section.run(phone),

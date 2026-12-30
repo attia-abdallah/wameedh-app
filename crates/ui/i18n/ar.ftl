@@ -2921,6 +2921,8 @@ cd-kb = { $n } ك.ب
 cd-name = خانة الاسم
 cd-text = خانة نص
 cd-image = خانة صورة
+cd-mark = الشعار
+cd-rule = خط
 cd-code = الرمز
 cd-workshop-line = سطر الورشة
 cd-line-1 = السطر 1
@@ -4834,6 +4836,7 @@ ca-no-match-body = { $state ->
 }
 ca-clear = إزالة التصفية
 ca-error = لم تُحمّل الشهادات
+ca-design = التصميم
 ca-needs-line = اكتب النص
 ca-preview = معاينة
 ca-back-to-form = العودة إلى الاستمارة

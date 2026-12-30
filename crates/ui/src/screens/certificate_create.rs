@@ -1,5 +1,6 @@
-//! P4.10 Create a certificate (Figma 122:20337 PC, 122:31822 phone): one made by hand, for a
-//! workshop or for something that is none of ours. A dialog on a PC, a page on a phone.
+//! P4.10 Create a certificate (Figma 124:20863 PC, 122:31822 phone): one made by hand, for a
+//! workshop or for something that is none of ours. A page: on a PC with the certificate beside
+//! the form (Figma 124:20863), on a phone behind Preview.
 
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
@@ -7,7 +8,7 @@ use wameedh_supa::certificates::Layout;
 use wameedh_supa::given::{AllCertificates, MadeByHand};
 
 use crate::app::Ui;
-use crate::controls::{Button, ButtonKind, IconButton, Select, SelectOption, Sheet, TextArea};
+use crate::controls::{Button, ButtonKind, IconButton, Select, SelectOption, TextArea};
 use crate::i18n::t;
 use crate::icons::Icon;
 use crate::screens::applications::message;
@@ -82,6 +83,9 @@ pub fn CreateCertificate(
     all: Signal<AllCertificates>,
     on_create: Callback<MadeByHand>,
     #[prop(into)] offline: Signal<bool>,
+    /// To a design of one's own, for whoever may upload them; the form waits.
+    on_upload: Callback<()>,
+    #[prop(into)] can_upload: Signal<bool>,
     phone: bool,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
@@ -121,18 +125,31 @@ pub fn CreateCertificate(
     let designs = Signal::derive(move || {
         let standard = SelectOption {
             value: String::new(),
-            label: t(ui.lang.get(), "cd-standard", None),
+            label: format!("{}\nWameedh", t(ui.lang.get(), "cd-standard", None)),
         };
         let rows = all.with(|a| {
             a.designs
                 .iter()
-                .map(|d| SelectOption {
-                    value: d.id.clone(),
-                    label: d.name.clone(),
+                .map(|d| {
+                    let by = d.by.clone().map(|by| {
+                        let mut a = FluentArgs::new();
+                        a.set("by", by);
+                        format!("\n{}", t(ui.lang.get(), "ce-by", Some(&a)))
+                    });
+                    SelectOption {
+                        value: d.id.clone(),
+                        label: format!("{}{}", d.name, by.unwrap_or_default()),
+                    }
                 })
                 .collect::<Vec<_>>()
         });
         std::iter::once(standard).chain(rows).collect::<Vec<_>>()
+    });
+    // The box itself holds one line: the name, without who uploaded it.
+    let design = Signal::derive(move || {
+        let id = form.design.get();
+        let label = designs.get().into_iter().find(|d| d.value == id)?.label;
+        label.lines().next().map(String::from)
     });
     let empty = move |field: RwSignal<String>, key: &'static str| {
         Signal::derive(move || {
@@ -230,7 +247,12 @@ pub fn CreateCertificate(
             {(!phone).then(of)}
             {reason()}
             {phone.then(of)}
-            <Select label=tr("cd-title") options=designs value=form.design />
+            <div class="ca-design">
+                <Select label=tr("ca-design") options=designs value=form.design shown=design />
+                {move || can_upload.get().then(|| view! {
+                    <Button label=tr("cs-upload") kind=ButtonKind::Secondary disabled=offline on_click=on_upload />
+                })}
+            </div>
         }
     };
     // The form stays under the preview, as it was.
@@ -279,16 +301,22 @@ pub fn CreateCertificate(
         .into_any();
     }
     view! {
-        <Sheet open=add.open title=tr("ca-create") form=true wide=true
-            actions=Box::new(move || view! {
-                <div class="close-actions">
-                    <Button label=tr("profile-cancel") kind=ButtonKind::Quiet on_click=Callback::new(move |()| add.open.set(false)) />
-                    {look_button()}
-                    {create_button()}
+        <div class="ct apl cc ca-create pc-main">
+            <section class="ca-create-form">
+                <div class="cs-head">
+                    <h1 class="t-large-title">{tr("ca-create")}</h1>
+                    <div class="ca-acts">
+                        <Button label=tr("profile-cancel") kind=ButtonKind::Quiet on_click=Callback::new(move |()| add.open.set(false)) />
+                        {create_button()}
+                    </div>
                 </div>
-            }.into_any())>
-            {body()}
-        </Sheet>
+                <div class="wp apl-add ca-form">{fields()}</div>
+            </section>
+            <section class="ca-create-preview" aria-label=tr("ca-preview")>
+                <p class="t-label">{tr("ca-preview")}</p>
+                {preview()}
+            </section>
+        </div>
     }
     .into_any()
 }

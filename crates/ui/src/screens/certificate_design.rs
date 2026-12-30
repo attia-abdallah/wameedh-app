@@ -459,7 +459,8 @@ fn Pick(
         }
         all.into_iter()
             .map(|v| SelectOption {
-                label: v.clone(),
+                // "#F4F4EF" keeps its # in front in Arabic.
+                label: format!("\u{2066}{v}\u{2069}"),
                 value: v,
             })
             .collect::<Vec<_>>()

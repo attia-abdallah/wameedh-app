@@ -231,6 +231,18 @@ const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'inbox/n1', 
 // stays /inbox, and one's address opens that one.
 const MOVES = { 'pc manage': '/workshops', 'pc media': '/media/a1', 'pc inbox/n1': '/inbox', 'pc inbox/n3': '/inbox' };
 
+// The pages whose second column is always there, each with its reason. Any other side column needs
+// a button that closes it.
+const FIXED = [
+  [/^\/(media|timetables)(\/|$)/, 'the albums or the groups are the narrow list, the page itself is beside it'],
+  [/^\/w\/[^/]+(\/learn(\/.*)?)?$/, 'a workshop, and its learning space: what is read is beside the trace'],
+  [/^\/me\/pictures\/./, 'a picture and what is known of it'],
+  [/^\/inbox/, 'one note is always open beside the list'],
+  [/^\/me\/certificates/, 'one certificate is always open beside the list'],
+  [/^\/workshop-management\/[^/]+\/certificates$/, 'one person is always open beside the list; the button goes back to the first'],
+  [/^\/(workshop-management\/[^/]+\/)?certificates\/.+/, 'an editor: the certificate and its fields'],
+  [/^\/workshop-management\/[^/]+(\/(manage|results))?$/, 'an editor and its preview; the results and their message'],
+];
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 const root = resolve(site);
 const server = createServer((q, r) => {
@@ -272,6 +284,20 @@ const PAGE = `(() => { const A = ${JSON.stringify(ANSWERS)}; const at = new Date
     if ((t === 'INPUT' && !['checkbox', 'radio', 'button'].includes(e.type)) || t === 'TEXTAREA') { e.focus(); const p = t === 'INPUT' ? HTMLInputElement : HTMLTextAreaElement;
       Object.getOwnPropertyDescriptor(p.prototype, 'value').set.call(e, e.type === 'date' ? '2026-12-20' : e.type === 'time' ? '15:30' : e.type === 'number' ? '12' : 'amina');
       e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } else { e.focus(); e.click(); } return true; };
+  // A side panel is known by its place, not by its button, so one built without a button is found
+  // too (abdallah, 30 Dec): a tall column at the end of the page, there from the start or opened
+  // by a press while the page beside it stayed (its title is the same).
+  window.__main = () => document.querySelector('.pc-main') ?? document.querySelector('#app');
+  window.__title = () => __main()?.querySelector('h1')?.innerText ?? '';
+  window.__panel = () => { const m = __main(); if (!m || document.querySelector('dialog[open]')) return null; const b = m.getBoundingClientRect(), rtl = document.dir === 'rtl' || document.documentElement.dir === 'rtl';
+    return [...m.querySelectorAll('section, aside, article, div')].find((e) => { const r = e.getBoundingClientRect();
+      return r.width >= 240 && r.width <= b.width * 0.72 && r.height >= innerHeight * 0.6 && Math.abs(rtl ? r.left - b.left : r.right - b.right) < 6 && !e.querySelector('.inspector-empty') && !e.closest('.inspector-empty') && e.innerText.trim(); }) ?? null; };
+  window.__closes = () => [...(__panel()?.querySelectorAll('.panel-close button') ?? [])].some((e) => e.getBoundingClientRect().width);
+  window.__emptyClick = () => { if (document.querySelector('dialog[open], .menu')) return false;
+    const main = __main(), side = __panel(); const b = main.getBoundingClientRect();
+    for (let y = b.bottom - 12; y > b.top + 8; y -= 24) for (let x = b.left + 12; x < b.right - 8; x += 24) { const e = document.elementFromPoint(x, y);
+      if (e && main.contains(e) && !side?.contains(e) && !e.closest('a, button, input, select, textarea, label, summary, nav, aside, header, .inspector, [role=row], [role=button], [role=option], [contenteditable], [tabindex]')) { e.click(); return true; } }
+    return false; };
   // A real click opens these; one made by a script isn't allowed to.
   Object.defineProperty(navigator, 'share', { value: async (d) => { __asked.push('SHARE ' + JSON.stringify(d)); } });
   Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { __asked.push('COPY ' + t); } } });
@@ -350,11 +376,20 @@ async function browser(k, tries = 3) {
     panics = [];
     await send('Page.navigate', { url: base + place });
     let calm = await settled(), reached = true;
-    for (const p of presses) { reached = reached && !!(await ask(`__press(${+p})`)); calm = await settled() && calm; }
+    let before = null;
+    for (const [i, p] of presses.entries()) { if (!phone && !earlier && i === presses.length - 1) before = await ask(`({ title: __title(), panel: !!__panel() })`); reached = reached && !!(await ask(`__press(${+p})`)); calm = await settled() && calm; }
     const now = await ask(`({ html: document.querySelector('#app')?.outerHTML, at: location.pathname, asked: __asked, unknown: __unknown, things: __things().map((e) => (e.getAttribute('aria-label') || e.innerText || e.type || '').trim().slice(0, 40)) })`) ?? {};
     // A page of two columns stays as high as the window, each column scrolling by itself:
     // tried with something long in it.
     if (!phone && !earlier && !presses.length) now.grows = await ask(`[...document.querySelectorAll('.ls-split, .md')].some((e) => { const f = document.createElement('div'); f.style.cssText = 'flex:none;height:3000px'; e.lastElementChild?.append(f); const tall = e.getBoundingClientRect().height > innerHeight + 1; f.remove(); return tall; })`);
+    // A side panel that a press opened has a button to close it, and a click on empty space beside
+    // it closes it, on every page (abdallah, 16, 24 and 29 Dec). Tried once what the page is has
+    // been kept: the next step opens its address again.
+    const opened = presses.length ? before?.title && !before.panel && await ask(`!!__panel() && __title() === ${JSON.stringify(before.title)}`)
+      : !phone && !earlier && await ask(`!!__panel()`);
+    if (opened && calm) {
+      now.side = await ask(`__panel().className || __panel().tagName`); now.noButton = !(await ask(`__closes()`));
+      if (await ask('__emptyClick()')) { await settled(); now.stays = await ask(`!!__panel()`); } }
     // Reads that start together may leave in either order.
     now.asked = now.asked?.map((q) => q.replace(/127\.0\.0\.1(:|%3A)\d+/g, 'here')).sort();
     steps[key] = { calm, reached, panics, ...now };
@@ -415,6 +450,12 @@ if (!earlier) {
   // Every answer came, and the page still says it loads.
   list('Loads for ever', all.filter(([, s]) => s.calm && /aria-busy="true"/.test(s.html ?? '')).map(([k]) => k));
   list('Its columns push the page past the window', all.filter(([, s]) => s.grows).map(([k]) => k));
+  const sides = (of) => { const by = new Map(); for (const [k, s] of all) if (of(s)) { const page = `${k.split(' ')[1]}: ${s.side}`; by.set(page, [...(by.get(page) ?? []), k]); } return [...by].map(([p, ks]) => `${p}  <- ${ks.length} times, first ${ks[0]}`); };
+  // On these the column at the side is half of the page itself, not something opened over it.
+  const fixed = (s) => FIXED.some(([at]) => at.test(s.at));
+  list('A side panel without a button to close it', sides((s) => s.noButton && !fixed(s)));
+  list('A click on empty space leaves the side panel open', sides((s) => s.stays && !fixed(s)));
+  console.log(`${all.filter(([, s]) => s.side).length} side panels tried`);
   list('A button that was there is gone', all.filter(([, s]) => s.calm && !s.reached).map(([k]) => k));
   list('No sample answer for (add it to ANSWERS)', [...new Set(all.flatMap(([, s]) => s.unknown ?? []))]);
 }

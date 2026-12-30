@@ -22,6 +22,17 @@ Search the long files (`grep -n`), don't read them whole: for-abdallah, the ledg
 8. `python tools/update-desktop.py`, so the icon on the desktop opens the new version.
 9. `docs/status.md`, `docs/for-abdallah.md` (To try, To check, decisions, ideas), the ledger; `python tools/clean-up.py`; then "Before leaving" below.
 
+## While something runs (abdallah, 30 Dec)
+Never end the turn only to wait: the rule is in `CLAUDE.md`, "How the work goes", 2. How to do it well:
+- `tools/on-github.sh` and `tools/go-live.sh` run in the background and say when they are done. Look at a run only when its result decides the next step.
+- **A new commit on a branch that is being tested cancels its test.** Commit what comes next on this PC and send it once, when the first result is in and its failures are fixed.
+- **The second item** gets its own working copy from the newest `origin/main` (`git worktree add .claude/worktrees/<name> -b <name> origin/main`), and is chosen so that it touches other files. When the first one is live, the second takes in the new main before its own test.
+- **Two is the limit, on purpose:** each thing that goes live makes the others take in main and be tested again, and GitHub's machines are shared by all runs. A third makes all of them later.
+- **On this PC, one heavy job at a time**, as before: writing, words, documents, Figma and the database tests go well beside a build.
+- **How long things take** (30 Dec, measured): the checks on GitHub 11 to 14 minutes when nothing else runs there, longer when two branches share the machines; the release under 1 minute, since it takes the web build and the server functions that were tested (it was 27 minutes).
+- **When a result comes in:** what failed first, then what waits to go live, then the new work.
+- **Before stopping,** go through "Pick up here": is there really nothing that can go on without abdallah? If so, say what is needed from them, with the exact clicks.
+
 ## The code
 - `crates/core` what needs no screen; `crates/supa` talks to the server; `crates/ui` the app; `server/` Rust functions on Vercel (its own workspace; `server/words` is shared with the app, `server/draw` draws certificates).
 - A section (`app/<name>.rs`) has `start(nav, ...) -> Section`; `Screen::new(move |phone| ...into_any())`. A page needs: a `Route` or a place in its parent, a `Place` in `addresses.rs` (at, path, needs an account, tests), `app/places.rs` (here, open), and for a page of Manage its row there.

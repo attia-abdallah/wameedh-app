@@ -2920,6 +2920,8 @@ cd-kb = { $n } Ko
 cd-name = Champ du nom
 cd-text = Zone de texte
 cd-image = Zone d’image
+cd-mark = Logo
+cd-rule = Trait
 cd-code = Code
 cd-workshop-line = Ligne de l’atelier
 cd-line-1 = Ligne 1
@@ -4779,6 +4781,7 @@ ca-no-match-body = { $what } n’a { $state ->
 }
 ca-clear = Effacer les filtres
 ca-error = Les certificats ne se sont pas chargés
+ca-design = Modèle
 ca-needs-line = Écris le texte
 ca-preview = Aperçu
 ca-back-to-form = Retour au formulaire

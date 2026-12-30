@@ -2866,6 +2866,8 @@ cd-kb = { $n } KB
 cd-name = Name field
 cd-text = Text zone
 cd-image = Image zone
+cd-mark = Logo
+cd-rule = Line
 cd-code = Code
 cd-workshop-line = Workshop line
 cd-line-1 = Line 1
@@ -4685,6 +4687,7 @@ ca-no-match-body = { $what } has { $state ->
 }
 ca-clear = Clear the filters
 ca-error = Certificates didn’t load
+ca-design = Design
 ca-needs-line = Write the text
 ca-preview = Preview
 ca-back-to-form = Back to the form

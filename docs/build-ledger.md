@@ -595,6 +595,17 @@ Started 24 Dec. The other rows are listed when their screens start. French and F
 | P4.06 My certificates | main, offline, updated, loading, downloading, not loaded, none; Me's row | phone, pc | 108:2941, 108:3009, 114:7487, 114:7790, 144:29096, 144:29409, 144:29712, 144:30019; pc 114:7024, 144:30087, 144:30519, 147:171567 | yes | `#mc-*` |
 | P4.06 My certificates | several on a phone, link copied, not downloaded | phone, pc | not drawn | yes | |
 | P4.07 Check page | from the club, no such code, withdrawn, type a code, loading, not loaded | phone, pc | 104:4623, 104:4690, 113:17657, 113:17675, 144:30921, 144:31021; pc 113:17699, 467:197, 467:259, 467:317, 467:557, 467:655; ar 120:21227, 120:21401 | yes | `#check-*`, `/verify/<code>` |
+| P4.03 Fit a name | full, saving, saved, not saved | pc | 107:2340, 144:26599, 144:27000, 144:27403; ar 114:11897; fr 471:399885 | yes | 30 Dec: `#one-fit*`. Opened from the person's certificate. Reset and Save wait for a first change |
+| P4.03 Fit a name | full | phone | 107:2728; ar 114:12345 | yes | Reset beside the title, as in P4.09 |
+| P4.03 Fit a name | saved when its owner already has it, no name, loading, not loaded; saved and not saved on a phone | phone, pc | not drawn | yes | |
+| P4.09 Edit one certificate | full, saving, not saved | pc | 113:16798, 144:31707, 144:32132; ar 114:15727; fr 471:407975 | yes | 30 Dec: `#one-edit*` |
+| P4.09 Edit one certificate | full, saving, not saved | phone | 457:40624, 457:42576, 457:43066; ar 457:331356 | yes | |
+| P4.09 Edit one certificate | another zone picked, a text of its own, the standard page, view only, offline, loading, not loaded | phone, pc | not drawn | yes | |
+| P4.10 Certificates | the list, one event, filter by event, loading, empty, no match, not loaded | pc | 122:19796, 122:20174, 122:19973, 144:32561, 144:32776, 144:32966, 144:33156; ar 122:31936; fr 471:410257 | yes | 30 Dec: `#certall-*`. Export and Download PDFs wait when no row shows |
+| P4.10 Certificates | the list | phone | 122:31763; ar 122:32201 | yes | |
+| P4.10 Certificates | one person beside the list, offline, view only | phone, pc | not drawn | yes | The panel is Certificates to confirm's; From and Date hide beside it |
+| P4.10 Create | full, design menu, missing fields, creating, created, not created | pc | 124:20863, 124:21316, 128:24652, 144:33345, 144:33798, 144:34253; ar 145:77710 | yes | `#certall-create*`. The page, not the older dialog (122:20337). "Has an account, No account" stands where One person, A team will be; the check page's parts come with the team slice. The certificate fits the window (Figma cuts it at the edge). Once created, the list opens on the new one: staying on the form would make it twice |
+| P4.10 Create | full, its preview | phone | 122:31822; ar 145:77555 | yes | The preview isn't drawn |
 
 ## Phase 5. Media library (Figma page 7:89)
 

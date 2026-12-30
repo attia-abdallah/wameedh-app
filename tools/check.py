@@ -135,6 +135,7 @@ class Checks:
             text += f"$ {' '.join(map(str, command))}\n" + r.stdout.decode("utf-8", "replace")
             code = code or r.returncode
         log = self.logs / f"{name}.txt"
+        log.parent.mkdir(parents=True, exist_ok=True)  # a clean-up meanwhile takes the folder
         log.write_text(text, encoding="utf-8")
         out = worth_saying(text, code)
         last = next((x for x in reversed(text.splitlines()) if x.strip() and not x.startswith("$")), "")
