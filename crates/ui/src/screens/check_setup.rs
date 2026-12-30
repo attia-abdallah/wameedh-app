@@ -655,7 +655,7 @@ pub fn CheckSetupPage(
                 <h3 class="t-headline">{t(lang, "ca-members", None)}</h3>
                 {facts(member_rows(&o.members))}
             })}
-            <CheckPartsView parts=parts project=part_name(lang, &o, of_workshop) />
+            <CheckPartsView parts=parts project=part_name(lang, &o, of_workshop) alone=!of_workshop />
         }
     };
     let stage = Memo::new(move |_| {

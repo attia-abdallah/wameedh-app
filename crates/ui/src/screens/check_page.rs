@@ -24,7 +24,7 @@ pub enum Check {
     /// Nothing asked yet.
     Ask,
     Loading,
-    Found(Checked),
+    Found(Box<Checked>),
     /// No certificate has it.
     Unknown(String),
     Error(String),
@@ -60,7 +60,7 @@ pub fn CheckAt(code: String) -> impl IntoView {
                 None => Err(ErrorCode::N500),
             };
             state.set(match got {
-                Ok(Some(c)) => Check::Found(c),
+                Ok(Some(c)) => Check::Found(Box::new(c)),
                 Ok(None) => Check::Unknown(code),
                 Err(e) => Check::Error(e.as_str().into()),
             });
@@ -144,8 +144,17 @@ pub fn CheckPage(
             c.about.clone()
         };
         let wide = !c.page.is_empty();
+        let alone = wide && !of_event;
+        // A team's, or one for no event: one column on a PC (467:386, 467:474).
+        let column = alone || team;
+        // What a team did is said over its members already.
+        let name = if team && !of_event {
+            String::new()
+        } else {
+            name
+        };
         let more = wide.then(|| view! {
-            <div class="chk-more"><CheckPartsView parts=c.page.clone() project=name code=Some(c.code.clone()) /></div>
+            <div class="chk-more"><CheckPartsView parts=c.page.clone() project=name code=Some(c.code.clone()) alone=alone /></div>
         });
         let rows = [
             ("cc-student-id", c.student_id.clone().unwrap_or_default()),
@@ -167,7 +176,7 @@ pub fn CheckPage(
             .collect();
         // Drawn on a wide screen, when it is on the club's own page; on a phone the paper
         // is what they hold.
-        let paper = (c.plain && !team).then(|| {
+        let paper = (c.plain && !column).then(|| {
             let now = Shown {
                 name: c.name.clone(),
                 line: c.line.clone(),
@@ -185,7 +194,7 @@ pub fn CheckPage(
             }
         });
         view! {
-            <div class="chk-found" class:chk-wide=wide && !team>
+            <div class="chk-found" class:chk-wide=wide && !column class:chk-alone=column>
                 <div class="chk-first">
                 <p class="chk-from t-label"><IconView icon=Icon::Check size=20 /><span>{with_code("chk-from", &c.code)}</span></p>
                 <h1 class="chk-name t-large-title" dir="auto">{c.name.clone()}</h1>
@@ -221,7 +230,7 @@ pub fn CheckPage(
                             {with_email("chk-withdrawn-body")}
                         </div>
                     }.into_any(),
-                    Check::Found(c) => found(c).into_any(),
+                    Check::Found(c) => found(*c).into_any(),
                     Check::Unknown(c) => view! {
                         <div class="chk-said">
                             <h1 class="t-title">{with_code("chk-unknown", &c)}</h1>
@@ -348,7 +357,7 @@ pub fn CheckPreview(state: String) -> impl IntoView {
         "loading" => Check::Loading,
         "unknown" => Check::Unknown("W-2026-9999".into()),
         "error" => Check::Error("D-503".into()),
-        _ => Check::Found(one),
+        _ => Check::Found(Box::new(one)),
     });
     view! {
         <main id="app"><CheckPage state=now on_check=Callback::new(|_| ()) on_retry=Callback::new(|_| ()) /></main>

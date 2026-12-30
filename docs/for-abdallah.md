@@ -206,7 +206,14 @@ You, 30 Dec: "whatever u build put it in log for abdallah so i check the work do
 4. Open the certificate's check link without signing in: it shows what you chose, and the files open.
 5. Turn everything off and save: only the name, student ID, workshop and month are left. That is how every certificate is until somebody changes it.
 
-**4. Side panels close**
+**4. One certificate for a whole team** (P4.04, P4.10)
+1. A workshop with teams: Workshop management, the workshop, Certificates. "Each person" and "One per team" are at the top. Press "One per team".
+2. "Make 3 team certificates": one for each team, with its members and their student IDs. They wait to be confirmed, like the others.
+3. Confirm one: every member gets a note, has it in Me, Certificates, and sees the light once.
+4. Manage, Certificates, Create a certificate, **A team**: a name, members with or without an account, then what the check page shows (a text, files, pictures, a link).
+5. A team's check link shows who is in it. **Cancel** in step 4 unless you want to give it: for no event it is given at once.
+
+**5. Side panels close**
 1. Logistics, press an item; Tickets, press one; a hand-in, press one. Each has a cross in its corner.
 
 
@@ -486,6 +493,15 @@ Workshop management, a published workshop, "Workshop team".
 - **An organiser's certificate** has no final project; it can have a text and files of its own.
 - **Not as drawn, and why:** "Their hand-in" where Figma says "Her": the app doesn't know. A way back on PC. A file you added has a tick like the hand-ins: unticked, it goes when you save.
 - **Certificates in Me** says "your final project" too when the check page shows it.
+
+## To review: one certificate for a whole team (P4.04, P4.10, P4.07, 30 Dec)
+
+- **The teams' certificates aren't made by themselves** when a workshop ends: somebody presses the button, since most workshops with teams give one per person. Someone in a team can have both.
+- **Members are fixed when it is made.** Whoever joins the team later isn't on it. A student ID shows if the profile has one.
+- **At most 30 members.** The same account can't be added twice.
+- **Not as drawn, and why:** adding a member is a sheet (it wasn't drawn). The line under a team in the list is its members' first names; its text is on the certificate beside it. The list of files in Create is the one of the sessions, with "Attach a file or a GitHub link".
+- **"Fit the name" and "Edit this certificate"** work for a team's too.
+- **What the check page shows,** in Create, is there for one person as well.
 
 ## To review: certificates, second part (P4.03, P4.09, P4.10, 30 Dec)
 

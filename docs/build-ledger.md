@@ -603,6 +603,9 @@ Started 24 Dec. The other rows are listed when their screens start. French and F
 | P4.08 What the check page shows | whole workshop, one person | phone | 120:20759, 120:20833; ar 120:23052, 145:62907; fr 471:407055 | to compare | `#ckp-all`, `#ckp-one` |
 | P4.08 What the check page shows | one person, saving, saved, not saved | pc | 120:20900, 144:31107, 144:31305, 144:31505; ar 145:63084 | to compare | A way back is added |
 | P4.08 What the check page shows | whole workshop on PC, no event, wrong repository, sending a file, view only, offline, loading, not loaded | phone, pc | not drawn | to compare | `#ckp-own`, `#ckp-wrongrepo` and so on |
+| P4.04 Team certificates | the list with one open, none yet | phone, pc | pc 119:21588; phone not drawn | to compare | `#cc-teams`, `#cc-team`, `#cc-noteams` |
+| P4.10 Create, a team | full, missing, adding a member | phone, pc | pc 124:21947; the rest not drawn | to compare | `#certall-createteam*`, `#certall-createmember` |
+| P4.07 Check page | a team's | phone, pc | 119:22091; pc 467:386 | to compare | `#check-team` |
 | P4.03 Fit a name | full, saving, saved, not saved | pc | 107:2340, 144:26599, 144:27000, 144:27403; ar 114:11897; fr 471:399885 | yes | 30 Dec: `#one-fit*`. Opened from the person's certificate. Reset and Save wait for a first change |
 | P4.03 Fit a name | full | phone | 107:2728; ar 114:12345 | yes | Reset beside the title, as in P4.09 |
 | P4.03 Fit a name | saved when its owner already has it, no name, loading, not loaded; saved and not saved on a phone | phone, pc | not drawn | yes | |

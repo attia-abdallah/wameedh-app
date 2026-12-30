@@ -83,6 +83,9 @@ pub fn CheckPartsView(
     parts: CheckParts,
     #[prop(into)] project: String,
     #[prop(optional_no_strip)] code: Option<String>,
+    /// One for no event: what it is for stands out more (126:23736).
+    #[prop(optional)]
+    alone: bool,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     move || {
@@ -94,7 +97,12 @@ pub fn CheckPartsView(
                 .iter()
                 .map(|s| s.trim().to_string())
                 .collect::<Vec<_>>();
-            line.sentences()
+            let line = line.sentences();
+            if line.ends_with(['.', '!', '?', '؟']) {
+                line
+            } else {
+                format!("{line}.")
+            }
         });
         let of_workshop = (covered.is_some() || parts.repo.is_some()).then(|| {
             let repo = parts
@@ -113,13 +121,20 @@ pub fn CheckPartsView(
             let rows = p
                 .repo
                 .iter()
-                .map(|r| repo_row(r, t(lang, "ckp-their-repo", None), opens))
+                .map(|r| {
+                    let what = if alone {
+                        "GitHub".into()
+                    } else {
+                        t(lang, "ckp-their-repo", None)
+                    };
+                    repo_row(r, what, opens)
+                })
                 .chain(p.files.iter().map(|f| file_row(lang, f, code.as_deref())))
                 .collect_view();
             let any = p.repo.is_some() || !p.files.is_empty();
             view! {
                 <section class="chk-part">
-                    <h2 class="t-headline" dir="auto">{project.clone()}</h2>
+                    {(!project.is_empty()).then(|| view! { <h2 class=if alone { "t-title" } else { "t-headline" } dir="auto">{project.clone()}</h2> })}
                     {p.text.clone().map(|x| view! { <p class="chk-line t-body" dir="auto">{x}</p> })}
                     {any.then(|| view! { <ListCard>{rows}</ListCard> })}
                 </section>
