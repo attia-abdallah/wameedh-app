@@ -315,6 +315,8 @@ pub struct MyCertificate {
     pub new: bool,
     /// Its check page shows a project too (P4.08).
     pub project: bool,
+    /// What the organisers ask before its first look (P4.05).
+    pub questions: Option<Vec<crate::workshops::FormQuestion>>,
 }
 
 /// What the check page says of a code (P4.07).

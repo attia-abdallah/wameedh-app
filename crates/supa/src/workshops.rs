@@ -14,14 +14,15 @@ use crate::profile::{Choice, Words};
 use crate::session_content::{Attached, Limits};
 use crate::text::Block;
 
-/// The editor's 8 parts, in P1.12's order.
-pub const PARTS: [&str; 8] = [
+/// The editor's 9 parts, in P1.12's order.
+pub const PARTS: [&str; 9] = [
     "basics",
     "artwork",
     "audience",
     "sessions",
     "seats",
     "form",
+    "feedback",
     "content",
     "instructors",
 ];
@@ -411,6 +412,9 @@ pub struct Editor {
     pub no_questions: bool,
     #[serde(default)]
     pub questions: Vec<FormQuestion>,
+    /// P4.11: what is asked before its certificates open.
+    #[serde(default)]
+    pub feedback: crate::feedback::Setup,
     /// Which of the parts the database checks are filled.
     #[serde(default)]
     pub filled: HashMap<String, bool>,
@@ -421,9 +425,9 @@ impl Editor {
     pub fn may_edit(&self, part: &str) -> bool {
         self.can_edit || self.edits.iter().any(|p| p == part)
     }
-    /// A part is filled when the database says so.
+    /// A part is filled when the database says so. Feedback always is: off is an answer.
     pub fn is_filled(&self, part: &str) -> bool {
-        self.filled.get(part).copied().unwrap_or(false)
+        self.filled.get(part).copied().unwrap_or(part == "feedback")
     }
     pub fn filled_count(&self) -> usize {
         PARTS.iter().filter(|p| self.is_filled(p)).count()

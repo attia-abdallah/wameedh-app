@@ -165,20 +165,67 @@ fn table(c: &Chosen, rows: &[&Certificate]) -> pdf::Table {
 }
 
 /// Certificates or Designs, for whoever has both powers.
-pub fn tabs(view: RwSignal<String>) -> impl IntoView {
-    let ui = expect_context::<Ui>();
-    let options = Signal::derive(move || {
-        [("all", "ca-tab-all"), ("designs", "ca-tab-designs")]
-            .map(|(value, key)| ChoiceOption {
-                value: value.into(),
-                label: t(ui.lang.get(), key, None),
+#[derive(Clone, Copy)]
+pub struct Tabs {
+    /// The one chosen: "all", "designs" or "feedback".
+    pub view: RwSignal<String>,
+    /// Which of the three the reader's powers open.
+    pub opens: Signal<[bool; 3]>,
+}
+
+const TABS: [(&str, &str); 3] = [
+    ("all", "ca-tab-all"),
+    ("designs", "ca-tab-designs"),
+    ("feedback", "we-part-feedback"),
+];
+
+impl Tabs {
+    /// What shows: the one chosen, or the first the reader can open.
+    pub fn which(self) -> &'static str {
+        let opens = self.opens.get();
+        let mut open = TABS.iter().zip(opens).filter(|x| x.1).map(|x| x.0.0);
+        let first = open.clone().next().unwrap_or("all");
+        self.view.with(|v| open.find(|t| t == v)).unwrap_or(first)
+    }
+
+    /// The tabs, for whoever has more than one.
+    pub fn row(self) -> impl IntoView {
+        let ui = expect_context::<Ui>();
+        // The one that shows is lit, chosen or not.
+        let lit = RwSignal::new(untrack(|| self.which()).to_string());
+        Effect::new(move |_| {
+            let now = self.which();
+            if lit.with_untracked(|l| l != now) {
+                lit.set(now.into());
+            }
+        });
+        Effect::new(move |was: Option<String>| {
+            let now = lit.get();
+            if was.is_some_and(|w| w != now) && untrack(|| self.which()) != now {
+                self.view.set(now.clone());
+            }
+            now
+        });
+        let options = Signal::derive(move || {
+            let lang = ui.lang.get();
+            TABS.iter()
+                .zip(self.opens.get())
+                .filter(|x| x.1)
+                .map(|(x, _)| ChoiceOption {
+                    value: x.0.into(),
+                    label: t(lang, x.1, None),
+                })
+                .collect::<Vec<_>>()
+        });
+        move || {
+            (self.opens.with(|o| o.iter().filter(|x| **x).count()) > 1).then(|| {
+                view! {
+                    <div class="cd-no-label ca-tabs">
+                        <ChoiceGroup label=Signal::derive(move || t(ui.lang.get(), "ca-tabs", None)) options=options value=lit />
+                    </div>
+                }
             })
-            .to_vec()
-    });
-    view! {
-        <div class="cd-no-label ca-tabs">
-            <ChoiceGroup label=Signal::derive(move || t(ui.lang.get(), "ca-tabs", None)) options=options value=view />
-        </div>
+        }
     }
 }
 
@@ -189,9 +236,7 @@ pub fn CertificatesAll(
     acts: Acts,
     offline: Signal<bool>,
     loaded_at: Signal<Option<String>>,
-    /// "all" or "designs"; the tabs show for whoever has both powers.
-    view: RwSignal<String>,
-    #[prop(into)] has_designs: Signal<bool>,
+    tabs: Tabs,
     #[prop(into)] can_upload: Signal<bool>,
     phone: bool,
 ) -> impl IntoView {
@@ -499,6 +544,7 @@ pub fn CertificatesAll(
                         </div>
                         <div class="ct-page ca-page">
                             <h1 class="t-large-title">{tr("tool-certificates")}</h1>
+                            {tabs.row()}
                             {offline_note}
                             {said}
                             {move || (ready.get() && any.get()).then(from_select)}
@@ -564,7 +610,7 @@ pub fn CertificatesAll(
                             })}
                         </div>
                     </div>
-                    {move || has_designs.get().then(|| tabs(view))}
+                    {tabs.row()}
                     {offline_note}
                     {said}
                     {filters()}
@@ -719,7 +765,10 @@ pub fn Preview(state: String) -> impl IntoView {
         president: Some("Yacine Ouali".into()),
         ..AllCertificates::default()
     };
-    let view = RwSignal::new("all".to_string());
+    let tabs = Tabs {
+        view: RwSignal::new("all".to_string()),
+        opens: Signal::stored([true, true, true]),
+    };
     match kind {
         "event" => look.from.set("e".into()),
         "one" => look.look.picked.set(Some("c6".into())),
@@ -820,7 +869,7 @@ pub fn Preview(state: String) -> impl IntoView {
     let offline = kind == "offline";
     super::door::sample::framed("certificates", move |phone| {
         view! {
-            <CertificatesAll state=now look=look acts=acts offline=Signal::stored(offline) view=view has_designs=Signal::stored(true) can_upload=Signal::stored(true)
+            <CertificatesAll state=now look=look acts=acts offline=Signal::stored(offline) tabs=tabs can_upload=Signal::stored(true)
                 loaded_at=Signal::stored(offline.then(|| "09:40".to_string())) phone=phone />
         }
         .into_any()

@@ -74,7 +74,9 @@ pub fn start(
     let sessions = crate::screens::sessions::SessionsForm::new();
     let seats = crate::screens::seats::SeatsForm::new();
     let form = crate::screens::form_builder::FormBuilder::new();
-    super::form_pictures::start(nav, form, we_open);
+    let feedback = crate::screens::feedback_setup::SetupForm::new();
+    let feedback_form = crate::screens::form_builder::FormBuilder::for_feedback();
+    super::form_pictures::start(nav, form, feedback_form, we_open);
     super::session_files::start(nav, sessions, we_open);
     let publish = crate::screens::publish::PublishForm::new();
     let deleted_draft = RwSignal::new(None::<DeletedDraft>);
@@ -158,6 +160,8 @@ pub fn start(
                         sessions.editing.set(None);
                         seats.fill(&e);
                         form.fill(&e);
+                        feedback.fill(&e.feedback);
+                        feedback_form.fill(&e);
                         we_state.set(WeState::Ready(Box::new(e)));
                     }
                     Err(code) => we_state.set(WeState::Error(code.as_str().into())),
@@ -571,6 +575,136 @@ pub fn start(
             form.saving.set(false);
         });
     });
+    // P4.11: on, and whom; the last choice made while one was on its way goes after it.
+    let update_feedback = move |f: &dyn Fn(&mut wameedh_supa::feedback::Setup)| {
+        we_state.update(|w| {
+            if let WeState::Ready(e) = w {
+                f(&mut e.feedback);
+            }
+        });
+    };
+    let is_open = move |id: &str| we_open.with_untracked(|o| o.as_ref().is_some_and(|o| o.0 == id));
+    let save_feedback = Callback::new(move |()| {
+        let Some((id, _)) = we_open.get_untracked() else {
+            return;
+        };
+        if feedback.saving.get_untracked() {
+            feedback.again.set(true);
+            return;
+        }
+        feedback.saving.set(true);
+        leptos::task::spawn_local(async move {
+            loop {
+                feedback.again.set(false);
+                let now = untrack(|| feedback.now());
+                let people = now
+                    .1
+                    .as_ref()
+                    .map(|p| p.iter().cloned().collect::<Vec<_>>());
+                let got = match account.server() {
+                    Ok((supa, s)) => supa.save_feedback(&s, &id, now.0, people.as_deref()).await,
+                    Err(code) => Err(code),
+                };
+                if !is_open(&id) {
+                    break;
+                }
+                match got {
+                    Ok(()) => {
+                        feedback.failed.set(None);
+                        feedback.kept.set(now.clone());
+                        update_feedback(&|f| {
+                            f.on = now.0;
+                            f.everyone = people.is_none();
+                            if let Some(p) = &people {
+                                f.people = p.clone();
+                            }
+                        });
+                    }
+                    Err(code) => feedback.failed.set(Some(code)),
+                }
+                if !feedback.again.get_untracked() {
+                    break;
+                }
+            }
+            feedback.saving.set(false);
+        });
+    });
+    let save_feedback_form = Callback::new(move |()| {
+        let Some((id, _)) = we_open.get_untracked() else {
+            return;
+        };
+        let form = feedback_form;
+        if form.saving.get_untracked() {
+            form.again.set(true);
+            return;
+        }
+        form.saving.set(true);
+        leptos::task::spawn_local(async move {
+            loop {
+                form.again.set(false);
+                let qs = form.questions.get_untracked();
+                let got = match account.server() {
+                    Ok((supa, s)) => supa.save_feedback_questions(&s, &id, &qs).await,
+                    Err(code) => Err(code),
+                };
+                if !is_open(&id) {
+                    break;
+                }
+                match got {
+                    Ok(ids) => {
+                        form.failed.set(None);
+                        if !form.again.get_untracked() {
+                            form.questions.update(|q| {
+                                for (x, id) in q.iter_mut().zip(ids) {
+                                    x.id = id;
+                                }
+                            });
+                        }
+                        update_feedback(&|f| f.questions = qs.clone());
+                    }
+                    Err(code) => form.failed.set(Some(code)),
+                }
+                if !form.again.get_untracked() {
+                    break;
+                }
+            }
+            form.saving.set(false);
+        });
+    });
+    // Who there is to choose from, read once the part asks for it.
+    let read_people = move |id: String| {
+        feedback.people.set(crate::shared::load::Load::Loading);
+        leptos::task::spawn_local(async move {
+            let got = match account.server() {
+                Ok((supa, s)) => supa.feedback_candidates(&s, &id).await,
+                Err(code) => Err(code),
+            };
+            if is_open(&id) {
+                feedback.people.set(got.into());
+            }
+        });
+    };
+    let choosing = Memo::new(move |_| {
+        let part = we_part.get() == Some("feedback");
+        let chosen = feedback.on.get() && feedback.who.with(|w| w == "chosen");
+        we_open
+            .with(|o| o.as_ref().map(|o| o.0.clone()))
+            .filter(|_| part && chosen)
+    });
+    Effect::new(move |_| {
+        if let Some(id) = choosing.get() {
+            read_people(id);
+        }
+    });
+    let feedback_acts = crate::screens::feedback_setup::SetupActs {
+        on_save: save_feedback,
+        on_save_questions: save_feedback_form,
+        on_people: Callback::new(move |()| {
+            if let Some((id, _)) = we_open.get_untracked() {
+                read_people(id);
+            }
+        }),
+    };
     let save_audience = Callback::new(move |_| {
         let Some((id, _)) = we_open.get_untracked() else {
             return;
@@ -878,7 +1012,8 @@ pub fn start(
                         sessions=sessions on_save_sessions=save_sessions on_save_session=save_session
                         on_delete_session=delete_session on_save_group=save_group on_delete_group=delete_group
                         artwork=artwork on_send_picture=send_picture on_remove_picture=remove_picture on_undo_picture=undo_picture
-                        seats=seats on_save_seats=save_seats form=form on_save_form=save_form publish=publish on_publish=publish_workshop
+                        seats=seats on_save_seats=save_seats form=form on_save_form=save_form
+                        feedback=feedback feedback_form=feedback_form feedback_acts=feedback_acts publish=publish on_publish=publish_workshop
                         tickets=we_tickets on_send_tickets=send_tickets actions=actions changed=wm_changed
                         on_retry=Callback::new(move |_| if let Some((id, _)) = we_open.get_untracked() {
                             we_state.set(WeState::Loading);

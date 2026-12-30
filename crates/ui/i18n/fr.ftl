@@ -1124,7 +1124,7 @@ fonts-up-none = Coche au moins une langue et un type de texte.
 # P1.22 Gestion des ateliers, P1.11 Nouvel atelier
 wm-new = Nouvel atelier
 wm-prep = En préparation
-wm-draft-line = Brouillon. { $filled } parties sur 8 remplies
+wm-draft-line = Brouillon. { $filled } parties sur 9 remplies
 wm-empty = Rien en préparation
 wm-empty-body = Les brouillons et les tickets de préparation de tes pouvoirs s’affichent ici.
 wm-error = La gestion des ateliers n’a pas chargé
@@ -1141,10 +1141,11 @@ we-part-audience = Public
 we-part-sessions = Séances et salles
 we-part-seats = Places et clôture
 we-part-form = Formulaire de candidature
+we-part-feedback = Avis
 we-part-content = Contenu des séances
 we-part-instructors = Formateurs
-we-line = Brouillon. { $filled } parties sur 8 remplies. Visible par : pouvoir ateliers, équipe médias
-we-line-all = Brouillon. Les 8 parties remplies. Visible par : pouvoir ateliers, équipe médias
+we-line = Brouillon. { $filled } parties sur 9 remplies. Visible par : pouvoir ateliers, équipe médias
+we-line-all = Brouillon. Les 9 parties remplies. Visible par : pouvoir ateliers, équipe médias
 we-basics-line = Nom, résumé, description
 we-missing = Manquant
 we-filled = Rempli
@@ -1307,8 +1308,8 @@ af-back = Retour au formulaire
 af-choose = Choisir un fichier
 af-remove = Retirer
 af-limits = { $kinds }, jusqu’à { $n } Mo
-we-line-published = Publié. { $filled } parties sur 8 remplies
-we-line-published-all = Publié. Les 8 parties sont remplies
+we-line-published = Publié. { $filled } parties sur 9 remplies
+we-line-published-all = Publié. Les 9 parties sont remplies
 we-preview = Aperçu
 we-publish = Publier
 we-delete = Supprimer le brouillon
@@ -4856,3 +4857,78 @@ ca-team-shows = La page de vérification affiche le nom de l’équipe et ses me
 ca-created-team = Créé. Les membres de { $name } ont reçu une note dans Boîte de réception ; la page de vérification est en ligne
 ca-created-team-some = Créé. La page de vérification est en ligne. Les membres qui ont un compte ont reçu une note dans Boîte de réception ; donne le PDF aux autres de { $name }
 ckp-always-team = Toujours : le nom de l’équipe, ses membres avec leur numéro d’étudiant, et le mois
+
+# P4.11 Avis avant le certificat, P4.12 les réponses, P4.05 le formulaire
+fd-ask = Demander un avis avant le certificat
+fd-who = À qui
+fd-everyone = À tous ceux qui reçoivent un certificat
+fd-chosen = À des personnes choisies
+fd-search = Rechercher des personnes
+fd-came-all = { $n } séances sur { $all }
+fd-nobody = Personne n’y participe encore
+fd-no-match = Personne à ce nom
+fd-people-error = Les personnes n’ont pas chargé
+fd-questions = Questions
+fd-edit = Modifier les questions
+fd-off = Désactivé
+fd-on = Activé. { $questions }, { $who }
+fd-on-none = Activé. Pas encore de questions
+fd-everyone-line = tous ceux qui reçoivent un certificat
+fd-people = { $n ->
+    [one] { $n } personne
+   *[other] { $n } personnes
+}
+fd-questions-title = Questions d’avis
+fd-picture = Image ou GIF, rien à répondre
+fd-scale = { $kind } de { $from } à { $to }
+fd-preview = Voir comme un membre
+fd-preview-note = Aperçu. Rien n’est envoyé ; c’est ce que voient les membres.
+fd-delete-body = { $count ->
+    [one] 1 personne y a déjà répondu.
+   *[other] { $count } personnes y ont déjà répondu.
+} Leurs réponses à cette question ne s’affichent plus.
+fa-by = Afficher les avis
+fa-by-workshop = Par atelier
+fa-by-person = Par personne
+fa-answered = { $n } réponses sur { $all }
+fa-asked-everyone = Demandé à tous ceux qui reçoivent un certificat
+fa-asked-chosen = Demandé à des personnes choisies
+fa-last = { $n ->
+    [one] 1 avis, { $month }
+   *[other] { $n } avis, le dernier en { $month }
+}
+fa-since = { $n ->
+    [one] 1 avis, { $month }
+   *[other] { $n } avis depuis { $month }
+}
+fa-asked-times = { $n ->
+    [one] Demandé une fois
+   *[other] Demandé { $n } fois
+}
+fa-nobody = Personne n’a encore répondu
+fa-none-said = Pas de réponse à cette question
+fa-none = Pas encore d’avis
+fa-none-body = Les réponses s’affichent ici dès qu’un atelier ou un événement demande un avis et que des certificats sont ouverts.
+fa-error = Les avis n’ont pas chargé
+fa-person = Personne
+fa-workshop = Atelier
+fa-question = Question
+fa-answer = Réponse
+fa-sent = Envoyé
+fa-export-title = Avis
+fa-n-answers = { $n ->
+    [one] 1 réponse
+   *[other] { $n } réponses
+}
+ff-title = Ton certificat est prêt
+ff-intro = { $name }. { $n ->
+    [1] D’abord une question des organisateurs, ou passe-la.
+    [2] D’abord deux questions des organisateurs, ou passe-les.
+    [3] D’abord trois questions des organisateurs, ou passe-les.
+    [4] D’abord quatre questions des organisateurs, ou passe-les.
+    [5] D’abord cinq questions des organisateurs, ou passe-les.
+   *[other] D’abord { $n } questions des organisateurs, ou passe-les.
+}
+ff-skip = Passer
+ff-send = Envoyer
+ff-unsent = Pas envoyé. Réessaie, ou passe. Erreur { $code }

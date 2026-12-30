@@ -7,9 +7,11 @@ use wameedh_core::Lang;
 use wameedh_supa::given::MyCertificate;
 use wameedh_words::certificate::check_link;
 
+use super::apply_form::Answers;
 use super::certificate_paper::{CertificatePaper, Pictures};
 use super::certificate_reveal::Flash;
 use super::contacts::not_loaded;
+use super::feedback_form::{FeedbackForm, FeedbackLook};
 use super::shell::{Inspector, on_empty};
 use crate::app::Ui;
 use crate::controls::{
@@ -30,6 +32,11 @@ pub fn month(lang: Lang, month: &str) -> String {
     })
 }
 
+/// Something is asked before its first look.
+fn asks(c: &MyCertificate) -> bool {
+    c.workshop.is_some() && c.questions.as_ref().is_some_and(|q| !q.is_empty())
+}
+
 /// What the page shows of what is under way.
 #[derive(Clone, Copy)]
 pub struct Look {
@@ -42,10 +49,12 @@ pub struct Look {
     /// The one being revealed (P4.05), and whether its light has gone by.
     pub reveal: RwSignal<Option<String>>,
     pub lit: RwSignal<bool>,
+    /// The form before it.
+    pub feedback: FeedbackLook,
 }
 
 impl Look {
-    pub fn new() -> Self {
+    pub fn new(answers: Answers) -> Self {
         Self {
             picked: RwSignal::new(None),
             saving: RwSignal::new(false),
@@ -54,6 +63,7 @@ impl Look {
             pictures: RwSignal::new(Default::default()),
             reveal: RwSignal::new(None),
             lit: RwSignal::new(false),
+            feedback: FeedbackLook::new(answers),
         }
     }
 
@@ -71,6 +81,8 @@ pub struct Acts {
     pub on_picture: Callback<(String, String)>,
     /// Shown for the first time.
     pub on_opened: Callback<String>,
+    /// What a workshop asked: its answers, or nothing when it is skipped.
+    pub on_feedback: Callback<(String, bool)>,
     pub on_retry: Callback<()>,
     pub on_back: Callback<()>,
 }
@@ -101,13 +113,28 @@ pub fn MyCertificates(
                 .cloned()
         })
     });
+    // The organisers' questions come before its first look. Once open they stay, even when
+    // the connection goes, with what was written.
+    let asked = Memo::new(move |was: Option<&Option<MyCertificate>>| {
+        let c = open.get().filter(|c| c.new && asks(c))?;
+        let on = was.and_then(|w| w.as_ref()).is_some_and(|w| w.id == c.id);
+        (on || !offline.get()).then_some(c)
+    });
+    Effect::new(move |was: Option<Option<String>>| {
+        let now = asked.with(|c| c.as_ref().map(|c| c.id.clone()));
+        let was = was.flatten();
+        if now.is_some() && now != was {
+            look.feedback.clear();
+        }
+        now.or(was)
+    });
     // The first time one is opened it is revealed, whichever way it was opened. Offline it
     // waits: its picture couldn't show, nor the server know.
     Effect::new(move |_| {
         if offline.get() {
             return;
         }
-        if let Some(c) = open.get().filter(|c| c.new)
+        if let Some(c) = open.get().filter(|c| c.new && !asks(c))
             && look.reveal.with_untracked(|r| r.as_ref() != Some(&c.id))
         {
             look.lit.set(false);
@@ -331,7 +358,18 @@ pub fn MyCertificates(
         }
         .into_any()
     };
+    let ask = move |c: MyCertificate| {
+        let workshop = StoredValue::new(c.workshop.unwrap_or_default());
+        let say = move |skip: bool| {
+            Callback::new(move |()| acts.on_feedback.run((workshop.get_value(), skip)))
+        };
+        view! {
+            <FeedbackForm about=c.now.about questions=c.questions.unwrap_or_default() look=look.feedback
+                on_send=say(false) on_skip=say(true) phone=phone />
+        }
+    };
     move || match revealed.get() {
+        _ if asked.with(Option::is_some) => asked.get().map(ask).into_any(),
         Some(_) if !look.lit.get() => {
             view! { <Flash on_done=Callback::new(move |()| { let _ = look.lit.try_set(true); }) /> }
                 .into_any()
@@ -346,7 +384,8 @@ pub fn MyCertificates(
 #[component]
 pub fn MyCertificatesPreview(state: String) -> impl IntoView {
     use wameedh_supa::given::Shown;
-    let look = Look::new();
+    provide_context(super::question_picture::debug_pictures());
+    let look = Look::new(Answers::new(Callback::new(|_| ())));
     let one = |id: &str, code: &str, about: &str, month: &str| MyCertificate {
         id: id.into(),
         code: code.into(),
@@ -363,6 +402,7 @@ pub fn MyCertificatesPreview(state: String) -> impl IntoView {
         updated: None,
         new: false,
         project: false,
+        questions: None,
     };
     let mut all = vec![
         one("c1", "W-2026-0142", "Embedded Systems", "2026-12"),
@@ -381,6 +421,41 @@ pub fn MyCertificatesPreview(state: String) -> impl IntoView {
         }
         _ => {}
     }
+    if let Some(how) = state.strip_prefix("ask") {
+        use serde_json::json;
+        let mut l = json!([
+            { "id": "how", "kind": "scale", "required": how == "missing",
+              "label": { "en": "How was it?", "fr": "C’était comment ?", "ar": "كيف كانت؟" }, "settings": { "from": 1, "to": 5 } },
+            { "id": "change", "kind": "paragraph",
+              "label": { "en": "What should we change?", "fr": "Que faut-il changer ?", "ar": "ماذا نغيّر؟" } }
+        ]);
+        if how == "picture"
+            && let Some(l) = l.as_array_mut()
+        {
+            l.insert(1, json!({ "id": "boards", "kind": "picture", "settings": { "picture": "boards",
+                "caption": { "en": "The lab boards", "fr": "Les cartes du labo", "ar": "لوحات المختبر" } } }));
+        }
+        all[0].new = true;
+        all[0].questions = serde_json::from_value(l).ok();
+        // Opening the form empties it, so the sample is written after.
+        let how = how.to_string();
+        set_timeout(
+            move || {
+                let f = look.feedback;
+                match how.as_str() {
+                    "none" => {}
+                    "missing" => f.answers.missing.set(vec!["how".into()]),
+                    _ => f.answers.values.update(|v| {
+                        v.insert("how".into(), json!("4"));
+                        v.insert("change".into(), json!("More time on the lab boards, less on slides. The STM32 session was the best."));
+                    }),
+                }
+                f.sending.set(how == "sending");
+                f.unsent.set((how == "unsent").then(|| "D-500".into()));
+            },
+            std::time::Duration::from_millis(30),
+        );
+    }
     if !matches!(state.as_str(), "list" | "none") {
         look.picked.set(Some("c1".into()));
     }
@@ -394,6 +469,7 @@ pub fn MyCertificatesPreview(state: String) -> impl IntoView {
         on_pdf: Callback::new(|_| ()),
         on_picture: Callback::new(|_| ()),
         on_opened: Callback::new(|_| ()),
+        on_feedback: Callback::new(|_| ()),
         on_retry: nothing,
         on_back: nothing,
     };

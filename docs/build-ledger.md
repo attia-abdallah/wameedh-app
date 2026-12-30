@@ -597,7 +597,9 @@ Started 24 Dec. The other rows are listed when their screens start. French and F
 | P4.05 Reveal | the flash, full | phone | 108:2640, 108:2655; ar 145:58800, 114:12687; fr 471:401781, 471:401796 | yes | `#mc-flash`, `#mc-reveal`. Once per certificate, the first time it is opened; offline it waits |
 | P4.05 Reveal | full | pc | 114:8821; ar 114:12995; fr 471:402081 | yes | A way back is added: Figma draws none. The buttons start under the certificate, not 148 before it |
 | P4.05 Reveal | link copied | phone, pc | not drawn | yes | On a PC "Share the link" copies it |
-| P4.05 Reveal | 0 feedback, every state | phone, pc | 316:192590 and the others | no | With Feedback (P4.11, P4.12) |
+| P4.05 Reveal | 0 feedback: full, nothing answered, sending, not sent, with a picture | phone, pc | 316:192590, 316:192627, 316:192665, 316:192702, 642:1393; pc 316:192741; ar 316:312354, 651:47464 | to compare | `#mc-ask`, `#mc-asknone`, `#mc-asksending`, `#mc-askunsent`, `#mc-askpicture` |
+| P4.11 Feedback | off, everyone, chosen people, the questions | phone, pc | 640:99074, 640:99302, 640:99582, 642:983; phone 654:4048, ar 655:203 | to compare | `#wfd-*` |
+| P4.12 Feedback answers | by workshop, by person, empty, error, offline, loading | phone, pc | 647:99824, 647:100002, 647:100169, 655:3376, 655:3517, 655:3698; phone 654:4224, 654:4383, 654:4450; ar 651:45369, 651:46142, 655:702, 655:876, 655:1089 | to compare | `#fdan-*`, `/certificates/feedback` |
 | P4.07 Check page | from the club, no such code, withdrawn, type a code, loading, not loaded | phone, pc | 104:4623, 104:4690, 113:17657, 113:17675, 144:30921, 144:31021; pc 113:17699, 467:197, 467:259, 467:317, 467:557, 467:655; ar 120:21227, 120:21401 | yes | `#check-*`, `/verify/<code>` |
 | P4.07 Check page | with a project, on its own | phone, pc | 104:4623, 126:23736; pc 113:17699, 467:474 | yes | `#check-project`, `#check-onitsown` |
 | P4.08 What the check page shows | whole workshop, one person | phone | 120:20759, 120:20833; ar 120:23052, 145:62907; fr 471:407055 | yes | `#ckp-all`, `#ckp-one` |
@@ -605,7 +607,7 @@ Started 24 Dec. The other rows are listed when their screens start. French and F
 | P4.08 What the check page shows | whole workshop on PC, no event, wrong repository, sending a file, view only, offline, loading, not loaded | phone, pc | not drawn | yes | `#ckp-own`, `#ckp-wrongrepo` and so on |
 | P4.04 Team certificates | the list with one open, none yet | phone, pc | pc 119:21588; phone not drawn | yes | `#cc-teams`, `#cc-team`, `#cc-noteams` |
 | P4.10 Create, a team | full, missing, adding a member | phone, pc | pc 124:21947; the rest not drawn | yes | `#certall-createteam*`, `#certall-createmember` |
-| P4.04 Certificates to confirm | who only confirms: no Add someone, no Fit the name or Edit | phone, pc | not drawn | to compare | `#cc-confirmonly` |
+| P4.04 Certificates to confirm | who only confirms: no Add someone, no Fit the name or Edit | phone, pc | not drawn | compared 30 Dec with the confirming page: only the three buttons are gone | `#cc-confirmonly` |
 | P4.07 Check page | a team's | phone, pc | 119:22091; pc 467:386 | yes | `#check-team` |
 | P4.03 Fit a name | full, saving, saved, not saved | pc | 107:2340, 144:26599, 144:27000, 144:27403; ar 114:11897; fr 471:399885 | yes | 30 Dec: `#one-fit*`. Opened from the person's certificate. Reset and Save wait for a first change |
 | P4.03 Fit a name | full | phone | 107:2728; ar 114:12345 | yes | Reset beside the title, as in P4.09 |

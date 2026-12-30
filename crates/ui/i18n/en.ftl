@@ -1127,7 +1127,7 @@ fonts-up-none = Tick at least one language and one kind of text.
 # P1.22 Workshop management, P1.11 New workshop
 wm-new = New workshop
 wm-prep = In preparation
-wm-draft-line = Draft. { $filled } of 8 parts filled
+wm-draft-line = Draft. { $filled } of 9 parts filled
 wm-empty = Nothing in preparation
 wm-empty-body = Drafts and the preparation tickets your powers cover show here.
 wm-error = Workshop management didn’t load
@@ -1144,10 +1144,11 @@ we-part-audience = Audience
 we-part-sessions = Sessions and rooms
 we-part-seats = Seats and closing
 we-part-form = Application form
+we-part-feedback = Feedback
 we-part-content = Session content
 we-part-instructors = Instructors
-we-line = Draft. { $filled } of 8 parts filled. Seen by: workshops power, media team
-we-line-all = Draft. All 8 parts filled. Seen by: workshops power, media team
+we-line = Draft. { $filled } of 9 parts filled. Seen by: workshops power, media team
+we-line-all = Draft. All 9 parts filled. Seen by: workshops power, media team
 we-basics-line = Name, summary, description
 we-missing = Missing
 we-filled = Filled
@@ -1310,8 +1311,8 @@ af-back = Back to the builder
 af-choose = Choose a file
 af-remove = Remove
 af-limits = { $kinds }, up to { $n } MB
-we-line-published = Published. { $filled } of 8 parts filled
-we-line-published-all = Published. All 8 parts filled
+we-line-published = Published. { $filled } of 9 parts filled
+we-line-published-all = Published. All 9 parts filled
 we-preview = Preview
 we-publish = Publish
 we-delete = Delete the draft
@@ -4762,3 +4763,78 @@ ca-team-shows = The check page shows the team name and its members with their st
 ca-created-team = Created. The members of { $name } got a note in Inbox; the check page is live
 ca-created-team-some = Created. The check page is live. Members with an account got a note in Inbox; give the PDF to the others of { $name }
 ckp-always-team = Always: the team’s name, its members with their student IDs, and the month
+
+# P4.11 Feedback before the certificate, P4.12 its answers, P4.05 its form
+fd-ask = Ask for feedback before the certificate
+fd-who = Who is asked
+fd-everyone = Everyone who gets a certificate
+fd-chosen = Chosen people
+fd-search = Search people
+fd-came-all = { $n } of { $all } sessions
+fd-nobody = Nobody is in it yet
+fd-no-match = Nobody by that name
+fd-people-error = The people didn’t load
+fd-questions = Questions
+fd-edit = Edit questions
+fd-off = Off
+fd-on = On. { $questions }, { $who }
+fd-on-none = On. No questions yet
+fd-everyone-line = everyone who gets a certificate
+fd-people = { $n ->
+    [one] 1 person
+   *[other] { $n } people
+}
+fd-questions-title = Feedback questions
+fd-picture = Picture or GIF, nothing to answer
+fd-scale = { $kind } { $from } to { $to }
+fd-preview = Preview as a member
+fd-preview-note = Preview. Nothing is sent; this is how members see it.
+fd-delete-body = { $count ->
+    [one] 1 person already answered it.
+   *[other] { $count } people already answered it.
+} Their answers to it stop showing.
+fa-by = Show feedback
+fa-by-workshop = By workshop
+fa-by-person = By person
+fa-answered = { $n } of { $all } answered
+fa-asked-everyone = Asked: everyone who gets a certificate
+fa-asked-chosen = Asked: chosen people
+fa-last = { $n ->
+    [one] 1 feedback, { $month }
+   *[other] { $n } feedbacks, last { $month }
+}
+fa-since = { $n ->
+    [one] 1 feedback, { $month }
+   *[other] { $n } feedbacks since { $month }
+}
+fa-asked-times = { $n ->
+    [one] Asked once
+   *[other] Asked { $n } times
+}
+fa-nobody = Nobody answered yet
+fa-none-said = No answers to this one
+fa-none = No feedback yet
+fa-none-body = Answers appear here once a workshop or event asks for feedback and certificates are opened.
+fa-error = Feedback didn’t load
+fa-person = Person
+fa-workshop = Workshop
+fa-question = Question
+fa-answer = Answer
+fa-sent = Sent
+fa-export-title = Feedback
+fa-n-answers = { $n ->
+    [one] 1 answer
+   *[other] { $n } answers
+}
+ff-title = Your certificate is ready
+ff-intro = { $name }. { $n ->
+    [1] One question from the organisers first, or skip it.
+    [2] Two questions from the organisers first, or skip them.
+    [3] Three questions from the organisers first, or skip them.
+    [4] Four questions from the organisers first, or skip them.
+    [5] Five questions from the organisers first, or skip them.
+   *[other] { $n } questions from the organisers first, or skip them.
+}
+ff-skip = Skip
+ff-send = Send
+ff-unsent = Not sent. Try again, or skip. Error { $code }

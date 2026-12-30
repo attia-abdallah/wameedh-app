@@ -25,6 +25,8 @@ Everything that waits for you, everything you asked for, and every decision take
 |---|---|---|
 | **Which address does a certificate's QR open?** You had decided wameedh.tech/verify. That site has no such page yet, and I can't change it from here, so a printed QR would lead nowhere | app.wameedh.tech/verify, which works now and stays working for good. When the site can send /verify there, I switch new certificates to the short address | |
 | Certificate numbers follow each other (W-2026-0142, then 0143): someone can go through them on the check page and read names and student IDs | kept, since you said the student ID isn't private. If you mind: a few random letters at the end of the number. Better decided before the first one is confirmed | |
+| Feedback: the answers show who wrote them ("By person", as drawn). Should members be told so on the form? | not said on the form, as in Figma | |
+| Feedback: someone skips. Asked again later? | no, never for that workshop | |
 | Certificates to confirm: who is ticked at first? | whoever came at least once and missed nothing without a reason, everyone of the team, and whoever was added by hand. Nobody is ticked in Held | |
 | Someone added without an account | they get no message: the app asks you to download the PDF and send it. Emailing it from the app can come later | |
 | Media's "Specific people": also pick a title, as in Contacts? | not built | |
@@ -219,7 +221,14 @@ You, 30 Dec: "whatever u build put it in log for abdallah so i check the work do
 3. Without "Confirm certificates" there is no Confirm or Hold. A certificate for no event made by them waits, and shows as to confirm in Manage, Certificates.
 4. A new picture on one certificate needs the designs power. Withdrawing stays yours alone.
 
-**6. Side panels close**
+**6. Feedback before a certificate** (P4.11, P4.12, P4.05)
+1. Workshop management, a workshop, **Feedback**: turn on "Ask for feedback before the certificate". It says who is asked: everyone who gets a certificate, or Chosen people. On a PC each change is kept at once; on a phone press Save.
+2. Chosen people: everyone is ticked at first, untick whoever you don't want to ask. Search finds a name.
+3. "Edit questions": the same builder as the application form, with pictures and scales. "Preview as a member" shows what they will see.
+4. With an account whose certificate of that workshop was never opened: Me, Certificates, press it. The questions come first. Send, or Skip: the certificate opens either way, and it never asks again.
+5. Manage, Certificates, **Feedback**: "By workshop" counts the answers and lists the texts, "By person" shows what one person said everywhere. Export gives the PDF and the CSV.
+
+**7. Side panels close**
 1. Logistics, press an item; Tickets, press one; a hand-in, press one. Each has a cross in its corner.
 
 

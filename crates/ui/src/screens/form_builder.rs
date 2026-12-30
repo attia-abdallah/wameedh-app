@@ -28,6 +28,8 @@ use crate::screens::reorder::{ReorderList, ReorderRow, moved};
 /// The application form being built, filled from the draft.
 #[derive(Clone, Copy)]
 pub struct FormBuilder {
+    /// The feedback questions (P4.11), built with the same pages: no one-tap, no auto-flag.
+    pub feedback: bool,
     pub no_questions: RwSignal<bool>,
     pub questions: RwSignal<Vec<FormQuestion>>,
     /// The last save that failed.
@@ -52,6 +54,7 @@ pub struct FormBuilder {
 impl FormBuilder {
     pub fn new() -> Self {
         Self {
+            feedback: false,
             no_questions: RwSignal::new(false),
             questions: RwSignal::new(Vec::new()),
             failed: RwSignal::new(None),
@@ -66,9 +69,19 @@ impl FormBuilder {
             start: StoredValue::new(None),
         }
     }
+    pub fn for_feedback() -> Self {
+        Self {
+            feedback: true,
+            ..Self::new()
+        }
+    }
     pub fn fill(&self, e: &Editor) {
-        self.no_questions.set(e.no_questions);
-        self.questions.set(e.questions.clone());
+        if self.feedback {
+            self.questions.set(e.feedback.questions.clone());
+        } else {
+            self.no_questions.set(e.no_questions);
+            self.questions.set(e.questions.clone());
+        }
         self.failed.set(None);
         self.chosen.set(None);
         self.menu_open.set(false);
@@ -161,6 +174,22 @@ pub fn caption(lang: Lang, q: &FormQuestion) -> String {
     parts.join(if lang == Lang::Ar { "، " } else { ", " })
 }
 
+/// The same under a feedback question: a picture asks nothing, a scale says its ends (642:983).
+pub fn feedback_caption(lang: Lang, q: &FormQuestion) -> String {
+    match q.kind.as_str() {
+        "picture" => t(lang, "fd-picture", None),
+        "scale" => {
+            let mut a = FluentArgs::new();
+            let kind = t(lang, "fb-kind-scale", None);
+            a.set("kind", kind.clone());
+            a.set("from", q.settings.from.unwrap_or(1));
+            a.set("to", q.settings.to.unwrap_or(5));
+            caption(lang, q).replacen(&kind, &t(lang, "fd-scale", Some(&a)), 1)
+        }
+        _ => caption(lang, q),
+    }
+}
+
 #[component]
 pub fn FormBuilderPage(
     form: FormBuilder,
@@ -244,7 +273,11 @@ pub fn FormBuilderPage(
             .map(|(i, q)| ReorderRow {
                 key: i.to_string(),
                 label: label(lang, q),
-                caption: caption(lang, q),
+                caption: if form.feedback {
+                    feedback_caption(lang, q)
+                } else {
+                    caption(lang, q)
+                },
                 lock: false,
             })
             .collect();
@@ -377,6 +410,7 @@ pub fn FormBuilderPage(
         let n = q.as_ref().map_or(0, |q| q.answered);
         let key = match q {
             _ if n == 0 => "fb-delete-none",
+            _ if form.feedback => "fd-delete-body",
             Some(q) if q.kind == "file" => "fb-delete-files",
             _ => "fb-delete-body",
         };
@@ -414,9 +448,10 @@ pub fn FormBuilderPage(
             <nav class="auth-nav give-nav">
                 <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
             </nav>
-            <h1 class="t-large-title fb-title">{tr("fb-title")}</h1>
+            <h1 class="t-large-title fb-title">{tr(if form.feedback { "fd-questions-title" } else { "fb-title" })}</h1>
             <p class="t-body fb-workshop">{workshop}</p>
             {banner}
+            {(!form.feedback).then(|| view! {
             <div class="qe-rule fb-none">
                 <span class="qe-rule-text">
                     <span class="t-body qe-rule-label">{tr("fb-none")}</span>
@@ -425,6 +460,7 @@ pub fn FormBuilderPage(
                 <Switch on=form.no_questions label=tr("fb-none") disabled=disabled />
             </div>
             <p class="t-caption fb-fills">{tr("fb-fills")}</p>
+            })}
             {move || {
                 let n = form.questions.with(|q| q.iter().filter(|q| q.missing_language()).count());
                 (n > 0 && !form.no_questions.get()).then(|| {
@@ -445,7 +481,7 @@ pub fn FormBuilderPage(
                         form.no_questions.set(false);
                         edit(None);
                     }) />
-                    <Button label=tr("fb-preview") kind=ButtonKind::Quiet on_click=Callback::new(move |_| {
+                    <Button label=tr(if form.feedback { "fd-preview" } else { "fb-preview" }) kind=ButtonKind::Quiet on_click=Callback::new(move |_| {
                         form.chosen.set(None);
                         form.previewing.set(true);
                         if let Some(cb) = on_preview { cb.run(()) }

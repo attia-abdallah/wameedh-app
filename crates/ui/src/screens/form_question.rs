@@ -351,14 +351,15 @@ pub fn FormQuestionEditor(
             settings.caption = opt_words(cen, cfr, car);
             settings.picture = picture.picture.get_untracked();
         }
-        settings.machine = k == "paragraph" && machine.get_untracked();
+        settings.machine = !form.feedback && k == "paragraph" && machine.get_untracked();
         let mut answer = flag_answer.get_untracked();
         if let Some((_, v)) = renamed.iter().find(|(key, _)| *key == answer) {
             answer = v.clone();
             flag_answer.set(answer.clone());
         }
-        let flag = (flaggable(&k) && flag_on.get_untracked() && !answer.is_empty())
-            .then_some(Flag { answer });
+        let flag =
+            (!form.feedback && flaggable(&k) && flag_on.get_untracked() && !answer.is_empty())
+                .then_some(Flag { answer });
         let question = FormQuestion {
             id: given.as_ref().map(|g| g.id.clone()).unwrap_or_default(),
             kind: k.clone(),
@@ -565,13 +566,13 @@ pub fn FormQuestionEditor(
         view! {
             <h2 class="t-headline qe-rules">{tr("qe-rules")}</h2>
             {rule(tr("qe-required"), None, required, Signal::stored(false))}
-            {flaggable(&k).then(|| view! {
+            {(!form.feedback && flaggable(&k)).then(|| view! {
                 {rule(tr("fq-flag"), Some(tr("fq-flag-caption")), flag_on, Signal::stored(false))}
                 <Show when=move || flag_on.get()>
                     <Select label=tr("fq-flag-when") options=flag_options value=flag_answer />
                 </Show>
             })}
-            {(k == "paragraph").then(|| rule(tr("fq-machine"), Some(tr("fq-machine-caption")), machine, Signal::stored(false)))}
+            {(!form.feedback && k == "paragraph").then(|| rule(tr("fq-machine"), Some(tr("fq-machine-caption")), machine, Signal::stored(false)))}
         }
         .into_any()
     };

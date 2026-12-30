@@ -1,6 +1,8 @@
 //! My certificates (P4.06), from Me: those given to the reader, their PDFs, the device's copy.
 
 use super::{Nav, Route, Screen};
+use crate::screens::apply::upload_file;
+use crate::screens::apply_form::{Answers, Upload};
 use crate::screens::certificates_confirm::with_n;
 use crate::screens::media_export::made;
 use crate::screens::my_certificates::{Acts, Look, MyCertificates, MyCertificatesState};
@@ -36,7 +38,26 @@ pub fn start(nav: Nav) -> Section {
         ..
     } = nav;
     let state = RwSignal::new(MyCertificatesState::Loading);
-    let look = Look::new();
+    let look = Look::new(Answers::new(Callback::new(
+        move |up: Upload| match account.server() {
+            Ok((supa, s)) => upload_file(supa, s, up),
+            _ => (up.done)(Err("D-503".into())),
+        },
+    )));
+    // Workshops answered or skipped since: a list read in between doesn't ask again.
+    let answered = StoredValue::new(std::collections::HashSet::<String>::new());
+    let asked_no_more = move |workshop: &str| {
+        answered.update_value(|a| {
+            a.insert(workshop.into());
+        });
+        state.update(|s| {
+            if let Load::Ready(l) = s {
+                l.iter_mut()
+                    .filter(|c| c.workshop.as_deref() == Some(workshop))
+                    .for_each(|c| c.questions = None);
+            }
+        });
+    };
     // Revealed since the app opened: a list read in between doesn't show them as new.
     let shown = StoredValue::new(std::collections::HashSet::<String>::new());
     let who = move || {
@@ -60,6 +81,13 @@ pub fn start(nav: Nav) -> Section {
                 l.iter_mut()
                     .filter(|c| shown.with_value(|s| s.contains(&c.id)))
                     .for_each(|c| c.new = false);
+                l.iter_mut()
+                    .filter(|c| {
+                        c.workshop
+                            .as_ref()
+                            .is_some_and(|w| answered.with_value(|a| a.contains(w)))
+                    })
+                    .for_each(|c| c.questions = None);
                 l
             });
             let new = shown_or_kept(got, &format!("wameedh.my-certificates.{me}"));
@@ -78,6 +106,8 @@ pub fn start(nav: Nav) -> Section {
                 state.set(MyCertificatesState::Loading);
                 look.pick(None);
                 look.pictures.set(Default::default());
+                look.feedback.clear();
+                answered.update_value(|a| a.clear());
             }
             load();
         } else if on_me {
@@ -150,6 +180,38 @@ pub fn start(nav: Nav) -> Section {
                     let _ = supa.open_certificate(&s, &id).await;
                 }
             });
+        }),
+        on_feedback: Callback::new(move |(workshop, skip): (String, bool)| {
+            let f = look.feedback;
+            if f.sending.get_untracked() {
+                return;
+            }
+            // Skipping waits for nothing: the certificate opens at once.
+            let answers = (!skip).then(|| f.answers.values.get_untracked());
+            f.unsent.set(None);
+            f.sending.set(!skip);
+            let me = untrack(who);
+            leptos::task::spawn_local({
+                let workshop = workshop.clone();
+                async move {
+                    let got = match account.server() {
+                        Ok((supa, s)) => supa.send_feedback(&s, &workshop, answers.as_ref()).await,
+                        Err(code) => Err(code),
+                    };
+                    if skip || untrack(who) != me {
+                        return;
+                    }
+                    f.sending.set(false);
+                    match got {
+                        // Already answered elsewhere, or no longer asked.
+                        Ok(()) | Err(ErrorCode::D409 | ErrorCode::W404) => asked_no_more(&workshop),
+                        Err(code) => f.unsent.set(Some(code.as_str().into())),
+                    }
+                }
+            });
+            if skip {
+                asked_no_more(&workshop);
+            }
         }),
         on_retry: Callback::new(move |()| {
             state.set(MyCertificatesState::Loading);

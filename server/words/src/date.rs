@@ -109,6 +109,13 @@ impl Day {
         };
         format!("{month} {}", self.year)
     }
+
+    /// "Dec 2026", "déc. 2026", "ديسمبر 2026".
+    pub fn short_month_year(self, lang: Lang) -> String {
+        let full = self.format(lang);
+        full.split_once(' ')
+            .map_or(full.clone(), |(_, rest)| rest.to_string())
+    }
 }
 
 const EN_LONG_MONTHS: [&str; 12] = [

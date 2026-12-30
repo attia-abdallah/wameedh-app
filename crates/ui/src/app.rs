@@ -23,6 +23,7 @@ mod contacts;
 mod door;
 mod editor;
 mod email_people;
+mod feedback;
 mod finder;
 mod folders;
 mod form_pictures;
@@ -307,8 +308,15 @@ pub fn AppShell(
         door,
         (messages, reminders, coming, team, activity, workshop_tasks),
     );
-    let all_certificates =
-        all_certificates::start(nav, certificate_one, certificates, confirming, managed);
+    let answers = feedback::start(nav, certificates);
+    let all_certificates = all_certificates::start(
+        nav,
+        certificate_one,
+        certificates,
+        confirming,
+        managed,
+        answers,
+    );
     let learning = learning::start(nav, workshops, managed, emails, checks, task_editor);
     let editor = editor::start(nav, people, managed, groups, team);
     let powers = powers::start(nav, people);

@@ -189,7 +189,9 @@ impl Tool {
                 Tool::CheckIn => p.sees_somewhere("attendance"),
                 Tool::Media => p.sees("pictures"),
                 Tool::Certificates => {
-                    p.certificates() || p.sees("certificate_designs") || p.sees("feedback")
+                    p.certificates()
+                        || p.sees("certificate_designs")
+                        || p.sees_somewhere("feedback")
                 }
                 Tool::Logistics => p.sees("inventory"),
                 Tool::Tickets => p.sees("tickets"),

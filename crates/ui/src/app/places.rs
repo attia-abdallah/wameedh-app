@@ -285,7 +285,11 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                         Some(About::Design(id)) => Place::Design(id),
                         Some(About::Standard) => Place::StandardDesign,
                         Some(About::New) => Place::NewDesign,
-                        None if all.all_certificates.designs.get() => Place::Designs,
+                        None => match all.all_certificates.beside.get() {
+                            Some("designs") => Place::Designs,
+                            Some(_) => Place::Feedback,
+                            None => Place::Section(key),
+                        },
                         _ => Place::Section(key),
                     },
                     _ => Place::Section(key),
@@ -635,6 +639,9 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                     }
                                     Place::Designs => {
                                         all.all_certificates.view.set("designs".into());
+                                    }
+                                    Place::Feedback => {
+                                        all.all_certificates.view.set("feedback".into());
                                     }
                                     Place::Design(id) => {
                                         certificates.open_for.run(Some(About::Design(id)));

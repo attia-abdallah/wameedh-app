@@ -181,14 +181,22 @@ pub(super) fn in_order(mut rows: Vec<Applicant>, sort: &str) -> Vec<Applicant> {
 }
 
 /// In the reader's language, isolated so an English answer keeps its order in Arabic.
-pub(super) fn own(lang: Lang, w: &Words) -> String {
+pub(crate) fn own(lang: Lang, w: &Words) -> String {
     format!("\u{2068}{}\u{2069}", w.get(lang.tag()))
 }
 
 /// An answer in the reader's language: a choice by its words, several joined, a day written
 /// out, a grid one line per row. None for an empty one, which shows no row.
 pub(super) fn answer_text(lang: Lang, q: &FormQuestion, p: &Applicant) -> Option<String> {
-    let v = p.answers.get(&q.id);
+    answer_words(lang, q, p.answers.get(&q.id), &p.files)
+}
+
+pub(super) fn answer_words(
+    lang: Lang,
+    q: &FormQuestion,
+    v: Option<&Value>,
+    files: &std::collections::HashMap<String, String>,
+) -> Option<String> {
     if crate::screens::apply_form::is_empty(v) {
         return None;
     }
@@ -198,7 +206,7 @@ pub(super) fn answer_text(lang: Lang, q: &FormQuestion, p: &Applicant) -> Option
         Value::String(a) => Some(match q.kind.as_str() {
             "date" => Day::parse(a).map_or_else(|| a.clone(), |d| d.format_with_weekday(lang)),
             "yes_no" => t(lang, if a == "yes" { "fq-yes" } else { "fq-no" }, None),
-            "file" => p.files.get(a).cloned()?,
+            "file" => files.get(a).cloned()?,
             _ => s
                 .choices
                 .iter()

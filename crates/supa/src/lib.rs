@@ -20,6 +20,7 @@ pub mod contacts;
 pub mod door;
 pub mod drive;
 pub mod email_people;
+pub mod feedback;
 pub mod fonts;
 pub mod given;
 pub mod handover;

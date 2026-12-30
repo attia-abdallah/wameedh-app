@@ -153,6 +153,8 @@ pub enum Place {
     MyCertificate(String),
     /// P4.10, the designs beside the list.
     Designs,
+    /// The feedback answers (P4.12).
+    Feedback,
     /// One certificate changed alone: from its workshop's or from the list of all, and
     /// whether only its name is (P4.03, else P4.09).
     OneCertificate(Option<String>, String, Change),
@@ -271,6 +273,7 @@ impl Place {
                 Place::OneCertificate(None, id(c)?, Change::of(how))
             }
             ["certificates", "designs"] => Place::Designs,
+            ["certificates", "feedback"] => Place::Feedback,
             ["certificates", "standard"] => Place::StandardDesign,
             ["certificates", "new"] => Place::NewDesign,
             ["certificates", d] => Place::Design(id(d)?),
@@ -350,6 +353,7 @@ impl Place {
                 }
             }
             Place::Designs => "/certificates/designs".into(),
+            Place::Feedback => "/certificates/feedback".into(),
             Place::StandardDesign => "/certificates/standard".into(),
             Place::NewDesign => "/certificates/new".into(),
             Place::WorkshopArchive => "/workshop-management/archive".into(),
@@ -403,6 +407,7 @@ impl Place {
             | Place::StandardDesign
             | Place::NewDesign
             | Place::Designs
+            | Place::Feedback
             | Place::OneCertificate(None, ..) => Some(Tool::Certificates),
             Place::Draft(_)
             | Place::Managed(_)
@@ -532,6 +537,7 @@ mod tests {
             Place::OneCertificate(None, id(), Change::Everything),
             Place::OneCertificate(None, id(), Change::CheckPage),
             Place::Designs,
+            Place::Feedback,
             Place::Design(id()),
             Place::StandardDesign,
             Place::NewDesign,

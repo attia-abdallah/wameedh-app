@@ -792,12 +792,24 @@ pub fn FormPreview(
     let title = Signal::derive(move || {
         let mut a = FluentArgs::new();
         a.set("name", workshop.get());
-        t(ui.lang.get(), "af-title", Some(&a))
+        let key = if form.feedback {
+            "ff-title"
+        } else {
+            "af-title"
+        };
+        t(ui.lang.get(), key, Some(&a))
     });
+    let intro = move || {
+        form.feedback.then(|| {
+            let n = form.questions.with(Vec::len);
+            let line = crate::screens::feedback_form::intro(ui.lang.get(), &workshop.get(), n);
+            view! { <p class="t-body ff-intro">{line}</p> }
+        })
+    };
     let note = view! {
         <p class="fb-languages t-label-regular" role="status">
             <IconView icon=Icon::Alert size=18 />
-            <span>{tr("af-preview")}</span>
+            <span>{tr(if form.feedback { "fd-preview-note" } else { "af-preview" })}</span>
         </p>
     };
     let body = move || {
@@ -818,6 +830,7 @@ pub fn FormPreview(
                 <nav class="auth-nav give-nav"><IconButton icon=Icon::Back label=tr("go-back") on_click=back /></nav>
                 {note}
                 <h1 class="t-large-title af-title">{title}</h1>
+                {intro}
                 {body}
                 <div class="pq-bar af-bar">{back_button}</div>
             </div>
@@ -829,6 +842,7 @@ pub fn FormPreview(
             {note}
             <nav class="auth-nav give-nav"><IconButton icon=Icon::Back label=tr("go-back") on_click=back /></nav>
             <h1 class="t-large-title af-title">{title}</h1>
+                {intro}
             {body}
             <div class="af-actions">{back_button}</div>
         </div>

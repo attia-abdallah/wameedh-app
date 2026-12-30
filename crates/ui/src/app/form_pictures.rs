@@ -1,4 +1,4 @@
-//! The pictures of application forms (P1.20): shown in the form and its preview, sent to the
+//! The pictures of application and feedback forms (P1.20, P4.11): shown in the form and its preview, sent to the
 //! club's Drive from the question's editor, and to its trash once no question shows them.
 
 use leptos::prelude::*;
@@ -10,7 +10,13 @@ use crate::screens::media::Thumbs;
 use crate::screens::question_picture::{QuestionPictures, refused};
 use crate::shared::drive::send_percent;
 
-pub fn start(nav: Nav, form: FormBuilder, open: RwSignal<Option<(String, String)>>) {
+/// `feedback` is the same workshop's feedback questions: one of the two is edited at a time.
+pub fn start(
+    nav: Nav,
+    form: FormBuilder,
+    feedback: FormBuilder,
+    open: RwSignal<Option<(String, String)>>,
+) {
     let Nav { account, ui, .. } = nav;
     let urls = RwSignal::new(std::collections::HashMap::<String, String>::new());
     let asked = StoredValue::new(std::collections::HashSet::<String>::new());
@@ -41,8 +47,10 @@ pub fn start(nav: Nav, form: FormBuilder, open: RwSignal<Option<(String, String)
     });
     // One that couldn't be had is asked for again when the form opens again.
     Effect::new(move |_| {
-        form.previewing.track();
-        form.editing.track();
+        for f in [form, feedback] {
+            f.previewing.track();
+            f.editing.track();
+        }
         open.track();
         let gone: Vec<String> = urls.with_untracked(|m| {
             m.iter()
@@ -58,10 +66,14 @@ pub fn start(nav: Nav, form: FormBuilder, open: RwSignal<Option<(String, String)
 
     // The pictures this form had or was sent, each with its workshop.
     let known = StoredValue::new(Vec::<(String, String)>::new());
-    let picture = form.picture;
     // One came back that nobody waits for any more.
     let unwanted = RwSignal::new(0u32);
     let send = Callback::new(move |_| {
+        let picture = if feedback.editing.with_untracked(Option::is_some) {
+            feedback.picture
+        } else {
+            form.picture
+        };
         let (Some(file), Some((workshop, _))) = (picture.file.get_value(), open.get_untracked())
         else {
             return;
@@ -119,17 +131,19 @@ pub fn start(nav: Nav, form: FormBuilder, open: RwSignal<Option<(String, String)
     // The server looks at the saved form, so one a failed save would lose stays.
     Effect::new(move |_| {
         unwanted.track();
-        let closed = form.editing.get().is_none();
-        if closed {
-            // What was on its way for the question that was open is no longer wanted.
-            picture.turn.update_value(|n| *n += 1);
+        let mut at_rest = true;
+        let mut shown = Vec::<String>::new();
+        for f in [form, feedback] {
+            let closed = f.editing.get().is_none();
+            if closed {
+                // What was on its way for the question that was open is no longer wanted.
+                f.picture.turn.update_value(|n| *n += 1);
+            }
+            at_rest &= closed && !f.saving.get() && f.failed.get_untracked().is_none();
+            f.questions.with(|q| {
+                shown.extend(q.iter().filter_map(|q| q.settings.picture.clone()));
+            });
         }
-        let at_rest = closed && !form.saving.get();
-        let shown: Vec<String> = form.questions.with(|q| {
-            q.iter()
-                .filter_map(|q| q.settings.picture.clone())
-                .collect()
-        });
         let Some((workshop, _)) = open.get() else {
             return;
         };
@@ -140,7 +154,7 @@ pub fn start(nav: Nav, form: FormBuilder, open: RwSignal<Option<(String, String)
                 }
             }
         });
-        if !at_rest || form.failed.get_untracked().is_some() {
+        if !at_rest {
             return;
         }
         let unused: Vec<String> = known.with_value(|k| {

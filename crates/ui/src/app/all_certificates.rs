@@ -20,10 +20,10 @@ use wameedh_supa::given::{AllCertificates, Certificate, MadeByHand};
 /// What the other sections use of it.
 #[derive(Clone, Copy)]
 pub struct Section {
-    /// "all" or "designs": which of the two is chosen.
+    /// "all", "designs" or "feedback": the one chosen.
     pub view: RwSignal<String>,
-    /// Whether the designs are what shows, with the list one press away.
-    pub designs: Signal<bool>,
+    /// The tab that shows, when it isn't the first the reader has.
+    pub beside: Signal<Option<&'static str>>,
     pub section: Screen,
 }
 
@@ -33,6 +33,7 @@ pub fn start(
     certificates: certificates::Section,
     confirming: confirming::Section,
     managed: managed::Section,
+    answers: Screen,
 ) -> Section {
     let Nav {
         account,
@@ -54,12 +55,10 @@ pub fn start(
             .with(|s| s.as_ref().map(|s| s.user.id.clone()))
     };
     let has_all = certificates.has_all;
-    let has_designs =
-        Signal::derive(move || account.powers.with(|p| p.sees("certificate_designs")));
+    let tabs = certificates.tabs;
     let can_upload =
         Signal::derive(move || account.powers.with(|p| p.get("certificate_designs").edit));
-    let list_shows =
-        Memo::new(move |_| has_all.get() && !(has_designs.get() && view.with(|v| v == "designs")));
+    let list_shows = Memo::new(move |_| has_all.get() && tabs.which() == "all");
 
     let load = move || {
         let Some(me) = untrack(user) else { return };
@@ -296,14 +295,18 @@ pub fn start(
         }),
         on_back: Callback::new(move |()| phone_tool.set(None)),
     };
-    // What is over what: an editor, then the list or the designs.
+    // What is over what: an editor, then the list, the designs or the answers.
     let what = Memo::new(move |_| {
         if one.open.with(Option::is_some) {
             0
-        } else if list_shows.get() && certificates.open.with(Option::is_none) {
-            1
-        } else {
+        } else if certificates.open.with(Option::is_some) {
             2
+        } else {
+            match tabs.which() {
+                "all" => 1,
+                "feedback" => 3,
+                _ => 2,
+            }
         }
     });
     let section = Screen::new(move |phone| {
@@ -312,9 +315,10 @@ pub fn start(
                 0 => one.screen.run(phone),
                 1 => view! {
                     <CertificatesAll state=state look=look acts=acts offline=offline loaded_at=loaded_at.into()
-                        view=view has_designs=has_designs can_upload=can_upload phone=phone />
+                        tabs=tabs can_upload=can_upload phone=phone />
                 }
                 .into_any(),
+                3 => answers.run(phone),
                 _ => certificates.section.run(phone),
             }}
         }
@@ -322,7 +326,14 @@ pub fn start(
     });
     Section {
         view,
-        designs: Signal::derive(move || has_all.get() && !list_shows.get()),
+        beside: Signal::derive(move || {
+            let first = tabs.opens.get().iter().position(|o| *o);
+            match (tabs.which(), first) {
+                ("designs", Some(0)) => Some("designs"),
+                ("feedback", Some(0 | 1)) => Some("feedback"),
+                _ => None,
+            }
+        }),
         section,
     }
 }

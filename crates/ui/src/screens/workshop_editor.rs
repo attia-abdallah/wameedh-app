@@ -1,5 +1,5 @@
-//! P1.12 Workshop editor (PC 57:3436, phone 57:3634): the workshop's name, "Draft. 6 of 8
-//! parts filled. Seen by: …", then its 8 parts, each with a check when filled or a cross
+//! P1.12 Workshop editor (PC 57:3436, phone 57:3634): the workshop's name, "Draft. 6 of 9
+//! parts filled. Seen by: …", then its 9 parts, each with a check when filled or a cross
 //! when missing and what it holds. On PC the chosen part opens beside the list (Basics
 //! first); on a phone it opens as its own page. States: full, loading, error, all parts
 //! filled (140:10562 to 140:11550).
@@ -229,11 +229,12 @@ pub fn part_caption(lang: Lang, e: &Editor, part: &str) -> String {
             a.set("n", e.questions.len());
             t(lang, "we-questions", Some(&a))
         }
+        "feedback" => crate::screens::feedback_setup::line(lang, &e.feedback),
         _ => t(lang, "we-filled", None),
     }
 }
 
-/// "Draft. 6 of 8 parts filled. Seen by: workshops power, media team".
+/// "Draft. 6 of 9 parts filled. Seen by: workshops power, media team".
 pub fn editor_line(lang: Lang, e: &Editor) -> String {
     let mut a = FluentArgs::new();
     a.set("filled", e.filled_count());
@@ -262,6 +263,7 @@ fn opens(part: &str) -> bool {
             | "sessions"
             | "seats"
             | "form"
+            | "feedback"
             | "instructors"
             | "content"
     )
@@ -298,6 +300,10 @@ pub fn WorkshopEditor(
     /// P1.19.
     form: crate::screens::form_builder::FormBuilder,
     on_save_form: Callback<()>,
+    /// P4.11: whom it asks, and its questions in the same builder.
+    feedback: crate::screens::feedback_setup::SetupForm,
+    feedback_form: crate::screens::form_builder::FormBuilder,
+    feedback_acts: crate::screens::feedback_setup::SetupActs,
     /// P1.23: publishes the draft as it is.
     publish: crate::screens::publish::PublishForm,
     on_publish: Callback<()>,
@@ -334,7 +340,7 @@ pub fn WorkshopEditor(
         let lang = ui.lang.get();
         match state.get() {
             WeState::Loading => view! {
-                <div class="list-card we-loading">{(0..8).map(|_| view! { <SkeletonRow /> }).collect_view()}</div>
+                <div class="list-card we-loading">{(0..9).map(|_| view! { <SkeletonRow /> }).collect_view()}</div>
             }
             .into_any(),
             WeState::Error(code) => load_error(lang, "we-error", code, on_retry),
@@ -407,6 +413,12 @@ pub fn WorkshopEditor(
             .into_any(),
             Some("seats") => view! {
                 <crate::screens::seats::Seats form=seats phone=phone can_edit=e.may_edit("seats") on_save=on_save_seats
+                    on_back=Callback::new(move |_| part.set(None)) />
+            }
+            .into_any(),
+            Some("feedback") => view! {
+                <crate::screens::feedback_setup::FeedbackSetup form=feedback questions=feedback_form acts=feedback_acts
+                    phone=phone can_edit=e.feedback.may_edit offline=offline
                     on_back=Callback::new(move |_| part.set(None)) />
             }
             .into_any(),
@@ -517,10 +529,28 @@ pub fn WorkshopEditor(
             {move || line().map(|l| view! { <p class="t-label-regular we-line">{l}</p> })}
         }
     };
-    // P1.19 takes the whole page.
+    // P1.19 takes the whole page, and so do the feedback questions (642:983).
+    let asking_feedback = Memo::new(move |_| {
+        part.get() == Some("feedback") && feedback.building.get() && !form.previewing.get()
+    });
     let form_page = move || {
         let WeState::Ready(e) = state.get() else {
             return ().into_any();
+        };
+        let (form, on_save_form, may, back) = if asking_feedback.get() {
+            (
+                feedback_form,
+                feedback_acts.on_save_questions,
+                e.feedback.may_edit,
+                Callback::new(move |_| feedback.building.set(false)),
+            )
+        } else {
+            (
+                form,
+                on_save_form,
+                e.may_edit("form"),
+                Callback::new(move |_| part.set(None)),
+            )
         };
         // P1.21 and P1.20 open over the list, and go back to it.
         if form.previewing.get() {
@@ -538,7 +568,7 @@ pub fn WorkshopEditor(
         }
         view! {
             <crate::screens::form_builder::FormBuilderPage form=form workshop=e.name.clone() phone=phone
-                can_edit=e.may_edit("form") on_save=on_save_form on_back=Callback::new(move |_| part.set(None)) />
+                can_edit=may on_save=on_save_form on_back=back />
         }
         .into_any()
     };
@@ -592,7 +622,7 @@ pub fn WorkshopEditor(
                 <crate::screens::publish::PublishedPage editor=*e published=p phone=phone
                     on_back=Callback::new(move |_| publish.state.set(crate::screens::publish::PublishState::Ready)) />
             })>
-            <Show when=move || part.get() == Some("form") || form.previewing.get() fallback=page>
+            <Show when=move || part.get() == Some("form") || form.previewing.get() || asking_feedback.get() fallback=page>
                 {form_page}
             </Show>
         </Show>
@@ -738,7 +768,7 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
     if screen == "wk" {
         crate::screens::artwork::sample(&artwork, &state);
     }
-    let editor: Editor = serde_json::from_value(serde_json::json!({
+    let mut editor: Editor = serde_json::from_value(serde_json::json!({
         "id": "w", "name": "Embedded Systems",
         "published": state.starts_with("posted") || state == "overmore", "done": state == "overmore", "applied": 24, "pictures": 146,
         "summary": "Program an STM32 from blinking an LED to reading sensors over I2C.",
@@ -753,10 +783,18 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
             "form": all || screen == "wp", "instructors": all || screen == "wp" }
     }))
     .unwrap();
+    // `#wfd-*` P4.11.
+    let feedback = crate::screens::feedback_setup::SetupForm::new();
+    let feedback_form = crate::screens::form_builder::FormBuilder::for_feedback();
+    if screen == "wfd" {
+        editor.feedback = crate::screens::feedback_setup::sample(&feedback, &feedback_form, &state);
+        editor.filled.insert("form".into(), true);
+        editor.filled.insert("instructors".into(), true);
+    }
     let offline_state = state == "offline";
     let we = match state.as_str() {
-        "loading" => WeState::Loading,
-        "error" => WeState::Error("D-503".into()),
+        "loading" if screen != "wfd" => WeState::Loading,
+        "error" if screen != "wfd" => WeState::Error("D-503".into()),
         _ => WeState::Ready(Box::new(editor.clone())),
     };
     let basics = BasicsForm::new();
@@ -867,6 +905,7 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
             "wk" => Some("artwork"),
             "wsc" => Some("seats"),
             "wf" => Some("form"),
+            "wfd" => Some("feedback"),
             _ => (!phone).then_some("basics"),
         };
         let part = RwSignal::new(first);
@@ -880,7 +919,10 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
                 on_delete_group=Callback::new(|_| ()) artwork=artwork
                 on_send_picture=Callback::new(|_| ()) on_remove_picture=Callback::new(|_| ())
                 on_undo_picture=Callback::new(|_| ()) seats=seats on_save_seats=Callback::new(|_| ())
-                form=form on_save_form=Callback::new(|_| ()) publish=publish on_publish=Callback::new(|_| ())
+                form=form on_save_form=Callback::new(|_| ())
+                feedback=feedback feedback_form=feedback_form feedback_acts=crate::screens::feedback_setup::SetupActs {
+                    on_save: Callback::new(|_| ()), on_save_questions: Callback::new(|_| ()), on_people: Callback::new(|_| ()),
+                } publish=publish on_publish=Callback::new(|_| ())
                 tickets=tickets on_send_tickets=Callback::new(|_| ())
                 actions=nothing changed=None menu_shown=menu_shown delete_shown=delete_shown offline=is_offline
                 on_retry=Callback::new(|_| ()) on_back=Callback::new(|_| ()) />

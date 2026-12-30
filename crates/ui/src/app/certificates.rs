@@ -7,6 +7,7 @@ use super::{Nav, Screen};
 use crate::screens::certificate_design::{Acts, CertificateDesign, Desk, Problem, Sending};
 use crate::screens::certificate_designs::CertificateDesigns;
 use crate::screens::certificate_sheet::face_name;
+use crate::screens::certificates_all::Tabs;
 use crate::screens::public_profile::bytes_url;
 use crate::screens::shell::Tool;
 use crate::session::Account;
@@ -43,6 +44,7 @@ pub struct Section {
     /// Certificates, "all" or "designs"; only the designs for whoever hasn't the other power.
     pub view: RwSignal<String>,
     pub has_all: Signal<bool>,
+    pub tabs: Tabs,
 }
 
 /// The type a file is sent as, by its ending: browsers name fonts and SVGs differently.
@@ -696,6 +698,18 @@ pub fn start(nav: Nav) -> Section {
 
     let view = RwSignal::new("all".to_string());
     let has_all = Signal::derive(move || account.powers.with(|p| p.certificates()));
+    let tabs = Tabs {
+        view,
+        opens: Signal::derive(move || {
+            account.powers.with(|p| {
+                [
+                    p.certificates(),
+                    p.sees("certificate_designs"),
+                    p.sees_somewhere("feedback"),
+                ]
+            })
+        }),
+    };
     // The list of designs, read each time it is come back to.
     let designs = RwSignal::new(Load::<Designs>::Loading);
     let list_images = RwSignal::new(HashMap::<String, String>::new());
@@ -746,7 +760,7 @@ pub fn start(nav: Nav) -> Section {
         (pc_section.get() == "certificates" || phone_tool.get() == Some(Tool::Certificates))
             && open.with(Option::is_none)
             && account.powers.with(|p| p.sees("certificate_designs"))
-            && (!has_all.get() || view.with(|v| v == "designs"))
+            && tabs.which() == "designs"
     });
     Effect::new(move |_| {
         if shown.get() && !offline.get() && user().is_some() {
@@ -760,7 +774,7 @@ pub fn start(nav: Nav) -> Section {
             } else {
                 view! {
                     <CertificateDesigns state=designs pages=pages images=list_images fonts_ready=desk.fonts_ready
-                        offline=offline phone=phone tabs=has_all.get().then_some(view)
+                        offline=offline phone=phone tabs=Some(tabs)
                         on_new=Callback::new(move |()| open_for.run(Some(About::New)))
                         on_open=Callback::new(move |id: Option<String>| {
                             open_for.run(Some(id.map_or(About::Standard, About::Design)));
@@ -783,6 +797,7 @@ pub fn start(nav: Nav) -> Section {
         section,
         view,
         has_all,
+        tabs,
     }
 }
 

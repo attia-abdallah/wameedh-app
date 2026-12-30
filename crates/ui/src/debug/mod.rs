@@ -272,7 +272,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
             <crate::screens::certificates_confirm_sample::Preview state=state />
         });
     }
-    // address: #mc-{full,flash,reveal,revealcopied,revealoffline,list,updated,downloading,notdownloaded,copied,none,loading,error,offline}[-ar|-fr][-day][-phone] | P4.06 My certificates, P4.05 Reveal | Figma's two (114:7024, 108:3009), the reveal (108:2640, 108:2655, 114:8821) | lang day phone
+    // address: #mc-{full,flash,reveal,revealcopied,revealoffline,list,updated,downloading,notdownloaded,copied,none,loading,error,offline,ask,asknone,askmissing,askpicture,asksending,askunsent}[-ar|-fr][-day][-phone] | P4.06 My certificates, P4.05 Reveal and the feedback before it | Figma's two (114:7024, 108:3009), the reveal (108:2640, 108:2655, 114:8821), the form (316:192590, 316:192741) | lang day phone
     if let Some(state) = asked.state("#mc-", "full") {
         return shown(
             view! { <crate::screens::my_certificates::MyCertificatesPreview state=state /> },
@@ -537,6 +537,16 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
         return shown(
             view! { <crate::screens::workshop_editor::WorkshopEditorPreview screen="wf" state=state /> },
         );
+    }
+    // address: #wfd-{full,off,none,chosen,nomatch,loading,error,notsaved,readonly,offline,questions,menu,preview}[-ar|-fr][-day][-phone] | P4.11 Feedback before the certificate | Figma's Embedded Systems (640:99074, 640:99302, 640:99582, 642:983, 654:4048) | lang day phone
+    if let Some(state) = asked.state("#wfd-", "full") {
+        return shown(
+            view! { <crate::screens::workshop_editor::WorkshopEditorPreview screen="wfd" state=state /> },
+        );
+    }
+    // address: #fdan-{full,second,one,person,onep,nomatch,empty,loading,error,offline}[-ar|-fr][-day][-phone] | P4.12 Feedback answers | Figma's four workshops (647:99824, 647:100002, 647:100169, 654:4224) | lang day phone
+    if let Some(state) = asked.state("#fdan-", "full") {
+        return shown(view! { <crate::screens::feedback_answers::Preview state=state /> });
     }
     // address: #wp-{missing,publishing,failed,published}[-ar|-fr][-day][-phone] | P1.23 Publish | Figma's Embedded Systems, artwork and content missing (59:4298) | lang day phone
     if let Some(state) = asked.state("#wp-", "full") {
