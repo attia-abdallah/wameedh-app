@@ -152,3 +152,6 @@ tk-row = { $name }، الحصة { $n }
 ## The two answers to a reminder
 rm-coming = سأحضر
 rm-cant = لا أستطيع الحضور
+
+inbox-recap = سنتك في وميض جاهزة
+inbox-recap-body = { $years }، على مسار واحد.

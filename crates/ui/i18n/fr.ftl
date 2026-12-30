@@ -5382,3 +5382,147 @@ audit-kind-badge_created = Badge créé
 audit-kind-badge_edited = Badge modifié
 audit-kind-badge_deleted = Badge supprimé
 audit-kind-star_rules_changed = Règles des étoiles changées
+
+# P8.05 Year recap
+rcp-your-year = Ton année { $years }
+rcp-since = Prête depuis { $day }
+rcp-opening = L’année { $of } à Wameedh
+rcp-opening-line = Du premier atelier en { $first } au dernier pointage en { $last }.
+rcp-in-pictures = Tu es sur { $what }
+rcp-of-them = { $n } sont ici
+rcp-with = { $place }. Avec { $names }.
+rcp-two = { $a } et { $b }
+rcp-and = { $a } et { $b }
+rcp-took-and = Et { $n } que tu as prises
+rcp-took = { $n ->
+    [one] { $n } photo que tu as prise
+   *[other] { $n } photos que tu as prises
+  }
+rcp-took-line = La plupart à { $album }.
+rcp-thanks = Merci, { $name }.
+rcp-thanks-took = { $n ->
+    [one] { $n } photo pour que tout le monde se souvienne de l’année
+   *[other] { $n } photos pour que tout le monde se souvienne de l’année
+  }
+rcp-save = Enregistrer en image
+rcp-saved = Enregistrée dans tes photos
+rcp-not-saved = L’image n’a pas été enregistrée. Autorise l’app à enregistrer des images dans les réglages du téléphone. Erreur { $code }
+rcp-tap = Touche la lumière
+rcp-step = Écran { $n } sur { $of }
+rcp-before = Écran précédent
+rcp-next = Écran suivant
+rcp-a-video = Vidéo
+rcp-comes = Ton récap arrive à la fin de l’année
+rcp-ready-on = Il est prêt { $day }. On te prévient dans la boîte de réception.
+rcp-ready-later = On te prévient dans la boîte de réception.
+rcp-none = Pas de récap pour cette année
+rcp-none-body = Il y en a un pour chaque année où tu es venu, as aidé ou pris des photos.
+rcp-not-loaded = Ton récap ne s’est pas chargé
+rcp-lost = Vérifie ta connexion et réessaie. Erreur { $code }
+rcp-failed = Le serveur a répondu par une erreur. Réessaie dans un instant. Erreur { $code }
+rcp-stars-year = { $n ->
+    [one] { $n } étoile cette année
+   *[other] { $n } étoiles cette année
+  }
+rcp-m-first-ever = Ton premier atelier
+rcp-m-first = Premier atelier de l’année
+rcp-m-certificate = Certificat
+rcp-m-helped = { $n ->
+    [one] Tu as aidé { $n } soir
+   *[other] Tu as aidé { $n } soirs
+  }
+rcp-m-took = { $n ->
+    [one] Tu as pris { $n } photo
+   *[other] Tu as pris { $n } photos
+  }
+rcp-m-last = La dernière, { $day }
+rcp-n-evenings = { $n ->
+    [one] { $n } soirée au club
+   *[other] { $n } soirées au club
+  }
+rcp-n-hours = { $n ->
+    [one] { $n } heure d’aide
+   *[other] { $n } heures d’aide
+  }
+rcp-n-tasks = { $n ->
+    [one] { $n } tâche faite
+   *[other] { $n } tâches faites
+  }
+rcp-n-workshops = { $n ->
+    [one] { $n } atelier
+   *[other] { $n } ateliers
+  }
+rcp-n-certificates = { $n ->
+    [one] { $n } certificat
+   *[other] { $n } certificats
+  }
+rcp-n-tickets = { $n ->
+    [one] { $n } ticket résolu
+   *[other] { $n } tickets résolus
+  }
+rcp-n-took = { $n ->
+    [one] { $n } photo prise
+   *[other] { $n } photos prises
+  }
+rcp-n-borrowed = { $n ->
+    [one] { $n } objet emprunté
+   *[other] { $n } objets empruntés
+  }
+rcp-n-streak = { $n ->
+    [one] { $n } semaine de suite
+   *[other] { $n } semaines de suite
+  }
+rcp-n-points = { $n ->
+    [one] { $n } point
+   *[other] { $n } points
+  }
+rcp-n-stars = { $n ->
+    [one] { $n } étoile
+   *[other] { $n } étoiles
+  }
+rcp-l-evenings = { $n ->
+    [one] soirée au club
+   *[other] soirées au club
+  }
+rcp-l-hours = { $n ->
+    [one] heure d’aide
+   *[other] heures d’aide
+  }
+rcp-l-tasks = { $n ->
+    [one] tâche faite
+   *[other] tâches faites
+  }
+rcp-l-workshops = { $n ->
+    [one] atelier
+   *[other] ateliers
+  }
+rcp-l-certificates = { $n ->
+    [one] certificat
+   *[other] certificats
+  }
+rcp-l-tickets = { $n ->
+    [one] ticket résolu
+   *[other] tickets résolus
+  }
+rcp-l-took = { $n ->
+    [one] photo prise
+   *[other] photos prises
+  }
+rcp-l-borrowed = { $n ->
+    [one] objet emprunté
+   *[other] objets empruntés
+  }
+rcp-l-streak = { $n ->
+    [one] semaine de suite
+   *[other] semaines de suite
+  }
+rcp-l-points = { $n ->
+    [one] point
+   *[other] points
+  }
+rcp-l-stars = { $n ->
+    [one] étoile
+   *[other] étoiles
+  }
+
+inbox-open-recap = Ouvrir ton année

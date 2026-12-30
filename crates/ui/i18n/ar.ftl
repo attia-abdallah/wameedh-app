@@ -5531,3 +5531,179 @@ audit-kind-badge_created = أُنشئت شارة
 audit-kind-badge_edited = عُدّلت شارة
 audit-kind-badge_deleted = حُذفت شارة
 audit-kind-star_rules_changed = تغيّرت قواعد النجوم
+
+# P8.05 Year recap
+rcp-your-year = سنتك، { $years }
+rcp-since = جاهزة منذ { $day }
+rcp-opening = سنة { $name } في وميض
+rcp-opening-line = من أول ورشة في { $first } إلى آخر حضور في { $last }.
+rcp-in-pictures = أنت في { $what }
+rcp-of-them = { $n } منها هنا
+rcp-with = { $place }. مع { $names }.
+rcp-two = { $a } و{ $b }
+rcp-and = { $a } و{ $b }
+rcp-took-and = و{ $n } التقطتها أنت
+rcp-took = { $n ->
+    [one] صورة واحدة التقطتها
+    [two] صورتان التقطتهما
+    [few] { $n } صور التقطتها
+   *[other] { $n } صورة التقطتها
+  }
+rcp-took-line = أغلبها في { $album }.
+rcp-thanks = شكرًا، { $name }.
+rcp-thanks-took = { $n ->
+    [one] صورة واحدة ليتذكر الجميع هذه السنة
+    [two] صورتان ليتذكر الجميع هذه السنة
+    [few] { $n } صور ليتذكر الجميع هذه السنة
+   *[other] { $n } صورة ليتذكر الجميع هذه السنة
+  }
+rcp-save = احفظها كصورة
+rcp-saved = حُفظت في صورك
+rcp-not-saved = لم تُحفظ الصورة. اسمح للتطبيق بحفظ الصور من إعدادات الهاتف. خطأ { $code }
+rcp-tap = المس الضوء
+rcp-step = الشاشة { $n } من { $of }
+rcp-before = الشاشة السابقة
+rcp-next = الشاشة التالية
+rcp-a-video = فيديو
+rcp-comes = ملخصك يأتي في نهاية السنة
+rcp-ready-on = يكون جاهزًا { $day }. سنخبرك في صندوق الوارد.
+rcp-ready-later = سنخبرك في صندوق الوارد.
+rcp-none = لا ملخص لهذه السنة
+rcp-none-body = لكل سنة حضرت فيها أو ساعدت أو التقطت صورًا ملخصها.
+rcp-not-loaded = لم يُحمَّل ملخصك
+rcp-lost = تحقق من اتصالك ثم أعد المحاولة. خطأ { $code }
+rcp-failed = أجاب الخادم بخطأ. أعد المحاولة بعد لحظة. خطأ { $code }
+rcp-stars-year = { $n ->
+    [one] نجمة واحدة هذه السنة
+    [two] نجمتان هذه السنة
+    [few] { $n } نجوم هذه السنة
+   *[other] { $n } نجمة هذه السنة
+  }
+rcp-m-first-ever = ورشتك الأولى
+rcp-m-first = أول ورشة في السنة
+rcp-m-certificate = شهادة
+rcp-m-helped = { $n ->
+    [one] ساعدت أمسية واحدة
+    [two] ساعدت أمسيتين
+    [few] ساعدت { $n } أمسيات
+   *[other] ساعدت { $n } أمسية
+  }
+rcp-m-took = { $n ->
+    [one] التقطت صورة واحدة
+    [two] التقطت صورتين
+    [few] التقطت { $n } صور
+   *[other] التقطت { $n } صورة
+  }
+rcp-m-last = آخرها { $day }
+rcp-n-evenings = { $n ->
+    [one] أمسية واحدة في النادي
+    [two] أمسيتان في النادي
+    [few] { $n } أمسيات في النادي
+   *[other] { $n } أمسية في النادي
+  }
+rcp-n-hours = { $n ->
+    [one] ساعة مساعدة واحدة
+    [two] ساعتا مساعدة
+    [few] { $n } ساعات مساعدة
+   *[other] { $n } ساعة مساعدة
+  }
+rcp-n-tasks = { $n ->
+    [one] مهمة منجزة واحدة
+    [two] مهمتان منجزتان
+    [few] { $n } مهام منجزة
+   *[other] { $n } مهمة منجزة
+  }
+rcp-n-workshops = { $n ->
+    [one] ورشة واحدة
+    [two] ورشتان
+    [few] { $n } ورشات
+   *[other] { $n } ورشة
+  }
+rcp-n-certificates = { $n ->
+    [one] شهادة واحدة
+    [two] شهادتان
+    [few] { $n } شهادات
+   *[other] { $n } شهادة
+  }
+rcp-n-tickets = { $n ->
+    [one] تذكرة محلولة واحدة
+    [two] تذكرتان محلولتان
+    [few] { $n } تذاكر محلولة
+   *[other] { $n } تذكرة محلولة
+  }
+rcp-n-took = { $n ->
+    [one] صورة ملتقطة واحدة
+    [two] صورتان ملتقطتان
+    [few] { $n } صور ملتقطة
+   *[other] { $n } صورة ملتقطة
+  }
+rcp-n-borrowed = { $n ->
+    [one] غرض مستعار واحد
+    [two] غرضان مستعاران
+    [few] { $n } أغراض مستعارة
+   *[other] { $n } غرضًا مستعارًا
+  }
+rcp-n-streak = { $n ->
+    [one] أسبوع واحد
+    [two] أسبوعان متتاليان
+    [few] { $n } أسابيع متتالية
+   *[other] { $n } أسبوعًا متتاليًا
+  }
+rcp-n-points = { $n ->
+    [one] نقطة واحدة
+    [two] نقطتان
+    [few] { $n } نقاط
+   *[other] { $n } نقطة
+  }
+rcp-n-stars = { $n ->
+    [one] نجمة واحدة
+    [two] نجمتان
+    [few] { $n } نجوم
+   *[other] { $n } نجمة
+  }
+rcp-l-evenings = { $n ->
+    [few] أمسيات في النادي
+   *[other] أمسية في النادي
+  }
+rcp-l-hours = { $n ->
+    [few] ساعات مساعدة
+   *[other] ساعة مساعدة
+  }
+rcp-l-tasks = { $n ->
+    [few] مهام منجزة
+   *[other] مهمة منجزة
+  }
+rcp-l-workshops = { $n ->
+    [few] ورشات
+   *[other] ورشة
+  }
+rcp-l-certificates = { $n ->
+    [few] شهادات
+   *[other] شهادة
+  }
+rcp-l-tickets = { $n ->
+    [few] تذاكر محلولة
+   *[other] تذكرة محلولة
+  }
+rcp-l-took = { $n ->
+    [few] صور ملتقطة
+   *[other] صورة ملتقطة
+  }
+rcp-l-borrowed = { $n ->
+    [few] أغراض مستعارة
+   *[other] غرضًا مستعارًا
+  }
+rcp-l-streak = { $n ->
+    [few] أسابيع متتالية
+   *[other] أسبوعًا متتاليًا
+  }
+rcp-l-points = { $n ->
+    [few] نقاط
+   *[other] نقطة
+  }
+rcp-l-stars = { $n ->
+    [few] نجوم
+   *[other] نجمة
+  }
+
+inbox-open-recap = افتح سنتك

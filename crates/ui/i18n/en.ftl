@@ -5276,3 +5276,147 @@ audit-kind-badge_created = Badge made
 audit-kind-badge_edited = Badge edited
 audit-kind-badge_deleted = Badge deleted
 audit-kind-star_rules_changed = Star rules changed
+
+# P8.05 Year recap
+rcp-your-year = Your year, { $years }
+rcp-since = Ready since { $day }
+rcp-opening = { $name }’s year at Wameedh
+rcp-opening-line = From the first workshop in { $first } to the last check-in in { $last }.
+rcp-in-pictures = You’re in { $what }
+rcp-of-them = { $n } of them here
+rcp-with = { $place }. With { $names }.
+rcp-two = { $a } and { $b }
+rcp-and = { $a }, and { $b }
+rcp-took-and = And { $n } you took
+rcp-took = { $n ->
+    [one] 1 picture you took
+   *[other] { $n } pictures you took
+  }
+rcp-took-line = Most of them at { $album }.
+rcp-thanks = Thank you, { $name }.
+rcp-thanks-took = { $n ->
+    [one] 1 picture for everyone else to remember the year
+   *[other] { $n } pictures for everyone else to remember the year
+  }
+rcp-save = Save as a picture
+rcp-saved = Saved to your pictures
+rcp-not-saved = The picture wasn’t saved. Allow the app to save pictures in your phone settings. Error { $code }
+rcp-tap = Tap the light
+rcp-step = Screen { $n } of { $of }
+rcp-before = Screen before
+rcp-next = Next screen
+rcp-a-video = Video
+rcp-comes = Your recap comes at the end of the year
+rcp-ready-on = It’s ready on { $day }. We’ll tell you in Inbox.
+rcp-ready-later = We’ll tell you in Inbox.
+rcp-none = No recap for this year
+rcp-none-body = There is one for each year you came, helped or took pictures.
+rcp-not-loaded = Your recap didn’t load
+rcp-lost = Check your connection and try again. Error { $code }
+rcp-failed = The server answered with an error. Try again in a moment. Error { $code }
+rcp-stars-year = { $n ->
+    [one] 1 star this year
+   *[other] { $n } stars this year
+  }
+rcp-m-first-ever = Your first workshop
+rcp-m-first = First workshop of the year
+rcp-m-certificate = Certificate
+rcp-m-helped = { $n ->
+    [one] You helped 1 evening
+   *[other] You helped { $n } evenings
+  }
+rcp-m-took = { $n ->
+    [one] You took 1 picture
+   *[other] You took { $n } pictures
+  }
+rcp-m-last = The last one was { $day }
+rcp-n-evenings = { $n ->
+    [one] 1 evening at the club
+   *[other] { $n } evenings at the club
+  }
+rcp-n-hours = { $n ->
+    [one] 1 hour helping
+   *[other] { $n } hours helping
+  }
+rcp-n-tasks = { $n ->
+    [one] 1 task done
+   *[other] { $n } tasks done
+  }
+rcp-n-workshops = { $n ->
+    [one] 1 workshop
+   *[other] { $n } workshops
+  }
+rcp-n-certificates = { $n ->
+    [one] 1 certificate
+   *[other] { $n } certificates
+  }
+rcp-n-tickets = { $n ->
+    [one] 1 ticket solved
+   *[other] { $n } tickets solved
+  }
+rcp-n-took = { $n ->
+    [one] 1 picture taken
+   *[other] { $n } pictures taken
+  }
+rcp-n-borrowed = { $n ->
+    [one] 1 thing borrowed
+   *[other] { $n } things borrowed
+  }
+rcp-n-streak = { $n ->
+    [one] 1 week in a row
+   *[other] { $n } weeks in a row
+  }
+rcp-n-points = { $n ->
+    [one] 1 point
+   *[other] { $n } points
+  }
+rcp-n-stars = { $n ->
+    [one] 1 star
+   *[other] { $n } stars
+  }
+rcp-l-evenings = { $n ->
+    [one] evening at the club
+   *[other] evenings at the club
+  }
+rcp-l-hours = { $n ->
+    [one] hour helping
+   *[other] hours helping
+  }
+rcp-l-tasks = { $n ->
+    [one] task done
+   *[other] tasks done
+  }
+rcp-l-workshops = { $n ->
+    [one] workshop
+   *[other] workshops
+  }
+rcp-l-certificates = { $n ->
+    [one] certificate
+   *[other] certificates
+  }
+rcp-l-tickets = { $n ->
+    [one] ticket solved
+   *[other] tickets solved
+  }
+rcp-l-took = { $n ->
+    [one] picture taken
+   *[other] pictures taken
+  }
+rcp-l-borrowed = { $n ->
+    [one] thing borrowed
+   *[other] things borrowed
+  }
+rcp-l-streak = { $n ->
+    [one] week in a row
+   *[other] weeks in a row
+  }
+rcp-l-points = { $n ->
+    [one] point
+   *[other] points
+  }
+rcp-l-stars = { $n ->
+    [one] star
+   *[other] stars
+  }
+
+inbox-open-recap = Open your year

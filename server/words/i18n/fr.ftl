@@ -130,3 +130,6 @@ tk-row = { $name }, séance { $n }
 ## The two answers to a reminder
 rm-coming = Je serai là
 rm-cant = Je ne peux pas venir
+
+inbox-recap = Ton année à Wameedh est prête
+inbox-recap-body = { $years }, sur une seule piste.

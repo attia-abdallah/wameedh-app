@@ -130,3 +130,6 @@ tk-row = { $name }, session { $n }
 ## The two answers to a reminder
 rm-coming = I’ll be there
 rm-cant = I can’t come
+
+inbox-recap = Your year at Wameedh is ready
+inbox-recap-body = { $years }, on one trace.
