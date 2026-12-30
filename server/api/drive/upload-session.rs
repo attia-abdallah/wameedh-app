@@ -12,6 +12,7 @@
 //! For a paper's scan (P7.08): `{ "purpose": "paper_scan", "name", "mime", "size" }`.
 //! For the file of an email to several people (P2.18): `{ "purpose": "email_file", "name",
 //! "mime", "size" }`.
+//! For a check page's file (P4.08): `{ "purpose": "check_page_file", "workshop"?, "name", "mime", "size" }`.
 //! For a task's file, or one handed in (P3.02): `{ "purpose": "workshop_task_file", "workshop", "task",
 //! "name", "mime", "size" }`, where `task` is only for a hand-in.
 //! For a session's file, or a picture or video in its text (P1.15): `{ "purpose": "session_file",
@@ -29,8 +30,8 @@ use serde::Deserialize;
 use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
 use wameedh_server::drive::Drive;
 use wameedh_server::{
-    BAD_REQUEST, Fail, NOT_ALLOWED, Service, application, contacts, emails, font, http,
-    json_response, logistics, media, origin_of, papers, photo, question, read_json, serve,
+    BAD_REQUEST, Fail, NOT_ALLOWED, Service, application, check_files, contacts, emails, font,
+    http, json_response, logistics, media, origin_of, papers, photo, question, read_json, serve,
     sessions, signed_in, tasks, workshop, workshop_tasks,
 };
 
@@ -111,6 +112,12 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
                 serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
             let db = Service::new(&client)?;
             workshop_tasks::start(&drive, &db, &person, &s, origin.as_deref()).await?
+        }
+        "check_page_file" => {
+            let s: check_files::Start =
+                serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
+            let db = Service::new(&client)?;
+            check_files::start(&drive, &db, &person, &s, origin.as_deref()).await?
         }
         "task_file" => {
             let s: contacts::Start = serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;

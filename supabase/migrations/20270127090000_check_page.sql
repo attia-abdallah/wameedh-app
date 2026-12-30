@@ -332,20 +332,6 @@ as $$
 $$;
 comment on function public.check_page_file_opens(text, uuid) is 'P4.07: where a file of a check page is; the server asks.';
 
--- Whoever sets the page looks at what they pick from, before anyone else can.
-create function public.check_page_file_sees(viewer uuid, file uuid)
-returns jsonb
-language sql
-stable
-security definer
-set search_path = ''
-as $$
-  select jsonb_build_object('file', f.drive_id, 'mime', f.mime, 'name', f.name)
-    from public.check_page_files p join public.files f on f.id = p.file
-   where p.file = check_page_file_sees.file and viewer is not null and app.confirms(viewer, false, p.workshop);
-$$;
-comment on function public.check_page_file_sees(uuid, uuid) is 'P4.08: where a file sent for a check page is; the server asks.';
-
 create function public.check_page_file_place(viewer uuid, workshop uuid default null)
 returns jsonb
 language sql
@@ -423,7 +409,7 @@ begin
   for f in select p.oid::regprocedure from pg_proc p join pg_namespace n on n.oid = p.pronamespace
             where (n.nspname = 'app' and p.proname in ('project_task', 'handed_in', 'is_repo', 'workshop_repo', 'workshop_covered', 'check_page', 'check_page_attached'))
                or (n.nspname = 'public' and p.proname in ('check_page_setup', 'save_check_page', 'save_certificate_check', 'check_page_file_opens',
-                     'check_page_file_sees', 'check_page_file_place', 'check_page_file_add', 'check_page_files_unused')) loop
+                     'check_page_file_place', 'check_page_file_add', 'check_page_files_unused')) loop
     execute format('revoke all on function %s from public, anon, authenticated, service_role', f);
     if f::text ~ 'check_page_files?_' then
       execute format('grant execute on function %s to service_role', f);

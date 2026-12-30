@@ -156,14 +156,14 @@ async fn finish(drive: &Drive, db: &Service, person: &str, drive_id: &str) -> Re
 }
 
 #[derive(Deserialize)]
-struct Of {
+pub struct Of {
     #[serde(default)]
-    id: String,
-    file: String,
+    pub id: String,
+    pub file: String,
 }
 
 /// Sends them to the Drive's trash; the ids of those that went.
-async fn trash(client: &reqwest::Client, files: &[Of]) -> Result<Vec<String>, Fail> {
+pub async fn trash(client: &reqwest::Client, files: &[Of]) -> Result<Vec<String>, Fail> {
     let mut went = Vec::new();
     if files.is_empty() {
         return Ok(went);
@@ -284,7 +284,7 @@ pub async fn show(
 }
 
 /// Nothing that can run a script: an SVG is saved.
-fn shows(mime: &str) -> bool {
+pub fn shows(mime: &str) -> bool {
     mime.starts_with("video/")
         || matches!(
             mime,

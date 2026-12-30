@@ -24,15 +24,16 @@
 //! `session_file`, `session_file_link` (a picture from a link) and `session_files_tidy`
 //! (`sessions::complete`). For a task (P3.02, P3.04): `workshop_task_file`, `workshop_task_files_tidy` and
 //! `{ "purpose": "workshop_task_delete", "task" }` (`workshop_tasks::complete`). For a ticket's files (P7.02):
-//! `task_...` (`tasks::complete`).
+//! `task_...` (`tasks::complete`). For a check page's (P4.08): `check_page_file` and
+//! `check_page_files_tidy` (`check_files::complete`).
 
 use serde::Deserialize;
 use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
 use wameedh_server::drive::Drive;
 use wameedh_server::{
-    BAD_REQUEST, Fail, Service, application, contacts, emails, font, http, json_response,
-    logistics, media, origin_of, papers, photo, question, read_json_of, serve, sessions, signed_in,
-    tasks, workshop, workshop_tasks,
+    BAD_REQUEST, Fail, Service, application, check_files, contacts, emails, font, http,
+    json_response, logistics, media, origin_of, papers, photo, question, read_json_of, serve,
+    sessions, signed_in, tasks, workshop, workshop_tasks,
 };
 
 #[tokio::main]
@@ -154,6 +155,11 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
     if body.purpose.starts_with("workshop_task_") {
         let db = Service::new(&client)?;
         let v = workshop_tasks::complete(&client, &db, &person, &body.purpose, body.rest).await?;
+        return json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
+    }
+    if body.purpose.starts_with("check_page_file") {
+        let db = Service::new(&client)?;
+        let v = check_files::complete(&client, &db, &person, &body.purpose, body.rest).await?;
         return json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
     }
     if body.purpose.starts_with("email_file") {
