@@ -596,7 +596,7 @@ Started 24 Dec. The other rows are listed when their screens start. French and F
 | P4.06 My certificates | main, offline, updated, loading, downloading, not loaded, none; Me's row | phone, pc | 108:2941, 108:3009, 114:7487, 114:7790, 144:29096, 144:29409, 144:29712, 144:30019; pc 114:7024, 144:30087, 144:30519, 147:171567 | yes | `#mc-*` |
 | P4.06 My certificates | several on a phone, link copied, not downloaded | phone, pc | not drawn | yes | |
 | P4.05 Reveal | the flash, full | phone | 108:2640, 108:2655; ar 145:58800, 114:12687; fr 471:401781, 471:401796 | yes | `#mc-flash`, `#mc-reveal`. Once per certificate, the first time it is opened; offline it waits |
-| P4.05 Reveal | full | pc | 114:8821; ar 114:12995; fr 471:402081 | yes | A way back is added: Figma draws none. The buttons start under the certificate, not 148 before it |
+| P4.05 Reveal | full | pc | 114:8821; ar 114:12995; fr 471:402081 | yes | The way back, and the buttons starting under the certificate, are in Figma since 30 Dec |
 | P4.05 Reveal | link copied | phone, pc | not drawn | yes | On a PC "Share the link" copies it |
 | P4.05 Reveal | 0 feedback: full, nothing answered, sending, not sent, with a picture | phone, pc | 316:192590, 316:192627, 316:192665, 316:192702, 642:1393; pc 316:192741; ar 316:312354, 651:47464 | yes | 30 Dec, compared: `#mc-ask`, `#mc-asknone`, `#mc-asksending`, `#mc-askunsent`, `#mc-askpicture` |
 | P4.11 Feedback | off, everyone, chosen people, the questions | phone, pc | 640:99074, 640:99302, 640:99582, 642:983; phone 654:4048, ar 655:203 | yes | 30 Dec, compared: `#wfd-*` |
@@ -604,7 +604,7 @@ Started 24 Dec. The other rows are listed when their screens start. French and F
 | P4.07 Check page | from the club, no such code, withdrawn, type a code, loading, not loaded | phone, pc | 104:4623, 104:4690, 113:17657, 113:17675, 144:30921, 144:31021; pc 113:17699, 467:197, 467:259, 467:317, 467:557, 467:655; ar 120:21227, 120:21401 | yes | `#check-*`, `/verify/<code>` |
 | P4.07 Check page | with a project, on its own | phone, pc | 104:4623, 126:23736; pc 113:17699, 467:474 | yes | `#check-project`, `#check-onitsown` |
 | P4.08 What the check page shows | whole workshop, one person | phone | 120:20759, 120:20833; ar 120:23052, 145:62907; fr 471:407055 | yes | `#ckp-all`, `#ckp-one` |
-| P4.08 What the check page shows | one person, saving, saved, not saved | pc | 120:20900, 144:31107, 144:31305, 144:31505; ar 145:63084 | yes | A way back is added |
+| P4.08 What the check page shows | one person, saving, saved, not saved | pc | 120:20900, 144:31107, 144:31305, 144:31505; ar 145:63084 | yes | The way back is in Figma since 30 Dec |
 | P4.08 What the check page shows | whole workshop on PC, no event, wrong repository, sending a file, view only, offline, loading, not loaded | phone, pc | not drawn | yes | `#ckp-own`, `#ckp-wrongrepo` and so on |
 | P4.04 Team certificates | the list with one open, none yet | phone, pc | pc 119:21588; phone not drawn | yes | `#cc-teams`, `#cc-team`, `#cc-noteams` |
 | P4.10 Create, a team | full, missing, adding a member | phone, pc | pc 124:21947; the rest not drawn | yes | `#certall-createteam*`, `#certall-createmember` |
