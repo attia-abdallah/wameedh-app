@@ -164,6 +164,9 @@ pub fn Meetings(
     /// One is being called or changed.
     #[prop(into)]
     writing: Signal<bool>,
+    /// A report is being written: a click on empty space doesn't close it, what was typed stays.
+    #[prop(into)]
+    reporting: Signal<bool>,
     form: ViewFn,
     one: ViewFn,
 ) -> impl IntoView {
@@ -364,7 +367,7 @@ pub fn Meetings(
     };
     view! {
         <div class="tkt mee pc-main">
-            <section class="list-pane tkt-pane mee-list" on:click=move |ev| if on_empty(&ev) { look.picked.set(None) }>
+            <section class="list-pane tkt-pane mee-list" on:click=move |ev| if on_empty(&ev) && !reporting.get_untracked() { look.picked.set(None) }>
                 <div class="ct-head">
                     <IconButton icon=Icon::Back label=tr("go-back") on_click=acts.leave />
                     <h1 class="t-title">{tr("mee-meetings")}</h1>
