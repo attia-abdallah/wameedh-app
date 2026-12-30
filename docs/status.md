@@ -11,10 +11,8 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 
 **1. abdallah tests** what went live on 29 and 30 Dec: tickets, a workshop's tasks and the learning space. Their remarks first. Only `main` is left, on GitHub and on this PC.
 
-**2. Certificates, second part (P4.03, P4.09, P4.10 with Create): being built** in `.claude/worktrees/certificates-all`, branch `certificates-all`. Written: the database (`20270125090000_certificates_all.sql`, not applied; tests in `168_certificates_all`), Fit the name and Edit this certificate (`screens/certificate_one.rs`, `app/certificate_one.rs`), the list of all with the designs beside it (`screens/certificates_all.rs`, `app/all_certificates.rs`), Create (`screens/certificate_create.rs`). One person's certificate and its acts are shared with Certificates to confirm (`screens/certificate_person.rs`, `app/given.rs`). Debug states: `#one-*`, `#certall-*`. Left: what its checks and the comparison with Figma find, the ledger's rows, going live.
-**Later slice, decided and not in the database yet:** a certificate for a whole team with its members on the check page (R45, R47), the parts the check page shows, written in Create (R47), the four separate powers Create, Edit, Confirm, Design (R46; today one power, `certificates`, covers the first three), an image zone needing the designs power on the server too. And abdallah's idea of 30 Dec, certificates seen by workshop, event and project (`docs/for-abdallah.md`).
-
-**3. Then** the small one: an empty click closes the side panel on every page that has one, with a check in the click test (written, in the same branch as the certificates; `tools/walk.mjs`, "A click on empty space leaves the side panel open").
+**2. The certificate reveal (P4.05): being built** in `.claude/worktrees/certificate-reveal`, branch `certificate-reveal`: the light once, then the certificate, the first time its person opens it. Written: the database (`20270126090000_certificate_reveal.sql`, tests in `167_certificates`), the screen (`screens/certificate_reveal.rs`, `screens/my_certificates.rs`), `#mc-flash`, `#mc-reveal`. Left: its checks, the comparison with Figma, going live. The feedback form before it comes with Feedback (P4.11, P4.12).
+**3. Then certificates again:** decided and not in the database yet: a certificate for a whole team with its members on the check page (R45, R47), the parts the check page shows, written in Create (R47), the four separate powers Create, Edit, Confirm, Design (R46; today one power, `certificates`, covers the first three), an image zone needing the designs power on the server too. And abdallah's idea of 30 Dec, certificates seen by workshop, event and project (`docs/for-abdallah.md`).
 
 ## Merged and live
 - Phase 0, and phase 1 except the leftovers below.
@@ -41,11 +39,13 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 
 - Club tickets and tasks (P7.01, P7.02, P7.03, P7.12, P7.13): the list, a ticket and its conversation, the form with its parts, Club tickets, who can open tickets to whom. Live since 29 Dec. Left out: formatted text in a ticket (the editor exists now), an album in a reply, titles beside people found; seven additions to draw in Figma (`docs/handover-phase-7.md`).
 - A workshop's tasks, hand-ins and the learning space (P3.01 to P3.07): the space with its trace, a task and handing in, a team's job, the organisers' tasks and their editor, checking and reopening, a mentor's team and sign-off. Live since 30 Dec. Never tried: a real file handed in on the real Drive, a real phone's camera. Eight additions to draw in Figma (`docs/handover-phase-3.md`).
+- Certificates, second part (P4.03, P4.09, P4.10): Fit the name, Edit this certificate, every certificate in one list with the designs beside it, Create. A close button on every side panel, and an empty click closes it: the click test checks both on every page. Live since 30 Dec.
+- The faster release: it takes the web build and the server functions that were tested (27 minutes before, under 1 now). Live since 30 Dec.
 
 ## Being built now
-Certificates, second part (above), and the faster release (branch `fast-release`: the server functions are built and started on GitHub, and the release hands them to Vercel). **Written and not live**, in `docs/drafts/` (its README says what it needs): meetings (P7.14), only its database.
+The certificate reveal (above). **Written and not live**, in `docs/drafts/` (its README says what it needs): meetings (P7.14), only its database.
 
-New migrations: a date after the last one (`20270125090000`). Database tests used: up to 168.
+New migrations: a date after the last one (`20270126090000`, in the reveal's branch). Database tests used: up to 168.
 
 ## Half done
 - **How code reaches the app since 25 Dec:** `test/next` first (every check and the full click test, on GitHub), then the same commit to `main`, then its migrations (by themselves), then `python tools/update-desktop.py` (the Windows icon abdallah opens keeps a build of its own; this gives it the live one). Rules in `CLAUDE.md`, "When each check runs".
