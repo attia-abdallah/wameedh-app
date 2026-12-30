@@ -9,6 +9,7 @@ mod components;
 mod files;
 mod forms;
 mod loans;
+mod reminder;
 
 use super::{Nav, Route, Screen};
 use crate::controls::UploadState;
@@ -714,6 +715,7 @@ pub fn start(nav: Nav) -> Section {
             }}
             {(!phone).then(|| view! { {form_view(false)}{lend_view(false)}{back_view(false)}{correct_view(false)}{link_view(false)}{group_view(false)}})}
             <ExportView export=exporting state=shown thumbs=thumbs />
+            {lent.reminder.view()}
             <RemoveBlocked blocked=forms.item.blocked on_loans=Some(to_loans) />
         }
     };

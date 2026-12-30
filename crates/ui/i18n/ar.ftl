@@ -1072,6 +1072,7 @@ stars-taken-back = { $n ->
 stars-not-saved = لم يُحفظ. حاول مجددًا. الخطأ { $code }
 notify-dialog-title = إرسال إشعار إلى { $name }
 notify-sent-to = أُرسل إلى { $first }. في صندوق الوارد
+notify-sent-to-push = أُرسل إلى { $first }. في صندوق الوارد وبإشعار
 
 ## P0.18 Member card
 card-member = عضو
@@ -1423,6 +1424,7 @@ wh-members = للأعضاء
 wh-chosen = لأشخاص محددين
 wh-closed = التسجيل مغلق
 wh-nothing-on = لا شيء يوم { $day }
+wh-see-past = عرض الورشات السابقة
 wh-next = التالي: { $day }، { $name } على { $time }.
 wh-offline = أنت غير متصل. هذا الأسبوع كما حُمّل على { $time } اليوم. تذاكرك ما زالت تُفتح
 wh-error = لم تُحمَّل ورشات هذا الأسبوع
@@ -3642,6 +3644,9 @@ ln-also-in = أيضًا في { $teams }
 ln-receipt-pdf = الوصل (PDF)
 ln-receipt = الوصل
 ln-reminder = اكتب تذكيرًا
+ln-reminder-title = حان وقت إعادة ما أعارك النادي
+ln-reminder-text = { $items }. كان موعد الإعادة { $day }. إذا احتجت وقتًا أطول فأخبرنا.
+ln-reminded = أُرسل التذكير { $who }
 ln-given-back = ما أُعيد
 ln-nothing-held = لا شيء مُعار لهم الآن
 ln-borrower-error = لم تُحمَّل هذه الصفحة

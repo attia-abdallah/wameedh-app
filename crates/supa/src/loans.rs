@@ -343,6 +343,21 @@ impl Supa {
             .await
     }
 
+    /// A reminder into the Inbox of whoever has the loan (P9.07).
+    pub async fn remind_borrower(
+        &self,
+        session: &Session,
+        loan: &str,
+        draft: &crate::notify::Draft,
+    ) -> Result<crate::notify::Sent, ErrorCode> {
+        self.read_loans(
+            session,
+            "loan_remind",
+            json!({ "loan": loan, "title": draft.title, "body": draft.body }),
+        )
+        .await
+    }
+
     /// Who to lend to, from two letters of the name or the username.
     pub async fn find_borrowers(
         &self,

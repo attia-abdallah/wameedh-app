@@ -1070,6 +1070,7 @@ stars-taken-back = { $n ->
 stars-not-saved = Not saved. Try again. Error { $code }
 notify-dialog-title = Send { $name } a notification
 notify-sent-to = Sent to { $first }. It’s in their Inbox
+notify-sent-to-push = Sent to { $first }. Inbox and a push
 
 ## P0.18 Member card
 card-member = Member
@@ -1402,6 +1403,7 @@ wh-members = members
 wh-chosen = chosen people
 wh-closed = applications closed
 wh-nothing-on = Nothing on { $day }
+wh-see-past = See past workshops
 wh-next = Next: { $day }, { $name } at { $time }.
 wh-offline = You’re offline. This week is from { $time } today. Your tickets still open
 wh-error = This week’s workshops didn’t load
@@ -3784,6 +3786,9 @@ ln-also-in = Also in { $teams }
 ln-receipt-pdf = Receipt (PDF)
 ln-receipt = Receipt
 ln-reminder = Write a reminder
+ln-reminder-title = What the club lent you is due back
+ln-reminder-text = { $items }. It was due back { $day }. If you need more time, tell us.
+ln-reminded = Reminder sent to { $who }
 ln-given-back = Given back
 ln-nothing-held = Nothing lent to them now
 ln-borrower-error = This page didn’t load

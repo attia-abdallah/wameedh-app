@@ -1067,6 +1067,7 @@ stars-taken-back = { $n ->
 stars-not-saved = Pas enregistré. Réessaie. Erreur { $code }
 notify-dialog-title = Envoyer une notification à { $name }
 notify-sent-to = Envoyée à { $first }. Dans sa boîte
+notify-sent-to-push = Envoyée à { $first }. Dans sa boîte et sur son appareil
 
 ## P0.18 Member card
 card-member = Membre
@@ -1399,6 +1400,7 @@ wh-members = membres
 wh-chosen = sur critères
 wh-closed = candidatures fermées
 wh-nothing-on = Rien { $day }
+wh-see-past = Voir les ateliers passés
 wh-next = Ensuite : { $day }, { $name } à { $time }.
 wh-offline = Tu es hors ligne. Cette semaine date de { $time } aujourd’hui. Tes tickets s’ouvrent toujours
 wh-error = Les ateliers de la semaine n’ont pas chargé
@@ -3863,6 +3865,9 @@ ln-also-in = Aussi dans { $teams }
 ln-receipt-pdf = Reçu (PDF)
 ln-receipt = Reçu
 ln-reminder = Écrire un rappel
+ln-reminder-title = Ce que le club t’a prêté est à rendre
+ln-reminder-text = { $items }. À rendre depuis le { $day }. S’il te faut plus de temps, dis-le-nous.
+ln-reminded = Rappel envoyé à { $who }
 ln-given-back = Rendus
 ln-nothing-held = Rien ne leur est prêté en ce moment
 ln-borrower-error = Cette page ne s’est pas chargée

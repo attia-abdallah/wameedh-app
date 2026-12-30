@@ -174,7 +174,7 @@ const ANSWERS = {
     closed: [{ id: 'l0', purpose: 'Line follower', since: '2026-11-20' }], back: [back] },
   borrowers_find: [{ person: 'u2', name: 'Amina Belkacem', username: 'amina', level: 'L3' }, { borrower: 'b1', name: 'Team Volt', members: [{ name: 'Samir Hadj', lead: true }] }, { source: 'team', id: 't9', name: 'Team Ampere', event: 'Hack It 2027', members: [] }],
   loan_lend: { loan: 'l3', borrower: 'b1' }, loan_take_back: { loan: 'l1', borrower: 'b1' }, loan_pardon: { loan: 'l1', borrower: 'b1' }, loan_correct: { loan: 'l0', borrower: 'b1' }, borrower_link: 'b1', my_loans: { held: true, loans: [{ ...loan, team: 'Team Volt' }] },
-  item_remove: null, item_write_off: null, item_category_remove: null, item_category_merge: null, component_save: null, component_add: null, component_remove: null, loan_undo: null, borrower_group_save: null,
+  item_remove: null, item_write_off: null, item_category_remove: null, item_category_merge: null, component_save: null, component_add: null, component_remove: null, loan_undo: null, borrower_group_save: null, loan_remind: { batch: 'b1', sent: 1 },
   item_save: { id: 'i1' }, item_add_to: { id: 'i2' }, item_category_save: { id: 'c1' },
   upload_limits: {}, audience_subjects: [], audience_count: 12, handover: { year: 2027, on_day: '2027-07-01', titles: [{ title: 't1', name: 'President', builtin: 'president', all_powers: true, now: [{ id: 'u2', full_name: 'Amina Belkacem' }] }] },
   papers_book: { edit: true, limited: false, papers: [
@@ -335,6 +335,15 @@ const PAGE = `(() => { const A = ${JSON.stringify(ANSWERS)}; const at = new Date
     if (['checkbox', 'radio', 'button', 'file', 'range', 'color', 'hidden', 'date', 'time'].includes(e.type) || !r.width || !r.height || getComputedStyle(e).opacity === '0' || e.value || e.placeholder || e.closest('.field-box')?.querySelector('svg')) return false;
     const named = [...(e.labels ?? []), ...(e.getAttribute('aria-labelledby') ?? '').split(' ').map((i) => i && document.getElementById(i)).filter(Boolean), e.closest('table')?.querySelector('thead tr')?.children[e.closest('td')?.cellIndex]].filter(Boolean);
     return !named.some((l) => { const b = l.getBoundingClientRect(); return b.width > 2 && b.height > 2 && l.innerText.trim(); }); }).map((e) => e.getAttribute('aria-label') || e.labels?.[0]?.textContent.trim() || e.type);
+  // The member card turns over when it is held, not when it is tapped, and a tap turns it back.
+  window.__hold = async () => { const card = document.querySelector('article.card .card-qr')?.closest('.card'); if (!card) return null;
+    const on = card.querySelector('.card-number') ?? card, b = on.getBoundingClientRect(), wait = (ms) => new Promise((r) => setTimeout(r, ms)), back = () => card.classList.contains('card-back');
+    const point = (type) => on.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0, pointerId: 1, clientX: b.x + 5, clientY: b.y + 5 }));
+    const press = async (ms) => { point('pointerdown'); await wait(ms); point('pointerup'); on.click(); await wait(60); return back(); };
+    if (await press(80)) return 'a tap turned it over';
+    if (!await press(700)) return 'holding it did nothing';
+    if (await press(80)) return 'a tap did not turn it back';
+    return 'ok'; };
   window.__emptyClick = () => { if (document.querySelector('dialog[open], .menu')) return false;
     const main = __main(), side = __panel(); const b = main.getBoundingClientRect();
     for (let y = b.bottom - 12; y > b.top + 8; y -= 24) for (let x = b.left + 12; x < b.right - 8; x += 24) { const e = document.elementFromPoint(x, y);
@@ -435,6 +444,7 @@ async function browser(k, tries = 3) {
     // tried with something long in it.
     if (!phone && !earlier && !presses.length) now.grows = await ask(`[...document.querySelectorAll('.ls-split, .md')].some((e) => { const f = document.createElement('div'); f.style.cssText = 'flex:none;height:3000px'; e.lastElementChild?.append(f); const tall = e.getBoundingClientRect().height > innerHeight + 1; f.remove(); return tall; })`);
     now.blank = await ask('__blank()');
+    if (!presses.length && !earlier) now.hold = await ask('__hold()');
     // A side panel that a press opened has a button to close it, and a click on empty space beside
     // it closes it, on every page (abdallah, 16, 24 and 29 Dec). Tried once what the page is has
     // been kept: the next step opens its address again.
@@ -514,6 +524,9 @@ if (!earlier) {
   list('A side panel without a button to close it', sides((s) => s.noButton && !fixed(s)));
   list('A click on empty space leaves the side panel open', sides((s) => s.stays && !fixed(s)));
   console.log(`${all.filter(([, s]) => s.side).length} side panels tried`);
+  const held = all.filter(([, s]) => s.hold);
+  list('The member card held', held.filter(([, s]) => s.hold !== 'ok').map(([k, s]) => `${k}: ${s.hold}`));
+  console.log(`${held.length} times the member card was held`);
   list('A button that was there is gone', all.filter(([, s]) => s.calm && !s.reached).map(([k]) => k));
   list('No sample answer for (add it to ANSWERS)', [...new Set(all.flatMap(([, s]) => s.unknown ?? []))]);
 }

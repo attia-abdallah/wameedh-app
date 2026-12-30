@@ -7,14 +7,15 @@ use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
 use wameedh_supa::loans::{Borrower, Found, Loan};
+use wameedh_supa::notify::{Draft, Piece};
 
 use super::logistics_lend::{form_page, with_code, wrong};
 use super::logistics_loans::{avatar, lent_by};
 use super::logistics_notice::{NoticeLine, Said};
 use super::logistics_photo::ItemPhoto;
 use super::logistics_words::{
-    back_by, borrower_line, by, capital, days_late, first, found_line, given_back, item_name, of,
-    sentences, since,
+    back_by, borrower_line, by, capital, day, days_late, first, found_line, given_back, item_name,
+    of, out, sentences, since,
 };
 use crate::app::Ui;
 use crate::controls::{
@@ -387,6 +388,23 @@ fn ReceiptSheet(
     }
 }
 
+/// What a reminder says before anyone changes it.
+pub fn reminder_words(lang: Lang, loan: &Loan, today: &str) -> Draft {
+    let mut a = FluentArgs::new();
+    a.set("items", out(lang, &loan.items));
+    let due = loan.back_by.as_deref();
+    a.set("day", due.map(|d| day(lang, d, today)).unwrap_or_default());
+    Draft {
+        tone: "note".into(),
+        title: t(lang, "ln-reminder-title", None),
+        body: vec![Piece {
+            t: t(lang, "ln-reminder-text", Some(&a)),
+            ..Piece::default()
+        }],
+        by_email: true,
+    }
+}
+
 #[derive(Clone, Copy)]
 pub struct BorrowerActions {
     /// Take back, with the loan's id, and the item's when it is only that one.
@@ -398,8 +416,8 @@ pub struct BorrowerActions {
     pub link: Callback<()>,
     /// Edit the group.
     pub group: Callback<()>,
-    /// Write a reminder; not until the Inbox is there (P2.14).
-    pub remind: Option<Callback<String>>,
+    /// Write a reminder about a late loan.
+    pub remind: Callback<Loan>,
     pub undo: Callback<u32>,
     pub on_retry: Callback<()>,
     pub on_back: Callback<()>,
@@ -481,7 +499,15 @@ pub fn BorrowerScreen(
             {link}
         }
     };
+    // Only someone with an account has an Inbox.
+    let reaches = Memo::new(move |_| {
+        there.with(|b| {
+            b.as_ref()
+                .is_some_and(|b| b.account || b.members.iter().any(|m| m.person.is_some()))
+        })
+    });
     let card = move |l: Loan| {
+        let whole = StoredValue::new(l.clone());
         let lang = ui.lang.get();
         let today = today.get_value();
         let late = days_late(&l, &today) > 0;
@@ -513,10 +539,10 @@ pub fn BorrowerScreen(
                         on_click=Callback::new(move |_| actions.take_back.run((id.get_value(), None))) />
                 })}
             </LoanCard>
-            {actions.remind.filter(|_| late && edits.get_untracked()).map(|go| view! {
+            {move || (late && edits.get() && reaches.get()).then(|| view! {
                 <div class="lg-actions">
                     <Button label=tr("ln-reminder") kind=ButtonKind::Secondary disabled=offline
-                        on_click=Callback::new(move |_| go.run(id.get_value())) />
+                        on_click=Callback::new(move |_| actions.remind.run(whole.get_value())) />
                 </div>
             })}
         }
@@ -601,7 +627,7 @@ pub fn BorrowerPreview(state: String) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let lang = ui.lang.get_untracked();
     let which = match state.as_str() {
-        "person" | "view" | "back" => "person",
+        "person" | "view" | "back" | "remind" | "reminded" => "person",
         "noaccount" | "link" | "linked" | "linknobody" | "notlinked" => "noaccount",
         "group" | "editgroup" | "notgrouped" => "group",
         "groupphone" => "groupphone",
@@ -611,6 +637,11 @@ pub fn BorrowerPreview(state: String) -> impl IntoView {
     if state == "back" {
         b.loans.clear();
     }
+    let late = StoredValue::new((state == "remind").then(|| b.loans[0].clone()));
+    let said = Signal::stored((state == "reminded").then(|| {
+        let who = b.name.clone();
+        (super::logistics_notice::Notice::Reminded { who }, None)
+    }));
     let st = StoredValue::new(match state.as_str() {
         "loading" => Load::Loading,
         "error" => Load::Error("D-500".into()),
@@ -653,7 +684,7 @@ pub fn BorrowerPreview(state: String) -> impl IntoView {
         lend: Callback::new(|_| ()),
         link: nothing,
         group: nothing,
-        remind: Some(with),
+        remind: Callback::new(|_| ()),
         undo: Callback::new(|_| ()),
         on_retry: nothing,
         on_back: nothing,
@@ -667,7 +698,15 @@ pub fn BorrowerPreview(state: String) -> impl IntoView {
         }
         view! {
             <BorrowerScreen state=Signal::stored(st.get_value()) edits=Signal::stored(edits) phone=phone
-                offline=Signal::stored(false) said=Signal::stored(None) thumbs=thumbs today="2026-12-09" receipt=receipt actions=actions />
+                offline=Signal::stored(false) said=said thumbs=thumbs today="2026-12-09" receipt=receipt actions=actions />
+            {late.get_value().map(|l| {
+                let draft = reminder_words(lang, &l, "2026-12-09");
+                view! {
+                    <super::notify::SendNotification to=l.name.clone() count=Signal::stored(1u32)
+                        state=Signal::stored(super::notify::NotifyState::Editing) phone=false on_send=Callback::new(|_| ())
+                        dialog=RwSignal::new(true) initial=draft on_back=Callback::new(|_| ()) />
+                }
+            })}
             {(!phone).then(|| view! {
                 <LinkView form=link phone=false offline=Signal::stored(false) on_link=nothing />
                 <GroupEdit form=group phone=false offline=Signal::stored(false) on_save=nothing />
@@ -681,6 +720,21 @@ pub fn BorrowerPreview(state: String) -> impl IntoView {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_reminder_says_what_and_since_when() {
+        let loan: Loan = serde_json::from_value(serde_json::json!({
+            "id": "l", "borrower": "b", "name": "Karim Bouzid", "since": "2026-11-15", "back_by": "2026-11-30",
+            "items": [{ "item": "a", "name": "Ultrasonic sensor", "n": 2 }, { "item": "b", "name": "Arduino Uno", "n": 1 }]
+        }))
+        .unwrap();
+        let d = reminder_words(Lang::En, &loan, "2026-12-09");
+        assert_eq!(d.title, "What the club lent you is due back");
+        assert_eq!(
+            d.body[0].t.replace(['\u{2068}', '\u{2069}'], ""),
+            "Ultrasonic sensor 2, Arduino Uno 1. It was due back Mon 30 Nov. If you need more time, tell us."
+        );
+    }
 
     #[test]
     fn a_receipt_says_who_what_and_until_when() {

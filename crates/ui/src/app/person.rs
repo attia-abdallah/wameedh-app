@@ -215,7 +215,12 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
             a.set("first", first);
             person_done.set(Some(crate::i18n::t(
                 ui.lang.get_untracked(),
-                "notify-sent-to",
+                // A push too, when a device of theirs takes it (242:113261).
+                if notify_without.get_untracked() == Some(0) {
+                    "notify-sent-to-push"
+                } else {
+                    "notify-sent-to"
+                },
                 Some(&a),
             )));
             notify_dialog_open.set(false);

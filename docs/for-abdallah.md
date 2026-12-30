@@ -343,6 +343,8 @@ Not like the drawing, tell me if you mind: a batch is the year of the student ID
 10. A workshop you can't apply to: its page says which answer of your profile is the reason, like "For people whose profile says “Level: L2 or L3”. Yours says L1; if that’s wrong, edit your profile."
 11. People, a person, a field admins fill in that asks for a file: Add a file, then Open it or Choose another. The fields with several choices, and yes or no, were bare since 16 December: they have their boxes and switch now.
 12. The easter egg you decided on 6 December: Me, Member card (on the PC the card is in Me), **hold the card half a second**. It turns over: the year you joined as the four bands of a resistor, in the real colour code. A tap turns it back. Drawn in Figma as P0.18, "held down, the back". Change what you like: the body is light blue because metal-film resistors are, and it's our blue.
+13. Logistics, Loans, open somebody whose loan is late: "Write a reminder" under it (it was hidden since before Inbox existed). The text is already written: what they have, since when it's due. Change it or just send. It lands in their Inbox, on their phone, or by email when they have no notifications. A team: everyone in it with an account.
+14. On a phone, Workshops, a day with nothing: "See past workshops" takes you to the ones that are over.
 
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.

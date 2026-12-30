@@ -192,7 +192,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#lo-", "out") {
         return shown(view! { <crate::screens::logistics_loans::LoansPreview state=state /> });
     }
-    // address: #bo-{team,person,noaccount,receipt,link,linked,linknobody,notlinked,back,view,loading,error}[-ar|-fr][-day][-phone] | P9.07 Borrower | Team Volt, Karim Bouzid, or Ilyes Hamdi without an account | lang day phone
+    // address: #bo-{team,person,remind,reminded,noaccount,receipt,link,linked,linknobody,notlinked,back,view,loading,error}[-ar|-fr][-day][-phone] | P9.07 Borrower | Team Volt, Karim Bouzid, or Ilyes Hamdi without an account | lang day phone
     if let Some(state) = asked.state("#bo-", "team") {
         return shown(
             view! { <crate::screens::logistics_borrower::BorrowerPreview state=state /> },

@@ -91,6 +91,10 @@ pub enum Notice {
     Linked {
         who: String,
     },
+    /// A reminder went to whoever has a late loan.
+    Reminded {
+        who: String,
+    },
     /// The group's name or people changed.
     GroupSaved,
     /// A file was taken back.
@@ -212,6 +216,10 @@ impl Notice {
                 a.set("of", of(lang, who));
                 a.set("who", who.clone());
                 "ln-linked"
+            }
+            Notice::Reminded { who } => {
+                a.set("who", to_whom(lang, who));
+                "ln-reminded"
             }
             Notice::GroupSaved => "ln-gr-saved",
             Notice::FileUndone { name } => {

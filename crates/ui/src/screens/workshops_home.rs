@@ -870,6 +870,22 @@ pub fn WorkshopsHome(
             })
             .or_else(|| days.first().copied())
     };
+    // All, down at what is over (73:27139).
+    let to_past = RwSignal::new(false);
+    let see_past = Callback::new(move |_: ()| {
+        to_past.set(true);
+        shows.set(Shows::All);
+    });
+    Effect::new(move |_| {
+        if to_past.get() && matches!(state.get(), WeekState::All(_)) {
+            to_past.set(false);
+            request_animation_frame(|| {
+                if let Ok(Some(past)) = document().query_selector(".wh-past") {
+                    past.scroll_into_view();
+                }
+            });
+        }
+    });
     let chosen_list = move |lang: Lang,
                             items: &[WeekItem],
                             next: Option<&(String, String, Option<String>)>,
@@ -881,7 +897,8 @@ pub fn WorkshopsHome(
             let title = t(lang, "wh-nothing-on", Some(&a));
             view! {
                 <StateBlock icon=Icon::Workshop title=title
-                    body=next_line(lang, items, next, on).unwrap_or_default() />
+                    body=next_line(lang, items, next, on).unwrap_or_default()
+                    action=Box::new(move || view! { <Button label=t(lang, "wh-see-past", None) kind=ButtonKind::Secondary on_click=see_past /> }.into_any()) />
             }
             .into_any()
         } else {

@@ -51,6 +51,8 @@ pub struct Section {
     pub send_group: Callback<()>,
     pub told: Callback<String, Option<String>>,
     pub on_borrower: BorrowerActions,
+    /// Write a reminder about a late loan.
+    pub reminder: super::reminder::Reminder,
     pub on_retry: Callback<()>,
     pub forget: Callback<()>,
 }
@@ -481,6 +483,7 @@ pub fn start(
             }
         });
     });
+    let reminder = super::reminder::start(nav, changes);
     let on_retry = Callback::new(move |_: ()| {
         if show.with_untracked(|s| s == "history") {
             moves.set(Load::Loading);
@@ -492,6 +495,7 @@ pub fn start(
         }
     });
     let forget = Callback::new(move |_: ()| {
+        reminder.of.set(None);
         for open in [lend.open, link.open, group.open, receipt, old] {
             open.set(false);
         }
@@ -560,8 +564,7 @@ pub fn start(
                     }
                 });
             }),
-            // It goes through the Inbox (P2.14), which isn't built yet.
-            remind: None,
+            remind: reminder.write,
             undo: changes.undo,
             on_retry: Callback::new(move |_| {
                 if let Page::Borrower(id) = page.get_untracked() {
@@ -571,6 +574,7 @@ pub fn start(
             }),
             on_back: Callback::new(move |_| go.run(Page::Loans)),
         },
+        reminder,
         on_retry,
         forget,
     }
