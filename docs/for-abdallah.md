@@ -105,6 +105,7 @@ Everything you said while something else was being built. The long version of ea
 | Who's free: people without a timetable also show in the list of free people, in a section of their own under it | 29 Dec | noted, after the plan. Details in "Your ideas: the details" |
 | Components' pictures: send many at once from the app, copy each one's link for the CSV; once linked to a component, the picture belongs to it | 29 Dec | noted, a complicated one: to study together. Details in "Your ideas: the details" |
 | The club name's font (the name beside the light): changing it changes it everywhere, the PDFs too | 30 Dec | noted, after the plan. Details in "Your ideas: the details" |
+| Certificates: one made for someone without an account can be linked to an account later, or links itself when an account opens with the email you typed | 30 Dec | noted, with the certificates. Details in "Your ideas: the details" |
 | Certificates: a colour picker beside the typed colour, for the QR code and everything else with a colour | 26 Dec | noted. Details in "Your ideas: the details" |
 | Years before the app, in Secretary and every section | 25 Dec | after the plan |
 | Choose the time the results go out, and show it in See status | 24 Dec | after the plan |
@@ -125,6 +126,7 @@ Everything you said while something else was being built. The long version of ea
 | Open an account for someone; a stricter student ID check | 14 Dec | after the plan |
 | Select many people at once in People; filter by "doesn’t want to appear" | 14 Dec | after the plan |
 | Alumni on a map | 14 Dec | after the plan |
+| Accounts: the app admin can always change which account anything is linked to | 30 Dec | noted, on its own, **not** with the certificate one above (you: "so i don't tackle it same time"). Details in "Your ideas: the details" |
 | The side panel in People closes on an empty click; save at once or after a review | 15 Dec | after the plan |
 | How the sidebar folds: research on motion first | 15 Dec | after the plan |
 | The media team’s posts, reels and guidelines | 15 Dec | to discuss |
@@ -1152,6 +1154,16 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 # 4. Your ideas: the details
 
+## Certificates: one without an account, linked later (you, 30 Dec)
+
+Your words: "when i create certificate no account , i still get on this certificate later ability to (link to an account) or when an account opens using the email i tiped in email it get's linked automatically".
+
+- **Today:** the email you type is kept with the certificate and does nothing else. The certificate never reaches an account.
+- **By hand:** on a certificate without an account, "Link to an account": you search the person, it says whose certificate goes to whom, and you confirm. It then shows in their Me, Certificates, and they get the note and the light the first time.
+- **By itself:** an account opens with that email and the email is confirmed by its code (never before, or anyone could type somebody's email and take their certificate). An account that already has the email when you create it is found at once.
+- **For a team,** the same for each member without an account.
+- **To decide with you:** the name on the certificate stays as you typed it, or becomes the profile's? My choice: it stays, and the two are shown side by side when you link by hand.
+
 ## Certificates seen by workshop, event, project and so on (you, 30 Dec): we have it, with the filter
 You: "Also in certificates i should be able to see by event / workshop/ project and so on ( kind of the idea of media idk if we did a version proper for workshop) put that in for abdallah".
 - **We already have it** (you, 30 Dec: "we already have seeing by event and workshop in the filter"). In Manage, Certificates, the menu "Workshop or event" (searchable) shows one workshop's certificates, or those made for no event. In Workshop management, each workshop also has its own page. So no separate page that opens on the places first.
@@ -1431,6 +1443,13 @@ You: "in qr code i like ability to type the color but maybe also having a select
 - People's "Inactive" filter needs attendance (phase 1).
 - PDF export needs the PDF server function (Typst spike); CSV comes first.
 - The phone's Manage hub (P1.10) is phase 1. Until then the phone reaches People from Manage directly.
+
+## Accounts: which account anything is linked to, changed by the app admin (you, 30 Dec; a separate job)
+
+Your words: "also i can always change as app admin anything is linked to what account (tho that second part put it somewhere else in for abdallah so i don't tackle it same time )".
+
+- **What it covers, as I read it:** certificates, past titles, loans, applications and attendance, hand-ins, media, contacts: from the thing itself, "Change the account", for the app admin alone.
+- **To study first:** what moves with it (its notes, its history), what must never be two of (two applications to one workshop), a way back, and a line in the audit log each time. Joining two accounts of the same person is close to this one.
 
 # 5. Done: the details
 
