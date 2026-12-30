@@ -14,7 +14,7 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 3. What tickets left out: live since 30 Dec.
 4. Phase 8: inactive and active again (P8.02, P8.03) and attendance of one person (P8.04) live since 30 Dec (6fbb000). Badges and stars (P8.01) live since 30 Dec (fb1cf2a). The year recap (P8.05, P8.06, P8.09, P8.11) and Alumni's page (P8.08) live since 30 Dec (041c825).
 5. The notifications' Android side (P2.15): written on 30 Dec (`src-tauri/android`, `tools/android-notes.py`); compiled on GitHub only, never seen on a phone: it waits for Firebase and the signing key, steps 7 and 8 of `docs/for-abdallah.md`. Telegram (P2.16, P2.21) needs a bot only abdallah can create, and was put off by them (24 Dec).
-6. The additions still to draw in Figma, French and Frostlight once per phase.
+6. The additions in Figma, and French and Frostlight once per phase: done for every phase on 30 Dec. In Figma, what is left is the ledger's "not drawn, looked at" rows (states made of shared pieces, such as loading, not loaded and offline), and All, Week, Month on the Arabic week frames (its Arabic font didn't load).
 
 **0. The real database updates itself** after each release since 30 Dec (abdallah's yes; handbook, "Database updates"). Nothing to do by hand any more; go-live prints its one line.
 
@@ -60,10 +60,8 @@ New migrations: a date after the last one (`20270204090000`). Database tests use
 ## Half done
 - **How code reaches the app since 25 Dec:** `test/next` first (every check and the full click test, on GitHub), then the same commit to `main`, then its migrations (by themselves), then `python tools/update-desktop.py` (the Windows icon abdallah opens keeps a build of its own; this gives it the live one). Rules in `CLAUDE.md`, "When each check runs".
 - **Certificates:** tried and chosen: Typst on the server lays the names over the uploaded design (a PDF stays a PDF, Arabic is shaped) and gives both the PDF and the picture.
-- **Figma:** its fonts load again since 26 Dec; the Arabic scanner frames are drawn. Left: Applications' top row, Groups on a phone, and the smaller ones in the ledger.
-- **Phase 5, still to do:** Figma leftovers.
+- **Figma:** only what point 6 above names.
 - **Ayoub's data:** once Loans is live, turn the team loans into groups with their members; then one last read of his database for what changed, and it is retired.
-- **Phase 1 leftovers:** a few Figma frames.
 
 ## Waits for abdallah
 - The steps in "Steps only you can do" of `docs/for-abdallah.md`.

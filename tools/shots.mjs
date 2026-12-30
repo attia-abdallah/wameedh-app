@@ -131,6 +131,7 @@ const SQUEEZED = `(() => { const found = [];
   for (let n; (n = words.nextNode()); ) {
     if (!n.parentElement.getClientRects().length || n.parentElement.offsetWidth <= 1 || n.parentElement.closest('script, style, svg, textarea, .code')) continue;
     for (const w of n.data.matchAll(/[A-Za-z\\u00C0-\\u024F\\u0621-\\u064A]{3,14}|\\b[A-Z]-\\d{3}\\b/g)) {
+      if ((n.data[w.index - 1] + n.data[w.index + w[0].length]).includes('\\u00AD')) continue;
       const r = document.createRange(); r.setStart(n, w.index); r.setEnd(n, w.index + w[0].length);
       const tops = [...r.getClientRects()].filter((b) => b.width > 0.5).map((b) => b.top);
       if (tops.length > 1 && Math.max(...tops) - Math.min(...tops) > 8) found.push('a word broken in two: ' + w[0]);
@@ -143,9 +144,9 @@ const CUTSTART = `(() => { const found = []; const words = document.createTreeWa
   for (let n; (n = words.nextNode()); ) {
     const p = n.parentElement; if (!n.data.trim() || !p.getClientRects().length || p.offsetWidth <= 1 || p.closest('script, style, svg, textarea, [inert]')) continue;
     const r = document.createRange(); r.selectNodeContents(n); const t = r.getBoundingClientRect(); if (!t.width) continue;
-    for (let e = p; e && e !== document.body; e = e.parentElement) { const c = getComputedStyle(e); if (c.overflowX === 'visible') continue;
+    for (let e = p; e && e !== document.body; e = e.parentElement) { const c = getComputedStyle(e); if (c.overflowX === 'visible') { if (c.position === 'fixed') break; continue; }
       const b = e.getBoundingClientRect(), rtl = c.direction === 'rtl', by = rtl ? t.right - b.right : b.left - t.left;
-      if (by > 1.5 && Math.abs(e.scrollLeft) < 1) { found.push('cut at its start: ' + n.data.trim().slice(0, 40)); break; } if (Math.abs(e.scrollLeft) >= 1) break; }
+      if (by > 1.5 && Math.abs(e.scrollLeft) < 1) { found.push('cut at its start: ' + n.data.trim().slice(0, 40)); break; } if (Math.abs(e.scrollLeft) >= 1 || c.position === 'fixed') break; }
   }
   return [...new Set(found)]; })()`;
 
