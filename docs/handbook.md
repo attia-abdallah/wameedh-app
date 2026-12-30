@@ -43,6 +43,7 @@ Search the long files (`grep -n`), don't read them whole: for-abdallah, the ledg
 - **The PC** has 16 GB, shared with abdallah's programs: one heavy job at a time (the lock in `tools/check.py`), 4 compile jobs, 2 to 4 browsers.
 - **Bash on Windows:** no `/tmp` paths inside programs; `git grep` options before the pattern; never a command that waits for typing.
 - **Real borrowers' names, emails and phones never enter the repo**, which is public. Samples use Figma's people.
+- **The release builds nothing of the interface** (30 Dec): it puts live the artifact `web` that CI made of the same commit on test/next, and builds only when there is none (kept 7 days). So what the web build needs (an environment value, a step) goes in the job `web` of `ci.yml`, and in `release.yml` for that case. The jobs `lints` and `tests` have an empty page in `crates/ui/dist`, which Tauri asks for.
 - gitleaks reads the whole history: a checked false alarm goes in `.gitleaksignore`.
 - **Two working copies, one build folder:** cargo can take the other copy's compiled crates for this one's, and the errors then name types this branch doesn't have. `tools/check.py` guards against it (`built_from_here`); a cargo command run by hand doesn't.
 - **A page of two columns on PC is `100dvh` high** (`.md`, `.lg`, `.ls-split`), never `100%`: the window has no fixed height, so a long column pushed the whole page down, the sidebar with it. The click test tries each with something long in it.

@@ -46,8 +46,38 @@ jobs:
           done
           echo "already=yes" >> "$GITHUB_OUTPUT"
 
-  rust:
-    name: Rust (format, lints, tests, web build)
+  # The app's own checks, three jobs side by side since 30 Dec 2026 (they were one of 15 minutes).
+  # "web" keeps the name of the job in release.yml: its cache on main serves every new branch.
+  web:
+    name: Web build (the one that goes live)
+    needs: passed
+    if: needs.passed.outputs.already == 'no'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Rust (from rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: trunk
+      - name: Web build (the interface, as Vercel gets it)
+        working-directory: crates/ui
+        env:
+          # Public by design (release.yml says so): this very build is what members open.
+          WAMEEDH_SUPABASE_URL: ${{ secrets.WAMEEDH_SUPABASE_URL }}
+          WAMEEDH_SUPABASE_ANON_KEY: ${{ secrets.WAMEEDH_SUPABASE_ANON_KEY }}
+        run: trunk build --release
+      # release.yml puts this one live once everything passed, without building it again.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web
+          path: crates/ui/dist
+          retention-days: 7
+          if-no-files-found: error
+
+  lints:
+    name: Format and lints
     needs: passed
     if: needs.passed.outputs.already == 'no'
     runs-on: ubuntu-24.04
@@ -60,18 +90,35 @@ jobs:
       - name: Rust (from rust-toolchain.toml)
         run: rustup show active-toolchain || rustup toolchain install
       - uses: Swatinem/rust-cache@v2
-      - uses: taiki-e/install-action@v2
-        with:
-          tool: trunk
+      # Tauri doesn't compile without the interface's folder. An empty page is enough here: the
+      # real interface is built, and has to pass, in the job "web".
+      - name: A page in the interface's place
+        run: mkdir -p crates/ui/dist && echo '<!doctype html>' > crates/ui/dist/index.html
       - name: Format
         run: cargo fmt --all --check
-      - name: Web build (the interface, as Tauri and Vercel get it)
-        working-directory: crates/ui
-        run: trunk build --release
       - name: Lints
         run: |
           cargo clippy --workspace --all-targets -- -D warnings
           cargo clippy -p wameedh-ui --target wasm32-unknown-unknown -- -D warnings
+
+  tests:
+    name: App tests
+    needs: passed
+    if: needs.passed.outputs.already == 'no'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: System libraries for Tauri on Linux
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - name: Rust (from rust-toolchain.toml)
+        run: rustup show active-toolchain || rustup toolchain install
+      - uses: Swatinem/rust-cache@v2
+      # Tauri doesn't compile without the interface's folder. An empty page is enough here: the
+      # real interface is built, and has to pass, in the job "web".
+      - name: A page in the interface's place
+        run: mkdir -p crates/ui/dist && echo '<!doctype html>' > crates/ui/dist/index.html
       - name: Tests
         run: cargo test --workspace
 

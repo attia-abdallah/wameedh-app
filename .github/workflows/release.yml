@@ -134,6 +134,9 @@ jobs:
        github.event.workflow_run.event == 'push' &&
        github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
     # A push to main here, never a pull request: somebody's copy of the repo has a "main" too.
     # A newer push replaces a deploy still running.
     concurrency:
@@ -144,18 +147,40 @@ jobs:
         with:
           # After CI: exactly the commit CI passed.
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      # The web build CI made of this very commit on test/next, where everything passed (30 Dec 2026).
+      # It is built here only when there is none: a run by hand on a commit never tested there, or
+      # one whose build is gone (kept 7 days).
+      - name: Take the build that was tested
+        id: tested
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          rm -rf server/public
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$COMMIT&branch=test/next&event=push&per_page=100" \
+            --jq '.workflow_runs | sort_by(.run_number) | last | select(.conclusion == "success") | .id') || run=""
+          if [ -n "$run" ] && gh run download "$run" -R "$GITHUB_REPOSITORY" -n web -D server/public && [ -f server/public/index.html ]; then
+            echo "The build of CI run $run, of commit $COMMIT"
+            echo "found=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::No tested build of $COMMIT to take: it is built here"
+            echo "found=no" >> "$GITHUB_OUTPUT"
+          fi
       - uses: Swatinem/rust-cache@v2
+        if: steps.tested.outputs.found == 'no'
       - uses: taiki-e/install-action@v2
+        if: steps.tested.outputs.found == 'no'
         with:
           tool: trunk
       - name: Build the interface
+        if: steps.tested.outputs.found == 'no'
         working-directory: crates/ui
         env:
           WAMEEDH_SUPABASE_URL: ${{ secrets.WAMEEDH_SUPABASE_URL }}
           WAMEEDH_SUPABASE_ANON_KEY: ${{ secrets.WAMEEDH_SUPABASE_ANON_KEY }}
-        run: trunk build --release
-      - name: Put it where Vercel serves static files
-        run: rm -rf server/public && cp -r crates/ui/dist server/public
+        run: |
+          trunk build --release
+          rm -rf ../../server/public && cp -r dist ../../server/public
       - name: Deploy (Vercel builds the Rust functions in server/)
         working-directory: server
         env:
