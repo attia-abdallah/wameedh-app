@@ -59,7 +59,7 @@ pub fn RecapPage(
             }
             .into_any(),
             Load::Error(code) if code == "W-404" => view! {
-                <StateBlock icon=Icon::Bulb title=tr("rcp-none") body=tr("rcp-none-body") />
+                <StateBlock icon=Icon::Workshop title=tr("rcp-none") body=tr("rcp-none-body") />
             }
             .into_any(),
             Load::Error(code) => {
@@ -83,13 +83,15 @@ pub fn RecapPage(
                         None => t(lang, "rcp-ready-later", None),
                     }
                 });
-                view! { <StateBlock icon=Icon::Bulb title=tr("rcp-comes") body=body /> }.into_any()
+                view! { <StateBlock icon=Icon::Workshop title=tr("rcp-comes") body=body /> }.into_any()
             }
         });
         view! {
             <div class="rcp rcp-live rcp-empty">
                 <div class="rcp-top">
-                    <div class="rcp-bars" aria-hidden="true"><span class="rcp-bar"></span></div>
+                    <div class="rcp-bars" aria-hidden="true">
+                        {(0..9).map(|i| view! { <span class="rcp-bar" class:rcp-bar-on=i == 0></span> }).collect_view()}
+                    </div>
                     <div class="rcp-head">
                         <p class="t-label rcp-copy">{move || your_year(ui.lang.get(), year.get())}</p>
                         <IconButton icon=Icon::Close label=tr("panel-close") on_click=acts.close />

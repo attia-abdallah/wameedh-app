@@ -324,7 +324,7 @@ pub fn start(nav: Nav, editor: recap_editor::Section) -> Section {
                 .batch
                 .with_untracked(|b| b.parse().ok())
                 .filter(|_| who == "batch"),
-            title: Some(look.title.get_untracked()).filter(|_| who == "title"),
+            title: (who == "title").then(|| look.title.get_untracked()),
             people: if who == "people" {
                 look.people.with_untracked(|p| split_many(p))
             } else {

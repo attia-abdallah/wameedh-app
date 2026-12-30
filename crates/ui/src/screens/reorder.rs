@@ -191,7 +191,7 @@ pub fn ReorderList(
                     <span class="pq-handle" aria-hidden="true">
                         <IconView icon=if steps || joined && !table { Icon::Drag } else { Icon::Menu } size=20 />
                     </span>
-                    {steps.then(|| view! { <span class="pq-n t-caption" aria-hidden="true">{i + 1}</span> })}
+                    {steps.then(|| view! { <span class="pq-n t-body" aria-hidden="true">{i + 1}</span> })}
                     <button type="button" class="pq-text" aria-current=move || current.get().then_some("true") on:click={
                         let k = row.key.clone();
                         move |_| {

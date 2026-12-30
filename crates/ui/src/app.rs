@@ -371,11 +371,13 @@ pub fn AppShell(
         nav,
         people,
         powers,
-        questions,
-        ticket_rules,
-        inactive,
-        badges,
-        recap_admin,
+        people::Ways {
+            questions,
+            ticket_rules,
+            inactive,
+            badges,
+            recap: recap_admin,
+        },
     );
     let manage = manage::start(nav, workshops, editor);
     let schedule = schedule::start(nav, workshops.wh_today);

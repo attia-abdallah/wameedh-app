@@ -17,7 +17,7 @@
 .rcp-top { position: absolute; z-index: 2; inset-inline: 0; inset-block-start: 0; padding-block-start: max(env(safe-area-inset-top), 0px); pointer-events: none; }
 .rcp-top button { pointer-events: auto; }
 .rcp-bars { display: flex; gap: var(--space-4); padding: var(--space-8) var(--space-16) 0; }
-.rcp-bar { flex: 1; block-size: 3px; border-radius: 2px; background: var(--raised); }
+.rcp-bar { flex: 1; block-size: 3px; border-radius: 2px; background: var(--stroke); }
 .rcp-bar-on { background: var(--ink); }
 .rcp-head { display: flex; align-items: center; justify-content: space-between; min-block-size: 48px; margin-block-start: var(--space-12); padding-inline: var(--space-16); }
 .rcp-x { display: inline-flex; align-items: center; justify-content: center; inline-size: 48px; block-size: 48px; color: var(--ink); }
@@ -29,10 +29,15 @@
 [dir="rtl"] .rcp-body { inset: 71px 60px 0 var(--space-24); }
 .rcp-layer { position: relative; min-inline-size: 0; overflow-wrap: anywhere; }
 .rcp-moved { position: absolute; }
-.rcp-back { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
-/* Text over a picture sits on a plate of its own. */
-.rcp-plated .rcp-text, .rcp-plated .rcp-number, .rcp-plated .rcp-moments { padding: var(--space-8) var(--space-12); border-radius: var(--radius-control); background: var(--surface); align-self: flex-start; }
-.rcp-plated .rcp-moved { align-self: auto; }
+/* A picture or a video starts under the head. */
+.rcp-back { position: absolute; inset: 71px 0 0; inline-size: 100%; block-size: calc(100% - 71px); object-fit: cover; }
+/* Words over a picture sit on one plate near the bottom (377:58594); a moved one has its own. */
+.rcp-plated .rcp-body { justify-content: flex-end; gap: 0; padding-block-end: max(40px, env(safe-area-inset-bottom)); }
+.rcp-plated .rcp-layer:not(.rcp-moved) { margin-block-start: var(--space-8); }
+.rcp-plated .rcp-text, .rcp-plated .rcp-number, .rcp-plated .rcp-moments { padding: var(--space-12); border-radius: var(--radius-card); background: var(--page); }
+.rcp-plated .rcp-text:not(.rcp-moved) + .rcp-text:not(.rcp-moved) { margin-block-start: 0; padding-block-start: 0; border-start-start-radius: 0; border-start-end-radius: 0; }
+.rcp-plated .rcp-text:not(.rcp-moved):has(+ .rcp-text:not(.rcp-moved)) { padding-block-end: var(--space-4); border-end-start-radius: 0; border-end-end-radius: 0; }
+.rcp-plated .rcp-text > .rcp-via { inset-block-start: 20px; }
 
 .rcp-k-opening .rcp-body { justify-content: flex-end; gap: var(--space-12); padding-block-end: max(40px, env(safe-area-inset-bottom)); }
 .rcp-k-year .rcp-body, .rcp-k-numbers .rcp-body, .rcp-k-pictures .rcp-body, .rcp-k-picture .rcp-body, .rcp-k-took .rcp-body { justify-content: flex-start; padding-block-start: clamp(var(--space-8), 3cqh, var(--space-24)); }
@@ -49,7 +54,7 @@
 .rcp-star path { fill: currentColor; }
 
 .rcp-picture { position: relative; display: block; min-inline-size: 0; padding: 0; border: 0; background: none; font: inherit; text-align: start; }
-button.rcp-picture { cursor: pointer; }
+button.rcp-picture { inline-size: 100%; cursor: pointer; }
 button.rcp-picture:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .rcp-shot { position: relative; display: block; inline-size: 100%; aspect-ratio: 1; border-radius: 2px; background: var(--raised); overflow: hidden; }
 .rcp-shot img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
@@ -96,19 +101,21 @@ button.rcp-picture:focus-visible { outline: 2px solid var(--accent); outline-off
 }
 
 /* Loading, before it is sent, didn't load. */
-.rcp-empty { display: flex; align-items: center; justify-content: center; }
-.rcp-waits { position: absolute; inset: auto var(--space-24) 64px 60px; display: flex; flex-direction: column; gap: var(--space-12); }
-.rcp-sk-1 { block-size: 44px; }
-.rcp-sk-2 { block-size: 44px; inline-size: 70%; }
-.rcp-sk-3 { block-size: 16px; inline-size: 90%; }
+.rcp-empty { box-sizing: border-box; display: flex; align-items: flex-start; justify-content: center; padding-block-start: 71px; }
+.rcp-waits { box-sizing: border-box; position: absolute; inset: auto var(--space-24) var(--space-32); display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-16); border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--surface); }
+.rcp-sk-1 { block-size: 176px; }
+.rcp-sk-2 { block-size: 18px; inline-size: 70%; }
+.rcp-sk-3 { block-size: 12px; inline-size: 50%; }
 
 /* P8.06 Making and sending them (302:33222), and P8.11 the templates' list (376:65655). */
 .rca h1, .rca h2, .rca p { margin: 0; }
-.rca.pc-page { box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-16); padding: 28px var(--space-40) var(--space-40); overflow: auto; }
+.rca.pc-page { box-sizing: border-box; inline-size: 100%; display: flex; flex-direction: column; gap: var(--space-16); padding: 28px var(--space-40) var(--space-40); overflow: auto; }
 .rca-two { display: grid; grid-template-columns: 580px minmax(0, 476px); justify-content: space-between; gap: var(--space-40); align-items: start; }
 .rca-left, .rca-beside, .rca-part, .rca-list { display: flex; flex-direction: column; gap: var(--space-16); min-inline-size: 0; }
 .rca-part { gap: var(--space-8); }
 .rca-row { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+/* The buttons are as wide as their words. */
+.rca-left .choice-option, .rce-panel .choice-option { flex: none; inline-size: auto; padding-inline: var(--space-16); }
 .rca-days { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); }
 .rca-making { display: flex; flex-direction: column; gap: var(--space-8); color: var(--ink); }
 .rca-bar { display: block; block-size: 3px; border-radius: 2px; background: var(--raised); overflow: hidden; }
@@ -118,6 +125,11 @@ button.rcp-picture:focus-visible { outline: 2px solid var(--accent); outline-off
 .rca-card { box-sizing: border-box; align-self: center; inline-size: 285px; block-size: 614px; border: 1px solid var(--stroke); border-radius: 19px; overflow: hidden; }
 .rca-small { inline-size: 393px; block-size: 852px; zoom: 0.72; }
 .rca-lead { color: var(--copy); }
+/* The preview starts at the top of the page, beside the title. */
+@media (min-width: 1100px) { .rca-pc .rca-beside { margin-block-start: -128px; } }
+/* The names of the columns are the card's first row. */
+.rca-table-head { margin-block-end: calc(-1 * var(--space-16)); padding-block: 10px; border: 1px solid var(--hairline); border-block-end: 0; border-radius: var(--radius-card) var(--radius-card) 0 0; background: var(--surface); }
+.rca-pc .pq-table.pq-joined { border-start-start-radius: 0; border-start-end-radius: 0; }
 .rca-table-head { display: grid; grid-template-columns: 28px 288px 348px 88px minmax(0, 1fr); gap: var(--space-12); padding-inline: var(--space-16); color: var(--copy); }
 .rca-table-head > :first-child { grid-column: 2; }
 .pq-table > .pq-row { display: grid; grid-template-columns: 28px 288px 348px 88px minmax(0, 1fr) 32px; gap: var(--space-12); padding: var(--space-12) var(--space-16); }

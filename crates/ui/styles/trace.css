@@ -51,10 +51,12 @@
 /* P8.05 the year recap: one trace, 4 wide, down every screen of the board, drawn ahead when a
    screen opens for the first time or as far as it is dragged; a 16 via at each moment. */
 .rcp-trace { position: absolute; inset-inline-start: 32px; inset-block: 0; inline-size: 4px; background: var(--copper); transform-origin: top; transform: scaleY(var(--drawn, 1)); }
+/* It runs through the head only while the board moves. */
+.rcp-now:not(.rcp-drags) > .rcp-trace { clip-path: inset(71px 0 0); transition: clip-path 200ms ease-out 400ms; }
 .rcp-via { position: absolute; inset-inline-start: -34px; box-sizing: border-box; inline-size: 16px; block-size: 16px; border-radius: 50%; border: 3px solid var(--copper); background: var(--page); }
 .rcp-bend-line { fill: none; stroke: var(--copper); stroke-width: 4; stroke-linejoin: round; stroke-dasharray: 1; }
 .rcp-plays:not(.rcp-drags) .rcp-trace { animation: rcp-draw 1100ms cubic-bezier(.2,.7,.2,1) backwards; }
 .rcp-plays .rcp-bend-line { animation: rcp-bend 1100ms cubic-bezier(.2,.7,.2,1) backwards; }
 @keyframes rcp-draw { from { transform: scaleY(0); } }
 @keyframes rcp-bend { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@media (prefers-reduced-motion: reduce) { .rcp-plays .rcp-trace, .rcp-plays .rcp-bend-line { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .rcp-plays .rcp-trace, .rcp-plays .rcp-bend-line { animation: none !important; } .rcp-now:not(.rcp-drags) > .rcp-trace { transition: none; } }

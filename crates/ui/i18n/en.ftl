@@ -5645,3 +5645,5 @@ audit-kind-recap_edited = Year recap changed
 alumni-name = Alumni
 alumni-title = We’re working on it
 alumni-body = Alumni: a place for the people who studied here and built things with Wameedh.
+
+rce-saved-for = Saved. It shows the next time { $name } opens the recap.

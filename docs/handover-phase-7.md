@@ -86,7 +86,7 @@ The page "P7 Operations" only. Done for tickets:
 6. P7.03 phone ⋯: Follow or Unfollow in the same card.
 7. P7.02: people to choose show only once something is typed.
 
-**Wrong in P7.14's Arabic, seen and not changed:** History is "المسار" (a path; should be "السجل"), a meeting's Title is "اللقب" (a person's title; should be "العنوان"), Place is "المرتبة" (a rank; should be "المكان"). P7.14's PC frames have no back arrow yet.
+**P7.14's Arabic, corrected in Figma on 30 Dec (18 texts):** History is "المسار" (a path; should be "السجل"), a meeting's Title is "اللقب" (a person's title; should be "العنوان"), Place is "المرتبة" (a rank; should be "المكان"). P7.14's PC frames have their way back in one row with the title since 30 Dec.
 
 ## Decisions taken, with the reason
 

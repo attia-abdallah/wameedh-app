@@ -264,17 +264,25 @@ pub fn start(nav: Nav) -> Section {
     }
 }
 
+/// The pages under the list, beside titles and powers.
+#[derive(Clone, Copy)]
+pub struct Ways {
+    pub questions: questions::Section,
+    pub ticket_rules: ticket_rules::Section,
+    pub inactive: inactive::Section,
+    pub badges: badges::Section,
+    pub recap: recap_admin::Section,
+}
+
 /// P0.30 as it shows: the list, the picked person's card and the ways to the other pages.
-pub fn list(
-    nav: Nav,
-    people: Section,
-    powers: powers::Section,
-    questions: questions::Section,
-    ticket_rules: ticket_rules::Section,
-    inactive: inactive::Section,
-    badges: badges::Section,
-    recap: recap_admin::Section,
-) -> Screen {
+pub fn list(nav: Nav, people: Section, powers: powers::Section, ways: Ways) -> Screen {
+    let Ways {
+        questions,
+        ticket_rules,
+        inactive,
+        badges,
+        recap,
+    } = ways;
     let Nav {
         account, offline, ..
     } = nav;

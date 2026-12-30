@@ -5557,7 +5557,7 @@ rcp-thanks-took = { $n ->
     [few] { $n } صور ليتذكر الجميع هذه السنة
    *[other] { $n } صورة ليتذكر الجميع هذه السنة
   }
-rcp-save = احفظها كصورة
+rcp-save = احفظ كصورة
 rcp-saved = حُفظت في صورك
 rcp-not-saved = لم تُحفظ الصورة. اسمح للتطبيق بحفظ الصور من إعدادات الهاتف. خطأ { $code }
 rcp-tap = المس الضوء
@@ -5565,12 +5565,12 @@ rcp-step = الشاشة { $n } من { $of }
 rcp-before = الشاشة السابقة
 rcp-next = الشاشة التالية
 rcp-a-video = فيديو
-rcp-comes = ملخصك يأتي في نهاية السنة
-rcp-ready-on = يكون جاهزًا { $day }. سنخبرك في صندوق الوارد.
-rcp-ready-later = سنخبرك في صندوق الوارد.
-rcp-none = لا ملخص لهذه السنة
-rcp-none-body = لكل سنة حضرت فيها أو ساعدت أو التقطت صورًا ملخصها.
-rcp-not-loaded = لم يُحمَّل ملخصك
+rcp-comes = حصيلتك تأتي في نهاية السنة
+rcp-ready-on = تكون جاهزة { $day }. سنخبرك في الوارد.
+rcp-ready-later = سنخبرك في الوارد.
+rcp-none = لا حصيلة لهذه السنة
+rcp-none-body = لكل سنة حضرت فيها أو ساعدت أو التقطت صورًا حصيلتها.
+rcp-not-loaded = لم تُحمَّل حصيلتك
 rcp-lost = تحقق من اتصالك ثم أعد المحاولة. خطأ { $code }
 rcp-failed = أجاب الخادم بخطأ. أعد المحاولة بعد لحظة. خطأ { $code }
 rcp-stars-year = { $n ->
@@ -5579,7 +5579,7 @@ rcp-stars-year = { $n ->
     [few] { $n } نجوم هذه السنة
    *[other] { $n } نجمة هذه السنة
   }
-rcp-m-first-ever = ورشتك الأولى
+rcp-m-first-ever = أول ورشة لك
 rcp-m-first = أول ورشة في السنة
 rcp-m-certificate = شهادة
 rcp-m-helped = { $n ->
@@ -5708,42 +5708,42 @@ rcp-l-stars = { $n ->
 
 inbox-open-recap = افتح سنتك
 
-rca-heading = ملخص السنة
+rca-heading = حصيلة السنة
 rca-year = السنة
 rca-templates = القوالب
-rca-templates-of = قوالب الملخص، { $years }
+rca-templates-of = قوالب الحصيلة، { $years }
 rca-list = الترتيب والقائمة
 rca-rest = البقية
 rca-batch = دفعة { $year }
-rca-title = صفة { $title }
-rca-by-title = صفة
+rca-title = لقب { $title }
+rca-by-title = لقب
 rca-chosen = أشخاص مختارون
-rca-anyone = حضور واحد هذه السنة
+rca-anyone = حضور هذه السنة
 rca-add = إضافة قالب
-rca-add-it = إضافة
+rca-add-it = أضف
 rca-cancel = إلغاء
-rca-send-on = يُرسل في
+rca-send-on = الإرسال يوم
 rca-no-day = لا يوم بعد
-rca-visible = يظهر
+rca-visible = الظهور
 rca-ever = دائمًا
 rca-days = بين تاريخين
 rca-from = من
-rca-until = إلى
-rca-prepare = تحضير الملخصات
+rca-until = حتى
+rca-prepare = حضّر الحصائل
 rca-recaps = { $n ->
-    [one] ملخص واحد
-    [two] ملخصين
-    [few] { $n } ملخصات
-    [many] { $n } ملخصًا
-   *[other] { $n } ملخص
+    [one] حصيلة واحدة
+    [two] حصيلتين
+    [few] { $n } حصائل
+    [many] { $n } حصيلة
+   *[other] { $n } حصيلة
 }
-rca-making = تحضير { $n }. اكتمل { $done }. يمكنك مغادرة هذه الصفحة.
+rca-making = إعداد { $n }. تم { $done }. يمكنك مغادرة الصفحة.
 rca-ready = { $n ->
-    [one] ملخص واحد جاهز.
-    [two] ملخصان جاهزان.
-    [few] { $n } ملخصات جاهزة.
-    [many] { $n } ملخصًا جاهزًا.
-   *[other] { $n } ملخص جاهز.
+    [one] حصيلة واحدة جاهزة.
+    [two] حصيلتان جاهزتان.
+    [few] { $n } حصائل جاهزة.
+    [many] { $n } حصيلة جاهزة.
+   *[other] { $n } حصيلة جاهزة.
 }
 rca-go-out = تُرسل { $day }.
 rca-sent = { $n ->
@@ -5753,18 +5753,18 @@ rca-sent = { $n ->
     [many] أُرسلت إلى { $n } شخصًا، في الوارد وبإشعار.
    *[other] أُرسلت إلى { $n } شخص، في الوارد وبإشعار.
 }
-rca-not-sent = لم تُرسل الملخصات. حاول مجددًا. خطأ { $code }
+rca-not-sent = لم تُرسل الحصائل. حاول مجددًا. خطأ { $code }
 rca-not-saved = لم يُحفظ تغييرك. حاول مجددًا. خطأ { $code }
-rca-not-made = لم تُحضّر الملخصات. حاول مجددًا. خطأ { $code }
-rca-send = إرسال الآن
-rca-again = البدء من جديد
+rca-not-made = لم تُحضّر الحصائل. حاول مجددًا. خطأ { $code }
+rca-send = أرسل الآن
+rca-again = ابدأ من جديد
 rca-preview = معاينة باسم
 rca-find = الاسم
-rca-edit = تعديل ملخص { $name }
+rca-edit = عدّل حصيلة { $name }
 rca-nothing = لا شيء لـ{ $name } هذه السنة
-rca-nothing-body = لا حضور ولا مهمة ولا صورة. لا يوجد ملخص لـ{ $name }.
-rca-not-loaded = لم يُحمّل ملخص السنة
-rca-theirs-not-loaded = لم يُحمّل هذا الملخص
+rca-nothing-body = لا حضور ولا مهمة ولا صورة. لا حصيلة لـ{ $name }.
+rca-not-loaded = لم تُحمّل حصيلة السنة
+rca-theirs-not-loaded = لم تُحمّل هذه الحصيلة
 rca-order = من يناسبه قالبان يحصل على الأعلى في القائمة. اسحب لتغيير الترتيب.
 rca-template = القالب
 rca-who = لمن
@@ -5782,27 +5782,27 @@ rca-name = الاسم
 rca-no-name = أعطه اسمًا
 rca-pick = اختر لمن
 rca-a-batch = دفعة
-rca-a-title = صفة
+rca-a-title = لقب
 rca-a-people = أشخاص مختارون
 rca-which-batch = أي دفعة
-rca-which-title = أي صفة
+rca-which-title = أي لقب
 rca-which-people = أي أشخاص
 rca-start = البدء من
 rca-remove = إزالة { $name }
 rca-remove-ask = إزالة { $name }؟
-rca-remove-body = من كان لهم يحصلون على القالب التالي الذي يناسبهم. الملخص الذي أُرسل يبقى كما هو.
+rca-remove-body = من كان لهم يحصلون على القالب التالي الذي يناسبهم. الحصيلة التي أُرسلت تبقى كما هي.
 rca-remove-it = إزالة
 
-rcp-s-opening = البداية
+rcp-s-opening = الافتتاح
 rcp-s-year = السنة على المسار
 rcp-s-numbers = أرقامك
 rcp-s-stars = نجومك
 rcp-s-pictures = الصور والفيديوهات
 rcp-s-picture = صورة واحدة
 rcp-s-took = التي التقطتها
-rcp-s-light = الضوء وشكرًا
+rcp-s-light = الضوء والشكر
 rcp-s-own = شاشتك الخاصة
-rcp-s-own-line = خلفية وطبقات تختارها
+rcp-s-own-line = خلفية وطبقات من اختيارك
 rcp-say-opening = سنة {"{"}name{"}"} في وميض
 rcp-say-opening-line = من أول ورشة في {"{"}first{"}"} إلى آخر حضور في {"{"}last{"}"}.
 rcp-say-pictures = أنت في {"{"}pictures{"}"}
@@ -5811,12 +5811,12 @@ rcp-say-took = و{"{"}took{"}"} التقطتها
 rcp-say-took-line = معظمها في {"{"}album{"}"}.
 rcp-say-thanks = شكرًا، {"{"}name{"}"}.
 rcp-say-thanks-line = {"{"}evenings{"}"} أمسية في النادي و{"{"}stars{"}"} نجوم و{"{"}took{"}"} صورة ليتذكر الجميع هذه السنة.
-rce-template-info = { $who }. ما تعدّله هنا يغيّر كل ملخص من هذا القالب.
-rce-of = ملخص { $name }
-rce-posted = أُرسل { $day }. تظهر تغييراتك عندما يفتحه { $name } في المرة القادمة.
-rce-not-posted = لم يُرسل بعد. تبقى تغييراتك عند تحضير الملخصات.
-rce-added = أُضيفت شاشة بعد { $screen }. احفظ لتبقى.
-rce-added-for = أُضيفت شاشة بعد { $screen }. احفظ لتظهر لـ{ $name }.
+rce-template-info = { $who }. التعديلات هنا تغيّر كل حصيلة صُنعت من هذا القالب.
+rce-of = حصيلة { $name }
+rce-posted = نُشرت { $day }. تظهر تعديلاتك في المرة القادمة التي تُفتح فيها.
+rce-not-posted = لم تُرسل بعد. تبقى تغييراتك عند تحضير الحصائل.
+rce-added = أُضيفت شاشة بعد «{ $screen }». احفظ لتبقى.
+rce-added-for = أُضيفت شاشة بعد «{ $screen }». احفظ لتظهر لـ{ $name }.
 rce-saved = حُفظ
 rce-not-saved = لم يُحفظ. حاول مجددًا. خطأ { $code }
 rce-save = حفظ
@@ -5824,25 +5824,25 @@ rce-saving = جارٍ الحفظ
 rce-preview = معاينة
 rce-reset = العودة إلى القالب
 rce-reset-ask = التراجع عن كل التغييرات لـ{ $name }؟
-rce-reset-body = يعود هذا الملخص إلى شاشات قالبه.
+rce-reset-body = تعود هذه الحصيلة إلى شاشات قالبها.
 rce-leave = الخروج دون حفظ؟
 rce-stay = متابعة التعديل
 rce-lost = ستضيع تغييراتك على هذه الشاشات.
 rce-without = لا تظهر هذه الشاشة لـ{ $name }: لا شيء يوضع فيها.
-rce-add-screen = إضافة شاشة
-rce-remove-screen = إزالة هذه الشاشة
+rce-add-screen = أضف شاشة
+rce-remove-screen = احذف هذه الشاشة
 rce-s-in = الصور والفيديوهات التي يظهرون فيها
 rce-s-took = الصور التي التقطوها
 rce-p-text = نص
 rce-p-text-line = جملة بخط كبير
 rce-p-picture = صورة
-rce-p-picture-line = صورة مع قصتها
-rce-p-pictures = صور
-rce-p-pictures-line = مجموعة صور
+rce-p-picture-line = صورة واحدة مع قصتها
+rce-p-pictures = الصور
+rce-p-pictures-line = لوحة صور
 rce-p-number = رقم
-rce-p-number-line = رقم وما يعنيه
+rce-p-number-line = رقم واحد ومعناه
 rce-background = الخلفية
-rce-back-plain = سادة
+rce-back-plain = عادية
 rce-back-trace = المسار
 rce-back-file = مرفوعة
 rce-choose-file = اختيار ملف
@@ -5855,7 +5855,7 @@ rce-file-413 = حجم { $name } أكبر من 20 ميغابايت. اختر مل
 rce-file-failed = لم يُرسل { $name }. حاول مجددًا. خطأ { $code }
 rce-layers = الطبقات
 rce-add-layer = إضافة طبقة
-rce-remove-layer = إزالة هذه الطبقة
+rce-remove-layer = حذف هذه الطبقة
 rce-l-text = نص
 rce-l-text-line = بفراغات تُملأ لكل شخص
 rce-l-number = رقم أو نجوم
@@ -5866,7 +5866,7 @@ rce-l-bulb = المصباح
 rce-l-moments = محطات السنة
 rce-text = النص
 rce-title = العنوان
-rce-empty = اكتب شيئًا، أو أزل هذه الشاشة
+rce-empty = اكتب شيئًا، أو احذف هذه الشاشة
 rce-blank = إضافة فراغ
 rce-blank-pick = اختر ما يملؤه
 rce-blank-name = الاسم
@@ -5879,19 +5879,19 @@ rce-style-heading = عنوان فرعي
 rce-style-body = نص
 rce-style-caption = صغير
 rce-colour = اللون
-rce-colour-ink = حبر
+rce-colour-ink = الحبر
 rce-colour-copy = هادئ
 rce-colour-muted = خافت
 rce-colour-light = ضوء
 rce-anim = الحركة
-rce-a-rise = يصعد
+rce-a-rise = تصعد
 rce-a-count = يَعُدّ
 rce-a-stars = تضيء النجوم واحدة تلو الأخرى
 rce-a-fade = يظهر تدريجيًا
 rce-a-pile = كومة صور
 rce-a-none = بلا حركة
 rce-starts = يبدأ
-rce-starts-trace = عندما يصل إليه المسار
+rce-starts-trace = حين يصله المسار
 rce-starts-after = بعد الطبقة السابقة
 rce-delay = التأخير
 rce-delay-0 = بلا تأخير
@@ -5899,9 +5899,9 @@ rce-delay-2 = 0.2 ث
 rce-delay-5 = 0.5 ث
 rce-delay-10 = 1 ث
 rce-number = الرقم
-rce-shown-as = يظهر كـ
+rce-shown-as = يُعرض كـ
 rce-as-number = رقم
-rce-as-stars = نجوم
+rce-as-stars = النجوم
 rce-stat-evenings = أمسيات في النادي
 rce-stat-hours = ساعات في الورشات
 rce-stat-tasks = مهام منجزة
@@ -5913,7 +5913,7 @@ rce-stat-borrowed = مكونات مستعارة
 rce-stat-streak = أسابيع متتالية
 rce-stat-points = نقاط
 rce-stat-stars = نجوم
-rce-no-stars = من ليس له نجوم لا تظهر له هذه الشاشة.
+rce-no-stars = من لا نجوم له لا يرى هذه الشاشة.
 rce-no-other = من ليس له شيء منها لا يرى هذا الرقم.
 rce-which = أيها
 rce-what-in = التي يظهرون فيها
@@ -5926,21 +5926,23 @@ rce-count-3 = 3
 rce-count-6 = 6
 rce-count-9 = 9
 rce-count-12 = 12
-rce-pictures-n = صور، { $n } ظاهرة
-rce-add-pictures = إضافة صور
+rce-pictures-n = الصور، { $n } معروضة
+rce-add-pictures = أضف صورًا
 rce-use = استعمال
-rce-removed = أُزيلت: { $picture }.
+rce-removed = حُذفت: { $picture }.
 rce-no-pictures = لا توجد صور لـ{ $name } هذه السنة.
 
-audit-what-recap_template_created = أنشأ قالب الملخص { $title }
-audit-what-recap_template_edited = عدّل قالب ملخص
-audit-what-recap_template_deleted = أزال قالب الملخص { $title }
-audit-what-recap_edited = غيّر ملخص السنة لـ{ $person }
-audit-kind-recap_template_created = أُنشئ قالب ملخص
-audit-kind-recap_template_edited = عُدّل قالب ملخص
-audit-kind-recap_template_deleted = أُزيل قالب ملخص
-audit-kind-recap_edited = تغيّر ملخص سنة
+audit-what-recap_template_created = أنشأ قالب الحصيلة { $title }
+audit-what-recap_template_edited = عدّل قالب حصيلة
+audit-what-recap_template_deleted = أزال قالب الحصيلة { $title }
+audit-what-recap_edited = غيّر حصيلة السنة لـ{ $person }
+audit-kind-recap_template_created = أُنشئ قالب حصيلة
+audit-kind-recap_template_edited = عُدّل قالب حصيلة
+audit-kind-recap_template_deleted = أُزيل قالب حصيلة
+audit-kind-recap_edited = تغيّرت حصيلة سنة
 
 alumni-name = الخرّيجون
 alumni-title = نعمل عليه
 alumni-body = الخرّيجون: مكان لمن درسوا هنا وصنعوا أشياء مع وميض.
+
+rce-saved-for = حُفظت. تظهر في المرة القادمة التي تُفتح فيها الحصيلة.

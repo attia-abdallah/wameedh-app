@@ -505,7 +505,19 @@ pub fn RecapEditor(
             return message(
                 "form-message-success",
                 Icon::Check,
-                t(lang, "rce-saved", None),
+                if look.whose.with(|w| {
+                    matches!(
+                        w,
+                        Some(Whose::Person {
+                            posted: Some(_),
+                            ..
+                        })
+                    )
+                }) {
+                    with(lang, "rce-saved-for", &[("name", name.get())])
+                } else {
+                    t(lang, "rce-saved", None)
+                },
                 false,
             );
         }
@@ -1316,9 +1328,11 @@ pub fn RecapEditor(
                 on_click=acts.save />
         }
     };
+    let reset = move || {
+        edited.get().then(|| view! { <Button label=tr("rce-reset") kind=ButtonKind::Quiet disabled=look.saving on_click=Callback::new(move |()| look.resetting.set(true)) /> })
+    };
     let head = move || {
         view! {
-            {move || edited.get().then(|| view! { <Button label=tr("rce-reset") kind=ButtonKind::Quiet disabled=look.saving on_click=Callback::new(move |()| look.resetting.set(true)) /> })}
             <Button label=tr("rce-preview") kind=ButtonKind::Quiet disabled=Signal::derive(move || shown.with(Option::is_none))
                 on_click=Callback::new(move |()| { look.step.set(0); look.playing.set(true); }) />
         }
@@ -1366,6 +1380,7 @@ pub fn RecapEditor(
                         <div class="ct-page">
                             <div class="rce-head"><h1 class="t-large-title">{title}</h1>{head()}</div>
                             {body}
+                            {reset}
                         </div>
                         <div class="ct-form-bar">{save()}</div>
                     </div>
@@ -1374,7 +1389,7 @@ pub fn RecapEditor(
                 view! {
                     <div class="rca rce pc-page">
                         <nav class="auth-nav give-nav">{nav}</nav>
-                        <div class="cs-head"><h1 class="t-large-title">{title}</h1><div class="rca-row">{head()}{save()}</div></div>
+                        <div class="cs-head"><h1 class="t-large-title">{title}</h1><div class="rca-row">{reset}{head()}{save()}</div></div>
                         {body}
                     </div>
                 }.into_any()

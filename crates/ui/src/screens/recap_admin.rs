@@ -471,7 +471,7 @@ pub fn RecapAdminPage(
                     let name = first_name(&r.name);
                     let (a, b) = (name.clone(), name);
                     view! {
-                        <StateBlock icon=Icon::Certificate
+                        <StateBlock icon=Icon::Workshop
                             title=Signal::derive(move || with(ui.lang.get(), "rca-nothing", &[("name", a.clone())]))
                             body=Signal::derive(move || with(ui.lang.get(), "rca-nothing-body", &[("name", b.clone())])) />
                     }
