@@ -244,7 +244,7 @@ You, 30 Dec: "whatever u build put it in log for abdallah so i check the work do
 
 **9. Tickets: what was left out**
 1. Tasks and tickets, a new ticket: the text has bold, lists, links and tables, like a session's text.
-2. Open a ticket, the + beside the reply: "An album" now sits with picture and file. Pick one, send: whoever may see the album opens it from the reply.
+2. Open a ticket, the + beside the reply: "Pictures from Media" now sits with "A file". Pick an album, send: whoever may see the album opens it from the reply.
 3. Add people, in a ticket or a meeting: under each name found, their title in the club instead of the username.
 
 **10. Inactive members** (P8.02, P8.03)

@@ -441,7 +441,7 @@ impl Words {
         };
         let base = Page {
             row: self.mine()[3].clone(),
-            said: if state == "formatted" { self.asked() } else { Vec::new() },
+            said: if state == "richtext" { self.asked() } else { Vec::new() },
             body: Some(self.n(
                 "The podium, the team with the medal, and the final run on video. Put them in the Roboko 2026 album and tag the team.",
                 "Le podium, l’équipe avec la médaille, et la manche finale en vidéo. Mets-les dans l’album Roboko 2026 et identifie l’équipe.",
@@ -768,7 +768,7 @@ pub fn TasksPreview(#[prop(into)] state: String) -> impl IntoView {
         });
         form.show(
             s,
-            &w.page(if s == "text" { "formatted" } else { "full" }),
+            &w.page(if s == "text" { "richtext" } else { "full" }),
             "me",
         );
     }
