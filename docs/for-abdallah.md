@@ -166,6 +166,8 @@ Steps 1, 2 and 3 are done: they are in `docs/for-abdallah-done.md`.
 
 ## Steps only you can do
 
+- **Your PC's sleep (30 Dec):** I turned it off so the work could go on. On battery it was: sleep after 10 minutes, hibernate after 15; plugged in: hibernate after 1 hour (sleep was already off). To put it back, tell me "sleep back", or Windows Settings, System, Power & battery.
+
 0. **The code in the email subject (you, 16 Dec; 2 minutes).** So the code shows in the notification and the inbox, and Gmail stops folding it away. Supabase → Authentication → Emails → Templates. In **Confirm signup** and in **Reset password**, replace the Subject with this line (copy it whole), then Save:
    `{{ $l := or .Data.lang "en" }}{{ if eq $l "ar" }}{{ .Token }} رمز وميض الخاص بك{{ else if eq $l "fr" }}{{ .Token }} est ton code Wameedh{{ else }}{{ .Token }} is your Wameedh code{{ end }}`
    If the subject then shows the braces as text, tell me and I'll switch to one plain subject: "{{ .Token }} is your Wameedh code".
@@ -179,6 +181,31 @@ Steps 1, 2 and 3 are done: they are in `docs/for-abdallah-done.md`.
 6. **Leaked-password protection** (a Supabase advisor warning) is a paid Supabase feature, so it stays off. Nothing to do; noted so the warning doesn't worry you.
 
 # 1. To try
+
+## Built while you were away (from 30 Dec): follow these in order
+
+You, 30 Dec: "whatever u build put it in log for abdallah so i check the work done simply by following steps". Each one is live when it is in this list. Write "ok" or what you'd change after a step. The details are in part 2.
+
+**1. A certificate is revealed the first time** (needs one confirmed certificate of yours)
+1. Me, Certificates: press one you never opened since 30 Dec. The bulb lights up once, then "Your certificate" with Share the link and Download PDF.
+2. Go back and open it again: no light this time.
+
+**2. Every certificate in one list**
+1. Manage, Certificates: the list, with menus for the workshop, the kind and the state. Pick a workshop in the menu.
+2. Press a name: the certificate opens beside the list. Press on empty page: it closes.
+3. Fit the name: change the size, then go back without saving. Nothing changed.
+4. Create a certificate: choose someone, write a reason, look at the picture beside it. **Cancel**, unless you want to give it: for no event it is given at once.
+
+**3. What the check page shows** (new page, P4.08)
+1. Manage, Certificates, press a name, then "What the check page shows".
+2. "Whole workshop": turn on "What the workshop covered". The page beside it changes as you press.
+3. "Only for …": write a text, untick a file, add one. Save.
+4. Open the certificate's check link without signing in: it shows what you chose, and the files open.
+5. Turn everything off and save: only the name, student ID, workshop and month are left. That is how every certificate is until somebody changes it.
+
+**4. Side panels close**
+1. Logistics, press an item; Tickets, press one; a hand-in, press one. Each has a cross in its corner.
+
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.
 
@@ -445,6 +472,17 @@ Workshop management, a published workshop, "Workshop team".
 - **Offline it waits** for the internet: the certificate couldn't be drawn.
 - **Not as drawn, and why:** a way back is added on the page; Figma has none. To draw in Figma.
 - **Left:** the organisers' questions before it (P4.11, P4.12), a feature of its own.
+
+## To review: what the check page shows (P4.08, P4.07, 30 Dec)
+
+- **Where:** a certificate's "What the check page shows", for everyone of the workshop or only for that person. The person's part follows the workshop's until you change it, and only what you changed stays theirs.
+- **Nothing is shown until somebody chooses it.** Hand-ins become public only when you turn them on or tick them. What someone is still preparing never shows, nor an email or a phone.
+- **The final project** is the last task that counts of the workshop. The other tasks have a switch each.
+- **What the workshop covered** is the titles of its sessions; its GitHub is the first repository a session links to. Without one, the switch isn't there.
+- **A file opens for anyone only while the page shows it:** taken off or withdrawn, its link stops working.
+- **An organiser's certificate** has no final project; it can have a text and files of its own.
+- **Not as drawn, and why:** "Their hand-in" where Figma says "Her": the app doesn't know. A way back on PC. A file you added has a tick like the hand-ins: unticked, it goes when you save.
+- **Certificates in Me** says "your final project" too when the check page shows it.
 
 ## To review: certificates, second part (P4.03, P4.09, P4.10, 30 Dec)
 
