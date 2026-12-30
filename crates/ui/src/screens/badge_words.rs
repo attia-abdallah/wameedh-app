@@ -117,8 +117,12 @@ pub fn from_whom(lang: Lang, names: &[String]) -> Option<String> {
             each.push(n);
         }
     }
+    // "d’Abdallah et Imane": the first one says how it starts.
+    if let Some(first) = each.first_mut() {
+        *first = of(lang, first);
+    }
     let last = each.pop()?;
-    let all = if each.is_empty() {
+    Some(if each.is_empty() {
         last
     } else {
         with(
@@ -126,8 +130,7 @@ pub fn from_whom(lang: Lang, names: &[String]) -> Option<String> {
             "bdg-and",
             &[("a", each.join(comma(lang))), ("b", last)],
         )
-    };
-    Some(of(lang, &all))
+    })
 }
 
 pub fn name(lang: Lang, builtin: Option<&str>, name: &str) -> String {
