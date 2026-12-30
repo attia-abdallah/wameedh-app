@@ -5,7 +5,7 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 **Updated:** 30 Dec 2026.
 
 ## Pick up here (30 Dec)
-**Keep going without abdallah** (abdallah, 30 Dec: "keep building and testing and pushing and updating continusely"): one item after the other, each up to live, until only two things are left, which need them: the ideas and questions in `docs/for-abdallah.md`, and phase 6. Every rule and check stays.
+**Keep going without abdallah** (abdallah, 30 Dec: "keep building and testing and pushing and updating continusely"): one item after the other, each up to live, until only two things are left, which need them: the ideas and questions in `docs/for-abdallah.md`, and phase 6. Every rule and check stays. Said again the same evening: "work indefenetively till done don't stop or stay idle for no thing (unless u have to)". When this list looks empty, compare the vision, the screen map and the ledger with the app line by line, and build what is missing.
 **How to go on:** never stop just to wait for GitHub or a release (`CLAUDE.md`, "How the work goes", 2; handbook, "While something runs").
 
 **Everything left before that point, in order** (30 Dec, the screen map against the ledger; `CLAUDE.md`'s order: finish 4, then 7, 3, 8, then what is left of 2 and 9):
@@ -15,6 +15,10 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 4. Phase 8: inactive and active again (P8.02, P8.03) and attendance of one person (P8.04) live since 30 Dec (6fbb000). Badges and stars (P8.01) live since 30 Dec (fb1cf2a). The year recap (P8.05, P8.06, P8.09, P8.11) and Alumni's page (P8.08) live since 30 Dec (041c825).
 5. The notifications' Android side (P2.15): written on 30 Dec (`src-tauri/android`, `tools/android-notes.py`); compiled on GitHub only, never seen on a phone: it waits for Firebase and the signing key, steps 7 and 8 of `docs/for-abdallah.md`. Telegram (P2.16, P2.21) needs a bot only abdallah can create, and was put off by them (24 Dec).
 6. The additions in Figma, and French and Frostlight once per phase: done for every phase on 30 Dec. In Figma, what is left is the ledger's "not drawn, looked at" rows (states made of shared pieces, such as loading, not loaded and offline). Next one: P2.12 Who's coming (section 80:984): copy 142:51446 for the messages, 142:52318 and 142:51581 for the question before freeing a seat, and write "Let in" where Figma still says "Let her in" (the app's words since 25 Dec). On 30 Dec in the evening Figma loaded no IBM Plex Sans at all: try again later. Every page was also photographed on 30 Dec in English, Arabic and French with `tools/shots.mjs`' checks, the two full stops one included.
+
+7. **Drawn and decided, but never built** (found on 30 Dec by reading the ledger's notes that waited for a phase, since live). Each checked in the code first, then built in this order, a few per release:
+   - a title given for one workshop only (P0.32, step 4: 455:1950, 134:20633); "You're in" on the Workshops page (P1.01); how many came, on a past workshop (P1.03, 55:2561); "24 seats for 61 applications" when declined (P1.05, 56:2617); "Checked in 2 of 2" on past tickets (P1.06, 56:2656);
+   - a note to the people of a deleted session or group (P1.15 140:12209, P1.17 140:12663); club sessions in My schedule (P7.10, 294:41826); "A question for everyone" in a meeting (P7.14, 407:50555); which rule somebody misses when they can't apply (P1.03, 55:2088); files in the fields admins fill in (P0.31, 747:487); the member card's resistor bands on a long press (P0.18, 73:26282).
 
 **0. The real database updates itself** after each release since 30 Dec (abdallah's yes; handbook, "Database updates"). Nothing to do by hand any more; go-live prints its one line.
 
