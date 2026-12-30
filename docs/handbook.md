@@ -14,7 +14,7 @@ Search the long files (`grep -n`), don't read them whole: for-abdallah, the ledg
 ## One feature, from start to live
 1. Understand it (vision, decisions), list its frames and states, get its frames as pictures into `target/fig/<phase>/`.
 2. What Figma lacks is drawn there first, the whole feature in one go, with a reason for each change.
-3. Database (migration and pgTAP test), then `crates/supa`, then the screen, then its section, words in three languages, css, debug addresses, a sample answer and a page in `tools/walk.mjs`, the ledger rows.
+3. Database (migration and pgTAP test), then `crates/supa`, then the screen, then its section, words in three languages, css, debug addresses, a sample answer (for every new `public.*` function the app calls, `null` for one that gives nothing back) and a page in `tools/walk.mjs`, the ledger rows.
 4. While writing: `python tools/check.py --only fmt,rules,spaces,db,lint --db <words>`. Then commit and `bash tools/on-github.sh` in the background: GitHub's free machines do the build, every test and the full click test, and the build comes back for the photos (`tools/check.py --no-build --only photos --photos "<regex>"`). All of it on this PC instead: `python tools/check.py --db <words> --pages <places> --photos "<regex>" [--server]`. Read every line it prints; read the whole log when a step fails or looks odd. After a fix: `--only <steps>` for what failed and what the fix touches.
 5. Open the contact sheets, and compare with Figma as CLAUDE.md says (which states, which languages). At full size where something looks off. A screen is skipped only when nothing that affects it changed.
 6. Commit; `bash tools/go-live.sh <commit>` in the background (test/next, then main, then the release).

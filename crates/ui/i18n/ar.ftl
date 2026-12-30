@@ -5133,3 +5133,104 @@ mee-closed-nobody = لا أحد يمكنه رؤية هذا الاجتماع.
 mee-open-again = افتحه مجددًا
 mee-no-pdf = لم يُنشأ ملف PDF. حاول مجددًا. الخطأ { $code }
 inbox-open-meeting = افتح الاجتماع
+
+## P8.02 الأعضاء غير النشطين، P8.03 عادوا للنشاط
+ina-title = الأعضاء غير النشطين
+ina-tab-inactive = غير نشطين، { $n }
+ina-tab-inactive-bare = غير نشطين
+ina-tab-again = عادوا للنشاط، { $n }
+ina-again = عادوا للنشاط
+ina-rule-3 = لا حضور ولا مهمة منجزة طوال ثلاثة أشهر. لا يحدث شيء تلقائيًا: القرار لكم.
+ina-rule-6 = لا حضور ولا مهمة منجزة طوال سداسي. لا يحدث شيء تلقائيًا: القرار لكم.
+ina-rule-12 = لا حضور ولا مهمة منجزة طوال سنة. لا يحدث شيء تلقائيًا: القرار لكم.
+ina-after = غير نشط بعد
+ina-after-3 = ثلاثة أشهر
+ina-after-6 = سداسي واحد
+ina-after-12 = سنة واحدة
+ina-checked = آخر حضور { $day }
+ina-never-checked = لم يحضر أبدًا
+ina-task = آخر مهمة { $day }
+ina-no-task = لا مهمة منجزة
+ina-remove = انزع ألقابهم
+ina-remove-one = نزع ألقاب { $name }؟
+ina-remove-n = { $n ->
+    [one] نزع ألقاب شخص واحد؟
+    [two] نزع ألقاب شخصين؟
+    [few] نزع ألقاب { $n } أشخاص؟
+   *[other] نزع ألقاب { $n } شخصًا؟
+}
+ina-remove-body = تذهب الصلاحيات مع الألقاب. تبقى الشهادات والنجوم والسجل. يمكن إرجاعها من «عادوا للنشاط».
+ina-then = بعدها: { $titles }
+ina-then-none = بعدها: حساب بلا لقب
+ina-remove-do = انزع
+ina-removed-one = نُزعت ألقاب { $a }.
+ina-removed-two = نُزعت ألقاب { $a } و{ $b }.
+ina-removed-n = { $n ->
+    [one] نُزعت ألقاب شخص واحد.
+    [two] نُزعت ألقاب شخصين.
+    [few] نُزعت ألقاب { $n } أشخاص.
+   *[other] نُزعت ألقاب { $n } شخصًا.
+}
+ina-failed = لم يتغير شيء. حاول مجددًا. الخطأ { $code }
+ina-none = لا أحد غير نشط
+ina-none-3 = الجميع حضر أو أنجز مهمة في الأشهر الثلاثة الأخيرة.
+ina-none-6 = الجميع حضر أو أنجز مهمة هذا السداسي.
+ina-none-12 = الجميع حضر أو أنجز مهمة في السنة الأخيرة.
+ina-error = لم تُحمَّل القائمة
+ina-again-lead = أشخاص نُزعت ألقابهم ثم عادوا. الألقاب لا تعود تلقائيًا.
+ina-again-none = لم يعد أحد بعد
+ina-again-none-body = حين يحضر شخص غير نشط أو ينجز مهمة، يظهر هنا.
+ina-did-checked = حضر { $day }
+ina-did-handed = سلّم مهمة { $day }
+ina-did-task = أنجز مهمة { $day }
+ina-was = الألقاب السابقة: { $titles }. نُزعت { $day }
+ina-give = أرجع الألقاب
+ina-give-to = أرجع الألقاب إلى { $name }
+ina-powers-too = تعود الصلاحيات معها.
+ina-not-now = ليس الآن
+ina-give-do = أرجع
+ina-given = عادت ألقاب { $name }: { $titles }.
+ina-and = { $a } و{ $b }
+ina-col-titles = الألقاب
+ina-col-checked = آخر حضور
+ina-col-task = آخر مهمة منجزة
+ina-col-was = الألقاب المنزوعة
+ina-col-removed = تاريخ النزع
+ina-col-back = تاريخ العودة
+ina-col-place = الورشة
+
+## P8.04 حضور شخص
+pat-of = حضور { $name }
+pat-year = هذه السنة
+pat-events = الفعاليات
+pat-n-accepted = حصص القبول
+pat-n-came = حضور
+pat-n-justified = غياب مبرَّر
+pat-n-absent = غياب دون إعلام
+pat-n-late = حضور بتأخر أكثر من 15 دقيقة
+pat-came = { $gender ->
+    [female] حضرت
+   *[other] حضر
+}
+pat-came-at = { $gender ->
+    [female] حضرت، سُجّلت { $time }
+   *[other] حضر، سُجّل { $time }
+}
+pat-justified = { $gender ->
+    [female] لم تحضر، مبرَّر
+   *[other] لم يحضر، مبرَّر
+}
+pat-justified-why = { $gender ->
+    [female] لم تحضر. مبرَّر: { $reason }
+   *[other] لم يحضر. مبرَّر: { $reason }
+}
+pat-absent = { $gender ->
+    [female] لم تحضر، دون إعلام
+   *[other] لم يحضر، دون إعلام
+}
+pat-is-justified = مبرَّر
+pat-not-marked = لم يُسجَّل الحضور
+pat-why = السبب
+pat-none = لا فعاليات بعد
+pat-none-body = تظهر هنا كل ورشة وفعالية فيها مكان لـ{ $name }، مع الحضور.
+pat-error = لم يُحمَّل السجل

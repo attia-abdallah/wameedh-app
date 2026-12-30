@@ -7,9 +7,11 @@
 //! in a file of their own.
 
 mod account;
+mod inactive;
 mod learning;
 mod meetings;
 pub mod rich_text;
+pub use inactive::came_sample;
 mod tickets;
 
 use leptos::prelude::*;
@@ -598,9 +600,13 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if asked.state("#up-", "").is_some() {
         return shown(view! { <crate::screens::apply_form::UploadStatesPreview /> });
     }
-    // address: #person-{full,titles,powers,loading,error,long,log,note,posts,postson,postserror,postslog,fill,givestar,stargiven,takeback,points,notify,sent}[-ar|-fr][-day][-phone] | P0.31 Person | Figma's Amina Belkacem (73:13663) | lang day phone
+    // address: #person-{full,titles,powers,came,camefix,camenotsaved,camenone,cameloading,cameerror,loading,error,long,log,note,posts,postson,postserror,postslog,fill,givestar,stargiven,takeback,points,notify,sent}[-ar|-fr][-day][-phone] | P0.31 Person | Figma's Amina Belkacem (73:13663) | lang day phone
     if let Some(state) = asked.state("#person-", "full") {
         return shown(view! { <crate::screens::person::PersonPreview state=state /> });
+    }
+    // address: #inactive-{full,picked,remove,keeps,removing,removed,notremoved,empty,loading,error,offline,long,again,give,given,againempty}[-ar|-fr][-day][-phone] | P8.02, P8.03 Inactive members | Figma's six inactive members and the two who came back (300:31187, 300:35622) | lang day phone
+    if let Some(state) = asked.state("#inactive-", "full") {
+        return shown(view! { <inactive::InactivePreview state=state /> });
     }
     // address: #people-{full,empty,nopower,loading,error,offline,long,same}[-ar|-fr][-day][-phone] | P0.30 People | Figma's sample people, Amina picked (same: the two Rayan accounts, the new one picked) | lang day phone
     if let Some(state) = asked.state("#people-", "full") {

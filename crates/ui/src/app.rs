@@ -30,6 +30,7 @@ mod form_pictures;
 mod free;
 mod given;
 mod groups;
+mod inactive;
 mod inbox;
 mod learning;
 mod logistics;
@@ -122,6 +123,7 @@ struct Sections {
     inbox: inbox::Section,
     tasks: tasks::Section,
     ticket_rules: ticket_rules::Section,
+    inactive: inactive::Section,
     learning: learning::Section,
     workshop_tasks: workshop_tasks::Section,
 }
@@ -252,6 +254,8 @@ enum Route {
     Tasks,
     /// P7.13, from People.
     TicketRules,
+    /// P8.02 and P8.03, from People.
+    Inactive,
     /// P2.14 on phone, from the bell (PC shows it from the sidebar).
     Inbox,
     /// P3.01, from a workshop's page or Manage.
@@ -338,7 +342,8 @@ pub fn AppShell(
     let my_certificates = my_certificates::start(nav);
     let person = person::start(nav, people);
     let ticket_rules = ticket_rules::start(nav);
-    let people_list = people::list(nav, people, powers, questions, ticket_rules);
+    let inactive = inactive::start(nav, person);
+    let people_list = people::list(nav, people, powers, questions, ticket_rules, inactive);
     let manage = manage::start(nav, workshops, editor);
     let schedule = schedule::start(nav, workshops.wh_today);
     let push = push::start(nav);
@@ -395,6 +400,7 @@ pub fn AppShell(
         inbox,
         tasks,
         ticket_rules,
+        inactive,
         learning,
         workshop_tasks,
     };
@@ -463,6 +469,13 @@ pub fn AppShell(
                 view! {
                     <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{schedule.screen.run(true)}</div> }>
                         <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{schedule.screen.run(false)}</PcShell>
+                    </Show>
+                }.into_any()
+            }
+            Route::Inactive => {
+                view! {
+                    <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{inactive.screen.run(true)}</div> }>
+                        <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{inactive.screen.run(false)}</PcShell>
                     </Show>
                 }.into_any()
             }

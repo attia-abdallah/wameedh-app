@@ -5,6 +5,7 @@ use super::people;
 use super::{Nav, Screen};
 use crate::screens::notify::{NotifyState, SendNotification};
 use crate::screens::person::{PageState, Person as PersonPage, PersonTab};
+use crate::screens::person_attendance::{AttendanceState, Fix, FixForm, PersonAttendance};
 use crate::screens::person_log::{LogNoteSheet, LogState, PersonLog, PostsReasonSheet};
 use crate::screens::stars::{GiveStarSheet, PointsAndStars, StarsState, TakeBackSheet};
 use leptos::prelude::*;
@@ -16,10 +17,17 @@ pub struct Section {
     pub notify_screen: Screen,
     pub notify_to: RwSignal<Option<(Vec<String>, String)>>,
     pub person_screen: Screen,
+    /// Writes to several people: who, and their names.
+    pub write_to: Callback<(Vec<String>, String)>,
 }
 
 pub fn start(nav: Nav, people: people::Section) -> Section {
-    let Nav { account, ui, .. } = nav;
+    let Nav {
+        account,
+        offline,
+        ui,
+        ..
+    } = nav;
     let people::Section {
         catalogue,
         gives_titles,
@@ -210,6 +218,25 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
             )));
             notify_dialog_open.set(false);
         }
+    });
+    // Several people at once, a page of its own (P8.02).
+    let write_to = Callback::new(move |(ids, names): (Vec<String>, String)| {
+        if ids.is_empty() {
+            return;
+        }
+        notify_dialog.set(false);
+        notify_dialog_open.set(false);
+        notify_state.set(NotifyState::Editing);
+        notify_without.set(None);
+        notify_to.set(Some((ids.clone(), names)));
+        leptos::task::spawn_local(async move {
+            if let Ok((supa, s)) = account.server()
+                && let Ok(n) = supa.without_push(&s, &ids).await
+                && notify_to.with_untracked(|t| t.as_ref().is_some_and(|t| t.0 == ids))
+            {
+                notify_without.set(Some(n));
+            }
+        });
     });
     let open_notify = Callback::new(move |_| {
         if let (Some(id), PageState::Ready(p)) =
@@ -465,6 +492,79 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
                 }) />
         }
     }));
+    // P8.04 Attendance: read when its tab is chosen, and again after a correction.
+    let came_state = RwSignal::new(AttendanceState::Loading);
+    let fix_form = FixForm::new();
+    let load_came = move |id: String| {
+        leptos::task::spawn_local(async move {
+            let got = match account.server() {
+                Ok((supa, s)) => supa.person_attendance(&s, &id).await,
+                Err(code) => Err(code),
+            };
+            if person_open.get_untracked().as_deref() == Some(id.as_str()) {
+                came_state.set(got.into());
+            }
+        });
+    };
+    Effect::new(move |_| {
+        let on = person_tab.get() == PersonTab::Attendance;
+        if let (true, Some(id)) = (on, person_open.get()) {
+            came_state.set(AttendanceState::Loading);
+            load_came(id);
+        }
+    });
+    let fix = Callback::new(move |f: Fix| {
+        let Some(id) = person_open.get_untracked() else {
+            return;
+        };
+        if fix_form.busy.get_untracked() {
+            return;
+        }
+        fix_form.busy.set(true);
+        fix_form.failed.set(None);
+        leptos::task::spawn_local(async move {
+            let got = match account.server() {
+                Ok((supa, s)) => {
+                    supa.mark_attendance(
+                        &s,
+                        &f.session,
+                        std::slice::from_ref(&id),
+                        Some(&f.status),
+                        f.reason.as_deref(),
+                    )
+                    .await
+                }
+                Err(code) => Err(code),
+            };
+            fix_form.busy.set(false);
+            match got {
+                Ok(()) => {
+                    fix_form.open.set(false);
+                    load_came(id);
+                }
+                Err(code) => fix_form.failed.set(Some(code.as_str().into())),
+            }
+        });
+    });
+    let came_tab = StoredValue::new(ViewFn::from(move || {
+        view! {
+            <PersonAttendance state=came_state form=fix_form first=unlock_first gender=person_gender
+                offline=offline this_year=js_sys::Date::new_0().get_full_year() as i32
+                on_fix=fix
+                on_retry=Callback::new(move |()| {
+                    if let Some(id) = person_open.get_untracked() {
+                        came_state.set(AttendanceState::Loading);
+                        load_came(id);
+                    }
+                })
+                phone=!crate::screens::shell::use_pc().get_untracked() />
+        }
+    }));
+    let shows_came = Signal::derive(move || {
+        account
+            .powers
+            .with(|p| p.get("people").view || p.get("attendance").view)
+    });
     // "Doesn't want to appear in posts" (174:79936): on asks why; off saves at once.
     let posts_on = RwSignal::new(false);
     let posts_saved = RwSignal::new(false);
@@ -638,6 +738,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
                 unlocks=unlocks points_tab=points_tab.get_value() gives_stars=gives_stars
                 shows_points=shows_points
                 log_tab=log_tab.get_value() shows_log=shows_log
+                attendance_tab=came_tab.get_value() shows_attendance=shows_came
                 posts=posts_on switches_posts=switches_posts admin_error=posts_error
                 on_star=Callback::new(move |_| {
                     person_tab.set(PersonTab::Points);
@@ -691,6 +792,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         notify_dialog,
         notify_screen: Callback::new(move |phone| notify_screen(phone).into_any()),
         notify_to,
+        write_to,
         person_screen: Callback::new(move |phone| person_screen(phone).into_any()),
     }
 }

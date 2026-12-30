@@ -24,6 +24,7 @@ pub mod feedback;
 pub mod fonts;
 pub mod given;
 pub mod handover;
+pub mod inactive;
 pub mod inbox;
 pub mod learning;
 pub mod limits;

@@ -199,6 +199,7 @@ pub fn start(
                     | Route::MySchedule
                     | Route::Tasks
                     | Route::TicketRules
+                    | Route::Inactive
                     | Route::MyLoans
                     | Route::Meetings
                     | Route::Learning

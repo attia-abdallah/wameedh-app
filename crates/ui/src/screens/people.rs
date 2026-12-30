@@ -5,6 +5,8 @@
 //! with the people power (view). Two accounts with one student ID sit together, marked
 //! (R138).
 
+use std::collections::HashSet;
+
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
@@ -136,7 +138,7 @@ impl Filters {
             same: RwSignal::new(String::new()),
         }
     }
-    fn keep(&self, lang: Lang, p: &Person) -> bool {
+    fn keep(&self, lang: Lang, p: &Person, inactive: &HashSet<String>) -> bool {
         let title = self.title.get();
         let level = self.level.get();
         let group = self.group.get();
@@ -147,8 +149,8 @@ impl Filters {
             && (level.is_empty() || p.level.as_deref() == Some(level.as_str()))
             && (group.is_empty() || p.group.as_deref() == Some(group.as_str()))
             && match self.inactive.get().as_str() {
-                "only" => p.closed,
-                "hide" => !p.closed,
+                "only" => p.closed || inactive.contains(&p.id),
+                "hide" => !p.closed && !inactive.contains(&p.id),
                 _ => true,
             }
             && (self.same.get().is_empty() || !p.same_student_id.is_empty())
@@ -279,6 +281,12 @@ pub fn People(
     /// Who can open tickets to whom (P7.13).
     #[prop(optional, into)]
     on_ticket_rules: Signal<Option<Callback<()>>>,
+    /// Inactive members (P8.02).
+    #[prop(optional, into)]
+    on_inactive: Signal<Option<Callback<()>>>,
+    /// Who is inactive, for the filter.
+    #[prop(optional, into)]
+    inactive: Signal<HashSet<String>>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |id: &'static str| Signal::derive(move || t(ui.lang.get(), id, None));
@@ -292,10 +300,11 @@ pub fn People(
     let shown = Memo::new(move |_| {
         let lang = ui.lang.get();
         let q = query.get().trim().to_string();
+        let inactive = inactive.get();
         let list: Vec<Person> = everyone
             .get()
             .into_iter()
-            .filter(|p| matches(p, &q) && filters.keep(lang, p))
+            .filter(|p| matches(p, &q) && filters.keep(lang, p, &inactive))
             .collect();
         ordered(&list)
     });
@@ -490,6 +499,7 @@ pub fn People(
 
     let links = move || {
         let rows = [
+            ("ina-title", on_inactive.get()),
             ("titles-title", on_titles.get()),
             ("powers-title", on_powers.get()),
             ("grant-title", on_grant.get()),

@@ -4942,3 +4942,89 @@ mee-closed-nobody = Nobody can see this meeting.
 mee-open-again = Open it again
 mee-no-pdf = The PDF wasn’t made. Try again. Error { $code }
 inbox-open-meeting = Open the meeting
+
+## P8.02 Inactive members, P8.03 Active again
+ina-title = Inactive members
+ina-tab-inactive = Inactive, { $n }
+ina-tab-inactive-bare = Inactive
+ina-tab-again = Active again, { $n }
+ina-again = Active again
+ina-rule-3 = No check-in and no task done for three months. Nothing happens on its own: you decide.
+ina-rule-6 = No check-in and no task done for one semester. Nothing happens on its own: you decide.
+ina-rule-12 = No check-in and no task done for one year. Nothing happens on its own: you decide.
+ina-after = Inactive after
+ina-after-3 = Three months
+ina-after-6 = One semester
+ina-after-12 = One year
+ina-checked = Last check-in { $day }
+ina-never-checked = Never checked in
+ina-task = Last task { $day }
+ina-no-task = No task done
+ina-remove = Remove their titles
+ina-remove-one = Remove titles from { $name }?
+ina-remove-n = { $n ->
+    [one] Remove titles from 1 person?
+   *[other] Remove titles from { $n } people?
+}
+ina-remove-body = Their powers go with the titles. Certificates, stars and history stay. They can get them back from Active again.
+ina-then = After: { $titles }
+ina-then-none = After: an account with no title
+ina-remove-do = Remove
+ina-removed-one = Titles removed for { $a }.
+ina-removed-two = Titles removed for { $a } and { $b }.
+ina-removed-n = { $n ->
+    [one] Titles removed for 1 person.
+   *[other] Titles removed for { $n } people.
+}
+ina-failed = Nothing changed. Try again. Error { $code }
+ina-none = Nobody is inactive
+ina-none-3 = Everyone checked in or finished a task in the last three months.
+ina-none-6 = Everyone checked in or finished a task this semester.
+ina-none-12 = Everyone checked in or finished a task in the last year.
+ina-error = The list didn’t load
+ina-again-lead = People whose titles were removed and who came back. Titles don’t come back on their own.
+ina-again-none = Nobody came back yet
+ina-again-none-body = When someone inactive checks in or finishes a task, they show here.
+ina-did-checked = Checked in { $day }
+ina-did-handed = Handed in a task { $day }
+ina-did-task = Finished a task { $day }
+ina-was = Was { $titles }. Titles removed { $day }
+ina-give = Give titles back
+ina-give-to = Give titles back to { $name }
+ina-powers-too = Their powers come back with them.
+ina-not-now = Not now
+ina-give-do = Give back
+ina-given = { $name } is { $titles } again.
+ina-and = { $a } and { $b }
+ina-col-titles = Titles
+ina-col-checked = Last check-in
+ina-col-task = Last task done
+ina-col-was = Titles removed
+ina-col-removed = Removed on
+ina-col-back = Came back on
+ina-col-place = Workshop
+
+## P8.04 Attendance of one person
+pat-of = { $name }’s attendance
+pat-year = This year
+pat-events = Events
+pat-n-accepted = Accepted
+pat-n-came = Came
+pat-n-justified = Didn’t come, justified
+pat-n-absent = Didn’t come, no word
+pat-n-late = Checked in more than 15 minutes late
+pat-came = Came
+pat-came-at = Came, checked in { $time }
+pat-justified = Didn’t come, justified
+pat-justified-why = Didn’t come. Justified: { $reason }
+pat-absent = Didn’t come, no word
+pat-is-justified = Justified
+pat-not-marked = Attendance wasn’t taken
+pat-why = Why
+pat-none = No events yet
+pat-none-body = Each workshop and event { $name } is accepted to shows here, and whether { $gender ->
+    [female] she
+    [male] he
+   *[other] they
+} came.
+pat-error = The record didn’t load

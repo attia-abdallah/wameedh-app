@@ -5039,3 +5039,100 @@ mee-closed-nobody = Personne ne peut voir cette réunion.
 mee-open-again = La rouvrir
 mee-no-pdf = Le PDF n’a pas été fait. Réessaie. Erreur { $code }
 inbox-open-meeting = Ouvrir la réunion
+
+## P8.02 Membres inactifs, P8.03 Revenus
+ina-title = Membres inactifs
+ina-tab-inactive = Inactifs, { $n }
+ina-tab-inactive-bare = Inactifs
+ina-tab-again = Revenus, { $n }
+ina-again = Revenus
+ina-rule-3 = Aucun pointage ni tâche terminée pendant trois mois. Rien ne se passe tout seul : tu décides.
+ina-rule-6 = Aucun pointage ni tâche terminée pendant un semestre. Rien ne se passe tout seul : tu décides.
+ina-rule-12 = Aucun pointage ni tâche terminée pendant un an. Rien ne se passe tout seul : tu décides.
+ina-after = Inactif après
+ina-after-3 = Trois mois
+ina-after-6 = Un semestre
+ina-after-12 = Un an
+ina-checked = Dernier pointage { $day }
+ina-never-checked = Jamais pointé
+ina-task = Dernière tâche { $day }
+ina-no-task = Aucune tâche terminée
+ina-remove = Retirer leurs titres
+ina-remove-one = Retirer des titres à { $name } ?
+ina-remove-n = { $n ->
+    [one] Retirer des titres à { $n } personne ?
+   *[other] Retirer des titres à { $n } personnes ?
+}
+ina-remove-body = Leurs pouvoirs partent avec les titres. Certificats, étoiles et historique restent. Ils peuvent les récupérer depuis Revenus.
+ina-then = Ensuite : { $titles }
+ina-then-none = Ensuite : un compte sans titre
+ina-remove-do = Retirer
+ina-removed-one = Titres retirés pour { $a }.
+ina-removed-two = Titres retirés pour { $a } et { $b }.
+ina-removed-n = { $n ->
+    [one] Titres retirés pour { $n } personne.
+   *[other] Titres retirés pour { $n } personnes.
+}
+ina-failed = Rien n’a changé. Réessaie. Erreur { $code }
+ina-none = Personne n’est inactif
+ina-none-3 = Tout le monde a pointé ou fini une tâche ces trois derniers mois.
+ina-none-6 = Tout le monde a pointé ou fini une tâche ce semestre.
+ina-none-12 = Tout le monde a pointé ou fini une tâche cette dernière année.
+ina-error = La liste ne s’est pas chargée
+ina-again-lead = Les personnes dont les titres ont été retirés et qui sont revenues. Les titres ne reviennent pas tout seuls.
+ina-again-none = Personne n’est encore revenu
+ina-again-none-body = Quand un inactif pointe ou finit une tâche, il apparaît ici.
+ina-did-checked = A pointé le { $day }
+ina-did-handed = A rendu une tâche le { $day }
+ina-did-task = A fini une tâche le { $day }
+ina-was = Était { $titles }. Titres retirés le { $day }
+ina-give = Rendre les titres
+ina-give-to = Rendre ses titres à { $name }
+ina-powers-too = Les pouvoirs reviennent avec.
+ina-not-now = Pas maintenant
+ina-give-do = Rendre
+ina-given = { $name } est à nouveau { $titles }.
+ina-and = { $a } et { $b }
+ina-col-titles = Titres
+ina-col-checked = Dernier pointage
+ina-col-task = Dernière tâche terminée
+ina-col-was = Titres retirés
+ina-col-removed = Retirés le
+ina-col-back = Retour le
+ina-col-place = Atelier
+
+## P8.04 Présences d’une personne
+pat-of = Présences : { $name }
+pat-year = Cette année
+pat-events = Événements
+pat-n-accepted = Séances où il y avait une place
+pat-n-came = Présences
+pat-n-justified = Absences justifiées
+pat-n-absent = Absences sans prévenir
+pat-n-late = Pointages avec plus de 15 minutes de retard
+pat-came = { $gender ->
+    [female] Venue
+   *[other] Venu
+}
+pat-came-at = { $gender ->
+    [female] Venue, pointée à { $time }
+   *[other] Venu, pointé à { $time }
+}
+pat-justified = { $gender ->
+    [female] Pas venue, justifié
+   *[other] Pas venu, justifié
+}
+pat-justified-why = { $gender ->
+    [female] Pas venue. Justifié : { $reason }
+   *[other] Pas venu. Justifié : { $reason }
+}
+pat-absent = { $gender ->
+    [female] Pas venue, sans prévenir
+   *[other] Pas venu, sans prévenir
+}
+pat-is-justified = Justifié
+pat-not-marked = Les présences n’ont pas été prises
+pat-why = Pourquoi
+pat-none = Pas encore d’événements
+pat-none-body = Chaque atelier et événement où { $name } a une place apparaît ici, avec sa présence.
+pat-error = L’historique ne s’est pas chargé

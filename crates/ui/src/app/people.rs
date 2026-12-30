@@ -2,8 +2,8 @@
 
 use super::powers;
 use super::questions;
-use super::ticket_rules;
 use super::{Nav, Screen};
+use super::{inactive, ticket_rules};
 use crate::screens::give_title::{GiveRequest, GiveState, GiveTitle};
 use crate::screens::people::{CardState, People, PeopleState};
 use crate::screens::person::{PageState, PersonTab};
@@ -271,6 +271,7 @@ pub fn list(
     powers: powers::Section,
     questions: questions::Section,
     ticket_rules: ticket_rules::Section,
+    inactive: inactive::Section,
 ) -> Screen {
     let Nav {
         account, offline, ..
@@ -325,7 +326,9 @@ pub fn list(
                 on_powers=Signal::derive(move || account.powers.with(|p| p.sees("titles")).then_some(open_powers))
                 on_grant=Signal::derive(move || account.powers.with(|p| p.app_admin).then_some(open_grant))
                 on_questions=Signal::derive(move || account.powers.with(|p| p.app_admin).then_some(open_pq))
-                on_ticket_rules=Signal::derive(move || account.powers.with(|p| p.sees("ticket_rules")).then_some(ticket_rules.open)) />
+                on_ticket_rules=Signal::derive(move || account.powers.with(|p| p.sees("ticket_rules")).then_some(ticket_rules.open))
+                on_inactive=Signal::derive(move || inactive.sees.get().then_some(inactive.open))
+                inactive=inactive.ids />
         }
     };
 

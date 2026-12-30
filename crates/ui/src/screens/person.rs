@@ -51,10 +51,16 @@ impl PersonTab {
             Self::Log => "person-tab-log",
         }
     }
-    /// PC shows all six; a phone shows four (132:59783).
+    /// PC shows all six; a phone has no Points and stars (132:59783).
     fn shown(phone: bool) -> &'static [PersonTab] {
         if phone {
-            &[Self::Person, Self::Titles, Self::Powers, Self::Log]
+            &[
+                Self::Person,
+                Self::Titles,
+                Self::Powers,
+                Self::Attendance,
+                Self::Log,
+            ]
         } else {
             &[
                 Self::Person,
@@ -306,6 +312,12 @@ pub fn Person(
     /// Reads the audit log: the Log tab shows.
     #[prop(optional, into)]
     shows_log: Option<Signal<bool>>,
+    /// The Attendance tab's body (P8.04); on a phone a page of its own (301:122707).
+    #[prop(optional, into)]
+    attendance_tab: Option<ViewFn>,
+    /// Holds the people or the attendance power: the tab shows.
+    #[prop(optional, into)]
+    shows_attendance: Option<Signal<bool>>,
     /// "Doesn't want to appear in posts", owned by the caller: switching it on asks why
     /// (174:79936). Without it the switch only shows the saved value.
     #[prop(optional)]
@@ -320,10 +332,14 @@ pub fn Person(
     let ui = expect_context::<Ui>();
     let has_points = points_tab.is_some();
     let has_log = log_tab.is_some();
+    let has_attendance = attendance_tab.is_some();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
     let page = Memo::new(move |_| match state.get() {
         PageState::Ready(p) => Some(*p),
         _ => None,
+    });
+    let alone = Memo::new(move |_| {
+        phone && tab.get() == PersonTab::Attendance && page.with(Option::is_some)
     });
 
     let header = move || {
@@ -376,6 +392,8 @@ pub fn Person(
             .iter()
             .filter(|&&k| {
                 (k != PersonTab::Points || (has_points && shows_points.is_none_or(|s| s.get())))
+                    && (k != PersonTab::Attendance
+                        || (has_attendance && shows_attendance.is_none_or(|s| s.get())))
                     && (k != PersonTab::Log || (has_log && shows_log.is_none_or(|s| s.get())))
             })
             .map(|&k| {
@@ -703,16 +721,20 @@ pub fn Person(
                 Some(v) => v.run().into_any(),
                 None => ().into_any(),
             },
-            // Attendance comes with its phase.
-            _ => ().into_any(),
+            PersonTab::Attendance => match &attendance_tab {
+                Some(v) => v.run().into_any(),
+                None => ().into_any(),
+            },
         },
     }
     };
 
     view! {
-        <div class="person" class:person-phone=phone>
+        <div class="person" class:person-phone=phone class:person-alone=alone>
             <nav class="auth-nav person-nav">
-                <IconButton icon=Icon::Back label=tr("go-back") on_click=on_back />
+                <IconButton icon=Icon::Back label=tr("go-back") on_click=Callback::new(move |()| {
+                    if alone.get_untracked() { tab.set(PersonTab::Person) } else { on_back.run(()) }
+                }) />
             </nav>
             {header}
             {notice.map(|n| n.run())}
@@ -871,6 +893,7 @@ pub fn PersonPreview(state: String) -> impl IntoView {
         "powers" => PersonTab::Powers,
         "points" | "givestar" | "stargiven" | "takeback" => PersonTab::Points,
         "log" | "postslog" | "note" => PersonTab::Log,
+        s if s.starts_with("came") => PersonTab::Attendance,
         _ => PersonTab::Person,
     });
     // P0.49: Figma's three stars and 340 points.
@@ -933,6 +956,38 @@ pub fn PersonPreview(state: String) -> impl IntoView {
             <LogNoteSheet open=note_open start="" busy=Signal::stored(false) on_save=Callback::new(|_| ()) />
         }
     }));
+    // P8.04 Attendance (301:121546), correcting one (301:121797), nothing yet, loading, error.
+    let came_tab = {
+        use crate::screens::person_attendance::{AttendanceState, FixForm, PersonAttendance};
+        let form = FixForm::new();
+        let sample = crate::debug::came_sample(ui.lang.get_untracked());
+        if matches!(state.as_str(), "camefix" | "camenotsaved") {
+            form.start(sample.events.last().expect("a session"));
+            form.justified(match ui.lang.get_untracked() {
+                Lang::En => "Sick, told Yacine the day after",
+                Lang::Fr => "Malade, l’a dit à Yacine le lendemain",
+                Lang::Ar => "مرض، أُعلم ياسين في اليوم التالي",
+            });
+            form.failed
+                .set((state == "camenotsaved").then(|| "D-500".into()));
+        }
+        let st = match state.as_str() {
+            "cameloading" => AttendanceState::Loading,
+            "cameerror" => AttendanceState::Error("D-503".into()),
+            "camenone" => AttendanceState::Ready(Default::default()),
+            _ => AttendanceState::Ready(sample),
+        };
+        ViewFn::from(move || {
+            view! {
+                <PersonAttendance state=Signal::stored(st.clone()) form=form
+                    first=Signal::stored(if ar { "أمينة".to_string() } else { "Amina".to_string() })
+                    gender=Signal::stored(Some("female".to_string())) offline=Signal::stored(false)
+                    this_year=2026 on_fix=Callback::new(|_| ()) on_retry=Callback::new(|_| ())
+                    phone=!use_pc().get_untracked() />
+            }
+        })
+    };
+    let came_tab = StoredValue::new(came_tab);
     // "Doesn't want to appear in posts": the reason (174:79936), not saved (174:80332).
     let posts = RwSignal::new(matches!(state.as_str(), "posts" | "postson" | "postslog"));
     let posts_open = RwSignal::new(state == "posts");
@@ -1001,7 +1056,7 @@ pub fn PersonPreview(state: String) -> impl IntoView {
                 on_close_account=nothing closes=true on_suspend=nothing suspends=true on_give_title=nothing gives_titles=true on_give_powers=nothing
                 on_add_field=nothing on_add_note=nothing on_fill=Callback::new(move |_| fill_open.set(true))
                 points_tab=points_tab.get_value() done=done
-                log_tab=log_tab.get_value() posts=posts admin_error=posts_error />
+                log_tab=log_tab.get_value() attendance_tab=came_tab.get_value() posts=posts admin_error=posts_error />
             {notify}
             {posts_sheet}
             {fill_sheet}

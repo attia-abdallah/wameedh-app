@@ -3723,3 +3723,50 @@ a.row { color: inherit; text-decoration: none; }
   .mee-print { display: block; }
   .mee-print img { display: block; inline-size: 100%; break-after: page; }
 }
+
+/* P8.02 Inactive members (300:31187), P8.03 Active again (300:35622): 28/40 in, 16 between
+   the parts; a person is a tick, 36 initials and four lines 2 apart, 12 above and below. */
+.ina-pc { flex: 1; min-inline-size: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-16); padding: 28px var(--space-40) 0; }
+.ina h1, .ina-lead, .ina .form-message { margin: 0; }
+.ina-lead { color: var(--copy); }
+.ina-rule { display: flex; align-items: center; gap: var(--space-12); }
+.ina-rule .ina-lead { flex: 1; min-inline-size: 0; }
+.ina-rule .field { flex: none; inline-size: 345px; }
+.ina-list { list-style: none; margin: 0; padding: 0; }
+.ina-list > li + li { border-block-start: 1px solid var(--hairline); }
+.ina-person { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) 0; }
+.ina-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; color: var(--copy); overflow-wrap: anywhere; }
+.ina-name { color: var(--ink); }
+.ina-open { inline-size: 100%; border: 0; background: none; font: inherit; text-align: start; cursor: pointer; }
+.ina-open:focus-visible, .pat-event:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-tag); }
+/* What is done with those ticked stays in sight while the list scrolls. */
+.ina-bar { position: sticky; inset-block-end: 0; margin-block-start: auto; display: flex; align-items: center; justify-content: flex-end; gap: var(--space-12); padding: var(--space-12) 0; background: var(--page); border-block-start: 1px solid var(--hairline); color: var(--ink); }
+.ina .ct-page:has(~ .ct-form-bar) { padding-block-end: calc(96px + env(safe-area-inset-bottom)); }
+.ina-leaves { display: flex; flex-direction: column; gap: var(--space-16); }
+.ina-leaves h3, .ina-leaves p, .ina-note { margin: 0; }
+.ina-leaves h3 { color: var(--ink); }
+.ina-leaves p, .ina-note { color: var(--copy); }
+.ina-tick { display: flex; align-items: center; gap: var(--space-8); min-block-size: 48px; color: var(--ink); }
+.ina-tick > span { cursor: pointer; }
+/* P8.04 (301:121546): two columns of 460, 32 apart; each session is its name, how it went
+   and its day at the end. */
+.pat-cols { display: flex; align-items: flex-start; gap: var(--space-32); }
+.pat-year, .pat-events { flex: 0 1 460px; min-inline-size: 0; display: flex; flex-direction: column; gap: var(--space-12); }
+.pat h1, .pat h2, .pat h3 { margin: 0; color: var(--ink); }
+.pat h3 { color: var(--copy); }
+.pat-events ul { list-style: none; margin: 0; padding: 0; }
+.pat-events li + li { border-block-start: 1px solid var(--hairline); }
+.pat-event { display: flex; align-items: flex-start; gap: var(--space-12); box-sizing: border-box; inline-size: 100%; padding: var(--space-12) 0; border: 0; background: none; font: inherit; text-align: start; color: var(--ink); }
+button.pat-event { cursor: pointer; }
+.pat-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.pat-how, .pat-day { color: var(--copy); }
+.pat-missed { color: var(--ink); }
+.pat-day { flex: none; }
+.pat-phone { display: flex; flex-direction: column; gap: var(--space-16); }
+.pat-phone .pat-cols { flex-direction: column; align-items: stretch; gap: var(--space-16); }
+.pat-phone .pat-year, .pat-phone .pat-events { flex: none; }
+/* On a phone it is a page of its own: Back goes to the person. */
+.person-alone > *:not(.person-nav, .person-body) { display: none; }
+.person-tabs-phone { overflow-x: auto; margin-inline: calc(-1 * var(--space-16)); padding: 1px var(--space-16); }
+.person-tabs-phone .person-tab { flex: none; }
+@media (max-width: 1100px) { .pat-cols { flex-direction: column; } .pat-year, .pat-events { flex: none; inline-size: min(460px, 100%); } }

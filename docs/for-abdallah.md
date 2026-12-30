@@ -27,6 +27,9 @@ Everything that waits for you, everything you asked for, and every decision take
 | Certificate numbers follow each other (W-2026-0142, then 0143): someone can go through them on the check page and read names and student IDs | kept, since you said the student ID isn't private. If you mind: a few random letters at the end of the number. Better decided before the first one is confirmed | |
 | Feedback: the answers show who wrote them ("By person", as drawn). Should members be told so on the form? | not said on the form, as in Figma | |
 | Feedback: someone skips. Asked again later? | no, never for that workshop | |
+| Inactive members: who can never be listed? | the board, the chairman, teachers and whoever has every power: those titles change with the handover, or nobody expects them to check in | |
+| Inactive members: does coming to a meeting count as being active? | no, only a check-in or a task done, as drawn | |
+| Attendance: what is late? | checked in more than 15 minutes after the session's start. Figma says "after 18:15", which fits only a session at 18:00 | |
 | Certificates to confirm: who is ticked at first? | whoever came at least once and missed nothing without a reason, everyone of the team, and whoever was added by hand. Nobody is ticked in Held | |
 | Someone added without an account | they get no message: the app asks you to download the PDF and send it. Emailing it from the app can come later | |
 | Media's "Specific people": also pick a title, as in Contacts? | not built | |
@@ -238,6 +241,24 @@ You, 30 Dec: "whatever u build put it in log for abdallah so i check the work do
 
 **8. Side panels close**
 1. Logistics, press an item; Tickets, press one; a hand-in, press one. Each has a cross in its corner.
+
+**9. Tickets: what was left out**
+1. Tasks and tickets, a new ticket: the text has bold, lists, links and tables, like a session's text.
+2. Open a ticket, the + beside the reply: "An album" now sits with picture and file. Pick one, send: whoever may see the album opens it from the reply.
+3. Add people, in a ticket or a meeting: under each name found, their title in the club instead of the username.
+
+**10. Inactive members** (P8.02, P8.03)
+1. People, scroll under the list: **Inactive members**, above Titles. (On a phone the same row.) It lists whoever has a title, and had no check-in and no task done for one semester.
+2. On a PC, "Inactive after" changes it: three months, one semester, one year.
+3. Tick somebody, "Remove their titles": the window says where each one ends up. Untick a title they should keep. **Cancel**, or Remove and then press Undo in the green line: everything is back, with its first date.
+4. Tick two people, "Send a notification": it goes to both.
+5. **Active again**: whoever lost their titles that way and came back. "Give titles back" gives them, and they get a note.
+6. Export, on a PC: the PDF and the CSV of the list you are on.
+7. People's filter "Inactive" now finds these people too (before, only closed accounts).
+
+**11. Attendance of one person** (P8.04)
+1. People, a person, **Attendance**: this year's count, and every session they had a place in, the latest first.
+2. Press a session they missed: "Didn't come, no word" or "Justified", and why. Only whoever may change attendance can press it.
 
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.
