@@ -266,7 +266,7 @@ pub fn Meetings(
             {move || {
                 let shown = old.get();
                 if shown.is_empty() {
-                    return view! { <p class="t-body mee-none" role="status">{tr("tg-none")}</p> }.into_any();
+                    return view! { <p class="t-body mee-none" role="status">{tr("mee-no-match")}</p> }.into_any();
                 }
                 by_month(shown).into_iter().map(|m| view! {
                     <section class="mee-month">

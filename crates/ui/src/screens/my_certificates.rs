@@ -450,6 +450,8 @@ pub fn MyCertificatesPreview(state: String) -> impl IntoView {
                         v.insert("change".into(), json!("More time on the lab boards, less on slides. The STM32 session was the best."));
                     }),
                 }
+                // The fields read the answers when they are drawn.
+                f.answers.round.update(|r| *r += 1);
                 f.sending.set(how == "sending");
                 f.unsent.set((how == "unsent").then(|| "D-500".into()));
             },
