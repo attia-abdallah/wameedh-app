@@ -796,7 +796,7 @@ pub fn GiveTitle(
     }
 }
 
-/// The debug page `#give-<step>`: person, titles, powers, where, where-one, review, review-one, giving, error,
+/// The debug page `#give-<step>`: person, titles, powers, where, whereone, review, reviewone, giving, error,
 /// done; Figma's Amina Belkacem and Media team (134:19832 to 134:21745).
 #[cfg(debug_assertions)]
 #[component]
@@ -842,7 +842,7 @@ pub fn GiveTitlePreview(state: String) -> impl IntoView {
         "person" => (1, GiveState::Idle),
         "titles" => (2, GiveState::Idle),
         "powers" => (3, GiveState::Idle),
-        "where" | "where-one" => (4, GiveState::Idle),
+        "where" | "whereone" => (4, GiveState::Idle),
         "giving" => (5, GiveState::Giving),
         "error" => (5, GiveState::Failed("D-500".into())),
         "done" => (5, GiveState::Done),
@@ -854,7 +854,7 @@ pub fn GiveTitlePreview(state: String) -> impl IntoView {
     let titles = StoredValue::new(titles);
     let catalogue = StoredValue::new(catalogue);
     let nothing = Callback::new(|_| ());
-    let one = matches!(state.as_str(), "where-one" | "review-one");
+    let one = matches!(state.as_str(), "whereone" | "reviewone");
     let give = StoredValue::new(give);
     let start = StoredValue::new(start);
     let ticked = StoredValue::new(ticked);

@@ -8,6 +8,8 @@ use crate::screens::person::{PageState, Person as PersonPage, PersonTab};
 use crate::screens::person_attendance::{AttendanceState, Fix, FixForm, PersonAttendance};
 use crate::screens::person_log::{LogNoteSheet, LogState, PersonLog, PostsReasonSheet};
 use crate::screens::stars::{GiveStarSheet, PointsAndStars, StarsState, TakeBackSheet};
+use crate::screens::ticket_files::Files;
+use crate::shared::task_files;
 use leptos::prelude::*;
 
 /// What the other sections use of it.
@@ -634,6 +636,12 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
     let fill_open = RwSignal::new(false);
     let fill_key = RwSignal::new(None::<String>);
     let fill_busy = RwSignal::new(false);
+    let fill_files = Files::new();
+    task_files::sweep(account, fill_files.loose);
+    let send_file = task_files::sender(account);
+    let open_file = Callback::new(move |id: String| {
+        task_files::open(account, id, move |code| posts_error.set(Some(code)));
+    });
     let fill_field = Signal::derive(move || {
         let k = fill_key.get()?;
         person_state.with(|st| match st {
@@ -711,7 +719,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
                 busy=star_busy on_take_back=take_back_star />
             <LogNoteSheet open=note_open start=note_start busy=note_busy on_save=save_note />
             <crate::screens::fill_field::FillFieldSheet open=fill_open field=fill_field name=person_name
-                busy=fill_busy on_save=save_fill />
+                busy=fill_busy files=fill_files on_send=send_file on_open=open_file on_save=save_fill />
             <PostsReasonSheet open=posts_open first=posts_first busy=posts_busy
                 on_save=Callback::new(move |why: String| save_posts(true, why))
                 on_cancel=Callback::new(move |_| posts_on.set(posts_saved.get_untracked())) />

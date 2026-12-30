@@ -3,15 +3,12 @@
 //! device keeps to show offline.
 
 use super::{Nav, Route, Screen, finder};
-use crate::screens::contact_form::Sent;
 use crate::screens::ticket::{Acts as TicketActs, Talk, Ticket, TicketState};
-use crate::screens::ticket_files::{Files, One};
 use crate::screens::ticket_form::{ATime, Form, Known, TicketForm};
 use crate::screens::tickets_list::{Acts, ClubState, ListsState, Look, Tickets};
-use crate::screens::video::save_original;
-use crate::shared::drive::send_percent;
 use crate::shared::kept::{kept, shown_or_kept, time_now};
 use crate::shared::load::Load;
+use crate::shared::task_files;
 use leptos::prelude::*;
 use wameedh_core::ErrorCode;
 use wameedh_core::date::Day;
@@ -193,73 +190,11 @@ pub fn start(nav: Nav, today: Day) -> Section {
     });
 
     // Files -----------------------------------------------------------------
-    let tidy = move |ids: Vec<String>| {
-        leptos::task::spawn_local(async move {
-            if let Ok((supa, s)) = account.server() {
-                // What stays behind goes with the next that is sent.
-                let _ = supa.tidy_task_files(&s, &ids).await;
-            }
-        });
-    };
-    let sweep = move |loose: RwSignal<Vec<String>>| {
-        Effect::new(move |_| {
-            let ids = loose.get();
-            if !ids.is_empty() {
-                loose.set(Vec::new());
-                tidy(ids);
-            }
-        });
-    };
-    sweep(talk.files.loose);
-    sweep(form.loose);
-    let send_file = Callback::new(move |(files, o, file): (Files, One, web_sys::File)| {
-        leptos::task::spawn_local(async move {
-            let on_way = async {
-                let (supa, s) = account.server().map_err(|c| c.as_str().to_string())?;
-                let say = |c: ErrorCode| c.as_str().to_string();
-                let kind = match file.type_() {
-                    k if k.is_empty() => "application/octet-stream".to_string(),
-                    k => k,
-                };
-                let url = supa
-                    .task_file_link(&s, &file.name(), &kind, file.size() as u64)
-                    .await
-                    .map_err(say)?;
-                let progress = move |p| {
-                    if files.has(o) {
-                        o.sent.update(|s| s.going = Some(p));
-                    }
-                };
-                let id = send_percent(&url, &file, progress).await?;
-                supa.finish_task_file(&s, &id).await.map_err(say)
-            };
-            let got: Result<String, String> = on_way.await;
-            if !files.has(o) {
-                if let Ok(id) = got {
-                    tidy(vec![id]);
-                }
-                return;
-            }
-            o.sent.update(|s: &mut Sent| {
-                s.going = None;
-                match got {
-                    Ok(id) => s.id = Some(id),
-                    Err(code) => s.failed = Some(code),
-                }
-            });
-        });
-    });
+    task_files::sweep(account, talk.files.loose);
+    task_files::sweep(account, form.loose);
+    let send_file = task_files::sender(account);
     let open_file = Callback::new(move |f: TaskFile| {
-        leptos::task::spawn_local(async move {
-            let got = match account.server() {
-                Ok((supa, s)) => supa.task_file(&s, &f.id).await,
-                Err(code) => Err(code),
-            };
-            match got {
-                Ok(url) => save_original(&url),
-                Err(code) => talk.act_failed.set(Some(code.as_str().into())),
-            }
-        });
+        task_files::open(account, f.id, move |code| talk.act_failed.set(Some(code)));
     });
 
     // What is done in the ticket open -----------------------------------------
@@ -338,7 +273,7 @@ pub fn start(nav: Nav, today: Day) -> Section {
                 // Already gone is what was wanted.
                 _ => {
                     // Its files go to the trash with it.
-                    tidy(Vec::new());
+                    task_files::tidy(account, Vec::new());
                     talk.delete_open.set(false);
                     look.picked.set(None);
                     load();

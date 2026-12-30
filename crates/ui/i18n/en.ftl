@@ -1116,6 +1116,8 @@ posts-set-by-media = Set by { $who } from Media
 posts-not-saved = It didn’t save. Try again. Error { $code }
 # P0.31 fill a field (747:487)
 fill-title = { $field } for { $name }
+fill-other-file = Choose another
+fill-open-file = Open it
 audit-what-star_given = Gave { $person } a star
 audit-what-star_taken_back = Took back a star from { $person }
 audit-what-posts_on = Marked { $person } as not wanting to appear in posts

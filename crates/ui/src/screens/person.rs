@@ -223,6 +223,9 @@ fn admin_rows(lang: Lang, p: &PersonPage) -> Vec<(String, String, String)> {
                     .find(|o| o.value == raw)
                     .map(|o| o.words.get(tag).to_string())
                     .unwrap_or_default(),
+                "file" => crate::screens::fill_field::file_of(f)
+                    .map(|f| f.name)
+                    .unwrap_or_default(),
                 "month" => Day::parse(&format!("{raw}-01"))
                     .map(|d| d.month_year(lang))
                     .unwrap_or_default(),
@@ -1034,12 +1037,23 @@ pub fn PersonPreview(state: String) -> impl IntoView {
         PageState::Ready(p) => p.admin.iter().find(|f| f.key == "gender").cloned(),
         _ => None,
     };
+    // Or a field that takes a file, with one and without.
+    let gender = if state.starts_with("fill") && state != "fill" {
+        serde_json::from_value(serde_json::json!({
+            "key": "form", "kind": "file", "label": { "en": "Signed form", "fr": "Formulaire signé", "ar": "الاستمارة الموقّعة" },
+            "value": (state == "fillfile").then(|| serde_json::json!({ "id": "f1", "name": "signed-form.pdf", "mime": "application/pdf", "size": 180_000 })),
+        }))
+        .ok()
+    } else {
+        gender
+    };
     let gender = StoredValue::new(gender);
-    let fill_open = RwSignal::new(state == "fill");
+    let fill_open = RwSignal::new(matches!(state.as_str(), "fill" | "fillfile" | "fillnofile"));
     let fill_sheet = move || {
         view! {
             <crate::screens::fill_field::FillFieldSheet open=fill_open field=Signal::stored(gender.get_value())
-                name=Signal::stored(name.to_string()) busy=Signal::stored(false) on_save=Callback::new(|_| ()) />
+                name=Signal::stored(name.to_string()) busy=Signal::stored(false) files=crate::screens::ticket_files::Files::new()
+                on_send=Callback::new(|_| ()) on_open=Callback::new(|_| ()) on_save=Callback::new(|_| ()) />
         }
     };
     let pstate = StoredValue::new(pstate);

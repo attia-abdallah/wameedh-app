@@ -3881,3 +3881,10 @@ button.bdg-tile { cursor: pointer; }
 .bdg .ct-page:has(~ .ct-form-bar) { padding-block-end: calc(96px + env(safe-area-inset-bottom)); }
 @media (prefers-reduced-motion: reduce) { .bdg-card { transition: none; } }
 @media (max-width: 839px) { .sheet:has(.past-checks) .sheet-actions > .btn-destructive { flex: 1 0 100%; } }
+
+/* P0.31 fill a field (747:487): several choices, yes or no, a file. */
+.fill-picks { display: flex; flex-direction: column; gap: var(--space-8); }
+.fill-picks-label { color: var(--ink); }
+.fill-pick { display: flex; align-items: center; gap: var(--space-12); color: var(--ink); }
+.fill-switch { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); color: var(--ink); }
+.fill-file { display: flex; flex-wrap: wrap; gap: var(--space-8); }

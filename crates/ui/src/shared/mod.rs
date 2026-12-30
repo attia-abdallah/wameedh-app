@@ -11,6 +11,7 @@
 //! - `leaving`: a window that asks before it closes, once something in it was changed.
 //! - `own_field`: a field somebody adds: its kind, its value, and the button that adds one.
 //! - `push`: this browser's notifications, and the system's in the Windows and Linux apps.
+//! - `task_files`: the files of tickets, meetings and the fields admins fill in.
 //! - `sheet`: a CSV, an Excel sheet or a .zip, read on the device.
 
 pub mod camera;
@@ -23,4 +24,5 @@ pub mod names;
 pub mod own_field;
 pub mod push;
 pub mod sheet;
+pub mod task_files;
 pub mod undo;

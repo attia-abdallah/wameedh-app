@@ -1113,6 +1113,8 @@ posts-set-by-media = Activé par { $who } du Média
 posts-not-saved = Pas enregistré. Réessaie. Erreur { $code }
 # P0.31 fill a field (747:487)
 fill-title = { $field } de { $name }
+fill-other-file = En choisir un autre
+fill-open-file = L’ouvrir
 audit-what-star_given = A donné une étoile à { $person }
 audit-what-star_taken_back = A repris une étoile à { $person }
 audit-what-posts_on = A noté que { $person } ne veut pas apparaître dans les publications
