@@ -197,7 +197,8 @@ pub fn MyCertificates(
         let id = c.id.clone();
         let link = share(c.code.clone());
         let about = {
-            let about = c.now.about.clone();
+            // A name in another alphabet keeps its own order inside the page's line.
+            let about = format!("\u{2068}{}\u{2069}", c.now.about);
             let when = c.now.month.clone();
             move || {
                 let lang = ui.lang.get();
@@ -214,7 +215,7 @@ pub fn MyCertificates(
                     <IconButton icon=Icon::Back label=tr("go-back") on_click=Callback::new(move |_| look.reveal.set(None)) />
                 </div>
                 <div class="ct-page">
-                    <p class="mc-month t-label-regular" dir="auto">{about}</p>
+                    <p class="mc-month t-label-regular">{about}</p>
                     <h1 class="t-large-title">{tr("mc-yours")}</h1>
                     {notes(&c)}
                     {paper(&c)}

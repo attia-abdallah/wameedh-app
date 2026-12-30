@@ -9,21 +9,18 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 **How to go on:** never stop just to wait for GitHub or a release (`CLAUDE.md`, "How the work goes", 2; handbook, "While something runs").
 
 **Everything left before that point, in order** (30 Dec, the screen map against the ledger; `CLAUDE.md`'s order: finish 4, then 7, 3, 8, then what is left of 2 and 9):
-1. The certificate reveal (P4.05), below.
-2. What the check page shows (P4.08), a certificate for a whole team, the parts written in Create, the four powers.
-3. Feedback (P4.11, P4.12) and its form before the reveal.
+1. What the check page shows (P4.08), a certificate for a whole team, the parts written in Create, the four powers.
+2. Feedback (P4.11, P4.12) and its form before the reveal.
 4. Meetings (P7.14; its database is in `docs/drafts/`), then what tickets left out.
 5. Phase 8: badges and stars (P8.01), inactive and active again (P8.02, P8.03), the reliability record (P8.04), the year recap (P8.05, P8.06, P8.09, P8.11), Alumni's page (P8.08).
-6. Telegram: linking (P2.16) and groups (P2.21); the notifications' Android side (P2.15).
-7. The additions still to draw in Figma, French and Frostlight once per phase.
+5. Telegram: linking (P2.16) and groups (P2.21); the notifications' Android side (P2.15).
+6. The additions still to draw in Figma, French and Frostlight once per phase.
 
 **0. The real database updates itself** after each release since 30 Dec (abdallah's yes; handbook, "Database updates"). Nothing to do by hand any more; go-live prints its one line.
 
 **1. abdallah tests** what went live on 29 and 30 Dec: tickets, a workshop's tasks and the learning space. Their remarks first. Only `main` is left, on GitHub and on this PC.
 
-**2. The certificate reveal (P4.05): being built** in `.claude/worktrees/certificate-reveal`, branch `certificate-reveal`: the light once, then the certificate, the first time its person opens it. Written: the database (`20270126090000_certificate_reveal.sql`, tests in `167_certificates`), the screen (`screens/certificate_reveal.rs`, `screens/my_certificates.rs`), `#mc-flash`, `#mc-reveal`. Left: its checks, the comparison with Figma, going live. The feedback form before it comes with Feedback (P4.11, P4.12).
-
-**3. Then certificates again:** decided and not in the database yet: a certificate for a whole team with its members on the check page (R45, R47), the parts the check page shows, written in Create (R47), the four separate powers Create, Edit, Confirm, Design (R46; today one power, `certificates`, covers the first three), an image zone needing the designs power on the server too. Seeing them by workshop or event is there already, in the list's menu (abdallah, 30 Dec); one list of places for every kind waits for phase 6 (`docs/for-abdallah.md`).
+**2. Certificates again:** decided and not in the database yet: a certificate for a whole team with its members on the check page (R45, R47), the parts the check page shows, written in Create (R47), the four separate powers Create, Edit, Confirm, Design (R46; today one power, `certificates`, covers the first three), an image zone needing the designs power on the server too. Seeing them by workshop or event is there already, in the list's menu (abdallah, 30 Dec); one list of places for every kind waits for phase 6 (`docs/for-abdallah.md`).
 
 ## Merged and live
 - Phase 0, and phase 1 except the leftovers below.
@@ -51,12 +48,13 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 - Club tickets and tasks (P7.01, P7.02, P7.03, P7.12, P7.13): the list, a ticket and its conversation, the form with its parts, Club tickets, who can open tickets to whom. Live since 29 Dec. Left out: formatted text in a ticket (the editor exists now), an album in a reply, titles beside people found; seven additions to draw in Figma (`docs/handover-phase-7.md`).
 - A workshop's tasks, hand-ins and the learning space (P3.01 to P3.07): the space with its trace, a task and handing in, a team's job, the organisers' tasks and their editor, checking and reopening, a mentor's team and sign-off. Live since 30 Dec. Never tried: a real file handed in on the real Drive, a real phone's camera. Eight additions to draw in Figma (`docs/handover-phase-3.md`).
 - Certificates, second part (P4.03, P4.09, P4.10): Fit the name, Edit this certificate, every certificate in one list with the designs beside it, Create. A close button on every side panel, and an empty click closes it: the click test checks both on every page. Live since 30 Dec.
+- The certificate reveal (P4.05): the light once, then the certificate, the first time its person opens it. Live since 30 Dec. The feedback form before it comes with Feedback.
 - The faster release: it takes the web build and the server functions that were tested (27 minutes before, under 1 now). Live since 30 Dec.
 
 ## Being built now
-The certificate reveal (above). **Written and not live**, in `docs/drafts/` (its README says what it needs): meetings (P7.14), only its database.
+What the check page shows and the rest of point 2 above. **Written and not live**, in `docs/drafts/` (its README says what it needs): meetings (P7.14), only its database.
 
-New migrations: a date after the last one (`20270126090000`, in the reveal's branch). Database tests used: up to 168.
+New migrations: a date after the last one (`20270126090000`). Database tests used: up to 168.
 
 ## Half done
 - **How code reaches the app since 25 Dec:** `test/next` first (every check and the full click test, on GitHub), then the same commit to `main`, then its migrations (by themselves), then `python tools/update-desktop.py` (the Windows icon abdallah opens keeps a build of its own; this gives it the live one). Rules in `CLAUDE.md`, "When each check runs".
