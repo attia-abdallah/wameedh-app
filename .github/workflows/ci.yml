@@ -162,6 +162,7 @@ jobs:
           rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android i686-linux-android
           mkdir -p crates/ui/dist && echo '<!doctype html>' > crates/ui/dist/index.html
           cargo tauri android init --ci
+          sudo apt-get install -y -q python3-pil
           python3 tools/android-icons.py src-tauri/gen/android
           python3 tools/android-camera.py src-tauri/gen/android
           python3 tools/android-notes.py src-tauri/gen/android
