@@ -2640,7 +2640,7 @@ apl-selected = { $n ->
    *[other] { $n } sélectionnées
 }
 apl-accept = Accepter
-apl-accept-n = En accepter { $n }
+apl-accept-n = Accepter { $n }
 apl-waiting = Liste d’attente
 apl-decline = Refuser
 apl-over = En accepter { $n } fait { $total } pour { $seats } places.

@@ -1082,5 +1082,5 @@ Started 24 Dec with P8.10, which phase 5 needed. The other rows are listed when 
 | P2.14 Inbox | loading; error | phone, pc | 142:51730, 142:51829 / 142:51987, 142:52157 | yes | 25 Dec: `#inbox-loading`, `-error` |
 | P2.14 Inbox | offline | phone | 142:51910 | yes | 25 Dec: `#inbox-offline` |
 | P2.14 Inbox | every kind the app writes; older notes, on their way, not loaded; signed out | phone, pc | not drawn | yes | 25 Dec: `#inbox-kinds`, `-olderloading`, `-olderfailed`, `-visitor`. 50 notes at a time |
-| P2.01 to P2.15 | French, once for the phase | phone, pc | the French frames | yes | 30 Dec: every address, PC and phone: two menus cut ("Annuler ce qui est n…", "Scanner avec la ca…") now whole; the scanner's arrow in place; an error in Activity no longer touches its button |
-| P2.01 to P2.15 | Frostlight, once for the phase | phone, pc | the Frostlight frames | yes | 30 Dec: every address photographed, 80 pages on PC looked at, nothing to change |
+| P2.01 to P2.19 | French, once for the phase | phone, pc | the French frames | yes | 30 Dec: every address, PC and phone: two menus cut ("Annuler ce qui est n…", "Scanner avec la ca…") now whole; the scanner's arrow in place; an error in Activity no longer touches its button; "Accepter 6" no longer leaves the phone when several are selected |
+| P2.01 to P2.19 | Frostlight, once for the phase | phone, pc | the Frostlight frames | yes | 30 Dec: every address photographed, 80 pages on PC looked at, nothing to change |

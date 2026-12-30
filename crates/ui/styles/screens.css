@@ -2579,6 +2579,8 @@ button.lg-line:active { background: var(--raised); }
 .apl .ct-page:has(.apl-bar) { padding-block-end: calc(96px + env(safe-area-inset-bottom)); }
 .apl-bar { display: flex; gap: var(--space-12); }
 .apl-bar .btn { inline-size: auto; }
+/* French is longer: "Refuser", "Liste d’attente", "Accepter 24" and its spinner stay on the screen. */
+:lang(fr) .apl-bar .btn { padding-inline: 14px; }
 .apl-bar .btn:only-child { inline-size: 100%; }
 .apl-top-end { margin-inline-start: auto; display: flex; align-items: center; gap: var(--space-8); }
 .apl-view { color: var(--ink); }
