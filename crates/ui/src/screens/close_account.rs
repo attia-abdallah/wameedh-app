@@ -27,10 +27,7 @@ pub enum CloseState {
 }
 
 fn first_name(full: &str) -> String {
-    full.split_whitespace()
-        .next()
-        .unwrap_or_default()
-        .to_string()
+    crate::shared::names::first_name(full).to_string()
 }
 
 #[component]

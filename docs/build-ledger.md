@@ -909,6 +909,16 @@ Started 24 Dec with P8.10, which phase 5 needed. The other rows are listed when 
 | P8.03 Active again | full, giving back, given, nobody | phone, pc | 300:37701, 37740 / 300:35622, 36078, 36555, 37005 | yes | 30 Dec: `#inactive-again`, `-give`, `-given`, `-againempty`; on a phone the row opens the sheet |
 | P8.04 Attendance of one person | full, correcting, not saved, nothing yet | phone, pc | 301:122707, 122775 / 301:121546, 121797, 122066, 122275, 122500 | yes | 30 Dec: `#person-came`, `-camefix`, `-camenotsaved`, `-camenone`, `-cameloading`, `-cameerror`. “Checked in more than 15 minutes late” says what late means; a session whose attendance wasn’t taken says so (to draw) |
 | P8.04 Attendance of one person | Arabic | phone | 302:43773 | yes | 30 Dec: `#person-came-ar-phone`, `-camefix-ar-phone` |
+| P8.01 Badges and stars | a member’s: full, a badge, one without a text, one to get | phone, pc | 316:52038, 52102, 52157, 52212 | yes | 30 Dec: `#my-badges-full`, `-one`, `-plain`, `-some`, `-ahead`; the page stays whole behind the sheet. On a team and Builder come with phase 6 |
+| P8.01 Badges and stars | a member’s: none yet, loading, didn’t load, offline | phone, pc | 316:52277, 52339, 52391 | yes | 30 Dec: `#my-badges-empty`, `-loading`, `-error`, `-offline` |
+| P8.01 Badges and stars | the note of a new badge | phone | 316:52366 | yes | 30 Dec: `#inbox-kinds` |
+| P8.01 Badges and stars | the list, a new badge, by hand, too big, no name, saving, not saved | pc | 316:52445, 52955, 53476, 53997, 54472, 54947, 55472, 55994 | yes | 30 Dec: `#badges-full`, `-new`, `-edit`, `-two`, `-hand`, `-toobig`, `-noname`, `-saving`, `-notsaved`. The way back on PC is to draw in Figma, as on Inactive members |
+| P8.01 Badges and stars | give a badge | pc | 316:56522 | yes | 30 Dec: `#badges-give`; who has it, with a way to take it back: `-holders`, not drawn |
+| P8.01 Badges and stars | to confirm, three selected, confirmed, nothing | pc | 316:57063, 57563, 58074, 58553 | yes | 30 Dec: `#badges-waiting`, `-picked`, `-confirmed`, `-none` |
+| P8.01 Badges and stars | star rules, stars to give, given, none | pc | 316:59002, 59469, 59939, 60402 | yes | 30 Dec: `#badges-rules`, `-every`, `-points`, `-addrule`, `-decide`, `-due`, `-stargiven`, `-duenone` |
+| P8.01 Badges and stars | the whole admin side on a phone | phone | not drawn | yes | 30 Dec: the same addresses with `-phone`; Not now and Confirm go under the name, the chosen tab comes into view. To draw in Figma |
+| P8.01 Badges and stars | on the public profile | phone, pc | 316:60851 | yes | 30 Dec: `#pp-badges` |
+| P8.01 Badges and stars | Arabic | phone, pc | 316:61357 to 316:67238 | yes | 30 Dec: `#badges-full-ar`, `#my-badges-full-ar`, every sheet on a phone |
 
 ## Phase 9. Logistics (Figma page 76:202)
 

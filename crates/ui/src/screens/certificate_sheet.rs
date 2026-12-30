@@ -36,7 +36,7 @@ pub fn month_words(month: &str) -> String {
 impl Words {
     /// The fields of a text as this person's words; what isn't a field stays.
     pub fn fill(&self, text: &str) -> String {
-        let first = self.name.split(' ').next().unwrap_or_default();
+        let first = crate::shared::names::first_name(&self.name);
         [
             ("{name}", self.name.as_str()),
             ("{first name}", first),

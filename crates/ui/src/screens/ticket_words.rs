@@ -23,7 +23,7 @@ pub fn args<const N: usize>(
 
 /// "Yasmine Kaci" is "Yasmine" in a conversation.
 pub fn first_name(name: &str) -> String {
-    name.split_whitespace().next().unwrap_or(name).to_string()
+    crate::shared::names::first_name(name).to_string()
 }
 
 /// The key of a title the app comes with, unless the app admin renamed it.

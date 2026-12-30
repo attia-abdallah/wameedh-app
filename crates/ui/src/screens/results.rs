@@ -127,7 +127,7 @@ pub fn kept_fields(words: &str) -> String {
 }
 
 fn first_name(name: &str) -> &str {
-    name.split_whitespace().next().unwrap_or(name)
+    crate::shared::names::first_name(name)
 }
 
 /// The fields filled in for one person, as the database does it.

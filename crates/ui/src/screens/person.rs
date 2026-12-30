@@ -681,7 +681,7 @@ pub fn Person(
             a.set("code", code);
             let lang = ui.lang.get();
             let body = t(lang, "person-error-body", Some(&a));
-            let first = known.get().0.split_whitespace().next().unwrap_or_default().to_string();
+            let first = crate::shared::names::first_name(&known.get().0).to_string();
             let mut n = FluentArgs::new();
             n.set("name", first);
             let title = t(lang, "person-error", Some(&n));

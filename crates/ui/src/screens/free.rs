@@ -208,10 +208,10 @@ fn why(lang: Lang, b: &Busy) -> String {
 
 /// "Lina": the first word of a name, unless another of them has the same.
 fn short_name<'a>(name: &'a str, all: &[&str]) -> &'a str {
-    let first = name.split_whitespace().next().unwrap_or(name);
+    let first = crate::shared::names::first_name(name);
     let same = all
         .iter()
-        .filter(|n| n.split_whitespace().next() == Some(first))
+        .filter(|n| crate::shared::names::first_name(n) == first)
         .count();
     if same > 1 { name } else { first }
 }

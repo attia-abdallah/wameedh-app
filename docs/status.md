@@ -10,9 +10,9 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 
 **Everything left before that point, in order** (30 Dec, the screen map against the ledger; `CLAUDE.md`'s order: finish 4, then 7, 3, 8, then what is left of 2 and 9):
 1. Feedback (P4.11, P4.12) and its form before the reveal: live since 30 Dec (146f6df).
-2. Meetings (P7.14): built, released on 30 Dec with what tickets left out (live once it is on `main`). Left out: "A question for everyone" in Add to it, and pictures inside the text (they go through "Picture or GIF").
-3. What tickets left out: released with Meetings.
-4. Phase 8: inactive and active again (P8.02, P8.03) and the reliability record (P8.04) built, branch `inactive`, on top of `ticket-text`. Then badges and stars (P8.01), the year recap (P8.05, P8.06, P8.09, P8.11), Alumni's page (P8.08).
+2. Meetings (P7.14): live since 30 Dec (e862706), with what tickets left out. Left out: "A question for everyone" in Add to it, and pictures inside the text (they go through "Picture or GIF").
+3. What tickets left out: live since 30 Dec.
+4. Phase 8: inactive and active again (P8.02, P8.03) and the reliability record (P8.04) released on 30 Dec, then badges and stars (P8.01; live once on `main`). The year recap (P8.05, P8.06, P8.09, P8.11) is being written, branch `recap`, its database part tested. Then Alumni's page (P8.08).
 5. Telegram: linking (P2.16) and groups (P2.21); the notifications' Android side (P2.15).
 6. The additions still to draw in Figma, French and Frostlight once per phase.
 

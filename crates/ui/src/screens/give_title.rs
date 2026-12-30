@@ -75,10 +75,7 @@ pub fn mandate_years(year: i32, month: u32) -> String {
 const SEP: &str = ". ";
 
 fn first_name(full: &str) -> String {
-    full.split_whitespace()
-        .next()
-        .unwrap_or_default()
-        .to_string()
+    crate::shared::names::first_name(full).to_string()
 }
 
 #[component]

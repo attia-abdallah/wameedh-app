@@ -3773,7 +3773,8 @@ button.pat-event { cursor: pointer; }
 /* P8.01 Badges and stars (316:52445): rows of 67 with a round 40 mark, a hairline between. */
 .bdg-pc { flex: 1; min-inline-size: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-16); padding: 28px var(--space-40) var(--space-40); overflow: auto; }
 .bdg h1, .bdg h2, .bdg .form-message, .bdg-lead, .bdg-says, .bdg-small, .bdg-have { margin: 0; }
-.bdg-lead, .bdg-says { color: var(--copy); }
+.bdg-lead { color: var(--copy); }
+.bdg-says { color: var(--ink); }
 .bdg-small, .bdg-count, .bdg .bdg-part h2 { color: var(--copy); }
 .bdg-body, .bdg-form, .bdg-part, .bdg-narrow { display: flex; flex-direction: column; gap: var(--space-16); }
 .bdg-list { list-style: none; margin: 0; padding: 0; }
@@ -3825,5 +3826,7 @@ button.bdg-tile { cursor: pointer; }
 .ct-phone .bdg-condition .icon-btn { align-self: flex-end; }
 .ct-phone .bdg-image { flex-wrap: wrap; }
 .ct-phone .bdg-end { flex-wrap: wrap; }
+/* A phone has no room for both buttons beside a name: they go under it, at the end. */
+.ct-phone .bdg-acts { flex-basis: 100%; justify-content: flex-end; }
 .bdg .ct-page:has(~ .ct-form-bar) { padding-block-end: calc(96px + env(safe-area-inset-bottom)); }
 @media (prefers-reduced-motion: reduce) { .bdg-card { transition: none; } }
