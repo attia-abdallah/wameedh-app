@@ -73,6 +73,7 @@ Never end the turn only to wait: the rule is in `CLAUDE.md`, "How the work goes"
 - **A change of styles only is tried without compiling:** copy a debug site of `target/sites/`, take the `integrity` attributes out of its `index.html`, copy `crates/ui/styles/*.css` over its files of the same name, and photograph that.
 - **A test's exit code through `| tail` is `tail`'s own:** write the output to a file and print `$?`, or three failed tests look passed (30 Dec).
 - **In Figma, look at `parent` after drawing:** six frames of 17 and 21 Dec had landed on the Cover page, at the place meant for them in their section (moved 30 Dec).
+- **A debug address can show a page nobody can open:** `#person-points-phone` draws a tab the phone doesn't have. Before fixing a page, check how somebody gets to it, and look for the note in the code that says why it is hidden (30 Dec).
 - **Figma's fonts sometimes don't load for many minutes** ("could not be loaded", though the weight is listed): load only the weights of the texts being changed, retry a few times, then do something else and come back. A failed script changes nothing.
 - Arabic text that is laid out again in Figma (width, wrapping) loses its Latin letters and some digits in the picture when only its Arabic font was loaded: load IBM Plex Sans too, and add then remove a space at its end (30 Dec).
 - Changing several texts inside one Figma instance: look each text up again after every change, the ones found before are stale. An Arabic label in a field needs its row and its text at FILL, aligned right (30 Dec).
