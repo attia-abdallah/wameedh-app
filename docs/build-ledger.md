@@ -930,6 +930,8 @@ Started 24 Dec with P8.10, which phase 5 needed. The other rows are listed when 
 | P8.09 Edit one recap | a picture, the pictures, one removed, add a screen, added, empty text, saving, saved, not saved | pc, phone | 330:48866 to 53463, 457:46524 to 49523 | yes | 30 Dec: `#recapedit-person`, `-sheet`, `-removed`, `-choose`, `-personadd`, `-personadded`, `-emptytext`, `-saving`, `-saved`, `-notsaved`, `-reset`; drawn on 30 Dec from the app: Back to the template 1320:57080 (AR 1320:57328, phone 1320:57577, AR 1320:57825), choosing pictures 1320:57162 (AR 1320:57410, phone 1320:57660, AR 1320:57908), and the way back on PC |
 | P8.08 Alumni | working on it | phone, pc | 395:35828, 395:35853; Arabic 395:35897, 395:35952; French 471:698718 | yes | 30 Dec: `#alumni`. In Arabic the trace starts from the right, in Figma too since 30 Dec. Opens from Ctrl+K and /club/alumni; its row in Club comes with phase 6 |
 
+| P8.01 to P8.11 | French, once for the phase | phone, pc | the French frames | yes | 30 Dec: every address of the phase in French, PC and phone, 248 pictures: nothing cut; 34 marks (? : ;) kept on the line of their word, and a test for it |
+| P8.01 to P8.11 | Frostlight, once for the phase | phone, pc | the Frostlight frames | yes | 30 Dec: every address of the phase in Frostlight, PC and phone, 248 pictures: nothing to fix |
 ## Phase 9. Logistics (Figma page 76:202)
 
 | Screen | State | Devices | Figma | Built | Matched |

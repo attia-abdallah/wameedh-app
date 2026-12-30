@@ -4588,7 +4588,7 @@ hi-edit = Modifier la tâche
 hi-open-again = Rouvrir les rendus
 hi-reopen-some = Rouvrir pour certaines personnes
 hi-select = Sélectionner des personnes
-hi-n-selected = Sélection : { $n }
+hi-n-selected = Sélection : { $n }
 hi-close = Fermer les rendus maintenant ?
 hi-close-left = { $n ->
     [one] { $n } personne n’a pas encore rendu.
@@ -4797,8 +4797,8 @@ ca-not-created = Le certificat n’a pas été créé. Tes réponses sont toujou
 ckp-title = Ce que montre la page de vérification
 ckp-whole = Tout l’atelier
 ckp-only = Seulement pour { $name }
-ckp-always = Toujours : nom, numéro d’étudiant, atelier et mois
-ckp-always-own = Toujours : nom, numéro d’étudiant et mois
+ckp-always = Toujours : nom, numéro d’étudiant, atelier et mois
+ckp-always-own = Toujours : nom, numéro d’étudiant et mois
 ckp-covered = Ce que l’atelier a couvert
 ckp-github = Le GitHub de l’atelier
 ckp-project = Projet final
@@ -4854,9 +4854,9 @@ ca-add-member = Ajouter un membre
 ca-needs-team = Écris le nom de l’équipe
 ca-needs-member = Ajoute au moins un membre
 ca-team-shows = La page de vérification affiche le nom de l’équipe et ses membres avec leur numéro d’étudiant
-ca-created-team = Créé. Les membres de { $name } ont reçu une note dans Boîte de réception ; la page de vérification est en ligne
-ca-created-team-some = Créé. La page de vérification est en ligne. Les membres qui ont un compte ont reçu une note dans Boîte de réception ; donne le PDF aux autres de { $name }
-ckp-always-team = Toujours : le nom de l’équipe, ses membres avec leur numéro d’étudiant, et le mois
+ca-created-team = Créé. Les membres de { $name } ont reçu une note dans Boîte de réception ; la page de vérification est en ligne
+ca-created-team-some = Créé. La page de vérification est en ligne. Les membres qui ont un compte ont reçu une note dans Boîte de réception ; donne le PDF aux autres de { $name }
+ckp-always-team = Toujours : le nom de l’équipe, ses membres avec leur numéro d’étudiant, et le mois
 
 # P4.11 Avis avant le certificat, P4.12 les réponses, P4.05 le formulaire
 fd-ask = Demander un avis avant le certificat
@@ -4882,7 +4882,7 @@ fd-questions-title = Questions d’avis
 fd-picture = Image ou GIF, rien à répondre
 fd-scale = { $kind } de { $from } à { $to }
 fd-preview = Voir comme un membre
-fd-preview-note = Aperçu. Rien n’est envoyé ; c’est ce que voient les membres.
+fd-preview-note = Aperçu. Rien n’est envoyé ; c’est ce que voient les membres.
 fd-delete-body = { $count ->
     [one] 1 personne y a déjà répondu.
    *[other] { $count } personnes y ont déjà répondu.
@@ -4984,8 +4984,8 @@ mee-no-day = Choisis son jour.
 mee-no-time = Choisis son heure.
 mee-no-place = Écris où elle a lieu.
 mee-no-people = Choisis qui est invité.
-mee-not-sent = Les invitations ne sont pas parties. Ce que tu as écrit est gardé ; réessaie. Erreur { $code }
-mee-not-saved = Pas enregistré. Ce que tu as écrit est toujours là ; réessaie. Erreur { $code }
+mee-not-sent = Les invitations ne sont pas parties. Ce que tu as écrit est gardé ; réessaie. Erreur { $code }
+mee-not-saved = Pas enregistré. Ce que tu as écrit est toujours là ; réessaie. Erreur { $code }
 mee-offline-form = Hors ligne. Ce que tu écris est gardé jusqu’à ton retour.
 mee-search-people = Nom, titre ou équipe
 mee-chosen = Choisis, { $n }
@@ -5014,7 +5014,7 @@ mee-see-members = Tous les membres
 mee-see-nobody = Personne
 mee-see-nobody-body = Gardée dans l’historique, fermée à tous, même aux personnes venues. Seuls toi et l’administrateur de l’app pouvez la rouvrir.
 mee-cancel = Annuler la réunion
-mee-cancel-ask = Annuler cette réunion ?
+mee-cancel-ask = Annuler cette réunion ?
 mee-cancel-body = Toutes les personnes invitées sont prévenues, et ce qui y a été ajouté disparaît.
 mee-add-title = Ajouter à la réunion
 mee-text = Texte
@@ -5028,7 +5028,7 @@ mee-who-came = Qui est venu
 mee-nobody-ticked = Personne de coché
 mee-no-words = Écris d’abord ce qui a été dit.
 mee-save-report = Enregistrer le compte rendu
-mee-report-not-saved = Le compte rendu n’est pas enregistré. Il est toujours là ; réessaie. Erreur { $code }
+mee-report-not-saved = Le compte rendu n’est pas enregistré. Il est toujours là ; réessaie. Erreur { $code }
 mee-saved = { $n ->
     [one] Compte rendu enregistré. La personne invitée peut le lire.
    *[other] Compte rendu enregistré. Les { $n } personnes invitées peuvent le lire.
@@ -5046,9 +5046,9 @@ ina-tab-inactive = Inactifs, { $n }
 ina-tab-inactive-bare = Inactifs
 ina-tab-again = Revenus, { $n }
 ina-again = Revenus
-ina-rule-3 = Aucun pointage ni tâche terminée pendant trois mois. Rien ne se passe tout seul : tu décides.
-ina-rule-6 = Aucun pointage ni tâche terminée pendant un semestre. Rien ne se passe tout seul : tu décides.
-ina-rule-12 = Aucun pointage ni tâche terminée pendant un an. Rien ne se passe tout seul : tu décides.
+ina-rule-3 = Aucun pointage ni tâche terminée pendant trois mois. Rien ne se passe tout seul : tu décides.
+ina-rule-6 = Aucun pointage ni tâche terminée pendant un semestre. Rien ne se passe tout seul : tu décides.
+ina-rule-12 = Aucun pointage ni tâche terminée pendant un an. Rien ne se passe tout seul : tu décides.
 ina-after = Inactif après
 ina-after-3 = Trois mois
 ina-after-6 = Un semestre
@@ -5058,14 +5058,14 @@ ina-never-checked = Jamais pointé
 ina-task = Dernière tâche { $day }
 ina-no-task = Aucune tâche terminée
 ina-remove = Retirer leurs titres
-ina-remove-one = Retirer les titres de { $name } ?
+ina-remove-one = Retirer les titres de { $name } ?
 ina-remove-n = { $n ->
-    [one] Retirer les titres de { $n } personne ?
-   *[other] Retirer les titres de { $n } personnes ?
+    [one] Retirer les titres de { $n } personne ?
+   *[other] Retirer les titres de { $n } personnes ?
 }
 ina-remove-body = Leurs pouvoirs partent avec les titres. Certificats, étoiles et historique restent. Ils peuvent les récupérer depuis Revenus.
-ina-then = Ensuite : { $titles }
-ina-then-none = Ensuite : un compte sans titre
+ina-then = Ensuite : { $titles }
+ina-then-none = Ensuite : un compte sans titre
 ina-remove-do = Retirer
 ina-removed-one = Titres retirés pour { $a }.
 ina-removed-two = Titres retirés pour { $a } et { $b }.
@@ -5102,7 +5102,7 @@ ina-col-back = Retour le
 ina-col-place = Atelier
 
 ## P8.04 Présences d’une personne
-pat-of = Présences : { $name }
+pat-of = Présences : { $name }
 pat-year = Cette année
 pat-events = Événements
 pat-n-accepted = Séances où il y avait une place
@@ -5123,8 +5123,8 @@ pat-justified = { $gender ->
    *[other] Pas venu, justifié
 }
 pat-justified-why = { $gender ->
-    [female] Pas venue. Justifié : { $reason }
-   *[other] Pas venu. Justifié : { $reason }
+    [female] Pas venue. Justifié : { $reason }
+   *[other] Pas venu. Justifié : { $reason }
 }
 pat-absent = { $gender ->
     [female] Pas venue, sans prévenir
@@ -5154,7 +5154,7 @@ bdg-people = { $n ->
     [one] { $n } personne
    *[other] { $n } personnes
 }
-bdg-on = { $badge } : on peut l’obtenir
+bdg-on = { $badge } : on peut l’obtenir
 bdg-rule-scan = { $n ->
     [one] Scanner le QR
    *[other] Scanner le QR { $n } fois
@@ -5265,7 +5265,7 @@ bdg-add-rule = Ajouter une règle
 bdg-add-rule-title = Une étoile quand quelqu’un
 bdg-remove-rule = Retirer cette règle
 bdg-star-when = Une étoile pour ceci
-bdg-due-lead = Suggéré par ta règle : une étoile tous les { $points }.
+bdg-due-lead = Suggéré par ta règle : une étoile tous les { $points }.
 bdg-due-lead-more = Suggéré par tes règles des étoiles.
 bdg-due-line = { $points }, a passé { $line } le { $day }
 bdg-give-star = Donner une étoile
@@ -5273,7 +5273,7 @@ bdg-star-given = Étoile donnée à { $name }. Elle s’affiche sur son profil m
 bdg-star-passed = Pas d’étoile pour { $name } pour l’instant.
 bdg-due-none = Aucune étoile à donner
 bdg-due-none-body = Personne n’a franchi de règle depuis ta dernière visite.
-bdg-due-decide-body = Tu décides : personne n’est suggéré. Change cela dans Règles des étoiles.
+bdg-due-decide-body = Tu décides : personne n’est suggéré. Change cela dans Règles des étoiles.
 bdg-due-give-body = Les étoiles sont données automatiquement. Change cela dans Règles des étoiles.
 bdg-name = Nom *
 bdg-name-none = Donne-lui un nom
@@ -5326,9 +5326,9 @@ bdg-times-year = { $n ->
 bdg-add-condition = Ajouter une condition
 bdg-remove-condition = Retirer cette condition
 bdg-silent = S’affiche sans validation
-bdg-silent-body = Désactivé : chacun attend dans À confirmer
+bdg-silent-body = Désactivé : chacun attend dans À confirmer
 bdg-delete = Supprimer ce badge
-bdg-delete-ask = Supprimer { $badge } ?
+bdg-delete-ask = Supprimer { $badge } ?
 bdg-delete-body = Personne ne l’a. Il ne peut pas être récupéré.
 bdg-delete-do = Supprimer
 bdg-give = Donner { $badge }
@@ -5596,7 +5596,7 @@ rca-which-title = Quel titre
 rca-which-people = Quelles personnes
 rca-start = Partir de
 rca-remove = Retirer { $name }
-rca-remove-ask = Retirer { $name } ?
+rca-remove-ask = Retirer { $name } ?
 rca-remove-body = Ceux qui l’avaient reçoivent le modèle suivant qui leur correspond. Un bilan déjà envoyé reste comme il est.
 rca-remove-it = Retirer
 
@@ -5630,12 +5630,12 @@ rce-save = Enregistrer
 rce-saving = Enregistrement
 rce-preview = Aperçu
 rce-reset = Revenir au modèle
-rce-reset-ask = Annuler tous les changements pour { $name } ?
+rce-reset-ask = Annuler tous les changements pour { $name } ?
 rce-reset-body = Ce bilan montre à nouveau les écrans de son modèle.
-rce-leave = Partir sans enregistrer ?
+rce-leave = Partir sans enregistrer ?
 rce-stay = Continuer
 rce-lost = Tes changements sur ces écrans seront perdus.
-rce-without = { $name } ne reçoit pas cet écran : il n’y a rien à y mettre.
+rce-without = { $name } ne reçoit pas cet écran : il n’y a rien à y mettre.
 rce-add-screen = Ajouter un écran
 rce-remove-screen = Retirer cet écran
 rce-s-in = Photos et vidéos où ils sont
@@ -5736,7 +5736,7 @@ rce-count-12 = 12
 rce-pictures-n = Photos, { $n } affichées
 rce-add-pictures = Ajouter des photos
 rce-use = Utiliser
-rce-removed = Retirée : { $picture }.
+rce-removed = Retirée : { $picture }.
 rce-no-pictures = Il n’y a pas de photo de { $name } cette année.
 
 audit-what-recap_template_created = A créé le modèle de bilan { $title }
@@ -5750,6 +5750,6 @@ audit-kind-recap_edited = Bilan modifié
 
 alumni-name = Anciens
 alumni-title = On y travaille
-alumni-body = Anciens : un espace pour ceux qui ont étudié ici et construit des choses avec Wameedh.
+alumni-body = Anciens : un espace pour ceux qui ont étudié ici et construit des choses avec Wameedh.
 
 rce-saved-for = Enregistré. Ça s’affichera à sa prochaine ouverture du bilan.

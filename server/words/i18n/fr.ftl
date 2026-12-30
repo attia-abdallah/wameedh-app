@@ -17,7 +17,7 @@ badge-came = Venu à un atelier
 badge-regular = Habitué
 badge-certified = Certifié
 badge-helping = Coup de main
-inbox-badge = Nouveau badge : { $badge }
+inbox-badge = Nouveau badge : { $badge }
 badge-why-check_in = { $n ->
     [one] Ton premier pointage.
    *[other] { $n } pointages.

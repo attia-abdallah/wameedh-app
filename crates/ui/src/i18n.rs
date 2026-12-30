@@ -133,6 +133,32 @@ mod tests {
         }
     }
 
+    /// In French, "?", "!", ":" and ";" stay on the line of the word before them: the
+    /// space there is a no-break one ("Retirer les titres de 2 personnes ?" once left
+    /// its question mark alone on a phone).
+    #[test]
+    fn french_marks_stay_with_their_word() {
+        let loose: Vec<&str> = [FR, wameedh_words::source(Lang::Fr)]
+            .into_iter()
+            .flat_map(str::lines)
+            .filter(|l| !l.trim_start().starts_with('#'))
+            .filter(|l| {
+                l.match_indices(['?', '!', ':', ';']).any(|(at, _)| {
+                    let next = l[at + 1..].chars().next();
+                    l[..at].ends_with(' ')
+                        && l[..at]
+                            .trim_end()
+                            .ends_with(|c: char| c.is_alphanumeric() || "}»)".contains(c))
+                        && next.is_none_or(|c| c.is_whitespace() || c == '<')
+                })
+            })
+            .collect();
+        assert!(
+            loose.is_empty(),
+            "an ordinary space before a mark: {loose:#?}"
+        );
+    }
+
     /// Every key the code asks for by name exists (a rename once left Log in
     /// showing raw keys).
     #[test]
