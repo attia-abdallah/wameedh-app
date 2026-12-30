@@ -435,8 +435,16 @@ Workshop management, a published workshop, "Workshop team".
 - **Withdraw** is the app admin's alone, with a reason for the log, and you choose whether the person is told. Withdrawn ones stay at the end of Confirmed.
 - **If a name is corrected after it was given,** the certificate says so and offers Send again.
 - **Download all PDFs** makes one ZIP; **Export** gives the list as PDF or CSV, as everywhere.
-- **Still to come:** the small reveal the first time it opens; the columns Tasks and Sign-off. Your three ideas (delete an element, colour picker, not A4) wait for your answers.
+- **Still to come:** the columns Tasks and Sign-off. Your three ideas (delete an element, colour picker, not A4) wait for your answers.
 - **Not tried yet:** a certificate drawn by the real server with a design on the real Drive.
+
+## To review: the certificate reveal (P4.05, 30 Dec)
+
+- **The first time someone opens a certificate**, from the note or from Me, the bulb lights up once, then "Your certificate" with Share the link and Download PDF. After that it opens as usual, on every device. A tap skips the light.
+- **The certificates already given** are revealed once too, the next time their person opens them.
+- **Offline it waits** for the internet: the certificate couldn't be drawn.
+- **Not as drawn, and why:** a way back is added on the page; Figma has none. To draw in Figma.
+- **Left:** the organisers' questions before it (P4.11, P4.12), a feature of its own.
 
 ## To review: certificates, second part (P4.03, P4.09, P4.10, 30 Dec)
 
@@ -446,7 +454,7 @@ Workshop management, a published workshop, "Workshop team".
 - **Create a certificate:** for someone with an account or without one, for a workshop or for no event, with the certificate drawn beside the form as you write. For no event it is given at once; for a workshop it waits with the others to be confirmed.
 - **Not as drawn, and why:** after Create, the list opens on the new certificate instead of staying on the form, so pressing Create twice can't make it twice.
 - **Left for the next slice:** a certificate for a whole team, what the check page shows beside the name, the four separate powers (Create, Edit, Confirm, Design).
-- **Side panels:** Logistics and Tickets had no button to close theirs. You asked what happens if we forget one: the click test now knows a side panel by its place on the page, so a new one without a button, or one that an empty click doesn't close, stops the release. To draw in Figma: the two buttons.
+- **Side panels:** Logistics, Tickets and one person's hand-in had no button to close theirs. You asked what happens if we forget one: the click test now knows a side panel by its place on the page, so a new one without a button, or one that an empty click doesn't close, stops the release. A form at the side closes with its own Cancel and stays on an empty click, so nothing you typed is lost. To draw in Figma: the three buttons.
 
 ## To review: a session's text and files (P1.15, P1.07, agent's work, reviewed 29 Dec): live since 29 Dec
 - **The text editor:** headings, bold, lists inside lists, tables, links, blocks of code, pictures and videos. It is made once and will be the same in tickets, tasks and the learning space.

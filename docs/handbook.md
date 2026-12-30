@@ -49,6 +49,7 @@ Never end the turn only to wait: the rule is in `CLAUDE.md`, "How the work goes"
 - **Clippy** without `--all-targets` doesn't compile tests; a new field in a struct breaks samples in tests.
 - **SQL:** `set search_path = ''` and `security definer`; revoke then grant; `#variable_conflict use_column` when an argument has a column's name; errors 42501 (A403), P0002 (W404), 23505 (D409), 22023. `service_role` has no right on a table unless a migration gives it: online tests give it everything by default, so revoke first, then grant. To change a big function, replace a piece of its text and raise an exception when the piece isn't found. Nothing of the club's is deleted with an account.
 - **Line endings:** some files are CRLF. `python tools/line-endings.py <files>` before a commit, or the whole file shows as changed.
+- **Two working copies share one build folder:** after building in one, the other may use its old `words`, `supa` or `core` ("cannot find function" for one that exists). `touch server/words/src/*.rs crates/supa/src/lib.rs crates/core/src/lib.rs`, then again.
 - **`trunk build`** needs `--config` with a Windows path in a working copy; `tools/check.py` does it.
 - **Don't edit `crates/` or styles while that working copy compiles.** Docs and SQL are fine.
 - **The PC** has 16 GB, shared with abdallah's programs: one heavy job at a time (the lock in `tools/check.py`), 4 compile jobs, 2 to 4 browsers.
@@ -89,7 +90,7 @@ Each was said at least once while looking at a built or drawn screen. They hold 
 - Every feature has a way in on screen, at its logical place. Ctrl K is only a shortcut (15 Dec).
 - A setting sits in the section it is about: upload limits in Media, profile questions in People, not in Settings.
 - What is done rarely (categories, limits, settings of a list) goes behind ⋯, never beside the title as if it mattered daily.
-- Every page has a way back. A side panel closes with its X, Esc and a click on empty space.
+- Every page has a way back. A side panel closes with its X, Esc and a click on empty space. A form in one closes with its own Cancel, and an empty click leaves it: nothing typed is lost. The click test checks it on every page, and that every empty box says what it is.
 - What can be done from one place about a thing can be done from the others that show it, and both say the same (Open and Give a title once disagreed about a person's titles).
 - Archive and Delete are offered both in the list and inside the thing. Whatever can be made or uploaded can be deleted.
 
