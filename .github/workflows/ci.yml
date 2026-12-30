@@ -145,6 +145,59 @@ jobs:
           rustup toolchain install 1.92.0 --profile minimal
           cargo +1.92.0 check --workspace --bins
 
+  # The server functions as Vercel gets them. It took 14 minutes to build them itself at each
+  # release, one after the other on two cores (30 Dec 2026). The same compiler and settings here,
+  # side by side; release.yml hands them over once everything passed.
+  functions:
+    name: Server functions (the build that goes live)
+    needs: passed
+    if: needs.passed.outputs.already == 'no'
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: server
+    env:
+      # The compiler Vercel has.
+      RUSTUP_TOOLCHAIN: 1.92.0
+      RUSTFLAGS: ""
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install 1.92.0 --profile minimal --target x86_64-unknown-linux-gnu
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: server
+          cache-on-failure: true
+      # What Vercel's own tool links with when it builds outside Vercel.
+      - name: Zig and cargo-zigbuild
+        run: |
+          python3 -m venv "$RUNNER_TEMP/zig"
+          "$RUNNER_TEMP/zig/bin/pip" install -q ziglang==0.17.1 cargo-zigbuild==0.25.0
+          echo "$RUNNER_TEMP/zig/bin" >> "$GITHUB_PATH"
+      - name: Build them all, side by side
+        run: time cargo zigbuild --target x86_64-unknown-linux-gnu --release --bins
+      - name: Put together as Vercel takes them
+        run: |
+          # Not secrets, and no token: with the settings here nothing is asked of Vercel.
+          mkdir -p .vercel public
+          echo '{"projectId":"prj_Prwr2Qij6Z4PCAIUVFPfA5skPTtf","orgId":"team_a6evHitH5IfyT31FV7cp4rNZ","settings":{"framework":null,"nodeVersion":"26.x"}}' > .vercel/project.json
+          # release.yml puts the interface there.
+          echo '<!doctype html>' > public/index.html
+          time npx --yes vercel@69.11.1 build --prod --standalone --yes
+          cat .vercel/output/config.json; find .vercel/output -maxdepth 5 | sort | head -80
+          # As many functions as Cargo.toml has, and nothing left outside the folder.
+          [ "$(find .vercel/output -name executable -type f | wc -l)" = "$(grep -c '^\[\[bin\]\]' Cargo.toml)" ] || { echo "::error::A function is missing"; exit 1; }
+          if grep -rl filePathMap .vercel/output --include=.vc-config.json; then echo "::error::A function points outside its folder"; exit 1; fi
+      - name: Each starts on Vercel's Linux
+        run: bash ../tools/functions-start.sh .vercel/output/functions
+      # In a tar: an artifact forgets that a file can be run.
+      - run: tar czf functions.tgz .vercel/output
+      - uses: actions/upload-artifact@v7
+        with:
+          name: functions
+          path: server/functions.tgz
+          retention-days: 7
+          if-no-files-found: error
+
   design-rules:
     name: Design rules
     needs: passed
