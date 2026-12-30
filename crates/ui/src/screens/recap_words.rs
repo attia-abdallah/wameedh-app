@@ -28,9 +28,9 @@ pub const STATS: [&str; 11] = [
     "stars",
 ];
 
-/// "2026–2027".
+/// "2026–2027", kept on one line (the word joiner after the dash).
 pub fn years(year: i32) -> String {
-    format!("{year}\u{2013}{}", year + 1)
+    format!("{year}\u{2013}\u{2060}{}", year + 1)
 }
 
 /// "Your year, 2026–2027".
