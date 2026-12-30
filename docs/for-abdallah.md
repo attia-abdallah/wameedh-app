@@ -1154,7 +1154,7 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 # 4. Your ideas: the details
 
-**A certificate without an account, linked later (you, 30 Dec)**
+## Certificates: one without an account, linked later (you, 30 Dec)
 
 Your words: "when i create certificate no account , i still get on this certificate later ability to (link to an account) or when an account opens using the email i tiped in email it get's linked automatically".
 
@@ -1163,14 +1163,6 @@ Your words: "when i create certificate no account , i still get on this certific
 - **By itself:** an account opens with that email and the email is confirmed by its code (never before, or anyone could type somebody's email and take their certificate). An account that already has the email when you create it is found at once.
 - **For a team,** the same for each member without an account.
 - **To decide with you:** the name on the certificate stays as you typed it, or becomes the profile's? My choice: it stays, and the two are shown side by side when you link by hand.
-
-**Which account anything is linked to, changed by the app admin (you, 30 Dec; a separate job)**
-
-Your words: "also i can always change as app admin anything is linked to what account (tho that second part put it somewhere else in for abdallah so i don't tackle it same time )".
-
-- **What it covers, as I read it:** certificates, past titles, loans, applications and attendance, hand-ins, media, contacts: from the thing itself, "Change the account", for the app admin alone.
-- **To study first:** what moves with it (its notes, its history), what must never be two of (two applications to one workshop), a way back, and a line in the audit log each time. Joining two accounts of the same person is close to this one.
-
 
 ## Certificates seen by workshop, event, project and so on (you, 30 Dec): we have it, with the filter
 You: "Also in certificates i should be able to see by event / workshop/ project and so on ( kind of the idea of media idk if we did a version proper for workshop) put that in for abdallah".
@@ -1451,6 +1443,13 @@ You: "in qr code i like ability to type the color but maybe also having a select
 - People's "Inactive" filter needs attendance (phase 1).
 - PDF export needs the PDF server function (Typst spike); CSV comes first.
 - The phone's Manage hub (P1.10) is phase 1. Until then the phone reaches People from Manage directly.
+
+## Accounts: which account anything is linked to, changed by the app admin (you, 30 Dec; a separate job)
+
+Your words: "also i can always change as app admin anything is linked to what account (tho that second part put it somewhere else in for abdallah so i don't tackle it same time )".
+
+- **What it covers, as I read it:** certificates, past titles, loans, applications and attendance, hand-ins, media, contacts: from the thing itself, "Change the account", for the app admin alone.
+- **To study first:** what moves with it (its notes, its history), what must never be two of (two applications to one workshop), a way back, and a line in the audit log each time. Joining two accounts of the same person is close to this one.
 
 # 5. Done: the details
 
