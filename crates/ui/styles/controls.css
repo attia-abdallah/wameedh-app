@@ -347,7 +347,7 @@ input.field-input, textarea.field-input { unicode-bidi: plaintext; }
    Figma's radius 12. */
 .sheet-form { background: var(--raised); padding-inline: var(--space-20); padding-block-end: calc(var(--space-32) + env(safe-area-inset-bottom)); }
 .sheet-form .sheet-content { gap: var(--space-16); }
-.sheet-form .sheet-actions { flex-direction: row; justify-content: flex-end; gap: var(--space-8); }
+.sheet-form .sheet-actions { flex-flow: row wrap; justify-content: flex-end; gap: var(--space-8); }
 .sheet-actions-start .sheet-actions { justify-content: flex-start; }
 .sheet-form .btn { border-radius: var(--radius-control); }
 /* On PC a sheet is a 520 panel in the middle of the window (P0.15 453:278048): radius 28

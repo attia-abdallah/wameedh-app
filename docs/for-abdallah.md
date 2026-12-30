@@ -310,6 +310,11 @@ Not like the drawing, tell me if you mind: a batch is the year of the student ID
 4. Still in French: Timetables, a group, ⋯: "Supprimer l’emploi du temps" is whole.
 5. In Frostlight: Me, Certificates, a certificate: its paper has a thin edge again.
 6. On the phone: Check-in, the camera: the arrow back is no longer against the edge. For a workshop with no session yet, it only says so, without opening the camera.
+7. On the phone: Manage, People, a person: the row Person, Titles, Powers, Attendance, Log stays in full view (it was squashed to a thin line on a long page). Then Powers: each power's name is whole, with where it applies under it.
+8. In Arabic: Workshops, All: a text written in English keeps its full stop at its end.
+9. In French on the phone: Media, a session, "Trier": "Suivante" is whole.
+10. A workshop's page on the phone, scrolled: nothing shows through the bar at the bottom.
+11. On the phone: Manage, People, Past years, a person: "Remove from 2022–2023" is whole, on its own line. Settings, Fonts, a font: the names are no longer cut.
 
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.

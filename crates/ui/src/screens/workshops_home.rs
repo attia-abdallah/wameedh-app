@@ -358,9 +358,9 @@ fn box_view(lang: Lang, phone: bool, p: WorkshopPage) -> impl IntoView {
                 <WorkshopPicture workshop=p.id.clone() picture=x class="wh-box-picture" />
             })}
             <span class="wh-box-text">
-            <span class="t-title wh-name">{p.name.clone()}</span>
+            <span class="t-title wh-name" dir="auto">{p.name.clone()}</span>
             {p.summary.clone().filter(|s| !s.trim().is_empty())
-                .map(|s| view! { <span class="t-body wh-caption">{s}</span> })}
+                .map(|s| view! { <span class="t-body wh-caption" dir="auto">{s}</span> })}
             {next_when(lang, &p).map(|w| view! { <span class="t-body wh-name">{w}</span> })}
             <span class="t-caption wh-caption">{stands(lang, &p)}</span>
             {sessions_view(lang, &p)}

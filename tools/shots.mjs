@@ -107,6 +107,48 @@ const OVERBAR = `(() => { const found = [];
   }
   return [...new Set(found)]; })()`;
 
+// On an Arabic page, a sentence somebody wrote in English or French keeps its full stop at its own end.
+const WRONGEND = `(() => { const found = [];
+  if (getComputedStyle(document.documentElement).direction !== 'rtl') return found;
+  const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = words.nextNode()); ) {
+    const said = n.data.trimEnd(); if (!/[A-Za-z\\u00C0-\\u024F][^\\u0600-\\u06FF]*[.!?:;,)\\u2026]$/.test(said) || /[\\u0600-\\u06FF]/.test(said)) continue;
+    let block = n.parentElement; while (block.parentElement && getComputedStyle(block).display.startsWith('inline')) block = block.parentElement;
+    if (!block.getBoundingClientRect().width || /[\\u0600-\\u06FF]/.test(block.textContent) || block.closest('script, style, svg')) continue;
+    const at = (i) => { const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); return r.getBoundingClientRect(); };
+    const end = at(said.length - 1), before = at(said.length - 2);
+    if (end.width && end.left < before.left && Math.abs(end.top - before.top) < 4) found.push('its last mark is at the wrong end: ' + said.trim().slice(0, 50));
+  }
+  return [...new Set(found)]; })()`;
+
+// A row of tabs or buttons that slides sideways keeps its height on a long page, and no short word is broken in two.
+const SQUEEZED = `(() => { const found = [];
+  for (const e of document.querySelectorAll('#app [role=tablist], #app .btn, #app .field-box')) {
+    const c = getComputedStyle(e); if (!e.getBoundingClientRect().width || c.visibility === 'hidden' || e.closest('[inert]')) continue;
+    if (/auto|scroll|hidden/.test(c.overflowY) && e.scrollHeight > e.clientHeight + 4) found.push('squeezed: ' + (e.innerText || e.className).trim().replace(/\\s+/g, ' ').slice(0, 50) + ' (' + e.clientHeight + ' tall)');
+  }
+  const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = words.nextNode()); ) {
+    if (!n.parentElement.getClientRects().length || n.parentElement.offsetWidth <= 1 || n.parentElement.closest('script, style, svg, textarea, .code')) continue;
+    for (const w of n.data.matchAll(/[A-Za-z\\u00C0-\\u024F\\u0621-\\u064A]{3,14}/g)) {
+      const r = document.createRange(); r.setStart(n, w.index); r.setEnd(n, w.index + w[0].length);
+      const tops = [...r.getClientRects()].filter((b) => b.width > 0.5).map((b) => b.top);
+      if (tops.length > 1 && Math.max(...tops) - Math.min(...tops) > 8) found.push('a word broken in two: ' + w[0]);
+    }
+  }
+  return [...new Set(found)]; })()`;
+
+// Text cut at its start by what holds it: scrolling never brings it back.
+const CUTSTART = `(() => { const found = []; const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = words.nextNode()); ) {
+    const p = n.parentElement; if (!n.data.trim() || !p.getClientRects().length || p.offsetWidth <= 1 || p.closest('script, style, svg, textarea, [inert]')) continue;
+    const r = document.createRange(); r.selectNodeContents(n); const t = r.getBoundingClientRect(); if (!t.width) continue;
+    for (let e = p; e && e !== document.body; e = e.parentElement) { const c = getComputedStyle(e); if (c.overflowX === 'visible') continue;
+      const b = e.getBoundingClientRect(), rtl = c.direction === 'rtl', by = rtl ? t.right - b.right : b.left - t.left;
+      if (by > 1.5 && Math.abs(e.scrollLeft) < 1) { found.push('cut at its start: ' + n.data.trim().slice(0, 40)); break; } if (Math.abs(e.scrollLeft) >= 1) break; }
+  }
+  return [...new Set(found)]; })()`;
+
 // In a low window a page scrolls; its buttons and cards are never crushed to fit.
 const CRUSHED = `(() => { const found = [];
   for (const e of document.querySelectorAll('#app .btn, #app .list-card, #app .field-box')) {
@@ -160,6 +202,9 @@ async function browser(k) {
     for (const t of (await ask(COVERS)) ?? []) covered.push(`${h}: ${t}`);
     for (const t of (await ask(OUTSIDE)) ?? []) covered.push(`${h}: ${t}`);
     for (const t of (await ask(OVERBAR)) ?? []) covered.push(`${h}: ${t}`);
+    for (const t of (await ask(WRONGEND)) ?? []) covered.push(`${h}: ${t}`);
+    for (const t of (await ask(SQUEEZED)) ?? []) covered.push(`${h}: ${t}`);
+    for (const t of (await ask(CUTSTART)) ?? []) covered.push(`${h}: ${t}`);
     if (shot) writeFileSync(join(out, `${h}.png`), Buffer.from(shot, 'base64'));
     if (width > 800) {
       await send('Emulation.setDeviceMetricsOverride', { width, height: 560, deviceScaleFactor: 1, mobile: false });

@@ -106,7 +106,7 @@ pub fn page_line(lang: Lang, p: &PersonPage) -> String {
         parts.push(t(lang, "people-member-since", Some(&a)));
     }
     if let Some(card) = p.admin_value("member_card") {
-        parts.push(card);
+        parts.push(crate::screens::contacts::whole(&card));
     }
     parts.sentences()
 }
@@ -777,7 +777,7 @@ mod tests {
     fn the_line_uses_joined_and_the_card() {
         assert_eq!(
             page_line(Lang::En, &page()),
-            "\u{2066}@amina.bk\u{2069}. L3, group 2. Member since October 2025. W-0142"
+            "\u{2066}@amina.bk\u{2069}. L3, group 2. Member since October 2025. W-\u{2060}0142"
                 .replace("L3, group 2", "\u{2068}L3\u{2069}, group \u{2068}2\u{2069}")
                 .replace("October 2025", "\u{2068}October 2025\u{2069}")
         );
@@ -1043,9 +1043,11 @@ pub fn PersonPreview(state: String) -> impl IntoView {
     let known = Signal::stored((
         name.to_string(),
         if ar {
-            "\u{2066}@amina.bk\u{2069}. L3، الفوج 2. عضو منذ أكتوبر 2025. W-0142".to_string()
+            "\u{2066}@amina.bk\u{2069}. L3، الفوج 2. عضو منذ أكتوبر 2025. W-\u{2060}0142"
+                .to_string()
         } else {
-            "\u{2066}@amina.bk\u{2069}. L3, group 2. Member since October 2025. W-0142".to_string()
+            "\u{2066}@amina.bk\u{2069}. L3, group 2. Member since October 2025. W-\u{2060}0142"
+                .to_string()
         },
     ));
     let screen = move |phone: bool| {
