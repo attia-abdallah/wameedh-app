@@ -10,7 +10,7 @@ use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
-use wameedh_supa::workshops::{PageSession, WorkshopPage};
+use wameedh_supa::workshops::{Missed, PageSession, WorkshopPage};
 
 use crate::app::Ui;
 use crate::controls::{
@@ -116,6 +116,74 @@ pub fn instructors_line(lang: Lang, names: &[String]) -> Option<String> {
     (!names.is_empty()).then(|| t(lang, "wpg-instructors", Some(&a)))
 }
 
+/// The club's own question asks for IGEE students.
+fn for_igee(m: &Missed) -> bool {
+    m.key == "igee_student" && m.op == "is" && m.want == [serde_json::Value::Bool(true)]
+}
+
+/// Which answer of the profile keeps the reader from applying, and what to do when it's
+/// wrong (55:2088).
+fn missed_line(lang: Lang, m: &Missed) -> String {
+    use serde_json::Value;
+    let none = m.mine.is_empty();
+    if for_igee(m) {
+        let key = if none {
+            "wpg-note-igee-none"
+        } else {
+            "wpg-note-igee"
+        };
+        return t(lang, key, None);
+    }
+    let word = |v: &Value| match v {
+        Value::Bool(b) => t(lang, if *b { "aud-yes" } else { "aud-no" }, None),
+        Value::String(s) => m
+            .options
+            .iter()
+            .find(|c| c.value == *s)
+            .map_or_else(|| s.clone(), |c| c.words.get(lang.tag()).to_string()),
+        v => v.to_string(),
+    };
+    let mut want: Vec<String> = m.want.iter().map(word).collect();
+    let last = want.pop().unwrap_or_default();
+    let mut want = if want.is_empty() {
+        last
+    } else {
+        let mut a = FluentArgs::new();
+        a.set("a", want.join(comma(lang)));
+        a.set("b", last);
+        t(lang, "fb-or", Some(&a))
+    };
+    let around = match m.op.as_str() {
+        "is_not" => Some("wpg-want-not"),
+        "at_least" => Some("wpg-want-least"),
+        "at_most" => Some("wpg-want-most"),
+        _ => None,
+    };
+    if let Some(key) = around {
+        let mut a = FluentArgs::new();
+        a.set("x", want);
+        want = t(lang, key, Some(&a));
+    }
+    let label = m.label.get(lang.tag()).trim().to_string();
+    // "Level: L2 or L3", and "Do you have a laptop? Yes".
+    let asked = if label.ends_with(['?', '؟']) {
+        format!("{label} {want}")
+    } else {
+        let mut a = FluentArgs::new();
+        a.set("question", label);
+        a.set("want", want);
+        t(lang, "wpg-want", Some(&a))
+    };
+    let mut a = FluentArgs::new();
+    a.set("asked", asked);
+    if none {
+        return t(lang, "wpg-note-rule-none", Some(&a));
+    }
+    let mine: Vec<String> = m.mine.iter().map(word).collect();
+    a.set("mine", mine.join(comma(lang)));
+    t(lang, "wpg-note-rule", Some(&a))
+}
+
 /// What the bar at the bottom says.
 pub fn footer_line(lang: Lang, p: &WorkshopPage) -> String {
     let mut a = FluentArgs::new();
@@ -153,7 +221,13 @@ pub fn footer_line(lang: Lang, p: &WorkshopPage) -> String {
         }
         "members" => return t(lang, "wpg-for-members", None),
         "set" => return t(lang, "wpg-for-set", None),
-        "chosen" => return t(lang, "wpg-for-chosen", None),
+        "chosen" => {
+            let key = match &p.missed {
+                Some(m) if for_igee(m) => "wpg-for-igee",
+                _ => "wpg-for-chosen",
+            };
+            return t(lang, key, None);
+        }
         "closed" => {
             return match p.closed_on.as_deref().and_then(Day::parse) {
                 Some(d) => {
@@ -261,7 +335,10 @@ fn Page(
     let sessions_title = t(lang, "wpg-sessions", Some(&a));
     let note = match p.status.as_str() {
         "members" => Some(t(lang, "wpg-note-members", None)),
-        "chosen" => Some(t(lang, "wpg-note-chosen", None)),
+        "chosen" => Some(match &p.missed {
+            Some(m) => missed_line(lang, m),
+            None => t(lang, "wpg-note-chosen", None),
+        }),
         "set" => {
             let mut a = FluentArgs::new();
             a.set("n", p.picked.unwrap_or(0));
@@ -567,7 +644,7 @@ pub fn WorkshopPageScreen(
     .into_any()
 }
 
-/// Debug page: `#ap-*` (P1.04, `apply` true) and `#wpg-{full,members,chosen,closed,past,long,loading,error,gone}`, Figma's
+/// Debug page: `#ap-*` (P1.04, `apply` true) and `#wpg-{full,members,chosen,igee,level,closed,past,long,loading,error,gone}`, Figma's
 /// Embedded Systems (55:1796, 55:3008).
 #[cfg(debug_assertions)]
 #[component]
@@ -587,6 +664,7 @@ pub fn WorkshopPagePreview(state: String, #[prop(optional)] apply: bool) -> impl
     };
     let status = match state.as_str() {
         "members" | "chosen" | "set" | "closed" | "past" if !apply => state.as_str(),
+        "igee" | "level" if !apply => "chosen",
         "seatsfull" => "full",
         _ => "tonight",
     };
@@ -599,6 +677,11 @@ pub fn WorkshopPagePreview(state: String, #[prop(optional)] apply: bool) -> impl
         "description": if long { Some("Three evenings in A103. Bring a laptop with STM32CubeIDE installed; boards are lent at the door and come back at the end of each session. The last session is a small project of your own, shown to the others, and it earns the certificate.") } else { None },
         "room": "A103", "instructors": if long { vec!["Ayoub Bensalem", "Lina Kaci", "Dr. Samir Belaid", "Yasmine Ait Ahmed"] } else { vec!["Ayoub Bensalem", "Lina Kaci"] }, "seats": 24, "closes": "date", "closes_at": "2026-12-07T23:59",
         "closed_on": "2026-12-06", "first_day": "2026-12-08", "last_day": "2026-12-13", "came": (status == "past").then_some(21),
+        "missed": match state.as_str() {
+            "igee" => serde_json::json!({ "key": "igee_student", "label": { "en": "Are you an IGEE student?" }, "op": "is", "want": [true], "mine": [false] }),
+            "level" => serde_json::json!({ "key": "level", "label": { "en": "Level", "fr": "Niveau", "ar": "المستوى" }, "op": "one_of", "want": ["L2", "L3"], "mine": ["L1"] }),
+            _ => serde_json::Value::Null,
+        },
         "today": "2026-12-07", "status": status, "waiting": 4, "picked": 24,
         "applied": match state.as_str() { "applied" => Some("sent"), "waitlist" => Some("waiting"), "accepted" => Some("accepted"), _ => None },
         "applied_on": "2026-12-04",
@@ -693,6 +776,37 @@ mod tests {
             "first_day": "2026-12-08", "last_day": "2026-12-13", "closed_on": "2026-12-06"
         }))
         .unwrap()
+    }
+
+    #[test]
+    fn which_answer_keeps_somebody_out() {
+        let says = |lang: Lang, v: serde_json::Value| {
+            plain(missed_line(lang, &serde_json::from_value(v).unwrap()))
+        };
+        assert_eq!(
+            says(
+                Lang::En,
+                serde_json::json!({ "key": "igee_student", "op": "is", "want": [true], "mine": [false] })
+            ),
+            "For IGEE students. Your profile says you aren’t one; if that’s wrong, edit your profile."
+        );
+        let level = |op: &str, want: &[&str], mine: &[&str]| {
+            serde_json::json!({ "key": "level", "label": { "en": "Level", "fr": "Niveau" }, "op": op, "want": want, "mine": mine,
+                "options": [{ "value": "Other", "en": "Other", "fr": "Autre" }] })
+        };
+        assert_eq!(
+            says(Lang::En, level("one_of", &["L1", "L2", "Other"], &["L3"])),
+            "For people whose profile says “Level: L1, L2 or Other”. Yours says L3; if that’s wrong, edit your profile."
+        );
+        assert_eq!(
+            says(Lang::En, level("is_not", &["L1"], &[])),
+            "For people whose profile says “Level: not L1”. Yours doesn’t say; add it there."
+        );
+        assert!(says(Lang::Fr, level("is", &["Other"], &["L1"])).contains("Niveau\u{a0}: Autre"));
+        assert!(
+            says(Lang::En, serde_json::json!({ "key": "laptop", "label": { "en": "Do you have a laptop?" }, "op": "is", "want": [true], "mine": [false] }))
+                .starts_with("For people whose profile says “Do you have a laptop? Yes”. Yours says No;")
+        );
     }
 
     #[test]

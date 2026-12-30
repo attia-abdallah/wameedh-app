@@ -1427,6 +1427,15 @@ wpg-sessions = { $n ->
 }
 wpg-note-members = Members only.
 wpg-note-chosen = Only the people the organisers chose can apply.
+wpg-note-igee = For IGEE students. Your profile says you aren’t one; if that’s wrong, edit your profile.
+wpg-note-igee-none = For IGEE students. Your profile doesn’t say if you are one; add it there.
+wpg-for-igee = For IGEE students
+wpg-want = { $question }: { $want }
+wpg-want-not = not { $x }
+wpg-want-least = { $x } or more
+wpg-want-most = { $x } or less
+wpg-note-rule = For people whose profile says “{ $asked }”. Yours says { $mine }; if that’s wrong, edit your profile.
+wpg-note-rule-none = For people whose profile says “{ $asked }”. Yours doesn’t say; add it there.
 wpg-for-members = For club members
 wpg-for-chosen = For chosen people
 wpg-closed-on = Applications closed on { $day }

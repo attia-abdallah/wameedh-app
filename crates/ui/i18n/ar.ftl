@@ -1440,6 +1440,15 @@ wpg-sessions = { $n ->
 }
 wpg-note-members = للأعضاء فقط.
 wpg-note-chosen = لا يتقدّم إلا من اختارهم المنظمون.
+wpg-note-igee = لطلبة IGEE. ملفك يقول إنك لست منهم، إن كان هذا خطأ فعدّل ملفك.
+wpg-note-igee-none = لطلبة IGEE. ملفك لا يذكر إن كنت منهم، فأضف ذلك إليه.
+wpg-for-igee = لطلبة IGEE
+wpg-want = { $question }: { $want }
+wpg-want-not = غير { $x }
+wpg-want-least = { $x } أو أكثر
+wpg-want-most = { $x } أو أقل
+wpg-note-rule = لمن يقول ملفه «{ $asked }». ملفك يقول { $mine }، إن كان هذا خطأ فعدّل ملفك.
+wpg-note-rule-none = لمن يقول ملفه «{ $asked }». ملفك لا يذكر ذلك، فأضفه إليه.
 wpg-for-members = لأعضاء النادي
 wpg-for-chosen = لأشخاص مختارين
 wpg-closed-on = أُغلق التقديم يوم { $day }

@@ -575,7 +575,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#search-", "full") {
         return shown(view! { <crate::screens::search::SearchPreview state=state /> });
     }
-    // address: #wpg-{full,nopicture,members,chosen,set,closed,past,pastpictures,long,applied,waitlist,seatsfull,accepted,offline,loading,error,gone}[-ar|-fr][-day][-phone] | P1.03 Workshop page | Figma's Embedded Systems (55:1796, 55:3008) | lang day phone
+    // address: #wpg-{full,nopicture,members,chosen,igee,level,set,closed,past,pastpictures,long,applied,waitlist,seatsfull,accepted,offline,loading,error,gone}[-ar|-fr][-day][-phone] | P1.03 Workshop page | Figma's Embedded Systems (55:1796, 55:3008) | lang day phone
     if let Some(state) = asked.state("#wpg-", "full") {
         return shown(view! { <crate::screens::workshop_page::WorkshopPagePreview state=state /> });
     }

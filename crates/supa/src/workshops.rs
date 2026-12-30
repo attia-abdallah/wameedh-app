@@ -538,8 +538,21 @@ pub struct PageSession {
     pub room: Option<String>,
 }
 
+/// A condition on a profile question that somebody doesn't meet: what it asks for and what
+/// they answered (nothing yet: empty). A choice is its value, its words are in `options`.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Missed {
+    pub key: String,
+    pub label: Words,
+    pub op: String,
+    pub options: Vec<Choice>,
+    pub want: Vec<serde_json::Value>,
+    pub mine: Vec<serde_json::Value>,
+}
+
 /// P1.03: a published workshop as its audience sees it.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 pub struct WorkshopPage {
     pub id: String,
     pub name: String,
@@ -588,6 +601,9 @@ pub struct WorkshopPage {
     /// A set list: how many people the organisers picked (status "set").
     #[serde(default)]
     pub picked: Option<u32>,
+    /// The answer of the reader's profile that keeps them from applying (55:2088).
+    #[serde(default)]
+    pub missed: Option<Missed>,
     /// The reader applied: "sent" or "waiting", and the day.
     #[serde(default)]
     pub applied: Option<String>,
