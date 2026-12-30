@@ -899,6 +899,16 @@ Started 24 Dec with P8.10, which phase 5 needed. The other rows are listed when 
 | P8.10 Your pictures and videos | Arabic: full | phone, pc | 375:63868 / 375:64321 | yes | 24 Dec: `#my-pictures-full-ar`, `-phone`. Figma's month and event words follow the app's (جانفي, حدث) |
 | P8.10 Your pictures and videos | French: full | phone | 471:706933 | yes | 24 Dec: `#my-pictures-full-fr-phone` |
 | P8.10 Your pictures and videos | the row in Me | phone, pc | 32:3992 / 32:4414 | yes | 24 Dec: `#me-full`, `-phone`; no row while nothing is tagged |
+| P8.02 Inactive members | full | phone, pc | 300:37452 / 300:31187 | yes | 30 Dec: `#inactive-full`, `-phone`. The way back on PC and the entry row in People are to draw in Figma |
+| P8.02 Inactive members | two picked | phone, pc | 300:37526 / 300:31692 | yes | 30 Dec: `#inactive-picked`; on a phone only Remove their titles, full width |
+| P8.02 Inactive members | remove their titles | phone, pc | 300:37618 / 300:32207 | yes | 30 Dec: `#inactive-remove`, `-keeps`, `-removing`; Media team drawn in 415:94968 |
+| P8.02 Inactive members | titles removed, with Undo | phone, pc | 300:37653 / 300:32751 | yes | 30 Dec: `#inactive-removed` |
+| P8.02 Inactive members | not removed | pc | 300:33267 | yes | 30 Dec: `#inactive-notremoved`; the same on a phone |
+| P8.02 Inactive members | nobody, loading, didn’t load, offline, a long name | pc | 300:33748, 34269, 34716, 35176 | yes | 30 Dec: `#inactive-empty`, `-loading`, `-error`, `-offline`, `-long`; the same on a phone. The empty page shows the person icon |
+| P8.02 Inactive members | Arabic | phone, pc | 302:37725 to 302:43773 | yes | 30 Dec: `#inactive-full-ar`, every sheet and the bottom bar on a phone |
+| P8.03 Active again | full, giving back, given, nobody | phone, pc | 300:37701, 37740 / 300:35622, 36078, 36555, 37005 | yes | 30 Dec: `#inactive-again`, `-give`, `-given`, `-againempty`; on a phone the row opens the sheet |
+| P8.04 Attendance of one person | full, correcting, not saved, nothing yet | phone, pc | 301:122707, 122775 / 301:121546, 121797, 122066, 122275, 122500 | yes | 30 Dec: `#person-came`, `-camefix`, `-camenotsaved`, `-camenone`, `-cameloading`, `-cameerror`. “Checked in more than 15 minutes late” says what late means; a session whose attendance wasn’t taken says so (to draw) |
+| P8.04 Attendance of one person | Arabic | phone | 302:43773 | yes | 30 Dec: `#person-came-ar-phone`, `-camefix-ar-phone` |
 
 ## Phase 9. Logistics (Figma page 76:202)
 
