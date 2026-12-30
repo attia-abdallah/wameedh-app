@@ -166,6 +166,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: server
+          cache-on-failure: true
       # What Vercel's own tool links with when it builds outside Vercel.
       - name: Zig and cargo-zigbuild
         run: |
