@@ -433,8 +433,10 @@
 .delete-foot { margin-block-start: auto; display: flex; flex-direction: column; gap: var(--space-12); }
 /* "Keep my account" first and hugging, the destructive button filling the rest on
    phone; both hug on PC (Figma: Actions row, gap 8). */
-.delete-actions { display: flex; gap: var(--space-8); }
-.delete-actions > .btn:last-child { flex: 1; }
+.delete-actions { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.delete-actions > .btn:last-child { flex: 1 0 auto; }
+/* French, on one line as in Figma (470:123124), the spinner included. */
+:lang(fr) .delete-phone .delete-actions > .btn { padding-inline: var(--space-8); }
 .delete-done { margin: 0; color: var(--copy); }
 .delete-close { display: flex; }
 @media (min-width: 840px) {

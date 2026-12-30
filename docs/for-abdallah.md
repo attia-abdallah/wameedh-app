@@ -315,6 +315,10 @@ Not like the drawing, tell me if you mind: a batch is the year of the student ID
 9. In French on the phone: Media, a session, "Trier": "Suivante" is whole.
 10. A workshop's page on the phone, scrolled: nothing shows through the bar at the bottom.
 11. On the phone: Manage, People, Past years, a person: "Remove from 2022–2023" is whole, on its own line. Settings, Fonts, a font: the names are no longer cut.
+12. On the phone: Workshops, Week, then Next week: the days stay in place while it loads (they used to disappear and come back).
+13. In French on the phone: Settings, Delete your account, up to the code (stop there): both buttons are whole, side by side.
+14. Any error: its code ("D-503") is never cut in two at the end of a line.
+15. In French on the phone: Applications, Accept several: the button is whole. In French on the PC: Applications, the number of people is on one line.
 
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.

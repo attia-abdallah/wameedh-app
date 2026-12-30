@@ -135,6 +135,38 @@ pub fn shown_days(week: &Week) -> Vec<Day> {
         .collect()
 }
 
+/// The Saturday of the week asked for, while it loads.
+fn asked_saturday(around: &str) -> Option<Day> {
+    let d = Day::parse(around)?;
+    Some(d.add_days(-(((d.weekday() + 2) % 7) as i32)))
+}
+
+/// A phone's days to press, with a dot under those that hold something.
+fn strip_view(
+    lang: Lang,
+    days: &[Day],
+    on: Option<Day>,
+    items: &[WeekItem],
+    chosen: RwSignal<Option<String>>,
+) -> impl IntoView + use<> {
+    days.iter()
+        .copied()
+        .map(|d| {
+            let has = items.iter().any(|x| covers(x, d));
+            let is_on = on == Some(d);
+            view! {
+                <button type="button" class="wh-strip-day" class:wh-strip-on=is_on
+                    aria-pressed=if is_on { "true" } else { "false" }
+                    on:click=move |_| chosen.set(Some(d.iso()))>
+                    <span class="t-caption">{short_day(lang, d)}</span>
+                    <span class="t-headline wh-strip-number">{d.day}</span>
+                    <span class="wh-dot" class:wh-dot-on=has></span>
+                </button>
+            }
+        })
+        .collect_view()
+}
+
 /// "Embedded Systems, session 1".
 fn item_title(lang: Lang, x: &WeekItem) -> String {
     match x.session {
@@ -575,10 +607,7 @@ pub fn WorkshopsHome(
         let first = match week() {
             Some(w) => shown_days(&w).into_iter().next()?,
             // While loading: the Saturday of the week asked for.
-            None => {
-                let d = Day::parse(&around.get())?;
-                d.add_days(-(((d.weekday() + 2) % 7) as i32))
-            }
+            None => asked_saturday(&around.get())?,
         };
         let mut a = FluentArgs::new();
         a.set("day", day_month(lang, first));
@@ -860,7 +889,15 @@ pub fn WorkshopsHome(
         }
     };
     let phone_body = move || match state.get() {
-        WeekState::Loading => loading_view(shows.get(), true),
+        WeekState::Loading => {
+            // The week's days are known before it loads: they stay, and nothing jumps.
+            let days = (shows.get() == Shows::Week).then(|| asked_saturday(&around.get())).flatten().map(|first| {
+                let days: Vec<Day> = (0..6).map(|i| first.add_days(i)).collect();
+                let on = chosen.get().as_deref().and_then(Day::parse).filter(|d| days.contains(d));
+                view! { <div class="wh-strip">{strip_view(ui.lang.get(), &days, on, &[], chosen)}</div> }
+            });
+            view! { {days} {loading_view(shows.get(), true)} }.into_any()
+        }
         WeekState::All(l) => all_view(ui.lang.get(), true, l),
         WeekState::Error(code) => error(code).into_any(),
         WeekState::Ready(w) => {
@@ -869,22 +906,7 @@ pub fn WorkshopsHome(
             let Some(on) = pick_day(&days, &w.items, &w.today) else {
                 return ().into_any();
             };
-            let strip = days
-                .iter()
-                .copied()
-                .map(|d| {
-                    let has = w.items.iter().any(|x| covers(x, d));
-                    view! {
-                        <button type="button" class="wh-strip-day" class:wh-strip-on=d == on
-                            aria-pressed=if d == on { "true" } else { "false" }
-                            on:click=move |_| chosen.set(Some(d.iso()))>
-                            <span class="t-caption">{short_day(lang, d)}</span>
-                            <span class="t-headline wh-strip-number">{d.day}</span>
-                            <span class="wh-dot" class:wh-dot-on=has></span>
-                        </button>
-                    }
-                })
-                .collect_view();
+            let strip = strip_view(lang, &days, Some(on), &w.items, chosen);
             let next = w
                 .next
                 .as_ref()
@@ -1247,6 +1269,14 @@ mod tests {
         );
         assert_eq!(bars.len(), 1);
         assert_eq!((bars[0].1, bars[0].2, bars[0].3), (4, 6, 0));
+    }
+
+    #[test]
+    fn the_week_asked_for_starts_on_its_saturday() {
+        for day in ["2026-12-05", "2026-12-08", "2026-12-11"] {
+            assert_eq!(asked_saturday(day).unwrap().iso(), "2026-12-05");
+        }
+        assert_eq!(asked_saturday("2026-12-12").unwrap().iso(), "2026-12-12");
     }
 
     #[test]

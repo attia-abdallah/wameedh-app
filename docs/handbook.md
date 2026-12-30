@@ -70,6 +70,9 @@ Never end the turn only to wait: the rule is in `CLAUDE.md`, "How the work goes"
 - File `3uarixcxdouE5SGY4vUOf7`. Pages: 7:80 components, 7:81 patterns, 7:84 P0, 7:85 P1, 7:86 P2, 7:87 P3, 7:88 P4, 7:89 P5, 7:90 P6, 7:91 P7, 7:92 P8, 76:202 P9.
 - Fonts load unreliably: load all of them first, trying up to 20 times 1.5 s apart. Switch page once per call. Texts of a fresh copy are only found in the next call. Latin text inside Arabic frames needs IBM Plex Sans set on its range.
 - `get_screenshot` gives an address that lives shortly: download it at once.
+- **A change of styles only is tried without compiling:** copy a debug site of `target/sites/`, take the `integrity` attributes out of its `index.html`, copy `crates/ui/styles/*.css` over its files of the same name, and photograph that.
+- **A test's exit code through `| tail` is `tail`'s own:** write the output to a file and print `$?`, or three failed tests look passed (30 Dec).
+- **In Figma, look at `parent` after drawing:** six frames of 17 and 21 Dec had landed on the Cover page, at the place meant for them in their section (moved 30 Dec).
 - **Figma's fonts sometimes don't load for many minutes** ("could not be loaded", though the weight is listed): load only the weights of the texts being changed, retry a few times, then do something else and come back. A failed script changes nothing.
 - Arabic text that is laid out again in Figma (width, wrapping) loses its Latin letters and some digits in the picture when only its Arabic font was loaded: load IBM Plex Sans too, and add then remove a space at its end (30 Dec).
 - Changing several texts inside one Figma instance: look each text up again after every change, the ones found before are stale. An Arabic label in a field needs its row and its text at FILL, aligned right (30 Dec).
