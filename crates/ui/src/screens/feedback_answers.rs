@@ -105,9 +105,10 @@ fn counted(q: &FormQuestion) -> bool {
     )
 }
 
-/// Each answer there was to pick, with how many did; a scale from its highest.
-pub fn counts(lang: Lang, q: &FormQuestion, answers: &[Answered]) -> Vec<(String, usize)> {
-    let picks: Vec<(String, String)> = match q.kind.as_str() {
+/// The answers there are to pick, each value with its words; a scale from its highest. None
+/// when it isn't a question to pick from.
+pub fn picks(lang: Lang, q: &FormQuestion) -> Option<Vec<(String, String)>> {
+    counted(q).then(|| match q.kind.as_str() {
         "scale" => {
             let from = q.settings.from.unwrap_or(1);
             let to = q.settings.to.unwrap_or(5).max(from);
@@ -125,7 +126,11 @@ pub fn counts(lang: Lang, q: &FormQuestion, answers: &[Answered]) -> Vec<(String
             .iter()
             .map(|c| (c.value.clone(), own_words(lang, &c.words)))
             .collect(),
-    };
+    })
+}
+
+/// Each answer there was to pick, with how many did.
+pub fn counts(lang: Lang, q: &FormQuestion, answers: &[Answered]) -> Vec<(String, usize)> {
     let mut n: HashMap<String, usize> = HashMap::new();
     let mut add = |v: &Value| {
         let v = match v {
@@ -142,7 +147,8 @@ pub fn counts(lang: Lang, q: &FormQuestion, answers: &[Answered]) -> Vec<(String
             _ => {}
         }
     }
-    picks
+    picks(lang, q)
+        .unwrap_or_default()
         .into_iter()
         .map(|(v, w)| (w, n.get(&v).copied().unwrap_or(0)))
         .collect()

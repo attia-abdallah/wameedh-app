@@ -9,6 +9,7 @@ use crate::Supa;
 use crate::auth::Session;
 use crate::tasks::{TaskFile, Who};
 use crate::text::{Block, ready};
+use crate::workshops::FormQuestion;
 
 /// A row of the list.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -61,8 +62,16 @@ pub struct Invited {
     pub came: bool,
 }
 
-/// What someone added: words, or files.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+/// What someone answered to a question asked in it.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Answer {
+    pub name: String,
+    pub answer: Value,
+}
+
+/// What someone added: words, files, or a question for everyone.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Added {
     pub id: String,
@@ -71,6 +80,11 @@ pub struct Added {
     pub files: Vec<TaskFile>,
     /// The reader may take it off.
     pub mine: bool,
+    /// Its id is what was added's.
+    pub question: Option<FormQuestion>,
+    /// The reader's own answer, and everyone's, the first first.
+    pub my: Option<Value>,
+    pub answers: Vec<Answer>,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -101,7 +115,7 @@ impl SeenBy {
     }
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Page {
     #[serde(flatten)]
@@ -243,6 +257,36 @@ impl Supa {
     ) -> Result<Page, ErrorCode> {
         self.meeting_call(session, "meeting_take_off", json!({ "added": added }))
             .await
+    }
+
+    /// A question for everyone (407:50555).
+    pub async fn meeting_ask(
+        &self,
+        session: &Session,
+        id: &str,
+        question: &FormQuestion,
+    ) -> Result<Page, ErrorCode> {
+        self.meeting_call(
+            session,
+            "meeting_ask",
+            json!({ "meeting": id, "question": question }),
+        )
+        .await
+    }
+
+    /// The reader's answer to one; an empty one takes it back.
+    pub async fn meeting_answer(
+        &self,
+        session: &Session,
+        added: &str,
+        answer: &Value,
+    ) -> Result<Page, ErrorCode> {
+        self.meeting_call(
+            session,
+            "meeting_answer",
+            json!({ "added": added, "answer": answer }),
+        )
+        .await
     }
 
     /// The report, with who came.

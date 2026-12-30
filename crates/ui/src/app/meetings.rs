@@ -259,6 +259,51 @@ pub fn start(nav: Nav, today: Day) -> Section {
             move || tidy(Vec::new())
         )
     });
+    let ask = Callback::new(move |()| {
+        let made = desk.question.questions;
+        let Some(q) = made.with_untracked(|l| l.first().cloned()) else {
+            return;
+        };
+        let (saving, failed) = (desk.question.saving, desk.question.failed);
+        let Some(id) = look.picked.get_untracked() else {
+            return;
+        };
+        saving.set(true);
+        failed.set(None);
+        leptos::task::spawn_local(async move {
+            let got = match account.server() {
+                Ok((supa, s)) => supa.meeting_ask(&s, &id, &q).await,
+                Err(code) => Err(code),
+            };
+            if look.picked.get_untracked().as_ref() != Some(&id) {
+                return;
+            }
+            match got {
+                Ok(p) => {
+                    one.set(Load::Ready(p));
+                    desk.asking.set(false);
+                }
+                // What was written stays, to try again.
+                Err(code) => failed.set(Some(code)),
+            }
+            saving.set(false);
+        });
+    });
+    let answer = Callback::new(move |added: String| {
+        let said = desk
+            .answers
+            .values
+            .with_untracked(|m| m.get(&added).cloned())
+            .unwrap_or_default();
+        act!(
+            "answer",
+            |supa, s, id| async {
+                let _ = &id;
+                supa.meeting_answer(&s, &added, &said).await
+            },
+            || ()
+        )
+    });
     let report = Callback::new(move |()| {
         let body = desk.report.get_untracked();
         let came: Vec<String> = desk.came.get_untracked().into_iter().collect();
@@ -375,6 +420,8 @@ pub fn start(nav: Nav, today: Day) -> Section {
         }),
         add,
         take_off,
+        ask,
+        answer,
         report,
         shown_to,
         edit: Callback::new(move |p: Page| form.edit(&p)),
@@ -391,7 +438,7 @@ pub fn start(nav: Nav, today: Day) -> Section {
         });
         view! {
             <Meetings state=state look=look acts=acts today=today phone=phone offline=offline
-                loaded_at=loaded_at writing=form.open reporting=desk.writing form=the_form one=the_one />
+                loaded_at=loaded_at writing=form.open reporting=Signal::derive(move || desk.writing.get() || desk.asking.get()) form=the_form one=the_one />
         }
     };
     let go = move |id: Option<String>| {

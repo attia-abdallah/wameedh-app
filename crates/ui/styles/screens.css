@@ -3735,6 +3735,9 @@ a.row { color: inherit; text-decoration: none; }
 .mee-facts dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
 .mee-quiet { margin: 0; color: var(--muted); }
 .mee-added { display: flex; flex-direction: column; gap: var(--space-8); }
+.mee-question { display: flex; flex-direction: column; gap: var(--space-12); }
+.mee-question .mee-asked { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.mee-answer { display: flex; }
 .mee-added-by { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); color: var(--muted); }
 .mee-closed { display: flex; gap: var(--space-8); margin: 0; padding: var(--space-12); border-radius: var(--radius-control); background: var(--raised); color: var(--copy); }
 .mee-closed .icon { flex: none; margin-block-start: 1px; }

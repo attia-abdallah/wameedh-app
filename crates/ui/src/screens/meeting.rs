@@ -1,15 +1,17 @@
 //! A meeting (P7.14: 407:50491, added to 407:50555, closed 408:84835), its report (408:84604,
 //! 408:84727), who came (408:84673), who can see it (408:84782), and the page it prints.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 
 use leptos::portal::Portal;
 use leptos::prelude::*;
+use serde_json::Value;
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
-use wameedh_supa::meetings::{Added, Page, SeenBy};
+use wameedh_supa::meetings::{Added, Answer, Page, SeenBy};
 use wameedh_supa::tasks::TaskFile;
 use wameedh_supa::text::{Block, Piece};
+use wameedh_supa::workshops::FormQuestion;
 use wameedh_words::note::moment;
 
 use crate::app::Ui;
@@ -21,7 +23,12 @@ use crate::controls::{
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::pdf;
+use crate::screens::applications::answer_words;
+use crate::screens::apply_form::{Answers, ApplyQuestions, is_empty};
 use crate::screens::contacts::{comma, not_loaded};
+use crate::screens::feedback_answers::picks;
+use crate::screens::form_builder::FormBuilder;
+use crate::screens::form_question::FormQuestionEditor;
 use crate::screens::meeting_form::invited_line;
 use crate::screens::ticket::failure;
 use crate::screens::ticket_files::{FileNote, FileRows, Files, SendFile, size};
@@ -51,6 +58,10 @@ pub struct Desk {
     pub see: RwSignal<SeenBy>,
     pub more: RwSignal<bool>,
     pub cancel_open: RwSignal<bool>,
+    /// A question for everyone being written, and what the reader answers to those asked.
+    pub asking: RwSignal<bool>,
+    pub question: FormBuilder,
+    pub answers: Answers,
 }
 
 impl Desk {
@@ -72,6 +83,10 @@ impl Desk {
             see: RwSignal::new(SeenBy::Invited),
             more: RwSignal::new(false),
             cancel_open: RwSignal::new(false),
+            asking: RwSignal::new(false),
+            question: FormBuilder::for_meeting(),
+            // No question of a meeting takes a file.
+            answers: Answers::new(Callback::new(|_| ())),
         }
     }
 
@@ -92,15 +107,26 @@ impl Desk {
             self.see_open,
             self.more,
             self.cancel_open,
+            self.asking,
         ] {
             s.set(false);
         }
+        self.answers.clear();
     }
 
     pub fn add(&self) {
         self.failed.set(None);
         self.adding.set("");
         self.add_open.set(true);
+    }
+
+    pub fn ask(&self) {
+        self.add_open.set(false);
+        self.failed.set(None);
+        self.question.failed.set(None);
+        self.question.saving.set(false);
+        self.question.questions.set(Vec::new());
+        self.asking.set(true);
     }
 
     pub fn write(&self, p: &Page) {
@@ -133,6 +159,9 @@ pub struct Acts {
     /// Sends what was written or picked in Add to it.
     pub add: Callback<()>,
     pub take_off: Callback<String>,
+    /// Asks the question written, and sends the reader's answer to one.
+    pub ask: Callback<()>,
+    pub answer: Callback<String>,
     pub report: Callback<()>,
     pub shown_to: Callback<SeenBy>,
     pub edit: Callback<Page>,
@@ -241,6 +270,14 @@ pub fn document(lang: Lang, p: &Page, today: Day) -> pdf::Written {
     }
     for a in &p.added {
         text.push(Para::Small(added_by(lang, a)));
+        if let Some(q) = &a.question {
+            text.push(Para::Strong(q.label.get(lang.tag()).to_string()));
+            let line = |(words, who): (String, Vec<String>)| {
+                (!who.is_empty())
+                    .then(|| Para::Item("•".into(), format!("{words}: {}", who.join(comma(lang)))))
+            };
+            text.extend(together(lang, q, &a.answers).into_iter().filter_map(line));
+        }
         text.extend(paras(&a.body));
         let file = |f: &TaskFile| Para::Item("•".into(), f.name.clone());
         text.extend(a.files.iter().map(file));
@@ -474,8 +511,11 @@ pub fn Meeting(
             </dl>
         }
     };
-    let added = move |a: Added| {
+    let added = move |a: Added, part: bool, of: usize| {
         let lang = ui.lang.get();
+        let asked = a.question.clone().map(|q| {
+            view! { <Asked q=q my=a.my.clone() said=a.answers.clone() part=part of=of desk=desk acts=acts offline=offline /> }
+        });
         let who = added_by(lang, &a);
         let id = a.id.clone();
         view! {
@@ -487,6 +527,7 @@ pub fn Meeting(
                             on_click=Callback::new(move |()| acts.take_off.run(id.clone())) />
                     })}
                 </div>
+                {asked}
                 {(!a.body.is_empty()).then(|| view! { <RichRead blocks=a.body files=None /> })}
                 {(!a.files.is_empty()).then(|| view! {
                     <ListCard>
@@ -550,7 +591,7 @@ pub fn Meeting(
                 <h2 class="t-headline">{tr("mee-programme")}</h2>
                 <RichRead blocks=p.programme.clone() files=None />
             })}
-            {p.added.iter().cloned().map(added).collect_view()}
+            {p.added.iter().cloned().map(|a| added(a, p.takes_part(), p.people.len())).collect_view()}
             {report}
         }
         .into_any()
@@ -631,8 +672,18 @@ pub fn Meeting(
     };
     let title = move || page.with(|p| p.as_ref().map(|p| p.row.title.clone()));
     let read = move || view! { {not_there}{move || page.get().map(inside)} };
-    let writing = move || desk.writing.get();
-    let the_report = move || view! { <Report page=page desk=desk acts=acts phone=phone today=today offline=offline /> };
+    let writing = move || desk.writing.get() || desk.asking.get();
+    let the_report = move || {
+        if desk.asking.get() {
+            return view! {
+                <FormQuestionEditor form=desk.question at=None phone=phone on_save=acts.ask
+                    on_back=Callback::new(move |()| desk.asking.set(false)) />
+            }
+            .into_any();
+        }
+        view! { <Report page=page desk=desk acts=acts phone=phone today=today offline=offline /> }
+            .into_any()
+    };
     if phone {
         return view! {
             <Show when=writing fallback=move || view! {
@@ -664,6 +715,118 @@ pub fn Meeting(
         {sheets_of_paper}
     }
     .into_any()
+}
+
+/// What was answered, together: each answer with who gave it, those to pick in their order
+/// and with nobody too, the others the first first.
+fn together(lang: Lang, q: &FormQuestion, said: &[Answer]) -> Vec<(String, Vec<String>)> {
+    if let Some(picks) = picks(lang, q) {
+        return picks
+            .into_iter()
+            .map(|(value, word)| {
+                let is = |v: &Value| match v {
+                    Value::String(s) => *s == value,
+                    Value::Number(n) => n.to_string() == value,
+                    _ => false,
+                };
+                let who = said
+                    .iter()
+                    .filter(|a| match &a.answer {
+                        Value::Array(l) => l.iter().any(is),
+                        v => is(v),
+                    })
+                    .map(|a| a.name.clone())
+                    .collect();
+                (word, who)
+            })
+            .collect();
+    }
+    said.iter()
+        .filter_map(|a| {
+            let words = answer_words(lang, q, Some(&a.answer), &HashMap::new())?;
+            Some((words, vec![a.name.clone()]))
+        })
+        .collect()
+}
+
+/// A question asked: the reader's answer, how many answered, and what everyone said.
+#[component]
+fn Asked(
+    q: FormQuestion,
+    my: Option<Value>,
+    said: Vec<Answer>,
+    /// The reader answers; the others only read.
+    part: bool,
+    /// How many were invited.
+    of: usize,
+    desk: Desk,
+    acts: Acts,
+    #[prop(into)] offline: Signal<bool>,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let id = StoredValue::new(q.id.clone());
+    if let Some(v) = my.clone() {
+        // What is being changed stays as it is.
+        desk.answers.values.update_untracked(|m| {
+            m.entry(id.get_value()).or_insert(v);
+        });
+    }
+    let field = part.then(|| {
+        let was = StoredValue::new(my.clone());
+        let same = Signal::derive(move || {
+            desk.answers.values.with(|m| {
+                let now = id.with_value(|id| m.get(id).cloned());
+                was.with_value(|was| {
+                    now == *was || (is_empty(now.as_ref()) && is_empty(was.as_ref()))
+                })
+            })
+        });
+        let busy = Signal::derive(move || desk.busy.with(|b| *b == Some("answer")) && !same.get());
+        let label = if my.is_some() {
+            "mee-answer-change"
+        } else {
+            "mee-answer-send"
+        };
+        view! {
+            <ApplyQuestions questions=vec![q.clone()] answers=desk.answers />
+            <div class="mee-answer">
+                <Button label=tr(label) kind=ButtonKind::Secondary busy=busy
+                    disabled=Signal::derive(move || same.get() || offline.get())
+                    on_click=Callback::new(move |()| acts.answer.run(id.get_value())) />
+            </div>
+        }
+    });
+    let lang = ui.lang.get_untracked();
+    // Without a field, the question alone.
+    let title = (!part).then(|| {
+        view! { <h3 class="t-body-strong mee-asked" dir="auto">{q.label.get(lang.tag()).to_string()}</h3> }
+    });
+    let n = said.len();
+    let answered = args([("n", (n as u32).into()), ("all", (of.max(n) as u32).into())]);
+    let picked = picks(lang, &q).is_some();
+    let rows = (n > 0).then(|| {
+        view! {
+            <ListCard>
+                {together(lang, &q, &said).into_iter().map(|(words, who)| {
+                    let end = if picked {
+                        RowEnd::Value(Signal::stored(who.len().to_string()))
+                    } else {
+                        RowEnd::Nothing
+                    };
+                    view! { <ListRow title=words caption=who.join(comma(lang)) end=end /> }
+                }).collect_view()}
+            </ListCard>
+        }
+    });
+    view! {
+        <div class="mee-question">
+            {title}
+            {field}
+            <p class="t-label-regular mee-quiet">{t(lang, "fa-answered", Some(&answered))}</p>
+            {rows}
+        </div>
+    }
 }
 
 /// Add to it: what, then the words or the files.
@@ -716,6 +879,8 @@ fn AddSheet(desk: Desk, acts: Acts, #[prop(into)] offline: Signal<bool>) -> impl
                         on_click=Callback::new(move |()| desk.adding.set("text")) />
                     <ListRow title=tr("mee-picture") end=RowEnd::Chevron on_click=press(pictures) />
                     <ListRow title=tr("mee-file") end=RowEnd::Chevron on_click=press(any) />
+                    <ListRow title=tr("mee-question") caption=tr("mee-question-body") end=RowEnd::Chevron
+                        on_click=Callback::new(move |()| desk.ask()) />
                 </ListCard>
             }
             .into_any();
@@ -886,6 +1051,48 @@ mod tests {
             b,
             ..Piece::default()
         }
+    }
+
+    #[test]
+    fn answers_together() {
+        // Without the marks that keep each word's own direction.
+        let plain = |l: Vec<(String, Vec<String>)>| {
+            l.into_iter()
+                .map(|(w, who)| (w.replace(['\u{2068}', '\u{2069}'], ""), who))
+                .collect::<Vec<_>>()
+        };
+        let q: FormQuestion = serde_json::from_value(serde_json::json!({
+            "kind": "checkboxes", "label": { "en": "Which days?" },
+            "settings": { "choices": [{ "value": "c1", "en": "Sat" }, { "value": "c2", "en": "Sun" }] }
+        }))
+        .unwrap();
+        let say = |name: &str, answer: Value| Answer {
+            name: name.into(),
+            answer,
+        };
+        let said = [
+            say("Amina", serde_json::json!(["c2"])),
+            say("Yanis", serde_json::json!(["c2", "c1"])),
+        ];
+        assert_eq!(
+            plain(together(Lang::En, &q, &said)),
+            [
+                ("Sat".to_string(), vec!["Yanis".to_string()]),
+                (
+                    "Sun".to_string(),
+                    vec!["Amina".to_string(), "Yanis".to_string()]
+                )
+            ]
+        );
+        let open = FormQuestion {
+            kind: "short".into(),
+            ..FormQuestion::default()
+        };
+        let said = [say("Amina", "The bus".into())];
+        assert_eq!(
+            plain(together(Lang::En, &open, &said)),
+            [("The bus".to_string(), vec!["Amina".to_string()])]
+        );
     }
 
     #[test]

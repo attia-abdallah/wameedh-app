@@ -141,11 +141,14 @@ impl Words {
             r#"[{"k":"table","rows":[[[{"t":"Bus"}],[{"t":"Prix"}]],[[{"t":"Alger, aller-retour"}],[{"t":"2 400 DA"}]],[[{"t":"Oran, aller-retour"}],[{"t":"6 800 DA"}]]]}]"#,
             r#"[{"k":"table","rows":[[[{"t":"الحافلة"}],[{"t":"السعر"}]],[[{"t":"الجزائر، ذهابًا وإيابًا"}],[{"t":"2,400 دج"}]],[[{"t":"وهران، ذهابًا وإيابًا"}],[{"t":"6,800 دج"}]]]}]"#,
         ));
-        let runs = !matches!(state, "guest" | "guestread" | "closedguest");
+        let runs = !matches!(
+            state,
+            "guest" | "guestread" | "closedguest" | "questionread" | "questionopen"
+        );
         Page {
             row,
             runs,
-            mine: true,
+            mine: state != "questionread",
             seen_by: if closed {
                 SeenBy::Nobody
             } else {
@@ -182,6 +185,50 @@ impl Words {
             report_on: told.then(|| "2026-12-14T19:20".into()),
             added: match state {
                 _ if closed || told => vec![],
+                "question" | "questionread" | "questionopen" => {
+                    let open = state == "questionopen";
+                    let answer = |i: usize, answer: serde_json::Value| Answer {
+                        name: self.name(i),
+                        answer,
+                    };
+                    vec![Added {
+                        id: "a3".into(),
+                        by: self.who(0),
+                        mine: state == "question",
+                        question: Some(self.question(open)),
+                        my: (state == "question").then(|| "c1".into()),
+                        answers: if open {
+                            vec![
+                                answer(
+                                    1,
+                                    self.n(
+                                        "The printer’s rules",
+                                        "Les règles de l’imprimante",
+                                        "قواعد الطابعة",
+                                    )
+                                    .into(),
+                                ),
+                                answer(
+                                    4,
+                                    self.n(
+                                        "The open day",
+                                        "La journée portes ouvertes",
+                                        "اليوم المفتوح",
+                                    )
+                                    .into(),
+                                ),
+                            ]
+                        } else {
+                            vec![
+                                answer(1, "c1".into()),
+                                answer(4, "c2".into()),
+                                answer(0, "c1".into()),
+                                answer(7, "c1".into()),
+                            ]
+                        },
+                        ..Added::default()
+                    }]
+                }
                 "files" => vec![Added {
                     id: "a2".into(),
                     by: self.who(1),
@@ -202,6 +249,18 @@ impl Words {
                 }],
             },
         }
+    }
+
+    fn question(&self, open: bool) -> wameedh_supa::workshops::FormQuestion {
+        let json = if open {
+            r#"{"id":"a3","kind":"short","label":{"en":"What else should we talk about?","fr":"De quoi d’autre faut-il parler ?","ar":"عمّ نتحدث أيضًا؟"}}"#
+        } else {
+            r#"{"id":"a3","kind":"choice","label":{"en":"Which day for the next one?","fr":"Quel jour pour la prochaine ?","ar":"أي يوم للاجتماع القادم؟"},
+                "settings":{"choices":[{"value":"c1","en":"Sunday 11 January","fr":"Dimanche 11 janvier","ar":"الأحد 11 جانفي"},
+                {"value":"c2","en":"Tuesday 13 January","fr":"Mardi 13 janvier","ar":"الثلاثاء 13 جانفي"},
+                {"value":"c3","en":"Either","fr":"Les deux me vont","ar":"كلاهما يناسبني"}]}}"#
+        };
+        serde_json::from_str(json).unwrap_or_default()
     }
 
     fn report(&self) -> Vec<Block> {
@@ -306,6 +365,12 @@ pub fn MeetingsPreview(#[prop(into)] state: String) -> impl IntoView {
             desk.busy.set(Some("report"));
         }
     }
+    if is(&["ask", "asknot"]) {
+        desk.ask();
+        if state == "asknot" {
+            desk.question.start.set_value(Some("notsaved".into()));
+        }
+    }
     if is(&["notadded", "reportnotsaved", "notdone"]) {
         desk.failed.set(Some("D-503".into()));
     }
@@ -365,6 +430,8 @@ pub fn MeetingsPreview(#[prop(into)] state: String) -> impl IntoView {
         retry: nothing(),
         add: nothing(),
         take_off: nothing(),
+        ask: nothing(),
+        answer: nothing(),
         report: nothing(),
         shown_to: nothing(),
         edit: Callback::new(move |p: Page| form.edit(&p)),

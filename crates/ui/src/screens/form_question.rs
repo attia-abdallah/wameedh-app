@@ -128,6 +128,10 @@ pub fn FormQuestionEditor(
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
     let start = form.start.get_value();
+    let kinds: Vec<&'static str> = KINDS
+        .into_iter()
+        .filter(|k| !form.meeting || !matches!(*k, "picture" | "file"))
+        .collect();
     let given = at.and_then(|i| form.questions.with_untracked(|q| q.get(i).cloned()));
     let at = StoredValue::new(at);
     let q = given.clone().unwrap_or_else(|| FormQuestion {
@@ -428,7 +432,7 @@ pub fn FormQuestionEditor(
                 view! {
                     <p class="form-message form-message-error t-label-regular" role="alert">
                         <IconView icon=Icon::Alert size=18 />
-                        <span>{t(ui.lang.get(), "fq-failed", Some(&a))}</span>
+                        <span>{t(ui.lang.get(), if form.meeting { "mee-not-added" } else { "fq-failed" }, Some(&a))}</span>
                     </p>
                 }
                 .into_any(),
@@ -437,9 +441,10 @@ pub fn FormQuestionEditor(
         _ => None,
     };
 
+    let of_kinds = kinds.clone();
     let kind_options = Signal::derive(move || {
         let lang = ui.lang.get();
-        KINDS
+        of_kinds
             .iter()
             .map(|k| SelectOption {
                 value: (*k).into(),
@@ -560,7 +565,7 @@ pub fn FormQuestionEditor(
     let rule = crate::screens::question_editor::rule;
     let rules = move || {
         let k = kind.get();
-        if k == "picture" {
+        if k == "picture" || form.meeting {
             return ().into_any();
         }
         view! {
@@ -588,8 +593,8 @@ pub fn FormQuestionEditor(
     let sending = Signal::derive(move || kind.get() == "picture" && picture.uploading());
     let actions = move |bar: bool| {
         view! {
-            <Button label=tr("qe-save") busy=saving busy_label=tr("qe-saving") disabled=sending on_click=save />
-            {(!bar && at.get_value().is_some()).then(|| view! {
+            <Button label=tr(if form.meeting { "mee-ask-it" } else { "qe-save" }) busy=saving busy_label=tr("qe-saving") disabled=sending on_click=save />
+            {(!bar && !form.meeting && at.get_value().is_some()).then(|| view! {
                 <Button label=tr("fq-delete") kind=ButtonKind::Quiet on_click=delete />
             })}
         }
@@ -624,7 +629,8 @@ pub fn FormQuestionEditor(
         </div>
     };
     let types = (!phone).then(|| {
-        let rows = KINDS
+        let n = kinds.len();
+        let rows = kinds
             .iter()
             .map(|value| {
                 let value = *value;
@@ -641,7 +647,7 @@ pub fn FormQuestionEditor(
             .collect_view();
         let count = Signal::derive(move || {
             let mut a = FluentArgs::new();
-            a.set("n", KINDS.len());
+            a.set("n", n);
             t(ui.lang.get(), "fq-types", Some(&a))
         });
         view! {

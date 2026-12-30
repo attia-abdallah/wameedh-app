@@ -30,6 +30,9 @@ use crate::screens::reorder::{ReorderList, ReorderRow, moved};
 pub struct FormBuilder {
     /// The feedback questions (P4.11), built with the same pages: no one-tap, no auto-flag.
     pub feedback: bool,
+    /// One question for the people of a meeting (P7.14): nothing about a form's rules, no
+    /// picture and no file, which are added there another way.
+    pub meeting: bool,
     pub no_questions: RwSignal<bool>,
     pub questions: RwSignal<Vec<FormQuestion>>,
     /// The last save that failed.
@@ -55,6 +58,7 @@ impl FormBuilder {
     pub fn new() -> Self {
         Self {
             feedback: false,
+            meeting: false,
             no_questions: RwSignal::new(false),
             questions: RwSignal::new(Vec::new()),
             failed: RwSignal::new(None),
@@ -73,6 +77,12 @@ impl FormBuilder {
         Self {
             feedback: true,
             ..Self::new()
+        }
+    }
+    pub fn for_meeting() -> Self {
+        Self {
+            meeting: true,
+            ..Self::for_feedback()
         }
     }
     pub fn fill(&self, e: &Editor) {
