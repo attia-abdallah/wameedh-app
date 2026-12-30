@@ -1839,7 +1839,7 @@ button.fd-card:hover .fd-front { background: color-mix(in srgb, var(--ink) 5%, v
 .fd-front > .fd-bar-short { inline-size: 64px; margin-block: 0; }
 .fd-head { position: relative; display: flex; align-items: center; gap: var(--space-8); min-block-size: 48px; }
 .fd-head > .icon-btn, .fd-head > .menu-anchor > .icon-btn { margin-inline: -12px; }
-.fd-head h2 { flex: 1; min-inline-size: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+.fd-head h2 { flex: 1; min-inline-size: 0; margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; color: var(--ink); }
 .fd-head > .btn, .fd-tools > * { flex: none; }
 .fd-tools { display: flex; align-items: center; gap: var(--space-8); }
 /* No room beside the name: under it, the main one first, as on a phone. */
