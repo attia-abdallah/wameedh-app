@@ -2841,6 +2841,7 @@ button.lg-line:active { background: var(--raised); }
 /* P2.06 Scanner (79:770): the camera edge to edge on a phone, 470 high; on PC 720 by 405 in
    the card's radius (147:17841). Four white corners say where to hold the QR. */
 .sc-phone { padding: 0; gap: 0; }
+.sc-phone > .auth-nav { margin-inline-start: var(--space-4); }
 .sc-body { display: flex; flex-direction: column; gap: var(--space-16); }
 .sc-phone .sc-body { gap: 0; }
 .sc-body[hidden] { display: none; }

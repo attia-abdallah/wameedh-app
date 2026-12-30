@@ -77,7 +77,10 @@ pub fn Scanner(
             }
         });
     };
-    let ready = Memo::new(move |_| look.state.with(|s| matches!(s, Load::Ready(_))));
+    let ready = Memo::new(move |_| {
+        look.state
+            .with(|s| matches!(s, Load::Ready(d) if !d.sessions.is_empty()))
+    });
     let asks_group = Memo::new(move |_| {
         look.grp.with(Option::is_none)
             && look

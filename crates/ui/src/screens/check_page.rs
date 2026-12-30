@@ -101,7 +101,8 @@ pub fn CheckPage(
     let code = RwSignal::new(String::new());
     let with_code = move |key: &str, code: &str| {
         let mut a = FluentArgs::new();
-        a.set("code", code.to_string());
+        // The code stays on one line: a word joiner on each side of its hyphens.
+        a.set("code", code.replace('-', "\u{2060}-\u{2060}"));
         t(ui.lang.get(), key, Some(&a))
     };
     // "..., or email wameedh.sc@gmail.com. Error C-404", the address a link.

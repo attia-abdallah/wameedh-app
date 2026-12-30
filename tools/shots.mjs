@@ -85,6 +85,15 @@ const COVERS = `(() => { const found = [];
   }
   return [...new Set(found)]; })()`;
 
+// No button leaves the page at its sides, unless it is in something that scrolls sideways.
+const OUTSIDE = `(() => { const found = [], wide = innerWidth;
+  for (const e of document.querySelectorAll('#app .btn, #app .icon-button, dialog[open] .btn')) {
+    const b = e.getBoundingClientRect(); if (!b.width || getComputedStyle(e).visibility === 'hidden' || (b.left >= -1 && b.right <= wide + 1)) continue;
+    let inside = false; for (let q = e.parentElement; q && !inside; q = q.parentElement) inside = /auto|scroll/.test(getComputedStyle(q).overflowX) && q.scrollWidth > q.clientWidth + 1 && q !== document.documentElement && q !== document.body;
+    if (!inside) found.push('outside the page: ' + (e.innerText || e.getAttribute('aria-label') || e.className).trim().replace(/\\s+/g, ' ').slice(0, 50));
+  }
+  return [...new Set(found)]; })()`;
+
 // In a low window a page scrolls; its buttons and cards are never crushed to fit.
 const CRUSHED = `(() => { const found = [];
   for (const e of document.querySelectorAll('#app .btn, #app .list-card, #app .field-box')) {
@@ -136,6 +145,7 @@ async function browser(k) {
     if (same < 2) failed.push(h);
     if (as.length) for (const t of (await ask(CUT)) ?? []) cut.push(`${h}: ${t}`);
     for (const t of (await ask(COVERS)) ?? []) covered.push(`${h}: ${t}`);
+    for (const t of (await ask(OUTSIDE)) ?? []) covered.push(`${h}: ${t}`);
     if (shot) writeFileSync(join(out, `${h}.png`), Buffer.from(shot, 'base64'));
     if (width > 800) {
       await send('Emulation.setDeviceMetricsOverride', { width, height: 560, deviceScaleFactor: 1, mobile: false });
@@ -155,5 +165,5 @@ await Promise.all(Array.from({ length: edges }, (_, k) => browser(k)));
 server.close();
 console.log(`${total} pictures in ${out}`, failed.length ? `not settled: ${failed.join(' ')}` : '', frozen.length ? `frozen (an endless loop): ${frozen.join(' ')}` : '');
 if (as.length) console.log(cut.length ? `cut:\n${cut.sort().join('\n')}` : 'nothing is cut');
-if (covered.length) console.log(`covered or crushed:\n${covered.sort().join('\n')}`);
+if (covered.length) console.log(`covered, crushed or outside:\n${covered.sort().join('\n')}`);
 if (frozen.length || covered.length) process.exitCode = 1;
