@@ -12,7 +12,7 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 1. Feedback (P4.11, P4.12) and its form before the reveal: live since 30 Dec (146f6df).
 2. Meetings (P7.14): live since 30 Dec (e862706), with what tickets left out. Left out: "A question for everyone" in Add to it, and pictures inside the text (they go through "Picture or GIF").
 3. What tickets left out: live since 30 Dec.
-4. Phase 8: inactive and active again (P8.02, P8.03) and attendance of one person (P8.04) live since 30 Dec (6fbb000). Badges and stars (P8.01) and the year recap (P8.05, P8.06, P8.09, P8.11) are released after it, in that order: live once on `main`. Alumni's page (P8.08) goes live with the recap.
+4. Phase 8: inactive and active again (P8.02, P8.03) and attendance of one person (P8.04) live since 30 Dec (6fbb000). Badges and stars (P8.01) live since 30 Dec (fb1cf2a). The year recap (P8.05, P8.06, P8.09, P8.11) is released after it: live once on `main`. Alumni's page (P8.08) goes live with the recap.
 5. The notifications' Android side (P2.15): written on 30 Dec (`src-tauri/android`, `tools/android-notes.py`); compiled on GitHub only, never seen on a phone: it waits for Firebase and the signing key, steps 7 and 8 of `docs/for-abdallah.md`. Telegram (P2.16, P2.21) needs a bot only abdallah can create, and was put off by them (24 Dec).
 6. The additions still to draw in Figma, French and Frostlight once per phase.
 
