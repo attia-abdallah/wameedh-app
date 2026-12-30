@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(48);
+select plan(58);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
 select ('00000000-0000-7000-8000-0000000142' || n)::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated',
@@ -17,6 +17,7 @@ insert into public.title_holders (person, title) values
 create function pg_temp.i_am(who text) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', pg_temp.id(who), 'role', 'authenticated')::text, true)
 $$;
+create function pg_temp.says(w text) returns jsonb language sql immutable as $$ select jsonb_build_array(jsonb_build_object('k', 'p', 'c', jsonb_build_array(jsonb_build_object('t', w)))) $$;
 create table pg_temp.made (k text primary key, id uuid);
 grant all on pg_temp.made to authenticated, service_role;
 create function pg_temp.it(k text) returns uuid language sql stable as $$ select id from pg_temp.made m where m.k = it.k $$;
@@ -65,7 +66,7 @@ select pg_temp.i_am('01');
 select public.meeting_shown_to(pg_temp.it('media'), 'board');
 select pg_temp.i_am('04');
 select is(public.meeting_page(pg_temp.it('media')) ->> 'title', 'Media team', 'then it does');
-select throws_ok(format($$ select public.meeting_add('%s', 'x') $$, pg_temp.it('media')), '42501', null, 'without adding to it');
+select throws_ok(format($$ select public.meeting_add('%s', pg_temp.says('x')) $$, pg_temp.it('media')), '42501', null, 'without adding to it');
 select pg_temp.i_am('06');
 select throws_ok(format($$ select public.meeting_page('%s') $$, pg_temp.it('media')), 'P0002', null, 'a member not yet');
 select pg_temp.i_am('01');
@@ -91,17 +92,18 @@ select is(pg_temp.told('03'), null, 'and nothing is left for who isn''t any more
 
 -- Adding to it.
 select pg_temp.i_am('02');
-select throws_ok(format($$ select public.meeting_add('%s', ' ') $$, pg_temp.it('media')), '22023', null, 'nothing isn''t added');
-select is(public.meeting_add(pg_temp.it('media'), 'Bus prices') #>> '{added,0,body}', 'Bus prices', 'someone invited adds to it');
+select throws_ok(format($$ select public.meeting_add('%s', '[]') $$, pg_temp.it('media')), '22023', null, 'nothing isn''t added');
+select is(public.meeting_add(pg_temp.it('media'), pg_temp.says('Bus prices')) #>> '{added,0,body,0,c,0,t}', 'Bus prices', 'someone invited adds to it');
 select pg_temp.i_am('04');
 select throws_ok(format($$ select public.meeting_take_off('%s') $$, public.meeting_page(pg_temp.it('media')) #>> '{added,0,id}'), '42501', null, 'another doesn''t take it off');
 select throws_ok(format($$ select public.meeting_came('%s', '{}') $$, pg_temp.it('media')), '22023', null, 'nobody came before it begins');
+select throws_ok(format($$ select public.meeting_report('%s', pg_temp.says('x')) $$, pg_temp.it('media')), '22023', null, 'nor is there a report');
 reset role;
 insert into public.files (id, drive_id, name, mime, size, purpose, owner) values (pg_temp.id('f1'), 'drive-142', 'prices.pdf', 'application/pdf', 10, 'task_file', pg_temp.id('02'));
 insert into public.task_files (file) values (pg_temp.id('f1'));
 set local role authenticated;
 select pg_temp.i_am('02');
-select is(public.meeting_add(pg_temp.it('media'), '', array[pg_temp.id('f1')]) #>> '{added,1,files,0,name}', 'prices.pdf', 'and a file');
+select is(public.meeting_add(pg_temp.it('media'), '[]', array[pg_temp.id('f1')]) #>> '{added,1,files,0,name}', 'prices.pdf', 'and a file');
 reset role;
 set local role service_role;
 select ok(public.task_file_opens(pg_temp.id('04'), pg_temp.id('f1')), 'opened by who reads the meeting');
@@ -114,6 +116,15 @@ update public.meetings set day = pg_temp.today(-1)::date where id = pg_temp.it('
 set local role authenticated;
 select pg_temp.i_am('02');
 select is(jsonb_path_query_array(public.meeting_came(pg_temp.it('media'), array[pg_temp.id('04')]), '$.people[*] ? (@.came == true).name'), '["board142"]'::jsonb, 'someone invited says who came');
+select throws_ok(format($$ select public.meeting_report('%s', '[]') $$, pg_temp.it('media')), '22023', null, 'a report needs words');
+select throws_ok(format($$ select public.meeting_report('%s', '[{"k": "nothing"}]') $$, pg_temp.it('media')), '22023', null, 'that the app knows');
+select is(public.meeting_report(pg_temp.it('media'), pg_temp.says('The bus is booked')) #>> '{report,0,c,0,t}', 'The bus is booked', 'someone invited writes the report');
+select is(jsonb_path_query_array(public.meeting_page(pg_temp.it('media')), '$.people[*] ? (@.came == true).name'), '["board142"]'::jsonb, 'without a word on who came, that stays');
+select is(jsonb_array_length(jsonb_path_query_array(public.meeting_report(pg_temp.it('media'), pg_temp.says('The bus is booked'), '{}'), '$.people[*] ? (@.came == true)')), 0, 'and with one it follows');
+select ok(public.meeting_page(pg_temp.it('media')) ->> 'report_on' is not null, 'with when it was written');
+select is((select x ->> 'words' from jsonb_array_elements(public.meetings_list() -> 'history' || (public.meetings_list() -> 'upcoming')) x where x ->> 'id' = pg_temp.it('media')::text), 'The bus is booked', 'its words are found from the list');
+select ok((public.meetings_list() -> 'history' || (public.meetings_list() -> 'upcoming')) @> '[{"reported": true}]', 'which says there is one');
+select is(public.meeting_came(pg_temp.it('media'), array[pg_temp.id('04')]) ->> 'reported', 'true', 'changing who came keeps the report');
 select is(jsonb_array_length(public.meetings_list() -> 'history'), 1, 'over, it is in the history');
 select pg_temp.i_am('01');
 select throws_ok(format($$ select public.delete_meeting('%s') $$, pg_temp.it('media')), '22023', null, 'where it stays');

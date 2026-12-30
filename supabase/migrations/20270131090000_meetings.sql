@@ -6,8 +6,10 @@
 -- invited (as it starts), the board too, every member too, or nobody. Closed to everyone, only
 -- those two still find it, and read no more than its day and place until they open it again.
 --
--- Nobody reads or writes the tables themselves: the functions below decide. The programme and
--- the report are written with the shared text editor and come with it.
+-- The programme, the report and what is added are formatted text, as a task's. The report is
+-- written by whoever called it or anyone invited, once it has begun; it says who wrote it last.
+--
+-- Nobody reads or writes the tables themselves: the functions below decide.
 
 insert into public.powers (key, sort, per_event, grp, name, description) values
   ('meetings', 74, false, 'operations',
@@ -25,6 +27,10 @@ create table public.meetings (
   starts time not null,
   place text not null check (length(btrim(place)) between 1 and 160),
   called_by uuid references public.profiles (id) on delete set null,
+  programme jsonb not null default '[]',
+  report jsonb,
+  report_by uuid references public.profiles (id) on delete set null,
+  report_at timestamptz,
   seen_by text not null default 'invited' check (seen_by in ('invited', 'board', 'members', 'nobody')),
   -- Who closed it to everyone, and when.
   closed_by uuid references public.profiles (id) on delete set null,
@@ -62,7 +68,7 @@ create table public.meeting_added (
   id uuid primary key default app.uuid_v7(),
   meeting uuid not null references public.meetings (id) on delete cascade,
   author uuid references public.profiles (id) on delete set null,
-  body text check (length(body) <= 8000),
+  body jsonb,
   created_at timestamptz not null default clock_timestamp()
 );
 create index meeting_added_meeting on public.meeting_added (meeting, created_at);
@@ -189,6 +195,10 @@ as $$
   select jsonb_strip_nulls(jsonb_build_object('id', m.id, 'title', m.title, 'day', m.day, 'time', to_char(m.starts, 'HH24:MI'), 'place', m.place,
     'invited', (select count(*) from public.meeting_people p where p.meeting = m.id),
     'closed', case when m.seen_by = 'nobody' then true end,
+    'reported', case when m.seen_by <> 'nobody' and m.report is not null then true end,
+    'report_by', case when m.seen_by <> 'nobody' and m.report is not null then (select p.full_name from public.profiles p where p.id = m.report_by) end,
+    -- The report's words, for the same search.
+    'words', case when m.seen_by <> 'nobody' then (select string_agg(x #>> '{}', ' ') from jsonb_path_query(m.report, 'strict $.**.t') x where jsonb_typeof(x) = 'string') end,
     -- What the search of History reads: who called it and who was invited.
     'names', case when m.seen_by <> 'nobody' then (
       select jsonb_agg(distinct p.full_name) from public.profiles p
@@ -251,6 +261,8 @@ begin
   return app.meeting_row(me, m) || jsonb_strip_nulls(jsonb_build_object(
     'runs', runs, 'mine', mine, 'seen_by', m.seen_by, 'called_by', app.task_who(m.called_by),
     'begun', app.meeting_begun(m), 'over', app.meeting_over(m),
+    'programme', nullif(m.programme, '[]'::jsonb), 'report', m.report,
+    'report_on', to_char(m.report_at at time zone 'Africa/Algiers', 'YYYY-MM-DD"T"HH24:MI'),
     -- A title with how many of those invited it brought is said once: "The board (9)".
     'to', (select coalesce(jsonb_agg(case when x.person is not null then app.task_who(x.person)
               else jsonb_strip_nulls(jsonb_build_object('title', t.id, 'name', t.name, 'builtin', t.builtin,
@@ -349,9 +361,11 @@ begin
     raise exception 'A meeting needs people' using errcode = '22023';
   end if;
   if it is null then
-    insert into public.meetings (title, day, starts, place, called_by) values (the_title, the_day, the_time, the_place, me) returning id into it;
+    insert into public.meetings (title, day, starts, place, programme, called_by)
+    values (the_title, the_day, the_time, the_place, app.task_body(entry -> 'programme'), me) returning id into it;
   else
-    update public.meetings m set title = the_title, day = the_day, starts = the_time, place = the_place where m.id = it;
+    update public.meetings m set title = the_title, day = the_day, starts = the_time, place = the_place,
+           programme = case when entry ? 'programme' then app.task_body(entry -> 'programme') else m.programme end where m.id = it;
   end if;
   before := array(select p.person from public.meeting_people p where p.meeting = it);
   if was.id is null or (select coalesce(jsonb_agg(coalesce(t.person, t.title) order by coalesce(t.person, t.title)), '[]'::jsonb) from public.meeting_to t where t.meeting = it)
@@ -410,7 +424,7 @@ $$;
 comment on function public.delete_meeting(uuid) is 'P7.14: cancels a meeting to come; its people are told.';
 
 -- The people invited add to it: words, or files they sent for it.
-create function public.meeting_add(meeting uuid, body text, files uuid[] default '{}')
+create function public.meeting_add(meeting uuid, body jsonb, files uuid[] default '{}')
 returns jsonb
 language plpgsql
 volatile
@@ -420,7 +434,7 @@ as $$
 #variable_conflict use_variable
 declare
   me uuid := (select auth.uid());
-  said text := btrim(coalesce(body, ''));
+  said jsonb := app.task_body(body);
   mine uuid[] := array(select f.file from public.task_files f join public.files o on o.id = f.file
                         where f.file = any (coalesce(files, '{}')) and f.task is null and f.meeting_added is null and not f.dropped and o.owner = (select auth.uid()));
   made uuid;
@@ -431,17 +445,17 @@ begin
   if not (app.meeting_invited(me, meeting) or app.meeting_run_by(me, meeting)) then
     raise exception 'The people invited add to it' using errcode = '42501';
   end if;
-  if length(said) > 8000 or cardinality(mine) > 20 or (said = '' and cardinality(mine) = 0) then
+  if cardinality(mine) > 20 or (said = '[]' and cardinality(mine) = 0) then
     raise exception 'Nothing to add' using errcode = '22023';
   end if;
-  insert into public.meeting_added (meeting, author, body) values (meeting, me, nullif(said, '')) returning id into made;
+  insert into public.meeting_added (meeting, author, body) values (meeting, me, nullif(said, '[]')) returning id into made;
   update public.task_files f set meeting_added = made, position = array_position(files, f.file) where f.file = any (mine);
   perform app.meeting_tell(meeting, array(select p.person from public.meeting_people p where p.meeting = meeting_add.meeting
     union select m.called_by from public.meetings m where m.id = meeting_add.meeting and m.called_by is not null), 'added', me);
   return public.meeting_page(meeting);
 end;
 $$;
-comment on function public.meeting_add(uuid, text, uuid[]) is 'P7.14: adds words or files to a meeting.';
+comment on function public.meeting_add(uuid, jsonb, uuid[]) is 'P7.14: adds words or files to a meeting.';
 
 -- Taken off by who added it, or by who called the meeting.
 create function public.meeting_take_off(added uuid)
@@ -499,6 +513,39 @@ end;
 $$;
 comment on function public.meeting_came(uuid, uuid[]) is 'P7.14: who came to a meeting.';
 
+-- What was said and decided, with who came when that is said on the same page.
+create function public.meeting_report(meeting uuid, body jsonb, people uuid[] default null)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+#variable_conflict use_variable
+declare
+  me uuid := (select auth.uid());
+  m public.meetings;
+  said jsonb := app.task_body(body);
+begin
+  select * into m from public.meetings x where x.id = meeting for update;
+  if m.id is null or me is null or not app.meeting_seen_by(me, m.id) then
+    raise exception 'No such meeting' using errcode = 'P0002';
+  end if;
+  if not (app.meeting_invited(me, m.id) or app.meeting_run_by(me, m.id)) then
+    raise exception 'The people invited write its report' using errcode = '42501';
+  end if;
+  if not app.meeting_begun(m) or said = '[]' then
+    raise exception 'A report needs its words, once the meeting has begun' using errcode = '22023';
+  end if;
+  update public.meetings x set report = said, report_by = me, report_at = now() where x.id = m.id;
+  if people is not null then
+    update public.meeting_people p set came = p.person = any (people) where p.meeting = m.id;
+  end if;
+  return public.meeting_page(m.id);
+end;
+$$;
+comment on function public.meeting_report(uuid, jsonb, uuid[]) is 'P7.14: writes a meeting''s report, and who came.';
+
 create function public.meeting_shown_to(meeting uuid, who text)
 returns jsonb
 language plpgsql
@@ -532,10 +579,10 @@ $$;
 comment on function public.meeting_shown_to(uuid, text) is 'P7.14: who can see a meeting, down to nobody.';
 
 revoke all on function public.meetings_list(), public.meeting_page(uuid), public.meeting_titles(), public.save_meeting(jsonb), public.delete_meeting(uuid),
-  public.meeting_add(uuid, text, uuid[]), public.meeting_take_off(uuid), public.meeting_came(uuid, uuid[]), public.meeting_shown_to(uuid, text)
+  public.meeting_add(uuid, jsonb, uuid[]), public.meeting_take_off(uuid), public.meeting_came(uuid, uuid[]), public.meeting_report(uuid, jsonb, uuid[]), public.meeting_shown_to(uuid, text)
   from public, anon, service_role;
 grant execute on function public.meetings_list(), public.meeting_page(uuid), public.meeting_titles(), public.save_meeting(jsonb), public.delete_meeting(uuid),
-  public.meeting_add(uuid, text, uuid[]), public.meeting_take_off(uuid), public.meeting_came(uuid, uuid[]), public.meeting_shown_to(uuid, text)
+  public.meeting_add(uuid, jsonb, uuid[]), public.meeting_take_off(uuid), public.meeting_came(uuid, uuid[]), public.meeting_report(uuid, jsonb, uuid[]), public.meeting_shown_to(uuid, text)
   to authenticated;
 
 -- The tickets' files, and now the meetings': whoever reads the meeting opens its files, and one
