@@ -3613,18 +3613,18 @@ a.row { color: inherit; text-decoration: none; }
 
 /* Feedback before the certificate (P4.11 640:99302, 640:99582; phone 654:4048). */
 .fd > .pq-rows { gap: var(--space-16); }
-.fd-search { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) var(--space-16); }
-.fd-search .search { flex: 1; min-inline-size: 0; }
-.fd-search > .t-label { flex: none; color: var(--ink); }
-.fd-people .fd-search { padding-block: 26px; }
-.fd-person { display: flex; align-items: center; gap: var(--space-12); min-block-size: 100px; box-sizing: border-box; padding: var(--space-12) var(--space-16); border-block-start: 1px solid var(--hairline); }
-.fd-person .row-text { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
-.fd-name { color: var(--ink); overflow-wrap: anywhere; }
-.fd-line { margin: 0; color: var(--muted); }
-.fd-person .fd-line, .fa-said .fd-line { color: var(--copy); }
-.fd-nobody { margin: 0; padding: var(--space-16); border-block-start: 1px solid var(--hairline); color: var(--copy); }
-.fd-head { margin: 0; color: var(--ink); }
-.fd-edit { display: flex; }
+.fbk-search { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) var(--space-16); }
+.fbk-search .search { flex: 1; min-inline-size: 0; }
+.fbk-search > .t-label { flex: none; color: var(--ink); }
+.fbk-people .fbk-search { padding-block: 26px; }
+.fbk-person { display: flex; align-items: center; gap: var(--space-12); min-block-size: 100px; box-sizing: border-box; padding: var(--space-12) var(--space-16); border-block-start: 1px solid var(--hairline); }
+.fbk-person .row-text { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; }
+.fbk-name { color: var(--ink); overflow-wrap: anywhere; }
+.fbk-line { margin: 0; color: var(--muted); }
+.fbk-person .fbk-line, .fa-said .fbk-line { color: var(--copy); }
+.fbk-nobody { margin: 0; padding: var(--space-16); border-block-start: 1px solid var(--hairline); color: var(--copy); }
+.fbk-head { margin: 0; color: var(--ink); }
+.fbk-edit { display: flex; }
 
 /* Its answers (P4.12 647:99824, 647:100002; phone 654:4383, 654:4450): bars in Muted, the
    longest the most answered. */

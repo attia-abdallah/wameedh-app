@@ -4869,12 +4869,12 @@ fd-nobody = Personne n’y participe encore
 fd-no-match = Personne à ce nom
 fd-people-error = Les personnes n’ont pas chargé
 fd-questions = Questions
-fd-edit = Modifier les questions
+fd-edit-questions = Modifier les questions
 fd-off = Désactivé
 fd-on = Activé. { $questions }, { $who }
 fd-on-none = Activé. Pas encore de questions
 fd-everyone-line = tous ceux qui reçoivent un certificat
-fd-people = { $n ->
+fd-people-n = { $n ->
     [one] { $n } personne
    *[other] { $n } personnes
 }

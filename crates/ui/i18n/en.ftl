@@ -4775,12 +4775,12 @@ fd-nobody = Nobody is in it yet
 fd-no-match = Nobody by that name
 fd-people-error = The people didn’t load
 fd-questions = Questions
-fd-edit = Edit questions
+fd-edit-questions = Edit questions
 fd-off = Off
 fd-on = On. { $questions }, { $who }
 fd-on-none = On. No questions yet
 fd-everyone-line = everyone who gets a certificate
-fd-people = { $n ->
+fd-people-n = { $n ->
     [one] 1 person
    *[other] { $n } people
 }

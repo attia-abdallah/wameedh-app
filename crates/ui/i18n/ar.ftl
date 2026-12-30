@@ -4936,12 +4936,12 @@ fd-nobody = لا أحد فيها بعد
 fd-no-match = لا أحد بهذا الاسم
 fd-people-error = لم يُحمَّل الأشخاص
 fd-questions = الأسئلة
-fd-edit = عدّل الأسئلة
+fd-edit-questions = عدّل الأسئلة
 fd-off = متوقف
 fd-on = مفعّل. { $questions }، { $who }
 fd-on-none = مفعّل. لا أسئلة بعد
 fd-everyone-line = كل من يحصل على شهادة
-fd-people = { $n ->
+fd-people-n = { $n ->
     [zero] لا أحد
     [one] شخص واحد
     [two] شخصان
