@@ -1260,7 +1260,10 @@ button.handover-body { cursor: pointer; }
 .aud-in-pane .wb-save { margin-block-start: var(--space-8); }
 /* P1.15 Sessions and rooms (453:10131) and the session editor (453:10378): Date, Start and End
    side by side (16 between); Save then Delete the session. */
-.ws-when { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-16); }
+/* A day needs more room than an hour; in Arabic (“الأربعاء 23 ديسمبر”) two by two, as on the phone. */
+.ws-when { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1.6fr; gap: var(--space-16); }
+.ws-when > * { min-inline-size: 0; }
+[dir="rtl"] .ws-when { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ws-when .field-input { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wb-phone .ws-when { gap: var(--space-12); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ws-actions { gap: var(--space-8); }
