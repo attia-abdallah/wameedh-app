@@ -910,7 +910,7 @@ mod tests {
         p.row.time = "18:00".into();
         let today = Day::parse("2026-12-16").unwrap();
         let d = document(Lang::En, &p, today);
-        assert_eq!(d.facts[0].1, "Sun 14 Dec, 18:00");
+        assert_eq!(d.facts[0].1, "Mon 14 Dec, 18:00");
         assert!(
             d.text
                 .contains(&pdf::Para::Item("2.".into(), "Rules".into()))
