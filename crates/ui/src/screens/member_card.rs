@@ -16,6 +16,7 @@ use crate::app::Ui;
 use crate::controls::{Button, ButtonKind, IconButton};
 use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
+use crate::screens::card_back::{Resistor, year_digits};
 use crate::screens::people::title_name;
 use crate::session::Account;
 
@@ -114,6 +115,22 @@ fn since_line(lang: Lang, since: &str) -> String {
     t(lang, "card-since", Some(&a))
 }
 
+/// How long the card is held before it turns over, and how far a finger may slip.
+const HOLD: std::time::Duration = std::time::Duration::from_millis(500);
+const SLIP: f64 = 10.0;
+
+/// The card starts turned over (`#card-back`).
+#[cfg(debug_assertions)]
+#[derive(Clone, Copy)]
+pub struct TurnedOver;
+
+fn starts_turned() -> bool {
+    #[cfg(debug_assertions)]
+    return use_context::<TurnedOver>().is_some();
+    #[cfg(not(debug_assertions))]
+    false
+}
+
 #[component]
 pub fn MemberCard(
     #[prop(into)] name: Signal<String>,
@@ -147,11 +164,70 @@ pub fn MemberCard(
         }
         .into_any(),
     };
-    view! {
-        <article class="card">
-            <IconView icon=Icon::Bulb size=24 />
-            <p class="card-kind t-label">{move || t(ui.lang.get(), "card-member", None)}</p>
-            <h2 class="card-name t-title">{name}</h2>
+    // The easter egg (card_back.rs): held, the card turns over; a tap turns it back.
+    let turned = RwSignal::new(starts_turned());
+    let moved = RwSignal::new(false);
+    let face = NodeRef::<leptos::html::Article>::new();
+    let tall = RwSignal::new(None::<i32>);
+    let digits = Memo::new(move |_| since.with(|s| year_digits(s)));
+    let turn = move || {
+        if digits.get_untracked().is_none() {
+            return;
+        }
+        // Both faces are the same size.
+        if !turned.get_untracked() {
+            tall.set(face.get_untracked().map(|a| a.offset_height()));
+        }
+        moved.set(true);
+        turned.update(|x| *x = !*x);
+    };
+    let press = StoredValue::new(None::<(TimeoutHandle, f64, f64)>);
+    // The hold just turned it: the finger that lifts isn't a tap.
+    let held = StoredValue::new(false);
+    let let_go = move || {
+        if let Some((timer, _, _)) = press.try_get_value().flatten() {
+            timer.clear();
+            press.set_value(None);
+        }
+    };
+    on_cleanup(let_go);
+    let down = move |ev: leptos::ev::PointerEvent| {
+        let_go();
+        held.set_value(false);
+        if ev.button() != 0 || turned.get_untracked() {
+            return;
+        }
+        let timer = set_timeout_with_handle(
+            move || {
+                press.set_value(None);
+                held.set_value(true);
+                turn();
+            },
+            HOLD,
+        );
+        if let Ok(timer) = timer {
+            press.set_value(Some((
+                timer,
+                f64::from(ev.client_x()),
+                f64::from(ev.client_y()),
+            )));
+        }
+    };
+    let slipped = move |ev: leptos::ev::PointerEvent| {
+        if let Some((_, x, y)) = press.get_value()
+            && (f64::from(ev.client_x()) - x).hypot(f64::from(ev.client_y()) - y) > SLIP
+        {
+            let_go();
+        }
+    };
+    let tapped = move |_| {
+        if !held.get_value() && turned.get_untracked() {
+            turn();
+        }
+        held.set_value(false);
+    };
+    let front = move || {
+        view! {
             {move || line.get().map(|l| view! { <p class="card-line t-body">{l}</p> })}
             // Figma's trace (297 by 80): down, along, a 45° step, along; a via at each end.
             <svg class="card-trace" viewBox="0 0 297 80" aria-hidden="true">
@@ -163,6 +239,41 @@ pub fn MemberCard(
             <p class="card-since t-caption">{move || since_line(ui.lang.get(), &since.get())}</p>
             {plate}
             <p class="card-door t-caption">{move || t(ui.lang.get(), "card-door", None)}</p>
+        }
+    };
+    let back = move || {
+        view! {
+            {move || digits.get().map(|digits| view! { <Resistor digits=digits /> })}
+            <p class="card-since t-caption">{move || since_line(ui.lang.get(), &since.get())}</p>
+        }
+    };
+    view! {
+        <article class="card" node_ref=face
+            class:card-back=turned
+            class:card-turned=move || moved.get() && turned.get()
+            class:card-returned=move || moved.get() && !turned.get()
+            style:min-block-size=move || tall.get().map(|h| format!("{h}px"))
+            on:pointerdown=down on:pointermove=slipped
+            on:pointerup=move |_| let_go() on:pointercancel=move |_| let_go()
+            on:pointerleave=move |_| let_go()
+            // A long press on a phone would open the browser's menu.
+            on:contextmenu=move |ev| {
+                if held.get_value() || press.with_value(Option::is_some) {
+                    ev.prevent_default();
+                }
+            }
+            on:click=tapped>
+            <IconView icon=Icon::Bulb size=24 />
+            <p class="card-kind t-label">{move || t(ui.lang.get(), "card-member", None)}</p>
+            <h2 class="card-name t-title">{name}</h2>
+            <Show when=move || turned.get() fallback=front>{back}</Show>
+            // For a keyboard or a screen reader: seen only while it has the focus.
+            <button type="button" class="card-turn t-label" on:click=move |ev| {
+                ev.stop_propagation();
+                turn();
+            }>
+                {move || t(ui.lang.get(), if turned.get() { "card-turn-back" } else { "card-turn" }, None)}
+            </button>
         </article>
     }
 }

@@ -147,9 +147,12 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
         return Some(account::settings(state));
     }
     // address: #me-{visitor,account,partial,loading,offline,error,long,full}[-qr][-ar|-fr][-day][-phone] | P0.17 Me | The visitor's Me, or Me signed in with Figma's sample profile in each state (full: a member, with the card; -qr opens its QR full screen on PC); Log in and Create an account open from it | lang day phone
-    // address: #card-{full,loading,offline,long}[-ar|-fr][-day][-phone] | P0.18 Member card | Figma's sample card on the phone screen | lang day phone
+    // address: #card-{full,back,loading,offline,long}[-ar|-fr][-day][-phone] | P0.18 Member card | Figma's sample card on the phone screen | lang day phone
     for (name, is_card) in [("#me-", false), ("#card-", true)] {
         if let Some(state) = asked.state(name, "visitor") {
+            if is_card && state == "back" {
+                provide_context(crate::screens::member_card::TurnedOver);
+            }
             return Some(account::me(ui, account, state, is_card));
         }
     }

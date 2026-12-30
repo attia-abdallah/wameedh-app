@@ -70,6 +70,9 @@ def check(path: pathlib.Path) -> list[str]:
         # chose, not the app's: only on lines marked so, in the two files that draw it.
         if rel in PRINTED and line.rstrip().endswith("// printed"):
             continue
+        # The bands of a real resistor (P0.18, the back of the member card).
+        if rel.endswith("screens/card_back.rs") and re.search(r"// resistor$", line.rstrip()):
+            continue
         if path.suffix in (".css", ".rs") and RAW_COLOUR.search(code):
             out.append(f"{rel}:{n}: raw colour; use a token (var(--...))")
         if EASE_IN.search(code):
