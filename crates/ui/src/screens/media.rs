@@ -90,7 +90,7 @@ pub fn album_names(lang: Lang, s: &MediaState) -> Vec<(String, String)> {
 }
 
 /// "Dec 2026", from "2026-12-06".
-fn month(lang: Lang, iso: &str) -> String {
+pub fn month(lang: Lang, iso: &str) -> String {
     let full = Day::parse(iso).map(|d| d.format(lang)).unwrap_or_default();
     full.split_once(' ')
         .map(|(_, m)| m.to_string())

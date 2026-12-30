@@ -70,15 +70,22 @@ pub struct Zone {
     pub smallest: f64,
     /// Between letters, in percent of the size.
     pub spacing: f64,
-    #[serde(skip_serializing)]
+    /// The space kept inside; said only when it isn't the usual one.
+    #[serde(skip_serializing_if = "usual_inset")]
     pub inset: f64,
     /// Moves down when the name takes a second line (the standard one's).
-    #[serde(skip_serializing)]
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub follows: bool,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub runs: Vec<Run>,
     #[serde(skip_serializing_if = "String::is_empty")]
     pub file: String,
+}
+
+const INSET: f64 = 4.0;
+
+fn usual_inset(n: &f64) -> bool {
+    *n == INSET
 }
 
 impl Default for Zone {
@@ -100,7 +107,7 @@ impl Default for Zone {
             leading: 130.0,
             smallest: 12.0,
             spacing: 0.0,
-            inset: 4.0,
+            inset: INSET,
             follows: false,
             runs: Vec::new(),
             file: String::new(),
@@ -332,6 +339,9 @@ pub struct ForWorkshop {
     pub name: String,
     /// "2026-12": the last session's.
     pub month: Option<String>,
+    /// Its own design, where a certificate can be made for it (P4.10).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub design: Option<String>,
 }
 
 /// What the editor opens.
@@ -570,6 +580,17 @@ mod tests {
         let kept = serde_json::to_value(&first).unwrap();
         assert!(kept["zones"][0].get("runs").is_none());
         assert_eq!(serde_json::from_value::<Layout>(kept).unwrap(), first);
+    }
+
+    /// One certificate can have the standard page's zones as its own: they go and come back whole.
+    #[test]
+    fn the_standard_zones_are_kept_whole() {
+        let standard = Layout::standard();
+        let kept = serde_json::to_value(&standard).unwrap();
+        assert_eq!(kept["zones"][1]["inset"], 0.0);
+        assert_eq!(kept["zones"][2]["follows"], true);
+        assert!(kept["zones"][0].get("inset").is_none());
+        assert_eq!(serde_json::from_value::<Layout>(kept).unwrap(), standard);
     }
 
     #[test]

@@ -18,11 +18,11 @@ use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
 use crate::pdf;
 use crate::screens::application_status::moment;
-use crate::screens::applications::message;
 use crate::screens::certificate_forms::{
     AddForm, AddSheet, WithdrawForm, WithdrawSheet, role_name, small_note,
 };
-use crate::screens::certificate_paper::{CertificatePaper, Pictures, on_two_lines};
+use crate::screens::certificate_paper::{Pictures, on_two_lines};
+use crate::screens::certificate_person::{Beside, PersonActs, facts, history_rows};
 use crate::screens::contacts::{joined, not_loaded, offline_line};
 use crate::screens::shell::{Inspector, PanelClose, on_empty};
 use crate::shared::export::{Chosen, Column, ExportForm, ExportRow, export_list, list_table};
@@ -32,14 +32,11 @@ pub type ConfirmState = Load<Certificates>;
 
 #[derive(Clone, Copy)]
 pub struct Acts {
-    pub on_decide: Callback<(Vec<String>, Standing)>,
-    pub on_again: Callback<String>,
+    pub person: PersonActs,
     pub on_withdraw: Callback<()>,
     pub on_add: Callback<NewCertificate>,
-    /// Saves one's PDF; every PDF in one ZIP.
-    pub on_pdf: Callback<String>,
+    /// Every PDF in one ZIP.
     pub on_all: Callback<()>,
-    pub on_picture: Callback<(String, String)>,
     pub on_retry: Callback<()>,
     pub on_back: Callback<()>,
 }
@@ -118,7 +115,7 @@ impl Look {
         self.failed.set(None);
     }
 
-    fn pick(&self, id: Option<String>) {
+    pub fn pick(&self, id: Option<String>) {
         self.quiet();
         self.picked.set(id);
     }
@@ -161,7 +158,7 @@ fn listed(all: &Certificates, view: Standing, organisers: bool) -> Vec<Certifica
     rows
 }
 
-fn with(lang: Lang, key: &str, parts: &[(&'static str, String)]) -> String {
+pub fn with(lang: Lang, key: &str, parts: &[(&'static str, String)]) -> String {
     let mut a = FluentArgs::new();
     for (k, v) in parts {
         a.set(*k, v.clone());
@@ -197,7 +194,7 @@ fn sessions_line(lang: Lang, all: &Certificates, c: &Certificate) -> String {
     )
 }
 
-fn state_name(lang: Lang, s: Standing) -> String {
+pub fn state_name(lang: Lang, s: Standing) -> String {
     t(lang, &format!("cc-is-{}", s.key().replace('_', "-")), None)
 }
 
@@ -247,42 +244,6 @@ fn session_rows(lang: Lang, all: &Certificates, c: &Certificate) -> Vec<(String,
         .collect()
 }
 
-/// Who made it, whether its name is the profile's, and what was decided.
-fn history_rows(lang: Lang, c: &Certificate) -> Vec<(String, String)> {
-    let by = |key: &str, who: &Option<String>| match who {
-        Some(name) => with(lang, &format!("{key}-by"), &[("name", name.clone())]),
-        None => t(lang, key, None),
-    };
-    let made = if c.auto {
-        t(lang, "cc-made-auto", None)
-    } else {
-        by("cc-added", &c.made_by)
-    };
-    let mut rows = vec![(made, moment(lang, &c.made))];
-    if let Some(name) = &c.profile_name {
-        let same = name.trim() == c.now.name.trim();
-        let said = if same {
-            t(lang, "cc-name-matches", None)
-        } else {
-            with(lang, "cc-name-differs", &[("name", name.clone())])
-        };
-        rows.push((t(lang, "cc-name-checked", None), said));
-    }
-    if let Some(at) = &c.decided {
-        let key = match c.state {
-            Standing::Confirmed => "cc-confirmed",
-            Standing::Held => "cc-held",
-            Standing::Withdrawn => "cc-withdrawn",
-            Standing::ToConfirm => "cc-put-back",
-        };
-        rows.push((by(key, &c.decided_by), moment(lang, at)));
-    }
-    if let Some(reason) = &c.reason {
-        rows.push((t(lang, "cc-reason", None), reason.clone()));
-    }
-    rows
-}
-
 pub const PARTS: [&str; 6] = [
     "cc-student-id",
     "cc-state",
@@ -318,20 +279,6 @@ fn table(c: &Chosen, all: &Certificates, rows: &[&Certificate]) -> pdf::Table {
         rows,
         &columns,
     )
-}
-
-/// Rows of what and how, on one card.
-pub fn facts(rows: Vec<(String, String)>) -> impl IntoView {
-    view! {
-        <dl class="cc-facts list-card">
-            {rows.into_iter().map(|(what, how)| view! {
-                <div class="cc-fact t-body">
-                    <dt dir="auto">{what}</dt>
-                    <dd dir="auto">{how}</dd>
-                </div>
-            }).collect_view()}
-        </dl>
-    }
 }
 
 #[component]
@@ -379,20 +326,15 @@ pub fn CertificatesConfirm(
     let beside = Memo::new(move |_| open_one.get().or_else(|| rows.with(|r| r.first().cloned())));
     let export = ExportForm::new("certificates", &PARTS);
 
-    let said = move || {
-        let lang = ui.lang.get();
-        let words = |t: &Told| {
-            let mut a = FluentArgs::new();
-            a.set("n", t.n);
-            a.set("name", t.name.clone());
-            a.set("code", t.code.clone());
-            crate::i18n::t(lang, t.key, Some(&a))
-        };
-        view! {
-            {look.done.get().map(|d| message("form-message-success", Icon::Check, words(&d)))}
-            {look.failed.get().map(|d| message("form-message-error", Icon::Alert, words(&d)))}
-        }
+    let person = Beside {
+        ui,
+        look,
+        acts: acts.person,
+        offline,
     };
+    let said = move || person.said();
+    let withdraws =
+        Memo::new(move |_| state.with(|s| matches!(s, Load::Ready(a) if a.may_withdraw)));
     let offline_note = move || {
         (offline.get() && any.get()).then(|| {
             view! {
@@ -650,7 +592,7 @@ pub fn CertificatesConfirm(
         offline.get() || look.busy.with(Option::is_some) || ticked.with(Vec::is_empty)
     });
     let decide_ticked = move |to: Standing| {
-        Callback::new(move |()| acts.on_decide.run((ticked.get_untracked(), to)))
+        Callback::new(move |()| acts.person.on_decide.run((ticked.get_untracked(), to)))
     };
     let several = move || {
         let lang = ui.lang.get();
@@ -675,77 +617,6 @@ pub fn CertificatesConfirm(
         })
     };
 
-    // Hold and Confirm for one person.
-    let decisions = move |c: &Certificate| {
-        let open = matches!(c.state, Standing::ToConfirm | Standing::Held);
-        let (id, held) = (StoredValue::new(c.id.clone()), c.state == Standing::Held);
-        (open && may_edit.get()).then(|| {
-            let off = Signal::derive(move || offline.get() || look.busy.with(Option::is_some));
-            let decide = move |to: Standing| {
-                Callback::new(move |()| acts.on_decide.run((vec![id.get_value()], to)))
-            };
-            view! {
-                {(!held).then(|| view! {
-                    <Button label=tr("cc-hold") kind=ButtonKind::Secondary disabled=off on_click=decide(Standing::Held) />
-                })}
-                <Button label=tr("cc-confirm") disabled=off on_click=decide(Standing::Confirmed) />
-            }
-        })
-    };
-    let pdf_busy = move |id: &str| {
-        let id = id.to_string();
-        Signal::derive(move || look.saving.with(|s| s.as_ref() == Some(&id)))
-    };
-    let pdf_button = move |c: &Certificate| {
-        let id = StoredValue::new(c.id.clone());
-        view! {
-            <Button label=tr("cc-pdf") kind=ButtonKind::Quiet busy=pdf_busy(&c.id) disabled=offline
-                on_click=Callback::new(move |()| acts.on_pdf.run(id.get_value())) />
-        }
-    };
-    // Given already: what changed since, sending it again, taking it back.
-    let given = move |c: &Certificate| {
-        if c.state != Standing::Confirmed {
-            return None;
-        }
-        let lang = ui.lang.get();
-        let (id, name) = (
-            StoredValue::new(c.id.clone()),
-            StoredValue::new(c.now.name.clone()),
-        );
-        let withdraws = state.with(|s| matches!(s, Load::Ready(a) if a.may_withdraw));
-        let changed = c.changed;
-        Some(view! {
-            {changed.then(|| message("", Icon::Alert, t(lang, "cc-changed", None)))}
-            {c.person.is_none().then(|| {
-                let said = match &c.email {
-                    Some(m) => with(lang, "cc-send-yourself-to", &[("email", m.clone())]),
-                    None => t(lang, "cc-send-yourself", None),
-                };
-                message("", Icon::Alert, said)
-            })}
-            {(withdraws || changed && may_edit.get()).then(|| view! {
-                <div class="apl-actions">
-                    {withdraws.then(|| view! {
-                        <Button label=tr("cc-withdraw") kind=ButtonKind::Quiet disabled=offline
-                            on_click=Callback::new(move |()| { look.quiet(); look.withdraw.show(id.get_value(), name.get_value()); }) />
-                    })}
-                    {(changed && may_edit.get()).then(|| view! {
-                        <Button label=tr("cc-again") kind=ButtonKind::Secondary disabled=offline busy=look.again_busy
-                            on_click=Callback::new(move |()| acts.on_again.run(id.get_value())) />
-                    })}
-                </div>
-            })}
-        })
-    };
-    let paper = move |c: &Certificate| {
-        view! {
-            <div class="cc-paper">
-                <CertificatePaper id=c.id.clone() code=c.code.clone() now=c.now.clone()
-                    pictures=look.pictures on_picture=acts.on_picture />
-            </div>
-        }
-    };
     let about = move |c: &Certificate| {
         let lang = ui.lang.get();
         let sessions = session_rows(lang, &everything.get(), c);
@@ -757,14 +628,6 @@ pub fn CertificatesConfirm(
             <h3 class="t-body-strong">{tr("cc-history")}</h3>
             {facts(history_rows(lang, c))}
         }
-    };
-    let what = move |c: &Certificate| {
-        let said = [
-            c.of_organiser().then(|| role_name(ui.lang.get(), &c.role)),
-            (c.state == Standing::Withdrawn).then(|| state_name(ui.lang.get(), c.state)),
-        ];
-        let line = joined(ui.lang.get(), &[said[0].as_deref(), said[1].as_deref()]);
-        (!line.is_empty()).then(|| view! { <p class="apl-sub t-body">{line}</p> })
     };
     let sheets = move || {
         view! {
@@ -815,12 +678,13 @@ pub fn CertificatesConfirm(
                                 <h1 class="t-large-title" dir="auto">{c.now.name.clone()}</h1>
                                 {offline_note}
                                 {said}
-                                {what(&c)}
-                                {paper(&c)}
-                                {given(&c)}
-                                <div class="apl-actions">{pdf_button(&c)}</div>
+                                {person.what(&c)}
+                                {person.paper(&c)}
+                                {person.given(&c, may_edit.get(), withdraws.get())}
                                 {about(&c)}
-                                {move || decisions(&bar).map(|b| view! { <div class="ct-form-bar apl-bar">{b}</div> })}
+                                {person.change_rows(&c, may_edit.get())}
+                                <div class="apl-actions">{person.pdf_button(&c)}</div>
+                                {move || person.decisions(&bar, may_edit.get()).map(|b| view! { <div class="ct-form-bar apl-bar">{b}</div> })}
                             </div>
                         }
                         .into_any();
@@ -882,12 +746,12 @@ pub fn CertificatesConfirm(
                     })}
                     <div class="ct-pane cc-pane" class:cc-pane-wide=wide>
                         <h2 class="t-title" dir="auto">{c.now.name.clone()}</h2>
-                        {what(&c)}
-                        {paper(&c)}
-                        {given(&c)}
-                        <div class="apl-actions cc-first">{pdf_button(&c)}</div>
+                        {person.what(&c)}
+                        {person.paper(&c)}
+                        {person.given(&c, may_edit.get(), withdraws.get())}
+                        <div class="apl-actions cc-first">{person.change_buttons(&c, may_edit.get())}{person.pdf_button(&c)}</div>
                         {about(&c)}
-                        <div class="apl-actions">{decisions(&c)}</div>
+                        <div class="apl-actions">{person.decisions(&c, may_edit.get())}</div>
                     </div>
                 </Inspector>
             }

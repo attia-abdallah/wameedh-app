@@ -15,7 +15,12 @@ You are working with abdallah on **Wameedh**, the app of the Wameedh Scientific 
 
 **How the work goes (abdallah, 29 Dec: less of the limit used, faster, same quality or better; no check, test or Figma comparison dropped).** These are aims, not absolute: "if u don't like smth or don't belive its a good idea don't do it or change it".
 1. **No background agents.** One session builds, one phase at a time.
-2. **One feature at a time, up to live**: build, check, push, migrations, Windows app updated, then the next. Small slices. Every feature gets built; what is left out of a slice is written in `docs/status.md`.
+2. **Never stop just to wait** (abdallah, 30 Dec: "as fast as we can while not compromising on quality at all"). GitHub, a build or a release runs in the background and the building goes on:
+   - First the same feature: next screen, words, tests, photos against Figma, documents. When nothing is left there, the next small item of "Pick up here" in `docs/status.md`, in its own working copy.
+   - At most two things open at once (one on GitHub or going live, one being written), and one going live at a time. The older one is finished first.
+   - A check that fails is fixed before anything new. No check is skipped.
+   - Stop only when everything left needs abdallah, and then say exactly what is needed. Phase 6 never starts without their OK.
+   Each feature still goes up to live: build, check, push, migrations, Windows app updated. Small slices. Every feature gets built; what is left out of a slice is written in `docs/status.md`.
 3. **`docs/for-abdallah.md`** has their questions and ideas at the top. Only what abdallah clearly signed off moves to `docs/for-abdallah-done.md`; live or liked in passing isn't enough, and when unsure it stays. No text is lost.
 4. **`python tools/check.py`** runs a feature's routine checks (lint, app tests, design rules, related database tests, build, click test on the changed pages, photos) and prints every failure and warning in full. The whole log is read whenever something fails or looks odd.
 5. **The photos are opened and compared with Figma** as set out above. A screen is skipped only when nothing that affects it changed.

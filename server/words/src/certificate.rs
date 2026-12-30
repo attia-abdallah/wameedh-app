@@ -7,21 +7,9 @@ use serde_json::{Value, json};
 /// the first text that names the workshop or the part. The words take the look the text
 /// began with. A page with neither has its text drawn on it, and nothing changes.
 pub fn say(layout: &mut Value, line: &str) {
-    let Some(zones) = layout.get_mut("zones").and_then(Value::as_array_mut) else {
-        return;
-    };
-    let text = |z: &Value| z["kind"] == "text";
-    let names = |z: &Value| {
-        z["runs"].as_array().is_some_and(|runs| {
-            let all: String = runs.iter().filter_map(|r| r["text"].as_str()).collect();
-            all.contains("{workshop}") || all.contains("{role}")
-        })
-    };
-    let at = zones
-        .iter()
-        .position(|z| text(z) && z["id"] == "line")
-        .or_else(|| zones.iter().position(|z| text(z) && names(z)));
-    let Some(zone) = at.and_then(|i| zones.get_mut(i)) else {
+    let at = line_at(layout);
+    let zones = layout.get_mut("zones").and_then(Value::as_array_mut);
+    let Some(zone) = zones.and_then(|z| z.get_mut(at?)) else {
         return;
     };
     let mut run = match zone["runs"].get(0) {
@@ -30,6 +18,22 @@ pub fn say(layout: &mut Value, line: &str) {
     };
     run["text"] = json!(line);
     zone["runs"] = json!([run]);
+}
+
+/// Which zone says what the person did, by its place in the list.
+pub fn line_at(layout: &Value) -> Option<usize> {
+    let zones = layout.get("zones")?.as_array()?;
+    let text = |z: &Value| z["kind"] == "text";
+    let names = |z: &Value| {
+        z["runs"].as_array().is_some_and(|runs| {
+            let all: String = runs.iter().filter_map(|r| r["text"].as_str()).collect();
+            all.contains("{workshop}") || all.contains("{role}")
+        })
+    };
+    zones
+        .iter()
+        .position(|z| text(z) && z["id"] == "line")
+        .or_else(|| zones.iter().position(|z| text(z) && names(z)))
 }
 
 /// Where a certificate's QR leads: the page that checks it, for anyone. The website's own
@@ -61,6 +65,7 @@ mod tests {
         assert_eq!(standard["zones"][0]["runs"][0]["text"], "taught");
 
         let mut drawn = json!({ "zones": [{ "id": "name", "kind": "name" }] });
+        assert_eq!(line_at(&drawn), None);
         let before = drawn.clone();
         say(&mut drawn, "taught");
         assert_eq!(drawn, before);

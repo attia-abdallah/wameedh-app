@@ -9,8 +9,10 @@
 
 mod account_pages;
 mod activity;
+mod all_certificates;
 mod applications;
 mod audit;
+mod certificate_one;
 mod certificates;
 mod checks;
 mod club;
@@ -24,6 +26,7 @@ mod finder;
 mod folders;
 mod form_pictures;
 mod free;
+mod given;
 mod groups;
 mod inbox;
 mod learning;
@@ -85,6 +88,8 @@ struct Sections {
     results: results::Section,
     groups: groups::Section,
     certificates: certificates::Section,
+    certificate_one: certificate_one::Section,
+    all_certificates: all_certificates::Section,
     confirming: confirming::Section,
     door: door::Section,
     messages: messages::Section,
@@ -282,7 +287,8 @@ pub fn AppShell(
     let applications = applications::start(nav, results, emails, messages);
     let groups = groups::start(nav, applications);
     let certificates = certificates::start(nav);
-    let confirming = confirming::start(nav);
+    let certificate_one = certificate_one::start(nav);
+    let confirming = confirming::start(nav, certificate_one);
     let door = door::start(nav);
     let reminders = reminders::start(nav);
     let team = team::start(nav);
@@ -300,6 +306,8 @@ pub fn AppShell(
         door,
         (messages, reminders, coming, team, activity, workshop_tasks),
     );
+    let all_certificates =
+        all_certificates::start(nav, certificate_one, certificates, confirming, managed);
     let learning = learning::start(nav, workshops, managed, emails, checks, task_editor);
     let editor = editor::start(nav, people, managed, groups, team);
     let powers = powers::start(nav, people);
@@ -350,6 +358,8 @@ pub fn AppShell(
         results,
         groups,
         certificates,
+        certificate_one,
+        all_certificates,
         confirming,
         door,
         messages,
@@ -549,7 +559,7 @@ pub fn AppShell(
                                 {logistics.screen.run(true)}
                             </Show>
                             <Show when=move || nav.tab.get() == TabId::Manage && nav.phone_tool.get() == Some(Tool::Certificates)>
-                                {certificates.section.run(true)}
+                                {all_certificates.section.run(true)}
                             </Show>
                             <Show when=move || nav.tab.get() == TabId::Manage && nav.phone_tool.get() == Some(Tool::CheckIn)>
                                 {door.section.run(true)}
@@ -598,7 +608,7 @@ pub fn AppShell(
                             {logistics.screen.run(false)}
                         </Show>
                         <Show when=move || nav.pc_section.get() == "certificates">
-                            {certificates.section.run(false)}
+                            {all_certificates.section.run(false)}
                         </Show>
                         <Show when=move || nav.pc_section.get() == "checkin">
                             {door.section.run(false)}
@@ -646,6 +656,7 @@ fn workshop_management(all: Sections, phone: bool) -> impl IntoView {
         results,
         groups,
         certificates,
+        certificate_one,
         confirming,
         door,
         messages,
@@ -680,6 +691,11 @@ fn workshop_management(all: Sections, phone: bool) -> impl IntoView {
             .with(|o| matches!(o, Some(certificates::About::Workshop(_))))
         {
             5
+        } else if certificate_one
+            .open
+            .with(|o| o.as_ref().is_some_and(|o| o.workshop.is_some()))
+        {
+            15
         } else if confirming.open.with(Option::is_some) {
             13
         } else if door.open.with(Option::is_some) && !door.from_list.get() {
@@ -715,6 +731,7 @@ fn workshop_management(all: Sections, phone: bool) -> impl IntoView {
         12 => coming.screen.run(phone),
         13 => confirming.screen.run(phone),
         14 => workshop_tasks.screen.run(phone),
+        15 => certificate_one.screen.run(phone),
         _ => editor.wm_screen.run(phone),
     }
 }

@@ -643,7 +643,8 @@ pub fn InventoryScreen(
         beside.get().then(|| {
             view! {
                 <ItemPanel item=Signal::derive(move || picked.get()) category=Signal::derive(move || picked.get().and_then(|i| category_name(&i)))
-                    edits=edits offline=offline tools=tools thumbs=thumbs form=form photo=photo menu=photo_menu adding=adding />
+                    edits=edits offline=offline tools=tools thumbs=thumbs form=form photo=photo menu=photo_menu adding=adding
+                    on_close=Callback::new(move |()| open.set(None)) />
             }
         })
     };
@@ -809,6 +810,7 @@ fn ItemPanel(
     menu: RwSignal<bool>,
     /// Add more's dialog.
     adding: RwSignal<bool>,
+    on_close: Callback<()>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
@@ -848,7 +850,8 @@ fn ItemPanel(
         })
     };
     view! {
-        <aside class="lg-panel" aria-label=tr("inv-item")>
+        <aside class="lg-panel panel-closes" aria-label=tr("inv-item")>
+            <crate::screens::shell::PanelClose on_close=on_close />
             <PhotoBlock item=item edits=edits offline=offline phone=false thumbs=thumbs form=form photo=photo menu=menu class="lg-photo-panel" />
             {facts}
             {actions}

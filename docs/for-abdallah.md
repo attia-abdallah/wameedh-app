@@ -86,13 +86,14 @@ Everything you said while something else was being built. The long version of ea
 | Everyone's own schedule fills itself: accepted in a workshop, organiser of something, what is added for their group or title | 29 Dec | noted, after the plan. Same place, point 5 |
 | Schedules of people: an admin, or whoever the admin chose, adds, changes and deletes; for a group, a title, one person | 29 Dec | groups and levels are live, the rest noted. Same place, point 6 |
 | Find a time: between the dates it offers today, or custom dates you pick | 29 Dec | noted, after the plan. Same place, point 7 |
-| Side panels: a click on empty space closes them on every page, not only some | 29 Dec | a rule since 16 Dec that isn't followed everywhere: small, right after certificates |
+| Side panels: a click on empty space closes them on every page, not only some | 29 Dec | built with the certificates' second part, and checked by the click test on every page |
 | Emails to accepted people: more fields (workshop name...), a different text from the app's, written and formatted in the app | 29 Dec | decided in part (own text for the email, the club's theme, HTML too), the rest to discuss. "Your ideas: the details" |
 | Applications: open Results to send from the first section too, where the people who applied are | 29 Dec | noted. Details in "Your ideas: the details" |
 | Export schedules, and the schedule of chosen people (whoever was accepted in a workshop...) | 29 Dec | noted, after the plan. Same place |
 | A certificate design in another size than A4, moved and resized on the sheet | 26 Dec | to decide, in part 3; A4 only meanwhile |
 | Certificates: delete any element (name, QR, code, the description, any text), for everyone or for one person only, whose certificate stays theirs | 26 Dec | noted. Details in "Your ideas: the details" |
 | Certificates: make a design with code, with a guide to download and give to an AI | 29 Dec | the code is SVG (decided, 29 Dec). Details in "Your ideas: the details" |
+| Certificates: see them by workshop, event, project and so on, like Media's albums and folders | 30 Dec | noted, after the list being built now. That list has a menu "Workshop or event" that filters it; your idea goes further, and it can start before phase 6: one list of places that projects and events add themselves to later. Details in "Your ideas: the details" |
 | Public components: choose who sees the list, and a way for members to open it | 29 Dec | noted. Details in "Your ideas: the details" |
 | Anything deleted in the app goes to a "Deleted media" folder on the Drive, and you empty it yourself | 29 Dec | noted. Details in "Your ideas: the details" |
 | Titles: where are Save and Delete? | 29 Dec | checked: they exist, too far down to be seen. Details in "Your ideas: the details" |
@@ -434,8 +435,18 @@ Workshop management, a published workshop, "Workshop team".
 - **Withdraw** is the app admin's alone, with a reason for the log, and you choose whether the person is told. Withdrawn ones stay at the end of Confirmed.
 - **If a name is corrected after it was given,** the certificate says so and offers Send again.
 - **Download all PDFs** makes one ZIP; **Export** gives the list as PDF or CSV, as everywhere.
-- **Being built now:** fitting a long name by hand, editing one person's certificate, the list of all certificates of the club, the small reveal the first time it opens. The columns Tasks and Sign-off come with the Learning space. Your three ideas (delete an element, colour picker, not A4) wait for your answers.
+- **Still to come:** the small reveal the first time it opens; the columns Tasks and Sign-off. Your three ideas (delete an element, colour picker, not A4) wait for your answers.
 - **Not tried yet:** a certificate drawn by the real server with a design on the real Drive.
+
+## To review: certificates, second part (P4.03, P4.09, P4.10, 30 Dec)
+
+- **Certificates, in Manage:** every certificate of the club in one list, with a menu for the workshop or event, the kind and the state. Press a name: their certificate opens beside the list, with the same buttons as in the workshop. Export and Download PDFs take the rows you see. Designs is the second tab.
+- **Fit the name:** the quick fix for a long name: write it another way, its size, one or two lines, shrink, or drag it. **Edit this certificate:** everything on it, for that person only: the line under the name, another design, a text or a picture more. The others don't change. Reset goes back to the design as it is for everyone.
+- **Changing one that was already given** doesn't send it again by itself: the app says that its owner still has the version from before, and Send again gives them the new one.
+- **Create a certificate:** for someone with an account or without one, for a workshop or for no event, with the certificate drawn beside the form as you write. For no event it is given at once; for a workshop it waits with the others to be confirmed.
+- **Not as drawn, and why:** after Create, the list opens on the new certificate instead of staying on the form, so pressing Create twice can't make it twice.
+- **Left for the next slice:** a certificate for a whole team, what the check page shows beside the name, the four separate powers (Create, Edit, Confirm, Design).
+- **Side panels:** Logistics and Tickets had no button to close theirs. You asked what happens if we forget one: the click test now knows a side panel by its place on the page, so a new one without a button, or one that an empty click doesn't close, stops the release. To draw in Figma: the two buttons.
 
 ## To review: a session's text and files (P1.15, P1.07, agent's work, reviewed 29 Dec): live since 29 Dec
 - **The text editor:** headings, bold, lists inside lists, tables, links, blocks of code, pictures and videos. It is made once and will be the same in tickets, tasks and the learning space.
@@ -1094,6 +1105,20 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 - **Group:** Me and People show "L3, group 2", but no profile question asks for the group yet (level exists). Add a "Group" question to the default profile questions (P0.40, admin-editable)? My recommendation: yes, after Level.
 
 # 4. Your ideas: the details
+
+## Certificates seen by workshop, event, project and so on (you, 30 Dec): to discuss
+You: "Also in certificates i should be able to see by event / workshop/ project and so on ( kind of the idea of media idk if we did a version proper for workshop) put that in for abdallah".
+- **What there is:** in Workshop management, each workshop has its own page, Certificates to confirm, with only its people. Being built now: the list of every certificate of the club, with a menu "Workshop or event" (searchable), a Kind and a State. Choosing a workshop there also gives the way to its page.
+- **What your idea adds:** opening Certificates on the places first, as Media opens on its albums: one row or picture for each workshop, event, competition or project, with its date, its design and how many are confirmed or waiting, and those made for no event on their own. Pressing one shows its certificates. "All" stays, with the filters.
+- **It doesn't have to wait for phase 6** (you, 30 Dec: "u can disagn it in a way that work when the phase 6 is built it just plug in [...] a list of what show up and when buuilding phase 6 a function add projects and events in there"). You're right, and this is how I would do it:
+  - **One list of places, for the whole app.** A place is anything the club does that people take part in: a workshop today; an event, a competition, a trip or a project later. The list knows the same few things about each: its kind, name, dates, picture, who runs it, who may see it, and where it opens.
+  - **Each kind adds itself.** Workshops fill the list now. When phase 6 builds projects and events, each brings its own small part ("here are mine") and they show up everywhere the list is used. No page is changed for it.
+  - **The pages read only the list.** Certificates, Media's albums, the "Workshop or event" menus, the calendar and who may do what for one event ask "which places?", never "which workshops?". A page made this way for workshops already works for projects.
+  - **What each kind can do is said once:** does it have sessions, certificates, an album, a team, applications? A page shows only what the kind has. A project without sessions simply has no attendance.
+  - **Half of it exists.** Media's albums already accept an event, a competition or a trip without a workshop, and a power for one event already isn't tied to workshops. Certificates, messages, teams and applications still point at a workshop only.
+  - **How to get there without risk:** (1) make the list with workshops in it, and let Certificates be the first page that reads it; (2) Media's albums and the menus next; (3) the rest moves when phase 6 needs it. Nothing changes for members at any step, and each step is tested on its own.
+- **My choice meanwhile:** step 1 comes with this page, after the certificates being built now. The page is drawn in Figma first: workshops in it, and what it looks like with a project and a competition.
+- **To choose:** whether Certificates opens on the places or on All.
 
 ## Certificates: a design made with code (you, 29 Dec): SVG decided, the rest to discuss
 You: "maybe we should also be able to create certificates disagn with code? (and u put there a file i can download with doc to give ai when i create the certificates code with ai) idk if html or other cause it should be fully customisable".

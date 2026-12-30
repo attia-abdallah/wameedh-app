@@ -1,7 +1,7 @@
 #!/bin/bash
 # go-live.sh <commit>: the one way code reaches the app (CLAUDE.md, "When each check runs").
 # Pushes the commit to test/next, waits for CI and the full click test there, pushes the same
-# commit to main and waits for its Release (about 45 minutes in all; run it in the background).
+# commit to main and waits for its Release (about 15 minutes in all; run it in the background).
 # Then the real database follows by itself (database.yml), and its one line is shown.
 # What failed is shown from its log. After it: python tools/update-desktop.py.
 R=attia-abdallah/wameedh-app

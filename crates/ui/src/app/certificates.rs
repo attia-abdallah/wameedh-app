@@ -9,6 +9,7 @@ use crate::screens::certificate_designs::CertificateDesigns;
 use crate::screens::certificate_sheet::face_name;
 use crate::screens::public_profile::bytes_url;
 use crate::screens::shell::Tool;
+use crate::session::Account;
 use crate::shared::drive;
 use crate::shared::load::Load;
 use leptos::prelude::*;
@@ -39,6 +40,9 @@ pub struct Section {
     pub screen: Screen,
     /// Certificates, in Manage: the designs, and the editor over them.
     pub section: Screen,
+    /// Certificates, "all" or "designs"; only the designs for whoever hasn't the other power.
+    pub view: RwSignal<String>,
+    pub has_all: Signal<bool>,
 }
 
 /// The type a file is sent as, by its ending: browsers name fonts and SVGs differently.
@@ -126,6 +130,143 @@ async fn is_dark(url: &str) -> Option<bool> {
     Some(sum / (data.len() as u64 / 4).max(1) < 128)
 }
 
+/// Reads what a page is drawn with: its picture, the zones' pictures and the fonts.
+#[derive(Clone, Copy)]
+pub(super) struct Dresser {
+    pub account: Account,
+    pub desk: Desk,
+    /// Counts the openings: what was asked for another one isn't shown.
+    pub turn: StoredValue<u32>,
+    font_urls: StoredValue<HashMap<String, String>>,
+}
+
+impl Dresser {
+    pub fn new(account: Account, desk: Desk) -> Self {
+        Self {
+            account,
+            desk,
+            turn: StoredValue::new(0),
+            font_urls: StoredValue::new(HashMap::new()),
+        }
+    }
+
+    pub async fn part(self, what: &'static str, id: String) -> Option<String> {
+        let (supa, s) = self.account.server().ok()?;
+        let bytes = supa.certificate_part(&s, what, &id).await.ok()?;
+        bytes_url(&bytes)
+    }
+
+    pub fn forget(self) {
+        for url in self
+            .desk
+            .images
+            .get_untracked()
+            .into_values()
+            .chain(self.desk.page.get_untracked())
+        {
+            let _ = web_sys::Url::revoke_object_url(&url);
+        }
+        self.desk.images.set(HashMap::new());
+        self.desk.page.set(None);
+    }
+
+    pub fn page(self, design: &str) {
+        let (now, id) = (self.turn.get_value(), design.to_string());
+        leptos::task::spawn_local(async move {
+            let url = self.part("design", id).await;
+            if self.turn.get_value() == now && url.is_some() {
+                self.desk.page.set(url);
+            }
+        });
+    }
+
+    pub fn images(self, layout: &Layout) {
+        let now = self.turn.get_value();
+        let files = layout.zones.iter().map(|z| z.file.clone());
+        for file in files.filter(|f| !f.is_empty()) {
+            leptos::task::spawn_local(async move {
+                let url = self.part("image", file.clone()).await;
+                if let Some(u) = url.filter(|_| self.turn.get_value() == now) {
+                    self.desk.images.update(|m| {
+                        m.insert(file, u);
+                    });
+                }
+            });
+        }
+    }
+
+    pub fn fonts(self, fonts: Vec<Font>) {
+        write_faces(&fonts, &self.font_urls.get_value());
+        for f in fonts.clone() {
+            if self.font_urls.with_value(|u| u.contains_key(&f.id)) {
+                continue;
+            }
+            let fonts = fonts.clone();
+            leptos::task::spawn_local(async move {
+                let Some(url) = self.part("font", f.id.clone()).await else {
+                    return;
+                };
+                self.font_urls.update_value(|m| {
+                    m.insert(f.id.clone(), url);
+                });
+                write_faces(&fonts, &self.font_urls.get_value());
+                // Drawn once with it, names can be measured.
+                let load =
+                    document()
+                        .fonts()
+                        .load(&format!("{} 16px \"{}\"", f.weight, face_name(&f)));
+                let _ = wasm_bindgen_futures::JsFuture::from(load).await;
+                self.desk.fonts_ready.update(|n| *n += 1);
+            });
+        }
+    }
+}
+
+/// A font or a picture for a zone, sent to the Drive and recorded.
+pub(super) async fn send_part(
+    account: Account,
+    what: &'static str,
+    file: web_sys::File,
+) -> Result<Sent, ErrorCode> {
+    let limit = if what == "font" {
+        10_000_000.0
+    } else {
+        PAGE_LIMIT
+    };
+    let good = mime(&file.name()).is_some_and(|m| {
+        m.starts_with("font/") == (what == "font") && (what == "font" || m != "application/pdf")
+    });
+    if !good {
+        return Err(ErrorCode::F415);
+    }
+    if file.size() > limit {
+        return Err(ErrorCode::F413);
+    }
+    let (supa, s) = account.server()?;
+    let link = supa
+        .certificate_link(&s, what, &file.name(), file.size() as u64, None, None)
+        .await?;
+    let id = drive::send(&link, &file, mime(&file.name()), |_| (), |_| ())
+        .await
+        .map_err(|c| ErrorCode::parse(c).unwrap_or(ErrorCode::F500))?;
+    let (supa, s) = account.server()?;
+    supa.certificate_sent(&s, &id, "", false).await
+}
+
+/// Where a new picture lands on the page: its lower end corner.
+pub(super) fn picture_zone(l: &Layout, file: String) -> Zone {
+    Zone {
+        id: l.new_id("image"),
+        kind: "image".into(),
+        x: 652.0,
+        y: 455.0,
+        w: 130.0,
+        h: 90.0,
+        file,
+        ..Zone::default()
+    }
+}
+
 pub fn start(nav: Nav) -> Section {
     let Nav {
         account,
@@ -141,9 +282,6 @@ pub fn start(nav: Nav) -> Section {
             .session
             .with(|s| s.as_ref().map(|s| s.user.id.clone()))
     };
-    // Counts the openings: what was asked for another one isn't shown.
-    let turn = StoredValue::new(0_u32);
-    let font_urls = StoredValue::new(HashMap::<String, String>::new());
     // The upload going, to stop it, and the file, to send it again.
     let going = StoredValue::new_local(None::<web_sys::XmlHttpRequest>);
     let sending_turn = StoredValue::new(0_u32);
@@ -151,76 +289,16 @@ pub fn start(nav: Nav) -> Section {
     // Sent but not A4: its id on the Drive.
     let waiting = StoredValue::new(None::<String>);
 
-    let part = move |what: &'static str, id: String| async move {
-        let (supa, s) = account.server().ok()?;
-        let bytes = supa.certificate_part(&s, what, &id).await.ok()?;
-        bytes_url(&bytes)
-    };
-    let forget = move || {
-        for url in desk
-            .images
-            .get_untracked()
-            .into_values()
-            .chain(desk.page.get_untracked())
-        {
-            let _ = web_sys::Url::revoke_object_url(&url);
-        }
-        desk.images.set(HashMap::new());
-        desk.page.set(None);
-    };
-    // The page's picture, the zones' pictures and the fonts of what is shown.
+    let dresser = Dresser::new(account, desk);
+    let (turn, font_urls) = (dresser.turn, dresser.font_urls);
+    let part = move |what: &'static str, id: String| dresser.part(what, id);
+    let forget = move || dresser.forget();
     let dress = move |e: &Editor| {
-        let now = turn.get_value();
-        let still = move || turn.get_value() == now;
         if let Some(d) = &e.design {
-            let id = d.id.clone();
-            leptos::task::spawn_local(async move {
-                let url = part("design", id).await;
-                if still() && url.is_some() {
-                    desk.page.set(url);
-                }
-            });
-            for file in d
-                .layout
-                .zones
-                .iter()
-                .map(|z| z.file.clone())
-                .filter(|f| !f.is_empty())
-            {
-                leptos::task::spawn_local(async move {
-                    let url = part("image", file.clone()).await;
-                    if let Some(u) = url.filter(|_| still()) {
-                        desk.images.update(|m| {
-                            m.insert(file, u);
-                        });
-                    }
-                });
-            }
+            dresser.page(&d.id);
+            dresser.images(&d.layout);
         }
-        let fonts = e.fonts.clone();
-        write_faces(&fonts, &font_urls.get_value());
-        for f in fonts.clone() {
-            if font_urls.with_value(|u| u.contains_key(&f.id)) {
-                continue;
-            }
-            let fonts = fonts.clone();
-            leptos::task::spawn_local(async move {
-                let Some(url) = part("font", f.id.clone()).await else {
-                    return;
-                };
-                font_urls.update_value(|m| {
-                    m.insert(f.id.clone(), url);
-                });
-                write_faces(&fonts, &font_urls.get_value());
-                // Drawn once with it, names can be measured.
-                let load =
-                    document()
-                        .fonts()
-                        .load(&format!("{} 16px \"{}\"", f.weight, face_name(&f)));
-                let _ = wasm_bindgen_futures::JsFuture::from(load).await;
-                desk.fonts_ready.update(|n| *n += 1);
-            });
-        }
+        dresser.fonts(e.fonts.clone());
     };
     let ask = move || async move {
         let about = open.get_untracked().ok_or(ErrorCode::W404)?;
@@ -319,20 +397,18 @@ pub fn start(nav: Nav) -> Section {
         now
     });
 
-    // A file sent to the Drive; the id it has there.
-    let to_drive = move |what: &'static str, file: web_sys::File, page: bool| async move {
+    // A page sent to the Drive; the id it has there.
+    let to_drive = move |file: web_sys::File| async move {
         let (supa, s) = account.server()?;
-        let in_place = page
-            .then(|| desk.editor().and_then(|e| e.design).map(|d| d.id))
-            .flatten();
+        let in_place = desk.editor().and_then(|e| e.design).map(|d| d.id);
         let workshop = match open.get_untracked() {
-            Some(About::Workshop(w)) if page => Some(w),
+            Some(About::Workshop(w)) => Some(w),
             _ => None,
         };
         let link = supa
             .certificate_link(
                 &s,
-                what,
+                "design",
                 &file.name(),
                 file.size() as u64,
                 workshop.as_deref(),
@@ -340,18 +416,14 @@ pub fn start(nav: Nav) -> Section {
             )
             .await?;
         let sent = move |n: f64| {
-            if page {
-                desk.sending.update(|s| {
-                    if let Some(s) = s {
-                        s.sent = n;
-                    }
-                });
-            }
+            desk.sending.update(|s| {
+                if let Some(s) = s {
+                    s.sent = n;
+                }
+            });
         };
         let id = drive::send(&link, &file, mime(&file.name()), sent, |x| {
-            if page {
-                going.set_value(Some(x.clone()));
-            }
+            going.set_value(Some(x.clone()));
         })
         .await;
         id.map_err(|c| ErrorCode::parse(c).unwrap_or(ErrorCode::F500))
@@ -417,7 +489,7 @@ pub fn start(nav: Nav) -> Section {
         sending_turn.update_value(|t| *t += 1);
         let now = sending_turn.get_value();
         leptos::task::spawn_local(async move {
-            let got = to_drive("design", file, true).await;
+            let got = to_drive(file).await;
             going.set_value(None);
             if sending_turn.get_value() != now {
                 return;
@@ -460,29 +532,11 @@ pub fn start(nav: Nav) -> Section {
     };
     let failed = move |code: ErrorCode| desk.failed.set(Some(code.as_str().into()));
     // A font or a picture for a zone: the page stays as it is meanwhile.
-    let send_part = move |what: &'static str, file: web_sys::File| {
+    let send_one = move |what: &'static str, file: web_sys::File| {
         desk.failed.set(None);
         let now = turn.get_value();
         leptos::task::spawn_local(async move {
-            let limit = if what == "font" {
-                10_000_000.0
-            } else {
-                PAGE_LIMIT
-            };
-            let good = mime(&file.name()).is_some_and(|m| {
-                m.starts_with("font/") == (what == "font")
-                    && (what == "font" || m != "application/pdf")
-            });
-            let sent = if !good {
-                Err(ErrorCode::F415)
-            } else if file.size() > limit {
-                Err(ErrorCode::F413)
-            } else {
-                match to_drive(what, file.clone(), false).await {
-                    Ok(id) => record(id, String::new(), false).await,
-                    Err(c) => Err(c),
-                }
-            };
+            let sent = send_part(account, what, file.clone()).await;
             if turn.get_value() != now {
                 return;
             }
@@ -521,18 +575,7 @@ pub fn start(nav: Nav) -> Section {
                             m.insert(id.clone(), u);
                         });
                     }
-                    let zone = desk.layout.with_untracked(|l| Zone {
-                        id: l.new_id("image"),
-                        kind: "image".into(),
-                        x: 652.0,
-                        y: 455.0,
-                        w: 130.0,
-                        h: 90.0,
-                        file: id,
-                        ..Zone::default()
-                    });
-                    desk.picked.set(Some(zone.id.clone()));
-                    desk.layout.update(|l| l.zones.push(zone));
+                    desk.add(desk.layout.with_untracked(|l| picture_zone(l, id)));
                 }
                 Ok(_) => failed(ErrorCode::D500),
                 Err(code) => failed(code),
@@ -637,8 +680,8 @@ pub fn start(nav: Nav) -> Section {
             }
         }),
         place: Callback::new(move |()| place()),
-        font: Callback::new(move |f| send_part("font", f)),
-        image: Callback::new(move |f| send_part("image", f)),
+        font: Callback::new(move |f| send_one("font", f)),
+        image: Callback::new(move |f| send_one("image", f)),
         save: Callback::new(move |()| save()),
         choose: Callback::new(choose),
         retry: Callback::new(move |()| {
@@ -651,6 +694,8 @@ pub fn start(nav: Nav) -> Section {
         view! { <CertificateDesign desk=desk acts=acts offline=offline phone=phone /> }.into_any()
     });
 
+    let view = RwSignal::new("all".to_string());
+    let has_all = Signal::derive(move || account.powers.with(|p| p.sees("certificates")));
     // The list of designs, read each time it is come back to.
     let designs = RwSignal::new(Load::<Designs>::Loading);
     let list_images = RwSignal::new(HashMap::<String, String>::new());
@@ -700,6 +745,8 @@ pub fn start(nav: Nav) -> Section {
     let shown = Memo::new(move |_| {
         (pc_section.get() == "certificates" || phone_tool.get() == Some(Tool::Certificates))
             && open.with(Option::is_none)
+            && account.powers.with(|p| p.sees("certificate_designs"))
+            && (!has_all.get() || view.with(|v| v == "designs"))
     });
     Effect::new(move |_| {
         if shown.get() && !offline.get() && user().is_some() {
@@ -713,7 +760,7 @@ pub fn start(nav: Nav) -> Section {
             } else {
                 view! {
                     <CertificateDesigns state=designs pages=pages images=list_images fonts_ready=desk.fonts_ready
-                        offline=offline phone=phone
+                        offline=offline phone=phone tabs=has_all.get().then_some(view)
                         on_new=Callback::new(move |()| open_for.run(Some(About::New)))
                         on_open=Callback::new(move |id: Option<String>| {
                             open_for.run(Some(id.map_or(About::Standard, About::Design)));
@@ -734,6 +781,8 @@ pub fn start(nav: Nav) -> Section {
         open_for,
         screen,
         section,
+        view,
+        has_all,
     }
 }
 

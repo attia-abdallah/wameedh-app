@@ -1,6 +1,7 @@
 //! The web version's addresses: what is open has its own, and an address opens what it names.
 
 use super::account_pages;
+use super::certificate_one::One;
 use super::certificates::About;
 use super::club;
 use super::contacts;
@@ -228,6 +229,11 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                 .filter(|_| !door.from_list.get())
                                 .map(at_door)
                         })
+                        .or_else(|| {
+                            let o = all.certificate_one.open.get()?;
+                            o.workshop.as_ref()?;
+                            Some(Place::OneCertificate(o.workshop, o.id, o.fit))
+                        })
                         .or_else(|| confirming.open.get().map(Place::Certificates))
                         .or_else(|| messages.open.get().map(Place::Message))
                         .or_else(|| reminders.open.get().map(Place::Reminders))
@@ -272,9 +278,14 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                         None => Place::Section(key),
                     },
                     "certificates" => match certificates.open.get() {
+                        _ if all.certificate_one.open.with(Option::is_some) => {
+                            let o = all.certificate_one.open.get()?;
+                            Place::OneCertificate(None, o.id, o.fit)
+                        }
                         Some(About::Design(id)) => Place::Design(id),
                         Some(About::Standard) => Place::StandardDesign,
                         Some(About::New) => Place::NewDesign,
+                        None if all.all_certificates.designs.get() => Place::Designs,
                         _ => Place::Section(key),
                     },
                     _ => Place::Section(key),
@@ -431,7 +442,16 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                 if !matches!(place, Place::Message(_)) {
                                     messages.open_for.run(None);
                                 }
-                                if !matches!(place, Place::Certificates(_)) {
+                                if !matches!(place, Place::OneCertificate(..)) {
+                                    all.certificate_one.open_for.run(None);
+                                }
+                                if place == Place::Section("certificates") {
+                                    all.all_certificates.view.set("all".into());
+                                }
+                                if !matches!(
+                                    place,
+                                    Place::Certificates(_) | Place::OneCertificate(Some(_), ..)
+                                ) {
                                     confirming.open_for.run(None);
                                 }
                                 if !matches!(place, Place::Team(_)) {
@@ -472,6 +492,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                         | Place::EmailPeople(_)
                                         | Place::CertificateDesign(_)
                                         | Place::Certificates(_)
+                                        | Place::OneCertificate(Some(_), ..)
                                         | Place::WorkshopTasks(_)
                                         | Place::HandIns(..)
                                         | Place::Managed(_)
@@ -599,6 +620,21 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                     Place::Certificates(id) => {
                                         managed.open_for.run(Some((id.clone(), String::new())));
                                         confirming.open_for.run(Some(id));
+                                    }
+                                    Place::OneCertificate(w, id, fit) => {
+                                        if let Some(w) = &w {
+                                            let named = (w.clone(), String::new());
+                                            managed.open_for.run(Some(named));
+                                            confirming.open_for.run(Some(w.clone()));
+                                        }
+                                        all.certificate_one.open_for.run(Some(One {
+                                            id,
+                                            fit,
+                                            workshop: w,
+                                        }));
+                                    }
+                                    Place::Designs => {
+                                        all.all_certificates.view.set("designs".into());
                                     }
                                     Place::Design(id) => {
                                         certificates.open_for.run(Some(About::Design(id)));

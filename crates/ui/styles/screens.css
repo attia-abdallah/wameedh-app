@@ -2336,6 +2336,8 @@ button.lg-card { cursor: pointer; }
 
 .lg-panel { flex: none; inline-size: 400px; box-sizing: border-box; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-24); background: var(--surface); }
 .lg-panel > * { flex: none; }
+/* Over the photo's corner, on its own ground: seen on any photo. */
+.lg-panel > .panel-close { inset-block-start: var(--space-32); inset-inline-end: var(--space-32); border-radius: 10px; background: var(--surface); }
 .lg-panel h2, .lg-panel h3, .lg-panel p { margin: 0; }
 .lg-panel h2, .lg-description { color: var(--ink); overflow-wrap: anywhere; }
 .lg-panel-photo { display: block; }
@@ -2707,7 +2709,7 @@ button.lg-line:active { background: var(--raised); }
 .cd-paper { inline-size: min(640px, 100%); flex: none; }
 .cd-loading { aspect-ratio: 842 / 595; background: var(--surface); }
 .cd-boxes .field { gap: var(--space-8); }
-.cd-no-label .field-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+:is(.cd-no-label, .ca-whose > :first-child) .field-label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
 .cd-uploaded { inline-size: min(640px, 100%); }
 .cd-ways { display: flex; flex-wrap: wrap; gap: var(--space-8); }
 /* As wide as the picture it is about (128:22885). */
@@ -2786,6 +2788,53 @@ button.lg-line:active { background: var(--raised); }
 [dir="rtl"] :is(.cs-words > span, .cd-of) { text-align: right; }
 .cs-line { color: var(--copy); }
 .cd-phone .cs-picture { inline-size: 96px; }
+/* P4.03 (107:2340) and P4.09 (113:16798): the page 640 or 700 wide, the fields beside it. */
+.ce-wide { inline-size: min(700px, 100%); }
+.ce-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
+.cd-phone .ce-end { margin-block: calc(-1 * var(--space-8)); }
+.ce-head-pc { max-inline-size: 700px; }
+.ce-head-pc h1 { min-inline-size: 0; overflow-wrap: anywhere; }
+.ce-end { display: flex; align-items: center; gap: var(--space-8); margin-inline-start: auto; }
+.ce-panel { gap: var(--space-12); padding-block-start: var(--space-32); }
+.ce-panel .form-message, .ce .cd-main > .form-message { margin: 0; }
+.ce-switch { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); min-block-size: 48px; }
+.ce-only { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); }
+/* One person's page shows only the frame that is picked, without its handles (113:16798). */
+.cd-quietly { border-color: transparent; }
+.cd-quietly.cd-on { border-color: var(--accent); }
+.cd-quietly .cd-handle { opacity: 0; }
+.ce .cd-main:has(.ct-form-bar) { padding-block-end: calc(96px + env(safe-area-inset-bottom)); }
+
+/* P4.10 (122:19796): every certificate in one table; one picked shows beside it. */
+.ca-main { flex: 1; min-inline-size: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-12); padding: 28px var(--space-32) var(--space-24); }
+.ca-main h1 { margin: 0; }
+.ca-main > .form-message, .ca-page > .form-message { margin: 0; }
+.ca-acts { display: flex; align-items: center; gap: var(--space-8); }
+.ca-tabs .choice-option, .ca-form .choice-option { flex: none; }
+.ca-filters { display: flex; align-items: flex-end; gap: var(--space-8); }
+.ca-from { flex: 0 1 300px; min-inline-size: 0; }
+.ca-filter { flex: 0 1 180px; min-inline-size: 0; }
+.ca-filters .btn { flex: none; }
+.ca-tr { grid-template-columns: minmax(0, 204fr) minmax(0, 304fr) minmax(0, 184fr) 94px minmax(90px, 246fr); cursor: pointer; }
+.ca-tr.apl-th { cursor: default; }
+.ca-beside .ca-more { display: none; }
+.ca-beside .ca-tr { grid-template-columns: minmax(0, 200fr) minmax(0, 300fr) 100px; }
+.ca-beside .inspector { flex: none; inline-size: 440px; }
+.ca-form { display: flex; flex-direction: column; gap: var(--space-16); }
+.ca-form[hidden] { display: none; }
+.ca-form > .ca-whose { display: contents; }
+.ca-design { display: flex; align-items: flex-end; gap: var(--space-8); }
+.ca-design > :first-child { flex: 1; min-inline-size: 0; }
+/* Create on a PC (124:20863): the form, and the certificate beside it as it is written. */
+.ca-create { display: flex; }
+.ca-create-form { flex: none; box-sizing: border-box; inline-size: 600px; display: flex; flex-direction: column; gap: var(--space-12); padding: 28px var(--space-32) var(--space-32); }
+.ca-create-form h1, .ca-create-preview p { margin: 0; }
+.ca-create-preview { flex: 1; min-inline-size: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-12); padding: 28px var(--space-32); }
+.ca-create-preview p { color: var(--muted); }
+.ca-preview { inline-size: min(560px, 100%); }
+@media (max-width: 1180px) { .ca-create-form { inline-size: 50%; } }
+.ca-page:has(.ct-form-bar) { padding-block-end: calc(96px + env(safe-area-inset-bottom)); }
+
 /* P2.06 Scanner (79:770): the camera edge to edge on a phone, 470 high; on PC 720 by 405 in
    the card's radius (147:17841). Four white corners say where to hold the QR. */
 .sc-phone { padding: 0; gap: 0; }
@@ -3361,6 +3410,9 @@ button.cp-line:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .tkt-pane { overflow-y: auto; }
 .tkt-pane > * { flex: none; }
 .inspector.tkt-one { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding: 0; min-block-size: 0; overflow: hidden; }
+.tkt-one { position: relative; }
+.tkt-one > .panel-close { inset-inline-end: var(--space-24); }
+.tkt-one > .panel-close ~ .tkt-pane-top { padding-inline-end: calc(var(--space-32) + 48px); }
 .tkt-pane-top { display: flex; justify-content: flex-end; gap: var(--space-8); padding: var(--space-20) var(--space-32) var(--space-12); min-block-size: 48px; }
 .tkt-one > .tkt-page { flex: 1; min-block-size: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-12); padding: 0 var(--space-32) var(--space-20); }
 .tkt-one > .ct-form { flex: 1; min-block-size: 0; overflow-y: auto; }
@@ -3466,6 +3518,9 @@ button.cp-line:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .ls-side-head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); }
 .ls-pane { flex: 1; box-sizing: border-box; padding: 28px var(--space-40) var(--space-24); overflow-y: auto; }
 .ls-pane > * { max-inline-size: 656px; }
+/* One hand-in, beside the list: closed from its corner. */
+.hi-one { position: relative; flex: 1; min-inline-size: 0; display: flex; }
+.hi-one > .ls-pane > h1 { padding-inline-end: var(--space-40); }
 @media (max-width: 1180px) { .ls-side { inline-size: 340px; padding-inline: var(--space-24); } .ls-pane { padding-inline: var(--space-24); } }
 .ls-now { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-20); background: var(--raised); border: 1px solid var(--hairline); border-radius: var(--radius-card); color: var(--copy); }
 .ls-now-open { margin-block-start: var(--space-12); }

@@ -2921,6 +2921,8 @@ cd-kb = { $n } ك.ب
 cd-name = خانة الاسم
 cd-text = خانة نص
 cd-image = خانة صورة
+cd-mark = الشعار
+cd-rule = خط
 cd-code = الرمز
 cd-workshop-line = سطر الورشة
 cd-line-1 = السطر 1
@@ -4778,3 +4780,68 @@ mw-n-tasks = { $n ->
     [few] { $n } مهام
    *[other] { $n } مهمة
 }
+
+## P4.03 Fit the name, P4.09 Edit one certificate
+
+ce-fit = ضبط الاسم
+ce-edit = تعديل هذه الشهادة
+ce-title = شهادة { $name }
+ce-only = تتغيّر هذه الشهادة وحدها
+ce-name-on = الاسم على الشهادة
+ce-smaller = أصغر
+ce-bigger = أكبر
+ce-two = على سطرين
+ce-shrink = تصغير ليتّسع
+ce-two-long = سطران إذا كان طويلا
+ce-shrink-zone = تصغير ليتّسع في الخانة
+ce-drag-name = اسحب الاسم لتحريكه. تتغيّر هذه الشهادة وحدها.
+ce-drag = اسحب خانة لتحريكها
+ce-reset = إعادة الضبط
+ce-for = لـ { $name } فقط
+ce-another = استعمال تصميم آخر
+ce-by = رفعه { $by }
+ce-saved = تم الحفظ
+ce-saved-name = تم الحفظ. يحتفظ السجل بالاسم القديم والجديد
+ce-old-version = ما زالت النسخة السابقة عند صاحبها. لتسليم هذه، اضغط على إرسال من جديد بجانب الشهادة
+ce-not-saved = لم تُحفظ تعديلاتك. ما زالت هنا. حاول من جديد. الخطأ { $code }
+ce-error = لم تُحمّل الشهادة
+
+## P4.10 Every certificate, and Create
+
+ca-tabs = ماذا يظهر
+ca-tab-all = الشهادات
+ca-tab-designs = التصاميم
+ca-pdfs = تنزيل ملفات PDF
+ca-create = إنشاء شهادة
+ca-create-yes = إنشاء
+ca-from-label = الورشة أو الفعالية
+ca-search = ابحث عن ورشة أو فعالية
+ca-kind = النوع
+ca-all = الكل
+ca-attendees = المشاركون
+ca-created-kind = أُنشئت يدويا
+ca-certificate = الشهادة
+ca-from = المصدر
+ca-date = التاريخ
+ca-no-event = بلا فعالية
+ca-no-event-line = أُنشئت وحدها
+ca-workshop-in = ورشة، { $month }
+ca-none-body = تُنشأ للجميع عند نهاية آخر حصة في الورشة.
+ca-none-create = تُنشأ للجميع عند نهاية آخر حصة في الورشة. يمكنك أيضا إنشاء واحدة.
+ca-no-match = لا توجد شهادات بهذه التصفية
+ca-no-match-body = { $state ->
+    [to-confirm] لا توجد شهادات للتأكيد في { $what }.
+    [held] لا توجد شهادات معلّقة في { $what }.
+    [confirmed] لا توجد شهادات مؤكدة في { $what } بعد.
+    [withdrawn] لا توجد شهادات مسحوبة في { $what }.
+   *[other] لا توجد شهادات في { $what }.
+}
+ca-clear = إزالة التصفية
+ca-error = لم تُحمّل الشهادات
+ca-design = التصميم
+ca-needs-line = اكتب النص
+ca-preview = معاينة
+ca-back-to-form = العودة إلى الاستمارة
+ca-created = تم الإنشاء. وصل إشعار إلى { $name } في الوارد، وصفحة التحقق متاحة
+ca-created-alone = تم الإنشاء. صفحة التحقق متاحة. نزّل ملف PDF وسلّمه إلى { $name }
+ca-not-created = لم تُنشأ الشهادة. ما زالت إجاباتك هنا. حاول من جديد. الخطأ { $code }

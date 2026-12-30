@@ -27,6 +27,10 @@ def size(folder):
 
 
 def main():
+    # Anything else asked deletes nothing: --help once threw a test site away.
+    if set(sys.argv[1:]) - {"--builds"}:
+        print(__doc__)
+        return
     gave = 0
     for name in LEFT + (BUILDS if "--builds" in sys.argv[1:] else []):
         folder = MAIN / name

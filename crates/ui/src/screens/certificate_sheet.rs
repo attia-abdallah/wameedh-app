@@ -231,9 +231,12 @@ pub fn CertificateSheet(
     #[prop(optional, into)]
     fonts_ready: Signal<u32>,
     #[prop(into)] label: Signal<String>,
+    /// How much a long name pushes what follows it down, for the frames over the page.
+    #[prop(optional)]
+    lower: Option<RwSignal<f64>>,
     #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
-    let lower = RwSignal::new(0.0_f64);
+    let lower = lower.unwrap_or_else(|| RwSignal::new(0.0_f64));
     let zones = move || {
         let (all, look, w) = (layout.get(), look.get(), words.get());
         all.zones

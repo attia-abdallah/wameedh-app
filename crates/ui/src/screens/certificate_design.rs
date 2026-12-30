@@ -159,13 +159,13 @@ impl Desk {
         })
     }
 
-    fn zone(&self) -> Option<Zone> {
+    pub fn zone(&self) -> Option<Zone> {
         let id = self.picked.get()?;
         self.layout.with(|l| l.zone(&id).cloned())
     }
 
     /// Changes the picked zone, which stays on the page.
-    fn change(&self, how: impl FnOnce(&mut Zone)) {
+    pub fn change(&self, how: impl FnOnce(&mut Zone)) {
         let Some(id) = self.picked.get_untracked() else {
             return;
         };
@@ -177,7 +177,7 @@ impl Desk {
         });
     }
 
-    fn add(&self, zone: Zone) {
+    pub fn add(&self, zone: Zone) {
         let id = zone.id.clone();
         self.layout.update(|l| l.zones.push(zone));
         self.picked.set(Some(id));
@@ -185,7 +185,7 @@ impl Desk {
 
     /// Texts and pictures go; the name, the QR and the code stay: every certificate can be
     /// checked.
-    fn remove(&self) {
+    pub fn remove(&self) {
         let Some(id) = self.picked.get_untracked() else {
             return;
         };
@@ -208,7 +208,28 @@ impl Desk {
     }
 }
 
-fn removable(z: &Zone) -> bool {
+/// A text to write, in the name's colour.
+pub fn new_text(lang: Lang, l: &Layout) -> Zone {
+    Zone {
+        id: l.new_id("text"),
+        colour: l
+            .zones
+            .iter()
+            .find(|z| z.kind == "name")
+            .map_or_else(|| "#0B1422".into(), |z| z.colour.clone()), // printed
+        x: 60.0,
+        y: 396.0,
+        w: 300.0,
+        h: 40.0,
+        runs: vec![Run {
+            text: t(lang, "cd-new-text", None),
+            ..Run::default()
+        }],
+        ..Zone::default()
+    }
+}
+
+pub fn removable(z: &Zone) -> bool {
     matches!(z.kind.as_str(), "text" | "image")
 }
 
@@ -234,7 +255,7 @@ pub struct Acts {
     pub back: Callback<()>,
 }
 
-fn said(lang: Lang, key: &str, args: &[(&'static str, String)]) -> String {
+pub fn said(lang: Lang, key: &str, args: &[(&'static str, String)]) -> String {
     let mut a = FluentArgs::new();
     for (k, v) in args {
         a.set(*k, v.clone());
@@ -264,8 +285,13 @@ fn zone_name(lang: Lang, z: &Zone) -> String {
         "qr" => "QR".into(),
         "code" => t(lang, "cd-code", None),
         "image" => t(lang, "cd-image", None),
+        "mark" => t(lang, "cd-mark", None),
+        "rule" => t(lang, "cd-rule", None),
         _ => {
             let text = z.text();
+            if text == "{president}" {
+                return t(lang, "cd-field-president", None);
+            }
             if text.contains("{workshop}") {
                 t(lang, "cd-workshop-line", None)
             } else if text.trim().is_empty() {
@@ -433,7 +459,8 @@ fn Pick(
         }
         all.into_iter()
             .map(|v| SelectOption {
-                label: v.clone(),
+                // "#F4F4EF" keeps its # in front in Arabic.
+                label: format!("\u{2066}{v}\u{2069}"),
                 value: v,
             })
             .collect::<Vec<_>>()
@@ -557,12 +584,28 @@ fn pulled(was: &Zone, side: Option<(bool, bool, bool, bool)>, dx: f64, dy: f64) 
 
 /// The words picked in the text field, in characters.
 #[derive(Clone, Copy, PartialEq, Default)]
-struct Picked(usize, usize);
+pub struct Picked(usize, usize);
 
 /// The frames over the page: each zone's, the picked one's handles, and over a text the bar
 /// that styles its words.
 #[component]
-fn Frames(desk: Desk, words: RwSignal<Picked>, fonts: Signal<Vec<Font>>) -> impl IntoView {
+pub fn Frames(
+    desk: Desk,
+    words: RwSignal<Picked>,
+    fonts: Signal<Vec<Font>>,
+    /// One person's page (P4.03, P4.09): only the picked zone's frame shows, and unnamed.
+    #[prop(optional)]
+    quiet: bool,
+    /// Only the zone of this kind can be moved.
+    #[prop(optional)]
+    only: Option<&'static str>,
+    /// Whether the bar over a text shows; without it, always.
+    #[prop(optional, into)]
+    bar: Option<Signal<bool>>,
+    /// What `CertificateSheet` says of the zones that follow a long name.
+    #[prop(optional)]
+    lower: Option<RwSignal<f64>>,
+) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let pull = StoredValue::new(None::<Pull>);
     let start = move |ev: &web_sys::PointerEvent, id: &str, side| {
@@ -623,6 +666,7 @@ fn Frames(desk: Desk, words: RwSignal<Picked>, fonts: Signal<Vec<Font>>) -> impl
         desk.layout.with(|l| {
             l.zones
                 .iter()
+                .filter(|z| only.is_none_or(|k| z.kind == k))
                 .map(|z| (z.id.clone(), z.kind.clone()))
                 .collect::<Vec<_>>()
         })
@@ -645,14 +689,15 @@ fn Frames(desk: Desk, words: RwSignal<Picked>, fonts: Signal<Vec<Font>>) -> impl
         let is_text = kind == "text";
         // QR and Code are named above them, the workshop's line beside it.
         let above = kind == "qr" || kind == "code";
-        let two = move || is_name && zone.with(|z| z.long != "shrink");
+        let two = move || is_name && !quiet && zone.with(|z| z.long != "shrink");
         let half = move || {
             zone.with(|z| format!("calc({} * var(--u))", z.inset + z.size * z.leading / 100.0))
         };
         let (id1, id2, id3) = (id.clone(), id.clone(), id.clone());
         view! {
             <div class="cd-frame" class:cd-on=move || on.get() class:cd-text-on=move || is_text && on.get()
-                style=move || zone.with(place)>
+                class:cd-quietly=quiet style=move || zone.with(place)
+                style:margin-top=move || lower.filter(|_| zone.with(|z| z.follows)).map(|l| format!("calc({} * var(--u))", l.get()))>
                 <button type="button" class="cd-grab" aria-label=name aria-pressed=move || if on.get() { "true" } else { "false" }
                     on:pointerdown=move |ev| {
                         desk.picked.set(Some(id1.clone()));
@@ -663,14 +708,14 @@ fn Frames(desk: Desk, words: RwSignal<Picked>, fonts: Signal<Vec<Font>>) -> impl
                         desk.picked.set(Some(id2.clone()));
                     }
                     on:keydown=on_key></button>
-                {move || (is_name && on.get()).then(|| view! {
+                {move || (is_name && !quiet && on.get()).then(|| view! {
                     <span class="cd-label cd-beside t-caption">{t(ui.lang.get(), "cd-line-1", None)}</span>
                     {two().then(|| view! {
                         <span class="cd-second" style:top=half></span>
                         <span class="cd-label cd-beside t-caption" style:top=half>{t(ui.lang.get(), "cd-line-2", None)}</span>
                     })}
                 })}
-                {(!is_name).then(|| view! {
+                {(!is_name && !quiet).then(|| view! {
                     <span class="cd-label t-caption" class:cd-above=above class:cd-beside=!above>{name}</span>
                 })}
                 {move || on.get().then(|| {
@@ -684,7 +729,7 @@ fn Frames(desk: Desk, words: RwSignal<Picked>, fonts: Signal<Vec<Font>>) -> impl
                         }
                     }).collect_view()
                 })}
-                {move || (is_text && on.get()).then(|| view! { <Bar desk=desk words=words fonts=fonts /> })}
+                {move || (is_text && on.get() && bar.is_none_or(|b| b.get())).then(|| view! { <Bar desk=desk words=words fonts=fonts /> })}
             </div>
         }
     };
@@ -848,7 +893,7 @@ fn Bar(desk: Desk, words: RwSignal<Picked>, fonts: Signal<Vec<Font>>) -> impl In
 
 /// Start, Centre, End.
 #[component]
-fn Align(desk: Desk) -> impl IntoView {
+pub fn Align(desk: Desk) -> impl IntoView {
     let ui = expect_context::<Ui>();
     view! {
         <Boxes label=Signal::derive(move || t(ui.lang.get(), "cd-align", None)) hidden_label=true
@@ -987,27 +1032,50 @@ fn FontPick(desk: Desk, fonts: Signal<Vec<Font>>, on_font: Callback<()>) -> impl
     }
 }
 
+/// The size a zone's words start with, and their colour.
+fn first_look(z: &Zone) -> (f64, String) {
+    let first = z.look_at(0);
+    (
+        first.size.unwrap_or(z.size),
+        first.colour.unwrap_or_else(|| z.colour.clone()),
+    )
+}
+
+pub fn resize(z: &mut Zone, size: f64) {
+    z.size = size;
+    z.runs.iter_mut().for_each(|r| r.size = None);
+}
+
+pub fn size_pick(desk: Desk) -> impl IntoView {
+    view! {
+        <Pick label="cd-size" now=Signal::derive(move || desk.zone().map(|z| first_look(&z).0.to_string()).unwrap_or_default())
+            usual=Signal::stored(list(&SIZES, "")) ask="cd-type-size" read=read_size()
+            set=Callback::new(move |v: String| if let Some(n) = number(&v, 4.0, 200.0) {
+                desk.change(|z| resize(z, n));
+            }) />
+    }
+}
+
+/// Of the whole zone, a text's words included.
 #[component]
-fn SizeAndColour(desk: Desk) -> impl IntoView {
-    let zone = Memo::new(move |_| desk.zone().unwrap_or_default());
+pub fn SizeAndColour(desk: Desk) -> impl IntoView {
     view! {
         <div class="cd-two">
-            <Pick label="cd-size" now=Signal::derive(move || zone.with(|z| z.size.to_string()))
-                usual=Signal::stored(list(&SIZES, "")) ask="cd-type-size" read=read_size()
-                set=Callback::new(move |v: String| if let Some(n) = number(&v, 4.0, 200.0) {
-                    desk.change(|z| z.size = n);
-                }) />
+            {size_pick(desk)}
             <ColourPick desk=desk />
         </div>
     }
 }
 
 #[component]
-fn ColourPick(desk: Desk) -> impl IntoView {
+pub fn ColourPick(desk: Desk) -> impl IntoView {
     view! {
-        <Pick label="cd-colour" now=Signal::derive(move || desk.zone().map(|z| z.colour).unwrap_or_default())
+        <Pick label="cd-colour" now=Signal::derive(move || desk.zone().map(|z| first_look(&z).1).unwrap_or_default())
             usual=Signal::derive(move || desk.layout.with(colours)) ask="cd-type-colour" read=read_colour()
-            set=Callback::new(move |v: String| desk.change(|z| z.colour = v)) />
+            set=Callback::new(move |v: String| desk.change(|z| {
+                z.runs.iter_mut().for_each(|r| r.colour = None);
+                z.colour = v;
+            })) />
     }
 }
 
@@ -1032,7 +1100,7 @@ const LEADINGS: [f64; 6] = [100.0, 110.0, 120.0, 130.0, 150.0, 180.0];
 
 /// The text of a text zone. The words picked in it are the ones the bar styles.
 #[component]
-fn ZoneText(desk: Desk, words: RwSignal<Picked>) -> impl IntoView {
+pub fn ZoneText(desk: Desk, words: RwSignal<Picked>) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
     let el = NodeRef::<html::Textarea>::new();
@@ -1178,24 +1246,10 @@ fn Panel(
         })
         };
     let add_text = Callback::new(move |()| {
-        let zone = desk.layout.with_untracked(|l| Zone {
-            id: l.new_id("text"),
-            colour: l
-                .zones
-                .iter()
-                .find(|z| z.kind == "name")
-                .map_or_else(|| "#0B1422".into(), |z| z.colour.clone()), // printed
-            x: 60.0,
-            y: 396.0,
-            w: 300.0,
-            h: 40.0,
-            runs: vec![Run {
-                text: t(ui.lang.get_untracked(), "cd-new-text", None),
-                ..Run::default()
-            }],
-            ..Zone::default()
-        });
-        desk.add(zone);
+        desk.add(
+            desk.layout
+                .with_untracked(|l| new_text(ui.lang.get_untracked(), l)),
+        );
     });
     let remove = move || {
         view! {
@@ -1296,7 +1350,7 @@ fn Panel(
 
 /// A hidden file field; the same file can be picked twice.
 #[component]
-fn FileInput(
+pub fn FileInput(
     node: NodeRef<html::Input>,
     accept: &'static str,
     on_file: Callback<web_sys::File>,
@@ -1859,6 +1913,7 @@ pub fn CertificateDesignPreview(state: String) -> impl IntoView {
             id: "python".into(),
             name: "Python for engineers".into(),
             month: Some("2026-11".into()),
+            design: None,
         }),
         design: (!none).then(|| Design {
             id: "d".into(),

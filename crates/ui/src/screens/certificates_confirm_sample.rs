@@ -7,6 +7,7 @@ use wameedh_supa::given::{
 };
 use wameedh_supa::people::FoundPerson;
 
+use super::certificate_person::PersonActs;
 use super::certificates_confirm::{Acts, CertificatesConfirm, Look, Told};
 use crate::app::Ui;
 use crate::shared::load::Load;
@@ -156,6 +157,17 @@ pub fn all(lang: Lang) -> Certificates {
     }
 }
 
+pub fn person_acts() -> PersonActs {
+    PersonActs {
+        on_decide: Callback::new(|_| ()),
+        on_again: Callback::new(|_| ()),
+        on_pdf: Callback::new(|_| ()),
+        on_picture: Callback::new(|_| ()),
+        on_fit: Callback::new(|_| ()),
+        on_edit: Callback::new(|_| ()),
+    }
+}
+
 #[component]
 pub fn Preview(state: String) -> impl IntoView {
     let ui = expect_context::<Ui>();
@@ -234,13 +246,10 @@ pub fn Preview(state: String) -> impl IntoView {
     });
     let nothing = Callback::new(|_: ()| ());
     let acts = Acts {
-        on_decide: Callback::new(|_| ()),
-        on_again: Callback::new(|_| ()),
+        person: person_acts(),
         on_withdraw: nothing,
         on_add: Callback::new(|_| ()),
-        on_pdf: Callback::new(|_| ()),
         on_all: nothing,
-        on_picture: Callback::new(|_| ()),
         on_retry: nothing,
         on_back: nothing,
     };

@@ -15,7 +15,7 @@ use crate::controls::{
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::contacts::{Avatar, capital, comma, not_loaded, offline_line};
-use crate::screens::shell::on_empty;
+use crate::screens::shell::{PanelClose, on_empty};
 use crate::screens::ticket_words::{
     Due, args, by_due, day_said, due, is_note, last_line, opener, target_name, to_phrase, when,
 };
@@ -499,7 +499,11 @@ pub fn Tickets(
             return form.run();
         }
         if look.picked.with(Option::is_some) {
-            return one.run();
+            return view! {
+                <PanelClose on_close=Callback::new(move |()| look.picked.set(None)) />
+                {one.run()}
+            }
+            .into_any();
         }
         let any = if look.club.get() {
             of_team().is_some_and(|r| !r.is_empty())

@@ -83,6 +83,9 @@ pub fn CertificateDesigns(
     on_open: Callback<Option<String>>,
     on_retry: Callback<()>,
     on_back: Callback<()>,
+    /// The way to the list of certificates, for whoever has that power too.
+    #[prop(optional_no_strip)]
+    tabs: Option<RwSignal<String>>,
     phone: bool,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
@@ -159,6 +162,7 @@ pub fn CertificateDesigns(
                     <h1 class="t-large-title">{tr("tool-certificates")}</h1>
                     {move || may_add().then(|| view! { <Button label=tr("cs-upload") disabled=offline on_click=on_new /> })}
                 </div>
+                {tabs.map(super::certificates_all::tabs)}
                 {move || offline.get().then(|| offline_line(ui.lang.get(), None))}
                 {list}
             </div>

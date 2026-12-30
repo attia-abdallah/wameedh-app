@@ -99,6 +99,10 @@ const ANSWERS = {
   open_certificate: null,
   my_certificates: [{ id: 'c1', code: 'W-2026-0142', workshop: 'w1', on: '2026-12-14', updated: '2026-12-15', now: { name: 'Sara Meziane', about: w.name, month: '2026-12', role: 'attendee' } }, { id: 'c2', code: 'W-2026-0088', new: true, on: '2026-11-20', now: { name: 'Sara Meziane', about: 'Arduino first steps', month: '2026-11', role: 'attendee' } }],
   check_certificate: { code: 'W-2026-0142', name: 'Sara Meziane', student_id: '202331207718', about: w.name, month: '2026-12', role: 'attendee', plain: true },
+  all_certificates: { may_create: true, may_withdraw: true, president: 'Yacine Ouali', workshops: [{ id: 'w1', name: w.name, month: '2026-12', design: certDesign.id }], designs: [certDesign], fonts: [],
+    certificates: [['c5', 'confirmed', null, 'special', 'placed second at the National Arduino Challenge'], ['c1', 'to_confirm', 'w1', 'attendee'], ['c3', 'confirmed', 'w1', 'attendee']].map(([id, state, workshop, role, line], i) => ({ id, code: `W-2026-015${i}`, person: `u${i + 2}`, side: 'attendee', role, state, workshop, may_edit: true, auto: !line, changed: id === 'c3', made: '2026-12-13T17:00', profile_name: 'Sara Meziane', now: { name: 'Sara Meziane', about: workshop ? w.name : line, month: '2026-12', role, line } })) },
+  certificate_one: { may_edit: true, workshop: { id: 'w1', name: w.name, month: '2026-12' }, president: 'Yacine Ouali', usual: {}, designs: [certDesign], fonts: [], certificate: { id: 'c1', code: 'W-2026-0140', state: 'to_confirm', now: { name: 'Sara Meziane', about: w.name, month: '2026-12', role: 'attendee' } } },
+  create_certificate: 'c5', save_certificate: null,
   decide_certificates: 1, add_certificate: null, withdraw_certificate: null, send_certificate_again: null,
   certificate_designs: { may_edit: true, standard_uses: 3, designs: [{ ...certDesign, used_by: [w.name] }], fonts: [{ id: 'cf1', family: 'Amiri', weight: 400, italic: false, by: 'Rania Saidi' }] },
   certificate_editor: { may_edit: true, workshop: { id: 'w1', name: w.name, month: '2026-12' }, longest: 'Abderrahmane Benmohamed-Bouzid El Mokrani', president: 'Yacine Ouali',
@@ -219,7 +223,7 @@ const ANSWERS = {
 }
 const SESSION = { access_token: 'sample', refresh_token: 'sample', expires_at: new Date(2026, 11, 7, 11, 0, 0).getTime() / 1000, user: { id: 'u1', email: 'test@example.test' } };
 const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'inbox/n1', 'inbox/n3', 'me', 'me/tickets', 'tasks', 'tasks/club', 'tasks/k1', 'people/tickets', 'me/pictures', 'me/pictures/p1', 'me/certificates', 'me/certificates/c1', 'me/certificates/c2', 'verify', 'verify/W-2026-0142', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
-  'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'workshop-management/w1/manage', 'workshop-management/w1/applications', 'workshop-management/w1/certificates', 'workshop-management/w1/results', 'workshop-management/w1/groups', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
+  'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'workshop-management/w1/manage', 'workshop-management/w1/applications', 'workshop-management/w1/certificates', 'workshop-management/w1/certificates/c1/name', 'workshop-management/w1/certificates/c1/edit', 'workshop-management/w1/results', 'workshop-management/w1/groups', 'certificates', 'certificates/designs', 'certificates/c5/edit', 'certificates/c5/name', 'certificates/cd1', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
   'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'secretary', 'secretary/k2', 'secretary/k3', 'timetables', 'timetables/l1', 'timetables/l1-all', 'timetables/l3', 'timetables/l3-1', 'timetables/l3-2', 'timetables/year', 'timetables/free', 'me/schedule', 'logistics', 'logistics/i1', 'logistics/categories', 'logistics/loans', 'logistics/file', 'w/embedded-systems/learn', 'w/embedded-systems/learn/session/s1', 'w/embedded-systems/learn/task/k5', 'w/embedded-systems/learn/team/m4', 'w/embedded-systems/learn/my-team/m4', 'w/embedded-systems/learn/person/u5', 'w/embedded-systems/learn/task/k6/hand-ins', 'w/embedded-systems/learn/task/k6/hand-ins/u5', 'workshop-management/w1/tasks', 'workshop-management/w1/tasks/k5', 'logistics/components', 'club/components', 'club/components/manage', 'logistics/borrower/b1', 'me/loans', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
 
 // The addresses that open another page on purpose. Any other that does fails the test: signed
@@ -228,6 +232,18 @@ const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'inbox/n1', 
 // stays /inbox, and one's address opens that one.
 const MOVES = { 'pc manage': '/workshops', 'pc media': '/media/a1', 'pc inbox/n1': '/inbox', 'pc inbox/n3': '/inbox' };
 
+// The pages whose second column is always there, each with its reason. Any other side column needs
+// a button that closes it.
+const FIXED = [
+  [/^\/(media|timetables)(\/|$)/, 'the albums or the groups are the narrow list, the page itself is beside it'],
+  [/^\/w\/[^/]+(\/learn(\/.*)?)?$/, 'a workshop, and its learning space: what is read is beside the trace'],
+  [/^\/me\/pictures\/./, 'a picture and what is known of it'],
+  [/^\/inbox/, 'one note is always open beside the list'],
+  [/^\/me\/certificates/, 'one certificate is always open beside the list'],
+  [/^\/workshop-management\/[^/]+\/certificates$/, 'one person is always open beside the list; the button goes back to the first'],
+  [/^\/(workshop-management\/[^/]+\/)?certificates\/.+/, 'an editor: the certificate and its fields'],
+  [/^\/workshop-management\/[^/]+(\/(manage|results))?$/, 'an editor and its preview; the results and their message'],
+];
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 const root = resolve(site);
 const server = createServer((q, r) => {
@@ -269,6 +285,27 @@ const PAGE = `(() => { const A = ${JSON.stringify(ANSWERS)}; const at = new Date
     if ((t === 'INPUT' && !['checkbox', 'radio', 'button'].includes(e.type)) || t === 'TEXTAREA') { e.focus(); const p = t === 'INPUT' ? HTMLInputElement : HTMLTextAreaElement;
       Object.getOwnPropertyDescriptor(p.prototype, 'value').set.call(e, e.type === 'date' ? '2026-12-20' : e.type === 'time' ? '15:30' : e.type === 'number' ? '12' : 'amina');
       e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } else { e.focus(); e.click(); } return true; };
+  // A side panel is known by its place, not by its button, so one built without a button is found
+  // too (abdallah, 30 Dec): a tall column at the end of the page, there from the start or opened
+  // by a press while the page beside it stayed (its title is the same).
+  window.__main = () => document.querySelector('.pc-main') ?? document.querySelector('#app');
+  window.__title = () => __main()?.querySelector('h1')?.innerText ?? '';
+  window.__panel = () => { const m = __main(); if (!m || document.querySelector('dialog[open]')) return null; const b = m.getBoundingClientRect(), rtl = document.dir === 'rtl' || document.documentElement.dir === 'rtl';
+    return [...m.querySelectorAll('section, aside, article, div')].find((e) => { const r = e.getBoundingClientRect();
+      return r.width >= 240 && r.width <= b.width * 0.72 && r.height >= innerHeight * 0.6 && Math.abs(rtl ? r.left - b.left : r.right - b.right) < 6 && !e.querySelector('.inspector-empty') && !e.closest('.inspector-empty') && e.innerText.trim(); }) ?? null; };
+  window.__closes = () => [...(__panel()?.querySelectorAll('.panel-close button') ?? [])].some((e) => e.getBoundingClientRect().width);
+  // A form being written closes with its own Cancel, and an empty click leaves it: what was typed stays.
+  window.__cancels = () => [...(__panel()?.querySelectorAll('button') ?? [])].some((e) => e.innerText.trim() === 'Cancel' && e.getBoundingClientRect().width);
+  // An empty box is known by its label, its placeholder or the icon in it.
+  window.__blank = () => [...document.querySelectorAll('#app input, #app textarea')].filter((e) => { const r = e.getBoundingClientRect();
+    if (['checkbox', 'radio', 'button', 'file', 'range', 'color', 'hidden', 'date', 'time'].includes(e.type) || !r.width || !r.height || getComputedStyle(e).opacity === '0' || e.value || e.placeholder || e.closest('.field-box')?.querySelector('svg')) return false;
+    const named = [...(e.labels ?? []), ...(e.getAttribute('aria-labelledby') ?? '').split(' ').map((i) => i && document.getElementById(i)).filter(Boolean)];
+    return !named.some((l) => { const b = l.getBoundingClientRect(); return b.width > 2 && b.height > 2 && l.innerText.trim(); }); }).map((e) => e.getAttribute('aria-label') || e.labels?.[0]?.textContent.trim() || e.type);
+  window.__emptyClick = () => { if (document.querySelector('dialog[open], .menu')) return false;
+    const main = __main(), side = __panel(); const b = main.getBoundingClientRect();
+    for (let y = b.bottom - 12; y > b.top + 8; y -= 24) for (let x = b.left + 12; x < b.right - 8; x += 24) { const e = document.elementFromPoint(x, y);
+      if (e && main.contains(e) && !side?.contains(e) && !e.closest('a, button, input, select, textarea, label, summary, nav, aside, header, .inspector, [role=row], [role=button], [role=option], [contenteditable], [tabindex]')) { e.click(); return true; } }
+    return false; };
   // A real click opens these; one made by a script isn't allowed to.
   Object.defineProperty(navigator, 'share', { value: async (d) => { __asked.push('SHARE ' + JSON.stringify(d)); } });
   Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { __asked.push('COPY ' + t); } } });
@@ -347,11 +384,21 @@ async function browser(k, tries = 3) {
     panics = [];
     await send('Page.navigate', { url: base + place });
     let calm = await settled(), reached = true;
-    for (const p of presses) { reached = reached && !!(await ask(`__press(${+p})`)); calm = await settled() && calm; }
+    let before = null;
+    for (const [i, p] of presses.entries()) { if (!phone && !earlier && i === presses.length - 1) before = await ask(`({ title: __title(), panel: !!__panel() })`); reached = reached && !!(await ask(`__press(${+p})`)); calm = await settled() && calm; }
     const now = await ask(`({ html: document.querySelector('#app')?.outerHTML, at: location.pathname, asked: __asked, unknown: __unknown, things: __things().map((e) => (e.getAttribute('aria-label') || e.innerText || e.type || '').trim().slice(0, 40)) })`) ?? {};
     // A page of two columns stays as high as the window, each column scrolling by itself:
     // tried with something long in it.
     if (!phone && !earlier && !presses.length) now.grows = await ask(`[...document.querySelectorAll('.ls-split, .md')].some((e) => { const f = document.createElement('div'); f.style.cssText = 'flex:none;height:3000px'; e.lastElementChild?.append(f); const tall = e.getBoundingClientRect().height > innerHeight + 1; f.remove(); return tall; })`);
+    now.blank = await ask('__blank()');
+    // A side panel that a press opened has a button to close it, and a click on empty space beside
+    // it closes it, on every page (abdallah, 16, 24 and 29 Dec). Tried once what the page is has
+    // been kept: the next step opens its address again.
+    const opened = presses.length ? before?.title && !before.panel && await ask(`!!__panel() && __title() === ${JSON.stringify(before.title)}`)
+      : !phone && !earlier && await ask(`!!__panel()`);
+    if (opened && calm) {
+      now.side = await ask(`__panel().className || __panel().tagName`); const closes = await ask(`__closes()`), form = !closes && await ask(`__cancels()`); now.noButton = !closes && !form;
+      if (!form && await ask('__emptyClick()')) { await settled(); now.stays = await ask(`!!__panel()`); } }
     // Reads that start together may leave in either order.
     now.asked = now.asked?.map((q) => q.replace(/127\.0\.0\.1(:|%3A)\d+/g, 'here')).sort();
     steps[key] = { calm, reached, panics, ...now };
@@ -412,6 +459,13 @@ if (!earlier) {
   // Every answer came, and the page still says it loads.
   list('Loads for ever', all.filter(([, s]) => s.calm && /aria-busy="true"/.test(s.html ?? '')).map(([k]) => k));
   list('Its columns push the page past the window', all.filter(([, s]) => s.grows).map(([k]) => k));
+  if (!earlier) { const by = new Map(); for (const [k, s] of all) for (const b of s.blank ?? []) by.set(`${s.at}: ${b}`, k); list('An empty box with nothing that says what it is', [...by].map(([b, k]) => `${b}  <- ${k}`)); }
+  const sides = (of) => { const by = new Map(); for (const [k, s] of all) if (of(s)) { const page = `${k.split(' ')[1]}: ${s.side}`; by.set(page, [...(by.get(page) ?? []), k]); } return [...by].map(([p, ks]) => `${p}  <- ${ks.length} times, first ${ks[0]}`); };
+  // On these the column at the side is half of the page itself, not something opened over it.
+  const fixed = (s) => FIXED.some(([at]) => at.test(s.at));
+  list('A side panel without a button to close it', sides((s) => s.noButton && !fixed(s)));
+  list('A click on empty space leaves the side panel open', sides((s) => s.stays && !fixed(s)));
+  console.log(`${all.filter(([, s]) => s.side).length} side panels tried`);
   list('A button that was there is gone', all.filter(([, s]) => s.calm && !s.reached).map(([k]) => k));
   list('No sample answer for (add it to ANSWERS)', [...new Set(all.flatMap(([, s]) => s.unknown ?? []))]);
 }

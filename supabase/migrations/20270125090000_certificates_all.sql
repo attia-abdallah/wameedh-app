@@ -1,6 +1,31 @@
 -- P4.03, P4.09, P4.10: every certificate of the club in one list, one made by hand for
 -- something that is no workshop of ours, and what the page that edits a single one opens.
 
+-- A standard certificate can have zones of its own too, so its mark and its rule are zones like
+-- the others, and what they keep to themselves (the space inside, following the name down) is
+-- written with them.
+do $do$
+declare
+  was text := pg_get_functiondef('app.is_certificate_layout(jsonb)'::regprocedure);
+  now_is text := was;
+  change record;
+begin
+  for change in
+    select * from (values
+      ($a$k not in ('name', 'text', 'qr', 'code', 'image')$a$, $b$k not in ('name', 'text', 'qr', 'code', 'image', 'mark', 'rule')$b$),
+      ($a$('h', 8, 900, true)$a$, $b$('h', case when k = 'rule' then 0.5 else 8 end, 900, true), ('inset', 0, 100, false)$b$),
+      ($a$or (z ? 'italic' and$a$, $b$or (z ? 'follows' and jsonb_typeof(z -> 'follows') <> 'boolean')
+       or (z ? 'italic' and$b$)) v (old, new)
+  loop
+    if (length(now_is) - length(replace(now_is, change.old, ''))) <> length(change.old) then
+      raise exception 'is_certificate_layout is not the one expected: %', change.old;
+    end if;
+    now_is := replace(now_is, change.old, change.new);
+  end loop;
+  execute now_is;
+end;
+$do$;
+
 -- What the certificate editor opens for one person's: the design under it, its own name, line
 -- and zones, and the designs it could have instead. The certificates power is enough: whoever
 -- fits a name needn't be allowed to change the designs.
@@ -32,6 +57,10 @@ begin
     'design', case when shown.id is not null then app.certificate_design_json(shown) end,
     'certificate', jsonb_build_object('id', c.id, 'code', c.code, 'state', c.state, 'own_layout', c.layout is not null, 'own_line', c.line,
       'now', app.certificate_now(c)),
+    -- What it would be with nothing of its own: Reset. One made by hand has only its own words.
+    'usual', jsonb_build_object(
+      'design', (select u.design from public.workshop_certificate_designs u where u.workshop = c.workshop),
+      'line', case c.role when 'attendee' then null when 'special' then c.line else app.certificate_line(c.role, c.about, c.month) end),
     'designs', coalesce((select jsonb_agg(app.certificate_design_json(d) order by lower(d.name), d.id) from public.certificate_designs d), '[]'::jsonb),
     'president', app.certificate_now(c) ->> 'president',
     'fonts', app.certificate_fonts_json()));
@@ -51,28 +80,50 @@ as $$
 declare
   me uuid := (select auth.uid());
   wide boolean := app.confirms(me, false, null);
+  edits boolean := app.confirms(me, true, null);
   mine uuid[];
+  edited uuid[];
 begin
   if me is null then raise exception 'This needs the certificates power' using errcode = '42501'; end if;
   if not wide then
     select array_agg(w.id) into mine from public.workshops w where app.confirms(me, false, w.id);
     if mine is null then raise exception 'This needs the certificates power' using errcode = '42501'; end if;
   end if;
+  -- Asked once a workshop, not once a certificate.
+  select coalesce(array_agg(w.id), '{}') into edited from public.workshops w where edits or app.confirms(me, true, w.id);
   return jsonb_build_object(
-    'may_create', app.confirms(me, true, null),
+    'may_create', edits, 'may_withdraw', app.is_app_admin(me),
     'certificates', coalesce((
       select jsonb_agg(jsonb_strip_nulls(jsonb_build_object(
-               'id', c.id, 'code', c.code, 'person', c.person, 'side', c.side, 'role', c.role, 'state', c.state,
+               'id', c.id, 'code', c.code, 'person', c.person, 'side', c.side, 'role', c.role, 'state', c.state, 'auto', c.auto,
                'student_id', coalesce(c.student_id, app.student_id(c.person)), 'email', c.email, 'reason', c.reason,
-               'workshop', c.workshop, 'now', app.certificate_now(c)))
+               'own_layout', c.layout is not null, 'own_line', c.line,
+               'workshop', c.workshop, 'may_edit', case when c.workshop is null then edits else c.workshop = any (edited) end,
+               -- The zones stay behind, there can be hundreds of rows: only which version they are.
+               'now', x.now - 'layout' || jsonb_build_object('drawn', md5(x.now ->> 'layout')),
+               'changed', nullif(c.state = 'confirmed' and c.given - 'president' is distinct from x.now - 'president', false),
+               'made', to_char(c.made_at at time zone 'Africa/Algiers', 'YYYY-MM-DD"T"HH24:MI'),
+               'made_by', (select p.full_name from public.profiles p where p.id = c.made_by),
+               'profile_name', (select p.full_name from public.profiles p where p.id = c.person),
+               'decided', to_char(c.decided_at at time zone 'Africa/Algiers', 'YYYY-MM-DD"T"HH24:MI'),
+               'decided_by', (select p.full_name from public.profiles p where p.id = c.decided_by)))
              order by c.month desc, c.made_at desc, lower(c.name), c.id)
-        from public.certificates c where wide or c.workshop = any (mine)), '[]'::jsonb),
+        from public.certificates c cross join lateral (select app.certificate_now(c) as now) x
+       where wide or c.workshop = any (mine)), '[]'::jsonb),
     -- What one can be made for.
-    'workshops', case when app.confirms(me, true, null) then coalesce((
-      select jsonb_agg(jsonb_build_object('id', w.id, 'name', w.name) order by app.last_day(w.id) desc nulls last, w.id)
+    'workshops', case when edits then coalesce((
+      select jsonb_agg(jsonb_build_object('id', w.id, 'name', w.name,
+               'month', to_char(coalesce(app.last_day(w.id), (now() at time zone 'Africa/Algiers')::date), 'YYYY-MM'),
+               'design', (select u.design from public.workshop_certificate_designs u where u.workshop = w.id)) order by app.last_day(w.id) desc nulls last, w.id)
         from public.workshops w where w.published_at is not null), '[]'::jsonb) else '[]'::jsonb end,
-    'designs', case when app.confirms(me, true, null) then coalesce((
-      select jsonb_agg(app.certificate_design_json(d) order by lower(d.name), d.id) from public.certificate_designs d), '[]'::jsonb) else '[]'::jsonb end);
+    'designs', case when edits then coalesce((
+      select jsonb_agg(app.certificate_design_json(d) order by lower(d.name), d.id) from public.certificate_designs d), '[]'::jsonb) else '[]'::jsonb end,
+    -- What the preview of a new one is written with, and who signs the standard one.
+    'fonts', case when edits then app.certificate_fonts_json() else '[]'::jsonb end,
+    'president', (select p.full_name from public.title_holders h
+                    join public.titles t on t.id = h.title and t.builtin = 'president'
+                    join public.profiles p on p.id = h.person
+                   where h.event is null order by h.since desc, p.id limit 1));
 end;
 $$;
 comment on function public.all_certificates() is 'P4.10: every certificate the reader may see, and what a new one can be made from.';
@@ -81,7 +132,7 @@ comment on function public.all_certificates() is 'P4.10: every certificate the r
 -- has a page to confirm it on, so it is given at once. `line` is what it says; a certificate
 -- for no event is called by it (`about`), and its role says "special".
 create function public.create_certificate(line text, reason text, workshop uuid default null, design uuid default null,
-  person uuid default null, name text default null, student_id text default null, email text default null)
+  person uuid default null, name text default null, student_id text default null, email text default null, layout jsonb default null)
 returns uuid
 language plpgsql
 volatile
@@ -122,6 +173,12 @@ begin
     if exists (select 1 from public.workshop_certificate_designs u where u.workshop = w.id and u.design = create_certificate.design) then
       zones := null;
     end if;
+  elsif exists (select 1 from public.workshop_certificate_designs u where u.workshop = w.id) then
+    -- The standard page, for one of a workshop that has its own: it has to be written.
+    zones := create_certificate.layout;
+    if zones is not null and not app.is_certificate_layout(zones) then
+      raise exception 'Not a page' using errcode = '22023';
+    end if;
   end if;
   day := coalesce(case when w.id is not null then app.last_day(w.id) end, today);
   insert into public.certificates (code, workshop, person, side, role, name, student_id, email, about, month, line, reason,
@@ -147,7 +204,7 @@ exception
   when check_violation then raise exception 'Not a certificate' using errcode = '22023';
 end;
 $$;
-comment on function public.create_certificate(text, text, uuid, uuid, uuid, text, text, text) is 'P4.10: a certificate made by hand, for a workshop or for no event.';
+comment on function public.create_certificate(text, text, uuid, uuid, uuid, text, text, text, jsonb) is 'P4.10: a certificate made by hand, for a workshop or for no event.';
 
 -- The page, fonts and pictures under a certificate, for whoever confirms them too.
 create or replace function public.certificate_part(viewer uuid, part text, id uuid)
@@ -171,6 +228,6 @@ as $$
 $$;
 
 revoke all on function public.certificate_one(uuid), public.all_certificates(),
-  public.create_certificate(text, text, uuid, uuid, uuid, text, text, text) from public, anon, authenticated, service_role;
+  public.create_certificate(text, text, uuid, uuid, uuid, text, text, text, jsonb) from public, anon, authenticated, service_role;
 grant execute on function public.certificate_one(uuid), public.all_certificates(),
-  public.create_certificate(text, text, uuid, uuid, uuid, text, text, text) to authenticated;
+  public.create_certificate(text, text, uuid, uuid, uuid, text, text, text, jsonb) to authenticated;
