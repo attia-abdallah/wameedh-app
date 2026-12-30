@@ -1525,7 +1525,7 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .wh-grid-day { all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 2px; min-block-size: 46px; padding-block: 6px var(--space-4); border-radius: 12px; color: var(--ink); cursor: pointer; }
 .wh-grid-day.wh-month-out { cursor: default; opacity: 0.4; }
 .wh-grid-day.wh-strip-on { background: var(--raised); box-shadow: inset 0 0 0 1px var(--hairline); }
-.wh-grid-today { color: var(--copy); line-height: 1; }
+.wh-grid-today { color: var(--copy); line-height: 1; white-space: nowrap; }
 /* P1.03 Workshop page (55:1796, 74:7383, 55:3008): 20 in on a phone, 16 between, the name
    48 Medium at 1.05 when there's no picture, sessions down the trace 84 apart, the bar at
    the bottom on glass with a hairline above. */
@@ -1551,7 +1551,7 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .wpg-step:last-child { min-block-size: 0; }
 .wpg-when { color: var(--copy); }
 .wpg-step-title { color: var(--ink); }
-.wpg-bar { position: sticky; inset-block-end: 0; display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) var(--space-20) var(--space-8); background: var(--glass); backdrop-filter: blur(12px); box-shadow: inset 0 1px 0 var(--hairline); }
+.wpg-bar { position: sticky; z-index: 2; inset-block-end: 0; display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) var(--space-20) var(--space-8); background: var(--glass); backdrop-filter: blur(12px); box-shadow: inset 0 1px 0 var(--hairline); }
 .wpg-bar:not(:has(.btn)) { min-block-size: 48px; }
 .wpg-line { flex: 1; min-inline-size: 0; margin: 0; color: var(--copy); }
 .wpg-skel-picture { block-size: 150px; border-radius: 16px; }
@@ -2895,6 +2895,7 @@ button.lg-line:active { background: var(--raised); }
 .wms-sent { display: flex; flex-direction: column; gap: var(--space-24); margin-block-start: var(--space-24); }
 .wms-sent > h2 { margin: 0; color: var(--ink); }
 .wms-words { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rm-now { display: flex; flex-direction: column; gap: var(--space-12); }
 .rm-now > .btn { inline-size: 100%; }
 .rm-answers { display: flex; gap: var(--space-8); }
 .rm-answers > .btn { flex: 1; min-inline-size: 0; }

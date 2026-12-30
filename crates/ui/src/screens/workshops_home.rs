@@ -84,6 +84,14 @@ fn short_day(lang: Lang, d: Day) -> &'static str {
     week_heads(lang)[(d.weekday() + 2) % 7]
 }
 
+/// The same inside a sentence: "Dim. 6 au mar. 8", since French writes its days small.
+fn day_inside(lang: Lang, d: Day) -> String {
+    match lang {
+        Lang::Fr => short_day(lang, d).to_lowercase(),
+        _ => short_day(lang, d).to_string(),
+    }
+}
+
 /// The days a session covers: its day, to its last day when it lasts several.
 fn span(x: &WeekItem) -> Option<(Day, Day)> {
     let a = Day::parse(&x.day)?;
@@ -109,7 +117,7 @@ fn span_line(lang: Lang, x: &WeekItem) -> Option<String> {
     let (a, b) = span(x).filter(|(a, b)| b > a)?;
     let mut f = FluentArgs::new();
     f.set("from", format!("{} {}", short_day(lang, a), a.day));
-    f.set("to", format!("{} {}", short_day(lang, b), b.day));
+    f.set("to", format!("{} {}", day_inside(lang, b), b.day));
     Some(t(lang, "wh-span", Some(&f)))
 }
 
@@ -174,7 +182,7 @@ fn next_line(
         .or_else(|| next.cloned())?;
     let d = Day::parse(&day)?;
     let mut a = FluentArgs::new();
-    a.set("day", format!("{} {}", short_day(lang, d), d.day));
+    a.set("day", format!("{} {}", day_inside(lang, d), d.day));
     a.set("name", name);
     a.set("time", starts.unwrap_or_default());
     Some(t(lang, "wh-next", Some(&a)))

@@ -94,6 +94,19 @@ const OUTSIDE = `(() => { const found = [], wide = innerWidth;
   }
   return [...new Set(found)]; })()`;
 
+// A bar that stays at the bottom lies over the page: nothing of the page is drawn on it.
+const OVERBAR = `(() => { const found = [];
+  if (document.querySelector('dialog[open]')) return found;
+  for (const bar of document.querySelectorAll('#app *')) {
+    const c = getComputedStyle(bar); if (c.position !== 'sticky' || c.insetBlockEnd === 'auto' || c.visibility === 'hidden') continue;
+    const b = bar.getBoundingClientRect(); if (!b.width || !b.height) continue;
+    for (let y = b.top + 3; y < Math.min(b.bottom, innerHeight); y += 6) for (let x = b.left + 3; x < b.right; x += 6) {
+      const top = document.elementFromPoint(x, y);
+      if (top && !bar.contains(top) && !top.contains(bar) && bar.parentElement.contains(top)) found.push('drawn over a bar: ' + (top.innerText || top.getAttribute('class') || top.tagName).trim().replace(/\\s+/g, ' ').slice(0, 50));
+    }
+  }
+  return [...new Set(found)]; })()`;
+
 // In a low window a page scrolls; its buttons and cards are never crushed to fit.
 const CRUSHED = `(() => { const found = [];
   for (const e of document.querySelectorAll('#app .btn, #app .list-card, #app .field-box')) {
@@ -146,6 +159,7 @@ async function browser(k) {
     if (as.length) for (const t of (await ask(CUT)) ?? []) cut.push(`${h}: ${t}`);
     for (const t of (await ask(COVERS)) ?? []) covered.push(`${h}: ${t}`);
     for (const t of (await ask(OUTSIDE)) ?? []) covered.push(`${h}: ${t}`);
+    for (const t of (await ask(OVERBAR)) ?? []) covered.push(`${h}: ${t}`);
     if (shot) writeFileSync(join(out, `${h}.png`), Buffer.from(shot, 'base64'));
     if (width > 800) {
       await send('Emulation.setDeviceMetricsOverride', { width, height: 560, deviceScaleFactor: 1, mobile: false });
