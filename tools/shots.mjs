@@ -85,6 +85,15 @@ const COVERS = `(() => { const found = [];
   }
   return [...new Set(found)]; })()`;
 
+// In a low window a page scrolls; its buttons and cards are never crushed to fit.
+const CRUSHED = `(() => { const found = [];
+  for (const e of document.querySelectorAll('#app .btn, #app .list-card, #app .field-box')) {
+    const c = getComputedStyle(e), b = e.getBoundingClientRect(); if (!b.width || c.visibility === 'hidden' || e.closest('[inert]')) continue;
+    const low = e.matches('.btn, .field-box') ? b.height < 36 : c.overflowY === 'hidden' && e.scrollHeight > e.clientHeight + 2;
+    if (low) found.push('crushed: ' + (e.innerText || e.className).trim().replace(/\\s+/g, ' ').slice(0, 50) + ' (' + Math.round(b.height) + ' tall)');
+  }
+  return [...new Set(found)]; })()`;
+
 // WAMEEDH_BROWSERS: fewer when the PC is short of memory.
 const edges = +process.env.WAMEEDH_BROWSERS || Math.max(1, Math.min(6, Math.floor(cpus().length / 2)));
 const FROZEN = 30000;
@@ -128,6 +137,10 @@ async function browser(k) {
     if (as.length) for (const t of (await ask(CUT)) ?? []) cut.push(`${h}: ${t}`);
     for (const t of (await ask(COVERS)) ?? []) covered.push(`${h}: ${t}`);
     if (shot) writeFileSync(join(out, `${h}.png`), Buffer.from(shot, 'base64'));
+    if (width > 800) {
+      await send('Emulation.setDeviceMetricsOverride', { width, height: 560, deviceScaleFactor: 1, mobile: false });
+      for (const t of (await ask(`new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(${CRUSHED}))))`)) ?? []) covered.push(`${h}: ${t}`);
+    }
     } catch (e) {
       if (e.message !== 'frozen') throw e;
       frozen.push(h);
@@ -142,5 +155,5 @@ await Promise.all(Array.from({ length: edges }, (_, k) => browser(k)));
 server.close();
 console.log(`${total} pictures in ${out}`, failed.length ? `not settled: ${failed.join(' ')}` : '', frozen.length ? `frozen (an endless loop): ${frozen.join(' ')}` : '');
 if (as.length) console.log(cut.length ? `cut:\n${cut.sort().join('\n')}` : 'nothing is cut');
-if (covered.length) console.log(`covered:\n${covered.sort().join('\n')}`);
+if (covered.length) console.log(`covered or crushed:\n${covered.sort().join('\n')}`);
 if (frozen.length || covered.length) process.exitCode = 1;
