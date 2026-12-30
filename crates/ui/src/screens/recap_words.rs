@@ -487,7 +487,7 @@ pub(crate) mod tests {
         );
         assert_eq!(
             fill(Lang::En, "{year}: {what} {", &r),
-            "2026–2027: {what} {"
+            "2026–\u{2060}2027: {what} {"
         );
     }
 
