@@ -21,6 +21,7 @@ use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::people::{Filter, title_name};
 use crate::shared::load::{Load, load_error};
+use wameedh_words::note::badge_name;
 
 pub type AuditState = Load<Vec<AuditEntry>>;
 
@@ -133,11 +134,14 @@ fn show_day(lang: Lang, iso: &str) -> String {
         .unwrap_or_else(|| iso.to_string())
 }
 
-/// The entry's title name, translated when it is a built-in one.
-fn title_of(lang: Lang, e: &AuditEntry) -> String {
+/// The entry's title, or badge, translated when it is one of the app's own.
+pub(crate) fn title_of(lang: Lang, e: &AuditEntry) -> String {
     e.title
         .as_deref()
-        .map(|n| title_name(lang, e.builtin.as_deref(), n))
+        .map(|n| match e.kind.starts_with("badge_") {
+            true => badge_name(lang, e.builtin.as_deref(), n),
+            false => title_name(lang, e.builtin.as_deref(), n),
+        })
         .unwrap_or_default()
 }
 
@@ -200,6 +204,12 @@ pub fn what(lang: Lang, cat: &Catalogue, e: &AuditEntry) -> String {
         "answer_unlocked" => "audit-what-answer_unlocked",
         "star_given" => "audit-what-star_given",
         "star_taken_back" => "audit-what-star_taken_back",
+        "badge_given" => "audit-what-badge_given",
+        "badge_taken" => "audit-what-badge_taken",
+        "badge_created" => "audit-what-badge_created",
+        "badge_edited" => "audit-what-badge_edited",
+        "badge_deleted" => "audit-what-badge_deleted",
+        "star_rules_changed" => "audit-what-star_rules_changed",
         "posts_on" => "audit-what-posts_on",
         "posts_off" => "audit-what-posts_off",
         _ => "audit-what-other",
@@ -234,6 +244,12 @@ fn kind_name(lang: Lang, kind: &str) -> String {
         "answer_unlocked" => "audit-kind-answer_unlocked",
         "star_given" => "audit-kind-star_given",
         "star_taken_back" => "audit-kind-star_taken_back",
+        "badge_given" => "audit-kind-badge_given",
+        "badge_taken" => "audit-kind-badge_taken",
+        "badge_created" => "audit-kind-badge_created",
+        "badge_edited" => "audit-kind-badge_edited",
+        "badge_deleted" => "audit-kind-badge_deleted",
+        "star_rules_changed" => "audit-kind-star_rules_changed",
         "posts_on" => "audit-kind-posts_on",
         "posts_off" => "audit-kind-posts_off",
         _ => "audit-kind-other",
@@ -250,8 +266,8 @@ fn values(lang: Lang, cat: &Catalogue, e: &AuditEntry) -> (Option<String>, Optio
         })
     };
     match e.kind.as_str() {
-        "title_given" => (None, Some(title_of(lang, e))),
-        "title_taken" => (Some(title_of(lang, e)), None),
+        "title_given" | "badge_given" => (None, Some(title_of(lang, e))),
+        "title_taken" | "badge_taken" => (Some(title_of(lang, e)), None),
         "power_given" | "power_changed" | "power_taken" | "title_powers" => (
             with_power(parts(lang, e.old_view, e.old_edit)),
             with_power(parts(lang, e.view, e.edit)),

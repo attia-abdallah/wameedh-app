@@ -11,6 +11,7 @@ pub mod applications;
 pub mod audience;
 pub mod auth;
 pub mod availability;
+pub mod badges;
 pub mod card;
 pub mod certificates;
 pub mod check_pages;

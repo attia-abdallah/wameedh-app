@@ -12,6 +12,7 @@ mod activity;
 mod all_certificates;
 mod applications;
 mod audit;
+mod badges;
 mod certificate_one;
 mod certificates;
 mod check_setup;
@@ -39,6 +40,7 @@ mod managed;
 mod media;
 mod meetings;
 mod messages;
+mod my_badges;
 mod my_certificates;
 mod my_loans;
 mod my_pictures;
@@ -124,6 +126,8 @@ struct Sections {
     tasks: tasks::Section,
     ticket_rules: ticket_rules::Section,
     inactive: inactive::Section,
+    badges: badges::Section,
+    my_badges: my_badges::Section,
     learning: learning::Section,
     workshop_tasks: workshop_tasks::Section,
 }
@@ -256,6 +260,9 @@ enum Route {
     TicketRules,
     /// P8.02 and P8.03, from People.
     Inactive,
+    /// P8.01, from People; and the reader's own, from Me.
+    Badges,
+    MyBadges,
     /// P2.14 on phone, from the bell (PC shows it from the sidebar).
     Inbox,
     /// P3.01, from a workshop's page or Manage.
@@ -343,7 +350,17 @@ pub fn AppShell(
     let person = person::start(nav, people);
     let ticket_rules = ticket_rules::start(nav);
     let inactive = inactive::start(nav, person);
-    let people_list = people::list(nav, people, powers, questions, ticket_rules, inactive);
+    let badges = badges::start(nav);
+    let my_badges = my_badges::start(nav);
+    let people_list = people::list(
+        nav,
+        people,
+        powers,
+        questions,
+        ticket_rules,
+        inactive,
+        badges,
+    );
     let manage = manage::start(nav, workshops, editor);
     let schedule = schedule::start(nav, workshops.wh_today);
     let push = push::start(nav);
@@ -359,6 +376,7 @@ pub fn AppShell(
             loans: my_loans,
             meetings,
             certificates: my_certificates,
+            badges: my_badges,
         },
         push,
     );
@@ -401,6 +419,8 @@ pub fn AppShell(
         tasks,
         ticket_rules,
         inactive,
+        badges,
+        my_badges,
         learning,
         workshop_tasks,
     };
@@ -469,6 +489,20 @@ pub fn AppShell(
                 view! {
                     <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{schedule.screen.run(true)}</div> }>
                         <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{schedule.screen.run(false)}</PcShell>
+                    </Show>
+                }.into_any()
+            }
+            Route::Badges => {
+                view! {
+                    <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{badges.screen.run(true)}</div> }>
+                        <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{badges.screen.run(false)}</PcShell>
+                    </Show>
+                }.into_any()
+            }
+            Route::MyBadges => {
+                view! {
+                    <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{my_badges.screen.run(true)}</div> }>
+                        <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{my_badges.screen.run(false)}</PcShell>
                     </Show>
                 }.into_any()
             }

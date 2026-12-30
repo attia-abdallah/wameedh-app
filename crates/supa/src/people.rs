@@ -1184,6 +1184,9 @@ pub struct PublicProfile {
     /// Each star's day (YYYY-MM-DD), newest first, never what it was for (R151).
     #[serde(default)]
     pub stars: Option<Vec<String>>,
+    /// Oldest first (P8.01).
+    #[serde(default)]
+    pub badges: Vec<crate::badges::Had>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]

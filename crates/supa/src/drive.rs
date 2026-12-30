@@ -49,6 +49,14 @@ pub(crate) fn question_picture_url(picture: &str, still: bool) -> String {
     )
 }
 
+/// The address of a badge's own mark (P8.01).
+pub(crate) fn badge_mark_url(picture: &str) -> String {
+    format!(
+        "{}/api/photo?badge={picture}",
+        server_url().trim_end_matches('/')
+    )
+}
+
 /// The address of an item's photo (P9.01); `photo` changes with it.
 pub(crate) fn item_photo_url(item: &str, photo: &str) -> String {
     format!(

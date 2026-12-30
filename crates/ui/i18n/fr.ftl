@@ -5136,3 +5136,249 @@ pat-why = Pourquoi
 pat-none = Pas encore d’événements
 pat-none-body = Chaque atelier et événement où { $name } a une place apparaît ici, avec sa présence.
 pat-error = L’historique ne s’est pas chargé
+
+# P8.01 Badges and stars.
+bdg-title = Badges et étoiles
+bdg-tab-badges = Badges
+bdg-tab-waiting = À confirmer, { $n }
+bdg-tab-waiting-none = À confirmer
+bdg-tab-rules = Règles des étoiles
+bdg-tab-due = Étoiles à donner, { $n }
+bdg-tab-due-none = Étoiles à donner
+bdg-new = Nouveau badge
+bdg-by-rule-silent = Par une règle, s’affiche sans validation. { $rule }
+bdg-by-rule-confirm = Par une règle, tu confirmes chacun. { $rule }
+bdg-by-hand-line = À la main
+bdg-by-hand-about = À la main. { $about }
+bdg-people = { $n ->
+    [one] { $n } personne
+   *[other] { $n } personnes
+}
+bdg-on = { $badge } : on peut l’obtenir
+bdg-rule-scan = { $n ->
+    [one] Scanner le QR
+   *[other] Scanner le QR { $n } fois
+}
+bdg-rule-scan-workshop = { $n ->
+    [one] Scanner le QR à un atelier
+   *[other] Scanner le QR { $n } fois en atelier
+}
+bdg-rule-check_in = { $n ->
+    [one] Pointer une fois
+   *[other] { $n } pointages
+}
+bdg-rule-check_in-workshop = { $n ->
+    [one] Pointer à un atelier
+   *[other] { $n } pointages en atelier
+}
+bdg-rule-certificate = { $n ->
+    [one] Obtenir son premier certificat
+   *[other] Obtenir { $n } certificats
+}
+bdg-rule-helped = { $n ->
+    [one] Aider à un événement du club
+   *[other] Aider à { $n } événements du club
+}
+bdg-rule-helped-workshop = { $n ->
+    [one] Aider à un atelier
+   *[other] Aider à { $n } ateliers
+}
+bdg-rule-ticket = { $n ->
+    [one] Terminer un ticket
+   *[other] Terminer { $n } tickets
+}
+bdg-rule-handed_in = { $n ->
+    [one] Rendre une tâche
+   *[other] Rendre { $n } tâches
+}
+bdg-rule-year = { $rule } dans l’année
+bdg-rule-place = { $rule }, { $place }
+bdg-nth = { $n ->
+    [1] 1er
+   *[other] { $n }e
+}
+bdg-met-check_in = { $n ->
+    [1] Premier pointage
+   *[other] { $nth } pointage
+}
+bdg-met-certificate = { $n ->
+    [1] Premier certificat confirmé
+   *[other] { $nth } certificat confirmé
+}
+bdg-met-helped = { $n ->
+    [1] A aidé pour la première fois
+   *[other] A aidé pour la { $nth } fois
+}
+bdg-met-ticket = { $n ->
+    [1] Premier ticket terminé
+   *[other] { $nth } ticket terminé
+}
+bdg-met-handed_in = { $n ->
+    [1] Première tâche rendue
+   *[other] { $nth } tâche rendue
+}
+bdg-met-day = { $what } { $day }
+bdg-waiting-lead = Suggéré par tes règles de badges. Les membres ne voient un badge qu’une fois confirmé.
+bdg-not-now = Pas maintenant
+bdg-confirm = Confirmer
+bdg-confirm-n = Confirmer { $n }
+bdg-confirmed-one = Badge confirmé pour { $a }. Visible dès maintenant.
+bdg-confirmed-two = Badges confirmés pour { $a } et { $b }. Ils les voient maintenant.
+bdg-confirmed-n = { $n ->
+    [one] { $n } badge confirmé. Visible dès maintenant.
+   *[other] { $n } badges confirmés. Ils les voient maintenant.
+}
+bdg-passed = { $n ->
+    [one] Pas donné pour l’instant.
+   *[other] { $n } pas donnés pour l’instant.
+}
+bdg-waiting-none = Rien à confirmer
+bdg-waiting-none-body = Quand quelqu’un remplit une règle de badge, il apparaît ici.
+bdg-pick = Sélectionner { $name }
+bdg-rules-lead = Les étoiles s’affichent sur le profil public. Tu les donnes selon les points visibles ici et ce que tu sais de la personne.
+bdg-mode = Comment les étoiles sont données
+bdg-mode-decide = Je décide
+bdg-mode-suggest = Me suggérer
+bdg-mode-give = Donner automatiquement
+bdg-every = Une étoile tous les
+bdg-points = { $n ->
+    [one] { $n } point
+   *[other] { $n } points
+}
+bdg-most = Au plus
+bdg-most-n = { $n ->
+    [one] { $n } étoile par an
+   *[other] { $n } étoiles par an
+}
+bdg-most-label = Étoiles par an
+bdg-from = Les points viennent de
+bdg-from-check_in = Pointages
+bdg-from-ticket = Tickets terminés
+bdg-from-helped = Aide aux événements
+bdg-from-low-ticket = tickets terminés
+bdg-from-low-helped = aide aux événements
+bdg-from-none = Rien ne compte
+bdg-from-body = Points pour chacun. 0 ne compte pas.
+bdg-points-label = Points
+bdg-number = Un nombre de { $from } à { $to }
+bdg-add-rule = Ajouter une règle
+bdg-add-rule-title = Une étoile quand quelqu’un
+bdg-remove-rule = Retirer cette règle
+bdg-star-when = Une étoile pour ceci
+bdg-due-lead = Suggéré par ta règle : une étoile tous les { $points }.
+bdg-due-lead-more = Suggéré par tes règles des étoiles.
+bdg-due-line = { $points }, a passé { $line } le { $day }
+bdg-give-star = Donner une étoile
+bdg-star-given = Étoile donnée à { $name }. Elle s’affiche sur son profil maintenant.
+bdg-star-passed = Pas d’étoile pour { $name } pour l’instant.
+bdg-due-none = Aucune étoile à donner
+bdg-due-none-body = Personne n’a franchi de règle depuis ta dernière visite.
+bdg-due-decide-body = Tu décides : personne n’est suggéré. Change cela dans Règles des étoiles.
+bdg-due-give-body = Les étoiles sont données automatiquement. Change cela dans Règles des étoiles.
+bdg-name = Nom *
+bdg-name-none = Donne-lui un nom
+bdg-mark = Marque
+bdg-mark-icon = Choisir une icône
+bdg-mark-image = Envoyer une image
+bdg-icon-bulb = Ampoule
+bdg-icon-check = Coche
+bdg-icon-certificate = Certificat
+bdg-icon-people = Personnes
+bdg-icon-trophy = Trophée
+bdg-icon-projects = Puce
+bdg-icon-star = Étoile
+bdg-icon-clock = Horloge
+bdg-image-kinds = Carré, PNG, JPG ou SVG, jusqu’à 2 Mo
+bdg-image-big = Trop lourd. Jusqu’à 2 Mo. Erreur F-413
+bdg-image-wrong = Ni PNG, ni JPG, ni SVG. Erreur F-415
+bdg-image-failed = Non envoyée. Réessaie. Erreur { $code }
+bdg-image-sending = Envoi, { $n } %
+bdg-image-size = { $name }, { $size }
+bdg-image-none = Choisis une image
+bdg-choose = Choisir
+bdg-replace = Remplacer
+bdg-about = Texte au survol
+bdg-about-help = Facultatif. Vide, seuls le nom et la date s’affichent.
+bdg-early = Montrer avant qu’il soit gagné
+bdg-early-body = Dans À obtenir sur le profil de chacun
+bdg-how = Comment on l’obtient
+bdg-by-rule = Par une règle
+bdg-by-hand = À la main
+bdg-when = Quand
+bdg-when-scan = Scanne le QR
+bdg-when-check_in = Pointe
+bdg-when-certificate = Obtient un certificat
+bdg-when-helped = Aide
+bdg-when-ticket = Termine un ticket
+bdg-when-handed_in = Rend une tâche
+bdg-at = À
+bdg-at-any = N’importe quoi au club
+bdg-at-workshop = N’importe quelle séance d’atelier
+bdg-least = Au moins
+bdg-times = { $n ->
+    [one] Une fois
+   *[other] { $n } fois
+}
+bdg-times-year = { $n ->
+    [one] Une fois dans l’année
+   *[other] { $n } fois dans l’année
+}
+bdg-add-condition = Ajouter une condition
+bdg-remove-condition = Retirer cette condition
+bdg-silent = S’affiche sans validation
+bdg-silent-body = Désactivé : chacun attend dans À confirmer
+bdg-delete = Supprimer ce badge
+bdg-delete-ask = Supprimer { $badge } ?
+bdg-delete-body = Personne ne l’a. Il ne peut pas être récupéré.
+bdg-delete-do = Supprimer
+bdg-give = Donner { $badge }
+bdg-give-this = Le donner à des personnes
+bdg-find = Nom, nom d’utilisateur ou matricule
+bdg-give-n = Donner à { $n }
+bdg-give-none = Donner
+bdg-nobody = Personne trouvé
+bdg-have = Qui l’a
+bdg-take = Reprendre à { $name }
+bdg-given-one = Badge donné à { $a }. Visible dès maintenant.
+bdg-given-n = { $n ->
+    [one] Badge donné à { $n } personne. Visible dès maintenant.
+   *[other] Badge donné à { $n } personnes. Visible dès maintenant.
+}
+bdg-taken = Repris à { $name }.
+bdg-from-by = { $day }, { $by }
+bdg-undone = Annulé.
+bdg-failed = Rien n’a changé. Réessaie. Erreur { $code }
+bdg-saved = Enregistré.
+bdg-error = Les badges ne se sont pas chargés
+bdg-stars = Étoiles
+bdg-stars-from = { $n }, { $who }
+bdg-and = { $a } et { $b }
+bdg-yours = Tes badges, { $n }
+bdg-get = À obtenir
+bdg-given-by = Donné par { $by }, { $day }.
+bdg-have-n = { $n ->
+    [one] { $n } personne l’a.
+   *[other] { $n } personnes l’ont.
+}
+bdg-none = Pas encore de badges
+bdg-none-body = Le premier arrive avec ton premier atelier.
+bdg-me-line = { $n ->
+    [one] { $n } badge
+   *[other] { $n } badges
+}
+badge-came-about = Venu à un atelier Wameedh et pointé.
+inbox-open-badges = Ouvrir tes badges
+plog-badge_given = Badge { $title } donné
+plog-badge_taken = Badge { $title } repris
+audit-what-badge_given = A donné le badge { $title } à { $person }
+audit-what-badge_taken = A repris le badge { $title } à { $person }
+audit-what-badge_created = A créé le badge { $title }
+audit-what-badge_edited = A modifié le badge { $title }
+audit-what-badge_deleted = A supprimé le badge { $title }
+audit-what-star_rules_changed = A changé les règles des étoiles
+audit-kind-badge_given = Badge donné
+audit-kind-badge_taken = Badge repris
+audit-kind-badge_created = Badge créé
+audit-kind-badge_edited = Badge modifié
+audit-kind-badge_deleted = Badge supprimé
+audit-kind-star_rules_changed = Règles des étoiles changées

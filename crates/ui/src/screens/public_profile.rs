@@ -21,6 +21,7 @@ use crate::controls::{
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
+use crate::screens::my_badges::{BadgeGrid, BadgeSheet};
 use crate::screens::people::title_name;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -197,6 +198,25 @@ pub fn PublicProfileScreen(
         })
     };
 
+    // P8.01: every badge, with its words when pointed at or opened.
+    let badge = RwSignal::new(None);
+    let badge_open = RwSignal::new(false);
+    let this_year = js_sys::Date::new_0().get_full_year() as i32;
+    let badges = move |p: &PublicProfile| {
+        (!p.badges.is_empty()).then(|| {
+            let open = Callback::new(move |x| {
+                badge.set(Some(x));
+                badge_open.set(true);
+            });
+            view! {
+                <section class="pp-block">
+                    <SectionHeader title=tr("bdg-tab-badges") />
+                    <BadgeGrid badges=p.badges.clone() this_year=this_year phone=phone on_open=open />
+                </section>
+            }
+        })
+    };
+
     let body = move || {
         let lang = ui.lang.get();
         match state.get() {
@@ -230,6 +250,7 @@ pub fn PublicProfileScreen(
                         <div class="pp-column">
                             {top(&p, lang)}
                             {stars(&p, lang)}
+                            {badges(&p)}
                             {contact(&p)}
                         </div>
                     }
@@ -242,7 +263,7 @@ pub fn PublicProfileScreen(
                                 {contact(&p)}
                             </div>
                             // Stars; projects and achievements join with phase 6.
-                            <div class="pp-column">{stars(&p, lang)}</div>
+                            <div class="pp-column">{stars(&p, lang)}{badges(&p)}</div>
                         </div>
                     }
                     .into_any()
@@ -277,6 +298,7 @@ pub fn PublicProfileScreen(
             }))}
             {body}
         </div>
+        <BadgeSheet open=badge_open shown=badge this_year=this_year />
     }
 }
 
@@ -353,6 +375,7 @@ pub fn PublicProfilePreview(state: String) -> impl IntoView {
         "id": "p2", "full_name": name, "level": "L3", "since": "2025-10-01",
         "titles": titles.iter().map(|(n, b)| serde_json::json!({ "name": n, "builtin": b })).collect::<Vec<_>>(),
         "contacts": contacts, "admin_view": state == "admin",
+        "badges": [],
         "stars": match state.as_str() {
             "little" => serde_json::json!(null),
             "board" => serde_json::json!(["2026-12-01"]),
@@ -360,6 +383,12 @@ pub fn PublicProfilePreview(state: String) -> impl IntoView {
         },
     }))
     .unwrap();
+    // P8.01: Amina's five, as Figma draws them on a profile.
+    let mut profile = profile;
+    if state == "badges" {
+        profile.badges = crate::debug::badges_had(ui.lang.get_untracked());
+    }
+    provide_context(crate::debug::badge_marks());
     let st = match state.as_str() {
         "loading" => ProfileState::Loading,
         "notfound" => ProfileState::NotFound,

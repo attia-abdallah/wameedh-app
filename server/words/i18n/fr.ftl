@@ -13,6 +13,51 @@ inbox-stars = { $n ->
    *[other] Tu as reçu { $n } étoiles
 }
 inbox-stars-body = Tout le monde les voit sur ton profil public.
+badge-came = Venu à un atelier
+badge-regular = Habitué
+badge-certified = Certifié
+badge-helping = Coup de main
+inbox-badge = Nouveau badge : { $badge }
+badge-why-check_in = { $n ->
+    [one] Ton premier pointage.
+   *[other] { $n } pointages.
+}
+badge-why-check_in-year = { $n ->
+    [one] Un pointage cette année.
+   *[other] { $n } pointages cette année.
+}
+badge-why-certificate = { $n ->
+    [one] Ton premier certificat.
+   *[other] { $n } certificats.
+}
+badge-why-certificate-year = { $n ->
+    [one] Un certificat cette année.
+   *[other] { $n } certificats cette année.
+}
+badge-why-helped = { $n ->
+    [one] Tu as aidé à un atelier.
+   *[other] Tu as aidé à { $n } ateliers.
+}
+badge-why-helped-year = { $n ->
+    [one] Tu as aidé à un atelier cette année.
+   *[other] Tu as aidé à { $n } ateliers cette année.
+}
+badge-why-ticket = { $n ->
+    [one] Ton premier ticket terminé.
+   *[other] { $n } tickets terminés.
+}
+badge-why-ticket-year = { $n ->
+    [one] Un ticket terminé cette année.
+   *[other] { $n } tickets terminés cette année.
+}
+badge-why-handed_in = { $n ->
+    [one] Ta première tâche rendue.
+   *[other] { $n } tâches rendues.
+}
+badge-why-handed_in-year = { $n ->
+    [one] Une tâche rendue cette année.
+   *[other] { $n } tâches rendues cette année.
+}
 inbox-ticket = Ton ticket pour { $workshop }
 inbox-certificate = Ton certificat pour { $workshop } est prêt
 inbox-certificate-body = Ouvre-le, télécharge le PDF ou partage le lien qui le vérifie.

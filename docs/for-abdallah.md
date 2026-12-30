@@ -30,6 +30,12 @@ Everything that waits for you, everything you asked for, and every decision take
 | Inactive members: who can never be listed? | the board, the chairman, teachers and whoever has every power: those titles change with the handover, or nobody expects them to check in | |
 | Inactive members: does coming to a meeting count as being active? | no, only a check-in or a task done, as drawn | |
 | Attendance: what is late? | checked in more than 15 minutes after the session's start. Figma says "after 18:15", which fits only a session at 18:00 | |
+| Badges: “Not now” on somebody. When do they come back? | a badge: next club year, if they meet the rule again. A star: at the next hundred points | |
+| Badges: people who already met a rule before badges existed | they count. The badges that show without approval appear on their profile with no note; the others wait in To confirm | |
+| Badges: “On a team” and “Builder” | they come with phase 6, since they need projects and competitions. “Anything at the club” means workshops until then | |
+| Badges: can somebody confirm or give one to themselves? | no, nor a star; tickets you give yourself make no points | |
+| Stars: “At most 3 a year” | counts only the stars the rule suggested or gave; you can still give more by hand | |
+| Badges: a badge turned off | nobody gets it any more; whoever has it keeps it. It can be deleted only when nobody has it | |
 | Certificates to confirm: who is ticked at first? | whoever came at least once and missed nothing without a reason, everyone of the team, and whoever was added by hand. Nobody is ticked in Held | |
 | Someone added without an account | they get no message: the app asks you to download the PDF and send it. Emailing it from the app can come later | |
 | Media's "Specific people": also pick a title, as in Contacts? | not built | |
@@ -259,6 +265,16 @@ You, 30 Dec: "whatever u build put it in log for abdallah so i check the work do
 **11. Attendance of one person** (P8.04)
 1. People, a person, **Attendance**: this year's count, and every session they had a place in, the latest first.
 2. Press a session they missed: "Didn't come, no word" or "Justified", and why. Only whoever may change attendance can press it.
+
+**12. Badges and stars** (P8.01)
+1. People, under the list: **Badges and stars**. Four badges are there already, each with its rule and how many people have it.
+2. **To confirm**: whoever met a rule. "Confirm" gives it and they get a note; the green line has Undo. Tick several to do them together. "Not now" leaves them out.
+3. **New badge**: a name, an icon or your own picture (PNG, JPG or SVG), and how people get it. Try "By a rule", "Add a condition", then **Cancel**, or Save it. Press a badge to change it.
+4. Give one by hand: press the number of people at the end of its row, type a name, tick, Give. The same window lists who has it, with a cross to take it back.
+5. **Star rules**: who decides (you, suggested to you, or on their own), a star every how many points, at most how many a year, what gives points, and rules of your own.
+6. **Stars to give**: whoever crossed a line. "Give a star" has Undo.
+7. Me, **Badges and stars**: yours, who gave the stars, and those still to get. Point at one on the PC, press it on the phone.
+8. Open somebody's public profile: their badges are under the stars.
 
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.

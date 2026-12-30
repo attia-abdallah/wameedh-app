@@ -17,7 +17,7 @@ use wameedh_supa::people::{AdminField, AuditEntry, Catalogue};
 use crate::app::Ui;
 use crate::controls::{Button, ButtonKind, SectionHeader, Sheet, SkeletonRow, TextField};
 use crate::i18n::t;
-use crate::screens::people::title_name;
+use crate::screens::audit::title_of;
 use crate::shared::load::{Load, load_error};
 
 pub type LogState = Load<Vec<AuditEntry>>;
@@ -42,13 +42,7 @@ fn parts(lang: Lang, view: Option<bool>, edit: Option<bool>) -> String {
 /// What happened, from the person's side: "Media power given, club-wide".
 pub fn headline(lang: Lang, cat: &Catalogue, e: &AuditEntry) -> String {
     let mut a = FluentArgs::new();
-    a.set(
-        "title",
-        e.title
-            .as_deref()
-            .map(|n| title_name(lang, e.builtin.as_deref(), n))
-            .unwrap_or_default(),
-    );
+    a.set("title", title_of(lang, e));
     a.set(
         "power",
         e.power
@@ -87,6 +81,8 @@ pub fn headline(lang: Lang, cat: &Catalogue, e: &AuditEntry) -> String {
         "answer_unlocked" => "plog-answer_unlocked",
         "star_given" => "plog-star_given",
         "star_taken_back" => "plog-star_taken_back",
+        "badge_given" => "plog-badge_given",
+        "badge_taken" => "plog-badge_taken",
         "posts_on" => "plog-posts_on",
         "posts_off" => "plog-posts_off",
         _ => "plog-other",

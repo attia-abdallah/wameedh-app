@@ -3770,3 +3770,60 @@ button.pat-event { cursor: pointer; }
 .person-tabs-phone { overflow-x: auto; margin-inline: calc(-1 * var(--space-16)); padding: 1px var(--space-16); }
 .person-tabs-phone .person-tab { flex: none; }
 @media (max-width: 1100px) { .pat-cols { flex-direction: column; } .pat-year, .pat-events { flex: none; inline-size: min(460px, 100%); } }
+/* P8.01 Badges and stars (316:52445): rows of 67 with a round 40 mark, a hairline between. */
+.bdg-pc { flex: 1; min-inline-size: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-16); padding: 28px var(--space-40) var(--space-40); overflow: auto; }
+.bdg h1, .bdg h2, .bdg .form-message, .bdg-lead, .bdg-says, .bdg-small, .bdg-have { margin: 0; }
+.bdg-lead, .bdg-says { color: var(--copy); }
+.bdg-small, .bdg-count, .bdg .bdg-part h2 { color: var(--copy); }
+.bdg-body, .bdg-form, .bdg-part, .bdg-narrow { display: flex; flex-direction: column; gap: var(--space-16); }
+.bdg-list { list-style: none; margin: 0; padding: 0; }
+.bdg-list > li + li { border-block-start: 1px solid var(--hairline); }
+.bdg-row { display: flex; align-items: center; gap: var(--space-16); }
+.bdg-person { flex-wrap: wrap; gap: var(--space-12); padding: var(--space-12) 0; }
+.bdg-open { flex: 1; min-inline-size: 0; display: flex; align-items: center; gap: var(--space-16); padding: var(--space-12) 0; border: 0; background: none; font: inherit; text-align: start; cursor: pointer; }
+.bdg-open:disabled { cursor: default; }
+.bdg-count { flex: none; min-block-size: 48px; padding: 0; border: 0; background: none; font-family: inherit; cursor: pointer; }
+.bdg-count:hover { color: var(--ink); }
+.bdg-open:focus-visible, .bdg-count:focus-visible, .bdg-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-tag); }
+.bdg-text { flex: 1; min-inline-size: 0; display: flex; flex-direction: column; gap: 2px; color: var(--copy); overflow-wrap: anywhere; }
+.bdg-name, .bdg-image .t-body-strong, .bdg-found .t-body { color: var(--ink); }
+.bdg-acts { display: flex; gap: var(--space-8); margin-inline-start: auto; }
+.bdg-foot { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-12); position: sticky; inset-block-end: 0; padding: var(--space-12) 0; background: var(--page); }
+.bdg-mark { flex: none; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; border-radius: 50%; background: var(--raised); color: var(--ink); overflow: hidden; }
+.bdg-mark img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.bdg-mark-big { inline-size: 64px; block-size: 64px; }
+.bdg-ahead { border: 1px dashed var(--stroke); background: none; color: var(--copy); }
+/* The form: eight round icons of 44, the picked one ringed (316:52955). */
+.bdg-icons { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.bdg-icon { display: inline-flex; align-items: center; justify-content: center; inline-size: 44px; block-size: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--raised); color: var(--ink); cursor: pointer; }
+.bdg-icon-on { box-shadow: inset 0 0 0 2px var(--ink); }
+.bdg-icon:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bdg-image { display: flex; align-items: center; gap: var(--space-16); }
+.bdg-wrong { color: var(--error); }
+.bdg-wide .btn { inline-size: 100%; }
+.bdg-condition { display: flex; align-items: flex-end; gap: var(--space-8); }
+.bdg-condition .field { flex: 1 1 0; min-inline-size: 0; }
+.bdg-phone-end, .bdg-delete { margin-inline-end: auto; }
+.bdg-narrow .bdg-condition { flex-direction: column; align-items: stretch; gap: var(--space-12); }
+.bdg-narrow .bdg-condition .field { flex: none; }
+.bdg-narrow .bdg-condition .icon-btn { align-self: flex-end; }
+.bdg-finding, .bdg-holders { display: flex; flex-direction: column; }
+.bdg-holders { max-block-size: 240px; overflow: auto; }
+.bdg-found { display: flex; align-items: center; gap: var(--space-8); min-block-size: 56px; }
+/* A member's: three to a row on a phone, 100 wide under a 56 mark. */
+.bdg-tiles { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-12); }
+.bdg-tile { position: relative; box-sizing: border-box; inline-size: 100px; display: flex; flex-direction: column; align-items: center; gap: var(--space-8); padding: 0; border: 0; background: none; font: inherit; text-align: center; color: var(--ink); }
+button.bdg-tile { cursor: pointer; }
+.bdg-tile-ahead .bdg-tile-name { color: var(--copy); }
+.bdg-tile-name { overflow-wrap: anywhere; }
+.bdg-card { position: absolute; inset-block-start: calc(100% + var(--space-8)); inset-inline-start: 0; z-index: 2; box-sizing: border-box; inline-size: 260px; display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-12); border: 1px solid var(--stroke); border-radius: var(--radius-control); background: var(--raised); color: var(--ink); text-align: start; visibility: hidden; opacity: 0; transition: opacity 120ms ease-out; }
+.bdg-card .t-caption { color: var(--copy); }
+.bdg-tile:hover > .bdg-card, .bdg-tile:focus > .bdg-card { visibility: visible; opacity: 1; }
+.ct-phone .bdg-tabs .choice { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--space-16)); padding: 1px var(--space-16); }
+.ct-phone .bdg-condition { flex-direction: column; align-items: stretch; gap: var(--space-12); }
+.ct-phone .bdg-condition .field { flex: none; }
+.ct-phone .bdg-condition .icon-btn { align-self: flex-end; }
+.ct-phone .bdg-image { flex-wrap: wrap; }
+.ct-phone .bdg-end { flex-wrap: wrap; }
+.bdg .ct-page:has(~ .ct-form-bar) { padding-block-end: calc(96px + env(safe-area-inset-bottom)); }
+@media (prefers-reduced-motion: reduce) { .bdg-card { transition: none; } }

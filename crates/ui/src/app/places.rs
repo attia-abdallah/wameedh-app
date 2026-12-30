@@ -152,6 +152,8 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
             Route::MySchedule => Place::MySchedule,
             Route::TicketRules => Place::TicketRules,
             Route::Inactive => Place::Inactive,
+            Route::Badges => Place::Badges,
+            Route::MyBadges => Place::MyBadges,
             Route::Meetings => meetings
                 .picked
                 .get()
@@ -670,6 +672,8 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                     Place::Note(id) => inbox.pick.run(id),
                                     Place::TicketRules => all.ticket_rules.open.run(()),
                                     Place::Inactive => all.inactive.open.run(()),
+                                    Place::Badges => all.badges.open.run(()),
+                                    Place::MyBadges => all.my_badges.open.run(()),
                                     Place::Meetings => meetings.open.run(()),
                                     Place::Meeting(id) => meetings.open_one.run(id),
                                     Place::Tasks => tasks.open.run(()),
@@ -724,6 +728,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                 }
                 Opens::Ticket(id) => (Place::Task(id), None),
                 Opens::Meeting(id) => (Place::Meeting(id), None),
+                Opens::Badges => (Place::MyBadges, None),
             }
         } else if let Some((kind, id)) = tasks.about.get() {
             let place = match kind.as_str() {

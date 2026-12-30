@@ -87,6 +87,8 @@ pub enum Opens {
     Ticket(String),
     /// A meeting (P7.14).
     Meeting(String),
+    /// The reader's own badges (P8.01).
+    Badges,
     /// A part of a draft that is theirs to fill.
     Part {
         workshop: String,
@@ -102,6 +104,37 @@ pub enum Opens {
         workshop: String,
         team: String,
     },
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(default)]
+struct BadgeWhy {
+    kind: String,
+    n: u32,
+    year: bool,
+}
+
+/// A badge the app came with is said in the reader's language, until the club renames it.
+pub fn badge_name(lang: Lang, builtin: Option<&str>, name: &str) -> String {
+    match builtin {
+        Some(k @ ("came" | "regular" | "certified" | "helping")) => {
+            t(lang, &format!("badge-{k}"), None)
+        }
+        _ => name.to_string(),
+    }
+}
+
+/// "10 check-ins this year."
+fn badge_why(lang: Lang, w: &BadgeWhy) -> String {
+    let kind = match w.kind.as_str() {
+        "scan" | "check_in" => "check_in",
+        k @ ("certificate" | "helped" | "ticket" | "handed_in") => k,
+        _ => return String::new(),
+    };
+    let mut a = FluentArgs::new();
+    a.set("n", w.n.max(1));
+    let year = if w.year { "-year" } else { "" };
+    t(lang, &format!("badge-why-{kind}{year}"), Some(&a))
 }
 
 /// What a note says in the reader's language.
@@ -201,6 +234,22 @@ pub fn said(lang: Lang, n: &Note) -> Said {
             a.set("n", n.get::<u32>("count").unwrap_or(1));
             s.title = with("inbox-stars", a);
             s.body = text(tr("inbox-stars-body"));
+        }
+        "badge" => {
+            let badge = badge_name(
+                lang,
+                n.text("builtin").as_deref(),
+                &n.text("name").unwrap_or_default(),
+            );
+            s.title = with("inbox-badge", args([("badge", badge)]));
+            // What met its rule; one given by hand says what the badge is for.
+            s.body = text(
+                n.get::<BadgeWhy>("why")
+                    .map(|w| badge_why(lang, &w))
+                    .or_else(|| n.text("about"))
+                    .unwrap_or_default(),
+            );
+            s.opens = Some(Opens::Badges);
         }
         "workshop_ticket" => {
             let part = n.text("part").unwrap_or_default();

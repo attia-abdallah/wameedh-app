@@ -179,6 +179,9 @@ pub enum Place {
     TicketRules,
     /// Inactive members (P8.02, P8.03).
     Inactive,
+    /// Badges and stars (P8.01), the club's and the reader's own.
+    Badges,
+    MyBadges,
     /// Meetings, and one of them.
     Meetings,
     Meeting(String),
@@ -244,6 +247,8 @@ impl Place {
             ["u", u] => Place::Profile(id(u)?),
             ["people", "tickets"] => Place::TicketRules,
             ["people", "inactive"] => Place::Inactive,
+            ["people", "badges"] => Place::Badges,
+            ["me", "badges"] => Place::MyBadges,
             ["people", p] => Place::Person(id(p)?),
             ["contacts", c] => Place::Contact(id(c)?),
             ["secretary", p] => Place::Paper(id(p)?),
@@ -391,6 +396,8 @@ impl Place {
             Place::Note(id) => format!("/inbox/{id}"),
             Place::TicketRules => "/people/tickets".into(),
             Place::Inactive => "/people/inactive".into(),
+            Place::Badges => "/people/badges".into(),
+            Place::MyBadges => "/me/badges".into(),
             Place::Meetings => "/meetings".into(),
             Place::Meeting(id) => format!("/meetings/{id}"),
             Place::Tasks => "/tasks".into(),
@@ -411,7 +418,9 @@ impl Place {
     pub fn tool(&self) -> Option<Tool> {
         match self {
             Place::Section(key) => Tool::ALL.into_iter().find(|t| t.key() == *key),
-            Place::Person(_) | Place::TicketRules | Place::Inactive => Some(Tool::People),
+            Place::Person(_) | Place::TicketRules | Place::Inactive | Place::Badges => {
+                Some(Tool::People)
+            }
             Place::Contact(_) => Some(Tool::Contacts),
             Place::Paper(_) => Some(Tool::OfficialPapers),
             Place::Design(_)
@@ -472,6 +481,7 @@ impl Place {
                     | Place::MyPictures
                     | Place::MyLoans
                     | Place::MyCertificates
+                    | Place::MyBadges
                     | Place::MyCertificate(_)
                     | Place::MyPicture(_)
                     | Place::MySchedule
@@ -586,6 +596,8 @@ mod tests {
             Place::Task(id()),
             Place::TicketRules,
             Place::Inactive,
+            Place::Badges,
+            Place::MyBadges,
             Place::Card,
             Place::EditMe,
             Place::LogIn,

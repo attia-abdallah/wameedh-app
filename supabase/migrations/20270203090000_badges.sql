@@ -129,7 +129,7 @@ create trigger badges_audit after insert or update or delete on public.badges
   for each row execute function app.audit();
 -- What a rule finds by itself is not somebody's doing: the log starts when a person decides.
 create trigger badge_holders_audit after update on public.badge_holders
-  for each row when (new.by is not null) execute function app.audit();
+  for each row when (new.by is not null or old.state = 'given') execute function app.audit();
 create trigger badge_holders_audit_given after insert on public.badge_holders
   for each row when (new.by is not null) execute function app.audit();
 create trigger badge_holders_audit_taken after delete on public.badge_holders
@@ -987,3 +987,89 @@ begin
   end loop;
 end;
 $do$;
+
+-- The audit log and a person's log say what happened to badges (as in 20261216050000, with them).
+create or replace function app.audit_json(target uuid)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce((
+    select jsonb_agg(e order by (e ->> 'id')::bigint desc)
+    from (
+      select jsonb_strip_nulls(jsonb_build_object(
+        'id', l.id,
+        'at', to_char(l.at at time zone 'Africa/Algiers', 'YYYY-MM-DD HH24:MI'),
+        'by', (select a.full_name from public.profiles a where a.id = l.actor),
+        'person', (select p.full_name from public.profiles p where p.id = l.person),
+        'kind', k.kind,
+        'title', case when l.subject in ('title_holders', 'title_powers') then
+                   (select t.name from public.titles t where t.id = (coalesce(l.new, l.old) ->> 'title')::uuid)
+                 when l.subject = 'badge_holders' then coalesce(
+                   (select b.name from public.badges b where b.id = (coalesce(l.new, l.old) ->> 'badge')::uuid),
+                   (select d.old ->> 'name' from app.audit_log d where d.subject = 'badges' and d.action = 'delete'
+                       and d.old ->> 'id' = coalesce(l.new, l.old) ->> 'badge' limit 1))
+                 when l.subject in ('titles', 'badges') then coalesce(l.new, l.old) ->> 'name' end,
+        'builtin', case when l.subject in ('title_holders', 'title_powers') then
+                   (select t.builtin from public.titles t where t.id = (coalesce(l.new, l.old) ->> 'title')::uuid)
+                 when l.subject = 'badge_holders' then
+                   (select b.builtin from public.badges b where b.id = (coalesce(l.new, l.old) ->> 'badge')::uuid)
+                 when l.subject in ('titles', 'badges') then coalesce(l.new, l.old) ->> 'builtin' end,
+        'old_title', case when l.subject = 'titles' and l.action = 'update'
+                       and l.old ->> 'name' is distinct from l.new ->> 'name' then l.old ->> 'name' end,
+        'power', coalesce(l.new, l.old) ->> 'power',
+        'event', case when l.subject = 'person_powers' then (coalesce(l.new, l.old) ->> 'event') is not null end,
+        'old_view', (l.old ->> 'can_view')::boolean,
+        'old_edit', (l.old ->> 'can_edit')::boolean,
+        'view', (l.new ->> 'can_view')::boolean,
+        'edit', (l.new ->> 'can_edit')::boolean,
+        'until', case when l.subject = 'suspensions' then coalesce(l.new, l.old) ->> 'until' end,
+        'reason', case when l.subject = 'suspensions' then coalesce(l.new, l.old) ->> 'reason'
+                       when l.subject = 'profile_answers' then l.new ->> 'reason'
+                       when l.subject = 'profiles' then l.new ->> 'closed_reason'
+                       when l.subject = 'admin_answers' then l.new ->> 'reason'
+                       when l.subject = 'stars' then coalesce(l.new, l.old) ->> 'reason' end,
+        'year', (l.new ->> 'start_year')::int,
+        'question', case when l.subject = 'profile_answers' then l.new -> 'question' end,
+        'note', case when app.is_app_admin((select auth.uid())) then
+                  (select n.note from app.log_notes n where n.entry = l.id) end)) as e
+      from app.audit_log l
+      cross join lateral (select case
+        when l.subject = 'title_holders' and l.action = 'insert' then 'title_given'
+        when l.subject = 'title_holders' and l.action = 'delete' then 'title_taken'
+        when l.subject = 'person_powers' and l.action = 'insert' then 'power_given'
+        when l.subject = 'person_powers' and l.action = 'update' then 'power_changed'
+        when l.subject = 'person_powers' and l.action = 'delete' then 'power_taken'
+        when l.subject = 'titles' and l.action = 'insert' then 'title_created'
+        when l.subject = 'titles' and l.action = 'update' then 'title_edited'
+        when l.subject = 'titles' and l.action = 'delete' then 'title_deleted'
+        when l.subject = 'title_powers' then 'title_powers'
+        when l.subject = 'suspensions' and l.action = 'insert' and (l.new ->> 'banned')::boolean then 'banned'
+        when l.subject = 'suspensions' and l.action = 'insert' then 'suspended'
+        when l.subject = 'suspensions' and l.action = 'update'
+             and l.old ->> 'ended_at' is null and l.new ->> 'ended_at' is not null then 'suspension_ended'
+        when l.subject = 'profiles' and l.old ->> 'closed_at' is null and l.new ->> 'closed_at' is not null then 'account_closed'
+        when l.subject = 'profiles' and l.old ->> 'closed_at' is not null and l.new ->> 'closed_at' is null then 'account_reopened'
+        when l.subject = 'past_mandates' and l.action = 'insert' then 'board_saved'
+        when l.subject = 'profile_answers' and l.action = 'unlock' then 'answer_unlocked'
+        when l.subject = 'stars' and l.action = 'insert' then 'star_given'
+        when l.subject = 'stars' and l.action = 'update'
+             and l.old ->> 'taken_back_at' is null and l.new ->> 'taken_back_at' is not null then 'star_taken_back'
+        when l.subject = 'badge_holders' and l.new ->> 'state' = 'given' and l.old ->> 'state' is distinct from 'given' then 'badge_given'
+        when l.subject = 'badge_holders' and l.old ->> 'state' = 'given' and l.new ->> 'state' is distinct from 'given' then 'badge_taken'
+        when l.subject = 'badges' and l.action = 'insert' then 'badge_created'
+        when l.subject = 'badges' and l.action = 'update' then 'badge_edited'
+        when l.subject = 'badges' and l.action = 'delete' then 'badge_deleted'
+        when l.subject = 'star_rules' then 'star_rules_changed'
+        when l.subject = 'admin_answers' and l.action in ('insert', 'update')
+             and (l.old -> 'value') is distinct from (l.new -> 'value')
+             and (select f.key from public.admin_fields f where f.id = (l.new ->> 'field')::uuid) = 'no_posts'
+          then case when (l.new ->> 'value')::boolean then 'posts_on' else 'posts_off' end
+      end as kind) k
+      -- Reading a suspension's message (seen_at) and other quiet updates aren't shown.
+      where k.kind is not null and (target is null or l.person = target)
+      order by l.id desc
+      limit 500) x), '[]'::jsonb);
+$$;

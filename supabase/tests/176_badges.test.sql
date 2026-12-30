@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(70);
+select plan(73);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
 select ('00000000-0000-7000-8000-0000000994' || n)::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated',
@@ -173,6 +173,12 @@ reset role;
 select is(public.badge_mark_add(pg_temp.id('02'), '{"drive_id": "d176", "name": "a.png", "mime": "image/png", "size": 5}'), null, 'for whoever may edit badges');
 select ok(public.badge_mark_add(pg_temp.id('01'), '{"drive_id": "d176", "name": "a.png", "mime": "image/png", "size": 5}') is not null, 'a mark is recorded');
 select is(public.badge_mark_file(pg_temp.id('06'), (select id from public.files where drive_id = 'd176')), null, 'nobody else sees it before a badge has it');
+
+-- The log says who gave, took back and changed what.
+select ok((select array_agg(distinct e ->> 'kind') @> array['badge_given', 'badge_taken', 'badge_created', 'star_rules_changed']
+             from jsonb_array_elements(app.audit_json(null)) e), 'the log has readable kinds for them');
+select is((select count(*) from jsonb_array_elements(app.audit_json(null)) e where e ->> 'kind' like 'badge%' and e ->> 'title' is null), 0::bigint, 'each names its badge');
+select ok((select bool_and(e ->> 'person' is not null) from jsonb_array_elements(app.audit_json(null)) e where e ->> 'kind' in ('badge_given', 'badge_taken')), 'and whose it is');
 
 select * from finish();
 rollback;

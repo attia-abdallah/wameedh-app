@@ -31,9 +31,9 @@ use serde::Deserialize;
 use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
 use wameedh_server::drive::Drive;
 use wameedh_server::{
-    BAD_REQUEST, Fail, NOT_ALLOWED, Service, application, badges, check_files, contacts, emails, font,
-    http, json_response, logistics, media, origin_of, papers, photo, question, read_json, serve,
-    sessions, signed_in, tasks, workshop, workshop_tasks,
+    BAD_REQUEST, Fail, NOT_ALLOWED, Service, application, badges, check_files, contacts, emails,
+    font, http, json_response, logistics, media, origin_of, papers, photo, question, read_json,
+    serve, sessions, signed_in, tasks, workshop, workshop_tasks,
 };
 
 #[tokio::main]

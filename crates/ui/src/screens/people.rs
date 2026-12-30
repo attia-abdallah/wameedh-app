@@ -284,6 +284,9 @@ pub fn People(
     /// Inactive members (P8.02).
     #[prop(optional, into)]
     on_inactive: Signal<Option<Callback<()>>>,
+    /// Badges and stars (P8.01).
+    #[prop(optional, into)]
+    on_badges: Signal<Option<Callback<()>>>,
     /// Who is inactive, for the filter.
     #[prop(optional, into)]
     inactive: Signal<HashSet<String>>,
@@ -500,6 +503,7 @@ pub fn People(
     let links = move || {
         let rows = [
             ("ina-title", on_inactive.get()),
+            ("bdg-title", on_badges.get()),
             ("titles-title", on_titles.get()),
             ("powers-title", on_powers.get()),
             ("grant-title", on_grant.get()),

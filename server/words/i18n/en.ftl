@@ -13,6 +13,51 @@ inbox-stars = { $n ->
    *[other] You got { $n } stars
 }
 inbox-stars-body = Everyone sees them on your public profile.
+badge-came = Came to a workshop
+badge-regular = Regular
+badge-certified = Certified
+badge-helping = Helping hand
+inbox-badge = New badge: { $badge }
+badge-why-check_in = { $n ->
+    [one] Your first check-in.
+   *[other] { $n } check-ins.
+}
+badge-why-check_in-year = { $n ->
+    [one] A check-in this year.
+   *[other] { $n } check-ins this year.
+}
+badge-why-certificate = { $n ->
+    [one] Your first certificate.
+   *[other] { $n } certificates.
+}
+badge-why-certificate-year = { $n ->
+    [one] A certificate this year.
+   *[other] { $n } certificates this year.
+}
+badge-why-helped = { $n ->
+    [one] You helped at a workshop.
+   *[other] You helped at { $n } workshops.
+}
+badge-why-helped-year = { $n ->
+    [one] You helped at a workshop this year.
+   *[other] You helped at { $n } workshops this year.
+}
+badge-why-ticket = { $n ->
+    [one] Your first ticket done.
+   *[other] { $n } tickets done.
+}
+badge-why-ticket-year = { $n ->
+    [one] A ticket done this year.
+   *[other] { $n } tickets done this year.
+}
+badge-why-handed_in = { $n ->
+    [one] Your first task handed in.
+   *[other] { $n } tasks handed in.
+}
+badge-why-handed_in-year = { $n ->
+    [one] A task handed in this year.
+   *[other] { $n } tasks handed in this year.
+}
 inbox-ticket = Your ticket for { $workshop }
 inbox-certificate = Your certificate for { $workshop } is ready
 inbox-certificate-body = Open it, download the PDF, or share the link that checks it.

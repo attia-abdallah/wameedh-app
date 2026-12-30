@@ -7,10 +7,12 @@
 //! in a file of their own.
 
 mod account;
+mod badges;
 mod inactive;
 mod learning;
 mod meetings;
 pub mod rich_text;
+pub use badges::{had as badges_had, marks as badge_marks};
 pub use inactive::came_sample;
 mod tickets;
 
@@ -343,7 +345,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#boards-", "full") {
         return shown(view! { <crate::screens::past_boards::PastBoardsPreview state=state /> });
     }
-    // address: #pp-{full,board,little,admin,loading,notfound,error,long}[-ar|-fr][-day][-phone] | P0.45 Public profile | Figma's Amina Belkacem (243:113852) | lang day phone
+    // address: #pp-{full,board,little,badges,admin,loading,notfound,error,long}[-ar|-fr][-day][-phone] | P0.45 Public profile | Figma's Amina Belkacem (243:113852) | lang day phone
     if let Some(state) = asked.state("#pp-", "full") {
         return shown(
             view! { <crate::screens::public_profile::PublicProfilePreview state=state /> },
@@ -607,6 +609,14 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     // address: #inactive-{full,picked,remove,keeps,removing,removed,notremoved,empty,loading,error,offline,long,again,give,given,againempty}[-ar|-fr][-day][-phone] | P8.02, P8.03 Inactive members | Figma's six inactive members and the two who came back (300:31187, 300:35622) | lang day phone
     if let Some(state) = asked.state("#inactive-", "full") {
         return shown(view! { <inactive::InactivePreview state=state /> });
+    }
+    // address: #badges-{full,reads,new,edit,two,hand,toobig,sending,noname,saving,notsaved,give,holders,waiting,picked,confirmed,none,rules,every,points,added,addrule,decide,due,stargiven,duenone,loading,error,offline}[-ar|-fr][-day][-phone] | P8.01 Badges and stars | Figma's badges and their rules (316:52445), without On a team and Builder, which come with phase 6 | lang day phone
+    if let Some(state) = asked.state("#badges-", "full") {
+        return shown(view! { <badges::BadgesPreview state=state /> });
+    }
+    // address: #my-badges-{full,one,plain,some,ahead,empty,loading,error,offline}[-ar|-fr][-day][-phone] | P8.01 Your badges and stars | Figma's five badges and two stars (316:52038) | lang day phone
+    if let Some(state) = asked.state("#my-badges-", "full") {
+        return shown(view! { <badges::MyBadgesPreview state=state /> });
     }
     // address: #people-{full,empty,nopower,loading,error,offline,long,same}[-ar|-fr][-day][-phone] | P0.30 People | Figma's sample people, Amina picked (same: the two Rayan accounts, the new one picked) | lang day phone
     if let Some(state) = asked.state("#people-", "full") {

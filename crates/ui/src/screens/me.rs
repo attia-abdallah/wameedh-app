@@ -55,6 +55,10 @@ pub fn Me(
     #[prop(into)]
     certificates: Signal<Option<String>>,
     on_certificates: Callback<()>,
+    /// "5 badges" of theirs (P8.01).
+    #[prop(into)]
+    badges: Signal<Option<String>>,
+    on_badges: Callback<()>,
     /// "3 loans" from the club (P9.09); no row while there are none.
     #[prop(into)]
     loans: Signal<Option<String>>,
@@ -181,6 +185,8 @@ pub fn Me(
                         </Show>
                         <ListRow title=tr("me-certificates") caption=Signal::derive(move || certificates.get().unwrap_or_else(|| none_yet.get()))
                             end=RowEnd::Chevron on_click=on_certificates />
+                        <ListRow title=tr("bdg-title") caption=Signal::derive(move || badges.get().unwrap_or_else(|| none_yet.get()))
+                            end=RowEnd::Chevron on_click=on_badges />
                         {move || member().then(|| view! {
                             <ListRow title=tr("me-attended") caption=none_yet end=RowEnd::Chevron on_click=nothing />
                         })}

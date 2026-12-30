@@ -5234,3 +5234,300 @@ pat-why = السبب
 pat-none = لا فعاليات بعد
 pat-none-body = تظهر هنا كل ورشة وفعالية فيها مكان لـ{ $name }، مع الحضور.
 pat-error = لم يُحمَّل السجل
+
+# P8.01 Badges and stars.
+bdg-title = الشارات والنجوم
+bdg-tab-badges = الشارات
+bdg-tab-waiting = للتأكيد، { $n }
+bdg-tab-waiting-none = للتأكيد
+bdg-tab-rules = قواعد النجوم
+bdg-tab-due = نجوم للمنح، { $n }
+bdg-tab-due-none = نجوم للمنح
+bdg-new = شارة جديدة
+bdg-by-rule-silent = بقاعدة، تظهر دون موافقة. { $rule }
+bdg-by-rule-confirm = بقاعدة، تؤكد كل واحدة بنفسك. { $rule }
+bdg-by-hand-line = يدويًا
+bdg-by-hand-about = يدويًا. { $about }
+bdg-people = { $n ->
+    [one] شخص واحد
+    [two] شخصان
+    [few] { $n } أشخاص
+   *[other] { $n } شخصًا
+}
+bdg-on = { $badge }: يمكن الحصول عليها
+bdg-rule-scan = { $n ->
+    [one] امسح رمز QR
+    [two] امسح رمز QR مرتين
+    [few] امسح رمز QR { $n } مرات
+   *[other] امسح رمز QR { $n } مرة
+}
+bdg-rule-scan-workshop = { $n ->
+    [one] امسح رمز QR في ورشة
+    [two] امسح رمز QR في الورشات مرتين
+    [few] امسح رمز QR في الورشات { $n } مرات
+   *[other] امسح رمز QR في الورشات { $n } مرة
+}
+bdg-rule-check_in = { $n ->
+    [one] حضور واحد
+    [two] حضور مرتين
+    [few] { $n } مرات حضور
+   *[other] { $n } مرة حضور
+}
+bdg-rule-check_in-workshop = { $n ->
+    [one] حضور ورشة
+    [two] حضور الورشات مرتين
+    [few] { $n } مرات حضور في الورشات
+   *[other] { $n } مرة حضور في الورشات
+}
+bdg-rule-certificate = { $n ->
+    [one] أول شهادة
+    [two] شهادتان
+    [few] { $n } شهادات
+   *[other] { $n } شهادة
+}
+bdg-rule-helped = { $n ->
+    [one] المساعدة في فعالية للنادي
+    [two] المساعدة في فعاليتين للنادي
+    [few] المساعدة في { $n } فعاليات للنادي
+   *[other] المساعدة في { $n } فعالية للنادي
+}
+bdg-rule-helped-workshop = { $n ->
+    [one] المساعدة في ورشة
+    [two] المساعدة في ورشتين
+    [few] المساعدة في { $n } ورشات
+   *[other] المساعدة في { $n } ورشة
+}
+bdg-rule-ticket = { $n ->
+    [one] إنجاز تذكرة
+    [two] إنجاز تذكرتين
+    [few] إنجاز { $n } تذاكر
+   *[other] إنجاز { $n } تذكرة
+}
+bdg-rule-handed_in = { $n ->
+    [one] تسليم مهمة
+    [two] تسليم مهمتين
+    [few] تسليم { $n } مهام
+   *[other] تسليم { $n } مهمة
+}
+bdg-rule-year = { $rule } في السنة
+bdg-rule-place = { $rule }، { $place }
+bdg-nth = { $n ->
+    [1] الأول
+    [2] الثاني
+    [3] الثالث
+    [4] الرابع
+    [5] الخامس
+    [6] السادس
+    [7] السابع
+    [8] الثامن
+    [9] التاسع
+    [10] العاشر
+   *[other] رقم { $n }
+}
+bdg-met-check_in = { $n ->
+    [1] أول حضور
+   *[other] الحضور { $nth }
+}
+bdg-met-certificate = { $n ->
+    [1] أول شهادة مؤكدة
+   *[other] الشهادة المؤكدة رقم { $n }
+}
+bdg-met-helped = { $n ->
+    [1] ساعد لأول مرة
+   *[other] ساعد للمرة رقم { $n }
+}
+bdg-met-ticket = { $n ->
+    [1] أول تذكرة منجزة
+   *[other] التذكرة المنجزة رقم { $n }
+}
+bdg-met-handed_in = { $n ->
+    [1] أول مهمة مسلَّمة
+   *[other] المهمة المسلَّمة رقم { $n }
+}
+bdg-met-day = { $what } { $day }
+bdg-waiting-lead = مقترحة حسب قواعد الشارات. لا يرى الأعضاء الشارة إلا بعد تأكيدك.
+bdg-not-now = ليس الآن
+bdg-confirm = تأكيد
+bdg-confirm-n = أكّد { $n }
+bdg-confirmed-one = أُكّدت شارة { $a }. تظهر الآن.
+bdg-confirmed-two = أُكّدت شارات { $a } و{ $b }. يرونها الآن.
+bdg-confirmed-n = { $n ->
+    [one] أُكّدت شارة واحدة. تظهر الآن.
+    [two] أُكّدت شارتان. تظهران الآن.
+    [few] أُكّدت { $n } شارات. يرونها الآن.
+   *[other] أُكّدت { $n } شارة. يرونها الآن.
+}
+bdg-passed = { $n ->
+    [one] لم تُمنح الآن.
+    [two] شارتان لم تُمنحا الآن.
+    [few] { $n } شارات لم تُمنح الآن.
+   *[other] { $n } شارة لم تُمنح الآن.
+}
+bdg-waiting-none = لا شيء للتأكيد
+bdg-waiting-none-body = حين يستوفي شخص قاعدة شارة، يظهر هنا.
+bdg-pick = اختر { $name }
+bdg-rules-lead = تظهر النجوم في الملف العام. تمنحها حسب النقاط التي تراها هنا ومعرفتك بالشخص.
+bdg-mode = كيف تُمنح النجوم
+bdg-mode-decide = أقرر بنفسي
+bdg-mode-suggest = اقترح علي
+bdg-mode-give = تُمنح تلقائيًا
+bdg-every = نجمة كل
+bdg-points = { $n ->
+    [one] نقطة واحدة
+    [two] نقطتان
+    [few] { $n } نقاط
+   *[other] { $n } نقطة
+}
+bdg-most = على الأكثر
+bdg-most-n = { $n ->
+    [one] نجمة واحدة في السنة
+    [two] نجمتان في السنة
+    [few] { $n } نجوم في السنة
+   *[other] { $n } نجمة في السنة
+}
+bdg-most-label = نجوم في السنة
+bdg-from = مصدر النقاط
+bdg-from-check_in = الحضور
+bdg-from-ticket = التذاكر المنجزة
+bdg-from-helped = المساعدة في الفعاليات
+bdg-from-low-ticket = التذاكر المنجزة
+bdg-from-low-helped = المساعدة في الفعاليات
+bdg-from-none = لا شيء يُحتسب
+bdg-from-body = نقاط كل واحد. 0 لا يُحتسب.
+bdg-points-label = النقاط
+bdg-number = عدد من { $from } إلى { $to }
+bdg-add-rule = أضف قاعدة
+bdg-add-rule-title = نجمة عندما يقوم شخص بـ
+bdg-remove-rule = أزل هذه القاعدة
+bdg-star-when = نجمة مقابل هذا
+bdg-due-lead = مقترح حسب قاعدتك: نجمة كل { $points }.
+bdg-due-lead-more = مقترح حسب قواعد النجوم.
+bdg-due-line = { $points }، بلغ { $line } { $day }
+bdg-give-star = امنح نجمة
+bdg-star-given = مُنحت نجمة لـ{ $name }. تظهر الآن في ملف { $name }.
+bdg-star-passed = لا نجمة لـ{ $name } الآن.
+bdg-due-none = لا نجوم للمنح
+bdg-due-none-body = لم يتجاوز أحد قاعدة منذ آخر مرة نظرت.
+bdg-due-decide-body = أنت تقرر: لا اقتراحات. غيّر ذلك في «قواعد النجوم».
+bdg-due-give-body = تُمنح النجوم تلقائيًا. غيّر ذلك في «قواعد النجوم».
+bdg-name = الاسم *
+bdg-name-none = أعطها اسمًا
+bdg-mark = الرمز
+bdg-mark-icon = اختر أيقونة
+bdg-mark-image = ارفع صورة
+bdg-icon-bulb = مصباح
+bdg-icon-check = علامة صح
+bdg-icon-certificate = شهادة
+bdg-icon-people = أشخاص
+bdg-icon-trophy = كأس
+bdg-icon-projects = شريحة
+bdg-icon-star = نجمة
+bdg-icon-clock = ساعة
+bdg-image-kinds = مربعة، PNG أو JPG أو SVG، حتى 2 ميغابايت
+bdg-image-big = كبيرة جدًا. حتى 2 ميغابايت. الخطأ F-413
+bdg-image-wrong = ليست PNG أو JPG أو SVG. الخطأ F-415
+bdg-image-failed = لم تُرسل. حاول مجددًا. الخطأ { $code }
+bdg-image-sending = جارٍ الإرسال، { $n }%
+bdg-image-size = { $name }، { $size }
+bdg-image-none = اختر صورة
+bdg-choose = اختيار
+bdg-replace = استبدال
+bdg-about = النص عند المرور
+bdg-about-help = اختياري. إن تُرك فارغًا يظهر الاسم والتاريخ فقط.
+bdg-early = تظهر قبل الحصول عليها
+bdg-early-body = في «لم تحصل عليها بعد» على ملفات الجميع
+bdg-how = كيف يحصلون عليها
+bdg-by-rule = بقاعدة
+bdg-by-hand = يدويًا
+bdg-when = متى
+bdg-when-scan = يمسح رمز QR
+bdg-when-check_in = يسجّل حضوره
+bdg-when-certificate = يحصل على شهادة
+bdg-when-helped = يساعد
+bdg-when-ticket = ينجز تذكرة
+bdg-when-handed_in = يسلّم مهمة
+bdg-at = في
+bdg-at-any = أي نشاط في النادي
+bdg-at-workshop = أي حصة ورشة
+bdg-least = على الأقل
+bdg-times = { $n ->
+    [one] مرة واحدة
+    [two] مرتين
+    [few] { $n } مرات
+   *[other] { $n } مرة
+}
+bdg-times-year = { $n ->
+    [one] مرة واحدة في السنة
+    [two] مرتين في السنة
+    [few] { $n } مرات في السنة
+   *[other] { $n } مرة في السنة
+}
+bdg-add-condition = أضف شرطًا
+bdg-remove-condition = أزل هذا الشرط
+bdg-silent = تظهر دون موافقة
+bdg-silent-body = معطّل: كل واحدة تنتظر في «للتأكيد»
+bdg-delete = احذف هذه الشارة
+bdg-delete-ask = حذف «{ $badge }»؟
+bdg-delete-body = لا أحد يملكها. لا يمكن استرجاعها.
+bdg-delete-do = احذف
+bdg-give = امنح «{ $badge }»
+bdg-give-this = امنحها لأشخاص
+bdg-find = الاسم أو اسم المستخدم أو رقم الطالب
+bdg-give-n = { $n ->
+    [1] امنح لشخص واحد
+    [2] امنح لشخصين
+   *[other] امنح لـ{ $n }
+}
+bdg-give-none = امنح
+bdg-nobody = لم يُعثر على أحد
+bdg-have = من يملكها
+bdg-take = استرجعها من { $name }
+bdg-given-one = مُنحت الشارة لـ{ $a }. تظهر الآن.
+bdg-given-n = { $n ->
+    [one] مُنحت الشارة لشخص واحد. تظهر الآن.
+    [two] مُنحت الشارة لشخصين. تظهر الآن.
+    [few] مُنحت الشارة لـ{ $n } أشخاص. تظهر الآن.
+   *[other] مُنحت الشارة لـ{ $n } شخصًا. تظهر الآن.
+}
+bdg-taken = استُرجعت من { $name }.
+bdg-from-by = { $day }، من { $by }
+bdg-undone = تم التراجع.
+bdg-failed = لم يتغير شيء. حاول مجددًا. الخطأ { $code }
+bdg-saved = حُفظ.
+bdg-error = لم تُحمّل الشارات
+bdg-stars = النجوم
+bdg-stars-from = { $n }، من { $who }
+bdg-and = { $a } و{ $b }
+bdg-yours = شاراتك، { $n }
+bdg-get = لم تحصل عليها بعد
+bdg-given-by = منحها { $by }، { $day }.
+bdg-have-n = { $n ->
+    [one] يملكها شخص واحد.
+    [two] يملكها شخصان.
+    [few] يملكها { $n } أشخاص.
+   *[other] يملكها { $n } شخصًا.
+}
+bdg-none = لا شارات بعد
+bdg-none-body = تأتي أولاها مع أول ورشة لك.
+bdg-me-line = { $n ->
+    [one] شارة واحدة
+    [two] شارتان
+    [few] { $n } شارات
+   *[other] { $n } شارة
+}
+badge-came-about = حضر ورشة لوميض وسجّل حضوره.
+inbox-open-badges = افتح شاراتك
+plog-badge_given = مُنحت شارة { $title }
+plog-badge_taken = سُحبت شارة { $title }
+audit-what-badge_given = منح { $person } شارة { $title }
+audit-what-badge_taken = سحب شارة { $title } من { $person }
+audit-what-badge_created = أنشأ شارة { $title }
+audit-what-badge_edited = عدّل شارة { $title }
+audit-what-badge_deleted = حذف شارة { $title }
+audit-what-star_rules_changed = غيّر قواعد النجوم
+audit-kind-badge_given = مُنحت شارة
+audit-kind-badge_taken = سُحبت شارة
+audit-kind-badge_created = أُنشئت شارة
+audit-kind-badge_edited = عُدّلت شارة
+audit-kind-badge_deleted = حُذفت شارة
+audit-kind-star_rules_changed = تغيّرت قواعد النجوم

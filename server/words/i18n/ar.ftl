@@ -15,6 +15,71 @@ inbox-stars = { $n ->
    *[other] حصلت على { $n } نجمة
 }
 inbox-stars-body = يراها الجميع في ملفك العام.
+badge-came = حضر ورشة
+badge-regular = منتظم
+badge-certified = حاصل على شهادة
+badge-helping = يد العون
+inbox-badge = شارة جديدة: { $badge }
+badge-why-check_in = { $n ->
+    [one] أول حضور لك.
+    [two] حضرت مرتين.
+    [few] { $n } مرات حضور.
+   *[other] { $n } مرة حضور.
+}
+badge-why-check_in-year = { $n ->
+    [one] حضور هذه السنة.
+    [two] حضرت مرتين هذه السنة.
+    [few] { $n } مرات حضور هذه السنة.
+   *[other] { $n } مرة حضور هذه السنة.
+}
+badge-why-certificate = { $n ->
+    [one] أول شهادة لك.
+    [two] شهادتان.
+    [few] { $n } شهادات.
+   *[other] { $n } شهادة.
+}
+badge-why-certificate-year = { $n ->
+    [one] شهادة هذه السنة.
+    [two] شهادتان هذه السنة.
+    [few] { $n } شهادات هذه السنة.
+   *[other] { $n } شهادة هذه السنة.
+}
+badge-why-helped = { $n ->
+    [one] ساعدت في ورشة.
+    [two] ساعدت في ورشتين.
+    [few] ساعدت في { $n } ورشات.
+   *[other] ساعدت في { $n } ورشة.
+}
+badge-why-helped-year = { $n ->
+    [one] ساعدت في ورشة هذه السنة.
+    [two] ساعدت في ورشتين هذه السنة.
+    [few] ساعدت في { $n } ورشات هذه السنة.
+   *[other] ساعدت في { $n } ورشة هذه السنة.
+}
+badge-why-ticket = { $n ->
+    [one] أول تذكرة أنجزتها.
+    [two] أنجزت تذكرتين.
+    [few] أنجزت { $n } تذاكر.
+   *[other] أنجزت { $n } تذكرة.
+}
+badge-why-ticket-year = { $n ->
+    [one] تذكرة أنجزتها هذه السنة.
+    [two] أنجزت تذكرتين هذه السنة.
+    [few] أنجزت { $n } تذاكر هذه السنة.
+   *[other] أنجزت { $n } تذكرة هذه السنة.
+}
+badge-why-handed_in = { $n ->
+    [one] أول مهمة سلّمتها.
+    [two] سلّمت مهمتين.
+    [few] سلّمت { $n } مهام.
+   *[other] سلّمت { $n } مهمة.
+}
+badge-why-handed_in-year = { $n ->
+    [one] مهمة سلّمتها هذه السنة.
+    [two] سلّمت مهمتين هذه السنة.
+    [few] سلّمت { $n } مهام هذه السنة.
+   *[other] سلّمت { $n } مهمة هذه السنة.
+}
 inbox-ticket = تذكرتك في { $workshop }
 inbox-certificate = شهادتك في { $workshop } جاهزة
 inbox-certificate-body = افتحها، أو نزّل ملف PDF، أو شارك رابط التحقق منها.
