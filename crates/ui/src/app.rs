@@ -36,6 +36,7 @@ mod logistics;
 mod manage;
 mod managed;
 mod media;
+mod meetings;
 mod messages;
 mod my_certificates;
 mod my_loans;
@@ -111,6 +112,7 @@ struct Sections {
     my_pictures: my_pictures::Section,
     my_certificates: my_certificates::Section,
     my_loans: my_loans::Section,
+    meetings: meetings::Section,
     editor: editor::Section,
     powers: powers::Section,
     years: years::Section,
@@ -256,6 +258,8 @@ enum Route {
     Learning,
     /// P9.09, from Me.
     MyLoans,
+    /// P7.14, from Me until Club has its home.
+    Meetings,
     /// P4.06, from Me.
     MyCertificates,
     /// P1.02, from the phone's top bar or Ctrl K.
@@ -330,6 +334,7 @@ pub fn AppShell(
     let timetables = timetables::start(nav, workshops.wh_today, free);
     let logistics = logistics::start(nav);
     let my_loans = my_loans::start(nav, logistics);
+    let meetings = meetings::start(nav, workshops.wh_today);
     let my_certificates = my_certificates::start(nav);
     let person = person::start(nav, people);
     let ticket_rules = ticket_rules::start(nav);
@@ -347,6 +352,7 @@ pub fn AppShell(
             schedule,
             tasks,
             loans: my_loans,
+            meetings,
             certificates: my_certificates,
         },
         push,
@@ -379,6 +385,7 @@ pub fn AppShell(
         emails,
         my_certificates,
         my_loans,
+        meetings,
         editor,
         powers,
         years,
@@ -421,6 +428,13 @@ pub fn AppShell(
                 view! {
                     <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{my_loans.screen.run(true)}</div> }>
                         <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{my_loans.screen.run(false)}</PcShell>
+                    </Show>
+                }.into_any()
+            }
+            Route::Meetings => {
+                view! {
+                    <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{meetings.screen.run(true)}</div> }>
+                        <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{meetings.screen.run(false)}</PcShell>
                     </Show>
                 }.into_any()
             }

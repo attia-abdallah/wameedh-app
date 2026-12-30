@@ -45,6 +45,10 @@ inbox-tkt-offer = { $name } propose son aide sur { $title }
 inbox-tkt-done = { $title } est terminé
 inbox-tkt-added = { $name } t’a ajouté à { $title }
 inbox-tkt-app = Wameedh
+inbox-mee-invited = { $name } t’invite à une réunion
+inbox-mee-moved = { $title } a changé de date ou de lieu
+inbox-mee-added = { $name } a ajouté quelque chose à { $title }
+inbox-mee-cancelled = { $title } est annulée
 
 ## Titles
 title-app-admin = Admin de l’app

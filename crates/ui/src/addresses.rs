@@ -177,6 +177,9 @@ pub enum Place {
     ClubTickets,
     Task(String),
     TicketRules,
+    /// Meetings, and one of them.
+    Meetings,
+    Meeting(String),
     Card,
     EditMe,
     LogIn,
@@ -227,6 +230,7 @@ impl Place {
             ["terms"] => Place::Terms,
             ["delete-account"] => Place::DeleteAccount,
             ["tasks"] => Place::Tasks,
+            ["meetings"] => Place::Meetings,
             [one] => Place::Section(SECTIONS.iter().find(|(_, a)| a == one)?.0),
             ["w" | "workshops", w] => Place::Workshop(id(w)?),
             ["w" | "workshops", w, "pictures"] => Place::WorkshopPictures(id(w)?),
@@ -285,6 +289,7 @@ impl Place {
             ["me", "pictures", p] => Place::MyPicture(id(p)?),
             ["me", "schedule"] => Place::MySchedule,
             ["inbox", n] => Place::Note(id(n)?),
+            ["meetings", m] => Place::Meeting(id(m)?),
             ["tasks", "club"] => Place::ClubTickets,
             ["tasks", t] => Place::Task(id(t)?),
             ["me", "card"] => Place::Card,
@@ -382,6 +387,8 @@ impl Place {
             Place::MySchedule => "/me/schedule".into(),
             Place::Note(id) => format!("/inbox/{id}"),
             Place::TicketRules => "/people/tickets".into(),
+            Place::Meetings => "/meetings".into(),
+            Place::Meeting(id) => format!("/meetings/{id}"),
             Place::Tasks => "/tasks".into(),
             Place::ClubTickets => "/tasks/club".into(),
             Place::Task(id) => format!("/tasks/{id}"),
@@ -465,6 +472,8 @@ impl Place {
                     | Place::MyPicture(_)
                     | Place::MySchedule
                     | Place::Note(_)
+                    | Place::Meetings
+                    | Place::Meeting(_)
                     | Place::Tasks
                     | Place::ClubTickets
                     | Place::Task(_)
@@ -566,6 +575,8 @@ mod tests {
             Place::MyPicture(id()),
             Place::MySchedule,
             Place::Note(id()),
+            Place::Meetings,
+            Place::Meeting(id()),
             Place::Tasks,
             Place::ClubTickets,
             Place::Task(id()),

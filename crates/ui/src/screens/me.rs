@@ -59,6 +59,10 @@ pub fn Me(
     #[prop(into)]
     loans: Signal<Option<String>>,
     on_loans: Callback<()>,
+    /// Meetings (P7.14): there is one to see, or they may call one.
+    #[prop(into)]
+    meetings: Signal<bool>,
+    on_meetings: Callback<()>,
     #[prop(into)] offline: Signal<bool>,
     /// Extra blocks first in Me (the Add to Home Screen card in iPhone Safari).
     #[prop(optional)]
@@ -172,6 +176,9 @@ pub fn Me(
                         <ListRow title=tr("me-tickets") caption=tickets_line end=RowEnd::Chevron on_click=on_tickets />
                         <ListRow title=tr("tkt-title") end=RowEnd::Chevron on_click=on_tasks />
                         <ListRow title=tr("sch-title") end=RowEnd::Chevron on_click=on_schedule />
+                        <Show when=move || meetings.get()>
+                            <ListRow title=tr("mee-meetings") end=RowEnd::Chevron on_click=on_meetings />
+                        </Show>
                         <ListRow title=tr("me-certificates") caption=Signal::derive(move || certificates.get().unwrap_or_else(|| none_yet.get()))
                             end=RowEnd::Chevron on_click=on_certificates />
                         {move || member().then(|| view! {

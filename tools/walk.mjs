@@ -186,6 +186,12 @@ const ANSWERS = {
     { id: 'n4', kind: 'star_given', read: true, day: '2026-11-20', time: '11:00', data: { count: 2, by_name: 'Nour Hamidi' } }, { id: 'n5', kind: 'from_later', read: true, day: '2025-11-20', time: '11:00', data: {} }] },
   inbox_unread: 2, read_note: 1,
   tasks_list: { club: 2, parts: [{ workshop: 'd1', name: 'PCB design', part: 'artwork', by: { id: 'u2', name: 'Amina Belkacem' }, day: '2026-12-05', time: '11:00' }], mine: [ticket], opened: [{ ...ticket, id: 'k2', title: 'Room A103 on Tuesday', status: 'done', done: '2026-12-02', to: [{ id: 'u2', name: 'Amina Belkacem' }], by: { id: 'u1', name: 'Test Admin' }, new: 0 }] },
+  meetings_list: { call: true, upcoming: [{ id: 'mt1', title: 'Board meeting', day: '2026-12-14', time: '18:00', place: 'Club room', invited: 2 }],
+    history: [{ id: 'mt2', title: 'Media team', day: '2026-12-03', time: '13:00', place: 'B12', invited: 2, reported: true, report_by: 'Amina Belkacem', names: ['Amina Belkacem'], words: 'pictures' }] },
+  meeting_page: { id: 'mt1', title: 'Board meeting', day: '2026-12-07', time: '09:00', place: 'Club room', invited: 2, runs: true, mine: true, seen_by: 'invited', begun: true, called_by: { id: 'u1', name: 'Test Admin' },
+    to: [{ title: 't1', name: 'Media team', builtin: 'media_team', people: 1 }, { id: 'u2', name: 'Amina Belkacem' }], people: [{ id: 'u2', name: 'Amina Belkacem', came: true }, { id: 'u3', name: 'Rayan Haddad' }],
+    programme: [{ k: 'ol', items: [[{ t: 'Budget' }]] }], added: [{ id: 'ad1', by: { id: 'u2', name: 'Amina Belkacem' }, body: [{ k: 'p', c: [{ t: 'The bus' }] }], files: [{ id: 'f1', name: 'bus.pdf', mime: 'application/pdf', size: 180000 }], mine: true }] },
+  meeting_titles: [{ id: 't1', name: 'Media team', builtin: 'media_team', people: ['u2'] }], save_meeting: 'mt1', delete_meeting: null,
   club_tickets: [ticket, { ...ticket, id: 'k3', title: 'Chairs for the open day', new: 0 }],
   tickets_about: [{ id: 'k1', title: 'Pictures for Roboko' }],
   task_page: { ...ticket, body: 'The podium and the team.', parts: [{ id: 'p1', kind: 'checklist', label: 'Shot list', items: [{ text: 'The podium', on: false }, { text: 'The team', on: true }] }, { id: 'p2', kind: 'link', url: 'https://example.test/x' }],
@@ -230,7 +236,7 @@ const ANSWERS = {
   });
 }
 const SESSION = { access_token: 'sample', refresh_token: 'sample', expires_at: new Date(2026, 11, 7, 11, 0, 0).getTime() / 1000, user: { id: 'u1', email: 'test@example.test' } };
-const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'inbox/n1', 'inbox/n3', 'me', 'me/tickets', 'tasks', 'tasks/club', 'tasks/k1', 'people/tickets', 'me/pictures', 'me/pictures/p1', 'me/certificates', 'me/certificates/c1', 'me/certificates/c2', 'verify', 'verify/W-2026-0142', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
+const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'inbox/n1', 'inbox/n3', 'me', 'me/tickets', 'tasks', 'tasks/club', 'tasks/k1', 'meetings', 'meetings/mt1', 'people/tickets', 'me/pictures', 'me/pictures/p1', 'me/certificates', 'me/certificates/c1', 'me/certificates/c2', 'verify', 'verify/W-2026-0142', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
   'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'workshop-management/w1/manage', 'workshop-management/w1/applications', 'workshop-management/w1/certificates', 'workshop-management/w1/certificates/c1/name', 'workshop-management/w1/certificates/c1/edit', 'workshop-management/w1/certificates/c1/check-page', 'workshop-management/w1/results', 'workshop-management/w1/groups', 'certificates', 'certificates/designs', 'certificates/feedback', 'certificates/c5/edit', 'certificates/c5/name', 'certificates/c5/check-page', 'certificates/cd1', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
   'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'secretary', 'secretary/k2', 'secretary/k3', 'timetables', 'timetables/l1', 'timetables/l1-all', 'timetables/l3', 'timetables/l3-1', 'timetables/l3-2', 'timetables/year', 'timetables/free', 'me/schedule', 'logistics', 'logistics/i1', 'logistics/categories', 'logistics/loans', 'logistics/file', 'w/embedded-systems/learn', 'w/embedded-systems/learn/session/s1', 'w/embedded-systems/learn/task/k5', 'w/embedded-systems/learn/team/m4', 'w/embedded-systems/learn/my-team/m4', 'w/embedded-systems/learn/person/u5', 'w/embedded-systems/learn/task/k6/hand-ins', 'w/embedded-systems/learn/task/k6/hand-ins/u5', 'workshop-management/w1/tasks', 'workshop-management/w1/tasks/k5', 'logistics/components', 'club/components', 'club/components/manage', 'logistics/borrower/b1', 'me/loans', 'search', 'terms', 'delete-account', 'nowhere/at-all'];
 
@@ -265,6 +271,7 @@ const base = `http://127.0.0.1:${server.address().port}/`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // What changes a ticket answers with the ticket as it is now.
+for (const f of ['meeting_add', 'meeting_take_off', 'meeting_report', 'meeting_shown_to']) ANSWERS[f] = ANSWERS.meeting_page;
 for (const f of ['task_do', 'task_status', 'task_tick', 'task_reply', 'task_add_people']) ANSWERS[f] = ANSWERS.task_page;
 const PAGE = `(() => { const A = ${JSON.stringify(ANSWERS)}; const at = new Date(2026, 11, 7, 10, 0, 0).getTime(); const D = Date;
   class F extends D { constructor(...a) { a.length ? super(...a) : super(at); } static now() { return at; } } window.Date = F;

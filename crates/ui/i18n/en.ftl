@@ -4838,3 +4838,106 @@ ff-intro = { $name }. { $n ->
 ff-skip = Skip
 ff-send = Send
 ff-unsent = Not sent. Try again, or skip. Error { $code }
+
+# P7.14 Meetings
+mee-meetings = Meetings
+mee-upcoming = Upcoming
+mee-upcoming-n = Upcoming, { $n }
+mee-history = History
+mee-new = New meeting
+mee-edit = Change the meeting
+mee-n-invited = { $n } invited
+mee-n = { $n ->
+    [one] 1 meeting
+   *[other] { $n } meetings
+}
+mee-none = No meetings coming up.
+mee-none-past = No meetings yet.
+mee-choose = Choose a meeting to read it here.
+mee-loading = Meetings loading
+mee-error = Meetings didn’t load
+mee-one-loading = Meeting loading
+mee-one-error = The meeting didn’t load
+mee-gone = This meeting isn’t there
+mee-gone-body = It was cancelled, or it isn’t open to you.
+mee-gone-back = Back to the meetings
+mee-search = Title, person or word in a report
+mee-report-by = Report by { $name }
+mee-no-report = No report yet
+mee-row-closed = Closed to everyone
+mee-csv = CSV
+mee-pdf = PDF
+mee-title = Title
+mee-day = Day
+mee-time = Time
+mee-place = Place
+mee-people = People
+mee-people-none = Nobody yet
+mee-programme = Programme
+mee-invite = { $n ->
+    [one] Invite 1 person
+   *[other] Invite { $n } people
+}
+mee-invite-none = Invite
+mee-save = Save
+mee-again = Invite again
+mee-no-title = Write a title.
+mee-no-day = Choose its day.
+mee-no-time = Choose its time.
+mee-no-place = Write where it happens.
+mee-no-people = Choose who is invited.
+mee-not-sent = Invitations not sent. What you wrote is kept; try again. Error { $code }
+mee-not-saved = Not saved. What you wrote is still here; try again. Error { $code }
+mee-offline-form = Offline. What you write is kept until you are back.
+mee-search-people = Name, title or team
+mee-chosen = Chosen, { $n }
+mee-by-title = { $n ->
+    [one] 1 person, by title
+   *[other] { $n } people, by title
+}
+mee-remove = Remove { $name }
+mee-titles = Titles and teams
+mee-done = Done
+mee-when = When
+mee-where = Where
+mee-invited = Invited
+mee-came = Came
+mee-came-of = { $n } of { $of }
+mee-by = By
+mee-added = { $name } added
+mee-someone = Someone
+mee-add = Add to it
+mee-write = Write the report
+mee-edit-report = Edit the report
+mee-see = Who can see it
+mee-see-invited = The invited people
+mee-see-board = The board
+mee-see-members = All members
+mee-see-nobody = Nobody
+mee-see-nobody-body = Kept in the history, closed to everyone, also to the people who came. Only you or the app admin can open it again.
+mee-cancel = Cancel the meeting
+mee-cancel-ask = Cancel this meeting?
+mee-cancel-body = Everyone invited is told, and what was added to it goes.
+mee-add-title = Add to the meeting
+mee-text = Text
+mee-text-body = Lists, tables and links
+mee-picture = Picture or GIF
+mee-file = File
+mee-not-added = Not added. Try again. Error { $code }
+mee-report = Report
+mee-said = What was said and decided
+mee-who-came = Who came
+mee-nobody-ticked = Nobody ticked yet
+mee-no-words = Write what was said first.
+mee-save-report = Save the report
+mee-report-not-saved = The report isn’t saved. It is still here; try again. Error { $code }
+mee-saved = { $n ->
+    [one] Report saved. The person invited can read it.
+   *[other] Report saved. The { $n } invited people can read it.
+}
+mee-written-by = Written by { $name }, { $when }
+mee-closed = Nobody can see this meeting. { $name } closed it on { $day }.
+mee-closed-nobody = Nobody can see this meeting.
+mee-open-again = Open it again
+mee-no-pdf = The PDF wasn’t made. Try again. Error { $code }
+inbox-open-meeting = Open the meeting

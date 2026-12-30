@@ -106,6 +106,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
     let schedule = all.schedule;
     let inbox = all.inbox;
     let tasks = all.tasks;
+    let meetings = all.meetings;
     let web = is_web();
     let address = move || window().location().pathname().unwrap_or_default();
     // An address waiting for its account, its powers or Media's albums.
@@ -150,6 +151,10 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
             Route::MyPictures => pi.open.get().map_or(Place::MyPictures, Place::MyPicture),
             Route::MySchedule => Place::MySchedule,
             Route::TicketRules => Place::TicketRules,
+            Route::Meetings => meetings
+                .picked
+                .get()
+                .map_or(Place::Meetings, Place::Meeting),
             Route::Tasks => match tasks.picked.get() {
                 Some(id) => Place::Task(id),
                 None if tasks.club.get() => Place::ClubTickets,
@@ -663,6 +668,8 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                     Place::MySchedule => schedule.open.run(()),
                                     Place::Note(id) => inbox.pick.run(id),
                                     Place::TicketRules => all.ticket_rules.open.run(()),
+                                    Place::Meetings => meetings.open.run(()),
+                                    Place::Meeting(id) => meetings.open_one.run(id),
                                     Place::Tasks => tasks.open.run(()),
                                     Place::ClubTickets => tasks.open_club.run(()),
                                     Place::Task(id) => tasks.open_one.run(id),
@@ -714,6 +721,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                     (Place::Learning(workshop, Learn::Team(team)), None)
                 }
                 Opens::Ticket(id) => (Place::Task(id), None),
+                Opens::Meeting(id) => (Place::Meeting(id), None),
             }
         } else if let Some((kind, id)) = tasks.about.get() {
             let place = match kind.as_str() {

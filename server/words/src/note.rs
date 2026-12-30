@@ -85,6 +85,8 @@ pub enum Opens {
     Certificate(String),
     /// A task or ticket (P7.03).
     Ticket(String),
+    /// A meeting (P7.14).
+    Meeting(String),
     /// A part of a draft that is theirs to fill.
     Part {
         workshop: String,
@@ -324,6 +326,30 @@ pub fn said(lang: Lang, n: &Note) -> Said {
             };
             s.opens = n.text("task").map(Opens::Ticket);
         }
+        "meeting" if n.text("title").is_some() && meeting_words(n).is_some() => {
+            let title = n.text("title").unwrap_or_default();
+            let what = meeting_words(n).unwrap_or_default();
+            let who = s.from.clone().unwrap_or_else(|| tr("inbox-tkt-app"));
+            s.title = with(what, args([("name", who), ("title", title.clone())]));
+            // "Board meeting, Sun 14 Dec, 18:00, Club room".
+            let when = n.text("on_day").and_then(|d| Day::parse(&d));
+            let line: Vec<String> = [
+                (what == "inbox-mee-invited").then_some(title),
+                when.map(|d| d.short_with_weekday(lang)),
+                n.text("at"),
+                n.text("place"),
+            ]
+            .into_iter()
+            .flatten()
+            .collect();
+            if what != "inbox-mee-added" {
+                s.body = text(line.join(comma(lang)));
+            }
+            s.opens = n
+                .text("meeting")
+                .filter(|_| what != "inbox-mee-cancelled")
+                .map(Opens::Meeting);
+        }
         kind => {
             s.title = n.text("title").or(name).unwrap_or_default();
             s.body = n.body();
@@ -362,6 +388,17 @@ pub fn moment(lang: Lang, at: &str) -> Option<String> {
         day
     } else {
         format!("{day}{}{time}", comma(lang))
+    })
+}
+
+/// What happened to a meeting.
+fn meeting_words(n: &Note) -> Option<&'static str> {
+    Some(match n.text("what")?.as_str() {
+        "invited" => "inbox-mee-invited",
+        "moved" => "inbox-mee-moved",
+        "added" => "inbox-mee-added",
+        "cancelled" => "inbox-mee-cancelled",
+        _ => return None,
     })
 }
 

@@ -4932,3 +4932,109 @@ ff-intro = { $name }. { $n ->
 ff-skip = Passer
 ff-send = Envoyer
 ff-unsent = Pas envoyé. Réessaie, ou passe. Erreur { $code }
+
+# P7.14 Meetings
+mee-meetings = Réunions
+mee-upcoming = À venir
+mee-upcoming-n = À venir, { $n }
+mee-history = Historique
+mee-new = Nouvelle réunion
+mee-edit = Modifier la réunion
+mee-n-invited = { $n ->
+    [one] { $n } personne invitée
+   *[other] { $n } personnes invitées
+}
+mee-n = { $n ->
+    [one] { $n } réunion
+   *[other] { $n } réunions
+}
+mee-none = Aucune réunion à venir.
+mee-none-past = Aucune réunion pour l’instant.
+mee-choose = Choisis une réunion pour la lire ici.
+mee-loading = Chargement des réunions
+mee-error = Les réunions n’ont pas chargé
+mee-one-loading = Chargement de la réunion
+mee-one-error = La réunion n’a pas chargé
+mee-gone = Cette réunion n’est pas là
+mee-gone-body = Elle a été annulée, ou elle ne t’est pas ouverte.
+mee-gone-back = Retour aux réunions
+mee-search = Titre, personne ou mot d’un compte rendu
+mee-report-by = Compte rendu de { $name }
+mee-no-report = Pas encore de compte rendu
+mee-row-closed = Fermée à tous
+mee-csv = CSV
+mee-pdf = PDF
+mee-title = Titre
+mee-day = Jour
+mee-time = Heure
+mee-place = Lieu
+mee-people = Personnes
+mee-people-none = Personne pour l’instant
+mee-programme = Programme
+mee-invite = { $n ->
+    [one] Inviter { $n } personne
+   *[other] Inviter { $n } personnes
+}
+mee-invite-none = Inviter
+mee-save = Enregistrer
+mee-again = Inviter à nouveau
+mee-no-title = Écris un titre.
+mee-no-day = Choisis son jour.
+mee-no-time = Choisis son heure.
+mee-no-place = Écris où elle a lieu.
+mee-no-people = Choisis qui est invité.
+mee-not-sent = Les invitations ne sont pas parties. Ce que tu as écrit est gardé ; réessaie. Erreur { $code }
+mee-not-saved = Pas enregistré. Ce que tu as écrit est toujours là ; réessaie. Erreur { $code }
+mee-offline-form = Hors ligne. Ce que tu écris est gardé jusqu’à ton retour.
+mee-search-people = Nom, titre ou équipe
+mee-chosen = Choisis, { $n }
+mee-by-title = { $n ->
+    [one] { $n } personne, par titre
+   *[other] { $n } personnes, par titre
+}
+mee-remove = Retirer { $name }
+mee-titles = Titres et équipes
+mee-done = Terminé
+mee-when = Quand
+mee-where = Où
+mee-invited = Invités
+mee-came = Présents
+mee-came-of = { $n } sur { $of }
+mee-by = Par
+mee-added = Ajouté par { $name }
+mee-someone = quelqu’un
+mee-add = Y ajouter
+mee-write = Écrire le compte rendu
+mee-edit-report = Modifier le compte rendu
+mee-see = Qui peut la voir
+mee-see-invited = Les personnes invitées
+mee-see-board = Le bureau
+mee-see-members = Tous les membres
+mee-see-nobody = Personne
+mee-see-nobody-body = Gardée dans l’historique, fermée à tous, même aux personnes venues. Seuls toi et l’administrateur de l’app pouvez la rouvrir.
+mee-cancel = Annuler la réunion
+mee-cancel-ask = Annuler cette réunion ?
+mee-cancel-body = Toutes les personnes invitées sont prévenues, et ce qui y a été ajouté disparaît.
+mee-add-title = Ajouter à la réunion
+mee-text = Texte
+mee-text-body = Listes, tableaux et liens
+mee-picture = Image ou GIF
+mee-file = Fichier
+mee-not-added = Pas ajouté. Réessaie. Erreur { $code }
+mee-report = Compte rendu
+mee-said = Ce qui a été dit et décidé
+mee-who-came = Qui est venu
+mee-nobody-ticked = Personne de coché
+mee-no-words = Écris d’abord ce qui a été dit.
+mee-save-report = Enregistrer le compte rendu
+mee-report-not-saved = Le compte rendu n’est pas enregistré. Il est toujours là ; réessaie. Erreur { $code }
+mee-saved = { $n ->
+    [one] Compte rendu enregistré. La personne invitée peut le lire.
+   *[other] Compte rendu enregistré. Les { $n } personnes invitées peuvent le lire.
+}
+mee-written-by = Écrit par { $name }, { $when }
+mee-closed = Personne ne peut voir cette réunion. { $name } l’a fermée le { $day }.
+mee-closed-nobody = Personne ne peut voir cette réunion.
+mee-open-again = La rouvrir
+mee-no-pdf = Le PDF n’a pas été fait. Réessaie. Erreur { $code }
+inbox-open-meeting = Ouvrir la réunion

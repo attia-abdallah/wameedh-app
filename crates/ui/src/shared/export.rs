@@ -210,6 +210,12 @@ impl ExportForm {
         }
     }
 
+    /// Opens it on "pdf" or "csv", for a page with a button for each.
+    pub fn start_as(&self, file: &str) {
+        self.start(String::new());
+        self.file.set(file.into());
+    }
+
     /// Opens it with what the page searches: every row ticked, the parts as last time.
     pub fn start(&self, words: String) {
         self.words.set(words);

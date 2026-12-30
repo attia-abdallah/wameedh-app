@@ -30,6 +30,7 @@ pub mod limits;
 pub mod loans;
 pub mod logistics;
 pub mod media;
+pub mod meetings;
 pub mod messages;
 pub mod notify;
 pub mod papers;

@@ -47,6 +47,10 @@ inbox-tkt-offer = يعرض { $name } المساعدة في { $title }
 inbox-tkt-done = اكتمل: { $title }
 inbox-tkt-added = أضافك { $name } إلى { $title }
 inbox-tkt-app = وميض
+inbox-mee-invited = دعوة من { $name } إلى اجتماع
+inbox-mee-moved = تغيّر موعد { $title } أو مكانه
+inbox-mee-added = إضافة من { $name } إلى { $title }
+inbox-mee-cancelled = أُلغي { $title }
 
 ## Titles
 title-app-admin = مسؤول التطبيق

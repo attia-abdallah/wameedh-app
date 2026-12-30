@@ -79,6 +79,7 @@ fn opens_label(lang: Lang, o: &Opens) -> String {
         Opens::Team { .. } => "inbox-open-team",
         Opens::Certificate(_) => "inbox-open-certificate",
         Opens::Ticket(_) => "inbox-open-ticket",
+        Opens::Meeting(_) => "inbox-open-meeting",
         _ => "inbox-open-workshop",
     };
     t(lang, key, None)

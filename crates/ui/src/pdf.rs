@@ -746,9 +746,164 @@ pub async fn receipt_pages(all: &[Receipt]) -> Option<Vec<Vec<u8>>> {
     Some(pages)
 }
 
-/// Those pages as one PDF.
+/// Pages that stand, as one PDF.
 pub fn receipts(pages: &[Vec<u8>]) -> Vec<u8> {
     filled(pages, STANDS)
+}
+
+/// What a page of text is made of.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Para {
+    Head(String),
+    Small(String),
+    Text(String),
+    /// A paragraph all in bold.
+    Strong(String),
+    /// "1." or "\u{2022}", and what it says.
+    Item(String, String),
+    /// Cells; the first row is the heads.
+    Rows(Vec<Vec<String>>),
+}
+
+/// Something written, a meeting with its report (P7.14): the band, the facts, then the text.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Written {
+    pub title: String,
+    pub line: String,
+    pub facts: Vec<(String, String)>,
+    pub text: Vec<Para>,
+    pub rtl: bool,
+}
+
+/// Its pages, as pictures.
+pub async fn written_pages(w: &Written) -> Option<Vec<Vec<u8>>> {
+    /// One line on the page: where it goes, how it is written and what it says.
+    struct Line {
+        page: usize,
+        y: f64,
+        x: f64,
+        font: (u32, f64),
+        quiet: bool,
+        says: String,
+    }
+    const FACT: f64 = 96.0;
+    const MARK: f64 = 20.0;
+    let pen = pen(STANDS, w.rtl).await?;
+    let room = STANDS.0 - 2.0 * MARGIN;
+    let last = STANDS.1 - 42.0;
+    let mut lines: Vec<Line> = Vec::new();
+    let mut at = (0_usize, BAND + 24.0);
+    // A stretch of text from `x`, as many lines as it takes; the page turns when it is full.
+    let write = |lines: &mut Vec<Line>,
+                 at: &mut (usize, f64),
+                 mark: Option<&str>,
+                 (x, wide): (f64, f64),
+                 font: (u32, f64),
+                 quiet: bool,
+                 says: &str| {
+        pen.font(font.0, font.1);
+        for (k, l) in wrap(says, |l| pen.fits(l, wide)).into_iter().enumerate() {
+            if at.1 + tall(font.1) > last {
+                *at = (at.0 + 1, MARGIN);
+            }
+            let one = |x: f64, font, says: String| Line {
+                page: at.0,
+                y: at.1,
+                x,
+                font,
+                quiet,
+                says,
+            };
+            if let Some(m) = mark.filter(|_| k == 0) {
+                lines.push(one(MARGIN, font, m.to_string()));
+            }
+            lines.push(one(x, font, l));
+            at.1 += tall(font.1);
+        }
+    };
+    for (what, value) in &w.facts {
+        let (top, page) = (at.1, at.0);
+        write(&mut lines, &mut at, None, (MARGIN + FACT, room - FACT), (400, 11.0), false, value);
+        lines.push(Line {
+            page,
+            y: top,
+            x: MARGIN,
+            font: (400, 11.0),
+            quiet: true,
+            says: what.clone(),
+        });
+        at.1 += 4.0;
+    }
+    for p in &w.text {
+        let whole = (MARGIN, room);
+        match p {
+            Para::Head(s) => {
+                at.1 += 14.0;
+                // Never the last line of a page.
+                if at.1 + 60.0 > last {
+                    at = (at.0 + 1, MARGIN);
+                }
+                write(&mut lines, &mut at, None, whole, (600, 14.0), false, s);
+                at.1 += 4.0;
+            }
+            Para::Small(s) => {
+                write(&mut lines, &mut at, None, whole, (400, 9.0), true, s);
+                at.1 += 6.0;
+            }
+            Para::Text(s) => {
+                write(&mut lines, &mut at, None, whole, (400, 11.0), false, s);
+                at.1 += 6.0;
+            }
+            Para::Strong(s) => {
+                write(&mut lines, &mut at, None, whole, (600, 11.0), false, s);
+                at.1 += 6.0;
+            }
+            Para::Item(mark, s) => {
+                let to = (MARGIN + MARK, room - MARK);
+                write(&mut lines, &mut at, Some(mark), to, (400, 11.0), false, s);
+                at.1 += 4.0;
+            }
+            Para::Rows(rows) => {
+                let wide = room / rows.first().map_or(1, Vec::len).max(1) as f64;
+                for (k, row) in rows.iter().enumerate() {
+                    let font = (if k == 0 { 600 } else { 400 }, 10.0);
+                    pen.font(font.0, font.1);
+                    let deep = row
+                        .iter()
+                        .map(|c| wrap(c, |l| pen.fits(l, wide - GAP)).len())
+                        .max()
+                        .unwrap_or(1) as f64;
+                    if at.1 + deep * tall(font.1) > last {
+                        at = (at.0 + 1, MARGIN);
+                    }
+                    let start = at;
+                    for (c, cell) in row.iter().enumerate() {
+                        let mut here = start;
+                        let to = (MARGIN + c as f64 * wide, wide - GAP);
+                        write(&mut lines, &mut here, None, to, font, false, cell);
+                    }
+                    at = (start.0, start.1 + deep * tall(font.1) + 6.0);
+                }
+                at.1 += 4.0;
+            }
+        }
+    }
+    let total = at.0.max(lines.iter().map(|l| l.page).max().unwrap_or(0)) + 1;
+    let mut pages = Vec::new();
+    for page in 0..total {
+        pen.blank();
+        if page == 0 {
+            band(&pen, &w.title, &w.line).await?;
+        }
+        for l in lines.iter().filter(|l| l.page == page) {
+            pen.font(l.font.0, l.font.1);
+            pen.colour(if l.quiet { &pen.copy } else { &pen.ink });
+            pen.text(&l.says, l.x, l.y + stand(l.font.1));
+        }
+        foot(&pen, page + 1, total);
+        pages.push(pen.jpeg()?);
+    }
+    Some(pages)
 }
 
 /// How many pixels a JPEG is across and down, and how many colours it has.

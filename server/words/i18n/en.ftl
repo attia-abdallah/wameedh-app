@@ -45,6 +45,10 @@ inbox-tkt-offer = { $name } offers to help on { $title }
 inbox-tkt-done = { $title } is done
 inbox-tkt-added = { $name } added you to { $title }
 inbox-tkt-app = Wameedh
+inbox-mee-invited = { $name } invited you to a meeting
+inbox-mee-moved = { $title } was moved
+inbox-mee-added = { $name } added to { $title }
+inbox-mee-cancelled = { $title } is cancelled
 
 ## Titles
 title-app-admin = App admin

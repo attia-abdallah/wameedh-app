@@ -5016,3 +5016,119 @@ ff-intro = { $name }. { $n ->
 ff-skip = تخطَّ
 ff-send = أرسل
 ff-unsent = لم تُرسل. حاول مجددًا، أو تخطَّ. الخطأ { $code }
+
+# P7.14 Meetings
+mee-meetings = الاجتماعات
+mee-upcoming = القادمة
+mee-upcoming-n = القادمة، { $n }
+mee-history = السجل
+mee-new = اجتماع جديد
+mee-edit = عدّل الاجتماع
+mee-n-invited = { $n ->
+    [one] مدعو واحد
+    [two] مدعوان
+    [few] { $n } مدعوين
+   *[other] { $n } مدعوًا
+}
+mee-n = { $n ->
+    [one] اجتماع واحد
+    [two] اجتماعان
+    [few] { $n } اجتماعات
+   *[other] { $n } اجتماعًا
+}
+mee-none = لا اجتماعات قادمة.
+mee-none-past = لا اجتماعات بعد.
+mee-choose = اختر اجتماعًا لتقرأه هنا.
+mee-loading = جارٍ تحميل الاجتماعات
+mee-error = لم تُحمَّل الاجتماعات
+mee-one-loading = جارٍ تحميل الاجتماع
+mee-one-error = لم يُحمَّل الاجتماع
+mee-gone = هذا الاجتماع غير موجود
+mee-gone-body = أُلغي، أو ليس مفتوحًا لك.
+mee-gone-back = عد إلى الاجتماعات
+mee-search = عنوان أو شخص أو كلمة في محضر
+mee-report-by = محضر { $name }
+mee-no-report = لا محضر بعد
+mee-row-closed = مغلق أمام الجميع
+mee-csv = CSV
+mee-pdf = PDF
+mee-title = العنوان
+mee-day = اليوم
+mee-time = الوقت
+mee-place = المكان
+mee-people = الأشخاص
+mee-people-none = لا أحد بعد
+mee-programme = البرنامج
+mee-invite = { $n ->
+    [one] ادعُ شخصًا واحدًا
+    [two] ادعُ شخصين
+    [few] ادعُ { $n } أشخاص
+   *[other] ادعُ { $n } شخصًا
+}
+mee-invite-none = ادعُ
+mee-save = احفظ
+mee-again = ادعُ مجددًا
+mee-no-title = اكتب عنوانًا.
+mee-no-day = اختر يومه.
+mee-no-time = اختر وقته.
+mee-no-place = اكتب أين يُعقد.
+mee-no-people = اختر المدعوين.
+mee-not-sent = لم تُرسل الدعوات. ما كتبته محفوظ؛ حاول مجددًا. الخطأ { $code }
+mee-not-saved = لم يُحفظ. ما كتبته ما زال هنا؛ حاول مجددًا. الخطأ { $code }
+mee-offline-form = دون اتصال. ما تكتبه محفوظ حتى تعود.
+mee-search-people = اسم أو منصب أو فريق
+mee-chosen = المختارون، { $n }
+mee-by-title = { $n ->
+    [one] شخص واحد، حسب المنصب
+    [two] شخصان، حسب المنصب
+    [few] { $n } أشخاص، حسب المنصب
+   *[other] { $n } شخصًا، حسب المنصب
+}
+mee-remove = أزل { $name }
+mee-titles = المناصب والفرق
+mee-done = تم
+mee-when = متى
+mee-where = أين
+mee-invited = المدعوون
+mee-came = الحاضرون
+mee-came-of = { $n } من { $of }
+mee-by = من
+mee-added = إضافة من { $name }
+mee-someone = أحدهم
+mee-add = أضف إليه
+mee-write = اكتب المحضر
+mee-edit-report = عدّل المحضر
+mee-see = من يمكنه رؤيته
+mee-see-invited = المدعوون
+mee-see-board = المكتب
+mee-see-members = كل الأعضاء
+mee-see-nobody = لا أحد
+mee-see-nobody-body = يبقى في السجل مغلقًا أمام الجميع، حتى من حضروا. لا يفتحه مجددًا إلا أنت أو مدير التطبيق.
+mee-cancel = ألغِ الاجتماع
+mee-cancel-ask = إلغاء هذا الاجتماع؟
+mee-cancel-body = يُبلَّغ كل المدعوين، ويُحذف ما أُضيف إليه.
+mee-add-title = أضف إلى الاجتماع
+mee-text = نص
+mee-text-body = قوائم وجداول وروابط
+mee-picture = صورة أو GIF
+mee-file = ملف
+mee-not-added = لم يُضف. حاول مجددًا. الخطأ { $code }
+mee-report = المحضر
+mee-said = ما قيل وما تقرّر
+mee-who-came = من حضر
+mee-nobody-ticked = لم يُؤشَّر على أحد بعد
+mee-no-words = اكتب أولًا ما قيل.
+mee-save-report = احفظ المحضر
+mee-report-not-saved = لم يُحفظ المحضر. ما زال هنا؛ حاول مجددًا. الخطأ { $code }
+mee-saved = { $n ->
+    [one] حُفظ المحضر. يمكن للمدعو قراءته.
+    [two] حُفظ المحضر. يمكن للمدعوَّين قراءته.
+    [few] حُفظ المحضر. يمكن للمدعوين الـ{ $n } قراءته.
+   *[other] حُفظ المحضر. يمكن للمدعوين الـ{ $n } قراءته.
+}
+mee-written-by = كتبه { $name }، { $when }
+mee-closed = لا أحد يمكنه رؤية هذا الاجتماع. أغلقه { $name } يوم { $day }.
+mee-closed-nobody = لا أحد يمكنه رؤية هذا الاجتماع.
+mee-open-again = افتحه مجددًا
+mee-no-pdf = لم يُنشأ ملف PDF. حاول مجددًا. الخطأ { $code }
+inbox-open-meeting = افتح الاجتماع
