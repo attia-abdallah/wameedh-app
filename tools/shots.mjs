@@ -130,7 +130,7 @@ const SQUEEZED = `(() => { const found = [];
   const words = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n; (n = words.nextNode()); ) {
     if (!n.parentElement.getClientRects().length || n.parentElement.offsetWidth <= 1 || n.parentElement.closest('script, style, svg, textarea, .code')) continue;
-    for (const w of n.data.matchAll(/[A-Za-z\\u00C0-\\u024F\\u0621-\\u064A]{3,14}/g)) {
+    for (const w of n.data.matchAll(/[A-Za-z\\u00C0-\\u024F\\u0621-\\u064A]{3,14}|\\b[A-Z]-\\d{3}\\b/g)) {
       const r = document.createRange(); r.setStart(n, w.index); r.setEnd(n, w.index + w[0].length);
       const tops = [...r.getClientRects()].filter((b) => b.width > 0.5).map((b) => b.top);
       if (tops.length > 1 && Math.max(...tops) - Math.min(...tops) > 8) found.push('a word broken in two: ' + w[0]);

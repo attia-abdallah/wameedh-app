@@ -728,7 +728,10 @@ mod tests {
         );
         assert_eq!(
             said(Lang::En, Answer::default(), false),
-            ("Not a Wameedh member QR".into(), "Error Q-400".into())
+            (
+                "Not a Wameedh member QR".into(),
+                "Error Q-\u{2060}400".into()
+            )
         );
     }
 

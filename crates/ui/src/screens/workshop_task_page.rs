@@ -556,7 +556,7 @@ mod tests {
         assert_eq!(bare(&so_far(Lang::En, 80_000, 50)), "40 of 80 KB");
         assert_eq!(
             bare(&over(Lang::En, "recording.mp4", 100_000_000)),
-            "recording.mp4 is over 100 MB. Share a Drive link instead. Error F-413"
+            "recording.mp4 is over 100 MB. Share a Drive link instead. Error F-\u{2060}413"
         );
     }
 }

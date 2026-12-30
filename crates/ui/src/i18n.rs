@@ -48,21 +48,21 @@ pub fn t(lang: Lang, id: &str, args: Option<&FluentArgs>) -> String {
 /// An error code stays on one line: "D-503" never ends a line at its hyphen. The word
 /// joiner after the hyphen has no width.
 fn whole_code(text: String) -> String {
-    let codes: Vec<String> = text
-        .split('\u{2068}')
-        .filter_map(|part| part.split('\u{2069}').next())
-        .filter(|code| {
-            let b = code.as_bytes();
-            b.len() == 5
-                && b[0].is_ascii_uppercase()
-                && b[1] == b'-'
-                && b[2..].iter().all(u8::is_ascii_digit)
+    let b = text.as_bytes();
+    let hyphens: Vec<usize> = (1..b.len().saturating_sub(3))
+        .filter(|&i| {
+            b[i] == b'-'
+                && b[i - 1].is_ascii_uppercase()
+                && b[i + 1..i + 4].iter().all(u8::is_ascii_digit)
+                && (i < 2 || !b[i - 2].is_ascii_alphanumeric())
+                && b.get(i + 4).is_none_or(|c| !c.is_ascii_alphanumeric())
         })
-        .map(str::to_string)
         .collect();
-    codes.iter().fold(text, |text, code| {
-        text.replace(code.as_str(), &code.replace('-', "-\u{2060}"))
-    })
+    let mut text = text;
+    for i in hyphens.into_iter().rev() {
+        text.insert(i + 1, '\u{2060}');
+    }
+    text
 }
 
 /// The parts of a line, a full stop between them: one, even after a day that has its own.
@@ -95,6 +95,10 @@ mod tests {
         assert_eq!(
             whole_code("Error \u{2068}D-503\u{2069}".into()),
             "Error \u{2068}D-\u{2060}503\u{2069}"
+        );
+        assert_eq!(
+            whole_code("Try again. Error A-429".into()),
+            "Try again. Error A-\u{2060}429"
         );
         // A member's or a certificate's code is copied and typed: it stays as it is.
         let code = "\u{2068}W-2026-0142\u{2069}, \u{2068}W-0142\u{2069}";

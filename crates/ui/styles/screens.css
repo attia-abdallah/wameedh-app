@@ -1204,6 +1204,8 @@ button.handover-body { cursor: pointer; }
 /* P0.44 Upload a font file (724:159240): two groups of ticks in the dialog, a 14 label
    over 48 rows, the box then the name; the error line under them. */
 .fonts-up { display: flex; flex-direction: column; gap: var(--space-16); }
+/* What is missing stays in view above the buttons, however far the list scrolls. */
+.fonts-up .form-message-error { position: sticky; inset-block-end: 0; }
 .fonts-up-label { color: var(--muted); margin: 0; }
 .fonts-tick { border-block-start: 0; padding: 0; gap: var(--space-4); min-block-size: 48px; color: var(--ink); }
 .fonts-tick .check { inline-size: 48px; block-size: 48px; flex: none; }

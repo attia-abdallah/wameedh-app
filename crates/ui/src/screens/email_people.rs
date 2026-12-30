@@ -659,7 +659,7 @@ mod tests {
         };
         assert_eq!(
             left(Lang::En, &e).map(plain).as_deref(),
-            Some("2 emails weren’t sent. Error N-500")
+            Some("2 emails weren’t sent. Error N-\u{2060}500")
         );
     }
 }
