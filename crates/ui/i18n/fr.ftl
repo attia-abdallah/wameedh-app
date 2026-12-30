@@ -5058,10 +5058,10 @@ ina-never-checked = Jamais pointé
 ina-task = Dernière tâche { $day }
 ina-no-task = Aucune tâche terminée
 ina-remove = Retirer leurs titres
-ina-remove-one = Retirer des titres à { $name } ?
+ina-remove-one = Retirer les titres de { $name } ?
 ina-remove-n = { $n ->
-    [one] Retirer des titres à { $n } personne ?
-   *[other] Retirer des titres à { $n } personnes ?
+    [one] Retirer les titres de { $n } personne ?
+   *[other] Retirer les titres de { $n } personnes ?
 }
 ina-remove-body = Leurs pouvoirs partent avec les titres. Certificats, étoiles et historique restent. Ils peuvent les récupérer depuis Revenus.
 ina-then = Ensuite : { $titles }

@@ -153,7 +153,7 @@ pub fn PersonAttendance(
         };
         let inside = view! {
             <span class="pat-text">
-                <span class="t-body" dir="auto">{session_name(lang, &c)}</span>
+                <span class="t-body">{session_name(lang, &c)}</span>
                 <span class=line_class>{gender.with(|g| how(lang, &c, g.as_deref()))}</span>
             </span>
             <span class="pat-day t-caption">{day(lang, &c.day, this_year)}</span>
@@ -269,7 +269,7 @@ pub fn PersonAttendance(
                 <Button label=tr("plog-save") busy=form.busy disabled=offline
                     on_click=Callback::new(move |()| if let Some(f) = form.written() { on_fix.run(f) }) />
             }.into_any())>
-            <ChoiceGroup label=tr("person-tab-attendance") options=choices value=form.status />
+            <div class="choice-bare"><ChoiceGroup label=tr("person-tab-attendance") options=choices value=form.status /></div>
             {move || form.status.with(|s| s == "justified").then(|| view! { <TextField label=tr("pat-why") value=form.why autocomplete="off" /> })}
             {move || form.failed.get().map(|code| view! {
                 <p class="form-message form-message-error t-label-regular" role="alert">
