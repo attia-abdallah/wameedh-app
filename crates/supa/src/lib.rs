@@ -13,6 +13,7 @@ pub mod auth;
 pub mod availability;
 pub mod card;
 pub mod certificates;
+pub mod check_pages;
 pub mod coming;
 pub mod components;
 pub mod contacts;

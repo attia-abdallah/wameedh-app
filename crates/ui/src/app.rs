@@ -14,6 +14,7 @@ mod applications;
 mod audit;
 mod certificate_one;
 mod certificates;
+mod check_setup;
 mod checks;
 mod club;
 mod coming;

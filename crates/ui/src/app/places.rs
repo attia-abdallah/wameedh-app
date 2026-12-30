@@ -232,7 +232,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                         .or_else(|| {
                             let o = all.certificate_one.open.get()?;
                             o.workshop.as_ref()?;
-                            Some(Place::OneCertificate(o.workshop, o.id, o.fit))
+                            Some(Place::OneCertificate(o.workshop, o.id, o.change))
                         })
                         .or_else(|| confirming.open.get().map(Place::Certificates))
                         .or_else(|| messages.open.get().map(Place::Message))
@@ -280,7 +280,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                     "certificates" => match certificates.open.get() {
                         _ if all.certificate_one.open.with(Option::is_some) => {
                             let o = all.certificate_one.open.get()?;
-                            Place::OneCertificate(None, o.id, o.fit)
+                            Place::OneCertificate(None, o.id, o.change)
                         }
                         Some(About::Design(id)) => Place::Design(id),
                         Some(About::Standard) => Place::StandardDesign,
@@ -621,7 +621,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                         managed.open_for.run(Some((id.clone(), String::new())));
                                         confirming.open_for.run(Some(id));
                                     }
-                                    Place::OneCertificate(w, id, fit) => {
+                                    Place::OneCertificate(w, id, change) => {
                                         if let Some(w) = &w {
                                             let named = (w.clone(), String::new());
                                             managed.open_for.run(Some(named));
@@ -629,7 +629,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                         }
                                         all.certificate_one.open_for.run(Some(One {
                                             id,
-                                            fit,
+                                            change,
                                             workshop: w,
                                         }));
                                     }

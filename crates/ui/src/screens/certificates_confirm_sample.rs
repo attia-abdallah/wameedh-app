@@ -165,6 +165,7 @@ pub fn person_acts() -> PersonActs {
         on_picture: Callback::new(|_| ()),
         on_fit: Callback::new(|_| ()),
         on_edit: Callback::new(|_| ()),
+        on_check: Callback::new(|_| ()),
     }
 }
 

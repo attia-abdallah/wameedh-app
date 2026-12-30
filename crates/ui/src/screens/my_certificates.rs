@@ -185,11 +185,16 @@ pub fn MyCertificates(
             </div>
         }
     };
-    let shows = move || {
+    let shows = move |c: &MyCertificate| {
+        let what = if c.project {
+            "mc-shows-project"
+        } else {
+            "mc-shows-what"
+        };
         view! {
             <div class="mc-shows">
                 <p class="t-label-regular">{tr("mc-shows")}</p>
-                <p class="t-body">{tr("mc-shows-what")}</p>
+                <p class="t-body">{tr(what)}</p>
             </div>
         }
     };
@@ -274,7 +279,7 @@ pub fn MyCertificates(
                                     <h1 class="t-large-title" dir="auto">{c.now.about.clone()}</h1>
                                     {notes(&c)}
                                     {paper(&c)}
-                                    {shows()}
+                                    {shows(&c)}
                                     <div class="ct-form-bar apl-bar">{buttons(&c)}</div>
                                 </div>
                             }
@@ -317,7 +322,7 @@ pub fn MyCertificates(
                                 {notes(&c)}
                                 {paper(&c)}
                                 <div class="apl-actions">{buttons(&c)}</div>
-                                {shows()}
+                                {shows(&c)}
                             </div>
                         </Inspector>
                     }.into_any())
@@ -357,6 +362,7 @@ pub fn MyCertificatesPreview(state: String) -> impl IntoView {
         on: "2026-12-14".into(),
         updated: None,
         new: false,
+        project: false,
     };
     let mut all = vec![
         one("c1", "W-2026-0142", "Embedded Systems", "2026-12"),

@@ -27,6 +27,8 @@ pub mod certificates_confirm;
 pub mod certificates_confirm_sample;
 pub mod check_in;
 pub mod check_page;
+pub mod check_parts;
+pub mod check_setup;
 pub mod close_account;
 pub mod coming;
 pub mod complete_profile;

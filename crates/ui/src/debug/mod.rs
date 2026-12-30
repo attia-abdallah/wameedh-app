@@ -278,7 +278,11 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
             view! { <crate::screens::my_certificates::MyCertificatesPreview state=state /> },
         );
     }
-    // address: #check-{full,owndesign,ask,unknown,withdrawn,loading,error}[-ar|-fr][-day][-phone] | P4.07 The check page | Figma's certificate (104:4623, 113:17699) | lang day phone
+    // address: #ckp-{all,allsaved,one,own,saving,saved,notsaved,wrongrepo,sending,readonly,offline,loading,error}[-ar|-fr][-day][-phone] | P4.08 What the check page shows | Figma's Sara (120:20759, 120:20833, 120:20900) | lang day phone
+    if let Some(state) = asked.state("#ckp-", "one") {
+        return shown(view! { <crate::screens::check_setup::Preview state=state /> });
+    }
+    // address: #check-{full,project,onitsown,owndesign,ask,unknown,withdrawn,loading,error}[-ar|-fr][-day][-phone] | P4.07 The check page | Figma's certificate (104:4623, 113:17699) | lang day phone
     if let Some(state) = asked.state("#check-", "full") {
         return shown(view! { <crate::screens::check_page::CheckPreview state=state /> });
     }

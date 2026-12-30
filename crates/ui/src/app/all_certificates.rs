@@ -5,6 +5,7 @@ use super::certificate_one::{self, One};
 use super::certificates::{About, Dresser};
 use super::given::Work;
 use super::{Nav, Screen, certificates, confirming, managed};
+use crate::addresses::Change;
 use crate::screens::certificates_all::{Acts, AllLook, CertificatesAll};
 use crate::screens::certificates_confirm::Told;
 use crate::screens::shell::{TabId, Tool};
@@ -126,11 +127,11 @@ pub fn start(
         reread: Callback::new(move |()| load()),
         turn,
     };
-    let edit = move |id: String, fit: bool| {
+    let edit = move |id: String, change: Change| {
         look.look.quiet();
         one.open_for.run(Some(One {
             id,
-            fit,
+            change,
             workshop: None,
         }));
     };
@@ -210,8 +211,9 @@ pub fn start(
     });
     let acts = Acts {
         person: work.person(
-            Callback::new(move |id| edit(id, true)),
-            Callback::new(move |id| edit(id, false)),
+            Callback::new(move |id| edit(id, Change::Name)),
+            Callback::new(move |id| edit(id, Change::Everything)),
+            Callback::new(move |id| edit(id, Change::CheckPage)),
         ),
         on_withdraw: work.withdraw(),
         on_create,

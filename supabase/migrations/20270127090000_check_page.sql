@@ -397,6 +397,18 @@ end;
 $$;
 comment on function public.check_page_files_unused(uuid, uuid, uuid[], boolean) is 'P4.08: files that go to the Drive''s trash; the server asks.';
 
+-- My certificates say when the check page shows a project.
+do $do$
+declare
+  was text := pg_get_functiondef('public.my_certificates()'::regprocedure);
+  now_is text := replace(was, '''new'', case', '''project'', case when app.check_page(c) ? ''project'' then true end,
+             ''new'', case');
+begin
+  if now_is = was then raise exception 'my_certificates isn''t as expected'; end if;
+  execute now_is;
+end;
+$do$;
+
 do $do$
 declare
   f regprocedure;

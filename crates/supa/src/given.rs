@@ -11,6 +11,7 @@ use wameedh_core::ErrorCode;
 use crate::Supa;
 use crate::auth::Session;
 use crate::certificates::{Design, Font, ForWorkshop, Layout};
+use crate::check_pages::CheckParts;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -268,6 +269,8 @@ pub struct MyCertificate {
     pub updated: Option<String>,
     /// Not revealed yet (P4.05).
     pub new: bool,
+    /// Its check page shows a project too (P4.08).
+    pub project: bool,
 }
 
 /// What the check page says of a code (P4.07).
@@ -285,6 +288,8 @@ pub struct Checked {
     pub president: Option<String>,
     /// On the club's own page, so it can be drawn without a file.
     pub plain: bool,
+    /// What the admins chose to show under it.
+    pub page: CheckParts,
 }
 
 impl Supa {

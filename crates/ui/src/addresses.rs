@@ -54,6 +54,33 @@ impl Learn {
     }
 }
 
+/// What of one certificate is changed: its name (P4.03), everything on it (P4.09), or what its
+/// check page shows (P4.08).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Change {
+    Name,
+    Everything,
+    CheckPage,
+}
+
+impl Change {
+    fn of(word: &str) -> Self {
+        match word {
+            "name" => Self::Name,
+            "check-page" => Self::CheckPage,
+            _ => Self::Everything,
+        }
+    }
+
+    fn word(self) -> &'static str {
+        match self {
+            Self::Name => "name",
+            Self::Everything => "edit",
+            Self::CheckPage => "check-page",
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Place {
     /// A sidebar section or a tab, by its key: "workshops", "me", "media"…
@@ -128,7 +155,7 @@ pub enum Place {
     Designs,
     /// One certificate changed alone: from its workshop's or from the list of all, and
     /// whether only its name is (P4.03, else P4.09).
-    OneCertificate(Option<String>, String, bool),
+    OneCertificate(Option<String>, String, Change),
     /// What the club has for projects, for members; and where the list is changed.
     Components,
     ComponentsManage,
@@ -238,10 +265,10 @@ impl Place {
                 w,
                 "certificates",
                 c,
-                how @ ("name" | "edit"),
-            ] => Place::OneCertificate(Some(id(w)?), id(c)?, *how == "name"),
-            ["certificates", c, how @ ("name" | "edit")] => {
-                Place::OneCertificate(None, id(c)?, *how == "name")
+                how @ ("name" | "edit" | "check-page"),
+            ] => Place::OneCertificate(Some(id(w)?), id(c)?, Change::of(how)),
+            ["certificates", c, how @ ("name" | "edit" | "check-page")] => {
+                Place::OneCertificate(None, id(c)?, Change::of(how))
             }
             ["certificates", "designs"] => Place::Designs,
             ["certificates", "standard"] => Place::StandardDesign,
@@ -315,8 +342,8 @@ impl Place {
             Place::CertificateDesign(id) => format!("/workshop-management/{id}/certificate"),
             Place::Certificates(id) => format!("/workshop-management/{id}/certificates"),
             Place::Design(id) => format!("/certificates/{id}"),
-            Place::OneCertificate(w, c, fit) => {
-                let how = if *fit { "name" } else { "edit" };
+            Place::OneCertificate(w, c, how) => {
+                let how = how.word();
                 match w {
                     Some(w) => format!("/workshop-management/{w}/certificates/{c}/{how}"),
                     None => format!("/certificates/{c}/{how}"),
@@ -500,8 +527,10 @@ mod tests {
             Place::EmailPeople(id()),
             Place::CertificateDesign(id()),
             Place::Certificates(id()),
-            Place::OneCertificate(Some(id()), id(), true),
-            Place::OneCertificate(None, id(), false),
+            Place::OneCertificate(Some(id()), id(), Change::Name),
+            Place::OneCertificate(Some(id()), id(), Change::CheckPage),
+            Place::OneCertificate(None, id(), Change::Everything),
+            Place::OneCertificate(None, id(), Change::CheckPage),
             Place::Designs,
             Place::Design(id()),
             Place::StandardDesign,

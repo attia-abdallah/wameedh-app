@@ -1,8 +1,10 @@
-//! One person's certificate, changed alone (P4.03 Fit the name, P4.09 Edit this certificate):
+//! One person's certificate, changed alone (P4.03 Fit the name, P4.09 Edit this certificate,
+//! and P4.08's page, `check_setup`):
 //! reading it with its page, saving it, and a picture sent for it.
 
 use super::certificates::{Dresser, picture_zone, send_part};
-use super::{Nav, Screen};
+use super::{Nav, Screen, check_setup};
+use crate::addresses::Change;
 use crate::screens::certificate_one::{self as page, Acts, CertificateOne};
 use crate::shared::load::Load;
 use leptos::prelude::*;
@@ -13,8 +15,7 @@ use wameedh_supa::certificates::Sent;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct One {
     pub id: String,
-    /// Only its name.
-    pub fit: bool,
+    pub change: Change,
     /// From its workshop's certificates; else from the list of all.
     pub workshop: Option<String>,
 }
@@ -43,7 +44,8 @@ pub fn start(nav: Nav) -> Section {
     let turn = StoredValue::new(0_u32);
 
     let load = move || {
-        let Some(at) = open.get_untracked() else {
+        let at = open.get_untracked();
+        let Some(at) = at.filter(|o| o.change != Change::CheckPage) else {
             return;
         };
         turn.update_value(|t| *t += 1);
@@ -198,11 +200,19 @@ pub fn start(nav: Nav) -> Section {
     };
     let may_image =
         Signal::derive(move || account.powers.with(|p| p.get("certificate_designs").edit));
-    let fit = Memo::new(move |_| open.with(|o| o.as_ref().is_some_and(|o| o.fit)));
+    let fit =
+        Memo::new(move |_| open.with(|o| o.as_ref().is_some_and(|o| o.change == Change::Name)));
+    let checks = check_setup::start(nav, open, Callback::new(move |()| open_for.run(None)));
+    let checking =
+        Memo::new(move |_| open.with(|o| o.as_ref().map(|o| o.change) == Some(Change::CheckPage)));
     let screen = Screen::new(move |phone| {
         view! {
-            {move || view! {
-                <CertificateOne one=one acts=acts fit=fit.get() offline=offline may_image=may_image phone=phone />
+            {move || if checking.get() {
+                checks.run(phone)
+            } else {
+                view! {
+                    <CertificateOne one=one acts=acts fit=fit.get() offline=offline may_image=may_image phone=phone />
+                }.into_any()
             }}
         }
         .into_any()

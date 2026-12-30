@@ -749,7 +749,7 @@ pub fn CertificatesConfirm(
                         {person.what(&c)}
                         {person.paper(&c)}
                         {person.given(&c, may_edit.get(), withdraws.get())}
-                        <div class="apl-actions cc-first">{person.change_buttons(&c, may_edit.get())}{person.pdf_button(&c)}</div>
+                        <div class="apl-actions cc-first">{person.change_buttons(&c, may_edit.get())}{person.check_button(&c)}{person.pdf_button(&c)}</div>
                         {about(&c)}
                         <div class="apl-actions">{person.decisions(&c, may_edit.get())}</div>
                     </div>

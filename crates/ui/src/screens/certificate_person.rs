@@ -28,6 +28,8 @@ pub struct PersonActs {
     /// P4.03 and P4.09.
     pub on_fit: Callback<String>,
     pub on_edit: Callback<String>,
+    /// P4.08 What the check page shows.
+    pub on_check: Callback<String>,
 }
 
 /// Who made it, whether its name is the profile's, and what was decided.
@@ -142,6 +144,17 @@ impl Beside {
         }
     }
 
+    /// What its check page shows: whoever looks at certificates may read it.
+    pub fn check_button(self, c: &Certificate) -> Option<impl IntoView + use<>> {
+        let id = StoredValue::new(c.id.clone());
+        (c.state != Standing::Withdrawn).then(|| {
+            view! {
+                <Button label=self.tr("ckp-title") kind=ButtonKind::Quiet disabled=self.offline
+                    on_click=Callback::new(move |()| self.acts.on_check.run(id.get_value())) />
+            }
+        })
+    }
+
     /// The ways to change it, on a PC.
     pub fn change_buttons(self, c: &Certificate, may_edit: bool) -> Option<impl IntoView + use<>> {
         let id = StoredValue::new(c.id.clone());
@@ -165,6 +178,8 @@ impl Beside {
                         on_click=Callback::new(move |()| self.acts.on_fit.run(id.get_value())) />
                     <ListRow title=self.tr("ce-edit") end=RowEnd::Chevron
                         on_click=Callback::new(move |()| self.acts.on_edit.run(id.get_value())) />
+                    <ListRow title=self.tr("ckp-title") end=RowEnd::Chevron
+                        on_click=Callback::new(move |()| self.acts.on_check.run(id.get_value())) />
                 </ListCard>
             }
         })

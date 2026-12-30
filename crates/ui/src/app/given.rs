@@ -46,7 +46,12 @@ pub(super) struct Work {
 }
 
 impl Work {
-    pub fn person(self, on_fit: Callback<String>, on_edit: Callback<String>) -> PersonActs {
+    pub fn person(
+        self,
+        on_fit: Callback<String>,
+        on_edit: Callback<String>,
+        on_check: Callback<String>,
+    ) -> PersonActs {
         PersonActs {
             on_decide: self.decide(),
             on_again: self.again(),
@@ -54,6 +59,7 @@ impl Work {
             on_picture: self.picture(),
             on_fit,
             on_edit,
+            on_check,
         }
     }
 

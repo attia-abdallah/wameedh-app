@@ -6,8 +6,10 @@ use leptos::prelude::*;
 use wameedh_core::ErrorCode;
 use wameedh_supa::given::{Checked, Shown};
 
+use super::certificate_design::said;
 use super::certificate_paper::CertificatePaper;
 use super::certificate_person::facts;
+use super::check_parts::{CheckPartsView, first_name};
 use super::my_certificates::month;
 use crate::app::Ui;
 use crate::controls::{Button, Lockup, SkeletonRow, TextField};
@@ -125,9 +127,32 @@ pub fn CheckPage(
     };
     let found = move |c: Checked| {
         let lang = ui.lang.get();
+        let of_event = c.role != "special" && !c.about.is_empty();
+        let name = if of_event
+            && c.page
+                .project
+                .as_ref()
+                .is_some_and(|_| c.role == "attendee")
+        {
+            said(lang, "ckp-their-project", &[("name", first_name(&c.name))])
+        } else {
+            c.about.clone()
+        };
+        let wide = !c.page.is_empty();
+        let more = wide.then(|| view! {
+            <div class="chk-more"><CheckPartsView parts=c.page.clone() project=name code=Some(c.code.clone()) /></div>
+        });
         let rows = [
             ("cc-student-id", c.student_id.clone().unwrap_or_default()),
-            ("chk-workshop", c.about.clone()),
+            // One for no event is called by what it is for, over its parts.
+            (
+                "chk-workshop",
+                if of_event || !wide {
+                    c.about.clone()
+                } else {
+                    String::new()
+                },
+            ),
             ("chk-issued", month(lang, &c.month)),
         ];
         let rows = rows
@@ -155,11 +180,14 @@ pub fn CheckPage(
             }
         });
         view! {
-            <div class="chk-found">
+            <div class="chk-found" class:chk-wide=wide>
+                <div class="chk-first">
                 <p class="chk-from t-label"><IconView icon=Icon::Check size=20 /><span>{with_code("chk-from", &c.code)}</span></p>
                 <h1 class="chk-name t-large-title" dir="auto">{c.name.clone()}</h1>
-                {facts(rows)}
-                {paper}
+                    {facts(rows)}
+                    {paper}
+                </div>
+                {more}
             </div>
         }
     };
@@ -194,6 +222,46 @@ pub fn CheckPage(
     }
 }
 
+#[cfg(debug_assertions)]
+fn sample_page(state: &str) -> wameedh_supa::check_pages::CheckParts {
+    use wameedh_supa::check_pages::{CheckParts, Project, ShownFile};
+    use wameedh_supa::session_content::Attached;
+    let file = |name: &str, size: u64, theirs: bool| ShownFile {
+        of: Attached {
+            file: Some("f".into()),
+            name: Some(name.into()),
+            size: Some(size),
+            ..Attached::default()
+        },
+        theirs,
+    };
+    match state {
+        "project" => CheckParts {
+            covered: vec![
+                "Blink: GPIO and clocks".into(),
+                "I2C and a temperature sensor".into(),
+                "A small project".into(),
+            ],
+            repo: Some("https://github.com/wameedh/embedded-systems".into()),
+            project: Some(Project {
+                text: Some("The alert system: the buzzer sounds past 30 °C and each alert is logged over UART.".into()),
+                repo: Some("https://github.com/amina-bk/alert-system".into()),
+                files: vec![file("main.c", 4_000, true), file("alert-demo.jpg", 900_000, true)],
+            }),
+            tasks: Vec::new(),
+        },
+        "onitsown" => CheckParts {
+            project: Some(Project {
+                text: Some("Built a line-following robot with two classmates. Second of 34 teams".into()),
+                repo: Some("https://github.com/yanis-am/line-follower".into()),
+                files: vec![file("results-oran-2027.pdf", 300_000, false), file("podium.jpg", 2_000_000, false)],
+            }),
+            ..CheckParts::default()
+        },
+        _ => CheckParts::default(),
+    }
+}
+
 /// `#check-*`: P4.07 with Figma's certificate (104:4623, 113:17699).
 #[cfg(debug_assertions)]
 #[component]
@@ -208,7 +276,21 @@ pub fn CheckPreview(state: String) -> impl IntoView {
         president: Some("Yacine Ouali".into()),
         plain: state != "owndesign",
         withdrawn: state == "withdrawn",
+        page: sample_page(&state),
         ..Checked::default()
+    };
+    let one = if state == "onitsown" {
+        Checked {
+            code: "W-2027-0044".into(),
+            name: "Yanis Amrani".into(),
+            student_id: Some("202331204410".into()),
+            about: "Placed second at the National Arduino Challenge, Oran".into(),
+            month: "2027-02".into(),
+            role: "special".into(),
+            ..one
+        }
+    } else {
+        one
     };
     let now = Signal::stored(match state.as_str() {
         "ask" => Check::Ask,
