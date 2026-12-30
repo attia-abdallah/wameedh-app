@@ -5,6 +5,7 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 **Updated:** 30 Dec 2026.
 
 ## Pick up here (30 Dec)
+**Keep going without abdallah** (abdallah, 30 Dec: "keep building and testing and pushing and updating continusely"): one item after the other, each up to live, until only two things are left, which need them: the ideas and questions in `docs/for-abdallah.md`, and phase 6. Every rule and check stays.
 **How to go on:** never stop just to wait for GitHub or a release (`CLAUDE.md`, "How the work goes", 2; handbook, "While something runs").
 
 **0. The real database updates itself** after each release since 30 Dec (abdallah's yes; handbook, "Database updates"). Nothing to do by hand any more; go-live prints its one line.
