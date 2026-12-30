@@ -332,7 +332,7 @@ async function browser(k, tries = 3) {
   await send('Page.addScriptToEvaluateOnNewDocument', { source: PAGE });
   const settled = async () => { let was, same = 0;
     for (let i = 0; i < 400 && same < 4; i++) { await sleep(40);
-      const now = await ask(`(document.querySelector('#app') && !document.querySelector('.launch') && document.fonts.status === 'loaded' && window.__busy === 0 && performance.now() - window.__last > 120) ? document.querySelector('#app').outerHTML + location.pathname : ''`);
+      const now = await ask(`(document.querySelector('#app') && !document.querySelector('.launch, .reveal-flash') && document.fonts.status === 'loaded' && window.__busy === 0 && performance.now() - window.__last > 120) ? document.querySelector('#app').outerHTML + location.pathname : ''`);
       same = now && now === was ? same + 1 : 0; was = now; }
     return same >= 4; };
   for (;;) {
