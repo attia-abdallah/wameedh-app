@@ -873,7 +873,7 @@ pub fn CertificatesConfirm(
                     <div class="apl-actions">
                         {add_button(ButtonKind::Secondary)}
                         {make_teams}
-                        {(people.get()).then_some(all_buttons)}
+                        {(look.whose.get() != Whose::Organisers).then_some(all_buttons)}
                     </div>
                 })}
                 {kind_choice}

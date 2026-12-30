@@ -3374,6 +3374,7 @@ button.cp-line:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .chk-line a { color: var(--ink); text-decoration: underline; text-underline-position: from-font; }
 .chk-paper { display: none; }
 .chk-first, .chk-more, .chk-part { display: flex; flex-direction: column; gap: var(--space-12); }
+.chk h2.t-title { margin: 0; }
 .chk-more { gap: var(--space-24); margin-block-start: var(--space-12); }
 a.row { color: inherit; text-decoration: none; }
 @media (min-width: 840px) {
@@ -3382,6 +3383,7 @@ a.row { color: inherit; text-decoration: none; }
   .chk-found.chk-wide { inline-size: 100%; max-inline-size: 1280px; display: grid; grid-template-columns: 520px minmax(0, 1fr); gap: var(--space-64); align-items: start; }
   .chk-found.chk-alone { inline-size: 560px; margin-inline: auto; }
   .chk-alone .chk-name { font-size: 32px; line-height: 40px; }
+  .chk-alone .chk-more { margin-block-start: 0; }
   .chk-wide .chk-more { margin-block-start: var(--space-24); gap: var(--space-32); }
   .chk-paper { display: block; margin-block-start: var(--space-4); }
   .chk-name { font-size: 48px; line-height: 56px; }
@@ -3397,6 +3399,7 @@ a.row { color: inherit; text-decoration: none; }
 .ckp-file { padding-inline-start: var(--space-4); }
 .ckp-add { display: flex; justify-content: center; }
 .ca-add { display: flex; }
+.ca-preview .ckp-preview { margin-block: var(--space-12) 0; }
 .ca-form .ckp-part { margin-block-start: var(--space-8); }
 .cc-kinds .choice-option { flex: none; }
 .ckp-save .btn { inline-size: 100%; }

@@ -213,7 +213,13 @@ You, 30 Dec: "whatever u build put it in log for abdallah so i check the work do
 4. Manage, Certificates, Create a certificate, **A team**: a name, members with or without an account, then what the check page shows (a text, files, pictures, a link).
 5. A team's check link shows who is in it. **Cancel** in step 4 unless you want to give it: for no event it is given at once.
 
-**5. Side panels close**
+**5. Four powers for certificates** (R46)
+1. People, a person, their powers: "See and edit certificates", "Create certificates", "Confirm certificates", and the designs one that was there. Whoever had the old one has all three: nothing changed for them.
+2. Untick "Create certificates" for somebody: they no longer see Add someone, Create a certificate or the teams' button. Tick it again after.
+3. Without "Confirm certificates" there is no Confirm or Hold. A certificate for no event made by them waits, and shows as to confirm in Manage, Certificates.
+4. A new picture on one certificate needs the designs power. Withdrawing stays yours alone.
+
+**6. Side panels close**
 1. Logistics, press an item; Tickets, press one; a hand-in, press one. Each has a cross in its corner.
 
 

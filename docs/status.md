@@ -9,7 +9,7 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 **How to go on:** never stop just to wait for GitHub or a release (`CLAUDE.md`, "How the work goes", 2; handbook, "While something runs").
 
 **Everything left before that point, in order** (30 Dec, the screen map against the ledger; `CLAUDE.md`'s order: finish 4, then 7, 3, 8, then what is left of 2 and 9):
-1. What the check page shows (P4.08): and a certificate for a whole team, with the parts written in Create: built, branch `team-certificates`. Then the four powers.
+1. What the check page shows (P4.08), a certificate for a whole team (P4.04, P4.10) and the four powers (R46): built, going live together from branch `certificate-powers` (it holds `check-page` and `team-certificates`).
 2. Feedback (P4.11, P4.12) and its form before the reveal.
 3. Meetings (P7.14; its database is in `docs/drafts/`), then what tickets left out.
 4. Phase 8: badges and stars (P8.01), inactive and active again (P8.02, P8.03), the reliability record (P8.04), the year recap (P8.05, P8.06, P8.09, P8.11), Alumni's page (P8.08).
@@ -20,7 +20,7 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 
 **1. abdallah tests** what went live on 29 and 30 Dec: tickets, a workshop's tasks and the learning space. Their remarks first. Only `main` is left, on GitHub and on this PC.
 
-**2. Certificates again:** decided and not in the database yet: a certificate for a whole team with its members on the check page (R45, R47), the parts the check page shows, written in Create (R47), the four separate powers Create, Edit, Confirm, Design (R46; today one power, `certificates`, covers the first three), an image zone needing the designs power on the server too. Seeing them by workshop or event is there already, in the list's menu (abdallah, 30 Dec); one list of places for every kind waits for phase 6 (`docs/for-abdallah.md`).
+**2. Certificates:** nothing decided is left to build. One list of places for every kind waits for phase 6, and linking a certificate to an account later, and a design's own fields in Create, are ideas in `docs/for-abdallah.md`.
 
 ## Merged and live
 - Phase 0, and phase 1 except the leftovers below.

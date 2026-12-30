@@ -24,7 +24,7 @@ Search the long files (`grep -n`), don't read them whole: for-abdallah, the ledg
 
 ## While something runs (abdallah, 30 Dec)
 Never end the turn only to wait: the rule is in `CLAUDE.md`, "How the work goes", 2. How to do it well:
-- `tools/on-github.sh` and `tools/go-live.sh` run in the background and say when they are done. Look at a run only when its result decides the next step.
+- `tools/on-github.sh` and `tools/go-live.sh` run in the background and say when they are done. Look at a run only when its result decides the next step. Never pipe them through `tail` or `cut`: nothing shows until the end and a failure ends as a success (30 Dec). Clippy has lints a plain `cargo check` doesn't show, such as a big enum variant: read GitHub's "Format and lints" before going live.
 - **A new commit on a branch that is being tested cancels its test.** Commit what comes next on this PC and send it once, when the first result is in and its failures are fixed.
 - **The second item** gets its own working copy from the newest `origin/main` (`git worktree add .claude/worktrees/<name> -b <name> origin/main`), and is chosen so that it touches other files. When the first one is live, the second takes in the new main before its own test.
 - **Two is the limit, on purpose:** each thing that goes live makes the others take in main and be tested again, and GitHub's machines are shared by all runs. A third makes all of them later.
