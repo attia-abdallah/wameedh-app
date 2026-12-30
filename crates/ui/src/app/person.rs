@@ -206,7 +206,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         {
             let first = notify_to.with_untracked(|t| {
                 t.as_ref()
-                    .and_then(|t| t.1.split_whitespace().next().map(str::to_string))
+                    .map(|t| crate::shared::names::first_name(&t.1).to_string())
                     .unwrap_or_default()
             });
             let mut a = fluent_bundle::FluentArgs::new();
@@ -338,14 +338,8 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
             load_stars(id);
         }
     });
-    let star_first = move || {
-        person_name
-            .get_untracked()
-            .split_whitespace()
-            .next()
-            .unwrap_or_default()
-            .to_string()
-    };
+    let star_first =
+        move || person_name.with_untracked(|n| crate::shared::names::first_name(n).to_string());
     let star_failed = move |code: wameedh_core::ErrorCode| {
         let mut a = fluent_bundle::FluentArgs::new();
         a.set("code", code.as_str());
@@ -685,12 +679,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         });
     });
     let posts_first = Signal::derive(move || {
-        person_name
-            .get()
-            .split_whitespace()
-            .next()
-            .unwrap_or_default()
-            .to_string()
+        person_name.with(|n| crate::shared::names::first_name(n).to_string())
     });
     let person_screen = move |phone: bool| {
         let d = js_sys::Date::new_0();

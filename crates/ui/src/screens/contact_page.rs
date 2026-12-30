@@ -138,7 +138,7 @@ fn web(link: &str) -> String {
 }
 
 fn first_name(name: &str) -> &str {
-    name.split_whitespace().next().unwrap_or(name)
+    crate::shared::names::first_name(name)
 }
 
 pub(crate) fn value(label: String, v: impl IntoView + 'static) -> AnyView {

@@ -265,11 +265,7 @@ pub fn PastYears(
         let mut a = FluentArgs::new();
         a.set(
             "name",
-            full_name
-                .split_whitespace()
-                .next()
-                .unwrap_or_default()
-                .to_string(),
+            crate::shared::names::first_name(&full_name).to_string(),
         );
         a.set("years", years_label(y.get_untracked()));
         let text = if chosen.is_empty() {
@@ -555,7 +551,7 @@ pub fn PastYears(
         let mut a = FluentArgs::new();
         a.set(
             "name",
-            name.with(|v| v.split_whitespace().next().unwrap_or_default().to_string()),
+            name.with(|v| crate::shared::names::first_name(v).to_string()),
         );
         t(ui.lang.get(), "past-link-note", Some(&a))
     });

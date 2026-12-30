@@ -878,8 +878,32 @@ pub fn BadgesPage(
             acts.back.run(());
         }
     });
+    // On a phone the tabs run past the edge: the chosen one comes into view.
+    let tabs_box = NodeRef::<leptos::html::Div>::new();
+    Effect::new(move |_| {
+        tab.track();
+        if !phone {
+            return;
+        }
+        request_animation_frame(move || {
+            let Some(Some(tabs)) = tabs_box.try_get_untracked() else {
+                return;
+            };
+            if let (Ok(Some(row)), Ok(Some(on))) = (
+                tabs.query_selector(".choice"),
+                tabs.query_selector(".choice-chosen"),
+            ) {
+                let (r, o) = (
+                    row.get_bounding_client_rect(),
+                    on.get_bounding_client_rect(),
+                );
+                let by = o.left() + o.width() / 2.0 - r.left() - r.width() / 2.0;
+                row.set_scroll_left(row.scroll_left() + by as i32);
+            }
+        });
+    });
     let inner = view! {
-        <div class="bdg-tabs choice-bare"><ChoiceGroup label=tr("bdg-title") options=tabs value=look.tab /></div>
+        <div class="bdg-tabs choice-bare" node_ref=tabs_box><ChoiceGroup label=tr("bdg-title") options=tabs value=look.tab /></div>
         {offline_note}
         {message}
         <Show when=move || form.open.get() fallback=move || view! { <div class="bdg-body">{body}</div> }>

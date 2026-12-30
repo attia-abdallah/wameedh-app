@@ -7,6 +7,7 @@
 //! - `drive`: a file on its way to the club's Drive, with its progress.
 //! - `kept`: the copy a page keeps on the device, to show offline.
 //! - `export`: the window a list exports from: which rows, what is said of each, PDF or CSV.
+//! - `names`: what someone is called by, from their whole name.
 //! - `leaving`: a window that asks before it closes, once something in it was changed.
 //! - `own_field`: a field somebody adds: its kind, its value, and the button that adds one.
 //! - `push`: this browser's notifications, and the system's in the Windows and Linux apps.
@@ -18,6 +19,7 @@ pub mod export;
 pub mod kept;
 pub mod leaving;
 pub mod load;
+pub mod names;
 pub mod own_field;
 pub mod push;
 pub mod sheet;

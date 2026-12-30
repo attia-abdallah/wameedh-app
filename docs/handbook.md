@@ -54,6 +54,7 @@ Never end the turn only to wait: the rule is in `CLAUDE.md`, "How the work goes"
 - **Don't edit `crates/` or styles while that working copy compiles.** Docs and SQL are fine.
 - **The PC** has 16 GB, shared with abdallah's programs: one heavy job at a time (the lock in `tools/check.py`), 4 compile jobs, 2 to 4 browsers.
 - **Bash on Windows:** no `/tmp` paths inside programs; `git grep` options before the pattern; never a command that waits for typing.
+- **What someone is called by** is `shared/names.rs::first_name` in the app and `app.first_name` in the database (30 Dec), never the first word: "عبد" of "عبد الله" is nobody's name. A new case goes in both, and in both tests.
 - **Real borrowers' names, emails and phones never enter the repo**, which is public. Samples use Figma's people.
 - **The release builds nothing of the interface** (30 Dec): it puts live the artifact `web` that CI made of the same commit on test/next, and builds only when there is none (kept 7 days). So what the web build needs (an environment value, a step) goes in the job `web` of `ci.yml`, and in `release.yml` for that case. The jobs `lints` and `tests` have an empty page in `crates/ui/dist`, which Tauri asks for.
 - gitleaks reads the whole history: a checked false alarm goes in `.gitleaksignore`.

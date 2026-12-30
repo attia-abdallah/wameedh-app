@@ -329,7 +329,7 @@ pub fn NoPostsScreen(
                     {move || opens_pages.then(|| {
                         let open_label = Signal::derive(move || {
                             let mut a = FluentArgs::new();
-                            a.set("name", changing.get().map(|n| n.name.split_whitespace().next().unwrap_or_default().to_string()).unwrap_or_default());
+                            a.set("name", changing.get().map(|n| crate::shared::names::first_name(&n.name).to_string()).unwrap_or_default());
                             t(ui.lang.get(), "np-open-page", Some(&a))
                         });
                         view! {

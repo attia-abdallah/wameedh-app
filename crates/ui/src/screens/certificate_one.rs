@@ -483,7 +483,7 @@ pub fn CertificateOne(
     let has_line = Memo::new(move |_| desk.layout.with(|l| line_zone(l).is_some()));
     let first_name = move || {
         one.name
-            .with(|n| n.split_whitespace().next().unwrap_or_default().to_string())
+            .with(|n| crate::shared::names::first_name(n).to_string())
     };
     let gone = Memo::new(move |_| {
         desk.zone()

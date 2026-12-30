@@ -27,7 +27,7 @@ pub fn called(name: &str, team: bool) -> String {
 
 /// "Amina", for "Amina's final project".
 pub fn first_name(name: &str) -> String {
-    name.split_whitespace().next().unwrap_or_default().into()
+    crate::shared::names::first_name(name).into()
 }
 
 /// A row that opens its address, or only says what it is.
