@@ -34,15 +34,18 @@ pub fn RecapPage(
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
-    let recap = Memo::new(move |_| state.with(|s| match s {
-        Load::Ready(r) if !r.waits => Some(r.clone()),
-        _ => None,
-    }));
+    let recap = Memo::new(move |_| {
+        state.with(|s| match s {
+            Load::Ready(r) if !r.waits => Some(r.clone()),
+            _ => None,
+        })
+    });
     let has = Memo::new(move |_| recap.with(Option::is_some));
     let last = move || {
         recap.with(|r| {
-            r.as_ref()
-                .map_or(0, |r| steps(&screens(ui.lang.get(), r)).len().saturating_sub(1))
+            r.as_ref().map_or(0, |r| {
+                steps(&screens(ui.lang.get(), r)).len().saturating_sub(1)
+            })
         })
     };
     let other = move || {
@@ -55,11 +58,11 @@ pub fn RecapPage(
                 </div>
             }
             .into_any(),
-            Load::Failed(code) if code == "W-404" => view! {
+            Load::Error(code) if code == "W-404" => view! {
                 <StateBlock icon=Icon::Bulb title=tr("rcp-none") body=tr("rcp-none-body") />
             }
             .into_any(),
-            Load::Failed(code) => {
+            Load::Error(code) => {
                 let code = code.clone();
                 let body = Signal::derive(move || {
                     let key = if code == "D-503" { "rcp-lost" } else { "rcp-failed" };
@@ -67,7 +70,7 @@ pub fn RecapPage(
                 });
                 view! {
                     <StateBlock icon=Icon::Alert title=tr("rcp-not-loaded") body=body
-                        action=Box::new(move || view! { <Button label=tr("try-again") kind=ButtonKind::Secondary on_click=on_retry /> }.into_any()) />
+                        action=Box::new(move || view! { <Button label=tr("me-retry") kind=ButtonKind::Secondary on_click=on_retry /> }.into_any()) />
                 }
                 .into_any()
             }
@@ -88,7 +91,7 @@ pub fn RecapPage(
                 <div class="rcp-top">
                     <div class="rcp-bars" aria-hidden="true"><span class="rcp-bar"></span></div>
                     <div class="rcp-head">
-                        <p class="t-label rcp-muted">{move || your_year(ui.lang.get(), year.get())}</p>
+                        <p class="t-label rcp-copy">{move || your_year(ui.lang.get(), year.get())}</p>
                         <IconButton icon=Icon::Close label=tr("panel-close") on_click=acts.close />
                     </div>
                 </div>

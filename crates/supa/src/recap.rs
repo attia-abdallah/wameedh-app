@@ -351,7 +351,10 @@ impl Supa {
 
     /// To how many people.
     pub async fn recap_send(&self, session: &Session, year: i32) -> Result<u32, ErrorCode> {
-        read(self.rpc(session, "recap_send", json!({ "y": year })).await?)
+        read(
+            self.rpc(session, "recap_send", json!({ "y": year }))
+                .await?,
+        )
     }
 
     /// One person's, as they see it.

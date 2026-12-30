@@ -5435,14 +5435,14 @@ rcp-m-took = { $n ->
     [one] Tu as pris { $n } photo
    *[other] Tu as pris { $n } photos
   }
-rcp-m-last = La dernière, { $day }
+rcp-m-last = Ton dernier pointage, { $day }
 rcp-n-evenings = { $n ->
     [one] { $n } soirée au club
    *[other] { $n } soirées au club
   }
 rcp-n-hours = { $n ->
-    [one] { $n } heure d’aide
-   *[other] { $n } heures d’aide
+    [one] { $n } heure d’atelier
+   *[other] { $n } heures d’atelier
   }
 rcp-n-tasks = { $n ->
     [one] { $n } tâche faite
@@ -5485,8 +5485,8 @@ rcp-l-evenings = { $n ->
    *[other] soirées au club
   }
 rcp-l-hours = { $n ->
-    [one] heure d’aide
-   *[other] heures d’aide
+    [one] heure d’atelier
+   *[other] heures d’atelier
   }
 rcp-l-tasks = { $n ->
     [one] tâche faite
@@ -5526,3 +5526,228 @@ rcp-l-stars = { $n ->
   }
 
 inbox-open-recap = Ouvrir ton année
+
+rca-heading = Récap de l’année
+rca-year = Année
+rca-templates = Modèles
+rca-templates-of = Modèles de récap, { $years }
+rca-list = Ordre et liste
+rca-rest = Tous les autres
+rca-batch = Promo { $year }
+rca-title = Titre { $title }
+rca-by-title = Titre
+rca-chosen = Personnes choisies
+rca-anyone = Un pointage cette année
+rca-add = Ajouter un modèle
+rca-add-it = Ajouter
+rca-cancel = Annuler
+rca-send-on = Envoyer le
+rca-no-day = Pas encore de jour
+rca-visible = Visible
+rca-ever = Toujours
+rca-days = Entre deux dates
+rca-from = Du
+rca-until = Au
+rca-prepare = Préparer les récaps
+rca-recaps = { $n ->
+    [one] 1 récap
+   *[other] { $n } récaps
+}
+rca-making = Préparation de { $n }. { $done } déjà prêts. Tu peux quitter cette page.
+rca-ready = { $n ->
+    [one] 1 récap est prêt.
+   *[other] { $n } récaps sont prêts.
+}
+rca-go-out = Envoi le { $day }.
+rca-sent = { $n ->
+    [one] Envoyé à 1 personne, dans la boîte de réception et en notification.
+   *[other] Envoyé à { $n } personnes, dans la boîte de réception et en notification.
+}
+rca-not-sent = Les récaps n’ont pas été envoyés. Réessaie. Erreur { $code }
+rca-not-saved = Ton changement n’a pas été enregistré. Réessaie. Erreur { $code }
+rca-not-made = Les récaps n’ont pas été préparés. Réessaie. Erreur { $code }
+rca-send = Envoyer maintenant
+rca-again = Recommencer
+rca-preview = Voir comme
+rca-find = Nom
+rca-edit = Modifier le récap { $of }
+rca-nothing = Rien pour { $name } cette année
+rca-nothing-body = Aucun pointage, aucune tâche, aucune photo. { $name } ne reçoit pas de récap.
+rca-not-loaded = Le récap de l’année n’a pas chargé
+rca-theirs-not-loaded = Ce récap n’a pas chargé
+rca-order = Une personne qui correspond à deux modèles reçoit celui qui est plus haut dans la liste. Fais glisser pour changer l’ordre.
+rca-template = Modèle
+rca-who = Pour qui
+rca-screens = Écrans
+rca-screens-n = { $n ->
+    [one] 1 écran
+   *[other] { $n } écrans
+}
+rca-changed = Modifié
+rca-today = Aujourd’hui
+rca-name = Nom
+rca-no-name = Donne-lui un nom
+rca-pick = Choisis pour qui
+rca-a-batch = Une promo
+rca-a-title = Un titre
+rca-a-people = Des personnes choisies
+rca-which-batch = Quelle promo
+rca-which-title = Quel titre
+rca-which-people = Quelles personnes
+rca-start = Partir de
+rca-remove = Retirer { $name }
+rca-remove-ask = Retirer { $name } ?
+rca-remove-body = Ceux qui l’avaient reçoivent le modèle suivant qui leur correspond. Un récap déjà envoyé reste comme il est.
+rca-remove-it = Retirer
+
+rcp-s-opening = Ouverture
+rcp-s-year = L’année sur la piste
+rcp-s-numbers = Tes chiffres
+rcp-s-stars = Tes étoiles
+rcp-s-pictures = Photos et vidéos
+rcp-s-picture = Une photo
+rcp-s-took = Celles que tu as prises
+rcp-s-light = La lumière et merci
+rcp-s-own = Ton propre écran
+rcp-s-own-line = Un fond et des calques que tu choisis
+rcp-say-opening = L’année de {"{"}name{"}"} à Wameedh
+rcp-say-opening-line = Du premier atelier en {"{"}first{"}"} au dernier pointage en {"{"}last{"}"}.
+rcp-say-pictures = Tu es sur {"{"}pictures{"}"}
+rcp-say-picture = {"{"}story{"}"}
+rcp-say-took = Et {"{"}took{"}"} que tu as prises
+rcp-say-took-line = La plupart à {"{"}album{"}"}.
+rcp-say-thanks = Merci, {"{"}name{"}"}.
+rcp-say-thanks-line = {"{"}evenings{"}"} soirées au club, {"{"}stars{"}"} étoiles, et {"{"}took{"}"} photos pour que tous les autres se souviennent de l’année.
+rce-template-info = { $who }. Ce que tu modifies ici change tous les récaps faits avec ce modèle.
+rce-of = Récap { $of }
+rce-posted = Envoyé { $day }. Tes changements se verront à la prochaine ouverture par { $name }.
+rce-not-posted = Pas encore envoyé. Tes changements restent quand les récaps sont préparés.
+rce-added = Écran ajouté après { $screen }. Enregistre pour le garder.
+rce-added-for = Écran ajouté après { $screen }. Enregistre pour le montrer à { $name }.
+rce-saved = Enregistré
+rce-not-saved = Pas enregistré. Réessaie. Erreur { $code }
+rce-save = Enregistrer
+rce-saving = Enregistrement
+rce-preview = Aperçu
+rce-reset = Revenir au modèle
+rce-reset-ask = Annuler tous les changements pour { $name } ?
+rce-reset-body = Ce récap montre à nouveau les écrans de son modèle.
+rce-leave = Partir sans enregistrer ?
+rce-stay = Continuer
+rce-lost = Tes changements sur ces écrans seront perdus.
+rce-without = { $name } ne reçoit pas cet écran : il n’y a rien à y mettre.
+rce-add-screen = Ajouter un écran
+rce-remove-screen = Retirer cet écran
+rce-s-in = Photos et vidéos où ils sont
+rce-s-took = Photos qu’ils ont prises
+rce-p-text = Un texte
+rce-p-text-line = Une phrase en grand
+rce-p-picture = Une photo
+rce-p-picture-line = Une photo et son histoire
+rce-p-pictures = Photos
+rce-p-pictures-line = Une planche de photos
+rce-p-number = Un chiffre
+rce-p-number-line = Un chiffre et ce qu’il veut dire
+rce-background = Fond
+rce-back-plain = Uni
+rce-back-trace = La piste
+rce-back-file = Importé
+rce-choose-file = Choisir un fichier
+rce-replace = Remplacer
+rce-remove = Retirer
+rce-choose = Choisir une photo
+rce-sending = Envoi, { $n } %
+rce-file-415 = { $name } n’a pas pu être lu. Utilise un JPG, PNG, WebP ou MP4. Erreur { $code }
+rce-file-413 = { $name } dépasse 20 Mo. Choisis un fichier plus léger. Erreur { $code }
+rce-file-failed = { $name } n’a pas été envoyé. Réessaie. Erreur { $code }
+rce-layers = Calques
+rce-add-layer = Ajouter un calque
+rce-remove-layer = Retirer ce calque
+rce-l-text = Texte
+rce-l-text-line = Avec des blancs remplis pour chacun
+rce-l-number = Un chiffre ou des étoiles
+rce-l-pictures = Photos ou vidéos
+rce-l-trace = La piste
+rce-l-trace-line = Le long du bord de départ
+rce-l-bulb = L’ampoule
+rce-l-moments = Les points de l’année
+rce-text = Texte
+rce-title = Titre
+rce-empty = Écris quelque chose, ou retire cet écran
+rce-blank = Ajouter un blanc
+rce-blank-pick = Choisis ce qui le remplit
+rce-blank-name = Prénom
+rce-blank-year = L’année du club
+rce-blank-workshop = L’atelier où ils sont le plus venus
+rce-style = Style
+rce-style-display = Très grand
+rce-style-title = Titre
+rce-style-heading = Sous-titre
+rce-style-body = Texte
+rce-style-caption = Petit
+rce-colour = Couleur
+rce-colour-ink = Encre
+rce-colour-copy = Doux
+rce-colour-muted = Discret
+rce-colour-light = Lumière
+rce-anim = Animation
+rce-a-rise = Monte
+rce-a-count = Compte
+rce-a-stars = Les étoiles s’allument une à une
+rce-a-fade = Apparaît
+rce-a-pile = Pile de photos
+rce-a-none = Aucune
+rce-starts = Début
+rce-starts-trace = Quand la piste l’atteint
+rce-starts-after = Après le calque d’avant
+rce-delay = Délai
+rce-delay-0 = Aucun
+rce-delay-2 = 0,2 s
+rce-delay-5 = 0,5 s
+rce-delay-10 = 1 s
+rce-number = Chiffre
+rce-shown-as = Montré comme
+rce-as-number = Un chiffre
+rce-as-stars = Des étoiles
+rce-stat-evenings = Soirées au club
+rce-stat-hours = Heures d’atelier
+rce-stat-tasks = Tâches faites
+rce-stat-workshops = Ateliers
+rce-stat-certificates = Certificats
+rce-stat-tickets = Tickets répondus
+rce-stat-took = Photos prises
+rce-stat-borrowed = Composants empruntés
+rce-stat-streak = Semaines d’affilée
+rce-stat-points = Points
+rce-stat-stars = Étoiles
+rce-no-stars = Qui n’a pas d’étoile ne reçoit pas cet écran.
+rce-no-other = Qui n’en a pas ne voit pas ce chiffre.
+rce-which = Lesquelles
+rce-what-in = Celles où ils sont
+rce-what-one = Une photo
+rce-what-took = Celles qu’ils ont prises
+rce-what-chosen = Celles choisies
+rce-how-many = Combien
+rce-count-1 = 1
+rce-count-3 = 3
+rce-count-6 = 6
+rce-count-9 = 9
+rce-count-12 = 12
+rce-pictures-n = Photos, { $n } montrées
+rce-add-pictures = Ajouter des photos
+rce-use = Utiliser
+rce-removed = Retirée : { $picture }.
+rce-no-pictures = Il n’y a pas de photo de { $name } cette année.
+
+audit-what-recap_template_created = A créé le modèle de récap { $title }
+audit-what-recap_template_edited = A modifié un modèle de récap
+audit-what-recap_template_deleted = A retiré le modèle de récap { $title }
+audit-what-recap_edited = A modifié le récap de { $person }
+audit-kind-recap_template_created = Modèle de récap créé
+audit-kind-recap_template_edited = Modèle de récap modifié
+audit-kind-recap_template_deleted = Modèle de récap retiré
+audit-kind-recap_edited = Récap modifié
+
+alumni-name = Anciens
+alumni-title = On y travaille
+alumni-body = Anciens : un espace pour ceux qui ont étudié ici et construit des choses avec Wameedh.

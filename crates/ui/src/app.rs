@@ -53,6 +53,9 @@ mod places;
 mod powers;
 mod push;
 mod questions;
+mod recap;
+mod recap_admin;
+mod recap_editor;
 mod reminders;
 mod results;
 mod schedule;
@@ -69,6 +72,7 @@ mod workshops;
 mod years;
 
 use crate::prefs::{self, Theme};
+use crate::screens::alumni::Alumni;
 use crate::screens::check_page;
 use crate::screens::first_opening::FirstOpening;
 use crate::screens::launch::Launch;
@@ -128,6 +132,8 @@ struct Sections {
     inactive: inactive::Section,
     badges: badges::Section,
     my_badges: my_badges::Section,
+    recap: recap::Section,
+    recap_admin: recap_admin::Section,
     learning: learning::Section,
     workshop_tasks: workshop_tasks::Section,
 }
@@ -245,6 +251,8 @@ enum Route {
     Settings,
     /// P0.03, from Settings, Terms and conditions (a 404 page for now).
     Terms,
+    /// P8.08, from Ctrl+K for now.
+    Alumni,
     /// P0.21, from the last row of Settings.
     DeleteAccount,
     /// P0.18 on phone, from Me's Member card row.
@@ -262,7 +270,11 @@ enum Route {
     Inactive,
     /// P8.01, from People; and the reader's own, from Me.
     Badges,
+    RecapAdmin,
+    /// P8.09 and P8.11's editor, from there.
+    RecapEditor,
     MyBadges,
+    Recap,
     /// P2.14 on phone, from the bell (PC shows it from the sidebar).
     Inbox,
     /// P3.01, from a workshop's page or Manage.
@@ -351,7 +363,10 @@ pub fn AppShell(
     let ticket_rules = ticket_rules::start(nav);
     let inactive = inactive::start(nav, person);
     let badges = badges::start(nav);
+    let recap_editor = recap_editor::start(nav);
+    let recap_admin = recap_admin::start(nav, recap_editor);
     let my_badges = my_badges::start(nav);
+    let recap = recap::start(nav, my_pictures);
     let people_list = people::list(
         nav,
         people,
@@ -360,6 +375,7 @@ pub fn AppShell(
         ticket_rules,
         inactive,
         badges,
+        recap_admin,
     );
     let manage = manage::start(nav, workshops, editor);
     let schedule = schedule::start(nav, workshops.wh_today);
@@ -377,6 +393,7 @@ pub fn AppShell(
             meetings,
             certificates: my_certificates,
             badges: my_badges,
+            recap,
         },
         push,
     );
@@ -421,6 +438,8 @@ pub fn AppShell(
         inactive,
         badges,
         my_badges,
+        recap,
+        recap_admin,
         learning,
         workshop_tasks,
     };
@@ -499,10 +518,31 @@ pub fn AppShell(
                     </Show>
                 }.into_any()
             }
+            Route::RecapAdmin => {
+                view! {
+                    <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{recap_admin.screen.run(true)}</div> }>
+                        <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{recap_admin.screen.run(false)}</PcShell>
+                    </Show>
+                }.into_any()
+            }
+            Route::RecapEditor => {
+                view! {
+                    <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{recap_editor.screen.run(true)}</div> }>
+                        <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{recap_editor.screen.run(false)}</PcShell>
+                    </Show>
+                }.into_any()
+            }
             Route::MyBadges => {
                 view! {
                     <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{my_badges.screen.run(true)}</div> }>
                         <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{my_badges.screen.run(false)}</PcShell>
+                    </Show>
+                }.into_any()
+            }
+            Route::Recap => {
+                view! {
+                    <Show when=move || nav.pc.get() fallback=move || view! { <div class="edit-phone">{recap.screen.run(true)}</div> }>
+                        <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{recap.screen.run(false)}</PcShell>
                     </Show>
                 }.into_any()
             }
@@ -545,6 +585,9 @@ pub fn AppShell(
                 }>
                     <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section>{account_pages.settings_screen.run(())}</PcShell>
                 </Show>
+            }.into_any(),
+            Route::Alumni => view! {
+                <Alumni on_back=Callback::new(move |_| nav.route.set(Route::Tabs)) />
             }.into_any(),
             Route::Terms => view! {
                 <NotFound on_back=Callback::new(move |_| {

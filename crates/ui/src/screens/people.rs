@@ -287,6 +287,9 @@ pub fn People(
     /// Badges and stars (P8.01).
     #[prop(optional, into)]
     on_badges: Signal<Option<Callback<()>>>,
+    /// The year recap (P8.06).
+    #[prop(optional, into)]
+    on_recap: Signal<Option<Callback<()>>>,
     /// Who is inactive, for the filter.
     #[prop(optional, into)]
     inactive: Signal<HashSet<String>>,
@@ -504,6 +507,7 @@ pub fn People(
         let rows = [
             ("ina-title", on_inactive.get()),
             ("bdg-title", on_badges.get()),
+            ("rca-heading", on_recap.get()),
             ("titles-title", on_titles.get()),
             ("powers-title", on_powers.get()),
             ("grant-title", on_grant.get()),

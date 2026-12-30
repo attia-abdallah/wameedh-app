@@ -89,6 +89,8 @@ pub enum Opens {
     Meeting(String),
     /// The reader's own badges (P8.01).
     Badges,
+    /// The reader's recap of a year (P8.05).
+    Recap(i32),
     /// A part of a draft that is theirs to fill.
     Part {
         workshop: String,
@@ -250,6 +252,15 @@ pub fn said(lang: Lang, n: &Note) -> Said {
                     .unwrap_or_default(),
             );
             s.opens = Some(Opens::Badges);
+        }
+        "recap" => {
+            let year = n.get::<i32>("year").unwrap_or_default();
+            s.title = tr("inbox-recap");
+            if year > 0 {
+                let years = format!("{year}\u{2013}{}", year + 1);
+                s.body = text(with("inbox-recap-body", args([("years", years)])));
+                s.opens = Some(Opens::Recap(year));
+            }
         }
         "workshop_ticket" => {
             let part = n.text("part").unwrap_or_default();

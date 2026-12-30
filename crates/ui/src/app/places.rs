@@ -129,6 +129,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
             Route::Profile | Route::EditProfile => Place::EditMe,
             Route::Settings => Place::Section("settings"),
             Route::Terms => Place::Terms,
+            Route::Alumni => Place::Alumni,
             Route::DeleteAccount => Place::DeleteAccount,
             Route::MemberCard => Place::Card,
             Route::Tickets => Place::Tickets,
@@ -153,7 +154,9 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
             Route::TicketRules => Place::TicketRules,
             Route::Inactive => Place::Inactive,
             Route::Badges => Place::Badges,
+            Route::RecapAdmin | Route::RecapEditor => Place::RecapAdmin,
             Route::MyBadges => Place::MyBadges,
+            Route::Recap => Place::MyRecap(all.recap.year.get()),
             Route::Meetings => meetings
                 .picked
                 .get()
@@ -386,7 +389,9 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
         let section = match &place {
             Place::Section(key) => key,
             Place::Workshop(_) | Place::WorkshopPictures(_) | Place::Learning(..) => "workshops",
-            Place::Profile(_) | Place::Components | Place::ComponentsManage => "club",
+            Place::Profile(_) | Place::Components | Place::ComponentsManage | Place::Alumni => {
+                "club"
+            }
             Place::Note(_) => "inbox",
             p => p.tool().map_or("me", Tool::key),
         };
@@ -395,6 +400,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
             Place::CreateAccount => Some(Route::CreateAccount),
             Place::Forgot => Some(Route::Forgot),
             Place::Terms => Some(Route::Terms),
+            Place::Alumni => Some(Route::Alumni),
             Place::Card => Some(Route::MemberCard),
             Place::DeleteAccount => Some(Route::DeleteAccount),
             _ => None,
@@ -673,7 +679,9 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                     Place::TicketRules => all.ticket_rules.open.run(()),
                                     Place::Inactive => all.inactive.open.run(()),
                                     Place::Badges => all.badges.open.run(()),
+                                    Place::RecapAdmin => all.recap_admin.open.run(()),
                                     Place::MyBadges => all.my_badges.open.run(()),
+                                    Place::MyRecap(y) => all.recap.open_year.run(y),
                                     Place::Meetings => meetings.open.run(()),
                                     Place::Meeting(id) => meetings.open_one.run(id),
                                     Place::Tasks => tasks.open.run(()),
@@ -729,6 +737,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                 Opens::Ticket(id) => (Place::Task(id), None),
                 Opens::Meeting(id) => (Place::Meeting(id), None),
                 Opens::Badges => (Place::MyBadges, None),
+                Opens::Recap(y) => (Place::MyRecap(y), None),
             }
         } else if let Some((kind, id)) = tasks.about.get() {
             let place = match kind.as_str() {

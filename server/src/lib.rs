@@ -23,6 +23,7 @@ pub mod papers;
 pub mod photo;
 pub mod push;
 pub mod question;
+pub mod recap;
 pub mod recover;
 pub mod sessions;
 pub mod tasks;

@@ -20,6 +20,7 @@ pub fn start(nav: Nav, all: Sections) -> Section {
     let Nav {
         account,
         pc_section,
+        route,
         ui,
         ..
     } = nav;
@@ -82,6 +83,12 @@ pub fn start(nav: Nav, all: Sections) -> Section {
                     profile_open.set(None);
                     all.logistics.components.open.set(Some(false));
                 }),
+            },
+            crate::controls::PaletteItem {
+                icon: crate::icons::Icon::Club,
+                title: crate::i18n::t(ui.lang.get(), "alumni-name", None),
+                meta: None,
+                run: Callback::new(move |_| route.set(super::Route::Alumni)),
             },
         ];
         if account.powers.with(|p| p.app_admin) {

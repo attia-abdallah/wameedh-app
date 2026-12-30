@@ -181,7 +181,11 @@ pub enum Place {
     Inactive,
     /// Badges and stars (P8.01), the club's and the reader's own.
     Badges,
+    /// Making and sending the year recaps (P8.06).
+    RecapAdmin,
     MyBadges,
+    /// The reader's recap of a year (P8.05).
+    MyRecap(i32),
     /// Meetings, and one of them.
     Meetings,
     Meeting(String),
@@ -192,6 +196,8 @@ pub enum Place {
     Forgot,
     Search,
     Terms,
+    /// P8.08.
+    Alumni,
     DeleteAccount,
 }
 
@@ -233,6 +239,7 @@ impl Place {
             ["forgot-password"] => Place::Forgot,
             ["search"] => Place::Search,
             ["terms"] => Place::Terms,
+            ["club", "alumni"] => Place::Alumni,
             ["delete-account"] => Place::DeleteAccount,
             ["tasks"] => Place::Tasks,
             ["meetings"] => Place::Meetings,
@@ -248,7 +255,9 @@ impl Place {
             ["people", "tickets"] => Place::TicketRules,
             ["people", "inactive"] => Place::Inactive,
             ["people", "badges"] => Place::Badges,
+            ["people", "recap"] => Place::RecapAdmin,
             ["me", "badges"] => Place::MyBadges,
+            ["me", "year", y] => Place::MyRecap(club_year(y)?),
             ["people", p] => Place::Person(id(p)?),
             ["contacts", c] => Place::Contact(id(c)?),
             ["secretary", p] => Place::Paper(id(p)?),
@@ -397,7 +406,9 @@ impl Place {
             Place::TicketRules => "/people/tickets".into(),
             Place::Inactive => "/people/inactive".into(),
             Place::Badges => "/people/badges".into(),
+            Place::RecapAdmin => "/people/recap".into(),
             Place::MyBadges => "/me/badges".into(),
+            Place::MyRecap(y) => format!("/me/year/{y}"),
             Place::Meetings => "/meetings".into(),
             Place::Meeting(id) => format!("/meetings/{id}"),
             Place::Tasks => "/tasks".into(),
@@ -410,6 +421,7 @@ impl Place {
             Place::Forgot => "/forgot-password".into(),
             Place::Search => "/search".into(),
             Place::Terms => "/terms".into(),
+            Place::Alumni => "/club/alumni".into(),
             Place::DeleteAccount => "/delete-account".into(),
         }
     }
@@ -418,9 +430,11 @@ impl Place {
     pub fn tool(&self) -> Option<Tool> {
         match self {
             Place::Section(key) => Tool::ALL.into_iter().find(|t| t.key() == *key),
-            Place::Person(_) | Place::TicketRules | Place::Inactive | Place::Badges => {
-                Some(Tool::People)
-            }
+            Place::Person(_)
+            | Place::TicketRules
+            | Place::Inactive
+            | Place::Badges
+            | Place::RecapAdmin => Some(Tool::People),
             Place::Contact(_) => Some(Tool::Contacts),
             Place::Paper(_) => Some(Tool::OfficialPapers),
             Place::Design(_)
@@ -482,6 +496,7 @@ impl Place {
                     | Place::MyLoans
                     | Place::MyCertificates
                     | Place::MyBadges
+                    | Place::MyRecap(_)
                     | Place::MyCertificate(_)
                     | Place::MyPicture(_)
                     | Place::MySchedule
@@ -497,6 +512,11 @@ impl Place {
                     | Place::Section("manage" | "inbox")
             )
     }
+}
+
+/// The year a club year starts in, "2026".
+fn club_year(typed: &str) -> Option<i32> {
+    typed.parse().ok().filter(|y| (2010..=2100).contains(y))
 }
 
 /// The app's own address, for links: this page's on the web, the web version's elsewhere.
@@ -597,7 +617,9 @@ mod tests {
             Place::TicketRules,
             Place::Inactive,
             Place::Badges,
+            Place::RecapAdmin,
             Place::MyBadges,
+            Place::MyRecap(2026),
             Place::Card,
             Place::EditMe,
             Place::LogIn,
@@ -605,6 +627,7 @@ mod tests {
             Place::Forgot,
             Place::Search,
             Place::Terms,
+            Place::Alumni,
             Place::DeleteAccount,
         ]);
         for p in all {

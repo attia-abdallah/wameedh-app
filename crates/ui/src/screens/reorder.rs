@@ -33,7 +33,16 @@ pub fn ReorderList(
     /// The rows joined in one card, the handle at their end (P3.04).
     #[prop(optional)]
     joined: bool,
+    /// A table (P8.11): joined, the handle first, and row `i`'s other columns after its name.
+    #[prop(optional)]
+    cells: Option<Vec<Vec<String>>>,
+    /// The steps of something (P8.11): numbered, small, the one with this key picked.
+    #[prop(optional)]
+    picked: Option<Signal<String>>,
 ) -> impl IntoView {
+    let table = cells.is_some();
+    let steps = picked.is_some();
+    let cells = cells.unwrap_or_default();
     // The row being dragged and the gap it would land in (0 is before the first row).
     let dragging = RwSignal::new(None::<usize>);
     let landing = RwSignal::new(None::<usize>);
@@ -95,8 +104,10 @@ pub fn ReorderList(
         .into_iter()
         .enumerate()
         .map(|(i, row)| {
+            let key = row.key.clone();
+            let current = Signal::derive(move || picked.is_some_and(|p| p.with(|p| *p == key)));
             view! {
-                <div class="pq-row"
+                <div class="pq-row" class:pq-picked=current
                     class:pq-row-lifted=move || dragging.get() == Some(i)
                     class:pq-rows-moving=move || dragging.get().is_some()
                     style:transform=move || {
@@ -178,9 +189,10 @@ pub fn ReorderList(
                         if dragging.get_untracked().is_some() || pending.get_value().is_some() { ev.prevent_default(); }
                     }>
                     <span class="pq-handle" aria-hidden="true">
-                        <IconView icon=if joined { Icon::Drag } else { Icon::Menu } size=20 />
+                        <IconView icon=if steps || joined && !table { Icon::Drag } else { Icon::Menu } size=20 />
                     </span>
-                    <button type="button" class="pq-text" on:click={
+                    {steps.then(|| view! { <span class="pq-n t-caption" aria-hidden="true">{i + 1}</span> })}
+                    <button type="button" class="pq-text" aria-current=move || current.get().then_some("true") on:click={
                         let k = row.key.clone();
                         move |_| {
                             if just_dragged.get_value() {
@@ -193,6 +205,8 @@ pub fn ReorderList(
                         <span class="t-body pq-label" dir="auto">{row.label.clone()}</span>
                         {(!row.caption.is_empty()).then(|| view! { <span class="t-caption pq-caption">{row.caption.clone()}</span> })}
                     </button>
+                    {cells.get(i).cloned().unwrap_or_default().into_iter()
+                        .map(|c| view! { <span class="pq-cell t-body">{c}</span> }).collect_view()}
                     {row.lock.then(|| view! { <span class="pq-lock" aria-hidden="true"><IconView icon=Icon::Lock size=20 /></span> })}
                     <span class="menu-anchor pq-more">{more.run(i)}</span>
                 </div>
@@ -200,7 +214,7 @@ pub fn ReorderList(
         })
         .collect_view();
     view! {
-        <div class="pq-rows" class:pq-joined=joined>
+        <div class="pq-rows" class:pq-joined=joined || table class:pq-table=table class:pq-steps=steps>
             {move || slot().and_then(|(st, from)| {
                 let (label, caption) = texts.get(from)?.clone();
                 Some(view! {

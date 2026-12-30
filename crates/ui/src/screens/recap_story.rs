@@ -91,14 +91,22 @@ fn Picture(
     let ui = expect_context::<Ui>();
     let id = StoredValue::new(shot.id.clone());
     Effect::new(move |_| {
-        if near.get() && !thumbs.urls.with_untracked(|u| u.contains_key(&id.get_value())) {
+        if near.get()
+            && !thumbs
+                .urls
+                .with_untracked(|u| u.contains_key(&id.get_value()))
+        {
             thumbs.want.run(id.get_value());
         }
     });
     let url = Memo::new(move |_| thumbs.urls.with(|u| id.with_value(|id| u.get(id).cloned())));
     let label = move || {
         let lang = ui.lang.get();
-        let key = if shot.kind == "video" { "rcp-a-video" } else { "md-picture" };
+        let key = if shot.kind == "video" {
+            "rcp-a-video"
+        } else {
+            "md-picture"
+        };
         t(lang, key, None)
     };
     let inside = view! {
@@ -106,7 +114,7 @@ fn Picture(
             {move || url.get().filter(|u| !u.is_empty()).map(|u| view! { <img src=u alt="" draggable="false" /> })}
             {shot.seconds.map(|s| view! { <span class="md-length" aria-hidden="true">{length(s)}</span> })}
         </span>
-        {number.map(|n| view! { <span class="rcp-number t-caption" aria-hidden="true">{format!("{n:02}")}</span> })}
+        {number.map(|n| view! { <span class="rcp-no t-caption" aria-hidden="true">{format!("{n:02}")}</span> })}
     };
     match on_open {
         Some(open) => view! {
@@ -150,7 +158,14 @@ struct Here {
     near: Signal<bool>,
 }
 
-fn layer_view(h: Here, s: &Screen, l: &Layer, wait: u32, via: bool, numbers_from: usize) -> AnyView {
+fn layer_view(
+    h: Here,
+    s: &Screen,
+    l: &Layer,
+    wait: u32,
+    via: bool,
+    numbers_from: usize,
+) -> AnyView {
     let lang = h.lang;
     let anim = l.anim.clone().unwrap_or_else(|| "rise".into());
     let style = l.style.clone().unwrap_or_else(|| "body".into());
@@ -192,7 +207,7 @@ fn layer_view(h: Here, s: &Screen, l: &Layer, wait: u32, via: bool, numbers_from
                     <p class="t-display rcp-ink" aria-label=counted(lang, &stat, n)>
                         <span aria-hidden="true">{move || shown.get()}</span>
                     </p>
-                    <p class="t-body rcp-muted" aria-hidden="true">{what}</p>
+                    <p class="t-body rcp-copy" aria-hidden="true">{what}</p>
                 }
                 .into_any()
             }
@@ -208,9 +223,9 @@ fn layer_view(h: Here, s: &Screen, l: &Layer, wait: u32, via: bool, numbers_from
                     view! {
                         <div class="rcp-stop" style=format!("--t:{at}ms")>
                             <span class="rcp-via" aria-hidden="true"></span>
-                            <p class="t-label rcp-muted">{month(lang, &m.day)}</p>
+                            <p class="t-label rcp-copy">{month(lang, &m.day)}</p>
                             <p class="t-headline rcp-ink" dir="auto">{title}</p>
-                            <p class="t-body rcp-muted" dir="auto">{line}</p>
+                            <p class="t-body rcp-copy" dir="auto">{line}</p>
                         </div>
                     }
                 })
@@ -220,7 +235,8 @@ fn layer_view(h: Here, s: &Screen, l: &Layer, wait: u32, via: bool, numbers_from
         "pictures" => {
             let all = h.recap.with_value(|r| shots(l, r));
             let open = h.acts.map(|a| a.open);
-            let alone = matches!(s.kind.as_str(), "picture") || (all.len() == 1 && s.kind != "took");
+            let alone =
+                matches!(s.kind.as_str(), "picture") || (all.len() == 1 && s.kind != "took");
             if alone {
                 all.into_iter()
                     .take(1)
@@ -243,12 +259,11 @@ fn layer_view(h: Here, s: &Screen, l: &Layer, wait: u32, via: bool, numbers_from
                 let auto = l.items.is_none();
                 let sheet = all
                     .into_iter()
-                    .enumerate()
-                    .map(|(i, x)| view! { <Picture shot=x thumbs=h.pictures.small near=h.near number=Some(i + 1) on_open=open /> })
+                    .map(|x| view! { <Picture shot=x thumbs=h.pictures.small near=h.near number=None on_open=open /> })
                     .collect_view();
                 view! {
                     {(auto && every > shown).then(|| view! {
-                        <p class="t-body rcp-muted">{with_n(lang, "rcp-of-them", shown)}</p>
+                        <p class="t-body rcp-copy">{with_n(lang, "rcp-of-them", shown)}</p>
                     })}
                     <div class="rcp-sheet" class:rcp-pile=anim == "pile">{sheet}</div>
                     {(auto && every > shown).then(|| {
@@ -267,9 +282,10 @@ fn layer_view(h: Here, s: &Screen, l: &Layer, wait: u32, via: bool, numbers_from
         "bulb" => view! { <span class="rcp-bulb" aria-hidden="true"></span> }.into_any(),
         _ => return ().into_any(),
     };
-    let place = l
-        .at
-        .map(|[x, y, w]| format!("inset-inline-start:{x}%;inset-block-start:{y}%;inline-size:{w}%;"))
+    let place =
+        l.at.map(|[x, y, w]| {
+            format!("inset-inline-start:{x}%;inset-block-start:{y}%;inline-size:{w}%;")
+        })
         .unwrap_or_default();
     let class = format!("rcp-layer rcp-{} rcp-a-{anim} rcp-z-{style}", l.kind);
     let is = l.kind.clone();
@@ -285,11 +301,7 @@ fn layer_view(h: Here, s: &Screen, l: &Layer, wait: u32, via: bool, numbers_from
 /// The trace turning into the base of the bulb, for a screen this wide (305:45171).
 fn into_the_bulb(width: f64) -> (String, f64) {
     let to = (width / 2.0 - 34.0).max(60.0);
-    let path = format!(
-        "M2 0 V300 L32 330 H{} L{} 300 V248",
-        to - 28.0,
-        to + 2.0
-    );
+    let path = format!("M2 0 V300 L32 330 H{} L{} 300 V248", to - 28.0, to + 2.0);
     (path, to + 4.0)
 }
 
@@ -364,18 +376,29 @@ pub fn Story(
     let back = move || {
         let n = now.get_untracked();
         // From thank you, past the light, which is lit already.
-        let by = if part.get_untracked() == Part::Thanks { 2 } else { 1 };
+        let by = if part.get_untracked() == Part::Thanks {
+            2
+        } else {
+            1
+        };
         step.set(n.saturating_sub(by));
     };
     if acts.is_some() {
         let keys = window_event_listener(leptos::ev::keydown, move |ev| {
             // A window over the story has its own keys.
-            if document().query_selector("dialog[open]").ok().flatten().is_some() {
+            if document()
+                .query_selector("dialog[open]")
+                .ok()
+                .flatten()
+                .is_some()
+            {
                 return;
             }
             let rtl = ui.lang.get_untracked() == Lang::Ar;
             match (ev.key().as_str(), rtl) {
-                ("ArrowDown" | "PageDown", _) | ("ArrowRight", false) | ("ArrowLeft", true) => next(),
+                ("ArrowDown" | "PageDown", _) | ("ArrowRight", false) | ("ArrowLeft", true) => {
+                    next()
+                }
                 ("ArrowUp" | "PageUp", _) | ("ArrowLeft", false) | ("ArrowRight", true) => back(),
                 ("Escape", _) => {
                     if let Some(a) = acts {
@@ -553,11 +576,21 @@ pub fn Story(
             return;
         }
         request_animation_frame(move || {
-            let Some(Some(r)) = root.try_get_untracked() else { return };
-            let Ok(all) = r.query_selector_all("[data-layer]") else { return };
+            let Some(Some(r)) = root.try_get_untracked() else {
+                return;
+            };
+            let Ok(all) = r.query_selector_all("[data-layer]") else {
+                return;
+            };
             for i in 0..all.length() {
-                let Some(e) = all.item(i).and_then(|n| n.dyn_into::<web_sys::Element>().ok()) else { continue };
-                let is = e.get_attribute("data-layer") == on && e.closest(".rcp-now").ok().flatten().is_some();
+                let Some(e) = all
+                    .item(i)
+                    .and_then(|n| n.dyn_into::<web_sys::Element>().ok())
+                else {
+                    continue;
+                };
+                let is = e.get_attribute("data-layer") == on
+                    && e.closest(".rcp-now").ok().flatten().is_some();
                 let _ = e.class_list().toggle_with_force("rcp-marked", is);
             }
         });
@@ -607,7 +640,7 @@ pub fn Story(
                     }).collect_view()}
                 </div>
                 <div class="rcp-head">
-                    <p class="t-label rcp-muted">{move || your_year(ui.lang.get(), recap.with(|r| r.year))}</p>
+                    <p class="t-label rcp-copy">{move || your_year(ui.lang.get(), recap.with(|r| r.year))}</p>
                     {match acts {
                         Some(a) => view! {
                             <IconButton icon=Icon::Close label=Signal::derive(move || t(ui.lang.get(), "panel-close", None)) on_click=a.close />

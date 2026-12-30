@@ -5329,14 +5329,14 @@ rcp-m-took = { $n ->
     [one] You took 1 picture
    *[other] You took { $n } pictures
   }
-rcp-m-last = The last one was { $day }
+rcp-m-last = Your last check-in, { $day }
 rcp-n-evenings = { $n ->
     [one] 1 evening at the club
    *[other] { $n } evenings at the club
   }
 rcp-n-hours = { $n ->
-    [one] 1 hour helping
-   *[other] { $n } hours helping
+    [one] 1 hour in workshops
+   *[other] { $n } hours in workshops
   }
 rcp-n-tasks = { $n ->
     [one] 1 task done
@@ -5379,8 +5379,8 @@ rcp-l-evenings = { $n ->
    *[other] evenings at the club
   }
 rcp-l-hours = { $n ->
-    [one] hour helping
-   *[other] hours helping
+    [one] hour in workshops
+   *[other] hours in workshops
   }
 rcp-l-tasks = { $n ->
     [one] task done
@@ -5420,3 +5420,228 @@ rcp-l-stars = { $n ->
   }
 
 inbox-open-recap = Open your year
+
+rca-heading = Year recap
+rca-year = Year
+rca-templates = Templates
+rca-templates-of = Recap templates, { $years }
+rca-list = Order and list
+rca-rest = Everyone else
+rca-batch = Batch { $year }
+rca-title = Title { $title }
+rca-by-title = Title
+rca-chosen = Chosen people
+rca-anyone = A check-in this year
+rca-add = Add a template
+rca-add-it = Add
+rca-cancel = Cancel
+rca-send-on = Send on
+rca-no-day = No day yet
+rca-visible = Visible
+rca-ever = Forever
+rca-days = Between two dates
+rca-from = From
+rca-until = Until
+rca-prepare = Prepare the recaps
+rca-recaps = { $n ->
+    [one] 1 recap
+   *[other] { $n } recaps
+}
+rca-making = Making { $n }. { $done } done. You can leave this page.
+rca-ready = { $n ->
+    [one] 1 recap is ready.
+   *[other] { $n } recaps are ready.
+}
+rca-go-out = They go out { $day }.
+rca-sent = { $n ->
+    [one] Sent to 1 person, in Inbox and as a notification.
+   *[other] Sent to { $n } people, in Inbox and as a notification.
+}
+rca-not-sent = The recaps weren’t sent. Try again. Error { $code }
+rca-not-saved = Your change wasn’t saved. Try again. Error { $code }
+rca-not-made = The recaps weren’t made. Try again. Error { $code }
+rca-send = Send now
+rca-again = Start again
+rca-preview = Preview as
+rca-find = Name
+rca-edit = Edit { $name }’s recap
+rca-nothing = Nothing for { $name } this year
+rca-nothing-body = No check-in, no task, no picture. { $name } doesn’t get a recap.
+rca-not-loaded = The year recap didn’t load
+rca-theirs-not-loaded = This recap didn’t load
+rca-order = Someone who fits two templates gets the one higher in the list. Drag to change the order.
+rca-template = Template
+rca-who = Who gets it
+rca-screens = Screens
+rca-screens-n = { $n ->
+    [one] 1 screen
+   *[other] { $n } screens
+}
+rca-changed = Changed
+rca-today = Today
+rca-name = Name
+rca-no-name = Give it a name
+rca-pick = Choose who gets it
+rca-a-batch = A batch
+rca-a-title = A title
+rca-a-people = Chosen people
+rca-which-batch = Which batch
+rca-which-title = Which title
+rca-which-people = Which people
+rca-start = Start from
+rca-remove = Remove { $name }
+rca-remove-ask = Remove { $name }?
+rca-remove-body = Whoever it was for gets the next template that fits. A recap already sent stays as it is.
+rca-remove-it = Remove
+
+rcp-s-opening = Opening
+rcp-s-year = The year on the trace
+rcp-s-numbers = Your numbers
+rcp-s-stars = Your stars
+rcp-s-pictures = Pictures and videos
+rcp-s-picture = One picture
+rcp-s-took = The ones you took
+rcp-s-light = The light and thank you
+rcp-s-own = Your own screen
+rcp-s-own-line = Background and layers you choose
+rcp-say-opening = {"{"}name{"}"}’s year at Wameedh
+rcp-say-opening-line = From the first workshop in {"{"}first{"}"} to the last check-in in {"{"}last{"}"}.
+rcp-say-pictures = You’re in {"{"}pictures{"}"}
+rcp-say-picture = {"{"}story{"}"}
+rcp-say-took = And {"{"}took{"}"} you took
+rcp-say-took-line = Most of them at {"{"}album{"}"}.
+rcp-say-thanks = Thank you, {"{"}name{"}"}.
+rcp-say-thanks-line = {"{"}evenings{"}"} evenings at the club, {"{"}stars{"}"} stars, and {"{"}took{"}"} pictures for everyone else to remember the year.
+rce-template-info = { $who }. Edits here change every recap made from this template.
+rce-of = { $name }’s recap
+rce-posted = Posted { $day }. Your changes show the next time { $name } opens it.
+rce-not-posted = Not sent yet. Your changes stay when the recaps are made.
+rce-added = Screen added after { $screen }. Save to keep it.
+rce-added-for = Screen added after { $screen }. Save to show it to { $name }.
+rce-saved = Saved
+rce-not-saved = Not saved. Try again. Error { $code }
+rce-save = Save
+rce-saving = Saving
+rce-preview = Preview
+rce-reset = Back to the template
+rce-reset-ask = Undo every change for { $name }?
+rce-reset-body = This recap shows its template’s screens again.
+rce-leave = Leave without saving?
+rce-stay = Keep editing
+rce-lost = Your changes to these screens will be lost.
+rce-without = { $name } doesn’t get this screen: there is nothing to put in it.
+rce-add-screen = Add a screen
+rce-remove-screen = Remove this screen
+rce-s-in = Pictures and videos they’re in
+rce-s-took = Pictures they took
+rce-p-text = A text
+rce-p-text-line = A sentence in big type
+rce-p-picture = A picture
+rce-p-picture-line = One picture with its story
+rce-p-pictures = Pictures
+rce-p-pictures-line = A sheet of pictures
+rce-p-number = A number
+rce-p-number-line = One figure and what it means
+rce-background = Background
+rce-back-plain = Plain
+rce-back-trace = The trace
+rce-back-file = Uploaded
+rce-choose-file = Choose a file
+rce-replace = Replace
+rce-remove = Remove
+rce-choose = Choose a picture
+rce-sending = Sending, { $n }%
+rce-file-415 = { $name } couldn’t be read. Use a JPG, PNG, WebP or MP4. Error { $code }
+rce-file-413 = { $name } is over 20 MB. Choose a smaller file. Error { $code }
+rce-file-failed = { $name } wasn’t sent. Try again. Error { $code }
+rce-layers = Layers
+rce-add-layer = Add a layer
+rce-remove-layer = Remove this layer
+rce-l-text = Text
+rce-l-text-line = With blanks filled for each person
+rce-l-number = A number or stars
+rce-l-pictures = Pictures or videos
+rce-l-trace = The trace
+rce-l-trace-line = Along the start edge
+rce-l-bulb = The bulb
+rce-l-moments = The points of the year
+rce-text = Text
+rce-title = Title
+rce-empty = Write something, or remove this screen
+rce-blank = Add a blank
+rce-blank-pick = Choose what fills it
+rce-blank-name = Name
+rce-blank-year = The club year
+rce-blank-workshop = The workshop they came to most
+rce-style = Style
+rce-style-display = Very big
+rce-style-title = Title
+rce-style-heading = Heading
+rce-style-body = Text
+rce-style-caption = Small
+rce-colour = Colour
+rce-colour-ink = Ink
+rce-colour-copy = Soft
+rce-colour-muted = Faint
+rce-colour-light = Light
+rce-anim = Animation
+rce-a-rise = Rises in
+rce-a-count = Counts up
+rce-a-stars = Stars light one by one
+rce-a-fade = Fades in
+rce-a-pile = Picture pile
+rce-a-none = None
+rce-starts = Starts
+rce-starts-trace = When the trace reaches it
+rce-starts-after = After the layer before
+rce-delay = Delay
+rce-delay-0 = None
+rce-delay-2 = 0.2 s
+rce-delay-5 = 0.5 s
+rce-delay-10 = 1 s
+rce-number = Number
+rce-shown-as = Shown as
+rce-as-number = A number
+rce-as-stars = Stars
+rce-stat-evenings = Evenings at the club
+rce-stat-hours = Hours in workshops
+rce-stat-tasks = Tasks done
+rce-stat-workshops = Workshops
+rce-stat-certificates = Certificates
+rce-stat-tickets = Tickets answered
+rce-stat-took = Pictures taken
+rce-stat-borrowed = Components borrowed
+rce-stat-streak = Weeks in a row
+rce-stat-points = Points
+rce-stat-stars = Stars
+rce-no-stars = Someone with no stars doesn’t get this screen.
+rce-no-other = Someone with none doesn’t see this number.
+rce-which = Which ones
+rce-what-in = The ones they’re in
+rce-what-one = One picture
+rce-what-took = The ones they took
+rce-what-chosen = Chosen ones
+rce-how-many = How many
+rce-count-1 = 1
+rce-count-3 = 3
+rce-count-6 = 6
+rce-count-9 = 9
+rce-count-12 = 12
+rce-pictures-n = Pictures, { $n } shown
+rce-add-pictures = Add pictures
+rce-use = Use
+rce-removed = Removed: { $picture }.
+rce-no-pictures = There are no pictures of { $name } this year.
+
+audit-what-recap_template_created = Made the recap template { $title }
+audit-what-recap_template_edited = Edited a recap template
+audit-what-recap_template_deleted = Removed the recap template { $title }
+audit-what-recap_edited = Changed the year recap of { $person }
+audit-kind-recap_template_created = Recap template made
+audit-kind-recap_template_edited = Recap template edited
+audit-kind-recap_template_deleted = Recap template removed
+audit-kind-recap_edited = Year recap changed
+
+alumni-name = Alumni
+alumni-title = We’re working on it
+alumni-body = Alumni: a place for the people who studied here and built things with Wameedh.

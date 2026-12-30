@@ -59,6 +59,10 @@ pub fn Me(
     #[prop(into)]
     badges: Signal<Option<String>>,
     on_badges: Callback<()>,
+    /// "Your year, 2026–2027" over "Ready since Mon 28 Jun" (P8.05); no row before one is sent.
+    #[prop(into)]
+    recap: Signal<Option<(String, String)>>,
+    on_recap: Callback<()>,
     /// "3 loans" from the club (P9.09); no row while there are none.
     #[prop(into)]
     loans: Signal<Option<String>>,
@@ -177,6 +181,11 @@ pub fn Me(
                 <div class="me-group">
                     <SectionHeader title=tr("me-yours") />
                     <ListCard>
+                        <Show when=move || recap.with(Option::is_some)>
+                            <ListRow title=Signal::derive(move || recap.get().unwrap_or_default().0)
+                                caption=Signal::derive(move || recap.get().unwrap_or_default().1)
+                                end=RowEnd::Chevron on_click=on_recap />
+                        </Show>
                         <ListRow title=tr("me-tickets") caption=tickets_line end=RowEnd::Chevron on_click=on_tickets />
                         <ListRow title=tr("tkt-title") end=RowEnd::Chevron on_click=on_tasks />
                         <ListRow title=tr("sch-title") end=RowEnd::Chevron on_click=on_schedule />

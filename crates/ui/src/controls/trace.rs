@@ -16,3 +16,16 @@ pub fn ColdJoint() -> impl IntoView {
         </svg>
     }
 }
+
+/// P8.08 (395:35828): routed half way, then dashes to the pad it will reach.
+#[component]
+pub fn HalfRouted() -> impl IntoView {
+    view! {
+        <svg class="cold-joint" viewBox="0 0 300 120" width="300" height="120" aria-hidden="true">
+            <path class="trace-line" d="M10 60 L120 60 L150 30" />
+            <circle class="trace-pad" cx="10" cy="60" r="6" />
+            <path class="trace-planned" d="M156 30 L228 30" />
+            <circle class="trace-pad" cx="238" cy="30" r="6" />
+        </svg>
+    }
+}

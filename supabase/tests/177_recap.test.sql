@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(64);
+select plan(65);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
 select ('00000000-0000-7000-8000-0000000977' || n)::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated',
@@ -165,6 +165,7 @@ select throws_ok($$ select public.recap_back_file(pg_temp.id('03'), pg_temp.id('
 reset role;
 select is((select count(*)::int from app.audit_log where subject = 'recap_edits' and person = pg_temp.id('03')), 1, 'a change for one person is in the log');
 select is((select count(*)::int from app.audit_log where subject = 'recap_templates' and actor = pg_temp.id('01') and action = 'insert'), 2, 'and so are the templates');
+select ok((select array_agg(distinct e ->> 'kind') @> array['recap_template_created', 'recap_edited'] from jsonb_array_elements(app.audit_json(null)) e), 'said in words there');
 
 select * from finish();
 rollback;

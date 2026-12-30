@@ -12,7 +12,7 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 1. Feedback (P4.11, P4.12) and its form before the reveal: live since 30 Dec (146f6df).
 2. Meetings (P7.14): live since 30 Dec (e862706), with what tickets left out. Left out: "A question for everyone" in Add to it, and pictures inside the text (they go through "Picture or GIF").
 3. What tickets left out: live since 30 Dec.
-4. Phase 8: inactive and active again (P8.02, P8.03) and the reliability record (P8.04) released on 30 Dec, then badges and stars (P8.01; live once on `main`). The year recap (P8.05, P8.06, P8.09, P8.11) is being written, branch `recap`, its database part tested. Then Alumni's page (P8.08).
+4. Phase 8: inactive and active again (P8.02, P8.03) and attendance of one person (P8.04) live since 30 Dec (6fbb000). Badges and stars (P8.01) and the year recap (P8.05, P8.06, P8.09, P8.11) are released after it, in that order: live once on `main`. Alumni's page (P8.08) goes live with the recap.
 5. Telegram: linking (P2.16) and groups (P2.21); the notifications' Android side (P2.15).
 6. The additions still to draw in Figma, French and Frostlight once per phase.
 
@@ -55,7 +55,7 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 ## Being built now
 Points 1 and 2 above.
 
-New migrations: a date after the last one (`20270131090000`). Database tests used: up to 173.
+New migrations: a date after the last one (`20270204090000`). Database tests used: up to 178.
 
 ## Half done
 - **How code reaches the app since 25 Dec:** `test/next` first (every check and the full click test, on GitHub), then the same commit to `main`, then its migrations (by themselves), then `python tools/update-desktop.py` (the Windows icon abdallah opens keeps a build of its own; this gives it the live one). Rules in `CLAUDE.md`, "When each check runs".

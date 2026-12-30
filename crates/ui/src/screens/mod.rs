@@ -2,6 +2,7 @@
 //! (docs/build-ledger.md lists every frame and its state).
 
 pub mod activity;
+pub mod alumni;
 pub mod application_add;
 pub mod application_status;
 pub mod applications;
@@ -129,6 +130,12 @@ pub mod public_profile;
 pub mod publish;
 pub mod question_editor;
 pub mod question_picture;
+pub mod recap;
+pub mod recap_admin;
+pub mod recap_editor;
+pub mod recap_story;
+pub mod recap_trace;
+pub mod recap_words;
 pub mod reminders;
 pub mod reorder;
 pub mod results;

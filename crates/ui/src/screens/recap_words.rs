@@ -147,11 +147,7 @@ fn thanks_line(lang: Lang, r: &Recap) -> Option<String> {
     let last = parts.pop()?;
     let said = match parts.len() {
         0 => last,
-        1 => with(
-            lang,
-            "rcp-two",
-            &[("a", parts.remove(0)), ("b", last)],
-        ),
+        1 => with(lang, "rcp-two", &[("a", parts.remove(0)), ("b", last)]),
         _ => with(
             lang,
             "rcp-and",
@@ -207,7 +203,7 @@ pub fn say_blank(lang: Lang, key: &str) -> String {
 }
 
 /// "{name}, welcome": each blank filled for this person. One that isn't a blank stays as typed.
-pub fn fill(text: &str, r: &Recap) -> String {
+pub fn fill(lang: Lang, text: &str, r: &Recap) -> String {
     let mut out = String::new();
     let mut rest = text;
     while let Some(i) = rest.find('{') {
@@ -221,6 +217,14 @@ pub fn fill(text: &str, r: &Recap) -> String {
             "name" => out.push_str(&first_name(&r.name)),
             "year" => out.push_str(&years(r.year)),
             "workshop" => out.push_str(r.facts.most.as_deref().unwrap_or_default()),
+            // The ones only the app's own sentences use.
+            "pictures" => {
+                out.push_str(&how_many(lang, r.pictures, r.videos).unwrap_or_default());
+            }
+            "first" => out.push_str(&long_month(lang, r.facts.first.as_deref().unwrap_or(""))),
+            "last" => out.push_str(&long_month(lang, r.facts.last.as_deref().unwrap_or(""))),
+            "story" => out.push_str(&one(r).map(|s| story(lang, s)).unwrap_or_default()),
+            "album" => out.push_str(r.most_took.as_deref().unwrap_or_default()),
             s if STATS.contains(&s) => {
                 out.push_str(&r.facts.numbers.get(s).copied().unwrap_or(0).to_string());
             }
@@ -235,7 +239,7 @@ pub fn fill(text: &str, r: &Recap) -> String {
 /// What a text layer says to this person.
 pub fn said(lang: Lang, l: &Layer, r: &Recap) -> Option<String> {
     match (&l.text, &l.say) {
-        (Some(text), _) => Some(fill(text, r)),
+        (Some(text), _) => Some(fill(lang, text, r)),
         (None, Some(key)) => say(lang, key, r),
         _ => None,
     }
@@ -318,8 +322,7 @@ pub fn screens(lang: Lang, r: &Recap) -> Vec<Screen> {
     r.screens
         .iter()
         .filter_map(|s| {
-            let facts =
-                |l: &&Layer| matches!(l.kind.as_str(), "number" | "moments" | "pictures");
+            let facts = |l: &&Layer| matches!(l.kind.as_str(), "number" | "moments" | "pictures");
             let asked = s.layers.iter().filter(facts).count();
             let kept: Vec<Layer> = s
                 .layers
@@ -421,7 +424,11 @@ pub(crate) mod tests {
     #[test]
     fn the_apps_sentences_are_filled_for_the_person() {
         let r = amina();
-        let s = |k| say(Lang::En, k, &r).unwrap_or_default().replace(['\u{2068}', '\u{2069}'], "");
+        let s = |k| {
+            say(Lang::En, k, &r)
+                .unwrap_or_default()
+                .replace(['\u{2068}', '\u{2069}'], "")
+        };
         assert_eq!(s("opening"), "Amina’s year at Wameedh");
         assert_eq!(
             s("opening-line"),
@@ -448,7 +455,9 @@ pub(crate) mod tests {
         };
         assert_eq!(
             kinds(&r),
-            ["opening", "year", "numbers", "stars", "pictures", "picture", "light"]
+            [
+                "opening", "year", "numbers", "stars", "pictures", "picture", "light"
+            ]
         );
         // The tasks of someone who did none are gone, the evenings stay.
         assert_eq!(screens(Lang::En, &r)[2].layers.len(), 1);
@@ -472,8 +481,14 @@ pub(crate) mod tests {
     #[test]
     fn blanks_are_filled_and_the_rest_stays_as_typed() {
         let r = amina();
-        assert_eq!(fill("{name}, {evenings} and {tasks}", &r), "Amina, 23 and 0");
-        assert_eq!(fill("{year}: {what} {", &r), "2026–2027: {what} {");
+        assert_eq!(
+            fill(Lang::En, "{name}, {evenings} and {tasks}", &r),
+            "Amina, 23 and 0"
+        );
+        assert_eq!(
+            fill(Lang::En, "{year}: {what} {", &r),
+            "2026–2027: {what} {"
+        );
     }
 
     #[test]
@@ -483,6 +498,9 @@ pub(crate) mod tests {
             delay: Some(delay),
             ..Default::default()
         };
-        assert_eq!(starts(&[l("trace", 0), l("after", 0), l("trace", 5)]), [120, 300, 1170]);
+        assert_eq!(
+            starts(&[l("trace", 0), l("after", 0), l("trace", 5)]),
+            [120, 300, 1170]
+        );
     }
 }

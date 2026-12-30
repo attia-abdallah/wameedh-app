@@ -158,7 +158,7 @@ as $$
   select '[
     {"id": "opening", "kind": "opening", "back": "trace", "layers": [
       {"id": "title", "kind": "text", "say": "opening", "style": "display", "colour": "ink", "anim": "rise", "starts": "trace", "delay": 0},
-      {"id": "line", "kind": "text", "say": "opening-line", "style": "body", "colour": "muted", "anim": "rise", "starts": "after", "delay": 0}]},
+      {"id": "line", "kind": "text", "say": "opening-line", "style": "body", "colour": "copy", "anim": "rise", "starts": "after", "delay": 0}]},
     {"id": "year", "kind": "year", "back": "trace", "layers": [
       {"id": "moments", "kind": "moments", "anim": "rise", "starts": "trace", "delay": 0}]},
     {"id": "numbers", "kind": "numbers", "back": "trace", "layers": [
@@ -175,8 +175,8 @@ as $$
       {"id": "line", "kind": "text", "say": "picture", "style": "heading", "colour": "ink", "anim": "rise", "starts": "after", "delay": 0}]},
     {"id": "took", "kind": "took", "back": "trace", "layers": [
       {"id": "title", "kind": "text", "say": "took", "style": "title", "colour": "ink", "anim": "rise", "starts": "trace", "delay": 0},
-      {"id": "sheet", "kind": "pictures", "what": "took", "count": 1, "anim": "rise", "starts": "after", "delay": 0},
-      {"id": "line", "kind": "text", "say": "took-line", "style": "body", "colour": "muted", "anim": "rise", "starts": "after", "delay": 0}]},
+      {"id": "sheet", "kind": "pictures", "what": "took", "count": 3, "anim": "rise", "starts": "after", "delay": 0},
+      {"id": "line", "kind": "text", "say": "took-line", "style": "body", "colour": "copy", "anim": "rise", "starts": "after", "delay": 0}]},
     {"id": "light", "kind": "light", "back": "trace", "layers": [
       {"id": "thanks", "kind": "text", "say": "thanks", "style": "display", "colour": "ink", "anim": "rise", "starts": "after", "delay": 0},
       {"id": "line", "kind": "text", "say": "thanks-line", "style": "heading", "colour": "copy", "anim": "rise", "starts": "after", "delay": 0}]}
@@ -412,7 +412,7 @@ as $$
   select jsonb_strip_nulls(jsonb_build_object(
            'id', i.id, 'kind', i.kind, 'seconds', i.seconds, 'album', coalesce(w.name, a.name), 'day', app.media_day(i),
            'with', (select jsonb_agg(x.name order by x.at) from (
-             select split_part(btrim(p.full_name), ' ', 1) as name, g.created_at as at
+             select app.first_name(p.full_name) as name, g.created_at as at
                from public.media_tags g join public.profiles p on p.id = g.person and p.closed_at is null
               where g.item = i.id and g.person <> recap_item.who order by g.created_at limit 3) x)))
     from public.media_items i join public.media_albums a on a.id = i.album left join public.workshops w on w.id = a.workshop
@@ -961,6 +961,97 @@ begin
 end;
 $$;
 comment on function public.recap_backs_unused(uuid, uuid[]) is 'P8.11: backgrounds that go to the Drive''s trash; the server asks.';
+
+-- The log says what happened to them (as in 20270203090000, with the recaps).
+create or replace function app.audit_json(target uuid)
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select coalesce((
+    select jsonb_agg(e order by (e ->> 'id')::bigint desc)
+    from (
+      select jsonb_strip_nulls(jsonb_build_object(
+        'id', l.id,
+        'at', to_char(l.at at time zone 'Africa/Algiers', 'YYYY-MM-DD HH24:MI'),
+        'by', (select a.full_name from public.profiles a where a.id = l.actor),
+        'person', (select p.full_name from public.profiles p where p.id = l.person),
+        'kind', k.kind,
+        'title', case when l.subject in ('title_holders', 'title_powers') then
+                   (select t.name from public.titles t where t.id = (coalesce(l.new, l.old) ->> 'title')::uuid)
+                 when l.subject = 'badge_holders' then coalesce(
+                   (select b.name from public.badges b where b.id = (coalesce(l.new, l.old) ->> 'badge')::uuid),
+                   (select d.old ->> 'name' from app.audit_log d where d.subject = 'badges' and d.action = 'delete'
+                       and d.old ->> 'id' = coalesce(l.new, l.old) ->> 'badge' limit 1))
+                 when l.subject in ('titles', 'badges', 'recap_templates') then coalesce(l.new, l.old) ->> 'name' end,
+        'builtin', case when l.subject in ('title_holders', 'title_powers') then
+                   (select t.builtin from public.titles t where t.id = (coalesce(l.new, l.old) ->> 'title')::uuid)
+                 when l.subject = 'badge_holders' then
+                   (select b.builtin from public.badges b where b.id = (coalesce(l.new, l.old) ->> 'badge')::uuid)
+                 when l.subject in ('titles', 'badges') then coalesce(l.new, l.old) ->> 'builtin' end,
+        'old_title', case when l.subject = 'titles' and l.action = 'update'
+                       and l.old ->> 'name' is distinct from l.new ->> 'name' then l.old ->> 'name' end,
+        'power', coalesce(l.new, l.old) ->> 'power',
+        'event', case when l.subject = 'person_powers' then (coalesce(l.new, l.old) ->> 'event') is not null end,
+        'old_view', (l.old ->> 'can_view')::boolean,
+        'old_edit', (l.old ->> 'can_edit')::boolean,
+        'view', (l.new ->> 'can_view')::boolean,
+        'edit', (l.new ->> 'can_edit')::boolean,
+        'until', case when l.subject = 'suspensions' then coalesce(l.new, l.old) ->> 'until' end,
+        'reason', case when l.subject = 'suspensions' then coalesce(l.new, l.old) ->> 'reason'
+                       when l.subject = 'profile_answers' then l.new ->> 'reason'
+                       when l.subject = 'profiles' then l.new ->> 'closed_reason'
+                       when l.subject = 'admin_answers' then l.new ->> 'reason'
+                       when l.subject = 'stars' then coalesce(l.new, l.old) ->> 'reason' end,
+        'year', case when l.subject in ('recap_templates', 'recap_edits') then (coalesce(l.new, l.old) ->> 'year')::int else (l.new ->> 'start_year')::int end,
+        'question', case when l.subject = 'profile_answers' then l.new -> 'question' end,
+        'note', case when app.is_app_admin((select auth.uid())) then
+                  (select n.note from app.log_notes n where n.entry = l.id) end)) as e
+      from app.audit_log l
+      cross join lateral (select case
+        when l.subject = 'title_holders' and l.action = 'insert' then 'title_given'
+        when l.subject = 'title_holders' and l.action = 'delete' then 'title_taken'
+        when l.subject = 'person_powers' and l.action = 'insert' then 'power_given'
+        when l.subject = 'person_powers' and l.action = 'update' then 'power_changed'
+        when l.subject = 'person_powers' and l.action = 'delete' then 'power_taken'
+        when l.subject = 'titles' and l.action = 'insert' then 'title_created'
+        when l.subject = 'titles' and l.action = 'update' then 'title_edited'
+        when l.subject = 'titles' and l.action = 'delete' then 'title_deleted'
+        when l.subject = 'title_powers' then 'title_powers'
+        when l.subject = 'suspensions' and l.action = 'insert' and (l.new ->> 'banned')::boolean then 'banned'
+        when l.subject = 'suspensions' and l.action = 'insert' then 'suspended'
+        when l.subject = 'suspensions' and l.action = 'update'
+             and l.old ->> 'ended_at' is null and l.new ->> 'ended_at' is not null then 'suspension_ended'
+        when l.subject = 'profiles' and l.old ->> 'closed_at' is null and l.new ->> 'closed_at' is not null then 'account_closed'
+        when l.subject = 'profiles' and l.old ->> 'closed_at' is not null and l.new ->> 'closed_at' is null then 'account_reopened'
+        when l.subject = 'past_mandates' and l.action = 'insert' then 'board_saved'
+        when l.subject = 'profile_answers' and l.action = 'unlock' then 'answer_unlocked'
+        when l.subject = 'stars' and l.action = 'insert' then 'star_given'
+        when l.subject = 'stars' and l.action = 'update'
+             and l.old ->> 'taken_back_at' is null and l.new ->> 'taken_back_at' is not null then 'star_taken_back'
+        when l.subject = 'badge_holders' and l.new ->> 'state' = 'given' and l.old ->> 'state' is distinct from 'given' then 'badge_given'
+        when l.subject = 'badge_holders' and l.old ->> 'state' = 'given' and l.new ->> 'state' is distinct from 'given' then 'badge_taken'
+        when l.subject = 'badges' and l.action = 'insert' then 'badge_created'
+        when l.subject = 'badges' and l.action = 'update' then 'badge_edited'
+        when l.subject = 'badges' and l.action = 'delete' then 'badge_deleted'
+        when l.subject = 'star_rules' then 'star_rules_changed'
+        when l.subject = 'recap_templates' and l.action = 'insert' and l.new ->> 'who' <> 'rest' then 'recap_template_created'
+        when l.subject = 'recap_templates' and l.action = 'delete' then 'recap_template_deleted'
+        -- Not the order: nobody's screens changed.
+        when l.subject = 'recap_templates' and l.action = 'update' and l.new -> 'screens' <> l.old -> 'screens' then 'recap_template_edited'
+        when l.subject = 'recap_edits' then 'recap_edited'
+        when l.subject = 'admin_answers' and l.action in ('insert', 'update')
+             and (l.old -> 'value') is distinct from (l.new -> 'value')
+             and (select f.key from public.admin_fields f where f.id = (l.new ->> 'field')::uuid) = 'no_posts'
+          then case when (l.new ->> 'value')::boolean then 'posts_on' else 'posts_off' end
+      end as kind) k
+      -- Reading a suspension's message (seen_at) and other quiet updates aren't shown.
+      where k.kind is not null and (target is null or l.person = target)
+      order by l.id desc
+      limit 500) x), '[]'::jsonb);
+$$;
 
 do $do$
 declare

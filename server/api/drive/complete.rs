@@ -26,15 +26,16 @@
 //! `{ "purpose": "workshop_task_delete", "task" }` (`workshop_tasks::complete`). For a ticket's files (P7.02):
 //! `task_...` (`tasks::complete`). For a check page's (P4.08): `check_page_file` and
 //! `check_page_files_tidy` (`check_files::complete`). For a badge's mark (P8.01): `badge_mark` and
-//! `badge_marks_tidy` (`badges::complete`).
+//! `badge_marks_tidy` (`badges::complete`). For a background of the year recap (P8.11):
+//! `recap_back` and `recap_backs_tidy` (`recap::complete`).
 
 use serde::Deserialize;
 use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
 use wameedh_server::drive::Drive;
 use wameedh_server::{
     BAD_REQUEST, Fail, Service, application, badges, check_files, contacts, emails, font, http,
-    json_response, logistics, media, origin_of, papers, photo, question, read_json_of, serve,
-    sessions, signed_in, tasks, workshop, workshop_tasks,
+    json_response, logistics, media, origin_of, papers, photo, question, read_json_of, recap,
+    serve, sessions, signed_in, tasks, workshop, workshop_tasks,
 };
 
 #[tokio::main]
@@ -166,6 +167,11 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
     if body.purpose.starts_with("badge_mark") {
         let db = Service::new(&client)?;
         let v = badges::complete(&client, &db, &person, &body.purpose, body.rest).await?;
+        return json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
+    }
+    if body.purpose.starts_with("recap_back") {
+        let db = Service::new(&client)?;
+        let v = recap::complete(&client, &db, &person, &body.purpose, body.rest).await?;
         return json_response(200, v, origin.as_deref()).map_err(|_| wameedh_server::SERVER);
     }
     if body.purpose.starts_with("email_file") {

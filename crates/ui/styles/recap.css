@@ -1,0 +1,167 @@
+/* P8.05 The year recap (305:44961 and on): the whole screen on a phone, a 373 by 809 card with
+   an arrow on each side on PC (305:45530). Its copper is in trace.css. */
+.rcp-page { flex: 1; min-block-size: 0; background: var(--page); }
+.rcp-page-pc { display: flex; align-items: center; justify-content: center; gap: var(--space-24); overflow: hidden; }
+.rcp-side { flex: none; inline-size: 48px; }
+.rcp-card { box-sizing: border-box; flex: none; block-size: min(809px, 100% - 2 * var(--space-24)); aspect-ratio: 373 / 809; border: 1px solid var(--stroke); border-radius: 19px; overflow: hidden; }
+.rcp { container-type: size; position: relative; inline-size: 100%; block-size: 100%; overflow: hidden; background: var(--page); color: var(--ink); }
+.rcp-live { touch-action: none; user-select: none; -webkit-user-select: none; }
+.rcp p { margin: 0; }
+.rcp-ink { color: var(--ink); }
+.rcp-copy { color: var(--copy); }
+.rcp-muted { color: var(--muted); }
+.rcp-light { color: var(--accent); }
+.rcp-heard { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* The bars and the head stay while the board moves under them. */
+.rcp-top { position: absolute; z-index: 2; inset-inline: 0; inset-block-start: 0; padding-block-start: max(env(safe-area-inset-top), 0px); pointer-events: none; }
+.rcp-top button { pointer-events: auto; }
+.rcp-bars { display: flex; gap: var(--space-4); padding: var(--space-8) var(--space-16) 0; }
+.rcp-bar { flex: 1; block-size: 3px; border-radius: 2px; background: var(--raised); }
+.rcp-bar-on { background: var(--ink); }
+.rcp-head { display: flex; align-items: center; justify-content: space-between; min-block-size: 48px; margin-block-start: var(--space-12); padding-inline: var(--space-16); }
+.rcp-x { display: inline-flex; align-items: center; justify-content: center; inline-size: 48px; block-size: 48px; color: var(--ink); }
+
+.rcp-board { position: absolute; inset: 0; transition: transform 560ms cubic-bezier(.65,0,.35,1); will-change: transform; }
+.rcp-board-held { transition: none; }
+.rcp-panel { position: relative; inline-size: 100%; block-size: 100%; overflow: hidden; }
+.rcp-body { position: absolute; inset: 71px var(--space-24) 0 60px; display: flex; flex-direction: column; justify-content: center; gap: var(--space-8); padding-block-end: max(var(--space-24), env(safe-area-inset-bottom)); }
+[dir="rtl"] .rcp-body { inset: 71px 60px 0 var(--space-24); }
+.rcp-layer { position: relative; min-inline-size: 0; overflow-wrap: anywhere; }
+.rcp-moved { position: absolute; }
+.rcp-back { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+/* Text over a picture sits on a plate of its own. */
+.rcp-plated .rcp-text, .rcp-plated .rcp-number, .rcp-plated .rcp-moments { padding: var(--space-8) var(--space-12); border-radius: var(--radius-control); background: var(--surface); align-self: flex-start; }
+.rcp-plated .rcp-moved { align-self: auto; }
+
+.rcp-k-opening .rcp-body { justify-content: flex-end; gap: var(--space-12); padding-block-end: max(40px, env(safe-area-inset-bottom)); }
+.rcp-k-year .rcp-body, .rcp-k-numbers .rcp-body, .rcp-k-pictures .rcp-body, .rcp-k-picture .rcp-body, .rcp-k-took .rcp-body { justify-content: flex-start; padding-block-start: clamp(var(--space-8), 3cqh, var(--space-24)); }
+.rcp-k-numbers .rcp-body { gap: clamp(var(--space-12), 5cqh, 44px); padding-block-start: clamp(var(--space-8), 6cqh, 48px); }
+/* The first month sits 32 under the head's line. */
+.rcp-k-year .rcp-body { padding-block-start: clamp(var(--space-8), 4cqh, var(--space-32)); }
+.rcp-stop { position: relative; display: flex; flex-direction: column; min-block-size: clamp(80px, 16.2cqh, 128px); box-sizing: border-box; }
+.rcp-stop > .rcp-via { inset-block-start: 2px; }
+.rcp-layer > .rcp-via { inset-block-start: 4px; }
+.rcp-z-display > .rcp-via, .rcp-number > .rcp-via { inset-block-start: 18px; }
+.rcp-z-title > .rcp-via { inset-block-start: 8px; }
+.rcp-stars { display: flex; flex-wrap: wrap; gap: var(--space-12); margin-block-start: var(--space-16); color: var(--accent); }
+.rcp-star { display: inline-flex; }
+.rcp-star path { fill: currentColor; }
+
+.rcp-picture { position: relative; display: block; min-inline-size: 0; padding: 0; border: 0; background: none; font: inherit; text-align: start; }
+button.rcp-picture { cursor: pointer; }
+button.rcp-picture:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rcp-shot { position: relative; display: block; inline-size: 100%; aspect-ratio: 1; border-radius: 2px; background: var(--raised); overflow: hidden; }
+.rcp-shot img { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.rcp-sheet { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin-block-start: var(--space-12); }
+.rcp-no { display: block; margin-block-start: 14px; color: var(--muted); }
+.rcp-all { margin-block-start: var(--space-16); }
+.rcp-all .btn { inline-size: 100%; }
+.rcp-alone .rcp-shot { aspect-ratio: 3 / 4; max-block-size: 52cqh; border-radius: var(--space-4); }
+.rcp-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin-block: var(--space-8); }
+.rcp-strip .rcp-shot { aspect-ratio: 3 / 4; }
+
+/* The light (305:45171): the trace turns at 45° into the base of the bulb. */
+.rcp-k-light .rcp-body { inset: auto var(--space-24) 0; justify-content: flex-end; padding-block-end: max(var(--space-32), env(safe-area-inset-bottom)); visibility: hidden; }
+.rcp-thanked .rcp-body { visibility: visible; }
+.rcp-light-place { position: absolute; inset-inline: 0; inset-block-start: 0; block-size: 452px; }
+.rcp-bend { position: absolute; inset-inline-start: 32px; inset-block-start: 71px; }
+[dir="rtl"] .rcp-bend { transform: scaleX(-1); }
+.rcp-mark.reveal-mark { position: absolute; inset-block-start: 191px; inset-inline: 0; margin-inline: auto; inline-size: 84px; block-size: 128px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.rcp-mark:disabled { cursor: default; }
+.rcp-mark:focus-visible { outline: 2px solid var(--accent); outline-offset: var(--space-8); border-radius: var(--radius-control); }
+.rcp-mark .mark-base { color: var(--muted); }
+.rcp-mark:not(.rcp-lit) .mark-lit, .rcp-mark:not(.flash) .spark { opacity: 0; }
+.rcp-tap { position: absolute; inset-inline: 0; inset-block-start: 431px; text-align: center; color: var(--muted); }
+.rcp-thanked .rcp-tap { visibility: hidden; }
+.rcp-thanked .rcp-layer, .rcp-thanked .rcp-save { animation: rcp-rise 360ms cubic-bezier(.2,.7,.2,1) calc(500ms + var(--t, 0ms)) backwards; }
+.rcp-save { margin-block-start: var(--space-24); }
+.rcp-save .btn { inline-size: 100%; }
+.rcp-said { position: absolute; z-index: 3; inset-inline: var(--space-24); inset-block-start: 87px; }
+
+/* What a screen brings when it opens for the first time. */
+.rcp-plays .rcp-a-rise:not(.rcp-moments), .rcp-plays .rcp-a-count, .rcp-plays .rcp-a-stars, .rcp-plays .rcp-stop { animation: rcp-rise 360ms cubic-bezier(.2,.7,.2,1) var(--t) backwards; }
+.rcp-plays .rcp-a-fade, .rcp-plays .rcp-a-pile { animation: rcp-fade 360ms ease-out var(--t) backwards; }
+.rcp-plays .rcp-a-stars .rcp-star { animation: rcp-star 360ms cubic-bezier(.2,.7,.2,1) calc(var(--t) + 200ms + var(--i) * 140ms) backwards; }
+.rcp-plays .rcp-pile .rcp-picture { animation: rcp-rise 360ms cubic-bezier(.2,.7,.2,1) calc(var(--t) + 200ms) backwards; }
+.rcp-plays .rcp-pile .rcp-picture:nth-child(n + 3) { animation-delay: calc(var(--t) + 320ms); }
+.rcp-plays .rcp-pile .rcp-picture:nth-child(n + 5) { animation-delay: calc(var(--t) + 440ms); }
+@keyframes rcp-rise { from { opacity: 0; transform: translateY(8px); } }
+@keyframes rcp-fade { from { opacity: 0; } }
+@keyframes rcp-star { from { opacity: 0; transform: scale(.6); } }
+@media (prefers-reduced-motion: reduce) {
+  .rcp-board { transition: none; }
+  .rcp-now { animation: rcp-fade 150ms ease-out; }
+  .rcp-panel .rcp-layer, .rcp-panel .rcp-stop, .rcp-panel .rcp-star, .rcp-panel .rcp-picture, .rcp-panel .rcp-save { animation: none !important; }
+}
+
+/* Loading, before it is sent, didn't load. */
+.rcp-empty { display: flex; align-items: center; justify-content: center; }
+.rcp-waits { position: absolute; inset: auto var(--space-24) 64px 60px; display: flex; flex-direction: column; gap: var(--space-12); }
+.rcp-sk-1 { block-size: 44px; }
+.rcp-sk-2 { block-size: 44px; inline-size: 70%; }
+.rcp-sk-3 { block-size: 16px; inline-size: 90%; }
+
+/* P8.06 Making and sending them (302:33222), and P8.11 the templates' list (376:65655). */
+.rca h1, .rca h2, .rca p { margin: 0; }
+.rca.pc-page { box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-16); padding: 28px var(--space-40) var(--space-40); overflow: auto; }
+.rca-two { display: grid; grid-template-columns: 580px minmax(0, 476px); justify-content: space-between; gap: var(--space-40); align-items: start; }
+.rca-left, .rca-beside, .rca-part, .rca-list { display: flex; flex-direction: column; gap: var(--space-16); min-inline-size: 0; }
+.rca-part { gap: var(--space-8); }
+.rca-row { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.rca-days { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); }
+.rca-making { display: flex; flex-direction: column; gap: var(--space-8); color: var(--ink); }
+.rca-bar { display: block; block-size: 3px; border-radius: 2px; background: var(--raised); overflow: hidden; }
+.rca-bar > span { display: block; block-size: 100%; background: var(--ink); }
+.rca-edit { align-self: center; }
+/* The phone of 393 by 852, at 0.72. */
+.rca-card { box-sizing: border-box; align-self: center; inline-size: 285px; block-size: 614px; border: 1px solid var(--stroke); border-radius: 19px; overflow: hidden; }
+.rca-small { inline-size: 393px; block-size: 852px; zoom: 0.72; }
+.rca-lead { color: var(--copy); }
+.rca-table-head { display: grid; grid-template-columns: 28px 288px 348px 88px minmax(0, 1fr); gap: var(--space-12); padding-inline: var(--space-16); color: var(--copy); }
+.rca-table-head > :first-child { grid-column: 2; }
+.pq-table > .pq-row { display: grid; grid-template-columns: 28px 288px 348px 88px minmax(0, 1fr) 32px; gap: var(--space-12); padding: var(--space-12) var(--space-16); }
+.pq-table > .pq-row .pq-handle { order: 0; }
+.pq-table > .pq-row .pq-more { display: block; }
+.pq-cell { min-inline-size: 0; color: var(--copy); overflow-wrap: anywhere; }
+.ct-phone .pq-table > .pq-row { grid-template-columns: 28px minmax(0, 1fr) 32px; }
+.ct-phone .rca-two { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-24); }
+@media (max-width: 1360px) { .rca-two { grid-template-columns: minmax(0, 580px) minmax(0, 400px); gap: var(--space-24); } }
+
+/* P8.09, P8.11 The editor (330:48866, 377:58594): the screens, the phone, what is on the one picked. */
+.rce h2, .rce h3 { margin: 0; }
+.rce-info { background: var(--raised); color: var(--copy); }
+.rce-three { display: grid; grid-template-columns: 220px 307px minmax(0, 360px); justify-content: space-between; gap: var(--space-24); align-items: start; }
+.rce-list, .rce-panel, .rce-pictures { display: flex; flex-direction: column; gap: var(--space-12); min-inline-size: 0; }
+.rce-list { gap: var(--space-8); }
+.pq-rows.pq-steps { gap: var(--space-4); }
+.pq-steps > .pq-row { gap: var(--space-8); min-block-size: 40px; padding: var(--space-8); border-color: transparent; background: none; }
+.pq-steps > .pq-row.pq-picked { background: var(--raised); }
+.pq-steps > .pq-row .pq-label { color: var(--copy); }
+.pq-steps > .pq-row.pq-picked .pq-label { color: var(--ink); }
+.pq-steps > .pq-row .pq-more { display: none; }
+.pq-n { min-inline-size: 1ch; color: var(--copy); }
+.rce-card { box-sizing: border-box; justify-self: center; align-self: start; inline-size: 307px; block-size: 665px; border: 1px solid var(--stroke); border-radius: 19px; overflow: hidden; }
+.rce-card > .rcp { inline-size: 393px; block-size: 852px; zoom: 0.78; }
+.rce-without { padding: var(--space-24); color: var(--copy); }
+.rcp-marked { outline: 1px dashed var(--ink); outline-offset: var(--space-4); }
+.rce-up { display: inline-flex; align-items: center; gap: var(--space-8); align-self: flex-start; min-block-size: 32px; padding: 0; border: 0; background: none; color: var(--copy); font-family: inherit; cursor: pointer; }
+.rce-up:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-tag); }
+.rce-pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-12); align-items: end; }
+.rce-file { display: flex; align-items: center; gap: var(--space-12); min-block-size: 56px; }
+.rce-file-thumb { flex: none; inline-size: 56px; block-size: 40px; border-radius: var(--radius-tag); background: var(--raised); overflow: hidden; }
+.rce-file-thumb img, .rce-one img, .rce-thumb img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.rce-file-name { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; color: var(--copy); }
+.rce-one { aspect-ratio: 360 / 200; border-radius: var(--radius-tag); background: var(--raised); overflow: hidden; }
+.rce-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+.rce-thumb { position: relative; display: block; aspect-ratio: 85 / 64; border-radius: var(--radius-tag); background: var(--raised); overflow: hidden; }
+.rce-off { position: absolute; inset-block-start: 0; inset-inline-end: 0; display: flex; align-items: center; justify-content: center; inline-size: 32px; block-size: 32px; padding: 0; border: 0; border-end-start-radius: var(--radius-tag); background: var(--surface); color: var(--ink); cursor: pointer; }
+.rce-off:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.rce-choose { max-block-size: 50vh; overflow: auto; }
+.rce-choose .checkbox { position: absolute; inset-block-start: 0; inset-inline-end: 0; background: var(--surface); }
+.rce-undo { color: var(--ink); }
+.rce-wide, .rce-pictures > .btn { display: grid; }
+.rce-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-8); }
+.ct-phone .rce-three { display: flex; flex-direction: column; align-items: stretch; }
+.ct-phone .rce-card { align-self: center; }
+@media (max-width: 1300px) { .rce-three { grid-template-columns: 200px 307px minmax(0, 1fr); } }

@@ -3,7 +3,7 @@
 use super::powers;
 use super::questions;
 use super::{Nav, Screen};
-use super::{badges, inactive, ticket_rules};
+use super::{badges, inactive, recap_admin, ticket_rules};
 use crate::screens::give_title::{GiveRequest, GiveState, GiveTitle};
 use crate::screens::people::{CardState, People, PeopleState};
 use crate::screens::person::{PageState, PersonTab};
@@ -273,6 +273,7 @@ pub fn list(
     ticket_rules: ticket_rules::Section,
     inactive: inactive::Section,
     badges: badges::Section,
+    recap: recap_admin::Section,
 ) -> Screen {
     let Nav {
         account, offline, ..
@@ -330,6 +331,7 @@ pub fn list(
                 on_ticket_rules=Signal::derive(move || account.powers.with(|p| p.sees("ticket_rules")).then_some(ticket_rules.open))
                 on_inactive=Signal::derive(move || inactive.sees.get().then_some(inactive.open))
                 on_badges=Signal::derive(move || badges.sees.get().then_some(badges.open))
+                on_recap=Signal::derive(move || recap.sees.get().then_some(recap.open))
                 inactive=inactive.ids />
         }
     };

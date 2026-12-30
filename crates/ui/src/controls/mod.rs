@@ -56,5 +56,5 @@ pub use switch::Switch;
 pub use tab_bar::{Tab, TabBar};
 pub use text_field::{TextArea, TextField};
 pub use top_bar::TopBar;
-pub use trace::ColdJoint;
+pub use trace::{ColdJoint, HalfRouted};
 pub use upload_row::{UploadRow, UploadState, stopped, too_large, wrong_type};

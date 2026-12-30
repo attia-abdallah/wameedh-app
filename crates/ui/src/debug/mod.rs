@@ -11,6 +11,7 @@ mod badges;
 mod inactive;
 mod learning;
 mod meetings;
+mod recap;
 pub mod rich_text;
 pub use badges::{had as badges_had, marks as badge_marks};
 pub use inactive::came_sample;
@@ -21,6 +22,7 @@ use wameedh_core::Lang;
 
 use crate::app::Ui;
 use crate::prefs::Theme;
+use crate::screens::alumni::Alumni;
 use crate::screens::first_opening::FirstOpening;
 use crate::screens::launch::Launch;
 use crate::screens::not_found::NotFound;
@@ -618,6 +620,18 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#my-badges-", "full") {
         return shown(view! { <badges::MyBadgesPreview state=state /> });
     }
+    // address: #recapedit-{full,text,number,unread,sending,addscreen,added,addlayer,person,sheet,removed,choose,personadd,personadded,emptytext,saving,saved,notsaved,without,reset,play,loading,error}[-ar|-fr][-day][-phone] | P8.09, P8.11 The recap editor | Figma's First years 2026 and Amina's (377:58594, 330:48866) | lang day phone
+    if let Some(state) = asked.state("#recapedit-", "full") {
+        return shown(view! { <recap::RecapEditorPreview state=state /> });
+    }
+    // address: #recapadmin-{full,days,nothing,preparing,ready,sent,notsent,reads,templates,add,addnone,remove,notsaved,loading,error}[-ar|-fr][-day][-phone] | P8.06, P8.11 Making the year recaps | Figma's four templates (302:33222, 376:65655) | lang day phone
+    if let Some(state) = asked.state("#recapadmin-", "full") {
+        return shown(view! { <recap::RecapAdminPreview state=state /> });
+    }
+    // address: #recap-{opening,year,numbers,stars,pictures,picture,took,light,thanks,saved,notsaved,loading,waiting,later,none,lost,error,nomedia,noposts,long}[-ar|-fr][-day][-phone] | P8.05 Your year recap | Figma's Amina Belkacem, 2026 to 2027 (305:44961), without the two competitions, which come with phase 6 | lang day phone
+    if let Some(state) = asked.state("#recap-", "year") {
+        return shown(view! { <recap::RecapPreview state=state /> });
+    }
     // address: #people-{full,empty,nopower,loading,error,offline,long,same}[-ar|-fr][-day][-phone] | P0.30 People | Figma's sample people, Amina picked (same: the two Rayan accounts, the new one picked) | lang day phone
     if let Some(state) = asked.state("#people-", "full") {
         return shown(view! { <crate::screens::people::PeoplePreview state=state /> });
@@ -646,6 +660,10 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     // `#notfound-ar-day` (debug builds) opens P0.03; `-phone` lays it out 393 wide.
     if asked.state("#notfound", "").is_some() {
         return shown(view! { <NotFound on_back=Callback::new(|_| ()) /> });
+    }
+    // address: #alumni | P8.08 Alumni | We're working on it | lang day phone
+    if asked.state("#alumni", "").is_some() {
+        return shown(view! { <Alumni on_back=Callback::new(|_| ()) /> });
     }
     // address: #launch-{0,150,300,600} | P0.01 Launch | The launch flash frozen at that moment, in ms (any number works) |
     // `#launch-150` (debug builds) holds the launch flash at 150 ms, to compare with

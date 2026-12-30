@@ -81,6 +81,7 @@ fn opens_label(lang: Lang, o: &Opens) -> String {
         Opens::Ticket(_) => "inbox-open-ticket",
         Opens::Meeting(_) => "inbox-open-meeting",
         Opens::Badges => "inbox-open-badges",
+        Opens::Recap(_) => "inbox-open-recap",
         _ => "inbox-open-workshop",
     };
     t(lang, key, None)
@@ -418,6 +419,14 @@ pub fn sample(lang: Lang, kinds: bool) -> Inbox {
                         "why": { "kind": "check_in", "n": 10, "year": true, "place": embedded } }),
             ),
             note(
+                "k19",
+                "recap",
+                true,
+                "2026-12-05",
+                "17:00",
+                json!({ "year": 2025 }),
+            ),
+            note(
                 "k5",
                 "workshop_ticket",
                 true,
@@ -625,6 +634,7 @@ mod tests {
                 "ticket",
                 "meeting",
                 "badge",
+                "recap",
             ] {
                 for data in [json!({}), json!(null), json!({ "title": 3, "body": {} })] {
                     let n = note(kind, "2026-12-08", data);

@@ -276,6 +276,21 @@ You, 30 Dec: "whatever u build put it in log for abdallah so i check the work do
 7. Me, **Badges and stars**: yours, who gave the stars, and those still to get. Point at one on the PC, press it on the phone.
 8. Open somebody's public profile: their badges are under the stars.
 
+**13. The year recap** (P8.05, P8.06, P8.09, P8.11)
+Careful: **Send now** really sends to everybody, and a **Send on** day sends by itself once the recaps are prepared. To only look, never press Prepare.
+1. People, under the list: **Year recap**. On the right, "Preview as": pick a person, theirs plays in the small phone. Drag or press to go on.
+2. Press a template (Everyone else is there already): its screens, the phone, and what is on the screen picked. Change a text, a background, a number, then Save or leave without saving.
+3. **Add a template**: for a batch, a title, or chosen people. "Order and list" shows them all; the higher one wins for someone who fits two. Drag to change the order.
+4. **Edit Amina's recap** (whoever is picked): only theirs changes. "Back to the template" undoes it.
+5. When it is time: a day in **Send on**, how long it shows, **Prepare the recaps**, then Send now or wait for the day. They get a note in Inbox.
+6. After sending: Me, first row, **Your year**. Tap to go on, tap the light at the end, Save as a picture.
+
+Not like the drawing, tell me if you mind: a batch is the year of the student ID; "A team" as who gets it comes with phase 6; "140 people saw it" and "second from the left" are left out, since the app counts no views and doesn't know where someone stands; whoever did anything this year gets one, not only those with a check-in.
+
+**14. Alumni** (P8.08)
+1. On the PC, Ctrl+K, type "Alumni": "We're working on it", with the trace routed half way. Go back returns.
+2. A row for it in Club comes when Club's own page is built (phase 6). To decide then: a ready title "Alumni" beside Member, given when somebody graduates?
+
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.
 

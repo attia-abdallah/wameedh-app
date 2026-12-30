@@ -6,6 +6,7 @@ use super::my_certificates;
 use super::my_loans;
 use super::my_pictures;
 use super::push;
+use super::recap;
 use super::schedule;
 use super::settings;
 use super::tasks;
@@ -45,6 +46,7 @@ pub struct Mine {
     pub meetings: meetings::Section,
     pub certificates: my_certificates::Section,
     pub badges: my_badges::Section,
+    pub recap: recap::Section,
 }
 
 pub fn start(
@@ -204,6 +206,9 @@ pub fn start(
                     | Route::Inactive
                     | Route::Badges
                     | Route::MyBadges
+                    | Route::RecapAdmin
+                    | Route::RecapEditor
+                    | Route::Recap
                     | Route::MyLoans
                     | Route::Meetings
                     | Route::Learning
@@ -652,7 +657,7 @@ pub fn start(
         view! {
             <Me phone=phone inbox=nav.inbox on_inbox=nav.to_inbox on_log_in=to_log_in on_create=to_create
                 on_finish=Callback::new(move |_| open_profile()) on_edit=edit_from_me on_settings=open_settings offline=offline
-                on_tickets=open_tickets on_schedule=mine.schedule.open on_tasks=mine.tasks.open pictures=mine.pictures.line on_pictures=mine.pictures.open certificates=mine.certificates.line on_certificates=mine.certificates.open badges=mine.badges.line on_badges=mine.badges.open loans=mine.loans.line on_loans=mine.loans.open meetings=mine.meetings.any on_meetings=mine.meetings.open on_card=Callback::new(move |_| route.set(Route::MemberCard))>
+                on_tickets=open_tickets on_schedule=mine.schedule.open on_tasks=mine.tasks.open pictures=mine.pictures.line on_pictures=mine.pictures.open certificates=mine.certificates.line on_certificates=mine.certificates.open badges=mine.badges.line on_badges=mine.badges.open recap=mine.recap.line on_recap=mine.recap.open loans=mine.loans.line on_loans=mine.loans.open meetings=mine.meetings.any on_meetings=mine.meetings.open on_card=Callback::new(move |_| route.set(Route::MemberCard))>
                 {card.then(|| view! { <crate::screens::shell::HomeScreenCard /> })}
             </Me>
         }

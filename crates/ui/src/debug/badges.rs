@@ -135,7 +135,7 @@ fn found(lang: Lang) -> Vec<FoundPerson> {
     .expect("the sample")
 }
 
-fn framed(
+pub fn framed(
     screen: impl Fn(bool) -> AnyView + Copy + Send + Sync + 'static,
     on: &'static str,
 ) -> impl IntoView {
