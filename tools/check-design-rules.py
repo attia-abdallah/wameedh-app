@@ -8,7 +8,8 @@ Checks every .css, .rs and .ftl file under crates/ui:
   * no font weights above 600 (design-rules 5.3);
   * copper only through the trace: the copper tokens may only appear in files whose
     name contains "trace" (decided 7 Dec: copper is for the PCB trace and its vias);
-  * no Arabic-Indic digits in the Arabic text (design-rules 13: Western digits).
+  * no Arabic-Indic digits in the Arabic text (design-rules 13: Western digits);
+  * no word named twice in a language: the app stops at start (30 Dec).
 
 Run: python tools/check-design-rules.py   (exit code 1 lists every finding)
 """
@@ -66,8 +67,25 @@ def check(path: pathlib.Path) -> list[str]:
     return out
 
 
+WORD = re.compile(r"^([a-z][a-z0-9-]*) =", re.M)
+
+
+def twice() -> list[str]:
+    """The app's words and the ones it shares with the server are one list."""
+    out: list[str] = []
+    for lang in ("en", "fr", "ar"):
+        seen: set[str] = set()
+        for root in (UI, WORDS):
+            path = root / "i18n" / f"{lang}.ftl"
+            for word in WORD.findall(path.read_text(encoding="utf-8")):
+                if word in seen:
+                    out.append(f"{path.relative_to(ROOT).as_posix()}: {word} is named twice")
+                seen.add(word)
+    return out
+
+
 def main() -> int:
-    findings: list[str] = []
+    findings: list[str] = twice()
     for path in sorted([*UI.rglob("*"), *WORDS.rglob("*")]):
         if path.suffix in (".css", ".rs", ".ftl") and "dist" not in path.parts and "target" not in path.parts:
             findings += check(path)

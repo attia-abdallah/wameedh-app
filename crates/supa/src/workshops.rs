@@ -1375,9 +1375,10 @@ mod tests {
         }))
         .unwrap();
         assert!(m.can_create);
-        assert_eq!(m.drafts[0].filled(), 7);
+        // Feedback counts as there: a workshop may ask for none.
+        assert_eq!(m.drafts[0].filled(), 8);
         assert_eq!(m.drafts[0].last_missing(), Some("artwork"));
-        assert_eq!(m.drafts[1].filled(), 2);
+        assert_eq!(m.drafts[1].filled(), 3);
         assert_eq!(m.drafts[1].last_missing(), None);
     }
 
@@ -1392,7 +1393,8 @@ mod tests {
             "filled": { "basics": false, "artwork": false, "audience": false, "sessions": true, "seats": true }
         }))
         .unwrap();
-        assert_eq!(e.filled_count(), 2);
+        assert_eq!(e.filled_count(), 3);
+        assert!(e.is_filled("feedback"), "asking for none is fine");
         assert!(!e.is_filled("form"));
         assert_eq!(e.sessions.len(), 1);
     }

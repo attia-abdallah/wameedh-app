@@ -321,7 +321,7 @@ pub fn FeedbackAnswers(
                 } else {
                     "fd-no-match"
                 };
-                return view! { <p class="t-label-regular fd-nobody">{t(lang, key, None)}</p> }
+                return view! { <p class="t-label-regular fbk-nobody">{t(lang, key, None)}</p> }
                     .into_any();
             }
             l.into_iter()
@@ -331,7 +331,7 @@ pub fn FeedbackAnswers(
         };
         view! {
             <ListCard>
-                <div class="fd-search">
+                <div class="fbk-search">
                     <SearchField hint=tr("fd-search") value=look.search clear_label=tr("search-clear") />
                 </div>
                 {rows}
@@ -387,13 +387,13 @@ pub fn FeedbackAnswers(
                 Some(view! {
                     <div class="fa-said">
                         <p class="t-body" dir="auto">{words}</p>
-                        <p class="t-label-regular fd-line" dir="auto">{name}</p>
+                        <p class="t-label-regular fbk-line" dir="auto">{name}</p>
                     </div>
                 })
             })
             .collect();
         let none = said.is_empty().then(|| {
-            view! { <div class="fa-said"><p class="t-label-regular fd-line">{t(lang, "fa-none-said", None)}</p></div> }
+            view! { <div class="fa-said"><p class="t-label-regular fbk-line">{t(lang, "fa-none-said", None)}</p></div> }
         });
         Some(
             view! {
@@ -466,7 +466,7 @@ pub fn FeedbackAnswers(
                             let words = answer_words(lang, q, x.answers.get(&q.id), &a.files)?;
                             Some(view! {
                                 <div class="fa-said">
-                                    <p class="t-label-regular fd-line" dir="auto">{own_words(lang, &q.label)}</p>
+                                    <p class="t-label-regular fbk-line" dir="auto">{own_words(lang, &q.label)}</p>
                                     <p class="t-body" dir="auto">{words}</p>
                                 </div>
                             })

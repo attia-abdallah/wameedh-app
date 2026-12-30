@@ -112,7 +112,7 @@ pub fn line(lang: Lang, s: &Setup) -> String {
     let who = if s.everyone {
         t(lang, "fd-everyone-line", None)
     } else {
-        with_n(lang, "fd-people", s.people.len())
+        with_n(lang, "fd-people-n", s.people.len())
     };
     with(
         lang,
@@ -247,11 +247,11 @@ pub fn FeedbackSetup(
         });
         let caption = person_line(lang, sessions, &c);
         view! {
-            <div class="fd-person">
+            <div class="fbk-person">
                 <Checkbox checked=ticked label=c.name.clone() disabled=disabled />
                 <span class="row-text">
-                    <span class="t-body fd-name" dir="auto">{c.name}</span>
-                    {(!caption.is_empty()).then(|| view! { <span class="t-label-regular fd-line">{caption}</span> })}
+                    <span class="t-body fbk-name" dir="auto">{c.name}</span>
+                    {(!caption.is_empty()).then(|| view! { <span class="t-label-regular fbk-line">{caption}</span> })}
                 </span>
             </div>
         }
@@ -292,7 +292,7 @@ pub fn FeedbackSetup(
                 } else {
                     "fd-no-match"
                 };
-                view! { <p class="t-label-regular fd-nobody">{t(lang, key, None)}</p> }.into_any()
+                view! { <p class="t-label-regular fbk-nobody">{t(lang, key, None)}</p> }.into_any()
             }
             Some((sessions, l)) => l
                 .into_iter()
@@ -302,8 +302,8 @@ pub fn FeedbackSetup(
         };
         Some(
             view! {
-                <div class="list-card fd-people">
-                    <div class="fd-search">
+                <div class="list-card fbk-people">
+                    <div class="fbk-search">
                         <SearchField hint=tr("fd-search") value=form.search clear_label=tr("search-clear") />
                         <span class="t-label" role="status">{count}</span>
                     </div>
@@ -359,11 +359,11 @@ pub fn FeedbackSetup(
             }
         });
         view! {
-            <h3 class="t-label fd-head">{tr("fd-questions")}</h3>
+            <h3 class="t-label fbk-head">{tr("fd-questions")}</h3>
             {(!rows.is_empty()).then(|| view! { <ReorderList rows=rows on_move=on_move on_open=open more=more /> })}
             {can_edit.then(|| view! {
-                <div class="fd-edit">
-                    <Button label=tr("fd-edit") kind=ButtonKind::Secondary disabled=offline
+                <div class="fbk-edit">
+                    <Button label=tr("fd-edit-questions") kind=ButtonKind::Secondary disabled=offline
                         on_click=Callback::new(move |()| form.building.set(true)) />
                 </div>
             })}
