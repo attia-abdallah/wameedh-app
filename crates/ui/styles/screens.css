@@ -2691,6 +2691,8 @@ button.lg-line:active { background: var(--raised); }
 
 /* The certificate on screen (P4.01, P4.06): one point is --u, whatever its width. */
 .cert { position: relative; container-type: inline-size; aspect-ratio: 842 / 595; inline-size: 100%; }
+/* Its edge (114:13386): in Frostlight the paper and the page are the same colour. */
+.cert::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px var(--hairline); pointer-events: none; }
 .cert-page, .cert-over { position: absolute; inset: 0; --u: calc(100cqw / 842); }
 .cert-page { overflow: hidden; }
 .cert-picture, .cert-paper { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }

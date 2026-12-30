@@ -308,6 +308,8 @@ Not like the drawing, tell me if you mind: a batch is the year of the student ID
 2. A workshop in Workshop management, Sessions and rooms, a session: Date, Start, End and Last day on one line on the PC, two by two in Arabic.
 3. Settings, French, then a meeting: its buttons share the width, and the cross no longer lies on a message.
 4. Still in French: Timetables, a group, ⋯: "Supprimer l’emploi du temps" is whole.
+5. In Frostlight: Me, Certificates, a certificate: its paper has a thin edge again.
+6. On the phone: Check-in, the camera: the arrow back is no longer against the edge. For a workshop with no session yet, it only says so, without opening the camera.
 
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.

@@ -623,6 +623,8 @@ Started 24 Dec. The other rows are listed when their screens start. French and F
 | P4.10 Certificates | one person beside the list, offline, view only | phone, pc | not drawn | yes | The panel is Certificates to confirm's; From and Date hide beside it |
 | P4.10 Create | full, design menu, missing fields, creating, created, not created | pc | 124:20863, 124:21316, 128:24652, 144:33345, 144:33798, 144:34253; ar 145:77710 | yes | `#certall-create*`. The page, not the older dialog (122:20337). "Has an account, No account" stands where One person, A team will be; the check page's parts come with the team slice. The certificate fits the window (Figma cuts it at the edge). Once created, the list opens on the new one: staying on the form would make it twice |
 | P4.10 Create | full, its preview | phone | 122:31822; ar 145:77555 | yes | The preview isn't drawn |
+| P4.01 to P4.12 | French, once for the phase | phone, pc | the French frames | yes | 30 Dec: every address of the phase in French, PC and phone: "Copier le lien" (the PDF button left the screen of a phone), a certificate's code stays on one line; Figma's seven French frames of P4.06 said it in English |
+| P4.01 to P4.12 | Frostlight, once for the phase | phone, pc | the Frostlight frames | yes | 30 Dec: every address photographed, the pages on PC looked at: the certificate had lost its hairline (114:13386), so its edge didn't show; it is back everywhere a certificate is drawn |
 
 ## Phase 5. Media library (Figma page 7:89)
 
