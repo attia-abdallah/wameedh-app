@@ -295,10 +295,10 @@ const PAGE = `(() => { const A = ${JSON.stringify(ANSWERS)}; const at = new Date
   window.__closes = () => [...(__panel()?.querySelectorAll('.panel-close button') ?? [])].some((e) => e.getBoundingClientRect().width);
   // A form being written closes with its own Cancel, and an empty click leaves it: what was typed stays.
   window.__cancels = () => [...(__panel()?.querySelectorAll('button') ?? [])].some((e) => e.innerText.trim() === 'Cancel' && e.getBoundingClientRect().width);
-  // An empty box is known by its label, its placeholder or the icon in it.
+  // An empty box is known by its label, its placeholder, the icon in it, or its column's heading.
   window.__blank = () => [...document.querySelectorAll('#app input, #app textarea')].filter((e) => { const r = e.getBoundingClientRect();
     if (['checkbox', 'radio', 'button', 'file', 'range', 'color', 'hidden', 'date', 'time'].includes(e.type) || !r.width || !r.height || getComputedStyle(e).opacity === '0' || e.value || e.placeholder || e.closest('.field-box')?.querySelector('svg')) return false;
-    const named = [...(e.labels ?? []), ...(e.getAttribute('aria-labelledby') ?? '').split(' ').map((i) => i && document.getElementById(i)).filter(Boolean)];
+    const named = [...(e.labels ?? []), ...(e.getAttribute('aria-labelledby') ?? '').split(' ').map((i) => i && document.getElementById(i)).filter(Boolean), e.closest('table')?.querySelector('thead tr')?.children[e.closest('td')?.cellIndex]].filter(Boolean);
     return !named.some((l) => { const b = l.getBoundingClientRect(); return b.width > 2 && b.height > 2 && l.innerText.trim(); }); }).map((e) => e.getAttribute('aria-label') || e.labels?.[0]?.textContent.trim() || e.type);
   window.__emptyClick = () => { if (document.querySelector('dialog[open], .menu')) return false;
     const main = __main(), side = __panel(); const b = main.getBoundingClientRect();
