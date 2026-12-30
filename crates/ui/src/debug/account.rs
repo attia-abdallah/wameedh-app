@@ -483,7 +483,7 @@ pub fn me(ui: Ui, account: Account, state: String, is_card: bool) -> AnyView {
             left: if state == "partial" { 3 } else { 0 },
         };
         account.profile.set((state != "loading").then_some(profile));
-        if is_card || state == "full" {
+        if is_card || matches!(state.as_str(), "full" | "offline" | "error") {
             account
                 .card
                 .set((state != "loading").then(|| wameedh_supa::card::MyCard {

@@ -76,7 +76,7 @@ pub enum QuestionKind {
     File,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 pub struct Question {
     pub id: String,
     pub key: String,
@@ -98,7 +98,7 @@ pub struct Question {
     pub shown_when: Option<serde_json::Map<String, Value>>,
 }
 
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, Serialize)]
 pub struct Answer {
     pub question: String,
     pub value: Value,
@@ -106,7 +106,7 @@ pub struct Answer {
 }
 
 /// The profile row's part of the answers.
-#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Default)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize, Default)]
 pub struct ProfileRow {
     pub username: Option<String>,
     pub phone: Option<String>,

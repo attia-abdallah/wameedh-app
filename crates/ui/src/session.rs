@@ -2,6 +2,7 @@
 //! the app opens signed in; it is refreshed when it is about to run out, and dropped
 //! when Supabase no longer accepts it. The profile is read after each sign-in.
 
+use crate::screens::complete_profile::{CONTACTS_KEY, PROFILE_KEY};
 use leptos::prelude::*;
 use wameedh_supa::auth::Session;
 use wameedh_supa::card::MyCard;
@@ -77,6 +78,10 @@ impl Account {
             let _ = s.remove_item(POWERS_KEY);
             let _ = s.remove_item(CARD_KEY);
             let _ = s.remove_item(TICKETS_KEY);
+            for key in [PROFILE_KEY, CONTACTS_KEY] {
+                let _ = s.remove_item(key);
+                let _ = s.remove_item(&format!("{key}.at"));
+            }
         }
         self.session.set(None);
         self.profile.set(None);

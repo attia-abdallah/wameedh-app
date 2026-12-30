@@ -146,13 +146,16 @@ pub fn start(
                 return;
             };
             let loaded = profile::load(&supa, &s, photo).await;
-            let contacts = supa.my_contacts(&s).await;
+            let contacts = profile::kept_unless(&s, profile::CONTACTS_KEY, async {
+                supa.my_contacts(&s).await.ok()
+            })
+            .await;
             let name = match account.profile.get_untracked() {
                 Some(p) => Some(p.full_name),
                 None => supa.my_profile(&s).await.ok().map(|p| p.full_name),
             };
             match (loaded, contacts, name) {
-                (Some(fields), Ok(rows), Some(name)) => {
+                (Some(fields), Some(rows), Some(name)) => {
                     let email = s.user.email.clone().unwrap_or_default();
                     edit_form.set(Some(EditForm::new(
                         &name,

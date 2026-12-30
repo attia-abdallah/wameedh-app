@@ -756,15 +756,21 @@ fn mark(fields: &[Field], key: &str, msg: String) {
     }
 }
 
-/// The questions and the person's answers, ready for the screen.
+/// The questions and the person's answers, ready for the screen. Without a connection, as this
+/// device last read them, so Edit profile opens offline too (P0.19).
 pub async fn load(
     supa: &wameedh_supa::Supa,
     session: &wameedh_supa::auth::Session,
     photo: RwSignal<Photo>,
 ) -> Option<Vec<Field>> {
-    let questions = supa.profile_questions(session).await.ok()?;
-    let answers = supa.my_answers(session).await.ok()?;
-    let row = supa.my_profile_row(session).await.ok()?;
+    let (questions, answers, row) = kept_unless(session, PROFILE_KEY, async {
+        Some((
+            supa.profile_questions(session).await.ok()?,
+            supa.my_answers(session).await.ok()?,
+            supa.my_profile_row(session).await.ok()?,
+        ))
+    })
+    .await?;
     if row.photo.is_some() {
         let (supa, session) = (supa.clone(), session.clone());
         leptos::task::spawn_local(async move {
@@ -798,6 +804,31 @@ pub async fn load(
             })
             .collect(),
     )
+}
+
+/// Forgotten at log out (`Account::forget`).
+pub const PROFILE_KEY: &str = "wameedh.profile";
+pub const CONTACTS_KEY: &str = "wameedh.contacts";
+
+/// What was read, kept on this device; what it kept when nothing can be read and the device
+/// has no connection.
+pub async fn kept_unless<T: serde::Serialize + serde::de::DeserializeOwned>(
+    session: &wameedh_supa::auth::Session,
+    key: &str,
+    read: impl Future<Output = Option<T>>,
+) -> Option<T> {
+    use crate::shared::kept::{keep, kept};
+    let who = &session.user.id;
+    match read.await {
+        Some(got) => {
+            keep(key, &(who, &got));
+            Some(got)
+        }
+        None if !window().navigator().on_line() => kept::<(String, T)>(key)
+            .filter(|((whose, _), _)| whose == who)
+            .map(|((_, got), _)| got),
+        None => None,
+    }
 }
 
 /// +213550412793 → 0550 41 27 93, the way Algerians write it (Figma).
