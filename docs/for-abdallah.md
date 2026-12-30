@@ -106,6 +106,7 @@ Everything you said while something else was being built. The long version of ea
 | Components' pictures: send many at once from the app, copy each one's link for the CSV; once linked to a component, the picture belongs to it | 29 Dec | noted, a complicated one: to study together. Details in "Your ideas: the details" |
 | The club name's font (the name beside the light): changing it changes it everywhere, the PDFs too | 30 Dec | noted, after the plan. Details in "Your ideas: the details" |
 | Certificates: one made for someone without an account can be linked to an account later, or links itself when an account opens with the email you typed | 30 Dec | noted, with the certificates. Details in "Your ideas: the details" |
+| Certificates: the Create form follows the design: a box to fill for each field the design has, and none for a field that was removed | 30 Dec | noted, goes with "delete any element" above. Details in "Your ideas: the details" |
 | Certificates: a colour picker beside the typed colour, for the QR code and everything else with a colour | 26 Dec | noted. Details in "Your ideas: the details" |
 | Years before the app, in Secretary and every section | 25 Dec | after the plan |
 | Choose the time the results go out, and show it in See status | 24 Dec | after the plan |
@@ -1163,6 +1164,21 @@ Your words: "when i create certificate no account , i still get on this certific
 - **By itself:** an account opens with that email and the email is confirmed by its code (never before, or anyone could type somebody's email and take their certificate). An account that already has the email when you create it is found at once.
 - **For a team,** the same for each member without an account.
 - **To decide with you:** the name on the certificate stays as you typed it, or becomes the profile's? My choice: it stays, and the two are shown side by side when you link by hand.
+
+## Certificates: the Create form follows the design (you, 30 Dec)
+
+Your words: "when i upload a new disagn with additional fields and more fields they show up when creating the certificate to be filled (idk if u got me) , or if i removed field for a disagn (for a specefic person or whole categories) it does not show for me to fill".
+
+How I understand it, tell me if I got it wrong:
+
+- **More fields:** you upload a design and place your own fields on it, for example "Rank" and "Project". When you create a certificate and choose that design, the form shows "Rank" and "Project" to fill, and the preview puts them in their place.
+- **Fewer fields:** a design where you removed the text under the name, for example: the form doesn't ask for it any more. Nothing is asked that the certificate won't show.
+- **For one person or a whole category:** a field can be removed for one person's certificate, or for everyone of a kind (attendees, organisers, teams, one workshop). The form then follows what is left for whoever it is made for.
+- **Changing the design while filling:** what you wrote stays if the other design has the same field.
+- **Today:** a design can hold extra texts, but they are the same on every certificate; the form always asks for the same things.
+- **To decide with you:** for the certificates made by themselves at a workshop's end, who fills the extra fields? My idea: they wait in To confirm with "2 fields to fill", and can be filled one by one or from a list (CSV).
+
+It goes together with "delete any element (name, QR, code, the description, any text)", from 26 Dec.
 
 ## Certificates seen by workshop, event, project and so on (you, 30 Dec): we have it, with the filter
 You: "Also in certificates i should be able to see by event / workshop/ project and so on ( kind of the idea of media idk if we did a version proper for workshop) put that in for abdallah".
