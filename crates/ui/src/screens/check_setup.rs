@@ -651,7 +651,7 @@ pub fn CheckSetupPage(
             <p class="ckp-preview t-label-regular">{t(lang, "ckp-preview", None)}</p>
             <h2 class="t-large-title" dir="auto">{o.name.clone()}</h2>
             {facts(rows)}
-            <CheckPartsView parts=parts project=part_name(lang, &o, of_workshop) />
+            <CheckPartsView parts=parts project=part_name(lang, &o, of_workshop) alone=!of_workshop />
         }
     };
     let stage = Memo::new(move |_| {
