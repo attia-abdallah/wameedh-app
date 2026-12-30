@@ -293,6 +293,13 @@ const PAGE = `(() => { const A = ${JSON.stringify(ANSWERS)}; const at = new Date
     return [...m.querySelectorAll('section, aside, article, div')].find((e) => { const r = e.getBoundingClientRect();
       return r.width >= 240 && r.width <= b.width * 0.72 && r.height >= innerHeight * 0.6 && Math.abs(rtl ? r.left - b.left : r.right - b.right) < 6 && !e.querySelector('.inspector-empty') && !e.closest('.inspector-empty') && e.innerText.trim(); }) ?? null; };
   window.__closes = () => [...(__panel()?.querySelectorAll('.panel-close button') ?? [])].some((e) => e.getBoundingClientRect().width);
+  // A form being written closes with its own Cancel, and an empty click leaves it: what was typed stays.
+  window.__cancels = () => [...(__panel()?.querySelectorAll('button') ?? [])].some((e) => e.innerText.trim() === 'Cancel' && e.getBoundingClientRect().width);
+  // An empty box is known by its label, its placeholder or the icon in it.
+  window.__blank = () => [...document.querySelectorAll('#app input, #app textarea')].filter((e) => { const r = e.getBoundingClientRect();
+    if (['checkbox', 'radio', 'button', 'file', 'range', 'color', 'hidden', 'date', 'time'].includes(e.type) || !r.width || !r.height || getComputedStyle(e).opacity === '0' || e.value || e.placeholder || e.closest('.field-box')?.querySelector('svg')) return false;
+    const named = [...(e.labels ?? []), ...(e.getAttribute('aria-labelledby') ?? '').split(' ').map((i) => i && document.getElementById(i)).filter(Boolean)];
+    return !named.some((l) => { const b = l.getBoundingClientRect(); return b.width > 2 && b.height > 2 && l.innerText.trim(); }); }).map((e) => e.getAttribute('aria-label') || e.labels?.[0]?.textContent.trim() || e.type);
   window.__emptyClick = () => { if (document.querySelector('dialog[open], .menu')) return false;
     const main = __main(), side = __panel(); const b = main.getBoundingClientRect();
     for (let y = b.bottom - 12; y > b.top + 8; y -= 24) for (let x = b.left + 12; x < b.right - 8; x += 24) { const e = document.elementFromPoint(x, y);
@@ -382,14 +389,15 @@ async function browser(k, tries = 3) {
     // A page of two columns stays as high as the window, each column scrolling by itself:
     // tried with something long in it.
     if (!phone && !earlier && !presses.length) now.grows = await ask(`[...document.querySelectorAll('.ls-split, .md')].some((e) => { const f = document.createElement('div'); f.style.cssText = 'flex:none;height:3000px'; e.lastElementChild?.append(f); const tall = e.getBoundingClientRect().height > innerHeight + 1; f.remove(); return tall; })`);
+    now.blank = await ask('__blank()');
     // A side panel that a press opened has a button to close it, and a click on empty space beside
     // it closes it, on every page (abdallah, 16, 24 and 29 Dec). Tried once what the page is has
     // been kept: the next step opens its address again.
     const opened = presses.length ? before?.title && !before.panel && await ask(`!!__panel() && __title() === ${JSON.stringify(before.title)}`)
       : !phone && !earlier && await ask(`!!__panel()`);
     if (opened && calm) {
-      now.side = await ask(`__panel().className || __panel().tagName`); now.noButton = !(await ask(`__closes()`));
-      if (await ask('__emptyClick()')) { await settled(); now.stays = await ask(`!!__panel()`); } }
+      now.side = await ask(`__panel().className || __panel().tagName`); const closes = await ask(`__closes()`), form = !closes && await ask(`__cancels()`); now.noButton = !closes && !form;
+      if (!form && await ask('__emptyClick()')) { await settled(); now.stays = await ask(`!!__panel()`); } }
     // Reads that start together may leave in either order.
     now.asked = now.asked?.map((q) => q.replace(/127\.0\.0\.1(:|%3A)\d+/g, 'here')).sort();
     steps[key] = { calm, reached, panics, ...now };
@@ -450,6 +458,7 @@ if (!earlier) {
   // Every answer came, and the page still says it loads.
   list('Loads for ever', all.filter(([, s]) => s.calm && /aria-busy="true"/.test(s.html ?? '')).map(([k]) => k));
   list('Its columns push the page past the window', all.filter(([, s]) => s.grows).map(([k]) => k));
+  if (!earlier) { const by = new Map(); for (const [k, s] of all) for (const b of s.blank ?? []) by.set(`${s.at}: ${b}`, k); list('An empty box with nothing that says what it is', [...by].map(([b, k]) => `${b}  <- ${k}`)); }
   const sides = (of) => { const by = new Map(); for (const [k, s] of all) if (of(s)) { const page = `${k.split(' ')[1]}: ${s.side}`; by.set(page, [...(by.get(page) ?? []), k]); } return [...by].map(([p, ks]) => `${p}  <- ${ks.length} times, first ${ks[0]}`); };
   // On these the column at the side is half of the page itself, not something opened over it.
   const fixed = (s) => FIXED.some(([at]) => at.test(s.at));

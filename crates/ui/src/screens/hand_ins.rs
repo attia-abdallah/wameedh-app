@@ -19,6 +19,7 @@ use crate::pdf;
 use crate::screens::contacts::not_loaded;
 use crate::screens::learning::{Page, failed_note, offline_note, skeleton};
 use crate::screens::sessions::{DateTimeSheet, PickBox};
+use crate::screens::shell::{PanelClose, on_empty};
 use crate::screens::task_words::{
     closed, done, handed, listed, moment, n_of, named, say, sentences, short, team_name,
 };
@@ -814,11 +815,21 @@ pub fn HandsScreen(
         })
         .into_any();
     }
+    let close = Callback::new(move |()| form.clear_one());
+    // Beside it a click on empty space closes it too, but never on a comment being written.
+    let away = move |ev: web_sys::MouseEvent| {
+        if on_empty(&ev) && one.get_untracked() && form.comment.with_untracked(String::is_empty) {
+            close.run(());
+        }
+    };
     view! {
-        <div class="ls-split">
+        <div class="ls-split" on:click=away>
             <HandList form=form acts=acts tasks=tasks offline=offline phone=false />
             {move || (one.get() && !form.picking.get()).then(|| view! {
-                <HandInView form=form acts=acts offline=offline phone=false />
+                <section class="hi-one">
+                    <PanelClose on_close=close />
+                    <HandInView form=form acts=acts offline=offline phone=false />
+                </section>
             })}
         </div>
     }

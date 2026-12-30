@@ -182,11 +182,8 @@ pub fn CreateCertificate(
     let layout = Signal::derive(move || {
         let page = all.with(|a| form.page(a));
         let line = add.line.with(|l| l.trim().to_string());
-        if line.is_empty() {
-            page
-        } else {
-            saying(&page, &line)
-        }
+        // Nothing written yet: nothing there, rather than the design's own words half filled.
+        saying(&page, &line)
     });
     let look = Signal::derive(move || Look {
         page: form
@@ -243,7 +240,7 @@ pub fn CreateCertificate(
     let fields = move || {
         view! {
             {failed}
-            <div class="cd-no-label"><WhoseFields form=add /></div>
+            <div class="ca-whose"><WhoseFields form=add /></div>
             {(!phone).then(of)}
             {reason()}
             {phone.then(of)}
