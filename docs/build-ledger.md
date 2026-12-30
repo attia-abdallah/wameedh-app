@@ -764,6 +764,8 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P5.15 Folders | Arabic: full, inside | pc | 947:64097, 947:64374 | yes | 23 Dec: `#folders-full-ar`, `#folder-full-ar` |
 | P0.21 Delete account | what goes and what stays, new words | phone, pc | all P0.21 frames, EN, AR, FR | yes | 23 Dec: `#delete-full` |
 | P1.10 Workshop management | options of a workshop, Arabic; of a done workshop; Archive; hidden from Past | phone, pc | 941:99429 / 941:99534; 942:99650 / 942:99762; 928:97758 / 928:97529; 942:99878 / 942:99909 | yes | 23 Dec |
+| P1.01 to P1.24 | French, once for the phase | phone, pc | the French frames | yes | 30 Dec: every address, PC and phone: "aujourd’hui" on one line in the month, days small inside a sentence ("Dim. 6 au mar. 8"), "Supprimer le brouillon" whole; the trace no longer shows through the bar of a long workshop page (every language) |
+| P1.01 to P1.24 | Frostlight, once for the phase | phone, pc | the Frostlight frames | yes | 30 Dec: every address photographed, 51 pages on PC looked at, nothing to change |
 
 ## Phase 7. Operations (Figma page 7:91)
 
@@ -1080,3 +1082,5 @@ Started 24 Dec with P8.10, which phase 5 needed. The other rows are listed when 
 | P2.14 Inbox | loading; error | phone, pc | 142:51730, 142:51829 / 142:51987, 142:52157 | yes | 25 Dec: `#inbox-loading`, `-error` |
 | P2.14 Inbox | offline | phone | 142:51910 | yes | 25 Dec: `#inbox-offline` |
 | P2.14 Inbox | every kind the app writes; older notes, on their way, not loaded; signed out | phone, pc | not drawn | yes | 25 Dec: `#inbox-kinds`, `-olderloading`, `-olderfailed`, `-visitor`. 50 notes at a time |
+| P2.01 to P2.15 | French, once for the phase | phone, pc | the French frames | yes | 30 Dec: every address, PC and phone: two menus cut ("Annuler ce qui est n…", "Scanner avec la ca…") now whole; the scanner's arrow in place; an error in Activity no longer touches its button |
+| P2.01 to P2.15 | Frostlight, once for the phase | phone, pc | the Frostlight frames | yes | 30 Dec: every address photographed, 80 pages on PC looked at, nothing to change |
