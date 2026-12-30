@@ -330,6 +330,14 @@ Not like the drawing, tell me if you mind: a batch is the year of the student ID
 23. In French: Gestion des ateliers, Tickets pour toi: one full stop after a date ("4 déc. Commence"), not two. The same in the Inbox, tickets, a workshop's sessions, sent emails and a loan's receipt.
 24. Suspend or close an account with a reason that ends with a full stop: the audit log on the phone shows one full stop, not two. With a reason without one, the closed account's page now puts it before "It's in the log".
 
+**16. What was drawn and never built** (workshops; found by reading Figma's screens against the app)
+1. Me, My tickets, Past: a workshop you came to says "Checked in 2 of 2", and ", certificate" once yours is confirmed. One where nobody was checked in keeps its day.
+2. A workshop that is over, on its page: "Took place 8 to 13 Dec. 21 attended". Not said when nobody was checked in.
+3. Decline someone in a workshop with more applications than seats, send the results, and open "Your application" as them: "24 seats for 61 applications." Only when the workshop shows its seats. (Figma also says when the next one is: nothing in the app knows that, so it isn't there.)
+4. Workshops, the week or the month, as someone accepted: their sessions say "you’re in", and stand out as drawn. The app never told them before.
+5. Workshop editor, Sessions and rooms, open a session to come, Delete the session: it says how many accepted people get a note. Delete it: they get "Cancelled: Embedded Systems, session 3" in Inbox. Nobody is told for a draft or a session already over.
+6. Same page, Groups, open a group with people in it, Delete the group: it says where its people go (the group with the most seats left). They get "Embedded Systems: you’re now in Group A" with the room. Before this, they were left without a group and not told.
+
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.
 

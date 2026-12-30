@@ -1561,6 +1561,10 @@ ws-prepare = À préparer
 ws-delete = Supprimer la séance
 ws-delete-title = Supprimer la séance { $n } ?
 ws-delete-body = Sa tâche et ses fichiers sont aussi supprimés.
+ws-delete-told = { $n ->
+    [one] La personne acceptée reçoit une note dans sa boîte.
+   *[other] Les { $n } personnes acceptées reçoivent une note dans leur boîte.
+}
 ws-keep = La garder
 ws-taken = { $room } est prise le { $day } de { $from } à { $to } par { $by }. Choisis une autre salle ou un autre horaire
 ws-end-before = La fin est avant le début. Choisis une fin après { $start }
@@ -1603,6 +1607,13 @@ wg-own-times = Ses propres horaires
 wg-delete = Supprimer le groupe
 wg-delete-title = Supprimer { $name } ?
 wg-delete-body = Ses propres horaires partent avec lui.
+wg-delete-moves = { $n ->
+    [one] La personne qui y est passe dans { $group }.
+   *[other] Ses { $n } personnes passent dans { $group }.
+}
+wg-delete-alone = Ses personnes gardent leur place, sans groupe.
+wg-delete-note = Elles reçoivent une note avec la nouvelle salle.
+wg-delete-note-alone = Elles reçoivent une note dans leur boîte.
 wg-session-title = { $group }, séance { $n }
 wg-the-session = La séance : { $line }
 wg-back-to-session = Reprendre l'horaire et la salle de la séance

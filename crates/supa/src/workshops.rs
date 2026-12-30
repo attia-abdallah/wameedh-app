@@ -252,6 +252,11 @@ pub struct WorkshopGroup {
     pub room: Option<String>,
     #[serde(default)]
     pub times: Vec<GroupTime>,
+    /// How many people are in it, and the group that takes them if it is deleted.
+    #[serde(default, skip_serializing)]
+    pub people: u32,
+    #[serde(default, skip_serializing)]
+    pub goes_to: Option<String>,
 }
 
 impl WorkshopGroup {
@@ -400,6 +405,9 @@ pub struct Editor {
     /// The parts I may change; a ticket gives its own (23 Dec).
     #[serde(default)]
     pub edits: Vec<String>,
+    /// How many people were accepted and know it: who gets a note when something goes.
+    #[serde(default)]
+    pub told: u32,
     #[serde(default)]
     pub sessions: Vec<WorkshopSession>,
     /// How big a session's pictures and videos may be.

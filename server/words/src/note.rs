@@ -310,13 +310,7 @@ pub fn said(lang: Lang, n: &Note) -> Said {
             s.body = text(tr("inbox-handover-done-body"));
         }
         "reminder" if n.text("session").is_some() => {
-            let mut what = n.text("title").or(name).unwrap_or_default();
-            if let Some(k) = n.get::<u32>("n") {
-                let mut a = FluentArgs::new();
-                a.set("name", what);
-                a.set("n", k);
-                what = with("tk-row", a);
-            }
+            let what = session_name(lang, n, name);
             s.title = with("inbox-reminder", args([("what", what)]));
             let day = n.text("day").and_then(|d| Day::parse(&d));
             let line = [
@@ -338,6 +332,34 @@ pub fn said(lang: Lang, n: &Note) -> Said {
         {
             let name = n.text("title").or(name).unwrap_or_default();
             s.title = with("inbox-seat-freed", args([("workshop", name)]));
+            s.opens = workshop.map(Opens::Status);
+        }
+        "session_gone" => {
+            let what = session_name(lang, n, name);
+            s.title = with("inbox-session-gone", args([("what", what)]));
+            let day = n.text("day").and_then(|d| Day::parse(&d));
+            if let Some(day) = day {
+                let at = [Some(day.short_with_weekday(lang)), n.text("starts")];
+                let when = at.into_iter().flatten().collect::<Vec<_>>();
+                let when = when.join(comma(lang));
+                s.body = text(with("inbox-session-was", args([("when", when)])));
+            }
+        }
+        "group_gone" => {
+            let name = n.text("title").or(name).unwrap_or_default();
+            match n.text("group") {
+                Some(group) => {
+                    let a = args([("workshop", name), ("group", group)]);
+                    s.title = with("inbox-group-moved", a);
+                    if let Some(room) = n.text("room") {
+                        s.body = text(with("inbox-group-room", args([("room", room)])));
+                    }
+                }
+                None => {
+                    s.title = with("inbox-group-none", args([("workshop", name)]));
+                    s.body = text(tr("inbox-group-none-body"));
+                }
+            }
             s.opens = workshop.map(Opens::Status);
         }
         "task" if n.text("title").is_some() => {
@@ -437,6 +459,20 @@ pub fn said(lang: Lang, n: &Note) -> Said {
         s.row = s.title.clone();
     }
     s
+}
+
+/// "Embedded Systems, session 3"; the name alone without a number.
+fn session_name(lang: Lang, n: &Note, name: Option<String>) -> String {
+    let name = n.text("title").or(name).unwrap_or_default();
+    match n.get::<u32>("n") {
+        Some(k) => {
+            let mut a = FluentArgs::new();
+            a.set("name", name);
+            a.set("n", k);
+            t(lang, "tk-row", Some(&a))
+        }
+        None => name,
+    }
 }
 
 /// "Sat 12 Dec, 23:59", from the club's clock ("2026-12-12T23:59").

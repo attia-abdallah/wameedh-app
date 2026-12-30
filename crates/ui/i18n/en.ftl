@@ -1564,6 +1564,10 @@ ws-prepare = Things to prepare
 ws-delete = Delete the session
 ws-delete-title = Delete session { $n }?
 ws-delete-body = Its task and files are deleted too.
+ws-delete-told = { $n ->
+    [one] The accepted person gets a note in Inbox.
+   *[other] The { $n } accepted people get a note in Inbox.
+}
 ws-keep = Keep it
 ws-taken = { $room } is taken on { $day } from { $from } to { $to } by { $by }. Pick another room or time
 ws-end-before = The end is before the start. Pick an end after { $start }
@@ -1606,6 +1610,13 @@ wg-own-times = Its own times
 wg-delete = Delete the group
 wg-delete-title = Delete { $name }?
 wg-delete-body = Its own times go with it.
+wg-delete-moves = { $n ->
+    [one] Its 1 person moves to { $group }.
+   *[other] Its { $n } people move to { $group }.
+}
+wg-delete-alone = Its people keep their seats, without a group.
+wg-delete-note = They get a note with the new room.
+wg-delete-note-alone = They get a note in Inbox.
 wg-session-title = { $group }, session { $n }
 wg-the-session = The session: { $line }
 wg-back-to-session = Use the session's time and room

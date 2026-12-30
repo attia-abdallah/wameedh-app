@@ -32,9 +32,10 @@ use crate::controls::{
     Button, ButtonKind, ChoiceGroup, ChoiceOption, IconButton, ListCard, ListRow, RowEnd,
     SectionHeader, Sheet, StateBlock, TextField,
 };
-use crate::i18n::t;
+use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
 use crate::screens::session_files::{ContentForm, SessionContent, SessionFiles};
+use crate::screens::tickets::today;
 
 /// Saving the list (default room and sessions).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -60,6 +61,8 @@ pub enum EditState {
 pub struct SessionsForm {
     pub default_room: RwSignal<String>,
     pub sessions: RwSignal<Vec<WorkshopSession>>,
+    /// How many accepted people get a note when a session or a group goes.
+    pub told: RwSignal<u32>,
     /// Rooms already used, for the Room box.
     pub rooms: RwSignal<Vec<String>>,
     pub state: RwSignal<ListState>,
@@ -105,6 +108,7 @@ impl SessionsForm {
         Self {
             default_room: RwSignal::new(String::new()),
             sessions: RwSignal::new(Vec::new()),
+            told: RwSignal::new(0),
             rooms: RwSignal::new(Vec::new()),
             state: RwSignal::new(ListState::Idle),
             editing: RwSignal::new(None),
@@ -142,6 +146,7 @@ impl SessionsForm {
             .set(e.default_room.clone().unwrap_or_default());
         self.sessions.set(e.sessions.clone());
         self.groups.set(e.groups.clone());
+        self.told.set(e.told);
         self.content.limits.set(e.limits);
         self.state.set(ListState::Idle);
     }
@@ -296,6 +301,7 @@ impl SessionsForm {
             } else {
                 Vec::new()
             },
+            ..WorkshopGroup::default()
         }
     }
 
@@ -1635,9 +1641,26 @@ fn DeleteSessionSheet(form: SessionsForm, on_delete: Callback<()>) -> impl IntoV
         a.set("n", form.deleting.get().map_or(0, |i| i + 1));
         t(ui.lang.get(), "ws-delete-title", Some(&a))
     });
+    // Nobody is told of a session that already took place.
+    let body = Signal::derive(move || {
+        let lang = ui.lang.get();
+        let told = form.told.get();
+        let over = form.deleting.get().is_some_and(|i| {
+            form.sessions.with(|v| {
+                let day = v.get(i).and_then(|s| s.ends_day.clone().or(s.day.clone()));
+                day.is_some_and(|d| d < today())
+            })
+        });
+        let note = (told > 0 && !over).then(|| {
+            let mut a = FluentArgs::new();
+            a.set("n", told);
+            t(lang, "ws-delete-told", Some(&a))
+        });
+        [note.unwrap_or_default(), t(lang, "ws-delete-body", None)].sentences()
+    });
     let busy = Signal::derive(move || form.state.get() == ListState::Saving);
     view! {
-        <Sheet open=open title=title body=tr("ws-delete-body") form=true confirm_dialog=true actions_start=true
+        <Sheet open=open title=title body=body form=true confirm_dialog=true actions_start=true
             actions=Box::new(move || view! {
                 <Button label=tr("ws-keep") kind=ButtonKind::Quiet on_click=Callback::new(move |_| open.set(false)) />
                 <Button label=tr("ws-delete") kind=ButtonKind::Destructive busy=busy on_click=on_delete />
@@ -1667,9 +1690,29 @@ fn DeleteGroupSheet(form: SessionsForm, on_delete: Callback<()>) -> impl IntoVie
         a.set("name", form.g_name.get());
         t(ui.lang.get(), "wg-delete-title", Some(&a))
     });
+    let body = Signal::derive(move || {
+        let lang = ui.lang.get();
+        let group = form.group.get().flatten();
+        let group = group.and_then(|i| form.groups.with(|v| v.get(i).cloned()));
+        let Some(g) = group.filter(|g| g.people > 0) else {
+            return t(lang, "wg-delete-body", None);
+        };
+        let told = form.told.get() > 0;
+        let (moves, note) = match g.goes_to {
+            Some(to) => {
+                let mut a = FluentArgs::new();
+                a.set("n", g.people);
+                a.set("group", to);
+                (t(lang, "wg-delete-moves", Some(&a)), "wg-delete-note")
+            }
+            None => (t(lang, "wg-delete-alone", None), "wg-delete-note-alone"),
+        };
+        let note = told.then(|| t(lang, note, None)).unwrap_or_default();
+        [moves, note].sentences()
+    });
     let busy = Signal::derive(move || form.g_state.get() == EditState::Saving);
     view! {
-        <Sheet open=open title=title body=tr("wg-delete-body") form=true confirm_dialog=true actions_start=true
+        <Sheet open=open title=title body=body form=true confirm_dialog=true actions_start=true
             actions=Box::new(move || view! {
                 <Button label=tr("ws-keep") kind=ButtonKind::Quiet on_click=Callback::new(move |_| open.set(false)) />
                 <Button label=tr("wg-delete") kind=ButtonKind::Destructive busy=busy on_click=on_delete />
@@ -1677,7 +1720,7 @@ fn DeleteGroupSheet(form: SessionsForm, on_delete: Callback<()>) -> impl IntoVie
     }
 }
 
-/// `#ws-{full,empty,delete,saving,notsaved,groups,group,groupown,groupdelete,grouptaken,
+/// `#ws-{full,empty,delete,saving,notsaved,groups,group,groupown,groupdelete,groupdeletelast,grouptaken,
 /// groupsession}`, `#wse-{full,taken,endbefore,saving,room}` and `#wdt-{full,endbefore}`:
 /// Figma's Embedded Systems.
 #[cfg(debug_assertions)]
@@ -1731,6 +1774,7 @@ pub fn sample(form: &SessionsForm, state: &str) {
             third,
         ]
     });
+    form.told.set(23);
     if state.starts_with("group") {
         let own = |session: &str, day: &str| GroupTime {
             session: session.into(),
@@ -1753,6 +1797,8 @@ pub fn sample(form: &SessionsForm, state: &str) {
                 seats: Some(12),
                 room: Some("A103".into()),
                 times: Vec::new(),
+                people: 12,
+                goes_to: (state != "groupdeletelast").then(|| "Group B".into()),
             },
             WorkshopGroup {
                 id: "b".into(),
@@ -1764,6 +1810,8 @@ pub fn sample(form: &SessionsForm, state: &str) {
                     own("2026-12-10", "2026-12-13"),
                     own("2026-12-13", "2026-12-15"),
                 ],
+                people: 12,
+                goes_to: Some("Group A".into()),
             },
         ]);
     }
@@ -1771,9 +1819,9 @@ pub fn sample(form: &SessionsForm, state: &str) {
         "delete" => form.deleting.set(Some(2)),
         "saving" => form.state.set(ListState::Saving),
         "notsaved" => form.state.set(ListState::Failed(ErrorCode::D500)),
-        "group" | "groupdelete" | "grouptaken" => {
+        "group" | "groupdelete" | "groupdeletelast" | "grouptaken" => {
             form.open_group(Lang::En, Some(0));
-            if state == "groupdelete" {
+            if state.starts_with("groupdelete") {
                 form.g_deleting.set(true);
             }
             if state == "grouptaken" {

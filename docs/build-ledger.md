@@ -338,7 +338,7 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 
 | Screen | State | Devices | Figma (phone / pc) | Built | Matched |
 |---|---|---|---|---|---|
-| P1.01 Workshops | full | phone, pc | 73:26936 / 73:27439 | yes | 17 Dec: `#wh-full`, `#wh-full-phone`. The week from Saturday (R98); Saturday to Thursday always, Friday when something is on (you, 17 Dec: only Friday is the weekend; Saturday drawn on 30 Dec in the 40 week frames). Previous and Next week on PC; the phone shows the week of today (changing weeks on a phone isn't drawn). "You're in" comes with applications (P1.04, P1.05); a session opens its workshop page with P1.03 |
+| P1.01 Workshops | full | phone, pc | 73:26936 / 73:27439 | yes | 17 Dec: `#wh-full`, `#wh-full-phone`. The week from Saturday (R98); Saturday to Thursday always, Friday when something is on (you, 17 Dec: only Friday is the weekend; Saturday drawn on 30 Dec in the 40 week frames). Previous and Next week on PC; the phone shows the week of today (changing weeks on a phone isn't drawn). "You're in" since 30 Dec, once the answer was sent; a session opens its workshop page with P1.03 |
 | P1.01 Workshops | visitor | phone | 73:27025 | yes | 17 Dec: `#wh-visitor-phone`. Without an account: what anyone can see, "open to apply" (applying asks to sign in) |
 | P1.01 Workshops | day with nothing | phone | 73:27139 | yes | 17 Dec: `#wh-nothing-phone`. Names the next session. See past workshops waits for its screen (not in the plan's screens yet) |
 | P1.01 Workshops | loading | phone, pc | 73:27239 / 138:103353 | yes | 17 Dec: `#wh-loading`. On a phone the week's days stay while it loads, as drawn (30 Dec: they had gone missing). 30 Dec, Figma: All, Week, Month on every week frame, in the three languages; English left in the French frames of phases 1 to 4 replaced with the app's French |
@@ -365,7 +365,7 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.03 Workshop page | applied | phone | 55:2279 | yes | 21 Dec: `#wpg-applied-phone`. "Applied Fri 4 Dec" with See status; no promised answer date (the app stores none) |
 | P1.03 Workshop page | accepted | phone | 55:2373 | yes | 22 Dec: `#wpg-accepted`. Once the answer is sent: "You’re in. Session 1 is tomorrow at 14:00" (the next session from today) and Open ticket |
 | P1.03 Workshop page | full, waiting list | phone | 55:2467 | yes | 21 Dec: `#wpg-seatsfull-phone`. The numbers show only when the organisers show the seats |
-| P1.03 Workshop page | past | phone | 55:2561 | yes | 17 Dec: `#wpg-past-phone`. "Took place 8 to 13 Dec"; the attended count joins with check-in |
+| P1.03 Workshop page | past | phone | 55:2561 | yes | 17 Dec: `#wpg-past-phone`. "Took place 8 to 13 Dec. 21 attended" since 30 Dec; the count is left out when nobody was checked in |
 | P1.03 Workshop page | past, with its pictures | phone, pc | 935:158850, 935:158942 (ar) / 935:159034 | yes | 23 Dec (you): `#wpg-pastpictures`. The four newest on phone, six on PC; All 42 opens the album over the page (`/w/<name>/pictures`), with a way back |
 | P1.03 Workshop page | public competition, no account | phone | 55:2710 | | competitions and team registration aren't built yet (phase of competitions); a visitor already opens any workshop anyone can see, and Apply asks to sign in |
 | P1.03 Workshop page | long text | phone | 55:2767 | yes | 17 Dec: `#wpg-long-phone`. The description shows under the room |
@@ -387,12 +387,12 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.05 Application status | accepted | phone, pc | 56:2539 / 453:33393 | yes | 21 Dec: `#st-accepted`. Shows only once the organisers send the answers (P2). Open ticket joins with P1.07 |
 | P1.05 Application status | waiting list | phone, pc | 56:2578 / 453:33614 | yes | 21 Dec: `#st-waiting`. The 12-hour offer isn't promised until it exists (P2) |
 | P1.05 Application status | accepted, with their group and team | phone, pc | 1249:101459 / 1249:101515; ar 1249:101487 (new 26 Dec) | yes | 26 Dec: `#st-group`. Group and room, who teaches it, team and mentor (vision 7.3). Nothing before the answer is sent |
-| P1.05 Application status | declined | phone, pc | 56:2617 / 453:33835 | yes | 21 Dec: `#st-declined`. "24 seats for 61 applications…" joins with the review of applications (P2) |
+| P1.05 Application status | declined | phone, pc | 56:2617 / 453:33835 | yes | 21 Dec: `#st-declined`. "24 seats for 61 applications." since 30 Dec, when the seats show and there were more applications than seats; the date of the next one isn't known to the app |
 | P1.05 Application status | withdraw | phone, pc | 138:104682 / 453:34716 | yes | 21 Dec: `#st-withdrawing`, `#st-withdrawingfailed` |
 | P1.05 Application status | withdrawn | phone, pc | 138:104721 / 453:34950 | yes | 21 Dec: `#st-withdrawn` |
 | P1.05 Application status | loading | phone, pc | 138:104764 / 453:35172 | yes | 21 Dec: `#st-loading`; an error state too, `#st-error` |
 | P1.05 Application status | offline | phone, pc | 138:104819 / 453:35400 | yes | 21 Dec: `#st-offline`. The status seen before going offline; not kept once the app closes |
-| P1.06 My tickets | full | phone, pc | 56:2656 / 453:71242 | yes | 21 Dec: `#tickets-full`. From Me. Past rows show the last day; "Checked in 2 of 2" comes with check-in |
+| P1.06 My tickets | full | phone, pc | 56:2656 / 453:71242 | yes | 21 Dec: `#tickets-full`. From Me. Past rows say "Checked in 2 of 2" and "certificate" since 30 Dec; the last day when nobody was checked in |
 | P1.06 My tickets | empty | phone, pc | 56:2708 / 453:71713 | yes | 21 Dec: `#tickets-empty`. The button says See this week’s workshops |
 | P1.06 My tickets | loading | phone, pc | 138:104865 / 453:73582 | yes | 21 Dec: `#tickets-loading` |
 | P1.06 My tickets | offline | phone, pc | 138:104937 / 453:74052 | yes | 21 Dec: `#tickets-offline`. The list is kept on the device |
@@ -443,7 +443,7 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.14 Audience | error, not saved | phone, pc | 140:12037 / 453:2099 | yes | 16 Dec (`#wa-notsaved`): Basics' message, "Your changes didn't save. They're still here. Try again. Error D-500" |
 | P1.15 Sessions and rooms | full | phone, pc | 58:3642 / 453:10131 | yes | 22 Dec: `#ws-full`. Built to the 16 Dec redraw: Split into groups under the sessions (groups live here, 758:1157) |
 | P1.15 Sessions and rooms | empty | phone, pc | 140:12148 / 453:10646 | yes | 22 Dec: `#ws-empty` |
-| P1.15 Sessions and rooms | delete session | phone, pc | 140:12209 / 453:10900 | yes | 22 Dec: `#ws-delete`. "The 23 accepted people get a note in Inbox" joins with Inbox (P2.14) |
+| P1.15 Sessions and rooms | delete session | phone, pc | 140:12209 / 453:10900 | yes | 22 Dec: `#ws-delete`. "The 23 accepted people get a note in Inbox" and the note since 30 Dec |
 | P1.15 Sessions and rooms | saving | phone, pc | 140:12237 / 453:11160 | yes | 22 Dec: `#ws-saving` |
 | P1.15 Sessions and rooms | error, not saved | phone, pc | 140:12289 / 453:11409 | yes | 22 Dec: `#ws-notsaved` |
 | P1.15 Session editor | full | phone, pc | 58:3692 / 453:10378 | yes | 22 Dec: `#wse-full`. The room is typed (759:4689); "Add a part" isn't yet; its text and files are, in the rows below. 26 Dec, Figma: Date, Start and End two by two on phone in the 20 phone frames, as the app does (the date was cut), and the back arrow of the 8 Arabic PC frames above the parts, pointing right. The formatted text pattern (406:34859) has a code tool |
@@ -455,7 +455,7 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.16 Date and time | B dial with the start shown faint | phone, pc | 58:3867 / 453:20923 | yes | 22 Dec: `#wdt-full`. The 16 Dec clock, 24 hours, start faint |
 | P1.16 Date and time | A end before start | phone, pc | 140:12545 / 453:21159 | yes | 22 Dec: `#wdt-endbefore`, on the clock |
 | P1.17 Groups | full | phone, pc | 58:3915 / 453:24024 | yes | 22 Dec: `#ws-groups`. Groups live in Sessions and rooms since the 16 Dec redraw (758:1157) |
-| P1.17 Groups | delete group | phone, pc | 140:12663 / 453:24940 | yes | 22 Dec: `#ws-groupdelete`. Its own times go with it; the note to its people joins with Inbox (P2.14) |
+| P1.17 Groups | delete group | phone, pc | 140:12663 / 453:24940 | yes | 22 Dec: `#ws-groupdelete`. Its own times go with it; its people move to the group with the most seats left, and get a note with its room, since 30 Dec (`#ws-groupdeletelast`: no other group) |
 | P1.17 Groups | saving | phone, pc | 140:12690 / 453:25182 | yes | 22 Dec: saves with the sessions: `#ws-saving` |
 | P1.17 Groups | error, not saved | phone, pc | 140:12730 / 453:25413 | yes | 22 Dec: saves with the sessions: `#ws-notsaved` |
 | P1.15 Sessions and rooms | with groups (16 Dec redraw) | pc | 758:1157 | yes | 16 Dec: `#ws-groups` (pc, phone, ar). Phone 1327:209100, Arabic phone 1327:209172 and PC 1327:209244 drawn on 30 Dec |

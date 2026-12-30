@@ -486,6 +486,22 @@ pub fn sample(lang: Lang, kinds: bool) -> Inbox {
                 json!({ "workshop": "w1", "title": embedded, "what": "freed" }),
             ),
             note(
+                "k14",
+                "session_gone",
+                true,
+                "2025-06-30",
+                "11:50",
+                json!({ "workshop": "w1", "title": embedded, "n": 3, "day": "2025-07-06", "starts": "14:00" }),
+            ),
+            note(
+                "k15",
+                "group_gone",
+                true,
+                "2025-06-30",
+                "11:40",
+                json!({ "workshop": "w1", "title": embedded, "group": pick("Group A", "Groupe A", "الفوج A"), "room": "A103" }),
+            ),
+            note(
                 "k13",
                 "meeting",
                 true,
@@ -696,6 +712,37 @@ mod tests {
         assert_eq!(s.opens, Some(Opens::Meeting("m".into())));
         // Cancelled, it is gone: nothing to open.
         assert_eq!(said_of("cancelled").opens, None);
+    }
+
+    #[test]
+    fn a_session_or_a_group_that_went() {
+        let bare = |s: &str| s.replace(['\u{2068}', '\u{2069}'], "");
+        let said_of = |lang, kind, data| {
+            let s = said(lang, &note(kind, "2026-12-08", data));
+            (bare(&s.title), bare(&plain(&s.body)), s.opens)
+        };
+        let gone = json!({ "workshop": "w", "title": "PCB", "n": 3, "day": "2026-12-13", "starts": "14:00" });
+        assert_eq!(
+            said_of(Lang::En, "session_gone", gone),
+            (
+                "Cancelled: PCB, session 3".into(),
+                "It was on Sun 13 Dec, 14:00".into(),
+                Some(Opens::Workshop("w".into()))
+            )
+        );
+        let moved = json!({ "workshop": "w", "title": "PCB", "group": "Group A", "room": "A103" });
+        assert_eq!(
+            said_of(Lang::En, "group_gone", moved),
+            (
+                "PCB: you’re now in Group A".into(),
+                "Room: A103".into(),
+                Some(Opens::Status("w".into()))
+            )
+        );
+        let none = json!({ "workshop": "w", "title": "PCB", "room": "A103" });
+        let (title, body, _) = said_of(Lang::En, "group_gone", none);
+        assert_eq!(title, "PCB: no more groups");
+        assert_eq!(body, "Come at the times on the workshop’s page.");
     }
 
     #[test]

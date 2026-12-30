@@ -515,7 +515,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
             view! { <crate::screens::workshop_editor::WorkshopEditorPreview screen="wa" state=state /> },
         );
     }
-    // address: #ws-{full,empty,delete,saving,notsaved,group,groupdelete,groupown,groups,groupsession}[-ar|-fr][-day][-phone] | P1.15 Sessions and rooms | Figma's Embedded Systems (453:10131) | lang day phone
+    // address: #ws-{full,empty,delete,saving,notsaved,group,groupdelete,groupdeletelast,groupown,groups,groupsession}[-ar|-fr][-day][-phone] | P1.15 Sessions and rooms | Figma's Embedded Systems (453:10131) | lang day phone
     if let Some(state) = asked.state("#ws-", "full") {
         return shown(
             view! { <crate::screens::workshop_editor::WorkshopEditorPreview screen="ws" state=state /> },
