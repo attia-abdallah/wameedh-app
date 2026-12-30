@@ -20,7 +20,7 @@ use crate::screens::no_posts::Finder;
 use crate::screens::search::plain;
 use crate::screens::sessions::{DateTimeSheet, PickBox};
 use crate::screens::ticket::failure;
-use crate::screens::ticket_words::{args, day_said, target_name};
+use crate::screens::ticket_words::{args, day_said, found_under, target_name};
 
 #[derive(Clone, Copy)]
 pub struct MeetingForm {
@@ -467,13 +467,11 @@ fn ChoosePeople(form: MeetingForm) -> impl IntoView {
                 view! { <p class="t-body mee-none" role="status">{tr("tg-none")}</p> }.into_any()
             });
         }
+        let lang = ui.lang.get();
         let rows = all
             .into_iter()
             .map(|p| {
-                let user = p
-                    .username
-                    .map(|u| format!("\u{2066}@{u}\u{2069}"))
-                    .unwrap_or_default();
+                let user = found_under(lang, &p).unwrap_or_default();
                 let one = For {
                     id: Some(p.id),
                     name: p.name.clone(),
