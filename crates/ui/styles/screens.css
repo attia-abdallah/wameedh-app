@@ -1143,6 +1143,10 @@ button.handover-body { cursor: pointer; }
 .stars-star > button { flex: none; margin-block: -10px; }
 .stars-star-by { color: var(--copy); }
 .stars-note { margin: var(--space-20) 0 0; color: var(--copy); }
+@media (max-width: 839.98px) {
+  .stars-cols { flex-direction: column; align-items: stretch; gap: var(--space-24); }
+  .stars-col { inline-size: auto; }
+}
 /* P0.45 stars (R151): a 20 star, 12, the day; rows of 52 with hairlines between, no card. */
 .pp-stars { list-style: none; margin: 0; padding: 0; }
 .pp-star { display: flex; align-items: center; gap: var(--space-12); min-block-size: 52px; color: var(--ink); }
@@ -1293,6 +1297,8 @@ button.handover-body { cursor: pointer; }
 .dt-time-on .dt-time-input { color: var(--ink); }
 button.dt-time { border: 0; background: none; font: inherit; text-align: start; cursor: pointer; }
 button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-block: 6px; }
+/* An Arabic day is written whole, on two lines when the phone is narrow. */
+[dir="rtl"] button.dt-time .dt-time-input { direction: rtl; white-space: normal; }
 .dt-time:focus-within, button.dt-time:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* P1.16 clock (756:203): 13 to 23 outside, 00 to 12 inside; the other time's hand faint. */
 .dt-clock { position: relative; inline-size: 272px; block-size: 272px; margin-inline: auto; }
@@ -2350,6 +2356,7 @@ button.lg-card { cursor: pointer; }
 .lg-panel > * { flex: none; }
 /* Over the photo's corner, on its own ground: seen on any photo. */
 .lg-panel > .panel-close { inset-block-start: var(--space-32); inset-inline-end: var(--space-32); border-radius: 10px; background: var(--surface); }
+.lg-panel > .panel-close ~ .lg-undo { margin-inline-end: 56px; }
 .lg-panel h2, .lg-panel h3, .lg-panel p { margin: 0; }
 .lg-panel h2, .lg-description { color: var(--ink); overflow-wrap: anywhere; }
 .lg-panel-photo { display: block; }
@@ -2751,7 +2758,7 @@ button.lg-line:active { background: var(--raised); }
 .cd .field:has(> .choice) > .field-label { color: var(--copy); }
 .cd .choice-option { flex: none; }
 .cd-panel .list-card .row { min-block-size: 49px; padding-block: var(--space-8); }
-.cd-phone .row-value { max-inline-size: 75%; }
+.cd-phone .row-value { max-inline-size: 58%; }
 .cd-phone .give-nav { margin-inline-start: calc(-1 * var(--space-12)); margin-block-end: calc(-1 * var(--space-12)); }
 .cd-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-8); }
 .cd-quiet { display: flex; flex-wrap: wrap; justify-self: start; align-self: flex-start; }
@@ -3498,6 +3505,7 @@ a.row { color: inherit; text-decoration: none; }
 .tkt-loading { display: flex; flex-direction: column; gap: var(--space-16); }
 .tkt-mail { align-self: flex-start; text-decoration: none; }
 .tkt-page .row-value { max-inline-size: 72%; }
+.tkt-one .row-value { max-inline-size: 80%; }
 .tkt-options { display: flex; flex-direction: column; gap: var(--space-16); }
 .tkt-options .row { min-block-size: 48px; padding: var(--space-12) 0; }
 .tkt-more-runs .menu > :last-child { color: var(--error); }

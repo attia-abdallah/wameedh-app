@@ -333,6 +333,8 @@ input.field-input, textarea.field-input { unicode-bidi: plaintext; }
 /* Adapts to the window (abdallah, 16 Dec): a sheet never grows past it; what doesn't fit
    scrolls inside, and the buttons stay on screen under it. */
 .sheet-content { flex: 0 1 auto; min-block-size: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+/* In a low window the sheet scrolls; a list in it is never cut. */
+.sheet-content > .list-card { flex: none; }
 .sheet-grabber, .sheet-actions { flex: none; }
 .sheet-content h2 { margin: 0; color: var(--ink); }
 .sheet-content p { margin: 0; color: var(--copy); }
@@ -678,6 +680,8 @@ input.field-input, textarea.field-input { unicode-bidi: plaintext; }
 /* Nothing written yet: room that says a text goes here. */
 .rt .rt-text:has(> p:only-child > br:only-child) { min-block-size: 120px; }
 .rt-text > * { margin: 0; }
+/* Each paragraph goes the way its own words are read, in either interface. */
+.rt-text, .rt-text :is(p, li, h1, h2, h3, h4, td, th) { unicode-bidi: plaintext; }
 .rt .rt-text > * + *, .rt-read > * + * { margin-block-start: var(--space-12); }
 .rt .rt-text a, .rt-text.rt-read a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .rt-text :is(ul, ol) { list-style: none; padding: 0; counter-reset: rt; display: flex; flex-direction: column; gap: var(--space-8); }
