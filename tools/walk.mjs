@@ -206,8 +206,11 @@ const ANSWERS = {
     history: [{ id: 'mt2', title: 'Media team', day: '2026-12-03', time: '13:00', place: 'B12', invited: 2, reported: true, report_by: 'Amina Belkacem', names: ['Amina Belkacem'], words: 'pictures' }] },
   meeting_page: { id: 'mt1', title: 'Board meeting', day: '2026-12-07', time: '09:00', place: 'Club room', invited: 2, runs: true, mine: true, seen_by: 'invited', begun: true, called_by: { id: 'u1', name: 'Test Admin' },
     to: [{ title: 't1', name: 'Media team', builtin: 'media_team', people: 1 }, { id: 'u2', name: 'Amina Belkacem' }], people: [{ id: 'u2', name: 'Amina Belkacem', came: true }, { id: 'u3', name: 'Rayan Haddad' }],
-    programme: [{ k: 'ol', items: [[{ t: 'Budget' }]] }], added: [{ id: 'ad1', by: { id: 'u2', name: 'Amina Belkacem' }, body: [{ k: 'p', c: [{ t: 'The bus' }] }], files: [{ id: 'f1', name: 'bus.pdf', mime: 'application/pdf', size: 180000 }], mine: true }] },
+    programme: [{ k: 'ol', items: [[{ t: 'Budget' }]] }], added: [{ id: 'ad1', by: { id: 'u2', name: 'Amina Belkacem' }, body: [{ k: 'p', c: [{ t: 'The bus' }] }], files: [{ id: 'f1', name: 'bus.pdf', mime: 'application/pdf', size: 180000 }], mine: true },
+      { id: 'ad2', by: { id: 'u3', name: 'Rayan Haddad' }, question: { id: 'ad2', kind: 'choice', label: { en: 'Which day?' }, settings: { choices: [{ value: 'c1', en: 'Saturday' }, { value: 'c2', en: 'Sunday' }] } },
+        my: 'c1', answers: [{ name: 'Amina Belkacem', answer: 'c1' }] }] },
   meeting_titles: [{ id: 't1', name: 'Media team', builtin: 'media_team', people: ['u2'] }], save_meeting: 'mt1', delete_meeting: null,
+  workshops_to_give_in: [{ id: 'w1', name: 'Embedded Systems' }],
   club_tickets: [ticket, { ...ticket, id: 'k3', title: 'Chairs for the open day', new: 0 }],
   tickets_about: [{ id: 'k1', title: 'Pictures for Roboko' }],
   task_page: { ...ticket, body: 'The podium and the team.', said: [{ k: 'p', c: [{ t: 'The podium and ' }, { t: 'the team.', b: true }] }], parts: [{ id: 'p1', kind: 'checklist', label: 'Shot list', items: [{ text: 'The podium', on: false }, { text: 'The team', on: true }] }, { id: 'p2', kind: 'link', url: 'https://example.test/x' }],
@@ -287,7 +290,7 @@ const base = `http://127.0.0.1:${server.address().port}/`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // What changes a ticket answers with the ticket as it is now.
-for (const f of ['meeting_add', 'meeting_take_off', 'meeting_report', 'meeting_shown_to']) ANSWERS[f] = ANSWERS.meeting_page;
+for (const f of ['meeting_add', 'meeting_take_off', 'meeting_report', 'meeting_shown_to', 'meeting_ask', 'meeting_answer']) ANSWERS[f] = ANSWERS.meeting_page;
 for (const f of ['task_do', 'task_status', 'task_tick', 'task_reply', 'task_add_people']) ANSWERS[f] = ANSWERS.task_page;
 const PAGE = `(() => { const A = ${JSON.stringify(ANSWERS)}; const at = new Date(2026, 11, 7, 10, 0, 0).getTime(); const D = Date;
   class F extends D { constructor(...a) { a.length ? super(...a) : super(at); } static now() { return at; } } window.Date = F;
