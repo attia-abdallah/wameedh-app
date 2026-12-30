@@ -10,8 +10,8 @@ use wameedh_supa::session_content::Attached;
 
 use super::applications::message;
 use super::certificate_design::said;
-use super::certificate_person::facts;
-use super::check_parts::{CheckPartsView, file_line, first_name};
+use super::certificate_person::{facts, member_rows};
+use super::check_parts::{CheckPartsView, called, file_line};
 use super::my_certificates::month;
 use super::session_files::{ContentForm, Going, Row, is_github, link_name};
 use super::task_words::named;
@@ -194,7 +194,7 @@ pub fn part_name(lang: Lang, one: &SetupOne, of_workshop: bool) -> String {
         return said(
             lang,
             "ckp-their-project",
-            &[("name", first_name(&one.name))],
+            &[("name", called(&one.name, !one.members.is_empty()))],
         );
     }
     one.about.clone()
@@ -343,7 +343,7 @@ pub fn CheckSetupPage(
     let may_edit = Memo::new(move |_| setup.with(|s| s.may_edit));
     let one = Memo::new(move |_| setup.with(|s| s.one.clone().unwrap_or_default()));
     let has_workshop = Memo::new(move |_| setup.with(|s| s.workshop.is_some()));
-    let first = Signal::derive(move || one.with(|o| first_name(&o.name)));
+    let first = Signal::derive(move || one.with(|o| called(&o.name, !o.members.is_empty())));
 
     // Their part follows the workshop's as long as it says the same.
     Effect::new(move |was: Option<Usual>| {
@@ -615,7 +615,7 @@ pub fn CheckSetupPage(
                 <div class="ckp-tabs"><ChoiceGroup label=tr("ckp-title") options=tabs value=form.part /></div>
             })}
             <p class="ckp-always t-body">
-                {move || t(ui.lang.get(), if has_workshop.get() { "ckp-always" } else { "ckp-always-own" }, None)}
+                {move || t(ui.lang.get(), if one.with(|o| !o.members.is_empty()) { "ckp-always-team" } else if has_workshop.get() { "ckp-always" } else { "ckp-always-own" }, None)}
             </p>
             {move || if has_workshop.get() && form.part.with(|p| p == WHOLE) {
                 for_all().into_any()
@@ -651,6 +651,10 @@ pub fn CheckSetupPage(
             <p class="ckp-preview t-label-regular">{t(lang, "ckp-preview", None)}</p>
             <h2 class="t-large-title" dir="auto">{o.name.clone()}</h2>
             {facts(rows)}
+            {(!o.members.is_empty()).then(|| view! {
+                <h3 class="t-headline">{t(lang, "ca-members", None)}</h3>
+                {facts(member_rows(&o.members))}
+            })}
             <CheckPartsView parts=parts project=part_name(lang, &o, of_workshop) />
         }
     };
@@ -768,6 +772,7 @@ pub fn Preview(state: String) -> impl IntoView {
             },
             month: "2026-12".into(),
             student_id: Some("202431211509".into()),
+            members: Vec::new(),
             text: Some("Room thermometer: the temperature on an LCD, logged every minute".into()),
             repo: Some("https://github.com/sara-mz/room-thermometer".into()),
             picked: Some(vec!["m".into(), "t".into()]),

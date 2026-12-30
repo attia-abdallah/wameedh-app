@@ -4818,3 +4818,41 @@ ckp-preview = Aperçu
 ckp-error = Ce que montre la page de vérification n’a pas chargé
 ckp-theirs = Son rendu, { $what }
 ckp-their-repo = Son dépôt GitHub
+
+# Un certificat pour toute une équipe (P4.04, P4.10)
+cc-each-person = Chaque personne
+cc-one-per-team = Un par équipe
+cc-n-members = { $n ->
+    [one] { $n } membre
+   *[other] { $n } membres
+}
+cc-team-line = { $state }. { $who }
+cc-members = Membres, affichés sur la page de vérification
+cc-make-teams = { $n ->
+    [one] Créer { $n } certificat d’équipe
+   *[other] Créer { $n } certificats d’équipe
+}
+cc-no-teams = Pas encore de certificats d’équipe
+cc-no-teams-body = Chacun porte le nom de l’équipe, et tous ses membres le reçoivent.
+cc-done-teams = { $n ->
+    [one] { $n } certificat d’équipe confirmé. Ses membres ont reçu une note dans Boîte de réception et peuvent l’ouvrir.
+   *[other] { $n } certificats d’équipe confirmés. Les membres ont reçu une note dans Boîte de réception et peuvent ouvrir le leur.
+}
+cc-done-teams-made = { $n ->
+    [one] { $n } certificat d’équipe est prêt à confirmer.
+   *[other] { $n } certificats d’équipe sont prêts à confirmer.
+}
+cc-teams-not-made = Les certificats d’équipe n’ont pas été créés. Réessaie. Erreur { $code }
+ca-whose = Pour qui
+ca-one-person = Une personne
+ca-a-team = Une équipe
+ca-team-name = Nom de l’équipe
+ca-members = Membres
+ca-no-account = { $name }, sans compte
+ca-add-member = Ajouter un membre
+ca-needs-team = Écris le nom de l’équipe
+ca-needs-member = Ajoute au moins un membre
+ca-team-shows = La page de vérification affiche le nom de l’équipe et ses membres avec leur numéro d’étudiant
+ca-created-team = Créé. Les membres de { $name } ont reçu une note dans Boîte de réception ; la page de vérification est en ligne
+ca-created-team-some = Créé. La page de vérification est en ligne. Les membres qui ont un compte ont reçu une note dans Boîte de réception ; donne le PDF aux autres de { $name }
+ckp-always-team = Toujours : le nom de l’équipe, ses membres avec leur numéro d’étudiant, et le mois

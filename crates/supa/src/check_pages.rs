@@ -7,6 +7,7 @@ use wameedh_core::ErrorCode;
 use crate::Supa;
 use crate::auth::Session;
 use crate::drive::server_url;
+use crate::given::Member;
 use crate::session_content::Attached;
 
 /// A file of a check page. `theirs`: the person handed it in.
@@ -99,6 +100,8 @@ pub struct SetupOne {
     pub about: String,
     pub month: String,
     pub student_id: Option<String>,
+    /// The team it is for.
+    pub members: Vec<Member>,
     pub text: Option<String>,
     pub repo: Option<String>,
     pub picked: Option<Vec<String>>,

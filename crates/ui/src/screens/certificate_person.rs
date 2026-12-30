@@ -5,7 +5,7 @@
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
-use wameedh_supa::given::{Certificate, Standing};
+use wameedh_supa::given::{Certificate, Member, Standing};
 
 use crate::app::Ui;
 use crate::controls::{Button, ButtonKind, ListCard, ListRow, RowEnd};
@@ -80,6 +80,13 @@ pub fn facts(rows: Vec<(String, String)>) -> impl IntoView {
             }).collect_view()}
         </dl>
     }
+}
+
+pub fn member_rows(members: &[Member]) -> Vec<(String, String)> {
+    members
+        .iter()
+        .map(|m| (m.name.clone(), m.student_id.clone().unwrap_or_default()))
+        .collect()
 }
 
 #[derive(Clone, Copy)]
@@ -202,7 +209,7 @@ impl Beside {
             StoredValue::new(c.now.name.clone()),
         );
         let changed = c.changed;
-        let yourself = c.person.is_none().then(|| match &c.email {
+        let yourself = (c.person.is_none() && !c.of_team()).then(|| match &c.email {
             Some(m) => with(lang, "cc-send-yourself-to", &[("email", m.clone())]),
             None => t(lang, "cc-send-yourself", None),
         });
@@ -231,6 +238,17 @@ impl Beside {
                     pictures=self.look.pictures on_picture=self.acts.on_picture />
             </div>
         }
+    }
+
+    /// Who is in the team it is for (119:21588).
+    pub fn members(self, c: &Certificate) -> Option<impl IntoView + use<>> {
+        let lang = self.ui.lang.get();
+        c.of_team().then(|| {
+            view! {
+                <h3 class="t-body-strong">{t(lang, "cc-members", None)}</h3>
+                {facts(member_rows(&c.now.members))}
+            }
+        })
     }
 
     /// What an organiser did; and that it was taken back.

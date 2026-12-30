@@ -266,7 +266,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
             <crate::screens::certificate_design::CertificateDesignPreview state=state />
         });
     }
-    // address: #cc-{full,one,held,confirmed,changed,withdraw,select,confirming,done,notconfirmed,pdfs,organisers,organisersdone,nobody,nothing,readonly,add,addno,addalready,loading,error,offline}[-ar|-fr][-day][-phone] | P4.02 Certificates to confirm, P4.04 Organiser certificates | Figma's Embedded Systems (106:774, 113:13047, 114:8093, 106:1299, 108:3312) | lang day phone
+    // address: #cc-{teams,team,noteams,full,one,held,confirmed,changed,withdraw,select,confirming,done,notconfirmed,pdfs,organisers,organisersdone,nobody,nothing,readonly,add,addno,addalready,loading,error,offline}[-ar|-fr][-day][-phone] | P4.02 Certificates to confirm, P4.04 Organiser certificates | Figma's Embedded Systems (106:774, 113:13047, 114:8093, 106:1299, 108:3312) | lang day phone
     if let Some(state) = asked.state("#cc-", "full") {
         return shown(view! {
             <crate::screens::certificates_confirm_sample::Preview state=state />
@@ -282,7 +282,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#ckp-", "one") {
         return shown(view! { <crate::screens::check_setup::Preview state=state /> });
     }
-    // address: #check-{full,project,onitsown,owndesign,ask,unknown,withdrawn,loading,error}[-ar|-fr][-day][-phone] | P4.07 The check page | Figma's certificate (104:4623, 113:17699) | lang day phone
+    // address: #check-{full,project,onitsown,team,owndesign,ask,unknown,withdrawn,loading,error}[-ar|-fr][-day][-phone] | P4.07 The check page | Figma's certificate (104:4623, 113:17699) | lang day phone
     if let Some(state) = asked.state("#check-", "full") {
         return shown(view! { <crate::screens::check_page::CheckPreview state=state /> });
     }
@@ -290,7 +290,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#one-", "fit") {
         return shown(view! { <crate::screens::certificate_one::Preview state=state /> });
     }
-    // address: #certall-{full,event,one,nomatch,empty,created,create,createno,createmissing,createpreview,createdesign,createfailed,creating,readonly,loading,error,offline}[-ar|-fr][-day][-phone] | P4.10 Certificates, and Create | Figma's six (122:19796, 122:20174, 122:20337, 122:31763, 122:31822) | lang day phone
+    // address: #certall-{full,event,one,nomatch,empty,created,create,createno,createmissing,createteam,createteammissing,createmember,createpreview,createdesign,createfailed,creating,readonly,loading,error,offline}[-ar|-fr][-day][-phone] | P4.10 Certificates, and Create | Figma's six (122:19796, 122:20174, 122:20337, 122:31763, 122:31822) | lang day phone
     if let Some(state) = asked.state("#certall-", "full") {
         return shown(view! { <crate::screens::certificates_all::Preview state=state /> });
     }

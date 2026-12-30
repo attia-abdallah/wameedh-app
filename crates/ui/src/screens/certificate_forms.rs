@@ -4,7 +4,7 @@
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
-use wameedh_supa::given::{Certificates, MadeByHand, NewCertificate, Standing};
+use wameedh_supa::given::{Certificates, MadeByHand, NewCertificate, NewMember, Standing};
 use wameedh_supa::people::FoundPerson;
 
 use crate::app::Ui;
@@ -198,6 +198,26 @@ impl AddForm {
             line,
             reason,
             layout: None,
+            ..MadeByHand::default()
+        })
+    }
+
+    /// Someone for a team; none while something is missing.
+    pub fn member(&self) -> Option<NewMember> {
+        let name = Some(self.whose()).filter(|n| !n.is_empty())?;
+        let person = self
+            .person
+            .with(|p| p.as_ref().map(|p| p.id.clone()))
+            .filter(|_| self.with_account());
+        let number = if person.is_some() {
+            String::new()
+        } else {
+            self.number()?
+        };
+        Some(NewMember {
+            person,
+            name,
+            student_id: Some(number).filter(|n| !n.is_empty()),
         })
     }
 
@@ -231,7 +251,12 @@ impl AddForm {
 
 /// With an account or without one, and who.
 #[component]
-pub fn WhoseFields(form: AddForm) -> impl IntoView {
+pub fn WhoseFields(
+    form: AddForm,
+    /// For a team: no email is asked, nothing is sent to it.
+    #[prop(optional)]
+    member: bool,
+) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |key: &'static str| Signal::derive(move || t(ui.lang.get(), key, None));
     let accounts = Signal::derive(move || {
@@ -256,7 +281,9 @@ pub fn WhoseFields(form: AddForm) -> impl IntoView {
                 <TextField label=tr("cc-full-name") value=form.name error=wrong(no_name, "cc-needs-name") autocomplete="off" />
                 <TextField label=tr("cc-student-id") value=form.student_id error=wrong(bad_number, "cc-bad-number")
                     inputmode="numeric" autocomplete="off" />
-                <TextField label=tr("cc-email") value=form.email kind="email" error=wrong(bad_mail, "cc-bad-email") autocomplete="off" />
+                {(!member).then(|| view! {
+                    <TextField label=tr("cc-email") value=form.email kind="email" error=wrong(bad_mail, "cc-bad-email") autocomplete="off" />
+                })}
             }
             .into_any();
         }

@@ -4724,3 +4724,41 @@ ckp-preview = Preview
 ckp-error = What the check page shows didn’t load
 ckp-theirs = Their hand-in, { $what }
 ckp-their-repo = Their GitHub repo
+
+# One certificate for a whole team (P4.04, P4.10)
+cc-each-person = Each person
+cc-one-per-team = One per team
+cc-n-members = { $n ->
+    [one] { $n } member
+   *[other] { $n } members
+}
+cc-team-line = { $state }. { $who }
+cc-members = Members, shown on the check page
+cc-make-teams = { $n ->
+    [one] Make { $n } team certificate
+   *[other] Make { $n } team certificates
+}
+cc-no-teams = No team certificates yet
+cc-no-teams-body = Each one has the team’s name on it, and every member gets it.
+cc-done-teams = { $n ->
+    [one] { $n } team certificate confirmed. Its members got a note in Inbox and can open it now.
+   *[other] { $n } team certificates confirmed. The members got a note in Inbox and can open theirs now.
+}
+cc-done-teams-made = { $n ->
+    [one] { $n } team certificate is ready to confirm.
+   *[other] { $n } team certificates are ready to confirm.
+}
+cc-teams-not-made = The team certificates weren’t made. Try again. Error { $code }
+ca-whose = Who it is for
+ca-one-person = One person
+ca-a-team = A team
+ca-team-name = Team name
+ca-members = Members
+ca-no-account = { $name }, no account
+ca-add-member = Add a member
+ca-needs-team = Write the team’s name
+ca-needs-member = Add at least one member
+ca-team-shows = The check page shows the team name and its members with their student IDs
+ca-created-team = Created. The members of { $name } got a note in Inbox; the check page is live
+ca-created-team-some = Created. The check page is live. Members with an account got a note in Inbox; give the PDF to the others of { $name }
+ckp-always-team = Always: the team’s name, its members with their student IDs, and the month

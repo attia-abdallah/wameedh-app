@@ -3,11 +3,13 @@
 
 use super::certificate_one::{self, One};
 use super::certificates::{About, Dresser};
+use super::check_setup::{send, tidy};
 use super::given::Work;
 use super::{Nav, Screen, certificates, confirming, managed};
 use crate::addresses::Change;
 use crate::screens::certificates_all::{Acts, AllLook, CertificatesAll};
 use crate::screens::certificates_confirm::Told;
+use crate::screens::session_files::{Going, not_sent};
 use crate::screens::shell::{TabId, Tool};
 use crate::shared::kept::{kept, shown_or_kept};
 use crate::shared::load::Load;
@@ -158,6 +160,55 @@ pub fn start(
         }
     });
     super::finder::answer(account, create.add.finder, move || create.add.open.get());
+    super::finder::answer(account, create.member.finder, move || {
+        create.member.open.get()
+    });
+    // What was sent for the check page of the one being made; what isn't on it goes to the trash.
+    let sent = StoredValue::new(Vec::<String>::new());
+    let creating = StoredValue::new(0_u32);
+    Effect::new(move |_| {
+        if !create.add.open.get() {
+            creating.update_value(|n| *n += 1);
+            tidy(
+                account,
+                None,
+                sent.try_update_value(std::mem::take).unwrap_or_default(),
+            );
+        }
+    });
+    let on_file = Callback::new(move |(key, file): (u32, web_sys::File)| {
+        let now = creating.get_value();
+        leptos::task::spawn_local(async move {
+            let progress = move |p| {
+                create.files.say(key, |r| r.going = Going::Sending(p));
+            };
+            match send(account, None, &file, progress).await {
+                Ok((id, pages)) => {
+                    let took = creating.get_value() == now
+                        && create.files.say(key, |r| {
+                            r.of.file = Some(id.clone());
+                            r.of.pages = pages;
+                            r.going = Going::There;
+                        });
+                    if took {
+                        sent.update_value(|v| v.push(id));
+                    } else {
+                        // It was taken off, or the form was closed.
+                        tidy(account, None, vec![id]);
+                    }
+                }
+                Err(code) => {
+                    if create.files.say(key, |r| r.going = Going::NotSent) {
+                        let lang = nav.ui.lang.get_untracked();
+                        create
+                            .files
+                            .failed
+                            .set(Some(not_sent(lang, &file.name(), &code)));
+                    }
+                }
+            }
+        });
+    });
     let on_create = Callback::new(move |new: MadeByHand| {
         create.add.busy.set(true);
         let now = turn.get_value();
@@ -172,11 +223,22 @@ pub fn start(
             create.add.busy.set(false);
             match got {
                 Ok(id) => {
-                    let name = untrack(|| create.add.whose());
+                    let name = untrack(|| create.whose());
+                    // Those on it stay.
+                    let kept = new.page.iter().flat_map(|p| &p.files);
+                    let kept: Vec<_> = kept.filter_map(|f| f.file.clone()).collect();
+                    sent.update_value(|v| v.retain(|f| !kept.contains(f)));
                     create.clear();
                     look.look.picked.set(Some(id));
                     look.look.done.set(Some(Told {
                         key: match (&new.workshop, &new.person) {
+                            (None, None) if !new.members.is_empty() => {
+                                if new.members.iter().all(|m| m.person.is_some()) {
+                                    "ca-created-team"
+                                } else {
+                                    "ca-created-team-some"
+                                }
+                            }
                             (Some(_), _) => "cc-done-added",
                             (None, Some(_)) => "ca-created",
                             (None, None) => "ca-created-alone",
@@ -217,6 +279,7 @@ pub fn start(
         ),
         on_withdraw: work.withdraw(),
         on_create,
+        on_file,
         on_upload: Callback::new(move |()| certificates.open_for.run(Some(About::New))),
         on_zip: Callback::new(move |rows: Vec<Certificate>| {
             let name = crate::i18n::t(nav.ui.lang.get_untracked(), "tool-certificates", None);

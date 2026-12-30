@@ -16,7 +16,7 @@ use crate::shared::drive::send_percent;
 use crate::shared::load::Load;
 
 /// Sends one; its id, and how many pages it has.
-async fn send(
+pub(super) async fn send(
     account: Account,
     workshop: Option<String>,
     file: &web_sys::File,
@@ -38,7 +38,7 @@ async fn send(
 }
 
 /// Those no page has any more go to the trash; the server looks, so nothing in use can go.
-fn tidy(account: Account, workshop: Option<String>, files: Vec<String>) {
+pub(super) fn tidy(account: Account, workshop: Option<String>, files: Vec<String>) {
     if files.is_empty() {
         return;
     }

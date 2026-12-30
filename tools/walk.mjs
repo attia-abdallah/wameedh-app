@@ -96,7 +96,7 @@ const ANSWERS = {
     people: [{ id: 'ap3', name: 'Walid Amrani', status: 'accepted', level: 'L2', told: false }, { id: 'ap4', name: 'Lina Haddad', status: 'waiting', place: 1, told: false, own: { subject: 'Hello Lina', body: 'You are first.' } }] },
   send_results: { sent: 2, emails: { waiting: 2, later: 0, sent: 0, failed: 0 } }, hold_results: null, save_result_message: null, retry_result_emails: { waiting: 0, later: 0, sent: 0, failed: 0 },
   workshop_certificates: { id: 'w1', name: w.name, may_edit: true, may_withdraw: true, ends: '2026-12-13', made: '2026-12-13', sessions: [{ id: 's1', day: '2026-12-13' }], certificates: [['c1', 'to_confirm', 'attendee'], ['c2', 'held', 'attendee'], ['c3', 'confirmed', 'attendee'], ['c4', 'to_confirm', 'organiser']].map(([id, state, side], i) => ({ id, code: `W-2026-014${i}`, person: `u${i + 2}`, side, role: side, state, auto: true, changed: id === 'c3', made: '2026-12-13T17:00', profile_name: 'Sara Meziane', now: { name: 'Sara Meziane', about: w.name, month: '2026-12', role: side }, attendance: { s1: { status: 'present', time: '13:58' } } })) },
-  open_certificate: null, save_check_page: null, save_certificate_check: null,
+  add_team_certificates: 2, open_certificate: null, save_check_page: null, save_certificate_check: null,
   check_page_setup: { may_edit: true, workshop: { id: 'w1', name: w.name }, covered: ['Blink', 'A small project'], repo: 'https://github.com/wameedh/embedded-systems',
     whole: { covered: true, repo: true, text: 'Everyone builds one thing', hand_ins: true, repos: true, files: [{ file: 'ck1', name: 'README.pdf', mime: 'application/pdf', size: 40000 }], tasks: [] },
     tasks: [{ id: 't1', n: 1, title: 'Blink' }, { id: 't2', n: 2, title: 'Final project', project: true }],

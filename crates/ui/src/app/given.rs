@@ -6,7 +6,7 @@ use wameedh_core::ErrorCode;
 use wameedh_supa::given::{Certificate, Standing};
 
 use crate::screens::certificate_person::PersonActs;
-use crate::screens::certificates_confirm::{Look, Told};
+use crate::screens::certificates_confirm::{Look, Told, Whose};
 use crate::screens::media_export::{blob, made};
 use crate::screens::people::save_blob;
 use crate::screens::public_profile::bytes_url;
@@ -93,9 +93,10 @@ impl Work {
                         look.selecting.set(false);
                         look.flipped.update(|f| f.retain(|id| !ids.contains(id)));
                         look.done.set(Some(Told {
-                            key: match (confirmed, look.organisers.get_untracked()) {
-                                (true, true) => "cc-done-organisers",
-                                (true, false) => "cc-done-confirmed",
+                            key: match (confirmed, look.whose.get_untracked()) {
+                                (true, Whose::Teams) => "cc-done-teams",
+                                (true, Whose::Organisers) => "cc-done-organisers",
+                                (true, Whose::People) => "cc-done-confirmed",
                                 _ => "cc-done-held",
                             },
                             n: ids.len(),

@@ -12,6 +12,7 @@ use crate::Supa;
 use crate::auth::Session;
 use crate::certificates::{Design, Font, ForWorkshop, Layout};
 use crate::check_pages::CheckParts;
+use crate::session_content::Attached;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -42,11 +43,21 @@ pub enum Status {
     Absent,
 }
 
+/// Someone in the team a certificate is for (P4.04).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Member {
+    pub name: String,
+    pub student_id: Option<String>,
+}
+
 /// What a certificate shows.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Shown {
     pub name: String,
+    /// Who is in the team; none for one person's.
+    pub members: Vec<Member>,
     /// What it says under the name; empty when its design says it.
     pub line: Option<String>,
     pub about: String,
@@ -111,6 +122,10 @@ impl Certificate {
         self.side == "organiser"
     }
 
+    pub fn of_team(&self) -> bool {
+        !self.now.members.is_empty()
+    }
+
     /// Sessions they came to, those missed with a reason, and those missed without.
     pub fn came(&self) -> (usize, usize, usize) {
         let n = |s: Status| {
@@ -152,6 +167,8 @@ pub struct Certificates {
     pub ends: Option<String>,
     /// The day the first ones were made.
     pub made: Option<String>,
+    /// How many of its teams have no certificate yet.
+    pub teams: usize,
     pub sessions: Vec<WorkshopSession>,
     pub certificates: Vec<Certificate>,
 }
@@ -160,14 +177,14 @@ impl Certificates {
     pub fn of(&self, organisers: bool, state: Standing) -> usize {
         self.certificates
             .iter()
-            .filter(|c| c.of_organiser() == organisers && c.state == state)
+            .filter(|c| c.of_organiser() == organisers && !c.of_team() && c.state == state)
             .count()
     }
 
     pub fn organisers(&self) -> usize {
         self.certificates
             .iter()
-            .filter(|c| c.of_organiser() && c.state != Standing::Withdrawn)
+            .filter(|c| c.of_organiser() && !c.of_team() && c.state != Standing::Withdrawn)
             .count()
     }
 }
@@ -240,6 +257,26 @@ pub struct MadeByHand {
     pub reason: String,
     /// The standard page itself, for a workshop that has a design of its own.
     pub layout: Option<Layout>,
+    /// A team's; its name is `name`.
+    pub members: Vec<NewMember>,
+    pub page: Option<NewPage>,
+}
+
+/// Someone put in a team: their account, or a name without one.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub struct NewMember {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub person: Option<String>,
+    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub student_id: Option<String>,
+}
+
+/// What a new one's check page shows.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub struct NewPage {
+    pub text: String,
+    pub files: Vec<Attached>,
 }
 
 /// Someone added by hand (P4.02 Add someone).
@@ -281,6 +318,7 @@ pub struct Checked {
     pub withdrawn: bool,
     pub name: String,
     pub student_id: Option<String>,
+    pub members: Vec<Member>,
     pub about: String,
     pub month: String,
     pub line: Option<String>,
@@ -370,6 +408,17 @@ impl Supa {
         .map(|_| ())
     }
 
+    /// One for each team that has none yet; how many were made.
+    pub async fn add_team_certificates(
+        &self,
+        session: &Session,
+        workshop: &str,
+    ) -> Result<usize, ErrorCode> {
+        let of = json!({ "workshop": workshop });
+        let v = self.rpc(session, "add_team_certificates", of).await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
     pub async fn all_certificates(&self, session: &Session) -> Result<AllCertificates, ErrorCode> {
         let v = self.rpc(session, "all_certificates", json!({})).await?;
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
@@ -386,7 +435,8 @@ impl Supa {
                 session,
                 "create_certificate",
                 json!({ "line": new.line, "reason": new.reason, "workshop": new.workshop, "design": new.design, "layout": new.layout,
-                        "person": new.person, "name": new.name, "student_id": new.student_id, "email": new.email }),
+                        "person": new.person, "name": new.name, "student_id": new.student_id, "email": new.email,
+                        "members": (!new.members.is_empty()).then_some(&new.members), "page": new.page }),
             )
             .await?;
         v.as_str().map(str::to_string).ok_or(ErrorCode::D500)

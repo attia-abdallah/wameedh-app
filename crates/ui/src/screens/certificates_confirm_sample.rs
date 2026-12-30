@@ -3,12 +3,12 @@
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_supa::given::{
-    Attended, Certificate, Certificates, Shown, Standing, Status, WorkshopSession,
+    Attended, Certificate, Certificates, Member, Shown, Standing, Status, WorkshopSession,
 };
 use wameedh_supa::people::FoundPerson;
 
 use super::certificate_person::PersonActs;
-use super::certificates_confirm::{Acts, CertificatesConfirm, Look, Told};
+use super::certificates_confirm::{Acts, CertificatesConfirm, Look, Told, Whose};
 use crate::app::Ui;
 use crate::shared::load::Load;
 
@@ -137,6 +137,7 @@ pub fn all(lang: Lang) -> Certificates {
         ..WorkshopSession::default()
     };
     Certificates {
+        teams: 0,
         id: "embedded".into(),
         name: match lang {
             Lang::En => "Embedded Systems",
@@ -155,6 +156,69 @@ pub fn all(lang: Lang) -> Certificates {
         ],
         certificates: list,
     }
+}
+
+/// Figma's three teams (119:21588).
+fn teams() -> Vec<Certificate> {
+    let one = |i: u32, name: &str, line: &str, who: &[(&str, &str)]| Certificate {
+        id: format!("t{i}"),
+        code: format!("W-2027-{:04}", 30 + i),
+        side: "attendee".into(),
+        role: "team".into(),
+        now: Shown {
+            name: name.into(),
+            line: Some(line.into()),
+            about: "Robotics contest".into(),
+            month: "2027-03".into(),
+            role: "team".into(),
+            president: Some("Yacine Ouali".into()),
+            members: who
+                .iter()
+                .map(|(name, n)| Member {
+                    name: name.to_string(),
+                    student_id: Some(n.to_string()),
+                })
+                .collect(),
+            ..Shown::default()
+        },
+        made: "2027-03-20T17:00".into(),
+        made_by: Some("Lina Kaci".into()),
+        ..Certificate::default()
+    };
+    let x = "202331201935";
+    vec![
+        one(
+            1,
+            "Team Ohm",
+            "won first place in the Robotics contest, March 2027",
+            &[
+                ("Yanis Amrani", "202331204410"),
+                ("Lydia Ferhat", "202431208872"),
+                ("Sofiane Kaci", x),
+            ],
+        ),
+        one(
+            2,
+            "Team Volta",
+            "won second place in the Robotics contest, March 2027",
+            &[
+                ("Imane Cherif", x),
+                ("Karim Ait Ali", x),
+                ("Rayan Boudiaf", x),
+            ],
+        ),
+        one(
+            3,
+            "Team Kelvin",
+            "took part in the Robotics contest, March 2027",
+            &[
+                ("Nour Hamidi", x),
+                ("Mahdi Haddad", x),
+                ("Walid Saadi", x),
+                ("Sara Meziane", x),
+            ],
+        ),
+    ]
 }
 
 pub fn person_acts() -> PersonActs {
@@ -199,14 +263,29 @@ pub fn Preview(state: String) -> impl IntoView {
         "done" => look.done.set(told("cc-done-confirmed", 18, "")),
         "notconfirmed" => look.failed("cc-not-confirmed", "D-500".into()),
         "pdfs" => look.zipping.set(Some((7, 14))),
-        "organisers" => look.organisers.set(true),
+        "organisers" => look.whose.set(Whose::Organisers),
         "organisersdone" => {
-            look.organisers.set(true);
+            look.whose.set(Whose::Organisers);
             look.done.set(told("cc-done-organisers", 4, ""));
         }
         "nobody" => {
-            look.organisers.set(true);
+            look.whose.set(Whose::Organisers);
             a.certificates.retain(|c| !c.of_organiser());
+        }
+        "teams" | "noteams" | "team" => {
+            look.whose.set(Whose::Teams);
+            a.name = "Robotics contest".into();
+            if state == "noteams" {
+                a.teams = 3;
+            } else {
+                a.certificates.extend(teams());
+                look.flipped.update(|f| {
+                    f.insert("t3".into());
+                });
+            }
+            if state == "team" {
+                look.picked.set(Some("t1".into()));
+            }
         }
         "nothing" => {
             a.certificates.clear();
@@ -251,6 +330,7 @@ pub fn Preview(state: String) -> impl IntoView {
         on_withdraw: nothing,
         on_add: Callback::new(|_| ()),
         on_all: nothing,
+        on_teams: nothing,
         on_retry: nothing,
         on_back: nothing,
     };

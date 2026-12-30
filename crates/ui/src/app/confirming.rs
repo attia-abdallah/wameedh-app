@@ -156,6 +156,37 @@ pub fn start(nav: Nav, one: certificate_one::Section) -> Section {
             }
         });
     });
+    let on_teams = Callback::new(move |()| {
+        let Some(w) = open
+            .get_untracked()
+            .filter(|_| !look.making.get_untracked())
+        else {
+            return;
+        };
+        look.making.set(true);
+        look.quiet();
+        leptos::task::spawn_local(async move {
+            let got = match account.server() {
+                Ok((supa, s)) => supa.add_team_certificates(&s, &w).await,
+                Err(code) => Err(code),
+            };
+            if !is_open(&w) {
+                return;
+            }
+            look.making.set(false);
+            match got {
+                Ok(n) => {
+                    look.done.set(Some(Told {
+                        key: "cc-done-teams-made",
+                        n,
+                        ..Told::default()
+                    }));
+                    read(w).await;
+                }
+                Err(code) => look.failed("cc-teams-not-made", code.as_str().into()),
+            }
+        });
+    });
     // Finding who to add.
     super::finder::answer(account, look.add.finder, move || look.add.open.get());
 
@@ -168,6 +199,7 @@ pub fn start(nav: Nav, one: certificate_one::Section) -> Section {
         on_withdraw: work.withdraw(),
         on_add,
         on_all,
+        on_teams,
         on_retry: Callback::new(move |()| {
             state.set(Load::Loading);
             load();

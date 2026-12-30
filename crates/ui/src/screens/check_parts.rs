@@ -16,6 +16,15 @@ use crate::screens::certificate_design::said;
 use crate::screens::session_files::{caption, is_github, link_name};
 use crate::screens::task_words::named;
 
+/// How a certificate is called: its person by their first name, a team by its own.
+pub fn called(name: &str, team: bool) -> String {
+    if team {
+        name.to_string()
+    } else {
+        first_name(name)
+    }
+}
+
 /// "Amina", for "Amina's final project".
 pub fn first_name(name: &str) -> String {
     name.split_whitespace().next().unwrap_or_default().into()

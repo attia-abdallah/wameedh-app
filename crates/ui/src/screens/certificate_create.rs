@@ -5,22 +5,39 @@
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_supa::certificates::Layout;
-use wameedh_supa::given::{AllCertificates, MadeByHand};
+use wameedh_supa::given::{AllCertificates, MadeByHand, NewMember, NewPage};
 
 use crate::app::Ui;
-use crate::controls::{Button, ButtonKind, IconButton, Select, SelectOption, TextArea};
+use crate::controls::{
+    Button, ButtonKind, ChoiceGroup, ChoiceOption, IconButton, ListCard, Select, SelectOption,
+    Sheet, TextArea, TextField,
+};
 use crate::i18n::t;
 use crate::icons::Icon;
 use crate::screens::applications::message;
 use crate::screens::certificate_design::Desk;
+use crate::screens::certificate_design::said;
 use crate::screens::certificate_forms::{AddForm, WhoseFields};
 use crate::screens::certificate_paper::saying;
 use crate::screens::certificate_sheet::{CertificateSheet, Look, Words, month_words};
+use crate::screens::session_files::{AttachFiles, ContentForm};
+
+pub const TEAM: &str = "team";
+const ONE: &str = "one";
 
 #[derive(Clone, Copy)]
 pub struct CreateForm {
     /// Who, the reason and the text, as in Add someone.
     pub add: AddForm,
+    /// ONE or TEAM.
+    pub kind: RwSignal<String>,
+    pub team: RwSignal<String>,
+    pub members: RwSignal<Vec<NewMember>>,
+    /// The sheet that adds one.
+    pub member: AddForm,
+    /// What its check page shows: a text, then files and links.
+    pub text: RwSignal<String>,
+    pub files: ContentForm,
     /// Empty: for no event.
     pub workshop: RwSignal<String>,
     /// Empty: the standard one.
@@ -34,6 +51,12 @@ impl CreateForm {
     pub fn new() -> Self {
         Self {
             add: AddForm::new(),
+            kind: RwSignal::new(ONE.into()),
+            team: RwSignal::new(String::new()),
+            members: RwSignal::new(Vec::new()),
+            member: AddForm::new(),
+            text: RwSignal::new(String::new()),
+            files: ContentForm::new(),
             workshop: RwSignal::new(String::new()),
             design: RwSignal::new(String::new()),
             previewing: RwSignal::new(false),
@@ -43,6 +66,12 @@ impl CreateForm {
 
     pub fn clear(&self) {
         self.add.clear();
+        self.kind.set(ONE.into());
+        self.team.set(String::new());
+        self.members.set(Vec::new());
+        self.member.clear();
+        self.text.set(String::new());
+        self.files.fill(None, None);
         self.workshop.set(String::new());
         self.design.set(String::new());
         self.previewing.set(false);
@@ -51,6 +80,27 @@ impl CreateForm {
     pub fn show(&self) {
         self.clear();
         self.add.open.set(true);
+    }
+
+    pub fn for_team(&self) -> bool {
+        self.kind.with(|k| k == TEAM)
+    }
+
+    /// The name on it.
+    pub fn whose(&self) -> String {
+        if self.for_team() {
+            self.team.with(|n| n.trim().to_string())
+        } else {
+            self.add.whose()
+        }
+    }
+
+    fn check_page(&self) -> Option<NewPage> {
+        let page = NewPage {
+            text: self.text.with(|t| t.trim().to_string()),
+            files: self.files.attached(),
+        };
+        (page != NewPage::default()).then_some(page)
     }
 
     fn page(&self, all: &AllCertificates) -> Layout {
@@ -70,9 +120,27 @@ impl CreateForm {
             .workshops
             .iter()
             .any(|w| Some(&w.id) == workshop.as_ref() && w.design.is_some());
+        let layout = (own && design.is_none()).then(Layout::standard);
+        let page = self.check_page();
+        if !self.for_team() {
+            return Some(MadeByHand {
+                layout,
+                page,
+                ..self.add.by_hand(workshop, design)?
+            });
+        }
+        let full =
+            |s: RwSignal<String>| Some(s.with(|s| s.trim().to_string())).filter(|s| !s.is_empty());
         Some(MadeByHand {
-            layout: (own && design.is_none()).then(Layout::standard),
-            ..self.add.by_hand(workshop, design)?
+            workshop,
+            design,
+            name: full(self.team)?,
+            reason: full(self.add.reason)?,
+            line: full(self.add.line)?,
+            members: Some(self.members.get()).filter(|m| !m.is_empty())?,
+            layout,
+            page,
+            ..MadeByHand::default()
         })
     }
 }
@@ -86,6 +154,8 @@ pub fn CreateCertificate(
     /// To a design of one's own, for whoever may upload them; the form waits.
     on_upload: Callback<()>,
     #[prop(into)] can_upload: Signal<bool>,
+    /// Sends a file for its check page: its row, and the file.
+    on_file: Callback<(u32, web_sys::File)>,
     phone: bool,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
@@ -167,7 +237,7 @@ pub fn CreateCertificate(
         ))
     };
     let create = Callback::new(move |()| {
-        if add.busy.get_untracked() {
+        if add.busy.get_untracked() || form.files.is_sending() {
             return;
         }
         add.pressed.set(true);
@@ -203,7 +273,7 @@ pub fn CreateCertificate(
                 format!("{}-{:02}", now.get_full_year(), now.get_month() + 1)
             });
             Words {
-                name: add.whose(),
+                name: form.whose(),
                 workshop: w.map_or(line, |w| w.name.clone()),
                 // Its number comes once it is made.
                 code: format!("W-{}-0000", month.get(..4).unwrap_or_default()),
@@ -215,13 +285,14 @@ pub fn CreateCertificate(
     });
     let label = Signal::derive(move || {
         let mut a = FluentArgs::new();
-        a.set("name", add.whose());
+        a.set("name", form.whose());
         t(ui.lang.get(), "cd-picture", Some(&a))
     });
     let preview = move || {
         view! {
             <div class="ca-preview">
                 <CertificateSheet layout=layout look=look words=words fonts_ready=form.desk.fonts_ready label=label />
+                {move || form.for_team().then(|| view! { <p class="ckp-preview t-label-regular">{tr("ca-team-shows")}</p> })}
             </div>
         }
     };
@@ -232,6 +303,86 @@ pub fn CreateCertificate(
                 helper=if phone { Signal::stored(String::new()) } else { tr("cc-line-help") } />
         }
     };
+    let kinds = Signal::derive(move || {
+        [(ONE, "ca-one-person"), (TEAM, "ca-a-team")]
+            .map(|(v, k)| ChoiceOption {
+                value: v.into(),
+                label: t(ui.lang.get(), k, None),
+            })
+            .to_vec()
+    });
+    let nobody = Signal::derive(move || {
+        (add.pressed.get() && form.members.with(Vec::is_empty))
+            .then(|| t(ui.lang.get(), "ca-needs-member", None))
+    });
+    let members = move || {
+        let lang = ui.lang.get();
+        let all = form.members.get();
+        (!all.is_empty()).then(|| {
+            let rows = all
+                .into_iter()
+                .enumerate()
+                .map(|(i, m)| {
+                    let name = [("name", m.name.clone())];
+                    let title = if m.person.is_some() {
+                        m.name.clone()
+                    } else {
+                        said(lang, "ca-no-account", &name)
+                    };
+                    view! {
+                        <div class="row ws-file">
+                            <span class="row-text">
+                                <span class="row-title t-body" dir="auto">{title}</span>
+                                {m.student_id.clone().map(|n| view! { <span class="row-caption t-label-regular">{n}</span> })}
+                            </span>
+                            <IconButton icon=Icon::Close label=said(lang, "sf-take-off", &name) disabled=add.busy
+                                on_click=Callback::new(move |_| form.members.update(|v| { v.remove(i); })) />
+                        </div>
+                    }
+                })
+                .collect_view();
+            view! { <ListCard>{rows}</ListCard> }
+        })
+    };
+    let team = move || {
+        view! {
+            <TextField label=tr("ca-team-name") value=form.team error=empty(form.team, "ca-needs-team") autocomplete="off" />
+            <h2 class="t-headline ckp-part">{tr("ca-members")}</h2>
+            {members}
+            {move || nobody.get().map(|w| message("form-message-error", Icon::Alert, w))}
+            <div class="ca-add">
+                <Button label=tr("ca-add-member") kind=ButtonKind::Quiet
+                    disabled=Signal::derive(move || add.busy.get() || form.members.with(|m| m.len() >= 30))
+                    on_click=Callback::new(move |()| form.member.show()) />
+            </div>
+        }
+    };
+    let put_in = Callback::new(move |()| {
+        form.member.pressed.set(true);
+        let Some(m) = untrack(|| form.member.member()) else {
+            return;
+        };
+        form.members.update(|v| {
+            // The same account isn't in it twice.
+            if m.person.is_none() || v.iter().all(|x| x.person != m.person) {
+                v.push(m);
+            }
+        });
+        form.member.clear();
+    });
+    let member_sheet = move || {
+        view! {
+            <Sheet open=form.member.open title=tr("ca-add-member") form=true wide=true
+                actions=Box::new(move || view! {
+                    <div class="close-actions">
+                        <Button label=tr("profile-cancel") kind=ButtonKind::Quiet on_click=Callback::new(move |()| form.member.open.set(false)) />
+                        <Button label=tr("apl-add-yes") on_click=put_in />
+                    </div>
+                }.into_any())>
+                <div class="wp apl-add"><WhoseFields form=form.member member=true /></div>
+            </Sheet>
+        }
+    };
     let of = move || {
         view! {
             <Select label=tr("ca-from-label") options=workshops value=form.workshop search=tr("ca-search") />
@@ -240,7 +391,12 @@ pub fn CreateCertificate(
     let fields = move || {
         view! {
             {failed}
-            <div class="ca-whose"><WhoseFields form=add /></div>
+            <div class="cd-no-label"><ChoiceGroup label=tr("ca-whose") options=kinds value=form.kind /></div>
+            {move || if form.for_team() {
+                team().into_any()
+            } else {
+                view! { <div class="ca-whose"><WhoseFields form=add /></div> }.into_any()
+            }}
             {(!phone).then(of)}
             {reason()}
             {phone.then(of)}
@@ -250,6 +406,9 @@ pub fn CreateCertificate(
                     <Button label=tr("cs-upload") kind=ButtonKind::Secondary disabled=offline on_click=on_upload />
                 })}
             </div>
+            <h2 class="t-headline ckp-part">{tr("ckp-title")}</h2>
+            <TextArea label=tr("ckp-text") value=form.text />
+            <AttachFiles form=form.files can_edit=true attach=Some(on_file) />
         }
     };
     // The form stays under the preview, as it was.
@@ -274,7 +433,8 @@ pub fn CreateCertificate(
         }
     };
     let create_button = move || {
-        view! { <Button label=tr("ca-create-yes") busy=add.busy disabled=offline on_click=create /> }
+        view! { <Button label=tr("ca-create-yes") busy=add.busy
+        disabled=Signal::derive(move || offline.get() || form.files.is_sending()) on_click=create /> }
     };
     if phone {
         return view! {
@@ -293,6 +453,7 @@ pub fn CreateCertificate(
                     {body()}
                     <div class="ct-form-bar apl-bar">{look_button()}{create_button()}</div>
                 </div>
+                {member_sheet()}
             </div>
         }
         .into_any();
@@ -313,6 +474,7 @@ pub fn CreateCertificate(
                 <p class="t-label">{tr("ca-preview")}</p>
                 {preview()}
             </section>
+            {member_sheet()}
         </div>
     }
     .into_any()

@@ -3394,6 +3394,9 @@ a.row { color: inherit; text-decoration: none; }
 .ckp h2.ckp-part { margin-block-start: var(--space-16); }
 .ckp-file { padding-inline-start: var(--space-4); }
 .ckp-add { display: flex; justify-content: center; }
+.ca-add { display: flex; }
+.ca-form .ckp-part { margin-block-start: var(--space-8); }
+.cc-kinds .choice-option { flex: none; }
 .ckp-save .btn { inline-size: 100%; }
 .ckp:not(.cd-phone) .cd-main { flex: 1 1 0; padding-inline-end: var(--space-32); }
 .ckp-side { flex: 1 1 0; min-inline-size: 0; box-sizing: border-box; padding: 64px var(--space-32) var(--space-24); display: flex; flex-direction: column; gap: var(--space-12); }

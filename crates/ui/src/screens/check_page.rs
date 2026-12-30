@@ -8,8 +8,8 @@ use wameedh_supa::given::{Checked, Shown};
 
 use super::certificate_design::said;
 use super::certificate_paper::CertificatePaper;
-use super::certificate_person::facts;
-use super::check_parts::{CheckPartsView, first_name};
+use super::certificate_person::{facts, member_rows};
+use super::check_parts::{CheckPartsView, called};
 use super::my_certificates::month;
 use crate::app::Ui;
 use crate::controls::{Button, Lockup, SkeletonRow, TextField};
@@ -127,14 +127,19 @@ pub fn CheckPage(
     };
     let found = move |c: Checked| {
         let lang = ui.lang.get();
+        let team = !c.members.is_empty();
         let of_event = c.role != "special" && !c.about.is_empty();
         let name = if of_event
             && c.page
                 .project
                 .as_ref()
-                .is_some_and(|_| c.role == "attendee")
+                .is_some_and(|_| matches!(c.role.as_str(), "attendee" | "team"))
         {
-            said(lang, "ckp-their-project", &[("name", first_name(&c.name))])
+            said(
+                lang,
+                "ckp-their-project",
+                &[("name", called(&c.name, team))],
+            )
         } else {
             c.about.clone()
         };
@@ -162,7 +167,7 @@ pub fn CheckPage(
             .collect();
         // Drawn on a wide screen, when it is on the club's own page; on a phone the paper
         // is what they hold.
-        let paper = c.plain.then(|| {
+        let paper = (c.plain && !team).then(|| {
             let now = Shown {
                 name: c.name.clone(),
                 line: c.line.clone(),
@@ -180,11 +185,21 @@ pub fn CheckPage(
             }
         });
         view! {
-            <div class="chk-found" class:chk-wide=wide>
+            <div class="chk-found" class:chk-wide=wide && !team>
                 <div class="chk-first">
                 <p class="chk-from t-label"><IconView icon=Icon::Check size=20 /><span>{with_code("chk-from", &c.code)}</span></p>
                 <h1 class="chk-name t-large-title" dir="auto">{c.name.clone()}</h1>
-                    {facts(rows)}
+                    // A team's says what it did, as on the paper, then who is in it (119:22091).
+                    {match c.line.clone().filter(|_| team) {
+                        Some(l) => view! { <p class="chk-line t-body" dir="auto">{capital(&l)}</p> }.into_any(),
+                        None => facts(rows).into_any(),
+                    }}
+                    {team.then(|| view! {
+                        <section class="chk-part">
+                            <h2 class="t-headline">{t(lang, "ca-members", None)}</h2>
+                            {facts(member_rows(&c.members))}
+                        </section>
+                    })}
                     {paper}
                 </div>
                 {more}
@@ -222,6 +237,14 @@ pub fn CheckPage(
     }
 }
 
+/// "Won first place", for a line that starts a page.
+fn capital(line: &str) -> String {
+    let mut c = line.chars();
+    c.next()
+        .map(|a| a.to_uppercase().chain(c).collect())
+        .unwrap_or_default()
+}
+
 #[cfg(debug_assertions)]
 fn sample_page(state: &str) -> wameedh_supa::check_pages::CheckParts {
     use wameedh_supa::check_pages::{CheckParts, Project, ShownFile};
@@ -249,6 +272,14 @@ fn sample_page(state: &str) -> wameedh_supa::check_pages::CheckParts {
                 files: vec![file("main.c", 4_000, true), file("alert-demo.jpg", 900_000, true)],
             }),
             tasks: Vec::new(),
+        },
+        "team" => CheckParts {
+            project: Some(Project {
+                repo: Some("https://github.com/wameedh-ohm/line-follower".into()),
+                files: vec![file("README.pdf", 200_000, false)],
+                ..Project::default()
+            }),
+            ..CheckParts::default()
         },
         "onitsown" => CheckParts {
             project: Some(Project {
@@ -287,6 +318,26 @@ pub fn CheckPreview(state: String) -> impl IntoView {
             about: "Placed second at the National Arduino Challenge, Oran".into(),
             month: "2027-02".into(),
             role: "special".into(),
+            ..one
+        }
+    } else if state == "team" {
+        let member = |name: &str, n: &str| wameedh_supa::given::Member {
+            name: name.into(),
+            student_id: Some(n.into()),
+        };
+        Checked {
+            code: "W-2027-0031".into(),
+            name: "Team Ohm".into(),
+            student_id: None,
+            about: "Robotics contest".into(),
+            line: Some("won first place in the Robotics contest, March 2027".into()),
+            month: "2027-03".into(),
+            role: "team".into(),
+            members: vec![
+                member("Yanis Amrani", "202331204410"),
+                member("Lydia Ferhat", "202431208872"),
+                member("Sofiane Kaci", "202331201935"),
+            ],
             ..one
         }
     } else {

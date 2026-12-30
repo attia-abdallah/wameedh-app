@@ -81,6 +81,8 @@ pub struct Acts {
     pub person: PersonActs,
     pub on_withdraw: Callback<()>,
     pub on_create: Callback<MadeByHand>,
+    /// Sends a file for a new one's check page: its row, and the file.
+    pub on_file: Callback<(u32, web_sys::File)>,
     /// A new design, from Create.
     pub on_upload: Callback<()>,
     /// The PDFs of the rows shown.
@@ -464,7 +466,7 @@ pub fn CertificatesAll(
             {move || {
                 if look.create.add.open.get() {
                     return view! {
-                        <CreateCertificate form=look.create all=all.into() on_create=acts.on_create on_upload=acts.on_upload can_upload=can_upload offline=offline phone=true />
+                        <CreateCertificate form=look.create all=all.into() on_create=acts.on_create on_upload=acts.on_upload can_upload=can_upload on_file=acts.on_file offline=offline phone=true />
                     }.into_any();
                 }
                 if let Some(c) = open_one.get() {
@@ -480,6 +482,7 @@ pub fn CertificatesAll(
                                 {offline_note}
                                 {said}
                                 {person.paper(&c)}
+                                {person.members(&c)}
                                 {person.given(&c, may, withdraws.get())}
                                 {about(&c)}
                                 {person.change_rows(&c, may)}
@@ -534,6 +537,7 @@ pub fn CertificatesAll(
                     <h2 class="t-title" dir="auto">{c.now.name.clone()}</h2>
                     {person.what(&c)}
                     {person.paper(&c)}
+                    {person.members(&c)}
                     {person.given(&c, may, withdraws.get())}
                     <div class="apl-actions cc-first">{person.change_buttons(&c, may)}{person.check_button(&c)}{person.pdf_button(&c)}</div>
                     {about(&c)}
@@ -577,7 +581,7 @@ pub fn CertificatesAll(
         if look.create.add.open.get() {
             return view! {
                 <CreateCertificate form=look.create all=all.into() on_create=acts.on_create on_upload=acts.on_upload
-                    can_upload=can_upload offline=offline phone=false />
+                    can_upload=can_upload on_file=acts.on_file offline=offline phone=false />
             }
             .into_any();
         }
@@ -591,6 +595,7 @@ pub fn CertificatesAll(
 #[component]
 pub fn Preview(state: String) -> impl IntoView {
     use wameedh_supa::certificates::{Design, ForWorkshop};
+    use wameedh_supa::given::NewMember;
     use wameedh_supa::given::Shown;
     use wameedh_supa::people::FoundPerson;
     let look = AllLook::new();
@@ -750,6 +755,32 @@ pub fn Preview(state: String) -> impl IntoView {
             }
             match k {
                 "createmissing" => f.add.pressed.set(true),
+                "createteam" | "createteammissing" | "createmember" => {
+                    f.kind.set(super::certificate_create::TEAM.into());
+                    if k == "createteammissing" {
+                        f.add.pressed.set(true);
+                    } else {
+                        f.team.set("Team Ohm".into());
+                        let one = |name: &str, person: Option<&str>, n: &str| NewMember {
+                            person: person.map(Into::into),
+                            name: name.into(),
+                            student_id: Some(n.into()),
+                        };
+                        f.members.set(vec![
+                            one("Yanis Amrani", Some("p1"), "202331204410"),
+                            one("Lydia Ferhat", Some("p2"), "202431208872"),
+                            one("Sofiane Kaci", None, "202331201935"),
+                        ]);
+                        f.text.set(
+                            "A line-following robot built in three weeks. Second of 34 teams"
+                                .into(),
+                        );
+                        f.files.fill(None, Some(team_files()));
+                    }
+                    if k == "createmember" {
+                        f.member.show();
+                    }
+                }
                 "createno" => f.add.account.set("no".into()),
                 "createpreview" => f.previewing.set(true),
                 "createdesign" => {
@@ -777,6 +808,7 @@ pub fn Preview(state: String) -> impl IntoView {
         person: super::certificates_confirm_sample::person_acts(),
         on_withdraw: nothing,
         on_create: Callback::new(|_| ()),
+        on_file: Callback::new(|_| ()),
         on_upload: nothing,
         on_zip: Callback::new(|_| ()),
         on_confirm: Callback::new(|_| ()),
@@ -791,6 +823,27 @@ pub fn Preview(state: String) -> impl IntoView {
         }
         .into_any()
     })
+}
+
+/// Figma's Team Ohm (124:21947).
+#[cfg(debug_assertions)]
+fn team_files() -> Vec<wameedh_supa::session_content::Attached> {
+    use wameedh_supa::session_content::Attached;
+    let file = |name: &str, size: u64| Attached {
+        file: Some(name.into()),
+        name: Some(name.into()),
+        size: Some(size),
+        ..Attached::default()
+    };
+    vec![
+        file("podium.jpg", 2_000_000),
+        Attached {
+            link: Some("https://github.com/wameedh-ohm/line-follower".into()),
+            name: Some("wameedh-ohm/line-follower".into()),
+            ..Attached::default()
+        },
+        file("results-oran-2027.pdf", 300_000),
+    ]
 }
 
 #[cfg(test)]

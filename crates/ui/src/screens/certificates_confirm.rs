@@ -11,8 +11,8 @@ use wameedh_supa::given::{Certificate, Certificates, NewCertificate, Standing, S
 
 use crate::app::Ui;
 use crate::controls::{
-    Button, ButtonKind, Checkbox, IconButton, ListCard, ListRow, RowEnd, SkeletonCard, SkeletonRow,
-    StateBlock,
+    Button, ButtonKind, Checkbox, ChoiceGroup, ChoiceOption, IconButton, ListCard, ListRow, RowEnd,
+    SkeletonCard, SkeletonRow, StateBlock,
 };
 use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
@@ -23,6 +23,7 @@ use crate::screens::certificate_forms::{
 };
 use crate::screens::certificate_paper::{Pictures, on_two_lines};
 use crate::screens::certificate_person::{Beside, PersonActs, facts, history_rows};
+use crate::screens::check_parts::first_name;
 use crate::screens::contacts::{joined, not_loaded, offline_line};
 use crate::screens::shell::{Inspector, PanelClose, on_empty};
 use crate::shared::export::{Chosen, Column, ExportForm, ExportRow, export_list, list_table};
@@ -37,6 +38,8 @@ pub struct Acts {
     pub on_add: Callback<NewCertificate>,
     /// Every PDF in one ZIP.
     pub on_all: Callback<()>,
+    /// One for each team that has none.
+    pub on_teams: Callback<()>,
     pub on_retry: Callback<()>,
     pub on_back: Callback<()>,
 }
@@ -54,8 +57,10 @@ pub struct Told {
 #[derive(Clone, Copy)]
 pub struct Look {
     pub view: RwSignal<Standing>,
-    /// The organisers' own page (P4.04).
-    pub organisers: RwSignal<bool>,
+    /// The organisers' and the teams' own pages (P4.04).
+    pub whose: RwSignal<Whose>,
+    /// The teams' are being made.
+    pub making: RwSignal<bool>,
     pub picked: RwSignal<Option<String>>,
     /// Those ticked or unticked by hand: the others are as they started.
     pub flipped: RwSignal<HashSet<String>>,
@@ -77,7 +82,8 @@ impl Look {
     pub fn new() -> Self {
         Self {
             view: RwSignal::new(Standing::ToConfirm),
-            organisers: RwSignal::new(false),
+            whose: RwSignal::new(Whose::People),
+            making: RwSignal::new(false),
             picked: RwSignal::new(None),
             flipped: RwSignal::new(HashSet::new()),
             selecting: RwSignal::new(false),
@@ -95,7 +101,8 @@ impl Look {
 
     pub fn clear(&self) {
         self.view.set(Standing::ToConfirm);
-        self.organisers.set(false);
+        self.whose.set(Whose::People);
+        self.making.set(false);
         self.picked.set(None);
         self.flipped.set(HashSet::new());
         self.selecting.set(false);
@@ -120,11 +127,11 @@ impl Look {
         self.picked.set(id);
     }
 
-    fn show(&self, view: Standing, organisers: bool) {
+    fn show(&self, view: Standing, whose: Whose) {
         self.pick(None);
         self.selecting.set(false);
         self.view.set(view);
-        self.organisers.set(organisers);
+        self.whose.set(whose);
     }
 
     pub fn failed(&self, key: &'static str, code: String) {
@@ -141,14 +148,35 @@ fn is_ticked(c: &Certificate, flipped: &HashSet<String>) -> bool {
         && c.ticked_first() != flipped.contains(&c.id)
 }
 
+/// Whose certificates are listed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Whose {
+    People,
+    Organisers,
+    /// One for a whole team.
+    Teams,
+}
+
+impl Whose {
+    fn of(c: &Certificate) -> Self {
+        if c.of_team() {
+            Self::Teams
+        } else if c.of_organiser() {
+            Self::Organisers
+        } else {
+            Self::People
+        }
+    }
+}
+
 /// The rows of a view. Those withdrawn stay with the ones confirmed, last.
-fn listed(all: &Certificates, view: Standing, organisers: bool) -> Vec<Certificate> {
+fn listed(all: &Certificates, view: Standing, whose: Whose) -> Vec<Certificate> {
     let mut rows: Vec<_> = all
         .certificates
         .iter()
-        .filter(|c| c.of_organiser() == organisers)
+        .filter(|c| Whose::of(c) == whose)
         .filter(|c| {
-            organisers
+            whose != Whose::People
                 || c.state == view
                 || view == Standing::Confirmed && c.state == Standing::Withdrawn
         })
@@ -201,6 +229,20 @@ pub fn state_name(lang: Lang, s: Standing) -> String {
 /// Under a name: on a phone their sessions; for an organiser what they did, and where it is.
 fn caption(lang: Lang, all: &Certificates, c: &Certificate) -> String {
     let state = (c.state != Standing::ToConfirm).then(|| state_name(lang, c.state));
+    if c.of_team() {
+        let all = &c.now.members;
+        let who = if all.len() > 3 {
+            with_n(lang, "cc-n-members", all.len())
+        } else {
+            let sep = if lang == Lang::Ar { "، " } else { ", " };
+            let first: Vec<_> = all.iter().map(|m| first_name(&m.name)).collect();
+            first.join(sep)
+        };
+        return match state {
+            Some(s) => with(lang, "cc-team-line", &[("state", s), ("who", who)]),
+            None => who,
+        };
+    }
     if c.of_organiser() {
         return joined(lang, &[Some(&role_name(lang, &c.role)), state.as_deref()]);
     }
@@ -304,10 +346,9 @@ pub fn CertificatesConfirm(
         state.with(|s| matches!(s, Load::Ready(a) if !a.certificates.is_empty()))
     });
     let rows = Memo::new(move |_| {
-        ready().map_or_else(Vec::new, |a| {
-            listed(&a, look.view.get(), look.organisers.get())
-        })
+        ready().map_or_else(Vec::new, |a| listed(&a, look.view.get(), look.whose.get()))
     });
+    let people = Memo::new(move |_| look.whose.get() == Whose::People);
     let ticked = Memo::new(move |_| {
         look.flipped.with(|f| {
             rows.with(|r| {
@@ -398,7 +439,7 @@ pub fn CertificatesConfirm(
             let one = |s: Standing| {
                 view! {
                     <button type="button" class="view t-label" aria-pressed=move || (look.view.get() == s).to_string()
-                        on:click=move |_| look.show(s, false)>
+                        on:click=move |_| look.show(s, Whose::People)>
                         {with_n(lang, &format!("cc-view-{}", s.key().replace('_', "-")), all.of(false, s))}
                     </button>
                 }
@@ -409,11 +450,57 @@ pub fn CertificatesConfirm(
                     {one(Standing::Held)}
                     {one(Standing::Confirmed)}
                     {(!phone).then(|| view! {
-                        <button type="button" class="view t-label" on:click=move |_| look.show(Standing::ToConfirm, true)>
+                        <button type="button" class="view t-label" on:click=move |_| look.show(Standing::ToConfirm, Whose::Organisers)>
                             {with_n(lang, "cc-view-organisers", all.organisers())}
                         </button>
                     })}
                 </div>
+            }
+        })
+    };
+    // Each person, or one per team: where the workshop has teams.
+    let has_teams = Memo::new(move |_| {
+        everything.with(|a| a.teams > 0 || a.certificates.iter().any(Certificate::of_team))
+    });
+    let kinds = Signal::derive(move || {
+        [("people", "cc-each-person"), ("teams", "cc-one-per-team")]
+            .map(|(v, k)| ChoiceOption {
+                value: v.into(),
+                label: t(ui.lang.get(), k, None),
+            })
+            .to_vec()
+    });
+    let kind = RwSignal::new(String::new());
+    Effect::new(move |_| {
+        let now = if look.whose.get() == Whose::Teams {
+            "teams"
+        } else {
+            "people"
+        };
+        if kind.with_untracked(|k| k != now) {
+            kind.set(now.into());
+        }
+    });
+    Effect::new(move |_| {
+        let now = kind.get();
+        let was = look.whose.get_untracked();
+        if now == "teams" && was != Whose::Teams {
+            look.show(Standing::ToConfirm, Whose::Teams);
+        } else if now == "people" && was == Whose::Teams {
+            look.show(Standing::ToConfirm, Whose::People);
+        }
+    });
+    let kind_choice = move || {
+        (has_teams.get() && look.whose.get() != Whose::Organisers).then(|| {
+            view! { <div class="cd-no-label cc-kinds"><ChoiceGroup label=tr("ca-whose") options=kinds value=kind /></div> }
+        })
+    };
+    let make_teams = move || {
+        let n = everything.with(|a| a.teams);
+        (look.whose.get() == Whose::Teams && n > 0 && may_edit.get()).then(|| {
+            view! {
+                <Button label=with_n(ui.lang.get(), "cc-make-teams", n) kind=ButtonKind::Secondary
+                    disabled=offline busy=look.making on_click=acts.on_teams />
             }
         })
     };
@@ -424,7 +511,7 @@ pub fn CertificatesConfirm(
             view! {
                 <ListCard>
                     <ListRow title=tr("cc-organisers") caption=with_n(ui.lang.get(), "cc-n-certificates", n)
-                        end=RowEnd::Chevron on_click=Callback::new(move |()| look.show(Standing::ToConfirm, true)) />
+                        end=RowEnd::Chevron on_click=Callback::new(move |()| look.show(Standing::ToConfirm, Whose::Organisers)) />
                 </ListCard>
             }
         })
@@ -514,7 +601,7 @@ pub fn CertificatesConfirm(
         let id = StoredValue::new(c.id.clone());
         let on = Memo::new(move |_| id.with_value(|id| selected(id)));
         let two = on_two_lines(&c.now);
-        let line = if phone || look.organisers.get_untracked() {
+        let line = if phone || !people.get_untracked() {
             caption(lang, &all, &c)
         } else {
             String::new()
@@ -524,7 +611,7 @@ pub fn CertificatesConfirm(
         } else {
             sessions_line(lang, &all, &c)
         };
-        let table = !phone && !look.organisers.get_untracked();
+        let table = !phone && people.get_untracked();
         view! {
             <div class="row apl-row cc-row" class:row-selected=on>
                 {tick(&c)}
@@ -544,7 +631,13 @@ pub fn CertificatesConfirm(
     let nothing = move || {
         let lang = ui.lang.get();
         let all = ready().unwrap_or_default();
-        if look.organisers.get() {
+        if look.whose.get() == Whose::Teams {
+            return view! {
+                <StateBlock icon=Icon::People title=t(lang, "cc-no-teams", None) body=t(lang, "cc-no-teams-body", None) />
+            }
+            .into_any();
+        }
+        if look.whose.get() == Whose::Organisers {
             return view! {
                 <StateBlock icon=Icon::People title=t(lang, "cc-no-organisers", None) body=t(lang, "cc-no-organisers-body", None) />
             }
@@ -573,7 +666,7 @@ pub fn CertificatesConfirm(
             if rows.is_empty() {
                 return nothing();
             }
-            let head = (!phone && !look.organisers.get_untracked()).then(|| {
+            let head = (!phone && people.get_untracked()).then(|| {
                 view! {
                     <div class="cc-head t-label">
                         {ticks.get_untracked().then(tick_all)}
@@ -599,7 +692,7 @@ pub fn CertificatesConfirm(
         let n = ticked.with(Vec::len);
         let label = with_n(lang, "cc-confirm-n", n);
         // Those held already aren't held again.
-        let holds = look.view.get() != Standing::Held || look.organisers.get();
+        let holds = look.view.get() != Standing::Held || !people.get();
         view! {
             {holds.then(|| view! {
                 <Button label=tr("cc-hold") kind=ButtonKind::Quiet disabled=off busy=busy(Standing::Held)
@@ -648,7 +741,7 @@ pub fn CertificatesConfirm(
     let title = move || {
         t(
             ui.lang.get(),
-            if look.organisers.get() {
+            if look.whose.get() == Whose::Organisers {
                 "cc-organisers-title"
             } else {
                 "cc-title"
@@ -657,8 +750,8 @@ pub fn CertificatesConfirm(
         )
     };
     let back = Callback::new(move |_| {
-        if look.organisers.get_untracked() {
-            look.show(Standing::ToConfirm, false);
+        if !people.get_untracked() {
+            look.show(Standing::ToConfirm, Whose::People);
         } else {
             acts.on_back.run(());
         }
@@ -680,6 +773,7 @@ pub fn CertificatesConfirm(
                                 {said}
                                 {person.what(&c)}
                                 {person.paper(&c)}
+                                {person.members(&c)}
                                 {person.given(&c, may_edit.get(), withdraws.get())}
                                 {about(&c)}
                                 {person.change_rows(&c, may_edit.get())}
@@ -701,9 +795,11 @@ pub fn CertificatesConfirm(
                             {sub}
                             {offline_note}
                             {said}
-                            {(!look.organisers.get()).then_some(views)}
+                            {kind_choice}
+                            {move || make_teams().map(|b| view! { <div class="apl-actions">{b}</div> })}
+                            {(people.get()).then_some(views)}
                             {list}
-                            {(!look.organisers.get()).then_some(organisers_row)}
+                            {(people.get()).then_some(organisers_row)}
                             {(!selecting).then(|| view! { <div class="apl-actions">{all_buttons}</div> })}
                             {move || (may_edit.get() && rows.with(|r| r.iter().any(|c| matches!(c.state, Standing::ToConfirm | Standing::Held)))).then(|| view! {
                                 <div class="ct-form-bar apl-bar">
@@ -737,7 +833,7 @@ pub fn CertificatesConfirm(
             );
         }
         let c = beside.get()?;
-        let wide = look.organisers.get();
+        let wide = look.whose.get() == Whose::Organisers;
         Some(
             view! {
                 <Inspector>
@@ -748,6 +844,7 @@ pub fn CertificatesConfirm(
                         <h2 class="t-title" dir="auto">{c.now.name.clone()}</h2>
                         {person.what(&c)}
                         {person.paper(&c)}
+                        {person.members(&c)}
                         {person.given(&c, may_edit.get(), withdraws.get())}
                         <div class="apl-actions cc-first">{person.change_buttons(&c, may_edit.get())}{person.check_button(&c)}{person.pdf_button(&c)}</div>
                         {about(&c)}
@@ -771,10 +868,12 @@ pub fn CertificatesConfirm(
                 {move || state.with(|s| matches!(s, Load::Ready(_))).then(|| view! {
                     <div class="apl-actions">
                         {add_button(ButtonKind::Secondary)}
-                        {(!look.organisers.get()).then_some(all_buttons)}
+                        {make_teams}
+                        {(people.get()).then_some(all_buttons)}
                     </div>
                 })}
-                {move || (!look.organisers.get()).then_some(views)}
+                {kind_choice}
+                {move || (people.get()).then_some(views)}
                 {list}
                 {bar}
             </section>
