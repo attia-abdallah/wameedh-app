@@ -16,10 +16,22 @@ mkdirSync(out, { recursive: true });
 const python = process.platform === 'win32' ? 'python' : 'python3';
 const list = JSON.parse(execFileSync(python, [join(import.meta.dirname, 'addresses.py'), '--json'], { encoding: 'utf8' }));
 const jobs = [];
+// WAMEEDH_AS=fr, day or fr,day: the same addresses in French or in Frostlight instead, for the
+// look at each of them once per phase. Every text that is cut is named at the end.
+const as = (process.env.WAMEEDH_AS || '').split(',').filter(Boolean);
+const cut = [];
 for (const a of list)
   for (const s of a.states) {
     const h = (a.base + s).slice(1);
     if (filter && !h.match(filter)) continue;
+    if (as.length) {
+      for (const m of as) {
+        if (!a.mods.includes(m === 'day' ? 'day' : 'lang')) continue;
+        jobs.push([`${h}-${m}`, 1440, 900]);
+        if (a.mods.includes('phone')) jobs.push([`${h}-${m}-phone`, 393, 852]);
+      }
+      continue;
+    }
     jobs.push([h, 1440, 900]);
     // The main state in Arabic on PC too.
     if (a.mods.includes('lang') && s === a.states[0]) jobs.push([`${h}-ar`, 1440, 900]);
@@ -48,6 +60,19 @@ const STILL = `(() => { const at = new Date(2026, 11, 7, 10, 0, 0).getTime(); co
   window.WebSocket = class { addEventListener() {} send() {} close() {} };
   const s = document.createElement('style'); s.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';
   document.addEventListener('DOMContentLoaded', () => document.head.append(s)); })()`;
+
+// The texts that don't fit their place, and a page wider than the screen.
+const CUT = `(() => { const found = [];
+  if (document.documentElement.scrollWidth > innerWidth + 1) found.push('the page is wider than the screen');
+  for (const e of document.querySelectorAll('#app *')) {
+    const c = getComputedStyle(e), words = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join('').trim();
+    if (!words || c.visibility === 'hidden' || !e.clientWidth || e.clientWidth < 2) continue;
+    const wide = c.overflowX !== 'visible' && c.overflowX !== 'auto' && c.overflowX !== 'scroll' && e.scrollWidth > e.clientWidth + 1;
+    const tall = c.webkitLineClamp !== 'none' && e.scrollHeight > e.clientHeight + 1;
+    const out = e.closest('button,[role=tab]') && e.scrollWidth > e.clientWidth + 1;
+    if (wide || tall || out) found.push(words.slice(0, 60));
+  }
+  return [...new Set(found)]; })()`;
 
 // WAMEEDH_BROWSERS: fewer when the PC is short of memory.
 const edges = +process.env.WAMEEDH_BROWSERS || Math.max(1, Math.min(6, Math.floor(cpus().length / 2)));
@@ -89,6 +114,7 @@ async function browser(k) {
       same = now === shot ? same + 1 : 0; shot = now;
     }
     if (same < 2) failed.push(h);
+    if (as.length) for (const t of (await ask(CUT)) ?? []) cut.push(`${h}: ${t}`);
     if (shot) writeFileSync(join(out, `${h}.png`), Buffer.from(shot, 'base64'));
     } catch (e) {
       if (e.message !== 'frozen') throw e;
@@ -103,4 +129,5 @@ const total = jobs.length;
 await Promise.all(Array.from({ length: edges }, (_, k) => browser(k)));
 server.close();
 console.log(`${total} pictures in ${out}`, failed.length ? `not settled: ${failed.join(' ')}` : '', frozen.length ? `frozen (an endless loop): ${frozen.join(' ')}` : '');
+if (as.length) console.log(cut.length ? `cut:\n${cut.sort().join('\n')}` : 'nothing is cut');
 if (frozen.length) process.exitCode = 1;
