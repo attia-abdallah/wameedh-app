@@ -3588,6 +3588,7 @@ sch-now = Maintenant
 sch-next = Ensuite, de { $from } à { $to }
 sch-next-from = Ensuite, à partir de { $from }
 sch-rest = Plus rien aujourd’hui
+sch-at-club = { $name } au club à { $time }
 sch-dashed = En pointillé : tes propres créneaux.
 sch-until = { $name }, jusqu’au { $day }
 sch-not-yet = L’emploi du temps de { $name } n’est pas encore dans l’application

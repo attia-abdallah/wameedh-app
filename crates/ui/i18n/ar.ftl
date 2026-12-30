@@ -3364,6 +3364,7 @@ sch-now = الآن
 sch-next = التالي، من { $from } إلى { $to }
 sch-next-from = التالي، ابتداءً من { $from }
 sch-rest = لا شيء آخر اليوم
+sch-at-club = { $name } في النادي على { $time }
 sch-dashed = المتقطّع: أوقاتك الخاصة.
 sch-until = { $name }، حتى { $day }
 sch-not-yet = جدول { $name } ليس في التطبيق بعد

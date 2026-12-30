@@ -6,7 +6,7 @@ use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
-use wameedh_supa::schedule::{OutSubject, OwnTime, Piece, ScheduleWeek, State};
+use wameedh_supa::schedule::{ClubSession, OutSubject, OwnTime, Piece, ScheduleWeek, State};
 use wameedh_supa::timetables::{Class, Group, PeriodKind};
 use wasm_bindgen::JsCast;
 
@@ -168,6 +168,21 @@ fn now_and_next(today: &[Piece], now: i32) -> (Slot, Option<Slot>) {
         _ => free(end),
     });
     (first, next)
+}
+
+/// The sessions at the club take time like a class does, when they say until when.
+fn at_the_club(sessions: &[ClubSession]) -> impl Iterator<Item = Piece> + '_ {
+    sessions.iter().filter_map(|c| {
+        Some(Piece {
+            day: c.day,
+            from: c.from.clone(),
+            to: c.to.clone()?,
+            state: State::Class,
+            subject: Some(c.name.clone()),
+            room: c.room.clone(),
+            ..Piece::default()
+        })
+    })
 }
 
 /// The days shown: Saturday to Thursday, and Friday when something is on it or it is today.
@@ -1097,7 +1112,13 @@ pub fn Schedule(
             return None;
         }
         let lang = ui.lang.get();
-        let (first, next) = now_and_next(&today_pieces()?, minutes(&now.get()));
+        let club: Vec<ClubSession> = ready.with(|w| {
+            let its = w.iter().flat_map(|w| w.club.iter());
+            its.filter(|c| c.day == day_of(today)).cloned().collect()
+        });
+        let mut on = today_pieces()?;
+        on.extend(at_the_club(&club));
+        let (first, next) = now_and_next(&on, minutes(&now.get()));
         let part = |s: &Slot, is_next: bool| {
             let mut a = FluentArgs::new();
             a.set("from", clock(s.from));
@@ -1113,7 +1134,13 @@ pub fn Schedule(
             let (name, what) = match &s.piece {
                 Some(p) => (title(lang, p), line(lang, p)),
                 None => {
-                    let rest = if s.to.is_none() {
+                    let then = club.iter().find(|c| minutes(&c.from) >= s.from);
+                    let rest = if let Some(c) = then {
+                        let mut a = FluentArgs::new();
+                        a.set("name", c.name.clone());
+                        a.set("time", c.from.clone());
+                        t(lang, "sch-at-club", Some(&a))
+                    } else if s.to.is_none() {
                         t(lang, "sch-rest", None)
                     } else {
                         String::new()
@@ -1386,6 +1413,18 @@ pub fn sample(lang: Lang, state: &str) -> ScheduleWeek {
         class(4, 4, "09:40", "12:50", Some(Kind::Lab), format!("{lab} 2")),
         class(5, 5, "08:00", "09:30", None, "B07".into()),
     ];
+    w.club = vec![ClubSession {
+        day: 3,
+        from: "18:00".into(),
+        to: Some("20:00".into()),
+        name: match lang {
+            Lang::En => "Embedded Systems",
+            Lang::Fr => "Systèmes embarqués",
+            Lang::Ar => "الأنظمة المدمجة",
+        }
+        .into(),
+        room: Some("A103".into()),
+    }];
     w.times = vec![mine];
     if state == "removed" {
         w.pieces.remove(4);
@@ -1585,6 +1624,23 @@ mod tests {
         assert_eq!(saturday(d("2026-12-15")), d("2026-12-12"));
         assert_eq!(saturday(d("2026-12-12")), d("2026-12-12"));
         assert_eq!(day_of(d("2026-12-18")), 6);
+    }
+
+    #[test]
+    fn a_session_at_the_club_ends_the_free_time() {
+        let at = |to: Option<&str>| ClubSession {
+            from: "18:00".into(),
+            to: to.map(Into::into),
+            name: "Embedded Systems".into(),
+            ..ClubSession::default()
+        };
+        let next = |c: ClubSession| {
+            let mut day = vec![piece("13:00", "14:30", State::Class)];
+            day.extend(at_the_club(&[c]));
+            now_and_next(&day, minutes("14:00")).1.unwrap().to
+        };
+        assert_eq!(next(at(Some("20:00"))), Some(18 * 60));
+        assert_eq!(next(at(None)), None);
     }
 
     #[test]

@@ -3512,6 +3512,7 @@ sch-now = Now
 sch-next = Next, { $from } to { $to }
 sch-next-from = Next, from { $from }
 sch-rest = Nothing else today
+sch-at-club = { $name } at the club at { $time }
 sch-dashed = Dashed: your own times.
 sch-until = { $name }, until { $day }
 sch-not-yet = The timetable of { $name } isn’t in the app yet

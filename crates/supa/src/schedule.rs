@@ -36,12 +36,25 @@ pub struct ScheduleWeek {
     pub periods: Vec<WeekPeriod>,
     /// The days as they are, by day and time.
     pub pieces: Vec<Piece>,
+    /// My own sessions at the club that week; never in somebody else's.
+    pub club: Vec<ClubSession>,
     /// What the person wrote, whole, to change it.
     pub times: Vec<OwnTime>,
     /// The subjects of their group they don't take.
     pub out: Vec<OutSubject>,
     /// Those they take with another group.
     pub added: Vec<AddedSubject>,
+}
+
+/// A session of a workshop they are in.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ClubSession {
+    pub day: u8,
+    pub from: String,
+    pub to: Option<String>,
+    pub name: String,
+    pub room: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
