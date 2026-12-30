@@ -10,7 +10,7 @@ use wameedh_core::ErrorCode;
 
 use crate::Supa;
 use crate::auth::Session;
-use crate::certificates::Layout;
+use crate::certificates::{Design, Font, ForWorkshop, Layout};
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -54,6 +54,8 @@ pub struct Shown {
     pub role: String,
     pub design: Option<String>,
     pub layout: Option<Layout>,
+    /// In the list of all, which version its zones are, in their place.
+    pub drawn: Option<String>,
     pub president: Option<String>,
 }
 
@@ -98,6 +100,9 @@ pub struct Certificate {
     pub decided_by: Option<String>,
     /// By session; those nobody marked are not in it.
     pub attendance: HashMap<String, Attended>,
+    /// In the list of all: its workshop (none: no event), and whether the reader may change it.
+    pub workshop: Option<String>,
+    pub may_edit: bool,
 }
 
 impl Certificate {
@@ -164,6 +169,70 @@ impl Certificates {
             .filter(|c| c.of_organiser() && c.state != Standing::Withdrawn)
             .count()
     }
+}
+
+/// A workshop one can be made for.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Place {
+    pub id: String,
+    pub name: String,
+}
+
+/// Every certificate the reader may see (P4.10), and what a new one is made from.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct AllCertificates {
+    pub may_create: bool,
+    /// The app admin's alone.
+    pub may_withdraw: bool,
+    pub certificates: Vec<Certificate>,
+    pub workshops: Vec<Place>,
+    pub designs: Vec<Design>,
+    pub fonts: Vec<Font>,
+    pub president: Option<String>,
+}
+
+/// The one the editor has open (P4.03, P4.09).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct OneCertificate {
+    pub id: String,
+    pub code: String,
+    pub state: Standing,
+    pub own_layout: bool,
+    pub own_line: Option<String>,
+    pub now: Shown,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct OneEditor {
+    pub may_edit: bool,
+    /// None: for no event.
+    pub workshop: Option<ForWorkshop>,
+    /// The design it is on; none is the standard one.
+    pub design: Option<Design>,
+    pub certificate: OneCertificate,
+    /// Those it could have instead.
+    pub designs: Vec<Design>,
+    pub president: Option<String>,
+    pub fonts: Vec<Font>,
+}
+
+/// One made by hand, for a workshop or for no event (P4.10 Create).
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct MadeByHand {
+    pub workshop: Option<String>,
+    /// None: the standard one.
+    pub design: Option<String>,
+    /// Their account; without one, their name and what is known of them.
+    pub person: Option<String>,
+    pub name: String,
+    pub student_id: String,
+    pub email: String,
+    pub line: String,
+    pub reason: String,
 }
 
 /// Someone added by hand (P4.02 Add someone).
@@ -283,6 +352,63 @@ impl Supa {
             "add_certificate",
             json!({ "workshop": workshop, "role": new.role, "line": new.line, "reason": new.reason,
                     "person": new.person, "name": new.name, "student_id": new.student_id, "email": new.email }),
+        )
+        .await
+        .map(|_| ())
+    }
+
+    pub async fn all_certificates(&self, session: &Session) -> Result<AllCertificates, ErrorCode> {
+        let v = self.rpc(session, "all_certificates", json!({})).await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// Answers its id.
+    pub async fn create_certificate(
+        &self,
+        session: &Session,
+        new: &MadeByHand,
+    ) -> Result<String, ErrorCode> {
+        let v = self
+            .rpc(
+                session,
+                "create_certificate",
+                json!({ "line": new.line, "reason": new.reason, "workshop": new.workshop, "design": new.design,
+                        "person": new.person, "name": new.name, "student_id": new.student_id, "email": new.email }),
+            )
+            .await?;
+        v.as_str().map(str::to_string).ok_or(ErrorCode::D500)
+    }
+
+    pub async fn certificate_one(
+        &self,
+        session: &Session,
+        certificate: &str,
+    ) -> Result<OneEditor, ErrorCode> {
+        let v = self
+            .rpc(
+                session,
+                "certificate_one",
+                json!({ "certificate": certificate }),
+            )
+            .await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// Its name, its line, and its zones with the design they are on. Without zones it follows
+    /// its workshop's design.
+    pub async fn save_certificate(
+        &self,
+        session: &Session,
+        certificate: &str,
+        name: &str,
+        line: Option<&str>,
+        zones: Option<(Option<&str>, &Layout)>,
+    ) -> Result<(), ErrorCode> {
+        self.rpc(
+            session,
+            "save_certificate",
+            json!({ "certificate": certificate, "name": name, "line": line,
+                    "design": zones.and_then(|z| z.0), "layout": zones.map(|z| z.1) }),
         )
         .await
         .map(|_| ())

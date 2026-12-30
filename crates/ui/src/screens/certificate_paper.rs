@@ -19,7 +19,7 @@ pub type Pictures = RwSignal<HashMap<String, Load<String>>>;
 
 /// On the standard page, with nothing of its own but its words.
 pub fn drawn_here(now: &Shown) -> bool {
-    now.design.is_none() && now.layout.is_none()
+    now.design.is_none() && now.layout.is_none() && now.drawn.is_none()
 }
 
 /// Another version of a certificate is another picture.

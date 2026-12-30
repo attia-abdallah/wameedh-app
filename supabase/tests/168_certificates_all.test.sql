@@ -1,7 +1,7 @@
 -- pgTAP tests for the list of all certificates, one made by hand and one edited alone (P4.03, P4.09, P4.10).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(29);
+select plan(40);
 
 -- 1 has the power for the whole club, 2 for one workshop, 3 only looks at everything, 4 has nothing, 5 gets one.
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
@@ -67,6 +67,33 @@ select isnt(pg_temp.c('Team Ohm'), null, 'which it does');
 select throws_ok($$select public.certificate_one(current_setting('t.other')::uuid)$$, '42501', null, 'and opens no other');
 select pg_temp.me(5);
 select is(public.my_certificates() #>> '{0,now,line}', 'placed second at the Challenge', 'its person has it');
+
+-- Zones of its own on the standard page: all of them, its mark and its rule too.
+select pg_temp.me(1);
+create function pg_temp.standard() returns jsonb language sql as $$ select '{"zones": [
+  {"id": "mark", "kind": "mark", "x": 64, "y": 56, "w": 131.4, "h": 200, "colour": "#0B1422"},
+  {"id": "name", "kind": "name", "inset": 0, "x": 260, "y": 150, "w": 540, "h": 106, "size": 40, "long": "shrink"},
+  {"id": "line", "kind": "text", "inset": 0, "x": 260, "y": 219, "w": 540, "h": 64, "follows": true, "runs": [{"text": "won"}]},
+  {"id": "rule", "kind": "rule", "x": 260, "y": 360, "w": 200, "h": 1, "colour": "#DCE1E8"}]}'::jsonb $$;
+select is(pg_temp.c('Team Ohm') ->> 'own_layout', 'false', 'it follows the workshop''s design at first');
+select lives_ok($$select public.save_certificate((pg_temp.c('Team Ohm') ->> 'id')::uuid, 'Team Ohm', 'won', layout => pg_temp.standard())$$,
+  'a standard one takes zones of its own');
+select is(pg_temp.c('Team Ohm') ->> 'own_layout', 'true', 'and the list says so');
+select ok(pg_temp.c('Team Ohm') #>> '{now,drawn}' is not null and pg_temp.c('Team Ohm') #> '{now,layout}' is null, 'without carrying its zones');
+select is(public.certificate_one((pg_temp.c('Team Ohm') ->> 'id')::uuid) #> '{certificate,now,layout}', pg_temp.standard(), 'its own page does');
+select throws_ok($$select public.save_certificate((pg_temp.c('Team Ohm') ->> 'id')::uuid, 'Team Ohm',
+  layout => jsonb_set(pg_temp.standard(), '{zones,1,inset}', '"a"'))$$, '22023', null, 'a space inside that is no number');
+select throws_ok($$select public.save_certificate((pg_temp.c('Team Ohm') ->> 'id')::uuid, 'Team Ohm',
+  layout => jsonb_set(pg_temp.standard(), '{zones,1,h}', '1'))$$, '22023', null, 'only the rule is that thin');
+select is(pg_temp.c('Guest 5') -> 'changed', null, 'one given and left alone is the one they have');
+select public.save_certificate((pg_temp.c('Guest 5') ->> 'id')::uuid, 'Guest Five', 'placed second');
+select is(pg_temp.c('Guest Five') -> 'changed', 'true'::jsonb, 'after a fix they still have the one before');
+
+-- Who may change which row.
+select pg_temp.me(3);
+select is(pg_temp.c('Team Ohm') -> 'may_edit', 'false'::jsonb, 'looking changes nothing');
+select pg_temp.me(2);
+select is(pg_temp.c('Team Ohm') -> 'may_edit', 'true'::jsonb, 'the workshop''s own power does');
 reset role;
 select is((select array[public.certificate_part(pg_temp.p(2), 'design', '00000000-0000-7000-8000-0000000168d1') is not null,
                         public.certificate_part(pg_temp.p(4), 'design', '00000000-0000-7000-8000-0000000168d1') is not null]),
