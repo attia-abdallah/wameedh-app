@@ -82,7 +82,11 @@ pub fn FeedbackForm(
                     a.set("code", code);
                     message("form-message-error", Icon::Alert, t(ui.lang.get(), "ff-unsent", Some(&a)))
                 })}
-                <ApplyQuestions questions=questions.get_value() answers=look.answers />
+                {move || {
+                    // Cleared for another certificate: the fields are drawn again, empty.
+                    look.answers.round.track();
+                    view! { <ApplyQuestions questions=questions.get_value() answers=look.answers /> }
+                }}
                 <div class=if phone { "ct-form-bar ff-bar" } else { "apl-actions ff-actions" }>{buttons}</div>
             </div>
         </div>
