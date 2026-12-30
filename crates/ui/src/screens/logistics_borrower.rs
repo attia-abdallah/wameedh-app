@@ -20,7 +20,7 @@ use crate::app::Ui;
 use crate::controls::{
     Button, ButtonKind, IconButton, ListCard, ListRow, RowEnd, SkeletonCard, SkeletonRow, TextField,
 };
-use crate::i18n::t;
+use crate::i18n::{Sentences, t};
 use crate::icons::Icon;
 use crate::pdf;
 use crate::screens::media::Thumbs;
@@ -257,7 +257,7 @@ fn read_out(r: &pdf::Receipt) -> String {
         .chain(facts)
         .chain(items)
         .collect::<Vec<_>>()
-        .join(". ")
+        .sentences()
 }
 
 /// The pages drawn: the pictures themselves, and an address for each to show it.

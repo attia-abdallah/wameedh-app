@@ -14,7 +14,7 @@ use crate::app::Ui;
 use crate::controls::{
     Button, ButtonKind, ListCard, ListRow, RowEnd, SectionHeader, SkeletonRow, StateBlock,
 };
-use crate::i18n::t;
+use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
 use crate::screens::shell::Tool;
 use crate::shared::load::Load;
@@ -57,7 +57,7 @@ pub fn coming_line(lang: Lang, today: &str, c: &Coming) -> String {
     if at.is_empty() {
         count
     } else {
-        format!("{at}. {count}")
+        [at, count].sentences()
     }
 }
 

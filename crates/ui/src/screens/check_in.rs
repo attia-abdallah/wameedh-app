@@ -186,7 +186,7 @@ pub fn CheckIn(
     let menu = move || {
         (!phone).then(|| {
             view! {
-                <span class="menu-anchor">
+                <span class="menu-anchor wo-more hand-more">
                     <IconButton icon=Icon::More label=tr("dr-options") on_click=Callback::new(move |_| more.update(|m| *m = !*m)) />
                     <ChoiceMenu title=tr("dr-options") value=RwSignal::new(String::new()) open=more
                         phone=Signal::stored(false) options=options on_pick=pick />

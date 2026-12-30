@@ -12,7 +12,7 @@ use wameedh_supa::results::{FirstSession, Message, Results};
 
 use crate::app::Ui;
 use crate::controls::{Button, ButtonKind, ListCard, Sheet, SkeletonRow, StateBlock};
-use crate::i18n::t;
+use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
 use crate::screens::application_status::ordinal;
 use crate::screens::contacts::{not_loaded, offline_line};
@@ -95,7 +95,7 @@ pub fn line(lang: Lang, a: &Answers, s: &Asked) -> String {
     if counts.is_empty() {
         head
     } else {
-        format!("{head}. {counts}")
+        [head, counts].sentences()
     }
 }
 

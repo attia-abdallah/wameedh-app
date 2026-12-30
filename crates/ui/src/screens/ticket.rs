@@ -13,7 +13,7 @@ use crate::controls::{
     Button, ButtonKind, Checkbox, ChoiceMenu, IconButton, ListCard, ListRow, RichRead, RowEnd,
     Sheet, SkeletonCard, SkeletonRow, StateBlock,
 };
-use crate::i18n::t;
+use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
 use crate::screens::contact_form::{Picker, ShareSheet};
 use crate::screens::contacts::{Avatar, comma, not_loaded, whole};
@@ -299,7 +299,7 @@ fn entry(lang: Lang, me: &str, e: Entry, today: Day, acts: Acts) -> AnyView {
             ("status", _) => Icon::Clock,
             _ => Icon::Me,
         };
-        let line = format!("{}. {}", event(lang, me, &e), stamp(lang, &e, today));
+        let line = [event(lang, me, &e), stamp(lang, &e, today)].sentences();
         return view! { <li class="tkt-event t-caption"><IconView icon=icon size=14 /><span><bdi>{line}</bdi></span></li> }
             .into_any();
     }

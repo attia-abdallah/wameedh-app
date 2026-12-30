@@ -325,6 +325,9 @@ Not like the drawing, tell me if you mind: a batch is the year of the student ID
 18. In Arabic: People, a person, send a notification, and type in English: the text goes from left to right. An Arabic paragraph still goes from right to left. The same in a session's text and a ticket.
 19. In Arabic on the phone: a session's end time: the date is written whole.
 20. On the PC: a ticket that comes from someone outside: their email is on one line.
+21. In French on the PC: a session, check in by hand, the three dots: "Scanner avec la caméra de cet ordinateur" is whole, and the menu opens towards the page, as in Figma.
+22. In French on the PC: Logistique, add an item, category "Microcontrôleurs": the name is whole.
+23. In French: Gestion des ateliers, Tickets pour toi: one full stop after a date ("4 déc. Commence"), not two. The same in the Inbox, tickets, a workshop's sessions, sent emails and a loan's receipt.
 
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.

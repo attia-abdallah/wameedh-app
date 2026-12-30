@@ -15,7 +15,7 @@ use crate::app::Ui;
 use crate::controls::{
     Button, ButtonKind, IconButton, ListCard, ListRow, RowEnd, SearchField, SkeletonRow, StateBlock,
 };
-use crate::i18n::t;
+use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
 use crate::screens::people::Filter;
 
@@ -216,7 +216,7 @@ fn line(lang: Lang, w: &FoundWorkshop) -> String {
     if at.is_empty() {
         status
     } else {
-        format!("{at}. {status}")
+        [at, status].sentences()
     }
 }
 

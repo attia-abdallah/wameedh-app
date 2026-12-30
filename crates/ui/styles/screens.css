@@ -1404,6 +1404,9 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .we-bar-phone .we-bar-buttons > * { flex: 1; }
 /* The more menu opens under its button, from the end (830:696). */
 .wo-more .menu { inset-inline: auto 0; }
+/* Check in by hand: actions, never ticked, and the French one is long. */
+.hand-more .menu { max-inline-size: 360px; }
+.hand-more .menu-row .icon { display: none; }
 /* The same button at the end of a workshop's row (935:99873): the row opens the workshop
    under it. The menu hangs out of the card. */
 .list-card:has(.wo-row) { overflow: visible; }
@@ -2431,6 +2434,8 @@ button.lg-line:active { background: var(--raised); }
 .lg-form-why, .sheet-content .lg-form-why { color: var(--ink); }
 .lg-form-file { max-inline-size: 240px; overflow-wrap: anywhere; }
 .lg-form-row { display: grid; grid-template-columns: 180fr 150fr 108fr; align-items: start; gap: var(--space-8); }
+/* "Microcontrôleurs" whole. */
+:lang(fr) .lg-form-row { grid-template-columns: 200fr 134fr 104fr; }
 .lg-form-row > * { min-inline-size: 0; }
 .lg-f-code input, .lg-cat-code input { font-family: var(--f-code); font-weight: 500; }
 [lang="ar"] .lg-f-code input, [lang="ar"] .lg-cat-code input { font-family: var(--f-code-ar); }
@@ -2472,7 +2477,7 @@ button.lg-line:active { background: var(--raised); }
 .lg-f-new { grid-column: 1 / -1; display: flex; flex-direction: column; gap: var(--space-12); margin-block-start: var(--space-8); }
 .lg-phone .lg-f-new { margin-block-start: 0; }
 .lg-f-new-buttons { display: flex; gap: var(--space-8); }
-.lg-phone .lg-form-row { grid-template-columns: 1fr 120px; row-gap: var(--space-16); }
+:is(.lg-phone, :lang(fr) .lg-phone) .lg-form-row { grid-template-columns: 1fr 120px; row-gap: var(--space-16); }
 .lg-phone .lg-f-code { grid-column: 1 / -1; }
 
 /* P9.08 Categories (339:43930): the letters, the name, how many items, what can be done. */

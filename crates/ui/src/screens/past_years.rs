@@ -18,7 +18,7 @@ use crate::controls::{
     Button, ButtonKind, Checkbox, IconButton, ListCard, ListRow, RowEnd, Select, SelectOption,
     Sheet, SkeletonRow, StateBlock, TextField,
 };
-use crate::i18n::t;
+use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
 use crate::pdf;
 use crate::screens::people::{first_title, title_name};
@@ -403,7 +403,7 @@ pub fn PastYears(
                         .into_iter()
                         .map(|(s, line)| {
                             let account = t(lang, if s.has_account { "past-has-account" } else { "past-no-account" }, None);
-                            let caption = format!("{line}. {account}");
+                            let caption = [line.to_string(), account].sentences();
                             let e = Editing { full_name: s.full_name.clone(), person: s.person.clone(), existing: Some(s.clone()) };
                             view! {
                                 <ListRow title=s.full_name.clone() caption=Signal::stored(caption) end=RowEnd::Chevron

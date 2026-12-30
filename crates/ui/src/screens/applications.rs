@@ -17,7 +17,7 @@ use crate::controls::{
     Button, ButtonKind, Checkbox, IconButton, ListCard, Sheet, SkeletonCard, SkeletonRow,
     StateBlock, Switch, TextArea,
 };
-use crate::i18n::t;
+use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
 use crate::screens::application_add::{AddForm, AddSheet, Added};
 use crate::screens::application_status::moment;
@@ -1020,7 +1020,7 @@ pub fn Applications(
         (p.status != Standing::Sent).then(|| {
             let now = standing_name(lang, p.status);
             let key = if p.told { "apl-told" } else { "apl-not-told" };
-            view! { <p class="apl-sub t-body">{format!("{now}. {}", t(lang, key, None))}</p> }
+            view! { <p class="apl-sub t-body">{[now, t(lang, key, None)].sentences()}</p> }
         })
     };
     let one_over = move |p: &Applicant| {

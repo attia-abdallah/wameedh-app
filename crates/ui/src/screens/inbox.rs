@@ -11,7 +11,7 @@ use wameedh_words::note::{Said, args, comma, plain, said, short};
 
 use crate::app::Ui;
 use crate::controls::{Button, ButtonKind, IconButton, SkeletonRow, StateBlock};
-use crate::i18n::t;
+use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
 use crate::screens::contacts::{capital, not_loaded};
 use crate::screens::notify::{NoteView, Pieces};
@@ -277,9 +277,9 @@ pub fn InboxScreen(
                         let line = match s.from {
                             Some(who) if s.warning => {
                                 let w = t(lang, "note-from-warning", Some(&args([("name", who)])));
-                                format!("{at}. {w}")
+                                [at, w].sentences()
                             }
-                            Some(who) => format!("{at}. {}", from_line(lang, who)),
+                            Some(who) => [at, from_line(lang, who)].sentences(),
                             None => at,
                         };
                         view! {

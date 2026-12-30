@@ -150,6 +150,12 @@ const CUTSTART = `(() => { const found = []; const words = document.createTreeWa
   }
   return [...new Set(found)]; })()`;
 
+// One full stop, even after a French day that has its own ("4 déc."). Three dots are left alone.
+const STOPS = `(() => { const found = [];
+  for (const e of [document.querySelector('#app'), ...document.querySelectorAll('dialog[open]')]) for (const line of (e?.innerText ?? '').split('\\n'))
+    if (/(^|[^.])[.][\\u2066-\\u2069]*[.](?![\\u2066-\\u2069]*[.])/.test(line)) found.push('two full stops: ' + line.trim().slice(0, 70));
+  return [...new Set(found)]; })()`;
+
 // In a low window a page scrolls; its buttons and cards are never crushed to fit.
 const CRUSHED = `(() => { const found = [];
   for (const e of document.querySelectorAll('#app .btn, #app .list-card, #app .field-box')) {
@@ -205,6 +211,7 @@ async function browser(k) {
     for (const t of (await ask(OVERBAR)) ?? []) covered.push(`${h}: ${t}`);
     for (const t of (await ask(WRONGEND)) ?? []) covered.push(`${h}: ${t}`);
     for (const t of (await ask(SQUEEZED)) ?? []) covered.push(`${h}: ${t}`);
+    for (const t of (await ask(STOPS)) ?? []) covered.push(`${h}: ${t}`);
     for (const t of (await ask(CUTSTART)) ?? []) covered.push(`${h}: ${t}`);
     if (shot) writeFileSync(join(out, `${h}.png`), Buffer.from(shot, 'base64'));
     if (width > 800) {

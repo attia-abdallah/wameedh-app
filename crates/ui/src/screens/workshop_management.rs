@@ -129,7 +129,7 @@ pub fn ticket_line(lang: Lang, k: &MyTicket) -> String {
         Some(s) => {
             let mut x = FluentArgs::new();
             x.set("day", day(s));
-            format!("{asked}. {}", t(lang, "wm-starts", Some(&x)))
+            [asked, t(lang, "wm-starts", Some(&x))].sentences()
         }
         None => asked,
     }

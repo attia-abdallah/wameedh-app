@@ -449,7 +449,7 @@ pub fn EmailPage(
                             let caption: Vec<String> =
                                 [Some(sent_line(lang, &e)), left(lang, &e)].into_iter().flatten().collect();
                             view! {
-                                <ListRow title=e.subject.clone() caption=caption.join(". ") end=RowEnd::Chevron
+                                <ListRow title=e.subject.clone() caption=caption.sentences() end=RowEnd::Chevron
                                     on_click=Callback::new(move |()| { shown.set(Some(e.clone())); opened.set(true); }) />
                             }
                         }).collect_view()}
