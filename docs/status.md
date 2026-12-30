@@ -8,6 +8,15 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 **Keep going without abdallah** (abdallah, 30 Dec: "keep building and testing and pushing and updating continusely"): one item after the other, each up to live, until only two things are left, which need them: the ideas and questions in `docs/for-abdallah.md`, and phase 6. Every rule and check stays.
 **How to go on:** never stop just to wait for GitHub or a release (`CLAUDE.md`, "How the work goes", 2; handbook, "While something runs").
 
+**Everything left before that point, in order** (30 Dec, the screen map against the ledger; `CLAUDE.md`'s order: finish 4, then 7, 3, 8, then what is left of 2 and 9):
+1. The certificate reveal (P4.05), below.
+2. What the check page shows (P4.08), a certificate for a whole team, the parts written in Create, the four powers.
+3. Feedback (P4.11, P4.12) and its form before the reveal.
+4. Meetings (P7.14; its database is in `docs/drafts/`), then what tickets left out.
+5. Phase 8: badges and stars (P8.01), inactive and active again (P8.02, P8.03), the reliability record (P8.04), the year recap (P8.05, P8.06, P8.09, P8.11), Alumni's page (P8.08).
+6. Telegram: linking (P2.16) and groups (P2.21); the notifications' Android side (P2.15).
+7. The additions still to draw in Figma, French and Frostlight once per phase.
+
 **0. The real database updates itself** after each release since 30 Dec (abdallah's yes; handbook, "Database updates"). Nothing to do by hand any more; go-live prints its one line.
 
 **1. abdallah tests** what went live on 29 and 30 Dec: tickets, a workshop's tasks and the learning space. Their remarks first. Only `main` is left, on GitHub and on this PC.
