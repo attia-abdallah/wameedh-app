@@ -554,7 +554,7 @@ pub fn FeedbackAnswers(
     let no_rows = Memo::new(move |_| rows.with(Vec::is_empty));
     let export_button = move || {
         view! {
-            <Button label=tr("cc-export") kind=ButtonKind::Quiet disabled=no_rows
+            <Button label=tr("cc-export") kind=if phone { ButtonKind::Secondary } else { ButtonKind::Quiet } disabled=no_rows
                 on_click=Callback::new(move |()| export.start(String::new())) />
         }
     };

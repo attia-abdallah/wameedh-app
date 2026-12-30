@@ -3613,6 +3613,7 @@ a.row { color: inherit; text-decoration: none; }
 
 /* Feedback before the certificate (P4.11 640:99302, 640:99582; phone 654:4048). */
 .fd > .pq-rows { gap: var(--space-16); }
+.wb.fd:not(.wb-phone) > .qe-rule { padding-inline: var(--space-16); }
 .fbk-search { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) var(--space-16); }
 .fbk-search .search { flex: 1; min-inline-size: 0; }
 .fbk-search > .t-label { flex: none; color: var(--ink); }
@@ -3651,12 +3652,18 @@ a.row { color: inherit; text-decoration: none; }
 .fa-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-8); padding-block-end: var(--space-8); }
 .fa-top span { flex: none; color: var(--copy); }
 .fa.ct-phone .fa-one { gap: var(--space-16); padding-block-end: 96px; }
+.fa.ct-phone .fa-head { gap: var(--space-12); }
+.fa .ct-page h3 { margin: 0; }
+/* An answer that is only a number has no side of its own: it goes with the page's. */
+[dir="rtl"] .fa-said p { text-align: right; }
 
 /* The form before the reveal (P4.05 316:192590; PC 316:192741: 560 wide, in the middle). */
 .ff h1, .ff-intro { margin: 0; }
 .ff-intro { color: var(--copy); }
 .ff .ct-page { display: flex; flex-direction: column; gap: var(--space-16); }
 .ff .af-questions { gap: var(--space-16); }
+.ff .field-area { min-block-size: 48px; align-items: center; background: var(--raised); }
+.ff .field-area textarea { min-block-size: 24px; }
 .ff.pc-main { display: flex; overflow-y: auto; }
 .ff.pc-main .ct-page { inline-size: min(560px, 100% - 2 * var(--space-32)); margin: auto; padding: var(--space-32) 0; }
 .ff-actions { justify-content: flex-end; }
