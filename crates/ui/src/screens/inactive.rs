@@ -455,16 +455,19 @@ pub fn InactivePage(
                 view! { <p class="ina-lead t-body">{tr("ina-again-lead")}</p> }.into_any()
             });
         }
+        let after_how_long = move || {
+            let months = all.with(|a| a.as_ref().map_or(6, |a| a.months));
+            t(ui.lang.get(), &format!("ina-rule-{months}"), None)
+        };
         if phone {
-            return None;
+            // While choosing, the list has the room (300:37526).
+            return (look.picked.with(Vec::is_empty) && !inactive.with(Vec::is_empty))
+                .then(|| view! { <p class="ina-lead t-caption">{after_how_long}</p> }.into_any());
         }
         Some(
             view! {
                 <div class="ina-rule">
-                    <p class="ina-lead t-body">{move || {
-                        let months = all.with(|a| a.as_ref().map_or(6, |a| a.months));
-                        t(ui.lang.get(), &format!("ina-rule-{months}"), None)
-                    }}</p>
+                    <p class="ina-lead t-body">{after_how_long}</p>
                     <Select label=tr("ina-after") options=after value=look.after on_pick=acts.after
                         disabled=Signal::derive(move || stopped.get() || !may.get()) />
                 </div>
@@ -506,7 +509,7 @@ pub fn InactivePage(
     });
     let remove = move || {
         view! {
-            <Button label=tr("ina-remove") kind=if phone { ButtonKind::Primary } else { ButtonKind::Secondary }
+            <Button label=tr("ina-remove") kind=if phone { ButtonKind::Destructive } else { ButtonKind::Secondary }
                 disabled=stopped on_click=Callback::new(move |()| all.with_untracked(|a| if let Some(a) = a { look.remove(a) })) />
         }
     };
@@ -600,12 +603,16 @@ pub fn InactivePage(
         </Sheet>
         <Sheet open=look.giving title=give_title form=true wide=true
             actions=Box::new(move || view! {
-                <Button label=tr("ina-not-now") kind=ButtonKind::Quiet on_click=Callback::new(move |()| look.giving.set(false)) />
-                <Button label=tr("ina-give-do") busy=look.busy
-                    disabled=Signal::derive(move || offline.get() || look.given().is_empty()) on_click=acts.give />
+                <span class="ct-add-cancel">
+                    <Button label=tr("ina-not-now") kind=ButtonKind::Quiet on_click=Callback::new(move |()| look.giving.set(false)) />
+                </span>
+                <div class="ct-wide-action ct-add-go">
+                    <Button label=tr("ina-give-do") busy=look.busy
+                        disabled=Signal::derive(move || offline.get() || look.given().is_empty()) on_click=acts.give />
+                </div>
             }.into_any())>
             {coming}
-            <p class="ina-note t-caption">{tr("ina-powers-too")}</p>
+            <Show when=move || !phone><p class="ina-note t-caption">{tr("ina-powers-too")}</p></Show>
         </Sheet>
     };
 
@@ -638,7 +645,7 @@ pub fn InactivePage(
         };
         t(ui.lang.get(), key, None)
     };
-    let choose = view! { <ChoiceGroup label=tr("ina-title") options=tabs value=look.tab /> };
+    let choose = view! { <div class="choice-bare"><ChoiceGroup label=tr("ina-title") options=tabs value=look.tab /></div> };
     let page = view! {
         {choose}
         {offline_note}

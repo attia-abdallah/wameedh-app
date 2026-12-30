@@ -4961,10 +4961,10 @@ ina-never-checked = Never checked in
 ina-task = Last task { $day }
 ina-no-task = No task done
 ina-remove = Remove their titles
-ina-remove-one = Remove titles from { $name }?
+ina-remove-one = Remove { $name }’s titles?
 ina-remove-n = { $n ->
-    [one] Remove titles from 1 person?
-   *[other] Remove titles from { $n } people?
+    [one] Remove the titles of 1 person?
+   *[other] Remove the titles of { $n } people?
 }
 ina-remove-body = Their powers go with the titles. Certificates, stars and history stay. They can get them back from Active again.
 ina-then = After: { $titles }
