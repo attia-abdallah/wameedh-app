@@ -2559,6 +2559,8 @@ button.lg-line:active { background: var(--raised); }
 .apl-tools { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); }
 .apl-selection { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-16); }
 .apl-selected { align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
+:lang(fr) .apl-selected { white-space: nowrap; }
+:lang(fr) .apl-selected .btn { padding-inline: 12px; }
 .apl-selection > .form-message { align-self: stretch; }
 .apl-actions { display: flex; flex-wrap: wrap; gap: var(--space-8); }
 .apl-pane { gap: var(--space-16); }
@@ -2607,6 +2609,7 @@ button.lg-line:active { background: var(--raised); }
 .apl-more:not(.apl-more-phone) > .field { flex-direction: row; align-items: center; gap: var(--space-16); }
 .apl-more:not(.apl-more-phone) .field-label { color: var(--copy); white-space: nowrap; }
 .apl-more:not(.apl-more-phone) .menu-anchor { inline-size: 280px; }
+:lang(fr) .apl-more:not(.apl-more-phone) .menu-anchor { inline-size: 320px; }
 .apl-more-phone { flex-direction: column; align-items: stretch; }
 .apl-more-phone > .btn { align-self: flex-start; }
 .apl-cond-phone { display: flex; flex-direction: column; align-items: stretch; padding: var(--space-12); border: 1px solid var(--hairline); border-radius: var(--radius-card); background: var(--surface); }
