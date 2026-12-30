@@ -303,6 +303,12 @@ Not like the drawing, tell me if you mind: a batch is the year of the student ID
 1. On the PC, Ctrl+K, type "Alumni": "We're working on it", with the trace routed half way. Go back returns.
 2. A row for it in Club comes when Club's own page is built (phase 6). To decide then: a ready title "Alumni" beside Member, given when somebody graduates?
 
+**15. Small corrections** (tickets, sessions, meetings, French)
+1. Tasks, a new ticket, with the window made low: the form scrolls and nothing in it is squashed.
+2. A workshop in Workshop management, Sessions and rooms, a session: Date, Start, End and Last day on one line on the PC, two by two in Arabic.
+3. Settings, French, then a meeting: its buttons share the width, and the cross no longer lies on a message.
+4. Still in French: Timetables, a group, ⋯: "Supprimer l’emploi du temps" is whole.
+
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.
 

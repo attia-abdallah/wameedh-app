@@ -483,6 +483,8 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P3.04 A task's editor | add people | phone, pc | 1322:165589, AR 1322:165705 / 1322:165821, AR 1322:165945 | yes | `#wtasks-addpeople`; drawn on 30 Dec from the app, with the text toolbar over Instructions (122 frames, P3.06's job too) and a cross on the GitHub link |
 | P3.06 My group | a group's tasks, people and sign-off | phone, pc | 1322:164993, AR 1322:165083 / 1322:165173, AR 1322:165381 | yes | 29 Dec: `#learn-mentorgroup`; compared side by side, English every state, Arabic main and sheets |
 | P3.07 Session | full, before it starts, loading, error, offline; formatted text | phone, pc | 99:2356 / 1238:65035, 1238:65161 | yes | 29 Dec: `#learn-session`, `-sessionempty`, `-sessionloading`, `-sessionerror`, `-sessionoffline`, `#rt-read`; compared side by side, English every state, Arabic main and sheets |
+| P3.01 to P3.07 | French, once for the phase | phone, pc | the French frames | yes | 30 Dec: every address of the phase in French, PC and phone: the job's title keeps its room beside its buttons |
+| P3.01 to P3.07 | Frostlight, once for the phase | phone, pc | the Frostlight frames | yes | 30 Dec: every address photographed, PC and phone; learning space, hand-ins and tasks looked at: nothing to fix |
 | P1.15 Session editor | typing a room | pc | 759:4689 | yes | 16 Dec: `#wse-room` |
 | P1.16 Date and time | clock, end with start faint | phone, pc | 756:203 / 861:95964 | yes | 16 Dec: `#wdt-full`; PC drawn 22 Dec |
 | P1.17 Group editor | same times / own times | pc | 758:868 | yes | 16 Dec: `#ws-group`, `#ws-groupown`; instructor per group waits for P2.13 |
@@ -886,6 +888,8 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P7.14 Meetings | new, its people, place missing, not sent | phone, pc | 407:50306, 407:50396, 408:84989, 408:84947 | yes | 30 Dec, compared: `#meetings-formfilled`, `-formpeople`, `-formfound`, `-formnoplace`, `-formnotsent`, `-formedit`. Chosen people have a cross that takes them off, not an arrow |
 | P7.14 Meetings | report, who came, saved, who can see it | phone, pc | 408:84604, 408:84673, 408:84727, 408:84782 | yes | 30 Dec, compared: `#meetings-report`, `-came`, `-saved`, `-see`, `-reportempty`, `-reportnotsaved` |
 | P7.14 Meetings | the invitation in Inbox | phone | 407:50456 | yes | 30 Dec, compared: the note's kind `meeting`: invited, moved, added, cancelled |
+| P7.01 to P7.14 | French, once for the phase | phone, pc | the French frames | yes | 30 Dec: every address of the phase in French, PC and phone: the timetable's ⋯ menu grows to its longest line (320 at most), the group sheet's button says Supprimer, two answers of the profile questions shortened, the meeting's buttons share the width |
+| P7.01 to P7.14 | Frostlight, once for the phase | phone, pc | the Frostlight frames | yes | 30 Dec: every address photographed, PC and phone; meetings, tasks and tickets looked at: nothing to fix |
 
 ## Phase 8 (Figma page 7:92)
 

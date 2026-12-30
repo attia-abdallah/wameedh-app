@@ -16,7 +16,8 @@ follow() {
   if [ -z "$(git -C "$top" status --porcelain)" ] && git -C "$top" merge -q --ff-only origin/main; then echo "the main folder is on it too"
   else echo "the main folder was NOT moved to it: look at git -C \"$top\" status"; fi
 }
-# The updates of the real database for this commit: one line, or what stopped, or the click it waits for.
+# The updates of the real database for this commit: one line, or what stopped. GitHub says "waiting"
+# for a moment while a job of the environment "database" starts: that is not an end (30 Dec).
 database() {
   local r id
   for _ in $(seq 60); do
@@ -25,7 +26,6 @@ database() {
     case "$r" in
       "completed success"*) gh run view -R $R "$id" --log | grep -oE 'RESULT: .*' | tail -1; return 0;;
       completed*) echo "the database job stopped: https://github.com/$R/actions/runs/$id"; why "$r"; return 1;;
-      waiting*) echo "an update could lose data and waits for abdallah's click: https://github.com/$R/actions/runs/$id"; return 1;;
     esac
     sleep 20
   done

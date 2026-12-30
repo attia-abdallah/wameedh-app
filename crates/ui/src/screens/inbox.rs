@@ -360,7 +360,7 @@ pub fn sample(lang: Lang, kinds: bool) -> Inbox {
             "2026-11-28",
             "10:00",
             json!({
-            "title": pick("Your certificate for Arduino first steps", "Ton certificat de Premiers pas avec Arduino", "شهادتك في الخطوات الأولى مع Arduino"),
+            "name": pick("Arduino first steps", "Premiers pas avec Arduino", "الخطوات الأولى مع Arduino"),
             "body": "W-2026-0142" }),
         ),
         note(

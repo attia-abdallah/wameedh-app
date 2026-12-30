@@ -584,12 +584,12 @@ input.field-input, textarea.field-input { unicode-bidi: plaintext; }
 .menu-away { position: fixed; inset: 0; z-index: 40; touch-action: none; }
 .menu {
   position: absolute; inset-block-start: calc(100% + var(--space-8)); inset-inline-start: 0; z-index: 41;
-  display: flex; flex-direction: column; inline-size: 220px; max-block-size: 328px; overflow-y: auto;
+  display: flex; flex-direction: column; inline-size: max-content; min-inline-size: 220px; max-inline-size: 320px; max-block-size: 328px; overflow-y: auto;
   overscroll-behavior: contain; color: var(--ink);
   padding: var(--space-4); background: var(--raised); border: 1px solid var(--hairline); border-radius: var(--radius-control);
   animation: wameedh-menu-in var(--t-ui) both;
 }
-.menu-wide { inline-size: 100%; }
+.menu-wide { inline-size: 100%; min-inline-size: 0; max-inline-size: none; }
 /* A dialog is Raised too: a stronger edge tells the menu from it. */
 .sheet .menu { border-color: var(--stroke); }
 @keyframes wameedh-menu-in { from { opacity: 0; transform: translateY(-4px); } }
