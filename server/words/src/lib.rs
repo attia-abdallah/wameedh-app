@@ -55,11 +55,12 @@ pub fn message(
     let text = bundle
         .format_pattern(pattern, args, &mut errors)
         .into_owned();
-    // A French day ends with its own full stop ("6 déc.").
+    // A French day ends with its own full stop ("6 déc."); so can what somebody typed, in any
+    // language ("Reason: they asked.").
     if lang == Lang::Fr {
         one_stop(text)
     } else {
-        text
+        one_after_marks(text)
     }
 }
 
@@ -78,10 +79,24 @@ pub(crate) fn t(lang: Lang, id: &str, args: Option<&FluentArgs>) -> String {
     })
 }
 
+/// The full stop a sentence adds after a value that ends with one goes away. The value can stand
+/// inside another one, so several marks can close between the two stops.
+fn one_after_marks(text: String) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        let before = out.trim_end_matches('\u{2069}');
+        if c == '.' && before.len() < out.len() && before.ends_with('.') {
+            continue;
+        }
+        out.push(c);
+    }
+    out
+}
+
 /// "6 déc.. 0:42" is "6 déc. 0:42"; three dots stay three.
 /// The day may end inside the marks Fluent puts around it.
 pub fn one_stop(text: String) -> String {
-    let text = text.replace(".\u{2069}.", ".\u{2069}");
+    let text = one_after_marks(text);
     if !text.contains("..") {
         return text;
     }
@@ -145,6 +160,11 @@ mod tests {
 
     #[test]
     fn one_full_stop() {
+        // Somebody's own words end with a full stop, two marks deep (the audit log on a phone).
+        assert_eq!(
+            one_after_marks("\u{2068}Reason: \u{2068}they asked.\u{2069}\u{2069}. 2 Dec".into()),
+            "\u{2068}Reason: \u{2068}they asked.\u{2069}\u{2069} 2 Dec"
+        );
         assert_eq!(one_stop("Et puis... voilà".into()), "Et puis... voilà");
         assert_eq!(one_stop("le 6 déc..".into()), "le 6 déc.");
         assert_eq!(

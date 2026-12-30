@@ -10,7 +10,7 @@ use wameedh_core::date::Day;
 
 use crate::app::Ui;
 use crate::controls::{Button, ButtonKind, Sheet, TextField};
-use crate::i18n::t;
+use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -73,22 +73,20 @@ pub fn CloseAccountSheet(
                         .map(|d| d.format_with_weekday(lang))
                         .unwrap_or(on),
                 );
-                let mut text = match by {
+                let mut said = vec![match by {
                     Some(by) => {
                         a.set("by", by);
                         t(lang, "close-closed-by", Some(&a))
                     }
                     None => t(lang, "close-closed-on", Some(&a)),
-                };
+                }];
                 if let Some(r) = reason {
                     let mut b = FluentArgs::new();
                     b.set("reason", r);
-                    text.push(' ');
-                    text.push_str(&t(lang, "close-closed-reason", Some(&b)));
+                    said.push(t(lang, "close-closed-reason", Some(&b)));
                 }
-                text.push(' ');
-                text.push_str(&t(lang, "close-in-log", None));
-                text
+                said.push(t(lang, "close-in-log", None));
+                said.sentences()
             }
             _ => match other.get() {
                 Some(o) => {

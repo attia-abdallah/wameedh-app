@@ -17,7 +17,7 @@ use wameedh_supa::people::{AuditEntry, Catalogue};
 
 use crate::app::Ui;
 use crate::controls::{Button, ButtonKind, IconButton, SkeletonRow, StateBlock};
-use crate::i18n::t;
+use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
 use crate::screens::people::{Filter, title_name};
 use crate::shared::load::{Load, load_error};
@@ -218,11 +218,11 @@ pub fn what(lang: Lang, cat: &Catalogue, e: &AuditEntry) -> String {
         "posts_off" => "audit-what-posts_off",
         _ => "audit-what-other",
     };
-    let mut text = t(lang, key, Some(&a));
+    let text = t(lang, key, Some(&a));
     if let Some(r) = e.reason.as_deref().filter(|r| !r.is_empty()) {
         let mut b = FluentArgs::new();
         b.set("reason", r.to_string());
-        text.push_str(&t(lang, "audit-reason-tail", Some(&b)));
+        return [text, t(lang, "audit-reason-tail", Some(&b))].sentences();
     }
     text
 }
