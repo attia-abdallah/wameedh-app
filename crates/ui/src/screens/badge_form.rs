@@ -87,6 +87,8 @@ impl Condition {
 pub struct Conditions {
     pub list: RwSignal<Vec<Condition>>,
     next: StoredValue<u32>,
+    /// The page's owner: a condition is made in a button's click, and would go with that button.
+    owner: StoredValue<Option<Owner>>,
 }
 
 impl Conditions {
@@ -94,6 +96,7 @@ impl Conditions {
         let it = Self {
             list: RwSignal::new(Vec::new()),
             next: StoredValue::new(0),
+            owner: StoredValue::new(Owner::current()),
         };
         it.fill(&[]);
         it
@@ -121,7 +124,11 @@ impl Conditions {
                 *n
             })
             .unwrap_or(0);
-        self.list.update(|l| l.push(Condition::new(key, r)));
+        let made = match self.owner.get_value() {
+            Some(o) => o.with(|| Condition::new(key, r)),
+            None => Condition::new(key, r),
+        };
+        self.list.update(|l| l.push(made));
     }
 
     pub fn written(&self) -> Vec<Rule> {
@@ -541,6 +548,26 @@ pub fn BadgeEditor(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The row that was pressed goes when the form opens; its badge's rules stay (30 Dec: the
+    /// form stopped the app).
+    #[test]
+    fn a_rule_outlives_the_button_that_opened_it() {
+        let page = Owner::new();
+        let conditions = page.with(Conditions::new);
+        let row = page.with(Owner::new);
+        row.with(|| {
+            conditions.fill(&[Rule {
+                when: "check_in".into(),
+                at: "any".into(),
+                times: 10,
+                year: true,
+                ..Rule::default()
+            }]);
+        });
+        row.cleanup();
+        assert_eq!(conditions.written()[0].times, 10);
+    }
 
     #[test]
     fn a_file_says_what_it_weighs() {
