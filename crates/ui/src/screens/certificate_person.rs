@@ -119,10 +119,10 @@ impl Beside {
     }
 
     /// Hold and Confirm.
-    pub fn decisions(self, c: &Certificate, may_edit: bool) -> Option<impl IntoView + use<>> {
+    pub fn decisions(self, c: &Certificate, may_confirm: bool) -> Option<impl IntoView + use<>> {
         let open = matches!(c.state, Standing::ToConfirm | Standing::Held);
         let (id, held) = (StoredValue::new(c.id.clone()), c.state == Standing::Held);
-        (open && may_edit).then(|| {
+        (open && may_confirm).then(|| {
             let off = Signal::derive(move || {
                 self.offline.get() || self.look.busy.with(Option::is_some)
             });
@@ -196,7 +196,7 @@ impl Beside {
     pub fn given(
         self,
         c: &Certificate,
-        may_edit: bool,
+        may_confirm: bool,
         withdraws: bool,
     ) -> Option<impl IntoView + use<>> {
         if c.state != Standing::Confirmed {
@@ -216,13 +216,13 @@ impl Beside {
         Some(view! {
             {changed.then(|| message("", Icon::Alert, t(lang, "cc-changed", None)))}
             {yourself.map(|said| message("", Icon::Alert, said))}
-            {(withdraws || changed && may_edit).then(|| view! {
+            {(withdraws || changed && may_confirm).then(|| view! {
                 <div class="apl-actions">
                     {withdraws.then(|| view! {
                         <Button label=self.tr("cc-withdraw") kind=ButtonKind::Quiet disabled=offline
                             on_click=Callback::new(move |()| { look.quiet(); look.withdraw.show(id.get_value(), name.get_value()); }) />
                     })}
-                    {(changed && may_edit).then(|| view! {
+                    {(changed && may_confirm).then(|| view! {
                         <Button label=self.tr("cc-again") kind=ButtonKind::Secondary disabled=offline busy=look.again_busy
                             on_click=Callback::new(move |()| self.acts.on_again.run(id.get_value())) />
                     })}

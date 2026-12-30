@@ -24,6 +24,10 @@ insert into public.certificate_designs (id, name, file, width, height, layout) v
 insert into public.person_powers (person, power, event, can_view, can_edit) values
   (pg_temp.p(1), 'certificates', null, true, true), (pg_temp.p(2), 'certificates', pg_temp.w(1), true, true),
   (pg_temp.p(3), 'certificates', null, true, false);
+-- Whoever holds them all (R46: four powers since 20270129090000).
+insert into public.person_powers (person, power, event, can_view, can_edit)
+select pp.person, k.key, pp.event, true, true from public.person_powers pp, (values ('certificates_create'), ('certificates_confirm')) k (key)
+ where pp.power = 'certificates' and pp.can_edit;
 
 set local role authenticated;
 select pg_temp.me(4);

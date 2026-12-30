@@ -146,6 +146,8 @@ pub fn all(lang: Lang) -> Certificates {
         }
         .into(),
         may_edit: true,
+        may_create: true,
+        may_confirm: true,
         may_withdraw: true,
         ends: Some("2026-12-13".into()),
         made: Some("2026-12-13".into()),
@@ -291,7 +293,10 @@ pub fn Preview(state: String) -> impl IntoView {
             a.certificates.clear();
             a.made = None;
         }
-        "readonly" => (a.may_edit, a.may_withdraw) = (false, false),
+        "readonly" | "confirmonly" => {
+            (a.may_edit, a.may_create, a.may_withdraw) = (false, false, false);
+            a.may_confirm = state == "confirmonly";
+        }
         "add" | "addno" | "addalready" => {
             look.add.show();
             look.add.role.set("speaker".into());

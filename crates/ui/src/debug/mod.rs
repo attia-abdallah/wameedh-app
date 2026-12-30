@@ -266,7 +266,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
             <crate::screens::certificate_design::CertificateDesignPreview state=state />
         });
     }
-    // address: #cc-{teams,team,noteams,full,one,held,confirmed,changed,withdraw,select,confirming,done,notconfirmed,pdfs,organisers,organisersdone,nobody,nothing,readonly,add,addno,addalready,loading,error,offline}[-ar|-fr][-day][-phone] | P4.02 Certificates to confirm, P4.04 Organiser certificates | Figma's Embedded Systems (106:774, 113:13047, 114:8093, 106:1299, 108:3312) | lang day phone
+    // address: #cc-{teams,team,noteams,full,one,held,confirmed,changed,withdraw,select,confirming,done,notconfirmed,pdfs,organisers,organisersdone,nobody,nothing,readonly,confirmonly,add,addno,addalready,loading,error,offline}[-ar|-fr][-day][-phone] | P4.02 Certificates to confirm, P4.04 Organiser certificates | Figma's Embedded Systems (106:774, 113:13047, 114:8093, 106:1299, 108:3312) | lang day phone
     if let Some(state) = asked.state("#cc-", "full") {
         return shown(view! {
             <crate::screens::certificates_confirm_sample::Preview state=state />

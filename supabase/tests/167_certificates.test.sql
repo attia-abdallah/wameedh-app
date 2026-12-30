@@ -34,6 +34,10 @@ insert into public.workshop_teams (workshop, position, people, mentor) values (p
 insert into public.person_powers (person, power, event, can_view, can_edit) values
   (pg_temp.p(1), 'certificates', pg_temp.w(), true, true), (pg_temp.p(2), 'certificates', pg_temp.w(), true, false),
   (pg_temp.p(1), 'certificates', '00000000-0000-7000-8000-0000000167a2', true, true);
+-- Whoever holds them all (R46: four powers since 20270129090000).
+insert into public.person_powers (person, power, event, can_view, can_edit)
+select pp.person, k.key, pp.event, true, true from public.person_powers pp, (values ('certificates_create'), ('certificates_confirm')) k (key)
+ where pp.power = 'certificates' and pp.can_edit;
 insert into public.title_holders (person, title) select pg_temp.p(3), t.id from public.titles t where t.builtin = 'app_admin';
 insert into public.profile_answers (person, question, value) select pg_temp.p(4), q.id, '"202331204410"' from public.profile_questions q where q.key = 'student_id';
 

@@ -342,6 +342,10 @@ pub fn CertificatesConfirm(
     };
     let everything = Signal::derive(move || ready().unwrap_or_default());
     let may_edit = Memo::new(move |_| state.with(|s| matches!(s, Load::Ready(a) if a.may_edit)));
+    let may_create =
+        Memo::new(move |_| state.with(|s| matches!(s, Load::Ready(a) if a.may_create)));
+    let may_confirm =
+        Memo::new(move |_| state.with(|s| matches!(s, Load::Ready(a) if a.may_confirm)));
     let any = Memo::new(move |_| {
         state.with(|s| matches!(s, Load::Ready(a) if !a.certificates.is_empty()))
     });
@@ -407,7 +411,7 @@ pub fn CertificatesConfirm(
     };
 
     let add_button = move |kind: ButtonKind| {
-        may_edit.get().then(|| {
+        may_create.get().then(|| {
             view! {
                 <Button label=tr("apl-add") kind=kind disabled=offline
                     on_click=Callback::new(move |()| { look.quiet(); look.add.show(); }) />
@@ -497,7 +501,7 @@ pub fn CertificatesConfirm(
     };
     let make_teams = move || {
         let n = everything.with(|a| a.teams);
-        (look.whose.get() == Whose::Teams && n > 0 && may_edit.get()).then(|| {
+        (look.whose.get() == Whose::Teams && n > 0 && may_create.get()).then(|| {
             view! {
                 <Button label=with_n(ui.lang.get(), "cc-make-teams", n) kind=ButtonKind::Secondary
                     disabled=offline busy=look.making on_click=acts.on_teams />
@@ -519,7 +523,7 @@ pub fn CertificatesConfirm(
 
     // Ticks are for those still to decide, by whoever may.
     let ticks = Memo::new(move |_| {
-        may_edit.get()
+        may_confirm.get()
             && (!phone || look.selecting.get())
             && rows.with(|r| {
                 r.iter()
@@ -774,11 +778,11 @@ pub fn CertificatesConfirm(
                                 {person.what(&c)}
                                 {person.paper(&c)}
                                 {person.members(&c)}
-                                {person.given(&c, may_edit.get(), withdraws.get())}
+                                {person.given(&c, may_confirm.get(), withdraws.get())}
                                 {about(&c)}
                                 {person.change_rows(&c, may_edit.get())}
                                 <div class="apl-actions">{person.pdf_button(&c)}</div>
-                                {move || person.decisions(&bar, may_edit.get()).map(|b| view! { <div class="ct-form-bar apl-bar">{b}</div> })}
+                                {move || person.decisions(&bar, may_confirm.get()).map(|b| view! { <div class="ct-form-bar apl-bar">{b}</div> })}
                             </div>
                         }
                         .into_any();
@@ -801,7 +805,7 @@ pub fn CertificatesConfirm(
                             {list}
                             {(people.get()).then_some(organisers_row)}
                             {(!selecting).then(|| view! { <div class="apl-actions">{all_buttons}</div> })}
-                            {move || (may_edit.get() && rows.with(|r| r.iter().any(|c| matches!(c.state, Standing::ToConfirm | Standing::Held)))).then(|| view! {
+                            {move || (may_confirm.get() && rows.with(|r| r.iter().any(|c| matches!(c.state, Standing::ToConfirm | Standing::Held)))).then(|| view! {
                                 <div class="ct-form-bar apl-bar">
                                     {if look.selecting.get() {
                                         several().into_any()
@@ -845,10 +849,10 @@ pub fn CertificatesConfirm(
                         {person.what(&c)}
                         {person.paper(&c)}
                         {person.members(&c)}
-                        {person.given(&c, may_edit.get(), withdraws.get())}
+                        {person.given(&c, may_confirm.get(), withdraws.get())}
                         <div class="apl-actions cc-first">{person.change_buttons(&c, may_edit.get())}{person.check_button(&c)}{person.pdf_button(&c)}</div>
                         {about(&c)}
-                        <div class="apl-actions">{person.decisions(&c, may_edit.get())}</div>
+                        <div class="apl-actions">{person.decisions(&c, may_confirm.get())}</div>
                     </div>
                 </Inspector>
             }

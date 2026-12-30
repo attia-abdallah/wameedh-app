@@ -59,6 +59,14 @@ impl MyPowers {
     pub fn sees_somewhere(&self, key: &str) -> bool {
         self.sees(key) || self.some.iter().any(|k| k == key)
     }
+    /// Sees certificates: whoever edits, makes or confirms them (R46; the database's rule).
+    pub fn certificates(&self) -> bool {
+        CERTIFICATES.iter().any(|k| self.sees(k))
+    }
+    /// The same, or for some workshop.
+    pub fn certificates_somewhere(&self) -> bool {
+        CERTIFICATES.iter().any(|k| self.sees_somewhere(k))
+    }
     /// Holds at least one part of one power, or a ticket: Manage appears.
     pub fn any(&self) -> bool {
         self.app_admin
@@ -74,6 +82,12 @@ impl MyPowers {
         self.sees("people") || self.sees("titles")
     }
 }
+
+const CERTIFICATES: [&str; 3] = [
+    "certificates",
+    "certificates_create",
+    "certificates_confirm",
+];
 
 /// A word in the app's three languages, as the catalogue stores it.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]

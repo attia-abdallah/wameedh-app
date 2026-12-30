@@ -22,6 +22,10 @@ insert into public.workshop_teams (id, workshop, position, people, name) values
 insert into public.workshop_places (application, team) values (pg_temp.i('b3'), pg_temp.i('c1')), (pg_temp.i('b4'), pg_temp.i('c1'));
 insert into public.person_powers (person, power, event, can_view, can_edit) values
   (pg_temp.p(1), 'certificates', null, true, true), (pg_temp.p(2), 'certificates', pg_temp.i('a1'), true, true);
+-- Whoever holds them all (R46: four powers since 20270129090000).
+insert into public.person_powers (person, power, event, can_view, can_edit)
+select pp.person, k.key, pp.event, true, true from public.person_powers pp, (values ('certificates_create'), ('certificates_confirm')) k (key)
+ where pp.power = 'certificates' and pp.can_edit;
 insert into public.title_holders (person, title) select pg_temp.p(6), t.id from public.titles t where t.builtin = 'app_admin';
 insert into public.profile_answers (person, question, value) select pg_temp.p(3), q.id, '"202331204410"' from public.profile_questions q where q.key = 'student_id';
 create function pg_temp.team(who text) returns jsonb language sql as $$

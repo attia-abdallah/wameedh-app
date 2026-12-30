@@ -483,11 +483,11 @@ pub fn CertificatesAll(
                                 {said}
                                 {person.paper(&c)}
                                 {person.members(&c)}
-                                {person.given(&c, may, withdraws.get())}
+                                {person.given(&c, c.may_confirm, withdraws.get())}
                                 {about(&c)}
                                 {person.change_rows(&c, may)}
                                 <div class="apl-actions">{person.pdf_button(&c)}</div>
-                                {move || person.decisions(&bar, may).map(|b| view! { <div class="ct-form-bar apl-bar">{b}</div> })}
+                                {move || person.decisions(&bar, bar.may_confirm).map(|b| view! { <div class="ct-form-bar apl-bar">{b}</div> })}
                             </div>
                         </div>
                     }.into_any();
@@ -538,10 +538,10 @@ pub fn CertificatesAll(
                     {person.what(&c)}
                     {person.paper(&c)}
                     {person.members(&c)}
-                    {person.given(&c, may, withdraws.get())}
+                    {person.given(&c, c.may_confirm, withdraws.get())}
                     <div class="apl-actions cc-first">{person.change_buttons(&c, may)}{person.check_button(&c)}{person.pdf_button(&c)}</div>
                     {about(&c)}
-                    <div class="apl-actions">{person.decisions(&c, may)}</div>
+                    <div class="apl-actions">{person.decisions(&c, c.may_confirm)}</div>
                 </div>
             </Inspector>
         })
@@ -622,6 +622,7 @@ pub fn Preview(state: String) -> impl IntoView {
         auto: line.is_none(),
         workshop: workshop.map(Into::into),
         may_edit: kind != "readonly",
+        may_confirm: kind != "readonly",
         now: Shown {
             name: name.into(),
             about: about.into(),
@@ -639,6 +640,7 @@ pub fn Preview(state: String) -> impl IntoView {
     let embedded = "Embedded Systems";
     let mut all = AllCertificates {
         may_create: kind != "readonly",
+        may_confirm: kind != "readonly",
         may_withdraw: false,
         certificates: vec![
             one(

@@ -142,7 +142,7 @@ pub fn start(
                 on_groups=Callback::new(move |()| groups.open_for.run(opened().map(|o| o.0)))
                 sees_design=Signal::derive(move || account.powers.with(|p| p.sees("certificate_designs")))
                 on_design=Callback::new(move |()| certificates.open_for.run(opened().map(|o| super::certificates::About::Workshop(o.0))))
-                sees_certificates=Signal::derive(move || account.powers.with(|p| p.sees_somewhere("certificates")))
+                sees_certificates=Signal::derive(move || account.powers.with(|p| p.certificates_somewhere()))
                 on_certificates=Callback::new(move |()| confirming.open_for.run(opened().map(|o| o.0)))
                 on_check_in=Callback::new(move |()| to_door(if pc.get_untracked() { View::Hand } else { View::Scan }))
                 on_attendance=Callback::new(move |()| to_door(View::Attendance))

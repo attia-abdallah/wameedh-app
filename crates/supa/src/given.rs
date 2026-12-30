@@ -115,6 +115,8 @@ pub struct Certificate {
     /// In the list of all: its workshop (none: no event), and whether the reader may change it.
     pub workshop: Option<String>,
     pub may_edit: bool,
+    /// Confirming, holding and sending again is a power of its own (R46).
+    pub may_confirm: bool,
 }
 
 impl Certificate {
@@ -161,6 +163,9 @@ pub struct Certificates {
     pub id: String,
     pub name: String,
     pub may_edit: bool,
+    /// Adds one by hand, and makes the teams'.
+    pub may_create: bool,
+    pub may_confirm: bool,
     /// The app admin's alone.
     pub may_withdraw: bool,
     /// The last session's day; the certificates are made when it ends.
@@ -194,6 +199,8 @@ impl Certificates {
 #[serde(default)]
 pub struct AllCertificates {
     pub may_create: bool,
+    /// Club-wide: one for no event is given at once.
+    pub may_confirm: bool,
     /// The app admin's alone.
     pub may_withdraw: bool,
     pub certificates: Vec<Certificate>,

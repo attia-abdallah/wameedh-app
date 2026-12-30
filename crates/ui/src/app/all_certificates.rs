@@ -224,6 +224,8 @@ pub fn start(
             match got {
                 Ok(id) => {
                     let name = untrack(|| create.whose());
+                    let waits =
+                        state.with_untracked(|s| matches!(s, Load::Ready(a) if !a.may_confirm));
                     // Those on it stay.
                     let kept = new.page.iter().flat_map(|p| &p.files);
                     let kept: Vec<_> = kept.filter_map(|f| f.file.clone()).collect();
@@ -232,6 +234,8 @@ pub fn start(
                     look.look.picked.set(Some(id));
                     look.look.done.set(Some(Told {
                         key: match (&new.workshop, &new.person) {
+                            // Whoever confirms gives it.
+                            (None, _) if waits => "cc-done-added",
                             (None, None) if !new.members.is_empty() => {
                                 if new.members.iter().all(|m| m.person.is_some()) {
                                     "ca-created-team"

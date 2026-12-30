@@ -23,6 +23,10 @@ insert into public.workshop_applications (workshop, person, status, answered_at)
 insert into public.person_powers (person, power, event, can_view, can_edit) values
   (pg_temp.p(1), 'certificates', pg_temp.i('a1'), true, true), (pg_temp.p(2), 'certificates', pg_temp.i('a1'), true, false),
   (pg_temp.p(7), 'certificates', null, true, true);
+-- Whoever holds them all (R46: four powers since 20270129090000).
+insert into public.person_powers (person, power, event, can_view, can_edit)
+select pp.person, k.key, pp.event, true, true from public.person_powers pp, (values ('certificates_create'), ('certificates_confirm')) k (key)
+ where pp.power = 'certificates' and pp.can_edit;
 insert into public.files (id, drive_id, name, mime, size, purpose, owner) values
   (pg_temp.i('d1'), 'drive-169-1', 'main.c', 'text/x-c', 4000, 'workshop_task_file', pg_temp.p(3)),
   (pg_temp.i('d2'), 'drive-169-2', 'demo.jpg', 'image/jpeg', 9000, 'workshop_task_file', pg_temp.p(3)),

@@ -695,7 +695,7 @@ pub fn start(nav: Nav) -> Section {
     });
 
     let view = RwSignal::new("all".to_string());
-    let has_all = Signal::derive(move || account.powers.with(|p| p.sees("certificates")));
+    let has_all = Signal::derive(move || account.powers.with(|p| p.certificates()));
     // The list of designs, read each time it is come back to.
     let designs = RwSignal::new(Load::<Designs>::Loading);
     let list_images = RwSignal::new(HashMap::<String, String>::new());
