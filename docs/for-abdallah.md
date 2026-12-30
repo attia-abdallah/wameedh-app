@@ -228,7 +228,15 @@ You, 30 Dec: "whatever u build put it in log for abdallah so i check the work do
 4. With an account whose certificate of that workshop was never opened: Me, Certificates, press it. The questions come first. Send, or Skip: the certificate opens either way, and it never asks again.
 5. Manage, Certificates, **Feedback**: "By workshop" counts the answers and lists the texts, "By person" shows what one person said everywhere. Export gives the PDF and the CSV.
 
-**7. Side panels close**
+**7. Meetings** (P7.14)
+1. Me, **Meetings**: the row is there for whoever may call one (Chairman and Vice president to start with, you as app admin) or was invited to one. Club gets it too once Club has its page.
+2. "New meeting": title, day, time, place, people (by name, or a whole title: "The board (9)"), and a programme with lists and tables. The button says how many it invites: try with a friend or two, **they get a note**.
+3. Open it: "Add to it" (text, a picture, a file) works for everyone invited. Once it has begun, "Write the report" and tick who came.
+4. "Who can see it": the invited people, the board, all members, or nobody. Nobody closes it, and "Open it again" is yours.
+5. PDF and Print give the programme, what was added, the report and who came. History has a search that reads the reports too, and a PDF and a CSV of the list.
+6. ⋯, "Cancel the meeting" (only one still to come): everyone invited is told.
+
+**8. Side panels close**
 1. Logistics, press an item; Tickets, press one; a hand-in, press one. Each has a cross in its corner.
 
 

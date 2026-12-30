@@ -467,6 +467,15 @@ pub fn sample(lang: Lang, kinds: bool) -> Inbox {
                 json!({ "workshop": "w1", "title": embedded, "what": "freed" }),
             ),
             note(
+                "k13",
+                "meeting",
+                true,
+                "2025-06-30",
+                "11:30",
+                json!({ "by_name": by, "meeting": "mt1", "what": "invited", "title": pick("Board meeting", "Réunion du bureau", "اجتماع المكتب"),
+                    "on_day": "2025-07-03", "at": "18:00", "place": pick("Club room", "Salle du club", "قاعة النادي") }),
+            ),
+            note(
                 "k10",
                 "something_new",
                 true,
@@ -604,6 +613,7 @@ mod tests {
                 "seat",
                 "task",
                 "ticket",
+                "meeting",
             ] {
                 for data in [json!({}), json!(null), json!({ "title": 3, "body": {} })] {
                     let n = note(kind, "2026-12-08", data);
@@ -640,6 +650,31 @@ mod tests {
             ),
         );
         assert_eq!(plain(&s.body), "Poster");
+    }
+
+    #[test]
+    fn a_meeting_says_when_and_where() {
+        let bare = |s: &str| s.replace(['\u{2068}', '\u{2069}'], "");
+        let said_of = |what: &str| {
+            said(
+                Lang::En,
+                &note(
+                    "meeting",
+                    "2026-12-08",
+                    json!({ "meeting": "m", "what": what, "by_name": "Meriem Kaci", "title": "Board meeting",
+                        "on_day": "2026-12-14", "at": "18:00", "place": "Club room" }),
+                ),
+            )
+        };
+        let s = said_of("invited");
+        assert_eq!(bare(&s.title), "Meriem Kaci invited you to a meeting");
+        assert_eq!(
+            bare(&plain(&s.body)),
+            "Board meeting, Mon 14 Dec, 18:00, Club room"
+        );
+        assert_eq!(s.opens, Some(Opens::Meeting("m".into())));
+        // Cancelled, it is gone: nothing to open.
+        assert_eq!(said_of("cancelled").opens, None);
     }
 
     #[test]

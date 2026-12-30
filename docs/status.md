@@ -9,9 +9,9 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 **How to go on:** never stop just to wait for GitHub or a release (`CLAUDE.md`, "How the work goes", 2; handbook, "While something runs").
 
 **Everything left before that point, in order** (30 Dec, the screen map against the ledger; `CLAUDE.md`'s order: finish 4, then 7, 3, 8, then what is left of 2 and 9):
-1. What the check page shows (P4.08), a certificate for a whole team (P4.04, P4.10) and the four powers (R46): built, going live together from branch `certificate-powers` (it holds `check-page` and `team-certificates`).
-2. Feedback (P4.11, P4.12) and its form before the reveal.
-3. Meetings (P7.14; its database is in `docs/drafts/`), then what tickets left out.
+1. Feedback (P4.11, P4.12) and its form before the reveal: built, branch `feedback`.
+2. Meetings (P7.14): built, branch `meetings`, on top of `feedback`. Left out: "A question for everyone" in Add to it, and pictures inside the text (they go through "Picture or GIF").
+3. What tickets left out.
 4. Phase 8: badges and stars (P8.01), inactive and active again (P8.02, P8.03), the reliability record (P8.04), the year recap (P8.05, P8.06, P8.09, P8.11), Alumni's page (P8.08).
 5. Telegram: linking (P2.16) and groups (P2.21); the notifications' Android side (P2.15).
 6. The additions still to draw in Figma, French and Frostlight once per phase.
@@ -49,12 +49,13 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 - A workshop's tasks, hand-ins and the learning space (P3.01 to P3.07): the space with its trace, a task and handing in, a team's job, the organisers' tasks and their editor, checking and reopening, a mentor's team and sign-off. Live since 30 Dec. Never tried: a real file handed in on the real Drive, a real phone's camera. Eight additions to draw in Figma (`docs/handover-phase-3.md`).
 - Certificates, second part (P4.03, P4.09, P4.10): Fit the name, Edit this certificate, every certificate in one list with the designs beside it, Create. A close button on every side panel, and an empty click closes it: the click test checks both on every page. Live since 30 Dec.
 - The certificate reveal (P4.05): the light once, then the certificate, the first time its person opens it. Live since 30 Dec. The feedback form before it comes with Feedback.
+- What the check page shows (P4.08), one certificate for a whole team (P4.04, P4.10) and the four certificate powers (R46). Live since 30 Dec.
 - The faster release: it takes the web build and the server functions that were tested (27 minutes before, under 1 now). Live since 30 Dec.
 
 ## Being built now
-What the check page shows and the rest of point 2 above. **Written and not live**, in `docs/drafts/` (its README says what it needs): meetings (P7.14), only its database.
+Points 1 and 2 above.
 
-New migrations: a date after the last one (`20270126090000`). Database tests used: up to 168.
+New migrations: a date after the last one (`20270131090000`). Database tests used: up to 173.
 
 ## Half done
 - **How code reaches the app since 25 Dec:** `test/next` first (every check and the full click test, on GitHub), then the same commit to `main`, then its migrations (by themselves), then `python tools/update-desktop.py` (the Windows icon abdallah opens keeps a build of its own; this gives it the live one). Rules in `CLAUDE.md`, "When each check runs".
@@ -69,7 +70,7 @@ New migrations: a date after the last one (`20270126090000`). Database tests use
 
 ## Next, in order (one session, one feature at a time, each up to live)
 1. The rest of phase 4: fitting a name (P4.03), editing one certificate (P4.09), the list of all and Create (P4.10), the reveal (P4.05), feedback (P4.11, P4.12). P4.08 needs phase 3's tasks.
-2. The rest of phase 7 (meetings, from `docs/drafts/meetings.sql`), then what is left of phase 3, then phase 8, then the leftovers of phases 2 and 9 (Android notifications wait for a file from Firebase).
+2. The rest of phase 7, then what is left of phase 3, then phase 8, then the leftovers of phases 2 and 9 (Android notifications wait for a file from Firebase).
 4. **Then abdallah's ideas** in for-abdallah, "First to tackle after the plan" first (29 Dec: "so we finish the phases and tackle the for abdallah too"), and Alumni.
 5. **Phase 6 starts only once abdallah gives an explicit OK for it** (25 Dec); nothing of it is prepared, drawn or built before.
 Not made now (abdallah, 24 Dec): Telegram (P2.16, P2.21), Discord (P2.22), GitHub (P2.20).

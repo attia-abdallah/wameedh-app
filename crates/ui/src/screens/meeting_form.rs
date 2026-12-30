@@ -11,7 +11,7 @@ use wameedh_supa::text::Block;
 
 use crate::app::Ui;
 use crate::controls::{
-    Button, ButtonKind, IconButton, ListCard, ListRow, RichText, RowEnd, SearchField, TextField,
+    Button, IconButton, ListCard, ListRow, RichText, RowEnd, SearchField, TextField,
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
@@ -154,7 +154,11 @@ pub fn invited_line(lang: Lang, to: &[For]) -> String {
 }
 
 pub fn people_n(lang: Lang, n: usize) -> String {
-    t(lang, "tkt-people-n", Some(&args([("n", (n as u32).into())])))
+    t(
+        lang,
+        "tkt-people-n",
+        Some(&args([("n", (n as u32).into())])),
+    )
 }
 
 #[component]
@@ -254,7 +258,11 @@ pub fn MeetingFormPage(
         }
     });
     let wrong = move || {
-        let key = if new() { "mee-not-sent" } else { "mee-not-saved" };
+        let key = if new() {
+            "mee-not-sent"
+        } else {
+            "mee-not-saved"
+        };
         failure(ui.lang.get(), key, form.failed.get())
     };
     let waits = move || {
@@ -450,11 +458,9 @@ fn ChoosePeople(form: MeetingForm) -> impl IntoView {
     let found = move || {
         let all = form.finder.found.get();
         if all.is_empty() {
-            return form
-                .finder
-                .none
-                .get()
-                .then(|| view! { <p class="t-body mee-none" role="status">{tr("tg-none")}</p> }.into_any());
+            return form.finder.none.get().then(|| {
+                view! { <p class="t-body mee-none" role="status">{tr("tg-none")}</p> }.into_any()
+            });
         }
         let rows = all
             .into_iter()
@@ -514,8 +520,15 @@ mod tests {
             id: Some(p.into()),
             ..For::default()
         };
-        assert_eq!(count(&[by("board"), by("media"), one("a"), one("z")], &titles), 4);
-        assert_eq!(count(&[by("board"), one("z")], &[]), 3, "before they are read");
+        assert_eq!(
+            count(&[by("board"), by("media"), one("a"), one("z")], &titles),
+            4
+        );
+        assert_eq!(
+            count(&[by("board"), one("z")], &[]),
+            3,
+            "before they are read"
+        );
     }
 
     #[test]

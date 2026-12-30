@@ -243,7 +243,8 @@ pub fn MeetingsPreview(#[prop(into)] state: String) -> impl IntoView {
         "export",
     ]);
     if !list && form_state.is_none() {
-        look.picked.set(Some(if state == "coming" { "m1" } else { "m3" }.into()));
+        look.picked
+            .set(Some(if state == "coming" { "m1" } else { "m3" }.into()));
     }
     let lists = match state.as_str() {
         "loading" => Load::Loading,
@@ -287,7 +288,13 @@ pub fn MeetingsPreview(#[prop(into)] state: String) -> impl IntoView {
                 .set(Some(("trip.mov".into(), 240_000_000.0)));
         }
     }
-    if is(&["report", "reportsaving", "reportnotsaved", "reportempty", "came"]) {
+    if is(&[
+        "report",
+        "reportsaving",
+        "reportnotsaved",
+        "reportempty",
+        "came",
+    ]) {
         desk.write(&w.page("saved"));
         if state == "reportempty" {
             desk.report.set(vec![]);

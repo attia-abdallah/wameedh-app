@@ -823,7 +823,15 @@ pub async fn written_pages(w: &Written) -> Option<Vec<Vec<u8>>> {
     };
     for (what, value) in &w.facts {
         let (top, page) = (at.1, at.0);
-        write(&mut lines, &mut at, None, (MARGIN + FACT, room - FACT), (400, 11.0), false, value);
+        write(
+            &mut lines,
+            &mut at,
+            None,
+            (MARGIN + FACT, room - FACT),
+            (400, 11.0),
+            false,
+            value,
+        );
         lines.push(Line {
             page,
             y: top,

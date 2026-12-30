@@ -206,13 +206,18 @@ fn paras(blocks: &[Block]) -> Vec<pdf::Para> {
                     continue;
                 }
                 let strong = c.iter().all(|p| p.b || p.t.trim().is_empty());
-                out.push(if strong { Para::Strong(s) } else { Para::Text(s) });
+                out.push(if strong {
+                    Para::Strong(s)
+                } else {
+                    Para::Text(s)
+                });
             }
             Block::Ul { items } => {
                 out.extend(items.iter().map(|i| Para::Item("•".into(), words(i))));
             }
             Block::Ol { items } => {
-                let one = |(n, i): (usize, &Vec<Piece>)| Para::Item(format!("{}.", n + 1), words(i));
+                let one =
+                    |(n, i): (usize, &Vec<Piece>)| Para::Item(format!("{}.", n + 1), words(i));
                 out.extend(items.iter().enumerate().map(one));
             }
             Block::Code { t } => out.extend(t.lines().map(|l| Para::Text(l.into()))),
@@ -593,7 +598,8 @@ pub fn Meeting(
         </Sheet>
     };
 
-    let not_there = move || match state.with(|s| match s {
+    let not_there = move || {
+        match state.with(|s| match s {
         Load::Loading => Some(None),
         Load::Error(c) => Some(Some(c.clone())),
         Load::Ready(_) => None,
@@ -617,6 +623,7 @@ pub fn Meeting(
             .into_any(),
         ),
         Some(code) => Some(not_loaded(ui.lang.get(), "mee-one-error", code, acts.retry)),
+    }
     };
     let title = move || page.with(|p| p.as_ref().map(|p| p.row.title.clone()));
     let read = move || view! { {not_there}{move || page.get().map(inside)} };
@@ -693,9 +700,7 @@ fn AddSheet(desk: Desk, acts: Acts, #[prop(into)] offline: Signal<bool>) -> impl
                     .text
                     .with(|b| wameedh_supa::text::ready(b.clone()).is_empty()),
                 _ => {
-                    desk.files.going()
-                        || desk.files.failed()
-                        || desk.files.list.with(Vec::is_empty)
+                    desk.files.going() || desk.files.failed() || desk.files.list.with(Vec::is_empty)
                 }
             }
     });
@@ -830,7 +835,11 @@ fn Report(
         }
     });
     let head = move || {
-        let key = if ticking() { "mee-who-came" } else { "mee-report" };
+        let key = if ticking() {
+            "mee-who-came"
+        } else {
+            "mee-report"
+        };
         t(ui.lang.get(), key, None)
     };
     let button = move || {
@@ -889,7 +898,9 @@ mod tests {
                 came: true,
             }],
             report: vec![
-                Block::P { c: vec![piece("Decided", true)] },
+                Block::P {
+                    c: vec![piece("Decided", true)],
+                },
                 Block::P { c: vec![] },
             ],
             ..Page::default()
@@ -900,7 +911,10 @@ mod tests {
         let today = Day::parse("2026-12-16").unwrap();
         let d = document(Lang::En, &p, today);
         assert_eq!(d.facts[0].1, "Sun 14 Dec, 18:00");
-        assert!(d.text.contains(&pdf::Para::Item("2.".into(), "Rules".into())));
+        assert!(
+            d.text
+                .contains(&pdf::Para::Item("2.".into(), "Rules".into()))
+        );
         // No report was saved: none is printed.
         assert!(!d.text.contains(&pdf::Para::Strong("Decided".into())));
         p.row.reported = true;

@@ -142,7 +142,14 @@ fn table(c: &Chosen, rows: &[&Row]) -> pdf::Table {
         ("mee-place", 150.0, Plain, &|r| r.place.clone()),
         ("mee-report", 190.0, Plain, &|r| report_line(lang, r)),
     ];
-    list_table(c, "mee-meetings", String::new(), "mee-title", rows, &columns)
+    list_table(
+        c,
+        "mee-meetings",
+        String::new(),
+        "mee-title",
+        rows,
+        &columns,
+    )
 }
 
 #[component]
@@ -348,8 +355,10 @@ pub fn Meetings(
             }
             .into_any();
         }
-        let any =
-            lists.with(|l| l.as_ref().is_some_and(|l| l.upcoming.len() + l.history.len() > 0));
+        let any = lists.with(|l| {
+            l.as_ref()
+                .is_some_and(|l| l.upcoming.len() + l.history.len() > 0)
+        });
         any.then(|| view! { <div class="inspector-empty"><p class="t-body">{tr("mee-choose")}</p></div> })
             .into_any()
     };
@@ -402,7 +411,11 @@ mod tests {
         let today = Day::parse("2026-12-16").unwrap();
         assert_eq!(month(Lang::En, "2026-11-16", today), "November");
         assert_eq!(month(Lang::Fr, "2025-12-16", today), "Décembre 2025");
-        let by = by_month(vec![row("2026-12-14"), row("2026-12-03"), row("2025-12-03")]);
+        let by = by_month(vec![
+            row("2026-12-14"),
+            row("2026-12-03"),
+            row("2025-12-03"),
+        ]);
         assert_eq!(by.iter().map(Vec::len).collect::<Vec<_>>(), [2, 1]);
     }
 }

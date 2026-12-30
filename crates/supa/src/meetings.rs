@@ -305,8 +305,14 @@ mod tests {
     fn a_draft_says_people_and_titles() {
         let d = Draft {
             to: vec![
-                For { title: Some("t1".into()), ..For::default() },
-                For { id: Some("u2".into()), ..For::default() },
+                For {
+                    title: Some("t1".into()),
+                    ..For::default()
+                },
+                For {
+                    id: Some("u2".into()),
+                    ..For::default()
+                },
             ],
             ..Draft::default()
         };

@@ -878,6 +878,12 @@ Started 22 Dec with P5.11. The other rows are listed when their screens start.
 | P7.12 Club tickets | open; one team; done; nothing; loading; error | phone, pc | 289:35349, 35436, 35485, 35526, 35580 / 289:35796, 36326; AR 294:47284 | yes | 29 Dec: `#tasks-club`, `-clubteam`, `-clubdone`, `-clubempty`, `-clubloading`, `-cluberror`, `-ar`, `-fr`, `-day`; compared again side by side after the merge, English every state, Arabic main and sheets |
 | P7.12 Club tickets | not on it; offered to help; joined | phone, pc | 289:35623, 35677, 35734 | yes | 29 Dec: `#tasks-noton`, `-offered`, `-joined`; compared again side by side after the merge, English every state, Arabic main and sheets |
 | P7.13 Who can open tickets to whom | the table; one title; changed, saving, saved, not saved; loading; error; read only | phone, pc | 290:39436, 39492, 39562, 39636, 39711, 39786 / 290:35566, 36245, 36927, 37610, 38291, 38979; AR 294:47742 | yes | 29 Dec: `#ticketrules-full`, `-one`, `-changed`, `-saving`, `-saved`, `-notsaved`, `-loading`, `-error`, `-readonly`, `-ar`, `-fr`, `-day`; compared again side by side after the merge, English every state, Arabic main and sheets |
+| P7.14 Meetings | to come, history, none coming | phone, pc | 407:50272, 408:84872, 408:84928 / 408:85024; AR 408:244624 | to compare | 30 Dec: `#meetings-full`, `-history`, `-none`, and nothing found, loading, not loaded, offline |
+| P7.14 Meetings | a meeting, what was added, closed | phone, pc | 407:50491, 408:84835 / 408:85024; AR 408:244915 | to compare | 30 Dec: `#meetings-open`, `-coming`, `-guest`, `-files`, `-closed`, `-gone`, `-long` |
+| P7.14 Meetings | add to it | phone, pc | 407:50555 | to compare | 30 Dec: `#meetings-add`, `-addtext`, `-addfile`, `-addbig`, `-notadded`. "A question for everyone" is left for later |
+| P7.14 Meetings | new, its people, place missing, not sent | phone, pc | 407:50306, 407:50396, 408:84989, 408:84947 | to compare | 30 Dec: `#meetings-formfilled`, `-formpeople`, `-formfound`, `-formnoplace`, `-formnotsent`, `-formedit`. Chosen people have a cross that takes them off, not an arrow |
+| P7.14 Meetings | report, who came, saved, who can see it | phone, pc | 408:84604, 408:84673, 408:84727, 408:84782 | to compare | 30 Dec: `#meetings-report`, `-came`, `-saved`, `-see`, `-reportempty`, `-reportnotsaved` |
+| P7.14 Meetings | the invitation in Inbox | phone | 407:50456 | to compare | 30 Dec: the note's kind `meeting`: invited, moved, added, cancelled |
 
 ## Phase 8 (Figma page 7:92)
 
