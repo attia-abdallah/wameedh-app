@@ -17,13 +17,14 @@
 //! `?check_page_file=<id>&of=<code>`: a file a certificate's check page shows, to anyone
 //! (P4.07, `check_files::show`).
 //! `?task_file=<id>`: a ticket's file (P7.03, `tasks::show`).
+//! `?badge=<picture>`: a badge's own mark (P8.01, `badges::show`).
 //! `?item=<id>`: an item's photo (P9.01), to whoever has the inventory power, and
 //! `&size=original` the photo as it was sent, to keep.
 
 use vercel_runtime::{Error, Request, Response, ResponseBody, run, service_fn};
 use wameedh_server::drive::Drive;
 use wameedh_server::{
-    BAD_REQUEST, Fail, Service, application, bytes_response, check_files, contacts, http,
+    BAD_REQUEST, Fail, Service, application, badges, bytes_response, check_files, contacts, http,
     json_response, logistics, origin_of, papers, photo, query_param, question, serve, sessions,
     signed_in, stream_response, tasks, workshop, workshop_tasks,
 };
@@ -121,6 +122,9 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
     }
     if let Some(file) = query_param(&req, "task_file") {
         return tasks::show(&req, &client, &Service::new(&client)?, &file).await;
+    }
+    if let Some(picture) = query_param(&req, "badge") {
+        return badges::show(&req, &client, &Service::new(&client)?, &picture).await;
     }
     if let Some(item) = query_param(&req, "item") {
         let viewer = signed_in(&req, &client).await?;

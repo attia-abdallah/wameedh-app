@@ -9,6 +9,7 @@
 
 pub mod account;
 pub mod application;
+pub mod badges;
 pub mod check_files;
 pub mod contacts;
 pub mod drive;
