@@ -78,8 +78,8 @@ The page "P7 Operations" only. Done for tickets:
 
 **In the app and not in Figma, to draw or to refuse:**
 
-1. P7.02: the name of a part, "Add an item" with each line's remove button, and "Add a file".
-2. P7.13: "Add who tickets go to", without which a column can't be added.
+1. P7.02: the name of a part, "Add an item" with each line's remove button, and "Add a file": drawn on 30 Dec, every language.
+2. P7.13: "Add who tickets go to", without which a column can't be added: drawn on 30 Dec, every language.
 3. P7.03: the line "The app opened it."
 4. P7.01: a list as the sign over "Nothing for you", where Figma draws the workshops' sign.
 5. P7.12: "to the Media team" with "the", as P7.01 and P7.03 have it; Figma leaves it out here.

@@ -92,7 +92,7 @@ The ten decisions on section C, and "Hand in asks once", are the coordinator's, 
 - **On PC the space opens on the last session begun**, without changing the address, so Back doesn't get stuck.
 - **A sign-off is sent after the 6 seconds of its Undo.** A second one sends the first at once.
 
-## Figma: to draw or settle
+## Figma: to draw or settle (drawn on 30 Dec: 5, 7, the Add people window of 6, the My group page of 8)
 
 1. P1.15: the caption box and Remove for a chosen picture or video.
 2. P1.15: the Attach window (From your phone or From this PC, From a link).

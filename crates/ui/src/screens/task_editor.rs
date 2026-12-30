@@ -616,7 +616,7 @@ fn AddPeople(form: TaskForm, all: Vec<Named>) -> impl IntoView {
     });
     view! {
         <Sheet open=form.adding title=tr("te-add-people") form=true tall=true
-            actions=Box::new(move || view! { <Button label=tr("ls-done") on_click=done /> }.into_any())>
+            actions=Box::new(move || view! { <Button label=tr("dt-done") on_click=done /> }.into_any())>
             <SearchField hint=tr("te-search") value=words clear_label=tr("search-clear") />
             <div class="hi-people">{move || form.adding.get().then(rows)}</div>
         </Sheet>

@@ -479,7 +479,7 @@ pub fn JobEditor(
             <TextField label=tr("te-name") value=form.title error=error disabled=form.saving autocomplete="off" />
             <RichText label=tr("mt-does") value=form.content.body disabled=form.saving files=None />
             <AttachFiles form=form.content can_edit=true attach=Some(acts.attach) />
-            <div class="hi-foot" class:at-foot=phone>
+            <div class="hi-foot hi-foot-wide" class:at-foot=phone>
                 <Button label=tr("wb-save") disabled=waits busy=form.saving on_click=acts.save_job />
             </div>
         </Page>
