@@ -16,6 +16,7 @@ Search the long files (`grep -n`), don't read them whole: for-abdallah, the ledg
 2. What Figma lacks is drawn there first, the whole feature in one go, with a reason for each change.
 3. Database (migration and pgTAP test), then `crates/supa`, then the screen, then its section, words in three languages, css, debug addresses, a sample answer (for every new `public.*` function the app calls, `null` for one that gives nothing back) and a page in `tools/walk.mjs`, the ledger rows.
 4. While writing: `python tools/check.py --only fmt,rules,spaces,db,lint --db <words>`. Then commit and `bash tools/on-github.sh` in the background: GitHub's free machines do the build, every test and the full click test, and the build comes back for the photos (`tools/check.py --no-build --only photos --photos "<regex>"`). All of it on this PC instead: `python tools/check.py --db <words> --pages <places> --photos "<regex>" [--server]`. Read every line it prints; read the whole log when a step fails or looks odd. After a fix: `--only <steps>` for what failed and what the fix touches.
+   Once per phase, French and Frostlight: `WAMEEDH_AS=fr,day node tools/shots.mjs <site> <folder> '<addresses>'`; it names the texts that are cut at the end, and the pictures are looked at as well.
 5. Open the contact sheets, and compare with Figma as CLAUDE.md says (which states, which languages). At full size where something looks off. A screen is skipped only when nothing that affects it changed.
 6. Commit; `bash tools/go-live.sh <commit>` in the background (test/next, then main, then the release).
 7. The real database follows by itself ("Database updates" below); go-live prints its one line. Read what it says when it stops.
@@ -68,6 +69,7 @@ Never end the turn only to wait: the rule is in `CLAUDE.md`, "How the work goes"
 - File `3uarixcxdouE5SGY4vUOf7`. Pages: 7:80 components, 7:81 patterns, 7:84 P0, 7:85 P1, 7:86 P2, 7:87 P3, 7:88 P4, 7:89 P5, 7:90 P6, 7:91 P7, 7:92 P8, 76:202 P9.
 - Fonts load unreliably: load all of them first, trying up to 20 times 1.5 s apart. Switch page once per call. Texts of a fresh copy are only found in the next call. Latin text inside Arabic frames needs IBM Plex Sans set on its range.
 - `get_screenshot` gives an address that lives shortly: download it at once.
+- **Figma's fonts sometimes don't load for many minutes** ("could not be loaded", though the weight is listed): load only the weights of the texts being changed, retry a few times, then do something else and come back. A failed script changes nothing.
 - Shared components and variables change only with abdallah's yes.
 
 - **Which size:** phones 384 to 393 wide (abdallah's S24+), PC 1280. New frames need Night and Frostlight, English and Arabic, and French in Night only.
