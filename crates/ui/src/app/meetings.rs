@@ -391,7 +391,7 @@ pub fn start(nav: Nav, today: Day) -> Section {
         });
         view! {
             <Meetings state=state look=look acts=acts today=today phone=phone offline=offline
-                loaded_at=loaded_at writing=form.open form=the_form one=the_one />
+                loaded_at=loaded_at writing=form.open reporting=desk.writing form=the_form one=the_one />
         }
     };
     let go = move |id: Option<String>| {

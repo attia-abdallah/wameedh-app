@@ -11,7 +11,7 @@ use wameedh_supa::text::Block;
 
 use crate::app::Ui;
 use crate::controls::{
-    Button, IconButton, ListCard, ListRow, RichText, RowEnd, SearchField, TextField,
+    Button, ButtonKind, IconButton, ListCard, ListRow, RichText, RowEnd, SearchField, TextField,
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
@@ -348,9 +348,15 @@ pub fn MeetingFormPage(
     }
     view! {
         <div class="mee-pane mee-form">
-            <div class="mee-top">{nav()}<h2 class="t-title">{head}</h2></div>
+            // Its people are a step of it, with a way back; the form itself closes with Cancel.
+            <div class="mee-top"><Show when=choosing>{nav()}</Show><h2 class="t-title">{head}</h2></div>
             {body}
-            <div class="mee-end">{button}</div>
+            <div class="ct-form-end">
+                <Show when=move || !choosing()>
+                    <Button label=tr("profile-cancel") kind=ButtonKind::Quiet disabled=form.saving on_click=back />
+                </Show>
+                {button}
+            </div>
         </div>
     }
     .into_any()

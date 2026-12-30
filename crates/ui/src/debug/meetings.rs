@@ -382,7 +382,7 @@ pub fn MeetingsPreview(#[prop(into)] state: String) -> impl IntoView {
         });
         view! {
             <Meetings state=st look=look acts=acts today=today phone=phone offline=offline
-                loaded_at=at writing=form.open form=the_form one=the_one />
+                loaded_at=at writing=form.open reporting=desk.writing form=the_form one=the_one />
         }
     };
     view! {
