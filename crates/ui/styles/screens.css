@@ -3714,7 +3714,7 @@ a.row { color: inherit; text-decoration: none; }
 @media (max-width: 839px) { .sheet:has(.mee-seen) .sheet-actions > .btn { flex: 1; } }
 .ct-sheet > .form-message { color: var(--ink); }
 /* On PC a meeting is read on Surface (408:85024). */
-.ct > .inspector.mee-one { background: var(--surface); }
+.mee > .inspector.mee-one { background: var(--surface); }
 .mee-one .mee-facts { background: none; }
 .mee-print { display: none; }
 @media print {
