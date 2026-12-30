@@ -1424,6 +1424,10 @@ wpg-closed = Candidatures fermées
 wpg-took-place = A eu lieu du { $from } au { $to }
 wpg-took-place-on = A eu lieu le { $day }
 wpg-past = A eu lieu
+wpg-came = { $n ->
+    [one] { $n } présent
+   *[other] { $n } présents
+}
 wpg-closes-tonight = Ferme ce soir à { $time }
 wpg-closes-date = Ferme le { $day } à { $time }
 wpg-closes-before = Ferme { $h } heures avant la séance 1
@@ -1475,6 +1479,10 @@ st-accepted-body = Ton ticket est prêt
 st-waiting = Liste d’attente
 st-waiting-place = Liste d’attente, { $place }
 st-declined = Pas cette fois
+st-declined-body = { $seats ->
+    [one] 1 place pour { $n } candidatures.
+   *[other] { $seats } places pour { $n } candidatures.
+}
 st-withdrawn = Retirée
 st-withdraw = Retirer ma candidature
 st-withdraw-title = Retirer ta candidature ?
@@ -1615,6 +1623,8 @@ tk-empty = Pas encore de tickets
 tk-empty-body = Quand un atelier t’accepte, son ticket apparaît ici et marche hors ligne.
 tk-upcoming = À venir
 tk-past = Passés
+tk-came = Présence : { $n } sur { $of }
+tk-came-certificate = Présence : { $n } sur { $of }, certificat
 
 # P1.12 Send as a ticket, P1.22 the tickets
 wt-send-as = Envoyer en ticket

@@ -166,7 +166,7 @@ pub fn footer_line(lang: Lang, p: &WorkshopPage) -> String {
         "past" => {
             let first = p.first_day.as_deref().and_then(Day::parse);
             let last = p.last_day.as_deref().and_then(Day::parse);
-            return match (first, last) {
+            let when = match (first, last) {
                 (Some(f), Some(l)) if l > f => {
                     // "8 to 13 Dec", or "28 Nov to 3 Dec" across months.
                     let to = l.format(lang);
@@ -192,6 +192,12 @@ pub fn footer_line(lang: Lang, p: &WorkshopPage) -> String {
                 }
                 _ => t(lang, "wpg-past", None),
             };
+            let came = p.came.map(|n| {
+                let mut x = FluentArgs::new();
+                x.set("n", n);
+                t(lang, "wpg-came", Some(&x))
+            });
+            return [when, came.unwrap_or_default()].sentences();
         }
         _ => {}
     }
@@ -592,7 +598,7 @@ pub fn WorkshopPagePreview(state: String, #[prop(optional)] apply: bool) -> impl
         "summary": "Program an STM32 from blinking an LED to reading sensors over I2C.",
         "description": if long { Some("Three evenings in A103. Bring a laptop with STM32CubeIDE installed; boards are lent at the door and come back at the end of each session. The last session is a small project of your own, shown to the others, and it earns the certificate.") } else { None },
         "room": "A103", "instructors": if long { vec!["Ayoub Bensalem", "Lina Kaci", "Dr. Samir Belaid", "Yasmine Ait Ahmed"] } else { vec!["Ayoub Bensalem", "Lina Kaci"] }, "seats": 24, "closes": "date", "closes_at": "2026-12-07T23:59",
-        "closed_on": "2026-12-06", "first_day": "2026-12-08", "last_day": "2026-12-13",
+        "closed_on": "2026-12-06", "first_day": "2026-12-08", "last_day": "2026-12-13", "came": (status == "past").then_some(21),
         "today": "2026-12-07", "status": status, "waiting": 4, "picked": 24,
         "applied": match state.as_str() { "applied" => Some("sent"), "waitlist" => Some("waiting"), "accepted" => Some("accepted"), _ => None },
         "applied_on": "2026-12-04",
@@ -712,9 +718,19 @@ mod tests {
         p.applied = Some("sent".into());
         p.applied_on = Some("2026-12-04".into());
         assert_eq!(plain(footer_line(Lang::En, &p)), "Applied Fri 4 Dec");
+        let mut over = page("past");
         assert_eq!(
-            plain(footer_line(Lang::En, &page("past"))),
+            plain(footer_line(Lang::En, &over)),
             "Took place 8 to 13 Dec"
+        );
+        over.came = Some(21);
+        assert_eq!(
+            plain(footer_line(Lang::En, &over)),
+            "Took place 8 to 13 Dec. 21 attended"
+        );
+        assert_eq!(
+            plain(footer_line(Lang::Fr, &over)),
+            "A eu lieu du 8 au 13 déc. 21 présents"
         );
     }
 

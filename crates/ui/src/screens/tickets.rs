@@ -70,6 +70,27 @@ fn row_title(lang: Lang, t0: &Ticket, s: Option<&TicketSession>) -> String {
     }
 }
 
+/// A workshop that is over: "Checked in 3 of 3, certificate"; its last day when nobody was
+/// checked in.
+fn past_line(lang: Lang, t0: &Ticket) -> String {
+    let Some(came) = t0.came.filter(|n| *n > 0) else {
+        return t0
+            .sessions
+            .last()
+            .map(|s| when(lang, s))
+            .unwrap_or_default();
+    };
+    let mut a = FluentArgs::new();
+    a.set("n", came);
+    a.set("of", t0.sessions.len());
+    let key = if t0.certificate {
+        "tk-came-certificate"
+    } else {
+        "tk-came"
+    };
+    t(lang, key, Some(&a))
+}
+
 /// Me's My tickets row: the next session's, or the latest workshop once all are over.
 pub fn me_line(lang: Lang, account: Account) -> Option<String> {
     let (next, over) = account
@@ -305,8 +326,7 @@ pub fn Tickets(
             .into_any();
         }
         let (next, over) = day.with_value(|d| sort_tickets(&all, d));
-        let row = |w: Ticket, s: Option<TicketSession>, title: String| {
-            let line = s.as_ref().map(|s| when(lang, s)).unwrap_or_default();
+        let row = |w: Ticket, s: Option<TicketSession>, title: String, line: String| {
             let to = (w.workshop, s.map(|s| s.n));
             view! {
                 <ListRow title=title caption=Signal::stored(line) end=RowEnd::Chevron
@@ -317,14 +337,16 @@ pub fn Tickets(
             .into_iter()
             .map(|(w, s)| {
                 let title = row_title(lang, &w, s.as_ref());
-                row(w, s, title)
+                let line = s.as_ref().map(|s| when(lang, s)).unwrap_or_default();
+                row(w, s, title, line)
             })
             .collect::<Vec<_>>();
         let over = over
             .into_iter()
             .map(|w| {
                 let (s, title) = (w.sessions.last().cloned(), w.name.clone());
-                row(w, s, title)
+                let line = past_line(lang, &w);
+                row(w, s, title, line)
             })
             .collect::<Vec<_>>();
         view! {
@@ -374,9 +396,10 @@ pub fn sample(state: &str) -> Vec<Ticket> {
     let mut list: Vec<Ticket> = serde_json::from_value(serde_json::json!([
         { "workshop": "es", "name": "Embedded Systems", "sessions": [
             s(1, "2026-12-08", "A103"), s(2, "2026-12-10", "A103"), s(3, "2026-12-13", "A103")] },
-        { "workshop": "ar", "name": "Arduino first steps", "sessions": [
+        { "workshop": "ar", "name": "Arduino first steps", "came": 2, "sessions": [
             s(1, "2026-11-18", "A103"), s(2, "2026-11-25", "A103")] },
-        { "workshop": "pcb", "name": "PCB design in KiCad 2025", "sessions": [s(1, "2025-12-02", "Lab B12")] }
+        { "workshop": "pcb", "name": "PCB design in KiCad 2025", "came": 3, "certificate": true, "sessions": [
+            s(1, "2025-12-02", "Lab B12"), s(2, "2025-12-04", "Lab B12"), s(3, "2025-12-07", "Lab B12")] }
     ]))
     .unwrap();
     if state == "group" {
@@ -468,9 +491,22 @@ mod tests {
             plain(card_line(Lang::En, &l[0], s)),
             "Session 1 of 3. Tue 8 Dec, 14:00, A103"
         );
+        assert_eq!(plain(past_line(Lang::En, &l[1])), "Checked in 2 of 2");
         assert_eq!(
-            plain(card_line(Lang::En, &l[2], &l[2].sessions[0])),
-            "Tue 2 Dec, 14:00, Lab B12"
+            plain(past_line(Lang::En, &l[2])),
+            "Checked in 3 of 3, certificate"
+        );
+        let mut nobody = l[2].clone();
+        nobody.came = None;
+        assert_eq!(
+            plain(past_line(Lang::En, &nobody)),
+            "Sun 7 Dec, 14:00, Lab B12"
+        );
+        // One session only: its number says nothing.
+        nobody.sessions.drain(..2);
+        assert_eq!(
+            plain(card_line(Lang::En, &nobody, &nobody.sessions[0])),
+            "Sun 7 Dec, 14:00, Lab B12"
         );
     }
 }

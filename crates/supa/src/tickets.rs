@@ -65,6 +65,12 @@ pub struct Ticket {
     pub place: OwnPlace,
     #[serde(default)]
     pub sessions: Vec<TicketSession>,
+    /// How many of its sessions they came to; nothing when none.
+    #[serde(default)]
+    pub came: Option<u32>,
+    /// Their certificate is there.
+    #[serde(default)]
+    pub certificate: bool,
 }
 
 impl TicketSession {

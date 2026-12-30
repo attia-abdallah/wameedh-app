@@ -117,6 +117,17 @@ fn own_place(lang: Lang, place: &OwnPlace) -> Option<AnyView> {
     (!list.is_empty()).then(|| view! { <ul class="st-place">{list}</ul> }.into_any())
 }
 
+/// "24 seats for 61 applications.": only when there were more people than seats.
+fn seats_line(lang: Lang, a: &MyApplication) -> Option<String> {
+    let (seats, n) = (a.seats?, a.applications?);
+    (n > seats).then(|| {
+        let mut x = FluentArgs::new();
+        x.set("seats", seats);
+        x.set("n", n);
+        t(lang, "st-declined-body", Some(&x))
+    })
+}
+
 fn steps(lang: Lang, a: &MyApplication) -> Vec<(String, Option<String>, Step)> {
     let w = |k: &str| t(lang, k, None);
     let applied = |s: Step| (w("st-applied"), Some(moment(lang, &a.sent_at)), s);
@@ -154,7 +165,7 @@ fn steps(lang: Lang, a: &MyApplication) -> Vec<(String, Option<String>, Step)> {
             } else if a.freed {
                 (w("st-freed"), Some(w("st-freed-body")))
             } else {
-                (w("st-declined"), None)
+                (w("st-declined"), seats_line(lang, a))
             };
             [Some(applied(Step::Done)), reviewed]
                 .into_iter()
@@ -340,6 +351,8 @@ pub fn sample(form: &StatusForm, state: &str) {
             reviewed_on: (state == "reviewed").then(|| "2026-12-07".into()),
             withdrawn_at: (state == "withdrawn").then(|| "2026-12-07T10:12".into()),
             place: (state == "waiting").then_some(2),
+            seats: (state == "declined").then_some(24),
+            applications: (state == "declined").then_some(61),
             place_in: if state == "group" {
                 serde_json::from_value(serde_json::json!({
                     "group": { "name": "A", "room": "A103", "instructors": ["Lina Kaci", "Dr. Samir Belaid"] },

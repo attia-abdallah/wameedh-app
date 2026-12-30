@@ -571,6 +571,9 @@ pub struct WorkshopPage {
     pub sessions: Vec<PageSession>,
     /// open, tonight, members, chosen, full (its seats filled), closed, past.
     pub status: String,
+    /// Over: how many people came, once somebody was checked in.
+    #[serde(default)]
+    pub came: Option<u32>,
     /// How many are on the waiting list, when the seats show.
     #[serde(default)]
     pub waiting: Option<u32>,
@@ -634,6 +637,11 @@ pub struct MyApplication {
     /// Their own seat went to someone else, since they couldn't come.
     #[serde(default)]
     pub freed: bool,
+    /// Declined, when the organisers show the seats: how many, for how many applications.
+    #[serde(default)]
+    pub seats: Option<u32>,
+    #[serde(default)]
+    pub applications: Option<u32>,
     /// Applications are open.
     #[serde(default)]
     pub open: bool,

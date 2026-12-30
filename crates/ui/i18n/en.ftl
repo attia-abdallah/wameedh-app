@@ -1427,6 +1427,7 @@ wpg-closed = Applications closed
 wpg-took-place = Took place { $from } to { $to }
 wpg-took-place-on = Took place on { $day }
 wpg-past = Took place
+wpg-came = { $n } attended
 wpg-closes-tonight = Closes tonight at { $time }
 wpg-closes-date = Closes { $day } at { $time }
 wpg-closes-before = Closes { $h } hours before session 1
@@ -1481,6 +1482,10 @@ st-accepted-body = Your ticket is ready
 st-waiting = Waiting list
 st-waiting-place = Waiting list, { $place }
 st-declined = Not this time
+st-declined-body = { $seats ->
+    [one] 1 seat for { $n } applications.
+   *[other] { $seats } seats for { $n } applications.
+}
 st-withdrawn = Withdrawn
 st-withdraw = Withdraw my application
 st-withdraw-title = Withdraw your application?
@@ -1621,6 +1626,8 @@ tk-empty = No tickets yet
 tk-empty-body = When a workshop accepts you, its ticket shows here and works offline.
 tk-upcoming = Upcoming
 tk-past = Past
+tk-came = Checked in { $n } of { $of }
+tk-came-certificate = Checked in { $n } of { $of }, certificate
 
 # P1.12 Send as a ticket, P1.22 the tickets
 wt-send-as = Send as a ticket

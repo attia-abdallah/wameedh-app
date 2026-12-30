@@ -1440,6 +1440,7 @@ wpg-closed = أُغلق التقديم
 wpg-took-place = جرت من { $from } إلى { $to }
 wpg-took-place-on = جرت يوم { $day }
 wpg-past = جرت
+wpg-came = حضر { $n }
 wpg-closes-tonight = يُغلق الليلة على { $time }
 wpg-closes-date = يُغلق يوم { $day } على { $time }
 wpg-closes-before = يُغلق قبل الحصة 1 بـ { $h } ساعة
@@ -1492,6 +1493,7 @@ st-accepted-body = تذكرتك جاهزة
 st-waiting = قائمة الانتظار
 st-waiting-place = قائمة الانتظار، المرتبة { $place }
 st-declined = ليس هذه المرة
+st-declined-body = { $seats } مقعدًا لـ { $n } ترشحًا.
 st-withdrawn = سُحب
 st-withdraw = اسحب طلبي
 st-withdraw-title = تسحب طلبك؟
@@ -1644,6 +1646,8 @@ tk-empty = لا تذاكر بعد
 tk-empty-body = عندما تقبلك ورشة، تظهر تذكرتها هنا وتعمل دون اتصال.
 tk-upcoming = القادمة
 tk-past = السابقة
+tk-came = حضرت { $n } من { $of }
+tk-came-certificate = حضرت { $n } من { $of }، شهادة
 
 # P1.12 Send as a ticket, P1.22 the tickets
 wt-send-as = أرسلها كتذكرة
