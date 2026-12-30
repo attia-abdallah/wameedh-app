@@ -93,7 +93,7 @@ Everything you said while something else was being built. The long version of ea
 | A certificate design in another size than A4, moved and resized on the sheet | 26 Dec | to decide, in part 3; A4 only meanwhile |
 | Certificates: delete any element (name, QR, code, the description, any text), for everyone or for one person only, whose certificate stays theirs | 26 Dec | noted. Details in "Your ideas: the details" |
 | Certificates: make a design with code, with a guide to download and give to an AI | 29 Dec | the code is SVG (decided, 29 Dec). Details in "Your ideas: the details" |
-| Certificates: see them by workshop, event, project and so on, like Media's albums and folders | 30 Dec | noted, after the list being built now. That list has a menu "Workshop or event" that filters it; your idea goes further, and it can start before phase 6: one list of places that projects and events add themselves to later. Details in "Your ideas: the details" |
+| Certificates: see them by workshop, event, project and so on, like Media's albums and folders | 30 Dec | **we have it** (you, 30 Dec): the "Workshop or event" menu in Manage, Certificates, live since 30 Dec. Workshops and "No event" today; events and projects join it when phase 6 builds them. Details below |
 | Public components: choose who sees the list, and a way for members to open it | 29 Dec | noted. Details in "Your ideas: the details" |
 | Anything deleted in the app goes to a "Deleted media" folder on the Drive, and you empty it yourself | 29 Dec | noted. Details in "Your ideas: the details" |
 | Titles: where are Save and Delete? | 29 Dec | checked: they exist, too far down to be seen. Details in "Your ideas: the details" |
@@ -1114,19 +1114,18 @@ Everything decided about workshops, gathered in one place with the fixes: `docs/
 
 # 4. Your ideas: the details
 
-## Certificates seen by workshop, event, project and so on (you, 30 Dec): to discuss
+## Certificates seen by workshop, event, project and so on (you, 30 Dec): we have it, with the filter
 You: "Also in certificates i should be able to see by event / workshop/ project and so on ( kind of the idea of media idk if we did a version proper for workshop) put that in for abdallah".
-- **What there is:** in Workshop management, each workshop has its own page, Certificates to confirm, with only its people. Being built now: the list of every certificate of the club, with a menu "Workshop or event" (searchable), a Kind and a State. Choosing a workshop there also gives the way to its page.
-- **What your idea adds:** opening Certificates on the places first, as Media opens on its albums: one row or picture for each workshop, event, competition or project, with its date, its design and how many are confirmed or waiting, and those made for no event on their own. Pressing one shows its certificates. "All" stays, with the filters.
-- **It doesn't have to wait for phase 6** (you, 30 Dec: "u can disagn it in a way that work when the phase 6 is built it just plug in [...] a list of what show up and when buuilding phase 6 a function add projects and events in there"). You're right, and this is how I would do it:
+- **We already have it** (you, 30 Dec: "we already have seeing by event and workshop in the filter"). In Manage, Certificates, the menu "Workshop or event" (searchable) shows one workshop's certificates, or those made for no event. In Workshop management, each workshop also has its own page. So no separate page that opens on the places first.
+- **What the menu can't show yet:** events, competitions and projects, because the app has none before phase 6. They join the same menu then, as below.
+- **For phase 6, so that it just plugs in** (you, 30 Dec: "u can disagn it in a way that work when the phase 6 is built it just plug in [...] a list of what show up and when buuilding phase 6 a function add projects and events in there"). You're right, and this is how I would do it:
   - **One list of places, for the whole app.** A place is anything the club does that people take part in: a workshop today; an event, a competition, a trip or a project later. The list knows the same few things about each: its kind, name, dates, picture, who runs it, who may see it, and where it opens.
   - **Each kind adds itself.** Workshops fill the list now. When phase 6 builds projects and events, each brings its own small part ("here are mine") and they show up everywhere the list is used. No page is changed for it.
   - **The pages read only the list.** Certificates, Media's albums, the "Workshop or event" menus, the calendar and who may do what for one event ask "which places?", never "which workshops?". A page made this way for workshops already works for projects.
   - **What each kind can do is said once:** does it have sessions, certificates, an album, a team, applications? A page shows only what the kind has. A project without sessions simply has no attendance.
   - **Half of it exists.** Media's albums already accept an event, a competition or a trip without a workshop, and a power for one event already isn't tied to workshops. Certificates, messages, teams and applications still point at a workshop only.
   - **How to get there without risk:** (1) make the list with workshops in it, and let Certificates be the first page that reads it; (2) Media's albums and the menus next; (3) the rest moves when phase 6 needs it. Nothing changes for members at any step, and each step is tested on its own.
-- **My choice meanwhile:** step 1 comes with this page, after the certificates being built now. The page is drawn in Figma first: workshops in it, and what it looks like with a project and a competition.
-- **To choose:** whether Certificates opens on the places or on All.
+- **When:** nothing to build now. The list of places is made at the start of phase 6, with the first kind that isn't a workshop.
 
 ## Certificates: a design made with code (you, 29 Dec): SVG decided, the rest to discuss
 You: "maybe we should also be able to create certificates disagn with code? (and u put there a file i can download with doc to give ai when i create the certificates code with ai) idk if html or other cause it should be fully customisable".

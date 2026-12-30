@@ -13,7 +13,7 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 
 **2. The certificate reveal (P4.05): being built** in `.claude/worktrees/certificate-reveal`, branch `certificate-reveal`: the light once, then the certificate, the first time its person opens it. Written: the database (`20270126090000_certificate_reveal.sql`, tests in `167_certificates`), the screen (`screens/certificate_reveal.rs`, `screens/my_certificates.rs`), `#mc-flash`, `#mc-reveal`. Left: its checks, the comparison with Figma, going live. The feedback form before it comes with Feedback (P4.11, P4.12).
 
-**3. Then certificates again:** decided and not in the database yet: a certificate for a whole team with its members on the check page (R45, R47), the parts the check page shows, written in Create (R47), the four separate powers Create, Edit, Confirm, Design (R46; today one power, `certificates`, covers the first three), an image zone needing the designs power on the server too. And abdallah's idea of 30 Dec, certificates seen by workshop, event and project (`docs/for-abdallah.md`).
+**3. Then certificates again:** decided and not in the database yet: a certificate for a whole team with its members on the check page (R45, R47), the parts the check page shows, written in Create (R47), the four separate powers Create, Edit, Confirm, Design (R46; today one power, `certificates`, covers the first three), an image zone needing the designs power on the server too. Seeing them by workshop or event is there already, in the list's menu (abdallah, 30 Dec); one list of places for every kind waits for phase 6 (`docs/for-abdallah.md`).
 
 ## Merged and live
 - Phase 0, and phase 1 except the leftovers below.
