@@ -1939,6 +1939,8 @@ button.fd-card:hover .fd-front { background: color-mix(in srgb, var(--ink) 5%, v
 .rv-previous { inset-inline-start: var(--space-16); }
 .rv-next { inset-inline-end: var(--space-16); }
 .rv-keys, .rv-more { display: flex; gap: var(--space-8); }
+/* "Identifier des personnes" is long: the three buttons fit a phone with 12 px sides. */
+:lang(fr) .rv-phone .rv-more .btn { padding-inline: 12px; }
 .rv-key { flex: none; display: flex; align-items: center; justify-content: center; gap: var(--space-12); block-size: 42px; padding: 0 var(--space-12); border: 1px solid var(--stroke); border-radius: var(--radius-chip); background: var(--surface); color: var(--copy); font-family: inherit; cursor: pointer; transition: background-color var(--t-micro); }
 .rv-letter { color: var(--ink); font: 600 18px/24px var(--font-mono); }
 .rv-key:hover { background: var(--raised); }
