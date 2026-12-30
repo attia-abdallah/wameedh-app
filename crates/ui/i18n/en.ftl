@@ -4918,6 +4918,7 @@ mee-see-nobody = Nobody
 mee-see-nobody-body = Kept in the history, closed to everyone, also to the people who came. Only you or the app admin can open it again.
 mee-cancel = Cancel the meeting
 mee-cancel-ask = Cancel this meeting?
+mee-keep = Keep it
 mee-cancel-body = Everyone invited is told, and what was added to it goes.
 mee-add-title = Add to the meeting
 mee-text = Text

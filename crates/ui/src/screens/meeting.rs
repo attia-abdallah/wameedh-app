@@ -595,7 +595,7 @@ pub fn Meeting(
         </Sheet>
         <Sheet open=desk.cancel_open title=tr("mee-cancel-ask") body=tr("mee-cancel-body") form=true confirm_dialog=true
             actions=Box::new(move || view! {
-                <Button label=tr("tt-keep-it") kind=ButtonKind::Quiet on_click=Callback::new(move |()| desk.cancel_open.set(false)) />
+                <Button label=tr("mee-keep") kind=ButtonKind::Quiet on_click=Callback::new(move |()| desk.cancel_open.set(false)) />
                 <Button label=tr("mee-cancel") kind=ButtonKind::Destructive busy=busy("cancel") disabled=offline on_click=acts.cancel />
             }.into_any())>
             {wrong("tkt-not-done")}

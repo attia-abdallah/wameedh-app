@@ -19,7 +19,7 @@ const jobs = [];
 // WAMEEDH_AS=fr, day or fr,day: the same addresses in French or in Frostlight instead, for the
 // look at each of them once per phase. Every text that is cut is named at the end.
 const as = (process.env.WAMEEDH_AS || '').split(',').filter(Boolean);
-const cut = [];
+const cut = [], covered = [];
 for (const a of list)
   for (const s of a.states) {
     const h = (a.base + s).slice(1);
@@ -74,6 +74,17 @@ const CUT = `(() => { const found = [];
   }
   return [...new Set(found)]; })()`;
 
+// The cross that closes a side panel never lies on a message or a word.
+const COVERS = `(() => { const found = [];
+  for (const x of document.querySelectorAll('.panel-close .icon, .panel-close svg')) {
+    const a = x.getBoundingClientRect(); if (!a.width) continue;
+    const words = document.createTreeWalker(document.querySelector('#app') ?? document.body, NodeFilter.SHOW_TEXT);
+    const boxes = [...document.querySelectorAll('.form-message, .offline-message')].map((e) => [e.innerText, [e.getBoundingClientRect()]]);
+    for (let n; (n = words.nextNode()); ) { if (!n.data.trim() || n.parentElement.closest('.panel-close, dialog')) continue; const r = document.createRange(); r.selectNodeContents(n); boxes.push([n.data, [...r.getClientRects()]]); }
+    for (const [text, rects] of boxes) if (rects.some((b) => b.width && b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top)) found.push('the cross lies on: ' + text.trim().slice(0, 50));
+  }
+  return [...new Set(found)]; })()`;
+
 // WAMEEDH_BROWSERS: fewer when the PC is short of memory.
 const edges = +process.env.WAMEEDH_BROWSERS || Math.max(1, Math.min(6, Math.floor(cpus().length / 2)));
 const FROZEN = 30000;
@@ -115,6 +126,7 @@ async function browser(k) {
     }
     if (same < 2) failed.push(h);
     if (as.length) for (const t of (await ask(CUT)) ?? []) cut.push(`${h}: ${t}`);
+    for (const t of (await ask(COVERS)) ?? []) covered.push(`${h}: ${t}`);
     if (shot) writeFileSync(join(out, `${h}.png`), Buffer.from(shot, 'base64'));
     } catch (e) {
       if (e.message !== 'frozen') throw e;
@@ -130,4 +142,5 @@ await Promise.all(Array.from({ length: edges }, (_, k) => browser(k)));
 server.close();
 console.log(`${total} pictures in ${out}`, failed.length ? `not settled: ${failed.join(' ')}` : '', frozen.length ? `frozen (an endless loop): ${frozen.join(' ')}` : '');
 if (as.length) console.log(cut.length ? `cut:\n${cut.sort().join('\n')}` : 'nothing is cut');
-if (frozen.length) process.exitCode = 1;
+if (covered.length) console.log(`covered:\n${covered.sort().join('\n')}`);
+if (frozen.length || covered.length) process.exitCode = 1;
