@@ -207,6 +207,15 @@ const ANSWERS = {
     { id: 'n4', kind: 'star_given', read: true, day: '2026-11-20', time: '11:00', data: { count: 2, by_name: 'Nour Hamidi' } }, { id: 'n6', kind: 'tagged', read: true, day: '2026-11-20', time: '10:00', data: { album: 'a1', name: 'Embedded Systems', pictures: 3, videos: 1 } }, { id: 'n5', kind: 'from_later', read: true, day: '2025-11-20', time: '11:00', data: {} }] },
   inbox_unread: 2, read_note: 1,
   tasks_list: { club: 2, parts: [{ workshop: 'd1', name: 'PCB design', part: 'artwork', by: { id: 'u2', name: 'Amina Belkacem' }, day: '2026-12-05', time: '11:00' }], mine: [ticket], opened: [{ ...ticket, id: 'k2', title: 'Room A103 on Tuesday', status: 'done', done: '2026-12-02', to: [{ id: 'u2', name: 'Amina Belkacem' }], by: { id: 'u1', name: 'Test Admin' }, new: 0 }] },
+  projects_home: { edits: true, all: true, waiting: 1, projects: [
+    { id: 'pj1', name: 'Smart greenhouse', about: 'Water the garden', mentor: { id: 'u1', name: 'Test Admin' }, looking: 'embedded C and mechanics', places: 6, left: 3, show_team: true, people: 1, mine: true },
+    { id: 'pj2', name: 'Nour 2', about: 'A line follower', mentor: { id: 'u2', name: 'Amina Belkacem' }, looking: 'firmware', places: 2, left: 1, show_team: true, people: 1 },
+    { id: 'pj3', name: 'Club 3D printer', hidden_on: '2026-12-01', people: 0 }] },
+  project_page: { id: 'pj2', name: 'Nour 2', mentor: { id: 'u2', name: 'Amina Belkacem' }, looking: 'firmware, PCB design', places: 2, left: 1, show_team: true, people: 1, edits: true, can_ask: true,
+    objective: [{ k: 'p', c: [{ t: 'A faster line follower' }] }], team: [{ id: 'u3', name: 'Sara Meziane', part: 'Firmware' }] },
+  project_requests: [{ id: 'pr1', person: { id: 'u3', name: 'Sara Meziane' }, project: 'pj1', project_name: 'Smart greenhouse', part: 'Embedded C', why: 'I built a soil sensor.', status: 'waiting', on: '2026-12-06' },
+    { id: 'pr2', person: { id: 'u4', name: 'Anis Ferhat' }, project: 'pj1', project_name: 'Smart greenhouse', status: 'refused', on: '2026-12-05', by: 'Test Admin', by_me: true }],
+  save_project: null, set_project: null, delete_project: null, ask_project: null, withdraw_project_request: null, answer_project_request: null,
   meetings_list: { call: true, upcoming: [{ id: 'mt1', title: 'Board meeting', day: '2026-12-14', time: '18:00', place: 'Club room', invited: 2 }],
     history: [{ id: 'mt2', title: 'Media team', day: '2026-12-03', time: '13:00', place: 'B12', invited: 2, reported: true, report_by: 'Amina Belkacem', names: ['Amina Belkacem'], words: 'pictures' }] },
   meeting_page: { id: 'mt1', title: 'Board meeting', day: '2026-12-07', time: '09:00', place: 'Club room', invited: 2, runs: true, mine: true, seen_by: 'invited', begun: true, called_by: { id: 'u1', name: 'Test Admin' },
@@ -260,7 +269,7 @@ const ANSWERS = {
   });
 }
 const SESSION = { access_token: 'sample', refresh_token: 'sample', expires_at: new Date(2026, 11, 7, 11, 0, 0).getTime() / 1000, user: { id: 'u1', email: 'test@example.test' } };
-const PLACES = ['workshops', 'w/embedded-systems', 'w/before-the-answers', 'club', 'inbox', 'inbox/n1', 'inbox/n3', 'me', 'me/tickets', 'tasks', 'tasks/club', 'tasks/k1', 'meetings', 'meetings/mt1', 'people/tickets', 'people/inactive', 'people/badges', 'people/recap', 'me/badges', 'me/year/2025', 'me/pictures', 'me/pictures/p1', 'me/certificates', 'me/certificates/c1', 'me/certificates/c2', 'verify', 'verify/W-2026-0142', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
+const PLACES = ['workshops', 'w/embedded-systems', 'w/before-the-answers', 'club', 'inbox', 'inbox/n1', 'inbox/n3', 'me', 'me/tickets', 'tasks', 'tasks/club', 'tasks/k1', 'meetings', 'meetings/mt1', 'projects', 'projects/pj2', 'projects/requests', 'people/tickets', 'people/inactive', 'people/badges', 'people/recap', 'me/badges', 'me/year/2025', 'me/pictures', 'me/pictures/p1', 'me/certificates', 'me/certificates/c1', 'me/certificates/c2', 'verify', 'verify/W-2026-0142', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
   'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'workshop-management/w1/manage', 'workshop-management/w1/applications', 'workshop-management/w1/certificates', 'workshop-management/w1/certificates/c1/name', 'workshop-management/w1/certificates/c1/edit', 'workshop-management/w1/certificates/c1/check-page', 'workshop-management/w1/results', 'workshop-management/w1/groups', 'certificates', 'certificates/designs', 'certificates/feedback', 'certificates/c5/edit', 'certificates/c5/name', 'certificates/c5/check-page', 'certificates/cd1', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
   'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'secretary', 'secretary/k2', 'secretary/k3', 'timetables', 'timetables/l1', 'timetables/l1-all', 'timetables/l3', 'timetables/l3-1', 'timetables/l3-2', 'timetables/year', 'timetables/free', 'me/schedule', 'logistics', 'logistics/i1', 'logistics/categories', 'logistics/loans', 'logistics/file', 'w/embedded-systems/learn', 'w/embedded-systems/learn/session/s1', 'w/embedded-systems/learn/task/k5', 'w/embedded-systems/learn/team/m4', 'w/embedded-systems/learn/my-team/m4', 'w/embedded-systems/learn/person/u5', 'w/embedded-systems/learn/task/k6/hand-ins', 'w/embedded-systems/learn/task/k6/hand-ins/u5', 'workshop-management/w1/tasks', 'workshop-management/w1/tasks/k5', 'logistics/components', 'club/components', 'club/components/manage', 'logistics/borrower/b1', 'me/loans', 'search', 'search?q=stm32&when=past&open=1', 'terms', 'club/alumni', 'delete-account', 'nowhere/at-all'];
 
@@ -276,6 +285,7 @@ const FIXED = [
   [/^\/(media|timetables)(\/|$)/, 'the albums or the groups are the narrow list, the page itself is beside it'],
   [/^\/w\/[^/]+(\/learn(\/.*)?)?$/, 'a workshop, and its learning space: what is read is beside the trace'],
   [/^\/me\/pictures\/./, 'a picture and what is known of it'],
+  [/^\/projects/, 'the hub is the narrow list, the projects or the requests are beside it'],
   [/^\/inbox/, 'one note is always open beside the list'],
   [/^\/me\/certificates/, 'one certificate is always open beside the list'],
   [/^\/workshop-management\/[^/]+\/certificates$/, 'one person is always open beside the list; the button goes back to the first'],

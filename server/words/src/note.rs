@@ -90,6 +90,9 @@ pub enum Opens {
     Ticket(String),
     /// A meeting (P7.14).
     Meeting(String),
+    /// A project, or the requests to join the reader's (P6.07, P6.08).
+    Project(String),
+    ProjectRequests,
     /// The reader's own badges (P8.01).
     Badges,
     /// The pictures and videos the reader is on (P8.10).
@@ -451,6 +454,33 @@ pub fn said(lang: Lang, n: &Note) -> Said {
                 .filter(|_| what != "inbox-mee-cancelled")
                 .map(Opens::Meeting);
         }
+        "project" if n.text("name").is_some() && project_words(n).is_some() => {
+            let project = n.text("name").unwrap_or_default();
+            let what = project_words(n).unwrap_or_default();
+            let mut a = args([("project", project)]);
+            let many = n.get::<u32>("n").filter(|n| *n > 1);
+            a.set(
+                "name",
+                s.from.clone().unwrap_or_else(|| tr("inbox-tkt-app")),
+            );
+            s.title = match many.filter(|_| what == "inbox-prj-asked") {
+                Some(n) => {
+                    a.set("n", n);
+                    with("inbox-prj-asked-n", a)
+                }
+                None => with(what, a),
+            };
+            s.body = match what {
+                "inbox-prj-mentor" => text(tr("inbox-prj-mentor-body")),
+                "inbox-prj-refused" => n.body(),
+                _ => Vec::new(),
+            };
+            s.opens = match what {
+                "inbox-prj-asked" => Some(Opens::ProjectRequests),
+                "inbox-prj-gone" => None,
+                _ => n.text("project").map(Opens::Project),
+            };
+        }
         kind => {
             s.title = n.text("title").or(name).unwrap_or_default();
             s.body = n.body();
@@ -503,6 +533,18 @@ pub fn moment(lang: Lang, at: &str) -> Option<String> {
         day
     } else {
         format!("{day}{}{time}", comma(lang))
+    })
+}
+
+/// What happened to a project, or to somebody's request to join it.
+fn project_words(n: &Note) -> Option<&'static str> {
+    Some(match n.text("what")?.as_str() {
+        "asked" => "inbox-prj-asked",
+        "accepted" => "inbox-prj-accepted",
+        "refused" => "inbox-prj-refused",
+        "mentor" => "inbox-prj-mentor",
+        "gone" => "inbox-prj-gone",
+        _ => return None,
     })
 }
 

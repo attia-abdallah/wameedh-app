@@ -39,6 +39,7 @@ pub mod papers;
 pub mod people;
 pub mod places;
 pub mod profile;
+pub mod projects;
 pub mod recap;
 pub mod recover;
 pub mod reminders;

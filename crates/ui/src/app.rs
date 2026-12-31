@@ -53,6 +53,7 @@ mod people;
 mod person;
 mod places;
 mod powers;
+mod projects;
 mod push;
 mod questions;
 mod recap;
@@ -141,6 +142,7 @@ struct Sections {
     recap_admin: recap_admin::Section,
     learning: learning::Section,
     workshop_tasks: workshop_tasks::Section,
+    projects: projects::Section,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -367,6 +369,7 @@ pub fn AppShell(
     let my_certificates = my_certificates::start(nav);
     let person = person::start(nav, people);
     over::start(nav, people, club, person);
+    let projects = projects::start(nav, workshops.wh_today, people.catalogue);
     let ticket_rules = ticket_rules::start(nav);
     let inactive = inactive::start(nav, person);
     let badges = badges::start(nav);
@@ -453,6 +456,7 @@ pub fn AppShell(
         recap_admin,
         learning,
         workshop_tasks,
+        projects,
     };
     let palette = palette::start(nav, all);
     let places = places::start(nav, all, push, start_on_me);
@@ -627,6 +631,8 @@ pub fn AppShell(
                     fallback=move || view! { <div class="edit-phone">{media.mu_screen.run(true)}</div> }>
                 <Show when=move || !(logistics.components.open.with(Option::is_some) && nav.tab.get() == TabId::Club)
                     fallback=move || view! { <div class="edit-phone">{logistics.components.screen.run(true)}</div> }>
+                <Show when=move || !(projects.paged.get() && nav.tab.get() == TabId::Projects)
+                    fallback=move || view! { <div class="edit-phone">{projects.screen.run(true)}</div> }>
                 <Show when=move || !(logistics.full.get() && nav.tab.get() == TabId::Manage && nav.phone_tool.get() == Some(Tool::Logistics))
                     fallback=move || view! { <div class="edit-phone">{logistics.screen.run(true)}</div> }>
                 <Show when=move || !(media.wpg_album_open.get() && nav.tab.get() == TabId::Workshops)
@@ -638,9 +644,10 @@ pub fn AppShell(
                             </Show>
                         </div> }>
                         <PhoneShell who=nav.who selected=nav.tab
-                            bare=Signal::derive(move || nav.tab.get() == TabId::Me || nav.phone_tool.get().is_some())
+                            bare=Signal::derive(move || matches!(nav.tab.get(), TabId::Me | TabId::Projects) || nav.phone_tool.get().is_some())
                             inbox=nav.inbox offline=false on_inbox=nav.to_inbox on_search=workshops.open_search>
                             <Show when=move || nav.tab.get() == TabId::Workshops>{workshops.workshops_home.run(true)}</Show>
+                            <Show when=move || nav.tab.get() == TabId::Projects && !projects.paged.get()>{projects.screen.run(true)}</Show>
                             <Show when=move || nav.tab.get() == TabId::Me>{account_pages.me.run(true)}</Show>
                             <Show when=move || nav.tab.get() == TabId::Manage && nav.phone_tool.get().is_none()>
                                 {manage.manage_screen.run(())}
@@ -695,6 +702,7 @@ pub fn AppShell(
                 </Show>
                 </Show>
                 </Show>
+                </Show>
                     </Show>
                     </Show>
                     </Show>
@@ -706,6 +714,7 @@ pub fn AppShell(
                     <PcShell expanded=nav.sidebar tools=nav.manage_tools selected=nav.pc_section pages=palette.palette_pages>
                         <Show when=move || nav.pc_section.get() == "workshops" && !media.wpg_album_open.get()>{workshops.workshops_home.run(false)}</Show>
                         <Show when=move || nav.pc_section.get() == "workshops" && media.wpg_album_open.get()>{media.wpg_album_screen.run(false)}</Show>
+                        <Show when=move || nav.pc_section.get() == "projects">{projects.screen.run(false)}</Show>
                         <Show when=move || nav.pc_section.get() == "inbox">{inbox.screen.run(false)}</Show>
                         <Show when=move || nav.pc_section.get() == "me">{account_pages.me.run(false)}</Show>
                         <Show when=move || nav.pc_section.get() == "people" && powers.grant_open.get()>

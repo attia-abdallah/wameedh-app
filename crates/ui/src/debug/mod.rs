@@ -11,6 +11,7 @@ mod badges;
 mod inactive;
 mod learning;
 mod meetings;
+mod projects;
 mod recap;
 pub mod rich_text;
 pub use badges::{had as badges_had, marks as badge_marks};
@@ -407,6 +408,21 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     // address: #meetings-{full,history,nomatch,none,loading,error,listoffline,export,open,coming,guest,files,long,more,cancel,add,addtext,addfile,addbig,notadded,ask,asknot,question,questionopen,questionread,report,reportsaving,reportnotsaved,reportempty,came,saved,read,see,closed,closedguest,oneloading,gone,oneerror,offline,notdone,formnew,formfilled,formempty,formnoplace,formnotsent,formsending,formpeople,formfound,formedit,formoffline}[-ar|-fr][-day][-phone] | P7.14 Meetings | Figma's Board meeting (407:50271), on Wed 16 Dec | lang day phone
     if let Some(state) = asked.state("#meetings-", "full") {
         return shown(view! { <meetings::MeetingsPreview state=state /> });
+    }
+    // address: #projects-{full,notjoined,visitor,none,loading,error,offline,long,head,hidden,menu,notdone,mentor,mentorfound,delete,form,formnew,formnoname,formsaving,formnotsaved,formwho,formmentor,formoffline}[-ar|-fr][-day][-phone] | P6.06 Projects | Figma's three projects (235:81038, 235:82547), on Tue 8 Dec | lang day phone
+    if let Some(state) = asked.state("#projects-", "full") {
+        let of = crate::screens::projects::Beside::List;
+        return shown(view! { <projects::ProjectsPreview state=state of=of /> });
+    }
+    // address: #project-{full,noteam,ask,asknew,sending,notsent,asked,notwithdrawn,refused,refusednoword,noneleft,elsewhere,notopen,accepted,visitor,login,washidden,gone,loading,error,offline,long}[-ar|-fr][-day][-phone] | P6.07 A project | Figma's Smart greenhouse (237:79886, 237:80768) | lang day phone
+    if let Some(state) = asked.state("#project-", "full") {
+        let of = crate::screens::projects::Beside::Project("p2".into());
+        return shown(view! { <projects::ProjectsPreview state=state of=of /> });
+    }
+    // address: #projectrequests-{full,mentor,message,messagesending,messagenotsent,accepting,taken,noneleft,decided,empty,loading,error,offline}[-ar|-fr][-day][-phone] | P6.08 Applications to join | Figma's three requests (237:81764, 237:82083) | lang day phone
+    if let Some(state) = asked.state("#projectrequests-", "full") {
+        let of = crate::screens::projects::Beside::Requests;
+        return shown(view! { <projects::ProjectsPreview state=state of=of /> });
     }
     // address: #learn-{full,mentorspace,runs,reopened,allin,overdue,nosessions,loading,error,offline,long,session,sessionempty,sessionloading,sessionerror,sessionoffline,task,taskfiles,tasksending,taskstopped,tasktoobig,taskask,taskhanding,tasknotsent,taskadd,tasklink,tasklinkbad,taskhanded,tasklate,taskdone,taskclosed,taskoverdue,taskreopened,taskoffline,taskloading,taskerror,taskteam,taskteamfiles,taskteamhanded,team,teamnojob,teamloading,teamerror,teamoffline,mentor,mentorgroup,mentornone,mentornojob,mentorsigning,mentorsigned,mentornotsigned,mentorloading,mentorerror,mentoroffline,mentorhands,checkone,checkdone,person,personsigned,personsigning,personnotsigned,personloading,personerror,personoffline,job,jobsaving,jobnotsaved,jobnotitle}[-ar|-fr][-day][-phone] | P3.01, P3.02, P3.03, P3.06, P3.07 Learning space | Figma's Embedded Systems (94:2063, 94:2643, 99:2356, 99:2178) | lang day phone
     if let Some(state) = asked.state("#learn-", "full") {

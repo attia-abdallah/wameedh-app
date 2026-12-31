@@ -6129,3 +6129,118 @@ alumni-title = نعمل عليه
 alumni-body = الخرّيجون: مكان لمن درسوا هنا وصنعوا أشياء مع وميض.
 
 rce-saved-for = حُفظت. تظهر في المرة القادمة التي تُفتح فيها الحصيلة.
+
+# P6.06 Projects (235:81038 to 235:83017)
+prj-yours = مشروعك
+prj-you-mentor = أنت المؤطّر
+prj-mentor-name = المؤطّر { $name }
+prj-no-mentor = بلا مؤطّر بعد
+prj-looking-for = يبحث عن { $what }
+prj-n-places = { $n ->
+    [one] مكان واحد
+    [two] مكانان
+    [few] { $n } أماكن
+   *[other] { $n } مكانًا
+}
+prj-none-left = لم يبق مكان
+prj-hidden-since = مخفي منذ { $day }
+prj-open = مفتوحة للانضمام
+prj-to-join = مشاريع للانضمام
+prj-n-open = { $n } مفتوحة
+prj-n-waiting = { $n } في الانتظار
+prj-requests = الطلبات
+prj-requests-n = الطلبات { $n }
+prj-shown-n = ظاهرة { $n }
+prj-hidden-n = مخفية { $n }
+prj-new = مشروع جديد
+prj-more = خيارات { $name }
+prj-loading = تُحمَّل المشاريع
+prj-error = لم تُحمَّل المشاريع
+prj-one-error = لم يُحمَّل المشروع
+prj-none = لا مشاريع مفتوحة حاليًا
+prj-none-body = تظهر الجديدة هنا حين يفتحها مؤطّر.
+prj-none-hidden = لا شيء مخفي
+prj-edit = تعديل
+prj-mentor = المؤطّر
+prj-shown = ظاهر في المشاريع
+prj-show-team = أظهر الفريق
+prj-delete = احذف المشروع
+prj-delete-title = حذف { $name }؟
+prj-delete-leaves = يخرج من المشاريع.
+prj-delete-told = { $n ->
+    [one] يصل إشعار لعضو الفريق.
+    [two] يصل إشعار لعضوي الفريق.
+    [few] يصل إشعار لأعضاء الفريق الـ{ $n }.
+   *[other] يصل إشعار لأعضاء الفريق الـ{ $n }.
+}
+prj-mentor-for = مؤطّر { $name }
+prj-find-mentor = الاسم أو اسم المستخدم أو رقم الطالب
+prj-mentor-gets = يحصل { $name } على صلاحية التأطير لهذا المشروع: فريقه ومهامه وطلباته.
+prj-make-mentor = عيّنه مؤطّرًا
+prj-not-saved = لم يُحفظ. أعد المحاولة. الخطأ { $code }
+prj-name = الاسم
+prj-objective = الهدف
+prj-who-for = من تبحثون عنه
+prj-choose = اختر شخصًا
+prj-who-sees = من يراه
+prj-no-name = أعطِ المشروع اسمًا
+
+# P6.07 A project (237:79885)
+prj-looking = نبحث عن
+prj-places = الأماكن
+prj-left-of = بقي { $left } من { $all }
+prj-none-left-short = لم يبق مكان
+prj-team = الفريق
+prj-ask = اطلب الانضمام
+prj-ask-again = اطلب من جديد
+prj-ask-name = اطلب الانضمام إلى { $name }
+prj-part = الجزء الذي ستتولاه
+prj-part-search = ابحث عن جزء، أو اكتب جزءك
+prj-part-own = تولَّ «{ $part }»
+prj-why = لماذا هذا المشروع
+prj-send = أرسل
+prj-not-sent = لم يُرسل. أعد المحاولة. الخطأ { $code }
+prj-asked = طلبت يوم { $day }. يصلك الرد في البريد الوارد.
+prj-withdraw = سحب
+prj-not-this-time = ليس هذه المرة
+prj-refused-word = ليس هذه المرة. { $name }: «{ $word }»
+prj-refused-said = ليس هذه المرة. «{ $word }»
+prj-full = لا أماكن متبقية.
+prj-elsewhere = أنت في مشروع { $name }. غادره أولًا، أو اسأل مؤطّره.
+prj-not-open = لا يمكنك طلب الانضمام إلى هذا المشروع.
+prj-gone = هذا المشروع غير موجود
+prj-gone-body = حُذف أو أُخفي. الخطأ W-404
+prj-all = كل المشاريع
+prj-log-in = سجّل الدخول لتطلب الانضمام
+
+# P6.08 Applications (237:81763)
+prj-requests-loading = تُحمَّل الطلبات
+prj-requests-error = لم تُحمَّل الطلبات
+prj-no-requests = لا طلبات في الانتظار
+prj-no-requests-body = حين يطلب أحد الانضمام إلى مشروع، يظهر هنا.
+prj-quote = «{ $words }»
+prj-profile = الملف الشخصي
+prj-accept = قبول
+prj-accepted-me = قبلته أنت، { $day }
+prj-accepted-by = قبله { $name }، { $day }
+prj-accepted = قُبل { $day }
+prj-on-team = { $name } في الفريق
+prj-not-for = ليس هذه المرة لـ{ $name }
+prj-word-for = كلمة لـ{ $name } (اختياري)
+prj-answered-already = سبق أن رُدّ عليه، أو لم يبق مكان. الخطأ { $code }
+audit-what-project_made = أنشأ مشروع { $where }
+audit-what-project_changed = غيّر مشروع { $where }
+audit-what-project_hidden = أخفى مشروع { $where }
+audit-what-project_shown = أظهر مشروع { $where }
+audit-what-project_deleted = حذف مشروع { $where }
+audit-what-project_joined = أضاف { $person } إلى مشروع { $where }
+audit-what-project_left = أخرج { $person } من مشروع { $where }
+audit-kind-project_made = أُنشئ مشروع
+audit-kind-project_changed = تغيّر مشروع
+audit-kind-project_hidden = أُخفي مشروع
+audit-kind-project_shown = أُظهر مشروع
+audit-kind-project_deleted = حُذف مشروع
+audit-kind-project_joined = انضمام إلى مشروع
+audit-kind-project_left = مغادرة مشروع
+inbox-open-project = افتح المشروع
+inbox-open-requests = افتح الطلبات

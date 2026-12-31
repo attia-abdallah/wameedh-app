@@ -16,6 +16,7 @@ use crate::addresses::{Learn, Place};
 use crate::screens::door::View;
 use crate::screens::inbox::Opens;
 use crate::screens::media::{MediaState, MediaView};
+use crate::screens::projects::Beside;
 use crate::screens::shell::{TabId, Tool, is_web};
 use crate::screens::workshop_page::PageState as WpgState;
 use leptos::prelude::*;
@@ -110,6 +111,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
     let inbox = all.inbox;
     let tasks = all.tasks;
     let meetings = all.meetings;
+    let projects = all.projects;
     let web = is_web();
     let address = move || window().location().pathname().unwrap_or_default();
     // An address waiting for its account, its powers or Media's albums.
@@ -195,6 +197,11 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                     return Some(Place::Profile(id));
                 }
                 match key {
+                    "projects" => match projects.beside.get() {
+                        Beside::List => Place::Section(key),
+                        Beside::Project(id) => Place::Project(id),
+                        Beside::Requests => Place::ProjectRequests,
+                    },
                     "workshops" => match (wpg_open.get(), wpg_state.get()) {
                         (None, _) => Place::Section(key),
                         (Some(_), WpgState::Loading) => return None,
@@ -412,6 +419,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
             Place::Profile(_) | Place::Components | Place::ComponentsManage | Place::Alumni => {
                 "club"
             }
+            Place::Project(_) | Place::ProjectRequests => "projects",
             Place::Note(_) => "inbox",
             p => p.tool().map_or("me", Tool::key),
         };
@@ -712,6 +720,8 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                     Place::RecapAdmin => all.recap_admin.open.run(()),
                                     Place::MyBadges => all.my_badges.open.run(()),
                                     Place::MyRecap(y) => all.recap.open_year.run(y),
+                                    Place::Project(id) => projects.go.run(Beside::Project(id)),
+                                    Place::ProjectRequests => projects.go.run(Beside::Requests),
                                     Place::Meetings => meetings.open.run(()),
                                     Place::Meeting(id) => meetings.open_one.run(id),
                                     Place::Tasks => tasks.open.run(()),
@@ -766,6 +776,8 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                 }
                 Opens::Ticket(id) => (Place::Task(id), None),
                 Opens::Meeting(id) => (Place::Meeting(id), None),
+                Opens::Project(id) => (Place::Project(id), None),
+                Opens::ProjectRequests => (Place::ProjectRequests, None),
                 Opens::Badges => (Place::MyBadges, None),
                 Opens::Pictures => (Place::MyPictures, None),
                 Opens::Recap(y) => (Place::MyRecap(y), None),

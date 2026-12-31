@@ -80,6 +80,8 @@ fn opens_label(lang: Lang, o: &Opens) -> String {
         Opens::Certificate(_) => "inbox-open-certificate",
         Opens::Ticket(_) => "inbox-open-ticket",
         Opens::Meeting(_) => "inbox-open-meeting",
+        Opens::Project(_) => "inbox-open-project",
+        Opens::ProjectRequests => "inbox-open-requests",
         Opens::Badges => "inbox-open-badges",
         Opens::Pictures => "inbox-open-pictures",
         Opens::Recap(_) => "inbox-open-recap",

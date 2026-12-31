@@ -6,7 +6,8 @@ use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
-use wameedh_supa::contacts::PartKind;
+use wameedh_supa::contacts::{Part, PartKind};
+use wasm_bindgen::JsCast;
 
 use crate::app::Ui;
 use crate::controls::{
@@ -203,6 +204,122 @@ impl OwnValue {
         };
         self.choices.update(|l| l.push((key, row)));
         key
+    }
+}
+
+/// A field somebody added, while its form is open.
+#[derive(Clone, Copy, PartialEq)]
+struct OwnRow {
+    key: u32,
+    label: RwSignal<String>,
+    says: OwnValue,
+}
+
+/// The fields somebody added to one thing, in their order.
+#[derive(Clone, Copy)]
+pub struct OwnFields {
+    rows: RwSignal<Vec<OwnRow>>,
+    next: StoredValue<u32>,
+    owner: StoredValue<Option<Owner>>,
+}
+
+impl OwnFields {
+    pub fn new() -> Self {
+        Self {
+            rows: RwSignal::new(Vec::new()),
+            next: StoredValue::new(1),
+            owner: StoredValue::new(Owner::current()),
+        }
+    }
+
+    fn add(&self, part: &Part) -> u32 {
+        let key = self.next.get_value();
+        self.next.set_value(key + 1);
+        let make = || OwnRow {
+            key,
+            label: RwSignal::new(part.label.clone()),
+            says: OwnValue::new(part.kind, &part.value, &part.choices),
+        };
+        let row = match self.owner.get_value() {
+            Some(o) => o.with(make),
+            None => make(),
+        };
+        self.rows.update(|r| r.push(row));
+        key
+    }
+
+    pub fn fill(&self, parts: &[Part]) {
+        self.rows.set(Vec::new());
+        for p in parts {
+            self.add(p);
+        }
+    }
+
+    /// As they are saved: one that says nothing isn't.
+    pub fn parts(&self) -> Vec<Part> {
+        self.rows
+            .get()
+            .into_iter()
+            .map(|r| Part {
+                kind: r.says.kind.get(),
+                label: r.label.get().trim().into(),
+                value: r.says.value(),
+                choices: r.says.options(),
+                ..Part::default()
+            })
+            .filter(|p| !p.value.is_empty())
+            .collect()
+    }
+}
+
+impl Default for OwnFields {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+/// The fields added, one under the other, and the button that adds one.
+#[component]
+pub fn OwnFieldsEditor(of: OwnFields) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |id: &'static str| Signal::derive(move || t(ui.lang.get(), id, None));
+    let row = move |r: OwnRow| {
+        let remove = Callback::new(move |_| of.rows.update(|all| all.retain(|x| x.key != r.key)));
+        view! {
+            <div class="ct-part" data-row=r.key>
+                <div class="ct-part-head">
+                    <OwnKind of=r.says />
+                    <Button label=tr("up-remove") kind=ButtonKind::Quiet on_click=remove />
+                </div>
+                <TextField label=tr("ct-what-it-is") value=r.label autocomplete="off" />
+                <OwnAnswer of=r.says />
+            </div>
+        }
+    };
+    let add = Callback::new(move |kind: PartKind| {
+        let key = of.add(&Part {
+            kind,
+            ..Part::default()
+        });
+        // Once the list of kinds is gone.
+        set_timeout(
+            move || {
+                let at = format!("[data-row=\"{key}\"] input");
+                if let Some(el) = document()
+                    .query_selector(&at)
+                    .ok()
+                    .flatten()
+                    .and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok())
+                {
+                    let _ = el.focus();
+                }
+            },
+            std::time::Duration::from_millis(200),
+        );
+    });
+    view! {
+        <For each=move || of.rows.get() key=|r| r.key let:r>{row(r)}</For>
+        <AddField kind=ButtonKind::Secondary on_pick=add />
     }
 }
 

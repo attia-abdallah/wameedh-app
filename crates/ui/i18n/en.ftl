@@ -5826,3 +5826,114 @@ alumni-title = We’re working on it
 alumni-body = Alumni: a place for the people who studied here and built things with Wameedh.
 
 rce-saved-for = Saved. It shows the next time { $name } opens the recap.
+
+# P6.06 Projects (235:81038 to 235:83017)
+prj-yours = Your project
+prj-you-mentor = You mentor it
+prj-mentor-name = Mentor { $name }
+prj-no-mentor = No mentor yet
+prj-looking-for = Looking for { $what }
+prj-n-places = { $n ->
+    [one] 1 place
+   *[other] { $n } places
+}
+prj-none-left = No place left
+prj-hidden-since = Hidden since { $day }
+prj-open = Open to join
+prj-to-join = Projects to join
+prj-n-open = { $n } open
+prj-n-waiting = { $n } waiting
+prj-requests = Applications
+prj-requests-n = Applications { $n }
+prj-shown-n = Shown { $n }
+prj-hidden-n = Hidden { $n }
+prj-new = New project
+prj-more = What to do with { $name }
+prj-loading = Loading the projects
+prj-error = Projects didn’t load
+prj-one-error = The project didn’t load
+prj-none = No projects open right now
+prj-none-body = New ones appear here when a mentor opens them.
+prj-none-hidden = Nothing is hidden
+prj-edit = Edit
+prj-mentor = Mentor
+prj-shown = Shown in Projects
+prj-show-team = Show the team
+prj-delete = Delete the project
+prj-delete-title = Delete { $name }?
+prj-delete-leaves = It leaves Projects.
+prj-delete-told = { $n ->
+    [one] The person on the team gets a note in Inbox.
+   *[other] The { $n } people on the team get a note in Inbox.
+}
+prj-mentor-for = Mentor for { $name }
+prj-find-mentor = Name, username or student ID
+prj-mentor-gets = { $name } gets the mentor power for this project: its team, tasks and requests.
+prj-make-mentor = Make mentor
+prj-not-saved = It didn’t save. Try again. Error { $code }
+prj-name = Name
+prj-objective = Objective
+prj-who-for = Who you’re looking for
+prj-choose = Choose someone
+prj-who-sees = Who sees it
+prj-no-name = Give the project a name
+
+# P6.07 A project (237:79885)
+prj-looking = Looking for
+prj-places = Places
+prj-left-of = { $left } of { $all } left
+prj-none-left-short = None left
+prj-team = The team
+prj-ask = Ask to join
+prj-ask-again = Ask again
+prj-ask-name = Ask to join { $name }
+prj-part = The part you’d take
+prj-part-search = Find a part, or write yours
+prj-part-own = Take “{ $part }”
+prj-why = Why this project
+prj-send = Send
+prj-not-sent = It didn’t send. Try again. Error { $code }
+prj-asked = You asked on { $day }. The answer comes in Inbox.
+prj-withdraw = Withdraw
+prj-not-this-time = Not this time
+prj-refused-word = Not this time. { $name }: “{ $word }”
+prj-refused-said = Not this time. “{ $word }”
+prj-full = No places left.
+prj-elsewhere = You’re on { $name }. Leave it first, or ask its mentor.
+prj-not-open = You can’t ask to join this one.
+prj-gone = This project isn’t here
+prj-gone-body = It was removed or hidden. Error W-404
+prj-all = All projects
+prj-log-in = Log in to ask to join
+
+# P6.08 Applications (237:81763)
+prj-requests-loading = Loading the applications
+prj-requests-error = Applications didn’t load
+prj-no-requests = No requests waiting
+prj-no-requests-body = When someone asks to join a project, it shows here.
+prj-quote = “{ $words }”
+prj-profile = Profile
+prj-accept = Accept
+prj-accepted-me = Accepted by you, { $day }
+prj-accepted-by = Accepted by { $name }, { $day }
+prj-accepted = Accepted { $day }
+prj-on-team = { $name } is on the team
+prj-not-for = Not this time for { $name }
+prj-word-for = A word for { $name } (optional)
+prj-answered-already = Someone answered it already, or the last place is gone. Error { $code }
+audit-what-project_made = Made the project { $where }
+audit-what-project_changed = Changed the project { $where }
+audit-what-project_hidden = Hid the project { $where }
+audit-what-project_shown = Showed the project { $where }
+audit-what-project_deleted = Deleted the project { $where }
+audit-what-project_joined = Added { $person } to the project { $where }
+audit-what-project_left = Took { $person } off the project { $where }
+audit-kind-project_made = Project made
+audit-kind-project_changed = Project changed
+audit-kind-project_hidden = Project hidden
+audit-kind-project_shown = Project shown
+audit-kind-project_deleted = Project deleted
+audit-kind-project_joined = Joined a project
+audit-kind-project_left = Left a project
+inbox-open-project = Open the project
+inbox-open-requests = Open the applications

@@ -5941,3 +5941,117 @@ alumni-title = On y travaille
 alumni-body = Anciens : un espace pour ceux qui ont étudié ici et construit des choses avec Wameedh.
 
 rce-saved-for = Enregistré. Ça s’affichera à sa prochaine ouverture du bilan.
+
+# P6.06 Projects (235:81038 to 235:83017)
+prj-yours = Ton projet
+prj-you-mentor = Tu l’encadres
+prj-mentor-name = Encadré par { $name }
+prj-no-mentor = Pas encore d’encadrant
+prj-looking-for = Cherche : { $what }
+prj-n-places = { $n ->
+    [one] 1 place
+   *[other] { $n } places
+}
+prj-none-left = Plus de place
+prj-hidden-since = Masqué depuis le { $day }
+prj-open = Ouverts
+prj-to-join = Projets à rejoindre
+prj-n-open = { $n ->
+    [one] { $n } ouvert
+   *[other] { $n } ouverts
+}
+prj-n-waiting = { $n } en attente
+prj-requests = Candidatures
+prj-requests-n = Candidatures { $n }
+prj-shown-n = Affichés { $n }
+prj-hidden-n = Masqués { $n }
+prj-new = Nouveau projet
+prj-more = Que faire de { $name }
+prj-loading = Chargement des projets
+prj-error = Les projets n’ont pas chargé
+prj-one-error = Le projet n’a pas chargé
+prj-none = Aucun projet ouvert pour l’instant
+prj-none-body = Les nouveaux apparaissent ici quand un encadrant les ouvre.
+prj-none-hidden = Rien n’est masqué
+prj-edit = Modifier
+prj-mentor = Encadrant
+prj-shown = Affiché dans Projets
+prj-show-team = Afficher l’équipe
+prj-delete = Supprimer le projet
+prj-delete-title = Supprimer { $name } ?
+prj-delete-leaves = Il quitte Projets.
+prj-delete-told = { $n ->
+    [one] La personne de l’équipe reçoit une note dans la boîte de réception.
+   *[other] Les { $n } personnes de l’équipe reçoivent une note dans la boîte de réception.
+}
+prj-mentor-for = Encadrant de { $name }
+prj-find-mentor = Nom, identifiant ou carte étudiant
+prj-mentor-gets = { $name } peut encadrer ce projet : son équipe, ses tâches et ses demandes.
+prj-make-mentor = Nommer encadrant
+prj-not-saved = Non enregistré. Réessaie. Erreur { $code }
+prj-name = Nom
+prj-objective = Objectif
+prj-who-for = Qui vous cherchez
+prj-choose = Choisir quelqu’un
+prj-who-sees = Qui le voit
+prj-no-name = Donne un nom au projet
+
+# P6.07 A project (237:79885)
+prj-looking = Recherche
+prj-places = Places
+prj-left-of = { $left } sur { $all } libres
+prj-none-left-short = Aucune
+prj-team = L’équipe
+prj-ask = Demander à rejoindre
+prj-ask-again = Redemander
+prj-ask-name = Rejoindre { $name }
+prj-part = Ce que tu ferais
+prj-part-search = Cherche, ou écris le tien
+prj-part-own = Prendre « { $part } »
+prj-why = Pourquoi ce projet
+prj-send = Envoyer
+prj-not-sent = Non envoyé. Réessaie. Erreur { $code }
+prj-asked = Demande faite le { $day }. La réponse arrive dans la boîte de réception.
+prj-withdraw = Retirer
+prj-not-this-time = Pas cette fois
+prj-refused-word = Pas cette fois. { $name } : « { $word } »
+prj-refused-said = Pas cette fois. « { $word } »
+prj-full = Plus de place.
+prj-elsewhere = Tu es sur { $name }. Quitte-le d’abord, ou parle à son encadrant.
+prj-not-open = Tu ne peux pas demander à rejoindre celui-ci.
+prj-gone = Ce projet n’est pas ici
+prj-gone-body = Il a été supprimé ou masqué. Erreur W-404
+prj-all = Tous les projets
+prj-log-in = Connecte-toi pour demander à rejoindre
+
+# P6.08 Applications (237:81763)
+prj-requests-loading = Chargement des candidatures
+prj-requests-error = Les candidatures n’ont pas chargé
+prj-no-requests = Aucune demande en attente
+prj-no-requests-body = Quand quelqu’un demande à rejoindre un projet, ça s’affiche ici.
+prj-quote = « { $words } »
+prj-profile = Profil
+prj-accept = Accepter
+prj-accepted-me = Accepté par toi, { $day }
+prj-accepted-by = Accepté par { $name }, { $day }
+prj-accepted = Accepté le { $day }
+prj-on-team = { $name } est dans l’équipe
+prj-not-for = Pas cette fois pour { $name }
+prj-word-for = Un mot pour { $name } (facultatif)
+prj-answered-already = Quelqu’un y a déjà répondu, ou la dernière place est prise. Erreur { $code }
+audit-what-project_made = A créé le projet { $where }
+audit-what-project_changed = A modifié le projet { $where }
+audit-what-project_hidden = A masqué le projet { $where }
+audit-what-project_shown = A affiché le projet { $where }
+audit-what-project_deleted = A supprimé le projet { $where }
+audit-what-project_joined = A ajouté { $person } au projet { $where }
+audit-what-project_left = A retiré { $person } du projet { $where }
+audit-kind-project_made = Projet créé
+audit-kind-project_changed = Projet modifié
+audit-kind-project_hidden = Projet masqué
+audit-kind-project_shown = Projet affiché
+audit-kind-project_deleted = Projet supprimé
+audit-kind-project_joined = Arrivée dans un projet
+audit-kind-project_left = Départ d’un projet
+inbox-open-project = Ouvrir le projet
+inbox-open-requests = Ouvrir les candidatures

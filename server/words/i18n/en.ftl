@@ -148,3 +148,15 @@ inbox-tagged-videos = { $n ->
 inbox-tagged-both = You’re in { $n } pictures and videos
 inbox-recap = Your year at Wameedh is ready
 inbox-recap-body = { $years }, on one trace.
+
+## Projects (P6.06 to P6.08)
+inbox-prj-asked = { $name } asks to join { $project }
+inbox-prj-asked-n = { $n ->
+    [one] One person asks to join { $project }
+   *[other] { $n } people ask to join { $project }
+}
+inbox-prj-accepted = You’re on { $project }
+inbox-prj-refused = Not this time for { $project }
+inbox-prj-mentor = You mentor { $project }
+inbox-prj-mentor-body = Its team, its tasks and its requests are yours.
+inbox-prj-gone = { $project } was deleted

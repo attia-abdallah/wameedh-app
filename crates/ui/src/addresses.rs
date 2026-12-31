@@ -186,6 +186,9 @@ pub enum Place {
     MyBadges,
     /// The reader's recap of a year (P8.05).
     MyRecap(i32),
+    /// One project (P6.07), and who asks to join (P6.08).
+    Project(String),
+    ProjectRequests,
     /// Meetings, and one of them.
     Meetings,
     Meeting(String),
@@ -242,6 +245,8 @@ impl Place {
             ["club", "alumni"] => Place::Alumni,
             ["delete-account"] => Place::DeleteAccount,
             ["tasks"] => Place::Tasks,
+            ["projects", "requests"] => Place::ProjectRequests,
+            ["projects", p] => Place::Project(id(p)?),
             ["meetings"] => Place::Meetings,
             [one] => Place::Section(SECTIONS.iter().find(|(_, a)| a == one)?.0),
             ["w" | "workshops", w] => Place::Workshop(id(w)?),
@@ -409,6 +414,8 @@ impl Place {
             Place::RecapAdmin => "/people/recap".into(),
             Place::MyBadges => "/me/badges".into(),
             Place::MyRecap(y) => format!("/me/year/{y}"),
+            Place::ProjectRequests => "/projects/requests".into(),
+            Place::Project(id) => format!("/projects/{id}"),
             Place::Meetings => "/meetings".into(),
             Place::Meeting(id) => format!("/meetings/{id}"),
             Place::Tasks => "/tasks".into(),
@@ -501,6 +508,7 @@ impl Place {
                     | Place::MyPicture(_)
                     | Place::MySchedule
                     | Place::Note(_)
+                    | Place::ProjectRequests
                     | Place::Meetings
                     | Place::Meeting(_)
                     | Place::Tasks
@@ -609,6 +617,8 @@ mod tests {
             Place::MyPicture(id()),
             Place::MySchedule,
             Place::Note(id()),
+            Place::ProjectRequests,
+            Place::Project(id()),
             Place::Meetings,
             Place::Meeting(id()),
             Place::Tasks,

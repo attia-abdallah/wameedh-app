@@ -174,3 +174,17 @@ inbox-tagged-videos = { $n ->
 inbox-tagged-both = أنت في { $n } من الصور والفيديوهات
 inbox-recap = سنتك في وميض جاهزة
 inbox-recap-body = { $years }، على مسار واحد.
+
+## Projects (P6.06 to P6.08)
+inbox-prj-asked = يطلب { $name } الانضمام إلى { $project }
+inbox-prj-asked-n = { $n ->
+    [one] شخص واحد يطلب الانضمام إلى { $project }
+    [two] شخصان يطلبان الانضمام إلى { $project }
+    [few] { $n } أشخاص يطلبون الانضمام إلى { $project }
+   *[other] { $n } شخصًا يطلبون الانضمام إلى { $project }
+}
+inbox-prj-accepted = أنت الآن في { $project }
+inbox-prj-refused = ليس هذه المرة لمشروع { $project }
+inbox-prj-mentor = أنت مؤطّر { $project }
+inbox-prj-mentor-body = فريقه ومهامه وطلباته بين يديك.
+inbox-prj-gone = حُذف { $project }
