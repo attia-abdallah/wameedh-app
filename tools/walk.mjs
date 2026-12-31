@@ -56,7 +56,7 @@ const ANSWERS = {
   my_card: { member: true, card: 'W-0142', since: '2025-10-01', titles: [{ name: 'Media team', builtin: 'media_team' }] },
   my_tickets: [{ workshop: 'w1', name: 'Embedded Systems', place: { group: { name: 'A', room: 'A103', instructors: ['Lina Kaci'] }, team: { n: 3, mentor: 'Yacine Boudiaf' } },
     sessions: [{ n: 1, day: '2027-02-08', starts: '14:00', room: 'A103' }] }], my_application: null, my_suspension: null, font_settings: { fonts: [], choices: [] },
-  profile_answers: [], contacts: [], media_mark: null, authorize: {},
+  profile_answers: [], contacts: [], media_mark: null, authorize: {}, user: { id: 'me', identities: [] },
   application_form: { questions: [{ id: 'q1', kind: 'choice', label: { en: 'Programmed a microcontroller before?' }, required: true, settings: { choices: [{ value: 'never', words: { en: 'Never' } }, { value: 'once', words: { en: 'Once or twice' } }] } },
     { id: 'q2', kind: 'paragraph', label: { en: 'Why this workshop?' }, required: false }] },
   people_list: [amina, { id: 'u3', full_name: 'Rayan Haddad', titles: [], since: '2026-01-04', closed: true }],
@@ -112,7 +112,7 @@ const ANSWERS = {
   results_to_send: { id: 'w1', name: w.name, seats: 1, hold: true, may_send: true, applied: 3, first: { day: '2026-12-08', starts: '14:00', room: 'A103' }, emails: { waiting: 0, later: 0, sent: 0, failed: 0 }, messages: {},
     people: [{ id: 'ap3', name: 'Walid Amrani', status: 'accepted', level: 'L2', told: false }, { id: 'ap4', name: 'Lina Haddad', status: 'waiting', place: 1, told: false, own: { subject: 'Hello Lina', body: 'You are first.' } }] },
   send_results: { sent: 2, emails: { waiting: 2, later: 0, sent: 0, failed: 0 } }, hold_results: null, save_result_message: null, retry_result_emails: { waiting: 0, later: 0, sent: 0, failed: 0 },
-  workshop_certificates: { id: 'w1', name: w.name, may_edit: true, may_create: true, may_confirm: true, teams: 2, may_withdraw: true, ends: '2026-12-13', made: '2026-12-13', sessions: [{ id: 's1', day: '2026-12-13' }], certificates: [['c1', 'to_confirm', 'attendee'], ['c2', 'held', 'attendee'], ['c3', 'confirmed', 'attendee'], ['c4', 'to_confirm', 'organiser']].map(([id, state, side], i) => ({ id, code: `W-2026-014${i}`, person: `u${i + 2}`, side, role: side, state, auto: true, changed: id === 'c3', made: '2026-12-13T17:00', profile_name: 'Sara Meziane', now: { name: 'Sara Meziane', about: w.name, month: '2026-12', role: side }, attendance: { s1: { status: 'present', time: '13:58' } } })) },
+  workshop_certificates: { id: 'w1', name: w.name, may_edit: true, may_create: true, may_confirm: true, teams: 2, may_withdraw: true, ends: '2026-12-13', made: '2026-12-13', sessions: [{ id: 's1', day: '2026-12-13' }], tasks: [{ id: 'k1', title: 'Blink', number: 1 }], signs: true, certificates: [['c1', 'to_confirm', 'attendee'], ['c2', 'held', 'attendee'], ['c3', 'confirmed', 'attendee'], ['c4', 'to_confirm', 'organiser']].map(([id, state, side], i) => ({ id, code: `W-2026-014${i}`, person: `u${i + 2}`, side, role: side, state, auto: true, changed: id === 'c3', made: '2026-12-13T17:00', profile_name: 'Sara Meziane', now: { name: 'Sara Meziane', about: w.name, month: '2026-12', role: side }, attendance: { s1: { status: 'present', time: '13:58' } } })) },
   add_team_certificates: 2, open_certificate: null, send_feedback: null, save_feedback: null, save_check_page: null, save_certificate_check: null,
   check_page_setup: { may_edit: true, workshop: { id: 'w1', name: w.name }, covered: ['Blink', 'A small project'], repo: 'https://github.com/wameedh/embedded-systems',
     whole: { covered: true, repo: true, text: 'Everyone builds one thing', hand_ins: true, repos: true, files: [{ file: 'ck1', name: 'README.pdf', mime: 'application/pdf', size: 40000 }], tasks: [] },
@@ -442,7 +442,7 @@ async function browser(k, tries = 3) {
     let calm = await settled(), reached = true;
     let before = null;
     for (const [i, p] of presses.entries()) { if (!phone && !earlier && i === presses.length - 1) before = await ask(`({ title: __title(), panel: !!__panel() })`); reached = reached && !!(await ask(`__press(${+p})`)); calm = await settled() && calm; }
-    const now = await ask(`({ html: document.querySelector('#app')?.outerHTML, at: location.pathname, asked: __asked, unknown: __unknown, things: __things().map((e) => (e.getAttribute('aria-label') || e.innerText || e.type || '').trim().slice(0, 40)) })`) ?? {};
+    const now = await ask(`({ html: document.querySelector('#app')?.outerHTML, at: location.pathname, asked: __asked, unknown: __unknown, arrows: __things().flatMap((e, i) => e.matches('.row-button:not([aria-current])') && e.lastElementChild?.matches('svg.icon-flip') ? [i] : []), things: __things().map((e) => (e.getAttribute('aria-label') || e.innerText || e.type || '').trim().slice(0, 40)) })`) ?? {};
     // A page of two columns stays as high as the window, each column scrolling by itself:
     // tried with something long in it.
     if (!phone && !earlier && !presses.length) now.grows = await ask(`[...document.querySelectorAll('.ls-split, .md')].some((e) => { const f = document.createElement('div'); f.style.cssText = 'flex:none;height:3000px'; e.lastElementChild?.append(f); const tall = e.getBoundingClientRect().height > innerHeight + 1; f.remove(); return tall; })`);
@@ -530,6 +530,12 @@ if (!earlier) {
   const held = all.filter(([, s]) => s.hold);
   list('The member card held', held.filter(([, s]) => s.hold !== 'ok').map(([k, s]) => `${k}: ${s.hold}`));
   console.log(`${held.length} times the member card was held`);
+  // An arrow at the end of a row says it opens something (abdallah's rule 6: Me's "Workshops
+  // attended" and the titles beside People opened nothing, and no test said so).
+  const still = new Map();
+  for (const [key, s] of all) { const last = key.split(' ').pop(), on = steps[key.slice(0, -last.length - 1)];
+    if (key.split(' ').length > 2 && s.calm && s.reached && on?.calm && on.arrows?.includes(+last) && s.at === on.at && s.html === on.html && s.asked?.length === on.asked?.length) still.set(`${s.at}: ${on.things[+last]}`, key); }
+  list('A row with an arrow does nothing', [...still].map(([what, key]) => `${what}  <- ${key}`));
   list('A button that was there is gone', all.filter(([, s]) => s.calm && !s.reached).map(([k]) => k));
   list('No sample answer for (add it to ANSWERS)', [...new Set(all.flatMap(([, s]) => s.unknown ?? []))]);
 }

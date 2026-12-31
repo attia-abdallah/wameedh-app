@@ -85,6 +85,10 @@ pub fn Me(
     let tickets_line = Signal::derive(move || {
         crate::screens::tickets::me_line(ui.lang.get(), account).unwrap_or_else(|| none_yet.get())
     });
+    // How many they came to; they are in My tickets, under Past.
+    let attended_line = Signal::derive(move || {
+        crate::screens::tickets::attended(account).map_or_else(|| none_yet.get(), |n| n.to_string())
+    });
     let member = move || {
         account
             .card
@@ -164,6 +168,16 @@ pub fn Me(
             );
             t(ui.lang.get(), "me-error-body", Some(&a))
         });
+        let card_row = move || {
+            (phone && member()).then(|| {
+                view! {
+                    <ListCard>
+                        <ListRow title=tr("me-card") caption=number end=RowEnd::Chevron
+                            on_click=on_card.unwrap_or(nothing) />
+                    </ListCard>
+                }
+            })
+        };
         let rows = move || {
             view! {
                 <Show when=move || { left() > 0 }>
@@ -172,12 +186,7 @@ pub fn Me(
                         <Button label=tr("me-finish") kind=ButtonKind::Quiet on_click=on_finish />
                     </div>
                 </Show>
-                {move || (phone && member()).then(|| view! {
-                    <ListCard>
-                        <ListRow title=tr("me-card") caption=number end=RowEnd::Chevron
-                            on_click=on_card.unwrap_or(nothing) />
-                    </ListCard>
-                })}
+                {card_row}
                 <div class="me-group">
                     <SectionHeader title=tr("me-yours") />
                     <ListCard>
@@ -197,7 +206,7 @@ pub fn Me(
                         <ListRow title=tr("bdg-title") caption=Signal::derive(move || badges.get().unwrap_or_else(|| none_yet.get()))
                             end=RowEnd::Chevron on_click=on_badges />
                         {move || member().then(|| view! {
-                            <ListRow title=tr("me-attended") caption=none_yet end=RowEnd::Chevron on_click=nothing />
+                            <ListRow title=tr("me-attended") caption=attended_line end=RowEnd::Chevron on_click=on_tickets />
                         })}
                         <Show when=move || pictures.with(Option::is_some)>
                             <ListRow title=tr("mp-title") caption=Signal::derive(move || pictures.get().unwrap_or_default())
@@ -236,6 +245,8 @@ pub fn Me(
                 </div>
                 // Offline, what the device remembers stays; otherwise a failed load says so.
                 <Show when=move || offline.get() || account.profile_error.with(Option::is_none) fallback=move || view! {
+                    // It opens from the device all the same.
+                    {card_row}
                     <StateBlock icon=Icon::Alert title=tr("me-error-title") body=error_body
                         action=Box::new(move || view! {
                             <Button label=tr("me-retry") kind=ButtonKind::Secondary

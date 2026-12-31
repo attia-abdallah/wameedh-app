@@ -19,8 +19,8 @@ use crate::i18n::t;
 use crate::icons::Icon;
 use crate::pdf;
 use crate::screens::applications::{
-    Acts, Decisions, Look, STANDINGS, answer_text, before_lines, flags, in_order, message_button,
-    over, own, standing_name,
+    Acts, Decisions, Look, STANDINGS, answer_text, before_lines, flags, in_order, is_machine,
+    machine_hint, message_button, over, own, standing_name,
 };
 use crate::screens::contacts::comma;
 use crate::shared::export::{Chosen, ExportForm, ExportRow, export_list};
@@ -672,6 +672,15 @@ pub fn TableView(
             });
         });
         let (may, mut said) = all.with(|a| (a.may_decide, cells(lang, a, &p)));
+        // The columns, after the name, whose answer reads like generated text.
+        let machine: Vec<usize> = all.with(|a| {
+            let first = usize::from(!levels(a).is_empty());
+            let looks = a.questions.iter().enumerate();
+            looks
+                .filter(|(_, q)| is_machine(q, &p))
+                .map(|(i, _)| first + i)
+                .collect()
+        });
         let rest = said.split_off(1);
         let last = rest.len().saturating_sub(1);
         view! {
@@ -693,9 +702,10 @@ pub fn TableView(
                 </span>
                 {rest.into_iter().enumerate().map(|(i, c)| {
                     let long = c.chars().count() > 40;
+                    let hint = machine.contains(&i).then(|| machine_hint(lang));
                     view! {
                         <span role="cell" class="apl-td" class:apl-td-last=i == last class:t-body=!long class:t-label-regular=long
-                            dir="auto"><span class="apl-clamp">{c}</span></span>
+                            dir="auto"><span class="apl-clamp">{c}</span>{hint}</span>
                     }
                 }).collect_view()}
             </div>

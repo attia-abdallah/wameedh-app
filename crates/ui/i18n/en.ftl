@@ -480,6 +480,10 @@ powers-lead = Each power comes in two parts. View lets someone see; edit lets th
 powers-can-edit = Can edit
 powers-can-view = Can view
 powers-per-event = Per event
+powers-guests-waiting = { $n ->
+    [one] 1 guest waiting
+   *[other] { $n } guests waiting
+  }
 powers-error = Powers didn’t load
 
 ## P0.34 Titles
@@ -2659,6 +2663,7 @@ apl-sort = Sort
 apl-sort-oldest = Oldest first
 apl-sort-newest = Newest first
 apl-sort-name = By name
+apl-machine = Looks machine-written
 apl-flagged = One of the answers was flagged by the form
 apl-several = Select several
 apl-selected = { $n } selected
@@ -4095,6 +4100,16 @@ cc-came = { $n } of { $all }
 cc-n-justified = { $n } justified
 cc-n-absent = { $n } absent
 cc-sessions-of = Sessions { $n }
+cc-tasks = Tasks
+cc-tasks-of = Tasks { $n }
+cc-sign-off = Sign-off
+cc-signed = Signed
+cc-sign-waiting = Waiting
+cc-sign-none = None
+cc-mentor = Mentor
+cc-signed-mentor = Signed off by the mentor
+cc-signed-by = Signed off by { $name }
+cc-not-signed = Not signed off yet
 cc-is-to-confirm = To confirm
 cc-is-held = Held
 cc-is-confirmed = Confirmed

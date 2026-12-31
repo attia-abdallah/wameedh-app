@@ -112,6 +112,9 @@ pub struct Certificate {
     pub decided_by: Option<String>,
     /// By session; those nobody marked are not in it.
     pub attendance: HashMap<String, Attended>,
+    /// By task; those that aren't for them are not in it.
+    pub tasks: HashMap<String, TaskStands>,
+    pub signed: Option<SignedOff>,
     /// In the list of all: its workshop (none: no event), and whether the reader may change it.
     pub workshop: Option<String>,
     pub may_edit: bool,
@@ -139,6 +142,12 @@ impl Certificate {
         (n(Status::Present), n(Status::Justified), n(Status::Absent))
     }
 
+    /// Tasks done, and tasks they have.
+    pub fn did(&self) -> (usize, usize) {
+        let done = self.tasks.values().filter(|t| t.state == "done").count();
+        (done, self.tasks.len())
+    }
+
     /// Ticked to begin with: they came, and missed nothing without a reason; whoever has a
     /// role, or was added by hand, too. No rule decides (R44): people tick and untick.
     pub fn ticked_first(&self) -> bool {
@@ -154,6 +163,33 @@ pub struct WorkshopSession {
     pub id: String,
     pub title: Option<String>,
     pub day: Option<String>,
+}
+
+/// A task that counts for the certificate.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CountedTask {
+    pub id: String,
+    pub title: String,
+    /// "Task 3"; none when it isn't for everybody.
+    pub number: Option<u32>,
+}
+
+/// How a task stands for somebody.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct TaskStands {
+    /// `done`, `handed`, or one of those that mean nothing was handed in.
+    pub state: String,
+    /// The team that did it together.
+    pub team: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SignedOff {
+    pub by: Option<String>,
+    pub mentor: bool,
 }
 
 /// A workshop's certificates.
@@ -175,6 +211,10 @@ pub struct Certificates {
     /// How many of its teams have no certificate yet.
     pub teams: usize,
     pub sessions: Vec<WorkshopSession>,
+    /// Those that count for the certificate.
+    pub tasks: Vec<CountedTask>,
+    /// It has mentors, or somebody was signed off already.
+    pub signs: bool,
     pub certificates: Vec<Certificate>,
 }
 

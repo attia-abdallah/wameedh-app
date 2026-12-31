@@ -271,6 +271,9 @@ pub struct PowerHolders {
     /// Who holds it for one workshop or event only.
     #[serde(default)]
     pub events: Vec<String>,
+    /// Names typed by guests that wait, for Pictures and tags.
+    #[serde(default)]
+    pub waiting: Option<u32>,
 }
 
 /// The whole catalogue, groups and powers each in their order.

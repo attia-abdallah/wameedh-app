@@ -477,6 +477,10 @@ powers-lead = Chaque pouvoir a deux parties. Voir permet de consulter ; modifie
 powers-can-edit = Peut modifier
 powers-can-view = Peut voir
 powers-per-event = Par événement
+powers-guests-waiting = { $n ->
+    [one] 1 invité en attente
+   *[other] { $n } invités en attente
+  }
 powers-error = Les pouvoirs ne se sont pas chargés
 
 ## P0.34 Titles
@@ -2707,6 +2711,7 @@ apl-sort = Tri
 apl-sort-oldest = Les plus anciennes d’abord
 apl-sort-newest = Les plus récentes d’abord
 apl-sort-name = Par nom
+apl-machine = Semble écrit par une machine
 apl-flagged = Le formulaire a signalé une des réponses
 apl-several = Plusieurs choix
 apl-selected = { $n ->
@@ -4189,6 +4194,16 @@ cc-n-absent = { $n ->
    *[other] { $n } absences
 }
 cc-sessions-of = Séances : { $n }
+cc-tasks = Tâches
+cc-tasks-of = Tâches : { $n }
+cc-sign-off = Validation
+cc-signed = Validé
+cc-sign-waiting = En attente
+cc-sign-none = Aucune
+cc-mentor = Mentor
+cc-signed-mentor = Validé par le mentor
+cc-signed-by = Validé par { $name }
+cc-not-signed = Pas encore validé
 cc-is-to-confirm = À confirmer
 cc-is-held = En attente
 cc-is-confirmed = Confirmé

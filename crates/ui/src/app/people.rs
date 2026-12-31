@@ -307,6 +307,7 @@ pub fn list(nav: Nav, people: Section, powers: powers::Section, ways: Ways) -> S
         people_card,
         people_picked,
         people_state,
+        person_tab,
         ..
     } = people;
     let powers::Section {
@@ -343,6 +344,10 @@ pub fn list(nav: Nav, people: Section, powers: powers::Section, ways: Ways) -> S
                 offline=offline fetched_at=people_at phone=phone
                 on_retry=Callback::new(move |_| load_people.run(()))
                 on_open=open_person
+                on_open_at=Callback::new(move |(id, tab)| {
+                    open_person.run(id);
+                    person_tab.set(tab);
+                })
                 on_give_title=open_give
                 on_titles=Signal::derive(move || account.powers.with(|p| p.app_admin).then_some(open_titles))
                 on_powers=Signal::derive(move || account.powers.with(|p| p.sees("titles")).then_some(open_powers))

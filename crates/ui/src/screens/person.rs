@@ -454,7 +454,7 @@ pub fn Person(
                 if phone && value == locked {
                     match click {
                         Some(c) => view! { <ListRow title=label caption=Signal::stored(value) end=RowEnd::Chevron on_click=c /> }.into_any(),
-                        None => view! { <ListRow title=label caption=Signal::stored(value) end=RowEnd::Chevron /> }.into_any(),
+                        None => view! { <ListRow title=label caption=Signal::stored(value) end=RowEnd::Nothing /> }.into_any(),
                     }
                 } else {
                     match click {

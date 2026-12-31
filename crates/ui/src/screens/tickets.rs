@@ -102,6 +102,15 @@ pub fn me_line(lang: Lang, account: Account) -> Option<String> {
     }
 }
 
+/// Me's Workshops attended row: those where they were checked in at least once.
+pub fn attended(account: Account) -> Option<usize> {
+    let came = |t: &&Ticket| t.came.is_some_and(|n| n > 0);
+    account
+        .tickets
+        .with(|l| l.as_ref().map(|l| l.iter().filter(came).count()))
+        .filter(|n| *n > 0)
+}
+
 /// "Session 1 of 3. Tue 8 Dec, 14:00, A103".
 fn card_line(lang: Lang, t0: &Ticket, s: &TicketSession) -> String {
     let at = when(lang, s);

@@ -39,10 +39,11 @@ pub fn FromTheClub(club: ClubFields, #[prop(into)] offline: Signal<bool>) -> imp
         let lang = ui.lang.get();
         let value = if f.kind == "switch" {
             let yes = f.value == Some(Value::Bool(true));
-            f.value
-                .is_some()
-                .then(|| t(lang, if yes { "aud-yes" } else { "aud-no" }, None))
-                .unwrap_or_default()
+            if f.value.is_some() {
+                t(lang, if yes { "aud-yes" } else { "aud-no" }, None)
+            } else {
+                String::new()
+            }
         } else {
             field_value(lang, &f)
         };

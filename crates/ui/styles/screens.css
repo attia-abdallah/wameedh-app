@@ -1749,6 +1749,8 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 /* P2.20 Link GitHub: under the title, its line of help and its one button. */
 .lg-why { margin: 0; color: var(--copy); }
 .lg-do:not(.ul-bar) { align-self: flex-start; }
+/* As wide as Settings' own column. */
+.lg.md-album-pc > * { max-inline-size: 624px; }
 .ul-part + .ul-part { border-block-start: 1px solid var(--hairline); }
 .ul-switch { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); padding: var(--space-12) var(--space-16); }
 .ul-size { display: grid; grid-template-columns: minmax(0, 1fr) 112px; align-items: start; gap: var(--space-12); margin: 0; padding: 0 var(--space-16) var(--space-16); border: 0; min-inline-size: 0; }
@@ -3375,7 +3377,11 @@ button.cp-line:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .cc-head-name { flex: 1; padding-inline-start: var(--space-12); }
 .cc-head > .cc-head-name:first-child { padding-inline-start: var(--space-16); }
 .cc-col { flex: none; inline-size: 200px; color: var(--copy); }
-.cc-head > .cc-col { color: var(--muted); padding-inline-end: var(--space-16); }
+.cc-col:has(~ .cc-col) { inline-size: 132px; }
+.cc-col.cc-col-tasks { inline-size: 68px; }
+.cc-col.cc-col-sign { inline-size: 76px; }
+.cc-head > .cc-col { color: var(--muted); }
+.cc-head > .cc-col:last-child { padding-inline-end: var(--space-16); }
 .cc-no-tick { flex: none; inline-size: 48px; margin-inline-start: var(--space-16); }
 .cc-row .row-text { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
 .cc-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); padding: var(--space-12) var(--space-16); border-radius: var(--radius-card); background: var(--raised); color: var(--ink); }

@@ -5,6 +5,7 @@
 
 pub mod error;
 pub mod id;
+pub mod machine;
 
 pub use error::ErrorCode;
 // Shared with the server functions, which can only see their own folder (server/words).

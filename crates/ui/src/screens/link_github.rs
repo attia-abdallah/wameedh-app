@@ -126,7 +126,6 @@ pub fn LinkGithub(
                 <Button label=tr("edit-cancel") kind=ButtonKind::Quiet on_click=Callback::new(move |_| asking.set(false)) />
                 <Button label=tr("lg-unlink") kind=ButtonKind::Destructive busy=busy disabled=offline on_click=on_unlink />
             }.into_any())>
-            {()}
         </Sheet>
     }
 }

@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(6);
+select plan(8);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
 select ('00000000-0000-7000-8000-0000000001' || n)::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated',
@@ -34,6 +34,10 @@ select is((select r -> 'edit' from jsonb_array_elements(public.powers_list()) r 
   '["Lina Kaci"]'::jsonb, 'an extra power counts');
 select is((select r -> 'events' from jsonb_array_elements(public.powers_list()) r where r ->> 'key' = 'attendance'),
   '["Sara Meziane"]'::jsonb, 'one event only goes under per event');
+select is((select r ->> 'waiting' from jsonb_array_elements(public.powers_list()) r where r ->> 'key' = 'pictures'),
+  (select '0'), 'no name typed by a guest waits');
+select ok((select bool_and(r ->> 'waiting' is null) from jsonb_array_elements(public.powers_list()) r where r ->> 'key' <> 'pictures'),
+  'the other powers have nothing that waits');
 select ok(not (public.powers_list()::text like '%Boss%'), 'the app admin is left out of every row');
 reset role;
 

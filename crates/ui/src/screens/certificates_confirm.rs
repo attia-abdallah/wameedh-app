@@ -222,6 +222,79 @@ fn sessions_line(lang: Lang, all: &Certificates, c: &Certificate) -> String {
     )
 }
 
+/// "3 of 4"; nothing when they have no task.
+fn tasks_line(lang: Lang, c: &Certificate) -> String {
+    let (done, of) = c.did();
+    if of == 0 {
+        return String::new();
+    }
+    let both = [("n", done.to_string()), ("all", of.to_string())];
+    with(lang, "cc-came", &both)
+}
+
+/// "Signed"; "Waiting" once they did something; else "None".
+fn sign_line(lang: Lang, all: &Certificates, c: &Certificate) -> String {
+    if !all.signs || c.person.is_none() {
+        return String::new();
+    }
+    let did = c
+        .tasks
+        .values()
+        .any(|t| matches!(t.state.as_str(), "done" | "handed"));
+    let key = match c.signed {
+        Some(_) => "cc-signed",
+        None if did => "cc-sign-waiting",
+        None => "cc-sign-none",
+    };
+    t(lang, key, None)
+}
+
+/// Each task and how it went, those that follow each other and went the same together
+/// ("Task 1, Task 2: Done"); then who signed them off.
+fn task_rows(lang: Lang, all: &Certificates, c: &Certificate) -> Vec<(String, String)> {
+    let comma = if lang == Lang::Ar { "، " } else { ", " };
+    let mut rows: Vec<(String, String)> = Vec::new();
+    for x in &all.tasks {
+        let Some(stands) = c.tasks.get(&x.id) else {
+            continue;
+        };
+        let name = match (x.number, &stands.team) {
+            (Some(n), _) => with_n(lang, "ls-task-n", n as usize),
+            (None, Some(team)) => format!("{}{comma}{team}", x.title),
+            (None, None) => x.title.clone(),
+        };
+        let said = t(
+            lang,
+            match stands.state.as_str() {
+                "done" => "ls-done",
+                "handed" => "ls-handed",
+                _ => "ls-not-handed",
+            },
+            None,
+        );
+        match rows.last_mut() {
+            Some(last) if last.1 == said => last.0 = format!("{}{comma}{name}", last.0),
+            _ => rows.push((name, said)),
+        }
+    }
+    if all.signs && c.person.is_some() {
+        let mentor = c.signed.as_ref().is_some_and(|s| s.mentor);
+        let said = match &c.signed {
+            Some(s) if s.mentor => t(lang, "cc-signed-mentor", None),
+            Some(s) => match &s.by {
+                Some(by) => with(lang, "cc-signed-by", &[("name", by.clone())]),
+                None => t(lang, "cc-signed", None),
+            },
+            None => t(lang, "cc-not-signed", None),
+        };
+        rows.push((
+            t(lang, if mentor { "cc-mentor" } else { "cc-sign-off" }, None),
+            said,
+        ));
+    }
+    rows
+}
+
 pub fn state_name(lang: Lang, s: Standing) -> String {
     t(lang, &format!("cc-is-{}", s.key().replace('_', "-")), None)
 }
@@ -248,8 +321,13 @@ fn caption(lang: Lang, all: &Certificates, c: &Certificate) -> String {
     }
     let sessions = sessions_line(lang, all, c);
     let sessions = (!sessions.is_empty()).then(|| with(lang, "cc-sessions-of", &[("n", sessions)]));
+    let tasks = tasks_line(lang, c);
+    let tasks = (!tasks.is_empty()).then(|| with(lang, "cc-tasks-of", &[("n", tasks)]));
     let gone = state.filter(|_| c.state == Standing::Withdrawn);
-    joined(lang, &[sessions.as_deref(), gone.as_deref()])
+    joined(
+        lang,
+        &[sessions.as_deref(), tasks.as_deref(), gone.as_deref()],
+    )
 }
 
 /// Each session's day, and how it went.
@@ -286,10 +364,12 @@ fn session_rows(lang: Lang, all: &Certificates, c: &Certificate) -> Vec<(String,
         .collect()
 }
 
-pub const PARTS: [&str; 6] = [
+pub const PARTS: [&str; 8] = [
     "cc-student-id",
     "cc-state",
     "cc-sessions",
+    "cc-tasks",
+    "cc-sign-off",
     "cc-as",
     "cc-code",
     "cc-email",
@@ -298,7 +378,7 @@ pub const PARTS: [&str; 6] = [
 fn table(c: &Chosen, all: &Certificates, rows: &[&Certificate]) -> pdf::Table {
     use pdf::Look::{Code, Name, Plain};
     let lang = c.lang;
-    let columns: [Column<Certificate>; 7] = [
+    let columns: [Column<Certificate>; 9] = [
         ("cc-name", 170.0, Name, &|c| c.now.name.clone()),
         ("cc-student-id", 95.0, Plain, &|c| {
             c.student_id.clone().unwrap_or_default()
@@ -307,6 +387,8 @@ fn table(c: &Chosen, all: &Certificates, rows: &[&Certificate]) -> pdf::Table {
         ("cc-sessions", 110.0, Plain, &|c| {
             sessions_line(lang, all, c)
         }),
+        ("cc-tasks", 55.0, Plain, &|c| tasks_line(lang, c)),
+        ("cc-sign-off", 60.0, Plain, &|c| sign_line(lang, all, c)),
         ("cc-as", 90.0, Plain, &|c| role_name(lang, &c.role)),
         ("cc-code", 90.0, Code, &|c| c.code.clone()),
         ("cc-email", 130.0, Plain, &|c| {
@@ -616,6 +698,21 @@ pub fn CertificatesConfirm(
             sessions_line(lang, &all, &c)
         };
         let table = !phone && people.get_untracked();
+        let withdrawn = c.state == Standing::Withdrawn;
+        let tasks = (table && !all.tasks.is_empty()).then(|| {
+            if withdrawn {
+                String::new()
+            } else {
+                tasks_line(lang, &c)
+            }
+        });
+        let sign = (table && all.signs).then(|| {
+            if withdrawn {
+                String::new()
+            } else {
+                sign_line(lang, &all, &c)
+            }
+        });
         view! {
             <div class="row apl-row cc-row" class:row-selected=on>
                 {tick(&c)}
@@ -627,6 +724,8 @@ pub fn CertificatesConfirm(
                         {two.then(|| small_note(t(lang, "cc-two-lines", None)))}
                     </span>
                     {table.then(|| view! { <span class="cc-col t-body">{sessions}</span> })}
+                    {tasks.map(|x| view! { <span class="cc-col cc-col-tasks t-body">{x}</span> })}
+                    {sign.map(|x| view! { <span class="cc-col cc-col-sign t-body">{x}</span> })}
                     {phone.then(|| view! { <IconView icon=Icon::Chevron size=20 /> })}
                 </button>
             </div>
@@ -676,6 +775,8 @@ pub fn CertificatesConfirm(
                         {ticks.get_untracked().then(tick_all)}
                         <span class="cc-head-name">{tr("cc-name")}</span>
                         <span class="cc-col">{tr("cc-sessions")}</span>
+                        {everything.with_untracked(|a| !a.tasks.is_empty()).then(|| view! { <span class="cc-col cc-col-tasks">{tr("cc-tasks")}</span> })}
+                        {everything.with_untracked(|a| a.signs).then(|| view! { <span class="cc-col cc-col-sign">{tr("cc-sign-off")}</span> })}
                     </div>
                 }
             });
@@ -716,11 +817,22 @@ pub fn CertificatesConfirm(
 
     let about = move |c: &Certificate| {
         let lang = ui.lang.get();
-        let sessions = session_rows(lang, &everything.get(), c);
+        let all = everything.get();
+        let sessions = session_rows(lang, &all, c);
+        let tasks = task_rows(lang, &all, c);
+        let tasks_title = if c.tasks.is_empty() {
+            "cc-sign-off"
+        } else {
+            "cc-tasks"
+        };
         view! {
             {(!c.of_organiser() && !sessions.is_empty()).then(|| view! {
                 <h3 class="t-body-strong">{tr("cc-sessions")}</h3>
                 {facts(sessions)}
+            })}
+            {(!c.of_organiser() && !tasks.is_empty()).then(|| view! {
+                <h3 class="t-body-strong">{tr(tasks_title)}</h3>
+                {facts(tasks)}
             })}
             <h3 class="t-body-strong">{tr("cc-history")}</h3>
             {facts(history_rows(lang, c))}
@@ -935,6 +1047,56 @@ mod tests {
             .map(|r| r.1.replace(['\u{2068}', '\u{2069}'], ""))
             .collect();
         assert_eq!(rows, ["Present, 13:58", "Justified: exam", "Not marked"]);
+    }
+
+    #[test]
+    fn what_they_handed_in() {
+        use wameedh_supa::given::{CountedTask, SignedOff, TaskStands};
+        let mut a = all();
+        let c = &a.certificates[0];
+        assert!(tasks_line(Lang::En, c).is_empty() && sign_line(Lang::En, &a, c).is_empty());
+        assert!(task_rows(Lang::En, &a, c).is_empty());
+        a.signs = true;
+        a.tasks = [Some(1), Some(2), Some(3), None]
+            .iter()
+            .enumerate()
+            .map(|(i, n)| CountedTask {
+                id: i.to_string(),
+                title: "Final project".into(),
+                number: *n,
+            })
+            .collect();
+        a.certificates[0].tasks = ["done", "done", "overdue", "done"]
+            .iter()
+            .enumerate()
+            .map(|(i, s)| {
+                let team = (i == 3).then(|| "Team 4".to_string());
+                let state = s.to_string();
+                (i.to_string(), TaskStands { state, team })
+            })
+            .collect();
+        let plain = |s: String| s.replace(['\u{2068}', '\u{2069}'], "");
+        let c = &a.certificates[0];
+        assert_eq!(plain(tasks_line(Lang::En, c)), "3 of 4");
+        assert_eq!(sign_line(Lang::En, &a, c), "Waiting");
+        a.certificates[0].signed = Some(SignedOff {
+            by: Some("Nour Hamidi".into()),
+            mentor: true,
+        });
+        let c = &a.certificates[0];
+        let rows: Vec<String> = task_rows(Lang::En, &a, c)
+            .into_iter()
+            .map(|(x, y)| plain(format!("{x}: {y}")))
+            .collect();
+        assert_eq!(
+            rows,
+            [
+                "Task 1, Task 2: Done",
+                "Task 3: Not handed in",
+                "Final project, Team 4: Done",
+                "Mentor: Signed off by the mentor"
+            ]
+        );
     }
 
     #[test]

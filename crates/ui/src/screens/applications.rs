@@ -592,6 +592,23 @@ pub(crate) fn flags(lang: Lang, p: &Applicant) -> impl IntoView + use<> {
     .collect_view()
 }
 
+/// A long answer that reads like generated text, on a question that asks for the hint (R25).
+pub(super) fn is_machine(q: &FormQuestion, p: &Applicant) -> bool {
+    q.kind == "paragraph"
+        && q.settings.machine
+        && p.answers
+            .get(&q.id)
+            .and_then(Value::as_str)
+            .is_some_and(wameedh_core::machine::looks_machine_written)
+}
+
+/// "Looks machine-written", under the answer.
+pub(super) fn machine_hint(lang: Lang) -> impl IntoView {
+    view! {
+        <span class="apl-row-flag t-caption"><IconView icon=Icon::Alert size=14 /><span>{t(lang, "apl-machine", None)}</span></span>
+    }
+}
+
 /// Message, beside Email, for the ones ticked.
 pub(crate) fn message_button(look: Look, acts: Acts, offline: Signal<bool>) -> impl IntoView {
     let ui = expect_context::<Ui>();
@@ -661,7 +678,7 @@ fn ApplicantBody(
     let lang = ui.lang.get();
     let tr = move |key: &'static str| Signal::derive(move || t(ui.lang.get(), key, None));
     let never = never_came(lang, &person);
-    let mut rows: Vec<(String, AnyView)> = questions
+    let mut rows: Vec<(String, AnyView, bool)> = questions
         .iter()
         .filter_map(|q| {
             let files = files_of(q, &person);
@@ -671,15 +688,19 @@ fn ApplicantBody(
                 let line = |f| file_line(look, acts.on_file, offline, f);
                 files.into_iter().map(line).collect_view().into_any()
             };
-            Some((own(lang, &q.label), said))
+            Some((own(lang, &q.label), said, is_machine(q, &person)))
         })
         .collect();
     let before = before_lines(lang, &person);
     if !before.is_empty() {
-        rows.push((t(lang, "apl-before", None), before.join("\n").into_any()));
+        rows.push((
+            t(lang, "apl-before", None),
+            before.join("\n").into_any(),
+            false,
+        ));
     }
     if let Some((asked, said)) = free_row(lang, &person) {
-        rows.push((asked, said.into_any()));
+        rows.push((asked, said.into_any(), false));
     }
     let others: Vec<_> = person.notes.iter().filter(|n| !n.mine).cloned().collect();
     let mine = person
@@ -712,10 +733,11 @@ fn ApplicantBody(
         })}
         {(!rows.is_empty()).then(|| view! {
             <dl class="apl-answers list-card">
-                {rows.into_iter().map(|(q, a)| view! {
+                {rows.into_iter().map(|(q, a, machine)| view! {
                     <div class="apl-answer">
                         <dt class="t-label-regular">{q}</dt>
                         <dd class="t-body" dir="auto">{a}</dd>
+                        {machine.then(|| view! { <dd>{machine_hint(lang)}</dd> })}
                     </div>
                 }).collect_view()}
             </dl>
@@ -1360,6 +1382,14 @@ fn sample(lang: Lang) -> All {
         busy: None,
         until: None,
     }];
+    people[2].answers.insert(
+        "why".into(),
+        json!(n(
+            "Embedded systems represent a pivotal intersection of hardware and software, offering a unique opportunity to delve into real-time control. Furthermore, this workshop would foster my growth.",
+            "Dans un monde en constante évolution, les systèmes embarqués jouent un rôle crucial. Cet atelier représente une opportunité unique d’approfondir mes connaissances et s’inscrit dans mon projet.",
+            "في عالم اليوم تلعب الأنظمة المدمجة دورًا محوريًا في حياتنا. علاوة على ذلك تمثل هذه الورشة فرصة فريدة لي من أجل تعلم أشياء جديدة والعمل مع أشخاص مميزين في الجامعة وخارجها أيضًا.",
+        )),
+    );
     let karim = &mut people[5];
     let missed = |name: String| Past {
         name,
@@ -1415,15 +1445,21 @@ fn sample(lang: Lang) -> All {
         may_decide: true,
         may_message: true,
         questions: vec![
-            q(
-                "why",
-                "paragraph",
-                n(
-                    "Why do you want to join?",
-                    "Pourquoi veux-tu participer ?",
-                    "لماذا تريد الانضمام؟",
-                ),
-            ),
+            FormQuestion {
+                settings: QuestionSettings {
+                    machine: true,
+                    ..Default::default()
+                },
+                ..q(
+                    "why",
+                    "paragraph",
+                    n(
+                        "Why do you want to join?",
+                        "Pourquoi veux-tu participer ?",
+                        "لماذا تريد الانضمام؟",
+                    ),
+                )
+            },
             FormQuestion {
                 settings: QuestionSettings {
                     choices: [

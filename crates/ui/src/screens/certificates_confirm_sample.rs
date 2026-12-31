@@ -3,7 +3,8 @@
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_supa::given::{
-    Attended, Certificate, Certificates, Member, Shown, Standing, Status, WorkshopSession,
+    Attended, Certificate, Certificates, CountedTask, Member, Shown, SignedOff, Standing, Status,
+    TaskStands, WorkshopSession,
 };
 use wameedh_supa::people::FoundPerson;
 
@@ -105,6 +106,30 @@ pub fn all(lang: Lang) -> Certificates {
             ..one(9, "Walid Saadi", Standing::Withdrawn)
         },
     ];
+    // Amina, Karim, Sara, Abderrahmane and Imane: which tasks are done, and who is signed off.
+    for (i, c) in list.iter_mut().enumerate() {
+        let missing: &[u32] = match i {
+            1 => &[1, 2, 3, 4],
+            3 => &[],
+            _ => &[3],
+        };
+        c.tasks = (1..=4)
+            .map(|k| {
+                let state = if missing.contains(&k) {
+                    "closed"
+                } else {
+                    "done"
+                };
+                let team = (k == 4).then(|| n("team 4", "الفريق 4"));
+                let state = state.to_string();
+                (format!("k{k}"), TaskStands { state, team })
+            })
+            .collect();
+        c.signed = (i != 1 && i != 4).then(|| SignedOff {
+            by: Some("Meriem Toumi".into()),
+            mentor: true,
+        });
+    }
     let team = [
         ("Lina Kaci", "organiser", "helped organise"),
         ("Yacine Ouali", "instructor", "taught"),
@@ -119,6 +144,8 @@ pub fn all(lang: Lang) -> Certificates {
         c.now.role = role.to_string();
         c.now.line = Some(format!("{did} {about}, December 2026"));
         c.attendance.clear();
+        c.tasks.clear();
+        c.signed = None;
         if *role == "speaker" {
             c.auto = false;
             c.person = None;
@@ -156,6 +183,18 @@ pub fn all(lang: Lang) -> Certificates {
             session("s2", "2026-12-10"),
             session("s3", "2026-12-13"),
         ],
+        tasks: (1..=4)
+            .map(|i| CountedTask {
+                id: format!("k{i}"),
+                title: if i == 4 {
+                    n("Final project", "المشروع النهائي")
+                } else {
+                    String::new()
+                },
+                number: (i < 4).then_some(i),
+            })
+            .collect(),
+        signs: true,
         certificates: list,
     }
 }

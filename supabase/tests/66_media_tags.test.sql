@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(31);
+select plan(32);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
 select ('00000000-0000-7000-8000-0000000066' || n)::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated',
@@ -78,6 +78,12 @@ select is(public.media_item('00000000-0000-7000-8000-0000000066e3') #>> '{people
 select lives_ok($$ select public.settle_name((select (x ->> 'id')::uuid from jsonb_array_elements(public.media_names()) x
   where x ->> 'typed' like 'the guy%')) $$, 'dropped');
 select is(jsonb_array_length(public.media_names()), 1, 'one left');
+reset role;
+insert into public.title_holders (person, title)
+select '00000000-0000-7000-8000-000000006601', id from public.titles where builtin = 'app_admin' on conflict do nothing;
+set local role authenticated;
+select is((select r ->> 'waiting' from jsonb_array_elements(public.powers_list()) r where r ->> 'key' = 'pictures'), '1',
+  'and the Powers list says so');
 select lives_ok($$ select public.untag_person('00000000-0000-7000-8000-0000000066e1', '00000000-0000-7000-8000-000000006604') $$, 'taken off');
 select is((select count(*)::int from jsonb_array_elements(public.media_hidden()) g
   where g ->> 'name' = 'Embedded Systems 66' and (g ->> 'n')::int = 1 and jsonb_array_length(g -> 'items') = 1), 1,

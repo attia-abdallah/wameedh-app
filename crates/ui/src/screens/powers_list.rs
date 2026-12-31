@@ -4,6 +4,7 @@
 //! workshop or event. Names come from the catalogue, so a new power shows up by itself
 //! (12 Dec). The app admin and titles with every power hold everything and are left out.
 
+use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_supa::people::{Catalogue, PowerHolders};
 
@@ -48,7 +49,12 @@ pub fn PowersList(
                             .map(|d| d.pick(tag).to_string())
                             .filter(|d| !d.is_empty());
                         let edit = r.edit.join(", ");
-                        let events = r.events.join(", ");
+                        let waiting = r.waiting.filter(|n| *n > 0).map(|n| {
+                            let mut a = FluentArgs::new();
+                            a.set("n", n);
+                            t(lang, "powers-guests-waiting", Some(&a))
+                        });
+                        let events = r.events.into_iter().chain(waiting).collect::<Vec<_>>().join(", ");
                         view! {
                             <div class="powers-row" role="row">
                                 <span class="powers-name" role="cell">
@@ -129,7 +135,7 @@ pub fn PowersListPreview(state: String) -> impl IntoView {
         { "key": "attendance", "edit": ["Lina Kaci"], "view": 2 },
         { "key": "people", "edit": ["Mahdi Haddad"], "view": 1 },
         { "key": "titles", "edit": ["Yacine Ouali"], "view": 1, "events": [] },
-        { "key": "pictures", "edit": ["Amina Belkacem"], "view": 4 },
+        { "key": "pictures", "edit": ["Amina Belkacem"], "view": 4, "waiting": 2 },
         { "key": "inventory", "edit": ["Ayoub Bensalem"], "view": 2 },
         { "key": "points", "view": 0 }
     ]))

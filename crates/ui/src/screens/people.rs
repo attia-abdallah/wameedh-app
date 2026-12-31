@@ -21,6 +21,7 @@ use crate::controls::{
 use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
 use crate::pdf;
+use crate::screens::person::PersonTab;
 use crate::screens::shell::{InboxBell, PanelClose};
 use crate::shared::export::{Chosen, Column, ExportForm, ExportRow, export_list, list_table};
 
@@ -266,6 +267,8 @@ pub fn People(
     #[prop(optional, into)] inbox: Signal<u32>,
     on_retry: Callback<()>,
     on_open: Callback<String>,
+    /// A title or a power of the person beside the list: their page, on that tab.
+    on_open_at: Callback<(String, PersonTab)>,
     on_give_title: Callback<Option<String>>,
     #[prop(optional)] on_inbox: Option<Callback<()>>,
     #[prop(optional)] on_close_account: Option<Callback<String>>,
@@ -615,13 +618,23 @@ pub fn People(
                 </p>
             }
         });
+        let card_of = StoredValue::new(p.id.clone());
         let card_view = move || match card.get() {
             None | Some(CardState::Loading) => (0..3)
                 .map(|_| view! { <SkeletonRow /> })
                 .collect_view()
                 .into_any(),
             Some(CardState::Failed) => ().into_any(),
-            Some(CardState::Ready(c)) => card_rows(lang, &c, catalogue.get()).into_any(),
+            Some(CardState::Ready(c)) => {
+                let who = card_of.get_value();
+                card_rows(
+                    lang,
+                    &c,
+                    catalogue.get(),
+                    Callback::new(move |tab| on_open_at.run((who.clone(), tab))),
+                )
+                .into_any()
+            }
         };
         let pid = p.id.clone();
         let actions = if let Some(o) = other {
@@ -748,7 +761,9 @@ fn lower_first(s: &str) -> String {
 }
 
 /// The inspector's Titles and Powers (33:3516), or the one line when there are none.
-fn card_rows(lang: Lang, c: &Card, cat: Catalogue) -> impl IntoView {
+fn card_rows(lang: Lang, c: &Card, cat: Catalogue, on_open: Callback<PersonTab>) -> impl IntoView {
+    let titles_tab = Callback::new(move |()| on_open.run(PersonTab::Titles));
+    let powers_tab = Callback::new(move |()| on_open.run(PersonTab::Powers));
     if c.titles.is_empty() && c.powers.is_empty() {
         return view! { <p class="people-line t-body">{t(lang, "people-nothing", None)}</p> }
             .into_any();
@@ -775,7 +790,7 @@ fn card_rows(lang: Lang, c: &Card, cat: Catalogue) -> impl IntoView {
                 };
                 view! {
                     <ListRow title=title_name(lang, h.builtin.as_deref(), &h.name)
-                        caption=t(lang, key, Some(&a)) end=RowEnd::Chevron />
+                        caption=t(lang, key, Some(&a)) end=RowEnd::Chevron on_click=titles_tab />
                 }
             })
             .collect_view();
@@ -814,7 +829,7 @@ fn card_rows(lang: Lang, c: &Card, cat: Catalogue) -> impl IntoView {
                 } else {
                     "people-power-club"
                 };
-                view! { <ListRow title=name caption=t(lang, key, Some(&a)) end=RowEnd::Chevron /> }
+                view! { <ListRow title=name caption=t(lang, key, Some(&a)) end=RowEnd::Chevron on_click=powers_tab /> }
             })
             .collect_view();
         view! {
@@ -1129,7 +1144,7 @@ pub fn PeoplePreview(state: String) -> impl IntoView {
             <People state=pstate.get_value() catalogue=catalogue.get_value() picked=picked
                 card=Some(CardState::Ready(card.get_value())) contacts=false gives_titles=true
                 offline=offline fetched_at="09:40".to_string() phone=phone search=search inbox=3u32
-                on_retry=nothing on_open=open on_give_title=give on_inbox=nothing
+                on_retry=nothing on_open=open on_open_at=Callback::new(move |(id, _)| open.run(id)) on_give_title=give on_inbox=nothing
                 on_titles=Signal::stored(links.then_some(nothing))
                 on_powers=Signal::stored(links.then_some(nothing))
                 on_grant=Signal::stored(links.then_some(nothing))

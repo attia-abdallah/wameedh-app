@@ -489,6 +489,13 @@ powers-lead = لكل صلاحية جزءان. العرض يتيح الاطلاع
 powers-can-edit = يمكنه التعديل
 powers-can-view = يمكنه العرض
 powers-per-event = لكل فعالية
+powers-guests-waiting = { $n ->
+    [one] ضيف واحد ينتظر
+    [two] ضيفان ينتظران
+    [few] { $n } ضيوف ينتظرون
+    [many] { $n } ضيفًا ينتظرون
+   *[other] { $n } ضيف ينتظرون
+  }
 powers-error = لم تُحمَّل الصلاحيات
 
 ## P0.34 Titles
@@ -2745,6 +2752,7 @@ apl-sort = الترتيب
 apl-sort-oldest = الأقدم أولًا
 apl-sort-newest = الأحدث أولًا
 apl-sort-name = حسب الاسم
+apl-machine = يبدو مكتوبًا آليًا
 apl-flagged = وضع النموذج علامة على إحدى الإجابات
 apl-several = تحديد عدة
 apl-selected = { $n } محددين
@@ -4208,6 +4216,16 @@ cc-came = { $n } من { $all }
 cc-n-justified = { $n } بعذر
 cc-n-absent = { $n } غياب
 cc-sessions-of = الحصص { $n }
+cc-tasks = المهام
+cc-tasks-of = المهام { $n }
+cc-sign-off = الاعتماد
+cc-signed = معتمد
+cc-sign-waiting = ينتظر
+cc-sign-none = لا شيء
+cc-mentor = المرشد
+cc-signed-mentor = اعتمده المرشد
+cc-signed-by = اعتمده { $name }
+cc-not-signed = لم يُعتمد بعد
 cc-is-to-confirm = للتأكيد
 cc-is-held = معلّقة
 cc-is-confirmed = مؤكدة
