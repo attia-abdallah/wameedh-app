@@ -55,6 +55,8 @@ pub struct Acts {
     pub on_email: Callback<(Vec<String>, String)>,
     /// A message into the Inbox of these applications' people (P2.09).
     pub on_message: Callback<Vec<String>>,
+    /// Results to send (P2.19); Back there comes back here.
+    pub on_results: Callback<()>,
     pub on_back: Callback<()>,
 }
 
@@ -320,7 +322,7 @@ fn failure(lang: Lang, look: Look) -> Option<AnyView> {
     ))
 }
 
-fn done(lang: Lang, look: Look, hold: bool) -> Option<AnyView> {
+fn done(lang: Lang, look: Look, hold: bool, acts: Acts) -> Option<AnyView> {
     if let Some(name) = look.added.get() {
         let mut a = FluentArgs::new();
         a.set("name", name);
@@ -340,6 +342,22 @@ fn done(lang: Lang, look: Look, hold: bool) -> Option<AnyView> {
         Standing::Waiting => "apl-done-waiting",
         _ => "apl-done-declined",
     };
+    // What waits is one press away, from here too (abdallah, 29 Dec).
+    if hold {
+        return Some(
+            view! {
+                <div role="status">
+                    <button type="button" class="form-message form-message-success apl-done t-label-regular"
+                        on:click=move |_| acts.on_results.run(())>
+                        <IconView icon=Icon::Check size=18 />
+                        <span>{t(lang, key, Some(&a))}</span>
+                        <IconView icon=Icon::Chevron size=18 />
+                    </button>
+                </div>
+            }
+            .into_any(),
+        );
+    }
     Some(message(
         "form-message-success",
         Icon::Check,
@@ -828,6 +846,26 @@ pub fn Applications(
             view! { <p class="apl-sub t-body">{line}</p> }
         })
     };
+    // "3 results to send": who was decided and doesn't know yet.
+    let to_send = Memo::new(move |_| {
+        state.with(|s| match s {
+            Load::Ready(a) if a.may_decide => a.to_send(),
+            _ => 0,
+        })
+    });
+    let results_line = move || {
+        let n = to_send.get();
+        (n > 0).then(|| {
+            let mut a = FluentArgs::new();
+            a.set("n", n);
+            view! {
+                <button type="button" class="apl-results t-label" on:click=move |_| acts.on_results.run(())>
+                    <span>{t(ui.lang.get(), "apl-to-send", Some(&a))}</span>
+                    <IconView icon=Icon::Chevron size=20 />
+                </button>
+            }
+        })
+    };
     let offline_note = move || {
         offline.get().then(|| {
             let lang = ui.lang.get();
@@ -1097,7 +1135,7 @@ pub fn Applications(
                             <div class="ct-page">
                                 <h1 class="t-large-title">{p.name.clone()}</h1>
                                 {offline_note}
-                                {move || done(ui.lang.get(), look, held.get())}
+                                {move || done(ui.lang.get(), look, held.get(), acts)}
                                 {move || (!look.decline_open.get()).then(|| failure(ui.lang.get(), look))}
                                 <p class="apl-sub t-body">{line(ui.lang.get(), &p, true)}</p>
                                 {standing_line(&p)}
@@ -1134,8 +1172,9 @@ pub fn Applications(
                         <div class="ct-page">
                             <h1 class="t-large-title">{tr("apl-title")}</h1>
                             {sub}
+                            {results_line}
                             {offline_note}
-                            {move || done(ui.lang.get(), look, held.get())}
+                            {move || done(ui.lang.get(), look, held.get(), acts)}
                             {filters}
                             {list}
                             {move || several_button().map(|b| view! { <div class="ct-form-bar apl-bar">{b}</div> })}
@@ -1199,8 +1238,9 @@ pub fn Applications(
                         <span class="apl-top-end apl-signs">{add_sign}{options}</span>
                     </div>
                     {sub}
+                    {results_line}
                     {offline_note}
-                    {move || done(ui.lang.get(), look, held.get())}
+                    {move || done(ui.lang.get(), look, held.get(), acts)}
                     <Show when=move || matches!(state.get(), Load::Ready(_))>
                         <div class="apl-tools">
                             {filters}
@@ -1235,6 +1275,7 @@ pub fn Applications(
                     <div class="apl-top-name">
                         <h1 class="t-large-title">{tr("apl-title")}</h1>
                         {sub}
+                        {results_line}
                     </div>
                     <span class="apl-top-end">
                         {move || has_people.get().then(|| view! { <OtherView look=look /> })}
@@ -1243,7 +1284,7 @@ pub fn Applications(
                     </span>
                 </div>
                 {offline_note}
-                {move || done(ui.lang.get(), look, held.get())}
+                {move || done(ui.lang.get(), look, held.get(), acts)}
                 {move || (!look.decline_open.get()).then(|| failure(ui.lang.get(), look))}
                 <TableView all=everyone rows=rows.into() look=look acts=acts offline=offline />
             </div>
@@ -1520,6 +1561,8 @@ pub fn ApplicationsPreview(state: String) -> impl IntoView {
     let pc = use_pc().get_untracked();
     let is = |s: &str| state == s;
     let mut all = sample(lang);
+    // Everybody decided was told, but in "tosend".
+    all.people.iter_mut().for_each(|p| p.told = true);
     let look = Look::new();
     let first: Vec<String> = all.people.iter().take(6).map(|p| p.id.clone()).collect();
     match state.as_str() {
@@ -1547,6 +1590,9 @@ pub fn ApplicationsPreview(state: String) -> impl IntoView {
                 },
             ];
         }
+        "tosend" => all.people[6..9]
+            .iter_mut()
+            .for_each(|p| (p.status, p.told) = (Standing::Accepted, false)),
         "decided" => all.people[0].status = Standing::Accepted,
         "addedone" => {
             all.people[0].added_by = Some("Lina Kaci".into());
@@ -1666,6 +1712,7 @@ pub fn ApplicationsPreview(state: String) -> impl IntoView {
         on_retry: nothing,
         on_email: Callback::new(|_| ()),
         on_message: Callback::new(|_| ()),
+        on_results: nothing,
         on_back: nothing,
     };
     let offline = is("offline");

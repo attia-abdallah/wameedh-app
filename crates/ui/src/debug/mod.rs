@@ -210,7 +210,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#audit-", "full") {
         return shown(view! { <crate::screens::audit::AuditPreview state=state /> });
     }
-    // address: #applications-{full,empty,nomatch,loading,error,offline,readonly,long,one,flagged,decided,notes,filenotopened,notsaved,several,none,accepting,notaccepted,done,decline,add,addfound,addpicked,addform,addalready,added,addedone,table,tablenone,tableempty,filter,filtered}[-ar|-fr][-day][-phone] | P2.02 Applications, P2.03 An applicant, P2.04 Accept, waiting list, decline | Figma's 61 for Embedded Systems (78:320, 78:508) | lang day phone
+    // address: #applications-{full,tosend,empty,nomatch,loading,error,offline,readonly,long,one,flagged,decided,notes,filenotopened,notsaved,several,none,accepting,notaccepted,done,decline,add,addfound,addpicked,addform,addalready,added,addedone,table,tablenone,tableempty,filter,filtered}[-ar|-fr][-day][-phone] | P2.02 Applications, P2.03 An applicant, P2.04 Accept, waiting list, decline | Figma's 61 for Embedded Systems (78:320, 78:508) | lang day phone
     if let Some(state) = asked.state("#applications-", "full") {
         return shown(view! { <crate::screens::applications::ApplicationsPreview state=state /> });
     }
@@ -326,7 +326,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#inbox-", "full") {
         return shown(view! { <crate::screens::inbox::InboxPreview state=state /> });
     }
-    // address: #free-{full,unknown,nobody,exams,empty,asking,loading,error,person,personnone,personsearch,personloading,personexams,persononly,find,findnone,findempty,findadd,findpick,findunknown,findexams,week,weekunknown,hour}[-ar|-fr][-day][-phone] | P7.11 Who's free | Figma's Tuesday 15 December (294:41823) | lang day phone
+    // address: #free-{full,unknown,nobody,exams,empty,asking,loading,error,person,personnone,personsearch,personloading,personexams,persononly,find,findnone,findempty,findadd,findpick,findunknown,findexams,week,weekunknown,hour,hourunknown}[-ar|-fr][-day][-phone] | P7.11 Who's free | Figma's Tuesday 15 December (294:41823) | lang day phone
     if let Some(state) = asked.state("#free-", "full") {
         return shown(view! { <crate::screens::free::FreePreview state=state /> });
     }
@@ -470,7 +470,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#fonts-", "full") {
         return shown(view! { <crate::screens::fonts::FontsPreview state=state /> });
     }
-    // address: #titles-{full,new,noname,saving,saved,failed,delete}[-ar|-fr][-day][-phone] | P0.34 Titles | Figma's six titles, Media team open (34:4293) | lang day phone
+    // address: #titles-{full,many,manynew,new,noname,saving,saved,failed,delete}[-ar|-fr][-day][-phone] | P0.34 Titles | Figma's six titles, Media team open (34:4293) | lang day phone
     if let Some(state) = asked.state("#titles-", "full") {
         return shown(view! { <crate::screens::titles::TitlesPreview state=state /> });
     }
@@ -538,7 +538,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
             view! { <crate::screens::workshop_editor::WorkshopEditorPreview screen="wse" state=state /> },
         );
     }
-    // address: #wdt-{full,endbefore}[-ar|-fr][-day][-phone] | P1.16 Date and time | Figma's Embedded Systems (453:20620) | lang day phone
+    // address: #wdt-{full,endbefore,date,months,years}[-ar|-fr][-day][-phone] | P1.16 Date and time | Figma's Embedded Systems (453:20620) | lang day phone
     if let Some(state) = asked.state("#wdt-", "full") {
         return shown(
             view! { <crate::screens::workshop_editor::WorkshopEditorPreview screen="wdt" state=state /> },

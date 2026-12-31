@@ -25,6 +25,11 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
    - Done on 31 Dec: what was kept and read by nothing, and what the app could show and nothing opened. Built from it: seats left on a workshop's page, search by instructor, suspending withdraws applications, several choices and a file on the profile, every locked answer opens its unlock, answers "Everyone" sees on the public profile, Apply asks for the required answers first, attendance, certificates and write-offs in the audit log, certificates in a workshop's Activity. Steps 32 to 40 of block 16 in `docs/for-abdallah.md`.
    - **Nothing unbuilt is known** outside `docs/for-abdallah.md`, phase 6, and the website (not designed; its own repo).
 
+8. **abdallah's ideas** (`docs/for-abdallah.md`, part 4), since nothing else is left and phase 6 waits for their OK: those with no open question first, a few per release.
+   - Done on 31 Dec: the calendar by month and year (one control, `controls/calendar.rs`, for every date), Save always in view in Titles, Results to send from Applications, the person picked in "Don't want to appear in posts", people without a timetable in Who's free. How to try them: block 17.
+   - Next, in this order: names that open what they name; the "Deleted media" folder on the Drive; a new title's name in the three languages; who sees the public components, and the way in; the certificates' colour picker, deleting an element and Create following the design.
+   - Not without abdallah: emails with their own text, the profile links in forms, selecting many items, components' pictures, "Something happened" from Loans, a design that isn't A4.
+
 **0. The real database updates itself** after each release since 30 Dec (abdallah's yes; handbook, "Database updates"). Nothing to do by hand any more; go-live prints its one line.
 
 **1. abdallah tests** what went live on 29 and 30 Dec: tickets, a workshop's tasks and the learning space. Their remarks first. Only `main` is left, on GitHub and on this PC.

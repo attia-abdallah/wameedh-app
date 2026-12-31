@@ -104,7 +104,7 @@ Everything you said while something else was being built. The long version of ea
 | Find a time: between the dates it offers today, or custom dates you pick | 29 Dec | noted, after the plan. Same place, point 7 |
 | Side panels: a click on empty space closes them on every page, not only some | 29 Dec | built with the certificates' second part, and checked by the click test on every page |
 | Emails to accepted people: more fields (workshop name...), a different text from the app's, written and formatted in the app | 29 Dec | decided in part (own text for the email, the club's theme, HTML too), the rest to discuss. "Your ideas: the details" |
-| Applications: open Results to send from the first section too, where the people who applied are | 29 Dec | noted. Details in "Your ideas: the details" |
+| Applications: open Results to send from the first section too, where the people who applied are | 29 Dec | live since 31 Dec: block 17 of "To try" |
 | Export schedules, and the schedule of chosen people (whoever was accepted in a workshop...) | 29 Dec | noted, after the plan. Same place |
 | A certificate design in another size than A4, moved and resized on the sheet | 26 Dec | to decide, in part 3; A4 only meanwhile |
 | Certificates: delete any element (name, QR, code, the description, any text), for everyone or for one person only, whose certificate stays theirs | 26 Dec | noted. Details in "Your ideas: the details" |
@@ -112,13 +112,13 @@ Everything you said while something else was being built. The long version of ea
 | Certificates: see them by workshop, event, project and so on, like Media's albums and folders | 30 Dec | **we have it** (you, 30 Dec): the "Workshop or event" menu in Manage, Certificates, live since 30 Dec. Workshops and "No event" today; events and projects join it when phase 6 builds them. Details below |
 | Public components: choose who sees the list, and a way for members to open it | 29 Dec | noted. Details in "Your ideas: the details" |
 | Anything deleted in the app goes to a "Deleted media" folder on the Drive, and you empty it yourself | 29 Dec | noted. Details in "Your ideas: the details" |
-| Titles: where are Save and Delete? | 29 Dec | checked: they exist, too far down to be seen. Details in "Your ideas: the details" |
-| Picking a date: press the year to choose the year, the month to choose the month; arrows and days stay | 29 Dec | noted. Details in "Your ideas: the details" |
+| Titles: where are Save and Delete? | 29 Dec | live since 31 Dec: block 17 of "To try" |
+| Picking a date: press the year to choose the year, the month to choose the month; arrows and days stay | 29 Dec | live since 31 Dec: block 17 of "To try" |
 | People: click someone, or select several, and send them a notification or an email | 29 Dec | noted. Details in "Your ideas: the details" |
 | Profile questions: "Fills application forms" on by default; in any form, whoever makes it may link a question to a profile information, so it fills itself | 29 Dec | noted, needs real study first: three questions kept for you. Details in "Your ideas: the details" |
 | Loans: you love "Something happened" in Take back; maybe reach it from the Loans page too, without taking back first | 29 Dec | to look at together later. Details in "Your ideas: the details" |
 | Inventory: select many items at once, to change who sees them or delete them together | 29 Dec | noted, how it goes still to detail together. Details in "Your ideas: the details" |
-| Who's free: people without a timetable also show in the list of free people, in a section of their own under it | 29 Dec | noted, after the plan. Details in "Your ideas: the details" |
+| Who's free: people without a timetable also show in the list of free people, in a section of their own under it | 29 Dec | live since 31 Dec: block 17 of "To try" |
 | Components' pictures: send many at once from the app, copy each one's link for the CSV; once linked to a component, the picture belongs to it | 29 Dec | noted, a complicated one: to study together. Details in "Your ideas: the details" |
 | The club name's font (the name beside the light): changing it changes it everywhere, the PDFs too | 30 Dec | noted, after the plan. Details in "Your ideas: the details" |
 | Certificates: one made for someone without an account can be linked to an account later, or links itself when an account opens with the email you typed | 30 Dec | noted, with the certificates. Details in "Your ideas: the details" |
@@ -130,7 +130,7 @@ Everything you said while something else was being built. The long version of ea
 | A media folder for an event, with its date | 24 Dec | after the plan |
 | Anything with a date shows in the admins’ timetable | 24 Dec | after the plan |
 | A new title’s name in the three languages | 24 Dec | after the plan |
-| Clicking a suggested name picks the person | 22 Dec | after the plan |
+| Clicking a suggested name picks the person | 22 Dec | live since 31 Dec: block 17 of "To try" |
 | "Doesn’t want to appear in posts": the person sees it too | 21 Dec | after the plan |
 | An event planned ahead, "Details soon" | 17 Dec | after the plan, you skipped it for now |
 | Edit everything about someone from their profile; fields only for them; accept or decline from there | 16, 17, 23 Dec | after the plan |
@@ -375,6 +375,14 @@ Not like the drawing, tell me if you mind: a batch is the year of the student ID
 38. Settings, Profile questions, a question, **Who sees the answer: Everyone** was kept and nothing read it. Now somebody's public profile (Club, Past boards, a person) shows those answers under Contact, in **About**, and a file opens. Set to admins, it isn't there; the level too, which showed whatever you chose. The group stays off the public profile, as you drew it: say so if you want it there.
 39. With an account that hasn't answered every **required** profile question (say no username or no student ID), open a workshop and press Apply: **A few answers before you apply** comes first, with only the required ones, and Save and continue to apply goes straight on to that workshop's questions. With everything answered, Apply opens as before. The page was drawn and built, but nothing opened it.
 40. People, Audit log: the filters **Attendance overrides**, **Certificates** and **Write-offs** found nothing, whatever you did. Mark somebody present by hand, confirm or change a certificate, write off a component, then open the log: each is there with who, where and why, and with the old and new value in the panel. What is done to many at once is one line ("Confirmed 23 certificates"). People scanned at the door aren't in it. Components written off before this release aren't either; they stay in the item's own history. I added one choice to the drawn ones: "Marked absent by hand". A workshop's own Activity has its certificates too (added, confirmed, withdrawn): it promised them and never showed any.
+
+**17. Your ideas, the first five** (live since 31 Dec)
+41. Any date, for example a session's **Date** in a workshop, or **Back by** in Lend: press the month in the title, the twelve months show; press one and its days are there. Press the year: the years show, this one in the middle, and scroll. Press the same word again to go back to the days. Over the months the arrows go year by year. In Lend, a month before the day of the loan is grey.
+42. Your profile, a question of the kind Date (Settings, Profile questions, to make one, "Birthday" for example): it opens this same calendar now, not the browser's. **No date** empties it, unless the answer is required.
+43. People, Titles, Media team: **Save** and **Delete title** stay at the bottom while the powers scroll. **New title**: beside Save it says Cancel, which closes it. After Save the page goes back to the top, where it says what happened. **To check with you:** make a title, save it, delete it.
+44. Media, the ⋯, Don't want to appear in posts, Add a person, on the PC: type "mer", press Meriem Kaci: the box holds the full name and the list is gone. Type again: it starts over.
+45. Workshop management, a workshop, Applications: accept somebody. The green message opens **Results to send** when pressed, and "1 result to send" is under the title. Back brings you to Applications as you left it. Once everybody is told, the line is gone.
+46. Who's free, Find a time, with somebody who has no timetable: they are under the times, in **No timetable**, with a count. The same when you press an hour in The week. They never count as free.
 
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.
@@ -1417,7 +1425,7 @@ You: "when writing message of acceptation in the fields i can write i also have 
 - Who may write HTML and make themes? **My choice:** whoever may send emails writes; only the app admin, and who they choose, makes themes.
 - Gmail gives 500 emails a day for free. A batch to the whole club can take more than a day: is that fine? **My choice:** yes, and results always go before other emails.
 
-## Applications: Results to send from the list of who applied (you, 29 Dec)
+## Applications: Results to send from the list of who applied (you, 29 Dec): built, live since 31 Dec
 You: "i think results to send should be accesible from the first section of applied".
 - **Today** it opens only from the workshop's page in Workshop management, so after accepting people you go back to find it.
 - **How I'd make it:** in Applications, where the count of who applied is, a line appears once somebody's result waits: "3 results to send", which opens the page. Nothing waiting, no line. The message shown right after accepting ("their results wait in Results to send") opens it too.
@@ -1441,20 +1449,21 @@ You: "when we delete smth in the app , it should move in the drive to a folder c
 - **To know:** it counts in the Drive's 15 GB until you empty it. The app could tell you how much it holds, beside the upload limits.
 - **To decide:** also when someone asks for their own picture to go, or for everything of a kind? **My choice:** everything, no exception, since you do the cleaning.
 
-## Titles: Save and Delete are out of sight (you, 29 Dec)
+## Titles: Save and Delete are out of sight (you, 29 Dec): built, live since 31 Dec
 You: "in managing titles where is the ability to save it when u add it xd , or delete one once created put in abdallah we check later if its built and see".
 - **Checked, 29 Dec:** both are built. They come after the list of powers. The drawing had 4 powers, the app has 28 today, so on a PC they are about two screens lower. On a phone they stay at the bottom of the screen.
 - **How I'd fix it:** Save and Delete title stay in view at the bottom of the panel while the powers scroll, as on the phone.
 - **Also seen:** a new title shows "Delete title", which there only closes it: it should say Cancel. And President, Member and App admin can't be deleted, on purpose.
 - **Not tried by me on the real app:** making and deleting a title there. None made by hand exists in it today. **To check with you:** once you find Save, does it work?
 
-## Picking a date: year and month (you, 29 Dec)
+## Picking a date: year and month (you, 29 Dec): built, live since 31 Dec
 You: "in the date selector , i want when i click in year i can chose the year and when i click on the month i chose it , i still have the arrow as we have and the days as calandar to select from as currently is".
 - **Press the month** in the title ("December 2026"): the twelve months show in place of the days. Pick one, the days come back.
 - **Press the year:** the years show, the present one in view, and scroll. Pick one, then the days again.
 - **The arrows and the days stay as they are.** Months or years that can't be picked (before a loan's earliest day, for example) are greyed out.
 - **Where:** the calendar exists twice in the code today (sessions and applications; Lend). I'd make it one, used everywhere, then add this once. The date in the profile (birthday) uses the browser's own: it would take ours too, where the year matters most.
 - Drawn in Figma first, phone and PC.
+- **Decided while building (31 Dec, change any):** picking a year goes back to the days of the same month; without limits it offers a hundred years back and twenty on.
 
 ## Names that open what they name (you, 29 Dec)
 You: "where ever name of someone show up if i click on it it opens there profil (ability to go back is kept), wherever i have a component name i click on it it opens that compoenent".

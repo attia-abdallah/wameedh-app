@@ -225,8 +225,8 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                     None => Place::WorkshopTasks(w),
                                 })
                         })
-                        .or_else(|| applications.open.get().map(Place::Applications))
                         .or_else(|| results.open.get().map(Place::Results))
+                        .or_else(|| applications.open.get().map(Place::Applications))
                         .or_else(|| we_open.get().map(|(id, _)| Place::Draft(id)))
                         .or_else(|| groups.open.get().map(Place::Groups))
                         .or_else(|| {
@@ -463,7 +463,13 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                 if !matches!(place, Place::Coming(_)) {
                                     coming.open_for.run(None);
                                 }
-                                if !matches!(place, Place::Applications(_) | Place::EmailPeople(_))
+                                let under = matches!(&place, Place::Results(w)
+                                    if applications.open.with_untracked(|o| o.as_ref() == Some(w)));
+                                if !under
+                                    && !matches!(
+                                        place,
+                                        Place::Applications(_) | Place::EmailPeople(_)
+                                    )
                                 {
                                     applications.open_for.run(None);
                                 }

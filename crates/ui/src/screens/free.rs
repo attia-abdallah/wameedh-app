@@ -250,6 +250,18 @@ fn person_row(name: String, line: Option<String>) -> impl IntoView {
     }
 }
 
+/// Those whose timetable nobody added, under what was found: they never count as free.
+fn without_timetable(lang: Lang, names: Vec<String>) -> Option<impl IntoView> {
+    (!names.is_empty()).then(|| {
+        view! {
+            <section class="fr-part">
+                <h2 class="t-label">{count(lang, "free-unknown", names.len())}</h2>
+                <div>{names.into_iter().map(|n| person_row(n, None)).collect_view()}</div>
+            </section>
+        }
+    })
+}
+
 /// Free, In class, Not available, and those whose timetable nobody added.
 fn everyone_then(lang: Lang, club: &Club, list: &[AtATime]) -> impl IntoView + use<> {
     let names = names(club);
@@ -841,14 +853,7 @@ pub fn Free(
         // Whose times nobody knows can't be promised.
         let (unknown, known): (Vec<_>, Vec<_>) =
             chosen.iter().partition(|p| times.unknown.contains(&p.id));
-        let unsure = (!unknown.is_empty()).then(|| {
-            let who: Vec<_> = unknown.iter().map(|p| p.name.as_str()).collect();
-            note(with(
-                lang,
-                "free-not-counted",
-                &[("names", who.join(comma(lang)))],
-            ))
-        });
+        let unknown = without_timetable(lang, unknown.iter().map(|p| p.name.clone()).collect());
         let exams = times
             .exams
             .iter()
@@ -856,7 +861,7 @@ pub fn Free(
             .map(|e| note(with(lang, "free-exams", &[("name", e.name.clone())])));
         let n = known.len();
         if n == 0 {
-            return view! { {unsure} }.into_any();
+            return unknown.into_any();
         }
         let days: Vec<Day> = (0..=last.days_since(first))
             .map(|i| first.add_days(i))
@@ -949,13 +954,13 @@ pub fn Free(
         view! {
             <h2 class="t-title">{title}</h2>
             {closest}
-            {unsure}
             {exams}
             <ul class="fr-times">{rows}</ul>
             {few.then(|| view! {
                 <Button label=tr("free-show-all") kind=ButtonKind::Secondary
                     on_click=Callback::new(move |_| look.all_shown.set(true)) />
             })}
+            {unknown}
         }
         .into_any()
     };
@@ -1093,6 +1098,13 @@ pub fn Free(
             .map(|p| name(&p))
             .collect();
         free.sort_by_key(|n| n.to_lowercase());
+        let mut unknown: Vec<_> = club
+            .with(|c| look.people(c))
+            .iter()
+            .filter(|p| times.unknown.contains(p))
+            .map(|p| name(p))
+            .collect();
+        unknown.sort_by_key(|n| n.to_lowercase());
         let of = |s: State| {
             let mut all: Vec<_> = busy
                 .iter()
@@ -1123,6 +1135,7 @@ pub fn Free(
             {part("free-free", vec![free.join(comma(lang))], free.len())}
             {part("free-in-class", classes, class.len())}
             {part("free-away", aways, away.len())}
+            {part("free-unknown", vec![unknown.join(comma(lang))], unknown.len())}
         }
         .into_any()
     };
@@ -1369,7 +1382,7 @@ mod sample {
         let tutorial = || Some((Kind::Tutorial, signals, "A12".to_string()));
         let practical = || Some((Kind::Lab, digital, room(lang, true)));
         let mut all = BusyTimes::default();
-        if state.starts_with("week") || state == "hour" {
+        if state.starts_with("week") || state.starts_with("hour") {
             let free = [
                 [14, 13, 14, 12, 13, 14],
                 [9, 3, 4, 6, 2, 8],
@@ -1400,7 +1413,7 @@ mod sample {
                     }
                 }
             }
-            if state == "weekunknown" {
+            if matches!(state, "weekunknown" | "hourunknown") {
                 all.unknown.push("12".into());
             }
             return all;
@@ -1533,7 +1546,7 @@ pub fn FreePreview(#[prop(into)] state: String) -> impl IntoView {
             }
         }
         "week" | "weekunknown" => look.view.set(View::Week),
-        "hour" => {
+        "hour" | "hourunknown" => {
             look.view.set(View::Week);
             look.hour.set((3, 14 * 60));
             look.hour_open.set(true);

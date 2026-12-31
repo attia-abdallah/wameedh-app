@@ -1665,6 +1665,8 @@ dt-end-before = Finit avant de commencer. Choisis une fin après { $start }
 dt-done = Terminé
 dt-prev = Mois précédent
 dt-next = Mois suivant
+dt-prev-year = Année précédente
+dt-next-year = Année suivante
 dt-start-title = Heure de début
 dt-end-title = Heure de fin
 dt-hours = { $h ->
@@ -2901,6 +2903,10 @@ rs-use-group = Utiliser le message du groupe
 rs-save = Enregistrer
 rs-none-sent = { $n } décidés, aucun envoyé
 rs-to-send = { $n } à envoyer
+apl-to-send = { $n ->
+    [one] 1 résultat à envoyer
+   *[other] { $n } résultats à envoyer
+ }
 rs-sending = Envoi de { $n } sur { $all } ; tu peux quitter cet écran
 rs-nothing-left = Plus rien à envoyer
 rs-emails-again = { $n ->
@@ -3771,7 +3777,6 @@ free-others = { $n ->
     [one] 1 autre
    *[other] { $n } autres
 }
-free-not-counted = Pas comptés, leur emploi du temps n’est pas dans l’app : { $names }
 free-show-all = Montrer tous les créneaux
 free-people = { $n ->
     [one] { $n } personne

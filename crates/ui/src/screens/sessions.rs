@@ -23,13 +23,13 @@
 
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
-use wameedh_core::date::{Day, calendar_title, days_in_month, week_heads};
+use wameedh_core::date::Day;
 use wameedh_core::{ErrorCode, Lang};
 use wameedh_supa::workshops::{Editor, GroupTime, RoomClash, WorkshopGroup, WorkshopSession};
 
 use crate::app::Ui;
 use crate::controls::{
-    Button, ButtonKind, ChoiceGroup, ChoiceOption, IconButton, ListCard, ListRow, RowEnd,
+    Button, ButtonKind, Calendar, ChoiceGroup, ChoiceOption, IconButton, ListCard, ListRow, RowEnd,
     SectionHeader, Sheet, StateBlock, TextField,
 };
 use crate::i18n::{Sentences, t};
@@ -784,11 +784,7 @@ pub fn DateTimeSheet(
     let s = RwSignal::new(String::new());
     let e = RwSignal::new(String::new());
     let minutes = RwSignal::new(false);
-    let month = RwSignal::new(Day {
-        year: 2026,
-        month: 1,
-        day: 1,
-    });
+    let cal = Calendar::new(Signal::stored(Default::default()));
     Effect::new(move |_| {
         if !open.get() {
             return;
@@ -797,15 +793,7 @@ pub fn DateTimeSheet(
         s.set(starts.get_untracked());
         e.set(ends.get_untracked());
         minutes.set(false);
-        let shown = Day::parse(&day.get_untracked()).unwrap_or_else(|| {
-            let now = js_sys::Date::new_0();
-            Day {
-                year: now.get_full_year() as i32,
-                month: now.get_month() as u8 + 1,
-                day: 1,
-            }
-        });
-        month.set(shown.month_shift(0));
+        day.with_untracked(|d| cal.open_at(d));
     });
     let wrong = Signal::derive(move || {
         if single {
@@ -835,61 +823,28 @@ pub fn DateTimeSheet(
             "start" if single => t(lang, "sc-time-title", None),
             "start" => t(lang, "dt-start-title", None),
             "end" => t(lang, "dt-end-title", None),
-            _ => calendar_title(month.get(), lang),
+            _ => t(lang, "ws-date", None),
         }
     });
-    let nav =
-        ViewFn::from(move || {
-            (focus.get() == "date").then(|| view! {
-            <span class="dt-nav">
-                <IconButton icon=Icon::ChevronStart label=tr("dt-prev")
-                    on_click=Callback::new(move |_| month.update(|m| *m = m.month_shift(-1))) />
-                <IconButton icon=Icon::Chevron label=tr("dt-next")
-                    on_click=Callback::new(move |_| month.update(|m| *m = m.month_shift(1))) />
-            </span>
-        })
-        });
-    let grid = move || {
-        let lang = ui.lang.get();
-        let m = month.get();
-        let lead = (m.weekday() + 2) % 7;
-        let heads = week_heads(lang)
-            .iter()
-            .map(|h| view! { <span class="dt-head t-caption">{*h}</span> })
-            .collect_view();
-        let blanks = (0..lead)
-            .map(|_| view! { <span aria-hidden="true"></span> })
-            .collect_view();
-        let days = (1..=days_in_month(m.year, m.month))
-            .map(|n| {
-                let iso = Day { day: n, ..m }.iso();
-                let faint = marked.with(|v| v.contains(&iso));
-                let iso2 = iso.clone();
-                view! {
-                    <button type="button" class="dt-day t-body"
-                        class:dt-day-on=move || d.with(|x| *x == iso)
-                        class:dt-day-faint=faint
-                        aria-pressed=move || if d.with(|x| *x == iso2) { "true" } else { "false" }
-                        on:click={
-                            let iso = Day { day: n, ..m }.iso();
-                            move |_| {
-                                d.set(iso.clone());
-                                if day_only {
-                                    day.set(iso.clone());
-                                    open.set(false);
-                                    return;
-                                }
-                                focus.set("start");
-                                minutes.set(false);
-                            }
-                        }>
-                        {n}
-                    </button>
-                }
-            })
-            .collect_view();
-        view! { <div class="dt-grid">{heads}{blanks}{days}</div> }
-    };
+    let words = ViewFn::from(move || {
+        if focus.get() == "date" {
+            cal.title().into_any()
+        } else {
+            view! { {title} }.into_any()
+        }
+    });
+    let nav = ViewFn::from(move || (focus.get() == "date").then(|| cal.arrows()));
+    let on_day = Callback::new(move |iso: String| {
+        d.set(iso.clone());
+        if day_only {
+            day.set(iso);
+            open.set(false);
+            return;
+        }
+        focus.set("start");
+        minutes.set(false);
+    });
+    let grid = move || cal.body(d.into(), marked, on_day);
     let clock = move || {
         let which = focus.get();
         let (value, other, label) = match which {
@@ -955,14 +910,14 @@ pub fn DateTimeSheet(
     });
     if day_only {
         return view! {
-            <Sheet open=open title=title form=true tall=true title_end=nav>
-                <div class="dt">{grid}</div>
+            <Sheet open=open title=title form=true tall=true title_view=words title_end=nav>
+                <div class="dt">{grid()}</div>
             </Sheet>
         }
         .into_any();
     }
     view! {
-        <Sheet open=open title=title form=true tall=true title_end=nav
+        <Sheet open=open title=title form=true tall=true title_view=words title_end=nav
             actions=Box::new(move || view! {
                 <Button label=tr("dt-done") disabled=wrong on_click=done />
             }.into_any())>
@@ -973,7 +928,7 @@ pub fn DateTimeSheet(
                 <div class="dt-times" class:dt-times-two=single || times_only>
                     {(!times_only).then(|| view! {
                         <button type="button" class="dt-time" class:dt-time-on=move || focus.get() == "date"
-                            on:click=move |_| focus.set("date")>
+                            on:click=move |_| { cal.show_days(); focus.set("date") }>
                             <span class="t-caption dt-time-label">{tr("ws-date")}</span>
                             <span class="dt-time-input t-body">{day_shown}</span>
                         </button>
@@ -1880,6 +1835,20 @@ pub fn sample_editor(form: &SessionsForm, state: &str) {
         "pickerwrong" => {
             form.ends.set("13:00".into());
             form.picker.set(true);
+        }
+        // 1439:105293: the days, the months and the years.
+        "pickerdate" | "pickermonths" | "pickeryears" => {
+            form.picker.set(true);
+            crate::screens::logistics_sample::press_soon("dialog[open] button.dt-time");
+            let word = match state {
+                "pickermonths" => "dialog[open] .dt-word:first-child",
+                "pickeryears" => "dialog[open] .dt-word:last-child",
+                _ => return,
+            };
+            set_timeout(
+                move || crate::screens::logistics_sample::press_soon(word),
+                std::time::Duration::from_millis(100),
+            );
         }
         "saving" => form.edit_state.set(EditState::Saving),
         _ => {}

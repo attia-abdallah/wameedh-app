@@ -211,11 +211,12 @@ pub fn NoPostsScreen(
                         <IconView icon=Icon::At size=20 />
                         <input class="field-input t-body" type="search" autocomplete="off"
                             aria-label=move || t(ui.lang.get(), "np-person", None)
-                            prop:value=move || finder.words.get()
+                            // The person picked is what the field says; typing again starts over.
+                            prop:value=move || picked.get().map_or_else(|| finder.words.get(), |p| p.name)
                             on:input=move |ev| { picked.set(None); finder.words.set(event_target_value(&ev)) } />
                     </div>
                 </label>
-                {move || (!finder.found.with(Vec::is_empty)).then(|| view! { <div class="np-results">{results}</div> })}
+                {move || (picked.with(Option::is_none) && !finder.found.with(Vec::is_empty)).then(|| view! { <div class="np-results">{results}</div> })}
                 <p class="t-caption np-help">{tr("np-find-help")}</p>
             </div>
         }

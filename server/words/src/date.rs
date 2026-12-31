@@ -224,14 +224,18 @@ pub fn week_heads(lang: Lang) -> [&'static str; 7] {
     }
 }
 
-/// "December 2026", "Décembre 2026", "ديسمبر 2026": a calendar's title.
-pub fn calendar_title(day: Day, lang: Lang) -> String {
-    let t = day.month_year(lang);
-    let mut c = t.chars();
-    match c.next() {
-        Some(f) => f.to_uppercase().collect::<String>() + c.as_str(),
-        None => t,
-    }
+/// "December", "Décembre", "ديسمبر": a month by itself, in a calendar. 1 is January.
+pub fn month_name(month: u8, lang: Lang) -> String {
+    let m = usize::from(month.clamp(1, 12)) - 1;
+    let name = match lang {
+        Lang::En => EN_LONG_MONTHS[m],
+        Lang::Fr => FR_LONG_MONTHS[m],
+        Lang::Ar => AR_MONTHS[m],
+    };
+    let mut c = name.chars();
+    c.next()
+        .map(|f| f.to_uppercase().collect::<String>() + c.as_str())
+        .unwrap_or_default()
 }
 
 #[cfg(test)]
@@ -293,6 +297,7 @@ mod tests {
         assert_eq!(d.month_shift(-12).iso(), "2025-12-01");
         assert_eq!(days_in_month(2028, 2), 29);
         assert_eq!(days_in_month(2026, 2), 28);
-        assert_eq!(calendar_title(d, Lang::Fr), "Décembre 2026");
+        assert_eq!(month_name(12, Lang::Fr), "Décembre");
+        assert_eq!(month_name(1, Lang::Ar), "جانفي");
     }
 }

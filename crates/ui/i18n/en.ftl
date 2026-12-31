@@ -1665,6 +1665,8 @@ dt-end-before = Ends before it starts. Pick an end after { $start }
 dt-done = Done
 dt-prev = Previous month
 dt-next = Next month
+dt-prev-year = Previous year
+dt-next-year = Next year
 dt-start-title = Start time
 dt-end-title = End time
 dt-hours = { $h ->
@@ -2841,6 +2843,10 @@ rs-use-group = Use the group message
 rs-save = Save
 rs-none-sent = { $n } decided, none sent yet
 rs-to-send = { $n } to send
+apl-to-send = { $n ->
+    [one] 1 result to send
+   *[other] { $n } results to send
+ }
 rs-sending = Sending { $n } of { $all }; you can leave this screen
 rs-nothing-left = Nothing left to send
 rs-emails-again = { $n ->
@@ -3692,7 +3698,6 @@ free-others = { $n ->
     [one] 1 other
    *[other] { $n } others
 }
-free-not-counted = Not counted, their timetable isn’t in the app: { $names }
 free-show-all = Show all the times
 free-people = { $n ->
     [one] 1 person

@@ -843,10 +843,12 @@ pub fn WorkshopEditorPreview(screen: &'static str, state: String) -> impl IntoVi
         "wse" => crate::screens::sessions::sample_editor(&sessions, &state),
         "wdt" => crate::screens::sessions::sample_editor(
             &sessions,
-            if state == "endbefore" {
-                "pickerwrong"
-            } else {
-                "picker"
+            match state.as_str() {
+                "endbefore" => "pickerwrong",
+                "date" => "pickerdate",
+                "months" => "pickermonths",
+                "years" => "pickeryears",
+                _ => "picker",
             },
         ),
         _ => {}

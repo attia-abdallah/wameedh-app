@@ -794,10 +794,11 @@ fn workshop_management(all: Sections, phone: bool) -> impl IntoView {
             14
         } else if messages.over.get() {
             7
-        } else if applications.open.with(Option::is_some) {
-            0
+        // Results opened from the applications: they stay open under it, and Back shows them.
         } else if results.open.with(Option::is_some) {
             3
+        } else if applications.open.with(Option::is_some) {
+            0
         } else if editor.we_open.with(Option::is_some) && !editor.we_team.get() {
             2
         } else if editor.we_team.get() {
