@@ -28,7 +28,7 @@ pub fn PersonName(
         (Some(id), Some(OpensPerson(open))) => {
             let shown = name.clone();
             view! {
-                <button type="button" class="person-name" dir="auto"
+                <button type="button" class="name-link" dir="auto"
                     on:click=move |_| open.run((id.clone(), name.clone()))>{shown}</button>
             }
             .into_any()

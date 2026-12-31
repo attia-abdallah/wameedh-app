@@ -244,7 +244,7 @@ fn person_row(id: String, name: String, line: Option<String>) -> impl IntoView {
         <div class="fr-person">
             <Avatar name=name.clone() />
             <span class="row-text">
-                <span class="t-body" dir="auto"><PersonName id=id name=name /></span>
+                <span class="t-body"><PersonName id=id name=name /></span>
                 {line.map(|l| view! { <span class="t-caption fr-line">{l}</span> })}
             </span>
         </div>

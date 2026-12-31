@@ -700,7 +700,7 @@ pub fn BadgesPage(
                     <div class="bdg-found">
                         <Avatar name=who.clone() class="ct-avatar-small" />
                         <span class="bdg-text">
-                            <span class="t-body" dir="auto"><PersonName id=id name=who /></span>
+                            <span class="t-body"><PersonName id=id name=who /></span>
                             <span class="t-caption">{caption}</span>
                         </span>
                         {may.then(|| view! {

@@ -83,6 +83,9 @@ def check(path: pathlib.Path) -> list[str]:
             out.append(f"{rel}:{n}: font weight above 600")
         if COPPER.search(code) and "trace" not in path.name:
             out.append(f"{rel}:{n}: copper outside the trace")
+        # The name has its own direction, so the box around it finds no letters and reads left to right.
+        if path.suffix == ".rs" and re.search(r'dir="auto">\s*\{?<PersonName', code):
+            out.append(f'{rel}:{n}: no dir="auto" around PersonName; in Arabic the name leaves its place')
         if path.suffix == ".ftl" and ARABIC_DIGITS.search(code):
             out.append(f"{rel}:{n}: Arabic-Indic digit; Western digits only")
     return out
