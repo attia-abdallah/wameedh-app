@@ -129,7 +129,7 @@ From 11 Dec every comparison also checks direction in Arabic: element order, con
 | P0.13 Complete your profile | error, username taken | phone, pc | 30:2711 / 132:56702 | yes | 11 Dec (`#profile-taken`): the database's two free usernames; formats are checked here first, so the taken username and the student ID show together under "2 answers need a look" (Arabic dual form) |
 | P0.13 Complete your profile | error, phone taken | phone, pc | 611:203 / 611:391 | yes | 11 Dec (`#profile-phonetaken`): drawn 11 Dec (abdallah: "yes draw"); the database checks the number past row-level security, yes or no only |
 | P0.13 Complete your profile | error, phone format | phone, pc | 611:2077 / 611:2209 | yes | 11 Dec (`#profile-phoneformat`): drawn 11 Dec; in Arabic the example number is kept left to right with direction marks (it read 93 27 41 0550) |
-| P0.13 Complete your profile | needed to apply | phone | 30:2791 | yes | 11 Dec (`#profile-apply`): built as a purpose of the screen; Apply (phase 1) opens it |
+| P0.13 Complete your profile | needed to apply | phone | 30:2791 | yes | 11 Dec (`#profile-apply`): built as a purpose of the screen. 31 Dec: Apply really opens it now, when a required answer is missing, and goes on to Apply after saving; only the required questions and those they depend on |
 | P0.13 Complete your profile | full, scrolled to the end | phone | 30:3101 | yes | 11 Dec (`#profile-end`): Save stays in the footer while the body scrolls |
 | P0.13 Complete your profile | saving | phone, pc | 132:56513 / 132:56768 | yes | 11 Dec (`#profile-saving`) |
 | P0.13 Complete your profile | error, not saved | phone, pc | 132:56573 / 132:56836 | yes | 11 Dec (`#profile-notsaved`): the answers stay |

@@ -31,7 +31,7 @@ use crate::screens::contact_form::Sent;
 use crate::screens::ticket_files::{FileNote, FileRows, Files, SendFile};
 use fluent_bundle::FluentArgs;
 use wameedh_core::Lang;
-use wameedh_supa::profile::{Question, QuestionKind, Saved};
+use wameedh_supa::profile::{Answer, ProfileRow, Question, QuestionKind, Saved};
 use wameedh_supa::tasks::TaskFile;
 
 /// Figma's sample answer to "What did you know about Wameedh before?".
@@ -101,6 +101,17 @@ impl Field {
         }
     }
 
+    /// Required, asked now, and without an answer.
+    pub fn lacks(&self, photo: &Photo) -> bool {
+        self.q.required
+            && self.shown.get()
+            && if self.q.kind == QuestionKind::Photo {
+                !matches!(photo, Photo::Picked(_))
+            } else {
+                !has_answer(self)
+            }
+    }
+
     /// Its file isn't there yet, so nothing is saved for now.
     pub fn waits(&self) -> bool {
         self.files.is_some_and(|f| f.going() || f.failed())
@@ -165,6 +176,57 @@ pub fn link(fields: Vec<Field>) -> Vec<Field> {
             f.parent = parent;
             f
         })
+        .collect()
+}
+
+/// The required questions somebody hasn't answered, among those asked of them (as [`link`]
+/// shows them): what keeps them from applying.
+pub fn unanswered(questions: &[Question], answers: &[Answer], row: &ProfileRow) -> Vec<String> {
+    let typed = |q: &Question| -> String {
+        match q.kind {
+            QuestionKind::Username => row.username.clone().unwrap_or_default(),
+            QuestionKind::Phone => row.phone.clone().unwrap_or_default(),
+            QuestionKind::Photo => row.photo.clone().unwrap_or_default(),
+            _ => answers
+                .iter()
+                .find(|a| a.question == q.id && !a.value.is_null())
+                .map(|a| as_typed(&a.value))
+                .unwrap_or_default(),
+        }
+    };
+    let said = |key: &str| questions.iter().find(|q| q.key == key).map(typed);
+    questions
+        .iter()
+        .filter(|q| {
+            let fits = q
+                .shown_when
+                .iter()
+                .flatten()
+                .all(|(k, want)| said(k).is_none_or(|v| v == as_typed(want)));
+            let offered = q.follows.as_deref().is_none_or(|p| {
+                let on = said(p);
+                q.options
+                    .iter()
+                    .flatten()
+                    .any(|o| o.for_answer.is_some() && o.for_answer == on)
+            });
+            q.required && fits && offered && typed(q).trim().is_empty()
+        })
+        .map(|q| q.key.clone())
+        .collect()
+}
+
+/// What Apply asks for: the required questions, and those they depend on.
+pub fn needed(fields: Vec<Field>) -> Vec<Field> {
+    let mut keys: Vec<String> = Vec::new();
+    for f in fields.iter().filter(|f| f.q.required) {
+        keys.push(f.q.key.clone());
+        keys.extend(f.q.follows.clone());
+        keys.extend(f.q.shown_when.iter().flatten().map(|(k, _)| k.clone()));
+    }
+    fields
+        .into_iter()
+        .filter(|f| keys.contains(&f.q.key))
         .collect()
 }
 
@@ -443,7 +505,11 @@ pub(crate) fn question_view(
     let shown = f.shown;
     let parent = f.parent;
     let inner = match q.kind {
-        QuestionKind::Photo => photo_row(label, photo, on_photo, lang).into_any(),
+        QuestionKind::Photo => view! {
+            {photo_row(label, photo, on_photo, lang)}
+            {wrong(error)}
+        }
+        .into_any(),
         QuestionKind::YesNo | QuestionKind::Choice => {
             let opts = q.options.clone();
             let kind = q.kind;
@@ -516,7 +582,9 @@ pub(crate) fn question_view(
         .into_any(),
         QuestionKind::MultiChoice => {
             let options = StoredValue::new(q.options.clone().unwrap_or_default());
-            (move || several(label, hint, options, value, locked, locked_note, locks, lang))
+            (move || {
+                several(label, hint, options, value, error, locked, locked_note, locks, lang)
+            })
                 .into_any()
         }
         QuestionKind::File => match f.files {
@@ -590,6 +658,7 @@ fn several(
     hint: Option<Signal<String>>,
     options: StoredValue<Vec<wameedh_supa::profile::Choice>>,
     value: RwSignal<String>,
+    error: Signal<Option<String>>,
     locked: RwSignal<bool>,
     locked_note: Signal<String>,
     locks: bool,
@@ -646,9 +715,19 @@ fn several(
             {asked(label, locks)}
             {hint.map(|h| view! { <p class="t-caption af-help">{h}</p> })}
             {rows}
+            {wrong(error)}
         </div>
     }
     .into_any()
+}
+
+/// What is wrong with an answer, under it.
+fn wrong(error: Signal<Option<String>>) -> impl IntoView {
+    move || {
+        error.get().map(
+            |e| view! { <p class="field-note t-caption field-note-error" role="alert">{e}</p> },
+        )
+    }
 }
 
 /// A question's words over its answer, with the small lock of one that locks.
@@ -755,7 +834,7 @@ fn file_answer(
     view! {
         <div class="af-picks" role="group" aria-label=label>
             {answer}
-            {move || error.get().map(|e| view! { <p class="field-note t-caption field-note-error" role="alert">{e}</p> })}
+            {wrong(error.into())}
         </div>
     }
 }
@@ -985,27 +1064,48 @@ pub fn apply_saved(lang: Lang, fields: &[Field], sent: &Value, saved: &Saved) ->
     }
 }
 
+/// Marks the required answers still missing; false when there are none.
+pub fn mark_missing(lang: Lang, fields: &[Field], photo: &Photo) -> bool {
+    let left: Vec<&Field> = fields
+        .iter()
+        .filter(|f| untrack(|| f.lacks(photo)))
+        .collect();
+    for f in &left {
+        f.error.set(Some(t(lang, "ap-required", None)));
+    }
+    !left.is_empty()
+}
+
 fn mark(fields: &[Field], key: &str, msg: String) {
     if let Some(f) = fields.iter().find(|f| f.q.key == key) {
         f.error.set(Some(msg));
     }
 }
 
-/// The questions and the person's answers, ready for the screen. Without a connection, as this
-/// device last read them, so Edit profile opens offline too (P0.19).
-pub async fn load(
+/// The questions, the answers and the profile's own part. Without a connection, as this
+/// device last read them.
+pub async fn read(
     supa: &wameedh_supa::Supa,
     session: &wameedh_supa::auth::Session,
-    photo: RwSignal<Photo>,
-) -> Option<Vec<Field>> {
-    let (questions, answers, row) = kept_unless(session, PROFILE_KEY, async {
+) -> Option<(Vec<Question>, Vec<Answer>, ProfileRow)> {
+    kept_unless(session, PROFILE_KEY, async {
         Some((
             supa.profile_questions(session).await.ok()?,
             supa.my_answers(session).await.ok()?,
             supa.my_profile_row(session).await.ok()?,
         ))
     })
-    .await?;
+    .await
+}
+
+/// The questions and the person's answers, ready for the screen; Edit profile opens offline
+/// too (P0.19).
+pub async fn load(
+    supa: &wameedh_supa::Supa,
+    session: &wameedh_supa::auth::Session,
+    photo: RwSignal<Photo>,
+) -> Option<Vec<Field>> {
+    let (questions, answers, row) = read(supa, session).await?;
     if row.photo.is_some() {
         let (supa, session) = (supa.clone(), session.clone());
         leptos::task::spawn_local(async move {
@@ -1092,6 +1192,35 @@ pub fn sample_questions() -> Vec<Question> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn apply_asks_only_what_is_required_and_asked() {
+        let q = sample_questions();
+        let a = |id: &str, v: Value| Answer {
+            question: q.iter().find(|q| q.key == id).unwrap().id.clone(),
+            value: v,
+            unlocked: false,
+        };
+        let row = ProfileRow {
+            username: Some("amina.bk".into()),
+            phone: Some("+213550412793".into()),
+            photo: None,
+        };
+        // Not from IGEE: no group. The photo is optional.
+        let mut had = vec![
+            a("student_id", json!("202431211504")),
+            a("igee_student", json!(false)),
+            a("level", json!("L3")),
+            a("heard_from", json!("A friend")),
+        ];
+        assert_eq!(unanswered(&q, &had, &row), ["knew_wameedh"]);
+        had.push(a("knew_wameedh", json!("A lot")));
+        assert!(unanswered(&q, &had, &row).is_empty());
+        had[1].value = json!(true);
+        assert_eq!(unanswered(&q, &had, &row), ["group"]);
+        let nobody = unanswered(&q, &[], &ProfileRow::default());
+        assert!(nobody.contains(&"phone".to_string()) && !nobody.contains(&"photo".to_string()));
+    }
 
     #[test]
     fn what_is_ticked_is_read_back() {

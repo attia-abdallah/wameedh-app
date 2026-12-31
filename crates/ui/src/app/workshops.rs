@@ -35,6 +35,10 @@ pub struct Section {
     pub wpg_state: RwSignal<crate::screens::workshop_page::PageState>,
     /// The learning space asked for from a workshop's page: the workshop and its name.
     pub learn: RwSignal<Option<(String, String)>>,
+    /// Apply waits for the profile's required answers (P0.13 "needed to apply"): the
+    /// workshop's name. Once they are saved, `apply_on` goes back to it.
+    pub asks_answers: RwSignal<Option<String>>,
+    pub apply_on: Callback<()>,
 }
 
 pub fn start(nav: Nav) -> Section {
@@ -582,11 +586,7 @@ pub fn start(nav: Nav) -> Section {
             });
         });
     });
-    let wpg_apply = Callback::new(move |_| {
-        if !account.signed_in() {
-            wpg_sign_in.set(true);
-            return;
-        }
+    let apply_on = Callback::new(move |_: ()| {
         let WpgState::Ready(p) = wpg_state.get_untracked() else {
             return;
         };
@@ -598,6 +598,53 @@ pub fn start(nav: Nav) -> Section {
             load_apply.run(());
         }
         apply.open.set(true);
+    });
+    // The required questions of the profile come first (vision 4). Once they are all there,
+    // this account isn't checked again until the app opens anew.
+    let asks_answers = RwSignal::new(None::<String>);
+    let has_answers = StoredValue::new(None::<String>);
+    let wpg_apply = Callback::new(move |_| {
+        if !account.signed_in() {
+            wpg_sign_in.set(true);
+            return;
+        }
+        let WpgState::Ready(p) = wpg_state.get_untracked() else {
+            return;
+        };
+        let me = account
+            .session
+            .with_untracked(|s| s.as_ref().map(|s| s.user.id.clone()));
+        if has_answers.with_value(|h| *h == me) {
+            apply_on.run(());
+            return;
+        }
+        let before = apply.state.get_untracked();
+        apply.state.set(ApplyState::Loading);
+        apply.open.set(true);
+        leptos::task::spawn_local(async move {
+            use crate::screens::complete_profile as profile;
+            let read = match account.server() {
+                Ok((supa, s)) => profile::read(&supa, &s).await,
+                Err(_) => None,
+            };
+            // Went back, or to another workshop, meanwhile.
+            let here = wpg_open.get_untracked().as_deref() == Some(p.id.as_str());
+            if !here || !apply.open.get_untracked() {
+                apply.state.set(before);
+                return;
+            }
+            apply.state.set(before);
+            // When they can't be read, Apply says by itself what doesn't work.
+            if let Some((questions, answers, row)) = read {
+                if !profile::unanswered(&questions, &answers, &row).is_empty() {
+                    apply.open.set(false);
+                    asks_answers.set(Some(p.name.clone()));
+                    return;
+                }
+                has_answers.set_value(me);
+            }
+            apply_on.run(());
+        });
     });
     let send_application = Callback::new(move |waiting: bool| {
         let WpgState::Ready(p) = wpg_state.get_untracked() else {
@@ -716,6 +763,8 @@ pub fn start(nav: Nav) -> Section {
     };
     Section {
         learn,
+        asks_answers,
+        apply_on,
         open_search,
         open_tickets,
         search,

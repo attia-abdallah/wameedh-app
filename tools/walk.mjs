@@ -258,7 +258,7 @@ const ANSWERS = {
   });
 }
 const SESSION = { access_token: 'sample', refresh_token: 'sample', expires_at: new Date(2026, 11, 7, 11, 0, 0).getTime() / 1000, user: { id: 'u1', email: 'test@example.test' } };
-const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'inbox/n1', 'inbox/n3', 'me', 'me/tickets', 'tasks', 'tasks/club', 'tasks/k1', 'meetings', 'meetings/mt1', 'people/tickets', 'people/inactive', 'people/badges', 'people/recap', 'me/badges', 'me/year/2025', 'me/pictures', 'me/pictures/p1', 'me/certificates', 'me/certificates/c1', 'me/certificates/c2', 'verify', 'verify/W-2026-0142', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
+const PLACES = ['workshops', 'w/embedded-systems', 'w/before-the-answers', 'club', 'inbox', 'inbox/n1', 'inbox/n3', 'me', 'me/tickets', 'tasks', 'tasks/club', 'tasks/k1', 'meetings', 'meetings/mt1', 'people/tickets', 'people/inactive', 'people/badges', 'people/recap', 'me/badges', 'me/year/2025', 'me/pictures', 'me/pictures/p1', 'me/certificates', 'me/certificates/c1', 'me/certificates/c2', 'verify', 'verify/W-2026-0142', 'me/card', 'me/edit', 'settings', 'manage', 'people', 'people/u2', 'u/u2',
   'workshop-management', 'workshop-management/archive', 'workshop-management/d1', 'workshop-management/w1/manage', 'workshop-management/w1/applications', 'workshop-management/w1/certificates', 'workshop-management/w1/certificates/c1/name', 'workshop-management/w1/certificates/c1/edit', 'workshop-management/w1/certificates/c1/check-page', 'workshop-management/w1/results', 'workshop-management/w1/groups', 'certificates', 'certificates/designs', 'certificates/feedback', 'certificates/c5/edit', 'certificates/c5/name', 'certificates/c5/check-page', 'certificates/cd1', 'media', 'media/all', 'media/hidden', 'media/review', 'media/upload', 'media/folders', 'media/f1', 'media/f2',
   'media/a1', 'media/picture/p1', 'audit-log', 'contacts', 'contacts/c1', 'contacts/c2', 'secretary', 'secretary/k2', 'secretary/k3', 'timetables', 'timetables/l1', 'timetables/l1-all', 'timetables/l3', 'timetables/l3-1', 'timetables/l3-2', 'timetables/year', 'timetables/free', 'me/schedule', 'logistics', 'logistics/i1', 'logistics/categories', 'logistics/loans', 'logistics/file', 'w/embedded-systems/learn', 'w/embedded-systems/learn/session/s1', 'w/embedded-systems/learn/task/k5', 'w/embedded-systems/learn/team/m4', 'w/embedded-systems/learn/my-team/m4', 'w/embedded-systems/learn/person/u5', 'w/embedded-systems/learn/task/k6/hand-ins', 'w/embedded-systems/learn/task/k6/hand-ins/u5', 'workshop-management/w1/tasks', 'workshop-management/w1/tasks/k5', 'logistics/components', 'club/components', 'club/components/manage', 'logistics/borrower/b1', 'me/loans', 'search', 'search?q=stm32&when=past&open=1', 'terms', 'club/alumni', 'delete-account', 'nowhere/at-all'];
 
@@ -266,7 +266,7 @@ const PLACES = ['workshops', 'w/embedded-systems', 'club', 'inbox', 'inbox/n1', 
 // out by mistake, every address shows Workshops and nothing looks wrong.
 // Inbox on PC shows the list and a note side by side, the first one from the start: its address
 // stays /inbox, and one's address opens that one.
-const MOVES = { 'pc manage': '/workshops', 'pc media': '/media/a1', 'pc inbox/n1': '/inbox', 'pc inbox/n3': '/inbox' };
+const MOVES = { 'pc w/before-the-answers': '/w/embedded-systems', 'phone w/before-the-answers': '/w/embedded-systems', 'pc manage': '/workshops', 'pc media': '/media/a1', 'pc inbox/n1': '/inbox', 'pc inbox/n3': '/inbox' };
 
 // The pages whose second column is always there, each with its reason. Any other side column needs
 // a button that closes it.
@@ -296,6 +296,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 for (const f of ['meeting_add', 'meeting_take_off', 'meeting_report', 'meeting_shown_to', 'meeting_ask', 'meeting_answer']) ANSWERS[f] = ANSWERS.meeting_page;
 for (const f of ['task_do', 'task_status', 'task_tick', 'task_reply', 'task_add_people']) ANSWERS[f] = ANSWERS.task_page;
 const PAGE = `(() => { const A = ${JSON.stringify(ANSWERS)}; const at = new Date(2026, 11, 7, 10, 0, 0).getTime(); const D = Date;
+  // Apply asks for the profile's required answers first (P0.13): one address has them all, the other none.
+  if (location.pathname === '/w/embedded-systems') { A.profile_answers = [{ question: 'q2', value: 'L3', unlocked: false }]; A.profiles = { ...A.profiles, phone: '+213661085217' }; }
   class F extends D { constructor(...a) { a.length ? super(...a) : super(at); } static now() { return at; } } window.Date = F;
   let n = 1; Math.random = () => (n = (n * 16807) % 2147483647) / 2147483647; crypto.randomUUID = () => 'id-' + n++;
   window.WebSocket = class { addEventListener() {} send() {} close() {} };

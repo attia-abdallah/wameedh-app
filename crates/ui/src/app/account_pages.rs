@@ -77,6 +77,8 @@ pub fn start(
     let workshops::Section {
         open_tickets,
         search_opening,
+        asks_answers,
+        apply_on,
         ..
     } = workshops;
     let settings::Section { open_fonts, .. } = settings;
@@ -86,7 +88,9 @@ pub fn start(
     let fields = RwSignal::new(None::<Vec<Field>>);
     let photo = RwSignal::new(Photo::None);
     let saving = RwSignal::new(SaveState::Idle);
-    let open_profile = move || {
+    // After sign-up, or because Apply needs the required ones.
+    let purpose = RwSignal::new(Purpose::Profile);
+    let read_profile = move || {
         fields.set(None);
         photo.set(Photo::None);
         saving.set(SaveState::Idle);
@@ -97,11 +101,25 @@ pub fn start(
                 _ => None,
             };
             match loaded {
-                Some(f) => fields.set(Some(f)),
+                Some(f) => fields.set(Some(match purpose.get_untracked() {
+                    Purpose::Profile => f,
+                    Purpose::Apply(_) => profile::needed(f),
+                })),
                 None => route.set(Route::Tabs),
             }
         });
     };
+    let open_profile = move || {
+        purpose.set(Purpose::Profile);
+        read_profile();
+    };
+    Effect::new(move |_| {
+        if let Some(workshop) = asks_answers.get() {
+            asks_answers.set(None);
+            purpose.set(Purpose::Apply(workshop));
+            read_profile();
+        }
+    });
     let save_profile = Callback::new(move |_| {
         let Some(list) = fields.get_untracked() else {
             return;
@@ -115,12 +133,20 @@ pub fn start(
                 _ => None,
             };
             match result {
-                Some(wameedh_supa::profile::Saved::Locked) => open_profile(),
+                Some(wameedh_supa::profile::Saved::Locked) => read_profile(),
                 Some(saved) => {
                     saving.set(SaveState::Idle);
                     account.load_profile();
-                    if profile::apply_saved(lang, &list, &answers, &saved) {
-                        route.set(Route::Tabs);
+                    let applying = matches!(purpose.get_untracked(), Purpose::Apply(_));
+                    if !profile::apply_saved(lang, &list, &answers, &saved) {
+                        return;
+                    }
+                    if applying && profile::mark_missing(lang, &list, &photo.get_untracked()) {
+                        return;
+                    }
+                    route.set(Route::Tabs);
+                    if applying {
+                        apply_on.run(());
                     }
                 }
                 None => saving.set(SaveState::NotSaved),
@@ -741,7 +767,7 @@ pub fn start(
                 }.into_any(),
                 Route::Profile => view! {
                     {move || fields.get().map(|list| view! {
-                        <CompleteProfile fields=list photo=photo state=saving purpose=Purpose::Profile
+                        <CompleteProfile fields=list photo=photo state=saving purpose=purpose.get_untracked()
                             offline=offline on_save=save_profile on_later=to_tabs on_photo=send_photo />
                     })}
                 }.into_any(),
