@@ -1892,6 +1892,9 @@ wb-offline = أنت غير متصل. تبقى تعديلاتك هنا وتُحف
 
 # P0.43 picked people, P1.03 set list
 aud-person = الشخص
+aud-workshop = مقبول في
+aud-any-workshop = أي ورشة
+aud-like-list = مثل القائمة كلها
 aud-people = { $n ->
     [one] شخص واحد
     [two] شخصان
@@ -4232,6 +4235,7 @@ cp-add = أضف قطعة لا يملكها النادي
 cp-add-it = أضف
 cp-shown = تظهر في القائمة العامة
 cp-name = الاسم العام
+cp-own-choice = اختيار خاص بها
 cp-note = ملاحظة عامة
 cp-nothing = لا قطعة باسم { $q }
 cp-nothing-body = اسأل اللوجستيك، قد يحصل النادي على واحدة.

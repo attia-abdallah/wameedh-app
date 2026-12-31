@@ -4,21 +4,25 @@
 use super::super::{Nav, Screen};
 use super::Page;
 use crate::prefs;
+use crate::screens::audience::unfinished;
 use crate::screens::components::{
-    ComponentForm, ComponentWindow, ComponentsActions, ComponentsScreen, ComponentsState, Look,
-    Pick,
+    ComponentForm, ComponentWindow, ComponentsActions, ComponentsScreen, ComponentsState,
+    ComponentsWho, Look, Pick,
 };
 use crate::screens::logistics_notice::{Notice, Said};
 use crate::screens::logistics_public::OnPublicList;
 use crate::screens::logistics_words::new_id;
 use crate::screens::media::Thumbs;
 use crate::screens::shell::TabId;
+use crate::screens::workshop_editor::AudienceForm;
 use crate::shared::drive::send_percent;
 use crate::shared::kept::{keep, kept, time_now};
+use crate::shared::leaving::{LeaveQuestion, Leaving};
 use crate::shared::load::Load;
 use crate::shared::undo::after_undo;
 use leptos::prelude::*;
 use wameedh_core::ErrorCode;
+use wameedh_supa::audience::AudienceRule;
 use wameedh_supa::components::{Component, Components};
 
 #[derive(Clone, Copy)]
@@ -30,6 +34,10 @@ pub struct PublicList {
     pub managing: Screen,
     /// The switch on an item.
     pub of_item: OnPublicList,
+    /// There is something on it for this person: the way in, in Me and in Ctrl K.
+    pub seen: Signal<bool>,
+    /// Opened from Me, where its Back comes again.
+    pub from_me: Callback<()>,
     /// Another account is here.
     pub forget: Callback<()>,
 }
@@ -63,6 +71,7 @@ pub fn start(
     page: RwSignal<Page>,
     picked: RwSignal<Option<String>>,
     thumbs: Thumbs,
+    catalogue: RwSignal<wameedh_supa::people::Catalogue>,
 ) -> PublicList {
     let Nav {
         account,
@@ -70,6 +79,7 @@ pub fn start(
         pc,
         pc_section,
         tab,
+        ui,
         ..
     } = nav;
     let open = RwSignal::new(None::<bool>);
@@ -294,6 +304,172 @@ pub fn start(
         );
     });
 
+    // Who sees the list, or one component of it.
+    let audience = AudienceForm::new();
+    let who_open = RwSignal::new(false);
+    let who_of = RwSignal::new(None::<Component>);
+    let who_was = RwSignal::new(AudienceRule::default());
+    let who_changed = Signal::derive(move || audience.rule.with(|r| who_was.with(|w| r != w)));
+    let same = |r: &AudienceRule| r.see.mode == "same";
+    let open_who = move |of: Option<Component>| {
+        let rule = match &of {
+            Some(c) => c.who.clone().unwrap_or_else(|| {
+                let mut r = AudienceRule::default();
+                r.see.mode = "same".into();
+                r
+            }),
+            None => all
+                .state
+                .with_untracked(|s| match s {
+                    Load::Ready(l) => l.who.clone(),
+                    _ => None,
+                })
+                .unwrap_or_default(),
+        };
+        who_was.set(rule.clone());
+        audience.rule.set(rule);
+        audience.count.set(None);
+        audience.failed.set(None);
+        form.open.set(false);
+        who_of.set(of);
+        who_open.set(true);
+        leptos::task::spawn_local(async move {
+            let Ok((supa, s)) = account.server() else {
+                return;
+            };
+            if let Ok(subs) = supa.audience_subjects(&s).await {
+                audience.subjects.set(subs);
+            }
+        });
+    };
+    // Its window comes back as it was left, whichever way the page closed.
+    Effect::new(move |was: Option<bool>| {
+        let now = who_open.get();
+        if was == Some(true) && !now && who_of.with_untracked(Option::is_some) {
+            who_of.set(None);
+            if shows.get_untracked() == Some(true) {
+                form.open.set(true);
+            }
+        }
+        now
+    });
+    Effect::new(move |_| {
+        if shows.get() != Some(true) {
+            who_open.set(false);
+        }
+    });
+    // Counted again as the rule changes; the last answer for the rule shown wins.
+    Effect::new(move |_| {
+        let rule = audience.rule.get();
+        if !who_open.get() || same(&rule) || unfinished(&rule).is_some() {
+            return;
+        }
+        leptos::task::spawn_local(async move {
+            let Ok((supa, s)) = account.server() else {
+                return;
+            };
+            if let Ok(c) = supa.audience_count(&s, &rule).await
+                && audience.rule.with_untracked(|r| *r == rule)
+            {
+                audience.count.set(Some(c));
+            }
+        });
+    });
+    let save_who = Callback::new(move |_: ()| {
+        let rule = audience.rule.get_untracked();
+        if audience.saving.get_untracked() || unfinished(&rule).is_some() {
+            return;
+        }
+        audience.saving.set(true);
+        audience.failed.set(None);
+        leptos::task::spawn_local(async move {
+            let of = who_of.get_untracked();
+            let id = of.as_ref().map(|c| c.id.clone());
+            let sent = (!same(&rule)).then(|| rule.clone());
+            let got = match account.server() {
+                Ok((supa, s)) => {
+                    supa.components_who_save(&s, id.as_deref(), sent.as_ref())
+                        .await
+                }
+                Err(code) => Err(code),
+            };
+            match got {
+                Ok(()) => {
+                    form.of.update(|o| {
+                        if let Some(c) = o.as_mut().filter(|c| Some(&c.id) == id.as_ref()) {
+                            c.who = sent;
+                        }
+                    });
+                    read(true).await;
+                    who_was.set(rule);
+                    audience.saving.set(false);
+                    who_open.set(false);
+                }
+                Err(code) => {
+                    audience.failed.set(Some(code.as_str().into()));
+                    audience.saving.set(false);
+                }
+            }
+        });
+    });
+    let who_page = move |phone: bool| {
+        let leaving = Leaving::page(who_open, who_changed, audience.saving.into());
+        let of = who_of.get_untracked();
+        let words =
+            move |k: &'static str| Signal::derive(move || crate::i18n::t(ui.lang.get(), k, None));
+        view! {
+                <ComponentsWho of=of.map(|c| c.name) audience=audience catalogue=catalogue phone=phone
+                    on_back=leaving.close() on_save=save_who />
+                <LeaveQuestion leaving=leaving title=words("rce-leave") stay=words("rce-stay") />
+        }
+        .into_any()
+    };
+
+    // The way in: asked when somebody signs in, and each time Me opens.
+    let seen = RwSignal::new(false);
+    let back_to_me = RwSignal::new(false);
+    Effect::new(move |was: Option<Option<String>>| {
+        let now = who();
+        let on_me = tab.get() == TabId::Me || pc_section.get() == "me";
+        let new = was.as_ref() != Some(&now);
+        if new {
+            seen.set(false);
+        }
+        if let Some(me) = now.clone().filter(|_| new || on_me) {
+            leptos::task::spawn_local(async move {
+                let Ok((supa, s)) = account.server() else {
+                    return;
+                };
+                if let Ok(sees) = supa.sees_components(&s).await
+                    && still(&me)
+                {
+                    seen.set(sees);
+                }
+            });
+        }
+        now
+    });
+    let from_me = Callback::new(move |_: ()| {
+        back_to_me.set(true);
+        if pc.get_untracked() {
+            pc_section.set("club");
+        } else {
+            tab.set(TabId::Club);
+        }
+        open.set(Some(false));
+    });
+    let leave_public = Callback::new(move |_: ()| {
+        open.set(None);
+        if back_to_me.get_untracked() {
+            back_to_me.set(false);
+            if pc.get_untracked() {
+                pc_section.set("me");
+            } else {
+                tab.set(TabId::Me);
+            }
+        }
+    });
+
     // The switch on an item. What was asked for shows until the database has it.
     let switching = RwSignal::new(Vec::<(String, bool)>::new());
     let not_switched = RwSignal::new(None::<(String, String)>);
@@ -407,6 +583,7 @@ pub fn start(
             new.set_value(new_id());
             form.start(None);
         }),
+        who: Callback::new(move |_| open_who(None)),
         undo,
         on_retry: Callback::new(move |_| {
             let list = if managing { all } else { members };
@@ -420,22 +597,27 @@ pub fn start(
         view! {
             <ComponentsScreen state=members.state managing=false phone=phone
                 offline=Signal::derive(move || offline.get() || members.old.get()) read_at=members.read_at look=look
-                thumbs=thumbs said=quiet actions=actions(false, Callback::new(move |_| open.set(None))) />
+                thumbs=thumbs said=quiet actions=actions(false, leave_public) />
         }
         .into_any()
     };
     let managing = move |phone: bool, tabs: bool, on_back: Callback<()>| {
         let waits = Signal::derive(move || offline.get() || all.old.get());
         view! {
+            <Show when=move || !who_open.get() fallback=move || who_page(phone)>
             <ComponentsScreen state=all_shown managing=true phone=phone tabs=tabs offline=waits read_at=all.read_at
                 look=look thumbs=thumbs said=Signal::from(said) actions=actions(true, on_back) />
-            <ComponentWindow form=form state=all_shown offline=waits thumbs=thumbs on_save=save on_remove=remove />
+            </Show>
+            <ComponentWindow form=form state=all_shown offline=waits thumbs=thumbs on_save=save on_remove=remove
+                on_who=Callback::new(move |c| open_who(Some(c))) />
         }
         .into_any()
     };
     PublicList {
         open,
         of_item,
+        seen: seen.into(),
+        from_me,
         screen: Callback::new(move |phone| {
             view! {
                 {move || if open.get() == Some(true) {
@@ -461,6 +643,9 @@ pub fn start(
             not_switched.set(None);
             said.set(None);
             form.open.set(false);
+            who_open.set(false);
+            seen.set(false);
+            back_to_me.set(false);
             open.set(None);
         }),
     }

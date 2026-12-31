@@ -6,6 +6,7 @@ use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_supa::components::{Component, Components, Saying};
+use wameedh_supa::people::Catalogue;
 
 use crate::app::Ui;
 use crate::controls::{
@@ -14,11 +15,13 @@ use crate::controls::{
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
+use crate::screens::audience::{AudienceEditor, AudiencePane, OnlySee};
 use crate::screens::logistics_form::{photo_refused, tidy};
 use crate::screens::logistics_inventory::{offline_line, one_piece, with_n};
 use crate::screens::logistics_notice::{NoticeLine, Said};
 use crate::screens::logistics_photo::{ItemPhoto, KINDS, check};
 use crate::screens::media::Thumbs;
+use crate::screens::workshop_editor::AudienceForm;
 use crate::shared::load::{Load, load_error};
 
 pub type ComponentsState = Load<Components>;
@@ -187,6 +190,8 @@ pub struct ComponentsActions {
     pub manage: Callback<()>,
     pub edit: Callback<Component>,
     pub add: Callback<()>,
+    /// Who sees the list; one component's is in its window.
+    pub who: Callback<()>,
     pub undo: Callback<u32>,
     pub on_retry: Callback<()>,
     pub on_back: Callback<()>,
@@ -383,6 +388,11 @@ pub fn ComponentsScreen(
             }
         })
     };
+    let who = move || {
+        (managing && edits.get()).then(|| {
+            view! { <Button label=tr("aud-see") kind=ButtonKind::Quiet disabled=offline on_click=actions.who /> }
+        })
+    };
     let add =
         move || {
             (managing && edits.get()).then(|| {
@@ -396,13 +406,14 @@ pub fn ComponentsScreen(
                 {back()}
                 <span class="lg-space"></span>
                 {manage}
+                {who}
             </nav>
             {title}
         }
         .into_any()
     } else {
         view! {
-            <header class="cp-top">{managing.then(back)}{title}<span class="lg-space"></span>{manage}{add}</header>
+            <header class="cp-top">{managing.then(back)}{title}<span class="lg-space"></span>{manage}{who}{add}</header>
         }
         .into_any()
     };
@@ -426,6 +437,36 @@ pub fn ComponentsScreen(
     }
 }
 
+/// Who can see it (1454:208796, phone 1454:209002): the workshop editor's audience, asked for
+/// the whole list, or for one component, which can also follow the list.
+#[component]
+pub fn ComponentsWho(
+    /// The component's name; none for the list.
+    of: Option<String>,
+    audience: AudienceForm,
+    #[prop(into)] catalogue: Signal<Catalogue>,
+    phone: bool,
+    on_back: Callback<()>,
+    on_save: Callback<()>,
+) -> impl IntoView {
+    let pane = AudiencePane {
+        on_save,
+        saving: audience.saving.into(),
+        can_edit: true,
+        only_see: Some(if of.is_some() {
+            OnlySee::One
+        } else {
+            OnlySee::List
+        }),
+    };
+    view! {
+        <div class="cp-who" class:cp-who-phone=phone>
+            <AudienceEditor name=of.unwrap_or_default() rule=audience.rule subjects=audience.subjects
+                catalogue=catalogue count=audience.count failed=audience.failed phone=phone on_back=on_back pane=pane />
+        </div>
+    }
+}
+
 /// One component (340:44000): shown or not, what the public calls it, and a note. One the club
 /// doesn't have also has its category and its photo, and can be removed.
 #[component]
@@ -436,6 +477,8 @@ pub fn ComponentWindow(
     thumbs: Thumbs,
     on_save: Callback<()>,
     on_remove: Callback<Component>,
+    /// Opens who sees this one; what is typed here waits.
+    on_who: Callback<Component>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
@@ -574,7 +617,16 @@ pub fn ComponentWindow(
     });
     let body = move || {
         view! {
-            <ListCard><ListRow title=tr("cp-shown") end=RowEnd::Switch(form.shown) /></ListCard>
+            <ListCard>
+                <ListRow title=tr("cp-shown") end=RowEnd::Switch(form.shown) />
+                {move || form.of.get().map(|c| {
+                    let own = if c.who.is_some() { "cp-own-choice" } else { "aud-like-list" };
+                    view! {
+                        <ListRow title=tr("aud-see") caption=tr(own) end=RowEnd::Chevron
+                            on_click=Callback::new(move |_| if !offline.get_untracked() && !form.busy.get_untracked() { on_who.run(c.clone()) }) />
+                    }
+                })}
+            </ListCard>
             {move || if added.get() {
                 view! {
                     <TextField label=tr("itf-name") value=form.name error=name_error />
@@ -646,9 +698,12 @@ pub fn ComponentsPreview(state: String) -> impl IntoView {
             | "removed"
             | "manageoffline"
             | "managenone"
+            | "who"
+            | "whoone"
     );
     let inv = sample::inventory(lang, "full");
     let mut all = Components {
+        who: None,
         edits: managing || state == "counts",
         categories: inv
             .categories
@@ -743,19 +798,56 @@ pub fn ComponentsPreview(state: String) -> impl IntoView {
         manage: nothing,
         edit: Callback::new(move |c| form.start(Some(c))),
         add: Callback::new(move |_| form.start(None)),
+        who: nothing,
         undo: Callback::new(|_| ()),
         on_retry: nothing,
         on_back: nothing,
     };
     let offline = Signal::stored(state.ends_with("offline"));
     let thumbs = sample::thumbs();
+    // Who sees them: whoever was accepted in a workshop, or for one, like the list.
+    let who = matches!(state.as_str(), "who" | "whoone").then(|| {
+        use wameedh_supa::audience::{AudienceCount, AudienceRule, Condition};
+        let audience = AudienceForm::new();
+        let (subjects, ..) = crate::screens::audience::sample(false);
+        audience.subjects.set(subjects);
+        let mut rule = AudienceRule::default();
+        if state == "who" {
+            rule.see.mode = "conditions".into();
+            rule.see.groups = vec![vec![Condition {
+                on: "workshop".into(),
+                op: "one_of".into(),
+                value: serde_json::json!(["any"]),
+                ..Default::default()
+            }]];
+            audience.count.set(Some(AudienceCount {
+                see: 74,
+                apply: 74,
+                worst: None,
+            }));
+        } else {
+            rule.see.mode = "same".into();
+        }
+        audience.rule.set(rule);
+        (
+            audience,
+            (state == "whoone").then(|| "Blue Pill STM32F103C8T6".to_string()),
+        )
+    });
     let screen = move |phone: bool| {
+        if let Some((audience, of)) = who.clone() {
+            return view! {
+                <ComponentsWho of=of audience=audience catalogue=Catalogue::default() phone=phone
+                    on_back=nothing on_save=nothing />
+            }
+            .into_any();
+        }
         view! {
             <ComponentsScreen state=st managing=managing phone=phone tabs=managing offline=offline
                 read_at=Signal::stored("10:42".to_string()) look=look thumbs=thumbs said=Signal::stored(said.clone()) actions=actions />
             {managing.then(|| view! {
                 <ComponentWindow form=form state=st offline=offline thumbs=thumbs
-                    on_save=Callback::new(move |_| { form.says(); }) on_remove=Callback::new(|_| ()) />
+                    on_save=Callback::new(move |_| { form.says(); }) on_remove=Callback::new(|_| ()) on_who=Callback::new(|_| ()) />
             })}
         }
         .into_any()
@@ -783,6 +875,7 @@ mod tests {
             ..Default::default()
         };
         Components {
+            who: None,
             edits: true,
             categories: vec![Category {
                 id: "m".into(),

@@ -1866,6 +1866,9 @@ wb-offline = Tu es hors ligne. Tes modifications restent ici et s’enregistrent
 
 # P0.43 picked people, P1.03 set list
 aud-person = Personne
+aud-workshop = Pris dans
+aud-any-workshop = N’importe quel atelier
+aud-like-list = Comme toute la liste
 aud-people = { $n ->
     [one] 1 personne
    *[other] { $n } personnes
@@ -4201,6 +4204,7 @@ cp-add = Ajouter un composant que le club n’a pas
 cp-add-it = Ajouter
 cp-shown = Affiché sur la liste publique
 cp-name = Nom public
+cp-own-choice = Son propre choix
 cp-note = Note publique
 cp-nothing = Aucun composant appelé { $q }
 cp-nothing-body = Demande à la logistique, le club peut encore en avoir un.

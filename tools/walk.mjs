@@ -165,6 +165,7 @@ const ANSWERS = {
   media_review: { album: 'a1', name: w.name, kind: 'workshop', session: 's1', n: 1, items: [{ id: 'p1', kind: 'picture', name: 'IMG_1.jpg', by: 'Amina Belkacem', at: '2026-12-06 18:20', size: 2400000, shared_with: 'everyone', people: [] }] },
   media_item: { id: 'p1', kind: 'picture', name: 'IMG_1.jpg', by: 'Amina Belkacem', at: '2026-12-06 18:20', size: 2400000, shared_with: 'everyone', people: [], album: 'a1', album_kind: 'workshop', album_name: w.name, runs: true, edits: true, comments: [] },
   media_upload_form: { albums: [{ ...album, days: [], sessions: [] }], team: [{ id: 'u1', name: 'Test Admin' }], names: ['Amir T.'] },
+  sees_components: true, components_who_save: null,
   public_components: { edits: true, categories: [{ id: 'c1', name: 'Microcontrollers' }, { id: 'c2', name: 'Sensors' }],
     components: [{ id: 'i1', name: 'Arduino Uno', category: 'c1', n: 15, own_name: 'Arduino Uno' }, { id: 'i2', name: 'Ultrasonic sensor', category: 'c2', n: 1, own_name: 'Ultrasonic sensor', hidden: true },
       { id: 'x1', name: 'Raspberry Pi 4', category: 'c1', note: 'For projects that need Linux' }] },
@@ -180,7 +181,7 @@ const ANSWERS = {
   loan_lend: { loan: 'l3', borrower: 'b1' }, loan_take_back: { loan: 'l1', borrower: 'b1' }, loan_pardon: { loan: 'l1', borrower: 'b1' }, loan_correct: { loan: 'l0', borrower: 'b1' }, borrower_link: 'b1', my_loans: { held: true, loans: [{ ...loan, team: 'Team Volt' }] },
   item_remove: null, item_write_off: null, item_category_remove: null, item_category_merge: null, component_save: null, component_add: null, component_remove: null, loan_undo: null, borrower_group_save: null, loan_remind: { batch: 'b1', sent: 1 },
   item_save: { id: 'i1' }, item_add_to: { id: 'i2' }, item_category_save: { id: 'c1' },
-  upload_limits: {}, audience_subjects: [], audience_count: 12, handover: { year: 2027, on_day: '2027-07-01', titles: [{ title: 't1', name: 'President', builtin: 'president', all_powers: true, now: [{ id: 'u2', full_name: 'Amina Belkacem' }] }] },
+  upload_limits: {}, audience_subjects: { questions: [], titles: [{ id: 't2', name: 'Media team', builtin: 'media_team' }], people: [{ id: 'u2', name: 'Amina Belkacem', username: 'amina.bk' }], workshops: [{ id: 'w1', name: 'Embedded Systems' }] }, audience_count: { see: 12, apply: 12 }, handover: { year: 2027, on_day: '2027-07-01', titles: [{ title: 't1', name: 'President', builtin: 'president', all_powers: true, now: [{ id: 'u2', full_name: 'Amina Belkacem' }] }] },
   papers_book: { edit: true, limited: false, papers: [
     { id: 'k1', title: 'Let 3 guests into IGEE', followed: true, recipient: 'The head of security', day: '2026-12-04', status: 'waiting', parts: [{ kind: 'link', label: 'The form', value: 'example.test/form' }], scans: [{ id: 's1', name: 'page 1.jpg', mime: 'image/jpeg' }, { id: 's2', name: 'plan.pdf', mime: 'application/pdf' }], by: 'Amina Belkacem', title_name: 'Secretary', title_builtin: 'secretary', updates: [{ by: 'Amina Belkacem', on: '2026-12-04', at: '10:20', body: 'Handed in' }, { by: 'Amina Belkacem', on: '2026-12-06', at: '09:05', status: 'waiting' }] },
     { id: 'k2', title: 'Material we asked for', followed: false, day: '2026-10-04', by: 'Amina Belkacem' },

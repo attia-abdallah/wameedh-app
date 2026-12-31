@@ -42,8 +42,8 @@ pub struct Part {
     pub groups: Vec<Vec<Condition>>,
 }
 
-/// A condition on a profile answer (`on` = "question" with its `key`), a title or a
-/// power. `value` is null while the condition is unfinished.
+/// A condition on a profile answer (`on` = "question" with its `key`), a title, a power, a
+/// person or a workshop they were accepted in ("any", or its id). `value` is null while the condition is unfinished.
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct Condition {
     pub on: String,
@@ -93,6 +93,12 @@ pub struct SubjectPerson {
     pub username: Option<String>,
 }
 
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct SubjectWorkshop {
+    pub id: String,
+    pub name: String,
+}
+
 /// What a condition can be about.
 #[derive(Debug, Clone, PartialEq, Default, Deserialize)]
 pub struct Subjects {
@@ -102,6 +108,9 @@ pub struct Subjects {
     pub titles: Vec<SubjectTitle>,
     #[serde(default)]
     pub people: Vec<SubjectPerson>,
+    /// The posted workshops, for "Accepted in a workshop is one of".
+    #[serde(default)]
+    pub workshops: Vec<SubjectWorkshop>,
 }
 
 /// The condition that keeps the most accounts from seeing it.

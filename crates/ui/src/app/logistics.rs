@@ -5,7 +5,7 @@
 //! `components` has the public list (P9.11).
 
 mod changes;
-mod components;
+pub mod components;
 mod files;
 mod forms;
 mod loans;
@@ -87,7 +87,11 @@ fn step(trail: &mut Vec<Page>, from: Page, to: &Page) {
     }
 }
 
-pub fn start(nav: Nav, tasks: super::tasks::Section) -> Section {
+pub fn start(
+    nav: Nav,
+    tasks: super::tasks::Section,
+    catalogue: RwSignal<wameedh_supa::people::Catalogue>,
+) -> Section {
     let Nav {
         account,
         offline,
@@ -309,7 +313,7 @@ pub fn start(nav: Nav, tasks: super::tasks::Section) -> Section {
     });
     let forms = forms::start(nav, changes, read, open, page, Callback::new(go));
     let sheets = files::start(nav, changes, read, page, Callback::new(go));
-    let public = components::start(nav, page, open, thumbs);
+    let public = components::start(nav, page, open, thumbs, catalogue);
     let lent = loans::start(
         nav,
         changes,

@@ -53,6 +53,8 @@ enum About {
     Power,
     /// Picked people (851:162790).
     Person,
+    /// Accepted in a workshop.
+    Workshop,
 }
 
 fn about(c: &Condition, subjects: &Subjects) -> Option<About> {
@@ -60,6 +62,7 @@ fn about(c: &Condition, subjects: &Subjects) -> Option<About> {
         "title" => Some(About::Title),
         "power" => Some(About::Power),
         "person" => Some(About::Person),
+        "workshop" => Some(About::Workshop),
         _ => subjects
             .questions
             .iter()
@@ -76,7 +79,7 @@ fn ops(a: &About) -> &'static [&'static str] {
         About::Question(_) => &["is", "is_not", "one_of"],
         About::Title => &["is", "is_not"],
         About::Power => &["edit", "view"],
-        About::Person => &["one_of"],
+        About::Person | About::Workshop => &["one_of"],
     }
 }
 
@@ -143,6 +146,14 @@ fn answers(
                 };
                 (p.id.clone(), label)
             })
+            .collect(),
+        "workshop" => std::iter::once(("any".to_string(), t(lang, "aud-any-workshop", None)))
+            .chain(
+                subjects
+                    .workshops
+                    .iter()
+                    .map(|w| (w.id.clone(), w.name.clone())),
+            )
             .collect(),
         "power" => cat
             .powers
@@ -317,6 +328,17 @@ pub struct AudiencePane {
     pub on_save: Callback<()>,
     pub saving: Signal<bool>,
     pub can_edit: bool,
+    /// Nothing is applied for there: only who sees it is asked.
+    pub only_see: Option<OnlySee>,
+}
+
+/// Where only who sees something is asked, and never without an account (the components).
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum OnlySee {
+    /// Of a whole list.
+    List,
+    /// Of one thing in it, which can also follow the list (`same`).
+    One,
 }
 
 #[component]
@@ -339,6 +361,7 @@ pub fn AudienceEditor(
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let in_pane = pane.is_some();
+    let only_see = pane.and_then(|p| p.only_see);
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
 
     let edit = move |f: Box<dyn FnOnce(&mut AudienceRule)>| rule.update(|r| f(r));
@@ -363,6 +386,7 @@ pub fn AudienceEditor(
         whats.push(("title".into(), t(lang, "aud-title", None)));
         whats.push(("power".into(), t(lang, "aud-power", None)));
         whats.push(("person".into(), t(lang, "aud-person", None)));
+        whats.push(("workshop".into(), t(lang, "aud-workshop", None)));
         let what_now = if c.on == "question" {
             format!("q:{}", c.key)
         } else {
@@ -387,7 +411,7 @@ pub fn AudienceEditor(
                 n.on = v.clone();
                 n.op = match v.as_str() {
                     "power" => "edit".into(),
-                    "person" => "one_of".into(),
+                    "person" | "workshop" => "one_of".into(),
                     _ => "is".into(),
                 };
             }
@@ -496,7 +520,8 @@ pub fn AudienceEditor(
                 <div class="aud-parts">
                     <div class="aud-bits">
                         {part_menu(t(lang, "aud-about", None), what_label, false, whats, what_now, false, phone, false, set_what)}
-                        {part_menu(t(lang, "aud-compare", None), c.op.is_empty().then(String::new).unwrap_or_else(|| t(lang, op_key(&c.op), None)), true, op_options, c.op.clone(), false, phone, false, set_op)}
+                        // "Accepted in" says it all: nothing to compare.
+                        {(c.on != "workshop").then(|| part_menu(t(lang, "aud-compare", None), c.op.is_empty().then(String::new).unwrap_or_else(|| t(lang, op_key(&c.op), None)), true, op_options, c.op.clone(), false, phone, false, set_op))}
                         {answer}
                     </div>
                     <IconButton icon=Icon::Close label=tr("aud-remove") on_click=remove />
@@ -509,14 +534,25 @@ pub fn AudienceEditor(
         let lang = ui.lang.get();
         let r = rule.get();
         let p = part_of(&r, side).clone();
-        let modes: &[(&str, &str)] = match side {
-            Side::See => &[
+        let modes: &[(&str, &str)] = match (side, only_see) {
+            (Side::See, Some(OnlySee::List)) => &[
+                ("accounts", "aud-accounts"),
+                ("members", "aud-members"),
+                ("conditions", "aud-conditions"),
+            ],
+            (Side::See, Some(OnlySee::One)) => &[
+                ("same", "aud-like-list"),
+                ("accounts", "aud-accounts"),
+                ("members", "aud-members"),
+                ("conditions", "aud-conditions"),
+            ],
+            (Side::See, None) => &[
                 ("anyone", "aud-anyone"),
                 ("accounts", "aud-accounts"),
                 ("members", "aud-members"),
                 ("conditions", "aud-conditions"),
             ],
-            Side::Apply => &[
+            (Side::Apply, _) => &[
                 ("same", "aud-same"),
                 ("members", "aud-members"),
                 ("conditions", "aud-conditions"),
@@ -589,7 +625,7 @@ pub fn AudienceEditor(
             }
         });
         view! {
-            <h2 class="aud-heading t-headline">{t(lang, heading, None)}</h2>
+            {only_see.is_none().then(|| view! { <h2 class="aud-heading t-headline">{t(lang, heading, None)}</h2> })}
             <div class="aud-options" role="radiogroup" aria-label=t(lang, heading, None)>{options}</div>
             {boxes}
         }
@@ -609,7 +645,11 @@ pub fn AudienceEditor(
                 // In the workshop editor it says what Basics says (453:2099).
                 Some(t(
                     lang,
-                    if in_pane { "wb-failed" } else { "aud-failed" },
+                    if in_pane && only_see.is_none() {
+                        "wb-failed"
+                    } else {
+                        "aud-failed"
+                    },
                     Some(&a),
                 ))
             }
@@ -707,7 +747,7 @@ pub fn AudienceEditor(
     let count_box = move || {
         let lang = ui.lang.get();
         let r = rule.get();
-        count.get().map(|c| {
+        count.get().filter(|_| r.see.mode != "same").map(|c| {
             let (big, small) = if r.see.mode == "anyone" {
                 (
                     t(lang, "aud-count-anyone", None),
@@ -724,12 +764,15 @@ pub fn AudienceEditor(
                 )
             } else {
                 let mut a = FluentArgs::new();
+                a.set("n", c.see);
                 a.set("see", c.see);
                 a.set("apply", c.apply);
-                (
-                    t(lang, "aud-pane-count", Some(&a)),
-                    t(lang, "aud-pane-counted", None),
-                )
+                let key = if only_see.is_some() {
+                    "aud-count-see"
+                } else {
+                    "aud-pane-count"
+                };
+                (t(lang, key, Some(&a)), t(lang, "aud-pane-counted", None))
             };
             view! {
                 <div class="aud-box" role="status">
@@ -748,21 +791,32 @@ pub fn AudienceEditor(
             }
         })
     };
-    let back = on_back.map(|cb| {
+    let title = tr(if only_see.is_some() {
+        "aud-see"
+    } else {
+        "aud-title-page"
+    });
+    // On PC the components' page has its Back beside its title, as their list does.
+    let beside = !phone && only_see.is_some();
+    let mut back = on_back.map(|cb| {
         view! {
-            <nav class="qe-nav"><IconButton icon=Icon::Back label=tr("go-back") on_click=Callback::new(move |_| cb.run(())) /></nav>
+            <nav class="qe-nav" class:aud-back=beside><IconButton icon=Icon::Back label=tr("go-back") on_click=Callback::new(move |_| cb.run(())) /></nav>
         }
     });
     view! {
         <div class="aud" class:aud-phone=phone class:aud-in-pane=in_pane>
             <div class="aud-editor">
-                {back}
+                {(!beside).then(|| back.take())}
                 <div class="aud-column">
-                    <h1 class="t-large-title">{tr("aud-title-page")}</h1>
-                    {(!in_pane).then(|| view! { <p class="aud-name t-body">{name}</p> })}
+                    {if beside {
+                        view! { <header class="cp-top">{back}<h1 class="t-large-title lg-title">{title}</h1></header> }.into_any()
+                    } else {
+                        view! { <h1 class="t-large-title">{title}</h1> }.into_any()
+                    }}
+                    {(!in_pane || only_see == Some(OnlySee::One)).then(|| view! { <p class="aud-name t-body">{name}</p> })}
                     {banner}
                     {move || section(Side::See)}
-                    {move || section(Side::Apply)}
+                    {only_see.is_none().then_some(move || section(Side::Apply))}
                     {in_pane.then_some(count_box)}
                     {(!phone).then_some(save)}
                 </div>
@@ -806,7 +860,8 @@ fn sample_with(nobody: bool, unfinished: bool) -> (Subjects, AudienceRule, Audie
             { "id": "p3", "name": "Lina Kaci", "username": "lina.k" },
             { "id": "p4", "name": "Mahdi Haddad", "username": "mahdi.h" },
             { "id": "p5", "name": "Yacine Hamdi", "username": "yacine.h" }
-        ]
+        ],
+        "workshops": [ { "id": "w1", "name": "Embedded Systems" }, { "id": "w2", "name": "PCB design" } ]
     }))
     .unwrap_or_default();
     let mentor = if unfinished {

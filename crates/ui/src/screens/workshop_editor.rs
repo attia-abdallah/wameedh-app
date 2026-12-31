@@ -428,6 +428,7 @@ pub fn WorkshopEditor(
                     on_save: on_save_audience,
                     saving: audience.saving.into(),
                     can_edit: e.may_edit("audience"),
+                    only_see: None,
                 };
                 let back = phone.then(|| Callback::new(move |_| part.set(None)));
                 match back {

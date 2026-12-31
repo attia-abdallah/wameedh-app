@@ -58,7 +58,7 @@ pub fn title_name(lang: Lang, builtin: Option<&str>, name: &str) -> String {
 
 /// Reads what the club's titles are called in French and in Arabic. Without an answer their
 /// English names show.
-pub async fn read_title_names(supa: &wameedh_supa::Supa, session: &wameedh_supa::Session) {
+pub async fn read_title_names(supa: &wameedh_supa::Supa, session: &wameedh_supa::auth::Session) {
     if let Ok(names) = supa.title_names(session).await {
         wameedh_words::note::keep_title_names(names);
         TITLES_NAMED.with(|n| n.update(|n| *n += 1));

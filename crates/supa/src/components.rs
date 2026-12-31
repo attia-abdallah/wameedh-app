@@ -6,6 +6,7 @@ use serde_json::json;
 use wameedh_core::ErrorCode;
 
 use crate::Supa;
+use crate::audience::AudienceRule;
 use crate::auth::Session;
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize, Serialize)]
@@ -14,7 +15,7 @@ pub struct Category {
     pub name: String,
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
 pub struct Component {
     /// Its item's, or its own when the club doesn't have it.
     pub id: String,
@@ -31,6 +32,9 @@ pub struct Component {
     /// While managing: the item's name in the inventory. None for one the club doesn't have.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub own_name: Option<String>,
+    /// While managing: who sees it, when it isn't whoever sees the list.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub who: Option<AudienceRule>,
     #[serde(default)]
     pub hidden: bool,
 }
@@ -51,11 +55,14 @@ impl Component {
     }
 }
 
-#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Deserialize, Serialize)]
 pub struct Components {
     /// May change the list.
     #[serde(default)]
     pub edits: bool,
+    /// While managing: who sees the list; none: every account.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub who: Option<AudienceRule>,
     pub categories: Vec<Category>,
     pub components: Vec<Component>,
 }
@@ -95,6 +102,28 @@ impl Supa {
             )
             .await?;
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// Whether the list has something for this person.
+    pub async fn sees_components(&self, session: &Session) -> Result<bool, ErrorCode> {
+        let v = self.rpc(session, "sees_components", json!({})).await?;
+        v.as_bool().ok_or(ErrorCode::D500)
+    }
+
+    /// Who sees the list, or one component of it. No rule: every account, or like the list.
+    pub async fn components_who_save(
+        &self,
+        session: &Session,
+        id: Option<&str>,
+        rule: Option<&AudienceRule>,
+    ) -> Result<(), ErrorCode> {
+        self.rpc(
+            session,
+            "components_who_save",
+            json!({ "component": id, "rule": rule }),
+        )
+        .await
+        .map(|_| ())
     }
 
     pub async fn component_save(

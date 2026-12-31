@@ -67,6 +67,10 @@ pub fn Me(
     #[prop(into)]
     loans: Signal<Option<String>>,
     on_loans: Callback<()>,
+    /// What the club has for projects (P9.11), for who may see it.
+    #[prop(into)]
+    components: Signal<bool>,
+    on_components: Callback<()>,
     /// Meetings (P7.14): there is one to see, or they may call one.
     #[prop(into)]
     meetings: Signal<bool>,
@@ -215,6 +219,9 @@ pub fn Me(
                         <Show when=move || loans.with(Option::is_some)>
                             <ListRow title=tr("ln-mine") caption=Signal::derive(move || loans.get().unwrap_or_default())
                                 end=RowEnd::Chevron on_click=on_loans />
+                        </Show>
+                        <Show when=move || components.get()>
+                            <ListRow title=tr("cp-title") end=RowEnd::Chevron on_click=on_components />
                         </Show>
                     </ListCard>
                 </div>

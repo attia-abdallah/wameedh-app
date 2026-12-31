@@ -75,6 +75,15 @@ pub fn start(nav: Nav, all: Sections) -> Section {
             },
             crate::controls::PaletteItem {
                 icon: crate::icons::Icon::Club,
+                title: crate::i18n::t(ui.lang.get(), "alumni-name", None),
+                meta: None,
+                run: Callback::new(move |_| route.set(super::Route::Alumni)),
+            },
+        ];
+        // Only when the list has something for them.
+        if all.logistics.components.seen.get() {
+            pages.push(crate::controls::PaletteItem {
+                icon: crate::icons::Icon::Club,
                 title: crate::i18n::t(ui.lang.get(), "cp-title", None),
                 meta: None,
                 run: Callback::new(move |_| {
@@ -83,14 +92,8 @@ pub fn start(nav: Nav, all: Sections) -> Section {
                     profile_open.set(None);
                     all.logistics.components.open.set(Some(false));
                 }),
-            },
-            crate::controls::PaletteItem {
-                icon: crate::icons::Icon::Club,
-                title: crate::i18n::t(ui.lang.get(), "alumni-name", None),
-                meta: None,
-                run: Callback::new(move |_| route.set(super::Route::Alumni)),
-            },
-        ];
+            });
+        }
         if account.powers.with(|p| p.app_admin) {
             pages.push(crate::controls::PaletteItem {
                 icon: crate::icons::Icon::People,

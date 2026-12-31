@@ -3385,6 +3385,11 @@ button.tt-slot { cursor: pointer; }
    a 56 photo in the list (364:74212). A photo shows whole, on white, as in the inventory. */
 .cp-top { display: flex; align-items: center; gap: var(--space-8); min-block-size: 40px; }
 .cp-top .btn { flex: none; }
+/* Who can see it (1454:208796, phone 1454:209002): the workshop editor's audience as a page. */
+.cp-who { flex: 1; min-inline-size: 0; block-size: 100dvh; box-sizing: border-box; overflow-y: auto; padding: var(--space-24) var(--space-32) var(--space-32); }
+.cp-who-phone { padding: 0; display: flex; flex-direction: column; }
+.cp-who-phone > .aud { flex: 1 0 auto; }
+.aud-back { margin-inline-start: 0; }
 .cp-search { flex: 0 1 340px; min-inline-size: 160px; }
 .cp-pick { flex: 0 1 200px; min-inline-size: 140px; }
 .cp-cards { display: grid; grid-template-columns: repeat(auto-fill, 200px); gap: var(--space-16) var(--space-12); }

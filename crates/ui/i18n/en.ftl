@@ -1857,6 +1857,9 @@ wb-offline = You’re offline. Your changes stay here and save when you’re bac
 
 # P0.43 picked people, P1.03 set list
 aud-person = Person
+aud-workshop = Accepted in
+aud-any-workshop = Any workshop
+aud-like-list = Like the whole list
 aud-people = { $n ->
     [one] 1 person
    *[other] { $n } people
@@ -4110,6 +4113,7 @@ cp-add = Add one the club doesn’t have
 cp-add-it = Add
 cp-shown = Shown on the public list
 cp-name = Public name
+cp-own-choice = Its own choice
 cp-note = Public note
 cp-nothing = No component called { $q }
 cp-nothing-body = Ask logistics, the club may still get one.

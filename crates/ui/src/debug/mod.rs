@@ -198,7 +198,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
             view! { <crate::screens::logistics_borrower::BorrowerPreview state=state /> },
         );
     }
-    // address: #pc-{member,counts,list,note,nothing,nomatch,loading,error,offline,none,manage,managelist,managenone,manageoffline,one,add,added,noname,notsaved,removed}[-ar|-fr][-day][-phone] | P9.11 Public components | Figma's ten; `counts` is with the power, `manage` where the list is changed | lang day phone
+    // address: #pc-{member,counts,list,note,nothing,nomatch,loading,error,offline,none,manage,managelist,managenone,manageoffline,one,add,added,noname,notsaved,removed,who,whoone}[-ar|-fr][-day][-phone] | P9.11 Public components | Figma's ten; `counts` is with the power, `manage` where the list is changed | lang day phone
     if let Some(state) = asked.state("#pc-", "member") {
         return shown(view! { <crate::screens::components::ComponentsPreview state=state /> });
     }
