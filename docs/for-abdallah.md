@@ -369,6 +369,7 @@ Not like the drawing, tell me if you mind: a batch is the year of the student ID
 32. Open a workshop whose seats are public (editor, Seats and closing, "Show the seat count publicly"): the bar says "6 of 24 seats left" as drawn, instead of "24 seats". My choice for what counts: when applying closes as seats fill, everybody who applied holds one; otherwise only people accepted **and told**, so the number never gives away an answer you haven't sent.
 33. Open a workshop that has no picture and still takes applications: the trace now goes from "Apply, closes tonight at 23:59", through the sessions, to "Certificate, after all 3 sessions, with your name" (your second version without a picture). My choice for which of your two shows: this one while people can apply and the closing is known; the other, with the sessions alone, once they applied, once it's closed, or when you close it by hand.
 34. Search (the magnifier, or Ctrl K then "Search workshops"): type an instructor's name, and the workshops they teach come up. A past one says how many came ("Past, 21 attended") instead of its date. On the web, search something, pick a filter, open a workshop and go back: the search is still there, and the address can be shared as it is.
+35. Suspending or banning somebody said "Their applications are withdrawn", and nothing did it: they kept their place. Now it does, in every workshop that isn't over. To try it, suspend a test account that applied somewhere, and look at that workshop's applications.
 
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.
@@ -1087,9 +1088,9 @@ Manage now has what Figma has above Your tools. **Coming up:** the next 7 days' 
 
 The search on the phone's top bar, and "Search workshops" in Ctrl K on PC. Type and it looks after you stop for a moment. It finds every published workshop you can see that has all your words, in its name, summary, session titles or rooms. Accents and capitals don't matter (electronique finds Électronique). Workshops to come show first, then past ones. Filters: When (this week, this month, past) and Open to apply. Your last 5 searches show while the field is empty. Offline, it looks through the week and month saved on the device. Debug pages: `#search-full`, `#search-recent`, `#search-none`, `#search-searching`, `#search-error`, `#search-offline`.
 - **Topic filter:** in Figma, but workshops have no topic yet, so it isn't shown. Adding a topic to a workshop is a decision for you (a list the admin keeps, like rooms?).
-- **Instructors:** not searched until workshops have instructors (P1.26). The hint says "Workshop, session or room" for now.
-- **Past rows** say "Past, 13 Dec 2025" until check-in can count "21 attended" (phase 2).
-- **Not yet:** the screen-map note "filters kept in the address on the web". The app doesn't use page addresses yet; it comes with links to pages.
+- **Instructors:** searched since 31 Dec, and the hint says "Workshop, instructor or room" as drawn.
+- **Past rows** say "Past, 21 attended" since 31 Dec.
+- **Filters kept in the address on the web:** since 31 Dec.
 - **My calls:** recent searches are kept per account on the device and saved when you open a result; "See past workshops" switches When to Past.
 
 ## To review: preparation tickets, built (your question, 21 Dec)
