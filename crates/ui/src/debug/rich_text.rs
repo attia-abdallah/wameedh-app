@@ -174,10 +174,12 @@ pub fn RichTextPreview(state: String) -> impl IntoView {
         "table" => Some("table"),
         "link" => Some("link"),
         "addpicture" => Some("add-picture"),
+        s if s.starts_with("media") => Some("from-media"),
         "addtable" => Some("add-table"),
         "notread" => Some("not-read"),
         _ => None,
     };
+    provide_context(crate::screens::from_media::sample(&state));
     let (title, label) = if lang == Lang::Ar {
         ("اجتماع المكتب، 14 ديسمبر", "البرنامج")
     } else {

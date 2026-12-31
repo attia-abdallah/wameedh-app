@@ -1508,6 +1508,10 @@ ap-look = { $n ->
     [one] 1 réponse est à revoir avant l’envoi.
    *[other] { $n } réponses sont à revoir avant l’envoi.
 }
+ap-missing = { $n ->
+    [one] Il manque 1 réponse. Elle est indiquée plus bas
+   *[other] Il manque { $n } réponses. Elles sont indiquées plus bas
+}
 ap-send = Envoyer la candidature
 ap-offline = Tu es hors ligne. Tes réponses restent ici ; envoie-les à ton retour
 ap-closed = Les candidatures ont fermé à { $time }, pendant que tu remplissais. Tes réponses n’ont pas été envoyées. Rejoins plutôt la liste d’attente
@@ -4193,9 +4197,22 @@ cc-n-absent = { $n ->
     [one] { $n } absence
    *[other] { $n } absences
 }
-cc-sessions-of = Séances : { $n }
+cc-line-sessions = { $n } { $n ->
+    [one] séance
+   *[other] séances
+} sur { $all }
+cc-line-tasks = { $n } { $n ->
+    [one] tâche
+   *[other] tâches
+} sur { $all }
+cc-no-sign-off = Pas encore validé par le mentor
+cc-day-justified = { $day } justifié
+cc-day-justified-why = { $day } justifié : { $reason }
+cc-day-absent = { $day } absent
+cc-day-not-marked = { $day } non pointé
+cc-tasks-missing = { $tasks } : non rendu
+cc-tasks-handed = { $tasks } : rendu
 cc-tasks = Tâches
-cc-tasks-of = Tâches : { $n }
 cc-sign-off = Validation
 cc-signed = Validé
 cc-sign-waiting = En attente
@@ -4361,6 +4378,9 @@ rt-add-picture = Ajouter une image
 rt-picture-kinds = JPG, PNG, WebP ou GIF. Un GIF reste animé.
 rt-from-phone = Depuis ton téléphone
 rt-from-pc = Depuis ton PC
+rt-from-media = Depuis Médias
+fm-none = Pas encore de photos dans Médias
+fm-not-loaded = Les photos n’ont pas chargé
 rt-from-link = Depuis un lien
 rt-add-table = Ajouter un tableau
 rt-rows = Lignes
@@ -5777,6 +5797,8 @@ rce-blank = Ajouter un champ
 rce-blank-pick = Choisis ce qui le remplit
 rce-blank-name = Prénom
 rce-blank-year = L’année du club
+rce-blank-first_day = Leur premier jour au club
+rce-blank-last_day = Leur dernier jour au club
 rce-blank-workshop = L’atelier où ils sont le plus venus
 rce-style = Style
 rce-style-display = Très grand

@@ -883,7 +883,7 @@ pub fn RecapEditor(
                 let (value, field) = text_field(s, l, "rce-text");
                 let blank = RwSignal::new(String::new());
                 let blanks = Signal::derive(move || {
-                    ["name", "year", "workshop"]
+                    ["name", "year", "first_day", "last_day", "workshop"]
                         .iter()
                         .map(|k| (*k, format!("rce-blank-{k}")))
                         .chain(STATS.iter().map(|k| (*k, format!("rce-stat-{k}"))))

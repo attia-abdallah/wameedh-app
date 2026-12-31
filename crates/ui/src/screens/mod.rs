@@ -60,6 +60,7 @@ pub mod form_builder;
 pub mod form_question;
 pub mod free;
 pub mod free_times;
+pub mod from_media;
 pub mod give_title;
 pub mod grant_right;
 pub mod groups;

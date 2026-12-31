@@ -2306,6 +2306,14 @@ button.ct-value-link:disabled { cursor: default; }
 .mp-pc { flex: 1; overflow-y: auto; padding: var(--space-32) var(--space-40) var(--space-24); }
 .mp-pc .mp-bar { flex-direction: row; align-items: center; gap: var(--space-32); }
 .mp-pc .mp-wall { grid-template-columns: repeat(auto-fill, 150px); }
+/* A picture for a text, out of Media. */
+.fm-pick { display: block; padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; }
+.fm-pick:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.fm-pick .md-tile { border-radius: 4px; }
+.fm-pick[aria-busy="true"] .md-tile { opacity: .4; }
+.fm-wall .md-near-end { grid-column: 1 / -1; }
+.sheet-content > p:empty { display: none; }
+.fm-none { margin: 0; color: var(--copy); }
 
 /* P7.07 Official papers: Contacts' list and page (ct-), and what a paper has of its own. */
 .of-status { flex: none; color: var(--copy); }

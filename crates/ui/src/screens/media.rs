@@ -725,7 +725,7 @@ pub(crate) fn Wall(
 
 /// Sits at the end of what is drawn, and says when the reader gets near it.
 #[component]
-fn NearEnd(on_near: Callback<()>) -> impl IntoView {
+pub(crate) fn NearEnd(on_near: Callback<()>) -> impl IntoView {
     type Watching = (
         web_sys::IntersectionObserver,
         Closure<dyn FnMut(js_sys::Array)>,

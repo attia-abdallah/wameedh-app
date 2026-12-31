@@ -26,6 +26,7 @@ use super::{
 use crate::app::Ui;
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
+use crate::screens::from_media::{FromMedia, MediaPicker};
 use crate::screens::media::Thumbs;
 use crate::screens::shell::use_pc;
 use crate::screens::video::Originals;
@@ -1088,7 +1089,7 @@ pub fn RichText(
     #[prop(optional_no_strip)]
     files: Option<TextFiles>,
     /// A drawn state, on the debug pages: "bold", "link", "table", "add-picture",
-    /// "add-table", "not-read".
+    /// "from-media", "add-table", "not-read".
     #[prop(optional_no_strip)]
     start: Option<&'static str>,
 ) -> impl IntoView {
@@ -1154,6 +1155,10 @@ pub fn RichText(
 
     let picture_open = RwSignal::new(false);
     let link_step = RwSignal::new(false);
+    // A picture out of Media, and the one on its way from there.
+    let media = files.and_then(|_| use_context::<FromMedia>());
+    let media_step = RwSignal::new(false);
+    let taking = RwSignal::new(None::<String>);
     let picture_address = RwSignal::new(String::new());
     let picture_wrong = RwSignal::new(None::<String>);
     let bringing = RwSignal::new(false);
@@ -1209,6 +1214,33 @@ pub fn RichText(
                             pad.add(&el, None);
                             pad.dress();
                         }
+                    }
+                    Err(code) => picture_wrong.set(Some(refused(
+                        lang,
+                        &t(lang, "rt-this-picture", None),
+                        &code,
+                    ))),
+                }
+            }),
+        ));
+    });
+    let take = Callback::new(move |id: String| {
+        let Some(m) = media else { return };
+        let lang = ui.lang.get_untracked();
+        taking.set(Some(id.clone()));
+        picture_wrong.set(None);
+        m.take.run((
+            id.clone(),
+            Callback::new(move |got: Result<web_sys::File, String>| {
+                // Closed, or another one asked for, meanwhile.
+                if taking.try_get_untracked().flatten().as_ref() != Some(&id) {
+                    return;
+                }
+                taking.set(None);
+                match got {
+                    Ok(file) => {
+                        picture_open.set(false);
+                        pad.send(file, lang);
                     }
                     Err(code) => picture_wrong.set(Some(refused(
                         lang,
@@ -1428,6 +1460,8 @@ pub fn RichText(
                     Signal::derive(move || picture_open.get() || (place.get().figure && !place.get().video)), false,
                     Callback::new(move |_| {
                         link_step.set(false);
+                        media_step.set(false);
+                        taking.set(None);
                         picture_address.set(String::new());
                         picture_wrong.set(None);
                         picture_open.set(true);
@@ -1573,6 +1607,10 @@ pub fn RichText(
 
     #[cfg(debug_assertions)]
     if let Some(s) = start {
+        if s == "from-media" {
+            media_step.set(true);
+            picture_open.set(true);
+        }
         start_at(pad, s, picture_open, table_open, ui.lang.get_untracked());
     }
     #[cfg(not(debug_assertions))]
@@ -1605,8 +1643,20 @@ pub fn RichText(
                 <input type="file" accept=PICTURES.join(",") hidden node_ref=picture_input
                     on:change=on_file(picture_input) />
                 <input type="file" accept="video/*" hidden node_ref=video_input on:change=on_file(video_input) />
-                <Sheet open=picture_open title=tr("rt-add-picture") body=tr("rt-picture-kinds") form=true>
-                    {move || if link_step.get() {
+                <Sheet open=picture_open form=true
+                    title=Signal::derive(move || t(ui.lang.get(), if media_step.get() { "rt-from-media" } else { "rt-add-picture" }, None))
+                    body=Signal::derive(move || if media_step.get() { String::new() } else { t(ui.lang.get(), "rt-picture-kinds", None) })>
+                    {move || if let Some(m) = media.filter(|_| media_step.get()) {
+                        view! {
+                            {move || picture_wrong.get().map(|m| view! {
+                                <p class="form-message form-message-error t-label-regular" role="alert">
+                                    <IconView icon=Icon::Alert size=18 />
+                                    <span>{m}</span>
+                                </p>
+                            })}
+                            <MediaPicker from=m bringing=taking on_pick=take />
+                        }.into_any()
+                    } else if link_step.get() {
                         view! {
                             <TextField label=tr("own-link") value=picture_address inputmode="url"
                                 autocomplete="off" error=picture_wrong />
@@ -1618,6 +1668,10 @@ pub fn RichText(
                                 <ListRow title=Signal::derive(move || t(ui.lang.get(), if pc.get() { "rt-from-pc" } else { "rt-from-phone" }, None))
                                     end=RowEnd::Chevron
                                     on_click=Callback::new(move |_| if let Some(i) = picture_input.get_untracked() { i.click() }) />
+                                {media.map(|_| view! {
+                                    <ListRow title=tr("rt-from-media") end=RowEnd::Chevron
+                                        on_click=Callback::new(move |_| media_step.set(true)) />
+                                })}
                                 <ListRow title=tr("rt-from-link") end=RowEnd::Chevron
                                     on_click=Callback::new(move |_| link_step.set(true)) />
                             </ListCard>

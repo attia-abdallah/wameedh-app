@@ -21,6 +21,10 @@ const LANGS: [Lang; 3] = [Lang::En, Lang::Fr, Lang::Ar];
 /// The club's contact for privacy questions (CLAUDE.md: privacy is a contact email).
 pub const PRIVACY_EMAIL: &str = "wameedh.sc@gmail.com";
 
+/// Telegram (P2.16) and Discord (P2.22) wait for the bots only abdallah can create (24 Dec):
+/// until they link something, their rows don't show.
+const BOTS: bool = false;
+
 /// The brand logos of the linked accounts, filled, 20 px (Figma "Telegram logo" and
 /// the others inside 32:4619). They draw in the text colour.
 fn brand_logo(kind: &'static str) -> impl IntoView {
@@ -186,8 +190,10 @@ pub fn Settings(
                             <ListRow title=tr("settings-applied") end=RowEnd::Switch(applied) />
                             <ListRow title=tr("settings-new") end=RowEnd::Switch(fresh) />
                             <ListRow title=tr("settings-news") end=RowEnd::Switch(news) />
-                            {link("telegram", tr("contact-telegram"), "settings-link", nothing)}
-                            {link("discord", Signal::stored("Discord".to_string()), "settings-discord-join", nothing)}
+                            {BOTS.then(|| view! {
+                                {link("telegram", tr("contact-telegram"), "settings-link", nothing)}
+                                {link("discord", Signal::stored("Discord".to_string()), "settings-discord-join", nothing)}
+                            })}
                             <div class="settings-link">
                                 {brand_logo("github")}
                                 <ListRow title=tr("contact-github") on_click=on_github

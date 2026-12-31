@@ -1525,6 +1525,11 @@ ap-look = { $n ->
     [two] إجابتان تحتاجان إلى مراجعة قبل الإرسال.
    *[other] { $n } إجابات تحتاج إلى مراجعة قبل الإرسال.
 }
+ap-missing = { $n ->
+    [one] تنقص إجابة واحدة، وهي محددة أدناه
+    [two] تنقص إجابتان، وهما محددتان أدناه
+   *[other] تنقص { $n } إجابات، وهي محددة أدناه
+}
 ap-send = أرسل الطلب
 ap-offline = أنت غير متصل. تبقى إجاباتك هنا؛ أرسلها عند عودة الاتصال
 ap-closed = أُغلق التقديم على { $time } وأنت تملأ الاستمارة. لم تُرسل إجاباتك. انضم إلى قائمة الانتظار بدلًا من ذلك
@@ -4215,9 +4220,26 @@ cc-made = أُنشئت { $n } يوم { $day }
 cc-came = { $n } من { $all }
 cc-n-justified = { $n } بعذر
 cc-n-absent = { $n } غياب
-cc-sessions-of = الحصص { $n }
+cc-line-sessions = { $n } من { $all } { $all ->
+    [one] حصة
+    [two] حصتين
+    [few] حصص
+   *[other] حصة
+}
+cc-line-tasks = { $n } من { $all } { $all ->
+    [one] مهمة
+    [two] مهمتين
+    [few] مهام
+   *[other] مهمة
+}
+cc-no-sign-off = لم يوافق المرشد بعد
+cc-day-justified = { $day } بعذر
+cc-day-justified-why = { $day } بعذر: { $reason }
+cc-day-absent = { $day } غياب
+cc-day-not-marked = { $day } لم يُسجَّل
+cc-tasks-missing = { $tasks } لم تُسلَّم
+cc-tasks-handed = { $tasks } سُلّمت
 cc-tasks = المهام
-cc-tasks-of = المهام { $n }
 cc-sign-off = الاعتماد
 cc-signed = معتمد
 cc-sign-waiting = ينتظر
@@ -4399,6 +4421,9 @@ rt-add-picture = أضف صورة
 rt-picture-kinds = JPG أو PNG أو WebP أو GIF. يبقى GIF متحركًا.
 rt-from-phone = من هاتفك
 rt-from-pc = من حاسوبك
+rt-from-media = من الوسائط
+fm-none = لا صور في الوسائط بعد
+fm-not-loaded = لم تُحمَّل الصور
 rt-from-link = من رابط
 rt-add-table = أضف جدولًا
 rt-rows = الصفوف
@@ -5961,6 +5986,8 @@ rce-blank = إضافة فراغ
 rce-blank-pick = اختر ما يملؤه
 rce-blank-name = الاسم
 rce-blank-year = سنة النادي
+rce-blank-first_day = أول يوم لهم في النادي
+rce-blank-last_day = آخر يوم لهم في النادي
 rce-blank-workshop = الورشة التي حضروها أكثر
 rce-style = النمط
 rce-style-display = كبير جدًا

@@ -1511,6 +1511,10 @@ ap-look = { $n ->
     [one] 1 answer needs a look before sending.
    *[other] { $n } answers need a look before sending.
 }
+ap-missing = { $n ->
+    [one] 1 answer is missing. It’s marked below
+   *[other] { $n } answers are missing. They’re marked below
+}
 ap-send = Send application
 ap-offline = You’re offline. Your answers stay here; send them when you’re back
 ap-closed = Applications closed at { $time }, while you were filling this in. Your answers weren’t sent. Join the waiting list instead
@@ -4099,9 +4103,22 @@ cc-made = { $n } made on { $day }
 cc-came = { $n } of { $all }
 cc-n-justified = { $n } justified
 cc-n-absent = { $n } absent
-cc-sessions-of = Sessions { $n }
+cc-line-sessions = { $n } of { $all } { $all ->
+    [one] session
+   *[other] sessions
+}
+cc-line-tasks = { $n } of { $all } { $all ->
+    [one] task
+   *[other] tasks
+}
+cc-no-sign-off = No mentor sign-off yet
+cc-day-justified = { $day } justified
+cc-day-justified-why = { $day } justified: { $reason }
+cc-day-absent = { $day } absent
+cc-day-not-marked = { $day } not marked
+cc-tasks-missing = { $tasks } not handed in
+cc-tasks-handed = { $tasks } handed in
 cc-tasks = Tasks
-cc-tasks-of = Tasks { $n }
 cc-sign-off = Sign-off
 cc-signed = Signed
 cc-sign-waiting = Waiting
@@ -4267,6 +4284,9 @@ rt-add-picture = Add a picture
 rt-picture-kinds = JPG, PNG, WebP or GIF. A GIF keeps moving.
 rt-from-phone = From your phone
 rt-from-pc = From your PC
+rt-from-media = From Media
+fm-none = No pictures in Media yet
+fm-not-loaded = The pictures didn’t load
 rt-from-link = From a link
 rt-add-table = Add a table
 rt-rows = Rows
@@ -5668,6 +5688,8 @@ rce-blank = Add a blank
 rce-blank-pick = Choose what fills it
 rce-blank-name = Name
 rce-blank-year = The club year
+rce-blank-first_day = Their first day at the club
+rce-blank-last_day = Their last day at the club
 rce-blank-workshop = The workshop they came to most
 rce-style = Style
 rce-style-display = Very big

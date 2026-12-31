@@ -270,7 +270,13 @@ fn Trace(space: Space, on: Signal<Option<Learn>>, pick: Callback<Learn>) -> impl
 
 /// The teams of the reader: theirs, and those they mentor.
 #[component]
-fn Teams(own: Option<TeamWords>, mentors: Vec<TeamWords>, pick: Callback<Learn>) -> impl IntoView {
+fn Teams(
+    own: Option<TeamWords>,
+    mentors: Vec<TeamWords>,
+    /// What is open beside it on PC: its row is marked, like a session's.
+    on: Signal<Option<Learn>>,
+    pick: Callback<Learn>,
+) -> impl IntoView {
     let ui = expect_context::<Ui>();
     if own.is_none() && mentors.is_empty() {
         return ().into_any();
@@ -282,6 +288,7 @@ fn Teams(own: Option<TeamWords>, mentors: Vec<TeamWords>, pick: Callback<Learn>)
             Learn::Team(m.id.clone())
         };
         let title = m.clone();
+        let here = to.clone();
         let line = Signal::derive(move || {
             let lang = ui.lang.get();
             if runs {
@@ -294,6 +301,7 @@ fn Teams(own: Option<TeamWords>, mentors: Vec<TeamWords>, pick: Callback<Learn>)
         });
         view! {
             <ListRow title=Signal::derive(move || team_line(ui.lang.get(), &title)) caption=line
+                selected=Signal::derive(move || on.with(|o| o.as_ref() == Some(&here)))
                 end=RowEnd::Chevron on_click=Callback::new(move |()| pick.run(to.clone())) />
         }
     };
@@ -338,7 +346,7 @@ fn SpaceView(
                     }
                 });
                 view! {
-                    <Teams own=s.team.clone() mentors=s.mentors.clone() pick=acts.pick />
+                    <Teams own=s.team.clone() mentors=s.mentors.clone() on=on pick=acts.pick />
                     {due}
                     {if bare {
                         view! { <StateBlock icon=Icon::Workshop title=t(lang, "ls-none", None) body=t(lang, "ls-none-body", None) /> }.into_any()

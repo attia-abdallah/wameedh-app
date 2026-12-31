@@ -528,7 +528,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
             view! { <crate::screens::workshop_editor::WorkshopEditorPreview screen="ws" state=state /> },
         );
     }
-    // address: #rt-{lists,gif,addpicture,addtable,table,link,notread,read,readall}[-ar|-fr][-day][-phone] | Formatted text | the board meeting's programme (406:34859); read: a session's text (1238:65035) | lang day phone
+    // address: #rt-{lists,gif,addpicture,media,medianone,medialoading,mediaerror,addtable,table,link,notread,read,readall}[-ar|-fr][-day][-phone] | Formatted text | the board meeting's programme (406:34859); read: a session's text (1238:65035) | lang day phone
     if let Some(state) = asked.state("#rt-", "lists") {
         return shown(view! { <rich_text::RichTextPreview state=state /> });
     }

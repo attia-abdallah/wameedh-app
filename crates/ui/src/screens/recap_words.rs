@@ -217,6 +217,8 @@ pub fn fill(lang: Lang, text: &str, r: &Recap) -> String {
             "name" => out.push_str(&first_name(&r.name)),
             "year" => out.push_str(&years(r.year)),
             "workshop" => out.push_str(r.facts.most.as_deref().unwrap_or_default()),
+            "first_day" => out.push_str(&day(lang, r.facts.first.as_deref().unwrap_or(""))),
+            "last_day" => out.push_str(&day(lang, r.facts.last.as_deref().unwrap_or(""))),
             // The ones only the app's own sentences use.
             "pictures" => {
                 out.push_str(&how_many(lang, r.pictures, r.videos).unwrap_or_default());
@@ -488,6 +490,13 @@ pub(crate) mod tests {
         assert_eq!(
             fill(Lang::En, "{year}: {what} {", &r),
             "2026–\u{2060}2027: {what} {"
+        );
+        let mut r = r;
+        r.facts.first = Some("2026-10-03".into());
+        r.facts.last = None;
+        assert_eq!(
+            fill(Lang::En, "From {first_day}{last_day}", &r),
+            "From Sat 3 Oct"
         );
     }
 

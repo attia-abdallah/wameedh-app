@@ -146,10 +146,16 @@ fn Look(form: ApplyForm) -> impl IntoView {
         (n > 0).then(|| {
             let mut a = FluentArgs::new();
             a.set("n", n);
+            // Nothing written yet is missing; a refused file is there and needs a look.
+            let words = if form.answers.refused.with(Vec::is_empty) {
+                "ap-missing"
+            } else {
+                "ap-look"
+            };
             view! {
                 <p class="form-message form-message-error t-label-regular" role="alert">
                     <IconView icon=Icon::Alert size=18 />
-                    <span>{t(ui.lang.get(), "ap-look", Some(&a))}</span>
+                    <span>{t(ui.lang.get(), words, Some(&a))}</span>
                 </p>
             }
         })

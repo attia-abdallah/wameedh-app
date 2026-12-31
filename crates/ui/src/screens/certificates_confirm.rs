@@ -7,7 +7,10 @@ use std::collections::HashSet;
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
-use wameedh_supa::given::{Certificate, Certificates, NewCertificate, Standing, Status};
+use wameedh_supa::given::{
+    Certificate, Certificates, CountedTask, NewCertificate, Standing, Status, TaskStands,
+    WorkshopSession,
+};
 
 use crate::app::Ui;
 use crate::controls::{
@@ -249,6 +252,27 @@ fn sign_line(lang: Lang, all: &Certificates, c: &Certificate) -> String {
     t(lang, key, None)
 }
 
+/// "3 of 4", or with what is counted: "3 of 4 tasks".
+fn count_line(lang: Lang, key: &str, n: usize, all: usize) -> String {
+    let mut a = FluentArgs::new();
+    a.set("n", n);
+    a.set("all", all);
+    t(lang, key, Some(&a))
+}
+
+/// "Task 3"; one without a number by its title, with their team.
+fn task_name(lang: Lang, x: &CountedTask, stands: &TaskStands) -> String {
+    match (x.number, &stands.team) {
+        (Some(n), _) => with_n(lang, "ls-task-n", n as usize),
+        (None, Some(team)) => format!(
+            "{}{}{team}",
+            x.title,
+            if lang == Lang::Ar { "، " } else { ", " }
+        ),
+        (None, None) => x.title.clone(),
+    }
+}
+
 /// Each task and how it went, those that follow each other and went the same together
 /// ("Task 1, Task 2: Done"); then who signed them off.
 fn task_rows(lang: Lang, all: &Certificates, c: &Certificate) -> Vec<(String, String)> {
@@ -258,11 +282,7 @@ fn task_rows(lang: Lang, all: &Certificates, c: &Certificate) -> Vec<(String, St
         let Some(stands) = c.tasks.get(&x.id) else {
             continue;
         };
-        let name = match (x.number, &stands.team) {
-            (Some(n), _) => with_n(lang, "ls-task-n", n as usize),
-            (None, Some(team)) => format!("{}{comma}{team}", x.title),
-            (None, None) => x.title.clone(),
-        };
+        let name = task_name(lang, x, stands);
         let said = t(
             lang,
             match stands.state.as_str() {
@@ -277,7 +297,13 @@ fn task_rows(lang: Lang, all: &Certificates, c: &Certificate) -> Vec<(String, St
             _ => rows.push((name, said)),
         }
     }
-    if all.signs && c.person.is_some() {
+    rows.extend(signed_row(lang, all, c));
+    rows
+}
+
+/// Who signed them off, or that nobody has yet; nothing where nobody signs.
+fn signed_row(lang: Lang, all: &Certificates, c: &Certificate) -> Option<(String, String)> {
+    (all.signs && c.person.is_some()).then(|| {
         let mentor = c.signed.as_ref().is_some_and(|s| s.mentor);
         let said = match &c.signed {
             Some(s) if s.mentor => t(lang, "cc-signed-mentor", None),
@@ -287,11 +313,64 @@ fn task_rows(lang: Lang, all: &Certificates, c: &Certificate) -> Vec<(String, St
             },
             None => t(lang, "cc-not-signed", None),
         };
-        rows.push((
+        (
             t(lang, if mentor { "cc-mentor" } else { "cc-sign-off" }, None),
             said,
-        ));
+        )
+    })
+}
+
+/// On a phone (106:1363), one line each: "2 of 3. Thu 10 Dec justified: exam rescheduled",
+/// "3 of 4. Task 3 not handed in", "Signed off by the mentor".
+fn summed_up(lang: Lang, all: &Certificates, c: &Certificate) -> Vec<(String, String)> {
+    let mut rows = Vec::new();
+    let sessions = !(c.person.is_none() || all.sessions.is_empty());
+    if sessions {
+        let (came, _, _) = c.came();
+        let mut said = vec![count_line(lang, "cc-came", came, all.sessions.len())];
+        for (i, s) in all.sessions.iter().enumerate() {
+            let day = session_day(lang, s, i);
+            let went = c.attendance.get(&s.id).and_then(|a| Some((a, a.status?)));
+            let day = ("day", day);
+            said.push(match went {
+                Some((_, Status::Present)) => continue,
+                Some((a, Status::Justified)) => match &a.reason {
+                    Some(why) => with(
+                        lang,
+                        "cc-day-justified-why",
+                        &[day, ("reason", why.clone())],
+                    ),
+                    None => with(lang, "cc-day-justified", &[day]),
+                },
+                Some((_, Status::Absent)) => with(lang, "cc-day-absent", &[day]),
+                None => with(lang, "cc-day-not-marked", &[day]),
+            });
+        }
+        rows.push((t(lang, "cc-sessions", None), said.join(". ")));
     }
+    let (done, of) = c.did();
+    if of > 0 {
+        let mut said = vec![count_line(lang, "cc-came", done, of)];
+        for (state, key) in [("handed", "cc-tasks-handed"), ("", "cc-tasks-missing")] {
+            let names: Vec<String> = all
+                .tasks
+                .iter()
+                .filter_map(|x| Some((x, c.tasks.get(&x.id)?)))
+                .filter(|(_, how)| match how.state.as_str() {
+                    "done" => false,
+                    "handed" => state == "handed",
+                    _ => state.is_empty(),
+                })
+                .map(|(x, how)| task_name(lang, x, how))
+                .collect();
+            if !names.is_empty() {
+                let names = names.join(if lang == Lang::Ar { "، " } else { ", " });
+                said.push(with(lang, key, &[("tasks", names)]));
+            }
+        }
+        rows.push((t(lang, "cc-tasks", None), said.join(". ")));
+    }
+    rows.extend(signed_row(lang, all, c));
     rows
 }
 
@@ -300,7 +379,7 @@ pub fn state_name(lang: Lang, s: Standing) -> String {
 }
 
 /// Under a name: on a phone their sessions; for an organiser what they did, and where it is.
-fn caption(lang: Lang, all: &Certificates, c: &Certificate) -> String {
+fn caption(lang: Lang, all: &Certificates, c: &Certificate, two: bool) -> String {
     let state = (c.state != Standing::ToConfirm).then(|| state_name(lang, c.state));
     if c.of_team() {
         let all = &c.now.members;
@@ -319,15 +398,44 @@ fn caption(lang: Lang, all: &Certificates, c: &Certificate) -> String {
     if c.of_organiser() {
         return joined(lang, &[Some(&role_name(lang, &c.role)), state.as_deref()]);
     }
-    let sessions = sessions_line(lang, all, c);
-    let sessions = (!sessions.is_empty()).then(|| with(lang, "cc-sessions-of", &[("n", sessions)]));
-    let tasks = tasks_line(lang, c);
-    let tasks = (!tasks.is_empty()).then(|| with(lang, "cc-tasks-of", &[("n", tasks)]));
     let gone = state.filter(|_| c.state == Standing::Withdrawn);
+    if c.person.is_none() {
+        return gone.unwrap_or_default();
+    }
+    // One thing at a time (106:1299): what needs a look comes before the counts, and a name
+    // on two lines says so with its own mark.
+    if two && gone.is_none() {
+        return String::new();
+    }
+    let (done, of) = c.did();
+    if all.signs && c.signed.is_none() && done > 0 && gone.is_none() {
+        return t(lang, "cc-no-sign-off", None);
+    }
+    let (came, justified, _) = c.came();
+    let n = all.sessions.len();
+    let sessions = (n > 0).then(|| count_line(lang, "cc-line-sessions", came, n));
+    let justified = (justified > 0).then(|| with_n(lang, "cc-n-justified", justified));
+    let tasks =
+        (of > 0 && justified.is_none()).then(|| count_line(lang, "cc-line-tasks", done, of));
     joined(
         lang,
-        &[sessions.as_deref(), tasks.as_deref(), gone.as_deref()],
+        &[
+            sessions.as_deref(),
+            justified.as_deref(),
+            tasks.as_deref(),
+            gone.as_deref(),
+        ],
     )
+}
+
+fn session_day(lang: Lang, s: &WorkshopSession, i: usize) -> String {
+    match &s.day {
+        Some(d) => moment(lang, d),
+        None => s
+            .title
+            .clone()
+            .unwrap_or_else(|| with_n(lang, "dr-session", i + 1)),
+    }
 }
 
 /// Each session's day, and how it went.
@@ -339,13 +447,7 @@ fn session_rows(lang: Lang, all: &Certificates, c: &Certificate) -> Vec<(String,
         .iter()
         .enumerate()
         .map(|(i, s)| {
-            let day = match &s.day {
-                Some(d) => moment(lang, d),
-                None => s
-                    .title
-                    .clone()
-                    .unwrap_or_else(|| with_n(lang, "dr-session", i + 1)),
-            };
+            let day = session_day(lang, s, i);
             let went = c.attendance.get(&s.id).and_then(|a| Some((a, a.status?)));
             let said = match went {
                 Some((a, Status::Present)) => joined(
@@ -688,7 +790,7 @@ pub fn CertificatesConfirm(
         let on = Memo::new(move |_| id.with_value(|id| selected(id)));
         let two = on_two_lines(&c.now);
         let line = if phone || !people.get_untracked() {
-            caption(lang, &all, &c)
+            caption(lang, &all, &c, two)
         } else {
             String::new()
         };
@@ -825,6 +927,24 @@ pub fn CertificatesConfirm(
         } else {
             "cc-tasks"
         };
+        if phone {
+            let rows = summed_up(lang, &all, c);
+            return view! {
+                {(!c.of_organiser() && !rows.is_empty()).then(|| view! {
+                    <dl class="apl-answers list-card">
+                        {rows.into_iter().map(|(what, said)| view! {
+                            <div class="apl-answer">
+                                <dt class="t-label-regular">{what}</dt>
+                                <dd class="t-body" dir="auto">{said}</dd>
+                            </div>
+                        }).collect_view()}
+                    </dl>
+                })}
+                <h3 class="t-body-strong">{tr("cc-history")}</h3>
+                {facts(history_rows(lang, c))}
+            }
+            .into_any();
+        }
         view! {
             {(!c.of_organiser() && !sessions.is_empty()).then(|| view! {
                 <h3 class="t-body-strong">{tr("cc-sessions")}</h3>
@@ -837,6 +957,7 @@ pub fn CertificatesConfirm(
             <h3 class="t-body-strong">{tr("cc-history")}</h3>
             {facts(history_rows(lang, c))}
         }
+        .into_any()
     };
     let sheets = move || {
         view! {
@@ -1003,7 +1124,7 @@ pub fn CertificatesConfirm(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use wameedh_supa::given::{Attended, WorkshopSession};
+    use wameedh_supa::given::Attended;
 
     fn all() -> Certificates {
         let at = |s: Status, why: Option<&str>| Attended {
@@ -1051,7 +1172,7 @@ mod tests {
 
     #[test]
     fn what_they_handed_in() {
-        use wameedh_supa::given::{CountedTask, SignedOff, TaskStands};
+        use wameedh_supa::given::SignedOff;
         let mut a = all();
         let c = &a.certificates[0];
         assert!(tasks_line(Lang::En, c).is_empty() && sign_line(Lang::En, &a, c).is_empty());
@@ -1079,11 +1200,26 @@ mod tests {
         let c = &a.certificates[0];
         assert_eq!(plain(tasks_line(Lang::En, c)), "3 of 4");
         assert_eq!(sign_line(Lang::En, &a, c), "Waiting");
+        assert_eq!(caption(Lang::En, &a, c, false), "No mentor sign-off yet");
         a.certificates[0].signed = Some(SignedOff {
             by: Some("Nour Hamidi".into()),
             mentor: true,
         });
         let c = &a.certificates[0];
+        // On a phone (106:1299, 106:1363).
+        assert_eq!(
+            plain(caption(Lang::En, &a, c, false)),
+            "1 of 3 sessions, 1 justified"
+        );
+        let short: Vec<String> = summed_up(Lang::En, &a, c)
+            .into_iter()
+            .map(|r| plain(r.1))
+            .collect();
+        assert!(short[0].contains(" justified: exam. "), "{}", short[0]);
+        assert_eq!(
+            short[1..],
+            ["3 of 4. Task 3 not handed in", "Signed off by the mentor"]
+        );
         let rows: Vec<String> = task_rows(Lang::En, &a, c)
             .into_iter()
             .map(|(x, y)| plain(format!("{x}: {y}")))

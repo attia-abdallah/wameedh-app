@@ -7,6 +7,7 @@ use super::settings;
 use super::workshops;
 use super::{Nav, Screen};
 use crate::screens::deleting::{DeletedPictures, Deleting};
+use crate::screens::from_media::{FromMedia, Taken, picture_file};
 use crate::screens::guest_names::{GuestNames, NamesNote, NamesState};
 use crate::screens::media::{
     AlbumScreen, AlbumState, AllPictures, AllState, HiddenPictures, HiddenState, MediaHomeScreen,
@@ -965,6 +966,38 @@ pub fn start(
             }
         });
     };
+    // A picture for a text (Formatted text, "from Media").
+    let fm_state = RwSignal::new(AllState::Loading);
+    provide_context(FromMedia {
+        state: fm_state,
+        load: Callback::new(move |()| {
+            if fm_state.with_untracked(|s| matches!(s, AllState::Error(_))) {
+                fm_state.set(AllState::Loading);
+            }
+            leptos::task::spawn_local(async move {
+                let got = match account.server() {
+                    Ok((supa, s)) => supa.media_all(&s).await,
+                    Err(code) => Err(code),
+                };
+                if got.is_ok() || fm_state.with_untracked(|s| !matches!(s, AllState::Ready(_))) {
+                    fm_state.set(got.into());
+                }
+            });
+        }),
+        thumbs: md_thumbs,
+        take: Callback::new(move |(id, done): (String, Taken)| {
+            leptos::task::spawn_local(async move {
+                let got = match account.server() {
+                    Ok((supa, s)) => supa.media_large(&s, &id).await,
+                    Err(code) => Err(code),
+                };
+                done.try_run(match got {
+                    Ok(b) => picture_file(&b).ok_or_else(|| "F-415".to_string()),
+                    Err(code) => Err(code.as_str().to_string()),
+                });
+            });
+        }),
+    });
     provide_context(Deleting {
         removed: dl_removed,
         note: dl_note,
