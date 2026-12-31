@@ -20,7 +20,7 @@ You are working with abdallah on **Wameedh**, the app of the Wameedh Scientific 
    - At most two things on GitHub at once, and one going live at a time. The older one is finished first. **While both run, the next one is written on this PC** and sent when a place is free: two things open is never a reason to stop (abdallah, 31 Dec: "U build non stop till u finish everything besides phase 6 and the for abdallah tackling. U keep stopping and don't continue by ur self").
    - No ending the turn to report progress either. A question only abdallah can answer goes in `docs/for-abdallah.md`, and the work goes on with something else.
    - A check that fails is fixed before anything new. No check is skipped.
-   - Stop only when everything left needs abdallah, and then say exactly what is needed. Phase 6 never starts without their OK.
+   - Stop only when everything left needs abdallah, and then say exactly what is needed. Phase 6 has their OK since 31 Dec ("Build phase 6").
    Each feature still goes up to live: build, check, push, migrations, Windows app updated. Small slices. Every feature gets built; what is left out of a slice is written in `docs/status.md`.
 3. **`docs/for-abdallah.md`** has their questions and ideas at the top. Only what abdallah clearly signed off moves to `docs/for-abdallah-done.md`; live or liked in passing isn't enough, and when unsure it stays. No text is lost.
 4. **`python tools/check.py`** runs a feature's routine checks (lint, app tests, design rules, related database tests, build, click test on the changed pages, photos) and prints every failure and warning in full. The whole log is read whenever something fails or looks odd.
@@ -51,7 +51,7 @@ You are working with abdallah on **Wameedh**, the app of the Wameedh Scientific 
 - `docs/decisions/2026-12-07-design-review-p0-p1.md`: every design decision R1 onward, with dates and abdallah's words. `docs/screen-map.md`, `docs/states-audit.md`, `docs/error-codes.md`, `docs/not-yet-tackled.txt` complete the plan.
 
 ## How we work (decided, don't change)
-1. **Order: planning → refinement → design in Figma → build decisions → build.** Design signed off 9 Dec, build decisions made 10 and 11 Dec; we are building, phase by phase (order since 29 Dec: finish 4, then 7, 3, 8, and the leftovers of 2 and 9; **phase 6 starts only once abdallah says so explicitly**, 25 Dec), each phase signed off by abdallah on a pre-release build.
+1. **Order: planning → refinement → design in Figma → build decisions → build.** Design signed off 9 Dec, build decisions made 10 and 11 Dec; we are building, phase by phase (order since 29 Dec: finish 4, then 7, 3, 8, and the leftovers of 2 and 9; **phase 6 since 31 Dec**, when abdallah wrote "Build phase 6"; until then it waited for their explicit OK, 25 Dec), each phase signed off by abdallah on a pre-release build.
 2. **Quality over token savings.** Never cut corners to save tokens. Only save by avoiding waste (reading the same thing twice, duplicate work).
 3. **One thing at a time.** New ideas mid-work go on a list for the next phase. Write down each decision with its reason.
 4. **Nothing that can't be undone without abdallah's yes:** production database, releases, messages to members, anything paid.

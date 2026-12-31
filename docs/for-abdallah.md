@@ -66,7 +66,7 @@ Everything that waits for you, everything you asked for, and every decision take
 | Notifications in the Windows app come only while it is open | yes; pressing one doesn’t open its note yet | |
 | **The audit log: is anything ever deleted from it?** You had answered "kept for the mandate plus one year" (7 Dec), but the screen you approved says "Entries can't be edited or deleted, by anyone" | nothing is ever deleted. It takes very little room, and a deleted log can't come back. If you want the clean-up: say so, and the sentence on the screen changes too | |
 | New workshop: start from a past one (its text, form and settings copied, not its people)? The flow map mentions it, no screen draws it | not built. My idea: "Copy this workshop" in a workshop's three dots, drawn in Figma first | |
-| Order of the phases | 3 (Learning space), then 8 (People). **Phase 6 (Club and projects) waits for your explicit OK** (you, 25 Dec): tell me "start phase 6" | |
+| Order of the phases | 3 (Learning space), then 8 (People). **Phase 6 (Club and projects) started on 31 Dec** (you: "Build phase 6") | |
 
 The details of each are in "3. To decide: the details" below.
 

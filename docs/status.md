@@ -6,6 +6,18 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 
 ## Pick up here (30 Dec)
 **Keep going without abdallah** (abdallah, 30 Dec: "keep building and testing and pushing and updating continusely"): one item after the other, each up to live, until only two things are left, which need them: the ideas and questions in `docs/for-abdallah.md`, and phase 6. Every rule and check stays. Said again the same evening: "work indefenetively till done don't stop or stay idle for no thing (unless u have to)". When this list looks empty, compare the vision, the screen map and the ledger with the app line by line, and build what is missing.
+**Phase 6 first (abdallah, 31 Dec: "Build phase 6").** It goes before the rest of their ideas. In this order, each up to live:
+   1. Projects: the tab, the editor, a project, asking to join, applications (P6.06, P6.07, P6.08).
+   2. The project space (P6.19).
+   3. Club, About, the first-year guide (P6.01, P6.02, P6.17), with Components, Past boards and Alumni's rows.
+   4. Achievements (P6.03 to P6.05), then members' projects (P6.20, P6.21).
+   5. Members and News (P6.22, P6.23).
+   6. The club calendar and the team page (P6.24, P6.25).
+   7. Opportunities (P6.09 to P6.11), then competitions' teams (P6.14, P6.15). Discord (P6.16) needs a bot only abdallah can create.
+   8. Sponsors, the partnership form and the page's editor (P6.12, P6.13, P6.18).
+   With them: what waited for phase 6 in the ledger and `docs/for-abdallah.md` (badges "On a team" and "Builder", lending to a project, "people making a project" in who sees the components, the list of places).
+   **Put aside for it:** a design's own fields in Create. The plan: `{Rank}` written in a text is a field of the design's own; `certificates.fields jsonb` keeps each one's values; Create and Edit ask for them, under Design; To confirm shows "2 fields to fill", never ticked, and Confirm waits until they are filled; no line zone, no line asked for a workshop's. Draw first (nothing is drawn yet).
+
 **How to go on:** never stop just to wait for GitHub or a release (`CLAUDE.md`, "How the work goes", 2; handbook, "While something runs").
 
 **Everything left before that point, in order** (30 Dec, the screen map against the ledger; `CLAUDE.md`'s order: finish 4, then 7, 3, 8, then what is left of 2 and 9):
@@ -89,5 +101,5 @@ New migrations: a date after the last one (`20270205300000`). Database tests use
 1. The rest of phase 4: fitting a name (P4.03), editing one certificate (P4.09), the list of all and Create (P4.10), the reveal (P4.05), feedback (P4.11, P4.12). P4.08 needs phase 3's tasks.
 2. The rest of phase 7, then what is left of phase 3, then phase 8, then the leftovers of phases 2 and 9 (Android notifications wait for a file from Firebase).
 4. **Then abdallah's ideas** in for-abdallah, "First to tackle after the plan" first (29 Dec: "so we finish the phases and tackle the for abdallah too"), and Alumni.
-5. **Phase 6 starts only once abdallah gives an explicit OK for it** (25 Dec); nothing of it is prepared, drawn or built before.
+5. **Phase 6:** abdallah gave the OK on 31 Dec ("Build phase 6"). Its order is under "Pick up here".
 Not made now (abdallah, 24 Dec): Telegram (P2.16, P2.21), Discord (P2.22), GitHub (P2.20).
