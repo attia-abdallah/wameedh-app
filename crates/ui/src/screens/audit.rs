@@ -6,8 +6,8 @@
 //!
 //! The filters are Figma's five (Powers, Attendance overrides, Certificates, Write-offs,
 //! Bans), each opening the choice menu with its kinds; picking kinds in several filters
-//! shows any of them. Attendance, certificates and write-offs are written from phases 1
-//! and 9, so those choices find nothing until then.
+//! shows any of them. What was done to several people in one go (23 certificates confirmed)
+//! is one line with how many.
 
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
@@ -59,6 +59,11 @@ const FILTERS: [(&str, &[Choice]); 5] = [
         "audit-filter-attendance",
         &[
             ("present", "audit-opt-present", &["marked_present"]),
+            (
+                "absent",
+                "audit-opt-absent",
+                &["marked_absent", "marked_justified"],
+            ),
             ("undone", "audit-opt-undone", &["checkin_undone"]),
         ],
     ),
@@ -73,7 +78,11 @@ const FILTERS: [(&str, &[Choice]); 5] = [
             (
                 "changed",
                 "audit-opt-cert-changed",
-                &["certificate_changed"],
+                &[
+                    "certificate_changed",
+                    "certificate_added",
+                    "certificate_withdrawn",
+                ],
             ),
         ],
     ),
@@ -182,6 +191,30 @@ pub fn what(lang: Lang, cat: &Catalogue, e: &AuditEntry) -> String {
             .map(|w| w.get(lang.tag()).to_string())
             .unwrap_or_default(),
     );
+    a.set("count", e.count.unwrap_or(1));
+    a.set("who", {
+        let mut n = FluentArgs::new();
+        n.set("n", e.count.unwrap_or(1));
+        e.person
+            .clone()
+            .unwrap_or_else(|| t(lang, "act-people", Some(&n)))
+    });
+    a.set("where", {
+        let place = e
+            .place
+            .clone()
+            .unwrap_or_else(|| t(lang, "audit-at-none", None));
+        match e.session {
+            Some(n) => {
+                let mut at = FluentArgs::new();
+                at.set("place", place);
+                at.set("n", n);
+                t(lang, "audit-at-session", Some(&at))
+            }
+            None => place,
+        }
+    });
+    let many = e.count.is_some();
     let removed = e.view.is_none() && e.edit.is_none();
     let key = match e.kind.as_str() {
         "title_given" => "audit-what-title_given",
@@ -214,6 +247,17 @@ pub fn what(lang: Lang, cat: &Catalogue, e: &AuditEntry) -> String {
         "recap_template_edited" => "audit-what-recap_template_edited",
         "recap_template_deleted" => "audit-what-recap_template_deleted",
         "recap_edited" => "audit-what-recap_edited",
+        "marked_present" => "audit-what-marked_present",
+        "marked_absent" => "audit-what-marked_absent",
+        "marked_justified" => "audit-what-marked_justified",
+        "checkin_undone" => "audit-what-checkin_undone",
+        "certificate_confirmed" if many => "audit-what-certificate_confirmed_many",
+        "certificate_confirmed" => "audit-what-certificate_confirmed",
+        "certificate_changed" => "audit-what-certificate_changed",
+        "certificate_added" if many => "audit-what-certificate_added_many",
+        "certificate_added" => "audit-what-certificate_added",
+        "certificate_withdrawn" => "audit-what-certificate_withdrawn",
+        "written_off" => "audit-what-written_off",
         "posts_on" => "audit-what-posts_on",
         "posts_off" => "audit-what-posts_off",
         _ => "audit-what-other",
@@ -258,6 +302,13 @@ fn kind_name(lang: Lang, kind: &str) -> String {
         "recap_template_edited" => "audit-kind-recap_template_edited",
         "recap_template_deleted" => "audit-kind-recap_template_deleted",
         "recap_edited" => "audit-kind-recap_edited",
+        "marked_present" | "marked_absent" | "marked_justified" => "audit-kind-attendance",
+        "checkin_undone" => "audit-kind-checkin_undone",
+        "certificate_confirmed" => "audit-kind-certificate_confirmed",
+        "certificate_changed" => "audit-kind-certificate_changed",
+        "certificate_added" => "audit-kind-certificate_added",
+        "certificate_withdrawn" => "audit-kind-certificate_withdrawn",
+        "written_off" => "audit-kind-written_off",
         "posts_on" => "audit-kind-posts_on",
         "posts_off" => "audit-kind-posts_off",
         _ => "audit-kind-other",
@@ -301,6 +352,20 @@ fn values(lang: Lang, cat: &Catalogue, e: &AuditEntry) -> (Option<String>, Optio
             Some(t(lang, "audit-val-open", None)),
             Some(t(lang, "audit-val-closed", None)),
         ),
+        "marked_present" | "marked_absent" | "marked_justified" | "checkin_undone" => {
+            let said = |s: &Option<String>| {
+                s.as_deref().map(|s| {
+                    let key = match s {
+                        "present" => "dr-present",
+                        "absent" => "dr-absent",
+                        _ => "dr-justified",
+                    };
+                    t(lang, key, None)
+                })
+            };
+            (said(&e.was), said(&e.now))
+        }
+        "certificate_changed" => (e.was.clone(), e.now.clone()),
         "account_reopened" => (
             Some(t(lang, "audit-val-closed", None)),
             Some(t(lang, "audit-val-open", None)),
@@ -579,6 +644,9 @@ pub fn AuditPreview(state: String) -> impl IntoView {
         { "id": 5, "at": "2026-12-14 10:12", "kind": "title_given", "by": "Yacine Ouali", "person": "Lina Kaci", "title": "Mentor", "builtin": "mentor" },
         { "id": 4, "at": "2026-12-02 09:40", "kind": "suspended", "by": "abdallah", "person": "Nour Hamidi", "until": "2027-01-03", "reason": "Repeated no-shows at workshops she applied to." },
         { "id": 3, "at": "2026-11-12 18:04", "kind": "power_changed", "by": "abdallah", "person": "Amina Belkacem", "power": "pictures", "old_view": true, "old_edit": false, "view": true, "edit": true },
+        { "id": 9, "at": "2026-11-12 18:00", "kind": "certificate_confirmed", "by": "Yacine Ouali", "count": 23, "place": "Embedded Systems" },
+        { "id": 8, "at": "2026-11-09 16:12", "kind": "marked_present", "by": "Lina Kaci", "person": "Yacine Ouali", "place": "Embedded Systems", "session": 2, "was": "absent", "now": "present", "reason": "Came after the scan window" },
+        { "id": 7, "at": "2026-11-03 11:42", "kind": "written_off", "by": "Ayoub Bensalem", "count": 2, "place": "Arduino Uno", "reason": "Damaged" },
         { "id": 2, "at": "2026-11-03 11:40", "kind": "account_closed", "by": "abdallah", "person": "Rayan Boudiaf", "reason": "Second account, same student ID" },
         { "id": 1, "at": "2026-10-01 09:15", "kind": "title_given", "by": "abdallah", "person": "Amina Belkacem", "title": "Media team", "builtin": "media_team" }
     ]))
@@ -595,7 +663,11 @@ pub fn AuditPreview(state: String) -> impl IntoView {
         "empty" => AuditState::Ready(vec![]),
         _ => AuditState::Ready(entries),
     };
-    let start = (state == "entry").then_some(3);
+    let start = match state.as_str() {
+        "entry" => Some(3),
+        "attendance" => Some(8),
+        _ => None,
+    };
     let st = StoredValue::new(st);
     let catalogue = StoredValue::new(catalogue);
     let screen = move |phone: bool| {
@@ -621,5 +693,47 @@ pub fn AuditPreview(state: String) -> impl IntoView {
                 {screen(false)}
             </PcShell>
         </Show>
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn says_what_was_done_by_hand() {
+        let says = |lang, v: serde_json::Value| {
+            let e: AuditEntry = serde_json::from_value(v).unwrap();
+            what(lang, &Catalogue::default(), &e).replace(['\u{2068}', '\u{2069}'], "")
+        };
+        let one = serde_json::json!({ "id": 1, "at": "2026-11-09 16:12", "kind": "marked_present",
+            "person": "Yacine Ouali", "place": "Embedded Systems", "session": 2 });
+        assert_eq!(
+            says(Lang::En, one),
+            "Marked Yacine Ouali present at Embedded Systems, session 2"
+        );
+        let many = serde_json::json!({ "id": 1, "at": "2026-11-09 16:12", "kind": "marked_absent",
+            "count": 3, "place": "Embedded Systems", "session": 2 });
+        assert_eq!(
+            says(Lang::En, many),
+            "Marked 3 people absent at Embedded Systems, session 2"
+        );
+        let off = serde_json::json!({ "id": 1, "at": "2026-11-09 16:12", "kind": "written_off",
+            "count": 2, "place": "Arduino Uno", "reason": "Damaged" });
+        assert_eq!(
+            says(Lang::En, off),
+            "Wrote off Arduino Uno: 2. Reason: Damaged"
+        );
+    }
+
+    #[test]
+    fn every_filter_finds_an_entry_the_page_can_say() {
+        for k in FILTERS.iter().flat_map(|f| f.1).flat_map(|c| c.2) {
+            assert_ne!(
+                kind_name(Lang::En, k),
+                t(Lang::En, "audit-kind-other", None),
+                "{k}"
+            );
+        }
     }
 }

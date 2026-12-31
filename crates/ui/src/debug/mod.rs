@@ -206,7 +206,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#ml-", "full") {
         return shown(view! { <crate::screens::my_loans::MyLoansPreview state=state /> });
     }
-    // address: #audit-{full,loading,empty,error,entry}[-ar|-fr][-day][-phone] | P0.39 Audit log | entries like Figma's (34:5068) | lang day phone
+    // address: #audit-{full,loading,empty,error,entry,attendance}[-ar|-fr][-day][-phone] | P0.39 Audit log | entries like Figma's (34:5068) | lang day phone
     if let Some(state) = asked.state("#audit-", "full") {
         return shown(view! { <crate::screens::audit::AuditPreview state=state /> });
     }

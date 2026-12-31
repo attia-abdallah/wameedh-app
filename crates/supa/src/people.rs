@@ -167,6 +167,19 @@ pub struct AuditEntry {
     /// An unlocked answer's question (P0.42), in the three languages.
     #[serde(default)]
     pub question: Option<crate::profile::Words>,
+    /// How many people, or components, it was done to in one go; nothing for one person.
+    #[serde(default)]
+    pub count: Option<i64>,
+    /// The workshop, what a certificate is about, or the component written off.
+    #[serde(default)]
+    pub place: Option<String>,
+    #[serde(default)]
+    pub session: Option<i64>,
+    /// The attendance, or the name on a certificate, before and after.
+    #[serde(default)]
+    pub was: Option<String>,
+    #[serde(default)]
+    pub now: Option<String>,
     /// A power given for one event rather than club-wide.
     #[serde(default)]
     pub event: Option<bool>,
