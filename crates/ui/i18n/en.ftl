@@ -4731,7 +4731,7 @@ te-delete-teams = { $n ->
     [one] 1 team already handed it in.
    *[other] { $n } teams already handed it in.
 }
-te-delete-body = Their files go to the Drive’s trash, and the task and its marks go too.
+te-delete-body = Their files go to Deleted media on the Drive, and the task and its marks go too.
 te-delete-none = Nobody handed it in yet.
 te-delete-failed = The task wasn’t deleted. Try again. Error { $code }
 te-keep = Keep it

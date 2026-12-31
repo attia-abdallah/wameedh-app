@@ -19,6 +19,16 @@ Wameedh app/
   Contacts/{file name}                         P7.06 files added to a contact, the uploader's name kept (24 Dec)
 ```
 
+**Deleted files (abdallah, 29 Dec; built 31 Dec): wherever this file says a file goes to
+the trash, it goes to `Deleted media/{section}/{year-month}`**, at the top of the Drive,
+beside "Wameedh app", with its name, and stays until abdallah deletes it there. Everything
+goes there, also a file replaced, refused, or sent and never saved. Only the small copies the
+app makes itself go to the Drive's own trash (Google empties it after 30 days): what they were
+made from is kept. A deleted file loses its `appProperties` and carries only `deleted`, so no
+search of the app finds it again. It counts in the Drive's 15 GB until it is deleted there.
+All of it is `Drive::trash` in `server/src/drive.rs`; a new kind of file gets its section there
+(a test fails without it).
+
 Workshop folders carry `appProperties` (`workshop`); the server finds a folder by that
 id, never by its name, so renaming a workshop only renames its folder. Session files keep
 the name they were uploaded with (people look for "Datasheet STM32.pdf"); two may share

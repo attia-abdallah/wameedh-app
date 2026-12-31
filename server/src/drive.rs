@@ -6,6 +6,8 @@
 //! pass through Vercel (4.5 MB body limit); the link is made with the app's origin so
 //! the browser may use it.
 
+use std::collections::HashMap;
+
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -18,6 +20,8 @@ const FOLDER: &str = "application/vnd.google-apps.folder";
 pub struct Drive {
     token: String,
     client: reqwest::Client,
+    /// The folders of "Deleted media" found or made so far, by section and month.
+    deleted: tokio::sync::Mutex<HashMap<String, String>>,
 }
 
 /// A file as Drive describes it.
@@ -30,7 +34,7 @@ pub struct DriveFile {
     #[serde(default)]
     pub size: Option<String>,
     #[serde(default)]
-    pub app_properties: Option<std::collections::HashMap<String, String>>,
+    pub app_properties: Option<HashMap<String, String>>,
 }
 
 impl DriveFile {
@@ -93,6 +97,7 @@ impl Drive {
         Ok(Self {
             token: t.access_token,
             client: client.clone(),
+            deleted: Default::default(),
         })
     }
 
@@ -370,26 +375,81 @@ impl Drive {
         Ok(v["id"].as_str().ok_or(SERVER)?.to_string())
     }
 
-    /// Moves a file to the Drive's trash (recoverable for 30 days). Whether it isn't there
-    /// any more: one already gone counts.
+    /// Moves a file to "Deleted media", at the top of the Drive, where it stays until abdallah
+    /// deletes it there (29 Dec). A small copy the app made goes to the Drive's own trash: the
+    /// file it was made from is kept. Whether it isn't in use any more: one already gone counts.
     pub async fn trash(&self, id: &str) -> bool {
         // Drive answers "too many" or stumbles now and then: asked again before giving up.
         for wait in [0, 400, 1500] {
             tokio::time::sleep(std::time::Duration::from_millis(wait)).await;
-            let sent = self
-                .client
-                .patch(format!("{API}/files/{}", urlencode(id)))
-                .bearer_auth(&self.token)
-                .json(&json!({ "trashed": true }))
-                .send()
-                .await;
-            match sent {
-                Ok(r) if r.status().is_success() || r.status().as_u16() == 404 => return true,
-                Ok(r) => eprintln!("drive trash: {}", r.status()),
-                Err(_) => eprintln!("drive trash: no answer"),
+            match self.put_away(&urlencode(id)).await {
+                Ok(()) => return true,
+                Err(e) => eprintln!("drive delete: {}", e.code),
             }
         }
         false
+    }
+
+    async fn put_away(&self, id: &str) -> Result<(), Fail> {
+        #[derive(Deserialize)]
+        #[serde(rename_all = "camelCase")]
+        struct Now {
+            #[serde(default)]
+            trashed: bool,
+            #[serde(default)]
+            parents: Vec<String>,
+            #[serde(default)]
+            app_properties: HashMap<String, String>,
+        }
+        let url = format!("{API}/files/{id}");
+        let res = self
+            .client
+            .get(&url)
+            .bearer_auth(&self.token)
+            .query(&[("fields", "trashed,parents,appProperties")])
+            .send()
+            .await
+            .map_err(|_| UNREACHABLE)?;
+        if res.status().as_u16() == 404 {
+            return Ok(());
+        }
+        let now: Now = check(res).await?.json().await.map_err(|_| SERVER)?;
+        if now.trashed || now.app_properties.contains_key(DELETED) {
+            return Ok(());
+        }
+        let change = self.client.patch(&url).bearer_auth(&self.token);
+        let change = if now.app_properties.contains_key("copy_of") {
+            change.json(&json!({ "trashed": true }))
+        } else {
+            let (year, month) = month_of(crate::photo::now());
+            let section = section_of(now.app_properties.get("purpose").map(String::as_str));
+            let to = self
+                .deleted_folder(section, &format!("{year}-{month:02}"))
+                .await?;
+            change
+                .query(&[
+                    ("addParents", to.as_str()),
+                    ("removeParents", now.parents.join(",").as_str()),
+                ])
+                .json(&json!({ "appProperties": deleted_marks(&now.app_properties) }))
+        };
+        let res = change.send().await.map_err(|_| UNREACHABLE)?;
+        if res.status().as_u16() == 404 {
+            return Ok(());
+        }
+        check(res).await.map(|_| ())
+    }
+
+    /// "Deleted media/Media/2026-12". Many files go at once: the lock makes one folder, not ten.
+    async fn deleted_folder(&self, section: &str, month: &str) -> Result<String, Fail> {
+        let mut known = self.deleted.lock().await;
+        let key = format!("{section}/{month}");
+        if let Some(id) = known.get(&key) {
+            return Ok(id.clone());
+        }
+        let id = self.folder(&["Deleted media", section, month]).await?;
+        known.insert(key, id.clone());
+        Ok(id)
     }
 
     /// The files that carry all of these properties, not in the trash (at most 100).
@@ -436,6 +496,56 @@ impl Drive {
             self.trash(&copy).await;
         }
         self.trash(&id).await;
+    }
+}
+
+/// What a file in "Deleted media" carries, in place of all it had.
+const DELETED: &str = "deleted";
+
+/// A deleted file loses its marks: a search for somebody's photos, or for a question's
+/// pictures, must never find it again.
+fn deleted_marks(had: &HashMap<String, String>) -> Value {
+    let mut marks: serde_json::Map<String, Value> =
+        had.keys().map(|k| (k.clone(), Value::Null)).collect();
+    marks.insert(DELETED.into(), "yes".into());
+    marks.into()
+}
+
+/// The folder a deleted file goes to, by what it was sent for: the app's own section names.
+fn section_of(purpose: Option<&str>) -> &'static str {
+    match purpose {
+        Some("media") => "Media",
+        Some("profile_photo") => "Members",
+        Some(
+            "session_file" | "question_picture" | "application_file" | "workshop_artwork"
+            | "workshop_task_file",
+        ) => "Workshops",
+        Some("item_photo") => "Logistics",
+        Some("contact_file") => "Contacts",
+        Some("paper_scan") => "Secretary",
+        Some("task_file") => "Tickets",
+        Some("certificate" | "check_page_file") => "Certificates",
+        Some("badge_mark") => "Badges",
+        Some("recap_back") => "Year recaps",
+        Some("email_file") => "Emails",
+        Some("font") => "Fonts",
+        _ => "Other",
+    }
+}
+
+/// The year and the month of a moment, in seconds since 1970. In Algeria, an hour ahead of
+/// UTC all year.
+fn month_of(seconds: u64) -> (u64, u64) {
+    let days = (seconds + 3600) / 86_400 + 719_468;
+    let of_era = days % 146_097;
+    let year = (of_era - of_era / 1460 + of_era / 36_524 - of_era / 146_096) / 365;
+    let day = of_era - (365 * year + year / 4 - year / 100);
+    let month = (5 * day + 2) / 153;
+    let year = year + days / 146_097 * 400;
+    if month < 10 {
+        (year, month + 3)
+    } else {
+        (year + 1, month - 9)
     }
 }
 
@@ -568,6 +678,51 @@ mod tests {
             "trashed = false and appProperties has { key='person' and value='a-1' } \
              and appProperties has { key='purpose' and value='xorname' }"
         );
+    }
+
+    #[test]
+    fn a_deleted_file_is_filed_by_month() {
+        assert_eq!(month_of(0), (1970, 1));
+        assert_eq!(month_of(1_709_161_200), (2024, 2)); // 28 Feb 2024, 23:00 UTC
+        assert_eq!(month_of(1_709_247_599), (2024, 2)); // 29 Feb, last second in Algeria
+        assert_eq!(month_of(1_709_247_600), (2024, 3));
+        assert_eq!(month_of(1_798_757_999), (2026, 12));
+        assert_eq!(month_of(1_798_758_000), (2027, 1)); // midnight in Algeria
+    }
+
+    #[test]
+    fn a_deleted_file_loses_its_marks() {
+        let had = [("person", "a-1"), ("purpose", "profile_photo")]
+            .map(|(k, v)| (k.to_string(), v.to_string()));
+        assert_eq!(
+            deleted_marks(&had.into()),
+            json!({ "person": null, "purpose": null, "deleted": "yes" })
+        );
+    }
+
+    /// A new kind of file gets its folder in "Deleted media" when it is added.
+    #[test]
+    fn every_kind_of_file_has_its_folder() {
+        let here = env!("CARGO_MANIFEST_DIR");
+        let mut kinds = 0;
+        for dir in ["src", "api"] {
+            for f in std::fs::read_dir(format!("{here}/{dir}")).unwrap() {
+                let f = f.unwrap().path();
+                if f.extension().is_none_or(|e| e != "rs") {
+                    continue;
+                }
+                let code = std::fs::read_to_string(&f).unwrap();
+                for kind in code.split("const PURPOSE: &str = \"").skip(1) {
+                    let kind = kind.split('"').next().unwrap();
+                    if f.ends_with("drive.rs") {
+                        continue;
+                    }
+                    kinds += 1;
+                    assert_ne!(section_of(Some(kind)), "Other", "{kind}");
+                }
+            }
+        }
+        assert!(kinds >= 17, "{kinds}");
     }
 
     #[test]

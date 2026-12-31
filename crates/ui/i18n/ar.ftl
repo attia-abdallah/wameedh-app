@@ -4886,7 +4886,7 @@ te-delete-teams = { $n ->
     [few] سلّمتها { $n } فرق.
    *[other] سلّمها { $n } فريقًا.
 }
-te-delete-body = تنتقل ملفاتهم إلى سلة Drive، وتُحذف المهمة وما سُجّل عليها.
+te-delete-body = تنتقل ملفاتهم إلى «Deleted media» في Drive، وتُحذف المهمة وما سُجّل عليها.
 te-delete-none = لم يسلّمها أحد بعد.
 te-delete-failed = لم تُحذف المهمة. حاول مجددًا. خطأ { $code }
 te-keep = أبقها

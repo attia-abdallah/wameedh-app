@@ -10,7 +10,7 @@ license = "UNLICENSED"
 publish = false
 
 [dependencies]
-tokio = { version = "1", features = ["macros", "time"] }
+tokio = { version = "1", features = ["macros", "sync", "time"] }
 futures-util = { version = "0.3", default-features = false, features = ["alloc", "async-await-macro"] }
 vercel_runtime = "2"
 serde = { version = "1", features = ["derive"] }
