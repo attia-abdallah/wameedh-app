@@ -138,6 +138,10 @@ def one_test(file, port, database):
     # After an error, the rest of the file only says that the transaction is over.
     errors = [re.sub(r"^psql:.*?([^/]+\.sql):", r"\1 line ", x) for x in r.stderr.splitlines()
               if ("ERROR" in x or "FATAL" in x) and "current transaction is aborted" not in x]
+    # GitHub's reader (prove) takes any line that starts with "ok" for one more test.
+    bare = len(re.findall(r"^(?:not )?ok$", r.stdout, re.M))
+    if bare:
+        wrong.append(f'{bare} line(s) say only "ok": a query prints it; ask with "do" or "perform" instead of "select".')
     if not plan:
         wrong.append("It has no plan: it stopped before its first test.")
     elif passed + len([w for w in wrong if w.startswith("not ok")]) != int(plan[1]):

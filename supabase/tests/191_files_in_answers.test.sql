@@ -35,7 +35,7 @@ select is(pg_temp.says('cv191', to_jsonb(pg_temp.f('a')::text)), 'ok', 'saved ag
 select throws_ok($$select pg_temp.says('card191', to_jsonb(pg_temp.f('a')::text))$$, '22023', null, 'one file isn''t two answers');
 select is(pg_temp.says('likes191', '["pcb", "code"]'), 'ok', 'several choices');
 select is(pg_temp.has('likes191'), '["pcb", "code"]', 'kept as they are');
-select pg_temp.says('likes191', '[]');
+do $$ begin perform pg_temp.says('likes191', '[]'); end $$;
 select is(pg_temp.has('likes191'), null, 'none ticked: no answer');
 reset role;
 select ok(public.task_file_opens(pg_temp.p(2), pg_temp.f('a')), 'the person opens it');
@@ -44,7 +44,7 @@ select ok(not public.task_file_opens(pg_temp.p(3), pg_temp.f('a')), 'nobody else
 select is(public.task_files_unused(pg_temp.p(2), array[pg_temp.f('a')]), '[]', 'in use: never for the trash');
 
 set local role authenticated;
-select pg_temp.says('cv191', to_jsonb(pg_temp.f('b')::text));
+do $$ begin perform pg_temp.says('cv191', to_jsonb(pg_temp.f('b')::text)); end $$;
 reset role;
 select is(public.task_files_unused(pg_temp.p(2)), jsonb_build_array(jsonb_build_object('id', pg_temp.f('a'), 'file', '191a')), 'the one before goes to the trash');
 set local role authenticated;
@@ -54,7 +54,7 @@ reset role;
 select ok(public.task_file_opens(pg_temp.p(2), pg_temp.f('d')) and not exists (select 1 from public.task_files where file = pg_temp.f('d') and dropped),
           'and its file stays');
 set local role authenticated;
-select pg_temp.says('cv191', '""');
+do $$ begin perform pg_temp.says('cv191', '""'); end $$;
 select is(pg_temp.has('cv191'), null, 'taken off');
 reset role;
 select is(jsonb_array_length(public.task_files_unused(pg_temp.p(2))), 2, 'and its file goes too');
