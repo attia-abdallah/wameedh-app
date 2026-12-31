@@ -63,7 +63,7 @@ const ANSWERS = {
   find_people: [{ id: 'u2', name: 'Amina Belkacem', username: 'amina.bk', title: 'Media team', builtin: 'media_team' }],
   person_card: { titles: [{ name: 'Media team', builtin: 'media_team', since: '2026-10-01' }], powers: [{ key: 'workshops', view: true, edit: false }] },
   person_page: { ...amina, account_since: '2025-10-01', phone: '+213550000000' },
-  public_profile: { ...amina, contacts: [], admin_view: true, stars: ['2026-11-02'], badges: [{ id: 'b1', name: 'Finalist', icon: 'trophy', about: 'Reached the final.', day: '2026-05-03' }] },
+  public_profile: { ...amina, contacts: [], answers: [{ key: 'cv', kind: 'file', label: name('Your CV'), value: { id: 'f1', name: 'cv.pdf', mime: 'application/pdf', size: 9 } }], admin_view: true, stars: ['2026-11-02'], badges: [{ id: 'b1', name: 'Finalist', icon: 'trophy', about: 'Reached the final.', day: '2026-05-03' }] },
   standing_of: { may: true }, account_closing: { may: true }, person_log: [], person_stars: [],
   person_attendance: { accepted: 2, came: 1, justified: 0, absent: 1, late: 0, events: [{ session: 's1', name: 'Embedded Systems', n: 2, day: '2026-12-01', status: 'absent', may: true }, { session: 's0', name: 'Embedded Systems', n: 1, day: '2026-11-24', status: 'present', at: '18:04' }] },
   inactive_members: { months: 6, may: true, inactive: [{ id: 'u3', name: 'Karim Bouzid', titles: [{ id: 't1', name: 'Member', builtin: 'member' }], checked: '2026-05-12', may: true }], again: [{ id: 'u4', name: 'Selma Hamdi', titles: [{ id: 't1', name: 'Member', builtin: 'member' }], taken: '2026-11-01', did: 'check_in', day: '2026-12-08', place: 'Embedded Systems', may: true }] },

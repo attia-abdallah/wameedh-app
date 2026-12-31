@@ -350,7 +350,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#boards-", "full") {
         return shown(view! { <crate::screens::past_boards::PastBoardsPreview state=state /> });
     }
-    // address: #pp-{full,board,little,badges,admin,loading,notfound,error,long}[-ar|-fr][-day][-phone] | P0.45 Public profile | Figma's Amina Belkacem (243:113852) | lang day phone
+    // address: #pp-{full,board,little,about,badges,admin,loading,notfound,error,long}[-ar|-fr][-day][-phone] | P0.45 Public profile | Figma's Amina Belkacem (243:113852) | lang day phone
     if let Some(state) = asked.state("#pp-", "full") {
         return shown(
             view! { <crate::screens::public_profile::PublicProfilePreview state=state /> },

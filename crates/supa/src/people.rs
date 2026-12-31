@@ -1030,7 +1030,7 @@ mod tests {
 }
 
 /// One profile answer on a person's page (P0.31).
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 pub struct PageAnswer {
     pub key: String,
     pub kind: crate::profile::QuestionKind,
@@ -1215,6 +1215,9 @@ pub struct PublicProfile {
     /// Only the public ones, in the order they show.
     #[serde(default)]
     pub contacts: Vec<PublicContact>,
+    /// What they answered to the questions everyone sees (P0.41).
+    #[serde(default)]
+    pub answers: Vec<PageAnswer>,
     /// The viewer holds the people power (view): Admin view opens P0.31.
     #[serde(default)]
     pub admin_view: bool,

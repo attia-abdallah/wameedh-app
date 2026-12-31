@@ -122,10 +122,52 @@ fn answer_label(lang: Lang, key: &str, written: &str, gender: Option<&str>) -> S
 }
 
 /// The file of an answer that is one.
-fn answer_file(a: &wameedh_supa::people::PageAnswer) -> Option<wameedh_supa::tasks::TaskFile> {
+pub fn answer_file(a: &wameedh_supa::people::PageAnswer) -> Option<wameedh_supa::tasks::TaskFile> {
     (a.kind == QuestionKind::File)
         .then(|| serde_json::from_value(a.value.clone()).ok())
         .flatten()
+}
+
+/// What an answer says, in the reader's words; nothing when there is nothing to say.
+pub fn answer_said(lang: Lang, a: &wameedh_supa::people::PageAnswer) -> String {
+    let pick = |v: &str| {
+        a.options
+            .iter()
+            .find(|o| o.value == v)
+            .map(|o| o.words.get(lang.tag()).to_string())
+            .unwrap_or_else(|| v.to_string())
+    };
+    let text = a.value.as_str();
+    match a.kind {
+        QuestionKind::YesNo => a.value.as_bool().map_or_else(String::new, |yes| {
+            t(lang, if yes { "profile-yes" } else { "profile-no" }, None)
+        }),
+        QuestionKind::Choice | QuestionKind::Dropdown => text.map(pick).unwrap_or_default(),
+        QuestionKind::MultiChoice => {
+            let words: Vec<String> = a
+                .value
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|v| v.as_str())
+                .map(pick)
+                .collect();
+            words.join(if lang == Lang::Ar { "، " } else { ", " })
+        }
+        QuestionKind::Date => text
+            .and_then(Day::parse)
+            .map(|d| d.format(lang))
+            .unwrap_or_default(),
+        QuestionKind::Photo => String::new(),
+        QuestionKind::File => answer_file(a)
+            .map(|f| crate::screens::contacts::whole(&f.name))
+            .unwrap_or_default(),
+        _ => match &a.value {
+            serde_json::Value::String(s) => s.clone(),
+            serde_json::Value::Number(n) => n.to_string(),
+            _ => String::new(),
+        },
+    }
 }
 
 /// One line of the profile answers.
@@ -164,49 +206,15 @@ pub fn answer_rows(lang: Lang, p: &PersonPage) -> Vec<AnswerRow> {
         if a.key == "group" && a.follows.as_deref() == Some("level") {
             continue;
         }
-        let pick = |v: &str| {
-            a.options
-                .iter()
-                .find(|o| o.value == v)
-                .map(|o| o.words.get(tag).to_string())
-                .unwrap_or_else(|| v.to_string())
-        };
         let mut locked = (a.locks && !a.unlocked).then(|| a.key.clone());
         let value = match a.kind {
-            QuestionKind::YesNo => match a.value.as_bool() {
-                Some(true) => t(lang, "profile-yes", None),
-                Some(false) => t(lang, "profile-no", None),
-                None => continue,
-            },
-            QuestionKind::Choice | QuestionKind::Dropdown => match a.value.as_str() {
-                Some(v) => pick(v),
-                None => continue,
-            },
-            QuestionKind::MultiChoice => a
-                .value
-                .as_array()
-                .map(|vs| {
-                    vs.iter()
-                        .filter_map(|v| v.as_str())
-                        .map(pick)
-                        .collect::<Vec<_>>()
-                        .join(", ")
-                })
-                .unwrap_or_default(),
-            QuestionKind::Date => a
-                .value
-                .as_str()
-                .and_then(Day::parse)
-                .map(|d| d.format(lang))
-                .unwrap_or_default(),
             // A long answer doesn't fit a row: a locked one offers its unlock (P0.42).
             QuestionKind::LongText if a.locks && !a.unlocked => {
                 t(lang, "person-locked-unlock", None)
             }
-            QuestionKind::Photo => continue,
             QuestionKind::File => {
                 // Opened by its row; a locked one has a second row for its unlock.
-                let name = answer_file(a).map(|f| f.name).unwrap_or_default();
+                let name = answer_said(lang, a);
                 if locked.is_some() && !name.is_empty() {
                     rows.push(AnswerRow {
                         label: answer_label(lang, &a.key, a.label.get(tag), gender.as_deref()),
@@ -215,13 +223,9 @@ pub fn answer_rows(lang: Lang, p: &PersonPage) -> Vec<AnswerRow> {
                         file: None,
                     });
                 }
-                crate::screens::contacts::whole(&name)
+                name
             }
-            _ => match &a.value {
-                serde_json::Value::String(s) => s.clone(),
-                serde_json::Value::Number(n) => n.to_string(),
-                _ => continue,
-            },
+            _ => answer_said(lang, a),
         };
         if value.is_empty() {
             continue;

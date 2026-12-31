@@ -41,7 +41,9 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
     let profile_open = RwSignal::new(None::<String>);
     let profile_state = RwSignal::new(ProfileState::Loading);
     let profile_photo = RwSignal::new(None::<String>);
+    let file_failed = RwSignal::new(None::<String>);
     let load_profile = move |id: String| {
+        file_failed.set(None);
         profile_state.set(ProfileState::Loading);
         if let Some(old) = profile_photo.get_untracked() {
             let _ = web_sys::Url::revoke_object_url(&old);
@@ -91,6 +93,11 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
                     }
                     open_person.run(id);
                 })
+                on_file=Callback::new(move |id: String| {
+                    file_failed.set(None);
+                    crate::shared::task_files::open(account, id, move |code| file_failed.set(Some(code)));
+                })
+                file_failed=file_failed
                 on_share=Callback::new(move |_| {
                     if let Some(id) = profile_open.get_untracked() {
                         crate::screens::public_profile::share(&id);

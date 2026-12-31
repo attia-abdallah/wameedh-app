@@ -941,6 +941,7 @@ pp-stars = { $n ->
     [one] 1 étoile
    *[other] { $n } étoiles
 }
+pp-about = À propos
 pp-contact = Contact
 pp-admin-view = Vue admin
 pp-share = Partager ce profil

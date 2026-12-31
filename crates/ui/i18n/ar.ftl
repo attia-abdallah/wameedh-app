@@ -940,6 +940,7 @@ pp-stars = { $n ->
     [few] { $n } نجوم
    *[other] { $n } نجمة
 }
+pp-about = نبذة
 pp-contact = التواصل
 pp-admin-view = عرض المشرف
 pp-share = شارك هذا الملف

@@ -944,6 +944,7 @@ pp-stars = { $n ->
     [one] 1 star
    *[other] { $n } stars
 }
+pp-about = About
 pp-contact = Contact
 pp-admin-view = Admin view
 pp-share = Share this profile

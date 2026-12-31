@@ -4,6 +4,8 @@
 //! the stars, the projects and the achievements. Phone (243:113232): back, Admin view
 //! (the people power) and Share in the bar, then the same blocks in one column: stars,
 //! contact, projects, achievements. A block with nothing in it doesn't show (243:113380).
+//! About: the answers everyone sees (P0.41 "Who sees the answer"), under Contact and drawn as
+//! its rows; a file opens.
 //! Stars (P0.49): "3 stars", then each star's day, newest first; what a star was for
 //! stays on the admin side (R151). Projects and achievements (phase 6) join when they exist.
 //! States: loading (243:113492), not found W-404 (243:113592), error (243:113682).
@@ -23,6 +25,7 @@ use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::my_badges::{BadgeGrid, BadgeSheet};
 use crate::screens::people::title_name;
+use crate::screens::person::{answer_file, answer_said};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ProfileState {
@@ -125,6 +128,12 @@ pub fn PublicProfileScreen(
     /// Shares the profile's link (the phone's share sheet).
     #[prop(optional)]
     on_share: Option<Callback<()>>,
+    /// Opens the file somebody answered with, by its id.
+    #[prop(optional)]
+    on_file: Option<Callback<String>>,
+    /// The code when it didn't open.
+    #[prop(optional, into)]
+    file_failed: Signal<Option<String>>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
@@ -170,6 +179,51 @@ pub fn PublicProfileScreen(
                 <section class="pp-block">
                     <SectionHeader title=tr("pp-contact") />
                     <ListCard>{rows}</ListCard>
+                </section>
+            }
+        })
+    };
+
+    let about = move |p: &PublicProfile, lang: Lang| {
+        let rows = p
+            .answers
+            .iter()
+            .filter_map(|a| {
+                let said = answer_said(lang, a);
+                if said.is_empty() {
+                    return None;
+                }
+                let title = a.label.get(lang.tag()).to_string();
+                let open = answer_file(a).zip(on_file).map(|(f, cb)| {
+                    Callback::new(move |_| cb.run(f.id.clone()))
+                });
+                Some(match open {
+                    Some(open) => view! {
+                        <ListRow title=title caption=Signal::stored(said) end=RowEnd::Chevron on_click=open />
+                    }
+                    .into_any(),
+                    None => view! {
+                        <ListRow title=title caption=Signal::stored(said) end=RowEnd::Nothing />
+                    }
+                    .into_any(),
+                })
+            })
+            .collect::<Vec<_>>();
+        (!rows.is_empty()).then(|| {
+            view! {
+                <section class="pp-block">
+                    <SectionHeader title=tr("pp-about") />
+                    <ListCard>{rows}</ListCard>
+                    {move || file_failed.get().map(|code| {
+                        let mut a = FluentArgs::new();
+                        a.set("code", code);
+                        view! {
+                            <p class="form-message form-message-error t-label-regular" role="alert">
+                                <IconView icon=Icon::Alert size=18 />
+                                <span>{t(ui.lang.get(), "ct-file-not-opened", Some(&a))}</span>
+                            </p>
+                        }
+                    })}
                 </section>
             }
         })
@@ -252,6 +306,7 @@ pub fn PublicProfileScreen(
                             {stars(&p, lang)}
                             {badges(&p)}
                             {contact(&p)}
+                            {about(&p, lang)}
                         </div>
                     }
                     .into_any()
@@ -261,6 +316,7 @@ pub fn PublicProfileScreen(
                             <div class="pp-column">
                                 {top(&p, lang)}
                                 {contact(&p)}
+                                {about(&p, lang)}
                             </div>
                             // Stars; projects and achievements join with phase 6.
                             <div class="pp-column">{stars(&p, lang)}{badges(&p)}</div>
@@ -313,7 +369,7 @@ fn contact_key(kind: &str) -> &'static str {
     }
 }
 
-/// Debug page `#pp-{full,board,little,admin,loading,notfound,error,long}`, as Figma.
+/// Debug page `#pp-{full,board,little,about,admin,loading,notfound,error,long}`, as Figma.
 #[cfg(debug_assertions)]
 #[component]
 pub fn PublicProfilePreview(state: String) -> impl IntoView {
@@ -376,6 +432,19 @@ pub fn PublicProfilePreview(state: String) -> impl IntoView {
         "titles": titles.iter().map(|(n, b)| serde_json::json!({ "name": n, "builtin": b })).collect::<Vec<_>>(),
         "contacts": contacts, "admin_view": state == "admin",
         "badges": [],
+        "answers": if state == "about" { serde_json::json!([
+            { "key": "likes", "kind": "multi_choice", "label": { "en": "What do you want to learn?", "fr": "Que veux-tu apprendre ?", "ar": "ماذا تريد أن تتعلم؟" },
+              "options": [{ "value": "pcb", "en": "PCB design", "fr": "Conception de PCB", "ar": "تصميم الدارات المطبوعة" },
+                          { "value": "code", "en": "Programming", "fr": "Programmation", "ar": "البرمجة" }], "value": ["pcb", "code"] },
+            { "key": "about", "kind": "long_text", "label": { "en": "About you", "fr": "Sur toi", "ar": "عنك" },
+              "value": match ui.lang.get_untracked() {
+                Lang::Ar => "أحب الروبوتات والدارات الصغيرة، وأساعد في ورشات KiCad.",
+                Lang::Fr => "J’aime les robots et les petits circuits, et j’aide aux ateliers KiCad.",
+                _ => "I like robots and small boards, and I help at the KiCad workshops.",
+              } },
+            { "key": "cv", "kind": "file", "label": { "en": "Your CV", "fr": "Ton CV", "ar": "سيرتك الذاتية" },
+              "value": { "id": "f1", "name": "amina-cv.pdf", "mime": "application/pdf", "size": 180000 } }
+        ]) } else { serde_json::json!([]) },
         "stars": match state.as_str() {
             "little" => serde_json::json!(null),
             "board" => serde_json::json!(["2026-12-01"]),
@@ -401,7 +470,7 @@ pub fn PublicProfilePreview(state: String) -> impl IntoView {
         view! {
             <PublicProfileScreen state=Signal::stored(st.get_value()) photo=Signal::stored(None::<String>)
                 phone=phone on_retry=nothing on_back=nothing
-                on_admin_view=Callback::new(|_: String| ()) on_share=nothing />
+                on_admin_view=Callback::new(|_: String| ()) on_share=nothing on_file=Callback::new(|_: String| ()) />
         }
     };
     let pc = use_pc();
