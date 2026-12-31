@@ -45,9 +45,23 @@ pub fn LinkGithub(
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let waiting = Memo::new(move |_| note.with(|n| *n == Some(GithubNote::Waiting)));
+    // Back from GitHub's page with no answer (it was closed): the button can be pressed again.
+    let came_back = RwSignal::new(false);
+    let focus = window_event_listener(leptos::ev::focus, move |_| came_back.set(true));
+    let shown = window_event_listener(leptos::ev::pageshow, move |_| came_back.set(true));
+    on_cleanup(move || {
+        focus.remove();
+        shown.remove();
+    });
+    let press = Callback::new(move |()| {
+        came_back.set(false);
+        on_link.run(());
+    });
+    let link_busy = Signal::derive(move || busy.get() || (waiting.get() && !came_back.get()));
     let line = move || {
         let lang = ui.lang.get();
-        note.get().map(|n| {
+        note.get().filter(|n| *n != GithubNote::Waiting).map(|n| {
             let (key, code) = match &n {
                 GithubNote::Waiting => ("lg-waiting", None),
                 GithubNote::Used => ("lg-used", None),
@@ -58,8 +72,13 @@ pub fn LinkGithub(
             let mut a = FluentArgs::new();
             a.set("code", code.unwrap_or_default());
             let words = t(lang, key, Some(&a));
-            if matches!(n, GithubNote::Waiting | GithubNote::Cancelled) {
-                view! { <p class="form-message t-label-regular" role="status"><span>{words}</span></p> }.into_any()
+            if n == GithubNote::Cancelled {
+                view! {
+                    <p class="form-message t-label-regular" role="status">
+                        <IconView icon=Icon::Alert size=18 /><span>{words}</span>
+                    </p>
+                }
+                .into_any()
             } else {
                 view! {
                     <p class="form-message form-message-error t-label-regular" role="alert">
@@ -81,7 +100,8 @@ pub fn LinkGithub(
         });
         view! {
             <p class="t-body lg-why">{tr("lg-why")}</p>
-            <div class:ul-bar=phone class="lg-do"><Button label=label busy=busy disabled=offline on_click=on_link /></div>
+            <Show when=move || waiting.get()><p class="t-body lg-why" role="status">{tr("lg-waiting")}</p></Show>
+            <div class:ul-bar=phone class="lg-do"><Button label=label busy=link_busy disabled=offline on_click=press /></div>
         }
     };
     let linked = move |g: LinkedGithub| {
@@ -123,8 +143,10 @@ pub fn LinkGithub(
         <Sheet open=asking title=tr("lg-unlink-title") body=tr("lg-unlink-body")
             form=true confirm_dialog=true actions_start=true
             actions=Box::new(move || view! {
-                <Button label=tr("edit-cancel") kind=ButtonKind::Quiet on_click=Callback::new(move |_| asking.set(false)) />
-                <Button label=tr("lg-unlink") kind=ButtonKind::Destructive busy=busy disabled=offline on_click=on_unlink />
+                <div class="lg-ask">
+                    <Button label=tr("edit-cancel") kind=ButtonKind::Quiet on_click=Callback::new(move |_| asking.set(false)) />
+                    <Button label=tr("lg-unlink") kind=ButtonKind::Destructive busy=busy disabled=offline on_click=on_unlink />
+                </div>
             }.into_any())>
         </Sheet>
     }

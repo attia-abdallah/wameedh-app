@@ -359,6 +359,9 @@ Not like the drawing, tell me if you mind: a batch is the year of the student ID
 24. Year recap, a text of a screen, **Add a blank**: "Their first day at the club" and "Their last day at the club" (you asked for both on 9 Dec), from their check-ins of the year.
 25. In any long text with tools (a session, a ticket, a meeting): the picture tool, then **From Media**. Tap a picture: it goes in the text. It is a copy, so deleting it in Media later doesn't take it out of the text.
 26. Certificates to confirm, on a phone: each name says "3 of 3 sessions, 3 of 4 tasks", or what is missing ("No mentor sign-off yet"). Open a person: sessions, tasks and mentor are in one card.
+27. Groups and teams, on a PC: open a team; its row is marked in the list, like everywhere else.
+28. Apply to a workshop and press Send with a question left empty: "1 answer is missing. It’s marked below", and under a long answer, "Write a sentence or two".
+29. Settings, GitHub (after step 4): press Link GitHub. The button turns until GitHub answers; if you close GitHub's page and come back, you can press it again. Unlink on a phone has its two buttons one under the other.
 
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.

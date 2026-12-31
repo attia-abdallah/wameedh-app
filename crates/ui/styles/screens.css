@@ -1748,6 +1748,9 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .ul-note { align-self: flex-start; }
 /* P2.20 Link GitHub: under the title, its line of help and its one button. */
 .lg-why { margin: 0; color: var(--copy); }
+/* Unlink GitHub? (416:59768): one under the other on a phone, Unlink first. */
+.lg-ask { flex: 1; display: flex; flex-direction: column-reverse; gap: var(--space-12); }
+@media (min-width: 840px) { .lg-ask { flex-direction: row; gap: var(--space-8); } }
 .lg-do:not(.ul-bar) { align-self: flex-start; }
 /* As wide as Settings' own column. */
 .lg.md-album-pc > * { max-inline-size: 624px; }
