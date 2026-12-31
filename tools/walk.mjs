@@ -516,7 +516,7 @@ if (!earlier) {
   const errors = new Map();
   for (const [key, said] of Object.entries(wrong)) for (const e of new Set(said)) errors.set(e, [...(errors.get(e) ?? []), key]);
   list('Errors in the console', [...errors].map(([e, keys]) => `${e}  <- ${keys.length} times, first ${keys[0]}`));
-  list('An address opened another page', first.filter((k) => steps[k] && steps[k].at !== (MOVES[k] ?? `/${k.split(' ')[1]}`)).map((k) => `${k} -> ${steps[k].at}`));
+  list('An address opened another page', first.filter((k) => steps[k] && steps[k].at !== (MOVES[k] ?? `/${k.split(' ')[1].split('?')[0]}`)).map((k) => `${k} -> ${steps[k].at}`));
   if (!all.some(([, s]) => s.asked?.length)) list('The server was never asked anything', ['is the app signed in, and built with WAMEEDH_SUPABASE_URL?']);
   if (android) { const asked = all.flatMap(([, s]) => s.asked ?? []);
     const needs = { 'the address given to the server': (q) => /register_device .*"the-address-of-this-phone"/.test(q) && /"kind":"android"/.test(q),
