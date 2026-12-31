@@ -4839,7 +4839,7 @@ te-delete-teams = { $n ->
     [one] { $n } équipe l’a déjà rendue.
    *[other] { $n } équipes l’ont déjà rendue.
 }
-te-delete-body = Leurs fichiers vont dans « Deleted media » sur le Drive, et la tâche disparaît avec son suivi.
+te-delete-body = Leurs fichiers vont dans « Deleted media » sur le Drive, et la tâche disparaît avec son suivi.
 te-delete-none = Personne ne l’a encore rendue.
 te-delete-failed = La tâche n’a pas été supprimée. Réessaie. Erreur { $code }
 te-keep = La garder
