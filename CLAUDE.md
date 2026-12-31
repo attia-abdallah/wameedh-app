@@ -17,7 +17,8 @@ You are working with abdallah on **Wameedh**, the app of the Wameedh Scientific 
 1. **No background agents.** One session builds, one phase at a time.
 2. **Never stop just to wait** (abdallah, 30 Dec: "as fast as we can while not compromising on quality at all"). GitHub, a build or a release runs in the background and the building goes on:
    - First the same feature: next screen, words, tests, photos against Figma, documents. When nothing is left there, the next small item of "Pick up here" in `docs/status.md`, in its own working copy.
-   - At most two things open at once (one on GitHub or going live, one being written), and one going live at a time. The older one is finished first.
+   - At most two things on GitHub at once, and one going live at a time. The older one is finished first. **While both run, the next one is written on this PC** and sent when a place is free: two things open is never a reason to stop (abdallah, 31 Dec: "U build non stop till u finish everything besides phase 6 and the for abdallah tackling. U keep stopping and don't continue by ur self").
+   - No ending the turn to report progress either. A question only abdallah can answer goes in `docs/for-abdallah.md`, and the work goes on with something else.
    - A check that fails is fixed before anything new. No check is skipped.
    - Stop only when everything left needs abdallah, and then say exactly what is needed. Phase 6 never starts without their OK.
    Each feature still goes up to live: build, check, push, migrations, Windows app updated. Small slices. Every feature gets built; what is left out of a slice is written in `docs/status.md`.
