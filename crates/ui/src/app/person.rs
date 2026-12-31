@@ -780,6 +780,19 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
                     if fills_fields.get_untracked() {
                         fill_key.set(Some(k));
                         fill_open.set(true);
+                        return;
+                    }
+                    // Who only reads the page still opens a file.
+                    let file = person_state.with_untracked(|st| match st {
+                        PageState::Ready(p) => p
+                            .admin
+                            .iter()
+                            .find(|f| f.key == k)
+                            .and_then(crate::screens::fill_field::file_of),
+                        _ => None,
+                    });
+                    if let Some(f) = file {
+                        open_file.run(f.id);
                     }
                 })
                 on_notify=open_notify notifies=notifies

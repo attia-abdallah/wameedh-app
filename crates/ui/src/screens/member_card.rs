@@ -3,8 +3,8 @@
 //! 24: the small mark, "Member", the name (24/32, wraps), "L3, group 2. Media team", the
 //! copper trace with its two vias, the number in Plex Mono 48/52, "Since October 2025",
 //! the QR on a white plate (248 code, 25 around, 20 under) and "Show at the door".
-//! R21: one QR per person, the card's; it holds the number until the scanner (phase 2)
-//! brings the signed token.
+//! R21: one QR per person, the card's; it holds the account's own code, which check-in reads,
+//! and the number until that code is there.
 
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;

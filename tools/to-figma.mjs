@@ -9,7 +9,8 @@ import { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync } from 'no
 import { tmpdir } from 'node:os';
 import { join, extname, resolve } from 'node:path';
 
-const [site, out, ...all] = process.argv.slice(2);
+const [site, out, ...asked] = process.argv.slice(2);
+const all = asked.map((a) => a.replace(/^#/, ''));
 if (!all.length || all.length > 20) { console.error('between 1 and 20 addresses'); process.exit(2); }
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.css': 'text/css',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json' };
