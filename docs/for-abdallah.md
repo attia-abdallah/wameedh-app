@@ -111,7 +111,7 @@ Everything you said while something else was being built. The long version of ea
 | Certificates: make a design with code, with a guide to download and give to an AI | 29 Dec | the code is SVG (decided, 29 Dec). Details in "Your ideas: the details" |
 | Certificates: see them by workshop, event, project and so on, like Media's albums and folders | 30 Dec | **we have it** (you, 30 Dec): the "Workshop or event" menu in Manage, Certificates, live since 30 Dec. Workshops and "No event" today; events and projects join it when phase 6 builds them. Details below |
 | Public components: choose who sees the list, and a way for members to open it | 29 Dec | noted. Details in "Your ideas: the details" |
-| Anything deleted in the app goes to a "Deleted media" folder on the Drive, and you empty it yourself | 29 Dec | noted. Details in "Your ideas: the details" |
+| Anything deleted in the app goes to a "Deleted media" folder on the Drive, and you empty it yourself | 29 Dec | live since 31 Dec: block 18 of "To try" |
 | Titles: where are Save and Delete? | 29 Dec | live since 31 Dec: block 17 of "To try" |
 | Picking a date: press the year to choose the year, the month to choose the month; arrows and days stay | 29 Dec | live since 31 Dec: block 17 of "To try" |
 | People: click someone, or select several, and send them a notification or an email | 29 Dec | noted. Details in "Your ideas: the details" |
@@ -383,6 +383,9 @@ Not like the drawing, tell me if you mind: a batch is the year of the student ID
 44. Media, the ⋯, Don't want to appear in posts, Add a person, on the PC: type "mer", press Meriem Kaci: the box holds the full name and the list is gone. Type again: it starts over.
 45. Workshop management, a workshop, Applications: accept somebody. The green message opens **Results to send** when pressed, and "1 result to send" is under the title. Back brings you to Applications as you left it. Once everybody is told, the line is gone.
 46. Who's free, Find a time, with somebody who has no timetable: they are under the times, in **No timetable**, with a count. The same when you press an hour in The week. They never count as free.
+
+**18. "Deleted media" on the Drive** (your idea of 29 Dec)
+47. Media: delete a picture and wait until Undo is gone. Then open the club's Drive (wameedhapp@gmail.com, drive.google.com): at the top, beside "Wameedh app", there is a folder **Deleted media**, in it **Media**, in it the month, and the picture is there with its name. The same for an item's photo (Logistics), a contact's file (Contacts), a scan (Secretary), a session's file (Workshops) and the rest. Delete them there when you like: the app never touches that folder again. **To know:** what was deleted before this release is still in the Drive's own trash, for 30 days.
 
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.
@@ -1441,13 +1444,14 @@ You: "i realized i did not make a way of chosing who can see public components (
 - **Also:** a line on a workshop's page for the people accepted ("What the club has"), if you want it.
 - Everyone without an account: only with the website's list (vision, wameedh.tech).
 
-## Deleting: a "Deleted media" folder on the Drive (you, 29 Dec)
+## Deleting: a "Deleted media" folder on the Drive (you, 29 Dec): built 31 Dec, step 47
 You: "when we delete smth in the app , it should move in the drive to a folder called deleted media (and i do the cleaning up myself there deleing stuff )".
 - **Today** a deleted, replaced or refused file goes to the Drive's own trash, which Google empties by itself after 30 days.
 - **How I'd make it:** the file moves to "Deleted media", at the top of the club's Drive, and stays until you delete it there. All deletions of the app go through one place in the code, so this covers pictures, videos, contacts' files, scans, session files and item photos together.
 - **So you can recognise things:** inside, a folder per section and month (Media, 2026-12), and the file keeps its name. The app never shows what is in there.
 - **To know:** it counts in the Drive's 15 GB until you empty it. The app could tell you how much it holds, beside the upload limits.
-- **To decide:** also when someone asks for their own picture to go, or for everything of a kind? **My choice:** everything, no exception, since you do the cleaning.
+- **To decide:** also when someone asks for their own picture to go, or for everything of a kind? **My choice:** everything, no exception, since you do the cleaning. Built so (say if you want a person's own request to be erased for good). Only the small copies the app makes itself still go to the Drive's trash: the original is what is kept.
+- **Not built yet:** telling you in the app how much the folder holds.
 
 ## Titles: Save and Delete are out of sight (you, 29 Dec): built, live since 31 Dec
 You: "in managing titles where is the ability to save it when u add it xd , or delete one once created put in abdallah we check later if its built and see".
