@@ -6,7 +6,6 @@
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
-use wameedh_core::date::{Day, calendar_title, days_in_month, week_heads};
 use wameedh_supa::loans::{Found, Lines, LoanDraft, Purpose, To};
 use wameedh_supa::logistics::Item;
 
@@ -20,7 +19,8 @@ use super::logistics_words::{capital, day, found_line, names};
 use crate::app::Ui;
 use crate::controls::menu::OwnChoice;
 use crate::controls::{
-    Button, ButtonKind, ChoiceMenu, IconButton, ListCard, ListRow, RowEnd, Sheet, TextField,
+    Button, ButtonKind, ChoiceMenu, DaySheet, IconButton, ListCard, ListRow, RowEnd, Sheet,
+    TextField,
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
@@ -359,90 +359,6 @@ fn OpensField(
             <span class="field-input">{shown}</span>
             <IconView icon=Icon::ChevronDown size=20 />
         </button>
-    }
-}
-
-/// "Lent on" and "Back by": a month to pick a day in, or none.
-#[component]
-fn DaySheet(
-    open: RwSignal<bool>,
-    day: RwSignal<String>,
-    today: String,
-    /// The first day and the last that can be picked, "" for no such day.
-    #[prop(into)]
-    within: Signal<(String, String)>,
-    /// What no day is called.
-    none: &'static str,
-) -> impl IntoView {
-    let ui = expect_context::<Ui>();
-    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
-    let now = Day::parse(&today).unwrap_or(Day {
-        year: 2026,
-        month: 1,
-        day: 1,
-    });
-    let month = RwSignal::new(now.month_shift(0));
-    Effect::new(move |_| {
-        if open.get() {
-            month.set(
-                Day::parse(&day.get_untracked())
-                    .unwrap_or(now)
-                    .month_shift(0),
-            );
-        }
-    });
-    let pick = move |d: String| {
-        day.set(d);
-        open.set(false);
-    };
-    let edge = move |of: fn(&(String, String)) -> &String| {
-        within.with(|w| Day::parse(of(w)).map(|d| (d.year, d.month)))
-    };
-    let at = move || month.with(|m| (m.year, m.month));
-    let first = Signal::derive(move || edge(|w| &w.0).is_some_and(|e| at() <= e));
-    let last = Signal::derive(move || edge(|w| &w.1).is_some_and(|e| at() >= e));
-    let nav = ViewFn::from(move || {
-        view! {
-            <span class="dt-nav">
-                <IconButton icon=Icon::ChevronStart label=tr("dt-prev") disabled=first
-                    on_click=Callback::new(move |_| month.update(|m| *m = m.month_shift(-1))) />
-                <IconButton icon=Icon::Chevron label=tr("dt-next") disabled=last
-                    on_click=Callback::new(move |_| month.update(|m| *m = m.month_shift(1))) />
-            </span>
-        }
-    });
-    let grid = move || {
-        let lang = ui.lang.get();
-        let m = month.get();
-        let (from, to) = within.get();
-        let blanks = (m.weekday() + 2) % 7;
-        view! {
-            <div class="dt-grid">
-                {week_heads(lang).iter().map(|h| view! { <span class="dt-head t-caption">{*h}</span> }).collect_view()}
-                {(0..blanks).map(|_| view! { <span aria-hidden="true"></span> }).collect_view()}
-                {(1..=days_in_month(m.year, m.month)).map(|n| {
-                    let iso = Day { day: n, ..m }.iso();
-                    let on = {
-                        let iso = iso.clone();
-                        Memo::new(move |_| day.with(|d| *d == iso))
-                    };
-                    let off = iso < from || (!to.is_empty() && iso > to);
-                    view! {
-                        <button type="button" class="dt-day t-body" class:dt-day-on=on disabled=off
-                            aria-pressed=move || on.get().to_string() on:click=move |_| pick(iso.clone())>{n}</button>
-                    }
-                }).collect_view()}
-            </div>
-        }
-    };
-    let title = Signal::derive(move || calendar_title(month.get(), ui.lang.get()));
-    view! {
-        <Sheet open=open title=title form=true wide=true title_end=nav
-            actions=Box::new(move || view! {
-                <Button label=tr(none) kind=ButtonKind::Quiet on_click=Callback::new(move |_| pick(String::new())) />
-            }.into_any())>
-            {grid}
-        </Sheet>
     }
 }
 
@@ -839,8 +755,8 @@ pub fn LendView(
     });
     view! {
         {form_page(phone, form.open, title, step_back, body, actions, foot)}
-        <DaySheet open=picking_lent day=form.lent_on today=today.get_value() within=lent_within none="ln-today" />
-        <DaySheet open=picking_day day=form.back_by today=today.get_value() within=back_within none="ln-no-date" />
+        <DaySheet open=picking_lent day=form.lent_on today=today.get_value() within=lent_within none=Some("ln-today") />
+        <DaySheet open=picking_day day=form.back_by today=today.get_value() within=back_within none=Some("ln-no-date") />
     }
 }
 

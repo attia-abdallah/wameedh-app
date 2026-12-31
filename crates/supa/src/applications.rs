@@ -156,6 +156,14 @@ impl Applications {
         self.people.iter().filter(|p| p.status == of).count()
     }
 
+    /// How many were decided and don’t know yet: their results wait to be sent.
+    pub fn to_send(&self) -> usize {
+        self.people
+            .iter()
+            .filter(|p| p.status != Standing::Sent && !p.told)
+            .count()
+    }
+
     /// How many would be accepted if these were too; those already in don't count twice.
     pub fn accepted_with(&self, ids: &[String]) -> usize {
         self.people
@@ -275,6 +283,14 @@ mod tests {
         assert_eq!(a.count(Standing::Accepted), 1);
         assert_eq!(a.count(Standing::Waiting), 1);
         assert_eq!(a.count(Standing::Declined), 0);
+    }
+
+    #[test]
+    fn who_was_decided_and_not_told_waits_for_a_result() {
+        let mut a = some();
+        assert_eq!(a.to_send(), 2);
+        a.people[0].told = true;
+        assert_eq!(a.to_send(), 1);
     }
 
     #[test]

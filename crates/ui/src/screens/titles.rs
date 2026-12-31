@@ -107,7 +107,8 @@ fn TitleEditor(
         .collect();
     let ticks = StoredValue::new(ticks);
     let id = title.as_ref().map(|ti| ti.id.clone());
-    let deletable = title.as_ref().is_none_or(|ti| !ti.protected);
+    let is_new = title.is_none();
+    let deletable = title.as_ref().is_some_and(|ti| !ti.protected);
     let holders = title.as_ref().map(|ti| ti.holders).unwrap_or(0);
     let delete_open = RwSignal::new(false);
     // A built-in title keeps its stored name while its shown name isn't changed, so it
@@ -124,11 +125,25 @@ fn TitleEditor(
         }
     };
 
+    // Save is in view wherever the powers are scrolled to: what it says is at the top.
+    let top = NodeRef::<leptos::html::H2>::new();
+    let to_top = move || {
+        if let Some(h) = top.get_untracked() {
+            h.scroll_into_view();
+        }
+    };
+    Effect::new(move |_| {
+        if matches!(save.get(), SaveState::Saved(_) | SaveState::Failed(_)) {
+            to_top();
+        }
+    });
+
     let id2 = id.clone();
     let save_now = move || {
         let typed = name.get_untracked().trim().to_string();
         if typed.is_empty() {
             name_error.set(Some(t(ui.lang.get_untracked(), "titles-name-needed", None)));
+            to_top();
             return;
         }
         name_error.set(None);
@@ -232,9 +247,8 @@ fn TitleEditor(
     let id3 = id.clone();
     let delete_now = Callback::new(move |_| {
         delete_open.set(false);
-        match &id3 {
-            Some(i) => on_delete.run(i.clone()),
-            None => on_close.run(()),
+        if let Some(i) = &id3 {
+            on_delete.run(i.clone());
         }
     });
 
@@ -245,7 +259,8 @@ fn TitleEditor(
                     <IconButton icon=Icon::Back label=tr("go-back") on_click=on_close />
                 </nav>
             })}
-            <h2 class="t-large-title titles-editor-title">{heading}</h2>
+            <div class="titles-scroll">
+            <h2 class="t-large-title titles-editor-title" node_ref=top>{heading}</h2>
             {banner}
             <TextField label=tr("titles-name") value=name error=Signal::derive(move || name_error.get()) autocomplete="off" />
             <ListCard>
@@ -260,12 +275,18 @@ fn TitleEditor(
                 </div>
                 {rows}
             </div>
+            </div>
             <div class="give-actions titles-actions">
                 <Button label=tr("titles-save") busy=Signal::derive(move || save.get() == SaveState::Saving)
                     on_click=Callback::new(move |_| save_now()) />
-                {deletable.then(|| view! {
-                    <Button label=tr("titles-delete") kind=ButtonKind::Quiet on_click=Callback::new(move |_| delete_open.set(true)) />
-                })}
+                // Nothing to delete in one that isn't made yet.
+                {if is_new {
+                    Some(view! { <Button label=tr("give-cancel") kind=ButtonKind::Quiet on_click=on_close /> })
+                } else {
+                    deletable.then(|| view! {
+                        <Button label=tr("titles-delete") kind=ButtonKind::Quiet on_click=Callback::new(move |_| delete_open.set(true)) />
+                    })
+                }}
             </div>
             <Sheet open=delete_open title=Signal::derive(delete_title) body=Signal::derive(delete_body)
                 form=true confirm_dialog=true actions_start=true
@@ -395,6 +416,20 @@ pub fn TitlesPreview(state: String) -> impl IntoView {
         ]
     }))
     .unwrap();
+    // More powers than the window holds, as the club has.
+    let catalogue = if matches!(state.as_str(), "many" | "manynew") {
+        let mut c = catalogue;
+        let once = c.powers.clone();
+        for n in 1..5 {
+            c.powers.extend(once.iter().cloned().map(|mut p| {
+                p.key = format!("{}{n}", p.key);
+                p
+            }));
+        }
+        c
+    } else {
+        catalogue
+    };
     let list: Vec<TitleInfo> = serde_json::from_value(serde_json::json!([
         { "id": "t1", "builtin": "president", "name": "President", "all_powers": true, "protected": true, "holders": 1, "holder": "Yacine Ouali", "on_board": true },
         { "id": "t2", "builtin": "vice_president", "name": "Vice president", "holders": 1, "holder": "Mahdi Haddad", "on_board": true },
@@ -407,7 +442,7 @@ pub fn TitlesPreview(state: String) -> impl IntoView {
     ]))
     .unwrap();
     let (which, save) = match state.as_str() {
-        "new" | "noname" => (NEW, SaveState::Idle),
+        "new" | "noname" | "manynew" => (NEW, SaveState::Idle),
         "saving" => ("t4", SaveState::Saving),
         "saved" => ("t4", SaveState::Saved(6)),
         "failed" => ("t4", SaveState::Failed("D-500".into())),

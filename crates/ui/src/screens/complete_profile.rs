@@ -22,8 +22,8 @@ use serde_json::{Map, Value, json};
 
 use crate::app::Ui;
 use crate::controls::{
-    Button, ButtonKind, Checkbox, ChoiceGroup, ChoiceOption, Select, SelectOption, TextArea,
-    TextField,
+    Button, ButtonKind, Checkbox, ChoiceGroup, ChoiceOption, DateField, Select, SelectOption,
+    TextArea, TextField,
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
@@ -627,7 +627,7 @@ pub(crate) fn question_view(
                         <TextField label=label value=value helper=helper error=error locks=locks inputmode="numeric" />
                     }.into_any(),
                     QuestionKind::Date => view! {
-                        <TextField label=label value=value helper=helper error=error locks=locks kind="date" />
+                        <DateField label=label value=value helper=helper error=error locks=locks required=required />
                     }.into_any(),
                     QuestionKind::Username => view! {
                         <TextField label=label value=value helper=helper error=error locks=locks autocomplete="username" />

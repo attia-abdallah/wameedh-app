@@ -3,6 +3,7 @@
 //! every variant in Figma is a state here, styled in `styles/controls.css`.
 
 mod button;
+mod calendar;
 mod checkbox;
 mod choice;
 mod code_field;
@@ -32,6 +33,7 @@ mod trace;
 mod upload_row;
 
 pub use button::{Button, ButtonKind};
+pub use calendar::{Calendar, DateField, DaySheet};
 pub use checkbox::Checkbox;
 pub use choice::{ChoiceGroup, ChoiceOption};
 pub use code_field::{CODE_LENGTH, CodeField};

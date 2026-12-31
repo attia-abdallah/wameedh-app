@@ -319,7 +319,9 @@ const PAGE = `(() => { const A = ${JSON.stringify(ANSWERS)}; const at = new Date
   // A link out of the app (the club's website) isn't followed: the test opens nothing of anyone's.
   window.addEventListener('click', (e) => { const l = e.target.closest?.('a[href]'); if (l && l.origin !== location.origin) { e.preventDefault(); __asked.push('LINK ' + l.href); } }, true);
   window.__things = () => [...document.querySelectorAll('#app button, #app a, #app input, #app select, #app textarea, #app summary, #app [role=button], #app [role=tab], #app [role=option], #app [role=menuitem], #app [tabindex="0"]')]
-    .filter((e) => { const b = e.getBoundingClientRect(); return b.width && b.height && !e.disabled && getComputedStyle(e).visibility !== 'hidden' && !(e.type === 'file'); });
+    .filter((e) => { const b = e.getBoundingClientRect(); return b.width && b.height && !e.disabled && getComputedStyle(e).visibility !== 'hidden' && !(e.type === 'file')
+      // Of a calendar's hundred years, the first, the chosen one and the next are enough.
+      && !(e.matches('.dt-year:not(.dt-day-on)') && e.previousElementSibling && !e.previousElementSibling.matches('.dt-day-on')); });
   window.__press = (k) => { const e = __things()[k]; if (!e) return false; const t = e.tagName;
     if ((t === 'INPUT' && !['checkbox', 'radio', 'button'].includes(e.type)) || t === 'TEXTAREA') { e.focus(); const p = t === 'INPUT' ? HTMLInputElement : HTMLTextAreaElement;
       Object.getOwnPropertyDescriptor(p.prototype, 'value').set.call(e, e.type === 'date' ? '2026-12-20' : e.type === 'time' ? '15:30' : e.type === 'number' ? '12' : 'amina');
@@ -449,7 +451,7 @@ async function browser(k, tries = 3) {
     const now = await ask(`({ html: document.querySelector('#app')?.outerHTML, at: location.pathname, asked: __asked, unknown: __unknown, arrows: __things().flatMap((e, i) => e.matches('.row-button:not([aria-current])') && e.lastElementChild?.matches('svg.icon-flip') ? [i] : []), things: __things().map((e) => (e.getAttribute('aria-label') || e.innerText || e.type || '').trim().slice(0, 40)) })`) ?? {};
     // A page of two columns stays as high as the window, each column scrolling by itself:
     // tried with something long in it.
-    if (!phone && !earlier && !presses.length) now.grows = await ask(`[...document.querySelectorAll('.ls-split, .md')].some((e) => { const f = document.createElement('div'); f.style.cssText = 'flex:none;height:3000px'; e.lastElementChild?.append(f); const tall = e.getBoundingClientRect().height > innerHeight + 1; f.remove(); return tall; })`);
+    if (!phone && !earlier && !presses.length) now.grows = await ask(`[...document.querySelectorAll('.ls-split, .md, .titles')].some((e) => { const f = document.createElement('div'); f.style.cssText = 'flex:none;height:3000px'; e.lastElementChild?.append(f); const tall = e.getBoundingClientRect().height > innerHeight + 1; f.remove(); return tall; })`);
     now.blank = await ask('__blank()');
     if (!presses.length && !earlier) now.hold = await ask('__hold()');
     // A side panel that a press opened has a button to close it, and a click on empty space beside

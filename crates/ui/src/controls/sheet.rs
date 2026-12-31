@@ -59,6 +59,9 @@ pub fn Sheet(
     /// A dialog taller than a confirm, centred in the window on PC (P0.44 724:159240).
     #[prop(optional)]
     tall: bool,
+    /// What the title is made of when it isn't only words (P1.16's month and year to press).
+    #[prop(optional)]
+    title_view: Option<ViewFn>,
     /// Beside the title, at its end (P1.16's previous and next month).
     #[prop(optional)]
     title_end: Option<ViewFn>,
@@ -179,15 +182,20 @@ pub fn Sheet(
         >
             <div class="sheet-grabber" aria-hidden="true"></div>
             <div class="sheet-content">
-                {match title_end {
+                {
+                let said = match title_view {
+                    Some(v) => v.run(),
+                    None => view! { {title} }.into_any(),
+                };
+                match title_end {
                     Some(end) => view! {
                         <div class="sheet-head">
-                            <h2 id="sheet-title" class="t-title">{title}</h2>
+                            <h2 id="sheet-title" class="t-title">{said}</h2>
                             {end.run()}
                         </div>
                     }
                     .into_any(),
-                    None => view! { <h2 id="sheet-title" class="t-title">{title}</h2> }.into_any(),
+                    None => view! { <h2 id="sheet-title" class="t-title">{said}</h2> }.into_any(),
                 }}
                 {body.map(|b| view! { <p class="t-body">{b}</p> })}
                 {children.map(|c| c())}

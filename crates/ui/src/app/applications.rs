@@ -96,6 +96,15 @@ pub fn start(
         now
     });
 
+    // Back from Results to send: who was told meanwhile.
+    Effect::new(move |was: Option<bool>| {
+        let now = results.open.with(Option::is_some);
+        if was == Some(true) && !now {
+            load();
+        }
+        now
+    });
+
     // Accept, waiting list or decline: for all of them, or for nobody.
     let on_decide = Callback::new(move |d: Decide| {
         let Some(w) = open.get_untracked() else {
@@ -227,6 +236,7 @@ pub fn start(
                 .write_to
                 .run((workshop, ticked.map(|p| p.person).collect()));
         }),
+        on_results: Callback::new(move |_| results.open_for.run(open.get_untracked())),
         on_back: Callback::new(move |_| open_for.run(None)),
     };
     let screen = Screen::new(move |phone| {
