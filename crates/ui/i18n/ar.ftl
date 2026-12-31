@@ -519,8 +519,10 @@ titles-line-workshop = { $n ->
     [few] { $n } أشخاص
    *[other] { $n } شخصًا
 }، لكل ورشة
-titles-name = الاسم
-titles-name-needed = أعطِ اللقب اسمًا
+titles-name = الاسم (بالإنجليزية)
+titles-name-fr = الاسم (بالفرنسية)
+titles-name-ar = الاسم (بالعربية)
+titles-name-needed = اكتب الاسم بالإنجليزية على الأقل
 titles-on-board = يظهر في المكتب
 titles-powers-lead = الصلاحيات التي تأتي مع هذا اللقب. يملكها كل من يحمله، وتذهب حين يُسحب اللقب.
 titles-save = حفظ

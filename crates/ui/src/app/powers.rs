@@ -3,7 +3,7 @@
 use super::people;
 use super::{Nav, Screen};
 use crate::screens::grant_right::{GrantRight, GrantState};
-use crate::screens::people::PeopleState;
+use crate::screens::people::{PeopleState, read_title_names};
 use crate::screens::powers_list::{PowersList, PowersState};
 use crate::screens::titles::{SaveState as TitleSaveState, TitleSave, Titles, TitlesState};
 use leptos::prelude::*;
@@ -62,6 +62,15 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
     let titles_state = RwSignal::new(TitlesState::Loading);
     let title_open = RwSignal::new(None::<String>);
     let title_save = RwSignal::new(TitleSaveState::Idle);
+    // What titles are called in the reader's language: read once somebody is signed in.
+    let who = Memo::new(move |_| account.session.with(Option::is_some));
+    Effect::new(move |_| {
+        if who.get()
+            && let Ok((supa, s)) = account.server()
+        {
+            leptos::task::spawn_local(async move { read_title_names(&supa, &s).await });
+        }
+    });
     let load_titles = move || {
         leptos::task::spawn_local(async move {
             let Ok((supa, s)) = account.server() else {
@@ -92,10 +101,18 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
                 return;
             };
             match supa
-                .save_title(&s, r.id.as_deref(), &r.name, r.on_board, &r.powers)
+                .save_title(
+                    &s,
+                    r.id.as_deref(),
+                    &r.name,
+                    [&r.others[0], &r.others[1]],
+                    r.on_board,
+                    &r.powers,
+                )
                 .await
             {
                 Ok((id, n)) => {
+                    read_title_names(&supa, &s).await;
                     title_open.set(Some(id));
                     load_titles();
                     title_save.set(TitleSaveState::Saved(n));

@@ -45,7 +45,25 @@ pub enum CardState {
     Failed,
 }
 
-pub use wameedh_words::note::title_name;
+thread_local! {
+    /// Moves when the titles' French and Arabic names are read, so what shows one is drawn again.
+    static TITLES_NAMED: ArcRwSignal<u32> = ArcRwSignal::new(0);
+}
+
+/// A title in the reader's language (`wameedh_words::note::title_name`).
+pub fn title_name(lang: Lang, builtin: Option<&str>, name: &str) -> String {
+    let _ = TITLES_NAMED.with(|n| n.try_get());
+    wameedh_words::note::title_name(lang, builtin, name)
+}
+
+/// Reads what the club's titles are called in French and in Arabic. Without an answer their
+/// English names show.
+pub async fn read_title_names(supa: &wameedh_supa::Supa, session: &wameedh_supa::Session) {
+    if let Ok(names) = supa.title_names(session).await {
+        wameedh_words::note::keep_title_names(names);
+        TITLES_NAMED.with(|n| n.update(|n| *n += 1));
+    }
+}
 
 /// Anything the app comes with and an admin can rename, in the person's language.
 pub(crate) fn builtin_name(lang: Lang, kind: &str, builtin: Option<&str>, name: &str) -> String {

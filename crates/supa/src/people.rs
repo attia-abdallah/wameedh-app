@@ -881,6 +881,25 @@ impl Supa {
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
     }
 
+    /// What titles are called in French and in Arabic, by their English name; only those that
+    /// have one.
+    pub async fn title_names(
+        &self,
+        session: &Session,
+    ) -> Result<BTreeMap<String, [Option<String>; 2]>, ErrorCode> {
+        #[derive(Deserialize)]
+        struct Named {
+            name: String,
+            name_fr: Option<String>,
+            name_ar: Option<String>,
+        }
+        let path =
+            "titles?select=name,name_fr,name_ar&or=(name_fr.not.is.null,name_ar.not.is.null)";
+        let rows: Vec<Named> = self.select(session, path).await?;
+        let named = |r: Named| (r.name, [r.name_fr, r.name_ar]);
+        Ok(rows.into_iter().map(named).collect())
+    }
+
     /// P0.34: create (`id` None) or change a title with its powers; returns its id and
     /// how many hold it.
     pub async fn save_title(
@@ -888,6 +907,7 @@ impl Supa {
         session: &Session,
         id: Option<&str>,
         name: &str,
+        [fr, ar]: [&str; 2],
         on_board: bool,
         powers: &[GivenPower],
     ) -> Result<(String, u32), ErrorCode> {
@@ -895,7 +915,7 @@ impl Supa {
             .rpc(
                 session,
                 "save_title",
-                json!({ "id": id, "name": name, "on_board": on_board, "powers": powers }),
+                json!({ "id": id, "name": name, "fr": fr, "ar": ar, "on_board": on_board, "powers": powers }),
             )
             .await?;
         let id = v["id"].as_str().ok_or(ErrorCode::D500)?.to_string();

@@ -81,6 +81,7 @@ const ANSWERS = {
   power_groups: [{ key: 'workshops', sort: 10, name: name('Workshops') }],
   powers: [{ key: 'workshops', sort: 10, per_event: true, grp: 'workshops', name: name('Workshops') }],
   powers_list: [], grant_right_list: [], audit_entries: [{ id: 9, at: '2026-12-06 18:00', kind: 'certificate_confirmed', by: 'Nour Hamidi', count: 23, place: w.name }, { id: 8, at: '2026-12-05 16:12', kind: 'marked_present', by: 'Nour Hamidi', person: 'Sara Meziane', place: w.name, session: 2, was: 'absent', now: 'present' }], past_boards: [{ start_year: 2025, people: [] }], past_year: [], no_posts_list: [],
+  titles: [{ name: "Robotics lead", name_fr: "Responsable robotique", name_ar: null }],
   titles_overview: [{ id: 't1', name: 'President', builtin: 'president', on_board: true, all_powers: true, protected: true, holders: 1, holder: 'Amina Belkacem' }, { id: 't2', name: 'Robotics lead', holders: 0, powers: [{ key: 'workshops', view: true, edit: true }] }],
   titles_to_give: [{ id: 't2', name: 'Robotics lead', allowed: true, powers: [] }],
   profile_questions: [{ id: 'q1', key: 'phone', kind: 'phone', label: name('Phone'), required: true, locks: false }, { id: 'q2', key: 'level', kind: 'dropdown', label: name('Level'), options: [{ value: 'L3', ...name('L3') }], required: true, locks: true },

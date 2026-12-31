@@ -501,8 +501,10 @@ titles-line-workshop = { $n ->
     [one] 1 person
    *[other] { $n } people
 }, per workshop
-titles-name = Name
-titles-name-needed = Give the title a name
+titles-name = Name (English)
+titles-name-fr = Name (French)
+titles-name-ar = Name (Arabic)
+titles-name-needed = Write the name in English at least
 titles-on-board = Shown on the board
 titles-powers-lead = Powers that come with this title. Everyone holding it has them; they go when the title is taken away.
 titles-save = Save

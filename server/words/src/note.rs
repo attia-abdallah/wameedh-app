@@ -1,6 +1,9 @@
 //! A note of the Inbox (P2.14) as the database hands it over, and what it says in the
 //! reader's language: the same words in Inbox and in the notification on a phone (P2.15).
 
+use std::collections::BTreeMap;
+use std::sync::RwLock;
+
 use fluent_bundle::FluentArgs;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -531,8 +534,30 @@ pub fn comma(lang: Lang) -> &'static str {
     if lang == Lang::Ar { "، " } else { ", " }
 }
 
-/// A builtin title in the reader's language; a custom one as the admin wrote it.
+/// The names the app admin gave titles in French and Arabic, by their English name (unique).
+static TITLE_NAMES: RwLock<BTreeMap<String, [Option<String>; 2]>> = RwLock::new(BTreeMap::new());
+
+/// Keeps what the club's titles are called in French and in Arabic.
+pub fn keep_title_names(names: BTreeMap<String, [Option<String>; 2]>) {
+    if let Ok(mut kept) = TITLE_NAMES.write() {
+        *kept = names;
+    }
+}
+
+/// A title in the reader's language: as the admin wrote it there, else the app's own word for a
+/// builtin one, else its English name.
 pub fn title_name(lang: Lang, builtin: Option<&str>, name: &str) -> String {
+    let own = TITLE_NAMES.read().ok().and_then(|kept| {
+        let [fr, ar] = kept.get(name)?;
+        match lang {
+            Lang::Fr => fr.clone(),
+            Lang::Ar => ar.clone(),
+            Lang::En => None,
+        }
+    });
+    if let Some(own) = own {
+        return own;
+    }
     builtin_name(|l, key| t(l, key, None), lang, "title", builtin, name)
 }
 

@@ -35,7 +35,10 @@ pub enum SaveState {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TitleSave {
     pub id: Option<String>,
+    /// In English.
     pub name: String,
+    /// In French and in Arabic; empty: none.
+    pub others: [String; 2],
     pub on_board: bool,
     pub powers: Vec<GivenPower>,
 }
@@ -80,7 +83,20 @@ fn TitleEditor(
         .as_ref()
         .map(|ti| title_name(lang, ti.builtin.as_deref(), &ti.name))
         .unwrap_or_default();
-    let name = RwSignal::new(shown.clone());
+    // Each language's own box: what a built-in title is called there stands in it.
+    let named = |to: Lang| {
+        title.as_ref().map_or_else(String::new, |ti| {
+            let word = title_name(to, ti.builtin.as_deref(), &ti.name);
+            // The English name standing in for a missing one isn't one.
+            let missing = to != Lang::En && word == ti.name && ti.builtin.is_none();
+            if missing { String::new() } else { word }
+        })
+    };
+    let [english, french, arabic] = [Lang::En, Lang::Fr, Lang::Ar].map(named);
+    let name = RwSignal::new(english.clone());
+    let in_french = RwSignal::new(french.clone());
+    let in_arabic = RwSignal::new(arabic.clone());
+    let own_words = title.as_ref().is_some_and(|ti| ti.builtin.is_some());
     let on_board = RwSignal::new(title.as_ref().is_some_and(|ti| ti.on_board));
     let name_error = RwSignal::new(None::<String>);
     let every = title.as_ref().is_some_and(|ti| ti.all_powers);
@@ -147,11 +163,18 @@ fn TitleEditor(
             return;
         }
         name_error.set(None);
-        let sent = if !shown.is_empty() && typed == shown {
-            stored.clone()
-        } else {
-            typed
+        let same = !english.is_empty() && typed == english;
+        let other = |typed: RwSignal<String>, was: &str| {
+            let typed = typed.get_untracked().trim().to_string();
+            // The app's own word for a built-in title isn't kept as if somebody wrote it.
+            if own_words && same && typed == was {
+                String::new()
+            } else {
+                typed
+            }
         };
+        let others = [other(in_french, &french), other(in_arabic, &arabic)];
+        let sent = if same { stored.clone() } else { typed };
         let powers = ticks.with_value(|list| {
             list.iter()
                 .filter(|(_, _, v, e)| v.get_untracked() || e.get_untracked())
@@ -165,6 +188,7 @@ fn TitleEditor(
         on_save.run(TitleSave {
             id: id2.clone(),
             name: sent,
+            others,
             on_board: on_board.get_untracked(),
             powers,
         });
@@ -227,7 +251,7 @@ fn TitleEditor(
     };
 
     let delete_title = {
-        let shown = name.get_untracked();
+        let shown = shown.clone();
         move || {
             let mut a = FluentArgs::new();
             a.set("title", shown.clone());
@@ -262,7 +286,9 @@ fn TitleEditor(
             <div class="titles-scroll">
             <h2 class="t-large-title titles-editor-title" node_ref=top>{heading}</h2>
             {banner}
-            <TextField label=tr("titles-name") value=name error=Signal::derive(move || name_error.get()) autocomplete="off" />
+            <div class="qe-ltr"><TextField label=tr("titles-name") value=name error=Signal::derive(move || name_error.get()) autocomplete="off" /></div>
+            <div class="qe-ltr"><TextField label=tr("titles-name-fr") value=in_french autocomplete="off" /></div>
+            <div class="qe-ar"><TextField label=tr("titles-name-ar") value=in_arabic autocomplete="off" /></div>
             <ListCard>
                 <ListRow title=tr("titles-on-board") end=RowEnd::Switch(on_board) />
             </ListCard>

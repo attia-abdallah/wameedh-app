@@ -498,8 +498,10 @@ titles-line-workshop = { $n ->
     [one] 1 personne
    *[other] { $n } personnes
 }, par atelier
-titles-name = Nom
-titles-name-needed = Donne un nom au titre
+titles-name = Nom (anglais)
+titles-name-fr = Nom (français)
+titles-name-ar = Nom (arabe)
+titles-name-needed = Écris au moins le nom en anglais
 titles-on-board = Affiché dans le bureau
 titles-powers-lead = Les pouvoirs qui viennent avec ce titre. Tous ceux qui l’ont les ont ; ils partent quand le titre est retiré.
 titles-save = Enregistrer
