@@ -129,7 +129,7 @@ Everything you said while something else was being built. The long version of ea
 | Open applications to join the club | 24 Dec | proposed for phase 8 |
 | A media folder for an event, with its date | 24 Dec | after the plan |
 | Anything with a date shows in the admins’ timetable | 24 Dec | after the plan |
-| A new title’s name in the three languages | 24 Dec | after the plan |
+| A new title’s name in the three languages | 24 Dec | built 31 Dec: block 20 of "To try" |
 | Clicking a suggested name picks the person | 22 Dec | live since 31 Dec: block 17 of "To try" |
 | "Doesn’t want to appear in posts": the person sees it too | 21 Dec | after the plan |
 | An event planned ahead, "Details soon" | 17 Dec | after the plan, you skipped it for now |
@@ -392,6 +392,12 @@ Not like the drawing, tell me if you mind: a batch is the year of the student ID
 49. Press a name in these too: Who's free, a badge's holders, Inactive members, a ticket's conversation, a borrower's page (Loans), a certificate opened in Manage or in a workshop, somebody's feedback, somebody of a mentor's team, and Attendance when you can only read it. Each time Back brings you where you were.
 50. A borrower or a certificate **without an account** stays plain text: there is nothing to open. What you see follows your powers: with People you get the person's page, without it their public profile.
 **Not yet:** Activity, the audit log, Who's coming, meetings, the workshop's team and groups. **My choice:** in a list where a click already does something, the row keeps doing it.
+
+**20. A title's name in the three languages** (your idea of 24 Dec)
+51. People, Titles, New title: it asks for the name in English, French and Arabic. Only English is needed. Save, then change the app's language in Settings: the title shows in that language everywhere (Titles, a person's page, the boards, the audience rules).
+52. Open a title you made before: its French and Arabic boxes are empty, and it shows its English name until you fill them. Empty one again and the English name is back.
+53. Open Media team: the three boxes already have the app's own words. Change only one: the other two stay as they are.
+**Not yet:** a notification or an email about a title says its English name. Making a custom title while giving one is its own idea in the table.
 
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.
