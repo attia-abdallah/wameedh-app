@@ -35,7 +35,7 @@ pub fn file_of(f: &AdminField) -> Option<TaskFile> {
 pub fn FillFieldSheet(
     open: RwSignal<bool>,
     #[prop(into)] field: Signal<Option<AdminField>>,
-    /// The person's full name.
+    /// The person's full name; empty when it is the reader's own.
     #[prop(into)]
     name: Signal<String>,
     #[prop(into)] busy: Signal<bool>,
@@ -124,14 +124,17 @@ pub fn FillFieldSheet(
     let title = Signal::derive(move || {
         let lang = ui.lang.get();
         let mut a = FluentArgs::new();
-        a.set(
-            "field",
-            field.with(|f| {
-                f.as_ref()
-                    .map(|f| f.label.get(lang.tag()).to_string())
-                    .unwrap_or_default()
-            }),
-        );
+        let label = field.with(|f| {
+            f.as_ref()
+                .map(|f| f.label.get(lang.tag()).to_string())
+                .unwrap_or_default()
+        });
+        // Their own, from Edit profile: "Change Gender".
+        if name.with(String::is_empty) {
+            a.set("what", label);
+            return t(lang, "edit-change-title", Some(&a));
+        }
+        a.set("field", label);
         a.set("name", name.get());
         t(lang, "fill-title", Some(&a))
     });

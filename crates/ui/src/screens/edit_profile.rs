@@ -18,6 +18,7 @@ use crate::app::Ui;
 use crate::controls::{Button, ButtonKind, IconButton, Sheet, Switch, TextField};
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
+use crate::screens::club_fields::{ClubFieldSheet, ClubFields, FromTheClub};
 use crate::screens::complete_profile::{Field, Photo, link, local_phone, photo_row, question_view};
 use fluent_bundle::FluentArgs;
 
@@ -226,6 +227,9 @@ pub fn EditProfile(
     on_back: Callback<()>,
     on_link_github: Callback<()>,
     #[prop(optional)] on_photo: Option<Callback<web_sys::File>>,
+    /// The fields admins fill in that the person sees.
+    #[prop(optional)]
+    club: Option<ClubFields>,
     /// Debug addresses: open the sheet for a kind with this typed (LinkedIn is checked,
     /// to show its error; Instagram starts public, as in Figma).
     #[prop(optional)]
@@ -562,11 +566,13 @@ pub fn EditProfile(
                         <div class="contact-rows">{rows}</div>
                     </section>
                     {questions}
+                    {club.map(|club| view! { <FromTheClub club=club offline=offline /> })}
                     <div class="edit-save">
                         <Button label=tr("edit-save") busy=busy disabled=Signal::derive(move || !can_save.get()) submit=true />
                     </div>
                 </div>
             </form>
+            {club.map(|club| view! { <ClubFieldSheet club=club /> })}
             <Sheet open=sheet_open title=sheet_title form=true
                 actions=Box::new(move || view! {
                     <Button label=tr("edit-cancel") kind=ButtonKind::Quiet on_click=Callback::new(move |_| sheet_open.set(false)) />

@@ -305,12 +305,24 @@ pub fn edit_profile(ui: Ui, state: String) -> AnyView {
     let section = RwSignal::new("me");
     let nothing = Callback::new(|_| ());
     let form = StoredValue::new(form);
+    let of_club = state.starts_with("club");
+    let club = crate::screens::club_fields::sample(of_club, &state);
+    if of_club {
+        set_timeout(
+            || {
+                if let Ok(Some(el)) = document().query_selector(".contact-note") {
+                    el.scroll_into_view_with_bool(false);
+                }
+            },
+            std::time::Duration::from_millis(100),
+        );
+    }
     let screen = move || {
         let form = form.get_value();
         view! {
             <EditProfile form=form photo=photo state=edit_state linked=linked offline=offline
                 on_save=Callback::new(move |_| edit_state.set(EditState::Saved)) on_back=nothing
-                on_link_github=nothing sample_sheet=sheet.unwrap_or(("", "")) />
+                on_link_github=nothing club=club sample_sheet=sheet.unwrap_or(("", "")) />
         }
     };
     view! {
@@ -420,6 +432,27 @@ pub fn delete_account(state: String) -> AnyView {
         <main id="app">
             <Show when=move || pc.get() fallback=move || view! { <div class="delete-phone">{screen}</div> }>
                 <PcShell expanded=sidebar tools=Vec::new() selected=section>{screen}</PcShell>
+            </Show>
+        </main>
+    }
+    .into_any()
+}
+
+/// `#lg-`
+pub fn link_github(state: String) -> AnyView {
+    use crate::screens::link_github::LinkGithubPreview;
+    let pc = use_pc();
+    let sidebar = use_sidebar();
+    let section = RwSignal::new("settings");
+    let state = StoredValue::new(state);
+    view! {
+        <main id="app">
+            <Show when=move || pc.get() fallback=move || view! {
+                <div class="settings-phone"><LinkGithubPreview state=state.get_value() phone=true /></div>
+            }>
+                <PcShell expanded=sidebar tools=Vec::new() selected=section>
+                    <LinkGithubPreview state=state.get_value() phone=false />
+                </PcShell>
             </Show>
         </main>
     }

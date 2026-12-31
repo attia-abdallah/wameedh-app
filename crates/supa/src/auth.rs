@@ -26,6 +26,46 @@ pub struct User {
     pub email: Option<String>,
 }
 
+/// The GitHub account linked to somebody's (P2.20).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LinkedGithub {
+    /// What unlinking asks for.
+    pub identity: String,
+    pub login: String,
+    /// The day it was linked, "2026-12-08".
+    pub since: Option<String>,
+}
+
+impl AuthError {
+    /// What the app says it was; without an answer, D-503.
+    pub fn code(&self) -> String {
+        match self {
+            AuthError::Coded(c) => c.as_str().into(),
+            _ => ErrorCode::D503.as_str().into(),
+        }
+    }
+}
+
+fn github_of(user: &serde_json::Value) -> Option<LinkedGithub> {
+    let i = user
+        .get("identities")?
+        .as_array()?
+        .iter()
+        .find(|i| i["provider"] == "github")?;
+    let data = &i["identity_data"];
+    Some(LinkedGithub {
+        identity: i["identity_id"].as_str()?.into(),
+        login: data["user_name"]
+            .as_str()
+            .or_else(|| data["preferred_username"].as_str())?
+            .into(),
+        since: i["created_at"]
+            .as_str()
+            .and_then(|d| d.get(..10))
+            .map(Into::into),
+    })
+}
+
 #[derive(Debug, thiserror::Error)]
 pub enum AuthError {
     /// Wrong email or password, or a wrong or expired code. The screen says which
@@ -322,6 +362,33 @@ impl<'a> Auth<'a> {
         Ok(res.json::<Link>().await?.url)
     }
 
+    /// P2.20: the GitHub account linked to theirs, if any.
+    pub async fn linked_github(
+        &self,
+        session: &Session,
+    ) -> Result<Option<LinkedGithub>, AuthError> {
+        let res = self
+            .http
+            .get(self.url("user"))
+            .header("apikey", &self.config.anon_key)
+            .bearer_auth(&session.access_token)
+            .send()
+            .await?;
+        Ok(github_of(&check(res).await?.json().await?))
+    }
+
+    /// P2.20 Unlink. The account's own email stays its way in.
+    pub async fn unlink_identity(&self, session: &Session, id: &str) -> Result<(), AuthError> {
+        let res = self
+            .http
+            .delete(self.url(&format!("user/identities/{id}")))
+            .header("apikey", &self.config.anon_key)
+            .bearer_auth(&session.access_token)
+            .send()
+            .await?;
+        check(res).await.map(|_| ())
+    }
+
     pub async fn sign_out_others(&self, session: &Session) -> Result<(), AuthError> {
         self.post(
             "logout?scope=others",
@@ -404,6 +471,14 @@ mod tests {
     fn tells_a_taken_email_from_a_new_account() {
         let read = |s: &str| sign_up_answer(&serde_json::from_str(s).unwrap());
         assert_eq!(read(r#"{"id":"x","identities":[]}"#), SignUp::Taken);
+        let user = json!({ "identities": [
+            { "identity_id": "e", "provider": "email", "identity_data": {} },
+            { "identity_id": "g", "provider": "github", "created_at": "2026-12-08T09:00:00Z",
+              "identity_data": { "user_name": "rayan-b" } } ] });
+        let g = github_of(&user).unwrap();
+        assert_eq!((g.identity.as_str(), g.login.as_str()), ("g", "rayan-b"));
+        assert_eq!(g.since.as_deref(), Some("2026-12-08"));
+        assert_eq!(github_of(&json!({ "identities": [] })), None);
         assert_eq!(
             read(r#"{"id":"x","identities":[{"id":"y"}]}"#),
             SignUp::CodeSent

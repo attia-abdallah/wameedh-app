@@ -716,6 +716,12 @@ impl Supa {
         .map(|_| ())
     }
 
+    /// P0.19 From the club: the fields admins fill in that the person sees.
+    pub async fn my_club_fields(&self, session: &Session) -> Result<Vec<AdminField>, ErrorCode> {
+        let v = self.rpc(session, "my_club_fields", json!({})).await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D503)
+    }
+
     /// P0.40: the profile questions and the admin fields, in order (the app admin).
     pub async fn profile_lists(&self, session: &Session) -> Result<ProfileLists, ErrorCode> {
         let v = self
@@ -1098,7 +1104,7 @@ pub struct ProfileLists {
 }
 
 /// A field admins fill in (R58), with its answer for this person if any.
-#[derive(Debug, Clone, PartialEq, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Deserialize, serde::Serialize)]
 pub struct AdminField {
     pub key: String,
     /// short_text, choice, month or switch.
@@ -1125,6 +1131,9 @@ pub struct AdminField {
     /// `people` or `people_media`: who may change it.
     #[serde(default = "people_only")]
     pub changed_by: String,
+    /// The person changes it themselves, from Edit profile.
+    #[serde(default)]
+    pub changes: bool,
 }
 
 /// An internal note (R14).

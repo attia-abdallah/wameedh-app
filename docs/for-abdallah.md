@@ -27,6 +27,8 @@ Everything that waits for you, everything you asked for, and every decision take
 | Certificate numbers follow each other (W-2026-0142, then 0143): someone can go through them on the check page and read names and student IDs | kept, since you said the student ID isn't private. If you mind: a few random letters at the end of the number. Better decided before the first one is confirmed | |
 | Feedback: the answers show who wrote them ("By person", as drawn). Should members be told so on the form? | not said on the form, as in Figma | |
 | Feedback: someone skips. Asked again later? | no, never for that workshop | |
+| "Doesn't want to appear in posts": if you switch on "The person sees it" for that field, should they see it? You said on 9 Dec the person never sees it, and on 21 Dec that they'd get a note saying we do our best | never shown on their side, even with the switch on; the note stays in your ideas | |
+| Searching workshops: Figma has a Topic filter, but nothing in the editor gives a workshop a topic. Do you want one (Electronics, Programming, Robotics...)? | no Topic filter: the search already reads names, summaries and session titles | |
 | Inactive members: who can never be listed? | the board, the chairman, teachers and whoever has every power: those titles change with the handover, or nobody expects them to check in | |
 | Inactive members: does coming to a meeting count as being active? | no, only a check-in or a task done, as drawn | |
 | Attendance: what is late? | checked in more than 15 minutes after the session's start. Figma says "after 18:15", which fits only a session at 18:00 | |
@@ -345,6 +347,9 @@ Not like the drawing, tell me if you mind: a batch is the year of the student ID
 12. The easter egg you decided on 6 December: Me, Member card (on the PC the card is in Me), **hold the card half a second**. It turns over: the year you joined as the four bands of a resistor, in the real colour code. A tap turns it back. Drawn in Figma as P0.18, "held down, the back". Change what you like: the body is light blue because metal-film resistors are, and it's our blue.
 13. Logistics, Loans, open somebody whose loan is late: "Write a reminder" under it (it was hidden since before Inbox existed). The text is already written: what they have, since when it's due. Change it or just send. It lands in their Inbox, on their phone, or by email when they have no notifications. A team: everyone in it with an account.
 14. On a phone, Workshops, a day with nothing: "See past workshops" takes you to the ones that are over.
+15. Me, Edit profile, at the end: **From the club**. The fields you fill in about somebody that you let them see: gender and the month they joined, for now. To try the rest: Profile questions, Filled by admins, a field, switch on "The person sees it" and "The person can change it": it gets a Change button on their side. The switches were there since 14 Dec and did nothing. The reason you type when you fill one stays in the log; until now a clever member could have read it, and no more.
+16. Edit profile without a connection: it opens with what this phone last read (it used to throw you back to Me). Save waits for the connection.
+17. Settings, GitHub: it now has its own page: what linking is for, which account is linked and since when, and **Unlink**, which asks first. It works once step 4 below (GitHub linking) is done; until then Link GitHub answers "GitHub didn't answer, Error G-502". The list of your repositories comes with projects (phase 6).
 
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.
@@ -1263,7 +1268,7 @@ It is on "Who's coming" (P2.12), the page where organisers read the answers to a
 - **Not made now, kept here for later:**
   - **Telegram:** linking your account (P2.16), the club's groups filled by the bot (P2.21), and "also send on Telegram" in a message (P2.09). They need a bot that only you can create (BotFather, free). Until then nothing about Telegram shows in the app.
   - **Discord:** linking your account (P2.22), and the teams' channels (P6.15, P6.16). They need the club's server and a Discord app, which only you can create (free).
-  - **GitHub:** linking your account (P2.20). It is for projects with a repository, and projects are phase 6.
+  - **GitHub:** the page to link and unlink your account (P2.20) is built since 31 Dec; being added to your project's repository is phase 6.
 - **The Inbox (P2.14)** stays with phase 7. Phase 2 is built without it and connected once it is merged.
 - **The agents get another phase when they finish.** Phases 3 (Learning space), 4 (Certificates) and 8 (People) need phase 2; phase 6 (Club and projects) is the only one that doesn't, and it stays last (you, 24 Dec: "i rather have agents wait then work on phase 6"). **The main session builds Certificates (phase 4) beside phase 2 (you, 24 Dec, evening).** It starts with the certificate design (P4.01), which doesn’t rely on phase 2; the certificates themselves come once attendance is built, and what shows a workshop’s tasks (P4.08) once phase 3 is. The first agent to finish gets phase 3, then 8, each once what it needs is merged; until then it waits.
 

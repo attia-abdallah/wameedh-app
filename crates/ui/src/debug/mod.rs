@@ -130,7 +130,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#profile-", "full") {
         return Some(account::complete_profile(ui, account, state));
     }
-    // address: #edit-{full,saving,saved,error,offline,long,contact,instagram,linkedin,github,refused}[-ar|-fr][-day][-phone] | P0.19 Edit profile | Figma's sample profile in each state; contact, instagram, linkedin, github and refused open scrolled to Contact | lang day phone
+    // address: #edit-{full,saving,saved,error,offline,long,contact,instagram,linkedin,github,refused,club,clubchange,clubfailed}[-ar|-fr][-day][-phone] | P0.19 Edit profile | Figma's sample profile in each state; contact, instagram, linkedin, github and refused open scrolled to Contact | lang day phone
     if let Some(state) = asked.state("#edit-", "full") {
         return Some(account::edit_profile(ui, state));
     }
@@ -461,6 +461,10 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     // address: #grant-{full,add,take,error}[-ar|-fr][-day][-phone] | P0.35 Right to grant powers | Figma's abdallah and Mahdi Haddad (34:4502) | lang day phone
     if let Some(state) = asked.state("#grant-", "full") {
         return shown(view! { <crate::screens::grant_right::GrantRightPreview state=state /> });
+    }
+    // address: #lg-{notlinked,waiting,linked,unlink,used,cancelled,failed,loading,error,offline,notunlinked}[-ar|-fr][-day][-phone] | P2.20 Link GitHub | Figma's rayan-b (416:59649), without the repositories (phase 6) | lang day phone
+    if let Some(state) = asked.state("#lg-", "notlinked") {
+        return Some(account::link_github(state));
     }
     // address: #fonts-{full,pick,uploading,wrong,uploaded,applying,applied,all,reset,upload,uploadnone}[-ar|-fr][-day][-phone] | P0.44 Fonts | Noto Sans and Rubik uploaded (73:14296) | lang day phone
     if let Some(state) = asked.state("#fonts-", "full") {

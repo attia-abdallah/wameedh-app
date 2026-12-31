@@ -56,6 +56,9 @@ pub fn Settings(
     on_back: Callback<()>,
     on_terms: Callback<()>,
     on_github: Callback<()>,
+    /// The GitHub account linked, once there is one.
+    #[prop(optional, into)]
+    github: Signal<Option<String>>,
     on_sign_out: Callback<()>,
     /// The last row: P0.21 Delete account.
     on_delete: Callback<()>,
@@ -185,7 +188,13 @@ pub fn Settings(
                             <ListRow title=tr("settings-news") end=RowEnd::Switch(news) />
                             {link("telegram", tr("contact-telegram"), "settings-link", nothing)}
                             {link("discord", Signal::stored("Discord".to_string()), "settings-discord-join", nothing)}
-                            {link("github", tr("contact-github"), "settings-link", on_github)}
+                            <div class="settings-link">
+                                {brand_logo("github")}
+                                <ListRow title=tr("contact-github") on_click=on_github
+                                    end=RowEnd::Value(Signal::derive(move || {
+                                        github.get().unwrap_or_else(|| t(ui.lang.get(), "settings-link", None))
+                                    })) />
+                            </div>
                         </ListCard>
                     </Show>
                     <Show when=move || signed_in.get() && app_admin.get()>

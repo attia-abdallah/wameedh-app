@@ -29,6 +29,7 @@ mod finder;
 mod folders;
 mod form_pictures;
 mod free;
+mod github;
 mod given;
 mod groups;
 mod inactive;
@@ -308,6 +309,7 @@ pub fn AppShell(
     let people = people::start(nav);
     let club = club::start(nav, people);
     let settings = settings::start(nav);
+    let github = github::start(nav);
     let media = media::start(nav, workshops, people, settings);
     let my_pictures = my_pictures::start(nav, workshops, media);
     let results = results::start(nav);
@@ -387,6 +389,7 @@ pub fn AppShell(
         nav,
         workshops,
         settings,
+        github,
         account_pages::Mine {
             pictures: my_pictures,
             schedule,

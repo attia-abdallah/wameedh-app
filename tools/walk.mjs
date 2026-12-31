@@ -52,6 +52,7 @@ const ticket = { id: 'k1', title: 'Pictures for Roboko', status: 'todo', by: { i
   last: { id: 'e1', kind: 'reply', by: { id: 'u2', name: 'Amina Belkacem' }, body: 'No rush.', day: '2026-12-06', time: '10:12' } };
 const ANSWERS = {
   my_powers: { app_admin: true, asked: true, powers: {} },
+  my_club_fields: [{ key: 'gender', kind: 'short_text', label: { en: 'Gender' }, value: 'Female' }, { key: 'shirt', kind: 'short_text', label: { en: 'T-shirt size' }, value: 'M', changes: true }],
   my_card: { member: true, card: 'W-0142', since: '2025-10-01', titles: [{ name: 'Media team', builtin: 'media_team' }] },
   my_tickets: [{ workshop: 'w1', name: 'Embedded Systems', place: { group: { name: 'A', room: 'A103', instructors: ['Lina Kaci'] }, team: { n: 3, mentor: 'Yacine Boudiaf' } },
     sessions: [{ n: 1, day: '2027-02-08', starts: '14:00', room: 'A103' }] }], my_application: null, my_suspension: null, font_settings: { fonts: [], choices: [] },
@@ -337,9 +338,11 @@ const PAGE = `(() => { const A = ${JSON.stringify(ANSWERS)}; const at = new Date
     return !named.some((l) => { const b = l.getBoundingClientRect(); return b.width > 2 && b.height > 2 && l.innerText.trim(); }); }).map((e) => e.getAttribute('aria-label') || e.labels?.[0]?.textContent.trim() || e.type);
   // The member card turns over when it is held, not when it is tapped, and a tap turns it back.
   window.__hold = async () => { const card = document.querySelector('article.card .card-qr')?.closest('.card'); if (!card) return null;
-    const on = card.querySelector('.card-number') ?? card, b = on.getBoundingClientRect(), wait = (ms) => new Promise((r) => setTimeout(r, ms)), back = () => card.classList.contains('card-back');
-    const point = (type) => on.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0, pointerId: 1, clientX: b.x + 5, clientY: b.y + 5 }));
-    const press = async (ms) => { point('pointerdown'); await wait(ms); point('pointerup'); on.click(); await wait(60); return back(); };
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms)), back = () => card.classList.contains('card-back');
+    // What is under the finger now: turned over, the front and its number are gone from the page.
+    const point = (type) => { const on = card.querySelector('.card-number') ?? card, b = on.getBoundingClientRect();
+      on.dispatchEvent(new PointerEvent(type, { bubbles: true, button: 0, pointerId: 1, clientX: b.x + 5, clientY: b.y + 5 })); return on; };
+    const press = async (ms) => { point('pointerdown'); await wait(ms); point('pointerup').click(); await wait(60); return back(); };
     if (await press(80)) return 'a tap turned it over';
     if (!await press(700)) return 'holding it did nothing';
     if (await press(80)) return 'a tap did not turn it back';

@@ -1,5 +1,6 @@
 //! The reader's own account: Me, the profile, signing up and in, Settings, deleting it.
 
+use super::github;
 use super::meetings;
 use super::my_badges;
 use super::my_certificates;
@@ -11,7 +12,8 @@ use super::schedule;
 use super::settings;
 use super::tasks;
 use super::workshops;
-use super::{LINKING_KEY, Nav, Route, Screen};
+use super::{Nav, Route, Screen};
+use crate::screens::club_fields::ClubFields;
 use crate::screens::complete_profile::{
     self as profile, CompleteProfile, Field, Photo, Purpose, SaveState,
 };
@@ -23,7 +25,9 @@ use crate::screens::log_in::{self, LogIn, LoginOutcome, LoginState};
 use crate::screens::me::Me;
 use crate::screens::shell::{PcShell, TabId, is_web};
 use crate::screens::standing::Standing;
+use crate::screens::ticket_files::Files;
 use crate::screens::verify_email::{self, VerifyEmail, VerifyOutcome, VerifyState};
+use crate::shared::task_files;
 use leptos::prelude::*;
 
 /// What the other sections use of it.
@@ -53,6 +57,7 @@ pub fn start(
     nav: Nav,
     workshops: workshops::Section,
     settings: settings::Section,
+    github: github::Section,
     mine: Mine,
     push: push::Section,
 ) -> Section {
@@ -135,8 +140,63 @@ pub fn start(
     let linked = RwSignal::new(Linked::None);
     // The P0.12 code screen is checking a new email from Edit profile.
     let email_change = RwSignal::new(false);
+    // From the club: read beside the rest, so a slow or missing answer keeps nothing closed.
+    let files = Files::new();
+    task_files::sweep(account, files.loose);
+    let club = ClubFields {
+        list: RwSignal::new(Vec::new()),
+        key: RwSignal::new(None),
+        open: RwSignal::new(false),
+        busy: RwSignal::new(false),
+        failed: RwSignal::new(None),
+        files,
+        on_send: task_files::sender(account),
+        on_file: Callback::new(|_| ()),
+        on_save: Callback::new(|_| ()),
+    };
+    let read_club = async move || {
+        if let Ok((supa, s)) = account.server()
+            && let Some(got) = profile::kept_unless(&s, profile::CLUB_KEY, async {
+                supa.my_club_fields(&s).await.ok()
+            })
+            .await
+        {
+            club.list.set(got);
+        }
+    };
+    let club = ClubFields {
+        on_file: Callback::new(move |id: String| {
+            task_files::open(account, id, move |code| club.failed.set(Some(code)));
+        }),
+        on_save: Callback::new(move |(answer, why): (serde_json::Value, String)| {
+            let Some(key) = club.key.get_untracked() else {
+                return;
+            };
+            club.busy.set(true);
+            club.failed.set(None);
+            leptos::task::spawn_local(async move {
+                let got = match account.server() {
+                    Ok((supa, s)) => {
+                        supa.set_admin_answer(&s, &s.user.id, &key, &answer, &why)
+                            .await
+                    }
+                    Err(code) => Err(code),
+                };
+                match got {
+                    Ok(()) => read_club().await,
+                    Err(code) => club.failed.set(Some(code.as_str().into())),
+                }
+                club.busy.set(false);
+                club.open.set(false);
+            });
+        }),
+        ..club
+    };
     let open_edit = move || {
         edit_form.set(None);
+        club.list.set(Vec::new());
+        club.failed.set(None);
+        leptos::task::spawn_local(async move { read_club().await });
         photo.set(Photo::None);
         edit_state.set(EditState::Idle);
         route.set(Route::EditProfile);
@@ -223,61 +283,22 @@ pub fn start(
         }
     });
 
-    // GitHub: GitHub's page, then back here (Supabase identity linking).
-    let link_github = Callback::new(move |_| {
-        leptos::task::spawn_local(async move {
-            let Ok((supa, s)) = account.server() else {
-                return;
-            };
-            let loc = window().location();
-            let back = format!(
-                "{}{}",
-                loc.origin().unwrap_or_default(),
-                loc.pathname().unwrap_or_default()
-            );
-            match supa.auth().link_identity_url(&s, "github", &back).await {
-                Ok(url) => {
-                    if let Ok(Some(st)) = window().local_storage() {
-                        let _ = st.set_item(LINKING_KEY, "github");
-                    }
-                    let _ = loc.assign(&url);
-                }
-                Err(_) => linked.set(Linked::Refused("G-502".into())),
-            }
-        });
+    let link_github = Callback::new(move |_: ()| {
+        github.link.run((
+            "edit",
+            Callback::new(move |code| linked.set(Linked::Refused(code))),
+        ));
     });
-    // Back from GitHub: what it answered is in the address; it is cleared at once.
-    if let Ok(Some(st)) = window().local_storage()
-        && st.get_item(LINKING_KEY).ok().flatten().is_some()
-    {
-        let _ = st.remove_item(LINKING_KEY);
-        let loc = window().location();
-        let answer = format!(
-            "{}{}",
-            loc.search().unwrap_or_default(),
-            loc.hash().unwrap_or_default()
-        );
-        if let Ok(h) = window().history() {
-            let _ = h.replace_state_with_url(
-                &wasm_bindgen::JsValue::NULL,
-                "",
-                Some(&loc.pathname().unwrap_or_default()),
-            );
-        }
+    // Back from GitHub.
+    if let Some(said) = github.back_to_edit.get_value() {
         tab.set(TabId::Me);
         pc_section.set("me");
-        if answer.contains("error") {
-            linked.set(Linked::Refused(
-                if answer.contains("identity_already_exists") {
-                    "G-409"
-                } else {
-                    "G-502"
-                }
-                .into(),
-            ));
-            open_edit();
-        } else {
-            leptos::task::spawn_local(async move {
+        match said {
+            Err(code) => {
+                linked.set(Linked::Refused(code));
+                open_edit();
+            }
+            Ok(()) => leptos::task::spawn_local(async move {
                 let synced = match account.server() {
                     Ok((supa, s)) => supa.sync_github(&s).await.ok().flatten(),
                     _ => None,
@@ -287,7 +308,7 @@ pub fn start(
                     None => Linked::Refused("G-502".into()),
                 });
                 open_edit();
-            });
+            }),
         }
     }
 
@@ -633,13 +654,17 @@ pub fn start(
     };
     let settings_screen = move || {
         use crate::screens::settings::Settings;
+        if github.open.get() {
+            return github.screen.run(!pc.get());
+        }
         view! {
             <Settings switches=push.switches failed=push.failed signed_in=Signal::derive(move || account.signed_in()) offline=offline logged_out=Signal::derive(move || account.logging_out.with(Option::is_some)) on_undo=undo_log_out on_back=to_me on_terms=Callback::new(move |_| route.set(Route::Terms))
-                on_github=link_github on_sign_out=sign_out
+                on_github=github.open_github github=github.login on_sign_out=sign_out
                 on_delete=Callback::new(move |_| route.set(Route::DeleteAccount))
                 app_admin=Signal::derive(move || account.powers.with(|p| p.app_admin))
                 on_fonts=open_fonts />
         }
+        .into_any()
     };
     // From the code screen: sign-up goes back to Create an account, an email change to
     // Edit profile.
@@ -715,7 +740,7 @@ pub fn start(
                 Route::EditProfile => {
                     let screen = move || edit_form.get().map(|form| view! {
                         <EditProfile form=form photo=photo state=edit_state linked=linked offline=offline
-                            on_save=save_edit on_back=to_me on_link_github=link_github on_photo=send_photo />
+                            on_save=save_edit on_back=to_me on_link_github=link_github on_photo=send_photo club=club />
                     });
                     view! {
                         <Show when=move || pc.get() fallback=move || view! { <div class="edit-phone">{screen}</div> }>
@@ -739,7 +764,7 @@ pub fn start(
         account_screen: Callback::new(move |step| account_screen(step).into_any()),
         me: Callback::new(move |phone| me(phone).into_any()),
         open_edit: Callback::new(move |()| open_edit()),
-        settings_screen: Callback::new(move |()| settings_screen().into_any()),
+        settings_screen: Callback::new(move |()| settings_screen.into_any()),
         standing_done,
     }
 }

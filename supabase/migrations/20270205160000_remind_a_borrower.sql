@@ -1,7 +1,7 @@
 -- P9.07 "Write a reminder" (337:39140), hidden until the Inbox existed: whoever lends writes to
 -- the person who has a loan, or to everyone with an account in the group that has it. It is a
 -- note like P0.46's, so the server emails whoever gets no notification on a device (R93).
-create function public.loan_remind(loan uuid, title text, body jsonb)
+create function public.loan_remind(loan uuid, tone text, title text, body jsonb)
 returns jsonb
 language plpgsql
 volatile
@@ -15,7 +15,7 @@ declare
   sender text;
   n int;
 begin
-  if length(trim(coalesce(title, ''))) not between 1 and 160 or not app.valid_pieces(body) then
+  if tone is null or tone not in ('note', 'warning') or length(trim(coalesce(title, ''))) not between 1 and 160 or not app.valid_pieces(body) then
     raise exception 'Not a reminder' using errcode = '22023';
   end if;
   select x.* into b from public.borrowers x join public.loans l on l.borrower = x.id
@@ -27,7 +27,7 @@ begin
   select full_name into sender from public.profiles where id = me;
   insert into public.inbox_notes (person, kind, data)
   select p.id, 'message', jsonb_build_object(
-    'batch', batch, 'tone', 'note', 'title', trim(title), 'body', body,
+    'batch', batch, 'tone', tone, 'title', trim(title), 'body', body,
     'from', me, 'from_name', sender, 'by_email', true)
   from public.profiles p
   where p.closed_at is null
@@ -40,6 +40,6 @@ begin
   return jsonb_build_object('batch', batch, 'sent', n);
 end;
 $$;
-comment on function public.loan_remind(uuid, text, jsonb) is 'P9.07: a reminder into the Inbox of whoever has a loan.';
-revoke all on function public.loan_remind(uuid, text, jsonb) from public, anon;
-grant execute on function public.loan_remind(uuid, text, jsonb) to authenticated;
+comment on function public.loan_remind(uuid, text, text, jsonb) is 'P9.07: a reminder into the Inbox of whoever has a loan.';
+revoke all on function public.loan_remind(uuid, text, text, jsonb) from public, anon;
+grant execute on function public.loan_remind(uuid, text, text, jsonb) to authenticated;

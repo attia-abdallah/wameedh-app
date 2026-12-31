@@ -209,39 +209,51 @@ pub fn answer_rows(lang: Lang, p: &PersonPage) -> Vec<(String, String)> {
     rows
 }
 
-/// Filled by admins: (key, label, value); a switch's value is "true" or "false".
-fn admin_rows(lang: Lang, p: &PersonPage) -> Vec<(String, String, String)> {
+/// What a field admins fill in says, in the reader's words; a switch's is "true" or "false".
+pub fn field_value(lang: Lang, f: &wameedh_supa::people::AdminField) -> String {
     let tag = lang.tag();
+    let raw = match &f.value {
+        Some(serde_json::Value::String(s)) => s.clone(),
+        Some(other) => other.to_string(),
+        None => String::new(),
+    };
+    match f.kind.as_str() {
+        "choice" => f
+            .options
+            .iter()
+            .find(|o| o.value == raw)
+            .map(|o| o.words.get(tag).to_string())
+            .unwrap_or_default(),
+        "file" => crate::screens::fill_field::file_of(f)
+            .map(|f| f.name)
+            .unwrap_or_default(),
+        "month" => Day::parse(&format!("{raw}-01"))
+            .map(|d| d.month_year(lang))
+            .unwrap_or_default(),
+        // Several choices: their names, in the field's order.
+        "multi_choice" => {
+            let picked: Vec<String> = serde_json::from_str(&raw).unwrap_or_default();
+            f.options
+                .iter()
+                .filter(|o| picked.contains(&o.value))
+                .map(|o| o.words.get(tag).to_string())
+                .collect::<Vec<_>>()
+                .join(", ")
+        }
+        _ => raw,
+    }
+}
+
+/// Filled by admins: (key, label, value).
+fn admin_rows(lang: Lang, p: &PersonPage) -> Vec<(String, String, String)> {
     p.admin
         .iter()
         .map(|f| {
-            let raw = p.admin_value(&f.key).unwrap_or_default();
-            let value = match f.kind.as_str() {
-                "choice" => f
-                    .options
-                    .iter()
-                    .find(|o| o.value == raw)
-                    .map(|o| o.words.get(tag).to_string())
-                    .unwrap_or_default(),
-                "file" => crate::screens::fill_field::file_of(f)
-                    .map(|f| f.name)
-                    .unwrap_or_default(),
-                "month" => Day::parse(&format!("{raw}-01"))
-                    .map(|d| d.month_year(lang))
-                    .unwrap_or_default(),
-                // Several choices: their names, in the field's order.
-                "multi_choice" => {
-                    let picked: Vec<String> = serde_json::from_str(&raw).unwrap_or_default();
-                    f.options
-                        .iter()
-                        .filter(|o| picked.contains(&o.value))
-                        .map(|o| o.words.get(tag).to_string())
-                        .collect::<Vec<_>>()
-                        .join(", ")
-                }
-                _ => raw,
-            };
-            (f.key.clone(), f.label.get(tag).to_string(), value)
+            (
+                f.key.clone(),
+                f.label.get(lang.tag()).to_string(),
+                field_value(lang, f),
+            )
         })
         .collect()
 }

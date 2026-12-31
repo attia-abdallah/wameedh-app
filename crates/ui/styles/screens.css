@@ -360,6 +360,7 @@
 .contact-title { color: var(--ink); }
 .contact-value { color: var(--copy); overflow-wrap: anywhere; }
 .contact-row > .btn { flex: none; }
+.contact-note { margin: 0; color: var(--copy); }
 .sheet-switch { border-radius: var(--radius-card); }
 @media (min-width: 840px) {
   .edit-nav { display: none; }
@@ -1745,6 +1746,9 @@ button.dt-time .dt-time-input { white-space: nowrap; overflow: hidden; text-over
 .ul-used { flex: none; block-size: 4px; border-radius: 2px; background: var(--raised); overflow: hidden; }
 .ul-used > span { display: block; block-size: 100%; border-radius: 2px; background: var(--ink); }
 .ul-note { align-self: flex-start; }
+/* P2.20 Link GitHub: under the title, its line of help and its one button. */
+.lg-why { margin: 0; color: var(--copy); }
+.lg-do:not(.ul-bar) { align-self: flex-start; }
 .ul-part + .ul-part { border-block-start: 1px solid var(--hairline); }
 .ul-switch { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); padding: var(--space-12) var(--space-16); }
 .ul-size { display: grid; grid-template-columns: minmax(0, 1fr) 112px; align-items: start; gap: var(--space-12); margin: 0; padding: 0 var(--space-16) var(--space-16); border: 0; min-inline-size: 0; }

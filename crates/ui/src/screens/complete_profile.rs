@@ -809,6 +809,7 @@ pub async fn load(
 /// Forgotten at log out (`Account::forget`).
 pub const PROFILE_KEY: &str = "wameedh.profile";
 pub const CONTACTS_KEY: &str = "wameedh.contacts";
+pub const CLUB_KEY: &str = "wameedh.club-fields";
 
 /// What was read, kept on this device; what it kept when nothing can be read and the device
 /// has no connection.

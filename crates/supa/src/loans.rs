@@ -353,7 +353,7 @@ impl Supa {
         self.read_loans(
             session,
             "loan_remind",
-            json!({ "loan": loan, "title": draft.title, "body": draft.body }),
+            json!({ "loan": loan, "tone": draft.tone, "title": draft.title, "body": draft.body }),
         )
         .await
     }

@@ -26,8 +26,7 @@ select throws_ok($$insert into public.person_notes (person, body) values ('00000
   '42501', null, 'nor add one');
 select is((select count(*)::int from public.admin_answers where person = '00000000-0000-7000-8000-000000000242'), 0,
   'nor read what admins filled in about someone else');
-select is((select count(*)::int from public.admin_answers a join public.admin_fields f on f.id = a.field
-  where a.person = '00000000-0000-7000-8000-000000000243' and f.key = 'member_card'), 1,
+select is((select count(*)::int from jsonb_array_elements(public.my_club_fields()) f where f ->> 'key' = 'member_card' and f ? 'value'), 1,
   'a person sees their own member card number (person_sees)');
 update public.admin_answers set value = '"W-9999"' where person = '00000000-0000-7000-8000-000000000243';
 select isnt((select a.value #>> '{}' from public.admin_answers a join public.admin_fields f on f.id = a.field

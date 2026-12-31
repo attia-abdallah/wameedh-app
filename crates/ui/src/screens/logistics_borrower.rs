@@ -14,8 +14,8 @@ use super::logistics_loans::{avatar, lent_by};
 use super::logistics_notice::{NoticeLine, Said};
 use super::logistics_photo::ItemPhoto;
 use super::logistics_words::{
-    back_by, borrower_line, by, capital, day, days_late, first, found_line, given_back, item_name,
-    of, out, sentences, since,
+    back_by, borrower_line, by, capital, day, days_late, first, found_line, given_back, inside,
+    item_name, of, out, sentences, since,
 };
 use crate::app::Ui;
 use crate::controls::{
@@ -391,7 +391,7 @@ fn ReceiptSheet(
 /// What a reminder says before anyone changes it.
 pub fn reminder_words(lang: Lang, loan: &Loan, today: &str) -> Draft {
     let mut a = FluentArgs::new();
-    a.set("items", out(lang, &loan.items));
+    a.set("items", inside(lang, out(lang, &loan.items)));
     let due = loan.back_by.as_deref();
     a.set("day", due.map(|d| day(lang, d, today)).unwrap_or_default());
     Draft {
@@ -728,6 +728,12 @@ mod tests {
             "items": [{ "item": "a", "name": "Ultrasonic sensor", "n": 2 }, { "item": "b", "name": "Arduino Uno", "n": 1 }]
         }))
         .unwrap();
+        // The Arabic list goes from the right, whatever its first name is written in.
+        assert!(
+            reminder_words(Lang::Ar, &loan, "2026-12-09").body[0]
+                .t
+                .contains('\u{200F}')
+        );
         let d = reminder_words(Lang::En, &loan, "2026-12-09");
         assert_eq!(d.title, "What the club lent you is due back");
         assert_eq!(
