@@ -65,6 +65,11 @@ Never end the turn only to wait: the rule is in `CLAUDE.md`, "How the work goes"
 - **A page of two columns on PC is `100dvh` high** (`.md`, `.lg`, `.ls-split`), never `100%`: the window has no fixed height, so a long column pushed the whole page down, the sidebar with it. The click test tries each with something long in it.
 - **A text never written shows its own name** ("hi-tab-check"). In a debug build that is an error in the console, and the click test fails.
 - **The Android app is made on GitHub only** (no Android tools on this PC). `cargo tauri android init` generates the project each time, then the `tools/android-*.py` change it: icons, camera, notifications (the Kotlin of `src-tauri/android`). Nothing is edited in `src-tauri/gen`. The job "Android app" of `ci.yml` builds it when `src-tauri`, those tools or a workflow changed; the page speaks to it through `native()` in `crates/ui/src/shared/push.rs`. A command of a plugin of ours is refused until it is named in `src-tauri/build.rs` and allowed in `src-tauri/capabilities`.
+- **Lint before pushing, never under a short time limit:** clippy stopped halfway says "could not compile", which looks like an error in the code (31 Dec).
+- **Words and code stay still while the app's tests build:** a file changed meanwhile gives errors nobody can explain.
+- **A test that runs on the PC can't ask the browser anything** (text widths, the canvas): what needs measuring comes in as a parameter.
+- **A debug address's state has no dash in its name:** `tools/addresses.py` cuts there.
+- **An arrow at the end of a row opens something; the row of what is already open is marked** (`selected`). The click test fails on an arrow that does nothing.
 
 ## Figma
 - File `3uarixcxdouE5SGY4vUOf7`. Pages: 7:80 components, 7:81 patterns, 7:84 P0, 7:85 P1, 7:86 P2, 7:87 P3, 7:88 P4, 7:89 P5, 7:90 P6, 7:91 P7, 7:92 P8, 76:202 P9.
@@ -84,6 +89,8 @@ Never end the turn only to wait: the rule is in `CLAUDE.md`, "How the work goes"
 
 - **Which size:** phones 384 to 393 wide (abdallah's S24+), PC 1280. New frames need Night and Frostlight, English and Arabic, and French in Night only.
 - **Scripts kept inside the file**, as text on the page "3 Flow map" in the hidden holder "Flow map data" (read `.characters`, run it): phone to PC `453:197`, PC to phone `455:197`, English to Arabic words `36:202`, to French `462:197`, spacing `465:197`, a check of a page `467:97461`, French copies `470:197` then `471:143690`, `471:782608`, `472:197`. Ids of everything else: `docs/decisions/figma-state.json`. Search one page or section at a time; a whole page runs out of time.
+- **States built and never drawn go to Figma by machine (31 Dec):** `node tools/to-figma.mjs <site> out.html <address> ...` (20 at most) rebuilds each page as plain boxes and words, as the browser drew it; `html_to_figma` with `cssSelector` ".frame" gives the address to POST the file to. IBM Plex loads there even when `use_figma` can't load it. The frames land loose on the page, in the order sent, named "Container": name and place them over the section "P2 Built states, from the app" (moving one into a section needs the font). For states only; a new design is still drawn by hand first, with the components.
+- **Figma's words against the app's (31 Dec):** `use_figma` lists every English text of a page's Night frames, and a script names those whose word pairs are nowhere in the words, the code or the migrations. Read the whole list before calling a word missing: the notes' words live in `crates/words`, not in `en.ftl`.
 - **Without Figma's connection there is no design to compare with** (the copy of 9 Dec was deleted, it had become wrong). Go on with what needs no frame, write which screens wait to be compared, and say so. Never guess a frame, never rebuild one from memory.
 
 ## What abdallah expects, beyond the rules

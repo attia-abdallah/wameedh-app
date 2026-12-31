@@ -66,6 +66,12 @@ const FLAT = `(() => {
     if (c.display === 'contents') return [...e.childNodes].map((n) => n.nodeType === 3 ? (seen ? words(n, c, at) : '') : n.nodeType === 1 ? box(n, at) : '').join('');
     if (+c.opacity === 0 || (c.clipPath !== 'none' && r.width < 2) || (c.overflow === 'hidden' && (r.width < 2 || r.height < 2))) return '';
     let s = 'position:absolute;box-sizing:border-box;left:' + px(r.left - at.left) + ';top:' + px(r.top - at.top) + ';width:' + px(r.width) + ';height:' + px(r.height), drawn = false;
+    // A colour seen through a drawing (the bulb on a certificate): the drawing itself, in that colour.
+    const mask = seen && /url\\("?([^")]+\\.svg[^")]*)"?\\)/.exec(c.maskImage);
+    if (mask) { const x = new XMLHttpRequest(); x.open('GET', mask[1], false); x.send(); const d = new DOMParser().parseFromString(x.responseText, 'image/svg+xml').documentElement;
+      for (const k of d.querySelectorAll('[fill]')) if (k.getAttribute('fill') !== 'none') k.setAttribute('fill', c.backgroundColor);
+      for (const k of d.querySelectorAll('[stroke]')) if (k.getAttribute('stroke') !== 'none') k.setAttribute('stroke', c.backgroundColor);
+      d.setAttribute('fill', c.backgroundColor); d.setAttribute('width', r.width); d.setAttribute('height', r.height); return '<div style="' + s + '">' + d.outerHTML + '</div>'; }
     // A ring drawn as an inner shadow is a border in Figma, which drops inner shadows.
     const ring = seen && c.borderTopWidth === '0px' && c.boxShadow.match(/^(rgba?\\([^)]*\\)) 0px 0px 0px ([\\d.]+)px inset$/);
     if (seen) {

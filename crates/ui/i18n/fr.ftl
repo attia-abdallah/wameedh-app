@@ -1504,6 +1504,7 @@ wpg-join-waiting = Rejoindre la liste d’attente
 # P1.04 Apply (56:2224, 56:2183)
 ap-profile = De ton profil : nom, numéro d’étudiant et niveau. Tu peux les changer dans ton profil.
 ap-required = Obligatoire
+ap-write = Écris une phrase ou deux
 ap-look = { $n ->
     [one] 1 réponse est à revoir avant l’envoi.
    *[other] { $n } réponses sont à revoir avant l’envoi.

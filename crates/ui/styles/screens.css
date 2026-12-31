@@ -2311,6 +2311,8 @@ button.ct-value-link:disabled { cursor: default; }
 .fm-pick:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .fm-pick .md-tile { border-radius: 4px; }
 .fm-pick[aria-busy="true"] .md-tile { opacity: .4; }
+/* On a sheet, which is already the raised colour. */
+.fm-wall .mp-square { background: var(--surface); }
 .fm-wall .md-near-end { grid-column: 1 / -1; }
 .sheet-content > p:empty { display: none; }
 .fm-none { margin: 0; color: var(--copy); }

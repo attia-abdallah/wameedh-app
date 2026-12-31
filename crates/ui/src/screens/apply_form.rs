@@ -204,11 +204,16 @@ fn Question(q: FormQuestion, #[prop(optional_no_strip)] answers: Option<Answers>
             id.with_value(|i| a.put(i, v));
         }
     };
-    // "Required", under a question Send found without an answer.
+    // Under a question Send found without an answer: a long one asks for a sentence or two.
+    let empty = if q.kind == "paragraph" {
+        "ap-write"
+    } else {
+        "ap-required"
+    };
     let error = Signal::derive(move || {
         let a = answers?;
         id.with_value(|i| a.missing.with(|m| m.contains(i)))
-            .then(|| t(ui.lang.get(), "ap-required", None))
+            .then(|| t(ui.lang.get(), empty, None))
     });
     let error_line = move || {
         error

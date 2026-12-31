@@ -1507,6 +1507,7 @@ wpg-join-waiting = Join the waiting list
 # P1.04 Apply (56:2224, 56:2183)
 ap-profile = From your profile: name, student ID and level. Change them in your profile.
 ap-required = Required
+ap-write = Write a sentence or two
 ap-look = { $n ->
     [one] 1 answer needs a look before sending.
    *[other] { $n } answers need a look before sending.
