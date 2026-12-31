@@ -14,8 +14,8 @@ use crate::i18n::{Sentences, t};
 use crate::icons::Icon;
 use crate::screens::applications::message;
 use crate::screens::certificate_design::{
-    Align, ColourPick, Desk, FileInput, Frames, Picked, SizeAndColour, ZoneText, new_text,
-    removable, resize, said, size_pick,
+    AddBack, Align, ColourPick, Desk, FileInput, Frames, Picked, SizeAndColour, ZoneText, new_text,
+    resize, said, size_pick,
 };
 use crate::screens::certificate_paper::{line_zone, saying, words_of};
 use crate::screens::certificate_sheet::{CertificateSheet, Look, Words};
@@ -64,7 +64,11 @@ fn page_of(e: &OneEditor, design: Option<&str>) -> Layout {
 fn usual_line(e: &OneEditor, layout: &Layout) -> String {
     e.usual.line.clone().unwrap_or_else(|| {
         let words = words_of(&e.certificate.code, &e.certificate.now);
-        line_zone(layout).map_or_else(String::new, |z| words.fill(&z.text()))
+        // Its line was removed from this page: what the design says, still nobody's own words.
+        let design = page_of(e, e.usual.design.as_deref());
+        line_zone(layout)
+            .or_else(|| line_zone(&design))
+            .map_or_else(String::new, |z| words.fill(&z.text()))
     })
 }
 
@@ -464,31 +468,35 @@ pub fn CertificateOne(
         picked_words.set(Picked::default());
     });
     // What the picked zone is made of.
-    let part = move || match kind.get().as_str() {
+    let part = move || {
+        match kind.get().as_str() {
         "name" => view! {
-            <SizeAndColour desk=desk />
+            <SizeAndColour desk=desk phone=phone />
             {long_switches(desk, "ce-two-long", "ce-shrink-zone")}
         }
         .into_any(),
         "text" => view! {
             <ZoneText desk=desk words=picked_words />
-            <SizeAndColour desk=desk />
+            <SizeAndColour desk=desk phone=phone />
             <Align desk=desk />
         }
         .into_any(),
-        "line" | "code" => view! { <SizeAndColour desk=desk /> }.into_any(),
-        "qr" | "mark" | "rule" => view! { <ColourPick desk=desk /> }.into_any(),
+        "line" | "code" => view! { <SizeAndColour desk=desk phone=phone /> }.into_any(),
+        "qr" | "mark" | "rule" => view! {
+            <ColourPick desk=desk phone=phone standard=Signal::derive(move || one.design.with(Option::is_none)) />
+        }
+        .into_any(),
         _ => ().into_any(),
+    }
     };
     let has_line = Memo::new(move |_| desk.layout.with(|l| line_zone(l).is_some()));
     let first_name = move || {
         one.name
             .with(|n| crate::shared::names::first_name(n).to_string())
     };
-    let gone = Memo::new(move |_| {
-        desk.zone()
-            .is_some_and(|z| removable(&z) && kind.get() != "line")
-    });
+    let gone = Memo::new(move |_| desk.removable());
+    let was =
+        Signal::derive(move || editor.with(|e| one.design.with(|d| page_of(e, d.as_deref()))));
     let edit_fields = move || {
         let by_hand = editor.with(|e| e.certificate.now.role == "special");
         view! {
@@ -523,6 +531,7 @@ pub fn CertificateOne(
                         if let Some(i) = image_input.get_untracked() { i.click(); }
                     }) />
                 })}
+                <AddBack desk=desk was=was />
             </div>
             <p class="cd-hint t-caption">{tr("ce-drag")}</p>
             <FileInput node=image_input accept=".png,.jpg,.jpeg,.svg" on_file=acts.on_image />
@@ -754,6 +763,13 @@ pub fn Preview(state: String) -> impl IntoView {
             one.desk.add(z);
         }
         "line" => one.desk.picked.set(Some("line".into())),
+        "colour" => provide_context(crate::controls::PickerOpen),
+        "removed" => {
+            for id in ["line", "qr"] {
+                one.desk.picked.set(Some(id.into()));
+                one.desk.remove();
+            }
+        }
         "noname" => one.name.set(String::new()),
         _ => {}
     }
@@ -821,6 +837,11 @@ mod tests {
         assert_eq!(s.zones, None, "it still follows its workshop's design");
         now.line = String::new();
         assert_eq!(to_send(&e, &now).line, None, "no words: the design's");
+        let mut bare = at_first(&e);
+        bare.layout.zones.retain(|z| z.kind != "text");
+        let s = to_send(&e, &bare);
+        assert_eq!(s.line, None, "its line removed: nobody wrote another");
+        assert!(s.zones.is_some());
         now.layout.zones[1].size = 40.0;
         assert_eq!(
             to_send(&e, &now).zones,

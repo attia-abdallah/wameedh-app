@@ -52,6 +52,7 @@ NEVER_PRESSED = set("""
 ASKED = re.compile(r'(?:rpc|call)\w*(?:::<[^(]*>)?\(\s*(?:&?\w+,\s*)*"([a-z_]+)"')
 
 PRINTED = (
+    "crates/ui/src/controls/colour.rs",
     "crates/ui/src/screens/certificate_design.rs",
     "crates/ui/src/screens/certificate_sheet.rs",
 )

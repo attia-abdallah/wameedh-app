@@ -270,7 +270,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#managed-", "full") {
         return shown(view! { <crate::screens::workshop_manage::ManagePreview state=state /> });
     }
-    // address: #certdesign-{full,text,uploaded,standard,upload,uploading,wrong,large,nota4,stopped,notsaved,readonly,none,loading,error,new,newuploaded,alone,shared}[-ar|-fr][-day][-phone] | P4.01 Certificate design | Figma's editor for Python for engineers (113:9895, 119:20557, 125:23429, 113:10356, 113:11616) | lang day phone
+    // address: #certdesign-{full,colour,qr,nocheck,noname,text,uploaded,standard,upload,uploading,wrong,large,nota4,stopped,notsaved,readonly,none,loading,error,new,newuploaded,alone,shared}[-ar|-fr][-day][-phone] | P4.01 Certificate design | Figma's editor for Python for engineers (113:9895, 119:20557, 125:23429, 113:10356, 113:11616) | lang day phone
     if let Some(state) = asked.state("#certdesign-", "full") {
         return shown(view! {
             <crate::screens::certificate_design::CertificateDesignPreview state=state />
@@ -296,7 +296,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#check-", "full") {
         return shown(view! { <crate::screens::check_page::CheckPreview state=state /> });
     }
-    // address: #one-{fit,fitsaving,fitsaved,fitgiven,fitnotsaved,fitnoname,fitloading,fiterror,edit,editstandard,edittext,editline,editsaving,editsaved,editnotsaved,editnoname,editreadonly,editoffline,editloading,editerror}[-ar|-fr][-day][-phone] | P4.03 Fit a name, P4.09 Edit one certificate | Figma's long name (107:2340, 107:2728) and Sara's (113:16798, 457:40624) | lang day phone
+    // address: #one-{fit,editcolour,editremoved,fitsaving,fitsaved,fitgiven,fitnotsaved,fitnoname,fitloading,fiterror,edit,editstandard,edittext,editline,editsaving,editsaved,editnotsaved,editnoname,editreadonly,editoffline,editloading,editerror}[-ar|-fr][-day][-phone] | P4.03 Fit a name, P4.09 Edit one certificate | Figma's long name (107:2340, 107:2728) and Sara's (113:16798, 457:40624) | lang day phone
     if let Some(state) = asked.state("#one-", "fit") {
         return shown(view! { <crate::screens::certificate_one::Preview state=state /> });
     }

@@ -14,18 +14,17 @@ use wasm_bindgen::JsCast;
 
 use crate::app::Ui;
 use crate::controls::{
-    Button, ButtonKind, ChoiceGroup, ChoiceMenu, ChoiceOption, IconButton, ListCard, ListRow,
-    OwnChoice, RowEnd, Select, SelectOption, StateBlock, TextField,
+    Button, ButtonKind, ChoiceGroup, ChoiceMenu, ChoiceOption, ColourField, ColourMenu, IconButton,
+    ListCard, ListRow, OwnChoice, RowEnd, Select, SelectOption, StateBlock, TextField, contrast,
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
-use crate::screens::certificate_sheet::{CertificateSheet, Look, Words, month_words, place};
+use crate::screens::certificate_sheet::{CertificateSheet, Look, PAPER, Words, month_words, place};
 use crate::shared::load::{Load, load_error};
 
 /// The code under the QR while a design is made: no certificate has it.
 const SAMPLE_CODE: &str = "W-2026-0000";
 const SAMPLE_NAME: &str = "Sara Meziane";
-const INKS: [&str; 5] = ["#F4F4EF", "#FFFFFF", "#0B1422", "#3E4C5E", "#CCD4E0"]; // printed
 
 /// A page on its way to the Drive.
 #[derive(Debug, Clone, PartialEq)]
@@ -183,28 +182,26 @@ impl Desk {
         self.picked.set(Some(id));
     }
 
-    /// Texts and pictures go; the name, the QR and the code stay: every certificate can be
-    /// checked.
+    /// Every zone can go (abdallah, 26 Dec), but the last one. Whose certificate it is stays
+    /// with the certificate, whatever is printed on it.
+    pub fn removable(&self) -> bool {
+        self.zone()
+            .is_some_and(|z| can_go(&z) && self.layout.with(|l| l.zones.len() > 1))
+    }
+
     pub fn remove(&self) {
-        let Some(id) = self.picked.get_untracked() else {
+        if !untrack(|| self.removable()) {
             return;
-        };
-        let mut gone = false;
-        self.layout.update(|l| {
-            l.zones.retain(|z| {
-                let this = z.id == id && removable(z);
-                gone |= this;
-                !this
-            })
-        });
-        if gone {
-            self.picked.set(self.layout.with_untracked(|l| {
-                l.zones
-                    .iter()
-                    .find(|z| z.kind == "name")
-                    .map(|z| z.id.clone())
-            }));
         }
+        let id = self.picked.get_untracked();
+        self.layout
+            .update(|l| l.zones.retain(|z| Some(&z.id) != id.as_ref()));
+        self.picked.set(self.layout.with_untracked(|l| {
+            l.zones
+                .iter()
+                .find(|z| z.kind == "name")
+                .map(|z| z.id.clone())
+        }));
     }
 }
 
@@ -229,8 +226,9 @@ pub fn new_text(lang: Lang, l: &Layout) -> Zone {
     }
 }
 
-pub fn removable(z: &Zone) -> bool {
-    matches!(z.kind.as_str(), "text" | "image")
+/// The mark and the line of the club's own page stay.
+fn can_go(z: &Zone) -> bool {
+    !matches!(z.kind.as_str(), "mark" | "rule")
 }
 
 /// What the page asks for.
@@ -417,13 +415,6 @@ pub fn number(typed: &str, low: f64, high: f64) -> Option<f64> {
         .then(|| (plain * 10.0).round() / 10.0)
 }
 
-/// "#0b1422" or "0B1422" as "#0B1422".
-pub fn hex(typed: &str) -> Option<String> {
-    let h = typed.trim().trim_start_matches('#');
-    (h.len() == 6 && h.bytes().all(|b| b.is_ascii_hexdigit()))
-        .then(|| format!("#{}", h.to_ascii_uppercase()))
-}
-
 /// A box whose value is one of the usual ones or a typed one.
 #[component]
 fn Pick(
@@ -501,13 +492,9 @@ fn read_size() -> Callback<String, Option<String>> {
 fn read_percent(low: f64, high: f64) -> Callback<String, Option<String>> {
     Callback::new(move |s: String| number(&s, low, high).map(|n| format!("{n}%")))
 }
-fn read_colour() -> Callback<String, Option<String>> {
-    Callback::new(|s: String| hex(&s))
-}
-
-/// The usual inks and those already on this design.
+/// The colours on this design, the zones' and their words'.
 fn colours(l: &Layout) -> Vec<String> {
-    let mut all: Vec<String> = INKS.iter().map(|c| c.to_string()).collect();
+    let mut all: Vec<String> = Vec::new();
     for c in l.zones.iter().flat_map(|z| {
         std::iter::once(&z.colour).chain(z.runs.iter().filter_map(|r| r.colour.as_ref()))
     }) {
@@ -652,7 +639,7 @@ pub fn Frames(
             "ArrowRight" => (by, 0.0),
             "ArrowUp" => (0.0, -by),
             "ArrowDown" => (0.0, by),
-            "Delete" | "Backspace" => {
+            "Delete" | "Backspace" if only.is_none() => {
                 ev.prevent_default();
                 desk.remove();
                 return;
@@ -764,6 +751,7 @@ fn Bar(desk: Desk, words: RwSignal<Picked>, fonts: Signal<Vec<Font>>) -> impl In
         run.with(|r| r.colour.clone())
             .unwrap_or_else(|| zone.with(|z| z.colour.clone()))
     });
+    let colour_open = RwSignal::new(false);
     // The words stay picked in the field while the bar is used.
     let hold = |ev: web_sys::MouseEvent| {
         let field = ev
@@ -879,14 +867,13 @@ fn Bar(desk: Desk, words: RwSignal<Picked>, fonts: Signal<Vec<Font>>) -> impl In
                     style(Box::new(move |r| r.spacing = Some(n)));
                 }),
             )}
-            {menu(
-                tr("cd-colour"),
-                "cd-colour",
-                Signal::derive(move || options(desk.layout.with(colours), colour.get())),
-                colour,
-                Some(("cd-type-colour", read_colour())),
-                Callback::new(move |v: String| style(Box::new(move |r| r.colour = Some(v.clone())))),
-            )}
+            <span class="menu-anchor">
+                <button type="button" class="cd-tool t-label" aria-haspopup="dialog"
+                    aria-expanded=move || if colour_open.get() { "true" } else { "false" }
+                    on:click=move |_| colour_open.update(|o| *o = !*o)>{tr("cd-colour")}</button>
+                <ColourMenu open=colour_open now=colour used=Signal::derive(move || desk.layout.with(colours)) typed=true phone=false
+                    set=Callback::new(move |v: String| style(Box::new(move |r| r.colour = Some(v.clone())))) />
+            </span>
         </div>
     }
 }
@@ -1058,25 +1045,174 @@ pub fn size_pick(desk: Desk) -> impl IntoView {
 
 /// Of the whole zone, a text's words included.
 #[component]
-pub fn SizeAndColour(desk: Desk) -> impl IntoView {
+pub fn SizeAndColour(desk: Desk, #[prop(optional)] phone: bool) -> impl IntoView {
     view! {
         <div class="cd-two">
             {size_pick(desk)}
-            <ColourPick desk=desk />
+            <ColourPick desk=desk phone=phone />
         </div>
     }
 }
 
+/// Under this, a phone may not tell the QR from the page.
+const SCANS: f64 = 3.0;
+
 #[component]
-pub fn ColourPick(desk: Desk) -> impl IntoView {
+pub fn ColourPick(
+    desk: Desk,
+    #[prop(optional)] phone: bool,
+    /// The club's own page is under the zones, not an uploaded one.
+    #[prop(optional, into)]
+    standard: Signal<bool>,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let now = Memo::new(move |_| desk.zone().map(|z| first_look(&z).1).unwrap_or_default());
+    // The page behind the QR, once it stops moving.
+    let behind = RwSignal::new(None::<String>);
+    let spot = Memo::new(move |_| {
+        let z = desk.zone().filter(|z| z.kind == "qr")?;
+        let page = if standard.get() {
+            None
+        } else {
+            Some(desk.page.get()?)
+        };
+        Some((page, z.x, z.y, z.w, z.h))
+    });
+    Effect::new(move |_| {
+        let Some((page, x, y, w, h)) = spot.get() else {
+            behind.set(None);
+            return;
+        };
+        let Some(page) = page else {
+            behind.set(Some(PAPER.into()));
+            return;
+        };
+        leptos::task::spawn_local(async move {
+            let got = page_colour(&page, (x, y, w, h)).await;
+            let same = spot
+                .try_get_untracked()
+                .flatten()
+                .is_some_and(|s| s == (Some(page), x, y, w, h));
+            if same {
+                let _ = behind.try_set(got);
+            }
+        });
+    });
+    let warning = Signal::derive(move || {
+        let near = contrast(&now.get(), &behind.get()?)? < SCANS;
+        near.then(|| t(ui.lang.get(), "cd-qr-near", None))
+    });
     view! {
-        <Pick label="cd-colour" now=Signal::derive(move || desk.zone().map(|z| first_look(&z).1).unwrap_or_default())
-            usual=Signal::derive(move || desk.layout.with(colours)) ask="cd-type-colour" read=read_colour()
+        <ColourField now=now used=Signal::derive(move || desk.layout.with(colours)) warning=warning phone=phone
             set=Callback::new(move |v: String| desk.change(|z| {
                 z.runs.iter_mut().for_each(|r| r.colour = None);
                 z.colour = v;
             })) />
     }
+}
+
+/// The colour of a page in that place (points), all of it mixed.
+pub async fn page_colour(url: &str, (x, y, w, h): (f64, f64, f64, f64)) -> Option<String> {
+    use wameedh_supa::certificates::{HIGH, WIDE};
+    let img = web_sys::HtmlImageElement::new().ok()?;
+    img.set_src(url);
+    wasm_bindgen_futures::JsFuture::from(img.decode())
+        .await
+        .ok()?;
+    let canvas: web_sys::HtmlCanvasElement =
+        document().create_element("canvas").ok()?.dyn_into().ok()?;
+    let (wide, high) = (WIDE / 4.0, HIGH / 4.0);
+    canvas.set_width(wide as u32);
+    canvas.set_height(high as u32);
+    let ctx: web_sys::CanvasRenderingContext2d = canvas.get_context("2d").ok()??.dyn_into().ok()?;
+    ctx.draw_image_with_html_image_element_and_dw_and_dh(&img, 0.0, 0.0, wide, high)
+        .ok()?;
+    let data = ctx
+        .get_image_data(x / 4.0, y / 4.0, (w / 4.0).max(1.0), (h / 4.0).max(1.0))
+        .ok()?
+        .data();
+    let n = (data.len() as u64 / 4).max(1);
+    let one = |i: usize| {
+        data.iter()
+            .skip(i)
+            .step_by(4)
+            .map(|p| u64::from(*p))
+            .sum::<u64>()
+            / n
+    };
+    // A drawing without a page of its own is on white paper.
+    Some(match one(3) {
+        0 => "#FFFFFF".into(), // printed
+        _ => format!("#{:02X}{:02X}{:02X}", one(0), one(1), one(2)),
+    })
+}
+
+/// What was removed can come back, where the design had it; and with neither the QR nor the
+/// code, one line says what that means.
+#[component]
+pub fn AddBack(
+    desk: Desk,
+    /// The zones as they were: the design's, or as saved.
+    was: Signal<Layout>,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let gone = Memo::new(move |_| {
+        desk.layout.with(|l| {
+            ["name", "qr", "code"]
+                .into_iter()
+                .filter(|k| !l.zones.iter().any(|z| z.kind == *k))
+                .collect::<Vec<_>>()
+        })
+    });
+    let unchecked = move || {
+        gone.with(|g| g.contains(&"qr") && g.contains(&"code"))
+            .then(|| view! { <p class="cd-hint t-caption">{t(ui.lang.get(), "cd-no-check", None)}</p> })
+    };
+    let buttons = move || {
+        gone.get()
+            .into_iter()
+            .map(|kind| {
+                let key = match kind {
+                    "name" => "cd-add-name",
+                    "qr" => "cd-add-qr",
+                    _ => "cd-add-code",
+                };
+                view! {
+                    <Button label=Signal::derive(move || t(ui.lang.get(), key, None)) kind=ButtonKind::Quiet
+                        on_click=Callback::new(move |()| {
+                            if let Some(z) = desk.layout.with_untracked(|l| was.with_untracked(|w| zone_back(kind, w, l))) {
+                                desk.add(z);
+                            }
+                        }) />
+                }
+            })
+            .collect_view()
+    };
+    view! {
+        {unchecked}
+        {move || (!gone.with(Vec::is_empty)).then(|| view! { <div class="cd-quiet">{buttons()}</div> })}
+    }
+}
+
+/// The name, the QR or the code again: as the design had it, else in its usual place, in the
+/// ink of what is still there.
+fn zone_back(kind: &str, was: &Layout, now: &Layout) -> Option<Zone> {
+    let find = |l: &Layout| l.zones.iter().find(|z| z.kind == kind).cloned();
+    let mut z = find(was).or_else(|| {
+        let mut z = find(&Layout::first(false))?;
+        if let Some(other) = now
+            .zones
+            .iter()
+            .find(|z| !z.colour.is_empty() && z.kind != "image")
+        {
+            z.colour.clone_from(&other.colour);
+        }
+        Some(z)
+    })?;
+    if now.zone(&z.id).is_some() {
+        z.id = now.new_id(kind);
+    }
+    Some(z)
 }
 
 fn percent_pick(
@@ -1251,11 +1387,26 @@ fn Panel(
                 .with_untracked(|l| new_text(ui.lang.get_untracked(), l)),
         );
     });
+    let last = Memo::new(move |_| !desk.removable());
     let remove = move || {
         view! {
+            {move || (!last.get()).then(|| view! {
+                <div class="cd-quiet">
+                    <Button label=tr("cd-remove") kind=ButtonKind::Quiet on_click=Callback::new(move |()| desk.remove()) />
+                </div>
+            })}
+        }
+    };
+    let was = Signal::derive(move || design().map(|d| d.layout).unwrap_or_default());
+    let add = move || {
+        view! {
             <div class="cd-quiet">
-                <Button label=tr("cd-remove") kind=ButtonKind::Quiet on_click=Callback::new(move |()| desk.remove()) />
+                <Button label=tr("cd-add-text") kind=ButtonKind::Quiet on_click=add_text />
+                <Button label=tr("cd-add-image") kind=ButtonKind::Quiet on_click=Callback::new(move |()| {
+                    if let Some(i) = image_input.get_untracked() { i.click(); }
+                }) />
             </div>
+            <AddBack desk=desk was=was />
         }
     };
     let part = move || {
@@ -1276,14 +1427,10 @@ fn Panel(
                         desk.change(|z| z.smallest = n);
                     }) />
             </div>
+            {remove()}
             <h2 class="t-headline cd-part">{tr("cd-others")}</h2>
             {others}
-            <div class="cd-quiet">
-                <Button label=tr("cd-add-text") kind=ButtonKind::Quiet on_click=add_text />
-                <Button label=tr("cd-add-image") kind=ButtonKind::Quiet on_click=Callback::new(move |()| {
-                    if let Some(i) = image_input.get_untracked() { i.click(); }
-                }) />
-            </div>
+            {add()}
         }
         .into_any(),
         "text" => view! {
@@ -1302,11 +1449,13 @@ fn Panel(
             <FontPick desk=desk fonts=fonts on_font=ask_font />
             <SizeAndColour desk=desk />
             <Align desk=desk />
+            {remove()}
         }
         .into_any(),
         "qr" => view! {
             <h2 class="t-headline cd-part">"QR"</h2>
             <ColourPick desk=desk />
+            {remove()}
         }
         .into_any(),
         "image" => view! {
@@ -1314,7 +1463,13 @@ fn Panel(
             {remove()}
         }
         .into_any(),
-        _ => ().into_any(),
+        // The name was removed, or nothing is picked.
+        _ => view! {
+            <h2 class="t-headline cd-part">{tr("cd-zones")}</h2>
+            {others}
+            {add()}
+        }
+        .into_any(),
     }
     };
     // Two workshops can have one design: what changes, changes for both.
@@ -1956,6 +2111,24 @@ pub fn CertificateDesignPreview(state: String) -> impl IntoView {
     if kind == "text" {
         desk.picked.set(Some("line".into()));
     }
+    if kind == "colour" {
+        provide_context(crate::controls::PickerOpen);
+    }
+    if matches!(kind, "qr" | "nocheck" | "noname") {
+        desk.picked.set(Some("qr".into()));
+        let gone: &[&str] = match kind {
+            "nocheck" => &["qr", "code"],
+            "noname" => &["name"],
+            _ => {
+                desk.change(|z| z.colour = "#3E4C5E".into()); // printed
+                &[]
+            }
+        };
+        for id in gone {
+            desk.picked.set(Some(id.to_string()));
+            desk.remove();
+        }
+    }
     match kind {
         "uploading" => desk.sending.set(Some(Sending {
             name: "python-certificate.pdf".into(),
@@ -2012,8 +2185,6 @@ mod tests {
         assert_eq!(number("110%", 50.0, 300.0), Some(110.0));
         assert_eq!(number(" 1,56 ", 0.0, 10.0), Some(1.6));
         assert_eq!(number("900", 4.0, 200.0), None);
-        assert_eq!(hex("f4f4ef").as_deref(), Some("#F4F4EF")); // printed
-        assert_eq!(hex("#12"), None);
     }
 
     #[test]

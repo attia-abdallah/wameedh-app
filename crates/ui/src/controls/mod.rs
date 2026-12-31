@@ -7,6 +7,7 @@ mod calendar;
 mod checkbox;
 mod choice;
 mod code_field;
+mod colour;
 mod icon_button;
 mod list_row;
 mod logo;
@@ -37,6 +38,9 @@ pub use calendar::{Calendar, DateField, DaySheet};
 pub use checkbox::Checkbox;
 pub use choice::{ChoiceGroup, ChoiceOption};
 pub use code_field::{CODE_LENGTH, CodeField};
+#[cfg(debug_assertions)]
+pub use colour::PickerOpen;
+pub use colour::{ColourField, ColourMenu, contrast};
 pub use icon_button::IconButton;
 pub use list_row::{ListCard, ListRow, RowEnd};
 pub use logo::{Lockup, SmallMark};

@@ -14,7 +14,7 @@ use wameedh_supa::certificates::{Font, Layout, Run, Zone};
 use crate::screens::member_card::qr_path;
 
 /// The standard one's paper and ink.
-const PAPER: &str = "#EEF2F8"; // printed
+pub const PAPER: &str = "#EEF2F8"; // printed
 
 /// What the fields become on one person's certificate.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -237,6 +237,13 @@ pub fn CertificateSheet(
     #[prop(optional)] children: Option<Children>,
 ) -> impl IntoView {
     let lower = lower.unwrap_or_else(|| RwSignal::new(0.0_f64));
+    // Without a name, nothing is pushed down.
+    Effect::new(move |_| {
+        let named = layout.with(|l| l.zones.iter().any(|z| z.kind == "name"));
+        if !named && lower.get_untracked() != 0.0 {
+            lower.set(0.0);
+        }
+    });
     let zones = move || {
         let (all, look, w) = (layout.get(), look.get(), words.get());
         all.zones

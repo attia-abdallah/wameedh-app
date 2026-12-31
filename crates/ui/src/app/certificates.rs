@@ -4,7 +4,10 @@
 use std::collections::HashMap;
 
 use super::{Nav, Screen};
-use crate::screens::certificate_design::{Acts, CertificateDesign, Desk, Problem, Sending};
+use crate::controls::contrast;
+use crate::screens::certificate_design::{
+    Acts, CertificateDesign, Desk, Problem, Sending, page_colour,
+};
 use crate::screens::certificate_designs::CertificateDesigns;
 use crate::screens::certificate_sheet::face_name;
 use crate::screens::certificates_all::Tabs;
@@ -111,25 +114,9 @@ fn write_faces(fonts: &[Font], urls: &HashMap<String, String>) {
 
 /// Whether the page is dark where the name goes, so the first zones can be read on it.
 async fn is_dark(url: &str) -> Option<bool> {
-    use wasm_bindgen::JsCast;
-    let img = web_sys::HtmlImageElement::new().ok()?;
-    img.set_src(url);
-    wasm_bindgen_futures::JsFuture::from(img.decode())
-        .await
-        .ok()?;
-    let canvas: web_sys::HtmlCanvasElement =
-        document().create_element("canvas").ok()?.dyn_into().ok()?;
-    canvas.set_width(84);
-    canvas.set_height(60);
-    let ctx: web_sys::CanvasRenderingContext2d = canvas.get_context("2d").ok()??.dyn_into().ok()?;
-    ctx.draw_image_with_html_image_element_and_dw_and_dh(&img, 0.0, 0.0, 84.0, 60.0)
-        .ok()?;
-    let data = ctx.get_image_data(6.0, 19.0, 44.0, 20.0).ok()?.data();
-    let sum: u64 = data
-        .chunks(4)
-        .map(|p| (u64::from(p[0]) * 3 + u64::from(p[1]) * 6 + u64::from(p[2])) / 10)
-        .sum();
-    Some(sum / (data.len() as u64 / 4).max(1) < 128)
+    let page = page_colour(url, (60.0, 190.0, 440.0, 200.0)).await?;
+    let reads = |dark: bool| contrast(&page, &Layout::first(dark).zones[0].colour);
+    Some(reads(true)? > reads(false)?)
 }
 
 /// Reads what a page is drawn with: its picture, the zones' pictures and the fonts.
