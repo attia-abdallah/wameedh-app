@@ -3898,6 +3898,9 @@ ln-receipt = Reçu
 ln-reminder = Écrire un rappel
 ln-reminder-title = Ce que le club t’a prêté est à rendre
 ln-reminder-text = { $items }. À rendre depuis le { $day }. S’il te faut plus de temps, dis-le-nous.
+ln-ticket = Ouvrir un ticket
+ln-ticket-title = Rendre ce que le club t’a prêté
+ln-ticket-text = { $items }. À rendre depuis le { $day }.
 ln-reminded = Rappel envoyé à { $who }
 ln-given-back = Rendus
 ln-nothing-held = Rien ne leur est prêté en ce moment
@@ -5646,6 +5649,7 @@ rcp-l-stars = { $n ->
   }
 
 inbox-open-recap = Ouvrir ton année
+inbox-open-pictures = Ouvrir tes photos
 
 rca-heading = Bilan de l’année
 rca-year = Année

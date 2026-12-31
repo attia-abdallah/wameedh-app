@@ -81,6 +81,7 @@ fn opens_label(lang: Lang, o: &Opens) -> String {
         Opens::Ticket(_) => "inbox-open-ticket",
         Opens::Meeting(_) => "inbox-open-meeting",
         Opens::Badges => "inbox-open-badges",
+        Opens::Pictures => "inbox-open-pictures",
         Opens::Recap(_) => "inbox-open-recap",
         _ => "inbox-open-workshop",
     };
@@ -419,6 +420,14 @@ pub fn sample(lang: Lang, kinds: bool) -> Inbox {
                         "why": { "kind": "check_in", "n": 10, "year": true, "place": embedded } }),
             ),
             note(
+                "k20",
+                "tagged",
+                true,
+                "2026-12-05",
+                "17:30",
+                json!({ "album": "a1", "name": embedded, "pictures": 6, "videos": 0 }),
+            ),
+            note(
                 "k19",
                 "recap",
                 true,
@@ -651,6 +660,7 @@ mod tests {
                 "meeting",
                 "badge",
                 "recap",
+                "tagged",
             ] {
                 for data in [json!({}), json!(null), json!({ "title": 3, "body": {} })] {
                     let n = note(kind, "2026-12-08", data);
@@ -660,6 +670,23 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn tagged_says_how_many_and_where() {
+        let of = |lang, pictures, videos| {
+            let data = json!({ "album": "a", "name": "Embedded Systems", "pictures": pictures, "videos": videos });
+            let s = said(lang, &note("tagged", "2026-12-08", data));
+            assert_eq!(plain(&s.body), "Embedded Systems");
+            assert_eq!(s.opens, Some(Opens::Pictures));
+            s.title.replace(['\u{2068}', '\u{2069}'], "")
+        };
+        assert_eq!(of(Lang::En, 1, 0), "You’re in a picture");
+        assert_eq!(of(Lang::En, 6, 0), "You’re in 6 pictures");
+        assert_eq!(of(Lang::En, 0, 2), "You’re in 2 videos");
+        assert_eq!(of(Lang::En, 1, 1), "You’re in 2 pictures and videos");
+        assert_eq!(of(Lang::Fr, 0, 1), "Tu es dans une vidéo");
+        assert_eq!(of(Lang::Ar, 2, 0), "أنت في صورتين");
     }
 
     #[test]

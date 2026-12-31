@@ -87,7 +87,7 @@ fn step(trail: &mut Vec<Page>, from: Page, to: &Page) {
     }
 }
 
-pub fn start(nav: Nav) -> Section {
+pub fn start(nav: Nav, tasks: super::tasks::Section) -> Section {
     let Nav {
         account,
         offline,
@@ -310,7 +310,14 @@ pub fn start(nav: Nav) -> Section {
     let forms = forms::start(nav, changes, read, open, page, Callback::new(go));
     let sheets = files::start(nav, changes, read, page, Callback::new(go));
     let public = components::start(nav, page, open, thumbs);
-    let lent = loans::start(nav, changes, page, tick, Callback::new(go));
+    let lent = loans::start(
+        nav,
+        changes,
+        page,
+        tick,
+        Callback::new(go),
+        tasks.start_with,
+    );
     // Another account on this device starts with nothing of the last one's.
     Effect::new(move |was: Option<Option<String>>| {
         let who = who();

@@ -3819,6 +3819,9 @@ ln-receipt = Receipt
 ln-reminder = Write a reminder
 ln-reminder-title = What the club lent you is due back
 ln-reminder-text = { $items }. It was due back { $day }. If you need more time, tell us.
+ln-ticket = Open a ticket
+ln-ticket-title = Give back what the club lent you
+ln-ticket-text = { $items }. It was due back { $day }.
 ln-reminded = Reminder sent to { $who }
 ln-given-back = Given back
 ln-nothing-held = Nothing lent to them now
@@ -5537,6 +5540,7 @@ rcp-l-stars = { $n ->
   }
 
 inbox-open-recap = Open your year
+inbox-open-pictures = Open your pictures
 
 rca-heading = Year recap
 rca-year = Year

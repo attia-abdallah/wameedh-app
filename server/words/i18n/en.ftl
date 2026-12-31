@@ -137,5 +137,14 @@ tk-row = { $name }, session { $n }
 rm-coming = I’ll be there
 rm-cant = I can’t come
 
+inbox-tagged = { $n ->
+    [one] You’re in a picture
+   *[other] You’re in { $n } pictures
+}
+inbox-tagged-videos = { $n ->
+    [one] You’re in a video
+   *[other] You’re in { $n } videos
+}
+inbox-tagged-both = You’re in { $n } pictures and videos
 inbox-recap = Your year at Wameedh is ready
 inbox-recap-body = { $years }, on one trace.

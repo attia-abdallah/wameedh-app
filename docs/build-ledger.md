@@ -1068,6 +1068,7 @@ Started 24 Dec with P8.10, which phase 5 needed. The other rows are listed when 
 | P9.07 Borrower | a group, a lead without an account, edit the group | pc, phone | 1036:175984, 1039:81636, 1036:176174, 1036:176131, 1039:81732, 1036:176268 | yes | 24 Dec: `#bo-group`, `#bo-groupphone`, `#bo-editgroup`, `-phone`, `-ar` (1036:177206, 1036:177353, 1036:177490); drawn 24 Dec; compared; on phone what was given back keeps its two lines |
 | P9.07 Borrower | a team | phone | 337:40527 | yes | 24 Dec: `#bo-team-phone`, `-ar` (340:66956); compared; on phone what was given back keeps its two lines |
 | P9.07 Borrower | each item taken back on its own | pc, phone | 1200:211420, 1200:211577 | yes | 25 Dec: `#bo-team`, `-phone`, `-ar` (1200:211629, 1200:211786); drawn 25 Dec; compared |
+| P9.07 Borrower | Open a ticket on a late loan (R141, flow map 9.2) | pc, phone | 337:39140 and its copies, button drawn 31 Dec | yes | 31 Dec: `#bo-person`; the form opens written, to everyone of the loan with an account |
 | P9.07 Borrower | receipt, the page and its window | pc | 1200:211838, 1200:211877 | yes | 25 Dec: `#bo-receipt`, `-ar` (1200:211981, 1200:212020), `-fr`; the window shows the PDF’s own pages; the PDF itself opened in the three languages; drawn 25 Dec; compared |
 | P9.09 My loans | full | pc | 337:40655 | yes | 24 Dec: `#ml-full`, `-ar` (340:46561), `-fr`; compared |
 | P9.09 My loans | full, nothing | phone | 337:40571, 337:40625 | yes | 24 Dec: `#ml-full-phone`, `-ar` (340:46433), `#ml-none-phone`; compared |
@@ -1091,5 +1092,6 @@ Started 24 Dec with P8.10, which phase 5 needed. The other rows are listed when 
 | P2.14 Inbox | loading; error | phone, pc | 142:51730, 142:51829 / 142:51987, 142:52157 | yes | 25 Dec: `#inbox-loading`, `-error` |
 | P2.14 Inbox | offline | phone | 142:51910 | yes | 25 Dec: `#inbox-offline` |
 | P2.14 Inbox | every kind the app writes; older notes, on their way, not loaded; signed out | phone, pc | 1401:45853, as built (31 Dec) | yes | 25 Dec: `#inbox-kinds`, `-olderloading`, `-olderfailed`, `-visitor`. 50 notes at a time |
+| P2.14 Inbox | tagged in pictures (flow map 4.5) | phone, pc | same row as the other kinds, drawn 31 Dec | yes | 31 Dec: `#inbox-kinds`; one note an album, by `app.tell_tagged()` every 5 minutes |
 | P2.01 to P2.19 | French, once for the phase | phone, pc | the French frames | yes | 30 Dec: every address, PC and phone: two menus cut ("Annuler ce qui est n…", "Scanner avec la ca…") now whole; the scanner's arrow in place; an error in Activity no longer touches its button; "Accepter 6" no longer leaves the phone when several are selected |
 | P2.01 to P2.19 | Frostlight, once for the phase | phone, pc | the Frostlight frames | yes | 30 Dec: every address photographed, 80 pages on PC looked at, nothing to change |

@@ -737,6 +737,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                 Opens::Ticket(id) => (Place::Task(id), None),
                 Opens::Meeting(id) => (Place::Meeting(id), None),
                 Opens::Badges => (Place::MyBadges, None),
+                Opens::Pictures => (Place::MyPictures, None),
                 Opens::Recap(y) => (Place::MyRecap(y), None),
             }
         } else if let Some((kind, id)) = tasks.about.get() {

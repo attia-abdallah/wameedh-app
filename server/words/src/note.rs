@@ -89,6 +89,8 @@ pub enum Opens {
     Meeting(String),
     /// The reader's own badges (P8.01).
     Badges,
+    /// The pictures and videos the reader is on (P8.10).
+    Pictures,
     /// The reader's recap of a year (P8.05).
     Recap(i32),
     /// A part of a draft that is theirs to fill.
@@ -252,6 +254,20 @@ pub fn said(lang: Lang, n: &Note) -> Said {
                     .unwrap_or_default(),
             );
             s.opens = Some(Opens::Badges);
+        }
+        "tagged" => {
+            let of = |key| n.get::<u32>(key).unwrap_or(0);
+            let (key, count) = match (of("pictures"), of("videos")) {
+                (0 | 1, 0) => ("inbox-tagged", 1),
+                (n, 0) => ("inbox-tagged", n),
+                (0, n) => ("inbox-tagged-videos", n),
+                (a, b) => ("inbox-tagged-both", a + b),
+            };
+            let mut a = FluentArgs::new();
+            a.set("n", count);
+            s.title = with(key, a);
+            s.body = text(n.text("name").unwrap_or_default());
+            s.opens = Some(Opens::Pictures);
         }
         "recap" => {
             let year = n.get::<i32>("year").unwrap_or_default();

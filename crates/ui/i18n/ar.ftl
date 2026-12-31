@@ -3681,6 +3681,9 @@ ln-receipt = الوصل
 ln-reminder = اكتب تذكيرًا
 ln-reminder-title = حان وقت إعادة ما أعارك النادي
 ln-reminder-text = { $items }. كان موعد الإعادة { $day }. إذا احتجت وقتًا أطول فأخبرنا.
+ln-ticket = افتح تذكرة
+ln-ticket-title = أعد ما أعارك النادي
+ln-ticket-text = { $items }. كان موعد الإعادة { $day }.
 ln-reminded = أُرسل التذكير { $who }
 ln-given-back = ما أُعيد
 ln-nothing-held = لا شيء مُعار لهم الآن
@@ -5823,6 +5826,7 @@ rcp-l-stars = { $n ->
   }
 
 inbox-open-recap = افتح سنتك
+inbox-open-pictures = افتح صورك
 
 rca-heading = حصيلة السنة
 rca-year = السنة

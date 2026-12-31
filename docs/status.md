@@ -20,7 +20,7 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
    - Done on 30 Dec: "you're in" in the week, how many attended, seats for applications when declined, past tickets, the notes when a session or a group is deleted; a title for one workshop only; club sessions in My schedule.
    - Done on 31 Dec: "A question for everyone" in a meeting; which answer keeps somebody from applying; files in the fields admins fill in; the member card's resistor bands. `docs/for-abdallah.md`, 1, block 16 has how to try each.
    - Done on 31 Dec: Figma's words against the app's, every page of every phase but 6; every ledger row "to compare" compared; From Media in any text, the phone's certificates, what a missing answer says, GitHub linking as drawn.
-   - Next: the vision and the screen map against the app, line by line.
+   - Done on 31 Dec: the vision, the screen map and the flow map (every journey, every exit) against the app. Built from it: the note to whoever is tagged, "Open a ticket" on a late loan. Questions from it: how long the audit log is kept, copying a past workshop.
 
 **0. The real database updates itself** after each release since 30 Dec (abdallah's yes; handbook, "Database updates"). Nothing to do by hand any more; go-live prints its one line.
 

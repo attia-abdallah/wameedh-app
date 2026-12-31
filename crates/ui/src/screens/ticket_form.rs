@@ -81,12 +81,14 @@ pub struct Known {
     pub contacts: Vec<(String, String)>,
 }
 
-/// A time some people are free, found in Who's free.
-#[derive(Debug, Clone, PartialEq)]
-pub struct ATime {
+/// A ticket another screen starts: a time some people are free (P7.11), a loan that is late.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Started {
     pub people: Vec<FoundPerson>,
+    pub title: String,
     /// "Tue 15 Dec, 14:30 to 18:00".
     pub said: String,
+    /// When it is due; empty for no date.
     pub day: String,
     pub from: String,
 }
@@ -300,9 +302,8 @@ impl Form {
         self.open.set(true);
     }
 
-    /// A new one for a time these people are free (P7.11): who it is to, the time in words
-    /// and as its due date.
-    pub fn for_a_time(&self, t: ATime) {
+    /// A new one, with who it is to and what it says already there.
+    pub fn start_with(&self, t: Started) {
         self.end(false);
         self.to.set(
             t.people
@@ -314,10 +315,11 @@ impl Form {
                 })
                 .collect(),
         );
+        self.title.set(t.title);
         self.said.set(from_plain(&t.said));
+        self.dated.set(!t.day.is_empty());
         self.due.set(t.day);
         self.due_time.set(t.from);
-        self.dated.set(true);
         self.open.set(true);
     }
 
@@ -1150,7 +1152,8 @@ mod tests {
                 username: None,
                 ..Default::default()
             };
-            form.for_a_time(ATime {
+            form.start_with(Started {
+                title: String::new(),
                 people: vec![one("a"), one("b"), one("c")],
                 said: "Tue 15 Dec, 14:30 to 18:00".into(),
                 day: "2026-12-15".into(),

@@ -28,7 +28,7 @@ use crate::screens::schedule::{Grid, ScheduleState, TimeForm, clock, day_of, sat
 use crate::screens::search::plain;
 use crate::screens::sessions::{DateTimeSheet, PickBox};
 use crate::screens::shell::{Inspector, InspectorEmpty};
-use crate::screens::ticket_form::ATime;
+use crate::screens::ticket_form::Started;
 use crate::screens::timetables::{DayWords, class_line, day_name, kind_word, minutes, place};
 use crate::shared::load::Load;
 
@@ -448,7 +448,7 @@ pub fn Free(
     on_retry: Callback<()>,
     on_back: Callback<()>,
     /// Opens a ticket to those chosen, for a time found.
-    on_ticket: Callback<ATime>,
+    on_ticket: Callback<Started>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |id: &'static str| Signal::derive(move || t(ui.lang.get(), id, None));
@@ -921,7 +921,8 @@ pub fn Free(
                         ("to", clock(c.to)),
                     ],
                 );
-                let time = ATime {
+                let time = Started {
+                    title: String::new(),
                     people: chosen.clone(),
                     said: when.clone(),
                     day: c.day.iso(),

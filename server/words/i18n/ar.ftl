@@ -159,5 +159,18 @@ tk-row = { $name }، الحصة { $n }
 rm-coming = سأحضر
 rm-cant = لا أستطيع الحضور
 
+inbox-tagged = { $n ->
+    [one] أنت في صورة
+    [two] أنت في صورتين
+    [few] أنت في { $n } صور
+   *[other] أنت في { $n } صورة
+}
+inbox-tagged-videos = { $n ->
+    [one] أنت في فيديو
+    [two] أنت في فيديوهين
+    [few] أنت في { $n } فيديوهات
+   *[other] أنت في { $n } فيديو
+}
+inbox-tagged-both = أنت في { $n } من الصور والفيديوهات
 inbox-recap = سنتك في وميض جاهزة
 inbox-recap-body = { $years }، على مسار واحد.

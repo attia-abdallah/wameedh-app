@@ -140,6 +140,9 @@ pub struct Borrower {
     pub name: String,
     /// They have an account.
     pub account: bool,
+    /// Whose, to open a ticket to them.
+    #[serde(default)]
+    pub person: Option<String>,
     /// Of someone without one.
     #[serde(default)]
     pub phone: Option<String>,

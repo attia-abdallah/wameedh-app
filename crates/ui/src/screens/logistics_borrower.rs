@@ -2,12 +2,14 @@
 //! card, what they gave back, the receipt to sign (337:37895), and Link to an account for
 //! someone who had none (1023:74472).
 
+use crate::screens::ticket_form::Started;
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
 use wameedh_supa::loans::{Borrower, Found, Loan};
 use wameedh_supa::notify::{Draft, Piece};
+use wameedh_supa::people::FoundPerson;
 
 use super::logistics_lend::{form_page, with_code, wrong};
 use super::logistics_loans::{avatar, lent_by};
@@ -388,12 +390,37 @@ fn ReceiptSheet(
     }
 }
 
-/// What a reminder says before anyone changes it.
-pub fn reminder_words(lang: Lang, loan: &Loan, today: &str) -> Draft {
+/// The ticket about a late loan before anyone changes it, to everyone of it with an account.
+pub fn late_ticket(lang: Lang, b: &Borrower, loan: &Loan, today: &str) -> Started {
+    let person = |id: &Option<String>, name: &str| {
+        id.clone().map(|id| FoundPerson {
+            id,
+            name: name.to_string(),
+            ..FoundPerson::default()
+        })
+    };
+    let alone = person(&b.person, &b.name);
+    let members = b.members.iter().filter_map(|m| person(&m.person, &m.name));
+    Started {
+        people: alone.into_iter().chain(members).collect(),
+        title: t(lang, "ln-ticket-title", None),
+        said: t(lang, "ln-ticket-text", Some(&late_words(lang, loan, today))),
+        ..Started::default()
+    }
+}
+
+/// What a late loan is of, and the day it was due.
+fn late_words(lang: Lang, loan: &Loan, today: &str) -> FluentArgs<'static> {
     let mut a = FluentArgs::new();
     a.set("items", inside(lang, out(lang, &loan.items)));
     let due = loan.back_by.as_deref();
     a.set("day", due.map(|d| day(lang, d, today)).unwrap_or_default());
+    a
+}
+
+/// What a reminder says before anyone changes it.
+pub fn reminder_words(lang: Lang, loan: &Loan, today: &str) -> Draft {
+    let a = late_words(lang, loan, today);
     Draft {
         tone: "note".into(),
         title: t(lang, "ln-reminder-title", None),
@@ -418,6 +445,8 @@ pub struct BorrowerActions {
     pub group: Callback<()>,
     /// Write a reminder about a late loan.
     pub remind: Callback<Loan>,
+    /// And, when that wasn't enough, open a ticket about it (R141).
+    pub ticket: Callback<Started>,
     pub undo: Callback<u32>,
     pub on_retry: Callback<()>,
     pub on_back: Callback<()>,
@@ -509,6 +538,7 @@ pub fn BorrowerScreen(
     let card = move |l: Loan| {
         let whole = StoredValue::new(l.clone());
         let lang = ui.lang.get();
+        let stored = today;
         let today = today.get_value();
         let late = days_late(&l, &today) > 0;
         let lender = (!phone).then(|| lent_by(lang, &l)).flatten();
@@ -543,6 +573,13 @@ pub fn BorrowerScreen(
                 <div class="lg-actions">
                     <Button label=tr("ln-reminder") kind=ButtonKind::Secondary disabled=offline
                         on_click=Callback::new(move |_| actions.remind.run(whole.get_value())) />
+                    <Button label=tr("ln-ticket") kind=ButtonKind::Quiet disabled=offline
+                        on_click=Callback::new(move |_| {
+                            if let Some(b) = there.get_untracked() {
+                                let lang = ui.lang.get_untracked();
+                                actions.ticket.run(late_ticket(lang, &b, &whole.get_value(), &stored.get_value()));
+                            }
+                        }) />
                 </div>
             })}
         }
@@ -685,6 +722,7 @@ pub fn BorrowerPreview(state: String) -> impl IntoView {
         link: nothing,
         group: nothing,
         remind: Callback::new(|_| ()),
+        ticket: Callback::new(|_| ()),
         undo: Callback::new(|_| ()),
         on_retry: nothing,
         on_back: nothing,
@@ -720,6 +758,7 @@ pub fn BorrowerPreview(state: String) -> impl IntoView {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use wameedh_supa::loans::Member;
 
     #[test]
     fn a_reminder_says_what_and_since_when() {
@@ -787,5 +826,40 @@ mod tests {
         let r = receipt_of(Lang::En, &b, &l, "2026-12-09");
         assert_eq!(r.facts.len(), 2, "what isn't said isn't there");
         assert_eq!(r.items, [(String::new(), "Arduino Uno".to_string(), 2)]);
+    }
+
+    #[test]
+    fn a_late_loans_ticket_goes_to_whoever_has_an_account() {
+        let loan = Loan {
+            back_by: Some("2026-11-30".into()),
+            ..Loan::default()
+        };
+        let member = |person: Option<&str>, name: &str| Member {
+            person: person.map(Into::into),
+            name: name.into(),
+            ..Member::default()
+        };
+        let team = Borrower {
+            grouped: true,
+            members: vec![member(None, "Samir"), member(Some("p2"), "Lina")],
+            ..Borrower::default()
+        };
+        let to = |b: &Borrower| {
+            late_ticket(Lang::En, b, &loan, "2026-12-09")
+                .people
+                .into_iter()
+                .map(|p| p.id)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(to(&team), ["p2"]);
+        let one = Borrower {
+            account: true,
+            person: Some("p1".into()),
+            name: "Karim".into(),
+            ..Borrower::default()
+        };
+        assert_eq!(to(&one), ["p1"]);
+        let t = late_ticket(Lang::En, &one, &loan, "2026-12-09");
+        assert!(t.day.is_empty() && !t.title.is_empty() && t.said.contains("30 Nov"));
     }
 }

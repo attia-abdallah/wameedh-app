@@ -187,7 +187,7 @@ pub fn start(nav: Nav, today: Day, tasks: tasks::Section) -> Section {
     };
     let screen = move |phone: bool| {
         view! {
-            <Free look=look answers=answers today=today now=now phone=phone on_ticket=tasks.for_a_time
+            <Free look=look answers=answers today=today now=now phone=phone on_ticket=tasks.start_with
                 on_retry=Callback::new(move |_| again.update(|n| *n += 1))
                 on_back=Callback::new(move |_| open.set(false)) />
         }

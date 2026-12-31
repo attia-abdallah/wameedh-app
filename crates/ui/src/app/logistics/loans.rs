@@ -12,6 +12,7 @@ use crate::screens::logistics_group::GroupForm;
 use crate::screens::logistics_lend::LendForm;
 use crate::screens::logistics_loans::{LoansState, MovesState};
 use crate::screens::logistics_notice::Notice;
+use crate::screens::ticket_form::Started;
 use crate::shared::kept::{keep, kept, time_now};
 use crate::shared::load::Load;
 use leptos::prelude::*;
@@ -102,6 +103,7 @@ pub fn start(
     // Counts each time Logistics is read: the loans are read with it.
     tick: RwSignal<u32>,
     go: Callback<Page>,
+    ticket: Callback<Started>,
 ) -> Section {
     let account = nav.account;
     let list = RwSignal::new(LoansState::Loading);
@@ -565,6 +567,7 @@ pub fn start(
                 });
             }),
             remind: reminder.write,
+            ticket,
             undo: changes.undo,
             on_retry: Callback::new(move |_| {
                 if let Page::Borrower(id) = page.get_untracked() {

@@ -357,7 +357,7 @@ pub fn AppShell(
     let papers = papers::start(nav, workshops.wh_today);
     let free = free::start(nav, workshops.wh_today, tasks);
     let timetables = timetables::start(nav, workshops.wh_today, free);
-    let logistics = logistics::start(nav);
+    let logistics = logistics::start(nav, tasks);
     let my_loans = my_loans::start(nav, logistics);
     let meetings = meetings::start(nav, workshops.wh_today);
     let my_certificates = my_certificates::start(nav);

@@ -4,7 +4,7 @@
 
 use super::{Nav, Route, Screen, finder};
 use crate::screens::ticket::{Acts as TicketActs, Talk, Ticket, TicketState};
-use crate::screens::ticket_form::{ATime, Form, Known, TicketForm};
+use crate::screens::ticket_form::{Form, Known, Started, TicketForm};
 use crate::screens::tickets_list::{Acts, ClubState, ListsState, Look, Tickets};
 use crate::shared::kept::{kept, shown_or_kept, time_now};
 use crate::shared::load::Load;
@@ -29,7 +29,7 @@ pub struct Section {
     pub about: RwSignal<Option<(String, String)>>,
     pub part: RwSignal<Option<(String, String)>>,
     /// A new one for a time found in Who's free; leaving the form goes back there.
-    pub for_a_time: Callback<ATime>,
+    pub start_with: Callback<Started>,
     pub screen: Screen,
 }
 
@@ -513,10 +513,10 @@ pub fn start(nav: Nav, today: Day) -> Section {
         club: look.club,
         about,
         part,
-        for_a_time: Callback::new(move |time| {
+        start_with: Callback::new(move |started| {
             let from = route.get_untracked();
             go(None, false);
-            form.for_a_time(time);
+            form.start_with(started);
             came.set_value(Some(from));
         }),
         screen: Callback::new(move |phone| screen(phone).into_any()),

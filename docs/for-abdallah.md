@@ -64,6 +64,8 @@ Everything that waits for you, everything you asked for, and every decision take
 | Someone allowed to change one group only | they open straight on that group, without the year calendar or Who’s free | |
 | When does the browser ask to show notifications? | once, after someone sends their first application, and when they turn a switch on in Settings. Never at opening | |
 | Notifications in the Windows app come only while it is open | yes; pressing one doesn’t open its note yet | |
+| **The audit log: is anything ever deleted from it?** You had answered "kept for the mandate plus one year" (7 Dec), but the screen you approved says "Entries can't be edited or deleted, by anyone" | nothing is ever deleted. It takes very little room, and a deleted log can't come back. If you want the clean-up: say so, and the sentence on the screen changes too | |
+| New workshop: start from a past one (its text, form and settings copied, not its people)? The flow map mentions it, no screen draws it | not built. My idea: "Copy this workshop" in a workshop's three dots, drawn in Figma first | |
 | Order of the phases | 3 (Learning space), then 8 (People). **Phase 6 (Club and projects) waits for your explicit OK** (you, 25 Dec): tell me "start phase 6" | |
 
 The details of each are in "3. To decide: the details" below.
@@ -362,6 +364,8 @@ Not like the drawing, tell me if you mind: a batch is the year of the student ID
 27. Groups and teams, on a PC: open a team; its row is marked in the list, like everywhere else.
 28. Apply to a workshop and press Send with a question left empty: "1 answer is missing. It’s marked below", and under a long answer, "Write a sentence or two".
 29. Settings, GitHub (after step 4): press Link GitHub. The button turns until GitHub answers; if you close GitHub's page and come back, you can press it again. Unlink on a phone has its two buttons one under the other.
+30. Tag somebody in a few pictures already reviewed (Media, Tag people), then wait fifteen minutes: they get one note, "You're in 3 pictures", with the album's name; it opens their pictures. Pictures not reviewed, hidden, or not for them say nothing. Tagged in more of the same album before they read it: the same note, with the new number.
+31. Logistics, Loans: open somebody whose loan is late. Beside "Write a reminder" there is now "Open a ticket": the ticket is already written, to them, with what they have and the day it was due. Send or cancel brings you back to the loan.
 
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.
