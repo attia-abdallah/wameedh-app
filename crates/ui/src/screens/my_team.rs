@@ -433,7 +433,7 @@ pub fn PersonView(
         view! {
             {move || failed.get().map(failed_note)}
             {move || offline.get().then(|| offline_note(t(ui.lang.get(), "mt-offline", None)))}
-            <h1 class="t-large-title" dir="auto"><PersonName id=p.id.clone() name=p.person.clone() /></h1>
+            <h1 class="t-large-title"><PersonName id=p.id.clone() name=p.person.clone() /></h1>
             <p class="t-body ls-line">{sentences(place.into_iter().chain(how))}</p>
             {any.then(|| view! { <ListCard>{rows}</ListCard> })}
             {line.map(|l| view! { <p class="t-body ls-line">{l}</p> })}

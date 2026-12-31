@@ -495,9 +495,9 @@ pub fn FeedbackAnswers(
             view! {
                 <div class="fa-head">
                     {if phone {
-                        view! { <h1 class="t-large-title" dir="auto"><PersonName id=p.id.clone() name=p.name.clone() /></h1> }.into_any()
+                        view! { <h1 class="t-large-title"><PersonName id=p.id.clone() name=p.name.clone() /></h1> }.into_any()
                     } else {
-                        view! { <h2 class="t-title" dir="auto"><PersonName id=p.id.clone() name=p.name.clone() /></h2> }.into_any()
+                        view! { <h2 class="t-title"><PersonName id=p.id.clone() name=p.name.clone() /></h2> }.into_any()
                     }}
                     <p class="t-label-regular">{line}</p>
                 </div>

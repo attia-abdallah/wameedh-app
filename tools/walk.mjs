@@ -329,7 +329,7 @@ const PAGE = `(() => { const A = ${JSON.stringify(ANSWERS)}; const at = new Date
   // A name that opens a profile: the page under it has to be the same once Back took it away.
   window.__under = () => [...document.querySelectorAll('.pc-main > :not(.over-page), #app > :not(.over-page):not(.pc-shell)')].map((e) => e.innerText).join('\n');
   window.__over = () => { const o = [...document.querySelectorAll('.over-page')].find((e) => !e.hidden); return !!o?.innerText.trim(); };
-  window.__press = (k) => { const e = __things()[k]; if (!e) return false; const t = e.tagName; window.__named = e.matches('.person-name') && !__over() ? { under: __under() } : null;
+  window.__press = (k) => { const e = __things()[k]; if (!e) return false; const t = e.tagName; window.__named = e.matches('.name-link') && !__over() ? { under: __under() } : null;
     if ((t === 'INPUT' && !['checkbox', 'radio', 'button'].includes(e.type)) || t === 'TEXTAREA') { e.focus(); const p = t === 'INPUT' ? HTMLInputElement : HTMLTextAreaElement;
       Object.getOwnPropertyDescriptor(p.prototype, 'value').set.call(e, e.type === 'date' ? '2026-12-20' : e.type === 'time' ? '15:30' : e.type === 'number' ? '12' : 'amina');
       e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } else { e.focus(); e.click(); } return true; };
