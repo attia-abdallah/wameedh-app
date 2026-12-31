@@ -74,6 +74,7 @@ Never end the turn only to wait: the rule is in `CLAUDE.md`, "How the work goes"
 - **A setting kept and never read** (31 Dec): "Who sees the answer: Everyone". A new setting comes with a test of what it changes.
 - **Lints differ by target:** `cargo clippy --workspace --all-targets` (64-bit, about 6 minutes from cold) finds what the web target doesn't, such as a large enum. GitHub runs both.
 - **In a pgTAP file, a bare `select fn();` whose answer prints "ok" is counted as a test:** use `do $$ begin perform fn(); end $$;`. `tools/db-tests.py` refuses it as GitHub does.
+- **An update that changes a live function finds its place by code, never by a comment** (31 Dec): the real database's older functions have no comments, so `suspended_withdraws` passed every test and stopped there. `tools/db-tests.py` now takes the comments out before each newer update. When one stops, nothing of it stays and the files after it wait: fix the file (it never went in), test, go live again.
 
 ## Figma
 - File `3uarixcxdouE5SGY4vUOf7`. Pages: 7:80 components, 7:81 patterns, 7:84 P0, 7:85 P1, 7:86 P2, 7:87 P3, 7:88 P4, 7:89 P5, 7:90 P6, 7:91 P7, 7:92 P8, 76:202 P9.

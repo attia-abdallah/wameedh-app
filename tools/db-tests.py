@@ -34,6 +34,7 @@ sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 ROOT = Path(__file__).resolve().parent.parent
 HOME = Path(os.environ.get("WAMEEDH_DATABASE", Path.home() / "wameedh-database"))
 STUB = ROOT / "tools" / "db" / "supabase.sql"
+BARE = ROOT / "tools" / "db" / "no-comments.sql"
 CRON = {
     "pg_cron.control": "comment = 'Stand-in: keeps the jobs, runs none'\n"
     "default_version = '1.0'\nrelocatable = false\nsuperuser = false\n",
@@ -189,7 +190,8 @@ def main():
     try:
         shutil.copytree(empty, data)
         start(data, port)
-        files = [x for m in migrations for x in ("-f", m)]
+        # From this one on, each meets functions without comments, as on the real database.
+        files = [x for m in migrations for x in ((("-f", BARE) if m.name >= "20270205240000" and not live else ()) + ("-f", m))]
         must(run("psql", "-X", "-q", "-v", "ON_ERROR_STOP=1", "-h", "127.0.0.1", "-p", port,
                  "-U", "postgres", "-d", "wameedh", *files), "A migration")
         print(f"{'-- ' if live else ''}{len(migrations)} migrations applied, {time.time() - began:.0f} s", flush=True)
