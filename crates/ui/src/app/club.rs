@@ -57,7 +57,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
             match supa.public_profile(&s, &id).await {
                 Ok(p) => {
                     let photo = p.photo;
-                    profile_state.set(ProfileState::Ready(p));
+                    profile_state.set(ProfileState::Ready(Box::new(p)));
                     if photo && let Ok(Some(bytes)) = supa.photo(&s, &id).await {
                         profile_photo.set(crate::screens::public_profile::bytes_url(&bytes));
                     }

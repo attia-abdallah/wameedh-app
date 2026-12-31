@@ -32,7 +32,7 @@ pub enum ProfileState {
     Loading,
     NotFound,
     Error(String),
-    Ready(PublicProfile),
+    Ready(Box<PublicProfile>),
 }
 
 /// "0661 08 52 17": an Algerian number (stored "+213661085217") in its usual groups;
@@ -462,7 +462,7 @@ pub fn PublicProfilePreview(state: String) -> impl IntoView {
         "loading" => ProfileState::Loading,
         "notfound" => ProfileState::NotFound,
         "error" => ProfileState::Error("D-503".into()),
-        _ => ProfileState::Ready(profile),
+        _ => ProfileState::Ready(Box::new(profile)),
     };
     let st = StoredValue::new(st);
     let nothing = Callback::new(|_| ());
