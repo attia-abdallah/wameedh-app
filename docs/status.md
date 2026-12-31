@@ -29,7 +29,8 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
    - Done on 31 Dec: the calendar by month and year (one control, `controls/calendar.rs`, for every date), Save always in view in Titles, Results to send from Applications, the person picked in "Don't want to appear in posts", people without a timetable in Who's free. How to try them: block 17.
    - Also 31 Dec: what the app deletes goes to "Deleted media" on the Drive (`Drive::trash`, `docs/decisions/2026-12-12-drive-layout.md`). Block 18. Left out: how much it holds, beside the upload limits.
    - Also 31 Dec, first part: names that open the person's profile over the page (`shared/names.rs::PersonName`, `app/over.rs`), where the list already knows the person's id. Block 19. Left: Activity, the audit log, Who's coming, learning, meetings, the workshop's team and groups, notes and papers (their lists only carry a name: a migration), and items' names outside Loans.
-   - Next, in this order: a new title's name in the three languages; who sees the public components, and the way in; the certificates' colour picker, deleting an element and Create following the design.
+   - Also 31 Dec: a title's name in English, French and Arabic (`titles.name_fr`, `name_ar`; `screens::people::title_name`). Block 20. Left: the server's notes and emails say the English one.
+   - Next, in this order: who sees the public components, and the way in; the certificates' colour picker, deleting an element and Create following the design.
    - Not without abdallah: emails with their own text, the profile links in forms, selecting many items, components' pictures, "Something happened" from Loans, a design that isn't A4.
 
 **0. The real database updates itself** after each release since 30 Dec (abdallah's yes; handbook, "Database updates"). Nothing to do by hand any more; go-live prints its one line.
@@ -71,7 +72,7 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 ## Being built now
 Points 1 and 2 above.
 
-New migrations: a date after the last one (`20270205280000`). Database tests used: up to 194.
+New migrations: a date after the last one (`20270205290000`). Database tests used: up to 195.
 
 ## Half done
 - **How code reaches the app since 25 Dec:** `test/next` first (every check and the full click test, on GitHub), then the same commit to `main`, then its migrations (by themselves), then `python tools/update-desktop.py` (the Windows icon abdallah opens keeps a build of its own; this gives it the live one). Rules in `CLAUDE.md`, "When each check runs".
