@@ -288,16 +288,12 @@ pub fn Projects(
             })
             .collect();
         if shown.is_empty() {
-            let (title, body) = match (h.all, hidden.get()) {
-                (true, true) => ("prj-none-hidden", ""),
-                _ => ("prj-none", "prj-none-body"),
+            let title = if h.all && hidden.get() {
+                "prj-none-hidden"
+            } else {
+                "prj-none"
             };
-            let body = Signal::derive(move || match body {
-                "" => String::new(),
-                k => t(ui.lang.get(), k, None),
-            });
-            return view! { <StateBlock icon=Icon::Projects title=tr(title) body=body /> }
-                .into_any();
+            return view! { <StateBlock icon=Icon::Projects title=tr(title) body="" /> }.into_any();
         }
         view! { <div class="pj-rows">{shown.into_iter().map(row).collect_view()}</div> }.into_any()
     };

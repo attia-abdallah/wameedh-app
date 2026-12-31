@@ -157,6 +157,6 @@ inbox-prj-asked-n = { $n ->
 }
 inbox-prj-accepted = Tu es dans { $project }
 inbox-prj-refused = Pas cette fois pour { $project }
-inbox-prj-mentor = Tu encadres { $project }
+inbox-prj-mentor = Tu es mentor de { $project }
 inbox-prj-mentor-body = Son équipe, ses tâches et ses demandes sont à toi.
 inbox-prj-gone = { $project } a été supprimé

@@ -182,10 +182,13 @@ pub fn ProjectRequests(
             .into_any(),
             Load::Error(code) => not_loaded(lang, "prj-requests-error", code, acts.retry),
             Load::Ready(all) if all.is_empty() => view! {
-                <StateBlock icon=Icon::People title=tr("prj-no-requests") body=tr("prj-no-requests-body") />
+                <StateBlock icon=Icon::People title=tr("prj-no-requests") body="" />
             }
             .into_any(),
-            Load::Ready(all) => view! { <div class="pj-rows">{all.into_iter().map(row).collect_view()}</div> }.into_any(),
+            Load::Ready(all) => {
+                view! { <div class="pj-rows">{all.into_iter().map(row).collect_view()}</div> }
+                    .into_any()
+            }
         }
     };
     let name = move || {

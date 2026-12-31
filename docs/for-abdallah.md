@@ -34,6 +34,10 @@ Everything that waits for you, everything you asked for, and every decision take
 | Attendance: what is late? | checked in more than 15 minutes after the session's start. Figma says "after 18:15", which fits only a session at 18:00 | |
 | Badges: “Not now” on somebody. When do they come back? | a badge: next club year, if they meet the rule again. A star: at the next hundred points | |
 | Badges: people who already met a rule before badges existed | they count. The badges that show without approval appear on their profile with no note; the others wait in To confirm | |
+| Projects: an accepted request, sent at once or held like the workshops' results? | at once: the person gets the note when you press Accept | |
+| Projects: can somebody be on two? | no, one at a time, as drawn ("You're on Nour 2. Leave it first"). Accepting somebody takes back what they asked elsewhere | |
+| Projects: after "Not this time", can they ask again? | yes, "Ask again" stands beside the answer. I drew it in Figma (237:80321) | |
+| Projects: who sees a new one? | Members, and whoever sees it can ask. "Who sees it" changes both, as for workshops | |
 | Badges: “On a team” and “Builder” | they come with phase 6, since they need projects and competitions. “Anything at the club” means workshops until then | |
 | Badges: can somebody confirm or give one to themselves? | no, nor a star; tickets you give yourself make no points | |
 | Stars: “At most 3 a year” | counts only the stars the rule suggested or gave; you can still give more by hand | |
@@ -210,6 +214,7 @@ Steps 1, 2 and 3 are done: they are in `docs/for-abdallah-done.md`.
    - In PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\wameedh.jks")) | Set-Clipboard`
    - GitHub, the same Secrets page, four secrets: `ANDROID_KEYSTORE_BASE64` (paste), `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_PASSWORD` (the same password), `ANDROID_KEY_ALIAS` (`wameedh`).
    - Tell me "key done": I make the first Android test build for your phone.
+9. **The projects' repositories on GitHub (31 Dec; nothing to do yet).** For the app to make a project's repository and let its team in, the club's GitHub organisation needs an app of its own, which only you can create. I write the exact steps here once the app's side is built, with the project space.
 
 # 1. To try
 
@@ -414,6 +419,16 @@ Not like the drawing, tell me if you mind: a batch is the year of the student ID
 62. Remove both the QR and the code: one line says that nothing on the paper leads to its check page.
 63. For one person only: their certificate, **Edit this certificate**, and the same. Their picture with the name already in it: add it with **Add an image zone**, stretch it over the page, and remove the name. In every list, in My certificates and on the check page it is still theirs, with their name.
 **My choices:** both the QR and the code may go, with that line. The last zone of a design stays, since a design without any zone means "not placed yet". On the club's standard design the mark and the thin line stay for everyone; in one person's, the rest can go.
+
+**23. Projects: the tab, making one, asking to join, answering** (phase 6, the first part)
+64. Open **Projects** (the tab on a phone, the sidebar on the PC), **New project**. Only the name is asked for. Write an objective, who you're looking for ("embedded C and mechanics"), the places, choose a mentor, **Save**.
+65. It is in the list with its mentor, who it looks for and the places left. Its three dots: Edit, Mentor, **Shown in Projects** (off: it goes under Hidden, and only you see it), **Show the team**, Delete, which asks first.
+66. From another account, a member's: open the project, **Ask to join**, pick the part (or write yours) and say why. The page then says which day you asked, with **Withdraw**.
+67. Back on yours: the bell has a note, and Projects has **Applications**. **Accept**, or **Not this time** with a word for them. They get a note either way, and an accepted person sees "Your project" at the top of the tab.
+68. The mentor you chose sees the requests of their own project only, and answers them.
+69. Lend something in Logistics: type the project's name. It is lent to the project.
+70. Signed out: the projects that "Anyone" may see are there, and **Ask to join** says to log in.
+**My choices:** see the four questions about projects in part 3. **Not yet:** the project's own space with its tasks (the next part), "Next: …" on Your project, the repository on GitHub (step 9 of part 0), Opportunities.
 
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.

@@ -108,7 +108,7 @@ Never end the turn only to wait: the rule is in `CLAUDE.md`, "How the work goes"
 ## What abdallah expects, beyond the rules
 - **Show, don't explain.** Short plain words, a picture or what to press. Options come with a recommendation. A page made only to show finished work is waste: Figma is where the design is looked at; pictures side by side only when there is a choice to make.
 - **Decide and go on.** A question is written in `docs/for-abdallah.md`, "To decide", with the choice made meanwhile and why; the work doesn't wait. An idea said mid-work goes into "Your ideas" there, in abdallah's own words, and is built after the plan.
-- **Database changes** have a standing yes until the plan is finished (14 Dec), once every test passed on that commit. Secrets, sign-ins, anything paid, and phase 6 don't.
+- **Database changes** have a standing yes until the plan is finished (14 Dec), once every test passed on that commit. Secrets, sign-ins and anything paid don't. Phase 6 has its OK since 31 Dec.
 - **Arabic is a true mirror:** the order of elements, switches, drawings and arrows start from the right. The logo files are never turned.
 - **Nobody is treated as stupid:** no line that says what is obvious, required fields marked with `*`, few boxes and headings. A section somebody has no power for isn't there at all; one they may use but that is empty says so.
 - **Every editor is flexible:** only the name is required, every other row can go, "Add" ends the list, an empty one shows nothing.
