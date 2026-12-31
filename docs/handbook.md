@@ -187,4 +187,4 @@ Since 29 Dec 2026 (abdallah asked for it). `.github/workflows/database.yml` runs
 - **Connections:** Figma (drawing), Supabase (looking at the real database, and the backup way of updating it), both signed in by abdallah.
 
 ## When a bug gets through
-Fix it, then add the check that would have caught it, in the same commit: a line in `tools/walk.mjs` (what a page must never do), a database test, a unit test, a design rule. Note it in for-abdallah with its cause.
+Fix it, then add the check that would have caught it, in the same commit: a line in `tools/walk.mjs` (what a page must never do), a database test, a unit test, a design rule. Note it in for-abdallah with its cause. In `walk.mjs`, the script given to the page is one long string: a `'\n'` typed in it becomes a real line break and every page loses its helpers, so each step waits for its limit (31 Dec, 40 minutes lost). Write `\\n`; it is checked when it starts.
