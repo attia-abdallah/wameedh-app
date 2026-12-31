@@ -1,5 +1,6 @@
 //! Club: past boards (P0.38) and public profiles (P0.45).
 
+use super::over::Over;
 use super::people;
 use super::{Nav, Screen};
 use crate::screens::past_boards::{BoardsState, PastBoards};
@@ -14,6 +15,8 @@ pub struct Section {
     pub load_boards: Callback<()>,
     pub open_public: Callback<String>,
     pub profile_open: RwSignal<Option<String>>,
+    /// The open profile has the page to itself; else it stands over another (`over.rs`).
+    pub profile_paged: Signal<bool>,
     pub profile_screen: Screen,
 }
 
@@ -24,7 +27,9 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         pc_section,
         ..
     } = nav;
-    let people::Section { open_person, .. } = people;
+    let people::Section {
+        open_person, over, ..
+    } = people;
     let boards_open = RwSignal::new(false);
     let boards_state = RwSignal::new(BoardsState::Loading);
     let load_boards = move || {
@@ -39,6 +44,8 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         }
     });
     let profile_open = RwSignal::new(None::<String>);
+    let profile_paged =
+        Signal::derive(move || profile_open.with(Option::is_some) && over.get() != Over::Public);
     let profile_state = RwSignal::new(ProfileState::Loading);
     let profile_photo = RwSignal::new(None::<String>);
     let file_failed = RwSignal::new(None::<String>);
@@ -119,6 +126,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
         load_boards: Callback::new(move |()| load_boards()),
         open_public,
         profile_open,
+        profile_paged,
         profile_screen: Callback::new(move |phone| profile_screen(phone).into_any()),
     }
 }

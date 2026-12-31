@@ -46,6 +46,7 @@ mod my_certificates;
 mod my_loans;
 mod my_pictures;
 mod nav;
+mod over;
 mod palette;
 mod papers;
 mod people;
@@ -82,6 +83,7 @@ use crate::screens::media_search::SearchPage;
 use crate::screens::not_found::NotFound;
 use crate::screens::shell::{PcShell, PhoneShell, TabId, Tool};
 use crate::screens::standing::StandingScreen;
+use crate::shared::names::OverThePage;
 use leptos::prelude::*;
 use wameedh_core::Lang;
 
@@ -362,6 +364,7 @@ pub fn AppShell(
     let meetings = meetings::start(nav, workshops.wh_today);
     let my_certificates = my_certificates::start(nav);
     let person = person::start(nav, people);
+    over::start(nav, people, club, person);
     let ticket_rules = ticket_rules::start(nav);
     let inactive = inactive::start(nav, person);
     let badges = badges::start(nav);
@@ -601,17 +604,17 @@ pub fn AppShell(
             }.into_any(),
             Route::Tabs => view! {
                 <Show when=move || nav.pc.get() fallback=move || view! {
-                    <Show when=move || people.giving.get().is_none()
+                    <Show when=move || people.giving.get().is_none() || people.over.get() != over::Over::Nothing
                         fallback=move || view! { <div class="edit-phone">{move || people.give_screen.run(true)}</div> }>
                     <Show when=move || !years.handover_open.get() || years.past_open.get()
                         fallback=move || view! { <div class="edit-phone">{years.handover_screen.run(true)}</div> }>
                     <Show when=move || !years.past_open.get()
                         fallback=move || view! { <div class="edit-phone">{years.past_screen.run(true)}</div> }>
-                    <Show when=move || person.notify_to.with(Option::is_none)
+                    <Show when=move || person.notify_to.with(Option::is_none) || people.over.get() != over::Over::Nothing
                         fallback=move || view! { <div class="edit-phone">{person.notify_screen.run(true)}</div> }>
-                    <Show when=move || people.person_open.get().is_none()
+                    <Show when=move || !people.person_paged.get()
                         fallback=move || view! { <div class="edit-phone">{person.person_screen.run(true)}</div> }>
-                    <Show when=move || club.profile_open.get().is_none()
+                    <Show when=move || !club.profile_paged.get()
                         fallback=move || view! { <div class="edit-phone">{club.profile_screen.run(true)}</div> }>
                     <Show when=move || !(media.pi.open.with(Option::is_some) && media.rv_open.with(Option::is_none) && !media.mu_open.get() && nav.phone_tool.get() == Some(Tool::Media))
                     fallback=move || view! { <div class="edit-phone">{media.pi_screen.run(true)}</div> }>
@@ -734,13 +737,13 @@ pub fn AppShell(
                         <Show when=move || nav.pc_section.get() == "people" && powers.powers_open.get()>
                             {powers.powers_screen.run(false)}
                         </Show>
-                        <Show when=move || nav.pc_section.get() == "club" && logistics.components.open.with(Option::is_some) && club.profile_open.get().is_none()>
+                        <Show when=move || nav.pc_section.get() == "club" && logistics.components.open.with(Option::is_some) && !club.profile_paged.get()>
                             {logistics.components.screen.run(false)}
                         </Show>
-                        <Show when=move || nav.pc_section.get() == "club" && club.boards_open.get() && club.profile_open.get().is_none()>
+                        <Show when=move || nav.pc_section.get() == "club" && club.boards_open.get() && !club.profile_paged.get()>
                             {club.boards_screen.run(false)}
                         </Show>
-                        <Show when=move || nav.pc_section.get() == "club" && club.profile_open.get().is_some()>
+                        <Show when=move || nav.pc_section.get() == "club" && club.profile_paged.get()>
                             {club.profile_screen.run(false)}
                         </Show>
                         <Show when=move || nav.pc_section.get() == "people" && questions.pq_open.get() && questions.pq_editing.with(Option::is_none)>
@@ -751,10 +754,10 @@ pub fn AppShell(
                             {settings.fonts_screen.run(false)}
                         </Show>
                         <Show when=move || nav.pc_section.get() == "settings" && !settings.fonts_open.get()>{account_pages.settings_screen.run(())}</Show>
-                        <Show when=move || nav.pc_section.get() == "people" && !powers.powers_open.get() && !powers.titles_open.get() && !powers.grant_open.get() && !questions.pq_open.get() && people.giving.get().is_none() && people.person_open.get().is_none() && !years.past_open.get() && !years.handover_open.get()>{people_list.run(false)}</Show>
-                        <Show when=move || nav.pc_section.get() == "people" && years.handover_open.get() && !years.past_open.get() && people.person_open.get().is_none() && people.giving.get().is_none()>{years.handover_screen.run(false)}</Show>
-                        <Show when=move || nav.pc_section.get() == "people" && years.past_open.get() && people.person_open.get().is_none() && people.giving.get().is_none()>{years.past_screen.run(false)}</Show>
-                        <Show when=move || nav.pc_section.get() == "people" && !powers.powers_open.get() && !powers.titles_open.get() && !powers.grant_open.get() && people.giving.get().is_none() && people.person_open.get().is_some() && (person.notify_to.with(Option::is_none) || person.notify_dialog.get())>{person.person_screen.run(false)}</Show>
+                        <Show when=move || nav.pc_section.get() == "people" && !powers.powers_open.get() && !powers.titles_open.get() && !powers.grant_open.get() && !questions.pq_open.get() && people.giving.get().is_none() && !people.person_paged.get() && !years.past_open.get() && !years.handover_open.get()>{people_list.run(false)}</Show>
+                        <Show when=move || nav.pc_section.get() == "people" && years.handover_open.get() && !years.past_open.get() && !people.person_paged.get() && people.giving.get().is_none()>{years.handover_screen.run(false)}</Show>
+                        <Show when=move || nav.pc_section.get() == "people" && years.past_open.get() && !people.person_paged.get() && people.giving.get().is_none()>{years.past_screen.run(false)}</Show>
+                        <Show when=move || nav.pc_section.get() == "people" && !powers.powers_open.get() && !powers.titles_open.get() && !powers.grant_open.get() && people.giving.get().is_none() && people.person_paged.get() && (person.notify_to.with(Option::is_none) || person.notify_dialog.get())>{person.person_screen.run(false)}</Show>
                         <Show when=move || nav.pc_section.get() == "people" && person.notify_to.with(Option::is_some) && !person.notify_dialog.get()>{person.notify_screen.run(false)}</Show>
                         <Show when=move || nav.pc_section.get() == "people" && !powers.powers_open.get() && !powers.titles_open.get() && !powers.grant_open.get() && people.giving.get().is_some()>{move || people.give_screen.run(false)}</Show>
                     </PcShell>
@@ -762,6 +765,7 @@ pub fn AppShell(
             }.into_any(),
             step => account_pages.account_screen.run(step),
         })}
+        <Show when=move || !nav.pc.get()><OverThePage phone=true /></Show>
     }
 }
 

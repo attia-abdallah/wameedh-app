@@ -27,6 +27,7 @@ use crate::screens::applications_table::{
 use crate::screens::people::Filter;
 use crate::screens::shell::{Inspector, PanelClose, on_empty};
 use crate::shared::load::{Load, load_error};
+use crate::shared::names::PersonName;
 
 pub type ApplicationsState = Load<All>;
 
@@ -1133,7 +1134,7 @@ pub fn Applications(
                                     on_click=Callback::new(move |_| look.pick(None)) />
                             </div>
                             <div class="ct-page">
-                                <h1 class="t-large-title">{p.name.clone()}</h1>
+                                <h1 class="t-large-title"><PersonName id=p.person.clone() name=p.name.clone() /></h1>
                                 {offline_note}
                                 {move || done(ui.lang.get(), look, held.get(), acts)}
                                 {move || (!look.decline_open.get()).then(|| failure(ui.lang.get(), look))}
@@ -1202,7 +1203,7 @@ pub fn Applications(
                 <PanelClose on_close=Callback::new(move |()| look.pick(None)) />
                 <div class="ct-pane apl-pane">
                     <div class="apl-head">
-                        <h2 class="t-title">{p.name.clone()}</h2>
+                        <h2 class="t-title"><PersonName id=p.person.clone() name=p.name.clone() /></h2>
                         <p class="apl-sub t-body">{line(ui.lang.get(), &p, true)}</p>
                         {standing_line(&p)}
                     </div>

@@ -95,7 +95,7 @@ Everything you said while something else was being built. The long version of ea
 
 | Your idea | When | Where it stands |
 |---|---|---|
-| A person’s name opens their profile, and an item’s name opens the item, wherever they show; back returns where you were | 29 Dec | noted, after the plan. Details in "Your ideas: the details" |
+| A person’s name opens their profile, and an item’s name opens the item, wherever they show; back returns where you were | 29 Dec | first part built 31 Dec: block 19 of "To try"; the lists that only know a name come after. Details in "Your ideas: the details" |
 | Timetables: upload a file that fills a whole schedule, with an empty CSV to download and fill | 29 Dec | noted, after the plan. Details in "Your ideas: the details" |
 | Timetables: add your own fields to an event (the teacher's name...), for a person, a group or a title | 29 Dec | noted, after the plan. Same place |
 | Who’s free: "X isn't a priority", so people with a lecture still show as free, with what they'd miss | 29 Dec | noted, after the plan. Same place |
@@ -386,6 +386,12 @@ Not like the drawing, tell me if you mind: a batch is the year of the student ID
 
 **18. "Deleted media" on the Drive** (your idea of 29 Dec)
 47. Media: delete a picture and wait until Undo is gone. Then open the club's Drive (wameedhapp@gmail.com, drive.google.com): at the top, beside "Wameedh app", there is a folder **Deleted media**, in it **Media**, in it the month, and the picture is there with its name. The same for an item's photo (Logistics), a contact's file (Contacts), a scan (Secretary), a session's file (Workshops) and the rest. Delete them there when you like: the app never touches that folder again. **To know:** what was deleted before this release is still in the Drive's own trash, for 30 days.
+
+**19. Names that open the person** (your idea of 29 Dec, first part)
+48. Workshop management, a workshop, Applications: open somebody, then press their **name** at the top. Their profile opens over the page. Back: the application is still open, with the same list, filter and place in it. The same on a phone.
+49. Press a name in these too: Who's free, a badge's holders, Inactive members, a ticket's conversation, a borrower's page (Loans), a certificate opened in Manage or in a workshop, somebody's feedback, somebody of a mentor's team, and Attendance when you can only read it. Each time Back brings you where you were.
+50. A borrower or a certificate **without an account** stays plain text: there is nothing to open. What you see follows your powers: with People you get the person's page, without it their public profile.
+**Not yet:** Activity, the audit log, Who's coming, meetings, the workshop's team and groups. **My choice:** in a list where a click already does something, the row keeps doing it.
 
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.

@@ -20,6 +20,7 @@ use crate::screens::contacts::{Avatar, comma, not_loaded, whole};
 use crate::screens::ticket_files::{FileNote, FileRows, Files, SendFile, size};
 use crate::screens::ticket_words::{args, day_said, event, first_name, is_note, opener, to_phrase};
 use crate::shared::load::Load;
+use crate::shared::names::PersonName;
 
 pub type TicketState = Load<Page>;
 
@@ -310,13 +311,15 @@ fn entry(lang: Lang, me: &str, e: Entry, today: Day, acts: Acts) -> AnyView {
         Some(b) if b.id == me => t(lang, "tkt-you", None),
         _ => who.clone(),
     };
+    // Their own words need no way to themselves.
+    let writer = e.by.as_ref().filter(|b| b.id != me).map(|b| b.id.clone());
     let files = e.files.clone();
     let album = e.album.clone();
     view! {
         <li class="tkt-entry">
             <Avatar name=who class="tkt-small-face" />
             <div class="tkt-entry-text">
-                <span class="t-caption tkt-entry-who"><bdi>{said}</bdi>{comma(lang)}{stamp(lang, &e, today)}</span>
+                <span class="t-caption tkt-entry-who"><PersonName id=writer name=said />{comma(lang)}{stamp(lang, &e, today)}</span>
                 {e.body.map(|b| view! { <p class="t-body tkt-said" dir="auto">{b}</p> })}
                 {(!files.is_empty() || album.is_some()).then(|| view! {
                     <ListCard>

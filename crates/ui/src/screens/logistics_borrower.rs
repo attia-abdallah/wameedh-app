@@ -29,6 +29,7 @@ use crate::pdf;
 use crate::screens::media::Thumbs;
 use crate::screens::unlock::first_name;
 use crate::shared::load::{Load, load_error};
+use crate::shared::names::PersonName;
 
 pub type BorrowerState = Load<Borrower>;
 
@@ -506,7 +507,7 @@ pub fn BorrowerScreen(
         let lang = ui.lang.get();
         let words = view! {
             <div class="ln-head-words">
-                <h1 class="t-large-title lg-own">{b.name.clone()}</h1>
+                <h1 class="t-large-title lg-own"><PersonName id=b.person.clone() name=b.name.clone() /></h1>
                 <p class="t-body lg-copy">{borrower_line(lang, b)}</p>
             </div>
         };

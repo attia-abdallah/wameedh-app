@@ -1,5 +1,6 @@
 //! People (P0.30): the list, the open person, and Give a title (P0.32).
 
+use super::over::Over;
 use super::powers;
 use super::questions;
 use super::{Nav, Screen};
@@ -20,6 +21,12 @@ pub struct Section {
     pub load_people: Callback<()>,
     pub load_person: Callback<String>,
     pub open_give: Callback<Option<String>>,
+    /// The open person stands over another page (`over.rs`), not in People.
+    pub over: RwSignal<Over>,
+    /// The open person has the page to themselves.
+    pub person_paged: Signal<bool>,
+    /// The name that was pressed, shown while the page loads.
+    pub pressed_name: RwSignal<String>,
     pub open_person: Callback<String>,
     pub people_at: RwSignal<String>,
     pub people_card: RwSignal<Option<crate::screens::people::CardState>>,
@@ -79,6 +86,9 @@ pub fn start(nav: Nav) -> Section {
         });
     };
     let person_open = RwSignal::new(None::<String>);
+    let over = RwSignal::new(Over::Nothing);
+    let person_paged =
+        Signal::derive(move || person_open.with(Option::is_some) && over.get() != Over::Person);
     let person_state = RwSignal::new(PageState::Loading);
     // P0.36: may I suspend the open person, and are they suspended or banned.
     let person_standing = RwSignal::new(wameedh_supa::people::Standing::default());
@@ -150,6 +160,15 @@ pub fn start(nav: Nav) -> Section {
                 .unwrap_or_default(),
             _ => Default::default(),
         })
+    });
+    let pressed_name = RwSignal::new(String::new());
+    let person_known = Signal::derive(move || {
+        let (name, line) = person_known.get();
+        if name.is_empty() && over.get() == Over::Person {
+            (pressed_name.get(), line)
+        } else {
+            (name, line)
+        }
     });
     let giving = RwSignal::new(None::<Option<String>>);
     let give_state = RwSignal::new(GiveState::Idle);
@@ -260,6 +279,9 @@ pub fn start(nav: Nav) -> Section {
         load_person: Callback::new(load_person),
         open_give,
         open_person,
+        over,
+        person_paged,
+        pressed_name,
         people_at,
         people_card,
         people_loaded,

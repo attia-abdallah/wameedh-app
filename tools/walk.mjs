@@ -320,9 +320,14 @@ const PAGE = `(() => { const A = ${JSON.stringify(ANSWERS)}; const at = new Date
   window.addEventListener('click', (e) => { const l = e.target.closest?.('a[href]'); if (l && l.origin !== location.origin) { e.preventDefault(); __asked.push('LINK ' + l.href); } }, true);
   window.__things = () => [...document.querySelectorAll('#app button, #app a, #app input, #app select, #app textarea, #app summary, #app [role=button], #app [role=tab], #app [role=option], #app [role=menuitem], #app [tabindex="0"]')]
     .filter((e) => { const b = e.getBoundingClientRect(); return b.width && b.height && !e.disabled && getComputedStyle(e).visibility !== 'hidden' && !(e.type === 'file')
+      // What lies under a profile opened over the page can't be reached.
+      && !e.closest('[inert]')
       // Of a calendar's hundred years, the first, the chosen one and the next are enough.
       && !(e.matches('.dt-year:not(.dt-day-on)') && e.previousElementSibling && !e.previousElementSibling.matches('.dt-day-on')); });
-  window.__press = (k) => { const e = __things()[k]; if (!e) return false; const t = e.tagName;
+  // A name that opens a profile: the page under it has to be the same once Back took it away.
+  window.__under = () => [...document.querySelectorAll('.pc-main > :not(.over-page), #app > :not(.over-page):not(.pc-shell)')].map((e) => e.innerText).join('\n');
+  window.__over = () => { const o = [...document.querySelectorAll('.over-page')].find((e) => !e.hidden); return !!o?.innerText.trim(); };
+  window.__press = (k) => { const e = __things()[k]; if (!e) return false; const t = e.tagName; window.__named = e.matches('.person-name') && !__over() ? { under: __under() } : null;
     if ((t === 'INPUT' && !['checkbox', 'radio', 'button'].includes(e.type)) || t === 'TEXTAREA') { e.focus(); const p = t === 'INPUT' ? HTMLInputElement : HTMLTextAreaElement;
       Object.getOwnPropertyDescriptor(p.prototype, 'value').set.call(e, e.type === 'date' ? '2026-12-20' : e.type === 'time' ? '15:30' : e.type === 'number' ? '12' : 'amina');
       e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); } else { e.focus(); e.click(); } return true; };
@@ -457,6 +462,7 @@ async function browser(k, tries = 3) {
     // arrows (31 Dec: the title was drawn once).
     now.noMonth = await ask(`[...document.querySelectorAll('dialog[open]')].some((d) => d.querySelector('.dt-grid') && !(d.querySelector('.dt-word') && d.querySelector('.dt-nav')))`);
     if (!presses.length && !earlier) now.hold = await ask('__hold()');
+    const named = presses.length && !earlier && calm && await ask('!!window.__named');
     // A side panel that a press opened has a button to close it, and a click on empty space beside
     // it closes it, on every page (abdallah, 16, 24 and 29 Dec). Tried once what the page is has
     // been kept: the next step opens its address again.
@@ -465,6 +471,12 @@ async function browser(k, tries = 3) {
     if (opened && calm) {
       now.side = await ask(`__panel().className || __panel().tagName`); const closes = await ask(`__closes()`), form = !closes && await ask(`__cancels()`); now.noButton = !closes && !form;
       if (!form && await ask('__emptyClick()')) { await settled(); now.stays = await ask(`!!__panel()`); } }
+    // A name opens its profile over the page, and Back only takes it away (abdallah, 29 Dec).
+    if (named) { now.named = 'ok';
+      if (!await ask('__over()')) now.named = 'nothing opened';
+      else { await ask('history.back()'); await settled();
+        if (await ask('__over()')) now.named = 'Back left the profile open';
+        else if (!await ask('__named.under === __under()')) now.named = 'the page under it changed'; } }
     // Reads that start together may leave in either order.
     now.asked = now.asked?.map((q) => q.replace(/127\.0\.0\.1(:|%3A)\d+/g, 'here')).sort();
     steps[key] = { calm, reached, panics, ...now };
@@ -548,6 +560,9 @@ if (!earlier) {
   for (const [key, s] of all) { const last = key.split(' ').pop(), on = steps[key.slice(0, -last.length - 1)];
     if (key.split(' ').length > 2 && s.calm && s.reached && on?.calm && on.arrows?.includes(+last) && s.at === on.at && s.html === on.html && s.asked?.length === on.asked?.length) still.set(`${s.at}: ${on.things[+last]}`, key); }
   list('A row with an arrow does nothing', [...still].map(([what, key]) => `${what}  <- ${key}`));
+  const names = all.filter(([, s]) => s.named);
+  list('A name that opens a profile', names.filter(([, s]) => s.named !== 'ok').map(([k, s]) => `${k}: ${s.named}`));
+  console.log(`${names.length} names opened`);
   list('A calendar without its month or its arrows', all.filter(([, s]) => s.noMonth).map(([k]) => k));
   list('A button that was there is gone', all.filter(([, s]) => s.calm && !s.reached).map(([k]) => k));
   list('No sample answer for (add it to ANSWERS)', [...new Set(all.flatMap(([, s]) => s.unknown ?? []))]);

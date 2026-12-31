@@ -167,6 +167,16 @@
 .pc-shell { flex: 1; display: flex; min-block-size: 100dvh; background: var(--page); overflow-x: clip; }
 /* The section slides with the sidebar edge (transform), so it must never make a scrollbar. */
 .pc-main { flex: 1; min-inline-size: 0; display: flex; }
+/* A name that opens its person's profile: it reads as any name, underlined under the pointer.
+   It is 48 tall to a finger, without moving what is around it. */
+.person-name { position: relative; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
+.person-name::after { content: ""; position: absolute; inset-inline: 0; inset-block: calc((100% - 48px) / 2); }
+@media (hover: hover) { .person-name:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; } }
+/* The profile over the page: the section's place beside the sidebar, or the whole phone. */
+.over-page { position: fixed; inset-block: 0; inset-inline: 264px 0; z-index: 2; display: flex; overflow-y: auto; background: var(--page); outline: none; }
+.over-page[hidden] { display: none; }
+.sidebar-folded ~ .pc-main > .over-page { inset-inline-start: 56px; }
+.over-page-phone { inset: 0; flex-direction: column; z-index: 20; }
 /* List pane: 440 wide, 24 in, 12 between blocks, a hairline at its end. */
 .list-pane {
   flex: none; inline-size: 440px; display: flex; flex-direction: column; gap: var(--space-12);

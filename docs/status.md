@@ -28,7 +28,8 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 8. **abdallah's ideas** (`docs/for-abdallah.md`, part 4), since nothing else is left and phase 6 waits for their OK: those with no open question first, a few per release.
    - Done on 31 Dec: the calendar by month and year (one control, `controls/calendar.rs`, for every date), Save always in view in Titles, Results to send from Applications, the person picked in "Don't want to appear in posts", people without a timetable in Who's free. How to try them: block 17.
    - Also 31 Dec: what the app deletes goes to "Deleted media" on the Drive (`Drive::trash`, `docs/decisions/2026-12-12-drive-layout.md`). Block 18. Left out: how much it holds, beside the upload limits.
-   - Next, in this order: names that open what they name; a new title's name in the three languages; who sees the public components, and the way in; the certificates' colour picker, deleting an element and Create following the design.
+   - Also 31 Dec, first part: names that open the person's profile over the page (`shared/names.rs::PersonName`, `app/over.rs`), where the list already knows the person's id. Block 19. Left: Activity, the audit log, Who's coming, learning, meetings, the workshop's team and groups, notes and papers (their lists only carry a name: a migration), and items' names outside Loans.
+   - Next, in this order: a new title's name in the three languages; who sees the public components, and the way in; the certificates' colour picker, deleting an element and Create following the design.
    - Not without abdallah: emails with their own text, the profile links in forms, selecting many items, components' pictures, "Something happened" from Loans, a design that isn't A4.
 
 **0. The real database updates itself** after each release since 30 Dec (abdallah's yes; handbook, "Database updates"). Nothing to do by hand any more; go-live prints its one line.

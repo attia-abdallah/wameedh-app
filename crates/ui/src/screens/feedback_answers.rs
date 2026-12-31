@@ -27,6 +27,7 @@ use crate::screens::contacts::offline_line;
 use crate::screens::search::plain;
 use crate::shared::export::{Chosen, Column, ExportForm, ExportRow, export_list, list_table};
 use crate::shared::load::{Load, load_error};
+use crate::shared::names::PersonName;
 
 #[derive(Clone, Copy)]
 pub struct AnswersLook {
@@ -494,9 +495,9 @@ pub fn FeedbackAnswers(
             view! {
                 <div class="fa-head">
                     {if phone {
-                        view! { <h1 class="t-large-title" dir="auto">{p.name.clone()}</h1> }.into_any()
+                        view! { <h1 class="t-large-title" dir="auto"><PersonName id=p.id.clone() name=p.name.clone() /></h1> }.into_any()
                     } else {
-                        view! { <h2 class="t-title" dir="auto">{p.name.clone()}</h2> }.into_any()
+                        view! { <h2 class="t-title" dir="auto"><PersonName id=p.id.clone() name=p.name.clone() /></h2> }.into_any()
                     }}
                     <p class="t-label-regular">{line}</p>
                 </div>

@@ -405,7 +405,7 @@ pub fn PcShell(
                 jump_label=tr("jump") on_jump=on_jump
                 on_home=Callback::new(move |_| selected.set("workshops")) home_label=tr("home") on_toggle=toggle toggle_label=toggle_label
                 force_hover=force_hover />
-            <div class="pc-main" node_ref=main_ref>{children()}</div>
+            <div class="pc-main" node_ref=main_ref>{children()}<crate::shared::names::OverThePage phone=false /></div>
             <CommandPalette open=palette query=query groups=groups label=tr("jump")
                 placeholder=tr("palette-placeholder") no_results=no_results />
         </div>

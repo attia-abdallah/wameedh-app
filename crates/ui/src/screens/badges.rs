@@ -22,6 +22,7 @@ use crate::screens::no_posts::Finder;
 use crate::screens::people::title_name;
 use crate::screens::ticket_words::first_name;
 use crate::shared::load::{Load, load_error};
+use crate::shared::names::PersonName;
 
 pub type BadgesState = Load<BadgesAdmin>;
 
@@ -694,12 +695,12 @@ pub fn BadgesPage(
                     None => on,
                 };
                 let off = with(lang, "bdg-take", &[("name", h.name.clone())]);
-                let who = h.name.clone();
+                let (id, who) = (h.id.clone(), h.name.clone());
                 view! {
                     <div class="bdg-found">
                         <Avatar name=who.clone() class="ct-avatar-small" />
                         <span class="bdg-text">
-                            <span class="t-body" dir="auto">{who}</span>
+                            <span class="t-body" dir="auto"><PersonName id=id name=who /></span>
                             <span class="t-caption">{caption}</span>
                         </span>
                         {may.then(|| view! {

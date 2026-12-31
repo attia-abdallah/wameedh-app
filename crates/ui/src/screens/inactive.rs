@@ -21,6 +21,7 @@ use crate::screens::people::title_name;
 use crate::screens::ticket_words::first_name;
 use crate::shared::export::{Chosen, Column, ExportForm, ExportRow, export_list, list_table};
 use crate::shared::load::{Load, load_error};
+use crate::shared::names::PersonName;
 
 pub type InactiveState = Load<InactiveMembers>;
 
@@ -376,7 +377,7 @@ pub fn InactivePage(
                 {may.get().then(|| view! { <Checkbox checked=on label=p.name.clone() disabled=!p.may /> })}
                 <Avatar name=p.name.clone() />
                 <div class="ina-text">
-                    <span class="ina-name t-body-strong" dir="auto">{p.name.clone()}</span>
+                    <span class="ina-name t-body-strong" dir="auto"><PersonName id=p.id.clone() name=p.name.clone() /></span>
                     <span class="t-caption">{names(lang, &p.titles)}</span>
                     <span class="t-caption">{last_checked(lang, &p, this_year)}</span>
                     <span class="t-caption">{last_task(lang, &p, this_year)}</span>
@@ -397,7 +398,7 @@ pub fn InactivePage(
         let text = view! {
             <Avatar name=p.name.clone() />
             <span class="ina-text">
-                <span class="ina-name t-body-strong" dir="auto">{p.name.clone()}</span>
+                <span class="ina-name t-body-strong" dir="auto"><PersonName id=p.id.clone() name=p.name.clone() /></span>
                 <span class="t-caption">{came_back(lang, &p, this_year)}</span>
                 <span class="t-caption">{was}</span>
             </span>

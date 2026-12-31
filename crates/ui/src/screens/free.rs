@@ -31,6 +31,7 @@ use crate::screens::shell::{Inspector, InspectorEmpty};
 use crate::screens::ticket_form::Started;
 use crate::screens::timetables::{DayWords, class_line, day_name, kind_word, minutes, place};
 use crate::shared::load::Load;
+use crate::shared::names::PersonName;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum View {
@@ -238,12 +239,12 @@ fn who_name(lang: Lang, club: &Club, id: &str) -> String {
     }
 }
 
-fn person_row(name: String, line: Option<String>) -> impl IntoView {
+fn person_row(id: String, name: String, line: Option<String>) -> impl IntoView {
     view! {
         <div class="fr-person">
             <Avatar name=name.clone() />
             <span class="row-text">
-                <span class="t-body" dir="auto">{name}</span>
+                <span class="t-body" dir="auto"><PersonName id=id name=name /></span>
                 {line.map(|l| view! { <span class="t-caption fr-line">{l}</span> })}
             </span>
         </div>
@@ -251,12 +252,12 @@ fn person_row(name: String, line: Option<String>) -> impl IntoView {
 }
 
 /// Those whose timetable nobody added, under what was found: they never count as free.
-fn without_timetable(lang: Lang, names: Vec<String>) -> Option<impl IntoView> {
-    (!names.is_empty()).then(|| {
+fn without_timetable(lang: Lang, people: Vec<(String, String)>) -> Option<impl IntoView> {
+    (!people.is_empty()).then(|| {
         view! {
             <section class="fr-part">
-                <h2 class="t-label">{count(lang, "free-unknown", names.len())}</h2>
-                <div>{names.into_iter().map(|n| person_row(n, None)).collect_view()}</div>
+                <h2 class="t-label">{count(lang, "free-unknown", people.len())}</h2>
+                <div>{people.into_iter().map(|(id, n)| person_row(id, n, None)).collect_view()}</div>
             </section>
         }
     })
@@ -296,7 +297,7 @@ fn everyone_then(lang: Lang, club: &Club, list: &[AtATime]) -> impl IntoView + u
                         Then::Away => None,
                         _ => title_of(lang, club, &a.person),
                     };
-                    person_row(name(a), line)
+                    person_row(a.person.clone(), name(a), line)
                 })
                 .collect_view();
             view! {
@@ -853,7 +854,13 @@ pub fn Free(
         // Whose times nobody knows can't be promised.
         let (unknown, known): (Vec<_>, Vec<_>) =
             chosen.iter().partition(|p| times.unknown.contains(&p.id));
-        let unknown = without_timetable(lang, unknown.iter().map(|p| p.name.clone()).collect());
+        let unknown = without_timetable(
+            lang,
+            unknown
+                .iter()
+                .map(|p| (p.id.clone(), p.name.clone()))
+                .collect(),
+        );
         let exams = times
             .exams
             .iter()

@@ -53,11 +53,13 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
     let people::Section {
         open_person,
         person_open,
+        person_paged,
         ..
     } = all.people;
     let club::Section {
         open_public,
         profile_open,
+        profile_paged,
         ..
     } = all.club;
     let contacts::Section {
@@ -186,7 +188,10 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                         (TabId::Me, _) => "me",
                     }
                 };
-                if let Some(id) = profile_open.get().filter(|_| !on_pc || key == "club") {
+                if let Some(id) = profile_open
+                    .get()
+                    .filter(|_| profile_paged.get() && (!on_pc || key == "club"))
+                {
                     return Some(Place::Profile(id));
                 }
                 match key {
@@ -203,7 +208,10 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                         }
                         (Some(id), _) => Place::Workshop(id),
                     },
-                    "people" => person_open.get().map_or(Place::Section(key), Place::Person),
+                    "people" => person_open
+                        .get()
+                        .filter(|_| person_paged.get())
+                        .map_or(Place::Section(key), Place::Person),
                     "contacts" => contact_open
                         .get()
                         .map_or(Place::Section(key), Place::Contact),

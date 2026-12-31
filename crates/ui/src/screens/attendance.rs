@@ -14,6 +14,7 @@ use crate::pdf;
 use crate::screens::door::{Acts, Head, Look, Notes, clock, comma, day_words, number};
 use crate::shared::export::{Chosen, Column, ExportForm, ExportRow, export_list, list_table};
 use crate::shared::load::Load;
+use crate::shared::names::PersonName;
 
 /// What someone is in a session.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -276,6 +277,12 @@ pub fn Attendance(
             </span>
         };
         if !d.may_edit {
+            let text = view! {
+                <span class="row-text">
+                    <span class="t-body-strong"><PersonName id=p.id.clone() name=p.name.clone() /></span>
+                    <span class="ci-line t-label-regular">{standing_line(lang, mark, over(d))}</span>
+                </span>
+            };
             return view! { <li class="row ci-row">{text}</li> }.into_any();
         }
         let mine =

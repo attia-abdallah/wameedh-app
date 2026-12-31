@@ -24,6 +24,7 @@ use crate::screens::media::month;
 use crate::screens::shell::{Inspector, PanelClose, on_empty};
 use crate::shared::export::{Chosen, Column, ExportForm, ExportRow, export_list, list_table};
 use crate::shared::load::{Load, load_error};
+use crate::shared::names::PersonName;
 
 /// The filter's value for those of no workshop.
 const NO_EVENT: &str = "none";
@@ -523,7 +524,7 @@ pub fn CertificatesAll(
                                 <IconButton icon=Icon::Back label=tr("go-back") on_click=Callback::new(move |_| one.pick(None)) />
                             </div>
                             <div class="ct-page">
-                                <h1 class="t-large-title" dir="auto">{c.now.name.clone()}</h1>
+                                <h1 class="t-large-title" dir="auto"><PersonName id=c.person.clone() name=c.now.name.clone() /></h1>
                                 {offline_note}
                                 {said}
                                 {person.paper(&c)}
@@ -580,7 +581,7 @@ pub fn CertificatesAll(
             <Inspector>
                 <PanelClose on_close=Callback::new(move |()| one.pick(None)) />
                 <div class="ct-pane cc-pane">
-                    <h2 class="t-title" dir="auto">{c.now.name.clone()}</h2>
+                    <h2 class="t-title" dir="auto"><PersonName id=c.person.clone() name=c.now.name.clone() /></h2>
                     {person.what(&c)}
                     {person.paper(&c)}
                     {person.members(&c)}

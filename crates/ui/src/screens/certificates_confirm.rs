@@ -31,6 +31,7 @@ use crate::screens::contacts::{joined, not_loaded, offline_line};
 use crate::screens::shell::{Inspector, PanelClose, on_empty};
 use crate::shared::export::{Chosen, Column, ExportForm, ExportRow, export_list, list_table};
 use crate::shared::load::Load;
+use crate::shared::names::PersonName;
 
 pub type ConfirmState = Load<Certificates>;
 
@@ -1005,7 +1006,7 @@ pub fn CertificatesConfirm(
                                 <IconButton icon=Icon::Back label=tr("go-back") on_click=Callback::new(move |_| look.pick(None)) />
                             </div>
                             <div class="ct-page">
-                                <h1 class="t-large-title" dir="auto">{c.now.name.clone()}</h1>
+                                <h1 class="t-large-title" dir="auto"><PersonName id=c.person.clone() name=c.now.name.clone() /></h1>
                                 {offline_note}
                                 {said}
                                 {person.what(&c)}
@@ -1078,7 +1079,7 @@ pub fn CertificatesConfirm(
                         <PanelClose on_close=Callback::new(move |()| look.pick(None)) />
                     })}
                     <div class="ct-pane cc-pane" class:cc-pane-wide=wide>
-                        <h2 class="t-title" dir="auto">{c.now.name.clone()}</h2>
+                        <h2 class="t-title" dir="auto"><PersonName id=c.person.clone() name=c.now.name.clone() /></h2>
                         {person.what(&c)}
                         {person.paper(&c)}
                         {person.members(&c)}
