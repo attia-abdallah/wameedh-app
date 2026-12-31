@@ -126,7 +126,7 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#signup-", "full") {
         return Some(account::sign_up(ui, state));
     }
-    // address: #profile-{full,partly,taken,phonetaken,phoneformat,apply,end,saving,notsaved,offline,photo,uploading,big,type,failed,notigee,live}[-ar|-fr][-day][-phone] | P0.13 Complete your profile | Figma's sample answers for each state; `end` opens scrolled to the end; `live` reads and saves the signed-in account | lang day phone
+    // address: #profile-{full,partly,taken,phonetaken,phoneformat,apply,end,saving,notsaved,offline,photo,uploading,big,type,failed,notigee,more,moresending,morefailed,morelocked,live}[-ar|-fr][-day][-phone] | P0.13 Complete your profile | Figma's sample answers for each state; `end` opens scrolled to the end; `live` reads and saves the signed-in account | lang day phone
     if let Some(state) = asked.state("#profile-", "full") {
         return Some(account::complete_profile(ui, account, state));
     }

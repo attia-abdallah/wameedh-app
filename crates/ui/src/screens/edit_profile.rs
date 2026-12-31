@@ -250,8 +250,12 @@ pub fn EditProfile(
     });
     let busy = Signal::derive(move || state.get() == EditState::Busy);
     let name = form.name;
+    let sending = form.fields.clone();
     let can_save = Signal::derive(move || {
-        dirty.get() && !offline.get() && name.with(|n| !n.trim().is_empty())
+        dirty.get()
+            && !offline.get()
+            && !sending.iter().any(Field::waits)
+            && name.with(|n| !n.trim().is_empty())
     });
 
     // The message under the photo; true when it is an error.

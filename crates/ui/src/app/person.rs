@@ -775,6 +775,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
                     }
                 })
                 on_give_title=Callback::new(move |_| open_give.run(person_open.get_untracked()))
+                on_answer_file=open_file
                 on_fill=Callback::new(move |k: String| {
                     if fills_fields.get_untracked() {
                         fill_key.set(Some(k));

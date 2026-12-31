@@ -86,6 +86,17 @@ impl Files {
         send.run((*self, one, f));
     }
 
+    /// One file: the new one takes the place of the one before, once it isn't refused.
+    pub fn only(&self, f: web_sys::File, send: SendFile) {
+        self.add(f, send);
+        if self.refused.with_untracked(Option::is_none) {
+            let before: Vec<_> = self
+                .list
+                .with_untracked(|l| l[..l.len().saturating_sub(1)].to_vec());
+            before.into_iter().for_each(|o| self.remove(o));
+        }
+    }
+
     pub fn again(&self, one: One, send: SendFile) {
         if let Some(f) = self.files.with_value(|m| m.get(&one.key).cloned()) {
             one.sent.update(|s| {

@@ -65,6 +65,53 @@ pub fn sign_up(ui: Ui, state: String) -> AnyView {
     .into_any()
 }
 
+/// The two kinds a question can have beyond Figma's nine: several choices and a file.
+fn several_and_file(state: &str) -> Vec<crate::screens::complete_profile::Field> {
+    use crate::screens::complete_profile::Field;
+    let questions: Vec<wameedh_supa::profile::Question> =
+        serde_json::from_value(serde_json::json!([
+            { "id": "m1", "key": "likes", "kind": "multi_choice", "required": false, "locks": true,
+              "label": { "en": "What do you want to learn?", "fr": "Que veux-tu apprendre ?", "ar": "ماذا تريد أن تتعلم؟" },
+              "hint": { "en": "Tick all that apply", "fr": "Coche tout ce qui te va", "ar": "اختر كل ما يناسبك" },
+              "options": [
+                { "value": "pcb", "en": "PCB design", "fr": "Conception de PCB", "ar": "تصميم الدارات المطبوعة" },
+                { "value": "code", "en": "Programming", "fr": "Programmation", "ar": "البرمجة" },
+                { "value": "print", "en": "3D printing", "fr": "Impression 3D", "ar": "الطباعة ثلاثية الأبعاد" }] },
+            { "id": "m2", "key": "cv", "kind": "file", "required": true, "locks": true,
+              "label": { "en": "Your CV", "fr": "Ton CV", "ar": "سيرتك الذاتية" } }
+        ]))
+        .expect("sample questions parse");
+    let locked = state == "morelocked";
+    let list: Vec<Field> = questions
+        .into_iter()
+        .map(|q| {
+            let value = if q.key == "cv" {
+                r#"{"id":"f1","name":"amina-cv.pdf","mime":"application/pdf","size":180000}"#
+            } else {
+                r#"["pcb","print"]"#
+            };
+            Field::new(q, value, locked)
+        })
+        .collect();
+    if let Some(one) = list[1]
+        .files
+        .and_then(|f| f.list.get_untracked().first().copied())
+    {
+        one.sent.update(|s| match state {
+            "moresending" => {
+                s.id = None;
+                s.going = Some(40);
+            }
+            "morefailed" => {
+                s.id = None;
+                s.failed = Some("F-502".into());
+            }
+            _ => {}
+        });
+    }
+    list
+}
+
 /// `#profile-`
 pub fn complete_profile(ui: Ui, account: Account, state: String) -> AnyView {
     use crate::screens::complete_profile::{
@@ -119,13 +166,17 @@ pub fn complete_profile(ui: Ui, account: Account, state: String) -> AnyView {
                 _ => "",
             }
         };
-        let list: Vec<Field> = profile::sample_questions()
+        let mut list: Vec<Field> = profile::sample_questions()
             .into_iter()
             .map(|q| {
                 let v = sample(&q.key);
                 Field::new(q, v, false)
             })
             .collect();
+        if state.starts_with("more") {
+            list.truncate(4);
+            list.extend(several_and_file(&state));
+        }
         if state == "taken" {
             let lang = ui.lang.get_untracked();
             let sent = serde_json::json!({ "username": "amina" });

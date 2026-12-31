@@ -121,16 +121,39 @@ fn answer_label(lang: Lang, key: &str, written: &str, gender: Option<&str>) -> S
     if s == id { written.to_string() } else { s }
 }
 
-/// The profile answers as rows: (label, value). Level and group share one row.
-pub fn answer_rows(lang: Lang, p: &PersonPage) -> Vec<(String, String)> {
+/// The file of an answer that is one.
+fn answer_file(a: &wameedh_supa::people::PageAnswer) -> Option<wameedh_supa::tasks::TaskFile> {
+    (a.kind == QuestionKind::File)
+        .then(|| serde_json::from_value(a.value.clone()).ok())
+        .flatten()
+}
+
+/// One line of the profile answers.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct AnswerRow {
+    pub label: String,
+    pub value: String,
+    /// The key of a locked answer, for its unlock (P0.42).
+    pub locked: Option<String>,
+    /// The id of the file it opens.
+    pub file: Option<String>,
+}
+
+/// The profile answers as rows. Level and group share one row.
+pub fn answer_rows(lang: Lang, p: &PersonPage) -> Vec<AnswerRow> {
     let tag = lang.tag();
     let gender = p.admin_value("gender");
+    let plain = |label, value| AnswerRow {
+        label,
+        value,
+        ..AnswerRow::default()
+    };
     let mut rows = Vec::new();
     if let Some(u) = &p.username {
-        rows.push((t(lang, "person-q-username", None), u.clone()));
+        rows.push(plain(t(lang, "person-q-username", None), u.clone()));
     }
     if let Some(ph) = &p.phone {
-        rows.push((t(lang, "person-q-phone", None), local_phone(ph)));
+        rows.push(plain(t(lang, "person-q-phone", None), local_phone(ph)));
     }
     let group = p
         .answers
@@ -148,6 +171,7 @@ pub fn answer_rows(lang: Lang, p: &PersonPage) -> Vec<(String, String)> {
                 .map(|o| o.words.get(tag).to_string())
                 .unwrap_or_else(|| v.to_string())
         };
+        let mut locked = (a.locks && !a.unlocked).then(|| a.key.clone());
         let value = match a.kind {
             QuestionKind::YesNo => match a.value.as_bool() {
                 Some(true) => t(lang, "profile-yes", None),
@@ -179,7 +203,20 @@ pub fn answer_rows(lang: Lang, p: &PersonPage) -> Vec<(String, String)> {
             QuestionKind::LongText if a.locks && !a.unlocked => {
                 t(lang, "person-locked-unlock", None)
             }
-            QuestionKind::File | QuestionKind::Photo => continue,
+            QuestionKind::Photo => continue,
+            QuestionKind::File => {
+                // Opened by its row; a locked one has a second row for its unlock.
+                let name = answer_file(a).map(|f| f.name).unwrap_or_default();
+                if locked.is_some() && !name.is_empty() {
+                    rows.push(AnswerRow {
+                        label: answer_label(lang, &a.key, a.label.get(tag), gender.as_deref()),
+                        value: t(lang, "person-locked-unlock", None),
+                        locked: locked.take(),
+                        file: None,
+                    });
+                }
+                crate::screens::contacts::whole(&name)
+            }
             _ => match &a.value {
                 serde_json::Value::String(s) => s.clone(),
                 serde_json::Value::Number(n) => n.to_string(),
@@ -195,16 +232,21 @@ pub fn answer_rows(lang: Lang, p: &PersonPage) -> Vec<(String, String)> {
             let mut args = FluentArgs::new();
             args.set("level", value);
             args.set("group", g.clone());
-            rows.push((
-                t(lang, "person-q-level-group", None),
-                t(lang, "people-level-group", Some(&args)),
-            ));
+            rows.push(AnswerRow {
+                locked,
+                ..plain(
+                    t(lang, "person-q-level-group", None),
+                    t(lang, "people-level-group", Some(&args)),
+                )
+            });
             continue;
         }
-        rows.push((
-            answer_label(lang, &a.key, a.label.get(tag), gender.as_deref()),
+        rows.push(AnswerRow {
+            label: answer_label(lang, &a.key, a.label.get(tag), gender.as_deref()),
             value,
-        ));
+            locked,
+            file: answer_file(a).map(|f| f.id),
+        });
     }
     rows
 }
@@ -300,6 +342,9 @@ pub fn Person(
     /// P0.31 fill a field (747:487): a click on a field admins fill in, by its key.
     #[prop(optional)]
     on_fill: Option<Callback<String>>,
+    /// Opens the file somebody answered a question with, by its id.
+    #[prop(optional)]
+    on_answer_file: Option<Callback<String>>,
     /// Under the header: suspended or banned (P0.36), with the way to end it.
     #[prop(optional, into)]
     notice: Option<ViewFn>,
@@ -429,27 +474,15 @@ pub fn Person(
     let person_tab = move |p: PersonPage| {
         let lang = ui.lang.get();
         let locked = t(lang, "person-locked-unlock", None);
-        // Which rows are locked answers that can be unlocked, by their label.
-        let lockable: Vec<(String, String)> = if on_unlock.is_some() && unlocks.get() {
-            p.answers
-                .iter()
-                .filter(|a| a.locks && !a.unlocked)
-                .map(|a| (a.label.get(lang.tag()).to_string(), a.key.clone()))
-                .collect()
-        } else {
-            Vec::new()
-        };
         let answers = answer_rows(lang, &p)
             .into_iter()
-            .map(|(label, value)| {
-                let click = lockable
-                    .iter()
-                    .find(|(l, _)| *l == label)
-                    .zip(on_unlock)
-                    .map(|((_, k), cb)| {
-                        let k = k.clone();
-                        Callback::new(move |_| cb.run(k.clone()))
-                    });
+            .map(|row| {
+                let AnswerRow { label, value, locked: key, file } = row;
+                let unlock = key.filter(|_| unlocks.get()).zip(on_unlock);
+                let click = file
+                    .zip(on_answer_file)
+                    .or(unlock)
+                    .map(|(what, cb)| Callback::new(move |_| cb.run(what.clone())));
                 // Phone (132:59783): a locked long answer is a caption with a chevron.
                 if phone && value == locked {
                     match click {
@@ -807,7 +840,7 @@ mod tests {
     #[test]
     fn answers_merge_level_and_group_and_shorten_labels() {
         let rows = answer_rows(Lang::En, &page());
-        let labels: Vec<&str> = rows.iter().map(|(l, _)| l.as_str()).collect();
+        let labels: Vec<&str> = rows.iter().map(|r| r.label.as_str()).collect();
         assert_eq!(
             labels,
             [
@@ -819,8 +852,33 @@ mod tests {
                 "What she knew about Wameedh"
             ]
         );
-        assert_eq!(rows[1].1, "0550 41 27 93");
-        assert_eq!(rows[5].1, "Locked. Unlock");
+        assert_eq!(rows[1].value, "0550 41 27 93");
+        assert_eq!(rows[5].value, "Locked. Unlock");
+        // Whatever its label says there, a locked answer opens its unlock.
+        let keys: Vec<_> = rows.iter().filter_map(|r| r.locked.as_deref()).collect();
+        assert_eq!(keys, ["student_id", "igee_student", "knew_wameedh"]);
+    }
+
+    #[test]
+    fn a_file_answer_opens_and_a_locked_one_unlocks_beside_it() {
+        let mut p = page();
+        p.answers = serde_json::from_value(serde_json::json!([
+            { "key": "cv", "kind": "file", "label": { "en": "CV" }, "locks": true,
+              "value": { "id": "f1", "name": "cv.pdf", "mime": "application/pdf", "size": 9 } }
+        ]))
+        .unwrap();
+        let rows = answer_rows(Lang::En, &p);
+        let [.., unlock, file] = rows.as_slice() else {
+            panic!("two rows")
+        };
+        assert_eq!(
+            (unlock.locked.as_deref(), unlock.file.as_deref()),
+            (Some("cv"), None)
+        );
+        assert_eq!(
+            (file.locked.as_deref(), file.file.as_deref()),
+            (None, Some("f1"))
+        );
     }
 }
 

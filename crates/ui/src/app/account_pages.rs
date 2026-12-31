@@ -133,6 +133,14 @@ pub fn start(
         _ => photo.set(Photo::Failed(file.name(), "A-401".into())),
     });
 
+    provide_context(profile::AnswerFiles {
+        send: task_files::sender(account),
+        open: Callback::new(move |(id, failed): (String, Callback<String>)| {
+            task_files::open(account, id, move |code| failed.run(code));
+        }),
+        tidy: Callback::new(move |ids| task_files::tidy(account, ids)),
+    });
+
     // Edit profile (P0.19). Opens once the answers and contacts are read; if they can't
     // be, Me stays.
     let edit_form = RwSignal::new(None::<EditForm>);

@@ -99,12 +99,7 @@ pub fn FillFieldSheet(
             return;
         };
         if let Some(f) = i.files().and_then(|l| l.get(0)) {
-            // One file: the new one takes the place of the one before, once it isn't refused.
-            files.add(f, on_send);
-            if files.refused.with_untracked(Option::is_none) {
-                let before: Vec<_> = files.list.with_untracked(|l| l[..l.len() - 1].to_vec());
-                before.into_iter().for_each(|o| files.remove(o));
-            }
+            files.only(f, on_send);
         }
         i.set_value("");
     };

@@ -22,13 +22,17 @@ use serde_json::{Map, Value, json};
 
 use crate::app::Ui;
 use crate::controls::{
-    Button, ButtonKind, ChoiceGroup, ChoiceOption, Select, SelectOption, TextArea, TextField,
+    Button, ButtonKind, Checkbox, ChoiceGroup, ChoiceOption, Select, SelectOption, TextArea,
+    TextField,
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
+use crate::screens::contact_form::Sent;
+use crate::screens::ticket_files::{FileNote, FileRows, Files, SendFile};
 use fluent_bundle::FluentArgs;
 use wameedh_core::Lang;
 use wameedh_supa::profile::{Question, QuestionKind, Saved};
+use wameedh_supa::tasks::TaskFile;
 
 /// Figma's sample answer to "What did you know about Wameedh before?".
 pub const SAMPLE_KNEW: &str =
@@ -44,7 +48,8 @@ pub const PHOTO_LIMIT: f64 = 5.0 * 1024.0 * 1024.0;
 #[derive(Clone)]
 pub struct Field {
     pub q: Question,
-    /// Text as typed; for yes/no `true` or `false`; for a dropdown the option's value.
+    /// Text as typed; for yes/no `true` or `false`; for a dropdown the option's value; for
+    /// several choices their values as JSON; for a file its id.
     pub value: RwSignal<String>,
     /// Saved and locked: shown read-only.
     pub locked: RwSignal<bool>,
@@ -54,18 +59,51 @@ pub struct Field {
     pub shown: RwSignal<bool>,
     /// The answer that picks this question's options (Group follows Level).
     pub parent: Option<RwSignal<String>>,
+    /// The file on its way, or the one sent, of a question that takes one.
+    pub files: Option<Files>,
+}
+
+/// How the pages send, open and clear the files of their questions; from the context, so a
+/// preview without a server draws them all the same.
+#[derive(Clone, Copy)]
+pub struct AnswerFiles {
+    pub send: SendFile,
+    /// The file's id, and what is told the code when it doesn't open.
+    pub open: Callback<(String, Callback<String>)>,
+    /// Sent and then taken off.
+    pub tidy: Callback<Vec<String>>,
 }
 
 impl Field {
     pub fn new(q: Question, value: &str, locked: bool) -> Self {
+        let mut value = value.to_string();
+        let files = (q.kind == QuestionKind::File).then(Files::new);
+        if let Some(files) = files {
+            let had = serde_json::from_str::<TaskFile>(&value).ok();
+            value = had.as_ref().map(|f| f.id.clone()).unwrap_or_default();
+            if let Some(f) = had {
+                let sent = Sent {
+                    id: Some(f.id),
+                    size: f.size,
+                    ..Sent::default()
+                };
+                files.push(&f.name, sent);
+            }
+        }
         Self {
             q,
-            value: RwSignal::new(value.to_string()),
+            value: RwSignal::new(value),
             locked: RwSignal::new(locked),
             error: RwSignal::new(None),
             shown: RwSignal::new(true),
             parent: None,
+            files,
         }
+    }
+
+    /// Its file isn't there yet, so nothing is saved for now.
+    pub fn waits(&self) -> bool {
+        self.files.is_some_and(|f| f.going() || f.failed())
     }
 }
 
@@ -227,6 +265,8 @@ pub fn CompleteProfile(
             .count()
     });
     let busy = Signal::derive(move || state.get() == SaveState::Busy);
+    let sending = fields.clone();
+    let blocked = Signal::derive(move || offline.get() || sending.iter().any(Field::waits));
 
     let title = if apply.is_some() {
         tr("profile-apply-title")
@@ -301,7 +341,7 @@ pub fn CompleteProfile(
         .collect_view();
 
     let save = move || {
-        if !busy.get_untracked() && !offline.get_untracked() {
+        if !busy.get_untracked() && !blocked.get_untracked() {
             on_save.run(());
         }
     };
@@ -342,7 +382,7 @@ pub fn CompleteProfile(
                     <span class="profile-later-pc">
                         <Button label=later kind=ButtonKind::Quiet on_click=on_later />
                     </span>
-                    <Button label=save_label busy=busy disabled=offline submit=true />
+                    <Button label=save_label busy=busy disabled=blocked submit=true />
                 </div>
                 <p class="profile-mistake t-body profile-mistake-pc">{tr("profile-mistake")}</p>
             </form>
@@ -387,7 +427,12 @@ pub(crate) fn question_view(
     });
     let wide = matches!(
         q.kind,
-        QuestionKind::Photo | QuestionKind::LongText | QuestionKind::YesNo | QuestionKind::Choice
+        QuestionKind::Photo
+            | QuestionKind::LongText
+            | QuestionKind::YesNo
+            | QuestionKind::Choice
+            | QuestionKind::MultiChoice
+            | QuestionKind::File
     );
     let class = if wide {
         "profile-q profile-q-wide"
@@ -469,10 +514,18 @@ pub(crate) fn question_view(
             }
         })
         .into_any(),
-        QuestionKind::MultiChoice | QuestionKind::File => {
-            // Not among the profile's kinds in Figma; they come with the form builder.
-            ().into_any()
+        QuestionKind::MultiChoice => {
+            let options = StoredValue::new(q.options.clone().unwrap_or_default());
+            (move || several(label, hint, options, value, locked, locked_note, locks, lang))
+                .into_any()
         }
+        QuestionKind::File => match f.files {
+            Some(files) => {
+                file_answer(label, hint, files, value, f.error, locked, locked_note, locks, lang)
+                    .into_any()
+            }
+            None => ().into_any(),
+        },
         kind => {
             let helper = if kind == QuestionKind::Username {
                 Some(Signal::derive(move || {
@@ -523,6 +576,188 @@ pub(crate) fn question_view(
         <div class=class style:display=move || if shown.get() { "" } else { "none" }>{inner}</div>
     }
     .into_any()
+}
+
+/// What is ticked, from the answer as it is kept on the screen.
+fn ticked(value: &str) -> Vec<String> {
+    serde_json::from_str(value).unwrap_or_default()
+}
+
+/// Several choices: a box for each, as in the application form (P1.05).
+#[allow(clippy::too_many_arguments)]
+fn several(
+    label: Signal<String>,
+    hint: Option<Signal<String>>,
+    options: StoredValue<Vec<wameedh_supa::profile::Choice>>,
+    value: RwSignal<String>,
+    locked: RwSignal<bool>,
+    locked_note: Signal<String>,
+    locks: bool,
+    lang: RwSignal<Lang>,
+) -> AnyView {
+    if locked.get() {
+        let said = Signal::derive(move || {
+            let has = value.with(|v| ticked(v));
+            let words: Vec<String> = options.with_value(|o| {
+                o.iter()
+                    .filter(|o| has.contains(&o.value))
+                    .map(|o| o.words.get(lang.get().tag()).to_string())
+                    .collect()
+            });
+            words.join(if lang.get() == Lang::Ar { "، " } else { ", " })
+        });
+        return view! { <TextField label=label value=RwSignal::new(said.get()) locked=locked_note locks=locks /> }.into_any();
+    }
+    let had = value.with_untracked(|v| ticked(v));
+    let boxes: Vec<(String, RwSignal<bool>)> = options.with_value(|o| {
+        o.iter()
+            .map(|o| (o.value.clone(), RwSignal::new(had.contains(&o.value))))
+            .collect()
+    });
+    let on = boxes.clone();
+    Effect::new(move |_| {
+        let now: Vec<&String> = on.iter().filter(|(_, c)| c.get()).map(|(v, _)| v).collect();
+        let now = if now.is_empty() {
+            String::new()
+        } else {
+            json!(now).to_string()
+        };
+        if value.with_untracked(|v| *v != now) {
+            value.set(now);
+        }
+    });
+    let rows = boxes
+        .into_iter()
+        .enumerate()
+        .map(|(i, (_, checked))| {
+            let word = Signal::derive(move || {
+                options.with_value(|o| o[i].words.get(lang.get().tag()).to_string())
+            });
+            view! {
+                <div class="af-pick">
+                    <Checkbox checked=checked label=word />
+                    <span class="t-body">{word}</span>
+                </div>
+            }
+        })
+        .collect_view();
+    view! {
+        <div class="af-picks" role="group" aria-label=label>
+            {asked(label, locks)}
+            {hint.map(|h| view! { <p class="t-caption af-help">{h}</p> })}
+            {rows}
+        </div>
+    }
+    .into_any()
+}
+
+/// A question's words over its answer, with the small lock of one that locks.
+fn asked(label: Signal<String>, locks: bool) -> impl IntoView {
+    view! {
+        <span class="t-label field-label af-label">
+            {label}
+            {locks.then(|| view! { <IconView icon=Icon::LockOpen size=16 /> })}
+        </span>
+    }
+}
+
+/// A file, sent to the club's Drive as soon as it is picked; one at a time.
+#[allow(clippy::too_many_arguments)]
+fn file_answer(
+    label: Signal<String>,
+    hint: Option<Signal<String>>,
+    files: Files,
+    value: RwSignal<String>,
+    error: RwSignal<Option<String>>,
+    locked: RwSignal<bool>,
+    locked_note: Signal<String>,
+    locks: bool,
+    lang: RwSignal<Lang>,
+) -> impl IntoView {
+    let acts = use_context::<AnswerFiles>();
+    let tr = move |k: &'static str| Signal::derive(move || t(lang.get(), k, None));
+    let first = move || files.list.with(|l| l.first().copied());
+    let sent = move || first().and_then(|o| o.sent.with(|s| s.id.clone()));
+    Effect::new(move |_| {
+        let now = sent().unwrap_or_default();
+        if value.with_untracked(|v| *v != now) {
+            value.set(now);
+        }
+    });
+    if let Some(a) = acts {
+        Effect::new(move |_| {
+            let ids = files.loose.get();
+            if !ids.is_empty() {
+                files.loose.set(Vec::new());
+                a.tidy.run(ids);
+            }
+        });
+    }
+    let send: SendFile = acts.map_or_else(|| Callback::new(|_| ()), |a| a.send);
+    let input = NodeRef::<leptos::html::Input>::new();
+    let take = move |_| {
+        let Some(i) = input.get_untracked() else {
+            return;
+        };
+        if let Some(f) = i.files().and_then(|l| l.get(0)) {
+            files.only(f, send);
+        }
+        i.set_value("");
+    };
+    let open = move |id: String| {
+        error.set(None);
+        if let Some(a) = acts {
+            let failed = Callback::new(move |code: String| {
+                let mut x = FluentArgs::new();
+                x.set("code", code);
+                error.set(Some(t(
+                    lang.get_untracked(),
+                    "ct-file-not-opened",
+                    Some(&x),
+                )));
+            });
+            a.open.run((id, failed));
+        }
+    };
+    let open_button = move || {
+        sent().map(|id| {
+            view! {
+                <Button label=tr("fill-open-file") kind=ButtonKind::Quiet
+                    on_click=Callback::new(move |_| open(id.clone())) />
+            }
+        })
+    };
+    let answer = move || {
+        if locked.get() {
+            let name = first().map(|o| o.name.get()).unwrap_or_default();
+            view! {
+                <TextField label=label value=RwSignal::new(name) locked=locked_note locks=locks />
+                <div class="fill-file">{open_button}</div>
+            }
+            .into_any()
+        } else {
+            view! {
+                {asked(label, locks)}
+                {hint.map(|h| view! { <p class="t-caption af-help">{h}</p> })}
+                <FileRows files=files />
+                <FileNote files=files on_send=send />
+                <div class="fill-file">
+                    <Button label=Signal::derive(move || t(lang.get(), if first().is_some() { "fill-other-file" } else { "tkt-add-file" }, None))
+                        kind=ButtonKind::Quiet
+                        on_click=Callback::new(move |_| { if let Some(i) = input.get_untracked() { i.click() } }) />
+                    {open_button}
+                </div>
+                <input type="file" hidden node_ref=input on:change=take />
+            }
+            .into_any()
+        }
+    };
+    view! {
+        <div class="af-picks" role="group" aria-label=label>
+            {answer}
+            {move || error.get().map(|e| view! { <p class="field-note t-caption field-note-error" role="alert">{e}</p> })}
+        </div>
+    }
 }
 
 /// The photo: a 64 circle (the picture, or the Me icon on Surface), its label, and
@@ -644,8 +879,7 @@ pub fn upload_photo(
 pub fn collect(lang: Lang, fields: &[Field]) -> Value {
     let mut out = Map::new();
     for f in fields {
-        if f.locked.get_untracked() || matches!(f.q.kind, QuestionKind::Photo | QuestionKind::File)
-        {
+        if f.locked.get_untracked() || f.q.kind == QuestionKind::Photo {
             continue;
         }
         if !f.shown.get_untracked() {
@@ -681,6 +915,7 @@ pub fn collect(lang: Lang, fields: &[Field]) -> Value {
             QuestionKind::YesNo => json!(text == "true"),
             QuestionKind::Number => text.parse::<f64>().map(|n| json!(n)).unwrap_or(json!(text)),
             QuestionKind::LongText => json!(raw.trim_end()),
+            QuestionKind::MultiChoice => json!(ticked(&text)),
             _ => json!(text),
         };
         out.insert(f.q.key.clone(), v);
@@ -857,6 +1092,25 @@ pub fn sample_questions() -> Vec<Question> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn what_is_ticked_is_read_back() {
+        assert_eq!(ticked(r#"["pcb","print"]"#), ["pcb", "print"]);
+        assert!(ticked("").is_empty());
+    }
+
+    #[test]
+    fn a_file_answered_before_is_there_again() {
+        let q: Question = serde_json::from_value(json!({ "id": "q", "key": "cv", "kind": "file",
+            "label": { "en": "Your CV" }, "required": false, "locks": false }))
+        .unwrap();
+        let had = r#"{"id":"f1","name":"cv.pdf","mime":"application/pdf","size":180000}"#;
+        let f = Field::new(q.clone(), had, false);
+        assert_eq!(f.value.get_untracked(), "f1");
+        assert_eq!(f.files.unwrap().ids(), ["f1"]);
+        assert!(!f.waits());
+        assert_eq!(Field::new(q, "", false).value.get_untracked(), "");
+    }
 
     #[test]
     fn phones_read_the_local_way() {
