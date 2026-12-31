@@ -202,14 +202,21 @@ begin
     end if;
     return;
   end if;
+  select c.audience into was from public.components c where c.item = component or (c.id = component and c.item is null) limit 1;
   if exists (select 1 from public.items i where i.id = component and i.removed_at is null) then
     insert into public.components as c (item, audience, created_by) values (component, new_rule, me)
     on conflict (item) do update set audience = excluded.audience;
-    return;
+  else
+    update public.components c set audience = new_rule where c.id = component and c.item is null and c.removed_at is null;
+    if not found then
+      raise exception 'No such component' using errcode = 'P0002';
+    end if;
   end if;
-  update public.components c set audience = new_rule where c.id = component and c.item is null and c.removed_at is null;
-  if not found then
-    raise exception 'No such component' using errcode = 'P0002';
+  if was is distinct from new_rule then
+    insert into app.audit_log (actor, action, subject, row_id, old, new)
+    values (me, 'update', 'components', component::text, jsonb_build_object('rule', was),
+            jsonb_build_object('rule', new_rule, 'name', coalesce((select i.name from public.items i where i.id = component),
+                                                                  (select c.name from public.components c where c.id = component))));
   end if;
 end;
 $$;
@@ -248,3 +255,22 @@ as $$
      and (app.holds(item_photo_file.viewer, 'components', true, null)
           or (not c.hidden and app.sees_component(item_photo_file.viewer, c.id)));
 $$;
+
+-- The audit log's page says it: the list, or which component.
+do $do$
+declare
+  k record;
+  was text := replace(pg_get_functiondef('app.audit_json(uuid)'::regprocedure), E'\r', '');
+begin
+  for k in select * from (values
+    ('''place'', case l.subject', '''place'', case l.subject when ''components'' then l.new ->> ''name'''),
+    ('when l.subject = ''star_rules'' then ''star_rules_changed''',
+     'when l.subject = ''star_rules'' then ''star_rules_changed''
+        when l.subject = ''components'' and l.new ? ''rule'' then ''components_who''')) v (a, b)
+  loop
+    if (length(was) - length(replace(was, k.a, ''))) / length(k.a) <> 1 then raise exception 'audit_json has changed: %', left(k.a, 60); end if;
+    was := replace(was, k.a, k.b);
+  end loop;
+  execute was;
+end;
+$do$;

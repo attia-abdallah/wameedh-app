@@ -5698,6 +5698,9 @@ audit-kind-badge_created = أُنشئت شارة
 audit-kind-badge_edited = عُدّلت شارة
 audit-kind-badge_deleted = حُذفت شارة
 audit-kind-star_rules_changed = تغيّرت قواعد النجوم
+audit-what-components_who = غيّر من يرى المكونات العامة
+audit-what-component_who = غيّر من يرى { $where } في المكونات العامة
+audit-kind-components_who = من يرى المكونات
 
 # P8.05 Year recap
 rcp-your-year = سنتك، { $years }

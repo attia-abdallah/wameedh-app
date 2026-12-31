@@ -5554,6 +5554,9 @@ audit-kind-badge_created = Badge créé
 audit-kind-badge_edited = Badge modifié
 audit-kind-badge_deleted = Badge supprimé
 audit-kind-star_rules_changed = Règles des étoiles changées
+audit-what-components_who = A changé qui voit les composants publics
+audit-what-component_who = A changé qui voit { $where } dans les composants publics
+audit-kind-components_who = Qui voit les composants
 
 # P8.05 Year recap
 rcp-your-year = Ton année { $years }

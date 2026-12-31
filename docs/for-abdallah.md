@@ -110,7 +110,7 @@ Everything you said while something else was being built. The long version of ea
 | Certificates: delete any element (name, QR, code, the description, any text), for everyone or for one person only, whose certificate stays theirs | 26 Dec | noted. Details in "Your ideas: the details" |
 | Certificates: make a design with code, with a guide to download and give to an AI | 29 Dec | the code is SVG (decided, 29 Dec). Details in "Your ideas: the details" |
 | Certificates: see them by workshop, event, project and so on, like Media's albums and folders | 30 Dec | **we have it** (you, 30 Dec): the "Workshop or event" menu in Manage, Certificates, live since 30 Dec. Workshops and "No event" today; events and projects join it when phase 6 builds them. Details below |
-| Public components: choose who sees the list, and a way for members to open it | 29 Dec | noted. Details in "Your ideas: the details" |
+| Public components: choose who sees the list, and a way for members to open it | 29 Dec | built 31 Dec: block 21 of "To try" |
 | Anything deleted in the app goes to a "Deleted media" folder on the Drive, and you empty it yourself | 29 Dec | live since 31 Dec: block 18 of "To try" |
 | Titles: where are Save and Delete? | 29 Dec | live since 31 Dec: block 17 of "To try" |
 | Picking a date: press the year to choose the year, the month to choose the month; arrows and days stay | 29 Dec | live since 31 Dec: block 17 of "To try" |
@@ -398,6 +398,13 @@ Not like the drawing, tell me if you mind: a batch is the year of the student ID
 52. Open a title you made before: its French and Arabic boxes are empty, and it shows its English name until you fill them. Empty one again and the English name is back.
 53. Open Media team: the three boxes already have the app's own words. Change only one: the other two stay as they are.
 **Not yet:** a notification or an email about a title says its English name. Making a custom title while giving one is its own idea in the table.
+
+**21. Who can see the public components, and how members get there** (your idea of 29 Dec)
+54. Logistics, ⋯, Public components, **Who can see it**: everyone signed in, or only some. In "only some" you combine what you already know from workshops (levels, titles, chosen people), and one more: **Workshop**, for whoever was accepted in any workshop, or in the ones you choose.
+55. Open one component there: **Who can see it** too. It says "Like the whole list" until you choose something else for that one.
+56. From another account that is accepted in the workshop: open **Me**. There is a row, **Components**, on the phone and on the PC. An account the rule leaves out has no row, and doesn't find it with Ctrl K either.
+57. Accept somebody but don't send the results yet: they still don't see the list. It would tell them before you do.
+**My choices:** a row in Me until the Club page exists (phase 6). Whoever may change the list always sees all of it. **Not yet:** "People making a project" comes with projects (phase 6), and the line "What the club has" on a workshop's page, if you want it.
 
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.
@@ -1452,7 +1459,7 @@ You: "i realized i did not make a way of chosing who can see public components (
 - **Today:** anyone signed in may see the list, but only Ctrl K, "Components" leads there. On a phone a member has no way in. Whoever may change it opens it from Logistics.
 - **Who sees it, how I'd make it:** a "Who can see it" setting on the list's managing page, with the same audience choice as workshops: everyone signed in, levels and groups, titles, chosen people, whoever was accepted in a workshop (any, or a chosen one). "People making a project" joins it with phase 6, since projects don't exist before. Several can be combined.
 - **For one component too:** an item can have its own choice (an expensive board only for project teams). Without one it follows the list.
-- **The way in:** "Components" in the Club tab, on phone and PC, shown only to those who may see it. The Club page is phase 6, so until then: a row in Me. **To decide:** is Me fine meanwhile, or wait?
+- **The way in:** "Components" in the Club tab, on phone and PC, shown only to those who may see it. The Club page is phase 6, so until then: a row in Me (built 31 Dec, my choice; block 21).
 - **Also:** a line on a workshop's page for the people accepted ("What the club has"), if you want it.
 - Everyone without an account: only with the website's list (vision, wameedh.tech).
 

@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(26);
+select plan(27);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
 select ('00000000-0000-7000-8000-0000000196' || n)::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated',
@@ -75,6 +75,8 @@ reset role;
 select isnt(public.item_photo_file('00000000-0000-7000-8000-000000019604', '00000000-0000-7000-8000-0000000196a1'), null, 'the photo of one they see');
 select is(public.item_photo_file('00000000-0000-7000-8000-000000019604', '00000000-0000-7000-8000-0000000196a2'), null, 'not of one they don''t');
 select is((select count(*)::int from app.audit_log where subject = 'components' and row_id = 'who'), 1, 'the list''s rule is in the audit log');
+select is((select string_agg(coalesce(e ->> 'place', 'the list'), ', ' order by e ->> 'place') from jsonb_array_elements(app.audit_json(null)) e where e ->> 'kind' = 'components_who'),
+  'Arduino 196, Jetson 196, the list', 'and its page says which');
 
 set local role authenticated;
 select pg_temp.as_who('01');

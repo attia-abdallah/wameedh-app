@@ -5439,6 +5439,9 @@ audit-kind-badge_created = Badge made
 audit-kind-badge_edited = Badge edited
 audit-kind-badge_deleted = Badge deleted
 audit-kind-star_rules_changed = Star rules changed
+audit-what-components_who = Changed who sees the public components
+audit-what-component_who = Changed who sees { $where } in the public components
+audit-kind-components_who = Who sees the components
 
 # P8.05 Year recap
 rcp-your-year = Your year, { $years }
