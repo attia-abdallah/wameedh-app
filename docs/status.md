@@ -64,7 +64,7 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 ## Being built now
 Points 1 and 2 above.
 
-New migrations: a date after the last one (`20270205270000`). Database tests used: up to 193.
+New migrations: a date after the last one (`20270205280000`). Database tests used: up to 194.
 
 ## Half done
 - **How code reaches the app since 25 Dec:** `test/next` first (every check and the full click test, on GitHub), then the same commit to `main`, then its migrations (by themselves), then `python tools/update-desktop.py` (the Windows icon abdallah opens keeps a build of its own; this gives it the live one). Rules in `CLAUDE.md`, "When each check runs".
