@@ -587,6 +587,9 @@ pub fn me(ui: Ui, account: Account, state: String, is_card: bool) -> AnyView {
                 .set(Some(wameedh_core::ErrorCode::D503));
         }
     }
+    if state == "full" {
+        provide_context(crate::app::SeesComponents);
+    }
     let offline_sample = state == "offline";
     if is_card {
         return view! {

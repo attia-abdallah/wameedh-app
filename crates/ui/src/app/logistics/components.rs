@@ -25,6 +25,11 @@ use wameedh_core::ErrorCode;
 use wameedh_supa::audience::AudienceRule;
 use wameedh_supa::components::{Component, Components};
 
+/// Debug only: whoever signs in sees the public components.
+#[cfg(debug_assertions)]
+#[derive(Clone, Copy)]
+pub struct SeesComponents;
+
 #[derive(Clone, Copy)]
 pub struct PublicList {
     /// The page in Club: `Some(true)` is where it is changed.
@@ -448,6 +453,22 @@ pub fn start(
             });
         }
         now
+    });
+    // Debug only: Me with its Components row (`#me-full`).
+    #[cfg(debug_assertions)]
+    if use_context::<SeesComponents>().is_some() {
+        request_animation_frame(move || seen.set(true));
+    }
+    // Gone somewhere else by the menu: Back doesn't lead to Me any more.
+    Effect::new(move |_| {
+        let there = if pc.get() {
+            pc_section.with(|s| *s == "club")
+        } else {
+            tab.get() == TabId::Club
+        };
+        if !there {
+            back_to_me.set(false);
+        }
     });
     let from_me = Callback::new(move |_: ()| {
         back_to_me.set(true);

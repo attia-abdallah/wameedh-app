@@ -107,7 +107,7 @@ Everything you said while something else was being built. The long version of ea
 | Applications: open Results to send from the first section too, where the people who applied are | 29 Dec | live since 31 Dec: block 17 of "To try" |
 | Export schedules, and the schedule of chosen people (whoever was accepted in a workshop...) | 29 Dec | noted, after the plan. Same place |
 | A certificate design in another size than A4, moved and resized on the sheet | 26 Dec | to decide, in part 3; A4 only meanwhile |
-| Certificates: delete any element (name, QR, code, the description, any text), for everyone or for one person only, whose certificate stays theirs | 26 Dec | noted. Details in "Your ideas: the details" |
+| Certificates: delete any element (name, QR, code, the description, any text), for everyone or for one person only, whose certificate stays theirs | 26 Dec | built 31 Dec: block 22 of "To try" |
 | Certificates: make a design with code, with a guide to download and give to an AI | 29 Dec | the code is SVG (decided, 29 Dec). Details in "Your ideas: the details" |
 | Certificates: see them by workshop, event, project and so on, like Media's albums and folders | 30 Dec | **we have it** (you, 30 Dec): the "Workshop or event" menu in Manage, Certificates, live since 30 Dec. Workshops and "No event" today; events and projects join it when phase 6 builds them. Details below |
 | Public components: choose who sees the list, and a way for members to open it | 29 Dec | built 31 Dec: block 21 of "To try" |
@@ -123,7 +123,7 @@ Everything you said while something else was being built. The long version of ea
 | The club name's font (the name beside the light): changing it changes it everywhere, the PDFs too | 30 Dec | noted, after the plan. Details in "Your ideas: the details" |
 | Certificates: one made for someone without an account can be linked to an account later, or links itself when an account opens with the email you typed | 30 Dec | noted, with the certificates. Details in "Your ideas: the details" |
 | Certificates: the Create form follows the design: a box to fill for each field the design has, and none for a field that was removed | 30 Dec | noted, goes with "delete any element" above. Details in "Your ideas: the details" |
-| Certificates: a colour picker beside the typed colour, for the QR code and everything else with a colour | 26 Dec | noted. Details in "Your ideas: the details" |
+| Certificates: a colour picker beside the typed colour, for the QR code and everything else with a colour | 26 Dec | built 31 Dec: block 22 of "To try" |
 | Years before the app, in Secretary and every section | 25 Dec | after the plan |
 | Choose the time the results go out, and show it in See status | 24 Dec | after the plan |
 | Open applications to join the club | 24 Dec | proposed for phase 8 |
@@ -405,6 +405,15 @@ Not like the drawing, tell me if you mind: a batch is the year of the student ID
 56. From another account that is accepted in the workshop: open **Me**. There is a row, **Components**, on the phone and on the PC. An account the rule leaves out has no row, and doesn't find it with Ctrl K either.
 57. Accept somebody but don't send the results yet: they still don't see the list. It would tell them before you do.
 **My choices:** a row in Me until the Club page exists (phase 6). Whoever may change the list always sees all of it. **Not yet:** "People making a project" comes with projects (phase 6), and the line "What the club has" on a workshop's page, if you want it.
+
+**22. Certificates: pick a colour, and remove anything** (your ideas of 26 Dec)
+58. Manage, Certificates, a design of yours, press the QR. Beside the colour you type there is a **square**: press it. The colours already on this design come first, then light and dark, then the colour. On Windows, **Take a colour from the page** lets you click any point of the design.
+59. Give the QR a colour close to the page behind it: one line says phones may not scan it. It still lets you.
+60. The same square is there for the name, the texts and the code, and under **Colour** in the bar over a text you selected.
+61. Press the name, the QR or the code: **Remove this zone** is at the end of its settings (or Delete on the keyboard). It comes back with **Add the name**, **Add the QR** or **Add the code**, where the design had it.
+62. Remove both the QR and the code: one line says that nothing on the paper leads to its check page.
+63. For one person only: their certificate, **Edit this certificate**, and the same. Their picture with the name already in it: add it with **Add an image zone**, stretch it over the page, and remove the name. In every list, in My certificates and on the check page it is still theirs, with their name.
+**My choices:** both the QR and the code may go, with that line. The last zone of a design stays, since a design without any zone means "not placed yet". On the club's standard design the mark and the thin line stay for everyone; in one person's, the rest can go.
 
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.
@@ -1548,6 +1557,8 @@ You: "when placing name and qr code and so on, i want to have the option to dele
 - **The description removed for one person:** what they did stays saved with the certificate too, for lists and exports.
 - **Both the QR and the code removed:** nothing on the paper leads to the check page any more. **My choice:** allowed, with one line that says so before saving.
 
+**Built on 31 Dec:** block 22 of "To try", as read above.
+
 **Your answer:**
 
 ## Certificates: a colour picker (you, 26 Dec)
@@ -1557,6 +1568,8 @@ You: "in qr code i like ability to type the color but maybe also having a select
 - **Everywhere a colour is typed**, not only the QR: the name, the texts, the code.
 - For the QR, one line warns when the colour is too close to the page behind it, since phones then can't scan it.
 - To draw in Figma first, then build.
+
+**Built on 31 Dec:** block 22 of "To try". The browser can only take a colour from the page where it has that tool: the Windows app, Chrome and Edge on a PC.
 
 **Your answer:**
 

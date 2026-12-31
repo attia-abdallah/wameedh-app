@@ -85,6 +85,8 @@ use crate::screens::shell::{PcShell, PhoneShell, TabId, Tool};
 use crate::screens::standing::StandingScreen;
 use crate::shared::names::OverThePage;
 use leptos::prelude::*;
+#[cfg(debug_assertions)]
+pub use logistics::components::SeesComponents;
 use wameedh_core::Lang;
 
 use nav::Nav;
