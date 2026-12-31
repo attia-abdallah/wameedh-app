@@ -505,6 +505,71 @@ fn colours(l: &Layout) -> Vec<String> {
     all
 }
 
+/// What the picker offers first: the zones' colours, then the page's own (1459:106689).
+fn colours_used(desk: Desk, standard: Signal<bool>) -> Signal<Vec<String>> {
+    let on_page = RwSignal::new(Vec::<String>::new());
+    let page = Memo::new(move |_| desk.page.get().filter(|_| !standard.get()));
+    Effect::new(move |_| {
+        on_page.set(Vec::new());
+        let Some(url) = page.get() else { return };
+        leptos::task::spawn_local(async move {
+            let got = page_pixels(&url, None).await.unwrap_or_default();
+            if page.try_get_untracked().flatten() == Some(url) {
+                let _ = on_page.try_set(main_colours(&got));
+            }
+        });
+    });
+    Signal::derive(move || {
+        let mut all = desk.layout.with(colours);
+        for c in on_page.get() {
+            if !all.iter().any(|a| near(a, &c)) {
+                all.push(c);
+            }
+        }
+        all
+    })
+}
+
+fn levels(c: &str) -> Option<[i32; 3]> {
+    let n = i32::from_str_radix(c.strip_prefix('#')?, 16).ok()?;
+    Some([n >> 16, (n >> 8) & 255, n & 255])
+}
+
+/// Too alike to be offered twice.
+fn near(a: &str, b: &str) -> bool {
+    match (levels(a), levels(b)) {
+        (Some(a), Some(b)) => a.iter().zip(b).map(|(a, b)| (a - b).abs()).sum::<i32>() < 48,
+        _ => a == b,
+    }
+}
+
+/// The colours that fill a page (its pixels, red, green, blue and see-through), the widest
+/// first, five at most: a soft edge or a photo's thousand shades aren't among them.
+fn main_colours(data: &[u8]) -> Vec<String> {
+    let mut found: std::collections::HashMap<[u8; 3], (u32, [u32; 3])> = Default::default();
+    for p in data.as_chunks::<4>().0.iter().filter(|p| p[3] > 200) {
+        let one = found.entry([p[0] / 16, p[1] / 16, p[2] / 16]).or_default();
+        one.0 += 1;
+        for i in 0..3 {
+            one.1[i] += u32::from(p[i]);
+        }
+    }
+    let least = (data.len() / 4 / 100).max(1) as u32;
+    let mut all: Vec<_> = found
+        .into_iter()
+        .filter(|(_, (n, _))| *n >= least)
+        .collect();
+    all.sort_by_key(|(k, (n, _))| (std::cmp::Reverse(*n), *k));
+    let mut out: Vec<String> = Vec::new();
+    for (_, (n, [r, g, b])) in all {
+        let c = format!("#{:02X}{:02X}{:02X}", r / n, g / n, b / n);
+        if out.len() < 5 && !out.iter().any(|o| near(o, &c)) {
+            out.push(c);
+        }
+    }
+    out
+}
+
 /// Which way each handle pulls: (left, top, right, bottom).
 const HANDLES: [(&str, bool, bool, bool, bool); 8] = [
     ("nw", true, true, false, false),
@@ -729,6 +794,7 @@ pub fn Frames(
 fn Bar(desk: Desk, words: RwSignal<Picked>, fonts: Signal<Vec<Font>>) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let used = colours_used(desk, Signal::stored(false));
     let zone = Memo::new(move |_| desk.zone().unwrap_or_default());
     let run = Memo::new(move |_| zone.with(|z| z.look_at(words.get().0)));
     let style = move |change: Box<dyn Fn(&mut Run)>| {
@@ -871,7 +937,7 @@ fn Bar(desk: Desk, words: RwSignal<Picked>, fonts: Signal<Vec<Font>>) -> impl In
                 <button type="button" class="cd-tool t-label" aria-haspopup="dialog"
                     aria-expanded=move || if colour_open.get() { "true" } else { "false" }
                     on:click=move |_| colour_open.update(|o| *o = !*o)>{tr("cd-colour")}</button>
-                <ColourMenu open=colour_open now=colour used=Signal::derive(move || desk.layout.with(colours)) typed=true phone=false
+                <ColourMenu open=colour_open now=colour used=used typed=true phone=false
                     set=Callback::new(move |v: String| style(Box::new(move |r| r.colour = Some(v.clone())))) />
             </span>
         </div>
@@ -1067,6 +1133,7 @@ pub fn ColourPick(
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let now = Memo::new(move |_| desk.zone().map(|z| first_look(&z).1).unwrap_or_default());
+    let used = colours_used(desk, standard);
     // The page behind the QR, once it stops moving.
     let behind = RwSignal::new(None::<String>);
     let spot = Memo::new(move |_| {
@@ -1103,7 +1170,7 @@ pub fn ColourPick(
         near.then(|| t(ui.lang.get(), "cd-qr-near", None))
     });
     view! {
-        <ColourField now=now used=Signal::derive(move || desk.layout.with(colours)) warning=warning phone=phone
+        <ColourField now=now used=used warning=warning phone=phone
             set=Callback::new(move |v: String| desk.change(|z| {
                 z.runs.iter_mut().for_each(|r| r.colour = None);
                 z.colour = v;
@@ -1111,8 +1178,8 @@ pub fn ColourPick(
     }
 }
 
-/// The colour of a page in that place (points), all of it mixed.
-pub async fn page_colour(url: &str, (x, y, w, h): (f64, f64, f64, f64)) -> Option<String> {
+/// A page's pixels, a quarter as wide as its points: all of it, or one place (points).
+async fn page_pixels(url: &str, place: Option<(f64, f64, f64, f64)>) -> Option<Vec<u8>> {
     use wameedh_supa::certificates::{HIGH, WIDE};
     let img = web_sys::HtmlImageElement::new().ok()?;
     img.set_src(url);
@@ -1127,10 +1194,17 @@ pub async fn page_colour(url: &str, (x, y, w, h): (f64, f64, f64, f64)) -> Optio
     let ctx: web_sys::CanvasRenderingContext2d = canvas.get_context("2d").ok()??.dyn_into().ok()?;
     ctx.draw_image_with_html_image_element_and_dw_and_dh(&img, 0.0, 0.0, wide, high)
         .ok()?;
+    let (x, y, w, h) = place.unwrap_or((0.0, 0.0, WIDE, HIGH));
     let data = ctx
         .get_image_data(x / 4.0, y / 4.0, (w / 4.0).max(1.0), (h / 4.0).max(1.0))
         .ok()?
         .data();
+    Some(data.0)
+}
+
+/// The colour of a page in that place (points), all of it mixed.
+pub async fn page_colour(url: &str, place: (f64, f64, f64, f64)) -> Option<String> {
+    let data = page_pixels(url, Some(place)).await?;
     let n = (data.len() as u64 / 4).max(1);
     let one = |i: usize| {
         data.iter()
@@ -2179,6 +2253,22 @@ pub fn CertificateDesignPreview(state: String) -> impl IntoView {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_page_has_a_few_main_colours() {
+        let of = |c: [u8; 3], n: usize| [c[0], c[1], c[2], 255].repeat(n);
+        let page = [
+            of([26, 33, 39], 900),
+            of([110, 93, 42], 80),
+            of([112, 94, 44], 15),
+            of([200, 10, 10], 2),
+            [0, 0, 0, 0].repeat(300),
+        ]
+        .concat();
+        assert_eq!(main_colours(&page), ["#1A2127", "#6E5D2A"]); // printed
+        assert!(main_colours(&[]).is_empty());
+        assert!(near("#FFFFFF", "#F8F8F8") && !near("#FFFFFF", "#6E5D2A")); // printed
+    }
 
     #[test]
     fn reads_what_is_typed() {

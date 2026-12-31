@@ -730,7 +730,7 @@ input.field-input, textarea.field-input { unicode-bidi: plaintext; }
 
 /* A colour (P4.01 1459:106689, phone 1459:108683): typed in the box, or picked: the design's
    own first, then light and dark, then the colour. Card radius 16, 16 in, so nothing inside is concentric but small. */
-.cf-box { padding-inline-end: var(--space-8); }
+.cf-box { padding-block: var(--space-8); padding-inline-end: var(--space-8); }
 .cf-input { min-inline-size: 0; }
 .cf-now { flex: none; inline-size: 32px; block-size: 32px; box-sizing: border-box; border: 1px solid var(--stroke); border-radius: var(--radius-tag); }
 .cf-open { position: relative; padding: 0; cursor: pointer; }
