@@ -2,7 +2,7 @@
 
 Read this first, then `docs/handbook.md`. Short on purpose; brought up to date each time a feature goes live or the work is left. Details: `docs/for-abdallah.md`; every frame: `docs/build-ledger.md`.
 
-**Updated:** 30 Dec 2026.
+**Updated:** 31 Dec 2026.
 
 ## Pick up here (30 Dec)
 **Keep going without abdallah** (abdallah, 30 Dec: "keep building and testing and pushing and updating continusely"): one item after the other, each up to live, until only two things are left, which need them: the ideas and questions in `docs/for-abdallah.md`, and phase 6. Every rule and check stays. Said again the same evening: "work indefenetively till done don't stop or stay idle for no thing (unless u have to)". When this list looks empty, compare the vision, the screen map and the ledger with the app line by line, and build what is missing.
@@ -10,7 +10,7 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 
 **Everything left before that point, in order** (30 Dec, the screen map against the ledger; `CLAUDE.md`'s order: finish 4, then 7, 3, 8, then what is left of 2 and 9):
 1. Feedback (P4.11, P4.12) and its form before the reveal: live since 30 Dec (146f6df).
-2. Meetings (P7.14): live since 30 Dec (e862706), with what tickets left out. Left out: "A question for everyone" in Add to it, and pictures inside the text (they go through "Picture or GIF").
+2. Meetings (P7.14): live since 30 Dec (e862706), with what tickets left out. "A question for everyone" and pictures in a text (From Media) came on 31 Dec.
 3. What tickets left out: live since 30 Dec.
 4. Phase 8: inactive and active again (P8.02, P8.03) and attendance of one person (P8.04) live since 30 Dec (6fbb000). Badges and stars (P8.01) live since 30 Dec (fb1cf2a). The year recap (P8.05, P8.06, P8.09, P8.11) and Alumni's page (P8.08) live since 30 Dec (041c825).
 5. The notifications' Android side (P2.15): written on 30 Dec (`src-tauri/android`, `tools/android-notes.py`); compiled on GitHub only, never seen on a phone: it waits for Firebase and the signing key, steps 7 and 8 of `docs/for-abdallah.md`. Telegram (P2.16, P2.21) needs a bot only abdallah can create, and was put off by them (24 Dec).
@@ -21,6 +21,9 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
    - Done on 31 Dec: "A question for everyone" in a meeting; which answer keeps somebody from applying; files in the fields admins fill in; the member card's resistor bands. `docs/for-abdallah.md`, 1, block 16 has how to try each.
    - Done on 31 Dec: Figma's words against the app's, every page of every phase but 6; every ledger row "to compare" compared; From Media in any text, the phone's certificates, what a missing answer says, GitHub linking as drawn.
    - Done on 31 Dec: the vision, the screen map and the flow map (every journey, every exit) against the app. Built from it: the note to whoever is tagged, "Open a ticket" on a late loan. Questions from it: how long the audit log is kept, copying a past workshop.
+
+   - Done on 31 Dec: what was kept and read by nothing, and what the app could show and nothing opened. Built from it: seats left on a workshop's page, search by instructor, suspending withdraws applications, several choices and a file on the profile, every locked answer opens its unlock, answers "Everyone" sees on the public profile, Apply asks for the required answers first, attendance, certificates and write-offs in the audit log, certificates in a workshop's Activity. Steps 32 to 40 of block 16 in `docs/for-abdallah.md`.
+   - **Nothing unbuilt is known** outside `docs/for-abdallah.md`, phase 6, and the website (not designed; its own repo).
 
 **0. The real database updates itself** after each release since 30 Dec (abdallah's yes; handbook, "Database updates"). Nothing to do by hand any more; go-live prints its one line.
 
@@ -61,7 +64,7 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 ## Being built now
 Points 1 and 2 above.
 
-New migrations: a date after the last one (`20270204090000`). Database tests used: up to 178.
+New migrations: a date after the last one (`20270205270000`). Database tests used: up to 193.
 
 ## Half done
 - **How code reaches the app since 25 Dec:** `test/next` first (every check and the full click test, on GitHub), then the same commit to `main`, then its migrations (by themselves), then `python tools/update-desktop.py` (the Windows icon abdallah opens keeps a build of its own; this gives it the live one). Rules in `CLAUDE.md`, "When each check runs".

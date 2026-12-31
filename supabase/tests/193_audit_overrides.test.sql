@@ -1,7 +1,7 @@
 -- pgTAP tests: attendance by hand, certificates and write-offs in the audit log (vision 17.4).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(18);
+select plan(21);
 
 -- 1 the app admin, 2 and 3 come to a workshop.
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
@@ -51,6 +51,16 @@ do $$ begin perform pg_temp.apart(); perform public.decide_certificates(array['0
 select is(pg_temp.newest() ->> 'kind', 'certificate_confirmed', 'a certificate confirmed');
 do $$ begin perform pg_temp.apart(); perform public.withdraw_certificate('00000000-0000-7000-8000-000000019395', 'Wrong person'); end $$;
 select is((pg_temp.newest() ->> 'kind') || ': ' || (pg_temp.newest() ->> 'reason'), 'certificate_withdrawn: Wrong person', 'withdrawn, with why');
+
+select is((select array_agg(x ->> 'kind') from jsonb_array_elements(public.workshop_activity('00000000-0000-7000-8000-000000019390') -> 'entries') x where x ->> 'kind' like 'cert%'),
+  array['certificate_withdrawn', 'certificate_confirmed'], 'the workshop''s activity has them too');
+do $$ begin perform pg_temp.apart(); end $$;
+insert into public.certificates (code, workshop, side, role, name, about, month) values
+  ('W-2026-9194', '00000000-0000-7000-8000-000000019390', 'attendee', 'speaker', 'Guest One', 'Sensors 193', '2026-12-01');
+select is(public.workshop_activity('00000000-0000-7000-8000-000000019390') #>> '{entries,0,person}', 'Guest One', 'somebody without an account by the name on it');
+insert into public.certificates (code, workshop, side, role, name, about, month) values
+  ('W-2026-9195', '00000000-0000-7000-8000-000000019390', 'attendee', 'speaker', 'Guest Two', 'Sensors 193', '2026-12-01');
+select is((public.workshop_activity('00000000-0000-7000-8000-000000019390') #>> '{entries,0,people}')::int, 2, 'and two are counted');
 
 insert into public.items (id, code, name, total, category) select '00000000-0000-7000-8000-000000019396', 'IT-193', 'Uno board 193', 5, c.id from public.item_categories c limit 1;
 do $$ begin perform pg_temp.apart(); perform public.item_write_off('00000000-0000-7000-8000-000000019396', 2, 'Damaged'); end $$;

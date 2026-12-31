@@ -61,3 +61,30 @@ begin
   execute was;
 end;
 $do$;
+
+-- A workshop's Activity (P2.17) says "decisions, attendance, team and certificates" when it is
+-- empty, and had only the first three.
+do $do$
+declare
+  k record;
+  was text := replace(pg_get_functiondef('public.workshop_activity(uuid,timestamptz)'::regprocedure), E'\r', '');
+begin
+  for k in select * from (values
+    ('when l.subject = ''workshop_certificate_designs'' then ''design''',
+     'when l.subject = ''workshop_certificate_designs'' then ''design''
+          when l.subject = ''certificates'' and l.action = ''insert'' then ''certificate_added''
+          when l.subject = ''certificates'' and l.new ->> ''state'' = ''confirmed'' and l.old ->> ''state'' <> ''confirmed'' then ''certificate_confirmed''
+          when l.subject = ''certificates'' and l.new ->> ''state'' = ''withdrawn'' and l.old ->> ''state'' <> ''withdrawn'' then ''certificate_withdrawn'''),
+    -- Somebody without an account has a certificate too.
+    ('count(distinct t.person) as people',
+     'count(distinct coalesce(t.person::text, case when t.kind like ''certificate%'' then t.v ->> ''id'' end)) as people'),
+    ('''person'', case when p.people = 1 then (select a.full_name from public.profiles a where a.id = p.person) end,',
+     '''person'', case when p.people = 1 then coalesce((select a.full_name from public.profiles a where a.id = p.person),
+                    case when p.kind like ''certificate%'' then p.v ->> ''name'' end) end,')) v (a, b)
+  loop
+    if (length(was) - length(replace(was, k.a, ''))) / length(k.a) <> 1 then raise exception 'workshop_activity has changed: %', left(k.a, 60); end if;
+    was := replace(was, k.a, k.b);
+  end loop;
+  execute was;
+end;
+$do$;

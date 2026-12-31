@@ -70,6 +70,10 @@ Never end the turn only to wait: the rule is in `CLAUDE.md`, "How the work goes"
 - **A test that runs on the PC can't ask the browser anything** (text widths, the canvas): what needs measuring comes in as a parameter.
 - **A debug address's state has no dash in its name:** `tools/addresses.py` cuts there.
 - **An arrow at the end of a row opens something; the row of what is already open is marked** (`selected`). The click test fails on an arrow that does nothing.
+- **A drawn page nothing opens** (31 Dec): "A few answers before you apply" was built and compared, and only its debug address showed it; the audit log's filters looked for entries nobody wrote. When a screen has a purpose, state or filter, look for who makes it outside `debug/`. `CARGO_PROFILE_DEV_DEBUG_ASSERTIONS=false cargo check -p wameedh-ui --target wasm32-unknown-unknown` lists what only the debug pages use.
+- **A setting kept and never read** (31 Dec): "Who sees the answer: Everyone". A new setting comes with a test of what it changes.
+- **Lints differ by target:** `cargo clippy --workspace --all-targets` (64-bit, about 6 minutes from cold) finds what the web target doesn't, such as a large enum. GitHub runs both.
+- **In a pgTAP file, a bare `select fn();` whose answer prints "ok" is counted as a test:** use `do $$ begin perform fn(); end $$;`. `tools/db-tests.py` refuses it as GitHub does.
 
 ## Figma
 - File `3uarixcxdouE5SGY4vUOf7`. Pages: 7:80 components, 7:81 patterns, 7:84 P0, 7:85 P1, 7:86 P2, 7:87 P3, 7:88 P4, 7:89 P5, 7:90 P6, 7:91 P7, 7:92 P8, 76:202 P9.
@@ -92,6 +96,7 @@ Never end the turn only to wait: the rule is in `CLAUDE.md`, "How the work goes"
 - **States built and never drawn go to Figma by machine (31 Dec):** `node tools/to-figma.mjs <site> out.html <address> ...` (20 at most) rebuilds each page as plain boxes and words, as the browser drew it; `html_to_figma` with `cssSelector` ".frame" gives the address to POST the file to. IBM Plex loads there even when `use_figma` can't load it. The frames land loose on the page, in the order sent, named "Container": name and place them over the section "P2 Built states, from the app" (moving one into a section needs the font). For states only; a new design is still drawn by hand first, with the components.
 - **Figma's words against the app's (31 Dec):** `use_figma` lists every English text of a page's Night frames, and a script names those whose word pairs are nowhere in the words, the code or the migrations. Read the whole list before calling a word missing: the notes' words live in `crates/words`, not in `en.ftl`.
 - **Without Figma's connection there is no design to compare with** (the copy of 9 Dec was deleted, it had become wrong). Go on with what needs no frame, write which screens wait to be compared, and say so. Never guess a frame, never rebuild one from memory.
+- **Read the words inside a captured frame before removing the one it replaces:** a wrong address captures the opening screen and still says it worked.
 
 ## What abdallah expects, beyond the rules
 - **Show, don't explain.** Short plain words, a picture or what to press. Options come with a recommendation. A page made only to show finished work is waste: Figma is where the design is looked at; pictures side by side only when there is a choice to make.
