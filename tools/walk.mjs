@@ -453,6 +453,9 @@ async function browser(k, tries = 3) {
     // tried with something long in it.
     if (!phone && !earlier && !presses.length) now.grows = await ask(`[...document.querySelectorAll('.ls-split, .md, .titles')].some((e) => { const f = document.createElement('div'); f.style.cssText = 'flex:none;height:3000px'; e.lastElementChild?.append(f); const tall = e.getBoundingClientRect().height > innerHeight + 1; f.remove(); return tall; })`);
     now.blank = await ask('__blank()');
+    // A sheet opened on a time and then on its date kept "Start time", without the month or the
+    // arrows (31 Dec: the title was drawn once).
+    now.noMonth = await ask(`[...document.querySelectorAll('dialog[open]')].some((d) => d.querySelector('.dt-grid') && !(d.querySelector('.dt-word') && d.querySelector('.dt-nav')))`);
     if (!presses.length && !earlier) now.hold = await ask('__hold()');
     // A side panel that a press opened has a button to close it, and a click on empty space beside
     // it closes it, on every page (abdallah, 16, 24 and 29 Dec). Tried once what the page is has
@@ -545,6 +548,7 @@ if (!earlier) {
   for (const [key, s] of all) { const last = key.split(' ').pop(), on = steps[key.slice(0, -last.length - 1)];
     if (key.split(' ').length > 2 && s.calm && s.reached && on?.calm && on.arrows?.includes(+last) && s.at === on.at && s.html === on.html && s.asked?.length === on.asked?.length) still.set(`${s.at}: ${on.things[+last]}`, key); }
   list('A row with an arrow does nothing', [...still].map(([what, key]) => `${what}  <- ${key}`));
+  list('A calendar without its month or its arrows', all.filter(([, s]) => s.noMonth).map(([k]) => k));
   list('A button that was there is gone', all.filter(([, s]) => s.calm && !s.reached).map(([k]) => k));
   list('No sample answer for (add it to ANSWERS)', [...new Set(all.flatMap(([, s]) => s.unknown ?? []))]);
 }

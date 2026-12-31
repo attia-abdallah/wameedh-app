@@ -184,14 +184,15 @@ pub fn Sheet(
             <div class="sheet-content">
                 {
                 let said = match title_view {
-                    Some(v) => v.run(),
+                    // Asked again when what it reads changes: from the date to the time.
+                    Some(v) => view! { {move || v.run()} }.into_any(),
                     None => view! { {title} }.into_any(),
                 };
                 match title_end {
                     Some(end) => view! {
                         <div class="sheet-head">
                             <h2 id="sheet-title" class="t-title">{said}</h2>
-                            {end.run()}
+                            {move || end.run()}
                         </div>
                     }
                     .into_any(),

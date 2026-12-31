@@ -1382,7 +1382,7 @@ mod sample {
         let tutorial = || Some((Kind::Tutorial, signals, "A12".to_string()));
         let practical = || Some((Kind::Lab, digital, room(lang, true)));
         let mut all = BusyTimes::default();
-        if state.starts_with("week") || state == "hour" {
+        if state.starts_with("week") || state.starts_with("hour") {
             let free = [
                 [14, 13, 14, 12, 13, 14],
                 [9, 3, 4, 6, 2, 8],

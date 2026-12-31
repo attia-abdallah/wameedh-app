@@ -322,7 +322,7 @@ fn failure(lang: Lang, look: Look) -> Option<AnyView> {
     ))
 }
 
-fn done(lang: Lang, look: Look, hold: bool) -> Option<AnyView> {
+fn done(lang: Lang, look: Look, hold: bool, acts: Acts) -> Option<AnyView> {
     if let Some(name) = look.added.get() {
         let mut a = FluentArgs::new();
         a.set("name", name);
@@ -342,6 +342,22 @@ fn done(lang: Lang, look: Look, hold: bool) -> Option<AnyView> {
         Standing::Waiting => "apl-done-waiting",
         _ => "apl-done-declined",
     };
+    // What waits is one press away, from here too (abdallah, 29 Dec).
+    if hold {
+        return Some(
+            view! {
+                <div role="status">
+                    <button type="button" class="form-message form-message-success apl-done t-label-regular"
+                        on:click=move |_| acts.on_results.run(())>
+                        <IconView icon=Icon::Check size=18 />
+                        <span>{t(lang, key, Some(&a))}</span>
+                        <IconView icon=Icon::Chevron size=18 />
+                    </button>
+                </div>
+            }
+            .into_any(),
+        );
+    }
     Some(message(
         "form-message-success",
         Icon::Check,
@@ -1119,7 +1135,7 @@ pub fn Applications(
                             <div class="ct-page">
                                 <h1 class="t-large-title">{p.name.clone()}</h1>
                                 {offline_note}
-                                {move || done(ui.lang.get(), look, held.get())}
+                                {move || done(ui.lang.get(), look, held.get(), acts)}
                                 {move || (!look.decline_open.get()).then(|| failure(ui.lang.get(), look))}
                                 <p class="apl-sub t-body">{line(ui.lang.get(), &p, true)}</p>
                                 {standing_line(&p)}
@@ -1158,7 +1174,7 @@ pub fn Applications(
                             {sub}
                             {results_line}
                             {offline_note}
-                            {move || done(ui.lang.get(), look, held.get())}
+                            {move || done(ui.lang.get(), look, held.get(), acts)}
                             {filters}
                             {list}
                             {move || several_button().map(|b| view! { <div class="ct-form-bar apl-bar">{b}</div> })}
@@ -1224,7 +1240,7 @@ pub fn Applications(
                     {sub}
                     {results_line}
                     {offline_note}
-                    {move || done(ui.lang.get(), look, held.get())}
+                    {move || done(ui.lang.get(), look, held.get(), acts)}
                     <Show when=move || matches!(state.get(), Load::Ready(_))>
                         <div class="apl-tools">
                             {filters}
@@ -1268,7 +1284,7 @@ pub fn Applications(
                     </span>
                 </div>
                 {offline_note}
-                {move || done(ui.lang.get(), look, held.get())}
+                {move || done(ui.lang.get(), look, held.get(), acts)}
                 {move || (!look.decline_open.get()).then(|| failure(ui.lang.get(), look))}
                 <TableView all=everyone rows=rows.into() look=look acts=acts offline=offline />
             </div>
