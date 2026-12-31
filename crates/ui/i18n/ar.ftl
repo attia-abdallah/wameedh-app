@@ -1804,13 +1804,14 @@ wm-asked = طُلبت { $day }
 wm-starts = تبدأ { $day }
 
 # P1.02 Search
-se-hint = ورشة أو حصة أو قاعة
+se-hint = ورشة أو مدرّب أو قاعة
 se-when = متى
 se-when-week = هذا الأسبوع
 se-when-month = هذا الشهر
 se-when-past = السابقة
 se-open = التسجيل مفتوح
 se-past = انتهت
+se-past-came = انتهت، حضر { $n }
 se-applied = سجّلت
 se-waiting = في قائمة الانتظار
 se-in = تم قبولك

@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(15);
+select plan(18);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
 values
@@ -46,6 +46,23 @@ insert into public.workshop_applications (workshop, person, status) values
   ('00000000-0000-7000-8000-0000000056a1', '00000000-0000-7000-8000-000000005601', 'accepted');
 set local role authenticated;
 select is(public.search_workshops('zq56') -> 0 ->> 'status', 'applied', 'an answer not sent yet reads as applied');
+
+-- Found by who teaches it, and a past one says who came (31 Dec).
+reset role;
+insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
+values
+  ('00000000-0000-7000-8000-000000005602', '00000000-0000-0000-0000-000000000000', 'authenticated',
+   'authenticated', 'two56@example.com', '', now(), '{"full_name": "Léna Kaci"}');
+insert into public.workshop_team (workshop, person, role) values
+  ('00000000-0000-7000-8000-0000000056a1', '00000000-0000-7000-8000-000000005602', 'instructor');
+insert into public.workshop_attendance (session, person, status)
+select s.id, '00000000-0000-7000-8000-000000005601', 'present' from public.workshop_sessions s
+ where s.workshop = '00000000-0000-7000-8000-0000000056a2';
+set local role authenticated;
+select is((select jsonb_agg(x ->> 'name') from jsonb_array_elements(public.search_workshops('zq56 lena')) x),
+          '["Électronique zq56"]'::jsonb, 'by who teaches it, without the accent');
+select is(public.search_workshops('zq56', 'past') -> 0 ->> 'came', '1', 'how many came to a past one');
+select is(public.search_workshops('zq56') -> 0 ? 'came', false, 'nothing about those to come');
 
 select * from finish();
 rollback;

@@ -1779,13 +1779,14 @@ wm-asked = Asked { $day }
 wm-starts = Starts { $day }
 
 # P1.02 Search
-se-hint = Workshop, session or room
+se-hint = Workshop, instructor or room
 se-when = When
 se-when-week = This week
 se-when-month = This month
 se-when-past = Past
 se-open = Open to apply
 se-past = Past
+se-past-came = Past, { $n } attended
 se-applied = Applied
 se-waiting = On the waiting list
 se-in = You’re in

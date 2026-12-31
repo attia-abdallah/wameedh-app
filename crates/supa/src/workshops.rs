@@ -522,6 +522,9 @@ pub struct FoundWorkshop {
     /// chosen, closed).
     #[serde(default)]
     pub status: Option<String>,
+    /// Over: how many people came, once somebody was checked in.
+    #[serde(default)]
+    pub came: Option<u32>,
 }
 
 /// P1.03: one session as the workshop page lists it.

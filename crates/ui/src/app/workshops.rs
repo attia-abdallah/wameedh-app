@@ -19,6 +19,8 @@ use wameedh_core::Lang;
 pub struct Section {
     pub open_search: Callback<()>,
     pub open_tickets: Callback<()>,
+    /// What is searched, for the web address.
+    pub search: SearchForm,
     pub search_opening: StoredValue<bool>,
     pub search_screen: Screen,
     pub tickets_screen: Screen,
@@ -716,6 +718,7 @@ pub fn start(nav: Nav) -> Section {
         learn,
         open_search,
         open_tickets,
+        search,
         search_opening,
         search_screen: Callback::new(move |phone| search_screen(phone).into_any()),
         tickets_screen: Callback::new(move |phone| tickets_screen(phone).into_any()),

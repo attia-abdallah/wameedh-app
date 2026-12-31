@@ -1,8 +1,8 @@
 //! P1.02 Search (phone 53:1995, 53:2039, 53:2079, 138:103870, 138:103933, 138:103986; PC
-//! 453:93698 to 453:95233): workshops by name, summary, session or room. What was searched
+//! 453:93698 to 453:95233): workshops by name, summary, session, instructor or room. What was searched
 //! last shows while the field is empty; When and Open to apply narrow the list. Offline it
 //! looks through the week and month saved on the device. Topic (in Figma) waits until
-//! workshops carry one, and instructors until their part (P1.26).
+//! workshops carry one.
 
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
@@ -48,6 +48,40 @@ impl SearchForm {
             state: RwSignal::new(SearchState::Recent),
             recent: RwSignal::new(Vec::new()),
         }
+    }
+
+    /// What the web address keeps (P1.02): "?q=stm32&when=past&open=1"; nothing asked, nothing.
+    pub fn address(&self) -> String {
+        let Ok(q) = web_sys::UrlSearchParams::new() else {
+            return String::new();
+        };
+        for (key, v) in [("q", self.words), ("when", self.when), ("open", self.open)] {
+            let v = v.with(|v| v.trim().to_string());
+            if !v.is_empty() {
+                q.append(key, if key == "open" { "1" } else { &v });
+            }
+        }
+        let q = String::from(q.to_string());
+        if q.is_empty() { q } else { format!("?{q}") }
+    }
+
+    /// Asks again what an address kept; a filter there isn't is left out.
+    pub fn ask_again(&self, kept: &str) {
+        let Ok(q) = web_sys::UrlSearchParams::new_with_str(kept) else {
+            return;
+        };
+        self.words
+            .set(q.get("q").unwrap_or_default().chars().take(100).collect());
+        self.when.set(
+            q.get("when")
+                .filter(|w| matches!(w.as_str(), "week" | "month" | "past"))
+                .unwrap_or_default(),
+        );
+        self.open.set(if q.get("open").as_deref() == Some("1") {
+            "open".into()
+        } else {
+            String::new()
+        });
     }
 
     /// Whether something is asked: a word or a filter.
@@ -135,6 +169,7 @@ pub fn search_saved(
                     room: x.room.clone(),
                     past: false,
                     status: Some(x.status.clone()),
+                    came: None,
                 },
                 plain(&said),
                 during,
@@ -166,10 +201,16 @@ pub fn search_saved(
     found
 }
 
-/// "Tue 8 to Sun 13 Dec, A103. Applied"; "Past, 13 Dec 2025".
+/// "Tue 8 to Sun 13 Dec, A103. Applied"; "Past, 21 attended", or its last day when nobody was
+/// checked in.
 fn line(lang: Lang, w: &FoundWorkshop) -> String {
     let day = |d: &Option<String>| d.as_deref().and_then(Day::parse);
     let sep = if lang == Lang::Ar { "، " } else { ", " };
+    if let Some(n) = w.came.filter(|_| w.past) {
+        let mut a = FluentArgs::new();
+        a.set("n", n);
+        return t(lang, "se-past-came", Some(&a));
+    }
     if w.past {
         return [
             Some(t(lang, "se-past", None)),
@@ -402,6 +443,7 @@ pub fn SearchPreview(state: String) -> impl IntoView {
         room: Some("A103".into()),
         past,
         status: Some(status.into()),
+        came: past.then_some(21),
     };
     form.state.set(match state.as_str() {
         "recent" => SearchState::Recent,
@@ -491,6 +533,12 @@ mod tests {
             line(Lang::En, a).replace(['\u{2068}', '\u{2069}'], ""),
             "Tue 8 to Sun 13 Dec, A103. Open to apply"
         );
+        let mut past = search_saved(&l, "", "past", false, today)[0].clone();
+        assert!(line(Lang::En, &past).starts_with("Past, "));
+        past.came = Some(21);
+        let says = |lang| line(lang, &past).replace(['\u{2068}', '\u{2069}'], "");
+        assert_eq!(says(Lang::En), "Past, 21 attended");
+        assert_eq!(says(Lang::Fr), "Passé, 21 présents");
     }
 
     #[test]

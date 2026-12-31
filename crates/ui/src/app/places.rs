@@ -43,6 +43,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
     let workshops::Section {
         open_search,
         open_tickets,
+        search,
         wpg_album,
         wpg_from_week,
         wpg_open,
@@ -339,6 +340,17 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
             );
         write_address(&path, !(same || arriving.get_value()));
     });
+    // The search and its filters stay in the address (P1.02): a reload, a shared link or Back
+    // from a workshop finds the same list. Typing isn't a step for Back.
+    Effect::new(move |_| {
+        let asked = search.address();
+        if !web || here.get() != Some(Place::Search) || address() != "/search" {
+            return;
+        }
+        if window().location().search().unwrap_or_default() != asked {
+            write_address(&format!("/search{asked}"), false);
+        }
+    });
     let open_section = move |key: &'static str| {
         route.set(Route::Tabs);
         if pc.get_untracked() {
@@ -406,7 +418,11 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
             _ => None,
         };
         match (&place, routed) {
-            (Place::Search, _) => open_search.run(()),
+            (Place::Search, _) => {
+                let kept = window().location().search().unwrap_or_default();
+                open_search.run(());
+                search.ask_again(&kept);
+            }
             (_, Some(r)) => route.set(r),
             _ => {
                 let tool = open_section(section);
