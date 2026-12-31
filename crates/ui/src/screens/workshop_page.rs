@@ -1,6 +1,7 @@
 //! P1.03 Workshop page. Phone 55:1796: back and share, the picture, the name, the
 //! summary, the room (and instructors), its sessions down the trace, and a bar at the
-//! bottom: where applying stands and Apply. Without a picture (74:7383, version 1) a line
+//! bottom: where applying stands and Apply. Without a picture (74:7383, version 1;
+//! 74:7440, version 2, from applying to the certificate) a line
 //! ("Workshop, 3 sessions") and the name large. States: members only (55:1890) and for
 //! chosen people (55:2088) with the lock note and Apply off; closed (55:2187); past
 //! (55:2561); loading (55:2861); offline (55:2908); error (138:104035); not found
@@ -275,32 +276,61 @@ pub fn footer_line(lang: Lang, p: &WorkshopPage) -> String {
         }
         _ => {}
     }
-    let mut parts = Vec::new();
-    match p.closes.as_deref() {
-        Some("date") => {
+    // On the trace it already says when applying closes (74:7440).
+    let closes = closes_line(lang, p).filter(|_| !on_the_trace(p));
+    [closes.unwrap_or_default(), seats_line(lang, p)].sentences()
+}
+
+/// "6 of 24 seats left", when the organisers show them.
+fn seats_line(lang: Lang, p: &WorkshopPage) -> String {
+    let Some(n) = p.seats else {
+        return String::new();
+    };
+    let mut a = FluentArgs::new();
+    a.set("n", n);
+    let key = match p.left {
+        None => "wpg-seats",
+        Some(0) => "wpg-full-seats",
+        Some(left) => {
+            a.set("left", left);
+            "wpg-seats-left"
+        }
+    };
+    t(lang, key, Some(&a))
+}
+
+/// "Closes tonight at 23:59"; nothing when the organisers close it themselves.
+fn closes_line(lang: Lang, p: &WorkshopPage) -> Option<String> {
+    let mut a = FluentArgs::new();
+    match p.closes.as_deref()? {
+        "date" => {
             let at = p.closes_at.clone().unwrap_or_default();
             let (day, time) = at.split_once('T').unwrap_or((at.as_str(), ""));
             a.set("time", time.to_string());
             if p.status == "tonight" {
-                parts.push(t(lang, "wpg-closes-tonight", Some(&a)));
-            } else if let Some(d) = Day::parse(day) {
-                a.set("day", d.short_with_weekday(lang));
-                parts.push(t(lang, "wpg-closes-date", Some(&a)));
+                return Some(t(lang, "wpg-closes-tonight", Some(&a)));
             }
+            a.set("day", Day::parse(day)?.short_with_weekday(lang));
+            Some(t(lang, "wpg-closes-date", Some(&a)))
         }
-        Some("before_first") => {
+        "before_first" => {
             a.set("h", p.closes_hours.unwrap_or(0));
-            parts.push(t(lang, "wpg-closes-before", Some(&a)));
+            Some(t(lang, "wpg-closes-before", Some(&a)))
         }
-        Some("last") => parts.push(t(lang, "wpg-closes-last", None)),
-        _ => {}
+        "last" => Some(t(lang, "wpg-closes-last", None)),
+        _ => None,
     }
-    if let Some(n) = p.seats {
-        let mut s = FluentArgs::new();
-        s.set("n", n);
-        parts.push(t(lang, "wpg-seats", Some(&s)));
-    }
-    parts.sentences()
+}
+
+/// Without a picture there are two pages (R3). While the reader can apply and it's known when
+/// that closes, the trace goes from applying to the certificate (74:7440, version 2);
+/// otherwise it holds the sessions alone (74:7383, version 1).
+fn on_the_trace(p: &WorkshopPage) -> bool {
+    p.picture.is_none()
+        && p.applied.is_none()
+        && !p.sessions.is_empty()
+        && matches!(p.status.as_str(), "open" | "tonight")
+        && closes_line(Lang::En, p).is_some()
 }
 
 #[component]
@@ -384,6 +414,8 @@ fn Page(
         );
     let joins = !applied && !accepted && !saved && p.status == "full";
     let line = footer_line(lang, &p);
+    let traced = on_the_trace(&p);
+    let closes = closes_line(lang, &p).filter(|_| traced);
     let room = p.room.clone();
     let instructors = instructors_line(lang, &p.instructors);
     let steps = p
@@ -456,8 +488,24 @@ fn Page(
             {p.description.clone().map(|s| view! { <p class="t-body wpg-description" dir="auto">{s}</p> })}
             {learning}
             {(n > 0).then(|| view! {
-                <h2 class="t-headline wpg-sessions">{sessions_title}</h2>
-                <ol class="wpg-steps">{steps}</ol>
+                {(!traced).then(|| view! { <h2 class="t-headline wpg-sessions">{sessions_title}</h2> })}
+                <ol class="wpg-steps">
+                    {closes.map(|x| view! {
+                        <li class="wpg-step">
+                            <span class="wpg-via" aria-hidden="true"></span>
+                            <span class="t-label wpg-step-title">{t(lang, "wpg-apply", None)}</span>
+                            <span class="t-body wpg-when">{x}</span>
+                        </li>
+                    })}
+                    {steps}
+                    {traced.then(|| view! {
+                        <li class="wpg-step">
+                            <span class="wpg-via" aria-hidden="true"></span>
+                            <span class="t-label wpg-when">{t(lang, "wpg-certificate", None)}</span>
+                            <span class="t-body wpg-step-title">{t(lang, "wpg-certificate-after", Some(&a))}</span>
+                        </li>
+                    })}
+                </ol>
             })}
             {pictures}
         </div>
@@ -675,7 +723,7 @@ pub fn WorkshopPagePreview(state: String, #[prop(optional)] apply: bool) -> impl
         "picture": matches!(state.as_str(), "full" | "long" | "offline").then_some("1"),
         "summary": "Program an STM32 from blinking an LED to reading sensors over I2C.",
         "description": if long { Some("Three evenings in A103. Bring a laptop with STM32CubeIDE installed; boards are lent at the door and come back at the end of each session. The last session is a small project of your own, shown to the others, and it earns the certificate.") } else { None },
-        "room": "A103", "instructors": if long { vec!["Ayoub Bensalem", "Lina Kaci", "Dr. Samir Belaid", "Yasmine Ait Ahmed"] } else { vec!["Ayoub Bensalem", "Lina Kaci"] }, "seats": 24, "closes": "date", "closes_at": "2026-12-07T23:59",
+        "room": "A103", "instructors": if long { vec!["Ayoub Bensalem", "Lina Kaci", "Dr. Samir Belaid", "Yasmine Ait Ahmed"] } else { vec!["Ayoub Bensalem", "Lina Kaci"] }, "seats": 24, "left": 6, "closes": if state == "nopicture" { "by_hand" } else { "date" }, "closes_at": "2026-12-07T23:59",
         "closed_on": "2026-12-06", "first_day": "2026-12-08", "last_day": "2026-12-13", "came": (status == "past").then_some(21),
         "missed": match state.as_str() {
             "igee" => serde_json::json!({ "key": "igee_student", "label": { "en": "Are you an IGEE student?" }, "op": "is", "want": [true], "mine": [false] }),
@@ -772,7 +820,7 @@ mod tests {
     fn page(status: &str) -> WorkshopPage {
         serde_json::from_value(serde_json::json!({
             "id": "w", "name": "W", "today": "2026-12-07", "status": status,
-            "closes": "date", "closes_at": "2026-12-07T23:59", "seats": 24,
+            "closes": "date", "closes_at": "2026-12-07T23:59", "seats": 24, "left": 6,
             "first_day": "2026-12-08", "last_day": "2026-12-13", "closed_on": "2026-12-06"
         }))
         .unwrap()
@@ -810,10 +858,37 @@ mod tests {
     }
 
     #[test]
+    fn without_a_picture_the_trace_starts_at_applying() {
+        let with = |change: &dyn Fn(&mut WorkshopPage)| {
+            let mut p = page("tonight");
+            p.sessions = vec![
+                serde_json::from_value(
+                    serde_json::json!({ "day": "2026-12-08", "starts": "14:00" }),
+                )
+                .unwrap(),
+            ];
+            change(&mut p);
+            p
+        };
+        let p = with(&|_| ());
+        assert!(on_the_trace(&p));
+        assert_eq!(plain(footer_line(Lang::En, &p)), "6 of 24 seats left");
+        assert_eq!(
+            plain(footer_line(Lang::En, &with(&|p| p.left = Some(0)))),
+            "All 24 seats taken"
+        );
+        // Its sessions alone: no session, no closing said, closed, or applied already.
+        assert!(!on_the_trace(&with(&|p| p.sessions.clear())));
+        assert!(!on_the_trace(&with(&|p| p.closes = Some("by_hand".into()))));
+        assert!(!on_the_trace(&with(&|p| p.status = "closed".into())));
+        assert!(!on_the_trace(&with(&|p| p.applied = Some("sent".into()))));
+    }
+
+    #[test]
     fn the_bar_says_where_applying_stands() {
         assert_eq!(
             plain(footer_line(Lang::En, &page("tonight"))),
-            "Closes tonight at 23:59. 24 seats"
+            "Closes tonight at 23:59. 6 of 24 seats left"
         );
         assert_eq!(
             plain(footer_line(Lang::En, &page("members"))),

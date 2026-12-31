@@ -1507,6 +1507,20 @@ wpg-closes-before = يُغلق قبل الحصة 1 بـ { $h } ساعة
 wpg-closes-last = مفتوح حتى آخر حصة
 wpg-instructors = التأطير: { $names }
 wpg-seats = { $n } مقعدًا
+wpg-seats-left = { $left ->
+    [one] بقي مقعد واحد من { $n }
+    [two] بقي مقعدان من { $n }
+    [few] بقيت { $left } مقاعد من { $n }
+   *[other] بقي { $left } مقعدًا من { $n }
+}
+wpg-certificate = الشهادة
+wpg-certificate-after = { $n ->
+    [one] بعد الحصة، باسمك
+    [two] بعد الحصتين، باسمك
+    [3] بعد الحصص الثلاث، باسمك
+    [few] بعد الحصص الـ { $n }، باسمك
+   *[other] بعد الحصص الـ { $n }، باسمك
+}
 wpg-apply = تقدّم
 wpg-applied-on = قدّمت يوم { $day }
 wpg-waiting-since = في قائمة الانتظار منذ { $day }

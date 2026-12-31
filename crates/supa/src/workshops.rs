@@ -573,6 +573,9 @@ pub struct WorkshopPage {
     /// Only when the organisers show it.
     #[serde(default)]
     pub seats: Option<u32>,
+    /// How many of them nobody has yet.
+    #[serde(default)]
+    pub left: Option<u32>,
     #[serde(default)]
     pub closes: Option<String>,
     /// As 2026-12-07T23:59, Algiers time.

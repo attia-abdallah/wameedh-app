@@ -360,7 +360,7 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.02 Search | searching | phone, pc | 138:103870 / 453:94823 | yes | 22 Dec: `#search-searching`. 300 ms after the last letter |
 | P1.02 Search | error | phone, pc | 138:103933 / 453:95036 | yes | 22 Dec: `#search-error` |
 | P1.02 Search | offline | phone, pc | 138:103986 / 453:95233 | yes | 22 Dec: `#search-offline`. Looks through the week and month saved on the device; "on this PC" on a PC |
-| P1.03 Workshop page | full | phone, pc | 55:1796 / 55:3008 | yes | 17 Dec: `#wpg-full`, `#wpg-full-phone`. Opens from any session in the week or month. The picture came 23 Dec with Artwork; 26 Dec: "Instructors: …" under the room, from the workshop team, nothing when nobody teaches. Seats show as "24 seats" until applications count what's left. PC: a back arrow above the list (Figma has none; the sidebar's Workshops is already chosen) |
+| P1.03 Workshop page | full | phone, pc | 55:1796 / 55:3008 | yes | 17 Dec: `#wpg-full`, `#wpg-full-phone`. Opens from any session in the week or month. The picture came 23 Dec with Artwork; 26 Dec: "Instructors: …" under the room, from the workshop team, nothing when nobody teaches. "6 of 24 seats left" since 31 Dec. PC: a back arrow above the list (Figma has none; the sidebar's Workshops is already chosen) |
 | P1.03 Workshop page | members only | phone | 55:1890 | yes | 17 Dec: `#wpg-members-phone`. The note says "Members only." (the membership drive sentence is the club's own news, not stored yet) |
 | P1.03 Workshop page | set list | phone | 55:1989 | yes | 22 Dec: `#wpg-set`. When who can apply is only picked people: "This one is for the 24 people the organisers picked. You’re not on the list." and "Open to a set list" |
 | P1.03 Workshop page | not eligible | phone | 55:2088 | yes | 17 Dec: `#wpg-chosen-phone`. A general note ("Only the people the organisers chose can apply."); since 31 Dec the note says which answer of the profile is missing: Figma's sentence for IGEE students (`#wpg-igee`), one general sentence for every other question (`#wpg-level`, not drawn) |
@@ -374,8 +374,8 @@ Filled from Figma 16 Dec, before the phase starts: every Night English frame, ph
 | P1.03 Workshop page | long text | phone | 55:2767 | yes | 17 Dec: `#wpg-long-phone`. The description shows under the room |
 | P1.03 Workshop page | loading | phone, pc | 55:2861 / 138:104242 | yes | 17 Dec: `#wpg-loading` |
 | P1.03 Workshop page | offline | phone | 55:2908 | yes | 22 Dec: `#wpg-offline`. Each page opened is kept on the device per account; offline it shows with the note and Apply waits |
-| P1.03 Workshop page | no picture, version 1 | phone | 74:7383 | yes | 17 Dec: `#wpg-nopicture`: a workshop without a picture |
-| P1.03 Workshop page | no picture, version 2 | phone | 74:7440 | | |
+| P1.03 Workshop page | no picture, version 1 | phone | 74:7383 | yes | 17 Dec: `#wpg-nopicture`: a workshop without a picture; since 31 Dec when applying is over, done, or closed by hand (version 2 otherwise) |
+| P1.03 Workshop page | no picture, version 2 | phone | 74:7440 | yes | 31 Dec: `#wpg-trace`, `-ar`, `-fr`. While the reader can apply and the closing is known: Apply and its closing first on the trace, the certificate last, the bar keeps the seats |
 | P1.03 Workshop page | error | phone, pc | 138:104035 / 138:104469 | yes | 17 Dec: `#wpg-error` |
 | P1.03 Workshop page | not found | phone | 138:104138 | yes | 17 Dec: `#wpg-gone-phone`. A draft, or a workshop not for this reader, also reads "not here", so a link never tells that something hidden exists |
 | P1.04 Apply | full | phone, pc | 56:2224 / 140:8864 | yes | 21 Dec: `#ap-full`, `#ap-full-phone`. Answers stay when going back and opening again, until the app closes |

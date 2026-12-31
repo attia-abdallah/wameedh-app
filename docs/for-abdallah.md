@@ -366,6 +366,8 @@ Not like the drawing, tell me if you mind: a batch is the year of the student ID
 29. Settings, GitHub (after step 4): press Link GitHub. The button turns until GitHub answers; if you close GitHub's page and come back, you can press it again. Unlink on a phone has its two buttons one under the other.
 30. Tag somebody in a few pictures already reviewed (Media, Tag people), then wait fifteen minutes: they get one note, "You're in 3 pictures", with the album's name; it opens their pictures. Pictures not reviewed, hidden, or not for them say nothing. Tagged in more of the same album before they read it: the same note, with the new number.
 31. Logistics, Loans: open somebody whose loan is late. Beside "Write a reminder" there is now "Open a ticket": the ticket is already written, to them, with what they have and the day it was due. Send or cancel brings you back to the loan.
+32. Open a workshop whose seats are public (editor, Seats and closing, "Show the seat count publicly"): the bar says "6 of 24 seats left" as drawn, instead of "24 seats". My choice for what counts: when applying closes as seats fill, everybody who applied holds one; otherwise only people accepted **and told**, so the number never gives away an answer you haven't sent.
+33. Open a workshop that has no picture and still takes applications: the trace now goes from "Apply, closes tonight at 23:59", through the sessions, to "Certificate, after all 3 sessions, with your name" (your second version without a picture). My choice for which of your two shows: this one while people can apply and the closing is known; the other, with the sessions alone, once they applied, once it's closed, or when you close it by hand.
 
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.
@@ -2271,7 +2273,7 @@ Decisions taken (overrule any):
 **Decisions taken (overrule any):**
 - Picture: every page uses the version without a picture for now (artwork uploads need the server update that waits for your yes).
 - Instructors: not shown until the Instructors part of the editor is built.
-- Seats: "24 seats" instead of "6 of 24 seats left" until applications can count what's left.
+- Seats: "6 of 24 seats left" since 31 Dec (it said "24 seats" until then).
 - Notes: "Members only" and the chosen-people note are general; the app doesn't store the "membership drive in February" news, or which profile rule someone misses.
 - PC: a back arrow above the list to return to the timetable (not in Figma).
 

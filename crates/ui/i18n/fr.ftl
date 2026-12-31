@@ -1491,6 +1491,15 @@ wpg-closes-before = Ferme { $h } heures avant la séance 1
 wpg-closes-last = Ouvert jusqu’à la dernière séance
 wpg-instructors = Encadrement : { $names }
 wpg-seats = { $n } places
+wpg-seats-left = { $left ->
+    [one] { $left } place sur { $n } restante
+   *[other] { $left } places sur { $n } restantes
+}
+wpg-certificate = Certificat
+wpg-certificate-after = { $n ->
+    [one] Après la séance, à ton nom
+   *[other] Après les { $n } séances, à ton nom
+}
 wpg-apply = Postuler
 wpg-applied-on = Candidature envoyée le { $day }
 wpg-waiting-since = Sur la liste d’attente depuis le { $day }

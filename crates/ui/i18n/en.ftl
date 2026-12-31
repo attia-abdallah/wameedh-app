@@ -1494,6 +1494,12 @@ wpg-instructors = { $n ->
    *[other] Instructors: { $names }
  }
 wpg-seats = { $n } seats
+wpg-seats-left = { $left } of { $n } seats left
+wpg-certificate = Certificate
+wpg-certificate-after = { $n ->
+    [one] After the session, with your name
+   *[other] After all { $n } sessions, with your name
+}
 wpg-apply = Apply
 wpg-applied-on = Applied { $day }
 wpg-waiting-since = On the waiting list since { $day }

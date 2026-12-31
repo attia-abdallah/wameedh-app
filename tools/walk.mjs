@@ -33,7 +33,7 @@ const [share, shares] = (opt('--part') ?? '1/1').split('/').map(Number);
 const [site, out] = args;
 
 const w = { id: 'w1', name: 'Embedded Systems', slug: 'embedded-systems', summary: 'Program an STM32', description: 'Four evenings on one board.',
-  room: 'A103', instructors: ['Rayan Haddad', 'Amina Belkacem'], seats: 24, closes: 'date', closes_at: '2026-12-09T23:59', first_day: '2026-12-08', last_day: '2026-12-15', today: '2026-12-07',
+  room: 'A103', instructors: ['Rayan Haddad', 'Amina Belkacem'], seats: 24, left: 6, closes: 'date', closes_at: '2026-12-09T23:59', first_day: '2026-12-08', last_day: '2026-12-15', today: '2026-12-07',
   sessions: [{ day: '2026-12-08', starts: '14:00', title: 'First steps' }, { day: '2026-12-15', starts: '14:00', room: 'B201' }], status: 'open' };
 const tiles = [{ id: 'p1', kind: 'picture', session: 's1', album: 'a1', by: 'Amina Belkacem', size: 2400000, rating: 'love' },
   { id: 'p2', kind: 'video', seconds: 75, session: 's1', album: 'a1' }, { id: 'p3', kind: 'picture', album: 'a1', hidden: true }];
