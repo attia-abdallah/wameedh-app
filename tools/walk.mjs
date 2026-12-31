@@ -327,7 +327,7 @@ const PAGE = `(() => { const A = ${JSON.stringify(ANSWERS)}; const at = new Date
       // Of a calendar's hundred years, the first, the chosen one and the next are enough.
       && !(e.matches('.dt-year:not(.dt-day-on)') && e.previousElementSibling && !e.previousElementSibling.matches('.dt-day-on')); });
   // A name that opens a profile: the page under it has to be the same once Back took it away.
-  window.__under = () => [...document.querySelectorAll('.pc-main > :not(.over-page), #app > :not(.over-page):not(.pc-shell)')].map((e) => e.innerText).join('\n');
+  window.__under = () => [...document.querySelectorAll('.pc-main > :not(.over-page), #app > :not(.over-page):not(.pc-shell)')].map((e) => e.innerText).join(' ');
   window.__over = () => { const o = [...document.querySelectorAll('.over-page')].find((e) => !e.hidden); return !!o?.innerText.trim(); };
   window.__press = (k) => { const e = __things()[k]; if (!e) return false; const t = e.tagName; window.__named = e.matches('.name-link') && !__over() ? { under: __under() } : null;
     if ((t === 'INPUT' && !['checkbox', 'radio', 'button'].includes(e.type)) || t === 'TEXTAREA') { e.focus(); const p = t === 'INPUT' ? HTMLInputElement : HTMLTextAreaElement;
@@ -371,6 +371,9 @@ const PAGE = `(() => { const A = ${JSON.stringify(ANSWERS)}; const at = new Date
   window.open = (u) => { __asked.push('OPEN ' + u); return null; };
   const s = document.createElement('style'); s.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}';
   document.addEventListener('DOMContentLoaded', () => document.head.append(s)); })()`;
+// Written in a string: one it can't read would leave every page without its helpers, and every
+// step waiting for them until GitHub stops it (31 Dec).
+new Function(PAGE);
 
 const ANDROID = `(() => { const ua = navigator.userAgent + ' Android 16';
   Object.defineProperty(navigator, 'userAgent', { get: () => ua });
