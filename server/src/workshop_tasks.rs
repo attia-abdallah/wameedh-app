@@ -2,7 +2,8 @@
 //! in (P3.02): sent straight to the club's Drive, opened with a pass, and to the Drive's
 //! trash once nothing has them or their task is deleted. The app's upload limits (P5.14)
 //! hold for pictures and videos, 100 MB for anything else. A project's tasks (P6.19) go the
-//! same way, with functions of their own in the database: `Kind` says which.
+//! same way, with functions of their own in the database: `Kind` says which. So do the files
+//! of an achievement (P6.05), which are opened by whoever sees it, visitors too.
 
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -17,20 +18,23 @@ use crate::{
     signed_in, stream_response,
 };
 
-/// Whose tasks they are: a workshop's or a project's. The database's functions have the same
+/// Whose they are: a workshop's tasks, a project's, or an achievement. The database's functions have the same
 /// arguments for both, but for the name of what the task belongs to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     Workshop,
     Project,
+    Achievement,
 }
 
 impl Kind {
+    pub const ALL: [Self; 3] = [Self::Workshop, Self::Project, Self::Achievement];
+
     /// By what the app asks for: `workshop_task_file`, `project_task_delete`...
     pub fn of(purpose: &str) -> Option<Self> {
-        [Self::Workshop, Self::Project]
+        Self::ALL
             .into_iter()
-            .find(|k| purpose.starts_with(&format!("{}_task_", k.name())))
+            .find(|k| purpose.starts_with(&k.function("")))
     }
 
     /// The argument that says which one.
@@ -38,6 +42,7 @@ impl Kind {
         match self {
             Self::Workshop => "workshop",
             Self::Project => "project",
+            Self::Achievement => "achievement",
         }
     }
 
@@ -46,11 +51,15 @@ impl Kind {
         match self {
             Self::Workshop => "workshop_task_file",
             Self::Project => "project_task_file",
+            Self::Achievement => "achievement_file",
         }
     }
 
     fn function(self, end: &str) -> String {
-        format!("{}_task_{end}", self.name())
+        match self {
+            Self::Achievement => format!("achievement_{end}"),
+            _ => format!("{}_task_{end}", self.name()),
+        }
     }
 }
 
@@ -58,8 +67,8 @@ const GONE: Fail = Fail::new(404, "F-404");
 
 #[derive(Deserialize)]
 pub struct Start {
-    /// The workshop, or the project.
-    #[serde(alias = "project")]
+    /// The workshop, the project or the achievement.
+    #[serde(alias = "project", alias = "achievement")]
     pub workshop: String,
     /// The task it is handed in for; none: it goes with a task or a team's job.
     #[serde(default)]
@@ -91,7 +100,7 @@ async fn place(
 }
 
 /// `Workshops/{workshop}/Tasks` or `Projects/{project}/Tasks`, and in it `{task}` for what is
-/// handed in.
+/// handed in; `Achievements/{competition}` for what an achievement shows.
 pub async fn start(
     drive: &Drive,
     db: &Service,
@@ -103,16 +112,24 @@ pub async fn start(
     let v = place(db, kind, person, &s.workshop, s.task.as_deref()).await?;
     accepted(&s.mime, s.size, false, &v)?;
     let name = v["name"].as_str().ok_or(SERVER)?;
-    let of = match kind {
+    let mut folder = match kind {
         Kind::Workshop => drive.workshop_folder(&s.workshop, name).await?,
         Kind::Project => {
             let all = drive.folder(&["Projects"]).await?;
             drive.own_folder(&all, "project", &s.workshop, name).await?
         }
+        Kind::Achievement => {
+            let all = drive.folder(&["Achievements"]).await?;
+            drive
+                .own_folder(&all, "achievement", &s.workshop, name)
+                .await?
+        }
     };
-    let mut folder = drive
-        .own_folder(&of, "tasks_of", &s.workshop, "Tasks")
-        .await?;
+    if kind != Kind::Achievement {
+        folder = drive
+            .own_folder(&folder, "tasks_of", &s.workshop, "Tasks")
+            .await?;
+    }
     if let Some(t) = &s.task {
         let title = v["title"].as_str().ok_or(NOT_ALLOWED)?;
         folder = drive.own_folder(&folder, "task", t, title).await?;
@@ -142,7 +159,7 @@ struct Sent {
 
 #[derive(Deserialize)]
 struct Tidy {
-    #[serde(alias = "project")]
+    #[serde(alias = "project", alias = "achievement")]
     workshop: String,
     #[serde(default)]
     files: Vec<String>,
@@ -164,7 +181,7 @@ pub async fn complete(
 ) -> Result<Value, Fail> {
     let kind = Kind::of(purpose).ok_or(BAD_REQUEST)?;
     match purpose {
-        "workshop_task_file" | "project_task_file" => {
+        "workshop_task_file" | "project_task_file" | "achievement_file" => {
             let sent: Sent = serde_json::from_value(rest).map_err(|_| BAD_REQUEST)?;
             let drive = Drive::connect(client).await?;
             let v = finish(&drive, db, kind, person, &sent.drive_id).await;
@@ -174,11 +191,11 @@ pub async fn complete(
             }
             v
         }
-        "workshop_task_files_tidy" | "project_task_files_tidy" => {
+        "workshop_task_files_tidy" | "project_task_files_tidy" | "achievement_files_tidy" => {
             let t: Tidy = serde_json::from_value(rest).map_err(|_| BAD_REQUEST)?;
             tidy(client, db, kind, person, &t).await
         }
-        "workshop_task_delete" | "project_task_delete" => {
+        "workshop_task_delete" | "project_task_delete" | "achievement_delete" => {
             let d: Delete = serde_json::from_value(rest).map_err(|_| BAD_REQUEST)?;
             delete(client, db, kind, person, &d.task).await
         }
@@ -333,7 +350,12 @@ pub async fn show(
         return stream_response(from, (!shown).then_some(name), origin.as_deref())
             .map_err(|_| SERVER);
     }
-    let person = signed_in(req, client).await?;
+    // A visitor opens what an achievement everyone sees has.
+    let person = if kind == Kind::Achievement && !req.headers().contains_key("authorization") {
+        None
+    } else {
+        Some(signed_in(req, client).await?)
+    };
     let v = ask(
         db,
         &kind.function("file_opens"),
@@ -387,7 +409,12 @@ mod tests {
     fn what_is_asked_says_whose_task_it_is() {
         assert_eq!(Kind::of("workshop_task_file"), Some(Kind::Workshop));
         assert_eq!(Kind::of("project_task_files_tidy"), Some(Kind::Project));
+        assert_eq!(Kind::of("achievement_file"), Some(Kind::Achievement));
+        assert_eq!(Kind::of("achievement_delete"), Some(Kind::Achievement));
         assert_eq!(Kind::of("task_file"), None);
+        for kind in Kind::ALL {
+            assert_eq!(Kind::of(kind.purpose()), Some(kind));
+        }
         assert_eq!(
             Kind::Project.function("files_unused"),
             "project_task_files_unused"

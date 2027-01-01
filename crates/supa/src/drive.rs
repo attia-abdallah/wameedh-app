@@ -147,15 +147,17 @@ impl Supa {
 
     /// An address that saves `/api/photo?{of}`, for a few hours; the browser that opens it
     /// can't say who is asking. W-404: gone, or not theirs to open.
-    pub(crate) async fn file_pass(&self, session: &Session, of: &str) -> Result<String, ErrorCode> {
+    pub(crate) async fn file_pass<'a>(
+        &self,
+        session: impl Into<Option<&'a Session>>,
+        of: &str,
+    ) -> Result<String, ErrorCode> {
         let url = format!("{}/api/photo?{of}", server_url().trim_end_matches('/'));
-        let res = self
-            .http
-            .get(&url)
-            .bearer_auth(&session.access_token)
-            .send()
-            .await
-            .map_err(|_| ErrorCode::D503)?;
+        let mut ask = self.http.get(&url);
+        if let Some(s) = session.into() {
+            ask = ask.bearer_auth(&s.access_token);
+        }
+        let res = ask.send().await.map_err(|_| ErrorCode::D503)?;
         if !res.status().is_success() {
             return Err(code_of(res).await);
         }

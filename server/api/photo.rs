@@ -14,7 +14,8 @@
 //! `?paper_scan=<id>`: an official paper's scan (P7.08, `papers::show`).
 //! `?session_file=<id>`: a session's file or a picture in its text (P1.15, `sessions::show`).
 //! `?workshop_task_file=<id>`: a task's file, or one handed in (P3.02, `workshop_tasks::show`);
-//! `?project_task_file=<id>`: a project's (P6.19).
+//! `?project_task_file=<id>`: a project's (P6.19); `?achievement_file=<id>`: one of an
+//! achievement (P6.04), to anyone who sees it.
 //! `?check_page_file=<id>&of=<code>`: a file a certificate's check page shows, to anyone
 //! (P4.07, `check_files::show`).
 //! `?task_file=<id>`: a ticket's file (P7.03, `tasks::show`).
@@ -116,10 +117,7 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
     if let Some(file) = query_param(&req, "session_file") {
         return sessions::show(&req, &client, &Service::new(&client)?, &file).await;
     }
-    for kind in [
-        workshop_tasks::Kind::Workshop,
-        workshop_tasks::Kind::Project,
-    ] {
+    for kind in workshop_tasks::Kind::ALL {
         if let Some(file) = query_param(&req, kind.purpose()) {
             return workshop_tasks::show(&req, &client, &Service::new(&client)?, kind, &file).await;
         }

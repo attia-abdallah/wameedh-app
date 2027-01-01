@@ -110,7 +110,7 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
             let db = Service::new(&client)?;
             sessions::start(&drive, &db, &person, &s, origin.as_deref()).await?
         }
-        p @ ("workshop_task_file" | "project_task_file") => {
+        p @ ("workshop_task_file" | "project_task_file" | "achievement_file") => {
             let s: workshop_tasks::Start =
                 serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
             let db = Service::new(&client)?;

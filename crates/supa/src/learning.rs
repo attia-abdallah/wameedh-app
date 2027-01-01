@@ -26,6 +26,8 @@ pub enum Whose {
     #[default]
     Workshop,
     Project,
+    /// What an achievement shows (P6.05): the same files, and no tasks.
+    Achievement,
 }
 
 impl Whose {
@@ -33,12 +35,16 @@ impl Whose {
         match self {
             Whose::Workshop => "workshop",
             Whose::Project => "project",
+            Whose::Achievement => "achievement",
         }
     }
 
     /// What the server is asked for: `workshop_task_file`, `project_task_files_tidy`...
     fn asks(self, end: &str) -> String {
-        format!("{}_task_{end}", self.name())
+        match self {
+            Whose::Achievement => format!("achievement_{end}"),
+            _ => format!("{}_task_{end}", self.name()),
+        }
     }
 }
 
@@ -285,8 +291,8 @@ impl Supa {
     ) -> Result<TaskPage, ErrorCode> {
         let of = json!({ "task": task, "add": add, "remove": remove, "note": note });
         let name = match whose {
-            Whose::Workshop => "change_work",
             Whose::Project => "change_project_work",
+            _ => "change_work",
         };
         read(self.rpc(session, name, of).await?)
     }
@@ -299,8 +305,8 @@ impl Supa {
     ) -> Result<TaskPage, ErrorCode> {
         let of = json!({ "task": task });
         let name = match whose {
-            Whose::Workshop => "hand_in",
             Whose::Project => "hand_in_project_task",
+            _ => "hand_in",
         };
         read(self.rpc(session, name, of).await?)
     }
@@ -349,10 +355,10 @@ impl Supa {
         .await
     }
 
-    /// An address that opens it, for a few hours. F-404: gone, or not theirs to open.
-    pub async fn workshop_task_file(
+    /// An address that opens it, for a few hours; an achievement's, for a visitor too. F-404: gone, or not theirs to open.
+    pub async fn workshop_task_file<'a>(
         &self,
-        session: &Session,
+        session: impl Into<Option<&'a Session>>,
         whose: Whose,
         file: &str,
     ) -> Result<String, ErrorCode> {
