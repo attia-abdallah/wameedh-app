@@ -455,6 +455,7 @@ pub fn AppShell(
         achievements,
         club_home,
         members,
+        calendar,
         contacts,
         papers,
         timetables,
