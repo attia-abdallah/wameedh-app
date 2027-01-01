@@ -499,13 +499,13 @@ pub fn NewsFormPage(
         if let Some(p) = form.coming.get() {
             return view! { <p class="t-label-regular nws-quiet" role="status">{sending(lang, p)}</p> }.into_any();
         }
-        let choose = move |_| {
+        let choose = move |()| {
             form.picture_failed.set(None);
             form.choosing.set(true);
         };
         match form.picture.get() {
             Some(id) => view! {
-                <button type="button" class="nws-top-picture" on:click=choose>
+                <button type="button" class="nws-top-picture" on:click=move |_| choose(())>
                     <span class="nws-thumb"><Top id=id thumbs=files.shown /></span>
                     <span class="nws-top-words">
                         <span class="t-body">{tr("news-picture")}</span>

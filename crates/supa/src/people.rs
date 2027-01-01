@@ -466,7 +466,7 @@ impl Supa {
         }
     }
 
-    async fn select<T: serde::de::DeserializeOwned>(
+    pub(crate) async fn select<T: serde::de::DeserializeOwned>(
         &self,
         session: &Session,
         path: &str,

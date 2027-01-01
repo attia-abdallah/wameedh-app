@@ -28,10 +28,6 @@ use crate::shared::undo::after_undo;
 #[derive(Clone, Copy)]
 pub struct Section {
     pub load: Callback<()>,
-    /// A post is being written.
-    pub writing: RwSignal<bool>,
-    /// The one that is open.
-    pub one: RwSignal<Option<String>>,
     pub screen: Screen,
 }
 
@@ -368,8 +364,6 @@ pub fn start(nav: Nav, club: RwSignal<ClubPage>) -> Section {
     };
     Section {
         load,
-        writing: form.open,
-        one,
         screen: Callback::new(screen),
     }
 }

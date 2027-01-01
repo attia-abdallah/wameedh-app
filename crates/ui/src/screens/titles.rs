@@ -514,7 +514,7 @@ pub fn TitlesPreview(state: String) -> impl IntoView {
         { "id": "t1", "builtin": "president", "name": "President", "all_powers": true, "protected": true, "holders": 1, "holder": "Yacine Ouali", "on_board": true },
         { "id": "t2", "builtin": "vice_president", "name": "Vice president", "holders": 1, "holder": "Mahdi Haddad", "on_board": true },
         { "id": "t3", "builtin": "head_of_logistics", "name": "Head of logistics", "holders": 1, "holder": "Ayoub Bensalem", "on_board": true },
-        { "id": "t4", "builtin": "media_team", "name": "Media team", "holders": 3, "powers": [
+        { "id": "t4", "builtin": "media_team", "name": "Media team", "holders": 3, "team": "media", "powers": [
             { "key": "pictures", "view": true, "edit": true }, { "key": "club_posts", "view": true, "edit": true },
             { "key": "workshops", "view": true, "edit": false } ] },
         { "id": "t5", "builtin": "mentor", "name": "Mentor", "holders": 6, "per_workshop": true },
@@ -532,6 +532,13 @@ pub fn TitlesPreview(state: String) -> impl IntoView {
     let save = StoredValue::new(save);
     let list = StoredValue::new(list);
     let catalogue = StoredValue::new(catalogue);
+    let teams: Vec<wameedh_supa::members::TeamName> = serde_json::from_value(serde_json::json!([
+        { "id": "media", "builtin": "media", "name": "Media" },
+        { "id": "projects", "builtin": "projects", "name": "Projects" },
+        { "id": "logistics", "builtin": "logistics", "name": "Logistics" }
+    ]))
+    .unwrap();
+    let teams = Signal::stored(teams);
     let screen = move |phone: bool| {
         let open = RwSignal::new(Some(which.to_string()));
         if phone && state.get_value() == "full" {
@@ -539,7 +546,7 @@ pub fn TitlesPreview(state: String) -> impl IntoView {
         }
         let sv = RwSignal::new(save.get_value());
         let v = view! {
-            <Titles state=TitlesState::Ready(list.get_value()) catalogue=catalogue.get_value() open=open save=sv
+            <Titles state=TitlesState::Ready(list.get_value()) catalogue=catalogue.get_value() teams=teams open=open save=sv
                 phone=phone on_save=Callback::new(move |_| sv.set(SaveState::Saved(3)))
                 on_delete=Callback::new(|_| ()) on_retry=Callback::new(|_| ()) on_back=Callback::new(|_| ()) />
         };
