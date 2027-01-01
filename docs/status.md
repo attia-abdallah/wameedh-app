@@ -7,8 +7,8 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 ## Pick up here (30 Dec)
 **Keep going without abdallah** (abdallah, 30 Dec: "keep building and testing and pushing and updating continusely"): one item after the other, each up to live, until only two things are left, which need them: the ideas and questions in `docs/for-abdallah.md`, and phase 6. Every rule and check stays. Said again the same evening: "work indefenetively till done don't stop or stay idle for no thing (unless u have to)". When this list looks empty, compare the vision, the screen map and the ledger with the app line by line, and build what is missing.
 **Phase 6 first (abdallah, 31 Dec: "Build phase 6").** It goes before the rest of their ideas. In this order, each up to live:
-   1. Projects: the tab, the editor, a project, asking to join, applications (P6.06, P6.07, P6.08).
-   2. The project space (P6.19).
+   1. Projects: the tab, the editor, a project, asking to join, applications (P6.06, P6.07, P6.08). Built, compared with Figma and sent live on 31 Dec (`app/projects.rs`, `screens/projects.rs`, `project.rs`, `project_form.rs`, `project_requests.rs`; migration `20270206090000`). How to try it: block 23 of `docs/for-abdallah.md`. Left out: a project's repository, which needs a GitHub App only abdallah can create (step 9 there).
+   2. The project space (P6.19): being built in `.claude/worktrees/project-space` (its database and server part are written and tested; the app's side is next).
    3. Club, About, the first-year guide (P6.01, P6.02, P6.17), with Components, Past boards and Alumni's rows.
    4. Achievements (P6.03 to P6.05), then members' projects (P6.20, P6.21).
    5. Members and News (P6.22, P6.23).
