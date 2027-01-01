@@ -4109,7 +4109,8 @@ a.row { text-decoration: none; }
 .ach-part { gap: var(--space-8); }
 .ach-part .rt-read { color: var(--copy); }
 .ach-part .rt-read > * + * { margin-block-start: var(--space-16); }
-.ach-one > .ach-words > *, .ach-strong, .ach-about { margin: 0; }
+.ach-words > *, .ach-strong, .ach-about { margin: 0; }
+.ach-full .ach-line { font-size: 16px; line-height: 24px; font-weight: 400; }
 .ach-strong, .ach-about { color: var(--copy); overflow-wrap: anywhere; white-space: pre-line; }
 .ach-actions { display: flex; flex-wrap: wrap; gap: var(--space-8); }
 .ach-covers { position: relative; }
@@ -4200,6 +4201,8 @@ a.row { text-decoration: none; }
 .ach-editor-head h1 { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
 .ach-fields, .ach-section { display: flex; flex-direction: column; gap: var(--space-12); min-inline-size: 0; }
 .ach-section p, .ach-section h3 { margin: 0; }
+/* "Bachelor project" and "Sat 21 Nov 2026" whole, on two lines in half a phone (188:38668, 240:77886). */
+.ach-side-by-side .field-select .field-input { white-space: normal; line-height: 20px; max-block-size: 40px; }
 .ach-side-by-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); align-items: end; }
 .ach-fact-row { display: grid; grid-template-columns: minmax(0, 180fr) minmax(0, 312fr) auto; gap: var(--space-12); align-items: end; }
 .ach-text-part { display: flex; flex-direction: column; gap: var(--space-12); }
@@ -4288,6 +4291,9 @@ button.clip-shown { cursor: pointer; }
 .mwk-small { flex: none; inline-size: 56px; block-size: 40px; border-radius: 4px; overflow: hidden; background: var(--surface); }
 .mwk-add { display: flex; }
 .mwk-more { display: flex; flex-direction: column; align-items: flex-start; }
+.mwk-fields > .btn { align-self: flex-start; }
+.cb-pane .mwk-more, .cb-pane .mwk-more .menu-anchor { align-items: stretch; inline-size: 100%; }
+.cb-pane .mwk-more .menu-anchor > .btn { flex: 1; }
 .pq-rows.pq-plain { gap: 0; }
 .pq-plain > .pq-row { padding: var(--space-12) 0; border: 0; border-radius: 0; background: none; box-shadow: inset 0 -1px 0 var(--hairline); }
 .pq-plain > .pq-row:last-child { box-shadow: none; }
