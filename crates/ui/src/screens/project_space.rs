@@ -667,17 +667,17 @@ fn CheckBox(
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
     let l = page.line.clone();
     let work = page.work.clone()?;
-    let (title, called) = match l.to.as_slice() {
+    let (title, word) = match l.to.as_slice() {
         [one] => {
             let first = first_name(&one.name).to_string();
             (
                 say(lang, "psp-their-work", [("name", first.clone())]),
-                first,
+                say(lang, "prj-word-for", [("name", first)]),
             )
         }
         _ => (
             t(lang, "psp-team-work", None),
-            t(lang, "psp-the-team", None),
+            t(lang, "psp-word-team", None),
         ),
     };
     let stands = match l.state {
@@ -689,7 +689,7 @@ fn CheckBox(
     let acts = match l.state {
         State::Handed => Some(
             view! {
-                <div class="hi-comment"><TextArea label=say(lang, "prj-word-for", [("name", called)]) value=form.comment disabled=form.busy /></div>
+                <div class="hi-comment"><TextArea label=word value=form.comment disabled=form.busy /></div>
                 <div class="hi-foot">
                     <Button label=tr("psp-reopen") kind=ButtonKind::Secondary disabled=off on_click=Callback::new(move |()| on_check.run(false)) />
                     <Button label=tr("psp-validate") busy=form.busy disabled=offline on_click=Callback::new(move |()| on_check.run(true)) />

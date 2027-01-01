@@ -4010,7 +4010,7 @@ button.bdg-tile { cursor: pointer; }
 .pj-paged .pj-page { flex: 1; padding: var(--space-4) var(--space-16) var(--space-24); }
 .pj-pc .pj-page { max-inline-size: 700px; padding: var(--space-32) var(--space-40) var(--space-40); }
 .pj-pc .pj-list { max-inline-size: 760px; }
-.pj-objective { color: var(--copy); }
+.pj-objective, .pj-objective .rt-read { color: var(--copy); }
 .pj-foot { display: flex; flex-direction: column; gap: var(--space-8); }
 .pj-foot-row { display: flex; align-items: center; gap: var(--space-12); }
 .pj-said { flex: 1; min-inline-size: 0; color: var(--copy); overflow-wrap: anywhere; }

@@ -469,8 +469,12 @@ mod tests {
         assert!(matches!(foot(&asked), Foot::Asked(_)));
         let inside = Page {
             inside: true,
+            row: Row {
+                id: "p1".into(),
+                ..Row::default()
+            },
             ..asked
         };
-        assert_eq!(foot(&inside), Foot::Nothing);
+        assert_eq!(foot(&inside), Foot::Inside("p1".into()));
     }
 }

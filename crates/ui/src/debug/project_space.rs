@@ -255,7 +255,7 @@ pub fn SpaceSample(state: String, phone: bool) -> impl IntoView {
             .into_any();
     }
     let form = SpaceForm::new();
-    if s.starts_with("task") && s != "takeoff" || s.starts_with("check") || s == "notchecked" {
+    if s.starts_with("task") && s != "tasks" || s.starts_with("check") || s == "notchecked" {
         let work = WorkForm::new();
         let page = w.task(s);
         if s == "taskask" || s == "taskreopened" {
