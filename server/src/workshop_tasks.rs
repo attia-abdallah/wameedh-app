@@ -11,11 +11,11 @@ use vercel_runtime::{Request, Response, ResponseBody};
 
 use crate::contacts::{ask, file_name};
 use crate::drive::Drive;
-use crate::photo::{PASS_SECONDS, is_uuid, now, pass_holds, sign_pass};
+use crate::photo::{LARGE, PASS_SECONDS, is_uuid, now, pass_holds, sign_pass};
 use crate::sessions::accepted;
 use crate::{
-    BAD_REQUEST, Fail, NOT_ALLOWED, SERVER, Service, env, json_response, origin_of, query_param,
-    signed_in, stream_response,
+    BAD_REQUEST, Fail, NOT_ALLOWED, SERVER, Service, bytes_response, env, json_response, origin_of,
+    query_param, signed_in, stream_response,
 };
 
 /// Whose they are: a workshop's tasks, a project's, or an achievement. The database's functions have the same
@@ -362,7 +362,27 @@ pub async fn show(
         json!({ "viewer": person, "file": file }),
     )
     .await?;
-    v["file"].as_str().ok_or(GONE)?;
+    let id = v["file"].as_str().ok_or(GONE)?;
+    // A picture of an achievement, a video's first frame or a poster's first page, as Drive
+    // draws it; the picture itself while it hasn't.
+    if kind == Kind::Achievement && query_param(req, "size").as_deref() == Some("large") {
+        let drive = Drive::connect(client).await?;
+        let drawn = drive
+            .preview(id, LARGE)
+            .await
+            .filter(|b| b.len() < 4_000_000);
+        let picture = v["mime"]
+            .as_str()
+            .is_some_and(|m| m.starts_with("image/") && shows(m));
+        return match drawn {
+            Some(bytes) => bytes_response(bytes, "image/jpeg", origin.as_deref()),
+            None if picture => {
+                stream_response(drive.open(id, None).await?, None, origin.as_deref())
+            }
+            None => return Err(GONE),
+        }
+        .map_err(|_| SERVER);
+    }
     let pass = sign_pass(&secret, &signed_for(kind, file), now() + PASS_SECONDS);
     json_response(200, json!({ "pass": pass }), origin.as_deref()).map_err(|_| SERVER)
 }

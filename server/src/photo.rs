@@ -188,7 +188,7 @@ pub async fn show_media(
 }
 
 /// A picture's or video's longest side when it is looked at (P5.03).
-const LARGE: u32 = 1600;
+pub(crate) const LARGE: u32 = 1600;
 
 /// The same picture drawn large by Drive, so a HEIC and a video's first frame show too and the
 /// answer stays under Vercel's 4.5 MB; its small copy while Drive has none.

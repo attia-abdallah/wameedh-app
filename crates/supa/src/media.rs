@@ -555,7 +555,11 @@ impl Supa {
 
     /// P5.04: an address for the original file, for a player or a download, which can't say
     /// who is asking. It works for this file only, for a few hours.
-    pub async fn media_original(&self, session: &Session, item: &str) -> Result<String, ErrorCode> {
+    pub async fn media_original<'a>(
+        &self,
+        session: impl Into<Option<&'a Session>>,
+        item: &str,
+    ) -> Result<String, ErrorCode> {
         #[derive(Deserialize)]
         struct Pass {
             pass: String,

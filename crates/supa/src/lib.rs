@@ -6,6 +6,7 @@
 //! near this crate: it lives only in the Vercel server functions.
 
 pub mod account;
+pub mod achievements;
 pub mod activity;
 pub mod applications;
 pub mod audience;
