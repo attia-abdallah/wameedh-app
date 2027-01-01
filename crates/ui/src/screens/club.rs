@@ -130,7 +130,7 @@ pub fn Club(
                 {latest}
                 {list()}
             </section>
-            <section class="pj-content">{beside.run()}</section>
+            <section class="pj-content">{move || beside.run()}</section>
         </div>
     }
     .into_any()
