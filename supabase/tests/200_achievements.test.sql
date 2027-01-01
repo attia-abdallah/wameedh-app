@@ -1,7 +1,7 @@
 -- pgTAP tests: Achievements (P6.03 to P6.05), 1 Jan 2027.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(47);
+select plan(53);
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at, raw_user_meta_data)
 select ('00000000-0000-7000-8000-0000000200' || n)::uuid, '00000000-0000-0000-0000-000000000000', 'authenticated',
@@ -90,6 +90,18 @@ set local role anon;
 select set_config('request.jwt.claims', '{"role": "anon"}', true);
 select is(pg_temp.mine(), 1::bigint, 'one for accounts isn''t a visitor''s');
 select is(jsonb_array_length(public.achievement_page(pg_temp.id('c1')) -> 'others'), 1, 'nor told beside another');
+
+-- Choosing from Media, and asking for more
+set local role authenticated;
+select pg_temp.as_who('02');
+select throws_ok($$ select public.achievement_media_choices() $$, '42501', null, 'a member chooses nothing');
+select throws_ok($$ select public.ask_achievement_pictures(pg_temp.id('c1'), 'Roboko 2026', 'Pictures', 'The podium', null) $$, '42501', null, 'nor asks');
+select pg_temp.as_who('01');
+select is((select jsonb_agg(x -> 'id') from jsonb_array_elements(public.achievement_media_choices() -> 'items') x where x ->> 'album' = pg_temp.id('a0')::text),
+  jsonb_build_array(pg_temp.id('b1')), 'only what members see');
+select is((select x ->> 'name' from jsonb_array_elements(public.achievement_media_choices() -> 'albums') x where x ->> 'id' = pg_temp.id('a0')::text), 'Roboko 200', 'its album');
+select lives_ok($$ select public.ask_achievement_pictures(pg_temp.id('c1'), 'Roboko 2026', 'Pictures of Roboko 2026', 'The podium', '2027-02-12') $$, 'a ticket to the Media team');
+select is(public.achievement_page(pg_temp.id('c1')) #> '{asked,mine}', 'true'::jsonb, 'and the page says so');
 
 -- Saved again, it stays published; asked pictures
 set local role authenticated;

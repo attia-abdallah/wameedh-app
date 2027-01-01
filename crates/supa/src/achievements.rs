@@ -8,6 +8,7 @@ use wameedh_core::ErrorCode;
 use crate::Supa;
 use crate::audience::AudienceRule;
 use crate::auth::Session;
+use crate::media::Tile;
 use crate::session_content::Attached;
 use crate::text::{Block, ready};
 
@@ -27,6 +28,9 @@ pub struct Shot {
     /// Who took it.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub by: Option<String>,
+    /// The name of its album.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub album: Option<String>,
 }
 
 impl Shot {
@@ -165,6 +169,22 @@ pub struct Page {
     pub asked: Option<Asked>,
 }
 
+/// What its editor chooses from: the pictures of Media members see.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+#[serde(default)]
+pub struct Choices {
+    /// The latest first.
+    pub albums: Vec<Album>,
+    pub items: Vec<Tile>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+#[serde(default)]
+pub struct Album {
+    pub id: String,
+    pub name: String,
+}
+
 /// What `save_achievement` takes. The id of a new one is made on the device.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Draft {
@@ -253,6 +273,30 @@ impl Supa {
     ) -> Result<(), ErrorCode> {
         let of = json!({ "entry": draft.entry(publish) });
         self.rpc(session, "save_achievement", of).await.map(|_| ())
+    }
+
+    pub async fn achievement_media_choices(
+        &self,
+        session: &Session,
+    ) -> Result<Choices, ErrorCode> {
+        let name = "achievement_media_choices";
+        let v = self.rpc(session, name, json!({})).await?;
+        serde_json::from_value(v).map_err(|_| ErrorCode::D500)
+    }
+
+    /// A ticket to the Media team. `due`: `2026-12-12`, or nothing.
+    pub async fn ask_achievement_pictures(
+        &self,
+        session: &Session,
+        (id, event): (&str, &str),
+        title: &str,
+        what: &str,
+        due: Option<&str>,
+    ) -> Result<(), ErrorCode> {
+        let of = json!({ "achievement": id, "event": event, "title": title, "what": what, "due": due });
+        self.rpc(session, "ask_achievement_pictures", of)
+            .await
+            .map(|_| ())
     }
 
     /// Its own files go to the Drive's trash first; Media's pictures stay in their albums.

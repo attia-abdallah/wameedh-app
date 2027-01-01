@@ -16,7 +16,7 @@ create table public.achievements (
   project text check (length(project) between 1 and 120),
   repository text check (repository ~* '^https?://[^\s"<>]+$' and length(repository) <= 500),
   files jsonb not null default '[]' check (app.valid_attached(files)),
-  -- What was added: {kind: text, title, body}, {kind: fact, label, value}, {kind: link, label, value}.
+  -- What was added: {kind: text, title, body}, {kind: fact, label, value}.
   parts jsonb not null default '[]' check (jsonb_typeof(parts) = 'array'),
   audience jsonb not null default '{"see": {"mode": "anyone", "groups": []}}'::jsonb,
   published_at timestamptz,
@@ -124,7 +124,7 @@ returns jsonb language sql stable security definer set search_path = ''
 as $$
   select coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object('item', m.id, 'file', f.id,
            'kind', coalesce(m.kind, case when f.mime like 'video/%' then 'video' else 'picture' end), 'seconds', m.seconds,
-           'caption', x.caption,
+           'caption', x.caption, 'album', app.album_name(m.album),
            'by', coalesce((select p.full_name from public.profiles p where p.id = m.photographer), m.photographer_name))) order by x.place), '[]'::jsonb)
     from public.achievement_media x
     left join public.media_items m on m.id = x.item
@@ -212,8 +212,6 @@ as $$
          and length(coalesce(x ->> 'title', '')) <= 120 and app.valid_blocks(x -> 'body') and not jsonb_path_exists(x, '$.body[*].file')
     when 'fact' then not exists (select 1 from jsonb_object_keys(x) k where k not in ('kind', 'label', 'value'))
          and length(btrim(coalesce(x ->> 'label', ''))) between 1 and 80 and length(btrim(coalesce(x ->> 'value', ''))) between 1 and 300
-    when 'link' then not exists (select 1 from jsonb_object_keys(x) k where k not in ('kind', 'label', 'value'))
-         and length(coalesce(x ->> 'label', '')) <= 120 and coalesce(x ->> 'value', '') ~* '^https?://[^\s"<>]+$' and length(x ->> 'value') <= 1000
     else false end;
 $$;
 revoke all on function app.valid_achievement_part(jsonb) from public, anon, authenticated;
@@ -302,7 +300,31 @@ revoke all on function public.achievements_home(), public.achievement_page(uuid)
 grant execute on function public.achievements_home(), public.achievement_page(uuid) to anon, authenticated;
 grant execute on function public.save_achievement(jsonb) to authenticated;
 
--- "Ask Media for pictures" opens a ticket about it.
+-- What its editor chooses from, the pictures power or not: what members see of Media, the latest
+-- albums first. {albums: [{id, name}], items: [{id, kind, seconds, album, rating, by}]}.
+create function public.achievement_media_choices()
+returns jsonb language plpgsql stable security definer set search_path = ''
+as $$
+declare
+  me uuid := (select auth.uid());
+begin
+  if not app.posts_for_club(me) then
+    raise exception 'Not yours to write' using errcode = '42501';
+  end if;
+  return (
+    with i as (
+      select m.*, a.day from public.media_items m join public.media_albums a on a.id = m.album
+       where m.rating is not null and not m.hidden and m.shared_with = 'album' and app.sees_media(me, m))
+    select jsonb_build_object(
+      'albums', coalesce((select jsonb_agg(jsonb_build_object('id', x.album, 'name', app.album_name(x.album)) order by x.day desc, x.album)
+                            from (select distinct i.album, i.day from i) x), '[]'::jsonb),
+      'items', coalesce((select jsonb_agg(jsonb_strip_nulls(jsonb_build_object('id', i.id, 'kind', i.kind, 'seconds', i.seconds,
+                  'album', i.album, 'rating', i.rating)) order by i.day desc, i.created_at desc, i.id) from i), '[]'::jsonb)));
+end;
+$$;
+comment on function public.achievement_media_choices() is 'P6.05: the pictures a result can show.';
+
+-- "Ask Media for pictures" opens a ticket about it, to the Media team.
 do $do$
 declare
   was text := replace(pg_get_functiondef('public.save_task(jsonb)'::regprocedure), E'\r', '');
@@ -312,6 +334,37 @@ begin
   execute replace(was, a, 'not in (''workshop'', ''album'', ''contact'', ''achievement'')');
 end;
 $do$;
+
+-- `title` in the words of who asks: "Pictures of Roboko 2026".
+create function public.ask_achievement_pictures(achievement uuid, event text, title text, what text, due date)
+returns uuid language plpgsql volatile security definer set search_path = ''
+as $$
+declare
+  me uuid := (select auth.uid());
+  it uuid;
+  the_title text := left(btrim(coalesce(ask_achievement_pictures.title, '')), 200);
+  the_what text := nullif(left(btrim(coalesce(ask_achievement_pictures.what, '')), 8000), '');
+begin
+  -- Writing the results is enough, whoever opens tickets to the team otherwise.
+  if not app.posts_for_club(me) then
+    raise exception 'Not yours to write' using errcode = '42501';
+  end if;
+  if the_title = '' or ask_achievement_pictures.achievement is null then
+    raise exception 'The ticket isn''t complete' using errcode = '22023';
+  end if;
+  insert into public.tasks (title, body, due_on, about, opened_by)
+  values (the_title, the_what, ask_achievement_pictures.due, jsonb_build_object('kind', 'achievement',
+            'id', ask_achievement_pictures.achievement, 'name', left(btrim(coalesce(ask_achievement_pictures.event, '')), 200)), me)
+  returning id into it;
+  insert into public.task_people (task, person, follows, seen_at) values (it, me, true, clock_timestamp());
+  insert into public.task_to (task, title, position) select it, t.id, 1 from public.titles t where t.builtin = 'media_team';
+  perform app.task_tell(it, app.task_everyone(it), 'new', me, the_what);
+  return it;
+end;
+$$;
+comment on function public.ask_achievement_pictures(uuid, text, text, text, date) is 'P6.05: a ticket to the Media team.';
+revoke all on function public.achievement_media_choices(), public.ask_achievement_pictures(uuid, text, text, text, date) from public, anon;
+grant execute on function public.achievement_media_choices(), public.ask_achievement_pictures(uuid, text, text, text, date) to authenticated;
 
 -- On a public profile: the results somebody was part of.
 do $do$
