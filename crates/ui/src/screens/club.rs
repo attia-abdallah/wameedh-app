@@ -92,7 +92,7 @@ pub fn Club(
                 <h2 class="t-title">{tr("tab-club")}</h2>
                 {list()}
             </section>
-            <section class="pj-content">{beside.run()}</section>
+            <section class="pj-content">{move || beside.run()}</section>
         </div>
     }
     .into_any()

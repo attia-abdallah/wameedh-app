@@ -584,6 +584,14 @@ if (!earlier) {
   for (const [key, s] of all) { const last = key.split(' ').pop(), on = steps[key.slice(0, -last.length - 1)];
     if (key.split(' ').length > 2 && s.calm && s.reached && on?.calm && on.arrows?.includes(+last) && s.at === on.at && s.html === on.html && s.asked?.length === on.asked?.length) still.set(`${s.at}: ${on.things[+last]}`, key); }
   list('A row with an arrow does nothing', [...still].map(([what, key]) => `${what}  <- ${key}`));
+  // Two addresses that show the same page beside the list: the one chosen isn't drawn (1 Jan, Club
+  // on PC always showed About). `/club` alone opens on its first page.
+  const beside = new Map(), twins = [];
+  for (const [key, s] of all) { const m = /^pc (club\/.+?)$/.exec(key), at = s.html?.indexOf('class="pj-content"') ?? -1;
+    if (!m || m[1].includes(' ') || at < 0) continue;
+    const page = s.html.slice(at, s.html.indexOf('</section></div>', at));
+    if (beside.has(page)) twins.push(`${beside.get(page)} and ${m[1]}`); else beside.set(page, m[1]); }
+  list('Two addresses show the same page', twins);
   const names = all.filter(([, s]) => s.named);
   list('A name that opens a profile', names.filter(([, s]) => s.named !== 'ok').map(([k, s]) => `${k}: ${s.named}`));
   console.log(`${names.length} names opened`);
