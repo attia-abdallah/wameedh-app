@@ -463,6 +463,15 @@ Not like the drawing, tell me if you mind: a batch is the year of the student ID
 94. Open the public profile of somebody in the team: the result is there, with what they did.
 **My choices:** seen by everyone by default; the editor stays open after Publish; deleting a result deletes what was uploaded for it, and leaves Media's pictures in their albums; the power is a new one, "Club page posts".
 
+**27. Our members' projects** (phase 6, the fourth part too)
+95. Open **Club**, **Our members' projects**. With the power "Club page posts", **Edit**, at the top, opens the list to arrange. **Add** a project there. Only its title is asked for.
+96. **Member**: pick who made it, one person or a team. **Kind**: bachelor, master's, club or personal, or type another one.
+97. Add pictures from Media or from this device; the first one is the cover. Drag them to change the order. Add files and links, and parts as in a result.
+98. Save: it shows at once, first in the list. In **Edit**, drag the projects to order them, or switch one off: only people who can edit see it then.
+99. Open it: press a picture, open a file, copy the link with **Share**. It is also on the public profile of each person who made it.
+100. **Delete this project** is at the end of its form, and asks first.
+**My choices:** the same power as the results; a new one shows at once; deleting one deletes what was uploaded for it, and leaves Media's pictures in their albums; on a PC a project opens beside the list (that page wasn't drawn for the PC).
+
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.
 
