@@ -294,6 +294,7 @@ const FIXED = [
   [/^\/w\/[^/]+(\/learn(\/.*)?)?$/, 'a workshop, and its learning space: what is read is beside the trace'],
   [/^\/me\/pictures\/./, 'a picture and what is known of it'],
   [/^\/projects/, 'the hub is the narrow list, the projects or the requests are beside it'],
+  [/^\/club/, 'the tab is the narrow list, what was chosen is beside it'],
   [/^\/inbox/, 'one note is always open beside the list'],
   [/^\/me\/certificates/, 'one certificate is always open beside the list'],
   [/^\/workshop-management\/[^/]+\/certificates$/, 'one person is always open beside the list; the button goes back to the first'],

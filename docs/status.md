@@ -9,8 +9,8 @@ Read this first, then `docs/handbook.md`. Short on purpose; brought up to date e
 **Phase 6 first (abdallah, 31 Dec: "Build phase 6").** It goes before the rest of their ideas. In this order, each up to live:
    1. Projects: the tab, the editor, a project, asking to join, applications (P6.06, P6.07, P6.08). Built, compared with Figma and sent live on 31 Dec (`app/projects.rs`, `screens/projects.rs`, `project.rs`, `project_form.rs`, `project_requests.rs`; migration `20270206090000`). How to try it: block 23 of `docs/for-abdallah.md`. Left out: a project's repository, which needs a GitHub App only abdallah can create (step 9 there).
    2. The project space (P6.19): built, compared with Figma (`app/project_space.rs`, `screens/project_space.rs`, `debug/project_space.rs`; migration `20270207090000`; its task files go through `server/src/workshop_tasks.rs`, `Kind::Project`). Block 24 of `docs/for-abdallah.md`. Left out: the repository (GitHub App).
-   3. Being built in `.claude/worktrees/club-about` (1 Jan): Club, About, the first-year guide (P6.01, P6.02, P6.17), with Components, Past boards and Alumni's rows.
-   4. Achievements (P6.03 to P6.05), then members' projects (P6.20, P6.21).
+   3. Club, About and the first-year guide (P6.01, P6.02, P6.17): built, compared with Figma on 1 Jan (`app/club_home.rs`, `app/club_text.rs`, `screens/club.rs`, `about.rs`, `guide.rs`, `club_text.rs`; migration `20270208090000`; a video from YouTube or Drive in any text, `Block::Clip`). Block 25 of `docs/for-abdallah.md`. Each next slice adds its row to the tab's list.
+   4. Being built in `.claude/worktrees/achievements` (1 Jan): Achievements (P6.03 to P6.05). Then members' projects (P6.20, P6.21).
    5. Members and News (P6.22, P6.23).
    6. The club calendar and the team page (P6.24, P6.25).
    7. Opportunities (P6.09 to P6.11), then competitions' teams (P6.14, P6.15). Discord (P6.16) needs a bot only abdallah can create.

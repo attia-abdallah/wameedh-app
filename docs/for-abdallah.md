@@ -440,6 +440,16 @@ Not like the drawing, tell me if you mind: a batch is the year of the student ID
 77. In the Projects tab, "Your project" says what is next: "Next: wire the soil sensor, by Sun 13 Dec".
 **My choices:** a word is optional when you reopen a task (Figma has no text there); the repository's row shows only once GitHub is linked.
 
+**25. Club, About Wameedh and the first-year guide** (phase 6, the third part)
+78. Open **Club**. It is a list now: Past boards, Meetings, Components, Alumni, About Wameedh, First-year guide. On a PC the page you choose opens beside the list.
+79. **About Wameedh**: press the bulb. It flashes and the app goes from Night to Frostlight, or back. The board under it comes from the titles; press a name to open the profile.
+80. **Edit**, at the top: change the text, add up to 12 pictures from Media, take one out. Everyone sees them, visitors too. Empty the text and save: the app's own text comes back.
+81. **First-year guide**: open each of the four parts. **Edit** on "When to join": in the text, press the video tool and paste a YouTube or Google Drive link. It plays in the page.
+82. "Wameedh, in videos" has nothing yet, so visitors and members don't see that part. You do, with "No video yet". Add one: the part appears for everyone.
+83. Change the app to French or Arabic and open both pages: each language has its own text. What you write in one language shows in the others only where they have nothing.
+84. Signed out: Club shows what visitors may see, without Meetings and Past boards.
+**My choices:** who can edit is a power of its own, "Club pages"; the lines under the four parts stay the app's; a video shows its name but not how long it is (YouTube and Drive don't tell).
+
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.
 
