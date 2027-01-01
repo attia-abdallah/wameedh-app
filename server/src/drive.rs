@@ -713,7 +713,7 @@ mod tests {
                     continue;
                 }
                 let code = std::fs::read_to_string(&f).unwrap();
-                for kind in code.split("const PURPOSE: &str = \"").skip(1) {
+                for kind in code.split("PURPOSE: &str = \"").skip(1) {
                     let kind = kind.split('"').next().unwrap();
                     if f.ends_with("drive.rs") {
                         continue;
@@ -723,7 +723,7 @@ mod tests {
                 }
             }
         }
-        assert!(kinds >= 17, "{kinds}");
+        assert!(kinds >= 18, "{kinds}");
     }
 
     #[test]
