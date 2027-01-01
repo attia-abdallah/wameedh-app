@@ -62,6 +62,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
     let titles_state = RwSignal::new(TitlesState::Loading);
     let title_open = RwSignal::new(None::<String>);
     let title_save = RwSignal::new(TitleSaveState::Idle);
+    let teams = RwSignal::new(Vec::<wameedh_supa::members::TeamName>::new());
     // What titles are called in the reader's language: read once somebody is signed in.
     let who = Memo::new(move |_| account.session.with(Option::is_some));
     Effect::new(move |_| {
@@ -81,6 +82,9 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
                 && let Ok(c) = supa.power_catalogue(&s).await
             {
                 catalogue.set(c);
+            }
+            if let Ok(all) = supa.team_names(&s).await {
+                teams.set(all);
             }
             match supa.titles_overview(&s).await {
                 Ok(list) => {
@@ -107,6 +111,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
                     &r.name,
                     [&r.others[0], &r.others[1]],
                     r.on_board,
+                    &r.team,
                     &r.powers,
                 )
                 .await
@@ -212,7 +217,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
     });
     let titles_screen = move |phone: bool| {
         view! {
-            <Titles state=titles_state catalogue=catalogue open=title_open save=title_save phone=phone
+            <Titles state=titles_state catalogue=catalogue teams=teams open=title_open save=title_save phone=phone
                                             on_save=save_title on_delete=delete_title
                                             on_retry=Callback::new(move |_| { titles_state.set(TitlesState::Loading); load_titles() })
                                             on_back=Callback::new(move |_| titles_open.set(false)) />

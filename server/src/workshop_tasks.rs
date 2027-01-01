@@ -3,7 +3,8 @@
 //! trash once nothing has them or their task is deleted. The app's upload limits (P5.14)
 //! hold for pictures and videos, 100 MB for anything else. A project's tasks (P6.19) go the
 //! same way, with functions of their own in the database: `Kind` says which. So do the files
-//! of an achievement (P6.05), which are opened by whoever sees it, visitors too.
+//! of an achievement (P6.05) and of a post in News (P6.23), opened by whoever sees it,
+//! visitors too.
 
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -12,7 +13,7 @@ use vercel_runtime::{Request, Response, ResponseBody};
 use crate::contacts::{ask, file_name};
 use crate::drive::Drive;
 use crate::photo::{LARGE, PASS_SECONDS, is_uuid, now, pass_holds, sign_pass};
-use crate::sessions::accepted;
+use crate::sessions::{accepted, picture};
 use crate::{
     BAD_REQUEST, Fail, NOT_ALLOWED, SERVER, Service, bytes_response, env, json_response, origin_of,
     query_param, signed_in, stream_response,
@@ -21,18 +22,20 @@ use crate::{
 const WORKSHOP_PURPOSE: &str = "workshop_task_file";
 const PROJECT_PURPOSE: &str = "project_task_file";
 const ACHIEVEMENT_PURPOSE: &str = "achievement_file";
+const NEWS_PURPOSE: &str = "news_file";
 
-/// Whose they are: a workshop's tasks, a project's, or an achievement. The database's functions
+/// Whose they are: a workshop's tasks, a project's, an achievement or a post. The database's functions
 /// have the same arguments for all, but for the name of what the file belongs to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     Workshop,
     Project,
     Achievement,
+    News,
 }
 
 impl Kind {
-    pub const ALL: [Self; 3] = [Self::Workshop, Self::Project, Self::Achievement];
+    pub const ALL: [Self; 4] = [Self::Workshop, Self::Project, Self::Achievement, Self::News];
 
     /// By what the app asks for: `workshop_task_file`, `project_task_delete`...
     pub fn of(purpose: &str) -> Option<Self> {
@@ -47,6 +50,7 @@ impl Kind {
             Self::Workshop => "workshop",
             Self::Project => "project",
             Self::Achievement => "achievement",
+            Self::News => "news",
         }
     }
 
@@ -56,12 +60,18 @@ impl Kind {
             Self::Workshop => WORKSHOP_PURPOSE,
             Self::Project => PROJECT_PURPOSE,
             Self::Achievement => ACHIEVEMENT_PURPOSE,
+            Self::News => NEWS_PURPOSE,
         }
+    }
+
+    /// It has no tasks: its files are its own, and whoever sees it opens them.
+    fn shown(self) -> bool {
+        matches!(self, Self::Achievement | Self::News)
     }
 
     fn function(self, end: &str) -> String {
         match self {
-            Self::Achievement => format!("achievement_{end}"),
+            Self::Achievement | Self::News => format!("{}_{end}", self.name()),
             _ => format!("{}_task_{end}", self.name()),
         }
     }
@@ -71,8 +81,8 @@ const GONE: Fail = Fail::new(404, "F-404");
 
 #[derive(Deserialize)]
 pub struct Start {
-    /// The workshop, the project or the achievement.
-    #[serde(alias = "project", alias = "achievement")]
+    /// The workshop, the project, the achievement or the post.
+    #[serde(alias = "project", alias = "achievement", alias = "news")]
     pub workshop: String,
     /// The task it is handed in for; none: it goes with a task or a team's job.
     #[serde(default)]
@@ -103,8 +113,22 @@ async fn place(
     if v.is_null() { Err(NOT_ALLOWED) } else { Ok(v) }
 }
 
+/// The folder of the workshop, the project, the achievement or the post.
+async fn own_folder(drive: &Drive, kind: Kind, id: &str, place: &Value) -> Result<String, Fail> {
+    let name = place["name"].as_str().ok_or(SERVER)?;
+    let all = match kind {
+        Kind::Workshop => return drive.workshop_folder(id, name).await,
+        Kind::Project => "Projects",
+        Kind::Achievement => "Achievements",
+        Kind::News => "News",
+    };
+    let all = drive.folder(&[all]).await?;
+    drive.own_folder(&all, kind.name(), id, name).await
+}
+
 /// `Workshops/{workshop}/Tasks` or `Projects/{project}/Tasks`, and in it `{task}` for what is
-/// handed in; `Achievements/{competition}` for what an achievement shows.
+/// handed in; `Achievements/{competition}` for what an achievement shows, `News/{post}` for a
+/// post.
 pub async fn start(
     drive: &Drive,
     db: &Service,
@@ -115,21 +139,8 @@ pub async fn start(
 ) -> Result<Value, Fail> {
     let v = place(db, kind, person, &s.workshop, s.task.as_deref()).await?;
     accepted(&s.mime, s.size, false, &v)?;
-    let name = v["name"].as_str().ok_or(SERVER)?;
-    let mut folder = match kind {
-        Kind::Workshop => drive.workshop_folder(&s.workshop, name).await?,
-        Kind::Project => {
-            let all = drive.folder(&["Projects"]).await?;
-            drive.own_folder(&all, "project", &s.workshop, name).await?
-        }
-        Kind::Achievement => {
-            let all = drive.folder(&["Achievements"]).await?;
-            drive
-                .own_folder(&all, "achievement", &s.workshop, name)
-                .await?
-        }
-    };
-    if kind != Kind::Achievement {
+    let mut folder = own_folder(drive, kind, &s.workshop, &v).await?;
+    if !kind.shown() {
         folder = drive
             .own_folder(&folder, "tasks_of", &s.workshop, "Tasks")
             .await?;
@@ -161,9 +172,16 @@ struct Sent {
     drive_id: String,
 }
 
+/// A picture at a web address, for a post's text.
+#[derive(Deserialize)]
+struct FromLink {
+    news: String,
+    url: String,
+}
+
 #[derive(Deserialize)]
 struct Tidy {
-    #[serde(alias = "project", alias = "achievement")]
+    #[serde(alias = "project", alias = "achievement", alias = "news")]
     workshop: String,
     #[serde(default)]
     files: Vec<String>,
@@ -185,7 +203,7 @@ pub async fn complete(
 ) -> Result<Value, Fail> {
     let kind = Kind::of(purpose).ok_or(BAD_REQUEST)?;
     match purpose {
-        "workshop_task_file" | "project_task_file" | "achievement_file" => {
+        "workshop_task_file" | "project_task_file" | "achievement_file" | "news_file" => {
             let sent: Sent = serde_json::from_value(rest).map_err(|_| BAD_REQUEST)?;
             let drive = Drive::connect(client).await?;
             let v = finish(&drive, db, kind, person, &sent.drive_id).await;
@@ -195,11 +213,18 @@ pub async fn complete(
             }
             v
         }
-        "workshop_task_files_tidy" | "project_task_files_tidy" | "achievement_files_tidy" => {
+        "news_file_link" => {
+            let l: FromLink = serde_json::from_value(rest).map_err(|_| BAD_REQUEST)?;
+            from_link(client, db, kind, person, &l).await
+        }
+        "workshop_task_files_tidy"
+        | "project_task_files_tidy"
+        | "achievement_files_tidy"
+        | "news_files_tidy" => {
             let t: Tidy = serde_json::from_value(rest).map_err(|_| BAD_REQUEST)?;
             tidy(client, db, kind, person, &t).await
         }
-        "workshop_task_delete" | "project_task_delete" | "achievement_delete" => {
+        "workshop_task_delete" | "project_task_delete" | "achievement_delete" | "news_delete" => {
             let d: Delete = serde_json::from_value(rest).map_err(|_| BAD_REQUEST)?;
             delete(client, db, kind, person, &d.task).await
         }
@@ -230,6 +255,34 @@ async fn finish(
     )
     .await?;
     Ok(json!({ "file": v.as_str().ok_or(NOT_ALLOWED)? }))
+}
+
+/// Brought here and kept on the club's Drive as if it had been sent.
+async fn from_link(
+    client: &reqwest::Client,
+    db: &Service,
+    kind: Kind,
+    person: &str,
+    l: &FromLink,
+) -> Result<Value, Fail> {
+    let most = place(db, kind, person, &l.news, None).await?;
+    let bytes = crate::logistics::fetch(&l.url).await?;
+    let (ext, mime) = picture(&bytes)?;
+    accepted(mime, bytes.len() as u64, true, &most)?;
+    let drive = Drive::connect(client).await?;
+    let folder = own_folder(&drive, kind, &l.news, &most).await?;
+    let props =
+        json!({ "person": person, "purpose": kind.purpose(), "content_of": l.news, "task": "" });
+    let id = drive
+        .upload_small(&format!("Picture.{ext}"), mime, &folder, props, bytes)
+        .await?;
+    let done = finish(&drive, db, kind, person, &id).await;
+    if done.is_err() {
+        drive.discard(db, person, &id).await;
+    }
+    let mut v = done?;
+    v["gif"] = json!(mime == "image/gif");
+    Ok(v)
 }
 
 #[derive(Deserialize)]
@@ -354,8 +407,8 @@ pub async fn show(
         return stream_response(from, (!shown).then_some(name), origin.as_deref())
             .map_err(|_| SERVER);
     }
-    // A visitor opens what an achievement everyone sees has.
-    let person = if kind == Kind::Achievement && !req.headers().contains_key("authorization") {
+    // A visitor opens what an achievement or a post everyone sees has.
+    let person = if kind.shown() && !req.headers().contains_key("authorization") {
         None
     } else {
         Some(signed_in(req, client).await?)
@@ -367,9 +420,9 @@ pub async fn show(
     )
     .await?;
     let id = v["file"].as_str().ok_or(GONE)?;
-    // A picture of an achievement, a video's first frame or a poster's first page, as Drive
+    // A picture of an achievement or a post, a video's first frame or a poster's first page, as Drive
     // draws it; the picture itself while it hasn't.
-    if kind == Kind::Achievement && query_param(req, "size").as_deref() == Some("large") {
+    if kind.shown() && query_param(req, "size").as_deref() == Some("large") {
         let drive = Drive::connect(client).await?;
         let drawn = drive
             .preview(id, LARGE)
@@ -435,6 +488,7 @@ mod tests {
         assert_eq!(Kind::of("project_task_files_tidy"), Some(Kind::Project));
         assert_eq!(Kind::of("achievement_file"), Some(Kind::Achievement));
         assert_eq!(Kind::of("achievement_delete"), Some(Kind::Achievement));
+        assert_eq!(Kind::of("news_files_tidy"), Some(Kind::News));
         assert_eq!(Kind::of("task_file"), None);
         for kind in Kind::ALL {
             assert_eq!(Kind::of(kind.purpose()), Some(kind));

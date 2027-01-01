@@ -6329,3 +6329,81 @@ audit-kind-work_shown = Projet de membre affiché
 audit-kind-work_hidden = Projet de membre masqué
 audit-kind-work_changed = Projet de membre modifié
 audit-kind-work_deleted = Projet de membre supprimé
+
+# Membres (P6.22)
+mbr-title = Membres
+mbr-search = Nom, équipe ou compétence
+mbr-teams = Équipes
+mbr-a-to-z = De A à Z
+mbr-many-teams = { $n ->
+    [one] { $n } membre
+   *[other] { $n } membres
+} en { $teams ->
+    [one] { $teams } équipe
+   *[other] { $teams } équipes
+}
+mbr-many = { $n ->
+    [one] { $n } membre
+   *[other] { $n } membres
+}
+mbr-all = { $n ->
+    [one] Ouvrir l’équipe
+   *[other] Les { $n }
+}
+mbr-all-of = { $team }, les { $n }
+mbr-team-n = { $team }, { $n }
+mbr-know = { $n ->
+    [one] { $n } membre connaît { $skill }
+   *[other] { $n } membres connaissent { $skill }
+}
+mbr-none = Aucun membre ne correspond à « { $asked } ».
+mbr-offline = Tu es hors ligne. Voici la liste du { $when }.
+mbr-not-loaded = Les membres n’ont pas chargé
+mbr-not-yours = Cette liste est pour les membres du club.
+mbr-given = Ateliers donnés
+mbr-since = Membre depuis
+mbr-ticket = Ouvrir un ticket
+mbr-profile = Profil complet
+mbr-only = Seulement les champs que { $name } a choisi de montrer.
+mbr-team-board = Bureau
+mbr-team-media = Médias
+mbr-team-projects = Projets
+mbr-team-logistics = Logistique
+mbr-team-sponsoring = Sponsoring
+mbr-team-external = Relations extérieures
+mbr-team-learning = Formation
+mbr-team-events = Événements
+titles-team = Équipe
+titles-no-team = Aucune
+titles-team-search = Chercher, ou écrire une nouvelle équipe
+titles-add-team = Ajouter l’équipe { $team }
+
+# Actualités (P6.23)
+news-title = Actualités
+news-none = Rien de publié pour l’instant.
+news-not-loaded = Les actualités n’ont pas chargé
+news-offline = Tu es hors ligne. Voici les publications du { $day }.
+news-older = Plus anciennes
+news-write = Écrire une publication
+news-new = Nouvelle publication
+news-edit = Modifier la publication
+news-delete = Supprimer
+news-picture = Photo en haut
+news-picture-change = Changer ou retirer
+news-picture-add = Ajouter une photo en haut
+news-picture-not-sent = La photo n’a pas été ajoutée. Réessaie. Erreur { $code }
+news-see = Qui le voit
+news-see-all = Tout le monde, aussi sur wameedh.tech
+news-see-members = Membres seulement
+news-post = Publier
+news-post-again = Republier
+news-posted-all = Publié. C’est en tête des Actualités et sur wameedh.tech.
+news-posted = Publié. C’est en tête des Actualités.
+news-not-posted-server = Non publié : le serveur du club n’a pas répondu. Ton texte est gardé ; réessaie. Erreur { $code }
+news-not-posted = Non publié. Ton texte est gardé ; réessaie. Erreur { $code }
+audit-what-news_posted = A publié { $name } dans les Actualités
+audit-what-news_changed = A modifié la publication { $name }
+audit-what-news_deleted = A supprimé la publication { $name }
+audit-kind-news_posted = Actualité publiée
+audit-kind-news_changed = Actualité modifiée
+audit-kind-news_deleted = Actualité supprimée

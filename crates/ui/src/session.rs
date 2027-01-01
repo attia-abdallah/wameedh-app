@@ -81,6 +81,7 @@ impl Account {
             for key in [PROFILE_KEY, CONTACTS_KEY, CLUB_KEY] {
                 let _ = s.remove_item(key);
                 let _ = s.remove_item(&format!("{key}.at"));
+                let _ = s.remove_item(&format!("{key}.on"));
             }
         }
         self.session.set(None);

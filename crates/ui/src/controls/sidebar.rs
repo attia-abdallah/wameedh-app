@@ -13,6 +13,10 @@ use leptos::prelude::*;
 use super::logo::Lockup;
 use crate::icons::{Icon, IconView};
 
+/// The place that is open was pressed once more.
+#[derive(Clone, Copy)]
+pub struct PressedAgain(pub Callback<&'static str>);
+
 #[derive(Clone)]
 pub struct NavItem {
     pub id: &'static str,
@@ -46,6 +50,7 @@ pub fn Sidebar(
     #[prop(optional)]
     force_hover: bool,
 ) -> impl IntoView {
+    let again = use_context::<PressedAgain>();
     let folded = move || !expanded.get();
     // Hidden parts leave the tab order and the accessibility tree once they have faded.
     let item = move |it: NavItem| {
@@ -55,7 +60,14 @@ pub fn Sidebar(
             <button type="button" class="nav-item" aria-current=move || (selected.get() == id).then_some("page")
                 title=move || folded().then(|| label.get())
                 aria-label=move || label.get()
-                on:click=move |_| selected.set(id)>
+                on:click=move |_| {
+                    if let Some(PressedAgain(again)) = again
+                        && selected.get_untracked() == id
+                    {
+                        again.run(id);
+                    }
+                    selected.set(id);
+                }>
                 <IconView icon=it.icon size=20 />
                 <span class="nav-label t-label" aria-hidden="true">{label}</span>
             </button>

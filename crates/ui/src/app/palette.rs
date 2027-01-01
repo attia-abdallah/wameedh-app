@@ -65,6 +65,12 @@ pub fn start(nav: Nav, all: Sections) -> Section {
             },
             crate::controls::PaletteItem {
                 icon: crate::icons::Icon::Club,
+                title: crate::i18n::t(ui.lang.get(), "news-title", None),
+                meta: None,
+                run: Callback::new(move |_| to_club(ClubPage::News)),
+            },
+            crate::controls::PaletteItem {
+                icon: crate::icons::Icon::Club,
                 title: crate::i18n::t(ui.lang.get(), "boards-title", None),
                 meta: None,
                 run: Callback::new(move |_| {
@@ -102,6 +108,14 @@ pub fn start(nav: Nav, all: Sections) -> Section {
                 run: Callback::new(move |_| route.set(super::Route::Alumni)),
             },
         ];
+        if all.members.seen.get() {
+            pages.push(crate::controls::PaletteItem {
+                icon: crate::icons::Icon::Club,
+                title: crate::i18n::t(ui.lang.get(), "mbr-title", None),
+                meta: None,
+                run: Callback::new(move |_| to_club(ClubPage::Members)),
+            });
+        }
         // Only when the list has something for them.
         if all.logistics.components.seen.get() {
             pages.push(crate::controls::PaletteItem {

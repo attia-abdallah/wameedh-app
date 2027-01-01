@@ -23,7 +23,8 @@
 //! `email_file` and `email_files_tidy` (`emails::complete`). For a session's files (P1.15):
 //! `session_file`, `session_file_link` (a picture from a link) and `session_files_tidy`
 //! (`sessions::complete`). For a task (P3.02, P3.04; P6.19 with `project`): `workshop_task_file`, `workshop_task_files_tidy` and
-//! `{ "purpose": "workshop_task_delete", "task" }` (`workshop_tasks::complete`). For a ticket's files (P7.02):
+//! `{ "purpose": "workshop_task_delete", "task" }`, for News (P6.23) `news_file_link` too
+//! (`workshop_tasks::complete`). For a ticket's files (P7.02):
 //! `task_...` (`tasks::complete`). For a check page's (P4.08): `check_page_file` and
 //! `check_page_files_tidy` (`check_files::complete`). For a badge's mark (P8.01): `badge_mark` and
 //! `badge_marks_tidy` (`badges::complete`). For a background of the year recap (P8.11):

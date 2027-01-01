@@ -24,6 +24,7 @@ pub fn keep(key: &str, value: &impl serde::Serialize) {
     if let (Some(st), Ok(j)) = (store(), serde_json::to_string(value)) {
         let _ = st.set_item(key, &j);
         let _ = st.set_item(&format!("{key}.at"), &time_now());
+        let _ = st.set_item(&format!("{key}.on"), &crate::screens::tickets::today());
     }
 }
 
@@ -33,6 +34,26 @@ pub fn kept<T: serde::de::DeserializeOwned>(key: &str) -> Option<(T, String)> {
     let v = serde_json::from_str(&st.get_item(key).ok()??).ok()?;
     let at = st.get_item(&format!("{key}.at")).ok().flatten();
     Some((v, at.unwrap_or_default()))
+}
+
+/// When it was read, its day too ("2026-12-08 21:40"); `said_when` writes it.
+pub fn kept_when(key: &str) -> Option<String> {
+    let st = store()?;
+    let at = st.get_item(&format!("{key}.at")).ok()??;
+    let on = st.get_item(&format!("{key}.on")).ok().flatten();
+    Some(format!("{} {at}", on.unwrap_or_default()))
+}
+
+/// "Mon 8 Dec, 21:40"; only the time when the day isn't known.
+pub fn said_when(lang: wameedh_core::Lang, at: &str) -> String {
+    let (day, time) = at.split_once(' ').unwrap_or(("", at));
+    match wameedh_core::date::Day::parse(day) {
+        Some(d) => {
+            let comma = crate::screens::contacts::comma(lang);
+            format!("{}{comma}{time}", d.short_with_weekday(lang))
+        }
+        None => time.to_string(),
+    }
 }
 
 impl Account {

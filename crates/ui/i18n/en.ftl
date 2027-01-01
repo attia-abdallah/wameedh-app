@@ -6211,3 +6211,81 @@ audit-kind-work_shown = Member’s project shown
 audit-kind-work_hidden = Member’s project hidden
 audit-kind-work_changed = Member’s project changed
 audit-kind-work_deleted = Member’s project deleted
+
+# Members (P6.22)
+mbr-title = Members
+mbr-search = Name, team or skill
+mbr-teams = Teams
+mbr-a-to-z = A to Z
+mbr-many-teams = { $n ->
+    [one] 1 member
+   *[other] { $n } members
+} in { $teams ->
+    [one] 1 team
+   *[other] { $teams } teams
+}
+mbr-many = { $n ->
+    [one] 1 member
+   *[other] { $n } members
+}
+mbr-all = { $n ->
+    [one] Open the team
+   *[other] All { $n }
+}
+mbr-all-of = { $team }, all { $n }
+mbr-team-n = { $team }, { $n }
+mbr-know = { $n ->
+    [one] 1 member knows { $skill }
+   *[other] { $n } members know { $skill }
+}
+mbr-none = No member matches “{ $asked }”.
+mbr-offline = You’re offline. This is the list from { $when }.
+mbr-not-loaded = Members didn’t load
+mbr-not-yours = This list is for the club’s members.
+mbr-given = Workshops given
+mbr-since = Member since
+mbr-ticket = Open a ticket
+mbr-profile = Full profile
+mbr-only = Only the fields { $name } chose to show.
+mbr-team-board = Board
+mbr-team-media = Media
+mbr-team-projects = Projects
+mbr-team-logistics = Logistics
+mbr-team-sponsoring = Sponsoring
+mbr-team-external = External relations
+mbr-team-learning = Learning
+mbr-team-events = Events
+titles-team = Team
+titles-no-team = None
+titles-team-search = Search, or type a new team
+titles-add-team = Add the team { $team }
+
+# News (P6.23)
+news-title = News
+news-none = Nothing posted yet.
+news-not-loaded = News didn’t load
+news-offline = You’re offline. These are the posts from { $day }.
+news-older = Older
+news-write = Write a post
+news-new = New post
+news-edit = Edit the post
+news-delete = Delete
+news-picture = Picture on top
+news-picture-change = Change or remove
+news-picture-add = Add a picture on top
+news-picture-not-sent = The picture wasn’t added. Try again. Error { $code }
+news-see = Who sees it
+news-see-all = Everyone, also on wameedh.tech
+news-see-members = Members only
+news-post = Post
+news-post-again = Post again
+news-posted-all = Posted. It’s on top of News and on wameedh.tech.
+news-posted = Posted. It’s on top of News.
+news-not-posted-server = Not posted: the club’s server didn’t answer. Your text is kept; try again. Error { $code }
+news-not-posted = Not posted. Your text is kept; try again. Error { $code }
+audit-what-news_posted = Posted { $name } in News
+audit-what-news_changed = Changed the post { $name }
+audit-what-news_deleted = Deleted the post { $name }
+audit-kind-news_posted = News posted
+audit-kind-news_changed = News changed
+audit-kind-news_deleted = News deleted

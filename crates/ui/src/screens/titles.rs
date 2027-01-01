@@ -8,16 +8,20 @@ use std::collections::BTreeMap;
 use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
+use wameedh_supa::members::TeamName;
 use wameedh_supa::people::{Catalogue, GivenPower, PowerInfo, TitleInfo};
 
 use crate::app::Ui;
+use crate::controls::menu::plain;
 use crate::controls::{
-    Button, ButtonKind, Checkbox, IconButton, ListCard, ListRow, RowEnd, Sheet, SkeletonRow,
-    TextField,
+    Button, ButtonKind, Checkbox, IconButton, ListCard, ListRow, OwnChoice, RowEnd, Select,
+    SelectOption, Sheet, SkeletonRow, TextField,
 };
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
+use crate::screens::members::team_name;
 use crate::screens::people::title_name;
+use crate::screens::task_words::say;
 use crate::shared::load::{Load, load_error};
 
 pub type TitlesState = Load<Vec<TitleInfo>>;
@@ -40,6 +44,8 @@ pub struct TitleSave {
     /// In French and in Arabic; empty: none.
     pub others: [String; 2],
     pub on_board: bool,
+    /// A team's id, the name of a new one, or empty for none.
+    pub team: String,
     pub powers: Vec<GivenPower>,
 }
 
@@ -70,6 +76,7 @@ fn title_line(lang: Lang, ti: &TitleInfo) -> Option<String> {
 fn TitleEditor(
     title: Option<TitleInfo>,
     catalogue: Catalogue,
+    teams: Signal<Vec<TeamName>>,
     save: RwSignal<SaveState>,
     phone: bool,
     on_save: Callback<TitleSave>,
@@ -98,6 +105,48 @@ fn TitleEditor(
     let in_arabic = RwSignal::new(arabic.clone());
     let own_words = title.as_ref().is_some_and(|ti| ti.builtin.is_some());
     let on_board = RwSignal::new(title.as_ref().is_some_and(|ti| ti.on_board));
+    // P6.22: whoever holds the title is in this team.
+    let team = RwSignal::new(
+        title
+            .as_ref()
+            .and_then(|ti| ti.team.clone())
+            .unwrap_or_default(),
+    );
+    let new_team = RwSignal::new(None::<String>);
+    let team_options = Signal::derive(move || {
+        let lang = ui.lang.get();
+        let none = SelectOption {
+            value: String::new(),
+            label: t(lang, "titles-no-team", None),
+        };
+        let all = teams.get().into_iter().map(|m| SelectOption {
+            value: m.id,
+            label: team_name(lang, m.builtin.as_deref(), &m.name),
+        });
+        let new = new_team.get().map(|n| SelectOption {
+            value: n.clone(),
+            label: n,
+        });
+        std::iter::once(none)
+            .chain(all)
+            .chain(new)
+            .collect::<Vec<_>>()
+    });
+    let own_team = OwnChoice {
+        offer: Callback::new(move |typed: String| {
+            let typed = typed.trim().to_string();
+            let same = |o: &SelectOption| plain(&o.label) == plain(&typed);
+            let there = typed.is_empty()
+                || typed.chars().count() > 60
+                || team_options.with(|o| o.iter().any(same));
+            (!there).then(|| say(ui.lang.get(), "titles-add-team", [("team", typed)]))
+        }),
+        add: Callback::new(move |typed: String| {
+            let typed = typed.trim().to_string();
+            new_team.set(Some(typed.clone()));
+            team.set(typed);
+        }),
+    };
     let name_error = RwSignal::new(None::<String>);
     let every = title.as_ref().is_some_and(|ti| ti.all_powers);
     let has: BTreeMap<String, (bool, bool)> = title
@@ -190,6 +239,7 @@ fn TitleEditor(
             name: sent,
             others,
             on_board: on_board.get_untracked(),
+            team: team.get_untracked(),
             powers,
         });
     };
@@ -292,6 +342,7 @@ fn TitleEditor(
             <ListCard>
                 <ListRow title=tr("titles-on-board") end=RowEnd::Switch(on_board) />
             </ListCard>
+            <Select label=tr("titles-team") options=team_options value=team search=tr("titles-team-search") own=own_team />
             <p class="t-body titles-lead">{tr("titles-powers-lead")}</p>
             <div class="give-powers titles-powers" role="table">
                 <div class="give-power give-power-head t-caption" role="row">
@@ -328,6 +379,9 @@ fn TitleEditor(
 pub fn Titles(
     #[prop(into)] state: Signal<TitlesState>,
     #[prop(into)] catalogue: Signal<Catalogue>,
+    /// The teams a title can be in.
+    #[prop(into)]
+    teams: Signal<Vec<TeamName>>,
     /// The title open in the editor: its id, `NEW`, or none.
     open: RwSignal<Option<String>>,
     save: RwSignal<SaveState>,
@@ -390,7 +444,7 @@ pub fn Titles(
         }
         let cat = catalogue.get();
         Some(view! {
-            <TitleEditor title=title catalogue=cat save=save phone=phone on_save=on_save
+            <TitleEditor title=title catalogue=cat teams=teams save=save phone=phone on_save=on_save
                 on_delete=on_delete on_close=Callback::new(move |_| open.set(None)) />
         })
     };

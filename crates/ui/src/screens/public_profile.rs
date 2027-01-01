@@ -411,7 +411,7 @@ pub fn PublicProfileScreen(
     }
 }
 
-fn contact_key(kind: &str) -> &'static str {
+pub fn contact_key(kind: &str) -> &'static str {
     match kind {
         "phone" => "contact-phone",
         "email" => "contact-email",

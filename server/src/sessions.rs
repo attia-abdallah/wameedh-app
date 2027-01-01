@@ -213,7 +213,7 @@ async fn finish(drive: &Drive, db: &Service, person: &str, drive_id: &str) -> Re
 }
 
 /// What the picture is, by its own bytes.
-fn picture(bytes: &[u8]) -> Result<(&'static str, &'static str), Fail> {
+pub fn picture(bytes: &[u8]) -> Result<(&'static str, &'static str), Fail> {
     if bytes.starts_with(&[0xff, 0xd8, 0xff]) {
         Ok(("jpg", "image/jpeg"))
     } else if bytes.starts_with(b"\x89PNG\r\n") {

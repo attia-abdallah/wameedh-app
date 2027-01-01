@@ -1,8 +1,9 @@
 //! Club (P6.01): the tab and what it opens: past boards (P0.38), About Wameedh (P6.02), the
-//! first-year guide (P6.17) and the page that writes them. What was read is kept on the
+//! first-year guide (P6.17) and the page that writes them. Members and News have their own. What was read is kept on the
 //! device, to show offline. Components (P9.10) and the meetings have their own sections.
 
-use super::{Nav, Route, Screen, achievements, club, logistics, meetings};
+use super::{Nav, Route, Screen, achievements, club, logistics, meetings, members, news};
+use crate::controls::PressedAgain;
 use crate::screens::about::{About, AboutActs};
 use crate::screens::club::{Club, ClubActs, ClubPage, ClubRows};
 use crate::screens::club_text::{ClubTextForm, ClubTextPage, words};
@@ -32,12 +33,20 @@ pub struct Section {
     pub open: Callback<ClubPage>,
 }
 
+/// The pages that have their own sections.
+#[derive(Clone, Copy)]
+pub struct Pages {
+    pub achievements: achievements::Section,
+    pub members: members::Section,
+    pub news: news::Section,
+}
+
 pub fn start(
     nav: Nav,
     club: club::Section,
     components: logistics::components::PublicList,
     meetings: meetings::Section,
-    achievements: achievements::Section,
+    pages: Pages,
     page: RwSignal<ClubPage>,
 ) -> Section {
     let Nav {
@@ -50,6 +59,11 @@ pub fn start(
         ui,
         ..
     } = nav;
+    let Pages {
+        achievements,
+        members,
+        news,
+    } = pages;
     let boards = RwSignal::new(BoardsState::Loading);
     let about = RwSignal::new(Load::<AboutPage>::Loading);
     let about_at = RwSignal::new(None::<String>);
@@ -128,9 +142,14 @@ pub fn start(
             if now.0.is_some() && !matches!(now.0, Some(ClubPage::Guide(_))) {
                 achievements.load.run(());
             }
+            // Whether the list of members is for them is asked too.
+            if now.0.is_some() && now.1.is_some() && !guide_to_guide {
+                members.load.run(());
+            }
             match now.0 {
                 Some(ClubPage::Boards) if now.1.is_some() => load_boards(),
                 Some(ClubPage::About) => load_about(),
+                Some(ClubPage::News) => news.load.run(()),
                 Some(ClubPage::Guide(_)) if !guide_to_guide => load_guide(),
                 _ => {}
             }
@@ -238,13 +257,23 @@ pub fn start(
     let open = Callback::new(move |p: ClubPage| {
         components.open.set(None);
         achievements.one.set(None);
+        if p != ClubPage::Members {
+            members.look.clear();
+        }
         page.set(p);
     });
+    // Members and News take the whole page on PC: Club again brings its list.
+    provide_context(PressedAgain(Callback::new(move |id| {
+        if id == "club" {
+            open.run(ClubPage::List);
+        }
+    })));
     let opens = use_context::<OpensPerson>();
     let person = Signal::derive(move || account.signed_in().then(|| opens.map(|o| o.0)).flatten());
     let rows = ClubRows {
         signed_in: Signal::derive(move || account.signed_in()),
         meetings: meetings.any,
+        members: members.seen,
         components: components.seen,
         latest: achievements.latest,
         results: achievements.count,
@@ -302,6 +331,8 @@ pub fn start(
             ClubPage::List if !pc.get() => 1,
             ClubPage::About => 5,
             ClubPage::MemberWorks => 7,
+            ClubPage::Members => 8,
+            ClubPage::News => 9,
             _ => 6,
         }
     });
@@ -342,6 +373,8 @@ pub fn start(
         5 => view! { <About state=about thumbs=thumbs acts=about_acts phone=phone offline=offline loaded_at=about_at /> }
             .into_any(),
         7 => achievements.works_screen.run(phone),
+        8 => members.screen.run(phone),
+        9 => news.screen.run(phone),
         _ => achievements.screen.run(phone),
     }
     };
@@ -357,8 +390,20 @@ pub fn start(
                     && matches!(page.get(), ClubPage::List | ClubPage::Achievements)
                     && components.open.with(Option::is_none)
             });
+            // Members and News have their own two panes (405:95964, 406:129556).
+            let own = Memo::new(move |_| {
+                let p = page.get();
+                let of = matches!(p, ClubPage::Members | ClubPage::News);
+                (of && components.open.with(Option::is_none)).then_some(p)
+            });
             return (move || {
-                if alone.get() {
+                if let Some(p) = own.get() {
+                    if p == ClubPage::News {
+                        news.screen.run(false)
+                    } else {
+                        members.screen.run(false)
+                    }
+                } else if alone.get() {
                     view! { <div class="pj pc-main pj-pc">{achievements.screen.run(false)}</div> }
                         .into_any()
                 } else {

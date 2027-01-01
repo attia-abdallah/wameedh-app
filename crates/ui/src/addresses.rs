@@ -216,6 +216,9 @@ pub enum Place {
     /// Our members' projects (P6.20).
     MemberWorks,
     MemberWork(String),
+    /// P6.22 and P6.23.
+    Members,
+    News,
     /// P6.17, or one of its parts.
     Guide(Option<&'static str>),
     DeleteAccount,
@@ -264,6 +267,8 @@ impl Place {
             ["club", "about"] => Place::About,
             ["club", "achievements"] => Place::Achievements,
             ["club", "achievements", a] => Place::Achievement(id(a)?),
+            ["club", "members"] => Place::Members,
+            ["club", "news"] => Place::News,
             ["club", "members-projects"] => Place::MemberWorks,
             ["club", "members-projects", a] => Place::MemberWork(id(a)?),
             ["club", "guide"] => Place::Guide(None),
@@ -464,6 +469,8 @@ impl Place {
             Place::About => "/club/about".into(),
             Place::Achievements => "/club/achievements".into(),
             Place::Achievement(a) => format!("/club/achievements/{a}"),
+            Place::Members => "/club/members".into(),
+            Place::News => "/club/news".into(),
             Place::MemberWorks => "/club/members-projects".into(),
             Place::MemberWork(a) => format!("/club/members-projects/{a}"),
             Place::Guide(None) => "/club/guide".into(),
@@ -538,6 +545,7 @@ impl Place {
                     | Place::Components
                     | Place::ComponentsManage
                     | Place::PastBoards
+                    | Place::Members
                     | Place::Tickets
                     | Place::MyPictures
                     | Place::MyLoans
@@ -690,6 +698,8 @@ mod tests {
             Place::Achievement(id()),
             Place::MemberWorks,
             Place::MemberWork(id()),
+            Place::Members,
+            Place::News,
             Place::Guide(None),
             Place::Guide(Some("when")),
             Place::DeleteAccount,

@@ -14,6 +14,8 @@ mod inactive;
 mod learning;
 mod meetings;
 mod member_works;
+mod members;
+mod news;
 mod project_space;
 mod projects;
 mod recap;
@@ -437,6 +439,14 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     if let Some(state) = asked.state("#memberworks-", "list") {
         let of = crate::screens::club::ClubPage::MemberWorks;
         return shown(view! { <club::ClubPreview state=state of=of /> });
+    }
+    // address: #members-{teams,atoz,skill,name,team,nomatch,loading,offline,error,notyours,personwaits,persongone}[-ar|-fr][-day][-phone] | P6.22 Members | Figma's teams (404:61673) | lang day phone
+    if let Some(state) = asked.state("#members-", "teams") {
+        return shown(view! { <members::MembersPreview state=state /> });
+    }
+    // address: #news-{full,open,power,powermembers,older,empty,loading,error,offline,long,write,writenew,writenotitle,writesending,writepicture,writesaving,writeoffline,edit,editnotsaved,posted,postedmembers,notposted,deleted}[-ar|-fr][-day][-phone] | P6.23 News | Figma's posts (406:129225), on Mon 8 Dec | lang day phone
+    if let Some(state) = asked.state("#news-", "full") {
+        return shown(view! { <news::NewsPreview state=state /> });
     }
     // address: #about-{full,visitor,edits,loading,error,offline,long,down,flash,editabout}[-ar|-fr][-day][-phone] | P6.02 About Wameedh | The board of 2026 to 2027 (186:35534) | lang day phone
     if let Some(state) = asked.state("#about-", "full") {

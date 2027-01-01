@@ -253,6 +253,7 @@ pub fn ClubPreview(state: String, of: ClubPage) -> impl IntoView {
     let rows = ClubRows {
         signed_in: Signal::stored(!visitor),
         meetings: Signal::stored(!visitor),
+        members: Signal::stored(!visitor),
         components: Signal::stored(true),
         components_open: Signal::stored(false),
         latest: Signal::stored(results.first().cloned()),

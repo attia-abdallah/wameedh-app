@@ -6518,3 +6518,93 @@ audit-kind-work_shown = إظهار مشروع عضو
 audit-kind-work_hidden = إخفاء مشروع عضو
 audit-kind-work_changed = تعديل مشروع عضو
 audit-kind-work_deleted = حذف مشروع عضو
+
+# الأعضاء (P6.22)
+mbr-title = الأعضاء
+mbr-search = اسم أو فريق أو مهارة
+mbr-teams = الفرق
+mbr-a-to-z = أبجديًا
+mbr-many = { $n ->
+    [one] عضو واحد
+    [two] عضوان
+    [few] { $n } أعضاء
+    [many] { $n } عضوًا
+   *[other] { $n } عضو
+}
+mbr-many-teams = { $n ->
+    [one] عضو واحد
+    [two] عضوان
+    [few] { $n } أعضاء
+    [many] { $n } عضوًا
+   *[other] { $n } عضو
+} في { $teams ->
+    [one] فريق واحد
+    [two] فريقين
+    [few] { $teams } فرق
+    [many] { $teams } فريقًا
+   *[other] { $teams } فريق
+}
+mbr-all = { $n ->
+    [one] افتح الفريق
+   *[other] الكل، { $n }
+}
+mbr-all-of = { $team }، الكل، { $n }
+mbr-team-n = { $team }، { $n }
+mbr-know = { $n ->
+    [one] عضو واحد يعرف { $skill }
+    [two] عضوان يعرفان { $skill }
+    [few] { $n } أعضاء يعرفون { $skill }
+    [many] { $n } عضوًا يعرفون { $skill }
+   *[other] { $n } عضو يعرفون { $skill }
+}
+mbr-none = لا عضو يطابق «{ $asked }».
+mbr-offline = أنت غير متصل. هذه القائمة من { $when }.
+mbr-not-loaded = لم يُحمَّل الأعضاء
+mbr-not-yours = هذه القائمة لأعضاء النادي.
+mbr-given = ورشات قدّمها
+mbr-since = عضو منذ
+mbr-ticket = افتح تذكرة
+mbr-profile = الملف الكامل
+mbr-only = فقط ما اختار { $name } إظهاره.
+mbr-team-board = المكتب
+mbr-team-media = الإعلام
+mbr-team-projects = المشاريع
+mbr-team-logistics = اللوجستيك
+mbr-team-sponsoring = الرعاية
+mbr-team-external = العلاقات الخارجية
+mbr-team-learning = التعلّم
+mbr-team-events = الفعاليات
+titles-team = الفريق
+titles-no-team = لا فريق
+titles-team-search = ابحث، أو اكتب فريقًا جديدًا
+titles-add-team = أضف فريق { $team }
+
+# الأخبار (P6.23)
+news-title = الأخبار
+news-none = لم يُنشر شيء بعد.
+news-not-loaded = لم تُحمَّل الأخبار
+news-offline = أنت غير متصل. هذه منشورات { $day }.
+news-older = الأقدم
+news-write = اكتب منشورًا
+news-new = منشور جديد
+news-edit = تعديل المنشور
+news-delete = احذف
+news-picture = صورة في الأعلى
+news-picture-change = غيّر أو احذف
+news-picture-add = أضف صورة في الأعلى
+news-picture-not-sent = لم تُضف الصورة. أعد المحاولة. الخطأ { $code }
+news-see = من يراها
+news-see-all = الجميع، وأيضًا على wameedh.tech
+news-see-members = الأعضاء فقط
+news-post = انشر
+news-post-again = انشر مجددًا
+news-posted-all = نُشر. هو في أعلى الأخبار وعلى wameedh.tech.
+news-posted = نُشر. هو في أعلى الأخبار.
+news-not-posted-server = لم يُنشر: خادم النادي لم يردّ. نصّك محفوظ؛ أعد المحاولة. الخطأ { $code }
+news-not-posted = لم يُنشر. نصّك محفوظ؛ أعد المحاولة. الخطأ { $code }
+audit-what-news_posted = نشر { $name } في الأخبار
+audit-what-news_changed = عدّل المنشور { $name }
+audit-what-news_deleted = حذف المنشور { $name }
+audit-kind-news_posted = نشر خبر
+audit-kind-news_changed = تعديل خبر
+audit-kind-news_deleted = حذف خبر

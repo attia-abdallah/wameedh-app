@@ -15,7 +15,7 @@
 //! `?session_file=<id>`: a session's file or a picture in its text (P1.15, `sessions::show`).
 //! `?workshop_task_file=<id>`: a task's file, or one handed in (P3.02, `workshop_tasks::show`);
 //! `?project_task_file=<id>`: a project's (P6.19); `?achievement_file=<id>`: one of an
-//! achievement (P6.04), to anyone who sees it.
+//! achievement (P6.04), `?news_file=<id>` of a post (P6.23), to anyone who sees it.
 //! `?check_page_file=<id>&of=<code>`: a file a certificate's check page shows, to anyone
 //! (P4.07, `check_files::show`).
 //! `?task_file=<id>`: a ticket's file (P7.03, `tasks::show`).

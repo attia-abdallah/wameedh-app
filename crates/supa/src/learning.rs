@@ -28,6 +28,8 @@ pub enum Whose {
     Project,
     /// What an achievement shows (P6.05): the same files, and no tasks.
     Achievement,
+    /// What a post in News has (P6.23).
+    News,
 }
 
 impl Whose {
@@ -36,13 +38,14 @@ impl Whose {
             Whose::Workshop => "workshop",
             Whose::Project => "project",
             Whose::Achievement => "achievement",
+            Whose::News => "news",
         }
     }
 
     /// What the server is asked for: `workshop_task_file`, `project_task_files_tidy`...
     fn asks(self, end: &str) -> String {
         match self {
-            Whose::Achievement => format!("achievement_{end}"),
+            Whose::Achievement | Whose::News => format!("{}_{end}", self.name()),
             _ => format!("{}_task_{end}", self.name()),
         }
     }

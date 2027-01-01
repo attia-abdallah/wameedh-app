@@ -255,6 +255,9 @@ pub struct TitleInfo {
     pub name: String,
     #[serde(default)]
     pub on_board: bool,
+    /// The team its holders are in.
+    #[serde(default)]
+    pub team: Option<String>,
     #[serde(default)]
     pub all_powers: bool,
     #[serde(default)]
@@ -909,13 +912,14 @@ impl Supa {
         name: &str,
         [fr, ar]: [&str; 2],
         on_board: bool,
+        team: &str,
         powers: &[GivenPower],
     ) -> Result<(String, u32), ErrorCode> {
         let v = self
             .rpc(
                 session,
                 "save_title",
-                json!({ "id": id, "name": name, "fr": fr, "ar": ar, "on_board": on_board, "powers": powers }),
+                json!({ "id": id, "name": name, "fr": fr, "ar": ar, "on_board": on_board, "team": team, "powers": powers }),
             )
             .await?;
         let id = v["id"].as_str().ok_or(ErrorCode::D500)?.to_string();
@@ -1277,6 +1281,16 @@ pub struct PublicProfile {
     /// The club's results they were part of, the latest first (P6.04).
     #[serde(default)]
     pub results: Vec<PersonResult>,
+    /// The workshops they gave, the latest first (P6.22).
+    #[serde(default)]
+    pub given: Vec<Given>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct Given {
+    pub name: String,
+    #[serde(default)]
+    pub day: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]

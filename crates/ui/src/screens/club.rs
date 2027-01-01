@@ -21,6 +21,9 @@ pub enum ClubPage {
     About,
     /// The results, or the one that is open: the achievements' section has it.
     Achievements,
+    /// P6.22 and P6.23: on PC they take the whole page.
+    Members,
+    News,
     /// Our members' projects, or the one that is open: the same section.
     MemberWorks,
     /// The first-year guide, or one of its parts.
@@ -32,6 +35,8 @@ pub struct ClubRows {
     pub signed_in: Signal<bool>,
     /// There is a meeting to see, or to call.
     pub meetings: Signal<bool>,
+    /// The list of members is for them.
+    pub members: Signal<bool>,
     /// The list of components has something for them.
     pub components: Signal<bool>,
     /// It is the page beside the list.
@@ -105,6 +110,10 @@ pub fn Club(
     let list = move || {
         view! {
             <ListCard>
+                <ListRow title=tr("news-title") selected=on(|p| p == ClubPage::News) end=RowEnd::Chevron on_click=to(ClubPage::News) />
+                {move || rows.members.get().then(|| view! {
+                    <ListRow title=tr("mbr-title") selected=on(|p| p == ClubPage::Members) end=RowEnd::Chevron on_click=to(ClubPage::Members) />
+                })}
                 {move || rows.signed_in.get().then(|| view! {
                     <ListRow title=tr("boards-title") selected=on(|p| p == ClubPage::Boards) end=RowEnd::Chevron on_click=to(ClubPage::Boards) />
                 })}

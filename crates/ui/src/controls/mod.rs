@@ -53,7 +53,7 @@ pub use section_header::SectionHeader;
 pub use select::{Select, SelectOption};
 pub use server_error::ServerError;
 pub use sheet::Sheet;
-pub use sidebar::{NavItem, Sidebar};
+pub use sidebar::{NavItem, PressedAgain, Sidebar};
 pub use skeleton::{SkeletonCard, SkeletonRow};
 pub use spinner::Spinner;
 pub use state_block::StateBlock;

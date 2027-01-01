@@ -43,12 +43,14 @@ mod manage;
 mod managed;
 mod media;
 mod meetings;
+mod members;
 mod messages;
 mod my_badges;
 mod my_certificates;
 mod my_loans;
 mod my_pictures;
 mod nav;
+mod news;
 mod over;
 mod palette;
 mod papers;
@@ -109,6 +111,7 @@ struct Sections {
     groups: groups::Section,
     achievements: achievements::Section,
     club_home: club_home::Section,
+    members: members::Section,
     certificates: certificates::Section,
     certificate_one: certificate_one::Section,
     all_certificates: all_certificates::Section,
@@ -384,12 +387,18 @@ pub fn AppShell(
         club_page,
         club.profile_open,
     );
+    let members = members::start(nav, tasks.start_with, club_page);
+    let news = news::start(nav, club_page);
     let club_home = club_home::start(
         nav,
         club,
         logistics.components,
         meetings,
-        achievements,
+        club_home::Pages {
+            achievements,
+            members,
+            news,
+        },
         club_page,
     );
     let projects = projects::start(nav, workshops.wh_today, people.catalogue, task_editor);
@@ -441,6 +450,7 @@ pub fn AppShell(
         club,
         achievements,
         club_home,
+        members,
         contacts,
         papers,
         timetables,

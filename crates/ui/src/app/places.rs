@@ -315,6 +315,8 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                 .map_or(Place::Section(key), Place::Achievement),
                             ClubPage::Boards => Place::PastBoards,
                             ClubPage::About => Place::About,
+                            ClubPage::Members => Place::Members,
+                            ClubPage::News => Place::News,
                             ClubPage::Achievements => all
                                 .achievements
                                 .one
@@ -445,6 +447,8 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
             | Place::ComponentsManage
             | Place::PastBoards
             | Place::About
+            | Place::Members
+            | Place::News
             | Place::Achievements
             | Place::Achievement(_)
             | Place::MemberWorks
@@ -602,6 +606,8 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                 all.club_home.open.run(match &place {
                                     Place::PastBoards => ClubPage::Boards,
                                     Place::About => ClubPage::About,
+                                    Place::Members => ClubPage::Members,
+                                    Place::News => ClubPage::News,
                                     Place::Guide(p) => ClubPage::Guide(*p),
                                     Place::Achievements | Place::Achievement(_) => {
                                         ClubPage::Achievements

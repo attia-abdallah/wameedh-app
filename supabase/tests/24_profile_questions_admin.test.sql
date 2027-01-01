@@ -26,7 +26,7 @@ select throws_ok($$select public.reorder_profile('questions', array['phone', 'us
   'the order names every question');
 select lives_ok($$select public.reorder_profile('questions',
   (select array_agg(key order by position desc) from public.profile_questions where active))$$, 'reordered');
-select is(public.profile_questions_admin() -> 'questions' -> 0 ->> 'key', 'knew_wameedh', 'the last one is first now');
+select is(public.profile_questions_admin() -> 'questions' -> 0 ->> 'key', 'skills', 'the last one is first now');
 select throws_ok($$select public.delete_profile_item('questions', 'username')$$, 'P0409', null,
   'username can''t be deleted');
 select lives_ok($$select public.delete_profile_item('questions', 'level')$$, 'level deleted');
