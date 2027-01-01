@@ -307,9 +307,19 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                         Some(false) => Place::Components,
                         Some(true) => Place::ComponentsManage,
                         None => match all.club_home.page.get() {
-                            ClubPage::List => Place::Section(key),
+                            // On PC a result opens beside the list as it is.
+                            ClubPage::List => all
+                                .achievements
+                                .one
+                                .get()
+                                .map_or(Place::Section(key), Place::Achievement),
                             ClubPage::Boards => Place::PastBoards,
                             ClubPage::About => Place::About,
+                            ClubPage::Achievements => all
+                                .achievements
+                                .one
+                                .get()
+                                .map_or(Place::Achievements, Place::Achievement),
                             ClubPage::Guide(p) => Place::Guide(p),
                         },
                     },
@@ -430,6 +440,8 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
             | Place::ComponentsManage
             | Place::PastBoards
             | Place::About
+            | Place::Achievements
+            | Place::Achievement(_)
             | Place::Guide(_)
             | Place::Alumni => "club",
             Place::Project(_)
@@ -584,8 +596,14 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                     Place::PastBoards => ClubPage::Boards,
                                     Place::About => ClubPage::About,
                                     Place::Guide(p) => ClubPage::Guide(*p),
+                                    Place::Achievements | Place::Achievement(_) => {
+                                        ClubPage::Achievements
+                                    }
                                     _ => ClubPage::List,
                                 });
+                                if let Place::Achievement(id) = &place {
+                                    all.achievements.one.set(Some(id.clone()));
+                                }
                                 all.logistics.components.open.set(match &place {
                                     Place::Components => Some(false),
                                     Place::ComponentsManage => Some(true),
@@ -814,6 +832,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
             let place = match kind.as_str() {
                 "workshop" => Place::Workshop(id),
                 "contact" => Place::Contact(id),
+                "achievement" => Place::Achievement(id),
                 _ => Place::Album(id),
             };
             (place, None)

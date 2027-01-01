@@ -117,6 +117,7 @@ pub fn ClubPreview(state: String, of: ClubPage) -> impl IntoView {
     let pc = use_pc();
     let lang = ui.lang.get_untracked();
     let visitor = state == "visitor";
+    let results = super::achievements::rows(lang);
     let edits = !visitor && !matches!(state, "member" | "full");
     let part = match state {
         "what" => Some("what"),
@@ -229,6 +230,7 @@ pub fn ClubPreview(state: String, of: ClubPage) -> impl IntoView {
                 view! { <Guide state=guide part=Signal::stored(part) acts=acts phone=phone offline=offline loaded_at=at /> }
                     .into_any()
             }
+            ClubPage::List | ClubPage::Achievements => super::achievements::beside(state, phone),
             _ => {
                 let acts = AboutActs {
                     back: nothing(),
@@ -252,6 +254,9 @@ pub fn ClubPreview(state: String, of: ClubPage) -> impl IntoView {
         meetings: Signal::stored(!visitor),
         components: Signal::stored(true),
         components_open: Signal::stored(false),
+        latest: Signal::stored(results.first().cloned()),
+        results: Signal::stored(results.len()),
+        cover: crate::screens::media::debug_thumbs(),
     };
     let acts = ClubActs {
         open: nothing(),
@@ -292,7 +297,13 @@ pub fn ClubPreview(state: String, of: ClubPage) -> impl IntoView {
     };
     view! {
         <Show when=move || pc.get() fallback=phone>
-            <PcShell expanded=RwSignal::new(true) tools=Signal::stored(tools.clone()) selected=RwSignal::new("club")>{home(false)}</PcShell>
+            <PcShell expanded=RwSignal::new(true) tools=Signal::stored(tools.clone()) selected=RwSignal::new("club")>
+                {if of == ClubPage::Achievements && super::achievements::alone(state) {
+                    view! { <div class="pj pc-main pj-pc">{one(false)}</div> }.into_any()
+                } else {
+                    home(false).into_any()
+                }}
+            </PcShell>
         </Show>
     }
 }

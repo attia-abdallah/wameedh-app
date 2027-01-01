@@ -161,7 +161,10 @@ as $$
 declare
   me uuid := (select auth.uid());
 begin
-  return jsonb_build_object('edits', app.posts_for_club(me), 'results', coalesce((
+  return case when app.posts_for_club(me) then jsonb_build_object('edits', true,
+      -- How big what its editor sends can be.
+      'limits', jsonb_strip_nulls(jsonb_build_object('pictures', app.upload_limit('pictures'), 'videos', app.upload_limit('videos'))))
+    else '{}'::jsonb end || jsonb_build_object('results', coalesce((
     select jsonb_agg(app.achievement_row(a) order by a.day desc nulls last, a.created_at desc, a.id)
       from public.achievements a where app.sees_achievement(me, a)), '[]'::jsonb));
 end;

@@ -2,6 +2,9 @@
 //! (docs/build-ledger.md lists every frame and its state).
 
 pub mod about;
+pub mod achievement;
+pub mod achievement_form;
+pub mod achievements;
 pub mod activity;
 pub mod alumni;
 pub mod application_add;

@@ -256,6 +256,12 @@ pub fn AttachFiles(
     can_edit: bool,
     /// Sends one: the row it has in the form, and the file.
     attach: Option<Callback<(u32, web_sys::File)>>,
+    /// What its button says; "Attach a file or a GitHub link" when it isn't given.
+    #[prop(optional)]
+    button: Option<&'static str>,
+    /// Opens it from elsewhere on the page: on its two choices, or on the link (`true`).
+    #[prop(optional)]
+    asked: Option<RwSignal<Option<bool>>>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let pc = use_pc();
@@ -355,6 +361,16 @@ pub fn AttachFiles(
             view! { <ListCard>{rows}</ListCard> }
         })
     };
+    Effect::new(move |_| {
+        if let Some(asked) = asked
+            && let Some(on_link) = asked.get()
+        {
+            asked.set(None);
+            link.set(String::new());
+            link_step.set(on_link);
+            open.set(true);
+        }
+    });
     let full = move || form.files.with(|v| v.len() >= 50);
     view! {
         {rows}
@@ -367,7 +383,7 @@ pub fn AttachFiles(
         {can_edit.then(|| view! {
             <input type="file" hidden node_ref=input on:change=on_pick />
             <div class="ws-split">
-                <Button label=tr("sf-attach") kind=ButtonKind::Secondary disabled=Signal::derive(full)
+                <Button label=tr(button.unwrap_or("sf-attach")) kind=ButtonKind::Secondary disabled=Signal::derive(full)
                     on_click=Callback::new(move |_| {
                         link_step.set(false);
                         link.set(String::new());

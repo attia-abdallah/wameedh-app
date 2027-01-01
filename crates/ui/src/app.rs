@@ -8,6 +8,7 @@
 //! doesn't answer is its own. A section takes only the ones started before it.
 
 mod account_pages;
+mod achievements;
 mod activity;
 mod all_certificates;
 mod applications;
@@ -106,6 +107,7 @@ struct Sections {
     managed: managed::Section,
     results: results::Section,
     groups: groups::Section,
+    achievements: achievements::Section,
     club_home: club_home::Section,
     certificates: certificates::Section,
     certificate_one: certificate_one::Section,
@@ -373,7 +375,22 @@ pub fn AppShell(
     let my_certificates = my_certificates::start(nav);
     let person = person::start(nav, people);
     over::start(nav, people, club, person);
-    let club_home = club_home::start(nav, club, logistics.components, meetings);
+    let club_page = RwSignal::new(crate::screens::club::ClubPage::List);
+    let achievements = achievements::start(
+        nav,
+        workshops.wh_today,
+        people.catalogue,
+        tasks.open_one,
+        club_page,
+    );
+    let club_home = club_home::start(
+        nav,
+        club,
+        logistics.components,
+        meetings,
+        achievements,
+        club_page,
+    );
     let projects = projects::start(nav, workshops.wh_today, people.catalogue, task_editor);
     let ticket_rules = ticket_rules::start(nav);
     let inactive = inactive::start(nav, person);
@@ -421,6 +438,7 @@ pub fn AppShell(
         workshops,
         people,
         club,
+        achievements,
         club_home,
         contacts,
         papers,

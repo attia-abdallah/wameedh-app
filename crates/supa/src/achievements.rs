@@ -9,7 +9,7 @@ use crate::Supa;
 use crate::audience::AudienceRule;
 use crate::auth::Session;
 use crate::media::Tile;
-use crate::session_content::Attached;
+use crate::session_content::{Attached, Limits};
 use crate::text::{Block, ready};
 
 /// A picture or a video it shows: one of Media (`item`), or one sent for it (`file`).
@@ -95,6 +95,8 @@ pub struct Row {
 pub struct Home {
     /// The reader writes them.
     pub edits: bool,
+    /// How big a picture or a video its editor sends can be.
+    pub limits: Limits,
     pub results: Vec<Row>,
 }
 
@@ -275,10 +277,7 @@ impl Supa {
         self.rpc(session, "save_achievement", of).await.map(|_| ())
     }
 
-    pub async fn achievement_media_choices(
-        &self,
-        session: &Session,
-    ) -> Result<Choices, ErrorCode> {
+    pub async fn achievement_media_choices(&self, session: &Session) -> Result<Choices, ErrorCode> {
         let name = "achievement_media_choices";
         let v = self.rpc(session, name, json!({})).await?;
         serde_json::from_value(v).map_err(|_| ErrorCode::D500)
@@ -293,7 +292,8 @@ impl Supa {
         what: &str,
         due: Option<&str>,
     ) -> Result<(), ErrorCode> {
-        let of = json!({ "achievement": id, "event": event, "title": title, "what": what, "due": due });
+        let of =
+            json!({ "achievement": id, "event": event, "title": title, "what": what, "due": due });
         self.rpc(session, "ask_achievement_pictures", of)
             .await
             .map(|_| ())

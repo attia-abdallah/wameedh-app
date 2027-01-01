@@ -170,6 +170,9 @@ pub fn ChoiceMenu(
     /// row it names is ticked.
     #[prop(optional, into)]
     on_pick: Option<Callback<String>>,
+    /// The mark before a row, by its value (Add a part, 268:88717).
+    #[prop(optional)]
+    lead: Option<fn(&str) -> Icon>,
 ) -> impl IntoView {
     let list = NodeRef::<html::Div>::new();
     let query = RwSignal::new(String::new());
@@ -292,10 +295,12 @@ pub fn ChoiceMenu(
                     }
                 };
                 let v2 = v.clone();
+                let mark = lead.map(|f| f(&v));
                 view! {
                     <button type="button" role="option" class="menu-row t-body" class:menu-row-tall=tall
                         aria-selected=move || if chosen() { "true" } else { "false" }
                         on:click=move |_| pick(v2.clone())>
+                        {mark.map(|i| view! { <span class="menu-lead"><IconView icon=i size=20 /></span> })}
                         {words(l)}
                         <IconView icon=Icon::Check size=20 />
                     </button>

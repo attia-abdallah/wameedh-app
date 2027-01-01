@@ -210,6 +210,9 @@ pub enum Place {
     PastBoards,
     /// P6.02.
     About,
+    /// P6.03, and one of them, P6.04.
+    Achievements,
+    Achievement(String),
     /// P6.17, or one of its parts.
     Guide(Option<&'static str>),
     DeleteAccount,
@@ -256,6 +259,8 @@ impl Place {
             ["club", "alumni"] => Place::Alumni,
             ["club", "boards"] => Place::PastBoards,
             ["club", "about"] => Place::About,
+            ["club", "achievements"] => Place::Achievements,
+            ["club", "achievements", a] => Place::Achievement(id(a)?),
             ["club", "guide"] => Place::Guide(None),
             ["club", "guide", p] => Place::Guide(Some(PARTS.iter().find(|x| *x == p)?)),
             ["delete-account"] => Place::DeleteAccount,
@@ -452,6 +457,8 @@ impl Place {
             Place::Alumni => "/club/alumni".into(),
             Place::PastBoards => "/club/boards".into(),
             Place::About => "/club/about".into(),
+            Place::Achievements => "/club/achievements".into(),
+            Place::Achievement(a) => format!("/club/achievements/{a}"),
             Place::Guide(None) => "/club/guide".into(),
             Place::Guide(Some(p)) => format!("/club/guide/{p}"),
             Place::DeleteAccount => "/delete-account".into(),
@@ -672,6 +679,8 @@ mod tests {
             Place::Alumni,
             Place::PastBoards,
             Place::About,
+            Place::Achievements,
+            Place::Achievement(id()),
             Place::Guide(None),
             Place::Guide(Some("when")),
             Place::DeleteAccount,

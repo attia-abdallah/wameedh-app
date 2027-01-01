@@ -332,13 +332,15 @@ pub struct AudiencePane {
     pub only_see: Option<OnlySee>,
 }
 
-/// Where only who sees something is asked, and never without an account (the components).
+/// Where only who sees something is asked.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum OnlySee {
     /// Of a whole list.
     List,
     /// Of one thing in it, which can also follow the list (`same`).
     One,
+    /// Of a page visitors can read too (the achievements).
+    Anyone,
 }
 
 #[component]
@@ -546,7 +548,7 @@ pub fn AudienceEditor(
                 ("members", "aud-members"),
                 ("conditions", "aud-conditions"),
             ],
-            (Side::See, None) => &[
+            (Side::See, None | Some(OnlySee::Anyone)) => &[
                 ("anyone", "aud-anyone"),
                 ("accounts", "aud-accounts"),
                 ("members", "aud-members"),
@@ -813,7 +815,7 @@ pub fn AudienceEditor(
                     } else {
                         view! { <h1 class="t-large-title">{title}</h1> }.into_any()
                     }}
-                    {(!in_pane || only_see == Some(OnlySee::One)).then(|| view! { <p class="aud-name t-body">{name}</p> })}
+                    {(!in_pane || matches!(only_see, Some(OnlySee::One | OnlySee::Anyone))).then(|| view! { <p class="aud-name t-body">{name}</p> })}
                     {banner}
                     {move || section(Side::See)}
                     {only_see.is_none().then_some(move || section(Side::Apply))}

@@ -60,3 +60,8 @@
 @keyframes rcp-draw { from { transform: scaleY(0); } }
 @keyframes rcp-bend { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .rcp-plays .rcp-trace, .rcp-plays .rcp-bend-line { animation: none !important; } .rcp-now:not(.rcp-drags) > .rcp-trace { transition: none; } }
+
+/* P6.03 the achievements (187:31277): a 12 via at each one, the latest filled, a 2 line down. */
+.ach-stop::before { content: ""; position: absolute; inset-inline-start: 1px; inset-block-start: 4px; inline-size: 12px; block-size: 12px; border-radius: 50%; border: 2px solid var(--copper); box-sizing: border-box; background: var(--page); z-index: 1; }
+.ach-stop:first-child::before { background: var(--copper); }
+.ach-stop:not(:last-child)::after { content: ""; position: absolute; inset-inline-start: 6px; inset-block: 16px -4px; inline-size: 2px; background: var(--copper); }

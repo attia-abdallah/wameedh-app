@@ -187,7 +187,7 @@ impl Default for ProjectForm {
 }
 
 /// "Members", or what the audience was set to.
-fn seen_by(lang: Lang, r: &AudienceRule) -> String {
+pub(crate) fn seen_by(lang: Lang, r: &AudienceRule) -> String {
     let key = match r.see.mode.as_str() {
         "anyone" => "aud-anyone",
         "accounts" => "aud-accounts",

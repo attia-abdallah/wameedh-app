@@ -6,7 +6,11 @@ use leptos::prelude::*;
 use crate::app::Ui;
 use crate::controls::{ListCard, ListRow, RowEnd};
 use crate::i18n::t;
+use crate::screens::achievement::said;
+use crate::screens::achievements::{Shown, face};
+use crate::screens::media::Thumbs;
 use crate::screens::shell::InboxBell;
+use wameedh_supa::achievements::Row;
 
 /// What Club shows over its list (phone) or beside it (PC). Components has its own section.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -15,6 +19,8 @@ pub enum ClubPage {
     List,
     Boards,
     About,
+    /// The results, or the one that is open: the achievements' section has it.
+    Achievements,
     /// The first-year guide, or one of its parts.
     Guide(Option<&'static str>),
 }
@@ -28,6 +34,10 @@ pub struct ClubRows {
     pub components: Signal<bool>,
     /// It is the page beside the list.
     pub components_open: Signal<bool>,
+    /// The latest result everyone sees, how many there are, and its picture.
+    pub latest: Signal<Option<Row>>,
+    pub results: Signal<usize>,
+    pub cover: Thumbs,
 }
 
 #[derive(Clone, Copy)]
@@ -55,6 +65,31 @@ pub fn Club(
         Signal::derive(move || !phone && !rows.components_open.get() && is(page.get()))
     };
     let to = move |p: ClubPage| Callback::new(move |()| acts.open.run(p));
+    let results = move || {
+        let n = rows.results.get();
+        let (title, on) = (
+            tr("ach-title"),
+            on(|p| matches!(p, ClubPage::Achievements | ClubPage::List)),
+        );
+        let go = to(ClubPage::Achievements);
+        match n {
+            0 => view! { <ListRow title=title selected=on end=RowEnd::Chevron on_click=go /> }.into_any(),
+            n => view! { <ListRow title=title caption=n.to_string() selected=on end=RowEnd::Chevron on_click=go /> }.into_any(),
+        }
+    };
+    // The latest result stands over the list (186:34159, 186:34655).
+    let latest = move || {
+        rows.latest.get().map(|r| {
+            let words = said(ui.lang.get(), &r.event, r.result.as_deref());
+            view! {
+                <button type="button" class="cb-latest" on:click=move |_| acts.open.run(ClubPage::Achievements)>
+                    {face(&r).map(|key| view! { <span class="cb-latest-cover"><Shown key=key of=rows.cover /></span> })}
+                    <span class="t-caption">{tr("ach-latest")}</span>
+                    <span class="t-headline" dir="auto">{words}</span>
+                </button>
+            }
+        })
+    };
     let list = move || {
         view! {
             <ListCard>
@@ -68,8 +103,9 @@ pub fn Club(
                     <ListRow title=tr("cp-title") selected=Signal::derive(move || !phone && rows.components_open.get())
                         end=RowEnd::Chevron on_click=acts.components />
                 })}
+                {results}
                 <ListRow title=tr("alumni-name") end=RowEnd::Chevron on_click=acts.alumni />
-                <ListRow title=tr("clb-about") selected=on(|p| matches!(p, ClubPage::About | ClubPage::List)) end=RowEnd::Chevron on_click=to(ClubPage::About) />
+                <ListRow title=tr("clb-about") selected=on(|p| p == ClubPage::About) end=RowEnd::Chevron on_click=to(ClubPage::About) />
                 <ListRow title=tr("clb-guide") selected=on(|p| matches!(p, ClubPage::Guide(_))) end=RowEnd::Chevron on_click=to(ClubPage::Guide(None)) />
             </ListCard>
         }
@@ -81,6 +117,7 @@ pub fn Club(
                     <h1 class="t-large-title">{tr("tab-club")}</h1>
                     {move || rows.signed_in.get().then(|| view! { <InboxBell count=inbox on_click=acts.inbox /> })}
                 </header>
+                {latest}
                 {list()}
             </div>
         }
@@ -90,6 +127,7 @@ pub fn Club(
         <div class="pj pc-main pj-pc">
             <section class="pj-hub" aria-label=tr("tab-club")>
                 <h2 class="t-title">{tr("tab-club")}</h2>
+                {latest}
                 {list()}
             </section>
             <section class="pj-content">{beside.run()}</section>

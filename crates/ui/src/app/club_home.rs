@@ -2,7 +2,7 @@
 //! first-year guide (P6.17) and the page that writes them. What was read is kept on the
 //! device, to show offline. Components (P9.10) and the meetings have their own sections.
 
-use super::{Nav, Route, Screen, club, logistics, meetings};
+use super::{Nav, Route, Screen, achievements, club, logistics, meetings};
 use crate::screens::about::{About, AboutActs};
 use crate::screens::club::{Club, ClubActs, ClubPage, ClubRows};
 use crate::screens::club_text::{ClubTextForm, ClubTextPage, words};
@@ -37,6 +37,8 @@ pub fn start(
     club: club::Section,
     components: logistics::components::PublicList,
     meetings: meetings::Section,
+    achievements: achievements::Section,
+    page: RwSignal<ClubPage>,
 ) -> Section {
     let Nav {
         account,
@@ -48,7 +50,6 @@ pub fn start(
         ui,
         ..
     } = nav;
-    let page = RwSignal::new(ClubPage::List);
     let boards = RwSignal::new(BoardsState::Loading);
     let about = RwSignal::new(Load::<AboutPage>::Loading);
     let about_at = RwSignal::new(None::<String>);
@@ -100,11 +101,11 @@ pub fn start(
             tab.get() == TabId::Club
         }
     });
-    // What shows now: on PC, About stands beside the list until something is chosen.
+    // What shows now: on PC, the achievements stand beside the list until something is chosen.
     let shows = Memo::new(move |_| {
         let here = in_club.get() && route.with(|r| *r == Route::Tabs);
         let chosen = match page.get() {
-            ClubPage::List if pc.get() => ClubPage::About,
+            ClubPage::List if pc.get() => ClubPage::Achievements,
             p => p,
         };
         (here && components.open.with(Option::is_none)).then_some(chosen)
@@ -123,6 +124,10 @@ pub fn start(
                 (&was, &now.0),
                 (Some((Some(ClubPage::Guide(_)), u, o)), Some(ClubPage::Guide(_))) if *u == now.1 && *o == now.2
             );
+            // The list has the latest result and how many there are.
+            if now.0.is_some() && !matches!(now.0, Some(ClubPage::Guide(_))) {
+                achievements.load.run(());
+            }
             match now.0 {
                 Some(ClubPage::Boards) if now.1.is_some() => load_boards(),
                 Some(ClubPage::About) => load_about(),
@@ -136,6 +141,7 @@ pub fn start(
     Effect::new(move |_| {
         if !in_club.get() {
             page.set(ClubPage::List);
+            achievements.one.set(None);
         }
     });
 
@@ -231,6 +237,7 @@ pub fn start(
     // Opening -----------------------------------------------------------------------
     let open = Callback::new(move |p: ClubPage| {
         components.open.set(None);
+        achievements.one.set(None);
         page.set(p);
     });
     let opens = use_context::<OpensPerson>();
@@ -239,6 +246,9 @@ pub fn start(
         signed_in: Signal::derive(move || account.signed_in()),
         meetings: meetings.any,
         components: components.seen,
+        latest: achievements.latest,
+        results: achievements.count,
+        cover: achievements.shots.large,
         components_open: Signal::derive(move || components.open.with(Option::is_some)),
     };
     let acts = ClubActs {
@@ -289,7 +299,8 @@ pub fn start(
             ClubPage::Boards => 3,
             ClubPage::Guide(_) => 4,
             ClubPage::List if !pc.get() => 1,
-            _ => 5,
+            ClubPage::About => 5,
+            _ => 6,
         }
     });
     let one = move |phone: bool| {
@@ -326,8 +337,9 @@ pub fn start(
         }
         4 => view! { <Guide state=guide part=part acts=guide_acts phone=phone offline=offline loaded_at=guide_at /> }
             .into_any(),
-        _ => view! { <About state=about thumbs=thumbs acts=about_acts phone=phone offline=offline loaded_at=about_at /> }
+        5 => view! { <About state=about thumbs=thumbs acts=about_acts phone=phone offline=offline loaded_at=about_at /> }
             .into_any(),
+        _ => achievements.screen.run(phone),
     }
     };
     let screen = move |phone: bool| {
@@ -336,7 +348,21 @@ pub fn start(
                 .into_any()
         };
         if !phone {
-            return home();
+            // Writing a result takes the whole page.
+            let alone = Memo::new(move |_| {
+                achievements.writing.get()
+                    && matches!(page.get(), ClubPage::List | ClubPage::Achievements)
+                    && components.open.with(Option::is_none)
+            });
+            return (move || {
+                if alone.get() {
+                    view! { <div class="pj pc-main pj-pc">{achievements.screen.run(false)}</div> }
+                        .into_any()
+                } else {
+                    home()
+                }
+            })
+            .into_any();
         }
         (move || match drawn.get() {
             1 => home(),
@@ -354,7 +380,7 @@ pub fn start(
 
 /// Reads a page everyone may read, with the copy kept for `who`; what shows stays when it
 /// can't be read again.
-fn read<T>(
+pub(super) fn read<T>(
     account: crate::session::Account,
     into: RwSignal<Load<T>>,
     at: RwSignal<Option<String>>,

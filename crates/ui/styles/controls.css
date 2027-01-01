@@ -602,6 +602,8 @@ input.field-input, textarea.field-input { unicode-bidi: plaintext; }
 .menu-row > span { flex: 1; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .menu-row .icon { flex: none; visibility: hidden; }
 .menu-row[aria-selected="true"] .icon { visibility: visible; }
+.menu-row > .menu-lead { flex: none; display: grid; place-items: center; }
+.menu-row .menu-lead .icon { visibility: visible; }
 .menu-row:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .menu-row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .menu-sheet { display: flex; flex-direction: column; }

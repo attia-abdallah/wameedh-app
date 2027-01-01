@@ -69,6 +69,10 @@ impl SentNow {
         Self(StoredValue::new(Vec::new()))
     }
 
+    pub fn add(self, id: String) {
+        self.0.update_value(|v| v.push(id));
+    }
+
     pub fn take(self) -> Vec<String> {
         self.0.try_update_value(std::mem::take).unwrap_or_default()
     }
@@ -128,12 +132,19 @@ pub fn opener(
         let Some(id) = f.file.clone() else { return };
         failed(None);
         leptos::task::spawn_local(async move {
-            let got = match account.server() {
-                Ok((supa, s)) => match whose {
-                    Some(whose) => supa.workshop_task_file(&s, whose, &id).await,
-                    None => supa.session_file(&s, &id).await,
+            let got = match (whose, account.server()) {
+                // A visitor's too.
+                (Some(Whose::Achievement), _) => match crate::session::supa() {
+                    Some(supa) => {
+                        let s = account.session.get_untracked();
+                        supa.workshop_task_file(s.as_ref(), Whose::Achievement, &id)
+                            .await
+                    }
+                    None => Err(ErrorCode::D503),
                 },
-                Err(code) => Err(code),
+                (Some(whose), Ok((supa, s))) => supa.workshop_task_file(&s, whose, &id).await,
+                (None, Ok((supa, s))) => supa.session_file(&s, &id).await,
+                (_, Err(code)) => Err(code),
             };
             match got {
                 Ok(url) => open_file(&url, f.mime.as_deref()),

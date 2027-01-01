@@ -7,6 +7,7 @@
 //! in a file of their own.
 
 mod account;
+mod achievements;
 mod badges;
 mod club;
 mod inactive;
@@ -414,6 +415,21 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     // address: #club-{full,visitor}[-ar|-fr][-day][-phone] | P6.01 Club | The tab's list (186:34158) | lang day phone
     if let Some(state) = asked.state("#club-", "full") {
         let of = crate::screens::club::ClubPage::List;
+        return shown(view! { <club::ClubPreview state=state of=of /> });
+    }
+    // address: #achievements-{list,power,loading,empty,error,offline,long,present,presentnext}[-ar|-fr][-day][-phone] | P6.03 Achievements | Figma's six results (187:31276) | lang day phone
+    if let Some(state) = asked.state("#achievements-", "list") {
+        let of = crate::screens::club::ClubPage::Achievements;
+        return shown(view! { <club::ClubPreview state=state of=of /> });
+    }
+    // address: #achievement-{one,mine,about,artwork,draft,waits,gone,oneerror,nofiles,onlycover,covervideo,moment,asked,oneoffline,whole}[-ar|-fr][-day][-phone] | P6.04 One achievement | Roboko 2026 (187:31701) | lang day phone
+    if let Some(state) = asked.state("#achievement-", "one") {
+        let of = crate::screens::club::ClubPage::Achievements;
+        return shown(view! { <club::ClubPreview state=state of=of /> });
+    }
+    // address: #achievementform-{form,formnew,formnoname,formartwork,formposter,formkind,formbig,formgoing,formstopped,formsaving,formpublished,formnotpublished,formdelete,formmedia,formasked,formchoose,formnochoice,formask,formparts,formfact,formpicture,formperson,formfind,formoffline}[-ar|-fr][-day][-phone] | P6.05 The achievement's editor | Roboko 2026 (188:31958) | lang day phone
+    if let Some(state) = asked.state("#achievementform-", "form") {
+        let of = crate::screens::club::ClubPage::Achievements;
         return shown(view! { <club::ClubPreview state=state of=of /> });
     }
     // address: #about-{full,visitor,edits,loading,error,offline,long,down,flash,editabout}[-ar|-fr][-day][-phone] | P6.02 About Wameedh | The board of 2026 to 2027 (186:35534) | lang day phone

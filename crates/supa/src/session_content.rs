@@ -47,7 +47,7 @@ impl Serialize for Attached {
 }
 
 /// What the app admin allows, in bytes; none is no limit.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Limits {
     #[serde(default)]
     pub pictures: Option<u64>,

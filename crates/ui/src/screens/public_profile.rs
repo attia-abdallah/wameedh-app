@@ -102,14 +102,21 @@ pub fn bytes_url(bytes: &[u8]) -> Option<String> {
 /// The profile's link, app.wameedh.tech/u/<id>: the phone's share sheet where there is
 /// one, else copied.
 pub fn share(id: &str) {
-    let url = format!("{}/u/{id}", crate::addresses::origin());
+    share_path(&format!("/u/{id}"));
+}
+
+/// The same for any page of the app. Whether it was copied.
+pub fn share_path(path: &str) -> bool {
+    let url = format!("{}{path}", crate::addresses::origin());
     let nav = window().navigator();
     let data = web_sys::ShareData::new();
     data.set_url(&url);
     if js_sys::Reflect::has(&nav, &"share".into()).unwrap_or(false) {
         let _ = nav.share_with_data(&data);
+        false
     } else {
         let _ = nav.clipboard().write_text(&url);
+        true
     }
 }
 
