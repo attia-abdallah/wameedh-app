@@ -14,7 +14,7 @@ use fluent_bundle::FluentArgs;
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
-use wameedh_supa::people::{PublicContact, PublicProfile};
+use wameedh_supa::people::{PersonResult, PublicContact, PublicProfile};
 
 use crate::app::Ui;
 use crate::controls::{
@@ -281,10 +281,12 @@ pub fn PublicProfileScreen(
     // P6.04: the results they were part of; a press opens one in Club.
     let opens = use_context::<crate::screens::achievement::OpensResult>();
     let results = move |p: &PublicProfile, lang: Lang| {
-        (!p.results.is_empty()).then(|| {
-            let rows = p
-                .results
-                .iter()
+        let part = |title: &'static str, all: Vec<&PersonResult>| {
+            if all.is_empty() {
+                return None;
+            }
+            let rows = all
+                .into_iter()
                 .map(|r| {
                     let id = r.id.clone();
                     let go = Callback::new(move |()| {
@@ -294,19 +296,32 @@ pub fn PublicProfileScreen(
                     });
                     let title =
                         crate::screens::achievement::said(lang, &r.event, r.result.as_deref());
-                    match r.part.clone() {
+                    // A project of theirs has its kind and its year.
+                    let under = match &r.work {
+                        Some(w) => Some(crate::screens::member_works::kind_line(
+                            lang,
+                            Some(w),
+                            r.day.as_deref(),
+                        ))
+                        .filter(|l| !l.is_empty()),
+                        None => r.part.clone(),
+                    };
+                    match under {
                         Some(part) => view! { <ListRow title=title caption=part end=RowEnd::Chevron on_click=go /> }.into_any(),
                         None => view! { <ListRow title=title end=RowEnd::Chevron on_click=go /> }.into_any(),
                     }
                 })
                 .collect_view();
-            view! {
+            Some(view! {
                 <section class="pp-block">
-                    <SectionHeader title=tr("ach-title") />
+                    <SectionHeader title=tr(title) />
                     <ListCard>{rows}</ListCard>
                 </section>
-            }
-        })
+            })
+        };
+        let (works, won): (Vec<_>, Vec<_>) = p.results.iter().partition(|r| r.work.is_some());
+        let (works, won) = (part("mwk-profile", works), part("ach-title", won));
+        view! { {works} {won} }
     };
 
     let body = move || {
@@ -471,7 +486,8 @@ pub fn PublicProfilePreview(state: String) -> impl IntoView {
         "contacts": contacts, "admin_view": state == "admin",
         "badges": [],
         "results": if state == "full" {
-            serde_json::json!([{ "id": "r0", "event": "Roboko 2026", "result": "1st place", "day": "2026-11-21", "part": "Electronics" }])
+            serde_json::json!([{ "id": "r0", "event": "Roboko 2026", "result": "1st place", "day": "2026-11-21", "part": "Electronics" },
+                { "id": "r1", "event": "A 3-phase inverter for a small electric kart", "day": "2026-01-01", "work": "bachelor" }])
         } else {
             serde_json::json!([])
         },

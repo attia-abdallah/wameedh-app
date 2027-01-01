@@ -64,6 +64,9 @@ pub fn file_key(file: &str) -> String {
     format!("file:{file}")
 }
 
+/// The kinds of a member's project that have their words in each language.
+pub const WORK_KINDS: [&str; 4] = ["bachelor", "master", "club", "personal"];
+
 /// The media team's own artwork: in place of the cover and the title.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -88,6 +91,9 @@ pub struct Row {
     pub draft: bool,
     pub project: Option<String>,
     pub names: Vec<String>,
+    /// A member's project (P6.20) and its kind: one of [`WORK_KINDS`], their own words, or
+    /// nothing said. None: a result.
+    pub work: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -98,6 +104,8 @@ pub struct Home {
     /// How big a picture or a video its editor sends can be.
     pub limits: Limits,
     pub results: Vec<Row>,
+    /// The members' projects, in their order; a hidden one is a `draft`.
+    pub works: Vec<Row>,
 }
 
 /// Somebody of the team: an account, or a name from another university.
@@ -206,6 +214,8 @@ pub struct Draft {
     pub covers: Vec<Shot>,
     pub moments: Vec<Shot>,
     pub team: Vec<Mate>,
+    /// A member's project: its kind.
+    pub work: Option<String>,
 }
 
 impl Draft {
@@ -240,13 +250,17 @@ impl Draft {
             })
             .collect();
         let shots = |v: &[Shot]| v.iter().map(Shot::entry).collect::<Vec<_>>();
-        json!({
+        let mut entry = json!({
             "id": self.id, "event": self.event, "result": self.result, "day": self.day,
             "location": self.location, "strong": self.strong, "about": self.about,
             "poster": self.poster, "project": self.project, "repository": self.repository,
             "files": self.files, "parts": parts, "audience": self.audience, "publish": publish,
             "covers": shots(&self.covers), "moments": shots(&self.moments), "team": team,
-        })
+        });
+        if let Some(w) = &self.work {
+            entry["work"] = w.trim().into();
+        }
+        entry
     }
 }
 
@@ -275,6 +289,27 @@ impl Supa {
     ) -> Result<(), ErrorCode> {
         let of = json!({ "entry": draft.entry(publish) });
         self.rpc(session, "save_achievement", of).await.map(|_| ())
+    }
+
+    pub async fn show_member_work(
+        &self,
+        session: &Session,
+        id: &str,
+        shown: bool,
+    ) -> Result<(), ErrorCode> {
+        let of = json!({ "work": id, "shown": shown });
+        self.rpc(session, "show_member_work", of).await.map(|_| ())
+    }
+
+    pub async fn order_member_works(
+        &self,
+        session: &Session,
+        ids: &[String],
+    ) -> Result<(), ErrorCode> {
+        let of = json!({ "works": ids });
+        self.rpc(session, "order_member_works", of)
+            .await
+            .map(|_| ())
     }
 
     pub async fn achievement_media_choices(&self, session: &Session) -> Result<Choices, ErrorCode> {
@@ -360,6 +395,7 @@ mod tests {
             ..Draft::default()
         };
         let v = d.entry(true);
+        assert!(v.get("work").is_none());
         assert_eq!(v["parts"], json!([]));
         assert_eq!(v["team"], json!([{ "name": "Sara" }]));
         assert_eq!(v["covers"], json!([{ "item": "m" }, { "file": "f" }]));

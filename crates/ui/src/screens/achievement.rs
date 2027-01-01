@@ -109,7 +109,7 @@ fn facts(lang: Lang, p: &Page) -> Vec<(String, String)> {
     all
 }
 
-fn fact_rows(all: Vec<(String, String)>) -> impl IntoView {
+pub fn fact_rows(all: Vec<(String, String)>) -> impl IntoView {
     view! {
         <ListCard>
             {all.into_iter().map(|(k, v)| view! {
@@ -424,7 +424,7 @@ fn Whole(
 }
 
 /// Somebody of the team. In the large page their part is under the name (266:88076).
-fn mate(m: Mate, acts: Acts, under: bool) -> impl IntoView {
+pub fn mate(m: Mate, acts: Acts, under: bool) -> impl IntoView {
     move || {
         let part = m.part.clone().unwrap_or_default();
         let open = acts.person.get().zip(m.id.clone()).map(|(open, id)| {
@@ -511,7 +511,7 @@ fn Covers(
 
 /// One picture or video over everything (266:87951), with its caption and who took it.
 #[component]
-fn Moment(all: Vec<Shot>, look: Look, shots: Shots, originals: Originals) -> impl IntoView {
+pub fn Moment(all: Vec<Shot>, look: Look, shots: Shots, originals: Originals) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
     let root = NodeRef::<leptos::html::Div>::new();

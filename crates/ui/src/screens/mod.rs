@@ -112,6 +112,8 @@ pub mod meeting;
 pub mod meeting_form;
 pub mod meetings;
 pub mod member_card;
+pub mod member_work_form;
+pub mod member_works;
 pub mod messages;
 pub mod my_badges;
 pub mod my_certificates;

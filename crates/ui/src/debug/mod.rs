@@ -13,6 +13,7 @@ mod club;
 mod inactive;
 mod learning;
 mod meetings;
+mod member_works;
 mod project_space;
 mod projects;
 mod recap;
@@ -430,6 +431,11 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     // address: #achievementform-{form,formnew,formnoname,formartwork,formposter,formkind,formbig,formgoing,formstopped,formsaving,formpublished,formnotpublished,formdelete,formmedia,formasked,formchoose,formnochoice,formask,formparts,formfact,formpicture,formperson,formfind,formoffline}[-ar|-fr][-day][-phone] | P6.05 The achievement's editor | Roboko 2026 (188:31958) | lang day phone
     if let Some(state) = asked.state("#achievementform-", "form") {
         let of = crate::screens::club::ClubPage::Achievements;
+        return shown(view! { <club::ClubPreview state=state of=of /> });
+    }
+    // address: #memberworks-{list,power,empty,loading,error,offline,long,arrange,arrangeempty,arrangefailed,arrangeoffline,one,onemine,onehidden,oneteam,onelittle,onewaits,onegone,oneerror,oneoffline,form,formnew,formnoname,formsaving,formnotsaved,formdelete,formteam,formpictures,formfiles,formparts,formoffline}[-ar|-fr][-day][-phone] | P6.20, P6.21 Our members' projects | Figma's four (240:77016, 240:77796) | lang day phone
+    if let Some(state) = asked.state("#memberworks-", "list") {
+        let of = crate::screens::club::ClubPage::MemberWorks;
         return shown(view! { <club::ClubPreview state=state of=of /> });
     }
     // address: #about-{full,visitor,edits,loading,error,offline,long,down,flash,editabout}[-ar|-fr][-day][-phone] | P6.02 About Wameedh | The board of 2026 to 2027 (186:35534) | lang day phone

@@ -3,6 +3,7 @@
 
 use super::workshop_task_files::{SentNow, attach, opener, send, tidy};
 use super::{Nav, club_home, finder};
+use crate::addresses::Place;
 use crate::screens::achievement::{Achievement, Acts, Look, OpensResult, PageState};
 use crate::screens::achievement_form::{
     AchievementForm, AchievementFormPage, FormActs, Note, Sent,
@@ -10,6 +11,8 @@ use crate::screens::achievement_form::{
 use crate::screens::achievements::{Achievements, HomeState, ListActs, Present, Shots};
 use crate::screens::club::ClubPage;
 use crate::screens::media::Thumbs;
+use crate::screens::member_work_form::{MemberWorkForm, Windows};
+use crate::screens::member_works::{MemberWork, MemberWorks, WorksActs};
 use crate::screens::session_files::{Going, not_sent};
 use crate::screens::shell::TabId;
 use crate::screens::task_words::say;
@@ -42,6 +45,9 @@ pub struct Section {
     pub load: Callback<()>,
     /// The list, the result or the editor.
     pub screen: super::Screen,
+    /// How many members' projects everyone sees, and their pages (P6.20, P6.21).
+    pub works: Signal<usize>,
+    pub works_screen: super::Screen,
 }
 
 /// Small copies, or large ones, each asked for once.
@@ -106,6 +112,10 @@ pub fn start(
     let form = AchievementForm::new();
     let sent = SentNow::new();
     let presenting = RwSignal::new(false);
+    let arranging = RwSignal::new(false);
+    let works_failed = RwSignal::new(None::<String>);
+    // The editor opens once this one is read.
+    let to_write = RwSignal::new(None::<String>);
     let at = RwSignal::new(0usize);
     // Deleted here, and really once the time to undo is over.
     let gone = RwSignal::new(None::<(String, String)>);
@@ -161,6 +171,22 @@ pub fn start(
                         .then(|| crate::shared::kept::kept::<Page>(&key).map(|k| k.1))
                         .flatten(),
                 );
+                // A project's address among the results, or the other way round.
+                if let Load::Ready(p) = &new {
+                    let of = if p.row.work.is_some() {
+                        ClubPage::MemberWorks
+                    } else {
+                        ClubPage::Achievements
+                    };
+                    let now = club.get_untracked();
+                    if matches!(now, ClubPage::MemberWorks) != (of == ClubPage::MemberWorks) {
+                        club.set(of);
+                    }
+                    if to_write.get_untracked().as_ref() == Some(&id) && !failed {
+                        to_write.set(None);
+                        form.edit(p);
+                    }
+                }
                 page.set(new);
             }
         });
@@ -197,7 +223,9 @@ pub fn start(
         let hidden = gone.get().map(|g| g.0);
         match state.get() {
             Load::Ready(mut h) => {
-                h.results.retain(|r| Some(&r.id) != hidden.as_ref());
+                for list in [&mut h.results, &mut h.works] {
+                    list.retain(|r| Some(&r.id) != hidden.as_ref());
+                }
                 Load::Ready(h)
             }
             other => other,
@@ -425,6 +453,15 @@ pub fn start(
             };
             form.saving.set(None);
             match got {
+                Ok(()) if draft.work.is_some() => {
+                    // Back to the list, or to the project when it was opened from there.
+                    form.keep();
+                    form.open.set(false);
+                    if arranging.get_untracked() {
+                        one.set(None);
+                    }
+                    load.run(());
+                }
                 Ok(()) => {
                     form.keep();
                     form.there.set(true);
@@ -477,6 +514,7 @@ pub fn start(
                         Ok(()) | Err(ErrorCode::W404) => state.update(|s| {
                             if let Load::Ready(h) = s {
                                 h.results.retain(|r| r.id != id);
+                                h.works.retain(|r| r.id != id);
                             }
                         }),
                         Err(code) => not_gone.set(Some(code.as_str().into())),
@@ -540,8 +578,12 @@ pub fn start(
         }),
         share: Callback::new(move |()| {
             if let Some(id) = one.get_untracked() {
-                let copied =
-                    crate::screens::public_profile::share_path(&format!("/club/achievements/{id}"));
+                let place = if club.get_untracked() == ClubPage::MemberWorks {
+                    Place::MemberWork(id)
+                } else {
+                    Place::Achievement(id)
+                };
+                let copied = crate::screens::public_profile::share_path(&place.path());
                 look.copied.set(copied);
             }
         }),
@@ -571,6 +613,78 @@ pub fn start(
             .into_any()
         })
     });
+    // The members' projects -------------------------------------------------------------
+    // Seen here at once; what wasn't saved goes back with the next reading.
+    let change = move |f: &dyn Fn(&mut Vec<Row>)| {
+        works_failed.set(None);
+        state.update(|s| {
+            if let Load::Ready(h) = s {
+                f(&mut h.works);
+            }
+        });
+    };
+    let changed = move |got: Result<(), ErrorCode>| {
+        if let Err(code) = got {
+            works_failed.set(Some(code.as_str().into()));
+            load_list();
+        }
+    };
+    let works_acts = WorksActs {
+        back: Callback::new(move |()| club.set(ClubPage::List)),
+        open: Callback::new(move |id| one.set(Some(id))),
+        arrange: Callback::new(move |on| {
+            works_failed.set(None);
+            arranging.set(on);
+        }),
+        add: Callback::new(move |()| form.add_work()),
+        write: Callback::new(move |id: String| {
+            to_write.set(Some(id.clone()));
+            one.set(Some(id));
+        }),
+        show: Callback::new(move |(id, shown): (String, bool)| {
+            change(&|w| {
+                if let Some(r) = w.iter_mut().find(|r| r.id == id) {
+                    r.draft = !shown;
+                }
+            });
+            leptos::task::spawn_local(async move {
+                changed(match account.server() {
+                    Ok((supa, s)) => supa.show_member_work(&s, &id, shown).await,
+                    Err(code) => Err(code),
+                });
+            });
+        }),
+        order: Callback::new(move |ids: Vec<String>| {
+            change(&|w| w.sort_by_key(|r| ids.iter().position(|i| *i == r.id)));
+            leptos::task::spawn_local(async move {
+                changed(match account.server() {
+                    Ok((supa, s)) => supa.order_member_works(&s, &ids).await,
+                    Err(code) => Err(code),
+                });
+            });
+        }),
+        retry: list_acts.retry,
+    };
+    // Its editor closed: back to the list it was opened from.
+    Effect::new(move |was: Option<bool>| {
+        let open = form.open.get();
+        if was == Some(true)
+            && !open
+            && arranging.get_untracked()
+            && form.work.with_untracked(Option::is_some)
+        {
+            one.set(None);
+        }
+        open
+    });
+    Effect::new(move |_| {
+        if club.get() != ClubPage::MemberWorks {
+            arranging.set(false);
+        }
+        if one.with(Option::is_none) {
+            to_write.set(None);
+        }
+    });
     let form_acts = FormActs {
         save,
         back: Callback::new(|()| ()),
@@ -597,6 +711,7 @@ pub fn start(
             one.with(|o| u8::from(o.is_some()))
         }
     });
+    let works_note = note.clone();
     let screen = move |phone: bool| {
         let note = note.clone();
         let drawn = move || {
@@ -633,7 +748,43 @@ pub fn start(
         }
         .into_any()
     };
+    let over = Windows::new();
+    let works_screen = move |phone: bool| {
+        let note = works_note.clone();
+        (move || match what.get() {
+            2 => {
+                let changed = Signal::derive(move || form.changed() || form.is_sending());
+                let busy = Signal::derive(move || form.saving.with(Option::is_some));
+                let leaving = Leaving::page(form.open, changed, busy);
+                let words = move |k: &'static str| {
+                    Signal::derive(move || crate::i18n::t(ui.lang.get(), k, None))
+                };
+                let acts = FormActs { back: leaving.close(), ..form_acts };
+                view! {
+                    <MemberWorkForm form=form over=over phone=phone shots=shots year=today.year offline=offline acts=acts />
+                    <LeaveQuestion leaving=leaving title=words("rce-leave") stay=words("rce-stay") />
+                }
+                .into_any()
+            }
+            1 => view! {
+                <MemberWork state=page look=look shots=shots originals=originals acts=acts phone=phone offline=offline loaded_at=page_at />
+            }
+            .into_any(),
+            _ => view! {
+                <MemberWorks state=list arranging=arranging shots=shots acts=works_acts phone=phone offline=offline loaded_at=state_at failed=works_failed note=note.clone() />
+            }
+            .into_any(),
+        })
+        .into_any()
+    };
     Section {
+        works: Signal::derive(move || {
+            list.with(|s| match s {
+                Load::Ready(h) => h.works.iter().filter(|r| !r.draft).count(),
+                _ => 0,
+            })
+        }),
+        works_screen: Callback::new(works_screen),
         one,
         writing: form.open.into(),
         latest: Signal::derive(move || public.with(|r| r.first().cloned())),

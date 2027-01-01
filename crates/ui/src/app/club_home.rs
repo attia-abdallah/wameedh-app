@@ -248,6 +248,7 @@ pub fn start(
         components: components.seen,
         latest: achievements.latest,
         results: achievements.count,
+        works: achievements.works,
         cover: achievements.shots.large,
         components_open: Signal::derive(move || components.open.with(Option::is_some)),
     };
@@ -300,6 +301,7 @@ pub fn start(
             ClubPage::Guide(_) => 4,
             ClubPage::List if !pc.get() => 1,
             ClubPage::About => 5,
+            ClubPage::MemberWorks => 7,
             _ => 6,
         }
     });
@@ -339,6 +341,7 @@ pub fn start(
             .into_any(),
         5 => view! { <About state=about thumbs=thumbs acts=about_acts phone=phone offline=offline loaded_at=about_at /> }
             .into_any(),
+        7 => achievements.works_screen.run(phone),
         _ => achievements.screen.run(phone),
     }
     };

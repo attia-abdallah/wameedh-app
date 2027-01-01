@@ -141,6 +141,10 @@ pub struct AchievementForm {
     /// Being saved: to publish it, or as it is.
     pub saving: RwSignal<Option<bool>>,
     pub note: RwSignal<Option<Note>>,
+    /// A member's project (P6.21) and its kind; none: a result.
+    pub work: RwSignal<Option<String>>,
+    /// Its text, over the parts that are added.
+    pub body: RwSignal<Vec<Block>>,
     was: RwSignal<Option<Draft>>,
     keys: StoredValue<u32>,
     /// Where what is added to it lives: the section, not the button that added it.
@@ -194,6 +198,8 @@ impl AchievementForm {
             tried: off(),
             saving: RwSignal::new(None),
             note: RwSignal::new(None),
+            work: RwSignal::new(None),
+            body: RwSignal::new(Vec::new()),
             was: RwSignal::new(None),
             keys: StoredValue::new(0),
             owner: StoredValue::new(Owner::current()),
@@ -209,7 +215,7 @@ impl AchievementForm {
             .unwrap_or_default()
     }
 
-    fn piece(&self, p: Part) -> Option<(u32, Piece)> {
+    pub fn piece(&self, p: Part) -> Option<(u32, Piece)> {
         let owner = self.owner.get_value()?;
         let made = owner.with(|| match p {
             Part::Text { title, body } => Some(Piece::Text {
@@ -249,11 +255,27 @@ impl AchievementForm {
                 })
                 .collect::<Vec<_>>()
         };
-        self.covers.set(rows(&p.covers));
-        self.moments.set(rows(&p.moments));
+        let work = p.row.work.is_some();
+        self.work.set(p.row.work.clone());
+        // A project has one list of pictures, and its text before the parts that were added.
+        let (covers, moments) = if work {
+            let all = p.covers.iter().chain(&p.moments).cloned().collect();
+            (Vec::new(), all)
+        } else {
+            (p.covers.clone(), p.moments.clone())
+        };
+        self.covers.set(rows(&covers));
+        self.moments.set(rows(&moments));
+        let body = p.parts.first().and_then(|x| match x {
+            Part::Text { title, body } if work && title.is_empty() => Some(body.clone()),
+            _ => None,
+        });
+        let after = usize::from(body.is_some());
+        self.body.set(body.unwrap_or_default());
         self.parts.set(
             p.parts
                 .iter()
+                .skip(after)
                 .filter_map(|x| self.piece(x.clone()))
                 .collect(),
         );
@@ -297,6 +319,13 @@ impl AchievementForm {
         self.fill(&Page::default(), true);
     }
 
+    /// A member's project.
+    pub fn add_work(&self) {
+        let mut p = Page::default();
+        p.row.work = Some(String::new());
+        self.fill(&p, true);
+    }
+
     pub fn edit(&self, p: &Page) {
         self.fill(p, false);
     }
@@ -331,6 +360,16 @@ impl AchievementForm {
             })
         };
         self.files.files.track();
+        let work = self.work.get();
+        let (mut covers, mut moments) = (shots(self.covers), shots(self.moments));
+        let body = self.body.get();
+        let text_first = (work.is_some() && !body.is_empty()).then(|| Part::Text {
+            title: String::new(),
+            body,
+        });
+        if work.is_some() && !moments.is_empty() {
+            covers = vec![moments.remove(0)];
+        }
         Draft {
             id: self.id.get(),
             event: text(self.event),
@@ -348,23 +387,23 @@ impl AchievementForm {
             repository: whole_link(&text(self.repository)),
             files: self.files.attached(),
             parts: self.parts.with(|v| {
-                v.iter()
-                    .map(|(_, p)| match p {
-                        Piece::Text { title, body } => Part::Text {
-                            title: title.get(),
-                            body: body.get(),
-                        },
-                        Piece::Fact { label, value } => Part::Fact {
-                            label: label.get(),
-                            value: value.get(),
-                        },
-                    })
-                    .collect()
+                let added = v.iter().map(|(_, p)| match p {
+                    Piece::Text { title, body } => Part::Text {
+                        title: title.get(),
+                        body: body.get(),
+                    },
+                    Piece::Fact { label, value } => Part::Fact {
+                        label: label.get(),
+                        value: value.get(),
+                    },
+                });
+                text_first.into_iter().chain(added).collect()
             }),
             audience: self.audience.rule.get(),
-            covers: shots(self.covers),
-            moments: shots(self.moments),
+            covers,
+            moments,
             team: self.team.get(),
+            work,
         }
     }
 
@@ -426,7 +465,8 @@ impl AchievementForm {
         self.choose_open.set(true);
     }
 
-    fn join(&self, m: Mate) {
+    /// Puts somebody in the team; whether they are new there.
+    pub fn put_in(&self, m: Mate) -> bool {
         self.finder.words.set(String::new());
         let there = self.team.with_untracked(|v| {
             v.iter()
@@ -434,6 +474,12 @@ impl AchievementForm {
         });
         if !there {
             self.team.update(|v| v.push(m));
+        }
+        !there
+    }
+
+    fn join(&self, m: Mate) {
+        if self.put_in(m) {
             // What they did is asked at once.
             self.mate.set(Some(self.team.with_untracked(Vec::len) - 1));
         }
@@ -457,7 +503,7 @@ pub struct FormActs {
 }
 
 /// The first file chosen in an input, which can be chosen again after.
-fn chosen(input: NodeRef<html::Input>) -> Vec<web_sys::File> {
+pub fn chosen(input: NodeRef<html::Input>) -> Vec<web_sys::File> {
     let Some(i) = input.get_untracked() else {
         return Vec::new();
     };
@@ -469,7 +515,7 @@ fn chosen(input: NodeRef<html::Input>) -> Vec<web_sys::File> {
     all
 }
 
-const PARTS: [(&str, &str, Icon); 7] = [
+pub const PARTS: [(&str, &str, Icon); 7] = [
     ("text", "ach-part-text", Icon::Text),
     ("fact", "ach-part-fact", Icon::At),
     ("link", "ach-part-link", Icon::Link),
@@ -479,7 +525,7 @@ const PARTS: [(&str, &str, Icon); 7] = [
     ("video", "ach-part-video", Icon::Video),
 ];
 
-fn part_mark(kind: &str) -> Icon {
+pub fn part_mark(kind: &str) -> Icon {
     PARTS
         .iter()
         .find(|p| p.0 == kind)
@@ -487,7 +533,7 @@ fn part_mark(kind: &str) -> Icon {
 }
 
 /// "Video, 0:48" or "Picture".
-fn kind_line(lang: Lang, s: &Shot) -> String {
+pub fn kind_line(lang: Lang, s: &Shot) -> String {
     match (s.is_video(), s.seconds) {
         (true, Some(n)) => say(lang, "ach-video-long", [("length", length(n))]),
         (true, None) => t(lang, "ach-a-video", None),
@@ -495,7 +541,7 @@ fn kind_line(lang: Lang, s: &Shot) -> String {
     }
 }
 
-fn focus(root: NodeRef<html::Div>, what: &'static str, after: u64) {
+pub fn focus(root: NodeRef<html::Div>, what: &'static str, after: u64) {
     set_timeout(
         move || {
             if let Some(el) = root
@@ -772,7 +818,7 @@ fn mb(n: u64) -> String {
 
 /// The parts added to the result: a text, or a name with its value (268:88982).
 #[component]
-fn ResultParts(form: AchievementForm) -> impl IntoView {
+pub fn ResultParts(form: AchievementForm) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
     let one = move |(key, p): (u32, Piece)| {
@@ -1174,7 +1220,7 @@ fn MediaPart(form: AchievementForm, shots: Shots, phone: bool, acts: FormActs) -
 
 /// A picture of it: its caption, or out of the result. Media keeps its own.
 #[component]
-fn ShotSheet(form: AchievementForm, shots: Shots) -> impl IntoView {
+pub fn ShotSheet(form: AchievementForm, shots: Shots) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
     let open = RwSignal::new(false);
@@ -1235,7 +1281,12 @@ fn ShotSheet(form: AchievementForm, shots: Shots) -> impl IntoView {
 
 /// Media's albums and what is in them (268:88542): one press picks, another puts it back.
 #[component]
-fn MediaChooser(form: AchievementForm, shots: Shots, phone: bool, acts: FormActs) -> impl IntoView {
+pub fn MediaChooser(
+    form: AchievementForm,
+    shots: Shots,
+    phone: bool,
+    acts: FormActs,
+) -> impl IntoView {
     const MORE: usize = 60;
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));

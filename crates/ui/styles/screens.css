@@ -4271,3 +4271,29 @@ button.clip-shown { cursor: pointer; }
 .rt-clip-shown { position: relative; display: block; inline-size: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius-chip); background: var(--raised); }
 .rt-clip-shown img { block-size: 100%; object-fit: cover; }
 .rt-clip-mark { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink); }
+
+/* P6.20 Our members' projects (240:77017, PC 240:77317), P6.21 its editor (240:77807, 240:77886). */
+.mwk-list { display: flex; flex-direction: column; gap: var(--space-20); margin: 0; padding: 0; list-style: none; }
+.mwk-card { display: flex; flex-direction: column; gap: var(--space-8); inline-size: 100%; padding: 0; border: 0; background: none; color: var(--ink); font-family: inherit; text-align: start; cursor: pointer; }
+.mwk-card:focus-visible, .pq-plain .pq-text:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-chip); }
+.mwk-card .t-caption { color: var(--muted); }
+.mwk-name { overflow-wrap: anywhere; }
+.mwk-cover { display: block; box-sizing: border-box; inline-size: 100%; aspect-ratio: 2 / 1; border-radius: var(--radius-chip); overflow: hidden; }
+.mwk-one .ach-tile.mwk-cover { aspect-ratio: 361 / 200; }
+.mwk-wait { display: flex; flex-direction: column; gap: var(--space-8); }
+.mwk-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mwk-tiles .ach-tile { aspect-ratio: 116 / 80; }
+.mwk-one h1 { overflow-wrap: anywhere; }
+.mwk-one .ach-part .rt-read { color: var(--ink); }
+.mwk-small { flex: none; inline-size: 56px; block-size: 40px; border-radius: 4px; overflow: hidden; background: var(--surface); }
+.mwk-add { display: flex; }
+.mwk-more { display: flex; flex-direction: column; align-items: flex-start; }
+.pq-rows.pq-plain { gap: 0; }
+.pq-plain > .pq-row { padding: var(--space-12) 0; border: 0; border-radius: 0; background: none; box-shadow: inset 0 -1px 0 var(--hairline); }
+.pq-plain > .pq-row:last-child { box-shadow: none; }
+.pq-plain > .pq-row.pq-row-lifted { background: var(--raised); border-radius: var(--radius-control); box-shadow: none; }
+.pq-plain > .pq-slot { padding-inline: 104px 64px; }
+.pq-plain .pq-label { font-weight: 500; }
+@container (min-width: 620px) {
+  .mwk-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-24) var(--space-20); }
+}

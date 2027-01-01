@@ -1240,6 +1240,8 @@ pub struct PersonResult {
     /// YYYY-MM-DD.
     pub day: Option<String>,
     pub part: Option<String>,
+    /// It is a project of theirs, and its kind (P6.20).
+    pub work: Option<String>,
 }
 
 /// P0.45: what everyone signed in sees of someone.

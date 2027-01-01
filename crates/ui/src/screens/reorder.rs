@@ -39,9 +39,15 @@ pub fn ReorderList(
     /// The steps of something (P8.11): numbered, small, the one with this key picked.
     #[prop(optional)]
     picked: Option<Signal<String>>,
+    /// What stands before row `i`'s words, its picture (P6.21): lines between the rows, no
+    /// boxes. Alt and an arrow move the row too.
+    #[prop(optional)]
+    lead: Option<Callback<usize, AnyView>>,
 ) -> impl IntoView {
     let table = cells.is_some();
     let steps = picked.is_some();
+    let plain = lead.is_some();
+    let count = rows.len();
     let cells = cells.unwrap_or_default();
     // The row being dragged and the gap it would land in (0 is before the first row).
     let dragging = RwSignal::new(None::<usize>);
@@ -189,10 +195,21 @@ pub fn ReorderList(
                         if dragging.get_untracked().is_some() || pending.get_value().is_some() { ev.prevent_default(); }
                     }>
                     <span class="pq-handle" aria-hidden="true">
-                        <IconView icon=if steps || joined && !table { Icon::Drag } else { Icon::Menu } size=20 />
+                        <IconView icon=if steps || plain || joined && !table { Icon::Drag } else { Icon::Menu } size=20 />
                     </span>
                     {steps.then(|| view! { <span class="pq-n t-body" aria-hidden="true">{i + 1}</span> })}
-                    <button type="button" class="pq-text" aria-current=move || current.get().then_some("true") on:click={
+                    {lead.map(|l| l.run(i))}
+                    <button type="button" class="pq-text" aria-keyshortcuts=plain.then_some("Alt+ArrowUp Alt+ArrowDown")
+                        on:keydown=move |ev| if plain && ev.alt_key() {
+                            let to = match ev.key().as_str() {
+                                "ArrowUp" if i > 0 => i - 1,
+                                "ArrowDown" if i + 1 < count => i + 2,
+                                _ => return,
+                            };
+                            ev.prevent_default();
+                            on_move.run((i, to));
+                        }
+                        aria-current=move || current.get().then_some("true") on:click={
                         let k = row.key.clone();
                         move |_| {
                             if just_dragged.get_value() {
@@ -214,7 +231,7 @@ pub fn ReorderList(
         })
         .collect_view();
     view! {
-        <div class="pq-rows" class:pq-joined=joined || table class:pq-table=table class:pq-steps=steps>
+        <div class="pq-rows" class:pq-joined=joined || table class:pq-table=table class:pq-steps=steps class:pq-plain=plain>
             {move || slot().and_then(|(st, from)| {
                 let (label, caption) = texts.get(from)?.clone();
                 Some(view! {

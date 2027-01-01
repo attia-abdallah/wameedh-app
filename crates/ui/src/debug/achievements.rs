@@ -22,11 +22,11 @@ use crate::screens::task_words::say;
 use crate::screens::video::Originals;
 use crate::shared::load::Load;
 
-fn nothing<T: 'static>() -> Callback<T> {
+pub fn nothing<T: 'static>() -> Callback<T> {
     Callback::new(|_| ())
 }
 
-fn picture(n: &str) -> Shot {
+pub fn picture(n: &str) -> Shot {
     Shot {
         item: Some(n.into()),
         kind: "picture".into(),
@@ -35,7 +35,7 @@ fn picture(n: &str) -> Shot {
     }
 }
 
-fn film(n: &str) -> Shot {
+pub fn film(n: &str) -> Shot {
     Shot {
         kind: "video".into(),
         seconds: Some(48),
@@ -269,7 +269,7 @@ fn poster() -> Poster {
     }
 }
 
-fn shots() -> Shots {
+pub fn shots() -> Shots {
     let of = || {
         let t = debug_thumbs();
         // The poster, and a picture sent here.

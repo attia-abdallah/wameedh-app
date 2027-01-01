@@ -21,6 +21,8 @@ pub enum ClubPage {
     About,
     /// The results, or the one that is open: the achievements' section has it.
     Achievements,
+    /// Our members' projects, or the one that is open: the same section.
+    MemberWorks,
     /// The first-year guide, or one of its parts.
     Guide(Option<&'static str>),
 }
@@ -37,6 +39,8 @@ pub struct ClubRows {
     /// The latest result everyone sees, how many there are, and its picture.
     pub latest: Signal<Option<Row>>,
     pub results: Signal<usize>,
+    /// How many members' projects.
+    pub works: Signal<usize>,
     pub cover: Thumbs,
 }
 
@@ -77,6 +81,14 @@ pub fn Club(
             n => view! { <ListRow title=title caption=n.to_string() selected=on end=RowEnd::Chevron on_click=go /> }.into_any(),
         }
     };
+    let works = move || {
+        let (title, on) = (tr("mwk-title"), on(|p| p == ClubPage::MemberWorks));
+        let go = to(ClubPage::MemberWorks);
+        match rows.works.get() {
+            0 => view! { <ListRow title=title selected=on end=RowEnd::Chevron on_click=go /> }.into_any(),
+            n => view! { <ListRow title=title caption=n.to_string() selected=on end=RowEnd::Chevron on_click=go /> }.into_any(),
+        }
+    };
     // The latest result stands over the list (186:34159, 186:34655).
     let latest = move || {
         rows.latest.get().map(|r| {
@@ -104,6 +116,7 @@ pub fn Club(
                         end=RowEnd::Chevron on_click=acts.components />
                 })}
                 {results}
+                {works}
                 <ListRow title=tr("alumni-name") end=RowEnd::Chevron on_click=acts.alumni />
                 <ListRow title=tr("clb-about") selected=on(|p| p == ClubPage::About) end=RowEnd::Chevron on_click=to(ClubPage::About) />
                 <ListRow title=tr("clb-guide") selected=on(|p| matches!(p, ClubPage::Guide(_))) end=RowEnd::Chevron on_click=to(ClubPage::Guide(None)) />

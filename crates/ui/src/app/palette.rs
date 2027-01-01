@@ -79,6 +79,12 @@ pub fn start(nav: Nav, all: Sections) -> Section {
             },
             crate::controls::PaletteItem {
                 icon: crate::icons::Icon::Club,
+                title: crate::i18n::t(ui.lang.get(), "mwk-title", None),
+                meta: None,
+                run: Callback::new(move |_| to_club(ClubPage::MemberWorks)),
+            },
+            crate::controls::PaletteItem {
+                icon: crate::icons::Icon::Club,
                 title: crate::i18n::t(ui.lang.get(), "clb-about", None),
                 meta: None,
                 run: Callback::new(move |_| to_club(ClubPage::About)),

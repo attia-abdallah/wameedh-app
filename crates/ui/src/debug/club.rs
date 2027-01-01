@@ -231,6 +231,7 @@ pub fn ClubPreview(state: String, of: ClubPage) -> impl IntoView {
                     .into_any()
             }
             ClubPage::List | ClubPage::Achievements => super::achievements::beside(state, phone),
+            ClubPage::MemberWorks => super::member_works::beside(state, phone),
             _ => {
                 let acts = AboutActs {
                     back: nothing(),
@@ -256,6 +257,7 @@ pub fn ClubPreview(state: String, of: ClubPage) -> impl IntoView {
         components_open: Signal::stored(false),
         latest: Signal::stored(results.first().cloned()),
         results: Signal::stored(results.len()),
+        works: Signal::stored(3),
         cover: crate::screens::media::debug_thumbs(),
     };
     let acts = ClubActs {

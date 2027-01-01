@@ -320,6 +320,11 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                 .one
                                 .get()
                                 .map_or(Place::Achievements, Place::Achievement),
+                            ClubPage::MemberWorks => all
+                                .achievements
+                                .one
+                                .get()
+                                .map_or(Place::MemberWorks, Place::MemberWork),
                             ClubPage::Guide(p) => Place::Guide(p),
                         },
                     },
@@ -442,6 +447,8 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
             | Place::About
             | Place::Achievements
             | Place::Achievement(_)
+            | Place::MemberWorks
+            | Place::MemberWork(_)
             | Place::Guide(_)
             | Place::Alumni => "club",
             Place::Project(_)
@@ -599,9 +606,12 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                     Place::Achievements | Place::Achievement(_) => {
                                         ClubPage::Achievements
                                     }
+                                    Place::MemberWorks | Place::MemberWork(_) => {
+                                        ClubPage::MemberWorks
+                                    }
                                     _ => ClubPage::List,
                                 });
-                                if let Place::Achievement(id) = &place {
+                                if let Place::Achievement(id) | Place::MemberWork(id) = &place {
                                     all.achievements.one.set(Some(id.clone()));
                                 }
                                 all.logistics.components.open.set(match &place {
