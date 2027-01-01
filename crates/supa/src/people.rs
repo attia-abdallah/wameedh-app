@@ -1230,6 +1230,18 @@ pub struct PastSave {
     pub titles: Vec<String>,
 }
 
+/// One of the club's results somebody was part of, and what they did.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
+#[serde(default)]
+pub struct PersonResult {
+    pub id: String,
+    pub event: String,
+    pub result: Option<String>,
+    /// YYYY-MM-DD.
+    pub day: Option<String>,
+    pub part: Option<String>,
+}
+
 /// P0.45: what everyone signed in sees of someone.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
 pub struct PublicProfile {
@@ -1260,6 +1272,9 @@ pub struct PublicProfile {
     /// Oldest first (P8.01).
     #[serde(default)]
     pub badges: Vec<crate::badges::Had>,
+    /// The club's results they were part of, the latest first (P6.04).
+    #[serde(default)]
+    pub results: Vec<PersonResult>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]

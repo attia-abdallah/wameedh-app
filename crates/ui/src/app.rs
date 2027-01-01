@@ -382,6 +382,7 @@ pub fn AppShell(
         people.catalogue,
         tasks.open_one,
         club_page,
+        club.profile_open,
     );
     let club_home = club_home::start(
         nav,

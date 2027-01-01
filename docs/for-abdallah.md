@@ -428,7 +428,27 @@ Not like the drawing, tell me if you mind: a batch is the year of the student ID
 68. The mentor you chose sees the requests of their own project only, and answers them.
 69. Lend something in Logistics: type the project's name. It is lent to the project.
 70. Signed out: the projects that "Anyone" may see are there, and **Ask to join** says to log in.
-**My choices:** see the four questions about projects in part 3. **Not yet:** the project's own space with its tasks (the next part), "Next: …" on Your project, the repository on GitHub (step 9 of part 0), Opportunities.
+**My choices:** see the four questions about projects in part 3. **Not yet:** the repository on GitHub (step 9 of part 0), Opportunities.
+
+**24. The project space: a project's own page for its team** (phase 6, the second part)
+71. On a project, you are its mentor: open it, **Open the project space**. It has Tasks, Team and About. From Me, **Your project** leads there too.
+72. **New task**: a title, for everyone or for some of the team, instructions, files, a last day if there is one. They get a note.
+73. From a mate's account: open the task, add a file, a photo or a link, a note, **Hand in**. One hand-in counts for everyone the task is for.
+74. Back as the mentor: **Hand-ins to check** opens the oldest one. **Validate**, or **Reopen**, with a word for them if you want. They get a note either way.
+75. **Team**, press somebody: what they do on the project, their profile, **Take off the team** (asks first). **Add someone** puts a person in without a request.
+76. From a mate's account: **About**, **Leave the project**. What they handed in stays, and the mentor gets a note.
+77. In the Projects tab, "Your project" says what is next: "Next: wire the soil sensor, by Sun 13 Dec".
+**My choices:** a word is optional when you reopen a task (Figma has no text there); the repository's row shows only once GitHub is linked.
+
+**25. Club, About Wameedh and the first-year guide** (phase 6, the third part)
+78. Open **Club**. It is a list now: Past boards, Meetings, Components, Alumni, About Wameedh, First-year guide. On a PC the page you choose opens beside the list.
+79. **About Wameedh**: press the bulb. It flashes and the app goes from Night to Frostlight, or back. The board under it comes from the titles; press a name to open the profile.
+80. **Edit**, at the top: change the text, add up to 12 pictures from Media, take one out. Everyone sees them, visitors too. Empty the text and save: the app's own text comes back.
+81. **First-year guide**: open each of the four parts. **Edit** on "When to join": in the text, press the video tool and paste a YouTube or Google Drive link. It plays in the page.
+82. "Wameedh, in videos" has nothing yet, so visitors and members don't see that part. You do, with "No video yet". Add one: the part appears for everyone.
+83. Change the app to French or Arabic and open both pages: each language has its own text. What you write in one language shows in the others only where they have nothing.
+84. Signed out: Club shows what visitors may see, without Meetings and Past boards.
+**My choices:** who can edit is a power of its own, "Club pages"; the lines under the four parts stay the app's; a video shows its name but not how long it is (YouTube and Drive don't tell).
 
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.

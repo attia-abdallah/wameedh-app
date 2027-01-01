@@ -278,6 +278,37 @@ pub fn PublicProfileScreen(
         })
     };
 
+    // P6.04: the results they were part of; a press opens one in Club.
+    let opens = use_context::<crate::screens::achievement::OpensResult>();
+    let results = move |p: &PublicProfile, lang: Lang| {
+        (!p.results.is_empty()).then(|| {
+            let rows = p
+                .results
+                .iter()
+                .map(|r| {
+                    let id = r.id.clone();
+                    let go = Callback::new(move |()| {
+                        if let Some(o) = opens {
+                            o.0.run(id.clone());
+                        }
+                    });
+                    let title =
+                        crate::screens::achievement::said(lang, &r.event, r.result.as_deref());
+                    match r.part.clone() {
+                        Some(part) => view! { <ListRow title=title caption=part end=RowEnd::Chevron on_click=go /> }.into_any(),
+                        None => view! { <ListRow title=title end=RowEnd::Chevron on_click=go /> }.into_any(),
+                    }
+                })
+                .collect_view();
+            view! {
+                <section class="pp-block">
+                    <SectionHeader title=tr("ach-title") />
+                    <ListCard>{rows}</ListCard>
+                </section>
+            }
+        })
+    };
+
     let body = move || {
         let lang = ui.lang.get();
         match state.get() {
@@ -312,6 +343,7 @@ pub fn PublicProfileScreen(
                             {top(&p, lang)}
                             {stars(&p, lang)}
                             {badges(&p)}
+                            {results(&p, lang)}
                             {contact(&p)}
                             {about(&p, lang)}
                         </div>
@@ -325,8 +357,7 @@ pub fn PublicProfileScreen(
                                 {contact(&p)}
                                 {about(&p, lang)}
                             </div>
-                            // Stars; projects and achievements join with phase 6.
-                            <div class="pp-column">{stars(&p, lang)}{badges(&p)}</div>
+                            <div class="pp-column">{stars(&p, lang)}{badges(&p)}{results(&p, lang)}</div>
                         </div>
                     }
                     .into_any()
@@ -439,6 +470,11 @@ pub fn PublicProfilePreview(state: String) -> impl IntoView {
         "titles": titles.iter().map(|(n, b)| serde_json::json!({ "name": n, "builtin": b })).collect::<Vec<_>>(),
         "contacts": contacts, "admin_view": state == "admin",
         "badges": [],
+        "results": if state == "full" {
+            serde_json::json!([{ "id": "r0", "event": "Roboko 2026", "result": "1st place", "day": "2026-11-21", "part": "Electronics" }])
+        } else {
+            serde_json::json!([])
+        },
         "answers": if state == "about" { serde_json::json!([
             { "key": "likes", "kind": "multi_choice", "label": { "en": "What do you want to learn?", "fr": "Que veux-tu apprendre ?", "ar": "ماذا تريد أن تتعلم؟" },
               "options": [{ "value": "pcb", "en": "PCB design", "fr": "Conception de PCB", "ar": "تصميم الدارات المطبوعة" },

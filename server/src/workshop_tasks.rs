@@ -18,8 +18,12 @@ use crate::{
     query_param, signed_in, stream_response,
 };
 
-/// Whose they are: a workshop's tasks, a project's, or an achievement. The database's functions have the same
-/// arguments for both, but for the name of what the task belongs to.
+const WORKSHOP_PURPOSE: &str = "workshop_task_file";
+const PROJECT_PURPOSE: &str = "project_task_file";
+const ACHIEVEMENT_PURPOSE: &str = "achievement_file";
+
+/// Whose they are: a workshop's tasks, a project's, or an achievement. The database's functions
+/// have the same arguments for all, but for the name of what the file belongs to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
     Workshop,
@@ -49,9 +53,9 @@ impl Kind {
     /// What its files are for: also the address that opens one.
     pub fn purpose(self) -> &'static str {
         match self {
-            Self::Workshop => "workshop_task_file",
-            Self::Project => "project_task_file",
-            Self::Achievement => "achievement_file",
+            Self::Workshop => WORKSHOP_PURPOSE,
+            Self::Project => PROJECT_PURPOSE,
+            Self::Achievement => ACHIEVEMENT_PURPOSE,
         }
     }
 

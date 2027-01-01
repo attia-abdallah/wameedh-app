@@ -3,7 +3,7 @@
 
 use super::workshop_task_files::{SentNow, attach, opener, send, tidy};
 use super::{Nav, club_home, finder};
-use crate::screens::achievement::{Achievement, Acts, Look, PageState};
+use crate::screens::achievement::{Achievement, Acts, Look, OpensResult, PageState};
 use crate::screens::achievement_form::{
     AchievementForm, AchievementFormPage, FormActs, Note, Sent,
 };
@@ -11,6 +11,7 @@ use crate::screens::achievements::{Achievements, HomeState, ListActs, Present, S
 use crate::screens::club::ClubPage;
 use crate::screens::media::Thumbs;
 use crate::screens::session_files::{Going, not_sent};
+use crate::screens::shell::TabId;
 use crate::screens::task_words::say;
 use crate::screens::video::Originals;
 use crate::shared::leaving::{LeaveQuestion, Leaving};
@@ -87,6 +88,7 @@ pub fn start(
     task: Callback<String>,
     // What Club shows.
     club: RwSignal<ClubPage>,
+    profile_open: RwSignal<Option<String>>,
 ) -> Section {
     let Nav {
         account,
@@ -579,6 +581,15 @@ pub fn start(
         ask,
         delete,
     };
+    provide_context(OpensResult(Callback::new(move |id: String| {
+        nav.route.set(super::Route::Tabs);
+        nav.pc_section.set("club");
+        nav.phone_tool.set(None);
+        nav.tab.set(TabId::Club);
+        profile_open.set(None);
+        club.set(ClubPage::Achievements);
+        one.set(Some(id));
+    })));
     let what = Memo::new(move |_| {
         if form.open.get() {
             2

@@ -25,6 +25,10 @@ use crate::shared::load::Load;
 
 pub type PageState = Load<Page>;
 
+/// Opens a result in Club, from any page.
+#[derive(Clone, Copy)]
+pub struct OpensResult(pub Callback<String>);
+
 /// The moments that show before "All 24": two rows or so.
 const FEW: usize = 6;
 const FEW_PC: usize = 8;
