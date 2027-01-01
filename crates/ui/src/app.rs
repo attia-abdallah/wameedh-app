@@ -18,6 +18,7 @@ mod certificates;
 mod check_setup;
 mod checks;
 mod club;
+mod club_home;
 mod coming;
 mod confirming;
 mod contacts;
@@ -105,6 +106,7 @@ struct Sections {
     managed: managed::Section,
     results: results::Section,
     groups: groups::Section,
+    club_home: club_home::Section,
     certificates: certificates::Section,
     certificate_one: certificate_one::Section,
     all_certificates: all_certificates::Section,
@@ -371,6 +373,7 @@ pub fn AppShell(
     let my_certificates = my_certificates::start(nav);
     let person = person::start(nav, people);
     over::start(nav, people, club, person);
+    let club_home = club_home::start(nav, club, logistics.components, meetings);
     let projects = projects::start(nav, workshops.wh_today, people.catalogue, task_editor);
     let ticket_rules = ticket_rules::start(nav);
     let inactive = inactive::start(nav, person);
@@ -418,6 +421,7 @@ pub fn AppShell(
         workshops,
         people,
         club,
+        club_home,
         contacts,
         papers,
         timetables,
@@ -634,6 +638,8 @@ pub fn AppShell(
                     fallback=move || view! { <div class="edit-phone">{media.mu_screen.run(true)}</div> }>
                 <Show when=move || !(logistics.components.open.with(Option::is_some) && nav.tab.get() == TabId::Club)
                     fallback=move || view! { <div class="edit-phone">{logistics.components.screen.run(true)}</div> }>
+                <Show when=move || !(club_home.paged.get() && nav.tab.get() == TabId::Club)
+                    fallback=move || view! { <div class="edit-phone">{club_home.screen.run(true)}</div> }>
                 <Show when=move || !(projects.paged.get() && nav.tab.get() == TabId::Projects)
                     fallback=move || view! { <div class="edit-phone">{projects.screen.run(true)}</div> }>
                 <Show when=move || !(logistics.full.get() && nav.tab.get() == TabId::Manage && nav.phone_tool.get() == Some(Tool::Logistics))
@@ -647,10 +653,11 @@ pub fn AppShell(
                             </Show>
                         </div> }>
                         <PhoneShell who=nav.who selected=nav.tab
-                            bare=Signal::derive(move || matches!(nav.tab.get(), TabId::Me | TabId::Projects) || nav.phone_tool.get().is_some())
+                            bare=Signal::derive(move || matches!(nav.tab.get(), TabId::Me | TabId::Projects | TabId::Club) || nav.phone_tool.get().is_some())
                             inbox=nav.inbox offline=false on_inbox=nav.to_inbox on_search=workshops.open_search>
                             <Show when=move || nav.tab.get() == TabId::Workshops>{workshops.workshops_home.run(true)}</Show>
                             <Show when=move || nav.tab.get() == TabId::Projects && !projects.paged.get()>{projects.screen.run(true)}</Show>
+                            <Show when=move || nav.tab.get() == TabId::Club && !club_home.paged.get()>{club_home.screen.run(true)}</Show>
                             <Show when=move || nav.tab.get() == TabId::Me>{account_pages.me.run(true)}</Show>
                             <Show when=move || nav.tab.get() == TabId::Manage && nav.phone_tool.get().is_none()>
                                 {manage.manage_screen.run(())}
@@ -706,6 +713,7 @@ pub fn AppShell(
                 </Show>
                 </Show>
                 </Show>
+                </Show>
                     </Show>
                     </Show>
                     </Show>
@@ -752,11 +760,8 @@ pub fn AppShell(
                         <Show when=move || nav.pc_section.get() == "people" && powers.powers_open.get()>
                             {powers.powers_screen.run(false)}
                         </Show>
-                        <Show when=move || nav.pc_section.get() == "club" && logistics.components.open.with(Option::is_some) && !club.profile_paged.get()>
-                            {logistics.components.screen.run(false)}
-                        </Show>
-                        <Show when=move || nav.pc_section.get() == "club" && club.boards_open.get() && !club.profile_paged.get()>
-                            {club.boards_screen.run(false)}
+                        <Show when=move || nav.pc_section.get() == "club" && !club.profile_paged.get()>
+                            {club_home.screen.run(false)}
                         </Show>
                         <Show when=move || nav.pc_section.get() == "club" && club.profile_paged.get()>
                             {club.profile_screen.run(false)}

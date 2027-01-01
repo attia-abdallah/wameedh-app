@@ -4026,3 +4026,66 @@ button.bdg-tile { cursor: pointer; }
 .pj-request > h2 { color: var(--ink); overflow-wrap: anywhere; }
 .pj-answers { display: flex; flex-wrap: wrap; gap: var(--space-4); }
 .pj-why { color: var(--ink); overflow-wrap: anywhere; }
+
+/* P6.01 Club, P6.02 About Wameedh (186:35535, PC 186:35977), P6.17 the first-year guide
+   (239:77908, PC 239:78561). The bulb is the app's light switch: 42 by 64, 72 high on PC. */
+.cb-nav { display: flex; align-items: center; justify-content: space-between; gap: var(--space-8); min-block-size: 48px; }
+.cb-nav > .icon-btn { margin-inline-start: -14px; }
+.cb-nav-phone { margin-block-start: calc(-1 * var(--space-4)); }
+.pj-pc .pj-page.cb-pane, .cb-pane { box-sizing: border-box; max-inline-size: 800px; padding: var(--space-32) var(--space-40) var(--space-40); }
+.pj-pc .pj-page.cb-form { max-inline-size: 700px; }
+.ab-top { display: flex; align-items: center; gap: var(--space-16); }
+.ab-top .lockup { inline-size: auto; block-size: 28px; }
+.ab-edit { margin-inline-start: auto; }
+.ab-bulb { position: relative; flex: none; inline-size: 42px; block-size: 64px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.ab-bulb:focus-visible { outline: 2px solid var(--accent); outline-offset: var(--space-4); border-radius: var(--radius-control); }
+.ab-bulb:not(.flash) .mark-lit, .ab-bulb:not(.flash) .spark { opacity: 0; }
+.ab-bulb:active .mark-base, .ab-down .mark-base { color: var(--muted); }
+.cb-pane .ab-bulb { inline-size: 47.3px; block-size: 72px; }
+.cb-pane .ab-top .lockup { block-size: 32px; }
+.ab .rt-read { color: var(--copy); }
+.ab-wall { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin: 0; padding: 0; list-style: none; }
+.cb-pane .ab-wall { gap: var(--space-8); }
+.ab-picture { display: block; block-size: 96px; border-radius: 4px; overflow: hidden; background: var(--surface); }
+.cb-pane .ab-picture { block-size: auto; aspect-ratio: 1; }
+.ab-picture img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.ab-two, .ab-left, .ab-right, .ab-waits { display: flex; flex-direction: column; gap: var(--space-16); min-inline-size: 0; }
+.ab-head { padding-block: var(--space-24) var(--space-8); color: var(--ink); }
+a.row { text-decoration: none; }
+.ab-line { block-size: 14px; }
+.ab-short { inline-size: 60%; }
+.ab-pictures { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); color: var(--ink); }
+.ab-pictures .ab-wall { inline-size: 100%; }
+.ab-chosen { position: relative; }
+.ab-chosen .icon-btn { position: absolute; inset-block-start: 0; inset-inline-end: 0; background: var(--page); border-radius: var(--radius-control); }
+.gd-head { display: flex; align-items: flex-start; gap: var(--space-8); }
+.gd-head h1 { flex: 1; min-inline-size: 0; }
+.gd .rt-read { color: var(--copy); }
+.gd .rt-read b, .gd .rt-read strong { color: var(--ink); }
+.gd .rt-read > * + * { margin-block-start: var(--space-16); }
+.gd-part, .gd-parts { display: flex; flex-direction: column; gap: var(--space-16); min-inline-size: 0; }
+.gd-parts { gap: var(--space-12); }
+@container (min-width: 700px) {
+  .cb-pane .ab-two { flex-direction: row; align-items: flex-start; gap: var(--space-40); }
+  .cb-pane .ab-left { flex: 1; max-inline-size: 380px; }
+  .cb-pane .ab-right { flex: none; inline-size: 300px; }
+  .cb-pane .ab-right > .ab-head:first-child { padding-block-start: var(--space-24); }
+  .gd-pc { flex-direction: row; align-items: flex-start; }
+  .gd-pc .gd-parts { flex: none; inline-size: 280px; }
+  .gd-pc .gd-part { flex: 1; max-inline-size: 420px; }
+}
+.pj-content { container-type: inline-size; }
+.gd-pc { display: flex; gap: var(--space-32); }
+@container (max-width: 699px) { .gd-pc { flex-direction: column; align-items: stretch; } }
+
+/* A video from YouTube or Drive in a text (239:78016): its picture, then its player. */
+.clip { display: flex; flex-direction: column; gap: var(--space-8); margin: 0; }
+.clip-shown { position: relative; display: block; inline-size: 100%; aspect-ratio: 16 / 9; padding: 0; border: 0; border-radius: var(--radius-chip); overflow: hidden; background: var(--surface); }
+button.clip-shown { cursor: pointer; }
+.clip-shown img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+.clip-shown:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.clip-play { position: absolute; inset: 0; margin: auto; display: grid; place-items: center; inline-size: 48px; block-size: 48px; border-radius: 50%; background: var(--page); color: var(--ink); }
+.clip figcaption { color: var(--ink); overflow-wrap: anywhere; }
+.rt-clip-shown { position: relative; display: block; inline-size: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius-chip); background: var(--raised); }
+.rt-clip-shown img { block-size: 100%; object-fit: cover; }
+.rt-clip-mark { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ink); }

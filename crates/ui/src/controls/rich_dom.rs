@@ -3,7 +3,7 @@
 //! what a block can say is read back, so nothing typed or pasted becomes markup.
 
 use leptos::prelude::*;
-use wameedh_supa::text::{Block, Piece};
+use wameedh_supa::text::{Block, Piece, Site};
 use wasm_bindgen::JsCast;
 use web_sys::{Element, HtmlElement, Node};
 
@@ -127,6 +127,13 @@ pub fn read_code(pre: &Node) -> String {
 }
 
 fn read_figure(el: &Element) -> Option<Block> {
+    if let Some(at) = el.get_attribute("data-at") {
+        return Some(Block::Clip {
+            at: Site::of(&at)?,
+            id: el.get_attribute("data-id")?,
+            name: el.get_attribute("data-name").filter(|n| !n.is_empty()),
+        });
+    }
     let file = el.get_attribute("data-file")?;
     let name = el.get_attribute("data-name").filter(|n| !n.is_empty());
     Some(if el.get_attribute("data-k").as_deref() == Some("video") {
@@ -339,6 +346,31 @@ pub fn figure(video: bool, file: Option<&str>, name: &str, gif: bool) -> Option<
     Some(el)
 }
 
+/// A video on YouTube or Drive: its picture, with the mark of a video on it.
+pub fn clip(at: Site, id: &str, name: &str) -> Option<HtmlElement> {
+    let el = make("figure", "rt-figure rt-clip")?;
+    el.set_content_editable("false");
+    el.set_tab_index(0);
+    let _ = el.set_attribute("data-k", "clip");
+    let _ = el.set_attribute("data-at", at.key());
+    let _ = el.set_attribute("data-id", id);
+    let shown = make("span", "rt-clip-shown")?;
+    let img = make("img", "")?;
+    let _ = img.set_attribute("src", &at.poster(id));
+    let _ = img.set_attribute("referrerpolicy", "no-referrer");
+    let _ = shown.append_child(&img);
+    let mark = make("span", "rt-clip-mark")?;
+    leptos::mount::mount_to(mark.clone(), || {
+        view! { <crate::icons::IconView icon=crate::icons::Icon::Video size=24 /> }
+    })
+    .forget();
+    let _ = shown.append_child(&mark);
+    let _ = el.append_child(&shown);
+    let _ = el.append_child(make("figcaption", "t-caption")?.as_ref());
+    set_name(&el, name);
+    Some(el)
+}
+
 /// Its caption, or a video's name.
 pub fn set_name(figure: &Element, name: &str) {
     let _ = figure.set_attribute("data-name", name);
@@ -373,6 +405,7 @@ fn element(b: &Block) -> Option<HtmlElement> {
         Block::Video { file, name } => {
             figure(true, Some(file), name.as_deref().unwrap_or(""), false)
         }
+        Block::Clip { at, id, name } => clip(*at, id, name.as_deref().unwrap_or("")),
         Block::Unknown => None,
     }
 }

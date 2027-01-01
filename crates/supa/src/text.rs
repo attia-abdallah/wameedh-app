@@ -42,8 +42,109 @@ pub enum Block {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         name: Option<String>,
     },
+    /// A video on YouTube or Drive, by its id there.
+    Clip {
+        at: Site,
+        id: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        name: Option<String>,
+    },
     #[serde(other)]
     Unknown,
+}
+
+/// Where a video is.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Site {
+    Youtube,
+    Drive,
+}
+
+impl Site {
+    pub fn key(self) -> &'static str {
+        match self {
+            Site::Youtube => "youtube",
+            Site::Drive => "drive",
+        }
+    }
+
+    pub fn of(key: &str) -> Option<Self> {
+        [Site::Youtube, Site::Drive]
+            .into_iter()
+            .find(|s| s.key() == key)
+    }
+
+    /// As it is called in every language.
+    pub fn name(self) -> &'static str {
+        match self {
+            Site::Youtube => "YouTube",
+            Site::Drive => "Google Drive",
+        }
+    }
+
+    /// The picture that stands for the video until it plays.
+    pub fn poster(self, id: &str) -> String {
+        match self {
+            Site::Youtube => format!("https://i.ytimg.com/vi/{id}/hqdefault.jpg"),
+            Site::Drive => format!("https://drive.google.com/thumbnail?id={id}&sz=w800"),
+        }
+    }
+
+    /// Its player, which starts by itself: it was pressed.
+    pub fn player(self, id: &str) -> String {
+        match self {
+            Site::Youtube => {
+                format!(
+                    "https://www.youtube-nocookie.com/embed/{id}?autoplay=1&rel=0&playsinline=1"
+                )
+            }
+            Site::Drive => format!("https://drive.google.com/file/d/{id}/preview"),
+        }
+    }
+}
+
+/// The video a link leads to: a YouTube or Google Drive address, however it was copied.
+pub fn clip_of(link: &str) -> Option<(Site, String)> {
+    let link = link.trim();
+    let rest = link
+        .strip_prefix("https://")
+        .or_else(|| link.strip_prefix("http://"))
+        .unwrap_or(link);
+    let (host, rest) = rest.split_once('/')?;
+    let host = host.to_ascii_lowercase();
+    let host = ["www.", "m.", "music."]
+        .iter()
+        .find_map(|p| host.strip_prefix(p))
+        .unwrap_or(&host);
+    let rest = rest.split('#').next().unwrap_or_default();
+    let (path, query) = rest.split_once('?').unwrap_or((rest, ""));
+    let asked = |name: &str| {
+        query
+            .split('&')
+            .filter_map(|q| q.split_once('='))
+            .find_map(|(k, v)| (k == name).then(|| v.to_string()))
+    };
+    let parts: Vec<&str> = path.split('/').filter(|p| !p.is_empty()).collect();
+    let (site, id) = match (host, parts.as_slice()) {
+        ("youtu.be", [id, ..]) => (Site::Youtube, id.to_string()),
+        ("youtube.com", ["watch"]) => (Site::Youtube, asked("v")?),
+        ("youtube.com" | "youtube-nocookie.com", ["shorts" | "embed" | "live" | "v", id, ..]) => {
+            (Site::Youtube, id.to_string())
+        }
+        ("drive.google.com", ["file", "d", id, ..]) => (Site::Drive, id.to_string()),
+        ("drive.google.com", ["file", "u", _, "d", id, ..]) => (Site::Drive, id.to_string()),
+        ("drive.google.com", ["open" | "uc"]) => (Site::Drive, asked("id")?),
+        _ => return None,
+    };
+    let long = match site {
+        Site::Youtube => id.len() == 11,
+        Site::Drive => (20..=100).contains(&id.len()),
+    };
+    let plain = id
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+    (long && plain).then_some((site, id))
 }
 
 impl Block {
@@ -210,7 +311,7 @@ pub fn plain(blocks: &[Block]) -> String {
                     .collect::<Vec<_>>()
                     .join(", ")
             })),
-            Block::Picture { .. } | Block::Video { .. } | Block::Unknown => {}
+            Block::Picture { .. } | Block::Video { .. } | Block::Clip { .. } | Block::Unknown => {}
         }
     }
     lines.join("\n").trim_matches([' ', '\n']).to_string()
@@ -242,6 +343,39 @@ mod tests {
         Piece {
             t: t.into(),
             ..Piece::default()
+        }
+    }
+
+    #[test]
+    fn a_video_s_link_however_it_was_copied() {
+        let yt = Some((Site::Youtube, "dQw4w9WgXcQ".to_string()));
+        for l in [
+            "youtu.be/dQw4w9WgXcQ",
+            " https://youtu.be/dQw4w9WgXcQ?si=abc&t=4 ",
+            "https://www.youtube.com/watch?app=desktop&v=dQw4w9WgXcQ&t=1s",
+            "https://m.youtube.com/shorts/dQw4w9WgXcQ",
+            "https://youtube.com/live/dQw4w9WgXcQ?feature=share",
+        ] {
+            assert_eq!(clip_of(l), yt, "{l}");
+        }
+        let id = "1AbCdEfGhIjKlMnOpQrStUvWxYz012345";
+        let drive = Some((Site::Drive, id.to_string()));
+        for l in [
+            format!("https://drive.google.com/file/d/{id}/view?usp=sharing"),
+            format!("https://drive.google.com/file/u/1/d/{id}/view"),
+            format!("https://drive.google.com/open?id={id}"),
+        ] {
+            assert_eq!(clip_of(&l), drive, "{l}");
+        }
+        for l in [
+            "instagram.com/p/C9x",
+            "https://youtube.com/@wameedh",
+            "https://youtu.be/short",
+            "https://youtu.be/dQw4w9WgX\"Q",
+            "https://evil.com/watch?v=dQw4w9WgXcQ",
+            "",
+        ] {
+            assert_eq!(clip_of(l), None, "{l}");
         }
     }
 

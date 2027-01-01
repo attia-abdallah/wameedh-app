@@ -3,14 +3,15 @@
 //! link that isn't a web address or an email is only its words. Code has Copy.
 
 use leptos::prelude::*;
-use wameedh_supa::text::{Block, Piece, is_safe_link};
+use wameedh_supa::text::{Block, Piece, Site, is_safe_link};
 
-use super::TextFiles;
+use super::{Button, ButtonKind, StateBlock, TextFiles};
 use crate::app::Ui;
 use crate::i18n::t;
 use crate::icons::{Icon, IconView};
 use crate::screens::media::when_seen;
 use crate::screens::video::VideoPlayer;
+use crate::shared::direction::dir_of;
 
 #[component]
 fn Words(pieces: Vec<Piece>) -> impl IntoView {
@@ -100,10 +101,72 @@ pub fn RichRead(
                 }
                 None => ().into_any(),
             },
+            Block::Clip { at, id, name } => view! { <Clip at=at id=id name=name.unwrap_or_default() /> }.into_any(),
             Block::Unknown => ().into_any(),
         })
         .collect_view();
     view! { <div class="rt-text rt-read t-body">{blocks}</div> }
+}
+
+/// A video on YouTube or Drive (P6.17 239:78016): its picture, which the player replaces once
+/// pressed (239:78094). A picture that doesn't come means the site doesn't answer, or the
+/// video isn't there for everyone (239:78134).
+#[component]
+pub fn Clip(
+    at: Site,
+    id: String,
+    name: String,
+    /// A drawn state, on the debug pages.
+    #[prop(optional)]
+    lost: bool,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let lost = RwSignal::new(lost);
+    let playing = RwSignal::new(false);
+    let id = StoredValue::new(id);
+    let name = StoredValue::new(name);
+    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let said = move || name.get_value();
+    let shown = move || {
+        if playing.get() {
+            return view! {
+                <iframe class="clip-shown" src=at.player(&id.get_value()) title=said()
+                    allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen=true
+                    referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            }
+            .into_any();
+        }
+        let label = move || {
+            let mut a = fluent_bundle::FluentArgs::new();
+            a.set("name", said());
+            t(ui.lang.get(), "clip-play", Some(&a))
+        };
+        view! {
+            <button type="button" class="clip-shown" aria-label=label on:click=move |_| playing.set(true)>
+                <img src=at.poster(&id.get_value()) alt="" referrerpolicy="no-referrer" on:error=move |_| lost.set(true) />
+                <span class="clip-play"><IconView icon=Icon::Video size=24 /></span>
+            </button>
+        }
+        .into_any()
+    };
+    let gone = move || {
+        let mut a = fluent_bundle::FluentArgs::new();
+        a.set("site", at.name());
+        view! {
+            <StateBlock icon=Icon::Alert title=tr("clip-lost") body=t(ui.lang.get(), "clip-lost-body", Some(&a))
+                action=Box::new(move || view! {
+                    <Button label=tr("me-retry") kind=ButtonKind::Secondary on_click=Callback::new(move |()| lost.set(false)) />
+                }.into_any()) />
+        }
+    };
+    view! {
+        <figure class="clip">
+            <Show when=move || lost.get() fallback=shown>{gone}</Show>
+            {move || (!lost.get() && !name.with_value(String::is_empty)).then(|| view! {
+                <figcaption class="t-body-strong" dir=dir_of(&said())>{said()}</figcaption>
+            })}
+        </figure>
+    }
 }
 
 #[component]

@@ -3,6 +3,7 @@
 //! P0.03, "This page has a cold solder joint" (W-404).
 
 use crate::screens::shell::Tool;
+use wameedh_supa::club::PARTS;
 
 /// What is open in a workshop's learning space (P3.01); the space itself is `Space`.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -205,6 +206,12 @@ pub enum Place {
     Terms,
     /// P8.08.
     Alumni,
+    /// P0.38.
+    PastBoards,
+    /// P6.02.
+    About,
+    /// P6.17, or one of its parts.
+    Guide(Option<&'static str>),
     DeleteAccount,
 }
 
@@ -247,6 +254,10 @@ impl Place {
             ["search"] => Place::Search,
             ["terms"] => Place::Terms,
             ["club", "alumni"] => Place::Alumni,
+            ["club", "boards"] => Place::PastBoards,
+            ["club", "about"] => Place::About,
+            ["club", "guide"] => Place::Guide(None),
+            ["club", "guide", p] => Place::Guide(Some(PARTS.iter().find(|x| *x == p)?)),
             ["delete-account"] => Place::DeleteAccount,
             ["tasks"] => Place::Tasks,
             ["projects", "requests"] => Place::ProjectRequests,
@@ -439,6 +450,10 @@ impl Place {
             Place::Search => "/search".into(),
             Place::Terms => "/terms".into(),
             Place::Alumni => "/club/alumni".into(),
+            Place::PastBoards => "/club/boards".into(),
+            Place::About => "/club/about".into(),
+            Place::Guide(None) => "/club/guide".into(),
+            Place::Guide(Some(p)) => format!("/club/guide/{p}"),
             Place::DeleteAccount => "/delete-account".into(),
         }
     }
@@ -508,6 +523,7 @@ impl Place {
                     | Place::Learning(..)
                     | Place::Components
                     | Place::ComponentsManage
+                    | Place::PastBoards
                     | Place::Tickets
                     | Place::MyPictures
                     | Place::MyLoans
@@ -654,6 +670,10 @@ mod tests {
             Place::Search,
             Place::Terms,
             Place::Alumni,
+            Place::PastBoards,
+            Place::About,
+            Place::Guide(None),
+            Place::Guide(Some("when")),
             Place::DeleteAccount,
         ]);
         for p in all {

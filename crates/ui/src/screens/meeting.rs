@@ -254,7 +254,7 @@ fn paras(blocks: &[Block]) -> Vec<pdf::Para> {
                 let row = |r: &Vec<Vec<Piece>>| r.iter().map(|c| words(c)).collect();
                 out.push(Para::Rows(rows.iter().map(row).collect()));
             }
-            Block::Picture { .. } | Block::Video { .. } | Block::Unknown => {}
+            Block::Picture { .. } | Block::Video { .. } | Block::Clip { .. } | Block::Unknown => {}
         }
     }
     out

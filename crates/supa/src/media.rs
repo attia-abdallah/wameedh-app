@@ -714,18 +714,17 @@ impl Supa {
         self.media_bytes(session, url).await
     }
 
-    pub(crate) async fn media_bytes(
+    /// Without a session, as a visitor.
+    pub(crate) async fn media_bytes<'a>(
         &self,
-        session: &Session,
+        session: impl Into<Option<&'a Session>>,
         url: String,
     ) -> Result<Vec<u8>, ErrorCode> {
-        let res = self
-            .http
-            .get(url)
-            .bearer_auth(&session.access_token)
-            .send()
-            .await
-            .map_err(|_| ErrorCode::D503)?;
+        let mut ask = self.http.get(url);
+        if let Some(s) = session.into() {
+            ask = ask.bearer_auth(&s.access_token);
+        }
+        let res = ask.send().await.map_err(|_| ErrorCode::D503)?;
         if !res.status().is_success() {
             return Err(crate::drive::code_of(res).await);
         }

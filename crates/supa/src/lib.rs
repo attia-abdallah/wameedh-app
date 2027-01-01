@@ -15,6 +15,7 @@ pub mod badges;
 pub mod card;
 pub mod certificates;
 pub mod check_pages;
+pub mod club;
 pub mod coming;
 pub mod components;
 pub mod contacts;

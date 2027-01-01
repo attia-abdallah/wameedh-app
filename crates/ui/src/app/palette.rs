@@ -8,6 +8,7 @@ use super::settings;
 use super::workshops;
 use super::years;
 use super::{Nav, Sections};
+use crate::screens::club::ClubPage;
 use leptos::prelude::*;
 
 /// What the other sections use of it.
@@ -30,12 +31,13 @@ pub fn start(nav: Nav, all: Sections) -> Section {
         person_open,
         ..
     } = all.people;
-    let club::Section {
-        boards_open,
-        load_boards,
-        profile_open,
-        ..
-    } = all.club;
+    let club::Section { profile_open, .. } = all.club;
+    let club_home = all.club_home;
+    let to_club = move |p: ClubPage| {
+        pc_section.set("club");
+        profile_open.set(None);
+        club_home.open.run(p);
+    };
     let settings::Section { open_fonts, .. } = all.settings;
     let powers::Section {
         grant_open,
@@ -66,12 +68,20 @@ pub fn start(nav: Nav, all: Sections) -> Section {
                 title: crate::i18n::t(ui.lang.get(), "boards-title", None),
                 meta: None,
                 run: Callback::new(move |_| {
-                    pc_section.set("club");
-                    boards_open.set(true);
-                    profile_open.set(None);
-                    all.logistics.components.open.set(None);
-                    load_boards.run(());
+                    to_club(ClubPage::Boards);
                 }),
+            },
+            crate::controls::PaletteItem {
+                icon: crate::icons::Icon::Club,
+                title: crate::i18n::t(ui.lang.get(), "clb-about", None),
+                meta: None,
+                run: Callback::new(move |_| to_club(ClubPage::About)),
+            },
+            crate::controls::PaletteItem {
+                icon: crate::icons::Icon::Club,
+                title: crate::i18n::t(ui.lang.get(), "clb-guide", None),
+                meta: None,
+                run: Callback::new(move |_| to_club(ClubPage::Guide(None))),
             },
             crate::controls::PaletteItem {
                 icon: crate::icons::Icon::Club,
@@ -87,9 +97,7 @@ pub fn start(nav: Nav, all: Sections) -> Section {
                 title: crate::i18n::t(ui.lang.get(), "cp-title", None),
                 meta: None,
                 run: Callback::new(move |_| {
-                    pc_section.set("club");
-                    boards_open.set(false);
-                    profile_open.set(None);
+                    to_club(ClubPage::List);
                     all.logistics.components.open.set(Some(false));
                 }),
             });

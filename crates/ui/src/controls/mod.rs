@@ -46,7 +46,7 @@ pub use list_row::{ListCard, ListRow, RowEnd};
 pub use logo::{Lockup, SmallMark};
 pub use menu::{ChoiceMenu, OwnChoice};
 pub use palette::{CommandPalette, PaletteGroup, PaletteItem, use_ctrl_k};
-pub use rich_read::RichRead;
+pub use rich_read::{Clip, RichRead};
 pub use rich_text::{Got, PICTURES, RichText, Sent, TextFiles, sending, too_big};
 pub use search_field::SearchField;
 pub use section_header::SectionHeader;

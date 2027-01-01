@@ -13,6 +13,7 @@ use super::push;
 use super::workshops;
 use super::{Nav, Route, Sections};
 use crate::addresses::{Learn, Place};
+use crate::screens::club::ClubPage;
 use crate::screens::door::View;
 use crate::screens::inbox::Opens;
 use crate::screens::media::{MediaState, MediaView};
@@ -305,7 +306,12 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                     "club" => match all.logistics.components.open.get() {
                         Some(false) => Place::Components,
                         Some(true) => Place::ComponentsManage,
-                        None => Place::Section(key),
+                        None => match all.club_home.page.get() {
+                            ClubPage::List => Place::Section(key),
+                            ClubPage::Boards => Place::PastBoards,
+                            ClubPage::About => Place::About,
+                            ClubPage::Guide(p) => Place::Guide(p),
+                        },
                     },
                     "certificates" => match certificates.open.get() {
                         _ if all.certificate_one.open.with(Option::is_some) => {
@@ -419,9 +425,13 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
         let section = match &place {
             Place::Section(key) => key,
             Place::Workshop(_) | Place::WorkshopPictures(_) | Place::Learning(..) => "workshops",
-            Place::Profile(_) | Place::Components | Place::ComponentsManage | Place::Alumni => {
-                "club"
-            }
+            Place::Profile(_)
+            | Place::Components
+            | Place::ComponentsManage
+            | Place::PastBoards
+            | Place::About
+            | Place::Guide(_)
+            | Place::Alumni => "club",
             Place::Project(_)
             | Place::ProjectRequests
             | Place::ProjectSpace(_)
@@ -570,6 +580,12 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                     we_open.set(None);
                                     wm_archive.set(place == Place::WorkshopArchive);
                                 }
+                                all.club_home.open.run(match &place {
+                                    Place::PastBoards => ClubPage::Boards,
+                                    Place::About => ClubPage::About,
+                                    Place::Guide(p) => ClubPage::Guide(*p),
+                                    _ => ClubPage::List,
+                                });
                                 all.logistics.components.open.set(match &place {
                                     Place::Components => Some(false),
                                     Place::ComponentsManage => Some(true),

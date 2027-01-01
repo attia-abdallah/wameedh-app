@@ -14,7 +14,7 @@ use leptos::html;
 use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_supa::session_content::Limits;
-use wameedh_supa::text::{Block, COLUMNS, ROWS, is_safe_link, ready};
+use wameedh_supa::text::{Block, COLUMNS, ROWS, clip_of, is_safe_link, ready};
 use wasm_bindgen::JsCast;
 use wasm_bindgen::closure::Closure;
 use web_sys::{Element, HtmlElement, Node, Range};
@@ -98,6 +98,8 @@ struct Place {
     /// A picture or a video is chosen.
     figure: bool,
     video: bool,
+    /// It has a caption to write: everything but a video's file, which has its name.
+    named: bool,
 }
 
 /// The steps Ctrl+Z goes back over: the text, and how far into it the caret was.
@@ -742,6 +744,7 @@ impl Pad {
             code,
             figure: false,
             video: false,
+            named: false,
         };
         if now != was {
             self.place.set(now);
@@ -781,7 +784,8 @@ impl Pad {
             .set(figure.get_attribute("data-name").unwrap_or_default());
         self.place.set(Place {
             figure: true,
-            video: figure.get_attribute("data-k").as_deref() == Some("video"),
+            video: figure.get_attribute("data-k").as_deref() != Some("picture"),
+            named: figure.get_attribute("data-k").as_deref() != Some("video"),
             ..Place::default()
         });
     }
@@ -1088,6 +1092,9 @@ pub fn RichText(
     /// What sends and shows pictures and videos; without it, their tools aren't there.
     #[prop(optional_no_strip)]
     files: Option<TextFiles>,
+    /// A video from YouTube or Drive can go in it, by its link.
+    #[prop(optional)]
+    clips: bool,
     /// A drawn state, on the debug pages: "bold", "link", "table", "add-picture",
     /// "from-media", "add-table", "not-read".
     #[prop(optional_no_strip)]
@@ -1162,6 +1169,32 @@ pub fn RichText(
     let picture_address = RwSignal::new(String::new());
     let picture_wrong = RwSignal::new(None::<String>);
     let bringing = RwSignal::new(false);
+    let clip_open = RwSignal::new(false);
+    let clip_link = RwSignal::new(String::new());
+    let clip_name = RwSignal::new(String::new());
+    let clip_wrong = RwSignal::new(false);
+    Effect::new(move |_| {
+        clip_link.track();
+        clip_wrong.set(false);
+    });
+    let add_clip = Callback::new(move |()| {
+        let Some((at, id)) = clip_of(&clip_link.get_untracked()) else {
+            return clip_wrong.set(true);
+        };
+        clip_open.set(false);
+        if let Some(el) = dom::clip(at, &id, clip_name.get_untracked().trim()) {
+            let el = StoredValue::new_local(el);
+            // Once the sheet has given the page back.
+            set_timeout(
+                move || {
+                    if pad.root.try_get_untracked().flatten().is_some() {
+                        let _ = el.try_with_value(|el| pad.add(el, None));
+                    }
+                },
+                std::time::Duration::from_millis(150),
+            );
+        }
+    });
     let table_open = RwSignal::new(false);
     let (rows, columns) = (
         RwSignal::new("3".to_string()),
@@ -1470,6 +1503,13 @@ pub fn RichText(
                     Callback::new(move |_| if let Some(i) = video_input.get_untracked() { i.click() }),
                     icon(Icon::Video))}
             })}
+            {clips.then(|| tool("rt-video", "rt-icon", Signal::derive(move || clip_open.get() || place.get().video), false,
+                Callback::new(move |_| {
+                    clip_link.set(String::new());
+                    clip_name.set(String::new());
+                    clip_wrong.set(false);
+                    clip_open.set(true);
+                }), icon(Icon::Video)))}
             {tool("rt-table", "rt-icon", Signal::derive(move || table_open.get() || place.get().table), false,
                 Callback::new(move |_| table_open.set(true)), icon(Icon::Table))}
             {tool("rt-code", "rt-mono", at(|p| p.code), false, act(|p| p.code()), "<>".into_any())}
@@ -1590,7 +1630,7 @@ pub fn RichText(
         })
     };
     let caption = move || {
-        (chosen.get() == Some(false)).then(
+        (chosen.get().is_some() && place.get().named).then(
             || view! { <TextField label=tr("rt-caption") value=pad.caption autocomplete="off" /> },
         )
     };
@@ -1610,6 +1650,26 @@ pub fn RichText(
         if s == "from-media" {
             media_step.set(true);
             picture_open.set(true);
+        }
+        if s == "add-video" || s == "not-a-video" {
+            clip_link.set(
+                if s == "add-video" {
+                    "youtu.be/7Fq2wameedh"
+                } else {
+                    "instagram.com/p/C9x"
+                }
+                .into(),
+            );
+            clip_name.set(
+                match ui.lang.get_untracked() {
+                    Lang::En => "From the main gate to the club room",
+                    Lang::Fr => "De l’entrée principale au local du club",
+                    Lang::Ar => "من الباب الرئيسي إلى قاعة النادي",
+                }
+                .into(),
+            );
+            clip_open.set(true);
+            request_animation_frame(move || clip_wrong.set(s == "not-a-video"));
         }
         start_at(pad, s, picture_open, table_open, ui.lang.get_untracked());
     }
@@ -1677,6 +1737,17 @@ pub fn RichText(
                             </ListCard>
                         }.into_any()
                     }}
+                </Sheet>
+            })}
+            {clips.then(|| view! {
+                <Sheet open=clip_open form=true title=tr("rt-add-video")>
+                    <TextField label=tr("rt-clip-link") value=clip_link inputmode="url" autocomplete="off"
+                        error=Signal::derive(move || clip_wrong.get().then(|| t(ui.lang.get(), "rt-clip-wrong", None))) />
+                    <TextField label=tr("rt-caption") value=clip_name autocomplete="off" />
+                    <div class="close-actions">
+                        <Button label=tr("profile-cancel") kind=ButtonKind::Quiet on_click=Callback::new(move |_| clip_open.set(false)) />
+                        <Button label=tr("rt-add") on_click=add_clip />
+                    </div>
                 </Sheet>
             })}
             <Sheet open=table_open title=tr("rt-add-table") form=true>

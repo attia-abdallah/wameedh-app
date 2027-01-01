@@ -1,18 +1,14 @@
-//! Club: past boards (P0.38) and public profiles (P0.45).
+//! Public profiles (P0.45), in Club or over another page. Club itself is `club_home.rs`.
 
 use super::over::Over;
 use super::people;
 use super::{Nav, Screen};
-use crate::screens::past_boards::{BoardsState, PastBoards};
 use crate::screens::public_profile::{ProfileState, PublicProfileScreen};
 use leptos::prelude::*;
 
 /// What the other sections use of it.
 #[derive(Clone, Copy)]
 pub struct Section {
-    pub boards_open: RwSignal<bool>,
-    pub boards_screen: Screen,
-    pub load_boards: Callback<()>,
     pub open_public: Callback<String>,
     pub profile_open: RwSignal<Option<String>>,
     /// The open profile has the page to itself; else it stands over another (`over.rs`).
@@ -30,19 +26,6 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
     let people::Section {
         open_person, over, ..
     } = people;
-    let boards_open = RwSignal::new(false);
-    let boards_state = RwSignal::new(BoardsState::Loading);
-    let load_boards = move || {
-        boards_state.set(BoardsState::Loading);
-        account.read(boards_state, async move |supa, s| {
-            supa.past_boards(&s).await
-        });
-    };
-    Effect::new(move |_| {
-        if pc_section.get() != "club" {
-            boards_open.set(false);
-        }
-    });
     let profile_open = RwSignal::new(None::<String>);
     let profile_paged =
         Signal::derive(move || profile_open.with(Option::is_some) && over.get() != Over::Public);
@@ -112,18 +95,7 @@ pub fn start(nav: Nav, people: people::Section) -> Section {
                 }) />
         }
     };
-    let boards_screen = move |phone: bool| {
-        view! {
-            <PastBoards state=boards_state phone=phone
-                                        today={ let d = js_sys::Date::new_0(); (d.get_full_year() as i32, d.get_month() + 1) }
-                                        on_retry=Callback::new(move |_| load_boards()) on_open=open_public
-                                        on_back=Callback::new(move |_| boards_open.set(false)) />
-        }
-    };
     Section {
-        boards_open,
-        boards_screen: Callback::new(move |phone| boards_screen(phone).into_any()),
-        load_boards: Callback::new(move |()| load_boards()),
         open_public,
         profile_open,
         profile_paged,

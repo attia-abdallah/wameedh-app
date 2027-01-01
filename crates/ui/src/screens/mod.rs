@@ -1,6 +1,7 @@
 //! Screens, one module per screen of docs/screen-map.md, built from their Figma frames
 //! (docs/build-ledger.md lists every frame and its state).
 
+pub mod about;
 pub mod activity;
 pub mod alumni;
 pub mod application_add;
@@ -35,7 +36,9 @@ pub mod check_page;
 pub mod check_parts;
 pub mod check_setup;
 pub mod close_account;
+pub mod club;
 pub mod club_fields;
+pub mod club_text;
 pub mod coming;
 pub mod complete_profile;
 pub mod components;
@@ -65,6 +68,7 @@ pub mod give_title;
 pub mod grant_right;
 pub mod groups;
 pub mod guest_names;
+pub mod guide;
 pub mod hand_ins;
 pub mod handover;
 pub mod inactive;

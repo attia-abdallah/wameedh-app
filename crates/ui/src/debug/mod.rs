@@ -8,6 +8,7 @@
 
 mod account;
 mod badges;
+mod club;
 mod inactive;
 mod learning;
 mod meetings;
@@ -409,6 +410,21 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     // address: #meetings-{full,history,nomatch,none,loading,error,listoffline,export,open,coming,guest,files,long,more,cancel,add,addtext,addfile,addbig,notadded,ask,asknot,question,questionopen,questionread,report,reportsaving,reportnotsaved,reportempty,came,saved,read,see,closed,closedguest,oneloading,gone,oneerror,offline,notdone,formnew,formfilled,formempty,formnoplace,formnotsent,formsending,formpeople,formfound,formedit,formoffline}[-ar|-fr][-day][-phone] | P7.14 Meetings | Figma's Board meeting (407:50271), on Wed 16 Dec | lang day phone
     if let Some(state) = asked.state("#meetings-", "full") {
         return shown(view! { <meetings::MeetingsPreview state=state /> });
+    }
+    // address: #club-{full,visitor}[-ar|-fr][-day][-phone] | P6.01 Club | The tab's list (186:34158) | lang day phone
+    if let Some(state) = asked.state("#club-", "full") {
+        let of = crate::screens::club::ClubPage::List;
+        return shown(view! { <club::ClubPreview state=state of=of /> });
+    }
+    // address: #about-{full,visitor,edits,loading,error,offline,long,down,flash,editabout}[-ar|-fr][-day][-phone] | P6.02 About Wameedh | The board of 2026 to 2027 (186:35534) | lang day phone
+    if let Some(state) = asked.state("#about-", "full") {
+        let of = crate::screens::club::ClubPage::About;
+        return shown(view! { <club::ClubPreview state=state of=of /> });
+    }
+    // address: #guide-{full,what,why,when,videos,novideo,edits,loading,error,offline,edit,addvideo,notvideo,notsaved,offlineedit}[-ar|-fr][-day][-phone] | P6.17 First-year guide | Its four parts (239:77907) | lang day phone
+    if let Some(state) = asked.state("#guide-", "full") {
+        let of = crate::screens::club::ClubPage::Guide(None);
+        return shown(view! { <club::ClubPreview state=state of=of /> });
     }
     // address: #projects-{full,notjoined,visitor,none,loading,error,offline,long,head,hidden,menu,notdone,mentor,mentorfound,delete,form,formnew,formnoname,formsaving,formnotsaved,formwho,formmentor,formoffline}[-ar|-fr][-day][-phone] | P6.06 Projects | Figma's three projects (235:81038, 235:82547), on Tue 8 Dec | lang day phone
     if let Some(state) = asked.state("#projects-", "full") {
