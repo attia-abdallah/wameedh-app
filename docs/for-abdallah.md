@@ -428,7 +428,17 @@ Not like the drawing, tell me if you mind: a batch is the year of the student ID
 68. The mentor you chose sees the requests of their own project only, and answers them.
 69. Lend something in Logistics: type the project's name. It is lent to the project.
 70. Signed out: the projects that "Anyone" may see are there, and **Ask to join** says to log in.
-**My choices:** see the four questions about projects in part 3. **Not yet:** the project's own space with its tasks (the next part), "Next: …" on Your project, the repository on GitHub (step 9 of part 0), Opportunities.
+**My choices:** see the four questions about projects in part 3. **Not yet:** the repository on GitHub (step 9 of part 0), Opportunities.
+
+**24. The project space: a project's own page for its team** (phase 6, the second part)
+71. On a project, you are its mentor: open it, **Open the project space**. It has Tasks, Team and About. From Me, **Your project** leads there too.
+72. **New task**: a title, for everyone or for some of the team, instructions, files, a last day if there is one. They get a note.
+73. From a mate's account: open the task, add a file, a photo or a link, a note, **Hand in**. One hand-in counts for everyone the task is for.
+74. Back as the mentor: **Hand-ins to check** opens the oldest one. **Validate**, or **Reopen**, with a word for them if you want. They get a note either way.
+75. **Team**, press somebody: what they do on the project, their profile, **Take off the team** (asks first). **Add someone** puts a person in without a request.
+76. From a mate's account: **About**, **Leave the project**. What they handed in stays, and the mentor gets a note.
+77. In the Projects tab, "Your project" says what is next: "Next: wire the soil sensor, by Sun 13 Dec".
+**My choices:** a word is optional when you reopen a task (Figma has no text there); the repository's row shows only once GitHub is linked.
 
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.
