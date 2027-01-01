@@ -905,6 +905,7 @@ impl Supa {
 
     /// P0.34: create (`id` None) or change a title with its powers; returns its id and
     /// how many hold it.
+    #[allow(clippy::too_many_arguments)]
     pub async fn save_title(
         &self,
         session: &Session,
