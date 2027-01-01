@@ -4069,6 +4069,8 @@ a.row { text-decoration: none; }
   .cb-pane .ab-two { flex-direction: row; align-items: flex-start; gap: var(--space-40); }
   .cb-pane .ab-left { flex: 1; max-inline-size: 380px; }
   .cb-pane .ab-right { flex: none; inline-size: 300px; }
+  /* The address stays in one piece (186:35977). */
+  .cb-pane .ab-right .row-value { max-inline-size: 75%; }
   .cb-pane .ab-right > .ab-head:first-child { padding-block-start: var(--space-24); }
   .gd-pc { flex-direction: row; align-items: flex-start; }
   .gd-pc .gd-parts { flex: none; inline-size: 280px; }
