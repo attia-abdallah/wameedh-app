@@ -4380,3 +4380,33 @@ button.clip-shown { cursor: pointer; }
 .nws-thumb .nws-picture { block-size: 64px; border-radius: var(--radius-chip); }
 .nws-top-words { display: flex; flex-direction: column; }
 .nws-choose { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-block-end: var(--space-16); }
+
+/* P6.24 The club's calendar: each day at its via, its hours in one column. */
+.pj-page.cal { gap: var(--space-12); }
+.cal-quiet { color: var(--copy); }
+.cal-days { list-style: none; margin: var(--space-4) 0 0; padding: 0; }
+.cal-day { position: relative; display: flex; flex-direction: column; gap: var(--space-4); padding-inline-start: 28px; padding-block-end: var(--space-16); }
+.cal-day > h2 { margin: 0; }
+.cal-day > .handover-via { inset-block-start: 5px; }
+.cal-day > .handover-trace { inset-block: 19px -5px; }
+.cal-item { display: flex; align-items: flex-start; gap: var(--space-8); box-sizing: border-box; inline-size: 100%; min-block-size: 44px; padding: 0; border: 0; background: none; color: var(--ink); font-family: inherit; text-align: start; }
+button.cal-item { cursor: pointer; }
+button.cal-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-chip); }
+.cal-time { flex: none; inline-size: 44px; line-height: 24px; color: var(--muted); }
+.cal-words { display: flex; flex-direction: column; min-inline-size: 0; overflow-wrap: anywhere; color: var(--copy); }
+.cal-words .t-caption { color: var(--muted); }
+.cal-waits { display: flex; flex-direction: column; gap: var(--space-12); }
+.cal-waits .sk { block-size: 18px; border-radius: 6px; inline-size: 83%; }
+.cal-waits .sk:nth-child(1) { inline-size: 42%; }
+.cal-waits .sk:nth-child(3) { inline-size: 66%; }
+.cal-waits .sk:nth-child(4) { inline-size: 39%; }
+.cal-waits .sk:nth-child(6) { inline-size: 55%; }
+.cal-list.pj-hub { inline-size: 560px; background: var(--page); }
+.pj-pc .cal-list + .pj-content { background: var(--surface); }
+.cal-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); margin-block-end: var(--space-8); }
+.cal-top h1 { flex: 1; margin: 0; }
+.cal-list .cal-item { margin-inline: calc(-1 * var(--space-4)); padding-inline: var(--space-4); inline-size: calc(100% + 2 * var(--space-4)); border-radius: var(--radius-chip); }
+.cal-list .cal-item[aria-pressed="true"] { background: var(--raised); }
+.cal-list .cal-item[aria-pressed="true"] .t-body { color: var(--ink); }
+.cal-pane h3 { margin: 0; }
+.cal-pane .rt-read { color: var(--copy); }

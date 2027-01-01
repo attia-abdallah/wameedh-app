@@ -6407,3 +6407,36 @@ audit-what-news_deleted = A supprimé la publication { $name }
 audit-kind-news_posted = Actualité publiée
 audit-kind-news_changed = Actualité modifiée
 audit-kind-news_deleted = Actualité supprimée
+
+# Le calendrier du club (P6.24)
+cal-title = Calendrier
+cal-everything = Tout
+cal-mine = Les miens
+cal-pdf = PDF
+cal-today = Aujourd’hui, { $day }
+cal-from-to = Du { $from } au { $to }
+cal-until = { $name } jusqu’au { $day }
+cal-session = { $name }, séance { $n }
+cal-you-in = Tu y es inscrit
+cal-you-give = Tu l’animes
+cal-you-invited = Tu es invité
+cal-your-task = Ta tâche
+cal-university = Université
+cal-paused = Le club met les ateliers en pause
+cal-may-move = Les dates peuvent encore bouger
+cal-none = Rien dans les prochaines semaines.
+cal-none-mine = Rien pour toi dans les prochaines semaines.
+cal-not-loaded = Le calendrier ne s’est pas chargé
+cal-meeting-not-loaded = La réunion ne s’est pas chargée
+cal-offline = Tu es hors ligne. C’est le calendrier du { $when }.
+cal-open-workshop = Ouvrir l’atelier
+cal-open-meeting = Ouvrir la réunion
+cal-open-task = Ouvrir la tâche
+cal-col-day = Jour
+cal-col-time = Heure
+cal-col-what = Quoi
+cal-col-where = Où, et qui
+cal-count = { $n ->
+    [one] 1 date
+   *[other] { $n } dates
+}

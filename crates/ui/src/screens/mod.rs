@@ -20,6 +20,7 @@ pub mod audit;
 pub mod badge_form;
 pub mod badge_words;
 pub mod badges;
+pub mod calendar;
 pub mod card_back;
 pub mod certificate_create;
 pub mod certificate_design;

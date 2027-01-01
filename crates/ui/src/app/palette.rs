@@ -108,6 +108,14 @@ pub fn start(nav: Nav, all: Sections) -> Section {
                 run: Callback::new(move |_| route.set(super::Route::Alumni)),
             },
         ];
+        if account.signed_in() {
+            pages.push(crate::controls::PaletteItem {
+                icon: crate::icons::Icon::Club,
+                title: crate::i18n::t(ui.lang.get(), "cal-title", None),
+                meta: None,
+                run: Callback::new(move |_| to_club(ClubPage::Calendar)),
+            });
+        }
         if all.members.seen.get() {
             pages.push(crate::controls::PaletteItem {
                 icon: crate::icons::Icon::Club,

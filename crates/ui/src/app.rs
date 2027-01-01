@@ -14,6 +14,7 @@ mod all_certificates;
 mod applications;
 mod audit;
 mod badges;
+mod calendar;
 mod certificate_one;
 mod certificates;
 mod check_setup;
@@ -112,6 +113,7 @@ struct Sections {
     achievements: achievements::Section,
     club_home: club_home::Section,
     members: members::Section,
+    calendar: calendar::Section,
     certificates: certificates::Section,
     certificate_one: certificate_one::Section,
     all_certificates: all_certificates::Section,
@@ -389,6 +391,7 @@ pub fn AppShell(
     );
     let members = members::start(nav, tasks.start_with, club_page);
     let news = news::start(nav, club_page);
+    let calendar = calendar::start(nav, club_page);
     let club_home = club_home::start(
         nav,
         club,
@@ -398,6 +401,7 @@ pub fn AppShell(
             achievements,
             members,
             news,
+            calendar,
         },
         club_page,
     );

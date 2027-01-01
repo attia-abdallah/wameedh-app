@@ -13,6 +13,7 @@ pub mod audience;
 pub mod auth;
 pub mod availability;
 pub mod badges;
+pub mod calendar;
 pub mod card;
 pub mod certificates;
 pub mod check_pages;

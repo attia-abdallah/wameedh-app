@@ -2,7 +2,7 @@
 //! first-year guide (P6.17) and the page that writes them. Members and News have their own. What was read is kept on the
 //! device, to show offline. Components (P9.10) and the meetings have their own sections.
 
-use super::{Nav, Route, Screen, achievements, club, logistics, meetings, members, news};
+use super::{Nav, Route, Screen, achievements, calendar, club, logistics, meetings, members, news};
 use crate::controls::PressedAgain;
 use crate::screens::about::{About, AboutActs};
 use crate::screens::club::{Club, ClubActs, ClubPage, ClubRows};
@@ -39,6 +39,7 @@ pub struct Pages {
     pub achievements: achievements::Section,
     pub members: members::Section,
     pub news: news::Section,
+    pub calendar: calendar::Section,
 }
 
 pub fn start(
@@ -63,6 +64,7 @@ pub fn start(
         achievements,
         members,
         news,
+        calendar,
     } = pages;
     let boards = RwSignal::new(BoardsState::Loading);
     let about = RwSignal::new(Load::<AboutPage>::Loading);
@@ -150,6 +152,7 @@ pub fn start(
                 Some(ClubPage::Boards) if now.1.is_some() => load_boards(),
                 Some(ClubPage::About) => load_about(),
                 Some(ClubPage::News) => news.load.run(()),
+                Some(ClubPage::Calendar) if now.1.is_some() => calendar.load.run(()),
                 Some(ClubPage::Guide(_)) if !guide_to_guide => load_guide(),
                 _ => {}
             }
@@ -260,6 +263,9 @@ pub fn start(
         if p != ClubPage::Members {
             members.look.clear();
         }
+        if p != ClubPage::Calendar {
+            calendar.look.clear();
+        }
         page.set(p);
     });
     // Members and News take the whole page on PC: Club again brings its list.
@@ -333,6 +339,7 @@ pub fn start(
             ClubPage::MemberWorks => 7,
             ClubPage::Members => 8,
             ClubPage::News => 9,
+            ClubPage::Calendar => 10,
             _ => 6,
         }
     });
@@ -375,6 +382,7 @@ pub fn start(
         7 => achievements.works_screen.run(phone),
         8 => members.screen.run(phone),
         9 => news.screen.run(phone),
+        10 => calendar.screen.run(phone),
         _ => achievements.screen.run(phone),
     }
     };
@@ -390,18 +398,18 @@ pub fn start(
                     && matches!(page.get(), ClubPage::List | ClubPage::Achievements)
                     && components.open.with(Option::is_none)
             });
-            // Members and News have their own two panes (405:95964, 406:129556).
+            // These have their own two panes (405:95964, 406:129556, 411:98805).
             let own = Memo::new(move |_| {
                 let p = page.get();
-                let of = matches!(p, ClubPage::Members | ClubPage::News);
+                let of = matches!(p, ClubPage::Members | ClubPage::News | ClubPage::Calendar);
                 (of && components.open.with(Option::is_none)).then_some(p)
             });
             return (move || {
                 if let Some(p) = own.get() {
-                    if p == ClubPage::News {
-                        news.screen.run(false)
-                    } else {
-                        members.screen.run(false)
+                    match p {
+                        ClubPage::News => news.screen.run(false),
+                        ClubPage::Calendar => calendar.screen.run(false),
+                        _ => members.screen.run(false),
                     }
                 } else if alone.get() {
                     view! { <div class="pj pc-main pj-pc">{achievements.screen.run(false)}</div> }

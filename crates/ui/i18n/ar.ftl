@@ -6608,3 +6608,38 @@ audit-what-news_deleted = حذف المنشور { $name }
 audit-kind-news_posted = نشر خبر
 audit-kind-news_changed = تعديل خبر
 audit-kind-news_deleted = حذف خبر
+
+# تقويم النادي (P6.24)
+cal-title = التقويم
+cal-everything = الكل
+cal-mine = ما يخصني
+cal-pdf = PDF
+cal-today = اليوم، { $day }
+cal-from-to = من { $from } إلى { $to }
+cal-until = { $name } إلى غاية { $day }
+cal-session = { $name }، الحصة { $n }
+cal-you-in = أنت مسجّل فيها
+cal-you-give = أنت من يقدّمها
+cal-you-invited = أنت مدعو
+cal-your-task = مهمتك
+cal-university = الجامعة
+cal-paused = النادي يوقف الورشات
+cal-may-move = قد تتغير التواريخ
+cal-none = لا شيء في الأسابيع القادمة.
+cal-none-mine = لا شيء يخصك في الأسابيع القادمة.
+cal-not-loaded = لم يُحمَّل التقويم
+cal-meeting-not-loaded = لم يُحمَّل الاجتماع
+cal-offline = أنت غير متصل. هذا التقويم من { $when }.
+cal-open-workshop = افتح الورشة
+cal-open-meeting = افتح الاجتماع
+cal-open-task = افتح المهمة
+cal-col-day = اليوم
+cal-col-time = الساعة
+cal-col-what = ماذا
+cal-col-where = أين، ومن
+cal-count = { $n ->
+    [one] تاريخ واحد
+    [two] تاريخان
+    [few] { $n } تواريخ
+   *[other] { $n } تاريخًا
+}

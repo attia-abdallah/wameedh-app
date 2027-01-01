@@ -305,6 +305,11 @@ fn without_empty(table: &mut pdf::Table) {
     table.rows.iter_mut().for_each(|r| only(&keep, r));
 }
 
+/// A list as a PDF without the window: nothing to choose in it (P6.24).
+pub async fn save_pdf(lang: Lang, table: pdf::Table, count: &str) -> bool {
+    save(lang, table, count, true).await
+}
+
 /// Saves the table; false when it couldn't be made.
 async fn save(lang: Lang, mut table: pdf::Table, count: &str, as_pdf: bool) -> bool {
     let name = [&table.title, &table.line]

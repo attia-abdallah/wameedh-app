@@ -317,6 +317,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                             ClubPage::About => Place::About,
                             ClubPage::Members => Place::Members,
                             ClubPage::News => Place::News,
+                            ClubPage::Calendar => Place::Calendar,
                             ClubPage::Achievements => all
                                 .achievements
                                 .one
@@ -449,6 +450,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
             | Place::About
             | Place::Members
             | Place::News
+            | Place::Calendar
             | Place::Achievements
             | Place::Achievement(_)
             | Place::MemberWorks
@@ -608,6 +610,7 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                     Place::About => ClubPage::About,
                                     Place::Members => ClubPage::Members,
                                     Place::News => ClubPage::News,
+                                    Place::Calendar => ClubPage::Calendar,
                                     Place::Guide(p) => ClubPage::Guide(*p),
                                     Place::Achievements | Place::Achievement(_) => {
                                         ClubPage::Achievements
@@ -900,6 +903,13 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
             Some(p) => open_place(p),
         }
     };
+    // What was pressed in the calendar, by its address: the way back is there.
+    Effect::new(move |_| {
+        if let Some(place) = all.calendar.go.get() {
+            all.calendar.go.set(None);
+            go_to(&place.path());
+        }
+    });
     // A wanted place opens once its account and its power are known; an album, once Media
     // knows it.
     Effect::new(move |_| {

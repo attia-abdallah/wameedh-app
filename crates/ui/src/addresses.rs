@@ -219,6 +219,8 @@ pub enum Place {
     /// P6.22 and P6.23.
     Members,
     News,
+    /// The club's calendar (P6.24).
+    Calendar,
     /// P6.17, or one of its parts.
     Guide(Option<&'static str>),
     DeleteAccount,
@@ -269,6 +271,7 @@ impl Place {
             ["club", "achievements", a] => Place::Achievement(id(a)?),
             ["club", "members"] => Place::Members,
             ["club", "news"] => Place::News,
+            ["club", "calendar"] => Place::Calendar,
             ["club", "members-projects"] => Place::MemberWorks,
             ["club", "members-projects", a] => Place::MemberWork(id(a)?),
             ["club", "guide"] => Place::Guide(None),
@@ -471,6 +474,7 @@ impl Place {
             Place::Achievement(a) => format!("/club/achievements/{a}"),
             Place::Members => "/club/members".into(),
             Place::News => "/club/news".into(),
+            Place::Calendar => "/club/calendar".into(),
             Place::MemberWorks => "/club/members-projects".into(),
             Place::MemberWork(a) => format!("/club/members-projects/{a}"),
             Place::Guide(None) => "/club/guide".into(),
@@ -546,6 +550,7 @@ impl Place {
                     | Place::ComponentsManage
                     | Place::PastBoards
                     | Place::Members
+                    | Place::Calendar
                     | Place::Tickets
                     | Place::MyPictures
                     | Place::MyLoans
@@ -700,6 +705,7 @@ mod tests {
             Place::MemberWork(id()),
             Place::Members,
             Place::News,
+            Place::Calendar,
             Place::Guide(None),
             Place::Guide(Some("when")),
             Place::DeleteAccount,

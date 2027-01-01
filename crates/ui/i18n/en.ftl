@@ -6289,3 +6289,36 @@ audit-what-news_deleted = Deleted the post { $name }
 audit-kind-news_posted = News posted
 audit-kind-news_changed = News changed
 audit-kind-news_deleted = News deleted
+
+# The club's calendar (P6.24)
+cal-title = Calendar
+cal-everything = Everything
+cal-mine = Mine
+cal-pdf = PDF
+cal-today = Today, { $day }
+cal-from-to = { $from } to { $to }
+cal-until = { $name } until { $day }
+cal-session = { $name }, session { $n }
+cal-you-in = You’re in it
+cal-you-give = You give it
+cal-you-invited = You’re invited
+cal-your-task = Your task
+cal-university = University
+cal-paused = The club pauses workshops
+cal-may-move = The dates may still move
+cal-none = Nothing in the next weeks.
+cal-none-mine = Nothing of yours in the next weeks.
+cal-not-loaded = The calendar didn’t load
+cal-meeting-not-loaded = The meeting didn’t load
+cal-offline = You’re offline. This is the calendar from { $when }.
+cal-open-workshop = Open the workshop
+cal-open-meeting = Open the meeting
+cal-open-task = Open the task
+cal-col-day = Day
+cal-col-time = Time
+cal-col-what = What
+cal-col-where = Where, and who
+cal-count = { $n ->
+    [one] 1 date
+   *[other] { $n } dates
+}

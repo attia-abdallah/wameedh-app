@@ -9,6 +9,7 @@
 mod account;
 mod achievements;
 mod badges;
+mod calendar;
 mod club;
 mod inactive;
 mod learning;
@@ -443,6 +444,10 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     // address: #members-{teams,atoz,skill,name,team,nomatch,loading,offline,error,notyours,personwaits,persongone}[-ar|-fr][-day][-phone] | P6.22 Members | Figma's teams (404:61673) | lang day phone
     if let Some(state) = asked.state("#members-", "teams") {
         return shown(view! { <members::MembersPreview state=state /> });
+    }
+    // address: #calendar-{full,mine,nomine,exams,empty,loading,offline,error,long,session,task,holiday,meetingwaits,meetingerror}[-ar|-fr][-day][-phone] | P6.24 Club calendar | Figma's week (411:98421), on Sun 14 Dec 2025 | lang day phone
+    if let Some(state) = asked.state("#calendar-", "full") {
+        return shown(view! { <calendar::CalendarPreview state=state /> });
     }
     // address: #news-{full,open,power,powermembers,older,empty,loading,error,offline,long,write,writenew,writenotitle,writesending,writepicture,writesaving,writeoffline,edit,editnotsaved,posted,postedmembers,notposted,deleted}[-ar|-fr][-day][-phone] | P6.23 News | Figma's posts (406:129225), on Mon 8 Dec | lang day phone
     if let Some(state) = asked.state("#news-", "full") {

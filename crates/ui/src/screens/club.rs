@@ -21,9 +21,10 @@ pub enum ClubPage {
     About,
     /// The results, or the one that is open: the achievements' section has it.
     Achievements,
-    /// P6.22 and P6.23: on PC they take the whole page.
+    /// P6.22, P6.23 and P6.24: on PC they take the whole page.
     Members,
     News,
+    Calendar,
     /// Our members' projects, or the one that is open: the same section.
     MemberWorks,
     /// The first-year guide, or one of its parts.
@@ -111,6 +112,9 @@ pub fn Club(
         view! {
             <ListCard>
                 <ListRow title=tr("news-title") selected=on(|p| p == ClubPage::News) end=RowEnd::Chevron on_click=to(ClubPage::News) />
+                {move || rows.signed_in.get().then(|| view! {
+                    <ListRow title=tr("cal-title") selected=on(|p| p == ClubPage::Calendar) end=RowEnd::Chevron on_click=to(ClubPage::Calendar) />
+                })}
                 {move || rows.members.get().then(|| view! {
                     <ListRow title=tr("mbr-title") selected=on(|p| p == ClubPage::Members) end=RowEnd::Chevron on_click=to(ClubPage::Members) />
                 })}
