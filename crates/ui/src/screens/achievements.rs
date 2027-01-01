@@ -482,6 +482,7 @@ mod tests {
             names: vec!["Mehdi Saadi".into(), "Lina Haddad".into()],
             ..row("Roboko")
         };
-        assert_eq!(who(Lang::En, &r), "Nour. Mehdi and Lina");
+        let said = who(Lang::En, &r).replace(['\u{2068}', '\u{2069}'], "");
+        assert_eq!(said, "Nour. Mehdi and Lina");
     }
 }
