@@ -4,6 +4,7 @@
 //!   to ask (`Account::server`) and the error with Try again (`load_error`).
 //! - `camera`: the camera, and reading a QR in front of it.
 //! - `undo`: what waits while its Undo shows, for 6 seconds.
+//! - `direction`: which way a text somebody wrote is read.
 //! - `drive`: a file on its way to the club's Drive, with its progress.
 //! - `kept`: the copy a page keeps on the device, to show offline.
 //! - `export`: the window a list exports from: which rows, what is said of each, PDF or CSV.
@@ -16,6 +17,7 @@
 //! - `sheet`: a CSV, an Excel sheet or a .zip, read on the device.
 
 pub mod camera;
+pub mod direction;
 pub mod drive;
 pub mod export;
 pub mod kept;

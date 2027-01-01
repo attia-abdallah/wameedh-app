@@ -14,7 +14,8 @@
 //! "mime", "size" }`.
 //! For a check page's file (P4.08): `{ "purpose": "check_page_file", "workshop"?, "name", "mime", "size" }`.
 //! For a task's file, or one handed in (P3.02): `{ "purpose": "workshop_task_file", "workshop", "task",
-//! "name", "mime", "size" }`, where `task` is only for a hand-in.
+//! "name", "mime", "size" }`, where `task` is only for a hand-in; for a project's (P6.19), `project_task_file` and
+//! `project` instead of `workshop`.
 //! For a badge's mark (P8.01): `{ "purpose": "badge_mark", "mime", "size" }`; for a background
 //! of the year recap (P8.11) the same with `recap_back`.
 //! For a session's file, or a picture or video in its text (P1.15): `{ "purpose": "session_file",
@@ -109,11 +110,12 @@ async fn handle(req: Request) -> Result<Response<ResponseBody>, Fail> {
             let db = Service::new(&client)?;
             sessions::start(&drive, &db, &person, &s, origin.as_deref()).await?
         }
-        "workshop_task_file" => {
+        p @ ("workshop_task_file" | "project_task_file") => {
             let s: workshop_tasks::Start =
                 serde_json::from_value(body.rest).map_err(|_| BAD_REQUEST)?;
             let db = Service::new(&client)?;
-            workshop_tasks::start(&drive, &db, &person, &s, origin.as_deref()).await?
+            let kind = workshop_tasks::Kind::of(p).ok_or(BAD_REQUEST)?;
+            workshop_tasks::start(&drive, &db, kind, &person, &s, origin.as_deref()).await?
         }
         "check_page_file" => {
             let s: check_files::Start =

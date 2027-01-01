@@ -15,9 +15,11 @@ use crate::i18n::{Sentences, t};
 use crate::icons::{Icon, IconView};
 use crate::screens::contacts::{comma, not_loaded, offline_line};
 use crate::screens::no_posts::Finder;
+use crate::screens::project_space::next_line;
 use crate::screens::shell::InboxBell;
 use crate::screens::ticket::failure;
 use crate::screens::ticket_words::{args, day_said, found_under};
+use crate::shared::direction::dir_of;
 use crate::shared::load::Load;
 
 pub type HomeState = Load<Home>;
@@ -30,6 +32,11 @@ pub enum Beside {
     Project(String),
     /// The requests to join.
     Requests,
+    /// The project space (P6.19), and one of its tasks.
+    Space(String),
+    Task(String, String),
+    /// The space of whichever project the reader is on.
+    Mine,
 }
 
 /// What a row's menu is doing.
@@ -90,6 +97,8 @@ impl Default for Menu {
 #[derive(Clone, Copy)]
 pub struct Acts {
     pub open: Callback<String>,
+    /// The project space of one's own.
+    pub space: Callback<String>,
     pub requests: Callback<()>,
     pub list: Callback<()>,
     pub add: Callback<()>,
@@ -169,6 +178,7 @@ pub fn Projects(
     form: ViewFn,
     one: ViewFn,
     requests: ViewFn,
+    space: ViewFn,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
@@ -204,12 +214,16 @@ pub fn Projects(
                 let line = if r.mentored_by(me.get().as_deref()) {
                     t(lang, "prj-you-mentor", None)
                 } else {
-                    [mentor_line(lang, &r)].sentences()
+                    [mentor_line(lang, &r)]
+                        .into_iter()
+                        .chain(next_line(lang, &r))
+                        .collect::<Vec<_>>()
+                        .sentences()
                 };
                 view! {
-                    <button type="button" class="pj-mine" on:click=move |_| acts.open.run(id.clone())>
+                    <button type="button" class="pj-mine" on:click=move |_| acts.space.run(id.clone())>
                         <span class="t-label pj-quiet">{t(lang, "prj-yours", None)}</span>
-                        <span class="t-headline" dir="auto">{r.name}</span>
+                        <span class="t-headline" dir=dir_of(&r.name)>{r.name.clone()}</span>
                         <span class="t-body pj-quiet">{line}</span>
                     </button>
                 }
@@ -253,8 +267,8 @@ pub fn Projects(
             <div class="pj-row">
                 <button type="button" class="pj-open" on:click=move |_| acts.open.run(id.clone())>
                     <span class="pj-words">
-                        <span class="t-headline" dir="auto">{r.name}</span>
-                        {r.about.map(|a| view! { <span class="t-body pj-quiet" dir="auto">{a}</span> })}
+                        <span class="t-headline" dir=dir_of(&r.name)>{r.name.clone()}</span>
+                        {r.about.map(|a| view! { <span class="t-body pj-quiet" dir=dir_of(&a)>{a.clone()}</span> })}
                         <span class="t-caption pj-quiet">{line}</span>
                     </span>
                     {(!edits.get()).then(|| view! { <IconView icon=Icon::Chevron size=20 /> })}
@@ -333,7 +347,7 @@ pub fn Projects(
         view! {
             <ListCard>
                 <ListRow title=tr("prj-to-join") caption=Signal::derive(move || n_of("prj-n-open", count(Row::open)))
-                    selected=on(|b| !matches!(b, Beside::Requests)) end=RowEnd::Chevron on_click=acts.list />
+                    selected=on(|b| matches!(b, Beside::List | Beside::Project(_) | Beside::Mine)) end=RowEnd::Chevron on_click=acts.list />
                 {answers.get().then(|| view! {
                     <ListRow title=tr("prj-requests") caption=Signal::derive(move || n_of("prj-n-waiting", waiting.get()))
                         selected=on(|b| *b == Beside::Requests) end=RowEnd::Chevron on_click=acts.requests />
@@ -358,6 +372,7 @@ pub fn Projects(
         (_, Beside::List) => 1,
         (_, Beside::Project(_)) => 2,
         (_, Beside::Requests) => 3,
+        _ => 4,
     });
     view! {
         <div class="pj pc-main pj-pc">
@@ -372,7 +387,8 @@ pub fn Projects(
                     0 => form.run(),
                     1 => list.run(),
                     2 => one.run(),
-                    _ => requests.run(),
+                    3 => requests.run(),
+                    _ => space.run(),
                 }}
             </section>
             {menus}
@@ -489,27 +505,11 @@ pub fn ProjectMenu(menu: Menu, acts: Acts) -> impl IntoView {
     }
 }
 
-/// Who mentors it: found by name, username or student ID, then made its mentor.
+/// Who was found, one to press.
 #[component]
-pub fn MentorSheet(
-    open: RwSignal<bool>,
-    finder: Finder,
-    picked: RwSignal<Option<(String, String)>>,
-    #[prop(into)] name: Signal<String>,
-    #[prop(into)] busy: Signal<bool>,
-    #[prop(into)] failed: Signal<Option<String>>,
-    on_done: Callback<()>,
-) -> impl IntoView {
+pub fn FoundPeople(finder: Finder, picked: RwSignal<Option<(String, String)>>) -> impl IntoView {
     let ui = expect_context::<Ui>();
-    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
-    let title = Signal::derive(move || {
-        let lang = ui.lang.get();
-        match name.get() {
-            n if n.trim().is_empty() => t(lang, "prj-mentor", None),
-            n => t(lang, "prj-mentor-for", Some(&args([("name", n.into())]))),
-        }
-    });
-    let found = move || {
+    move || {
         let lang = ui.lang.get();
         let all = finder.found.get();
         if all.is_empty() {
@@ -532,7 +532,29 @@ pub fn MentorSheet(
             })
             .collect_view();
         Some(view! { <ListCard>{rows}</ListCard> }.into_any())
-    };
+    }
+}
+
+/// Who mentors it: found by name, username or student ID, then made its mentor.
+#[component]
+pub fn MentorSheet(
+    open: RwSignal<bool>,
+    finder: Finder,
+    picked: RwSignal<Option<(String, String)>>,
+    #[prop(into)] name: Signal<String>,
+    #[prop(into)] busy: Signal<bool>,
+    #[prop(into)] failed: Signal<Option<String>>,
+    on_done: Callback<()>,
+) -> impl IntoView {
+    let ui = expect_context::<Ui>();
+    let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let title = Signal::derive(move || {
+        let lang = ui.lang.get();
+        match name.get() {
+            n if n.trim().is_empty() => t(lang, "prj-mentor", None),
+            n => t(lang, "prj-mentor-for", Some(&args([("name", n.into())]))),
+        }
+    });
     let gets = move || {
         picked.get().map(|(_, name)| {
             view! { <p class="t-body pj-quiet pj-gets">{t(ui.lang.get(), "prj-mentor-gets", Some(&args([("name", name.into())])))}</p> }
@@ -544,7 +566,7 @@ pub fn MentorSheet(
             <Button label=tr("prj-make-mentor") busy=busy disabled=Signal::derive(move || picked.with(Option::is_none)) on_click=on_done />
         }.into_any())>
             <crate::controls::TextField label=tr("prj-find-mentor") value=finder.words autocomplete="off" />
-            {found}
+            <FoundPeople finder=finder picked=picked />
             {gets}
             {move || failure(ui.lang.get(), "prj-not-saved", failed.get())}
         </Sheet>

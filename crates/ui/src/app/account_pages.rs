@@ -52,6 +52,7 @@ pub struct Mine {
     pub certificates: my_certificates::Section,
     pub badges: my_badges::Section,
     pub recap: recap::Section,
+    pub project: Callback<()>,
 }
 
 pub fn start(
@@ -720,7 +721,7 @@ pub fn start(
         view! {
             <Me phone=phone inbox=nav.inbox on_inbox=nav.to_inbox on_log_in=to_log_in on_create=to_create
                 on_finish=Callback::new(move |_| open_profile()) on_edit=edit_from_me on_settings=open_settings offline=offline
-                on_tickets=open_tickets on_schedule=mine.schedule.open on_tasks=mine.tasks.open pictures=mine.pictures.line on_pictures=mine.pictures.open certificates=mine.certificates.line on_certificates=mine.certificates.open badges=mine.badges.line on_badges=mine.badges.open recap=mine.recap.line on_recap=mine.recap.open loans=mine.loans.line on_loans=mine.loans.open components=mine.components.seen on_components=mine.components.from_me meetings=mine.meetings.any on_meetings=mine.meetings.open on_card=Callback::new(move |_| route.set(Route::MemberCard))>
+                on_tickets=open_tickets on_schedule=mine.schedule.open on_tasks=mine.tasks.open pictures=mine.pictures.line on_pictures=mine.pictures.open certificates=mine.certificates.line on_certificates=mine.certificates.open badges=mine.badges.line on_badges=mine.badges.open recap=mine.recap.line on_recap=mine.recap.open loans=mine.loans.line on_loans=mine.loans.open on_project=mine.project components=mine.components.seen on_components=mine.components.from_me meetings=mine.meetings.any on_meetings=mine.meetings.open on_card=Callback::new(move |_| route.set(Route::MemberCard))>
                 {card.then(|| view! { <crate::screens::shell::HomeScreenCard /> })}
             </Me>
         }

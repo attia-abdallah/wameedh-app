@@ -520,6 +520,7 @@ fn section_of(purpose: Option<&str>) -> &'static str {
             "session_file" | "question_picture" | "application_file" | "workshop_artwork"
             | "workshop_task_file",
         ) => "Workshops",
+        Some("project_task_file") => "Projects",
         Some("item_photo") => "Logistics",
         Some("contact_file") => "Contacts",
         Some("paper_scan") => "Secretary",

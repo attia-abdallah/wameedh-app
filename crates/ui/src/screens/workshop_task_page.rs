@@ -162,8 +162,17 @@ pub fn TaskView(
     on_retry: Callback<()>,
     #[prop(into)] offline: Signal<bool>,
     phone: bool,
+    /// At the end of the phone's bar.
+    #[prop(optional, into)]
+    end: Option<ViewFn>,
+    /// After it, for who checks a project's task (P6.19).
+    #[prop(optional)]
+    checked: Option<Callback<TaskPage, Option<AnyView>>>,
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
+    // A project's: its mentor opens a hand-in again, not an organiser.
+    let project =
+        Signal::derive(move || state.with(|s| matches!(s, Load::Ready(p) if p.project.is_some())));
     let body = move || {
         let lang = ui.lang.get();
         match state.get() {
@@ -171,12 +180,17 @@ pub fn TaskView(
             Load::Error(code) => not_loaded(lang, "ls-task-error", code, on_retry),
             Load::Ready(p) => {
                 let whose = match (&p.line.team, p.session_n) {
+                    _ if p.project.is_some() => {
+                        Some(super::project_space::who_of(lang, &p.line)).filter(|w| !w.is_empty())
+                    }
                     (Some(m), _) => Some(team_name(lang, m)),
                     (None, Some(n)) => Some(say(lang, "ls-session-n", [("n", n.to_string())])),
                     _ => None,
                 };
                 let head = sentences(whose.into_iter().chain([due(lang, &p.line)]));
                 let may = p.may;
+                let mine = !p.runs || p.project.is_some() && may;
+                let checked = checked.and_then(|c| c.run(p.clone()));
                 view! {
                     <p class="t-label ls-line">{head}</p>
                     {move || (offline.get() && may).then(|| offline_note(t(ui.lang.get(), "ls-task-offline", None)))}
@@ -188,17 +202,18 @@ pub fn TaskView(
                             <FileRows files=p.files.clone() on_open=on_open />
                         </section>
                     })}
-                    {(!p.runs).then(|| view! {
+                    {(mine && (p.project.is_none() || p.line.mine)).then(|| view! {
                         <WorkBox page=p form=form acts=acts on_open=on_open offline=offline phone=phone />
                     })}
+                    {checked}
                 }
                 .into_any()
             }
         }
     };
     view! {
-        <Page phone=phone on_back=on_back>{body}</Page>
-        <WorkSheets form=form acts=acts phone=phone />
+        <Page phone=phone on_back=on_back end=end.map(|e| e.run())>{body}</Page>
+        <WorkSheets form=form acts=acts project=project phone=phone />
     }
 }
 
@@ -222,12 +237,20 @@ fn WorkBox(
         "ls-your-work"
     };
     let stands = match l.state {
+        State::Done if page.project.is_some() => Some(t(lang, "psp-validated", None)),
         State::Done => Some(t(lang, "ls-done", None)),
         State::Handed => Some(handed(lang, l.at.as_deref(), l.late)),
         State::Closed => Some(t(lang, "ls-not-handed", None)),
         State::Reopened => Some(t(lang, "ls-reopened", None)),
         _ => None,
     };
+    // Opened again: what the mentor said of it, over the work.
+    let word = page
+        .work
+        .clone()
+        .filter(|_| page.may && page.project.is_some())
+        .and_then(|w| Some((w.done_by, w.comment?)))
+        .map(|(by, said)| comment_of(by, said));
     let rest = if page.may {
         let once = match (l.for_team, l.state) {
             (_, State::Overdue) => "ls-once-late",
@@ -245,13 +268,25 @@ fn WorkBox(
                 <h2 class="t-headline">{tr(title)}</h2>
                 {stands.map(|s| view! { <span class="t-label">{s}</span> })}
             </div>
+            {word}
             {rest}
         </section>
     }
 }
 
+/// What was said of the work, under who said it.
+fn comment_of(by: Option<String>, said: String) -> impl IntoView {
+    view! {
+        <div class="ls-comment">
+            {by.map(|n| view! { <p class="t-label ls-line">{n}</p> })}
+            <p class="t-body" dir="auto">{said}</p>
+        </div>
+    }
+}
+
+/// `done`: there is nothing left to hand in.
 #[component]
-fn HandedIn(work: Work, for_team: bool, done: bool, on_open: Opens) -> impl IntoView {
+pub fn HandedIn(work: Work, for_team: bool, done: bool, on_open: Opens) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let lang = ui.lang.get_untracked();
     let files = work
@@ -270,14 +305,7 @@ fn HandedIn(work: Work, for_team: bool, done: bool, on_open: Opens) -> impl Into
         .by
         .filter(|_| for_team)
         .map(|n| say(lang, "ls-by", [("name", n)]));
-    let comment = work.comment.map(|c| {
-        view! {
-            <div class="ls-comment">
-                {work.done_by.map(|n| view! { <p class="t-label ls-line">{n}</p> })}
-                <p class="t-body" dir="auto">{c}</p>
-            </div>
-        }
-    });
+    let comment = work.comment.map(|c| comment_of(work.done_by, c));
     view! {
         <div class="ls-items">{files}</div>
         {work.note.map(|n| view! { <p class="t-body ls-line ls-work-line" dir="auto">{n}</p> })}
@@ -460,9 +488,22 @@ fn AddMenu(form: WorkForm, acts: WorkActs) -> impl IntoView {
 }
 
 #[component]
-fn WorkSheets(form: WorkForm, acts: WorkActs, phone: bool) -> impl IntoView {
+fn WorkSheets(
+    form: WorkForm,
+    acts: WorkActs,
+    #[prop(into)] project: Signal<bool>,
+    phone: bool,
+) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let ask_body = Signal::derive(move || {
+        let key = if project.get() {
+            "psp-ask-body"
+        } else {
+            "ls-ask-body"
+        };
+        t(ui.lang.get(), key, None)
+    });
     let of = choosers();
     let add = move || {
         let link = Callback::new(move |()| {
@@ -513,7 +554,7 @@ fn WorkSheets(form: WorkForm, acts: WorkActs, phone: bool) -> impl IntoView {
             }.into_any())>
             <TextField label=tr("own-link") value=form.link inputmode="url" autocomplete="off" error=wrong />
         </Sheet>
-        <Sheet open=form.asking title=tr("ls-ask") body=tr("ls-ask-body") form=true confirm_dialog=true actions_start=true
+        <Sheet open=form.asking title=tr("ls-ask") body=ask_body form=true confirm_dialog=true actions_start=true
             actions=Box::new(move || view! {
                 <Button label=tr("ls-not-yet") kind=ButtonKind::Quiet on_click=Callback::new(move |()| form.asking.set(false)) />
                 <Button label=tr("ls-hand-in") on_click=Callback::new(move |()| { form.asking.set(false); acts.hand_in.run(()) }) />

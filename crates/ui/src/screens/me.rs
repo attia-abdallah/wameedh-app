@@ -67,6 +67,8 @@ pub fn Me(
     #[prop(into)]
     loans: Signal<Option<String>>,
     on_loans: Callback<()>,
+    /// The project they are on (P6.19), or that they are on none.
+    on_project: Callback<()>,
     /// What the club has for projects (P9.11), for who may see it.
     #[prop(into)]
     components: Signal<bool>,
@@ -205,6 +207,7 @@ pub fn Me(
                         <Show when=move || meetings.get()>
                             <ListRow title=tr("mee-meetings") end=RowEnd::Chevron on_click=on_meetings />
                         </Show>
+                        <ListRow title=tr("prj-yours") end=RowEnd::Chevron on_click=on_project />
                         <ListRow title=tr("me-certificates") caption=Signal::derive(move || certificates.get().unwrap_or_else(|| none_yet.get()))
                             end=RowEnd::Chevron on_click=on_certificates />
                         <ListRow title=tr("bdg-title") caption=Signal::derive(move || badges.get().unwrap_or_else(|| none_yet.get()))

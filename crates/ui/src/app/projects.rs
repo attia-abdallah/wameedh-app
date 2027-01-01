@@ -1,7 +1,7 @@
 //! Projects (P6.06 to P6.08): the tab, a project, asking to join, answering who asks, and
 //! making one. The lists and what was opened are kept on the device, to show offline.
 
-use super::{Nav, Route, Screen, finder};
+use super::{Nav, Route, Screen, finder, project_space, task_editor};
 use crate::screens::audience::unfinished;
 use crate::screens::project::{Acts as ProjectActs, Asking, PageState, Project};
 use crate::screens::project_form::{ProjectForm, ProjectFormPage};
@@ -30,9 +30,16 @@ pub struct Section {
     pub screen: Screen,
     /// Opens one of its places, once the section shows.
     pub go: Callback<Beside>,
+    /// The project space of their own project, from Me.
+    pub mine: Callback<()>,
 }
 
-pub fn start(nav: Nav, today: Day, catalogue: RwSignal<Catalogue>) -> Section {
+pub fn start(
+    nav: Nav,
+    today: Day,
+    catalogue: RwSignal<Catalogue>,
+    editor: task_editor::Section,
+) -> Section {
     let Nav {
         account,
         offline,
@@ -199,6 +206,8 @@ pub fn start(nav: Nav, today: Day, catalogue: RwSignal<Catalogue>) -> Section {
                     answering.clear();
                     load_requests();
                 }
+                // The project space reads its own.
+                Beside::Space(_) | Beside::Task(..) | Beside::Mine => {}
             }
         }
         now
@@ -214,6 +223,15 @@ pub fn start(nav: Nav, today: Day, catalogue: RwSignal<Catalogue>) -> Section {
         }
         off
     });
+
+    let space = project_space::start(
+        nav,
+        beside,
+        state,
+        editor,
+        person,
+        Callback::new(move |()| load()),
+    );
 
     // Asking to join ---------------------------------------------------------------
     let send = move |take_back: bool| {
@@ -435,6 +453,7 @@ pub fn start(nav: Nav, today: Day, catalogue: RwSignal<Catalogue>) -> Section {
     };
     let acts = Acts {
         open: Callback::new(move |id| to(Beside::Project(id))),
+        space: Callback::new(move |id| to(Beside::Space(id))),
         requests: Callback::new(move |()| to(Beside::Requests)),
         list: Callback::new(move |()| to(Beside::List)),
         add: Callback::new(move |()| form.add()),
@@ -449,6 +468,7 @@ pub fn start(nav: Nav, today: Day, catalogue: RwSignal<Catalogue>) -> Section {
     };
     let one_acts = ProjectActs {
         back: acts.list,
+        space: acts.space,
         retry: Callback::new(move |()| {
             one.set(PageState::Loading);
             load_one();
@@ -513,7 +533,8 @@ pub fn start(nav: Nav, today: Day, catalogue: RwSignal<Catalogue>) -> Section {
                 view! {
                     <Projects state=state beside=beside hidden=hidden menu=menu acts=acts today=today phone=phone
                         me=Signal::derive(user) inbox=nav.inbox offline=offline loaded_at=loaded_at writing=form.open
-                        form=the_form.clone() one=the_one.clone() requests=the_requests.clone() />
+                        form=the_form.clone() one=the_one.clone() requests=the_requests.clone()
+                        space=ViewFn::from(move || space.run(phone)) />
                 }
                 .into_any()
             }
@@ -525,13 +546,15 @@ pub fn start(nav: Nav, today: Day, catalogue: RwSignal<Catalogue>) -> Section {
             (true, _) => 0,
             (_, Beside::List) => 1,
             (_, Beside::Project(_)) => 2,
-            _ => 3,
+            (_, Beside::Requests) => 3,
+            _ => 4,
         });
         (move || match what.get() {
             0 => view! { <div class="pj pj-paged">{the_form.run()}</div> }.into_any(),
             1 => home(),
             2 => view! { <div class="pj pj-paged">{the_one.run()}</div> }.into_any(),
-            _ => view! { <div class="pj pj-paged">{the_requests.run()}</div> }.into_any(),
+            3 => view! { <div class="pj pj-paged">{the_requests.run()}</div> }.into_any(),
+            _ => view! { <div class="pj pj-paged">{space.run(true)}</div> }.into_any(),
         })
         .into_any()
     };
@@ -540,6 +563,15 @@ pub fn start(nav: Nav, today: Day, catalogue: RwSignal<Catalogue>) -> Section {
         paged: Signal::derive(move || form.open.get() || beside.with(|b| *b != Beside::List)),
         screen: Callback::new(screen),
         go: Callback::new(to),
+        mine: Callback::new(move |()| {
+            if pc.get_untracked() {
+                pc_section.set("projects");
+            } else {
+                tab.set(TabId::Projects);
+            }
+            // The section opens on its list first.
+            set_timeout(move || beside.set(Beside::Mine), std::time::Duration::ZERO);
+        }),
     }
 }
 

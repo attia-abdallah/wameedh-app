@@ -17,6 +17,7 @@ use crate::screens::contact_page::said_part;
 use crate::screens::contacts::{capital, not_loaded};
 use crate::screens::ticket::failure;
 use crate::screens::ticket_words::{args, day_said};
+use crate::shared::direction::dir_of;
 use crate::shared::load::Load;
 
 pub type PageState = Load<Page>;
@@ -65,6 +66,8 @@ impl Default for Asking {
 #[derive(Clone, Copy)]
 pub struct Acts {
     pub back: Callback<()>,
+    /// The project space, for who is on it.
+    pub space: Callback<String>,
     pub retry: Callback<()>,
     /// Somebody's profile: id and name.
     pub person: Callback<(String, String)>,
@@ -106,15 +109,20 @@ fn left(lang: Lang, p: &Page) -> Option<String> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Foot {
     Nothing,
+    /// They are on it: the project space.
+    Inside(String),
     Ask,
     Asked(String),
-    Said { line: String, again: bool },
+    Said {
+        line: String,
+        again: bool,
+    },
 }
 
 fn foot(lang: Lang, p: &Page, visitor: bool, today: Day) -> Foot {
     let line = |line: String| Foot::Said { line, again: false };
     if p.inside || p.runs && !p.can_ask {
-        return Foot::Nothing;
+        return Foot::Inside(p.row.id.clone());
     }
     if let Some(day) = &p.asked_on {
         let day = day_said(lang, day, today);
@@ -255,6 +263,9 @@ pub fn Project(
         };
         let foot = match foot {
             Foot::Nothing => None,
+            Foot::Inside(id) => Some(
+                view! { <Button label=tr("psp-open") on_click=Callback::new(move |()| acts.space.run(id.clone())) /> }.into_any(),
+            ),
             Foot::Ask => Some(view! { <Button label=tr("prj-ask") disabled=offline on_click=ask /> }.into_any()),
             Foot::Asked(line) => Some(
                 view! {
@@ -274,11 +285,12 @@ pub fn Project(
         .map(|f| view! { <div class="pj-foot" class:pj-bar=phone>{not_done}<div class="pj-foot-row">{f}</div></div> });
         let (here, bar) = if phone { (None, foot) } else { (foot, None) };
         let title = p.row.name.clone();
+        let dir = dir_of(&wameedh_supa::text::plain(&p.objective));
         let objective = (!p.objective.is_empty())
-            .then(|| view! { <div class="t-body pj-objective" dir="auto"><RichRead blocks=p.objective.clone() /></div> });
+            .then(|| view! { <div class="t-body pj-objective" dir=dir><RichRead blocks=p.objective.clone() /></div> });
         view! {
             <div class="pj-page">
-                <h1 class="t-large-title" dir="auto">{title}</h1>
+                <h1 class="t-large-title" dir=dir_of(&title)>{title.clone()}</h1>
                 {hidden}
                 {objective}
                 {facts}

@@ -204,7 +204,11 @@ pub fn start(nav: Nav) -> Section {
             }
         });
     });
-    let open = workshop_task_files::opener(account, false, move |said| form.failed.set(said));
+    let open = workshop_task_files::opener(
+        account,
+        Some(wameedh_supa::learning::Whose::Workshop),
+        move |said| form.failed.set(said),
+    );
     let retry = Callback::new(move |()| again());
     let acts = Callback::new(move |h: Host| HandActs {
         open_one: h.open_one,

@@ -188,3 +188,13 @@ inbox-prj-refused = ليس هذه المرة لمشروع { $project }
 inbox-prj-mentor = أنت مؤطّر { $project }
 inbox-prj-mentor-body = فريقه ومهامه وطلباته بين يديك.
 inbox-prj-gone = حُذف { $project }
+
+## The project space (P6.19)
+inbox-prj-task = مهمة جديدة: { $task }
+inbox-prj-due = قبل { $when }
+inbox-prj-handed = سلّم { $name } { $task }
+inbox-prj-validated = اعتُمدت { $task }
+inbox-prj-reopened = أُعيد فتح { $task }
+inbox-prj-left = غادر { $name } { $project }
+inbox-prj-off = لم تعد في فريق { $project }
+inbox-prj-added = أنت الآن في { $project }

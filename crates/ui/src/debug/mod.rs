@@ -11,6 +11,7 @@ mod badges;
 mod inactive;
 mod learning;
 mod meetings;
+mod project_space;
 mod projects;
 mod recap;
 pub mod rich_text;
@@ -417,6 +418,11 @@ pub fn page(ui: Ui, account: Account) -> Option<AnyView> {
     // address: #project-{full,noteam,ask,asknew,sending,notsent,asked,notwithdrawn,refused,refusednoword,noneleft,elsewhere,notopen,accepted,visitor,login,washidden,gone,loading,error,offline,long}[-ar|-fr][-day][-phone] | P6.07 A project | Figma's Smart greenhouse (237:79886, 237:80768) | lang day phone
     if let Some(state) = asked.state("#project-", "full") {
         let of = crate::screens::projects::Beside::Project("p2".into());
+        return shown(view! { <projects::ProjectsPreview state=state of=of /> });
+    }
+    // address: #projectspace-{tasks,team,about,mentor,mentorteam,mentorabout,none,mentornone,loading,error,offline,long,leave,leaving,notleft,notin,add,addfound,notadded,mate,takeoff,task,taskreopened,taskhanded,taskvalidated,taskask,check,checking,notchecked,checkreopened,checkdone,checkopen,new,edit,editdelete}[-ar|-fr][-day][-phone] | P6.19 Project space | Figma's Smart greenhouse (238:77513) | lang day phone
+    if let Some(state) = asked.state("#projectspace-", "tasks") {
+        let of = crate::screens::projects::Beside::Space("p2".into());
         return shown(view! { <projects::ProjectsPreview state=state of=of /> });
     }
     // address: #projectrequests-{full,mentor,message,messagesending,messagenotsent,accepting,taken,noneleft,decided,empty,loading,error,offline}[-ar|-fr][-day][-phone] | P6.08 Applications to join | Figma's three requests (237:81764, 237:82083) | lang day phone

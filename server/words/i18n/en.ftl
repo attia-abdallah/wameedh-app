@@ -160,3 +160,13 @@ inbox-prj-refused = Not this time for { $project }
 inbox-prj-mentor = You mentor { $project }
 inbox-prj-mentor-body = Its team, its tasks and its requests are yours.
 inbox-prj-gone = { $project } was deleted
+
+## The project space (P6.19)
+inbox-prj-task = New task: { $task }
+inbox-prj-due = By { $when }
+inbox-prj-handed = { $name } handed in { $task }
+inbox-prj-validated = { $task } is validated
+inbox-prj-reopened = { $task } is open again
+inbox-prj-left = { $name } left { $project }
+inbox-prj-off = You’re off the team of { $project }
+inbox-prj-added = You’re on { $project }

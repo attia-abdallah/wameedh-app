@@ -9,8 +9,11 @@ use crate::Supa;
 use crate::audience::AudienceRule;
 use crate::auth::Session;
 use crate::contacts::Part;
+use crate::learning::{TaskLine, TaskPage, read};
+use crate::session_content::Limits;
 use crate::tasks::Who;
 use crate::text::{Block, ready};
+use crate::workshop_tasks::Task;
 
 /// A row of the list.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -31,6 +34,15 @@ pub struct Row {
     pub people: u32,
     /// The reader is on it, or mentors it.
     pub mine: bool,
+    /// The task to do next, for who is on it (P6.19).
+    pub next: Option<Next>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Next {
+    pub title: String,
+    pub due: Option<String>,
 }
 
 impl Row {
@@ -101,6 +113,33 @@ pub struct Page {
     pub waiting: u32,
     /// None when it isn't shown to the reader.
     pub team: Option<Vec<Mate>>,
+}
+
+/// A project from the inside (P6.19): its tasks, its team and what it is. Times are the
+/// club's, "2026-12-13T23:59".
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Space {
+    pub id: String,
+    pub name: String,
+    pub now: String,
+    pub mentor: Option<Who>,
+    /// The reader makes its tasks and checks them.
+    pub runs: bool,
+    /// The reader is on its team.
+    pub inside: bool,
+    /// `2026-11-02`.
+    pub started: String,
+    pub repository: Option<String>,
+    pub left: Option<u32>,
+    /// Requests to join, for who runs it.
+    pub waiting: u32,
+    pub objective: Vec<Block>,
+    pub parts: Vec<Part>,
+    pub team: Vec<Mate>,
+    pub tasks: Vec<TaskLine>,
+    #[serde(skip_serializing)]
+    pub limits: Limits,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -277,6 +316,86 @@ impl Supa {
         .await
         .map(|_| ())
     }
+
+    /// W-404: not one of theirs.
+    pub async fn project_space(&self, session: &Session, id: &str) -> Result<Space, ErrorCode> {
+        let of = json!({ "project": id });
+        read(self.rpc(session, "project_space", of).await?)
+    }
+
+    pub async fn project_task_page(
+        &self,
+        session: &Session,
+        task: &str,
+    ) -> Result<TaskPage, ErrorCode> {
+        let of = json!({ "task": task });
+        read(self.rpc(session, "project_task_page", of).await?)
+    }
+
+    /// Makes it, or changes it when it has an id. Who it is new for gets a note.
+    pub async fn save_project_task(
+        &self,
+        session: &Session,
+        project: &str,
+        t: &Task,
+    ) -> Result<(), ErrorCode> {
+        let task = json!({ "id": t.id, "title": t.title, "body": t.body, "files": t.files,
+            "to": t.to, "due": t.due });
+        let of = json!({ "project": project, "task": task });
+        self.rpc(session, "save_project_task", of).await.map(|_| ())
+    }
+
+    /// Validated, or opened again so that it is changed.
+    pub async fn check_project_task(
+        &self,
+        session: &Session,
+        task: &str,
+        good: bool,
+        comment: &str,
+    ) -> Result<(), ErrorCode> {
+        let of = json!({ "task": task, "good": good, "comment": comment });
+        self.rpc(session, "check_project_task", of)
+            .await
+            .map(|_| ())
+    }
+
+    /// Its files go to the Drive's trash, then the task and its hand-in.
+    pub async fn delete_project_task(
+        &self,
+        session: &Session,
+        task: &str,
+    ) -> Result<(), ErrorCode> {
+        let of = json!({ "purpose": "project_task_delete", "task": task });
+        self.with_files(session, of).await
+    }
+
+    /// Adds somebody to the team, or writes the part they do. D-409: no place left, or they
+    /// are on a project already.
+    pub async fn project_mate(
+        &self,
+        session: &Session,
+        project: &str,
+        person: &str,
+        part: &str,
+    ) -> Result<(), ErrorCode> {
+        let of = json!({ "project": project, "person": person, "part": part });
+        self.rpc(session, "project_mate", of).await.map(|_| ())
+    }
+
+    pub async fn project_mate_off(
+        &self,
+        session: &Session,
+        project: &str,
+        person: &str,
+    ) -> Result<(), ErrorCode> {
+        let of = json!({ "project": project, "person": person });
+        self.rpc(session, "project_mate_off", of).await.map(|_| ())
+    }
+
+    pub async fn leave_project(&self, session: &Session, project: &str) -> Result<(), ErrorCode> {
+        let of = json!({ "project": project });
+        self.rpc(session, "leave_project", of).await.map(|_| ())
+    }
 }
 
 #[cfg(test)]
@@ -300,6 +419,19 @@ mod tests {
         assert!(!p.runs && p.asked_on.is_none() && p.parts.len() == 1);
         let again: Page = serde_json::from_value(serde_json::to_value(&p).unwrap()).unwrap();
         assert_eq!(again, p);
+    }
+
+    #[test]
+    fn a_space_as_the_database_sends_it() {
+        let s: Space = serde_json::from_value(json!({
+            "id": "p1", "name": "Smart greenhouse", "now": "2026-12-08T10:00", "runs": true, "waiting": 1,
+            "started": "2026-11-02", "objective": [], "parts": [], "team": [{ "id": "u2", "name": "Omar" }],
+            "tasks": [{ "id": "t", "title": "Wire it", "state": "handed", "to": [{ "id": "u2", "name": "Omar" }] }]
+        }))
+        .unwrap();
+        assert!(s.runs && !s.inside && s.tasks[0].state.is_in());
+        let again: Space = serde_json::from_value(serde_json::to_value(&s).unwrap()).unwrap();
+        assert_eq!(again, s);
     }
 
     #[test]

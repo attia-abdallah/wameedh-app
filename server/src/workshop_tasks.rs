@@ -1,7 +1,8 @@
 //! The files of a workshop's tasks (P3.04), of its teams' jobs (P3.06) and what people hand
 //! in (P3.02): sent straight to the club's Drive, opened with a pass, and to the Drive's
 //! trash once nothing has them or their task is deleted. The app's upload limits (P5.14)
-//! hold for pictures and videos, 100 MB for anything else.
+//! hold for pictures and videos, 100 MB for anything else. A project's tasks (P6.19) go the
+//! same way, with functions of their own in the database: `Kind` says which.
 
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -16,11 +17,49 @@ use crate::{
     signed_in, stream_response,
 };
 
-const PURPOSE: &str = "workshop_task_file";
+/// Whose tasks they are: a workshop's or a project's. The database's functions have the same
+/// arguments for both, but for the name of what the task belongs to.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Kind {
+    Workshop,
+    Project,
+}
+
+impl Kind {
+    /// By what the app asks for: `workshop_task_file`, `project_task_delete`...
+    pub fn of(purpose: &str) -> Option<Self> {
+        [Self::Workshop, Self::Project]
+            .into_iter()
+            .find(|k| purpose.starts_with(&format!("{}_task_", k.name())))
+    }
+
+    /// The argument that says which one.
+    fn name(self) -> &'static str {
+        match self {
+            Self::Workshop => "workshop",
+            Self::Project => "project",
+        }
+    }
+
+    /// What its files are for: also the address that opens one.
+    pub fn purpose(self) -> &'static str {
+        match self {
+            Self::Workshop => "workshop_task_file",
+            Self::Project => "project_task_file",
+        }
+    }
+
+    fn function(self, end: &str) -> String {
+        format!("{}_task_{end}", self.name())
+    }
+}
+
 const GONE: Fail = Fail::new(404, "F-404");
 
 #[derive(Deserialize)]
 pub struct Start {
+    /// The workshop, or the project.
+    #[serde(alias = "project")]
     pub workshop: String,
     /// The task it is handed in for; none: it goes with a task or a team's job.
     #[serde(default)]
@@ -34,6 +73,7 @@ pub struct Start {
 /// The names of its folders and the limits, when `person` may send a file there.
 async fn place(
     db: &Service,
+    kind: Kind,
     person: &str,
     workshop: &str,
     task: Option<&str>,
@@ -43,25 +83,33 @@ async fn place(
     }
     let v = ask(
         db,
-        "workshop_task_file_place",
-        json!({ "viewer": person, "workshop": workshop, "task": task }),
+        &kind.function("file_place"),
+        json!({ "viewer": person, kind.name(): workshop, "task": task }),
     )
     .await?;
     if v.is_null() { Err(NOT_ALLOWED) } else { Ok(v) }
 }
 
-/// `Workshops/{workshop}/Tasks`, and in it `{task}` for what is handed in.
+/// `Workshops/{workshop}/Tasks` or `Projects/{project}/Tasks`, and in it `{task}` for what is
+/// handed in.
 pub async fn start(
     drive: &Drive,
     db: &Service,
+    kind: Kind,
     person: &str,
     s: &Start,
     origin: Option<&str>,
 ) -> Result<Value, Fail> {
-    let v = place(db, person, &s.workshop, s.task.as_deref()).await?;
+    let v = place(db, kind, person, &s.workshop, s.task.as_deref()).await?;
     accepted(&s.mime, s.size, false, &v)?;
     let name = v["name"].as_str().ok_or(SERVER)?;
-    let of = drive.workshop_folder(&s.workshop, name).await?;
+    let of = match kind {
+        Kind::Workshop => drive.workshop_folder(&s.workshop, name).await?,
+        Kind::Project => {
+            let all = drive.folder(&["Projects"]).await?;
+            drive.own_folder(&all, "project", &s.workshop, name).await?
+        }
+    };
     let mut folder = drive
         .own_folder(&of, "tasks_of", &s.workshop, "Tasks")
         .await?;
@@ -79,7 +127,7 @@ pub async fn start(
             mime,
             s.size,
             &folder,
-            json!({ "person": person, "purpose": PURPOSE, "content_of": s.workshop,
+            json!({ "person": person, "purpose": kind.purpose(), "content_of": s.workshop,
                 "task": s.task.as_deref().unwrap_or("") }),
             origin,
         )
@@ -94,6 +142,7 @@ struct Sent {
 
 #[derive(Deserialize)]
 struct Tidy {
+    #[serde(alias = "project")]
     workshop: String,
     #[serde(default)]
     files: Vec<String>,
@@ -113,42 +162,49 @@ pub async fn complete(
     purpose: &str,
     rest: Value,
 ) -> Result<Value, Fail> {
+    let kind = Kind::of(purpose).ok_or(BAD_REQUEST)?;
     match purpose {
-        PURPOSE => {
+        "workshop_task_file" | "project_task_file" => {
             let sent: Sent = serde_json::from_value(rest).map_err(|_| BAD_REQUEST)?;
             let drive = Drive::connect(client).await?;
-            let v = finish(&drive, db, person, &sent.drive_id).await;
+            let v = finish(&drive, db, kind, person, &sent.drive_id).await;
             // Trying again sends it again: this one isn't left on the Drive.
             if v.is_err() {
                 drive.discard(db, person, &sent.drive_id).await;
             }
             v
         }
-        "workshop_task_files_tidy" => {
+        "workshop_task_files_tidy" | "project_task_files_tidy" => {
             let t: Tidy = serde_json::from_value(rest).map_err(|_| BAD_REQUEST)?;
-            tidy(client, db, person, &t).await
+            tidy(client, db, kind, person, &t).await
         }
-        "workshop_task_delete" => {
+        "workshop_task_delete" | "project_task_delete" => {
             let d: Delete = serde_json::from_value(rest).map_err(|_| BAD_REQUEST)?;
-            delete(client, db, person, &d.task).await
+            delete(client, db, kind, person, &d.task).await
         }
         _ => Err(BAD_REQUEST),
     }
 }
 
-async fn finish(drive: &Drive, db: &Service, person: &str, drive_id: &str) -> Result<Value, Fail> {
+async fn finish(
+    drive: &Drive,
+    db: &Service,
+    kind: Kind,
+    person: &str,
+    drive_id: &str,
+) -> Result<Value, Fail> {
     let file = drive.describe(drive_id).await?;
-    if file.prop("person") != Some(person) || file.prop("purpose") != Some(PURPOSE) {
+    if file.prop("person") != Some(person) || file.prop("purpose") != Some(kind.purpose()) {
         return Err(NOT_ALLOWED);
     }
     let workshop = file.prop("content_of").unwrap_or_default();
     let task = file.prop("task").filter(|t| !t.is_empty());
-    let most = place(db, person, workshop, task).await?;
+    let most = place(db, kind, person, workshop, task).await?;
     accepted(&file.mime_type, file.size(), false, &most)?;
     let v = ask(
         db,
-        "workshop_task_file_add",
-        json!({ "viewer": person, "workshop": workshop, "task": task, "file": {
+        &kind.function("file_add"),
+        json!({ "viewer": person, kind.name(): workshop, "task": task, "file": {
             "drive_id": file.id, "name": file.name, "mime": file.mime_type, "size": file.size() } }),
     )
     .await?;
@@ -183,6 +239,7 @@ pub async fn trash(client: &reqwest::Client, files: &[Of]) -> Result<Vec<String>
 async fn tidy(
     client: &reqwest::Client,
     db: &Service,
+    kind: Kind,
     person: &str,
     t: &Tidy,
 ) -> Result<Value, Fail> {
@@ -192,8 +249,8 @@ async fn tidy(
     let step = async |files: &[String], gone: bool| {
         let v = ask(
             db,
-            "workshop_task_files_unused",
-            json!({ "viewer": person, "workshop": t.workshop, "files": files, "gone": gone }),
+            &kind.function("files_unused"),
+            json!({ "viewer": person, kind.name(): t.workshop, "files": files, "gone": gone }),
         )
         .await?;
         if v.is_null() { Err(NOT_ALLOWED) } else { Ok(v) }
@@ -212,6 +269,7 @@ async fn tidy(
 async fn delete(
     client: &reqwest::Client,
     db: &Service,
+    kind: Kind,
     person: &str,
     task: &str,
 ) -> Result<Value, Fail> {
@@ -221,7 +279,7 @@ async fn delete(
     let step = async |gone: bool| {
         let v = ask(
             db,
-            "workshop_task_delete",
+            &kind.function("delete"),
             json!({ "viewer": person, "task": task, "gone": gone }),
         )
         .await?;
@@ -236,16 +294,17 @@ async fn delete(
 }
 
 /// What a pass is signed for: never the same as another file's.
-fn signed_for(file: &str) -> String {
-    format!("{PURPOSE} {file}")
+fn signed_for(kind: Kind, file: &str) -> String {
+    format!("{} {file}", kind.purpose())
 }
 
-/// `/api/photo?workshop_task_file=<id>`: a pass, and with `&pass=...` the file. A picture, a video or
+/// `/api/photo?workshop_task_file=<id>`, or `project_task_file`: a pass, and with `&pass=...` the file. A picture, a video or
 /// a PDF opens in its own tab; anything else is saved, never shown inside the app's address.
 pub async fn show(
     req: &Request,
     client: &reqwest::Client,
     db: &Service,
+    kind: Kind,
     file: &str,
 ) -> Result<Response<ResponseBody>, Fail> {
     if !is_uuid(file) {
@@ -254,13 +313,16 @@ pub async fn show(
     let origin = origin_of(req);
     let secret = env("SUPABASE_SERVICE_KEY")?;
     if let Some(pass) = query_param(req, "pass") {
-        if !pass_holds(&secret, &signed_for(file), &pass, now()) {
+        if !pass_holds(&secret, &signed_for(kind, file), &pass, now()) {
             return Err(NOT_ALLOWED);
         }
         let v = db
             .json(db.request(
                 reqwest::Method::GET,
-                &format!("files?id=eq.{file}&purpose=eq.{PURPOSE}&select=drive_id,name,mime"),
+                &format!(
+                    "files?id=eq.{file}&purpose=eq.{}&select=drive_id,name,mime",
+                    kind.purpose()
+                ),
             ))
             .await?;
         let id = v[0]["drive_id"].as_str().ok_or(GONE)?;
@@ -274,12 +336,12 @@ pub async fn show(
     let person = signed_in(req, client).await?;
     let v = ask(
         db,
-        "workshop_task_file_opens",
+        &kind.function("file_opens"),
         json!({ "viewer": person, "file": file }),
     )
     .await?;
     v["file"].as_str().ok_or(GONE)?;
-    let pass = sign_pass(&secret, &signed_for(file), now() + PASS_SECONDS);
+    let pass = sign_pass(&secret, &signed_for(kind, file), now() + PASS_SECONDS);
     json_response(200, json!({ "pass": pass }), origin.as_deref()).map_err(|_| SERVER)
 }
 
@@ -305,6 +367,30 @@ mod tests {
     #[test]
     fn a_sessions_pass_opens_no_hand_in() {
         let pass = sign_pass("key", "session_file a", 100);
-        assert!(!pass_holds("key", &signed_for("a"), &pass, 50));
+        assert!(!pass_holds(
+            "key",
+            &signed_for(Kind::Workshop, "a"),
+            &pass,
+            50
+        ));
+        // Nor does a workshop's hand-in open a project's.
+        let pass = sign_pass("key", &signed_for(Kind::Workshop, "a"), 100);
+        assert!(!pass_holds(
+            "key",
+            &signed_for(Kind::Project, "a"),
+            &pass,
+            50
+        ));
+    }
+
+    #[test]
+    fn what_is_asked_says_whose_task_it_is() {
+        assert_eq!(Kind::of("workshop_task_file"), Some(Kind::Workshop));
+        assert_eq!(Kind::of("project_task_files_tidy"), Some(Kind::Project));
+        assert_eq!(Kind::of("task_file"), None);
+        assert_eq!(
+            Kind::Project.function("files_unused"),
+            "project_task_files_unused"
+        );
     }
 }

@@ -201,6 +201,9 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                         Beside::List => Place::Section(key),
                         Beside::Project(id) => Place::Project(id),
                         Beside::Requests => Place::ProjectRequests,
+                        Beside::Space(id) => Place::ProjectSpace(id),
+                        Beside::Task(p, t) => Place::ProjectTask(p, t),
+                        Beside::Mine => Place::MyProject,
                     },
                     "workshops" => match (wpg_open.get(), wpg_state.get()) {
                         (None, _) => Place::Section(key),
@@ -419,7 +422,11 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
             Place::Profile(_) | Place::Components | Place::ComponentsManage | Place::Alumni => {
                 "club"
             }
-            Place::Project(_) | Place::ProjectRequests => "projects",
+            Place::Project(_)
+            | Place::ProjectRequests
+            | Place::ProjectSpace(_)
+            | Place::ProjectTask(..)
+            | Place::MyProject => "projects",
             Place::Note(_) => "inbox",
             p => p.tool().map_or("me", Tool::key),
         };
@@ -722,6 +729,9 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                                     Place::MyRecap(y) => all.recap.open_year.run(y),
                                     Place::Project(id) => projects.go.run(Beside::Project(id)),
                                     Place::ProjectRequests => projects.go.run(Beside::Requests),
+                                    Place::ProjectSpace(id) => projects.go.run(Beside::Space(id)),
+                                    Place::ProjectTask(p, t) => projects.go.run(Beside::Task(p, t)),
+                                    Place::MyProject => projects.go.run(Beside::Mine),
                                     Place::Meetings => meetings.open.run(()),
                                     Place::Meeting(id) => meetings.open_one.run(id),
                                     Place::Tasks => tasks.open.run(()),
@@ -778,6 +788,8 @@ pub fn start(nav: Nav, all: Sections, push: push::Section, start_on_me: bool) ->
                 Opens::Meeting(id) => (Place::Meeting(id), None),
                 Opens::Project(id) => (Place::Project(id), None),
                 Opens::ProjectRequests => (Place::ProjectRequests, None),
+                Opens::ProjectSpace(id) => (Place::ProjectSpace(id), None),
+                Opens::ProjectTask { project, task } => (Place::ProjectTask(project, task), None),
                 Opens::Badges => (Place::MyBadges, None),
                 Opens::Pictures => (Place::MyPictures, None),
                 Opens::Recap(y) => (Place::MyRecap(y), None),

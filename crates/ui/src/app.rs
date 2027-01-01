@@ -32,6 +32,7 @@ mod free;
 mod github;
 mod given;
 mod groups;
+mod handing;
 mod inactive;
 mod inbox;
 mod learning;
@@ -53,6 +54,7 @@ mod people;
 mod person;
 mod places;
 mod powers;
+mod project_space;
 mod projects;
 mod push;
 mod questions;
@@ -369,7 +371,7 @@ pub fn AppShell(
     let my_certificates = my_certificates::start(nav);
     let person = person::start(nav, people);
     over::start(nav, people, club, person);
-    let projects = projects::start(nav, workshops.wh_today, people.catalogue);
+    let projects = projects::start(nav, workshops.wh_today, people.catalogue, task_editor);
     let ticket_rules = ticket_rules::start(nav);
     let inactive = inactive::start(nav, person);
     let badges = badges::start(nav);
@@ -408,6 +410,7 @@ pub fn AppShell(
             certificates: my_certificates,
             badges: my_badges,
             recap,
+            project: projects.mine,
         },
         push,
     );

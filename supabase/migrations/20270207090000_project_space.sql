@@ -119,7 +119,8 @@ as $$
   select jsonb_strip_nulls(jsonb_build_object('id', t.id, 'title', t.title, 'state', app.project_task_state(t),
     'due', app.clock(t.due_at), 'at', app.clock(t.handed_at), 'late', nullif(t.late, false), 'done_at', app.clock(t.done_at),
     'everyone', nullif(t.for_all, false), 'mine', nullif(app.does_task(project_task_line.viewer, t), false),
-    'people', case when not t.for_all then (
+    'for_team', nullif(t.for_all or (select count(*) from public.project_task_people x where x.task = t.id) > 1, false),
+    'to', case when not t.for_all then (
       select jsonb_agg(jsonb_build_object('id', p.id, 'name', p.full_name) order by p.full_name, p.id)
         from public.project_task_people x join public.profiles p on p.id = x.person where x.task = t.id) end));
 $$;

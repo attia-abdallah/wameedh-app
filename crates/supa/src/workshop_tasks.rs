@@ -65,6 +65,8 @@ pub struct Tasks {
     pub sessions: Vec<SessionLine>,
     pub people: Vec<Named>,
     pub tasks: Vec<Task>,
+    /// A project's (P6.19): for everyone on it or for some; no session, no certificate.
+    pub project: bool,
     #[serde(skip_serializing)]
     pub limits: Limits,
 }

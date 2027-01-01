@@ -19,6 +19,29 @@ pub(crate) fn whole<S: Serializer>(files: &[Attached], s: S) -> Result<S::Ok, S:
     }))
 }
 
+/// Whose tasks they are: a workshop's, or a project's (P6.19). Both are handed in and sent
+/// the same way, each to functions of its own.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Whose {
+    #[default]
+    Workshop,
+    Project,
+}
+
+impl Whose {
+    fn name(self) -> &'static str {
+        match self {
+            Whose::Workshop => "workshop",
+            Whose::Project => "project",
+        }
+    }
+
+    /// What the server is asked for: `workshop_task_file`, `project_task_files_tidy`...
+    fn asks(self, end: &str) -> String {
+        format!("{}_task_{end}", self.name())
+    }
+}
+
 /// How a task stands, for someone or, for who runs it, for everyone.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -86,6 +109,10 @@ pub struct TaskLine {
     pub at: Option<String>,
     pub late: bool,
     pub done_at: Option<String>,
+    /// A project's (P6.19): for everyone on it, or for these; and for the reader.
+    pub everyone: bool,
+    pub to: Vec<Named>,
+    pub mine: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -159,6 +186,8 @@ pub struct TaskPage {
     #[serde(flatten)]
     pub line: TaskLine,
     pub workshop: String,
+    /// Instead of the workshop, when it is a project's (P6.19).
+    pub project: Option<String>,
     pub name: String,
     pub now: String,
     pub runs: bool,
@@ -172,6 +201,16 @@ pub struct TaskPage {
     pub draft: Option<Draft>,
     #[serde(skip_serializing)]
     pub limits: Limits,
+}
+
+impl TaskPage {
+    /// What it belongs to: a workshop or a project, by its id.
+    pub fn place(&self) -> (Whose, String) {
+        match &self.project {
+            Some(id) => (Whose::Project, id.clone()),
+            None => (Whose::Workshop, self.workshop.clone()),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -190,9 +229,10 @@ pub struct TeamPage {
 
 /// A file about to be sent. `task`: it is handed in for it; without, it goes with a task or
 /// a team's job.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TaskFile {
-    pub workshop: String,
+    /// A workshop's or a project's, and its id.
+    pub of: (Whose, String),
     pub task: Option<String>,
     pub name: String,
     pub mime: String,
@@ -237,18 +277,32 @@ impl Supa {
     pub async fn change_work(
         &self,
         session: &Session,
+        whose: Whose,
         task: &str,
         add: &[Attached],
         remove: &[String],
         note: Option<&str>,
     ) -> Result<TaskPage, ErrorCode> {
         let of = json!({ "task": task, "add": add, "remove": remove, "note": note });
-        read(self.rpc(session, "change_work", of).await?)
+        let name = match whose {
+            Whose::Workshop => "change_work",
+            Whose::Project => "change_project_work",
+        };
+        read(self.rpc(session, name, of).await?)
     }
 
-    pub async fn hand_in(&self, session: &Session, task: &str) -> Result<TaskPage, ErrorCode> {
+    pub async fn hand_in(
+        &self,
+        session: &Session,
+        whose: Whose,
+        task: &str,
+    ) -> Result<TaskPage, ErrorCode> {
         let of = json!({ "task": task });
-        read(self.rpc(session, "hand_in", of).await?)
+        let name = match whose {
+            Whose::Workshop => "hand_in",
+            Whose::Project => "hand_in_project_task",
+        };
+        read(self.rpc(session, name, of).await?)
     }
 
     pub async fn team_page(&self, session: &Session, team: &str) -> Result<TeamPage, ErrorCode> {
@@ -262,8 +316,9 @@ impl Supa {
         session: &Session,
         f: &TaskFile,
     ) -> Result<String, ErrorCode> {
-        let mut body = serde_json::to_value(f).map_err(|_| ErrorCode::D500)?;
-        body["purpose"] = json!("workshop_task_file");
+        let (whose, id) = &f.of;
+        let body = json!({ "purpose": whose.asks("file"), whose.name(): id, "task": f.task,
+            "name": f.name, "mime": f.mime, "size": f.size });
         let v = self.call(session, "drive/upload-session", body).await?;
         let url = v["upload_url"].as_str();
         url.map(str::to_string).ok_or(ErrorCode::D500)
@@ -273,9 +328,10 @@ impl Supa {
     pub async fn finish_workshop_task_file(
         &self,
         session: &Session,
+        whose: Whose,
         drive_id: &str,
     ) -> Result<String, ErrorCode> {
-        self.finish_file(session, "workshop_task_file", drive_id)
+        self.finish_file(session, &whose.asks("file"), drive_id)
             .await
     }
 
@@ -283,12 +339,12 @@ impl Supa {
     pub async fn tidy_workshop_task_files(
         &self,
         session: &Session,
-        workshop: &str,
+        (whose, id): &(Whose, String),
         files: &[String],
     ) -> Result<(), ErrorCode> {
         self.with_files(
             session,
-            json!({ "purpose": "workshop_task_files_tidy", "workshop": workshop, "files": files }),
+            json!({ "purpose": whose.asks("files_tidy"), whose.name(): id, "files": files }),
         )
         .await
     }
@@ -297,9 +353,10 @@ impl Supa {
     pub async fn workshop_task_file(
         &self,
         session: &Session,
+        whose: Whose,
         file: &str,
     ) -> Result<String, ErrorCode> {
-        self.file_pass(session, &format!("workshop_task_file={file}"))
+        self.file_pass(session, &format!("{}={file}", whose.asks("file")))
             .await
     }
 }
@@ -318,6 +375,11 @@ mod tests {
         let again: TaskPage = serde_json::from_value(serde_json::to_value(&p).unwrap()).unwrap();
         assert_eq!(again, p);
         assert_eq!(again.files[0].name.as_deref(), Some("sheet.pdf"));
+        let v = json!({ "id": "t", "state": "handed", "project": "p", "for_team": true, "to": [{ "id": "a", "name": "Omar" }] });
+        let p: TaskPage = serde_json::from_value(v).unwrap();
+        assert_eq!(p.place(), (Whose::Project, "p".into()));
+        assert_eq!(p.line.to[0].name, "Omar");
+        assert_eq!(Whose::Project.asks("files_tidy"), "project_task_files_tidy");
     }
 
     #[test]

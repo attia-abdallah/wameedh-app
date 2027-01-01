@@ -5,9 +5,10 @@ use leptos::prelude::*;
 use wameedh_core::Lang;
 use wameedh_core::date::Day;
 use wameedh_supa::people::{Catalogue, FoundPerson};
-use wameedh_supa::projects::{Home, Mate, Page, Refused, Request, Row};
+use wameedh_supa::projects::{Home, Mate, Next, Page, Refused, Request, Row};
 use wameedh_supa::tasks::Who;
 
+use super::project_space::SpaceSample;
 use crate::app::Ui;
 use crate::screens::project::{Acts as ProjectActs, Asking, Project};
 use crate::screens::project_form::{ProjectForm, ProjectFormPage};
@@ -186,6 +187,14 @@ impl Words {
         }
         if !matches!(state, "notjoined" | "visitor" | "none") {
             projects[1].mine = true;
+            projects[1].next = Some(Next {
+                title: self.n(
+                    "Wire the soil sensor",
+                    "Câbler le capteur d’humidité",
+                    "توصيل حساس التربة",
+                ),
+                due: Some("2026-12-13T23:59".into()),
+            });
         }
         if state == "none" {
             projects.clear();
@@ -472,6 +481,7 @@ pub fn ProjectsPreview(#[prop(into)] state: String, of: Beside) -> impl IntoView
     });
     let acts = Acts {
         open: Callback::new(move |id| beside.set(Beside::Project(id))),
+        space: Callback::new(move |id| beside.set(Beside::Space(id))),
         requests: Callback::new(move |()| beside.set(Beside::Requests)),
         list,
         add: Callback::new(move |()| form.add()),
@@ -483,6 +493,7 @@ pub fn ProjectsPreview(#[prop(into)] state: String, of: Beside) -> impl IntoView
     };
     let one_acts = ProjectActs {
         back: list,
+        space: nothing(),
         retry: nothing(),
         person: nothing(),
         ask: nothing(),
@@ -503,6 +514,7 @@ pub fn ProjectsPreview(#[prop(into)] state: String, of: Beside) -> impl IntoView
     let at = Signal::stored(offline.then(|| "09:40".to_string()));
     let inbox = if visitor { 0 } else { 3 };
     let catalogue = RwSignal::new(Catalogue::default());
+    let space_state = StoredValue::new(state.clone());
     let screen = move |phone: bool| {
         let the_form = ViewFn::from(move || {
             view! { <ProjectFormPage form=form phone=phone catalogue=catalogue offline=offline on_save=nothing() on_back=list /> }
@@ -513,13 +525,22 @@ pub fn ProjectsPreview(#[prop(into)] state: String, of: Beside) -> impl IntoView
         let the_requests = ViewFn::from(move || {
             view! { <ProjectRequests state=requests answering=answering acts=requests_acts today=TODAY phone=phone only=only offline=offline /> }
         });
-        let over = (the_form.clone(), the_one.clone(), the_requests.clone());
+        let the_space = ViewFn::from(
+            move || view! { <SpaceSample state=space_state.get_value() phone=phone /> },
+        );
+        let over = (
+            the_form.clone(),
+            the_one.clone(),
+            the_requests.clone(),
+            the_space.clone(),
+        );
         let paged = move || form.open.get() || beside.with(|b| *b != Beside::List);
         let page = move || {
             let page = match (form.open.get(), beside.get()) {
                 (true, _) => over.0.run(),
                 (_, Beside::Project(_)) => over.1.run(),
-                _ => over.2.run(),
+                (_, Beside::Requests) => over.2.run(),
+                _ => over.3.run(),
             };
             view! { <div class="edit-phone"><div class="pj pj-paged">{page}</div></div> }
         };
@@ -527,7 +548,7 @@ pub fn ProjectsPreview(#[prop(into)] state: String, of: Beside) -> impl IntoView
             view! {
                 <Projects state=lists beside=beside hidden=hidden menu=menu acts=acts today=TODAY phone=phone
                     me=Some("me".to_string()) inbox=inbox offline=offline loaded_at=at writing=form.open
-                    form=the_form.clone() one=the_one.clone() requests=the_requests.clone() />
+                    form=the_form.clone() one=the_one.clone() requests=the_requests.clone() space=the_space.clone() />
             }
         };
         if !phone {

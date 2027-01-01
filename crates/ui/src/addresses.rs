@@ -189,6 +189,10 @@ pub enum Place {
     /// One project (P6.07), and who asks to join (P6.08).
     Project(String),
     ProjectRequests,
+    /// The project space and one of its tasks (P6.19), and whichever project they are on.
+    ProjectSpace(String),
+    ProjectTask(String, String),
+    MyProject,
     /// Meetings, and one of them.
     Meetings,
     Meeting(String),
@@ -246,6 +250,9 @@ impl Place {
             ["delete-account"] => Place::DeleteAccount,
             ["tasks"] => Place::Tasks,
             ["projects", "requests"] => Place::ProjectRequests,
+            ["projects", "mine"] => Place::MyProject,
+            ["projects", p, "space"] => Place::ProjectSpace(id(p)?),
+            ["projects", p, "tasks", t] => Place::ProjectTask(id(p)?, id(t)?),
             ["projects", p] => Place::Project(id(p)?),
             ["meetings"] => Place::Meetings,
             [one] => Place::Section(SECTIONS.iter().find(|(_, a)| a == one)?.0),
@@ -416,6 +423,9 @@ impl Place {
             Place::MyRecap(y) => format!("/me/year/{y}"),
             Place::ProjectRequests => "/projects/requests".into(),
             Place::Project(id) => format!("/projects/{id}"),
+            Place::ProjectSpace(id) => format!("/projects/{id}/space"),
+            Place::ProjectTask(p, t) => format!("/projects/{p}/tasks/{t}"),
+            Place::MyProject => "/projects/mine".into(),
             Place::Meetings => "/meetings".into(),
             Place::Meeting(id) => format!("/meetings/{id}"),
             Place::Tasks => "/tasks".into(),
@@ -509,6 +519,9 @@ impl Place {
                     | Place::MySchedule
                     | Place::Note(_)
                     | Place::ProjectRequests
+                    | Place::ProjectSpace(_)
+                    | Place::ProjectTask(..)
+                    | Place::MyProject
                     | Place::Meetings
                     | Place::Meeting(_)
                     | Place::Tasks
@@ -619,6 +632,9 @@ mod tests {
             Place::Note(id()),
             Place::ProjectRequests,
             Place::Project(id()),
+            Place::ProjectSpace(id()),
+            Place::ProjectTask(id(), id()),
+            Place::MyProject,
             Place::Meetings,
             Place::Meeting(id()),
             Place::Tasks,

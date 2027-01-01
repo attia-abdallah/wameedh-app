@@ -298,9 +298,13 @@ pub fn TaskEditor(
             None => say(lang, "te-delete-title", [("title", w.title.clone())]),
         })
     });
+    let project = move || form.of.with(|o| matches!(o, Load::Ready(o) if o.project));
     let delete_body = Signal::derive(move || {
         let lang = ui.lang.get();
         let handed = form.was.with(|w| w.handed);
+        if handed > 0 && project() {
+            return t(lang, "psp-delete-handed", None);
+        }
         if handed == 0 {
             return t(lang, "te-delete-none", None);
         }
@@ -342,6 +346,7 @@ fn Fields(
 ) -> impl IntoView {
     let ui = expect_context::<Ui>();
     let tr = move |k: &'static str| Signal::derive(move || t(ui.lang.get(), k, None));
+    let project = all.project;
     let all = StoredValue::new(all);
     let was = form.was;
     let off = Signal::derive(move || form.saving.get());
@@ -350,7 +355,7 @@ fn Fields(
         let lang = ui.lang.get();
         all.with_value(|a| {
             let has = [
-                ("all", "te-all", a.may_all),
+                ("all", if project { "psp-all" } else { "te-all" }, a.may_all),
                 ("groups", "te-groups", !a.groups.is_empty()),
                 ("teams", "te-teams", !a.teams.is_empty()),
                 ("people", "te-choose", !a.people.is_empty()),
@@ -462,17 +467,18 @@ fn Fields(
     let picker = RwSignal::new(false);
     let focus = RwSignal::new("date");
     let ends = RwSignal::new(String::new());
+    let no_end = if project { "psp-no-date" } else { "te-no-end" };
     let closing = Signal::derive(move || {
         let lang = ui.lang.get();
         options([
             ("pick".to_string(), t(lang, "te-pick-end", None)),
-            (String::new(), t(lang, "te-no-end", None)),
+            (String::new(), t(lang, no_end, None)),
         ])
     });
     let closing_shown = Signal::derive(move || {
         let day = form.day.get();
         Some(if day.is_empty() {
-            t(ui.lang.get(), "te-no-end", None)
+            t(ui.lang.get(), no_end, None)
         } else {
             moment(ui.lang.get(), &format!("{day}T{}", form.time.get()))
         })
@@ -519,14 +525,16 @@ fn Fields(
         <TextField label=tr("te-name") value=form.title error=form.lacks("te-no-title") disabled=off autocomplete="off" />
         <Select label=tr("te-for-must") options=scopes value=form.scope shown=scope_shown on_pick=pick_scope disabled=off />
         {whom}
-        <Select label=tr("te-session") options=sessions value=form.session disabled=off />
+        {(!project).then(|| view! { <Select label=tr("te-session") options=sessions value=form.session disabled=off /> })}
         <RichText label=tr("te-text") value=form.content.body disabled=off files=None />
         <AttachFiles form=form.content can_edit=true attach=Some(acts.attach) />
-        <Select label=tr("te-close") options=closing value=end_now shown=closing_shown on_pick=pick_end disabled=off />
-        {switch("te-counts", form.counts)}
-        {switch("te-late", form.late)}
+        <Select label=tr(if project { "psp-due" } else { "te-close" }) options=closing value=end_now shown=closing_shown on_pick=pick_end disabled=off />
+        {(!project).then(|| view! {
+            {switch("te-counts", form.counts)}
+            {switch("te-late", form.late)}
+        })}
         {move || made.get().then(|| view! {
-            {move || (!over.get()).then(|| view! {
+            {move || (!project && !over.get()).then(|| view! {
                 <Button label=tr("te-close-now") kind=ButtonKind::Secondary disabled=offline on_click=acts.close />
             })}
             <Button label=tr("te-delete") kind=ButtonKind::Secondary disabled=offline on_click=Callback::new(move |()| form.deleting.set(true)) />

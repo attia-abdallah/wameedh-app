@@ -133,6 +133,7 @@ pub mod profile_questions;
 pub mod project;
 pub mod project_form;
 pub mod project_requests;
+pub mod project_space;
 pub mod projects;
 pub mod public_profile;
 pub mod publish;

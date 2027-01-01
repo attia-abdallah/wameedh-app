@@ -3,7 +3,7 @@
 
 use leptos::prelude::*;
 use wameedh_core::ErrorCode;
-use wameedh_supa::learning::TaskFile;
+use wameedh_supa::learning::{TaskFile, Whose};
 use wameedh_supa::session_content::Attached;
 
 use super::session_files::pages_of;
@@ -16,7 +16,7 @@ use crate::shared::drive::{open_file, open_link, send_percent};
 /// Sends one; what it is then, with its id and how many pages it has.
 pub async fn send(
     account: Account,
-    workshop: String,
+    of: (Whose, String),
     task: Option<String>,
     file: &web_sys::File,
     progress: impl Fn(u8) + 'static,
@@ -24,8 +24,9 @@ pub async fn send(
     let words = |c: ErrorCode| c.as_str().to_string();
     let pages = pages_of(file).await;
     let (supa, s) = account.server().map_err(words)?;
+    let whose = of.0;
     let of = TaskFile {
-        workshop,
+        of,
         task,
         name: file.name(),
         mime: file.type_(),
@@ -34,7 +35,7 @@ pub async fn send(
     let url = supa.workshop_task_file_link(&s, &of).await.map_err(words)?;
     let sent = send_percent(&url, file, progress).await?;
     let id = supa
-        .finish_workshop_task_file(&s, &sent)
+        .finish_workshop_task_file(&s, whose, &sent)
         .await
         .map_err(words)?;
     Ok(Attached {
@@ -48,13 +49,13 @@ pub async fn send(
 }
 
 /// Those nothing has any more go to the trash; the server looks, so nothing in use can go.
-pub fn tidy(account: Account, workshop: String, files: Vec<String>) {
+pub fn tidy(account: Account, of: (Whose, String), files: Vec<String>) {
     if files.is_empty() {
         return;
     }
     leptos::task::spawn_local(async move {
         if let Ok((supa, s)) = account.server() {
-            let _ = supa.tidy_workshop_task_files(&s, &workshop, &files).await;
+            let _ = supa.tidy_workshop_task_files(&s, &of, &files).await;
         }
     });
 }
@@ -73,17 +74,17 @@ impl SentNow {
     }
 }
 
-/// Attaches to a task's or a job's form (P3.04, P3.06). `workshop` is whose editor is open
+/// Attaches to a task's or a job's form (P3.04, P3.06, P6.19). `of` is whose editor is open
 /// now: a file that comes once it is closed goes to the trash.
 pub fn attach(
     account: Account,
     form: ContentForm,
-    workshop: impl Fn() -> Option<String> + Copy + Send + Sync + 'static,
+    of: impl Fn() -> Option<(Whose, String)> + Copy + Send + Sync + 'static,
     sent: SentNow,
 ) -> Callback<(u32, web_sys::File)> {
     let ui = expect_context::<crate::app::Ui>();
     Callback::new(move |(key, file): (u32, web_sys::File)| {
-        let Some(w) = workshop() else { return };
+        let Some(w) = of() else { return };
         leptos::task::spawn_local(async move {
             let progress = move |p| {
                 form.say(key, |r| r.going = Going::Sending(p));
@@ -112,10 +113,10 @@ pub fn attach(
     })
 }
 
-/// Opens a file or a link of a list. `of_session`: a session's file, not a task's.
+/// Opens a file or a link of a list. `whose` tasks it is of; none: a session's file.
 pub fn opener(
     account: Account,
-    of_session: bool,
+    whose: Option<Whose>,
     failed: impl Fn(Option<String>) + Send + Sync + Copy + 'static,
 ) -> Callback<Attached> {
     let ui = expect_context::<crate::app::Ui>();
@@ -128,8 +129,10 @@ pub fn opener(
         failed(None);
         leptos::task::spawn_local(async move {
             let got = match account.server() {
-                Ok((supa, s)) if of_session => supa.session_file(&s, &id).await,
-                Ok((supa, s)) => supa.workshop_task_file(&s, &id).await,
+                Ok((supa, s)) => match whose {
+                    Some(whose) => supa.workshop_task_file(&s, whose, &id).await,
+                    None => supa.session_file(&s, &id).await,
+                },
                 Err(code) => Err(code),
             };
             match got {

@@ -93,6 +93,12 @@ pub enum Opens {
     /// A project, or the requests to join the reader's (P6.07, P6.08).
     Project(String),
     ProjectRequests,
+    /// The project space, and a task of it (P6.19).
+    ProjectSpace(String),
+    ProjectTask {
+        project: String,
+        task: String,
+    },
     /// The reader's own badges (P8.01).
     Badges,
     /// The pictures and videos the reader is on (P8.10).
@@ -457,7 +463,10 @@ pub fn said(lang: Lang, n: &Note) -> Said {
         "project" if n.text("name").is_some() && project_words(n).is_some() => {
             let project = n.text("name").unwrap_or_default();
             let what = project_words(n).unwrap_or_default();
-            let mut a = args([("project", project)]);
+            let mut a = args([("project", project.clone())]);
+            if let Some(title) = n.text("title") {
+                a.set("task", title);
+            }
             let many = n.get::<u32>("n").filter(|n| *n > 1);
             a.set(
                 "name",
@@ -473,11 +482,36 @@ pub fn said(lang: Lang, n: &Note) -> Said {
             s.body = match what {
                 "inbox-prj-mentor" => text(tr("inbox-prj-mentor-body")),
                 "inbox-prj-refused" => n.body(),
+                "inbox-prj-task" => {
+                    let due = n.text("due").and_then(|at| moment(lang, &at));
+                    let due = due.map(|w| with("inbox-prj-due", args([("when", w)])));
+                    text(
+                        [Some(project), due]
+                            .into_iter()
+                            .flatten()
+                            .collect::<Vec<_>>()
+                            .join(". "),
+                    )
+                }
+                "inbox-prj-handed" => text(project),
+                "inbox-prj-validated" | "inbox-prj-reopened" => match n.body() {
+                    said if said.is_empty() => text(project),
+                    said => said,
+                },
                 _ => Vec::new(),
             };
             s.opens = match what {
                 "inbox-prj-asked" => Some(Opens::ProjectRequests),
-                "inbox-prj-gone" => None,
+                "inbox-prj-gone" | "inbox-prj-off" => None,
+                "inbox-prj-task"
+                | "inbox-prj-handed"
+                | "inbox-prj-validated"
+                | "inbox-prj-reopened" => match (n.text("project"), n.text("task")) {
+                    (Some(project), Some(task)) => Some(Opens::ProjectTask { project, task }),
+                    _ => None,
+                },
+                "inbox-prj-accepted" | "inbox-prj-added" | "inbox-prj-left"
+                | "inbox-prj-mentor" => n.text("project").map(Opens::ProjectSpace),
                 _ => n.text("project").map(Opens::Project),
             };
         }
@@ -544,6 +578,13 @@ fn project_words(n: &Note) -> Option<&'static str> {
         "refused" => "inbox-prj-refused",
         "mentor" => "inbox-prj-mentor",
         "gone" => "inbox-prj-gone",
+        "task" => "inbox-prj-task",
+        "handed" => "inbox-prj-handed",
+        "validated" => "inbox-prj-validated",
+        "reopened" => "inbox-prj-reopened",
+        "left" => "inbox-prj-left",
+        "off" => "inbox-prj-off",
+        "added" => "inbox-prj-added",
         _ => return None,
     })
 }

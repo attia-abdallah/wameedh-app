@@ -5,7 +5,7 @@
 use super::checks::Host;
 use super::task_editor::Host as EditorOn;
 use super::{
-    Nav, Route, Screen, checks, email_people, managed, session_files, task_editor,
+    Nav, Route, Screen, checks, email_people, handing, managed, session_files, task_editor,
     workshop_task_files, workshops,
 };
 use crate::addresses::Learn;
@@ -13,15 +13,13 @@ use crate::screens::email_people::To;
 use crate::screens::hand_ins::{HandInView, HandList};
 use crate::screens::learning::{Acts, LearningScreen, Pages};
 use crate::screens::my_team::{JobEditor, JobForm, MyTeamView, PersonView, Signing, TeamActs};
-use crate::screens::session_files::Going;
 use crate::screens::task_words::say;
-use crate::screens::workshop_task_page::{WorkActs, stopped};
 use crate::shared::leaving::Leaving;
 use crate::shared::load::Load;
 use crate::shared::undo::after_undo;
 use leptos::prelude::*;
 use wameedh_core::ErrorCode;
-use wameedh_supa::learning::TaskPage;
+use wameedh_supa::learning::Whose;
 use wameedh_supa::session_content::Attached;
 use wameedh_supa::workshop_tasks::{Of, Scope, Task};
 
@@ -34,14 +32,6 @@ pub struct Section {
     /// From an address: Back leads to the workshop's page.
     pub at: Callback<(String, Learn)>,
     pub screen: Screen,
-}
-
-/// How long after the last word the note is saved.
-const REST: std::time::Duration = std::time::Duration::from_millis(1500);
-
-/// A file's id, or a link's address.
-fn key_of(f: &Attached) -> Option<String> {
-    f.file.clone().or_else(|| f.link.clone())
 }
 
 #[allow(clippy::too_many_lines)]
@@ -101,69 +91,15 @@ pub fn start(
         );
     };
 
-    // The work put together: for which task the form is, and the note as the server has it.
-    let form_of = StoredValue::new(None::<String>);
-    let saved_note = StoredValue::new(String::new());
-    let fill = move |p: &TaskPage| {
-        let draft = p.draft.clone().unwrap_or_default();
-        let note = draft.note.unwrap_or_default();
-        work.clear();
-        work.files.fill(None, Some(draft.files));
-        work.files.limits.set(p.limits);
-        saved_note.set_value(note.clone());
-        work.note.set(note);
-        form_of.set_value(Some(p.line.id.clone()));
-    };
-    let is_form = move |t: &str| form_of.with_value(|f| f.as_deref() == Some(t));
-    Effect::new(move |_| {
-        pages.task.with(|p| {
-            if let Load::Ready(p) = p
-                && !is_form(&p.line.id)
-            {
-                fill(p);
-            }
-        });
-    });
-    let note_to_save = move || {
-        let now = work.note.get_untracked().trim().to_string();
-        let may = pages
-            .task
-            .with_untracked(|p| matches!(p, Load::Ready(p) if p.may && is_form(&p.line.id)));
-        (may && saved_note.with_value(|s| s.trim() != now)).then_some(now)
-    };
-    let save_note = move || {
-        let (Some(note), Some(task)) = (note_to_save(), form_of.get_value()) else {
-            return;
-        };
-        saved_note.set_value(note.clone());
-        leptos::task::spawn_local(async move {
-            let got = match account.server() {
-                Ok((supa, s)) => supa.change_work(&s, &task, &[], &[], Some(&note)).await,
-                Err(code) => Err(code),
-            };
-            // Asked again with the next change, or as it is handed in.
-            if got.is_err() && is_form(&task) {
-                saved_note.set_value(String::from("\u{0}"));
-            }
-        });
-    };
-    let typed = StoredValue::new(0u32);
-    Effect::new(move |was: Option<()>| {
-        work.note.track();
-        if was.is_none() || note_to_save().is_none() {
-            return;
-        }
-        typed.update_value(|n| *n += 1);
-        let turn = typed.get_value();
-        set_timeout(
-            move || {
-                if typed.get_value() == turn && !work.handing.get_untracked() {
-                    save_note();
-                }
-            },
-            REST,
-        );
-    });
+    // Handing work in (P3.02), the same for a project's tasks.
+    let handing = handing::start(
+        account,
+        ui,
+        work,
+        pages.task,
+        Callback::new(move |()| load_space()),
+    );
+    let save_note = move || handing.save.run(());
 
     let load_top = move |again: bool| {
         let Some(at) = top.get_untracked() else {
@@ -271,8 +207,8 @@ pub fn start(
         if moved {
             save_note();
             team_failed.set(None);
-            if !matches!(&now.0, Some(Learn::Task(t)) if is_form(t)) {
-                form_of.set_value(None);
+            if !matches!(&now.0, Some(Learn::Task(t)) if handing.is_for(t)) {
+                handing.forget.run(());
             }
         }
         // A person waits for the space, which knows the workshop.
@@ -329,7 +265,7 @@ pub fn start(
     let job_sent = workshop_task_files::SentNow::new();
     let reset = move |w: Option<String>| {
         save_note();
-        form_of.set_value(None);
+        handing.forget.run(());
         work.clear();
         job.open.set(false);
         if editor.on.get_untracked() == EditorOn::Learning {
@@ -426,166 +362,20 @@ pub fn start(
         }
     });
 
-    // Handing work in (P3.02).
-    let refresh = move |p: TaskPage| {
-        let taken = p.may;
-        pages.task.set(Load::Ready(p));
-        if !taken {
-            work.clear();
-        }
-        load_space();
-    };
-    let change = move |add: Vec<Attached>, remove: Vec<String>, key: Option<u32>| {
-        let Some(task) = form_of.get_value() else {
-            return;
-        };
-        leptos::task::spawn_local(async move {
-            let got = match account.server() {
-                Ok((supa, s)) => supa.change_work(&s, &task, &add, &remove, None).await,
-                Err(code) => Err(code),
-            };
-            if !is_form(&task) {
-                return;
-            }
-            match got {
-                Ok(p) if !p.may => refresh(p),
-                Ok(p) => {
-                    // What the rest of the team added shows too.
-                    let has = p.draft.map(|d| d.files).unwrap_or_default();
-                    let known: Vec<_> = work.files.attached().iter().map(key_of).collect();
-                    for f in has {
-                        if !known.contains(&key_of(&f)) {
-                            work.files.add(f, Going::There);
-                        }
-                    }
-                }
-                Err(code) => {
-                    // It isn't in the work: the row goes as it came, or comes back.
-                    if let Some(key) = key {
-                        work.files.files.update(|v| v.retain(|r| r.key != key));
-                    }
-                    pages.task.with_untracked(|p| {
-                        if let Load::Ready(p) = p {
-                            let had = p.draft.iter().flat_map(|d| &d.files);
-                            for f in had.filter(|f| key_of(f).is_some_and(|k| remove.contains(&k)))
-                            {
-                                work.files.add(f.clone(), Going::There);
-                            }
-                        }
-                    });
-                    work.failed.set(Some(failed("ls-not-changed", code)));
-                }
-            }
-        });
-    };
-    let attach = Callback::new(move |(key, file): (u32, web_sys::File)| {
-        let (Some(task), Some(w)) = (
-            form_of.get_value(),
-            pages.task.with_untracked(|p| match p {
-                Load::Ready(p) => Some(p.workshop.clone()),
-                _ => None,
-            }),
-        ) else {
-            return;
-        };
-        leptos::task::spawn_local(async move {
-            let progress = move |p| {
-                work.files.say(key, |r| r.going = Going::Sending(p));
-            };
-            let got =
-                workshop_task_files::send(account, w.clone(), Some(task.clone()), &file, progress)
-                    .await;
-            match got {
-                Ok(of) => {
-                    let row = of.clone();
-                    let took = is_form(&task)
-                        && work.files.say(key, |r| {
-                            r.of = row;
-                            r.going = Going::There;
-                        });
-                    if took {
-                        change(vec![of], Vec::new(), Some(key));
-                    } else {
-                        workshop_task_files::tidy(account, w, of.file.into_iter().collect());
-                    }
-                }
-                Err(code) => {
-                    if is_form(&task) {
-                        work.files.files.update(|v| v.retain(|r| r.key != key));
-                        let said = stopped(ui.lang.get_untracked(), &file.name(), &code);
-                        work.failed.set(Some(said));
-                    }
-                }
-            }
-        });
-    });
-    let link = Callback::new(move |f: Attached| {
-        let key = work.files.add(f.clone(), Going::There);
-        change(vec![f], Vec::new(), Some(key));
-    });
-    let remove = Callback::new(move |key: u32| {
-        let of = work
-            .files
-            .files
-            .with_untracked(|v| v.iter().find(|r| r.key == key).map(|r| r.of.clone()));
-        work.failed.set(None);
-        work.files.files.update(|v| v.retain(|r| r.key != key));
-        if let Some(id) = of.as_ref().and_then(key_of) {
-            change(Vec::new(), vec![id], None);
-        }
-    });
-    let hand_in = Callback::new(move |()| {
-        let Some(task) = form_of.get_value() else {
-            return;
-        };
-        if work.handing.get_untracked() {
-            return;
-        }
-        work.handing.set(true);
-        work.failed.set(None);
-        let note = note_to_save();
-        leptos::task::spawn_local(async move {
-            let ask = async {
-                let (supa, s) = account.server()?;
-                if let Some(n) = &note {
-                    supa.change_work(&s, &task, &[], &[], Some(n)).await?;
-                    if is_form(&task) {
-                        saved_note.set_value(n.clone());
-                    }
-                }
-                supa.hand_in(&s, &task).await
-            };
-            let got: Result<TaskPage, ErrorCode> = ask.await;
-            if !is_form(&task) {
-                load_space();
-                return;
-            }
-            work.handing.set(false);
-            match got {
-                Ok(p) => refresh(p),
-                Err(code) => work.failed.set(Some(failed("ls-hand-failed", code))),
-            }
-        });
-    });
     let acts = Acts {
         go,
         pick: Callback::new(move |to: Learn| path.set(vec![to])),
         back,
         retry: Callback::new(move |()| reload()),
-        open: workshop_task_files::opener(account, false, move |said| {
+        open: workshop_task_files::opener(account, Some(Whose::Workshop), move |said| {
             if let Some(said) = said {
                 work.failed.set(Some(said));
             }
         }),
-        open_session: workshop_task_files::opener(account, true, move |said| {
+        open_session: workshop_task_files::opener(account, None, move |said| {
             pages.failed.set(said)
         }),
-        work: WorkActs {
-            attach,
-            link,
-            remove,
-            hand_in,
-        },
+        work: handing.acts,
         text: Some(session_files::reader(account)),
     };
 
@@ -678,7 +468,7 @@ pub fn start(
                 .filter(|f| !kept.contains(f))
                 .collect();
             if let Some(w) = workshop() {
-                workshop_task_files::tidy(account, w, unused);
+                workshop_task_files::tidy(account, (Whose::Workshop, w), unused);
             }
         }
         now
@@ -707,7 +497,7 @@ pub fn start(
                     let has = ids(&now.2);
                     let gone = before.into_iter().filter(|f| !has.contains(f)).collect();
                     if let Some(w) = workshop() {
-                        workshop_task_files::tidy(account, w, gone);
+                        workshop_task_files::tidy(account, (Whose::Workshop, w), gone);
                     }
                     job.was.set(now);
                     job.open.set(false);
@@ -731,13 +521,19 @@ pub fn start(
             send_sign(vec![p], false);
         }),
         email,
-        open: workshop_task_files::opener(account, false, move |said| team_failed.set(said)),
+        open: workshop_task_files::opener(account, Some(Whose::Workshop), move |said| {
+            team_failed.set(said)
+        }),
         retry: Callback::new(move |()| reload()),
         back,
         attach: workshop_task_files::attach(
             account,
             job.content,
-            move || workshop().filter(|_| job.open.get_untracked()),
+            move || {
+                workshop()
+                    .filter(|_| job.open.get_untracked())
+                    .map(|w| (Whose::Workshop, w))
+            },
             job_sent,
         ),
         save_job,
