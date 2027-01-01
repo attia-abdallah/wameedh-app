@@ -450,6 +450,19 @@ Not like the drawing, tell me if you mind: a batch is the year of the student ID
 84. Signed out: Club shows what visitors may see, without Meetings and Past boards.
 **My choices:** who can edit is a power of its own, "Club pages"; the lines under the four parts stay the app's; a video shows its name but not how long it is (YouTube and Drive don't tell).
 
+**26. Achievements** (phase 6, the fourth part)
+85. Open **Club**, **Achievements**, then **Add a result**. Only the event's name is asked for.
+86. **Choose from Media** for the cover: the pictures rated A or B come first, **Show all** has the rest. Or upload one. Drag the grip on the cover (or use the arrow keys) to choose what the page shows of it.
+87. Add two or three covers and choose how they stand together in **Layout**. Press a cover: its caption, and Remove.
+88. Under **Team**, type a name and pick the person; a name that isn't in the app can be added as typed. Press their row to write what they did.
+89. **Add a part**: text, a fact ("Weight", "412 g"), pictures, a file, a link. Drag the parts to put them in order.
+90. The media team's own artwork can stand instead of the page's drawing: upload it, and choose what it is.
+91. **Save draft**: only people who can edit see it. **Publish**: everyone does, visitors too.
+92. Open the result: press a picture, go to the next one, play a video, copy the link with **Share**.
+93. On the PC: **Present**, in the list, shows the published results one after the other on the whole screen. Arrows move, Esc leaves.
+94. Open the public profile of somebody in the team: the result is there, with what they did.
+**My choices:** seen by everyone by default; the editor stays open after Publish; deleting a result deletes what was uploaded for it, and leaves Media's pictures in their albums; the power is a new one, "Club page posts".
+
 
 In the Windows app (desktop icon) or on app.wameedh.tech. If the Windows app is open, close it and open it again: it was still showing the build of 24 December until this evening, and from now on I update it at every push. Write what you'd change next to a line.
 
